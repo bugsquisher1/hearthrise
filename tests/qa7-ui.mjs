@@ -142,7 +142,7 @@ const MUTANTS = [
   ['Q7-6 the stop goes', 'src/shell/windows/hunt-after-pane.js', ".filter(Boolean).join(' ')", ".filter(Boolean).join('')"],
   ['Q7-6 the phone depth mark shrinks with the name', 'src/styles/hunt.css', '\n  .ht-ground .ht-mark { flex: none; ', '\n  .ht-ground .ht-mark { '],
   ['Q7-6 the phone depth mark wraps', 'src/styles/hunt.css', '\n  .ht-ground .ht-mark { flex: none; white-space: nowrap; ', '\n  .ht-ground .ht-mark { flex: none; '],
-  ['Q7-8 no max health line', 'src/shell/bag-model.js', '  return out.concat(vitalsSwap(id, worn, hero));', '  return out;'],
+  ['Q7-8 no max health line', 'src/shell/bag-model.js', '  return out.concat(perkSwaps(a, b), vitalsSwap(id, worn, hero));', '  return out;'],
 ];
 
 if (!SELFTEST) {

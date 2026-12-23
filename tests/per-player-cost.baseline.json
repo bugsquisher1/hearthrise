@@ -18,31 +18,31 @@
   "state_reads_a_settle": 0,
   "settle_cpu_ms_a_hero_hour": 1
  },
- "calibration_ms": 125,
+ "calibration_ms": 282.2,
  "fixtures": {
   "lone_L10_meadowbrook_thicket": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 144,
    "round_trips_a_hero_hour": 576,
    "ledger_rows_a_hero_hour": 75,
-   "row_writes_a_settle": 27,
-   "row_writes_a_hero_hour": 996,
+   "row_writes_a_settle": 29,
+   "row_writes_a_hero_hour": 1059,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 1,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 5056
+   "settle_cpu_ms_a_hero_hour": 5920
   },
   "party4_L20_millrace_sewer": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
-   "ledger_rows_a_hero_hour": 55.5,
-   "row_writes_a_settle": 90,
-   "row_writes_a_hero_hour": 861,
+   "ledger_rows_a_hero_hour": 56.3,
+   "row_writes_a_settle": 93,
+   "row_writes_a_hero_hour": 899.3,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2315
+   "settle_cpu_ms_a_hero_hour": 2949
   },
   "town_hour_bench": {
    "statements_a_settle": 8,
@@ -54,73 +54,58 @@
    "party_reads_a_settle": 0,
    "member_reads_a_settle": 0,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 2053
+   "settle_cpu_ms_a_hero_hour": 2528
   },
   "krell4_L80_deadly_watched": {
-   "statements_a_settle": 9,
-   "statements_a_hero_hour": 724.2,
-   "round_trips_a_hero_hour": 2730.5,
-   "ledger_rows_a_hero_hour": 89.1,
-   "row_writes_a_settle": 108,
-   "row_writes_a_hero_hour": 1129.7,
+   "statements_a_settle": 1,
+   "statements_a_hero_hour": 100.8,
+   "round_trips_a_hero_hour": 504.1,
+   "ledger_rows_a_hero_hour": 91,
+   "row_writes_a_settle": 115,
+   "row_writes_a_hero_hour": 1367.2,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 8215
+   "settle_cpu_ms_a_hero_hour": 6633
   },
   "krell4_L80_deadly_closed": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
-   "ledger_rows_a_hero_hour": 86.3,
-   "row_writes_a_settle": 104,
-   "row_writes_a_hero_hour": 994.5,
+   "ledger_rows_a_hero_hour": 82.5,
+   "row_writes_a_settle": 111,
+   "row_writes_a_hero_hour": 1026.8,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1854
+   "settle_cpu_ms_a_hero_hour": 2380
   },
   "tower4_L80_climb": {
    "statements_a_settle": 4,
-   "statements_a_hero_hour": 43.7,
-   "round_trips_a_hero_hour": 174.9,
-   "ledger_rows_a_hero_hour": 131.2,
-   "row_writes_a_settle": 97,
-   "row_writes_a_hero_hour": 1077.6,
+   "statements_a_hero_hour": 41.4,
+   "round_trips_a_hero_hour": 165.4,
+   "ledger_rows_a_hero_hour": 113.7,
+   "row_writes_a_settle": 99,
+   "row_writes_a_hero_hour": 1012.4,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 1896
+   "settle_cpu_ms_a_hero_hour": 3394
   },
   "supply4_L50_hasks_ford_deadly": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
    "ledger_rows_a_hero_hour": 88.5,
-   "row_writes_a_settle": 119,
-   "row_writes_a_hero_hour": 1119.8,
+   "row_writes_a_settle": 124,
+   "row_writes_a_hero_hour": 1138.5,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2250
+   "settle_cpu_ms_a_hero_hour": 2880
   }
  },
  "history": [
-  {
-   "at": "2026-11-20",
-   "fixtures": {
-    "lone_L10_meadowbrook_thicket": {
-     "statements_a_settle": 5,
-     "ledger_rows_a_hero_hour": 48,
-     "row_writes_a_settle": 28
-    },
-    "party4_L20_millrace_sewer": {
-     "statements_a_settle": 8,
-     "ledger_rows_a_hero_hour": 44.3,
-     "row_writes_a_settle": 103
-    }
-   }
-  },
   {
    "at": "2026-11-20",
    "fixtures": {
@@ -1641,6 +1626,210 @@
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
      "settle_cpu_ms_a_hero_hour": 2250
+    }
+   }
+  },
+  {
+   "at": "2026-12-22",
+   "why": "the hunt cost overhaul (1618, 1619, 1628): a watched hunt is simulated once between saves, a closed hunt saves every 3 minutes",
+   "calibration_ms": 344.3,
+   "fixtures": {
+    "lone_L10_meadowbrook_thicket": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 80,
+     "round_trips_a_hero_hour": 320,
+     "ledger_rows_a_hero_hour": 45,
+     "row_writes_a_settle": 31,
+     "row_writes_a_hero_hour": 626.7,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 1,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 5070
+    },
+    "party4_L20_millrace_sewer": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 20,
+     "round_trips_a_hero_hour": 80,
+     "ledger_rows_a_hero_hour": 32.9,
+     "row_writes_a_settle": 99,
+     "row_writes_a_hero_hour": 525.4,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2581
+    },
+    "town_hour_bench": {
+     "statements_a_settle": 8,
+     "statements_a_hero_hour": 321.4,
+     "round_trips_a_hero_hour": 1285.7,
+     "ledger_rows_a_hero_hour": 40.2,
+     "row_writes_a_settle": 12,
+     "row_writes_a_hero_hour": 522.3,
+     "party_reads_a_settle": 0,
+     "member_reads_a_settle": 0,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 2892
+    },
+    "krell4_L80_deadly_watched": {
+     "statements_a_settle": 1,
+     "statements_a_hero_hour": 100.8,
+     "round_trips_a_hero_hour": 504.1,
+     "ledger_rows_a_hero_hour": 95.9,
+     "row_writes_a_settle": 112,
+     "row_writes_a_hero_hour": 1335.2,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 8045
+    },
+    "krell4_L80_deadly_closed": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 20,
+     "round_trips_a_hero_hour": 80,
+     "ledger_rows_a_hero_hour": 49.6,
+     "row_writes_a_settle": 119,
+     "row_writes_a_hero_hour": 618.3,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 3165
+    },
+    "tower4_L80_climb": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 24,
+     "round_trips_a_hero_hour": 96,
+     "ledger_rows_a_hero_hour": 89.1,
+     "row_writes_a_settle": 102,
+     "row_writes_a_hero_hour": 663.1,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 3188
+    },
+    "supply4_L50_hasks_ford_deadly": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 20,
+     "round_trips_a_hero_hour": 80,
+     "ledger_rows_a_hero_hour": 50.4,
+     "row_writes_a_settle": 127,
+     "row_writes_a_hero_hour": 661.3,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 3047
+    }
+   }
+  },
+  {
+   "at": "2026-12-22",
+   "why": "closed hunts stay at the 90 s save in v0.3.38 (fold_windows 1): 3-minute saves wait for a whole-worker CPU budget",
+   "raised": [
+    "lone_L10_meadowbrook_thicket statements_a_hero_hour: 144 > 80 (+2% = 81.6)",
+    "lone_L10_meadowbrook_thicket round_trips_a_hero_hour: 576 > 320 (+2% = 326.4)",
+    "lone_L10_meadowbrook_thicket ledger_rows_a_hero_hour: 75 > 45 (+20% = 54)",
+    "lone_L10_meadowbrook_thicket row_writes_a_hero_hour: 1059 > 626.7 (+20% = 752)",
+    "party4_L20_millrace_sewer statements_a_hero_hour: 36 > 20 (+2% = 20.4)",
+    "party4_L20_millrace_sewer round_trips_a_hero_hour: 144 > 80 (+2% = 81.6)",
+    "party4_L20_millrace_sewer ledger_rows_a_hero_hour: 56.3 > 32.9 (+20% = 39.5)",
+    "party4_L20_millrace_sewer row_writes_a_hero_hour: 899.3 > 525.4 (+20% = 630.5)",
+    "krell4_L80_deadly_closed statements_a_hero_hour: 36 > 20 (+2% = 20.4)",
+    "krell4_L80_deadly_closed round_trips_a_hero_hour: 144 > 80 (+2% = 81.6)",
+    "krell4_L80_deadly_closed ledger_rows_a_hero_hour: 82.5 > 49.6 (+20% = 59.5)",
+    "krell4_L80_deadly_closed row_writes_a_hero_hour: 1026.8 > 618.3 (+20% = 742)",
+    "tower4_L80_climb statements_a_hero_hour: 41.4 > 24 (+2% = 24.5)",
+    "tower4_L80_climb round_trips_a_hero_hour: 165.4 > 96 (+2% = 97.9)",
+    "tower4_L80_climb ledger_rows_a_hero_hour: 113.7 > 89.1 (+20% = 106.9)",
+    "tower4_L80_climb row_writes_a_hero_hour: 1012.4 > 663.1 (+20% = 795.7)",
+    "supply4_L50_hasks_ford_deadly statements_a_hero_hour: 36 > 20 (+2% = 20.4)",
+    "supply4_L50_hasks_ford_deadly round_trips_a_hero_hour: 144 > 80 (+2% = 81.6)",
+    "supply4_L50_hasks_ford_deadly ledger_rows_a_hero_hour: 88.5 > 50.4 (+20% = 60.5)",
+    "supply4_L50_hasks_ford_deadly row_writes_a_hero_hour: 1138.5 > 661.3 (+20% = 793.6)"
+   ],
+   "calibration_ms": 282.2,
+   "fixtures": {
+    "lone_L10_meadowbrook_thicket": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 144,
+     "round_trips_a_hero_hour": 576,
+     "ledger_rows_a_hero_hour": 75,
+     "row_writes_a_settle": 29,
+     "row_writes_a_hero_hour": 1059,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 1,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 5920
+    },
+    "party4_L20_millrace_sewer": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 56.3,
+     "row_writes_a_settle": 93,
+     "row_writes_a_hero_hour": 899.3,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2949
+    },
+    "town_hour_bench": {
+     "statements_a_settle": 8,
+     "statements_a_hero_hour": 321.4,
+     "round_trips_a_hero_hour": 1285.7,
+     "ledger_rows_a_hero_hour": 40.2,
+     "row_writes_a_settle": 12,
+     "row_writes_a_hero_hour": 522.3,
+     "party_reads_a_settle": 0,
+     "member_reads_a_settle": 0,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 2528
+    },
+    "krell4_L80_deadly_watched": {
+     "statements_a_settle": 1,
+     "statements_a_hero_hour": 100.8,
+     "round_trips_a_hero_hour": 504.1,
+     "ledger_rows_a_hero_hour": 91,
+     "row_writes_a_settle": 115,
+     "row_writes_a_hero_hour": 1367.2,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 6633
+    },
+    "krell4_L80_deadly_closed": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 82.5,
+     "row_writes_a_settle": 111,
+     "row_writes_a_hero_hour": 1026.8,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2380
+    },
+    "tower4_L80_climb": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 41.4,
+     "round_trips_a_hero_hour": 165.4,
+     "ledger_rows_a_hero_hour": 113.7,
+     "row_writes_a_settle": 99,
+     "row_writes_a_hero_hour": 1012.4,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 3394
+    },
+    "supply4_L50_hasks_ford_deadly": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 88.5,
+     "row_writes_a_settle": 124,
+     "row_writes_a_hero_hour": 1138.5,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 2880
     }
    }
   }

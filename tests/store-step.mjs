@@ -75,6 +75,11 @@ async function twin(db) {
     if (Number(r.p) !== want) { if (bad++ < 5) problems.push('SS-PRICE ' + r.basic_id + ' at step ' + r.s + ' costs ' + r.p + ' on the server, ' + want + ' in src/data/store-kit.js'); }
   }
   if (bad > 5) problems.push('SS-PRICE ... ' + (bad - 5) + ' more');
+  /* the whole list at one step, as the engine's read and the bar take it (1628-settle-leaf-functions.sql) */
+  const parts = (await db.query(`select t.basic_id, s, l.v->t.basic_id as listed, public.hr_store_price(t.basic_id, s) as p from unnest($1::int[]) s
+     cross join lateral (select public.hr_store_prices(s) as v offset 0) l cross join public.hr_store_terms t
+    where (l.v->>t.basic_id)::bigint is distinct from public.hr_store_price(t.basic_id, s) limit 5`, [steps])).rows;
+  for (const r of parts) problems.push('SS-PRICE ' + r.basic_id + ' at step ' + r.s + ' is listed at ' + r.listed + ' by hr_store_prices, ' + r.p + ' by hr_store_price');
   return problems;
 }
 
@@ -182,7 +187,7 @@ const MUTANTS = [
   { name: 'the bill prices at another step than the window opened at (40 deeper)', fn: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
     find: 'select public.hr_store_price(q.basic_id, v_sstep), q.kind into v_price', repl: 'select public.hr_store_price(q.basic_id, public.hr_store_step(p_instance, p_user, p_slot) + 40), q.kind into v_price', want: /^SS-BILL / },
   { name: 'the engine is handed the row\'s list price', fn: 'public.hr_hunt_member_read(public.hunt_sessions)',
-    find: "'price', public.hr_store_price(b.basic_id, (select public.hr_store_step(p_s.instance_id, p_s.user_id, p_s.slot))),", repl: "'price', b.price,", want: /^SS-(READ|CLASS) / },
+    find: "'price', pr.v->b.basic_id,", repl: "'price', b.price,", want: /^SS-(READ|CLASS) / },
   { name: 'the step is the frozen start, not the window\'s depth', fn: 'public.hr_store_step(uuid,uuid,integer)',
     find: "then floor((v_w->>'step')::numeric) else v_i.danger end", repl: 'then v_i.danger else v_i.danger end', want: /^SS-(BILL|READ) / },
   { name: 'the step has no pay ceiling (gap_max)', fn: 'public.hr_store_step(uuid,uuid,integer)',
@@ -197,8 +202,12 @@ const MUTANTS = [
     find: 'if v_x - v_f >= 0.5::float8 then v_f := v_f + 1; end if;', repl: '', want: /^SS-PRICE / },
   { name: 'the twin drops the floor', fn: 'public.hr_store_price(text,integer)',
     find: 'return greatest(t.floor_gold, v_f::bigint);', repl: 'return greatest(1, v_f::bigint);', want: /^SS-PRICE / },
+  { name: 'the list of prices rounds down', fn: 'public.hr_store_prices(integer)',
+    find: 'case when q.x - floor(q.x) >= 0.5::float8 then 1 else 0 end', repl: '0', want: /^SS-PRICE .* listed / },
+  { name: 'the list of prices drops the floor', fn: 'public.hr_store_prices(integer)',
+    find: 'greatest(q.floor_gold, ', repl: 'greatest(1, ', want: /^SS-PRICE .* listed / },
   { name: 'the view lists the row\'s list price', fn: 'public.hr_hunt_settings_view(uuid,integer)',
-    find: 'public.hr_store_price(b.basic_id, (select public.hr_store_step(null, p_user, p_slot))) as price_at', repl: 'b.price as price_at', want: /^SS-(TOWN|READ|CLASS) / },
+    find: '(pr.v->>b.basic_id)::bigint as price_at', repl: 'b.price as price_at', want: /^SS-(TOWN|READ|CLASS) / },
   { name: 'gold_out is proven at the list price', fn: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
     find: 'max(public.hr_store_price(q.basic_id, (select public.hr_store_step(v_s.instance_id, p_user, p_slot))))', repl: 'max(q.price)', want: /^SS-CLASS / },
   { name: 'a called room plans at the list price', fn: 'public.hr_boss_call_plan(uuid,jsonb,timestamp with time zone)',

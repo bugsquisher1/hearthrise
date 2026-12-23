@@ -93,6 +93,8 @@ declare
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */
     'hunt_watch',
+    /* what the engine foresees of a watched hunt until its next save (1618-hunt-look-ahead.sql): goes with the instance it plays */
+    'hunt_look',
     /* what each open hero's push topic was last sent (1076-frame-delta.sql): a wiped hero's next frame is whole, as a new one's */
     'hr_frame_memo',
     /* an open hunt session's held setup to its seed horizon (1005-lever-horizon.sql): goes with the sessions it holds for */
@@ -199,6 +201,8 @@ declare
     'hr_feature_switches',
     /* the friend link (1044-friend-link.sql): an account's link and the link it arrived by, part of the friend graph, which stays */
     'friend_link_codes', 'friend_link_redeemed',
+    /* an account's own favorites and notes on its friends (1650-friend-marks.sql): part of the friend graph, which stays */
+    'friend_marks',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a

@@ -234,7 +234,7 @@ async function load(base) {
 }
 
 /* One member's engine input, in the shape hunt-settle.js memberInput builds. */
-function memberOf(M, user, seat, role, level) {
+function memberOf(M, user, seat, role, level, options = {}) {
   const basics = {};
   for (const b of M.SB.BASIC_SUPPLIES) basics[b.id] = { kind: b.kind, price: b.price, heals: b.heals || 0, mana: b.mana || 0, partner: b.partner };
   const weapon = { tank: 'bronze_sword', melee_dps: 'stone_maul', ranger: 'shortbow' }[role] || 'bronze_sword';
@@ -250,7 +250,7 @@ function memberOf(M, user, seat, role, level) {
     /* THE PARTY'S ONE RULE said All come home (1093-party-rule.sql: the leader's line, read into every hero's leaveTogether); a partner's
        death sends nobody home since lane/bag-full-party (hunt-sessions.js ENDS_ALONE), so LV-E ends its viewer by its own stamina. */
     /* (the SHIELD makes the tank, Tyler 2026-10-23: a tank's key is the shield's, a sword alone plays Melee damage) */
-    hero: M.SPAWN.heroSetup({ weaponType: role === 'ranger' ? 'ranged' : role === 'melee_dps' ? 'hammer' : 'shield', options: {}, bar: [], partyRoles: ['tank', 'melee_dps'], leaveTogether: true }),
+    hero: M.SPAWN.heroSetup({ weaponType: role === 'ranger' ? 'ranged' : role === 'melee_dps' ? 'hammer' : 'shield', options, bar: [], partyRoles: ['tank', 'melee_dps'], leaveTogether: true }),
   };
 }
 
@@ -1354,7 +1354,8 @@ function rules(M) {
     // perf-budget's death scene uses it too). No to-hit floor here: at 60% the tank fell in the first pull (13.9 s), before the
     // ranger fought, and the run-on mutant had nothing to show; at 1/6 alone he falls at 170.5 s, both heroes fighting.
     const HUNT = 'millrace_sewer', SHARE = 6;
-    const mk = () => { const mis = [memberOf(M, 'a', 0, 'tank', 14), memberOf(M, 'b', 1, 'ranger', 14)];
+    /* the tank stands Balanced: on a tank's own default (Defensive, 1621-party-styles-role-defaults.generated.sql) it lives the 10 minutes */
+    const mk = () => { const mis = [memberOf(M, 'a', 0, 'tank', 14, { stance: 'balanced' }), memberOf(M, 'b', 1, 'ranger', 14)];
       for (const m of mis) { m.huntId = HUNT; m.hero = Object.assign({}, m.hero, { density: 8 }); } return mis; };
     /* A TO-HIT FLOOR OF 28% (lane/refhero-recut, 2026-11-27): the Sewer's aims re-derived on the clock's REF_HERO land less on this tank, and with
        none the duo never fell in 10 minutes; at 28% the tank falls at 264 s, the set's fight to the tenth of a second (from 40% it falls in the
@@ -2473,7 +2474,7 @@ const MUTANTS = [
   ['the no-kill clock does not survive a commit (LV-NOKILLS)', 'src/core/hunt/pull-cycle.js', "    ['density', 'int'], ['killAt', 'int']]),", "    ['density', 'int']]),", /^LV-NOKILLS/],
   ['drops rolled on the combat stream (LV-L)', 'src/core/combat-sim.js', "rng: createRng(seedOf(ctx, 'r', sw))", "rng: createRng(seedOf(ctx, 's', sw))", /^LV-L/],
   ['the prediction shows its own rare rolls (LV-RR)', 'src/hunt-view/live-engine.js', 'sim.events.filter(predicted)', 'sim.events', /^LV-RR/],
-  ['the rare roll\'s rotation back in the reconcile key (LV-RR)', 'src/core/hunt/world-state.js', '  for (const [i, kind] of SERVER_ONLY_AT) w[i] = KINDS[kind].blank();\n', '', /^LV-RR/],
+  ['the rare roll\'s rotation back in the reconcile key (LV-RR)', 'src/core/hunt/world-state.js', '(partySplit.SERVER_ONLY.world.includes(name) ? [i, kind] : null)', '(null)', /^LV-RR/],
   ['the reseed teleports (LV-R)', 'src/hunt-view/timeline.js', 'const dur = Math.max(easeMs || 250, Math.ceil(dist * EASE_MS_PER_TILE));', 'const dur = 1;', /^LV-R/],
   ['a restart before the next swing places units with no kind (LV-N, Andy 10-22)', 'src/hunt-view/live-engine.js', '      hp[u.id] = [u.kind, u.maxHp, u.hp];\n', '', /^LV-N/],
   ['every commit reads as a match (LV-R)', 'src/hunt-view/live-engine.js', "return h === hc.world_hash ? 'match' : 'diverged';", "return 'match';", /^LV-R/],
@@ -2515,8 +2516,8 @@ const MUTANTS = [
   ['an ended instance keeps the prediction swinging (LV-E)', 'src/hunt-view/live-engine.js', 'if (!(sim.nextSwingAtMs > at)) {', 'if (false) {', /^LV-E/],
   ['a fresh world counts from 0, not the instance swing (LV-W)', 'src/hunt-view/live-engine.js', '      worldSwing: s.worldSwing },', '      worldSwing: 0 },', /^LV-W/],
   ['the settle refuses a stored world of another shape (LV-O)', 'supabase/functions/hr-accrue/accrue-hunt.js',
-    "import { encode as encodeWorldRow, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';",
-    "import { encode as encodeWorldRow, decode as decodeWorldRow } from '../../../src/core/hunt/world-state.js';", /^LV-O/],
+    "import { encodeText, decodeStored as decodeWorldRow } from '../../../src/core/hunt/world-state.js';",
+    "import { encodeText, decode as decodeWorldRow } from '../../../src/core/hunt/world-state.js';", /^LV-O/],
   ['the browser refuses a stored world of another shape (LV-O)', 'src/hunt-view/live-engine.js',
     'decodeStored as decodeWorldRow }', 'decode as decodeWorldRow }', /^LV-O/],
   ['a member keeps the unit id of a world that is gone (LV-O)', 'src/core/combat-sim.js',

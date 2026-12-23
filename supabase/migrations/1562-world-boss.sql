@@ -119,6 +119,7 @@ create table if not exists public.hr_world_boss_windows (
 create table if not exists public.hr_world_boss_accounts (
   user_id    uuid primary key references auth.users (id) on delete cascade,
   buff_until timestamptz,
+  buff_from  timestamptz not null default now(),   -- when the running mark began: a hunt entered before it plays without it
   trophy_at  timestamptz
 );
 create table if not exists public.hr_world_boss_shares (
@@ -328,16 +329,6 @@ do $mig$
 declare v_r record; v_def text; v_n int;
 begin
   for v_r in select * from (values
-    -- (a) THE ONE DOOR: the ordinary door refuses his room; the event's own door names it for its transaction
-    ('public.hr_hunt_admit(uuid,integer,text)', '5f741088d1c1c0ba67696b405b521316',
-     $o$  select training into v_training from public.hr_hunt_travel where hunt_id = p_hunt;$o$,
-     $n$  -- WORLD-BOSS (1562-world-boss.sql): the Mill Pond has one door, hr_world_boss_enter, which proves the window, the switch and every hero's Level.
-  if exists (select 1 from public.hr_world_boss_rule r where r.hunt_id = p_hunt) then
-    if current_setting('hr.world_boss', true) is distinct from p_hunt then
-      return jsonb_build_object('ok', false, 'error', 'world_boss_only', 'hunt', p_hunt); end if;
-    return null;
-  end if;
-  select training into v_training from public.hr_hunt_travel where hunt_id = p_hunt;$n$),
     -- (b) WHERE HE OPENS: a margin under the step the party's highest Level calls for, or under the step it last held, whichever is higher
     ('public.hr_danger_freeze()', 'abae5bfc8ce86ede636eeed32e9ea186',
      $o$  update public.hunt_instances set risk = v_risk, danger = v_start, danger_top = v_start, room_risk = null where id = new.instance_id;$o$,
@@ -357,7 +348,10 @@ begin
      $o$  select ps.companion_equipped into v_comp_id
     from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;$o$,
      $n$  -- WORLD-BOSS (1562-world-boss.sql): and whether the account's Mossback's Mark runs (src/core/perks.js worldBossBuff prices it).
-  select ps.companion_equipped, exists (select 1 from public.hr_world_boss_accounts b where b.user_id = p_user and b.buff_until > now()) into v_comp_id, v_boss
+  -- A mark claimed mid-hunt waits for the hero's next Enter (lever horizon, tests/lever-horizon-sweep.mjs): a hunt plays the mark it entered with.
+  select ps.companion_equipped, exists (select 1 from public.hr_world_boss_accounts b where b.user_id = p_user and b.buff_until > now()
+           and b.buff_from <= coalesce((select h.entered_at from public.hunt_sessions h where h.user_id = p_user and h.slot = p_slot and h.ended_at is null), now()))
+    into v_comp_id, v_boss
     from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;$n$),
     -- (e) THE POINTS, after every member landed, in the settle's own transaction
     ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', 'a5ba48d9213bcf925d6bc90d54842ae8',
@@ -384,6 +378,77 @@ begin
     execute v_def;
   end loop;
 end $mig$;
+
+-- (a) THE ONE DOOR, RESTATED WHOLE (tests/patch-chain-guard.mjs PATCH-1: its chain was 2 deep since 2027-04-24-tower-climb.sql): the
+-- ordinary door refuses his room; the event's own door names it for its transaction (hr.world_boss).
+CREATE OR REPLACE FUNCTION public.hr_hunt_admit(p_user uuid, p_slot integer, p_hunt text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare v_training boolean;
+begin
+  -- CALL-OUT (2027-03-12-boss-call.sql): a called room has one door, hr_boss_call, which names the room for its own transaction.
+  if exists (select 1 from public.hr_boss_calls c where c.hunt_id = p_hunt)
+     and current_setting('hr.boss_call', true) is distinct from p_hunt then
+    return jsonb_build_object('ok', false, 'error', 'call_only', 'hunt', p_hunt); end if;
+  -- BOSS-HALL (2027-04-20-boss-hall.sql): a keyed hall has one door, hr_boss_hall_enter, which spends its key and names the room for its own
+  -- transaction. Past it the hall is entered like any ground (the gate below).
+  if exists (select 1 from public.hr_boss_halls h where h.hunt_id = p_hunt)
+     and current_setting('hr.boss_hall', true) is distinct from p_hunt then
+    return jsonb_build_object('ok', false, 'error', 'hall_only', 'hunt', p_hunt); end if;
+  -- TRAINING (2027-04-16-combat-training.sql): a training ground has one door, hr_training_start, which names the ground for its own
+  -- transaction. It asks no Level gate: a dummy keeps pace with its hero.
+  if exists (select 1 from public.hr_training_grounds t where t.hunt_id = p_hunt) then
+    if current_setting('hr.training', true) is distinct from p_hunt then
+      return jsonb_build_object('ok', false, 'error', 'training_only', 'hunt', p_hunt); end if;
+    return null;
+  end if;
+  -- TOWER-CLIMB (2027-04-24-tower-climb.sql): the Burning Tower has one door, hr_tower_start (behind its switch), which proves the start floor
+  -- and names the ground for its own transaction. It asks no Level gate: the floor is the dial (Tyler 2026-11-04: nothing refuses a Level).
+  if exists (select 1 from public.hr_tower_rules r where r.hunt_id = p_hunt) then
+    if current_setting('hr.tower', true) is distinct from p_hunt then
+      return jsonb_build_object('ok', false, 'error', 'tower_only', 'hunt', p_hunt); end if;
+    return null;
+  end if;
+  -- WORLD-BOSS (1562-world-boss.sql): the Mill Pond has one door, hr_world_boss_enter, which proves the window, the switch and every hero's Level.
+  if exists (select 1 from public.hr_world_boss_rule r where r.hunt_id = p_hunt) then
+    if current_setting('hr.world_boss', true) is distinct from p_hunt then
+      return jsonb_build_object('ok', false, 'error', 'world_boss_only', 'hunt', p_hunt); end if;
+    return null;
+  end if;
+  select training into v_training from public.hr_hunt_travel where hunt_id = p_hunt;
+  if v_training is null then
+    return jsonb_build_object('ok', false, 'error', 'unknown_hunt', 'hunt', p_hunt); end if;
+  if not v_training then
+    begin
+      perform public.hr_hunt_gate(p_user, p_slot, p_hunt);
+    exception when sqlstate 'HR000' then
+      return jsonb_build_object('ok', false, 'error', sqlerrm, 'hunt', p_hunt);
+    end;
+    -- OUTGROWN (2027-05-28-cellar-outgrown.sql; the board's 2026-11-19 complete balance look, change 1): a ground whose hunt ends at a Level
+    -- (hr_hunt_grounds.ends_at_level, hunt-grounds.js endsAtLevel: the Mill Cellar's 5) is refused to a hero already at it or over
+    -- (RETIRE-TIER-CHAIN, 1072: no scaled hunt lets one in). The engine ends a hunt the moment its hero reaches the Level (END_ORDER's
+    -- outgrown), so a hunt let in here would end at its first swing.
+    if exists (select 1 from public.hr_hunt_grounds g
+                where g.hunt_id = p_hunt and g.ends_at_level is not null and public.hr_level_of(p_user, p_slot) >= g.ends_at_level) then
+      return jsonb_build_object('ok', false, 'error', 'outgrown', 'hunt', p_hunt,
+                                'level', (select g.ends_at_level from public.hr_hunt_grounds g where g.hunt_id = p_hunt));
+    end if;
+    return null;
+  end if;
+  if exists (select 1 from public.hr_activities a
+              where a.kind = 'combat' and a.activity_id = p_hunt
+                and (a.is_boss
+                     or (a.req_skill is not null and a.req_lv is not null
+                         and coalesce((select public.hr_level_from_xp(ps.xp) from public.player_skills ps
+                                        where ps.user_id = p_user and ps.slot = p_slot
+                                          and ps.skill_id = a.req_skill), 1) < a.req_lv)))
+     or not exists (select 1 from public.hr_activities a where a.kind = 'combat' and a.activity_id = p_hunt) then
+    return jsonb_build_object('ok', false, 'error', 'activity_locked', 'hunt', p_hunt);
+  end if;
+  return null;
+end $function$;
 
 -- ── §4 THE TWO VERBS AND THE SECTION ─────────────────────────────────────────
 create or replace function public.hr_world_boss_enter(p_slot int, p_idem uuid)
@@ -504,6 +569,7 @@ begin
         values (v_uid, p_slot, 'shop', c_verb, 0, 0, 0, 0, 0, 0, jsonb_build_object('reason', 'world_boss_mark', 'window', v_w, 'marks', to_jsonb(v_due), 'days', v_days, 'until', v_until, 'milli', h.milli));
     end if;
     update public.hr_world_boss_accounts x set buff_until = coalesce(v_until, x.buff_until),
+           buff_from = case when v_until is not null and (x.buff_until is null or x.buff_until <= now()) then now() else x.buff_from end,
            trophy_at = case when r.trophy_item = any (v_items) then now() else x.trophy_at end where x.user_id = v_uid;
     update public.hr_world_boss_shares s set claimed = s.claimed || v_due where s.window_start = v_w and s.user_id = v_uid;
     v_out := jsonb_build_object('ok', true, 'paid', jsonb_build_object('marks', to_jsonb(v_due), 'items', to_jsonb(v_items), 'buff_until', v_until));
@@ -675,12 +741,18 @@ begin
        or (select sum(qty) from public.account_bank where user_id = c_a) <> 2 then raise exception 'world-boss §6(f): a mark was paid twice'; end if;
     select count(*) into v_n from public.player_ledger where user_id = c_a and intent = 'world_boss_claim';
     if v_n <> 3 then raise exception 'world-boss §6(f): % journal rows, want 3', v_n; end if;
+    -- the mark claimed while c_a's hunt runs waits for its next Enter (lever horizon); a mark that began before the Enter plays
+    update public.hunt_sessions set entered_at = entered_at - interval '1 hour' where user_id = c_a and ended_at is null;
+    if public.hr_perks_of(c_a, 0) ? 'worldBossBuff' then raise exception 'world-boss §6(f): a mark claimed mid-hunt plays in that hunt'; end if;
+    update public.hr_world_boss_accounts set buff_from = (select h.entered_at from public.hunt_sessions h where h.user_id = c_a and h.slot = 0 and h.ended_at is null) where user_id = c_a;
     if public.hr_perks_of(c_a, 0)->'worldBossBuff' is distinct from 'true'::jsonb or public.hr_perks_of(c_b, 0) ? 'worldBossBuff' then raise exception 'world-boss §6(f): the damage mark is not on the account that earned it alone'; end if;
     -- (g) a named account rehearses inside his calendar window as outside it
     update public.hr_feature_switches set scope = 'accounts', accounts = array[c_b] where switch_id = r.switch_id;
     if (select x.rehearsal from public.hr_world_boss_window(c_b, now()) x) is distinct from true then raise exception 'world-boss §6(g): a named account is in the event the others cannot join'; end if;
     update public.hr_live_events set first_at = now() + interval '20 days' where event_id = r.event_id;
+    -- the probe's own pools and its fire mark go: at 01:00 UTC (v_start is midnight) the rehearsal's day starts where (e)'s window did
     delete from public.hr_world_boss_windows where window_start > v_start - interval '60 days';
+    delete from public.hr_hearth_fire_boss where window_start > v_start - interval '60 days';
     v := jsonb_build_array(jsonb_build_object('user', c_b, 'slot', 0, 'delta', jsonb_build_object('journal', jsonb_build_object('meta', jsonb_build_object('kills', 150)))));
     perform public.hr_world_boss_credit(null, public.hr_world_boss_called(60), now(), now() + interval '1 hour', v);
     perform public.hr_world_boss_tick();

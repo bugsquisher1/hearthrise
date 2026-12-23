@@ -424,12 +424,16 @@ const ARMS = {
         revoke execute on function public.hr_market_pieces(uuid, integer, text, text, text, integer, text, integer) from hr_engine; end if;
         /* and 1565's read, which 1457's allowlist does not name (1550's does) */
         if exists (select 1 from pg_roles where rolname = 'hr_engine') and to_regprocedure('public.hr_talent_test_read(uuid,integer,jsonb)') is not null then
-        revoke execute on function public.hr_talent_test_read(uuid, integer, jsonb) from hr_engine; end if; end $x$;`);
+        revoke execute on function public.hr_talent_test_read(uuid, integer, jsonb) from hr_engine; end if;
+        /* and 1618's two doors, which neither allowlist names (1618's own does, laid after 1550) */
+        if exists (select 1 from pg_roles where rolname = 'hr_engine') and to_regprocedure('public.hr_hunt_look(uuid,integer,text,bigint)') is not null then
+        revoke execute on function public.hr_hunt_look(uuid, integer, text, bigint), public.hr_hunt_look_put(uuid, bigint, text, text, bigint, jsonb, jsonb, text) from hr_engine; end if; end $x$;`);
       await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', DISPATCH_FILE), 'utf8').replace(/\r\n/g, '\n'));
       const wants = bodyIn('1511-rare-sealed.sql', 'public.hr_market_piece_wants(');
       if (!wants) return ['HARNESS: 1511-rare-sealed.sql no longer restates hr_market_piece_wants'];
       await db.exec(wants);
       await db.exec(mig('1550-market-trait-filter.sql'));
+      await db.exec(mig('1618-hunt-look-ahead.sql'));
       /* and 1565-talent-test.sql, whose engine grant was taken back above */
       await db.exec(mig('1565-talent-test.sql'));
     } catch (e) { return ['the second apply RAISED: ' + String(e.message).split('\n')[0]]; }

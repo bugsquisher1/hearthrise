@@ -640,7 +640,7 @@ async function arms(db, { log = true, tick = TICK, only = null } = {}) {
     // C5 the driver posts both dials
     await db.exec('delete from public.hr_tick_ownership;');
     await char(U(608), { ageS: 600 });
-    await cfg('catchup_windows = 10');
+    await cfg('catchup_windows = 10, fold_windows = 1');
     const o5 = await cronFire();
     const p5 = (await queue())[0];
     await cfg('catchup_windows = 1');

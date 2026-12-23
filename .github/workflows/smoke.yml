@@ -1252,6 +1252,12 @@ jobs:
         run: |
           node tests/hunt-engine-fault.mjs
           node tools/mutant-gate.mjs node tests/hunt-engine-fault.mjs --mutate
+      # tests/hunt-look.mjs
+      - name: Hunt look-ahead - a watched hunt simulated once between saves plays, checks and pays exactly the same hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-look.mjs
+          node tools/mutant-gate.mjs node tests/hunt-look.mjs --mutate
       # tests/keep-going.mjs
       - name: Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
         if: ${{ !cancelled() }}
@@ -2558,6 +2564,11 @@ jobs:
         run: |
           node tests/world-type.mjs
           node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      # tools/deploy-edge.local.mjs
+      - name: Edge deploy - every live copy of the engine rides every deploy, and an unread one stops it
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/deploy-edge.local.mjs --selftest
       # tools/launch-wipe.local.mjs
       - name: Launch wipe tool - every refusal it makes before the wipe
         if: ${{ !cancelled() }}
@@ -3688,6 +3699,12 @@ jobs:
         run: |
           node tests/lone-ranged.mjs --keep-world
           node tools/mutant-gate.mjs node tests/lone-ranged.mjs --mutate --reuse-world
+      # tests/named-finds.mjs
+      - name: Named finds before Level 35 (Wasp Sting, Farmhouse Crook, Quarry Chain, hunted, landed on the right hero, worn, both paths)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/named-finds.mjs
+          node tools/mutant-gate.mjs node tests/named-finds.mjs --mutate
       # tests/personal-loot-play.mjs
       - name: Personal loot in the engine (who took part, each roller's own roll at ch / n, both paths)
         if: ${{ !cancelled() }}
@@ -4586,7 +4603,7 @@ jobs:
           node tests/party-storage-draw.mjs
           node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
       # tests/signature-drop.mjs
-      - name: Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
+      - name: Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-signature-drops.mjs --check
@@ -7348,6 +7365,12 @@ jobs:
         run: |
           node tests/hearth-storage.mjs
           node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate
+      # tests/hero-rename-free.mjs
+      - name: First rename free - one a hero, spent once, no gold, then the full price (1648)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hero-rename-free.mjs
+          node tools/mutant-gate.mjs node tests/hero-rename-free.mjs --mutate
       # tests/inspect-hero.mjs
       - name: Inspect a hero - only the listed fields, the worn pieces, who may look (1305)
         if: ${{ !cancelled() }}

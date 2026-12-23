@@ -323,6 +323,11 @@ for (const k of END_ORDER) {
   if (typeof END_CHECKS[k] !== 'function') throw new Error('action-rules: END_ORDER names "' + k + '" and no check implements it');
 }
 
+/** AN END NO LATER SWING CAN UNDO: a purse that could not pay, a full bag, a stop rule met, runes gone, a death, the room's boss down, a
+    fall back. Stamped at the hero's next boundary, even one past the window's end (combat-sim.js). */
+export const endCertain = (hs) => hs.goldOut === true || hs.bagFull === true || typeof hs.ruleStop === 'string' || typeof hs.runesOut === 'string'
+  || hs.died === true || hs.bossFelled === true || hs.fellBack === true;
+
 /** Why the hunt ends at this swing boundary, first match in END_ORDER; null when it hunts on. */
 export function endReasonAt(hs, atMs) {
   for (const k of END_ORDER) if (END_CHECKS[k](hs, atMs)) return k;

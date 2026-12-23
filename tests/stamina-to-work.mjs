@@ -279,6 +279,19 @@ async function endsArm(db) {
       spent.push(had - await purse(db, A));
     });
     if (!tool.open || !tool.done || tool.done.state !== 'started' || !(spent[0] > 0)) bad.push('SW-ENDS a job with a tool due reads ' + JSON.stringify({ ...tool, spent }));
+    /* WORK-AMOUNTS (1645): a job ordered as an exact amount comes back as that amount, or as the most the goods left allow */
+    for (const [held, want] of [[1000, 150], [60, 60]]) {
+      const again = [];
+      await after('stamina', async () => {
+        await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+        await db.query("update public.trade_jobs set recipe = 'meal_b0', count = 2, tail = 150 - out, fee = 0 where user_id = $1 and recipe = 'meal_b0'", [A]);
+        await db.query("delete from public.account_bank where user_id = $1 and item_id = any($2)", [A, Object.keys(inputs)]);
+        for (const item of Object.keys(inputs)) await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [A, item, held]);
+        await sweep(db);
+        again.push(...await q(db, 'select ((count - 1) * out + case when tail > 0 then tail else out end)::int as n from public.trade_jobs where user_id = $1 and settled_at is null', [A]));
+      });
+      if (again.length !== 1 || again[0].n !== want) bad.push(`SW-ENDS an order for 150 with ${held} shrimp left came back as ` + JSON.stringify(again) + ', want ' + want);
+    }
     return bad;
   });
 }
@@ -292,6 +305,7 @@ const MUTANTS = [
   { name: 'a hero that moved first is overruled', arm: 'ends', want: /SW-ENDS a hero that moved first/, fn: START, find: "v_why := 'moved_on';", replace: 'null;' },
   { name: 'a dearer job is paid', arm: 'ends', want: /SW-ENDS a dearer job/, fn: START, find: "elsif v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) > (v_j->>'fee')::bigint then v_why := 'dearer';", replace: '' },
   { name: 'a tool due reads as a dearer job', arm: 'ends', want: /SW-ENDS a job with a tool due/, fn: START, find: "v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) >", replace: 'v_gold >' },
+  { name: 'an exact amount comes back as whole batches', arm: 'ends', want: /SW-ENDS an order for 150/, fn: START, find: "case when v_j ? 'amount' and v_q ? 'order' then", replace: 'case when false then' },
   { name: 'the page offers no last job', arm: 'viewed', want: /SW-VIEWED the hunt page offers/, fn: 'public.hr_hunt_after_job(uuid,integer)', find: 'a.activity_id = v_i) then return public.hr_hunt_after_trade(p_user, p_slot) - ', replace: 'a.activity_id = v_i) then return null::jsonb - ' },
   { name: 'the page reads a town job as the yard', arm: 'viewed', want: /SW-VIEWED (before|after) the sweep/, src: ['src/shell/hunt-after.js', "  if (d.kind === 'trade_job') return workDoneWords(d, name);\n", ''] },
 ];

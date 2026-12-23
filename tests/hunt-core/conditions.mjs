@@ -76,8 +76,9 @@ const VIEW_MIGRATION = 'supabase/migrations/1181-prep-bar-one-rule.sql';
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Blow, Rend the axes'
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
-   and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8). */
-const BAR_MIGRATION = 'supabase/migrations/1153-sickness-alone-gate.sql';
+   and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
+   70% mana gates out (the decision audit, 2026-12-22). */
+const BAR_MIGRATION = 'supabase/migrations/1620-mage-gates-out.sql';
 
 async function load(root) {
   const M = await loadCore(root);
@@ -1373,7 +1374,7 @@ const mutants = [
   { name: 'a rule passed over for a slot that fired never says why', case: 'rule-passed', edits: [['src/core/hunt/conditions.js', 'if (wait && sc && lane) { notePassed(u, wait, sc); if (passed)', 'if (wait && sc && lane) { if (passed)']] },
   { name: 'a passed reason is reported every sub-step', case: 'rule-passed', edits: [['src/core/hunt/conditions.js', '  if (cur[slot] === key) return;\n', '']] },
   { name: 'a stop rule ignores its hold', case: 'stop-rule', edits: [['src/core/hunt/conditions.js', '      if (t.pass && hold[r.id] >= int(r.forMs)) {', '      if (t.pass) {']] },
-  { name: 'the span never ends a met stop rule', case: 'stop-rule-span', edits: [['src/core/combat-sim.js', " || typeof m.hs.ruleStop === 'string' ||", ' ||'], ['src/core/action-rules.js', "  rule: (hs) => typeof hs.ruleStop === 'string' && hs.ruleStop.length > 0,", '  rule: () => false,']] },
+  { name: 'the span never ends a met stop rule', case: 'stop-rule-span', edits: [['src/core/action-rules.js', " || typeof hs.ruleStop === 'string' ||", ' ||'], ['src/core/action-rules.js', "  rule: (hs) => typeof hs.ruleStop === 'string' && hs.ruleStop.length > 0,", '  rule: () => false,']] },
   { name: 'the density pick is not clamped', case: 'density', edits: [['src/data/hunt-grounds.js', '  return Math.max(0, Math.min(max, p, DENSITY_PICK.max));', '  return Math.max(0, Math.min(p, DENSITY_PICK.max));']] },
   { name: 'density does not reach the pack', case: 'density', edits: [['src/core/hunt/pull-cycle.js', 'pullRows(inst.ground, p, w.density)', 'pullRows(inst.ground, p, 0)']] },
   { name: 'a lone hero\'s pack spawns at 55% HP', case: 'one-pack', edits: [['src/core/hunt/pull-cycle.js', '  const hp = Math.max(1, atTier(row, inst.tier).hp || 1);', "  const hp = Math.max(1, Math.floor((atTier(row, inst.tier).hp || 1) * (inst.world.units.filter((x) => x.side === 'hero').length === 1 ? 0.55 : 1)));"]] },
@@ -1413,7 +1414,7 @@ const mutants = [
   { name: 'a default slot names another family\'s store rune', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "? BASIC_SUPPLIES.find((x) => x.partner === r.rune) : null; return b ? b.id : null; };", "? BASIC_SUPPLIES.find((x) => x.partner === r.rune) : null; return b ? 'plain_fire_rune' : null; };"]] },
   { name: 'Frost Lance waits for two monsters (a new Mage fires nothing on a lone one)', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "slot('frost_lance', SPARE_MANA)", "slot('frost_lance', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
+    edits: [['src/data/rule-subjects.js', "slot('frost_lance')", "slot('frost_lance', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
   { name: 'Green Sickness waits for two monsters (a new Healer fires nothing on a lone one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('green_sickness', SICKNESS_WHEN)", "slot('green_sickness', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
   /* (re-aimed, lane/d-harder-monsters 2026-11-19: with monsters a tenth harder a lone Healer at the Thicket's floor dips under 70% inside the half

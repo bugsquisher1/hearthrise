@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 076174074ce19dce65fa53081193327958b76a3ed07c250f5cbcb6daf2333c4d
+--   digest: 826c81fd848cadddab733d289c44d86a418074aaaf26c293e6ebe08244720ee1
 --   62 supplies, 224 hunts (named + training), 45 limits, 21 end reasons,
---   1405 vendor values, 48 store supplies paid per use, 5 target modes,
+--   1407 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 35 hunt grounds
 --
 -- NEW IN THIS FILE (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
@@ -927,7 +927,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('bannerman', 74, 1648, '{"big_bones":1,"grave_dust":1,"toll_token":1,"coppercap_shield":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"cache_hasks_ford":1}'::jsonb),
   ('bargeman', 53, 1049, '{"bones":1,"coal":1,"barge_nail":1,"steel_platelegs":1,"boarhide_pants":1,"scholar_pants":1,"steel_warhammer":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"cache_the_slake":1}'::jsonb),
   ('barn_spider', 17, 156, '{"silk_thread":1,"loft_web":1,"bronze_platelegs":1,"leather_pants":1,"apprentice_pants":1,"bronze_gauntlets":1,"apprentice_gloves":1,"cache_wickstead":1}'::jsonb),
-  ('barn_wasp', 10, 92, '{"barn_wasp_sting":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1,"cache_wickstead":1}'::jsonb),
+  ('barn_wasp', 10, 92, '{"barn_wasp_sting":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"leather_belt":1,"apprentice_belt":1,"wasp_sting":1,"cache_wickstead":1}'::jsonb),
   ('barrow_king', 200, 828, '{"big_bones":1,"steel_bar":1,"barrowking_mantle":1}'::jsonb),
   ('barrow_knight', 104, 504, '{"big_bones":1,"steel_bar":1,"mithril_gauntlets":1}'::jsonb),
   ('barrow_pikeman', 50, 1306, '{"bones":1,"bone_chips":1,"coffin_nail":1,"mithril_boots":1,"snakeskin_boots":1,"warlock_boots":1,"mithril_helm":1,"snakeskin_helmet":1,"warlock_helmet":1,"mithril_sword":1,"mithril_faced_shield":1,"cache_muster_barrows":1}'::jsonb),
@@ -1105,7 +1105,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('the_unlit', 698, 2010, '{"void_chitin":1,"hollow_sigil":1,"ancient_rune":1,"dawnstone_ore":1}'::jsonb),
   ('treant', 528, 1828, '{"duskwood_log":1,"runewood_log":1,"moonbloom":1,"yew_log":1}'::jsonb),
   ('turf_imp', 75, 1901, '{"bones":1,"coal":1,"peat_brick":1,"dawn_helm":1,"dawn_platebody":1,"dawn_platelegs":1,"dawn_boots":1,"dawn_gauntlets":1,"dawn_belt":1,"dawnhide_helmet":1,"dawnhide_body":1,"dawnhide_pants":1,"dawnhide_boots":1,"dawnhide_gloves":1,"dawnhide_belt":1,"duskweave_helmet":1,"duskweave_body":1,"duskweave_pants":1,"duskweave_boots":1,"duskweave_gloves":1,"duskweave_belt":1,"dawn_sword":1,"dawn_warhammer":1,"duskwood_bow":1,"duskwood_staff":1,"duskwood_wand":1,"dawn_hatchets":1,"duskwood_crossbow":1,"duskwood_codex":1,"dawn_shield":1,"cache_sallow_moss":1}'::jsonb),
-  ('turncoat', 13, 142, '{"wolf_pelt":1,"bones":1,"torn_company_badge":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"road_carnelian":1,"cache_wickstead":1}'::jsonb),
+  ('turncoat', 13, 142, '{"wolf_pelt":1,"bones":1,"torn_company_badge":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"road_carnelian":1,"farmhouse_crook":1,"cache_wickstead":1}'::jsonb),
   ('turncoat_bowman', 19, 311, '{"bones":1,"wolf_pelt":1,"bowmans_fletching":1,"longbow":1,"iron_platelegs":1,"studded_pants":1,"adept_pants":1,"iron_platebody":1,"studded_body":1,"adept_body":1,"cache_bellstone_cut":1}'::jsonb),
   ('vampire_bride', 608, 1718, '{"vamp_dust":1,"wraith_veil":1,"ruby":1,"ancient_rune":1,"archmage_gloves":1}'::jsonb),
   ('vein_creeper', 135, 3968, '{"iron_ore":1,"prop_root":1,"cobalt_helm":1,"cobalt_platebody":1,"cobalt_platelegs":1,"cobalt_boots":1,"cobalt_gauntlets":1,"cobalt_belt":1,"drakehide_helmet":1,"drakehide_body":1,"drakehide_pants":1,"drakehide_boots":1,"drakehide_gloves":1,"drakehide_belt":1,"samite_helmet":1,"samite_body":1,"samite_pants":1,"samite_boots":1,"samite_gloves":1,"samite_belt":1,"cobalt_sword":1,"cobalt_warhammer":1,"juniper_bow":1,"juniper_staff":1,"juniper_wand":1,"cobalt_hatchets":1,"juniper_crossbow":1,"juniper_codex":1,"cobalt_shield":1,"cache_cobalt_delvings":1}'::jsonb),
@@ -1504,6 +1504,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('ember_warhammer_fine', 'hammer'),
   ('ember_warhammer_heavy', 'hammer'),
   ('ember_warhammer_true', 'hammer'),
+  ('farmhouse_crook', 'staff'),
   ('ferrymans_bow', 'ranged'),
   ('first_keepers_staff', 'staff'),
   ('firstfell_hatchets', 'axe'),
@@ -1674,6 +1675,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('verdite_blade', 'sword'),
   ('vigil_bow', 'ranged'),
   ('void_censer', 'staff'),
+  ('wasp_sting', 'wand'),
   ('westwood_hatchets', 'axe'),
   ('willow_crossbow', 'ranged'),
   ('willow_crossbow_fine', 'ranged'),
@@ -2026,7 +2028,7 @@ insert into public.hr_hunt_limits (key, value) values
   ('stamina_premium_min', 720),
   ('swing_interval_ms', 2000),
   ('value_headroom', 3),
-  ('world_max_bytes', 16384);
+  ('world_max_bytes', 32768);
 delete from public.hr_hunt_end_reasons;
 insert into public.hr_hunt_end_reasons (reason, ord, resumes) values
   ('died', 1, true),
@@ -2666,6 +2668,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('emberstone_ore', 11),
   ('fang_studs', 65),
   ('farmhands_tag', 23),
+  ('farmhouse_crook', 40),
   ('ferrymans_bow', 118),
   ('fine_temper_salts', 12),
   ('fire_tenders_cap', 163),
@@ -3359,6 +3362,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('warlords_torc', 225),
   ('warrant_seal', 22),
   ('washerwomans_slippers', 22),
+  ('wasp_sting', 27),
   ('watchknight_belt', 118),
   ('watchknight_body', 445),
   ('watchknight_boots', 118),
@@ -3488,7 +3492,7 @@ delete from public.hr_boss_calls;
 -- the price's CHECK is restated below; it goes first, so a row the new one allows (a fight at 0 gold, Tyler 2026-11-20) is never judged by the old
 alter table public.hr_boss_calls drop constraint if exists hr_boss_calls_fight_ck;
 insert into public.hr_boss_calls (call_id, hunt_id, from_hunt, monster_id, limit_ms, fight_fee, fight_stamina_ms, max_fights, drops, boss_level, boss_id, wins) values
-  ('chief_coppercap', 'coppercap_warrens_called', 'coppercap_warrens', 'chief_coppercap_called', 600000, 0, 150000, 100, '[{"item":"big_bones","ppm":1000000,"band":"common"},{"item":"coppercaps_tallow","ppm":144000,"band":"uncommon"},{"item":"steel_platebody","ppm":12660,"band":"scarce"},{"item":"steel_platebody_reinforced","ppm":10550,"band":"scarce"},{"item":"steel_platebody_fitted","ppm":10550,"band":"scarce"},{"item":"steel_platebody_fine","ppm":8440,"band":"scarce"},{"item":"boarhide_body","ppm":12660,"band":"scarce"},{"item":"boarhide_body_reinforced","ppm":10550,"band":"scarce"},{"item":"boarhide_body_fitted","ppm":10550,"band":"scarce"},{"item":"boarhide_body_fine","ppm":8440,"band":"scarce"},{"item":"scholar_body","ppm":12660,"band":"scarce"},{"item":"scholar_body_reinforced","ppm":10550,"band":"scarce"},{"item":"scholar_body_fitted","ppm":10550,"band":"scarce"},{"item":"scholar_body_fine","ppm":8440,"band":"scarce"},{"item":"coppercap_shield","ppm":42200,"band":"scarce"},{"item":"steelgrate","ppm":13300,"band":"rare"},{"item":"war_crown","ppm":13500,"band":"rare"},{"item":"willow_wand","ppm":3300,"band":"rare"},{"item":"willow_wand_true","ppm":2750,"band":"rare"},{"item":"willow_wand_heavy","ppm":2750,"band":"rare"},{"item":"willow_wand_fine","ppm":2200,"band":"rare"},{"item":"willow_spellbook","ppm":11000,"band":"rare"},{"item":"willow_staff","ppm":3300,"band":"rare"},{"item":"willow_staff_true","ppm":2750,"band":"rare"},{"item":"willow_staff_heavy","ppm":2750,"band":"rare"},{"item":"willow_staff_fine","ppm":2200,"band":"rare"},{"item":"verdigris_cake","ppm":11000,"band":"rare"},{"item":"coppercaps_cauldron","ppm":1270,"band":"trophy"},{"item":"cauldron_lid","ppm":8000,"band":"rare"}]'::jsonb, 52, 'chief_coppercap', 10),
+  ('chief_coppercap', 'coppercap_warrens_called', 'coppercap_warrens', 'chief_coppercap_called', 600000, 0, 150000, 100, '[{"item":"big_bones","ppm":1000000,"band":"common"},{"item":"coppercaps_tallow","ppm":144000,"band":"uncommon"},{"item":"steel_platebody","ppm":12660,"band":"scarce"},{"item":"steel_platebody_reinforced","ppm":10550,"band":"scarce"},{"item":"steel_platebody_fitted","ppm":10550,"band":"scarce"},{"item":"steel_platebody_fine","ppm":8440,"band":"scarce"},{"item":"boarhide_body","ppm":12660,"band":"scarce"},{"item":"boarhide_body_reinforced","ppm":10550,"band":"scarce"},{"item":"boarhide_body_fitted","ppm":10550,"band":"scarce"},{"item":"boarhide_body_fine","ppm":8440,"band":"scarce"},{"item":"scholar_body","ppm":12660,"band":"scarce"},{"item":"scholar_body_reinforced","ppm":10550,"band":"scarce"},{"item":"scholar_body_fitted","ppm":10550,"band":"scarce"},{"item":"scholar_body_fine","ppm":8440,"band":"scarce"},{"item":"coppercap_shield","ppm":42200,"band":"scarce"},{"item":"steelgrate","ppm":13300,"band":"rare"},{"item":"war_crown","ppm":13500,"band":"rare"},{"item":"willow_wand","ppm":3300,"band":"rare"},{"item":"willow_wand_true","ppm":2750,"band":"rare"},{"item":"willow_wand_heavy","ppm":2750,"band":"rare"},{"item":"willow_wand_fine","ppm":2200,"band":"rare"},{"item":"willow_spellbook","ppm":11000,"band":"rare"},{"item":"willow_staff","ppm":3300,"band":"rare"},{"item":"willow_staff_true","ppm":2750,"band":"rare"},{"item":"willow_staff_heavy","ppm":2750,"band":"rare"},{"item":"willow_staff_fine","ppm":2200,"band":"rare"},{"item":"verdigris_cake","ppm":11000,"band":"rare"},{"item":"coppercaps_cauldron","ppm":1230,"band":"trophy"},{"item":"cauldron_lid","ppm":8000,"band":"rare"}]'::jsonb, 52, 'chief_coppercap', 10),
   ('rat_king', 'millrace_sewer_called', 'millrace_sewer', 'rat_king_called', 600000, 0, 120000, 100, '[{"item":"bones","ppm":1000000,"band":"common"},{"item":"knotted_tails","ppm":150000,"band":"uncommon"},{"item":"crown_shard","ppm":14000,"band":"rare"},{"item":"kingsgrate","ppm":16000,"band":"rare"},{"item":"rat_kings_knot","ppm":14000,"band":"rare"},{"item":"rat_kings_crown","ppm":1480,"band":"trophy"},{"item":"kingstooth","ppm":10000,"band":"rare"}]'::jsonb, 16, 'rat_king', 5);
 alter table public.hr_boss_calls alter column fight_fee set not null, alter column fight_stamina_ms set not null, alter column max_fights set not null, alter column drops set not null,
   alter column boss_level set not null, alter column boss_id set not null, alter column wins set not null;
@@ -3551,7 +3555,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 224
      or (select count(*) from public.hr_hunt_limits) <> 45
      or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1405
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1407
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
@@ -3569,7 +3573,7 @@ begin
      or (select count(*) from public.hr_hunt_roster) <> 104
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
-     or (select count(*) from public.hr_hunt_weapons) <> 289
+     or (select count(*) from public.hr_hunt_weapons) <> 291
      or (select count(*) from public.hr_hunt_weapon_roles) <> 12
      or (select count(*) from public.hr_hunt_roles) <> 0
      or (select count(*) from public.hr_hunt_shields) <> 14
@@ -4458,6 +4462,7 @@ begin
     ('wickstead', 'bronze_platebody', 1),
     ('wickstead', 'bronze_platelegs', 1),
     ('wickstead', 'cache_wickstead', 1),
+    ('wickstead', 'farmhouse_crook', 1),
     ('wickstead', 'granary_whisker', 1),
     ('wickstead', 'leather_belt', 1),
     ('wickstead', 'leather_body', 1),
@@ -4469,6 +4474,7 @@ begin
     ('wickstead', 'road_carnelian', 1),
     ('wickstead', 'silk_thread', 1),
     ('wickstead', 'torn_company_badge', 1),
+    ('wickstead', 'wasp_sting', 1),
     ('wickstead', 'wolf_pelt', 1)
   ) d (hunt_id, item_id, need)
    where coalesce((select max(coalesce((b.drops->>d.item_id)::numeric, 0)) from public.hr_hunt_kill_bounds b
@@ -5546,11 +5552,13 @@ begin
     ('pit_rat_tail'),
     ('barn_wasp_sting'),
     ('cache_wickstead'),
+    ('farmhouse_crook'),
     ('granary_whisker'),
     ('loft_web'),
     ('orchard_boar_tusk'),
     ('road_carnelian'),
-    ('torn_company_badge')
+    ('torn_company_badge'),
+    ('wasp_sting')
   ) d (item_id)
    where not exists (select 1 from public.hr_hunt_vendor_value v where v.item_id = d.item_id and v.unit >= 1) order by 1 limit 1;
   if v_t is not null then raise exception 'a ground drops % and the shop lost its bid', v_t; end if;

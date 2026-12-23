@@ -45,7 +45,7 @@
 // ============================================================
 
 import { COMBAT_BALANCE } from './combat.js';
-import { endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
+import { endCertain, endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
 import { ENDS_ALONE, LEAVES_ALONE } from '../data/hunt-sessions.js';
 import { createRng } from './rng.js';
 import { charLevelFromXp } from './xp.js';
@@ -172,16 +172,15 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
   if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
   if (snap.wornCutPm) u.wornCutPm = snap.wornCutPm; else if (u.wornCutPm) delete u.wornCutPm;
-  /* CRAFTED JEWELRY'S PERKS, the same: never persisted, absent on a hero that wears none (damage.js roll, abilities.js fire). */
+  /* CRAFTED JEWELRY'S PERKS, the same: never persisted, absent on a hero that wears none (damage.js roll, abilities.js fire). THE BANE its moves read, too (damage.js moveBanePm). */
   if (snap.followPm) u.followPm = snap.followPm; else if (u.followPm) delete u.followPm;
-  if (snap.surgePm) u.surgePm = snap.surgePm; else if (u.surgePm) delete u.surgePm;
+  if (snap.surgePm) u.surgePm = snap.surgePm; else if (u.surgePm) delete u.surgePm; if (snap.bane) u.bane = snap.bane; else if (u.bane) delete u.bane;
   if (snap.focusPm) u.focusPm = snap.focusPm; else if (u.focusPm) delete u.focusPm;
   /* ELEMENTAL RESISTANCE (Tyler 2026-11-08), the same: from the gear the server holds, never persisted, absent with none (targeting.js elementOn). */
   if (snap.resistPm) u.resistPm = snap.resistPm; else if (u.resistPm) delete u.resistPm;
   /* THE OWN HEAL (the fist line's wraps, src/data/fists.js), the same: never persisted, absent with none (pull-cycle.js tickHeroes). */
   if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;
-  /* BORROWED MOVES' BLOWS (src/core/borrow-blow.js): each one's native weapon's reference blow at the hero's Level now, the same: never
-     persisted, absent with nothing borrowed (abilities.js blowOf). */
+  /* BORROWED MOVES' BLOWS (src/core/borrow-blow.js): each one's native weapon's reference blow at the hero's Level now, the same: never persisted, absent with nothing borrowed (abilities.js blowOf). */
   const bb = borrowBlowsOf(m.hero.borrowed, snap.level);
   if (bb) u.borrowBlows = bb; else if (u.borrowBlows) delete u.borrowBlows;
   syncTalents(u, m.hero, snap.level);   // THE ROADS' grants at the Level now, the same (talent-rows.js syncTalents): none with no build
@@ -302,7 +301,7 @@ function lootStreams(ctx, sw) {
  *        against that monster (a basic swing's accuracy and weapon weakness), shotRolls?(row, ammo) (the same with
  *        the item a shot spent in the ammo slot: damage.js blow), fx, buffsAt?(atMs) (re-measures the timed
  *        buff queue the member's bonus reads, at each of its boundaries) }
- * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
+ * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, dmgPmOf?: any, findMultOf?: any, sessionMode?: string, onSwing?: (at: { world: any, atMs: number, events: any[], ending: boolean }) => boolean | void, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
  *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId), dmgPmOf?(members, atMs) (a Tavern round's party damage, permille),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
@@ -310,7 +309,7 @@ function lootStreams(ctx, sw) {
  *        payPersonal; the instance's own frozen rule, hr_hunt_instance_read `personal_loot`; absent, the party's one roll as before),
  *        flameDrops? (the Inner Flame's note of every Remains a hero picks up and when, hunt-settle.js flameDropsOf: handed only when
  *        the server says the fire is lit; the server walks the fire from it, 1074-inner-flame-luck.sql; no die is drawn),
- *        sessionMode? (the instance's frozen mode id, src/data/session-modes.js; absent = the default, an unknown id throws),
+ *        sessionMode? (the instance's frozen mode id, src/data/session-modes.js; absent = the default, an unknown id throws), onSwing?({ world, atMs, events, ending }) (after each boundary, reads only; true ends the span there as a `toMs` there would: hunt-look.js),
  *        towerFloor? (the Burning Tower, src/core/hunt/tower.js: the floor whose room stands, or stands next, at this span's start: the
  *        server's read, hr_hunt_instance_read `tower_floor`; required on the Tower's ground, never read elsewhere) }
  * @returns { world, nextSwingAtMs, swings, track, events, kinds, members: { [key]: summary (on the Tower, `tower`: { floors: the floors
@@ -438,7 +437,7 @@ export function simulateHuntInstance(inst, ctx) {
           /* ...and on the Danger scale at the step its plan starts at (src/core/hunt/danger.js; never on a yard, a room or the Tower), the dial
              every respawn reads below (its health is the packs' from the first); off the scale none: the ground's rows as written. */
           const plan = planOf(ctx.ground, standing.map((x) => x.hero));
-          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length) : null;
+          const tier = plan ? dangerDial(ctx.ground, plan.step, standing.length, plan.risk) : null;
           if (tw) play.monsters = towerMonsters(ctx.towerFloor, tw);
           world = newHuntWorld(ctx.ground, ctx.grid, [heroOf(m)],
             { density: densityFor(ctx.ground, standing.length, pickOf(standing)), tier, monsters: monsOf(!!plan), ...(tw ? { tower: { floor: ctx.towerFloor, atMs } } : {}), ...(plan ? { density: tier.pull[0] } : {}) });
@@ -498,7 +497,7 @@ export function simulateHuntInstance(inst, ctx) {
       world.density = densityFor(ctx.ground, world.units.filter((u) => isHero(u)).length,
         pickOf(members.filter((m) => !m.left && m.unitId !== null)));
       /* ON THE DANGER SCALE (src/core/hunt/danger.js dangerDial): the step's own pull, and its dial in place of the tier's */
-      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world)) : null;
+      const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world), world.risk) : null;
       if (scale) world.density = scale.pull[0];
       /* THE LEADER'S HOLD PICK, read every swing; it takes force at the next lap boundary (pull-cycle.js), or at once
          in a world just made (every member that enters with it has joined by now). */
@@ -544,6 +543,7 @@ export function simulateHuntInstance(inst, ctx) {
       swings += 1;
     }
     atMs += tick;
+    if (world && ctx.onSwing && ctx.onSwing({ world, atMs, events: worldEvents, ending: members.some((m) => m.left || (m.unitId !== null && endCertain(m.hs))) }) === true) break;
   }
   /* AN END THAT IS ALREADY CERTAIN is stamped at the member's VERY NEXT boundary,
      even when it lies past this window's end: a store use the purse could not
@@ -560,7 +560,7 @@ export function simulateHuntInstance(inst, ctx) {
   boundaryReads();
   for (const m of members) {
     if (m.left || m.unitId === null) continue;
-    if (m.hs.goldOut === true || m.hs.bagFull === true || typeof m.hs.ruleStop === 'string' || typeof m.hs.runesOut === 'string' || m.hs.died === true || m.hs.bossFelled === true || m.hs.fellBack === true) {
+    if (endCertain(m.hs)) {
       stamped.set(m, endReasonAt(m.hs, m.hs.nextSwingAtMs) || 'gold_out');
     }
   }

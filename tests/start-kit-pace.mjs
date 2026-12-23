@@ -80,14 +80,27 @@ const lifeOf = (np, xp = null, seedBase = LIFE_SEEDS[0]) => playLife({ seedBase,
 const real = (L) => XP.charXpForLevel(L);
 /* v0.2.142's curve to Level 16 (steps 7-9 at 25,072 / 68,087 / 83,477 XP, then 83,478 + 657 m^2), the same total from 16 on */
 const V142 = [0, 0, 210, 619, 1417, 2977, 9418, 21731, 46803, 114890, 198367, 281845, 365980, 452086, 541477, 635467, 735370];
-/* Planted drifts: [line, what, { xpFor } | { monsters }]. Each must turn its own line red. */
+/* A slow Level SIZED AT THE SHIPPED PACE: the XP that makes step L -> L+1 take k times its band's cap at the rate the shipped life earned on it.
+   A fixed XP plant goes blind as the pace quickens (set v0.3.38: the four's default fight settings earn about 45,000 Level XP an hour at Level 12,
+   so "45,000 more" read 2.59 of 3 h and missed); a plant in hours keeps its teeth on any pace. */
+const capOf = (L, np = NP) => (np.steps.find((b) => L >= b.from && L <= b.to) || {}).h;
+function slowStep(life, L, k) {
+  const a = life.miles['0:' + L], z = life.miles['0:' + (L + 1)];
+  if (!a || !z || !(z.h > a.h) || !capOf(L)) throw new Error(`the shipped life never played Level ${L} -> ${L + 1} inside a band`);
+  const rate = (real(L + 1) - real(L)) / (z.h - a.h);
+  return Math.max(0, Math.round(rate * (k * capOf(L) - (z.h - a.h))));
+}
+/* Planted drifts: [line, what, { xpFor } | { from: (shipped life) => xpFor } | { monsters }]. Each must turn its own line red. */
 const MUTANTS = [
   ['SK-1', 'the v0.2.142 curve back, the game before this re-cut (Level 10 at 10.6 h, Levels 8 and 9 at 3.5 and 4.2 h)', { xpFor: (L) => (L <= 16 ? V142[L] : real(L)) }],
   /* RETIRED 2026-12-12 (Tyler, decision card): 'monsters with half again their HP'. Every open ground is on the Danger scale (monsters: 'formula'), whose
      fights build monsters from the step, so a monster row's hp, atk, def or xp at 1.5-3x leaves Level 10 at exactly 2.29 h: it plants nothing the game reads. */
   ['SK-1', 'Levels 2-10 at half price (the first ten Levels rushed)', { xpFor: (L) => (L <= 10 ? Math.round(real(L) / 2) : real(L) - Math.round(real(10) / 2)) }],
-  ['SK-2', '30,000 XP moved from Level 9 to Level 8 (a 3-hour Level under 10, Level 10 still inside its bounds)', { xpFor: (L) => real(L) + (L === 9 ? 30000 : 0) }],
-  ['SK-2', 'Level 12 -> 13 costs 90,000 more (a 4-hour Level where 10-15 take XP back)', { xpFor: (L) => real(L) + (L > 12 ? 90000 : 0) }],
+  /* XP moved from Level 9 to Level 8 (a re-cut that holds Level 10): Level 9 pays all it holds but one XP, and only the rest moves Level 10 */
+  ['SK-2', 'Level 8 -> 9 at 1.5x its band\'s cap at the shipped pace, paid out of Level 9 (a slow Level under 10, Level 10 moved as little as Level 9 allows)',
+    { from: (life) => { const e = slowStep(life, 8, 1.5), m = Math.min(e, real(10) - real(9) - 1); return (L) => real(L) + (L === 9 ? e : L > 9 ? e - m : 0); } }],
+  ['SK-2', 'Level 12 -> 13 at 1.5x its band\'s cap at the shipped pace (a 4.5-hour Level where 10-15 take XP back)',
+    { from: (life) => { const e = slowStep(life, 12, 1.5); return (L) => real(L) + (L > 12 ? e : 0); } }],
   ['SK-3', 'a wall at Level 15 (its step ten times dearer: the life never reaches 16)', { xpFor: (L) => real(L) + (L > 15 ? 9 * (real(16) - real(15)) : 0) }],
 ];
 
@@ -116,7 +129,8 @@ async function main() {
       let undo = null, red = [];
       try {
         if (plant.monsters) undo = await scaleMonsters(plant.monsters);
-        red = judge([await lifeOf(NP, plant.xpFor ? curveOf(plant.xpFor) : null, LIFE_SEEDS[1])]).filter((s) => s.startsWith(line));
+        const xpFor = plant.from ? plant.from(lives[1]) : plant.xpFor;
+        red = judge([await lifeOf(NP, xpFor ? curveOf(xpFor) : null, LIFE_SEEDS[1])]).filter((s) => s.startsWith(line));
       } finally { if (undo) undo(); }
       console.log(`  ${red.length ? 'ok  ' : 'MISS'} ${line} ${what}${red.length ? ' (' + red[0] + ')' : ''}`);
       if (!red.length) miss++;

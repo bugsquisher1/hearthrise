@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (server half of the approved social screens, claude/project-thread-2lswet, 2026-12-22; owner: \"social screens are all fantastic\"; Security S-216): party_people[].player, and share/can/bar on party_invites[]. Restates hr_social_party_view and hr_party_invites_view; splices hr_hunt_party_join_with so the Join and the invitation read one share rule (hr_party_join_share). No verb, grant or table. EDGE-ORDER: either (no edge change). CLIENT: either; every new field is optional to read."
+}

@@ -1150,7 +1150,7 @@ async function regearArm(db, M) {
        then the server dresses it and the Start sends it back. Hero 1 is never touched. */
     const calls0 = server.calls.length;
     const pause = async () => {
-      await db.query(`update public.hunt_sessions set leave_at = least(leave_at, now() - interval '1 second') where user_id = $1 and ended_at is null and leave_at is not null`, [A]);
+      await shift(db, 60);   // the lap passes: a hunt saved up to this instant has nothing owed to end in
       await tickUntilHome(db, M, A, { toMs: await nowMs(db) });
     };
     /* the press for hero 0 alone (the row names every hero out hunting with plain upgrades; one is enough to prove the other stays) */

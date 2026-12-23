@@ -78,7 +78,8 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
-  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql'];
+  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql',
+  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
@@ -93,7 +94,9 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
    re-applied after it (CHAIN's tail), as a replay does. */
 /* and 1359-trade-boards.sql: hr_lb_boards lists the trades' boards too, over the gold-given file's image */
 /* and 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql: hr_town_look carries the glow a hero shows and the mount it rides, over the seams file's image */
-const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'],
+/* and 1651-party-people-names.sql: hr_social_party_view names a seat's player, over 1104-weapon-glow-seen.sql's image */
+/* and 1653-hidden-hero-doors.sql: hr_town_view lists a hero that hides once, over the seams file's image */
+const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
 /* a body from its head to its own closing $fn$; (a PL/pgSQL body's `end $fn$;`, a LANGUAGE sql body's bare one), whatever its dollar tag and the case of its head */
 const ownBody = (text, fn) => {
@@ -206,8 +209,10 @@ export const MUTANTS = {
   given_never_resets: { arm: 'TS-GIVEN', why: 'last month still counts', allMonths: true },
   /* A ROUND'S PARTY DAMAGE (1629-round-bonus.sql) */
   bonus_not_added: { arm: 'TS-BONUS', why: 'a paid round adds no hours', db: [SHOW, "      insert into public.account_round_hours (user_id, from_at, until_at, pm)", "      if false then insert into public.account_round_hours (user_id, from_at, until_at, pm)",
-    "          from (select greatest(now(), coalesce(max(h.until_at), now())) as at from public.account_round_hours h where h.user_id = v_uid) f;", "          from (select greatest(now(), coalesce(max(h.until_at), now())) as at from public.account_round_hours h where h.user_id = v_uid) f; end if;"] },
-  bonus_from_now: { arm: 'TS-BONUS', why: 'a second round eats the hours the first still holds', db: [SHOW, 'select greatest(now(), coalesce(max(h.until_at), now())) as at', 'select now() as at'] },
+    "                  from public.account_round_hours h where h.user_id = v_uid) f;", "                  from public.account_round_hours h where h.user_id = v_uid) f; end if;"] },
+  bonus_from_now: { arm: 'TS-BONUS', why: 'a second round eats the hours the first still holds', db: [SHOW, 'select greatest(now(), coalesce(max(h.until_at), now()),', 'select greatest(now(), now(),'] },
+  bonus_in_the_seen_window: { arm: 'TS-BONUS', why: 'a round bought while a hero hunts counts from now, inside the swings its browser has seen (lever horizon)',
+    db: [SHOW, "(select max(public.hr_hunt_seed_horizon(o.id)) from public.hunt_sessions o where o.user_id = v_uid and o.ended_at is null)) as at", 'now()) as at'] },
   bonus_first_rung: { arm: 'TS-BONUS', why: 'every round adds the first round\'s hours', db: [SHOW, 'make_interval(hours => v_rule.bonus_hours[v_n + 1])', 'make_interval(hours => v_rule.bonus_hours[1])'] },
   bonus_ignores_switch: { arm: 'TS-BONUS', why: 'an account the switch is off for gets hours', db: [SHOW, "v_rule.bonus_pm is not null and public.hr_feature_on('round_bonus', v_uid) then", 'v_rule.bonus_pm is not null then'] },
   price_ignores_switch: { arm: 'TS-BONUS', why: 'the dearer price is charged with no bonus behind it', db: ['public.hr_town_sink_price(uuid,text,integer)', "if v_before is not null and not public.hr_feature_on('round_bonus', p_user) then", 'if false then'] },
@@ -433,7 +438,7 @@ const ARMS = {
     const plantIn = (f) => (mutant && mutant.sql && mutant.sql[0] === f ? plantSql(MIG(f), mutant.sql) : MIG(f));
     const inventory = async () => (await q(db, `select p.oid::regprocedure::text fn, md5(pg_get_functiondef(p.oid)) m from pg_proc p
       where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname in ('hr_sink_price', 'hr_sink_lock', 'hr_sink_bought_today', 'hr_title_of', 'hr_town_extras', 'hr_town_shows_of', 'hr_town_look', 'hr_town_view', 'hr_chat_row', 'hr_chat_name_authority',
-        'hr_gold_given_add', 'hr_lb_boards', 'hr_lb_row', 'hr_crier_send', 'hr_crier_has_link', 'hr_town_crier_quote', 'hr_town_show', 'hr_town_show_free_at', 'hr_town_show_push', 'hr_town_sink_quote', 'hr_town_sinks_view', 'hr_hearth_flame_of', 'hr_hearth_burn') order by 1`))
+        'hr_gold_given_add', 'hr_lb_boards', 'hr_lb_row', 'hr_crier_send', 'hr_crier_has_link', 'hr_town_crier_quote', 'hr_town_show', 'hr_town_show_free_at', 'hr_town_show_push', 'hr_town_sink_quote', 'hr_town_sinks_view', 'hr_hearth_flame_of', 'hr_hearth_burn', 'hr_social_party_view') order by 1`))
       .map((r) => r.fn + ':' + r.m).join('\n');
     /* a later lane has put its body in a stub, as the hero lane will */
     await db.exec(`create or replace function public.hr_title_of(p_user uuid, p_slot int) returns text language sql stable security definer set search_path = public, pg_catalog as $fn$ select 'the Later Lane'::text $fn$`);
@@ -563,6 +568,14 @@ const ARMS = {
     for (const p of [2000, 4000]) if (!(await bought(db, B, 0, 'cinnabar', p)).ok) out.push('it can not buy a powder at ' + p);
     if (!(await bought(db, B, 0, 'round', 5000)).ok || (await hours(B)).length) out.push('an account the switch is off for got hours: ' + JSON.stringify(await hours(B)));
     if (X.HW.bonusRows(X.TI.parseSinks(await as(db, B, 'select public.hr_town_sinks_view(0)'))).length) out.push('its window says there is a bonus');
+    /* a round bought while another hero of the account hunts starts at that hunt's seed horizon, never inside the swings its browser has seen */
+    await db.query("update public.hr_feature_switches set scope = 'accounts', accounts = array[$1::uuid, $2::uuid] where switch_id = 'round_bonus'", [A, B]);
+    await hero(db, B, 1, 'Wren');
+    await db.query("insert into public.hunt_sessions (user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at) values ($1, 1, 'mill_cellar', now(), now(), now(), now() + interval '10 minutes')", [B]);
+    const held = await bought(db, B, 0, 'round', 40000);
+    const at = await one(db, 'select (select h.from_at from public.account_round_hours h where h.user_id = $1) = (select public.hr_hunt_seed_horizon(s.id) from public.hunt_sessions s where s.user_id = $1 and s.ended_at is null)', [B]);
+    if (!held.ok || at !== true) out.push('a round bought while a hero hunts starts at ' + JSON.stringify(await hours(B)) + ', not that hunt\'s seed horizon: ' + JSON.stringify(held).slice(0, 160));
+    await db.query("update public.hr_feature_switches set scope = 'accounts', accounts = array[$1::uuid] where switch_id = 'round_bonus'", [A]);
     const before = X.HW.bonusRows(X.TI.parseSinks(await as(db, A, 'select public.hr_town_sinks_view(0)'))).map((r) => r.join(' ')).join(' | ');
     if (before !== 'Party Damage +5% | Time Remaining Not Active | Next Round +4h') out.push('before a round the window reads: ' + before);
     /* three rounds, end to end, and a retried key adds nothing */

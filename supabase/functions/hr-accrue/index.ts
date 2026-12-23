@@ -78,7 +78,7 @@ import { engineInputsFromEnvelope } from './envelope.js';
 /* HUNT SESSIONS (ruling HR-2026-10-14, lane C2). The two hunt verbs, and the
    cheap "is a hunt open?" read the accrue path makes so the old combat pricing
    never runs for a hunter. */
-import { runHuntVerb, settleHunt, HUNT_OPEN_SQL } from './hunt-settle.js';
+import { runHuntVerb, settleHunt, countWorkerCpu, HUNT_OPEN_SQL } from './hunt-settle.js';
 import { dbRetryCode } from './edge-faults.js';
 import { unexpectedLine } from './edge-log.js';
 import { verifyJwt, bearerOf } from './jwt.js';
@@ -101,7 +101,7 @@ import {
   runMarketWantPlace, runMarketWantPiecePlace, runMarketWantCancel, runMarketWants, runMarketPieceWants,
 } from './market.js';
 import { runGmStop } from './gm-stop.js';
-import { withCors } from './cors.js';
+import { withCors, DOORS_HEADER, pageDoors } from './cors.js';
 /* THE WORLD TICK'S OWN ENTRY (WORLD_TICK_DESIGN.md §15c, milestone 1b). It is
    the ONE request path that reaches the engine with no player behind it, so it
    is its own module with its own adversarial review and its own test
@@ -140,6 +140,8 @@ const TICK_SECRET = Deno.env.get('HR_TICK_SHARED_SECRET') ?? '';
 
 /* THE FLUSH'S OFF SWITCH: secret HR_HUNT_FLUSH=off and every viewed poll saves again (hunt-settle.js flushDue). */
 const HUNT_FLUSH = (Deno.env.get('HR_HUNT_FLUSH') ?? '') !== 'off';
+/* THE LOOK-AHEAD'S OFF SWITCH: secret HR_HUNT_LOOK=off and every viewed check replays the hunt from its last save again (hunt-look.js). */
+const HUNT_LOOK = (Deno.env.get('HR_HUNT_LOOK') ?? '') !== 'off';
 
 /* Constraint 2, enforced at MODULE LOAD rather than per request. A copy-pasted
    session-mode connection string is the single most likely way the pooler rule
@@ -177,10 +179,12 @@ const SUPABASE_URL = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '');
 const JWKS_URL = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1/.well-known/jwks.json` : '';
 const ISSUER = SUPABASE_URL ? `${SUPABASE_URL}/auth/v1` : '';
 
+/* Which copies of this function a page may ask, on every answer (cors.js, THE PAGE DOORS). Unset: pages ask hr-accrue. */
+const PAGE_DOORS = pageDoors(Deno.env.get('HR_PAGE_DOORS'));
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(PAGE_DOORS ? { [DOORS_HEADER]: PAGE_DOORS } : {}) },
   });
 
 /* ── Idempotency ────────────────────────────────────────────────────────────
@@ -246,6 +250,9 @@ type Row = Record<string, any>;
    `Deno.serve(` in this payload and it must be this one — tests/cors-preflight.mjs
    asserts that against the PACKED bytes, so a second registration cannot
    quietly bypass the wrapper. */
+/* one meter of engine CPU for this worker's life, over every request it serves (hunt-settle.js THE WHOLE WORKER'S CPU) */
+countWorkerCpu();
+
 Deno.serve(withCors(async (req: Request): Promise<Response> => {
   /* The build fingerprint. No identity, no database, no state — it exists so
      the smoke suite can compare the bytes DEPLOYED against the bytes in the
@@ -392,6 +399,18 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         await markSelf(tx);
         return await tx.unsafe(text, params as any[]);
       }) as unknown as Record<string, any>[];
+
+    /* A HUNTER'S ANSWER from its settle: what it paid or why not. One that could not settle (refused, busy) answers 200 with the reason, the
+       hero's version and the server's clock, so the page neither reloads nor counts it as an answer; `env` is the read that has them. */
+    const hunterAnswer = async (hv: Record<string, any>, env?: Record<string, any>): Promise<Response> => {
+      if (hv.status !== 200) {
+        const st = env ?? (await exec('select public.hr_accrue_read($1::uuid, $2::int) as state', [user, slot]))[0]?.state;
+        return json({ ok: true, accrued: false, reason: SKIP.HUNT_OPEN, version: st?.version, now: st?.now,
+          hunt: { outcome: hv.outcome, reason: hv.reason ?? null } });
+      }
+      return json({ version: env?.version, now: env?.now, ...hv.body, ok: true, accrued: hv.outcome === 'paid',
+        reason: hv.outcome === 'paid' ? null : (hv.reason ?? SKIP.HUNT_OPEN) });
+    };
 
     /* ── THE CLOSED-MODE ANSWER (Security, closed-mode review item 4) ────────
        Every verb's answer leaves through here. A rate-gate refusal is asked
@@ -679,6 +698,18 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
     if (intent.verb === 'gm_stop') {
       const out = await runGmStop({ exec, gm: user, stop: intent.gmStop, intentId: intent.intentId });
       return await reply(out.body, out.status);
+    }
+
+    /* ── A HUNTER'S OWN ASK GOES STRAIGHT TO ITS HUNT ────────────────────────
+       `have` or `confirm` rides only a hunter's ask (src/session/hunt-ask.js). It used to run the town's whole read first (six statements
+       in one transaction, then the seed and perks in another) and drop every answer: 28 of a watched ask's round trips (measured
+       2026-12-22). The settle's own first statement passes the same rate gate, first, on the same bucket. Only when no hunt is open does
+       the ask go on to the read below. What `have` says is never trusted: it picks the shorter road, and both price from the server's rows. */
+    if (Number.isSafeInteger(intent.have) || intent.confirm) {
+      const hv = await settleHunt({ exec, user, slot, mode: 'settle', bucket: rateBucketFor('accrue'), project: true, live: true, poll: true, have: intent.have,
+        confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end', look: HUNT_LOOK });
+      if (hv.outcome === 'limited') return await reply({ ok: false, error: 'rate_limited' }, 429);
+      if (hv.outcome !== 'none') return await hunterAnswer(hv);
     }
 
     // ── READ. One transaction, engine role, rate gate FIRST. ───────────────
@@ -1078,18 +1109,11 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
          client's `settle_first` recovery — "run accrue, retry" — working
          for a hunter. Nothing else settles here: the rested bank that rode
          this path left the game on 2026-11-21 (S-9). */
-      const huntOpenHere = out.reason === SKIP.HUNT_OPEN;
-      const respond = async (auxOut: Record<string, any>): Promise<Response> => {
-        if (!huntOpenHere) return json(auxOut);
+      if (out.reason === SKIP.HUNT_OPEN) {
         const hv = await settleHunt({ exec, user, slot, mode: 'settle', bucket: null, project: true, live: true, have: intent.have,
-          confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end' });
-        if (hv.status !== 200) {
-          return json({ ...auxOut, hunt: { outcome: hv.outcome, reason: hv.reason ?? null } });
-        }
-        return json({ ...auxOut, ...hv.body, ok: true,
-          accrued: hv.outcome === 'paid',
-          reason: hv.outcome === 'paid' ? null : (hv.reason ?? auxOut.reason ?? null) });
-      };
+          confirm: HUNT_FLUSH && intent.confirm === true, end: intent.confirm === 'end', look: HUNT_LOOK });
+        return await hunterAnswer(hv, env);
+      }
       // Nothing to pay. NOTHING IS WRITTEN — in particular the watermark is not
       // advanced, so a sub-threshold call cannot confiscate the time it
       // declined to pay for. The rate budget HAS been spent (see the gate
@@ -1101,7 +1125,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
          (applyEnvelopeState) never runs on it, so anything carried only by the
          accrued path would be invisible to exactly the player who opens the
          Bestiary after a reload. Nothing is minted here; it is a read. */
-      return await respond({ ok: true, accrued: false, reason: out.reason, version: env.version, now: env.now,
+      return json({ ok: true, accrued: false, reason: out.reason, version: env.version, now: env.now,
         ...(bestiary ? { bestiary } : {}),
         ...(collection ? { collection } : {}) });
     }

@@ -130,7 +130,7 @@ delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, kill_xp_pm, boss_xp_pm) values
   ('ash_gardens', 80, 25, 1062, 5059, 1000, 1000),
   ('bellstone_cut', 85, 80, 1062, 19021, 1000, 1000),
-  ('charwood', 50, 20, 1062, 3438, 1000, 7400),
+  ('charwood', 50, 15, 1062, 3054, 1000, 7400),
   ('cobalt_delvings', 130, 85, 1062, 5365, 1000, 1000),
   ('coppercap_warrens', 80, 25, 1062, 7092, 1000, 8400),
   ('gallowgate', 90, 40, 1062, 3501, 1000, 1000),

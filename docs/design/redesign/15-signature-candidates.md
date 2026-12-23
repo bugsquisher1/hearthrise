@@ -825,6 +825,20 @@ One Signature for each of the five new grounds (the Tanyards, Lime Kilns, Sallow
 
 **Owed:** the Tally sits just under the bar. A mage Signature on this cell reads small: the four's pace answers to what it takes, and Fireball is the mage's smallest share. A reshape that changes what the four takes, or a second Fireball piece, is the next try. **Not read:** the spread bar. Each row is its ground's only Signature, and a second ground is owed once the grounds open.
 
+## Batch 7, the first under Level 40 (2026-12-22)
+
+From the owner's old-ideas list (Brief 1): the first Signature a four can find was at Hask's Ford, Level 40. Bellstone Cut (24 to 35) now drops one, from the Pit Drowned, on the iron belt, at the Signatures' own 45 hours.
+
+| # | Signature | Base | As built | Pace steps (se, seeds) |
+|---|---|---|---|---|
+| 54 | Quarry Chain (tank, belt) | iron_belt | Hit while 3 or more enemies attack the wearer: 10% less damage for 4 s (Guarded), once every 6 s | +8.7 (1.1, 12) |
+
+**How it plays:** a tank that holds a pack together takes 10% less for two thirds of the fight, until the third monster from the end falls.
+
+**The clock is ours.** The brief had no clock. With none, the pack's blows kept Guarded up all fight and it read +14.6 (1.1), over the band's 13. With 6 s it reads +8.7.
+
+**Read on:** the tank four (tank, bow, mage, healer) on Bellstone Cut at Level 29, MID kits, Steady, 8 h, on the armor fix of 2026-12-22 (`b7-bellstone-chain.json`, `b7w-bellstone-chain-noclock.json`). A held step buys 0.427% pace there (`pace-step.mjs`). **Not read:** the spread bar.
+
 ## How Signatures work
 
 - **What it is:** a named piece with one fixed rule nothing else gives. No roll, no ranks. Every move and every rune family has one. 16 more are procs, auras, low-health effects, loot hooks, utility, unique stats and one pair.

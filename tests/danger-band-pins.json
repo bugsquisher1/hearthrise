@@ -53,7 +53,7 @@
    "refStep": 500,
    "floorStep": 405,
    "topStep": 585,
-   "refKillsHead": 160,
+   "refKillsHead": 180,
    "refHeld": 530,
    "coinPm": 4200,
    "print": "add23be43d8ea656",
@@ -71,7 +71,7 @@
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-held.json",
     "tools/balance-program/redesign/grounds/catacomb_bone_wing-deep.json"
    ],
-   "hand": "2026-12-22 (the armor fix, owner Yes): refKillsHead 160, not the measured 140. A cape's cut now lands whole, so the C7 four at Level 175 in a Cerecloth Cloak holds step 514 where it held 489 and read 1.34 of the hours at 140 (6 seeds x 2 h; 1.17 before the fix); 1.17 at 160. The steps and the coin stand as measured."
+   "hand": "2026-12-22 (the armor fix, owner Yes): refKillsHead 160, not the measured 140. A cape's cut now lands whole, so the C7 four at Level 175 in a Cerecloth Cloak holds step 514 where it held 489 and read 1.34 of the hours at 140 (6 seeds x 2 h; 1.17 before the fix); 1.17 at 160. 180 later that day: a weapon's bane also counts in spells and abilities, beside its own cap, and the same four read 1.24 at 160, 1.10 at 180 (Level 185: 0.89; 3 seeds x 2 h). The steps and the coin stand as measured."
   },
   "catacomb_flooded_wing": {
    "refStep": 470,
@@ -616,11 +616,11 @@
   },
   "charwood": {
    "refStep": 50,
-   "floorStep": 20,
-   "topStep": 145,
+   "floorStep": 15,
+   "topStep": 150,
    "refKillsHead": 125,
    "refHeld": 65,
-   "coinPm": 2300,
+   "coinPm": 2000,
    "print": "0a9e4932fc942e96",
    "verdict": "OPEN",
    "levels": {
@@ -628,22 +628,14 @@
     "top": 150,
     "mid": 142
    },
-   "measured": "2026-12-17",
+   "measured": "2026-12-22",
    "evidence": [
     "tools/balance-program/redesign/grounds/charwood-ref.json",
     "tools/balance-program/redesign/grounds/charwood-top.json",
     "tools/balance-program/redesign/grounds/charwood-floor.json",
     "tools/balance-program/redesign/grounds/charwood-held.json",
     "tools/balance-program/redesign/grounds/charwood-deep.json"
-   ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2300 by hand, not the measured 3000: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2300 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
-   "firstHours": {
-    "level": 142,
-    "hours": 2,
-    "seeds": 3,
-    "coinPm": 2300,
-    "wagePm": 1001
-   }
+   ]
   },
   "the_icehouse": {
    "refStep": 160,

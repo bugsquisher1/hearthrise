@@ -6,7 +6,7 @@
 //   node tests/alert-relay.mjs            the guard (the replayed chain, stub Vault, pg_net and pg_cron)
 //   node tests/alert-relay.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql supabase/migrations/1276-tick-alarms-see-hunts.sql
+// mutant-anchors: supabase/migrations/2027-02-22-alert-relay.sql supabase/migrations/1619-hunt-save-every-3-min.sql
 //
 // PGlite has neither Vault, pg_net nor pg_cron's run history, so the replay exercises the relay dry. Here the three are
 // stubbed with production's shape (read 2026-11-03): net.http_post records what would leave, Discord's answer is a row a
@@ -57,9 +57,9 @@ const MIG = '2027-02-22-alert-relay.sql';
 const HOOK = 'https://discord.com/api/webhooks/1234567890/SECRETTOKEN_abc-123';
 const PING = 'https://hc-ping.com/01234567-89ab-cdef-0123-456789abcdef';
 const fileText = () => readFileSync(join(ROOT, 'supabase', 'migrations', MIG), 'utf8').replace(/\r\n/g, '\n');
-/* hr_ops.alert_watch is RESTATED by 1276-tick-alarms-see-hunts.sql (the hunts' answers, the freeze line from one source):
+/* hr_ops.alert_watch is RESTATED by 1619-hunt-save-every-3-min.sql (the hunts' answers, the freeze line from one source):
    its live body is that file's, so the watch's mutants edit that text and a re-apply of MIG is followed by this one. */
-const WATCH_MIG = '1276-tick-alarms-see-hunts.sql';
+const WATCH_MIG = '1619-hunt-save-every-3-min.sql';
 const watchText = () => readFileSync(join(ROOT, 'supabase', 'migrations', WATCH_MIG), 'utf8').replace(/\r\n/g, '\n');
 
 const STUBS = `
@@ -505,8 +505,8 @@ const MUTANTS = [
   { id: 'answers_ignored', arm: 'WT-UNANSWER', why: 'posts that nobody answers read as fine', edits: [['  v_on := v_posted >= 3 and v_answers <= 0;', '  v_on := false;']] },
   { id: 'unanswered_fires_always', arm: 'WT-UNANSWER', why: 'every post reads as unanswered', edits: [['  v_on := v_posted >= 3 and v_answers <= 0;', '  v_on := v_posted >= 3;']] },
   { id: 'refusing_at_once', arm: 'WT-REFUSE', why: 'a refusal pages at once', edits: [["perform hr_ops.alert_note('tick-refusing', v_on, interval '30 minutes',", "perform hr_ops.alert_note('tick-refusing', v_on, interval '1 minute',"]] },
-  { id: 'stall_at_sawtooth', arm: 'WT-STALL', why: 'the by-design 100 s sawtooth pages', edits: [['  c_worst      constant numeric := 240;', '  c_worst      constant numeric := 60;']] },
-  { id: 'stall_blind', arm: 'WT-STALL', why: 'stopped hunts are not read', edits: [['  v_on := coalesce(v_worst, 0) > c_worst or v_stalled > greatest(1, 0.1 * v_open);', '  v_on := false;']] },
+  { id: 'stall_at_sawtooth', arm: 'WT-STALL', why: 'the by-design 100 s sawtooth pages', edits: [['  v_on := coalesce(v_worst, 0) > greatest(c_worst, v_closed + v_flush) or', '  v_on := coalesce(v_worst, 0) > 60 or']] },
+  { id: 'stall_blind', arm: 'WT-STALL', why: 'stopped hunts are not read', edits: [['  v_on := coalesce(v_worst, 0) > greatest(c_worst, v_closed + v_flush) or v_stalled > greatest(1, 0.1 * v_open);', '  v_on := false;']] },
   { id: 'freeze_one_tab', arm: 'WT-FREEZE', why: 'one hidden tab pages', edits: [['  v_on := v_freezing >= 2 and v_freezing >= 0.3 * v_watched;', '  v_on := v_freezing >= 1;']] },
   { id: 'refusal_hunts_blind', arm: 'WT-REFUSE', why: 'the hunts\' refusals are not read (finding 3): a hunt-only outage never pages', edits: [["coalesce(sum(coalesce((l.detail#>>'{edge,refused}')::bigint, 0) + coalesce((l.detail#>>'{edge,hunts_refused}')::bigint, 0))", "coalesce(sum(coalesce((l.detail#>>'{edge,refused}')::bigint, 0))"]] },
   { id: 'settled_hunts_blind', arm: 'WT-REFUSE', why: 'hunts settling are not read: a town refusal pages while the world runs', edits: [["coalesce(sum(coalesce((l.detail#>>'{edge,settled}')::bigint, 0) + coalesce((l.detail#>>'{edge,hunts_settled}')::bigint, 0))", "coalesce(sum(coalesce((l.detail#>>'{edge,settled}')::bigint, 0))"]] },

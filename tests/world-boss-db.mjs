@@ -21,7 +21,7 @@
 //             own points, both come off one pool, their sum is what the pool lost, and he falls once: one fire mark, one System line
 //   WB-PAID   each account claims once: the mark's buff, claw and cloak; the same key replays, a new key is refused, Storage and the journal hold one of each
 //   WB-LATE   points after the fall still count to the account's marks and move no second fall
-//   WB-BUFF   the damage buff is on every hero of the account, and on nobody else's
+//   WB-BUFF   the damage buff is on every hero of the account, and on nobody else's; a mark claimed mid-hunt plays from the next Enter
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -114,7 +114,7 @@ async function backdate(db, uid, anchorMs) {
 const makeExec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
 /* `minutes` of the account's hunt, from `fromMs`: closed (the world tick) or viewed (the edge's own settle) */
-async function hunt(db, M, uid, door, fromMs, minutes) {
+async function hunt(db, M, uid, door, fromMs, minutes, after = null) {
   const exec = makeExec(db);
   for (let at = fromMs + SPAN; at <= fromMs + minutes * 60000; at += SPAN) {
     if (!await inRoom(db, uid)) return;
@@ -127,6 +127,7 @@ async function hunt(db, M, uid, door, fromMs, minutes) {
       const v = await M.HS.settleHunt({ exec, user: uid, slot: 0, mode: 'settle', bucket: null, project: true, live: true, atMs: at, minWindowMs: 0 });
       if (v.outcome !== 'paid') throw new Error('harness: the viewed settle paid nothing: ' + JSON.stringify({ o: v.outcome, r: v.reason, d: v.body && v.body.detail }).slice(0, 300));
     }
+    if (after) await after();
   }
 }
 
@@ -240,12 +241,15 @@ async function poolArm(boot) {
   if (await num(db, 'select count(*) from public.hr_world_boss_windows') !== 1) bad.push('WB-POOL two accounts opened more than one pool');
   const from = Math.floor(Date.now() / 1000) * 1000 - 100 * 60000;
   await backdate(db, A, from); await backdate(db, B, from);
-  await hunt(db, M, A, 'closed', from, 45);
-  await one(db, 'select public.hr_world_boss_tick()');
   const milli = async (u) => num(db, 'select coalesce((select milli from public.hr_world_boss_shares where user_id = $1), 0)', [u]);
+  const kept = [];
+  await hunt(db, M, A, 'closed', from, 45, async () => { kept.push(await milli(A)); });
+  await one(db, 'select public.hr_world_boss_tick()');
   const pool = async () => (await q(db, 'select size, dealt, fell_at from public.hr_world_boss_windows'))[0];
   const a1 = await milli(A);
   if (!(a1 > 0)) return [...bad, 'WB-POOL 45 minutes with the browser closed earned no points'];
+  /* every settle adds to the points before it: they never fall, and they pass what the first paying settle gave */
+  if (kept.some((x, i) => i > 0 && x < kept[i - 1]) || a1 <= kept.find((x) => x > 0)) bad.push('WB-POOL the points after each settle read ' + [...new Set(kept)].join(', '));
   if (await milli(B)) bad.push('WB-POOL one account\'s falls paid another\'s points');
   /* a pool the two empty together and neither alone: A's points now and half as many again */
   await db.query('update public.hr_world_boss_windows set size = $1', [Math.ceil(1.5 * a1 / 1000)]);
@@ -276,6 +280,17 @@ async function poolArm(boot) {
   await one(db, 'select public.hr_world_boss_tick()');
   if (!(await milli(A) > a1)) bad.push('WB-LATE falls after his fall earned nothing');
   if (await marks() !== 1 || await lines() !== 1) bad.push('WB-LATE a second fall was marked');
+  /* WB-POOL ADDS: one fall credited by hand lands ON TOP of the points before it, then is put back (the settles alone can't tell
+     an add from a replace once a climbing party's later settles each pay more than the first: the mutant escaped on v0.3.38) */
+  {
+    const a2 = await milli(A), f2 = await num(db, 'select hero_falls from public.hr_world_boss_shares where user_id = $1', [A]);
+    const lvA = await num(db, 'select public.hr_level_of($1, 0)', [A]), step = calledStep(lvA) + 45;
+    const pts = await num(db, 'select public.hr_world_boss_points($1, $2)', [step, lvA]);
+    await db.query("select public.hr_world_boss_credit(null, $1, now() - interval '1 minute', now(), $2::jsonb)", [step, JSON.stringify([{ user: A, slot: 0, delta: { journal: { meta: { kills: 1 } } } }])]);
+    const a3 = await milli(A);
+    if (!(pts > 0) || a3 !== a2 + pts * 1000) bad.push('WB-POOL one more fall of ' + pts + ' points left ' + a3 + ' milli on ' + a2 + ': a settle does not add to the points before it');
+    await db.query('update public.hr_world_boss_shares set milli = $1, hero_falls = $2 where user_id = $3', [a2, f2, A]);
+  }
 
   /* WB-PAID: lift each account to Mark 2 (the play above is minutes, the mark is six party hours) and claim */
   const items = async (u) => (await q(db, 'select item_id, qty from public.account_bank where user_id = $1 order by item_id', [u])).map((i) => i.item_id + ' x' + i.qty);
@@ -298,9 +313,16 @@ async function poolArm(boot) {
   const days = await one(db, 'select extract(epoch from (buff_until - $2::timestamptz)) / 86400 from public.hr_world_boss_accounts where user_id = $1', [A, until]);
   if (third.ok !== true || !same(third.paid.marks, [3]) || third.paid.items.length || Math.abs(Number(days) - WORLD_BOSS_MARKS[2].buffDays) > 0.001) bad.push('WB-PAID Mark 3 answered ' + short(third) + ' and moved the buff by ' + days + ' days');
 
-  /* WB-BUFF: every hero of the account, and nobody else's */
+  /* WB-BUFF: every hero of the account, and nobody else's; and a mark claimed mid-hunt waits for the next Enter (lever horizon): A's four
+     entered before the claim, so they play without it until the mark is one that began before their Enter */
   await hero0(db, M, C, { level: 20, gold: 0 });
-  for (const [u, slot, on] of [[A, 0, true], [A, 3, true], [C, 0, false]]) {
+  const cases = [[A, 0, false], [A, 3, false], [C, 0, false]];
+  for (const [u, slot] of [[A, 0], [A, 3]]) {
+    if ('worldBossBuff' in await one(db, 'select public.hr_perks_of($1::uuid, $2)', [u, slot])) bad.push('WB-BUFF ' + NAMES[u] + '\'s hero ' + slot + ' plays a mark claimed in its running hunt');
+  }
+  await db.query('update public.hr_world_boss_accounts set buff_from = (select min(h.entered_at) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null) where user_id = $1', [A]);
+  cases.splice(0, 2, [A, 0, true], [A, 3, true]);
+  for (const [u, slot, on] of cases) {
     const perks = await one(db, 'select public.hr_perks_of($1::uuid, $2)', [u, slot]);
     if (('worldBossBuff' in perks) !== on) bad.push('WB-BUFF ' + NAMES[u] + '\'s hero ' + slot + (on ? ' has no mark' : ' has the mark'));
     const more = permanentBonus('damage', normalisePerkState(perks)) - permanentBonus('damage', normalisePerkState({ ...perks, worldBossBuff: false }));
@@ -324,6 +346,8 @@ const MUTANTS = [
   { name: 'a mark is paid on every press', arm: 'pool', fn: F('hr_world_boss_claim', 'integer,uuid'), find: 'and m.mark <> all (h.claimed)', repl: '', want: /WB-PAID/ },
   { name: 'a mark is paid with no points', arm: 'pool', fn: F('hr_world_boss_claim', 'integer,uuid'), find: 'h.milli >= m.hours::bigint * r.hour_points * 1000', repl: 'true', want: /WB-PAID a mark was paid under/ },
   { name: 'everybody has the buff', arm: 'pool', fn: F('hr_perks_of', 'uuid,integer'), find: 'where b.user_id = p_user and b.buff_until > now()', repl: 'where b.buff_until > now()', want: /WB-BUFF/ },
+  { name: 'a mark claimed mid-hunt plays in that hunt', arm: 'pool', fn: F('hr_perks_of', 'uuid,integer'),
+    find: ' and b.buff_until > now()\n           and b.buff_from <= coalesce(', repl: ' and b.buff_until > now()\n           and b.buff_from <= greatest(now(), ', want: /WB-BUFF .* plays a mark claimed/ },
 ];
 
 async function main() {

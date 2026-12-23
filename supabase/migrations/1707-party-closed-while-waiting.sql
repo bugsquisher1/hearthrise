@@ -14,6 +14,10 @@
 -- EDGE: none. CLIENT: either. REVERSIBLE: the two passages out.
 -- ════════════════════════════════════════════════════════════════════════
 
+-- splices: public.hr_party_seat_own(uuid,integer,integer)
+-- splices: public.hr_party_invite_core(uuid,integer,uuid,integer,text,uuid)
+-- splices: public.hr_hunt_party_leave(integer,uuid)
+
 -- ── §1 THE SPLICES: each function pinned before and after, so another file's change is never overwritten blind ──
 do $mig$
 declare f record; r record; v_def text; v_md5 text;

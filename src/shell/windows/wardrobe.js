@@ -33,7 +33,7 @@ import { versionWhy } from './character/outfit-looks.js';
 /* The shelves in order: [shelf, heading key]; 'other' holds every look this hero's weapon has no version of */
 const SHELVES = Object.freeze([['place', 'shop.wd_place'], ['show', 'shop.wd_show'], ['other', 'shop.wd_other']]);
 /* The turn order of the preview: clockwise from facing the viewer. */
-const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));
+export const TURN = Object.freeze(['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se'].filter((d) => FACINGS.includes(d)));
 
 /** The wardrobe's looks in shelf and row order. */
 export const WARDROBE_IDS = Object.freeze(SHELVES.flatMap(([shelf]) => OUTFIT_IDS.filter((id) => OUTFIT_ROWS[id].shop === shelf)));
@@ -100,7 +100,9 @@ function pickOf(sc, list, o) {
    canvas drawn before is drawn again. Nothing stands in while it loads: the canvases stay blank. */
 let ART = null, artKey = null, gen = 0;
 const wanted = new Set();
-function wantArt(doc, sprites, again) {
+/** The sets that have landed and how many times more did: the new interface's fitting room (./shop-iron/wardrobe.js) draws its own canvases from them. */
+export const artNow = () => ({ art: ART, gen });
+export function wantArt(doc, sprites, again) {
   if (!doc || !doc.baseURI) return;
   let more = false;
   for (const s of sprites) if (!wanted.has(s)) { wanted.add(s); more = true; }

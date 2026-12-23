@@ -48,7 +48,7 @@ function review(){const b=$('bar');b.innerHTML='';const line=(l,opts,cur,fn)=>{b
  line('Window',[['training','Training'],['tower','Burning Tower'],['settings','Settings']],ST.scr,v=>{ST.scr=v;ST.t='ready';ST.tab='';draw()});const P=TOWN.pages[ST.scr];
  if(P.states)line('State',P.states(),ST.t,v=>{ST.t=v;if(P.reset)P.reset();draw()});
  line('Size',[['fit','Window'],['1366x768','1366\u00d7768'],['1920x1080','1920\u00d71080']],ST.size,v=>{ST.size=v;draw()});
- b.appendChild(el('span'));b.appendChild(div('',el('span',null,'Prototype. Nothing here is sent or saved.')))}
+ b.appendChild(el('span'));b.appendChild(div('',el('span',null,'Prototype. Nothing here is sent or saved. New marks a setting the live game does not have yet.')))}
 TOWN.start=async function(){await HK.boot({art:'../'});hud=$('hud');item=id=>ROOT+'assets/icons-bundle/pixel/items/'+id+'.png';TOWN.ui=window.TOWN_UI||ROOT+'assets/ui/tower/';document.documentElement.style.setProperty('--tw',`url(${TOWN.ui})`);
  for(const n of ['chimney','landings','ticks','firebox','fire','chest','chest-smoke','embers','heads',...['bronze','silver','gold','platinum'].flatMap(m=>['chest-open-'+m,'chest-column-'+m])])document.documentElement.style.setProperty('--u-'+n,`url(${new URL(TOWN.ui+n+'.png',location.href)})`);
  await SC.boot('art/');TOWN.shaftArt=n=>window.SHAFT_ART?window.SHAFT_ART[n]:`art/shaft-${n}.png`;TOWN.keepArt=window.SHAFT_ART?window.SHAFT_ART.keep:'art/keepers.png';TOWN.shaft=window.SHAFT_META||await fetch('art/shaft.json').then(r=>r.json());[TOWN.img,TOWN.yard]=await Promise.all([load('art/town.png'),load('art/yard.png')]);TOWN.meta=window.TOWN_META||await fetch('art/town.json').then(r=>r.json());

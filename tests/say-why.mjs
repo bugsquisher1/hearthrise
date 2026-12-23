@@ -231,6 +231,11 @@ export const REASONS = Object.freeze({
   'src/shell/windows/hearth.js': [
     { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
   ],
+  /* the new Great Hearth (?ui=iron): Auto-burn is held while the hero hunts, and Sell the Rest needs Auto-burn on */
+  'src/shell/windows/hearth-iron.js': [
+    { cond: 's.out || s.busy', words: "(s.out ? '<small class=\"is-why\">' + esc(t('annex.hunting')) + '</small>' : '')", where: 'the Auto-burn choices: "Unavailable While Hunting" stands in their heading; busy is a press waiting for its answer' },
+    { cond: 's.out || s.busy || !s.flame.keep', words: "k.keep === 'off' ? t('annex.burns_out')", where: 'Sell the Rest: the same heading while hunting; with Auto-burn off, the lit choice right above it reads "Off: Fire burns out"' },
+  ],
   'src/shell/windows/house-works-body.js': [
     { cond: '!v.canBuy', words: "text(box.querySelector('.hk-why'), v.why)", where: 'Buy on the hall works: the line under the list says why (short of the price, the daily limit); only the next work shows a Buy, and every work built reads "Every work built"' },
   ],

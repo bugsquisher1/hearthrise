@@ -6630,6 +6630,12 @@ jobs:
         run: |
           node tests/iron-top.mjs
           node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
+      # tests/leftovers-iron.mjs
+      - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/leftovers-iron.mjs
+          node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
       # tests/shop-iron.mjs
       - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
         if: ${{ !cancelled() }}

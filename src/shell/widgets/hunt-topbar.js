@@ -336,8 +336,9 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (action !== 'leave' || btn.hasAttribute('data-pending') || btn.hasAttribute('data-leaving')) return;
   clearTimeout(SURE.get(btn));
   const asked = btn.hasAttribute('data-sure');
+  const train = trainingNowOf(ctx.character, serverNowOf(ctx.character));   // a trainee is on no hunt: its Stop asks once, and is told so
   attr(btn, 'data-sure', null);
-  if (!asked && !trainingNowOf(ctx.character, serverNowOf(ctx.character))) {
+  if (!asked && !train) {
     attr(btn, 'data-sure', true);
     SURE.set(btn, setTimeout(() => { attr(btn, 'data-sure', null); renderHuntTopbar.patch(el, ctx); }, SURE_MS));
     renderHuntTopbar.patch(el, ctx);
@@ -349,6 +350,6 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   const r = await leaveNow(ctx);
   attr(btn, 'data-pending', null);
   attr(el.querySelector('.hh-intent-msg'), 'data-lost', !r.ok && connection.state() === 'lost' ? true : null);
-  text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));
+  text(el.querySelector('.hh-intent-msg'), r.ok ? '' : noAnswer(r) || train ? refusalText(r) : t('hud.leave_failed', { why: refusalText(r) }));
   renderHuntTopbar.patch(el, ctx);
 };

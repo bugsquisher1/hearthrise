@@ -2201,7 +2201,7 @@ async function nodeRules(M) {
     if (!seed(me)) { ok('LV-22', false, 'CONTROL: the live engine did not take the start point'); }
     else {
       const held = read();
-      ok('LV-22', held.wait && !held.off && held.why === 'holding' && /Every monster is already on you, so there's nothing to Challenge\./.test(held.label || ''),
+      ok('LV-22', held.wait && !held.off && held.why === 'holding' && /All monsters are already attacking this hero\. Challenge has no effect\./.test(held.label || ''),
         `a tank holding every engaged monster: its Challenge slot reads ${JSON.stringify(held)}, want the quiet Holding state`);
       seed(me + 1);
       const loose = read();

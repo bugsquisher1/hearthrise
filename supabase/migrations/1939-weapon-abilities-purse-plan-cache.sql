@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1808-weapon-abilities-purse-plan-cache.sql — hr_purse_of AS plpgsql: planned once a backend, not once a call
+-- supabase/migrations/1939-weapon-abilities-purse-plan-cache.sql — hr_purse_of AS plpgsql: planned once a backend, not once a call
 --   (claude/project-thread-b3aj5x, 2026-12-23; tests/settle-budget.mjs SB-3, tools/gen-plan-cache.mjs's form and reason).
 --
--- STATUS: supabase/migration-notes/1808-weapon-abilities-purse-plan-cache.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1939-weapon-abilities-purse-plan-cache.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It needs only
 --   2026-12-15-account-gold.sql, which wrote the function.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.

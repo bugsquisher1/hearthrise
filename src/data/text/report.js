@@ -30,7 +30,7 @@ export const REPORT_TEXT = Object.freeze({
   party_died: '{names} died',
   dry: 'Out of {item} at {time}',
   dry_some: 'Out of {item}',
-  ran_gold_out: 'The hunt ended when you were down to the gold you wanted to keep',
+  ran_gold_out: 'The hunt ended when gold reached the Gold Reserve',
   ran_gold_gone: 'The hunt ended when you ran out of gold',
   ran_heals_out: 'The hunt ended when you ran out of food',
   ran_ammo_out: 'The hunt ended when you ran out of ammo',
@@ -95,7 +95,7 @@ export const REPORT_TEXT = Object.freeze({
   why_out_of_range: 'out of range',
   /* a store use waits while the purse and the loot it may sell sit under the gold to keep plus the price: the end card's own words for it
      (summary.end_gold_out), never "not enough gold" over a purse of thousands (QA pass 6) */
-  why_gold_short: 'down to the gold you wanted to keep',
+  why_gold_short: 'Gold Reserve reached',
   why_level: 'locked at this Level',
   /* the move's own row keeps it (src/hunt-view/hunt-report.js heldBack): its skill level, or the company it casts in */
   why_unlock: 'requires {skill} {level}',

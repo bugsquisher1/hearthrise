@@ -1947,9 +1947,9 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    forward file comes after 1148-undertow-cut-hunt-sessions-catalogue (whose hr_hunt_abilities loses Undertow: its self-check compares the two at its
    own place): Undertow leaves the Water family; every other spell unchanged, the same create or replace.
    EACH WEAPON'S OWN (claude/project-thread-b3aj5x, 2026-12-23; owner: "no weapons share skills anymore"): 1149-undertow-cut-rune-spells is APPLIED history; the
-   forward file comes after 1800-weapon-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Kindled Edge (the sword's) and
+   forward file comes after 1931-weapon-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Kindled Edge (the sword's) and
    Firepot (the crossbow's) join the Fire family, Clear Spring (the staff's) the Water family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1801-weapon-abilities-rune-spells.generated.sql');
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1932-weapon-abilities-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -1991,8 +1991,8 @@ const sqlRuneSpells = `-- ══════════════════
 -- Magic) the Water family. Carried from 1149-undertow-cut-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows,
 -- unchanged.
 --
--- APPLY ORDER: after 1800-weapon-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
---              it), before 1802-weapon-abilities-bar.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
+-- APPLY ORDER: after 1931-weapon-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
+--              it), before 1933-weapon-abilities-bar.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()

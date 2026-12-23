@@ -398,7 +398,7 @@ function patchPage(det, ctx, sc, v) {
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
-  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, out: home, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
+  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, saving: sc.saving, out: home, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
   const working = !!partyJobBlock(cs, ctx.peers());
   patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });
@@ -554,7 +554,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   const moving = action === 'enter' && !!hunt && !!moveOf({ party: lead0, follower: !!lead0 && !lead0.isLeader, out: lead0 ? partyOutOf(ctx.account, cs) : null, hunt, risk });
   const rejoining = action === 'enter' && !!hunt && !moving && out0 === hunt;
   if (action === 'enter') {
-    if (sc.pending) { if (sc.saving && !sc.saving.enter) { sc.saving.enter = hunt; repaint(); } return true; }   // one Enter in flight at a time (live audit 2026-12-07: double-click)
+    if (sc.pending || sc.saving) { if (sc.saving && !sc.saving.enter) { sc.saving.enter = hunt; repaint(); } return true; }   // one Enter in flight at a time (live audit 2026-12-07: double-click)
     if (moving && uiIron(ctx.doc) && IRON.body.heldBack(sc, el, hunt, risk, ev)) { sc.guide = false; repage(); return true; }   // the hunts side by side first
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);

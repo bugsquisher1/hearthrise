@@ -84,8 +84,9 @@ export const GEAR_STEPS = Object.freeze({
                   the next pair on average where it wins. None is: the widest lead is 3 steps */
   veryRareRunaway: Object.freeze({ cellsPm: 800, leadSteps: 10 }),
   veryRareBanned: Object.freeze([
-    'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'behind_the_bar+scorched_grip', 'scorched_grip+slaked_lime',
-    'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'den_watch+short_drop', 'candle_stub+den_watch',
+    'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'behind_the_bar+scorched_grip',
+    'scorched_grip+slaked_lime', 'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'liquor_soak+packed_ice',
+    'crag_shelter+slag_skin', 'long_burn+scorched_grip',
   ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)
@@ -103,6 +104,12 @@ export const GEAR_STEPS = Object.freeze({
      pool, up to one Trait a seat, in that cell. Slot first then changes nothing: one cell of five dilutes as five cells of one do */
   traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),
   conditionalStepsMax: 20,
+  /* WHAT A PIECE'S RARITY ADDS, in item Levels on its slot (owner 2026-12-23; src/core/gear-level.js, stats only). A Very Rare is a whole
+     tier's stats ahead of its plain base, so it is replaced a tier later, never kept for good; a Signature half a tier more. JUDGMENT, measured
+     with a kit of each. `ownLevels`: an item whose row is its rarity: a Tower weapon (one Trait, the Tower's prize), a Catacombs helmet or
+     boots (its own attribute), and a named item that always carries a Trait (a Rare in all but its name) */
+  rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),
+  ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),
   traitAverageSharePm: 500,
   dominanceMaxPm: 400,
   rankDepths: Object.freeze([1, 8, 15]),

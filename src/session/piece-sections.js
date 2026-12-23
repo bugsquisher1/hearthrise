@@ -6,6 +6,7 @@
 //   wornPieceOf(cs, k)        the piece this hero wears in equip slot k (its base is the item the slot holds), or null
 //   wornPiecesOf(cs)          every piece this hero wears, { equip slot: piece } (Equip upgrades weighs them: src/core/upgrade-pick.js)
 // The list is the ACCOUNT's newest any open hero was told (item-sections.js accountSection), so one hero's wear or sale shows on the others.
+//   wornRarityOf(cs)          { equip slot: rarity } of those
 //   freePiecesOf(cs)          the account's pieces no hero wears, nothing holds (the market, or a hunting hero's slot it is going on) and Storage does not,
 //                             newest first: what can be sold, given, broken down or changed now
 //   storedPiecesOf(cs)        the account's pieces in Storage (1512-rare-storage.sql), newest first: they can be put on or listed from there
@@ -94,6 +95,9 @@ export function wornPiecesOf(cs) {
   for (const p of sec.pieces) if (p.worn && p.worn.slot === cs.slot && eq[p.worn.equipSlot] === p.base) out[p.worn.equipSlot] = p;
   return out;
 }
+
+/** The rarity in each slot this hero wears a piece in, { equip slot: rarity }, as the fight reads it (src/core/gear-level.js). */
+export const wornRarityOf = (cs) => Object.fromEntries(Object.entries(wornPiecesOf(cs)).map(([slot, p]) => [slot, p.rarity]));
 
 /** The account's piece `id` as the section holds it, or null. */
 export function pieceById(cs, id) {

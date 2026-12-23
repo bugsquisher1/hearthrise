@@ -24,7 +24,7 @@ export const BAR_TEXT = Object.freeze({
   tip_prep: 'Hunt prep',
   tip_prep_line: 'Build, save and switch setups',
   tip_more: 'More fight settings',
-  tip_more_line: 'Gold to keep and effects',
+  tip_more_line: 'Gold Reserve and effects',
   tip_target_line: 'Which monster to attack first',
   tip_chase_melee: 'Chase on: the hero walks up to its target.',
   tip_chase_ranged: 'Chase on: the hero moves within the set Distance of the target.',
@@ -182,7 +182,7 @@ export const BAR_TEXT = Object.freeze({
   heal_warning_heal: 'Heal earlier',
   blocked_by: 'Never fires. {action} in slot {slot} always goes first.',
   shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',
-  holding: 'Every monster is already on you, so there\'s nothing to Challenge.',
+  holding: 'All monsters are already attacking this hero. Challenge has no effect.',
   /* A spell that casts only in a party (abilities.js `party`, the tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only"):
      the card, the tooltip, the greyed slot while the hero hunts alone, and Configure action's line for a hero with no party (Tyler
      2026-11-09: "Make that callout clear to the player"). */
@@ -194,7 +194,7 @@ export const BAR_TEXT = Object.freeze({
   waiting_item: { one: 'You have {n} {item} in your backpack. Press to carry it in.', other: 'You have {n} {item} in your backpack. Press to carry them in.' },
   unknown_ability: 'Unknown ability',
   gone_ability: '{ability} is no longer in the game. Pick another ability for this slot.',
-  inactive: '{ability} isn\'t in the game yet.',
+  inactive: '{ability} is not available yet.',
   no_weapon_any: 'No weapon equipped',
   no_weapon: 'No weapon equipped',
   weapon_cant_use: 'Requires {weapons}',
@@ -219,7 +219,7 @@ export const BAR_TEXT = Object.freeze({
      The prep page's shape (prep.food_weak); {heal} what one {food} heals, {hp} the hero's full HP. */
   food_weak: '{food} is too weak here. Use {want}.',
   food_weak_hp: '{food} heals only {heal} of your {hp} HP. Use {want}.',
-  out_store_off: 'You\'re out, and you set this slot to leave the hunt when that happens.',
+  out_store_off: 'Out of stock. Leave Hunt is on for this slot.',
   out_no_store: 'You\'re out, and the store doesn\'t sell it.',
 
   /* Configure action's table (src/shell/action-table.js): its columns and runs, a row's cells, the slot's sentence, a

@@ -289,7 +289,10 @@ export const DANGER_GROUNDS = Object.freeze({
      in hours, one base a ground. formulaStep 70 is the chosen anchor (a first hunt opens at step 0, its floor); coinPm is measured (the old rows'
      coin sat at 0.08 of the wage); evidence tools/balance-program/redesign/grounds. The Thicket re-cut on 29 7.5's own kit once iron took
      item Level 20 (lane/scale-grounds-2): its strong four in tier 0 holds 170, where it held the old top 190 in iron. */
-  meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refKillsHead: 125, refHeld: 155, coinPm: 30500, fadeSteps: 75, topLevel: 14, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),
+  /* entrySteps 16 (the designer, 2026-12-23; 12-targets 41): the Sewer paid a four more than the Thicket at 8 and 9 (played: 6 to 17% more Level XP and
+     15 to 30% more gold at the hold), since its party holds deeper there after the party order fix. Each early ground pays more than the one before it
+     (owner 2026-12-22), so at 8 the Thicket pays 28 steps more and at 9 14; from 10 up nothing moves. Pay only, as the Warrens' below */
+  meadowbrook_thicket: ground({ refStep: 110, floorStep: 65, topStep: 210, refKillsHead: 125, refHeld: 155, coinPm: 30500, fadeSteps: 75, topLevel: 14, entrySteps: 16, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, pieces: Object.freeze(['grayjaws_ruff']), named: Object.freeze({ klappas_club: 5 }), traits: traitPool('meadowbrook_thicket'), entryLevel: 8, refLevel: 10, monsters: 'formula' }),
   /* THE LAST BRONZE GROUNDS (lane/scale-grounds-sweep step 2; 12-targets 8.3): Wickstead (8-18) and the Sewer (5-19) inside tier 0, so every
      cell wears bronze (29 7.5); formulaStep 70 as on the first grounds, the band, kill rate and coin level measured (new-ground.mjs --hold-level).
      WICKSTEAD FROM LEVEL 10 RE-MEASURED (lane/set-reds-v0310, 2026-12-13; CC-2): the Level 10 floor's formula rows paid the reference hour 1.16 of
@@ -489,6 +492,19 @@ export const scaleRowOf = (id) => (Object.hasOwn(DANGER_GROUNDS, id) ? DANGER_GR
 /* The depths a ground's band is cut into (12-targets.md 3.1). */
 export const DEPTHS = 20;
 
+/* PAST DEPTH 20, ON BOLD ALONE (owner 2026-12-23, "Build all four": Bold down to Depth 25, with a Depth Limit the player sets). A stance that fights its
+   pulls out (RISKS breakOff: false) climbs on past its ground's topStep, stepsPerDepth steps a Depth, to the hunt's Depth Limit; every other stance, and
+   a Bold hunt after a death (it plays Steady), stops at topStep as before. An event room has no Depth past its top.
+     stepsPerDepth  8 steps: a Depth inside a band is 5 to 10 of them. Each Depth is worth about 3% more XP
+     start          the limit a player who set none plays; only the player moves it
+     rows           how deep a limit may be set, and what a step pays there (XP; coin and loot keep their own step). `to`: the last Depth of the row, in
+                    order. The server's ceiling a kill reads the same rows (tools/gen-danger.mjs), so a deeper row is a row here and a new catalogue file
+   MEASURED (the decision audit's combined run, 12-23): the best-geared four holds past 25 with a death every 26 h at 30 and every 6 h at 35. */
+export const DEEP = Object.freeze({ stepsPerDepth: 8, start: 25, rows: Object.freeze([Object.freeze({ to: 25, payStepXp: 0.007 })]) });
+/** The Depth Limits a player may set: DEPTHS (none past the ground's own) to the last row's. */
+export const DEPTH_LIMIT = Object.freeze({ min: DEPTHS, max: DEEP.rows[DEEP.rows.length - 1].to, start: DEEP.start });
+export const depthLimitOk = (n) => Number.isInteger(n) && n >= DEPTH_LIMIT.min && n <= DEPTH_LIMIT.max;
+
 /* THE BAND RULE (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G3): how tools/new-ground.mjs cuts every ground's band
    from its three Steady cells (tools/lib/danger-band.mjs bandFromReports), so the next ground follows it with no hand numbers.
      floor (depth 1)  where a FRESH company holds: the LOW four at the entry Level, its LOWEST seed's held step, less floorUnder, down to
@@ -558,7 +574,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
 export const RISKS = Object.freeze({
   careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
-  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),
+  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),
 });
 /* BOLD FIGHTS EVERY PULL TO THE END (`breakOff: false`; the designer, lane/designer-reads-1123, 2026-11-23, 29-tuning-pass.md section 7.2).
    Careful and Steady break a pull off the moment a hero is under their line (src/core/hunt/danger.js breaksOff), so they fall back before
@@ -574,10 +590,8 @@ export const RISKS = Object.freeze({
 /* Bold's `findPm` 1250 (the decision audit, 2026-12-22: Bold paid within 2% of Steady's XP, so nothing was weighed): a Rare, a Very Rare, a
    Signature or a Rare band row is 25% likelier on every kill made on Bold (hunt-rewards.js riskFinds; pity: personal-loot.js pityLift). A death drops
    the hunt to Steady, and the bonus with it. Never coin, XP, plain loot, a key, a cache or a Trophy.
-   Bold's `foeBlowPm` 1150: its monsters hit 15% harder at the same health and pay (core/hunt/danger.js riskBlows). On the defaults that fight well a
-   four met its ground's top on either stance and never died on Bold, whatever its lines, so its finds were free. MEASURED (4 seeds x 10 h at the
-   Thicket 12, Glade 22, Warrens 41, Muster 60, against Steady): XP -1.6 to -6.2%, gold -4.0 to -7.5%, deaths a party-day 0.25 to 1.0 (C-4); at
-   1200 XP -3 to -10%, at 1250 (3 h) -7 to -14%. The lines above stand. */
+   Bold's `foeBlowPm` 1150 (monsters hit 15% harder at the same health and pay) is gone (owner 2026-12-23: Bold pays the same as Steady or more): Bold's price
+   is the deeper fight and its deaths, not a tax that put it under Steady at every Depth. */
 
 /* THE HOLDER'S LINE (docs/design/redesign/23-spell-audit.md section 3; Tyler 2026-11-22: "the tank falls back at 15% on Steady while
    others fall back at 25%"): the hero holding the Challenge (the lap's holding tank, src/core/hunt/targeting.js holderTank) reads every

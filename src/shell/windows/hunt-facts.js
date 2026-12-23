@@ -23,6 +23,7 @@ import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { deathXpPreview, shareSeats } from '../hunt-list.js';
 import { stanceName } from './company-pane.js';
+import { limitHtml } from './depth-limit.js';
 import { linesOf, deathLoss, judgesByKit } from '../depth-math.js';
 import { threatOf, kitOf } from '../ground-danger.js';
 import { stripSeats } from './hunt-strip.js';
@@ -90,7 +91,7 @@ export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div cl
   + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
   /* what Bold costs and the note stand over the plates: they come and go, and the plates stay where the pointer is (review 2026-12-23 H35) */
   + '<div class="hf-pen" tabindex="0" hidden>' + PENALTY.map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div') + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>'
-  + '<p class="hw-stance-note"></p>'
+  + limitHtml() + '<p class="hw-stance-note"></p>'
   + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.risk')) + '">'
   + STANCE_IDS.map((id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="stance" data-risk="' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
     + esc(t('depth.short_' + id)) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
@@ -143,7 +144,7 @@ const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for th
 export function riskTip(id, det) {
   const l = linesOf(id), at = (pct) => t('depth.health', { pct: dec(pct) }), v = FACTS.get(det);
   const r = RISKS[id], more = (words, pm) => (pm ? tipRow(t(words), t('depth.plus', { pct: dec((pm - 1000) / 10) })) : '');
-  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm) + more('depth.enemy_damage', r.foeBlowPm)   // what it gives before what it costs (H90)
+  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm)   // what it gives before what it costs (H90)
     + tipRow(t('depth.retreats_below'), at(l.retreat)) + tipRow(t('depth.tank_retreats'), at(l.tankRetreat)) + tipRow(t('depth.advances_above'), at(l.advance)) + tipRow(t('depth.tank_advances'), at(l.tankAdvance));
   if (safe(id)) return tipCard(stanceName(id), t('depth.risk'), lines + tipRow(t('depth.deaths'), t('depth.none')));
   const cost = v ? groundFacts({ ...v, risk: id }).death.slice(1).filter((x) => x[0] !== 'hunts.f_next_blessing') : [];

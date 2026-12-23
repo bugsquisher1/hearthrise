@@ -62,7 +62,6 @@ export const EARLY = {
   cb_against: 'W porównaniu z: {item}',
   cb_lasts: 'Czas działania',
   cb_hours: '{count} h polowania',
-  cb_imbue_cost: 'Koszt nasycenia',
   cb_trait_part: 'Materiał do przenoszenia cech',
   cb_part_line: 'Przenosi na inny przedmiot cechę znalezioną na łowisku {place}.',
   imb_weapon: 'Nasycenie broni',

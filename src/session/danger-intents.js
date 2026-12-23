@@ -1,6 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/danger-intents.js — THE STANCE ON THE DANGER SCALE, ONE INTENT (1056-danger-scale.sql hr_hunt_risk_set).
+// src/session/danger-intents.js — THE STANCE ON THE DANGER SCALE AND ITS DEPTH LIMIT (1056-danger-scale.sql hr_hunt_risk_set; 1821-depth-limit.sql).
 //
+//   setDepthLimit(account, cs, limit)   hr_hunt_depth_limit_set (1821): how deep this hero's party may go on Bold, a whole Depth the catalogue
+//                                bounds (DEPTH_LIMIT). The leader's alone, frozen with the hunt as the Risk is.
 //   setRisk(account, cs, risk)   hr_hunt_risk_set: this hero's plan stance, a stance id (src/data/danger.js RISKS) or 'none'. Sent
 //                                before Start like the tier pick: the server freezes it with the hunt at the hunt's first session, and a
 //                                hunt already open keeps what it froze (the new stance plays from the next hunt). The server refuses a
@@ -13,7 +15,7 @@
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { partyPeersOf } from './party-intents.js';
-import { RISKS } from '../data/danger.js';
+import { RISKS, depthLimitOk } from '../data/danger.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const newIdem = () => globalThis.crypto.randomUUID();
@@ -24,11 +26,15 @@ const usable = (account, cs) => !!account && !!account.server && typeof account.
 export const riskOk = (risk) => risk === 'none' || (typeof risk === 'string' && Object.prototype.hasOwnProperty.call(RISKS, risk));
 
 /** This hero's plan stance (a stance id, or 'none'). @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
-export function setRisk(account, cs, risk) {
-  const verb = 'hunt_risk_set';
-  if (!usable(account, cs) || !riskOk(risk)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
+export const setRisk = (account, cs, risk) => planAsk(account, cs, 'hunt_risk_set', riskOk(risk), { p_risk: risk });
+
+/** This hero's Depth Limit on Bold. @returns {Promise<{ok: boolean, error?: string, verb: string}>} */
+export const setDepthLimit = (account, cs, limit) => planAsk(account, cs, 'hunt_depth_limit_set', depthLimitOk(limit), { p_limit: limit });
+
+function planAsk(account, cs, verb, good, args) {
+  if (!usable(account, cs) || !good) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
   return askVia(cs, verb, async () => {
-    const ans = await account.server.rpc('hr_hunt_risk_set', { p_slot: cs.slot, p_risk: risk, p_idem: newIdem() });
+    const ans = await account.server.rpc('hr_' + verb, { p_slot: cs.slot, ...args, p_idem: newIdem() });
     const b = ans && isObj(ans.body) ? ans.body : null;
     if (!(ans && ans.ok && b && b.ok === true)) {
       await afterRefusal(cs, ans);

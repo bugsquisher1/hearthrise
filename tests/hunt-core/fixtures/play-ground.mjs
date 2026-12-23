@@ -182,6 +182,8 @@ export async function loadPlay(root) {
     if (opts.plan) for (const m of members) Object.assign(m.heroOver, opts.plan);
     /* opts.temperSteps: every hero's seated Temper ranks by equip slot, the map hr_perks_of's `temperSteps` carries (src/core/temper-steps.js) */
     if (opts.temperSteps) for (const m of members) m.perks = { temperSteps: opts.temperSteps };
+    /* opts.wornRarity: every hero's worn rarities by equip slot (hr_perks_of's `wornRarity`, src/core/gear-level.js) */
+    if (opts.wornRarity) for (const m of members) m.perks = { ...(m.perks || {}), wornRarity: opts.wornRarity };
     /* opts.wornImbues ((role, seat) -> [{ id, band, msLeft }] or null): a hero's worn imbuements on its hero (src/core/imbue.js wornImbuesOf) */
     if (typeof opts.wornImbues === 'function') members.forEach((m, i) => { const w = opts.wornImbues(roles[i], i); if (w) Object.assign(m.heroOver, { wornImbues: w }); });
     for (const m of members) m.hero = Object.assign({}, m.hero, m.heroOver);

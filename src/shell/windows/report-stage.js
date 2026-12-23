@@ -34,7 +34,7 @@ import { pieceName, pieceLevel, standingWord, traitRules } from '../piece-words.
 import { putOn } from './inventory/piece-acts.js';
 import { statName, statText, roleWords, huntHold } from './inventory/item-facts.js';
 import { storeOffWhy } from '../storage-model.js';
-import { ironStat } from '../iron-stats.js';
+import { ironStat, levelStep } from '../iron-stats.js';
 import { huntEquipOf } from '../../session/hunt-equip-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { signatureRuleOf } from '../item-lore.js';
@@ -212,7 +212,7 @@ export function swapFacts(cs, p, row) {
   if (row.verdict === 'build') return [fact(roleWords(row), '')];
   const was = wornPieceOf(cs, row.slot), traits = (list, words, tone, rarity) => list.filter((tr) => tr.used).map((tr) => fact(traitName(tr), t(words), tone, rarity));
   return row.changes.filter((c) => c.main).map((c) => fact(statName(c.key), statText(c.key, c.delta), c.delta > 0 ? 'is-gain' : 'is-loss'))
-    .concat(traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
+    .concat(row.levels ? [fact(t('item.item_level'), levelStep(row.levels), row.levels > 0 ? 'is-gain' : 'is-loss')] : [], traits(row.gain, 'summary.rr_gained', 'is-gain', p.rarity), traits(row.lost, 'summary.rr_lost', 'is-loss', was ? was.rarity : 'rare'));
 }
 
 const factRows = (host, doc, list) => rows(host, list.map((f, i) => Object.assign({ i }, f)), { key: (f) => String(f.i), build: () => element(doc, '<div><dt></dt><dd></dd></div>'),

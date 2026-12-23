@@ -63,7 +63,6 @@ export const EARLY = {
   cb_against: 'Comparado a {item}',
   cb_lasts: 'Duração',
   cb_hours: '{count}h de Caçada',
-  cb_imbue_cost: 'Custo da Imbuição',
   cb_trait_part: 'Material de Traço',
   cb_part_line: 'Move um Traço encontrado em {place} para outro item.',
   imb_weapon: 'Imbuição de Arma',

@@ -60,7 +60,7 @@ const { feedersOf } = await imp('tools/lib/danger-band.mjs');
 const { BAND_ABS } = await imp('src/data/bands.js');
 const CM = await imp('src/data/core-model.js');
 const XP = await imp('src/core/xp.js');
-const { DANGER_GROUNDS, DEPTHS, POWER, BAND_RULE } = await imp('src/data/danger.js');
+const { DANGER_GROUNDS, DEPTHS, POWER, BAND_RULE, DEEP, DEPTH_LIMIT } = await imp('src/data/danger.js');
 const { GEAR_STEPS } = await imp('src/data/gear-steps.js');
 const { HUNT_INDEX } = await imp('src/data/hunts.js');
 const B = await imp('src/core/bands.js');
@@ -232,7 +232,9 @@ for (const [id, g] of Object.entries(DANGER_GROUNDS)) {
     ok(a >= lastAbs, 'BD-5 ' + id + ' absolute step falls at ' + s);
     ok(d >= lastD && d >= 1 && d <= DEPTHS, 'BD-6 ' + id + ' depth ' + d + ' at ' + s);
     const c = clientDepth(id, s);
-    ok(c && c.depth === d && c.of === DEPTHS, 'BD-6 ' + id + ' the browser reads depth ' + (c && c.depth) + ' at ' + s + ', depthAt ' + d);
+    /* past the top (Bold under a Depth Limit) the browser reads on, a Depth every DEEP.stepsPerDepth steps to DEPTH_LIMIT.max; the drop odds stay the top's */
+    const past = s - g.topStep, deep = past > 0 ? Math.min(DEPTH_LIMIT.max, DEPTHS + Math.floor(past / DEEP.stepsPerDepth + 0.5)) : d;
+    ok(c && c.depth === deep && c.of === (deep > DEPTHS ? DEPTH_LIMIT.max : DEPTHS), 'BD-6 ' + id + ' the browser reads depth ' + (c && c.depth) + ' of ' + (c && c.of) + ' at ' + s + ', want ' + deep);
     ok(edgeDepth(id, s) === d, 'BD-6 ' + id + ' the edge reads depth ' + edgeDepth(id, s) + ' at ' + s + ', depthAt ' + d);
     lastAbs = a; lastD = d;
   }

@@ -15,7 +15,7 @@
 //               never falling and held at DANGER.stepMax; hr_time_block_price is the JS block price at every Level for every block of
 //               the day and the first past it; the work hook prices 04's town-work row at 1.0 / 1.5 / 2.25 / 3.375 hours of wage
 //   HB-DAY      THE DONE LINE, BROWSER CLOSED: a rested free hero holds 10 h and the server's tick hunts it to the `stamina` end at
-//               exactly 10 h; back in town the viewed client reads the `time_blocks` quote (04's price: 2 h x 2.0 hours of the hero's
+//               exactly 10 h; back in town the viewed client reads the `time_blocks` quote (04's price: 2 h x 2.15 hours of the hero's
 //               wage, 0 of 2, the server's wage the JS one), buys a block
 //               through CharacterSession.buyTime, then the second at x1.5; the third is quoted block_limit and a forged press of it is
 //               refused block_limit: two shop rows, the purse down by exactly the two prices, the pool up by exactly 4 h
@@ -180,8 +180,8 @@ const ARMS = {
     if (cs.status !== 'ready') return ['harness: the viewed hero did not load: ' + cs.status];
     const q1 = huntBlockOf(cs);
     const want1 = blockPrice({ kind: 'hunt', level: LEVEL, n: 1 }), want2 = blockPrice({ kind: 'hunt', level: LEVEL, n: 2 });
-    /* THE 04 FORMULA (04 section 11): block hours x price an hour (in hours of wage) x wage(L), then x1.5. At the starting row (2 h at 2.0)
-       the day's first is 4 hours of the hero's wage and its second 6; the server's wage is the JS wage at this Level */
+    /* THE 04 FORMULA (04 section 11): block hours x price an hour (in hours of wage) x wage(L), then x1.5 (each block rounded up once, from the formula). At the shipped row (2 h at 2.15)
+       the day's first is 4.3 hours of the hero's wage and its second 6.45; the server's wage is the JS wage at this Level */
     const R = TIME_BLOCKS.hunt, hours1 = (R.blockMin / 60) * (R.priceHourPm / 1000);
     const w = wage(LEVEL), sw = Number(await one(db, 'select public.hr_wage($1)', [LEVEL]));
     if (want1 !== Math.ceil(hours1 * w) || want2 !== Math.ceil(hours1 * 1.5 * w) || sw !== w) {
@@ -196,7 +196,7 @@ const ARMS = {
     const g0 = await purse(db), ms0 = Number((await quote(db)).ms);
     const r1 = await cs.buyTime('hunt', q1.price);
     const q2 = huntBlockOf(cs);
-    if (!r1 || r1.ok !== true || !q2 || q2.price !== want2 || q2.boughtToday !== 1 || want2 !== Math.ceil(want1 * 1.5)) {
+    if (!r1 || r1.ok !== true || !q2 || q2.price !== want2 || q2.boughtToday !== 1 || Math.abs(want2 - want1 * 1.5) > 2) {
       p.push('the first block answered ' + JSON.stringify(r1).slice(0, 200) + ' and the next quote reads ' + JSON.stringify(q2) + ', want ' + want2 + ' (x1.5)');
       return p;
     }

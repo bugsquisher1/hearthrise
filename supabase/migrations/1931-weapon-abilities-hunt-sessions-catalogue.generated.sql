@@ -21,9 +21,9 @@
 -- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"). It carries
 --   1793-tool-fittings-hunt-sessions-catalogue (STAGED) whole but for the bar's vocabulary and the shape. hr_hunt_abilities loses Mend, gains
 --   the fifteen moves that took over from one several weapon types shared, and gains `takes`, the shared move each took over from (read by
---   hr_hunt_move_of, 1802-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
+--   hr_hunt_move_of, 1933-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
 --   shape moves with the engine's. No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name, before
---   1801-weapon-abilities-rune-spells (its self-check compares the two) and 1802. EDGE: before the engine that carries the same src.
+--   1932-weapon-abilities-rune-spells (its self-check compares the two) and 1933. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 36000, Defense 15%,

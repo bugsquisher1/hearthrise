@@ -49,7 +49,7 @@ export const SUMMARY_TEXT = Object.freeze({
   for_upgrade: 'Upgrade for {name}',
   for_side: 'Trade-off for {name}',
   for_side_trade: 'Trade-off for {name}: {trade}',
-  for_later: '{name} grows into it',
+  for_later: 'Future upgrade for {name}',
   for_weight: 'Wrong Armor Weight',
   for_spare: 'Spare',
   /* ...a use another hero has for a find the viewed hero holds: Equip upgrades puts on only a hero's own bag (loot-for.js topLoot) */
@@ -68,6 +68,16 @@ export const SUMMARY_TEXT = Object.freeze({
   deposit_n: { one: 'Deposit 1 stack', other: 'Deposit {count} stacks' },
   deposit_worth: { one: 'Deposit 1 stack worth {worth}', other: 'Deposit {count} stacks worth {worth}' },
   deposit_words: { one: 'Marked Deposit: {names}, frees 1 bag space', other: 'Marked Deposit: {names}, frees {count} bag spaces' },
+  /* A NEARLY FULL BAG (src/shell/bag-relief.js, from 80 of 100 spaces): every material to Storage, and the bag's next spaces at their price.
+     {n} the spaces each bag gains, {price} what all of them cost, {used} of {cap} the spaces taken */
+  mats_n: { one: 'Deposit 1 material', other: 'Deposit {count} materials' },
+  mats_words: { one: 'Frees 1 bag space: {names}', other: 'Frees {count} bag spaces: {names}' },
+  room_one: 'Expand bag: +{n} spaces for {price}',
+  room_all: 'Expand {count} bags for {price} total: +{n} spaces each',
+  room_used: 'Bag space: {used} of {cap}',
+  room_crew: '{name} {used} of {cap}',
+  room_ask: 'Spend {price} on bag space?',
+  room_done: { one: '+1 bag space', other: '+{count} bag spaces' },
   /* Bless: the Blessings not on, each at the price the server quotes now. */
   bless_n: 'Bless {names}',
   /* ...one Blessing (lane/level-costs, 2026-11-22): the row's title is its state, its press is Bless */
@@ -118,7 +128,7 @@ export const SUMMARY_TEXT = Object.freeze({
   name_work: 'Hall work',
   work_words: 'Changes the hall\'s look in town',
   name_ring: 'Key Ring',
-  ring_words: 'Keys off the bag',
+  ring_words: 'Keys take no bag slots',
   buy_refill_words: '+{time} of stamina',
   /* ...and a buy the purse does not cover yet: the nearest, with what it still needs ({short}: the server's price less the server's purse) */
   buy_need: 'Need {short} more',
@@ -157,7 +167,7 @@ export const SUMMARY_TEXT = Object.freeze({
   crew_stacks: { one: '{name} 1 stack', other: '{name} {n} stacks' },
   crew_items: { one: '{name} 1 item', other: '{name} {n} items' },
   crew_one: '{name}: {words}',
-  equipping: 'Putting it on…',
+  equipping: 'Equipping…',
   equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
   /* A RARE FOUND (QA pass 18 P2-5: a Trait piece sat as one icon in the bag and nothing told it): its row under Top loot, the standing
      ("Rare") over its name and Traits, what each Trait does under it; a mate's find in the same party hunt names who found it. */
@@ -200,15 +210,15 @@ export const SUMMARY_TEXT = Object.freeze({
   end_no_fight: 'No hits landed',
   /* the game designer's words (B-08, 2026-11-29): {min} the no-kill span, src/data/hunt-sessions.js NO_KILL_END_MIN */
   end_no_kills: 'No kills in {min}m, so try an easier ground',
-  end_gold_out: 'Down to the gold you wanted to keep',
+  end_gold_out: 'Gold Reserve Reached',
   /* ...said with the numbers that ended it (post-patch audit 2026-11-18 B3: "Gold reserve reached" beside Gold +2,679 gp, nothing said why).
      {spent} the store's supplies, {coins} the coins, both the hunt's own tally; {floor} the Gold reserve, the server's setting. Loot is not
      gold until it is sold, so it is not in the sum. The _floor form is for a card that has no tally to say it with.
      NO CAUSE IS CLAIMED (post-140 audit C9: "the coins brought in 14,325 gp, so your gold fell to your 20,000 gp reserve" while the coins beat
      the supplies and the purse sat under a reserve raised mid-hunt). What the server did is the rule: it sells no store supply that would
      leave the purse under the reserve. It keeps no purse at the stop, so none is said. */
-  end_gold_out_why: 'You\'re down to the {floor} you wanted to keep. Supplies cost {spent} and the hunt earned {coins} in coins.',
-  end_gold_out_floor: 'You\'re down to the {floor} you wanted to keep, so you stopped buying supplies.',
+  end_gold_out_why: 'Gold Reserve of {floor} reached. Supplies cost {spent} and monsters dropped {coins}.',
+  end_gold_out_floor: 'Gold Reserve of {floor} reached. Supply purchases stopped.',
   /* A RESERVE OF 0 IS NO RESERVE (QA pass 11 F6: "Gold reserve reached (0 gp) · Tip: lower the gold reserve"): the purse ran out */
   /* the end card's Bless, asked once when it costs gold (the Shop's Services asks the same) */
   bless_ask: 'Bless for {price}? A death uses it up.',

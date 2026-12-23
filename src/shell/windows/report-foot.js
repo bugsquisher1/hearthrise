@@ -1,7 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/report-foot.js — THE HUNT REPORT'S FOOT (?ui=iron; the approved early game prototype's; review 2026-12-23 H26).
 //
-//   THE FACTS    at the left: Stamina Remaining (the least any hero of the hunt has, red at 0m), the Risk Hunt Again plays, and why it is off. The line that
+//   THE FACTS    at the left: Stamina Remaining (the least any hero of the hunt has, red at 0m), Bag Space once a bag is nearly full (the fullest, red at its
+//                top; the two presses that make room stand in the Tasks list, ../widgets/iron-tasks.js), the Risk Hunt Again plays, and why it is off. The line that
 //                answers a press stands in their place, so the window never grows and no press moves under the pointer.
 //   THE PRESSES  at the right, in one order whatever shows: Sell Spare Gear with its price, Leave Hunt, Return to Town, Hunt Again, Continue Hunting.
 //                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
@@ -11,10 +12,11 @@
 //
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/character.js';
 import '../../data/text/late/early.js';
 import '../../data/text/late/ironhud.js';
 import { text, prop, cls, attr, style } from '../../render/paint.js';
-import { gold, shortTime } from '../../render/format.js';
+import { gold, shortTime, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { nameOf, bagRoomOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
@@ -25,7 +27,7 @@ import { kindOf } from './report-kind.js';
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
 export function dressFoot(root, make) {
   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
-  foot.prepend(make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span></p>'));
+  foot.prepend(make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-bag" hidden>' + t('character.bag_space') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span></p>'));
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.before(make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
@@ -45,6 +47,10 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   prop(purse, 'hidden', !now || first || least === null);
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
+  const bags = live ? [] : heroes.map((o) => ({ name: nameOf(o), r: bagRoomOf(o) })).filter((x) => x.r).sort((a, b) => b.r.used / b.r.cap - a.r.used / a.r.cap), most = bags.length && bags[0].r.near ? bags[0].r : null;
+  const usedOf = (r) => t('character.used_of', { used: whole(r.used), cap: whole(r.cap) });
+  prop(q('.rp-bag'), 'hidden', !most); text(q('.rp-bag b'), most ? usedOf(most) : ''); cls(q('.rp-bag'), 'is-out', !!most && most.used >= most.cap);
+  attr(q('.rp-bag'), 'title', most && bags.length > 1 ? bags.map((x) => x.name + '  ' + usedOf(x.r)).join('\n') : null);
   prop(q('.rp-risk'), 'hidden', live || !risk); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
   /* Sell Spare Gear says its price, asks first (hunt-summary.js doTown) and keeps its width while it asks */
   const spare = q('.rp-spare'), step = now && !live && !first && !end && town ? town.steps.find((s) => s.id === 'spare' && !s.done) : null, ask = step ? townAsk(step) : null, asked = !!ask && askStands(sc, ask.key);

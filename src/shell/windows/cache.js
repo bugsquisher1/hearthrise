@@ -20,7 +20,6 @@ import { ITEMS } from '../../data/items.js';
 import { TEMPER_KITS } from '../../data/temper.js';
 import { CACHE, cacheGroundOf } from '../../data/ground-caches.js';
 import { cacheRowsOf } from '../../core/ground-caches.js';
-import { applyFee } from '../../core/imbue.js';
 import { imbueBandOf } from '../../data/imbue-rules.js';
 import { traitSeat } from '../../render/source-names.js';
 import { bagOf, goldOf, shopOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
@@ -113,7 +112,7 @@ function rewardOf(ctx, o, item, fee) {
   if (imbue) {
     const band = imbueBandOf(imbue), slot = imbueSlotOf(imbue);
     return { kind: t('early.cb_imbue'), name, use: slot ? t('early.imb_' + slot) : '', line: lv ? imbueEffect(imbue, band, lv.level) : '', icon: o.item,
-      facts: [{ label: t('early.cb_lasts'), value: t('early.cb_hours', { count: imbueHours() }) }, { label: t('early.cb_imbue_cost'), value: gold(applyFee(band)), tone: 'gold' }].concat(worth) };
+      facts: [{ label: t('early.cb_lasts'), value: t('early.cb_hours', { count: imbueHours() }) }].concat(worth) };
   }
   if (o.kind === 'parts') {
     return { kind: t('early.cb_parts'), name, use: t('early.cb_trait_part'), line: t('early.cb_part_line', { place: huntName(cacheGroundOf(item)) }), icon: o.item, facts: worth };

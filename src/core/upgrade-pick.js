@@ -26,6 +26,7 @@ import { armourValues } from './mitigation.js';
 import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
 import { GEAR_STEPS, TRAITS, fixedTraitsOf } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
+import { plusLevelsOf } from './gear-level.js';
 
 /* ── A WORN TRAIT PIECE IS WEIGHED IN THE ENGINE'S OWN STEPS (lane/piece-gear-fixes, 2026-11-27; gear-steps.js, 12-targets 8) ──
    The numbers below see only a piece's base (a plain piece a tier up stripped a Rare's Traits: 1072-piece-verbs.sql). A slot wearing a
@@ -37,10 +38,10 @@ import { itemLevelOf } from './hunt/danger.js';
    it: a piece's Traits plus hr_piece_fixed's of every worn item. */
 const slotWeightPm = (slot, it) => (slot === 'weapon' && it && it.twoHanded === true
   ? GEAR_STEPS.twoHand.reduce((a, s) => a + (GEAR_STEPS.slotPm[s] || 0), 0) : GEAR_STEPS.slotPm[slot] || 0);
-/** A plain piece's gear part in equip slot `slot`, thousandths of a step (0 for a row the catalogue does not hold). */
-export function plainStepsPm(slot, id) {
+/** An item's gear part in equip slot `slot`, worn plain or as a piece of `rarity` (src/core/gear-level.js), thousandths of a step (0 for a row the catalogue does not hold). */
+export function plainStepsPm(slot, id, rarity = null) {
   const it = ITEMS[id];
-  return it ? itemLevelOf(it) * slotWeightPm(slot, it) : 0;
+  return it ? (itemLevelOf(it) + plusLevelsOf(id, it, rarity)) * slotWeightPm(slot, it) : 0;
 }
 /* Traits' steps, capped, x 1000; null for one the steps do not price */
 function traitsPm(list) {
@@ -59,7 +60,7 @@ const itemStepsPm = (slot, id) => { const t = traitsPm(fixedTraitsOf(id)); retur
 export function pieceStepsPm(slot, piece) {
   if (!piece || piece.rarity === 'signature' || piece.signature || !ITEMS[piece.base]) return null;
   const t = traitsPm([...(Array.isArray(piece.traits) ? piece.traits : []), ...fixedTraitsOf(piece.base)]);
-  return t === null ? null : plainStepsPm(slot, piece.base) + t;
+  return t === null ? null : plainStepsPm(slot, piece.base, piece.rarity) + t;
 }
 const PIECE_RARITIES = new Set(['rare', 'very_rare', 'signature']);
 /* the pieces input, kept to what the pick reads: { equip slot: { base, rarity, traits, signature } } */

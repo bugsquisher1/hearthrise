@@ -92,7 +92,8 @@ export default definePack({
       hp: 134, atk: 125, aim: 133, evasion: 37, def: 4, xp: 1451, gp: [20, 59], formula: true },
     yard_bull: {
       name: 'Yard Bull', icon: '🐂', tier: 6, level: 101, cls: 'mammal', family: 'Mammal', speed: 2400,
-      /* the tank: a huge dun bull with a ring through its nose and a broken tether. Slow and thick */
+      /* the tank: a huge dun bull with a ring through its nose and a broken tether. Slow and thick, and an axe's work (the weapon override) */
+      weaponWeak: 'axe',
       role: 'brute',
       drops: [{ id: 'big_bones', everyHours: 0.06, ch: 1, band: 'common' }, { id: 'nose_ring', everyHours: 1.03, ch: 0.124, band: 'uncommon' },
         { id: 'ember_platebody', everyHours: 4, ch: 0.032, band: 'scarce' }, { id: 'dragonhide_body', everyHours: 4, ch: 0.032, band: 'scarce' }, { id: 'archmage_body', everyHours: 4, ch: 0.032, band: 'scarce' }],

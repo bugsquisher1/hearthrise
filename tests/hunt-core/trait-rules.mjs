@@ -108,8 +108,10 @@ function scene(M, id) {
     target_is_boss: (on) => { s.mon = monU(on ? 'captain_hask' : 'barrow_pikeman'); },
     /* the hero's own target (conditions.js foeTarget): the monster in the scene, fresh or worn down (12-targets 8.4: First Rank, Early Start) */
     target_hp_pct: (on) => { s.w.target = s.mon.id; pctHp(s.mon, sides(c.op, c.value)[on ? 0 : 1]); },
-    /* a move still winding up on the hero's own target (conditions.js): Ash Walker */
+    /* a move still winding up on the hero's own target (conditions.js): no Trait since Ash Walker's 2026-12-23, kept for the next one */
     target_winding_up: (on) => { s.w.target = s.mon.id; s.mon.cast = on ? { left: 500 } : null; },
+    /* the hero's last ability, on any lane, or another one: Liquor Soak */
+    last_move: (on) => { s.w.lastMove = { any: on ? c.value : 'power_strike' }; },
     /* a ranger's mark still running on the hero's own target: Hayloft */
     target_marked: (on) => { s.w.target = s.mon.id; s.mon.markPm = on ? 100 : 0; s.mon.markUntil = on ? 1000 : 0; },
     effect_missing: (on) => { s.mon.statuses = on ? [{ s: c.value }] : []; },
@@ -473,16 +475,16 @@ const cases = {
     }
     return null;
   },
-  /* THE ITEM POWERS THAT ALMOST NEVER FIRED (counted over 2,600 test hunts, 2026-12-23): eight more lines moved so each holds at home, and three whose
-     home monsters never strike the healer or cast two at once are read on Hask's Ford, where theirs do (their homes read 4.0% Liquor Soak, 2.9% Den
-     Watch, 0.5% Covering Shot at any line: nobody there is hurt or casting, which no line can mend). Keeper's Carry is read there too: a Level 3
-     healer in the Mill Cellar has hardly a heal to count. */
+  /* THE ITEM POWERS THAT ALMOST NEVER FIRED (counted over 2,600 test hunts, 2026-12-23): thirteen more, each at home. Liquor Soak, Den Watch and
+     Covering Shot waited for a cast or a hurt healer on grounds with neither, so they wait for Challenge, for two hurt heroes and for a hurt
+     tank; Ash Walker's wind-ups were 3% of the blows; Floodmark was the ranger's, whom nothing casts at, and Tarred Through took its place there.
+     Keeper's Carry alone is read on Hask's Ford: a Level 3 healer in the Mill Cellar has hardly a heal to count. */
   home: async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
     for (const id of ['pyre_tender', 'kiln_watch', 'behind_the_bar', 'empty_wagon', 'candle_stub', 'drowned_oath', 'hangmans_knot', 'short_drop', 'damped_down',
-      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door']) {
-      const t = M.GS.TRAITS[id], home = ['keepers_carry', 'liquor_soak', 'den_watch', 'covering_shot'].includes(id) ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
+      'bolting_team', 'lookouts_promise', 'bog_footing', 'stand_between', 'keepers_carry', 'banded_oath', 'liquor_soak', 'den_watch', 'covering_shot', 'barred_door', 'ash_walker', 'floodmark', 'tarred_through', 'soft_scale']) {
+      const t = M.GS.TRAITS[id], home = id === 'keepers_carry' ? 'hasks_ford' : t.source, g = D[home], seat = t.best.seat, unit = {};
       let n = 0, held = 0;
       P.run(home, g.refLevel, ['tank', seat === 'melee_dps' ? 'melee_dps' : 'ranger', 'mage', 'healer'], { spanMs: 1200000, fullSet: true, holdLevel: true,
         plan: { risk: 'steady', danger: g.refStep }, traits: () => [{ id, rank: 3 }],
@@ -515,7 +517,7 @@ const mutants = [
   { name: 'a narrowed Trait counts on any move', case: 'every-trait', edits: [[TR, '  if (t.move && !moveIs(t.move, cx)) return false;\n', '']] },
   { name: 'a trade has no cost', case: 'every-trait', edits: [[TR, " put('defense', -steps); }", ' }']] },
   { name: 'a boss Trait reads the hero\'s own target, not the blow', case: 'every-trait', edits: [[TR, "    case 'target_is_boss':", "    case 'target_is_boss_x':"]] },
-  { name: 'a weakness is an element\'s only, never the weapon type\'s', case: 'weapon-weak', edits: [[TR, 'bool(cx.channel === \'offense\' && cx.el !== null ? (cx.el > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w)', 'bool(cx.channel === \'offense\' && cx.el !== null ? cx.el > 1000 : null, w)']] },
+  { name: 'a weakness is an element\'s only, never the weapon type\'s', case: 'weapon-weak', edits: [[TR, 'bool(cx.channel === \'offense\' && cx.el !== null ? (cx.el > 1000 || cx.weaponPm > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w)', 'bool(cx.channel === \'offense\' && cx.el !== null ? cx.el > 1000 : null, w)']] },
   { name: 'any weapon type counts as the weak one', case: 'weapon-weak', edits: [[TR, 'cx.tag.answerPm > 1000', 'cx.tag.answerPm >= 1000']] },
   { name: 'the area count is never put on the cast', case: 'real-settle', edits: [['src/core/hunt/abilities.js', '      hitTag.area = reached.length;\n', '']] },
   { name: 'a party Trait reaches its wearer only', case: 'families', edits: [[TR, '    if (w.alive !== true || (w !== u && !isAlly(w, u))) continue;', '    if (w.alive !== true || w !== u) continue;']] },
@@ -532,7 +534,7 @@ const mutants = [
   { name: 'a Lab kit ignores a slot\'s room', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', "      if (keys.has(t.key) || (used[t.slot] || 0) >= (room[t.slot] || 0)) continue;", '      if (keys.has(t.key)) continue;']] },
   { name: 'a Lab theory wears a party-wide key twice', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', " || (isParty(id) && partyKeys.has(t.key))", '']] },
   { name: 'Last File back on 40%', case: 'wider-whens', edits: [[TD, "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 70)", "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 40)"]] },
-  { name: 'Tarred Through needs two casters', case: 'wider-whens', edits: [[TD, "source: 'millrace_sewer', seat: 'tank',\n    when: W('enemy_casting', 'gte', 1, 'any')", "source: 'millrace_sewer', seat: 'tank',\n    when: W('enemy_casting', 'gte', 2, 'any')"]] },
+  { name: 'Tarred Through needs two casters', case: 'wider-whens', edits: [[TD, "source: 'millrace_sewer', seat: 'ranger',\n    when: W('enemy_casting', 'gte', 1, 'any')", "source: 'millrace_sewer', seat: 'ranger',\n    when: W('enemy_casting', 'gte', 2, 'any')"]] },
   { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
   { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party\\'s total health is below 80%'", "tip: '+{pct}% healing while the party\\'s total health is below 50%'"]] },
   { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 70)", "source: 'bellstone_cut', seat: 'tank',\n    when: W('self_hp_pct', 'lt', 40)"]] },
@@ -540,6 +542,7 @@ const mutants = [
   { name: 'Kiln Watch waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party\\'s total health is below 85%'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party\\'s total health is below 50%'"]] },
   { name: 'Bolting Team waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% damage while the party\\'s total health is below 85%'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% damage while the party\\'s total health is below 50%'"]] },
   { name: 'Banded Oath waits for two heroes under half again', case: 'home', edits: [[TD, "when: W('allies_below', 'gte', 1, 'under_70'), tip: 'Party: −{pct}% damage taken while any party member is below 70% health'", "when: W('allies_below', 'gte', 2, 'under_50'), tip: 'Party: −{pct}% damage taken while 2+ party members are below 50% health'"]] },
+  { name: 'Ash Walker, Liquor Soak and Covering Shot wait for what their homes never have again', case: 'home', edits: [[TD, "when: W('target_hp_pct', 'lt', 20)", "when: W('target_winding_up', 'eq', true)"], [TD, "when: W('last_move', 'eq', 'challenge')", "when: W('enemy_casting', 'gte', 1, 'any')"], [TD, "when: W('ally_hp_pct', 'lt', 75, 'tank')", "when: W('ally_hp_pct', 'lt', 85, 'healer')"]] },
   { name: 'a Trait reads the catalogue\'s boss flag, never the room\'s Keeper', case: 'keepers', edits: [[TR, 'isBossRow(rowIn(cx.inst, cx.other.kind))', 'isBossRow(MONSTERS[cx.other.kind])']] },
   { name: 'only a flagged row is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row && row.boss === true;']] },
   { name: 'every monster of a run is a boss', case: 'keepers', edits: [['src/data/bosses.js', 'export const isBossRow = (row) => bossKindOf(row) !== null;', 'export const isBossRow = (row) => !!row;']] },

@@ -17,6 +17,7 @@ import { EQUIP_SLOT_META } from '../../../data/gathering.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { heroFacts, itemOf, rowsFor, verdictFor } from '../../item-verdicts.js';
 import { bothWays, statName, statText } from '../../stat-names.js';
+import { levelStep } from '../../iron-stats.js';
 import { judgeFor } from '../../loot-for.js';
 import { rowNeed } from '../../gear-gate.js';
 import { pieceName, traitWords } from '../../piece-words.js';
@@ -43,6 +44,7 @@ function fitFrom(r, id) {
   if (['no', 'role', 'worn'].includes(verdict)) return fit;
   const used = (list) => list.filter((x) => x.used), gain = used(r.gain).length, lost = used(r.lost), traits = traitWords({ traits: lost.filter((x) => !x.signature) });
   fit.diffs = r.changes.filter((c) => c.main).map((c) => ({ text: statName(c.key) + ' ' + statText(c.key, c.delta), up: c.delta > 0 }));
+  if (r.levels) fit.diffs.push({ text: t('item.item_level') + ' ' + levelStep(r.levels), up: r.levels > 0 });
   if (gain) fit.diffs.push({ text: t('details.gain_trait', { count: gain }), up: true });
   if (lost.length) fit.diffs.push({ text: t('stall.lost', { traits: [traits, lost.some((x) => x.signature) ? t('item.rarity_signature') : ''].filter(Boolean).join(' · ') }), up: false });
   if (r.freed) fit.diffs.push({ text: t('details.offhand_empty'), up: false });

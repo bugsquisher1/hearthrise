@@ -459,19 +459,55 @@ const CASES = {
     const { DANGER_GROUNDS, PAY, DANGER } = M.dangerData;
     const id = 'muster_barrows', row = DANGER_GROUNDS[id], g = { ...groundRow(), id };
     const w = world(M, []);
-    M.danger.openDanger(w, 'bold', row.topStep - 1);
+    M.danger.openDanger(w, 'steady', row.topStep - 1);
     const inst = instOf(M, w, g), sc = subStep(0);
     for (let i = 0; i < 12; i++) { w.low = 1000; M.danger.pullEnds(inst, sc, true); }
     if (w.danger !== row.topStep) return 'twelve clean pulls from one under the top stood at ' + w.danger + ', not the top ' + row.topStep;
-    if (M.danger.dangerDial(g, row.topStep + 50).step !== row.topStep) return 'the dial past the top reads step ' + M.danger.dangerDial(g, row.topStep + 50).step;
+    /* (the dial knows no stance: it is held at the deepest Depth Limit's step, the case deep) */
+    const last = row.topStep + M.dangerData.DEEP.stepsPerDepth * (M.dangerData.DEPTH_LIMIT.max - M.dangerData.DEPTHS);
+    if (M.danger.dangerDial(g, last + 50).step !== last) return 'the dial past the deepest Depth reads step ' + M.danger.dangerDial(g, last + 50).step + ', not ' + last;
     if (M.danger.dangerDial(groundRow(), row.topStep + 50).step !== row.topStep + 50) return 'a ground off the scale was held at a band top';
     /* the pay's reference is where the reference company holds (lane/scale-early-grounds: src/core/hunt/danger.js payRowOf) */
     const payRef = row.refStep, ceiling = Math.min(PAY.gapMax, row.topStep - payRef);
-    if (M.danger.levelShareXp(60, row.topStep + 40, g) !== M.danger.levelShareXp(60, payRef + ceiling, g)) return 'a kill past the top pays more than at it';
+    if (M.danger.levelShareXp(60, row.topStep, g) !== M.danger.levelShareXp(60, payRef + ceiling, g)) return 'a kill at the top pays past the gap ceiling';
+    if (M.danger.levelShareXp(60, last + 40, g) !== M.danger.levelShareXp(60, last, g)) return 'a kill past the deepest Depth pays more than at it';
     /* the engine opens a start held from past the top AT the top (combat-sim.js: the plan's step through the dial) */
     const r = play(M, { risk: 'steady', danger: DANGER.stepMax }, 3 * 60000, [], g);
     if (!r.danger.length) return 'CONTROL: no pull ended on the scale from a start past the top';
     if (r.danger[0].step !== row.topStep) return 'a start held past the top made its first pull at step ' + r.danger[0].step + ', not the top ' + row.topStep;
+    return null;
+  },
+  /* (owner 2026-12-23, "Build all four") PAST DEPTH 20, ON BOLD ALONE (src/data/danger.js DEEP): Bold climbs to its hunt's Depth Limit and no further,
+     each step past the top paying the step's own rate; a limit of 20, a missing one, Careful, Steady, a death and an event room each hold where
+     the rule says. */
+  deep(M) {
+    const { DANGER_GROUNDS, EVENT_GROUNDS, DEEP, DEPTHS, DEPTH_LIMIT, PAY, CLIMB, RISKS } = M.dangerData, D = M.danger;
+    const id = 'muster_barrows', row = DANGER_GROUNDS[id], g = { ...groundRow(), id }, at = (depth) => row.topStep + DEEP.stepsPerDepth * (depth - DEPTHS);
+    const climbed = (risk, limit) => { const w = world(M, []); D.openDanger(w, risk, row.topStep - 1); const inst = { ...instOf(M, w, g), depthLimit: limit }, sc = subStep(0);
+      for (let i = 0; i < 60; i++) { w.low = 1000; D.pullEnds(inst, sc, true); } return { w, inst, sc }; };
+    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 22, at(22)], ['bold', 20, row.topStep], ['bold', null, at(DEEP.start)], ['bold', 99, at(DEEP.start)], ['steady', 25, row.topStep], ['careful', 25, row.topStep]]) {
+      const { w } = climbed(risk, limit);
+      if (w.danger !== want) return risk + ' with a Depth Limit of ' + limit + ' climbed to ' + w.danger + ', not ' + want;
+    }
+    /* a death: the rest plays Steady, so never past the ground's own top, whatever the loss */
+    const dead = climbed('bold', 25); dead.w.low = 0; dead.w.lowBy = 'x'; D.pullEnds(dead.inst, dead.sc, false);
+    if (dead.w.risk !== RISKS.bold.afterDeath || dead.w.danger > row.topStep || dead.w.danger !== Math.min(row.topStep, at(25) - CLIMB.deathSteps)) return 'a death at the Depth Limit left ' + dead.w.risk + ' at ' + dead.w.danger;
+    const fall = climbed('bold', 25); fall.w.low = RISKS.bold.fallPm - 5; fall.w.lowBy = 'x'; D.pullEnds(fall.inst, fall.sc, false);
+    if (fall.w.risk !== 'bold' || fall.w.danger !== at(25) - CLIMB.fallSteps) return 'a fall back at the Depth Limit left ' + fall.w.risk + ' at ' + fall.w.danger;
+    /* each step past the top pays its row's rate, coin and drops climb with it, and an event room has none */
+    for (const [gid, r] of Object.entries(DANGER_GROUNDS)) for (let s = r.topStep; s < r.topStep + DEEP.stepsPerDepth * (DEPTH_LIMIT.max - DEPTHS); s++) {
+      const rate = DEEP.rows.find((x) => r.topStep + DEEP.stepsPerDepth * (x.to - DEPTHS) > s).payStepXp, L = r.entryLevel;
+      const paid = D.levelShareXp(L, s + 1, { id: gid }) / D.levelShareXp(L, s, { id: gid });
+      if (Math.abs(paid - (1 + rate)) > 1e-9) return gid + ' step ' + (s + 1) + ' pays x' + paid + ' of the step before it, not ' + (1 + rate);
+      if (!(D.coinDepthRatio({ id: gid }, s + 1) > D.coinDepthRatio({ id: gid }, s))) return gid + ' step ' + (s + 1) + ' pays no more coin';
+    }
+    for (const [gid, r] of Object.entries(EVENT_GROUNDS)) if (D.deepestStep({ id: gid }, 'bold', 25) !== r.topStep) return gid + ' has Depths past its top';
+    /* a start held from past the top opens there on Bold and at the top on Steady, and a played hunt keeps the plan's limit */
+    for (const [risk, limit, want] of [['bold', 25, at(25)], ['bold', 21, at(21)], ['steady', 25, row.topStep]]) {
+      const run = play(M, { risk, danger: at(25), depthLimit: limit }, 3 * 60000, [], g);
+      if (!run.danger.length) return 'CONTROL: no pull ended on ' + risk + ' from past the top';
+      if (run.danger[0].step !== want || run.danger.some((e) => e.to > want)) return 'a played ' + risk + ' hunt limited to ' + limit + ' stood at ' + run.danger.map((e) => e.step + '>' + e.to).slice(0, 4) + ', its deepest is ' + want;
+    }
     return null;
   },
   /* (lane/r10) ONE BASE A GROUND (12-targets.md 3.3 and 8): every gear piece a scale ground can drop (each monster's rows on its route and the
@@ -544,7 +580,9 @@ const CASES = {
       if (Math.abs(perHour * M.danger.hoursForLevel(L) / toNext - 1) > 1e-9) return 'Level ' + L + ' at the reference step earns ' + perHour + ' an hour, the table ' + (toNext / M.danger.hoursForLevel(L));
       const deeper = M.danger.levelShareXp(L, ref + 1, g) / M.danger.levelShareXp(L, ref, g);
       if (Math.abs(deeper - (1 + PAY.payStepXp)) > 1e-9) return 'a step deeper pays x' + deeper;
-      if (M.danger.levelShareXp(L, ref + PAY.gapMax + 9, g) !== M.danger.levelShareXp(L, ref + PAY.gapMax, g)) return 'depth pays past the gap ceiling';
+      /* (the ceiling holds inside the band; past its top the case deep) */
+      if (MR.topStep - ref > PAY.gapMax) return 'CONTROL: Muster reaches past the gap ceiling inside its band: read it here';
+      if (M.danger.levelShareXp(1, MR.topStep, g) / M.danger.levelShareAt(1, M.danger.refKillsOf(g)) > Math.pow(1 + PAY.payStepXp, PAY.gapMax) + 1e-9) return 'depth pays past the gap ceiling';
       if (!(M.danger.levelShareXp(L, ref - 40, g) < M.danger.levelShareXp(L, ref, g))) return 'a shallower hold pays as much a kill';
     }
     /* (lane/r10) a ground's own kill rate: at its reference a Steady four killing its refKillsHead a head earns the table, never under the scale's */
@@ -681,9 +719,9 @@ const CASES = {
         const own = (l) => (l < row.refLevel && row.entrySteps !== undefined ? row.entrySteps : PAY.levelSteps) * (row.refLevel - l) - fade(l), under = row.entryLevel - L;
         /* under the entry the entry's own steps fade in a line to 0 at PAY.entryFadeLevels (owner 2026-12-22) */
         const shift = under <= 0 ? own(L) : under >= PAY.entryFadeLevels ? 0 : Math.round((own(row.entryLevel) * (PAY.entryFadeLevels - under)) / PAY.entryFadeLevels);
-        for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 60]) {
+        for (const s of [0, row.floorStep, row.refStep - 11, row.refStep, row.refStep + 7, row.topStep, row.topStep + 5, row.topStep + 60]) {
           if (s < 0) continue;
-          const gap = Math.min(cap, s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
+          const gap = Math.min(cap + Math.max(0, Math.min(s - row.topStep, M.dangerData.DEEP.stepsPerDepth * (M.dangerData.DEPTH_LIMIT.max - M.dangerData.DEPTHS))), s - row.refStep + shift), what = id + ' step ' + s + ' at Level ' + L;
           const xp = D.levelShareXp(L, s, gid) / share(L);
           if (Math.abs(xp / xpOf(gap) - 1) > 1e-9) return what + ' pays x' + xp + ' of its Level share, the gap ' + gap + ' says ' + xpOf(gap);
           const coin = D.coinDepthRatio(gid, s, L), plain = D.coinDepthRatio(gid, s);
@@ -691,7 +729,7 @@ const CASES = {
           if (Math.abs(D.coinLevelRatio(gid, s, L) - coin / plain) > 1e-12) return what + ': a hero\'s coin is x' + D.coinLevelRatio(gid, s, L) + ' of its share';
           if (L <= row.entryLevel - PAY.entryFadeLevels && D.coinLevelRatio(gid, s, L) !== 1) return what + ', far under the entry, moves a kill\'s coin';
           /* NO KILL PASSES A SERVER BOUND: hr_danger_level_xp_max (the gap ceiling over PAY.refKillsHead) and hr_danger_grounds.coin_pm_max */
-          if (D.levelShareXp(L, s, gid) > D.levelShareXp(L, PAY.gapMax, { id: '__ceiling__' }) * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
+          if (D.levelShareXp(L, s, gid) > D.mostKillXp(L) * (1 + 1e-12)) return what + ' pays a kill over the server\'s bound';
         }
       }
       /* F-1: past its band's top every Level is paid less at Depth 20, to the floors, and two tiers past it under the table whoever is pinned there (played, a
@@ -999,7 +1037,7 @@ const CASES = {
     return null;
   },
   /* (lane/ledger-l1-l3, 19-power-ledger.md section 2 and L1) THE LEDGER'S CLAMP: a hero at Levels 10, 30, 60 and 200 reads the caps of
-     section 2 (build 0.7 / 2.1 / 4.2 / 14; consumables 6 at every Level since 21 D-16, lane/designer-imbue-calls), and what a hero FINDS never ramps (Tyler 2026-11-22: "I
+     section 2 (build 0.7 / 2.1 / 4.2 / 14; consumables 12 at every Level since the imbuements doubled, owner 2026-12-23), and what a hero FINDS never ramps (Tyler 2026-11-22: "I
      don't want to punish people who are theory crafting or getting lucky with drops"): the gear slice (Traits and the Signature) is 20 and
      Temper 5 at every Level, a Trait counts whole at Level 10. Rows of a ramping slice are written at full size and counted x ramp (a vow
      +18 / -8 nets 1.5 at Level 30, 10 at 200); a gains-only slice clamps its gains and never its costs, the build slice its net; one key
@@ -1008,8 +1046,8 @@ const CASES = {
   ledger(M) {
     const { sliceCap, clampLedger, ledgerSteps } = M.ledger;
     const near = (a, b) => Math.abs(a - b) < 1e-9;
-    const want = { 10: { build: 0.7, gear: 20, consumable: 6, temper: 5 }, 30: { build: 2.1, gear: 20, consumable: 6, temper: 5 },
-      60: { build: 4.2, gear: 20, consumable: 6, temper: 5 }, 200: { build: 14, gear: 20, consumable: 6, temper: 5 }, 400: { build: 14, gear: 20 } };
+    const want = { 10: { build: 0.7, gear: 20, consumable: 12, temper: 5 }, 30: { build: 2.1, gear: 20, consumable: 12, temper: 5 },
+      60: { build: 4.2, gear: 20, consumable: 12, temper: 5 }, 200: { build: 14, gear: 20, consumable: 12, temper: 5 }, 400: { build: 14, gear: 20 } };
     for (const [L, caps] of Object.entries(want)) {
       for (const [s, c] of Object.entries(caps)) if (!near(sliceCap(s, Number(L)), c)) return 'Level ' + L + ' reads a ' + s + ' cap of ' + sliceCap(s, Number(L)) + ', not ' + c;
     }
@@ -1249,7 +1287,7 @@ const MUTANTS = [
   { name: 'the climb does not survive a settle cut', case: 'trace', edits: [['src/core/hunt/danger.js', "['danger', 'int'], ['climb', 'int'], ['clean', 'int'],", "['danger', 'int'], ['clean', 'int'],"]] },
   { name: 'the margin is never read where HP falls', case: 'trace', edits: [['src/core/hunt/damage.js', '  if (!isMonster(target) && r.dmg > 0) noteHurt(inst, target, source);\n', '']] },
   { name: 'the engine never opens the plan', case: 'trace', edits: [['src/core/combat-sim.js', '          if (plan) openDanger(world, plan.risk, tier.step);\n', '']] },
-  { name: 'a hunt with no stance opens on one', case: 'off', edits: [['src/core/combat-sim.js', '  return riskOf(lead);\n}', "  return riskOf(lead) || { risk: 'steady', step: 0 };\n}"]] },
+  { name: 'a hunt with no stance opens on one', case: 'off', edits: [['src/core/combat-sim.js', '  const plan = riskOf(lead);', "  const plan = riskOf(lead) || { risk: 'steady', step: 0 };"]] },
   { name: 'the regroup never waits for readiness', case: 'ready', edits: [['src/core/hunt/danger.js', 'return heroes.every((h) => !h.alive || h.hp * 1000 >= DANGER.readyPm * h.maxHp);', 'return heroes.length >= 0;']] },
   { name: 'readiness is read off the scale too', case: 'ready', edits: [['src/core/hunt/danger.js', '  if (!dangerOn(inst.world)) return true;\n  return heroes.every', '  return heroes.every']] },
   { name: 'a death leaves the stance as it was', case: 'rule', edits: [['src/core/hunt/danger.js', "  if (why === 'death' && own(RISKS, st.afterDeath)) w.risk = st.afterDeath;\n", '']] },
@@ -1267,12 +1305,12 @@ const MUTANTS = [
   { name: 'the step raises the aim too', case: 'scale', edits: [['src/core/hunt/danger.js', 'aimPm: 1000, lvPm: 1000,', 'lvPm: 1000,']] },
   { name: 'the scale pays the row XP again', case: 'pay', edits: [['src/core/hunt/xp-share.js', '  if (world && dangerOn(world)) return depthSplit(heroes, sc, ground, world.danger, heroCount(world), boss);\n', '']] },
   { name: 'the hours are not the formula', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelHoursOf(level);', '  return levelHoursOf(level) * (level > 60 ? 1.01 : 1);']] },
-  { name: 'depth pays past the gap ceiling', case: 'pay', edits: [['src/core/hunt/danger.js', '  return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));', '  return clampStep(step) - ref + levelGap(row, level);']] },
+  { name: 'depth pays past the gap ceiling', case: 'pay', edits: [['src/core/hunt/danger.js', '  return Math.min(Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax) + deepOn(ground, step), clampStep(step) - ref + levelGap(row, level));', '  return clampStep(step) - ref + levelGap(row, level);']] },
   /* lane/scale-early-grounds: a formula ground pays the hours table where its reference company holds, not at the monsters' anchor */
   { name: 'the pay reads the monsters\' anchor', case: 'pay', edits: [['src/core/hunt/danger.js', 'clampStep(step) - ref + levelGap', 'clampStep(step) - (row ? formulaStepOf(row) : 0) + levelGap']] },
   /* lane/f1-pay-gap (27 F-1b): the gap reads the hero's Level */
   { name: 'an outgrown ground pays its depth for good (F-1)', case: 'level', edits: [['src/core/hunt/danger.js', ' + levelGap(row, level));', ');']] },
-  { name: 'the gap reads the ground, never who is paid (Level XP)', case: 'level', edits: [['src/core/hunt/danger.js', 'depthRatio(ground, step, PAY.payStepXp, level);', 'depthRatio(ground, step, PAY.payStepXp);']] },
+  { name: 'the gap reads the ground, never who is paid (Level XP)', case: 'level', edits: [['src/core/hunt/danger.js', 'depthRatio(ground, step, PAY.payStepXp, level) *', 'depthRatio(ground, step, PAY.payStepXp) *']] },
   { name: 'coin reads no Level', case: 'level', edits: [['src/core/hunt-rewards.js', 'coinPm === null || !ctx.ground ? 1 :', 'coinPm !== null || !ctx.ground ? 1 :']] },
   { name: 'every hero is paid coin by the first one\'s Level', case: 'level', edits: [['src/core/hunt-rewards.js', 'owned(ids[i], shares[i])', 'owned(ids[0], shares[i])']] },
   { name: 'the engine never tells the rewards its ground', case: 'level', edits: [['src/core/combat-sim.js', 'tier: scale, ground: ctx.ground, hearthfind', 'tier: scale, hearthfind']] },
@@ -1294,11 +1332,11 @@ const MUTANTS = [
   { name: 'a row\'s own first Levels are never read (lane/small-company-pay)', case: 'level', edits: [['src/core/hunt/danger.js', ' + entryGap(row, level) - fadeGap', ' - fadeGap']] },
   { name: 'the first Levels\' steps reach past the reference Level (lane/small-company-pay)', case: 'level', edits: [['src/core/hunt/danger.js', 'Number.isInteger(level) && level < row.refLevel ? (row.entrySteps', 'Number.isInteger(level) ? (row.entrySteps']] },
   { name: 'a Level over the reference pays more', case: 'level', edits: [['src/core/hunt/danger.js', 'levelStepsOf(row) * (row.refLevel - level) + entryGap', 'levelStepsOf(row) * (level - row.refLevel) + entryGap']] },
-  { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));', 'return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref) + levelGap(row, level);']] },
+  { name: 'the Level moves the gap past its ceiling', case: 'level', edits: [['src/core/hunt/danger.js', 'clampStep(step) - ref + levelGap(row, level));', 'clampStep(step) - ref) + levelGap(row, level);']] },
   { name: 'a Level is worth one step (a company pinned two tiers past a band is paid over the table)', case: 'level', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay', 'levelSteps: 1, entryFadeLevels: 10, partyPay']] },
   { name: 'a party is paid its even share: two heroes earn what each would alone, halved', case: 'pay', edits: [['src/data/danger.js', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1.15 });', 'levelSteps: 2, entryFadeLevels: 10, partyPay: 1 });']] },
   { name: 'the split pays no party: the scale reads PAY.partyPay nowhere', case: 'level', edits: [['src/core/hunt/xp-share.js', 'levelShareXp(h.heroLv, step, ground) * whole, partyPayOf(heroes.length, accountsOf(sc, heroes)));', 'levelShareXp(h.heroLv, step, ground) * whole, 1);']] },
-  { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level);', '  return levelShareAt(level, refKillsOf(ground));']] },
+  { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step);', '  return levelShareAt(level, refKillsOf(ground));']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */
   { name: 'coin climbs at the XP ratio again', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * depthRatio(ground, s, PAY.payStepXp) * PAY.coinPm };']] },
@@ -1319,12 +1357,16 @@ const MUTANTS = [
   { name: 'a hero carries no seat', case: 'falls', edits: [['src/core/combat-sim.js', '  if (Number.isSafeInteger(m.seat) && m.seat >= 0) u.seat = m.seat; else if (u.seat !== undefined) delete u.seat;\n', '']] },
   { name: 'the margin names the first blow, not the lowest', case: 'falls', edits: [['src/core/hunt/danger.js', '  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;\n  w.low = pm;\n  w.lowHero', '  if (marginOf(pm, seat, hs) >= marginOf(w.low, w.lowHero, hs)) return;\n  w.low = pm;\n  if (w.lowHero !== null) return;\n  w.lowHero']] },
   /* lane/r10: the top of the ground, one base a ground, a ground's own rows */
-  { name: 'the climb goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  w.danger = stepOn(inst.ground, to);', '  w.danger = clampStep(to);']] },
+  { name: 'the climb goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  w.danger = Math.min(stepOn(inst.ground, to), deepestStep(inst.ground, w.risk, inst.depthLimit));', '  w.danger = clampStep(to);']] },
+  { name: 'every Risk goes past the top', case: 'deep', edits: [['src/core/hunt/danger.js', 'RISKS[risk].breakOff === false ? Math.min', 'RISKS[risk] ? Math.min']] },
+  { name: 'the Depth Limit is not read', case: 'deep', edits: [['src/core/combat-sim.js', 'scale ? { depthLimit: limitOf(members) } : {}', '{}']] },
+  { name: 'a hero loses its Depth Limit on the way to the fight', case: 'deep', edits: [['src/core/member.js', '...(Number.isInteger(h.depthLimit) ? { depthLimit: h.depthLimit } : {})', '']] },
+  { name: 'the Depths past 20 pay nothing', case: 'deep', edits: [['src/core/hunt/danger.js', 'row.topStep - ref : PAY.gapMax) + deepOn(ground, step)', 'row.topStep - ref : PAY.gapMax)']] },
   { name: 'the dial goes past the top', case: 'top', edits: [['src/core/hunt/danger.js', '  const s = stepOn(ground, step);', '  const s = clampStep(step);']] },
-  { name: 'the top holds a ground off the scale', case: 'top', edits: [['src/core/hunt/danger.js', 'row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax', 'row && Number.isInteger(row.topStep) ? row.topStep : 710']] },
-  { name: 'a start past the top opens past it', case: 'top', edits: [['src/core/combat-sim.js', '          if (plan) openDanger(world, plan.risk, tier.step);', '          if (plan) openDanger(world, plan.risk, plan.step);']] },
+  { name: 'the top holds a ground off the scale', case: 'top', edits: [['src/core/hunt/danger.js', 'deepStepsOf(ground, DEPTH_LIMIT.max) : DANGER.stepMax', 'deepStepsOf(ground, DEPTH_LIMIT.max) : 710']] },
+  { name: 'a start past the top opens past it', case: 'top', edits: [['src/core/combat-sim.js', 'step: Math.min(plan.step, deepestStep(ground, plan.risk, plan.limit))', 'step: plan.step']] },
   { name: 'pay grows past the top', case: 'top', edits: [['src/data/danger.js', "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730,", "muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 680,"],
-    ['src/core/hunt/danger.js', 'Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, ', 'Math.min(PAY.gapMax, ']] },
+    ['src/core/hunt/danger.js', 'Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax) + deepOn', 'PAY.gapMax + deepOn']] },
   { name: 'every ground splits the table over the scale\'s kill rate', case: 'pay', edits: [['src/core/hunt/danger.js', 'return row && Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead;', 'return row ? PAY.refKillsHead : PAY.refKillsHead;']] },
   /* (lane/refhero-recut, 2026-11-27) a ladder piece's item Level rides its step since 8.3 (items.js ITEM_LEVELS), so the stamp is the one
      door only for a ground's own one-off piece (`pieces`: the Thicket's Grayjaw's Ruff, no step). The plant voids the stamp there and in the

@@ -209,8 +209,28 @@ async function pure(base) {
       }
     }
     if (row('barrow_knights_blade', 'mithril_sword', { equipment: HAND.sword, bar: ['lunge'] }) !== ' is-short|Cross Cut (Sword). Missing from the action bar') out.push('IS-6 Lunge passes for the Power Strike of Barrow Knight\'s Blade');
+    /* the six that wait for a kind of rune ability, or save the runes of one */
+    const FIRE = '|Any Ice rune spell, then any Fire rune spell';
+    for (const [what, got, w] of [
+      ['Riverstone Earrings in a shop, no hero', row('riverstone_earrings', 'mithril_earrings', {}), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer with Spring Tide alone', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['spring_tide'] }), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer with Clear Spring alone', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['clear_spring'] }), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer who heals with no Water rune', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['green_sickness', 'mend'] }), ' is-short|Any Water rune heal (Staff). Missing from the action bar'],
+      ['Riverstone Earrings on a hammer, whose Dig In needs no rune', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.club, bar: ['dig_in'] }), ' is-short|Any Water rune heal (Staff)'],
+      ['Stoker\'s Ring on a wand with both halves', row('stokers_ring', 'mithril_ring', { equipment: HAND.destruction, bar: ['fireball', 'frost_lance'] }), FIRE],
+      ['Stoker\'s Ring on a wand with the Ice half alone', row('stokers_ring', 'mithril_ring', { equipment: HAND.destruction, bar: ['frost_lance'] }), ' is-short' + FIRE + '. Missing from the action bar'],
+      ['Stoker\'s Ring on a sword and shield', row('stokers_ring', 'mithril_ring', { equipment: HAND.shield, bar: ['frost_slam', 'flame_strike'] }), FIRE],
+      ['Stoker\'s Ring on a bow', row('stokers_ring', 'mithril_ring', { equipment: HAND.ranged, bar: ['flame_volley'] }), ' is-short' + FIRE],
+      ['Stoker\'s Ring on a staff', row('stokers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['greater_mend'] }), ' is-short' + FIRE],
+      ['Thrower\'s Ring on a healer\'s ward', row('throwers_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['protective_ward'] }), '|Any shield spell with an Earth rune'],
+      ['Fledgling Claw on a sword', row('fledgling_claw', 'cobalt_necklace', { equipment: HAND.sword, bar: ['reprisal'] }), ' is-short|Any Rupture rune spell (Hatchets)'],
+      ['Vault Leech Ring on a healer with Green Sickness', row('vault_leech_ring', 'mithril_ring', { equipment: HAND.restoration, bar: ['green_sickness'] }), '|Any Poison rune spell (Staff)'],
+      ['The Cold Candle, which names its one spell', row('the_cold_candle', 'cobalt_necklace', { equipment: HAND.destruction, bar: ['fireball'] }), ' is-short|Frost Lance (Wand). Missing from the action bar'],
+    ]) if (got !== w) out.push('IS-6 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(w));
     if (row('cairn_belt', 'mithril_belt', { equipment: HAND.shield, bar: [] }) !== '') out.push('IS-6 Cairn Belt, whose rule starts from no ability, has a Requires row');
     if (/hw-tip-needs/.test(TIP.tipHtml('iron_sword', { piece: RARE }))) out.push('IS-6 a Rare carries a Requires row');
+    /* every Signature that names an ability or a rune's family says what it needs, in words of its own (a new family or kind has its row) */
+    for (const [sid, s] of Object.entries(SG.SIGNATURES)) if ((s.move || s.family) && !/^[A-Z]/.test((L.signatureNeedOf(sid, null, null) || {}).text || '')) out.push('IS-6 ' + sid + ' names no need: ' + JSON.stringify(L.signatureNeedOf(sid, null, null)));
   }
   const pieceRule = L.signatureRuleOf('iron_sword', { base: 'iron_sword', signature: sig });
   if (pieceRule !== SG.SIGNATURES[sig].tip) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));

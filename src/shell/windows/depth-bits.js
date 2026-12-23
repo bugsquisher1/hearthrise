@@ -2,19 +2,19 @@
 // src/shell/windows/depth-bits.js — WHAT HUNTING DEPTH'S TWO PLACES SHARE (?ui=iron): the Hunts window's section (./hunts-depth.js) and the
 // Depth Guide (./depth-guide.js).
 //
-//   depthFacts(cs, hunt, v)   where this hero stands on a ground: { of, levels, factors, live, last, deep, start, xpH, profitH, mode }, each the server's
+//   depthFacts(cs, hunt, v)   where this hero stands on a ground: { of (the Depths its Risk may reach: past 20 on Bold, to the Depth Limit), levels, factors, live, last, deep, start, xpH, profitH, mode }, each the server's
 //   ROWS, times(x)            the five things a Depth changes, and "1.42×"
-//   mountBar(host, o)         the 20-segment bar: hover reads a Depth, a press, the arrow keys, Home and End pick one
+//   mountBar(host, o)         the bar, a segment a Depth: hover reads a Depth, a press, the arrow keys, Home and End pick one
 //   tipCard(...), hover(...)  the game's own tooltip (./item-tip.js) with label and value rows
 //
 // Display only: a Depth here is read, never chosen. No press of this module's sends anything.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { attr, prop } from '../../render/paint.js';
+import { attr, markup } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { DEPTHS } from '../../data/danger.js';
-import { dangerOf, depthOf, onScale } from '../../session/danger-sections.js';
+import { dangerOf, depthOf, depthsOn, onScale, riskOn } from '../../session/danger-sections.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { factorsOf, startOf } from '../depth-math.js';
 import { stepped } from '../window-focus.js';
@@ -27,13 +27,17 @@ import '../../data/text/late/depth.js';
 /** [the row's words, the column's, factorsOf's key]. */
 export const ROWS = Object.freeze([['depth.enemy', 'pack'], ['depth.xp_kill', 'xp'], ['depth.gold_kill', 'gold'], ['depth.loot_chance', 'loot'], ['depth.rare', 'rare']]);
 export const times = (x) => t('depth.times', { n: dec(x.toFixed(2)) });
-export const ofDepths = (n) => t('depth.of', { n, of: DEPTHS });
+/** "5 of 20"; `of`: the Depths its Risk may reach, 20 unless the caller knows better. */
+export const ofDepths = (n, of = DEPTHS) => t('depth.of', { n, of: Math.max(n, of) });
 
 /** The party's hunts where it hunts as one and has a record, else the other kind's: { mode, best } (huntBestsOf's grounds row). Pure. */
 export function modeBest(row, party) {
   const first = party ? 'party' : 'solo', other = party ? 'solo' : 'party';
   return row && row[first] ? { mode: first, best: row[first] } : row && row[other] ? { mode: other, best: row[other] } : { mode: first, best: null };
 }
+
+/* the pay of the Depths its Risk may reach */
+const within = (all, of) => (all ? Object.fromEntries(Object.entries(all).map(([k, v]) => [k, v.slice(0, of)])) : all);
 
 /**
  * `v`: { level, party (partyMembershipOf), bests (huntBestsOf) }. Null off the scale or before the hero's Level has come. `last` is the Depth the last hunt
@@ -44,9 +48,10 @@ export function depthFacts(cs, hunt, v) {
   const seats = v.party ? v.party.seats.map((s) => (s.seat === v.party.me ? v.level : s.level)) : [v.level], levels = seats.filter(Number.isInteger);
   const d = dangerOf(cs), live = !!d && !!d.playing && d.playing.hunt === hunt, held = d ? (live ? d.playing.step : d.held[hunt]) : undefined;
   const depth = (step) => { const at = depthOf(hunt, step); return at ? at.depth : null; };
+  const of = live ? depthsOn(d.playing.risk, d.playing.limit) : depthsOn(riskOn(cs, hunt), d ? d.limit : null);
   const { mode, best } = modeBest(v.bests && v.bests.grounds[hunt], levels.length > 1), est = estimateOf(cs, hunt), last = depth(held);
-  return { of: DEPTHS, levels, factors: factorsOf(hunt, levels), live, last, deep: best ? depth(best.deep) : null, mode,
-    start: last === null ? 1 : (est && depth(est.open)) || startOf(hunt, held), xpH: best && best.xpH > 0 ? best.xpH : null, profitH: best && best.balanceH > 0 ? best.balanceH : null };
+  return { of, levels, factors: within(factorsOf(hunt, levels), of), live, last, deep: best ? depth(best.deep) : null, mode,
+    start: last === null ? 1 : Math.min(of, (est && depth(est.open)) || startOf(hunt, held, of)), xpH: best && best.xpH > 0 ? best.xpH : null, profitH: best && best.balanceH > 0 ? best.balanceH : null };
 }
 
 /* ── THE GROUND'S CREATURE, for the picture: its commonest that is no boss ── */
@@ -75,19 +80,22 @@ export function hover(el, html) {
 }
 
 /* ── THE BAR ── */
-export const barHtml = (cls = '') => '<div class="dp-bar ' + cls + '" role="slider" tabindex="0" aria-valuemin="1" aria-valuemax="' + DEPTHS + '" aria-label="' + esc(t('depth.bar_aria')) + '"><canvas aria-hidden="true"></canvas></div>';
-export const endsHtml = () => '<div class="dp-ends" aria-hidden="true">' + [1, 5, 10, 15, DEPTHS].map((d) => '<span data-d="' + d + '">' + d + '</span>').join('') + '</div>';
+export const barHtml = (cls = '') => '<div class="dp-bar ' + cls + '" role="slider" tabindex="0" aria-valuemin="1" aria-label="' + esc(t('depth.bar_aria')) + '"><canvas aria-hidden="true"></canvas></div>';
+export const endsHtml = () => '<div class="dp-ends" aria-hidden="true"></div>';
+/** The numbers under a bar of `of` Depths: every fifth and its last. */
+export const marksOf = (of) => [1, 5, 10, 15, DEPTHS, of].filter((d, i, l) => d <= of && l.indexOf(d) === i && (d === of || d === 1 || of - d > 1));
 
 const STEP_KEYS = Object.freeze({ ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 });
-/** `o`: { w (art px), start, deep, last, sel, at (the Depth read now), paper, pick(d), over(d or 0), tip(d) }. Patched by calling it again. */
+/** `o`: { w (art px), of (its Depths), start, deep, last, sel, at (the Depth read now), paper, pick(d), over(d or 0), tip(d) }. Patched by calling it again. */
 export function mountBar(host, o) {
   const cv = host.querySelector('canvas'), was = host.dpBar;
   const st = host.dpBar = { o, hover: was ? was.hover : 0, draw() { drawBar(cv, st.o.w, { ...st.o, hover: st.hover }); } };
   st.draw();
+  attr(host, 'aria-valuemax', o.of);
   attr(host, 'aria-valuenow', o.at);
-  attr(host, 'aria-valuetext', t('depth.at_of', { n: o.at, of: DEPTHS }));
+  attr(host, 'aria-valuetext', t('depth.at_of', { n: o.at, of: o.of }));
   const ends = host.nextElementSibling;
-  if (ends && ends.classList.contains('dp-ends')) for (const e of ends.children) prop(e.style, 'left', (Number(e.getAttribute('data-d')) - 0.5) * cv.width * 2 / DEPTHS + 'px');
+  if (ends && ends.classList.contains('dp-ends')) markup(ends, marksOf(o.of).map((d) => '<span style="left:' + (d - 0.5) * cv.width * 2 / o.of + 'px">' + d + '</span>').join(''));
   if (was) return;
   const read = (d) => {
     const at = host.dpBar;
@@ -98,12 +106,12 @@ export function mountBar(host, o) {
     const h = at.o.tip(d);
     showHtml(host.ownerDocument, host, h, () => h);
   };
-  const under = (e) => segAt(cv, e.clientX - cv.getBoundingClientRect().left);
+  const under = (e) => segAt(cv, e.clientX - cv.getBoundingClientRect().left, host.dpBar.o.of);
   cv.addEventListener('pointermove', (e) => read(under(e)));
   cv.addEventListener('pointerleave', () => read(0));
   cv.addEventListener('click', (e) => host.dpBar.o.pick(under(e)));
   host.addEventListener('keydown', (e) => {
-    const at = host.dpBar.o.at, to = e.key === 'Home' ? 1 : e.key === 'End' ? DEPTHS : STEP_KEYS[e.key] ? Math.max(1, Math.min(DEPTHS, at + STEP_KEYS[e.key])) : null;
+    const at = host.dpBar.o.at, to = e.key === 'Home' ? 1 : e.key === 'End' ? host.dpBar.o.of : STEP_KEYS[e.key] ? Math.max(1, Math.min(host.dpBar.o.of, at + STEP_KEYS[e.key])) : null;
     if (to === null) return;
     e.preventDefault(); e.stopPropagation();
     if (to !== at) host.dpBar.o.pick(to);

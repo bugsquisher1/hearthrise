@@ -2,11 +2,12 @@
 // src/app/iron/entry.js — THE FIRST SCREENS OF THE NEW INTERFACE (?ui=iron): what src/app/boot.js calls in place of today's sign-in, characters and
 // creation screens while the switch is on (./entry-door.js brings it with the game half). One stage (./stage.js) is kept behind all of them.
 //
-//   createEntry(win)   { auth, entering, slow, reconnecting, dress, heroes, create, leave }
+//   createEntry(win)   { auth, entering, slow, reconnecting, leaving, dress, heroes, create, leave }
 //     auth(root, o)          the account forms: { auth, mode, site, signedIn }
 //     entering(root)         on the way in, the fire lit; slow() says the server is taking its time
 //     reconnecting(root, o)  the line lost with a login kept: { now } asks again at once
-//     dress(root, draw)      one of today's own notices (closed, banned, set to be deleted), drawn by `draw(holder)`, in this frame
+//     dress(root, draw)      one of today's own notices (closed, banned), drawn by `draw(holder)`, in this frame
+//     leaving(root, o)       an account set to be deleted, the fire down to coals: ./leaving.js
 //     heroes(root, o), create(root, o)   ./select.js and ./create.js
 // Nothing here talks to the server but through what boot.js hands it.
 // ════════════════════════════════════════════════════════════════════════
@@ -23,6 +24,7 @@ import { openBoard } from './notices.js';
 import { soundButton } from './sound.js';
 import { heroesScreen } from './select.js';
 import { createScreen } from './create.js';
+import { leavingScreen } from './leaving.js';
 import { node, link, messageHtml, headHtml, standAt, WAIT } from './parts.js';
 
 /* four heroes warm themselves at the fire of the sign-in screens: a priest, a knight, a berserker, a traveler; two in their own colors */
@@ -83,6 +85,7 @@ export function createEntry(win) {
       body.querySelector('[data-id-now]').addEventListener('click', o.now);
       show(root, door({ key: 'reconnecting', title: t('entry.lost'), body }));
     },
+    leaving(root, o) { show(root, door(Object.assign(leavingScreen(doc, o), { figures: null }))); },
     dress(root, draw) {
       const body = node(doc, '<div class="id-body id-dressed"></div>');
       draw(body);

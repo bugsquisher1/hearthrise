@@ -353,7 +353,7 @@ const MUTANTS = [
   { name: 'a quiet weekend says nothing', file: 'src/shell/live-events-view.js', from: '  if (out.length) return out;\n', to: '  return out;\n', want: /LW-NEXT/ },
   { name: 'a world boss reads as an XP gain', file: 'src/shell/live-events-view.js', from: "soon, gain: gains(e), ending: ending(x),", to: 'soon, gain: true, ending: ending(x),', want: /LW-BOSS/ },
   { name: 'a fight keeps its fee\'s words when it costs no gold', file: 'src/shell/windows/boss-call-pane.js', from: 'callWords(free ? S.eachFree : S.each, call, one)', to: 'callWords(S.each, call, one)', want: /LW-PLAY/ },
-  { name: 'HUD layout lists the plate with the switches off', file: 'src/shell/hud-settings.js', from: "hud.rows().filter(listed).map(line)", to: 'hud.rows().map(line)', want: /LW-OFF/ },
+  { name: 'HUD layout lists the plate with the switches off', file: 'src/shell/hud-settings.js', from: "return ctx.hud.rows().filter((row) => !row.section || ", to: 'return ctx.hud.rows().filter((row) => true || ', want: /LW-OFF/ },
   { name: 'Settings lists the plate with the switches off', file: 'src/data/settings.js', from: "...('section' in w && w.section ? { visibleWhen:", to: "...(false ? { visibleWhen:", want: /LW-OFF/ },
 ];
 

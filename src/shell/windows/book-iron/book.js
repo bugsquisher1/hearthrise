@@ -70,14 +70,25 @@ function foldsFor(level, id) {
 /* ── THE WINDOW ── */
 function skeleton(doc) {
   const el = element(doc, '<section class="bk" aria-label="' + esc(t('book.name')) + '"><header class="bk-top"><div class="bk-tabs" role="tablist">'
-    + SECTIONS.map((s) => '<button type="button" role="tab" class="bk-tab" data-hs-act="bk-tab" data-sec="' + s + '">' + esc(t('book.sec_' + s)) + '</button>').join('') + '</div>'
+    + SECTIONS.map((s) => '<button type="button" role="tab" class="bk-press bk-tab" data-hs-act="bk-tab" data-sec="' + s + '">' + esc(t('book.sec_' + s)) + '</button>').join('') + '</div>'
     + IK.btn(t('book.back'), { act: 'bk-back', cls: 'bk-back' }) + IK.search({ placeholder: t('book.search'), label: t('book.search'), attrs: { 'data-hs-act': 'bk-find', maxlength: 40 } }) + '</header>'
     + '<div class="bk-pages"><canvas aria-hidden="true"></canvas><nav class="bk-index"></nav><article class="bk-leaf"></article><article class="bk-leaf"></article><div class="bk-foot"></div><div class="bk-foot is-right"></div>'
-    + '<button type="button" class="bk-more" data-hs-act="bk-more" data-leaf="0"></button><button type="button" class="bk-more" data-hs-act="bk-more" data-leaf="1"></button><div class="bk-ribbons"></div></div><p class="bk-wait"></p></section>');
+    + '<button type="button" class="bk-press bk-more" data-hs-act="bk-more" data-leaf="0"></button><button type="button" class="bk-press bk-more" data-hs-act="bk-more" data-leaf="1"></button><div class="bk-ribbons"></div></div><p class="bk-wait"></p></section>');
   setPictures(doc, el);
+  escapes(doc, el);
   const more = el.querySelectorAll('.bk-more');
   el.querySelectorAll('.bk-leaf').forEach((leaf, i) => { attr(more[i], 'aria-label', t('book.more')); leaf.addEventListener('scroll', () => { more[i].hidden = !(leaf.scrollHeight - leaf.clientHeight - leaf.scrollTop > 8); }); });
   return el;
+}
+
+/* Escape answers the open question (which bookmark to replace) with Cancel; the next one closes the Book */
+function escapes(doc, el) {
+  const on = (e) => {
+    if (!el.isConnected) { doc.removeEventListener('keydown', on, true); return; }
+    const no = e.key === 'Escape' ? el.querySelector('.bk-swap > .hh-tool') : null;
+    if (no) { e.preventDefault(); e.stopPropagation(); no.click(); }
+  };
+  doc.addEventListener('keydown', on, true);
 }
 
 /* where everything lies on a book w x h, in screen px */
@@ -112,7 +123,7 @@ export function patchBook(host, ctx) {
   if (!sc.shut) sc.shut = foldsFor(rec.level, pickOf(sc, 'bestiary'));
   const drawn = want(doc, artFor(sc.sec, id), again), marks = marksOf(ctx.character), size = w + 'x' + h, gilt = sc.sec === 'bestiary' && rec.rank(id) >= MASTERY.length;
   if (el.bkSize !== size || el.bkGilt !== gilt) { el.bkGilt = gilt; el.bkSize = size; el.bkAt = layOut(el, w, h); }
-  const base = [size, sc.sec, id, recordKey(rec), LANG()], o = { sec: sc.sec, id, rec, marks, q: sc.q, shut: sc.shut, hl: sc.hl, rank: sc.rank, sort: sc.sort, ...el.bkAt };
+  const base = [size, sc.sec, id, recordKey(rec), LANG()], o = { sec: sc.sec, id, rec, marks, q: sc.q, shut: sc.shut, hl: sc.hl, rank: sc.rank, sort: sc.sort, full: !!sc.full, ...el.bkAt };
   const pageKey = JSON.stringify([base, drawn, marks, sc.hl, sc.rank, sc.sort, sc.full, sc.past.length]), indexKey = JSON.stringify([base, sc.q, [...sc.shut]]);
   if (el.bkPage === pageKey && el.bkIndex === indexKey) return;
   const held = heldBy(el), k = ink(doc);

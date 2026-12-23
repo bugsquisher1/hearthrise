@@ -339,6 +339,5 @@ export const HUNTS_TEXT = Object.freeze({
   floor_one: 'Below Level {level} After a Death: This Hero',
   risk_this: 'This Hunt: {from} → {to}',
   risk_plan: 'Next Hunt: {stance}',
-  hm: '{h}h {m}m',
   unlimited: 'Unlimited',
 });

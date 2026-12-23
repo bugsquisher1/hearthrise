@@ -65,7 +65,7 @@ function readOf(ctx, sc) {
   /* the one picked, else the one that would feed the fire most */
   const pick = m.remains.find((r) => r.id === sc.pick) || m.remains.reduce((a, r) => (!a || worth(r) > worth(a) ? r : a), null), holds = pick ? holdersOf(heroes, pick.id) : [];
   const plan = pick && top !== null && flame.room === roomMpts(flame.level) ? burnOf(flame, holds.map((h) => h.qty), flame.fuel[pick.id], top) : null;
-  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(isOut) };
+  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(isOut), busy: sc.pending ? sc.doing || 'set' : '' };
 }
 
 /* ── THE PLACE ── */
@@ -129,7 +129,6 @@ export function patchIron(root, ctx, sc, repaint) {
   }
   const s = readOf(ctx, sc), scene = root.querySelector('.ti-scene'), w = scene.clientWidth >> 2, h = scene.clientHeight >> 2;
   if (!s) return;
-  s.busy = sc.pending ? sc.doing || 'set' : '';
   const fire = sc.fire || (sc.fire = { full: 0, keep: null, draw: null }), full = s.full ? 1 : s.m.fill;
   /* a burn the server answered: the fire it raised throws its sparks */
   if (sc.fed && !sc.pending) { if (s.flame.height > sc.fed.height) sparks(scene); sc.fed = null; }

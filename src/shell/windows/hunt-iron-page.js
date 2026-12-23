@@ -22,7 +22,7 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { residentsOf, raresOf, bigPullParts } from '../hunt-ground-facts.js';
-import { listWords, whole } from '../../render/format.js';
+import { listWords, whole, secondsWords } from '../../render/format.js';
 import { gotoKey, patchParts, factsTarget } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { rejoinWord } from '../../hunt-view/summary-model.js';
@@ -121,7 +121,7 @@ const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '
 const TRIOS = new WeakMap();   // the trio -> { p, n } its tooltip reads
 function patchSpawns(box, r, n, depth) {
   const p = packsOf(r.hunt, n), size = (a, b) => (a === b ? String(a) : a + '–' + b);
-  const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: (p ? p.respawnS : r.respawnS) + 's' };
+  const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: secondsWords(p ? p.respawnS : r.respawnS) };
   for (const [k] of SPAWNS) text(box.querySelector('[data-k="' + k + '"] b'), say[k]);
   if (!TRIOS.has(box)) hover(box, () => { const v = TRIOS.get(box); return v.p ? tipCard(t('depth.spawns'), t('depth.party_size', { count: v.n }), [1, DEPTHS].map((d) => tipRow(t('depth.per_pack_at', { n: d }), String(v.p.at(d)))).join('') + tipLine(t('depth.packs_grow'))) : ''; });
   TRIOS.set(box, { p, n });

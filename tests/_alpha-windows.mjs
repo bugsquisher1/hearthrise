@@ -185,8 +185,9 @@ export async function openWin(page, key, id) {
   /* Chat stands open from the start (Esc passes it by): a caret left in its field would take the key */
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
-  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
-  return waitWin(page, id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line. The wait is a ceiling: a busy machine took over 3 s to
+     fetch a window's file (social-iron and character-iron read "did not open" on a clean copy), and one that never opens is red all the same */
+  return waitWin(page, id, 9000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));

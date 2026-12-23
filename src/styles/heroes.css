@@ -43,6 +43,9 @@
 :root[data-ui="iron"] .hz-acts { position: relative; display: flex; flex-direction: column; width: 104px; gap: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-acts > .hh-tool { padding-inline: var(--m-ap); }
 :root[data-ui="iron"]:not(:lang(en)) .hz-acts { width: 142px; }
+:root[data-ui="iron"]:not(:lang(en)) .hz:not(.is-hunting) .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 136px auto; }
+:root[data-ui="iron"]:not(:lang(en)) .hz-role { letter-spacing: .02em; }
+:root[data-ui="iron"]:not(:lang(en)) .hz-facts > span:not(:empty) { margin-right: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .hz-tag { position: absolute; right: calc(2 * var(--m-ap)); top: calc(-6 * var(--m-ap)); padding: 1px 6px 2px; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .06em; color: var(--k-void);
   background: var(--k-ember-3); box-shadow: 0 1px 0 var(--k-bronze-dd), 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .hz-tag:empty { display: none; }

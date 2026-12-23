@@ -54,7 +54,7 @@ export const EARLY = {
   cb_in_parts: 'Przenosi Cechy między przedmiotami',
   cb_in_imbues: 'Do nasycania',
   cb_in_kits: 'Do hartowania',
-  cb_in_fuel: 'Do Wielkiego Ogniska',
+  cb_in_fuel: 'Do Wielkiego Paleniska',
   cb_in_rare: '1 na {count} skrzynek',
   cb_at_once: 'Dodawane od razu',
   cb_net: 'Złoto netto',

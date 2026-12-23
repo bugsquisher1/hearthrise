@@ -446,7 +446,7 @@ export class CharacterSession {
   }
 
   /* ONE ASK, tracked (intent-ledger.js) from the send to the re-read envelope: the press shows it in flight (press-ack.js). */
-  _ask(verb, send, carries) { return this.intents.track(verb, async () => this._settled(await send(), carries === true)); }
+  _ask(verb, send, carries) { return this.intents.track(verb, async () => this._settled(await send(), carries === true), this.slot); }
 
   /* An intent's answer: on ok the server's result (`carries`: the engine's body IS the whole envelope; else re-read, resync'd if that did not
      land). REFUSED (A20): a refusal carrying the whole character is the record (envelope.js E7), else the one rule (quoted-ask.js afterRefusal). */

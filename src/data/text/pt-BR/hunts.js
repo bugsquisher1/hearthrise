@@ -176,7 +176,7 @@ export const HUNTS = {
   map_label: 'Mapa das Áreas de Caça',
   region_greenhaven: 'Greenhaven',
   region_barrow_march: 'A Marca dos Túmulos',
-  map_bellstone_ridge: 'Serra de Bellstone',
+  map_bellstone_ridge: 'Serra da Pedra-sino',
   map_copper_hill: 'Colina do Cobre',
   map_meadowbrook: 'Meadowbrook',
   map_to_barrow_march: 'Para a Marca dos Túmulos',
@@ -241,6 +241,5 @@ export const HUNTS = {
   floor_one: 'Abaixo do Nível {level} Após uma Morte: Este Herói',
   risk_this: 'Esta Caçada: {from} → {to}',
   risk_plan: 'Próxima Caçada: {stance}',
-  hm: '{h}h {m}m',
   unlimited: 'Ilimitado',
 };

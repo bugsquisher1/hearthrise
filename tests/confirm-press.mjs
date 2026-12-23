@@ -903,7 +903,7 @@ const MUTANTS = [
   ['CP-TWICE a double-click answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!e.repeat) first ='],
   ['CP-TWICE a held key answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!(e.detail > 1)) first ='],
   ['CP-GO the first press goes', 'src/shell/armed-ask.js', '  armAsk(sc, ask.key, ask.words, at);\n  return true;', '  armAsk(sc, ask.key, ask.words, at);\n  return false;'],
-  ['CP-LEAVE a close keeps the ask', 'src/shell/shell.js', 'offAsks = followAsks(wm);', 'offAsks = () => {};'],
+  ['CP-LEAVE a close keeps the ask', 'src/shell/shell.js', 'offAsks = followAsks(wm, () => uiIron(doc));', 'offAsks = () => {};'],
   ['CP-LEAVE the spoken ask outlives its window', 'src/shell/armed-ask.js', '    dropAsk(sc);\n    Object.assign(sc, rest);', '    Object.assign(sc, rest);'],
   ['CP-LEAVE the drawn ask outlives its window', 'src/shell/armed-ask.js', '    dropAsk(sc);\n    Object.assign(sc, rest);', '    dropAsk(sc);'],
   ['CP-LEAVE a Shop tab keeps the ask', 'src/shell/windows/shop.js', "sc.tab = el.getAttribute('data-tab'); leaveAsks('shop');", "sc.tab = el.getAttribute('data-tab'); sc.confirm = null;"],

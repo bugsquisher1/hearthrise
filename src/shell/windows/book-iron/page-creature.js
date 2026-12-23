@@ -60,7 +60,7 @@ function nameRow(k, c, o, gilt) {
   if (gilt) { const i = k.el('span', 'bk-initial', c.name[0]); i.style.backgroundImage = 'url(' + goldInitial(k.doc) + ')'; name.append(i, c.name.slice(1)); }
   const b = k.act(k.el('button', 'bk-mark'), 'bk-mark', { pick: c.id });
   attr(b, 'aria-pressed', String(marked)); attr(b, 'aria-label', words);
-  hover(b, () => tipCard(words, '', ''));
+  if (!o.full) hover(b, () => tipCard(words, '', ''));   // with the question open the tip would lie over it
   return k.el('div', 'bk-name', name, b);
 }
 
@@ -111,7 +111,7 @@ function facts(k, R, c, titles) {
 }
 
 /* ── ITS DROPS ── */
-const SHELF_FROM = 4;   // this many pieces of gear or more stand on shelves by their chance (on a short book, any two)
+const SHELF_FROM = 4;   // this many pieces of gear or more stand on shelves by their chance; fewer are named, side by side on a short book
 function drops(k, R, c, { rec, short }) {
   const rare = c.drops.filter((d) => isRareBand(d.band)), rest = c.drops.filter((d) => !isRareBand(d.band)), item = (d) => k.lib.items.get(d.id), cache = rest.filter((d) => d.band === 'cache');
   const gear = rest.filter((d) => item(d).slot), stuff = rest.filter((d) => !item(d).slot && d.band !== 'cache');
@@ -120,10 +120,10 @@ function drops(k, R, c, { rec, short }) {
   (low ? stuff : rare).push(...cache);
   let first = true;
   const part = (words, list, cls, kids) => { if (!list.length) return; R.append(k.head(words, first && t('book.chance_per_kill')), k.el('div', cls, ...kids(list))); first = false; };
-  const found = (d) => { const on = rec.found(d.id); return on === null ? null : { on, words: t(on ? 'book.found' : 'book.not_found') }; };
-  part(t('book.rare_drops'), rare, 'bk-two is-rare', (list) => list.map((d) => k.loot(d.id, d.chance, { found: found(d) })));
-  const shelves = gear.length >= (short ? 2 : SHELF_FROM), small = shelves && [...groupBy(gear, (d) => oddsWords(d.chance)).values()].every((l) => l.length < 5);
-  part(t('book.equipment'), gear, shelves && !small ? 'bk-shelves' : 'bk-two', (list) => (shelves ? k.shelf(list) : list.map((d) => k.loot(d.id, d.chance))));
+  const mark = (d) => { const on = rec.obtained(d.id); return on === null ? null : { on, words: t(on ? 'book.found' : 'book.not_found') }; };
+  part(t('book.rare_drops'), rare, 'bk-two is-rare', (list) => list.map((d) => k.loot(d.id, d.chance, { found: mark(d) })));
+  const shelves = gear.length >= SHELF_FROM, small = shelves && [...groupBy(gear, (d) => oddsWords(d.chance)).values()].every((l) => l.length < 5);
+  part(t('book.equipment'), gear, shelves && !small ? 'bk-shelves' : short && !shelves && gear.length > 2 ? 'bk-three' : 'bk-two', (list) => (shelves ? k.shelf(list) : list.map((d) => k.loot(d.id, d.chance))));
   part(t(low && cache.length ? 'book.materials_cache' : 'book.materials'), stuff, 'bk-three', (list) => list.map((d) => k.loot(d.id, d.chance)));
 }
 

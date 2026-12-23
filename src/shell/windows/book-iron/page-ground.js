@@ -13,20 +13,23 @@ import { chart } from './journal.js';
 import { groupBy } from './model.js';
 import { pose } from './pictures.js';
 
-const MAP = Object.freeze({ short: 216, tall: 320 });
+const MAP = Object.freeze({ short: 216, tall: 320, least: 130 });
 const seenOn = (rec, lib) => (hunt) => !rec.log || ((lib.grounds.get(hunt) || {}).creatures || []).some(rec.known);
 /** The map with ground `hunt` ringed, or nothing where no map shows it. Places this hero has not hunted are in pencil. */
 export const mapOf = (k, hunt, w, h, rec) => chart(k.doc, hunt, w, h, seenOn(rec, k.lib));
 export const levelsOf = (g) => t('book.levels_n', { levels: span(g.band) });
 
 export function groundPage(k, L, R, o) {
-  const { rec, short } = o, g = k.lib.grounds.get(o.id), all = g.creatures.map((id) => k.lib.creatures.get(id)), levels = all.map((c) => c.level), map = mapOf(k, g.id, o.w, short ? MAP.short : MAP.tall, rec);
+  const { rec, short } = o, g = k.lib.grounds.get(o.id), all = g.creatures.map((id) => k.lib.creatures.get(id)), levels = all.map((c) => c.level), tall = short ? MAP.short : MAP.tall, map = mapOf(k, g.id, o.w, tall, rec);
   L.append(...k.title(g.name, g.region ? t('hunts.region_' + g.region) : '', t('book.recommended_n', { levels: span(g.band) })));
   if (map) L.append(map);
   if (g.theme) L.append(k.note(g.theme));
   L.append(k.head(t('book.overview')), g.rating && k.row(t('book.rating'), dec(g.rating)), k.row(t('book.damage_types'), k.elements(g.deals)), k.row(t('book.creature_levels'), span([Math.min(...levels), Math.max(...levels)])));
   if (rec.log) L.append(k.row(t('book.discovered'), whole(all.filter((c) => rec.known(c.id)).length) + '/' + whole(all.length)), k.row(t('book.kills'), whole(all.reduce((n, c) => n + rec.kills(c.id), 0))));
   L.append(k.toHunts(g.id, 'hh-tool bk-open'));
+  /* a page a little too long gives up some of the map: its last line, the press, always shows whole */
+  const over = L.scrollHeight - L.clientHeight, less = map && over > 0 ? mapOf(k, g.id, o.w, Math.max(MAP.least, (tall - over - 2) & ~1), rec) : null;
+  if (less) map.replaceWith(less);
   R.append(k.head(t('book.creatures')), lineUp(k, all, rec, short, o.rw));
   let first = true;
   for (const [words, list, from] of [['book.rare_drops', g.drops.filter((d) => d.from), true], ['book.common_materials', g.drops.filter((d) => !d.from), false]]) {

@@ -7,11 +7,9 @@ import '../../../data/text/late/wiki.js';
 import { t } from '../../../render/player-text.js';
 import { whole } from '../../../render/format.js';
 import { attr } from '../../../render/paint.js';
-import { GEAR_STEPS } from '../../../data/gear-steps.js';
 import { CHRONICLE } from '../../../data/chronicle.js';
 import { ITEMS } from '../../../data/items.js';
-import { wordOf, tipOf } from '../../../render/gloss.js';
-import { traitRule } from '../../../render/source-names.js';
+import { traitRule, rankPercents } from '../../../render/source-names.js';
 import { rankWord } from '../../widgets/rank-pips.js';
 import { skillName, itemName } from '../../widgets/bits.js';
 import { huntName } from '../../../session/party-sections.js';
@@ -20,7 +18,7 @@ import { slotWord } from './bits.js';
 import { mapOf, levelsOf } from './page-ground.js';
 import { itemPicture, pose } from './pictures.js';
 import { illustration, shelf } from './journal.js';
-import { LISTS, HOW_TO } from './model.js';
+import { LISTS, HOW_TO, wordOf, tipOf } from './model.js';
 
 /* a run of entries fills the left page, then the right */
 function flow(L, R, entries) {
@@ -74,15 +72,15 @@ export function wordsPage(k, L, R, o) {
 
 /* ── TRAITS ── */
 /* moving a Trait to another piece, and changing one: the game's own explanation of each (src/data/text/wiki.js) */
-export const howWord = (id) => t(id === 'reroll' ? 'book.reroll' : 'glossary.word_carry_over');
+export const howWord = (id) => (id === 'reroll' ? t('book.reroll') : wordOf('carry_over'));
 function howPage(k, L, id) {
-  const from = rankSources(), lines = id === 'reroll' ? [t('wiki.reroll_p1'), t('wiki.reroll_p2')] : [t('wiki.carry_p1'), t('wiki.carry_p2'), t('wiki.carry_p3', { il2: whole(from[1].il), il3: whole(from[2].il) }), t('wiki.carry_p4')];
+  const from = rankSources(), lines = id === 'reroll' ? [t('wiki.reroll_p1'), t('wiki.reroll_p2')] : [t('book.carry_p1'), t('wiki.carry_p2'), t('wiki.carry_p3', { il2: whole(from[1].il), il3: whole(from[2].il) }), t('wiki.carry_p4')];
   L.append(...k.title(howWord(id), t('book.sec_traits'), ''), ...lines.map((w) => k.el('p', 'bk-para', w)));
 }
 /* a rank's row in the table sets the number every sentence below it shows */
 export function traitsPage(k, L, R, o) {
   if (HOW_TO.includes(o.id)) { howPage(k, L, o.id); return; }
-  const rank = o.rank || 1, list = k.lib.traits.filter((x) => x.slot === o.id).sort((a, b) => Number(!a.rank) - Number(!b.rank)), shown = GEAR_STEPS.shownPct.rank;
+  const rank = o.rank || 1, list = k.lib.traits.filter((x) => x.slot === o.id).sort((a, b) => Number(!a.rank) - Number(!b.rank)), shown = rankPercents();
   const rows = rankSources().map((r, i) => { const tr = k.act(k.el('tr', i + 1 === rank ? 'is-me' : '', k.el('td', '', k.act(k.el('button', 'bk-link', t('book.rank_n', { rank: rankWord(i + 1) })), 'bk-rank', { rank: i + 1 })), k.el('td', '', t('book.pct', { n: shown[i] })), k.el('td', '', r.level > 1 ? t('book.or_higher', { level: whole(r.level) }) : t('book.any'))), 'bk-rank', { rank: i + 1 }); return tr; });
   L.append(...k.title(slotWord(o.id), t('book.sec_traits'), ''), k.el('table', 'bk-table is-press', k.el('thead', '', k.el('tr', '', ...['book.trait_rank', 'book.bonus', 'book.ground_level'].map((w) => k.el('th', '', t(w))))), k.el('tbody', '', ...rows)), k.head(t('book.sec_traits')));
   flow(L, R, list.map((x) => {

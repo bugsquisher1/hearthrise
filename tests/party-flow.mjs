@@ -148,7 +148,7 @@ const PENDING = '1106-party-pending-start.sql';
 const AWAY = '1183-boot-one-read.sql';
 /* hr_hunt_enter_for: 1127-storage-first.sql writes it last whole and 1176-hunt-restock-storage.sql SPLICES it (the top-up after the draw): PF-RESTART's
    reset mutant is the fn form, planted in the live body (PF-PLANT refused the file plant once 1176 spliced it). */
-/* 2027-05-11-party-alone.sql restates the leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
+/* 2027-05-11-party-alone.sql restates the leave and sweep bodies last (and hr_hunt_after_start, which 1575-stamina-to-work.sql splices: the fn form): their mutants plant there. */
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1124-removed-by.sql restates hr_hunt_party_kick last (ALONE's body + the remover beside the leave it schedules): the kick mutants plant there. */
 const REMOVED = '1124-removed-by.sql';
@@ -158,7 +158,7 @@ const NOFINDER = '1059-no-party-finder.sql';
 const RISKN = '1112-party-notice-risk.sql';
 /* 1115-far-pick-taken-back.sql restates hr_party_notices_view last (a far pick's notice goes with the pick): its mutants plant there. */
 const PICK = '1115-far-pick-taken-back.sql';
-/* 1117-boss-room-risk.sql restates hr_hunt_party_warn last (a boss room's Risk): its mutants plant there. */
+/* 1117-boss-room-risk.sql restates hr_hunt_party_warn last (a boss room's Risk): its mutants plant there (hr_danger_freeze, which 1562-world-boss.sql splices: the fn form). */
 const ROOMR = '1117-boss-room-risk.sql';
 /* 1116-party-nudge-own.sql restates hr_party_nudge last (the caller's own heroes too). */
 const OWNP = '1116-party-nudge-own.sql';
@@ -1585,7 +1585,8 @@ MUTANTS.push(
   { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',
     repl: '                                       version = version + 1\n' },
-  { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
+  /* hr_danger_freeze: ROOMR writes it last whole and 1562-world-boss.sql SPLICES it (the world boss's opening step): planted in the live body */
+  { arm: 'PF-RESTART', fn: 'hr_danger_freeze', why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
     find: 'v_ls, new.slot), v_i.hunt_id);\n', repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n' },
   /* the kick's body as the chain ends it: 1191-leave-one-hero.sql splices it in place (its close is hr_hunt_close_at, the Leave's) */
   { arm: 'PF-KICK-HUNT', fn: 'hr_hunt_party_kick', why: 'a kicked hunter keeps hunting and sharing',
@@ -1713,7 +1714,8 @@ MUTANTS.push(
     repl: ' end' },
   { arm: 'PF-ALONE', fn: 'hr_party_alone', why: 'a party is closed under its running hunt',
     find: '                     and not exists (select 1 from public.hunt_sessions h where h.instance_id = p.id and h.ended_at is null)\n', repl: '' },
-  { arm: 'PF-ALONE', file: ALONE, why: '[A9] the deferred after-hunt start reads a party of one (the browser closed)',
+  /* hr_hunt_after_start: ALONE writes it last whole and 1575-stamina-to-work.sql SPLICES it (a hunt's last town job): planted in the live body */
+  { arm: 'PF-ALONE', fn: 'hr_hunt_after_start', why: '[A9] the deferred after-hunt start reads a party of one (the browser closed)',
     find: '    perform public.hr_party_close_if_alone(public.hr_hunt_party_of(v_s.user_id, v_s.slot), false);\n', repl: '' },
 );
 

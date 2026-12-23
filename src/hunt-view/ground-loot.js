@@ -7,6 +7,7 @@ import { ITEMS } from '../data/items.js';
 import { LOOT_FALL } from '../data/hunt-vfx.js';
 import { isRareItem } from '../core/rare-items.js';
 import { GROUND_LOOT } from '../session/residue.js';
+import { sealOf } from './loot-fall.js';
 
 /** The character's pick; everything when nothing is kept. */
 export const groundLootOf = (cs) => (cs && cs.record && cs.record.residue && cs.record.residue.groundLoot) || GROUND_LOOT[0];
@@ -18,6 +19,7 @@ export const nextGroundLoot = (mode) => GROUND_LOOT[(GROUND_LOOT.indexOf(mode) +
  *  Hidden without the gold; hunting review 2026-12-23 H61). Pure. */
 export function showsOnGround(mode, id, level) {
   if (mode === 'none') return false;
+  if (sealOf(id)) return true;   // a seal is never less than a Rare
   if (mode === 'rare') return isRareItem(id);
   if (mode === 'value') return id === LOOT_FALL.coins || isRareItem(id) || ((ITEMS[id] && ITEMS[id].v) || 0) >= (level || 1);
   return true;

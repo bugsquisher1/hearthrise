@@ -68,6 +68,8 @@ export const SIGN_IN = { src: {
   '{m}m': '{m} min',
   '{h}h': '{h} h',
   '{s}s': '{s} s',
+  '{d}d {h}h': '{d} d {h} h',
+  '{d}d': '{d} d',
   'under #%': 'menos de #%',
   '{list} or {last}': '{list} ou {last}',
   '{list} and {last}': '{list} e {last}',

@@ -22,12 +22,13 @@
 // ci-step: in-page-22 | Storage under the new interface - chests hold their own items, one move a press, purchases ask first
 // ci-run: node tests/storage-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
+// mutant-anchors: src/shell/shell.js src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { chestStoreOf } from '../src/session/storage-chests.js';
 import { matchingIds } from '../src/shell/storage-model.js';
+import { shownIn } from '../src/shell/windows/storage-iron/model.js';
 
 const W = '[data-hs-win="storage"] ', B = '[data-hs-win="inventory"] ';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -62,6 +63,9 @@ function pure() {
   }
   const rows = (o) => Object.entries(o).map(([id, qty]) => ({ id, qty })), m = matchingIds(rows({ iron_sword: 1, iron_bar: 40, oak_log: 7, bones: 3 }), rows(BANK), new Set(['bones']));
   if (m.join() !== 'iron_bar') bad.push('ST-0 Deposit Matching Items names ' + JSON.stringify(m));
+  /* town review T21: no stored stack has a price of the Shop's, so Value and Rarity read as Name */
+  const sorted = (sort) => shownIn(st, rows({ bones: 9, copper_ore: 3, iron_bar: 2, iron_helm: 1 }), [], { mode: 'all' }, { cat: 'all', sort, query: '' }).stacks.map((r) => r.id).join();
+  if (sorted('name') !== 'bones,copper_ore,iron_bar,iron_helm' || !/^iron_helm,/.test(sorted('value')) || !/,bones$/.test(sorted('value')) || !/^iron_helm,/.test(sorted('rarity'))) bad.push('ST-0 sorted by Name, Value, Rarity: ' + JSON.stringify(['name', 'value', 'rarity'].map(sorted)));
   return bad;
 }
 
@@ -112,6 +116,11 @@ async function checks(overrides, shots, opts) {
           const b = sent(s, 'hr_bank_move').slice(n).map((c) => c.body);
           if (b.length !== 1 || b[0].p_qty !== 1 || b[0].p_item !== 'normal_log') fails.push('ST-2 one press withdrew ' + JSON.stringify(b));
           await settled(page);
+          /* closed and opened again, it says nothing of the last opening (armed-ask.js forgetSaid) */
+          const answer = () => page.evaluate((w) => { const e = document.querySelector(w + '.stg-say.is-answer'); return e ? e.textContent : ''; }, W), told = await answer();
+          await page.keyboard.press('t'); await page.waitForTimeout(400);
+          if (!(await openStore(page))) fails.push('ST-2 CONTROL: Storage did not open again');
+          else if (!told || (await answer())) fails.push('ST-2 opened again, Storage says ' + JSON.stringify(await answer()) + ' after ' + JSON.stringify(told));
         }
         if (runs('ST-3')) {
           await go(page, W + '.stg-grow');
@@ -215,6 +224,7 @@ const MUTANTS = [
   ['ST-1 the Inventory keeps its full width beside Storage on a small screen', 'src/shell/iron-sizes.js', 'isOpen(b.id) ? b.w : row.ironWidth', 'false ? b.w : row.ironWidth'],
   ['ST-1 a short screen keeps the tall chests', 'src/styles/iron-storage.css', '.stg-chest { height: calc(40 * var(--m-ap)); }', '.stg-chest { height: calc(70 * var(--m-ap)); }'],
   ['ST-2 a full chest is sent the item', 'src/shell/windows/storage-iron/carry.js', 'if (thing.item && r.full) {', 'if (false) {'],
+  ['ST-2 Storage opens with the last opening\'s answer', 'src/shell/shell.js', 'followAsks(wm, () => uiIron(doc))', 'followAsks(wm)'],
   ['ST-3 the next chest is built on one press', 'src/shell/windows/storage-iron.js', '{ sc.ask = { id: store.next.chest, gold: store.next.gold }; repaint(); return true; }', "{ buyChest(ctx, sc, repaint, { id: store.next.chest, gold: store.next.gold }, () => {}); return true; }"],
   ['ST-4 a short name can be sent', 'src/shell/windows/storage-iron.js', "'disabled', !!why);", "'disabled', false);"],
   ['ST-5 the deposit buttons forget the open chest', 'src/shell/windows/inventory/store-row.js', "'deposit', depositChest())", "'deposit')"],

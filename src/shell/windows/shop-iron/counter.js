@@ -12,6 +12,7 @@ import { CROPS } from '../../../data/gathering.js';
 import { bagOf, huntBlockOf, nameOf } from '../../../session/item-sections.js';
 import { gold, whole } from '../../../render/format.js';
 import { cls, markup } from '../../../render/paint.js';
+import { longWord } from '../../../render/name-fit.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { statLines } from '../../bag-model.js';
@@ -60,6 +61,8 @@ const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp
 /* A hero's upgrades as sockets side by side: the counter is one width at every size, so a row holds UPGRADES_SHOWN without overlap. More than that
    shows one fewer and a count of the rest, each named on its hover (play-through fin2 5: nine icons crowded over each other and into the price) */
 const UPGRADES_SHOWN = 5;
+/* the letters a word of a hero's name may have in the narrow column */
+const NAME_FITS = 7;
 const upgradeSock = (ctx, b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id)
   + '" aria-label="' + esc(t('stall.ware', { name: itemName(b.id), price: gold(b.gold) })) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>';
 function upgradesHtml(ctx, mine) {
@@ -75,9 +78,11 @@ function restHtml(ctx, st, sc) {
   let html = IK.sec(t('stall.sec_party'));
   const foot = saidHtml(sc.msg) + (plan ? '<div class="sp-acts">' + IK.btn(t('stall.buy_all', { price: gold(plan.total) }), { act: 'outfit', primary: true, off: sc.pending, cls: 'is-wide' }) + '</div>' : '');
   if (plan) {
-    html += heroesOf(ctx).map((h) => {
+    /* one long name gives every row the wider name column, so the upgrades stay under each other (town review, fourth check) */
+    const list = heroesOf(ctx), wide = list.some((h) => longWord(nameOf(h) || '', NAME_FITS)) ? ' is-long' : '';
+    html += list.map((h) => {
       const mine = plan.buys.filter((b) => b.slot === h.slot);
-      return mine.length ? '<div class="sp-pu">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + upgradesHtml(ctx, mine) + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
+      return mine.length ? '<div class="sp-pu' + wide + '">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + upgradesHtml(ctx, mine) + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
     }).join('');
   } else html += IK.row(t('stall.for_sale'), t(next && next.gold > purse ? 'stall.none_affordable' : next ? 'stall.affordable' : 'stall.none'));
   /** @type {[string, string, number][]} */

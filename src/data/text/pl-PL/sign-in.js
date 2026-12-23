@@ -71,6 +71,8 @@ export const SIGN_IN = { src: {
   '{m}m': '{m} min',
   '{h}h': '{h} h',
   '{s}s': '{s} s',
+  '{d}d {h}h': '{d} d {h} h',
+  '{d}d': '{d} d',
   'under #%': 'poniżej #%',
   'Doors open': 'Otwarcie',
   'Opening any minute': 'Otwarcie lada chwila',

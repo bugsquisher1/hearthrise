@@ -27,6 +27,7 @@ export const SOUNDS = Object.freeze({
   sell: row({ file: 'sell.mp3' }),
   loot: row({ file: 'loot.mp3', gapMs: 250 }),
   rare: row({ file: 'rare.mp3', gapMs: 400 }),
+  find: row({ file: 'find.mp3', gapMs: 2000, gain: 0.7 }),   // a Very Rare or Signature this account found (src/shell/piece-words.js `cue`)
   levelup: row({ file: 'levelup.mp3', gapMs: 800, gain: 0.3 }),   // a chime, not a fanfare (Tyler 2026-12-21: "too loud")
   hit: row({ file: 'hit.mp3', gapMs: 90, gain: 0.8 }),
   crit: row({ file: 'crit.mp3', gapMs: 120 }),

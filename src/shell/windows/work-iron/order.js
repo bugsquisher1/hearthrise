@@ -116,7 +116,7 @@ function boardHtml(cs) {
     + row('tool', 'bench.tool', { sub: true }) + row('cost', 'bench.cost', { tone: 'gold' }) + '</div>'
     + '<div class="wk-do">' + trainHtml() + '<button type="button" class="hw-primary is-on wk-start" data-hs-act="work-go">' + esc(t('work.job_start')) + '</button></div>'
     + '</div>'
-    + '<div class="wk-run" hidden><div class="wk-facts">' + row('left', 'bench.time_left') + row('sofar', 'bench.made_so_far') + row('after', 'bench.after_job') + '</div>'
+    + '<div class="wk-run" hidden><div class="wk-facts">' + row('left', 'bench.time_left') + row('sofar', 'bench.made_so_far') + row('sent', 'bench.sent_to') + row('gain', 'bench.skill_xp') + row('after', 'bench.after_job') + '</div>'
     + '<div class="wk-run-do"><small class="wk-run-note">' + esc(t('bench.stop_note')) + '</small>' + IK.btn(t('bench.stop_job'), { act: 'tjob-stop', cls: 'wk-end' }) + '</div>'
     + '<div class="wk-run-ask"></div></div>'
     + '<p class="wk-last"></p><p class="wk-empty">' + esc(t('bench.pick_one')) + '</p>';
@@ -270,7 +270,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   patchTrain(order, cs, sc);
   const bar = board.querySelector('.wk-onboard');
   prop(bar, 'hidden', !running);
-  if (running) { patchRun(board, cs, v.job, !!sc.pending, view); text(board.querySelector('.wk-last'), ''); prop(board.querySelector('.wk-last'), 'hidden', true); return; }
+  if (running) { patchRun(board, st, r, v.job, !!sc.pending, view); text(board.querySelector('.wk-last'), ''); prop(board.querySelector('.wk-last'), 'hidden', true); return; }
   /* THE AMOUNT: a preset lights only when the order's amount is exactly what it asks; one the ingredients cannot fill is marked short; Max lights
      only when no other preset gives the same amount. The typed box is the order's amount (never while the player types in it). */
   const lots = { lot: f.lot, max: f.max }, presets = PRESETS.map((n) => ({ n, at: lotAmount(lots, n) })), same = presets.some((p) => p.at === f.max && p.at === lotAmount({ lot: f.lot, max: Infinity }, p.n));
@@ -323,8 +323,15 @@ export function patchBoard(board, ctx, st, view, r, v) {
 }
 const nameWord = (cs) => nameOf(cs) || '';
 
+/* the XP a finished job earned: its length at the trade's rate for its recipe's Level (src/core xpPm), null when either is unknown */
+function jobXp(st, job, r) {
+  const tr = st.jobs && job.trade ? st.jobs.trades[job.trade] : null, pm = tr && r ? xpPm(tr.level, r.rLevel) : null;
+  return pm ? Math.round(((job.endsAt - job.startedAt) / 1000) * (pm / 1000)) : null;
+}
+
 /* THE RUNNING JOB: its time left and what it has made, the bar on the board on the server's clock, Stop (it asks first), Collect once due */
-function patchRun(board, cs, job, pending, view) {
+function patchRun(board, st, r, job, pending, view) {
+  const cs = st.cs;
   const run = board.querySelector('.wk-run'), srv = serverNowOf(cs), now = Number.isFinite(srv) ? srv : Date.now();
   const len = Math.max(1, job.endsAt - job.startedAt), left = job.due ? 0 : Math.max(0, job.endsAt - now);
   const amount = job.amount ?? job.count * perTryOf(job.recipe), made = job.landed ? job.landed.made : 0;
@@ -334,7 +341,16 @@ function patchRun(board, cs, job, pending, view) {
   const leftRow = run.querySelector('[data-f="left"]');
   text(leftRow.lastElementChild, span(left));
   prop(leftRow, 'hidden', !!job.due);
-  text(run.querySelector('[data-f="sofar"] > b'), t('bench.made_of', { made: whole(made), amount: whole(amount), item: itemNameFor(job.face, amount) }));
+  /* FINISHED (town review T46): the order's whole amount is made the moment it is due (its ingredients were taken at Start), so it reads Made, where
+     it goes and the XP of its length on the trade's rate, as the prototype's Finished board does; Collect still hands it over */
+  const sofar = run.querySelector('[data-f="sofar"]');
+  text(sofar.firstElementChild, t(job.due ? 'bench.made' : 'bench.made_so_far'));
+  text(sofar.lastElementChild, job.due ? whole(amount) + ' ' + itemNameFor(job.face, amount) : t('bench.made_of', { made: whole(made), amount: whole(amount), item: itemNameFor(job.face, amount) }));
+  const sent = run.querySelector('[data-f="sent"]'), gain = run.querySelector('[data-f="gain"]'), xp = job.due ? jobXp(st, job, r) : null;
+  prop(sent, 'hidden', !job.due);
+  text(sent.lastElementChild, job.due ? t('bench.to_storage') : '');
+  prop(gain, 'hidden', !xp);
+  text(gain.lastElementChild, xp ? whole(xp) + ' ' + (TRADES[job.trade] ? TRADES[job.trade].name : '') : '');
   const pct = Math.min(100, Math.max(0, (100 * (len - left)) / len)), bar = board.querySelector('.wk-onboard');
   style(bar.querySelector('i'), 'width', pct.toFixed(2) + '%');
   text(bar.querySelector('span'), job.due ? t('bench.state_done') : t('bench.left_n', { time: span(left) }));

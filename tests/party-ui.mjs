@@ -869,7 +869,7 @@ async function pureRules(M, base) {
     if (r.ok || r.error !== 'not_ready' || reread !== 'hr_load:0' || c0.record.version < rec.version) return 'a refused start answered ' + JSON.stringify(r) + ' after ' + JSON.stringify(srv.calls.map((c) => c[0] + ':' + c[1].p_slot));
     const a = srv.calls[0][1];
     if (srv.calls[0][0] !== 'hr_hunt_party_start' || Object.keys(a).sort().join() !== 'p_hunt,p_idem,p_slot' || a.p_slot !== 0 || a.p_hunt !== 'millrace_sewer') return 'the start sent ' + JSON.stringify(srv.calls[0]);
-    if (M.IW.refusalText(r) !== 'Nobody went in. Mira is away.') return 'the not-ready words are ' + JSON.stringify(M.IW.refusalText(r));
+    if (M.IW.refusalText(r) !== 'Hunt not started. Mira is away.') return 'the not-ready words are ' + JSON.stringify(M.IW.refusalText(r));
     /* THE FAR PICK'S WARNING, REFUSED OR LOST: its words say the party was not warned and why, a burst how long to wait; a burst re-reads nobody (A20). */
     const rpc = srv.rpc;
     for (const [answer, want] of [[{ ok: true, status: 200, body: { ok: false, error: 'rate_limited' }, closed: false }, 'Party not warned. Too many changes at once. Try again in a minute.'],
@@ -3009,7 +3009,7 @@ async function pageRules(overrides, shots) {
         const st = sent(s, 'hr_hunt_party_start').slice(before);
         if (st.length !== 1 || Object.keys(st[0].body).sort().join() !== 'p_hunt,p_idem,p_slot' || st[0].body.p_slot !== 0 || st[0].body.p_hunt !== 'millrace_sewer') fails.push('UI-3 [' + tag + '] Start sent ' + JSON.stringify(st.map((c) => c.body)));
         const said = await page.evaluate((q) => document.querySelector(q).textContent, W + '.hh-intent-msg');
-        if (said !== 'Nobody went in. Mira is away.') fails.push('UI-3 [' + tag + '] a refused start says ' + JSON.stringify(said));
+        if (said !== 'Hunt not started. Mira is away.') fails.push('UI-3 [' + tag + '] a refused start says ' + JSON.stringify(said));
         /* UI-TRUTH (panel 2026-11-01): a seat under the floor hears first: the first press is ONE hr_hunt_party_warn and no start,
            the words name the seat, the button reads Enter Anyway, and only the second press starts. */
         const mira = s.env[0].party.members.find((m) => m.name === 'Mira');
@@ -3100,7 +3100,7 @@ async function pageRules(overrides, shots) {
         s.env[0].party.members = all;
         delete s.env[0].level;
         await pushEnvelope(page, s, 0);
-        /* UI-AWAY (QA pass 15 B, P2: "Nobody went in. Corwenna is away." and Enter with party stayed lit with no way to go without her, while Carry
+        /* UI-AWAY (QA pass 15 B, P2: "Hunt not started. Corwenna is away." and Enter with party stayed lit with no way to go without her, while Carry
            on had gone without her). THE HUNT VIEWED: a seat the server says is away is asked about first: the line names her, the button reads
            Go without Mira, Wait beside it. Wait sends nothing and takes the ask down; Go without Mira is ONE hr_hunt_party_start (slot, hunt, key:
            the server leaves her, 1127-party-start-leaves-away.sql) and its answer's `left` is said: her seat kept. */

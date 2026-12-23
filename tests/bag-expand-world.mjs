@@ -48,8 +48,7 @@ try {
   const openStore = async () => {
     if (!(await page.$('.hw-store'))) await page.keyboard.press('t');
     await page.waitForSelector('.hw-store .hw-store-more > summary');
-    /* Expand sits in Details (Tyler 2026-12-19) */
-    if (!(await page.isVisible('.hw-store [data-hs-act="expand"]'))) await page.click('.hw-store .hw-store-more > summary');
+    /* Expand is in view as the window opens, never under Details (2026-12-23: none of 37 live heroes had found it there) */
     await page.waitForSelector('.hw-store [data-hs-act="expand"]');
     await page.waitForTimeout(1500);   // the sheet's open transition finishes before any shot
   };
@@ -57,7 +56,7 @@ try {
     head: document.querySelector('.hw-store [data-n="bag"]').textContent,
     btn: document.querySelector('.hw-store [data-hs-act="expand"]').textContent,
     off: document.querySelector('.hw-store [data-hs-act="expand"]').disabled,
-    why: document.querySelector('.hw-store .hw-store-grow .hw-why').textContent }));
+    why: document.querySelector('.hw-store .hw-store-grow-why').textContent }));
 
   /* ── BE-1, BE-2 ── a new hero's purse is short of 3,000 */
   await sql('update public.account_wallet set gold = 10 where user_id = $1', [uid]);
@@ -65,7 +64,7 @@ try {
   await page.waitForFunction(() => / of 100 stacks$/.test(document.querySelector('.hw-store [data-n="bag"]').textContent));
   let r = await read();
   step('BE-1 the header reads N of 100 stacks', /^\d+ of 100 stacks$/.test(r.head), r.head);
-  step('BE-1 Expand shows the server\'s price', r.btn === 'Expand (+20) for ' + fmt(p0), r.btn + ' vs ' + p0);
+  step('BE-1 Expand shows the server\'s price', r.btn === 'Expand bag (+20) for ' + fmt(p0), r.btn + ' vs ' + p0);
   /* the shortfall in the Storage window's own words for it (storage.js expandBlock: bag.store_grow_short over the server's price less the purse) */
   step('BE-2 short of gold: off, and says why', r.off && r.why === t('bag.store_grow_short', { gold: gold(p0 - 10) }), JSON.stringify(r) + ' vs ' + t('bag.store_grow_short', { gold: gold(p0 - 10) }));
   if (shots) await a.shot('storage-short');
@@ -84,7 +83,7 @@ try {
   await page.waitForFunction(() => / of 120 stacks$/.test(document.querySelector('.hw-store [data-n="bag"]').textContent), null, { timeout: 20000 }).catch(() => {});
   r = await read();
   step('BE-3 the cap goes 100 -> 120', / of 120 stacks$/.test(r.head), r.head);
-  step('BE-3 the next price is the server\'s bank.1', r.btn === 'Expand (+20) for ' + fmt(p1), r.btn + ' vs ' + p1);
+  step('BE-3 the next price is the server\'s bank.1', r.btn === 'Expand bag (+20) for ' + fmt(p1), r.btn + ' vs ' + p1);
   if (shots) await a.shot('storage-bought');
 
   /* ── BE-4 ── */

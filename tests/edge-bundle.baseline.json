@@ -1495,17 +1495,12 @@
         "why": "the Greenfire Smelter's two creatures cast its own two spell rows (closed ground)"
       },
       {
-        "bytes": 4252955,
-        "on": "2026-12-23",
-        "why": "the owner's closer default Distances: a comment on rule-subjects.js ROLE_DEFAULTS (healer 3, Mage 4)"
-      },
-      {
-        "bytes": 4253485,
+        "bytes": 4253214,
         "on": "2026-12-23",
         "why": "the Culvert Bat keeps the hero it is on: monsters.js keepsTarget and its one reader in monster-roles.js"
       },
       {
-        "bytes": 4253486,
+        "bytes": 4253215,
         "on": "2026-12-23",
         "why": "the Oak Wand's rows and the two first-hunt changes measured together on one tree"
       }

@@ -122,7 +122,36 @@ export const RULES = [
     bad: [['en', 'Press the Mill Cellar, then Enter.'], ['en', 'Press the {ground}, then Enter.'], ['en', 'Press Talents and spend Talent Points.'],
       ['pt-BR', 'Pressione {ground}, depois Entrar.'], ['pt-BR', 'Clique em Talentos e gaste os Pontos de Talento.'], ['pl-PL', 'Kliknij łowisko {ground}, potem Wejdź.'], ['pl-PL', 'Kliknij Talenty i wydaj Punkty Talentów.']],
     good: [['en', 'Select {ground}, then Enter.'], ['en', 'View Talents and spend Talent Points.'], ['en', 'Press the Take button beside {label}.'], ['en', 'Press Take on a task.']] },
+  /* owner, 2026-12-23: the ring's row said "Surge   6.7% of your spells, abilities and heals land half again as hard". The line was signed by a reader on
+     2026-12-20, before labels and values were the rule, and no guard knew it stood where a number belongs. */
+  { id: 'value-sentence', why: 'A number that runs on into a clause is a sentence in a value\'s place. A stat is a label and its value, one fact a row (CLAUDE.md §11).',
+    instead: 'Chance per Ability   6.7%, then Damage, Healing and Shields   +50%.',
+    hit: { en: (s) => !ENDS.test(s) && SHARE.test(s) && CLAUSE_WORD.en.test(s),
+      'pt-BR': (s) => !ENDS.test(s) && SHARE.test(s) && CLAUSE_WORD['pt-BR'].test(s),
+      'pl-PL': (s) => !ENDS.test(s) && SHARE.test(s) && CLAUSE_WORD['pl-PL'].test(s) },
+    bad: [['en', '{pct} of your spells, abilities and heals land half again as hard'], ['en', '6.7% of your spells, abilities and heals land half again as hard'], ['en', '{pct} more chance that a basic blow lands critical'], ['en', '{pct} of the blows at you are turned aside'],
+      ['en', '{pct} of your max mana back on each kill'], ['pt-BR', '{pct} dos seus feitiços, habilidades e curas acertam com metade a mais de força'], ['pt-BR', '{pct} a mais de chance de um golpe básico que acerte ser crítico'],
+      ['pl-PL', '{pct} twoich zaklęć, zdolności i leczenia działa o połowę mocniej'], ['pl-PL', '{pct} większa szansa, że zwykły cios trafi krytycznie']],
+    good: [['en', '{pct} of Max Mana'], ['en', '{lossPct}% of total XP'], ['en', '6.7%'], ['en', '+{pct}% Damage'], ['en', '{count} more Talent Points'], ['pt-BR', '{pct} da Mana Máxima'], ['pl-PL', '{pct} maks. many']] },
 ];
+/* opens on a share: "{pct} of ...", "6.7% of ...". A signed one is an effect's own form under its name ("+4% damage while below 70% health", a Trait's) */
+const SHARE = /^(?:\{\w*pct\}%?|\d[\d.,]*%) \p{L}/iu;
+/* the end of a whole sentence */
+const ENDS = /[.!?:…]['"”)]?$/;
+/* a word only a clause has: who it speaks to, what joins it, or its verb */
+const CLAUSE_WORD = Object.freeze({ en: any(['you', 'your', 'it', 'they', 'them', 'that', 'which', 'when', 'while', 'is', 'are', 'was', 'were', 'lands?', '(?<!Max(?:imum)? )hits?(?! taken)', 'costs?', 'deals?', 'heals?', 'gives?', 'adds?', 'takes?', 'comes?', 'goes?', 'keeps?', 'absorbs?', 'misse?s?']),
+  'pt-BR': any(['você', 'seu', 'sua', 'seus', 'suas', 'que', 'quando', 'enquanto', 'é', 'são', 'acertam?', 'custam?', 'causam?', 'dão', 'dá']),
+  'pl-PL': any(['twój', 'twoja', 'twoje', 'twoich', 'twojego', 'twojej', 'twoim', 'ciebie', 'że', 'któr\\p{L}+', 'gdy', 'jest', 'są', 'działa(?:ją)?', 'trafia(?:ją)?', 'kosztuj[eą]', 'zadaj[eą]', 'zostaje', 'wraca']) });
+
+/**
+ * A ROW AS DRAWN, label and value: does a clause stand where the value belongs? tests/window-rules.mjs asks it of every row of every window, and
+ * tests/perk-rows.mjs of every item's card. English, five words or more: "Blessed", "Every Hero in the Party" and "2% of Max Mana" are values. Pure.
+ */
+export function valueSentence(value) {
+  const s = String(value).trim();
+  return s.split(/\s+/).length > 4 && s.split(/,|;| · /).some((part) => part.trim().split(/\s+/).length > 3 && CLAUSE_WORD.en.test(part));
+}
+
 /* a named character's own line, by its key */
 const SPOKEN = /\.sa(?:y|id)_/;
 /* a piece of the Action Bar's one sentence, never drawn alone: "When your target is Marked, cast it on yourself." The tooltip of the same test (.tip) stands
@@ -319,6 +348,8 @@ async function selftest() {
   const PATH_EN = { lang: 'en', id: 'the-path.js THE_PATH.1.line', text: 'Combat is automatic.' }, PT = (id) => ({ lang: 'pt-BR', id, text: 'Seu herói luta sozinho.' });
   say(judge([PATH_EN, PT('"Combat is automatic."')], {}).some((h) => h.rule === 'second-person' && h.lang === 'pt-BR') && !judge([PATH_EN, PT('"Some other line."')], {}).length,
     'second-person reads a translated Path line as a card, and only that one');
+  for (const v of ['6.7% of your spells, abilities and heals land half again as hard', '4% of your basic blows also land on one more monster beside the target', 'It adds max HP and absorbs part of each blow']) say(valueSentence(v), 'a drawn row refuses the value ' + JSON.stringify(v));
+  for (const v of ['6.7%', '+50%', '2% of Max Mana', 'Every hero in the party', 'Aldric ×3, Maela ×4, Odran ×2', 'Next Hunt with Rare Drops', 'Reduced by a Fixed Amount']) say(!valueSentence(v), 'a drawn row takes the value ' + JSON.stringify(v));
   say(judge([], { 'en gone.row': ['stiff', 'x'] }).length === 1, 'an ALLOW row that excuses nothing is red');
   say(judge([], {}, { 'en gone.row': 'question-heading' }).length === 1, 'an OWED row whose line is fixed or gone is red');
   say(judge([{ lang: 'en', id: 'x.y', text: 'Who can go' }], {}, { 'en x.y': 'question-heading' }).length === 0 && judge([{ lang: 'en', id: 'x.z', text: 'Who can go' }], {}, { 'en x.y': 'question-heading' }).some((h) => h.id === 'x.z'), 'OWED excuses only its own line: a new one is red');

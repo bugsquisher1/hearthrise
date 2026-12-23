@@ -294,7 +294,7 @@ export const ROADS_TEXT = Object.freeze({
   ranks_tip_bonus: 'Each rank strengthens {move}, and Ranks 1 to 5 also unlock its talents. After Rank {n}, it takes {count} ranks to gain the bonus of one earlier rank.',
   on_bar: 'Action Bar',
   not_equipped: 'Not Equipped',
-  idle: 'Unspent Talent Points',
+  idle: 'Unspent Point Penalty',
   unspent: 'Unspent',
   ranks_idle: 'Ranks without Effect',
   damage_taken: 'Damage Taken',

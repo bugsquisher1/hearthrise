@@ -29,7 +29,8 @@
 //         points at Save only once something changed
 //   AC-14 as in Supplies: Save with nothing changed closes and sends nothing; the X and Escape leave a change standing, Save under the keyboard; Discard closes
 //         and drops it; a slot of the Action Bar pressed meanwhile keeps it; and a slot the server changed meanwhile is saved as it is there
-//   AC-15 a lesson open in the window on a low screen stands between the title and the slots, on neither, and the list and every press keep their room
+//   AC-15 a lesson open in the window on a low screen stands between the title and the slots, on neither, its own presses and the X answer the pointer, and
+//         the list and every press keep their room
 //   AC-16 a list scrolled to the pick stays there while the shell measures the window again
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-75 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
@@ -429,26 +430,33 @@ const stands = scene('AC-16', () => withRunes(L.kitsInHunt()), async (page, s, m
 
 /* as launcher-coach.js writes a lesson read in a window */
 const LESSON = '<p class="hs-pointer is-line" role="note" data-tutorial="food"><button type="button" class="hs-coach-min"></button><b>Food and Healing</b> <span class="hs-coach-text">Cooked Shrimp in Supplies is eaten when HP drops under 60%. Food is the main source of healing in a hunt.</span>'
-  + '<span class="hs-coach-foot"><span class="hs-coach-place">1 of 7</span><button type="button" class="hs-coach-got">Next</button><button type="button" class="hs-coach-off">Hide Tips</button></span></p>';
+  + '<span class="hs-coach-foot"><span class="hs-coach-place">1 of 7</span><button type="button" class="hs-coach-off" data-hs-act="coach-off">Hide Tips</button><button type="button" class="hs-coach-got">Next</button></span></p>';
+const FOLDED = '<p class="hs-pointer is-min has-close" role="note" data-tutorial="food"><button type="button" class="hs-coach-tab">Food and Healing</button><button type="button" class="hs-coach-close"></button></p>';
 const lessons = [...LOW, SIZES[0]].map((size) => scene('AC-15', () => withRunes(L.kitsInHunt()), async (page, s, must, shot) => {
-  await page.evaluate((html) => { document.querySelector('[data-hs-win="configure-action"] > .hs-win-coach').innerHTML = html; }, LESSON);
+  const read = (html) => page.evaluate((h) => { document.querySelector('[data-hs-win="configure-action"] > .hs-win-coach').innerHTML = h; }, html);
   const look = async (what) => {
     await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await settle(page, 300);
     const v = await page.evaluate(LOOK), at = await page.evaluate(() => {
-      const h = (q) => document.querySelector('[data-hs-win="configure-action"] > ' + q).getBoundingClientRect(), tip = h('.hs-win-coach > .hs-pointer'), x = h('.hs-win-head [data-hs-close]');
-      return { under: Math.round(document.querySelector('.cfa-strip').getBoundingClientRect().top - tip.bottom), over: Math.round(tip.top - h('.hs-win-head .hs-win-title').bottom), x: !document.elementFromPoint(x.left + x.width / 2, x.bottom - 2)?.closest('[data-hs-close]') };
+      const h = (q) => document.querySelector('[data-hs-win="configure-action"] > ' + q).getBoundingClientRect(), tip = h('.hs-win-coach > .hs-pointer'), rail = [...document.querySelectorAll('[data-hs-win="configure-action"] > .hs-win-head button')].filter((b) => b.getClientRects().length);
+      return { under: Math.round(document.querySelector('.cfa-strip').getBoundingClientRect().top - tip.bottom), over: Math.round(tip.top - h('.hs-win-head .hs-win-title').bottom), x: rail.some((b) => { const r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.bottom - 2) !== b; }),
+        framed: getComputedStyle(document.querySelector('[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer')).borderTopWidth !== '0px',
+        /* a press of the lesson with something else over its middle or near its ends (T164: the head lay over Next) */
+        dead: [...document.querySelectorAll('[data-hs-win="configure-action"] > .hs-win-coach button')].filter((b) => { const r = b.getBoundingClientRect(); return [[0.5, 0.5], [0.15, 0.2], [0.85, 0.8]].some(([w, h]) => document.elementFromPoint(r.left + r.width * w, r.top + r.height * h) !== b); }).map((b) => b.className) };
     });
     await shot(page, 'configure-action-' + size.join('x') + '-lesson-' + what.replace(/ /g, '-'));
-    must(at.under >= 0 && at.over >= 0 && !at.x, 'a lesson lies on the slots, the title or the X, ' + size.join('x') + ' ' + what, at);
+    must(at.under >= 0 && at.over >= 0 && !at.x && !at.framed && !at.dead.length, 'a lesson lies on the slots, the title, ? or X, or can\'t be pressed, ' + size.join('x') + ' ' + what, at);
     /* on the lowest screen a third condition takes the list's last row: the pick stands in its niche */
     const roomy = what === 'one pick' || (size !== LOW[1] && what === 'three conditions');
     must(!v.off && !v.out.length && !v.over.length && (!roomy || (!v.lost && v.room[0] >= 24)) && v.scrolls <= 1, 'under a lesson, ' + size.join('x') + ' ' + what, v);
   };
-  await press(page, pick('gash')); await look('one pick');
+  await read(LESSON.replace(' Food is the main source of healing in a hunt.', '')); await look('a short lesson');
+  await read(LESSON); await press(page, pick('gash')); await look('one pick');
   while (await page.locator(x('add')).count()) await page.click(x('add'));
   await look('three conditions');
   await page.evaluate(() => { document.querySelector('.hs-win-coach .hs-coach-text').textContent += ' It is used before a potion, and one Food every six seconds at most.'; });
+  await page.evaluate(() => { document.querySelector('.hs-win-coach .hs-coach-foot').innerHTML = '<span class="hs-coach-place">2 de 7</span><button type="button" class="hs-coach-off">Voltar</button><button type="button" class="hs-coach-off" data-hs-act="coach-off">Ocultar Dicas</button><button type="button" class="hs-coach-got">Próxima</button>'; });
   await look('a longer lesson');
+  await read(FOLDED); await look('minimized');
 }, size));
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
@@ -510,6 +518,11 @@ const MUTANTS = [
   ['AC-16 a pass of the shell slides the list', 'src/shell/window-fit.js', 'if (y && e.scrollTop !== y) e.scrollTop = y;', 'void [e, y];'],
   ['AC-16 every pass takes the cap off first', 'src/shell/shell.js', '(p.height || !uiIron(doc))', 'true'],
   ['AC-15 the lesson lies on the headings', 'src/styles/iron-action.css', '.hs-win-body:has(> .cfa-host) { margin-top: 0; }', '.hs-win-body:has(> .cfa-host) { margin-top: -12px; }'],
+  ['AC-15 the head lies over the lesson\'s presses', 'src/styles/iron-action.css', 'position: relative; z-index: 4; margin: calc(-14 * var(--m-ap)) 0 0;', 'margin: calc(-14 * var(--m-ap)) 0 0;'],
+  ['AC-15 a minimized lesson draws its frame over the cells', 'src/styles/iron-action.css', '.hs-pointer.is-min { border: 0; }', '.hs-pointer.is-min { }'],
+  ['AC-15 Back stands under the ? in Portuguese', 'src/styles/iron-action.css', '{ width: 194px; }', '{ width: 170px; }'],
+  ['AC-15 Next lies on the ?', 'src/styles/iron-action.css', '.hs-coach-got { margin-top: calc(3 * var(--m-ap));', '.hs-coach-got { margin-top: 0;'],
+  ['AC-15 Minimize lies on the X', 'src/styles/iron-action.css', '> .hs-coach-min { top: calc(3 * var(--m-ap));', '> .hs-coach-min { top: -2px;'],
   ['AC-15 a longer lesson lays the conditions on the presses', 'src/styles/iron-action.css', '.cfa-when { flex: 0 1 auto; overflow-y: auto; }', '.cfa-when { overflow: visible; }'],
   ['AC-15 the lesson takes the page\'s room', 'src/styles/iron-action.css', '@media (max-height: 899px) {', '@media (max-height: 89px) {'],
   ['AC-13 an empty slot can be emptied', DIR + 'page.js', "prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);", ''],

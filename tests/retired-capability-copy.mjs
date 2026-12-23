@@ -20,7 +20,7 @@
 //
 // KEY CENSUS: the retired storage keys may not appear at all — the rebuilt
 // client (2026-10-17) keeps no save, so a new reader or writer is a new rival.
-// ALLOW is empty; an entry needs a reason and is reported once it goes stale.
+// ALLOW names a setting's scope and nothing else; an entry needs a reason and is reported once it goes stale.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Retired capability copy - no sentence promises a local save"):
 //  RETIRED CAPABILITIES STAY RETIRED (2026-09-27). The cutover retired the blob,
@@ -57,6 +57,8 @@ const RETIRED_KEYS = /hearthbound-save-v2|hearthrise:save-backup:|hearthrise:cha
 
 /* Every entry: where (repo path), match (regex over ~120 chars of context), reason. */
 const ALLOW = [
+  { where: 'src/data/text/setwin.js', match: /device_tip: 'This device only\. Other devices keep their own\.'/, reason: 'the scope of a setting that belongs to one device (the frame rate, full screen), not of a save' },
+  { where: 'src/data/text/setwin.js', match: /row_this_computer: 'This Device Only'/, reason: 'the same scope as a row of the Settings guide' },
 ];
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'vendor']);

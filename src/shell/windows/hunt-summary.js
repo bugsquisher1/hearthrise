@@ -256,7 +256,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   cls(card, 'is-on', !!cur || bare);
   cls(root, 'is-empty', !cur && !bare);
   if (cur) {
-    text(root.querySelector('.hsum-title'), groundTitle(cur));
+    const title = root.querySelector('.hsum-title'), ground = groundTitle(cur); text(title, ground); cls(title, 'is-long', ground.length > 22);
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(cur.since) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
@@ -307,7 +307,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     /* WHO EACH FIND IS FOR (../loot-for.js lootFor), on the newest card only, read against what the company wears now */
     const heroes = cur === list[0] ? [cs, ...crewOf(ctx.peers(), cs)] : [];
-    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
+    const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf, ironOn(ctx));   // a party's own heroes' finds, each saying whose (playtest 2026-12-20)
     const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '', ironOn(ctx) ? cs.slot : null);
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
     /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */

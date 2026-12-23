@@ -176,6 +176,12 @@ async function checks(overrides, shots, opts) {
         const shelf = await page.evaluate((w) => { const e = document.querySelector(w + '.rp-loot .rp-shelf'), full = e.clientWidth; e.style.width = full - 20 + 'px'; const r = { over: e.scrollWidth - e.clientWidth, full }; e.style.width = ''; return r; }, R);
         if (shelf.over > 0) fails.push('IY-2 with scrollbars drawn the loot squares are ' + shelf.over + ' px wider than their row of ' + (shelf.full - 20));
         if (a.cut) fails.push('IY-2 the cache\'s name is cut short beside its presses');
+        /* town review 2026-12-23: a Granary Barrel picked, everything under its two presses moved down 40 px, and back up on the next pick */
+        const under = () => page.evaluate((w) => { const e = document.querySelector(w + '.rp-act'), b = e.getBoundingClientRect(); return [Math.round(b.height), e.scrollHeight - e.clientHeight]; }, R), two = await under();
+        await go(page, R + '.rp-loot [data-it="rat_tail"]');
+        const one = await under();
+        await go(page, R + '.rp-loot [data-it="' + C + '"]');
+        if (one[0] !== two[0] || two[1] > 0) fails.push('IY-2 the picked find\'s row goes from ' + two[0] + ' px on a cache to ' + one[0] + ' on a rat tail, ' + two[1] + ' px over its room');
         if (!a.open || !a.stow) fails.push('IY-2 a cache in the report offers ' + JSON.stringify(a) + ', want Open and Deposit');
         else {
           await go(page, R + '.rp-open');
@@ -453,6 +459,7 @@ const MUTANTS = [
   ['IY-2 a cache in the report has no Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', true);"],
   ['IY-2 every find offers Open', 'src/shell/windows/report-cache.js', "prop(open, 'hidden', !item || !(holder || (live && newest)));", "prop(open, 'hidden', false);"],
   ['IY-2 the loot squares are wider than their row', 'src/styles/report.css', 'justify-content: space-between; row-gap: calc(2 * var(--m-ap)); max-height', 'gap: calc(2 * var(--m-ap)); max-height'],
+  ['IY-2 the report moves as a cache is picked', 'src/styles/report.css', '.rp-loot.is-cached > .rp-act {', '.rp-loot.is-cached > .rp-none {'],
   ['IY-2 the presses cut the cache\'s name short', 'src/styles/report.css', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr);', '.rp-act:has(.rp-open:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto;'],
   ['IY-3 Hunt Loot stands in town', IRON, "'hidden', !out);", "'hidden', false);"],
   ['IY-3 More sorts by nothing', 'src/shell/windows/inventory/actions.js', "case 'sort-by':", "case 'sort-off':"],

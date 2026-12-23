@@ -52,6 +52,18 @@ const carried = (page) => page.evaluate((w) => { const s = document.querySelecto
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = (o) => open(Object.assign({ before: iron, shippedFonts: true, residue: { coach: { read: ['talent_point'], taught: [] } } }, o));
+    /* the short set: at 1366 x 768 the window has room for the full one in a hunt too since the hunt's bar moves up (H22), so a lower screen asks for it */
+    if (runs('HN-1')) for (const [i, name] of NAMES.entries()) {
+      const at = name + ' over the short set at 1366 x 660', { ctx, page, up } = await start({ viewport: { width: 1366, height: 660 }, mutateEnv: env(name, false) });
+      if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, (w) => !!document.querySelector(w + '.iv[data-form="short"] .hw-stand-name'), IV, 6000))) fails.push('HN-1 CONTROL: the Inventory shows no short set: ' + at);
+      else {
+        await page.waitForTimeout(500);
+        const bag = await page.evaluate(NAME, [IV + '.hw-stand-name', IV + '.hw-doll > .hw-slot']);
+        if (!whole(bag, name)) fails.push('HN-1 the name is not whole: ' + at + ' ' + JSON.stringify(bag));
+        await shot(page, 'name-bag-short-' + i);
+      }
+      await ctx.close();
+    }
     if (runs('HN-1', 'HN-2')) await Promise.all(SIZES.map(async ([width, height]) => {
       for (const [i, name] of NAMES.entries()) for (const town of [true, false]) {
         const at = name + ' at ' + width + (town ? ' in town' : ' in a hunt');
@@ -103,12 +115,15 @@ async function checks(overrides, shots, opts) {
     if (runs('HN-6')) await Promise.all(SIZES.map(async ([width, height]) => {
       for (const name of NAMES) {
         const at = name + ' at ' + width, W = '[data-hs-win="characters"] ', four = (e) => { env(name, true)(e); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); };
-        const { ctx, page, up } = await start({ viewport: { width, height }, mutateEnv: four });
+        const { ctx, page, up } = await start({ viewport: { width, height }, shippedFonts: true, mutateEnv: four });
         if (!up || !(await openWin(page, 'o', 'characters')) || !(await wait(page, (w) => document.querySelectorAll(w + '.hz-list .hz-role:not(:empty)').length === 4 && getComputedStyle(document.querySelector(w + '.hz')).visibility === 'visible', W, 6000))) { fails.push('HN-6 the Heroes window did not open for four heroes: ' + at); await ctx.close(); continue; }
+        await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);
         const r = await page.$$eval(W + '.hz-list .hz-who', (l) => l.map((who) => [...who.children].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent + ' in ' + e.clientWidth + ' px').join()).filter(Boolean));
         const said = await page.$$eval(W + '.hz-list .hz-name', (l) => l.map((e) => e.textContent));
         await shot(page, 'heroes-' + width + '-' + NAMES.indexOf(name));
+        const under = await page.$$eval(W + '.hz-list .hz-line', (l) => l.filter((e) => e.querySelector('.hz-role').getBoundingClientRect().top > e.querySelector('.hz-name').getBoundingClientRect().bottom - 4).length);
+        if (under) fails.push('HN-6 a role stands under its name, not beside it: ' + at + ', ' + under + ' of 4');
         if (r.length || said.some((x) => x !== name)) fails.push('HN-6 a row is cut: ' + at + ' ' + JSON.stringify(r.length ? r : said));
         await ctx.close();
       }

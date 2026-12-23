@@ -150,6 +150,10 @@
 :root[data-ui="iron"] .si-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 46px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .si-foot > :is(.hh-tool, .hw-primary) { margin: 0; }
 
+/* A WINDOW OF MIDDLE HEIGHT (1911 by 936): the pages stand closer, so all eleven and whose each setting is stay in view, a long hero name on two lines too. */
+@container si (max-height: 620px) {
+  :root[data-ui="iron"] .si .si-cats > .si-cat { padding-top: 2px; padding-bottom: 2px; }
+}
 /* A SHORT WINDOW (a hunt at 1366 by 768: no window lies over the action bar there): every page in the list stays in view, and the small fight gives
    up its sky. Whose each setting is stands on its section still. */
 @container si (max-height: 520px) {

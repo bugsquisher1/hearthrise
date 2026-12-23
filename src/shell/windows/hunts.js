@@ -68,6 +68,7 @@ import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
 import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
+import { busyWords } from '../training-words.js';
 import { patchStopJobs, actStopJobs } from '../stop-jobs.js';
 import { patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance, sayFoot } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
@@ -410,7 +411,7 @@ function patchPage(det, ctx, sc, v) {
   const grown = follower ? [] : seatsOutgrown(r, party, level);
   /* ...and a hero at a job goes nowhere until it ends (1073 hr_trade_job_busy): this hero, or an own hero beside it in the party */
   const job = enterJobOf(cs, ctx.peers(), now, back);
-  const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? t('work.block_hunt') : '') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
+  const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? busyWords(cs, t('work.block_hunt')) : '') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);
   if (off) prop(enter, 'disabled', true);
   text(det.querySelector('.hw-enter-why'), off);
   patchStopJobs(det, ctx, !back, !!job && off === job);

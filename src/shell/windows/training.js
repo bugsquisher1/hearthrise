@@ -22,7 +22,7 @@ import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor, Y
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
-import { huntOf, partyOf } from '../../session/hunt-sections.js';
+import { huntOf } from '../../session/hunt-sections.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -76,7 +76,8 @@ export function opensAt(tr) {
 
 /**
  * Why Start is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the
- * server's own record: out hunting, in a party, no quote, a purse under the first hour, a dummy in use.
+ * server's own record: out hunting, no quote, a purse under the first hour, a dummy in use. A hero in a party trains too, by itself
+ * (1654-job-then-train.sql, the rule a job has).
  */
 export function startBlock(cs, tr, skill, where) {
   const b = blockOf(cs, tr, skill, where);
@@ -85,7 +86,7 @@ export function startBlock(cs, tr, skill, where) {
   if (b.why === 'level') return t('training.low_level', { need: b.level });
   if (b.why === 'busy') return t('training.dummy_busy', { who: b.who });
   if (b.why === 'short') return t('training.short_gold', { fee: whole(b.fee), purse: whole(b.purse) });
-  return t({ hunting: 'training.hunting', party: 'training.in_party', closed: 'training.closed' }[b.why]);
+  return t({ hunting: 'training.hunting', closed: 'training.closed' }[b.why]);
 }
 
 /** The same as facts, { why, ... }, or null: each window says it in its own words. */
@@ -97,7 +98,6 @@ export function blockOf(cs, tr, skill, where) {
   /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
   const need = opensAt(tr);
   if (need) return { why: 'level', level: need };
-  if (partyOf(cs)) return { why: 'party' };
   const q = quoteFor(tr, skill);
   if (!skill || !q) return { why: 'closed' };
   if (where === 'house') return tr.dummy && tr.dummy.busy ? { why: 'busy', who: tr.dummy.busy } : null;

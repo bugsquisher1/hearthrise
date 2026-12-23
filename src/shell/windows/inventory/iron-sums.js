@@ -10,7 +10,7 @@
 import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { TEMPER_STEPS } from '../../../data/temper.js';
-import { GEAR_STEPS } from '../../../data/gear-steps.js';
+import { GEAR_STEPS } from '../../../data/danger.js';
 import { itemLevelOf } from '../../../core/hunt/danger.js';
 import { temperStepsOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';

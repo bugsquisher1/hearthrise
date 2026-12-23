@@ -376,7 +376,7 @@ function restCut(s, view) {
     line -= more;
   }
   if (!ok(cut)) return null;
-  for (const h of s.querySelectorAll('h3, h4, h5')) {
+  for (const h of s.querySelectorAll('h3, h4, h5, .ik-sec')) {
     let n = h.nextElementSibling;
     while (n && !n.getClientRects().length) n = n.nextElementSibling;
     const q = h.getBoundingClientRect(), t = q.top - origin;

@@ -402,7 +402,12 @@ const ARMS = {
     for (const l of [cards, cards, even2, new Map([[0, card(24, 990, 690000)], [1, card(348, 9000, 8100000, { saved: 1200000 })]])]) RL.readMates(ctx([seen, other]), cur, l);
     RL.readMates({ character: lead, peers: () => [lead, mate] }, cur, cards);
     if (asked.join() !== '1,1') out.push('a hero on an old save was read for ' + (asked.join() || 'nothing') + ', want once for each of two saves');
-    if (RL.allOwn(ctx([seen, other])) || !RL.allOwn({ character: lead, peers: () => [lead, mate] }) || !/evenOf\(cards\) && allOwn\(ctx\) && /.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('a part of the party is told with a friend along');
+    if (RL.allOwn(ctx([seen, other])) || !RL.allOwn({ character: lead, peers: () => [lead, mate] }) || !/evenOf\(cards\) && allOwn\(ctx, cards\) && /.test(readFileSync(join(X.ROOT, 'src/shell/windows/report-stage.js'), 'utf8'))) out.push('a part of the party is told with a friend along');
+    /* ...nor on the finished hunt's report once the friend has left: its seats that took damage name them (play 2026-12-23) */
+    const named = [lead, mate].map((h, n) => Object.assign({}, h, { read: (k) => (k === 'name' ? 'Hero ' + n : h.read(k)) })), alone = { character: named[0], peers: () => named };
+    const past = (...names) => new Map([[0, card(20, 900, 600000, { live: false, report: { depth: { took: names.map((n, i) => [n, i, 300]) } } })], [1, card(7, 300, 600000, { live: false })]]);
+    const whole = [past('Hero 0', 'Hero 1'), past('Hero 0', 'Hero 1', 'Friend'), past('Hero 0', ''), new Map([[0, cur]])].map((l) => RL.allOwn(alone, l)).join();
+    if (whole !== 'true,false,true,true') out.push('a finished hunt is the player\'s own party: ' + whole + ', want the one with a friend in it not');
     return out;
   },
   /* HR-DETAILS (?ui=iron; hunting review 2026-12-23 H48: "Safe", "Never under 25% health", then "The party fell back 5 times ... took Una to 4% health") */
@@ -544,12 +549,13 @@ const MUTANTS = [
   ['the report grows past what a hunt\'s bar leaves', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', "parseFloat(frame.style.getPropertyValue('--hs-most')) || world.clientHeight - 16", 'world.clientHeight - 16'],
   ['the report grows past the World', 'HR-ROOM', 'src/shell/windows/hunt-summary-iron.js', 'Math.round(row + Math.min(Math.max(0, spare), rows - row))', 'Math.round(rows)'],
   ['the running report sums each hero\'s last save (H32)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'const view = whole ? partyNow(cs, a.party) : heroNow(cs, a.hero)', 'const view = heroNow(cs, a.hero)'],
-  ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length;', '.length > 0;'],
+  ['a friend\'s party reads as this account\'s own', 'HR-LIVE', 'src/shell/windows/report-live.js', '.length >= p.seats.length)', '.length > 0)'],
   ['with a friend along only the hero on screen counts the kills since the save (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'return v ? asCard(mateNow(cs, v.hero), ms) : c;', 'return c;'],
   ['a hero there longer is never on an old save (H138)', 'HR-LIVE', 'src/shell/windows/report-live.js', '.map((c) => c.saved);', '.map((c) => c.ms);'],
   ['a hero on an old save is never read (H128)', 'HR-LIVE', 'src/shell/windows/report-live.js', 'o.load().catch', 'Promise.resolve().catch'],
   ['a hero on an old save is read at every paint', 'HR-LIVE', 'src/shell/windows/report-live.js', ' || READ.get(o) === key', ''],
-  ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx)', 'evenOf(cards)'],
+  ['the player\'s two heroes read as the whole party (H129)', 'HR-LIVE', 'src/shell/windows/report-stage.js', 'evenOf(cards) && allOwn(ctx, cards)', 'evenOf(cards)'],
+  ['a friend who has left since is forgotten', 'HR-LIVE', 'src/shell/windows/report-live.js', '.every(([name]) => !name || own.includes(name))', '.every(() => true)'],
   ['a share of two moments shows', 'HR-LIVE', 'src/shell/windows/report-live.js', '<= TOGETHER_MS', '<= Infinity'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];

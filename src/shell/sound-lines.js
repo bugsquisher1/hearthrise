@@ -9,6 +9,7 @@
 //                                       follows), so it is said here only when that hero's rare alerts are switched off
 //   askLine(id, entry)       PURE: the line of an accepted buy or sale that sounded: what the server says was paid, or null
 //   createBlessedNote(o)     ?ui=iron: one line for everyone a press blessed, sound or none
+//   createLevelNote(o)       ?ui=iron: a Level the hunt's scene never got to play, once its hunt is over
 // The other rows (a blow, a fall, a knock, a click, a refusal) are no chime, and the tally's payment is its alert's line.
 // Said only when the sound played (src/shell/sound-watch.js), through ChatStore.note(). Display only (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
@@ -17,6 +18,8 @@ import { gold, listWords } from '../render/format.js';
 import { itemName, monsterName } from './widgets/bits.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { alertShown } from './alert-prefs.js';
+
+const levelLine = (name, level) => t('battle.reaches', { a: name, skillName: t('battle.level') + ' ', level, skill: '' });
 
 /**
  * @param {string} id
@@ -27,7 +30,7 @@ import { alertShown } from './alert-prefs.js';
 export function cueLine(id, d, heroes) {
   const ev = d.ev, read = d.at.read || {};
   const name = (u) => (read.heroes && (read.heroes.get(u) || {}).name) || (u === read.viewed && read.self && read.self.name) || t('battle.someone');
-  if (id === 'levelup') return t('battle.reaches', { a: name(ev.u), skillName: t('battle.level') + ' ', level: ev.level, skill: '' });
+  if (id === 'levelup') return levelLine(name(ev.u), ev.level);
   if (id === 'boss') return t('battle.defeats', { a: name(ev.u), b: monsterName(d.at.kindOf(ev.t)) });
   if (id === 'rare') {
     const u = Number.isInteger(ev.u) ? ev.u : read.viewed;
@@ -62,5 +65,27 @@ export function createBlessedNote({ later, drop, say }) {
     open = Math.max(0, open - 1);
     if (entry.result && entry.result.ok) names.add(name || t('battle.someone'));
     if (names.size && !open) due = later(() => { due = null; say(t('town.blessed', { names: listWords(names, 4) })); names.clear(); }, BLESSED_WAIT_MS);
+  };
+}
+
+/** ?ui=iron: THE LEVEL A HUNT ENDS ON ("Nia reaches Level 4", and never 5, the one that opens recruiting: the hunt ends there before its scene plays the blow;
+    hunting review 2026-12-23 H133). `read` is told every hero's Level as the server says it: once its hunt is over, a rise no line has said gets the chime and
+    the line. A hero first read says nothing. `heard(line)` is told what the scene's chime said, and answers false for a line already said.
+    @param {{chime: () => boolean, say: (line: string) => void}} o */
+export function createLevelNote({ chime, say }) {
+  const seen = new Map(), said = new Set();
+  return {
+    heard(line) { const first = !said.has(line); said.add(line); return first; },
+    read(slot, name, level, hunting) {
+      if (!Number.isInteger(level)) return;
+      if (level < seen.get(slot)) { seen.set(slot, level); said.clear(); }   // a death took it: it is reached again
+      if (hunting && seen.has(slot)) return;
+      const was = seen.get(slot), line = levelLine(name || t('battle.someone'), level);
+      seen.set(slot, level);
+      if (was === undefined || level <= was || said.has(line)) return;
+      said.add(line);
+      if (chime()) say(line);
+    },
+    forget(slot) { seen.delete(slot); },
   };
 }

@@ -138,7 +138,7 @@ export const REFUSAL_WORDS = {
   'No monsters to pick here': 'Nenhum monstro para escolher aqui',
   'Monster not on this hunt': 'O monstro não está nesta caçada',
   'Not hunting': 'Você não está caçando',
-  'Already wearing that': 'Já está em uso',
+  'Already equipped': 'Já está em uso',
   'Already heading back to town': 'Já está voltando para a cidade',
   'Max # supply kinds per hunt': 'Máx. de # tipos de suprimento por caçada',
   'Only food, drinks, ammo and runes': 'Só comida, bebidas, munição e runas',

@@ -160,7 +160,7 @@ export function patchSupply(b, ctx, p, left, waits) {
   text(b.querySelector('.hi-qty'), !id ? '' : out ? '0' : p.next.price !== null ? gold(p.next.price) : p.next.n === null ? '∞' : whole(p.next.n));
   text(b.querySelector('.hi-sec'), id && left > 0 ? String(Math.ceil(left / 1000)) : '');
   drawSweep(b.querySelector('.hi-sweep'), id && left > 0 ? left / CONSUMABLE_RULES.laneMs : 0);
-  attr(b, 'aria-label', KIND_NAME[p.kind] + ': ' + (id ? itemName(id) : t('ironhud.none')));
+  attr(b, 'aria-label', KIND_NAME[p.kind] + ': ' + (id ? itemName(id) : t('ironhud.empty_supply')));
 }
 
 /* "38", "Unlimited" or a shop price */
@@ -176,7 +176,7 @@ function stateRows(p, { left, unmet }) {
 /** A socket's tooltip. `restores(kind, n)`: what `n` restores to this hero now; `now`: { left, unmet (iron-waits.js unmetOf) }. */
 export function supplyTipHtml(ctx, p, restores, now) {
   const r = p.next || p.rules.find((x) => x.id) || null;
-  if (!r) return IK.tip({ name: KIND_NAME[p.kind], sub: t('ironhud.none') }, '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
+  if (!r) return IK.tip({ name: KIND_NAME[p.kind], sub: t('ironhud.empty_supply') }, '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
   const amount = p.kind === 'ammo' ? null : amountOf(settingsOf(ctx.character), r.id);
   let body = stateRows(p, now) + '<div class="ik-tip-rule"></div>' + (amount ? givesRows(p.kind, restores(p.kind, amount), r.price) : '');
   body += IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', p.low || !p.next ? { tone: 'loss' } : {});
@@ -234,7 +234,7 @@ export function patchSupplies(pane, ctx, plans, restores, msg) {
   const set = settingsOf(ctx.character);
   patchBody(pane, ctx, WINDOW_KINDS.map((k) => {
     const p = plans[k], gives = (r) => { const n = amountOf(set, r.id); return givesHtml(k, n ? restores(k, n) : 0); };
-    return IK.sec(KIND_NAME[k]) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, gives(r))).join('') + '</ol>' : '<p class="hi-rule-none">' + t('ironhud.none') + '</p>');
+    return IK.sec(KIND_NAME[k]) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, gives(r))).join('') + '</ol>' : '<p class="hi-rule-none">' + t('ironhud.empty_supply') + '</p>');
   }).join(''), msg);
   /* said from the first change on (H43), beside the two presses that settle it */
   const changed = isChanged(ctx.character);

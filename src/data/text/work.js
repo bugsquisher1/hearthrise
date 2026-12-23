@@ -173,7 +173,7 @@ export const WORK_TEXT = Object.freeze({
   /* two or more of them, and the press beside the line that stops every job on it (windows/hunts.js): a Stop loses nothing, the goods made stay and
      the rest comes back with its fee (1073 hr_trade_job_close) */
   block_members: '{list} are at jobs. Stop their jobs first.',
-  block_stop: { one: 'Stop job', other: 'Stop {count} jobs' },
+  block_stop: { one: 'Stop Job', other: 'Stop {count} Jobs' },
   /* the same job once it is finished: nothing is lost, the press puts its goods in Storage (town review: "Stop the job first" on a finished job) */
   block_job_done: '{name} is finished. Collect the goods before starting a hunt.',
   block_member_done: '{who} finished {name}. Collect the goods before starting a hunt.',

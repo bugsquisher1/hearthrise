@@ -17,11 +17,14 @@
 //   ST-5  the deposit buttons send one deposit into the open chest
 //   ST-7  a press on the bag beside it deposits by the hint: one, the stack with Shift, a count with Ctrl, each into the open chest; the item's menu holds
 //         Deposit, the count and Item Details, which opens on nothing else and is gone when Storage opens again; with Storage shut a press opens it
+//   ST-8  on a page as low as a laptop's browser gives it, and on a narrow one: every press of Storage, and of the Inventory where there is room for both,
+//         stands inside its frame with nothing over it; with room for one, T opens Storage and not the Inventory in its place (town review T138, T139)
 //   ST-6  the switch off: the live window as it was, and the new sheet and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Storage under the new interface - chests hold their own items, one move a press, purchases ask first
 // ci-run: node tests/storage-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
+// mutant-anchors: src/shell/window-fit.js src/shell/window-manager.js
 // mutant-anchors: src/shell/shell.js src/shell/windows/storage-iron.js src/shell/windows/storage-iron/carry.js src/shell/windows/storage.js src/shell/iron-sizes.js src/shell/windows/inventory/store-row.js src/shell/windows/inventory/store-side.js src/shell/windows/inventory/item-acts.js src/shell/windows/inventory/item-facts.js src/styles/iron-storage.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -213,6 +216,24 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('ST-7 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('ST-8')) for (const [width, height, both] of [[1366, 641, true], [1280, 593, true], [1366, 768, true], [1093, 614, false]]) {
+      const at = ' at ' + width + 'x' + height, { ctx, page, errors, up } = await open({ viewport: { width, height: height === 768 ? 900 : height }, before: iron, mutateEnv: account, shippedFonts: true });
+      if (!up || !(both ? await openStore(page) : await openWin(page, 't', 'storage'))) fails.push('ST-8 T did not open Storage' + (both ? ' with the Inventory' : '') + at);
+      else {
+        await page.waitForTimeout(900);
+        if (height === 768) { await page.setViewportSize({ width, height }); await page.waitForTimeout(900); }   // it has room over the menu in its shorter form, and takes it
+        await shot(page, 'storage-iron-low-' + width + 'x' + height);
+        const r = await page.evaluate(([w, b]) => [w, b].map((q) => { const e = document.querySelector(q.trim() + ':not(.is-leaving)'); if (!e) return null;
+          const f = e.getBoundingClientRect(), out = [];
+          for (const p of e.querySelectorAll('.stg-foot button, .stg-grow, .iv-foot button, .iv-store button')) { const c = p.getBoundingClientRect(); if (!c.width || p.closest('details:not([open])')) continue;
+            const over = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2); if (c.bottom > f.bottom - 8 || !(over && (over === p || p.contains(over) || over.contains(p)))) out.push(p.textContent.trim().slice(0, 24) + ' ends ' + Math.round(c.bottom) + ' of ' + Math.round(f.bottom)); }
+          return { out, n: e.querySelectorAll('.stg-grow, .iv-store button').length, in: f.bottom <= innerHeight && !(innerHeight === 768 && e.hasAttribute('data-hs-over-dock')) }; }), [W, B]);
+        if (!r[0] || !r[0].n || !r[0].in || !!r[1] !== both || (both && (!r[1].n || !r[1].in))) fails.push('ST-8 the windows read ' + JSON.stringify(r) + at);
+        for (const x of r) if (x && x.out.length) fails.push('ST-8 out of its frame or covered: ' + x.out.join(', ') + at);
+      }
+      if (errors.length) fails.push('ST-8 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('ST-6')) {
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: account });
       if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (w) => !!document.querySelector(w + '.hw-store .hw-pocket'), W, 5000))) fails.push('ST-6 the live window did not open');
@@ -224,6 +245,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['ST-8 the bag hangs out of its frame on a low page', 'src/shell/window-fit.js', 'const past = dockAt !== null ? spillOf(w) : 0;', 'const past = 0;'],
+  ['ST-8 the bag takes Storage\'s place on a narrow page', 'src/shell/window-manager.js', '> world().width + IRON_LAP) return false;', '> 1e9) return false;'],
   ['ST-1 the Inventory keeps its full width beside Storage on a small screen', 'src/shell/iron-sizes.js', 'isOpen(b.id) ? b.w : row.ironWidth', 'false ? b.w : row.ironWidth'],
   ['ST-1 a short screen keeps the tall chests', 'src/styles/iron-storage.css', '.stg-chest { height: calc(40 * var(--m-ap)); }', '.stg-chest { height: calc(70 * var(--m-ap)); }'],
   ['ST-2 a full chest is sent the item', 'src/shell/windows/storage-iron/carry.js', 'if (thing.item && r.full) {', 'if (false) {'],

@@ -22,14 +22,18 @@
 //         mirror are drawn, every fact and press is in view
 //   LO-8  picking and turning send nothing; Equip and Unequip send one hr_outfit_set each; no Crowns word shows while the store is closed; Keep asks
 //         first and sends one hr_crown_store_buy at the price shown; a short balance and a lapsed Premium say so
+//   LO-10 the browser window made small and large again: the action bar and the dock are back, and no waiting Rare was opened unseen (T133, T136)
+//   LO-11 another player's hero keeps its look in the Party list after it leaves the hunt (T128)
+//   LO-9  Tamsin's Tally: her presses are the new interface's, each task and its ground take one line, a task of five has five marks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
 // ci-run: node tests/leftovers-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hearth-iron.js src/shell/windows/hearth.js src/shell/windows/town-iron/firebox.js src/shell/hero-face.js src/shell/windows/shop-iron.js src/styles/iron-town.css src/shell/windows/faction-join.js src/shell/windows/faction-join-iron.js
-// mutant-anchors: src/shell/windows/town-iron/camp.js src/shell/windows/character/iron-faction.js src/shell/windows/shop-iron/wardrobe.js src/styles/iron-shop.css
+// mutant-anchors: src/shell/windows/town-iron/camp.js src/shell/windows/character/iron-faction.js src/shell/windows/shop-iron/wardrobe.js src/styles/iron-shop.css src/shell/windows/tally.js src/data/shell-windows.js src/render/ui-skin.js src/shell/shell.js src/shell/widgets/iron-party.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, sent, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
+import { party, inHunt } from './_social-scenes.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 import { CROWN_STORE } from '../src/data/crown-store.js';
 import { OUTFIT_ROWS } from '../src/data/outfits.js';
@@ -404,6 +408,79 @@ async function switchOff(open, fails) {
   await ctx.close();
 }
 
+/* TAMSIN'S TALLY (town review T124: Abandon wore the hunting bar's silver press, a name took two lines and its ground two more) */
+const TASK = (task, hunt, monster, target, more) => ({ task, hunt, monster, target, gold: 1400, party: false, band_min: 5, held: false, pick: { pick: 'piece', item: 'bronze_platelegs', qty: 1 }, ...more });
+const TASKS = [TASK('sewer_rat_king', 'millrace_sewer', 'rat_king', 5, { held: true }), TASK('thicket_gray_wolves', 'meadowbrook_thicket', 'gray_wolf', 200), TASK('glade_poachers', 'mosslight_glade', 'glade_poacher', 60, { band_min: 16 })];
+const HELD = { place: 1, task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', kills: 2, target: 5, keep: false, done: false, done_at: null, wait: null };
+const tallied = (e) => { inTown(e); e.tally = { held: [HELD], paid_today: 0, per_day: 3, held_max: 3, weight: 'heavy', order: ['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'], recent: [], day_ends_at: '2025-10-17T18:00:00.000Z' }; };
+const TALLY = (q) => {
+  const win = document.querySelector(q), art = (e) => e && getComputedStyle(e).borderImageSource;
+  const marks = [...win.querySelectorAll('.ht-five i')].filter((i) => i.getClientRects().length);
+  return { drop: art(win.querySelector('[data-hs-act="drop"]')) === art(win.querySelector('.ht-take')), marks: marks.length + '/' + marks.filter((i) => i.classList.contains('is-cut')).length,
+    rows: win.querySelectorAll('.ht-row').length, tall: [...win.querySelectorAll('.ht-row')].filter((e) => e.getBoundingClientRect().height > 70).map((e) => e.innerText.replace(/\s+/g, ' ')) };
+};
+async function tallyLooks(open, shot, fails) {
+  for (const viewport of SIZES) {
+    const at = ' at ' + viewport.width + 'x' + viewport.height;
+    const { ctx, page, errors, up } = await open({ viewport, before: iron, mutateEnv: tallied, shippedFonts: true, answer: { hr_tally_view: () => ({ ok: true, hunting: false, tally: null, board: TASKS }) } });
+    if (up) await page.keyboard.press('q');
+    if (!up || !(await wait(page, (q) => document.querySelectorAll(q + '.ht-row').length === 2, w('tally')))) fails.push('LO-9 CONTROL: the Tally did not open' + at);
+    else {
+      await page.mouse.move(5, 300);
+      await page.waitForTimeout(500);
+      const r = await page.evaluate(TALLY, w('tally').trim());
+      await shot(page, 'leftovers-tally-' + viewport.width);
+      if (!r.drop || r.marks !== '5/2' || r.tall.length) fails.push('LO-9 the Tally' + at + ' ' + JSON.stringify(r) + ', want Abandon in Take\'s art, 2 of 5 marks cut and every row three lines at most');
+    }
+    if (errors.length) fails.push('LO-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }
+}
+
+/* LO-10: a page at a phone's size draws today's game; large again, the new interface stands as it did. A page that loads as a phone opens what waits. */
+const FOUND = '66666666-6666-4666-8666-666666666666';
+async function smallAndBack(open, fails) {
+  const waits = (e) => { e.pieces = { sell_left: 60, give_left: 5, auto_open: false, pieces: [{ id: FOUND, base: 'apprentice_helmet', slot: 'helmet', rarity: 'rare', found_by: 0, at_ms: Date.now(), unopened: true }] }; };
+  const small = { width: 800, height: 500 }, opened = (s) => sent(s, 'hr_piece_open').length;
+  const shown = (page) => page.evaluate(() => ['.hi-bar', '.hi-dock'].map((q) => { const e = document.querySelector(q); return e && e.getClientRects().length ? getComputedStyle(e).visibility : 'none'; }).join());
+  const { ctx, page, errors, up, s } = await open({ viewport: SIZES[0], before: iron, mutateEnv: waits });
+  const seen = up && await wait(page, () => { const e = document.querySelector('.hi-bar'); return !!e && getComputedStyle(e).visibility === 'visible'; }) ? await shown(page) : '';
+  if (seen !== 'visible,visible') fails.push('LO-10 CONTROL: the new interface was not up: ' + seen);
+  else {
+    await page.setViewportSize(small);
+    if (!(await wait(page, () => !document.documentElement.hasAttribute('data-ui')))) fails.push('LO-10 CONTROL: 800x500 kept the new interface');
+    await page.waitForTimeout(1200);
+    await page.setViewportSize(SIZES[0]);
+    await wait(page, () => document.documentElement.getAttribute('data-ui') === 'iron');
+    await page.waitForTimeout(1200);
+    const back = await shown(page);
+    if (back !== seen) fails.push('LO-10 after a small window the action bar and the dock are ' + back);
+    if (opened(s)) fails.push('LO-10 a small window opened the waiting Rare unseen');
+  }
+  if (errors.length) fails.push('LO-10 console errors: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+  const p = await open({ viewport: small, before: iron, mutateEnv: waits });
+  await p.page.waitForTimeout(1200);
+  if (p.up && !opened(p.s)) fails.push('LO-10 a phone, which draws no Seal, left the Rare waiting');
+  await p.ctx.close();
+}
+
+/* LO-11: the server says a seat's look only while its hero hunts */
+async function friendsLook(open, fails) {
+  const { ctx, page, errors, up, s } = await open({ viewport: SIZES[0], before: iron, mutateEnv: (e) => { inHunt(party({ hunting: true }))(e); e.party.members[2].outfit = { id: 'druid', colors: null }; } });
+  const look = () => page.evaluate(() => { const c = [...document.querySelectorAll('.hp-name')].find((n) => /Rook/.test(n.textContent)), e = c && c.closest('li, .hp-member, .hp-card'), f = e && e.querySelector('.hp-portrait > canvas'); return (f && f.getAttribute('data-face-of')) || ''; });
+  const was = up && await wait(page, () => [...document.querySelectorAll('.hp-name')].some((n) => /Rook/.test(n.textContent))) ? await look() : '';
+  if (!/^outfit_druid/.test(was)) fails.push('LO-11 CONTROL: Rook hunts in ' + JSON.stringify(was));
+  else {
+    Object.assign(s.env.party.members[2], { outfit: null, hunting: false, ended: { why: 'left', hunt: 'mill_cellar', at: null } });
+    await pushEnvelope(page, s);
+    await page.waitForTimeout(400);
+    if ((await look()) !== was) fails.push('LO-11 home from the hunt Rook looks like ' + (await look()) + ', not ' + was);
+  }
+  if (errors.length) fails.push('LO-11 console errors: ' + errors.slice(0, 2).join(' | '));
+  await ctx.close();
+}
+
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
@@ -415,6 +492,9 @@ async function checks(overrides, shots, opts) {
     if (runs('LO-6')) await factionLooks(open, shot, fails);
     if (runs('LO-7')) await wardrobeLooks(open, shot, fails);
     if (runs('LO-8')) await wardrobeRules(open, shot, fails);
+    if (runs('LO-9')) await tallyLooks(open, shot, fails);
+    if (runs('LO-10')) await smallAndBack(open, fails);
+    if (runs('LO-11')) await friendsLook(open, fails);
   });
 }
 
@@ -446,6 +526,12 @@ const MUTANTS = [
   ['LO-8 Keep spends Crowns without asking', 'src/shell/windows/shop-iron/wardrobe.js', "if (action === 'wd-keep' || !now || !sc.ask || sc.ask.said !== said)", 'if (!now)'],
   ['LO-8 a closed store shows its prices', 'src/shell/windows/wardrobe.js', 'const offer = c && c.open ? c.store.get(id) || null : null;', 'const offer = c ? c.store.get(id) || null : null;'],
   ['LO-8 the mirror never turns', 'src/shell/windows/shop-iron/wardrobe.js', 'TURN[(at + TURN.length / 2) % TURN.length]', 'TURN[TURN.length / 2]'],
+  ['LO-11 a friend home from the hunt turns into another hero', 'src/shell/widgets/iron-party.js', "m.outfit || canvas.getAttribute('data-who') !== m.name", 'true'],
+  ['LO-10 the sheet comes back over the HUD\'s own', 'src/render/ui-skin.js', 'next && next.parentNode === doc.head ? next : null', 'null'],
+  ['LO-10 a small window opens what waits', 'src/shell/shell.js', '(uiIron(doc) || !ironSeen(doc))', 'true'],
+  ['LO-9 Abandon wears the hunting bar\'s press', 'src/shell/windows/tally.js', '<span class="ht-acts"><label class="ht-keep">', '<span class="ht-tools"><label class="ht-keep">'],
+  ['LO-9 the Tally is as narrow as it was', 'src/data/shell-windows.js', 'width: 460, ironWidth: 560,', 'width: 460, ironWidth: 460,'],
+  ['LO-9 a task of five has ten marks', 'src/shell/windows/tally.js', '(iron && target < MARKS ? target : MARKS)', 'MARKS'],
 ];
 
 async function main() {

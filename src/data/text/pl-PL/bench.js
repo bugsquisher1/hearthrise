@@ -103,7 +103,7 @@ export const BENCH = {
   stop_note: 'Gotowe przedmioty zostają. Niewykorzystane składniki wracają do Magazynu.',
   stop_ask: 'Przerwać wytwarzanie: {item}?',
   day_hero: 'Pozostały czas pracy: {name}',
-  resets_in: 'Odnowi się za',
+  resets_in: 'Odnowienie za',
   goes_to_storage: 'Gotowe wyroby trafiają do Magazynu',
   trade_level: '{trade} {level}',
   tier_label: 'Stopień {tier} · {name}',

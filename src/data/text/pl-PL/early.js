@@ -19,7 +19,7 @@ export const EARLY = {
   way_healer: 'Kostur',
   does_healer: 'Przywraca zdrowie drużynie. Zużywa manę i runy.',
   way_ranger: 'Łuk i kusza',
-  does_ranger: 'Zadaje obrażenia z dystansu. Brązowe strzały są darmowe.',
+  does_ranger: 'Zadaje obrażenia z dystansu. Brązowe Strzały są darmowe.',
   way_mage: 'Różdżka i księga zaklęć',
   does_mage: 'Zadaje z dystansu obrażenia od ognia i mrozu. Zużywa manę i runy.',
   way_club: 'Maczuga',

@@ -601,6 +601,13 @@ async function runTests(M) {
     await cs._take(run('sess-10', 9), 'load');
     ok(M.REC.takeStarted(cs), 'the next hunt starting is told');
     ok(!M.REC.takeStarted(cs), 'and told once');
+    /* a party of the player's own four: three are off the screen as the hunt ends and the next one starts; a press on such a hero's card opened the
+       last hunt's report over the fight, once for each (hunting review 2026-12-23 H157) */
+    const off = sessionOn([], () => endedEnv(8));
+    await off._take(run('sess-9', 7), 'load');
+    ok(await off.load(), 'the ended envelope applied');
+    await off._take(run('sess-10', 9), 'load');
+    ok(!M.REC.takeFresh(off), 'a hero shown again in the next hunt opens no report of the last one');
   });
 
   /* A6 SUMMARY IN A HUNT IS THE HUNT ON NOW (UI audit 2026-11-18: pressed mid-hunt it showed the hunt before): the open session's card,
@@ -736,9 +743,9 @@ async function runTests(M) {
     eq(sell.lines, [{ item: 'rat_tail', qty: 31 }, { item: 'iron_ore', qty: 12 }], 'the sale names the plan\'s Sell stacks whole, and nothing else');
     eq(sell.words, 'Marked Sell: Rat Tail and Iron Ore', 'the sale says whose rule it is');
     eq(r.steps[0].ops, { gloves: 'leather_gloves', belt: 'bronze_belt' }, 'Equip is the plan\'s ONE delta');
-    /* the gloves' numbers are the gear formula's (src/data/gear-stats.generated.js: leather is Defense, Ranged and 0.2% critical chance), so a
+    /* the gloves' numbers are the gear formula's (src/data/gear-stats.generated.js: leather is Defense, Ranged and 0.2% Critical Chance), so a
        sword hero's first gain is the Defense */
-    eq(r.steps[0].words, 'Upgrade: Leather Gloves (+1 Medium armor) and Bronze Belt (+2 Heavy armor)', 'Equip says what goes on');
+    eq(r.steps[0].words, 'Upgrade: Leather Gloves (+1 Medium Armor) and Bronze Belt (+2 Heavy Armor)', 'Equip says what goes on');
     eq(r.steps[2].lines, [{ item: 'wolf_pelt', qty: 3 }], 'Deposit names the plan\'s Deposit stacks whole');
     eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
@@ -1147,7 +1154,7 @@ async function runTests(M) {
     /* a bare slot first, though dearer; a piece worse than the worn one, another style's, or past the purse is never named */
     /* at Level 12, where the Bronze Belt is one tier behind (23.8: past that a bare slot is a find) */
     const bare = buy({ equipment: noBelt, level: 12, shop: shop(['ironbound_shield', 200], ['bronze_belt', 250]) });
-    eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Heavy armor, +12 health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
+    eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Heavy Armor, +12 Health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
     /* A TANK'S SHIELD BEHIND ITS LEVEL IS A FIND (12-targets 22.9; QA pass 13: Practice Shield to Level 38, no shield ever suggested): the best it may wear and where
        it drops; none past the worn one's tier */
     const kept = { ...tank, shield: 'coppercap_shield' }, off = buy({ shop: shop() });
@@ -1183,7 +1190,7 @@ async function runTests(M) {
     /* the Shop's Bronze Belt moves a worn Leather Belt to the chosen weight, and the line says what the move gives up beside what it adds; a worn
        Studded Leather Belt (tier 2) is never moved to it (a lower tier) */
     const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, level: 12, shop: shop(['bronze_belt', 220]) });
-    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Heavy armor, +12 health, −1 Medium armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
+    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Heavy Armor, +12 Health, −1 Medium Armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
     eq(buy({ equipment: { ...dressed, belt: 'studded_belt' }, shop: shop(['bronze_belt', 220]) }).kind, 'find', 'never a lower tier');
     eq(buy({ equipment: { ...dressed, shield: 'coppercap_shield' }, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
     /* the dummy's next skill, a house to hold it, nobody on it */
@@ -1719,6 +1726,7 @@ async function load(base) {
 }
 
 const MUTANTS = [
+  { test: 'A5', file: 'src/hunt-view/summary-recorder.js', from: 'if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;', to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: '{ if (!seenCard(cs, s.id)) a.fresh = s.id; return; }' },

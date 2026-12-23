@@ -9,7 +9,7 @@ export const BENCH = {
   amount: 'Quantidade',
   amount_any: 'Qualquer quantidade',
   amount_lots: 'Feito em lotes de {lot}',
-  amount_max: 'Máx',
+  amount_max: 'Máx.',
   amount_down: 'Menos',
   amount_up: 'Mais',
   takes: 'Duração',

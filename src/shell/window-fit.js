@@ -76,7 +76,8 @@ export function dockedHeight(w) {
  *  bar's Setup, Target and stance; Tyler 10-25: "Not having it there is dangerous for the player"). In a hunt no window rises over
  *  the bar, and a docked window whose column crosses a top bar (`hunt.tops`, the rows marked keepClear) starts one gap below it.
  *  A training (`hunt.calm`) keeps them clear of the top bar and lets them rise as in town: Work's order was cut in half at 1366x768 (town review T109).
- *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not; an L window covers it (iron-hud.css). */
+ *  `floor`: the navigation dock under ?ui=iron (iron-dock.js), which no S or M window lies over, risen or not, while its page fits or scrolls there (`spillOf`);
+ *  an L window covers it (iron-hud.css). */
 export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = []) {
   for (const w of layer.querySelectorAll('.hs-win:not(.is-floating):not(.is-modal)')) {
     if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);
@@ -100,14 +101,18 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     const least = dockAt === null || foot === null ? dockAt ?? foot : Math.min(dockAt, foot);
     const v = over ? (least === null ? '' : least + 'px') : cap === null ? '' : cap + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
-    dockedCap.set(w, { cap: v ? parseFloat(v) : null, over });
-    w.removeAttribute('data-hs-over-dock');
+    /* a page that neither scrolls nor folds shorter hung out of its frame over the dock (the bag beside Storage at 1366 x 641, town review T138): it takes
+       what it lacks, down to the World's foot, and the dock waits as it does under a popup */
+    const past = dockAt !== null ? spillOf(w) : 0;
+    if (past) w.style.maxHeight = Math.min(least + past, layer.clientHeight - gap - at.top) + 'px';
+    dockedCap.set(w, { cap: w.style.maxHeight ? parseFloat(w.style.maxHeight) : null, over });
+    if (past) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');
     if (over) w.setAttribute('data-hs-over', String(cap)); else w.removeAttribute('data-hs-over');
     if (w.classList.contains('is-centred')) midway(w, over ? least : cap, layer.clientHeight - gap - at.top, over ? null : dockCap(at, crest, gap));
     trimEnds(w);
   }
-  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor, bars, !!hunt);
-  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) { liftModal(w, layer, bars, gap, hunt ? hunt.tops : []); overDock(w, floor); } trimEnds(w); }
+  for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor, bars, hunt);
+  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) { liftModal(w, layer, bars, gap, hunt ? hunt.tops : [], hunt ? hunt.corner : []); overDock(w, floor); } trimEnds(w); }
 }
 
 
@@ -134,12 +139,12 @@ const GIVES_PX = 48;
  *  that never shrink) still stands there, else the `whole` room under the hunt's bar. Its left column asks for no more than this (windows/hunt-summary-iron.js
  *  growLeft): asking past it drew a second scrollbar down the window's edge to nothing (hunting review 2026-12-23 H146). Pure. */
 export const roomFor = (h, above, whole, least = 0) => (h > above && h <= above + GIVES_PX && least <= above ? above : whole);
-function liftModal(w, layer, bars, gap, tops = []) {
+function liftModal(w, layer, bars, gap, tops = [], corner = []) {
   const r = w.classList.contains('is-size-r'), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity);
   if (w.style.maxHeight) w.style.maxHeight = '';
   let h = w.offsetHeight, over = false, up = 0;
   const wide = w.offsetWidth, left = w.classList.contains('is-aside') ? gap : (layer.clientWidth - wide) / 2;
-  if (w.classList.contains('is-moved')) up = Math.max(0, Math.min(w.offsetTop - topEdge(true), w.offsetTop + h - (whole - gap)));
+  if (w.classList.contains('is-moved')) up = Math.min(w.offsetTop - underCorner(w.offsetLeft, wide, corner, gap), Math.max(0, w.offsetTop + h - (whole - gap)));
   else {
     const hangs = w.ownerDocument.defaultView.getComputedStyle(w).transform !== 'none';
     const head = hangs ? Math.max(0, ...tops.filter((q) => q.height > 0 && q.left < left + wide && left < q.left + q.width).map((q) => q.top + q.height)) : 0;
@@ -209,19 +214,19 @@ export function needed(w) {
    and so does the dock where the window lies across it (iron-hud.css). One that opens where the player left it is judged as the dock would judge it. */
 const dockedCap = new WeakMap(), heldAt = new WeakMap();
 const RISES = ['is-rise', 'is-size-l', 'is-size-r'];
-function holdInside(w, layer, gap, floor = [], bars = [], hunt = false) {
-  const iron = ironRoot(w), whole = layer.clientHeight - gap;
+function holdInside(w, layer, gap, floor = [], bars = [], hunt = null) {
+  const iron = ironRoot(w), whole = layer.clientHeight - gap, edge = iron && hunt ? underCorner(w.offsetLeft, w.offsetWidth, hunt.corner, gap) : topEdge(iron);
   let room = footRoom(w.offsetLeft, w.offsetWidth, layer.clientHeight, floor, gap);
   if (iron && !w.classList.contains('is-sized')) {
     const bar = Math.min(...bars.map((q) => q.top), Infinity) - 2 * gap, was = dockedCap.get(w);
     const over = !hunt && Number.isFinite(bar) && (was ? was.over : overBar(bar + gap, needed(w), RISES.some((c) => w.classList.contains(c))));
     if (over) room = whole;
-    const v = floatCap(over ? null : was && was.over ? undefined : was && was.cap, room - topEdge(true), bar) + 'px';
+    const v = floatCap(over ? null : was && was.over ? undefined : was && was.cap, room - edge, bar) + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
     if (over) w.setAttribute('data-hs-over', String(bar)); else w.removeAttribute('data-hs-over');
   }
   const was = iron ? heldAt.get(w) : null, same = !!was && was.top === w.style.top;
-  const at = heldTop(same ? was.put : w.offsetTop, w.offsetHeight, room, topEdge(iron));
+  const at = heldTop(same ? was.put : w.offsetTop, w.offsetHeight, room, edge);
   if (at.top !== at.put || same) { const v = at.top + 'px'; if (w.style.top !== v) w.style.top = v; }
   if (at.top !== at.put) heldAt.set(w, { put: at.put, top: w.style.top }); else heldAt.delete(w);
   if (iron) overDock(w, floor); else w.removeAttribute('data-hs-over-dock');
@@ -229,7 +234,17 @@ function holdInside(w, layer, gap, floor = [], bars = [], hunt = false) {
 }
 
 /** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first and never over `edge`. Pure. */
-export const heldTop = (put, height, room, edge = 0) => ({ put, top: put + height > room ? Math.max(edge, room - height) : put });
+export const heldTop = (put, height, room, edge = 0) => ({ put, top: Math.max(edge, put + height > room ? room - height : put) });
+
+/** The highest a window the player moved may stand in a hunt, `width` px wide at `left`: one gap under Tasks, Heroes and the gold (`corner`) where its column
+ *  crosses them, for they are drawn over it and lay on its Help and X (hunting review 2026-12-23 H155). Pure. */
+export const underCorner = (left, width, corner, gap) => Math.max(topEdge(true), ...(corner || []).filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => Math.round(q.top + q.height + gap)));
+
+/** The px of its page that a window's body cuts or lets hang out: 0 where they fit, or where the body scrolls. */
+function spillOf(w) {
+  const b = w.querySelector(':scope > .hs-win-body'), px = b ? b.scrollHeight - b.clientHeight : 0;
+  return px > CUT_MIN_PX && w.ownerDocument.defaultView.getComputedStyle(b).overflowY !== 'auto' ? px : 0;
+}
 
 /* A window over the action bar that also lies across the dock says so: the dock and what stands on it wait (iron-hud.css). So does a popup wherever
    it stands: nothing holds one above the dock, and the report dragged to the right had Hunt Again under Town, Social and Menu (review 2026-12-23

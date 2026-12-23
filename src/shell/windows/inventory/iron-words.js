@@ -46,11 +46,22 @@ export const IRON_WORDS = Object.freeze({
 export const ironOn = () => typeof document !== 'undefined' && uiIron(document);
 export const tw = (key, vars) => t((ironOn() && IRON_WORDS[key]) || key, vars);
 
+/** The saved loadout a gear change goes into, by name: the one in use takes whatever its hero wears (1074-setup-pieces.sql). '' with none saved, or while
+    a hunt plays another's bar. */
+export function kitInUse(cs) {
+  const set = settingsOf(cs), kit = set && (presetsOf(cs) || []).find((p) => p.preset === set.preset && p.wearing !== false);
+  return kit ? kit.name : '';
+}
+/** ...and said once a piece is on or off. */
+export const keptWords = (cs) => { const name = kitInUse(cs); return name ? t('bag.iv_kit_gear', { name }) : ''; };
+
 /** What a press of Equip changed about how the hero fights, or null with the same role (bag-model.js styleWords). The loadout in use follows the worn gear,
-    so it is named with its new role (town review T104: a loadout saved with a club became the shield's, unsaid). `eq`: the worn set, `ops`: the delta. */
+    so it is named with its new role (town review T104: a loadout saved with a club became the shield's, unsaid), and named too when the role stays
+    (B2: a tank's set was lost to the staff put on after it was saved). `eq`: the worn set, `ops`: the delta, one piece taken off included. */
 export function equipWords(cs, eq, ops) {
-  const said = styleWords(eq, ops), set = said && ironOn() ? settingsOf(cs) : null;
+  const said = styleWords(eq, ops), set = ironOn() ? settingsOf(cs) : null;
   if (!set) return said;
-  const kit = (presetsOf(cs) || []).find((p) => p.preset === set.preset && p.wearing !== false);
-  return t(kit ? 'bag.iv_kit_now' : 'bag.iv_role_now', { name: kit ? kit.name : '', role: roleName(roleOfSet({ ...eq, ...ops })), loaded: ops.ammo ? t('shell.loaded', { item: itemName(ops.ammo) }) : '' });
+  if (!said) return keptWords(cs) || null;
+  const name = kitInUse(cs);
+  return t(name ? 'bag.iv_kit_now' : 'bag.iv_role_now', { name, role: roleName(roleOfSet({ ...eq, ...ops })), loaded: ops.ammo ? t('shell.loaded', { item: itemName(ops.ammo) }) : '' });
 }

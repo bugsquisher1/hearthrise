@@ -2274,27 +2274,35 @@ async function rules(M) {
   });
   /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Nobody went in. Bram is
      still hunting in Training Yard"): the leader's Start sends the training seat home first (hr_hunt_leave), waits until the server
-     says it is home, then starts the party; a hero on a real hunt is not sent home by it. */
+     says it is home, then starts the party; a hero on a real hunt is not sent home by it. The server is asked first: with another seat that
+     cannot go (a full bag, played 2026-12-23) the training, paid by the hour, goes on and that seat alone is named. */
   await t('START-YARD', async () => {
     const PID = '22222222-3333-4444-5555-777777777777';
     const party = (self) => ({ id: PID, self_seat: self, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Bram' }] });
-    let yard = { session_id: 'sy', hunt_id: 'training_yard_melee', ended: false };
+    let yard = { session_id: 'sy', hunt_id: 'training_yard_melee', ended: false }, full = true;
     const bySlot = { 0: env(7, { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 }, party: party(0) }), 1: env(3, { name: 'Bram', party: party(1), hunt: yard }) };
     const calls = [];
     const srv = fakeServer(bySlot);
     const rpc0 = srv.rpc;
     srv.rpc = async (name, args) => {
       if (name === 'hr_hunt_leave') { calls.push(name + ':' + args.p_slot); yard = Object.assign({}, yard, { ended: true }); bySlot[1] = env(4, { name: 'Bram', party: party(1), hunt: yard }); return { ok: true, status: 200, closed: false, body: Object.assign({ ok: true }, bySlot[1]) }; }
-      if (name === 'hr_hunt_party_start') { calls.push(name); return { ok: true, status: 200, closed: false, body: { ok: true, entered: 2 } }; }
+      if (name === 'hr_hunt_party_start') {
+        calls.push(name);
+        const seats = [...(full ? [{ seat: 0, name: 'Ada', error: 'bag_full' }] : []), ...(yard.ended ? [] : [{ seat: 1, name: 'Bram', error: 'hunt_open', hunt: yard.hunt_id }])];
+        return { ok: true, status: 200, closed: false, body: seats.length ? { ok: false, error: 'not_ready', seats } : { ok: true, entered: 2 } };
+      }
       return rpc0(name, args);
     };
     const acc = mkAccount(srv);
     await acc.roster();
     for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
     if (PH.partyOutOf(acc, acc.character(0))) return 'a training seat counts as out hunting: ' + JSON.stringify(PH.partyOutOf(acc, acc.character(0)).own.map((o) => o.slot));
+    const no = await PI.startPartyHunt(acc, acc.character(0), 'millrace_sewer');
+    if (no.ok || calls.join() !== 'hr_hunt_party_start' || no.seats.map((s) => s.name + ' ' + s.error).join() !== 'Ada bag_full') return 'a Start that cannot go ends the training: ' + calls.join() + ' ' + JSON.stringify(no);
+    full = false; calls.length = 0;
     const r = await PI.startPartyHunt(acc, acc.character(0), 'millrace_sewer');
     if (!r.ok) return 'the Start answered ' + JSON.stringify(r);
-    return calls.join() === 'hr_hunt_leave:1,hr_hunt_party_start' || 'the Start sent ' + calls.join() + ' (want the yard left first, then the Start)';
+    return calls.join() === 'hr_hunt_party_start,hr_hunt_leave:1,hr_hunt_party_start' || 'the Start sent ' + calls.join() + ' (want the server asked, the yard left, then the Start)';
   });
   /* VIEW-3 (perf audit 10-23, Tyler: unviewed sessions off the live view; CLAUDE.md §6 "only the viewed character
      streams live; the others keep playing on the server"). Four heroes of one account in one party hunt, slot 0
@@ -3636,6 +3644,7 @@ async function viewRules(base) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const MUTANTS = [
+  ['START-YARD a Start that cannot go ends the training', 'src/session/party-intents.js', "if (b.error !== 'not_ready' || held.length) return", "if (b.error !== 'not_ready') return"],
   ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
   ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['a resting hero\'s stamina holds the last read (QA pass 10)', 'src/session/hunt-sections.js', 'shownMs: rests ? staminaStep(s.ms, now - at, false, s.max_ms) : s.ms', 'shownMs: s.ms'],

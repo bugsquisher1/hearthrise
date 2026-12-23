@@ -28,6 +28,10 @@
 .hw-tab:focus-visible, .hw-cat:focus-visible, .hw-mi:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hw-cap { display: flex; justify-content: space-between; gap: 8px; margin: 0 2px 8px; font-size: var(--t-micro); color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hw-cap:empty { display: none; }
+/* a fact as a label and its value, on one line with the values at the right (Farm's Soil, Havora's shows) */
+.hw-row { display: flex; justify-content: space-between; column-gap: 12px; margin: 0; padding: 2px 0; font-size: var(--t-small); }
+.hw-row > span { color: var(--ink-2); }
+.hw-row > b { color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 .hw-ico { width: 64px; height: 64px; display: grid; place-items: center; flex: none; }
 .hw-ico .hh-icon { width: var(--icon-2); height: var(--icon-2); }
 .hw-ico .hh-icon.is-glyph .hs-glyph { width: 32px; height: 32px; }
@@ -748,7 +752,7 @@
   .hw-room-row .hh-seg { padding: 0 6px; }
 }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
-.hw-hall-bars { margin-top: var(--gap); }
+.hw-hall-bars { margin-top: var(--gap); white-space: pre-line; }
 /* a ground's players and who hunts it share a line at every size, so its creatures stand in view over the foot */
 .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
 .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
@@ -1455,7 +1459,8 @@
 .hw-chest-n { font-family: var(--f-ui); font-weight: 400; letter-spacing: 0; color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
 .hw-estate { align-items: flex-start; padding: 6px 0; }
 .hw-estate-n { flex: none; width: 28px; padding-top: 1px; font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); color: var(--ink-3); text-align: center; }
-.hw-estate .hw-line-name small { white-space: normal; }
+/* a line's two facts stand on two lines: their text carries the break */
+.hw-estate .hw-line-name small, .hw-house .hs-note { white-space: pre-line; }
 .hw-estate > .hh-tool { display: none; flex: none; align-self: center; }
 .hw-estate > .hh-tool.is-on { display: inline-block; }
 .hw-estate.is-held .hw-line-name b { color: var(--ink-2); }
@@ -1586,15 +1591,16 @@
 .ht-get:empty { display: none; }
 .ht-foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--t-micro); color: var(--ink-3); }
 .ht-where { min-width: 0; }
-.ht-tools { display: flex; align-items: center; gap: 2px; flex: none; }
+.ht-acts { display: flex; align-items: center; gap: 2px; flex: none; }
 .ht-keep { display: flex; align-items: center; gap: 4px; padding: 0 6px; font-size: var(--t-micro); color: var(--ink-2); white-space: nowrap; }
-.ht-tools .hh-tool { min-height: 28px; padding: 0 8px; }
+.ht-acts .hh-tool { min-height: 28px; padding: 0 8px; }
 /* Her tally marks: ten strokes in two fives, each a tenth of the count; the fifth is the bar across the four. Cut = gold. */
 .ht-marks { display: flex; gap: 14px; height: 18px; align-items: center; }
 .ht-five { position: relative; display: flex; gap: 5px; height: 18px; padding: 0 1px; }
 .ht-five i { display: block; width: 3px; height: 18px; background: var(--bg-3); }
 .ht-five i:nth-child(5) { position: absolute; left: -4px; right: -4px; top: 7px; width: auto; height: 3px; transform: rotate(-22deg); }
 .ht-five i.is-cut { background: var(--gold); }
+.ht-five i[hidden] { display: none; }
 /* A done entry: the Hunts list's picked row (lifted, a gold bar at its left); the count turns gold. */
 .ht-entry.is-done { background: var(--fill-3); box-shadow: inset 4px 0 0 var(--gold); padding-left: 10px; }
 .ht-entry.is-done .ht-count b { color: var(--gold-2); }
@@ -1617,10 +1623,8 @@
 .ht-row-name { display: flex; flex-direction: column; min-width: 0; }
 .ht-row-name b { font-weight: 700; color: var(--ink); line-height: 1.2; }
 .ht-row-name small, .ht-pay small { font-size: var(--t-micro); color: var(--ink-2); line-height: 1.2; }
-/* each piece of a row's Level line unbroken, the line wrapping only at the dot between pieces, which goes with the break (QA phone 2026-12-11:
-   the whole line nowrap ran under the reward box at 922x423) */
-.ht-row-lvl { white-space: nowrap; }
-.ht-row-lvl .hh-sep { white-space: normal; }
+/* a row's Level line never runs under the reward box: too long for its column ("Poziom 5, około 1 h 30 min"), it breaks into two even lines */
+.ht-row-lvl { text-wrap: balance; }
 /* the ground on one line and its Level under it on EVERY row: a short ground's name pulled the Level up beside it, so rows read two ways */
 .ht-row-go, .ht-row-lvl { display: block; }
 .ht-row-name small > .ht-row-sep { display: none; }
@@ -1654,7 +1658,7 @@
   .ht-voice { font-size: var(--t-micro); }
   .ht-row { grid-template-columns: minmax(0, 1fr) 44px 88px auto; column-gap: 6px; }
   .ht-take { padding: 0 10px; }
-  .ht-tools .hh-tool, .ht-keep { min-height: 36px; }
+  .ht-acts .hh-tool, .ht-keep { min-height: 36px; }
   .ht-pick { padding-bottom: 4px; }
 }
 /* ── A monster's page (src/shell/windows/monster.js): a page of the encyclopedia, not a card grid. The creature on its ground

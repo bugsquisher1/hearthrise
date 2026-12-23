@@ -156,7 +156,7 @@ export const CREW = {
   note_saved: 'Zapisano notatkę.',
   note_removed: 'Usunięto notatkę.',
   invite_to_party: 'Zaproś do drużyny',
-  view_profile: 'Zobacz profil',
+  view_profile: 'Profil',
   party_full: 'Drużyna pełna',
   blocked_players: 'Zablokowani gracze',
   no_blocked: 'Brak zablokowanych graczy',

@@ -83,8 +83,10 @@ export function serve(s) {
       return list();
     },
     hr_action_set_options: (b) => {
-      const e = s.env, now = b.p_preset === e.hunt_settings.preset ? e.hunt_settings : setFor(b.p_preset), { slots, ...rules } = b.p_opts;
-      Object.assign(now, rules, { slots: Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, count: BAG[slots[i].action.id], ...slots[i] } : { empty: true })) });
+      const e = s.env, { slots, ...rules } = b.p_opts;   // one row: the settings project it for the one in use, the read answers it for any
+      for (const now of [b.p_preset === e.hunt_settings.preset ? e.hunt_settings : null, at(b.p_preset) ? setFor(b.p_preset) : null]) {
+        if (now) Object.assign(now, rules, { slots: Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, count: BAG[slots[i].action.id], ...slots[i] } : { empty: true })) });
+      }
       return { ok: true };
     },
     hr_hunt_restock: () => ({ ok: true }),

@@ -6596,6 +6596,12 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/action-iron.mjs
+      - name: Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/action-iron.mjs
+          node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
       # tests/book-iron.mjs
       - name: The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
         if: ${{ !cancelled() }}

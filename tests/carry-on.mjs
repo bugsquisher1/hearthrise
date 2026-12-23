@@ -1027,6 +1027,15 @@ async function dressArm(db, M) {
         await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 1, $2, 2)', [A, 'bronze_helm']);
         let r = await equipVia(db, A, 1, { helmet: 'bronze_helm' });
         if (!r || r.ok !== true) throw new Error('HARNESS: the partner\'s helm answered ' + JSON.stringify(r));
+        if (mode === 'loadout') {
+          /* the partner's first loadout wears the Bronze Helm, its second a Reinforced one: the plain helm in its bag is the first one's */
+          await db.query('update public.player_inventory set item_id = $2 where user_id = $1 and slot = 1 and item_id = $3', [A, 'bronze_helm_reinforced', 'bronze_helm']);
+          for (const [n, name] of [[0, 'Boss Nights'], [1, 'Cellar Rats']]) {
+            if (n) await equipVia(db, A, 1, { helmet: 'bronze_helm_reinforced' });
+            r = await as(db, A, 'select public.hr_hunt_preset_save(1, $1, $2, $3::uuid)', [n, name, idem()]);
+            if (!r || r.ok !== true) throw new Error('HARNESS: the partner\'s loadout ' + n + ' answered ' + JSON.stringify(r));
+          }
+        }
         for (const s of [0, 1]) {
           r = await as(db, A, `select public.hr_hunt_enter($1, $2, $3::jsonb, 0, null, $4::uuid)`, [s, CELLAR, JSON.stringify([{ item: FOOD, qty: 20 }]), idem()]);
           if (!r || r.ok !== true) throw new Error('HARNESS: hero ' + s + ' could not enter: ' + JSON.stringify(r));
@@ -1057,7 +1066,8 @@ async function dressArm(db, M) {
         const passed = Number(await one(db, `select count(*)::text from public.player_ledger where user_id = $1 and kind = 'bank' and item_id = 'bronze_helm'`, [A]));
         const wearSent = sent.filter(([n, a]) => n === 'hr-accrue' && a && a.verb === 'company_wear');
         const pressSent = sent.filter(([n]) => n === 'hr_carry_on');
-        return { worn, spare, passed, needs, seen, wearSent, pressSent, open: (await openOf(db, A)).length, said: S.carryLinesOf(S.carryPlanFor(ctx) || { heroes: [] }) };
+        const mate = await one(db, `select item_id from public.player_equipment where user_id = $1 and slot = 1 and equip_slot = 'helmet'`, [A]);
+        return { worn, mate, spare, passed, needs, seen, wearSent, pressSent, open: (await openOf(db, A)).length, said: S.carryLinesOf(S.carryPlanFor(ctx) || { heroes: [] }) };
       } finally { await db.query('rollback to savepoint co_dress'); }
     };
     for (const mode of ['viewed', 'closed']) {
@@ -1073,6 +1083,10 @@ async function dressArm(db, M) {
       if (!v.said.some((l) => /Equipped .*Bronze Platebody/.test(l.text))) bad.push('CO-DRESS ' + mode + ': the card does not say what went on: ' + JSON.stringify(v.said.map((l) => l.text)));
       if (mode === 'viewed' && v.needs.shown.some((r) => r.kind === 'gear_choice')) bad.push('CO-DRESS with the line on, Needs you still asks: ' + JSON.stringify(v.needs.shown));
     }
+    /* a piece a partner's saved loadout wears is no spare (played 2026-12-23: the leader's Iron Platebody went to another hero, and its loadout was refused
+       at every Start after): the ground's loadout is the first one, so the partner goes out in that very helm; the tank's own finds still go on */
+    const kept = await run('loadout');
+    if (kept.worn.helmet || kept.mate !== 'bronze_helm' || kept.spare || kept.passed || kept.worn.body !== 'bronze_platebody' || kept.open !== 2) bad.push('CO-DRESS a partner\'s loadout wears the Bronze Helm: the tank went out in ' + JSON.stringify(kept.worn) + ', the partner in ' + kept.mate + ' with ' + kept.spare + ' spare, ' + kept.passed + ' bank rows, ' + kept.open + ' hunts open');
     const off = await run('off');
     if (off.worn.body || off.worn.helmet || off.open !== 2 || off.wearSent.length) bad.push('CO-DRESS with the line off the tank went out in ' + JSON.stringify(off.worn) + ' after ' + off.wearSent.length + ' wear asks');
     if (!off.needs.shown.some((r) => r.kind === 'gear_choice' && /^1 hero has better gear in the bag\.$/.test(r.text))) bad.push('CO-DRESS with the line off Needs you reads ' + JSON.stringify(off.needs));
@@ -2202,13 +2216,15 @@ const MUTANTS = [
     find: '  perform public.hr_party_seat_into(v_target, p_uid, p_slot);', replace: "  return 'waits';" },
   { name: 'the ground\'s Setup is not read', arm: 'setup', want: /^CO-SETUP the (plan|press)/, fn: FN.plan,
     find: '    v_preset := coalesce(public.hr_ground_setup_of(p_uid, v_st.slot, v_hunt), 0);', replace: '    v_preset := 0;' },
+  { name: 'the Start hands over what a saved loadout wears', arm: 'dress', want: /^CO-DRESS a partner's loadout/, src: ['src/core/upgrade-pick.js',
+    "(left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);", '(left.get(slot).get(id) || 0);'] },
   { name: 'the server puts nothing on', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, fn: FN.wear,
     find: "    if v_kind = 'idle' and v_s.id is null then v_free := v_free || v_slot; end if;", replace: '    null;' },
   { name: 'the press dresses with the line off', arm: 'dress', want: /^CO-DRESS with the line off/, src: ['src/shell/carry-on.js',
     "const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot) : null);",
     "const wearFor = (ctx, plan) => plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot);"] },
   { name: 'nothing passes between heroes', arm: 'dress', want: /^CO-DRESS (viewed|closed): the (tank|spare)/, src: ['src/core/upgrade-pick.js',
-    '      const donor = own ? null : [...left].find(([s2, m]) => s2 !== slot && (m.get(id) || 0) > 0);', '      const donor = null;'] },
+    '      const donor = own ? null : [...left].find(([s2]) => s2 !== slot && spare(s2, id) > 0);', '      const donor = null;'] },
   { name: 'the server picks from the browser\'s view (an empty bag)', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, src: ['supabase/functions/hr-accrue/company-wear.js',
     '    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => h.env[k], h.slot) })));', "    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => (k === 'inventory' ? {} : h.env[k]), h.slot) })));"] },
   { name: '"If one falls" writes no box', arm: 'lines', want: /^CO-LINES all come home/, fn: 'public.hr_company_line_set(text,text,uuid)',

@@ -172,7 +172,7 @@
 :root[data-ui="iron"] .hi-rule.is-out > .hi-stock > b { color: var(--k-loss); }
 :root[data-ui="iron"] .hi-sup-msg { min-height: 18px; margin: 6px 0 0; font: 500 var(--t-small)/1.12 var(--f-ui); color: var(--k-warn); }
 :root[data-ui="iron"] .hi-sup-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 2px; }
-:root[data-ui="iron"] :is(.hi-ask, .ca-msg.is-ask) { font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-warn); }
+:root[data-ui="iron"] .hi-ask { font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-warn); }
 :root[data-ui="iron"] .hi-supwin:not(.is-changed) [data-hs-act="hi-sup-discard"], :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-rules { display: none; }
 :root[data-ui="iron"] .hi-ask { margin-left: auto; }
 /* Add Supply: a page in the rules' place, food and drink side by side, never shorter than the list it stands for */

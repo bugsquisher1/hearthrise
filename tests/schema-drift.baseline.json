@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "e64587713987af825955a71130cd45c2340dc0e440b24dea917c1a4cc925456e",
+ "digest": "3325c397f6b396a066354402eff998ed6e23c567a4ae7e133c6c9e53b60dec3b",
  "counts": {
   "relations": 470,
   "functions": 1322,
@@ -1448,13 +1448,13 @@
    "hr_settings_touch()",
    "hr_settle_first_noted(p_verb text, p_user uuid, p_slot integer)",
    "hr_settle_first_of(p_user uuid, p_slot integer)",
+   "hr_setup_arm(p_gear jsonb)",
    "hr_setup_fights_as(p_user uuid, p_slot integer, p_gear jsonb)",
    "hr_setup_gear_follow()",
    "hr_setup_gear_owner()",
    "hr_setup_gear_write(p_user uuid, p_slot integer)",
    "hr_setup_locked(p_user uuid, p_slot integer, p_preset integer)",
    "hr_setup_name(p_name text)",
-   "hr_setup_piece_follow()",
    "hr_setup_slots_view(p_user uuid, p_slot integer)",
    "hr_setups_of(p_user uuid, p_slot integer)",
    "hr_shard_of(p_user uuid)",
@@ -2731,6 +2731,8 @@
    "hunt_sessions :: hr_hunt_nudge_open",
    "hunt_sessions :: hr_hunt_setup_hold_preset",
    "hunt_sessions :: hr_life_hunt",
+   "hunt_sessions :: hr_setup_gear_close",
+   "hunt_sessions :: hr_setup_gear_open",
    "hunt_sessions :: hr_tower_run_end",
    "hunt_sessions :: hr_training_close_hours",
    "hunt_sessions :: hunt_sessions_carry_land",
@@ -2756,7 +2758,6 @@
    "player_action_sets :: hr_hunt_setup_hold_ins",
    "player_action_sets :: hr_hunt_setup_hold_upd",
    "player_equipment :: hr_party_nudge_gear",
-   "player_equipment :: hr_setup_gear_follow",
    "player_equipment :: hr_town_hp_whole",
    "player_hunt_active :: hr_setup_gear_owner",
    "player_inventory :: hr_key_ring_on_bag",
@@ -2813,7 +2814,6 @@
    "trait_pieces :: hr_piece_unchest",
    "trait_pieces :: hr_piece_unopened_found",
    "trait_pieces :: hr_piece_unopened_used",
-   "trait_pieces :: hr_setup_piece_follow",
    "world_finds :: hr_gm_wall"
   ],
   "constraints": [

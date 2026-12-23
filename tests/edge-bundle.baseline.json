@@ -1390,9 +1390,14 @@
         "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
       },
       {
-        "bytes": 4222538,
+        "bytes": 4220935,
         "on": "2026-12-23",
-        "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column"
+        "why": "a page's poll in a worker with no CPU left answers its hunt as it stands instead of simulating (o.poll, hunt-settle.js), so pages cannot get a worker stopped with other parties' saves in it; no new module"
+      },
+      {
+        "bytes": 4222267,
+        "on": "2026-12-23",
+        "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
       }
     ]
   }

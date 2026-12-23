@@ -20,6 +20,7 @@
 import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf, goldOf, bagOf } from '../session/item-sections.js';
+import { startGold } from '../session/job-quotes.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
@@ -80,7 +81,8 @@ export function nothingMadeWords(r) {
   if (!r) return '';
   const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
   if (n(r.attempts) || n(r.plain) || n(r.fine) || n(r.master) || n(r.xp)) return '';
-  return t(n(r.refunded) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
+  /* the fee is said back only when the server's settle paid one back (`fee_refund`, 1365): a free job had none (critic iron-play P1-7) */
+  return t(n(r.feeBack) ? 'work.job_last_none' : 'work.job_last_none_bare', { name: r.name });
 }
 
 /** Why this hero can't hunt, train or fuel the Great Hearth now: the job the server says it works. '' when it works none. */
@@ -191,17 +193,21 @@ export function holderOf(peers, cs, short) {
   return has.sort((a, b) => b.qty - a.qty || a.slot - b.slot)[0] || null;
 }
 
+/** A workstation at a tier: "Sturdy Forge" (1502-work-benches.sql). Pure. */
+export const benchName = (trade, tier) => t('work.bench_name', { tier: t('work.bench_tier_' + tier), bench: t('work.bench_' + trade) });
+
 /** Why a row is shut, in the server's own words and numbers ('' when its quote is open and the purse pays it). */
 export function shutWords(cs, r) {
   const q = r.quote;
   if (!q || q.ok) return '';
   if (q.error === 'rung_locked') return needsWords(r.trade, q.need ?? r.rLevel, q.level);
   if (q.error === 'band_locked') return bandWords(r.band, Object.keys(r.inputs || {}));
+  if (q.error === 'bench_locked' && q.need) return t('work.job_bench', { name: benchName(r.trade, q.need) });
   if (q.error === 'short_inputs') return t('work.job_short');
   /* work left, but under one try of this job (1109 need_ms): how much it needs and how much is left */
   if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return t('work.job_time_short', { need: hoursWords(q.needMs), left: hoursWords(q.leftMs) });
   if (q.error === 'work_cap') return t('work.job_day_used');
-  if (q.error === 'insufficient_gold' && q.fee !== null) return feeShort(cs, q.fee);
+  if (q.error === 'insufficient_gold' && startGold(q) !== null) return feeShort(cs, startGold(q));
   return t('work.job_shut');
 }
 
@@ -223,6 +229,7 @@ export function jobRefusal(r, cs) {
   if (r.error === 'busy') return t(Object.hasOwn(DOING, b.doing) ? DOING[b.doing] : 'work.block_busy');
   if (r.error === 'rung_locked' && Number.isInteger(b.need)) return needsWords(b.trade, b.need, b.level);
   if (r.error === 'band_locked') return bandWords(b.band);
+  if (r.error === 'bench_locked' && Number.isInteger(b.need)) return t('work.job_bench', { name: benchName(b.trade, b.need) });
   if (r.error === 'short_inputs' && typeof r.item === 'string') return t('work.job_short_item', { item: itemNameFor(r.item, 2) });
   return null;
 }

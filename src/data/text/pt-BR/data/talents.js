@@ -92,7 +92,7 @@ export const TALENTS = {
   'Deep Mending': 'Remédio Fundo',
   'Healing +#% on low-Health allies': 'Cura +#% em aliados com pouca vida',
   'Split Mending': 'Remédio Dividido',
-  '#% of the heal also lands on the next lowest-health ally': '#% da cura também vai para o próximo aliado com menos vida',
+  'Also heals the ally with the next lowest health for #% of the original heal': 'Também cura o segundo aliado com menos vida em #% da cura original',
   'Long Reach': 'Alcance Longo',
   'Greater Mend range +# tile': 'Alcance de Cura Maior: +# casa',
   'Thrifty Mending': 'Remédio Econômico',

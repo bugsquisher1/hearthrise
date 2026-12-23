@@ -224,7 +224,7 @@ const RESTORATION_NODES = [
   ...road(R, 'greater_mend', 'hearth',
     [opt('light_mending', 'Light Mending', 'Mana Cost −40% · Healing −25%', [mod('greater_mend', { manaPm: -400, outPm: -250 })]),
       opt('deep_mending', 'Deep Mending', 'Healing +40% on low-Health allies', [mod('greater_mend', { nearFallPm: 400 })]),
-      opt('split_mending', 'Split Mending', '30% of the heal also lands on the next lowest-health ally', [mod('greater_mend', { alsoPm: 300, alsoPick: 'lowest' })], true)],
+      opt('split_mending', 'Split Mending', 'Also heals the ally with the next lowest health for 30% of the original heal', [mod('greater_mend', { alsoPm: 300, alsoPick: 'lowest' })], true)],
     way('Long Reach', 'Greater Mend range +1 tile', [mod('greater_mend', { range: 1 })]),
     [opt('thrifty_mending', 'Thrifty Mending', 'Mana Refund 50% when healing low-Health allies', [mod('greater_mend', { manaBackNearPm: 500 })], true),
       opt('lingering_mending', 'Lingering Mending', 'Heals another 25% of the amount over 4s', [mod('greater_mend', { hotMs: 4000, hotPm: 250 })]),

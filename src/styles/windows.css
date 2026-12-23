@@ -308,6 +308,8 @@
 .hw-tip-stats { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; margin: 6px 0 0; }
 .hw-tip-stats dt { color: var(--ink-2); }
 .hw-tip-stats dd { margin: 0; font-weight: 700; color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.hw-tip-stats.is-under { margin-top: 0; }
+.hw-tip-stats > .is-name { grid-column: 1 / -1; font-family: var(--f-label); font-weight: 700; letter-spacing: .04em; color: var(--ink); }
 .hw-tip-cmp { margin: 6px 0 0; color: var(--ink-3); }
 .hw-tip-delta { margin: 0; padding: 0; list-style: none; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
 .hw-tip-delta .is-gain { color: var(--green); }

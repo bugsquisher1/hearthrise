@@ -17,10 +17,10 @@
 const row = (glyph, use, where, window) => Object.freeze({ glyph, use, where, window: window || null });
 
 export const SKILL_GUIDE = Object.freeze({
-  melee: row('uiSword', 'Melee blows land more often and hit harder', 'Deal damage with a sword, hatchets, a hammer or a club.'),
-  ranged: row('uiBow', 'Shots land more often and hit harder', 'Deal damage with a bow or crossbow.'),
-  magic: row('uiStaff', 'Spells land more often and hit harder', 'Spend mana on spells.'),
-  defense: row('uiShield', 'Monsters hit less often', 'Take blows in armor. A shield block counts double.'),
+  melee: row('uiSword', 'Melee accuracy and Maximum Hit', 'Damage with swords, hatchets, hammers and clubs'),
+  ranged: row('uiBow', 'Ranged accuracy and Maximum Hit', 'Damage with bows and crossbows'),
+  magic: row('uiStaff', 'Spell accuracy and Maximum Hit', 'Mana spent on spells'),
+  defense: row('uiShield', 'Chance to avoid hits', 'Hits taken in armor, counted double for a shield block'),
   /* the trades (src/data/trades.js TRADES that ship): every one is worked as jobs in the Work window */
   mining: row('uiPickaxe', 'Ore for Smithing and essence for Runecutting', 'Mine jobs in the Work window.'),
   woodcutting: row('uiAxe', 'Logs for Woodcrafting', 'Chop jobs in the Work window.'),

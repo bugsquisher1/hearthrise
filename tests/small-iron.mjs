@@ -21,7 +21,7 @@
 //   SM-8  the switch off: the live windows as they were, the new bodies, their sheet and their words never asked for
 //   SM-10 Blocked players in Settings opens Friends on its block list, in both interfaces
 // Exit: 0 green · 1 a rule failed · 2 harness error.
-// ci-step: in-page-22 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
+// ci-step: in-page-73 | The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
 // ci-run: node tests/small-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/small-iron/account.js src/shell/windows/small-iron/layout.js src/shell/windows/small-iron/report.js src/shell/windows/small-iron/share.js
@@ -446,7 +446,7 @@ const MUTANTS = [
   ['SM-6 a refused Copy leaves the code unselected', 'src/shell/windows/plan-share.js', 'if (!ok) { out.focus(); out.select(); }', ''],
   ['SM-9 the page\'s name lies over the window\'s', 'src/styles/iron.css', '.hs-win-crumb { display: none; }', '.hs-win-crumb { }'],
   ['SM-9 the account\'s two lists stand one over the other', 'src/styles/iron-small.css', '.is-facts { grid-template-columns: auto auto; ', '.is-facts { grid-template-columns: 1fr; '],
-  ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 112px'],
+  ['SM-9 the button is as narrow as its English word', 'src/styles/iron-small.css', 'minmax(0, 1fr) 132px', 'minmax(0, 1fr) 72px'],
   ['SM-10 Settings opens Friends where it was', 'src/shell/windows/settings.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab);', 'if (r && r.open && r.tab) ctx.show(r.open);'],
   ['SM-10 the new Settings opens Friends where it was', 'src/shell/windows/settings-iron.js', 'if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else ', ''],
   ['SM-10 Friends does not take the tab it was asked for', 'src/shell/windows/friends.js', 'if (want) { st.tab = want; st.pick = null; }', ''],

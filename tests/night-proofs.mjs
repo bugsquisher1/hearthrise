@@ -200,7 +200,7 @@ const MUTANTS = [
   ['NP-EDIT', 'a sidecar is nobody\'s', NP, 'file.startsWith(`${stem}.`) || ', ''],
   ['NP-EDIT', 'a name that only starts the same is the test\'s', NP, 'file.startsWith(`${stem}.`)', 'file.startsWith(stem)'],
   ['NP-EDIT', 'a folder\'s files are not its run-all\'s', NP, "(g.endsWith('/run-all.mjs') && ", '(false && '],
-  ['NP-SRC', 'the whole diff picks proofs, as before', GT, 'plan.selected = Object.fromEntries(editedGuards(files, guards, guardSources(ROOT)));', 'plan.selected = Object.fromEntries(selectGuards(files, { anchors: false }));'],
+  ['NP-SRC', 'the whole diff picks proofs, as before', GT, 'plan.selected = editedOnce(files, guards);', 'plan.selected = Object.fromEntries(selectGuards(files, { anchors: false }));'],
   ['NP-OPEN', 'the open list is not read', NP, 'if (!isProtected(guard, open)) return', 'if (false) return'],
   ['NP-OPEN', 'a test nobody listed is open', NP, 'isProtected = (guard, open = OPEN) => !Object.hasOwn(open, norm(guard))', "isProtected = (guard) => guard === 'tests/account-gold.mjs'"],
   ['NP-NIGHT', 'the night\'s plain runs run by day', NP, 'if (!proof && !Object.hasOwn(nights, key)) return', 'if (!proof) return'],

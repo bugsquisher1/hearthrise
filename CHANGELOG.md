@@ -5,6 +5,34 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.39 — 2026-12-23 (Training Without Limits)
+
+**New Levels for the first grounds.** The Sewer is now for Levels 5 to 9 (it was 5 to 19), Meadowbrook Thicket for 8 to 14 (it was 5 to 15) and Wickstead for 12 to 18 (it was 10 to 18). A hero above a ground's Levels earns less Level XP and gold there.
+
+**Long hunts on the first grounds.** A 12-hour hunt that starts in the Sewer at Level 7 earns about 10 to 15% less Level XP and gold than before. In Meadowbrook Thicket, a long hunt earns about 10% less Level XP and up to 20% less gold, and less again for a party above Level 14. Wickstead pays up to 10% more gold.
+
+**Training has no time limit.** A hero trains until you stop it or its gold is spent. A session used to end after 12 hours. A session spends at most half of the account's gold, or 12 hours of fees if that is more, and then stops. The Training Yard charges every hour, also while you are away: 2,300 gp at skill Level 20, and more at higher Levels. The home dummy has no fee.
+
+**Party order no longer costs a party.** A healer, Mage or bow hero now keeps the tank in sight and stays out of the crowd around it, whatever order the party was formed in. In tests on three grounds, the gap between the best and worst order of the same four fell from as much as 40% to between 2% and 13%.
+
+**Charwood.** Each kill pays 9% less Level XP. Parties now hold deeper steps there.
+
+**The whole party goes back to work.** When a party comes home because one hero ran out of stamina or hunting hours, every hero now goes back to its own town job. Before, only that hero did.
+
+**The first rename is free.** Each hero can be renamed once for free. A hero renamed before this update has already used it.
+
+**The Rat King.** He is shown as Level 10, and Call out the Rat King unlocks after 5 wins against him instead of 10.
+
+**Drowned Oath.** This Trait now works while any party member is below 65% Health. The limit was 60%.
+
+**Gray Wolves.** Tamsin's task asks for 18 Gray Wolves instead of 20 and pays the same gold. A task you already took still asks for 20.
+
+**Your own food and drink first.** Crafted food and drink in Storage is used before the Shop's. This starts with the next hunt a hero begins.
+
+**Sell Spare Gear keeps Tower and Catacombs gear.** Sell Spare Gear, Select Outgrown and Sell All no longer sell Burning Tower or Catacombs gear. It can still be sold one piece at a time.
+
+**Fixes.** Chat no longer goes silent until the page is reloaded: it reconnects by itself and shows the messages it missed. A boss's loot shows within a few seconds of his death. Live news resumes at once after a long drop. When the login server is down, the page says so instead of "You were signed out". A whisper you send also shows on your other tabs and devices. A device whose clock is wrong can now sign in and stay signed in.
+
 ## v0.3.38 — 2026-12-23 (Steady and Bold)
 
 **Stronger default fight settings.** Heroes start with better action bars and fighting styles. On them, a party with a Mage levels about 23% faster and a party without one about 13% faster. To use them on a hero you set up yourself, open Hunt prep (P), pick the setup, press Basic setup, then press Save. This replaces the whole action bar and the fighting style. A hero on its own settings plays as before.

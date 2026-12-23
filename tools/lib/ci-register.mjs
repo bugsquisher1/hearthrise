@@ -9,7 +9,7 @@
 //     // ci-run: <command>
 //     // ci-run: <command>            (one line per command, in order; a file may hold several ci-step blocks)
 //
-// `node tests/ci-shape.mjs --write` writes every such step into one region at the end of its job:
+// `node tests/ci-shape.mjs --write` writes every such step into one region at the end of its job, above the uploads that end it:
 //
 //       # ── SELF-REGISTERED GUARDS … ──
 //       # tests/x.mjs
@@ -98,6 +98,18 @@ export function stripRegions(text) {
   return out.join('\n');
 }
 
+/* The last line of the job's steps above the uploads that end it: they save what the region's guards leave, so the region goes before them
+   (CI-SHAPE-19). `last` is the job's last line. */
+function aboveUploads(ls, head, last) {
+  for (;;) {
+    let from = last;
+    while (from > head && !/^ {6}- /.test(ls[from])) from--;
+    if (from === head || !ls.slice(from, last + 1).some((l) => /^ {6}(?:- | {2})uses: actions\/upload-artifact@/.test(l))) return last;
+    last = from - 1;
+    while (last > head && !/^ {4,}\S/.test(ls[last])) last--;
+  }
+}
+
 /**
  * The workflow as the headers write it: { text, problems: [{ message }] }. `text` is LF; the caller keeps the file's own
  * line ends. A header whose job is not in the file is a problem and generates nothing.
@@ -126,6 +138,7 @@ export function generate(workflowText, steps) {
     const stop = k + 1 < heads.length ? heads[k + 1].at : end;
     let last = stop - 1;
     while (last > heads[k].at && !/^ {4,}\S/.test(ls[last])) last--;
+    last = aboveUploads(ls, heads[k].at, last);
     ls.splice(last + 1, 0, '', REGION_OPEN, ...mine.flatMap(render), REGION_CLOSE);
   }
   return { text: ls.join('\n'), problems };

@@ -429,7 +429,7 @@ const ARMS = {
     const costOf = (acc, slot, each, none) => { const cs = acc.character(slot), hunt = advisedHunt(cs), gold = hunt && cs.read('gold_estimate').grounds[hunt].gold;
       if (none) return hunt ? 'CONTROL: a company with a Level 1 reads ' + hunt : '';   // (this replay plays the Cellar off the scale: nothing measured, nothing said)
       if (!(gold > 0)) p.push('CONTROL: the server sent ' + NAMES[slot] + ' no pay: ' + JSON.stringify(cs.read('gold_estimate')));
-      return 'That\'s about ' + Math.max(1, Math.round(each / gold)) + 'h of hunting pay in ' + (hunt && HUNT_INDEX[hunt].name) + '.'; };
+      return 'Equal to about ' + Math.max(1, Math.round(each / gold)) + 'h of hunting profit in ' + (hunt && HUNT_INDEX[hunt].name) + '.'; };
     const p1 = await price(db, 1), p2 = await price(db, 2);
     const { gold: g } = await imp('src/render/format.js');
     await company(db, M, { third: true });

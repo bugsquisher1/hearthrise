@@ -4,10 +4,17 @@
 //
 //   node tests/roads-window.mjs            the rules
 //   node tests/roads-window.mjs --mutate   every planted defect must turn a NAMED rule red (--only RW-n: the mutants that want rule n)
+//   ...--mutate --shard=K/N                every Nth mutant from the Kth. smoke.yml runs three: 63 mutants at a minute each held in-page-23
+//                                          for 67 min of the night (51234447550), 21 of them take about 23
 //
 // ci-step: in-page-23 | Roads window - the Talents map zooms Country Road Node, previews a route with its cost and spends only from the server's state
 // ci-run: node tests/roads-window.mjs
-// ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate
+// ci-step: in-page-64 | Roads window, mutants shard 1 of 3 (play.html)
+// ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=1/3
+// ci-step: in-page-65 | Roads window, mutants shard 2 of 3 (play.html)
+// ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=2/3
+// ci-step: in-page-66 | Roads window, mutants shard 3 of 3 (play.html)
+// ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=3/3
 //
 // mutant-anchors: src/shell/launcher.js src/shell/windows/character/index.js src/shell/windows/character/talents-door.js src/shell/windows/character/talents.js src/shell/windows/talents/index.js src/shell/windows/talents/card.js src/shell/windows/talents/map.js src/shell/windows/talents/camera.js src/session/talent-sections.js src/shell/windows/talents/road-plan.js src/shell/windows/talents/find.js src/core/talent-route.js src/styles/roads.css src/session/company-sections.js
 //
@@ -1060,13 +1067,19 @@ const MUTANTS = [
 
 async function main() {
   if (process.argv.includes('--mutate')) {
+    const sh = process.argv.find((x) => x.startsWith('--shard')), sm = sh && /^--shard=(\d+)\/(\d+)$/.exec(sh);
+    const shard = sm && +sm[1] >= 1 && +sm[1] <= +sm[2] ? [+sm[1], +sm[2]] : null;
+    if (sh && !shard) { console.error('  HARNESS: bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(2); }
     const control = await cleanControl(async () => [...pure(), ...await checks()]);
     console.log(control.line);
     if (control.code) process.exit(control.code);
     const counts = { caught: 0, escaped: 0, harness: 0 };
     /* --only <rule>: the mutants whose wanted rule names it (a lane proves its own rules; the sweep runs every one) */
     const at = process.argv.indexOf('--only'), only = at > 0 ? process.argv[at + 1] : null;
-    const run = only ? MUTANTS.filter((m) => m.want.test(only)) : MUTANTS;
+    const picked = only ? MUTANTS.filter((m) => m.want.test(only)) : MUTANTS;
+    /* --shard=K/N, as tests/boss-call-window.mjs reads it (N shards hold every mutant once). Malformed: exit 2, before a browser opens */
+    const run = shard ? picked.filter((_, i) => i % shard[1] === shard[0] - 1) : picked;
+    if (shard) console.log('  shard ' + shard.join('/') + ': ' + run.length + ' of ' + picked.length + ' mutants');
     for (const m of run) {
       const src = await readFile(join(ROOT, m.file), 'utf8');
       if (src.split(m.from).length !== 2) { console.log('  ✗ ' + m.name + ' — HARNESS, not a catch: its anchor is not in ' + m.file + ' exactly once'); counts.harness++; continue; }
@@ -1075,7 +1088,7 @@ async function main() {
       if (v.kind === 'caught' && !m.want.test(v.rule)) { counts.escaped++; console.log('  ✗ ' + m.name + ' — caught by ' + v.rule + ', not ' + m.want); continue; }
       console.log(report(m.name, v, counts));
     }
-    console.log('roads-window --mutate' + (only ? ' --only ' + only : '') + ': ' + counts.caught + '/' + run.length + ' caught');
+    console.log('roads-window --mutate' + (only ? ' --only ' + only : '') + (shard ? ' --shard=' + shard.join('/') : '') + ': ' + counts.caught + '/' + run.length + ' caught');
     process.exit(exitOf(counts));
   }
   const fails = [...pure(), ...await checks()];

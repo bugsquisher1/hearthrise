@@ -3,10 +3,13 @@
 //
 //   node tools/release-proven.mjs             smoke.yml's first job (release-proven): proven=true|false to $GITHUB_OUTPUT. A push to
 //                                             main its release run proved, or a push of prose and apply notes over a proven
-//                                             commit (records=true: --records judges the notes), skips the matrix; the nightly, a dispatch off release/** and an unproved main push first wait for
-//                                             the release runs in flight. Anywhere but GitHub it says why nothing is skipped, exit 0.
+//                                             commit (records=true: --records judges the notes), skips the matrix. Otherwise idle=|a|b|
+//                                             names the jobs with nothing to run on this commit (tools/lib/idle-jobs.mjs). The nightly, a
+//                                             dispatch off release/** and an unproved main push first wait for the release runs in
+//                                             flight. Anywhere but GitHub it says why nothing is skipped, exit 0.
 //   node tools/release-proven.mjs --records   the record checks an apply's notes need (RECORD_CHECKS), in smoke.yml's first job
-//   node tools/release-proven.mjs --gate      smoke.yml's last job (gate): one verdict on every job's result (NEEDS = toJSON(needs))
+//   node tools/release-proven.mjs --gate      smoke.yml's last job (gate): one verdict on every job's result (NEEDS = toJSON(needs)). A job
+//                                             skipped for having nothing to run is green only when this job works that out again itself
 //   node tools/release-proven.mjs --deploy    pages.yml's first job (proof): exit 1 unless the commit is proven (tools/lib/release-proof.mjs)
 //   node tools/release-proven.mjs --selftest  every decision on planted runs, events and files; each rule dropped in turn is caught
 //
@@ -40,6 +43,9 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../tests/_is-main.mjs';
+import { parseWorkflow } from '../tests/run-ci-local.mjs';
+import { REAL, decide as decideCommand, decideMode, planOf } from './mutant-gate.mjs';
+import { idleJobs, makePin, pinnedIo, readPin } from './lib/idle-jobs.mjs';
 import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader } from './lib/ci-history.mjs';
 import {
   GATE_JOB, PROOF_JOB, JOB_IFS, jobClass, expected, gateVerdict, deployVerdict, planDocsOnly, releasesInFlight, yields,
@@ -380,12 +386,38 @@ async function served() {
   return servedBy(PUBLISH);
 }
 
+/* ── the jobs with nothing to run (tools/lib/idle-jobs.mjs) ── */
+/* No read of GitHub starts after this: an outage, and every job runs (the gate: red, re-run it). One read may still take its 90 s, so the
+   gate's timeout-minutes is this, 90 s and its setup. On this repository both ends took 20 s (2026-12-23). */
+const IDLE_MAX_MS = 150000;
+/** Which jobs have nothing to run in this run, as GitHub and main stood at `pin`: idleJobs' answer. Both the first job and the gate ask it. */
+export function idleAt(env, pin, text, { io = REAL, now = Date.now } = {}) {
+  const at = pinnedIo(io, readPin(pin), { now, until: now() + IDLE_MAX_MS });
+  return idleJobs({ text, jobs: parseWorkflow(text), planOf: (job) => planOf(env, job, at), decide: decideCommand });
+}
+/** The first job's answer: { list: '|a|b|' or '', pin, lines }. A full sweep, a pull request or anything that throws names no job. */
+export function idleNow(env, text, o = {}) {
+  const { io = REAL, now = Date.now } = o;
+  const none = (why) => ({ list: '', pin: '', lines: [`no job is skipped for having nothing to run: ${why}`] });
+  if (env.GITHUB_ACTIONS !== 'true') return none('not a GitHub Actions run');
+  const mode = decideMode(env);
+  if (mode.full) return none(mode.why);
+  try {
+    const main = io.git(['ls-remote', 'origin', 'refs/heads/main']).split(/\s/)[0];
+    const pin = makePin(now(), main);
+    const { idle, busy } = idleAt(env, pin, text, o);
+    return { list: idle.size ? `|${[...idle.keys()].join('|')}|` : '', pin,
+      lines: [`${idle.size} job(s) have nothing to run on this commit and are skipped`, ...[...idle].map(([j, why]) => `  skipped ${j}: ${why}`), ...[...busy].map(([j, why]) => `  runs    ${j}: ${why}`)] };
+  } catch (e) { return none(String(e.message || e).split('\n')[0]); }
+}
+const workflowText = () => readFileSync(join(ROOT, '.github', 'workflows', 'smoke.yml'), 'utf8');
+
 function gate(env) {
   if (env.GITHUB_ACTIONS !== 'true') { console.log('gate: not a GitHub Actions run; it judges a run\'s job results on GitHub only'); return 0; }
   let needs = null;
   try { needs = JSON.parse(env.NEEDS || ''); } catch { /* judged below as no needs */ }
-  const text = readFileSync(join(ROOT, '.github', 'workflows', 'smoke.yml'), 'utf8');
-  const v = gateVerdict({ needs, text, event: env.GITHUB_EVENT_NAME });
+  const text = workflowText();
+  const v = gateVerdict({ needs, text, event: env.GITHUB_EVENT_NAME, confirm: (pin) => idleAt(env, pin, text) });
   const n = needs && typeof needs === 'object' ? Object.keys(needs).length : 0;
   if (v.ok) { console.log(`gate: GREEN, ${n} job(s) ended as smoke.yml says they must on a ${env.GITHUB_EVENT_NAME} run`); out(env, `gate: GREEN (${n} jobs)`); return 0; }
   for (const p of v.problems) console.log(`::error title=gate::${p}`);
@@ -414,8 +446,10 @@ async function main(argv) {
     ? plan(env, { get: githubReader(env), served: await served(), log: (l) => console.log(l) })
     : plan(env);
   console.log(`release-proven: ${d.why}`);
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\n`);
-  out(env, `release-proven: ${d.why}`);
+  const idle = d.proven ? { list: '', pin: '', lines: [] } : idleNow(env, workflowText());
+  for (const l of idle.lines) console.log(`release-proven: ${l}`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\nidle=${idle.list}\nidle_pin=${idle.pin}\n`);
+  out(env, [`release-proven: ${d.why}`, ...idle.lines.slice(0, 1)].join('\n\n'));
   return 0;
 }
 

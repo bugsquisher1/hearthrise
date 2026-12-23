@@ -197,7 +197,7 @@ const hero = (slot, o = {}) => {
   const some = nextOf(two, of({ 0: hero(0, { reason: 'stamina', ms: 0 }), 1: hero(1, { reason: 'stamina', ms: 6 * H }) }));
   check('RC-8', !!some && !some.rest && some.text === '1 of 2 heroes have stamina to hunt.', 'some of each (' + JSON.stringify(some) + ')');
   const hunting = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }));
-  check('RC-8', !!hunting && hunting.text === 'Nothing needs you yet. There\'s stamina for another 3h of hunting.', 'still hunting (' + JSON.stringify(hunting) + ')');
+  check('RC-8', !!hunting && hunting.text === 'Stamina Remaining: 3h', 'still hunting (' + JSON.stringify(hunting) + ')');
   /* played 2026-12-23: "Nothing needs you yet" over "4 heroes are hunting with better gear in their bags", folded under Details */
   const NEED = 'Two heroes are hunting with better gear in their bags.', withNeed = nextOf(two, of({ 0: hero(0, { ms: 5 * H }), 1: hero(1, { ms: 3 * H }) }), [], NEED);
   check('RC-8', !!withNeed && withNeed.text === NEED + ' There\'s stamina for another 3h of hunting.', 'still hunting, and a row of Needs You stands: it is said first (' + JSON.stringify(withNeed) + ')');
@@ -207,7 +207,7 @@ const hero = (slot, o = {}) => {
     return Object.assign({}, h, { read: (k) => sec[k] || h.read(k) }); });
   const up = climb(0, 10), go = leadOf(null, false, up);
   check('RC-8', up.tower === 0 && /Burning Tower/.test(up.text) && go.act === 'away-tower' && go.slot === 0, 'a Level 10 hero who never climbed is sent to the Tower (' + JSON.stringify([up, go]) + ')');
-  check('RC-8', /Nothing needs you/.test(climb(12, 10).text) && /Nothing needs you/.test(climb(0, 9).text), 'never once climbed, nor under its Level');
+  check('RC-8', /^Stamina Remaining: /.test(climb(12, 10).text) && /^Stamina Remaining: /.test(climb(0, 9).text), 'never once climbed, nor under its Level');
   /* her pay waits, so something does (playtest loops 4 and 5); not once the day's pays are spent */
   const owed = (paid) => nextOf(two, (a) => { const h = hero(a.slot, { ms: 5 * H }), tally = { held: [{ task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', place: 1, kills: 5, target: 5, done: true }], recent: [], paid_today: paid, per_day: 3, held_max: 3, weight: null, order: [] };
     return Object.assign({}, h, { read: (k) => (k === 'tally' ? tally : h.read(k)) }); }).text;
@@ -376,7 +376,7 @@ const hero = (slot, o = {}) => {
   const head = endedLineOf(list, own(yard()));
   check('RC-16', head === 'Pellow stopped training. There wasn\'t enough gold for the next hour at the yard.', 'the one reason, never the reserve, which the yard does not read (' + head + ')');
   check('RC-16', endedLineOf(list, own(yard({ floor: 0 }))) === 'Pellow stopped training. There wasn\'t enough gold for the next hour at the yard.', 'no reserve set: the same words');
-  check('RC-16', endedLineOf([hero(0) && line(0, 'Hale', {})], () => Object.assign(hero(0, { reason: 'gold_out', ms: 12 * H }), { read: ((r) => (k) => (k === 'hunt_settings' ? { gold_floor: 300 } : r(k)))(hero(0, { reason: 'gold_out', ms: 12 * H }).read) })) === 'Hale stopped hunting. You\'re down to the 300 gp you wanted to keep.', 'CONTROL: the store does stop at the reserve: a hunt names it');
+  check('RC-16', endedLineOf([hero(0) && line(0, 'Hale', {})], () => Object.assign(hero(0, { reason: 'gold_out', ms: 12 * H }), { read: ((r) => (k) => (k === 'hunt_settings' ? { gold_floor: 300 } : r(k)))(hero(0, { reason: 'gold_out', ms: 12 * H }).read) })) === 'Hale stopped hunting. Gold Reserve of 300 gp reached.', 'CONTROL: the store does stop at the reserve: a hunt names it');
   const hunted = hero(0, { reason: 'gold_out', ms: 12 * H });
   check('RC-16', endedLineOf([pellow], own(hunted)) === 'Pellow stopped hunting. There wasn\'t enough gold for more supplies.', 'CONTROL: a hunt that ran dry is still a hunt');
   const rows = heroesOf(list, (a) => (a.slot === 0 ? { training: true, ended: true } : null)).map((r) => r.name + ' | ' + r.said + ' | ' + r.nums);
@@ -392,7 +392,7 @@ const hero = (slot, o = {}) => {
   check('RC-16', go(yard({ gold: 5000 })) === 'train:Train Again' && !shortOfGold(pellow, yard({ gold: 5000 })), 'CONTROL: the gold is there again: Train again (' + go(yard({ gold: 5000 })) + ')');
   check('RC-16', freeLineOf([at(0, 'Shoota', 'x'), Object.assign({}, pellow, { slot: 1 })], (a) => (a.slot === 1 ? yard() : null)).facts.name === 'Pellow', 'the press is the free hero\'s, never the first slot\'s running job');
   const jobs = [at(1, 'Shoota', 'x'), at(2, 'McGavin', 'y')];
-  check('RC-16', freeLineOf(jobs, () => null) === null && nextOf(jobs, () => null).text === 'Everyone is busy. Nothing needs you right now.', 'everyone at work: nothing to do, said');
+  check('RC-16', freeLineOf(jobs, () => null) === null && nextOf(jobs, () => null).text === 'All heroes are busy.', 'everyone at work: nothing to do, said');
 }
 
 /* RC-17 THE RETURN CARD'S NEXT HUNT WHILE THE PARTY STILL HUNTS (critic iron-play P2-16: "Hunting Time  None" in the warning color beside four
@@ -448,7 +448,7 @@ const hero = (slot, o = {}) => {
   const rows = heroesOf(list, ended, own).map((r) => r.said + ' | ' + r.nums);
   check('RC-19', rows.every((r) => r === 'Mine Copper Ore. Done in 3h 9m. | Earned 1,000 gp.'), 'each hero\'s row says its job and what the hunt earned (' + rows[0] + ')');
   const next = nextOf(list, own);
-  check('RC-19', freeLineOf(list, own) === null && !!next && next.text === 'Everyone is busy. Nothing needs you right now.', 'nobody is free to hunt (' + JSON.stringify(next) + ')');
+  check('RC-19', freeLineOf(list, own) === null && !!next && next.text === 'All heroes are busy.', 'nobody is free to hunt (' + JSON.stringify(next) + ')');
   const at = (cs) => { const b = awayBlockOf(cs, list[cs.slot]); return b.go + ':' + b.label + ':' + b.summary + ':' + (b.rest !== null); };
   check('RC-19', [all[0], all[3]].every((x) => at(x) === 'summary:' + t('away.card_summary') + ':true:false'), 'its press is the Hunt summary, never a hunt the job refuses nor another job (' + at(all[0]) + ', ' + at(all[3]) + ')');
   const due = heroesOf(list, ended, () => sent(0, { due: true }))[0].said;

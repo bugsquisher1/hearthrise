@@ -601,6 +601,13 @@ async function runTests(M) {
     await cs._take(run('sess-10', 9), 'load');
     ok(M.REC.takeStarted(cs), 'the next hunt starting is told');
     ok(!M.REC.takeStarted(cs), 'and told once');
+    /* a party of the player's own four: three are off the screen as the hunt ends and the next one starts; a press on such a hero's card opened the
+       last hunt's report over the fight, once for each (hunting review 2026-12-23 H157) */
+    const off = sessionOn([], () => endedEnv(8));
+    await off._take(run('sess-9', 7), 'load');
+    ok(await off.load(), 'the ended envelope applied');
+    await off._take(run('sess-10', 9), 'load');
+    ok(!M.REC.takeFresh(off), 'a hero shown again in the next hunt opens no report of the last one');
   });
 
   /* A6 SUMMARY IN A HUNT IS THE HUNT ON NOW (UI audit 2026-11-18: pressed mid-hunt it showed the hunt before): the open session's card,
@@ -1762,6 +1769,7 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/hunt-view/summary-model.js', from: '  if (summary.hunt === WORLD_BOSS.hunt) return null;\n', to: '' },
   { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
   { test: 'WB-1', file: 'src/shell/after-hunt.js', from: "if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };", to: '' },
+  { test: 'A5', file: 'src/hunt-view/summary-recorder.js', from: 'if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;', to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: '{ if (!seenCard(cs, s.id)) a.fresh = s.id; return; }' },

@@ -9,7 +9,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 const HISTORY_MAX = 8, FIRST_KILLS_MAX = 16;
-const LOOT_SHOWN = 6;
+/* every kind a hero found, best first (summary-model.js rankLoot): a bound, never a pick. At six the new UI's Loot Kept lost the lesser kinds the moment the hunt ended (12-23: Bones ×42 gone) */
+const LOOT_KEPT = 96;
 const SUPPLIES_SHOWN = 8;
 const BAG_LINES_MAX = 16;
 const DEATH_LINES_MAX = 6;
@@ -48,7 +49,7 @@ export function sanitizeSummary(v) {
     ups: pairs(v.ups, (p) => (Array.isArray(p) && id(p[0]) && level(p[1]) !== null && level(p[2]) !== null ? [p[0], p[1], p[2]] : null), UPS_SHOWN),
     /* THE STANDING LINE (summary-model.js standingLine): each side the hunt raised [side, ms gained], from the server's standing at its start and end */
     standing: pairs(v.standing, (p) => (Array.isArray(p) && id(p[0]) && Number.isSafeInteger(p[1]) && p[1] > 0 ? [p[0], p[1]] : null), STANDING_SHOWN),
-    loot: pairs(v.loot, (p) => (Array.isArray(p) && id(p[0]) && int(p[1]) !== null ? [p[0], p[1]] : null), LOOT_SHOWN),
+    loot: pairs(v.loot, (p) => (Array.isArray(p) && id(p[0]) && int(p[1]) !== null ? [p[0], p[1]] : null), LOOT_KEPT),
     supplies: pairs(v.supplies, (p) => (Array.isArray(p) && id(p[0]) && (p[1] === 'own' || p[1] === 'store') && num(p[2]) !== null ? [p[0], p[1], p[2]] : null), SUPPLIES_SHOWN),
     /* the hero's own damage dealt, healing done and damage taken, and its first kills (summary-model.js); a card from before them says none */
     ...Object.fromEntries(['dealt', 'healed', 'taken'].filter((k) => nat(v[k]) !== null).map((k) => [k, v[k]])),

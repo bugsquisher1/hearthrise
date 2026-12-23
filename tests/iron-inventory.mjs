@@ -140,6 +140,9 @@ export function checks(o = {}) {
   const bag = { left: 1019, top: 175, width: 880, height: 474, z: 10 }, report = { left: 433, top: 175, width: 1052, height: 790, z: 12 };
   must('II-9', P.plateUnder(bag, [report]), 'the bag\'s title plate shows over the Hunt Report');
   must('II-9', !P.plateUnder(bag, [{ ...report, width: 500 }]) && !P.plateUnder(bag, [{ ...report, z: 9 }]) && !P.plateUnder(bag, []), 'a plate beside the report, or over it, is hidden');
+  /* ...and in town at 1920x1080 HEROES, over its window's frame, covered the foot of "Last hunt"'s Report (review 2026-12-23 T135) */
+  const last = { left: 782, top: 72, width: 356, height: 70, z: 0 }, heroes = { left: 444, top: 152, width: 1034, height: 612, z: 10 };
+  must('II-9', P.plateUnder(last, [heroes], P.PLATE_RISE) && !P.plateUnder(last, [{ ...heroes, top: 156 }], P.PLATE_RISE), 'the hunt\'s name plate stands under a window\'s own title');
   /* II-5 */
   const page = (iron) => { globalThis.document = { documentElement: { getAttribute: () => (iron ? 'iron' : null) } }; };
   const was = globalThis.document;
@@ -223,6 +226,7 @@ async function selftest() {
   say(red({ clearPart: (e) => e }, 'II-4'), 'II-4: a window pushed under the target\'s frame is red');
   say(red({ plateUnder: () => false }, 'II-9'), 'II-9: a plate over the Hunt Report is red');
   say(red({ plateUnder: () => true }, 'II-9'), 'II-9: a plate hidden beside the report is red');
+  say(red({ PLATE_RISE: 0 }, 'II-9'), 'II-9: HEROES over the hunt\'s name plate is red (T135)');
   say(red({ underTarget: (top) => top }, 'II-4'), 'II-4: a bag over the target\'s frame with room under it is red');
   say(red({ underTarget: (top, l, r, h, q, floor, gap) => (q ? Math.round(q.top + q.height + gap) : top) }, 'II-4'), 'II-4: a bag pushed under the frame into the action bar is red');
   say(red({ tw: (k, v) => t(Words.IRON_WORDS[k] || k, v) }, 'II-5'), 'II-5: the new words with the switch off are red');

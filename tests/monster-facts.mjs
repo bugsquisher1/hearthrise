@@ -109,7 +109,7 @@ function expected(id, hunt) {
     labels: ['hp', 'Health', 'swing', 'Attack Speed', 'deals', 'Damage Type', 'weak', 'Weakness', 'takes', 'Elemental Damage Taken'].join(' / '),
     /* the page has no Tier row (the tiers retired), so a fact that asks for one is red */
     tierRow: false,
-    swing: COMBAT_BALANCE.tickMs / 1000 + ' s',
+    swing: COMBAT_BALANCE.tickMs / 1000 + 's',
     weak: t('monster.weak_' + row.weaponWeak, { pct: heldMorePct(Math.round((WEAKNESS_BONUS.damage - 1) * 1000)), acc: Math.round((WEAKNESS_BONUS.accuracy - 1) * 100) }),
     takes: els.length ? (els.length > 1 ? els.slice(0, -1).join(', ') + ' and ' + els.at(-1) : els[0]) : t('monster.takes_all'),
     /* a walking boss pays by his Health on the four grounds whose row says so (danger.js bossXpPm, restXpPm), read off the row here */

@@ -20,7 +20,7 @@ import { LIVE_EVENTS } from '../../../data/live-events.js';
 import { signatureRuleOf } from '../../item-lore.js';
 import { huntRows } from '../../hunt-list.js';
 import { talentsOf } from '../../../session/talent-sections.js';
-import { characterSheetOf, levelOf } from '../../../session/character-sections.js';
+import { characterSheetOf, levelOf, runFallsOf } from '../../../session/character-sections.js';
 import { buffsOf, skillLevelsOf, equipmentOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { huntBestsOf } from '../../../session/hunt-sections.js';
@@ -114,11 +114,12 @@ export function wornTraitLines(cs) {
 /**
  * This hero's whole life, as the server counts it: { hunts, huntMs, rares, deaths }. The first three are rows of its `progress` list
  * (1533-lifetime-hunting.sql) and are all null until one of them has come: a row not written yet reads the same as a server without them.
+ * Deaths leave out the Tower's and the Catacombs' knock-outs the log still names: "Deaths 5" stood beside "No Deaths Recorded" (T126).
  */
 export function lifetime(cs) {
   const list = cs.read('progress'), st = cs.read('state') || {}, rows = (Array.isArray(list) ? list : []).filter((r) => r && r.kind === 'stat' && !r.period && String(r.key).startsWith('life:') && Number.isSafeInteger(r.value) && r.value >= 0);
   const of = (key) => { const r = rows.find((x) => x.key === 'life:' + key); return r ? r.value : rows.length ? 0 : null; };
-  return { hunts: of('hunts'), huntMs: of('hunt_ms'), rares: of('rares'), deaths: Number.isSafeInteger(st.deaths_lifetime) && st.deaths_lifetime >= 0 ? st.deaths_lifetime : null };
+  return { hunts: of('hunts'), huntMs: of('hunt_ms'), rares: of('rares'), deaths: Number.isSafeInteger(st.deaths_lifetime) && st.deaths_lifetime >= 0 ? Math.max(0, st.deaths_lifetime - runFallsOf(cs)) : null };
 }
 
 /** This hero's best hunts by ground, best XP first: [{ hunt, name, xpH, balanceH }]; each figure its own best, alone or in a party. */

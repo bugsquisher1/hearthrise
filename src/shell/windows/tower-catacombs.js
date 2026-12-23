@@ -34,7 +34,7 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { busyWords } from '../training-words.js';
-import { partyJobBlock, leaderJobHolds } from '../job-words.js';
+import { partyJobBlock, partyYardBlock, leaderJobHolds } from '../job-words.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { rankWords, keyFamilyWord } from '../tower-words.js';
@@ -68,7 +68,7 @@ export function doorPicked(sc, w) {
 export function descentBlock(cs, cat, w, door, peers) {
   const h = huntOf(cs);
   if (h && !h.ended) { const run = runRulesOf(h.huntId); return run && run.family === 'catacomb' ? t('catacomb.off_descending') : busyWords(cs, t('tower.off_hunting')); }
-  const job = partyJobBlock(cs, peers);
+  const job = partyJobBlock(cs, peers) || partyYardBlock(cs, peers);
   if (job) return job;
   /* a party descends together on its leader's press (hr_catacomb_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);

@@ -64,7 +64,11 @@ export function patchIronMember(el, m, ctx, selfSeat) {
   const own = ownHeroOf(ctx, m, selfSeat), who = partyPeopleOf(ctx.character).get(m.seat);
   const canvas = el.querySelector('.hp-portrait > canvas');
   if (own && own.cs) paintBust(ctx.doc, canvas, heroSprite(own.cs), heroDye(own.cs));
-  else paintBust(ctx.doc, canvas, outfitSprite(m.outfit || null, m.role), (who && who.dye) || null);
+  /* another player's hero home from the hunt has no look in the server's answer: its last one stays (it turned into its role's plain one, T128) */
+  else if (m.outfit || canvas.getAttribute('data-who') !== m.name) {
+    paintBust(ctx.doc, canvas, outfitSprite(m.outfit || null, m.role), (who && who.dye) || null);
+    attr(canvas, 'data-who', m.outfit ? m.name : null);
+  }
   const go = own && m.seat !== selfSeat ? own.slot : null, face = el.querySelector('.hp-portrait');
   /* the same press as the hero's line in the top strip (src/app/boot.js openHero): shows the hero, opening it first where this page has not */
   attr(face, 'data-app', go === null ? null : 'open-hero');

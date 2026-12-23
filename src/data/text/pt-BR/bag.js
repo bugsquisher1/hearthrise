@@ -225,6 +225,7 @@ export const BAG = {
   iv_market: 'Anunciar no Mercado',
   iv_kit_now: '{name}: função alterada para {role}.{loaded}',
   iv_role_now: 'Barra de Ação ajustada para {role}.{loaded}',
+  iv_kit_gear: 'Salvo em {name}.',
   iv_break: 'Desmontar',
   iv_advanced: 'Visão Avançada',
   iv_effects: 'Efeitos Ativos',

@@ -10,7 +10,7 @@
 //
 // DYES: an outfit recolours only when its sprite has a mask in its set's mask set
 // (`<sprite>_mask` in `hunt-masks` or `factionwear-masks`, region BASE_REGIONS[i] keyed MASK_COLOURS[i],
-// src/data/outfits.js; the druid has none). The recolour is the World's own
+// src/data/outfits.js). The recolour is the World's own
 // (src/world/hero-dye.js recolourPixels): a try-on shows exactly what a save will draw.
 // ════════════════════════════════════════════════════════════════════════
 import { loadAtlasSet } from '../world/atlas.js';

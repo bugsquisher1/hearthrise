@@ -15,7 +15,6 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { ALERT_INDEX } from '../../data/alerts.js';
-import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { HERO_SLOTS } from '../../data/shops.js';
 import { PARTY } from '../../data/party.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -25,6 +24,7 @@ import { openJobOf } from '../../session/trade-sections.js';
 import '../../data/text/late/roster.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { paintFace } from '../face-socket.js';
+import { roleName } from '../role-name.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { ironMarks } from '../widgets/hunt-topbar.js';
 import { closeSplit } from '../own-party.js';
@@ -89,7 +89,7 @@ function heroRow(doc) {
     + '<div class="hz-who"><p class="hz-line"><b class="hz-name"></b><span class="hz-role"></span></p>'
     + '<p class="hz-doing"></p><p class="hz-facts"><span class="hz-ready"></span><span class="hz-clock"></span><span class="hz-party"></span></p></div>'
     + '<div class="hz-bars">' + IK.bar('hp', 0, '-') + IK.bar('mp', 0, '-') + IK.bar('xp', 0, '-') + '</div>'
-    + '<div class="hz-acts"><button type="button" class="hh-tool hw-char-show" data-hs-act="show"></button>'
+    + '<div class="hz-acts"><button type="button" class="hh-tool hw-char-show" data-hs-act="show">' + esc(t('roster.view')) + '</button>'
     + '<button type="button" class="hh-tool hz-ren" data-hs-act="rename">' + esc(t('controls.rename')) + '</button></div>'
     + '<span class="hz-tag"></span></li>');
 }
@@ -127,7 +127,6 @@ export function activityFacts(cs, doing, now = serverNowOf(cs)) {
 }
 
 const vital = (v, max) => (v === null ? '–' : whole(v) + ' / ' + whole(max));
-const roleWord = (id) => (id && Object.hasOwn(HUNT_ROLES, id) ? HUNT_ROLES[id].label : '');
 
 /* the states a row and the page share, in the new interface's words; an activity or a shortage is the server's reading in the shared words */
 const doingWords = (sum) => (sum.doing.kind === 'idle' ? t('roster.in_town') : sum.doing.text);
@@ -144,7 +143,7 @@ function patchHero(li, x, ctx, sc) {
   text(li.querySelector('.hz-lv'), lv ? whole(lv.level) : '');
   attr(li.querySelector('.hz-lv'), 'aria-label', lv ? t('heroes.strip_level', { level: lv.level }) : null);
   text(li.querySelector('.hz-name'), sum.name);
-  text(li.querySelector('.hz-role'), roleWord(sum.role));
+  text(li.querySelector('.hz-role'), roleName(sum.role));
   const pick = li.querySelector('.hz-pick');
   attr(pick, 'data-slot', slot);
   attr(pick, 'aria-label', sum.name);
@@ -164,8 +163,8 @@ function patchHero(li, x, ctx, sc) {
   const show = li.querySelector('.hw-char-show');
   attr(show, 'data-slot', slot);
   attr(show, 'title', viewed ? null : t('roster.view_tip'));
-  prop(show, 'disabled', viewed || !ctx.goTo);
-  text(show, t(viewed ? 'heroes.on_screen' : 'roster.view'));
+  attr(show, 'aria-pressed', viewed ? 'true' : 'false');   // the hero on screen is the lit one
+  prop(show, 'hidden', !ctx.goTo);
   const ren = li.querySelector('[data-hs-act="rename"]');
   attr(ren, 'data-slot', slot);
   prop(ren, 'disabled', sc.pending);
@@ -259,7 +258,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   const { sum, cs } = x, lv = levelOf(cs), v = sum.vitals;
   paintHead(ctx.doc, root.querySelector('.hz-head canvas'), cs, FACE_PAGE);
   text(root.querySelector('.hz-head-name'), sum.name);
-  text(root.querySelector('.hz-head-sub'), [lv ? t('heroes.strip_level', { level: lv.level }) : '', roleWord(sum.role)].filter(Boolean).join(' '));
+  text(root.querySelector('.hz-head-sub'), [lv ? t('heroes.strip_level', { level: lv.level }) : '', roleName(sum.role)].filter(Boolean).join(' '));
   for (const b of root.querySelectorAll('[data-hs-act="hero-tab"]')) {
     const on = b.getAttribute('data-tab') === sc.tab;
     cls(b, 'is-on', on);

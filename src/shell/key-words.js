@@ -20,11 +20,12 @@ export const withoutKeys = (text) => String(text).replace(KEY, '').replace(t('co
 /** A tip card with the words it says where it stands: `inWin` inside the window it points into, `keyless` on a screen with no keys, `iron` under
  *  the new UI (?ui=iron), whose Inventory keeps the loot rules behind More in town and whose Hunts press reads Start Hunt. Pure. */
 /* The cards that send a hero into a hunt from the Hunts window: under the new UI its button reads Start Hunt, never Enter (copy-tonight QA #1). */
-const IRON_START = Object.freeze({ to_the_cellar: 'iron_start', into_the_thicket: 'iron_start', back_down: 'iron_start', go_below: 'iron_start_party' });
+const START = ['coach.iron_start', 'coach.iron_start_in'];   // out of the window, inside it
+const IRON_START = Object.freeze({ to_the_cellar: START, into_the_thicket: START, back_down: START, go_below: ['coach.iron_start_party', 'coach.iron_start_party_in'] });
 const ironText = (card, inWin) => {
   if (card.id === 'loot_rules') return t('coach.loot_rules_iv');
   const key = IRON_START[card.id], hunt = card.done && card.done.hunt;
-  return key && HUNT_INDEX[hunt] ? t('coach.' + key + (inWin ? '_in' : ''), { ground: HUNT_INDEX[hunt].name }) : null;
+  return key && HUNT_INDEX[hunt] ? t(key[inWin ? 1 : 0], { ground: HUNT_INDEX[hunt].name }) : null;
 };
 
 export function coachWords(card, inWin, keyless, iron) {

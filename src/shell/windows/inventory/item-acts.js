@@ -7,6 +7,7 @@
 // the window first (`sc.ask`); a plain stack under ASK_FROM gp sells at once (owner: "rapid, repeated inventory management"). After an act that takes
 // the item out of the bag, the next one is picked (item-facts.js afterIt).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
 import { ITEMS } from '../../../data/items.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';

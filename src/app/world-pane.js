@@ -17,6 +17,7 @@ import { partyMovers } from './party-move.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { sceneOfResidue } from '../session/residue.js';
 import { mountShell } from '../shell/shell.js';
+import { warmWindows } from '../shell/renderers.js';
 import { leavingFor } from '../shell/window-manager.js';
 import { standing, standAgain } from '../shell/start-open.js';
 import { logFor } from '../hunt-view/combat-log.js';
@@ -30,8 +31,10 @@ import { roomWindowOf } from '../data/world/house-layouts.js';
 import { connection, loadingWords } from '../net/connection.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { rowOffered } from '../shell/launcher.js';
+import { ironHud } from '../shell/widgets/iron-door.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 
 /* The most keys held while a hero's screen comes up (a burst of presses, never a held key's stream). */
 const HELD_KEYS_MAX = 4;
@@ -50,13 +53,22 @@ const shownOr = (id, character) => (rowOffered(ROW_OF.get(id), character) ? id :
  * A hunt's entrance is the pane's own (it picks the hunt first). Pure.
  * THE HOME'S TAPS WERE NAMED AND NEVER OPENED (audit 2026-11-18 A4: the Garden signpost showed a hand and did nothing): the World
  * emitted 'room' and 'house' and nothing here answered them.
+ * THE FIRE IS THE GREAT HEARTH (?ui=iron, `iron`; town review 2026-12-23: the fire opened The Burning Tower): there a press on it opens its own
+ * window, where Remains burn. The Tower stays on Havora's Hearth page and in the Town menu, and the chest on the ledge still opens the chest.
  */
-export function tapWindowOf(kind, d, character) {
+export function tapWindowOf(kind, d, character, iron = false) {
   const detail = d || {};
   if (kind === 'station') return 'skills-trade';
+  if (iron && kind === 'keeper' && detail.window === 'tower' && !detail.tab && rowOffered(ROW_OF.get('hearth'), character)) return 'hearth';
   if (kind === 'keeper') return KEEPER_WINDOWS.has(detail.window) ? shownOr(detail.window, character) : null;
   if (kind === 'room' || kind === 'house') return typeof detail.room === 'string' && detail.room ? shownOr(roomWindowOf(detail.room), character) : null;
   return null;
+}
+
+/* An inset of `box`'s edges, counted from the edges of `outer` round it (elements). */
+function outward(inset, box, outer) {
+  const b = box.getBoundingClientRect(), o = outer.getBoundingClientRect(), n = (v) => v || 0;
+  return Object.assign({}, inset, { left: n(inset.left) + b.left - o.left, right: n(inset.right) + o.right - b.right, top: n(inset.top) + b.top - o.top, bottom: n(inset.bottom) + o.bottom - b.bottom });
 }
 
 /* The place's name and its Town / Home switch (world-boot.js paintChrome names the scene and presses its button). ONE TOP BAR (UI audit
@@ -132,7 +144,7 @@ export async function mountWorldPane(host, character, o) {
     if (!shell) return false;
     if (kind === 'person') return shell.menu.run('inspect', detail);
     /* a hunt's entrance picks its hunt, then opens Hunts; every other tap is tapWindowOf's (a keeper's window: only one a station names) */
-    const to = kind === 'entrance' ? (pickHunt(character, (detail || {}).hunt), 'hunts') : tapWindowOf(kind, detail, character);
+    const to = kind === 'entrance' ? (pickHunt(character, (detail || {}).hunt), 'hunts') : tapWindowOf(kind, detail, character, uiIron(doc));
     if (!to) return false;
     /* a station that opens its window on one tab (the Tavern on Round) */
     if (detail && typeof detail.tab === 'string') { shell.wm.openTab(to, detail.tab); shell.refresh(to); return true; }
@@ -195,7 +207,13 @@ export async function mountWorldPane(host, character, o) {
   }
   doc.removeEventListener('keydown', holdKey, true);
   for (const k of held) doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, k)));
-  const offInset = shell.onInset((inset) => { if (runtime) runtime.setInset(inset); });
+  const offWarm = warmWindows(doc.defaultView, shell.refresh);
+  /* ?ui=iron: the World fills the screen behind the top bar and the shell stands inside it (iron-top.css), so the shell's inset is counted from
+     the canvas's edges, and again when the shell changes size (into a hunt, back to town). Without the switch the two boxes are one. */
+  let inset = null, watchBox = null;
+  const place = () => { if (runtime && inset) runtime.setInset(bleeds ? outward(inset, stage.querySelector('.hs-shell'), stage.querySelector('.world-canvas')) : inset); };
+  const bleeds = !!ironHud(doc), offInset = shell.onInset((i) => { inset = i; place(); });
+  if (bleeds && doc.defaultView.ResizeObserver) { watchBox = new doc.defaultView.ResizeObserver(place); watchBox.observe(stage.querySelector('.hs-shell')); }
   /* ONE REPAINT PER TASK (tests/perf-budget.mjs; live v0.2.23, Andy in Firefox): an answer emits, and
      its listeners emit again inside it (an alert writes its residue, the summary recorder its list), so
      one answer repainted the shell and drew the World two or three times over (16 ms an answer, 80 ms
@@ -212,7 +230,8 @@ export async function mountWorldPane(host, character, o) {
       gone = true;
       offChar();
       offInset();
-      shell.destroy();
+      if (watchBox) watchBox.disconnect();
+      offWarm(); shell.destroy();
       if (runtime) runtime.destroy();
       chrome.remove();
       pane.remove();

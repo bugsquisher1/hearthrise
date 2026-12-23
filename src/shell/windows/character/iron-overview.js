@@ -6,7 +6,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
-import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { roleName } from '../../role-name.js';
 import { characterSheetOf, heroVitalsOf, wornTitleOf } from '../../../session/character-sections.js';
 import { nameOf, equipmentOf, temperStepsOf } from '../../../session/item-sections.js';
 import { staminaOf, analyzerOf } from '../../../session/hunt-sections.js';
@@ -37,6 +37,7 @@ function patchDoll(root, cs, glyphs) {
   const name = nameOf(cs) || '', title = root.querySelector('.ic-title');
   text(root.querySelector('.ic-name'), name);
   cls(root.querySelector('.ic-name'), 'is-long', name.length > 6);
+  cls(root.querySelector('.ic-name'), 'is-full', name.length > 13);
   text(title, wornTitleOf(cs) || '');
   for (const b of root.querySelectorAll('.ic-doll > .ik-sock')) {
     const slot = b.getAttribute('data-slot'), id = eq[slot] || null, piece = pieces[slot] || null, label = (DOLL.find(([k]) => k === slot) || [])[1];
@@ -91,7 +92,7 @@ export function heroRows(cs, book, only) {
     mana: () => (v.manaMax === null ? '' : fact(t('character.mana'), whole(v.manaMax), CARDS.mana, book)),
     stamina: () => (!st ? '' : fact(t('sheet.stamina'), span(st.shownMs), CARDS.stamina, book)),
     il: () => (il === null ? '' : fact(t('character.item_level'), whole(il), CARDS.item_level, book)),
-    role: () => (role && HUNT_ROLES[role] ? IK.row(t('character.role'), HUNT_ROLES[role].label) : ''),
+    role: () => (roleName(role) ? IK.row(t('character.role'), roleName(role)) : ''),
   };
   return only.map((k) => all[k]()).join('');
 }

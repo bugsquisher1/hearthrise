@@ -42,14 +42,15 @@ function gearHtml(ctx, g) {
     + '<span><small>' + esc(slot ? slot.label : g.slot) + '</small><b' + (std ? ' class="is-' + std + '"' : '') + '>' + esc(g.piece ? pieceName(g.piece) : itemName(g.item)) + '</b></span></div>';
 }
 
-/** Draw the profile into its host (`v`: the hero the server answered, one asked for, or null). */
+/** Draw the profile into its host (`v`: the hero the server answered, one asked for, or null). A hero who hides answers a stranger like one who is
+    gone (hr_inspect): one line for both, and never which. */
 export function patchIron(root, ctx, v) {
   if (!root.querySelector('.so-pf')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), card = cardsOf(root), ready = !!(v && v.gear), who = ready ? whoOf(ctx, v) : null, friends = ctx.account.social.friends;
   if (who && !who.mine && friends.isFriend(v.id)) askHeroes(ctx.account, v.id, ctx.now(), () => ctx.refresh('inspect'));
   const look = ready && v.look ? { sprite: v.look.sprite, dye: v.look.colors ? dyeKeyOf(v.look.colors) : null } : null, on = who ? who.heroes.find((h) => h.slot === v.slot) || null : null;
   draw($('.so-pf-a'), standHtml(look, { name: v ? v.name || t('panes.a_player') : '', title: ready && v.title ? v.title : '', dim: !look }) + (who && who.heroes.length > 1 ? heroesHtml(who.heroes, on, card) : ''));
-  const says = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error, 'inspect') : '';
+  const says = !v ? t('heroes.inspect_none') : v.pending ? t('heroes.inspect_looking') : v.error ? refusalWords(v.error === 'no_character' ? 'unavailable' : v.error, 'inspect') : '';
   draw($('.so-pf-b'), says ? '<p class="so-none">' + esc(says) + '</p>' : IK.sec(t('crew.character')) + (who.player ? IK.row(t('crew.player'), who.player) : '') + (who.clan === undefined ? '' : IK.row(t('crew.clan'), who.clan ? who.clan.name : t('crew.no_clan')))
     + (v.level === null ? '' : IK.row(t('crew.level'), whole(v.level))) + (v.role ? IK.row(t('crew.role'), roleName(v.role)) : '')
     + IK.sec(t('crew.combat')) + [[t('crew.hp'), v.stats.hp], [t('crew.mp'), v.stats.mana]].concat(v.skills.map((s) => [skillName(s.id), s.level])).filter((r) => r[1] !== null).map(([k, n]) => IK.row(k, whole(n))).join(''));

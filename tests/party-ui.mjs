@@ -2928,7 +2928,9 @@ async function pageRules(overrides, shots) {
           const warns = sent(s, 'hr_hunt_party_warn').length, starts = sent(s, 'hr_hunt_party_start').length;
           s.warnReplies.push(reply);
           await page.click(go);
-          await page.waitForTimeout(600);
+          /* read at the answer, not at a clock: a busy runner's reply took longer than the 600 ms waited here before */
+          await wait(page, (q) => !/^Notifying/.test(document.querySelector(q + '.hh-intent-msg').textContent), W, 6000).catch(() => {});
+          await page.waitForTimeout(100);
           const read = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
           if (read[0] !== want || read[1] !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length < warns + 1 || sent(s, 'hr_hunt_party_start').length !== starts)
             fails.push('UI-TRUTH [' + tag + '] a warning that did not land (' + JSON.stringify(reply) + ') reads ' + JSON.stringify(read) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - starts));

@@ -122,4 +122,18 @@ export const EARLY = {
   wb_leave_ask: 'Sair da caçada e voltar à cidade?',
   wb_leaving: 'Saindo da caçada…',
   wb_town: 'Voltar à Cidade',
+  hunt_supplies: 'Suprimentos da Caçada',
+
+  nx_first: 'Primeira Caçada Concluída',
+  nx_go: 'Viajar: {ground}',
+  nx_party: 'Grupo Recomendado',
+  nx_party_n: '{n} / {of} Heróis',
+  nx_awaits: 'Seu Grupo Espera',
+  nx_awaits_line: { one: 'Você alcançou o Nível {level} e já pode recrutar mais um herói.', other: 'Você alcançou o Nível {level} e já pode recrutar mais {count} heróis.' },
+  nx_level: 'Nível do Herói',
+  nx_skill: 'Perícia: {skill}',
+  nx_ready: 'Heróis Disponíveis',
+  nx_task: 'Tarefa de Caça',
+  nx_today: 'Recompensas Recebidas Hoje',
+  nx_stats: 'Estatísticas',
 };

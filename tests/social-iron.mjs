@@ -30,10 +30,11 @@
 // ci-run: node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
 //   SO-11 an invitation sent can be taken back (1706-party-invite-cancel.sql): on the seat it waits for and in Sent Invitations, each press ONE
 //         intent naming that invitation, whole in all three languages; none for one this account may not take back
+//   SO-12 "Invite sent" goes once the invitation is answered, Leave Hunt asks by its own name, and a hero back in the party after leaving its hunt is in town
 // mutant-anchors: src/shell/widgets/alerts.js
-// mutant-anchors: src/shell/windows/party-iron.js src/shell/windows/friends-iron.js src/shell/windows/clan-iron.js src/shell/windows/honor-iron.js src/shell/windows/inspect-iron.js src/shell/windows/social-iron/door.js src/shell/windows/social-iron/parts.js src/styles/iron-social.css
+// mutant-anchors: src/shell/windows/party.js src/shell/windows/party-iron.js src/shell/windows/friends-iron.js src/shell/windows/clan-iron.js src/shell/windows/honor-iron.js src/shell/windows/inspect-iron.js src/shell/windows/social-iron/door.js src/shell/windows/social-iron/parts.js src/styles/iron-social.css
 // ════════════════════════════════════════════════════════════════════════
-import { openWin, pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
+import { openWin, pageRun, plain, mutate, wait, pushEnvelope } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
 import { UID, waitWin } from './_client-harness.mjs';
 import * as S from './_social-scenes.mjs';
@@ -393,6 +394,36 @@ async function fullParty(open, shot, fails) {
   }
 }
 
+/* what the window says stands no longer than what it says it about: an invitation answered retires "Invite sent", a hunt is left by one name */
+async function said(open, fails) {
+  let r = null;
+  r = await up(open, fails, 'SO-12', 'hunt-party', S.party({ size: 2 }));
+  if (r.ok) {
+    const line = () => r.words('.so-foot');
+    await r.page.fill(w('hunt-party') + '.so-field input', 'Wren');
+    await r.act('so-name');
+    await wait(r.page, (q) => /Invite sent to Wren/.test(document.querySelector(q).innerText), w('hunt-party') + '.so-foot', 4000);
+    if (!/Invite sent to Wren/.test(await line())) fails.push('SO-12 an invitation sent reads ' + JSON.stringify(await line()));
+    r.s.env.party.invited = ['Wren'];
+    await pushEnvelope(r.page, r.s);
+    if (!/Invite sent to Wren/.test(await line())) fails.push('SO-12 the answer goes while the invitation stands: ' + JSON.stringify(await line()));
+    r.s.env.party.invited = [];
+    await pushEnvelope(r.page, r.s);   // well before the line's own time is up (ANSWER_STANDS_MS)
+    const gone = await wait(r.page, (q) => !/Invite sent/.test(document.querySelector(q).innerText), w('hunt-party') + '.so-foot', 5000);
+    if (!gone) fails.push('SO-12 Wren declined, and the window still reads ' + JSON.stringify(await line()));
+  }
+  await r.done();
+  r = await up(open, fails, 'SO-12', 'hunt-party', S.inHunt(S.party({ size: 2, hunting: true })));
+  if (r.ok) {
+    await r.act('so-home');
+    const yes = await r.words('.so-foot [data-hs-act="so-yes"]');
+    if (!/^leave hunt$/i.test(yes)) fails.push('SO-12 Leave Hunt asks with a press named ' + JSON.stringify(yes));
+  }
+  await r.done();
+  r = await up(open, fails, 'SO-12', 'hunt-party', (e) => { S.party({ size: 2 })(e); e.party.members[0].hunting = false; e.party.members[0].ended = { why: 'left', at: e.now }; e.party.members[1].hunting = true; });
+  if (r.ok) { const seat = await r.words('.so-seat'); if (!/In Havora/.test(seat)) fails.push('SO-12 a hero back in the party after leaving its hunt reads ' + JSON.stringify(seat)); }
+  await r.done();
+}
 async function unask(open, shot, fails) {
   const [MINE, THEIRS] = ['33333333-0000-4000-8000-00000000000a', '33333333-0000-4000-8000-00000000000b'], P = w('hunt-party'), press = '[data-hs-act="so-unask"]';
   const env = S.party({ size: 2, invited: [GUEST, 'Joss'], invites: [{ id: MINE, name: GUEST, can: true }, { id: THEIRS, name: 'Joss', can: false }] });
@@ -465,6 +496,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-7')) all.push(() => kept(open, fails));
     if (runs('SO-10')) fails.push(...await leadRule(ROOT));
     if (runs('SO-11')) all.push(() => unask(open, shot, fails));
+    if (runs('SO-12')) all.push(() => said(open, fails));
     if (runs('SO-9')) all.push(() => fullParty(open, shot, fails));
     if (runs('SO-8')) all.push(() => longNames(open, shot, fails));
     for (const f of all) await f();
@@ -494,6 +526,10 @@ const MUTANTS = [
   ['SO-11 the seat doesn\'t offer it', 'src/shell/windows/party-iron.js', "press: cancelPress(c, asked[k], sc) }", '}'],
   ['SO-11 a long name runs into the next seat', 'src/shell/windows/party-iron.js', "longName(w.name, 12)", "''"],
   ['SO-11 the list\'s press is too long for its row', 'src/shell/windows/party-iron.js', "sc, t('controls.cancel'))", 'sc)'],
+  ['SO-12 "Invite sent" stands after a decline', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', 'false'],
+  ['SO-12 the answer goes with the next envelope', 'src/shell/windows/party.js', 'sc.wasInvited.some((n) => !asked.includes(n))', "sc.wasInvited.join() !== asked.join()"],
+  ['SO-12 Leave Hunt asks by another name', 'src/shell/windows/party-iron.js', "t('crew.leave_hunt'), () => runIntent", "t('hunts.return_town'), () => runIntent"],
+  ['SO-12 a hero back in the party reads as gone', 'src/shell/windows/party-iron.js', "m.ended.why === 'left' ?", "m.ended.why === 'lefts' ?"],
   ['SO-11 the press does nothing', 'src/shell/windows/party-iron.js', "action === 'so-unask'", "action === 'so-unasked'"],
   ['SO-9 the foot\'s presses give way to its line', 'src/styles/iron-social.css', '.so-foot > :is(.hh-tool, .hw-primary) { flex: none; }', '.so-foot > :is(.hh-tool, .hw-primary) { flex: 0 1 auto; }'],
   ['SO-9 the foot\'s line is cut', 'src/styles/iron-social.css', 'line-height: 18px; white-space: normal; text-wrap: balance;', 'line-height: 18px; white-space: nowrap;'],

@@ -116,6 +116,10 @@ renderParty.patch = function patchParty(body, ctx) {
   /* The window's answer was about the party as it stood ("Invite sent to Bram." after Wren joined Bram, friends' panel 2026-11-01): a seat coming or going retires it. */
   const seatsKey = partyKey + ':' + (mine ? mine.seats.length : 0);
   if (sc.msgSeats !== seatsKey) { if (sc.msgSeats !== undefined && !sc.pending) sc.msg = ''; sc.msgSeats = seatsKey; }
+  /* ...and so does an invitation answered or taken back ("Invite sent to Bertold." stood after Bertold declined); one that has just gone out does not */
+  const asked = (mine && mine.invited) || [];
+  if (sc.wasInvited && !sc.pending && sc.wasInvited.some((n) => !asked.includes(n))) sc.msg = '';
+  sc.wasInvited = asked;
   /* The tab the player picked (Your party only while in one); until then Your party while in one, else Invites. */
   const picked = sc.tab === 'party' && !mine && !host ? null : sc.tab;
   if (host) { IRON.patch(host, () => renderParty.patch(body, ctx), (m) => m.patchIron(host, ctx, sc, picked || (inv.length && !mine ? 'invites' : 'party'))); return; }

@@ -30,7 +30,7 @@ import { trainingOf } from '../data/training.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { packFor } from './hunt-list.js';
 import { lowItems } from './low-supply.js';
-import { goAskOf, leadPlays } from './go-ask.js';
+import { boldJoin, goAskOf, leadPlays } from './go-ask.js';
 import { pressJobBlock } from './job-words.js';
 import { monsterName, itemName, slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
@@ -123,10 +123,10 @@ export function seatKiller(account, cs, m) {
   return falls.length ? falls[falls.length - 1].monster : null;
 }
 
-/** What the press asks first, as every Enter does (go-ask.js): the ground's danger, a near-full bag; or null. At the Risk the party's
+/** What the press asks first, as every Enter does (go-ask.js): the ground's danger, a friend's hunt on Bold, a near-full bag; or null. At the Risk the party's
     hunt plays now (Steady after a death), never the hero's own pick. */
 export const rejoinAsk = (account, cs, way) => (way && way.hunt ? goAskOf(cs, way.hunt, { party: partyMembershipOf(way.mate || cs), rejoining: true, heroes: [cs],
-  risk: leadPlays(account, (way.mate || cs).slot, way.hunt)?.risk }) : null);
+  risk: leadPlays(account, (way.mate || cs).slot, way.hunt)?.risk, bold: boldJoin(account, way.mate || cs, way.hunt) }) : null);
 
 /** THE PRESS. Out on its own hunt, the hero leaves it first; then its seat, then the party's running hunt with what its bag holds. */
 export async function rejoinPress(ctx, cs, way = wayBackOf(ctx.account, cs)) {

@@ -249,6 +249,8 @@ export const HUNTS_TEXT = Object.freeze({
   party_not_warned: 'Party not warned. {why}',
   /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
   enter_anyway_hint: 'Press again to go.',
+  /* a friend's running hunt, before a hero joins it or goes back to it (go-ask.js boldJoin) */
+  join_bold: 'This hunt is on Bold. Heroes can die.',
   /* a going hero's bag at the near-full line (src/shell/go-ask.js withBags; a full bag ends that hero's hunt): one a hero, before the hint */
   bag_near: '{name}\'s bag is at {used} of {cap}.',
   /* the purse at the Gold Reserve, which the store never spends (src/shell/hunt-go.js reserveWords): under Needs Attention, and asked before a hunt a supply is already out for */

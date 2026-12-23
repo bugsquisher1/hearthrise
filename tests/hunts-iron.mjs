@@ -38,7 +38,8 @@
 //   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
 //   HU-20 no food, no drink and gold under the Gold Reserve: Needs Attention says each once for the party, and Start Hunt asks first, for that hunt ends at once
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
-//   HU-25 a member home while another player's heroes hunt on: no Risk is lit and no Death Risk said, for the server does not tell theirs (2026-12-23)
+//   HU-25 a member home while another player's heroes hunt on: the Risk the server tells of that hunt is lit with its Death Risk, and on Bold the press asks once
+//         before it goes, in both interfaces; with none told, no Risk is lit and no Death Risk said (2026-12-23)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
 //   HU-24 a hero whose Action Bar is all for another weapon type is in Needs Attention with Add Abilities: the press sends one bar intent and the line goes;
 //         the same bar with its own weapon type worn has no such line, and today's window has the line and the press in Before you go
@@ -73,7 +74,7 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { wi
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', home = null } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', home = null, theirs = null } = {}) => (e) => {
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
   e.level = level; e.gold = 48200; e.skills.level = charXpForLevel(level);
@@ -81,7 +82,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   e.stamina = { ms: 9 * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
   e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: 0, leader: 1, self: 1, open: true, leave_together: false, invited: [],
     members: (alone ? kit.slice(0, 1) : kit).map(([name, weapon, role], i) => ({ seat: i, unit: null, name, level, weapon, role, hunting: !!now && i === 0, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
-  if (home) Object.assign(e.party, { hunt: home, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
+  if (home) Object.assign(e.party, { hunt: home, hunt_risk: theirs, leader_seat: 1, members: e.party.members.map((m) => ({ ...m, hunting: m.seat > 0 })) });   // home, another player's heroes hunt on
   const at = stepOf('mosslight_glade', 14);
   e.danger = { risk, held: { mosslight_glade: at }, ...(now ? { playing: { hunt: now, from: risk, risk, start: stepOf(now, 10), step: at, cool: 0 } } : {}) };
   e.hunt_bests = { min_ms: 600000, grounds: { mosslight_glade: { party: { xp_h: 71200, balance_h: 9100, supply_h: 1240, deep: stepOf('mosslight_glade', 18) } } } };
@@ -295,17 +296,27 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-14', it);
     }));
-    if (runs('HU-25')) {
-      const it = await show(SIZES[0], { level: 10, home: 'mosslight_glade' }), { page } = it;
-      if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-25 CONTROL: the window did not open');
-      else {
-        await page.waitForTimeout(500);
-        await shot(page, 'hunts-iron-member-home');
-        const r = await page.evaluate((w) => { const up = (s) => [...document.querySelectorAll(w + s)].filter((e) => e.getClientRects().length); return { warned: up('.hf-threat').length, death: up('.hf-threat [data-k="death"]').map((e) => e.textContent), lit: up('.hf-risk-go[aria-pressed="true"]').map((e) => e.dataset.risk), go: up('.hw-hunt-enter')[0]?.textContent.trim() }; }, W);
-        if (JSON.stringify(r) !== JSON.stringify({ warned: 1, death: [], lit: [], go: 'Join' })) fails.push('HU-25 a member home while another player\'s heroes hunt on reads ' + JSON.stringify(r));
+    if (runs('HU-25')) await Promise.all([[null, false], ['bold', false], ['steady', false], ['bold', true]].map(async ([theirs, old]) => {
+      const o = { level: theirs ? 20 : 10, home: 'mosslight_glade', theirs }, at = 'HU-25 ' + (theirs ? 'on ' + theirs : 'untold') + (old ? ' in the old interface' : '') + ': ';
+      const it = old ? await open({ viewport: SIZES[0], mutateEnv: account(o) }) : await show(SIZES[0], o), { page } = it;
+      if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push(at + 'CONTROL: the window did not open'); await it.ctx.close(); return; }
+      const read = () => page.evaluate((w) => { const up = (s) => [...document.querySelectorAll(w + s)].filter((e) => e.getClientRects().length); return { warned: up('.hf-threat').length, death: up('.hf-threat [data-k="death"]').map((e) => e.textContent), lit: up('[data-hs-act="stance"][aria-pressed="true"]').map((e) => e.dataset.risk), go: up('.hw-hunt-enter')[0]?.textContent.trim(), said: up('.hh-intent-msg').map((e) => e.textContent.trim()).filter(Boolean) }; }, W);
+      const enters = () => it.s.calls.filter((c) => /hunt_enter/.test(c.name)).length;
+      await page.waitForTimeout(500);
+      await shot(page, 'hunts-iron-member-home-' + (theirs || 'untold') + (old ? '-old' : ''));
+      const was = await read();
+      if (was.lit.join() !== (theirs || '') || was.go !== 'Join' || was.said.length || (!theirs && !old && (was.warned !== 1 || was.death.length))) fails.push(at + 'the page reads ' + JSON.stringify(was));
+      if (theirs) {
+        await page.click(W + '.hw-hunt-enter');
+        await page.waitForTimeout(400);
+        const asked = await read(), sent = enters();
+        if (theirs === 'bold' && (sent || asked.go.toLowerCase() !== 'enter anyway' || asked.said.join() !== 'This hunt is on Bold. Heroes can die.' + (old ? ' Press again to go.' : ''))) fails.push(at + 'the first press ' + JSON.stringify([sent, asked]));
+        if (theirs === 'bold') { await page.click(W + '.hw-hunt-enter'); await page.waitForTimeout(400); }
+        if (enters() !== 1) fails.push(at + 'the press sent ' + enters());
       }
       await done('HU-25', it);
-    }
+    }));
     if (runs('HU-14')) {
       const it = await show(SIZES[0], { now: 'mosslight_glade' }), { page } = it;
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-14 CONTROL: the window did not open over a fight');
@@ -725,6 +736,8 @@ const MUTANTS = [
   ['HU-15 a second Risk pressed while the first is saved is lost', 'src/shell/windows/company-pane.js', 'sc.saving.risk = risk;', ''],
   ['HU-15 a Start goes though the Risk was refused', 'src/shell/windows/company-pane.js', 'if (r.ok && held.enter)', 'if (held.enter)'],
   ['HU-25 the member\'s own Steady is lit', 'src/shell/windows/company-pane.js', 'live.risk : o.back ? null : plan', 'live.risk : plan'],
+  ['HU-25 a friend\'s hunt on Bold is joined unasked', 'src/shell/go-ask.js', "bold ? t('hunts.join_bold') : ''", "''"],
+  ['HU-25 the page keeps the member\'s own Risk', 'src/shell/go-ask.js', '  if (p && p.huntRisk && p.hunt === hunt) return { risk: p.huntRisk };\n', ''],
   ['HU-25 the warning says no death can come', 'src/shell/windows/hunt-facts.js', "prop(death, 'hidden', !!v.unsaid);", ''],
   ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
   ['HU-14 a low window keeps its pictures and loses the Depth bar', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],

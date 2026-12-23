@@ -48,7 +48,7 @@ import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';
 import { armAsk, armTold, askStands, asksFirst, dropAsk, holdAsks } from '../armed-ask.js';
-import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, wentHere, goingOwn, fullBagsOf, stakesOf, yardWords } from '../go-ask.js';
+import { enterAskOf, planAskOf, askedPressWords, boldFloorWords, HOME_ASK, riskHere, boldJoin, leadPlays, wentHere, goingOwn, fullBagsOf, stakesOf, yardWords } from '../go-ask.js';
 export { boldFloorWords };
 import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { huntRows, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
@@ -361,9 +361,9 @@ function patchPage(det, ctx, sc, v) {
   /* THE LEADER'S PARTY OUT (newcomer audit 2026-12-11 #3): another ground, or a Risk its hunt does not play, is one press (party-move.js) */
   const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt: r.hunt, risk });
   const stakes = stakesOf(goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt), cs);
-  /* a member home while its party hunts here: that hunt's Risk is an own hero's still in it, and unsaid where only another account's heroes hunt on */
-  const theirs = follower && rejoin === r.hunt, home = theirs ? partyOutOf(ctx.account, cs) : out;
-  if (page) page.ironFacts(det, ctx, { r, level, party, risk, unsaid: theirs && !(home && home.playing), cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes });
+  /* a member home while its party hunts here: the Risk that hunt plays (go-ask.js leadPlays), unsaid where the server says none */
+  const theirs = follower && rejoin === r.hunt, plays = theirs ? leadPlays(ctx.account, cs.slot, r.hunt) : null;
+  if (page) page.ironFacts(det, ctx, { r, level, party, risk, unsaid: theirs && !plays, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes });
   /* under ?ui=iron the danger is a box of its own and the share a row (hunt-facts.js) */
   text(det.querySelector('.hw-hunt-warn'), [page ? '' : rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level, !!page)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
@@ -393,12 +393,12 @@ function patchPage(det, ctx, sc, v) {
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt && !move, sends = goingOwn(ctx.peers(), cs, party, back);
-  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, full: fullBagsOf(sends), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
+  const ask = now && !move ? null : enterAskOf({ r, party, level, risk, free, own: page ? going.length : 0, compared: !!move && sc.versus === r.hunt + ':' + risk, rejoining: back, bold: back && boldJoin(ctx.account, cs, r.hunt), full: fullBagsOf(sends), dry: dryWords(sends, r.hunt), yard: yardWords(sends) }), plan = planAskOf(cs, r.hunt);
   if (sc.asked && !sc.pending && ![LEAVE_ASK, HOME_ASK].includes(sc.asked.key) && ![ask, plan].some((a) => a && a.key === sc.asked.key)) dropAsk(sc);
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
-  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, out: home, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
+  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, out: theirs ? { playing: plays && { ...plays, hunt: r.hunt } } : out, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
   const working = !!partyJobBlock(cs, ctx.peers());
   patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });
@@ -562,7 +562,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     /* THE ONE CONFIRM (a ground above the hero or a seat, or own heroes staying behind): the first press asks and arms "Enter anyway", the second goes
        (panel 2026-11-01, designer's list), and only while the ask still stands on screen (armed-ask.js, QA pass 9 F1). */
     const row = huntRows().find((x) => x.hunt === hunt) || null, sends = goingOwn(ctx.peers(), cs, lead, rejoining);
-    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? sends.length : 0, compared: moving && !!sc.versus, rejoining, full: fullBagsOf(sends), dry: dryWords(sends, hunt), yard: yardWords(sends) });
+    const ask = enterAskOf({ r: row, party: lead, level: levelOf(cs), risk, free: freeHeroes(cs, ctx.peers()), own: uiIron(ctx.doc) ? sends.length : 0, compared: moving && !!sc.versus, rejoining, bold: rejoining && boldJoin(ctx.account, cs, hunt), full: fullBagsOf(sends), dry: dryWords(sends, hunt), yard: yardWords(sends) });
     if (ask && !askStands(sc, ask.key)) {
       if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
       else { armAsk(sc, ask.key, ask.words); repaint(); }

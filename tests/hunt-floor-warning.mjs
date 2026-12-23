@@ -364,6 +364,25 @@ async function run(base) {
   }
   ok('W2', asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }) }) === null && asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }), rejoining: true }) !== null, 'a member\'s Enter (the leader\'s) or its Rejoin asks wrong');
   ok('W2', /:alone$/.test((asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] }) || {}).key || '') && asks({ level: 20, free: [{ slot: 1, name: 'Kett' }], rejoining: true }) === null, 'a hero leaving its own in town is asked ' + JSON.stringify(asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] })));
+  /* A FRIEND'S RUNNING HUNT ON BOLD (1814-party-hunt-risk.sql): only Bold can kill, and the friend picked it, so the press into it asks once, in range too; a hunt
+     this account's own hero leads, one on another Risk, and one the server says nothing of ask nothing more */
+  {
+    const member = { isLeader: false, me: 1, seats: [] }, P = '00000000-0000-4000-8000-0000000000ab';
+    const bold = asks({ level: 20, party: member, rejoining: true, bold: true }), low = asks({ party: member, rejoining: true, bold: true }), full = asks({ level: 20, party: member, rejoining: true, bold: true, full: [{ name: 'Kett', used: 97, cap: 100 }] });
+    ok('W2', !!bold && bold.words === 'This hunt is on Bold. Heroes can die. Press again to go.' && /:bold$/.test(bold.key) && !bold.tell && asks({ level: 20, party: member, rejoining: true }) === null, 'a press into a friend\'s hunt on Bold is asked ' + JSON.stringify(bold));
+    ok('W2', !!low && /:me:bold$/.test(low.key) && /^This hunt is on Bold/.test(low.words) && !!full && /^This hunt is on Bold.*97 of 100/.test(full.words), 'with another ask beside it: ' + JSON.stringify([low, full]));
+    const seat = (n, name, hunting) => ({ seat: n, name, level: 20, weapon: 'sword', hunting });
+    const friends = (risk, o = {}) => {
+      const members = [seat(0, 'Rook', !o.home), seat(1, 'Kett', !!o.kett), seat(2, 'Wren', false)], hero = (slot, self, playing) => ({ slot, read: (k) => ({ party: { id: P, hunt: 'mosslight_glade', max: 4, leader_seat: o.own ? 2 : 0, self_seat: self, members, hunt_risk: playing ? null : risk },
+        danger: { risk: 'steady', held: {}, playing: playing || null }, name: slot ? 'Wren' : 'Kett' })[k] });
+      const kett = hero(0, 1, o.kett ? { hunt: 'mosslight_glade', from: 'bold', risk: o.kett, start: 0, step: 0, cool: 0 } : null), wren = hero(1, 2);
+      return HW.boldJoin({ characters: () => [kett, wren] }, o.kett || o.own ? wren : kett, o.at || 'mosslight_glade');
+    };
+    const got = [friends('bold'), friends('bold', { kett: 'bold' }), friends(null, { kett: 'steady' }), friends('steady'), friends(null), friends('bold', { own: true }), friends('bold', { home: true }), friends('bold', { at: 'mill_cellar' }), friends('reckless')].map(Number).join('');
+    ok('W2', got === '110000000', 'a friend\'s hunt on Bold (told, played by an own hero), then settled to Steady, on Steady, unsaid, led from here, home, another ground, an unknown Risk: ' + got);
+    const card = read('src/shell/windows/hunt-summary.js');
+    ok('W2', win.includes('rejoining: back, bold: back && boldJoin(ctx.account, cs, r.hunt),') && win.includes('rejoining, bold: rejoining && boldJoin(ctx.account, cs, hunt),') && card.includes('bold: rejoining && boldJoin(ctx.account, cs, hunt),'), 'the page, its press and the end card do not all ask of a friend\'s hunt on Bold');
+  }
   ok('W2', win.includes('if (ask && !askStands(sc, ask.key)) {') && win.includes('const armed = !!ask && askStands(sc, ask.key);') && win.includes("text(enter, page && back ? page.backWords(party, armed) : armed ? askedPressWords(ask) :"), 'the press and the page do not read the one ask');
   {
     const sc = { msg: '' };
@@ -528,6 +547,9 @@ const CONTROLS = [
   ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
+  /* a friend's running hunt on Bold (1814-party-hunt-risk.sql) */
+  ['a press into a friend\'s hunt on Bold is not asked', 'src/shell/go-ask.js', "bold ? t('hunts.join_bold') : ''", "''"],
+  ['the hunt the party\'s Risk is told of is any ground', 'src/shell/go-ask.js', "return (leadPlays(account, cs.slot, hunt) || {}).risk === 'bold';", "return (leadPlays(account, cs.slot, 'mosslight_glade') || {}).risk === 'bold';"],
   /* W7 (2026-12-23): a companion taken out of its training unasked, and one named whose training is over */
   ['Enter ends a companion\'s training unasked', 'src/shell/go-ask.js', "o.yard, r.hunt)", "'', r.hunt)"],
   ['a finished training is asked about', 'src/shell/training-words.js', 'return !!h && !h.ended && !!trainedBy(', 'return !!h && !!trainedBy('],

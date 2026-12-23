@@ -153,6 +153,7 @@ export const HUNTS = {
   party_warned_iron: 'Drużyna powiadomiona.',
   party_not_warned: 'Drużyna nie dostała ostrzeżenia. {why}',
   enter_anyway_hint: 'Kliknij ponownie, aby iść.',
+  join_bold: 'Ryzyko tego polowania: Śmiałe. Bohaterowie mogą zginąć.',
   bag_near: '{name}: torba {used} z {cap}.',
   reserve_ends: 'Poniżej rezerwy złota ({keep}) nie kupisz zapasów. Polowanie skończy się, gdy się wyczerpią.',
   plan_anyway_hint: 'Kliknij Ustaw mimo to, aby zaplanować',

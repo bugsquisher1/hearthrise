@@ -241,6 +241,18 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     holdSeats(phone);
   }
 
+  /* ?ui=iron: EVERY CARD OF THE PARTY STANDS WHOLE (played 2026-12-23 at 1366x641: a friend's tank beside one's own, each with its line under the bars, made
+     the list 11 px too tall, and the fourth card was off the panel with nothing to say so). Cards the room does not take stand closer together, then with a
+     low mana bar, before one is left to the scroll. Judged afresh only when the room or a card's height has changed; the details, which scroll, keep their size. */
+  const FITTED = new WeakMap();
+  function fitCards(el, body, avail) {
+    const now = () => [avail, el.className, ...Array.from(body.querySelectorAll('.hp-m'), (e) => e.offsetHeight)].join();
+    if (FITTED.get(el) === now()) return;
+    const at = (k) => { el.classList.toggle('is-snug', k > 0); el.classList.toggle('is-low', k > 1); return body.scrollHeight <= avail + 1; };
+    if (el.classList.contains('is-expanded')) at(0); else void (at(0) || at(1) || at(2));
+    FITTED.set(el, now());
+  }
+
   /* THE PARTY PANEL HOLDS ITS SEATS (QA pass 13: four heroes' panel was cut through its last line at 1280x720 and 844x390). Where a desktop has no room
      for every seat's four lines and the party's presses, a seat takes three (hunt.css .is-tight; a phone's always does, .is-thin); where a line would be
      cut, the panel ends on the last whole seat or line and the rest is a scroll away. */
@@ -252,6 +264,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     el.classList.toggle('is-thin', phone || room < PARTY_FRAME_PX + n * SEAT_TIGHT_PX);
     /* what the body may take: the panel's own cap less its head and frame, whatever it was cut to last (no height it reads is one it writes) */
     const body = list.parentElement, b = body.getBoundingClientRect(), avail = parseFloat(el.ownerDocument.defaultView.getComputedStyle(el).maxHeight) - (el.offsetHeight - body.clientHeight);
+    if (!phone && uiIron(el.ownerDocument)) fitCards(el, body, avail);
     const rows = Array.from(list.children).concat(Array.from(body.children).slice(Array.from(body.children).indexOf(list) + 1)).filter((e) => e.getClientRects().length);
     const whole = Math.max(0, ...rows.map((e) => Math.ceil(e.getBoundingClientRect().bottom - b.top + body.scrollTop)).filter((y) => y <= avail));
     const v = whole && body.scrollHeight > avail + 1 ? whole + 'px' : '';

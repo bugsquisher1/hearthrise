@@ -67,7 +67,8 @@ export function renderParty(ctx) {
 
 /** One invite in words: "Mira invites you" / "to hunt Millrace Sewer" (or no ground yet). */
 function inviteWords(i) {
-  return { who: t('social.party_invite', { from: i.from }), where: i.hunt ? t('social.last_hunt', { hunt: huntName(i.hunt) }) : '' };
+  /* ...and that its hunt under way is on Bold, where heroes can die (1814-party-hunt-risk.sql) */
+  return { who: t('social.party_invite', { from: i.from }), where: (i.hunt ? t(i.risk ? 'social.the_party_is_hunting_in' : 'social.last_hunt', { hunt: huntName(i.hunt) }) : '') + (i.risk === 'bold' ? '. ' + t('hunts.join_bold') : '') };
 }
 
 function patchInvites(root, ctx, sc, inv) {

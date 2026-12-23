@@ -14,7 +14,7 @@ import { attr, cls } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
-import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
+import { HUNT_INDEX } from '../../data/hunts.js';
 import { PAY } from '../../data/danger.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { andWords } from '../../data/party-words.js';
@@ -252,6 +252,7 @@ function settingsHtml(c, sc, card) {
       + (hold.warn ? '<p class="so-warn">' + esc(hold.warn) + '</p>' : '');
   }
   if (c.p.hunt) h += setRow(esc(t(r.anyHunting ? 'crew.ground' : 'crew.last_hunt')), '<b>' + esc(huntName(c.p.hunt)) + '</b>');
+  if (c.p.huntRisk) h += setRow(esc(t('hunts.head_stance')), '<b>' + esc(t('hunts.stance_' + c.p.huntRisk)) + '</b>');
   return h;
 }
 
@@ -272,13 +273,14 @@ export function canAsk(ctx, cs) {
 /* ── invitations ── */
 
 function letterHtml(ctx, cs, c, i, sc) {
-  const ground = i.hunt ? Object.values(HUNT_GROUNDS).find((g) => g.hunt === i.hunt) : null, band = ground && Array.isArray(ground.band) ? ground.band : null;
+  const band = (i.hunt && HUNT_INDEX[i.hunt] || {}).band;
   const all = ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs], come = joinsOf(i, cs, all), bar = i.bar === 'party_full' ? t('crew.party_full') : i.bar ? refusalWords(i.bar, 'party_join') : '';
   const leaves = joinHomeOf(ctx.account, cs).length ? 'crew.leaves_hunt' : c.p && c.seats.some((s) => !s.own) ? 'crew.leaves_party' : null;
   /* a short name stands under its picture; with a long one they are a line of their own ("Ada ThornCorra", town review 2026-12-23 T127) */
   const names = come.map((o) => nameOf(o) || ''), apart = names.some((n) => n.length > 7);
   const line = (k, v, o = '') => '<p class="so-l-r' + o + '"><span>' + esc(k) + '</span><b>' + esc(v) + '</b></p>';
-  return '<article class="so-letter"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? line(t('crew.last_hunt'), huntName(i.hunt)) : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')
+  /* a hunt under way names its ground alone, clear of the seal, and its Risk (1814-party-hunt-risk.sql); a letter with no room for both drops the faces, never the names */
+  return '<article class="so-letter' + (i.risk ? ' is-told' : '') + (apart ? ' is-apart' : '') + (apart && (i.risk || come.length > 2) ? ' is-full' : '') + '"><h4>' + esc(t('crew.invitation')) + '</h4><h3>' + esc(i.from) + '</h3>' + (i.hunt ? (i.risk ? '<p class="so-l-r"><b>' + esc(huntName(i.hunt)) + '</b></p>' : line(t('crew.last_hunt'), huntName(i.hunt))) : '') + (i.risk ? line(t('hunts.head_stance'), t('hunts.stance_' + i.risk), i.risk === 'bold' ? ' is-warn' : '') : '') + (band ? line(t('crew.rec_level'), band[0] + '–' + band[1]) : '')
     + '<hr>' + (come.length ? '<h4>' + esc(t('crew.joining')) + '</h4><div class="so-l-faces">' + come.map((o, n) => '<span><i class="so-l-f">' + faceHtml(lookOf(o)) + '</i>' + (apart ? '' : esc(names[n])) + '</span>').join('') + '</div>'
       + (apart ? '<p class="so-l-names">' + names.map((n) => '<span>' + esc(n) + '</span>').join(', ') + '</p>' : '') : '')
     + (bar ? '<p class="so-l-bar">' + esc(bar) + '</p>' : leaves ? line(t('crew.on_joining'), t(leaves), ' is-warn') : '')

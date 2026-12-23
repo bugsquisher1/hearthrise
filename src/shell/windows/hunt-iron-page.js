@@ -76,7 +76,7 @@ export function ironPageHtml(v) {
 export const homeWords = (det, asked) => text(det.querySelector('[data-hs-act="party-home"]'), t(asked ? 'hunts.return_town_ask' : 'hunts.return_town'));
 
 /** The press of a hero whose party hunts on here without it: a way back in for one that fell or left, a way in for one that never went. */
-export const backWords = (party, asked) => t(asked ? 'hunts.rejoin_anyway' : rejoinWord(party) === 'hunts.join' ? 'hunts.join' : 'hunts.rejoin_party');
+export const backWords = (party, asked) => t(rejoinWord(party) === 'hunts.join' ? (asked ? 'controls.enter_anyway' : 'hunts.join') : asked ? 'hunts.rejoin_anyway' : 'hunts.rejoin_party');
 
 const LOW_PX = 450, FIGHT_PX = 580;
 /* a tab opens at its top, also when the arrow's glide (hunt-facts.js pageOn) was still under way on the last one: the step the browser had already

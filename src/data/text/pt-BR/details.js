@@ -68,6 +68,8 @@ export const DETAILS = {
   compare: 'Comparação de Equipamento',
   compare_all: 'Comparar Tudo',
   compare_less: 'Mostrar Resumo',
+  below_heroes: { one: 'Mais {count} Herói', other: 'Mais {count} Heróis' },
+  below: 'Mais Abaixo',
   verdict_best: 'Recomendado',
   verdict_upgrade: 'Melhoria',
   verdict_tradeoff: 'Troca',

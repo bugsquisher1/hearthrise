@@ -23,6 +23,8 @@
 //   IL-14 the menu's Equip of a two-handed weapon opens the question about the other hand at once, with no line about a Confirm there isn't (T105)
 //   IL-15 at 1366 x 768, in English, Polish and Portuguese: every press whole, four heroes in view beside a piece that trades three numbers, every number whole, the title whole on its plate, the
 //         one lit press with its ember line, the open item and the piece it is compared with ringed, as in the approved prototype
+//   IL-16 at 1366 x 641, in the three languages: Equip and Sell stand beside More, which holds every other press; the heroes under the presses are
+//         counted on the line over them and a press on it brings them up; Escape shuts More before the window. At 768 every press is out, with no More
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -329,6 +331,57 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-16')) for (const lang of ['en', 'pl-PL', 'pt-BR']) {
+      const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); Object.assign(e.pieces.pieces[0], { rarity: 'very_rare', traits: [{ id: 'last_file', rank: 2 }, { id: 'worrier', rank: 1 }] }); } });
+      const read = () => page.evaluate((b) => {
+        const p = document.querySelector(b + '.iv-item.is-on'), body = p && p.querySelector('.it-body');
+        if (!body) return null;
+        const says = p.querySelector('.it-below > *'), line = (says || p.querySelector('.it-acts')).getBoundingClientRect().top, words = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+        const btns = [...p.querySelectorAll('.it-acts button')];
+        return { says: says ? says.textContent : '', under: [...p.querySelectorAll('.it-rows > li')].filter((e) => e.getBoundingClientRect().bottom > line + 2).length, acts: btns.map((e) => e.getAttribute('data-hs-act')),
+          cut: btns.concat(says || []).filter((e) => words(e).left < e.getBoundingClientRect().left || words(e).right > e.getBoundingClientRect().right).map((e) => e.textContent) };
+      }, B);
+      if (!up || !(await openBag(page))) fails.push('IL-16 CONTROL: the Inventory did not open in ' + lang);
+      else for (const [what, sel] of [['a helmet', '.hw-pocket[data-item="iron_helm"]'], ['a Rare', '.hw-pockets > li[data-piece]']]) {
+        const at = ' for ' + what + ' in ' + lang;
+        await go(page, B + sel);
+        await shot(page, 'item-641-' + lang + '-' + what.slice(2));
+        const shut = await read();
+        if (!shut) { fails.push('IL-16 CONTROL: no Item Details' + at); continue; }
+        if (shut.acts.join() !== 'primary,it-sell,it-rest') fails.push('IL-16 the presses beside More read ' + shut.acts.join() + at);
+        if (shut.under ? !shut.says.includes(String(shut.under)) : shut.says) fails.push('IL-16 ' + shut.under + ' heroes are under the presses and the line says "' + shut.says + '"' + at);
+        if (what === 'a Rare' && !shut.under) fails.push('IL-16 CONTROL: every hero is in view' + at);
+        if (shut.says) {
+          await page.evaluate((b) => { const e = document.querySelector(b + '.it-body'); e.scrollTop = e.scrollHeight; }, B);
+          await page.waitForTimeout(150);
+          const wheel = await read();
+          if (wheel.under || wheel.says) fails.push('IL-16 scrolled to its foot the line still says "' + wheel.says + '"' + at);
+          await page.evaluate((b) => { document.querySelector(b + '.it-body').scrollTop = 0; }, B);
+          await page.waitForTimeout(150);
+          await go(page, B + '.it-below > *');
+          const foot = await read();
+          if (foot.under || foot.says) fails.push('IL-16 the line leaves ' + foot.under + ' heroes out of view and says "' + foot.says + '"' + at);
+        }
+        await go(page, B + '[data-hs-act="it-rest"]');
+        const all = await read();
+        for (const act of what === 'a Rare' ? ['it-market', 'it-store', 'it-ask'] : ['it-market', 'deposit-one', 'it-ask']) if (!all.acts.includes(act)) fails.push('IL-16 More does not hold ' + act + at);
+        const cut = [...new Set(shut.cut.concat(all.cut))];
+        if (cut.length) fails.push('IL-16 press cut: ' + cut.join(', ') + at);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(250);
+        const back = await read();
+        if (!back || back.acts.length !== 3) fails.push('IL-16 Escape with More open leaves ' + (back ? back.acts.join() : 'no window') + at);
+      }
+      if (lang === 'en') {
+        await page.setViewportSize({ width: 1366, height: 768 });
+        await page.waitForTimeout(900);
+        await go(page, B + '.hw-pocket[data-item="iron_helm"]');
+        const tall = await read();
+        if (!tall || tall.acts.includes('it-rest') || tall.acts.length < 5) fails.push('IL-16 at 1366 x 768 the presses read ' + (tall && tall.acts.join()));
+      }
+      await ctx.close();
+    }
   });
 }
 
@@ -364,6 +417,12 @@ const MUTANTS = [
   ['IL-13 a Level 1 Rare has no Item Level', 'src/shell/piece-words.js', '? shownLevel(il) : null', '? null : null'],
   ['IL-13 a Whetstone is an Upgrade with no numbers', 'src/shell/item-verdicts.js', '.filter((c) => c.delta);\n    return judge(row);', ".filter((c) => c.delta);\n    row.verdict = 'upgrade';\n    return row;"],
   ['IL-13 a rune is compared as gear', INV + 'item-facts.js', ' && !isRune(ITEMS[id]);', ';'],
+  ['IL-16 every press stands out on a very short screen', INV + 'item-presses.js', 'o.tiny && rest.length > 2', 'false'],
+  ['IL-16 More on a 768 px screen', INV + 'item-place.js', 'TINY_VIEW = 740', 'TINY_VIEW = 800'],
+  ['IL-16 nothing says heroes are under the presses', INV + 'item-place.js', 'markup(below, more ?', 'markup(below, false ?'],
+  ['IL-16 the line stays at the foot', INV + 'item-place.js', '() => tellBelow(pane), { passive', '() => {}, { passive'],
+  ['IL-16 the line goes nowhere', INV + 'item-place.js', 'b.scrollTop = b.scrollHeight', 'b.scrollTop = b.scrollTop'],
+  ['IL-16 Escape shuts the window with More open', INV + 'item-acts.js', 'else if (sc.itMore === sub.key) sc.itMore = null; else', 'else'],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

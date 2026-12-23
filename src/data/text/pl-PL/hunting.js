@@ -8,7 +8,7 @@ export const HUNTING = {
   effect: 'Efekt',
   setup: 'Zestaw {n}',
   save: 'Zapisz',
-  empty_slot: 'Puste miejsce',
+  empty_slot: 'Opróżnij miejsce',
   hunt_again_off: '{why}',
   character: 'Bohater {slot}',
   kills: '{kills} [zabójstwo|zabójstwa|zabójstw]',

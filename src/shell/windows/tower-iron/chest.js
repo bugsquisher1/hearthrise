@@ -67,7 +67,7 @@ function patchPlay(el, root, ctx, sc, m) {
 
 /** Paint the tab: the keys, the opening, or the loot. */
 export function patchChest(root, ctx, sc) {
-  const el = root.querySelector('.ic-chest'), m = ctx.character ? readOf(ctx.character, sc) : null;
+  const el = root.querySelector('.ic-chest'), m = ctx.character ? readOf(ctx.character, sc, ctx.peers()) : null;
   if (!el) return;
   if (!m) { NOW.delete(root); markup(el.querySelector('.ic-right'), '<p class="ic-note">' + t('tower.not_ready') + '</p>'); return; }
   NOW.set(root, { ctx, sc, m });
@@ -79,7 +79,7 @@ export function patchChest(root, ctx, sc) {
   if (view === 'play') patchPlay(el, root, ctx, sc, m);
   else if (view === 'loot') {
     markup(el.querySelector('.ic-loot'), lootHtml(m, sc.result));
-    markup(el.querySelector('.ic-sill'), lootFootHtml(readOf(ctx.character, Object.assign({}, sc, { icN: 1 })), sc));
+    markup(el.querySelector('.ic-sill'), lootFootHtml(readOf(ctx.character, Object.assign({}, sc, { icN: 1 }), ctx.peers()), sc));
   } else {
     markup(el.querySelector('.ic-holds'), leftHtml(m));
     markup(el.querySelector('.ic-right'), rightHtml(m, sc, !!sc.pending));
@@ -112,7 +112,7 @@ function open(ctx, sc, n, repaint) {
 export function actChest(ctx, root, sc, action, ev, el, repaint) {
   if (!action.startsWith('ic-')) return false;
   if (ev.type !== 'click') return true;
-  const m = ctx.character ? readOf(ctx.character, sc) : null;
+  const m = ctx.character ? readOf(ctx.character, sc, ctx.peers()) : null;
   if (!m) return true;
   const next = () => { if (sc.icPlay && sc.result && sc.icPlay.i + 1 < sc.result.opens.length) sc.icPlay = { i: sc.icPlay.i + 1, ready: false }; else sc.icPlay = null; repaint(); };
   if (action === 'ic-tap') { if (sc.icPlay && !hurryChest(el)) next(); return true; }

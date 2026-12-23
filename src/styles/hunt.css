@@ -561,7 +561,7 @@ select.ca-token { field-sizing: content; }
 .hs-win[data-hs-win="configure-action"] .ca-pick { flex: 1 0 200px; grid-template-rows: minmax(0, 1fr); }
 .hs-win[data-hs-win="configure-action"] .ca-well { max-height: none; }
 .hs-win[data-hs-win="configure-action"] .ca-detail { overflow-y: auto; overscroll-behavior: contain; }
-.ca-head, .ca-row { display: grid; grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 48px 88px 64px; align-items: center; column-gap: 12px; padding: 0 8px; }
+.ca-head, .ca-row { display: grid; grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 48px 94px 64px; align-items: center; column-gap: 12px; padding: 0 8px; }
 .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 76px 140px; }
 /* ammo: its price stands once, under "g per shot" (playtest 2026-12-01), so its empty column 1 takes no room */
 .ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 128px 64px; }
@@ -1006,7 +1006,7 @@ label.st-line { cursor: pointer; }
   .ca-pinned.is-on + .ca-runs .ca-head { top: 0; }
   .ca-detail { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain; }
   /* (the gold and cooldown columns, data-c 1, give way to the detail beside the list) */
-  .ca-head, .ca-row { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; column-gap: 6px; padding: 0 4px; }
+  .ca-head, .ca-row { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 94px 64px; column-gap: 6px; padding: 0 4px; }
   .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 140px; }
   .ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 104px 64px; }
   /* The heads stick to the sheet's scroller while their run scrolls under them: solid, so no row reads through. */

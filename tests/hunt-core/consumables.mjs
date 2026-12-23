@@ -81,21 +81,46 @@ const cases = {
     return null;
   },
   /* A FOOD THE PURSE CANNOT BUY ENDS THE HUNT ONLY WHEN NO SLOT CAN FEED (lane b-supplies-bury): slot 1 names
-     the store's food, the purse is short of it, slot 2 names the own Cooked Shrimp. Slot 2 eats and the hunt goes
-     on; with the shrimp gone and still no gold, the hunt ends gold_out. */
+     the store's food, the purse is short of it, slot 2 names the own Cooked Trout (no version of slot 1's food, so
+     slot 1 can't eat it). Slot 2 eats and the hunt goes on; with the trout gone and still no gold, the hunt ends gold_out. */
   'short-store-slot-falls-through': (M) => {
-    const hs = supplySession(M, { bag: { cooked_shrimp: { loaded: 1 } }, purse: 1 });
+    const hs = supplySession(M, { bag: { cooked_trout: { loaded: 1 } }, purse: 1 });
     const below = [{ metric: 'self_hp_pct', op: 'lt', value: 80 }];
     const slots = M.conditions.heroSlots([{ action: { type: 'consume', id: STORE_FOOD }, conditions: below, join: 'and' },
-      { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: below, join: 'and' }], null);
+      { action: { type: 'consume', id: 'cooked_trout' }, conditions: below, join: 'and' }], null);
     const { h, inst, sc } = oneHero(M, { hp: 50 }, { hs, slots });
     M.consumables.consume(inst, sc);
     const first = eats(sc)[0];
-    if (!first || first.item !== 'cooked_shrimp' || first.source !== 'own') return 'slot 2 did not feed the hero past the unaffordable slot 1: ' + JSON.stringify(first);
+    if (!first || first.item !== 'cooked_trout' || first.source !== 'own') return 'slot 2 did not feed the hero past the unaffordable slot 1: ' + JSON.stringify(first);
     if (hs.goldOut) return 'an unaffordable slot ended the hunt while slot 2 could still feed';
     h.otHp = null; h.hp = 50; sc.atMs = 5000;
     M.consumables.consume(inst, sc);
     return hs.goldOut === true ? null : 'with no slot able to feed and no gold, the hunt did not end gold_out';
+  },
+  /* OWN GOODS FIRST (the owner, 2026-12-23): a slot naming the store's food or drink spends the hero's own version of it first, free, and
+     buys only when that is gone; the run-out line names the same slot. Only its own version: Cooked Trout is never eaten for Salted Shrimp. */
+  'store-slot-spends-own-first': (M) => {
+    for (const [want, own, uses, low] of [[STORE_FOOD, 'cooked_shrimp', eats, 'hp'], [STORE_DRINK, 'turnip_juice', drinks, 'mana']]) {
+      const hs = supplySession(M, { bag: { [own]: { loaded: 2 }, cooked_trout: { loaded: 5 } }, purse: 1000 });
+      const x = oneHero(M, { hp: 100, mana: 100, [low]: 10 }, { hs, slots: M.conditions.heroSlots([{ action: { type: 'consume', id: want }, conditions: [], join: 'and' }], null) });
+      for (let k = 0; k < 3; k++) { x.h.otHp = null; x.h.otMana = null; x.h[low] = 10; x.sc.atMs = k * 5000; M.consumables.consume(x.inst, x.sc); }
+      const got = uses(x.sc).map((e) => e.item + ':' + e.source + ':' + e.gold).join(), price = hs.basics[want].price;
+      if (got !== [own + ':own:0', own + ':own:0', want + ':store:' + price].join()) return 'a ' + want + ' slot over 2 ' + own + ' used ' + got;
+      if (hs.purse !== 1000 - price) return 'the purse paid ' + (1000 - hs.purse) + ', want ' + price + ' (the hero\'s own is free)';
+      const dry = x.sc.events.filter((e) => e.type === 'slot_dry');
+      if (dry.length !== 1 || dry[0].item !== own || dry[0].next !== want || dry[0].slot !== 1) return 'the run-out line read ' + JSON.stringify(dry);
+    }
+    return null;
+  },
+  /* ...and the store being off for the hero never stops it eating its own through that slot; with none left the slot is struck. */
+  'store-off-still-eats-own': (M) => {
+    const hs = supplySession(M, { bag: { cooked_shrimp: { loaded: 1 } }, purse: 1000, supplySource: 'mine', onEmpty: 'end' });
+    const x = oneHero(M, { hp: 10 }, { hs, slots: M.conditions.heroSlots([{ action: { type: 'consume', id: STORE_FOOD }, conditions: [], join: 'and' }], null) });
+    M.consumables.consume(x.inst, x.sc);
+    x.h.otHp = null; x.h.hp = 10; x.sc.atMs = 5000;
+    M.consumables.consume(x.inst, x.sc);
+    const got = eats(x.sc).map((e) => e.item + ':' + e.source).join();
+    return got === 'cooked_shrimp:own' && hs.purse === 1000 ? null : 'with the store off the slot ate ' + (got || 'nothing') + ', purse ' + hs.purse;
   },
   /* SLOT 1 FIRST (Tyler 10-18): two slots whose conditions both pass and that both can act — the
      earlier slot fires and the later one does not; swap their places and the other one fires. */
@@ -317,6 +342,44 @@ const cases = {
     }
     return JSON.stringify(a.healed) === JSON.stringify(b.healed) ? null : 'attended healed ' + JSON.stringify(a.healed) + ', away ' + JSON.stringify(b.healed);
   },
+  /* OFF MEANS OFF: the hero's own version on a slot switched Off is kept (goods saved to sell), so the store's slot buys and its item_qty reads
+     none of it; the run-out line of another food names what the slot buys. A slot of some other food switched Off keeps nothing. */
+  'store-slot-keeps-what-is-off': (M) => {
+    for (const [offId, want] of [['cooked_shrimp', STORE_FOOD + ':store'], ['cooked_trout', 'cooked_shrimp:own']]) {
+      const bar = [{ action: { type: 'consume', id: STORE_FOOD }, conditions: [], join: 'and' }, { action: { type: 'consume', id: offId }, conditions: [], join: 'and', enabled: false }];
+      const hs = supplySession(M, { bag: { cooked_shrimp: { loaded: 5 }, cooked_trout: { loaded: 5 } }, purse: 1000 });
+      const x = oneHero(M, { hp: 10 }, { hs, slots: M.conditions.heroSlots(bar, null) });
+      M.consumables.consume(x.inst, x.sc);
+      const got = eats(x.sc).map((e) => e.item + ':' + e.source).join();
+      if (got !== want) return offId + ' switched Off and 5 Cooked Shrimp carried: the ' + STORE_FOOD + ' slot used ' + got + ', want ' + want;
+    }
+    const hs = supplySession(M, { bag: { cooked_trout: { loaded: 1 }, cooked_shrimp: { loaded: 5 } }, purse: 1000 });
+    const bar = [['cooked_trout', true], [STORE_FOOD, true], ['cooked_shrimp', false]].map(([id, enabled]) => ({ action: { type: 'consume', id }, conditions: [], join: 'and', enabled }));
+    const x = oneHero(M, { hp: 10 }, { hs, slots: M.conditions.heroSlots(bar, null) });
+    M.consumables.consume(x.inst, x.sc);
+    const dry = x.sc.events.filter((e) => e.type === 'slot_dry');
+    return dry.length === 1 && dry[0].next === STORE_FOOD && dry[0].slot === 2 ? null : 'the last Cooked Trout eaten, its run-out line read ' + JSON.stringify(dry);
+  },
+  /* BOTH PATHS for own goods first: a bar naming only the store's food, viewed (2 s windows) and with the browser closed (one window), eats
+     the same own Cooked Shrimp first and buys the same meals after. */
+  'span-own-first-attended-and-away': (M) => {
+    const run = (away) => {
+      const a = member(M, 'a', { unitId: 1, hp: 30, maxHp: 300, bag: { cooked_shrimp: { loaded: 2 } } });
+      a.hs.basics = supplySession(M).basics; a.hs.purse = 1000;
+      a.hero.slots = M.conditions.heroSlots([{ action: { type: 'consume', id: STORE_FOOD }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 90 }], join: 'and' }], null);
+      const fx = spanFixture(M, 11, { spanMs: 60000, members: [a] });
+      fx.inst.world.units.find((u) => u.side === 'hero').hp = 30;
+      if (away) fx.ctx.away = true;
+      const out = JSON.parse(runSpan(M, fx, away ? [] : Array.from({ length: 29 }, (_, i) => T0 + (i + 1) * 2000)));
+      return out.events.filter((e) => e.type === 'eat' && e.u === 1).map((e) => e.atMs + ' ' + e.item + ' ' + e.source);
+    };
+    const a = run(false), b = run(true);
+    for (const [path, r] of [['attended', a], ['away', b]]) {
+      const src = r.map((x) => x.split(' ').slice(1).join(' '));
+      if (src.length < 3 || src[0] !== 'cooked_shrimp own' || src[1] !== 'cooked_shrimp own' || src.slice(2).some((x) => x !== STORE_FOOD + ' store')) return path + ': the meals were ' + JSON.stringify(r);
+    }
+    return JSON.stringify(a) === JSON.stringify(b) ? null : 'attended ate ' + JSON.stringify(a) + ', away ' + JSON.stringify(b);
+  },
   /* Persisted: an over-time half survives a settle cut (encode/decode between sub-steps). */
   'over-time-survives-a-cut': (M) => {
     const run = (cut) => {
@@ -364,6 +427,24 @@ const mutants = [
   { name: 'the first unaffordable food ends the hunt (slot 2 never asked)', case: 'short-store-slot-falls-through',
     edits: [['src/core/hunt/consumables.js', "      if (w.why === 'gold_short') { if (w.kind === 'food') starved = true; return { why: 'gold_short' }; }",
       "      if (w.why === 'gold_short') { if (w.kind === 'food') hero.hs.goldOut = true; return { why: 'gold_short' }; }"]] },
+  { name: 'a store slot buys while the hero carries its own version', case: 'store-slot-spends-own-first',
+    edits: [['src/core/action-rules.js', "    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };\n", '']] },
+  { name: 'a store slot eats any own food, not its own version only', case: 'store-slot-spends-own-first',
+    edits: [['src/core/action-rules.js', "    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };\n",
+      "    const any = Object.keys(hs.bag).find((k) => leftOf(hs, k) > 0 && CONSUMABLES[k]);\n    if (any) return { id: any, source: 'own', price: 0 };\n"]] },
+  { name: 'the run-out line names the crafted item it just ran out of', case: 'store-slot-spends-own-first',
+    edits: [['src/core/hunt/consumables.js', '    const w = resolveLine(hero.hs, id, null, r.slot.buys);\n    if (w.id && !w.why) return { item: w.id,', '    const w = resolveLine(hero.hs, id, null, r.slot.buys);\n    if (w.id && !w.why) return { item,']] },
+  { name: 'a store slot eats the own version a slot switched Off keeps', case: 'store-slot-keeps-what-is-off',
+    edits: [['src/core/hunt/conditions.js', "slot: buys(s) ? { ...s, buys: true } : s, at", 'slot: s, at']] },
+  { name: 'any food switched Off keeps every own food', case: 'store-slot-keeps-what-is-off',
+    edits: [['src/data/consumables.js', 's.enabled === false && s.action.id === twin)', "s.enabled === false && s.action.type === 'consume')"]] },
+  { name: 'the run-out line promises the food a slot switched Off keeps', case: 'store-slot-keeps-what-is-off',
+    edits: [['src/core/hunt/consumables.js', 'resolveLine(hero.hs, id, null, r.slot.buys)', 'resolveLine(hero.hs, id)']] },
+  { name: 'the store off strikes the slot over the hero\'s own stock', case: 'store-off-still-eats-own',
+    edits: [['src/core/action-rules.js', "    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };\n    if (!storeAllowed(hs)) return { why: 'store_off' };",
+      "    if (!storeAllowed(hs)) return { why: 'store_off' };\n    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };"]] },
+  { name: 'span: a store slot buys while the hero carries its own version', case: 'span-own-first-attended-and-away',
+    edits: [['src/core/action-rules.js', "    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };\n", '']] },
   { name: 'the last slot is tried first', case: 'slot-one-first',
     edits: [['src/core/hunt/conditions.js', '  for (const row of rows) {\n    const t = testSlot(inst, u, h, row.slot, atMs);', '  for (const row of rows.slice().reverse()) {\n    const t = testSlot(inst, u, h, row.slot, atMs);']] },
   { name: 'a store use is free', case: 'configured-store-slot',
@@ -372,7 +453,7 @@ const mutants = [
     edits: [['src/data/start-kit.js', "  startSlot('d_food', 'cooked_shrimp', 'self_hp_pct', 60),\n", ''],
       ['src/data/start-kit.js', "  startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 30),\n", "  startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 30),\n  startSlot('d_food', 'cooked_shrimp', 'self_hp_pct', 60),\n"]] },
   { name: 'a drink waits for its running over-time half', case: 'drink-never-starves-food',
-    edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  const line = resolveLine(hero.hs, action.id);", "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  if (kind === 'drink' && u.otMana) return { kind, why: 'ticking' };\n  const line = resolveLine(hero.hs, action.id);"]] },
+    edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  const line = resolveLine(hero.hs, action.id, null, slot.buys);", "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  if (kind === 'drink' && u.otMana) return { kind, why: 'ticking' };\n  const line = resolveLine(hero.hs, action.id, null, slot.buys);"]] },
   { name: 'a ticking drink keeps its bar place (food starves)', case: 'food-while-a-drink-ticks',
     edits: [['src/core/hunt/consumables.js', '  if (!Array.isArray(u.otMana)) return rows;', '  return rows;']] },
   { name: 'the shared cooldown back at 1 s', case: 'one-shared-lane',
@@ -392,11 +473,11 @@ const mutants = [
   { name: 'the over-time ticks are not credited', case: 'tally-healed-is-hp-restored',
     edits: [['src/core/hunt/consumables.js', "      if (stat === 'hp') healed(u, landed, item, sc);\n", '']] },
   { name: 'food waits for the running over-time half', case: 'food-during-over-time',
-    edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  const line = resolveLine(hero.hs, action.id);", "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  if (kind === 'food' && u.otHp) return { kind, why: 'ticking' };\n  const line = resolveLine(hero.hs, action.id);"]] },
+    edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  const line = resolveLine(hero.hs, action.id, null, slot.buys);", "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  if (kind === 'food' && u.otHp) return { kind, why: 'ticking' };\n  const line = resolveLine(hero.hs, action.id, null, slot.buys);"]] },
   { name: 'a second over-time half stacks on the first', case: 'food-during-over-time',
     edits: [['src/core/hunt/consumables.js', '  u[OT_KEY[stat]] = later > 0 ? [later,', '  u[OT_KEY[stat]] = later > 0 ? [later + (Array.isArray(u[OT_KEY[stat]]) ? u[OT_KEY[stat]][0] : 0),']] },
   { name: 'food waits after an ability heal', case: 'eat-right-after-a-heal',
-    edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  const line = resolveLine(hero.hs, action.id);", "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  if (kind === 'food' && Number.isInteger(u.healedAt)) return { kind, why: 'healed' };\n  const line = resolveLine(hero.hs, action.id);"]] },
+    edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  const line = resolveLine(hero.hs, action.id, null, slot.buys);", "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n  if (kind === 'food' && Number.isInteger(u.healedAt)) return { kind, why: 'healed' };\n  const line = resolveLine(hero.hs, action.id, null, slot.buys);"]] },
   { name: 'the over-time half is not persisted', case: 'over-time-survives-a-cut',
     edits: [['src/core/hunt/consumables.js', "  unit: Object.freeze([['laneAt', 'int'], ['otHp', 'json'], ['otMana', 'json']]),",
       "  unit: Object.freeze([['laneAt', 'int'], ['otMana', 'json']]),"]] },

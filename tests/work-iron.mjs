@@ -19,7 +19,7 @@
 //         that tier at the shown price; while the benches are dark no tier has a price or a press
 //   WK-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
 //   WK-6  a server without orders: the board orders by the whole quote, marks the amount "~" (about), and Start sends today's hr_trade_job_start with the quoted count
-//   WK-7  TRAIN AFTER THIS JOB (1654-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the skill the hero's role fights with,
+//   WK-7  TRAIN AFTER THIS JOB (1687-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the skill the hero's role fights with,
 //         a skill press that skill, a press while on null (off); on again it asks the skill last picked; the running job's Then row names it; below
 //         the training Level the switch is off and says the Level; a server without the section draws no switch
 //   WK-8  WHILE THE HERO ON SCREEN TRAINS, at 1366×768: the order stands whole over the action bar as in town, under the training's own bar, inside the World
@@ -232,7 +232,7 @@ async function checks(overrides, shots, opts) {
         e.inventory.wolf_pelt = 20;
       } });
       if (!up || !(await openWork(page))) { fails.push('WK-4 the Work window did not open'); await ctx.close(); continue; }
-      s.answer = { hr_bench_buy: (b) => { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; s.env.trade_jobs.work = JSON.parse(JSON.stringify(WORK)); s.env.trade_jobs.work.benches[1].tier = 2; s.env.trade_jobs.work.benches[1].next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: false }; delete s.env.trade_jobs.work.benches[1].later; return Object.assign({ ok: true, charged: { gold: b.p_price } }, s.next()); } };
+      s.answer = { hr_bench_buy: (b) => { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; s.env.trade_jobs.work = JSON.parse(JSON.stringify(WORK)); s.env.trade_jobs.work.benches[1].tier = 2; s.env.trade_jobs.work.tool.wears_from = 15; s.env.trade_jobs.work.benches[1].next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: true, goods: { steel_bar: 110 }, recipes: 4, usable: 0, band: 4 }; delete s.env.trade_jobs.work.benches[1].later; return Object.assign({ ok: true, charged: { gold: b.p_price } }, s.next()); } };
       await click(page, '[data-hs-act="wtiers"]', 400);
       const tiers = await page.$$eval(W + '.wk-bench[data-trade]', (rows) => rows.map((r) => r.getAttribute('data-trade') + ':' + Array.from(r.querySelectorAll('.wk-tc')).map((c) => (c.classList.contains('is-own') ? '*' : '') + (c.querySelector('button') ? '!' : '') + c.querySelector('.wk-tc-state').textContent).join(',')));
       await shot(page, 'work-iron-tiers-' + (lit ? 'lit' : 'dark'));
@@ -265,7 +265,20 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => document.querySelectorAll(w + '.wk-bench[data-trade="smithing"] .wk-tc.is-own').length === 2, W, 4000);
         const b = asked(s, 'hr_bench_buy'), after = await page.$$eval(W + '.wk-bench[data-trade="smithing"] .wk-tc', (cs) => cs.map((c) => (c.classList.contains('is-own') ? '*' : '') + c.querySelector('.wk-tc-state').textContent).join(','));
         if (b.length !== 1 || b[0].p_trade !== 'smithing' || b[0].p_tier !== 2 || b[0].p_price !== 150000) fails.push('WK-4 the yes sent ' + JSON.stringify(b));
-        if (after !== '*Owned,*Owned,Smithing 41 · 530,000 gp,Smithing 61,Smithing 81') fails.push('WK-4 after the purchase the Forge reads ' + after);
+        if (after !== '*Owned,*Owned,530,000 gp,Smithing 61,Smithing 81') fails.push('WK-4 after the purchase the Forge reads ' + after);
+        /* a tier whose recipes wait for a hunting ground says so on its card, and its question names the ground (1800-tools-wear-from.sql) */
+        const now = await page.$$eval(W + '.wk-tc-now', (es) => es.map((e) => e.textContent + (e.scrollWidth > e.clientWidth + 1 ? ' cut' : '')).join('|'));
+        await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
+        const why = await page.$eval(W + '.wk-tiers-ask', (e) => { const p = e.querySelector('.wk-now'); return p ? p.textContent : 'nothing'; });
+        if (now !== 'Recipes usable now: 0 of 4' || why !== 'Recipes usable now: 0 of 4 · Hunt The Pyre Field first') fails.push('WK-4 a tier with no recipe usable yet reads ' + JSON.stringify([now, why]));
+        await shot(page, 'work-iron-tier-usable');
+        /* a new company's tools have no wear to count down */
+        await click(page, '[data-hs-act="confirm-no"]', 200);
+        await click(page, '[data-hs-act="wtiers-close"]', 200);
+        await click(page, '.wk-tool[data-trade="fishing"]', 500);
+        const safe = await page.evaluate((w) => [w + '.wk-in.is-tool small', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).textContent).join('|'), W);
+        if (safe !== 'No wear until hero Level 15|Fishing Rod, no wear until hero Level 15') fails.push('WK-4 a new company\'s rod reads ' + JSON.stringify(safe));
+        await shot(page, 'work-iron-tool-new');
         await shot(page, 'work-iron-tier-bought');
       } else if (tiers.some((t) => /!|gp/.test(t)) || tiers.length !== 4) fails.push('WK-4 dark benches offer a tier: ' + tiers.join('|'));
       if (errors.length) fails.push('WK-4 console errors: ' + errors.slice(0, 2).join(' | '));
@@ -349,7 +362,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('WK-9')) for (const code of ['pt-BR', 'pl-PL']) {
-      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: account });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript((c) => localStorage.setItem('hr.lang', c + '@1'), code); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
       const say = (what) => fails.push('WK-9 in ' + code + ' ' + what);
       if (!up || !(await openWork(page))) say('the Work window did not open'); else {
         await page.waitForTimeout(300);
@@ -358,6 +371,26 @@ async function checks(overrides, shots, opts) {
         if (/Cooking/.test(at.trade)) say('the window is still in English');
         if (at.station !== 'kitchen-1.png') say('the workstation\'s picture is ' + at.station);
         if (at.cut.length) say('a value is cut: ' + at.cut.join(' | '));
+        /* T146: Buy Job Time whole inside the window, and the XP row's Level whole */
+        const foot = await page.evaluate((w) => { const root = document.querySelector(w + '.wk'), win = root.getBoundingClientRect(), b = root.querySelector('.wk-buytime'), x = root.querySelector('.wk-facts [data-f="xp"] > b');
+          /* the review's clocks beside this account's name of twenty letters (Pozostały czas pracy: 13 h 57 min, Odnowienie za 13 h 13 min) */
+          root.querySelector('.wk-dayw > b').textContent = '13 h 57 min'; root.querySelector('.wk-resets > b').textContent = '13 h 13 min';
+          const r = b.getBoundingClientRect(), goes = root.querySelector('.wk-goes').getBoundingClientRect(), lh = parseFloat(getComputedStyle(root.querySelector('.wk-goes')).lineHeight) || 16;
+          return { out: r.right > win.right + 1 || b.scrollWidth > b.clientWidth + 1, xp: !!x && x.scrollWidth > x.clientWidth + 1, goes: Math.round(goes.height / lh) }; }, W);
+        if (foot.out) say('Buy Job Time runs past the window');
+        if (foot.xp) say('the Level under XP is cut');
+        if (foot.goes > 2) say('where goods go takes ' + foot.goes + ' lines in the foot');
+        /* Buy Job Time stands whole beside the longest hero's name, and the foot keeps one line's height (town review T146) */
+        const fs = await page.evaluate((w) => { const f = document.querySelector(w + '.wk-foot'), b = f.querySelector('.wk-buytime').getBoundingClientRect(), r = f.getBoundingClientRect(); return { past: Math.round(b.right - r.right), tall: Math.round(r.height), press: Math.round(b.height), over: f.scrollWidth - f.clientWidth }; }, W);
+        const crew = await page.evaluate((w) => { const c = document.querySelector(w + '.wk-cw'), n = c.querySelector('.wk-cw-name'), l = c.querySelector('.wk-cw-left'), one = n.offsetHeight, tall = c.offsetHeight; l.textContent = '9h 57m';
+          const r = { name: n.textContent, one, grew: c.offsetHeight - tall, cut: Math.max(n.scrollWidth - n.clientWidth, l.getBoundingClientRect().right - c.getBoundingClientRect().right) }; l.textContent = ''; return r; }, W);
+        if (crew.name !== 'Bartholomew Ashgrove' || crew.one > 22 || crew.grew || crew.cut > 1) say('the crew card names ' + JSON.stringify(crew));
+        /* a job that brings a Level says from which to which, whole */
+        const rise = await page.evaluate((w) => { const f = [...document.querySelectorAll(w + '.wk-facts')].find((e) => e.offsetParent), b = [...f.querySelectorAll('.ik-row')].filter((e) => e.offsetParent).slice(0, 2).map((e) => e.lastElementChild), was = b.map((e) => e.innerHTML);
+          b[0].textContent = 'N\u00f3\u017c Kuchenny, 11 h 57 min pracy do zu\u017cycia'; b[1].textContent = '847 Gotowanie Z Poziomu 1 na 2';
+          const cut = Math.max(...b.map((e) => Math.round(Math.max(e.scrollWidth - e.clientWidth, e.getBoundingClientRect().right - f.getBoundingClientRect().right)))); b.forEach((e, k) => { e.innerHTML = was[k]; }); return cut; }, W);
+        if (rise > 1) say('a Level gain is cut by ' + rise + ' px');
+        if (fs.past > 0 || fs.over > 0 || fs.tall > fs.press + 14) say('the foot stands ' + JSON.stringify(fs));
         await shot(page, 'work-iron-' + code);
         await click(page, '[data-hs-act="wtiers"]', 500);
         const tiers = await page.$$eval(W + '.wk-tc-art', (l) => l.map((e) => (/work\/([^"')]+)/.exec(getComputedStyle(e).backgroundImage) || [])[1]));
@@ -384,6 +417,9 @@ const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
     ['WK-10 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
     ['WK-10 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
+  ['WK-9 a hero name of twenty letters is cut on its card', 'src/shell/windows/work-iron/body.js', "cls(el, 'is-long', name.length > NAME_FITS);", ''],
+  ['WK-9 where goods go pushes Buy Job Time off the window', 'src/styles/iron-work.css', '.wk-goes { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: right; line-height: 1.2; }', '.wk-goes { text-align: right; }'],
+  ['WK-9 a long Level gain is cut', 'src/styles/iron-work.css', '.wk-facts .ik-row > b { white-space: normal; text-align: right; }', '.wk-facts .ik-row > b { overflow: hidden; text-overflow: ellipsis; }'],
     ['WK-9 a workstation\'s picture goes by its name on screen', 'src/shell/windows/work-iron/benches.js', "PICTURE[trade] + '-'", "WORK_BENCHES.trades[trade].toLowerCase() + '-'"],
     ['WK-8 a training holds a window off the bar as a fight does', 'src/shell/window-fit.js', '(!hunt || hunt.calm)', '!hunt'],
     ['WK-8 a window that starts lower runs off the screen', 'src/shell/window-fit.js', 'over && hunt ? layer.clientHeight - gap - at.top : null', 'null'],
@@ -400,6 +436,8 @@ const MUTANTS = [
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],
     ['WK-4 Buy sends without asking', 'src/shell/windows/work-iron/benches.js', "view.ask = { kind: 'tier', trade, tier, price };\n    sc.msg = '';\n    repaint();\n    return true;", "view.ask = { kind: 'tier', trade, tier, price }; return actTiers(ctx, st, view, 'confirm-yes', el, repaint);"],
     /* a dark bench has no price to show: while hr_flags work_benches is off the server sends no work view, so benchOf has no next tier at all */
+    ['WK-4 a tier hides what it opens today', 'src/shell/windows/work-iron/benches.js', "const now = usableWords(next);\n  const state", "const now = null;\n  const state"],
+    ['WK-4 a new company reads hours of wear', 'src/shell/windows/work-iron/order.js', 'const safe = w && w.tool ? w.tool.wearsFrom : null;', 'const safe = null;'],
     ['WK-4 a material short leaves the yes on', 'src/shell/windows/work-iron/benches.js', "return lack ? t(", "return false ? t("],
     ['WK-4 a tier\'s materials are not drawn', 'src/shell/windows/work-iron/benches.js', "(goods.length ? '<table", "(false ? '<table"],
     ['WK-4 only the next tier has a price', 'src/session/job-quotes.js', '.filter((x) => x.tier !== null && x.price !== null)', '.slice(0, 0)'],

@@ -1,0 +1,27 @@
+/* The Attacks section of a creature's page: what it does on the left, what counters it on the right. Colors are the Book prototype's own inks. */
+.atk{margin-top:12px;row-gap:0}.short .atk{margin-top:7px}
+.atk .h2{margin-top:0}
+.ak,.an{min-height:48px;align-self:stretch;border-bottom:1px solid rgba(142,118,81,.45)}
+.atk>.last{border-bottom:0}
+.ak{display:flex;flex-direction:column;justify-content:center}
+.an{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 9px;align-items:center}
+.nar .ak,.nar .an{min-height:44px}
+.an .ip{width:40px;height:40px}
+.nar .an .ip{width:38px;height:38px}
+.ak b,.an b{display:block;font-weight:700;line-height:17px;color:var(--ink)}
+.ak small,.an small{display:block;font:500 12px/15px 'Alegreya Sans',sans-serif;color:var(--ink2)}
+/* not learned yet: the drawing's place waits in pencil, as a locked Study does */
+.an.un b{font-weight:500;color:var(--ink2)}
+.an.un .ip{background:none;box-shadow:none;border:2px dashed #a8906a}
+.an .q{font:700 17px/1 Cinzel,serif;color:#8e7651}
+.an .kn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.an .kn span{font:700 12px/15px 'Alegreya Sans',sans-serif;color:var(--ink2);white-space:nowrap}
+.an .kb{height:8px;margin-top:4px;box-sizing:border-box;border:2px solid var(--ink);background:#d5c296}
+.an .kb i{display:block;height:100%;background:#8a2a1e;box-shadow:inset 0 1px 0 #b0493a}
+.gilt .ak,.gilt .an{border-color:rgba(176,125,34,.55)}
+.claim{display:flex;align-items:center;gap:8px;min-height:38px}.claim>i{flex:1;height:2px;min-width:12px;background:radial-gradient(circle,#8e7651 0 1px,transparent 1.1px) 0 0/6px 2px}
+.claim .pbtn{font-size:13px;padding:3px 13px 4px}
+/* the review bar: one line above the window, always open, so the design is never under it */
+#rev{top:1px;left:0;right:0;display:flex;justify-content:center;align-items:flex-start;gap:12px;opacity:1}
+#rev #bar,#rev.shut #bar{display:flex;gap:7px;margin:0;padding:1px 8px;order:-1}#bar>span:not(:first-child){margin-left:9px}
+#rev button{padding:0 7px;line-height:19px}#revT{margin-top:1px}#src{position:absolute;top:26px;right:12px}

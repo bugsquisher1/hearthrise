@@ -33,12 +33,12 @@
 
 import { ITEMS } from '../../../src/data/items.js';
 import { HUNT_ROLES, roleForWeapon, wornRoleKey } from '../../../src/data/hunt-roles.js';
-import { playerCombatRolls } from '../../../src/core/combat.js';
+import { playerCombatRolls, COMBAT_BALANCE } from '../../../src/core/combat.js';
 import { evasionFor } from '../../../src/data/to-hit.js';
 import { STAT_FORMULA } from '../../../src/data/balance-sheet.js';
 import { vitalsOf } from '../../../src/core/vitals.js';
 import { mitigationOf, steadyPmOf } from '../../../src/core/mitigation.js';
-import { protectionPct } from '../../../src/core/hunt/amount.js';
+import { protectionPct, damageRange } from '../../../src/core/hunt/amount.js';
 import { buffQueueFromServer } from '../../../src/core/buffs.js';
 import { xpMultiplierParts } from '../../../src/core/progression.js';
 import { heroSnapshot, loadoutOf, bonusFor, liveBuffHost, combatWorn } from '../../../src/core/member.js';
@@ -70,9 +70,8 @@ const round = (v, dp) => Math.round((Number(v) || 0) * 10 ** dp) / 10 ** dp;
 
 /**
  * The sheet, from server state only. Every number is one the hunt engine
- * prices a swing with: the damage against a foe with no defence or weakness (the
- * target's own defence is applied at the blow, src/core/hunt/damage.js hurt), the
- * hit chance against a regular of the hero's own Level (below).
+ * prices a swing with: the damage before the monster's armor (amount.js damageRange),
+ * the hit chance against a regular of the hero's own Level (below).
  * Reads ONLY the SHEET_INPUTS paths of the envelope.
  *
  * @param env    the hr_state_of envelope
@@ -90,7 +89,9 @@ export function characterSheetOf(env, perks, nowMs) {
   const buffs = buffQueueFromServer(Array.isArray(env.buffs) ? env.buffs : [], nowMs);
   const perkState = perks && perks.ok === true ? perks : null;
   const bonus = bonusFor(perkState, liveBuffHost(() => buffs));
-  const snap = heroSnapshot({ skills, levelXp }, { eq, equipment, items: ITEMS, bonus, setBonus, profile });
+  /* (Temper's seated ranks as a hunt reads them: the damage and both protections left them out) */
+  const snap = heroSnapshot({ skills, levelXp }, { eq, equipment, items: ITEMS, bonus, setBonus, profile, temperSteps: (perkState && perkState.temperSteps) || null });
+  const blow = damageRange(snap, COMBAT_BALANCE.critMult);
   const mit = mitigationOf(snap.armour, snap.level);
   /* THE HIT CHANCE is against a regular of this hero's own Level as the formula writes one (src/data/to-hit.js evasionFor at
      STAT_FORMULA.heroHit), the armour lines' rule below (a monster of this hero's Level). On the to-hit ratio a foe with no evasion
@@ -112,7 +113,8 @@ export function characterSheetOf(env, perks, nowMs) {
     max_mana: vit.maxMana,
     regen_pct: round(vit.regenPm / 10, 1),
     move_speed: row ? row.speed : null,
-    damage: { min: 1, max: snap.maxHit },
+    damage: blow.ground,
+    damage_halls: blow.hall,
     accuracy_pct: round(roll.accuracy * 100, 1),
     crit_pct: round(roll.critChance * 100, 1),
     defence: snap.def,

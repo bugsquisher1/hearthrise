@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 
@@ -102,6 +103,7 @@ let why2 = null;
 try { why2 = loneTankHolds(P0, false); } catch (e) { why2 = 'threw ' + (e && e.stack || e); }
 R.ok(!why2, 'lone-tank-holds: ' + why2);
 
+casesDone(R);
 /* lone-tank-holds' own proof: the measure sees a monster turn on the Healer when one can (her peel drawing any
    free monster, every swing) */
 const LONE_MUTANTS = [

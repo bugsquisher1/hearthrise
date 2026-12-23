@@ -115,7 +115,7 @@ async function modulesOf(base) {
     FP: await imp('src/hunt-view/float-prefs.js'),
     CT: await imp('src/data/combat-text.js'),
     ST: await imp('src/data/settings.js'),
-    HUDS: [(await imp('src/data/text/hud.js')).HUD_TEXT, (await imp('src/data/text/pt-BR/hud.js')).HUD, (await imp('src/data/text/pl-PL/hud.js')).HUD],
+    VH: await imp('src/shell/widgets/vitals-hub.js'), HUDS: [(await imp('src/data/text/hud.js')).HUD_TEXT, (await imp('src/data/text/pt-BR/hud.js')).HUD, (await imp('src/data/text/pl-PL/hud.js')).HUD],
     BAR_MS: (await imp('src/data/hunt-hud.js')).BAR_ANSWER_MS,
   };
 }
@@ -125,7 +125,7 @@ function hoverOf(M, cs, i) {
   const set = M.HS.settingsOf(cs);
   const wires = Array.from({ length: M.BD.SLOTS }, (_, k) => M.HS.wireSlot(set.slots[k]));
   const facts = M.SW.whyFacts(cs);
-  return M.AF.hoverLines(wires[i], { bag: facts.bag, store: set.store, skills: facts.skills, set, worn: facts.worn },
+  return M.AF.hoverLines(wires[i], { bag: M.VH.spendable(cs, facts.bag, set), store: set.store, skills: facts.skills, set, worn: facts.worn },
     M.SW.slotWhy(set.slots[i], facts), M.AF.conflictsOf(wires, set).get(i));
 }
 /** Slot `i`'s reason (slot-waits.js slotWhy over whyFacts: the one answer the bar, its hover and Configure action share). */
@@ -521,7 +521,7 @@ const MUTANTS = [
   ['the Food run is sorted by name, not gold per point', 'src/shell/action-table.js', "const byValue = (a, b) => ((a.per === null) - (b.per === null)) || ((a.per || 0) - (b.per || 0))", "const byValue = (a, b) => 0 || 0"],
   ['the store price is not shown in the Food run (HS-8)', 'src/shell/action-table.js', '  const price = srv ? srv.price : null;', '  const price = null;'],
   ['a blocked slot is not flagged', 'src/shell/action-facts.js', "      if (a.action.type === b.action.type && a.action.id === b.action.id) {", "      if (false) {"],
-  ['Hunt prep tells a player to buy first', 'src/shell/hunt-go.js', "return c.source === 'store' ? { kind: c.kind, own: null, store: off ? null : store, off }", "return c.source === 'store' ? { kind: c.kind, own: null, store: null, off }"],
+  ['Hunt prep tells a player to buy first', 'src/shell/hunt-go.js', "{ ...sl.twin } : null, store: off ? null : store, off }", '{ ...sl.twin } : null, store: null, off }'],
   ['insert shifts past the first empty slot', 'src/shell/bar-draft.js', '  while (k < SLOTS && out[k]) k++;', '  k = SLOTS - 1;'],
   ['a drop the server never answers stays pending', 'src/shell/bar-draft.js', '  return Promise.race([sent, late])', '  return Promise.race([sent])'],
   ['a server-refused slot is not struck', 'src/shell/action-facts.js', "  if (sl.usable === false) return SERVER;\n  if (a.type === 'consume') return null;", "  if (a.type === 'consume') return null;"],

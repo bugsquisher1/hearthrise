@@ -99,7 +99,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_training_gear_buy: 'buy one training item from the Arms Master: the slot, the item id and the price the player saw, with a fresh key; the server prices it from its catalogue, refuses quote_changed, a bound row and past the account\'s day (training-intents.js buyGear; 2027-04-23-training-gear.sql)',
   hr_training_gear_open: 'open one sealed training item of the hero\'s into its bank for that skill: the slot and the item id, with a fresh key; the server takes it from the bag or Storage (training-intents.js openGear)',
   hr_training_gear_switch: 'the hero\'s own "Use the training item" switch for one skill: the slot, a skill id and on/off, with a fresh key; no value (training-intents.js useGear)',
-  hr_job_then_set: 'the combat skill the hero trains when a town job finishes by itself, or null for off: the slot, a skill id the server checks against its training grounds, with a fresh key; no price, count or job is sent and no value moves (job-then-intents.js setJobThen; the start is hr_job_then_start on the server, 1654-job-then-train.sql)',
+  hr_job_then_set: 'the combat skill the hero trains when a town job finishes by itself, or null for off: the slot, a skill id the server checks against its training grounds, with a fresh key; no price, count or job is sent and no value moves (job-then-intents.js setJobThen; the start is hr_job_then_start on the server, 1687-job-then-train.sql)',
   hr_hunt_after_set: 'what the hero does when a hunt ends on its own: the slot, a choice id the data lists and, for training, a skill id, with a fresh key; no price, count or job is sent and no value moves (hunt-after-intents.js setHuntAfter)',
   /* Tyler's first playtest (10-18): going hunting and the home storage, both live, reviewed server verbs. */
   hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt again card)',
@@ -148,6 +148,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hunt_party_kick: 'the leader removes the member in a seat (CharacterSession.kickSeat)',
   /* The party UI's asks (CONFLICTS.md 2026-10-18 party UI): staged, refused as http_404 until the server lands them. */
   hr_hunt_party_invite: 'invite a character by its display name; the server resolves it (CharacterSession.inviteByName)',
+  hr_hunt_party_invite_cancel: 'take back an open invitation of this character’s party by its id, sent by this account or while its hero leads (party-intents.js cancelInvite)',
   hr_hunt_party_accept: 'accept an invite to this character by its id (CharacterSession.answerInvite)',
   hr_hunt_party_decline: 'decline an invite to this character by its id (CharacterSession.answerInvite)',
   hr_hunt_party_start: 'the leader picks the ground and starts the party hunt, each member on its own saved setup, all or none (party-intents.js startPartyHunt)',
@@ -180,6 +181,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_trade_order_quote: 'a job row\'s Amount as goods: the slot, the recipe and an amount; a read, the server brings the amount to a whole lot at most its max and answers its own order, never a price (job-quotes.js pickAmount)',
   hr_trade_order_start: 'MONEY: start a kit-trade job for an amount of its goods as the server\'s order quoted it; the gold the player saw (the fee and the tools) is compared, never charged (trade-intents.js startTradeOrder)',
   hr_bench_buy: 'MONEY: the next tier of a workstation for the account at the server\'s price; the price the player saw is compared, never charged (trade-intents.js buyBench; 1502-work-benches.sql, dark until `work_benches`)',
+  hr_work_fit_set: 'a SETTING: the fitting one trade\'s tool takes from its next start, or none; moves no item and no gold (trade-intents.js setFit; 1693-tool-fittings.sql, dark until `work_benches`)',
   hr_trade_job_land: 'MONEY: a running job\'s finished tries go to Storage, the job left running: the slot and nothing else, the server\'s clock and seed; asked again it lands nothing (trade-intents.js landTradeJob; 1365-job-landing.sql)',
   hr_trade_job_end: 'MONEY: collect a finished kit-trade job (not_due until the server\'s clock says so) or stop one now; the goods from the server\'s seed (trade-intents.js endTradeJob)',
   /* The gold sinks (Tyler 2026-11-04): a slot, a catalogue id and the QUOTE the player saw; the server counts, prices and refuses quote_changed. */
@@ -295,6 +297,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_chat_recent: 'the chat history and the channels to listen to, a read (ChatStore.refresh)',
   hr_whisper_send: 'a private line to one player, one line a key; refused across a block (WhisperStore.send; 1122-whisper-key.sql)',
   hr_whispers_recent: 'the recent whispers to and from this account, a read (WhisperStore.load)',
+  hr_whispers_with: 'one private conversation of this account, 50 lines a page, a read (WhisperStore._page)',
   hr_block_set: 'block or unblock a player (BlockStore.set)',
   hr_friend_request: 'ask a player to be friends (FriendStore.request)',
   hr_friend_answer: 'accept or decline a friend ask made to this account (FriendStore.answer)',
@@ -324,6 +327,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_friend_link: 'this account’s friend link code, made by the server on first ask (friend-link.js linkOf)',
   hr_friend_link_redeem: 'a new account arriving by a friend’s link becomes that account’s friend, once, nothing else moving (friend-link.js redeem)',
   hr_presence_quiet_set: 'quiet presence for every hero of the account (friend-link.js setQuiet)',
+  hr_contact_set: 'who may whisper to the account and who may invite it, each everyone, friends or nobody (friend-link.js setContact)',
   hr_ground_presence: 'the other parties hunting a ground, by leader, clan tag and size, a read (ground-presence.js presenceOf)',
   hr_social_poll: 'the social read plus stamping this account’s own open characters present (slots only) and how many characters are playing, of how many accounts, with their lines by activity, counts only, in one request (SocialSession._presence; 2027-02-17-social-poll.sql, 2027-05-05-players-online-by-activity.sql, 1114-players-online-accounts.sql)',
   /* Report #78 (2027-03-26-signout-presence.sql): no argument at all; the server reads the account from the token. */

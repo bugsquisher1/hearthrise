@@ -8,6 +8,7 @@
 //   leaving    another loadout, New Loadout and closing ask first while the copy has changes (sc.leave; hunt-prep.js mayShutPrep)
 //   the form   New Loadout is the same page dimmed over the gear and bar it will save; it stands by itself while nothing is saved
 //   supplies   in a hunt, the bag's supplies and what the hunt holds, a page of its own behind Hunt Supplies
+//   in use     in town the one in use is what it SAVED, gear and bar, whatever its hero wears (Unsaved Gear); in a hunt it is what the hunt plays
 // Counts, gear, roles and readiness are the server's projection. Nothing here gates or spends.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/annex.js';
@@ -23,13 +24,14 @@ import { levelOf, outfitOf } from '../../../session/character-sections.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { IK } from '../../../render/iron-kit.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
-import { gold, whole, MINUS } from '../../../render/format.js';
+import { gold, whole, MINUS, capital } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { barKind } from '../../bar-assign.js';
+import { roleOfSet } from '../../bag-model.js';
+import { barKind, addWeaponMoves } from '../../bar-assign.js';
 import { huntSupplyRows } from '../../carry-in.js';
 import { setupsOf } from '../../hunt-go.js';
-import { refusalWords } from '../../intent-words.js';
+import { refusalWords, runIntent } from '../../intent-words.js';
 import { heroNameAt } from '../../setup-words.js';
 import { nameKey } from '../../inline-name.js';
 import { draftKey } from '../../prep-draft.js';
@@ -43,7 +45,7 @@ import { drawFor } from '../town-iron/brush.js';
 import { loadoutRack } from '../town-iron/loadout-rack.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup, readPicked, saveDraft as saveCopy } from './builder.js';
-import { awayOf, changesOf, freeTip, gearHtml, gearOfLoadout, gearTip, patchBar, readBar, slotTip } from './loadout-bar.js';
+import { awayOf, changesOf, differs, freeTip, gearHtml, gearOfLoadout, gearTip, patchBar, readBar, slotTip } from './loadout-bar.js';
 import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js';
 
 const STANDS = ACTION_SET_LIMITS.presets;
@@ -61,23 +63,29 @@ const SHORT = Object.freeze({ loading: () => t('annex.ld_rd_loading'), weapon: (
 function readOf(ctx, sc, repaint) {
   const cs = ctx.character, set = settingsOf(cs), saved = presetsOf(cs), h = huntOf(cs), hunting = !!h && !h.ended, inUse = set ? set.preset : null;
   keepPick(sc, saved, inUse);
-  const { view, reading } = readPicked(ctx, sc, repaint);
   const rowOf = (n) => (saved || []).find((p) => p.preset === n) || null;
   /* the one in use stands on the boards too when the server keeps no loadout for it, except in town with none saved: there the form asks for the first */
   const list = !saved ? [] : (setupsOf(cs) || []).filter((x) => rowOf(x.preset) || hunting || saved.length)
-    .map((x) => ({ preset: x.preset, name: rowOf(x.preset) || saved.length ? loadoutName(x.name) : t('annex.ld_n', { n: x.preset + 1 }), role: x.role, row: rowOf(x.preset), inUse: x.inUse }));
+    .map((x) => ({ preset: x.preset, name: rowOf(x.preset) || saved.length ? loadoutName(x.name) : t('annex.ld_n', { n: x.preset + 1 }), role: (!(hunting && x.inUse) && roleOfSet((rowOf(x.preset) || {}).gear)) || x.role, wears: x.role, row: rowOf(x.preset), inUse: x.inUse }));
   const slots = setupSlotsOf(cs), count = Math.min(slots ? slots.count : 0, STANDS), full = !!saved && firstFree(saved) >= count;
   const form = !!saved && !!slots && !hunting && !full && (sc.adding || !saved.length);
   const at = form ? list.length : list.findIndex((x) => x.preset === sc.picked), on = form ? null : list[at] || null;
-  const own = form || !on || !on.row || (on.inUse && on.row.wearing !== false), gear = gearOfLoadout(cs, on && on.row, own);
-  const changes = own || hunting ? [] : changesOf(gear, gearOfLoadout(cs, null, true));
+  /* THE ONE IN USE. In town it is what it saved: its gear, and its own bar when that is another weapon type's than its hero wears (builder.js viewOf).
+     In a hunt it is what the hunt plays, and unsaved only then: the hunt's end saves its own weapon type (1794-setup-keeps-gear.sql) */
+  const mine = !!on && isWorn(on), other = mine && !!on.row.discipline && !!set.discipline && on.row.discipline !== set.discipline;
+  sc.apart = other && !hunting;
+  const { view, reading } = readPicked(ctx, sc, repaint);
+  const own = form || !on || !on.row || (mine && hunting), gear = gearOfLoadout(cs, on && on.row, own);
+  const worn = gearOfLoadout(cs, null, true), changes = own || hunting ? [] : changesOf(gear, worn), unsaved = mine && (hunting ? other : differs(gear, worn));
   return { cs, set, saved, hunting, inUse, view, reading, list, slots, count, full, form, at, on, dirty: !form && draftDirty(sc),
-    gear, changes, away: awayOf(cs, gear, changes, (n) => heroNameAt(ctx, n)), next: saved ? firstFree(saved) + 1 : 1 };
+    gear, changes, unsaved, away: awayOf(cs, gear, changes, (n) => heroNameAt(ctx, n)), next: saved ? firstFree(saved) + 1 : 1 };
 }
 const lookFor = (s, x) => {
   const outfit = outfitOf(s.cs);
-  return { sprite: x.inUse || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role), dye: heroDye(s.cs) };
+  return { sprite: (x.inUse && x.role === x.wears) || !x.role ? heroSprite(s.cs) : outfitSprite(outfit && outfit.worn, x.role), dye: heroDye(s.cs) };
 };
+/* the loadout in use, its own gear on: after a swap in a hunt the bar alone is its (setups.js midHuntUse) */
+const isWorn = (x) => x.inUse && !!x.row && x.row.wearing !== false;
 const asking = (sc, s) => (sc.leave && s.dirty ? 'leave' : s.on && sc.arming === s.on.preset ? 'delete' : sc.armingEquipped && s.on ? 'overwrite' : '');
 
 /* ── THE BOARDS ── */
@@ -111,20 +119,21 @@ function patchRack(host, ctx, sc, s, low) {
   });
 }
 
-/* PARTY READINESS: one row a hero, the first thing it is short of; the checklist is its tooltip */
+/* PARTY READINESS: one row a hero, the first thing it is short of; the checklist is its tooltip. A bar of another weapon type (readiness.js) reads as the press that
+   mends it: Add Abilities, for that hero */
 function shortWord(cs, r) {
   if (r.ready) return t('annex.ld_ok');
   const c = r.checks.find((x) => !x.ok), room = bagRoomOf(cs);
   return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
 }
-const readyHtml = (ctx) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
-  const r = readinessOf(cs);
-  return IK.row(r.name, shortWord(cs, r), { tone: r.ready ? 'gain' : 'loss', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
+const readyHtml = (ctx, sc) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
+  const r = readinessOf(cs), c = r.checks.find((x) => !x.ok), bar = !!c && c.id === 'bar';
+  return IK.row(r.name, bar ? IK.btn(t('prep.add_abilities'), { link: true, act: 'ld-moves', off: sc.pending, attrs: { 'data-slot': cs.slot } }) : shortWord(cs, r), { html: bar, tone: r.ready ? 'gain' : 'loss', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'ready.' + cs.slot } });
 }).join('');
 /* a readiness line is "Label: value" (prep.ready_*): the two halves of a row, or a line alone */
 function checkRow(c) {
   const at = c.text.indexOf(': ');
-  return at > 0 ? IK.row(c.text.slice(0, at), c.text.slice(at + 2), c.ok ? {} : { tone: 'loss' }) : '<p' + (c.ok ? '' : ' class="is-short"') + '>' + esc(c.text) + '</p>';
+  return at > 0 ? IK.row(c.text.slice(0, at), capital(c.text.slice(at + 2)), c.ok ? {} : { tone: 'loss' }) : '<p' + (c.ok ? '' : ' class="is-short"') + '>' + esc(c.text) + '</p>';
 }
 
 /* ── THE PICKED ONE: its name, its role, what can be done to it ── */
@@ -135,14 +144,15 @@ function headHtml(sc, s) {
   if (!x) return '<p class="ld-quiet">' + esc(t('annex.ld_all_loading')) + '</p>';
   if (sc.naming === x.preset) return '<span class="ld-well"><input type="text" class="ld-rename" maxlength="24" autocomplete="off" data-hs-act="ld-name" value="' + esc(x.name) + '" aria-label="' + esc(t('annex.ld_name')) + '"></span>'
     + IK.btn(t('controls.cancel'), { act: 'ld-unname' }) + IK.btn(t('controls.rename'), { act: 'ld-named' });
-  /* what stands beside the name: a sold or an absent piece, what Equip Loadout would change, or that the one in use takes every gear change (B2) */
-  const follows = x.inUse && !!x.row && x.row.wearing !== false;
+  /* what stands beside the name: a sold or an absent piece, what Equip Loadout would change; on the one in use, that its hero wears something not saved
+     in it (1794-setup-keeps-gear.sql) */
   const n = s.changes.length, gone = Object.keys(s.away).length, at = { 'data-preset': x.preset }, sold = !!x.row && x.row.gone.length > 0;
+  const [tipOf, said] = s.unsaved ? ['in-use', t('annex.ld_unsaved')] : sold ? ['sold', t('annex.ld_sold')] : gone ? ['away', t('annex.ld_away', { count: gone })] : ['', n ? t('annex.ld_changes', { count: n }) : ''];
   const town = s.hunting ? { 'data-off-why': t('annex.ld_town') } : {};
   return '<h3 class="ld-name">' + esc(x.name) + '</h3>' + (x.role ? '<span class="ld-role" data-hs-act="ld-tip" data-tip="role" tabindex="0">' + esc(roleName(x.role)) + '</span>' : '')
-    + '<span class="ld-note' + (sold || gone ? ' is-short' : '') + '"' + (sold || gone || follows ? ' data-hs-act="ld-tip" data-tip="' + (sold ? 'sold' : gone ? 'away' : 'in-use') + '"' : '') + '>' + esc(sold ? t('annex.ld_sold') : gone ? t('annex.ld_away', { count: gone }) : n ? t('annex.ld_changes', { count: n }) : follows ? t('annex.ld_follows') : '') + '</span>'
+    + '<span class="ld-note' + (tipOf === 'sold' || tipOf === 'away' ? ' is-short' : '') + '"' + (tipOf ? ' data-hs-act="ld-tip" data-tip="' + tipOf + '"' : '') + '>' + esc(said) + '</span>'
     + (!x.row ? '' : IK.btn(t('controls.rename'), { act: 'ld-rename', off: held })
-      + (x.inUse && !sold && x.row.wearing !== false ? '' : IK.btn(t('annex.ld_overwrite'), { act: 'use-equipped', off: held || s.hunting, attrs: { 'data-tip': 'overwrite', ...town } }))
+      + (isWorn(x) && !s.unsaved && !sold ? '' : IK.btn(t('annex.ld_overwrite'), { act: 'use-equipped', off: held || s.hunting, attrs: { 'data-tip': 'overwrite', ...town } }))
       + (x.inUse ? '' : IK.btn(t('controls.delete'), { act: 'delete', off: held, attrs: at })));
 }
 
@@ -176,24 +186,25 @@ function footHtml(sc, s) {
   const x = s.on, ask = asking(sc, s), P = (words, o) => IK.btn(words, { ...o, off: sc.pending || o.off }), say = (words, tone = '') => '<p class="ld-say' + tone + '" role="status" aria-live="polite">' + esc(words) + '</p>';
   const cancel = (act) => P(t('controls.cancel'), { act });
   if (sc.page === 'supplies' && s.hunting) return say(sc.msg) + P(t('controls.back'), { act: 'ld-back' });
-  if (s.form) return say(sc.msg || t(s.list.some((k) => k.inUse && k.row && k.row.wearing !== false) ? 'annex.ld_same_gear' : 'annex.ld_saves_line')) + (s.saved.length ? cancel('ld-noform') : '') + P(t('annex.ld_save_new'), { act: 'save-new', primary: true, attrs: { 'data-coach-hook': 'setup-save' } });
+  if (s.form) return say(sc.msg || t('annex.ld_saves_line')) + (s.saved.length ? cancel('ld-noform') : '') + P(t('annex.ld_save_new'), { act: 'save-new', primary: true, attrs: { 'data-coach-hook': 'setup-save' } });
   if (!x) return say(sc.msg);
   if (ask === 'delete') return say(t('annex.ld_delete_ask', { name: x.name }), ' is-ask') + cancel('keep') + P(t('controls.delete'), { act: 'delete', primary: true, attrs: { 'data-preset': x.preset } });
   if (ask === 'overwrite') return say(t('annex.ld_overwrite_ask', { name: x.name }), ' is-ask') + cancel('keep-equipped') + P(t('annex.ld_overwrite'), { act: 'use-equipped', primary: true });
   if (ask === 'leave') return say(t('annex.ld_leave_ask', { name: x.name }), ' is-ask') + cancel('ld-stay') + P(t('ironhud.discard'), { act: 'ld-discard' }) + P(t('prep.save'), { act: 'ld-save-go', primary: true, off: sc.stale });
   const swap = s.hunting && !x.inUse ? midHuntUse(x.row, s.inUse, s.set) : null, arm = x.row && ARMS.includes(x.row.discipline) ? x.row.discipline : 'other';
   /* gear that is not at hand: the first piece and where it is; the rest are marked on their sockets */
-  const [lacks] = Object.values(s.away);
+  const [lacks] = Object.values(s.away), worn = isWorn(x);
   const requires = swap && !swap.ok ? t('annex.ld_requires', { weapon: t('annex.ld_arm_' + arm) }) : lacks ? t('annex.ld_away_line', { item: lacks.name, where: lacks.where }) : '';
   const words = sc.msg ? [sc.msg] : s.reading === 'refused' ? [refusalWords(sc.read.error), ' is-bad'] : s.reading ? [t('annex.ld_loading')] : sc.stale ? [t('prep.changed'), ' is-bad'] : s.dirty ? [t('ironhud.unsaved')]
-    : requires ? [requires, ' is-bad'] : s.hunting ? [t('annex.ld_town')] : s.full && s.saved.length ? [t('annex.ld_full', { n: s.count })] : [''];
-  const wear = !x.inUse || (!!x.row && x.row.wearing === false && !s.hunting);
+    : requires && !worn ? [requires, ' is-bad'] : s.hunting ? [t('annex.ld_town')] : s.full && s.saved.length ? [t('annex.ld_full', { n: s.count })] : [''];
+  /* the one in use has its saved gear to put back on while its hero wears something else; never the lit press: the change was the player's own */
+  const wear = worn ? s.changes.length > 0 && !s.dirty : !x.inUse || (!!x.row && !s.hunting);
   return say(...words) + (s.hunting ? P(t('annex.ld_supplies'), { act: 'ld-supplies' }) : '')
     + (sc.stale ? P(t('prep.load_again'), { act: 'load-again' }) : s.dirty ? P(t('annex.ld_revert'), { act: 'load-again' }) : '')
     + P(t('prep.save'), { act: 'save', off: !s.dirty || sc.stale, primary: (!wear || !!lacks) && s.dirty && !sc.stale })
     + (!wear ? '' : s.hunting ? P(t('annex.ld_swap'), { act: 'apply', primary: swap.ok && !s.dirty, off: !swap.ok || s.dirty, attrs: { 'data-preset': x.preset, 'data-off-why': requires || (s.dirty ? t('annex.ld_save_first') : null) } })
       : s.dirty ? P(t('annex.ld_save_equip'), { act: 'save-use', primary: !sc.stale && !lacks, off: sc.stale || !!lacks, attrs: { 'data-off-why': requires || null } })
-        : P(t('annex.ld_equip'), { act: 'apply', primary: !s.reading && !lacks, off: !!s.reading || !!lacks, attrs: { 'data-preset': x.preset, 'data-off-why': requires || null } }));
+        : P(t('annex.ld_equip'), { act: 'apply', primary: !worn && !s.reading && !lacks, off: !!s.reading || !!lacks, attrs: { 'data-preset': x.preset, 'data-off-why': requires || null } }));
 }
 
 /* ── HUNT SUPPLIES: what the bag and the hunt hold, side by side; Carry brings the bag's (../../carry-in.js) ── */
@@ -230,7 +241,7 @@ export function patchLoadouts(host, ctx, sc, repaint) {
   for (const c of ['.ld-bar', '.ld-rules']) attr(q(c), 'inert', s.form ? '' : null);
   cls(root, 'is-supplies', sup);
   prop(q('.ld-sup'), 'hidden', !sup);
-  markup(q('.ld-ready'), readyHtml(ctx));
+  markup(q('.ld-ready'), readyHtml(ctx, sc));
   if (sup) markup(q('.ld-sup'), suppliesHtml(ctx, sc));
   else {
     markup(q('.ld-head'), headHtml(sc, s));
@@ -282,7 +293,7 @@ function tipFor(ctx, sc, s, el, key) {
   if (kind === 'overwrite') return () => tip(t('annex.ld_overwrite'), s.on ? s.on.name : '', [saves].concat(only));
   if (kind === 'sold') return () => tip(s.on ? s.on.name : t('annex.ld_sold'), '', [[t('annex.ld_sold'), t('annex.ld_sold_v')]]);
   if (kind === 'away') return () => tip(s.on ? s.on.name : '', '', Object.values(s.away).map((a) => [a.name, a.where, { tone: 'loss' }]));
-  if (kind === 'in-use') { const x = s.list.find((k) => k.inUse); return () => tip(t('annex.ld_in_use'), x ? x.name : '', [[t('annex.ld_gear'), t('annex.ld_gear_v')], [t('annex.ld_keep'), t('annex.ld_keep_v')]]); }
+  if (kind === 'in-use') { const x = s.list.find((k) => k.inUse); return () => tip(t('annex.ld_in_use'), x ? x.name : '', [[t('annex.ld_gear'), t('annex.ld_gear_v')], [t('annex.ld_other'), t('annex.ld_other_v')]]); }
   if (kind === 'bar-only') return () => tip(t('annex.ld_bar_only'), s.on ? s.on.name : '', [[t('annex.ld_in_use'), t('annex.ld_bar_only_v')]]);
   if (kind === 'basic') return () => tip(t('annex.ld_basic'), s.on ? basicPress(s.view, sc.draft, gearOf(s.cs, sc)).weapon : '', [[t('annex.ld_replaces'), t('annex.ld_replaces_v')]]);
   if (kind === 'sort') return () => tip(t('controls.sort'), '', [[t('annex.ld_sort'), t('annex.ld_sort_v')]]);
@@ -362,6 +373,11 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
       const to = sc.leave;
       sc.leave = null;
       saveCopy(ctx, sc, repaint, false).then((r) => { if (to && r && r.ok) { goOn(ctx, sc, to); repaint(); } });
+      return true;
+    }
+    case 'ld-moves': {
+      const to = ctx.peers().find((c) => String(c.slot) === el.getAttribute('data-slot'));
+      if (to) runIntent(sc, repaint, () => addWeaponMoves(to), t('prep.saving'), () => '', to);
       return true;
     }
     case 'ld-supplies': sc.page = 'supplies'; sc.msg = ''; repaint(); return true;

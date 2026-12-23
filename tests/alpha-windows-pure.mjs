@@ -673,10 +673,15 @@ async function planRules(base) {
   /* a store row's price as the line prints it, read from the data: this case pins the reader, not a price (a store price tune, such as
      lane/d-supply-prices' first pass, turned the literal red) */
   const gp = (id) => BASIC_SUPPLIES.find((b) => b.id === id).price.toLocaleString('en-US') + ' gp';
+  /* a Shop food's or drink's slot spends the hero's own version of it first, and the server counts that on the slot (1670-own-version-first.sql) */
+  const owned = (slots, packed) => slots.map((s) => {
+    const b = s.action.type === 'consume' && BASIC_SUPPLIES.find((x) => x.id === s.action.id), kept = !!b && slots.some((x) => x.enabled === false && x.action.id === b.partner);
+    return b ? { ...s, own: kept ? null : { item: b.partner, count: packed[b.partner] || 0 } } : s;
+  });
   const barOf = (role, slots) => ({ preset: 0, presets: [], role, slots, store: LIVE, supply_source: 'mine', on_empty: 'switch' });
-  const inHunt = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, slots), equipment, inventory: {},
+  const inHunt = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, owned(slots, packed)), equipment, inventory: {},
     hunt: { session_id: 's-1', hunt_id: 'mosslight_glade', session: { bag: Object.entries(packed).map(([item, left]) => ({ item, left })) } } });
-  const inTown = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, slots), equipment, inventory: packed });
+  const inTown = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, owned(slots, packed)), equipment, inventory: packed });
   const prepOf = (cs, id) => (readinessOf(cs).checks.find((c) => c.id === id) || {}).text;
   const beforeOf = (cs, id) => (beforeLines(cs).find((l) => l.id === id) || {}).text;
   const eat = (id) => slot('consume', id);
@@ -693,8 +698,12 @@ async function planRules(base) {
     ['Eddie drink', 'drink', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Drink: Thin Carrot Juice (' + gp('thin_carrot_juice') + ')'],
     ['Eddie ammo', 'ammo', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], undefined],
     ['Fremulon ammo', 'ammo', ['Fremulon', 'ranger', ...FREMULON], FREMULON_SAYS],
-    /* the player's order stands: a store slot ahead of his own is said as what it is, the store first */
-    ['store ahead of own', 'food', ['A', 'melee_dps', [eat('salted_shrimp'), eat('cooked_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + gp('salted_shrimp') + '), then 5 Cooked Shrimp'],
+    /* own goods first (the owner, 2026-12-23): a Shop food spends the hero's own version of it, then the Shop's, with or without a slot of its own... */
+    ['a Shop slot over its own version', 'food', ['A', 'melee_dps', [eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: 5 Cooked Shrimp, then Salted Shrimp (' + gp('salted_shrimp') + ')'],
+    ['a Shop slot ahead of its own version', 'food', ['A', 'melee_dps', [eat('salted_shrimp'), eat('cooked_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: 5 Cooked Shrimp, then Salted Shrimp (' + gp('salted_shrimp') + ')'],
+    ['a Shop drink over its own version', 'drink', ['A', 'mage', [eat('thin_turnip_juice')], { turnip_juice: 5 }, { weapon: 'practice_staff' }], 'Drink: 5 Turnip Juice, then Thin Turnip Juice (' + gp('thin_turnip_juice') + ')'],
+    /* ...and only its own version: the player's order stands between two foods, the store's first */
+    ['a Shop slot ahead of another own food', 'food', ['A', 'melee_dps', [eat('salted_shrimp'), eat('cooked_trout')], { cooked_trout: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + gp('salted_shrimp') + '), then 5 Cooked Trout'],
     /* the bar's pick first, its own and then its store partner; the worn ammo is the backup (Tyler 2026-12-20) */
     ['the engine\'s order', 'ammo', ['A', 'ranger', [shoot('steel_arrows')], { steel_arrows: 5, iron_arrows: 3 }, { weapon: 'willow_longbow', ammo: 'iron_arrows' }], 'Ammo: 5 Steel Arrows, then Plain Steel Arrows (1 gp per 2 shots)'],
     /* a free stack the bar picks ends the line: nothing behind it ever flies, the store included */
@@ -704,7 +713,8 @@ async function planRules(base) {
     /* the worn slot empty, own stock behind: the store is reached only when it is gone, and idle stock is said beside it */
     ['store with stock idle', 'ammo', ['A', 'ranger', [], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots). Nothing uses the 9 Mithril Arrows in the bag'],
     /* a slot switched Off spends nothing */
-    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Shrimp in the bag'],
+    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_trout'), { enabled: false }), eat('salted_shrimp')], { cooked_trout: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Trout in the bag'],
+    ['its own version kept on an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Shrimp in the bag'],
   ];
   /* every tier, every line: own stock counted, then its store row at the server's price */
   const KIND_64 = { heal: ['food', 'Food'], mana: ['drink', 'Drink'] };
@@ -1161,6 +1171,25 @@ async function planRules(base) {
       if (unpriced(1) !== '1 stack has no shop price and stays.' || unpriced(8) !== '8 stacks have no shop price and stay.') fails.push('AW-70b the unpriced stacks read ' + JSON.stringify([unpriced(1), unpriced(8)]));
     }
   }
+  /* AW-70c A CHEST'S FIND IS SOLD BY HAND (town review 2026-12-23 T147: Sell Spare Gear sold a Lamplighter's Wand out of a Bronze Key for 57 gp; no
+     monster drops one, so it read as no Rare). Every Burning Tower weapon, Catacombs piece and world-boss piece stays out of every bulk sale, on a hero who has
+     outgrown them all: Sell Spare Gear (loot-for.js spareOf: the Shop, the end card), Select Outgrown and the category's Sell All. A Bronze Helm beside them goes. */
+  {
+    const { ITEMS } = await imp('src/data/items.js'), { outgrownIds, kindOf } = await imp('src/shell/bag-model.js'), { spareOf } = await imp('src/shell/loot-for.js');
+    const ST = await imp('src/shell/windows/inventory/state.js');
+    const finds = Object.keys(ITEMS).filter((id) => kindOf(id) === 'gear' && (ITEMS[id].towerKey || ITEMS[id].catacombTier || ITEMS[id].event));
+    const has = (k) => finds.filter((id) => ITEMS[id][k]).length;
+    if (has('towerKey') < 28 || has('catacombTier') < 24 || !finds.includes('lamplighters_wand')) fails.push('AW-70c CONTROL: ' + has('towerKey') + ' Tower and ' + has('catacombTier') + ' Catacombs pieces are read');
+    /* the tier above every find in each slot they go in, so nothing of theirs is an upgrade */
+    const over = (slot) => Object.keys(ITEMS).filter((id) => ITEMS[id].slot === slot && ITEMS[id].tier > 7 && !finds.includes(id)).sort((x, y) => (ITEMS[y].iL || 0) - (ITEMS[x].iL || 0))[0];
+    const worn = { ...IRON, weapon: over('weapon') || 'ember_sword', helmet: over('helmet') || 'dawn_helm', boots: over('boots') || 'dawn_boots', cape: over('cape') || 'shadowsilk_cape' };
+    const rowsT = stack(finds.concat('bronze_helm')), bid = Object.fromEntries(rowsT.map((r) => [r.id, 10]));
+    const envT = { inventory: Object.fromEntries(rowsT.map((r) => [r.id, r.qty])), equipment: worn, level: { xp: 1, level: 120, into: 0, need: 100 }, skills: {}, shop: { offers: [], bids: bid }, state: { gold: 5 } };
+    const csT = { slot: 0, status: 'ready', read: (k) => envT[k], record: { residue: { bagView: { cat: 'gear', sort: 'type' } } } };
+    const st = ST.stateOf({ character: csT });
+    for (const [what, ids] of [['Sell Spare Gear', spareOf(csT, rowsT, rulesAre(), bidsOn(rowsT), [csT]).lines.map((l) => l.item)], ['Select Outgrown', st.outgrown], ['Select Outgrown on its own', outgrownIds(rowsT, worn, rulesAre(), {})],
+      ['the category\'s Sell All', ST.sellCatIds(st)]]) if (ids.join() !== 'bronze_helm') fails.push('AW-70c ' + what + ' takes ' + (ids.length ? ids.slice(0, 4).join() + ' (' + ids.length + ')' : 'nothing') + ', want the Bronze Helm alone');
+  }
   /* AW-65 CARRY IN (Tyler 2026-11-02, "Yes, add a press"; Andy: supplies that reached the bag mid-hunt sat unused): while the
      hunt runs and is not on its way home, every hunt supply in the BAG is a row with the server's two counts, what the bar
      spends first (a rune spell spends every tier of its family); never gear or loot; none in town, on the way home or once it
@@ -1266,6 +1295,8 @@ async function itemTruthRules(base) {
   const made = [...new Set(jobRecipes().filter((j) => j.stage !== 'make' && j.trade !== 'fishing' && j.trade !== 'farming').map((j) => j.face))];
   if (made.length < 12) fails.push('AW-60 CONTROL only ' + made.length + ' gathered or refined goods');
   for (const id of made) if (kindWords(id) !== 'Material') fails.push('AW-60 ' + id + ' is headed ' + kindWords(id));
+  /* a tool and a fitting are headed as what they are (played 2026-12-23: the Copper Gauge read Material), and so are two of them */
+  for (const [id, head] of [['kitchen_knife', 'Tool'], ['buckled_grip', 'Tool Fitting'], ['copper_gauge', 'Tool Fitting'], ['marking_brush', 'Tool Fitting']]) if (kindWords(id) !== head) fails.push('AW-60 ' + id + ' is headed ' + kindWords(id));
   /* SELL ALL LOOT: Slime Gel at Crafting 1 with deed III next (Timber Beam -> Slime Gel); Timber Beam itself; the next deed's Silk Thread. */
   const skills = { crafting: { xp: 0, level: 1 }, smithing: { xp: 0, level: 1 } };
   const bag = ['big_bones', 'silk_thread', 'iron_bar', 'iron_ore', 'copper_ore', 'normal_log', 'rat_tail', 'bat_wing'].map((id) => ({ id, qty: 5 }));
@@ -1309,28 +1340,31 @@ async function itemTruthRules(base) {
   /* "... has not priced this yet" reads as an unfinished game: nowhere in the client. */
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(join(d, e.name))) : e.name.endsWith('.js') ? [join(d, e.name)] : []));
   for (const f of walk(join(base, 'src'))) if (/has not priced this yet/.test(readFileSync(f, 'utf8'))) fails.push('AW-60 ' + f.slice(base.length) + ' still says "has not priced this yet"');
-  /* BUG 10: a slot names ONE item, so own food the bar doesn't name goes unused: Before you go says so, beside what the bar will do. */
+  /* BUG 10: a slot spends ONE item and its own version, so any other own food goes unused: Before you go says so, beside what the bar will do. */
   const slot = (id) => ({ action: { type: 'consume', id }, conditions: [], join: 'and', usable: true });
   const STORE = FIXTURE.hunt_settings.store;
   const sess = (slots, inv) => { const e = { hunt_settings: { preset: 0, presets: [], slots, store: STORE }, state: { gold: 500 }, inventory: inv, stamina: { ms: 28800000, at: '2026-10-22T00:00:00Z', max_ms: 28800000 }, equipment: { weapon: 'practice_sword' } }; return { read: (k) => e[k] }; };
   const lines = (cs) => beforeLines(cs).map((l) => l.text).join(' | ');
   const starter = [slot('cooked_shrimp'), slot('salted_shrimp'), slot('thin_turnip_juice')];
-  const unused = lines(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 }));
-  if (!unused.includes('Nothing uses the 78 Turnip Juice in the bag') || !unused.includes('Nothing uses the 112 Cooked Trout in the bag')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
+  const unused = lines(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 }));
+  if (!unused.includes('Nothing uses the 78 Carrot Juice in the bag') || !unused.includes('Nothing uses the 112 Cooked Trout in the bag')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
+  /* a Shop drink's slot spends the hero's own version: never said unused, and nothing to put on the bar */
+  const twin = sess(starter, { turnip_juice: 78, cooked_shrimp: 34 });
+  if (/Nothing uses /.test(lines(twin)) || beforeLines(twin).some((l) => l.bar)) fails.push('AW-60 Before you go, juice under the Shop\'s: ' + lines(twin));
   const named = lines(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (/Nothing uses /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (!noDrink.includes('Drink: none on the Action Bar. Nothing uses the 78 Turnip Juice in the bag')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
-  /* ...AND IN STORAGE, where a job's goods land and a start draws what the bar names (playtest loop 12: 1,460 juice there, the store's bought) */
-  const inStorage = (slots) => { const cs = sess(slots, { cooked_shrimp: 34 }), e = { bank: { turnip_juice: 1460 } }; return { read: (k) => e[k] || cs.read(k) }; };
-  if (!lines(inStorage(starter)).includes('Not on the Action Bar: 1,460 Turnip Juice in Storage')) fails.push('AW-60 Before you go, own juice in Storage: ' + lines(inStorage(starter)));
-  const bars = beforeLines(inStorage(starter)).filter((l) => l.bar).map((l) => l.bar).join() + '|' + beforeLines(inStorage([slot('cooked_shrimp'), slot('turnip_juice')])).filter((l) => l.bar).length;
-  if (bars !== 'turnip_juice|0') fails.push('AW-60 Put on the bar for juice in Storage reads ' + bars);
+  /* ...AND IN STORAGE, where a job's goods land and a start draws what the bar spends (playtest loop 12: 1,460 juice there, the store's bought) */
+  const inStorage = (slots) => { const cs = sess(slots, { cooked_shrimp: 34 }), e = { bank: { carrot_juice: 1460 } }; return { read: (k) => e[k] || cs.read(k) }; };
+  if (!lines(inStorage(starter)).includes('Not on the Action Bar: 1,460 Carrot Juice in Storage')) fails.push('AW-60 Before you go, own juice in Storage: ' + lines(inStorage(starter)));
+  const bars = beforeLines(inStorage(starter)).filter((l) => l.bar).map((l) => l.bar).join() + '|' + beforeLines(inStorage([slot('cooked_shrimp'), slot('carrot_juice')])).filter((l) => l.bar).length;
+  if (bars !== 'carrot_juice|0') fails.push('AW-60 Put on the bar for juice in Storage reads ' + bars);
   /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought): each line that names an unused own
      stack carries the item Put on the bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
      stack the bar names carries none */
   const presses = (cs) => beforeLines(cs).filter((l) => l.bar).map((l) => l.id + '=' + l.bar).join();
-  if (presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=turnip_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
+  if (presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=carrot_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
   if (presses(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 })) !== '') fails.push('AW-60 Before you go offers Put on the bar for a stack the bar names');
   if (presses(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 })) !== 'drink=turnip_juice') fails.push('AW-60 a drink with no bar slot offers no Put on the bar');
   /* THE RARE PICK OVER AN EMPTY GRID POINTS AT THE RARE PIECES (fast-forward round 3, pass G: "No matches" with the Signature in the strip right
@@ -1489,8 +1523,8 @@ async function panelLeftovers(base) {
        ran its price into the purse */
     if (CW.partiesLine(4, 4, false, true) !== 'In a Party: 4 / 4') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
     const { manyName } = await imp('src/data/plurals.js');
-    const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
-    if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
+    const many = ['Kitchen Knife', 'Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
+    if (many !== 'Kitchen Knives, Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
     const { sameTyped } = await imp('src/shell/windows/recruits-pane.js');
     const twice = [['Brannock', '', 'brannock '], ['', '', ''], ['A', 'B', 'C']].map(sameTyped);
     if (twice.join() !== '2,-1,-1') fails.push('AW-63r one name typed twice reads ' + twice.join());
@@ -1742,6 +1776,38 @@ async function playtestRules(base) {
   if (lootToSell([{ id: 'rat_tail', qty: 3 }]).join() !== 'rat_tail') fails.push('AW-80 CONTROL: plain junk is no longer sold');
   const { usesOf } = await imp('src/shell/item-lore.js');
   if (!usesOf(parts[0]).includes('Used to carry Traits over')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
+  /* AW-WS: WHAT A PART IS FOR FOLLOWS THE SERVER'S WORK SWITCH (1681-work-switch-marker.sql): off, or not said, no item's card
+     names workstations. On, every good a tier takes says so. Sell all junk keeps the nine hunted parts either way: Carry over spends each
+     of them too. Through the page's own door (src/app/game-half.js). */
+  {
+    const { BENCH_GOODS } = await imp('src/data/bench-goods.js');
+    const { usePlaces } = await imp('src/shell/item-lore.js');
+    const { announceSession } = await imp('src/session/session-observers.js');
+    await imp('src/app/game-half.js');
+    const hero = () => {
+      const fns = new Set(), cs = { data: {}, record: null, timeline: { subscribe: () => () => {} }, subscribe: (f) => { fns.add(f); return () => fns.delete(f); }, read: (k) => cs.data[k], hear: (sec) => { cs.data.trade_jobs = sec; for (const f of fns) f(cs, 'load'); } };
+      announceSession(cs);
+      return cs;
+    };
+    const only = ['crow_quill', 'snare_wire', 'dented_copper_pot', 'bowmans_fletching', 'cutters_tongs', 'ice_shard', 'barge_nail', 'pike_ferrule', 'rake_tine'];
+    const words = (id) => usesOf(id).concat(usePlaces(id).map((x) => x.words)).filter((w) => /workstation/i.test(w));
+    const judge = (when, want) => {
+      const sells = lootToSell(only.map((id) => ({ id, qty: 2 })));
+      const says = BENCH_GOODS.filter((id) => words(id).length > 0);
+      if (sells.length) fails.push('AW-WS ' + when + ': Sell all junk sells ' + sells.join(', '));
+      if (says.length !== (want ? BENCH_GOODS.length : 0)) fails.push('AW-WS ' + when + ': ' + says.length + ' of ' + BENCH_GOODS.length + ' items name workstations');
+      /* a tool's or a fitting's recipe is no use of its materials until a job makes it (1521, 1691): the first by its name, the others by the count */
+      const grip = usesOf('deserters_buckle').some((w) => /Buckled Grip/.test(w)), bar = usesOf('iron_bar').some((w) => /Pickaxe|Buckled Grip|and 10 more/.test(w));
+      if (grip !== want || bar !== want) fails.push('AW-WS ' + when + ': Deserter\'s Buckle ' + (grip ? 'names' : 'hides') + ' the fitting it makes, an Iron Bar reads ' + JSON.stringify(usesOf('iron_bar')[0]));
+    };
+    judge('before the server speaks', false);
+    const a = hero(), b = hero();
+    a.hear({ trades: {}, job: null }); judge('off', false);
+    b.hear({ trades: {}, job: null, benches: true }); judge('on', true);
+    a.hear(a.data.trade_jobs); judge('on, and another hero repeats what it heard before', true);
+    b.hear({ trades: {}, job: null }); judge('off again', false);
+    b.hear({ trades: {}, job: null, benches: true }); b.hear(null); judge('on, then jobs closed', false);
+  }
   /* AW-81 */
   const { primaryOf, scratchOf } = await imp('src/shell/windows/inventory/state.js');
   const { settingsOf } = await imp('src/session/hunt-sections.js');
@@ -1767,6 +1833,13 @@ async function playtestRules(base) {
   const lines = (heroes) => companyWearLines(heroes).filter((l) => l.equip_slot === 'ammo').map((l) => l.slot + ':' + l.item + (l.from !== undefined ? '<' + l.from : ''));
   const own = lines([hero(0, [{ id: 'mithril_arrows', qty: 2000 }])]), lent = lines([hero(0, []), hero(1, [{ id: 'mithril_arrows', qty: 2000 }])]);
   if (own.join() !== '0:mithril_arrows' || lent.join() !== '1:mithril_arrows') fails.push('AW-81 the company Start loads ' + JSON.stringify({ own, lent }) + ' (want each hero its own stack, none passed through Storage)');
+  /* what a saved loadout wears (upgrade-pick.js loadoutNeeds): the most copies one of them wears, less the ones on; no plain copy for a Rare's slot; none for the
+     one in use while the worn set fights as it does, all of it while it does not */
+  const { loadoutNeeds } = await imp('src/core/upgrade-pick.js');
+  const kit = (gear, o = {}) => ({ gear, discipline: 'shield', wearing: false, ...o }), rings = kit({ ring1: 'copper_ring', ring2: 'copper_ring', body: 'iron_platebody' });
+  const needs = [[[rings, kit({ ring1: 'copper_ring' })], 'shield', { ring1: 'copper_ring' }], [[kit({ body: 'iron_platebody' }, { pieces: { body: 'x' } })], 'shield', {}],
+    [[{ ...rings, wearing: true }], 'shield', {}], [[{ ...rings, wearing: true }], 'ranged', {}], [null, null, null]].map((a) => JSON.stringify(loadoutNeeds(.../** @type {[any, any, any]} */ (a)))).join(' ');
+  if (needs !== '{"copper_ring":1,"iron_platebody":1} {} {} {"copper_ring":2,"iron_platebody":1} {}') fails.push('AW-81 saved loadouts need ' + needs);
   /* AW-82 */
   const { CONSUMABLES } = await imp('src/data/consumables.js');
   const storeFood = Object.keys(CONSUMABLES).find((id) => CONSUMABLES[id].source === 'store' && CONSUMABLES[id].kind === 'food');
@@ -1785,6 +1858,9 @@ async function playtestRules(base) {
   const hub = (slots) => foodOf([{ id: 'cooked_shark', qty: 400 }], slots === null ? null : settingsOf(csOf(slots)));
   const f = [hub([slot(storeFood)]), hub([slot('cooked_shark')]), hub(null)].map((x) => x.n + '/' + (x.idle ? x.idle.qty : 0));
   if (f.join() !== '0/400,400/0,400/0') fails.push('AW-83 the food socket counts ' + f.join(', ') + ' (want 400 Cooked Shark idle while no slot names it)');
+  /* ...and a Shop slot spends its own version, unless a slot of that version is switched Off (1670-own-version-first.sql: goods kept to sell) */
+  const kept = [[slot('salted_shark')], [slot('salted_shark'), { ...slot('cooked_shark'), enabled: false }]].map((x) => hub(x)).map((x) => x.n + '/' + (x.idle ? x.idle.qty : 0));
+  if (kept.join() !== '400/0,0/400') fails.push('AW-83 a Shop slot over its own version, then with that switched Off, counts ' + kept.join(', '));
   /* AW-83b (QA blind 12-11): food held only in Storage is what a start draws (1127, 1193), so the town socket counts it */
   const { foodStockOf } = await imp('src/shell/widgets/vitals-hub.js');
   const town = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 5 }], [{ id: 'cooked_shark', qty: 150 }]), settingsOf(csOf([slot('cooked_shark')])));
@@ -1794,6 +1870,18 @@ async function playtestRules(base) {
   const share = settingsOf(csOf([{ ...slot('cooked_shark'), count: 73 }]));
   const split = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 12 }], [{ id: 'cooked_shark', qty: 280 }, { id: 'cooked_trout', qty: 50 }], share), share);
   if (split.n !== 73 || !split.idle || split.idle.qty !== 50) fails.push('AW-83c the town food socket counts ' + split.n + ', idle ' + JSON.stringify(split.idle) + ' (want 73, the slot\'s server count, and 50 Cooked Trout idle)');
+  /* AW-83d the action bar's and Configure action's cost line in town says what the slot counts (played 2026-12-23: "300" on a Shop drink's slot over a tip
+     that read "Cost: 1 Thin Turnip Juice (6 g)"), and with the hero's own kept on a slot switched Off it is the Shop's price again */
+  const { spendable } = await imp('src/shell/widgets/vitals-hub.js'), { factsOf } = await imp('src/shell/action-facts.js');
+  const tip = (slots) => {
+    const store = [{ id: 'salted_shark', kind: 'heal', partner: 'cooked_shark', heals: 396, price: 44 }];
+    const set = settingsOf({ read: (k) => (k === 'hunt_settings' ? { preset: 0, slots, store, on_empty: 'switch' } : null) }), at = { read: (k) => (k === 'bank' ? { cooked_shark: 280 } : null) };
+    const f = factsOf({ type: 'consume', id: 'salted_shark' }, { bag: spendable(at, [{ id: 'cooked_shark', qty: 12 }], set), store, set });
+    return f.cost + ' ' + f.numbers.join();
+  };
+  const own83 = (count) => ({ ...slot('salted_shark'), own: count === null ? null : { item: 'cooked_shark', count } });
+  const tips = [tip([own83(73)]), tip([own83(null), { ...slot('cooked_shark'), count: 73, enabled: false }])];
+  if (tips[0] !== 'Cost: 1 Cooked Shark, 73 left, then 1 Salted Shark (44 g) Restores ' + CONSUMABLES.cooked_shark.amount + ' health' || tips[1] !== 'Cost: 1 Salted Shark (44 g) Restores 396 health') fails.push('AW-83d the cost lines in town read ' + JSON.stringify(tips));
   /* AW-84 */
   const { tipHtml } = await imp('src/shell/windows/item-tip.js');
   const plain = (s) => s.replace(/<[^>]+>/g, '|');
@@ -1839,6 +1927,11 @@ async function playtestRules(base) {
 const MUTANTS = [
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
+  ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (!lit && KINDS[j.kind].ships === 'tools') continue;", ''],
+  ['work switch: AW-WS the item\'s use ignores the switch', 'src/shell/bag-model.js', 'workSwitchOn() && BENCH_GOODS', 'BENCH_GOODS'],
+  ['work switch: AW-WS no hero is followed', 'src/app/game-half.js', 'observeSessions(followWorkSwitch);', ''],
+  ['work switch: AW-WS a section heard before is heard again', 'src/session/work-switch.js', 'section === undefined || section === heard', 'section === undefined'],
+  ['work switch: AW-WS any section reads as on', 'src/session/work-switch.js', '!!section && section.benches === true', '!!section'],
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
   ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);', ' || TEMPER_SPENDS.has(id) || benchSpends(id);'],
   ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
@@ -1848,7 +1941,7 @@ const MUTANTS = [
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
   ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')]", "['eat', t('bar.verb_eat')]"],
   ['ff6: the town food socket leaves Storage out (qa 12-11)', 'src/shell/widgets/vitals-hub.js', '  if (!bank || !bank.length) return bag;', '  return bag;'],
-  ['ff6: the town food socket counts all of Storage over the slot\'s share (qa mid 12-11)', 'src/shell/widgets/vitals-hub.js', " && Number.isInteger(s.count) && m.has(s.action.id)) m.set(s.action.id, s.count);", ' && false) m.set(s.action.id, s.count);'],
+  ['ff6: the town food socket counts all of Storage over the slot\'s share (qa mid 12-11)', 'src/shell/widgets/vitals-hub.js', "if (own && m.has(own.id)) m.set(own.id, own.n);", ''],
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
   ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],
@@ -1879,6 +1972,7 @@ const MUTANTS = [
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],
+  ['item truth: a fitting is headed Material', 'src/shell/item-lore.js', "t(fitOf(id) ? 'work.fit_label' : 'item.type_tool')", "t('item.type_tool')"],
   ['item truth: a seed says sell it', 'src/shell/item-lore.js', "  if (it.seed) out.push(t('item.plant_it'));\n", ''],
   /* lane/a-key-never-junk: the Hall Key back under Junk, so Sell all junk sells it */
   ['item truth: a key files as junk again', 'src/shell/bag-model.js', "  if (it.opens) return 'other';\n", ''],
@@ -1903,7 +1997,12 @@ const MUTANTS = [
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
   ['item truth: Before you go never looks in Storage', 'src/shell/hunt-go.js', 'const could = drawable(carried, stored);', 'const could = carried;'],
   ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s), carriedOnly) : '';", "const spare = '';"],
-  ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));", 'const barNames = () => new Set();'],
+  ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));", 'const barNames = () => new Set();'],
+  ['item truth: Before you go calls the own version of a Shop drink unused', 'src/shell/hunt-go.js', '.flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));', '.map((sl) => sl.action.id));'],
+  ['ff6: the tip prices and heals by the Shop\'s row over the hero\'s own version', 'src/shell/cast-facts.js', 'return qtyOf(c && c.bag, twin) > 0 ? twin : id;', 'return id;'],
+  ['ff6: in town the tip reads the bag without Storage', 'src/shell/widgets/vitals-hub.js', '(huntBagOf(cs) ? bag : foodStockOf(bag, bankOf(cs), set));', 'bag;'],
+  ['ff6: a slot switched Off does not keep its food', 'src/data/consumables.js', 's.enabled === false && s.action.id === twin', 'false'],
+  ['plans: AW-64 a Shop slot hides the own version it spends first', 'src/shell/hunt-go.js', 'own: sl.twin && sl.twin.n > 0 ? { ...sl.twin } : null,', 'own: null,'],
   ['item truth: no drink slot, no word', 'src/shell/hunt-go.js', "if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'", "if (false) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'"],
   ['item truth: panel: own stock goes behind the store again', 'src/shell/bar-assign.js', 'const store = named ? -1 : storeSlotFor(wire, id);', 'const store = -1;'],
   ['item truth: panel: own stock keeps its own lower condition', 'src/shell/bar-assign.js', 'conditions: conditions.map((c) => Object.assign({}, c)), join };', 'conditions: startConditions(action), join };'],
@@ -2037,6 +2136,9 @@ const MUTANTS = [
   ['plans: AW-64 a stack under its skill is offered as a spare', 'src/shell/hunt-go.js', ' && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));', ' && !plan.steps.some((x) => x.id === r.id));'],
   ['plans: AW-70 spare gear sells the start kit', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && "],
   ['plans: AW-70 an outgrown Klub is kept from Sell spare gear', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && !isStartKit(r.id) && r.id !== 'klappas_club' && "],
+  ['plans: AW-70c spare gear sells a chest\'s find', 'src/shell/bag-model.js', ' && !soldByHand(r.id) && !wanted.has(r.id)', ' && !wanted.has(r.id)'],
+  ['plans: AW-70c a Tower weapon alone is kept', 'src/shell/bag-model.js', 'it.towerKey || it.catacombTier || it.event', 'it.towerKey'],
+  ['plans: AW-70c Sell all gear sells a chest\'s find', 'src/shell/windows/inventory/state.js', ' && !soldByHand(id));', ');'],
   ['plans: AW-70 spare gear sells a higher tier', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", 'return !w; });'],
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)', ' && !wanted.has(r.id) && !aboveWorn(r.id, worn)'],
@@ -2072,6 +2174,7 @@ const JUDGES = {
   'qa11:': (over) => tickerMutant(over, panelLeftovers),
   'qa14:': (over) => tickerMutant(over, panelLeftovers),
   'ff6:': (over) => tickerMutant(over, playtestRules),
+  'work switch:': (over) => tickerMutant(over, playtestRules),
 };
 
 async function main() {

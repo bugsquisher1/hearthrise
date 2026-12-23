@@ -7,6 +7,7 @@
 //   build      it changes the hero's role, or leaves no weapon in hand: another build, never "worse"
 //   upgrade    a number or Trait of the role gained, none lost        best   the one hero of several upgrades who gains most (Recommended)
 //   tradeoff   one gained, one lost           downgrade  only lost      same   nothing the role fights with moves
+// A two-handed weapon given up for a one-handed one empties the other hand (`freed`), which is lost too: the slot's share of the hero's Item Level goes.
 // A HERO WHO LOSES A NUMBER OF THE ROLE IS NEVER AN UPGRADE (owner), and a Trait counts only for a hero who can use it: healing for a Healer, spell
 // damage for a Mage, a ranged move for a Ranger, one of a key already worn at that rank for nobody (src/data/traits.js: one key never stacks).
 //   heroFacts(cs)                     the hero as this file reads one, or null while the server has not said
@@ -148,7 +149,7 @@ export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0)
 
 export function verdictFor(item, hero) {
   const slot = slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
-  const row = { hero, slot, worn, off: null, changes: [], gain: [], lost: [], score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
+  const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
   if (item.worn && item.worn.hero === hero.slot) { row.verdict = 'worn'; return row; }
   row.need = unmetOf(item.id, hero);
   if (!slot || row.need) return row;
@@ -160,10 +161,10 @@ export function verdictFor(item, hero) {
     return judge(row);
   }
   if (!item.piece && !(hero.pieces[slot] && hero.pieces[slot].base === hero.eq[slot]) && hero.eq[slot] === item.id) { row.verdict = 'same'; row.copy = true; return row; }
-  /* a stack of the worn Rare's own item: the server reads the two as one and changes nothing (gear check G11), so it is no press */
-  row.copy = !item.piece && hero.eq[slot] === item.id;
   const after = setAfter(item, hero, slot), role = roleOfSet(after.eq);
   row.off = after.off.length ? wornIn(hero, after.off[0]) : null;
+  /* a bow counts for both hands (gear check G13: a crossbow of its Tier in its place read as a fair trade, and an iron sword over a maul as an Upgrade) */
+  row.freed = slot === 'weapon' && !!worn && (ITEMS[worn.id] || {}).twoHanded === true && ITEMS[item.id].twoHanded !== true && !after.eq.shield;
   row.changes = changesOf(item, hero, slot);
   const stays = Object.keys(after.eq).filter((k) => k !== slot).flatMap((k) => traitsOf(wornIn(hero, k)));
   const mine = traitsOf(item), theirs = traitsOf(worn).concat(traitsOf(row.off));
@@ -177,7 +178,7 @@ export function verdictFor(item, hero) {
 
 /* `row` with its verdict and score, from the role's own numbers and the Traits the hero can use */
 function judge(row) {
-  const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.lost.some((tr) => tr.used);
+  const main = row.changes.filter((c) => c.main), up = main.some((c) => c.delta > 0) || row.gain.some((tr) => tr.used), down = main.some((c) => c.delta < 0) || row.lost.some((tr) => tr.used) || row.freed;
   row.score = main.reduce((n, c) => n + c.delta * (WEIGH[c.key.split('.')[0].replace('resistPm', 'resist')] || 1), 0)
     + row.gain.reduce((n, tr) => n + (!tr.used ? 0 : seatOf(tr) === row.hero.role ? SEAT_TRAIT : USED_TRAIT), 0);
   row.verdict = up && down ? 'tradeoff' : up ? 'upgrade' : down ? 'downgrade' : 'same';

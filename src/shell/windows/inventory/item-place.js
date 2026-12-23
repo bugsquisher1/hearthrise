@@ -8,6 +8,7 @@
 // A hunt at 1366 x 768 leaves too little beside the whole Inventory: the Combat column folds and the party's cards narrow while an item is open
 // (`is-tight`, iron-inventory.css), and both come back when it closes. Layout reads only while something is picked.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/details.js';
 import { cls, markup, style } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';

@@ -15,6 +15,16 @@
 //                                           the chain's own dials, one url a fire in turn: what the bench's own workers can't see, the
 //                                           host's CPU limit and how many calls it puts in one worker. Several urls = several copies of the
 //                                           function. The program and how to start it: tools/perf/edge-host.mjs
+//   --pools=<n>           hr_tick_config.save_pools: the tick deals the saves over n copies and each call goes to the copy its url names (one --edge url)
+//   --signins=<n>         players opening the game a minute (hr_boot, the page's start read), beside the open pages' own Market, chat and social reads
+//   --live-wall           a round of calls ends no sooner than on the live host: the slowest copy's engine time plus a live call's own reads and
+//                         network, drawn from live's measured spread
+//   --bodies=<n>          hr_tick_config.hunt_bodies_max: the most hunt calls one fire posts
+//   --rounds=<n>,<s>      the switch itself (hr_tick_rounds): n copies, a round of saves every s seconds; it sets --pools, --bodies and --every
+//   --every=<s>           the seconds between two fires of the tick (its job's schedule; 10)
+//   --fold=<n>            a hunt no page watches is saved every n flushes (hr_tick_config.fold_windows; the chain's own is 1)
+//   --hunt=<ground>       --shape=krell4's fours on another ground (the band is Krell's Hold's)
+//   --dials=chain         the world tick on the chain's own dials, as --edge and --shape=lt run it (a thousand fours of --shape=krell4 ask it)
 //   --page-edge=<url>[,<url>...]            the open pages' own asks go to a real edge program too, each under its player's signed token;
 //                                           several urls = the copies pages are dealt over (hr-accrue cors.js, THE PAGE DOORS), one a page
 //
@@ -309,6 +319,11 @@ async function workerMain() {
   };
   function startBrowsers() {
     live = true;
+    /* --signins=<a minute>: a player opens the game, the page's one start read (hr_boot: the roster, every open hero whole, the social snapshot) */
+    if (workerData.signinsPerMin > 0) every(60000 / workerData.signinsPerMin, () => {
+      const a = accounts[Math.floor(Math.random() * accounts.length)];
+      return rpc('sign_in', a.uid, 'select public.hr_boot(p_slots => $1::int[], p_view => $2::int, p_roster => true) as r', [a.slots, a.viewed]);
+    });
     for (const a of accounts) {
       if (!a.online) continue;
       if (a.kind === 'town') {
@@ -427,11 +442,21 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
   /* --shape=lt runs the world tick on the chain's own dials (1004-tick-pack-heroes.sql's 16 instances / 16 heroes / 32 bodies a fire,
      the flush, the cadence, the lease): only the switch, the frames and the queue's URL are the bench's. The other shapes keep the 11-02
      rig's overrides (its hunt_body_max 4 predates 1004's 16; a four's body is 4 instances either way, so the heavy four's band is unmoved). */
-  if (shape === 'lt' || arg('edge', '')) await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
+  if (shape === 'lt' || arg('edge', '') || arg('dials', '') === 'chain') await db.query(`update public.hr_tick_config set enabled = true, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
   else await db.query(`update public.hr_tick_config set enabled = true, flush_seconds = 90, cadence_seconds = 10, batch_limit = 200, lease_ms = 30000,
     shards = 1, fold_windows = 1, catchup_windows = 1, hunt_body_max = 4, hunt_bodies_max = 32, frame_push = true,
     edge_url = 'https://nezapsylztqbbwuwembx.supabase.co/functions/v1/hr-accrue' where id`);
+  /* --fold=N: a hunt no page watches is saved every N flushes (hr_tick_config.fold_windows; the engine's HUNT_SETTLE_SPAN_MS must cover them) */
+  if (arg('fold', '')) await db.query('update public.hr_tick_config set fold_windows = $1::int, catchup_windows = greatest(catchup_windows, $1::int) where id', [Number(arg('fold', '1'))]);
+  /* --pools=N: the tick itself deals the saves over N copies (hr_tick_config.save_pools), and each body goes to the copy its url names */
+  if (arg('pools', '')) await db.query('update public.hr_tick_config set save_pools = $1::int where id', [Number(arg('pools', 0))]);
+  /* --rounds=<copies>,<seconds>: the shipped switch itself (hr_tick_rounds, 1700-tick-rounds.sql) sets the copies, the calls and the job's pace */
+  if (arg('rounds', '')) {
+    await db.exec('create or replace function cron.alter_job(job_id bigint, schedule text default null) returns void language sql as $f$ update cron.job j set schedule = $2 where j.jobid = $1 $f$');
+    const [copies, secs] = arg('rounds', '').split(',').map(Number); console.log(`rounds: ${JSON.stringify(await one('select public.hr_tick_rounds($1::int, $2::int)', [copies, secs]))}`);
+  }
+  if (arg('bodies', '')) await db.query('update public.hr_tick_config set hunt_bodies_max = $1::int where id', [Number(arg('bodies', 0))]);
   const kit = { inv: { cooked_shrimp: 400 }, bag: [{ item: 'cooked_shrimp', qty: 300 }] };
   const stacks = (await db.query(`select item_id from public.hr_items order by item_id limit 60`)).rows.map((r) => r.item_id);
   const grounds = (await db.query('select hunt_id from public.hr_hunt_grounds')).rows.map((r) => r.hunt_id);
@@ -455,7 +480,7 @@ async function buildWorld(db, { accounts, heroes, partyShare, townShare, online,
     const PPC = await import('../tests/per-player-cost.mjs');
     for (let i = 0; i < accounts; i++) {
       const uid = uidOf(i);
-      const { slots } = await PPC.buildFour(db, M, uid, PPC.HEAVY_FOUR, { as: asUser });
+      const { slots } = await PPC.buildFour(db, M, uid, { ...PPC.HEAVY_FOUR, hunt: arg('hunt', PPC.HEAVY_FOUR.hunt) }, { as: asUser });
       out.push({ uid, slots, viewed: 0, kind: 'party', online: i / accounts < online, map: townMap });
     }
   }
@@ -742,7 +767,7 @@ function postgresTicks() {
       const s = readFileSync(`/proc/${d}/stat`, 'utf8'); const close = s.lastIndexOf(')');
       if (s.slice(s.indexOf('(') + 1, close) !== 'postgres') continue;
       const rest = s.slice(close + 2).split(' ');
-      t += Number(rest[11]) + Number(rest[12]);
+      t += Number(rest[11]) + Number(rest[12]) + Number(rest[13]) + Number(rest[14]);   // its own, and the ended backends' (the postmaster's children)
     } catch { /* a backend that ended between the listing and the read */ }
   }
   return t;
@@ -821,7 +846,7 @@ async function main() {
     grounds: arg('grounds', ''), builders: Number(arg('builders', 4)), flame: arg('flame', 'room') });
   const builtS = (Date.now() - t0) / 1000;
   log(`world built in ${builtS.toFixed(0)} s: refused ${JSON.stringify(world.refused)}; party ${world.partyGround}, solo ${world.soloGround}`);
-  const admin = connect(name, 4);
+  const admin = connect(name, 4); const sender = connect(name, 1);
   const openN = (await admin.unsafe('select count(*)::int s, count(distinct instance_id)::int i from public.hunt_sessions where ended_at is null'))[0];
   log(`${openN.s} open sessions on ${openN.i} instances`);
   report.world = { sessions: openN.s, instances: openN.i, refused: world.refused, built_s: Math.round(builtS) };
@@ -851,7 +876,7 @@ async function main() {
   const workers = [];
   for (let i = 0; i < W; i++) {
     const w = new Worker(fileURLToPath(import.meta.url), { workerData: { hrBetaLoad: true, pageEdge, pageKey, dbName: name, root: join(fileURLToPath(new URL('..', import.meta.url))),
-      unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
+      signinsPerMin: Number(arg('signins', 0)) / W, unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
       accounts: world.accounts.filter((_, k) => k % W === i) } });
     await new Promise((res, rej) => { w.once('message', res); w.once('error', rej); });
     w.setMaxListeners(0);
@@ -862,29 +887,58 @@ async function main() {
 
   /* THE TICK: the real fire, the real roster and leases; each hunt body is its own concurrent edge invocation. */
   let rr = 0, bodyId = 0, fires = 0, bodiesPosted = 0, firing = true;
-  const edge = arg('edge', '').split(',').filter(Boolean); const edgeCalls = []; let edgeSeen = 0;
+  const pools = Number(arg('pools', 0)) || Number(arg('rounds', '0').split(',')[0]); const edge = arg('edge', '').split(',').filter(Boolean); const edgeCalls = []; let edgeSeen = 0;
   /* --edge: the body exactly as pg_net sends it (its bytes and its signed headers), answered by the real edge program */
   const viaEdge = async (r, url) => {
     const s = Date.now(); let status = 0, h = null, why = '';
-    try { const a = await fetch(url, { method: 'POST', headers: r.h, body: r.b }); status = a.status; const j = await a.json().catch(() => null); h = j && j.hunts; if (!h) why = String((j && (j.error || j.code || j.msg)) || '').slice(0, 60); }
+    try { const a = await fetch(url, { method: 'POST', headers: r.h, body: r.b, signal: AbortSignal.timeout(Number(r.t) || 9000) }); status = a.status; const j = await a.json().catch(() => null); h = j && j.hunts; if (!h) why = String((j && (j.error || j.code || j.msg)) || '').slice(0, 60); }
     catch (e) { why = String(e.message).slice(0, 60); }
-    edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, reasons: (h && h.reasons) || {}, why });
+    const engine = (h && h.engine_ms) || 0;
+    edgeCalls.push({ s, ms: Date.now() - s, status, settled: (h && h.settled) || 0, deferred: (h && h.deferred) || 0, engineMs: engine, engineMax: (h && h.engine_max_ms) || 0, reasons: (h && h.reasons) || {}, why });
+    return { engine, settled: (h && h.settled) || 0 };
   };
+  const edgeUrl = (r) => (pools ? edge[0].replace(/[^/]+$/, String(r.u).split('/').pop()) : edge[edgeSeen++ % edge.length]);
+  /* pg_net's own sender (0.20, read and timed on the hosted image): it takes up to 200 queued calls, sends them together and waits for the
+     slowest before it takes the next, so a fire's calls wait behind the fire before it. A call's row stays in the queue until its batch is over. */
+  const sentWaits = []; const roundMs = []; let sending = null;
+  /* a live call's time past its engine, by share of calls (3,517 tick calls of 2026-12-22/23: p50 885 ms, p95 1.7 s, p99 3.1 s, worst 11 s) */
+  const liveWall = process.argv.includes('--live-wall'); const LIVE_EXTRA = [[0, 150], [0.5, 345], [0.75, 500], [0.9, 750], [0.95, 1000], [0.99, 2400], [0.998, 4300], [1, 8000]]; const LIVE_SAVE_MS = 150; let dice = 20261223;
+  const liveExtra = () => { dice = (dice * 1103515245 + 12345) % 2147483648; const u = dice / 2147483648; const k = LIVE_EXTRA.findIndex((x) => x[0] >= u); const [b0, v0] = LIVE_EXTRA[Math.max(0, k - 1)], [b1, v1] = LIVE_EXTRA[k]; return b1 > b0 ? v0 + ((v1 - v0) * (u - b0)) / (b1 - b0) : v1; };
+  const sendQueued = async () => {
+    for (;;) {
+      const q = await sender.unsafe(`select id, convert_from(body, 'UTF8') as b, headers as h, url as u, timeout_milliseconds as t from net.http_request_queue order by id limit 200`);
+      if (!q.length) return;
+      const at = Date.now(); for (const r of q) sentWaits.push(at - (posted.get(Number(r.id)) || at));
+      const byCopy = new Map();
+      await Promise.all(q.sort((x, y) => Number(x.id) - Number(y.id)).map(async (r) => {
+        const url = edgeUrl(r); const c = await viaEdge(r, url); const at0 = byCopy.get(url) || { engine: 0, settled: 0 }; byCopy.set(url, { engine: at0.engine + c.engine, settled: at0.settled + c.settled });
+      }));
+      /* --live-wall: the round is not over before its slowest copy would have been on the live host: its engine time plus the reads, writes
+         and network around its first save (LIVE_EXTRA) and each one more (LIVE_SAVE_MS) */
+      if (liveWall) {
+        const left = Math.max(0, ...[...byCopy.values()].map((c) => c.engine + LIVE_SAVE_MS * Math.max(0, c.settled - 1) + liveExtra())) - (Date.now() - at); roundMs.push(Date.now() - at + Math.max(0, left));
+        if (left > 0) await new Promise((r) => setTimeout(r, left));
+      } else roundMs.push(Date.now() - at);
+      await sender.unsafe('delete from net.http_request_queue where id = any ($1::bigint[])', [q.map((r) => r.id)]);
+    }
+  };
+  const posted = new Map();
   const fireWalls = []; const bodiesPerFire = []; const packedPerFire = []; const busy = new Set();
   const fire = async () => {
     if (!firing) return;
     const a = nowMs();
     try {
-      await admin.unsafe('delete from net.http_request_queue');
+      if (!edge.length) await admin.unsafe('delete from net.http_request_queue');
       await admin.unsafe('select public.hr_tick_cron_run()');
-      const q = await admin.unsafe(`select convert_from(body, 'UTF8') as b, headers as h from net.http_request_queue order by id`);
+      const q = (await admin.unsafe(`select id, convert_from(body, 'UTF8') as b, headers as h, url as u from net.http_request_queue order by id`)).filter((r) => !posted.has(Number(r.id)));
+      for (const r of q) posted.set(Number(r.id), Date.now());
       fireWalls.push(nowMs() - a); fires++;
       const due = q.map((r) => ({ ...r, body: JSON.parse(r.b) })).filter(({ body: b }) => (Array.isArray(b.hunts) && b.hunts.length) || (Array.isArray(b.roster) && b.roster.length));
       const bodies = due.map((r) => r.body);
       bodiesPerFire.push(bodies.length);
       packedPerFire.push(ltPackedBodies({ posted: bodies.length, heroes: bodies.reduce((n, b) => n + (b.hunts || []).length, 0), per: Number(report.dials.hunt_body_heroes), cap: Number(report.dials.hunt_bodies_max) }));
       bodiesPosted += bodies.length;
-      if (edge.length) { for (const r of due) { const p = viaEdge(r, edge[edgeSeen++ % edge.length]); busy.add(p); p.then(() => busy.delete(p)); } return; }
+      if (edge.length) { if (!sending) { sending = sendQueued().catch((e) => log('send failed: ' + e.message)).finally(() => { sending = null; }); busy.add(sending); const p = sending; p.then(() => busy.delete(p)); } return; }
       for (const b of bodies) {
         const id = ++bodyId; const w = workers[rr++ % W];
         const done = new Promise((res) => { const on = (m) => { if (m.t === 'done' && m.id === id) { w.off('message', on); res(); } }; w.on('message', on); });
@@ -930,7 +984,8 @@ async function main() {
       'hunt_sessions', 'hunt_instances', 'hunt_session_tally', 'hunt_session_events', 'hunt_bag', 'hr_rate_counters', 'hr_rejections', 'chat_messages', 'hunt_tick_lease', 'hr_town_stands', 'character_presence']) t
       union all select 'realtime.bench_frames', pg_total_relation_size('realtime.bench_frames'::regclass)`;
 
-  const fireTimer = setInterval(fire, 10000);
+  /* --every=<s>: the seconds between fires (the tick job's schedule) */
+  const everyS = Number(arg('every', 0)) || Number(arg('rounds', '').split(',')[1]) || 10; const fireTimer = setInterval(fire, everyS * 1000);
   const lagTimer = setInterval(sampleLag, 10000);
   const cronWalls = {};
   const cronTimers = CRONS.map((c) => setInterval(async () => {
@@ -947,7 +1002,7 @@ async function main() {
   /* THE MEASURED WINDOW. */
   say({ t: 'reset' });
   await admin.unsafe('select extensions.pg_stat_statements_reset()').catch(() => admin.unsafe('select pg_stat_statements_reset()'));
-  fires = 0; bodiesPosted = 0; edgeCalls.length = 0; fireWalls.length = 0; bodiesPerFire.length = 0; packedPerFire.length = 0; lagSeries.length = 0; lagReadings.length = 0; waits.clear(); waitSamples = 0;
+  fires = 0; bodiesPosted = 0; edgeCalls.length = 0; sentWaits.length = 0; roundMs.length = 0; fireWalls.length = 0; bodiesPerFire.length = 0; packedPerFire.length = 0; lagSeries.length = 0; lagReadings.length = 0; waits.clear(); waitSamples = 0;
   const cpu0 = pmPid ? await cpuOf(pmPid) : NaN;
   const [s0] = await admin.unsafe(statSql); const [w0] = await admin.unsafe(walSql);
   const tables0 = new Map((await admin.unsafe(tableSql)).map((r) => [r.relname, Number(r.b)]));
@@ -1067,10 +1122,13 @@ async function main() {
     const why = {}; const by = {};
     for (const c of edgeCalls) { by[c.status] = (by[c.status] || 0) + 1; for (const [k, v] of Object.entries(c.reasons)) why[k] = (why[k] || 0) + Number(v); if (c.why) why[c.status + ' ' + c.why] = (why[c.status + ' ' + c.why] || 0) + 1; }
     const sum = (k) => edgeCalls.reduce((n, c) => n + c[k], 0);
-    report.measured.edge = { pools: edge.length, calls: edgeCalls.length, by_status: by, saved: sum('settled'), deferred: sum('deferred') / 4, saves_a_fire: r2(sum('settled') / Math.max(1, fires)),
+    const runs = edgeCalls.filter((c) => c.engineMax).map((c) => c.engineMax);
+    const paidPartyS = (paidHeroHours * 3600) / 4;
+    report.measured.edge = { pools: pools || edge.length, every_s: everyS, carried: Math.round(paidPartyS / elapsedS), calls: edgeCalls.length, by_status: by, saved: sum('settled'), deferred: sum('deferred') / 4, queued_ms: { p50: pct(sentWaits, 0.5), p95: pct(sentWaits, 0.95), max: pct(sentWaits, 1) }, round_ms: { n: roundMs.length, p50: Math.round(pct(roundMs, 0.5)), p90: Math.round(pct(roundMs, 0.9)), max: Math.round(pct(roundMs, 1)) }, saves_a_fire: r2(sum('settled') / Math.max(1, fires)), save_covers_s: r1((paidHeroHours * 3600) / 4 / Math.max(1, sum('settled'))), engine_ms_a_save: Math.round(sum('engineMs') / Math.max(1, sum('settled'))),
+      longest_run_ms: { p50: pct(runs, 0.5), p90: pct(runs, 0.9), max: pct(runs, 1) },
       ms_p50: pct(edgeCalls.map((c) => c.ms), 0.5), ms_max: pct(edgeCalls.map((c) => c.ms), 1), reasons: why };
-    log(`EDGE ${accounts} parties, ${edge.length} pool(s): ${report.measured.edge.saves_a_fire} parties saved a fire, ${bodiesPosted} calls in ${fires} fires, by status ${JSON.stringify(by)}, `
-      + `parties saved ${sum('settled')} deferred ${sum('deferred') / 4}, lag median ${r1(pct(lagReadings, 0.5))} s p95 ${r1(pct(lagReadings, 0.95))} s max ${r1(pct(lagReadings, 1))} s, reasons ${JSON.stringify(why)}`);
+    log(`EDGE ${accounts} parties, ${pools || edge.length} pool(s), a fire every ${everyS} s: carried ${report.measured.edge.carried} parties, ${report.measured.edge.saves_a_fire} saved a fire, ${bodiesPosted} calls in ${fires} fires, by status ${JSON.stringify(by)}, `
+      + `parties saved ${sum('settled')}, ${report.measured.edge.save_covers_s} s of hunting and ${report.measured.edge.engine_ms_a_save} ms of engine a save (a call's longest run ${JSON.stringify(report.measured.edge.longest_run_ms)}), deferred ${sum('deferred') / 4}, lag median ${r1(pct(lagReadings, 0.5))} s p95 ${r1(pct(lagReadings, 0.95))} s max ${r1(pct(lagReadings, 1))} s, a call's wait to be sent ${JSON.stringify(report.measured.edge.queued_ms)}, rounds ${JSON.stringify(report.measured.edge.round_ms)}, reasons ${JSON.stringify(why)}`);
   }
   if (pageEdge) {
     const h = rows.hello || {}; const e = rows.hello_early || {}; const line = (k, r) => `${k} ${r.n || 0} answered, ${r.errors || 0} failed, wall p50 ${Math.round(r.p50 || 0)} p95 ${Math.round(r.p95 || 0)} ms ${JSON.stringify(r.outcomes || {})}`;
@@ -1192,7 +1250,7 @@ async function main() {
   }
   if (jsonOut) writeFileSync(jsonOut, JSON.stringify(report, null, 1));
   else process.stdout.write(JSON.stringify(report, null, 1) + '\n');
-  await admin.end({ timeout: 5 });
+  await admin.end({ timeout: 5 }); await sender.end({ timeout: 5 });
   await db.close().catch(() => {});
   process.exit(audit.red.length || cost.red.length || ltRed.length ? 1 : ltNone.length ? 2 : 0);
 }

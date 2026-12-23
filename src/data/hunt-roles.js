@@ -30,6 +30,7 @@ import { FIST_LINE } from './fists.js';
    range     tiles; a ranged role also needs line of sight (TG-02)
    tank      true = holds, and Challenges what is not on him (spec §3.2 #2, #14)
    peel      permille: a basic attack of this role draws a queued monster onto it (TG-07, ASSUMED)
+   tends     true = it stands where it can also reach the pull leader, whom its heals are for (src/core/hunt/roles.js leaderInReach); else absent
    (the abilities a hero's bar may hold are its ROLE KEY's discipline, ROLE_KEYS below: a role is played by
    several keys, a sword alone and a club both Melee DPS on their own lists)
    basic     a CASTER's basic attack (Tyler 10-15 K3, 10-23: a wand or staff basic costs a little mana and
@@ -45,7 +46,7 @@ export const HUNT_ROLES = Object.freeze({
   ranger: Object.freeze({ label: 'Ranged DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),
   mage: Object.freeze({ label: 'Magic DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0,
     basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),
-  healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,
+  healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,
     basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),
 });
 
@@ -151,10 +152,11 @@ export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm
    distance d from the hero's own target is in [want - bandBelow, want + bandAbove]
    (tenths of a tile); a held spot is given up only for one scoring
    `hysteresis` better. `searchRadius` bounds the candidate square round the target.
-   Score weights (lower is better): off-distance, walk, and a reward for room. */
+   Score weights (lower is better): off-distance, walk, and a reward for room.
+   `wayRound`: how many tiles more than the straight way it walks to keep out of melee (roles.js rangedPos). */
 export const SPOT = Object.freeze({
   bandBelowTenths: 10, bandAboveTenths: 12, searchRadius: 8, hysteresis: 0.5,
-  weightOffDistance: 2, weightWalk: 0.35, weightRoomPerMonster: 0.15, roomCap: 6,
+  weightOffDistance: 2, weightWalk: 0.35, weightRoomPerMonster: 0.15, roomCap: 6, wayRound: 4,
 });
 
 /* KITING (spec §3.2 #5, #8, #9; RO-10..12; STOP TO SHOOT, src/core/hunt/roles.js keepDistance). A kiter stands and shoots

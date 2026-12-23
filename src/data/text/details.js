@@ -97,6 +97,7 @@ export const DETAILS_TEXT = Object.freeze({
   gain_signature: '+Signature',
   replaces: 'Replaces',
   empty_slot: 'Empty Slot',
+  offhand_empty: 'Offhand Empty',
   new: 'New',
   lost: 'Lost',
   result: 'Result',
@@ -104,6 +105,7 @@ export const DETAILS_TEXT = Object.freeze({
   mana: 'Max Mana',
   crit_chance: 'Critical Chance',
   damage_reduction: 'Damage Reduction',
+  strength_tip: 'Raises damage only in Halls, the Burning Tower and the Catacombs.',
   /* its presses, and what holds one off */
   equip_on: 'Equip on {hero}',
   change: 'Change Equipment',
@@ -146,7 +148,6 @@ export const DETAILS_TEXT = Object.freeze({
   parts_value: 'Parts Value',
   suits: 'Recommended For',
   removes_k: 'Removes',
-  saves_to: 'Saves To',
   give_yes: 'Give',
   hero: 'Hero',
   used_one: 'Items Used',

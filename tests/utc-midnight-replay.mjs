@@ -104,29 +104,26 @@
 // red when smoke.yml's shards do not hold each exactly once or a job they run in is booked past 75% of its timeout.
 // EIGHT SHARDS (run 50818132047, the v0.3.36 set: a 58.8 MB chain booked 365 s a replay): five held four whole replays each, 27.3 of
 // 35 min (78%). Eight deal the 13 arms 2,2,2,2,2,1,1,1 and the two proof halves to the one-arm shards 7 and 8: three replays a job.
+// DAY AND NIGHT (Tyler, 2026-12-23). `--day` is the three clock times every run replays (one second either side of midnight, and
+// 00:04:30, inside the five-minute backdates); `--night` is the other ten, in four shards behind the mutant gate, which runs them in
+// the nightly and on a push that edits this guard (tools/lib/night-proofs.mjs NIGHT_RUNS). With neither, every arm: a run by hand.
 //
 // Exit: 0 green · 1 the chain cannot rebuild at some hour of the day ·
 //       2 harness (the control arm failed, a mutation could not be planted, or a shard holds nothing).
 //
 // No credentials; production untouched.
 //
-// ci-step: utc-midnight-replay | UTC midnight replay, arms 1 of 8 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=1/8
-// ci-step: utc-midnight-replay-2 | UTC midnight replay, arms 2 of 8 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=2/8
-// ci-step: utc-midnight-replay-3 | UTC midnight replay, arms 3 of 8 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=3/8
-// ci-step: utc-midnight-replay-4 | UTC midnight replay, arms 4 of 8 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=4/8
-// ci-step: utc-midnight-replay-5 | UTC midnight replay, arms 5 of 8 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=5/8
-// ci-step: utc-midnight-replay-6 | UTC midnight replay, arms 6 of 8 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=6/8
-// ci-step: utc-midnight-replay-7 | UTC midnight replay, arms 7 of 8 and proof 1 of 2 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=7/8
+// ci-step: utc-midnight-replay | UTC midnight replay, the three clock times of every run - the chain applies at every second of the day
+// ci-run: node tests/utc-midnight-replay.mjs --day
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 1 of 4 - the chain applies at every second of the day
+// ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
+// ci-step: utc-midnight-replay-3 | UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
+// ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
+// ci-step: utc-midnight-replay-4 | UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+// ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
-// ci-step: utc-midnight-replay-8 | UTC midnight replay, arms 8 of 8 and proof 2 of 2 - the chain applies at every second of the day
-// ci-run: node tests/utc-midnight-replay.mjs --shard=8/8
+// ci-step: utc-midnight-replay-5 | UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+// ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
 // ════════════════════════════════════════════════════════════════════════
 
@@ -136,7 +133,7 @@ import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ARMS, PROOF_UNITS, armsOf, parseShard, shardOf } from './_utc-arms.mjs';
+import { ARMS, PROOF_UNITS, armsOf, parseShard, partOf, shardOf } from './_utc-arms.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -186,6 +183,7 @@ const SHARD = (() => {
   if (sh && sh.bad) { console.error(`  HARNESS: bad ${sh.bad} (want --shard=K/N, 1 <= K <= N)`); process.exit(2); }
   return sh;
 })();
+const PART = partOf(process.argv);
 const secondsSince = (t) => Math.round((Date.now() - t) / 1000);
 
 let bad = 0;
@@ -396,8 +394,8 @@ function probeFixtureDelay() {
 
 async function base() {
   console.log('\nUTC MIDNIGHT REPLAY — the chain must rebuild at every hour of the day\n');
-  if (!shardOf(armsOf(0), SHARD).length) {
-    console.error(`  HARNESS: --shard=${SHARD.k}/${SHARD.n} holds none of the ${armsOf(0).length} arms, so it would prove only the control`);
+  if (!shardOf(armsOf(0, PART), SHARD).length) {
+    console.error(`  HARNESS: --shard=${SHARD.k}/${SHARD.n} holds none of the ${armsOf(0, PART).length} arms, so it would prove only the control`);
     harness = 1;
     return;
   }
@@ -426,9 +424,9 @@ async function base() {
     const v = verdict(r, label);
     if (v !== 'harness') ok(label, v === 'green', v === 'green' ? `(${secondsSince(t)} s)` : `→ ${describe(r)}`);
   };
-  const arms = armsOf(probe.index);
+  const arms = armsOf(probe.index, PART);
   const sh = shardOf(arms, SHARD);
-  if (SHARD) console.log(`  ..    shard ${SHARD.k}/${SHARD.n}: ${sh.length} of ${arms.length} arms\n`);
+  if (SHARD || PART) console.log(`  ..    ${PART ? `the ${PART}'s arms, ` : ''}${SHARD ? `shard ${SHARD.k}/${SHARD.n}: ` : ''}${sh.length} of ${arms.length}\n`);
   for (const [label, off] of sh) arm(label, off);
 }
 

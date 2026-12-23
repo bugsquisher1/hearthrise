@@ -183,7 +183,7 @@ export default definePack({
     bannerman: 'elite',        // the bruiser and the rare carrier
   },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value from its dropper's Level, raw): what an Artificing hero makes an
-     imbuement from once an imbuement row names it (src/data/imbue-rules.js), and what a step bench takes (drop-hours.js made.part). */
+     imbuement from once an imbuement row names it (src/data/imbue-rules.js). */
   items: {
     pike_band: { n: 'Pike Band', icon: '💀', v: 90, raw: true, part: true },
     ford_weed: { n: 'Ford Weed', icon: '🌿', v: 100, raw: true, part: true },

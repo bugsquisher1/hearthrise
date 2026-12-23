@@ -116,11 +116,11 @@ const menuBtn = (off) => IK.btn(t('crew.actions'), { act: 'fr-menu', off, attrs:
 const BLOCK_FACTS = Object.freeze([['crew.block_chat', 'crew.block_chat_v'], ['crew.block_whispers', 'crew.block_whispers_v'], ['crew.block_requests', 'crew.block_requests_v'], ['crew.block_profile', 'crew.block_profile_v']]);
 
 function linkHtml(ctx, st, card) {
-  const p = ctx.character && typeof ctx.character.read === 'function' ? ctx.character.read('presence') : null, on = !!(p && p.quiet === true);
+  const p = ctx.character && typeof ctx.character.read === 'function' ? ctx.character.read('presence') : null, on = !!p && p.quiet !== true;
   return '<span class="so-link-l"' + attrsHtml(card('link', { name: t('crew.link'), lines: [t('clan.link_explain')] })) + '>' + esc(t('crew.link')) + '</span>'
     + '<input class="so-link-f" readonly aria-label="' + esc(t('crew.link')) + '" value="' + esc(st.link || '') + '" placeholder="' + esc(st.link ? '' : t(st.linkFailed ? 'clan.link_none' : 'clan.link_wait')) + '">'
     + IK.btn(t(st.copied ? 'crew.copied' : 'clan.link_copy'), { act: 'fr-copy', off: !st.link })
-    + '<button type="button" role="checkbox" class="so-check" aria-checked="' + on + '" data-hs-act="fr-quiet"' + (st.pending || !p ? ' disabled' : '') + ' title="' + esc(t(p ? 'clan.quiet_hint' : 'clan.quiet_wait')) + '"><i></i>' + esc(t('crew.hide_lists')) + '</button>';
+    + '<button type="button" role="checkbox" class="so-check" aria-checked="' + on + '" data-hs-act="fr-quiet"' + (st.pending || !p ? ' disabled' : '') + ' title="' + esc(t(p ? 'crew.show_online_h' : 'clan.quiet_wait')) + '"><i></i>' + esc(t('crew.show_online')) + '</button>';
 }
 
 /** Draw the Friends window into its host (`st`: ./friends.js's scratch). */
@@ -190,7 +190,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run, asked) {
   if (action === 'fr-yes' || action === 'fr-no') { run(social.friends.answer(id, action === 'fr-yes'), action === 'fr-yes' ? t('social.friend_added') : t('crew.request_declined')); return true; }
   if (action === 'fr-back') { run(social.friends.remove(id), t('crew.request_cancelled')); return true; }
   if (action === 'fr-unblock') { const p = social.blocks.list().find((x) => x.id === id); run(social.blocks.set(id, false), p ? t('crew.unblocked', { name: p.name }) : ''); return true; }
-  if (action === 'fr-quiet') { run(setQuiet(ctx.account, ctx.character, el.getAttribute('aria-checked') !== 'true'), ''); return true; }
+  if (action === 'fr-quiet') { run(setQuiet(ctx.account, ctx.character, el.getAttribute('aria-checked') === 'true'), ''); return true; }
   if (action === 'fr-run' || action === 'fr-profile') {
     const slot = Number(el.getAttribute('data-slot')), aim = who && action === 'fr-profile' ? { ...who, slot: Number.isInteger(slot) ? slot : who.slot } : who;
     const e = aim && entriesFor(aim, menuProvidersOf(ctx)).find((x) => x.id === (action === 'fr-profile' ? 'inspect' : el.getAttribute('data-entry')));

@@ -23,7 +23,7 @@ const MARKET_WORDS = Object.freeze({
   rate_limited: 'That was too fast. Try again.',
   not_tradeable: 'Can\'t be sold to players',
   item_locked: 'Item locked',
-  gone: 'Already bought by someone else',
+  gone: 'Listing no longer available',
   expired: 'Listing expired',
   own_listing: 'Own listing',
   storage_full: 'Storage full',
@@ -181,6 +181,12 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     rung_locked: 'Trade Level too low for this tier',
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
+  }),
+  /* A trade's tool fitting (1693-tool-fittings.sql hr_work_fit_set, src/session/trade-intents.js setFit). */
+  work_fit_set: Object.freeze({
+    not_open: 'Tool fittings aren\'t available yet',
+    bad_trade: "This trade doesn't use tool fittings",
+    bad_fit: 'Not a tool fitting',
   }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
@@ -346,8 +352,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_owned: 'Skill locked on the home dummy',
     dummy_busy: 'Dummy in use',
     bad_skill: 'Melee, Ranged, Magic or Defense only',
-    /* a limit the server refused (hr_training_start p_stop); the ones with the server's numbers are training-words.js's */
-    bad_stop: 'Check the training limits and try again.',
+    bad_stop: 'Training did not start. Try again.', /* hr_training_start refused a limit (p_stop); those with numbers: training-words.js */
   }),
   /* The training items (2027-04-23-training-gear.sql). The ones with the server's numbers are src/shell/training-words.js's. */
   training_gear_buy: Object.freeze({
@@ -670,14 +675,14 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  bench_complete: 'This workstation is at its top tier', /* a workstation's next tier (1502-work-benches.sql): the same words anywhere */
+  bench_out_of_order: 'Workstation tiers are bought in order',
   /* The town mounts (1569): the same words anywhere. */
   mount_owned: 'Mount already owned',
   mount_not_owned: 'Mount not owned',
   mounts_closed: 'Mounts unavailable',
   /* Gear. Said with its numbers (intent-words.js requirementWords): a Level for gear, a skill for ammo. This is the line with no item named. */
   requirement_not_met: 'Requirement not met',
-  bench_complete: 'This workstation is at its top tier',
-  bench_out_of_order: 'Workstation tiers are bought in order',
   level_too_low: 'Skill too low',
   unknown_equip_slot: 'Wrong slot',
   not_equippable: 'Can\'t be worn',
@@ -952,6 +957,9 @@ export const REFUSAL_WORDS = Object.freeze({
   no_player: 'No player by that name',
   self: 'Same player',
   unavailable: 'Player unavailable',
+  /* 1682-contact-picks.sql: the player's own Whispers From and Invitations From shut the sender out. Never which of the two picks it is. */
+  whispers_closed: 'This player is not accepting your whispers.',
+  invites_closed: 'This player is not accepting your invitations.',
   already_friends: 'Already friends',
   too_many: 'List full',
   no_request: 'Request no longer available',

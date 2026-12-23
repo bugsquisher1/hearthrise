@@ -15,7 +15,7 @@
 //   HC-5  the opening plays chest by chest and Skip All ends it; every find, each chest's chance and the cost are listed; Back shows the keys; with reduced
 //         motion there is no opening
 //   HC-6  a refusal for Cinders (short_cinders) is said in plain words on the foot, no chest opened, the character read again
-//   HC-7  why Open is off: a hunt, no key, the week's limit with the time left as a length, never a clock
+//   HC-7  why Open is off: a hunt, no key and who of the account's other heroes holds one, the week's limit with the time left as a length, never a clock
 //   HC-8  the switch off: the live tab as it was, Use sending the saved default, and the new sheet never asked for
 //   The chances and Cinder sums themselves: tests/chest-odds.mjs, against the server's SQL.
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -24,7 +24,9 @@
 // ci-run: node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/tower-iron/chest.js src/shell/windows/tower-iron/chest-model.js src/shell/windows/tower-iron/chest-view.js src/shell/windows/tower-iron/chest-loot.js src/shell/windows/tower.js src/styles/iron-chest.css
 // ════════════════════════════════════════════════════════════════════════
-import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { wait, openWin, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
+import { withServerLevel } from './_server-level.mjs';
 import { chestSection } from './_chest-section.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
 
@@ -37,6 +39,13 @@ const town = (o) => (e) => {
   e.tower = chestSection(Object.assign({ now: e.now, held: { bronze: 3, silver: 1, waterlogged_bronze: 2 }, dry: { tower: 1 }, opened: { tower: 2 }, stokes: { bronze: 1 }, cinders: { bag: 900, storage: 340 } }, o));
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+/* an account of two heroes: `o` on the first one's section, and three Bronze Keys on `name`'s */
+const two = (o, name) => {
+  let env = null, version = 100;
+  const of = (slot) => { const e = withServerLevel(clone(env)); if (slot) Object.assign(e, { name, tower: chestSection({ now: e.now, held: { bronze: 3 } }) }); return Object.assign(e, { version: ++version }); };
+  return { mutateEnv: (e) => { town(o)(e); e.hero_slots = [0, 1]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); env = e; },
+    answer: { hr_boot: (b) => bootAnswer(b, of), hr_load: (b) => of(b.p_slot), 'hr-accrue': (b) => Object.assign({ accrued: true }, of(b.slot)) } };
+};
 /* the Tower opens from Havora's Hearth, its Chest tab by its own press */
 async function openChest(page, ready = C + '.ic-num') {
   if (!(await openWin(page, 'x', 'havora'))) return false;
@@ -202,6 +211,15 @@ async function presses({ fails, open, shot, runs }) {
       const f = await foot(page);
       if (f.open || !want.test(f.says)) fails.push('HC-7 Open off reads ' + JSON.stringify(f));
     });
+    /* ...and who of the account's other heroes holds it (town review T120), names of twenty letters whole */
+    const holder = 'Wolframbartholomewed';
+    await at({ held: { silver: 1 } }, async (page) => {
+      await press(page, '[data-key="bronze"]');
+      await wait(page, (q) => /Held/.test(document.querySelector(q).textContent), C + '.ic-sill', 4000);
+      const f = await foot(page), cut = await page.$eval(C + '.ic-sill', (e) => { const w = e.firstElementChild, b = w.getBoundingClientRect(), p = e.querySelector('[data-hs-act="ic-open"]').getBoundingClientRect(); return w.scrollWidth > w.clientWidth + 1 || b.right > p.left; });
+      await shot(page, 'chest-held-by');
+      if (f.open || f.says !== 'No Bronze Keys owned. Held by ' + holder + '.' || cut) fails.push('HC-7 a key another hero holds reads ' + JSON.stringify({ ...f, cut }));
+    }, two({ held: { silver: 1 } }, holder));
   }
 }
 
@@ -236,6 +254,7 @@ const MUTANTS = [
   ['HC-5 a chest of several names the chance of one with no Cinders, not the next one\'s own', D + 'chest-loot.js', 'const next = then ? then.ppm : k', 'const next = k'],
   ['HC-5 the opening plays with reduced motion on', D + 'chest.js', 'sc.icPlay = still(ctx) ? null :', 'sc.icPlay = false ? null :'],
   ['HC-6 a refusal says nothing', D + 'chest-view.js', "sc.pending ? '' : sc.msg || (w && w.words)", "sc.pending ? '' : (w && w.words)"],
+  ['HC-7 the hero who holds the key is not named', D + 'chest-model.js', ', ...holders(m)]', ']'],
   ['HC-7 the week\'s limit does not hold Open off', D + 'chest-model.js', 'if (m.left === 0) return', 'if (false) return'],
 ];
 

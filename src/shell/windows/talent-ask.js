@@ -32,7 +32,7 @@ renderTalentAsk.patch = function patchTalentAsk(body, ctx) {
     text(b.querySelector('small'), t('talents.way_' + k + '_says'));
     prop(b, 'disabled', sc.pending);
   }
-  text(body.querySelector('.hta-later'), t('talents.ask_later'));
+  text(body.querySelector('.hta-later'), t(uiIron(ctx.doc) ? 'talents.ir_ask_later' : 'talents.ask_later'));
   text(body.querySelector('[data-hs-act="ta-later"]'), t('talents.later'));
   text(body.querySelector('.hh-intent-msg'), sc.msg);
 };

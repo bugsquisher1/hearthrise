@@ -6,13 +6,15 @@
 // and twice more for its proof. On 2026-11-28 one replay of the 902-file chain took 189-193 s on the fallback run
 // 46117646677 and up to 246 s on 46132371081, twice the 11-17 figure, so its two jobs (shard 1/2 + the proof, and shard
 // 2/2 in db-replay-14) ran 34.6 of 35 min, were cancelled at 35 on 46132371081 and 46138211972, and set those runs' tail.
-// It now runs in five jobs, utc-midnight-replay..-5, each a fifth of the arms, and -4 and -5 a half of the proof each.
+// Since 2026-12-23 three arms run on every run (--day, utc-midnight-replay) and the other ten at night (--night, four shards, -2..-5,
+// behind the mutant gate), with a half of the proof in -4 and in -5.
 // A split is the easiest way to lose a case (an arm no shard deals is a midnight nobody replays, and every job stays
 // green), and a chain that keeps growing is the way the next job runs into its timeout. So, read from smoke.yml:
 //
-//   UTC-PLAN-1  every arm runs in exactly one plain shard, all cut one way, no shard empty
+//   UTC-PLAN-1  every arm runs in exactly one plain run, the night's all cut one way, none empty
 //   UTC-PLAN-2  every proof unit runs in exactly one --selftest shard, the same way
 //   UTC-PLAN-3  this check itself runs exactly once
+//   UTC-PLAN-6  the day's arms run on every run (no gate before them), and a night shard only behind the gate
 //   UTC-PLAN-4  a job that holds a shard runs that guard alone, so its booking is its whole time
 //   UTC-PLAN-5  a job that holds a shard is booked at most 75% of its timeout-minutes
 //
@@ -23,7 +25,7 @@
 // 0.27 now), so re-measure REPLAY_S off a slow run's arm lines (each prints its seconds) when the chain grows by a third.
 //
 // The arms, the proof units and the dealing rule are tests/_utc-arms.mjs, the one list both files read. Every run also
-// plants eleven defects in memory, each of which must be red by its own rule. No database, no network, milliseconds.
+// plants thirteen defects in memory, each of which must be red by its own rule. No database, no network, milliseconds.
 //
 // Exit: 0 green · 1 the shards are wrong or over budget · 2 harness (unparseable, or a planted defect went uncaught).
 //
@@ -34,7 +36,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseWorkflow, WORKFLOW } from './run-ci-local.mjs';
-import { PROOF_UNITS, SHARD_FLAG, armsOf, shardOf } from './_utc-arms.mjs';
+import { PROOF_UNITS, SHARD_FLAG, armsOf, partOf, shardOf } from './_utc-arms.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIGDIR = join(ROOT, 'supabase', 'migrations');
@@ -58,7 +60,7 @@ function chainBytes() {
   return n;
 }
 
-/** Every workflow command that runs the replay guard or this check: { job, cmd, kind: 'arms' | 'proof' | 'plan', sh }. */
+/** Every workflow command that runs the replay guard or this check: { job, cmd, kind: 'arms' | 'proof' | 'plan', part, gated, sh }. */
 function utcCommands(jobs) {
   const out = [];
   for (const j of jobs) {
@@ -69,7 +71,7 @@ function utcCommands(jobs) {
         if (inner === `node ${SELF}` || inner.startsWith(`node ${SELF} `)) { out.push({ job: j.name, cmd, kind: 'plan', sh: null }); continue; }
         if (inner !== `node ${GUARD}` && !inner.startsWith(`node ${GUARD} `)) continue;
         const m = SHARD_FLAG.exec(inner);
-        out.push({ job: j.name, cmd, kind: /\s--selftest(?=\s|$)/.test(inner) ? 'proof' : 'arms', sh: m ? { k: +m[1], n: +m[2] } : null });
+        out.push({ job: j.name, cmd, kind: /\s--selftest(?=\s|$)/.test(inner) ? 'proof' : 'arms', part: partOf(inner.split(' ')), gated: inner !== cmd, sh: m ? { k: +m[1], n: +m[2] } : null });
       }
     }
   }
@@ -80,18 +82,21 @@ function utcCommands(jobs) {
  * The verdict on parsed jobs: { problems: [{ rule, message }], rows, replayS }. Pure. `pick` is the dealing rule (planted
  * wrong below), `bytes` the chain's size.
  */
-function planOf(jobs, { arms = armsOf(0).map(([l]) => l), proofs = PROOF_UNITS, pick = shardOf, bytes = CHAIN_BYTES } = {}) {
+const ARM_LISTS = { all: armsOf(0).map(([l]) => l), day: armsOf(0, 'day').map(([l]) => l), night: armsOf(0, 'night').map(([l]) => l) };
+function planOf(jobs, { arms = ARM_LISTS, proofs = PROOF_UNITS, pick = shardOf, bytes = CHAIN_BYTES } = {}) {
   const problems = [];
   const fail = (rule, message) => problems.push({ rule, message });
   const cmds = utcCommands(jobs);
-  const where = (c) => `${c.sh ? `${c.sh.k}/${c.sh.n}` : 'unsharded'} in ${c.job}`;
-  const family = (rule, kind, items, what) => {
+  const where = (c) => `${c.part ? `the ${c.part}'s ` : ''}${c.sh ? `${c.sh.k}/${c.sh.n}` : 'unsharded'} in ${c.job}`;
+  const family = (rule, kind, items, what, listOf = () => items) => {
     const runs = cmds.filter((c) => c.kind === kind);
-    const ns = [...new Set(runs.map((c) => (c.sh ? c.sh.n : 1)))];
-    if (ns.length > 1) fail(rule, `the ${what} runs are cut ${ns.join(' and ')} ways (${runs.map(where).join(', ')}): one list is dealt one way`);
+    for (const part of new Set(runs.map((c) => c.part))) {
+      const ns = [...new Set(runs.filter((c) => c.part === part).map((c) => (c.sh ? c.sh.n : 1)))];
+      if (ns.length > 1) fail(rule, `the ${what} runs are cut ${ns.join(' and ')} ways (${runs.map(where).join(', ')}): one list is dealt one way`);
+    }
     const seen = new Map(items.map((x) => [x, []]));
     for (const c of runs) {
-      const share = pick(items, c.sh);
+      const share = pick(listOf(c), c.sh);
       if (!share.length) fail(rule, `${where(c)} holds no ${what}: a job that proves nothing`);
       for (const x of share) if (seen.has(x)) seen.get(x).push(where(c));
     }
@@ -100,7 +105,14 @@ function planOf(jobs, { arms = armsOf(0).map(([l]) => l), proofs = PROOF_UNITS, 
       else if (at.length > 1) fail(rule, `${what} "${x}" runs ${at.length} times (${at.join(', ')})`);
     }
   };
-  family('UTC-PLAN-1', 'arms', arms, 'arm');
+  const armsOfRun = (c) => arms[c.part || 'all'];
+  family('UTC-PLAN-1', 'arms', arms.all, 'arm', armsOfRun);
+  if (!cmds.some((c) => c.kind === 'arms' && c.part === 'day')) fail('UTC-PLAN-6', 'no job runs the day\'s arms (--day): a run would replay no midnight at all');
+  for (const c of cmds) {
+    if (c.kind !== 'arms') continue;
+    if (c.part === 'night' && !c.gated) fail('UTC-PLAN-6', `${where(c)} runs without the mutant gate, so every run pays for the night's arms`);
+    if (c.part !== 'night' && c.gated) fail('UTC-PLAN-6', `${where(c)} runs behind the mutant gate, which only the night's arms may`);
+  }
   family('UTC-PLAN-2', 'proof', proofs.map((p) => p.name), 'proof unit');
   const plans = cmds.filter((c) => c.kind === 'plan');
   if (plans.length !== 1) fail('UTC-PLAN-3', `${SELF} runs ${plans.length} times (${plans.map((c) => c.job).join(', ') || 'nowhere'}), not once`);
@@ -116,12 +128,12 @@ function planOf(jobs, { arms = armsOf(0).map(([l]) => l), proofs = PROOF_UNITS, 
     if (others.length) fail('UTC-PLAN-4', `${j.name} runs ${others.length} other command(s) beside its shard (${others[0]}): its booking would not be its time. Move them to a job with room`);
     let full = 0;
     for (const c of mine) {
-      full += c.kind === 'arms' ? 1 + pick(arms, c.sh).length
+      full += c.kind === 'arms' ? 1 + pick(armsOfRun(c), c.sh).length
         : pick(proofs.map((p) => p.name), c.sh).reduce((n, x) => n + (fullOf.get(x) || 0), 0);
     }
     const booked = (SETUP_S + full * replayS) / 60;
     const share = Number.isFinite(j.timeoutMinutes) ? booked / j.timeoutMinutes : Infinity;
-    rows.push({ job: j.name, holds: mine.map((c) => `${c.kind} ${c.sh ? `${c.sh.k}/${c.sh.n}` : 'all'}`).join(' + '), full, booked, timeout: j.timeoutMinutes, share });
+    rows.push({ job: j.name, holds: mine.map((c) => `${c.part ? `${c.part} ` : ''}${c.kind} ${c.sh ? `${c.sh.k}/${c.sh.n}` : 'all'}`).join(' + '), full, booked, timeout: j.timeoutMinutes, share });
     if (!(share <= BUDGET_SHARE)) {
       fail('UTC-PLAN-5', `${j.name} is booked ${booked.toFixed(1)} min (${full} whole replays at ${Math.round(replayS)} s + ${SETUP_S} s) of `
         + `timeout-minutes ${j.timeoutMinutes}, over ${BUDGET_SHARE * 100}%: add a shard (the K/N in ${GUARD}'s ci-step headers, then node tests/ci-shape.mjs --write)`);
@@ -145,7 +157,7 @@ const bytes = chainBytes();
 const real = planOf(jobs, { bytes });
 console.log(`  ..    chain ${(bytes / 1e6).toFixed(1)} MB: one whole replay booked ${Math.round(real.replayS)} s, plus ${SETUP_S} s a job\n`);
 for (const r of real.rows) {
-  console.log(`  ..    ${r.job.padEnd(22)} ${r.holds.padEnd(24)} ${String(r.full).padStart(2)} replays  `
+  console.log(`  ..    ${r.job.padEnd(22)} ${r.holds.padEnd(32)} ${String(r.full).padStart(2)} replays  `
     + `${r.booked.toFixed(1).padStart(5)} of ${r.timeout} min (${Math.round(r.share * 100)}%)`);
 }
 console.log('');
@@ -153,6 +165,7 @@ const byRule = (rule) => real.problems.filter((p) => p.rule === rule);
 ok(`every arm runs in exactly one shard (${labels.length} arms)`, !byRule('UTC-PLAN-1').length);
 ok(`every proof unit runs in exactly one shard (${PROOF_UNITS.length} units)`, !byRule('UTC-PLAN-2').length);
 ok('this check runs once', !byRule('UTC-PLAN-3').length);
+ok(`the day's ${ARM_LISTS.day.length} arms run on every run, the night's ${ARM_LISTS.night.length} only behind the gate`, !byRule('UTC-PLAN-6').length);
 ok('every shard\'s job runs that guard alone', !byRule('UTC-PLAN-4').length);
 ok(`every shard's job is booked within ${BUDGET_SHARE * 100}% of its timeout`, !byRule('UTC-PLAN-5').length);
 for (const p of real.problems) console.error(`        ${p.rule}: ${p.message}`);
@@ -169,11 +182,15 @@ const planted = [
     const js = copy(); const [a, b] = runsOf(js, 'arms'); stepOf(js, b.cmd).run.push(a.cmd); return planOf(js, { bytes });
   }],
   ['one plain shard cut another way', 'UTC-PLAN-1', () => {
-    const js = copy(); const c = runsOf(js, 'arms')[0]; const s = stepOf(js, c.cmd);
+    const js = copy(); const c = runsOf(js, 'arms').find((x) => x.sh); const s = stepOf(js, c.cmd);
     s.run = s.run.map((x) => (x === c.cmd ? x.replace(SHARD_FLAG, ` --shard=${c.sh.k}/${c.sh.n + 1}`) : x)); return planOf(js, { bytes });
   }],
   ['an unsharded run beside the shards (every arm twice)', 'UTC-PLAN-1', () => {
     const js = copy(); stepOf(js, runsOf(js, 'arms')[0].cmd).run.push(`node ${GUARD}`); return planOf(js, { bytes });
+  }],
+  ['the day\'s arms gone from the workflow', 'UTC-PLAN-6', () => { const js = copy(); return planOf(drop(js, runsOf(js, 'arms').find((c) => c.part === 'day').cmd), { bytes }); }],
+  ['a night shard with no gate before it', 'UTC-PLAN-6', () => {
+    const js = copy(); const c = last(js, 'arms'); const st = stepOf(js, c.cmd); st.run = st.run.map((x) => (x === c.cmd ? x.slice(GATE.length) : x)); return planOf(js, { bytes });
   }],
   ['a dealing rule that drops the last arm', 'UTC-PLAN-1', () => planOf(copy(), { bytes, pick: (l, sh) => shardOf(l, sh).filter((x) => x !== l[l.length - 1]) })],
   ['a dealing rule that gives the first arm to every shard', 'UTC-PLAN-1', () => planOf(copy(), { bytes, pick: (l, sh) => [...new Set([l[0], ...shardOf(l, sh)])] })],

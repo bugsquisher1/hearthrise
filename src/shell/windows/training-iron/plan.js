@@ -23,13 +23,13 @@ const NONE = Object.freeze({ hours: null, level: null, reserve: null });
 /** What only this drawing keeps: the limits picked (null: the place's own), the open list, the item size, the short screen's tab. */
 export const viewOf = (sc) => sc.view || (sc.view = { stop: null, open: null, wing: 'items', size: TRAINING_GEAR.hours[0] });
 
-/** The limits this session starts with: the ones picked, else twelve hours where gold is spent and none where it isn't. None while the server takes none. Pure. */
+/** The limits this session starts with: the ones picked, else twelve hours and the server's Gold Reserve where gold is spent and none where it isn't. None while the server takes none. Pure. */
 export function stopOf(tr, view, where, skill) {
   if (!tr.limits) return NONE;
   /* a level the hero has reached since it was picked is no limit any more: the server takes only one ahead */
   const q = quoteFor(tr, skill), past = !!(view.stop && q && q.level !== null && view.stop.level !== null && view.stop.level <= q.level);
   if (view.stop) return { ...view.stop, level: past ? null : view.stop.level, reserve: where === 'house' ? null : view.stop.reserve };
-  return where === 'yard' ? { ...NONE, hours: TRAINING_RULES.maxHours } : NONE;
+  return where === 'yard' ? { ...NONE, hours: TRAINING_RULES.maxHours, reserve: q && q.reserve > 0 ? q.reserve : null } : NONE;
 }
 
 /* the walks of the last few paints: the same question has the same answer */

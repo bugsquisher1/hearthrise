@@ -17,7 +17,7 @@ import { askAgain } from '../../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../../session/item-sections.js';
 import { itemNameFor } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
-import { feeShort, benchName } from '../../job-words.js';
+import { feeShort, benchName, usableWords } from '../../job-words.js';
 import { goodsRows, goodsHtml } from '../work-bench.js';
 import { askHtml } from '../shop-iron/parts.js';
 
@@ -67,12 +67,14 @@ function tierHtml(trade, tier, b, lv) {
   const recipes = upTo ? t('bench.tier_recipes', { from: whole(opens), to: whole(upTo) }) : t('bench.tier_recipes_up', { from: whole(opens) });
   /* a price never breaks inside itself ("1,600,000" over "gp": town review T87) */
   const nw = (g) => '<span class="wk-nw">' + esc(g) + '</span>', HOLE = '\u0001';
+  /* a tier whose recipes wait for a hunting ground says how many work today; its question names the ground */
+  const now = usableWords(next);
   const state = owned ? esc(t('bench.tier_owned')) : press ? '' : row && b.lit ? esc(t('bench.tier_needs_gold', { trade: TRADES[trade].name, level: whole(opens), gold: HOLE })).replace(HOLE, nw(gold(row.price)))
     : esc(t('bench.tier_needs', { trade: TRADES[trade].name, level: whole(opens) }));
   return '<div class="wk-tc' + (owned ? ' is-own' : press ? ' is-next' : reached ? '' : ' is-lock') + '" data-tier="' + tier + '">'
     + '<span class="wk-tc-art" style="background-image:url(' + benchArt(trade, tier) + ')">' + (owned ? '<i class="wk-tc-chk" aria-hidden="true"></i>' : !reached ? '<i class="wk-tc-pad" aria-hidden="true"></i>' : '') + '</span>'
     + '<b>' + esc(t('bench.tier_label', { tier: whole(tier), name: t('bench.tier_' + tier) })) + '</b><small' + (speed ? ' title="' + esc(speed) + '"' : '') + '>'
-    + (speed ? '<span class="wk-tc-speed">' + esc(speed) + ' </span>' : '') + esc(recipes) + '</small>'
+    + (speed ? '<span class="wk-tc-speed">' + esc(speed) + ' </span>' : '') + esc(recipes) + (now ? '<span class="wk-tc-now" title="' + esc(now.why) + '">' + esc(now.n) + '</span>' : '') + '</small>'
     /* the next tier: its price on a line, then Upgrade, each inside the card's column (T87: "Upgrade · 530,000 gp" overran into the next tier) */
     + (press ? '<span class="wk-tc-state is-price">' + nw(gold(next.price)) + '</span>' + tierBtn(t('bench.upgrade'), ' is-gold')
       : '<span class="wk-tc-state">' + state + '</span>' + (next && b.lit && Object.keys(next.goods).length ? tierBtn(t('work.bench_goods'), '') : ''))
@@ -93,8 +95,9 @@ function askTierHtml(cs, ask, next) {
   const goods = goodsRows(next, heldOf(cs)), name = benchName(ask.trade, ask.tier), purse = goldOf(cs);
   const goldRow = goods.length && purse !== null ? '<tr data-item="gold"><th scope="row">' + esc(t('work.bench_gold')) + '</th><td>' + whole(next.price) + '</td><td>' + whole(purse) + '</td><td'
     + (purse < next.price ? ' class="is-off"' : '') + '>' + whole(Math.max(0, next.price - purse)) + '</td></tr>' : '';
+  const now = usableWords(next), today = now ? '<p class="wk-now">' + esc(now.n) + ' · ' + esc(now.why) + '</p>' : '';
   const table = goods.length ? goodsHtml(goods) : '', i = table.indexOf('</tr>') + 5;
-  return (goods.length ? '<table class="wk-goods">' + table.slice(0, i) + goldRow + table.slice(i) + '</table>' : '')
+  return (goods.length ? '<table class="wk-goods">' + table.slice(0, i) + goldRow + table.slice(i) + '</table>' : '') + today
     + askHtml({ q: t(goods.length ? 'bench.tier_ask_goods' : 'bench.tier_ask', { name, gold: gold(next.price) }), yes: t('bench.tier_buy', { gold: gold(next.price) }), off: whyOff(cs, ask.trade, next, goods) });
 }
 

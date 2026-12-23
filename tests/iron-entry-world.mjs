@@ -17,6 +17,7 @@
 //         weapon) is whole inside its window, the note beside Enter on one line, nothing has to be scrolled to, and the sound's press is clear of it
 //   EW-9  on a small laptop's page (1366x641, 1280x593) in the three languages, Sign In and Create Account stand whole under the tagline's two lines;
 //         with a refusal standing the two lines are whole or gone, never half behind the window
+//   EW-10 the hero list with hours of two digits and minutes of stamina ("10h 28m / 12h", a hunting hero's): no line is cut in the three languages
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -159,8 +160,11 @@ try {
   await inGame();
   step('EW-5 a reload with no ?ui=iron keeps the new interface', await skin() === 'iron', await skin());
 
-  await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-app', 'characters'); document.getElementById('app').appendChild(b); b.click(); });
-  await page.waitForSelector('.id-heroes');
+  const toList = async () => {
+    await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-app', 'characters'); document.getElementById('app').appendChild(b); b.click(); });
+    await page.waitForSelector('.id-heroes');
+  };
+  await toList();
   await page.click('[data-app="sign-out"]');
   await screen('sign-in');
   step('EW-6 a known player is greeted', (await page.textContent('.id-win .ik-plate')).trim() === W.welcome_back, await page.textContent('.id-win .ik-plate'));
@@ -171,6 +175,18 @@ try {
   const list = await page.innerText('.id-heroes');
   step('EW-6 the hero is listed as the server holds it', list.includes(NAME) && /Idle in Havora/.test(list) && list.includes(W.stamina), list.replace(/\n/g, ' | '));
   await shot('heroes');
+  /* the widest stamina, as a hunting hero's reads: hours of two digits and the minutes */
+  await world.db.query('update public.player_state set stamina_ms = $1, stamina_at = now()', [(10 * 60 + 28) * 60000]);
+  const lost10 = [];
+  for (const lang of ['pt-BR', 'pl-PL', 'en']) {
+    await read(lang);   // a reload enters the game
+    await inGame();
+    await toList();
+    await page.waitForFunction(() => /10\D+2[89]/.test((document.querySelector('.id-heroes .id-rest') || {}).innerText || ''));
+    for (const c of await page.evaluate(() => [...document.querySelectorAll('.id-heroes .id-who > *, .id-heroes .id-rest > small')].filter((e) => e.scrollWidth > e.clientWidth && e.clientWidth).map((e) => e.innerText))) lost10.push(lang + ': ' + c);
+    await shot('heroes-' + lang);
+  }
+  step('EW-10 no hero\'s line is cut in three languages', !lost10.length, lost10.join(' | '));
   await page.click('.id-main');
   await inGame();
   step('EW-6 Play enters the game', true);

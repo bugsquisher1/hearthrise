@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-tlf1nx, 2026-12-23), for v0.3.40 or the release after: a private message is read for the 30 days it is stored (hr_chat_config.whisper_hours; public rooms stay at 24 hours), the sign-in read names every player still waiting for an answer, and hr_whispers_with reads one conversation 50 lines at a time. hr_whispers_recent restated, hr_report_player spliced (both md5 pinned), one index, one policy. 13-security-list.md S-254. ORDER: any place after 1639. EDGE: none. CLIENT: either."
+}

@@ -33,7 +33,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_rare: 'Rare',
   tip_rare: 'A drop that hardly ever falls. Luck from the Great Hearth makes them a little more likely.',
   word_trait: 'Trait',
-  tip_trait: 'A bonus on a Rare piece of gear. Each ground drops its own, and the item\'s card says what it does.',
+  tip_trait: 'A bonus on a piece of gear: a Rare has one and a Very Rare has two. Each hunting ground has its own Traits, and the item\'s card says what each one does.',
 
   /* your hero */
   word_level: 'Level',

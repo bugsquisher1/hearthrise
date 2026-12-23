@@ -9,7 +9,7 @@
 //
 // THE CONFIRM (lane/c-settle-flush, 30-plan L12). The viewed hunt's poll while its prediction runs says `confirm`: the server
 // runs the engine, answers the check of the world it reached (hunt_check) and saves only at the flush or at once on a death,
-// a Level, an end, a pending leave or a rare drop (hunt-settle.js flushDue). Every other ask (a start point, the catch-up a
+// a Level, an end, a pending leave, a rare drop or a boss killed (hunt-settle.js flushDue). Every other ask (a start point, the catch-up a
 // settle_first refusal runs, a view switch) leaves `confirm` off, so it saves now. A confirm's answer carries the SAVED
 // character (whole when its version moved, else slim): nothing of the unsaved window reaches a number on screen.
 // The browser never says one thing while the server says another (CLAUDE.md §6): a slim answer changes no number on
@@ -17,7 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 
 /** The ask's body: the slot, for a hunter the version held whole, and `confirm` for the viewed poll of a running prediction, `'end'` for one
-    that played a hunt's end (live-link.js _noteEnd). Nothing else may ride it (tests/client-intent-surface.mjs IS-2). */
+    that played a hunt's end, or a boss's death just after a save (live-link.js _noteEnd, _noteBoss). Nothing else may ride it (tests/client-intent-surface.mjs IS-2). */
 export function askBody(slot, huntOpen, wholeAt, confirm) {
   const b = huntOpen && Number.isSafeInteger(wholeAt) && wholeAt >= 0 ? { slot, have: wholeAt } : { slot };
   return huntOpen && (confirm === true || confirm === 'end') ? { ...b, confirm } : b;

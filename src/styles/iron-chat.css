@@ -22,7 +22,7 @@
 
 /* the tab row drags the box */
 :root[data-ui="iron"] .hk-head { display: flex; align-items: flex-start; flex: none; padding: 0 4px; border-bottom: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); cursor: move; user-select: none; }
-:root[data-ui="iron"] .hk-head > .hc-tabs { flex: 1; flex-wrap: wrap; gap: 0; min-width: 0; margin: 0 0 -1px; border: 0; }
+:root[data-ui="iron"] .hk-head > .hc-tabs { flex: 1; flex-wrap: wrap; gap: 0; min-width: 0; max-height: 84px; margin: 0 0 -1px; border: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
 :root[data-ui="iron"] .hk-head .hc-tab { flex: none; }
 :root[data-ui="iron"] .hk-head .ha-tab { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; height: 28px; margin: 0; padding: 0 6px; border: 0; border-image: none; background: none; box-shadow: none;
   font: 700 var(--t-micro)/1 var(--f-ui); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--k-tab-n); cursor: pointer; }

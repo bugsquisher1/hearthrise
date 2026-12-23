@@ -284,14 +284,14 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 5 | Snuffed | Weapon | Party: +N% damage vs chilled targets | Catacombs, Bone Wing | Melee | Later |
 | 6 | Last File | Shield | −N% damage taken below 70% health | Muster Barrows | Tank | Yes |
 | 7 | Bailey Stand | Shield | −N% damage taken vs bosses | Krell's Hold | Tank | Yes |
-| 8 | Barred Door | Shield | −N% damage taken while 2+ party members are below 70% health | Carter's Rest | Tank | Later |
+| 8 | Barred Door | Shield | −N% damage taken while 2+ party members are below 80% health | Carter's Rest | Tank | Later |
 | 9 | Tarred Through | Body | −N% damage taken while an enemy is casting | Krell's Hold | Tank | Yes |
 | 10 | First Rank | Body | −N% damage taken above 90% health | Muster Barrows | Tank | Yes |
 | 11 | Pyre Tender | Body | +N% healing while 2+ party members are below 50% health | Pyre Field | Healer | Yes |
 | 12 | Empty Wagon | Legs | +N% healing below 30% mana | The Ox Road | Healer | Later |
 | 13 | Slack Water | Legs | +N% damage while the party is above 90% health | Catacombs, Flooded Wing | Ranger | Later |
 | 14 | Goaded | Legs | +N% damage while 2+ party members are below 70% health | The Ox Road | Melee | Later |
-| 15 | Keeper's Carry | Helmet | +N% healing on targets below 50% health | Catacombs, Bone Wing | Healer | Later |
+| 15 | Keeper's Carry | Helmet | +N% healing on targets below 65% health | Catacombs, Bone Wing | Healer | Later |
 | 16 | Full Wick | Helmet | +N% spell damage above 80% mana | Catacombs, Bone Wing | Mage | Later |
 | 17 | Pauper's Share | Helmet | −N% damage taken while your healer is below 30% mana | Catacombs, Bone Wing | Tank | Later |
 | 18 | Floodmark | Boots | −N% damage taken while an enemy is casting on you | Catacombs, Flooded Wing | Ranger | Later |
@@ -309,13 +309,13 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 30 | Lime Pit | Necklace | +N% damage vs poisoned targets | Catacombs, Flooded Wing | Mage | Later |
 | 31 | Dunn's Warning | Necklace | +N% healing while an enemy is casting | Catacombs, Bone Wing | Healer | Later |
 | 32 | Early Start | Necklace | +N% damage above 90% health | The Ox Road | Melee | Later |
-| 33 | Banded Oath | Ring | Party: −N% damage taken while 2+ party members are below 50% health | Muster Barrows | Tank | Yes |
-| 34 | Lookout's Promise | Ring | +N% damage while your tank is below 50% health | Krell's Hold | Ranger | Yes |
+| 33 | Banded Oath | Ring | Party: −N% damage taken while any party member is below 70% health | Muster Barrows | Tank | Yes |
+| 34 | Lookout's Promise | Ring | +N% damage while your tank is below 70% health | Krell's Hold | Ranger | Yes |
 | 35 | Full Cellar | Ring | +N% healing above 80% mana | Carter's Rest | Healer | Later |
 | 36 | Bottom of the Quiver | Ring | +N% ranged damage with 50 or fewer arrows left, if you started the hunt with 100+ | Wyvern Roost | Ranger | Later |
 | 37 | Hask's Bargain | Ring | +N% damage above 90% health, but +N% damage taken | Muster Barrows | Melee | Yes |
 | 38 | Stair Bearer | Earrings | +N% healing on your tank below 50% health | Catacombs, Bone Wing | Healer | Later |
-| 39 | Bolting Team | Earrings | +N% damage while the party is below 50% health | The Ox Road | Melee | Later |
+| 39 | Bolting Team | Earrings | +N% damage while the party is below 85% health | The Ox Road | Melee | Later |
 | 40 | Sour Vault | Earrings | −N% damage taken from poisoned enemies | Catacombs, Flooded Wing | Tank | Later |
 
 ## 15.7 Signatures

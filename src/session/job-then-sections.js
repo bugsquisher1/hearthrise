@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/job-then-sections.js — "TRAIN X WHEN THE JOB COMPLETES", AS THE SERVER HOLDS IT
-//   (supabase/migrations/1654-job-then-train.sql, the `job_then` section, hr_job_then_section).
+//   (supabase/migrations/1687-job-then-train.sql, the `job_then` section, hr_job_then_section).
 //
 //   job_then.train   the combat skill this hero trains when a town job finishes by itself, or null (off)
 //   job_then.last    what came of the last job that finished with a skill set: { job, skill, state, at, place?, fee?, why?, purse?, need? },

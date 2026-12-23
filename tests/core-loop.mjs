@@ -437,7 +437,7 @@ async function huntWindow(S, uid, mins, t) {
   const endAt = clock0 === null ? null : clock0 - WINDOW_SLACK_S * 1000;
   let c = null;
   let paid = false;
-  /* successive fires: a settle simulates at most HUNT_SETTLE_SPAN_MS (2 min, lane/c-tick-span), so a stretch of
+  /* successive fires: a settle simulates at most HUNT_SETTLE_SPAN_MS (lane/c-tick-span), so a stretch of
      `mins` is ceil(mins / span) slices; two more for the slack and the swing boundaries */
   const slices = Math.ceil((mins * MIN + WINDOW_SLACK_S) * 1000 / S.huntSpanMs) + 2;
   for (let k = 0; k < slices; k++) {

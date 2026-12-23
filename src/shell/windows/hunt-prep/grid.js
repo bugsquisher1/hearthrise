@@ -18,6 +18,7 @@ import { actionName } from '../../action-facts.js';
 import { conditionWords, conditionTip, openSlotIn } from '../../bar-draft.js';
 import { resetConfigureView } from '../configure-action-door.js';
 import { dropPlan, SLOTS } from '../../prep-draft.js';
+import { slotStock } from '../../../session/hunt-sections.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { joinWords } from '../../../data/lang.js';
@@ -60,7 +61,7 @@ function givesWords(a, view) {
 export function patchGrid(root, ctx, sc, view, off) {
   const bar = sc.draft ? sc.draft.slots : null;
   const counts = new Map();
-  for (const s of view ? view.slots : []) if (s && !s.empty && Number.isInteger(s.count)) counts.set(keyOf(s), s.count);
+  for (const s of view ? view.slots : []) { const own = slotStock(s); if (own) counts.set(keyOf(s), own.n); }
   const g = sc.drag && sc.drag.on ? sc.drag : null;
   for (const li of root.querySelectorAll('.hpb-grid .hb-slot')) {
     const i = Number(li.getAttribute('data-slot'));

@@ -3,7 +3,7 @@
 // OF THE GAME (Tyler's "super-rare drop moments": a shareable card).
 //
 // The owner's rare-drop alert (src/shell/alerts.js) carries its Share button;
-// the card shows the item's pixel icon at an integer scale (a Rare or Signature
+// the card shows the item's pixel icon at an integer scale (a Rare, Very Rare or Signature
 // in its standout frame, src/shell/item-standing.js), its name in that frame's
 // colour, the hero, the hunt and the date. Display only: every fact is the
 // alert's (the server's rare_drop event and the character's record), and
@@ -27,7 +27,7 @@ export const CARD = Object.freeze({ w: 420, h: 200, px: 2, icon: 32, iconScale: 
 /* The standout frames (tools/make-ui-steel-art.mjs) and the name's ink, by a piece's step. */
 const STD_FRAMES = Object.freeze({
   rare: { src: 'assets/ui/std-frame-rare.png', slice: 3, ink: '--rar-rare' },
-  very_rare: { src: 'assets/ui/std-frame-rare.png', slice: 3, ink: '--rar-rare' },
+  very_rare: { src: 'assets/ui/std-frame-very-rare.png', slice: 4, ink: '--rar-epic' },
   signature: { src: 'assets/ui/std-frame-signature.png', slice: 4, ink: '--rar-unique' },
 });
 const MONTHS = t('share.months').split(' ');
@@ -41,7 +41,7 @@ export function cardDate(ms) {
 /** The card's facts from a rare-drop alert, or null. */
 export function cardFacts(a) {
   if (!a || a.kind !== 'rare' || typeof a.item !== 'string' || !a.item) return null;
-  /* a Trait piece's alert carries its row (piece-words.js pieceNewsOf): the card draws its Rare or Signature step, not its base's */
+  /* a Trait piece's alert carries its row (piece-words.js pieceNewsOf): the card draws its Rare, Very Rare or Signature step, not its base's */
   return { item: a.item, name: itemName(a.item), standing: standingOf(a.piece && typeof a.piece === 'object' ? a.piece : a.item), hero: typeof a.hero === 'string' ? a.hero : null,
     place: typeof a.place === 'string' ? a.place : null, date: cardDate(a.at),
     icon: ITEMS[a.item] ? PIXEL_DIR + fileFor(a.item) : null };

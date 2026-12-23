@@ -23,13 +23,16 @@
 //   PD-BOTH   BOTH PATHS, the real settle (play-ground.mjs run): the juice the party Start drew, played by the four as two parties of two
 //             Level 3 Mages at the Cellar, the hunt viewed (10 s windows) and closed (10 min windows): every hero drinks its own and buys no
 //             Thin Turnip Juice while its share lasts. CONTROL: the QA's start (Brenna 0, Sol 266, Mab 21, Wren 5) makes Brenna buy the store's
+//   PD-SHOP   ★ OWN GOODS FIRST (the owner, 2026-12-23; 1670-own-version-first.sql): the same four with bars that name ONLY the Shop's food and
+//             drink. Each slot's `own` counts the hero's share of its own version, the Start and Carry on draw exactly that, and (both paths,
+//             the shop bar played) each hero drinks its own first and buys Thin Turnip Juice only once it is gone
 //
 //   node tests/party-storage-draw.mjs            the guard
 //   node tests/party-storage-draw.mjs --mutate   planted SQL bodies and readings must each turn their own arm red
 // ci-step: in-page-9 | Party storage draw - each hero draws its own even share of Storage and its town bar counts it, both paths
 // ci-run: node tests/party-storage-draw.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
-// mutant-anchors: supabase/migrations/1197-party-storage-draw.sql
+// mutant-anchors: supabase/migrations/1197-party-storage-draw.sql supabase/migrations/1670-own-version-first.sql
 //   (every mutant patches a live SQL body on a booted replay, never a file, but each anchor is text that file writes into the body)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
@@ -44,6 +47,10 @@ const A = '00000000-0000-4000-8000-0000011970a1';
 const C = '00000000-0000-4000-8000-0000011970c1';
 const HUNT = 'mill_cellar';
 const FOOD = 'cooked_shrimp', DRINK = 'turnip_juice';
+const SHOP = Object.freeze({ [FOOD]: 'salted_shrimp', [DRINK]: 'thin_turnip_juice' });   // each one's store row, whose slot spends it first
+/* a bar that names only the Shop's food and drink, on the starter bar's own rules */
+const SHOP_BAR = Object.freeze([['self_hp_pct', 60, FOOD], ['self_mana_pct', 30, DRINK]].map(([metric, value, own]) => Object.freeze({
+  action: { type: 'consume', id: SHOP[own] }, conditions: [{ metric, op: 'lt', value }], join: 'and' })));
 const NAMES = ['Brenna', 'Sol', 'Mab', 'Wren'];
 const MAX_LINE = 100000;
 const harness = (m) => Object.assign(new Error(m), { harness: true });
@@ -111,12 +118,14 @@ async function lastHunts(db, uid, use) {
   }
   await db.query('delete from public.player_inventory where user_id = $1 and item_id = any($2::text[])', [uid, [FOOD, DRINK]]);
 }
-/* A hero's town bar count of `item` (the view's slot that names it) and the Setup read's, by slot. */
-async function barOf(db, uid, slot, item) {
-  const view = ((await one(db, 'select public.hr_hunt_settings_view($1, $2)->\'slots\'', [uid, slot])) || []).find((s) => s && s.action && s.action.id === item);
+/* A hero's town bar count of `item` and the Setup read's, by slot: the view's slot that names it, or with `shop` the slot of its store row (`own`). */
+async function barOf(db, uid, slot, item, shop = false) {
+  const want = shop ? SHOP[item] : item;
+  const view = ((await one(db, 'select public.hr_hunt_settings_view($1, $2)->\'slots\'', [uid, slot])) || []).find((s) => s && s.action && s.action.id === want);
   const proj = ((await one(db, 'select public.hr_hunt_preset_project($1, $2, public.hr_hunt_active_set($1, $2))->\'slots\'', [uid, slot])) || [])
-    .find((s) => s && s.action && s.action.id === item);
-  return { count: view ? Number(view.count) : null, same: sameJson(view, proj) };
+    .find((s) => s && s.action && s.action.id === want);
+  const n = !view ? null : shop ? (view.own && view.own.item === item && view.count === null ? view.own.count : null) : view.count;
+  return { count: n === null ? null : Number(n), same: sameJson(view, proj) };
 }
 /* The claim's inputs for hero `slot`, as the server holds them: its hunt's worth over its stamina, the fill mark, its bag. */
 export async function claimIn(db, uid, slot, item) {
@@ -127,18 +136,43 @@ export async function claimIn(db, uid, slot, item) {
   };
 }
 /* Every town hero's claim inputs and bar counts for both items. */
-async function town(db, uid, slots) {
+async function town(db, uid, slots, shop = false) {
   const out = {};
   for (const item of [FOOD, DRINK]) {
     out[item] = {};
-    for (const s of slots) out[item][s] = { ...(await claimIn(db, uid, s, item)), bar: await barOf(db, uid, s, item) };
+    for (const s of slots) out[item][s] = { ...(await claimIn(db, uid, s, item)), bar: await barOf(db, uid, s, item, shop) };
   }
   return out;
+}
+/* The four in one party behind the hero that leads (`order`). */
+async function gather(db, uid, order) {
+  for (const s of order.slice(1)) {
+    await free(db, uid);
+    const r = await one(db, 'select public.hr_hunt_party_invite_own($1, $2, gen_random_uuid())', [order[0], s]);
+    if (!r || r.ok !== true) throw harness('the own invite refused: ' + JSON.stringify(r));
+  }
+}
+/* PD-CARRY's reading: every hero home, 292 of each in Storage, the town bars, the card, the press and the hunts. */
+async function carryOn(db, uid, shop) {
+  const c = {};
+  await closeAll(db, uid);
+  await db.query('delete from public.player_inventory where user_id = $1 and item_id = any($2::text[])', [uid, [FOOD, DRINK]]);
+  await db.query('delete from public.account_bank where user_id = $1', [uid]);
+  await store(db, uid, { [FOOD]: 292, [DRINK]: 292 });
+  c.town = await town(db, uid, [0, 1, 2, 3], shop);
+  await free(db, uid);
+  c.plan = await one(db, 'select public.hr_carry_on_plan_of($1, array[0, 1, 2, 3])', [uid]);
+  await free(db, uid);
+  c.press = await one(db, 'select public.hr_carry_on(array[0, 1, 2, 3], $1, gen_random_uuid()) - \'envelopes\'', [Number(c.plan.gold)]);
+  c.bags = [];
+  for (let s = 0; s < 4; s++) c.bags.push(await huntBagOf(db, uid, s));
+  c.storage = await storageOf(db, uid);
+  return c;
 }
 
 /** THE READINGS, each case its own rolled-back transaction. */
 export async function readings(db) {
-  const out = { even: [], party: [], solo: {}, carry: {} };
+  const out = { even: [], party: [], solo: {}, carry: {}, shop: {} };
   /* PD-EVEN: the server's split of fixed wants */
   for (const [wants, stock] of [
     [{ 0: 301, 1: 3000, 2: 301, 3: 1460 }, 292], [{ 0: 301, 1: 3000, 2: 301, 3: 1460 }, 2000], [{ 0: 50, 1: 96 }, 146],
@@ -153,11 +187,7 @@ export async function readings(db) {
       await account(db, A, 4);
       await lastHunts(db, A, [{}, { [FOOD]: 300, [DRINK]: 200 }, { [FOOD]: 30 }, null]);
       const order = lead === 0 ? [0, 1, 2, 3] : [1, 0, 2, 3];
-      for (const s of order.slice(1)) {
-        await free(db, A);
-        const r = await one(db, 'select public.hr_hunt_party_invite_own($1, $2, gen_random_uuid())', [order[0], s]);
-        if (!r || r.ok !== true) throw harness('the own invite refused: ' + JSON.stringify(r));
-      }
+      await gather(db, A, order);
       await store(db, A, { [FOOD]: 292, [DRINK]: 292 });
       const t = await town(db, A, [0, 1, 2, 3]);
       await free(db, A);
@@ -182,22 +212,32 @@ export async function readings(db) {
         out.solo.a = { bar, enter: enter && enter.ok === true ? true : enter, bag: await huntBagOf(db, A, 0), storage: await storageOf(db, A) };
 
         /* PD-CARRY: every hero home, 292 of each in Storage: the card, the press and the hunts */
-        await closeAll(db, A);
-        await db.query('delete from public.player_inventory where user_id = $1 and item_id = any($2::text[])', [A, [FOOD, DRINK]]);
-        await db.query('delete from public.account_bank where user_id = $1', [A]);
-        await store(db, A, { [FOOD]: 292, [DRINK]: 292 });
-        const c = out.carry;
-        c.town = await town(db, A, [0, 1, 2, 3]);
-        await free(db, A);
-        c.plan = await one(db, 'select public.hr_carry_on_plan_of($1, array[0, 1, 2, 3])', [A]);
-        await free(db, A);
-        c.press = await one(db, 'select public.hr_carry_on(array[0, 1, 2, 3], $1, gen_random_uuid()) - \'envelopes\'', [Number(c.plan.gold)]);
-        c.bags = [];
-        for (let s = 0; s < 4; s++) c.bags.push(await huntBagOf(db, A, s));
-        c.storage = await storageOf(db, A);
+        out.carry = await carryOn(db, A, false);
       }
     } finally { await db.exec('rollback'); }
   }
+
+  /* PD-SHOP: the same four, bars that name only the Shop's food and drink: the party Start, then Carry on */
+  await db.exec('begin');
+  try {
+    await account(db, A, 4);
+    await lastHunts(db, A, [{}, { [FOOD]: 300, [DRINK]: 200 }, { [FOOD]: 30 }, null]);
+    for (let s = 0; s < 4; s++) {
+      await free(db, A);
+      const r = await one(db, 'select public.hr_action_set_options($1, 0, $2::jsonb, gen_random_uuid())', [s, JSON.stringify({ slots: SHOP_BAR })]);
+      if (!r || r.ok !== true) throw harness('the shop bar was refused: ' + JSON.stringify(r).slice(0, 300));
+    }
+    await gather(db, A, [0, 1, 2, 3]);
+    await store(db, A, { [FOOD]: 292, [DRINK]: 292 });
+    const t = await town(db, A, [0, 1, 2, 3], true);
+    await free(db, A);
+    const start = await one(db, 'select public.hr_hunt_party_start(0, $1, gen_random_uuid())', [HUNT]);
+    const bags = [];
+    for (let s = 0; s < 4; s++) bags.push(await huntBagOf(db, A, s));
+    /* hunting, the slot counts what its hunt holds */
+    const out4 = await town(db, A, [0, 1, 2, 3], true);
+    out.shop = { town: t, start: start && { ok: start.ok, error: start.error, entered: start.entered }, bags, hunting: out4, storage: await storageOf(db, A), carry: await carryOn(db, A, true) };
+  } finally { await db.exec('rollback'); }
 
   /* PD-SOLO (b): three heroes in town, no party, unequal claims; hero 1 starts, then hero 0 */
   await db.exec('begin');
@@ -309,6 +349,25 @@ export function soloRed(x) {
   return out;
 }
 
+/* PD-SHOP: every hero's Shop slots count its share of its own version, the Start carries exactly that, the slot counts its hunt's, and Carry on the same. */
+export function shopRed(x) {
+  const out = [], r = x.shop;
+  if (!r.start || r.start.ok !== true || r.start.entered !== 4) return ['PD-SHOP the Start answered ' + JSON.stringify(r.start)];
+  const shares = sharesOf(r.town, { [FOOD]: 292, [DRINK]: 292 });
+  for (const item of [FOOD, DRINK]) {
+    for (let s = 0; s < 4; s++) {
+      const h = r.town[item][s], share = shares[item][s] || 0, bag = (r.bags[s] || {})[item] || 0;
+      if (h.bar.count !== h.held + share || !(share > 0)) out.push(`PD-SHOP ${NAMES[s]}'s ${SHOP[item]} slot counts ${h.bar.count} ${item}, want the share ${share}`);
+      if (!h.bar.same) out.push(`PD-SHOP ${NAMES[s]}'s Setup read counts ${item} otherwise than the bar`);
+      if (bag !== h.bar.count) out.push(`PD-SHOP ${NAMES[s]}'s hunt carries ${bag} ${item}, the ${SHOP[item]} slot said ${h.bar.count}`);
+      if (r.hunting[item][s].bar.count !== bag || !r.hunting[item][s].bar.same) out.push(`PD-SHOP hunting, ${NAMES[s]}'s ${SHOP[item]} slot counts ${r.hunting[item][s].bar.count}, its hunt holds ${bag} ${item}`);
+    }
+    const left = 292 - Object.values(shares[item]).reduce((a, n) => a + n, 0);
+    if ((r.storage[item] || 0) !== left) out.push(`PD-SHOP Storage keeps ${r.storage[item] || 0} ${item}, want ${left}`);
+  }
+  return out.concat(carryRed({ carry: r.carry }).map((m) => m.replace('PD-CARRY', 'PD-SHOP Carry on:')));
+}
+
 export function carryRed(x) {
   const out = [];
   const c = x.carry;
@@ -333,14 +392,14 @@ export function carryRed(x) {
 /** PD-BOTH's reading: the four play the juice the party Start drew (`share`, by slot), by path, as two parties of two Level 3 Mages at the
     Cellar (Brenna and Sol, Mab and Wren: a Mage drinks in a party of two; four Level 3 Mages at the Cellar drink nothing in 20 minutes,
     measured 2026-12-10, so a party of four would prove nothing); the control plays the QA's start (Brenna 0, Sol 266, Mab 21, Wren 5).
-    Juice drunk and bought, per slot. */
+    `shop`: the same with the bar that names only the Shop's (PD-SHOP), and a share it runs out of. Juice drunk and bought, per slot. */
 export async function playParty(share) {
   const { run } = await loadPlay(ROOT);
-  const play = (b, windowMs) => {
+  const play = (b, windowMs, bar = []) => {
     const uses = [{}, {}, {}, {}], buys = [{}, {}, {}, {}];
     const add = (to, from) => { for (const [id, n] of Object.entries(from || {})) if (/juice/.test(id)) to[id] = (to[id] || 0) + n; };
     for (const pair of [0, 1]) {
-      run(HUNT, 3, ['mage', 'mage'], { spanMs: 20 * 60000, windowMs, secret: '42', bar: () => [], holdLevel: true,
+      run(HUNT, 3, ['mage', 'mage'], { spanMs: 20 * 60000, windowMs, secret: '42', bar: () => bar, holdLevel: true,
         bag: (role, seat) => (b[2 * pair + seat] ? { [DRINK]: { loaded: b[2 * pair + seat] } } : {}),
         onWindow: (w, members) => {
           for (const m of w.members || []) {
@@ -351,7 +410,23 @@ export async function playParty(share) {
     }
     return { uses, buys };
   };
-  return { share, viewed: play(share, 10000), closed: play(share, 600000), control: play([0, 266, 21, 5], 600000) };
+  return { share, viewed: play(share, 10000), closed: play(share, 600000), control: play([0, 266, 21, 5], 600000),
+    shop: { viewed: play(share, 10000, SHOP_BAR), closed: play(share, 600000, SHOP_BAR), dry: { viewed: play(FEW, 10000, SHOP_BAR), closed: play(FEW, 600000, SHOP_BAR) } } };
+}
+/* PD-SHOP, played: with the share each hero drinks its own and buys none; with FEW it drinks those, then the thirsty seat of each two (Brenna, Mab)
+   buys the Shop's (the second seat may want no more in 20 minutes). */
+const FEW = Object.freeze([5, 1, 5, 1]);
+export function shopPlayRed(p) {
+  const out = [];
+  for (const path of ['viewed', 'closed']) {
+    for (let seat = 0; seat < 4; seat++) {
+      const of = (r) => [r.uses[seat][DRINK] || 0, r.buys[seat][SHOP[DRINK]] || 0];
+      const [drank, bought] = of(p.shop[path]), [few, then] = of(p.shop.dry[path]);
+      if (!(drank > 0) || bought) out.push(`PD-SHOP the hunt ${path}: over ${p.share[seat]} of its own ${NAMES[seat]} drank ${drank} and bought ${bought} Thin Turnip Juice`);
+      if (few !== FEW[seat] || (seat % 2 === 0 && !(then > 0))) out.push(`PD-SHOP the hunt ${path}: over ${FEW[seat]} of its own ${NAMES[seat]} drank ${few} and bought ${then}, want ${FEW[seat]}, then the Shop's`);
+    }
+  }
+  return out;
 }
 export function bothRed(p) {
   const out = [];
@@ -375,20 +450,21 @@ const sqlSwap = async (db, sig, from, to) => {
   await db.exec(def.replace(from, to));
   return () => db.exec(def);
 };
-const redsOf = (x) => [...evenRed(x), ...qaRed(x), ...soloRed(x), ...carryRed(x)];
+const redsOf = (x) => [...evenRed(x), ...qaRed(x), ...soloRed(x), ...carryRed(x), ...shopRed(x)];
 const juiceShare = (x) => [0, 1, 2, 3].map((s) => (((x.party[0] || { bags: [] }).bags[s] || {})[DRINK] || 0));
 
 async function guard() {
   const { db } = await bootReplay({});
   const x = await readings(db);
   const p = await playParty(juiceShare(x));
-  const red = [...redsOf(x), ...bothRed(p)];
+  const red = [...redsOf(x), ...bothRed(p), ...shopPlayRed(p)];
   for (const r of red) console.error('✗ ' + r);
   if (!red.length) {
     const f = x.party[0].bags.map((b) => b[FOOD] || 0);
     console.log(`✓ party storage draw: PD-EVEN (${x.even.length} cases), PD-QA (292 Cooked Shrimp: ${f.join(', ')}; bars = draws, either seat first), `
       + `PD-SOLO (150 alone; three in town, each start its bar, the others' bars unmoved), PD-CARRY (card = bars = press = hunts), `
-      + `PD-BOTH (juice ${p.share.join(', ')}: each drank its own viewed and closed, no store juice)`);
+      + `PD-BOTH (juice ${p.share.join(', ')}: each drank its own viewed and closed, no store juice), `
+      + `PD-SHOP (bars of the Shop's only: ${x.shop.bags.map((b) => b[DRINK] || 0).join(', ')} juice drawn and drunk first, then the Shop's)`);
   }
   return red.length ? 1 : 0;
 }
@@ -426,6 +502,9 @@ async function mutate() {
     ['Carry on\'s card takes each hero\'s whole claim (split by want, not evenly)', WANTS,
       '  return public.hr_hunt_draw_share(p_uid, p_slot, null);',
       "  return public.hr_hunt_draw_claim(p_uid, p_slot, null, array(select b.item_id from public.account_bank b where b.user_id = p_uid and b.qty > 0));", 'PD-CARRY'],
+    ['a start draws nothing for a bar of the Shop\'s only', CLAIM, 'coalesce(w.partner, ', 'coalesce(null, ', 'PD-SHOP'],
+    ['a Shop slot counts none of the hero\'s own', VIEW, "then jsonb_build_object('item', v_twin, 'count', v_n) end", "then jsonb_build_object('item', v_twin, 'count', 0) end", 'PD-SHOP'],
+    ['the Setup read counts none of the hero\'s own on a Shop slot', PROJ, "then jsonb_build_object('item', v_twin, 'count', v_n) end", "then jsonb_build_object('item', v_twin, 'count', 0) end", 'PD-SHOP'],
   ]) {
     const back = await sqlSwap(db, sig, from, to);
     try {
@@ -439,10 +518,14 @@ async function mutate() {
   }
   /* PD-BOTH: the readings planted */
   const p = await playParty(juiceShare(x0));
-  if (bothRed(p).length) { console.error('HARNESS: PD-BOTH control is red: ' + bothRed(p)[0]); return 2; }
+  const played = [...bothRed(p), ...shopPlayRed(p)];
+  if (played.length) { console.error('HARNESS: PD-BOTH control is red: ' + played[0]); return 2; }
   want('the closed hunt runs the QA\'s start (Brenna none)', bothRed({ ...p, closed: p.control }), 'PD-BOTH');
   want('the viewed hunt never drinks', bothRed({ ...p, viewed: { uses: [{}, {}, {}, {}], buys: p.viewed.buys } }), 'PD-BOTH');
   want('the Start drew Brenna nothing', bothRed({ ...p, share: [0, ...p.share.slice(1)] }), 'PD-BOTH');
+  want('a Shop bar buys over its own juice, viewed', shopPlayRed({ ...p, shop: { ...p.shop, viewed: p.control } }), 'PD-SHOP');
+  want('a Shop bar buys over its own juice, closed', shopPlayRed({ ...p, shop: { ...p.shop, closed: p.control } }), 'PD-SHOP');
+  want('a Shop bar out of its own juice buys nothing', shopPlayRed({ ...p, shop: { ...p.shop, dry: { ...p.shop.dry, closed: p.shop.closed } } }), 'PD-SHOP');
   want('the control drinks juice it was never given', bothRed({ ...p, control: p.viewed }), 'PD-BOTH');
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
   return misses.length ? 1 : 0;

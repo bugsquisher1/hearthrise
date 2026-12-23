@@ -43,6 +43,10 @@ const nameIn = (sub) => (sub.piece ? pieceName(sub.piece) : itemName(sub.id));
 /** The hero of several this item does most for: the Recommended one, or for ammunition the first whose weapon uses it. */
 export const bestOf = (rows) => rows.find((r) => r.verdict === 'best') || (rows[0] && rows[0].slot === 'ammo' && rows.find((r) => r.verdict === 'upgrade')) || null;
 
+/** Why the presses are off, [label, reason] each, without a label another row names beside its own ("Give to a Hero" over "Deposit, Give to a Hero", both
+    Available in Town: review 2026-12-23 H174). Pure. */
+export const whyRows = (rows) => rows.filter(([label, reason]) => !rows.some(([l, r]) => l !== label && r === reason && l.split(', ').includes(label)));
+
 export function actsHtml(st, ctx, sub, o) {
   if (st.sc.ask) return askHtml(st, sub, o);
   const { sc } = st, busy = sc.pending, why = new Map(), first = [], rest = [];
@@ -91,7 +95,7 @@ export function actsHtml(st, ctx, sub, o) {
   const cols = three && !(long && n % 3 === 0) ? 3 : 2, span = n % cols ? 1 + cols - (n % cols) : 0, wide = long && cols === 3 ? 0 : n - 1;
   if (span) rest[wide] = rest[wide].replace('class="', 'style="grid-column:span ' + span + '" class="');
   return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + '">' + rest.join('') + '</div>' : '')
-    + (why.size ? '<div class="it-why">' + [...why.values()].map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
+    + (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 }
 
 /* a stack that is no gear: its one use (state.js primaryOf), an imbuement's slot */
@@ -161,7 +165,6 @@ function askHtml(st, sub, o) {
   } else if (ask.kind === 'hands') {
     q = t('details.ask_hands', { item }); foot = yes(t('controls.equip'));
     row(t('details.hero'), ask.hero); row(t('details.removes_k'), ask.off);
-    if (ask.kit) row(t('details.saves_to'), ask.kit);   // the loadout in use takes the change: said while Cancel still keeps it
   } else if (ask.kind === 'friend') { q = t('details.ask_give', { item, hero: ask.name }); foot = yes(t('details.give_yes')); suits(); }
   else if (ask.kind === 'burn') { q = t('details.ask_burn', { item }); foot = yes(t('hearth.burn')); }
   else if (ask.kind === 'outfit') {

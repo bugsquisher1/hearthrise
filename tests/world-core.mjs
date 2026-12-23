@@ -265,7 +265,7 @@ async function check(M) {
     /* ...and never per scene or room: the canvas sets z in measure() from the window and the map's ART GRID
        (nothing else of the map; a hunt's whole-step auto zoom, camera.js autoHuntZoom, is a pick like the viewer's) and nowhere else, and no room frame reaches it */
     const draws = M.canvasSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth, dpr, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
+    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth \* size, dpr \/ size, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
       'the canvas must take ONE zoom from the window and the map\'s grid (measure) and never a per-room or fitted one');
     ok('C6', !('fitZoom' in M.camera) && !('frameCentre' in M.camera), 'the fitted zoom is gone (WORLD_SHELL §1: fitZoom is removed)');
     for (let z = 2; z <= 5; z++) {
@@ -380,6 +380,9 @@ async function check(M) {
       ok('C11', quiet === 3 && pull === 2, 'on a 1800 x 1000 World a close fight takes x3 (' + quiet + ') and a 13-tile pull x2 (' + pull + ')');
       ok('C11', C.autoHuntZoom(1100, 560, h, [], 2) === 2, 'a 1280x720 World (1100 x 560 uncovered) never closes in: under 13 x 7 tiles at x3');
       ok('C11', C.autoHuntZoom(1200, 700, h, [], 2) === 2, 'a World 12.5 tiles wide at x3 never closes in, even with a lone hero that fits');
+      /* THE WIDE STEP (hunting review 2026-12-23 H169): a party with the medallion 260 px up a World 641 px high is drawn one step out, at 768 it is not; no height said (a lone hero, a viewer's own pick, no medallion): never */
+      const wide = [381, 508, null].map((over) => C.autoHuntZoom(806, 336, h, [{ x: 11, y: 10 }], 2, over)).concat(C.autoHuntZoom(806, 336, h, [], 1, 381));
+      ok('C11', wide.join() === '1,2,2,1', 'a hunt over a medallion at 641 px, at 768 px, with no height said, and from x1: x' + wide.join(' x'));
       const g = C.followCam({ x: 0, y: 0 }, { x: 32, y: 0 }, 16, 32);
       ok('C11', g.x > 0 && g.x < 16, 'a one-tile move glides (one frame: ' + g.x + ' px of 32)');
       ok('C11', C.followCam({ x: 0, y: 0 }, { x: 32 * (C.FOLLOW_SNAP_TILES + 1), y: 0 }, 16, 32).x === 32 * (C.FOLLOW_SNAP_TILES + 1), 'a far target (a hero switch) is cut to');
@@ -880,6 +883,25 @@ async function check(M) {
     hb.sync(hs);
     ok('W5', hb.snapshot().z === 3, 'a hunt entered on a 1920x1080 World must open at its auto zoom x3, not cut to it later (first frame at x' + hb.snapshot().z + ')');
     hb.destroy();
+    /* W5 THE WIDE STEP (hunting review 2026-12-23 H169): the medallion's height comes with the shell, after the hunt's first frame. A party on a 641 px page then stands one
+       step out in the next frame, not a second and a half later; it stays so while a window hides the medallion; a hero alone keeps x2, and a viewer's own pick ends it at once. */
+    let ms = 0;   // the page's own clock, so the auto zoom's hold runs out between two frames (less motion: it cuts, no fade)
+    const low = Object.assign({}, win, { innerWidth: 1366, innerHeight: 641, performance: { now: () => (ms += 0.001) }, matchMedia: (q) => ({ matches: /reduced-motion/.test(q) }) }), RING = { left: 274, right: 286, top: 156, bottom: 149, medal: { left: 581, right: 781, top: 0, bottom: 260 } };
+    const huntAt = (mates) => {
+      const b = M.canvasM.createCanvasBackend({ win: low, doc, book, images, tables, css: tone }), n = canvases.length, box = () => ({ left: 0, top: 0, width: 1366, height: 641 });
+      b.mount({ appendChild() {}, getBoundingClientRect: box });
+      canvases[n].getBoundingClientRect = box;
+      b.setMap(cellar);
+      const st = { hero: hs.hero, mates, foes: [], fight: [], t: 0 }, z = [];
+      const frame = () => { let k = 0; while (!b.ready(st) && k < 10000) k++; b.sync(st); z.push(b.snapshot().z); };
+      frame(); b.setInset(RING); frame();
+      b.setInset(Object.assign({}, RING, { medal: undefined })); b.sync(st); ms += 2000; b.sync(st); frame();
+      b.setZoom(null, true); frame();
+      b.destroy();
+      return z.join();
+    };
+    const four = huntAt([{ x: hs.hero.x + 1, y: hs.hero.y }]), alone = huntAt([]);
+    ok('W5', four === '2,1,1,2' && alone === '2,2,2,2', 'a hunt on a 1366x641 page before the medallion, with it, with it hidden, and after a pick of the top step: a party x' + four + ', want 2,1,1,2; a hero alone x' + alone + ', want 2,2,2,2');
     q.length = 0;
   });
 
@@ -1463,7 +1485,7 @@ async function check(M) {
 
 /* src/data and src/core whole: the scene sheets (src/world/scene-sets.js) read the grounds, effects and rooms, and those their own imports */
 /* every module the copied closure imports (lane/phone-reads: the backend's world-type.js was missing, so the copy failed to load) */
-const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
+const COPY = ['src/world', 'src/data', 'src/core', 'src/utils/dom.js', 'src/render/images.js', 'src/utils/site-file.js', 'src/build-info.js', 'src/render/player-text.js', 'src/render/creature-sprite.js', 'src/render/mobile-query.js', 'src/render/motion.js', 'src/render/world-type.js', 'src/utils/late-import.js', 'assets/world'];
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-core-'));
   for (const p of COPY) {
@@ -1500,7 +1522,7 @@ const MUTANTS = [
   ['C6', 'a per-room zoom comes back', 'src/world/render/canvas-backend.js', [['    const k = dpr / z;\n', '    z = map.frame ? z + 1 : z;\n    const k = dpr / z;\n']]],
   ['C2', 'the x1.5 compose origin on any art px (its uneven columns re-cut as the camera moves)', 'src/world/core/camera.js', [['  const q = alignOf(z);\n  const cx', '  const q = 1;\n  const cx']]],
   ['C1', 'a whole town-zoom pick kept fractional at DPR 1.25', 'src/world/core/camera.js', [['return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;', 'return z;']]],
-  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth, dpr, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
+  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth * size, dpr / size, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth * size, dpr / size, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
   ['C1', 'the sandbox grid drawn at the base density (its tile twice the town\'s)', 'src/world/core/camera.js', [['  const g = grid || GRIDS.base;', '  const g = GRIDS.base;']]],
   ['C7', 'the camera ignores the docked window', 'src/world/core/camera.js', [['const inset = cleanInset(o.inset);', 'const inset = cleanInset(null);']]],
   ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule);', 'inset, null, margin, rule);']]],
@@ -1517,13 +1539,18 @@ const MUTANTS = [
   ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
   ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],
   ['C11', 'the auto zoom closes in on a small screen', 'src/world/core/camera.js', [['if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;', '']]],
+  ['C11', 'a party on a short page keeps the close view (H169)', 'src/world/core/camera.js', [['if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;', '']]],
+  ['W5', 'the wide step fades in a second and a half after the hunt opens', 'src/world/render/canvas-backend.js', [['if (!rise) { zoomSettled = false; hold = true; } ', '']]],
+  ['W5', 'a hero alone is drawn one step out too', 'src/world/render/canvas-backend.js', [['rise > 0 && !zoomOwn && state.mates && state.mates.length ?', 'rise > 0 && !zoomOwn ?']]],
+  ['W5', 'a window over the medallion ends the wide step', 'src/world/render/canvas-backend.js', [['rise = next.medal.bottom; }', 'rise = next.medal.bottom; } else rise = 0;']]],
+  ['W5', 'the viewer cannot step back in on a short page', 'src/world/render/canvas-backend.js', [['wide = own && wideStep() !== null;', 'wide = false;']]],
   ['C11', 'the follow never cuts: a hero switch slides across the map', 'src/world/core/camera.js', [['> FOLLOW_SNAP_TILES * T) return to;', '> Infinity) return to;']]],
   ['C11', 'the follow never settles: a still hunt repaints forever', 'src/world/core/camera.js', [['return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };', 'return { x, y };']]],
   ['C10', 'the showpiece takes its wish, not the move the hero allows: a new hero under the bar', 'src/world/core/camera.js', [['(k == null ? a : hold(', '(true ? a : hold(']]],
   ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['{ steered = true; sent = false; }\n      steer.drive', '{ sent = false; }\n      steer.drive']]],
   ['C10', 'the game walking the hero to its stand counts as the player\'s step: after a reload the fire is cut in half', 'src/world/walk-scene.js', [['sent = !steered;', 'steered = true;']]],
   ['C14', 'a tap on the chimney sends the hero behind the fire', 'src/world/walk-scene.js', [['if (!under) return pick.tile;', 'if (under) return pick.tile;']]],
-  ['C14', 'a tap on the fire sends the hero behind the stonework it burns in', 'src/world/walk-scene.js', [["const under = hits.filter((h) =>", "const under = [hit].filter((h) =>"]]],
+  ['C14', 'a tap on the fire sends the hero behind the stonework it burns in', 'src/world/walk-scene.js', [["(o.front && o.front() && pick.hits) || []", "(o.front && o.front() && pick.hits.slice(0, 1)) || []"]]],
   ['C10', 'the camera cuts off the arrival at the first step', 'src/world/walk-scene.js', [['const ARRIVAL_LEAVE_MS = 900;', 'const ARRIVAL_LEAVE_MS = 1;']]],
   ['C13', 'the Barracks hides the hero again', 'src/world/core/compose.js', [['state.seeThrough ? state.seeThrough[i] : undefined', 'undefined']]],
   ['C13', 'a building faded for a hero never comes back', 'src/world/core/see-through.js', [['now.includes(Number(i)) ? SEE_THROUGH : 1', 'SEE_THROUGH']]],
@@ -1596,7 +1623,7 @@ const MUTANTS = [
   ['G5', 'a Tower seat in the flue\'s brick', 'src/data/hunt-grounds.js', [['start: Object.freeze([[30, 21], [29, 21]', 'start: Object.freeze([[30, 21], [22, 21]']]],
   ['G2', 'a missing sprite resolves to nothing', 'src/world/core/book.js', [['const sprite = (id) => sprites[id] || STUB_SPRITE;', 'const sprite = (id) => sprites[id];']]],
   ['A1', 'the scene sheets forget the heroes', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set();']]],
-  ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep']", "'home_manor']"]]],
+  ['A5', 'the Keep draws from a place set that does not name it', 'src/data/world/atlas-sets.js', [["'home_manor', 'home_keep',", "'home_manor',"]]],
   ['A3', 'every scene loads the faction looks again', 'src/world/scene-sets.js', [['  const ids = new Set(SCENE_OUTFITS);', '  const ids = new Set(Object.values(OUTFITS));']]],
   ['A3', 'the first open reads the faction looks\' manifest again', 'src/world/atlas.js', [["import { TOWN_SETS, FIRST_OPEN_SETS } from '../data/world/atlas-sets.js", "import { TOWN_SETS, ATLAS_SETS as FIRST_OPEN_SETS } from '../data/world/atlas-sets.js"]]],
   ['A4', 'the town opens without the manifest of a set it draws from', 'src/data/world/atlas-sets.js', [["'hearth', 'havora', 'havora-floor']", "'hearth', 'havora']"]]],

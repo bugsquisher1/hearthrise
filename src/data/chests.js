@@ -108,7 +108,11 @@ const key = (id, family, item, name, from, weaponPm, weaponTier, skillPlus, cind
 /* THE KEY FORMULAS (lane/tower-boss-formula, 2026-11-22; 02-architecture.md package 7: the Tower's chest; 12-targets.md section 7: its weapons
    are the top chase). A Tower key's two numbers that follow the climb are GENERATED, never typed:
      from      THE KEY'S FIRST LANDING: the first landing whose floor Level (src/data/tower.js towerLevelAt) reaches tierLevel(weaponTier)
-               (src/data/gear-steps.js, through danger.js). weaponTier is gear-tiers.js's tier, one past the 0-based step tierLevel reads,
+               (src/data/gear-steps.js, through danger.js), less the row's `early` landings: 40 / 70 / 120 / 130. EARLY (owner 2026-12-23): Silver
+               and Platinum start one landing sooner. MEASURED (8 climbs a cell, a four with a Mage and one without): Silver weapons are worn
+               from Level 50 and no four without a Mage cleared Floor 80 before Level 70, while Floor 70 falls to both at 50; Platinum is worn
+               from 110 and Floor 140 fell to 2 of 8 at best even at Level 135, Floor 130 to 5 of 6 geared fours at 110 to 120. Bronze and Gold sit
+               where their wearers climb, so they stay. weaponTier is gear-tiers.js's tier, one past the 0-based step tierLevel reads,
                so the floor stands a tier over its weapons' item Level: a company that holds it (about 25 Levels under it, tests/tower-climb.mjs
                TC-CURVE) wears what it finds at once. MEASURED (the designer, lane/d-tower-chests 2026-12-10): the tier is the one the
                grounds drop at that Level and on a scale ground the +skill only aims, so the weapons' edge, Tyler's "pretty major upgrades"
@@ -126,14 +130,14 @@ export function landingForLevel(iL, rules = TOWER_RULES) {
   while (towerLevelAt(f, rules) < iL) f += every;
   return f;
 }
-const towerKey = (rank, metal, name, weaponTier, skillPlus, cinders, saltsQty, food, foodQty) => key(metal, 'tower', 'tower_key_' + metal, name,
-  landingForLevel(tierLevel(weaponTier)), Math.round(KEY_ODDS.firstPm * (KEY_ODDS.fallPm / 1000) ** rank), weaponTier, skillPlus, cinders, saltsQty,
+const towerKey = (rank, metal, name, weaponTier, early, skillPlus, cinders, saltsQty, food, foodQty) => key(metal, 'tower', 'tower_key_' + metal, name,
+  landingForLevel(tierLevel(weaponTier)) - early * TOWER_RULES.landingEvery, Math.round(KEY_ODDS.firstPm * (KEY_ODDS.fallPm / 1000) ** rank), weaponTier, skillPlus, cinders, saltsQty,
   food, foodQty);
 export const CHEST_KEYS = Object.freeze([
-  towerKey(0, 'bronze', 'Bronze Key', 2, 1, 50, 15, 'cooked_shrimp', 20),
-  towerKey(1, 'silver', 'Silver Key', 4, 2, 150, 25, 'cooked_lobster', 15),
-  towerKey(2, 'gold', 'Gold Key', 6, 3, 300, 30, 'cooked_lobster', 20),
-  towerKey(3, 'platinum', 'Platinum Key', 7, 4, 600, 40, 'cooked_lobster', 25),
+  towerKey(0, 'bronze', 'Bronze Key', 2, 0, 1, 50, 15, 'cooked_shrimp', 20),
+  towerKey(1, 'silver', 'Silver Key', 4, 1, 2, 150, 25, 'cooked_lobster', 15),
+  towerKey(2, 'gold', 'Gold Key', 6, 0, 3, 300, 30, 'cooked_lobster', 20),
+  towerKey(3, 'platinum', 'Platinum Key', 7, 1, 4, 600, 40, 'cooked_lobster', 25),
 ]);
 
 /* THE CATACOMB KEYS (Tyler 2026-11-16: "Waterlogged Key" from the Flooded Wing, leans boots; "Bone Key" from the Bone Wing, leans helmets; the

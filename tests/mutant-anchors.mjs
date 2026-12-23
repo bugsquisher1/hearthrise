@@ -105,7 +105,6 @@ const REGISTERED = Object.freeze({
   'tests/unlock-offer-ownership.mjs': ['UNSCOPED_DELETE'],
   'tests/window-camera.mjs': ['HOOKS'],
   'tests/window-globals-exist.mjs': ['not cases — each plant APPENDS its line to the file, so it has no anchor'],
-  'tests/world-tick-token-failclosed.mjs': ['NOTICE_0B NOTICE_D10 OVERFIRE_0B'],
 });
 const PATHY = /^\/?[\w./@-]+\.(?:m?js|sql|json|ts|css|html|toml|ya?ml|sh)$/;
 /* an absolute path (`join(ROOT, …)`) may hold a space: a checkout under `the game` read 40 named files as implied */

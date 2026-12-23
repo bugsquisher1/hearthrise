@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/tally-daily.mjs — TAMSIN'S DAILY BOARD (1554-tally-daily-catalogue.generated.sql + 1555-tally-daily-board.sql).
+// tests/tally-daily.mjs — TAMSIN'S DAILY BOARD (1637-early-levels-tally-catalogue.generated.sql + 1555-tally-daily-board.sql).
 //
 //   node tests/tally-daily.mjs             the guard
 //   node tests/tally-daily.mjs --selftest  every planted defect must turn its arm red
 //
 // The replayed chain and the real hunt settle (tests/hunt-sessions-settle.mjs harness), production untouched:
-//   TD-1  BOARD    the server's board of a day is boardOf's, the same rule said here, over 400 days; at Levels 10, 16 and 24 no two days running post the same
+//   TD-1  BOARD    the server's board of a day is boardOf's, the same rule said here, over 400 days; at Levels 12, 16 and 24 no two days running post the same
 //                  near board, and no Level goes three days without a near task that pays a cache; off, it is the board of before.
 //   TD-2  OFF      the switch off: her view names no new task, no `daily`, no cache; a take on the road is refused; a new task is not_posted.
 //   TD-3  POSTED   on: her view is today's board; a task sitting today out is refused not_posted, and nothing is written.
@@ -36,7 +36,8 @@ function boardOf(n, tasks = TALLY_TASKS) {
 }
 
 const CELLAR = 'cellar_giant_rats';
-const LEVELS = Object.freeze([10, 16, 24]);
+/* 12 is where the first turning tasks come near (Wickstead opens at 12; it was 10 until the early grounds' Levels): under it her near board is the Thicket's three and the Rat King every day */
+const LEVELS = Object.freeze([12, 16, 24]);
 const idem = () => crypto.randomUUID();
 const q = async (db, sql, p) => (await db.query(sql, p)).rows;
 const one = async (db, sql, p) => { const r = await q(db, sql, p); return r[0] ? Object.values(r[0])[0] : undefined; };

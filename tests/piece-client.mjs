@@ -53,7 +53,7 @@
 //         that a worn one stays for a plain weapon of fewer steps and goes for one of more (CONTROL), one in the bag goes on over its
 //         plain twin and over a Rare of fewer steps, never over better numbers nor over a Rare of exactly its steps (a tie keeps the
 //         Rare), a plain weapon of better numbers and fewer steps is the player's call, and a piece on such a base counts both Traits
-//         (hr_worn_traits_of); the line names the Trait it goes on for at its twin's numbers ("Upgrade: Palisade Sword (adds Worrier
+//         (hr_worn_traits_of); the line names the Trait it goes on for at its twin's numbers ("Upgrade: Palisade Sword (adds Pruning Cut
 //         II)", src/shell/upgrade-plan.js; the Bronze key's weapons roll rank II, lane/v0312-grounds-design)
 //   PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7; upgrade-line.js freeFor, core pickUpgrades `free`): Equip
 //         upgrades offers the account's free Rare whose Trait suits the hero's seat at its base's numbers, its Trait the gain, over its plain
@@ -121,6 +121,12 @@ async function pure(base) {
   if (ids !== ['piece:' + A, 'piece:' + B, 'piece:' + C].sort().join(',')) out.push('PC-2 the fresh finds of the open hunt say ' + ids);
   const nb = news.find((n) => n.id === 'piece:' + B);
   if (!nb || nb.kind !== 'rare' || nb.item !== 'steel_platebody' || !nb.piece || !/Steel Platebody/.test(nb.text) || !/First Rank III/.test(nb.text)) out.push('PC-2 a drop reads ' + JSON.stringify(nb));
+  /* A VERY RARE IS A BIG MOMENT (12-targets 8.14): its line says so, wears both Traits and calls the find's chime (sounds.js `find`), a
+     Signature's too; a Rare's calls none */
+  if (nb && nb.cue !== null) out.push('PC-2 a Rare calls the big find\'s chime: ' + JSON.stringify(nb.cue));
+  const vr = PW.pieceNewsOf(csOf({ pieces: { pieces: [row(B, { rarity: 'very_rare', traits: [{ id: 'first_rank', rank: 2 }, { id: 'pyre_tender', rank: 1 }] })], sell_left: 19 },
+    hunt: { session_id: 's1', ended: false } }), () => false, 'Rook', NOW)[0];
+  if (!vr || vr.cue !== 'find' || !/^Very Rare for Rook: .*First Rank II · Pyre Tender I$/.test(vr.text)) out.push('PC-2 a Very Rare drop reads ' + JSON.stringify(vr && [vr.cue, vr.text]));
   for (const n of news) told.add(n.id);
   if (PW.pieceNewsOf(lit, (id) => told.has(id), 'Rook', NOW).length) out.push('PC-2 a drop said twice');
   if (PW.pieceNewsOf(lit, () => false, 'Rook', NOW + 3600000).length) out.push('PC-2 an hour-old find is news');
@@ -195,16 +201,16 @@ async function pure(base) {
   if (two.some((l) => l.item === 'steel_platebody')) out.push('PC-5 the Start passed a freed Rare\'s base to a hero: ' + JSON.stringify(two));
 
   /* PC-12 A TOWER WEAPON IS WEIGHED WITH ITS TRAIT, BOTH PATHS (lane/tower-weapon-keep): the Palisade Sword is the Iron Sword's numbers and
-     Worrier II (7 steps: iron 20 x 200 + 7000 = 11000, between the Steel Sword's 40 x 200 and the Mithril one's 60 x 200; the Bronze key's
-     weapons roll rank II since lane/v0312-grounds-design, Security S-116), the Toll-Keeper's Sword the Mithril one's and Worrier II. Rank II's
-     7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Rare Iron Sword with Worrier II */
+     Pruning Cut II (7 steps: iron 20 x 200 + 7000 = 11000, between the Steel Sword's 40 x 200 and the Mithril one's 60 x 200; the Bronze key's
+     weapons roll rank II since lane/v0312-grounds-design, Security S-116), the Toll-Keeper's Sword the Mithril one's and Pruning Cut II. Rank II's
+     7 steps sit off the plain ladder's 4-step rungs, so no plain sword ties a Tower weapon now: the tie is a Rare Iron Sword with Pruning Cut II */
   const tw = (label, bag, weapon, want, pieces = []) => both(label, heroEnv(bag, pieces, { equipment: { weapon } }), 'weapon', want, 'PC-12');
   tw('a worn Palisade Sword against a Steel Sword of fewer steps (its Trait outweighs better numbers)', { steel_sword: 1 }, 'palisade_sword', null);
   tw('a worn Palisade Sword against a Mithril Sword of more steps (CONTROL)', { mithril_sword: 1 }, 'palisade_sword', 'mithril_sword');
   tw('a worn Toll-Keeper\'s Sword against a Rune Sword of fewer steps', { rune_sword: 1 }, 'tollkeepers_sword', null);
   tw('a worn Iron Sword against the Palisade Sword (its numbers and a Trait)', { palisade_sword: 1 }, 'iron_sword', 'palisade_sword');
-  tw('a Rare Iron Sword (Worrier II) against the Palisade Sword (its numbers and the same Trait: a tie keeps the Rare)', { palisade_sword: 1 }, 'iron_sword', null,
-    [['weapon', { base: 'iron_sword', traits: [{ id: 'worrier', rank: 2 }] }]]);
+  tw('a Rare Iron Sword (Pruning Cut II) against the Palisade Sword (its numbers and the same Trait: a tie keeps the Rare)', { palisade_sword: 1 }, 'iron_sword', null,
+    [['weapon', { base: 'iron_sword', traits: [{ id: 'pruning_cut', rank: 2 }] }]]);
   tw('a worn Bronze Sword with an Iron Sword and the Palisade Sword in the bag', { iron_sword: 1, palisade_sword: 1 }, 'bronze_sword', 'palisade_sword');
   tw('a Rare steel sword (File Breaker I) against the Toll-Keeper\'s Sword (more steps with its Trait)', { tollkeepers_sword: 1 }, 'steel_sword', 'tollkeepers_sword',
     [['weapon', { traits: [{ id: 'file_breaker', rank: 1 }] }]]);
@@ -218,7 +224,7 @@ async function pure(base) {
   /* the line names the Trait a Tower weapon goes on for at its twin's numbers (upgrade-plan.js traitGains) */
   const UP = await u('src/shell/upgrade-plan.js');
   const twin = UP.upgradeWords(UL.upgradeOf(Object.assign(csOf(heroEnv({ palisade_sword: 1 }, [], { equipment: { weapon: 'iron_sword' } })), { slot: 0 })));
-  if (twin !== 'Upgrade: Palisade Sword (adds Worrier II)') out.push('PC-12 a Tower weapon over its plain twin reads ' + JSON.stringify(twin));
+  if (twin !== 'Upgrade: Palisade Sword (adds Pruning Cut II)') out.push('PC-12 a Tower weapon over its plain twin reads ' + JSON.stringify(twin));
 
   /* PC-6 */
   const older = csOf({ pieces: SECTION, now: '2026-11-27T10:00:00Z', bank: {} });
@@ -296,9 +302,9 @@ async function pure(base) {
   /* (lane/d-tower-chests 2026-12-10) a Tower weapon in the loot names its Trait after its type and bonus, and a weapon key's tip names
      the Trait its weapon of the hero's own type always carries (traits.js fixedOn, the line the item's card shows); an armor key none */
   const won = TC.lootHtml({ key: 'gold', haul: {}, opens: [{ weapon: 'bierguard_sword', family: 'sword' }] }, gk, hero, undefined);
-  if (!/>Sword \+3 · Worrier III/.test(won)) out.push('PC-9 a Tower weapon in the loot reads ' + won.slice(0, 300));
+  if (!/>Sword \+3 · Pruning Cut III/.test(won)) out.push('PC-9 a Tower weapon in the loot reads ' + won.slice(0, 300));
   const tipTrait = [TC.ownTrait(gk, 'sword'), TC.ownTrait(gk, 'staff'), TC.ownTrait(gk, null), TC.ownTrait(Object.assign({}, gk, { gear: 'armor' }), 'sword')];
-  if (tipTrait.join('|') !== 'Sword Trait: Worrier III|Staff Trait: Snuffed III||') out.push('PC-9 a key\'s tip names its Trait as ' + JSON.stringify(tipTrait));
+  if (tipTrait.join('|') !== 'Sword Trait: Pruning Cut III|Staff Trait: Snuffed III||') out.push('PC-9 a key\'s tip names its Trait as ' + JSON.stringify(tipTrait));
   const coat = TC.revealHtml({ key: 'gold', metal: 'gold', haul: {}, opens: [{ signature: 'lock_keepers_chain', piece: A, bundle: null }, { bundle: 'sweeps_coat_bundle' }] });
   if (!/sweeps_coat_bundle\.png/.test(coat)) out.push('PC-9 an outfit found beside a Signature no longer leads the reveal: ' + coat.slice(0, 200));
   const named = TC.signatureShown('lychgate_leggings');
@@ -410,19 +416,19 @@ async function pure(base) {
   }
 
   /* PC-13 A FREE RARE ITS SEAT SUITS GOES ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a Trait, was
-     never offered by Equip better pieces, and sat under seven Practice weapons): Ram's Head is sized on the melee seat, so a melee hero in a
+     never offered by Equip better pieces, and sat under seven Practice weapons): Worrier is sized on the melee seat, so a melee hero in a
      plain Steel Sword is offered the account's free Rare Steel Sword, its Trait the gain, put on by its own hr_piece_wear and never in the
      `equip` delta; it beats its plain twin in the bag; a tank is offered nothing (CONTROL); a plain sword of more steps still wins (CONTROL);
      in a hunt it is an op of the one hr_hunt_equip by the hunt's rules (Tyler 2026-12-21); in town the press sends the delta, then the wear; the slot line lists the Rares over the bag's stacks */
   {
-    const RH = [{ id: 'rams_head', rank: 1 }];
+    const RH = [{ id: 'worrier', rank: 1 }];
     const freeEnv = (role, bag) => Object.assign(heroEnv(bag, []), { role: { id: role, weapon: 'sword' },
       pieces: { pieces: [row(F, { base: 'steel_sword', slot: 'weapon', traits: RH })], sell_left: 20 } });
     const planOf = (e) => UL.upgradeOf(Object.assign(csOf(e), { slot: 0 }));
     const wantWear = JSON.stringify([{ slot: 'weapon', piece: F }]);
     const fits = planOf(freeEnv('melee_dps', {}));
     if ('weapon' in fits.ops || JSON.stringify(fits.wear) !== wantWear || !fits.picks.some((k) => k.piece === F)) out.push('PC-13 a melee hero\'s plan for its seat\'s free Rare reads ' + JSON.stringify({ ops: fits.ops, wear: fits.wear }));
-    if (UP.upgradeWords(fits) !== 'Upgrade: Rare Steel Sword (adds Ram\'s Head I)') out.push('PC-13 the line reads ' + JSON.stringify(UP.upgradeWords(fits)));
+    if (UP.upgradeWords(fits) !== 'Upgrade: Rare Steel Sword (adds Worrier I)') out.push('PC-13 the line reads ' + JSON.stringify(UP.upgradeWords(fits)));
     const twinBag = planOf(freeEnv('melee_dps', { steel_sword: 1 }));
     if (JSON.stringify(twinBag.wear) !== wantWear || 'weapon' in twinBag.ops) out.push('PC-13 its plain twin in the bag reads ' + JSON.stringify({ ops: twinBag.ops, wear: twinBag.wear }));
     const tank = planOf(freeEnv('tank', {}));
@@ -440,6 +446,11 @@ async function pure(base) {
     const at = (base, slot, id, pend) => (GG.huntSwapRefusal(base, GG.huntOps(slot, id, base, F), pend || []) || { error: null }).error;
     const rules = [at({ weapon: 'steel_sword' }, 'weapon', 'steel_sword'), at({ weapon: 'steel_sword' }, 'weapon', 'shortbow'), at({}, 'helmet', 'iron_helm', ['helmet']), at({ body: 'steel_platebody' }, 'body', 'adept_body')];
     if (JSON.stringify(rules) !== JSON.stringify([null, 'hunt_weapon_type', 'equip_pending', 'hunt_vitals'])) out.push('PC-13 the hunt\'s rules read a Rare as ' + JSON.stringify(rules));
+    /* ...and the plain one over the worn Rare goes on too (1716-plain-over-rare.sql); over a plain one it is no change (CONTROL) */
+    const hunting = (worn) => Object.assign(csOf(Object.assign(freeEnv('melee_dps', { steel_sword: 1 }), { hunt: { session_id: 's9', hunt_id: 'muster_barrows', ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: 'combat' },
+      pieces: { pieces: [row(F, { base: 'steel_sword', slot: 'weapon', traits: RH, worn: worn ? { slot: 0, equip_slot: 'weapon' } : null })], sell_left: 20 } })), { slot: 0 });
+    const over = [GG.huntWearWhy(hunting(true), 'weapon', 'steel_sword'), GG.huntWearWhy(hunting(false), 'weapon', 'steel_sword')];
+    if (JSON.stringify(over) !== JSON.stringify(['', 'Already wearing that'])) out.push('PC-13 a plain sword over the worn Rare, then over a plain one, reads ' + JSON.stringify(over));
     const calls = [];
     const pcs = { slot: 0, status: 'ready', edgeIntent: async (v, body) => { calls.push(v + ':' + JSON.stringify(body)); return { ok: true }; }, load: async () => true, resync: async () => true };
     const pr = typeof UL.wearPlan !== 'function' ? { ok: false } : await UL.wearPlan({ server: { rpc: async (n, a) => { calls.push(n + ':' + a.p_piece + ':' + a.p_equip_slot); return { ok: true, body: { ok: true } }; } } }, pcs, { helmet: 'rune_helm' }, fits.wear);
@@ -557,6 +568,7 @@ const MUTANTS = [
   ['the window offers another seat\'s Rare', 'src/shell/widgets/upgrade-line.js', 'freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat))', 'freePiecesOf(cs)'],
   ['a hunt\'s plan leaves the Rare for town', 'src/shell/gear-gate.js', 'Object.entries(plan.ops || {}).concat(rares)', 'Object.entries(plan.ops || {})'],
   ['a Rare over its own plain base is no change', 'src/shell/gear-gate.js', 'b[k] !== id || id !== o[k]', 'b[k] !== id'],
+  ['a plain item over a Rare of its base is no change', 'src/shell/gear-gate.js', 'huntPendingSlots(cs), huntPieceSlots(cs))', 'huntPendingSlots(cs))'],
   ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'const b = { ok: true };'],
   ['a Rare row names no stat', 'src/shell/windows/inventory/doll.js', "if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);", 'if (traits) return esc(traits);'],
   ['a copy of the worn piece offers Equip', 'src/shell/windows/inventory/state.js', "if (k === 'gear' && !sameAsWorn(st, id)) {", "if (k === 'gear') {"],

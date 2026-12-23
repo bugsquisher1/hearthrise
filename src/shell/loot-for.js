@@ -13,7 +13,7 @@
 // player who wears it, or it is SPARE:
 // the Back in town Sell spare gear row (bag-model.js spareSale, with the sidegrades, the later and the other-weight pieces kept out). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
 // ════════════════════════════════════════════════════════════════════════
-import { judgePiece } from '../core/upgrade-pick.js';
+import { judgePiece, loadoutNeeds } from '../core/upgrade-pick.js';
 import { offWeightFor } from '../core/prize-fit.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { ITEMS } from '../data/items.js';
@@ -29,14 +29,15 @@ import { t } from '../render/player-text.js';
 const RANK = Object.freeze({ upgrade: 0, sidegrade: 1, later: 2 });
 
 /* ONE READ A PIECE WHILE THE HERO STAYS THE SAME: a read is about a third of a millisecond and the card repaints on every envelope, so each
-   hero's answers are kept until its worn set, Level, skills or Trait pieces change (the input read whole, without the bag, is the key) */
+   hero's answers are kept until its worn set, Level, skills or Trait pieces change (the input read whole, without the bag, is the key). Two sets
+   are kept: the hero as it stands, and dressed from its bag (`equipment`, the Shop's shelves) */
 const MEMO = new WeakMap();
-/** One find read for one hero (judgePiece on the hero's own sections), or null. */
-export function judgeFor(cs, id) {
-  const input = wearInput(cs, { bag: [] });
-  const key = JSON.stringify(input);
-  let m = MEMO.get(cs);
-  if (!m || m.key !== key) { m = { key, at: new Map() }; MEMO.set(cs, m); }
+/** One find read for one hero (judgePiece on the hero's own sections; `equipment` read as worn instead of its own), or null. */
+export function judgeFor(cs, id, equipment) {
+  const input = wearInput(cs, { bag: [], equipment });
+  const key = JSON.stringify(input), kept = MEMO.get(cs) || [];
+  let m = kept.find((x) => x.key === key);
+  if (!m) { m = { key, at: new Map() }; MEMO.set(cs, [m, ...kept].slice(0, 2)); }
   if (!m.at.has(id)) m.at.set(id, judgePiece(input, id));
   return m.at.get(id);
 }
@@ -92,7 +93,8 @@ const TOP_FINDS = 6;
  * 2026-12-23: Loot Kept came in another order each time the report opened). None: this hero's own finds first.
  * With no `at` the list is a TOP list, each hero's best TOP_FINDS; with one it is all that was kept (the new UI's Loot Kept), and a rare
  * drop stands before the everyday finds, whoever can use it (H171: the boss's Kingsgrate, one in 25 hours, was 22nd of 26, after 130 Bones and every trade-off).
- * @returns {{it:string, n:number, use:string, by?:string, what?:string}[]}
+ * A use another hero has keeps its hero, `to`: the iron report says who holds the piece on a line of its own (hunting review H135).
+ * @returns {{it:string, n:number, use:string, by?:string, what?:string, to?:string}[]}
  */
 export function topLoot(heroes, loot, mates = [], self = '', at = null) {
   const top = (list) => (at === null ? (list || []).slice(0, TOP_FINDS) : list || []);
@@ -107,11 +109,12 @@ export function topLoot(heroes, loot, mates = [], self = '', at = null) {
     /* the find sits in its finder's bag: a use another hero has says who holds it, since Equip upgrades puts on only what a hero's own bag holds
        (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done); a named row's "Found by" already says it */
     const holder = h.hero ? nameOf(h.hero) || h.name || '' : h.name || '';
-    const held = !sealed && !by && f && f.name && holder && f.name !== holder && f.verdict in RANK ? t('summary.for_held', { use: what, holder }) : what;
-    return { it, n, by, what, use: [by ? t('summary.found_by', { name: by }) : '', held].filter(Boolean).join(' · '), i,
+    const to = !sealed && f && f.name && holder && f.name !== holder && f.verdict in RANK ? f.name : '';
+    const held = to && !by ? t('summary.for_held', { use: what, holder }) : what;
+    return { it, n, by, what, to, use: [by ? t('summary.found_by', { name: by }) : '', held].filter(Boolean).join(' · '), i,
       r: sealed ? -1 : at !== null && isRareOnly(it) ? -0.5 : f && f.verdict in RANK ? RANK[f.verdict] : f && f.verdict === 'weight' ? 3 : kindOf(it) === 'junk' ? 5 : 4 };
   });
-  return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by, what }) => (named ? { it, n, use, by, what } : { it, n, use }));
+  return rows.sort((a, b) => a.r - b.r || a.i - b.i).map(({ it, n, use, by, what, to }) => Object.assign({ it, n, use }, named ? { by, what } : to ? { what } : null, to ? { to } : null));
 }
 
 /* Another weight's armor worth its place in the bag: of the best armor tier `equipment` wears, or over. An older tier is nobody's find at that
@@ -132,12 +135,9 @@ export function spareOf(cs, bag, rules, shop, heroes) {
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted: wantedOf(cs, bag, heroes), isRare: isRareOnly });
 }
 
-/* What this hero's OTHER saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout
-   then refused the whole set). The loadout in use is the worn set, so a second copy of a worn piece is still spare. */
-function loadoutPieces(cs) {
-  const use = settingsOf(cs), worn = Object.values(equipmentOf(cs) || {});
-  return (presetsOf(cs) || []).filter((p) => !use || p.preset !== use.preset).flatMap((p) => Object.values(p.gear)).filter((id) => !worn.includes(id));
-}
+/* What this hero's saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout then refused
+   the whole set), by the rule the company's Start leaves them by (core/upgrade-pick.js loadoutNeeds). */
+const loadoutPieces = (cs) => Object.keys(loadoutNeeds(presetsOf(cs), (settingsOf(cs) || { discipline: null }).discipline, equipmentOf(cs)));
 
 /** The pieces of `bag` a hero of the company has a use for, a saved loadout's among them: what neither Sell spare gear nor the bag's Select outgrown takes. */
 export function wantedOf(cs, bag, heroes) {

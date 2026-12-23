@@ -13,6 +13,7 @@
 //   gotoAttr(target)         the same link as an attribute, for a row pressed whole (a creature on a hunt's page)
 //   placesParts(places)      places in a row, each a link: "Made with Crafting 21 · Sold at the shop"
 //   patchParts(el, parts)    a line of words and links (strings, and { words, target } pieces), rewritten only when it changed
+//   patchPlaces(el, places)  places under one another, a line each, rewritten only when they changed
 //   followGoto(ctx, el)      a pressed link: goTo, then repaint that window
 //   seekRow(wm, id, body)    after a repaint: the row a link asked for, once it is drawn and shown, into view and ringed
 //   ownsKey(ev)              Enter on a focused link presses it (the shell's Enter opens Chat everywhere else)
@@ -100,6 +101,14 @@ export function patchParts(el, parts) {
 
 /* under the new interface a creature's page is the Book's own (windows/book-iron/): the Bestiary, on that creature */
 const inBook = (g) => (g && g.win === 'monster' && uiIron(globalThis.document) ? { win: 'wiki', tab: 'bestiary', find: g.tab } : g);
+/** Places under one another, a line each and each a link: all an item is for, which strung on dots read as a telegram (Bones has three uses). */
+export function patchPlaces(el, places) {
+  if (!el) return;
+  const html = (places || []).map((p) => '<span class="hs-place">' + linkHtml(p.words, targetOf(p.place)) + '</span>').join('');
+  if (LAST.get(el) === html) return;
+  LAST.set(el, html);
+  el.innerHTML = html;
+}
 
 /** Follow a pressed link: the window opens on its tab and is asked for its row. False when `el` is not a link. */
 export function followGoto(ctx, el) {

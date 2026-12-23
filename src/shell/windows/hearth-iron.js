@@ -140,7 +140,7 @@ function pressHtml(s) {
 export function patchIron(root, ctx, sc, repaint) {
   if (!root.querySelector('.ti-scene')) {
     buildFrame(root, repaint);
-    root.querySelector('.ti-pan').setAttribute('data-hs-roomy', '');
+    root.querySelector('.ti-pan').setAttribute('data-hs-whole', '');
     root.querySelector('.ti-scene').innerHTML = '<div class="ti-canvas"></div><div class="ti-over"></div>';
   }
   const s = readOf(ctx, sc), scene = root.querySelector('.ti-scene'), w = scene.clientWidth >> 2, h = scene.clientHeight >> 2;
@@ -164,11 +164,11 @@ export function patchIron(root, ctx, sc, repaint) {
 }
 /* NO ROW OF THE PANEL IS CUT (town review T51). Where its rows need more than the window has (a low screen, a hunt's lower window, longer words), it gives up room in
    steps until they fit (src/styles/iron-town.css [data-low]): the Luck on one line, the Hearthrise's date, its bonus, then the Hearthrise, which Havora shows whole.
-   In town the window takes the World's room before a row goes: it is told the height that holds every row (window-fit.js, [data-hs-roomy]). */
+   In town the window takes the World's room before a row goes: it is told the height that holds every row (window-fit.js, [data-hs-whole]). */
 function fit(root) {
   const pan = root.querySelector('.ti-pan'), room = pan.parentElement.clientHeight - root.querySelector('.ti-foot').offsetHeight;
   if (room <= 0) return;
-  for (const low of ['0', '1', '2', '3', '4']) { if (root.getAttribute('data-low') !== low) root.setAttribute('data-low', low); if (pan.scrollHeight <= Math.max(room, pan.clientHeight) + 1) return; if (low === '1') pan.setAttribute('data-hs-roomy', String(pan.scrollHeight)); }
+  for (const low of ['0', '1', '2', '3', '4']) { if (root.getAttribute('data-low') !== low) root.setAttribute('data-low', low); if (pan.scrollHeight <= Math.max(room, pan.clientHeight) + 1) return; if (low === '1') pan.setAttribute('data-hs-whole', String(pan.scrollHeight)); }
 }
 
 /* ── WHAT A NUMBER MEANS ── */

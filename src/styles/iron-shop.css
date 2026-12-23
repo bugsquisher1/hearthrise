@@ -145,7 +145,7 @@
 
 /* the party's upgrades, the gold bar, the goals */
 :root[data-ui="iron"] .sp-face { display: grid; place-items: center; box-sizing: border-box; padding: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; }
-:root[data-ui="iron"] .sp-face > canvas { display: block; }
+:root[data-ui="iron"] .sp-face > canvas { display: block; zoom: var(--art-z); }
 :root[data-ui="iron"] .sp-pu { display: grid; grid-template-columns: auto 58px minmax(0, 1fr) auto; gap: calc(3 * var(--m-ap)); align-items: center; padding: 1px 0; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
 :root[data-ui="iron"] .sp-pu > b:nth-child(2) { overflow-wrap: anywhere; }
 :root[data-ui="iron"] .sp-pu.is-long { grid-template-columns: auto 84px minmax(0, 1fr) auto; }

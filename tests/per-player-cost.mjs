@@ -335,7 +335,7 @@ async function accountsParty(db, M, size, hunt, kit, base) {
   }
   return { heroes: uids.map((u) => [u, 0]), sids };
 }
-async function oneAccountFour(db, M, shape, base) {
+export async function oneAccountFour(db, M, shape, base) {
   await db.query('update public.hr_hunt_config set enabled = true where id');
   await db.query('update public.hr_hero_slots set starter = true');   // the extra slots, opened while the fixture builds (rolled back)
   const uid = uidOf(base);

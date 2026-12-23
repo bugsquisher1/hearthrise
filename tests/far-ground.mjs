@@ -6,7 +6,7 @@
 //
 // A lone hero stood FAR_UNDER Levels or more under a ground's entry, its Level held, in its Level's MID kit, from the band's floor, against the
 // same hero on its own ground from its held start, on the real engine (tools/balance-program/redesign/held-four.mjs; each store use priced as
-// the server charges it, as tests/lone-ranged.mjs):
+// the server charges it, storeUsePrice):
 //   FG-1  on Careful and Steady the far hour pays at most OWN_MAX of its own ground's best of the two, in Level XP and in net gold (coin and
 //         sold loot less the store bill)
 //   FG-2  on Careful and Steady it kills at most KILLS_MAX of what the same style at the ground's entry Level kills an hour: a drop is a kill's

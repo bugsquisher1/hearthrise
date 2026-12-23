@@ -134,10 +134,11 @@ const ARMS = {
       7: metal,
       8: metal,
     };
-    /* THE TOOLS (09 4.19), outside the bands' wholes: hidden until work_benches is lit, one row a trade and the haft they are fitted to */
+    /* THE TOOLS (09 4.19), outside the bands' wholes: hidden until work_benches is lit, one row a trade, the haft they are fitted to and the
+       fittings (09 4.20) */
     const isTool = (r) => !!(KR.KINDS[r.kind] && KR.KINDS[r.kind].ships === 'tools');
-    const tools = all.filter(isTool).map((r) => KR.faceOf(r.kind, r.band)).sort(), wantTools = ['tool_haft', ...Object.keys(KR.TRADES).map(KR.toolItemOf).filter(Boolean)].sort();
-    if (tools.join() !== wantTools.join()) out.push('KR-ROWS the tools are ' + tools.join(', ') + ', not the haft and one a trade (' + wantTools.join(', ') + ')');
+    const tools = all.filter(isTool).map((r) => KR.faceOf(r.kind, r.band)).sort(), wantTools = ['tool_haft', ...Object.keys(KR.TRADES).map(KR.toolItemOf).filter(Boolean), ...Object.keys(KR.WORK_FITS).map(KR.fitItemOf)].sort();
+    if (tools.join() !== wantTools.join()) out.push('KR-ROWS the tools are ' + tools.join(', ') + ', not the haft, one a trade and the fittings (' + wantTools.join(', ') + ')');
     for (const b of WHOLE_BANDS) {
       const rows = all.filter((r) => r.band === b && !isTool(r)), kinds = rows.map((r) => r.kind);
       if (kinds.slice().sort().join() !== want[b].slice().sort().join()) out.push('KR-ROWS band ' + b + ' is ' + kinds.join(', ') + ', not its whole (' + want[b].join(', ') + ')');
@@ -239,7 +240,7 @@ const ARMS = {
   /* ONE TOWN WORK (09 4.11 rows 1 and 1b): the live bench is cut in the release that lights the jobs, so band 0's chains must close on the
      job list alone. Every town input of a band 0 job is made by another band 0 job (no bench, no store, no start kit: a door that
      outlives the kit), and every hunted input is its stream's face that a monster drops */
-  'KR-CLOSED'({ T, cat, sources, bandDrops }) {
+  'KR-CLOSED'({ T, KR, cat, sources, bandDrops }) {
     const out = [];
     /* every band's chains close on jobs at that band or below (band 1's runes cut band 0's Blank Runes, 09 4.13): a band is whole only
        when every town input of every job at it is made by a job, never only by the bench, the store or the kit */
@@ -256,6 +257,11 @@ const ARMS = {
              band b's runes; Razor Claw dropped only on the Pyre Field, band 4, so a Muster company could never bind a Carved rune) */
           if (hunted.has(item) && (sources.get(item) || []).includes('monster drop')) {
             if (!(bandDrops.get(b) || new Set()).has(item)) out.push(`KR-CLOSED ${r.id}: hunted input ${item} drops on no open ground of band ${b}: a company hunting its band cannot make it`);
+            continue;
+          }
+          /* a fitting's parts (09 4.20) are found, never made, and by a party that can start the job: on an open ground of its band or below */
+          if (Object.hasOwn((KR.KINDS[r.kind] || {}).finds || {}, item)) {
+            if (![...bandDrops].some(([at, ids]) => at <= b && ids.has(item))) out.push(`KR-CLOSED ${r.id}: part ${item} drops on no open ground of band ${b} or below`);
             continue;
           }
           out.push(`KR-CLOSED ${r.id}: input ${item} is made by no job at band ${b} or below (only the bench, the store or the kit): the band breaks when the bench is cut`);
@@ -353,6 +359,8 @@ async function runPure(X, only = null) {
 
 /* each row: name, the arm that must name it, the file (a literal, so tools/guard-anchors.mjs reads it), the anchor, its replacement */
 const MUTANTS = [
+  ['a fitting no job makes', 'KR-ROWS', 'src/data/trades.js', "    kitRow('fit_precise', 2, 'Make Copper Gauges'),\n", ''],
+  ['a fitting takes a part only a later band\'s ground drops (Razor Claw)', 'KR-CLOSED', 'src/data/trades.js', '{ deserters_buckle: 15 }', '{ razor_claw: 20 }'],
   ['a trade without its tool (Artificing buys every graver)', 'KR-ROWS', 'src/data/trades.js', "    kitRow('tool_graver', 1, 'Forge Gravers'),\n", ''],
   ['band 0 carries a kind the first day does not hold (the bolt)', 'KR-ROWS', 'src/data/trades.js',
     "  kitRow('drink', 0, 'Press Turnip Juice'),\n", "  kitRow('drink', 0, 'Press Turnip Juice'),\n  kitRow('bolt', 0, 'Fletch Bronze Bolts'),\n"],

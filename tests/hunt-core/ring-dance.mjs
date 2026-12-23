@@ -7,6 +7,8 @@
 // real settle (hr-accrue accrueHunt, fixtures/play-ground.mjs) and reads the trades off its track: a TRADE is one unit stepping back and
 // forth between two tiles, four steps or more, each within 3 s of the last, with no blow of its own between them; a PAIR is two units
 // trading at once within two tiles of each other.
+// Two heroes falling back into line between fights are no dance: a pair of theirs with no hit from anyone after the last kill and the next
+// pull still to come (2026-12-23: two Melee heroes swapped places for 2.4 s in Charwood's corridor behind the Mage).
 //
 //   hall-viewed    the fixture hall (tests/boss-hall-fixture.mjs: the named add comes from the north into a ring the plain adds half fill,
 //                  the four set to take him first, as boss-hall.mjs HL-NAMED plays it) in 10 s settles (the live view's cut): the named add
@@ -25,6 +27,7 @@ import { plant, makeReport, judgeMutants, inMutantBatch } from './fixtures/h1.js
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { NAMED, NAMED_SPELL, BOSS, ROOM, ROWS, hallGround } from '../boss-hall-fixture.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES, stageOf } = await import(pathToFileURL(join(import.meta.dirname, 'fixtures', 'play-ground.mjs')).href);
 const MV = 'src/core/hunt/movement.js';
@@ -33,6 +36,8 @@ const TRADE_STEPS = 4, TRADE_GAP_MS = 3000, PAIR_NEAR = 2;
 const SWEEP_MS = 30 * 60000;
 const PARTIES = Object.freeze([['tank', 'melee_dps', 'melee_dps', 'mage'], ['tank', 'melee_dps', 'ranger', 'healer']]);
 const BLOWS = new Set(['dmg', 'miss', 'heal', 'cast', 'spell']);
+const HITS = new Set(['dmg', 'miss', 'spell', 'kill', 'pull']);
+const HEROES = new Set(PARTIES.flat().concat('healer'));
 
 /* ── THE TRADES OFF A SETTLE'S TRACK ─────────────────────────────────────────── */
 /** Every trade in one played hunt: { u, kind, steps, tiles: [a, b], from, to }. `track` is the settle's steps, `events` its events. */
@@ -59,8 +64,16 @@ function tradesOf(track, events, kinds) {
   }
   return out;
 }
-/** The pairs among `trades`: two units trading at once, a tile of one within PAIR_NEAR of a tile of the other. */
-function pairsOf(trades) {
+/** Is `t` a hero's walk between fights: the last blow or kill before it a kill, and the next pull before any blow? A monster still up is hit, or hits, before the party pulls again. */
+function betweenFights(t, events) {
+  if (!HEROES.has(t.kind)) return false;
+  const near = events.filter((e) => HITS.has(e.type));
+  const before = near.filter((e) => e.atMs <= t.from), after = near.find((e) => e.atMs > t.from);
+  return before.length > 0 && before[before.length - 1].type === 'kill' && !!after && after.type === 'pull' && after.atMs >= t.to;
+}
+/** The pairs among `trades`: two units trading at once in a fight, a tile of one within PAIR_NEAR of a tile of the other. */
+function pairsOf(all, events) {
+  const trades = all.filter((t) => !betweenFights(t, events));
   const out = [];
   for (let i = 0; i < trades.length; i++) {
     for (let j = i + 1; j < trades.length; j++) {
@@ -114,9 +127,9 @@ function hallVerdict(h, cut) {
   if (!Number.isInteger(cap) || h.track.filter((s) => s.u === cap).length < 3) return 'CONTROL: ' + cut + ', the named add never stood in the fight or never walked';
   const trades = tradesOf(h.track, h.events, h.kinds);
   const his = trades.filter((t) => t.u === cap);
-  if (process.env.RING_DANCE_LOG) console.log('  hall ' + cut + ': ' + trades.length + ' trades, ' + pairsOf(trades).length + ' pairs' + (his.length ? ', his ' + his.map(said).join('; ') : ''));
+  if (process.env.RING_DANCE_LOG) console.log('  hall ' + cut + ': ' + trades.length + ' trades, ' + pairsOf(trades, h.events).length + ' pairs' + (his.length ? ', his ' + his.map(said).join('; ') : ''));
   if (his.length) return cut + ': the named add traded tiles (' + his.map(said).join('; ') + ')';
-  const pairs = pairsOf(trades);
+  const pairs = pairsOf(trades, h.events);
   if (pairs.length) return cut + ': ' + pairs.length + ' pair(s) of walkers traded tiles, first ' + said(pairs[0][0]) + ' with ' + said(pairs[0][1]);
   return h.events.some((e) => e.type === 'spell' && e.u === cap && e.spell === NAMED_SPELL) ? null : cut + ': the named add never cast his own spell (never reached his ring)';
 }
@@ -143,7 +156,8 @@ async function sweep(root) {
       for (const [gid, row] of Object.entries(HUNT_GROUNDS)) {
         const hunt = HUNT_INDEX[row.hunt || gid];
         const h = played(P, row.hunt || gid, hunt.band[1], roles, { ground: stageOf(row), spanMs: SWEEP_MS, windowMs: CUTS.closed, density: 8 });
-        runs.push({ gid, roles, kills: h.r.totals.kills, trades: tradesOf(h.track, h.events, h.kinds) });
+        const trades = tradesOf(h.track, h.events, h.kinds);
+        runs.push({ gid, roles, kills: h.r.totals.kills, trades, pairs: pairsOf(trades, h.events) });
       }
     }
     memo.set(k, runs);
@@ -166,7 +180,7 @@ const cases = {
     const runs = await sweep(root);
     const idle = runs.filter((r) => r.kills < 20);
     if (4 * idle.length > runs.length) return 'CONTROL: ' + idle.length + ' of ' + runs.length + ' runs never fought (' + idle.slice(0, 4).map((r) => r.gid + ' ' + r.roles.join('+') + ' killed ' + r.kills).join(', ') + ')';
-    const bad = runs.map((r) => ({ ...r, pairs: pairsOf(r.trades) })).filter((r) => r.pairs.length);
+    const bad = runs.filter((r) => r.pairs.length);
     if (process.env.RING_DANCE_LOG) {
       const all = runs.flatMap((r) => r.trades);
       console.log('  every ground: ' + runs.length + ' runs, ' + all.length + ' lone trades (longest ' + Math.max(0, ...all.map((t) => t.steps)) + ' steps), '
@@ -207,6 +221,7 @@ async function allCases(edits, names) {
 if (!inMutantBatch()) {
   for (const w of await allCases([], only ? [...only] : null)) R.ok(false, w);
 }
+casesDone(R);
 const picked = MUTANTS.filter((mu) => !only || mu.cases.some((c) => only.has(c)));
 const WHYS = await judgeMutants(picked, async (mu) => {
   const w = await allCases(mu.edits, mu.cases);

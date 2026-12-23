@@ -1,6 +1,6 @@
 {
   "note": "Ceilings, not targets: per file and error kind, counts may only fall. Written by node tests/typecheck-ratchet.mjs --write, which refuses a rise. Regenerate, never hand-merge.",
-  "total": 202,
+  "total": 201,
   "files": {
     "src/app/boot.js": {"TS2367":1,"TS2554":5},
     "src/app/world-pane.js": {"TS2322":1},
@@ -21,7 +21,7 @@
     "src/core/member.js": {"TS2339":1},
     "src/core/progression.js": {"TS1005":3,"TS2304":2,"TS2322":1},
     "src/data/hunt-roles.js": {"TS2339":6,"TS2345":1},
-    "src/data/hunt-tutorial.js": {"TS2339":15,"TS2551":1},
+    "src/data/hunt-tutorial.js": {"TS2339":14,"TS2551":1},
     "src/data/item-authority.js": {"TS2339":2},
     "src/data/skill-unlocks.js": {"TS2339":1},
     "src/data/supplies.js": {"TS2538":12},

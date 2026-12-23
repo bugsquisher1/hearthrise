@@ -16,6 +16,7 @@ import { temperStepsOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { shownLevel } from '../../iron-stats.js';
+import { statTip } from '../../stat-names.js';
 import { text } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
@@ -24,7 +25,7 @@ const COMBAT = Object.freeze([['defB', t('satchel.defense')], ['atkB', t('bag.iv
 
 /** The column's skeleton. */
 export function sumsHtml() {
-  const row = (label, key) => IK.row(label, '', { attrs: { 'data-sum': key } });
+  const row = (label, key) => IK.row(label, '', { attrs: { 'data-sum': key, ...(statTip(key) ? { title: statTip(key) } : {}) } });
   return '<div class="iv-sums">' + IK.sec(t('bag.iv_combat')) + COMBAT.map(([k, l]) => row(l, k)).join('')
     + IK.sec(t('bag.iv_hero')) + row(t('bag.iv_level'), 'level') + row(t('item.item_level'), 'il') + '</div>';
 }

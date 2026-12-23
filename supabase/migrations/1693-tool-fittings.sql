@@ -3,7 +3,7 @@
 --   (claude/project-thread-exm6eo, 2026-12-23; docs/design/redesign/09-crafting.md section 4.21; the owner: "Build all of it, in order").
 --
 -- STATUS: supabase/migration-notes/1693-tool-fittings.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1645-work-amounts.sql, 1676-bench-goods.sql and 1681-work-switch-marker.sql (the bodies it restates and splices), 1690 (the items), 1691 (their recipes, and a
+-- ORDER: after 1645-work-amounts.sql, 1676-bench-goods.sql, 1681-work-switch-marker.sql and 1686-work-row-each.sql (the bodies it restates and splices), 1690 (the items), 1691 (their recipes, and a
 --   pace over 1200) and 1692 (hr_work_fits). Applied as ONE transaction by the apply tool; never begin/commit here.
 -- ON THE PRE-EA SECURITY LIST (S-231, docs/design/redesign/13-security-list.md): it takes an item out of Storage and raises a job's goods and XP.
 --
@@ -24,8 +24,9 @@
 --    fitting's; `fit` null or { id, on, take, left_ms, stock }: on false means chosen and none left.
 -- §2 hr_work_fit_yield(trade's terms, level, recipe level) -> int   internal. The success it adds to one recipe: never past the last failed batch.
 -- §2 hr_work_fit_for(trade's terms, level, recipe level) -> jsonb    internal. `fit` for one recipe: off and `idle` where it would give nothing.
--- §3 hr_trade_order_bound and hr_trade_order_roll gain a last argument, the success added (0: none).
--- §4 a quote's `work` gains `fit`, and `made` counts its success. The client still sends the gold only.
+-- §3 hr_trade_order_bound and hr_trade_order_roll gain a last argument, the success added. A job's bound without it stays, for a reader of its
+--    time or its XP: the success added moves neither.
+-- §4 a quote's `work` gains `fit`, and `made` counts its success. A shut row's `each` (1686) gives the XP with it. The client still sends the gold only.
 -- §5 hr_work_fit_set(slot, trade, fit or null) -> the envelope + { work }   the client's one new verb. Refusals: not_open, bad_slot, bad_trade,
 --    bad_fit, rate_limited, no_character.
 --
@@ -34,7 +35,7 @@
 -- EXPLOIT SURFACE. The client names a trade and a fitting, never an amount. An item goes out, journalled work_fit, and buys work_fits.life_ms of
 --   terms. A pool may end one start under 0 (a tool's own rule: work past its life is on the next one), and then no start has that fitting until
 --   whole new ones have paid it back. Stopping a job returns only time it did not work. XP and goods are bounded by the job's own row.
--- ROLLBACK: turn the switch off. To remove it, restore the bodies from the replay to 1681 and drop the verb, hr_work_fit_yield, hr_work_fit_for, the columns and the table.
+-- ROLLBACK: turn the switch off. To remove it, restore the bodies from the replay to 1686 and drop the verb, hr_work_fit_yield, hr_work_fit_for, the columns and the table.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -160,9 +161,8 @@ begin
 end $fn$;
 
 -- ── §3 THE BOUND AND THE ROLL OF A JOB WITH ADDED SUCCESS, RESTATED WHOLE ────
--- A new last argument makes a new function, so the old ones go and every caller is spliced below. No default: 1645 applied again puts its own two back,
--- and a call must never fit both.
-drop function if exists public.hr_trade_order_bound(text, int, int, int, int, int, int, bigint);
+-- A new last argument makes a new function. The old roll goes, so no settle can make a job's goods without its success; the old bound is the new one at
+-- none, for a reader of a job's time or XP. No default: a call must never fit both.
 drop function if exists public.hr_trade_order_roll(text, int, int, int, int, int, int, bigint, bigint);
 create or replace function public.hr_trade_order_bound(p_kind text, p_rung int, p_level int, p_pace int, p_count int, p_tail int, p_out int, p_elapsed_ms bigint, p_yield int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
@@ -180,6 +180,13 @@ begin
     return public.hr_trade_job_bound(p_kind, p_rung, p_level, false, p_yield, p_pace, p_count - 1, p_elapsed_ms); end if;
   return public.hr_trade_job_bound(p_kind, p_rung, p_level, false, p_yield, p_pace, p_count, 1000000000000000)
     || jsonb_build_object('spent_ms', v_spent, 'xp', (v_spent * public.hr_trade_xp_pm(p_level, (select 1 + (p_rung - 1) * c.rung_span from public.hr_trade_levers c))) / 1000000);
+end $fn$;
+
+create or replace function public.hr_trade_order_bound(p_kind text, p_rung int, p_level int, p_pace int, p_count int, p_tail int, p_out int, p_elapsed_ms bigint)
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
+  -- TOOL-FITTINGS (1693-tool-fittings.sql §3): WORK-AMOUNTS' bound with no success added: a job's time and XP, which none moves
+  return public.hr_trade_order_bound(p_kind, p_rung, p_level, p_pace, p_count, p_tail, p_out, p_elapsed_ms, 0);
 end $fn$;
 
 create or replace function public.hr_trade_order_roll(p_kind text, p_rung int, p_level int, p_pace int, p_count int, p_tail int, p_out int, p_elapsed_ms bigint, p_seed bigint, p_yield int)
@@ -208,8 +215,7 @@ begin
   foreach v_sig in array array['public.hr_trade_quotes_of(uuid,integer,text)', 'public.hr_trade_order_row(uuid,integer,text,integer,jsonb,bigint,bigint,bigint,timestamptz,jsonb,bigint)',
                                    'public.hr_trade_job_quote(uuid,integer,text,integer)', 'public.hr_trade_order_decide(uuid,integer,text,bigint)',
                                    'public.hr_trade_job_count_quote(integer,text,integer)', 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)',
-                                   'public.hr_trade_job_close(uuid,integer,timestamptz,boolean)', 'public.hr_trade_job_land(integer)', 'public.hr_trade_jobs_view(uuid,integer)',
-                                   'public.hr_trade_job_wants_block(uuid,integer)'] loop
+                                   'public.hr_trade_job_close(uuid,integer,timestamptz,boolean)', 'public.hr_trade_job_land(integer)', 'public.hr_trade_jobs_view(uuid,integer)'] loop
     v_def := replace(pg_get_functiondef(v_sig::regprocedure), chr(13), '');
     continue when strpos(v_def, 'TOOL-FITTINGS (1693') > 0;
     for r in select * from (values
@@ -220,13 +226,16 @@ $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `fit` is the fitting its st
 $n$),
       ('hr_trade_quotes_of', 2, $o$'made', v_w->r.trade->'made',$o$, $n$'made', v_w->r.trade->'made', 'fit', public.hr_work_fit_for(v_w->r.trade, g.lv, r.r_level),$n$),
       ('hr_trade_quotes_of', 1, $o$g.lv, false, 0, pc.n, m.n::int,$o$, $n$g.lv, false, public.hr_work_fit_yield(v_w->r.trade, g.lv, r.r_level), pc.n, m.n::int,$n$),
+      -- ...and what one lot of a shut row would take and give (1686): the fitting's pace is in the workstation's, its XP goes on here
+      ('hr_trade_quotes_of', 1, $o$             public.hr_trade_row_each(p_user, p_slot, z.kind, z.rung, z.r_level, z.out, z.inputs, z.lv, z.pace, v_w is null)) end$o$,
+       $n$             (select e.j || jsonb_build_object('xp', (e.j->>'xp')::bigint * coalesce((v_w->z.trade->>'xp')::int, 1000) / 1000)
+                from (select public.hr_trade_row_each(p_user, p_slot, z.kind, z.rung, z.r_level, z.out, z.inputs, z.lv, z.pace, v_w is null) as j) e)) end$n$),
       ('hr_trade_order_row', 1, $o$  if p_shut is not null then return p_shut; end if;
 $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `made` counts the success its trade's fitting adds
   if p_shut is not null then return p_shut; end if;
 $n$),
       ('hr_trade_order_row', 1, $o$'made', p_work->'made',$o$, $n$'made', p_work->'made', 'fit', public.hr_work_fit_for(p_work, p_level, r.r_level),$n$),
       ('hr_trade_order_row', 1, $o$(v_max % v_out)::int, v_out, 1000000000000);$o$, $n$(v_max % v_out)::int, v_out, 1000000000000, public.hr_work_fit_yield(p_work, p_level, r.r_level));$n$),
-      ('hr_trade_order_row', 1, $o$v_lot % v_out, v_out, 1000000000000)->'spent_ms'$o$, $n$v_lot % v_out, v_out, 1000000000000, 0)->'spent_ms'$n$),
       -- the start's decision
       ('hr_trade_job_quote', 1, $o$  v_w := public.hr_work_town_of(p_user)->r.trade;
 $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): `fit_yield` and `fit_xp` are what its fitting gives this recipe
@@ -285,7 +294,6 @@ $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): at the success and the XP t
   v_roll := public.hr_trade_order_roll(j.kind, j.rung, j.level, j.pace, j.count, j.tail, j.out, v_ms, j.seed, j.yield_pm);
   v_b := public.hr_trade_order_bound(j.kind, j.rung, j.level, j.pace, j.count, j.tail, j.out, v_ms, j.yield_pm);
 $n$),
-      ('hr_trade_job_close', 1, $o$j.count, j.tail, j.out, 1000000000000);$o$, $n$j.count, j.tail, j.out, 1000000000000, 0);$n$),
       ('hr_trade_job_close', 1, $o$  /* JOB-LANDING: the job's totals are never under$o$,
        $n$  v_roll := v_roll || jsonb_build_object('xp', (v_roll->>'xp')::bigint * j.xp_pm / 1000);
   /* JOB-LANDING: the job's totals are never under$n$),
@@ -299,7 +307,6 @@ $n$),
 $o$, $n$'took', j.took, 'back', jsonb_build_object('storage', v_back))
              || case when j.fit is not null then jsonb_build_object('fit', j.fit) else '{}'::jsonb end
 $n$),
-      ('hr_trade_job_land', 1, $o$j.count, j.tail, j.out, 1000000000000);$o$, $n$j.count, j.tail, j.out, 1000000000000, 0);$n$),
       ('hr_trade_job_land', 2, $o$j.level, false, 0, j.pace,$o$, $n$j.level, false, j.yield_pm, j.pace,$n$),
       ('hr_trade_job_land', 1, $o$  -- WHAT IS NEW SINCE THE LAST LANDING, never under nothing; the row keeps the running totals
 $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): at the success and the XP the job started with
@@ -307,16 +314,10 @@ $o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): at the success and the XP t
   -- WHAT IS NEW SINCE THE LAST LANDING, never under nothing; the row keeps the running totals
 $n$),
       -- the envelope's open job
-      ('hr_trade_jobs_view', 1, $o$v_open.tail, v_open.out, 1000000000000);$o$, $n$v_open.tail, v_open.out, 1000000000000, 0);$n$),
       ('hr_trade_jobs_view', 1, $o$      -- WORK-AMOUNTS (1645-work-amounts.sql): the goods this job was asked for, while lit
 $o$, $n$      -- TOOL-FITTINGS (1693-tool-fittings.sql): the fitting it started with, when it has one
       || case when v_open.fit is not null then jsonb_build_object('fit', v_open.fit) else '{}'::jsonb end
       -- WORK-AMOUNTS (1645-work-amounts.sql): the goods this job was asked for, while lit
-$n$),
-      -- does the open job need another bought block of town work: its length, which no added success changes
-      ('hr_trade_job_wants_block', 1, $o$  v_full := public.hr_trade_order_bound(j.kind, j.rung, j.level, j.pace, j.count, j.tail, j.out, 1000000000000);
-$o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): the bound's last argument, the success added, moves no time
-  v_full := public.hr_trade_order_bound(j.kind, j.rung, j.level, j.pace, j.count, j.tail, j.out, 1000000000000, 0);
 $n$)
     ) x(fn, n, was, now_) where v_sig like 'public.' || x.fn || '(%' loop
       if (length(v_def) - length(replace(v_def, r.was, ''))) <> r.n * length(r.was) then
@@ -361,6 +362,7 @@ declare v_sig text; v_role text;
 begin
   foreach v_sig in array array['public.hr_work_town_of(uuid)', 'public.hr_work_view(uuid)', 'public.hr_work_fit_yield(jsonb,integer,integer)', 'public.hr_work_fit_for(jsonb,integer,integer)', 'public.hr_work_fit_set(integer,text,text)',
                                  'public.hr_trade_order_bound(text,integer,integer,integer,integer,integer,integer,bigint,integer)',
+                                 'public.hr_trade_order_bound(text,integer,integer,integer,integer,integer,integer,bigint)',
                                  'public.hr_trade_order_roll(text,integer,integer,integer,integer,integer,integer,bigint,bigint,integer)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
     foreach v_role in array array['hr_engine', 'hr_tick'] loop
@@ -375,11 +377,11 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
 -- ── §7 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ────────────
--- (a) grants; every body that reads a job's bound or roll was moved to their new last argument; a fitting never adds success past the last failed batch.
+-- (a) grants; every body that rolls a job's goods was moved to the roll's new last argument, and the old roll is gone; a fitting never adds success past the last failed batch.
 -- (b) DARK: the verb is not_open and a job starts as before.
 -- (c) LIT, chosen with none owned: the job is quoted plain. With one in Storage it is quoted faster; its start takes the one, journals it once and sets its
 --     planned time aside; a second start on the time left takes none; the stop hands back exactly what was not worked.
--- (d) KEEN: the settle's XP is the plain XP times 1.2. PRECISE: a new recipe is quoted 100 permille more, and its row holds it; a job that never
+-- (d) KEEN: the settle's XP is the plain XP times 1.2, and so is what a job with no materials says one lot gives, in the same time. PRECISE: a new recipe is quoted 100 permille more, and its row holds it; a job that never
 --     fails starts without it, and none of its time or stock moves.
 -- (e) no fitting again: plain terms. An unknown fitting and an unknown trade are refused.
 do $chk$
@@ -395,8 +397,8 @@ begin
      or has_table_privilege('authenticated', 'public.account_work_fits', 'select') or has_table_privilege('anon', 'public.account_work_fits', 'select') then
     raise exception 'VERIFY(a): a client role holds a wrong grant'; end if;
   for r in select p.oid::regprocedure::text as sig from pg_proc p where p.pronamespace = 'public'::regnamespace
-             and (strpos(p.prosrc, 'hr_trade_order_bound(') > 0 or strpos(p.prosrc, 'hr_trade_order_roll(') > 0) and strpos(p.prosrc, 'TOOL-FITTINGS (1693') = 0 loop
-    raise exception 'VERIFY(a): % still calls the bound or the roll this file replaced', r.sig; end loop;
+             and strpos(p.prosrc, 'hr_trade_order_roll(') > 0 and strpos(p.prosrc, 'TOOL-FITTINGS (1693') = 0 loop
+    raise exception 'VERIFY(a): % still calls the roll this file replaced', r.sig; end loop;
   perform public.hr_assert_grant_hygiene(true);
   for r in select l.lv, (select public.hr_trade_yield_pm(l.lv, 11, false, 0)) as base from generate_series(11, 40) l(lv) loop
     if r.base + public.hr_work_fit_yield('{"yield":100}'::jsonb, r.lv, 11) > greatest(r.base, 1000) then
@@ -483,6 +485,14 @@ begin
      or v_l is distinct from (select a.left_ms from public.account_work_fits a where a.user_id = c_u and a.fit = 'precise') then
     raise exception 'VERIFY(d): Precise was spent on a job that never fails: %, %', q->'work', v - 'envelope'; end if;
   v := public.hr_trade_job_end(0, true, (k || '0008')::uuid);
+
+  delete from public.account_bank b using public.hr_trade_recipes x where b.user_id = c_u and x.recipe = v_t and x.inputs ? b.item_id;
+  v := public.hr_work_fit_set(0, 'smithing', null);
+  p := public.hr_trade_quotes_of(c_u, 0, v_t)->0->'each';
+  v := public.hr_work_fit_set(0, 'smithing', 'keen');
+  q := public.hr_trade_quotes_of(c_u, 0, v_t)->0->'each';
+  if coalesce((p->>'xp')::bigint, 0) < 1 or (q->>'xp')::bigint is distinct from (p->>'xp')::bigint * 1200 / 1000 or q->'ms' is distinct from p->'ms' then
+    raise exception 'VERIFY(d): with Keen a job with no materials says %, without it %', q, p; end if;
 
   -- (e)
   delete from public.hr_rate_counters where user_id = c_u;

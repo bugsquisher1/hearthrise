@@ -1198,7 +1198,7 @@ const MUTANTS = [
   ['jobs: a job names a hero out hunting (AW-J2c)', 'src/shell/job-words.js', 'o !== cs && !(huntOf(o) && !huntOf(o).ended)', 'o !== cs'],
   ['jobs: a job names the first holder, not the fullest (AW-J2c)', 'src/shell/job-words.js', 'b.qty - a.qty || a.slot - b.slot', 'a.slot - b.slot'],
   ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
-  ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'const v = { purse, job, off: list.off, why: startJobBlock(cs),', "const v = { purse, job, off: list.off, why: '',"],
+  ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'purse, job, off: list.off, why: startJobBlock(cs),', "purse, job, off: list.off, why: '',"],
   ['AW-22 a refused read says nothing', 'src/shell/windows/work-jobs.js', "list.off && !list.loading ? offWords(list.why) : ''", "''"],
   ['AW-22 the list is never loading', 'src/shell/windows/work-jobs.js', "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);", "cls(pane.querySelector('.hw-jobs-loading'), 'is-on', false);"],
   ['AW-22 Collect never turns on', 'src/shell/windows/work-jobs.js', "'disabled', !done || sc.pending);", "'disabled', !!job || sc.pending);"],

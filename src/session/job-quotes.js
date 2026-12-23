@@ -14,7 +14,11 @@
 //   askLastJob(account, cs, job, done)       the result of a job the page saw end elsewhere, read once (the alert centre, the away card)
 //   jobListOf(cs)       { loading, off, why, rows, last, stock, use, work }   loading: nothing answered yet and nothing refused. off: the last ask was
 //                       refused or lost (`why`: the server's code, or lost), so every Start is off until the next answer; the list stays
-//     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote }
+//     a row             { id, name, trade, kind, band, face, rLevel, inputs, quote, each }
+//     each              { lot, ms, xp, level, needs, short } on a row that cannot start (an open one's quote or order says it): what the smallest
+//                       amount takes and gives: its work time, its XP, the company's Level in the trade, its materials, and what bag and
+//                       Storage lack of them. A whole batch while the Work switch is off, as its quote counts. Below the job's Level, ms and
+//                       xp are those at the job's Level. null on an open row and from a server without 1686
 //     use               { <item>: n } the company's real use of each good an hour of its hunting, from its last 7 days of hunts
 //                       (1646-kit-real-hours.sql hr_trade_hour_use); {} for a company that has not hunted. Display only (a kit's hours)
 //     quote             { ok: true, count, countCap, fee, made, ruleMs, lenMs, level }, or the refusal { ok: false, error, fee?, need?, needMs?, ... },
@@ -81,12 +85,18 @@ function fitOf(f) {
     What the row says, what the purse is held to, and what hr_trade_job_start compares. Pure. */
 export const startGold = (q) => (q.work ? q.work.gold : q.fee);
 
+/* what one lot of the job takes and gives, whatever shuts it (1686-work-row-each.sql); null on an open row and from an older server */
+function eachOf(e) {
+  if (!isObj(e) || !count(e.lot) || !count(e.ms)) return null;
+  return { lot: e.lot, ms: e.ms, xp: count(e.xp), level: count(e.level), needs: inputsOf(e.needs), short: inputsOf(e.short) };
+}
+
 function rowsOf(list, at) {
   const rows = [];
   for (const r of list) {
     if (!isObj(r) || !id(r.id) || !id(r.face) || !id(r.trade)) continue;
     rows.push({ id: r.id, name: typeof r.name === 'string' ? say(r.name) : r.id, trade: r.trade, kind: id(r.kind), band: count(r.band) ?? 0, face: r.face,
-      rLevel: count(r.r_level) ?? 1, inputs: inputsOf(r.inputs), quote: quoteOf(r.quote, at) });
+      rLevel: count(r.r_level) ?? 1, inputs: inputsOf(r.inputs), quote: quoteOf(r.quote, at), each: eachOf(r.each) });
   }
   return rows;
 }

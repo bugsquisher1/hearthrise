@@ -1,0 +1,26 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/watch-doors.js — THE DOORS OF TWO WATCHES THAT CAN COME LATE (the town's boot path, SITE-10).
+//
+// The shell's watchers call these once an account is made (src/app/boot.js through the game half). Each asks for its body behind one
+// import(), so none of it is on the sign-in or the town stage. A sign-out before it lands mounts nothing.
+//   mountSoundWatch(win, account)   ./sound-watch.js: the sound effects (Settings > Sound), the page's player src/render/sound.js and the
+//                                   hunt's sound rules. Nothing can sound before the player's first gesture, and the watch is in place before
+//                                   the next one; a lost file is silence
+//   mountPicturesBack(doc)          ./pictures-back.js: a picture asked for while the line was down is asked for again. It is in place seconds
+//                                   after the town stands, long before a line drops
+// ════════════════════════════════════════════════════════════════════════
+import { lateImport } from '../utils/late-import.js';
+
+/* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one. At this module's own stamp. */
+const BODY_URL = new URL('./sound-watch.js', import.meta.url).href + new URL(import.meta.url).search;
+const PICTURES_URL = new URL('./pictures-back.js', import.meta.url).href + new URL(import.meta.url).search;
+
+/** @returns {{ destroy(): void }} */
+function behind(url, mount) {
+  let watch = null, gone = false;
+  lateImport(url).then((m) => { if (!gone) watch = mount(m); }, () => {});
+  return { destroy() { gone = true; if (watch) watch.destroy(); } };
+}
+
+export const mountSoundWatch = (win, account) => behind(BODY_URL, (m) => m.mountSoundWatch(win, account));
+export const mountPicturesBack = (doc) => behind(PICTURES_URL, (m) => m.mountPicturesBack(doc));

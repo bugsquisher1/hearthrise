@@ -14,6 +14,8 @@ export const ART = {
   'Os Jardins das Cinzas': 'os',
   'Pedreira da Pedra-sino': 'a',
   'Pouso do Carroceiro': 'o',
+  'Labirinto dos Espinheiros': 'o',
+  'Fundição do Fogo Verde': 'a',
   'Vau do Hask': 'o',
   'Derrubada do Hobb': 'a',
   'Fortaleza do Krell': 'a',

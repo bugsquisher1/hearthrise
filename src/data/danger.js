@@ -340,6 +340,9 @@ export const DANGER_GROUNDS = Object.freeze({
      the C-target cells in grounds/c-targets). The Glade's fresh four holds step 8, so its floor is the scale's first step */
   /* coinPm 9300 by hand (the designer, lane/levels-19-31 2026-12-17): the reason is the pin's "hand" (tests/danger-band-pins.json) */
   mosslight_glade: ground({ refStep: 60, floorStep: 0, topStep: 160, refKillsHead: 140, refHeld: 105, coinPm: 9310, fadeSteps: 18, topLevel: 31, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('mosslight_glade'), entryLevel: 16, refLevel: 23, monsters: 'formula' }),
+  /* QUICKTHORN MAZE (the designer, 2026-12-23): the second choice beside the Glade, 18-27, iron and ladder tier 2 as the Glade. STAGED. A pair with the
+     Glade, not a step past it: its pay is the Glade's at the same Levels, by hand (the pack's header) */
+  quickthorn_maze: ground({ refStep: 165, floorStep: 125, topStep: 285, refHeld: 210, coinPm: 17500, fadeSteps: 18, topLevel: 27, formulaStep: 70, gearLevel: tierLevel(1), ladderTier: 2, traits: traitPool('quickthorn_maze'), entryLevel: 18, refLevel: 22, monsters: 'formula' }),
   /* BELLSTONE CUT (the designer, 2026-12-13; one-hunt-ladder.md section 4): the second iron ground, 24-35, between the Glade and the Warrens.
      Iron (item Level 20, ladder tier 2) as the Glade: steel at 24 could not be worn until 30. Band, kill rate and coin level by
      tools/new-ground.mjs on the Steady four */
@@ -371,12 +374,15 @@ export const DANGER_GROUNDS = Object.freeze({
      top 770 stands.
      coinPm 18300 -> 22500 and fadeSteps 20 -> 32 (2026-12-14): the geared four earned 0.91-0.94x the Muster's gold, now 1.10-1.18x (the mid four
      1.32-1.47x); the steeper fade keeps the Pyre Field paying more past 70 (Level 72: 1.23-1.66x gold, 1.37-1.47x XP; at 71 gold is even) */
-  hobbs_fell: ground({ refStep: 670, floorStep: 625, topStep: 770, refKillsHead: 121, refHeld: 715, coinPm: 22500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
+  hobbs_fell: ground({ refStep: 670, floorStep: 635, topStep: 780, refKillsHead: 121, refHeld: 730, coinPm: 20000, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),
   /* entrySteps 7 (the designer, lane/small-company-pay 2026-12-18): a four moving up from the Cut at 35 lost a quarter of its hour at 36 (XP 1,170 and gold
      1,050 to 930 and 737), and the Cut paid more from 32. Under the Warrens' reference Level (41) each Level adds 7 steps of pay, not 2: at 36 the four's XP an
      hour now rises over the Cut's at 35 and its gold falls 16%, not 29%; from 41 up nothing moves. At 5 the hour still fell 14%; coinPm would have paid the whole
      band over the wage. Pay only: no fight, drop or server ceiling reads it */
   coppercap_warrens: ground({ refStep: 80, floorStep: 25, topStep: 190, refHeld: 140, coinPm: 4150, fadeSteps: 3, topLevel: 50, entrySteps: 7, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('coppercap_warrens'), entryLevel: 32, refLevel: 41, bossXpPm: 8400, restXpPm: 850, monsters: 'formula' }),
+  /* THE GREENFIRE SMELTER (the designer, 2026-12-23): the second choice beside the Warrens, 36-46, steel and ladder tier 3 as the Warrens. STAGED. A pair
+     with the Warrens, not a step past them: its pay is the Warrens' at the same Levels, by hand (the pack's header) */
+  greenfire_smelter: ground({ refStep: 145, floorStep: 130, topStep: 265, refHeld: 205, coinPm: 9000, fadeSteps: 3, topLevel: 46, formulaStep: 70, gearLevel: tierLevel(2), ladderTier: 3, traits: traitPool('greenfire_smelter'), entryLevel: 36, refLevel: 41, monsters: 'formula' }),
   /* THE THIRD BATCH (lane/scale-grounds-2): the Slake on mithril (40, beside the Ford), the Pyre Field on rune (60, beside Muster), Krell's
      Hold on ember (80). The same anchor and the same measuring as the second pair */
   /* the Slake's fadeSteps 3, topLevel 65 (2026-12-22): on the new default bar a lone mage at 85, twenty Levels past it, read 1.01 of the hours table */
@@ -393,7 +399,7 @@ export const DANGER_GROUNDS = Object.freeze({
      so a geared four is not capped at Depth 20 of 20 (it held 131-140 and earned 1.03x the Pyre; now 170-175 and 1.12-1.18x).
      topStep 175 -> 195, refHeld 85 -> 135 (lane/v0313-depth, 2026-12-15): the top and middle are the depth four's
      (DEPTH_FOUR below: BIS at 88 held 192.8, MID at 82 135.9) */
-  the_saltings: ground({ refStep: 90, floorStep: 45, topStep: 195, refKillsHead: 148, refHeld: 135, coinPm: 4400, fadeSteps: 3, topLevel: 88, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
+  the_saltings: ground({ refStep: 90, floorStep: 60, topStep: 205, refKillsHead: 140, refHeld: 145, coinPm: 5200, fadeSteps: 3, topLevel: 88, formulaStep: 70, gearLevel: tierLevel(4), ladderTier: 5, traits: traitPool('the_saltings'), entryLevel: 77, refLevel: 82, monsters: 'formula' }),
   /* refKillsHead 140 as measured (the designer, 2026-12-14, lane/v0312-grounds-design): the Saltings' lane cooled it to 148 (the Pyre read 1.19x
      the hours table at 77 and 1.30x at 70, so a next ground 1.10x over it could not stay inside C7's 1.2). That cut is the Saltings' and
      rides its opening (OPENING_MOVES below): a staged ground takes no pay from a ground players hunt */
@@ -426,9 +432,9 @@ export const DANGER_GROUNDS = Object.freeze({
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */
-  carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 250, refKillsHead: 140, refHeld: 205, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
-  ox_road: ground({ refStep: 100, floorStep: 0, topStep: 205, refKillsHead: 125, refHeld: 120, coinPm: 2400, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
-  wyvern_roost: ground({ refStep: 110, floorStep: 0, topStep: 220, refKillsHead: 140, refHeld: 125, coinPm: 2100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
+  carters_rest: ground({ refStep: 155, floorStep: 25, topStep: 250, refKillsHead: 122, refHeld: 205, coinPm: 4120, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),
+  ox_road: ground({ refStep: 80, floorStep: 0, topStep: 200, refKillsHead: 121, refHeld: 120, coinPm: 2990, fadeSteps: 3, topLevel: 130, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('ox_road'), entryLevel: 112, refLevel: 120, monsters: 'formula' }),
+  wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 134, refHeld: 100, coinPm: 3100, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
   /* SALLOW MOSS (the designer, 2026-12-15): the second Dawnsteel ground, 118-127, between the Ox Road and Wyvern Roost. Band, kill rate and
      coin level by tools/new-ground.mjs on the Steady four */
   sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 125, refHeld: 145, coinPm: 3700, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),
@@ -437,11 +443,13 @@ export const DANGER_GROUNDS = Object.freeze({
   cobalt_delvings: ground({ refStep: 130, floorStep: 85, topStep: 240, refKillsHead: 125, refHeld: 170, coinPm: 3260, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),
   /* THE CHARWOOD (the designer, 2026-12-15): the Delvings' First Flame partner at the same Levels, so it starts on their row; measured at staged.
      coinPm 2300 -> 2000, floorStep 20 -> 15, topStep 145 -> 150 (tools/new-ground.mjs, 2026-12-22): on the default bar and styles a four fights
-     here at 50 to 66, where the old defaults held 12 to 42, and its hour pays 1.015 of the wage at 2000 */
-  charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 125, refHeld: 65, coinPm: 2000, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),
+     here at 50 to 66, where the old defaults held 12 to 42, and its hour pays 1.015 of the wage at 2000. refKillsHead 125 -> 137 (12-targets
+     section 42, 2026-12-23): ranged heroes keep out of the ring, C7's hammer four holds 88 where it held 38, 1.26 and 1.29 -> 1.15 and 1.18 */
+  charwood: ground({ refStep: 50, floorStep: 15, topStep: 150, refKillsHead: 137, refHeld: 65, coinPm: 2000, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('charwood'), entryLevel: 136, refLevel: 142, bossXpPm: 7400, restXpPm: 890, monsters: 'formula' }),
   /* the Flooded Wing opens first (12-targets 8.4): Levels 150-170, reference 160, cut by new-ground.mjs on Cobalt / Wolfram kits (lane/scale-grounds-sweep) */
   /* refKillsHead 133 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay */
-  catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 133, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
+  /* refKillsHead 133 -> 138 (12-targets section 42, 2026-12-23): C7 0.97 and 1.22 -> 0.94 and 1.17 */
+  catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 555, refKillsHead: 138, refHeld: 515, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),
   /* GALLOWGATE (the designer, 2026-12-15): the second wolfram ground, 157-168, between the Flooded Wing and the Bone Wing. Wolfram (item
      Level 160) as the wings. Band, kill rate and coin level by tools/new-ground.mjs on the Steady four */
   gallowgate: ground({ refStep: 90, floorStep: 40, topStep: 160, refKillsHead: 142, refHeld: 105, coinPm: 2870, fadeSteps: 20, topLevel: 168, formulaStep: 70, gearLevel: tierLevel(8), ladderTier: 9, traits: traitPool('gallowgate'), entryLevel: 157, refLevel: 162, monsters: 'formula' }),

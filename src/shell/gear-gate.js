@@ -23,6 +23,7 @@ import { armourWeights } from '../core/vitals.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { skillsOf, equipmentOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
+import { wornPiecesOf } from '../session/piece-sections.js';
 import { huntEquipOf } from '../session/hunt-equip-sections.js';
 import { REFUSAL_VERB_WORDS, REFUSAL_WORDS } from '../data/refusal-words.js';
 import { t, hasText } from '../render/player-text.js';
@@ -66,6 +67,8 @@ export function huntBase(cs) {
 
 /** The slots whose piece is still on its way. */
 export const huntPendingSlots = (cs) => huntEquipOf(cs).map((p) => p.slot);
+/** The slots a Trait piece is worn in: a plain item of the same base is a change there (1716-plain-over-rare.sql). */
+export const huntPieceSlots = (cs) => Object.keys(wornPiecesOf(cs));
 
 /** The press's delta in a hunt: `id` into `slot` with the off-hand off beside a two-handed weapon (bag-model.js equipOps, no ammo: the ammo
     slot stays as it is in a hunt), or `{ slot: null }` to take it off. `piece`: the id of the account's Trait piece whose base `id` is: its op
@@ -83,10 +86,10 @@ const itemIn = (v) => (v && typeof v === 'object' ? v.base : v);
 
 /**
  * THE HUNT'S RULES (1175-hunt-equip.sql hr_hunt_equip, Tyler 2026-12-06), PURE: the server's refusal of putting `ops` ({ slot: id | { piece, base } | null })
- * on over `base` (huntBase), in its order, as { error, ... }, or null when it would go on. `pending`: the slots still on their way. The
- * server re-checks every one (and the Level, which needOf words); this only keeps the screen from offering what it refuses.
+ * on over `base` (huntBase), in its order, as { error, ... }, or null when it would go on. `pending`: the slots still on their way.
+ * `pieces`: the slots a Trait piece is worn in. The server re-checks every one (and the Level, which needOf words); this only keeps the screen from offering what it refuses.
  */
-export function huntSwapRefusal(base, ops, pending = [], items = ITEMS) {
+export function huntSwapRefusal(base, ops, pending = [], pieces = [], items = ITEMS) {
   const b = base || {}, o = ops || {};
   const eff = {};
   for (const k of Object.keys(o).sort()) {
@@ -101,7 +104,7 @@ export function huntSwapRefusal(base, ops, pending = [], items = ITEMS) {
     }
     const it = items[id];
     if (!it || !expandItemSlot(it.slot).includes(k)) return { error: 'wrong_slot', item_id: id, equip_slot: k };
-    if (b[k] !== id || id !== o[k]) eff[k] = id;   // a Rare over its own plain base is a change: its Traits
+    if (b[k] !== id || id !== o[k] || pieces.includes(k)) eff[k] = id;   // a Rare over its own plain base is a change (its Traits), and the plain one over the Rare
   }
   if (!Object.keys(eff).length) return { error: 'no_change' };
   const after = Object.assign({}, b);
@@ -139,17 +142,17 @@ export function huntWearWhy(cs, slot, id, piece) {
   const base = huntBase(cs);
   const k = slot || (id ? equipSlotFor(id, base) : null);
   if (!k) return '';
-  return huntSwapWords(huntSwapRefusal(base, huntOps(k, id, base, piece), huntPendingSlots(cs)));
+  return huntSwapWords(huntSwapRefusal(base, huntOps(k, id, base, piece), huntPendingSlots(cs), huntPieceSlots(cs)));
 }
 
 /** "Equip upgrades" in a hunt: the plan (upgrade-plan.js) cut to what the hunt's rules let on, each op kept only beside the ones kept before
     it; the plan whole outside a hunt. A free Rare is an op like any other here ({ piece, base }): one hr_hunt_equip puts the plan on. */
 export function huntPlan(cs, plan) {
   if (!plan || !huntGear(cs)) return plan;
-  const base = huntBase(cs), pending = huntPendingSlots(cs), ops = {};
+  const base = huntBase(cs), pending = huntPendingSlots(cs), pieces = huntPieceSlots(cs), ops = {};
   const rares = (plan.picks || []).filter((p) => p.piece).map((p) => [p.slot, { piece: p.piece, base: p.id }]);
   for (const [k, op] of Object.entries(plan.ops || {}).concat(rares)) {
-    if (!huntSwapRefusal(base, Object.assign({}, ops, { [k]: op }), pending)) ops[k] = op;
+    if (!huntSwapRefusal(base, Object.assign({}, ops, { [k]: op }), pending, pieces)) ops[k] = op;
   }
   return Object.assign({}, plan, { ops, picks: plan.picks.filter((p) => (p.piece ? !!ops[p.slot] && ops[p.slot].piece === p.piece : ops[p.slot] === p.id)), wear: [] });
 }

@@ -66,12 +66,11 @@ for (const c of ['hearth','dual_axe','shield','restoration','ranged']) {
   const ns=T.TALENT_NODES.filter(n=>n.country===c);
   countries[c]={ roads:T.COUNTRY_ROADS[c], nodeCounts:ns.reduce((a,n)=>(a[n.kind]=(a[n.kind]||0)+1,a),{}), milestoneNodes:ns.filter(n=>n.kind!=='rank'&&n.kind!=='open').map(nodeOut) };
 }
-const borders=T.TALENT_NODES.filter(n=>n.countries).map(n=>({ countries:n.countries, ...nodeOut(n) }));
-const talents={ source:'src/data/talents.js', rules:{ pointFrom:T.TALENT_RULES.pointFrom, onePointPerLevelFrom:2, vowSlotsAtLevels:T.TALENT_RULES.vowSlots, maxBorrowed:T.TALENT_RULES.maxBorrowed, optionsPerCrossroads:T.TALENT_RULES.options, fullBuildLevel:200 },
+const talents={ source:'src/data/talents.js', rules:{ pointFrom:T.TALENT_RULES.pointFrom, onePointPerLevelFrom:2, vowSlotsAtLevels:T.TALENT_RULES.vowSlots, optionsPerCrossroads:T.TALENT_RULES.options, fullBuildLevel:200 },
   roadShape:'Each move road: 3 rank stones, Crossroads I (pick 1 of 3), waystone off the road, 2 rank stones, Crossroads II (pick 1 of 3), waystone, then the open road (+1 rank a point). The country\'s next road leaves the previous road\'s Crossroads I.',
   totals:T.TALENT_NODES.reduce((a,n)=>(a[n.kind]=(a[n.kind]||0)+1,a),{}), totalNodes:T.TALENT_NODES.length,
   noMilestoneAbilities:'NODE_KINDS lists "final" and "milepost" but no node uses them. There are no milestone abilities in the data today. A milestone node in a prototype is an invented mechanic.',
-  countries, borders, havoraCrossing:nodeOut(T.TALENT_NODES.find(n=>n.kind==='crossing')),
+  countries,
   playerControls:'Character window Talents tab: "Auto-pick recommended route" or "Plan a route", Save route. Talents window (map): Take, Plan route, Spend on plan, Clear plan, Auto-pick toggle, Find talent, zoom Country/Road/Node, Recenter. Share plan window: code copy/paste. Reset: src/data/talent-reset.js.' };
 
 const faces=TR.jobFaces();

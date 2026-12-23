@@ -1,28 +1,31 @@
 
-V1 on wyvern_roost (4 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
-levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
+V1 on wyvern_roost (4 seeds x 12 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false,"lastPm":70,"findPm":1250,"foeBlowPm":1150}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady       194.5 +- 2.8     -0.3  63.7  93.9   10.7    0.8     0.8     60.7      0     0  0 (0/0/0)                       6  {"hold":1912,"climb":480,"fall":33}
+base:steady       160.7 +- 2.9      7.3  59.2  85.8     14    1.5     0.6     62.6      0     0  0 (0/0/0)                       8  {"hold":2259,"climb":674,"fall":66}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady        1.46x  sd 0  n 4  window 6 h  seeds 1.46 1.46 1.45 1.46
+  base:steady       1.4042x  sd 0.0151  n 4  window 8 h  seeds 1.4007 1.4138 1.4179 1.3845
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L150  coin 17910 +- 21  income 27060 +- 372  store 12279  kit share 0.45 (meal 159, drink 4379, charge 3664, shot 4077)  loot by band: common 907, uncommon 515, scarce 0, other 7728  n 4
+  base:steady       L150  coin 15088 +- 209  income 25530 +- 658  store 7095  kit share 0.28 (meal 76, drink 2799, charge 1838, shot 2383)  loot by band: common 1271, uncommon 703, scarce 0, other 8469  n 4
 
 power moves (paired seeds): the held step at the changed power minus at base
 
 the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.755  bow 0.16  mage 0.001  healer 0.084
+  base:steady       hammer 0.667  bow 0.108  mage 0.049  healer 0.175
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 48.37 land 59.68% hit 95.21 (5087.75/h) | bow dps 47.47 land 85.93% hit 53.25 (1925.5/h) | mage dps 73.1 land 81.08% hit 25.08 (24.25/h) | healer dps 34.69 land 85.82% hit 50.12 (1075.75/h)
-                    wyvern_fledgling(swarm) 248.7/h 31.1 s 1437 | ledge_wyvern(shooter) 89.5/h 34.2 s 1224 | crag_wyvern(caster) 69.3/h 27.7 s 683 | bull_wyvern(brute) 59.8/h 39.1 s 1992 | brood_wyvern(brute) 9.9/h 17.3 s 833
-                    broke off by: fall:wyvern_fledgling@0 22, fall:bull_wyvern@0 6, fall:brood_wyvern@0 4, fall:ledge_wyvern@2 1
+  base:steady       hammer dps 42.41 land 59.55% hit 92.98 (4437.75/h) | bow dps 46.57 land 85.8% hit 37.67 (1780/h) | mage dps 65.43 land 79.57% hit 46.23 (656.25/h) | healer dps 31.64 land 85.78% hit 52.19 (2076.75/h)
+                    wyvern_fledgling(swarm) 254.2/h 25.8 s 1183 | crag_wyvern(caster) 71/h 32.3 s 1100 | ledge_wyvern(shooter) 91.5/h 43 s 1395 | bull_wyvern(brute) 61.1/h 33.3 s 1699 | brood_wyvern(brute) 10.2/h 16.8 s 806
+                    broke off by: fall:wyvern_fledgling@0 50, fall:bull_wyvern@0 11, fall:brood_wyvern@0 5
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       hammer dealt {"swarm":523,"brute":182,"shooter":160,"caster":136} taken {"none":1000,"ember":0} | bow dealt {"swarm":390,"shooter":264,"caster":215,"brute":132} taken {"none":1000} | mage dealt {"swarm":414,"shooter":240,"caster":184,"brute":162} taken {"none":1000} | healer dealt {"swarm":407,"shooter":249,"brute":176,"caster":169} taken {"none":1000,"ember":0}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 160 (depth 20)  free 77  spell 915  food 9  taken 25.39 pm/s
+  base:steady       abs 147.6 (depth 14)  free 88  spell 905  food 7  taken 24.47 pm/s
 
-wall 55 s
+wall 380 s

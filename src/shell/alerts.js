@@ -53,6 +53,7 @@
 // intent (CharacterSession.restartHunt) like every other.
 // ════════════════════════════════════════════════════════════════════════
 import { ALERT_INDEX } from '../data/alerts.js';
+import { SOUND_CUE } from '../data/sound-switches.js';
 import { alertsResidueOf as residueOf, alertShown } from './alert-prefs.js';
 export { alertShown, setAlertShown } from './alert-prefs.js';
 import { t } from '../render/player-text.js';
@@ -124,7 +125,7 @@ function huntGearOf(cs) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, killer) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null, gold?: number, cache?: boolean, fold?: string, foldText?: string, main?: boolean, held?: boolean, action?: string, button?: string, go?: number}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: t('shell.invites_to_their_party', { from: i.from, name: who(cs) }) }));
@@ -139,7 +140,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   }
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
-    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold,
+    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold, cache: !!p.cache,
       text: t(p.cache ? 'shell.tamsin_paid_cache_for' : 'shell.tamsin_paid_and_for', { name: who(cs), gold: gold(p.gold), p: pickWords(p, itemNameFor),
         cache: pickWords({ kind: 'piece', item: p.cache }, itemNameFor), label: (tallyTask(p.task) || { label: t('shell.a_tally') }).label }) });
   }
@@ -321,6 +322,7 @@ export function createAlertCenter(account, opts) {
       share: kind.share || null, glyph: kind.glyph, pending: false, msg: '', born: sinceLoad() }, c));
     if (c.kind === 'away' && c.session) track('away_recap_shown', { slot: cs.slot, minutes: c.minutes, still_hunting: !c.ended, levels: c.levels }, c.id);
     if (alerts.length > 32) alerts.length = 32;
+    if (c.cue && globalThis.dispatchEvent) globalThis.dispatchEvent(new CustomEvent(SOUND_CUE, { detail: { find: c.cue } }));   // a big find's chime (piece-words.js `cue`; sound-watch.js plays it)
     const fadeMs = kind.fadeMs;
     if (fadeMs) {
       const key = alerts[0].key;

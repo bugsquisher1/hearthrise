@@ -104,8 +104,8 @@ function madeSet() {
 
 /* What every new hero starts with (src/data/start-kit.js, the source of the server's hr_start_inventory): the Weighhouse won't list it. */
 const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQUIPMENT)]);
-/** Is this in the starting kit? */
 export const isStartKit = (id) => KIT.has(id);
+export const soldByHand = (id) => { const it = ITEMS[id] || {}; return !!(it.towerKey || it.catacombTier || it.event); };   // a Hearth Chest find (Tower weapon, Catacombs armor) or a world boss's: no bulk sale takes it
 
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
    room: homestead-tiers.js), and the storage chests. */
@@ -322,7 +322,7 @@ export const upgradeWanted = (up) => new Set([...((up && up.picks) || []).filter
 
 /**
  * GEAR THE HERO HAS OUTGROWN, of any weight or weapon family: never what Equip upgrades would put on (`o.wanted`: upgradeWanted), an empty slot's
- * piece, a higher tier than the piece worn in that slot, the start kit, or a stack the player gave a plan to Keep or
+ * piece, a higher tier than the piece worn in that slot, the start kit, a chest's find (soldByHand), or a stack the player gave a plan to Keep or
  * Deposit. `o.isRare` leaves Rares out too (Sell spare gear: never sold unasked, Tyler 2026-10-14); the bag's "Select outgrown" keeps them in, since
  * the player sees the selection and confirms it (audit F18, 2026-11-15: 41 of 145 outgrown stacks were Rares, a press each). What is worn is not in the
  * bag (the server's inventory). `worn`: equipmentOf. Ids, in the bag's order. Pure.
@@ -331,7 +331,7 @@ export function outgrownIds(items, worn, rules, o) {
   const wanted = (o && o.wanted) || new Set();
   const rare = (o && o.isRare) || (() => false);
   const plans = rules ? rules.loot : {};
-  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
+  return (items || []).filter((r) => kindOf(r.id) === 'gear' && !isStartKit(r.id) && !soldByHand(r.id) && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)
     && plans[r.id] !== 'keep' && plans[r.id] !== 'deposit').map((r) => r.id);
 }
 
@@ -408,13 +408,13 @@ export function bagValue(items, bids) {
   return { total, unpriced };
 }
 
-/* Stat keys in reading order, with their words; `pct` values are fractions. The three damage numbers say where they count: on the open
+/* Stat keys in reading order, with their words; `pct` values are fractions, `more` and `cut` permille. The three damage numbers say where they count: on the open
    grounds a weapon's blow comes from its item Level alone (src/core/hunt/amount.js; systems audit 2026-12-22, tests/item-truth.mjs). */
 const STATS = Object.freeze([
   ['atkB', t('shell.melee_accuracy')], ['strB', t('shell.melee_damage')], ['defB', t('shell.defense')],
   ['rangeAtkB', t('shell.ranged_accuracy')], ['rangeStrB', t('shell.ranged_damage')],
   ['magicAtkB', t('shell.magic_accuracy')], ['magicStrB', t('shell.magic_damage')],
-  ['critB', t('shell.critical_chance'), 'pct'], ['steadyPm', t('shell.damage_taken'), 'cut'],
+  ['critB', t('shell.critical_chance'), 'pct'], ['mightPm', t('shell.damage_healing'), 'more'], ['steadyPm', t('shell.damage_taken'), 'cut'],
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's) */
   ['meleePlus', t('bag.stat_melee_plus')], ['rangedPlus', t('bag.stat_ranged_plus')], ['magicPlus', t('bag.stat_magic_plus')], ['defensePlus', t('bag.stat_defense_plus')],
 ]);
@@ -449,7 +449,7 @@ export function statLines(id) {
   for (const [k, label, kind] of STATS) {
     const v = statValue(it, k);
     if (!v) continue;
-    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : v) });
+    out.push({ key: k, label: statLabel(it, k, label), value: v, text: kind === 'cut' ? '−' + cutWords(v) : (v > 0 ? '+' : '') + (kind === 'pct' ? pctWords(v) : kind === 'more' ? cutWords(v) : v) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const v = resistValue(it, k);
@@ -478,7 +478,7 @@ export function compare(id, worn, hero) {
     }
     const d = statValue(a, k) - statValue(b, k);
     if (Math.abs(d) < 1e-9) continue;
-    out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : Math.abs(d)) });
+    out.push({ label: statLabel(a || b, k, label), delta: d, text: kind === 'cut' ? (d > 0 ? '−' : '+') + cutWords(d) : (d > 0 ? '+' : '−') + (kind === 'pct' ? pctWords(Math.abs(d)) : kind === 'more' ? cutWords(Math.abs(d)) : Math.abs(d)) });
   }
   for (const k of HERO_RESIST_KEYS) {
     const d = resistValue(a, k) - resistValue(b, k);

@@ -33,7 +33,7 @@ Written 2026-11-22 from the data in `src/data/`, the redesign in `docs/design/re
 | 12 | [Factions, clans and social](12-factions-clans-social.md) | Town, chat, friends, clans, the castle, factions, ladders, titles, events |
 | 13 | [Housing, the farm and everything else](13-housing-farm-and-more.md) | Your house, rooms, storage, the farm, outfits, mounts, settings |
 | 14 | [Premium and Crowns](14-premium-and-crowns.md) | As designed. **Outside v0.3.0** |
-| 15 | [Reference tables](15-reference-tables.md) | Every ground, monster, tier, move, rune, Trait, Signature, vow, border and crossroads |
+| 15 | [Reference tables](15-reference-tables.md) | Every ground, monster, tier, move, rune, Trait, Signature, vow and crossroads |
 
 ---
 
@@ -82,7 +82,7 @@ Written 2026-11-22 from the data in `src/data/`, the redesign in `docs/design/re
 | Company trades and the work day | Yes | Built, staged |
 | Kit trades (Cooking, Smithing, Woodcrafting, Runecutting, Artificing) | Yes | Designed |
 | The first-hour rewrite | Yes | Recruits built. The rest designed |
-| Very Rare (two Traits) | Next patch | |
+| Very Rare (two Traits) | v0.3.40 | On every ground from Level 1 (12-targets 8.14) |
 | The support (wraps) | Maybe 0.3, may slip to 0.3.1 | Hidden |
 | Market, hire board, clans' XP room, castle, arenas, factions, world boss | Later | Designed, power set aside |
 | Alchemy, draughts, crafted Trait jewelry, Masteries, tool wear | Later | Designed |

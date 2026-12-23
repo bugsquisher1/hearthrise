@@ -1,6 +1,6 @@
 # 15. Reference tables
 
-Every ground and monster, every tier, move, rune, Trait, Signature, vow and border, plus the named pieces from chests. Each table says whether it's in 0.3.
+Every ground and monster, every tier, move, rune, Trait, Signature and vow, plus the named pieces from chests. Each table says whether it's in 0.3.
 
 ---
 
@@ -284,14 +284,14 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 5 | Snuffed | Weapon | Party: +N% damage vs chilled targets | Catacombs, Bone Wing | Melee | Later |
 | 6 | Last File | Shield | −N% damage taken below 70% health | Muster Barrows | Tank | Yes |
 | 7 | Bailey Stand | Shield | −N% damage taken vs bosses | Krell's Hold | Tank | Yes |
-| 8 | Barred Door | Shield | −N% damage taken while 2+ party members are below 70% health | Carter's Rest | Tank | Later |
+| 8 | Barred Door | Shield | −N% damage taken while 2+ party members are below 80% health | Carter's Rest | Tank | Later |
 | 9 | Tarred Through | Body | −N% damage taken while an enemy is casting | Krell's Hold | Tank | Yes |
 | 10 | First Rank | Body | −N% damage taken above 90% health | Muster Barrows | Tank | Yes |
 | 11 | Pyre Tender | Body | +N% healing while 2+ party members are below 50% health | Pyre Field | Healer | Yes |
 | 12 | Empty Wagon | Legs | +N% healing below 30% mana | The Ox Road | Healer | Later |
 | 13 | Slack Water | Legs | +N% damage while the party is above 90% health | Catacombs, Flooded Wing | Ranger | Later |
 | 14 | Goaded | Legs | +N% damage while 2+ party members are below 70% health | The Ox Road | Melee | Later |
-| 15 | Keeper's Carry | Helmet | +N% healing on targets below 50% health | Catacombs, Bone Wing | Healer | Later |
+| 15 | Keeper's Carry | Helmet | +N% healing on targets below 65% health | Catacombs, Bone Wing | Healer | Later |
 | 16 | Full Wick | Helmet | +N% spell damage above 80% mana | Catacombs, Bone Wing | Mage | Later |
 | 17 | Pauper's Share | Helmet | −N% damage taken while your healer is below 30% mana | Catacombs, Bone Wing | Tank | Later |
 | 18 | Floodmark | Boots | −N% damage taken while an enemy is casting on you | Catacombs, Flooded Wing | Ranger | Later |
@@ -309,13 +309,13 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 30 | Lime Pit | Necklace | +N% damage vs poisoned targets | Catacombs, Flooded Wing | Mage | Later |
 | 31 | Dunn's Warning | Necklace | +N% healing while an enemy is casting | Catacombs, Bone Wing | Healer | Later |
 | 32 | Early Start | Necklace | +N% damage above 90% health | The Ox Road | Melee | Later |
-| 33 | Banded Oath | Ring | Party: −N% damage taken while 2+ party members are below 50% health | Muster Barrows | Tank | Yes |
-| 34 | Lookout's Promise | Ring | +N% damage while your tank is below 50% health | Krell's Hold | Ranger | Yes |
+| 33 | Banded Oath | Ring | Party: −N% damage taken while any party member is below 70% health | Muster Barrows | Tank | Yes |
+| 34 | Lookout's Promise | Ring | +N% damage while your tank is below 70% health | Krell's Hold | Ranger | Yes |
 | 35 | Full Cellar | Ring | +N% healing above 80% mana | Carter's Rest | Healer | Later |
 | 36 | Bottom of the Quiver | Ring | +N% ranged damage with 50 or fewer arrows left, if you started the hunt with 100+ | Wyvern Roost | Ranger | Later |
 | 37 | Hask's Bargain | Ring | +N% damage above 90% health, but +N% damage taken | Muster Barrows | Melee | Yes |
 | 38 | Stair Bearer | Earrings | +N% healing on your tank below 50% health | Catacombs, Bone Wing | Healer | Later |
-| 39 | Bolting Team | Earrings | +N% damage while the party is below 50% health | The Ox Road | Melee | Later |
+| 39 | Bolting Team | Earrings | +N% damage while the party is below 85% health | The Ox Road | Melee | Later |
 | 40 | Sour Vault | Earrings | −N% damage taken from poisoned enemies | Catacombs, Flooded Wing | Tank | Later |
 
 ## 15.7 Signatures
@@ -416,25 +416,8 @@ Every vow also reads "Requires Level 30" and its weapon. Gain on its condition, 
 Cold Focus and Fire Focus can't both be held.
 
 ## 15.9 Borders
-**[New in 0.3]**
 
-Each border has a town (pick 1 borrowed move), a hybrid crossroads (pick 1 of 3) and a hybrid vow. Every hybrid vow needs a crossroads in both countries.
-
-| Border | Town choices | Hybrid crossroads | Hybrid vow |
-|---|---|---|---|
-| Club · Dual Axe | Rend or Stagger with any weapon | Crushing Cuts, Torn Armor, Heavy Bleed | Butcher: Bleed kills make Stagger ready · +10% Rend mana |
-| Dual Axe · Ranged | Rend or Raking Shot | Barbed Arrows, Marked Wounds, Open Shot | Blood Trail: ranged attacks add 1 Bleed · −3% ranged damage |
-| Ranged · Destruction | Hunter's Mark or Frost Lance | Frost Arrows, Spell Mark, Mana Arrows | Spellbow: ranged attacks deal frost damage · +3 mana per attack |
-| Destruction · Shield | Hoarfrost or Challenge | Cold Shoulder, Frost Shelter, Rime Plate | Winter Guard: Chilled enemies deal 6% less to allies within 3 tiles · −3% damage dealt |
-| Shield · Restoration | Greater Mend or Shelter | Healing Shelter, Guarded Mend, Taunting Guard | Shield Priest: Challenge heals you 3% max health · −3% healing on others |
-| Restoration · Sword | Circle of Renewal or Flame Strike | Mending Strike, Mana Strike, Second Strike | Mending Blade: 10% of melee damage heals the lowest ally · −3% spell healing |
-| Sword · Club | Flame Strike or Stagger | Tempered Strikes, Swinging Weight, Iron Rhythm | Smith's Arm: Stagger ends a wind-up, next Power Strike +40% · Power Strike +2 s cooldown |
-| Destruction · Restoration | Frost Lance or Greater Mend | Cold Mercy, Sick Fire, Still Water | Hedge Healer: a wand uses a borrowed Greater Mend at full power · −3% spell damage |
-| Sword · Shield | Turning Blow or Challenge | Guard Cut, Pressing Guard, Second Front | Off Tank: sword alone, taunted enemy deals 6% less to you · −3% damage dealt |
-| Hearth · Shield (later) | Challenge or Coal Hands | Held and Broken, Stone at Hand, Two Walls | Hearth Guard: wraps use a borrowed Challenge at full hold · −20% aura |
-| Hearth · Restoration (later) | Protective Ward or Warm Stone | Warm Mending, Weak Twice, Spring Fire | Wound Dresser: wraps use a borrowed Greater Mend at full power · −20% aura |
-
-Every other pair (Ranged with Restoration, Shield, Sword or Club, Destruction with Sword, Club or Dual Axe, Restoration with Club or Dual Axe, Shield with Club or Dual Axe, Sword with Dual Axe) is only reachable through the Havora crossing.
+Cut on 2026-12-23. No weapon uses another weapon's moves, so the nine borders and the Havora crossing are gone.
 
 ## 15.10 Crossroads, as drafted
 **[New in 0.3]**

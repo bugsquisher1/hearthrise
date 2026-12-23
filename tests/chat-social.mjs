@@ -72,6 +72,9 @@
 //         next read (hr_chat_row renders it), its menu target too
 //   CW-11 [page] THE COMBAT TAB'S LINES COME FIRST: at the window's default size and on a phone the log has
 //         room for 4 lines, a miss wears no cost color, its filters are folded and say what is off
+//   WH-5  WHO WROTE WHILE THE PLAYER WAS AWAY FOR DAYS (1797-private-messages-kept.sql): each waiting player's tab stays with its unread mark,
+//         however many; a private line of an earlier day says which; a conversation's rest comes a page at a time, never before it is opened
+//   WH-6  [page] ...eight of them all inside the window; an opened one scrolled to its top takes the page before, the line read staying put
 //   ON-1  PLAYERS ONLINE (tracker r16; Tyler 2026-11-18; OP-1, 12-targets 20): the players, their heroes and the seven lines by
 //         activity come with hr_social_poll's answer (online_players, online, online_by), ONE request a poll naming the account's
 //         open character slots, replaced together by each answer; a refused, malformed or contradictory answer (lines that are not
@@ -178,11 +181,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
     'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
-    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero };
+    'src/shell/windows/clan.js', 'src/shell/windows/chat.js', 'src/shell/launcher.js', 'src/session/clan-intents.js', 'src/app/channel-for.js', 'src/session/character-session.js', 'src/social/chat-store.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, chatWin, bar, clanAsk, topic, hero, chatStore };
 }
 
 /* ── PURE ── */
@@ -350,6 +353,15 @@ async function pureRules(M) {
     social.chat.party = null;
     walk.push(M.chatWin.openTabOf(tabs(false), social, 'party'));
     if (walk.join() !== 'global,party,global,global') fail('CW-PARTY Chat opens alone, in a new party, after Global was picked, out again on ' + walk.join());
+    /* a party of the account's own heroes is nobody to talk to: Global, until a friend sits in it (played on v0.3.40, 2026-12-23) */
+    const own = { chat: { party: 'party:aaaaaaaa-0000-4000-8000-000000000002', alone: true }, chatTab: null }, first = M.chatWin.openTabOf(tabs(true), own, null);
+    own.chatTab = first; own.chat.alone = false;
+    const joined = M.chatWin.openTabOf(tabs(true), own, first);
+    if (first + ',' + joined !== 'global,party') fail('CW-PARTY with the account\'s own heroes alone, then with a friend, Chat opens on ' + first + ',' + joined);
+    const uid = 'aaaaaaaa-0000-4000-8000-0000000000e1', ids = (a) => ({ read: (k) => (k === 'party_people' ? a.map((user, seat) => ({ seat, user, slot: seat, name: 'N' + seat })) : undefined) });
+    const alone = (a) => Object.getOwnPropertyDescriptor(M.chatStore.ChatStore.prototype, 'alone').get.call({ _account: { userId: uid }, character: () => ids(a) });
+    const read = [alone([uid, uid]), alone([uid, 'aaaaaaaa-0000-4000-8000-0000000000e2']), alone([])];
+    if (read.join() !== 'true,false,false') fail('CW-PARTY own heroes alone, with a friend, nobody sent: alone reads ' + read.join());
   }
   // CW-8d, the rule itself: the window manager's calls in, its closes and opens out
   {
@@ -730,8 +742,8 @@ async function pureRules(M) {
     const late = await sign([hero(0)], [FIRST]);
     late.open(hero(1, { [OTHER]: Date.parse(at(1)) }));
     if (late.unread() || late.shown()) fail('WR-1 a hero opened later with a newer mark left the whisper unread');
-    const kept = M.res.sanitizeResidueField('whisperRead', Object.assign({ nope: 5, [OTHER]: 7 }, Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0'), 100 + i]))));
-    if (Object.keys(kept).length !== 32 || kept.nope || kept[OTHER]) fail('WR-1 the saved marks are not bounded to the newest 32 players: ' + Object.keys(kept).length);
+    const kept = M.res.sanitizeResidueField('whisperRead', Object.assign({ nope: 5, [OTHER]: 7 }, Object.fromEntries(Array.from({ length: 80 }, (_, i) => ['aaaaaaaa-0000-4000-8000-' + String(i).padStart(12, '0'), 100 + i]))));
+    if (Object.keys(kept).length !== 64 || kept.nope || kept[OTHER]) fail('WR-1 the saved marks are not bounded to the newest 64 players: ' + Object.keys(kept).length);
     /* READ IN ONE TAB, READ IN THE LOGIN'S OTHERS (QA pass 11: a second tab kept its dot and its alert until it reloaded): the reading tab tells the
        bus once; the other's line goes, its saved mark is the same, a whisper the mark covers that arrives after the news opens nothing, and a forged shape does nothing */
     const told = [], t1 = await sign([hero(0)], [FIRST]), t2 = await sign([hero(0)], [FIRST]);
@@ -852,6 +864,41 @@ async function pureRules(M) {
     const soon = await look(); at += 61000; const later = await look(), again = await look();
     if (phone.said() !== '12' || soon !== 1 || later !== 2 || again !== 2) fail('WH-4 a conversation brought on screen on another device holds ' + phone.said() + ', reads ' + [soon, later, again].join() + ', want 12 and 1,2,2');
     for (const s of screens) s.wh.destroy();
+  }
+  // WH-5 (1797-private-messages-kept.sql): WHO WROTE WHILE THE PLAYER WAS AWAY FOR DAYS. Every player waiting keeps a tab with its unread mark, however many
+  //      there are; a line of an earlier day says which. A conversation's rest comes a page at a time: as it is opened, then as its log reaches the top
+  {
+    const uid = (n) => 'bbbbbbbb-0000-4000-8000-0000000000' + String(n).padStart(2, '0'), lid = (n) => '00000000-0000-4000-8000-00000e00' + String(n).padStart(4, '0');
+    const line = (n, from, o) => row(Object.assign({ id: lid(n), channel: undefined, from_id: from, from_name: 'Friend', to_id: UID, to_name: 'Me', body: 'n' + n, created_at: new Date(Date.UTC(2026, 11, 2, 10, 0, n)).toISOString() }, o));
+    const settle = async () => { for (let i = 0; i < 5; i++) await tick(); };
+    let at = 1e6, down = false;
+    const asked = [], all = Array.from({ length: 120 }, (_, i) => line(100 + i, uid(1)));
+    const { acct } = fakeAccount({
+      hr_whispers_recent: { ok: true, lines: Array.from({ length: 9 }, (_, i) => line(i + 1, uid(i + 1))).concat(all.slice(-1)) },
+      hr_whispers_with: (a) => { asked.push(a.p_before && a.p_before.slice(-3)); if (down) return { ok: false, error: 'rate_limited' };
+        const end = a.p_before ? all.findIndex((l) => l.id === a.p_before) : all.length, from = Math.max(0, end - 50); return { ok: true, lines: all.slice(from, end), more: from > 0 }; } });
+    const wh = new M.wh.WhisperStore({ account: acct, realtime: fakeRealtime(), now: () => at }), tab = M.wh.whisperTab(uid(1));
+    await wh.load();
+    const shown = () => wh.conversations(), names = shown().map((c) => c.id);
+    if (shown().length !== 9 || shown().some((c) => !c.unread)) fail('WH-5 nine friends wrote while the player was away and ' + shown().filter((c) => c.unread).length + ' show');
+    if (asked.length) fail('WH-5 the sign-in read ' + asked.length + ' whole conversations');
+    if (!/^[^:]*\b2\b.* \d\d:\d\d$/.test(wh.lines(tab)[0].time)) fail('WH-5 a line of an earlier day reads "' + wh.lines(tab)[0].time + '"');
+    down = true; wh.view(tab, true); await settle(); wh.view(tab, true); await settle();
+    if (asked.length !== 1) fail('WH-5 a page that did not come was asked for ' + asked.length + ' times at once');
+    down = false; at += 11000; wh.view(tab, true); wh.view(tab, true); await settle(); wh.view(tab, true); await settle();
+    const n1 = wh.lines(tab).length;
+    await wh.older(tab); const n2 = wh.lines(tab).length;
+    wh.older(tab); await wh.older(tab); await settle(); const n3 = wh.lines(tab).length;
+    await wh.older(tab); await wh.older(tab);
+    if (JSON.stringify(asked) !== '[null,null,"170","120"]' || [n1, n2, n3].join() !== '51,101,121') fail('WH-5 the pages were asked as ' + JSON.stringify(asked) + ' and the tab held ' + [n1, n2, n3].join());
+    if (wh.lines(tab).some((l, i, a) => i && a[i - 1].at > l.at)) fail('WH-5 the older lines are out of order');
+    if (shown().find((c) => c.id === uid(1)).unread) fail('WH-5 the conversation on screen is still unread');
+    /* the one opened now stays, whoever is waiting; a read one gives its tab up first */
+    wh.view(null, false);
+    const fresh = wh.open(uid(44), 'New Friend');
+    if (!shown().some((c) => c.tab === fresh) || shown().some((c) => c.id === uid(1))) fail('WH-5 with eight waiting, the conversation just opened reads ' + JSON.stringify(shown().map((c) => c.id.slice(-2))));
+    if (names.some((id) => id !== uid(1) && !shown().some((c) => c.id === id))) fail('WH-5 a waiting friend lost the tab');
+    wh.destroy();
   }
   // ON-1 (tracker r16): the online count is the server's answer, in the one request of every social poll, which names
   // exactly the account's open character slots (the server stamps its own of those present), REPLACED by each answer; a
@@ -1308,7 +1355,8 @@ async function stub(page, s) {
       s.social || { ok: true, friends: [], incoming: [], outgoing: [], blocks: [] }));
     if (name === 'hr_friend_request' && s.ask) return json(s.ask);
     if (name === 'hr_block_set' && s.block) return json(s.block);
-    if (name === 'hr_whispers_recent') return json({ ok: true, lines: [] });
+    if (name === 'hr_whispers_recent') return json({ ok: true, lines: s.waiting || [] });
+    if (name === 'hr_whispers_with') return json(s.talk ? s.talk(body) : { ok: true, lines: [], more: false });
     /* WH-NAME: the server finds a hero by name (hr_social_target); "Nobody" is nobody */
     if (name === 'hr_whisper_send' && !/^[0-9a-f-]{36}$/.test(body.p_target)) return json(String(body.p_target).toLowerCase() === 'maelis'
       ? { ok: true, line: { id: '00000000-0000-4000-8000-00000000f0a1', from_id: UID, from_name: 'Quill', from_slot: 0, to_id: 'aaaaaaaa-0000-4000-8000-0000000000c7', to_name: 'Maelis', body: body.p_body, created_at: new Date().toISOString() } }
@@ -1316,6 +1364,52 @@ async function stub(page, s) {
     if (name === 'hr_inspect') return json({ ok: true, id: OTHER, name: 'Bramble', slot: 0, level: 34, weapon: 'sword', role: null, gear: [{ slot: 'weapon', item: 'bronze_sword' }] });
     return json({ ok: true });
   });
+}
+
+/* WH-6 BACK AFTER DAYS (1797-private-messages-kept.sql: a friend's words were out of reach after 24 hours). Eight friends wrote: each has a tab with its
+   unread mark on it, all inside the window. One opened shows its newest lines; scrolled to its top it takes the page before, the line the player was
+   reading stays where it is, and "New messages" shows for a new line alone. */
+async function backAfterDays(browser, base, vp) {
+  const fails = [], tag = vp.width + 'x' + vp.height;
+  const ctx = await browser.newContext({ viewport: vp });
+  const page = await ctx.newPage();
+  try {
+    const uid = (n) => 'cccccccc-0000-4000-8000-00000000000' + n, tab = 'w:' + uid(1);
+    const said = (n, from, days) => ({ id: '00000000-0000-4000-8000-00000d00' + String(n).padStart(4, '0'), from_id: uid(from), from_name: 'Friend ' + from, from_slot: 0, from_level: 9, from_weapon: 'sword', from_role: null,
+      to_id: UID, to_name: 'Quill', body: 'message ' + n, created_at: new Date(Date.now() - days * 86400000 + n * 1000).toISOString() });
+    const all = Array.from({ length: 120 }, (_, i) => said(i + 1, 1, 3)), pages = [];
+    const s = { calls: [], version: 1, waiting: [2, 3, 4, 5, 6, 7, 8].map((n) => said(200 + n, n, 3)).concat(all.slice(-5)),
+      talk: (b) => { pages.push(b.p_before); const end = b.p_before ? all.findIndex((l) => l.id === b.p_before) : all.length, from = Math.max(0, end - 50); return { ok: true, lines: all.slice(from, end), more: from > 0 }; } };
+    await stub(page, s);
+    await page.goto(base + '/play.html', { waitUntil: 'load' });
+    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+    await page.fill('input[name=email]', 'qa@example.test');
+    await page.fill('input[name=password]', 'not-a-real-password');
+    await page.click('.auth-submit');
+    await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+    await page.click('[data-app="play"][data-slot="0"]');
+    await wait(page, () => document.querySelector('[data-hs-shell]'));
+    if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), null, 2000)) { await page.mouse.click(2, vp.height - 2); await page.keyboard.press('Enter'); }
+    if (!await wait(page, () => document.querySelectorAll('[data-hs-win="chat"]:not(.is-leaving) .is-whisper').length >= 8, null, 4000)) { fails.push('WH-6 [' + tag + '] of eight friends who wrote, ' + await page.evaluate(() => document.querySelectorAll('[data-hs-win="chat"] .is-whisper').length) + ' have a tab'); return fails; }
+    const tabs = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)').getBoundingClientRect();
+      return Array.from(document.querySelectorAll('[data-hs-win="chat"] .is-whisper .ha-tab')).map((b) => { const q = b.getBoundingClientRect(); return [b.textContent, b.classList.contains('is-unread'), q.left >= w.left && q.right <= w.right + 1 && q.top >= w.top && q.bottom <= w.bottom]; }); });
+    if (tabs.some(([, unread, inside]) => !unread || !inside)) fails.push('WH-6 [' + tag + '] a waiting friend\'s tab is not marked, or lies outside the window: ' + JSON.stringify(tabs));
+    if (pages.length) fails.push('WH-6 [' + tag + '] ' + pages.length + ' conversations were read before one was opened');
+    await page.click('[data-hs-win="chat"] .ha-tab[data-tab="' + tab + '"]');
+    const log = (fn, arg) => page.evaluate(([src, a]) => new Function('l', 'a', 'return (' + src + ')(l, a)')(document.querySelector('[data-hs-win="chat"] .hc-log.is-talk.is-on'), a), [String(fn), arg]);
+    if (!await wait(page, () => document.querySelectorAll('[data-hs-win="chat"] .hc-log.is-talk.is-on .hc-line').length === 50, null, 3000)) { fails.push('WH-6 [' + tag + '] the conversation opened holds ' + await log((l) => l.childElementCount) + ' lines, want its last 50'); return fails; }
+    const end = await log((l) => [Math.round(l.scrollHeight - l.clientHeight - l.scrollTop), l.clientHeight]);
+    if (end[0] > 2) fails.push('WH-6 [' + tag + '] the conversation opens ' + end[0] + ' px above its newest line');
+    await log((l) => { l.scrollTop = 0; });
+    const y = await log((l) => { const f = l.firstElementChild; f.id = 'held'; return Math.round(f.getBoundingClientRect().top); });
+    if (!await wait(page, () => document.querySelectorAll('[data-hs-win="chat"] .hc-log.is-talk.is-on .hc-line').length === 100, null, 3000)) { fails.push('WH-6 [' + tag + '] scrolled to its top, the conversation holds ' + await log((l) => l.childElementCount) + ' lines, want 100'); return fails; }
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(() => [Math.round(document.getElementById('held').getBoundingClientRect().top), document.querySelector('[data-hs-win="chat"] .hc-pill').hidden, document.querySelectorAll('[data-hs-win="chat"] .hc-log.is-talk.is-on .hc-line').length]);
+    if (Math.abs(after[0] - y) > 2 || after[1] !== true || after[2] !== 100) fails.push('WH-6 [' + tag + '] the line read stood at ' + y + ' and after the older page [place, "New messages" hidden, lines] is ' + JSON.stringify(after));
+    await page.evaluate(([u, l]) => window.__hub.send('chat:inbox:' + u, { t: 'whisper', line: l }, 'whisper'), [UID, said(300, 1, 0)]);
+    if (!await wait(page, () => !document.querySelector('[data-hs-win="chat"] .hc-pill').hidden, null, 2000)) fails.push('WH-6 [' + tag + '] a new line under a log scrolled up shows no "New messages"');
+    return fails;
+  } finally { await ctx.close(); }
 }
 
 /* CW-11 THE COMBAT TAB'S LINES COME FIRST (Tyler 2026-11-04 sent a miss's words to the log, and at the window's default size the
@@ -1911,7 +2005,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       await page.press('.hc-field', 'Enter');
       if (!await wait(page, () => /No player by that name/.test((document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent || ''), null, 3000)) fails.push('WH-NAME [' + tag + '] an unknown name says ' + JSON.stringify(await msg()));
       const asked = s.calls.slice(w0).filter((c) => c.name === 'hr_whisper_send').map((c) => c.body.p_target);
-      if (asked.join() !== 'Nobody') fails.push('WH-NAME [' + tag + '] "/w Nobody" asked the server for ' + JSON.stringify(asked) + ', want the name');
+      if (asked.join() !== 'Nobody are,Nobody') fails.push('WH-NAME [' + tag + '] "/w Nobody are you there" asked the server for ' + JSON.stringify(asked) + ', want the two-word name, then the first word');
       await page.evaluate((uid) => window.__hub.send('chat:inbox:' + uid, { t: 'whisper', line: { id: '00000000-0000-4000-8000-00000000f0b' + Math.floor(Math.random() * 9), from_id: 'aaaaaaaa-0000-4000-8000-0000000000c8',
         from_name: 'Nobody', from_slot: 0, from_level: 3, from_weapon: 'sword', from_role: null, to_id: uid, to_name: 'Quill', body: 'here now', created_at: new Date().toISOString() } }, 'whisper'), UID);
       if (!await wait(page, () => !(document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent, null, 3000)) fails.push('WH-NAME [' + tag + '] her whisper came and the note still says ' + JSON.stringify(await msg()));
@@ -2202,7 +2296,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
     fails.push(...await fullParty(browser, base, shots));   // CW-8
     fails.push(...await asideInHunt(browser, base));   // CW-8d
     fails.push(...await startOpen(browser, base));   // CW-12
-    for (const vp of [{ width: 1440, height: 900 }, { width: 844, height: 390 }]) fails.push(...await combatTab(browser, base, vp));   // CW-11
+    for (const vp of [{ width: 1440, height: 900 }, { width: 844, height: 390 }]) { fails.push(...await combatTab(browser, base, vp)); fails.push(...await backAfterDays(browser, base, vp)); }   // CW-11, WH-6
   } catch (e) { if (e !== FIRST_RED) throw e; } finally {
     await browser.close();
     server.close();
@@ -2212,6 +2306,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['[CW-PARTY] a party of own heroes opens Chat on Party', 'src/shell/windows/chat.js', '(!social.chat.alone && social.chat.party) || null', 'social.chat.party || null'],
+  ['[CW-PARTY] a friend in the party reads as nobody', 'src/social/chat-store.js', 'seats.every((p) => p.id === this._account.userId)', 'true'],
   /* SNAP-1 (1183-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
   ['[SNAP-1] the social side reads its own over the start read', 'src/social/social-session.js',
     "const boot = view !== null && typeof this._account.takeBootSocial === 'function' ? this._account.takeBootSocial(view) : null;", 'const boot = null;'],
@@ -2224,7 +2320,14 @@ const PURE_MUTANTS = [
   ['[WH-4] a line held is read again', 'src/social/whispers.js', 'if (!this._ids.has(m.said)) this._catchUp();', 'this._catchUp();'],
   ['[WH-4] a conversation brought on screen is never read again', 'src/social/whispers.js', 'this._now() - this._readFrom > REREAD_MS', 'false'],
   ['[WH-4] every look at a conversation reads', 'src/social/whispers.js', ' && this._now() - this._readFrom > REREAD_MS', ''],
-  ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    if (c) this._markRead(c);\n', ''],
+  ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    this._markRead(c);\n    if (c.unread)', '    if (c.unread)'],
+  /* WH-5 (1797-private-messages-kept.sql: who wrote while the player was away for days) */
+  ['[WH-5] a waiting friend loses the tab', 'src/social/whispers.js', '      if (i < 0) return;\n', '      if (i < 0) { open.splice(0, 1)[0].open = false; continue; }\n'],
+  ['[WH-5] the conversation just opened is the first to close', 'src/social/whispers.js', 'c !== keep && ', ''],
+  ['[WH-5] a page that did not come is asked for on every paint', 'src/social/whispers.js', ' || this._now() - c.askedAt < PAGE_RETRY_MS', ''],
+  ['[WH-5] the first page comes again and again', 'src/social/whispers.js', 'c.from = b.lines[0].id;', 'c.from = c.from || b.lines[0].id;'],
+  ['[WH-5] an opened conversation holds what the sign-in brought', 'src/social/whispers.js', '    if (c && !c.from) this._page(c);\n', ''],
+  ['[WH-5] a line of an earlier day says the hour alone', 'src/social/chat-lines.js', 'whisper ? whenOf(at, o.tz) : ', ''],
   ['[WR-1] a closed tab marks nothing', 'src/social/whispers.js', '    c.unread = 0;\n    this._markRead(c);\n', '    c.unread = 0;\n'],
   ['[WR-1] the sign-in read ignores the marks', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = 0;'],
   ['[WR-1] a newer whisper is read with the old one', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = this._readAt(c.id) && Infinity;'],
@@ -2349,8 +2452,12 @@ const PURE_MUTANTS = [
   ['a re-read keeps lines the server no longer returns', 'src/social/chat-store.js', "const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);", 'const keep = this.lines(tab);'],
 ];
 const PAGE_MUTANTS = [
+  ['[WH-6] the log jumps as older lines come in', 'src/shell/windows/chat.js', '  if (hold) hold();\n', ''],
+  ['[WH-6] a page of older lines reads as news', 'src/shell/windows/chat.js', 'list.lastElementChild !== newest', 'true'],
+  ['[WH-6] the top of the log asks for nothing', 'src/shell/windows/chat.js', 'if (list.scrollTop < 40) TOPS.get(list)();', ''],
   ['a Chat opened in town slides out over a four-seat hunt (CW-8d, QA pass 15)', 'src/shell/shell.js', 'w.contains(doc.activeElement), at.left !== DOCK_EDGE || (at.max !== null && at.max < RESIZE_MIN.h))) continue;', 'w.contains(doc.activeElement), false)) continue;'],
-  ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
+  ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body, ...(two ? { two } : {}) };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
+  ['[WH-NAME] a two-word name is only its first word', 'src/shell/windows/chat.js', 'wh.two ? await whispers.sendName(wh.two.name, wh.two.body) : null', 'null'],
   ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
   ['[WH-NAME] the player the server found gets no tab', 'src/social/whispers.js', '{ ok: true, tab: this.open(l.toId, l.toName) }', '{ ok: true, tab: null }'],
   /* QA pass 9 */

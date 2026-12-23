@@ -153,6 +153,16 @@ export function protectionPct(snap, ward) {
   const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
   return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
+/** ONE BASIC ATTACK, for the hero sheet, before the monster's armor: `ground` { min, max } on a hunting ground at a monster of the hero's Level,
+    as blowAmount counts it; `hall` off the scale (halls, Tower, Catacombs), before a critical hit. Traits and Talents are not in either. */
+export function damageRange(snap, critMult) {
+  const u = { ...snap, heroLv: snap.level }, L = u.heroLv, might = mightSteps(u);
+  const base = 0.5005 * (topBpOf(u) / 10000) * refHealth(L);
+  const steps = (offensePm(u) - 1000 * L) / 1000 + clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;
+  const at = (pm) => Math.max(1, Math.round(base * (pm / 1000) * ratioAt(steps)));
+  const top = Math.max(1, int(u.maxHit)) * ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might);
+  return { ground: { min: at(1000 - AMOUNT.rollSpreadPm), max: at(1000 + AMOUNT.rollSpreadPm) }, hall: { min: 1, max: Math.ceil(top) } };
+}
 /** The percent a meal's buff of `magnitude` percent really moves in a hunt (its slice's cap counted): `defense` off every hit, `damage` on every
     hit. Null for any other buff, which pays its own number. */
 export function mealPct(type, magnitude) {
@@ -199,6 +209,9 @@ export const ammoStepsOf = (id, sharePm) => (own(AMOUNT.ammoSteps, id) ? (AMOUNT
    blow's other side */
 /* A cut of `pm` permille off every hit, as whole steps. */
 const cutStepsOf = (pm) => stepsOf(1000 / (1000 - Math.min(999, Math.max(0, pm))));
+/* WHAT A WORN PIECE ADDS TO EVERY BLOW AND HEAL (`mightPm`, a Catacombs helmet's), in steps: the gear's own, whole and outside every slice's cap, as a
+   cape's cut is. On a tight cap a crit build would get nothing from it. */
+const mightSteps = (u) => stepsOf(1 + int(u.mightPm) / 1000);
 function heroRows(u, channel, c, inst, other) {
   /* a conversion (Fire Edge, 21 D-18) is priced on a hero's blow at a monster: its share of the blow at the target's percent for its
      element over the blow's own (c.el), in whole steps (imbue.js convertMult, stepsOf) */
@@ -230,7 +243,7 @@ export function chainSteps(inst, u, channel, c, other) {
   const temper = !t ? 0 : channel !== 'defense' ? t.offense : c.ward ? t.ward : t.armor;
   /* never the unspent talent points' cost (`idle`): the scale's Rating counts a hero whole, this chain never did */
   const own = { heroLv: u.heroLv, ledger: (u.ledger || []).filter((r) => r.key !== 'idle') };
-  return ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000;
+  return ledgerSteps(own, channel, withTraits(rows.concat(auraRowsOn(inst, u)), inst, u, channel, c)) + temper / 1000 + (channel === 'defense' ? 0 : mightSteps(u));
 }
 /** `n` moved by those steps (a heal or a shell off the scale), a whole number of at least 1; `n` itself at 0 steps. */
 export function chainHeal(inst, u, n, c) {
@@ -259,7 +272,7 @@ export function blowAmount(inst, c) {
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
       cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c)
-        + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0);
+        + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);
     }
     /* the monster's element answer: a weakness is a held gain, a resistance a whole cost */
     const e = stepsOf(c.el / 1000);
@@ -299,7 +312,7 @@ export function healAmount(inst, u, mean, c) {
   const L = lvOf(u);
   const base = c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L);
   const gap = (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
-  const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c));
+  const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)) + mightSteps(u);
   const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;
   /* (no stream: the mean, for an estimate that draws nothing, abilities.js landsShield) */

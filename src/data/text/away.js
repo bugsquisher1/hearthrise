@@ -81,6 +81,10 @@ export const AWAY_TEXT = Object.freeze({
   lead_yard_hours_party: 'Your heroes trained the full time.',
   lead_yard_gold_out_one: '{name} stopped training. There wasn\'t enough gold for the next hour at the yard.',
   lead_yard_gold_out_party: 'Your heroes stopped training. There wasn\'t enough gold for the next hour at the yard.',
+  lead_yard_target_level_one: '{name} reached the Target Level and stopped training.',
+  lead_yard_target_level_party: 'Your heroes reached their Target Levels and stopped training.',
+  lead_yard_gold_reserve_one: '{name} stopped training. The next hour would cut into the Gold Reserve.',
+  lead_yard_gold_reserve_party: 'Your heroes stopped training. The next hour would cut into the Gold Reserve.',
   lead_yard_ended_one: '{name}\'s training ended.',
   lead_yard_ended_party: 'Your heroes\' training ended.',
   now_job: '{job}. Done in {time}.',
@@ -95,6 +99,12 @@ export const AWAY_TEXT = Object.freeze({
   got_level_lost: 'Dropped to Level {level}.',
   got_gold: 'Earned {gold}.',
   got_gold_lost: 'Supplies cost {gold} more than the loot paid.',
+  /* a hunt, then the yard that took over: the yard's fee, said apart from what the hunt's supplies and loot came to */
+  got_gold_yard: 'Training cost {fee}.',
+  /* a Burning Tower climb of the absence, in the Tower's own words (away-party.js climbOf) */
+  got_climb: 'Floors cleared: {from} to {to}.',
+  got_climb_gold: 'First-clear reward: {gold}.',
+  got_climb_keys: 'Keys earned: {keys}.',
   got_skill: 'Reached {skill} {level}.',
   got_skill_xp: 'Earned {xp} {skill} XP.',
   total_gold: 'All heroes together: {gold}',
@@ -114,6 +124,8 @@ export const AWAY_TEXT = Object.freeze({
   needs_change_reserve: 'Change Gold to keep',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
   next_hunting: 'Nothing needs you yet. There\'s stamina for another {time} of hunting.',
+  /* ...said after the first thing that does need the player (a row of Needs You, in its own words) */
+  next_more: 'There\'s stamina for another {time} of hunting.',
   next_rest: 'Out of stamina. Full again in {time}.',
   /* ...and what an idle hero can do meanwhile, said after either (the press is Pick a new job) */
   next_rest_work: 'Jobs use no stamina.',
@@ -168,6 +180,7 @@ export const AWAY_TEXT = Object.freeze({
   next_died: 'Open Hunts and set Risk to Steady.',
   /* A party end the party's one rule chose (party_member_left / party_member_died; 1093-party-rule.sql, the leader's line): it names the
      switch by its own label and the pick that keeps the rest hunting, word for word (line_falls, line_hunt_on; shell-core R3p). */
+  next_bag: 'Sell or deposit items to make room.',
   next_party: 'Open Party and find the setting called "Out of stamina or supplies". Set it to "The rest hunt on".',
   next_longer: 'You can set a longer hunt, up to the stamina you have left.',
   next_food: 'Pack more food next time.',

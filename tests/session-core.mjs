@@ -83,6 +83,7 @@
 //          its push base (a delta on it applies), a frame from before it is no news, frames before the open go in after
 //   OPEN-ORDER the social side starts after a hero's 'opened' is told (its own poll stamps that hero; no stamp-on-open poll after it)
 //   START-ENV a party's Start answers with the own heroes it moved (`envelopes`): taken, ONE round trip, nothing read after
+//   START-YARD a party's Start sends a seat training after its job home first, then starts; a training seat is not out hunting
 //   VIEW-2 switching the viewed character asks the newly viewed one ONE settle and nothing else: statuses,
 //          topics, listeners and every other character's calls are exactly as before
 //   VIEW-3 only the viewed character streams live (CLAUDE.md §6): in a four-hero party hunt the viewed one asks
@@ -195,6 +196,7 @@ async function load(base) {
     TP: await import(u('src/session/town-poll.js')),
     PS: await import(u('src/session/party-sections.js')),
     PI: await import(u('src/session/party-intents.js')),
+    PH: await import(u('src/session/party-home.js')),
     OV: await import(u('src/session/offer-view.js')),
     I: await import(u('src/session/item-sections.js')),
     FI: await import(u('src/session/farm-intents.js')),
@@ -300,7 +302,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/mount-intents.js': { rule: 1 },
   'src/session/hall-works-intents.js': { rule: 1 },
   /* 1238-party-join-with.sql: a friend's Join with the account's share, and Leave party together, on the one rule */
-  'src/session/party-intents.js': { rule: 12 },
+  'src/session/party-intents.js': { rule: 13 },
   /* lane/hunt-drops-3 (1438-ground-caches.sql): open, pick and open-under-a-plan share one press on the one rule, driven by its Open */
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
@@ -324,8 +326,9 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
   'src/session/hall-works-intents.js': { rule: 1 },
-  /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end, one askVia each on the one rule; and a workstation tier's buy (1502) */
-  'src/session/trade-intents.js': { rule: 3 },
+  /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end; a workstation's next tier (1502-work-benches.sql) and a tool's fitting
+     (1693-tool-fittings.sql), one askVia each on the one rule */
+  'src/session/trade-intents.js': { rule: 4 },
   /* lane/a29-trade (1092-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
   'src/session/offer-intents.js': { rule: 2 },
   /* `own` for now: another lane is editing each of these files (Coordinator 2026-11-18); each moves onto the rule after it lands */
@@ -441,8 +444,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   /* lane/k1-job-slice (1073-k1-job-slice.sql): the job's start on the server's quote and its collect */
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
-  /* a workstation's next tier at the price the server named (1502-work-benches.sql) */
   ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy', ['cooking', 2, 150000]],
+  ['src/session/trade-intents.js', 'setFit', 'hr_work_fit_set', ['cooking', 'quick']],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
   ['src/session/offer-intents.js', 'sendOffer', 'hr_offer_send', [{ item: 'cooked_shrimp', qty: 1, askEach: 10, to: 'Marlow' }]],
   ['src/session/offer-intents.js', 'declineOffer', 'hr_offer_decline', ['11111111-1111-4111-8111-111111111111']],
@@ -450,6 +453,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/party-intents.js', 'warnPartyGround', 'hr_hunt_party_warn', ['millrace_sewer']],
   ['src/session/party-intents.js', 'disbandParty', 'hr_hunt_party_disband', []],
   ['src/session/party-intents.js', 'inviteOwn', 'hr_hunt_party_invite_own', [1]],
+  ['src/session/party-intents.js', 'cancelInvite', 'hr_hunt_party_invite_cancel', ['11111111-0000-4000-8000-00000000000a']],
   ['src/session/party-intents.js', 'invitePlayer', 'hr_hunt_party_invite_player', ['11111111-0000-4000-8000-00000000000a', null]],
   ['src/session/party-intents.js', 'setHoldSeat', 'hr_party_hold_set', [null]],
   ['src/session/party-intents.js', 'setLeaveTogether', 'hr_party_leave_together_set', [true]],
@@ -467,7 +471,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
+  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, PH, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM, INV, MKT } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -2258,6 +2262,38 @@ async function rules(M) {
     await PI.startPartyHunt(acc, cs, 'millrace_sewer');
     return calls.slice(1).sort().join() === 'hr_load:0,hr_load:1' || 'a Start answered without envelopes was not read: ' + calls.join();
   });
+  /* START-YARD (job-then-train, town review T66: a party could not hunt while a member trained after its job; "Nobody went in. Bram is
+     still hunting in Training Yard"): the leader's Start sends the training seat home first (hr_hunt_leave), waits until the server
+     says it is home, then starts the party; a hero on a real hunt is not sent home by it. The server is asked first: with another seat that
+     cannot go (a full bag, played 2026-12-23) the training, paid by the hour, goes on and that seat alone is named. */
+  await t('START-YARD', async () => {
+    const PID = '22222222-3333-4444-5555-777777777777';
+    const party = (self) => ({ id: PID, self_seat: self, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Bram' }] });
+    let yard = { session_id: 'sy', hunt_id: 'training_yard_melee', ended: false }, full = true;
+    const bySlot = { 0: env(7, { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 }, party: party(0) }), 1: env(3, { name: 'Bram', party: party(1), hunt: yard }) };
+    const calls = [];
+    const srv = fakeServer(bySlot);
+    const rpc0 = srv.rpc;
+    srv.rpc = async (name, args) => {
+      if (name === 'hr_hunt_leave') { calls.push(name + ':' + args.p_slot); yard = Object.assign({}, yard, { ended: true }); bySlot[1] = env(4, { name: 'Bram', party: party(1), hunt: yard }); return { ok: true, status: 200, closed: false, body: Object.assign({ ok: true }, bySlot[1]) }; }
+      if (name === 'hr_hunt_party_start') {
+        calls.push(name);
+        const seats = [...(full ? [{ seat: 0, name: 'Ada', error: 'bag_full' }] : []), ...(yard.ended ? [] : [{ seat: 1, name: 'Bram', error: 'hunt_open', hunt: yard.hunt_id }])];
+        return { ok: true, status: 200, closed: false, body: seats.length ? { ok: false, error: 'not_ready', seats } : { ok: true, entered: 2 } };
+      }
+      return rpc0(name, args);
+    };
+    const acc = mkAccount(srv);
+    await acc.roster();
+    for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
+    if (PH.partyOutOf(acc, acc.character(0))) return 'a training seat counts as out hunting: ' + JSON.stringify(PH.partyOutOf(acc, acc.character(0)).own.map((o) => o.slot));
+    const no = await PI.startPartyHunt(acc, acc.character(0), 'millrace_sewer');
+    if (no.ok || calls.join() !== 'hr_hunt_party_start' || no.seats.map((s) => s.name + ' ' + s.error).join() !== 'Ada bag_full') return 'a Start that cannot go ends the training: ' + calls.join() + ' ' + JSON.stringify(no);
+    full = false; calls.length = 0;
+    const r = await PI.startPartyHunt(acc, acc.character(0), 'millrace_sewer');
+    if (!r.ok) return 'the Start answered ' + JSON.stringify(r);
+    return calls.join() === 'hr_hunt_party_start,hr_hunt_leave:1,hr_hunt_party_start' || 'the Start sent ' + calls.join() + ' (want the server asked, the yard left, then the Start)';
+  });
   /* VIEW-3 (perf audit 10-23, Tyler: unviewed sessions off the live view; CLAUDE.md §6 "only the viewed character
      streams live; the others keep playing on the server"). Four heroes of one account in one party hunt, slot 0
      viewed: the viewed session asks at most 5 times a minute, an unviewed one makes at most 1 call a minute and never
@@ -3727,6 +3763,9 @@ const MUTANTS = [
     "  if (cs._seededV !== null && msg && Number.isSafeInteger(msg.frame) && msg.frame <= cs._seededV) { cs.lastVerdict = 'before_seed'; return true; }\n", ''],
   ['OPEN-ORDER the social side starts before the hero\'s opened is told (its stamp-on-open polls again)', 'src/session/account-session.js',
     "    this._emit('opened', slot);\n    if (this.social) this.social.start();\n", "    if (this.social) this.social.start();\n    this._emit('opened', slot);\n"],
+  ['START-YARD a Start that cannot go ends the training', 'src/session/party-intents.js', "if (b.error !== 'not_ready' || held.length) return", "if (b.error !== 'not_ready') return"],
+  ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
+  ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['START-ENV a Start\'s envelopes are not taken (every hero read again)', 'src/session/party-intents.js',
     'takeWhole(o, envs[o.slot]) ? true : o.load()', 'false ? true : o.load()'],
   ['AWAY-TAB a page back reads each hero itself (an hr_load and a rebase each)', 'src/session/page-away.js',

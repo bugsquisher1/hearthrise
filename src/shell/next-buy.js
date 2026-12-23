@@ -21,7 +21,7 @@
 //   room     the cheapest next House room rung the house is ready for, materials in hand (home-sections.js; the first rung of a
 //            bench's room also ends its tax, bench-tax.js BENCH_TAX_ROOMS)
 //   deed     the House's next property rung, and the rooms it opens       chest  the account Storage's next chest
-//   bag      the bag's next rung (bought in Storage)                       dummy  the account's training dummy's next skill, a house owned
+//   bag      the bag's next rung (bought in Storage; a hunt a full bag ended names it first)   dummy  the account's training dummy's next skill, a house owned
 //   (no tool shelf: the bench cut left no tool item; no hero slot: all four are the account's from the start, 1036)
 //   ring     the Key Ring, only while a chest key sits in the bag     glow   the hero's next weapon glow tier (a look)
 //   work     the hall's next work, once the server opens the works (the House deed since 1228; designer 2026-12-11, lane/gold-economy)
@@ -121,7 +121,11 @@ export function gearPicks(o) {
 }
 
 /** Every Shop piece this character's purse covers that Equip upgrades would put on now, best first (party-outfit.js). */
-export const gearPicksOf = (cs, plan) => (Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)) : []);
+export const gearPicksOf = (cs, plan) => {
+  /* ...never for a slot a free Rare is about to take (`plan.wear`): the Rare goes on and the bought piece would stay in the bag */
+  const taken = new Set(((plan && plan.wear) || []).map((w) => w.slot));
+  return Number.isSafeInteger(goldOf(cs)) ? gearPicks(inputsOf(cs, plan)).filter((p) => !taken.has(p.slot)) : [];
+};
 
 function gearBuy(o) {
   const p = gearPicks(o)[0];
@@ -328,10 +332,11 @@ const SHELF = Object.freeze([weaponRows, perkRows, roomRows, deedRows, chestRows
 /* SMALL CHANGE NEVER HOLDS THE LINE (designer 2026-12-11, lane/gold-economy; critic 2026-12-11: "Leather Gloves (120 gp)" at 341,023): a covered
    rung under 1/SMALL_CHANGE of the purse is passed over while a dearer covered rung stands. It is still bought where it lives. */
 const SMALL_CHANGE = 20;
-const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
+export const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
 
 /**
  * The one buy to name, or null (no purse read yet, or nothing on the shelf at all):
+ *   0. room in the bag, once a full one has ended the last hunt and the purse covers it
  *   1. a Shop piece Equip upgrades would put on (gearBuy), then the armory's weapon the hero grows into, then a perk to choose, the purse covering it (weaponRows, perkRows)
  *   2. else each shelf's next rung the purse covers (else its first), and of those the CHEAPEST the purse covers worth a twentieth of it (then
  *      the small change), its materials in hand (a refill after 4)
@@ -340,11 +345,11 @@ const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
  *   5. none covered: the nearest, the cheapest of them all, its words saying how much more it needs (the server's price less the server's purse)
  * @param {{ purse: number|null, equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, shop: {offers:{item:string,kind:string,price:number}[]}|null,
  *           dummy: object|null, home: object|null, bag: {id:string,qty:number}[]|null, bank: {id:string,qty:number}[]|null,
- *           chests?: object|null, bagGrow?: object|null, refill?: object|null, pieces?: object|null, finds?: boolean,
+ *           chests?: object|null, bagGrow?: object|null, full?: boolean, refill?: object|null, pieces?: object|null, finds?: boolean,
  *           glow?: object|null, works?: object|null, ring?: object|null }} o
  *        `equipment`: the worn set with the bag's own Equip upgrades already on (so a piece the bag holds is never bought);
  *        `chosen`: the weight picked at Tamsin's and `prefer`: preferredWeight's, as upgradePlan reads them; `chests`: home-sections.js chestsOf;
- *        `bagGrow`: item-sections.js bagExpandOf; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces
+ *        `bagGrow`: item-sections.js bagExpandOf; `full`: a full bag ended the last hunt; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces
  *        worn (piece-sections.js wornPiecesOf), so the Shop never names a plain piece over a Rare the steps keep; `finds: false` skips step 4
  *        (the Shop's goal line names only what gold buys, shopGoals); `glow`: weaponGlowOf, `works`: hallWorksOf, `ring`: keyRingOf (the late shelf)
  * @returns {{ kind: string, title: string, what?: string, words: string, icon: string|null, glyph?: string, place: object, short?: number }|null}  `icon` an item's, else `glyph` (data/glyphs.js);
@@ -352,6 +357,10 @@ const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
  */
 export function nextBuy(o) {
   if (!o || !Number.isSafeInteger(o.purse) || o.purse <= 0) return null;
+  /* A FULL BAG SENT THIS HERO HOME: room is the buy, small change or not (played 2026-12-23: 627,000 gp at Level 25, bags of 100 ending every
+     night early, and the line named a 150,000 gp training dummy while 20 more spaces cost 3,000 gp) */
+  const bag = o.full ? bagRows(o)[0] : null;
+  if (bag && bag.gold <= o.purse) return bag;
   const power = gearBuy(o);
   /* AN IDLE PURSE BUYS THE HOUSE (newcomer audit v0.3.10): small change in gear never holds the line over the deed the hall's works wait on.
      The gear is still the Shop's to sell; once the deed is bought, power leads again (a work never stands over gear: hallRows' deed only). */
@@ -392,7 +401,7 @@ function inputsOf(cs, plan) {
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
-    refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
+    refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null, full: !!h && !!h.ended && h.endReason === 'bag_full', glow: weaponGlowOf(cs), works: hallWorksOf(cs), ring: keyRingOf(cs) };
 }
 
 /** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */

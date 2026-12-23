@@ -9618,7 +9618,7 @@
   },
   "pixellab": {
     "tool": "create-tileset (pro), fills painted by cell, borders by seams.mjs",
-    "tileset": "788f9e39-6b89-481e-9c54-985b0f837de0"
+    "tileset": "788f9e39-6b89-481e-9c54-985b0f837de0,7d0bb45c-751f-47de-992c-a04ea89e39cb,69ad0e95-1948-4d44-892f-53ccb58f5127"
   },
-  "notes": "Painted from src/data/grounds/wyvern_roost/map.js rows by tools/world-art/zone-grounds-2026-12-14.mjs: each cell a variety tile of its material's fill (G, R), each border redrawn from the two fills' own pixels (seams.mjs); pixels unscaled, nothing drawn."
+  "notes": "Painted from src/data/grounds/wyvern_roost/map.js rows by tools/world-art/zone-grounds-2026-12-14.mjs: each cell a variety tile of its material's fill (G, R, E, B), each border redrawn from the two fills' own pixels (seams.mjs); pixels unscaled, nothing drawn."
 }

@@ -39,7 +39,7 @@ import { chance, listWords, sepHtml, withSeps, whole } from '../../render/format
 import { gotoAttr, patchParts, factsTarget } from '../goto.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
-import { groundLines } from '../live-events-view.js';
+import { groundLines, findsOn } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
@@ -254,7 +254,7 @@ export function patchGround(det, ctx, r, o) {
   wantArt(ctx.doc, residents.map((m) => m.id), repaint);
   const size = Math.max(1, Number(o.size) || 1);
   /* where this hero hunts it: the depth it opens at and its company, so every chance is its own (ground-fight.js; audit 2026-12-22 item 6) */
-  const at = { step: depthAt(ctx.character, r.hunt), size };
+  const at = { step: depthAt(ctx.character, r.hunt), size, findMult: findsOn(ctx.character)[r.hunt] };
   const rares = raresOf(r.hunt, o.equipment || null, at), carriers = new Set(rares.map((x) => x.carrier.id));
   const lineup = det.querySelector('.hw-hd-lineup');
   rows(lineup, residents, {

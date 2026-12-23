@@ -20,6 +20,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { EQUIP_SLOT_META, expandItemSlot } from '../../../data/gathering.js';
 import { bagOf, skillsOf, shopOf, equipmentOf, temperStepsOf, imbuesOf } from '../../../session/item-sections.js';
+import { barAbilities } from '../../../session/hunt-sections.js';
 import { wornWeights, weightSentence, WEIGHT_ORDER } from '../../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -40,7 +41,7 @@ import { pieceDemandOf } from '../../market-demand.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf, pieceById } from '../../../session/piece-sections.js';
-import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
+import { pieceName, traitWords, traitRules, ruleWords, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
 import { breakParts } from '../../../core/break-down.js';
@@ -392,9 +393,9 @@ function patchPieceFits(line, st, ctx, o) {
     build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p) + timesOf(n, p));
-      /* its base's change against the worn piece, as a plain row says it, then its Traits (fitDeltaHtml) */
+      /* its base's change against the worn piece, as a plain row says it, then its Traits, or what its Signature does (fitDeltaHtml) */
       const worn = o.eq[sc.slot] || null;
-      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null), p.base === worn, traitWords(p));
+      const dl = li.querySelector('.hw-fit-delta'), html = fitDeltaHtml(compare(p.base, worn, Number.isInteger(o.level) ? { level: o.level, equipment: o.eq } : null), p.base === worn, traitWords(p) || ruleWords(p));
       if (dl.getAttribute('data-sig') !== html) { attr(dl, 'data-sig', html); dl.innerHTML = html; }
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;
@@ -467,7 +468,7 @@ export function dollTip(ctx, st, el, action) {
   /* a worn Trait piece's tip names its step (item-tip.js `piece`): the server's row, read while its base is the slot's */
   const pid = el.getAttribute('data-piece');
   const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
-  showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq,
+  showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq, bar: barAbilities(st.cs),
     bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece, free: action !== 'slot' && !!piece,
     /* another player's Wanted this free piece would fill (market-demand.js), never a worn one's */
     want: piece && action !== 'slot' ? pieceDemandOf(st.cs, piece.id) : null,

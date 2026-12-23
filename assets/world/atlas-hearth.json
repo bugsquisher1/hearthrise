@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-hearth.png",
   "size": [2048,876],
-  "pixels": "839bef0284de36a36d6ae60e5c3573ade6cda53f0482bda660fa785567cd13ad",
+  "pixels": "4d4009b2ec83c6c7efbb129706de9476b62cd4c3d59be960cb669f1a69dcbfad",
   "sprites": {
     "great_hearth": {
       "class": "landmark",
@@ -246,7 +246,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -267,7 +267,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -288,7 +288,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -309,7 +309,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -330,7 +330,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -351,7 +351,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -372,7 +372,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -393,7 +393,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -414,7 +414,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {
@@ -435,7 +435,7 @@
       "footprint": [1,1],
       "overhang": [0,0,0,0],
       "hover": 0,
-      "height": 62,
+      "height": 61,
       "contact": [0,63],
       "shadow": null,
       "anims": {

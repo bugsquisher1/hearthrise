@@ -312,7 +312,7 @@ Each sample goes through the Lab before it grows: rows 1 and 2 through V1 and V3
 
 1. The first Trait comes from the ground's pool for that slot, so chasing a Trait still means choosing a ground. The second is any other Trait of the slot, from any ground.
 2. Never two of one stacking key. A pair of one key would count once, a Rare with a dead line.
-3. **No best pair.** The risk is a pair whose conditions cover each other's off time, two halves of one rule that make an always-on number. The key rule already bans the clearest cases (Full Wick with Banked Coals is "strong at any mana", First Rank with Early Start is "fresh" twice). Any other pair the dominance check finds in the best kit on more than `dominanceMaxPm` (40%) of cells goes on `veryRareBanned` and never rolls. The fix is the list, not a smaller number (04 section 10: a dominant rule is a design problem).
+3. **The best pairs are the ones to hunt for; no pair runs away** (owner, 2026-12-23: "If nothing is 'the ideal combo' then there's no sought after combos"; 8.14 ruling 2). The key rule already bans two halves of one rule (Full Wick with Banked Coals is "strong at any mana", First Rank with Early Start is "fresh" twice). Any other pair goes on `veryRareBanned` only past `veryRareRunaway`: the best of its slot for 80% of the heroes measured, or a whole rank III Trait (10 steps) ahead of the next pair on average where it wins. The fix is the list, not a smaller number.
 4. Two is the cap (`traitsByRarity`).
 
 **The dominance-check plan** (04 guard 4, run as V7 before anything rolls):
@@ -322,7 +322,7 @@ Each sample goes through the Lab before it grows: rows 1 and 2 through V1 and V3
 | 1. Size each Trait | Each Trait at rank 3 on its `best` cell (seat and ground) against the same kit without it, 12 seeds x 12 h, held depth read | Every Trait moves the held step by 10 +- 3. Outside that, its steps are wrong (guard 1) |
 | 2. Average share | The same Trait on every scale ground for its seat | Its average gain is at most half its best case (`traitAverageSharePm` 500, guard 2). A Trait over it gets a narrower `when`, not a smaller number |
 | 3. Best kit by cell | For each seat x ground, the kit sampler (04 section 10, wave 4) builds the best one-Trait-a-slot kit from the 40 at rank 3 | No Trait in the best kit on more than 40% of cells, and every Trait best on at least one cell |
-| 4. Pairs | The same search with Very Rares, every allowed pair a slot can hold | No pair in the best kit on more than 40% of cells. A pair over it is banned (`veryRareBanned`) |
+| 4. Pairs | The same search with Very Rares, every allowed pair a slot can hold | No pair past `veryRareRunaway` (rule 3 above). A pair past it is banned (`veryRareBanned`) |
 | 5. Stacking cap | The best whole kit per cell against `conditionalStepsMax` | No hero's conditional steps at once over 20, so a whole kit a tier up still beats a kit a tier down |
 
 The first readings to watch, from the doc's own notes: Worrier and Lime Pit (a status the hero keeps up), Full Wick, Full Cellar, First Rank and Early Start (a "fresh" or "full" state a strong party may hold all hunt), Soft Scale on Wyvern Roost (a ground built on one weakness), and Bailey Stand for hall tanks.
@@ -700,7 +700,7 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 | # | Call | Ruling | Why |
 |---|---|---|---|
 | 1 | How v0.3.x ships Rares without Very Rares | **A data line: `DROP_HOURS.rolls` is `['rare']`.** A rarity not listed draws no die and moves no pity. Very Rare joins (`['very_rare', 'rare']`) in the patch that ships it. The Lab plays pairs through the what-if `drops.rolls`, which the server never hands (DF-6) | The roller already reads its rarities from this list, so the edge, the Lab and the tests read one line. Very Rares never arrive by a flip alone: their patch re-reads the pairs on every ground a second Trait can come from (the pair rule draws it from any ground, staged ones too) and moves the edge with the banned list anyway. A server switch would be a second gate the edge and SQL must agree on, and a state where one says on and the other off |
-| 2 | V7's pairs: File Breaker with Ram's Head is the best Very Rare weapon in 42% of cells (over `dominanceMaxPm` 40%) | **Banned** (`veryRareBanned`, and the server's `hr_piece_rules` through 1137) | The plan's own fix (8.1 step 4): a pair over the line goes on the list, never a smaller number. Nothing rolls it in v0.3.x either way. The Very Rare patch reads the pairs again with the staged grounds' Traits in the pool |
+| 2 | V7's pairs: File Breaker with Ram's Head is the best Very Rare weapon in 42% of cells | **Allowed since 8.14 ruling 2** (banned in v0.3.0, when no Very Rare rolled) | Being the best is no reason for a ban. On v0.3.38's fight settings it is the best on none of the 160 heroes measured |
 | 3 | Gate 6 (20 section 5): File Breaker is the top Trait in 40% of cells, over 25%. It is in 52% of best kits, over 40% | **Keep File Breaker as it is (8.4 kept it). Traits ship. The gate's Trait half is owned by the pool's next batch**, not by a number | It is the only mage-sized Trait of the 15 that roll, and the one area Trait every back-row seat casts into formula pulls. MEASURED with `--what-if`: at half its hold share, Ram's Head (37%) and Slack Water (31%) take the top; with Ram's Head halved too, Slack Water takes 63%. No `when` change clears the gate on this pool, which is 8.4's case: "the fix there is the pool's next batch". The 11 staged-ground Traits and the 14 cape and jewelry Traits (the bench's made piece) are that batch. No Trait is always on and the best kit is under half a tier (below), so the cost is variety, not power |
 | 4 | Six Traits are never worth a step on a Steady reference cell: Last File, Tarred Through, Pyre Tender, Carter's Flight, Scorched Grip, Long Rite | **Keep. Read on Bold before the Very Rare patch** | Each reads a hurt state (low health, a hurt party, a fall back) or two casters, which Steady's fall back and these grounds' rosters rarely reach. They are the Bold hero's and the caster ground's Traits by design (8: "earns its place on Bold"). The Bold cells (`run.sh` RISK=bold) were cut from this lane for time |
 | 5 | Step 2: most live Traits average 57 to 89% of their best ground over the five | **Read, not fixed here.** The five open grounds ask much the same questions (formula pulls with packs, brutes and a few casters) | A Trait's `when` is a party state here more than a ground's question. The owner is the grounds' rosters (R10, monster roles), and the staged grounds, built on one weakness or a caster wing, are where step 2 bites |
@@ -768,6 +768,54 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 The pool reads wider: Tarred Through is in 35% of kits and beats First Rank on the body for the front seat in 18 of 23 cells, Carter's Flight in 33%, Long Rite in 15% (on top for 3 healers), Last File on top for 5 tanks.
 
 **Tests:** `tests/hunt-core/trait-rules.mjs` `wider-whens` (each of the five holds where its old line failed and fails just past its new line; every Trait's tooltip says the number its `when` reads; 4 mutants) and `wider-settle` (both paths: a Pyre Field four wearing the five names each on 40+ events of the real settle where the old lines made at most 13, and settles the same in 10-minute and 100-second windows; 1 mutant). No catalogue carries a `when` or a tooltip (`gen-trait-pieces`, `gen-carry-over`, `gen-flame-temper`, `gen-piece-value`, `gen-trades` all `--check` clean), so no migration. The edge's engine data moves (`traits.js`).
+
+### 8.14 Very Rares on every ground from Level 1, ruled (2026-12-23, designer and systems, claude/project-thread-it94d5)
+
+**Owner, 2026-12-22:** "How soon can a purple item drop? Because in my mind it should be whenever." Then: "Yeah let's make that shit drop! Give the open beta people something to be excited about", and "Same as blue". So a Very Rare drops where a Rare does: every open ground, from Level 1, at any Depth.
+
+**How it plays:** any kill can drop a purple. It has two Traits, the first from the ground it dropped on and the second from any open ground, and it lands on gear one of your heroes can wear. A party of four finds its first after about 28 hunted hours at Depth 1 and 14 at Depth 20, some in the first evening. The find comes up in its own purple frame with a chime, the town's chat says it, and the Hunt Report leads with it.
+
+| # | Call | Ruling | Why |
+|---|---|---|---|
+| 1 | The rate | **One in 80 hunted hours a hero at Depth 1** (`very_rare.everyHours` 80, band 60 to 120), a tenth as often as a Rare, twice as often at Depth 20 | At the old 400 an open beta player would see one in a month. At 40 it comes daily and stops being news. Ten blues to a purple keeps "rarer than blue" plain at a glance |
+| 2 | Pairs that are the best | **None is banned for it.** Pruning Cut + Snuffed, File Breaker + Pruning Cut, File Breaker + Ram's Head and Hue and Cry + Last Light all drop. Only a runaway would be banned (8.1 rule 3) | Owner, 2026-12-23: "If nothing is 'the ideal combo' then there's no sought after combos." MEASURED (v0.3.38's settings, 160 heroes, rank III): Pruning Cut + Snuffed is the best weapon pair for 48%, every one in a party with a mage, by 3.2 steps (1.1% of that hero's damage) over the next; without a mage it trails by 7 to 9 steps. File Breaker + Pruning Cut leads by 1.6 steps, Hue and Cry + Last Light by 1.0, File Breaker + Ram's Head never. Clear Head + Low Beam, never banned, leads by 3.1. In 240 paired hunts Pruning Cut + Snuffed on the ranger gave the party 0.2% less XP than the next pair, within the noise (0.3%), and each beat the same bow with no Trait by about 1%. Read again on set/v0.3.40 (no borrowed talents): 46%, 3.1 steps |
+| 3 | Pairs nobody can use both halves of | **Ten banned** (`gear-steps.js` lists them) | On no measured hero did both Traits reach even a fifth of their best hold, on the fight settings before v0.3.38 or on its own. An eleventh, Den Watch + High and Dry, came off the list: a mage now holds each for at least 55% of its best. A purple with a dead half is worse than a blue |
+| 4 | The base a pair lands on | **The seat that can use both Traits** (`trait-roll.js fitTraitOf`). With nobody in that seat, a hero of the party who can use every Trait on it (`fitWornFor`), Rares too | Low Beam with First Blast could land on plate, where the spell Trait does nothing. The starting four has no mage and the Thicket's one helmet Trait is a spell's, so every blue helmet there came on a bronze helm (played 2026-12-23) |
+| 5 | What the store pays | **`valueHours` 40**, twice a Rare of the same rank and item Level: about an hour of pay, where a Rare is about half an hour | Two Traits, two times the price. The input stays at or under half `everyHours` (`DF-3`), so nobody farms purples for the store |
+| 6 | The town's chat | **A Very Rare or a Signature is always told** (`1656-very-rare-told.sql`). The three lines a hero a day hold Rares alone | The find of the week after three blues was told to nobody |
+| 7 | Where the second Trait comes from | **An open ground only** (`veryRarePairs`). Carter's Rest, the Ox Road, the Wyvern Roost and both Catacomb wings join on the day they open | The server has no parts of a closed ground, so a purple with its Trait could never be broken down or carried over (the safety review, S-225 C-1; one in eight Thicket purples) |
+
+**MEASURED** (the engine and the kits of `v7/run.sh`, on all 20 open grounds; two fours a ground, Steady with 3 seeds and Bold: 160 hunts, 160 hero cells; scripts and rows in `/mnt/project-files/very-rares/`):
+
+| A party of four, the flame unlit | Depth 1 | Depth 10 | Depth 20 |
+|---|---|---|---|
+| One Very Rare about every | 20 h | 14 h | 10 h |
+| First one, half the parties by | 28 h | 19 h | 14 h |
+| Seen in the first 10 hunted hours | 18% | 27% | 37% |
+| Found in the first 70 hunted hours (a week), average | 2.4 | 3.9 | 5.8 |
+| None in that week | 7% | 1% | under 1% |
+
+- **Power stays bounded.** Every worn Trait shares `conditionalStepsMax` (20 steps a channel), so a full set of blues is already near the cap. One purple at rank I is about 1.4% more damage, healing or protection than the blue in its place. It fills the cap with fewer pieces and does not raise it.
+- **How long an early one lasts.** Unmoved, two useful Traits outlast plain gear about one tier up. Carry over moves both Traits, one price each, and raises them to the rank the new piece holds, so a good pair can stay for the hero's whole life.
+- **Signatures.** One in 45 h a hero for each one on its home ground, so from Level 40 a four meets Signatures more often than purples. Before Level 24 no ground has one and the purple is the top find. Their rates, homes and rules did not move.
+- **Gold.** The ledger with purples at this price and both carry prices: the reference four spends 85.6% of what it earns, a six hour day 92.7%, and `tests/econ-levers.mjs` is green in every row. The Market's highest price is 100 times the store's value, so no purple is held back from a sale.
+- **Wanted.** A Wanted can name a Very Rare again (`market-wanted.js WANT_PICKS`). It could not while no ground dropped one.
+- **Assumed, not measured:** how fast real parties hunt. Live has about 200 hero hours a day, which is about three purples a day across everyone.
+
+**Walk-through (a new party in the Thicket, real data):**
+
+| Step | What the party holds or can reach | Doable? |
+|---|---|---|
+| 1. Four Level 6 heroes hunt the Thicket at Depth 1 | An open ground with two rollable slots or more (`DF-6` rolls every open ground) | Yes |
+| 2. A kill hits the Very Rare chance | `DROP_HOURS.rolls` `['very_rare', 'rare']`, lit by the edge | Yes |
+| 3. The piece has two Traits at rank I on a base one of them wears | The cell, `veryRarePairs`, `fitTraitOf`, `basesFor` | Yes (DF-4) |
+| 4. The server lands it | `hr_trait_pieces_land`: the pair rule, the count, the rank, the pity step (1654) | Yes (TP-2, both doors) |
+| 5. The purple alert, the chime, the chat line, the hunt summary | `piece-words.js`, `alerts.js`, 1656, `hunt-summary.js` (a purple opens the card, over the result) | Yes (played locally, the pity raised for one hero) |
+| 6. It is worn, sold, carried or listed | The same verbs as a Rare. Reroll is refused, and the card says so | Yes |
+
+**Order.** 1654 and 1655 go before the edge: under the old rules a new edge's banned pairs differ, and a purple would be priced at ten times its value. 1656 goes on either side. **Undo:** `rolls` back to `['rare']` and an edge deploy stops new ones. Pieces already found stay.
+
+**Tests:** `tests/drop-formula.mjs` DF-3, DF-4 and DF-6 (both rarities on every open ground, no pair without a wearer, no hit lost to a Trait with no partner; 6 new mutants), `tests/trait-pieces-db.mjs` TP-2 (both doors, two Traits, always told), `tests/item-standing.mjs` IS-5, `tests/sound.mjs` SND-9, `tests/market-wanted-window.mjs` MW-PIECE.
 
 ## 9. Sinks priced in wage hours, and the gold ledger (2026-11-26, designer, lane/sn-sinks; 20 lane SN and gate 7)
 
@@ -1003,7 +1051,7 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 **How it plays:** a new company climbs the Tower for its best floor and its checkpoints. The first key is on Floor 40, a Bronze one, and the Tower says so from the first climb: "Next Key, Bronze Key, Floor 40", and "Next key" stands beside that landing on the drawing.
 
-**Ruled: the data is the target, the words were wrong.** A key's landing is where its weapons become an upgrade (`src/data/chests.js` THE KEY FORMULAS: Bronze 40, Silver 80, Gold 120, Platinum 140). A Bronze key at Floor 10 would hand a Level 10 party a weapon of item Level 40, the drop far above it that section 11 closes. Nothing moves in the keys, the odds or the server: no migration, not a money surface.
+**Ruled: the data is the target, the words were wrong.** A key's landing is where its weapons become an upgrade (`src/data/chests.js` THE KEY FORMULAS: Bronze 40, Silver 70, Gold 120, Platinum 130; section 7.2 of `28-named-pieces.md`). A Bronze key at Floor 10 would hand a Level 10 party a weapon of item Level 40, the drop far above it that section 11 closes. Nothing moves in the keys, the odds or the server: no migration, not a money surface.
 
 **Fixed** (client, `tests/tower-window.mjs` TW-2 and its mutant, `tests/catacombs-window.mjs` CT-1): "Next key" and the Next Key box read the first landing past the best that GIVES a key on the server's own rows (`nextKeyLanding`), where they read the next landing whether it gave one or not (a best of 0 said Floor 10, a best of 16 said Floor 20). The same class in the Catacombs' doors (`nextKeyDoor`). The page test's fixture held a Bronze key at Floor 10, which is why it was green, so the new cases read the game's own rows.
 
@@ -2172,3 +2220,35 @@ So the first weeks run faster than the pace of record for a company that never o
 **Rares (six grounds, 5 seeds x 5 h, measured in the x1.24 trial, not since):** Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
 
 **Not moved.** Bold's thresholds, and every other ground's XP and coin rows.
+
+## 42. The order of a party never costs it (the outside combat review, 2026-12-23)
+
+**The rule.** The order heroes are seated in never changes what a party can do. A healer stands where it can attack its target and heal the tank. A healer, Mage or bow hero never walks through the monsters round the tank to reach a better spot.
+
+**How it plays.** Two parties with the same heroes, gear and settings earn the same, whoever was hired first.
+
+**Cause 1, Mosslight Glade.** Followers walk behind the tank in seat order. A healer stopped at the first tile it could attack from (`roles.js` `rangedPos`, stop to shoot) and never asked whether it could see the tank from there. Between the two other followers, that tile sat behind a wall in two of the Glade's fights: the tank was out of sight 32% of the time, Greater Mend landed half as often and the party held 60 to 80 steps shallower. Every first hero but a tank or a healer gets that order with the three recruits.
+
+**Cause 2, the Sewer and Pyre Field.** A ranged hero with a monster beside it, on its way to the best tile at its distance, took the straight way: through the tank and the ring round him. It was boxed in on his own tile, took every splash meant for him, and the party fell back one to three times an hour.
+
+**The fix.** `HUNT_ROLES.healer.tends` and `leaderInReach`: the healer takes the best tile it can do both from, and attacks as before when a fight has none. `rangedPos` checks the way: it walks round (up to `SPOT.wayRound` 4 tiles farther), steps back to a clear tile it can attack from, or stands. It goes straight in only for a target it can't attack from any clear tile, or a tank its healer can't reach from one. (Bellstone Cut: a healer that stood for its target alone left the tank unhealed, and half the hunts fell back.) Proof: `tests/hunt-core/roles.mjs` (`no-ground-hides-the-leader-from-the-healer`, `ranged-keeps-out-of-the-ring`, `healer-leaves-its-band-to-reach-the-tank`) and `tests/hunt-core/seat-order.mjs` (whole hunts, watched and with the browser closed).
+
+**Measured.** One hour of Steady hunting after a half-hour climb, the tank first, the six orders of the three behind it, the same dice before and after (`/mnt/project-files/systems-audit/healer-order/`). "Gap": how much more Level XP the best order earns than the worst. An hour's luck alone is worth 2% to 5%.
+
+| Ground, Level | With a Mage: gap | mean XP | Without: gap | mean XP |
+|---|---|---|---|---|
+| Millrace Sewer, 7 | 20% to 3% | +10% | 25% to 13% | +3% |
+| Wickstead, 14 | 2% to 3% | 0% | 3% to 3% | 0% |
+| Mosslight Glade, 22 | 37% to 2% | +8% | 40% to 8% | +12% |
+| Bellstone Cut, 29 | 8% to 6% | 0% | 3% to 3% | -1% |
+| Coppercap Warrens, 41 | 9% to 14% | +1% | 11% to 11% | 0% |
+| Muster Barrows, 60 | 8% to 4% | +1% | 6% to 5% | 0% |
+| Pyre Field, 80 | 22% to 2% | +5% | 28% to 3% | +7% |
+
+Those 84 hunts fell back 37 times before and 3 after. Nobody died. Over three sets of dice the Warrens' orders change places (5% either side of the mean before and after): luck. At the Sewer without a Mage a healer right behind the tank earns 4% less over four sets, from the stray hits the second in line takes: left as it is.
+
+**Only behind a front.** Both rules hold while a hero of the front row lives. With nobody in front (three Mages and a healer) the pack catches whom it reaches, and that four moves as it did before. Without this line it walked clear of every pack and out-earned the best party with a front at the Saltings (1.09 of it) and Wyvern Roost (1.11), which `tests/lineup-v4.mjs` V4-3 refuses. A party with a front plays the same hunt tick for tick.
+
+**Two kill rates re-cut (C7, `tests/level-curve.mjs`).** On most grounds a hammer four with its healer last earns what it did before (every scale ground played both ways, 3 sets of dice, 2 hours). At the Charwood it holds step 88 where it held 38, and read 1.26 of the hours table at Level 142 and 1.29 at 150 (1.08 and 1.10 before; the band is 0.8 to 1.2). The Flooded Wing, which is not open, read 1.22 at 170. `refKillsHead` 125 to 137 and 133 to 138 puts them at 1.15, 1.18 and 1.17. Not lower: a four behind a shield holds at the Charwood what it held (0.98 to 1.04 of the table at its hold with a Mage, 0.73 to 0.90 without), so it gains nothing and pays the whole cut. The Charwood's drops keep their hours (`tools/gen-drop-hours.mjs`; its row in 1635).
+
+**Pace.** With v0.3.39's early Levels (Sewer 5 to 9, Thicket 8 to 14, Wickstead 12 to 18), a hammer or tank start reaches Level 26 in about 32 h and a Mage start in 28 (39 and 34 before, 36.7 planned). Overall pace is its own pass; nothing here is trimmed for it.

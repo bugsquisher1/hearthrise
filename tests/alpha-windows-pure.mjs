@@ -1059,6 +1059,25 @@ async function planRules(base) {
       if (unpriced(1) !== '1 stack has no shop price and stays.' || unpriced(8) !== '8 stacks have no shop price and stay.') fails.push('AW-70b the unpriced stacks read ' + JSON.stringify([unpriced(1), unpriced(8)]));
     }
   }
+  /* AW-70c A CHEST'S FIND IS SOLD BY HAND (town review 2026-12-23 T147: Sell Spare Gear sold a Lamplighter's Wand out of a Bronze Key for 57 gp; no
+     monster drops one, so it read as no Rare). Every Burning Tower weapon, Catacombs piece and world-boss piece stays out of every bulk sale, on a hero who has
+     outgrown them all: Sell Spare Gear (loot-for.js spareOf: the Shop, the end card), Select Outgrown and the category's Sell All. A Bronze Helm beside them goes. */
+  {
+    const { ITEMS } = await imp('src/data/items.js'), { outgrownIds, kindOf } = await imp('src/shell/bag-model.js'), { spareOf } = await imp('src/shell/loot-for.js');
+    const ST = await imp('src/shell/windows/inventory/state.js');
+    const finds = Object.keys(ITEMS).filter((id) => kindOf(id) === 'gear' && (ITEMS[id].towerKey || ITEMS[id].catacombTier || ITEMS[id].event));
+    const has = (k) => finds.filter((id) => ITEMS[id][k]).length;
+    if (has('towerKey') < 28 || has('catacombTier') < 24 || !finds.includes('lamplighters_wand')) fails.push('AW-70c CONTROL: ' + has('towerKey') + ' Tower and ' + has('catacombTier') + ' Catacombs pieces are read');
+    /* the tier above every find in each slot they go in, so nothing of theirs is an upgrade */
+    const over = (slot) => Object.keys(ITEMS).filter((id) => ITEMS[id].slot === slot && ITEMS[id].tier > 7 && !finds.includes(id)).sort((x, y) => (ITEMS[y].iL || 0) - (ITEMS[x].iL || 0))[0];
+    const worn = { ...IRON, weapon: over('weapon') || 'ember_sword', helmet: over('helmet') || 'dawn_helm', boots: over('boots') || 'dawn_boots', cape: over('cape') || 'shadowsilk_cape' };
+    const rowsT = stack(finds.concat('bronze_helm')), bid = Object.fromEntries(rowsT.map((r) => [r.id, 10]));
+    const envT = { inventory: Object.fromEntries(rowsT.map((r) => [r.id, r.qty])), equipment: worn, level: { xp: 1, level: 120, into: 0, need: 100 }, skills: {}, shop: { offers: [], bids: bid }, state: { gold: 5 } };
+    const csT = { slot: 0, status: 'ready', read: (k) => envT[k], record: { residue: { bagView: { cat: 'gear', sort: 'type' } } } };
+    const st = ST.stateOf({ character: csT });
+    for (const [what, ids] of [['Sell Spare Gear', spareOf(csT, rowsT, rulesAre(), bidsOn(rowsT), [csT]).lines.map((l) => l.item)], ['Select Outgrown', st.outgrown], ['Select Outgrown on its own', outgrownIds(rowsT, worn, rulesAre(), {})],
+      ['the category\'s Sell All', ST.sellCatIds(st)]]) if (ids.join() !== 'bronze_helm') fails.push('AW-70c ' + what + ' takes ' + (ids.length ? ids.slice(0, 4).join() + ' (' + ids.length + ')' : 'nothing') + ', want the Bronze Helm alone');
+  }
   /* AW-65 CARRY IN (Tyler 2026-11-02, "Yes, add a press"; Andy: supplies that reached the bag mid-hunt sat unused): while the
      hunt runs and is not on its way home, every hunt supply in the BAG is a row with the server's two counts, what the bar
      spends first (a rune spell spends every tier of its family); never gear or loot; none in town, on the way home or once it
@@ -1164,6 +1183,8 @@ async function itemTruthRules(base) {
   const made = [...new Set(jobRecipes().filter((j) => j.stage !== 'make' && j.trade !== 'fishing' && j.trade !== 'farming').map((j) => j.face))];
   if (made.length < 12) fails.push('AW-60 CONTROL only ' + made.length + ' gathered or refined goods');
   for (const id of made) if (kindWords(id) !== 'Material') fails.push('AW-60 ' + id + ' is headed ' + kindWords(id));
+  /* a tool and a fitting are headed as what they are (played 2026-12-23: the Copper Gauge read Material), and so are two of them */
+  for (const [id, head] of [['kitchen_knife', 'Tool'], ['buckled_grip', 'Tool Fitting'], ['copper_gauge', 'Tool Fitting'], ['marking_brush', 'Tool Fitting']]) if (kindWords(id) !== head) fails.push('AW-60 ' + id + ' is headed ' + kindWords(id));
   /* SELL ALL LOOT: Slime Gel at Crafting 1 with deed III next (Timber Beam -> Slime Gel); Timber Beam itself; the next deed's Silk Thread. */
   const skills = { crafting: { xp: 0, level: 1 }, smithing: { xp: 0, level: 1 } };
   const bag = ['big_bones', 'silk_thread', 'iron_bar', 'iron_ore', 'copper_ore', 'normal_log', 'rat_tail', 'bat_wing'].map((id) => ({ id, qty: 5 }));
@@ -1386,8 +1407,8 @@ async function panelLeftovers(base) {
        ran its price into the purse */
     if (CW.partiesLine(4, 4, false, true) !== '4 of your 4 heroes are in a party.') fails.push('AW-63r a full party\'s line reads ' + JSON.stringify(CW.partiesLine(4, 4, false, true)));
     const { manyName } = await imp('src/data/plurals.js');
-    const many = ['Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
-    if (many !== 'Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
+    const many = ['Kitchen Knife', 'Bronze Bar', 'Coarse Whetstone', 'Mudlark Hook', 'Copper Ore', 'Raw Shrimp', 'Big Bones', 'Ledger Leaf', 'Pup Milk Tooth', 'Ruby', 'Foreman\'s Lash', 'Turnip Juice', 'Training Sword (12 h)', 'Bundle of Bolts'].map(manyName).join(', ');
+    if (many !== 'Kitchen Knives, Bronze Bars, Coarse Whetstones, Mudlark Hooks, Copper Ore, Raw Shrimp, Big Bones, Ledger Leaves, Pup Milk Teeth, Rubies, Foreman\'s Lashes, Turnip Juice, Training Sword (12 h), Bundles of Bolts') fails.push('AW-63r more than one reads ' + many);
     const { sameTyped } = await imp('src/shell/windows/recruits-pane.js');
     const twice = [['Brannock', '', 'brannock '], ['', '', ''], ['A', 'B', 'C']].map(sameTyped);
     if (twice.join() !== '2,-1,-1') fails.push('AW-63r one name typed twice reads ' + twice.join());
@@ -1564,7 +1585,8 @@ async function panelLeftovers(base) {
       || HW.rejoinOf({ ...lead, seats: lead.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.enterOffWords(lead, null, 'meadowbrook_thicket') !== '') fails.push('AW-63b a leader home from its party\'s hunt reads ' + JSON.stringify([HW.rejoinOf(lead, null), HW.enterOffWords(lead, 'mill_cellar', 'meadowbrook_thicket')]));
     const sewer = { hunt: 'millrace_sewer', band: [5, 12] };
     const four = { me: 0, seats: [{ seat: 0, name: 'Brenna', level: 5 }, { seat: 1, name: 'Dalla', level: 5 }, { seat: 2, name: 'Edrin', level: 6 }] };
-    if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'Bold: a death drops Brenna (5), Dalla (5) under Level 5' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== '') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));
+    if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'Bold: a death can drop a hero below Level 5: Brenna (5), Dalla (5)' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== ''
+      || HW.boldFloorWords(sewer, 'bold', null, 5) !== 'Bold: a death can drop the hero below Level 5') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));
   }
   const { overBagWords } = await imp('src/shell/windows/inventory/index.js');
   if (overBagWords(99, 100) !== '' || !/^Bag full/.test(overBagWords(114, 100))) fails.push('AW-63 a bag past its spaces says ' + overBagWords(114, 100));
@@ -1657,6 +1679,9 @@ async function playtestRules(base) {
       const says = BENCH_GOODS.filter((id) => words(id).length > 0);
       if (sells.length) fails.push('AW-WS ' + when + ': Sell all junk sells ' + sells.join(', '));
       if (says.length !== (want ? BENCH_GOODS.length : 0)) fails.push('AW-WS ' + when + ': ' + says.length + ' of ' + BENCH_GOODS.length + ' items name workstations');
+      /* a tool's or a fitting's recipe is no use of its materials until a job makes it (1521, 1691): the first by its name, the others by the count */
+      const grip = usesOf('deserters_buckle').some((w) => /Buckled Grip/.test(w)), bar = usesOf('iron_bar').some((w) => /Pickaxe|Buckled Grip|and 10 more/.test(w));
+      if (grip !== want || bar !== want) fails.push('AW-WS ' + when + ': Deserter\'s Buckle ' + (grip ? 'names' : 'hides') + ' the fitting it makes, an Iron Bar reads ' + JSON.stringify(usesOf('iron_bar')[0]));
     };
     judge('before the server speaks', false);
     const a = hero(), b = hero();
@@ -1691,6 +1716,13 @@ async function playtestRules(base) {
   const lines = (heroes) => companyWearLines(heroes).filter((l) => l.equip_slot === 'ammo').map((l) => l.slot + ':' + l.item + (l.from !== undefined ? '<' + l.from : ''));
   const own = lines([hero(0, [{ id: 'mithril_arrows', qty: 2000 }])]), lent = lines([hero(0, []), hero(1, [{ id: 'mithril_arrows', qty: 2000 }])]);
   if (own.join() !== '0:mithril_arrows' || lent.join() !== '1:mithril_arrows') fails.push('AW-81 the company Start loads ' + JSON.stringify({ own, lent }) + ' (want each hero its own stack, none passed through Storage)');
+  /* what a saved loadout wears (upgrade-pick.js loadoutNeeds): the most copies one of them wears, less the ones on; no plain copy for a Rare's slot; none for the
+     one in use while the worn set fights as it does, all of it while it does not */
+  const { loadoutNeeds } = await imp('src/core/upgrade-pick.js');
+  const kit = (gear, o = {}) => ({ gear, discipline: 'shield', wearing: false, ...o }), rings = kit({ ring1: 'copper_ring', ring2: 'copper_ring', body: 'iron_platebody' });
+  const needs = [[[rings, kit({ ring1: 'copper_ring' })], 'shield', { ring1: 'copper_ring' }], [[kit({ body: 'iron_platebody' }, { pieces: { body: 'x' } })], 'shield', {}],
+    [[{ ...rings, wearing: true }], 'shield', {}], [[{ ...rings, wearing: true }], 'ranged', {}], [null, null, null]].map((a) => JSON.stringify(loadoutNeeds(.../** @type {[any, any, any]} */ (a)))).join(' ');
+  if (needs !== '{"copper_ring":1,"iron_platebody":1} {} {} {"copper_ring":2,"iron_platebody":1} {}') fails.push('AW-81 saved loadouts need ' + needs);
   /* AW-82 */
   const { CONSUMABLES } = await imp('src/data/consumables.js');
   const storeFood = Object.keys(CONSUMABLES).find((id) => CONSUMABLES[id].source === 'store' && CONSUMABLES[id].kind === 'food');
@@ -1778,6 +1810,7 @@ async function playtestRules(base) {
 const MUTANTS = [
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
+  ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (!lit && KINDS[j.kind].ships === 'tools') continue;", ''],
   ['work switch: AW-WS the item\'s use ignores the switch', 'src/shell/bag-model.js', 'workSwitchOn() && BENCH_GOODS', 'BENCH_GOODS'],
   ['work switch: AW-WS no hero is followed', 'src/app/game-half.js', 'observeSessions(followWorkSwitch);', ''],
   ['work switch: AW-WS a section heard before is heard again', 'src/session/work-switch.js', 'section === undefined || section === heard', 'section === undefined'],
@@ -1822,6 +1855,7 @@ const MUTANTS = [
   ['plans: a food in Storage offers no Withdraw', 'src/shell/hunt-go.js', "    const take = parts.filter((p) => p.own && p.own.stored > 0).map((p) => ({ item: p.own.id, qty: p.own.stored }));", '    const take = [];'],
   ['item truth: a whetstone is fired from a bow again', 'src/shell/item-lore.js', "if (it.reqSkill === 'melee') return t('item.ammo_whetstone'", "if (it.reqSkill === 'nope') return t('item.ammo_whetstone'"],
   ['item truth: a kit stone says sell it', 'src/shell/item-lore.js', "Number(it.v) > 0 ? t('item.sell_it') : ", "true ? t('item.sell_it') : "],
+  ['item truth: a fitting is headed Material', 'src/shell/item-lore.js', "t(fitOf(id) ? 'work.fit_label' : 'item.type_tool')", "t('item.type_tool')"],
   ['item truth: a seed says sell it', 'src/shell/item-lore.js', "  if (it.seed) out.push(t('item.plant_it'));\n", ''],
   /* lane/a-key-never-junk: the Hall Key back under Junk, so Sell all junk sells it */
   ['item truth: a key files as junk again', 'src/shell/bag-model.js', "  if (it.opens) return 'other';\n", ''],
@@ -1973,6 +2007,9 @@ const MUTANTS = [
   ['plans: AW-64 a stack under its skill is offered as a spare', 'src/shell/hunt-go.js', ' && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));', ' && !plan.steps.some((x) => x.id === r.id));'],
   ['plans: AW-70 spare gear sells the start kit', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && "],
   ['plans: AW-70 an outgrown Klub is kept from Sell spare gear', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && !isStartKit(r.id) && r.id !== 'klappas_club' && "],
+  ['plans: AW-70c spare gear sells a chest\'s find', 'src/shell/bag-model.js', ' && !soldByHand(r.id) && !wanted.has(r.id)', ' && !wanted.has(r.id)'],
+  ['plans: AW-70c a Tower weapon alone is kept', 'src/shell/bag-model.js', 'it.towerKey || it.catacombTier || it.event', 'it.towerKey'],
+  ['plans: AW-70c Sell all gear sells a chest\'s find', 'src/shell/windows/inventory/state.js', ' && !soldByHand(id));', ');'],
   ['plans: AW-70 spare gear sells a higher tier', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", 'return !w; });'],
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)', ' && !wanted.has(r.id) && !aboveWorn(r.id, worn)'],

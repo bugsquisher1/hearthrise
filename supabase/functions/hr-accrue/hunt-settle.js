@@ -67,7 +67,7 @@ import { trainingStopMs } from '../../../src/core/hunt/training.js';
 import { sessionModeOf } from '../../../src/data/session-modes.js';
 import { towerOf, towerMonsters, towerRoom } from '../../../src/core/hunt/tower.js';
 import { SERVER_ONLY_EVENTS } from '../../../src/core/hunt/events.js';
-import { looks, askLook, lookNotes, lightOf, checkFrom, HUNT_LOOK_PUT_SQL } from './hunt-look.js';
+import { looks, askLook, lookNotes, lightOf, checkFrom, storeOnce, withStore, HUNT_LOOK_PUT_SQL } from './hunt-look.js';
 import { dbCodeOf, dbRetryCode, dbSkewCode, dbDataCode, scrubText } from './edge-faults.js';
 
 /* A DEPLOY IN FLIGHT (2026-12-11-hunt-deploy-no-forfeit.sql). The read carries the server catalogue's
@@ -376,13 +376,14 @@ export function retryableSettle(v) {
    whole envelope, and the caller's envelope is no longer a term here: see HUNT_STATE_SQL.
    ONE READ A SETTLE (the 11-19 server audit row 10 = arch audit item 10): every member's perk stack is a term of
    this statement too (`perks`: hr_perks_of by `user:slot`, the same function tick-reads.js calls), not a statement
-   a member. `r` is materialized: inlined, each r.inst ran the party read (per-player-cost party_reads_a_settle). */
+   a member. `r` is materialized: inlined, each r.inst ran the party read (per-player-cost party_reads_a_settle).
+   `inst` leaves the database through STORE_ONCE (hunt-look.js): the store's price list once, not once a member. */
 export const HUNT_READ_SQL = `
   with g as (select case when $3::text is null then true
                          else public.hr_rate_gate($1::uuid, $2::int, $3::text) end as allowed),
        r as materialized (select g.allowed, case when g.allowed then public.hr_hunt_instance_read($1::uuid, $2::int) end as inst from g)
   select r.allowed                                                                  as allowed,
-         r.inst                                                                     as inst,
+         ${storeOnce('r.inst')} as inst,
          now()                                                                      as now,
          (select jsonb_object_agg((m->>'user') || ':' || (m->>'slot'), public.hr_perks_of((m->>'user')::uuid, (m->>'slot')::int))
             from jsonb_array_elements(case when jsonb_typeof(r.inst->'members') = 'array'
@@ -437,11 +438,22 @@ function envReader(o) {
 export const HUNT_APPLY_SQL = `
   select public.hr_hunt_apply_instance($1::uuid, $2::bigint, $3::text::jsonb, $4::text::jsonb,
                                        $5::uuid, $6::int) as res`;
+/* ...the world tick's commit, whose answer nobody shows: of each member only who it was and whether its hunt ended (paidAnswer), not its
+   session, report and row (9 KB of the 58 a closed save took off the database, 2026-12-23). A refusal answers whole. */
+export const HUNT_APPLY_TICK_SQL = `
+  with a as materialized (select public.hr_hunt_apply_instance($1::uuid, $2::bigint, $3::text::jsonb, $4::text::jsonb,
+                                                               $5::uuid, $6::int) as res)
+  select case when a.res->>'ok' = 'true' and jsonb_typeof(a.res->'members') = 'array'
+              then a.res || jsonb_build_object('members', (select jsonb_agg(jsonb_build_object('user', m.v->'user', 'slot', m.v->'slot',
+                     'hunt_settle', jsonb_build_object('ended', m.v->'hunt_settle'->'ended')) order by m.n) from jsonb_array_elements(a.res->'members') with ordinality m(v, n)))
+              else a.res end as res from a`;
 /* ...a viewed ask's commit: the apply first (materialized), then the mark of the viewer ($7, $8) once it landed */
 export const HUNT_APPLY_WATCHED_SQL = `
   with a as materialized (select public.hr_hunt_apply_instance($1::uuid, $2::bigint, $3::text::jsonb, $4::text::jsonb,
                                                                $5::uuid, $6::int) as res)
   select a.res as res, case when a.res->>'ok' = 'true' then public.hr_hunt_watch_note($7::uuid, $8::int) end as watched from a`;
+/** Every statement a save commits with (the tests tell a commit by them). */
+export const HUNT_APPLIES = Object.freeze([HUNT_APPLY_SQL, HUNT_APPLY_TICK_SQL, HUNT_APPLY_WATCHED_SQL]);
 
 /* "Is a hunt open?" — the cheap read the accrue and collect paths make so the
    old pricing never runs for a hunter. 42883 (no such function) reads "no". */
@@ -485,6 +497,8 @@ export function huntSessionFromRead(h, instanceId) {
     swingIndex: num(h.swing_index),
     bag: h.bag || {},
     hoursLimit: num(h.hours_limit),
+    /* A TRAINING SESSION'S TARGET LEVEL (hunt_sessions.stop_level, hr_training_start p_stop); absent or null = none. */
+    stopLevel: num(h.stop_level),
     leaveAtMs: num(h.leave_at_ms),
     changeAtMs: num(h.change_at_ms),
     /* THE KILL SWITCH ends the hunt at its first boundary ('server', END_ORDER
@@ -772,7 +786,7 @@ async function settlePlan(o, mode, budget, plan) {
     let res;
     try {
       res = await commitHuntSettle(o.exec, { ...p.commit, project: projected ? { user, slot } : null,
-        watch: mode === 'settle' && o.live === true ? { user, slot } : null });
+        watch: mode === 'settle' && o.live === true ? { user, slot } : null, tick: mode === 'tick' });
     } catch (e) {
       /* THE COMMIT FAILED (its statement rolled back whole). A transient error or deploy skew stops here (faultOf: a clean
          retry, never counted). A value the database refused (class 22, 23: an overflow, a constraint) is the answer at once: a
@@ -854,11 +868,11 @@ async function lookAnswer(o, k) {
 async function lookAhead(o, plan, budget, peers) {
   const saveAt = Math.min(plan.fromMs + HUNT_FLUSH_MS, plan.stopMs);
   if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan.toMs === plan.endMs && plan.endMs < saveAt)) return null;
-  if (runCutMs(budget) < HUNT_RUN_CUT_MS) return null;   // its run is never cut, so it wants a worker with a whole run's room
+  if (workerFull(budget)) return null;
   const notes = lookNotes(savesNow, plan.endMs);
   let p = null;
   try {
-    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock, undefined, budget.worker);
+    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock, runCutMs(budget), budget.worker);
   } catch (e) {
     charge(budget, engineMsOf(e));
     return null;   // the ordinary settle meets the throw at its own, shorter window
@@ -868,10 +882,14 @@ async function lookAhead(o, plan, budget, peers) {
   if (!p.out.accrued || p.out.faults || (dueIn(p.out) !== null && !notes.due())) return null;
   const last = notes.steps[notes.steps.length - 1];
   if (!last || last[0] < plan.endMs) return notes.due() ? { p } : null;
+  /* A RUN CUT AT THE ROOM ITS WORKER HAD LEFT (2026-12-23) is kept like any other, for the shorter time it reaches: its save lands then. With
+     16 pages on one engine two of three checks met a worker past its first run, and each replayed the fight from its last save on a read of its
+     own. One that ends before the next check is not worth a save of its own: it answers this ask and the next looks ahead again. */
+  const keep = notes.due() || p.out.settledTo >= saveAt || last[0] - plan.endMs >= LOOK_SLACK_MS;
   const light = lightOf(plan.inst, notes.steps, huntCheckOf(plan.inst, p.out, peers), peers);
   if (!light) return null;
   const answer = JSON.stringify({ ...shownOf(o, p.out), fromMs: plan.fromMs, toMs: p.out.settledTo });
-  try {
+  if (keep) try {
     await o.exec(HUNT_LOOK_PUT_SQL, [plan.inst.id, p.commit.worldSwingFrom, plan.sig, plan.digest, last[0], JSON.stringify(light),
       JSON.stringify({ settle: p.commit.settle, members: p.commit.members }), answer]);
   } catch (e) {
@@ -916,6 +934,7 @@ export async function readHuntSettle(o, mode, got = null) {
   if (!mine.state || mine.state.ok !== true) {
     return { answer: { outcome: 'none', reason: 'no_character', ...refusal(409, (mine.state && mine.state.error) || 'no_character') } };
   }
+  withStore(r.members);
   const inst = r.instance;
   if (worldShapePending(inst.world_shape)) {
     return { answer: { outcome: 'nothing', reason: 'world_shape_pending', status: 200,
@@ -1016,7 +1035,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
     /* PERSONAL LOOT (1076-personal-loot.sql): the instance's own rule, frozen by the server when its hunt began (hunt_instances.personal_loot
        through the read); each hero that took part in a kill rolls its own drops (src/core/hunt-rewards.js payPersonal). Never a client value */
     ...(inst.personal_loot === true ? { personalLoot: true } : {}),
-    ...(onSwing ? { onSwing } : { stopRun: () => swingClock() - s0 >= cutMs }),
+    ...(onSwing ? { onSwing: (at) => onSwing(at) || swingClock() - s0 >= cutMs } : { stopRun: () => swingClock() - s0 >= cutMs }),
   }));
   if (!out.accrued) return { out, commit: null, engineMs };
   const payload = [];
@@ -1188,7 +1207,7 @@ export async function commitHuntSettle(exec, c) {
       JSON.stringify(c.members), c.project ? c.project.user : null, c.project ? c.project.slot : null];
     /* `c.watch` ({ user, slot }): a viewed ask's commit, which marks what it answers with (HUNT_APPLY_WATCHED_SQL) */
     const [r] = await (c.watch ? orPlain(exec, HUNT_APPLY_WATCHED_SQL, HUNT_APPLY_SQL, [...args, c.watch.user, c.watch.slot], args)
-      : exec(HUNT_APPLY_SQL, args));
+      : exec(c.tick && !c.project ? HUNT_APPLY_TICK_SQL : HUNT_APPLY_SQL, args));
     return r && r.res;
   } catch (e) {
     if (String((e && e.code) ?? '') !== 'HR000') throw e;

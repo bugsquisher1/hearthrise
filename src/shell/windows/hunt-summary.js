@@ -22,9 +22,11 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { topLoot } from '../loot-for.js';
 import { itemLines, rareLines } from './hunt-summary-lines.js';
-import { runIntent } from '../intent-words.js';
+import { isBigFind } from '../piece-words.js';
+import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
+import { WORLD_BOSS } from '../../data/world-boss.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
@@ -32,7 +34,7 @@ import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/pa
 import { ownPartyOf, againAllWords, againAll, againRiskOf } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
-import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
+import { nameOf, bagOf, bagExpandOf, blessingsOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
@@ -45,9 +47,9 @@ import { townStepsOf, depositPlanned, alwaysSell, aloneWay } from '../back-in-to
 import { bagHeroOf, crewOf, companyRows, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
-import { blessingsOf } from '../../session/item-sections.js';
 import { t } from '../../render/player-text.js';
 import { moreHtml } from '../more.js';
+import '../../data/text/late/boss.js';
 import '../../data/text/late/tower.js';
 import '../../data/text/late/catacomb.js';
 import { skillWord } from '../training-words.js';
@@ -63,7 +65,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
+import { goAskOf, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
@@ -72,11 +74,10 @@ export { sellOut };
 const blessAskKey = (s) => (s && s.id === 'bless' && s.cost > 0 ? 'bless:' + s.cost : '');
 const blessAsked = (sc) => !!sc.asked && sc.asked.key.startsWith('bless:');
 
-/* Why Hunt again has nothing to send: a called room has one door, its paid press (src/data/boss-calls.js), a keyed hall its key on the ground's
-   page (src/data/boss-halls.js), and an old hunt that kept no settings. */
+/* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
 const againOffWords = (cur) => {
-  /* a run starts only at its own door, the Tower window: the Tower's Climb tab, a Catacombs wing's Catacombs tab */
-  const run = runRulesOf(cur.hunt);
+  if (cur.hunt === WORLD_BOSS.hunt) return refusalWords('world_boss_only');
+  const run = runRulesOf(cur.hunt);   // a run starts only at its own door, the Tower window's tabs
   if (run) return run.family === 'catacomb' ? t('catacomb.again_off') : t('tower.again_off');
   const room = roomOfHunt(cur.hunt);
   if (room && room.kind === 'hall') return BOSS_HALL_WORDS.again.replace('{key}', itemName(room.key));
@@ -145,6 +146,7 @@ export function resultOf(cur) {
       /* A called boss counts no kill (src/data/boss-calls.js): the reason line says he's down, and "Kills 0" would say he isn't. */
       called ? { key: 'ms', label: t('summary.fig_time'), value: took(cur.ms) || whole(null) }
         : { key: 'kills', label: t('summary.fig_kills'), value: whole(cur.kills), sub: took(cur.ms) ? t('summary.fig_in', { time: took(cur.ms) }) : '' },
+      ...(cur.points === null || cur.points === undefined ? [] : [{ key: 'points', label: t('boss.points'), value: plus(cur.points, whole) }]),   // the world boss's (1796)
     ],
   };
 }
@@ -182,6 +184,9 @@ export function renderHuntSummary() {
     + '<section class="hsum-live"><h3 class="hw-ledger-head is-on">' + t('hunting.just_now') + '</h3><ul class="hsum-falls hsum-live-falls"></ul></section>'
     + '<section class="hsum-card">'
     + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
+    /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat under Top loot, below the fold at 1440x900): a Very Rare's or a Signature's
+       row, in its own frame, over the result; a Rare keeps its place first under Top loot */
+    + '<ul class="hsum-finds hsum-list"></ul>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1: three chores led the card and every number sat under the fold): the Level line, the three
        figures, then why it ended (../result-block.js, the away card's block too) */
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
@@ -310,8 +315,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const mates = cur.live ? [] : mateCardsOf(cs, cur, ctx.peers(), summariesOf);
     const loot = topLoot(heroes, cur.loot, mates, nameOf(cs) || '');
     const finds = roomFinds(ctx, cs, cur, mates.map((m) => m.hero));
-    /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
-    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
+    /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf); the big finds at the card's head */
+    const all = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen), rares = all.filter((x) => !isBigFind(x.p));
+    rareLines(root.querySelector('.hsum-finds'), ctx, all.filter((x) => isBigFind(x.p)));
     cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
     rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
@@ -550,9 +556,9 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
 function againAsk(ctx, cs, hunt, how) {
-  const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter';
-  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf) */
-  return goAskOf(cs, hunt, { party, rejoining, heroes: goingOwn(ctx.peers(), cs, party, rejoining) });
+  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), their Stamina and their supplies */
+  const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
+  return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while

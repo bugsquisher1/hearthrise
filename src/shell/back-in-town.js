@@ -48,7 +48,8 @@ import { upgradeWords } from './upgrade-plan.js';
 import { upgradeOf } from './widgets/upgrade-line.js';
 import { storeWords } from './intent-words.js';
 import { spareOf } from './loot-for.js';
-import { nextBuyOf } from './next-buy.js';
+import { nextBuyOf, worthIt } from './next-buy.js';
+import { outfitHeroes, outfitPlan, outfitWords } from './party-outfit.js';
 import { bagOf, rulesOf, shopOf, blessingsOf, goldOf, nameOf } from '../session/item-sections.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { THE_PATH } from '../data/the-path.js';
@@ -195,8 +196,9 @@ export function townSteps(o) {
   /* spare: SELL SPARE GEAR (loot-for.js spareOf, the Shop's own button): outgrown pieces no use is read for, never a stack the Sell row
      already names; one sale's worth, the press sells on like Sell */
   const spare = (o && o.spare && Array.isArray(o.spare.lines) ? o.spare.lines : []).filter((l) => !marked.has(l.item) && bids && bids.has(l.item));
-  const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * Math.max(l.qty, Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity))), 0);
-  add({ id: 'spare', count: spare.length, title: t('summary.spare_n', { count: spare.length, total: gold(spareWorth) }),
+  const sold = (l) => Math.max(l.qty, Math.min(held.get(l.item) || 0, SALES_PER_PRESS * sellQty(Infinity)));
+  const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * sold(l), 0), spareCount = spare.reduce((n, l) => n + sold(l), 0);   // two helms are two pieces (2026-12-23)
+  add({ id: 'spare', count: spareCount, title: t('summary.spare_n', { count: spareCount, total: gold(spareWorth) }),
     words: spare.length ? t('summary.spare_words', { names: names(spare.map((l) => l.item)) }) : '', verb: t('controls.sell'), icon: spare.length ? spare[0].item : null,
     lines: spare, gold: spareWorth });
   /* always: the junk this card sold with no plan (`sold`, the window's scratch), while the server's plan does not say Sell for it; one press sets
@@ -273,6 +275,21 @@ export function townSteps(o) {
   return { steps: out, primary: first ? first.id : 'again' };
 }
 
+/**
+ * THE CARD'S NEXT BUY: this hero's own (next-buy.js), but the party's gear before a House, a room or a look while the Shop's one press covers
+ * two pieces or more (party-outfit.js) and together they are no small change (played 2026-12-23: "Next buy: House (26,000 gp)" while the
+ * Shop held 24 upgrades for the party, each too cheap beside the purse to be named alone).
+ */
+export function buyOf(cs, plan, heroes) {
+  const buy = nextBuyOf(cs, plan), purse = goldOf(cs);
+  if (buy && ['gear', 'weapon', 'perk'].includes(buy.kind) && !buy.short) return buy;
+  const all = outfitPlan(outfitHeroes(cs, heroes), purse);
+  if (!all || !worthIt(purse)({ gold: all.total })) return buy;
+  const name = t(all.names.length > 1 ? 'shop.outfit_party' : 'shop.outfit_one');
+  return { kind: 'outfit', title: t('summary.buy_next', { what: t('summary.what_price', { name, price: gold(all.total) }) }), words: outfitWords(all),
+    icon: all.buys[0].id, place: { kind: 'shop', item: all.buys[0].id } };
+}
+
 /** This character's steps, from what the server sent. `did`: the steps pressed on this card, `sold`: the junk its sale took with no plan (the window's scratch), `spent`: townSteps', `heroes`: the account's open heroes (Sell spare gear keeps what any of them would wear). */
 export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const shop = shopOf(cs), plan = upgradeOf(cs), bag = bagOf(cs), rules = rulesOf(cs);
@@ -280,7 +297,7 @@ export function townStepsOf(cs, did, sold, card, spent, heroes) {
   const h = huntOf(cs);
   const free = !!h && h.ended && sessionModeOfHunt(h.huntId).deathLossPm === 0;
   const blessQuiet = card != null && !blessDay(BLESS_DAY, cs, card, serverNowOf(cs) ?? Date.now());
-  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: nextBuyOf(cs, plan), free, ground: groundOf(cs, h), blessQuiet,
+  return townSteps({ plan, bag, rules, bids: shop ? shop.bids : null, store: shop ? shop.store : null, spent, spare: rules ? spareOf(cs, bag || [], rules, shop, heroes) : null, blessings: blessingsOf(cs), purse: goldOf(cs), did, buy: buyOf(cs, plan, heroes), free, ground: groundOf(cs, h), blessQuiet,
     outgrown: !!h && h.ended && h.endReason === 'outgrown', tower: towerWaits(cs) && rested(cs),
     work: !!h && h.ended && h.endReason === 'stamina' && !rested(cs) && assignmentOf(cs).kind === 'idle', needs: upgradeNeeds(homeOf(cs), chestsOf(cs)), sold: sold || [], party: partyToMake(cs, h), crew: crewOf(cs), led: !!(partyMembershipOf(cs) && !partyMembershipOf(cs).isLeader) });
 }

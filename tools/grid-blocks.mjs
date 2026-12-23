@@ -51,11 +51,15 @@ export function blocksText(runs) {
 }
 
 const FIELD = /\n {2}blocks: Object\.freeze\(\[\n[\s\S]*?\n {2}\]\),\n/;
+/* the same field in a pack's grid, which tools/pack/files.mjs writes on one line */
+const PACK_FIELD = /"blocks": \[(?: \[ \d+, \d+, \d+ \],?)* \]/;
+const packBlocks = (runs) => '"blocks": [' + runs.map((r) => ' [ ' + r.join(', ') + ' ]').join(',') + ' ]';
 
 /** A grid's text with `runs` as its blocks (none: the field removed). Throws on a blocks field it did not write. */
 export function withBlocks(text, runs) {
   const field = runs.length ? blocksText(runs) : '';
   if (FIELD.test(text)) return text.replace(FIELD, '\n' + field);
+  if (runs.length && PACK_FIELD.test(text)) return text.replace(PACK_FIELD, packBlocks(runs));
   if (/\bblocks\b/.test(text)) throw new Error('a blocks field this tool did not write');
   if (!field) return text;
   const end = text.lastIndexOf('});');

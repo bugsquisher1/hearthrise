@@ -128,7 +128,7 @@ export function liftBody(img, steps, into = {}) {
     const top = lumHex(ramp[ramp.length - 1]);
     const [next, own = steps] = [into[name] || []].flat();
     const chain = next ? [...ramp, ...RAMPS[next].filter((c) => lumHex(c) > top)] : ramp;
-    ramp.forEach((c, k) => { at[c] = UNLIFTED.includes(name) && !next ? c : chain[Math.min(chain.length - 1, k + own)]; });
+    ramp.forEach((c, k) => { at[c] = UNLIFTED.includes(name) && !next ? c : chain[Math.max(0, Math.min(chain.length - 1, k + own))]; });
   }
   const out = createImage(img.width, img.height);
   const on = (x, y) => x >= 0 && y >= 0 && x < img.width && y < img.height && img.data[(y * img.width + x) * 4 + 3] >= ALPHA_CUT;
@@ -145,6 +145,7 @@ export function liftBody(img, steps, into = {}) {
 /**
  * A rim light: liftBody on the ring alone, the body pixels just inside the outline that ring-contrast.mjs measures, so a dark
  * drawing (a peat brute, a charred oak) reads off a dark floor and keeps its own colours inside. `rim` { steps, into? } as liftBody.
+ * Steps below zero shade the ring, for a pale body on a bright floor (the salt flat).
  */
 export function rimLight(img, { steps, into }) {
   const up = liftBody(img, steps, into), out = createImage(img.width, img.height);

@@ -28,4 +28,5 @@ export const WINDOWS_TEXT = Object.freeze({
   help_configure: 'Pick what this slot does, then when it fires.',
   help_prep: 'Pick a setup and press Use before a hunt.',
   key_to: 'to',
+  profile: 'Character Profile',
 });

@@ -114,6 +114,7 @@ const COMPONENT_SCOPED = {
   '--it-size': 'the new interface (?ui=iron): one talent socket\'s side on the stone map; varies per kind of talent; local to .it (iron-talents.css)',
   '--it-k': 'the new interface (?ui=iron): the arm of the picked talent\'s corner bracket; local to .it',
   '--fl': 'the new interface (?ui=iron): the flame color of a powder, its queue row and its card on the Great Hearth counter; set per row by data-flame, local to .ti-havora (iron-town.css)',
+  '--so-cloth': 'the new interface (?ui=iron): the color of the banner over a Party seat, one per player; set per seat by data-cloth, local to .so-seat (iron-social.css)',
   '--ic-step': 'the new interface (?ui=iron): one Character doll socket and its gap; local to .ic (iron-character.css)',
   '--ic-doll': 'the new interface (?ui=iron): the Character doll\'s width, its columns times --ic-step; local to .ic',
   '--ic-gap': 'the new interface (?ui=iron): the Character doll\'s socket gap; local to .ic',

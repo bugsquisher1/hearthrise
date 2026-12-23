@@ -42,7 +42,7 @@ export const DETAILS = {
   quantity: 'Ilość',
   shop_value: 'Wartość w sklepie',
   stack_value: 'Wartość stosu',
-  no_value: 'Bez wartości',
+  no_value: 'Brak',
   attributes: 'Atrybuty',
   effect: 'Efekt',
   versus: 'Porównanie z: {item}',

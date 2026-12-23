@@ -486,6 +486,9 @@
   :root[data-ui="iron"] .is-iron .hi-seat-st { display: grid; align-self: start; gap: 0; }
 }
 
+/* the Depth bar is read before the picture, and before the warning's sentence, which its tooltip says (hunt-facts.js barFirst) */
+:root[data-ui="iron"] .is-iron :is(.is-snug :is(.hd-scene, .hd-intro), .is-bare .hf-threat > p) { display: none; }
+
 /* OVER A FIGHT WITH BOTH ROWS OF THE ACTION BAR OPEN (hunt-iron-page.js is-low; review 2026-12-23 H22): the map and Hunting Depth keep the room. The pictures,
    the map's key, the warning's sentence and the heroes' faces come back with it: the head, the figures and each hero's Level stay. */
 :root[data-ui="iron"] .is-iron.is-low :is(.hd-intro, .hd-scene, .hmap-legend, .hf-threat > p, .hi-face, .hi-seat-st, .hi-fit) { display: none; }
@@ -493,9 +496,7 @@
 :root[data-ui="iron"] .is-iron.is-low .hi-seat-name { margin: 0; font-family: var(--f-ui); }
 /* ...a reading over the Depth bar stands on one line where its words fit, so on Bold the numbers under the bar are in view too */
 :root[data-ui="iron"] .is-iron.is-fight .hd-trip > div:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: calc(2 * var(--m-ap)); }
-/* ...and on a ground far above the party the Depth bar stays in view under the warning: with one row its sentence goes to the tooltip (hunt-facts.js), with both the
-   warning, the Depth and each Risk are a line shorter */
-:root[data-ui="iron"] .is-iron.is-short .hf-threat > p { display: none; }
+/* ...and on a ground far above the party the Depth bar stays in view under the warning: with both rows the warning, the Depth and each Risk are a line shorter */
 :root[data-ui="iron"] .is-iron.is-low .hf-threat:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: calc(3 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)) 0 calc(5 * var(--m-ap)); margin-bottom: calc(1.5 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron.is-low .hf-threat > b { font-size: var(--t-small); letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron.is-low .hf-threat-rows { display: block; }

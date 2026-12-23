@@ -132,7 +132,7 @@ async function deathRule({ fails, open, shot }) {
     for (const [what, re] of [['the killer', /was slain by Rat King/], ['the Level XP lost', /Level XP Lost −1,200/], ['the skill XP lost', /Melee XP Lost −40/], ['the Blessing', /Blessing Consumed/], ['the XP it saved', /Level XP Saved 300/]])
       if (!re.test(say)) fails.push('EI-3 the card leaves out ' + what + ': ' + say.slice(0, 400));
     if ((await off(o.page, W + '[data-hs-act="death-bless"]')) !== false) fails.push('EI-3 Bless is not offered');
-    /* the press breaks before its price, never inside the name or the amount (H75: "Bless Cyrus" over "Vale") */
+    /* the press takes two lines at most and breaks before its price, never inside the name or the amount (H75: "Bless Cyrus" over "Vale") */
     for (const name of ['Cyrus Vale', 'Bartholomew Ashgrove']) {
       Object.assign(o.s.env, { name, gold: 90000, state: Object.assign({}, o.s.env.state, { gold: 90000 }), blessings: { permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 16497, held: false }] } });
       await pushEnvelope(o.page, o.s);
@@ -141,7 +141,7 @@ async function deathRule({ fails, open, shot }) {
       const cut = await o.page.evaluate(([w, parts]) => {
         const e = document.querySelector(w + '[data-hs-act="death-bless"]'), box = e.getBoundingClientRect(), tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
         let node = tw.nextNode(); while (node && !node.data.trim()) node = tw.nextNode();
-        return parts.filter((p) => { const at = node.data.replace(/\u00a0/g, ' ').indexOf(p), r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + p.length); const l = [...r.getClientRects()]; return (p !== e.textContent.replace(/\u00a0/g, ' ') && new Set(l.map((x) => Math.round(x.top))).size !== 1) || l.some((x) => x.left < box.left + 4 || x.right > box.right - 4); });
+        return parts.filter((p) => { const at = node.data.replace(/\u00a0/g, ' ').indexOf(p), r = document.createRange(); r.setStart(node, at); r.setEnd(node, at + p.length); const l = [...r.getClientRects()]; return new Set(l.map((x) => Math.round(x.top))).size > (p === e.textContent.replace(/\u00a0/g, ' ') ? 2 : 1) || l.some((x) => x.left < box.left + 4 || x.right > box.right - 4); });
       }, [W, [name, '16,497 gp', 'Bless ' + name + ' \u2014 16,497 gp']]);
       await shot(o.page, 'early-bless-' + name.length);
       if (cut.length) fails.push('EI-3 the Bless press breaks or cuts ' + cut.join(' and '));
@@ -464,7 +464,7 @@ const MUTANTS = [
   ['EI-1 a bad name is sent', 'src/shell/windows/recruit.js', 'if (bad >= 0 || sameTyped(p.names) >= 0) {', 'if (false) {'],
   ['EI-2 Keep is on with nothing chosen', 'src/shell/windows/cache.js', "press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')", "sc.pick ??= 0; press('cb-keep', v.step === 'open', sc.pick === null ? t('early.cb_choose_one')"],
   ['EI-3 the Bless press breaks inside the name', 'src/shell/windows/death-iron.js', "{ name: held(name), price: held(gold(cost)) }", '{ name, price: gold(cost) }'],
-  ['EI-3 a long name runs out of the Bless press', 'src/styles/early.css', '.dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }', '.dc-foot > button.is-long { letter-spacing: .1em; }'],
+  ['EI-3 a long name takes the Bless press to three lines', 'src/styles/early.css', '.dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }', '.dc-foot > button.is-long { letter-spacing: .1em; }'],
   ['EI-3 the card leaves out what the Blessing saved', 'src/shell/windows/death-iron.js', "t('early.dc_saved')", "t('early.dc_level')"],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],

@@ -109,6 +109,18 @@ export function lastRow(box, lim, top) {
   }
   return end;
 }
+/** THE DEPTH BAR BEFORE THE PICTURE: where the bar and its numbers do not fit over the page's foot the picture waits, then the warning's sentence, which its
+ *  tooltip says (a fight leaves the window less: at 1911 x 936 the bar of a ground far above the party was out of view). Measured once for each thing shown. */
+const GIVES = ['is-snug', 'is-bare'];
+export function barFirst(det, page) {
+  const ends = det.querySelector('.dp-ends'), key = [det.querySelector('.hw-hd-name').textContent, det.clientHeight, det.querySelector('.hw-hd-foot').offsetHeight, det.classList.contains('is-warned')].join('|');
+  if (page.hdBar === key || !ends || !ends.getClientRects().length) return;
+  page.style.maxHeight = page.hdRows = '';   // wholeRows cuts the page again
+  for (const c of GIVES) cls(det, c, false);
+  for (const c of GIVES) if (ends.getBoundingClientRect().bottom - page.getBoundingClientRect().top + page.scrollTop > page.clientHeight + 1) cls(det, c, true);
+  page.hdBar = key;
+}
+
 /** Cut the page `page` of the ground's page `det` at its last whole row, once for each thing it shows. */
 export function wholeRows(det, page) {
   const key = [page.getAttribute('data-tab'), det.querySelector('.hw-hd-name').textContent, page.scrollHeight, det.clientHeight, det.querySelector('.hw-hd-foot').offsetHeight].join('|');

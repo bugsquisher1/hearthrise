@@ -21,7 +21,7 @@
 //         bar open, also on a screen 720 px high, and with both (H22); every ground's name is whole beside a scrollbar, and a hero's with
 //         both rows open
 //   HU-17 over a fight at 1366x768 in Polish and Portuguese what a death takes stands word by word apart, inside its strip, with Bold inside the page and the
-//         Depth bar in view (2026-12-23: the words ran together and pushed half of Bold under the frame)
+//         Depth bar and its numbers in view with one row of the action bar open and with both, the same in English at 1911x936 (2026-12-23: the words ran together and pushed half of Bold under the frame)
 //   HU-15 a press while a Risk is being saved is kept (H71): the last Risk pressed is the one saved, then Start Hunt goes; a save refused starts nothing
 //   HU-3  on Bold what a death takes stands under the Risk on every tab; on Steady it does not
 //   HU-4  XP and profit an hour are the player's own record or "No Record Yet", never an estimate
@@ -374,17 +374,25 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-16', it);
     }
-    if (runs('HU-17')) await Promise.all(['pl-PL', 'pt-BR'].map(async (lang) => {
-      const it = await show(SIZES[0], { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12, lang }), { page } = it;
+    if (runs('HU-17')) await Promise.all([['pl-PL', SIZES[0]], ['pt-BR', SIZES[0]], ['en', { width: 1911, height: 936 }]].map(async ([lang, viewport]) => {
+      const it = await show(viewport, { now: 'bellstone_cut', risk: 'bold', level: 5, deep: 12, lang }), { page } = it;
       await page.waitForTimeout(500);
-      const a = it.ok && await page.evaluate((w) => {
+      const read = () => page.evaluate((w) => {
         const q = (s) => document.querySelector(w + s), box = (e) => e.getBoundingClientRect(), pen = q('.hf-pen'), page = box(q('.hw-hd-page')), bar = box(q('.dp-bar'));
         const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, words = [...pen.querySelectorAll('span')].map(ink), edge = box(q('.hw-hunt-detail')).right + 1;
-        return { lang: document.documentElement.lang, n: words.length, meet: words.some((r, i) => i && r.left < words[i - 1].right + 3), out: words.some((r) => r.right > box(pen).right + 1), bold: box(q('[data-risk="bold"]')).right <= edge, bar: bar.top >= page.top - 1 && bar.bottom <= page.bottom + 1 };
+        return { lang: document.documentElement.lang, cap: parseFloat(pen.closest('.hs-win').style.maxHeight), n: words.length, meet: words.some((r, i) => i && r.left < words[i - 1].right + 3), out: words.some((r) => r.right > box(pen).right + 1), bold: box(q('[data-risk="bold"]')).right <= edge, bar: bar.top >= page.top - 1 && box(q('.dp-ends')).bottom <= page.bottom + 1 };
       }, W);
-      await shot(page, 'hunts-iron-bold-' + lang);
-      if (!a || a.lang !== lang || a.n !== 4) fails.push('HU-17 CONTROL: ' + lang + ' ' + JSON.stringify(a));
-      else if (a.meet || a.out || !a.bold || !a.bar) fails.push('HU-17 in ' + lang + ' what a death takes does not fit: ' + JSON.stringify(a));
+      let tall = 0;
+      for (const rows of it.ok ? ['one row', 'both rows'] : []) {
+        if (rows !== 'one row') await page.evaluate(() => { for (const b of document.querySelectorAll('.hi-key[data-hs-act="hi-fold"]')) b.click(); });
+        await page.waitForTimeout(700);
+        await shot(page, 'hunts-iron-bold-' + lang + '-' + rows[0]);
+        const a = await read();
+        if (a.lang !== lang || a.n !== 4 || !(tall ? a.cap < tall - 80 : a.cap > 0)) fails.push('HU-17 CONTROL: ' + lang + ' ' + JSON.stringify(a));
+        else if (a.meet || a.out || !a.bold || !a.bar) fails.push('HU-17 in ' + lang + ', ' + rows + ' of the action bar open, what a death takes does not fit: ' + JSON.stringify(a));
+        tall = a.cap;
+      }
+      if (!it.ok) fails.push('HU-17 CONTROL: the window did not open in ' + lang);
       await done('HU-17', it);
     }));
     if (runs('HU-3', 'HU-4', 'HU-9', 'HU-11')) {
@@ -502,9 +510,10 @@ const MUTANTS = [
   ['HU-17 what a death takes keeps one line in every language', 'src/styles/hunts-iron.css', 'min-content; align-items: start; column-gap: calc(2 * var(--m-ap)); white-space: normal; }', 'min-content; }'],
   ['HU-16 the focus a window puts opens a tooltip', 'src/shell/windows/depth-bits.js', 'if (stepped(el.ownerDocument)) on();', 'on();'],
   ['HU-16 a pointer at rest opens a tooltip', 'src/shell/windows/depth-bits.js', "() => el.addEventListener('mousemove', on, { once: true })", 'on'],
-  ['HU-16 the warning keeps its sentence over a fight', 'src/styles/hunts-iron.css', '.is-iron.is-short .hf-threat > p { display: none; }', '.is-iron.is-short .hf-threat > p { display: block; }'],
+  ['HU-16 the warning keeps its sentence over a fight', 'src/shell/windows/hunt-facts.js', "const GIVES = ['is-snug', 'is-bare'];", "const GIVES = ['is-snug'];"],
   ['HU-16 the reading over the Depth bar keeps two lines', 'src/styles/hunts-iron.css', '.is-iron.is-fight .hd-trip >', '.is-iron.is-fought .hd-trip >'],
-  ['HU-16 the warning keeps two lines with both rows open', 'src/styles/hunts-iron.css', '.is-iron.is-low .hf-threat:not([hidden]) { display: flex;', '.is-iron.is-low .hf-threat:not([hidden]) { display: block;'],
+  ['HU-17 the picture stays over a Depth bar out of view', 'src/styles/hunts-iron.css', '.is-snug :is(.hd-scene, .hd-intro)', '.is-snug .hd-intro'],
+  ['HU-17 the warning keeps two lines with both rows open', 'src/styles/hunts-iron.css', '.is-iron.is-low .hf-threat:not([hidden]) { display: flex;', '.is-iron.is-low .hf-threat:not([hidden]) { display: block;'],
   ['HU-16 a hero\'s name is cut with both rows open', 'src/styles/hunts-iron.css', '.is-iron.is-low .hi-seat-name { margin: 0; font-family: var(--f-ui); }', '.is-iron.is-low .hi-seat-name { margin: 0; width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
   ['HU-16 the longest name is cut beside the scrollbar', 'src/styles/hunts-iron.css', '.is-iron .hw-hunt-name { margin: calc(-1 * var(--m-ap)) calc(-2 * var(--m-ap)) 0 0; }', '.is-iron .hw-hunt-name { margin-top: calc(-1 * var(--m-ap)); }'],
   ['HU-15 a Start pressed while the Risk is saved is lost', 'src/shell/windows/hunts.js', 'sc.saving.enter = hunt;', ''],

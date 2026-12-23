@@ -177,6 +177,12 @@ export function check(o) {
   const banded = hero(0, 'Hollis', { weapon: 'banded_sword', helmet: 'banded_helm', body: 'banded_platebody' }, 24);
   const goes = o.spare(banded, bag7, { locked: new Set(), loot: {} }, shop7, [banded]).lines.map((l) => l.item).join();
   if (goes !== HOOD + ',adept_helmet,bronze_helm') out.push('GC-7 in Banded plate Hollis sells ' + goes + ', want both hoods and the Bronze Helm');
+  /* ...by each piece's base: a True cut reads 3 Levels over its base, so in a True Mithril body the plain Level 60 leather and cloth are of
+     the hero's own Level and stay (the safety review, 2026-12-23) */
+  const fine = hero(0, 'Hollis', { weapon: 'banded_sword', helmet: 'mithril_helm', body: 'mithril_platebody_fine', pants: 'mithril_platelegs' }, 60);
+  const bag60 = [{ id: 'snakeskin_body', qty: 1 }, { id: 'warlock_body', qty: 1 }], shop60 = { bids: new Map([['snakeskin_body', 50], ['warlock_body', 50]]), store: null };
+  const sold60 = o.spare(fine, bag60, { locked: new Set(), loot: {} }, shop60, [fine]).lines.map((l) => l.item).join();
+  if (sold60 !== '') out.push('GC-7 in a True Mithril body Hollis sells ' + sold60 + ', want the Level 60 leather and cloth kept');
   if (sale([tank, bram]) !== HOOD) out.push('GC-7 with a bare-headed plate hero on the account the tank sells ' + sale([tank, bram]) + ', want the old hood alone');
   /* ...and a piece one of his other loadouts wears stays (played 2026-12-23: the sale took Loadout 3's Bronze Helm and Equip Loadout refused the set); the
      loadout in use is what he wears, so a second copy of a worn piece still goes */

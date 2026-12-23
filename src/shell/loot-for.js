@@ -105,8 +105,9 @@ export function topLoot(heroes, loot, mates = [], self = '') {
 /* Another weight's armor worth its place in the bag: of the best armor `equipment` wears, or over. An older piece is nobody's find at that
    hero's hunts, and every kind holds a bag space (the review, 2026-12-20: the bag filled with pieces no sale ever took). BY ITEM LEVEL, never by
    tier: the Shop's Banded pieces (30) share Iron's tier (20), so from Level 20 to 30 every Iron, Studded and Adept find stayed for good (played
-   2026-12-23: 57 of the four bags' 400 spaces, after every Sell press). */
-const levelOf = (id) => itemLevelOf(ITEMS[id]);
+   2026-12-23: 57 of the four bags' 400 spaces, after every Sell press). Each piece by its BASE: a True cut reads 3 Levels over it, and one True
+   Mithril piece sold every plain Level 60 leather and cloth find (the safety review, 2026-12-23). */
+const levelOf = (id) => itemLevelOf(ITEMS[baseOfCut(id)]);
 export function offWeightKept(equipment, id) {
   const worn = Object.values(equipment).filter((x) => (ITEMS[x] || {}).type === 'armor').map(levelOf);
   return offWeightFor(equipment, id) && levelOf(id) >= Math.max(0, ...worn);

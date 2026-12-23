@@ -11,7 +11,7 @@
 //                           them hunt. `hunt`: where they go after, null when nobody hunts. `stay`: that party is out, so the rest join it
 //   inviteAll(account)      THE PRESS, the same one in the top bar, on the alert and on the ground's page: the heroes not open here are opened, then
 //                           party-home.js groupOwnHeroes, then the party's Start (or the walk into the hunt that runs)
-//   boldAsk(c)              what the top bar asks first: a hero who did not pick Bold would hunt at Bold, or ''
+//   inviteAsk(c)            what the top bar asks first: a hero who trains would stop, or one who did not pick Bold would hunt at Bold, or ''
 //   splitWords(s)           the line: who hunts where, what a party gives, and the Risk when the press would change somebody's
 //   splitWhy(s)             the ground page's longer why: the same, then what its tank and its healer do for the others
 //   splitHere, pressSplit   the ground page's two halves of it (windows/hunts.js)
@@ -118,7 +118,12 @@ function riskWords(c) {
   const risk = riskChange(c);
   return risk ? t(risk === 'bold' ? 'party.split_bold' : 'party.split_risk', { name: heroName(c.lead), risk: t('hunts.stance_' + risk) }) : '';
 }
-export const boldAsk = (c) => (riskChange(c) === 'bold' ? riskWords(c) + ' ' + t('party.invite_all_again') : '');
+/* Who of them trains: the press ends it, its hours paid up front (played 2026-12-23: Invite all did so without a word). */
+const yardWords = (c) => (c ? c.heroes : []).filter((cs) => trainingOf(groundOf(cs))).map((cs) => t('summary.crew_one', { name: heroName(cs), words: t('away.carry_job_training') })).join(' ');
+export function inviteAsk(c) {
+  const said = [yardWords(c), riskChange(c) === 'bold' ? riskWords(c) : ''].filter(Boolean).join(' ');
+  return said && said + ' ' + t('party.invite_all_again');
+}
 
 export const splitWords = (s) => [t('party.split', { names: andWords(s.heroes.map(heroName)), ground: huntName(s.hunt) }), riskWords(s.all)].filter(Boolean).join(' ');
 

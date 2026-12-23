@@ -231,6 +231,8 @@ async function checks(overrides, shots, opts) {
         await click(page, '[data-hs-act="wtier"][data-trade="smithing"]', 300);
         await click(page, '[data-hs-act="confirm-yes"]', 300);
         await wait(page, (w) => /bought/.test(document.querySelector(w + '.wk-said').textContent), W, 4000);
+        /* the cards are drawn from the envelope that follows the answer's line */
+        await wait(page, (w) => document.querySelectorAll(w + '.wk-bench[data-trade="smithing"] .wk-tc.is-own').length === 2, W, 4000);
         const b = asked(s, 'hr_bench_buy'), after = await page.$$eval(W + '.wk-bench[data-trade="smithing"] .wk-tc', (cs) => cs.map((c) => (c.classList.contains('is-own') ? '*' : '') + c.querySelector('.wk-tc-state').textContent).join(','));
         if (b.length !== 1 || b[0].p_trade !== 'smithing' || b[0].p_tier !== 2 || b[0].p_price !== 150000) fails.push('WK-4 the yes sent ' + JSON.stringify(b));
         if (after !== '*Owned,*Owned,Smithing 41 · 530,000 gp,Smithing 61,Smithing 81') fails.push('WK-4 after the purchase the Forge reads ' + after);

@@ -490,8 +490,18 @@ async function run(base) {
     ok('W6', bagLines(four[0], p) === 'Bag: 79 of 100 spaces | !Hollis’s bag: 90 of 100 spaces | !Wren’s bag: 97 of 100 spaces | !Tamsyn’s bag: 80 of 100 spaces'
       && bagLines(four[2]) === '!Bag: 97 of 100 spaces', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
     ok('W6', read('src/shell/windows/hunts.js').includes('going: goingOwn(ctx.peers(), cs, party, '), 'the Hunts page does not hand Before you go the heroes Enter sends');
-    for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
-    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes: goingOwn(ctx.peers(), cs, party, rejoining)'), 'the end card\'s Hunt again does not hand its going heroes\' bags');
+    for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(sends\)/g) || []).length === 2 && (read(f).match(/sends = goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
+    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt again does not hand its going heroes\' bags');
+    /* W7 A HERO TAKEN OUT OF ITS TRAINING IS ASKED ABOUT (played 2026-12-23): every press that starts the party names it first, once; a hero that hunts,
+       or whose training is over, is never named */
+    const out = (h, id, ended) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { hunt_id: id, session_id: '00000000-0000-4000-8000-00000000b002', ended: !!ended } : h.read(k)) });
+    const yard = HW.yardWords([four[0], out(four[1], 'training_yard_melee'), out(four[2], 'training_yard_magic', true), out(four[3], 'the_sewer')]);
+    ok('W7', yard === 'Hollis: Stops training.' && HW.yardWords([four[0]]) === '', 'the heroes a Start takes out of training read ' + JSON.stringify(yard));
+    const one = asks({ level: 20, yard }), floor = asks({ yard }), card7 = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 20, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { yard });
+    ok('W7', !!one && one.tell === false && one.words === 'Hollis: Stops training. Press again to go.' && asks({ level: 20, yard: '' }) === null, 'Enter over a training companion asks ' + JSON.stringify(one));
+    ok('W7', !!floor && floor.key !== (asks({}) || {}).key && floor.words.startsWith('Hollis: Stops training. '), 'the floor\'s ask loses the training: ' + JSON.stringify(floor));
+    ok('W7', !!card7 && card7.words === 'Hollis: Stops training. Press again to go.', 'the end card\'s Hunt again over a training companion asks ' + JSON.stringify(card7));
+    ok('W7', (read('src/shell/windows/hunts.js').match(/yard: yardWords\(sends\)/g) || []).length === 2 && read('src/shell/windows/hunt-summary.js').includes('yard: yardWords(heroes)'), 'Hunts\' page, its press and the end card do not all hand the ask who trains');
   }
   return red;
 }
@@ -501,10 +511,13 @@ const CONTROLS = [
   ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
+  /* W7 (2026-12-23): a companion taken out of its training unasked, and one named whose training is over */
+  ['Enter ends a companion\'s training unasked', 'src/shell/go-ask.js', "o.yard, r.hunt)", "'', r.hunt)"],
+  ['a finished training is asked about', 'src/shell/training-words.js', 'return !!h && !h.ended && !!trainedBy(', 'return !!h && !!trainedBy('],
   ['Enter asks to press again over a full bag', 'src/shell/go-ask.js', 'x.room.near && x.room.used < x.room.cap)', 'x.room.near)'],
   ['Carry on asks to press again over a full bag', 'src/shell/go-ask.js', 'h.bag.near && h.bag.used < h.bag.cap)', 'h.bag.near)'],
   /* W6 (lane/bag-full-party, QA pass 18 P1-1): the bags at the near-full line asked about before every way in */
-  ["Enter forgets the going heroes' bags", 'src/shell/go-ask.js', 'const ask = withBags(floorAskOf(o, lead), o.full, r.hunt);', 'const ask = floorAskOf(o, lead);'],
+  ["Enter forgets the going heroes' bags", 'src/shell/go-ask.js', 'withBags(floorAskOf(o, lead), o.full, r.hunt)', 'floorAskOf(o, lead)'],
   ['a bag reads near full only when full', 'src/session/item-sections.js', 'near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM }', 'near: bag.length >= cap }'],
   ["a leader's Start reads only its own hero's bag", 'src/shell/go-ask.js', "  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id)].sort((a, b) => a.slot - b.slot);", '  return [cs];'],
   ['Carry on forgets the bags', 'src/shell/go-ask.js', "  if (!by.size) return withBags(null, full, 'go');", '  if (!by.size) return null;'],

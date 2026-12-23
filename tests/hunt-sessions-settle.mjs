@@ -6290,7 +6290,7 @@ const DB_ARMS = {
     };
     /* THE RACE, on the commit statement itself: B's bones leave the bag after the read, come back after the commit */
     const grief = async (text, params) => {
-      if (text !== M.HS.HUNT_APPLY_SQL && text !== M.HS.HUNT_APPLY_WATCHED_SQL) return exec(text, params);   // a viewed ask's commit too
+      if (!M.HS.HUNT_APPLIES.includes(text)) return exec(text, params);
       const held = Number(await one(db, "select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'), 0)", [B]));
       if (held > 0) await bank('deposit', held);
       try { return await exec(text, params); } finally { if (held > 0) await bank('withdraw', held); }
@@ -6634,7 +6634,7 @@ const DB_ARMS = {
     /* THE ENGINE BEFORE THE DEPLOY: the real engine writing field list OLD and reading OLD as its own. It predates
        the edge's shape check, so the read's world_shape never reaches it. */
     const oldEngine = async (text, params) => {
-      if (text === M.HS.HUNT_APPLY_SQL || text === M.HS.HUNT_APPLY_WATCHED_SQL) {   // a viewed ask's commit too
+      if (M.HS.HUNT_APPLIES.includes(text)) {
         const st = JSON.parse(params[2]);
         st.world = swapS(st.world, NEW, OLD);
         params = [params[0], params[1], JSON.stringify(st), ...params.slice(3)];

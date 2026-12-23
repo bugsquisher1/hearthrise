@@ -15,3 +15,8 @@ export const WORK_BENCH_GOODS = Object.freeze({
 
 /** Every item some workstation tier takes. */
 export const BENCH_GOODS = Object.freeze([...new Set(Object.values(WORK_BENCH_GOODS).flatMap((tiers) => tiers.flatMap((g) => Object.keys(g))))]);
+
+/* THE LEVEL A COMPANY'S TOOLS START TO WEAR AT, its highest hero's (09-crafting 4.19). Under it a job wears none, so a company is never billed for one. Four
+   heroes at work on their first night wore out three tools of one trade, 15,000 gp, for a purse near 4,000. Read on live over ten companies, 2026-12-23:
+   the poorest purse at Level 10 was 14,700 gp, at 12 it was 18,100 and at 15 it was 173,600, about 8 to 18 hours after the first kill. */
+export const TOOL_WEARS_FROM = 15;

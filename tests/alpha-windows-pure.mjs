@@ -1070,6 +1070,25 @@ async function planRules(base) {
       if (unpriced(1) !== '1 stack has no shop price and stays.' || unpriced(8) !== '8 stacks have no shop price and stay.') fails.push('AW-70b the unpriced stacks read ' + JSON.stringify([unpriced(1), unpriced(8)]));
     }
   }
+  /* AW-70c A CHEST'S FIND IS SOLD BY HAND (town review 2026-12-23 T147: Sell Spare Gear sold a Lamplighter's Wand out of a Bronze Key for 57 gp; no
+     monster drops one, so it read as no Rare). Every Burning Tower weapon, Catacombs piece and world-boss piece stays out of every bulk sale, on a hero who has
+     outgrown them all: Sell Spare Gear (loot-for.js spareOf: the Shop, the end card), Select Outgrown and the category's Sell All. A Bronze Helm beside them goes. */
+  {
+    const { ITEMS } = await imp('src/data/items.js'), { outgrownIds, kindOf } = await imp('src/shell/bag-model.js'), { spareOf } = await imp('src/shell/loot-for.js');
+    const ST = await imp('src/shell/windows/inventory/state.js');
+    const finds = Object.keys(ITEMS).filter((id) => kindOf(id) === 'gear' && (ITEMS[id].towerKey || ITEMS[id].catacombTier || ITEMS[id].event));
+    const has = (k) => finds.filter((id) => ITEMS[id][k]).length;
+    if (has('towerKey') < 28 || has('catacombTier') < 24 || !finds.includes('lamplighters_wand')) fails.push('AW-70c CONTROL: ' + has('towerKey') + ' Tower and ' + has('catacombTier') + ' Catacombs pieces are read');
+    /* the tier above every find in each slot they go in, so nothing of theirs is an upgrade */
+    const over = (slot) => Object.keys(ITEMS).filter((id) => ITEMS[id].slot === slot && ITEMS[id].tier > 7 && !finds.includes(id)).sort((x, y) => (ITEMS[y].iL || 0) - (ITEMS[x].iL || 0))[0];
+    const worn = { ...IRON, weapon: over('weapon') || 'ember_sword', helmet: over('helmet') || 'dawn_helm', boots: over('boots') || 'dawn_boots', cape: over('cape') || 'shadowsilk_cape' };
+    const rowsT = stack(finds.concat('bronze_helm')), bid = Object.fromEntries(rowsT.map((r) => [r.id, 10]));
+    const envT = { inventory: Object.fromEntries(rowsT.map((r) => [r.id, r.qty])), equipment: worn, level: { xp: 1, level: 120, into: 0, need: 100 }, skills: {}, shop: { offers: [], bids: bid }, state: { gold: 5 } };
+    const csT = { slot: 0, status: 'ready', read: (k) => envT[k], record: { residue: { bagView: { cat: 'gear', sort: 'type' } } } };
+    const st = ST.stateOf({ character: csT });
+    for (const [what, ids] of [['Sell Spare Gear', spareOf(csT, rowsT, rulesAre(), bidsOn(rowsT), [csT]).lines.map((l) => l.item)], ['Select Outgrown', st.outgrown], ['Select Outgrown on its own', outgrownIds(rowsT, worn, rulesAre(), {})],
+      ['the category\'s Sell All', ST.sellCatIds(st)]]) if (ids.join() !== 'bronze_helm') fails.push('AW-70c ' + what + ' takes ' + (ids.length ? ids.slice(0, 4).join() + ' (' + ids.length + ')' : 'nothing') + ', want the Bronze Helm alone');
+  }
   /* AW-65 CARRY IN (Tyler 2026-11-02, "Yes, add a press"; Andy: supplies that reached the bag mid-hunt sat unused): while the
      hunt runs and is not on its way home, every hunt supply in the BAG is a row with the server's two counts, what the bar
      spends first (a rune spell spends every tier of its family); never gear or loot; none in town, on the way home or once it
@@ -1708,6 +1727,13 @@ async function playtestRules(base) {
   const lines = (heroes) => companyWearLines(heroes).filter((l) => l.equip_slot === 'ammo').map((l) => l.slot + ':' + l.item + (l.from !== undefined ? '<' + l.from : ''));
   const own = lines([hero(0, [{ id: 'mithril_arrows', qty: 2000 }])]), lent = lines([hero(0, []), hero(1, [{ id: 'mithril_arrows', qty: 2000 }])]);
   if (own.join() !== '0:mithril_arrows' || lent.join() !== '1:mithril_arrows') fails.push('AW-81 the company Start loads ' + JSON.stringify({ own, lent }) + ' (want each hero its own stack, none passed through Storage)');
+  /* what a saved loadout wears (upgrade-pick.js loadoutNeeds): the most copies one of them wears, less the ones on; no plain copy for a Rare's slot; none for the
+     one in use while the worn set fights as it does, all of it while it does not */
+  const { loadoutNeeds } = await imp('src/core/upgrade-pick.js');
+  const kit = (gear, o = {}) => ({ gear, discipline: 'shield', wearing: false, ...o }), rings = kit({ ring1: 'copper_ring', ring2: 'copper_ring', body: 'iron_platebody' });
+  const needs = [[[rings, kit({ ring1: 'copper_ring' })], 'shield', { ring1: 'copper_ring' }], [[kit({ body: 'iron_platebody' }, { pieces: { body: 'x' } })], 'shield', {}],
+    [[{ ...rings, wearing: true }], 'shield', {}], [[{ ...rings, wearing: true }], 'ranged', {}], [null, null, null]].map((a) => JSON.stringify(loadoutNeeds(.../** @type {[any, any, any]} */ (a)))).join(' ');
+  if (needs !== '{"copper_ring":1,"iron_platebody":1} {} {} {"copper_ring":2,"iron_platebody":1} {}') fails.push('AW-81 saved loadouts need ' + needs);
   /* AW-82 */
   const { CONSUMABLES } = await imp('src/data/consumables.js');
   const storeFood = Object.keys(CONSUMABLES).find((id) => CONSUMABLES[id].source === 'store' && CONSUMABLES[id].kind === 'food');
@@ -1992,6 +2018,9 @@ const MUTANTS = [
   ['plans: AW-64 a stack under its skill is offered as a spare', 'src/shell/hunt-go.js', ' && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));', ' && !plan.steps.some((x) => x.id === r.id));'],
   ['plans: AW-70 spare gear sells the start kit', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && "],
   ['plans: AW-70 an outgrown Klub is kept from Sell spare gear', 'src/shell/bag-model.js', "kindOf(r.id) === 'gear' && !isStartKit(r.id) && ", "kindOf(r.id) === 'gear' && !isStartKit(r.id) && r.id !== 'klappas_club' && "],
+  ['plans: AW-70c spare gear sells a chest\'s find', 'src/shell/bag-model.js', ' && !soldByHand(r.id) && !wanted.has(r.id)', ' && !wanted.has(r.id)'],
+  ['plans: AW-70c a Tower weapon alone is kept', 'src/shell/bag-model.js', 'it.towerKey || it.catacombTier || it.event', 'it.towerKey'],
+  ['plans: AW-70c Sell all gear sells a chest\'s find', 'src/shell/windows/inventory/state.js', ' && !soldByHand(id));', ');'],
   ['plans: AW-70 spare gear sells a higher tier', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", 'return !w; });'],
   ['plans: AW-70 spare gear sells what an empty slot could wear', 'src/shell/bag-model.js', "return !w || (Number.isInteger(w.tier) && it.tier > w.tier); });", "return !!w && Number.isInteger(w.tier) && it.tier > w.tier; });"],
   ['plans: AW-70 spare gear sells a Rare', 'src/shell/bag-model.js', ' && !wanted.has(r.id) && !rare(r.id) && !aboveWorn(r.id, worn)', ' && !wanted.has(r.id) && !aboveWorn(r.id, worn)'],

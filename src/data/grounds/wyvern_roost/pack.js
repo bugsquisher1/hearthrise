@@ -3,8 +3,8 @@
 // 2026-10-14 world plan). Shape: src/data/grounds/shape.js. Started from `node tools/pack.mjs new wyvern_roost --like wickstead --band 125,142`,
 // then every row rewritten. The stat lines are the formula's (`node tools/pack.mjs propose wyvern_roost --write`): tier 6, floor 125, fit both.
 //
-// STAGED, A SAMPLE. The map is still Wickstead's layout under a new id (map.js): the crags, ledges and nests are not drawn and there is no
-// art. Nothing here is served or listed. It opens only with its own map and art, and after the full grade.
+// STAGED. The map is its own (2026-12-23): the pass road runs clockwise round one great crag, past burnt rock, and the nests sit in a bowl
+// on top of it. Built from art that exists (tools/world-art/zone-grounds-2026-12-14.mjs). Nothing here is served or listed yet.
 //
 // THE PLACE. Past the Ox Road the way to Morrow climbs through a pass, and wyverns nest on the crags over it. They were always there. Nobody
 // minded while the wagons came through in a crowd, but with the road shut for years they've spread down onto the road itself.
@@ -40,20 +40,20 @@ export default definePack({
   ground: {
     map: 'wyvern_roost',
     /* the pass road, where Harry's Camp has moved up to (his cart and fire pot) */
-    start: [[1, 20], [1, 19], [2, 20], [1, 21]],
+    start: [[1, 31], [1, 30], [2, 31], [1, 32]],
     pockets: [
       /* P0 the Scree: fledglings scrapping on the loose stone under the nests. The soft door */
-      box([6, 13, 21, 26], [15, 19], [FL, FL], [LW, FL, FL, CW, FL, FL]),
+      box([4, 25, 20, 35], [12, 29], [FL, FL], [LW, FL, FL, CW, FL, FL]),
       /* P1 the Ledges: Ledge Wyverns up on the rock, spitting down at the road */
-      box([4, 2, 22, 9], [14, 5], [LW, FL], [LW, FL, FL, BW, FL, LW]),
+      box([4, 5, 17, 14], [10, 10], [LW, FL], [LW, FL, FL, BW, FL, LW]),
       /* P2 the Bull's Shelf: a flat rock where an old bull sleeps in the sun */
-      box([36, 2, 55, 11], [46, 6], [BW, FL], [FL, BW, FL, LW, FL, CW]),
+      box([23, 3, 40, 9], [31, 6], [BW, FL], [FL, BW, FL, LW, FL, CW]),
       /* P3 the Burnt Crag: grown wyverns, and the rock black from their fire */
-      box([38, 16, 57, 25], [48, 20], [CW, CW], [FL, BW, FL, LW, FL, CW]),
+      box([43, 6, 58, 16], [50, 11], [CW, CW], [FL, BW, FL, LW, FL, CW]),
       /* P4 the Saddle: the low point of the pass, where everything crosses */
-      box([36, 29, 55, 37], [45, 33], [BW, LW], [FL, CW, FL, LW, FL, FL]),
+      box([38, 25, 57, 34], [47, 30], [BW, LW], [FL, CW, FL, LW, FL, FL]),
       /* P5 the Nests: a Brood Wyvern on her eggs, and her fledglings. The hardest pull */
-      box([4, 29, 22, 37], [13, 33], [BR, FL], [CW, BW, FL, LW, FL, FL]),
+      box([22, 15, 36, 24], [29, 20], [BR, FL], [CW, BW, FL, LW, FL, FL]),
     ],
     route: [0, 1, 2, 3, 4, 5],
     /* ONE DIFFICULTY FOR EVERY GROUP (Tyler 2026-11-08), ONE PACK ON NORMAL (Tyler 2026-11-11). */
@@ -67,7 +67,7 @@ export default definePack({
       /* the swarm: half grown, loud and always hungry. They come off the scree in a crowd. Dragon: an arrow, not a sword. Wyverns breathe
          fire, so fire does 25% less and ice 15% more (the Dragon class sets its element per monster). */
       elements: { ember: 25, frost: -15 },
-      drops: [{ id: 'dragon_bones', everyHours: 0.032, ch: 0.429, band: 'common' }, { id: 'eggshell', everyHours: 0.2, ch: 0.0686, band: 'uncommon' }],
+      drops: [{ id: 'dragon_bones', everyHours: 0.032, ch: 0.448, band: 'common' }, { id: 'eggshell', everyHours: 0.2, ch: 0.0716, band: 'uncommon' }],
       hp: 181, atk: 120, aim: 120, evasion: 45, def: 5, xp: 1691, gp: [27, 79], formula: true },
     ledge_wyvern: {
       name: 'Ledge Wyvern', icon: '🐲', tier: 6, level: 130, cls: 'dragon', family: 'Dragon', speed: 3000,
@@ -76,7 +76,7 @@ export default definePack({
          from 5 tiles and doesn't come down. A bow reaches 7, so a Ranger can out-shoot him, and a Challenge turns him on the tank. */
       range: 5,
       elements: { ember: 25, frost: -15 },
-      drops: [{ id: 'dragon_bones', everyHours: 0.0889, ch: 0.429, band: 'common' }, { id: 'gizzard_stone', everyHours: 0.5556, ch: 0.0686, band: 'uncommon' }],
+      drops: [{ id: 'dragon_bones', everyHours: 0.0889, ch: 0.448, band: 'common' }, { id: 'gizzard_stone', everyHours: 0.5556, ch: 0.0716, band: 'uncommon' }],
       hp: 175, atk: 160, aim: 167, evasion: 46, def: 5, xp: 1986, gp: [26, 77], formula: true },
     bull_wyvern: {
       name: 'Bull Wyvern', icon: '🐲', tier: 6, level: 133, cls: 'dragon', family: 'Dragon', speed: 2400,
@@ -85,7 +85,7 @@ export default definePack({
          heroes who crowd him pay for it. */
       spells: ['tail_sweep'],
       elements: { ember: 25, frost: -15 },
-      drops: [{ id: 'dragon_bones', everyHours: 0.1333, ch: 0.429, band: 'common' }, { id: 'dragon_scale', everyHours: 0.333, ch: 0.172, band: 'common' }, { id: 'tail_spur', everyHours: 0.833, ch: 0.0686, band: 'uncommon' }],
+      drops: [{ id: 'dragon_bones', everyHours: 0.1333, ch: 0.448, band: 'common' }, { id: 'dragon_scale', everyHours: 0.333, ch: 0.179, band: 'common' }, { id: 'tail_spur', everyHours: 0.833, ch: 0.0717, band: 'uncommon' }],
       hp: 287, atk: 118, aim: 107, evasion: 70, def: 32, xp: 3014, gp: [42, 127], formula: true },
     crag_wyvern: {
       name: 'Crag Wyvern', icon: '🐲', tier: 6, level: 136, cls: 'dragon', family: 'Dragon', speed: 3000,
@@ -94,8 +94,8 @@ export default definePack({
          everyone else steps off. */
       spells: ['fire_breath'],
       elements: { ember: 25, frost: -15 },
-      drops: [{ id: 'dragon_bones', everyHours: 0.1143, ch: 0.429, band: 'common' }, { id: 'dragon_scale', everyHours: 0.286, ch: 0.171, band: 'common' }, { id: 'fire_gland', everyHours: 0.714, ch: 0.0686, band: 'uncommon' },
-        { id: 'burnt_crag_leg_plates', everyHours: 26.5, ch: 0.00185, band: 'rare' }],
+      drops: [{ id: 'dragon_bones', everyHours: 0.1143, ch: 0.448, band: 'common' }, { id: 'dragon_scale', everyHours: 0.286, ch: 0.179, band: 'common' }, { id: 'fire_gland', everyHours: 0.714, ch: 0.0717, band: 'uncommon' },
+        { id: 'burnt_crag_leg_plates', everyHours: 26.5, ch: 0.00193, band: 'rare' }],
       hp: 244, atk: 151, aim: 145, evasion: 53, def: 11, xp: 2350, gp: [36, 107], formula: true },
     brood_wyvern: {
       name: 'Brood Wyvern', icon: '🐲', tier: 6, level: 140, cls: 'dragon', family: 'Dragon', speed: 2800,
@@ -103,7 +103,7 @@ export default definePack({
       /* the elite: a big female sitting on her eggs. No trick, she's just the hardest thing in the pass. The Roost Mother (the boss, board
          section 9) is the oldest of these, and she waits for her own lane. */
       elements: { ember: 25, frost: -15 },
-      drops: [{ id: 'dragon_bones', ch: 1, band: 'common' }, { id: 'dragon_scale', everyHours: 0.8, ch: 0.429, band: 'common' }, { id: 'stolen_fleece', everyHours: 4, ch: 0.0857, band: 'uncommon' }],
+      drops: [{ id: 'dragon_bones', ch: 1, band: 'common' }, { id: 'dragon_scale', everyHours: 0.8, ch: 0.448, band: 'common' }, { id: 'stolen_fleece', everyHours: 4, ch: 0.0896, band: 'uncommon' }],
       hp: 402, atk: 155, aim: 148, evasion: 81, def: 45, xp: 4505, gp: [59, 177], formula: true },
   },
   roster: { wyvern_fledgling: 'swarm', ledge_wyvern: 'glass', bull_wyvern: 'heavy', crag_wyvern: 'regular', brood_wyvern: 'elite' },
@@ -117,7 +117,7 @@ export default definePack({
     stolen_fleece: { n: 'Stolen Fleece', icon: '🐑', v: 280, raw: true, part: true },
     /* THE ROOST'S NAMED PIECE (28-named-pieces.md 2.7): Cobalt's plate legs (`statsAs`) and less fire, the Crag Wyvern's Fire Breath. Its door
        is the Crag Wyvern's Rare row (lane/named-piece-drops): 26.5 h at the reference, about 15 h a lone tank at the floor (drop-tables
-       rare-pace). Its icon is a placeholder (tools/world-art/named-piece-icons.mjs) until the Art Director's pass; tests/gear-stats.mjs GSF-11 */
+       rare-pace). Its icon is drawn art (2026-12-06); tests/gear-stats.mjs GSF-11 */
     burnt_crag_leg_plates: { n: 'Burnt Crag Leg Plates', icon: '🛡️', type: 'armor', slot: 'pants', armourClass: 'plate',
       resistPm: { ember: 65 }, rarity: 'rare', reqSkill: 'level', statsAs: 'cobalt_platelegs' },
   },

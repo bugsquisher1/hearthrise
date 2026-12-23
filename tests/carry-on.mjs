@@ -707,6 +707,31 @@ async function wordsArm() {
     await S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
     if (!want.test(sc.msg)) bad.push('CO-WORDS Hunt again with no hero to send reads ' + JSON.stringify(sc.msg) + ' after ' + JSON.stringify(asked));
   }
+  /* A HUNT THAT WOULD END AT ONCE IS ASKED ABOUT (played 2026-12-23: Hunt again with no food and 250 gp, or with a hero out of Stamina, went unasked and was home
+     10 s later): the press says it first, once; a hero with food in the bag, or gold over what it keeps, is never asked */
+  {
+    const store = [{ id: 'salted_shrimp', kind: 'heal', heals: 30, price: 3 }];
+    const hero = (gold, floor, item, stamina = 3600000) => ({ slot: 0, status: 'open', async load() {}, async resync() {}, read: (k) => ({ state: { gold, gold_v: 1 }, inventory: { [FOOD]: 9 }, stamina: { ms: stamina, max_ms: 43200000, hunting: false },
+      hunt_settings: { preset: 0, role: 'tank', discipline: 'melee', gold_floor: floor, store, slots: [{ id: 'eat', action: { type: 'consume', id: item }, ...(item === FOOD ? { count: 9 } : {}) }] } })[k] });
+    const ask = async (h, beside = []) => {
+      const sent = [], sc = { pending: false, msg: '' };
+      const acct = { characters: () => [h], character: (n) => (n === 0 ? h : null), server: { rpc: async (name) => { sent.push(name); return { ok: true, body: { ok: true, go: 1, gold: 0, heroes: [{ slot: 0, state: 'go', name: 'Wren', hunt: THICKET }, ...beside] } }; } } };
+      const press = () => S.againAll({ account: acct, character: h, peers: () => [h] }, h, sc, () => {}, [0]), went = () => sent.filter((n) => n === 'hr_carry_on').length;
+      await press();
+      const first = [sc.msg, went()];
+      await press();
+      return [...first, went()];
+    };
+    const dry = await ask(hero(250, 300, 'salted_shrimp')), own = await ask(hero(250, 300, FOOD)), rich = await ask(hero(301, 300, 'salted_shrimp'));
+    if (!/^Gold: 250 gp\. .*300 gp .* Press again to go\.$/.test(dry[0]) || dry[1] || dry[2] !== 1) bad.push('CO-DRY Hunt again with nothing to eat and no gold: ' + JSON.stringify(dry));
+    if (/Press again/.test(own[0] + rich[0]) || own[1] !== 1 || rich[1] !== 1) bad.push('CO-DRY a hero that can eat is asked first: ' + JSON.stringify([own, rich]));
+    const tired = await ask(hero(301, 300, FOOD, 59999)), both = await ask(hero(250, 300, 'salted_shrimp', 0)), minute = await ask(hero(301, 300, FOOD, 60000));
+    if (!/^\S.* ran out of stamina\. Press again to go\.$/.test(tired[0]) || tired[1] || tired[2] !== 1) bad.push('CO-DRY Hunt again with no Stamina left: ' + JSON.stringify(tired));
+    /* ...and a companion it would leave at the Training Yard is said first; one that hunts elsewhere is not in training */
+    const yard = await ask(hero(301, 300, FOOD), [{ slot: 1, state: 'busy', name: 'Nim', why: 'training', hunt: 'training_yard_magic' }, { slot: 2, state: 'busy', name: 'Oren', hunt: THICKET }]);
+    if (yard[0] !== 'Nim is training. Press again to go.' || yard[1] || yard[2] !== 1) bad.push('CO-YARD Hunt again without a companion in training: ' + JSON.stringify(yard));
+    if (!/ ran out of stamina\. Gold: 250 gp\. /.test(both[0]) || /Press again/.test(minute[0]) || minute[1] !== 1) bad.push('CO-DRY Stamina beside food, or a minute of it: ' + JSON.stringify([both, minute]));
+  }
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
   return bad;
 }
@@ -742,6 +767,9 @@ const SUPERSEDED = Object.freeze({
   /* 1197-party-storage-draw.sql drops hr_hunt_draw_items(jsonb), which 1132's §0 requires (it stood only while 1127 was laid whole and made it
      again); 1132's watched bodies are still its own */
   '1132-storage-share.sql': '1197-party-storage-draw.sql',
+  /* 1684-invites-closed.sql restates hr_party_invite_core whole, and 1707 splices that image; laid whole, 1238 would put its own older one back
+     under 1707. 1238's watched body (hr_party_seat_own) is still its own */
+  '1238-party-join-with.sql': '1684-invites-closed.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).
@@ -750,8 +778,8 @@ export function layOf(f) {
   const text = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
   if (!Object.hasOwn(SUPERSEDED, f)) return text;
   const body = new RegExp(`create\\s+or\\s+replace\\s+function\\s+public\\.(?:${APPLY_WATCHED.join('|')})\\s*\\([\\s\\S]*?\\$fn\\$[\\s\\S]*?\\$fn\\$\\s*;`, 'gi');
-  /* ...and its client-surface rows (an `update`/`insert` on hr_client_rpc_baseline: 1186 appends its line's note), which CO-APPLY's snapshot reads */
-  const rows = /(?:update\s+public\.hr_client_rpc_baseline|insert\s+into\s+public\.hr_client_rpc_baseline)[\s\S]*?;$/gim;   // to the line-ending `;` (a note may hold one)
+  /* ...and its client-surface rows (an `update`/`delete`/`insert` on hr_client_rpc_baseline: 1186 appends its line's note), which CO-APPLY's snapshot reads */
+  const rows = /(?:update\s+public\.hr_client_rpc_baseline|(?:delete\s+from|insert\s+into)\s+public\.hr_client_rpc_baseline)[\s\S]*?;$/gim;   // to the line-ending `;` (a note may hold one)
   const parts = [...(text.match(body) || []), ...(text.match(rows) || [])];
   if (!parts.length) throw new Error('CO-APPLY HARNESS: superseded ' + f + ' lays no watched body');
   return parts.join('\n');
@@ -1006,6 +1034,15 @@ async function dressArm(db, M) {
         await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 1, $2, 2)', [A, 'bronze_helm']);
         let r = await equipVia(db, A, 1, { helmet: 'bronze_helm' });
         if (!r || r.ok !== true) throw new Error('HARNESS: the partner\'s helm answered ' + JSON.stringify(r));
+        if (mode === 'loadout') {
+          /* the partner's first loadout wears the Bronze Helm, its second a Reinforced one: the plain helm in its bag is the first one's */
+          await db.query('update public.player_inventory set item_id = $2 where user_id = $1 and slot = 1 and item_id = $3', [A, 'bronze_helm_reinforced', 'bronze_helm']);
+          for (const [n, name] of [[0, 'Boss Nights'], [1, 'Cellar Rats']]) {
+            if (n) await equipVia(db, A, 1, { helmet: 'bronze_helm_reinforced' });
+            r = await as(db, A, 'select public.hr_hunt_preset_save(1, $1, $2, $3::uuid)', [n, name, idem()]);
+            if (!r || r.ok !== true) throw new Error('HARNESS: the partner\'s loadout ' + n + ' answered ' + JSON.stringify(r));
+          }
+        }
         for (const s of [0, 1]) {
           r = await as(db, A, `select public.hr_hunt_enter($1, $2, $3::jsonb, 0, null, $4::uuid)`, [s, CELLAR, JSON.stringify([{ item: FOOD, qty: 20 }]), idem()]);
           if (!r || r.ok !== true) throw new Error('HARNESS: hero ' + s + ' could not enter: ' + JSON.stringify(r));
@@ -1036,7 +1073,8 @@ async function dressArm(db, M) {
         const passed = Number(await one(db, `select count(*)::text from public.player_ledger where user_id = $1 and kind = 'bank' and item_id = 'bronze_helm'`, [A]));
         const wearSent = sent.filter(([n, a]) => n === 'hr-accrue' && a && a.verb === 'company_wear');
         const pressSent = sent.filter(([n]) => n === 'hr_carry_on');
-        return { worn, spare, passed, needs, seen, wearSent, pressSent, open: (await openOf(db, A)).length, said: S.carryLinesOf(S.carryPlanFor(ctx) || { heroes: [] }) };
+        const mate = await one(db, `select item_id from public.player_equipment where user_id = $1 and slot = 1 and equip_slot = 'helmet'`, [A]);
+        return { worn, mate, spare, passed, needs, seen, wearSent, pressSent, open: (await openOf(db, A)).length, said: S.carryLinesOf(S.carryPlanFor(ctx) || { heroes: [] }) };
       } finally { await db.query('rollback to savepoint co_dress'); }
     };
     for (const mode of ['viewed', 'closed']) {
@@ -1052,6 +1090,10 @@ async function dressArm(db, M) {
       if (!v.said.some((l) => /Equipped .*Bronze Platebody/.test(l.text))) bad.push('CO-DRESS ' + mode + ': the card does not say what went on: ' + JSON.stringify(v.said.map((l) => l.text)));
       if (mode === 'viewed' && v.needs.shown.some((r) => r.kind === 'gear_choice')) bad.push('CO-DRESS with the line on, Needs you still asks: ' + JSON.stringify(v.needs.shown));
     }
+    /* a piece a partner's saved loadout wears is no spare (played 2026-12-23: the leader's Iron Platebody went to another hero, and its loadout was refused
+       at every Start after): the ground's loadout is the first one, so the partner goes out in that very helm; the tank's own finds still go on */
+    const kept = await run('loadout');
+    if (kept.worn.helmet || kept.mate !== 'bronze_helm' || kept.spare || kept.passed || kept.worn.body !== 'bronze_platebody' || kept.open !== 2) bad.push('CO-DRESS a partner\'s loadout wears the Bronze Helm: the tank went out in ' + JSON.stringify(kept.worn) + ', the partner in ' + kept.mate + ' with ' + kept.spare + ' spare, ' + kept.passed + ' bank rows, ' + kept.open + ' hunts open');
     const off = await run('off');
     if (off.worn.body || off.worn.helmet || off.open !== 2 || off.wearSent.length) bad.push('CO-DRESS with the line off the tank went out in ' + JSON.stringify(off.worn) + ' after ' + off.wearSent.length + ' wear asks');
     if (!off.needs.shown.some((r) => r.kind === 'gear_choice' && /^1 hero has better gear in the bag\.$/.test(r.text))) bad.push('CO-DRESS with the line off Needs you reads ' + JSON.stringify(off.needs));
@@ -2137,6 +2179,10 @@ const MUTANTS = [
     '    await Promise.all(touched.map((o) => o.load(isObj(envs[o.slot]) ? envs[o.slot] : null)));', '    void touched; void envs;'] },
   { name: 'a refusal reads as the hero\'s state', arm: 'words', want: /^CO-WORDS the other lines/, src: ['src/shell/carry-on.js',
     "        : t('away.carry_no', { name, why: lower(refusalWords(h.why || 'refused')).replace(/\\.$/, '') }) });", "        : t('away.carry_training', { name }) });"] },
+  { name: 'Hunt again leaves a companion in training unsaid (2026-12-23)', arm: 'words', want: /^CO-YARD/, src: ['src/shell/carry-on.js', 'withTrainees(carryAskOf(ctx.account, plan), plan)', 'carryAskOf(ctx.account, plan)'] },
+  { name: 'Hunt again sends a hero with no Stamina unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with no Stamina left/, src: ['src/shell/hunt-go.js', 'st.shownMs < 60000', 'st.shownMs < 0'] },
+  { name: 'Hunt again sends a hero with no food and no gold unasked (2026-12-23)', arm: 'words', want: /^CO-DRY Hunt again with nothing to eat/, src: ['src/shell/go-ask.js',
+    'own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)', "''"] },
   { name: 'a friend who is away is asked about every day (2026-12-22)', arm: 'words', want: /^CO-WORDS a friend who goes, one who is away/, src: ['src/shell/go-ask.js', "!f.go && !['away', 'stays', 'bold_own'].includes(f.why)", '!f.go'] },
   { name: 'the card says the press\'s grounds twice', arm: 'words', want: /^CO-WORDS the press's grounds are said twice/, src: ['src/shell/carry-on.js', 'told.get(l.slot) !== l.text', 'true'] },
   { name: 'the press names no ground', arm: 'words', want: /^CO-WORDS the card's press names no ground/, src: ['src/shell/carry-on.js', "    to: carryToWords(s.plan, leadPlays.bind(null, ctx.account)) };", "    to: '' };"] },
@@ -2180,13 +2226,15 @@ const MUTANTS = [
     find: '  perform public.hr_party_seat_into(v_target, p_uid, p_slot);', replace: "  return 'waits';" },
   { name: 'the ground\'s Setup is not read', arm: 'setup', want: /^CO-SETUP the (plan|press)/, fn: FN.plan,
     find: '    v_preset := coalesce(public.hr_ground_setup_of(p_uid, v_st.slot, v_hunt), 0);', replace: '    v_preset := 0;' },
+  { name: 'the Start hands over what a saved loadout wears', arm: 'dress', want: /^CO-DRESS a partner's loadout/, src: ['src/core/upgrade-pick.js',
+    "(left.get(slot).get(id) || 0) - (keeps.get(slot)[id] || 0);", '(left.get(slot).get(id) || 0);'] },
   { name: 'the server puts nothing on', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, fn: FN.wear,
     find: "    if v_kind = 'idle' and v_s.id is null then v_free := v_free || v_slot; end if;", replace: '    null;' },
   { name: 'the press dresses with the line off', arm: 'dress', want: /^CO-DRESS with the line off/, src: ['src/shell/carry-on.js',
     "const wearFor = (ctx, plan) => (plan.wearOn ? plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot) : null);",
     "const wearFor = (ctx, plan) => plan.heroes.filter((h) => h.state === 'go').map((h) => h.slot);"] },
   { name: 'nothing passes between heroes', arm: 'dress', want: /^CO-DRESS (viewed|closed): the (tank|spare)/, src: ['src/core/upgrade-pick.js',
-    '      const donor = own ? null : [...left].find(([s2, m]) => s2 !== slot && (m.get(id) || 0) > 0);', '      const donor = null;'] },
+    '      const donor = own ? null : [...left].find(([s2]) => s2 !== slot && spare(s2, id) > 0);', '      const donor = null;'] },
   { name: 'the server picks from the browser\'s view (an empty bag)', arm: 'dress', want: /^CO-DRESS (viewed|closed): the tank went out/, src: ['supabase/functions/hr-accrue/company-wear.js',
     '    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => h.env[k], h.slot) })));', "    .map((h) => ({ slot: h.slot, input: wearInputOf((k) => (k === 'inventory' ? {} : h.env[k]), h.slot) })));"] },
   { name: '"If one falls" writes no box', arm: 'lines', want: /^CO-LINES all come home/, fn: 'public.hr_company_line_set(text,text,uuid)',

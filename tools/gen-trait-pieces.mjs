@@ -78,10 +78,13 @@ export const FOUND_MAX = 32;
 async function load(root) {
   const v = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + v);
-  const [gs, danger, grounds, items, dr, sig, dh, party, flame] = await Promise.all([imp('src/data/gear-steps.js'), imp('src/data/danger.js'),
+  const [gs, danger, grounds, items, dr, sig, dh, party, flame, packs] = await Promise.all([imp('src/data/gear-steps.js'), imp('src/data/danger.js'),
     imp('src/data/hunt-grounds.js'), imp('src/data/items.js'), imp('src/core/drop-rate.js'), imp('src/data/signatures.js'),
-    imp('src/data/drop-hours.js'), imp('src/data/party.js'), imp('src/data/inner-flame.js')]);
-  return { gs, danger, grounds, items, dr, sig, dh, party, flame };
+    imp('src/data/drop-hours.js'), imp('src/data/party.js'), imp('src/data/inner-flame.js'),
+    imp('src/data/grounds/index.js')]);
+  /* a staged ground's own pieces are no items on the server until its pack ships (tools/pack.mjs), so their fixed Traits ship with the opening */
+  const waiting = new Set(packs.GROUND_PACKS.filter((p) => p.status === 'staged').flatMap((p) => Object.keys(p.items || {})));
+  return { gs, danger, grounds, items, dr, sig, dh, party, flame, waiting };
 }
 
 /** THE PITY STEP (designer, lane/designer-pity, 2026-11-26; 12-targets 8.6): the most one missed roll of `rarity` may add to a hero's pity
@@ -98,7 +101,7 @@ export function pityStep({ dr, dh, party, flame, danger }, ground, rarity) {
 
 /** The resolved rows of the data, refused on a defect. */
 export function rowsOf(d) {
-  const { gs, danger, grounds, items, dr, sig } = d;
+  const { gs, danger, grounds, items, dr, sig, waiting } = d;
   const { GEAR_STEPS, TRAITS } = gs;
   const { DANGER, DANGER_GROUNDS, DEPTHS } = danger;
   const ITEMS = items.ITEMS;
@@ -117,7 +120,7 @@ export function rowsOf(d) {
       const it = ITEMS[item];
       if (!it || dr.traitSlotOf(it.slot, slots) !== t.slot) throw new Error('gen-trait-pieces: Trait ' + id + ' is fixed on ' + item + ', no ' + t.slot + ' item');
       if (!Number.isInteger(rank) || rank < 1 || rank > ranks) throw new Error('gen-trait-pieces: Trait ' + id + ' fixed at rank ' + rank);
-      fixed.push({ item, id, rank });
+      if (!waiting.has(item)) fixed.push({ item, id, rank });
     }
   }
   fixed.sort((a, b) => (a.item < b.item ? -1 : a.item > b.item ? 1 : a.id < b.id ? -1 : 1));

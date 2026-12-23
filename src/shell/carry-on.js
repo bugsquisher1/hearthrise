@@ -39,7 +39,7 @@ import { DEFAULT_RISK } from '../data/danger.js';
 import { END_WORDS } from '../hunt-view/summary-model.js';
 import { BASIC_INDEX } from '../data/supply-basics.js';
 import { armAsk, askStands, askUp, dropAsk, holdAsks } from './armed-ask.js';
-import { askedPressWords, carryAskOf, leadPlays } from './go-ask.js';
+import { askedPressWords, carryAskOf, leadPlays, withTrainees } from './go-ask.js';
 
 const itemsWords = (lines) => listWords(lines.map((l) => whole(l.qty) + ' ' + itemNameFor(l.item, l.qty)));   // one Bone, two Bones (TK-8c)
 /* a refusal's line inside a sentence: "stays in town: no stamina left" */
@@ -292,8 +292,8 @@ export async function againAll(ctx, cs, sc, repaint, slots) {
   const read = await carryOnPlan(ctx.account, cs, slots);
   if (!read.ok) { sc.msg = refusalWords(read.error); repaint(); return; }
   const plan = read.plan;
-  /* the bill and whoever would walk in under the floor are said once, together, and still stand on screen (armed-ask.js): the next press goes */
-  const danger = carryAskOf(ctx.account, plan);
+  /* the bill and whoever would walk in under the floor are said once, together (and who stays at the Training Yard), and still stand on screen (armed-ask.js): the next press goes */
+  const danger = withTrainees(carryAskOf(ctx.account, plan), plan);
   const key = [plan.gold > 0 ? 'gold:' + plan.gold + ':' + slots.join() : '', danger ? danger.key : ''].filter(Boolean).join('|');
   if (key && !askStands(sc, key)) {
     armAsk(sc, key, [plan.gold > 0 ? t('away.carry_bless', { gold: gold(plan.gold) }) : '', danger ? danger.words : t('hunts.enter_anyway_hint')].filter(Boolean).map((s) => (/[.!?…]$/.test(s) ? s : s + '.')).join(' '));

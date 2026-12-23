@@ -22,6 +22,7 @@ import { partyMembershipOf, bringable, bringOrder } from './party-sections.js';
 import { partyPeersOf, inviteOwn, joinWith, invitePlayer, leaveThenJoin, leaveThenInvite } from './party-intents.js';
 import { ownPlanOf } from './leave-then-sections.js';
 import { huntOf } from './hunt-sections.js';
+import { trainingOf } from '../data/training.js';
 import { dangerOf } from './danger-sections.js';
 import { nameOf } from './item-sections.js';
 
@@ -38,7 +39,8 @@ export function partyOutOf(account, cs) {
   if (!p) return null;
   const mine = partyPeersOf(account, cs).filter((o) => o && o.status !== 'closed');
   const seats = new Set(mine.map((o) => (partyMembershipOf(o) || {}).me).filter(Number.isInteger));
-  const own = mine.filter(out);
+  /* a hero training after its job is not out: the party's Start sends it home itself (party-intents.js leaveTraining; town review T66) */
+  const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));
   const others = p.seats.filter((s) => s.hunting && !seats.has(s.seat)).map((s) => s.name);
   if (!own.length && !others.length) return null;
   const playing = own.map((o) => (dangerOf(o) || {}).playing).find(Boolean) || null;

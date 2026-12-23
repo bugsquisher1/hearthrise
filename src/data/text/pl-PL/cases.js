@@ -21,6 +21,8 @@ const PLACES = {
   'Zwęglony Las': ['w Zwęglonym Lesie', 'do Zwęglonego Lasu', 'ze Zwęglonego Lasu'],
   'Kobaltowe Sztolnie': ['w Kobaltowych Sztolniach', 'do Kobaltowych Sztolni', 'z Kobaltowych Sztolni'],
   'Szubieniczna Brama': ['przy Szubienicznej Bramie', 'do Szubienicznej Bramy', 'spod Szubienicznej Bramy'],
+  'Głogowy Labirynt': ['w Głogowym Labiryncie', 'do Głogowego Labiryntu', 'z Głogowego Labiryntu'],
+  'Huta Zielonego Ognia': ['w Hucie Zielonego Ognia', 'do Huty Zielonego Ognia', 'z Huty Zielonego Ognia'],
   'Bród Haska': ['przy Brodzie Haska', 'do Brodu Haska', 'z Brodu Haska'],
   'Poręba Hobba': ['na Porębie Hobba', 'na Porębę Hobba', 'z Poręby Hobba'],
   'Twierdza Krella': ['w Twierdzy Krella', 'do Twierdzy Krella', 'z Twierdzy Krella'],

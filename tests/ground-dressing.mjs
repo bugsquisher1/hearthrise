@@ -55,7 +55,8 @@ async function pure(base) {
   for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
   const book = bookm.createBook(manifests);
   const tables = { materials: terrain.MATERIALS, sprites: book.sprites, openClasses: terrain.OPEN_CLASSES, treeClasses: terrain.TREE_CLASSES, lights: terrain.LIGHTS, terrains: book.terrains };
-  const hunts = maps.WORLD_MAPS.filter((m) => m.kind === 'hunt');
+  /* a staged ground is read from the day it has dressing rows, so its opening finds nothing new (Quickthorn Maze, 2026-12-23) */
+  const hunts = [...maps.WORLD_MAPS, ...maps.STAGED_MAPS.filter((m) => dressing.DRESSING[m.id]).map(dressing.dressed)].filter((m) => m.kind === 'hunt');
 
   for (const row of hunts) {
     const m = mapc.compileMap(row, tables);

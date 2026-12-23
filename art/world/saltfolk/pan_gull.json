@@ -3,6 +3,9 @@
   "class": "vermin_flier",
   "style": "s1",
   "material": "unit",
+  "rim": {
+    "steps": -2
+  },
   "source": "pan_gull.png",
   "anchor_px": [
     24,

@@ -534,7 +534,6 @@ export const REFUSAL_WORDS = {
   'Boost at max length': 'Wzmocnienie trwa już najdłużej, jak można',
   'The boost wasn\'t paid for. Nothing changed.': 'Wzmocnienie nie zostało opłacone. Nic się nie zmieniło.',
   'Nothing to save': 'Nie ma czego zapisać',
-  'That hero is gone': 'Tego bohatera już nie ma',
   'Can\'t report that': 'Tego nie można zgłosić',
   'Report limit reached for today': 'Dzienny limit zgłoszeń osiągnięty',
   'Too many reports at once. Try again in a minute.': 'Za dużo zgłoszeń naraz. Spróbuj za minutę.',

@@ -1967,12 +1967,14 @@ async function nodeRules(M) {
     }
   }
 
-  { // LV-62 NO GHOST PACK: the Sewer four on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
+  { // LV-62 NO GHOST PACK: the Glade's four, two Levels under it, on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 80000] }]]) {
+    /* (the Sewer's own four until its Level went to 5: it now holds step 50. A pull shrinks only under step 34, and the Thicket's four at 8 falls there too but
+       leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12, { stance: 'balanced' }), { huntId: 'millrace_sewer' });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 14, { stance: 'balanced' }), { huntId: 'mosslight_glade' });
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
     });
     const steps = new Set(), since = new Map();
@@ -1987,10 +1989,10 @@ async function nodeRules(M) {
       most = Math.max(most, ghosts.length);
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
-    }, { hunt: 'millrace_sewer', fps: 10, ...opt });
+    }, { hunt: 'mosslight_glade', fps: 10, ...opt });
     ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
-    console.log(`  LV-62 Sewer four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
+    console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
     }
   }
 

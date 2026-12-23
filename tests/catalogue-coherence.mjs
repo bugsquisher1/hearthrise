@@ -953,11 +953,11 @@ async function mutate() {
   run('an out-of-reach item filed with the tools, outside the ceiling', 'C11e', () => ({ unreachable: retag('dragon_gem', 'later', 'workTools') }));
   run('a tool filed as a cut', 'C11e', () => ({ unreachable: retag('graver', 'workTools', 'cut') }));
   /* the bench cut's two held lists (traitBase, jobFind) are typed, inside the ceiling, and hold only what their own door opens */
-  run('a row moved under the Trait craft\'s hold, which its door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'traitBase') }));
+  run('a row moved under the held capes and jewelry, which their door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'traitBase') }));
   run('a row moved under the job find\'s hold, which its door does not open', 'C11c', () => ({ unreachable: retag('dragon_gem', 'later', 'jobFind') }));
   run('a trophy dropped from the job find\'s hold', 'C11a', () => ({ unreachable: { ...UNREACHABLE, jobFind: UNREACHABLE.jobFind.slice(1) } }));
-  run('a Trait base dropped from its hold', 'C11a', () => ({ unreachable: { ...UNREACHABLE, traitBase: UNREACHABLE.traitBase.slice(1) } }));
-  run('a held Trait base a monster drops now', 'C11b', () => { MONSTERS.slime.drops.push({ id: UNREACHABLE.traitBase[0], ch: 0.01 }); return { restore: () => { MONSTERS.slime.drops.pop(); } }; });
+  run('a cape or jewel no Trait lands on dropped from its hold', 'C11a', () => ({ unreachable: { ...UNREACHABLE, traitBase: UNREACHABLE.traitBase.slice(1) } }));
+  run('a held cape or jewel a monster drops now', 'C11b', () => { MONSTERS.slime.drops.push({ id: UNREACHABLE.traitBase[0], ch: 0.01 }); return { restore: () => { MONSTERS.slime.drops.pop(); } }; });
   /* A NEW UNSOURCED ITEM NEVER FILES ITSELF: each is planted in a copy of the data, so the lists are built from it as a new row's would be.
      The arm and the item's own id must both be in the finding (a planted tree that cannot load throws, and fails the run). */
   const planted = async (name, arm, names, edits) => {
@@ -975,15 +975,15 @@ async function mutate() {
   await planted('a new Hearthfind trophy no table row pays', 'C11a', '__mut_trophy', newTrophy);
   await planted('a new trophy added to the job find\'s hold instead of sourced', 'C11d', 'over the ceiling', [...newTrophy, ['src/data/catalogue-coherence.js', jobFindRow, jobFindRow + ", '__mut_trophy'"]]);
   await planted('a new trophy with the hold filling itself again (the cut\'s list)', 'C11d', 'over the ceiling', [...newTrophy, ['src/data/catalogue-coherence.js', jobFindRow + '])', 'jobFind: Object.freeze([...JOB_FIND_TROPHIES])']]);
-  /* a fifth piece a step tier: every tier's brooch joins the Trait craft's door, and none of them its hold */
+  /* a fifth piece a step tier: every tier's brooch joins a Trait's ladder, and no ground lands one */
   const JEWEL = "  Object.freeze({ key: 'cloak', label: 'Cloak', line: 'cloth', slot: 'cape', type: 'armor', icon: '🦸', vmul: 240 }),\n";
   const brooch = ['src/data/slot-ladders.js', JEWEL, "  Object.freeze({ key: 'brooch', label: 'Brooch', line: 'metal', slot: 'necklace', type: 'jewelry', icon: '📿', vmul: 200 }),\n" + JEWEL];
   const HOLD = "export const TRAIT_BASE_HOLDS = Object.freeze({\n";
+  const RUNG = ['src/data/slot-ladders.js', "'warlords_torc', ...stepRungs('necklace')]", "'warlords_torc', ...stepRungs('necklace'), ...stepRungs('brooch')]"];
   const DERIVED = 'traitBase: Object.freeze(Object.keys(TRAIT_BASE_HOLDS))';
-  const srcDerived = ['src/data/catalogue-coherence.js', 'addSet(m, Object.keys(TRAIT_BASE_HOLDS), TRAIT_CRAFT_DOOR)', 'addSet(m, STEP_TRAIT_PIECES, TRAIT_CRAFT_DOOR)'];
-  await planted('a new step piece the paper door names and nothing holds', 'C11a', 'ember_brooch', [brooch, srcDerived]);
-  await planted('a new step piece added to the Trait hold instead of sourced', 'C11d', 'over the ceiling', [brooch, ['src/data/slot-ladders.js', HOLD, HOLD + "  ember_brooch: '4.15',\n"]]);
-  await planted('a new step piece with the Trait hold filling itself again (the cut\'s list)', 'C11d', 'over the ceiling', [brooch, srcDerived, ['src/data/catalogue-coherence.js', DERIVED, 'traitBase: Object.freeze([...STEP_TRAIT_PIECES])']]);
+  await planted('a new step piece its ladder names, no ground lands and nothing holds', 'C11a', 'ember_brooch', [brooch, RUNG]);
+  await planted('a new step piece added to the Trait hold instead of sourced', 'C11d', 'over the ceiling', [brooch, RUNG, ['src/data/slot-ladders.js', HOLD, HOLD + "  ember_brooch: '4.21',\n"]]);
+  await planted('a new step piece with the Trait hold filling itself again (the cut\'s list)', 'C11d', 'over the ceiling', [brooch, RUNG, ['src/data/catalogue-coherence.js', DERIVED, 'traitBase: Object.freeze([...new Set([...Object.keys(TRAIT_BASE_HOLDS), ...Object.values(TRAIT_LADDER).flat().filter((id) => /_brooch$/.test(id))])])']]);
 
   /* C12 — a house price a player can pay (Andy's report, 2026-10-31). */
   run('the Brook Bear loses its pelt (the wall Andy hit: the Keep asks for what nothing drops)', 'C12a', () => {

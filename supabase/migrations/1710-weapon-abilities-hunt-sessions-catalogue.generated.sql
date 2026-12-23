@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 52298f9269f1aad8942b05da0d2fbcd1100c720329b726b6617f28fbc78e6c55
+--   digest: 1fb61144dad102f31f7784d9198ccd70512e26cff789db7aaf2ba45f973343f3
 --   62 supplies, 224 hunts (named + training), 45 limits, 21 end reasons,
---   1407 vendor values, 48 store supplies paid per use, 5 target modes,
+--   1410 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 38 abilities, 10 action-set options, 35 hunt grounds
 --
 -- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"). It carries
@@ -2296,6 +2296,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('bronze_sword', 25),
   ('brook_bear_tooth', 6),
   ('brute_plate', 26),
+  ('buckled_grip', 22),
   ('burners_rake_tine', 29),
   ('burnmasters_maul', 149),
   ('burnt_food', 1),
@@ -2422,6 +2423,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('cooked_shark', 10),
   ('cooked_swordfish', 6),
   ('cooked_trout', 2),
+  ('copper_gauge', 22),
   ('copper_ore', 1),
   ('copper_ring', 60),
   ('copper_studs', 30),
@@ -2888,6 +2890,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('maple_wand_fine', 105),
   ('maple_wand_heavy', 70),
   ('maple_wand_true', 70),
+  ('marking_brush', 22),
   ('marls_billhooks', 103),
   ('marls_thorn_crown', 28),
   ('midwifes_hat', 33),
@@ -3582,7 +3585,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 224
      or (select count(*) from public.hr_hunt_limits) <> 45
      or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1407
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1410
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)

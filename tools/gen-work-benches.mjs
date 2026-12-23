@@ -10,11 +10,13 @@
 //   hr_work_tool_price(L)   the gold of one tool for a company whose top hero is Level L
 // and, in its own file (TOOLS_OUT_NAME, after the items and the recipes it names), what a crafter's tool is:
 //   hr_trade_tools   one row a trade: the item that is its tool and a made one's life in work-ms (WORK_TOOL.madeHours)
+// and, in a third (FITS_OUT_NAME, 09 4.22), what a fitting on that tool does:
+//   hr_work_fits     one row a fitting: its item, its life in work-ms, its pace, its added success and its trade XP in permille (WORK_FITS)
 //
 // THE FORWARD-FILE RULE: an applied file is history and is never regenerated in place; changed rows are a new sequence file (OUT_NAME).
 //
-//   node tools/gen-work-benches.mjs            write OUT_NAME and TOOLS_OUT_NAME
-//   node tools/gen-work-benches.mjs --check    exit 1 if either is not what it would write
+//   node tools/gen-work-benches.mjs            write OUT_NAME, TOOLS_OUT_NAME and FITS_OUT_NAME
+//   node tools/gen-work-benches.mjs --check    exit 1 if one is not what it would write
 //   node tools/gen-work-benches.mjs --selftest every refusal bites
 //
 // mutant-anchors: none — --selftest plants defects in an in-memory copy of the rows; no tracked file is patched
@@ -22,7 +24,8 @@
 // REFUSES (throws, nothing written): a bench trade with no job recipe or none past its first tier; a first tier that costs gold; a tier
 // that costs no more than the one before it; a price past a safe integer; a pace that is not a whole permille; a tool with no life or price;
 // a made tool that lasts no longer than the Shop's; a trade that ships with no tool, or a tool no recipe makes; a tier past the first with no
-// goods, a good that is no item, a bar or plank whose own job needs the tier it pays for or a later one, or goods for a tier that is never sold.
+// goods, a good that is no item, a bar or plank whose own job needs the tier it pays for or a later one, or goods for a tier that is never sold;
+// a fitting no recipe makes, that lasts no time, that is worse than none in any way, that is better in no way, or that another beats in every way.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -35,6 +38,8 @@ export const OUT_NAME = '1675-bench-goods-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const TOOLS_OUT_NAME = '1522-work-tools-catalogue.generated.sql';
 const TOOLS_OUT = join(ROOT, 'supabase', 'migrations', TOOLS_OUT_NAME);
+export const FITS_OUT_NAME = '1692-tool-fittings-catalogue.generated.sql';
+const FITS_OUT = join(ROOT, 'supabase', 'migrations', FITS_OUT_NAME);
 const HOUR_MS = 3600000;
 const UH = 1e6;
 /* the top-hero Levels the tool's price twin is pinned at */
@@ -45,7 +50,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
   const [data, core, wage, items, stock] = await Promise.all([imp('src/data/trades.js'), imp('src/core/trades.js'), imp('src/data/wage.js'), imp('src/data/items.js'), imp('src/data/bench-goods.js')]);
   return { benches: { ...data.WORK_BENCHES, goods: stock.WORK_BENCH_GOODS }, tool: data.WORK_TOOL, recipes: core.jobRecipes(), tierOf: core.benchTierOf, isItem: (id) => Object.hasOwn(items.ITEMS, id), paceOf: core.benchPacePm, listPrice: wage.wageListPrice, wage: wage.wage,
-    kinds: data.KINDS, toolItemOf: data.toolItemOf };
+    kinds: data.KINDS, toolItemOf: data.toolItemOf, fits: data.WORK_FITS, fitItemOf: data.fitItemOf };
 }
 
 /** One tool's gold for a company whose top hero is Level L: shopHours of its wage, rounded up once. */
@@ -231,6 +236,70 @@ end $chk$;
 `;
 }
 
+/** One row a fitting, refused on a defect. */
+export function fitRowsOf(d) {
+  const lifeMs = Math.round(d.tool.madeHours * HOUR_MS), faces = new Set(d.recipes.map((r) => r.face));
+  const rows = Object.entries(d.fits).map(([fit, f]) => ({ fit, item: d.fitItemOf(fit), lifeMs, pace: f.pacePm, yield: f.yieldPm, xp: f.xpPm }));
+  if (!rows.length) throw new Error('gen-work-benches: no fitting');
+  for (const r of rows) {
+    if (!r.item || !faces.has(r.item)) throw new Error('gen-work-benches: no recipe makes the ' + r.fit + ' fitting');
+    if (!(r.lifeMs > 0)) throw new Error('gen-work-benches: the ' + r.fit + ' fitting lasts ' + r.lifeMs + ' ms');
+    const v = [r.pace, r.yield, r.xp], none = [1000, 0, 1000];
+    if (!v.every(Number.isInteger) || v.some((n, i) => n < none[i])) throw new Error('gen-work-benches: the ' + r.fit + ' fitting is worse than none');
+    if (v.every((n, i) => n === none[i])) throw new Error('gen-work-benches: the ' + r.fit + ' fitting does nothing');
+    const over = rows.find((o) => o !== r && [o.pace, o.yield, o.xp].every((n, i) => n >= v[i]));
+    if (over) throw new Error('gen-work-benches: the ' + over.fit + ' fitting beats the ' + r.fit + ' one in every way, so it is no choice');
+  }
+  return rows;
+}
+
+export function buildFitsSql(rows) {
+  const digest = rows.map((r) => [r.fit, r.item, r.lifeMs, r.pace, r.yield, r.xp].join(':')).join(',');
+  return `-- ════════════════════════════════════════════════════════════════════════
+-- Hearthrise — WHAT A FITTING ON A TRADE'S TOOL DOES  (GENERATED — DO NOT EDIT)
+--
+--   Generated by tools/gen-work-benches.mjs from src/data/trades.js (WORK_FITS, WORK_TOOL.madeHours, fitItemOf). Any hand edit FAILS
+--   \`node tools/gen-work-benches.mjs --check\`.
+--
+-- WHAT (09-crafting.md section 4.22): hr_work_fits, ${rows.length} rows, rewritten whole: each fitting's item, how long one lasts in work-ms, and what a job that
+--   starts with it gets, in permille: its pace, success added until none fails, and its trade XP.
+-- READERS: 1693-tool-fittings.sql, dark until hr_flags 'work_benches' is lit. ORDER: after 1690 (the items) and 1691 (their recipes).
+-- Idempotent: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
+-- EXPLOIT SURFACE: none here. A catalogue table, RLS on, no policy and no grant to any client role. REVERSIBLE: drop it after 1693's readers.
+-- ════════════════════════════════════════════════════════════════════════
+
+create table if not exists public.hr_work_fits (
+  fit      text   primary key check (fit ~ '^[a-z]{1,16}$'),
+  seq      int    not null unique,
+  item_id  text   not null unique check (item_id ~ '^[a-z0-9_]{1,64}$'),
+  life_ms  bigint not null check (life_ms > 0),
+  pace_pm  int    not null check (pace_pm between 1000 and 2000),
+  yield_pm int    not null check (yield_pm between 0 and 200),
+  xp_pm    int    not null check (xp_pm between 1000 and 2000)
+);
+alter table public.hr_work_fits enable row level security;
+revoke all on public.hr_work_fits from public, anon, authenticated, service_role;
+comment on table public.hr_work_fits is '${FITS_OUT_NAME}: each fitting of a trade tool as an item, its life and what it does (src/data/trades.js WORK_FITS).';
+
+delete from public.hr_work_fits;
+insert into public.hr_work_fits (fit, seq, item_id, life_ms, pace_pm, yield_pm, xp_pm) values
+${rows.map((r, i) => `  ('${r.fit}', ${i + 1}, '${r.item}', ${r.lifeMs}, ${r.pace}, ${r.yield}, ${r.xp})`).join(',\n')};
+
+-- ── SELF-CHECK ───────────────────────────────────────────────────────────────
+do $chk$
+declare v text;
+begin
+  select string_agg(f.fit || ':' || f.item_id || ':' || f.life_ms || ':' || f.pace_pm || ':' || f.yield_pm || ':' || f.xp_pm, ',' order by f.seq) into v from public.hr_work_fits f;
+  if v is distinct from '${digest}' then raise exception 'VERIFY: the fittings read %', v; end if;
+  select string_agg(f.item_id, ', ') into v from public.hr_work_fits f
+   where not exists (select 1 from public.hr_items i where i.item_id = f.item_id) or not exists (select 1 from public.hr_trade_recipes r where r.face = f.item_id);
+  if v is not null then raise exception 'VERIFY: no item or no recipe for % (apply 1690 and 1691 first)', v; end if;
+  if has_table_privilege('authenticated', 'public.hr_work_fits', 'select') or has_table_privilege('anon', 'public.hr_work_fits', 'select') then
+    raise exception 'VERIFY: a client role reads the fittings'; end if;
+end $chk$;
+`;
+}
+
 async function selftest() {
   const d = await load(ROOT);
   const B = d.benches;
@@ -249,7 +318,7 @@ async function selftest() {
     'no bench at all': { ...d, benches: { ...B, trades: {} } },
   };
   let bad = 0;
-  rowsOf(d); toolRowsOf(d);
+  rowsOf(d); toolRowsOf(d); fitRowsOf(d);
   for (const [name, p] of Object.entries(plants)) {
     let threw = false;
     try { rowsOf(p); } catch { threw = true; }
@@ -265,14 +334,28 @@ async function selftest() {
     try { toolRowsOf(p); } catch { threw = true; }
     if (!threw) { bad++; console.error('NOT REFUSED: ' + name); }
   }
-  console.log(bad ? 'gen-work-benches --selftest: ' + bad + ' escaped' : 'gen-work-benches --selftest: ' + (Object.keys(plants).length + Object.keys(toolPlants).length) + ' refusals bite');
+  const fit = (k, o) => ({ ...d, fits: { ...d.fits, [k]: { ...d.fits[k], ...o } } });
+  const fitPlants = {
+    'a fitting no recipe makes': { ...d, recipes: d.recipes.filter((r) => r.face !== 'copper_gauge') },
+    'a fitting that lasts no time': { ...d, tool: { ...d.tool, madeHours: 0 } },
+    'a fitting that slows the work': fit('keen', { pacePm: 900 }),
+    'a fitting that does nothing': fit('keen', { xpPm: 1000 }),
+    'a fitting another beats in every way': fit('quick', { xpPm: 1200 }),
+    'no fitting at all': { ...d, fits: {} },
+  };
+  for (const [name, p] of Object.entries(fitPlants)) {
+    let threw = false;
+    try { fitRowsOf(p); } catch { threw = true; }
+    if (!threw) { bad++; console.error('NOT REFUSED: ' + name); }
+  }
+  console.log(bad ? 'gen-work-benches --selftest: ' + bad + ' escaped' : 'gen-work-benches --selftest: ' + (Object.keys(plants).length + Object.keys(toolPlants).length + Object.keys(fitPlants).length) + ' refusals bite');
   return bad ? 1 : 0;
 }
 
 if (isMain(import.meta.url)) {
   if (process.argv.includes('--selftest')) process.exit(await selftest());
   const d = await load(ROOT);
-  const files = [[OUT, OUT_NAME, buildSql(rowsOf(d))], [TOOLS_OUT, TOOLS_OUT_NAME, buildToolsSql(toolRowsOf(d))]];
+  const files = [[OUT, OUT_NAME, buildSql(rowsOf(d))], [TOOLS_OUT, TOOLS_OUT_NAME, buildToolsSql(toolRowsOf(d))], [FITS_OUT, FITS_OUT_NAME, buildFitsSql(fitRowsOf(d))]];
   for (const [path, name, sql] of files) {
     if (!process.argv.includes('--check')) { await writeFile(path, sql); console.log('wrote ' + name); continue; }
     const have = (await readFile(path, 'utf8').catch(() => '')).replace(/\r/g, '');

@@ -165,7 +165,7 @@ export default definePack({
     gatekeeper: 'elite',        // the bruiser and the rare carrier
   },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value from its dropper's Level, raw): what an Artificing hero makes an
-     imbuement from once an imbuement row names it (src/data/imbue-rules.js), and what a step bench takes (drop-hours.js made.part). */
+     imbuement from once an imbuement row names it (src/data/imbue-rules.js). */
   items: {
     farmhands_tag: { n: 'Farmhand\'s Tag', icon: '🪙', v: 172, raw: true, part: true },
     lookouts_whistle: { n: 'Lookout\'s Whistle', icon: '📯', v: 176, raw: true, part: true },

@@ -27,8 +27,10 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* 1714-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1636-early-levels-ground-caches-catalogue.generated.sql is
-   STAGED before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1710), so it is an upgrade for a hero who fights with one. */
+/* 1437-ground-caches-catalogue is APPLIED history; 1697-capes-and-jewelry-ground-caches-catalogue (claude/project-thread-m51mlm, 2026-12-23): capes and
+   jewelry drop from monsters (owner), so the caches of the six grounds that have one of their Traits may offer it too. No fee, coin or other offer moves. */
+/* 1714-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1697 is STAGED
+   before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1710), so it is an upgrade for a hero who fights with one. */
 export const OUT_NAME = '1714-weapon-abilities-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;

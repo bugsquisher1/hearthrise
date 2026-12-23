@@ -19,7 +19,8 @@
 // THE CONDITION is the bar's own (src/core/hunt/conditions.js holds, the evaluator a slot reads), read for the hero that gains the row at
 // the blow's or the heal's instant, except where the bar reads its slot's own move and aim, which a Trait reads from the blow itself:
 //   target_is_boss, effect_missing 'target'   the blow's other side: the monster struck (offense) or the monster striking (defense)
-//   target_weak / target_resists              the blow's own element answer on the monster (over 1000 weak, under it resists)
+//   target_weak / target_resists              the blow's own element answer on the monster (over 1000 weak, under it resists); a basic swing
+//                                             of the weapon type the monster is weak to (its tag's answerPm) is weak as well
 //   enemies_in_aoe                            the monsters the shaped cast that landed this blow covers (abilities.js `area`)
 //   ally_hp_pct, effect_missing 'ally' on a heal   the heal's own target ('lowest': whoever it lands on; a role: only a hero of it)
 // `move` narrows a Trait to one kind of blow: 'area' a shaped cast, 'spell' a cast that trains Magic (magicXpMult) or a caster's basic,
@@ -145,7 +146,7 @@ const statusOn = (x, id) => !!x && Array.isArray(x.statuses) && x.statuses.some(
 function whenHolds(cx, w) {
   switch (w.metric) {
     case 'enemies_in_aoe': return compare(w.op, cx.tag && Number.isInteger(cx.tag.area) ? cx.tag.area : 0, w.value);
-    case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el > 1000 : null, w);
+    case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? (cx.el > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w);
     case 'target_resists': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el < 1000 : null, w);
     case 'target_is_boss': return bool(isMonster(cx.other) ? !!(MONSTERS[cx.other.kind] && MONSTERS[cx.other.kind].boss === true) : null, w);
     case 'effect_missing': {

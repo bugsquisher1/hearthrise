@@ -71,6 +71,8 @@ export const ITEM = {
   temper_asks: 'Do hartowania sprzętu',
   carry_asks: 'Do przenoszenia Cech',
   bench_asks: 'Do ulepszania warsztatów',
+  tool_use: '{skill}: narzędzie na {hours} pracy',
+  fit_use: 'Dodatek do narzędzia: {effect} przez {hours} pracy',
   imbue_use: 'Nasyca w mieście miejsce: {slot}. Trwa {hours} h polowania.',
   way_used_in: 'Zastosowanie: {place}',
   place_house: 'Dom',

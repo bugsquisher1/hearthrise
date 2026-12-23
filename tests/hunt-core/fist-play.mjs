@@ -22,6 +22,7 @@ import { readFileSync } from 'node:fs';
 import { makeReport, ROOT, plant } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const { PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -136,7 +137,7 @@ const mutants = [
   { name: 'the settle never puts the own heal on the unit', case: 'both-paths',
     edits: [['src/core/combat-sim.js', '  if (snap.selfHealPm) u.selfHealPm = snap.selfHealPm; else if (u.selfHealPm) delete u.selfHealPm;\n', '']] },
   { name: 'the snapshot drops the own heal', case: 'both-paths',
-    edits: [['src/core/member.js', '...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}) };', '...(skillPlus ? { skillPlus } : {}) };']] },
+    edits: [['src/core/member.js', '...(skillPlus ? { skillPlus } : {}), ...(selfHealPm ? { selfHealPm } : {}),', '...(skillPlus ? { skillPlus } : {}),']] },
   { name: 'the own heal rolls on the wall clock\'s dice, so two cuts disagree', case: 'both-paths',
     edits: [['src/core/hunt/pull-cycle.js', '? h.selfHealPm * 1000 : 0;', '? Math.floor(h.selfHealPm * 2000 * Math.random()) : 0;']] },
   { name: 'the sample leaks into the shipped catalogue', case: 'hidden',
@@ -164,6 +165,7 @@ try {
     R.ok(!why, cn + ': ' + why);
   }
 } finally { home.done(); }
+casesDone(R);
 const PICKED = mutants.filter((m) => !ONLY || ONLY.includes(m.case));
 for (const mu of PICKED) {
   /* the `hidden` case reads the shipped tables, so its mutant plants into a copy it reads as the shipped one */

@@ -17,7 +17,8 @@
 //                        designer, lane/designer-pity, 12-targets 8.6: src/core/personal-loot.js pityAfter at the ground's highest chance,
 //                        a hero alone at its top depth on the fullest flame; PITY_STEP below), the land's bound on a window's pity
 //   hr_piece_depths      every such ground that rolls a rank: the first step of each depth 1..DEPTHS (depthOf, monotone, checked here)
-//   hr_piece_bases       every such ground's bases by Trait slot (drop-rate.js traitBasesOf at its gearLevel)
+//   hr_piece_bases       every such ground's bases by Trait slot (drop-rate.js traitBasesOf at its gearLevel; a cape or a jewel, which no
+//                        ground drops plain, is its ladder's rung, src/data/slot-ladders.js TRAIT_LADDER)
 //   hr_piece_signatures  every Signature: its equip slot (the worn projection names only a known one)
 //   hr_piece_depth_of(hunt, step), hr_piece_top_rank(hunt, depth)   internal twins, pinned in the self-check at every ground's floor,
 //                        reference and top steps and at each depth's first step
@@ -57,7 +58,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1604-wickstead-trait-pieces-catalogue (claude/project-thread-fshsik, 2026-12-22): 1406 is APPLIED (v0.3.35). No row moves: Wickstead's reference step 80 -> 72 (1602) is
    one more point the self-check pins the twins at. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1604-wickstead-trait-pieces-catalogue.generated.sql is history; the Trait piece catalogue whole: its pity steps on the three grounds follow their new steps. */
-/* 1717-weapon-abilities-trait-pieces-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1635 is STAGED before it and this forward file carries it whole:
+/* 1654-very-rares-trait-pieces-catalogue (claude/project-thread-it94d5, 2026-12-23, 12-targets 8.14): Very Rares roll. The banned pairs are the ten no hero can use both halves of (1604's one, banned for being the best, drops), and
+   every ground's Very Rare pity step follows its hours, 400 to 80. */
+/* 1663-tower-swords-trait-pieces-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1654 is staged before it and this forward file carries it whole.
+   hr_piece_fixed: the four Tower swords carry Pruning Cut in place of Worrier, the same ranks. */
+/* 1695-capes-and-jewelry-trait-pieces-catalogue (claude/project-thread-m51mlm, 2026-12-23; owner: capes and jewelry "drop from monsters like other
+   blues"): 1654 and 1663 are staged before it and this forward file carries both whole. hr_piece_bases: the cape, ring, necklace and earrings a Rare lands
+   on at each ground; hr_piece_traits: Early Start is at the Slake until Hobb's Fell opens, Bolting Team at the Icehouse until the Ox Road opens. */
+/* 1717-weapon-abilities-trait-pieces-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1695 is STAGED before it and this forward file carries it whole:
    the pity step a kill on Wickstead and the Mill Cellar follows their new kill rates, so a Rare still takes the same hours. */
 export const OUT_NAME = '1717-weapon-abilities-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
@@ -200,6 +208,8 @@ do $mig$
 begin
   if to_regclass('public.hr_hunt_grounds') is null or to_regclass('public.hr_items') is null then
     raise exception 'PRECONDITION: the hunt-sessions and items catalogues first (hr_hunt_grounds, hr_items)'; end if;
+  if to_regclass('public.piece_depth_move') is null then
+    raise exception 'PRECONDITION: 1631-piece-depth-hold.sql first (piece_depth_move)'; end if;
 end $mig$;
 
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
@@ -266,6 +276,18 @@ comment on table public.hr_piece_depths is '${OUT_NAME}: the first step of each 
 comment on table public.hr_piece_bases is '${OUT_NAME}: the pieces a ground drops in each Trait slot at its base item Level (src/core/drop-rate.js traitBasesOf).';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
+-- THE STEPS MOVED (1631-piece-depth-hold.sql): only when a Depth's first step really changes, so the engine that still reads the old
+-- steps has its refusals held until the deploy. A second apply of the same rows moves nothing.
+do $moved$
+begin
+  if exists (
+    with next (hunt_id, depth, step_from) as (${r.depthRows.length ? `values
+      ${chunk(r.depthRows.map((d) => `(${q(d.id)}, ${d.d}, ${d.from})`), 5)}` : 'select null::text, null::int, null::int where false'})
+    select 1 from public.hr_piece_depths d full join next n on n.hunt_id = d.hunt_id and n.depth = d.depth
+     where d.step_from is distinct from n.step_from) then
+    update public.piece_depth_move set moved_at = now() where id;
+  end if;
+end $moved$;
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
   (true, ${R.ranks}, array[${R.rankDepths.join(', ')}]::int[], ${R.rare}, ${R.veryRare}, ${arr(R.banned)}, ${R.depths}, ${R.foundMax});

@@ -9,7 +9,7 @@
 // mutant-anchors: supabase/migrations/2027-04-16-combat-training.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/2027-05-20-yard-stop.sql
 //
 //   TD-VERB    the view quotes the catalogue's price; a forged price is quote_changed and charges nothing; the first hour is charged on the
-//              server's number, one shop row on the caller's key, and a replay charges once; a hero in a party is refused; no other door
+//              server's number, one shop row on the caller's key, and a replay charges once; a hero in a party trains on its own instance; no other door
 //              (enter, Hunt again, a move mid-hunt) opens a training ground
 //   TD-DOORS   a yard session from an EMPTY stamina pool to its end, with the browser closed (the world tick) and with the hunt viewed (the
 //              player's settle), the same on both: the next hour charged at its first instant (one training_fee row, the session stamped,
@@ -20,7 +20,7 @@
 //   TD-AGAIN   the lane's four files applied a second time move nothing: the schema's inventory, every body they write, the catalogue rows
 //   TD-STOP    (2027-05-20-yard-stop.sql, post-140 audit C10) a Stop pressed 2.5 s before the next hour, with the browser closed (the world tick)
 //              and with the hunt viewed (the player's settle), the same on both: the leave lands at the press (never before a settled step),
-//              the session ends `left` before the hour's first instant, no hourly row, the purse paid hour 1 only
+//              the session ends `left` before the hour's first instant, no hourly row, the purse paid hour 1 only, no hours limit (1686)
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -110,8 +110,14 @@ async function verbArm(bootFn) {
   /* a party */
   await hero(db, M, b);
   await db.query('select public.hr_party_open($1::uuid, 0)', [b]);
-  v = await start(db, b, await feeOf(db, b));
-  if (v.error !== 'in_party' || await purse(db, b) !== 100000) bad.push('TD-VERB a hero in a party answered ' + JSON.stringify(v));
+  /* PARTY-TRAINS (1687-job-then-train.sql, owner 12-21): a hero in a party trains too, on its OWN instance, charged once like anyone */
+  const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [b]);
+  const pFee = await feeOf(db, b);
+  v = await start(db, b, pFee);
+  const pInst = v && v.ok === true ? await one(db, 'select instance_id from public.hunt_sessions where id = $1', [v.session_id]) : null;
+  if (v.ok !== true || await purse(db, b) !== 100000 - pFee || !party || pInst === null || String(pInst) === String(party)
+      || Number(await one(db, 'select count(*) from public.hunt_sessions where instance_id = $1', [party])))
+    bad.push(`TD-VERB a hero in a party answered ${JSON.stringify(v).slice(0, 200)}, purse ${await purse(db, b)}, instance ${pInst} (party ${party})`);
   return bad;
 }
 
@@ -214,7 +220,8 @@ async function stopArm(bootFn, door) {
   try { await settleTo(db, M, door, uid, sid, Date.now() - 200); } catch (e) { return [...bad, 'TD-STOP ' + door + ' the settle: ' + String(e.message).slice(0, 300)]; }
   const s = (await q(db, 'select end_reason, ended_at, hours_limit from public.hunt_sessions where id = $1', [sid]))[0];
   const hr2 = Number(await one(db, `select count(*) from public.player_ledger where user_id = $1 and intent like 'training\\_fee:%'`, [uid]));
-  if (s.end_reason !== 'left' || !s.ended_at || new Date(s.ended_at).getTime() >= edge || Number(s.hours_limit) !== 1 || hr2 !== 0 || await purse(db, uid) !== 100000 - fee)
+  /* hours_limit null: training has no limit (1686, hr_training_rules.max_hours null); the first hour is still the start's fee alone */
+  if (s.end_reason !== 'left' || !s.ended_at || new Date(s.ended_at).getTime() >= edge || s.hours_limit !== null || hr2 !== 0 || await purse(db, uid) !== 100000 - fee)
     bad.push(`TD-STOP ${door} a Stop before the hour's edge ended ${JSON.stringify(s)} with ${hr2} hourly row(s) and the purse at ${await purse(db, uid)} (want left before ${new Date(edge).toISOString()}, hour 1 only: ${100000 - fee})`);
   return { bad, end: { reason: s.end_reason, hours: Number(s.hours_limit), fees: hr2, purse: await purse(db, uid) } };
 }
@@ -302,7 +309,7 @@ const ARMS = {
 const FN = { hour: 'public.hr_training_hour(uuid,integer,uuid,timestamp with time zone,bigint,bigint,jsonb)', window: 'public.hr_training_window(uuid,integer,text,timestamp with time zone,timestamp with time zone,jsonb)',
   start: 'public.hr_training_start(integer,text,text,bigint,uuid)', member: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
   admit: 'public.hr_hunt_admit(uuid,integer,text)', quote: 'public.hr_training_quote(uuid,integer,text,text)',
-  section: 'public.hr_training_section(uuid,integer)', closeAt: 'public.hr_hunt_close_at(uuid)', leave: 'public.hr_hunt_leave_pending(uuid,integer)' };
+  section: 'public.hr_training_section(uuid,integer)', enterFor: 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', closeAt: 'public.hr_hunt_close_at(uuid)', leave: 'public.hr_hunt_leave_pending(uuid,integer)' };
 const MUTANTS = [
   { name: 'the next hour is never bought', fn: FN.hour, find: 'if v_s.hours_limit >= v_max or p_to is distinct from', repl: 'if true or p_to is distinct from', arm: 'doors', want: /TD-DOORS/ },
   { name: 'a short purse trains on', fn: FN.hour, find: "    perform public.hr_hunt_close(p_session, 'gold_out', p_to, true);\n", repl: '', arm: 'doors', want: /TD-DOORS/ },
@@ -318,7 +325,7 @@ const MUTANTS = [
   { name: 'a second apply moves a body', fn: FN.quote, find: 'declare v_t public.hr_training_grounds%rowtype; v_r public.hr_training_rules%rowtype;', repl: 'declare /* moved by a probe */ v_t public.hr_training_grounds%rowtype; v_r public.hr_training_rules%rowtype;', arm: 'again', want: /TD-AGAIN/ },
   { name: 'the section counts only the first hour', fn: FN.section, find: "and l.intent like 'training\\_%' and l.meta->>'session' = v_s.id::text", repl: "and l.intent like 'training\\_start%' and l.meta->>'session' = v_s.id::text", arm: 'doors', want: /TD-DOORS .* section mid-run/ },
   { name: 'the section forgets the last stop', fn: FN.section, find: "   where h.user_id = p_user and h.slot = p_slot and h.ended_at is not null\n", repl: "   where false\n", arm: 'doors', want: /TD-DOORS .* section after the end/ },
-  { name: 'a party may train', fn: FN.quote, find: "when public.hr_hunt_party_of(p_user, p_slot) is not null then 'in_party'", repl: "when false then 'in_party'", arm: 'verb', want: /TD-VERB/ },
+  { name: 'a party hero trains on the party\'s instance', fn: FN.enterFor, find: "v_party := case when (current_setting('hr.training', true) is not distinct from p_hunt and exists (select 1 from public.hr_training_grounds t where t.hunt_id = p_hunt)) then null else public.hr_hunt_party_of(v_uid, p_slot) end;", repl: 'v_party := public.hr_hunt_party_of(v_uid, p_slot);', arm: 'verb', want: /TD-VERB/ },
   /* 2027-05-20-yard-stop.sql: a training Stop closes at the press, so it never buys an hour it came before (each mutant plants the 34 s live
      horizon a hunt waited out before 1191-leave-one-hero.sql dropped it) */
   { name: 'a training Stop waits out the horizon', fn: FN.closeAt, find: 'then greatest(now(), s.settled_to, coalesce(i.settled_to, s.settled_to))', repl: 'then greatest(now(), s.settled_to, coalesce(i.settled_to, s.settled_to)) + make_interval(secs => 34000 / 1000.0)', arm: 'stop', want: /TD-STOP/ },

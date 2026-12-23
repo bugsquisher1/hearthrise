@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-23",
-  "replay_ms": 4228,
+  "replay_ms": 48335,
   "counts": {
-    "tracked_names": 1521,
-    "entries": 1318
+    "tracked_names": 1527,
+    "entries": 1325
   },
   "functions": [
     {
@@ -3662,12 +3662,14 @@
       "sig": "hr_carry_fee_at(p_traits jsonb, p_item_level integer)",
       "name": "hr_carry_fee_at",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1378-carry-ranks-carry-over-catalogue.generated.sql",
-        "1407-hunt-drops-carry-over-catalogue.generated.sql"
+        "1407-hunt-drops-carry-over-catalogue.generated.sql",
+        "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "74ab416b09ecd27a1f139048258c5dbc",
@@ -3676,22 +3678,25 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "74ab416b09ecd27a1f139048258c5dbc",
-        "norm_len": 885,
+        "md5": "4a8633fbf34a2f871f77ec47b43cafdf",
+        "norm_len": 892,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1378-carry-ranks-carry-over-catalogue.generated.sql, 1407-hunt-drops-carry-over-catalogue.generated.sql, 1698-capes-and-jewelry-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1698-capes-and-jewelry-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_gained(p_traits jsonb, p_item_level integer)",
       "name": "hr_carry_gained",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1378-carry-ranks-carry-over-catalogue.generated.sql",
-        "1407-hunt-drops-carry-over-catalogue.generated.sql"
+        "1407-hunt-drops-carry-over-catalogue.generated.sql",
+        "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "47b58288ca06da12342c65400705fb53",
@@ -3700,11 +3705,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "47b58288ca06da12342c65400705fb53",
-        "norm_len": 632,
+        "md5": "e0dcf9a8ce98e46293f7a138d57dabcd",
+        "norm_len": 639,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1378-carry-ranks-carry-over-catalogue.generated.sql, 1407-hunt-drops-carry-over-catalogue.generated.sql, 1698-capes-and-jewelry-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1698-capes-and-jewelry-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_need(p_traits jsonb)",
@@ -3720,7 +3726,8 @@
         "1301-six-grounds-carry-over-catalogue.generated.sql",
         "1336-bellstone-carry-over-catalogue.generated.sql",
         "1378-carry-ranks-carry-over-catalogue.generated.sql",
-        "1407-hunt-drops-carry-over-catalogue.generated.sql"
+        "1407-hunt-drops-carry-over-catalogue.generated.sql",
+        "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "0d6a9ae29c9f7b7a61b556d864275e64",
@@ -3729,22 +3736,25 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0d6a9ae29c9f7b7a61b556d864275e64",
-        "norm_len": 1272,
+        "md5": "e07444e1113315f937fef3dd53d08269",
+        "norm_len": 1279,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1143-carry-over-catalogue.generated.sql, 1230-loot-choices-carry-over-catalogue.generated.sql, 1285-two-grounds-carry-over-catalogue.generated.sql, 1301-six-grounds-carry-over-catalogue.generated.sql, 1336-bellstone-carry-over-catalogue.generated.sql, 1378-carry-ranks-carry-over-catalogue.generated.sql, 1407-hunt-drops-carry-over-catalogue.generated.sql, 1698-capes-and-jewelry-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1698-capes-and-jewelry-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_need_at(p_traits jsonb, p_item_level integer)",
       "name": "hr_carry_need_at",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1378-carry-ranks-carry-over-catalogue.generated.sql",
-        "1407-hunt-drops-carry-over-catalogue.generated.sql"
+        "1407-hunt-drops-carry-over-catalogue.generated.sql",
+        "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "9b4eb55adfa587c633f04354d610368f",
@@ -3753,11 +3763,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9b4eb55adfa587c633f04354d610368f",
-        "norm_len": 1153,
+        "md5": "83eb4d605649107770cc008848dddeb1",
+        "norm_len": 1160,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1378-carry-ranks-carry-over-catalogue.generated.sql, 1407-hunt-drops-carry-over-catalogue.generated.sql, 1698-capes-and-jewelry-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1698-capes-and-jewelry-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_on(p_slots integer[], p_gold bigint, p_idem uuid)",
@@ -4093,12 +4104,14 @@
       "sig": "hr_carry_raised(p_traits jsonb, p_item_level integer)",
       "name": "hr_carry_raised",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1378-carry-ranks-carry-over-catalogue.generated.sql",
-        "1407-hunt-drops-carry-over-catalogue.generated.sql"
+        "1407-hunt-drops-carry-over-catalogue.generated.sql",
+        "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "27fe6f1e61926dff87508360110f7913",
@@ -4107,11 +4120,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "27fe6f1e61926dff87508360110f7913",
-        "norm_len": 1084,
+        "md5": "9e2c020fb96aa7a358c88f92619ede4e",
+        "norm_len": 1091,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1378-carry-ranks-carry-over-catalogue.generated.sql, 1407-hunt-drops-carry-over-catalogue.generated.sql, 1698-capes-and-jewelry-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1698-capes-and-jewelry-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_steps(p_traits jsonb)",
@@ -4127,7 +4141,8 @@
         "1301-six-grounds-carry-over-catalogue.generated.sql",
         "1336-bellstone-carry-over-catalogue.generated.sql",
         "1378-carry-ranks-carry-over-catalogue.generated.sql",
-        "1407-hunt-drops-carry-over-catalogue.generated.sql"
+        "1407-hunt-drops-carry-over-catalogue.generated.sql",
+        "1698-capes-and-jewelry-carry-over-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b67d2712cb932438df1f59a928fbb8ab",
@@ -4136,11 +4151,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b67d2712cb932438df1f59a928fbb8ab",
-        "norm_len": 765,
+        "md5": "b98eecdf3efb4c6cd903a197f65c8b3c",
+        "norm_len": 772,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1143-carry-over-catalogue.generated.sql, 1230-loot-choices-carry-over-catalogue.generated.sql, 1285-two-grounds-carry-over-catalogue.generated.sql, 1301-six-grounds-carry-over-catalogue.generated.sql, 1336-bellstone-carry-over-catalogue.generated.sql, 1378-carry-ranks-carry-over-catalogue.generated.sql, 1407-hunt-drops-carry-over-catalogue.generated.sql, 1698-capes-and-jewelry-carry-over-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1698-capes-and-jewelry-carry-over-catalogue.generated.sql."
     },
     {
       "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
@@ -13765,6 +13781,25 @@
       "agree": true
     },
     {
+      "sig": "hr_hunt_party_invite_cancel(p_slot integer, p_invite uuid, p_idem uuid)",
+      "name": "hr_hunt_party_invite_cancel",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1706-party-invite-cancel.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "23eed8a606f5fd7dae236d79617f2578",
+        "norm_len": 3060,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1706-party-invite-cancel.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1706-party-invite-cancel.sql."
+    },
+    {
       "sig": "hr_hunt_party_invite_own(p_slot integer, p_other_slot integer, p_idem uuid)",
       "name": "hr_hunt_party_invite_own",
       "tracked_by": [
@@ -13877,6 +13912,7 @@
         "restate"
       ],
       "touched_by": [
+        "1707-party-closed-while-waiting.sql",
         "2026-10-23-hunt-party.sql",
         "2027-02-18-party-truth.sql",
         "2027-05-11-party-alone.sql"
@@ -13888,11 +13924,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c9c8dc6c9fd9e443b2ff4ee2dc3f86b6",
-        "norm_len": 2816,
+        "md5": "0799cc0032c4d1479d8b05199a8d5cfd",
+        "norm_len": 3211,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1707-party-closed-while-waiting.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1707-party-closed-while-waiting.sql."
     },
     {
       "sig": "hr_hunt_party_of(p_user uuid, p_slot integer)",
@@ -13994,6 +14031,7 @@
         "1130-lever-sweep.sql",
         "1531-own-party-stamina.sql",
         "1587-friends-stay-grouped.sql",
+        "1706-party-invite-cancel.sql",
         "2026-10-23-hunt-party.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -14016,11 +14054,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bbcdf23e6ee984549c798f20f4940875",
-        "norm_len": 11257,
+        "md5": "dba6daa7a28aaa8932e64e19c4bdcc08",
+        "norm_len": 11784,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1025-own-heroes-apart.sql, 1059-no-party-finder.sql, 1093-party-rule.sql, 1130-lever-sweep.sql, 1531-own-party-stamina.sql, 1587-friends-stay-grouped.sql, 1706-party-invite-cancel.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1706-party-invite-cancel.sql."
     },
     {
       "sig": "hr_hunt_party_warn(p_slot integer, p_hunt text, p_idem uuid)",
@@ -14622,6 +14661,7 @@
         "1004-tick-pack-heroes.sql",
         "1573-tick-spread.sql",
         "1619-hunt-save-every-3-min.sql",
+        "1640-tick-save-pools.sql",
         "2026-11-04-hunt-tick-shards.sql",
         "2027-01-01-server-perf.sql",
         "2027-02-03-tick-capacity.sql",
@@ -14919,6 +14959,7 @@
         "restate"
       ],
       "touched_by": [
+        "1631-piece-depth-hold.sql",
         "2026-11-16-hunt-density-bounds.sql",
         "2027-01-22-party-settle-isolation.sql",
         "2027-02-10-party-instance-reset.sql"
@@ -14930,11 +14971,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2f914374f8c2c72d50cba83912a9412e",
-        "norm_len": 4088,
+        "md5": "5b86995887828b710511d2a2196f46f1",
+        "norm_len": 4816,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1631-piece-depth-hold.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1631-piece-depth-hold.sql."
     },
     {
       "sig": "hr_hunt_settle_session(p_user uuid, p_slot integer, p_session uuid, p_delta jsonb)",
@@ -16037,6 +16079,24 @@
       "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
     },
     {
+      "sig": "hr_job_then_prune()",
+      "name": "hr_job_then_prune",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1687-job-then-train.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "0f809543d59829f70143775cedcdfdd8",
+        "norm_len": 339,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
+    },
+    {
       "sig": "hr_job_then_section(p_user uuid, p_slot integer)",
       "name": "hr_job_then_section",
       "tracked_by": [
@@ -16083,15 +16143,15 @@
       ],
       "live": null,
       "replay": {
-        "md5": "0319e7f9e903bc98ca248d57f2902b7a",
-        "norm_len": 4247,
+        "md5": "9d29393fe550d89cd094a4fc8579da80",
+        "norm_len": 4299,
         "source": "computed-from-replay"
       },
       "agree": false,
       "why": "STAGED for the v0.3.39 release by 1687-job-then-train.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1687-job-then-train.sql."
     },
     {
-      "sig": "hr_job_then_sweep(p_limit integer)",
+      "sig": "hr_job_then_sweep(p_limit integer, p_user uuid)",
       "name": "hr_job_then_sweep",
       "tracked_by": [
         "restate"
@@ -16101,8 +16161,8 @@
       ],
       "live": null,
       "replay": {
-        "md5": "c8ba1ac5bb101a2f446ea35c9382b9f9",
-        "norm_len": 797,
+        "md5": "0b6140fc3540c8774296a6679b92c45d",
+        "norm_len": 776,
         "source": "computed-from-replay"
       },
       "agree": false,
@@ -17862,6 +17922,7 @@
       "touched_by": [
         "1092-market-reserved.sql",
         "1457-market-wanted.sql",
+        "1705-wanted-top-quantity.sql",
         "2027-01-12-market-account.sql",
         "2027-01-21-market-same-network.sql"
       ],
@@ -17872,11 +17933,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "8572d57845d97ae64be607e274446351",
-        "norm_len": 2740,
+        "md5": "a55d59f2ec571c9dc86dc29c0a1eca6d",
+        "norm_len": 2930,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1092-market-reserved.sql, 1457-market-wanted.sql, 1705-wanted-top-quantity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1705-wanted-top-quantity.sql."
     },
     {
       "sig": "hr_market_item_summary(p_item text)",
@@ -18512,7 +18574,8 @@
         "restate"
       ],
       "touched_by": [
-        "1457-market-wanted.sql"
+        "1457-market-wanted.sql",
+        "1705-wanted-top-quantity.sql"
       ],
       "live": {
         "md5": "756cbd25e0b27611fe8b6992a0acbf4e",
@@ -18521,11 +18584,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "756cbd25e0b27611fe8b6992a0acbf4e",
-        "norm_len": 1394,
+        "md5": "692101096311c67bc13e318993b65905",
+        "norm_len": 1617,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1457-market-wanted.sql, 1705-wanted-top-quantity.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1705-wanted-top-quantity.sql."
     },
     {
       "sig": "hr_materials_take(p_user uuid, p_slot integer, p_items jsonb, p_storage boolean)",
@@ -19695,10 +19759,12 @@
       "sig": "hr_party_invite_core(p_uid uuid, p_slot integer, p_t_user uuid, p_t_slot integer, p_verb text, p_idem uuid)",
       "name": "hr_party_invite_core",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
         "1238-party-join-with.sql",
+        "1707-party-closed-while-waiting.sql",
         "2026-10-30-party-invite-player.sql"
       ],
       "live": {
@@ -19708,11 +19774,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3597f73e69a5441c487dbbbeea439a69",
-        "norm_len": 3582,
+        "md5": "3f133d29ad6a0f21fec58113e41d7619",
+        "norm_len": 4280,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1238-party-join-with.sql, 1707-party-closed-while-waiting.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1707-party-closed-while-waiting.sql."
     },
     {
       "sig": "hr_party_invite_known(p_slot integer, p_target uuid, p_target_slot integer, p_idem uuid)",
@@ -20582,6 +20649,7 @@
       "touched_by": [
         "1051-company-start.sql",
         "1238-party-join-with.sql",
+        "1707-party-closed-while-waiting.sql",
         "2026-10-28-party-flow.sql"
       ],
       "live": {
@@ -20591,11 +20659,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "56aaecd71146a92dd45a45e536f2d929",
-        "norm_len": 3597,
+        "md5": "b3a7409344739f54cbf09623ca5aba81",
+        "norm_len": 4054,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1051-company-start.sql, 1238-party-join-with.sql, 1707-party-closed-while-waiting.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1707-party-closed-while-waiting.sql."
     },
     {
       "sig": "hr_party_seat_ready(p_party uuid, p_user uuid, p_slot integer, p_hunt text, p_leader uuid, p_joined timestamp with time zone)",
@@ -20727,12 +20796,14 @@
       "sig": "hr_piece_book(p_rarity text, p_item_level integer, p_top_rank integer)",
       "name": "hr_piece_book",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1270-market-pieces-piece-value-catalogue.generated.sql",
-        "1403-hunt-drops-piece-value-catalogue.generated.sql"
+        "1403-hunt-drops-piece-value-catalogue.generated.sql",
+        "1655-very-rares-piece-value-catalogue.generated.sql"
       ],
       "live": {
         "md5": "74caa2609cb41f0dfbb94984458fd60a",
@@ -20741,11 +20812,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "74caa2609cb41f0dfbb94984458fd60a",
+        "md5": "0cee6419c707b26f7e152d543c4e1ca4",
         "norm_len": 970,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1270-market-pieces-piece-value-catalogue.generated.sql, 1403-hunt-drops-piece-value-catalogue.generated.sql, 1655-very-rares-piece-value-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1655-very-rares-piece-value-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_break(p_slot integer, p_piece uuid, p_idem uuid)",
@@ -20815,7 +20887,10 @@
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql",
-        "1635-early-levels-trait-pieces-catalogue.generated.sql"
+        "1635-early-levels-trait-pieces-catalogue.generated.sql",
+        "1654-very-rares-trait-pieces-catalogue.generated.sql",
+        "1663-tower-swords-trait-pieces-catalogue.generated.sql",
+        "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "acb46c74f8b84b04fdf88067ebb2e43a",
@@ -20824,12 +20899,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ba335bd0199fc20b221fd8eaf6cd0825",
-        "norm_len": 496,
+        "md5": "32d515937e5a52e201ca976fd94e153d",
+        "norm_len": 501,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1635-early-levels-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql, 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -21003,7 +21078,8 @@
       "touched_by": [
         "1072-piece-verbs-catalogue.generated.sql",
         "1270-market-pieces-piece-value-catalogue.generated.sql",
-        "1403-hunt-drops-piece-value-catalogue.generated.sql"
+        "1403-hunt-drops-piece-value-catalogue.generated.sql",
+        "1655-very-rares-piece-value-catalogue.generated.sql"
       ],
       "live": {
         "md5": "cd89721eb9405382c7d1dfc5a1077bcc",
@@ -21064,7 +21140,10 @@
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
         "1604-wickstead-trait-pieces-catalogue.generated.sql",
-        "1635-early-levels-trait-pieces-catalogue.generated.sql"
+        "1635-early-levels-trait-pieces-catalogue.generated.sql",
+        "1654-very-rares-trait-pieces-catalogue.generated.sql",
+        "1663-tower-swords-trait-pieces-catalogue.generated.sql",
+        "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3d37b6e4a31d8c04752dd3cc97d2bd1a",
@@ -21073,12 +21152,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bf0d06b28da1a46d7b4b6e39b5d82d7c",
-        "norm_len": 692,
+        "md5": "8714db9e690f0a66cfef8bbb1151d5eb",
+        "norm_len": 697,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1635-early-levels-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.40 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql, 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",
@@ -26315,6 +26394,7 @@
         "restate"
       ],
       "touched_by": [
+        "1640-tick-save-pools.sql",
         "2026-09-21-world-tick-cron.sql",
         "2026-09-22-world-tick-derived-token.sql",
         "2026-10-06-world-tick-channel-arm.sql",
@@ -28934,7 +29014,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e39ad7e70e3c24e35451ab7b445117e4",
@@ -28943,11 +29024,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e39ad7e70e3c24e35451ab7b445117e4",
-        "norm_len": 747,
+        "md5": "6ea23237ac3d19abb01ab172becc5a80",
+        "norm_len": 744,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_behind_pm(p_steps integer)",
@@ -28966,7 +29048,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "79e6816f87b01d68709725e4b4e8e397",
@@ -28975,11 +29058,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "79e6816f87b01d68709725e4b4e8e397",
-        "norm_len": 824,
+        "md5": "d96ff48da553e77f0419a5df920c94a2",
+        "norm_len": 821,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_fine_pm(p_level integer, p_r integer)",
@@ -28998,7 +29082,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "93598cd4e436783c96e98b291851ef76",
@@ -29007,11 +29092,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "93598cd4e436783c96e98b291851ef76",
-        "norm_len": 661,
+        "md5": "c7947421ba524bb12573867386f24670",
+        "norm_len": 658,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_fresh_quote(p_user uuid, p_slot integer, p_recipe text, p_order boolean)",
@@ -29038,34 +29124,37 @@
         "restate"
       ],
       "touched_by": [
-        "1646-kit-real-hours.sql"
+        "1646-kit-real-hours.sql",
+        "1703-kit-hours-no-training.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "d3ab9c187a5c042ee451b8c383c2a5f0",
-        "norm_len": 1535,
+        "md5": "a64534c71df0ebed9ed86136e52a29ae",
+        "norm_len": 1977,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1646-kit-real-hours.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1646-kit-real-hours.sql."
+      "why": "STAGED for the v0.3.40 release by 1646-kit-real-hours.sql, 1703-kit-hours-no-training.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1703-kit-hours-no-training.sql."
     },
     {
       "sig": "hr_trade_job_begin(p_slot integer, p_recipe text, p_count integer, p_amount bigint, p_fee bigint, p_idem uuid)",
       "name": "hr_trade_job_begin",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "426581ec7b7435b1fad2a51ad5a90292",
-        "norm_len": 13428,
+        "md5": "2665dbc01fb37fedc8d414e6ffd1d6e5",
+        "norm_len": 15114,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_job_bound(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint)",
@@ -29084,7 +29173,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ac6b18d80036cb7ef016c4f4e4e39713",
@@ -29093,11 +29183,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ac6b18d80036cb7ef016c4f4e4e39713",
-        "norm_len": 1968,
+        "md5": "a902472e5f345e266581f6ff0d789481",
+        "norm_len": 1965,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_job_busy()",
@@ -29136,7 +29227,8 @@
         "1192-job-took-from.sql",
         "1365-job-landing.sql",
         "1502-work-benches.sql",
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "4c7d05902b814ffabb65db89f44e7bff",
@@ -29145,22 +29237,24 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3938a38b2d234bae058602b1449c2397",
-        "norm_len": 13630,
+        "md5": "a32e57d342d2c45a441cc77135d3106d",
+        "norm_len": 14088,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1110-meal-set-makes-a-kit.sql, 1129-terms-at-start.sql, 1192-job-took-from.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1073-k1-job-slice.sql, 1110-meal-set-makes-a-kit.sql, 1129-terms-at-start.sql, 1192-job-took-from.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_job_count_quote(p_slot integer, p_recipe text, p_count integer)",
       "name": "hr_trade_job_count_quote",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
         "1128-job-amount.sql",
-        "1502-work-benches.sql"
+        "1502-work-benches.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "5afdf13026d978b230b3f41f81e78091",
@@ -29169,11 +29263,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5afdf13026d978b230b3f41f81e78091",
-        "norm_len": 3853,
+        "md5": "1b2e0daf22b9cf8c70c6a93fa56aa78b",
+        "norm_len": 3975,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1128-job-amount.sql, 1502-work-benches.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_job_end(p_slot integer, p_early boolean, p_idem uuid)",
@@ -29214,7 +29309,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "02bf01a64e35521506a6404ac456ba88",
@@ -29223,11 +29319,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "02bf01a64e35521506a6404ac456ba88",
-        "norm_len": 905,
+        "md5": "4b112c9575656e633f40c59f0f163846",
+        "norm_len": 902,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_job_land(p_slot integer)",
@@ -29240,7 +29337,8 @@
       "touched_by": [
         "1365-job-landing.sql",
         "1502-work-benches.sql",
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "666988829e7a4122da8bf62f58754324",
@@ -29249,24 +29347,26 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "f4292e6e7c64b0cf0766d317ebe5221d",
-        "norm_len": 7801,
+        "md5": "bc2e1766ecfd329c0be4ab8154617555",
+        "norm_len": 7997,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_job_quote(p_user uuid, p_slot integer, p_recipe text, p_count integer)",
       "name": "hr_trade_job_quote",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1073-k1-job-slice.sql",
         "1502-work-benches.sql",
-        "1523-work-tools.sql"
+        "1523-work-tools.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "0b2e14fe383d1788ebc685a481be8c65",
@@ -29275,11 +29375,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0b2e14fe383d1788ebc685a481be8c65",
-        "norm_len": 2483,
+        "md5": "accf14a2553754354300124f50bc5785",
+        "norm_len": 2725,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1073-k1-job-slice.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_job_quotes(p_slot integer)",
@@ -29464,7 +29565,8 @@
         "1365-job-landing.sql",
         "1502-work-benches.sql",
         "1645-work-amounts.sql",
-        "1681-work-switch-marker.sql"
+        "1681-work-switch-marker.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "f6e846d9c60d08264a7f49327f2e0275",
@@ -29473,12 +29575,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c740f5c0a8425e330560f037cb18f046",
-        "norm_len": 3042,
+        "md5": "71bef958fb4c646e84bad5cd1e089074",
+        "norm_len": 3230,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql, 1681-work-switch-marker.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1681-work-switch-marker.sql."
+      "why": "STAGED for the v0.3.40 release by 1073-k1-job-slice.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql, 1681-work-switch-marker.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_level(p_xp bigint)",
@@ -29497,7 +29599,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "88c6abf5df5ebed611bf13604522518d",
@@ -29506,11 +29609,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "88c6abf5df5ebed611bf13604522518d",
-        "norm_len": 438,
+        "md5": "3479cfa685f6905a0c95840d29c56cff",
+        "norm_len": 435,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_level_of(p_user uuid, p_trade text)",
@@ -29569,7 +29673,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "0f3f1b2fbc9e0047c83078ac77a5af7c",
@@ -29578,11 +29683,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0f3f1b2fbc9e0047c83078ac77a5af7c",
-        "norm_len": 684,
+        "md5": "d74ee686af8c79248bed4f9a3898ae4e",
+        "norm_len": 681,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_mulberry(p_a bigint)",
@@ -29601,7 +29707,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "31c277ad5546244c44140df1a123eb61",
@@ -29610,11 +29717,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "31c277ad5546244c44140df1a123eb61",
-        "norm_len": 993,
+        "md5": "1ad773b5a04c333ee86e9841394816d6",
+        "norm_len": 990,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_open_of(p_user uuid, p_slot integer, p_recipe text)",
@@ -29645,37 +29753,61 @@
       "sig": "hr_trade_order_bound(p_kind text, p_rung integer, p_level integer, p_pace integer, p_count integer, p_tail integer, p_out integer, p_elapsed_ms bigint)",
       "name": "hr_trade_order_bound",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "4f5de5cdc1d33fd2cdb3e3f5254886f8",
-        "norm_len": 1455,
+        "md5": "2d01f6c02f025a59191190282aa99094",
+        "norm_len": 538,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
+    },
+    {
+      "sig": "hr_trade_order_bound(p_kind text, p_rung integer, p_level integer, p_pace integer, p_count integer, p_tail integer, p_out integer, p_elapsed_ms bigint, p_yield integer)",
+      "name": "hr_trade_order_bound",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "a081637f1e95ff20c2dc7822c86c6c36",
+        "norm_len": 1589,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_order_decide(p_user uuid, p_slot integer, p_recipe text, p_amount bigint)",
       "name": "hr_trade_order_decide",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "b9e48985daa82c5b91690b342c7aada0",
-        "norm_len": 2241,
+        "md5": "b199c64e04e4a68c206948d97d0ea6d6",
+        "norm_len": 2364,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_order_quote(p_slot integer, p_recipe text, p_amount bigint)",
@@ -29696,40 +29828,44 @@
       "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
     },
     {
-      "sig": "hr_trade_order_roll(p_kind text, p_rung integer, p_level integer, p_pace integer, p_count integer, p_tail integer, p_out integer, p_elapsed_ms bigint, p_seed bigint)",
+      "sig": "hr_trade_order_roll(p_kind text, p_rung integer, p_level integer, p_pace integer, p_count integer, p_tail integer, p_out integer, p_elapsed_ms bigint, p_seed bigint, p_yield integer)",
       "name": "hr_trade_order_roll",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "c1209557cd6f7b7434efeab42818eb91",
-        "norm_len": 1400,
+        "md5": "58a1ca526295697005c0e887c7e6e970",
+        "norm_len": 1537,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_order_row(p_user uuid, p_slot integer, p_recipe text, p_level integer, p_shut jsonb, p_day bigint, p_run bigint, p_left bigint, p_stop timestamp with time zone, p_work jsonb, p_purse bigint)",
       "name": "hr_trade_order_row",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "d1e698ecee3b3b0ca93767585c819792",
-        "norm_len": 3534,
+        "md5": "bf014b247b79f2c4251dbf20d07b18a3",
+        "norm_len": 3741,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1645-work-amounts.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_order_start(p_slot integer, p_recipe text, p_amount bigint, p_gold bigint, p_idem uuid)",
@@ -29762,7 +29898,9 @@
         "1109-job-quote-time-left.sql",
         "1502-work-benches.sql",
         "1523-work-tools.sql",
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1689-work-row-each.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "da096d33bfeeaf7887b3755751a52e40",
@@ -29771,12 +29909,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7312888a9414eced44e7bce697cc5374",
-        "norm_len": 5165,
+        "md5": "2727a9ccb31f92f73c8748ffc199f5c8",
+        "norm_len": 6083,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1109-job-quote-time-left.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.40 release by 1073-k1-job-slice.sql, 1109-job-quote-time-left.sql, 1502-work-benches.sql, 1523-work-tools.sql, 1645-work-amounts.sql, 1689-work-row-each.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_trade_roll(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint, p_seed bigint)",
@@ -29795,7 +29933,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c46c1424e868d7fc08abd17ca48d94c6",
@@ -29804,11 +29943,30 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c46c1424e868d7fc08abd17ca48d94c6",
-        "norm_len": 3489,
+        "md5": "e4cc74724c4e78087519d55e8ee14953",
+        "norm_len": 3486,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
+    },
+    {
+      "sig": "hr_trade_row_each(p_user uuid, p_slot integer, p_kind text, p_rung integer, p_r_level integer, p_out integer, p_inputs jsonb, p_level integer, p_pace integer, p_whole boolean)",
+      "name": "hr_trade_row_each",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1689-work-row-each.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "80391c77887fa634fe916c309a8d9708",
+        "norm_len": 1426,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1689-work-row-each.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1689-work-row-each.sql."
     },
     {
       "sig": "hr_trade_speed_pm(p_level integer)",
@@ -29827,7 +29985,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1eb9db0b9084033a5f4936012c0f7a0b",
@@ -29836,11 +29995,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "1eb9db0b9084033a5f4936012c0f7a0b",
-        "norm_len": 487,
+        "md5": "29077c3fbe6f73810cfc5177c2c3b795",
+        "norm_len": 484,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_ask(p_kind text, p_hero_step integer)",
@@ -29859,7 +30019,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "792b9a5c98de7ce0b521a3742748e9a9",
@@ -29868,11 +30029,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "792b9a5c98de7ce0b521a3742748e9a9",
-        "norm_len": 894,
+        "md5": "24f044d8192b559185a1effd2dcfa55d",
+        "norm_len": 891,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",
@@ -29891,7 +30053,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b48acc1aa7bd2fad267bcf1446eeebde",
@@ -29900,11 +30063,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b48acc1aa7bd2fad267bcf1446eeebde",
-        "norm_len": 619,
+        "md5": "8c1a3251718e27e877574c2bb6a05c05",
+        "norm_len": 616,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_step(p_hero_step integer)",
@@ -29923,7 +30087,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "94b28a2962f24f880fee9a711fb8ae53",
@@ -29932,11 +30097,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "94b28a2962f24f880fee9a711fb8ae53",
-        "norm_len": 541,
+        "md5": "277703ac755317fb6ec275e40457cbb0",
+        "norm_len": 538,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_life_ms(p_q integer)",
@@ -29955,7 +30121,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2ebea55152e99d17287d306f3b7d2f62",
@@ -29964,11 +30131,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2ebea55152e99d17287d306f3b7d2f62",
-        "norm_len": 551,
+        "md5": "87664ef8a1906999ebfa7b9e9e7f927a",
+        "norm_len": 548,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_rent(p_kind text, p_hero_step integer)",
@@ -29987,7 +30155,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5623bb8d54c6be3bb5deca26c07c3122",
@@ -29996,11 +30165,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5623bb8d54c6be3bb5deca26c07c3122",
-        "norm_len": 854,
+        "md5": "2a5554fd6107128b2881a6a8fc589a27",
+        "norm_len": 851,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_speed_pm(p_tool_band integer, p_job_band integer)",
@@ -30019,7 +30189,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "66f745789364b1f96e788b5a88a3f9d0",
@@ -30028,11 +30199,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "66f745789364b1f96e788b5a88a3f9d0",
-        "norm_len": 610,
+        "md5": "ac4033511ea417e6babe6e71e5006e15",
+        "norm_len": 607,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_value(p_kind text, p_band integer, p_q integer)",
@@ -30051,7 +30223,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "614e2795661d0f0385d45417e9128578",
@@ -30060,11 +30233,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "614e2795661d0f0385d45417e9128578",
-        "norm_len": 1116,
+        "md5": "8efce7ed415fa597fdb9195192addb73",
+        "norm_len": 1113,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_work_stop(p_user uuid, p_slot integer, p_from timestamp with time zone)",
@@ -30105,7 +30279,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "0246c31d063021e83a204f7a9080c21b",
@@ -30114,11 +30289,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0246c31d063021e83a204f7a9080c21b",
-        "norm_len": 756,
+        "md5": "718f81ca03393c19d4b04aa19348a830",
+        "norm_len": 753,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_yield_pm(p_level integer, p_r integer, p_mastery boolean, p_bench_pm integer)",
@@ -30137,7 +30313,8 @@
         "1500-work-pace-trade-formulas-catalogue.generated.sql",
         "1521-work-tools-trade-formulas-catalogue.generated.sql",
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
-        "1615-full-price-tools-trade-formulas-catalogue.generated.sql"
+        "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
+        "1691-tool-fittings-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b2bd3ff983f6b5079c7b997f98a2ea99",
@@ -30146,11 +30323,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "b2bd3ff983f6b5079c7b997f98a2ea99",
-        "norm_len": 1063,
+        "md5": "321eec7df61dde930ccccac08ffafdd0",
+        "norm_len": 1060,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1691-tool-fittings-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_training_close_hours()",
@@ -31430,6 +31608,63 @@
       "agree": true
     },
     {
+      "sig": "hr_work_fit_for(p_work jsonb, p_level integer, p_r_level integer)",
+      "name": "hr_work_fit_for",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1693-tool-fittings.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5b90cb5551a927dad2ab63cec15d61fb",
+        "norm_len": 725,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
+    },
+    {
+      "sig": "hr_work_fit_set(p_slot integer, p_trade text, p_fit text)",
+      "name": "hr_work_fit_set",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1693-tool-fittings.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "19d439983043daeefdaddc12ef02d162",
+        "norm_len": 2325,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
+    },
+    {
+      "sig": "hr_work_fit_yield(p_work jsonb, p_level integer, p_r_level integer)",
+      "name": "hr_work_fit_yield",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1693-tool-fittings.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "617f79f870e624a1aeacca4fe9e302d3",
+        "norm_len": 518,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1693-tool-fittings.sql."
+    },
+    {
       "sig": "hr_work_fold(p_day date, p_used bigint, p_from timestamp with time zone, p_to timestamp with time zone, p_base bigint, p_extra bigint, p_today date)",
       "name": "hr_work_fold",
       "tracked_by": [
@@ -31620,12 +31855,14 @@
       "sig": "hr_work_town_of(p_user uuid)",
       "name": "hr_work_town_of",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1502-work-benches.sql",
-        "1523-work-tools.sql"
+        "1523-work-tools.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "18890c6232ef8ac8f87705215e6748a9",
@@ -31634,23 +31871,26 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "18890c6232ef8ac8f87705215e6748a9",
-        "norm_len": 1549,
+        "md5": "4fde665089bfc6d8f5b0542d0589300e",
+        "norm_len": 2573,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1502-work-benches.sql, 1523-work-tools.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_work_view(p_user uuid)",
       "name": "hr_work_view",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1502-work-benches.sql",
         "1523-work-tools.sql",
-        "1676-bench-goods.sql"
+        "1676-bench-goods.sql",
+        "1693-tool-fittings.sql"
       ],
       "live": {
         "md5": "e850526a0dac7942043efe66958eb91d",
@@ -31659,12 +31899,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2638c69e9cc29f377eb85d5178ea94a5",
-        "norm_len": 1676,
+        "md5": "cc52fb7f3592b6864a3dc60ec66cd69c",
+        "norm_len": 2295,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1502-work-benches.sql, 1523-work-tools.sql, 1676-bench-goods.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1676-bench-goods.sql."
+      "why": "STAGED for the v0.3.40 release by 1502-work-benches.sql, 1523-work-tools.sql, 1676-bench-goods.sql, 1693-tool-fittings.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1693-tool-fittings.sql."
     },
     {
       "sig": "hr_world_boss_called(p_level integer)",
@@ -31998,6 +32238,7 @@
       "touched_by": [
         "1207-piece-drop-notice.sql",
         "1511-rare-sealed.sql",
+        "1656-very-rare-told.sql",
         "2026-11-24-rare-broadcast.sql"
       ],
       "live": {
@@ -32007,11 +32248,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "18af08f65592bcfdf66f5d60978d4f30",
-        "norm_len": 4587,
+        "md5": "bcc90657c0e221b5716d631d79e40d70",
+        "norm_len": 4775,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.40 release by 1207-piece-drop-notice.sql, 1511-rare-sealed.sql, 1656-very-rare-told.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1656-very-rare-told.sql."
     },
     {
       "sig": "hr_world_notices_immutable()",

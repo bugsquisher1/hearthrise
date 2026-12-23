@@ -108,7 +108,7 @@ export default definePack({
   },
   roster: { wyvern_fledgling: 'swarm', ledge_wyvern: 'glass', bull_wyvern: 'heavy', crag_wyvern: 'regular', brood_wyvern: 'elite' },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value from its dropper's Level, raw): what an Artificing hero makes an
-     imbuement from once an imbuement row names it (src/data/imbue-rules.js), and what a step bench takes (drop-hours.js made.part). */
+     imbuement from once an imbuement row names it (src/data/imbue-rules.js). */
   items: {
     eggshell: { n: 'Eggshell', icon: '🥚', v: 252, raw: true, part: true },
     gizzard_stone: { n: 'Gizzard Stone', icon: '🪨', v: 260, raw: true, part: true },

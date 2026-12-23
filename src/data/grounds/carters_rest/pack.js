@@ -99,7 +99,7 @@ export default definePack({
   },
   roster: { troll_picker: 'swarm', slate_thrower: 'glass', stable_troll: 'heavy', troll_brewer: 'regular', the_landlord: 'elite' },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value from its dropper's Level, raw): what an Artificing hero makes an
-     imbuement from once an imbuement row names it (src/data/imbue-rules.js), and what a step bench takes (drop-hours.js made.part). */
+     imbuement from once an imbuement row names it (src/data/imbue-rules.js). */
   items: {
     pewter_spoon: { n: 'Pewter Spoon', icon: '🥄', v: 222, raw: true, part: true },
     roof_slate: { n: 'Roof Slate', icon: '🪨', v: 228, raw: true, part: true },

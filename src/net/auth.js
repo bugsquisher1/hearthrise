@@ -323,7 +323,8 @@ export function createAuth(o) {
       const mine = (t) => (t && uid && userOf(session) === uid && tokenOf(session) === t ? t : null);
       /* `held`: the token in hand NOW, not expired, with no refresh and no wait (a page being left has no time for one: server.js keepalive) */
       const held = () => { const t = tokenOf(session); return t && (!session.expires_at || session.expires_at * 1000 > now()) ? mine(t) : null; };
-      return { fresh: async () => mine(await freshToken()), renew: async (bad) => mine(await renewToken(bad)), held };
+      const kept = () => !!uid && userOf(session) === uid;   // the login, its token run out or not
+      return { fresh: async () => mine(await freshToken()), renew: async (bad) => mine(await renewToken(bad)), held, kept };
     },
 
     async signIn(email, password) {

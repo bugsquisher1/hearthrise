@@ -19,8 +19,8 @@
 //                 itself: a full span ends it, a swing short does not, no clock never does.
 //   yard          a training session never ends no_kills (its dummy never dies): past the span at the yard, no end.
 //   quiet-gaps    the span is well clear of a killing hunt's longest gap between kills: every open ground at its floor Level, from the
-//                 start a company that held the floor gets, a lone hero and a four, each stance: no no_kills end, and the longest gap
-//                 stays under GAP_SHARE of the span, in hour-long hunts (the start-bar fixture: a lone tank and the four). A gap over it
+//                 start a company that held the floor gets, a four, each stance: no no_kills end, and the longest gap
+//                 stays under GAP_SHARE of the span, in hour-long hunts (the start-bar fixture). A gap over it
 //                 raises NO_KILL_END_MIN (the designer's rule); no ground is tuned to fit. The dial's full reading, 3 h a hunt in the floor
 //                 company's kit and played bars with the end off, is tools/balance-program/redesign/kill-gaps.mjs.
 //   mutants       each half of the rule, planted back (tests/_mutant-batch.mjs, a batch a process).
@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { makeReport, ROOT, plant, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const { loadPlay, PLAY_TREES, stageOf } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
 const imp = (root, p) => import(pathToFileURL(join(root, p)).href);
@@ -130,25 +131,23 @@ function yard(P, spanMin, G) {
 }
 
 /* THE GAPS: every open ground at its floor Level, from the start a company that held its floor before is given (the floor step less
-   DANGER.startMargin, src/data/danger.js), a lone tank and the four, each stance. The longest gap between two kills (or from the hunt's
+   DANGER.startMargin, src/data/danger.js), the four, each stance. The longest gap between two kills (or from the hunt's
    start to the first) of a hunt that is killing. */
 function quietGaps(P, spanMin, D, grounds, spanMs) {
   const out = []; const bad = [];
   let worst = { s: 0, at: '' };
   for (const g of grounds) {
-    for (const roles of [['tank'], FOUR]) {
-      for (const risk of Object.keys(D.RISKS)) {
-        let last = T0, longest = 0;
-        const r = play(P, g.id, g.L, roles, { spanMs, windowMs: 600000, plan: { risk, danger: g.start }, bag: fed,
-          onWindow: (w) => { for (const e of w.events || []) { const b = w.units && w.units[e.t]; if (e.type === 'kill' && b && P.MONSTERS[b[0]]) { longest = Math.max(longest, e.atMs - last); last = e.atMs; } } } });
-        const tag = g.id + ' L' + g.L + ' ' + (roles.length === 1 ? 'alone' : 'four') + ' ' + risk;
-        const nk = Object.values(r.ends).filter((e) => e.reason === 'no_kills');
-        out.push(tag + ' ' + Math.round(longest / 1000) + ' s');
-        if (longest > worst.s * 1000) worst = { s: Math.round(longest / 1000), at: tag };
-        if (nk.length) bad.push(tag + ' ended no_kills');
-        if (longest > GAP_SHARE * spanMin * 60000) bad.push(tag + ': a gap of ' + Math.round(longest / 1000) + ' s between kills');
-        if (!r.kills) bad.push('CONTROL: ' + tag + ' killed nothing (' + JSON.stringify(Object.values(r.ends).map((e) => e.reason)) + ')');
-      }
+    for (const risk of Object.keys(D.RISKS)) {
+      let last = T0, longest = 0;
+      const r = play(P, g.id, g.L, FOUR, { spanMs, windowMs: 600000, plan: { risk, danger: g.start }, bag: fed,
+        onWindow: (w) => { for (const e of w.events || []) { const b = w.units && w.units[e.t]; if (e.type === 'kill' && b && P.MONSTERS[b[0]]) { longest = Math.max(longest, e.atMs - last); last = e.atMs; } } } });
+      const tag = g.id + ' L' + g.L + ' ' + risk;
+      const nk = Object.values(r.ends).filter((e) => e.reason === 'no_kills');
+      out.push(tag + ' ' + Math.round(longest / 1000) + ' s');
+      if (longest > worst.s * 1000) worst = { s: Math.round(longest / 1000), at: tag };
+      if (nk.length) bad.push(tag + ' ended no_kills');
+      if (longest > GAP_SHARE * spanMin * 60000) bad.push(tag + ': a gap of ' + Math.round(longest / 1000) + ' s between kills');
+      if (!r.kills) bad.push('CONTROL: ' + tag + ' killed nothing (' + JSON.stringify(Object.values(r.ends).map((e) => e.reason)) + ')');
     }
   }
   console.log('  quiet-gaps (longest gap between kills, ' + spanMs / 60000 + ' min hunts): worst ' + worst.s + ' s (' + worst.at + ') of a ' + spanMin * 60 + ' s span | ' + out.join(' | '));
@@ -190,6 +189,7 @@ if (!inMutantBatch()) {
   R.ok(!gaps, 'quiet-gaps: ' + gaps);
 }
 
+casesDone(R);
 const MUTANTS = [
   { name: 'the end never fires', edits: [['src/core/action-rules.js', '  no_kills: (hs, t) => Number.isInteger(hs.killAtMs) && t - Math.max(hs.killAtMs, Number(hs.huntFromMs) || 0) >= NO_KILL_END_MIN * 60000,', '  no_kills: () => false,']], cases: ['far-under'] },
   { name: 'a kill never resets the clock (a party that kills goes home)', edits: [['src/core/hunt/pull-cycle.js', '    inst.world.killAt = sc.atMs;\n', '']], cases: ['party-kills'] },

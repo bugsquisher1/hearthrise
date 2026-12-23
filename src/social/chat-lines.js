@@ -30,7 +30,7 @@ import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
 import { say } from '../data/lang.js';
-import { CLAN_LINES, HERO_LINES, TOWN_LINES, noticeLine } from '../data/server-words.js';
+import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, noticeLine } from '../data/server-words.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
@@ -86,7 +86,25 @@ export function partsOf(body, notice) {
     }
   }
   if (last < body.length) out.push({ text: body.slice(last) });
-  return out;
+  return notice ? standingInked(out) : out;
+}
+
+/* A found piece's notice says its standing in that standing's own ink, as its link is drawn: the words become a part of their own, { text, std }
+   (std is a src/shell/item-standing.js standing). The words are the ones noticeLine wrote, in the player's language. A sealed find names no
+   piece, only its Seal (1511-rare-sealed.sql: "found a Very Rare Seal."), in the server's English. */
+const standingOf = (name) => name.toLowerCase().replace(' ', '_');
+const SEALED = /^found a (Very Rare|Rare|Signature) Seal\.$/;
+function standingInked(parts) {
+  const found = parts.find((p) => p.piece);
+  const seal = !found && parts.length === 1 ? SEALED.exec(parts[0].text || '') : null;
+  const std = found ? found.piece.rarity : seal ? standingOf(seal[1]) : null;
+  if (!std) return parts;
+  const words = NOTICE_NAMES[Object.keys(NOTICE_NAMES).find((name) => standingOf(name) === std)];
+  const i = parts.findIndex((p) => typeof p.text === 'string' && p.text.includes(words));
+  if (i < 0) return parts;
+  const at = parts[i].text.indexOf(words);
+  const cut = [{ text: parts[i].text.slice(0, at) }, { text: words, std }, { text: parts[i].text.slice(at + words.length) }];
+  return [...parts.slice(0, i), ...cut.filter((p) => p.text), ...parts.slice(i + 1)];
 }
 
 /** The marker the server stores for a linked catalogue item. */

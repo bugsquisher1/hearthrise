@@ -46,8 +46,9 @@ export function shortfallWords(r) {
   const n = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
   const made = Number.isSafeInteger(r.sets) ? n(r.sets) : n(r.plain) + n(r.fine) + n(r.master);
   const failed = Math.max(0, n(r.attempts) - made), unstarted = n(r.refunded);
-  return listWords([failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
+  const words = listWords([failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
     .filter(Boolean));
+  return words.charAt(0).toUpperCase() + words.slice(1);   // a sentence of its own: "1 failed." opens on its number, "Falhas: 1." on a word
 }
 
 const pos =(v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);

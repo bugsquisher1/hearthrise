@@ -11,22 +11,25 @@ import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { whole, localWhen, pct } from '../../render/format.js';
 import { WORLD_BOSS, WORLD_BOSS_MARKS, WORLD_BOSS_BUFF } from '../../data/world-boss.js';
+import { LIVE_EVENT_SHOWN } from '../../data/live-events.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { itemName, monsterName } from '../widgets/bits.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { worldBossOf, enterWorldBoss, claimWorldBoss } from '../../session/world-boss.js';
+import { worldBossOf, enterWorldBoss, claimWorldBoss, settleBossEdge } from '../../session/world-boss.js';
 
 const BUFF_PCT = dec(WORLD_BOSS_BUFF.damagePm / 10);
 
+/* Three short rows, so the grounds below keep their room on a laptop (1366x768: the old column of lines left one ground on the list and cut the page's name):
+   his name with the two presses at its end, the facts with his health, the three rewards side by side. */
 export function worldBossHtml() {
-  return '<section class="hw-boss" aria-label="' + t('boss.heading') + '"><header class="hw-boss-head"><h4 class="hw-boss-name"></h4><small class="hw-boss-kind"></small></header>'
+  return '<section class="hw-boss" aria-label="' + t('boss.heading') + '"><header class="hw-boss-head"><h4 class="hw-boss-name"></h4><small class="hw-boss-kind"></small>'
+    + '<small class="hw-boss-why" role="status"></small><button type="button" class="hh-tool" data-hs-act="boss-claim">' + t('boss.claim') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="boss-enter">' + t('boss.enter') + '</button></header>'
     + '<dl class="hw-boss-rows"></dl>'
     + '<span class="hw-skill-bar hw-boss-bar" role="meter" aria-label="' + t('boss.health') + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span>'
-    + '<ul class="hw-boss-marks" aria-label="' + t('boss.rewards') + '"></ul>'
-    + '<div class="hw-boss-do"><button type="button" class="hh-tool" data-hs-act="boss-enter">' + t('boss.enter') + '</button>'
-    + '<button type="button" class="hh-tool" data-hs-act="boss-claim">' + t('boss.claim') + '</button><small class="hw-boss-why" role="status"></small></div></section>';
+    + '<ul class="hw-boss-marks" aria-label="' + t('boss.rewards') + '"></ul></section>';
 }
 
 /** What a mark pays, in words, from the data: the damage buff and its days, the claw the first time, the cloak. Exported for tests. */
@@ -38,16 +41,21 @@ export function markWords(m, i) {
   return out.join(', ');
 }
 
+/** HIS THREE WEEKS AWAY (played 2026-12-23: the finished event's points and rewards kept a third of the window over a hunt's page): with no window open or
+    near (the plate's own week) and nothing to claim, the panel says where he comes and when, and no more. */
+const awayLong = (b, now) => !b.live && b.due < 1 && !(b.nextMs !== null && b.nextMs - now <= LIVE_EVENT_SHOWN.nextDays * 86400000);
+
 /* The label and value rows, in reading order. */
-function factsOf(b, now) {
-  const ref = Number.isFinite(now) ? now : Date.now();
+function factsOf(b, ref) {
+  const away = awayLong(b, ref);
   const left = b.pool ? b.pool.left / b.pool.size : null;
   return [
     { id: 'location', l: t('boss.location'), v: (HUNT_INDEX[WORLD_BOSS.hunt] || {}).name },
     { id: 'level', l: t('boss.level'), v: String(b.minLevel) },
     b.live && b.endsMs !== null ? { id: 'ends', l: t('boss.ends'), v: localWhen(b.endsMs, ref) } : b.nextMs !== null ? { id: 'starts', l: t('boss.starts'), v: localWhen(b.nextMs, ref) } : null,
-    left !== null ? { id: 'health', l: t('boss.health'), v: b.pool.fell ? t('boss.defeated') : left > 0 && left < 0.01 ? '1%' : pct(left) } : null,
-    { id: 'points', l: t('boss.points'), v: whole(b.points) },
+    left !== null && !away ? { id: 'health', l: t('boss.health'), v: b.pool.fell ? t('boss.defeated') : left > 0 && left < 0.01 ? '1%' : pct(left) } : null,
+    !away ? { id: 'points', l: t('boss.points'), v: whole(b.points) } : null,
+    !away ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,
     b.buffMs !== null && b.buffMs > ref ? { id: 'buff', l: t('boss.active_buff'), v: t('boss.active_until', { pct: BUFF_PCT, at: localWhen(b.buffMs, ref) }) } : null,
   ].filter(Boolean);
 }
@@ -64,16 +72,18 @@ export function patchWorldBoss(host, ctx, v) {
   const cs = ctx.character, b = worldBossOf(cs);
   prop(host, 'hidden', !b);
   if (!b) return;
+  settleBossEdge(cs);
+  const clock = serverNowOf(cs), now = Number.isFinite(clock) ? clock : Date.now(), away = awayLong(b, now);
   const box = host.querySelector('.hw-boss');
   text(box.querySelector('.hw-boss-name'), monsterName(WORLD_BOSS.monster));
   text(box.querySelector('.hw-boss-kind'), t(b.rehearsal ? 'boss.rehearsal' : 'boss.heading'));
-  rows(box.querySelector('.hw-boss-rows'), factsOf(b, serverNowOf(cs)), { key: (r) => r.id, build: () => element(box.ownerDocument, '<div><dt></dt><dd></dd></div>'),
+  rows(box.querySelector('.hw-boss-rows'), factsOf(b, now), { key: (r) => r.id, build: () => element(box.ownerDocument, '<div><dt></dt><dd></dd></div>'),
     patch: (el, r) => { text(el.querySelector('dt'), r.l); text(el.querySelector('dd'), r.v); } });
   const bar = box.querySelector('.hw-boss-bar'), left = b.pool ? Math.ceil((100 * b.pool.left) / b.pool.size) : 0;
-  prop(bar, 'hidden', !b.pool || b.pool.fell);
+  prop(bar, 'hidden', away || !b.pool || b.pool.fell);
   attr(bar, 'aria-valuenow', String(left));
   bar.firstElementChild.style.width = left + '%';
-  const marks = b.rehearsal ? [{ mark: 0, none: true }] : b.marks;
+  const marks = b.rehearsal ? [{ mark: 0, none: true }] : away ? [] : b.marks;
   rows(box.querySelector('.hw-boss-marks'), marks, { key: (m) => m.mark, build: () => element(box.ownerDocument, '<li><b></b><span></span><small></small></li>'), patch: (li, m) => {
     const i = WORLD_BOSS_MARKS.findIndex((x) => x.mark === m.mark);
     text(li.querySelector('b'), m.none ? t('boss.rewards') : t('boss.at_points', { n: whole(m.points) }));

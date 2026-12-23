@@ -175,7 +175,7 @@ export default definePack({
     color_sergeant: 'elite',    // the bruiser and the rare carrier
   },
   /* THE PARTS (src/data/imbuements.js's rule: one a body, its book value from its dropper's Level, raw): what an Artificing hero makes an
-     imbuement from once an imbuement row names it (src/data/imbue-rules.js), and what a step bench takes (drop-hours.js made.part). */
+     imbuement from once an imbuement row names it (src/data/imbue-rules.js). */
   items: {
     green_rivet: { n: 'Green Rivet', icon: '🔩', v: 100, raw: true, part: true },
     barge_nail: { n: 'Barge Nail', icon: '📌', v: 108, raw: true, part: true },

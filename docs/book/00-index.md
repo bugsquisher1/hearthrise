@@ -82,7 +82,7 @@ Written 2026-11-22 from the data in `src/data/`, the redesign in `docs/design/re
 | Company trades and the work day | Yes | Built, staged |
 | Kit trades (Cooking, Smithing, Woodcrafting, Runecutting, Artificing) | Yes | Designed |
 | The first-hour rewrite | Yes | Recruits built. The rest designed |
-| Very Rare (two Traits) | Next patch | |
+| Very Rare (two Traits) | v0.3.40 | On every ground from Level 1 (12-targets 8.14) |
 | The support (wraps) | Maybe 0.3, may slip to 0.3.1 | Hidden |
 | Market, hire board, clans' XP room, castle, arenas, factions, world boss | Later | Designed, power set aside |
 | Alchemy, draughts, crafted Trait jewelry, Masteries, tool wear | Later | Designed |

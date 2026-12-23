@@ -15,6 +15,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, plant, makeReport } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 
 const V = sourceQuery(ROOT);
 const imp = (root, p, q = V) => import(pathToFileURL(join(root, p)).href + q);
@@ -58,6 +59,7 @@ const why = room(real);
 R.ok(!why, why);
 
 const TREES = ['src', 'tests/hunt-core/fixtures', 'supabase/functions/hr-accrue'];
+casesDone(R);
 const MUTANTS = [
   { name: 'the old bound is put back', edit: ['src/data/hunt-tuning.js', '  worldMaxBytes: 32768,', '  worldMaxBytes: 16384,'] },
   { name: 'the settle refuses a world under the bound', edit: ['supabase/functions/hr-accrue/accrue-hunt.js', 'utf8Bytes(world) > maxBytes', 'utf8Bytes(world) > maxBytes / 2'] },

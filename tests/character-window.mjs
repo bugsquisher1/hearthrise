@@ -382,7 +382,7 @@ async function checks(overrides, shots) {
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="deaths"]');
         await page.waitForTimeout(300);
         const rows = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-dl-head')).map((b) => ({ by: b.querySelector('.hw-dl-by').textContent, where: b.querySelector('.hw-dl-where').textContent, xp: b.querySelector('.hw-dl-xp').textContent, ev: b.getAttribute('data-event') })));
-        if (rows.length !== 2 || rows[0].by !== 'Killed by Rat King' || rows[0].where !== 'Died in Mill Cellar' || rows[0].xp !== '90 Level XP + skill XP lost' || rows[0].ev !== '901' || rows[1].xp !== 'No XP Lost')
+        if (rows.length !== 2 || rows[0].by !== 'Killed by Rat King' || rows[0].where !== 'Died in Mill Cellar' || rows[0].xp !== '90 Level XP + skill XP lost' || rows[0].ev !== '901' || rows[1].xp !== 'No XP lost')
           fails.push('CW-5 the death rows are ' + JSON.stringify(rows));
         await page.click('.hw-dl-head[data-event="901"]');
         await page.waitForTimeout(150);
@@ -397,7 +397,7 @@ async function checks(overrides, shots) {
         const trade = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="skills-trade"] .hw-skills .hw-skill')).map((li) => li.textContent + '|' + (li.querySelector('.hw-skill-next').getAttribute('title') || '')));
         if (trade.some((t) => /^\s*(Melee|Defense|Inner Flame|Magic|Ranged)/.test(t))) fails.push('CW-6 the Work window lists a combat skill');
         const wc = trade.find((t) => /^\s*Smithing/.test(t)) || '';
-        if (!/\|.*Smelt Iron Bar.* opens at Level 11, about .+ of work away/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
+        if (!/\|.*Smelt Iron Bar.* unlocks at Level 11, about .+ of work away/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
       }
       if (errors.length) fails.push('CW-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -543,7 +543,7 @@ async function checks(overrides, shots) {
         await claim(claimable);
         await page.waitForTimeout(900);
         const said = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent);
-        if (said !== `${c.name} takes ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't replace kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));
+        if (said !== `${c.name} requires ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't replace kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));
       } else fails.push('CW-9 the character did not open');
       if (errors.length) fails.push('CW-9 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -633,7 +633,7 @@ async function checks(overrides, shots) {
             if (s.bar < s.of * 0.4) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' bar is ' + s.bar + ' px of a ' + s.of + ' px entry');
             if (s.lines > 1) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' unlock runs ' + s.lines + ' lines');
             /* ONE thing on the line, by name only: "Lv 15: Scored Earth Rune" (its kind and the rest are the tooltip) */
-            if (s.one && !/^(Recovery \+[\d.]+%\. )?Lv \d+: [^,()]+$/.test(s.one)) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' unlock line reads ' + JSON.stringify(s.one));
+            if (s.one && !/^(Recovery \+[\d.]+%\. )?Lv\. \d+: [^,()]+$/.test(s.one)) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' unlock line reads ' + JSON.stringify(s.one));
           }
           if (r.skills.length < 4) fails.push('CW-10 at ' + tag + ' CONTROL: ' + r.skills.length + ' combat skills drawn');
           if (r.wrapped.length) fails.push('CW-10 at ' + tag + ' these values wrap: ' + r.wrapped.join(', '));

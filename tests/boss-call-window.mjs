@@ -212,7 +212,7 @@ async function checks(overrides) {
       const range = await page.evaluate(() => { const el = document.querySelector('.hw-call-n'); return el ? { min: el.min, max: el.max, value: el.value, shown: el.offsetParent !== null } : null; });
       if (!range || range.min !== '1' || range.max !== String(TOP) || range.value !== '1' || !range.shown) fails.push('BW-2 the slider reads ' + JSON.stringify(range) + ', want 1 to the server\'s ' + TOP);
       const one = await facts(page);
-      const wantOne = { count: 'Fights: 1', 'f-stamina': 'Stamina: 2m a fight', 'f-cost': 'Cost: 50 gp a fight, win or lose', 'f-limit': 'Time Limit: 10m a fight', 'f-pay': 'Drops on a win. No XP or coin.',
+      const wantOne = { count: 'Fights: 1', 'f-stamina': 'Stamina: 2m a fight', 'f-cost': 'Cost: 50 gp a fight, win or lose', 'f-limit': 'Time limit: 10m a fight', 'f-pay': 'Drops on a win. No XP or coin.',
         'f-total': 'Total: 2.5m of stamina, 57 gp', 'f-covers': 'Affordable now: 12 fights', 'f-ends': 'Ends on a death, or when stamina runs out' };
       if (JSON.stringify(one) !== JSON.stringify(wantOne)) fails.push('BW-2 at one fight the warning reads ' + JSON.stringify(one));
       /* moved to 5, not released: it answers as it moves, and the total is the SERVER'S entry for 5 (10.5 min and 257 gp, not 5 x 2 min and 5 x 50 gp) */

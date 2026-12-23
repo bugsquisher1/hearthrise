@@ -28,6 +28,7 @@
 //   IT-16 in town: R opens the Shop on Services and R again shuts it; T opens Storage with the Inventory and T again shuts both (hunting review H102);
 //         the key of a window still locked calls it by its title (H99)
 //   IT-17 six heroes in the row at 1366, two of them a friend's: the player's own names and Stamina whole, the friend's by name and Level, none over the next (H127)
+//   IT-18 in a hunt at 1366 with Chat open a notice lies on nothing: not on the medallion, the hero's name, Chat, the Analyzer or the Party (H142)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70)
@@ -79,6 +80,9 @@ async function townRule({ fails, open, shot, runs }) {
     const back = await o.page.evaluate(async () => { const e = document.querySelector('.char-strip'), n = e.querySelector('.char-tab.is-shown .char-tab-name'); e.style.display = 'none'; e.querySelector('.char-tab-row').style.width = '';
       await new Promise((r) => setTimeout(r, 2500)); e.style.display = ''; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return n.clientWidth + ' of ' + n.scrollWidth + (n.scrollWidth > n.clientWidth ? ' cut' : ''); });
     if (/ cut$/.test(back)) fails.push('IT-1 back from a hunt the name is cut: ' + back);
+    /* standing in town, its Stamina counts on by itself (hunting review 2026-12-23 H141: three minutes behind the plate over the action bar) */
+    await o.page.$eval('.it-heroes .char-tab.is-shown .it-stam > b', (e) => { e.textContent = 'old'; });
+    if (!(await wait(o.page, () => document.querySelector('.it-heroes .char-tab.is-shown .it-stam > b').textContent !== 'old', null, 8000))) fails.push('IT-1 the Stamina in the top bar stands still while nothing else changes');
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
@@ -108,8 +112,9 @@ async function townRule({ fails, open, shot, runs }) {
   await o.ctx.close();
 }
 
+const FOUR = (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); };
 async function huntRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); } });
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: FOUR });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.waitForTimeout(900);
@@ -271,6 +276,21 @@ async function chatRule({ fails, open }) {
   await o.page.waitForTimeout(500);
   if (!(put > 400) || !(pushed < 100) || (await top()) !== put) fails.push('IT-9 Chat was put at ' + put + ', stood at ' + pushed + ' while the menu was over it, and then at ' + (await top()));
   if (o.errors.length) fails.push('IT-9 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+/* Four heroes in a hunt at 1366 with Chat open: a notice stands clear of the medallion and the name over it (hunting review 2026-12-23 H142), or waits. */
+async function noticeRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { FOUR(e); NEWS(e); } }), p = o.page;
+  if (o.up) await p.click('.hi-feed-chat', { timeout: 6000 }).catch(() => {});
+  if (!o.up || !(await wait(p, () => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)') && !!document.querySelector('.hi-medal') && document.querySelectorAll('.hp-m').length === 4 && !!document.querySelector('.hs-widget.is-alerts .hw-alert'), null, 8000))) { await shot(p, 'notice-none'); fails.push('IT-18 no hunt with Chat and a notice'); await o.ctx.close(); return; }
+  await p.waitForTimeout(1200);
+  await shot(p, 'notice-hunt');
+  const r = await p.evaluate(() => { const box = (q) => { const e = document.querySelector(q), b = e && e.getBoundingClientRect(); return b && b.width && getComputedStyle(e).visibility !== 'hidden' ? [b.left, b.top, b.right, b.bottom].map(Math.round) : null; };
+    const list = box('.hs-widget.is-alerts:not(.is-under-dock) .hw-alert-list'), hits = (o2) => !!list && !!o2 && list[0] < o2[2] && o2[0] < list[2] && list[1] < o2[3] && o2[1] < list[3];
+    return { list, on: ['.hi-medal', '.hi-medal .hi-name', '[data-hs-win="chat"]', '.hi-analyzer', '.hp-party'].filter((q) => hits(box(q))) }; });
+  if (r.on.length) fails.push('IT-18 the notice at ' + r.list + ' lies on ' + r.on.join(', '));
+  if (o.errors.length) fails.push('IT-18 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
 }
 
@@ -511,6 +531,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-5')) await offRule(k);
     if (k.runs('IT-6')) await phoneRule(k);
     if (k.runs('IT-9')) await chatRule(k);
+    if (k.runs('IT-18')) await noticeRule(k);
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
     if (k.runs('IT-12')) await plateRule(k);
@@ -544,6 +565,8 @@ const MUTANTS = [
   ['IT-1 the gold\'s room is kept twice and four names are cut', 'src/app/character-strip.js', 'row && !ironHud(doc) ?', 'row ?'],
   ['IT-1 back from a hunt the name waits for the next look', 'src/shell/widgets/iron-top.js', 'seen.observe(host); ', ''],
   ['IT-1 a long name keeps the wide face', 'src/shell/widgets/iron-top.js', 'LONG_NAME = 12;', 'LONG_NAME = 99;'],
+  ['IT-1 the Stamina in the top bar stands still', 'src/app/character-strip.js', '!doc.hidden && host.offsetWidth && ironHud(doc)', 'false'],
+  ['IT-18 a notice lies on the medallion', 'src/shell/hud-room.js', "querySelectorAll('.hi-medal, .hi-medal .hi-name')", "querySelectorAll('.none')"],
   ['IT-3 the crown stands off a short name', 'src/styles/iron-hud.css', '.hp-name { min-width: 0; ', '.hp-name { '],
   ['IT-17 the row never narrows', 'src/shell/widgets/iron-top.js', 'if (sum(full) <= room) return', 'if (sum(full) >= 0) return'],
   ['IT-17 a friend\'s line stays long', 'src/shell/widgets/iron-top.js', "cls(host, 'is-close', close);", "cls(host, 'is-close', false);"],

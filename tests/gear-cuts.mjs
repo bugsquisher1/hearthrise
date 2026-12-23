@@ -136,12 +136,12 @@ export function check(o) {
   if (!sp) out.push('GC-5 no Sell spare gear row');
   else {
     if (JSON.stringify(sp.lines) !== JSON.stringify([{ item: 'bronze_helm', qty: 2 }])) out.push('GC-5 the spare row sells ' + JSON.stringify(sp.lines) + ', not the outgrown helm alone (the boots are the Sell row\'s)');
-    if (sp.title !== 'Sell 1 spare piece for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
+    if (sp.title !== 'Sell 2 spare pieces for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
   }
   if (!sell || !sell.lines.some((l) => l.item === 'bronze_boots')) out.push('GC-5 the Sell row lost the stack its plan marks');
   const two = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: steps }]);
   const fold = two.steps.find((s) => s.id === 'spare');
-  if (!fold || fold.count !== 2 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 2 spare pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
+  if (!fold || fold.count !== 4 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 4 spare pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
   /* THE TIES ARE ON THE CARD (blind replay 2026-12-15: "Equip 1 better piece" beside an empty helmet slot and five pieces in the bag): a slot Equip
      upgrades leaves to the player is a Choose row naming the pieces, opening the bag, never the gold press; the company folds it by hero */
   const tie = { ops: {}, picks: [], choices: [{ slot: 'helmet', ids: ['bronze_helm', 'bronze_helm_reinforced'] }, { slot: 'boots', ids: ['bronze_boots', 'leather_boots'] }] };

@@ -87,7 +87,7 @@ try {
   const carried = async () => (await sql("select count(*)::int as n from public.player_ledger where user_id = $1 and (intent like 'carry_over:%' or intent like 'imbue\\_apply:%')", [uid]))[0].n;
   await ready();
   const car = await read();
-  step('SD-3 Carry over turns the window to its page', car.open && !car.doll && car.back && car.head === 'Carry over' && car.lead === 'Move First Rank onto another piece.', JSON.stringify(car));
+  step('SD-3 Carry over turns the window to its page', car.open && !car.doll && car.back && car.head === 'Carry over' && car.lead === 'Traits: First Rank', JSON.stringify(car));
   step('SD-3 the rows stand best first, the first picked', car.rows.join() === 'Rune Platebody*,Mithril Platebody,Steel Platebody' && !car.off, JSON.stringify(car));
   step('SD-3 the Carry over module came', asked.some((u) => u.includes('carry.js')), asked.join(' '));
   if (shots) await a.shot('carry-ready');
@@ -108,7 +108,7 @@ try {
   await page.click('.hw-co-foot > button'); await page.waitForTimeout(150);
   const ask = await read(), now = await boxOf();
   step('SD-3 the second press stands where the first did', Math.abs(was[1] - now[1]) < 6 && now[0] - was[0] < 40, JSON.stringify([was, now]));
-  step('SD-3 the first press asks, saying what it destroys', /^This destroys your Steel Platebody/.test(ask.why) && ask.btn !== car.btn, JSON.stringify(ask));
+  step('SD-3 the first press asks, saying what it destroys', /^Destroys Steel Platebody\./.test(ask.why) && ask.btn !== car.btn, JSON.stringify(ask));
   if (shots) await a.shot('carry-ask');
   await page.keyboard.press('Escape'); await page.waitForTimeout(100);
   const shut = await read();
@@ -122,7 +122,7 @@ try {
   await page.click('.hw-co-foot > button');
   await page.waitForFunction(() => { const b = document.querySelector('.hw-co-stage.is-done'); return !!b; }, null, { timeout: 15000 }).catch(() => {});
   const done = await read();
-  step('SD-5 the page shows the piece as it is now, its Level asked in words and no dead press', done.open && done.lead === 'Your Rune Platebody now has First Rank III.' && done.btn === 'Equip' && done.hidden && /70/.test(done.why), JSON.stringify(done));
+  step('SD-5 the page shows the piece as it is now, its Level asked in words and no dead press', done.open && done.lead === 'First Rank III moved to Rune Platebody.' && done.btn === 'Equip' && done.hidden && /70/.test(done.why), JSON.stringify(done));
   step('SD-5 one carry in the ledger', (await carried()) === 1);
   if (shots) { await page.waitForTimeout(600); await a.shot('carry-done'); await page.setViewportSize({ width: 922, height: 423 }); await page.waitForTimeout(400); await a.shot('carry-done-phone'); await page.setViewportSize({ width: 1440, height: 900 }); }
 

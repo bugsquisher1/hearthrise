@@ -54,7 +54,7 @@ import { spriteOf as roleSprite, wayWord } from './recruit.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { dressReport, patchSide, netOf, gemOf } from './report-side.js';
-import { cardsOf, deathsOf, findsOf, idsOf } from './report-cards.js';
+import { cardsOf, deathsOf, findsOf, sessionsOf } from './report-cards.js';
 import { patchDetails } from './report-details.js';
 import { endOf, endCards, patchEnd } from './report-ends.js';
 import '../../data/text/late/details.js';
@@ -272,15 +272,11 @@ function patchInk(ink, ctx, p, fresh) {
   factRows(ink.querySelector('.rr-stats'), ctx.doc, sheetStats(foldStyles(statLines(p.base)), SHEET_ROWS - about.length).map((s) => fact(s.label, s.text)).concat(about));
 }
 
-/* the stacks waiting: a rarity, how many, how many of them this hunt found */
-const stacksOf = (wait, cards) => {
-  const now = new Set([...cards.values()].flatMap(idsOf).map((id) => String(id).toLowerCase()));
-  return KINDS.map((r) => { const of = wait.filter((p) => p.rarity === r); return { r, n: of.length, now: of.filter((p) => p.session && now.has(p.session.toLowerCase())).length }; }).filter((s) => s.n);
-};
+/* the stacks waiting: a rarity, how many, how many of them this hunt found (`now`: its sessions, ./report-cards.js sessionsOf) */
+const stacksOf = (wait, now) => KINDS.map((r) => { const of = wait.filter((p) => p.rarity === r); return { r, n: of.length, now: of.filter((p) => p.session && now.has(p.session.toLowerCase())).length }; }).filter((s) => s.n);
 /** How many Rares this hunt found: the ones it tells (`rares`, opened) and the ones of it still under a seal, each once (review 2026-12-23 H41: the
- *  count fell from 5 to 3 as they were opened). Pure. */
-export function foundIn(wait, cards, rares) {
-  const now = new Set([...cards.values()].flatMap(idsOf).map((id) => String(id).toLowerCase()));
+ *  count fell from 5 to 3 as they were opened). `now`: the hunt's sessions. Pure. */
+export function foundIn(wait, now, rares) {
   return new Set(rares.map((x) => x.p.id).concat(wait.filter((p) => p.session && now.has(p.session.toLowerCase())).map((p) => p.id))).size;
 }
 const MARKS = Object.freeze({ best: 'up', up: 'up', side: 'side', down: 'down', no: 'no', same: 'none', worn: '' });
@@ -301,7 +297,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const wait = end && end.kind === 'train' && st.wished !== cur.id ? [] : unopenedOf(cs), byId = new Map((sec ? sec.pieces : []).map((p) => [p.id, p])), busy = st.broke !== null || (st.pending && st.hold.size > 0);
   if (!busy) newReport(st, cur ? cur.id : null);
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
-  const stacks = stacksOf(wait, cards);
+  const now = sessionsOf(ctx, cur, cards), stacks = stacksOf(wait, now);
   if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; }
   if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el)); DRAWN.add(el); }
   if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[stacks.length - 1].r : null;   // the best that waits leads
@@ -364,7 +360,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (away) prop(store, 'disabled', true);
   attr(store, 'title', away || null); attr(store, 'data-off-why', away || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, cards, rares), finds, sealed: sealed || busy, sec });
+  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }

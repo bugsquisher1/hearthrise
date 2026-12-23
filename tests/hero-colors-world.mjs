@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-63 | A hero's colors, played (play.html, two accounts on the replayed chain)
 // ci-run: node tests/hero-colors-world.mjs
 // ════════════════════════════════════════════════════════════════════════

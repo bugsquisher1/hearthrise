@@ -60,6 +60,7 @@
 //         the picked one is the server's and the line under it says what it means; a change sends ONE hr_hunt_after_set
 //         with the choice and the skill and nothing else; a server that sends no section draws no control.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, waitWin } from './_client-harness.mjs';

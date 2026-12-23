@@ -30,6 +30,7 @@
 //         2026-12-23). On a half-screen page (955x936, 1024x768) no words of a page or of the top row stand over others, and the left page is wide enough to read
 //   BK-12 in a hunt on a laptop's page (1366x641) the open book ends inside its window, clear of the action bar (hunting review 2026-12-23 H170)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-72 | The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
 // ci-run: node tests/book-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate

@@ -24,6 +24,7 @@
 //         a new hero with points opens on a talent they can learn
 //   TI-9  a hovered line's card stands on the side of the window it is nearer (Fable review 2026-12-23 B2: a line at the right had its card at the screen's far left)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Talents under the new interface - the server's numbers, one ask a press, today's window with the switch off
 // ci-run: node tests/talents-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate

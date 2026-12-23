@@ -18,6 +18,7 @@
 //   HI-7  on a short screen in a hunt no row is cut short: a hero who is not playing keeps its whole name and Level ("Tyl…", 2026-12-23), and a
 //         hunting hero's time is said whole or not at all ("Session 2h …")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
+// site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, rename asks once
 // ci-run: node tests/heroes-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate

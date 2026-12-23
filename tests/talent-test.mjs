@@ -24,7 +24,7 @@
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-// ci-step: db-replay-17 | Testing a talent build - the same draft gives the same answer, as a hunt would, and nothing moves (1565)
+// ci-step: db-replay-4 | Testing a talent build - the same draft gives the same answer, as a hunt would, and nothing moves (1565)
 // ci-run: node tests/talent-test.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/talent-test.mjs --mutate
 import { join } from 'node:path';

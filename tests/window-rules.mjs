@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-63 | Window rules - every window opened, read and pressed, on a desktop and a phone
 // ci-run: node tests/window-rules.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-rules.mjs --mutate

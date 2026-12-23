@@ -467,7 +467,7 @@ export function mountShell(root, o) {
     const cs = ctx.character;
     /* ...and a new hunt that starts closes the last one's (playtest v0.2.127: it stayed open over the next hunt) */
     if (cs && takeStarted(cs) && wm.isOpen('hunt-summary')) wm.close('hunt-summary');
-    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) queueMicrotask(() => openEnd(ctx, wm));
+    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) queueMicrotask(() => openEnd(ctx, wm, uiIron(doc)));
   }
 
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */

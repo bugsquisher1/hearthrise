@@ -2564,6 +2564,11 @@ jobs:
         run: |
           node tests/world-type.mjs
           node tools/mutant-gate.mjs node tests/world-type.mjs --mutate
+      # tools/deploy-edge.local.mjs
+      - name: Edge deploy - every live copy of the engine rides every deploy, and an unread one stops it
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/deploy-edge.local.mjs --selftest
       # tools/launch-wipe.local.mjs
       - name: Launch wipe tool - every refusal it makes before the wipe
         if: ${{ !cancelled() }}
@@ -7360,6 +7365,12 @@ jobs:
         run: |
           node tests/hearth-storage.mjs
           node tools/mutant-gate.mjs node tests/hearth-storage.mjs --mutate
+      # tests/hero-rename-free.mjs
+      - name: First rename free - one a hero, spent once, no gold, then the full price (1648)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hero-rename-free.mjs
+          node tools/mutant-gate.mjs node tests/hero-rename-free.mjs --mutate
       # tests/inspect-hero.mjs
       - name: Inspect a hero - only the listed fields, the worn pieces, who may look (1305)
         if: ${{ !cancelled() }}

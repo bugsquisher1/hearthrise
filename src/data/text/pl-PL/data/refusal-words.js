@@ -531,7 +531,6 @@ export const REFUSAL_WORDS = {
   'Boost at max length': 'Wzmocnienie trwa już najdłużej, jak można',
   'The boost wasn\'t paid for. Nothing changed.': 'Wzmocnienie nie zostało opłacone. Nic się nie zmieniło.',
   'Nothing to save': 'Nie ma czego zapisać',
-  'That hero is gone': 'Tego bohatera już nie ma',
   'Can\'t report that': 'Tego nie można zgłosić',
   'Report limit reached for today': 'Dzienny limit zgłoszeń osiągnięty',
   'Too many reports at once. Try again in a minute.': 'Za dużo zgłoszeń naraz. Spróbuj za minutę.',
@@ -574,4 +573,8 @@ export const REFUSAL_WORDS = {
   'Pick how to open this cache first.': 'Najpierw wybierz, jak otworzyć tę skrzynkę.',
   'Only sealed caches can be set to Open.': 'Plan „Otwórz” można ustawić tylko dla skrzynek.',
   'Come back to town to use Storage.': 'Wróć do miasta, aby użyć Magazynu.',
+  "Workstations aren't open yet": 'Warsztaty nie są jeszcze otwarte',
+  'This workstation is at its top tier': 'Ten warsztat jest już na najwyższym stopniu',
+  'Workstation tiers are bought in order': 'Stopnie warsztatu kupuje się po kolei',
+  'Trade Level too low for this tier': 'Poziom rzemiosła za niski na ten stopień',
 };

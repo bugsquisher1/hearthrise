@@ -9,21 +9,20 @@
 //
 //   nodeStates(nodes, level)       { id: 'owned' | 'open' | 'locked' } for every node (18 section 4's states; 'route' is the view's)
 //   routeTo(nodes, level, id, left) the cheapest set of unowned nodes that makes `id` buyable and buys it, in buying order, with its cost,
-//                                   the Level it is reached at, what lies on the way and what it still needs
+//                                   the Level it is reached at and what lies on the way
 //   nextSuggested(nodes, disc, plan) the first node of the suggested road the build does not own (where the map opens)
 //   stonesFor(disc, plan)          the stones of one weapon's own skills: what the map lights before a player asks for every weapon
 //   planRoute / planLeft / plannedOf / nextPlanStep   THE PLAN: a saved build (hr_talent_build_save, the server's) over the
 //                                   hero's build; a Plan route adds the path to a far node; its next step is one ordinary spend
 //
 // THE GRAPH IS A TREE GROWN OUT OF THE START (src/data/talents.js validate: every `after` names an earlier row), so one forward pass over
-// TALENT_NODES finds every node's cheapest way in. A border town touches two roads (ANY owned one opens it), and a hybrid needs a
-// crossroads in both of its countries (`needs.crossroadsIn`): its route adds the cheapest crossroads of a country it lacks.
+// TALENT_NODES finds every node's cheapest way in.
 //
 // PURE ESM. No DOM, no clock.
 // ============================================================
 
 import { TALENT_NODES, NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../data/talents.js';
-import { planOrder, spendProblem, optionsOf, suggestedOrder, suggestedPick, roadsFor, normalize, vowSlotsAt, buildProblems, pointsSpent } from './talents.js';
+import { planOrder, spendProblem, optionsOf, suggestedOrder, suggestedPick, roadsFor, normalize, vowSlotsAt, pointsSpent } from './talents.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const owns = (nodes, id) => id === 'hearth' || own(nodes, id);
@@ -85,21 +84,14 @@ function pathTo(w, nodes, id) {
   for (let k = id; k && !owns(nodes, k); k = w.via[k]) out.unshift(k);
   return out;
 }
-/* a node every option of which lends a move (a border town, the crossing), and the moves a build borrows */
-const lendsMove = (o) => !!o && o.effects.some((e) => e.kind === 'borrow');
-const lends = (n) => optionsOf(n).length > 0 && optionsOf(n).every(lendsMove);
-const borrowsHeld = (nodes) => Object.entries(nodes).filter(([k, v]) => own(NODE_INDEX, k) && lendsMove(optionsOf(NODE_INDEX[k]).find((o) => o.id === v))).length;
-const crossroadsIn = (nodes, country) => Object.keys(nodes).some((k) => own(NODE_INDEX, k) && NODE_INDEX[k].kind === 'crossroads' && NODE_INDEX[k].country === country);
-
 /**
  * THE ROUTE to node `id` on build `nodes` (the server's) at Level `level` with `left` points unspent (18 section 5): the cheapest set
  * of unowned nodes that ends with `id` bought, null for an unknown node or the start.
- *   path      node ids in buying order (`id` last); a needed crossroads' road first
+ *   path      node ids in buying order (`id` last)
  *   cost      points (an open road the build holds already: 1, its next point)
  *   reachAt   the Level it is all bought at: the points the route needs past `left` are one a Level, and a vow waits for its slot
- *   ranks / picks / ways   the rank stones, the choices (crossroads, towns, hybrids) and the waystones on the way, `id` not counted
- *   needs     [{ country, owned, cost }] a hybrid's crossroads in each of its countries
- *   gate      why `id` stays shut past the points and the path: 'vow_slots' (every vow slot is held), 'borrow_max', or null
+ *   ranks / picks / ways   the rank stones, the choices (crossroads) and the waystones on the way, `id` not counted
+ *   gate      why `id` stays shut past the points and the path: 'vow_slots' (every vow slot is held), or null
  */
 export function routeTo(nodesIn, level, id, left) {
   const n = own(NODE_INDEX, id) ? NODE_INDEX[id] : null;
@@ -107,20 +99,10 @@ export function routeTo(nodesIn, level, id, left) {
   const nodes = normalize(nodesIn);
   const lv = Math.max(1, Math.floor(Number(level) || 1));
   const pts = Math.max(0, Math.floor(Number(left) || 0));
-  if (n.kind === 'open' && own(nodes, id)) return { id, path: [id], cost: 1, reachAt: lv + Math.max(0, 1 - pts), ranks: 0, picks: 0, ways: 0, needs: [], gate: null };
-  if (owns(nodes, id)) return { id, path: [], cost: 0, reachAt: lv, ranks: 0, picks: 0, ways: 0, needs: [], gate: null };
+  if (n.kind === 'open' && own(nodes, id)) return { id, path: [id], cost: 1, reachAt: lv + Math.max(0, 1 - pts), ranks: 0, picks: 0, ways: 0, gate: null };
+  if (owns(nodes, id)) return { id, path: [], cost: 0, reachAt: lv, ranks: 0, picks: 0, ways: 0, gate: null };
   const w = ways(nodes);
-  const path = [];
-  const needs = [];
-  for (const c of (n.needs && n.needs.crossroadsIn) || []) {
-    if (crossroadsIn(nodes, c)) { needs.push({ country: c, owned: true, cost: 0 }); continue; }
-    let best = null;
-    for (const k of TALENT_NODES) if (k.kind === 'crossroads' && k.country === c && (!best || w.cost[k.id] < w.cost[best])) best = k.id;
-    const sub = best ? pathTo(w, nodes, best) : [];
-    for (const k of sub) if (!path.includes(k)) path.push(k);
-    needs.push({ country: c, owned: false, cost: sub.length });
-  }
-  for (const k of pathTo(w, nodes, id)) if (!path.includes(k)) path.push(k);
+  const path = pathTo(w, nodes, id);
   const on = path.slice(0, -1).map((k) => NODE_INDEX[k].kind);
   const vows = Object.keys(nodes).filter((k) => own(NODE_INDEX, k) && NODE_INDEX[k].kind === 'vow').length + path.filter((k) => NODE_INDEX[k].kind === 'vow').length;
   let reachAt = lv + Math.max(0, path.length - pts);
@@ -130,10 +112,8 @@ export function routeTo(nodesIn, level, id, left) {
     if (slotAt === undefined) gate = 'vow_slots';
     else reachAt = Math.max(reachAt, slotAt);
   }
-  /* a third borrowed move is refused whatever the Level: the card says so instead of a Level */
-  if (!gate && lends(n) && borrowsHeld(nodes) >= TALENT_RULES.maxBorrowed) gate = 'borrow_max';
   return { id, path, cost: path.length, reachAt, ranks: on.filter((k) => k === 'rank').length,
-    picks: on.filter((k) => PICK_KINDS.includes(k)).length, ways: on.filter((k) => k === 'waystone').length, needs, gate };
+    picks: on.filter((k) => PICK_KINDS.includes(k)).length, ways: on.filter((k) => k === 'waystone').length, gate };
 }
 
 /** THE FIRST NODE OF THE SUGGESTED ROAD the build does not own (the map opens on it, 18 section 5: "open on where you are"), or null. */
@@ -150,7 +130,7 @@ export function stonesFor(discipline, plan) {
   if (out) return out;
   const moves = new Set(roadsFor(discipline));
   out = new Set(['hearth', ...suggestedOrder(discipline, plan).map(([id]) => id)]);
-  for (const n of TALENT_NODES) if ((n.move && moves.has(n.move)) || (n.kind === 'vow' && n.country === discipline && !n.countries)) out.add(n.id);
+  for (const n of TALENT_NODES) if ((n.move && moves.has(n.move)) || (n.kind === 'vow' && n.country === discipline)) out.add(n.id);
   STONES.set(key, out);
   return out;
 }
@@ -174,13 +154,6 @@ function draftOf(nodesIn, draftIn) {
   return out;
 }
 
-/* a choice on the way: the plan's suggested option, else the first the catalogue offers there (a town whose move has no band lends
-   nothing and is refused whole: buildProblems not_offered) */
-function wayPick(b, n, plan) {
-  const list = [suggestedPick(n, plan), ...optionsOf(n).map((o) => o.id)];
-  return list.find((p) => p && !buildProblems({ ...b, [n.id]: p }).some((x) => x.node === n.id && x.why === 'not_offered')) || list[0];
-}
-
 /**
  * PLAN THE ROUTE to `id`: the draft with the cheapest path to `id` from the DRAFT (so a second Plan route goes on from the first) added,
  * each choice on the way at the draft's pick, else the suggested one for `plan`; `id` itself at `pick` when it is a choice (else the
@@ -192,10 +165,10 @@ export function planRoute(nodesIn, draftIn, id, pick, plan) {
   if (!n || n.kind === 'start') return null;
   const base = draftOf(nodesIn, draftIn);
   const isPick = PICK_KINDS.includes(n.kind);
-  const at = (b) => (isPick && pick && optionsOf(n).some((o) => o.id === pick) ? pick : wayPick(b, n, plan));
+  const at = isPick && pick && optionsOf(n).some((o) => o.id === pick) ? pick : suggestedPick(n, plan);
   if (own(base, id) && n.kind !== 'open') {
-    if (!isPick || own(normalize(nodesIn), id) || base[id] === at(base)) return null;
-    return { ...base, [id]: at(base) };
+    if (!isPick || own(normalize(nodesIn), id) || base[id] === at) return null;
+    return { ...base, [id]: at };
   }
   const r = routeTo(base, 1, id, 0);
   if (!r || !r.path.length) return null;
@@ -203,7 +176,7 @@ export function planRoute(nodesIn, draftIn, id, pick, plan) {
   for (const k of r.path) {
     const m = NODE_INDEX[k];
     if (m.kind === 'open') b[k] = (Number.isInteger(b[k]) ? b[k] : 0) + 1;
-    else if (PICK_KINDS.includes(m.kind)) b[k] = k === id ? at(b) : wayPick(b, m, plan);
+    else if (PICK_KINDS.includes(m.kind)) b[k] = k === id ? at : suggestedPick(m, plan);
     else b[k] = true;
   }
   return b;

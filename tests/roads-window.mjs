@@ -17,8 +17,7 @@
 //   RW-1  THE LAYOUT (src/render/roads-layout.js): every node has a place; no two stones nearer than the gap; every country's density
 //         inside a 1.5x band (18 P3), so Restoration, the most nodes, has the most room (at least 1.4x the median country's)
 //   RW-2  THE ROUTE (src/core/talent-route.js): states owned / open / locked from a build; the route to a far stone is the cheapest
-//         path from what is owned, its cost the stones on it, its Level from the points left; a hybrid adds a crossroads in each country
-//         it lacks; a vow waits for Level 30
+//         path from what is owned, its cost the stones on it, its Level from the points left; a vow waits for Level 30
 //   RW-3  THE CAMERA (camera.js): the tier of a scale, a wheel crossing into the next tier lands on that tier's own scale (one at a time),
 //         a zoom keeps the point under the pointer
 //   RW-4  NOT OFFERED while the server sends no `talents` section (the switch off): the Character window has no Talents tab and nothing
@@ -34,9 +33,9 @@
 //         and no pick; while the answer is out the press is off and the stone is NOT owned (no prediction); the answer's envelope owns it
 //   RW-9  OFF WITH NO POINT: a server section with no point left keeps Take off with its words, and a press sends nothing
 //   RW-10 PHONE (922x423, touch): the sheet is the screen's width, a tap opens the card over the map, All weapons lists the countries, Guide opens the empty card
-//   RW-11 THE SECTION'S SHAPE (src/session/talent-sections.js talentsSectionOf, lane/r-ui-roads-2): `borrowed` is the server's objects
-//         { move, opens_at, open } (1069 hr_talents_view), read as { move, opensAt, open }; `auto` the plan word or null; `builds` the
-//         saved builds per ground, a bad ground id dropped
+//   RW-11 THE SECTION'S SHAPE (src/session/talent-sections.js talentsSectionOf, lane/r-ui-roads-2): `auto` the plan word or null; `builds` the
+//         saved builds per ground, a bad ground id dropped;
+//         the server's old `borrowed` rows are not read (owner 2026-12-23: no weapon casts another's move)
 //   RW-12 AUTO-PICK ON THE MAP: the band's toggle is pressed exactly while the server's `auto` is a plan word; a press sends
 //         ONE hr_talent_auto_set (on: the plan word, off: 'route', the hero's own plan), stays as it was and off while the answer is out, and turns only from
 //         the answer's envelope
@@ -54,9 +53,6 @@
 //         the shapes and the two colours, drawn by the map's own classes; an open road's card names the stone by its move
 //   RW-17 ROAD VIEW'S COUNTRY NAMES (visual read: "CLUB" under "STAGGER", "AL AXE" cut at the edge): every one shown lies whole on the
 //         stage, under no other label and over no stone, where the map opens and after drags across it, desktop and phone
-//   RW-18 A LENT MOVE'S PRICE (DISCOVERIES 2026-11-27, lane/borrow-price-card): a border town's card says each lent move's opening
-//         Level and its price from its band (src/core/talents.js borrowBand, the engine's own): Greater Mend "Opens at Level 120 ·
-//         −80% power", Shelter "Full power"; on the phone the line lies whole on the town's sheet
 //   RW-19 ONE SETTING: the Character window's Talents tab and the map's band show the same server `auto`: the tab's two ways pressed
 //         exactly as it says; the tab's press is ONE hr_talent_auto_set (the one-shot hr_talent_spend_suggested is gone); the map card's
 //         Spent (nothing picked) names the server's roads; while the hero hunts all answer as in town (1366), Reset too (1491: its price on the
@@ -90,7 +86,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl, harnessFail } from './_mutant-verdict.mjs';
 import { roadsLayout, D } from '../src/render/roads-layout.js';
 import { nodeStates, stonesFor, routeTo, nextSuggested, planRoute, planLeft, plannedOf, nextPlanStep } from '../src/core/talent-route.js';
-import { spend, pointsAt, buildProblems, suggestedPick, borrowBand } from '../src/core/talents.js';
+import { spend, pointsAt, buildProblems, suggestedPick } from '../src/core/talents.js';
 import { tierOf, stepScale, zoomAbout, toMap, TIER_SCALE } from '../src/shell/windows/talents/camera.js';
 import { findTalents, stoneToward } from '../src/shell/windows/talents/find.js';
 import { talentsSectionOf, totalsOf } from '../src/session/talent-sections.js';
@@ -130,13 +126,10 @@ const RW11_IN = Object.freeze([
 const RW11_READ = (read) => RW11_IN.map((x) => read(x));
 function sectionFails([sec, noWord]) {
   const fails = [];
-  const lent = sec && sec.borrowed;
-  if (JSON.stringify(lent) !== JSON.stringify([{ move: 'greater_mend', opensAt: 80, open: true }, { move: 'turning_cut', opensAt: null, open: false }])) {
-    fails.push('RW-11 the server\'s borrowed rows read as ' + JSON.stringify(lent));
-  }
+  if (!sec || 'borrowed' in sec) fails.push('RW-11 the server\'s borrowed rows are read: ' + JSON.stringify(sec && sec.borrowed));
   if (!sec || sec.auto !== 'solo') fails.push('RW-11 the standing rule\'s plan reads as ' + JSON.stringify(sec && sec.auto));
   if (!sec || Object.keys(sec.builds).join() !== GROUND || Object.keys(sec.builds[GROUND]).length !== 3) fails.push('RW-11 the saved builds read as ' + JSON.stringify(sec && sec.builds));
-  if (!noWord || noWord.auto !== null || noWord.borrowed.length !== 0) fails.push('RW-11 a word off the list is not off: ' + JSON.stringify(noWord));
+  if (!noWord || noWord.auto !== null) fails.push('RW-11 a word off the list is not off: ' + JSON.stringify(noWord));
   return fails;
 }
 
@@ -191,10 +184,6 @@ function pure() {
   const r = routeTo(OWNED, LEVEL, 'power_strike.x2', 4);
   if (!r || r.cost !== 5 || r.path.join() !== 'power_strike.r3,power_strike.x1,power_strike.r4,power_strike.r5,power_strike.x2' || r.reachAt !== LEVEL + 1 || r.ranks !== 3 || r.picks !== 1) {
     fails.push('RW-2 the route to Power Strike crossroads II: ' + JSON.stringify(r));
-  }
-  const h = routeTo(OWNED, LEVEL, 'border.sword_shield.x', 4);
-  if (!h || !h.needs.some((x) => x.country === 'shield' && !x.owned) || !h.path.includes('challenge.x1') || h.path[h.path.length - 1] !== 'border.sword_shield.x') {
-    fails.push('RW-2 a hybrid\'s route lacks the other country\'s crossroads: ' + JSON.stringify(h));
   }
   const v = routeTo(OWNED, LEVEL, 'vow.single_combat', 40);
   if (!v || v.reachAt !== 30) fails.push('RW-2 a vow is reached before Level 30: ' + JSON.stringify(v));
@@ -258,7 +247,7 @@ function tipFails() {
   const at = (id, pick, L) => { const n = NODE_INDEX[id]; return tipAt(n, pick ? (n.options || []).find((o) => o.id === pick) : null, L); };
   for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12 s (from 10 s)'],
     ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4 s. In return, you always take 1.4% more.'],
-    ['turning_cut.x1', 'close_turn', 5, '+1% damage · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
+    ['turning_cut.x1', 'close_turn', 5, '+1% damage · 3 targets max']]) {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
   /* a mana saving takes at least 1 off at once (2026-12-22); a time that rounds to nothing still says where it starts */
@@ -281,7 +270,7 @@ function tipFails() {
     if (gone.length) out.push('RW-30 ' + where + ' at Level 100 says ' + JSON.stringify(h.tip) + ' and never ' + gone.join(', '));
     if (!want.length && !fx.some((e) => e.kind === 'mod' || e.kind === 'unit') && h.tip !== tip) out.push('RW-30 ' + where + ' holds whole rules only and its tip moved: ' + h.tip);
   }
-  if (!rankCounts(OWNED, 'power_strike', 'sword', LEVEL) || rankCounts(OWNED, 'rend', 'sword', LEVEL) || !rankCounts(OWNED, 'mend', 'sword', LEVEL)) out.push('RW-30 a sword hero\'s rank counts wrong');
+  if (!rankCounts('power_strike', 'sword') || rankCounts('rend', 'sword') || !rankCounts('mend', 'sword')) out.push('RW-30 a sword hero\'s rank counts wrong');
   return out;
 }
 
@@ -368,26 +357,6 @@ const look = (page) => page.evaluate(({ W }) => {
     rankShown: getComputedStyle(win.querySelector('.rdm-n.is-rank')).display !== 'none',
     postShown: getComputedStyle(win.querySelector('.rdm-post')).display !== 'none' };
 }, { W });
-/* RW-18: the border town that lends Greater Mend (its fourth band, lane/designer-greater-mend), picked by the card's own Next-step press;
-   each option's band line as the page reads it, keyed by option, with the line's box and the card's (the phone's sheet holds it) */
-const GM_TOWN = 'border.shield_restoration.town';
-const GM_LINE = () => { const b = borrowBand('greater_mend', 'border'); return b && b.penaltyPm > 0 ? 'Opens at Level ' + b.opensAt + ' · −' + b.penaltyPm / 10 + '% power' : 'no price'; };
-const townLines = async (page, boxes = false) => {
-  await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id: GM_TOWN });
-  await wait(page, ({ W }) => document.querySelectorAll(W + ' .rdw-opt').length > 0, { W }, 3000);
-  await page.waitForTimeout(300);
-  return page.evaluate(({ W, boxes }) => {
-    const out = {};
-    for (const li of document.querySelectorAll(W + ' .rdw-opt')) {
-      const at = li.querySelector('.rdw-opt-at'), id = li.querySelector('[data-pick]').getAttribute('data-pick');
-      const shown = at.offsetParent !== null ? at.innerText.replace(/\s+/g, ' ').trim() : null;
-      if (!boxes) { out[id] = shown; continue; }
-      const r = at.getBoundingClientRect(), c = document.querySelector(W + ' .rdw-card').getBoundingClientRect();
-      out[id] = { shown, inside: r.width > 0 && r.left >= c.left - 1 && r.right <= c.right + 1 && r.bottom <= c.bottom + 1 && r.right <= window.innerWidth + 1 };
-    }
-    return out;
-  }, { W, boxes });
-};
 /* RW-17: every country name Road view shows lies whole on the stage and under no other label, where the map opens and after a drag in
    each direction across the map (the stage dragged, never the camera set) */
 const marksNow = (page) => page.evaluate(({ W }) => {
@@ -730,11 +699,6 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(200);
       if (await selOf()) fails.push('RW-15 Escape did not let go of the stone');
       if (!await page.evaluate(({ W }) => !!document.querySelector(W), { W })) fails.push('RW-15 Escape on a picked stone closed the window');
-      /* RW-18: a border town's card says each lent move's opening Level and its price (borrowBand: Greater Mend's fourth band) */
-      const lent = await townLines(page);
-      if (lent.use_greater_mend !== GM_LINE() || lent.use_shelter !== 'Opens at Level ' + borrowBand('shelter', 'border').opensAt + ' · Full power') {
-        fails.push('RW-18 the border town\'s options read ' + JSON.stringify(lent));
-      }
       if (errors.length) fails.push('RW-12 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -973,11 +937,6 @@ async function checks(overrides, opts = {}) {
       const sheet = await page.evaluate(({ W }) => { const r = document.querySelector(W + ' .rdw-card').getBoundingClientRect(), b = document.querySelector(W + ' [data-hs-act="rd-plan-pay"]').getBoundingClientRect();
         return { left: r.left, pay: b.width > 0 && b.left >= r.left && b.right <= 923 }; }, { W });
       if (!(sheet.left < 922 - 200) || !sheet.pay) fails.push('RW-10 the band\'s Guide does not open the sheet with the plan on it: ' + JSON.stringify(sheet));
-      /* RW-18 on the phone: the town's sheet holds Greater Mend's opening Level and price whole */
-      await page.click(W + ' [data-hs-act="rd-sheet"]');
-      await page.waitForTimeout(300);
-      const gm = (await townLines(page, true)).use_greater_mend;
-      if (!gm || gm.shown !== GM_LINE() || !gm.inside) fails.push('RW-18 on the phone Greater Mend\'s line reads ' + JSON.stringify(gm));
       if (errors.length) fails.push('RW-10 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -1000,7 +959,7 @@ const MUTANTS = [
   { name: 'a choice says its numbers only', file: 'src/shell/windows/talents/card.js', from: "TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : ''", to: "''", want: /RW-32/ },
   { name: 'a vow opens by the points again', file: 'src/core/talent-route.js', from: "if (n.kind === 'vow' && !own(nodes, id)", to: "if (n.kind === 'never' && !own(nodes, id)", want: /RW-9/ },
   { name: 'a rank stone says nothing', file: 'src/shell/windows/talents/card.js', from: "if (n.kind === 'rank') return t(", to: "if (n.kind === 'rank') return '' && t(", want: /RW-(16|30)/ },
-  { name: 'a rank of another weapon\'s move says it counts', file: 'src/shell/windows/talents/card.js', from: "v.disc, level) ? 'talents.rank_tip'", to: "null, level) ? 'talents.rank_tip'", want: /RW-30/ },
+  { name: 'a rank of another weapon\'s move says it counts', file: 'src/shell/windows/talents/card.js', from: "v.disc) ? 'talents.rank_tip'", to: "null) ? 'talents.rank_tip'", want: /RW-30/ },
   /* RW-20 (lane/teach-first-hunt): the total gained reads the engine's grant at the hero's Level */
   { name: 'the total gained ignores the Level', file: 'src/session/talent-sections.js', from: '  const g = grantsOf(nodes, discipline, L);', to: '  const g = grantsOf(nodes, discipline, 200);', want: /RW-20/ },
   { name: 'the total gained hides the unspent points', file: 'src/session/talent-sections.js', from: 'extras, idle: g.idle };', to: 'extras, idle: 0 };', want: /RW-20/ },
@@ -1039,8 +998,8 @@ const MUTANTS = [
   { name: 'Take stays on while the spend is out', file: 'src/shell/windows/talents/card.js', from: "prop(take, 'disabled', !can || pending);", to: "prop(take, 'disabled', !can);", want: /RW-8/ },
   { name: 'Country view keeps the rank stones', file: 'src/shell/windows/talents/map.js', from: "attr(M.svg, 'data-tier', tier);", to: "attr(M.svg, 'data-tier', tier === 'country' ? 'road' : tier);", want: /RW-6/ },
   /* lane/r-ui-roads-2 */
-  { name: 'borrowed read as names (the old reading of the section)', file: 'src/session/talent-sections.js', from: "sec.borrowed.filter((b) => isObj(b) && typeof b.move === 'string')",
-    to: "sec.borrowed.filter((b) => typeof b === 'string')", want: /RW-11/ },
+  { name: 'the server\'s borrowed rows read again', file: 'src/session/talent-sections.js', from: "    auto: AUTOS.has(sec.auto) ? sec.auto : null,",
+    to: "    auto: AUTOS.has(sec.auto) ? sec.auto : null, borrowed: sec.borrowed,", want: /RW-11/ },
   { name: 'the standing rule shown turned before the answer', file: 'src/shell/windows/talents/index.js', from: "attr(go, 'aria-pressed', String(on));",
     to: "attr(go, 'aria-pressed', String(sc.pending ? !on : on));", want: /RW-12/ },
   { name: 'the toggle only ever turns the rule on', file: 'src/shell/windows/talents/index.js', from: 'setTalentAuto(ctx.account, cs, on ? PLAN : \'route\')', to: 'setTalentAuto(ctx.account, cs, PLAN)', want: /RW-12/ },
@@ -1055,7 +1014,7 @@ const MUTANTS = [
     to: '{ const tl = tlOf(); if (tl && plan.step) { tl.nodes[plan.step.id] = plan.step.pick || true; sc.memo = null; } } runIntent(sc, repaint, () => spendPlan(ctx.account, cs, plan.ground),', want: /RW-13/ },
   { name: 'Spend on plan on with no point left', file: 'src/shell/windows/talents/road-plan.js', from: "const off = !tl || !(tl.left > 0) ? words('no_points') : !plan.step ? t('talents.plan_waiting') : '';",
     to: "const off = !tl ? words('no_points') : !plan.step ? t('talents.plan_waiting') : '';", want: /RW-13/ },
-  { name: 'Find talent ignores the options\' names', file: 'src/shell/windows/talents/find.js', from: "if (PICK_KINDS.includes(n.kind) && n.kind !== 'crossing') for (const o of optionsOf(n))", to: 'if (false) for (const o of optionsOf(n))', want: /RW-14/ },
+  { name: 'Find talent ignores the options\' names', file: 'src/shell/windows/talents/find.js', from: "if (PICK_KINDS.includes(n.kind)) for (const o of optionsOf(n))", to: 'if (false) for (const o of optionsOf(n))', want: /RW-14/ },
   /* visual read 2026-11-26 */
   { name: 'the tools float over the map with no plate', file: 'src/styles/roads.css', from: 'padding: 6px; background: var(--bg-1);', to: 'padding: 6px;', want: /RW-14/ },
   { name: 'the found list stretches the plate', file: 'src/styles/roads.css', from: '.rdw-found { position: absolute; left: 0; top: calc(100% + 2px); z-index: 1; ', to: '.rdw-found { ', want: /RW-14/ },
@@ -1070,11 +1029,6 @@ const MUTANTS = [
   { name: 'a country\'s name lies under a stone\'s label again', file: 'src/shell/windows/talents/map.js', from: 'M.marksGot = placeLabels(want, plate.concat(M.stones.boxes), (M.boxes || []).slice());',
     to: 'M.marksGot = placeLabels(want.map((x) => ({ ...x, block: false, within: null, tries: x.tries.slice(0, 1) })), [], []);', want: /RW-17/ },
   { name: 'a country\'s name over a rank stone or a waystone', file: 'src/shell/windows/talents/map.js', from: 'plate.concat(M.stones.boxes)', to: 'plate', want: /RW-17/ },
-  /* lane/borrow-price-card (DISCOVERIES 2026-11-27): the price is the choice */
-  { name: 'a lent move\'s price not said', file: 'src/shell/windows/talents/card.js', from: "band.penaltyPm > 0 ? t('talents.price', { pct: whole(band.penaltyPm / 10) }) : t('talents.full_power')",
-    to: "''", want: /RW-18/ },
-  { name: 'the opening Level said only by the old rule', file: 'src/shell/windows/talents/card.js', from: "t(band.opensAt > level ? 'talents.opens_at' : 'talents.open_from'", to: "t('talents.open_from'", want: /RW-18/ },
-  { name: 'a lent move\'s band line hidden', file: 'src/shell/windows/talents/card.js', from: "attr(at, 'hidden', lend ? null : '');", to: "attr(at, 'hidden', '');", want: /RW-18/ },
   { name: 'a country\'s name cut at the stage\'s edge', file: 'src/shell/windows/talents/map.js', from: 'tries: MARK_TRIES, pri: 0, within }));', to: 'tries: MARK_TRIES, pri: 0, within: null }));', want: /RW-17/ },
 ];
 

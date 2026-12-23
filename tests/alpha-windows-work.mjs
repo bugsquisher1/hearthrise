@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-work.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-work.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.js src/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
+// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.js src/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/shell/windows/work-bench.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -35,6 +35,8 @@
 //   AW-22 THE JOBS LIST (in the page): G opens the Work window on the work day, the Jobs list and the trades, every number the server's;
 //         no gathering or bench row is drawn; Start is ONE hr_trade_job_start naming the quote's recipe, count and fee; the running job's
 //         line and its Stop come from the server's next read and survive a reload; Stop is ONE hr_trade_job_end, early
+//   AW-WB THE WORKSTATIONS IN TODAY'S WINDOW, desktop and phone: a job behind a tier says which, Buy asks and the yes sends ONE hr_bench_buy, a worn
+//         tool's price is in the quote and in the Start; off, the card and the fee are as before
 //   AW-60 the windows say what an item is for (the Shop's Sell all junk, the House's short material, a ground's materials, a stack no one buys)
 //   AW-17 the skills are two ledgers (the combat one inside the Character window, tests/character-window.mjs); neither ledger scrolls at 922x423
 //         (the trades are the Work window's Skills tab); a character that has never fought sees the pointer to Hunts
@@ -67,6 +69,8 @@ async function jobsRules(base) {
   const lean = { trades: sec.trades, job: null };
   sec.last = { id: 'x', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', settled_at: now, result: { end: 'early', attempts: 2, plain: 2, xp: 1440 } };
   sec.stock = { iron_bar: { fine: 3, master: 1 } };
+  /* the company's real use an hour of its hunting (1646-kit-real-hours.sql): only well-named goods at a positive rate */
+  sec.use = { hours: 3, per_hour: { cooked_swordfish: 60, mana_potion: '10.5', 'Bad Id': 5, turnip_juice: -1, rune_blank: 0 } };
   const seen = { asks: [], answer: () => ({ ok: true, body: quotesAnswer(sec, now, 7) }) };
   const heroOf = (slot = 0) => ({ slot, status: 'live', clock: 0, sections: { trade_jobs: lean }, record: { version: 7 }, now() { return this.clock; }, serverNow() { return Date.parse(now) + this.clock; }, read(k) { return this.sections[k]; }, load: async () => {}, resync: async () => {} });
   const account = { server: { rpc: async (name, args) => { seen.asks.push([name, args]); return seen.answer(name, args); } } };
@@ -79,6 +83,7 @@ async function jobsRules(base) {
   if (!went || JSON.stringify(seen.asks) !== '[["hr_trade_job_quotes",{"p_slot":0}]]') fails.push('AW-J1 the read asked ' + JSON.stringify(seen.asks));
   if (list.loading || list.off || list.rows.map((r) => r.id).join() !== 'meal_b0,bar_b0') fails.push('AW-J1 the Jobs list reads ' + JSON.stringify(list));
   if (!list.last || list.last.plain !== 2 || list.last.xp !== 1440 || !list.stock.iron_bar || list.stock.iron_bar.fine !== 3) fails.push('AW-J1 the last job and the stock read ' + JSON.stringify([list.last, list.stock]));
+  if (JSON.stringify(list.use) !== '{"cooked_swordfish":60,"mana_potion":10.5}') fails.push('AW-J1 the company\'s real use an hour reads ' + JSON.stringify(list.use));
   const [open, shut] = list.rows;
   if (!open || !open.quote || !open.quote.ok || open.quote.count !== 10 || open.quote.fee !== 0 || open.quote.lenMs !== 4 * 3600000 || !shut || !shut.quote || shut.quote.ok || shut.quote.error !== 'short_inputs')
     fails.push('AW-J1 the quotes read ' + JSON.stringify([open && open.quote, shut && shut.quote]));
@@ -901,6 +906,90 @@ async function checks(overrides, shots, opts) {
       }
     }
 
+    for (const [size, viewport] of [['1440x900', { width: 1440, height: 900 }], ['844x390', { width: 844, height: 390 }]]) {
+      if (!runs('AW-WB')) continue;   // AW-WB A WORN TOOL AND THE WORKSTATION, IN TODAY'S WINDOW (1502-work-benches.sql), which phones keep under the new interface
+      const W = '[data-hs-win="skills-trade"]', HOUR = 3600000, NEXT = { tier: 2, opens: 21, price: 150000, pace_pm: 1050, open: true, goods: { iron_bar: 45, oak_plank: 45, silk_thread: 120 } };
+      const town = (e) => {
+        for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
+        e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 200000, gold_v: 60 });
+        e.work_day = { cap_ms: 36000000, today_ms: 7200000, left_ms: 28800000, premium: false };
+        e.trade_jobs = tradeJobsFixture(e.now, { cooking: 24, smithing: 5 });
+        const cook = e.trade_jobs.recipes[0], gold = 5316;
+        cook.quote.work = { tools: 1, made: 0, tool_gold: gold, gold };
+        /* the tier's goods, in Storage but for the Silk Thread: some in each, 20 short */
+        e.skill_inputs = { from: ['bag', 'storage'] };
+        e.bank = Object.assign({}, e.bank, { iron_bar: 45, oak_plank: 300, silk_thread: 60 });
+        e.inventory = Object.assign({}, e.inventory, { silk_thread: 40 });
+        /* the only job past Level 20 stands behind a tier, and the forge's behind a Level */
+        e.trade_jobs.recipes.push(Object.assign({}, cook, { id: 'meal_b2', name: 'Cook Trout', r_level: 21, quote: { ok: false, error: 'bench_locked', need: 2 } }));
+        const own = (tier) => ({ tier, pace: 1000, worn_ms: 0, life_ms: 12 * HOUR, tools: 0, tool_gold: 0 });
+        e.trade_jobs.work = { tool: { life_ms: 12 * HOUR, price: gold }, trades: { cooking: own(1), smithing: own(1) },
+          benches: [{ trade: 'cooking', tier: 1, top: 5, pace_pm: 1000, level: 24, next: NEXT }, { trade: 'smithing', tier: 1, top: 5, pace_pm: 1000, level: 5, next: Object.assign({}, NEXT, { open: false }) }] };
+      };
+      const { ctx, page, s, up } = await open({ viewport, mutateEnv: town });
+      s.onCall = (name, b) => {
+        const tj = s.env.trade_jobs;
+        if (name === 'hr_bench_buy') { s.env.state.gold -= b.p_price; s.env.state.gold_v += 1; const x = tj.work.benches[0]; x.tier = b.p_tier; x.next = { tier: 3, opens: 41, price: 530000, pace_pm: 1100, open: false, goods: {} }; tj.recipes[1].quote = tj.recipes[0].quote; }
+      };
+      const card = () => page.evaluate((w) => { const c = document.querySelector(w + ' .hw-jobs-detail .hw-job'), seen = (q) => { const el = c && c.querySelector(q); return el && el.getClientRects().length ? el.textContent : ''; };
+        return { quote: seen('.hw-job-quote'), tool: seen('.hw-job-tool'), own: seen('.hw-bench-own'), next: seen('.hw-bench-next > span'), buy: seen('[data-hs-act="tjob-bench"]'), ask: seen('.hw-confirm-q'),
+          goods: Array.from(c ? c.querySelectorAll('.hw-bench-goods tr') : []).filter((e) => e.getClientRects().length).map((e) => Array.from(e.children).map((x) => x.textContent).join('|')).join(' / '),
+          off: (() => { const el = c && c.querySelector('[data-hs-act="tjob-bench-yes"]'); return el && el.disabled ? el.getAttribute('data-off-why') || 'no reason' : ''; })() }; }, W);
+      const phone = viewport.height < 540;   // a sheet shows a workstation only once its next tier can be bought
+      const say = (what) => fails.push('AW-WB ' + size + ' ' + what);
+      const pick = async (id) => { await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick'); await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000); };
+      if (!up || !(await openWin(page, 'g', 'skills-trade'))) say('the Work window did not open');
+      else if (!(await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-line[data-id="meal_b0"]'), W, 8000))) say('the list never came');
+      else {
+        await pick('meal_b2');
+        const shut = await card();
+        if (shut.quote !== 'Requires Sturdy Kitchen' || shut.own !== (phone ? '' : 'Rustic Kitchen') || shut.next !== 'Sturdy Kitchen Not enough materials' || shut.buy !== 'Buy for 150,000 gp') say('a job behind its workstation reads ' + JSON.stringify(shut));
+        /* the goods: Required, Owned over the bag and Storage, Missing; a good short holds Buy and says which, and the next envelope frees it */
+        const HEAD = 'Materials|Required|Owned|Missing / Iron Bars|45|45|0 / Oak Planks|45|300|0 / Silk Thread|120|';
+        await page.click(W + ' [data-hs-act="tjob-bench"]');
+        const lack = await card();
+        if (lack.goods !== HEAD + '100|20' || lack.off !== 'Needs 120 Silk Thread, have 100') say('a tier 20 Silk Thread short reads ' + JSON.stringify(lack));
+        s.env.bank.silk_thread = 80;
+        await pushEnvelope(page, s);
+        await wait(page, (w) => !document.querySelector(w + ' [data-hs-act="tjob-bench-yes"]').disabled, W, 8000);
+        const full = await card();
+        if (full.goods !== HEAD + '120|0' || full.off || full.next !== 'Sturdy Kitchen +5% speed') say('with every good held the tier reads ' + JSON.stringify(full));
+        await page.click(W + ' [data-hs-act="tjob-bench-no"]');
+        await page.waitForTimeout(300);
+        if (sent(s, 'hr_bench_buy').length) { say('Cancel bought the tier'); await ctx.close(); continue; }
+        /* Buy asks; Cancel sends nothing; the yes sends ONE purchase at the price read, and the tier and its job are the server's next read */
+        await page.click(W + ' [data-hs-act="tjob-bench"]');
+        const ask = (await card()).ask;
+        const inside = await page.evaluate((w) => { const b = document.querySelector(w).getBoundingClientRect(); return ['yes', 'no'].every((k) => { const el = document.querySelector(w + ' [data-hs-act="tjob-bench-' + k + '"]'); el.scrollIntoView({ block: 'nearest' }); const q = el.getBoundingClientRect(); return q.width > 0 && q.left >= b.left && q.right <= b.right && document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2) === el; }); }, W);
+        if (ask !== 'Buy the Sturdy Kitchen for 150,000 gp and these materials?' || !inside || sent(s, 'hr_bench_buy').length) say('Buy asked ' + JSON.stringify(ask) + ', its two buttons ' + (inside ? 'in reach' : 'out of reach') + ', and sent ' + sent(s, 'hr_bench_buy').length);
+        await page.click(W + ' [data-hs-act="tjob-bench-no"]');
+        await page.waitForTimeout(300);
+        if ((await card()).ask || sent(s, 'hr_bench_buy').length) say('Cancel left the question or bought it');
+        await page.click(W + ' [data-hs-act="tjob-bench"]');
+        await page.click(W + ' [data-hs-act="tjob-bench-yes"]');
+        await wait(page, (w) => document.querySelector(w + ' .hw-bench-own').textContent === 'Sturdy Kitchen', W, 8000);
+        const buy = sent(s, 'hr_bench_buy').map((c) => c.body), after = await card();
+        if (buy.length !== 1 || buy[0].p_trade !== 'cooking' || buy[0].p_tier !== 2 || buy[0].p_price !== 150000 || !buy[0].p_idem) say('the yes sent ' + JSON.stringify(buy));
+        if (after.own !== (phone ? '' : 'Sturdy Kitchen') || after.buy || after.ask || after.goods) say('a bought tier reads ' + JSON.stringify(after));
+        /* a worn tool: its price is in the quote, and Start sends exactly that */
+        await pick('meal_b0');
+        const worn = await card();
+        if (!/\b5,316\u00a0gp/.test(worn.quote) || worn.tool !== 'Kitchen Knife replaced at start for 5,316 gp') say('a worn tool reads ' + JSON.stringify(worn));
+        await wait(page, (w) => !document.querySelector(w + ' .hw-jobs-detail [data-hs-act="work-go"]').disabled, W, 8000);
+        await page.click(W + ' .hw-jobs-detail [data-hs-act="work-go"]');
+        await page.waitForTimeout(900);
+        const go = sent(s, 'hr_trade_job_start').map((c) => c.body);
+        if (go.length !== 1 || go[0].p_recipe !== 'meal_b0' || go[0].p_fee !== 5316) say('Start over a worn tool sent ' + JSON.stringify(go));
+        /* dark, the server sends no `work`: the fee as before, and neither line */
+        delete s.env.trade_jobs.work; s.env.trade_jobs.job = null; s.env.trade_jobs.recipes[0].quote = Object.assign({}, s.env.trade_jobs.recipes[0].quote, { fee: 452, work: undefined }); s.env.state = Object.assign({}, s.env.state, { gold: 1000, gold_v: 90 });
+        await reloadAndPlay(page); await openWin(page, 'g', 'skills-trade');
+        await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-line[data-id="meal_b0"]'), W, 8000); await pick('meal_b0');
+        const dark = await card();
+        if (dark.tool || dark.own || dark.buy || !/\b452\u00a0gp/.test(dark.quote)) say('with the workstations off the card reads ' + JSON.stringify(dark));
+      }
+      await ctx.close();
+    }
+
     if (runs('AW-17', 'AW-17b', 'AW-73')) { // AW-17 the skills are two windows and neither scrolls, on the phone too; the first-minute pointer
       /* A character that has killed nothing: Level XP 0 (the core rebuild: Level comes from kills only). */
       const fresh = (e) => { for (const k of Object.keys(e.skills)) if (['melee', 'defense', 'inner_flame', 'magic', 'ranged'].includes(k)) e.skills[k] = { xp: 0, level: 1 }; for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: 0 }); e.trade_jobs = tradeJobsFixture(e.now);
@@ -1000,7 +1089,16 @@ const MUTANTS = [
   ['AW-22 Stopped stands beside its job\'s result', 'src/shell/windows/work-jobs.js', '  if (last && last.id === sc.ended && ', '  if (false && '],
   ['AW-22 Job started outlives its job', 'src/shell/windows/work-jobs.js', ": [t('work.job_started')]).includes(sc.msg)", ": [null]).includes(sc.msg)"],
   /* AW-22 the Jobs list in the page */
-  ['AW-22 Start sends a count of its own', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)', 'startTradeJob(ctx.account, cs, r.id, r.quote.count + 1, r.quote.fee)'],
+  ['AW-22 Start sends a count of its own', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, startGold(r.quote))', 'startTradeJob(ctx.account, cs, r.id, r.quote.count + 1, startGold(r.quote))'],
+  ['AW-WB a worn tool is not in the price', 'src/session/job-quotes.js', '(q.work ? q.work.gold : q.fee)', '(q.fee)'],
+  ['AW-WB Start sends the fee alone', 'src/shell/windows/work-jobs.js', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, startGold(r.quote))', 'startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee)'],
+  ['AW-WB Buy asks nothing', 'src/shell/windows/work-bench.js', "if (action !== 'tjob-bench-yes' || !next || was !== askWords(trade, next)) {", "if (action === 'tjob-bench-no' || !next) {"],
+  ['AW-WB Cancel buys', 'src/shell/windows/work-bench.js', "if (action !== 'tjob-bench-yes' || ", "if (action === 'tjob-bench' || "],
+  ['AW-WB the goods are not read', 'src/session/job-quotes.js', 'goods: inputsOf(x.goods)', 'goods: {}'],
+  ['AW-WB a good short leaves the yes lit', 'src/shell/windows/work-bench.js', 'short || !!lack || ', 'short || '],
+  ['AW-WB the goods are counted in the bag alone', 'src/shell/windows/work-bench.js', 'goodsRows(next, heldOf(cs))', 'goodsRows(next, cs.read(\'inventory\') || {})'],
+  ['AW-WB the question leaves the goods out', 'src/shell/windows/work-bench.js', "? 'work.bench_ask_goods' :", "? 'work.bench_ask' :"],
+  ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price)', 'trade, next.tier, next.price - 1)'],
   ['AW-22 the window forgets the job just run', 'src/shell/windows/work-jobs.js', 'const again = ranRow(order, job, last, open);', 'const again = undefined;'],
   ['jobs: a job that cannot start is picked again (AW-J2)', 'src/shell/windows/work-jobs.js', 'last && last.recipe) && open(r));', 'last && last.recipe));'],
   ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],
@@ -1011,7 +1109,7 @@ const MUTANTS = [
   ['AW-22 a Start pressed over a typed count is not taken at its press', 'src/shell/windows/work.js', "    else if (action === 'work-go' && !el.disabled) holdTyped(ctx, el, sc);\n", ''],
   ['AW-22 a held Start is never sent', 'src/shell/windows/work-jobs.js', 'if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint();', 'repaint();'],
   ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', '  if (!r || !startable(r, v)) {', '  if (!r || !r.quote) {'],
-  ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) : ', ' : '],
+  ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, startGold(q)) : ', ' : '],
   ['jobs: a job names a hero out hunting (AW-J2c)', 'src/shell/job-words.js', 'o !== cs && !(huntOf(o) && !huntOf(o).ended)', 'o !== cs'],
   ['jobs: a job names the first holder, not the fullest (AW-J2c)', 'src/shell/job-words.js', 'b.qty - a.qty || a.slot - b.slot', 'a.slot - b.slot'],
   ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
@@ -1105,6 +1203,8 @@ const MUTANTS = [
   ['jobs: a quote\'s time names nothing (qa-mid-1211 a)', 'src/data/text/work.js', "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). Takes {hours}.',", "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). {hours}.',"],
   ['jobs: a short job\'s dot is a word that ends a line (qa-mid-1211 b)', 'src/shell/windows/work-jobs.js', '  return [short.head].concat(short.places.length ? [SEP_PART].concat(', "  return [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? [].concat("],
   /* QA pass 14 */
+  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use), ', 'stock: stockOf(b.stock), use: {}, '],
+  ['jobs: a bad rate is read', 'src/session/job-quotes.js', 'Number.isFinite(n) && n > 0 && n < 1e9', 'Number.isFinite(n)'],
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
   ['jobs: the Skills tab\'s next is its Level line only', 'src/shell/windows/work-jobs.js', '  if (!rows.length) return tradeUnlockLine(trade, level, xp);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level, xp);'],

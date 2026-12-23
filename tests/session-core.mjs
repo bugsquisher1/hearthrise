@@ -324,8 +324,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
   'src/session/hall-works-intents.js': { rule: 1 },
-  /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end, one askVia each on the one rule */
-  'src/session/trade-intents.js': { rule: 2 },
+  /* lane/k1-job-slice (1073-k1-job-slice.sql): a kit-trade job's start and its end, one askVia each on the one rule; and a workstation tier's buy (1502) */
+  'src/session/trade-intents.js': { rule: 3 },
   /* lane/a29-trade (1092-market-reserved.sql): an offer to a player and its decline, one askVia each on the one rule */
   'src/session/offer-intents.js': { rule: 2 },
   /* `own` for now: another lane is editing each of these files (Coordinator 2026-11-18); each moves onto the rule after it lands */
@@ -441,6 +441,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   /* lane/k1-job-slice (1073-k1-job-slice.sql): the job's start on the server's quote and its collect */
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
+  /* a workstation's next tier at the price the server named (1502-work-benches.sql) */
+  ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy', ['cooking', 2, 150000]],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
   ['src/session/offer-intents.js', 'sendOffer', 'hr_offer_send', [{ item: 'cooked_shrimp', qty: 1, askEach: 10, to: 'Marlow' }]],
   ['src/session/offer-intents.js', 'declineOffer', 'hr_offer_decline', ['11111111-1111-4111-8111-111111111111']],
@@ -720,6 +722,40 @@ async function rules(M) {
     lasting = Object.assign({}, lasting, { expires_at: Math.floor(Date.now() / 1000) - 1 });
     await auth.refresh();
     return tokens.held() === null || 'an expired token was held: ' + tokens.held();
+  });
+  /* NET-DOORS (hr-accrue cors.js, THE PAGE DOORS): the engine's answer names the copies pages may ask, and the page keeps to one of them; a copy
+     that is not there or loses an answer is left alone and the engine's own name asked; nothing named, every ask goes to hr-accrue. */
+  await t('NET-DOORS', async () => {
+    const asked = []; let named = '9-12'; let broken = null;
+    const fetch = async (url, init) => {
+      const name = /\/functions\/v1\/([a-z0-9-]+)\?forceFunctionRegion=us-west-2$/.exec(url)?.[1] || url; asked.push(name);
+      if (broken && name !== 'hr-accrue') { if (broken === 'cut') throw new Error('network'); return new Response('{"message":"Function not found"}', { status: broken }); }
+      return new Response(JSON.stringify({ ok: true, n: JSON.parse(init.body).n }), { status: 200, headers: named ? { 'x-hr-doors': named } : {} });
+    };
+    const link = () => S.createServerLink({ url: 'https://p', publishableKey: 'sb_publishable_test', token: () => 'jwt', fetch });
+    const a = link();
+    for (let n = 0; n < 12; n += 1) if (!(await a.accrue({ slot: 0, n })).ok) return 'an ask was not answered';
+    const mine = asked[1];
+    if (asked[0] !== 'hr-accrue' || !/^hr-accrue-s(9|10|11|12)$/.test(mine) || asked.slice(1).some((x) => x !== mine)) return 'the page did not keep to one of the named copies: ' + asked;
+    const drawn = new Set();
+    for (let i = 0; i < 60; i += 1) { const b = link(); asked.length = 0; await b.accrue({ slot: 0 }); await b.accrue({ slot: 0 }); drawn.add(asked[1]); }
+    if (drawn.size !== 4) return 'sixty pages were not dealt over the four copies: ' + [...drawn];
+    /* no such copy: nothing ran there, so the same ask is answered by the engine itself, and that copy is left alone */
+    broken = 404; asked.length = 0;
+    const back = await a.accrue({ slot: 0, n: 77 });
+    if (!(back.ok && back.body.n === 77) || asked.join() !== mine + ',hr-accrue') return 'a missing copy lost the ask: ' + JSON.stringify([back, asked]);
+    broken = null; asked.length = 0;
+    await a.accrue({ slot: 0 }); await a.accrue({ slot: 0 });
+    if (asked.includes(mine)) return 'the copy that was not there was asked again: ' + asked;
+    /* an answer lost there may have acted, so it is never sent twice by the link; the next ask goes to another door */
+    const c = link(); await c.accrue({ slot: 0 }); broken = 'cut'; asked.length = 0;
+    const lost = await c.accrue({ slot: 0 }); broken = null; const bad = asked[0];
+    if (lost.ok || lost.error !== 'network' || asked.length !== 1) return 'a lost answer was sent again: ' + asked;
+    asked.length = 0; await c.accrue({ slot: 0 }); await c.accrue({ slot: 0 });
+    if (asked[0] !== 'hr-accrue' || asked[1] === bad) return 'the copy that lost an answer was asked again at once: ' + asked;
+    named = ''; asked.length = 0;
+    for (let i = 0; i < 3; i += 1) await a.accrue({ slot: 0 });
+    return asked.slice(1).every((x) => x === 'hr-accrue') || 'doors taken back still hold the page: ' + asked;
   });
   /* RES-ONE (1183-presence-batch.sql; hunt-wire 2026-12-07: a hide, a return or a stamp fired four puts, one a hero, 34% of the API
      requests of a day): EVERY HERO'S RESIDUE OF A BURST IS ONE PUT. Three heroes of one account change their residue in one burst: one
@@ -3719,7 +3755,12 @@ const MUTANTS = [
   ["a short password goes to the auth server","src/net/auth.js","      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);\n      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp(","      if (password !== confirm) return fail(AUTH_COPY.mismatch);\n      try {\n        const { data, error } = await auth.signUp("],
   ["a sign-up the server signed in still says check your email (playtest 2026-12-01)","src/net/auth.js","if (!error && data && data.session) {","if (false) {"],
   ["the form does not say the rule","src/app/sign-in.js","\n    + '<p class=\"auth-lead\" id=\"auth-password-rule\">' + esc(AUTH_COPY.passwordRule) + '</p>',",","],
-  ['the engine runs in the players\' region', 'src/session/server.js', "post('/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, body)", "post('/functions/v1/hr-accrue', body)"],
+  ['the engine runs in the players\' region', 'src/session/server.js', '?forceFunctionRegion=${SUPABASE_CONFIG.functionRegion}`, body, false, heard)', '`, body, false, heard)'],
+  ['[NET-DOORS] a page never leaves the engine\'s own name', 'src/session/server.js', 'door = open.length ? open[Math.floor(pick * open.length)] : 0;', 'door = 0;'],
+  ['[NET-DOORS] a page draws another copy every answer', 'src/session/server.js', 'open[Math.floor(pick * open.length)]', 'open[Math.floor(Math.random() * open.length)]'],
+  ['[NET-DOORS] a copy that is not there is a refusal', 'src/session/server.js', 'return ans.status === 404 ? askAt(0, body) : ans;', 'return ans;'],
+  ['[NET-DOORS] a copy that lost an answer is asked again at once', 'src/session/server.js', 'shut.set(k, Date.now() + DOOR_SHUT_MS);', ''],
+  ['[NET-DOORS] doors taken back still hold the page', 'src/session/server.js', '    door = open.length ?', '    if (open.length) door = open.length ?'],
   ['the region is not the database\'s', 'src/net/supabase-bootstrap.js', "functionRegion: 'us-west-2',", "functionRegion: 'us-east-2',"],
   ['closed game ignored', 'src/session/server.js', "return status === CLOSED_STATUS && !!body", "return false && !!body"],
   ['a join sends no hello', 'src/session/character-session.js', "if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }", "if (st === 'SUBSCRIBED') { this._attempt = 0; return; }"],

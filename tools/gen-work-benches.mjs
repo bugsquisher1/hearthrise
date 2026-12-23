@@ -3,8 +3,8 @@
 // tools/gen-work-benches.mjs — GENERATE THE SERVER'S WORKBENCH TIERS AND TOOL TERMS (docs/design/redesign/09-crafting.md section 4.19).
 //
 // src/data/trades.js holds the rule (WORK_BENCHES: which trades have a bench, the hours of wage a tier costs, the Levels it spans, its
-// speed; WORK_TOOL: a tool's hours and its Shop price in hours of wage). This writes the server's copy, so no price is typed twice:
-//   hr_bench_tiers   one row a trade and tier: the trade Level its recipes open from, its gold, its work pace in permille. A tier no job
+// speed; src/data/bench-goods.js: what a tier takes besides gold; WORK_TOOL: a tool's hours and its Shop price in hours of wage). This writes the server's copy, so no price is typed twice:
+//   hr_bench_tiers   one row a trade and tier: the trade Level its recipes open from, its gold, its goods, its work pace in permille. A tier no job
 //                    recipe of the trade needs is not written, so it is never sold
 //   hr_work_tool     one row: a tool's life in work-ms and its Shop price in micro-hours of the top hero's wage
 //   hr_work_tool_price(L)   the gold of one tool for a company whose top hero is Level L
@@ -21,7 +21,8 @@
 //
 // REFUSES (throws, nothing written): a bench trade with no job recipe or none past its first tier; a first tier that costs gold; a tier
 // that costs no more than the one before it; a price past a safe integer; a pace that is not a whole permille; a tool with no life or price;
-// a made tool that lasts no longer than the Shop's; a trade that ships with no tool, or a tool no recipe makes.
+// a made tool that lasts no longer than the Shop's; a trade that ships with no tool, or a tool no recipe makes; a tier past the first with no
+// goods, a good that is no item, a bar or plank whose own job needs the tier it pays for or a later one, or goods for a tier that is never sold.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -30,7 +31,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1614-full-price-tools-benches-catalogue.generated.sql';
+export const OUT_NAME = '1675-bench-goods-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const TOOLS_OUT_NAME = '1522-work-tools-catalogue.generated.sql';
 const TOOLS_OUT = join(ROOT, 'supabase', 'migrations', TOOLS_OUT_NAME);
@@ -42,8 +43,8 @@ export const PIN_LEVELS = Object.freeze([1, 2, 40, 99, 150, 400, 4000]);
 async function load(root) {
   const q = sourceQuery(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + q);
-  const [data, core, wage] = await Promise.all([imp('src/data/trades.js'), imp('src/core/trades.js'), imp('src/data/wage.js')]);
-  return { benches: data.WORK_BENCHES, tool: data.WORK_TOOL, recipes: core.jobRecipes(), tierOf: core.benchTierOf, paceOf: core.benchPacePm, listPrice: wage.wageListPrice, wage: wage.wage,
+  const [data, core, wage, items, stock] = await Promise.all([imp('src/data/trades.js'), imp('src/core/trades.js'), imp('src/data/wage.js'), imp('src/data/items.js'), imp('src/data/bench-goods.js')]);
+  return { benches: { ...data.WORK_BENCHES, goods: stock.WORK_BENCH_GOODS }, tool: data.WORK_TOOL, recipes: core.jobRecipes(), tierOf: core.benchTierOf, isItem: (id) => Object.hasOwn(items.ITEMS, id), paceOf: core.benchPacePm, listPrice: wage.wageListPrice, wage: wage.wage,
     kinds: data.KINDS, toolItemOf: data.toolItemOf };
 }
 
@@ -66,8 +67,16 @@ export function rowsOf(d) {
       if (t > 1 && !(price > tiers[tiers.length - 1].price)) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' costs ' + price + ', no more than the tier before it');
       if (!Number.isSafeInteger(price)) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' costs ' + price + ', past a safe integer');
       if (!Number.isInteger(pace) || pace < 1000) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' works at ' + pace + ' permille');
-      tiers.push({ trade, name, tier: t, opens: 1 + (t - 1) * B.levelSpan, hoursPm, price, pace });
+      const goods = t === 1 ? {} : (B.goods[trade] || [])[t - 2] || {};
+      if (t > 1 && !Object.keys(goods).length) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' takes no goods');
+      for (const [id, n] of Object.entries(goods)) {
+        if (!d.isItem(id) || !Number.isSafeInteger(n) || n < 1) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' takes ' + n + ' ' + id);
+        const job = d.recipes.find((r) => r.face === id);
+        if (job && d.tierOf(job.R) >= t) throw new Error('gen-work-benches: ' + trade + ' tier ' + t + ' takes ' + id + ', which needs a tier ' + d.tierOf(job.R) + ' workstation itself');
+      }
+      tiers.push({ trade, name, tier: t, opens: 1 + (t - 1) * B.levelSpan, hoursPm, price, pace, goods: Object.fromEntries(Object.entries(goods).sort(([a], [b]) => (a < b ? -1 : 1))) });
     }
+    if ((B.goods[trade] || []).length !== top - 1) throw new Error('gen-work-benches: ' + trade + ' lists goods for ' + (B.goods[trade] || []).length + ' tiers and sells ' + (top - 1));
   }
   if (!tiers.length) throw new Error('gen-work-benches: no trade has a bench');
   const lifeMs = Math.round(tool.hours * HOUR_MS), priceUh = Math.round(tool.shopHours * UH);
@@ -76,18 +85,18 @@ export function rowsOf(d) {
 }
 
 export function buildSql(r) {
-  const digest = r.tiers.map((t) => [t.trade, t.tier, t.opens, t.price, t.pace].join(':')).join(',');
+  const digest = r.tiers.map((t) => [t.trade, t.tier, t.opens, t.price, t.pace, Object.entries(t.goods).map(([id, n]) => id + '=' + n).join('+')].join(':')).join(',');
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — WORKBENCH TIERS AND THE COMPANY'S TOOL  (GENERATED — DO NOT EDIT)
 --
---   Generated by tools/gen-work-benches.mjs from src/data/trades.js (WORK_BENCHES, WORK_TOOL), src/core/trades.js (jobRecipes) and
+--   Generated by tools/gen-work-benches.mjs from src/data/trades.js (WORK_BENCHES, WORK_TOOL), src/data/bench-goods.js, src/core/trades.js (jobRecipes) and
 --   src/data/wage.js. Any hand edit FAILS \`node tools/gen-work-benches.mjs --check\`.
 --
 -- WHAT (09-crafting.md section 4.19): the numbers the server sells a workbench and a tool from.
---   hr_bench_tiers        ${r.tiers.length} rows, rewritten whole: a trade's bench tier, the trade Level its recipes open from, its gold and its pace.
+--   hr_bench_tiers        ${r.tiers.length} rows, rewritten whole: a trade's bench tier, the trade Level its recipes open from, its gold, its goods and its pace.
 --   hr_work_tool          a tool's life in work-ms and its Shop price in micro-hours of wage.
 --   hr_work_tool_price(L) internal: ceil(price_uh x hr_wage(L) / 1,000,000).
--- READERS: 1502-work-benches.sql, dark until hr_flags 'work_benches' is lit.
+-- READERS: 1502-work-benches.sql and 1676-bench-goods.sql, dark until hr_flags 'work_benches' is lit.
 -- Idempotent: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none here. Catalogue tables, RLS on, no policy and no grant to any client role; the twin owner-only.
 -- REVERSIBLE: drop the function and both tables (after 1502's readers).
@@ -113,15 +122,16 @@ create table if not exists public.hr_work_tool (
   life_ms  bigint not null check (life_ms > 0),
   price_uh bigint not null check (price_uh > 0)
 );
+alter table public.hr_bench_tiers add column if not exists goods jsonb not null default '{}'::jsonb;
 alter table public.hr_bench_tiers enable row level security;
 alter table public.hr_work_tool enable row level security;
 revoke all on public.hr_bench_tiers, public.hr_work_tool from public, anon, authenticated, service_role;
-comment on table public.hr_bench_tiers is '${OUT_NAME}: each workbench tier, the trade Level it opens, its gold and its work pace (src/data/trades.js WORK_BENCHES).';
+comment on table public.hr_bench_tiers is '${OUT_NAME}: each workbench tier, the trade Level it opens, its gold, its goods and its work pace (src/data/trades.js WORK_BENCHES, src/data/bench-goods.js).';
 comment on table public.hr_work_tool is '${OUT_NAME}: a company tool''s life and Shop price (src/data/trades.js WORK_TOOL).';
 
 delete from public.hr_bench_tiers;
-insert into public.hr_bench_tiers (trade, tier, opens, hours_pm, price, pace_pm) values
-${r.tiers.map((t) => `  ('${t.trade}', ${t.tier}, ${t.opens}, ${t.hoursPm}, ${t.price}, ${t.pace})`).join(',\n')};
+insert into public.hr_bench_tiers (trade, tier, opens, hours_pm, price, pace_pm, goods) values
+${r.tiers.map((t) => `  ('${t.trade}', ${t.tier}, ${t.opens}, ${t.hoursPm}, ${t.price}, ${t.pace}, '${JSON.stringify(t.goods)}'::jsonb)`).join(',\n')};
 insert into public.hr_work_tool (id, life_ms, price_uh) values (true, ${r.lifeMs}, ${r.priceUh})
   on conflict (id) do update set life_ms = excluded.life_ms, price_uh = excluded.price_uh;
 
@@ -145,9 +155,11 @@ end $mig$;
 do $chk$
 declare v text; r record;
 begin
-  select string_agg(t.trade || ':' || t.tier || ':' || t.opens || ':' || t.price || ':' || t.pace_pm, ',' order by array_position(array[${[...new Set(r.tiers.map((t) => t.trade))].map((t) => "'" + t + "'").join(', ')}], t.trade), t.tier)
+  select string_agg(t.trade || ':' || t.tier || ':' || t.opens || ':' || t.price || ':' || t.pace_pm || ':' || coalesce((select string_agg(g.key || '=' || g.value, '+' order by g.key collate "C") from jsonb_each_text(t.goods) g), ''), ',' order by array_position(array[${[...new Set(r.tiers.map((t) => t.trade))].map((t) => "'" + t + "'").join(', ')}], t.trade), t.tier)
     into v from public.hr_bench_tiers t;
   if v is distinct from '${digest}' then raise exception 'VERIFY: the bench tiers read %', v; end if;
+  select string_agg(g.key, ', ') into v from public.hr_bench_tiers t, jsonb_each_text(t.goods) g where not exists (select 1 from public.hr_items i where i.item_id = g.key);
+  if v is not null then raise exception 'VERIFY: % is no item', v; end if;
   for r in select * from (values ${r.pins.map((p) => `(${p.L}, ${p.g}::bigint)`).join(', ')}) p(l, g) loop
     if public.hr_work_tool_price(r.l) is distinct from r.g then
       raise exception 'VERIFY: a tool at Level % costs %, src/data/wage.js says %', r.l, public.hr_work_tool_price(r.l), r.g; end if;
@@ -230,6 +242,10 @@ async function selftest() {
     'a pace of part of a permille': { ...d, paceOf: () => 1000.5 },
     'a tool that never wears': { ...d, tool: { hours: 0, shopHours: 0.1875 } },
     'a free tool': { ...d, tool: { hours: 12, shopHours: 0 } },
+    'a tier with no goods': { ...d, benches: { ...B, goods: { ...B.goods, runecutting: [{}, B.goods.runecutting[1]] } } },
+    'a good that is no item': { ...d, isItem: (id) => id !== 'crow_quill' && d.isItem(id) },
+    'a tier that waits on itself': { ...d, benches: { ...B, goods: { ...B.goods, smithing: [{ steel_bar: 1 }, ...B.goods.smithing.slice(1)] } } },
+    'goods for a tier never sold': { ...d, benches: { ...B, goods: { ...B.goods, runecutting: [...B.goods.runecutting, { iron_bar: 1 }] } } },
     'no bench at all': { ...d, benches: { ...B, trades: {} } },
   };
   let bad = 0;

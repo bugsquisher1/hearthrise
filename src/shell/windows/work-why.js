@@ -34,8 +34,8 @@ export const whyOpen = (cs, r) => ((doneOf(cs).n[jobWhyKey(r)] || 0) < JOBS_DONE
 /** The facts under the sentence, as lines. Pure over the session and the list. `perHour`: the goods a hunted hour burns, or null. */
 export function whyFacts(cs, r, rowsAll, perHour) {
   const out = [];
-  const q = r.quote;
-  if (q && q.ok && Number.isSafeInteger(q.made) && q.made > 0) out.push(q.fee > 0 ? t('work.why_cost', { cost: gold(Math.round((q.fee / q.made) * 100)) }) : t('work.why_cost_free'));
+  const q = r.quote;   // no cost line while the benches are lit: a job has no fee, and its tool's gold spreads over many jobs
+  if (q && q.ok && !q.work && Number.isSafeInteger(q.made) && q.made > 0) out.push(q.fee > 0 ? t('work.why_cost', { cost: gold(Math.round((q.fee / q.made) * 100)) }) : t('work.why_cost_free'));
   /* the store's price a use (hunt_settings.store) and the shop's bid (shop.bids): pricesOf, the HUD's own reader */
   const p = pricesOf(cs), ask = p.store(r.face), bid = p.bid(r.face);
   if (Number.isSafeInteger(ask) && ask > 0) out.push(t('work.why_shop', { price: gold(ask * 100) }));

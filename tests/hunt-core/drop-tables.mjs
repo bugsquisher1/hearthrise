@@ -120,6 +120,10 @@ const REFERENCE = Object.freeze({
   /* the farm ground (lane b-greenhaven-6): a solo Melee in the ladder kit at 8, the Thicket's second door */
   wickstead: { roles: ['tank'], full: false },
 });
+/* A LONE TANK IS THE RULER, NOT THE PLAYER (2026-12-22). The rows' chances were set on his kills on Balanced, so he measures on Balanced. His default stance
+   is Defensive now, which slows him by a seventh, and nobody hunts as one hero: at the floors of the Sewer, Thicket, Glade, Ford, Icehouse, Warrens and
+   Muster a four's pieces come at most 4% slower with the new defaults and up to 10% faster. The four-built grounds are judged on the four as it stands. */
+const onRuler = (ref) => (ref.roles.length === 1 ? { options: () => ({ stance: 'balanced' }) } : {});
 const GEAR_RUNS = Object.freeze(['meadowbrook_thicket', 'millrace_sewer', 'mosslight_glade', 'wickstead']);   // the fresh-hero grounds
 /* THE PARTY GROUNDS' SECOND GROUP (a party ground is measured for a party at the floor AND solo): the Sewer's party of
    four at its floor in the full set, and the Warrens' lone hero at the card's soloFrom. `today` is that group's own
@@ -562,7 +566,7 @@ async function plays(M, P, monsters, R, print, only, fresh = !only) {
     if (!ref) { R.ok(false, 'floor-hour: ' + gid + ' has no REFERENCE group' + (packCheck(M, gid, null) ? ' (its pack\'s checks.dropRef: { roles, full })' : '')); continue; }
     const floor = M.HUNTS[M.G.HUNT_GROUNDS[gid].hunt].band[0];
     const n = ref.roles.length;
-    const x = P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: ref.full, monsters });
+    const x = P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: ref.full, monsters, ...onRuler(ref) });
     const m = marginOf(x), T = x.totals, h = x.playedMs / H || 1;
     const row = { gid, floor, n, h, coin: T.coin / h / n, commons: T.commons / h / n, store: T.store / h / n, m, deaths: T.falls };
     rows.push(row);
@@ -570,8 +574,8 @@ async function plays(M, P, monsters, R, print, only, fresh = !only) {
     if (!STARTER.includes(gid)) R.ok(x.playedMs >= H && T.falls === 0, 'floor-hour: ' + gid + ' ended after ' + (x.playedMs / 60000).toFixed(0) + ' min at its floor, ' + T.falls + ' death(s) (' + T.ended.join(', ') + ')');
     /* the value and band rules read the kit the pin was measured in (REFERENCE valueFull), the floor hour the reference kit */
     const vFull = ref.valueFull === undefined ? ref.full : ref.valueFull;
-    const xv = vFull === ref.full ? x : P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: vFull, monsters });
-    const refKills = bossKillsOf(M, monsters, gid, xv, (secret) => P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: vFull, monsters, secret }));
+    const xv = vFull === ref.full ? x : P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: vFull, monsters, ...onRuler(ref) });
+    const refKills = bossKillsOf(M, monsters, gid, xv, (secret) => P.run(gid, Math.max(1, floor), ref.roles, { spanMs: H, fullSet: vFull, monsters, secret, ...onRuler(ref) }));
     row.bands = bandRules(M, P, monsters, R, gid, xv, n, TOTAL_TODAY[gid] ?? packCheck(M, gid, 'valueToday'), '', refKills, true, shared);
     if (ONE_HOLDER[gid]) row.holders = holderPaces(M, P, monsters, R, gid, Math.max(1, floor));
     /* A PARTY GROUND's second group (the Sewer's party at the floor, the Warrens' lone hero at soloFrom) holds the bands too. */

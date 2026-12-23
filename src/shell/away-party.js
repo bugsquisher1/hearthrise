@@ -19,6 +19,7 @@
 //                              whose bill is a real share of its coins (at least BILL_SHARE of them)
 //   tallyPaidOf(list, heroOf)  Tamsin's pay while the player was away, once for the party: the tasks she paid and the gold summed (each hero's
 //                              `tally` section's own pays, after its line's stamp)
+//   bossLineOf(list, heroOf)   the world boss's Event Points, where a line's hunt was in his room
 //   awayTalentOf(list, heroOf) ONE Talent line for the party: the heroes whose Spend as suggested placed the Levels they gained, and the
 //                              points still to spend (each hero's `talents` section: its points and spent)
 // ════════════════════════════════════════════════════════════════════════
@@ -36,6 +37,8 @@ import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
+import { bossHuntOf, EVENT_OVER } from '../session/world-boss-sections.js';
+import { worldBossOf } from '../session/world-boss.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { kindOf } from './bag-model.js';
 
@@ -165,7 +168,7 @@ function stateOf(a, cs) {
   return h.ended ? (typeof h.endReason === 'string' && h.endReason ? h.endReason : 'ended') : 'hunting';
 }
 /* The reasons a headline names in its own words; any other end reads as the hunt that ended. */
-const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown']);
+const SAID = Object.freeze(['hunting', 'stamina', 'hours', 'died', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'outgrown', EVENT_OVER]);
 /* ...and a training session's, which is no hunt (Tyler 2026-11-16; "Pellow ran out of gold for supplies" was said of a hero at the yard). */
 const YARD_SAID = Object.freeze(['hunting', 'hours', 'gold_out', 'target_level', 'gold_reserve']);
 
@@ -207,7 +210,7 @@ export function endedLineOf(list, heroOf) {
   const out = dead.length ? [t(states.includes('hunting') ? 'away.lead_died_rest' : 'away.lead_died_one', { name: names })] : [];
   /* beside a death, an end with no words of its own (the mates it sent home) adds nothing */
   hunts.forEach((a, i) => { if (states[i] !== null && states[i] !== 'hunting' && states[i] !== 'died' && !(dead.length && !SAID.includes(states[i]))) out.push(saidOf([a], states[i], heroOf)); });
-  return out.join(' ');
+  return Array.from(new Set(out)).join(' ');   // one event's end is said once, however many it sent home
 }
 
 /* GOLD THAT STOPPED A HERO AND IS STILL SHORT: the purse holds less than the yard's next hour (the server's fee), or over
@@ -277,6 +280,15 @@ export function nextOf(list, heroOf, idle = []) {
   /* the yard's price and the purse are the whole reason (Tyler's card: 1,500 gp an hour over 1,038) */
   if (trains(lead, cs) && rested(cs)) return { text: t('away.next_earn', { fee: gold(yardFeeOf(lead, cs)), gold: gold(goldOf(cs)) }), rest: false };
   return { text: ready + ' ' + t('away.next_sell'), rest: false };
+}
+
+/**
+ * THE WORLD BOSS'S POINTS, for a card that tells a hunt in his room (played 2026-12-23: 11 h 37 min against him read "All heroes together: −52,876 gp"
+ * and not a word of the points it paid): the account's points in his window and whether a reward waits, the server's section. '' with no such hunt. Pure.
+ */
+export function bossLineOf(list, heroOf) {
+  const cs = huntLines(list).map((a) => ({ a, cs: heroOf(a) })).filter((x) => bossHuntOf(x.cs, x.a.session)).map((x) => x.cs)[0], b = worldBossOf(cs);
+  return b ? t(b.due > 0 ? 'away.boss_ready' : 'away.boss_points', { n: whole(b.points) }) : '';
 }
 
 /**

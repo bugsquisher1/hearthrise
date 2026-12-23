@@ -6,7 +6,7 @@
 //
 // THE EVENT'S END IS NOBODY'S LEAVE (played 2026-12-23: every hunt he left behind read "Left the hunt"). The server ends such a hunt the way a
 // pressed Leave ends one (hr_hunt_leave_pending), so its reason is `left`; the section's `last.home` is written only by the event's own tick, never over a
-// Leave already pressed. Read here once, for every surface that names an end; the reason is no END_ORDER name, so no plan, resume or settle ever sees it. Pure: no figure is made up here.
+// Leave already pressed. A companion's end in the same seconds (`party_member_left`) brings home a hero the event was sending there. Read here once, for every surface that names an end; the reason is no END_ORDER name, so no plan, resume or settle ever sees it. Pure: no figure is made up here.
 // ════════════════════════════════════════════════════════════════════════
 
 /* The end the client reads where the event sent the hunt home (never sent to the server). */
@@ -23,6 +23,6 @@ export function bossHuntOf(cs, session) {
 
 /** Pure. @param {any} cs @param {string|null} session @param {string|null} why */
 export function endReasonOf(cs, session, why) {
-  const b = why === 'left' ? bossHuntOf(cs, session) : null;
+  const b = why === 'left' || why === 'party_member_left' ? bossHuntOf(cs, session) : null;
   return b && b.sentHome ? EVENT_OVER : why;
 }

@@ -104,7 +104,7 @@ async function checks(overrides) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   /* A hero in town, alone, with these events (`events`: the section, or undefined for none sent) and this quote. */
-  const open = async (events, view, level = null, boss = undefined, viewport = { width: 1440, height: 900 }) => {
+  const open = async (events, view, level = null, boss = undefined, viewport = { width: 1440, height: 900 }, more = null) => {
     const ctx = await browser.newContext({ viewport, timezoneId: 'UTC', locale: 'en-US' });
     const page = await ctx.newPage();
     page.setDefaultTimeout(6000);
@@ -116,6 +116,7 @@ async function checks(overrides) {
     if (level) env.level = { ...env.level, level };
     if (boss !== undefined) env.world_boss = boss;
     env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
+    if (more) Object.assign(env, more);
     const s = { env, version: 1, calls: [], view, t0: Date.now() };
     await stub(page, s);
     await signInAndPlay(page, 'http://127.0.0.1:' + port);
@@ -291,18 +292,28 @@ async function checks(overrides) {
       const list = document.querySelector('.hw-hunt-list'), name = document.querySelector('.hw-hd-name');
       return { facts: Object.fromEntries(Array.from(box.querySelectorAll('.hw-boss-rows > div'), (d) => [d.children[0].textContent, d.children[1].textContent])),
         marks: Array.from(box.querySelectorAll('.hw-boss-marks li'), (li) => Array.from(li.children, (e) => e.textContent).join('|')),
+        kind: say(box.querySelector('.hw-boss-kind')), tip: (box.querySelector('.hw-boss-rows > div[title]') || { title: '' }).title, why: say(box.querySelector('.hw-boss-why')), bar: say(box.querySelector('.hw-boss-bar')) !== null,
+        after: (() => { const p = box.querySelector('[data-hs-act="after"]'); return p && p.offsetParent !== null ? p.value + ' of ' + Array.from(p.options, (o) => o.textContent).join('|') : null; })(),
         marksShown: say(box.querySelector('.hw-boss-marks')) !== null, enter: say(box.querySelector('[data-hs-act="boss-enter"]')), claim: say(box.querySelector('[data-hs-act="boss-claim"]')),
         grounds: Array.from(list.querySelectorAll('.hw-hunt')).filter((li) => whole(li, list)).length, title: whole(name, name.closest('.hw-hd-page') || name.parentElement) };
     });
     {
-      const { ctx, page, errors } = await open([BOSS()], QUOTE({}), 20, POND(), { width: 1366, height: 768 });
+      const { ctx, page, errors, s } = await open([BOSS()], QUOTE({}), 20, POND(), { width: 1366, height: 768 },
+        { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'ore_b0', left: 1 }, now: null, last: null } });
       await page.click('[data-hs-open="hunts"]');
       await wait(page, () => document.querySelector('.hw-boss-rows > div'));
       await page.waitForTimeout(300);
       const r = await pond(page);
-      const facts = { Location: 'The Mill Pond', 'Required Level': '13', 'Ends In': '2d 12h', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None' };
+      const facts = { 'Required Level': '13', 'Ends In': '2d 12h', 'Boss Health': '54%', 'Event Points': '5,478', 'Gold and Loot': 'None', Supplies: 'Full price' };
       if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts)) fails.push('LW-POND his facts read ' + JSON.stringify(r && r.facts));
       if (r && (r.enter !== 'Enter' || r.claim !== 'Claim Rewards' || r.marks[0] !== "2,000 Points|+5% Damage, 7 days, Mossback's Claw (first time)|Ready")) fails.push('LW-POND his presses and rewards read ' + JSON.stringify(r));
+      if (r && (r.kind !== 'World Boss · The Mill Pond' || r.tip !== 'Earned each time Mossback falls. A stronger Mossback pays more.')) fails.push('LW-POND his place and what a point is read ' + JSON.stringify([r.kind, r.tip]));
+      /* "When the hunt ends", picked where he is entered (played 2026-12-23: only another ground's page had it, and the event's end runs it) */
+      if (r && r.after !== 'job of Repeat last job: Mine Copper Ore|Wait in town') fails.push('LW-AFTER the choice beside Enter reads ' + JSON.stringify(r.after));
+      await page.selectOption('.hw-boss [data-hs-act="after"]', { label: 'Wait in town' }).catch(() => fails.push('LW-AFTER the choice cannot be picked'));
+      await page.waitForTimeout(400);
+      const set = s.calls.filter((c) => c.name === 'hr_hunt_after_set').map((c) => c.body.p_choice);
+      if (set.join() !== 'wait') fails.push('LW-AFTER picking Wait in town sent ' + JSON.stringify(set));
       if (r && (r.grounds < 2 || !r.title)) fails.push('LW-POND at 1366x768 his panel leaves ' + r.grounds + ' whole ground(s) on the list, the picked ground\'s name ' + (r.title ? 'whole' : 'cut'));
       if (errors.length) fails.push('LW-POND console errors: ' + errors.join(' | ').slice(0, 300));
       await ctx.close();
@@ -322,8 +333,17 @@ async function checks(overrides) {
       /* his three weeks away: where and when, and no more, unless a reward still waits */
       const { ctx, page } = await open([], QUOTE({}), 20, POND({ live: false, starts: null, ends: null, due }), { width: 1366, height: 768 });
       await hunts(page);
-      const r = await pond(page), few = r && Object.keys(r.facts).join() === 'Location,Required Level,Starts In' && !r.marksShown && r.claim === null;
-      if (!r || r.enter !== null || (due ? few || r.claim !== 'Claim Rewards' || !r.marksShown : !few)) fails.push('LW-POND away with ' + due + ' reward(s) waiting his panel reads ' + JSON.stringify(r));
+      const r = await pond(page), few = r && Object.keys(r.facts).join() === 'Required Level,Starts In' && !r.marksShown && r.claim === null;
+      if (!r || r.enter !== null || r.after !== null || r.bar || (due ? Object.keys(r.facts).join() !== 'Required Level,Starts In,Event Points,Rewards Expire In' || r.claim !== 'Claim Rewards' || !r.marksShown : !few)) fails.push('LW-POND away with ' + due + ' reward(s) waiting his panel reads ' + JSON.stringify(r));
+      await ctx.close();
+    }
+    {
+      /* driven off with days left: he still falls and pays, so nothing here reads as over, and until when is said; a hero under his Level is told */
+      const { ctx, page } = await open([BOSS()], QUOTE({}), 12, POND({ pool: { size: 12000, left: 0, fell: true } }), { width: 1366, height: 768 });
+      await hunts(page);
+      const r = await pond(page), facts = { 'Required Level': '13', 'Boss Health': 'Defeated', 'Event Points': '5,478', 'Scoring Ends In': '2d 12h', 'Gold and Loot': 'None', Supplies: 'Full price' };
+      if (!r || JSON.stringify(r.facts) !== JSON.stringify(facts) || r.bar || r.enter !== 'Enter') fails.push('LW-POND after he is driven off his panel reads ' + JSON.stringify(r));
+      if (!r || !/ is below Level 13$/.test(String(r.why)) || r.after !== null) fails.push('LW-POND a Level 12 hero at his door reads ' + JSON.stringify(r && [r.why, r.after]));
       await ctx.close();
     }
     for (const late of [false, true]) {
@@ -433,7 +453,11 @@ const MUTANTS = [
   { name: 'an open page asks for his edge on every pass', file: 'src/session/world-boss.js', from: 'if (a.busy || now - a.at < Math.min(EDGE_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', to: '', want: /LW-POND he came/ },
   { name: 'the finished event keeps its rows for three weeks', file: 'src/shell/windows/world-boss-pane.js', from: 'const awayLong = (b, now) => !b.live', to: 'const awayLong = (b, now) => false && !b.live', want: /LW-POND away with 0/ },
   { name: 'the page prints any day\'s chances under +25%', file: 'src/shell/windows/hunt-detail.js', from: 'size, findMult: findsOn(ctx.character)[r.hunt] }', to: 'size }', want: /LW-GROUND the page prints/ },
-  { name: 'his panel says nothing of gold and loot', file: 'src/shell/windows/world-boss-pane.js', from: "    !away ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,\n", to: '', want: /LW-POND his facts/ },
+  { name: 'his panel says nothing of gold and loot', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'loot', l: t('boss.loot'), v: t('boss.loot_none') } : null,\n", to: '', want: /LW-POND his facts/ },
+  { name: 'the choice for after the hunt is off his panel', file: 'src/shell/windows/world-boss-pane.js', from: 'c = on ? afterChoices(cs) : null;', to: 'c = null;', want: /LW-AFTER the choice beside Enter/ },
+  { name: 'the event over, his health still stands there', file: 'src/shell/windows/world-boss-pane.js', from: 'left !== null && !away && !gone ?', to: 'left !== null && !away ?', want: /LW-POND away with 1/ },
+  { name: 'driven off, nothing says the points stay open', file: 'src/shell/windows/world-boss-pane.js', from: "    fell ? { id: 'until',", to: "    false ? { id: 'until',", want: /LW-POND after he is driven off/ },
+  { name: 'nothing says what his supplies cost', file: 'src/shell/windows/world-boss-pane.js', from: "    !away && !gone ? { id: 'supplies', l: t('boss.supplies'), v: t('boss.supplies_full') } : null,\n", to: '', want: /LW-POND his facts/ },
   { name: 'his facts stand one under another again', file: 'src/styles/windows.css', from: '.hw-boss-rows { display: flex; flex-wrap: wrap;', to: '.hw-boss-rows { display: grid;', want: /LW-POND at 1366x768/ },
   { name: 'on a phone his panel leaves the grounds no room', file: 'src/styles/windows.css', from: '.hw-hunts:not(.is-paged):has(> .hw-boss-host:not([hidden])) { display: block; overflow-y: auto; }', to: '', want: /LW-POND on a phone/ },
   { name: 'a fight keeps its fee\'s words when it costs no gold', file: 'src/shell/windows/boss-call-pane.js', from: 'callWords(free ? S.eachFree : S.each, call, one)', to: 'callWords(S.each, call, one)', want: /LW-PLAY/ },

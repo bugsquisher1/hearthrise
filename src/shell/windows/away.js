@@ -55,7 +55,7 @@ import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
-import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, rested } from '../away-party.js';
+import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, bossLineOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
 import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
 import { patchIronAway, ironAwayTitle } from './away-iron.js'; import { pressRareSquare } from '../rare-square.js';
@@ -304,7 +304,7 @@ renderAway.patch = function patchAway(body, ctx) {
     : finder ? withNeed(finder, best.id, itemName(best.id)) : itemName(best.id));
   /* who it is for ("Upgrade for Orla"), else who found it */
   text(find.querySelector('.haway-find-who'), best && best.use ? lootForWords(best.use) : best && best.a.facts.name ? best.a.facts.name : '');
-  const paid = tallyPaidOf(list, own), tallyEl = root.querySelector('.haway-tally');
+  const paid = [bossLineOf(list, own), tallyPaidOf(list, own)].filter(Boolean).join(' '), tallyEl = root.querySelector('.haway-tally');
   text(tallyEl, paid);
   prop(tallyEl, 'hidden', !paid);
   text(root.querySelector('.haway-next'), next ? next.text : '');

@@ -148,8 +148,6 @@ export function afterHuntOf(st, h, nowMs, spare, leads = true) {
   const idleMs = Math.max(0, nowMs - home);
   if (roomOfHunt(h.huntId)) return { kind: 'waited', idleMs, next: null };
   if (ground && ground.tower === true) return { kind: 'waited', idleMs, next: null };
-  /* the event sends its hunts home as a Leave, which starts no "When the hunt ends" choice: no tip names one */
-  if (h.endReason === EVENT_OVER) return { kind: 'waited', idleMs, next: null };
   if (trainedBy(h.huntId)) return { kind: 'waited', idleMs, next: TRAIN_NEXT[h.endReason] || null };
   if (h.endReason === 'gold_out' && typeof spare === 'string') return { kind: 'waited', idleMs, next: 'away.next_bar', item: spare };
   /* a purse that ran out over a reserve of 0 has no reserve to lower (QA pass 11 F6; withFloor) */

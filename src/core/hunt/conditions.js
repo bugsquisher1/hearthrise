@@ -390,7 +390,9 @@ export function placeBar(stored, role, allowed, level = 1) {
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e').map(named);
   const has = (lane) => list.some((s) => s && !slotProblem(s) && LANE_OF[s.action.type] === lane);
   const fresh = !list.some(keep);
-  if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
+  /* ...a default keeps its own move only: the job's list holds every weapon type's rows, and one another weapon plays is no slot here */
+  const own = (s) => keep(s) && (!allowed || s.action.type !== 'ability' || [true, s.action.id].includes(allowed(s.action.id)));
+  if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(own));
   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still

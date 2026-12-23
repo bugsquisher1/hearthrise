@@ -455,7 +455,7 @@ const cases = {
     const sword = M.hs.heroSetup({ weaponType: 'sword', options: {}, bar: [], partyRoles: [] });
     const acts = (h) => h.slots.filter((s) => s.slot.action.type === 'ability').map((s) => s.slot.action.id);
     if (tank.role !== 'tank' || !acts(tank).includes('challenge')) return 'sword and shield: role ' + tank.role + ', bar ' + acts(tank);
-    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('flame_strike') || !acts(sword).includes('power_strike')) return 'a sword alone (no Flame Strike: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
+    if (sword.role !== 'melee_dps' || acts(sword).includes('challenge') || acts(sword).includes('power_strike') || acts(sword).join() !== 'lunge,cross_cut') return 'a sword alone (its own Lunge and Cross Cut, no rune ability on a new bar: starter-bars ruling 10-29): role ' + sword.role + ', bar ' + acts(sword);
     return null;
   },
   /* DISCIPLINE LISTS LIVE IN DATA ONLY (roadmap p15, audit c03): the club is its own discipline (the axes' sweep,
@@ -555,7 +555,7 @@ const mutants = [
   { name: 'a sword and a shield play no tank', case: 'the-shield-makes-the-tank',
     edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ neutral: 'shield' });"]] },
   { name: 'a crossbow and a shield play the tank', case: 'the-shield-makes-the-tank',
-    edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield', ranged: 'shield' });"]] },
+    edits: [['src/data/hunt-roles.js', "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });", "export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield', crossbow: 'shield' });"]] },
   { name: 'a spellbook counts as a shield', case: 'the-shield-makes-the-tank',
     edits: [['src/data/shields.js', "export const isShield = (item) => !!item && item.slot === 'shield' && item.offhand === 'shield';", "export const isShield = (item) => !!item && item.slot === 'shield';"]] },
   { name: 'the worn set ignores the shield slot', case: 'the-shield-makes-the-tank',
@@ -568,9 +568,9 @@ const mutants = [
   { name: 'the club shares the axes\' list (audit c03)', case: 'the-club-is-its-own-discipline',
     edits: [['src/data/hunt-roles.js', "  club: key(['melee_dps'], 'club'),\n  hammer: key(['melee_dps'], 'club'),", "  club: key(['melee_dps'], 'dual_axe'),\n  hammer: key(['melee_dps'], 'dual_axe'),"]] },
   { name: 'the club bleeds', case: 'the-club-is-its-own-discipline',
-    edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe', 'club'],"]] },
+    edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe', 'club'],"]] },
   { name: 'a stored bar keeps an ability its discipline does not hold', case: 'the-club-is-its-own-discipline',
-    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => allowed.includes(id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
   { name: 'a magic weapon ignores its discipline', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';", "  if (item.weaponType === 'magic') return 'wand';"]] },
 ];
 

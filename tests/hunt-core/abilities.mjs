@@ -44,9 +44,13 @@ const cases = {
     if (new Set(loose.map((id) => M.ITEMS[id].family)).size !== loose.length || !loose.every((id) => M.runes.runeTierOf(M.ITEMS[id]) === 1)) return 'an uncrafted family has more than its one old rune: ' + loose;
     const inactive = Object.values(M.AD.ABILITIES).filter((r) => !r.active).map((r) => r.id).sort();
     if (JSON.stringify(inactive) !== '[]') return 'held rows changed: ' + JSON.stringify(inactive);
+    /* NO WEAPON TYPES SHARE A MOVE (owner 2026-12-23: "No weapons should share skills"): each live row is one weapon type's own. The dark sample's
+       Brand and Reave (NECRO_STORM) name two, so they are given one each before they are lit. */
+    const shared = Object.values(M.AD.ABILITIES).filter((r) => r.disciplines.filter((d) => M.AD.DISCIPLINE_IDS.includes(d)).length !== 1).map((r) => r.id);
+    if (shared.length) return 'moves held by more than one weapon type, or none: ' + shared;
     /* THE TANK RUNES' RULES (board 2026-11-19 section 6): a party row heals or shields, a shape lands numbers or a status, a row is
        alone or party only. Each defect planted beside the real table must be refused, and each sound twin taken. */
-    const base = { n: 'Test', disciplines: ['shield'], lane: 'support', cdMs: 6000, mana: 6, ammo: 0, magicXpMult: 0, active: true, rune: null };
+    const base = { n: 'Test', type: 'primary', disciplines: ['shield'], lane: 'support', cdMs: 6000, mana: 6, ammo: 0, magicXpMult: 0, active: true, rune: null };
     const plant = (r) => M.AD.validate({ ...M.AD.ABILITIES, [r.id]: { ...base, ...r } }).filter((m) => m.startsWith(r.id + ':'));
     for (const [r, want] of [
       [{ id: 'zz_hollow_party', target: 'party', radius: 8 }, 'neither heal nor shield'],
@@ -700,25 +704,30 @@ const cases = {
      the three), it heals its own caster on the heal lane with mana and no rune, it needs missing HP (at full health it
      never casts, so it never pays Magic XP for nothing), and it pays Magic at the physical builds' quarter. */
   'mend-heals-only-the-hurt': (M) => {
-    const mend = M.AD.ABILITIES.mend;
-    for (const w of ['sword', 'axe', 'ranged', 'wand', 'staff']) {
-      const setup = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [{ action: { type: 'ability', id: 'mend' }, conditions: [], join: 'and' }], partyRoles: [] });
-      if (!setup.slots.some((r) => r.slot.action.id === 'mend')) return 'a ' + w + ' hero cannot keep Mend on its bar';
+    /* MEND IS EACH WEAPON'S OWN RECOVERY (owner 2026-12-23: "no weapons share skills anymore"): a saved bar's Mend slot plays the move that took over
+       from it (abilities.js `takes`), and a wand or a staff, which has none, drops the slot. The stored slot keeps its conditions. */
+    const own = { shield: 'stand_fast', sword: 'reprisal', hammer: 'dig_in', axe: 'red_harvest', bow: 'bind_wounds', crossbow: 'take_cover', wand: null, staff: null };
+    for (const [w, id] of Object.entries(own)) {
+      const saved = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 40 }], join: 'and' };
+      const got = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [saved], partyRoles: [] }).slots.find((r) => r.slot.conditions.some((c) => c.metric === 'self_hp_pct' && c.value === 40));
+      if ((got ? got.slot.action.id : null) !== id) return 'a ' + w + ' hero\'s saved Mend slot plays ' + (got ? got.slot.action.id : 'nothing') + ', not ' + id;
+      if (saved.action.id !== 'mend') return 'the stored slot was rewritten to ' + saved.action.id;
     }
+    const row = M.AD.ABILITIES.stand_fast;
     const run = (hp) => {
-      const x = oneHero(M, { hp, maxHp: 100, mana: 100, maxMana: 100 }, { bar: ['mend'] }, [{ x: 13, y: 3, hp: 500, maxHp: 500 }]);
+      const x = oneHero(M, { hp, maxHp: 100, mana: 100, maxMana: 100 }, { bar: ['stand_fast'] }, [{ x: 13, y: 3, hp: 500, maxHp: 500 }]);
       x.sc.rng = rngOf(M, 4);
       M.abilities.castAbilities(x.inst, x.sc);
-      return { x, cast: x.sc.events.find((e) => e.type === 'cast' && e.ability === 'mend') || null, heal: x.sc.events.find((e) => e.type === 'heal') || null };
+      return { x, cast: x.sc.events.find((e) => e.type === 'cast' && e.ability === 'stand_fast') || null, heal: x.sc.events.find((e) => e.type === 'heal') || null };
     };
     const full = run(100);
-    if (full.cast) return 'Mend cast at full health: ' + JSON.stringify(full.cast);
+    if (full.cast) return 'Stand Fast cast at full health: ' + JSON.stringify(full.cast);
     const hurt = run(40);
-    if (!hurt.cast || hurt.cast.mana !== mend.mana || hurt.cast.magicXpMult !== mend.magicXpMult || hurt.cast.supply) return 'a hurt hero did not cast Mend at its mana and no rune: ' + JSON.stringify(hurt.cast);
-    /* 11% of its own max HP (Tyler 2026-11-21, 32-4): 11 of 100 */
-    if (!hurt.heal || hurt.heal.u !== 1 || hurt.heal.t !== 1 || hurt.heal.amount !== Math.floor((100 * mend.healHpPm) / 1000) || hurt.x.h.hp !== 40 + hurt.heal.amount) return 'Mend did not heal its caster 11% of its max HP: ' + JSON.stringify(hurt.heal);
-    if (hurt.x.h.shield) return 'Mend left a shield (' + hurt.x.h.shield + ') instead of healing';
-    return mend.lane === 'heal' && mend.universal === true ? null : 'Mend is not a universal heal-lane row';
+    if (!hurt.cast || hurt.cast.mana !== row.mana || hurt.cast.magicXpMult !== row.magicXpMult || hurt.cast.supply) return 'a hurt hero did not cast Stand Fast at its mana and no rune: ' + JSON.stringify(hurt.cast);
+    /* its share of the caster's own max HP: 8 of 100 */
+    if (!hurt.heal || hurt.heal.u !== 1 || hurt.heal.t !== 1 || hurt.heal.amount !== Math.floor((100 * row.healHpPm) / 1000) || hurt.x.h.hp !== 40 + hurt.heal.amount) return 'Stand Fast did not heal its caster ' + row.healHpPm / 10 + '% of its max HP: ' + JSON.stringify(hurt.heal);
+    if (hurt.x.h.shield) return 'Stand Fast left a shield (' + hurt.x.h.shield + ') instead of healing';
+    return Object.values(M.AD.ABILITIES).some((r) => r.universal) ? 'an ability is every weapon\'s again' : null;
   },
   /* GREEN SICKNESS'S MARK (roadmap p22; Bible §17: a fixed, non-stacking ~10% vulnerability): every monster its area hits
      takes `takenPm` more from every blow while the mark lasts; a second cast refreshes the one stack; it wears off. */
@@ -921,9 +930,9 @@ const cases = {
       M.abilities.castAbilities(x.inst, x.sc);
       return x;
     };
-    const hurt = run(40, ['power_strike', 'mend']);
-    if (JSON.stringify(casts(hurt.sc)) !== '["mend"]' || !(hurt.h.hp > 40)) return 'a hurt hero between pulls cast ' + JSON.stringify(casts(hurt.sc)) + ' (HP ' + hurt.h.hp + ')';
-    const full = run(100, ['mend', 'arcane_barrier']);
+    const hurt = run(40, ['power_strike', 'stand_fast']);
+    if (JSON.stringify(casts(hurt.sc)) !== '["stand_fast"]' || !(hurt.h.hp > 40)) return 'a hurt hero between pulls cast ' + JSON.stringify(casts(hurt.sc)) + ' (HP ' + hurt.h.hp + ')';
+    const full = run(100, ['stand_fast', 'arcane_barrier']);
     if (casts(full.sc).length) return 'a full-health hero cast ' + JSON.stringify(casts(full.sc)) + ' between pulls';
     const shell = run(70, ['arcane_barrier']);
     if (JSON.stringify(casts(shell.sc)) !== '["arcane_barrier"]' || shell.h.shield !== M.AD.ABILITIES.arcane_barrier.base) return 'a hurt hero between pulls raised no shell: ' + JSON.stringify(casts(shell.sc));
@@ -1143,7 +1152,7 @@ const cases = {
     for (const [id, type, effect, unlock] of rows) if (!has(f(id), type, effect, unlock)) return id + ' reads ' + JSON.stringify(f(id));
     if (f('power_strike').unlock !== null) return 'a row with no unlock reads one: ' + f('power_strike').unlock;
     /* a status with no slow and no mark still says how long it lasts, and Sickness what it does */
-    if (!f('rend').effect.includes('Causes bleed for 6 s') || !f('green_sickness').effect.includes('Causes sickness for 6 s, 7% more damage taken')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
+    if (!f('rend').effect.some((w) => w.startsWith('Causes bleed for 6 s')) || !f('green_sickness').effect.includes('Causes sickness for 6 s, 7% more damage taken')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
     /* a Mark says what the hunt lands (amount.js heldMorePct: its 200 permille held to one tier), never its row's 20% */
     if (!f('hunters_mark').effect.includes('Target takes 7% more damage for 8 s')) return 'Hunter\'s Mark reads ' + JSON.stringify(f('hunters_mark').effect);
     /* a shot spell's cost line says what each cast shoots (Raking Shot looses two of the bar's ammo), a plain one only mana */
@@ -1183,18 +1192,20 @@ const cases = {
       ['my target is winding up', 'Target winding up']];
     return JSON.stringify(words) === JSON.stringify(wantWords) ? null : 'the Roads\' tests read ' + JSON.stringify(words);
   },
-  /* TURNING CUT ON EVERY MELEE WEAPON WITHOUT A SHIELD (Tyler 2026-11-16, from Andy: "Give it to all melee that doesn't have a shield on"):
-     every worn set that plays Melee damage keeps the slot (a sword alone, two axes, a club or hammer, bare hands) and every other one drops it
-     (hunt-spawn heroSetup, the key's discipline list), the tank's sword and shield first. A club at Melee 10, its unlock, casts it on its
-     starting rule and strikes all three monsters beside it, each for its share of the club's own blow; at Melee 9 it waits; the tank's set
-     never casts it. The card and a struck slot name every weapon that casts a move (not its first discipline's alone). */
-  'turning-cut-every-shieldless-melee': (M) => {
+  /* TURNING BLOW IS THE HAMMER'S (owner 2026-12-23: "No weapons should share skills"; every melee weapon without a shield before): only a club or
+     hammer keeps the slot, and a sword's or the axes' saved one plays the ring that took over from it (abilities.js `takes`). At its unlock it
+     strikes all three monsters beside the hero, each for its share of the hero's own blow; under it, it waits. The card and a struck slot name
+     the one weapon that casts it. */
+  'turning-blow-is-the-hammers': (M) => {
     const tc = M.AD.ABILITIES.turning_cut;
     const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: M.AD.suggestedTrigger(tc), join: 'and' };
     const setupOf = (key) => M.spawn.heroSetup({ weaponType: key, options: {}, bar: [slot], partyRoles: [] });
     for (const [key, row] of Object.entries(M.HR.ROLE_KEYS)) {
       const keeps = setupOf(key).slots.some((r) => r.slot.action.id === 'turning_cut');
-      if (keeps !== row.roles.includes('melee_dps')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
+      /* THE HAMMER'S OWN since 2026-12-23 (owner: "No weapons should share skills"): the sword's and the axes' saved slot plays the ring that took over */
+      if (keeps !== (row.discipline === 'club')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
+      const own = { sword: 'cross_cut', dual_axe: 'harrow' }[row.discipline];
+      if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Turning Blow does not play ' + own;
     }
     const fight = (key, lv) => {
       const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
@@ -1214,12 +1225,11 @@ const cases = {
     if (!M.shell) return null;
     const { factsOf, reasonOf } = M.shell.facts;
     const req = (id) => factsOf({ type: 'ability', id }).requires;
-    if (!req('turning_cut').includes('Melee weapon (no shield)') || /sword/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
-    /* (Power Strike is every melee weapon's but the two axes', Tyler 32-3: the card names the weapons that cast it) */
-    if (/axe/i.test(req('power_strike')) || !/sword/i.test(req('power_strike')) || !/hammer/i.test(req('power_strike'))) return 'Power Strike, every melee weapon\'s but the axes\', reads ' + JSON.stringify(req('power_strike'));
-    if (!/shield/i.test(req('flame_strike')) || !/sword/i.test(req('flame_strike'))) return 'Flame Strike, a shield\'s and a sword\'s, reads ' + JSON.stringify(req('flame_strike'));
+    /* each card names the one weapon type that casts it */
+    if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
+    for (const id of ['power_strike', 'flame_strike']) if (!/shield/i.test(req(id)) || /axe|hammer/i.test(req(id))) return id + ', a sword and shield\'s, reads ' + JSON.stringify(req(id));
     const struck = reasonOf({ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and', usable: false }, { discipline: 'shield', role: 'tank', slots: [], store: [], supplySource: 'store', onEmpty: 'switch' }, [], null, null, null, null);
-    return struck && struck.code === 'weapon' && struck.text.includes('Melee weapon (no shield)') ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
+    return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
   },
   /* HERO AREA ABILITIES BY SHAPE (lane/b-area-engine; Tyler 2026-11-08 "our heros some more aoe spells"): a LINE from the hero
      through its best aim, a RING round the hero up to maxHits, a hitPm row hitting for a share of the hero's own largest blow,
@@ -1295,10 +1305,10 @@ const cases = {
 /* THE TEST AREA ROWS (hero-area-shapes): planted beside Circle of Renewal in a copy of the tree under test, never shipped. */
 const AREA_ROWS = [['src/data/abilities.js', "    healPm: 1600, base: 25, whenBelowPct: 80, minHurt: 2, radius: 8, magicXpMult: 1600, versions: [50, 60, 72, 86, 104] }),\n",
   "    healPm: 1600, base: 25, whenBelowPct: 80, minHurt: 2, radius: 8, magicXpMult: 1600, versions: [50, 60, 72, 86, 104] }),\n"
-  + "  ab({ id: 'zz_line', n: 'Test Line', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 10, target: 'line', len: 4, hitPm: 800 }),\n"
-  + "  ab({ id: 'zz_ring', n: 'Test Ring', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 2, hitPm: 600,\n"
+  + "  ab({ id: 'zz_line', n: 'Test Line', type: 'area', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 10, target: 'line', len: 4, hitPm: 800 }),\n"
+  + "  ab({ id: 'zz_ring', n: 'Test Ring', type: 'area', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 2, hitPm: 600,\n"
   + "    trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }, { metric: 'in_fight', op: 'eq', value: true }] }),\n"
-  + "  ab({ id: 'zz_tide', n: 'Test Tide', disciplines: ['restoration'], lane: 'heal', cdMs: 60000, mana: 160, target: 'party', healPm: 1000, base: 150, radius: 8,\n"
+  + "  ab({ id: 'zz_tide', n: 'Test Tide', type: 'emergency', disciplines: ['restoration'], lane: 'heal', cdMs: 60000, mana: 160, target: 'party', healPm: 1000, base: 150, radius: 8,\n"
   + "    trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_60' }, { metric: 'in_fight', op: 'eq', value: true }] }),\n"]];
 /** A copy of `root`'s src/core + src/data with `edits` applied, loaded as the suite loads a tree: { M, done() }. */
 async function withRows(root, edits) {
@@ -1340,7 +1350,7 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true) interrupt(inst, m, sc, u, row.id);\n', '']] },
   { name: 'a Parried stack is lost at a settle cut (the viewed hunt and the closed one part)', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
     edits: [['src/core/hunt/status.js', "export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]),", "export const PERSISTED = Object.freeze({ unit: Object.freeze([]),"]] },
-  { name: 'Gash cuts one monster', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "  ab({ id: 'gash', n: 'Gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'ring',", "  ab({ id: 'gash', n: 'Gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'enemy',"]] },
+  { name: 'Gash cuts one monster', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'ring',", "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'enemy',"]] },
   { name: 'a healer spell trains Magic at another rate', case: 'a-mage-and-a-healer-train-alike',
     edits: [['src/data/abilities.js', 'healPm: 3170, base: 50, whenBelowPct: 70, magicXpMult: 1600,', 'healPm: 3170, base: 50, whenBelowPct: 70, magicXpMult: 1200,']] },
   { name: "a healer's basic trains Magic at another rate", case: 'a-mage-and-a-healer-train-alike',
@@ -1446,15 +1456,15 @@ const mutants = [
   { name: '[rune supply] the bar takes any onEmpty', case: 'only-ticked-runes-then-on-empty',
     edits: [['src/core/hunt/conditions.js', "  if (a.onEmpty !== undefined && a.onEmpty !== sup.onEmpty) return { error: 'bad_on_empty' };\n", '']] },
   { name: '[spell-content] Mend casts at full health', case: 'mend-heals-only-the-hurt',
-    edits: [['src/core/hunt/abilities.js', "    case 'self': return pct(hero) < 100 ||",
-      "    case 'self': return heals(row) || pct(hero) < 100 ||"]] },
+    edits: [['src/core/hunt/abilities.js', "    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
+      "    case 'self': return heals(row) || pct(hero) < 100 ? hero : null;"]] },
   /* the shield it plants is Mend's own amount (lane/c-hollow-proofs 2026-11-20, re-aimed by lane/c-spell-rule): dropping the heal line alone sent Mend
      down the shield path with no shield share on its row, makeEvent refused the empty amount and the throw read as the catch, the case unrun */
   { name: '[spell-content] Mend shields instead of healing', case: 'mend-heals-only-the-hurt',
     edits: [['src/core/hunt/abilities.js', '      if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }\n',
       "      if (heals(row)) { u.shield = amount().heal; u.shieldBy = u.id; sc.emit(makeEvent('shield', sc.atMs, { u: u.id, t: u.id, amount: u.shield })); break; }\n"]] },
-  { name: '[spell-content] Mend is kept off a physical bar', case: 'mend-heals-only-the-hurt',
-    edits: [['src/data/abilities.js', 'disciplines: DISCIPLINE_IDS, universal: true,', "disciplines: ['destruction', 'restoration'], universal: true,"]] },
+  { name: 'a saved Mend slot plays nothing (each weapon\'s own recovery)', case: 'mend-heals-only-the-hurt',
+    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) === id, o.level);']] },
   { name: '[spell-content] the sickness mark adds nothing', case: 'sickness-marks-what-it-hits',
     edits: [['src/core/hunt/damage.js', ' ? target.markPm : 0) + takenPmOf(target, inst);', ' ? target.markPm : 0);']] },
   { name: '[spell-content] an area spell marks only its aim', case: 'sickness-marks-what-it-hits',
@@ -1528,7 +1538,7 @@ const mutants = [
   { name: '[words] an element reads its id (as ember)', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', '{ element: elementName(r.element) }', '{ element: r.element }']] },
   { name: '[words] the Water rune leaves out Spring Tide', case: 'a-rune-names-its-spells', also: ['src'],
-    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal and Spring Tide use', 'Greater Mend and Circle of Renewal use']] },
+    edits: [['src/data/item-descriptions.js', 'Greater Mend, Circle of Renewal, Clear Spring and Spring Tide use', 'Greater Mend, Circle of Renewal and Clear Spring use']] },
   { name: '[area-client] no unlock wording', case: 'configure-words', also: ['src'],
     edits: [['src/shell/action-facts.js', 'effect, unlock: unlockLine(r),', 'effect, unlock: null,']] },
   { name: '[area-client] a slot under its unlock reads ready', case: 'configure-words', also: ['src'],
@@ -1543,12 +1553,10 @@ const mutants = [
     edits: [['src/shell/bar-draft.js', "  return !conds || !conds.length || untouched ? startConditions(next) : conds;", '  return !conds || !conds.length ? startConditions(next) : conds;']] },
   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
     edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte');", '  const any = false;']] },
-  { name: '[turning cut] a sword alone\'s again (Tyler 2026-11-16: every melee weapon without a shield)', case: 'turning-cut-every-shieldless-melee',
-    edits: [['src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,"]] },
-  { name: '[turning cut] the tank\'s too', case: 'turning-cut-every-shieldless-melee',
-    edits: [['src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,"]] },
-  { name: '[turning cut] a move names its first discipline\'s weapons alone', case: 'turning-cut-every-shieldless-melee', also: ['src'],
-    edits: [['src/shell/action-facts.js', '  const ds = r.disciplines;\n', '  const ds = r.disciplines.slice(0, 1);\n']] },
+  { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
+  { name: '[turning cut] the tank\'s too', case: 'turning-blow-is-the-hammers',
+    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
   /* THE TANK RUNE SPELLS (board 2026-11-19 section 6) */
   { name: '[tank runes] a party row with no heal passes validate', case: 'rows-validate',
     edits: [['src/data/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r)) bad(", "if (false) bad("]] },
@@ -1583,7 +1591,7 @@ const mutants = [
   { name: '[tank runes] the slot fires alone (Tyler 2026-11-19: party only)', case: 'party-only-waits-alone',
     edits: [['src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '']] },
   { name: '[tank runes] Frost Slam is no longer party only', case: 'party-only-waits-alone',
-    edits: [['src/data/abilities.js', "n: 'Frost Slam', disciplines: ['shield'], party: true,", "n: 'Frost Slam', disciplines: ['shield'],"]] },
+    edits: [['src/data/abilities.js', "n: 'Frost Slam', type: 'control', disciplines: ['shield'], party: true,", "n: 'Frost Slam', type: 'control', disciplines: ['shield'],"]] },
   { name: '[tank runes] the bar never greys a party spell alone', case: 'tank-rune-words', also: ['src'],
     edits: [['src/shell/action-facts.js', "  return r && partyOnly(r, role) && alone === true ?", "  return false ?"]] },
   { name: '[tank runes] the card forgets Party only', case: 'tank-rune-words', also: ['src'],

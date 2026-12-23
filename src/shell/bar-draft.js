@@ -20,7 +20,7 @@ import { runeTierOf, versionLevel } from '../data/runes.js';
 import { ITEMS } from '../data/items.js';
 import { suggestedConditions, aimsAtMonsters } from '../core/hunt/conditions.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
-import { ABILITIES, abilitySkill } from '../data/abilities.js';
+import { ABILITIES, RETIRED_MOVES, abilitySkill, disciplineAbilities, moveName } from '../data/abilities.js';
 import { refusalWords } from './intent-words.js';
 import { skillName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
@@ -39,7 +39,8 @@ const HOST = new WeakMap();      // CharacterSession -> the host
 /** A move the worn weapon (`discipline`, the server's hunt_settings) can't use: the engine drops it (conditions.js heroSlots), so it never fires and spends nothing. */
 export function moveOffWeapon(discipline, abilityId) {
   const r = ABILITIES[abilityId];
-  return !!r && !!discipline && !r.universal && !r.disciplines.includes(discipline);
+  if (!r) return !!discipline && !!RETIRED_MOVES[abilityId];
+  return !!discipline && !r.universal && !r.disciplines.includes(discipline);
 }
 
 /** This character's bar edit state (created empty on first use). */
@@ -132,13 +133,22 @@ export function blankCondition() {
   return { metric: m.id, op: m.ops[0], value: startValue(m) };
 }
 
+/** The values a NAMED test offers (condition-metrics.js VALUE_IDS), or null for a number or a yes/no: every effect, and of the moves
+    only the worn weapon's own (`discipline`, the server's), since no other can be this hero's last one, with `now`, the one picked. */
+export function valueIds(m, discipline, now) {
+  const all = VALUE_IDS[m.value] || null;
+  if (m.value !== 'move' || !discipline) return all;
+  const own = disciplineAbilities(discipline).filter((id) => ABILITIES[id].active);
+  return now && !own.includes(now) && all.includes(now) ? [now, ...own] : own;
+}
+
 /** A condition re-pointed at another test: that test's first comparison, first subject and lowest value. A count starts at
     "at least 1" (any at all: "the pack has at least 1 monster casting at me"), never "fewer than 0", which never holds. */
-export function conditionFor(metric) {
+export function conditionFor(metric, discipline) {
   const m = METRIC.get(metric);
   if (!m) return null;
-  const any = m.value === 'count' && m.ops.includes('gte');
-  const c = { metric: m.id, op: any ? 'gte' : m.ops[0], value: VALUE_IDS[m.value] ? VALUE_IDS[m.value][0] : any ? Math.max(1, m.range[0]) : startValue(m) };
+  const any = m.value === 'count' && m.ops.includes('gte'), ids = valueIds(m, discipline);
+  const c = { metric: m.id, op: any ? 'gte' : m.ops[0], value: ids ? ids[0] : any ? Math.max(1, m.range[0]) : startValue(m) };
   if (m.subject) c.subject = Object.keys(m.subject)[0];
   return c;
 }
@@ -227,8 +237,7 @@ export function unitWords(m, value) {
 
 /** A NAMED VALUE's name (condition-metrics.js VALUE_IDS): an effect's status name, a move's ability name; the id itself for an unknown one. */
 export function valueName(m, id) {
-  const row = m && m.value === 'move' ? ABILITIES[id] : m && m.value === 'effect' ? STATUSES[id] : null;
-  return (row && (row.n || row.name)) || String(id);
+  return (m && m.value === 'move' ? moveName(id) : m && m.value === 'effect' && STATUSES[id] ? STATUSES[id].name : null) || String(id);
 }
 
 /* Whose effect, as the subject of a sentence (an effect test reads "my target lacks Burn", "I have Shielded"). */

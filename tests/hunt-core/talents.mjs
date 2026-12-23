@@ -60,7 +60,7 @@ const fight = (M, units, o) => inst2(M, world(M, units, Object.assign({ phase: '
 
 const cases = {
   'map-valid': (M) => {
-    const bad = M.TD.validate(M.TD.TALENT_NODES, { moves: Object.keys(M.AB.ABILITIES) });
+    const bad = M.TD.validate(M.TD.TALENT_NODES, { moves: M.CM.MOVE_IDS });
     if (bad.length) return 'the map: ' + bad.join('; ');
     /* the validator bites: a node touching nothing earlier, a vow with no cost, a step on a condition the engine never reads */
     const n = M.TD.TALENT_NODES;
@@ -130,18 +130,21 @@ const cases = {
     const T = M.T, TD = M.TD, RK = M.roleData.ROLE_KEYS;
     const countryOf = {};
     for (const [c, ms] of Object.entries(TD.COUNTRY_ROADS)) for (const m of ms) countryOf[m] = c;
+    /* a weapon's own move walks the road of the move it took over from (abilities.js `takes`: Lunge, Power Strike's), so roads are read by that name */
+    const roadOf = (m) => (TD.NODE_INDEX[m + '.x2'] ? m : M.AB.ABILITIES[m].takes || m);
     for (const d of M.AB.DISCIPLINE_IDS) {
       const key = Object.keys(RK).find((k) => RK[k].discipline === d);
       const role = RK[key].roles[0];
       const placed = M.spawn.heroSetup({ weaponType: key, options: role === 'healer' ? { role: 'healer' } : {}, bar: [], partyRoles: [] }).slots;
-      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id).filter((m) => TD.NODE_INDEX[m + '.x2']);
+      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => roadOf(a.id)).filter((m) => TD.NODE_INDEX[m + '.x2']);
       if (!bar.length) return 'CONTROL: ' + d + ' has no bar move with a road';
-      if (bar.join() !== T.barMovesOf(d).filter((m) => TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
+      if (bar.join() !== T.barMovesOf(d).map(roadOf).filter((m) => TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
       /* its own countries, read from the data: its discipline's, and the discipline of each weapon a shield turns into this one */
-      const mine = new Set([d, ...Object.keys(M.roleData.SHIELD_ARM).filter((w) => RK[M.roleData.SHIELD_ARM[w]] && RK[M.roleData.SHIELD_ARM[w]].discipline === d && RK[w]).map((w) => RK[w].discipline)]);
+      const mine = new Set([TD.countryOf(d), ...Object.keys(M.roleData.SHIELD_ARM).filter((w) => RK[M.roleData.SHIELD_ARM[w]] && RK[M.roleData.SHIELD_ARM[w]].discipline === d && RK[w]).map((w) => RK[w].discipline)]);
       const order = T.suggestedOrder(d, 'party').map(([id]) => id);
       const moveOf = (id) => (TD.NODE_INDEX[id] || {}).move;
-      const roads = [...new Set(order.map(moveOf))].filter((m) => typeof m === 'string' && countryOf[m] && countryOf[m] !== 'hearth');
+      /* (a road of a move this weapon never casts is only the way to its own: a crossbow passes Hunter's Mark's) */
+      const roads = [...new Set(order.map(moveOf))].filter((m) => typeof m === 'string' && countryOf[m] && countryOf[m] !== 'hearth' && M.AB.moveOf(d, m));
       /* the way to a road: the road its first stone leaves, up to that road's crossroads I */
       const way = new Set();
       for (const m of roads) {
@@ -263,10 +266,11 @@ const cases = {
     const outOf = (g, m) => (g.mods[m] || {}).outPm || 0;
     for (const L of [6, 60, 200]) {
       const g = T.grantsOf(ranks('mend', 3), 'sword', L);
-      if (outOf(g, 'mend') !== 30 || Object.keys(g.mods).join() !== 'mend' || g.ledger.some((x) => x.slice === 'ranks' && x.steps > 0)) return 'three ranks of Mend at Level ' + L + ' give ' + JSON.stringify(g.mods);
+      if (outOf(g, 'reprisal') !== 30 || Object.keys(g.mods).join() !== 'reprisal' || g.ledger.some((x) => x.slice === 'ranks' && x.steps > 0)) return 'three ranks of Mend at Level ' + L + ' give ' + JSON.stringify(g.mods);
     }
-    const base = outOf(T.grantsOf(road('power_strike', 'sword', 0), 'sword', 200), 'power_strike');
-    const more = (n) => outOf(T.grantsOf(road('power_strike', 'sword', n), 'sword', 200), 'power_strike') - base;
+    /* (ranks in Power Strike's road strengthen the sword's own Lunge, ranks in Mend's its Reprisal: a rank strengthens the move the weapon casts) */
+    const base = outOf(T.grantsOf(road('power_strike', 'sword', 0), 'sword', 200), 'lunge');
+    const more = (n) => outOf(T.grantsOf(road('power_strike', 'sword', n), 'sword', 200), 'lunge') - base;
     if (more(20) !== 10 || more(100) !== 50) return 'spare points in Power Strike past its five rank stones: ' + more(20) + ', ' + more(100);
     if (T.grantsOf(ranks('greater_mend', 3), 'sword', 60).mods.greater_mend) return 'ranks strengthened a move a sword never casts';
     /* the moves that land no number, each by its own row, as the hero casts it */
@@ -340,16 +344,19 @@ const cases = {
   'whole-map': (M) => {
     const TD = M.TD, T = M.T, AB = M.AB;
     const RETIRED = ['quarry_blow', 'undertow'];
-    for (const d of AB.DISCIPLINE_IDS) if (!TD.COUNTRY_ROADS[d] || !TD.COUNTRY_ROADS[d].length) return 'weapon ' + d + ' has no country';
+    /* the Staff's Counter took over from no move: its road comes with the new Talent tree (thread "Talents redesign", 2026-12-23) */
+    const NO_ROAD_YET = ['clear_spring'];
+    for (const d of AB.DISCIPLINE_IDS) if (!(TD.COUNTRY_ROADS[TD.countryOf(d)] || []).length) return 'weapon ' + d + ' has no country';
     for (const m of Object.keys(AB.ABILITIES)) {
-      const has = TD.TALENT_NODES.some((n) => n.move === m && n.kind === 'crossroads');
-      if (RETIRED.includes(m) ? has : !has) return 'move ' + m + (has ? ' is retired but has a road' : ' has no road');
+      const has = TD.TALENT_NODES.some((n) => AB.isMove(m, n.move) && n.kind === 'crossroads');
+      if (RETIRED.includes(m) || NO_ROAD_YET.includes(m) ? has : !has) return 'move ' + m + (has ? ' is retired or waits for the new tree, but has a road' : ' has no road');
     }
     for (const d of AB.DISCIPLINE_IDS) {
-      const vows = TD.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === d).length;
+      const vows = TD.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === TD.countryOf(d)).length;
       if (vows !== 4) return 'country ' + d + ' has ' + vows + ' vows of 4';
     }
-    for (const d of AB.DISCIPLINE_IDS) for (const m of AB.disciplineAbilities(d)) {
+    for (const d of AB.DISCIPLINE_IDS) for (const own of AB.disciplineAbilities(d)) {
+      const m = TD.NODE_INDEX[own + '.x2'] ? own : AB.ABILITIES[own].takes;
       if (RETIRED.includes(m) || !TD.NODE_INDEX[m + '.x2']) continue;
       if (!T.suggestedOrder(d, 'party').some(([id]) => id === m + '.x2')) return d + ' casts ' + m + ' but never walks its road';
     }
@@ -389,24 +396,26 @@ const cases = {
       cdMs: () => true, cdPm: () => true, mana: () => true, manaPm: () => true, manaOnCastPm: () => true,
     };
     for (const k of ['nearFallPm', 'notNearFallPm', 'frontPm', 'backPm', 'selfPm', 'othersPm', 'tankPm', 'tauntingPm', 'onWindupPm']) READS[k] = support;
+    /* a name written for a move is read by each weapon's own that took over from it (abilities.js movesNamed) */
+    const rowsOf = (name) => M.AB.movesNamed(name).map((m) => A[m]).filter(Boolean);
     const groups = { '*heal': (r) => M.AB.heals(r), '*spell': (r) => M.AB.abilitySkill(r) === 'magic' && r.mana > 0 };
     for (const n of M.TD.TALENT_NODES) {
       const lists = [...(n.options || []).map((o) => [o.id, o.effects]), ...(n.effects ? [[null, n.effects]] : [])];
       for (const [pick, fx] of lists) for (const e of fx) {
         const at = n.id + (pick ? ':' + pick : '') + ' ';
         if (e.kind === 'mod') {
-          const rows = groups[e.move] ? Object.values(A).filter(groups[e.move]) : [A[e.move]];
+          const rows = groups[e.move] ? Object.values(A).filter(groups[e.move]) : rowsOf(e.move);
           for (const f of Object.keys(e)) {
             if (f === 'kind' || f === 'move') continue;
             if (!READS[f]) return at + 'mod field ' + f + ' has no reader in this check';
             if (!rows.some((r) => r && READS[f](r, e[f]))) return at + e.move + ' never reads ' + f;
           }
         } else if (e.kind === 'react') {
-          if (e.of && !(A[e.of] && lands(A[e.of]) && !M.AB.heals(A[e.of]))) return at + 'reacts to ' + e.of + ', which lands no blow';
-          if ((e.do === 'cast' || e.do === 'reset') && e.move !== '*heal' && !A[e.move]) return at + e.do + ' names no move';
+          if (e.of && !rowsOf(e.of).some((r) => lands(r) && !M.AB.heals(r))) return at + 'reacts to ' + e.of + ', which lands no blow';
+          if ((e.do === 'cast' || e.do === 'reset') && e.move !== '*heal' && !rowsOf(e.move).length) return at + e.do + ' names no move';
         } else if (e.kind === 'step' || e.kind === 'heal_in') {
           const m = e.when && /^cast:([a-z_]+):/.exec(e.when);
-          if (m && !A[m[1]]) return at + 'a cast window on no move ' + m[1];
+          if (m && !rowsOf(m[1]).length) return at + 'a cast window on no move ' + m[1];
         }
       }
     }
@@ -570,7 +579,7 @@ const mutants = [
     edits: [[T, '  const mine = new Set([discipline, ...Object.keys(SHIELD_ARM)', '  const mine = new Set([discipline, ...[]']] },
   /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
   { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
-    edits: [[T, 'bar.includes(m) ? +late.includes(m) : 2);', 'bar.includes(m) ? 0 : 2);']] },
+    edits: [[T, 'bar.includes(mine) ? +late.includes(mine) : 2;', 'bar.includes(mine) ? 0 : 2;']] },
   /* lane/v0324-fix-gear (playtest 2026-12-18): a club's first points on Turning Blow, locked until Melee 5 */
   { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, '  const lead = r.find((m) => usable(m));', '  const lead = r[0];']] },
   { name: 'a road that leaves a locked one is walked first', case: 'road-open-first', edits: [[T, ' || usable(p.move, d + 1)); };', ' || true); };']] },
@@ -578,7 +587,7 @@ const mutants = [
     edits: [[T, ".filter((s) => !spare || ROUTE_LATE.includes(s.action.id) || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
   { name: 'the bar read is another weapon\'s', case: 'road-own-first',
     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
-  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
+  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => !!moveOf(discipline, m)));", ".flatMap(() => []);"]] },
   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
   { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', '  const hold = tauntHold(k);', '  const hold = CHALLENGE.holdMs;']] },
   { name: 'a conditional row always holds', case: 'engine-rows', edits: [[TR, '  for (const r of when) if (holds(inst, u, r.when)) (out || (out = rows.slice())).push(r);', '  for (const r of when) (out || (out = rows.slice())).push(r);']] },
@@ -586,17 +595,17 @@ const mutants = [
   { name: 'the member drops the build (the settle never grants it)', case: 'real-settle-both-paths', edits: [['src/core/member.js', "        ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),\n", '']] },
   { name: 'a hero whose build went keeps its rows', case: 'no-build-no-change', edits: [[TR, "    for (const k of TALENT_KEYS) if (u[k] !== undefined) delete u[k];\n", '']] },
   /* owner 2026-12-22: each rank strengthens its own move */
-  { name: 'a rank gives nothing', case: 'rank-bonus', edits: [[T, 'ranks[n.move] = (ranks[n.move] || 0) + by;', 'ranks[n.move] = 0;']] },
+  { name: 'a rank gives nothing', case: 'rank-bonus', edits: [[T, 'ranks[m] = (ranks[m] || 0) + by;', 'ranks[m] = 0;']] },
   { name: 'every rank past the stones gives the whole', case: 'rank-bonus', edits: [['src/data/talents.js', 'full: 5, pastPm: 50,', 'full: 5, pastPm: 999,']] },
   { name: 'a rank bonus ramps', case: 'rank-bonus', edits: [[T, 'o[f] = (o[f] || 0) + own1[f];', 'o[f] = (o[f] || 0) + Math.round(own1[f] * k);']] },
-  { name: 'a rank strengthens a move never cast', case: 'rank-bonus', edits: [[T, 'if (moves.has(n.move)) ranks[n.move]', 'if (true) ranks[n.move]']] },
+  { name: 'a rank strengthens a move never cast', case: 'rank-bonus', edits: [[T, 'const m = moveOf(discipline, n.move); if (m)', 'const m = n.move; if (m)']] },
   { name: 'the Challenge\'s ranks count nothing', case: 'rank-bonus', edits: [['src/data/power-ledger.js', 'rankStepsMax: 4,', 'rankStepsMax: 0,']] },
   /* owner 2026-12-23: every door another weapon's move once came through */
-  { name: 'the bar holds any weapon\'s move', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', "  const allowed = ['shield', 'sword', 'club', 'dual_axe', 'ranged', 'destruction', 'restoration'].flatMap((d) => disciplineAbilities(d));"]] },
-  { name: 'a borrow list handed to heroSetup reaches the bar', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', '  const allowed = disciplineAbilities(discipline).concat(o.borrowed || []);']] },
+  { name: 'the bar holds any weapon\'s move', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
+  { name: 'a borrow list handed to heroSetup reaches the bar', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) || (o.borrowed || []).includes(id), o.level);']] },
   { name: 'an option lends a move', case: 'own-moves-only', edits: [['src/data/talents.js', "[mod('rend', { statusMs: 3000 })]", "[{ kind: 'borrow', move: 'stagger' }]"]] },
   { name: 'a build casts every move', case: 'own-moves-only', edits: [[T, '.filter((id) => ABILITIES[id].disciplines.includes(discipline));', '.filter((id) => !!discipline);']] },
-  { name: 'the bar keeps a stored move of another weapon on the settle', case: 'own-moves-both-paths', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', "  const allowed = disciplineAbilities(discipline).concat('greater_mend');"]] },
+  { name: 'the bar keeps a stored move of another weapon on the settle', case: 'own-moves-both-paths', edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', "const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) || id === 'greater_mend', o.level);"]] },
   /* lane/arm-talents-temper: the standing rule as the engine plays it (the twin of hr_talent_standing), and its both paths */
   { name: 'the engine plays the window\'s build, not the rule\'s walk (C-2 lighting note)', case: 'standing-both-paths',
     edits: [[TR, '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);', '  const g = grantsOf(hero.talents, hero.discipline, level);']] },

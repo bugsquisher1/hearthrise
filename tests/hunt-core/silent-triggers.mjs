@@ -45,10 +45,10 @@ async function load(root) {
 }
 
 /* A hero's first discipline as the role the fixture fights in. */
-const ROLE = { shield: 'tank', sword: 'melee_dps', dual_axe: 'melee_dps', club: 'melee_dps', ranged: 'ranger', destruction: 'mage', restoration: 'healer' };
+const ROLE = { shield: 'tank', sword: 'melee_dps', dual_axe: 'melee_dps', club: 'melee_dps', ranged: 'ranger', crossbow: 'ranger', destruction: 'mage', restoration: 'healer' };
 const roleOf = (r) => (r.universal ? 'melee_dps' : ROLE[r.disciplines[0]]);
 /* Every rune family and a stack of arrows: a supply is never why a slot here isn't firing. */
-const BAG = Object.fromEntries(['chalked_fire_rune', 'chalked_ice_rune', 'chalked_earth_rune', 'chalked_water_rune', 'chalked_poison_rune', 'chalked_rupture_rune', 'iron_arrows']
+const BAG = Object.fromEntries(['chalked_fire_rune', 'chalked_ice_rune', 'chalked_earth_rune', 'chalked_water_rune', 'chalked_poison_rune', 'chalked_rupture_rune', 'iron_arrows', 'iron_bolts']
   .map((id) => [id, { loaded: 5000 }]));
 /* The slot as the bar reads it from the server (hunt-sections.js slotOf). */
 const slotOf = (id, conditions) => ({ empty: false, action: { type: 'ability', id }, conditions, join: 'and', ignore: [], usable: true });
@@ -63,7 +63,7 @@ function fight(M, role, slots, o) {
   if (x.duo) units.push(hero(M, 2, 10, 3, { role: 'melee_dps', hp, maxHp: 100, mana: 100, maxMana: 100 }));
   (x.mons || []).forEach(([mx, my], i) => units.push(mon(M, 10 + i, 0, mx, my, { target: x.idle ? null : (x.on || 1), hp: x.monHp ?? 900, maxHp: x.monHp ?? 900 })));
   const inst = instOf(M, world(M, units));
-  const row = { hs: supplySession(M, { bag: JSON.parse(JSON.stringify(BAG)) }), actionSet: 'hunt', range: 7, ammo: 'iron_arrows', slots: M.conditions.heroSlots(slots, null) };
+  const row = { hs: supplySession(M, { bag: JSON.parse(JSON.stringify(BAG)) }), actionSet: 'hunt', range: 7, ammo: x.bolts ? 'iron_bolts' : 'iron_arrows', slots: M.conditions.heroSlots(slots, null) };
   inst.heroes = { 1: row };
   const member = { unitId: 1, hs: row.hs, hero: { range: row.range, ammo: row.ammo } };
   return { inst, me, row, member, party: x.duo ? 2 : 1, test: () => M.L.slotTesterOf(inst.world, inst.grid, member, null) };
@@ -153,7 +153,7 @@ const cases = {
     for (const row of Object.values(M.AD.ABILITIES)) {
       const sl = suggested(M, row.id);
       for (const [name, o] of Object.entries(FIGHTS)) {
-        const f = fight(M, roleOf(row), [sl], o);
+        const f = fight(M, roleOf(row), [sl], { ...o, bolts: row.disciplines.includes('crossbow') });
         const words = M.F.aloneReason(sl, M.abilities.aloneIn(f.inst.world, f.me)) || M.W.waitReason(sl, f.party, f.test()) || M.F.holdingReason(sl, M.L.holdsPackOf(f.inst.world, 1));
         const fired = !!casts(M, f, 100)[row.id];
         if (fired && words) bad.push(row.id + ' in ' + name + ' fires and still says ' + JSON.stringify(words.text));

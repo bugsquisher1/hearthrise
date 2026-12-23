@@ -5,7 +5,7 @@
 // pieces (lane/talent-effects) that id is not always a move: a Mending tick names its status, a Draining Sickness heal its reaction,
 // a guard's share or an overkill its engine piece. One reader for every surface that writes the id as words (the combat log,
 // the analyzer's attacks, the hunt report's healing), in this order:
-//   a move              src/data/abilities.js `n`
+//   a move              src/data/abilities.js moveName (a move that is gone keeps its name: an old hunt's Mend)
 //   a monster's spell   src/data/monster-spells.js `n`; on a formula ground its role's (src/data/monster-roles.js roleSpellRow: `mf_brute`)
 //   a status            src/data/statuses.js `name` (a status is a row, and its name is the row's)
 //   an engine piece     src/data/text/fight.js piece_<id> (a blow the engine names itself: damage.js `bodyguard`, reactions.js `carry`)
@@ -33,7 +33,7 @@
 //                    Barrow-King's Mantle; gear-steps.js fixedTraitsOf, the server's hr_piece_fixed), so a screen names them through
 //                    this one door (tests/gear-steps.mjs GS-6), as it names a piece's (lane/d-tower-chests)
 // ════════════════════════════════════════════════════════════════════════
-import { ABILITIES } from '../data/abilities.js';
+import { moveName } from '../data/abilities.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { STATUSES } from '../data/statuses.js';
@@ -64,7 +64,8 @@ function reactName(id) {
 /** The name of hunt event source `id` (the header's order), or null when nothing names it. */
 export function nameOf(id) {
   if (typeof id !== 'string' || !id) return null;
-  if (Object.hasOwn(ABILITIES, id)) return ABILITIES[id].n;
+  const move = moveName(id);
+  if (move) return move;
   const spell = spellRow(id);
   if (spell) return spell.n;
   const derived = roleSpellRow(id);

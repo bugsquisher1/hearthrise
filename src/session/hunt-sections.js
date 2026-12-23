@@ -19,6 +19,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { roleForWeapon } from '../data/hunt-roles.js';
+import { moveOf } from '../data/abilities.js';
+import { METRICS } from '../data/condition-metrics.js';
 import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
@@ -159,6 +161,18 @@ function actionOf(a) {
     Array.isArray(a.own) ? { own: a.own.filter((id) => str(id)).slice(0, 8) } : {}, RUNE_ON_EMPTY.includes(a.onEmpty) ? { onEmpty: a.onEmpty } : {});
 }
 
+/* A MOVE'S NAME ON THE BAR, AS THE WORN WEAPON PLAYS IT (abilities.js `takes`, 2026-12-23: every weapon type has its own abilities). A bar
+   saved before a weapon's own move took over still names the old one: the engine casts the new one for it (conditions.js placeBar), so
+   every screen reads it here, once, and the stored bar is never rewritten. A name this weapon has nothing for stays as it is saved. */
+const MOVE_TESTS = new Set(METRICS.filter((m) => m.value === 'move').map((m) => m.id));
+const playedBy = (d, id) => (d && moveOf(d, id)) || id;
+function playedSlot(s, d) {
+  if (s.empty) return s;
+  if (s.action.type === 'ability') { s.action.id = playedBy(d, s.action.id); s.item = s.action.id; }
+  for (const c of s.conditions) if (MOVE_TESTS.has(c.metric)) c.value = playedBy(d, c.value);
+  return s;
+}
+
 /* One bar slot: the server's action + conditions (the wire shape the editor sends back,
    src/data/condition-metrics.js), plus its display fields (usable, why, mana, count). */
 function slotOf(s) {
@@ -234,7 +248,7 @@ export function settingsView(s) {
     gatherShare: int(s.gather_share), gatherInert: s.gather_inert === true,
     stopRules: list(s.stop_rules, (r) => (isObj(r) && Array.isArray(r.conditions) ? { conditions: list(r.conditions, conditionOf, 4), join: JOIN.test(String(r.join)) ? r.join : 'and', forMs: int(r.forMs) || 0 } : null), 3),
     grounds: list(s.grounds, (g) => str(g), 32),
-    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map(slotOf) : [],
+    slots: Array.isArray(s.slots) ? s.slots.slice(0, 20).map((x) => playedSlot(slotOf(x), str(s.discipline))) : [],
     /* The bar as the player SAVED it (hunt_settings.bar; empty for a new hero, whose shown bar is the start kit's). */
     storedBar: Array.isArray(s.bar) ? s.bar.slice(0, 20).filter(isObj) : [],
     /* THE STORE the slots may buy from, as the SERVER prices it (hr_hunt_basic_supplies via

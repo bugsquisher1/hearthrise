@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-23 by the Coordinator (applied on live 2026-12-23 ~14:52Z by the Coordinator from the PC on the owner's card (14:48:02Z); READ ONLY check: account_bank qty 1 beside ledger intent item_return:655844:lamplighters_wand). Was: STAGED, NOT APPLIED (claude/project-thread-tlf1nx, 2026-12-23): one lamplighters_wand into the Storage of the account Sell Spare Gear took it from on 2026-12-20 (ledger row 655844), and one journal row that names the sale. The owner's own yes, 2026-12-23. Once only, under the account's Storage lock; the 57 gold stays with the player; nothing happens on a database without that sale. No table, function, grant or price. 13-security-list.md S-268. ORDER: none, on its own at any time. EDGE: none. CLIENT: none."
+}

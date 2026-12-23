@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/town-iron/brush.js — WHAT THE TOWN WINDOWS PAINT WITH (?ui=iron: Farm, House, Havora).
+// src/shell/windows/town-iron/brush.js — WHAT THE TOWN WINDOWS PAINT WITH (?ui=iron: Farm, House, Havora, the Great Hearth).
 //
 // The props are the World's own, cut once a page from the sheets the town already loads (assets/world/atlas-*.png), and the few it doesn't
 // from assets/ui/iron/town/props.png (tools/make-town-props.mjs). A prop that didn't load draws nothing. The rest are brushes: a canvas at
@@ -27,17 +27,21 @@ const SPRITES = {
   crane: ['havora', 'havora_hand_crane'], oven: ['havora', 'havora_bread_oven'], plaque: ['havora', 'havora_weighhouse_plaque'], rope: ['havora', 'havora_rope_coil'],
   wh_staked: ['havora', 'havora_weighhouse_staked'], wh_footings: ['havora', 'havora_weighhouse_footings'], wh_framed: ['havora', 'havora_weighhouse_framed'],
   wh_walled: ['havora', 'havora_weighhouse_walled'], wh_finished: ['havora', 'havora_weighhouse_finished'],
-  greath: ['hearth', 'great_hearth'], hf_base: ['hearth', 'hearth_fire'], hf_cinnabar: ['hearth', 'hearth_fire_cinnabar'], hf_quicklime: ['hearth', 'hearth_fire_quicklime'], hf_borax: ['hearth', 'hearth_fire_borax'],
+  greath: ['hearth', 'great_hearth'], ghspark: ['hearth', 'hearth_burn_sparks'], hf_base: ['hearth', 'hearth_fire'], hf_cinnabar: ['hearth', 'hearth_fire_cinnabar'], hf_quicklime: ['hearth', 'hearth_fire_quicklime'], hf_borax: ['hearth', 'hearth_fire_borax'],
   hl_cinnabar: ['hearth', 'hearth_flare_cinnabar'], hl_quicklime: ['hearth', 'hearth_flare_quicklime'], hl_borax: ['hearth', 'hearth_flare_borax'],
+  vigilfire: ['morrow', 'mh_vigil_brazier'], watchfire: ['morrow', 'ox_watch_brazier'], bedrolls: ['morrow', 'mh_vigil_bedrolls'], shrine: ['morrow', 'ox_wayside_shrine'], vigilwood: ['morrow', 'mh_vigil_wood'],
+  harrycart: ['morrow', 'mh_harrys_cart'], orepile: ['morrow', 'ox_ore_basket_pile'], kegs: ['morrow', 'mh_kegs'], milestone: ['morrow', 'ox_mile_stone'],
   smoke: ['townlife', 'chimney_smoke'], arrowst: ['yard', 'ty_arrow_stand'], butt: ['yard', 'ty_archery_butt'], srack: ['yard', 'ty_sword_rack'],
 };
 for (const c of ['amber', 'honey', 'marsh', 'mosslight', 'verdigris']) { SPRITES['hf_' + c] = ['hearth', 'hearth_fire_' + c]; SPRITES['hl_' + c] = ['hearth', 'hearth_flare_' + c]; }
 for (const c of crops) for (let i = 0; i < 4; i++) SPRITES['c_' + c + '_' + i] = ['yard', 'crop_' + c + '_' + i];
-/** The sheets each window draws from. */
+/** The sheets each window draws from ('props': the drawings made for these windows). `camp`: the road to Morrow (./camp.js). */
 export const SHEETS = Object.freeze({
-  farm: Object.freeze(['common', 'homes', 'yard']),
-  house: Object.freeze(['common', 'cottage', 'homes', 'mill', 'havora', 'townlife', 'yard']),
-  havora: Object.freeze(['common', 'cottage', 'hearth', 'havora', 'townsfolk', 'heroes']),
+  farm: Object.freeze(['common', 'homes', 'yard', 'props']),
+  house: Object.freeze(['common', 'cottage', 'homes', 'mill', 'havora', 'townlife', 'yard', 'props']),
+  havora: Object.freeze(['common', 'cottage', 'hearth', 'havora', 'townsfolk', 'heroes', 'props']),
+  hearth: Object.freeze(['hearth']),
+  camp: Object.freeze(['common', 'morrow', 'factionwear', 'oxroad-floor']),
 });
 
 /** Every prop that has loaded, a canvas each: its frames side by side. */
@@ -79,7 +83,7 @@ function ask(set) {
 export function loadArt(doc, win) {
   DOC = doc;
   if (!doc || !doc.baseURI || !/^http/.test(doc.baseURI)) return Promise.resolve();
-  return Promise.all(SHEETS[win].concat('props').map(ask)).then(() => {});
+  return Promise.all(SHEETS[win].map(ask)).then(() => {});
 }
 
 /** The same numbers every time for one seed, so a scene never shimmers between two paints. */

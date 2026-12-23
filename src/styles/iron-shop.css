@@ -33,7 +33,7 @@
 /* ── THE SHELVES ── */
 :root[data-ui="iron"] .sp-left { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 :root[data-ui="iron"] .sp-cats { flex: none; margin-bottom: calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .sp:not([data-tab="buy"]) .sp-cats { display: none; }
+:root[data-ui="iron"] .sp:is([data-tab="sell"], [data-tab="services"]) .sp-cats { display: none; }
 :root[data-ui="iron"] .sp-case { flex: 1; min-height: 0; margin: var(--m-ap); overflow: hidden auto; background: url('../../assets/ui/iron/shop/back.png') 0 0 / calc(128 * var(--m-ap)) calc(64 * var(--m-ap)) local; box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
 :root[data-ui="iron"] .sp-head { display: flex; justify-content: space-between; align-items: center; height: calc(13 * var(--m-ap)); padding: 0 calc(5 * var(--m-ap)); background: linear-gradient(color-mix(in srgb, var(--k-void) 90%, transparent), color-mix(in srgb, var(--k-void) 35%, transparent)); font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .sp-head > span { font: 500 var(--t-micro)/1 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
@@ -64,7 +64,7 @@
 :root[data-ui="iron"] .sp-counter { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 :root[data-ui="iron"] .sp:is([data-tab="buy"], [data-tab="sell"]) .sp-counter { grid-row: 1 / -1; padding-top: 24px; }
 :root[data-ui="iron"] .sp-stage { position: relative; flex: none; width: calc(186 * var(--m-ap)); height: calc(104 * var(--m-ap)); background: url('../../assets/ui/iron/shop/stall-tall.png') 0 0 / calc(186 * var(--m-ap)) calc(104 * var(--m-ap)); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
-:root[data-ui="iron"] .sp:not([data-tab="buy"], [data-tab="sell"]) .sp-stage { display: none; }
+:root[data-ui="iron"] .sp[data-tab="services"] .sp-stage { display: none; }
 :root[data-ui="iron"] .sp-obj { position: absolute; left: 92px; bottom: 34px; width: 64px; height: 64px; transform: translateX(-50%); filter: drop-shadow(0 3px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
 :root[data-ui="iron"] .sp-obj .hh-icon { display: block; width: 64px; height: 64px; }
 :root[data-ui="iron"] :is(.sp-obj, .sp-lots, .sp-tslots, .sp-line) .hh-std::before { display: none; }
@@ -206,13 +206,45 @@
 :root[data-ui="iron"] .sp .sp-counter .sp-give { white-space: normal; }
 :root[data-ui="iron"] .sp-give > b { text-align: right; }
 
-/* ── THE WARDROBE: today's tab, under the same awning ── */
-:root[data-ui="iron"] .sp-wardrobe { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: column; min-height: 0; }
-:root[data-ui="iron"] .sp-wardrobe > .hw-pane { display: block; flex: 1; min-height: 0; overflow: hidden auto; }
-:root[data-ui="iron"] .sp:not([data-tab="wardrobe"]) .sp-wardrobe, :root[data-ui="iron"] .sp[data-tab="wardrobe"] :is(.sp-left, .sp-counter) { display: none; }
+/* ── THE WARDROBE: the looks full height on the shelves, the counter a fitting room (shop-iron/wardrobe.js) ── */
+:root[data-ui="iron"] .is-looks > .sp-ware { height: 134px; }
+:root[data-ui="iron"] .is-looks > .sp-ware .sp-bd { top: 112px; }
+:root[data-ui="iron"] .is-looks.is-priced > .sp-ware { height: 158px; }
+:root[data-ui="iron"] .is-looks .sp-pt { top: 137px; }
+:root[data-ui="iron"] .is-looks .sp-pt > .sp-tag::before { top: calc(-5 * var(--m-ap)); height: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-look .sp-ic { top: 4px; width: 112px; height: 108px; margin-left: -56px; overflow: hidden; }
+:root[data-ui="iron"] .sp-look .sp-ic canvas { width: 120px; height: 108px; margin-left: -4px; }
+:root[data-ui="iron"] .is-looks > .sp-look:hover::before { bottom: 22px; }
+:root[data-ui="iron"] .sp-look .sp-pad { left: 8px; top: 7px; }
+:root[data-ui="iron"] .sp-flag { position: absolute; right: 6px; top: 7px; padding: 2px 6px 1px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px var(--k-bronze-dd); font: 700 var(--t-micro)/1.05 var(--f-ui); white-space: nowrap; color: var(--k-btn-sel); }
+:root[data-ui="iron"] .sp-flag.is-on { box-shadow: 0 0 0 1px var(--k-void), inset 0 0 0 1px color-mix(in srgb, var(--k-gain) 45%, var(--k-void)); color: var(--k-gain); }
+:root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-stage { height: 316px; overflow: hidden; background: var(--k-void); }
+:root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-stage.is-priced { height: 298px; }
+:root[data-ui="iron"] .sp-room > canvas { display: block; }
+:root[data-ui="iron"] :is(.sp-me, .sp-back) { position: absolute; width: 256px; height: 256px; image-rendering: pixelated; }
+:root[data-ui="iron"] .sp-me { left: -24px; bottom: 6px; filter: drop-shadow(0 5px 0 color-mix(in srgb, var(--k-void) 35%, transparent)); }
+:root[data-ui="iron"] .sp-glass { position: absolute; left: 208px; top: 12px; bottom: 36px; width: 140px; overflow: hidden; }
+:root[data-ui="iron"] .sp-back { left: -58px; bottom: -8px; filter: brightness(.72) saturate(.85); }
+:root[data-ui="iron"] .sp-glass::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 22%, color-mix(in srgb, var(--k-value) 10%, transparent) 23% 34%, transparent 35% 40%, color-mix(in srgb, var(--k-value) 6%, transparent) 41% 45%, transparent 46%); }
+:root[data-ui="iron"] .sp .sp-turn { position: absolute; left: 6px; top: 6px; margin: 0; padding-inline: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-look-h { display: flex; align-items: baseline; justify-content: space-between; gap: calc(4 * var(--m-ap)); margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .sp-counter .ik-row.is-hint > b { text-decoration: underline dotted var(--k-bronze); text-underline-offset: 3px; cursor: help; }
+:root[data-ui="iron"] .sp-foot > .ik-row.is-short > span { color: var(--k-loss); }
+/* the wall goes on under the last whole shelf (window-fit.js ends the list on one) */
+:root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-left { position: relative; isolation: isolate; }
+:root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-left::before { content: ''; position: absolute; z-index: -1; inset: 48px var(--m-ap) var(--m-ap); background: url('../../assets/ui/iron/shop/back.png') 0 0 / calc(128 * var(--m-ap)) calc(64 * var(--m-ap)); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
 
 /* ── SHORT SCREENS (1366×768): the lower stall; TALL ONES: the taller rooms ── */
 @media (max-height: 899px) {
+  /* the fitting room under the awning, its two figures at three times their size, so every fact and press is seen without a scroll */
+  :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-counter { grid-row: 1 / -1; padding-top: 24px; }
+  :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-purse { display: none; }
+  :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-stage { height: 174px; }
+  :root[data-ui="iron"] .sp[data-tab="wardrobe"] .sp-stage.is-priced { height: 156px; }
+  :root[data-ui="iron"] :is(.sp-me, .sp-back) { width: 192px; height: 192px; }
+  :root[data-ui="iron"] .sp-me { left: 8px; bottom: 7px; }
+  :root[data-ui="iron"] .sp-back { left: -26px; bottom: -9px; }
+  :root[data-ui="iron"] .sp-look-h { margin: calc(2 * var(--m-ap)) 0 0; }
   :root[data-ui="iron"] .sp-stage { height: calc(80 * var(--m-ap)); background: url('../../assets/ui/iron/shop/stall.png') 0 0 / calc(186 * var(--m-ap)) calc(80 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-pan { padding-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-said:empty { min-height: 0; }

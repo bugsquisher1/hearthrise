@@ -66,6 +66,7 @@ import { GLOW } from './glow.js';
 import { DETAILS } from './details.js';
 import { STALL } from './stall.js';
 import { ESTATE } from './estate.js';
+import { ANNEX } from './annex.js';
 import { BENCH } from './bench.js';
 import { CHESTS } from './chests.js';
 import { MOUNTS } from './mounts.js';
@@ -171,6 +172,7 @@ const SURFACES = {
   details: DETAILS,
   stall: STALL,
   estate: ESTATE,
+  annex: ANNEX,
   bench: BENCH,
   chests: CHESTS,
   mounts: MOUNTS,

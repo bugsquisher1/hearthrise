@@ -203,11 +203,26 @@
 :root[data-ui="iron"] .ic-title-row > b.is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .ic-title-row > button { justify-self: end; }
 :root[data-ui="iron"] .ic-title-row > .is-cold { filter: grayscale(.8) brightness(.6); }
+/* the road to Morrow over both sides (../shell/windows/town-iron/camp.js) */
+:root[data-ui="iron"] .ic-road { position: relative; height: 160px; margin: var(--m-ap) var(--m-ap) calc(6 * var(--m-ap)); overflow: hidden; background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .ic-road canvas { display: block; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic-road .ti-live { position: absolute; pointer-events: none; }
+/* a short World: the road is lower, each side's Standing is in its panel, and the rewards it opens stand straight under it */
+:root[data-ui="iron"] .ic[data-form="short"] .ic-road { height: 112px; margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-side { padding-block: 0; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction > section { position: relative; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-side > b { align-self: start; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-side + .ik-row { position: absolute; right: calc(6 * var(--m-ap)); top: calc(13 * var(--m-ap)); gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ik-sec { display: none; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ic-press { gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ic-press > button { padding-inline: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ic-gap { height: var(--m-ap); }
 :root[data-ui="iron"] .ic-faction { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ic-gap); }
 :root[data-ui="iron"] .ic-side { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); margin-bottom: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-side > .ic-two > b { font: 700 var(--t-body)/1.2 var(--f-display); color: var(--k-title); }
 :root[data-ui="iron"] .ic-side > b { color: var(--k-value); }
-:root[data-ui="iron"] .ic-reward { align-items: center; }
+:root[data-ui="iron"] .ic-reward { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; column-gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-reward.is-sub > .hw-ico { filter: grayscale(.5) brightness(.7); }
 :root[data-ui="iron"] :is(.ic-death-head, .ic-death) { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr calc(55 * var(--m-ap)) calc(12 * var(--m-ap)); align-items: baseline; column-gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-death-head { padding: 0 calc(7 * var(--m-ap)) var(--m-ap); }
 :root[data-ui="iron"] :is(.ic-death-head, .ic-death) > :nth-child(4) { text-align: right; }

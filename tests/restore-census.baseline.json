@@ -877,6 +877,7 @@
   "hr_mode_board": "The Burning Tower's board (2027-04-30-tower-board.sql): each hero's best floor and when it was first reached, one row per hero per session mode. Player-scoped by user_id, but DERIVED: tower_progress (restore_only) is the record, and re-running the file's §3 backfill (raise-only) rebuilds every row from it. Lost and not rebuilt, nobody holds a place until each hero's next record.",
   "hr_mode_board_last": "The last climb's place on the Tower board (2027-04-30-tower-board.sql): its rank when it ended and the heroes it passed, one row per hero per mode, overwritten by the next climb. Player-scoped by user_id, no value: lost, one end card shows no Rank or Passed row.",
   "friend_link_codes": "A server-made code a player shares to bring a friend in. No value: a lost code is re-made on the next ask (a link already shared stops working).",
+  "account_contact": "A player's own picks of who may whisper to them and invite them (1682-contact-picks.sql). It carries no value: it gates only whether another player's whisper or invite is delivered. restore_only because a lost row lets back in people a player shut out.",
   "friend_link_redeemed": "A once-per-account marker for arriving by a friend's link. It carries no value: what it guards is a friendship, and a lost row lets a new account make one more.",
   "hr_hearth_fire_day": "A day's count toward the shared fire's cap per account. No value: the fire is everyone's weekend bonus, and a lost row only lets an account add to it again that day.",
   "hunt_watch": "A display mark, not progress: the numbers a hero's hunt showed at its last viewed ask, the away card's baseline (1060-watched-stamp.sql). Every number in it is a copy of the hero's own rows at that instant; nothing reads it but the card. Losing every row costs one return's card its server baseline (it judges from the page's own stamp, as before) and is rewritten by the next viewed ask.",
@@ -903,7 +904,9 @@
    "replay": 0
   },
   "account_contact": {
-   "class": "UNCLASSIFIED — decide and edit",
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "1682-contact-picks.sql, ships EMPTY. One row an account that ever picked who may whisper to it and who may invite it (everyone, friends, nobody). Written only by hr_contact_set, read by hr_contact_ok; no client grant. Lost, every pick reads everyone again and lets through people a player shut out: a player-authored safety setting, as chat_blocks is, so a restore must carry it. No value at stake.",
    "replay": 0
   },
   "account_crowns": {

@@ -238,7 +238,11 @@ export const HEAD_ART_AHEAD = Object.freeze([
   /* the Icehouse's five (lane 10a3fc2), staged with the ground */
   'ice_block', 'ice_cutter', 'sleet_sprite', 'frozen_pikeman', 'coldwell',
   /* the Ash Gardens' five (lane a34d18b, the Ash Carrier's f8d8980), staged with the ground */
-  'ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl', 'ash_carrier']);
+  'ash_briar', 'seed_spitter', 'ash_sower', 'sister_marl', 'ash_carrier',
+  /* Quickthorn Maze's five, re-poured (quickthorn-maze-2026-12-23.mjs), staged with the ground */
+  'lost_visitor', 'quickthorn', 'rosehip', 'topiary_bull', 'sir_yew',
+  /* the Greenfire Smelter's five, re-poured (greenfire-smelter-2026-12-23.mjs), staged with the ground */
+  'slagling', 'goblin_coaler', 'turncoat_smelter', 'crucible', 'the_old_furnace']);
 const HEAD_SET = new Set(HEAD_ART.concat(HEAD_ART_AHEAD));
 /** The head's path for a creature id, or null when the set has none (the caller draws nothing). A creature drawn as another
     (HUNT_ART_ALIAS below: a pack body that wears a kit body, a called boss) wears that one's head too: one face a sprite. */

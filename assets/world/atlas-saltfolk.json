@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-saltfolk.png",
   "size": [2048,1792],
-  "pixels": "fb927ecad9e288f7d48778b7ae7292acbc73cd12a02e75a4a790ab236881542d",
+  "pixels": "68c524662bf1081bb4f13e7dfc4d725fd37e829d3e715745124854175846923e",
   "sprites": {
     "brine_spirit": {
       "class": "character",

@@ -59,6 +59,8 @@
 //           town's sheets, and draws it 16 to 32 px wide; it was the 512 px mark (280 KB) until 12-17.
 //   SITE-14 A POLICY PAGE IS SERVED WITHOUT ITS NOTES: the front page links legal/*.md as plain files, so their <!-- --> notes to the owner
 //           and the lawyer were on the player's screen (2026-12-18). The build takes every comment out as it copies them.
+//   SITE-15 A CLOSED GROUND'S SHEETS STAY HOME (tools/lib/closed-art.mjs): an atlas sheet only closed maps draw from is not published, and
+//           is with the first build that opens one of them. Their manifests are, since the game reads every one.
 //
 // THE MERGE RULE (SITE-10's ceilings, lane/boot-path-merge 2026-12-10). The old tests/boot-path.baseline.json kept each stage's
 // ceiling as its LAST absolute row, so two lanes that each raised it appended two rows at one tail: a conflict on nearly every merge
@@ -108,6 +110,7 @@ import { gzipSync } from 'node:zlib';
 import { lex } from './guard-anchors.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { strip } from '../tests/_js-strip.mjs';
+import { closedSheets } from './lib/closed-art.mjs';
 import { readBuild, stampFile, stripFile, stampKind, moduleSpecifiers, moduleStamps, pageTags } from './lib/version-stamp.mjs';
 import { loadEsbuild, minifiable, minifyModule, minifiableScript, minifyScript, bundleGame, gameListText, preloadBlock, moduleGraph, isEsm,
   minifiableCss, minifyStylesheet, cssUnminified, cssRules, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, ENTRY } from './lib/site-delivery.mjs';
@@ -189,32 +192,35 @@ function walk(root, tops) {
   return out.sort();
 }
 
-/** The files the rows publish: { files: Map<path, bytes>, dead: rows that matched nothing, repo: every file under the rows' folders }. */
-export function publishSet(root = ROOT, rows = PUBLISH) {
+/** The files the rows publish, less the `closed` ones (artFacts closed, SITE-15): { files: Map<path, bytes>, dead: rows that matched nothing, repo: every file under the rows' folders }. */
+export function publishSet(root = ROOT, rows = PUBLISH, closed = []) {
   const res = rows.map(globRe), hit = new Set(), files = new Map();
   const repo = walk(root, new Set(rows.filter((g) => g.includes('/')).map((g) => g.split('/')[0])));
   for (const rel of repo) {
     const rowsHit = res.map((r, k) => (r.test(rel) ? k : -1)).filter((k) => k >= 0);
     if (!rowsHit.length) continue;
     for (const k of rowsHit) hit.add(k);
+    if (closed.includes(rel)) continue;
     files.set(rel, statSync(join(root, rel)).size);
   }
   return { files, dead: rows.filter((_, k) => !hit.has(k)), repo };
 }
 
-/** What the data rows say the game draws: the icons and atlases by path, and which item art set is live. */
-export async function artFacts(root = ROOT) {
+/** What the data rows say the game draws: the icons and atlases by path, which item art set is live, and the sheets closed grounds alone draw from (`opened`: closedSheets). */
+export async function artFacts(root = ROOT, opened = []) {
   const at = (p) => import(pathToFileURL(join(root, p)).href);
   const [{ ITEMS }, art, { BASIC_SUPPLIES }, sets, { atlasPaths }, mart] = await Promise.all([
     at('src/data/items.js'), at('src/data/item-art.js'), at('src/data/supply-basics.js'), at('src/data/world/atlas-sets.js'), at('src/data/world/art-budget.js'), at('src/data/monster-art.js')]);
   const png = (dir, ids) => ids.map((id) => dir + id + '.png');
+  const closed = await closedSheets(root, opened);
   return {
+    closed,
     artSet: art.ITEM_ART_SET,
     item: png(art.PIXEL_DIR, Object.keys(ITEMS).concat(art.ITEM_ART_AHEAD)),
     head: png(mart.HEAD_DIR, mart.HEAD_ART.concat(mart.HEAD_ART_AHEAD)),
     supply: png(art.SUPPLY_DIR, BASIC_SUPPLIES.map((b) => b.id).concat(art.SUPPLY_ART_AHEAD)),
     ability: png(art.ABILITY_DIR, art.ABILITY_ART),
-    atlas: sets.LOADED_SETS.concat(Object.keys(sets.KEY_SETS)).flatMap((set) => [atlasPaths(set).image, atlasPaths(set).manifest]),
+    atlas: sets.LOADED_SETS.concat(Object.keys(sets.KEY_SETS)).flatMap((set) => [atlasPaths(set).image, atlasPaths(set).manifest]).filter((p) => !closed.includes(p)),
   };
 }
 
@@ -299,6 +305,8 @@ export function audit(site, facts, budget = SITE_BUDGET_BYTES) {
   }
   if (facts.artSet !== 'pixel') problems.push('SITE-6 ITEM_ART_SET is ' + JSON.stringify(facts.artSet) + ': the painted set it switches to is not published (LEFT_OUT).');
   for (const via of ['item', 'supply', 'ability', 'head', 'atlas']) for (const p of facts[via]) need('SITE-5', via, p, 'the ' + via + ' rows');
+
+  for (const p of facts.closed) if (site.files.has(p)) problems.push('SITE-15 ' + p + ' is drawn by closed grounds alone and is in the site: publishSet leaves it out until one of them opens (tools/lib/closed-art.mjs).');
 
   const missing = new Map();   // rule + path -> who asks
   for (const n of needs) {
@@ -592,7 +600,7 @@ const sizes = (out) => new Map(walk(out, null).filter((f) => f !== MARKER).map((
  * and checked as served (SITE-10 against the ceilings file's `moves` when the delivery is the default one, SITE-11).
  */
 async function build(out, deliver = DELIVERIES[0], moves = readMoves(readCeilings())) {
-  const plan = publishSet(), { version } = readBuild(ROOT);
+  const facts = await artFacts(), plan = publishSet(ROOT, PUBLISH, facts.closed), { version } = readBuild(ROOT);
   prepare(out);
   const want = new Map();
   for (const [rel, n] of plan.files) {
@@ -605,7 +613,7 @@ async function build(out, deliver = DELIVERIES[0], moves = readMoves(readCeiling
   const copied = sizes(out);
   const drift = Array.from(want).filter(([f, n]) => copied.get(f) !== n).map(([f]) => f).concat(Array.from(copied.keys()).filter((f) => !want.has(f)));
   const logical = reader(out);
-  const got = audit({ ...plan, files: copied, read: logical }, await artFacts());
+  const got = audit({ ...plan, files: copied, read: logical }, facts);
   if (drift.length) got.problems.unshift('the copy is not the plan: ' + drift.slice(0, 5).join(', '));
 
   /* THE DELIVERY: every ES module minified, then (bundle) the page's graph bundled over it */
@@ -709,8 +717,8 @@ export function appendMove(file, move, why, on = new Date().toISOString().slice(
   return line;
 }
 
-function leftOut(every) {
-  const plan = publishSet().files, groups = new Map(), rows = [];
+async function leftOut(every) {
+  const plan = publishSet(ROOT, PUBLISH, await closedSheets(ROOT)).files, groups = new Map(), rows = [];
   for (const f of walk(ROOT, new Set(['assets'])).filter((x) => x.includes('/') && !plan.has(x))) {
     const key = f.split('/').slice(0, f.startsWith('assets/icons-bundle/') ? 3 : 2).join('/') + '/';
     const g = groups.get(key) || { n: 0, bytes: 0 };
@@ -726,7 +734,7 @@ function leftOut(every) {
 // ── THE PROOF ────────────────────────────────────────────────────────────
 async function selftest() {
   /* the site as the build writes it: every module and page stamped at the release (the source may carry stamps or not) */
-  const plan = publishSet(), { version } = readBuild(ROOT), raw = reader(ROOT), facts = await artFacts();
+  const facts = await artFacts(), plan = publishSet(ROOT, PUBLISH, facts.closed), { version } = readBuild(ROOT), raw = reader(ROOT);
   const read = (p) => (isLegalPage(p) ? stripComments(raw(p)) : stampFile(p, raw(p), version));
   const clean = audit({ ...plan, read }, facts);
   /* a real file one reader asks for: one that no other reader also asks for when there is such a file, so the named rule stands alone */
@@ -746,6 +754,14 @@ async function selftest() {
   /* an art family no PUBLISH row has heard of, as if a lane had just added its first file to the repository */
   const HORN = 'assets/sfx/horn.ogg', withHorn = plan.repo.concat(HORN);
   const hole = (name, rule, via) => { const path = pick(rule, via); return [name + (path ? ': ' + path : ''), path && without(path), facts, undefined, rule, path]; };
+  /* SITE-15 both ways: a closed sheet in the site, and a ground that opened with its sheet still left out (the first staged map with a sheet of its own) */
+  const shut = facts.closed[0] || 'assets/world/atlas-havora.png', { STAGED_MAPS } = await import('../src/data/world/maps/index.js');
+  let opens = null;
+  for (const m of STAGED_MAPS) {
+    if (opens) break;
+    const after = await artFacts(ROOT, [m.id]), sheet = facts.closed.find((p) => after.atlas.includes(p));
+    if (sheet) opens = { sheet, facts: after };
+  }
   const cases = [
     ['the real publish set', { ...plan, read }, facts, undefined, null],
     hole('a file a page tag names is missing', 'SITE-1', 'tag'),
@@ -760,10 +776,12 @@ async function selftest() {
     hole('a basic supply icon is missing', 'SITE-5', 'supply'),
     hole('an ability tile is missing', 'SITE-5', 'ability'),
     hole('an atlas file is missing', 'SITE-5', 'atlas'),
+    ['a closed ground\'s sheet is published: ' + shut, { ...plan, files: new Map(plan.files).set(shut, 64), read }, { ...facts, closed: facts.closed.concat(shut) }, undefined, 'SITE-15', shut],
+    ...(opens ? [['a ground opens and its sheets stay home: ' + opens.sheet, { ...plan, read }, opens.facts, undefined, 'SITE-5', opens.sheet]] : []),
     ['a module wires the painted item set back', grown(host, "\nimport { wiredIconMap } from '" + toArt + "';\n"), facts, undefined, 'SITE-6', 'wiredIconMap'],
     ['the item art switch is flipped to painted', { ...plan, read }, { ...facts, artSet: 'painted' }, undefined, 'SITE-6', 'ITEM_ART_SET'],
     ['the site is a byte over its budget', { ...plan, read }, facts, clean.bytes - 1, 'SITE-7', 'budget'],
-    ['a PUBLISH row that matches nothing', { ...publishSet(ROOT, PUBLISH.concat('assets/sfx/*.ogg')), read }, facts, undefined, 'SITE-8', 'assets/sfx/*.ogg'],
+    ['a PUBLISH row that matches nothing', { ...publishSet(ROOT, PUBLISH.concat('assets/sfx/*.ogg'), facts.closed), read }, facts, undefined, 'SITE-8', 'assets/sfx/*.ogg'],
     ['a module reader that reads nothing', { ...plan, read: (p) => (p.endsWith('.js') ? '' : read(p)) }, facts, undefined, 'SITE-8', 'SITE-2'],
     ['a module the build left unstamped (served stale for ten minutes after a release)', served(host, (t) => stripFile(host, t)), facts, undefined, 'SITE-9', host],
     ['a specifier at another release (the b493 double load: one module, two keys, two states)', served(host, (t) => t.replace('?v=' + version, '?v=0.0.1')), facts, undefined, 'SITE-9', '?v=0.0.1'],
@@ -909,7 +927,7 @@ if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   try {
     if (args.includes('--selftest')) process.exit(await selftest());
-    if (args.includes('--left-out')) { leftOut(args.includes('--all')); process.exit(0); }
+    if (args.includes('--left-out')) { await leftOut(args.includes('--all')); process.exit(0); }
     const opt = (k) => (args.includes(k) ? String(args[args.indexOf(k) + 1] || '') : null);
     const deliver = opt('--deliver') || DELIVERIES[0];
     if (!DELIVERIES.includes(deliver)) throw new Error('--deliver takes ' + DELIVERIES.join(' | ') + ', not ' + JSON.stringify(deliver));

@@ -3,6 +3,9 @@
   "class": "character",
   "style": "s1",
   "material": "native",
+  "rim": {
+    "steps": -1
+  },
   "source": "brine_spirit.png",
   "anchor_px": [
     32,

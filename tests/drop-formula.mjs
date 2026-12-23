@@ -544,7 +544,8 @@ const CASES = {
       const step = M.D.DANGER_GROUNDS[gid].refStep, fast = { hours: { rare: 0.2, very_rare: 2 }, seed: gid };
       const finds = (cut) => {
         const s = sampler(M, gid, step, fast), at = [];
-        if (cut) for (const r of ['rare', 'very_rare']) s.sw.slots[r] = s.sw.slots[r].filter((x) => !ladder.includes(x));
+        /* a ground whose every Trait is a cape or a jewel (Krell's Hold, once Bailey Stand goes home to Hobb's Fell) is read with one slot against all of them */
+        if (cut) for (const r of ['rare', 'very_rare']) { const plain = s.sw.slots[r].filter((x) => !ladder.includes(x)); s.sw.slots[r] = plain.length ? plain : s.sw.slots[r].slice(0, 1); }
         for (let k = 0; k < 40000; k++) { const p = s.kill(); if (p) at.push({ k, p }); }
         return at;
       };

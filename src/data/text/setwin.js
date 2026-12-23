@@ -171,7 +171,7 @@ export const SETWIN_TEXT = Object.freeze({
   other_hero: 'Other Hero',
 
   /* Effects */
-  fx_self: 'Your Spell Effects',
+  fx_self: 'Own Spell Effects',
   fx_self_h: 'Opacity of the hero\'s attack, spell and healing effects.',
   fx_peer: 'Other Heroes\' Spell Effects',
   fx_peer_h: 'Opacity of attack, spell and healing effects from other heroes.',
@@ -214,6 +214,7 @@ export const SETWIN_TEXT = Object.freeze({
   password_again: 'Confirm New Password',
   password_done: 'Password changed. Other devices in use may take up to an hour to sign out.',
   password_half: 'Password changed. Other devices are still signed in.',
+  password_wrong: 'Wrong password. Nothing was changed.',
   email: 'Email',
   email_h: 'The address used to sign in.',
   email_go: 'Change Email',

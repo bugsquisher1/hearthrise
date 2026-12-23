@@ -1040,7 +1040,7 @@ const MUTANTS = [
   ['under the switch the Analyzer lies over the zoom line again (WC-8, 2026-12-22)', 'src/shell/hud-room.js', 'barsAtHome().concat(holdFolds(rel), dockFloor(rel))', 'barsAtHome().concat(holdFolds(rel))'],
   ['under the switch the control floats in the World again (WC-8, 2026-12-22)', 'src/styles/iron-hud.css', ':root[data-ui="iron"] #panel-world .world-zoom { position: fixed;', ':root[data-ui="iron"] #panel-world .world-zoom-x { position: fixed;'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
-  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
+  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'const viewed = h?.hero.unit ??', 'const viewed = p?.leader ??'],
   ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
   ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],

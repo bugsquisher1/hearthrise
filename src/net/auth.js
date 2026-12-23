@@ -78,7 +78,7 @@ import { say, pageLang } from '../data/lang.js';
 
 /** A token closer than this to its expiry is refreshed before it is sent. */
 export const TOKEN_MARGIN_MS = 60000;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const AUTH_COPY = Object.freeze({
   badEmail: say('Enter the email address for your account.'),
@@ -114,8 +114,8 @@ export const AUTH_COPY = Object.freeze({
   credits: say('Credits'),
 });
 
-const fail = (message) => ({ ok: false, message });
-const isNetwork = (e) => !!e && (e.status === 0 || /fetch|network/i.test(String(e.message || '')));
+export const fail = (message) => ({ ok: false, message });
+export const isNetwork = (e) => !!e && (e.status === 0 || /fetch|network/i.test(String(e.message || '')));
 const isRetryable = (e) => isNetwork(e) || (!!e && e.name === 'AuthRetryableFetchError');
 
 /* supabase-js error.code -> the AUTH_COPY line. An email that already has an account is answered
@@ -147,13 +147,13 @@ function emailLimitCopy(error) {
   return waitOf(error) ? 'emailSoon' : 'emailLimit';
 }
 /* The line `key` as said for `error` (the wait in the server's own seconds). */
-const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
+export const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
 /** Between two emails to one address the auth server asks this many seconds: the sign-up screen's resend waits them out before it offers a press. */
 export const EMAIL_WAIT_S = 60;
 const WEAK_REASON_COPY = Object.freeze([['length', 'shortPassword'], ['pwned', 'leakedPassword']]);
 
 /** The AUTH_COPY key that answers a refused auth call (by error.code, then status, then message), or null when it is unknown. */
-function authErrorCopy(error) {
+export function authErrorCopy(error) {
   if (!error) return null;
   if (isNetwork(error)) return 'network';
   const code = typeof error.code === 'string' ? error.code : '';
@@ -307,6 +307,8 @@ export function createAuth(o) {
   }
 
   return {
+    /** The auth client itself, for the login's own changes (src/session/account-login.js, which loads with Settings). */
+    client: auth, redirectTo: o.redirectTo,
     refresh,
     /** The last refresh() kept a stored login it could not renew because the auth server was not reached (see refresh). */
     unreachable: () => unreachable && !session,
@@ -389,31 +391,14 @@ export function createAuth(o) {
     },
 
     async setNewPassword(password, confirm) {
-      const bad = this.badPassword(password, confirm);
-      if (bad) return fail(bad);
+      if (String(password || '').length < PASSWORD_MIN_LENGTH) return fail(AUTH_COPY.shortPassword);
+      if (password !== confirm) return fail(AUTH_COPY.mismatch);
       try {
         const { error } = await auth.updateUser({ password });
         if (error) return fail(AUTH_COPY[copyFor(error, NEW_PASSWORD_SAYS, error.status >= 500 ? 'network' : 'passwordFailed')]);
         await refresh();
         return { ok: true, message: AUTH_COPY.passwordSet };
       } catch (err) { return fail(AUTH_COPY.network); }
-    },
-
-    goodEmail: (e) => EMAIL.test(e),
-    badPassword: (password, confirm) => (String(password || '').length < PASSWORD_MIN_LENGTH ? AUTH_COPY.shortPassword : password !== confirm ? AUTH_COPY.mismatch : null),
-    /** A signed-in player's own change, { email } or { password } (src/session/account-login.js). An email that has an account already reads as one that can't be used. */
-    async change(what) {
-      try {
-        const { data, error } = await auth.updateUser(what, { emailRedirectTo: o.redirectTo });
-        const key = error ? authErrorCopy(error) : null;
-        if (error) return fail(key === 'signUpSent' ? AUTH_COPY.emailRefused : key ? wordsOf(key, error) : error.status >= 500 ? AUTH_COPY.network : '');
-        if (data && data.user && session) session = Object.assign({}, session, { user: data.user });
-        return { ok: true, message: '' };
-      } catch (err) { return fail(AUTH_COPY.network); }
-    },
-    /** End every other device's login; this one stays. */
-    async signOutOthers() {
-      try { const { error } = await auth.signOut({ scope: 'others' }); return error ? fail(isNetwork(error) ? AUTH_COPY.network : '') : { ok: true, message: '' }; } catch (e) { return fail(AUTH_COPY.network); }
     },
 
     /** The language the account's letters come in, as it was last told: 'pt-BR', 'pl-PL', or null for none told. */

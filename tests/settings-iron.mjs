@@ -334,7 +334,7 @@ async function checks(overrides, shots, opts) {
         await type({ password: 'right', new: 'a-new-password-1', again: 'another' });
         const apart = [await said(), (await calls()).length];
         await type({ again: 'a-new-password-1' });
-        if (wrong[1] || apart[1] || !wrong[0] || !/match/.test(apart[0]) || JSON.stringify(await calls()) !== '[{"password":"a-new-password-1"},{"out":"others"}]' || !/Password changed/.test(await said())) fails.push('ST-12 a new password: ' + JSON.stringify([wrong, apart, await calls(), await said()]));
+        if (wrong[1] || apart[1] || !/^Wrong password. Nothing was changed.$/.test(wrong[0]) || !/match/.test(apart[0]) || JSON.stringify(await calls()) !== '[{"password":"a-new-password-1"},{"out":"others"}]' || !/Password changed/.test(await said())) fails.push('ST-12 a new password: ' + JSON.stringify([wrong, apart, await calls(), await said()]));
         await press('[data-form="mail"]');
         await page.evaluate(() => { window.__authCalls = []; window.__authSays = { status: 422, code: 'email_exists', message: 'taken' }; });
         await type({ new: 'new@example.test', password: 'right' });
@@ -372,7 +372,7 @@ const MUTANTS = [
   ['ST-10 nothing is told in the background', 'src/shell/desk-news.js', 'const note = new win.Notification(', 'const note = {}; if (0) new win.Notification('],
   ['ST-11 the page never hears the new keys', 'src/shell/play-prefs.js', "setKeyWord(keys ? keys.v : '')", "setKeyWord('')"],
   ['ST-12 the password is never asked for', 'src/session/account-login.js', 'return r.ok ? null', 'return r ? null'],
-  ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'uiIron(ctx.doc)', 'true'],
+  ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],
 ];
 
 async function main() {

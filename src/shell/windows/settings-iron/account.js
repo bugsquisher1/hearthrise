@@ -67,7 +67,7 @@ async function send(v, id, repaint, ask, done) {
   repaint();
 }
 
-const noWords = (r) => (r.code === 'same' ? t('setwin.email_same') : r.code === 'password' ? refusalWords('password') : r.message || t('setwin.change_failed'));
+const noWords = (r) => (r.code === 'same' ? t('setwin.email_same') : r.code === 'password' ? t('setwin.password_wrong') : r.message || t('setwin.change_failed'));
 
 export function actAccount(ctx, root, v, action, ev, repaint) {
   if (action === 'acc-type') { if (ev.type !== 'input') return false; if (!v.busy) v.said = {}; return true; }

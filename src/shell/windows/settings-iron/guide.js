@@ -52,7 +52,7 @@ export function guidePages(ctx) {
 
 export function guideHtml(ctx, v) {
   const all = guidePages(ctx), p = all[v.guide] || all[0];
-  return '<nav class="si-topics">' + all.map((x, i) => '<button type="button" data-hs-act="guide" data-n="' + i + '"' + (x === p ? ' aria-current="page"' : '') + '>' + esc(x.name) + '</button>').join('') + '</nav>'
+  return '<nav class="si-topics">' + all.map((x, i) => '<button type="button" class="si-cat" data-hs-act="guide" data-n="' + i + '"' + (x === p ? ' aria-current="page"' : '') + '>' + esc(x.name) + '</button>').join('') + '</nav>'
     + '<article><h3>' + esc(p.name) + '</h3>' + p.lines.map((l) => '<p>' + esc(l) + '</p>').join('') + (p.rows.length ? '<div class="si-facts">' + p.rows.map(([k, x]) => IK.row(k, x)).join('') + '</div>' : '') + '</article>';
 }
 

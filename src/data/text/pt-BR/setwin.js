@@ -187,6 +187,7 @@ export const SETWIN = {
   password_again: 'Confirmar nova senha',
   password_done: 'Senha alterada. Outros dispositivos em uso podem levar até uma hora para sair.',
   password_half: 'Senha alterada. Os outros dispositivos continuam conectados.',
+  password_wrong: 'Senha incorreta. Nada foi alterado.',
   email: 'E-mail',
   email_h: 'O endereço usado para entrar.',
   email_go: 'Alterar e-mail',

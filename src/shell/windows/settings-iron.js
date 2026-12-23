@@ -48,7 +48,7 @@ const headHtml = (s, name) => '<div class="ik-sec si-sec"><span>' + esc(t('setwi
 
 function build(root, name) {
   root.innerHTML = '<div class="si-side">' + IK.search({ placeholder: t('setwin.search'), label: t('setwin.search_label'), attrs: { 'data-hs-act': 'search' } })
-    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.map((p) => '<button type="button" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>'
+    + '<nav class="si-cats" aria-label="' + esc(t('panes.setting_categories')) + '">' + PAGES.map((p) => '<button type="button" class="si-cat" data-hs-act="cat" data-cat="' + p.id + '">' + esc(t('setwin.cat_' + p.id)) + '</button>').join('') + '</nav>'
     + '<div class="si-legend">' + IK.sec(t('setwin.legend')) + [['hero', 'every_device'], ['all', 'every_device'], ['account', 'sign_in_privacy'], ['device', 'this_computer']]
       .map(([id, k]) => '<div>' + scopeHtml(id, name) + '<small>' + esc(t('setwin.' + k)) + '</small></div>').join('') + '</div></div>'
     + '<div class="si-page" tabindex="-1"></div><div class="si-foot"></div>';

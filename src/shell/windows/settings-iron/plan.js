@@ -20,7 +20,7 @@ const SHORT = Object.freeze({ hud_online: 1, hud_chat: 1, hud_events: 1, hud_bar
 
 export function planHtml(ctx, v, s) {
   const mine = s.rows.filter((id) => visible(ctx, ROWS[id]));
-  const press = (id, cls, inner, more) => '<button type="button" role="switch" class="' + cls + '" data-hs-act="panel" data-panel="' + esc(id) + '" title="' + esc(t('setwin.' + ROWS[id].k + '_h')) + '"' + more + '>' + inner + '</button>';
+  const press = (id, cls, inner, more) => '<button type="button" role="switch" class="si-panel ' + cls + '" data-hs-act="panel" data-panel="' + esc(id) + '" title="' + esc(t('setwin.' + ROWS[id].k + '_h')) + '"' + more + '>' + inner + '</button>';
   return '<div class="si-plan"><div class="si-screen">' + groundHtml(165, 93) + mine.map((id) => {
     const [x, y, w, h] = PLAN[id], k = ROWS[id].k;
     return press(id, 'si-spot', esc(t('setwin.' + k + (SHORT[k] ? '_s' : ''))), ' aria-label="' + esc(t('setwin.' + k)) + '" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"');

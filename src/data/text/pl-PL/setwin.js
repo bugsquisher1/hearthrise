@@ -187,6 +187,7 @@ export const SETWIN = {
   password_again: 'Potwierdź nowe hasło',
   password_done: 'Hasło zmienione. Używane urządzenia mogą zostać wylogowane dopiero po godzinie.',
   password_half: 'Hasło zmienione. Inne urządzenia są nadal zalogowane.',
+  password_wrong: 'Błędne hasło. Nic nie zostało zmienione.',
   email: 'E-mail',
   email_h: 'Adres używany do logowania.',
   email_go: 'Zmień e-mail',

@@ -6558,6 +6558,12 @@ jobs:
         run: |
           node tests/iron-steady.mjs
           node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
+      # tests/settings-iron.mjs
+      - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/settings-iron.mjs
+          node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
       # tests/shop-iron.mjs
       - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
         if: ${{ !cancelled() }}

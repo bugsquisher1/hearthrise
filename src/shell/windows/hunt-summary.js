@@ -255,7 +255,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   cls(card, 'is-on', !!cur || bare);
   cls(root, 'is-empty', !cur && !bare);
   if (cur) {
-    text(root.querySelector('.hsum-title'), groundTitle(cur));
+    const title = root.querySelector('.hsum-title'), ground = groundTitle(cur); text(title, ground); cls(title, 'is-long', ground.length > 22);
     text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(cur.since) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */

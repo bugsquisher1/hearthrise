@@ -13,14 +13,15 @@
 // player who wears it, or it is SPARE:
 // the Back in town Sell spare gear row (bag-model.js spareSale, with the sidegrades, the later and the other-weight pieces kept out). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
 // ════════════════════════════════════════════════════════════════════════
-import { judgePiece } from '../core/upgrade-pick.js';
+import { judgePiece, loadoutNeeds } from '../core/upgrade-pick.js';
 import { offWeightFor } from '../core/prize-fit.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
 import { spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
 import { gainsOf } from './upgrade-plan.js';
-import { equipmentOf, nameOf } from '../session/item-sections.js';
+import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
+import { settingsOf } from '../session/hunt-sections.js';
 import { itemName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
 
@@ -118,9 +119,14 @@ export function spareOf(cs, bag, rules, shop, heroes) {
   return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted: wantedOf(cs, bag, heroes), isRare: isRareOnly });
 }
 
-/** The pieces of `bag` a hero of the company has a use for: what neither Sell spare gear nor the bag's Select outgrown takes. */
+/* What this hero's saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout then refused
+   the whole set), by the rule the company's Start leaves them by (core/upgrade-pick.js loadoutNeeds). */
+const loadoutPieces = (cs) => Object.keys(loadoutNeeds(presetsOf(cs), (settingsOf(cs) || { discipline: null }).discipline, equipmentOf(cs)));
+
+/** The pieces of `bag` a hero of the company has a use for, a saved loadout's among them: what neither Sell spare gear nor the bag's Select outgrown takes. */
 export function wantedOf(cs, bag, heroes) {
   const wanted = upgradeWanted(upgradeOf(cs));
+  for (const id of loadoutPieces(cs)) wanted.add(id);
   for (const { id } of bag) if ((heroes || [cs]).some((h) => { const j = judgeFor(h, id); return j && (h !== cs || RANK[j.verdict]); })) wanted.add(id);
   for (const { id } of bag) if (offWeightKept(equipmentOf(cs) || {}, id)) wanted.add(id);
   return wanted;

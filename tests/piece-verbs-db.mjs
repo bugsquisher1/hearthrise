@@ -21,18 +21,18 @@
 //   PV-4 BOTH PATHS: the leader of a four wears a First Rank III piece through hr_piece_wear before the hunt: the read hands it to that hero
 //        alone, the closed and the viewed hunt from one anchor store one world, and that world differs from the same four with the piece
 //        left in the bag (the Trait played); a wear while the hunt is open is refused hunt_open.
-//   PV-5 A SETUP REMEMBERS ITS PIECE, BOTH PATHS (1074-setup-pieces.sql, lane/piece-gear-fixes): the setup in use follows a piece put on, a
-//        setup saved while it is worn keeps it; switched off to a plain setup and back, THE PIECE goes on again, never the plain copy of
+//   PV-5 A SETUP REMEMBERS ITS PIECE, BOTH PATHS (1074-setup-pieces.sql, lane/piece-gear-fixes; 1794-setup-keeps-gear.sql): a piece put on in
+//        town is in no setup until one is saved or hunted in, a setup saved while it is worn keeps it; switched off to a plain setup and back, THE PIECE goes on again, never the plain copy of
 //        its base the bag holds, and the hunt reads its Trait for that hero: the player's own Use then the page's enter (hunt viewed), and
 //        the company's Start switching the ground's setup itself (browser closed). The piece sold, the setup's line says so (gone) and Use
-//        refuses piece_gone by slot, moving nothing.
+//        refuses piece_gone by slot, moving nothing. One piece in two setups stays one piece through every Use, save and hunt.
 //   PV-6 A PLAIN ITEM REPLACES A WORN PIECE OF ITS OWN BASE (1716-plain-over-rare.sql; the doors compared names and called it already worn):
 //        the edge's press puts the bag's plain unit on and frees the piece, a second press moves nothing, and with no plain unit the press is
 //        refused and the piece stays on; a setup saved plain keeps the piece on, also with a plain unit in the bag (Carry On switches setups by
 //        itself, and a Rare found after the save must not come off without a word); the copies of the base never change. The company's own pick never names the base of a piece it wears (src/core/upgrade-pick.js).
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
-// mutant-anchors: supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql supabase/migrations/1716-plain-over-rare.sql
+// mutant-anchors: supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql supabase/migrations/1716-plain-over-rare.sql supabase/migrations/1794-setup-keeps-gear.sql
 // ci-step: in-page-6 | Trait piece verbs - the wear, the equip doors that never copy a piece, the store sale, both paths (1072)
 // ci-run: node tools/gen-piece-value.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-piece-value.mjs --selftest
@@ -370,7 +370,8 @@ async function setupDoor(boot, which) {
   const { runEquip } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/equip.js')).href);
   const press = (sql, params) => asClient(db, a, sql, params);
   const tag = 'PV-5 (' + which + ') ';
-  /* 'Bronze' (setup 2) wears the plain other body; 'Rare' (setup 1), saved from it, then puts the piece on: the setup in use follows */
+  /* 'Bronze' (setup 2) wears the plain other body; 'Rare' (setup 1), saved from it, then puts the piece on: the setup in use keeps what was
+     saved (1794-setup-keeps-gear.sql) until it is saved again */
   let r = await runEquip({ exec: engine(db), user: a, slot: 0, intentId: idem(), equip: { body: OTHER_BODY } });
   if (r.status !== 200) return [tag + 'CONTROL: the swap to a plain body answered ' + r.status];
   for (const [n, name] of [[2, 'Bronze'], [1, 'Rare']]) {
@@ -378,9 +379,12 @@ async function setupDoor(boot, which) {
     if (!r || r.ok !== true) return [tag + 'CONTROL: saving ' + name + ' answered ' + JSON.stringify(r).slice(0, 160)];
   }
   if (!(await wear(db, a, 0, p) || {}).ok) return [tag + 'CONTROL: the piece would not go on'];
-  const rare = await setupOf(db, a, 1);
-  if (!rare || !rare.pieces || rare.pieces.body !== p || JSON.stringify(rare.gone) !== '[]') problems.push(tag + 'the setup in use did not follow the piece: ' + JSON.stringify(rare));
-  /* a save over a setup not in use while the piece is on keeps it (Use equipped) */
+  let rare = await setupOf(db, a, 1);
+  if (!rare || (rare.pieces || {}).body || rare.gear.body !== OTHER_BODY) problems.push(tag + 'a piece put on in town was written into the setup in use: ' + JSON.stringify(rare));
+  r = await press('select public.hr_hunt_preset_save(0, 1, $1, $2::uuid)', ['Rare', idem()]);
+  rare = await setupOf(db, a, 1);
+  if (!r || r.ok !== true || !rare || !rare.pieces || rare.pieces.body !== p || JSON.stringify(rare.gone) !== '[]') problems.push(tag + 'the setup in use, saved again, did not take the piece: ' + JSON.stringify(rare));
+  /* a save over a setup not in use while the piece is on keeps it (Overwrite) */
   r = await press('select public.hr_hunt_preset_save(0, 3, $1, $2::uuid)', ['Copy', idem()]);
   const copy = await setupOf(db, a, 3);
   if (!r || r.ok !== true || !copy || !copy.pieces || copy.pieces.body !== p) problems.push(tag + 'a setup saved wearing the piece reads ' + JSON.stringify(copy));
@@ -425,6 +429,7 @@ async function setupGone(boot) {
   await runEquip({ exec: engine(db), user: a, slot: 0, intentId: idem(), equip: { body: OTHER_BODY } });
   for (const [n, name] of [[2, 'Bronze'], [1, 'Rare']]) await press('select public.hr_hunt_preset_save(0, $1, $2, $3::uuid)', [n, name, idem()]);
   await wear(db, a, 0, p);
+  await press('select public.hr_hunt_preset_save(0, 1, $1, $2::uuid)', ['Rare', idem()]);
   await press('select public.hr_hunt_preset_apply(0, 2, $1::uuid)', [idem()]);
   const bid = ((await one(db, 'select public.hr_trait_pieces_view($1::uuid, 0)', [a])).pieces.find((x) => x.id === p) || {}).sell;
   const s = await sell(db, a, 0, p, bid);
@@ -440,7 +445,59 @@ async function setupGone(boot) {
   }
   return problems;
 }
-const setups = async (boot) => [...await setupDoor(boot, 'viewed'), ...(await closeReplays(), await setupDoor(boot, 'closed')), ...(await closeReplays(), await setupGone(boot))];
+/* ONE PIECE IN TWO SETUPS (1794-setup-keeps-gear.sql): it is one row wherever the setups that name it go. Nothing doubles it or its base, a hunt
+   writes it only into the setup it is hunted in, and while another hero wears it a setup that names it is refused and moves nothing. */
+async function setupTwo(boot) {
+  const problems = [], tag = 'PV-5 (two setups) ';
+  const { db } = await boot();
+  const { a } = await heroes(db, { second: true });
+  await flags(db, ['trait_pieces']);
+  const p = await plant(db, a, { base: GEAR.body, slot: 'body' });
+  const press = (sql, params) => asClient(db, a, sql, params);
+  const { runEquip } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/equip.js')).href);
+  const save = (n, name) => press('select public.hr_hunt_preset_save(0, $1, $2, $3::uuid)', [n, name, idem()]);
+  const use = (n) => press('select public.hr_hunt_preset_apply(0, $1, $2::uuid)', [n, idem()]);
+  /* the plain copies the hero holds of both bodies, and the piece's rows: the same after every step */
+  const count = async () => JSON.stringify([await copiesOf(db, a, GEAR.body), await copiesOf(db, a, OTHER_BODY), Number(await one(db, 'select count(*) from public.trait_pieces where user_id = $1', [a]))]);
+  const held = await count();
+  const step = async (what, r, names, on) => {
+    if (!r || r.ok !== true) problems.push(tag + what + ' answered ' + JSON.stringify(r).slice(0, 160));
+    for (const [n, want] of Object.entries(names)) {
+      const line = await setupOf(db, a, Number(n));
+      if (!line || ((line.pieces || {}).body || null) !== (want ? p : null)) problems.push(tag + 'after ' + what + ' setup ' + n + (want ? ' lost the piece: ' : ' names the piece: ') + JSON.stringify(line && line.pieces));
+    }
+    const at = await wornOf(db, p);
+    if (!at || (at.worn_slot === 0) !== on) problems.push(tag + 'after ' + what + ' the piece reads ' + JSON.stringify(at));
+    if (await count() !== held) problems.push(tag + 'after ' + what + ' a copy was made or lost: ' + held + ' -> ' + await count());
+  };
+  const eq = async (equip) => { const r = await runEquip({ exec: engine(db), user: a, slot: 0, intentId: idem(), equip }); return { ok: r.status === 200, body: r.body }; };
+  await step('the plain body', await eq({ body: OTHER_BODY }), {}, false);
+  await step('saving Plain', await save(3, 'Plain'), { 3: false }, false);
+  await step('the piece on', await wear(db, a, 0, p), { 3: false }, true);
+  await step('saving One', await save(1, 'One'), { 1: true, 3: false }, true);
+  await step('saving Two', await save(2, 'Two'), { 1: true, 2: true, 3: false }, true);
+  await step('Use of One', await use(1), { 1: true, 2: true, 3: false }, true);
+  await step('the piece off', await eq({ body: OTHER_BODY }), { 1: true, 2: true, 3: false }, false);
+  /* One keeps up as it is left (the plain body is what it wore last), Two still names the piece and puts it on */
+  await step('Use of Two', await use(2), { 1: false, 2: true, 3: false }, true);
+  await step('saving One again', await save(1, 'One'), { 1: true, 2: true, 3: false }, true);
+  await step('Use of Plain', await use(3), { 1: true, 2: true, 3: false }, false);
+  /* another hero of the account wears it: both setups still name it, Use is refused and moves nothing */
+  const w = await wear(db, a, 1, p);
+  if (!w || w.ok !== true) return [...problems, tag + 'CONTROL: the second hero would not wear it: ' + JSON.stringify(w).slice(0, 160)];
+  const was = JSON.stringify([await PRESETS(db, a), await count(), await slotOf(db, a, 'body')]);
+  const no = await use(1);
+  if (!no || no.ok !== false || no.error !== 'piece_worn') problems.push(tag + 'Use while another hero wears the piece answered ' + JSON.stringify(no).slice(0, 160));
+  if (JSON.stringify([await PRESETS(db, a), await count(), await slotOf(db, a, 'body')]) !== was || (await wornOf(db, p)).worn_slot !== 1) problems.push(tag + 'the refused Use moved something: ' + was.slice(0, 200));
+  /* back in the bag, put on over Plain and taken hunting: Plain takes it, the other two keep it */
+  const r2 = await runEquip({ exec: engine(db), user: a, slot: 1, intentId: idem(), equip: { body: null } });
+  if (r2.status !== 200) return [...problems, tag + 'CONTROL: the second hero would not take it off: ' + r2.status];
+  await step('the piece on over Plain', await wear(db, a, 0, p), { 1: true, 2: true, 3: false }, true);
+  await step('the hunt', await press(`select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid)`, [MUSTER, idem()]), { 1: true, 2: true, 3: true }, true);
+  return problems;
+}
+const setups = async (boot) => [...await setupDoor(boot, 'viewed'), ...(await closeReplays(), await setupDoor(boot, 'closed')), ...(await closeReplays(), await setupGone(boot)),
+  ...(await closeReplays(), await setupTwo(boot))];
 
 /* --mutate: a SQL defect planted in a replayed function body (trait-pieces-db's harness) */
 const APPLY = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)';
@@ -485,10 +542,10 @@ const MUTANTS = [
     find: "case when jsonb_typeof(v_p.pieces->s.equip_slot) = 'string' then jsonb_build_object('piece', v_p.pieces->>s.equip_slot)",
     repl: 'case when false then null', want: /^PV-5 \(viewed\) .*(piece back on|plain copy)/, test: setups },
   { name: 'a setup whose piece was sold is let through', fn: PRESET_APPLY, find: '  if v_gone.equip_slot is not null then', repl: '  if false then', want: /^PV-5 Use of a setup whose piece was sold/, test: setups },
-  { name: 'the setup in use never follows a piece', fn: 'public.hr_setup_gear_write(uuid,integer)', find: 'filter (where tp.id is not null)', repl: 'filter (where false)',
-    want: /^PV-5 \(viewed\) the setup in use did not follow/, test: setups },
-  { name: 'a piece put on re-writes no setup', fn: 'public.hr_setup_piece_follow()',
-    find: 'if new.worn_slot is not null and new.worn_slot is distinct from old.worn_slot then', repl: 'if false then', want: /^PV-5 \(viewed\) the setup in use did not follow/, test: setups },
+  { name: 'a hunt writes the piece\'s base, not the piece', fn: 'public.hr_setup_gear_write(uuid,integer)', find: 'filter (where tp.id is not null)', repl: 'filter (where false)',
+    want: /^PV-5 \(two setups\) after the hunt setup 3 lost the piece/, test: setupTwo },
+  { name: 'a hunt writes every setup, not the one it is hunted in', fn: 'public.hr_setup_gear_write(uuid,integer)', find: 'and p.preset = public.hr_hunt_gear_set(p_user, p_slot)', repl: '',
+    want: /^PV-5 \(two setups\) after Use of Two setup 2 lost|^PV-5 \(two setups\) after Use of Two /, test: setupTwo },
   { name: 'a save forgets the worn pieces', fn: 'public.hr_hunt_preset_save(integer,integer,text,uuid)',
     find: 'join public.trait_pieces tp on tp.user_id = e.user_id', repl: 'join public.trait_pieces tp on false and tp.user_id = e.user_id', want: /^PV-5 \(viewed\) a setup saved wearing the piece/, test: setups },
   { name: 'the setup line never says a piece is gone', fn: 'public.hr_hunt_presets_view(uuid,integer)',
@@ -523,9 +580,9 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  /* --case=<name>: one case (dark, doors, plainOver, sale, bothPaths, setups) */
+  /* --case=<name>: one case (dark, doors, plainOver, sale, bothPaths, setups, setupTwo) */
   const only = (process.argv.find((x) => x.startsWith('--case=')) || '').slice(7);
-  for (const c of [dark, doors, plainOver, sale, bothPaths, setups]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of only === 'setupTwo' ? [setupTwo] : [dark, doors, plainOver, sale, bothPaths, setups]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'piece-verbs-db: ' + problems.length + ' FAILED' : 'piece-verbs-db: green (dark, the equip doors never copy a piece, the store sale, the worn piece both paths)');
   process.exitCode = problems.length ? 1 : 0;

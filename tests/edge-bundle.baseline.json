@@ -1463,6 +1463,11 @@
         "bytes": 4206537,
         "on": "2026-12-23",
         "why": "set/v0.3.39 merge 84614257e1: training-words-2 7bbc9042f3, the end words of a training stopped at its Gold Reserve say it was kept (+9 B, as raised on set39)"
+      },
+      {
+        "bytes": 4208283,
+        "on": "2026-12-23",
+        "why": "Start Hunt leaves a piece in the bag of the hero whose saved loadout wears it (upgrade-pick.js loadoutNeeds): it handed them to the other heroes"
       }
     ]
   }

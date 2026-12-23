@@ -24,7 +24,7 @@ if (typeof window !== 'undefined') followLanguage(window);
 export { AccountSession } from '../session/account-session.js';
 export { createPressKeys } from '../session/press-keys.js';
 export { createTabBus } from '../session/tab-bus.js';
-export { FRAME_EVENT } from '../session/character-session.js';
+export { channelFor } from './channel-for.js';
 export { mountWorldPane } from './world-pane.js';
 export { mountCharacterStrip, stripTargetOf } from './character-strip.js';
 export { renderHeroCreate } from './hero-create.js';
@@ -53,3 +53,5 @@ export { loadIronHud } from '../shell/widgets/iron-door.js';
 export { HERO_READERS } from '../net/hero-readers.js';
 /* the shell's sounds: only their door ships with the game half, the watch and the player load behind it (SITE-10) */
 export { mountSoundWatch } from '../shell/sound-door.js';
+/* the new interface's first screens: only their door ships with the game half (SITE-10) */
+export { loadEntry, entryOf } from './iron/entry-door.js';

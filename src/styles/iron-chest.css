@@ -1,0 +1,186 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-chest.css — THE HEARTH CHEST (src/shell/windows/tower-iron/chest.js; the owner's approved prototype, 2026-12-22). Loaded by
+   that tab and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"]. Its art is the Tower's own (assets/ui/tower/), every art pixel
+   two screen pixels here, and four (three on a short screen) on the opening's stage. Presses, sockets, rows and heads are the kit's (iron.css, shell.css).
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── THE FRAME: a page, and one foot under whichever page shows ── */
+:root[data-ui="iron"] .ic-chest { position: relative; display: flex; flex-direction: column; box-sizing: border-box; flex: 1; min-height: 0; container: ic-tab / size; color: var(--k-ink); font: 500 var(--t-micro)/1.25 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .ic-chest[hidden] { display: none; }
+:root[data-ui="iron"] .ic-chest :is(p, i, em) { margin: 0; font-style: normal; }
+:root[data-ui="iron"] .ic-chest[data-view="keys"] > :is(.ic-loot, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="loot"] > :is(.ic-cols, .ic-stage), :root[data-ui="iron"] .ic-chest[data-view="play"] > :is(.ic-cols, .ic-loot) { display: none; }
+:root[data-ui="iron"] .ic-cols { flex: 1; display: grid; grid-template-columns: calc(168 * var(--m-ap)) minmax(0, 1fr); gap: calc(9 * var(--m-ap)); min-height: 0; }
+:root[data-ui="iron"] .ic-left, :root[data-ui="iron"] .ic-right { min-width: 0; min-height: 0; padding-right: var(--m-ap); overflow: hidden auto; scrollbar-width: thin; }
+:root[data-ui="iron"] .ic-left > *, :root[data-ui="iron"] .ic-loot { min-width: 0; }
+:root[data-ui="iron"] .ic-chest .ik-sec { gap: calc(4 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0 calc(2 * var(--m-ap)); line-height: 1.1; }
+:root[data-ui="iron"] .ic-chest .ik-row { gap: calc(3 * var(--m-ap)); font-size: var(--t-micro); line-height: 1.4; }
+:root[data-ui="iron"] .ic-chest .is-hot > b { color: var(--k-ember-3); }
+:root[data-ui="iron"] .ic-note { color: var(--k-label); }
+:root[data-ui="iron"] .ic-note.is-dim { color: var(--k-count); }
+
+/* ── THE SCENE: the firebox and the chest on its ledge; the left column shows the half with both ── */
+:root[data-ui="iron"] .ic-scene { position: relative; flex: none; width: calc(306 * var(--m-ap)); height: calc(96 * var(--m-ap)); margin: 0 auto; overflow: hidden; image-rendering: pixelated; background: url('../../assets/ui/tower/firebox.png') 0 0 / calc(306 * var(--m-ap)) calc(96 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .ic-scene > :is(i, img) { position: absolute; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic-fire { left: calc(118 * var(--m-ap)); top: calc(6 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(62 * var(--m-ap)); background: url('../../assets/ui/tower/fire.png') 0 0 / calc(512 * var(--m-ap)) calc(62 * var(--m-ap)); animation: ic-fire-loop 1s steps(8, jump-none) infinite; }
+:root[data-ui="iron"] .ic-box { left: calc(234 * var(--m-ap)); top: calc(39 * var(--m-ap)); width: calc(56 * var(--m-ap)); height: calc(50 * var(--m-ap)); background: url('../../assets/ui/tower/chest.png') 0 0 / calc(2240 * var(--m-ap)) calc(50 * var(--m-ap)); animation: ic-box-loop 5s steps(40, jump-none) infinite; }
+:root[data-ui="iron"] .ic-smoke { left: calc(226 * var(--m-ap)); top: calc(17 * var(--m-ap)); width: calc(72 * var(--m-ap)); height: calc(76 * var(--m-ap)); background: url('../../assets/ui/tower/chest-smoke.png') 0 0 / calc(2880 * var(--m-ap)) calc(76 * var(--m-ap)); animation: ic-smoke-loop 5s steps(40, jump-none) infinite; }
+@keyframes ic-fire-loop { from { background-position: 0 0; } to { background-position: calc(-448 * var(--m-ap)) 0; } }
+@keyframes ic-box-loop { from { background-position: 0 0; } to { background-position: calc(-2184 * var(--m-ap)) 0; } }
+@keyframes ic-smoke-loop { from { background-position: 0 0; } to { background-position: calc(-2808 * var(--m-ap)) 0; } }
+:root[data-ui="iron"] .ic-scene.is-half { width: calc(168 * var(--m-ap)); background-position: calc(-125 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .is-half > .ic-fire { left: calc(-7 * var(--m-ap)); }
+:root[data-ui="iron"] .is-half > .ic-box { left: calc(109 * var(--m-ap)); }
+:root[data-ui="iron"] .is-half > .ic-smoke { left: calc(101 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-scene > :is(.ic-lid, .ic-column) { left: calc(230 * var(--m-ap)); top: calc(10 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(80 * var(--m-ap)); background: right 0 / auto calc(80 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .ic-scene[data-metal="bronze"] > .ic-lid { background-image: url('../../assets/ui/tower/chest-open-bronze.png'); }
+:root[data-ui="iron"] .ic-scene[data-metal="bronze"] > .ic-column { background-image: url('../../assets/ui/tower/chest-column-bronze.png'); }
+:root[data-ui="iron"] .ic-scene[data-metal="silver"] > .ic-lid { background-image: url('../../assets/ui/tower/chest-open-silver.png'); }
+:root[data-ui="iron"] .ic-scene[data-metal="silver"] > .ic-column { background-image: url('../../assets/ui/tower/chest-column-silver.png'); }
+:root[data-ui="iron"] .ic-scene[data-metal="gold"] > .ic-lid { background-image: url('../../assets/ui/tower/chest-open-gold.png'); }
+:root[data-ui="iron"] .ic-scene[data-metal="gold"] > .ic-column { background-image: url('../../assets/ui/tower/chest-column-gold.png'); }
+:root[data-ui="iron"] .ic-scene[data-metal="platinum"] > .ic-lid { background-image: url('../../assets/ui/tower/chest-open-platinum.png'); }
+:root[data-ui="iron"] .ic-scene[data-metal="platinum"] > .ic-column { background-image: url('../../assets/ui/tower/chest-column-platinum.png'); }
+:root[data-ui="iron"] .ic-scene > img { left: calc(246 * var(--m-ap)); top: calc(13 * var(--m-ap)); width: calc(32 * var(--m-ap)); height: calc(32 * var(--m-ap)); }
+
+/* ── WHAT A CHEST HOLDS: which piece a find is, what is rolled apart, what is always there, the cost ── */
+:root[data-ui="iron"] .ic-pieces { display: flex; justify-content: space-between; }
+:root[data-ui="iron"] .ic-piece { width: calc(22 * var(--m-ap)); text-align: center; font-weight: 700; line-height: 1.1; color: var(--k-count); }
+:root[data-ui="iron"] .ic-piece > span { display: block; margin-top: var(--m-ap); }
+:root[data-ui="iron"] .ic-piece.is-own { color: var(--k-new); }
+:root[data-ui="iron"] .ic-holds > .ic-note { margin-top: var(--m-ap); line-height: 1.15; }
+:root[data-ui="iron"] .ic-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(2 * var(--m-ap)) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-facts.is-rare { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+:root[data-ui="iron"] .ic-fact { display: flex; align-items: center; gap: calc(3.5 * var(--m-ap)); min-width: 0; line-height: 1.1; color: var(--k-count); }
+:root[data-ui="iron"] .ic-fact b { display: block; font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .ic-costs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0 calc(9 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-costs > .ik-row { line-height: 1.32; }
+
+/* ── THE KEYS: a plate a metal, its word and how many ── */
+:root[data-ui="iron"] .ic-right > .ik-tabs { margin-bottom: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-right > .ik-tabs > .ik-tab { flex: 1; padding-top: var(--m-ap); }
+:root[data-ui="iron"] .ic-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(4 * var(--m-ap)); padding: var(--m-ap); }
+:root[data-ui="iron"] .ic-keys > .ic-key { display: grid; grid-template: auto auto / calc(16 * var(--m-ap)) minmax(0, 1fr); column-gap: var(--m-ap); align-items: center; margin: 0; padding: calc(2 * var(--m-ap)) 0 calc(2 * var(--m-ap)) var(--m-ap); border: 0; text-align: left; white-space: nowrap; cursor: pointer; color: var(--k-count); font: 500 var(--t-micro)/1.1 var(--f-ui); font-variant-numeric: lining-nums; background: var(--k-tip-head); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .ic-key > img { grid-row: 1 / 3; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); image-rendering: pixelated; }
+:root[data-ui="iron"] .ic-key > b { font: 700 var(--t-micro)/1.1 var(--f-label); color: var(--k-value); }
+:root[data-ui="iron"] .ic-key.is-none > img { filter: grayscale(.8) brightness(.55); }
+:root[data-ui="iron"] .ic-key.is-none > b { color: var(--k-count); }
+:root[data-ui="iron"] .ic-key:is(:hover, :focus-visible) > b { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ic-key:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); }
+:root[data-ui="iron"] .ic-key[aria-checked="true"] { background: linear-gradient(color-mix(in srgb, var(--k-ember-1) 24%, var(--k-body)), color-mix(in srgb, var(--k-ember-1) 7%, var(--k-body))); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 var(--m-ap) var(--m-bronze-2); }
+
+/* ── THE CHANCE: the one big number, what makes it beside it ── */
+:root[data-ui="iron"] .ic-chance { display: grid; grid-template-columns: calc(80 * var(--m-ap)) minmax(0, 1fr); align-items: center; gap: calc(8 * var(--m-ap)); margin: var(--m-ap); padding-right: calc(6 * var(--m-ap)); background: var(--k-vdiv-lo); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-bronze-dd); }
+:root[data-ui="iron"] .ic-num { padding: calc(2.5 * var(--m-ap)) 0 calc(3 * var(--m-ap)); text-align: center; line-height: 1.1; color: var(--k-gold); background: linear-gradient(color-mix(in srgb, var(--k-ember-1) 24%, var(--k-body)), color-mix(in srgb, var(--k-ember-1) 7%, var(--k-body))); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); }
+:root[data-ui="iron"] .ic-num > b { display: block; font-family: var(--f-display); font-weight: 700; font-size: clamp(var(--t-h1), calc(22 * var(--m-ap)), var(--t-front)); line-height: 1.08; color: var(--k-new); }
+:root[data-ui="iron"] .ic-chance.is-sure .ic-num > b { color: var(--k-count-ink); }
+:root[data-ui="iron"] .ic-sum i { margin-right: var(--m-ap); font-weight: 500; color: var(--k-meta); }
+:root[data-ui="iron"] .ic-chance + .ic-note { margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-note.is-brief { display: none; }
+
+/* ── THE CINDER BOOST: four presses, each its chance and price, and whether it is worth it ── */
+:root[data-ui="iron"] .ic-head { display: flex; align-items: center; margin: calc(3 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-head > .ik-sec { flex: 1; margin: 0; }
+:root[data-ui="iron"] .ic-head > .hh-tool.is-link { flex: none; min-height: 0; margin: 0 0 0 calc(5 * var(--m-ap)); padding: 0; font-size: var(--t-micro); line-height: 1.1; }
+:root[data-ui="iron"] .ic-boosts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3.5 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost { display: block; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0 0 calc(4 * var(--m-ap)); text-align: center; letter-spacing: 0; text-transform: none; font: 500 var(--t-micro)/1.1 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .ic-boosts > .hh-tool.ic-boost[aria-pressed="true"]:hover:not(:disabled) { color: var(--k-btn-sel); border-image-source: url('../../assets/ui/iron/kit/btn-sel.png'); }
+:root[data-ui="iron"] .ic-boost > b { display: block; font: 700 var(--t-small)/1.15 var(--f-ui); }
+:root[data-ui="iron"] .ic-boost u { margin-left: calc(3 * var(--m-ap)); text-decoration: none; color: var(--k-new); }
+:root[data-ui="iron"] .ic-boost > span { display: block; }
+:root[data-ui="iron"] .ic-boost.is-waste:not([aria-pressed="true"]) { opacity: .55; }
+:root[data-ui="iron"] .ic-advice { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); min-height: calc(17 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); color: var(--k-gold); background: color-mix(in srgb, var(--k-gold) 9%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-gold); }
+:root[data-ui="iron"] .ic-advice > p { flex: 1; }
+:root[data-ui="iron"] .ic-advice.is-bad { color: var(--k-loss); background: color-mix(in srgb, var(--k-loss) 14%, transparent); box-shadow: inset var(--m-ap) 0 0 var(--k-loss); }
+:root[data-ui="iron"] .ic-advice > .hh-tool { flex: none; margin: 0; }
+
+/* ── HOW MANY, the week as embers, and what several come to ── */
+:root[data-ui="iron"] .ic-count { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-count > .hh-tool { margin: 0; }
+:root[data-ui="iron"] .ic-chest .ic-count > .hh-tool[data-n]:not(:last-of-type) { width: calc(20 * var(--m-ap)); min-width: 0; padding-left: 0; padding-right: 0; }
+:root[data-ui="iron"] .ic-count > b { min-width: calc(15 * var(--m-ap)); text-align: center; font: 700 var(--t-h2)/1 var(--f-display); color: var(--k-new); }
+:root[data-ui="iron"] .ic-week { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: calc(3 * var(--m-ap)); white-space: nowrap; color: var(--k-count); }
+:root[data-ui="iron"] .ic-week > b { color: var(--k-value); }
+:root[data-ui="iron"] .ic-embers { display: flex; gap: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-embers > i { width: calc(8 * var(--m-ap)); height: calc(8 * var(--m-ap)); image-rendering: pixelated; background: url('../../assets/ui/tower/embers.png') calc(-8 * var(--m-ap)) 0 / calc(16 * var(--m-ap)) calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-embers > .is-lit { background-position: 0 0; }
+:root[data-ui="iron"] .ic-several { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: calc(8 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-least > span, :root[data-ui="iron"] .ic-odds > span { display: block; margin-bottom: var(--m-ap); font: 700 var(--t-micro)/1.1 var(--f-label); color: var(--k-head); }
+:root[data-ui="iron"] .ic-least > b { display: block; font-family: var(--f-display); font-weight: 700; font-size: clamp(var(--t-h2), calc(13 * var(--m-ap)), var(--t-num)); line-height: 1.1; color: var(--k-new); }
+:root[data-ui="iron"] .ic-odd { display: grid; grid-template-columns: calc(30 * var(--m-ap)) minmax(0, 1fr) calc(24 * var(--m-ap)); align-items: center; gap: calc(3 * var(--m-ap)); line-height: 1.2; white-space: nowrap; color: var(--k-count); }
+:root[data-ui="iron"] .ic-odd > i { height: calc(4 * var(--m-ap)); box-sizing: border-box; padding: var(--m-ap); background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .ic-odd s { display: block; height: calc(2 * var(--m-ap)); text-decoration: none; background: linear-gradient(var(--k-new) 25%, var(--k-ember-3) 25% 50%, var(--k-ember-1) 50%); }
+:root[data-ui="iron"] .ic-odd > b { text-align: right; color: var(--k-value); }
+
+/* ── THE FOOT: what the press takes or why it is off, and the press ── */
+:root[data-ui="iron"] .ic-sill { flex: none; display: flex; align-items: center; gap: calc(6 * var(--m-ap)); box-sizing: border-box; min-height: calc(24 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .ic-sill > :first-child { flex: 1; min-width: 0; }
+:root[data-ui="iron"] .ic-sill > :is(.hh-tool, .hw-primary) { flex: none; width: auto; margin: 0; }
+:root[data-ui="iron"] .ic-uses { color: var(--k-label); }
+:root[data-ui="iron"] .ic-why { color: var(--k-loss); }
+:root[data-ui="iron"] .ic-beads { display: flex; gap: calc(3.5 * var(--m-ap)); padding: var(--m-ap); }
+:root[data-ui="iron"] .ic-beads > i { width: calc(6 * var(--m-ap)); height: calc(6 * var(--m-ap)); background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-groove); }
+:root[data-ui="iron"] .ic-beads > .is-miss { background: var(--k-bronze-dd); }
+:root[data-ui="iron"] .ic-beads > .is-hit { background: var(--k-new); }
+:root[data-ui="iron"] .ic-beads > .is-now { background: var(--k-ember-1); box-shadow: 0 0 0 var(--m-ap) var(--k-void), 0 0 0 calc(1.5 * var(--m-ap)) var(--k-ember-3); }
+
+/* ── THE OPENING: the stage over the whole page, its words over the dark, and the inks its canvas reads ── */
+:root[data-ui="iron"] .ic-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; cursor: pointer; background: var(--k-void); }
+:root[data-ui="iron"] .ic-stage > canvas { position: absolute; left: 0; bottom: 0; display: block; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic-say { position: absolute; left: 0; right: 0; top: calc(6 * var(--m-ap)); text-align: center; pointer-events: none; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); text-shadow: 0 var(--m-ap) 0 var(--k-void), var(--m-ap) 0 0 var(--k-void), calc(-1 * var(--m-ap)) 0 0 var(--k-void), 0 calc(-1 * var(--m-ap)) 0 var(--k-void); }
+:root[data-ui="iron"] .ic-say > em { display: block; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-gold); }
+:root[data-ui="iron"] .ic-say > b { display: block; font: 700 var(--t-h1)/1.25 var(--f-display); color: var(--k-new); }
+:root[data-ui="iron"] .ic-say.is-cold > b { font-size: var(--t-h2); color: var(--k-ember-3); }
+:root[data-ui="iron"] .ic-seat { position: absolute; right: calc(8 * var(--m-ap)); bottom: calc(6 * var(--m-ap)); pointer-events: none; font: 700 var(--t-micro)/1.2 var(--f-label); color: var(--k-label); }
+:root[data-ui="iron"] .ic-ink { position: absolute; width: 0; height: 0; overflow: hidden; }
+:root[data-ui="iron"] .ic-ink[data-ink="dark"], :root[data-ui="iron"] .ic-ink[data-ink="gloom"] { color: var(--k-void); }
+:root[data-ui="iron"] .ic-ink[data-ink="spark"] { color: var(--k-new); }
+:root[data-ui="iron"] .ic-ink[data-ink="coal"] { color: var(--k-ember-3); }
+:root[data-ui="iron"] .ic-ink[data-metal="bronze"][data-ink="low"] { color: var(--m-bronze-1); }
+:root[data-ui="iron"] .ic-ink[data-metal="bronze"][data-ink="mid"] { color: var(--k-ember-2); }
+:root[data-ui="iron"] .ic-ink[data-metal="bronze"][data-ink="high"] { color: var(--k-new); }
+:root[data-ui="iron"] .ic-ink[data-metal="silver"][data-ink="low"] { color: var(--dye-15); }
+:root[data-ui="iron"] .ic-ink[data-metal="silver"][data-ink="mid"] { color: color-mix(in srgb, var(--m-bone-1) 45%, var(--m-frost-1)); }
+:root[data-ui="iron"] .ic-ink[data-metal="silver"][data-ink="high"] { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .ic-ink[data-metal="gold"][data-ink="low"] { color: var(--m-bronze-1); }
+:root[data-ui="iron"] .ic-ink[data-metal="gold"][data-ink="mid"] { color: var(--m-torch-1); }
+:root[data-ui="iron"] .ic-ink[data-metal="gold"][data-ink="high"] { color: var(--k-count-ink); }
+:root[data-ui="iron"] .ic-ink[data-metal="platinum"][data-ink="low"] { color: var(--dye-12); }
+:root[data-ui="iron"] .ic-ink[data-metal="platinum"][data-ink="mid"] { color: var(--m-frost-1); }
+:root[data-ui="iron"] .ic-ink[data-metal="platinum"][data-ink="high"] { color: color-mix(in srgb, var(--k-btn-hover) 80%, var(--m-frost-1)); }
+
+/* ── WHAT CAME OUT ── */
+:root[data-ui="iron"] .ic-loot { flex: 1; min-height: 0; overflow: hidden auto; }
+:root[data-ui="iron"] .ic-finds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(4 * var(--m-ap)); padding: var(--m-ap); }
+:root[data-ui="iron"] .ic-finds > .ic-got { display: flex; align-items: center; gap: calc(5.5 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .ic-got b { display: block; font: 700 var(--t-small)/1.2 var(--f-display); color: var(--k-new); }
+:root[data-ui="iron"] .ic-got span { display: block; line-height: 1.15; }
+:root[data-ui="iron"] .ic-after { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 calc(13 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+
+/* ── A SHORT PAGE (1366 x 768 and 1440 x 900, the window over the bar): the scene and the standing words step back so the choices, the cost and the press all stand in view ── */
+:root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: none; }
+@container ic-tab (max-height: 610px) {
+  :root[data-ui="iron"] .ic-head > .hh-tool.is-spare { display: inline-flex; }
+:root[data-ui="iron"] .ic-left > .ic-scene, :root[data-ui="iron"] .ic-loot > .ic-scene { display: none; }
+:root[data-ui="iron"] .ic-chest .ic-note.is-offer, :root[data-ui="iron"] .ic-chest .ic-holds > .ic-note { display: none; }
+:root[data-ui="iron"] .ic-chest .ik-sec, :root[data-ui="iron"] .ic-chest .ic-head { margin: calc(1.5 * var(--m-ap)) 0 calc(.5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-chest .ic-head > .ik-sec { margin: 0; }
+:root[data-ui="iron"] .ic-chest .ik-sec.is-count, :root[data-ui="iron"] .ic-chest .ic-note.is-long, :root[data-ui="iron"] .ic-chest .ic-note.is-again { display: none; }
+:root[data-ui="iron"] .ic-chest .ic-note.is-brief { display: block; }
+:root[data-ui="iron"] .ic-chance + .ic-note, :root[data-ui="iron"] .ic-chest .ic-note.is-brief { margin-top: var(--m-ap); line-height: 1.15; }
+:root[data-ui="iron"] .ic-right { display: flex; flex-direction: column; }
+:root[data-ui="iron"] .ic-right > * { flex: none; }
+:root[data-ui="iron"] .ic-right > .ik-tabs { margin-bottom: var(--m-ap); }
+:root[data-ui="iron"] .ic-right > .ik-tabs > .ik-tab { padding-top: 0; padding-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-keys > .ic-key { padding-top: var(--m-ap); padding-bottom: var(--m-ap); }
+:root[data-ui="iron"] .ic-num > b { font-size: clamp(var(--t-h1), calc(20 * var(--m-ap)), var(--t-front)); line-height: 1; }
+:root[data-ui="iron"] .ic-right > .ic-advice { min-height: calc(15 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-chance > .ic-num { padding: 0 0 var(--m-ap); }
+:root[data-ui="iron"] .ic-sum > .ik-row { line-height: 1.2; }
+:root[data-ui="iron"] .ic-boosts, :root[data-ui="iron"] .ic-advice, :root[data-ui="iron"] .ic-several { margin-top: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-right > .ic-several { order: 1; }
+:root[data-ui="iron"] .ic-right > .ic-count { order: 2; position: sticky; bottom: 0; margin-top: auto; padding-top: var(--m-ap); background: var(--k-body); }
+:root[data-ui="iron"] .ic-chest > .ic-sill { min-height: 0; margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-stage > .ic-say { left: 64%; right: calc(4 * var(--m-ap)); top: calc(16 * var(--m-ap)); text-align: left; }
+:root[data-ui="iron"] .ic-stage > .ic-say > b { font-size: var(--t-h2); }
+}
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ic-scene > i { animation: none; } }

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/tower-iron/shaft.js — THE SHAFT: the chimney the Climb goes up, the wings the Descent goes down (?ui=iron).
 //
-// One drawing for both. The picture is assets/ui/iron/tower/shaft-*.png (where a floor stands on it: src/data/tower-shaft-art.js); over it
+// One drawing for both. The picture is assets/ui/iron/tower/shaft-*.webp (where a floor stands on it: src/data/tower-shaft-art.js); over it
 // stand a landing's name on its ledge, a Keeper on every landing not cleared yet, the heroes at the floors the server says, and two small
 // canvases: the still one is the dark over what nobody here has reached with a notch a floor, the live one is the sparks (or the drips) of
 // the part in view, a few times a second and only while it is on screen. A landing the server lists as a start is a press, the live window's
@@ -28,7 +28,7 @@ export function patchFace(doc, box, hero) {
   paintFace(doc, box.firstChild, hero.sprite, hero.dye || null, HEAD_CROP);
 }
 
-/** A Keeper, by monster id: its row of keepers.png, or the creature's own sprite for one drawn later than the sheet. */
+/** A Keeper, by monster id: its row of keepers.webp, or the creature's own sprite for one drawn later than the sheet. */
 export const keeperHtml = (id) => (A.KEEPERS.includes(id) ? '<i class="bt-kp" style="--bt-r:' + A.KEEPERS.indexOf(id) + '"></i>' : '<canvas class="bt-kp is-own" data-keeper="' + id + '"></canvas>');
 export function drawKeepers(doc, root) {
   const v = new URL(import.meta.url).searchParams.get('v') || '';

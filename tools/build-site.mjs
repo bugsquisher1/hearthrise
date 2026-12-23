@@ -136,7 +136,7 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/report/*.png',                             // the new interface's Hunt Report: rolled scrolls, seals, marks (report.css, report-parchment.js)
   'assets/ui/iron/shop/*.png',                               // the new interface's Shop: the stall, Bess at her counter, signs, shelves, price tags (iron-shop.css)
   'assets/ui/iron/town/*.png',                               // the new interface's Farm, House and Havora: the props their scenes stand up (src/data/world/town-props.js)
-  'assets/ui/iron/tower/*.png',                              // the new interface's Burning Tower: the chimney, the two wings, the Keepers (iron-tower.css)
+  'assets/ui/iron/tower/*.webp',                             // the new interface's Burning Tower: the chimney, the two wings, the Keepers (iron-tower.css)
   'assets/ui/iron/storage/*.png',                            // the new interface's Storage: the five chests, shut and open (iron-storage.css)
   'assets/ui/iron/social/*.png',                             // the new interface's Party, Friends, Clan and Leaderboards: banners, campfire, lantern post, clan cloths, steps (iron-social.css)
   'assets/ui/iron/work/*.png',                               // the new interface's Work: the nine trades' signs, the five gathering places, the workstation tiers (iron-work.css)

@@ -29,9 +29,9 @@
 /* ── THE SHAFT ── */
 :root[data-ui="iron"] .bt-shaft { position: relative; min-height: 0; margin: var(--m-ap); overflow: hidden auto; background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void); scrollbar-width: thin; outline: none; }
 :root[data-ui="iron"] .bt-in { position: relative; width: calc(177 * var(--m-ap)); overflow: clip; background: 0 var(--bt-at, 0) / calc(177 * var(--m-ap)) auto no-repeat; image-rendering: pixelated; }
-:root[data-ui="iron"] .bt-in[data-art="tower"], :root[data-ui="iron"] .bt-in[data-art="tower"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-tower.png'); }
-:root[data-ui="iron"] .bt-in[data-art="flooded"], :root[data-ui="iron"] .bt-in[data-art="flooded"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-flooded.png'); }
-:root[data-ui="iron"] .bt-in[data-art="bone"], :root[data-ui="iron"] .bt-in[data-art="bone"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-bone.png'); }
+:root[data-ui="iron"] .bt-in[data-art="tower"], :root[data-ui="iron"] .bt-in[data-art="tower"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-tower.webp'); }
+:root[data-ui="iron"] .bt-in[data-art="flooded"], :root[data-ui="iron"] .bt-in[data-art="flooded"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-flooded.webp'); }
+:root[data-ui="iron"] .bt-in[data-art="bone"], :root[data-ui="iron"] .bt-in[data-art="bone"] .bt-slabs > i { background-image: url('../../assets/ui/iron/tower/shaft-bone.webp'); }
 :root[data-ui="iron"] .bt-slabs > i { position: absolute; left: 0; width: 100%; background-size: calc(177 * var(--m-ap)) auto; background-repeat: no-repeat; }
 :root[data-ui="iron"] .bt-in > canvas { width: calc(177 * var(--m-ap)); pointer-events: none; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-dark { position: absolute; left: 0; top: 0; z-index: 1; }
@@ -57,7 +57,7 @@
 :root[data-ui="iron"] .bt-band { position: absolute; left: 24px; z-index: 3; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); pointer-events: none; }
 :root[data-ui="iron"] .bt-band.is-far { color: var(--k-count); }
 /* a Keeper, four frames a second on its own row */
-:root[data-ui="iron"] .bt-kp { display: block; width: 128px; height: 128px; background: url('../../assets/ui/iron/tower/keepers.png') 0 calc(var(--bt-r, 0) * -128px) / 512px auto no-repeat; image-rendering: pixelated; animation: bt-keep 1s steps(4) infinite; pointer-events: none; }
+:root[data-ui="iron"] .bt-kp { display: block; width: 128px; height: 128px; background: url('../../assets/ui/iron/tower/keepers.webp') 0 calc(var(--bt-r, 0) * -128px) / 512px auto no-repeat; image-rendering: pixelated; animation: bt-keep 1s steps(4) infinite; pointer-events: none; }
 :root[data-ui="iron"] canvas.bt-kp { width: auto; height: auto; background: none; animation: none; }
 @keyframes bt-keep { from { background-position: 0 calc(var(--bt-r, 0) * -128px); } to { background-position: -512px calc(var(--bt-r, 0) * -128px); } }
 :root[data-ui="iron"] .bt-keep { position: absolute; left: 112px; z-index: 2; display: flex; align-items: flex-end; justify-content: center; width: 128px; height: 128px; clip-path: inset(34px 26px 0); }
@@ -137,8 +137,8 @@
 :root[data-ui="iron"] .bt-wings { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(4 * var(--m-ap)); margin-bottom: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .bt-wing { position: relative; display: flex; align-items: center; min-height: 0; margin: 0; padding: 1px 4px; background: none; box-shadow: none; font: inherit; color: var(--k-ink); text-align: left; cursor: pointer; }
 :root[data-ui="iron"] .bt-wing > i { position: absolute; inset: 0; opacity: .75; background-position: 0 -140px; background-size: calc(177 * var(--m-ap)) auto; image-rendering: pixelated; }
-:root[data-ui="iron"] .bt-wing[data-art="flooded"] > i { background-image: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 55%, transparent), transparent), url('../../assets/ui/iron/tower/shaft-flooded.png'); background-size: auto, calc(177 * var(--m-ap)) auto; }
-:root[data-ui="iron"] .bt-wing[data-art="bone"] > i { background-image: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 55%, transparent), transparent), url('../../assets/ui/iron/tower/shaft-bone.png'); background-size: auto, calc(177 * var(--m-ap)) auto; }
+:root[data-ui="iron"] .bt-wing[data-art="flooded"] > i { background-image: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 55%, transparent), transparent), url('../../assets/ui/iron/tower/shaft-flooded.webp'); background-size: auto, calc(177 * var(--m-ap)) auto; }
+:root[data-ui="iron"] .bt-wing[data-art="bone"] > i { background-image: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 55%, transparent), transparent), url('../../assets/ui/iron/tower/shaft-bone.webp'); background-size: auto, calc(177 * var(--m-ap)) auto; }
 :root[data-ui="iron"] .bt-wing > span { position: relative; flex: 1; min-width: 0; text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
 :root[data-ui="iron"] .bt-wing > img { position: relative; image-rendering: pixelated; }
 :root[data-ui="iron"] .bt-wing b { display: block; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .04em; color: var(--k-value); }

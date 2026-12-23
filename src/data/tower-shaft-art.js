@@ -7,7 +7,7 @@
 //   tower     the chimney: floor `n` is drawn `top` px from the picture's top, floor 0 at its foot
 //   flooded, bone   a wing: room 0 is `top` px down, room `n` near the foot
 //   WATER     how deep the water stands over each vault door of the Flooded Wing, a door each, the last one from there on
-//   KEEPERS   the rows of keepers.png (four 64 px frames each), by monster id
+//   KEEPERS   the rows of keepers.webp (four 64 px frames each), by monster id
 // A climb past the picture's last floor repeats its last ten (src/shell/windows/tower-iron/shaft.js). Pure data; no rule of the game is here.
 // ════════════════════════════════════════════════════════════════════════
 export const SHAFT_ART = Object.freeze({

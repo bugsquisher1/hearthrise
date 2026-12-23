@@ -44,6 +44,7 @@ import { wornPieceOf, freePiecesOf, storedPiecesOf, piecesOf, pieceById } from '
 import { pieceName, traitWords, traitRules, foundWords, standingWord, nameWithTraits } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { pieceGoesOn } from '../../piece-suits.js';
+import { bestHero } from '../../item-verdicts.js';
 import { breakParts } from '../../../core/break-down.js';
 import { tradingShut } from '../market-door.js';
 /* the Imbue block, the Carry over page and a Rare's Give load when a line can show them (slot-doors.js) */
@@ -391,6 +392,13 @@ export function pieceSuitWords(suit, sellGold, away) {
     off: !suit.mine && away ? t('bag.piece_suit_hunting', { name: suit.name }) : null, ask: t('bag.piece_sell_ask_suit', { name: suit.name, gold: sellGold }) };
 }
 
+/** The hero a free Rare's row names and its "Equip on" press dresses, or null: under the new screens the one Item Details calls Recommended, so the two never
+    disagree (review 2026-12-23 H76); on today's, the one piece-suits.js picks. */
+export function suitOf(st, p) {
+  const heroes = st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs];
+  return ironOn() ? bestHero(p, heroes, st.cs) : pieceGoesOn(heroes, p, st.cs);
+}
+
 function patchPieceFits(line, st, ctx, o) {
   const { sc } = st;
   const sec = piecesOf(st.cs);
@@ -411,9 +419,9 @@ function patchPieceFits(line, st, ctx, o) {
       const fit = pieceFitLines(p, need, { locked: off, lockWhy: offWhy });
       text(li.querySelector('.hw-fit-need'), fit.need);
       /* who of the account it suits: said first on the found line, with the press that puts it on them (pieceSuitWords) */
-      const suit = pieceGoesOn(st.account && typeof st.account.characters === 'function' ? st.account.characters() : [st.cs], p, st.cs);
+      const suit = suitOf(st, p);
       /* in a hunt it goes on her by the hunt's rules: off only when they refuse it, the hover saying which */
-      const onWhy = suit && !suit.mine && huntGear(suit.cs) ? wearBlock(suit.cs, p.base, pieceSlotOf(p), p.id) : '';
+      const onWhy = suit && !suit.mine && huntGear(suit.cs) ? wearBlock(suit.cs, p.base, suit.slot || pieceSlotOf(p), p.id) : '';
       const sw = pieceSuitWords(suit, p.sell === null ? '' : gold(p.sell), !!onWhy);
       text(li.querySelector('.hw-fit-from'), [p.stored ? t('bag.store_in_storage') : '', sw.line, fit.from].filter(Boolean).join(' · '));
       const onB = li.querySelector('[data-hs-act="wear-piece-on"]');

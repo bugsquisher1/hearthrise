@@ -220,10 +220,12 @@ function holdInside(w, layer, gap, floor = [], bars = [], hunt = false) {
 /** Where a window put at `put` stands while its foot may reach `room`: there, or higher, its head first and never over `edge`. Pure. */
 export const heldTop = (put, height, room, edge = 0) => ({ put, top: put + height > room ? Math.max(edge, room - height) : put });
 
-/* A window over the action bar that also lies across the dock says so: the dock and what stands on it wait (iron-hud.css). `floor` in the layer's px. */
+/* A window over the action bar that also lies across the dock says so: the dock and what stands on it wait (iron-hud.css). So does a popup wherever
+   it stands: nothing holds one above the dock, and the report dragged to the right had Hunt Again under Town, Social and Menu (review 2026-12-23
+   H86). `floor` in the layer's px. */
 function overDock(w, floor) {
   const base = w.parentElement.getBoundingClientRect(), b = w.getBoundingClientRect(), left = b.left - base.left, top = b.top - base.top;
-  const lap = w.hasAttribute('data-hs-over') && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
+  const lap = (w.hasAttribute('data-hs-over') || w.classList.contains('is-modal')) && floor.some((q) => q.width > 0 && q.height > 0 && q.left < left + b.width && left < q.left + q.width && q.top < top + b.height && top < q.top + q.height);
   if (lap) w.setAttribute('data-hs-over-dock', ''); else w.removeAttribute('data-hs-over-dock');
 }
 

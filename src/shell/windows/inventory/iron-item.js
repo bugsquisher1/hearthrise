@@ -28,12 +28,11 @@ import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
 import { signatureRuleOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
-import { roleName } from '../../role-name.js';
 import { itemOf } from '../../item-verdicts.js';
 import { shownLevel } from '../../iron-stats.js';
 import { standingOf } from '../../item-standing.js';
 import { placeItem, seatItem } from './item-place.js';
-import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, heroRows } from './item-facts.js';
+import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
 
 /** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
@@ -109,7 +108,6 @@ function factsHtml(st, sub, mine) {
 const VERDICT = Object.freeze({ best: 'up', upgrade: 'up', tradeoff: 'side', build: 'side', downgrade: 'down', cannot: 'no', worn: 'no', same: 'no' });
 const chip = (v) => '<span class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '"><i aria-hidden="true"></i>' + esc(t('details.verdict_' + v)) + '</span>';
 const reqWords = (n) => (n.req === 'level' ? t('item.need_level', { level: n.level }) : t('item.need_skill', { skill: skillWord(n.req), level: n.level }));
-const roleWords = (r) => (r.role ? t('details.role_to', { role: roleName(r.role) }) : t('details.removes', { item: r.off ? itemName(r.off.id) : '' }));
 
 /** What one hero's row says beside the name, as chips: the numbers of the role that move most, then the Traits gained and lost. */
 export function rowHtml(r, most) {

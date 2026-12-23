@@ -15,6 +15,8 @@
 //   HI-4  Alerts: the settings are the picked hero's own
 //   HI-5  the switch off: the live window as it was, and the new stylesheet never asked for
 //   HI-6  a row's bars are as tall as the numbers on them, so no bar strikes through its figures (walkthrough 2026-12-22, 14-heroes-bars)
+//   HI-7  on a short screen in a hunt no row is cut short: a hero who is not playing keeps its whole name and Level ("Tyl…", 2026-12-23), and a
+//         hunting hero's time is said whole or not at all ("Session 2h …")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Heroes under the new interface - rows whole in view, one page a hero, rename asks once
 // ci-run: node tests/heroes-iron.mjs
@@ -91,6 +93,21 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }
+    if (runs('HI-7')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { e.hunt_analyzer = Object.assign({}, e.hunt_analyzer, { hunt_ms: 38_520_000 }); } });   // 10h 42m, as long as a day's hunt says it
+      if (!up || !(await openWin(page, 'o', 'characters')) || !(await wait(page, (w) => { const r = document.querySelector(w + '.hz.is-hunting .hz-row.is-shut'); return !!r && getComputedStyle(r).display === 'grid'; }, W, 6000))) fails.push('HI-7 CONTROL: no hero who is not playing beside a hunt');
+      else {
+        const cut = await page.$$eval(W + '.hz-row.is-shut :is(.hz-name, .hz-doing)', (l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent + ' in ' + e.clientWidth + ' px'));
+        if (cut.length) fails.push('HI-7 a hero not playing is cut short in a hunt: ' + cut.join(', '));
+        const half = await page.$$eval(W + '.hz-row:not(.is-shut)', (l) => l.map((r) => {
+          const w = r.querySelector('.hz-who').getBoundingClientRect(), c = r.querySelector('.hz-clock'), b = c.getBoundingClientRect(), d = r.querySelector('.hz-doing');
+          const seen = b.width > 0 && b.top < w.bottom - 1, whole = b.right <= w.right + 1 && b.bottom <= w.bottom + 1 && c.parentElement.scrollWidth <= c.parentElement.clientWidth + 1;
+          return !c.textContent ? 'no time' : seen && !whole || d.scrollWidth > d.clientWidth + 1 ? d.textContent + ' | ' + c.textContent + ' in ' + Math.round(w.width) + ' px' : '';
+        }));
+        if (!half.length || half.some(Boolean)) fails.push('HI-7 a hunting hero\'s line is cut short: ' + JSON.stringify(half));
+      }
+      await ctx.close();
+    }
     if (runs('HI-2', 'HI-3', 'HI-4')) {
       const { ctx, page, errors, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: account(true) });
       if (!up || !(await openFour(page))) fails.push('HI-2 CONTROL: four heroes did not open');
@@ -158,6 +175,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['HI-7 the time is squeezed beside the activity', 'src/styles/heroes.css', 'display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; }', 'display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 0 calc(6 * var(--m-ap)); height: 44px; overflow: hidden; } :root[data-ui="iron"] .hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 176px auto; } :root[data-ui="iron"] .hz.is-hunting .hz-line { grid-column: 1 / -1; }'],
+  ['HI-7 a hero not playing takes the playing row\'s columns', 'src/styles/heroes.css', '.hz.is-hunting .hz-row:not(.is-shut) { grid-template-columns: 48px minmax(0, 1fr) 140px auto; }', '.hz.is-hunting .hz-row { grid-template-columns: 48px minmax(0, 1fr) 160px auto; }'],
   ['HI-1 the rows keep their full height in a hunt', 'src/shell/windows/characters-iron.js', "cls(root, 'is-hunting', !!hunt && !hunt.ended);", "cls(root, 'is-hunting', false);"],
   ['HI-1 a short screen keeps the tall rows', 'src/styles/heroes.css', 'gap: calc(1 * var(--m-ap)); margin: calc(-2 * var(--m-ap)) 0; }', '}'],
   ['HI-2 a press on a row shows the hero in the game', 'src/shell/windows/characters.js', "if (action === 'hero-pick') sc.pick = Number(el.getAttribute('data-slot'));", "if (action === 'hero-pick') { sc.pick = Number(el.getAttribute('data-slot')); ctx.goTo(sc.pick, null); }"],

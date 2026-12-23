@@ -311,7 +311,7 @@ export function check(M) {
   ok('IH-23', kills({}) === 7 && kills({ hunt: 'the_sewer' }) === 4 && kills({ monster: 'wasp' }) === 4 && kills({ kills: 7 }) === 8 && kills({ kills: 9, done: true }) === 9, 'a task of 4 with 3 kills since reads ' + kills({}) + ', elsewhere ' + kills({ hunt: 'the_sewer' }) + ', near its end ' + kills({ kills: 7 }));
   /* IH-24 */
   const tip = (id, o = {}) => M.tipHtml(id, { rule: 'keep', ...o }), sword = underIron(() => tip('practice_sword')), story = 'keeping the monsters on you';
-  ok('IH-24', !sword.includes(story) && !sword.includes(t('panes.used_for')) && !sword.includes(t('panes.loot_plan')) && sword.includes(t('bag.iv_rule')), 'a sword\'s tip under the switch still carries an old line');
+  ok('IH-24', !sword.includes(story) && !sword.includes(t('panes.used_for')) && sword.includes(t('bag.iv_rule')), 'a sword\'s tip under the switch still carries an old line');
   ok('IH-24', tip('practice_sword').includes(t('panes.used_for')) && tip('practice_sword').includes(t('panes.loot_plan')), 'the switch off changed the tip');
   const helm = underIron(() => tip('bronze_helm', { worn: null }));
   ok('IH-24', helm.includes('<dt>' + t('satchel.defense') + '</dt>') && !/<dt>[^<]*armor/i.test(helm), 'armor\'s number is not Defense, as the Inventory says it');

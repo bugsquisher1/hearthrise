@@ -76,6 +76,8 @@ const PLATES = Object.freeze(['online', 'chat-peek']);
 /* the new HUD's loot feed with its six lines, its tabs and Show Loot (widgets/iron-feed.js, iron-hud.css) */
 const FEED_FULL_PX = 216;
 const FEED_MIN_PX = 150;
+/** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Pure. */
+export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
 
 /**
  * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you
@@ -182,8 +184,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const out = Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel);
     const feed = screenHud.querySelector('[data-hs-widget="chat-peek"] > .hi-feed:not(.is-town, [hidden])');
     if (!feed || !feed.offsetHeight) return out;
-    const q = rel(feed), height = Math.max(q.height, FEED_FULL_PX), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height });
-    return out.concat({ left: at.left, top: q.top + q.height - height, width: q.width, height });
+    const q = fullFeed(rel(feed)), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height: q.height });
+    return out.concat({ ...q, left: at.left });
   }
 
   /* --hs-room per panel. The stack first (hud.js stackRoom: the analyzer leaves room for the Tally under it); on a desktop every
@@ -432,7 +434,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const kept = plate.querySelector('.hi-feed:not(.is-town)') && to !== null && to !== Math.round(q.left);
       const left = onBar || kept ? null : to;
       plate.classList.toggle('is-under-dock', left === null);
-      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(q, { left })); }
+      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(plate.querySelector('.hi-feed:not(.is-town)') ? fullFeed(q) : q, { left })); }
     }
     const lines = alerts ? Array.from(alerts.querySelectorAll('.hw-alerts:not(.is-empty) .hw-alert')) : [];
     if (alerts) coachYields(alerts);

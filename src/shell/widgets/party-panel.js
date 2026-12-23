@@ -393,13 +393,15 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   text(el.querySelector('.hp-msg'), fallen.some((x) => x.slot === sc.fellAt) ? '' : sc.msg);
   patchHold(el, r.hold, sc.pending, ctx.doc);
   const rule = ruleView(r);
-  patchRule(el, rule, sc.pending, iron ? rule.isLeader || !rule.leader ? t('hud.ir_runs_out') : t('hud.ir_runs_out_by', { name: rule.leader }) : null);
+  patchRule(el, rule, sc.pending, iron ? t('hud.ir_runs_out') : null, iron && !rule.isLeader && rule.leader ? t('hud.ir_set_by', { name: rule.leader }) : '');
   /* SAID ONCE (iron play-test P2-17): where the hunt bar's Leave Hunt already takes every own hero (hunt-topbar.js, ownPartyOut), the board
      does not print the same press again; beside a friend's seats, or on "The rest hunt on", the board's press is the only one */
   const own = leaveOwnView(ctx.account, ctx.character);
-  patchLeaveOwn(el, ownPartyOut(ctx.account, ctx.character).length > 1 ? { show: false, n: own.n } : own, sc);
-  /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up */
-  cls(el.querySelector('.hp-leave-own'), 'is-kept', r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
+  const covered = ownPartyOut(ctx.account, ctx.character).length > 1;
+  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);
+  /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up; under the new HUD not while
+     the hunt bar's press stands in for it, an empty gap over Leave Party (hunting review H67) */
+  cls(el.querySelector('.hp-leave-own'), 'is-kept', !(iron && covered) && r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
 };
 
 /* How many of this account's heroes sit in the party of `cs`. */

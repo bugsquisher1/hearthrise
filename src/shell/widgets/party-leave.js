@@ -28,7 +28,7 @@
 import { setLeaveTogether } from '../../session/party-intents.js';
 import { partyOutOf, bringPartyHome } from '../../session/party-home.js';
 import { runIntent } from '../intent-words.js';
-import { text, attr, prop } from '../../render/paint.js';
+import { text, attr, prop, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { runFallWords } from '../../hunt-view/summary-model.js';
 
@@ -59,7 +59,7 @@ export function ruleView(r) {
 /** The switch's skeleton (built once, inside the board or the Party window's tab). */
 export function ruleHtml() {
   return '<div class="hp-rule" hidden><p class="hs-note hp-rule-label"></p>'
-    + '<span class="hh-segs hp-rule-picks" role="group">'
+    + '<span class="hh-segs hp-rule-picks" role="group"><small class="hp-rule-by" hidden></small>'
     + '<button type="button" class="hh-seg" data-hs-act="rule-hunt-on" aria-pressed="false">' + t('away.line_hunt_on') + '</button>'
     + '<button type="button" class="hh-seg" data-hs-act="rule-all-home" aria-pressed="false">' + t('away.line_all_home') + '</button></span></div>'
     + '<button type="button" class="hh-tool hp-leave-own" data-hs-act="leave-own" hidden></button>';
@@ -102,13 +102,16 @@ export function leaveOwnAct(ctx, cs, sc, repaint, action) {
 }
 
 /** Patch the switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party
-    intent is in flight; `says`: the new HUD's own words for it. */
-export function patchRule(el, v, pending, says = null) {
+    intent is in flight; `says`: the new HUD's own words for it, `by`: who set it, for a reader who can't (its one answer then stands without presses). */
+export function patchRule(el, v, pending, says = null, by = '') {
   const box = el.querySelector('.hp-rule');
   prop(box, 'hidden', !v.show);
   const label = says || (v.isLeader || !v.leader ? t('away.line_falls') : t('party.rule_read', { name: v.leader }));
   text(el.querySelector('.hp-rule-label'), label);
   attr(box, 'title', t('party.rule_tip'));
+  cls(box, 'is-read', !!by);
+  prop(el.querySelector('.hp-rule-by'), 'hidden', !by);
+  text(el.querySelector('.hp-rule-by'), by);
   attr(el.querySelector('.hp-rule-picks'), 'aria-label', label);
   const off = !v.show || !v.isLeader || pending;
   for (const [act, on] of [['rule-hunt-on', v.show && !v.together], ['rule-all-home', v.show && v.together]]) {

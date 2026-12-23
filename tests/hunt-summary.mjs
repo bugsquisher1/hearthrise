@@ -1753,7 +1753,7 @@ async function runTests(M) {
     /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
     eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
     /* ...and why it is off: while he is here, where the way in is; after his event, that it ended */
-    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from World Boss, in the Hunts window', 'Event ended'], 'why Hunt again is off');
+    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from the World Boss panel', 'Event ended'], 'why Hunt again is off');
     /* THE RETURN CARD (played 2026-12-23: 11 h 37 min against him said only what the supplies cost): what ended the hunts, said once for a four of
        whom one has gone on to train, and the account's points with whether a reward waits */
     const AP = await import(u('src/shell/away-party.js'));

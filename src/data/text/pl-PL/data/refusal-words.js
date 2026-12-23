@@ -402,7 +402,7 @@ export const REFUSAL_WORDS = {
   'Start Floor not reached': 'Piętro startowe nieosiągnięte',
   'Level too low for the Tower': 'Za niski Poziom na Wieżę',
   'Party member\'s Level too low for the Tower': 'Członek drużyny ma za niski Poziom na Wieżę',
-  'Enter from World Boss, in the Hunts window': 'Wejdź przez panel Boss świata w oknie Polowania',
+  'Enter from the World Boss panel': 'Wejdź przez panel Bossa świata',
   'World boss not active': 'Boss świata jest nieaktywny',
   'Level too low for the world boss': 'Za niski Poziom na bossa świata',
   'Party member\'s Level too low for the world boss': 'Członek drużyny ma za niski Poziom na bossa świata',

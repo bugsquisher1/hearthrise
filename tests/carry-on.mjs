@@ -698,7 +698,7 @@ async function wordsArm() {
   }
   /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
      there's nothing to carry on."): one reason for all is said as it is, more than one names each hero */
-  for (const [whys, want] of [[['world_boss_only', 'world_boss_only'], /^Enter from World Boss, in the Hunts window$/], [['no_stamina', 'world_boss_only'], /^Wren stays in town: [^.]+\. Fenn stays in town: enter from World Boss, in the Hunts window\.$/]]) {
+  for (const [whys, want] of [[['world_boss_only', 'world_boss_only'], /^Enter from the World Boss panel$/], [['no_stamina', 'world_boss_only'], /^Wren stays in town: [^.]+\. Fenn stays in town: enter from World Boss, in the Hunts window\.$/]]) {
     const asked = [];
     const none = { go: 0, gold: 0, heroes: whys.map((why, slot) => ({ slot, state: 'no', why, name: ['Wren', 'Fenn'][slot], hunt: 'mill_pond' })) };
     const acct = { characters: () => [], character: () => null, server: { rpc: async (name) => { asked.push(name); return { ok: true, body: name === 'hr_carry_on_plan'

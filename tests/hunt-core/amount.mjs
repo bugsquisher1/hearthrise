@@ -35,7 +35,7 @@
 //   temper-paths, imbue-paths   both paths: Temper 5 on every slot and three imbuements each change Muster's four through the real settle,
 //                and 10-minute and 100-second windows play one hunt (a closed hunt and a viewed one)
 //
-// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/imbue.js src/core/hunt/imbue-leech.js
+// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/combat-sim.js src/core/imbue.js src/core/hunt/imbue-leech.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, groundRow, gridOf, mon, world } from './fixtures/h1.js';
@@ -45,6 +45,7 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 const V = sourceQuery(ROOT);
 async function load(root) {
   const M = await loadCore(root);
+  M.root = root;
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   M.amount = await imp('src/core/hunt/amount.js');
   M.amountData = (await imp('src/data/amount.js')).AMOUNT;
@@ -471,10 +472,11 @@ cases.leech = (M) => {
 };
 /* BOTH PATHS (CLAUDE.md section 4; lane/tp-im-steps): Temper on steps and three imbuements on Muster Barrows' four, through the real settle
    (play-ground.mjs: the server's one settle), in 10-minute windows (a closed hunt) and 100-second ones (a viewed hunt): each changes the
-   hunt, and the two cuts play one hunt. Read from the repository's own settle (no mutant reaches it: the cases above hold the rules). */
+   hunt, and the two cuts play one hunt. Read from the settle of the tree M was loaded from: the repository's own, or a mutant's (PATH_TREES). */
+const PATH_TREES = Object.freeze(['src/render', 'supabase/functions/hr-accrue', 'tests/hunt-core/fixtures']);
 async function pathsOf(M, opts) {
-  const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href + V);
-  const P = await loadPlay(ROOT);
+  const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href + V);
+  const P = await loadPlay(M.root);
   const four = ['tank', 'melee_dps', 'mage', 'healer'];
   const go = (o, windowMs) => {
     const r = P.run(G, 70, four, { spanMs: 600000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 570 }),
@@ -502,8 +504,8 @@ const pathCases = {
   'might-paths': async (M) => {
     const HELM = { tank: 'cranemans_helm', melee_dps: 'cranemans_helm', mage: 'bakers_cap', healer: 'bakers_cap' };
     const TWIN = { cranemans_helm: 'mithril_helm', bakers_cap: 'warlock_helmet' };
-    const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href + V);
-    const { kitFor } = await loadPlay(ROOT);
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href + V);
+    const { kitFor } = await loadPlay(M.root);
     const on = (pick) => ({ equipment: (role, i, L) => ({ ...kitFor(L, role), helmet: pick(HELM[role]) }) });
     const twin = await pathsOf(M, on((id) => TWIN[id])), p = await pathsOf(M, on((id) => id));
     if (twin.closed === p.closed) return 'four Catacombs helmets played the hunt of their plain twins: the bonus never reached the settle';
@@ -549,6 +551,7 @@ const mutants = [
   { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/core/hunt/danger.js', "it.cut === 'heavy' ? AMOUNT.cutSteps.weapon", "it.cut === 'heavy' ? 0"]] },
   { name: 'every cape back under the meal cap', case: 'cuts-and-capes', edits: [[A, '    cond -= cutStepsOf(int(target.wornCutPm));', ''], [A, "add('temper', cutStepsOf(int(u.armorPm) - int(u.wornCutPm))", "add('temper', cutStepsOf(int(u.armorPm))"]] },
   { name: 'the worn bonus never reaches the snapshot', case: 'might', edits: [['src/core/combat.js', '  if (might) Object.assign(s, { mightPm: might });', '']] },
+  { name: 'the settle never puts the worn bonus on the unit', case: 'might-paths', edits: [['src/core/combat-sim.js', '  if (snap.mightPm) u.mightPm = snap.mightPm;', '  if (false) u.mightPm = snap.mightPm;']] },
   { name: 'the worn bonus never reaches a blow', case: 'might', edits: [[A, ' + mightSteps(source);', ';']] },
   { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
   { name: 'the worn bonus does nothing in the Tower and the Catacombs', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
@@ -587,10 +590,10 @@ for (const [cn, fn] of Object.entries(pathCases)) {
   R.ok(!why, cn + ': ' + why);
 }
 for (const mu of mutants) {
-  const p = plant(mu.edits, ['src/render']);
+  const p = plant(mu.edits, pathCases[mu.case] ? PATH_TREES : ['src/render']);
   try {
     let why = null;
-    try { why = cases[mu.case](await load(p.root)); } catch (e) { why = 'threw ' + e.message; }
+    try { why = await (cases[mu.case] || pathCases[mu.case])(await load(p.root)); } catch (e) { why = 'threw ' + e.message; }
     if (process.env.H2_WHY) console.log('  mutant "' + mu.name + '" -> ' + why);
     R.ok(caughtBy(why), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(why));
   } finally { p.done(); }

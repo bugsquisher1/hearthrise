@@ -1373,6 +1373,11 @@
         "bytes": 4215710,
         "on": "2026-12-23",
         "why": "a worn item can add damage and healing (mightPm, the Catacombs' helmets): combat.js, member.js, combat-sim.js, amount.js, and the armor's rule in catacomb-armor.js"
+      },
+      {
+        "bytes": 4215648,
+        "on": "2026-12-23",
+        "why": "cut locked in (62 bytes)"
       }
     ]
   }

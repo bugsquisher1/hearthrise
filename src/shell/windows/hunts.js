@@ -573,7 +573,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
       /* a party out elsewhere, or on another Risk, comes home first (party-move.js): the same Start then goes as a party in town does */
       const home = () => (moving ? bringPartyHome(ctx.account, cs) : Promise.resolve({ ok: true }));
       runIntent(sc, repaint, () => home().then((h) => (h && h.ok ? asChosen(cs, sc, ctx.peers(), () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, lead, false)).then(() => startPartyHunt(ctx.account, cs, hunt))) : h)),
-        moving ? t('hunts.moving') : t('hunts.gathering', { ground: huntName(hunt) }), (res) => wentHere(sc, hunt, res), cs).then(thenClose);
+        moving ? t('hunts.on_way', { ground: huntName(hunt) }) : t('hunts.gathering', { ground: huntName(hunt) }), (res) => wentHere(sc, hunt, res), cs).then(thenClose);
       return true;
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */

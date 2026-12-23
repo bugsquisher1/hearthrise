@@ -489,6 +489,19 @@ async function check(M) {
       }
       ok('C10', !jump, stage + ': walking off the arrival the camera jumps, or the hero goes under the bar: ' + JSON.stringify(jump));
       ok('C10', fr.arrival === null && Math.abs((fr.hero.y + 0.5) * T - prev.y - u / 2) <= 1, stage + ': two seconds south of the Hearth the camera is not the hero\'s own: ' + ((fr.hero.y + 0.5) * T - prev.y) + ' of ' + u);
+      /* the GAME's walk to the stand (a reload finds the hero off it): no step of the player's, so the Hearth is framed once it stands there */
+      const back = M.walk.createWalkScene(town, { at: [first[0], first[1] + 5], sprites: book.sprites, openClasses: M.terrain.OPEN_CLASSES, maps: rows });
+      back.goTo(first, 60000);
+      let bf = back.frame({ kind: 'town', walkers: [] }, 60000), hop = null;
+      ok('C10', bf.arrival === null, stage + ': the game walking the hero to its stand, the camera waits at the stand: ' + JSON.stringify(bf.arrival));
+      prev = camOf(bf);
+      for (let ms = 60016; ms < 64000; ms += 16) {
+        bf = back.frame({ kind: 'town', walkers: [] }, ms);
+        const q = camOf(bf), d = Math.max(Math.abs(q.x - prev.x), Math.abs(q.y - prev.y));
+        if (d > 8) hop = hop || [ms, d];
+        prev = q;
+      }
+      ok('C10', !hop && bf.arrival && bf.arrival.w === 1 && prev.x === c.x && prev.y === c.y, stage + ': walked back to its stand by the game, a hero does not see the Hearth as a new one does: ' + JSON.stringify([hop, bf.arrival, prev, c]));
       const lift = ins.bottom + 60, m = camOf(still, { bottom: lift });
       if (2 * u >= hs.box.h) ok('C10', (first[1] + 0.5) * T - m.y <= vh - lift - T + 0.5, stage + ': a new hero stands under the medallion');
     }
@@ -1489,7 +1502,8 @@ const MUTANTS = [
   ['C11', 'the follow never cuts: a hero switch slides across the map', 'src/world/core/camera.js', [['> FOLLOW_SNAP_TILES * T) return to;', '> Infinity) return to;']]],
   ['C11', 'the follow never settles: a still hunt repaints forever', 'src/world/core/camera.js', [['return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };', 'return { x, y };']]],
   ['C10', 'the showpiece takes its wish, not the move the hero allows: a new hero under the bar', 'src/world/core/camera.js', [['(k == null ? a : hold(', '(true ? a : hold(']]],
-  ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['if (leftAt === null && (at.moving', 'if (false && (at.moving']]],
+  ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['{ steered = true; sent = false; }\n      steer.drive', '{ sent = false; }\n      steer.drive']]],
+  ['C10', 'the game walking the hero to its stand counts as the player\'s step: after a reload the fire is cut in half', 'src/world/walk-scene.js', [['sent = !steered;', 'steered = true;']]],
   ['C10', 'the camera cuts off the arrival at the first step', 'src/world/walk-scene.js', [['const ARRIVAL_LEAVE_MS = 900;', 'const ARRIVAL_LEAVE_MS = 1;']]],
   ['C13', 'the Barracks hides the hero again', 'src/world/core/compose.js', [['state.seeThrough ? state.seeThrough[i] : undefined', 'undefined']]],
   ['C13', 'a building faded for a hero never comes back', 'src/world/core/see-through.js', [['now.includes(Number(i)) ? SEE_THROUGH : 1', 'SEE_THROUGH']]],

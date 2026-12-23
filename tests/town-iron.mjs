@@ -21,7 +21,7 @@
 // ci-step: in-page-22 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// mutant-anchors: src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/hunt-log.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -291,6 +291,9 @@ async function trophyRules(open, shot, fails) {
       const names = await page.$$eval(w('house') + '.ti-trophies > span', (all) => all.map((e) => e.getAttribute('data-id') + (e.querySelector('canvas') ? '' : ' undrawn') + (e.innerText.trim() ? '' : ' unnamed')));
       await shot(page, 'town-iron-trophies');
       if (names.join() !== 'rat_king,rat') fails.push('TI-7 the trophies read ' + names.join());
+      await page.hover(w('house') + '.ti-trophies [data-id="rat_king"] .ti-trophy');
+      const tip = await wait(page, () => { const e = document.querySelector('.hw-tip.is-on'); return !!e && /Rat King/.test(e.textContent); }, null, 4000) ? await page.evaluate(() => document.querySelector('.hw-tip.is-on').innerText.replace(/\s+/g, ' ')) : '';
+      if (!/Hero \S+ Kills 2,000/i.test(tip)) fails.push('TI-7 a trophy names no hero: ' + tip);
       await page.click(w('house') + '.ti-trophies [data-id="rat_king"] .ti-trophy');
       if (!(await wait(page, () => { const n = document.querySelector('[data-hs-win="wiki"] .bk-leaf'); return !!n && /Rat King/.test(n.textContent); }, null, 9000))) fails.push('TI-7 a trophy did not open its page in the Bestiary');
     }
@@ -310,8 +313,9 @@ const MUTANTS = [
   ['TI-4 the question turns the same button into the yes', 'src/shell/windows/havora-iron.js', 'if (!off && askStands(sc, what + price))', 'if (false)'],
   ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],
   ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
-  ['TI-7 two heroes\' kills are added together', 'src/shell/windows/town-iron/trophies.js', 'if (n > (best.get(id) || 0)) best.set(id, n);', 'best.set(id, n + (best.get(id) || 0));'],
-  ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, n) >= MASTERY.length', 'masteryRank(id, n) >= 0'],
+  ['TI-7 two heroes\' kills are added together', 'src/shell/windows/hunt-log.js', 'if (n > (best.has(id) ? best.get(id).kills : 0)) best.set(id, { slot, by, kills: n });', 'best.set(id, { slot, by, kills: n + (best.has(id) ? best.get(id).kills : 0) });'],
+  ['TI-7 a trophy says kills and no hero', 'src/shell/windows/house-iron.js', "[t('estate.hero'), o.by], ", ''],
+  ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, o.kills) >= MASTERY.length', 'masteryRank(id, o.kills) >= 0'],
   ['TI-7 nothing hangs on the wall', 'src/shell/windows/town-iron/house-scene.js', 'if (o.trophy) hangTrophy(r, x, g, o.trophy);', ''],
   ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
 ];

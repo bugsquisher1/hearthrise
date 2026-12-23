@@ -97,6 +97,7 @@ export const ESTATE = {
   about_garden: 'Dodaje grządki na farmie',
   about_works: 'Tylko wygląd',
   about_trophies: 'Stworzenia w randze Nemezis',
+  hero: 'Bohater',
   kills: 'Zabójstwa',
   property_now: 'Obecna Posiadłość',
   property_n: 'Posiadłość {n} z {total}',

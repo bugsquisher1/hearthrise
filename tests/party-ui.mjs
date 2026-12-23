@@ -3210,7 +3210,7 @@ const PURE_MUTANTS = [
   /* ...and a party that hunts while this hero is in town is read too (friends playthrough 2026-12-13 F21) */
   ['a party hunting while this hero is in town is never read (PR-AWAY)', 'src/session/town-poll.js', 'const seatsMove = (p) => p.anyAway || (p.anyHunting', 'const seatsMove = (p) => p.anyAway || (false'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
-  ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '');", 'const at = a.kind;'],
+  ['two takes\' tally cards merge into one line (AL-TALLY-NAMES)', 'src/shell/widgets/alerts.js', "const at = a.kind + (a.take ? '|' + a.take : '')", 'const at = a.kind'],
   ['the armor-weight ask names no hero (AL-TALLY-NAMES)', 'src/shell/tally-asks.js', "t('tally.ask_why_heroes', { heroes: listWords(hs, hs.length), why })", 'why'],
   /* AL-TALLY-WEIGHT (QA mid 12-11; 1203-tally-own-take.sql: the server picks the weight) */
   ['a card\'s Take sets an armor weight before its answer (AL-TALLY-WEIGHT)', 'src/shell/widgets/alerts.js', "(cs) => answerAsk(ctx.account, cs, x.ask, action === 'alert-do'));",

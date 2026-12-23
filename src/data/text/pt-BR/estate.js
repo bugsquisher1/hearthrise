@@ -97,6 +97,7 @@ export const ESTATE = {
   about_garden: 'Adiciona canteiros à fazenda',
   about_works: 'Só aparência',
   about_trophies: 'Criaturas no grau Nêmesis',
+  hero: 'Herói',
   kills: 'Abates',
   property_now: 'Propriedade Atual',
   property_n: 'Propriedade {n} de {total}',

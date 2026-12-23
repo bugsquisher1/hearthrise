@@ -54,7 +54,7 @@ const lasts = (level) => Math.round(perk('cellar', level, 'buffDuration') * 100)
 const change = (a, b) => t('estate.from_to', { from: a, to: b });
 
 /** What the window reads for one paint, the server's. */
-function readHouse(cs, /** @type {{ id: string, kills: number }[]} */ trophies = []) {
+function readHouse(cs, /** @type {{ id: string, by: string, kills: number }[]} */ trophies = []) {
   const home = homeOf(cs), chests = chestsOf(cs), tr = trainingOf(cs), w = hallWorksOf(cs), room = (id) => home.rooms.find((r) => r.room === id) || null;
   const cellar = room('cellar'), garden = room('garden');
   return { cs, trophies, top: trophies.length ? trophies[0].id : null, headed: false, home, chests, tr, dummy: tr && tr.dummy, w, cellar, garden, purse: goldOf(cs), bag: bagOf(cs), bank: bankOf(cs),
@@ -272,7 +272,7 @@ function tipOf(st, action, el) {
     const id = el.getAttribute('data-mat'), h = heldOf(st, id), from = wherePlaces(id).map((p) => p.words);
     return tip({ name: itemName(id), sub: t('estate.material') }, [[t('estate.in_inventory'), whole(h.bag)], [t('estate.in_storage'), whole(h.storage)], [t('estate.required'), whole(Number(el.getAttribute('data-n')))]].concat(from.map((w) => [t('estate.source'), w])));
   }
-  if (action === 'trophy') { const o = st.trophies.find((x) => x.id === el.getAttribute('data-id')); return o ? tip({ name: monsterName(o.id), sub: '' }, [[t('estate.kills'), whole(o.kills)]]) : ''; }
+  if (action === 'trophy') { const o = st.trophies.find((x) => x.id === el.getAttribute('data-id')); return o ? tip({ name: monsterName(o.id), sub: '' }, [[t('estate.hero'), o.by], [t('estate.kills'), whole(o.kills)]]) : ''; }
   if (action === 'ruletip') return tip({ name: t('estate.auto_build'), sub: roomName('works') }, [], esc(t('estate.auto_build_does')));
   const k = el.getAttribute('data-id');
   if (k === 'deed') return tip({ name: roomName(k), sub: '' }, [[t('estate.property_now'), tierName(st.home.tier)]]);

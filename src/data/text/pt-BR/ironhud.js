@@ -181,6 +181,8 @@ export const IRONHUD = {
   dealt_type: 'Dano causado por tipo',
   remove_tip: 'Remover {name} do grupo',
   gold_reserve: 'Reserva de ouro',
+  titles_waiting: { one: '{count} título a receber', other: '{count} títulos a receber' },
+  open_bestiary: 'Abrir Bestiário',
   gold: 'Ouro coletado',
   loot: 'Valor dos espólios',
   cost: 'Custo dos suprimentos',

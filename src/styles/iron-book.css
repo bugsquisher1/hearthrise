@@ -54,6 +54,7 @@
 :root[data-ui="iron"] .bk-who > b { line-height: 1.1; }
 :root[data-ui="iron"] .bk-who > small { font-size: var(--t-micro); line-height: 1.1; color: var(--k-map-mark); }
 :root[data-ui="iron"] .bk-count { font-weight: 700; color: var(--k-map-mark); text-align: right; white-space: nowrap; }
+:root[data-ui="iron"] .bk-entry-row.is-waits .bk-who > small { font-weight: 700; color: var(--k-map-wax); }
 :root[data-ui="iron"] .bk-entry-row.is-faint b { font-weight: 500; color: var(--k-map-mark); }
 :root[data-ui="iron"] .bk .bk-pages .bk-entry-row:hover { background: var(--k-mk-fleck); }
 :root[data-ui="iron"] .bk .bk-pages .bk-entry-row.is-on { background: var(--k-mk-tab-hi); box-shadow: inset calc(2 * var(--m-ap)) 0 0 var(--k-map-wax); }

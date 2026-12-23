@@ -26,12 +26,14 @@
 //   BK-11 a House trophy another hero earned: its page, which counts this hero's own kills, names that hero and their kills
 //         until it is claimed, and the icon opens the Book on it once. The kills are asked for as the page opens, after a hunt ends, and in a hunt
 //         only when they could have finished a creature there; a server without the titles is asked nothing
+//   BK-13 the Depth on the hunt plate opens the Book on Hunting Depth, on this hunt's ground, with no Hunts window; Escape is the hunt again (owner
+//         2026-12-23). On a half-screen page (955x936, 1024x768) no words of a page or of the top row stand over others, and the left page is wide enough to read
 //   BK-12 in a hunt on a laptop's page (1366x641) the open book ends inside its window, clear of the action bar (hunting review 2026-12-23 H170)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
 // ci-run: node tests/book-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/book-iron/book.js src/shell/windows/book-iron/model.js src/shell/windows/book-iron/page-creature.js src/shell/windows/book-iron/page-item.js src/shell/windows/book-iron/page-ground.js src/data/text/book.js src/shell/windows/book-iron/page-reading.js src/shell/windows/book-iron/bits.js src/shell/windows/wiki.js src/shell/goto.js src/data/mastery.js src/session/residue.js src/shell/widgets/iron-slayer.js src/shell/widgets/alerts.js src/shell/launcher.js src/shell/slayer-ready.js src/shell/windows/book-iron/contents.js src/shell/windows/hunt-log.js
+// mutant-anchors: src/shell/windows/book-iron/book.js src/shell/windows/book-iron/model.js src/shell/windows/book-iron/page-creature.js src/shell/windows/book-iron/page-item.js src/shell/windows/book-iron/page-ground.js src/data/text/book.js src/shell/windows/book-iron/page-reading.js src/shell/windows/book-iron/bits.js src/shell/widgets/depth-glow.js src/shell/windows/wiki.js src/shell/goto.js src/data/mastery.js src/session/residue.js src/shell/widgets/iron-slayer.js src/shell/widgets/alerts.js src/shell/launcher.js src/shell/slayer-ready.js src/shell/windows/book-iron/contents.js src/shell/windows/hunt-log.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
@@ -70,6 +72,20 @@ const CUT = ([w, ms]) => {
   const all = [];
   new MutationObserver(() => all.push(...look())).observe(l, { childList: true });
   return new Promise((done) => { setTimeout(() => done([...new Set(all)]), ms); });
+};
+/* the words that stand over others, on the two pages and in the Book's top row, and the left page's width */
+const OVERLAPS = (w) => {
+  const seen = [], hits = [];
+  for (const box of document.querySelectorAll([w + '.bk-leaf', w + '.bk-top'].join())) {
+    const edge = box.getBoundingClientRect(), walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.nodeValue.trim() || n.parentElement.closest('.hh-sr-only, .sr-only, [hidden]')) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      for (const b of r.getClientRects()) if (b.width > 2 && b.top >= edge.top - 6 && b.bottom <= edge.bottom + 6) seen.push([n, b]);
+    }
+  }
+  seen.forEach(([n, a], i) => { for (const [m, b] of seen.slice(i + 1)) if (n !== m && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6) hits.push(n.nodeValue.trim() + ' x ' + m.nodeValue.trim()); });
+  return { wide: document.querySelector(w + '.bk-leaf').clientWidth, hits: hits.slice(0, 4) };
 };
 const TIP = () => { const e = document.querySelector('.hw-tip.is-on'); return e ? e.textContent : ''; };
 const words = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText.replace(/\s+/g, ' ').trim()), W + sel);
@@ -155,7 +171,7 @@ async function titleWatch(imp) {
 }
 
 async function checks(overrides, shots, opts) {
-  const { library, LISTS, HOW_TO, isRareBand } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
+  const { library, LISTS, HOW_TO, isRareBand, isDepthPage } = await import('../src/shell/windows/book-iron/model.js'), lib = library();
   return pageRun(overrides, shots, opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, log = LOG, env = {}, town = true) => {
       const at = await open({ viewport, shippedFonts: true, before: iron, mutateEnv: (e) => Object.assign(e, town ? account(e) : {}, env), answer: log ? { hr_hunt_log: () => log } : null });
@@ -174,6 +190,31 @@ async function checks(overrides, shots, opts) {
       }
       await done('BK-12', it);
     }
+    if (runs('BK-13')) {
+      const at = await open({ viewport: { width: 1366, height: 641 }, shippedFonts: true, before: iron, answer: { hr_hunt_log: () => LOG },
+        mutateEnv: (e) => { e.danger = { risk: 'steady', held: { mill_cellar: 2 }, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 1, step: 2, cool: 0 } }; } }), { page } = at;
+      const open13 = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-hs-win')).join());
+      if (!at.up || !(await wait(page, () => !!document.querySelector('.ht-bar.is-iron .ht-depth')?.textContent, null, 9000))) fails.push('BK-13 no Depth on the hunt plate');
+      else {
+        await page.click('.ht-fact.is-depth');
+        const up = await wait(page, (w) => /hunting depth/i.test(document.querySelector(w + '.bk-leaf .bk-title')?.textContent || ''), W, 9000), wins = await open13(), ground = (await page.textContent('.ht-name')).trim(), said = up ? await left(page) : '';
+        await shot(page, 'book-depth');
+        if (!up || wins !== 'wiki' || !ground || !said.includes(ground)) fails.push('BK-13 a click on Depth opened ' + JSON.stringify([wins, ground, said.slice(0, 120)]));
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        if ((await open13()) !== '' || !(await page.$('.ht-bar.is-iron'))) fails.push('BK-13 Escape does not go back to the hunt: ' + (await open13()));
+      }
+      await done('BK-13', at);
+      await Promise.all([{ width: 955, height: 936 }, { width: 1024, height: 768 }].map(async (viewport) => {
+        const it = await show(viewport), half = it.page;
+        if (it.ok) for (const [sec, id] of [['bestiary', 'gray_wolf'], ['bestiary', 'cistern_spider'], ['grounds', 'depth'], ['grounds', 'risk'], ['grounds', 'mosslight_glade'], ['traits', 'weapon'], ['formulas', 'blow']]) {
+          await go(half, sec, id); await half.waitForTimeout(80);
+          const r = await half.evaluate(OVERLAPS, W);
+          if (r.wide < 200 || r.hits.length) fails.push('BK-13 at ' + viewport.width + ' the page ' + id + ' ' + JSON.stringify(r));
+          if (id === 'gray_wolf') await shot(half, 'book-half-' + viewport.width);
+        }
+        await done('BK-13', it);
+      }));
+    }
     if (runs('BK-1')) await Promise.all(SIZES.map(async (viewport) => {
       const it = await show(viewport), { page } = it;
       if (it.ok) for (const [sec, list] of Object.entries(LISTS)) for (const id of list()) {
@@ -184,7 +225,8 @@ async function checks(overrides, shots, opts) {
         if (!r.seen) fails.push('BK-1 the index at ' + viewport.width + ' does not show the open page, ' + sec + '/' + id);
         if (sec === 'traits' && !HOW_TO.includes(id) && !r.right) fails.push('BK-1 the right page of ' + id + '\'s Traits at ' + viewport.width + ' is blank');
         if (sec === 'bestiary' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
-        if (sec === 'grounds' && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
+        if (isDepthPage(id) && sec === 'grounds' && r.over > 1) fails.push('BK-1 the left page of ' + id + ' at ' + viewport.width + ' runs ' + r.over + ' px over');
+        if (sec === 'grounds' && !isDepthPage(id) && (r.over > 1 || !(r.tool > 1))) fails.push('BK-1 View in Hunts on ' + id + ' at ' + viewport.width + ' is cut or has no frame: ' + JSON.stringify(r));
         if (sec === 'bestiary' && r.bare && lib.creatures.get(id).drops.filter((d) => lib.items.get(d.id).slot && !isRareBand(d.band)).length < 4) fails.push('BK-1 ' + id + ' at ' + viewport.width + ' shows ' + r.bare + ' pieces with no name');
         if (['cistern_spider', 'muster_barrows', 'helmet'].includes(id)) { await page.waitForTimeout(500); await shot(page, 'book-iron-' + viewport.width + '-' + id); }
       }
@@ -404,6 +446,8 @@ const MUTANTS = [
   ['BK-1 a workstation\'s material names a trade it has not', 'src/shell/windows/book-iron/bits.js', "trades = jobs.filter((p) => /** @type {any} */ (p.place).trade)", 'trades = jobs'],
   ['BK-1 the index stops at the first creature with a kill mark', 'src/shell/windows/book-iron/book.js', "box.querySelector('.bk-entry-row.is-on')", "box.querySelector('.is-on')"],
   ['BK-1 the Traits leave the right page blank', 'src/shell/windows/book-iron/page-reading.js', '  R.append(head, ...entries);\n  if (R.scrollHeight <= R.clientHeight + 2) return;\n', ''],
+  ['BK-13 the Depth on the hunt plate opens the Hunts window', 'src/shell/widgets/depth-glow.js', "goTo('wiki', { tab: 'grounds', find: 'depth' })", "goTo('hunts', { tab: 'mill_cellar', find: null })"],
+  ['BK-13 a half-screen page is set like a wide one', 'src/shell/windows/book-iron/book.js', 'HALF = 1000', 'HALF = 0'],
   ['BK-12 a low window keeps the book\'s first size (H170)', 'src/shell/windows/book-iron/book.js', 'LEAST_H = 180', 'LEAST_H = 300'],
   ['BK-2 another hero\'s kills are counted', 'src/shell/windows/book-iron/model.js', 'mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}', 'mine = log ? Object.assign({}, ...Object.values(log.kills)) : {}'],
   ['BK-2 with no answer every creature reads as never killed', 'src/shell/windows/book-iron/model.js', 'known: (id) => !log || kills(id) > 0', 'known: (id) => kills(id) > 0'],

@@ -63,6 +63,9 @@ export function library() {
 
 /* a skill with a page here: the Level, then the skills a fight trains */
 const FIGHTING = Object.freeze(['level', 'melee', 'ranged', 'magic', 'defense']);
+/** The Hunting Grounds section's two pages on Depth itself (./page-depth.js), before the grounds. */
+export const DEPTH_PAGES = Object.freeze(['depth', 'risk']);
+export const isDepthPage = (id) => DEPTH_PAGES.includes(id);
 /** The Traits section's two pages on moving and changing a Trait. */
 export const HOW_TO = Object.freeze(['carry_over', 'reroll']);
 export const FORMULAS = Object.freeze(['rating', 'blow', 'hit', 'mon_blow', 'mon_hit', 'level_curve', 'skill_xp', 'party_xp', 'death', 'max', 'mon_max']);
@@ -86,7 +89,7 @@ const byName = (name) => (a, b) => name(a).localeCompare(name(b));
 /** The pages of section `sec` in the order they are turned. `items` is the Bestiary's own second list. */
 export const LISTS = Object.freeze({
   bestiary: () => [...library().grounds.values()].flatMap((g) => g.creatures),
-  grounds: () => [...library().grounds.keys()],
+  grounds: () => [...DEPTH_PAGES, ...library().grounds.keys()],
   traits: () => [...TRAIT_SLOTS, ...HOW_TO],
   chronicle: () => chronicleOf(null).pages.map((p) => p.id),
   skills: () => FIGHTING.filter((id) => library().skills.some((s) => s.id === id)),

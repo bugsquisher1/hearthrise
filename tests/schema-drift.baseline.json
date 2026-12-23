@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "1272335b14ae87f1b8b0651fe57d3a8cea854f82312659368a0477630e300b4e",
+ "digest": "09e3b959e24cc9cab325c82d04aeb5f006448e79144df611fcabd75fe9ef4f0e",
  "counts": {
   "relations": 469,
-  "functions": 1311,
+  "functions": 1312,
   "policies": 127,
   "indexes": 689,
   "triggers": 171,
@@ -1707,6 +1707,7 @@
    "hr_trade_order_start(p_slot integer, p_recipe text, p_amount bigint, p_gold bigint, p_idem uuid)",
    "hr_trade_quotes_of(p_user uuid, p_slot integer, p_recipe text)",
    "hr_trade_roll(p_kind text, p_rung integer, p_level integer, p_mastery boolean, p_bench_pm integer, p_tool_pm integer, p_count integer, p_elapsed_ms bigint, p_seed bigint)",
+   "hr_trade_row_each(p_user uuid, p_slot integer, p_kind text, p_rung integer, p_r_level integer, p_out integer, p_inputs jsonb, p_level integer, p_pace integer)",
    "hr_trade_speed_pm(p_level integer)",
    "hr_trade_store_ask(p_kind text, p_hero_step integer)",
    "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",

@@ -202,7 +202,7 @@
 /* what a running hunt carries, over the bag's own stacks (hunt-supplies.js) */
 :root[data-ui="iron"] .iv-sup { margin-bottom: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .iv-sup > .ik-sec { margin: 0 0 calc(3 * var(--m-ap)); }
-:root[data-ui="iron"] .iv-sup-cells { --ik-cols: 8; margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .iv-sup-cells { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .iv-cells > .hw-pockets { display: contents; }
 :root[data-ui="iron"] .iv .hw-ring { display: grid; grid-template-columns: repeat(8, calc(22 * var(--m-ap))); gap: calc(2 * var(--m-ap)); padding: 0; background: none; }
 :root[data-ui="iron"] .iv .hw-pane > .hh-empty { color: var(--k-label); }

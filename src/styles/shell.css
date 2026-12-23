@@ -290,7 +290,10 @@
 :is(.hs-launchers, .char-strip) [data-coach-ring] { outline-offset: -4px; }
 .hw-hunt[data-coach-ring] { outline-offset: -6px; }
 @keyframes hs-coach-ring { 50% { outline-color: var(--world-shadow); } }
-@media (prefers-reduced-motion: reduce) { [data-coach-ring] { animation: none; } }
+/* the new UI is busier, so the control to press next keeps its ring and beats until it is pressed (owner 2026-12-23) */
+:root[data-ui="iron"] [data-coach-ring] { outline: 3px solid var(--k-ember-3); animation: hs-coach-beat 1.2s steps(1) infinite; }
+@keyframes hs-coach-beat { 50% { outline-color: var(--k-title); } }
+@media (prefers-reduced-motion: reduce) { :root [data-coach-ring][data-coach-ring] { animation: none; } }
 .hs-launch:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -4px; }
 .hs-launch.is-open { color: var(--gold-2); }
 .hs-launch.is-open::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: var(--gold); }

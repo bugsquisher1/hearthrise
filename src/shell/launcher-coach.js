@@ -8,7 +8,7 @@
 // a lesson taught on one hero is taught for all four. Display only: gates, spends and stores no game state (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
-import { drawnHud } from './widgets/iron-door.js';
+import { drawnHud, ironHud } from './widgets/iron-door.js';
 import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
@@ -36,7 +36,7 @@ import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, coachWords } from './key-words.js';
 import { pathShows } from '../session/path-sections.js';
-import { restsNow, readMs, firstHourOf } from './coach-rest.js';
+import { restsNow, readMs, firstHourOf, pastRested } from './coach-rest.js';
 import { lessonPinOf, lessonFootHtml, actLesson, noteLessonSight } from './coach-lessons.js';
 
 /**
@@ -258,12 +258,13 @@ export function heldStep(ctx) {
   return c && c.done && !c.knowledge ? c : null;
 }
 
-export function heldCard(ctx) {
+export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return hud ? hud.stepCard(ctx, c) : c; };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
+function serverCard(ctx) {
   const cs = ctx.character;
   /* tips off: nothing shown and nothing rung (the server's chain still moves on its own facts) */
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
-  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pointerCardOf(cs, sh), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
+  const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pastRested(ctx, pointerCardOf(cs, sh), (past) => pointerCardOf(cs, { ...sh, hid: new Set([...((sh && sh.hid) || []), ...past]) })), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
   if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }   // the card a Got it raised waits for its own moment
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
@@ -299,9 +300,9 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* data-coach: what the box shows (the card, folded or not, marked or not); the hunt bar redraws when it changes. */
   /* ONE LINE INSIDE A WINDOW (newcomer panel 2026-11-01: at 1366x768 a window under its card showed 1 to 3 rows): the ring shows the
      control, the words run to the line's end, and More (fitCoachLine: only when they don't fit) opens the whole card for that window's stay. */
-  const line = !!inWin && !min;
+  const line = !!inWin && !min && !card.whole;
   const head = '<p class="hs-pointer' + (min ? ' is-min' : '') + (line ? ' is-line' : '') + (close ? ' has-close' : '') + '" role="note" data-tutorial="' + esc(card.id) + '" data-coach="'
-    + esc(card.id + (min ? (fresh ? ':new' : ':min') : '')) + '"' + (card.anchor ? ' data-anchor="' + esc(card.anchor) + '"' : '') + '>';
+    + esc(card.id + (card.part ? ':' + card.part : '') + (min ? (fresh ? ':new' : ':min') : '')) + '"' + (card.anchor ? ' data-anchor="' + esc(card.anchor) + '"' : '') + '>';
   if (min) {
     return head + '<button type="button" class="hs-coach-tab" data-hs-act="coach-open" aria-expanded="false" aria-label="'
       + esc(t(fresh ? 'coach.show_new' : 'coach.show', { title: card.title })) + '">' + esc(card.title)
@@ -314,7 +315,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* a lesson's foot is its place in its run with Back and Next, never a forced press (coach-lessons.js) */
   const foot = card.place && coachReadOf(cs) ? lessonFootHtml(card)
     : coachReadOf(cs) ? '<span class="hs-coach-foot"><button type="button" class="hs-coach-off" data-hs-act="coach-off">' + esc(t('coach.no_tips'))
-    + '</button><button type="button" class="hs-coach-got" data-hs-act="coach-got">' + esc(t('coach.got_it')) + '</button></span>' : '';
+    + '</button><button type="button" class="hs-coach-got" ' + (card.shuts ? 'data-hs-close="' + card.shuts + '">' + esc(t('coach.close')) : 'data-hs-act="coach-got">' + esc(card.got || t('coach.got_it'))) + '</button></span>' : '';
   /* WHAT NEXT IS ONE GOAL: the others stay one press away, under More, and shut again with each new goal. */
   const also = Array.isArray(card.also) && card.also.length ? card.also : null;
   const open = !!also && ALSO_OPEN.get(cs) === card.id;
@@ -433,6 +434,7 @@ export function actCoach(ctx, el, action, ev) {
        under a box still showing the last, and its Got it would finish a card nobody read (a skipped step, QA 2026-11-04). */
     const on = ev.target && ev.target.closest ? ev.target.closest('.hs-pointer') : null;
     if (on && on.getAttribute('data-tutorial') !== card.id) return true;
+    if (card.part && drawnHud()?.stepOn(ctx, card)) { placeCoach(el, windowCoachHtml(ctx, heldCard(ctx))); return true; }
     /* ONE GOT IT RULE (12-targets 24.7): a card HELD past its own fact for its reading time gives way at once to the card the chain is already
        on (a press always acts, 2026-11-20); a LIVE card's Got it keeps the tip it would raise quiet for the visit (QA pass 16 A) */
     const live = pointerCardOf(cs, coachFactsOf(cs, ctx.account || null));
@@ -466,7 +468,7 @@ export function rowRing(ctx, open) {
   const wm = ctx.wm;
   if (!ctx.character || offerOwnsCoach(ctx) || coachCovered(wm)) return null;
   const card = heldCard(ctx);
-  return card && !card.spent ? coachIcon(card, (id) => open.has(id)) : null;
+  return card && !card.spent && !card.rings ? coachIcon(card, (id) => open.has(id)) : null;
 }
 /* The group a window's icon lives in, or null (its icon stands in the row): the ring's way reaches a grouped window through it. */
 const groupOfWindow = (id) => { const r = SHELL_WINDOWS.find((w) => w.id === id); return r && 'group' in r && r.group ? r.group : null; };
@@ -487,7 +489,7 @@ const inWin = (id, q) => '[data-hs-win="' + id + '"] ' + q, TALENTS_DOOR = '.hs-
  * armor weight Tamsin pays in is chosen (the server's), or null when unknown }. Pure. [] = nothing to ring.
  */
 export function ringPlan(card, at) {
-  if (!card || card.spent) return [];
+  if (!card || card.spent || card.rings) return (card && !card.spent && card.rings) || [];
   const g = card.ring || {};
   const open = (id) => !!at && typeof at.open === 'function' && at.open(id);
   const icon = coachIcon(card, open);
@@ -551,8 +553,7 @@ export function ringPlan(card, at) {
   }
 }
 
-/* On screen: laid out, and not inside anything hidden. */
-const shown = (el) => el.getClientRects().length > 0 && !el.closest('[hidden]');
+const shown = (el) => el.getClientRects().length > 0 && !el.closest('[hidden]');   // on screen: laid out, and not inside anything hidden
 
 /* The bar slot Configure action has open (src/shell/bar-draft.js), and whether the player has changed it from the
    server's slot (its action or conditions): { configuring, edited }. */

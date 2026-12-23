@@ -7,6 +7,8 @@
 //                Return to Town is the main one while Hunt Again is off and no way on stands on the stage. The first report keeps Open Inventory and Close, which
 //                stands nowhere another press closes the report. With the hero's bag full those two stand in Return to Town's place, Open Inventory the main
 //                one, until there is room: the server keeps that hero home (1205-full-bag-stays-home.sql).
+//   THE NEXT STEP  a new party's first steps lead out of the report (../iron-steps.js; owner 2026-12-23): their line stands at the left, and the press that
+//                closes the report is the main one
 // Display and presses only; the presses are hunt-summary.js's and report-stage.js's.
 //
 //   dressFoot(root, make) · patchFoot(root, ctx, v)
@@ -25,7 +27,7 @@ import { kindOf } from './report-kind.js';
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
 export function dressFoot(root, make) {
   const foot = root.querySelector('.hsum-foot'), actions = foot.querySelector('.hsum-actions'), again = actions.querySelector('[data-hs-act="again"]');
-  foot.prepend(make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span></p>'));
+  foot.prepend(make('<p class="rp-guide" role="note" hidden><b></b><span></span></p>'), make('<p class="rp-purse" hidden><span class="rp-stam">' + t('ironhud.stamina_left') + ' <b></b></span><span class="rp-risk">' + t('early.dc_risk') + ' <b></b></span></p>'));
   actions.prepend(make('<button type="button" class="hh-tool rp-spare" data-hs-act="town" data-step="spare" hidden></button>'));
   again.before(make('<button type="button" class="hh-tool rp-leave" data-hs-act="rare-leave" hidden></button>'), make('<button type="button" class="hh-tool rp-home" data-hs-act="rare-home" hidden>' + t('early.wb_town') + '</button>'));
   again.after(make('<button type="button" class="hh-tool is-primary rp-on" data-hs-act="rare-on" hidden>' + t('away.line_keep') + '</button>'));
@@ -36,13 +38,15 @@ export function dressFoot(root, make) {
 
 /**
  * Paint it. `cur` the card told, `newest` the last hunt's, `first` the only one, `way` whether the way on stands on the stage, `ret` the return it tells (../return-report.js),
- * `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` the Risk Hunt Again plays (null: none to say), `heroes` this hunt's.
+ * `lead` the first step the report leads to ({ title, text }), `town` the Town Tasks, `sc` the card's scratch (its line answers every press here), `risk` the Risk Hunt Again plays (null: none to say), `heroes` this hunt's.
  */
-export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes }) {
+export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret, town, sc, risk, heroes, lead = null }) {
   const q = (s) => root.querySelector(s), now = newest && !!cur, live = !!cur && !!cur.live, home = q('.rp-home'), again = q('[data-hs-act="again"]');
   const purse = q('.rp-purse'), left = heroes.map((o) => ({ name: nameOf(o), st: staminaOf(o) })).filter((x) => x.st), least = left.length ? Math.min(...left.map((x) => x.st.shownMs)) : null;
   cls(root, 'is-first', !!first); cls(q('.hsum-foot'), 'is-said', !!sc.msg); cls(q('.hsum-foot'), 'is-asking', askUp(sc));   // a question stands beside the press that answers it
-  prop(purse, 'hidden', !now || first || least === null);
+  const guide = q('.rp-guide');
+  prop(guide, 'hidden', !lead); text(guide.firstElementChild, lead ? lead.title : ''); text(guide.lastElementChild, lead ? lead.text : '');
+  prop(purse, 'hidden', !now || first || least === null || !!lead);
   text(q('.rp-stam b'), least === null ? '' : shortTime(least)); cls(q('.rp-stam'), 'is-out', least !== null && least < 60000);
   attr(q('.rp-stam'), 'title', left.length > 1 ? left.map((x) => x.name + '  ' + shortTime(x.st.shownMs)).join('\n') : null);
   prop(q('.rp-risk'), 'hidden', live || !risk); text(q('.rp-risk b'), risk ? t('hunts.stance_' + risk) : '');
@@ -59,6 +63,6 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live || run); prop(leave, 'disabled', sc.pending); text(leave, t(askStands(sc, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
-  prop(home, 'hidden', !now || live || first || full || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way && !end);   // a press in flight turns nothing gold
-  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run));   // Return to Town closes the report, and so does Continue Hunting
+  prop(home, 'hidden', !now || live || first || full || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', !!lead || (again.disabled && !way && !end));   // a press in flight turns nothing gold
+  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run)); cls(q('.rp-close'), 'is-primary', !!lead && !full);   // Return to Town closes the report, and so does Continue Hunting
 }

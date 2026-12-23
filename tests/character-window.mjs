@@ -266,7 +266,7 @@ async function checks(overrides, shots) {
         if (!combatSkills.includes('Melee') || combatSkills.includes('Attack') || combatSkills.includes('Mining')) fails.push('CW-6 the Character window\'s skills are ' + combatSkills.join(','));
         /* CW-6b (Tyler 10-19: "Oak Wand (staff)"): a wand reads (wand), a staff (staff), a spellbook (spellbook). Gear is
            worn by the hero's LEVEL since 2026-10-24, so the Magic line names its runes (a supply keeps its skill) and the
-           weapons are read off the Level unlocks the coach names ("What next": src/data/hunt-tutorial.js), each role's own. */
+           weapons are read off the Level unlocks (src/data/skill-unlocks.js). */
         /* CW-6c the old Inner Flame skill claims no recovery (1155-retire-old-flame-regen.sql: the regen reads no skill), even with the
            sheet's Regeneration above the base (lane/cloud-company-flame; it read "Recovery +1.9%" from this sheet) */
         const flameNext = await page.evaluate(() => { const li = Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill')).find((x) => /^\s*Inner Flame/.test(x.textContent)); return li ? li.querySelector('.hw-skill-next').textContent : ''; });
@@ -275,11 +275,10 @@ async function checks(overrides, shots) {
         const magic = await page.evaluate(() => { const li = Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill')).find((x) => /^\s*Magic/.test(x.textContent)); return li ? li.querySelector('.hw-skill-next').getAttribute('title') || '' : ''; });
         if (!/\(rune for staves\)/.test(magic) || /\((wand|staff|spellbook)\)/.test(magic)) fails.push('CW-6 the Magic line does not name its runes alone: ' + JSON.stringify(magic));
         const kinds = await page.evaluate(async () => {
-          const t = await import('/src/data/hunt-tutorial.js');
           const u = await import('/src/data/skill-unlocks.js');
           /* a Level under the Oak Wand's wear (12-targets 8.3: iron is worn from 10, the old 15) */
-          const under = (await import('/src/data/items.js')).ITEMS.oak_wand.reqLv - 1;
-          return ['mage', 'healer'].map((r) => u.nextUnlock('level', under, (id) => t.wornByRole(id, r))).join(' | ');
+          const { ITEMS } = await import('/src/data/items.js'), under = ITEMS.oak_wand.reqLv - 1;
+          return u.nextUnlocks('level', under, (id) => !!ITEMS[id].discipline).all.map((x) => x.name + ' (' + x.use + ')').join(', ');
         });
         if (!/Oak Wand \(wand\)/.test(kinds) || !/Oak Staff \(staff\)/.test(kinds) || !/Spellbook \(spellbook\)/.test(kinds)) fails.push('CW-6 the magic unlock words are wrong: ' + JSON.stringify(kinds));
         if (sheetAsks(s).length !== 1) fails.push('CW-3 one opening asked the engine ' + sheetAsks(s).length + ' time(s), not once');

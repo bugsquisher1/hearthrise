@@ -26,22 +26,49 @@ export function firstHourOf(cs) {
   const lv = cs ? levelOf(cs) : null;
   return !!lv && Number.isInteger(lv.level) && lv.level < FIRST_HOUR_BELOW;
 }
+/* A TIP LEFT ALONE GIVES WAY TO THE NEXT LESSON (played 2026-12-23: "Party Roles" folded unread, and Challenge, Distance and Equipment waited behind it for
+   the whole first Sewer hunt). A card a read finishes that has had its open time under the hunt bar is passed by for the next PACED card, at that card's own
+   moment; with none due it stays as its tab. The player's press on the tab still opens it. Per character, display scratch. */
+const RESTED = new WeakMap(), HALF_S = 500;
+const openedBy = (cs, card) => { const r = cs.record && cs.record.residue ? cs.record.residue.coach : null; return !!r && r.seen === card.id && r.min !== true; };
+const isRead = (d) => !!d && (d.kind === 'read' || (d.kind === 'any' && d.of.some(isRead)));
+const hadTime = (s, card, now) => now - s.since >= Math.max(COACH_HUNT_OPEN_MS, 2 * readMs(card));
+/** The card to show for the chain's `card`: `after(ids)` answers the chain's card with those passed by. Asked twice a second at most. */
+export function pastRested(ctx, card, after) {
+  const cs = ctx.character, now = typeof ctx.now === 'function' ? ctx.now() : null, s = cs && OPEN_SINCE.get(cs);
+  if (!cs || !card || now === null || openedBy(cs, card)) return card;
+  let mine = RESTED.get(cs);
+  if (!mine) RESTED.set(cs, mine = { ids: new Set(), at: -HALF_S, of: '', out: null });
+  if (mine.of === card.id && now - mine.at < HALF_S && now >= mine.at) return mine.out || card;
+  const up = mine.of === card.id && mine.out ? mine.out : card;   // the card that is up: the chain's, or the lesson that took its place
+  if (s && s.id === up.id && isRead(up.done) && hadTime(s, up, now)) mine.ids.add(up.id);
+  let next = null;
+  if (mine.ids.has(card.id)) {
+    const by = new Set(mine.ids);
+    for (next = after(by); next && !next.paced; next = by.has(next.id) ? null : after(by.add(next.id)));
+  }
+  Object.assign(mine, { at: now, of: card.id, out: next });
+  return next || card;
+}
 export function restsNow(ctx, card) {
-  const cs = ctx.character, r = cs.record && cs.record.residue ? cs.record.residue.coach : null, pressed = !!r && r.seen === card.id && r.min !== true;
+  const cs = ctx.character, r = cs.record && cs.record.residue ? cs.record.residue.coach : null, pressed = openedBy(cs, card);
   /* A BOSS FIGHT IS WATCHED (new-player test 2026-12-22, phone: a tip stood over the first boss's HP): any card is its title until he falls or
      walks off, in the first hour too, unless the player opened it */
-  if (!pressed && bossFought(cs)) return true;
+  const at = typeof ctx.now === 'function' ? ctx.now() : null, up = OPEN_SINCE.get(cs);
+  if (!pressed && bossFought(cs)) {
+    if (up && up.id === card.id && at !== null && !hadTime(up, card, at)) OPEN_SINCE.delete(cs);   // cut short: its open time starts over once he is down
+    return true;
+  }
   /* A card whose title says nothing alone keeps its words (newcomer panel 2026-11-01: "Cash in", "Your first Level"). */
   if (card.holdOpen) return false;
   if (firstHourOf(cs)) return false;
-  const now = typeof ctx.now === 'function' ? ctx.now() : null;
-  if (now === null || pressed) return false;
+  if (at === null || pressed) return false;
   /* BACK FROM AN ABSENCE the away line speaks first (away-recap.js): no card opens over the hunt the player came back to */
   const h = huntOf(cs);
   if (r && r.back && h && h.sessionId === r.back) return true;
   const s = OPEN_SINCE.get(cs);
-  if (!s || s.id !== card.id) { OPEN_SINCE.set(cs, { id: card.id, since: now }); return false; }
-  return now - s.since >= Math.max(COACH_HUNT_OPEN_MS, 2 * readMs(card));
+  if (!s || s.id !== card.id) { OPEN_SINCE.set(cs, { id: card.id, since: at }); return false; }
+  return hadTime(s, card, at);
 }
 
 /* IN TOWN A WINDOW OPENED OR CLOSED IS A CHANGE (the designer 2026-12-10, CONFLICTS 12-10 b; 12-targets 24.7 rule 2): no Level moves in town,

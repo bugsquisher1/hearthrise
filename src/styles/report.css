@@ -81,6 +81,7 @@
 :root[data-ui="iron"] .rr-auto[aria-pressed="true"] > i { background-image: url('../../assets/ui/iron/report/check-on.png'); }
 :root[data-ui="iron"] .rp-act { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: calc(17 * var(--m-ap)); }
 :root[data-ui="iron"] .rp-act > span { min-width: 0; }
+:root[data-ui="iron"] .rp-act.is-away { visibility: hidden; }   /* the sheet is on a Rare, or on nothing */
 :root[data-ui="iron"] .rp-act :is(b, small) { display: block; overflow-wrap: anywhere; }   /* whole, on a second line where it needs one */
 :root[data-ui="iron"] .rp-act b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .rp-act small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-meta); }
@@ -119,6 +120,7 @@
 :root[data-ui="iron"] .rr-item :is(.hh-icon, img) { width: 100%; height: 100%; image-rendering: pixelated; }
 :root[data-ui="iron"] .rr-item .hh-std::after, :root[data-ui="iron"] .rr-item .hh-std::before { display: none; }   /* on the sheet the item lies bare */
 :root[data-ui="iron"] .rr-name { position: absolute; left: calc(95 * var(--m-ap)); top: calc(10 * var(--m-ap)); width: calc(112 * var(--m-ap)); }
+:root[data-ui="iron"] .rr-ink:not([data-r]) .rr-kick { color: var(--m-ink-2); }   /* an ordinary find has no rarity to color it */
 :root[data-ui="iron"] .rr-kick { display: block; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; color: var(--m-ink-red); }
 :root[data-ui="iron"] .rr-name > b { display: block; font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--k-map-ink); }
 :root[data-ui="iron"] .rr-name.is-long > b { font-size: var(--t-lead); }
@@ -219,6 +221,7 @@
 
 /* ── the heroes on one hearthstone, and under each its hunt or what the open Rare changes ── */
 :root[data-ui="iron"] .rr-tabs { display: flex; justify-content: center; }
+:root[data-ui="iron"] .rr-tabs.is-away { visibility: hidden; }
 :root[data-ui="iron"] .rr-tabs .ik-tabs { justify-content: center; margin: 0; box-shadow: none; }
 :root[data-ui="iron"] .rr-msg { position: absolute; z-index: 2; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0; padding: 4px 12px; background: var(--k-tip-head); box-shadow: 0 0 0 1px var(--k-bronze-dd); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-ink); white-space: nowrap; }
 :root[data-ui="iron"] .rr-msg:empty { display: none; }
@@ -230,6 +233,9 @@
 :root[data-ui="iron"] .rr-row[hidden] { display: none; }
 :root[data-ui="iron"] .rr.is-alone > .rr-row { --rr-figs: calc(102 * var(--m-ap)); --rr-floor: calc(86 * var(--m-ap)); }
 :root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-floor: calc(104 * var(--m-ap)); }
+/* a find put away keeps the sheet's height: the scroll, its tabs and the row under them */
+:root[data-ui="iron"] .rr.is-put { display: flex; flex-direction: column; min-height: calc(299 * var(--m-ap) + 1.25 * var(--t-small)); }
+:root[data-ui="iron"] .rr.is-put > .rr-row { flex: 1; }
 :root[data-ui="iron"] :is(.rr-heroes, .rr-facts) { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--rr-n, 4), minmax(0, 1fr)); }
 :root[data-ui="iron"] .rr-heroes > li { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
 :root[data-ui="iron"] .rr-heroes b { font: 700 var(--t-small)/1.25 var(--f-display); letter-spacing: .05em; color: var(--k-count); }
@@ -282,7 +288,7 @@
    the pointer (review 2026-12-23 H26: "Rejoin", then "Hunt again, all four (Steady)", and every press moved with it) ── */
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-foot { bottom: 0; margin: 0; padding: 0 0 2px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; align-items: center; column-gap: calc(8 * var(--m-ap));
   min-height: calc(2.5 * var(--t-small) + 4px); }   /* two lines and their edges, so an answer never makes the window grow */
-:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
+:root[data-ui="iron"] .hs-win.is-size-r .hsum-foot > :is(.rp-guide, .rp-purse, .hh-intent-msg) { grid-column: 1; margin: 0; }
 :root[data-ui="iron"] .hs-win.is-size-r .hsum-actions { grid-area: 1 / 2 / span 2; flex-wrap: nowrap; margin: 4px 2px; }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg { padding: 1px calc(3 * var(--m-ap)); font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hs-win.is-size-r .hh-intent-msg:empty { display: none; }
@@ -305,6 +311,11 @@
 :root[data-ui="iron"] .rp-purse b { margin-left: 4px; font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .rp-purse .is-out b { color: var(--k-loss); }
 
+/* a new party's next step (report-foot.js), in the facts' place */
+:root[data-ui="iron"] .hsum-foot > .rp-guide { justify-self: end; padding-left: calc(3 * var(--m-ap)); border-left: 3px solid var(--k-ember-2); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .rp-guide b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .hsum-foot > .rp-guide[hidden], :root[data-ui="iron"] .is-said > .rp-guide { display: none; }
+
 /* the panel above carries the way on, so the foot does not say it twice; the next chore is the Tasks list's to name */
 :root[data-ui="iron"] .is-way .hsum-actions > [data-hs-act="next-ground"], :root[data-ui="iron"] .is-told .hsum-actions > [data-hs-act="coach-next"] { display: none; }
 
@@ -321,11 +332,13 @@
   :root[data-ui="iron"] .rr-sheet { margin: calc(-3 * var(--m-ap)) 0 calc(-2 * var(--m-ap)); }
   :root[data-ui="iron"] .is-inked ~ .rr-msg { top: calc(95 * var(--m-ap)); line-height: 1.1; }
   :root[data-ui="iron"] .rr-tabs { height: calc(13 * var(--m-ap)); }
+  :root[data-ui="iron"] .rr-tabs.is-away { height: calc(9 * var(--m-ap)); }   /* a hunt's figures are 8 px taller than a comparison */
   :root[data-ui="iron"] .rr-tabs .ik-tab { padding-top: 0; }
   :root[data-ui="iron"] .rr-heroes b { line-height: 1.1; }
   :root[data-ui="iron"] .rr-heroes canvas, :root[data-ui="iron"] .rr.is-alone .rr-heroes canvas { width: calc(63 * var(--m-ap)); height: calc(67.5 * var(--m-ap)); margin: calc(-3 * var(--m-ap)) 0 calc(-7 * var(--m-ap)); }
   :root[data-ui="iron"] .rr-ledge { margin-bottom: calc(-5 * var(--m-ap)); }
   :root[data-ui="iron"] :is(.rr, .rr.is-alone) > .rr-row, :root[data-ui="iron"] .rr .is-inked ~ .rr-row { --rr-line: calc(1.1 * var(--t-small)); --rr-figs: calc(73.5 * var(--m-ap)); --rr-floor: calc(60 * var(--m-ap)); }   /* 5 less than the page took: in town at 1366 it was 8 px over the World (H146) */
+  :root[data-ui="iron"] .rr.is-put { min-height: calc(239.5 * var(--m-ap) + 1.1 * var(--t-small)); }
   :root[data-ui="iron"] .rr-facts > section { line-height: 1.15; }
   :root[data-ui="iron"] .rr-verdict { min-height: 18px; }
   :root[data-ui="iron"] .rr-facts.is-tall .rr-worn small { display: none; }   /* a name on three lines takes the label's: the tab over the heroes says Equipment */

@@ -7,7 +7,7 @@
 //                                                 a `fixture:` line or a line with no CS id is HARNESS, never a catch
 //                                                 (tests/_mutant-verdict.mjs)
 //
-// mutant-anchors: src/core/progression.js supabase/functions/hr-accrue/character-sheet.js supabase/migrations/2026-10-25-character-sheet.sql supabase/migrations/2026-10-27-core-bodies.sql
+// mutant-anchors: src/shell/windows/hunt-log.js src/data/text/character.js src/core/progression.js supabase/functions/hr-accrue/character-sheet.js supabase/migrations/2026-10-25-character-sheet.sql supabase/migrations/2026-10-27-core-bodies.sql
 //
 //   CS-X1 ONE XP FORMULA: grantXp pays exactly base × (1 + all + combat on a
 //         combat skill) with the parts xpMultiplierParts answers, and the sheet's
@@ -19,6 +19,9 @@
 //   CS-M1 THE ARMOUR LINES ARE THE FIGHT'S (ruling K7): the sheet's dodge, absorb and ward
 //         are mitigation.js's profile for the worn set at the character's own Level, the
 //         one the settle writes on the hero's unit
+//   CS-D1 THE DEFENSE NUMBER takes a shield and no armor, and the Character window's tooltip says so
+//   CS-B1 THE BESTIARY ROW counts what the Book counts (the creatures of open grounds, this hero's own kills), and every window that asked
+//         while the log was on its way is drawn again with it
 //   CS-H1 THE HIT CHANCE IS AGAINST A MONSTER OF THE HERO'S LEVEL (the to-hit ratio, src/data/to-hit.js): the
 //         engine's own roll on a regular of its Level as the formula writes one (a foe with no evasion is the rail)
 //   CS-V1 THE ENGINE VERSION RIDES EVERY PUT: runSheet hands the put the
@@ -93,6 +96,26 @@ async function rules(root) {
   if (sm.dodge_pct !== want.dodgePm / 10 || sm.absorb_pct !== want.absorbPm / 10 || sm.ward !== want.ward) {
     fails.push('CS-M1 the sheet shows dodge ' + sm.dodge_pct + '% absorb ' + sm.absorb_pct + '% ward ' + sm.ward + ', the settle fights at ' + JSON.stringify(want) + ' (Level 10)');
   }
+  // CS-D1 THE DEFENSE NUMBER: a shield adds to it and armor does not, and the tooltip of the Character window says so (town review T61)
+  const defOf = (equipment) => S.characterSheetOf(Object.assign({}, env, { equipment }), perks, Date.now()).defence;
+  const bare = defOf({}), plate = defOf({ helmet: 'bronze_helm', body: 'mithril_platebody' }), shield = defOf({ offhand: 'ironbound_shield' });
+  if (plate !== bare || !(shield > bare)) fails.push('CS-D1 Defense reads ' + bare + ' bare, ' + plate + ' in plate and ' + shield + ' with a shield: the Character window\'s tooltip says only a shield adds to it');
+  const tip = (await imp('src/data/text/character.js')).CHARACTER_TEXT.tip_defense;
+  if (!/shield/i.test(tip) || !/armor counts toward physical and elemental protection/i.test(tip)) fails.push('CS-D1 the Defense tooltip reads: ' + tip);
+  // CS-B1 THE BESTIARY ROW: the Book's count for this hero, not the server's pair (4/104 beside the Book's 3/99, town review T71)
+  {
+    const { bestiaryOf } = await imp('src/shell/windows/hunt-log.js'), { LISTS } = await imp('src/shell/windows/book-iron/model.js');
+    const cs = { slot: 1, read: (k) => (k === 'character_sheet' ? { bestiary: { slain: 4, total: 104 } } : null) }, drawn = [];
+    const kills = { 0: { carrion_crow: 7 }, 1: { gray_wolf: 9, carrion_crow: 1, walking_vine: 0, lord_krell: 4 } };
+    const ctx = { character: cs, account: { server: { rpc: async () => ({ ok: true, body: { ok: true, kills, found: {} } }) } } };
+    const first = bestiaryOf(ctx, () => drawn.push('first')), pages = LISTS.bestiary().length;
+    bestiaryOf(ctx, () => drawn.push('second'));
+    await new Promise((r) => { setTimeout(r, 5); });
+    const now = bestiaryOf(ctx, () => {});
+    if (!first || first.slain !== null) fails.push('CS-B1 before the server answered the row says ' + JSON.stringify(first));
+    if (!now || now.slain !== 2 || now.total !== pages) fails.push('CS-B1 the row says ' + JSON.stringify(now) + ', the Book 2 of ' + pages);
+    if (drawn.join() !== 'first,second') fails.push('CS-B1 the answer drew ' + (drawn.join() || 'nobody') + ' again, both windows asked');
+  }
   // CS-H1 THE HIT CHANCE IS AGAINST A MONSTER OF THE HERO'S LEVEL (the to-hit ratio, src/data/to-hit.js): the engine's own roll against a
   // regular of its Level as the formula writes one; a hero whose Melee is the reference hero's at that Level reads the formula's 85%.
   {
@@ -134,6 +157,9 @@ async function rules(root) {
 }
 
 const MUTANTS = [
+  ['the Bestiary row counts creatures with no page', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
+  ['only the first window that asked is drawn again', 'src/shell/windows/hunt-log.js', 'if (was.tell && !was.log) was.tell.push(repaint);', ''],
+  ['the Defense tooltip counts armor', 'src/data/text/character.js', 'Defense from a shield, added to the Defense skill. Armor counts toward Physical and Elemental Protection.', 'Defense from armor and a shield, added to the Defense skill.'],
   ['grantXp drops the combat part', 'src/core/progression.js', 'const combat = COMBAT_XP_SKILLS.indexOf(skillId) >= 0 ? parts.combat : 0;', 'const combat = 0;'],
   ['the sheet prices its own XP split', SHEET, "perks: round(lasting.all, 4)", "perks: round(lasting.all + now.combat, 4)"],
   ['the sheet reads a key its fingerprint misses', SHEET, "  const equipment = combatWorn(isObj(env.equipment) ? env.equipment : {}, ITEMS);", "  const equipment = combatWorn(isObj(env.equipment) ? env.equipment : {}, ITEMS); void env.enchant;"],
@@ -162,8 +188,7 @@ async function main() {
   for (const [name, file, from, to] of MUTANTS) {
     const dir = mkdtempSync(join(tmpdir(), 'cs-core-'));
     try {
-      for (const d of ['src/core', 'src/data', 'supabase/functions', 'supabase/migrations']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
-      cpSync(join(ROOT, 'src/build-info.js'), join(dir, 'src/build-info.js'));
+      for (const d of ['src', 'supabase/functions', 'supabase/migrations']) cpSync(join(ROOT, d), join(dir, d), { recursive: true });
       const text = readFileSync(join(dir, file), 'utf8').replace(/\r\n/g, '\n');
       if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
       writeFileSync(join(dir, file), text.replace(from, to));

@@ -3,20 +3,24 @@
 // the World's bottom left where Chat, small, stood (chat-peek.js, whose widget this is), and the press that opens Chat.
 //
 //   Loot     this hunt's items, a line an item, the newest found at the foot, with the count and value the Hunt Analyzer has (the server's
-//            totals and the played-ahead share the Analyzer shows). Ground Loot picks which drops fall in the World (ground-loot.js)
-//   Combat   the combat log's newest lines (combat-log.js); a press on them opens the whole log in Chat
+//            totals and the played-ahead share the Analyzer shows), and over them the gold, which gives way first where room is short. "No Loot
+//            Yet" stands only while the hunt has paid neither. Ground Loot picks which drops fall in the World (ground-loot.js)
+//   Combat   the combat log's newest lines of this hunt (combat-log.js); a press on them opens the whole log in Chat
 //   Chat     opens the see-through Chat (../windows/chat-iron.js) over the feed, or shuts it; its number is every room's unread
 //
 // The tab picked is display scratch on the feed. Off a hunt there is no loot and no fight: only Chat's own press shows, while Chat is shut.
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, huntOf } from '../../session/hunt-sections.js';
+import { levelOf } from '../../session/character-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { logFor } from '../../hunt-view/combat-log.js';
 import { CHAT_TABS } from '../../data/chat-channels.js';
+import { GROUND_LOOT } from '../../session/residue.js';
 import { isRareOnly } from '../bag-model.js';
 import { heroNow } from '../hud-predict.js';
+import { trainingOf } from '../../data/training.js';
 import { itemIconHtml, itemName } from './bits.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
@@ -36,19 +40,28 @@ function lootLines(cs) {
   if (!a) return [];
   let seen = SEEN.get(cs);
   if (!seen) SEEN.set(cs, seen = new Map());
-  const loot = heroNow(cs, a.hero).loot || [], by = new Map(loot.map((l) => [l.item, l]));
-  return lootOrder(seen, loot).slice(-FEED_LINES).map((id) => by.get(id));
+  const now = heroNow(cs, a.hero), loot = now.loot || [], by = new Map(loot.map((l) => [l.item, l]));
+  return withGold(lootOrder(seen, loot).map((id) => by.get(id)), now.gold);
 }
+
+/** The loot's lines, oldest first: the hunt's `coins` over its newest `items` (the line with no item), FEED_LINES in all. Pure. */
+export const withGold = (items, coins) => (coins > 0 ? [{ item: '', count: 1, value: coins }] : []).concat(items.slice(coins > 0 ? 1 - FEED_LINES : -FEED_LINES));
+
+/** The combat lines the feed shows, the newest first: this hunt's (`session`), as many as fit. Pure. */
+export const feedLines = (lines, session) => lines.filter((l) => l.hunt === session).slice(-FEED_LINES).reverse();
+
+/** What Show Loot's picks do, one a line, for a hero of `level` (showsOnGround's own rule). Pure. */
+export const groundTip = (level) => [t('hud.ground_tip')].concat(GROUND_LOOT.map((m) => t('hud.ground_tip_' + m, { gp: whole(level || 1) }))).join('\n');
 
 /** The skeleton (built once). */
 export function ironFeedHtml(ctx) {
   hudSheet(ctx.doc);
   return '<section class="hi-feed hi-piece" data-tab="loot"><div class="ik-tabs" role="tablist">'
     + TABS.map(([id, label]) => '<button type="button" role="tab" class="ik-tab" data-hs-act="feed-tab" data-x="' + id + '">' + label + '</button>').join('')
-    + '<button type="button" class="ik-tab hi-feed-chat" data-hs-act="feed-chat" title="' + t('windows.chat_peek_open') + '">' + t('windows.chat_peek_none') + '<b class="hk-n"></b> <kbd>' + t('controls.enter') + '</kbd></button></div>'
+    + '<button type="button" class="ik-tab hi-feed-chat" data-hs-act="feed-chat" title="' + t('windows.chat_peek_open') + '">' + t('windows.chat_peek_none') + '<b class="hk-n"></b> <kbd>' + t('controls.key_enter') + '</kbd></button></div>'
     + '<ol class="hi-feed-l is-loot"></ol><button type="button" class="hi-feed-log" data-hs-act="feed-log" aria-label="' + TABS[1][1] + '"><ol class="hi-feed-l is-combat"></ol></button>'
     + '<p class="hi-feed-none">' + t('hud.feed_none') + '</p>'
-    + '<p class="hi-feed-ground ik"><span>' + t('hud.ground_loot') + '</span><button type="button" class="hh-tool" data-hs-act="feed-ground" title="' + t('hud.ground_tip') + '"></button></p></section>';
+    + '<p class="hi-feed-ground ik"><span>' + t('hud.ground_loot') + '</span><button type="button" class="hh-tool" data-hs-act="feed-ground"></button></p></section>';
 }
 
 /** Every room's unread, the private conversations' with them: what Chat's press counts. Pure over the stores. */
@@ -60,7 +73,7 @@ export function unreadOf(social) {
 
 /** Patch the feed. */
 export function patchIronFeed(el, ctx, ground) {
-  const box = el.querySelector('.hi-feed'), cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended, open = ctx.wm.isOpen('chat');
+  const box = el.querySelector('.hi-feed'), cs = ctx.character, h = huntOf(cs), hunting = !!h && !h.ended && !trainingOf(h.huntId), open = ctx.wm.isOpen('chat');   // training drops nothing: the town's own row
   prop(box, 'hidden', open && !hunting);
   const tab = box.getAttribute('data-tab');
   cls(box, 'is-town', !hunting);
@@ -75,12 +88,14 @@ export function patchIronFeed(el, ctx, ground) {
   if (tab === 'loot') {
     rows(box.querySelector('.is-loot'), loot, {
       key: (l) => l.item,
-      build: (l) => element(ctx.doc, '<li>' + itemIconHtml(ctx.glyphs, l.item) + '<span></span><small></small><b></b></li>'),
-      patch: (li, l) => { cls(li, 'is-rare', isRareOnly(l.item)); text(li.querySelector('span'), itemName(l.item)); text(li.querySelector('small'), '×' + whole(l.count)); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
+      build: (l) => element(ctx.doc, '<li>' + (l.item ? itemIconHtml(ctx.glyphs, l.item) : '<i class="hi-feed-coin"></i>') + '<span><i class="hi-feed-n"></i> <small></small></span><b></b></li>'),
+      patch: (li, l) => { const name = l.item ? itemName(l.item) : t('hud.purse'); cls(li, 'is-rare', isRareOnly(l.item)); cls(li, 'is-one', l.count === 1); attr(li, 'title', name); text(li.querySelector('.hi-feed-n'), name); text(li.querySelector('small'), l.item ? '×' + whole(l.count) : ''); text(li.querySelector('b'), l.value === null ? '' : gold(l.value)); },
     });
-    text(box.querySelector('.hi-feed-ground button'), t('hud.ground_' + ground.of(cs)));
+    const pick = box.querySelector('.hi-feed-ground button');
+    text(pick, t('hud.ground_' + ground.of(cs)));
+    attr(pick, 'title', groundTip((levelOf(cs) || {}).level));
   } else {
-    rows(box.querySelector('.is-combat'), logFor(cs).lines().slice(-FEED_LINES), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); } });
+    rows(box.querySelector('.is-combat'), feedLines(logFor(cs).lines(), h.sessionId), { key: (l) => l.key, build: () => element(ctx.doc, '<li></li>'), patch: (li, l) => { attr(li, 'data-type', l.type); text(li, l.text); attr(li, 'title', l.text); } });
   }
 }
 

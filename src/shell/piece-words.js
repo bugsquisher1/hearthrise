@@ -18,7 +18,9 @@
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"; an item id as its own Traits make it (item-standing.js standingOf)
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id); and one a piece a friend just gave this
-//                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh
+//                         hero (its `given`, 1267-piece-give.sql), "Rare from Bram for Wenna: Iron Helm", while the gift is this fresh.
+//                         `cue`: a sealed Very Rare or Signature is a big moment, with a chime of its own (sounds.js `find`) and its words in
+//                         lines (`find`: hero and ground, the Seal; widgets/alerts.js). A sealed find's press opens the Hunt Report on its Seal
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, traitRule, itemTraits } from '../render/source-names.js';
@@ -33,6 +35,8 @@ import { huntOf } from '../session/hunt-sections.js';
 import { piecesOf, foundNowOf } from '../session/piece-sections.js';
 import { whole } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
+import { shownLevel } from './iron-stats.js';
 
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
@@ -41,6 +45,8 @@ const STANDING = Object.freeze(['rare', 'very_rare', 'signature']);
 /* the section's finds a frame carries (an unviewed hero's) are news while they are this fresh on the server's clock; older ones are the
    return card's line (away.js) */
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
+/* the standings whose drop is a big moment: the alert wears the piece's own frame (widgets/alerts.js) and the find chimes */
+export const isBigFind = (p) => { const std = standingOf(p); return std === 'very_rare' || std === 'signature'; };
 
 export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : itemName(p ? p.base : ''));
 export function standingWord(p) {
@@ -71,15 +77,16 @@ export function whereWords(p) {
     : Number.isInteger(p.depth) ? t('item.piece_found_depth', { ground: huntName(p.ground), depth: whole(p.depth) }) : huntName(p.ground);
 }
 /* A PIECE'S ITEM LEVEL (playtest 2026-12-20: a Rare read "Item Level 0"): the server's when it says one over 0, else its base item's (Signature
-   pieces and older rows carry none), else null, so no line ever says 0 */
+   pieces and older rows carry none), else null, so no line ever says 0. The new interface reads gear the catalogue gives no Level as
+   Item Level 1, as it does the same piece without a Trait (iron-stats.js shownLevel) */
 export function pieceLevel(p) {
   if (p && Number.isInteger(p.il) && p.il > 0) return p.il;
-  const il = p && typeof p.base === 'string' ? itemLevelOf(ITEMS[p.base]) : 0;
-  return il > 0 ? il : null;
+  const it = p && typeof p.base === 'string' ? ITEMS[p.base] : null, il = it ? itemLevelOf(it) : 0;
+  return il > 0 ? il : it && it.slot && typeof document !== 'undefined' && uiIron(document) ? shownLevel(il) : null;
 }
 export const levelWords = (p) => { const il = pieceLevel(p); return il ? t('item.piece_item_level', { level: whole(il) }) : ''; };
 
-/** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at }]. */
+/** The drop moment's alerts for this hero: [{ id, kind: 'rare', session, item, piece, text, hero, place, at, cue, find }]. */
 export function pieceNewsOf(cs, told, who, nowMs) {
   const sec = piecesOf(cs);
   if (!sec || !cs) return [];
@@ -89,12 +96,13 @@ export function pieceNewsOf(cs, told, who, nowMs) {
   const fresh = held.filter((p) => p.foundBy === cs.slot && p.session && p.session === open
     && Number.isFinite(nowMs) && Number.isFinite(p.atMs) && nowMs - p.atMs <= PIECE_NEWS_MS);
   const all = new Map([...foundNowOf(cs), ...fresh].map((p) => [p.id, p]));
-  const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
+  const found = [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => { const place = p.ground ? placeName(p.ground) : p.unopened && h ? placeName(h.huntId) : ''; return {
     id: 'piece:' + p.id, kind: 'rare', session: p.session, piece: p,
     /* under its seal it is told by its rarity alone, with no item and no card to share: the server says no more (1511-rare-sealed.sql) */
-    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null }
+    ...(p.unopened ? { item: null, text: t('item.piece_sealed_for', { standing: standingWord(p), hero: who }), share: null, action: 'seal', button: t('away.card_summary'),
+      ...(isBigFind(p) ? { cue: 'find', find: { lead: [who, place].filter(Boolean).join(' · '), name: t('summary.rp_seal', { count: 1, n: '1', rarity: standingWord(p) }), traits: '' } } : {}) }
       : { item: p.base, text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : '') }),
-    hero: who, place: p.ground ? placeName(p.ground) : p.unopened && h ? placeName(h.huntId) : '', at: p.atMs }));
+    hero: who, place, at: p.atMs }; });
   /* a gift: the server moved a friend's Rare to this hero (the piece's `given`, its time the server's), told once a piece */
   const gifts = sec.pieces.filter((p) => p.given && p.foundBy === cs.slot && !p.worn && Number.isFinite(nowMs) && nowMs - p.given.atMs <= PIECE_NEWS_MS
     && !told('gift:' + p.id)).map((p) => ({

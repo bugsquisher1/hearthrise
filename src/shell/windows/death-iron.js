@@ -7,7 +7,8 @@
 //   THE ROWS     Level XP Lost over the Level's bar (the part lost in red), each skill's XP, the Blessing
 //   PARTY        while its party hunts on: the Risk the death changed and the Depths it cost (the server's danger section and the report's falls)
 //   THE PRESSES  Rejoin Party or Change Ground, and Bless <hero> with its price (asked first when it costs gold)
-//   DETAILS      what the hero does now, the Levels, the last seconds, what would have helped, the Hunt Summary
+//   DETAILS      what the hero does now, the Levels, the last seconds, what would have helped, the Hunt Summary: in the rows' own place, so the
+//                card keeps its size and its presses, and never lies over the action bar
 //
 // Every number is the server's; one it did not send leaves its row out. Built once, patched in place.
 //   deathCardHtml() · deathCardTitle(ctx) · patchDeathCard(body, ctx) · actDeathCard(ctx, body, action, ev)
@@ -22,7 +23,9 @@ import { huntReportOf } from '../../session/report-sections.js';
 import { depthOf } from '../../session/danger-sections.js';
 import { deathLogOf, levelOf } from '../../session/character-sections.js';
 import { leadPlays } from '../go-ask.js';
-import { wayBackOf, rejoinAsk, rejoinAndSay, diedWords } from '../fallen.js';
+import { RISKS } from '../../data/danger.js';
+import { wayBackOf, rejoinAndSay, diedWords } from '../fallen.js';
+import { rejoinIronAsk, whereNow } from '../widgets/iron-fallen.js';
 import { asksFirst, askStands, dropAsk, holdAsks } from '../armed-ask.js';
 import { blessAll } from '../bless-all.js';
 import { runIntent } from '../intent-words.js';
@@ -32,6 +35,9 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/early.js';
 
 const MINUS = '\u2212';
+/* THE BLESS PRESS BREAKS BEFORE ITS PRICE, never inside a name or an amount (hunting review H75: "Bless Cyrus" over "Vale"); a name past LONG_NAME letters takes the
+   narrower face (early.css), so twenty stand whole */
+const LONG_NAME = 13, held = (words) => String(words).replace(/ /g, '\u00a0'), dashed = (words) => words.replace(' \u2014', '\u00a0\u2014');
 const SAID = new WeakMap();
 const saidOf = (cs) => { let s = SAID.get(cs); if (!s) { s = holdAsks('death', { msg: '', msgAt: null, asked: null, pending: false, more: false }); SAID.set(cs, s); } return s; };
 
@@ -46,12 +52,12 @@ const wayOf = (ctx, cs) => { const w = ctx.account ? wayBackOf(ctx.account, cs) 
 
 export function deathCardHtml() {
   return '<div class="dc"><p class="dc-empty" hidden>' + t('panes.no_death_to_show') + '</p><div class="dc-in">'
-    + '<div class="dc-xp"></div><div class="dc-bar"></div><div class="dc-rows"></div>'
-    + '<section class="dc-party" hidden>' + IK.sec(t('early.dc_party')) + '<div class="dc-rows"></div><p class="dc-note"></p></section>'
+    + '<div class="dc-swap"><div class="dc-sum"><div class="dc-xp"></div><div class="dc-bar"></div><div class="dc-rows"></div>'
+    + '<section class="dc-party" hidden>' + IK.sec(t('early.dc_party')) + '<div class="dc-rows"></div><p class="dc-note"></p></section></div>'
+    + '<section class="dc-details is-off"><div class="dc-rows"></div><p class="dc-what"></p><p class="dc-why"></p>' + IK.btn(t('panes.hunt_summary'), { act: 'death-summary', link: true }) + '</section></div>'
     + '<p class="hh-intent-msg dc-say" role="status"></p>'
     + '<div class="dc-foot">' + IK.btn('', { act: 'death-way', cls: 'is-primary' }) + IK.btn('', { act: 'death-bless' }) + '</div>'
     + IK.btn('', { act: 'death-more', link: true, cls: 'dc-more' })
-    + '<section class="dc-details" hidden><div class="dc-rows"></div><p class="dc-what"></p><p class="dc-why"></p>' + IK.btn(t('panes.hunt_summary'), { act: 'death-summary', link: true }) + '</section>'
     + '</div></div>';
 }
 
@@ -75,15 +81,19 @@ export function barOf(lv, row) {
   return { level: lv.level, left, lost: Math.min(1 - left, lost / lv.need) };
 }
 
-/** What the death changed for the party that hunts on: [label, value] rows, and whether it lowered the Risk. */
+/** What the death changed for the party that hunts on: [label, value] rows, and the line under them when it lowered the Risk. */
 function partyRows(ctx, d, way) {
-  const mate = way.mate || ctx.character, plays = way.hunt ? leadPlays(ctx.account, mate.slot, way.hunt) : null, out = [];
+  const mate = way.mate || ctx.character, out = [], h = huntOf(mate);
+  let plays = way.hunt ? leadPlays(ctx.account, mate.slot, way.hunt) : null;
+  /* until the party's hunt saves after the death (98 s played, review H147) its Risk still reads as before: the rule says what it is now. A hunt begun since keeps its own */
+  if (plays && plays.risk && (!plays.from || plays.from === plays.risk) && RISKS[plays.risk] && h && h.huntFromMs !== null && h.huntFromMs <= d.row.atMs) plays = { from: plays.risk, risk: RISKS[plays.risk].afterDeath };
   const lowered = !!plays && !!plays.from && plays.from !== plays.risk;
   if (plays && plays.risk) out.push([t('early.dc_risk'), (lowered ? t('hunts.stance_' + plays.from) + ' \u2192 ' : '') + t('hunts.stance_' + plays.risk)]);
   const name = nameOf(d.cs), falls = [mate, d.cs, ctx.character].map((o) => ((huntReportOf(o) || {}).falls || []).filter((f) => f.pm === 0 && f.name === name)).find((l) => l.length) || [];
   const f = falls[falls.length - 1], a = f && depthOf(way.hunt, f.from), b = f && depthOf(way.hunt, f.to);
   if (a && b) out.push([t('early.dc_depth'), a.depth === b.depth ? String(a.depth) : a.depth + ' \u2192 ' + b.depth]);
-  return { list: out, lowered };
+  /* what the Risk it fell to means: Steady falls back before a death (CLAUDE.md §6) */
+  return { list: out, note: lowered ? t('early.dc_lowers') + (plays.risk === 'steady' ? ' ' + t('early.dc_steady') : '') : '' };
 }
 
 /* the Blessings the hero lacks: their price, or null with none to buy */
@@ -105,31 +115,33 @@ export function patchDeathCard(body, ctx) {
     if (host.getAttribute('data-at') !== key) { host.innerHTML = IK.bar('xp', bar.left, '', 'thin'); const u = ctx.doc.createElement('u'); u.style.left = bar.left * 100 + '%'; u.style.width = bar.lost * 100 + '%'; host.firstElementChild.append(u); attr(host, 'data-at', key); }
     attr(host, 'title', t('early.dc_bar', { level: bar.level, pct: Math.floor(bar.left * 100) }));
   }
-  const used = row.blessings > 0 || !!row.saved;
-  paintRows(root.querySelector('.dc-in > .dc-rows'), ctx.doc, [
+  /* ...and once the hero holds every Blessing again, the row says so: Bless under it was pressed (next-copy review H15) */
+  const used = row.blessings > 0 || !!row.saved, missing = blessingsMissing(cs), blessed = missing === false ? ['hunts.f_blessing_on', 'gain'] : [used ? 'early.dc_used' : 'early.dc_none', ''];
+  paintRows(q('.dc-sum > .dc-rows'), ctx.doc, [
     row.levelFrom !== null && row.levelTo < row.levelFrom ? [t('early.dc_level'), row.levelFrom + ' \u2192 ' + row.levelTo, 'loss'] : null,
     ...Object.keys(lost).filter((k) => k !== 'level' && lost[k] > 0).sort().map((k) => [t('early.dc_skill_lost', { skill: skillWord(k) }), MINUS + whole(lost[k]), 'loss']),
-    row.saved === undefined ? null : [t('early.dc_blessing'), t(used ? 'early.dc_used' : 'early.dc_none')],
+    row.saved === undefined && missing !== false ? null : [t('early.dc_blessing'), t(blessed[0]), blessed[1]],
     row.saved && row.saved.level > 0 ? [t('early.dc_saved'), whole(row.saved.level), 'gain'] : null,
   ]);
   /* ── the party that hunts on ── */
-  const way = d.fresh ? wayOf(ctx, cs) : null, party = way && way.hunt ? partyRows(ctx, d, way) : { list: [], lowered: false };
+  const way = d.fresh ? wayOf(ctx, cs) : null, party = way && way.hunt ? partyRows(ctx, d, way) : { list: [], note: '' };
   prop(q('.dc-party'), 'hidden', !party.list.length);
   paintRows(q('.dc-party .dc-rows'), ctx.doc, party.list);
-  text(q('.dc-note'), party.lowered ? t('early.dc_lowers') : '');
+  text(q('.dc-note'), party.note);
   /* ── the presses ── */
   const go = q('[data-hs-act="death-way"]'), on = way ? t(askStands(sc, 'back') ? 'early.dc_anyway' : 'early.dc_rejoin') : deathWayWords(cs, d) ? t('early.dc_ground') : '';
   text(go, on); prop(go, 'hidden', !on); prop(go, 'disabled', sc.pending);
-  const bless = q('[data-hs-act="death-bless"]'), missing = blessingsMissing(cs), cost = blessCost(cs), purse = goldOf(cs), short = cost > 0 && purse !== null && purse < cost ? cost - purse : 0;
+  const bless = q('[data-hs-act="death-bless"]'), cost = blessCost(cs), purse = goldOf(cs), short = cost > 0 && purse !== null && purse < cost ? cost - purse : 0;
   const why = short ? t('early.cb_short', { gold: whole(short) }) : '';
-  text(bless, missing === false ? t('early.dc_blessed') : askStands(sc, 'bless') ? t('controls.sure') : cost ? t('early.dc_bless_for', { name, price: gold(cost) }) : t('early.dc_bless_free', { name }));
+  text(bless, missing === false ? t('early.dc_blessed') : askStands(sc, 'bless') ? t('controls.sure') : dashed(cost ? t('early.dc_bless_for', { name: held(name), price: held(gold(cost)) }) : t('early.dc_bless_free', { name: held(name) })));
+  cls(bless, 'is-long', name.length > LONG_NAME);
   prop(bless, 'hidden', missing === null); prop(bless, 'disabled', sc.pending || missing === false || !!short);
   cls(bless, 'is-primary', !on && missing === true); attr(bless, 'title', why || t('early.dc_bless_tip')); attr(bless, 'data-off-why', why || null);
   text(q('.dc-say'), sc.msg || (missing && why ? why : ''));
   /* ── Details ── */
   const lv = deathLevels(cs, d), more = q('.dc-details');
-  text(q('.dc-more'), t(sc.more ? 'early.dc_hide' : 'early.dc_details')); attr(q('.dc-more'), 'aria-expanded', String(sc.more)); prop(more, 'hidden', !sc.more);
-  paintRows(more.querySelector('.dc-rows'), ctx.doc, [[t('early.dc_now'), w.town], lv ? [t('early.dc_died_at'), String(lv.at)] : null, lv ? [t(lv.boss ? 'early.dc_boss' : 'early.dc_rec'), String(lv.need) + (lv.boss ? '' : '+'), lv.need > lv.at ? 'loss' : ''] : null]);
+  text(q('.dc-more'), t(sc.more ? 'early.dc_hide' : 'early.dc_details')); attr(q('.dc-more'), 'aria-expanded', String(sc.more)); cls(more, 'is-off', !sc.more); cls(q('.dc-sum'), 'is-off', sc.more);
+  paintRows(more.querySelector('.dc-rows'), ctx.doc, [[t('early.dc_now'), whereNow(cs)], lv ? [t('early.dc_died_at'), String(lv.at)] : null, lv ? [t(lv.boss ? 'early.dc_boss' : 'early.dc_rec'), String(lv.need) + (lv.boss ? '' : '+'), lv.need > lv.at ? 'loss' : ''] : null]);
   text(q('.dc-what'), w.what); text(q('.dc-why'), lv && lv.need <= lv.at ? w.why : '');
 }
 
@@ -148,7 +160,7 @@ export function actDeathCard(ctx, body, action, ev) {
   if (action !== 'death-way') return false;
   const way = d && d.fresh ? wayOf(ctx, cs) : null;
   if (!way) { dropAsk(sc); ctx.wm.close('death'); ctx.show('hunts'); return true; }
-  const ask = rejoinAsk(ctx.account, cs, way);
+  const ask = rejoinIronAsk(ctx.account, cs, way);
   if (asksFirst(sc, ask && { key: 'back', words: ask.words })) { again(); return true; }
   runIntent(sc, again, () => rejoinAndSay(ctx, cs), t('death.going_back', { name }), () => '', cs).then((r) => { if (r.ok) ctx.wm.close('death'); });
   return true;

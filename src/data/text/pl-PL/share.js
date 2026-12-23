@@ -2,7 +2,7 @@
 export const SHARE = {
   using: 'Zapisywanie…',
   part_wear_upgrades: 'Zakładaj ulepszenia',
-  part_if_one_falls: 'Koniec wigoru lub zapasów',
+  part_if_one_falls: 'Gdy skończy się wigor lub zapasy',
   copy: 'Skopiuj',
   news_got_it: 'Jasne',
   state_unread: 'Wczytywanie…',
@@ -13,7 +13,7 @@ export const SHARE = {
   none: 'Nie ma jeszcze czego udostępnić',
   copied: 'Skopiowano',
   copy_failed: 'Zaznacz kod, aby go skopiować',
-  read: 'Odczytaj kod',
+  read: 'Odczytaj',
   use: 'Zastosuj plan',
   used: 'Zapisano {count} [zmianę|zmiany|zmian]',
   nothing: 'Brak zmian',

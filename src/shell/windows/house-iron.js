@@ -11,21 +11,22 @@ import '../../data/text/late/house.js';
 import '../../data/text/late/estate.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { bagOf, bankOf, goldOf, nameOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { trainingOf } from '../../session/training-sections.js';
 import { hallWorksOf } from '../../session/hall-works-sections.js';
-import { serverNowOf } from '../../session/hunt-sections.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../../data/homestead-tiers.js';
 import { ROOM_PERKS } from '../../data/perks.js';
 import { HALL_WORKS } from '../../data/hall-works.js';
 import { say } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls, markup, text, style, prop } from '../../render/paint.js';
-import { gold, shortTime, whole } from '../../render/format.js';
+import { dayLeft, gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, monsterName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
 import { showHtml, hideTip } from './item-tip.js';
 import { wherePlaces } from '../item-lore.js';
+import { dropGroundName } from '../hunt-ground-facts.js';
 import { linkHtml, targetOf } from '../goto.js';
 import { skillWord } from '../training-words.js';
 import { costLines, stepOf } from './house.js';
@@ -34,7 +35,8 @@ import { worksScratch, worksView, actWorks } from './house-works-body.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, purseHtml, afterHtml, actsHtml, iconHtml, askHtml } from './town-iron/frame.js';
 import { roomBoxes, drawHome, roomPicture, cottageCanvas } from './town-iron/house-scene.js';
 import { pxCss } from './town-iron/strip.js';
-import { trophiesOf, headsIn, trophyPicture, trophyMark, wallHtml, paintWall } from './town-iron/trophies.js';
+import { trophiesOf, wallHtml, paintWall } from './town-iron/trophies.js';
+import { headsIn, trophyPicture, trophyMark } from './town-iron/trophy-art.js';
 
 /* the last has a door only once it holds something (./town-iron/trophies.js) */
 const ROOMS = Object.freeze(['deed', 'store', 'dummy', 'cellar', 'garden', 'works', 'trophies']);
@@ -68,6 +70,12 @@ function unlocksOf(st, n) {
   const rooms = ['garden', 'works', 'dummy', 'cellar'].filter((k) => st.need[k] === n).map(roomName);
   const rungs = ['garden', 'cellar'].flatMap((k) => ROOM_RUNGS[k].filter((r) => r.tier === n).map((r) => rungOf(say(r.name))));
   return rooms.concat(rungs).join(', ');
+}
+
+/** The line a purchase answers with: what a property opened, by the server's re-read `home`, or the name of what was built. */
+export function boughtWords(cs, offer, label) {
+  const st = readHouse(cs), tier = st.home && st.home.tiers.find((x) => x.offer === offer), un = tier ? unlocksOf(st, tier.tier) : '';
+  return un ? t('estate.bought_unlocks', { list: un }) : t('estate.bought_item', { name: rungOf(label) });
 }
 
 /* ── THE HOME ── */
@@ -104,17 +112,16 @@ function patchHome(host, ctx, st, view) {
 const heldOf = (st, id) => { const n = (rows) => (rows ? (rows.find((r) => r.id === id) || { qty: 0 }).qty : 0); return { bag: n(st.bag), storage: n(st.bank), all: n(st.bag) + n(st.bank) }; };
 
 function matLine(ctx, st, it, short) {
-  const place = short ? wherePlaces(it.id)[0] : null;
-  return '<div class="ti-line ti-mat" data-mat="' + esc(it.id) + '" data-n="' + it.qty + '" data-hs-act="mat">' + iconHtml(ctx.glyphs, it.id) + '<span><b>' + esc(itemName(it.id)) + '</b>' + (place ? '<small>' + linkHtml(place.words, targetOf(place.place)) + '</small>' : '') + '</span>'
+  const place = short ? wherePlaces(it.id)[0] : null, ground = place && place.place && place.place.kind === 'hunt' ? dropGroundName(it.id) : '';
+  const from = ground ? t('estate.mat_drops', { place: ground }) : place && place.words;   // one short line, the ground it links to: who drops it is in the item's tooltip
+  return '<div class="ti-line ti-mat" data-mat="' + esc(it.id) + '" data-n="' + it.qty + '" data-hs-act="mat">' + iconHtml(ctx.glyphs, it.id) + '<span><b>' + esc(itemName(it.id)) + '</b>' + (place ? '<small>' + linkHtml(from, targetOf(place.place)) + '</small>' : '') + '</span>'
     + '<em' + (short ? ' class="is-short"' : '') + '>' + esc(t('estate.held_of', { held: whole(heldOf(st, it.id).all), need: whole(it.qty) })) + '</em></div>';
 }
 /* the materials still short, each with where it comes from, then what is ready */
 function matsHtml(ctx, st, items) {
   const short = items.filter((it) => heldOf(st, it.id).all < it.qty), ready = items.filter((it) => !short.includes(it));
-  const few = !short.length && ready.length <= 4;
   return (short.length ? IK.sec(t('estate.mats_needed')) + short.map((it) => matLine(ctx, st, it, true)).join('') : '')
-    + (ready.length ? IK.sec(t('estate.mats_ready')) + (few ? ready.map((it) => matLine(ctx, st, it, false)).join('')
-      : '<div class="ti-ready">' + ready.map((it) => '<span data-hs-act="mat" data-mat="' + esc(it.id) + '" data-n="' + it.qty + '">' + iconHtml(ctx.glyphs, it.id) + '<small>×' + esc(whole(it.qty)) + '</small></span>').join('') + '</div>') : '');
+    + (ready.length ? IK.sec(t('estate.mats_ready')) + ready.map((it) => matLine(ctx, st, it, false)).join('') : '');
 }
 
 /* one step for sale: `o` { sec, name, side, rows, kind, id, step: { gold, items }, need, verb, off } */
@@ -173,8 +180,7 @@ function dummyPanel(st, ds) {
 }
 
 /* the day's builds are counted by the server's day (UTC): the time left of it, once its clock is read */
-const DAY_MS = 86400000;
-const againRow = (cs) => { const now = serverNowOf(cs); return Number.isFinite(now) ? IK.row(t('estate.works_again'), shortTime(DAY_MS - now % DAY_MS), { tone: 'loss' }) : ''; };
+const againRow = (cs) => { const now = serverNowOf(cs); return Number.isFinite(now) ? IK.row(t('estate.works_again'), dayLeft(now), { tone: 'loss' }) : ''; };
 
 function worksPanel(st, ws) {
   const w = st.w;

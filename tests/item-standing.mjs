@@ -74,7 +74,11 @@ const OWN_ART = Object.freeze({
   'src/shell/windows/tower-chest.js': [2, 'the key picks (a key is never gear) and the reveal sprite rising from the chest'],
   'src/shell/windows/tower.js': [1, 'the picked key'],
   'src/shell/windows/tower-catacombs.js': [3, 'the Catacomb keys'],
+  'src/shell/windows/tower-iron/parts.js': [1, 'the next key and the key tiers (?ui=iron)'],
+  'src/shell/windows/tower-iron/catacombs.js': [2, 'the wings\' next key and the Catacomb keys held (?ui=iron)'],
   'src/shell/tower-end-card.js': [1, 'the keys a climb ended with'],
+  'src/shell/windows/book-iron/bits.js': [1, 'the new Book\'s inked plate: an item drawn on paper, its rarity the plate\'s own gem (r-rare, r-signature)'],
+  'src/shell/windows/book-iron/pictures.js': [2, 'the new Book\'s studies: an item\'s picture drawn into a canvas, and asked for ahead of the page'],
 });
 
 const filesUnder = (dir, ext) => readdirSync(dir).flatMap((n) => {
@@ -260,7 +264,7 @@ const MUTANTS = [
   ['a Tower weapon\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece || id)) h +=", "  for (const tr of traitRules(opt.piece)) h +="],
   ['a plain item reads as no piece', 'src/shell/piece-words.js', "(typeof p === 'string' ? itemTraits(p) : ", "(typeof p === 'string' ? [] : "],
   ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],
-  ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', String(shown.tradeGain[i]))", ''],
+  ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', dec(shown.tradeGain[i]))", ''],
   ['a Signature reads as unsellable stock', 'src/shell/item-lore.js', '  if (!ITEMS[id] && Object.hasOwn(SIGNATURES, id)) {', '  if (false) {'],
   ['the frame is drawn over the icon', 'src/styles/hunt.css', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: relative; }', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: static; }'],
 ];

@@ -296,8 +296,24 @@ export function terrainFromAtlas(manifest, pagesOrAtlas, id) {
   return { id, kind: t.kind, cycle: t.cycle, tiles };
 }
 
-/** A manifest as the site ships it: no indentation (it was a quarter of these files), one line a sprite and a terrain so a diff still names what moved. */
-export function stringifyManifest(m) {
+/** A list of rects in runs (art-budget.js MANIFEST): the same rect again, or each one step right of the last. openManifest reads it out. */
+export function packRects(list) {
+  const out = [];
+  for (let i = 0, n = 1; i < list.length; i += n) {
+    const [x, y] = list[i], next = list[i + 1], d = next && next[1] === y ? next[0] - x : null;
+    for (n = 1; d !== null && i + n < list.length && list[i + n][1] === y && list[i + n][0] === x + d * n;) n++;
+    out.push(n === 1 ? [x, y] : d ? [x, y, n, d] : [x, y, n]);
+  }
+  return out;
+}
+const mapRows = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
+const inRuns = (m) => ({ ...m,
+  sprites: mapRows(m.sprites, (s) => ({ ...s, anims: mapRows(s.anims, (a) => ({ ...a, dirs: mapRows(a.dirs, packRects) })) })),
+  terrain: mapRows(m.terrain, (t) => ({ ...t, tiles: mapRows(t.tiles, packRects) })) });
+
+/** A manifest as the site ships it: its rects in runs, no indentation (it was a quarter of these files), one line a sprite and a terrain so a diff still names what moved. */
+export function stringifyManifest(manifest) {
+  const m = inRuns(manifest);
   const rows = (o) => { const ks = Object.keys(o); return ks.length ? '{\n' + ks.map((k) => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}' : '{}'; };
   return '{\n' + Object.keys(m).map((k) => JSON.stringify(k) + ':' + (k === 'sprites' || k === 'terrain' ? rows(m[k]) : JSON.stringify(m[k]))).join(',\n') + '\n}';
 }

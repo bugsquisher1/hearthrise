@@ -84,7 +84,8 @@ async function client(base, db, uid) {
 /* A shell box whose every control is on screen (ringCoach's roots): the ring lands on the first selector of the card's way. */
 const ringRoot = () => {
   const el = { getClientRects: () => [1], closest: () => null, parentElement: null, hasAttribute: () => false, setAttribute: () => {}, removeAttribute: () => {} };
-  return { querySelector: () => el, querySelectorAll: () => [] };
+  /* no card waits for room (?ui=iron, iron-tip.js: `.is-coach-waiting`), or the ring would rightly stay away */
+  return { querySelector: (q) => (q === '.is-coach-waiting' ? null : el), querySelectorAll: () => [] };
 };
 /* A press on one of the card's buttons, as the shell hands it to the coach's act. */
 const pressOn = (go) => ({ type: 'click', target: { closest: (q) => (q === '[data-hs-act="time-offer"]' ? { hasAttribute: (a) => a === 'data-go' && go } : null) } });

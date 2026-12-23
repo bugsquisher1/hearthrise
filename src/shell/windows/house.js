@@ -317,7 +317,7 @@ renderHouse.act = function actHouse(ctx, body, action, ev, el) {
     sc.ask = null;
     if (!step || step.gold !== ask.gold) { repaint(); return true; }
     if (ask.kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, ask.id, step.gold), t('house.building'), () => t('house.built', { name: step.label }));
-    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id, step.gold), t('house.buying'), () => boughtWords(homeOf(cs), ask.id, step.label));
+    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id, step.gold), t('house.buying'), () => (IRON.body && body.querySelector('.hw-house.is-iron') ? IRON.body.boughtWords(cs, ask.id, step.label) : boughtWords(homeOf(cs), ask.id, step.label)));
     return true;
   }
   return false;

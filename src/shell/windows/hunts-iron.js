@@ -24,17 +24,17 @@ import { fitSay } from './hunt-iron-face.js';
 import { patchCrown } from './hunt-crown.js';
 import { patchParty } from './hunt-strip.js';
 
-export { patchIronGround, patchTabs } from './hunt-iron-page.js';
+export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-page.js';
 export { patchHeroes } from './hunt-iron-prep.js';
 export { heldBack } from './hunt-compare.js';
 export { ironFacts, riskHtml } from './hunt-facts.js';
 export { stripSeats, staminaWords } from './hunt-strip.js';
 export { patchDepth, actDepth } from './hunts-depth.js';
 
-/** The window, built once per opening. `v`: { foot, doors }, hunts.js's own presses. */
+/** The window, built once per opening. `v`: { event, foot, doors }, hunts.js's own: the world boss's place leads the grounds, where the approved list has room. */
 export function ironWindowHtml(v) {
   return '<div class="hw-hunts-cols"><section class="hi-grounds">'
-    + '<p class="hi-note hw-hunts-now"></p>'
+    + '<p class="hi-note hw-hunts-now"></p>' + v.event
     + '<ul class="hw-hunt-list" role="listbox" aria-label="' + esc(t('hunts.win_list')) + '"></ul></section>'
     + '<section class="hi-map">' + chartHtml() + '<ul class="hi-party" aria-label="' + esc(t('hunts.head_party')) + '"></ul></section>'
     + '<section class="hw-hunt-detail" aria-label="' + esc(t('hunts.win_page')) + '">' + ironPageHtml(v) + '</section></div>';

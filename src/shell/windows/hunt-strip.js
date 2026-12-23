@@ -3,9 +3,10 @@
 //
 // stripSeats is who they are, for the strip and for whatever else on the page speaks of the party (hunt-facts.js, hunts-iron.js). Display only.
 // ════════════════════════════════════════════════════════════════════════
-import { rows, text, cls, attr, element } from '../../render/paint.js';
+import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
+import { shortTime } from '../../render/format.js';
 import { fitWords } from '../hunt-list.js';
 import { partyOf, staminaOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
@@ -34,8 +35,7 @@ export function stripSeats(cs, peers) {
 
 /** "12h", "2h 35m", "45m" (the owner's format, 2026-12-22). Pure. */
 export function staminaWords(ms) {
-  const all = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(all / 60), m = all % 60;
-  return h && m ? t('hunts.hm', { h, m }) : h ? h + 'h' : m + 'm';
+  return shortTime(Math.max(0, ms));
 }
 
 /** The strip over the picked ground `r`. The list says how a ground suits the party: a card says its hero's own fit only when the heroes differ. */
@@ -54,7 +54,9 @@ export function patchParty(ul, ctx, r) {
       text(word, fitSay(fit));
       attr(word, 'data-tone', fit ? fit.tone : null);
       text(li.querySelector('.hi-seat-lv'), Number.isInteger(s.level) ? t('hunting.level', { level: s.level }) : '');
-      text(li.querySelector('.hi-seat-st > b'), Number.isFinite(s.staminaMs) ? staminaWords(s.staminaMs) : '');
+      const st = li.querySelector('.hi-seat-st'), known = Number.isFinite(s.staminaMs);   // another player's Stamina is not told to this one: no label without its value
+      prop(st, 'hidden', !known);
+      text(st.lastElementChild, known ? staminaWords(s.staminaMs) : '');
     },
   });
 }

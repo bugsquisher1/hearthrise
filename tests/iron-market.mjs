@@ -16,13 +16,24 @@
 //   IM-4  History: the 30-day sums are the server's and stand only when it sends them; a Wanted's posting shows its fee, never the gold held
 //   IM-5  the Market closed: Browse and Sell are the ledger shut, asking for no price, and My Listings still cancels
 //   IM-6  the switch off: the live window as it was, and the new stylesheet never asked for
+//   IM-7  Sell: the first price is the catalogue's with another player's Wanted beside it as a row, and a price that Wanted meets pays what the
+//         server will pay (its price, no fee); after a listing nothing is picked, so a second press where the first one was lists nothing
+//   IM-8  Escape with the sort list open shuts the list and leaves the Market open
+//   IM-10 a Rare: Match Shop asks what leaves the Shop's price after the cut AND the fee, and the line after a purchase stands whole
+//   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; live unchanged
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
 // ci-run: node tests/iron-market.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
-// mutant-anchors: src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js src/styles/iron-hud.css
+// mutant-anchors: src/data/text/shop.js src/shell/windows/market/iron.js src/shell/windows/market/iron-rares.js src/shell/windows/market/iron-books.js src/shell/windows/market/index.js src/session/market-intents.js src/shell/windows/market/iron-parts.js src/shell/windows/market/iron-sell.js src/shell/windows/market/sell.js src/shell/windows/market/state.js src/shell/market-watch.js src/styles/iron-hud.css
 // ════════════════════════════════════════════════════════════════════════
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const W = '[data-hs-win="market"] ';
 const RULES = { enabled: true, fee_bp: 100, fee_min: 1, cut_bp: 400, ttl_h: 168, max_listings: 50, max_lists_per_day: 200, max_spend_per_day: 2000000,
@@ -32,8 +43,11 @@ const at = (days) => new Date(Date.now() + days * 86400000).toISOString();
 const TRAITS = [{ id: 'last_file', rank: 2 }];
 const HELM = { base: 'steel_helm', slot: 'helmet', rarity: 'rare', il: 40, traits: TRAITS, signature: null, ground: 'muster_barrows', depth: 3 };
 const ASKS = [{ each: 50, qty: 2, listings: [{ id: id(1), qty: 2, mine: false }] }, { each: 60, qty: 9, listings: [{ id: id(2), qty: 9, mine: false }] }];
-/* the account's own books: a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
-const HISTORY = [{ at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
+/* a Rare of the longest base name on sale, and one of the account's own the Shop pays 7,031 for (town review T77, T78) */
+const LONG = Object.assign({}, HELM, { base: 'studded_gloves', slot: 'gloves', il: 22 });
+const OWN = { pieces: [{ id: id(20), base: 'iron_platebody', slot: 'body', rarity: 'rare', traits: TRAITS, signature: null, il: 22, ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: Date.now() - 60000, worn: null, escrow: null, sell: 7031, give: null, given: null }], sell_left: 20, give_left: 0 };
+/* the account's own books: a listing's fee, a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
+const HISTORY = [{ at: at(-0.5), hero: 0, what: 'listed', item_id: 'wolf_pelt', qty: 5, gold: -4, each: 70 }, { at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
   { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) }];
 
 const inTown = (e) => {
@@ -52,10 +66,14 @@ function stub(s, o = {}) {
     if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
     if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
     if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || ['wolf_pelt']).map(sum) };
-    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' ? ASKS : [], bids: { orders: 0, qty: 0, best_each: null } };
-    if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
+    if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
+    if (verb === 'market_pieces') return Object.assign({ ok: true, rules, next: null, pieces: [{ listing_id: id(4), ask: 30000, expires_at: at(6), mine: false, piece: o.long ? LONG : HELM }] }, o.old ? {} : { by_trait: { trait: (!o.drops && m.trait) || null, min_rank: (!o.drops && m.min_rank) || 1 } });
     if (verb === 'market_wants' || verb === 'market_piece_wants') return { ok: true, wants: {} };
     if (verb === 'market_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, item_id: 'wolf_pelt', qty: m.qty, ask_each: m.max_each, gold_gross: m.qty * m.max_each } });
+    if (verb === 'market_piece_buy') return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: m.listing, ask: 30000 } });
+    if (verb === 'market_list') { listings.push({ id: id(9), item_id: m.item, qty: m.qty, qty_listed: m.qty, ask_each: m.ask_each, fee: 4, source: m.source, listed_by: 0, posted_at: at(0), expires_at: at(7), received: 0 });
+      s.env.bank[m.item] -= m.qty; if (!s.env.bank[m.item]) delete s.env.bank[m.item];
+      return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: id(9), item_id: m.item, qty: m.qty, ask_each: m.ask_each, fee: 4 } }); }
     if (verb === 'market_cancel') { const [l] = listings.splice(0, 1); return Object.assign({ ok: true, accrued: true, verb }, s.next(), { receipt: { listing_id: l.id, item_id: l.item_id, qty: l.qty, to: 'storage' } }); }
     return Object.assign({ ok: true, accrued: true }, s.next());
   };
@@ -89,7 +107,7 @@ const LOOK = (w) => {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = async (rule, o = {}, viewport = { width: 1366, height: 768 }) => {
-      const A = await open({ viewport, before: o.live ? undefined : iron, mutateEnv: inTown });
+      const A = await open({ viewport, before: o.live ? undefined : iron, mutateEnv: (e) => { inTown(e); if (o.own) e.pieces = o.own; } });
       A.s.answer = { 'hr-accrue': stub(A.s, o) };
       const root = o.live ? '.hw-mk .hw-tab' : '.hw-mk.is-iron .ik-tab';
       if (!A.up || !(await openWin(A.page, 'm', 'market')) || !(await wait(A.page, (x) => !!document.querySelector(x), W + root, 6000))) { fails.push(rule + ' the Market did not open'); return null; }
@@ -159,8 +177,12 @@ async function checks(overrides, shots, opts) {
       const sums = [await says(page, '[data-s="spent"]'), await says(page, '[data-s="received"]')];
       if (old ? sums.join('') : !/98,765 gp/.test(sums[0]) || !/4,321 gp/.test(sums[1])) fails.push('IM-4 the 30-day sums ' + (old ? 'stand with none sent: ' : 'are not the server\'s: ') + JSON.stringify(sums));
       const spent = (await rowsOf(page, 'spent')).join(' ; '), got = (await rowsOf(page, 'got')).join(' ; '), back = (await rowsOf(page, 'back')).join(' ; ');
+      if (!/5 Wolf Pelts Listing Fee, listed at 70 gp each .* 4 gp ;/.test(spent)) fails.push('IM-4 a listing\'s fee reads as a price for each: ' + spent);
       if (!/Posting Fee.* 5 gp$/.test(spent) || /505/.test(spent)) fails.push('IM-4 a Wanted\'s posting reads: ' + spent);
       if (!/Sold.*144 gp/.test(got) || !/Wanted Listing Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
+      await tab(page, 'mine');
+      const mine = await says(page, '.mk-sums');
+      if (old ? /Gold Earned/.test(mine) : !/Gold Earned \(30 Days\)\s*4,321 gp/.test(mine)) fails.push('IM-4 My Listings\' Gold Earned is not the server\'s 30 days: ' + mine);
       await end('IM-4', A);
     }
     if (runs('IM-5')) {
@@ -177,6 +199,76 @@ async function checks(overrides, shots, opts) {
         await A.ctx.close();   // the closed market's refusals are the console's by design
       }
     }
+    if (runs('IM-7')) {
+      const A = await start('IM-7', { wanted: true });
+      if (A) {
+        const { page, s } = A;
+        await tab(page, 'sell');
+        await page.click(W + '[data-l="stacks"] [data-item="wolf_pelt"]'); await page.waitForTimeout(500);
+        const ask = page.locator(W + '[data-hs-act="ms-ask"]'), first = await ask.inputValue(), sheet = await says(page, '.mk-sheet');
+        if (first === '45' || !/Wanted ?45 gp each/i.test(sheet)) fails.push('IM-7 the first price is ' + first + ' with a Wanted at 45 beside it; the sheet reads: ' + sheet.slice(-260));
+        await ask.fill('44'); await page.waitForTimeout(250);
+        const n = Number(await page.locator(W + '[data-hs-act="ms-qty"]').inputValue()), pays = await says(page, '.mk-sum'), sale = n * 45, cut = Math.ceil(sale * 0.04);
+        if (!pays.includes('Listing Fee 0 gp') || !pays.includes((sale - cut).toLocaleString('en-US') + ' gp')) fails.push('IM-7 ' + n + ' at 44 to a Wanted at 45 pay ' + (sale - cut) + ' and no fee, but the sheet reads: ' + pays);
+        /* what a Wanted takes at once is a sale, not a listing; above its price it is a listing again */
+        const does = () => says(page, '[data-b="go"]'), sells = await does();
+        await ask.fill('46'); await page.waitForTimeout(250); const lists = await does(); await ask.fill('44'); await page.waitForTimeout(250);
+        if (!new RegExp('^Sell ' + n + ' for ', 'i').test(sells) || !new RegExp('^List ' + n + ' for ', 'i').test(lists)) fails.push('IM-7 at 44 and at 46 to a Wanted at 45 the button says ' + JSON.stringify([sells, lists]));
+        const go = await page.locator(W + '[data-b="go"]').boundingBox(), press = () => page.mouse.click(go.x + go.width / 2, go.y + go.height / 2);
+        await press(); await page.waitForTimeout(900); await press(); await page.waitForTimeout(500);
+        const asked = bodies(s, 'market_list');
+        if (asked.length !== 1 || asked[0].item !== 'wolf_pelt') fails.push('IM-7 two presses in one place listed ' + JSON.stringify(asked));
+        if (!/^Select an Item$/i.test(await says(page, '.mk-sheet'))) fails.push('IM-7 after a listing the counter reads: ' + (await says(page, '.mk-sheet')).slice(0, 120));
+        await page.click(W + '[data-l="stacks"] [data-item="slime_gel"]'); await page.waitForTimeout(400);
+        if (!/^Slime Gel/i.test(await says(page, '.mk-sheet')) || !(await says(page, '[data-b="go"]'))) fails.push('IM-7 a stack picked after a listing reads: ' + (await says(page, '.mk-sheet')).slice(0, 120));
+        await end('IM-7', A);
+      }
+    }
+    if (runs('IM-7')) {
+      /* two Wanted listings: the quantity is both of theirs and 45 gp only the higher one's, so nothing says 40 at 45 */
+      const A = await start('IM-7', { wanted: 'two' });
+      if (A) {
+        const { page } = A;
+        await tab(page, 'sell'); await page.click(W + '[data-l="stacks"] [data-item="wolf_pelt"]'); await page.waitForTimeout(500);
+        const row = await says(page, '.mk-ask.is-bids'), deal = await says(page, '.mk-terms');
+        if (!/^Up to 45 gp 40 Wanted$/i.test(row) || !/Wanted ?Up to 45 gp each/i.test(deal)) fails.push('IM-7 two Wanted listings read as one at the higher price: ' + JSON.stringify([row, deal]));
+        await end('IM-7', A);
+      }
+    }
+    if (runs('IM-8')) {
+      const A = await start('IM-8');
+      if (A) {
+        const { page } = A, open = () => page.evaluate((w) => [!!document.querySelector(w + '.hw-mk'), !document.querySelector(w + '.mk-pop')?.hidden], W);
+        await page.click(W + '[data-hs-act="mi-drop"][data-drop="sort"]'); await page.waitForTimeout(250);
+        const before = await open();
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        const after = await open();
+        if (before.join() !== 'true,true' || after.join() !== 'true,false') fails.push('IM-8 [Market open, list open] was ' + before + ' and after Escape ' + after);
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        if ((await open())[0]) fails.push('IM-8 a second Escape does not close the Market');
+        await end('IM-8', A);
+      }
+    }
+    if (runs('IM-10')) {
+      const A = await start('IM-10', { long: true, own: OWN });
+      if (A) {
+        const { page, s } = A, num = (x) => Number(String(x).replace(/[^0-9]/g, ''));
+        await tab(page, 'sell'); await page.click(W + '.mk-idx [data-from="pieces"]'); await page.waitForTimeout(400);
+        await page.click(W + '[data-l="own"] .mk-lr'); await page.waitForTimeout(500);
+        const ask = page.locator(W + '[data-hs-act="mp-ask"]'), nets = async (n) => { await ask.fill(String(n)); await page.waitForTimeout(250); return [num(await says(page, '.mk-tot > b')), /Shop Pays More/.test(await says(page, '.mk-deal'))]; };
+        await ask.fill('9999'); await page.click(W + '[data-chip="match"]'); await page.waitForTimeout(250);
+        const match = num(await ask.inputValue()), at0 = await nets(match), under = await nets(match - 1), label = num(await says(page, '[data-chip="match"]'));
+        if (match !== label || at0[0] < 7031 || at0[1] || under[0] >= 7031 || !under[1]) fails.push('IM-10 Match Shop asks ' + match + ' (its label ' + label + ') and pays [net, the Shop pays more] ' + JSON.stringify([at0, under]) + ', the Shop 7,031');
+        await tab(page, 'browse'); await page.click(W + '[data-cat="pieces"]'); await page.waitForTimeout(500);
+        await page.click(W + '[data-l="rares"] .mk-lr'); await page.waitForTimeout(400);
+        for (let i = 0; i < 2 && !bodies(s, 'market_piece_buy').length; i++) { await page.click(W + '[data-b="go"]'); await page.waitForTimeout(700); }
+        const line = await page.evaluate((x) => { const e = document.querySelector(x); return [e.innerText.replace(/\s+/g, ' ').trim(), e.scrollWidth <= e.clientWidth + 1 && e.scrollHeight <= e.clientHeight + 1]; }, W + '.mk-msg');
+        await shot(page, 'iron-market-rare-bought-1366');
+        if (!/^Bought Rare Studded Leather Bracers for 30,000 gp\.$/.test(line[0]) || !line[1]) fails.push('IM-10 after a Rare is bought the line [text, whole] is ' + JSON.stringify(line));
+        await end('IM-10', A);
+      }
+    }
+    if (runs('IM-9')) fails.push(...await watchRule(ROOT));
     if (runs('IM-6')) {
       const A = await start('IM-6', { live: true });
       if (A) {
@@ -188,7 +280,57 @@ async function checks(overrides, shots, opts) {
   });
 }
 
-const RARES = 'src/shell/windows/market/iron-rares.js', BOOKS = 'src/shell/windows/market/iron-books.js', IRON = 'src/shell/windows/market/iron.js';
+/* THE SALE WATCH (src/shell/market-watch.js) on a clock of its own: an account that signs in with nothing listed, lists one stack in the window,
+   and sells it while it looks on. `base` the tree to judge. */
+async function watchRule(base) {
+  const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const [{ mountMarketWatch }, { marketMine }] = await Promise.all([imp('src/shell/market-watch.js'), imp('src/session/market-intents.js')]);
+  /* a page loaded with a sale the player was not told of: a reload mid-play reads the same, so the new interface never says "while you were away" */
+  for (const skin of ['iron', null]) {
+    const said = [], cs = { status: 'open', record: { residue: {} }, edgeIntent: async () => ({ ok: true, body: { ok: true, rules: RULES, listings: [], pieces: [], history: [{ at: '2026-12-23T00:00:00Z', hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 5, gold: 216, each: 45, cut: 9 }] } }), setResidue() {}, load() {} };
+    const win = { document: { hidden: false, documentElement: { getAttribute: (k) => (k === 'data-ui' ? skin : null) } }, setTimeout: () => 0, clearTimeout() {} };
+    mountMarketWatch(win, { viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {} }, { say: (c, n) => said.push(n.text) });
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    if (said.length !== 1 || /while you were away/.test(said[0]) === !!skin || (skin && !/sold 5 Wolf Pelts? for 225 gp/.test(said[0]))) fails.push('IM-9 a sale found on ' + (skin ? 'loading' : 'signing in with the switch off') + ' said ' + JSON.stringify(said));
+  }
+  for (const skin of ['iron', null]) {
+    let now = Date.UTC(2026, 11, 23), reads = 0, loads = 0, sold = false, listed = false;
+    const real = Date.now, timers = [], said = [];
+    Date.now = () => now;
+    try {
+      const body = () => ({ ok: true, rules: RULES, listings: listed && !sold ? [{ id: id(1) }] : [], pieces: [],
+        history: sold ? [{ at: new Date(now).toISOString(), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 5, gold: 216, each: 45, cut: 9 }] : [] });
+      const cs = { status: 'open', record: { residue: {} }, edgeIntent: async () => { reads++; return { ok: true, body: body() }; }, setResidue(k, v) { this.record.residue[k] = v; }, load() { loads++; } };
+      const win = { document: { hidden: false, documentElement: { getAttribute: (k) => (k === 'data-ui' ? skin : null) } }, setTimeout: (fn, ms) => timers.push({ fn, at: now + ms }), clearTimeout() {} };
+      const watch = mountMarketWatch(win, { viewed: 0, character: () => cs, characters: () => [cs], subscribe: () => () => {} }, { say: (c, n) => said.push(n.text) });
+      const run = async (ms) => { for (const end = now + ms; now < end;) { now += 1000; for (const x of timers.splice(0)) if (x.at <= now) x.fn(); else timers.push(x); await new Promise((r) => setImmediate(r)); } };
+      await run(120000);
+      const quiet = reads;
+      listed = true; await marketMine(cs);          // the window reads its listings after the press that made one
+      await run(10000); const at = reads; sold = true;
+      await run(65000);
+      if (quiet !== 1) fails.push('IM-9 with nothing listed the watch read ' + quiet + ' times in two minutes');
+      if (skin) {
+        if (said.length !== 1 || !/5 Wolf Pelts? for 225 gp\. Received: 216 gp$/.test(said[0]) || loads !== 1) fails.push('IM-9 a sale of a stack listed after sign-in: said ' + JSON.stringify(said) + ', the hero read again ' + loads + ' time(s)');
+        if (reads - at > 2) fails.push('IM-9 the watch read ' + (reads - at) + ' times in 65 seconds');
+      } else if (said.length || reads !== quiet + 1) fails.push('IM-9 with the switch off the watch changed: said ' + JSON.stringify(said) + ', reads ' + reads);
+      watch.destroy();
+    } finally { Date.now = real; }
+  }
+  return fails;
+}
+/* a planted src judged by the watch's rule alone, in a copy of its own */
+async function plantedWatch(over) {
+  const dir = await mkdtemp(join(tmpdir(), 'iron-market-'));
+  try {
+    await cp(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
+    await writeFile(join(dir, 'package.json'), await readFile(join(ROOT, 'package.json')));
+    for (const [f, text] of Object.entries(over)) await writeFile(join(dir, f), text);
+    return await watchRule(dir);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+const RARES = 'src/shell/windows/market/iron-rares.js', SELL = 'src/shell/windows/market/iron-sell.js', WATCH = 'src/shell/market-watch.js', BOOKS = 'src/shell/windows/market/iron-books.js', IRON = 'src/shell/windows/market/iron.js';
 const MUTANTS = [
   ['IM-1 the chat lines lie over the window and take its presses', 'src/styles/iron-hud.css', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: hidden; }', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: visible; }'],
   ['IM-1 Post Wanted goes back into the row of lists', IRON, "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>',", "rares: () => '<span class=\"mk-drops\"></span><i class=\"mk-sp\"></i>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }),"],
@@ -197,12 +339,27 @@ const MUTANTS = [
   ['IM-3 the rank picked is not asked for', 'src/session/market-intents.js', '  if (o && o.minRank) m.min_rank = o.minRank;\n', ''],
   ['IM-4 a Wanted\'s held gold reads as spent', BOOKS, "(h.what === 'wanted' ? h.fee || 0 : Math.abs(h.gold))", 'Math.abs(h.gold)'],
   ['IM-4 a sale into a Wanted reads as the Wanted\'s end', BOOKS, "(h.isWanted && WANTED_BACK[h.what])", "(h.isWanted && WANTED_BACK.cancelled)"],
+  ['IM-4 Gold Earned counts the listings still up', BOOKS, "gp(sum.received), 'gold']]", "gp(goods.reduce((n, l) => n + l.received, 0)), 'gold']]"],
+  ['IM-7 the next stack takes the listed one\'s place', 'src/shell/windows/market/sell.js', 'f.pick = null; f.rest = true;', 'f.pick = null;'],
+  ['IM-7 the first price is another player\'s', SELL, 'fillPrice(sc, id, s, null, bid, have.qty);', 'fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);'],
+  ['IM-7 a sale to a Wanted reads as a listing', SELL, 'sold: now > 0 && !rest', 'sold: false'],
+  ['IM-7 a sale to a Wanted is charged the listing fee', SELL, 'bids && bids.orders === 1 ? bids.bestEach : 0', '0'],
+  ['IM-4 a listing\'s fee reads as a price for each', BOOKS, "const FEES = Object.freeze(['listed', 'wanted']);", 'const FEES = Object.freeze([]);'],
+  ['IM-10 the match forgets the listing fee', 'src/shell/market-model.js', '- feeOf(rules, qty, ask) < qty * each) ask++;', '< qty * each) ask++;'],
+  ['IM-10 the press asks another price than its label', 'src/shell/windows/market/sell-pieces.js', ', uiIron(ctx.doc)).find(', ').find('],
+  ['IM-10 the line after a purchase is cut', 'src/styles/iron-market.css', 'white-space: normal; text-wrap: balance; color: var(--k-value); }', 'white-space: nowrap; color: var(--k-value); }'],
+  ['IM-7 two Wanted listings read as one', 'src/shell/windows/market/iron-parts.js', "(bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold)", 'gold'],
+  ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
+  ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],
+  ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
+  ['IM-9 a reload is called an absence', WATCH, '!told && !iron()', '!told'],
+  ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];
 
 async function main() {
   const g = { guard: 'tests/iron-market.mjs', green: 'every tab whole in view at both sizes, one buy a listing at its price, Traits asked by id where the server reads them, honest sums, a closed Market shut, and the live window untouched with the switch off',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+    pure: () => watchRule(ROOT), checks, mutants: MUTANTS, companion: {}, judges: { 'IM-9': plantedWatch } };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

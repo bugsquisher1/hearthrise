@@ -7,6 +7,7 @@
 //                                                   moved price is refused (quote_changed), never paid
 //   endTradeJob(account, cs, early)                 ONE hr_trade_job_end(p_slot, p_early, p_idem): collect a finished job (early false: the
 //                                                   server answers not_due until its own clock says it is done) or stop it now (early true)
+//   buyBench(account, cs, trade, tier, price)       ONE hr_bench_buy: the next tier of a workstation (1502-work-benches.sql)
 //   landTradeJob(account, cs)                       ONE hr_trade_job_land(p_slot): the running job's finished tries go to Storage now, the
 //                                                   job left running (1365-job-landing.sql). No press: town-poll.js landDoneTries asks it, and a
 //                                                   second ask lands nothing, so it has no key and no pending state
@@ -19,6 +20,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { replaceQuote } from './job-quotes.js';
+import { openJobOf } from './trade-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -85,7 +87,7 @@ export async function landTradeJob(account, cs) {
 /** Stop the job of each of `heroes`, one Stop each, in order; a job already settled is no refusal, any other stops there with the server's word. */
 export async function stopTradeJobs(account, heroes) {
   for (const h of heroes) {
-    const r = await endTradeJob(account, h, true);
+    const job = openJobOf(h), r = await endTradeJob(account, h, !(job && job.due));   // a finished job is collected, not stopped
     if (!r.ok && r.error !== 'no_job') return r;
   }
   return { ok: true };

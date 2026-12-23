@@ -639,11 +639,11 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const result = () => page.evaluate((w) => document.querySelector(w + ' .haway-rows')?.innerText || null, AWAY);
         if (!(await wait(page, (w) => !!document.querySelector(w + ' .haway-lead'), AWAY))) fails.push('HR-7 CONTROL: no away card came up');
         const first = await line(), was = await result();
-        if (!/stamina for another 7 h 43 min of hunting/.test(first || '')) fails.push('HR-7 CONTROL: the first line is ' + JSON.stringify(first));
+        if (!/stamina for another 7h 43m of hunting/.test(first || '')) fails.push('HR-7 CONTROL: the first line is ' + JSON.stringify(first));
         /* the next envelope's stamina replaces the number */
         s.env.stamina = Object.assign({}, s.env.stamina, { ms: 5 * HOURS });
         await pushEnvelope(page, s);
-        if (!(await wait(page, (w) => /stamina for another 5 h 0 min of hunting/.test(document.querySelector(w + ' .haway-next')?.innerText || ''), AWAY, 5000))) fails.push('HR-7 the card keeps the stamina it came up with: ' + JSON.stringify(await line()));
+        if (!(await wait(page, (w) => /stamina for another 5h 0m of hunting/.test(document.querySelector(w + ' .haway-next')?.innerText || ''), AWAY, 5000))) fails.push('HR-7 the card keeps the stamina it came up with: ' + JSON.stringify(await line()));
         if (await result() !== was) fails.push('HR-7 what happened while away changed: ' + JSON.stringify([was, await result()]));
         /* the hunt ends ten minutes into the visit (past the return's own settle, away-recap.js endedOnReturn): no line says it is still hunting; the summary is the notice now */
         s.env.hunt_server_now_ms += 10 * 60000;
@@ -666,10 +666,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       });
       const card = () => ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway')?.innerText || null);
       if (await wait(ended.page, () => /ran out of stamina/.test(document.querySelector('[data-hs-win="away"] .haway-lead')?.innerText || ''))) {
-        if (!/has stamina to hunt for 2 h 0 min/.test(await ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''))) fails.push('HR-7 the card does not say plainly that the hero can hunt now and for how long: ' + JSON.stringify(await card()));
+        if (!/has stamina to hunt for 2h 0m/.test(await ended.page.evaluate(() => document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''))) fails.push('HR-7 the card does not say plainly that the hero can hunt now and for how long: ' + JSON.stringify(await card()));
         ended.s.env.stamina = Object.assign({}, ended.s.env.stamina, { ms: 3 * HOURS });
         await pushEnvelope(ended.page, ended.s);
-        if (!(await wait(ended.page, () => /has stamina to hunt for 3 h 0 min/.test(document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
+        if (!(await wait(ended.page, () => /has stamina to hunt for 3h 0m/.test(document.querySelector('[data-hs-win="away"] .haway-next')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
         /* HOWEVER TALL IT IS (a company's card, planted, its Details open), the centred card stays inside the screen, its one press and its OK in reach */
         await ended.page.evaluate(() => { const d = document.querySelector('[data-hs-win="away"] .haway-each'); d.open = true; document.querySelector('[data-hs-win="away"] .haway-hero').style.minHeight = '900px'; });
         await ended.page.setViewportSize({ width: 1440, height: 901 });
@@ -798,7 +798,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             goldPress: gold.map((x) => x.getAttribute('data-hs-act') + ':' + x.textContent), lines: document.querySelectorAll('.hw-alert').length,
             summary: !!document.querySelector('[data-hs-win="hunt-summary"]') };
         }, AWAY);
-        if (seen.gone !== 'Away 2 h 0 min' || seen.heroes !== 1) fails.push('HR-12 ' + at + ': the card reads ' + JSON.stringify(seen));
+        if (seen.gone !== 'Away 2h 0m' || seen.heroes !== 1) fails.push('HR-12 ' + at + ': the card reads ' + JSON.stringify(seen));
         if (!/^Reached Level \d+/.test(seen.level) || !/ran out of stamina\.$/.test(seen.lead)) fails.push('HR-12 ' + at + ': the row is not the two stamps\' difference, or what ended does not lead: ' + JSON.stringify([seen.lead, seen.level]));
         if (!seen.whole) fails.push('HR-12 ' + at + ': the rows are cut as the card opens');
         if (!seen.centred) fails.push('HR-12 ' + at + ': the card is not the centred one');
@@ -1045,7 +1045,7 @@ const MUTANTS = [
   ['a Chat with no room is a sliver (HR-5)', 'src/shell/shell.js', "Math.max(at.max, minH) + 'px'", "at.max + 'px'"],
   ['a browser resize does not repaint the windows (HR-5)', 'src/shell/shell.js', 'function onResize() { paintWindows(); paintWidgets(); }', 'function onResize() { paintWidgets(); }'],
   ['the alerts stay in the left column over Chat and the party (HR-6)', 'src/shell/hud-room.js', "if (at) { alerts.style.left = at.left + 'px'; alerts.style.top = at.top + 'px'; }", ''],
-  ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', "return panels.concat(opened, Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'))).map(rel);", 'return panels.map(rel);'],
+  ['the alerts ignore the windows in their row (HR-6)', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()).map(rel);', 'return panels.map(rel);'],
   ['the card with no room stays over the window (HR-6)', 'src/shell/hud-room.js', "alerts.classList.toggle('is-under-dock', lines.length > 0 && !at);", ''],
   ['an alert takes the place beside Chat before its own column (HR-15)', 'src/shell/hud.js', 'for (const own of [true, false]) for (const width of own ?', 'for (const own of [false]) for (const width of own ?'],
   ['a short column shows a line cut (HR-15)', 'src/shell/hud-room.js', 'room = Math.floor(cut ? at.height - pad : floor - ceil);', 'room = cut ? Math.floor(at.height - pad) + 30 : Math.floor(floor - ceil);'],

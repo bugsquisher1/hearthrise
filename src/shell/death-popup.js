@@ -80,9 +80,17 @@ export function deathPopupOf(cs) {
 /** WHOSE DEATH THE CARD IS FOR: the hero on screen, else (?ui=iron) another own hero of the party on screen that fell while it hunts on, whose
     death no card told yet. { cs, session, row }, or null. */
 export function deathSubject(ctx) {
+  const told = ctx.wm && TELLS.get(ctx.wm);
+  return told && ctx.wm.isOpen('death') ? told : untold(ctx);
+}
+/* THE DEATH AN OPEN CARD TELLS stays on it whatever its party does next (the window manager -> { cs, session, row }): asked again each pass, the card of
+   another hero read "No death to show" once the party left its hunt (next-copy review 2026-12-23 H55) */
+const TELLS = new WeakMap();
+function untold(ctx) {
   const cs = ctx.character, own = deathPopupOf(cs);
   if (own) return Object.assign({ cs }, own);
-  if (!ctx.doc || !uiIron(ctx.doc) || !ctx.account) return null;
+  const mine = huntOf(cs);
+  if (!ctx.doc || !uiIron(ctx.doc) || !ctx.account || !mine || mine.ended) return null;   // back in town the Hunt Report tells the hunt, and the hero's own screen its death
   for (const f of fallenOf(ctx.account, cs)) { const d = f.cs === cs ? null : deathPopupOf(f.cs); if (d) return Object.assign({ cs: f.cs }, d); }
   return null;
 }
@@ -219,6 +227,9 @@ export function deathWords(cs, d) {
   };
 }
 
+/* the hunt's report is being read: open, or under a window opened from it */
+const reading = (wm) => wm.isOpen('hunt-summary') || wm.comesBack('hunt-summary');
+
 /**
  * Open the popup on this shell when its character dies (on mount too: a death
  * while away shows on return), and record the dismissal however it closes.
@@ -234,23 +245,28 @@ export function followDeaths(ctx) {
        read: the close below records it). A card the player opened by its key is the player's own. */
     const h = showing && huntOf(showing.cs);
     if (h && !h.ended && h.sessionId && h.sessionId !== showing.session && ctx.wm.isOpen('death')) { ctx.wm.close('death'); return; }
-    const d = deathSubject(ctx);
+    const d = untold(ctx);
+    /* the party's hunt is over and the card is of a hero it lost: the Hunt Report takes its place, and that hero's own screen still tells the death */
+    const mine = huntOf(cs);
+    if (showing && !d && showing.cs !== cs && (!mine || mine.ended) && ctx.wm.isOpen('death')) { showing = null; ctx.wm.close('death'); return; }
     /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
     const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === d.cs.slot && !!a.facts && a.facts.deathSession === d.session);
     if (!d || told || ctx.wm.isOpen('death')) return;
-    /* a return told by the hunt's report (./return-report.js) is read first; the card follows once it is closed */
-    if (ctx.wm.isOpen('hunt-summary') && returnOf(ctx)) { held = true; return; }
+    /* a return told by the hunt's report (./return-report.js) is read first; the card follows once it is closed for good (a window opened from it, the
+       Inventory, brings it back) */
+    if (reading(ctx.wm) && returnOf(ctx)) { held = true; return; }
     /* THE FALL IS SEEN FIRST (session/fall-hold.js): on a hunt the screen was showing, the card waits for the hero's fall */
     const wait = fallHoldLeft(d.cs, d.session, Date.now());
     if (wait > 0) { if (!timer) timer = setTimeout(() => { timer = 0; check(); }, wait); return; }
     showing = { cs: d.cs, session: d.session };
+    TELLS.set(ctx.wm, d);
     ctx.wm.open('death');
   };
   const offWm = ctx.wm.subscribe(() => {
     if (showing !== null && !ctx.wm.isOpen('death')) { const s = showing; showing = null; dismissDeath(s.cs, s.session); }
-    if (held && !ctx.wm.isOpen('hunt-summary')) { held = false; queueMicrotask(check); }
+    if (held && !reading(ctx.wm)) { held = false; queueMicrotask(check); }
   });
   const offCs = cs.subscribe((s, why) => { if (why !== 'closed') check(); });
   check();
-  return () => { offWm(); offCs(); if (timer) clearTimeout(timer); };
+  return () => { offWm(); offCs(); TELLS.delete(ctx.wm); if (timer) clearTimeout(timer); };
 }

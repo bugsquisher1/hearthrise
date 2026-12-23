@@ -556,7 +556,7 @@ renderAway.follow = function followAway(ctx, refresh) {
   const centre = ctx.alerts;
   if (!centre || typeof centre.subscribe !== 'function') return () => {};
   const shown = new Set();
-  /* `at`: the window this return is told in, the card or (?ui=iron) the hunt report of the hunt it tells (../return-report.js); the report's Away Details opens the card */
+  /* `at`: the window this return is told in, the card or (?ui=iron) the hunt report of the hunt it tells (../return-report.js); the card opened over it leads back to it */
   let open = false, busy = false, at = 'away', behind = false;   // `behind`: the report is what the card's Back returns to
   const step = () => {
     if (open && at !== 'away' && ctx.wm.isOpen('away')) { const was = at; at = 'away'; behind = true; ctx.wm.close(was); }

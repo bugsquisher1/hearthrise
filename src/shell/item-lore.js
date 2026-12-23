@@ -13,14 +13,14 @@
 //                   row, a hunt), so a line can link each piece to its window (src/shell/goto.js)
 //   usePlaces(id)   what spends it, by place: a job row per trade, the House, Tempering, the Farm
 //   usesOf(id)      ["Used in Cooking: Wheat Bread", "Eat to heal 18 health"]
-//   saleWords(id)   who won't buy it: "" or "For your own use. ..."
+//   saleWords(id)   who won't buy it: "", "Cannot Be Sold" or "Shop Only"
 //   needOf(id, sk, lv)  "Needs Melee 30 — you have 20" / "Needs Level 30 — you're 28", against the server's numbers
 //   flavourOf(id)   the item's one-line description, or '' (and '' until the lines have come: ./item-flavour-door.js)
 //   groundEdgeWords(id, hunt)  what the piece does on ONE ground, from the monsters there: its bane and its element resistance against
 //                   the kinds and the spells on that ground, or null when it does nothing special there (a bane's own number is on the
 //                   card's stat lines: bag-model.js statLines)
 // ════════════════════════════════════════════════════════════════════════
-import { reqHave, banePctOf } from '../core/upgrade-pick.js';
+import { reqHave, banePctOf, weightOf } from '../core/upgrade-pick.js';
 import { onScale } from '../session/danger-sections.js';
 import { ITEMS } from '../data/items.js';
 import { CACHE, cacheGroundOf } from '../data/ground-caches.js';
@@ -37,13 +37,14 @@ import { SKILLS_DEF } from '../data/skills.js';
 /* the flavour lines load by URL, once the town is up (./item-flavour-door.js): never on the town's boot path */
 import { flavourLine } from './item-flavour-door.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, isSuperRare } from './bag-model.js';
+import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, benchSpends, isSuperRare } from './bag-model.js';
 import { FLAMES } from '../data/hearth.js';
 import { SHOP_LISTED_OFFER_IDS } from '../data/supply-basics.js';
 import { dropWhereWords, dropPlaceOf, isRareItem, droppedByWords } from './hunt-ground-facts.js';
 import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
+import { weightWords } from './iron-stats.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
@@ -102,7 +103,7 @@ export function kindWords(id, piece) {
   if (!it) return '';
   const k = kindOf(id);
   if (k === 'gear') {
-    const parts = [typeWord(it.type, 'item.type_gear')];
+    const parts = [weightWords(weightOf(it)) || typeWord(it.type, 'item.type_gear')];
     if (it.tier) parts.push(t('item.tier', { tier: it.tier }));
     const std = standingOf(piece || id);
     if (std) parts.push(t('item.rarity_' + std));
@@ -209,6 +210,7 @@ export function usePlaces(id) {
   for (const [skill, b] of bySkill) out.push({ words: t('item.way_used_in', { place: skillName(skill) }), place: { kind: 'job', job: b.recipe, trade: skill } });
   if (houseSpends(id)) out.push({ words: t('item.way_used_in', { place: t('item.place_house') }), place: { kind: 'house' } });
   if (temperSpends(id)) out.push({ words: t('item.way_used_in', { place: t('item.place_tempering') }), place: { kind: 'temper' } });
+  if (benchSpends(id)) out.push({ words: t('item.way_used_in', { place: t('item.place_bench') }), place: { kind: 'job' } });
   if ((ITEMS[id] || {}).seed) out.push({ words: t('item.plant_it'), place: { kind: 'farm' } });
   return out;
 }
@@ -323,6 +325,7 @@ export function usesOf(id) {
   if (houseSpends(id)) out.push(t('item.house_asks'));
   if (temperSpends(id)) out.push(t('item.temper_asks'));
   if (carrySpends(id)) out.push(t('item.carry_asks'));
+  if (benchSpends(id)) out.push(t('item.bench_asks'));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
   if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));

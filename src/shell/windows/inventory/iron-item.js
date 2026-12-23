@@ -16,9 +16,11 @@
 import '../../../data/text/late/details.js';
 import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
+import { dec } from '../../../data/lang.js';
+import { pieceVital } from '../../../data/armour-weights.js';
 import { JEWEL_PERKS, perkWords } from '../../../data/jewelry.js';
 import { attr, cls, markup, text } from '../../../render/paint.js';
-import { whole, gold, shortTime } from '../../../render/format.js';
+import { whole, gold, shortTime, MINUS } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { temperStepsOf, imbuesOf, nameOf } from '../../../session/item-sections.js';
@@ -28,20 +30,23 @@ import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
 import { signatureRuleOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
-import { roleName } from '../../role-name.js';
-import { itemOf } from '../../item-verdicts.js';
-import { placeItem, seatItem } from './item-place.js';
-import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, heroRows } from './item-facts.js';
+import { itemOf, ammoDamage } from '../../item-verdicts.js';
+import { shownLevel } from '../../iron-stats.js';
+import { standingOf } from '../../item-standing.js';
+import { placeItem, seatItem, tellHud } from './item-place.js';
+import { bothWays } from '../../stat-names.js';
+import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
 
-/** The rarity gem's class for a socket of item `id` ('' for common and for anything with none). */
-export const gemOf = (id) => { const r = ITEMS[id] && ITEMS[id].rarity; return r && r !== 'common' ? ' r-' + r : ''; };
+/** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
+export const gemOf = (id) => { const s = standingOf(id); return s ? ' ' + pieceGem({ rarity: s }) : ''; };
 /** The kit's rarity class for a Rare, by its standing. */
 export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity === 'very_rare' ? 'r-epic' : 'r-rare');
 
 export function itemHtml() {
   return IK.win('<div class="it-body"><div class="it-head"></div><div class="it-facts"></div><div class="it-heroes"></div><div class="it-acts"></div>'
-    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p><p class="hw-pick-ways"></p></div>',
+    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p><p class="hw-pick-ways"></p></div>'
+    + '<button type="button" class="hh-tool it-chat" data-hs-act="it-close">' + esc(t('windows.chat_peek_open')) + '</button>',
   { title: t('details.title'), cls: 'hw-pick iv-item', cells: [{ kind: 'close', act: 'it-close', label: t('controls.close') }], attrs: { role: 'group', 'aria-label': t('details.title') } });
 }
 
@@ -54,7 +59,7 @@ function headHtml(st, ctx, sub, price) {
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
   const il = piece ? pieceLevel(piece) : sub.itemLevel;
   if (il) out.push(IK.row(t('item.item_level'), whole(il)));
-  if (it.slot && it.reqLv > 1) {
+  if (it.slot && it.reqLv > 0) {
     const short = sub.unmet;
     out.push(IK.row(!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) }), whole(it.reqLv), { tone: short ? 'loss' : 'gain' }));
   }
@@ -73,15 +78,16 @@ function headHtml(st, ctx, sub, price) {
 /* ── what it gives: attributes against what is worn there, its Traits; a stack that is no gear, its effect ── */
 function traitsHtml(id, piece) {
   const sig = signatureRuleOf(id, piece), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
-  const line = (head, words) => '<p class="it-trait">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
+  /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk is one short line */
+  const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
   return (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
     + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x) => line(x.head, x.text)).join('') : '')
-    + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, perkWords(p, pm))).join('') : '');
+    + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, perkWords(p, pm), 'is-perk')).join('') : '');
 }
 const tone = (v) => (v > 0 ? 'is-gain' : v < 0 ? 'is-loss' : 'is-even');
 function factsHtml(st, sub, mine) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
-  if (!it.slot) {
+  if (!isWorn(id)) {
     const rows = effectsOf(id, st.level), words = flavourOf(id);
     return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1])).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(words) + '</p>' : '');
   }
@@ -91,6 +97,13 @@ function factsHtml(st, sub, mine) {
     const v = own.get(k) || 0, d = Math.round((v - (was.get(k) || 0)) * 1e4) / 1e4;
     return IK.row(statName(k), esc(v ? statText(k, v) : '0') + (slot || ammo ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? statText(k, d) : '0') + ')</i>'), { html: true });
   });
+  if (ammo) rows.push(IK.row(statName('damage'), ammoDamage(id) ? statText('damage', ammoDamage(id)) : '0%'));
+  /* what an armor's weight gives its hero, as the hover card says it: a share of the hero's own Health or Mana */
+  const gives = pieceVital(id), had = worn ? pieceVital(worn.id) : null;
+  for (const pool of ['hp', 'mana']) {
+    const v = gives && gives.pool === pool ? gives.pm : 0, w = had && had.pool === pool ? had.pm : 0, d = v - w, pct = (n) => (n > 0 ? '+' : MINUS) + dec(Math.abs(n) / 10) + '%';
+    if (v || w) rows.push(IK.row(statName(pool), esc(v ? pct(v) : '0') + (slot ? '' : '<i class="it-dx ' + tone(d) + '">(' + (d ? pct(d) : '0') + ')</i>'), { html: true }));
+  }
   if (slot) {
     const tp = (temperStepsOf(st.cs) || {})[slot], im = (imbuesOf(st.cs) || {})[slot];
     if (tp && tp.rank) rows.push(IK.row(t('item.temper'), t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap })));
@@ -105,7 +118,6 @@ function factsHtml(st, sub, mine) {
 const VERDICT = Object.freeze({ best: 'up', upgrade: 'up', tradeoff: 'side', build: 'side', downgrade: 'down', cannot: 'no', worn: 'no', same: 'no' });
 const chip = (v) => '<span class="it-v is-' + VERDICT[v] + (v === 'best' ? ' is-best' : '') + '"><i aria-hidden="true"></i>' + esc(t('details.verdict_' + v)) + '</span>';
 const reqWords = (n) => (n.req === 'level' ? t('item.need_level', { level: n.level }) : t('item.need_skill', { skill: skillWord(n.req), level: n.level }));
-const roleWords = (r) => (r.role ? t('details.role_to', { role: roleName(r.role) }) : t('details.removes', { item: r.off ? itemName(r.off.id) : '' }));
 
 /** What one hero's row says beside the name, as chips: the numbers of the role that move most, then the Traits gained and lost. */
 export function rowHtml(r, most) {
@@ -116,7 +128,8 @@ export function rowHtml(r, most) {
   if (sig) bits.push('<b class="is-gain">' + esc(t('details.gain_signature')) + '</b>');
   if (n) bits.push('<b class="is-gain">' + esc(t('details.gain_trait', { count: n })) + '</b>');
   if (l.length) bits.push('<b class="is-loss">' + esc(t('details.lose_trait', { count: l.length })) + '</b>');
-  const nums = r.changes.filter((c) => c.main).slice(0, Math.max(1, most - bits.length)).map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key, true) + ' ' + statText(c.key, c.delta)) + '</b>');
+  const shown = bothWays(r.changes.filter((c) => c.main), Math.max(1, most - bits.length), (c) => c.delta > 0);
+  const nums = shown.map((c) => '<b class="' + tone(c.delta) + '">' + esc(statName(c.key) + ' ' + statText(c.key, c.delta)) + '</b>');
   return nums.concat(bits).join('') || '<span>' + esc(t('details.no_change')) + '</span>';
 }
 
@@ -130,7 +143,7 @@ function tableHtml(rows, me) {
   const over = (r) => (r.verdict === 'cannot' ? '–' : r.verdict === 'worn' ? t('details.verdict_worn') : [r.worn, r.off].filter(Boolean).map((x) => itemName(x.id)).join(', ') || t('details.empty_slot'));
   const line = (label, cell, c = '') => '<tr' + (c ? ' class="' + c + '"' : '') + '><th scope="row">' + esc(label) + '</th>' + rows.map(cell).join('') + '</tr>';
   return '<table class="it-table"><tr><td></td>' + rows.map((r) => '<th scope="col"' + (r.hero.slot === me ? ' class="is-me"' : '') + '>' + esc(r.hero.name) + '</th>').join('') + '</tr>'
-    + line(t('details.replaces'), (r) => td(over(r)), 'it-over')
+    + line(t('details.replaces'), (r) => td(over(r), r.verdict === 'worn' ? 'is-whole' : ''), 'it-over')
     + keys.map((k) => line(statName(k), (r) => { const c = r.changes.find((x) => x.key === k); return none(r) ? td('–', 'is-dim') : c ? td(statText(k, c.delta), tone(c.delta) + (c.main ? '' : ' is-dim')) : td('0', 'is-dim'); })).join('')
     + traits.map((x) => line(x.signature ? t('item.rarity_signature') : traitRules({ base: '', traits: [x] })[0].head, (r) => (r.gain.some((y) => same(x, y)) ? td(t('details.new'), 'is-gain') : r.lost.some((y) => same(x, y)) ? td(t('details.lost'), 'is-loss') : td('–', 'is-dim')))).join('')
     + line(t('details.result'), (r) => '<td class="is-' + VERDICT[r.verdict] + '">' + esc(t('details.verdict_' + r.verdict)) + '</td>', 'it-end') + '</table>';
@@ -152,8 +165,8 @@ export function patchItem(root, st, ctx) {
   attr(pane, 'data-item', sub ? sub.id : '');
   for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-picked', !!sub && sub.slot === s.getAttribute('data-slot'));
   if (!sub || (sc.ask && sc.ask.key !== sub.key)) sc.ask = null;
-  if (!sub) { placeItem(root, pane, ctx, false); versus(root, null); return; }
-  const gear = !!(ITEMS[sub.id] || {}).slot, rows = gear ? heroRows(st, sub) : [], mine = rows.find((r) => r.hero.slot === st.cs.slot) || null;
+  if (!sub) { placeItem(root, pane, ctx, false); versus(root, null); tellHud(pane, ctx); return; }
+  const gear = isWorn(sub.id), rows = gear ? heroRows(st, sub) : [], mine = rows.find((r) => r.hero.slot === st.cs.slot) || null;
   const lv = levelOf(st.cs), h = huntOf(st.cs), at = placeItem(root, pane, ctx, true);
   const s = Object.assign({}, st, { level: lv ? lv.level : null, away: !!(h && !h.ended) });
   sub.itemLevel = gear && ITEMS[sub.id].slot !== 'ammo' ? itemLevel(sub, s) : null;
@@ -162,18 +175,19 @@ export function patchItem(root, st, ctx) {
   const wide = !!sc.wide && gear && rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
   markup(pane.querySelector('.it-head'), headHtml(s, ctx, sub, price));
   /* the whole table takes the place of the attributes and Traits it repeats */
-  markup(pane.querySelector('.it-facts'), wide ? '' : factsHtml(s, sub, mine));
-  /* on a short screen a question takes the comparison's place, so nothing has to scroll */
-  markup(pane.querySelector('.it-heroes'), rows.length && !(sc.ask && at.short) ? heroesHtml(st, rows, wide, at.slim) : '');
+  markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine));
+  /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
+  markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim) : '');
   markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');
   patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
   versus(root, !sub.slot && mine && mine.worn ? mine.slot : null);
-  seatItem(root, pane);
+  seatItem(root, pane, sub.key);
+  tellHud(pane, ctx);
 }
 
-const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : itemOf(sub.piece || sub.id).il; };
+const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : itemOf(sub.piece || sub.id).il); };
 /* the worn piece it is read against, marked on the doll */
 function versus(root, slot) { for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-versus', s.getAttribute('data-slot') === slot); }
 

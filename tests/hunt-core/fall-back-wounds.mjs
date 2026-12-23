@@ -190,7 +190,8 @@ function haskFights(P, G, DG, windowMs) {
   const pocket = G.HUNT_GROUNDS[id].pockets.findIndex((p) => p.spawns.some((s) => s.monster === 'captain_hask'));
   const start = DG.DANGER_GROUNDS[id].floorStep - DG.DANGER.startMargin;
   const fights = []; let open = null;
-  P.run(id, 55, ['tank'], { spanMs: 3 * 3600000, windowMs, plan: { risk: 'steady', danger: start }, bag: () => ({ cooked_shrimp: { loaded: 5000 } }),
+  /* (Balanced: on a tank's default, Defensive since 2026-12-22, he holds every fight and nothing breaks off) */
+  P.run(id, 55, ['tank'], { spanMs: 3 * 3600000, windowMs, options: () => ({ stance: 'balanced' }), plan: { risk: 'steady', danger: start }, bag: () => ({ cooked_shrimp: { loaded: 5000 } }),
     onWindow: (out) => { for (const e of out.events || []) {
       const b = out.units && out.units[e.t];
       /* a fall back while he stands hurt (danger.js: a pull's end read under the stance's line), whatever it does to his barrow */

@@ -10,7 +10,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { grantsOf, rankGives, suggestedPick } from '../core/talents.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
-import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, RANK_BONUS, TALENT_NODES, UNIT_FIELDS } from '../data/talents.js';
+import { MOD_NUMBERS, MOD_WHOLE, NODE_INDEX, PICK_KINDS, RANK_BONUS, UNIT_FIELDS } from '../data/talents.js';
 import { ABILITIES, DISCIPLINE_IDS, heals, shells } from '../data/abilities.js';
 import { tenth } from '../session/talent-sections.js';
 import { DANGER } from '../data/danger.js';
@@ -24,19 +24,17 @@ import '../data/text/late/talents.js';
    stands from the start and its words are left alone. */
 const FULL = POWER_LEDGER.rampLevel;
 const PM = /Pm$/;
-/* the node alone as a build the engine counts: beside a stone it touches (itself not reached, so it grants nothing) and, for a hybrid, a
-   crossroads in each country it asks for */
+/* the node alone as a build the engine counts: beside a stone it touches (itself not reached, so it grants nothing) */
 function loneBuild(n, pick) {
   const held = (m) => (PICK_KINDS.includes(m.kind) ? suggestedPick(m, 'party') : m.kind === 'open' ? 1 : true);
   const near = NODE_INDEX[n.after[0]], out = near && near.kind !== 'start' ? { [near.id]: held(near) } : {};
-  for (const c of (n.needs && n.needs.crossroadsIn) || []) { const x = TALENT_NODES.find((m) => m.kind === 'crossroads' && m.country === c); if (x) out[x.id] = held(x); }
   return { ...out, [n.id]: pick ? pick.id : held(n) };
 }
 /* the node's numbers that grow with the Level, by the engine's own field: a Map of key → value (percent, seconds or points of mana) */
 function grownAt(n, pick, level) {
   const out = new Map(), k = ramp(level), build = loneBuild(n, pick);
   const put = (key, unit, v) => { if (!out.has(key) || Math.abs(v) > Math.abs(out.get(key).v)) out.set(key, { unit, v }); };
-  const own = [n.country, ...(n.countries || []), ...((ABILITIES[n.move] || {}).disciplines || [])].filter((d) => DISCIPLINE_IDS.includes(d));
+  const own = [n.country, ...((ABILITIES[n.move] || {}).disciplines || [])].filter((d) => DISCIPLINE_IDS.includes(d));
   for (const d of new Set(own)) {
     const g = grantsOf(build, d, level);
     for (const [m, o] of Object.entries(g.mods)) for (const f of MOD_NUMBERS) {
@@ -50,8 +48,8 @@ function grownAt(n, pick, level) {
   }
   return out;
 }
-/* every number of a tip: its value, its unit, and the number it starts from ("Chill 6 s (from 4 s)") */
-const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%| s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%| s)\))?/gu;
+/* every number of a tip: its value, its unit, and the number it starts from ("Chill 6s (from 4s)") */
+const TIP_NUMBER = /([+−]?)(\d+(?:[.,]\d+)?)(%|\s?s(?![\p{L}]))?(?: \(\p{L}+ (\d+(?:[.,]\d+)?)(?:%|\s?s)\))?/gu;
 const num = (s) => Number(String(s || 0).replace(',', '.'));
 /* the tip's numbers matched to the engine's fields: each spot of the tip with its size at `level` (`now`, null when unmatched);
    `any` false when none of them is anything yet */
@@ -66,8 +64,8 @@ function matchSpots(tip, n, pick, level) {
       && (key.startsWith('step.') ? Math.abs(s.v - size) <= 0.3 : s.base ? Math.abs(s.v - s.base - size) < 1e-9 || Math.abs(s.v / s.base - 1 - size / 100) < 1e-9 : Math.abs(s.v - size) < 1e-9);
     const free = spots.filter((s) => s.now === null);
     /* a number the tip says another way (a share of the move's own time, a rounded gain) is the one left of its sort, else the first percent */
-    /* ...a status's or a hold's own length first where it is written "(from 4 s)", a change of anything else where it is not: "Chill 6 s (from 4 s) ·
-       Cooldown +2 s" grows both by 2 s, and the chill's number is never the cooldown's */
+    /* ...a status's or a hold's own length first where it is written "(from 4s)", a change of anything else where it is not: "Chill 6s (from 4s) ·
+       Cooldown +2s" grows both by 2 s, and the chill's number is never the cooldown's */
     const own = (s) => !!s.base === /(statusMs|holdMs)$/.test(key);
     const spot = free.find((s) => fits(s) && own(s)) || free.find(fits) || spots.find(fits) || free.find((s) => s.unit === f.unit) || free.find((s) => s.unit === '%');
     if (!spot) continue;
@@ -114,18 +112,18 @@ export function tipWords(n, pick, level) {
   return x.from ? t(/[.!?]$/.test(x.tip) ? 'talents.tip_from_says' : 'talents.tip_from', { tip: x.tip, level: x.from }) : x.tip;
 }
 
-/** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2 s"), one a line (CLAUDE.md §11), or ''
+/** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2s"), one a line (CLAUDE.md §11), or ''
     when its tip names no number; the caller then says it in words (talent-says.js). */
 export function effectRows(n, pick, level) {
   const words = tipWords(n, pick, level);
   return /\d/.test(words) ? words.split(' · ').join('\n') : '';
 }
 
-/** Does a rank of `move` count for a hero of `discipline` with this build (core/talents.js grantsOf: a rank on a move the hero never casts
+/** Does a rank of `move` count for a hero of `discipline` (core/talents.js grantsOf: a rank on a move the hero never casts
     is an idle point still)? No discipline (no weapon in hand yet): it does. */
-export function rankCounts(nodes, move, discipline, level) {
+export function rankCounts(move, discipline) {
   if (!discipline || !ABILITIES[move]) return true;
-  return ABILITIES[move].disciplines.includes(discipline) || grantsOf(nodes, discipline, level).borrowed.includes(move);
+  return ABILITIES[move].disciplines.includes(discipline);
 }
 
 /** What one rank gives `move` (core/talents.js rankGives, the engine's own rule), for the rank tips' {bonus}, and how many points of its open

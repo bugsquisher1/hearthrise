@@ -54,10 +54,10 @@ export const COACH_TEXT = Object.freeze({
   cellar_hp_any: 'Food on the Action Bar heals during a hunt.',
   cellar_mana_title: 'Mana and Drinks',
   cellar_mana_skill: '{skill} spends {mana} mana each use.',
-  cellar_mana_skills: 'Skills spend mana.',
+  cellar_mana_skills: 'Abilities spend mana.',
   cellar_mana_drink: '{item} in {slot} is used when mana drops under {pct}%.',
-  cellar_mana_none: 'A drink on the action bar gives mana back.',
-  cellar_mana_any: 'Skills spend mana. A drink on the action bar gives it back.',
+  cellar_mana_none: 'A drink on the Action Bar gives mana back.',
+  cellar_mana_any: 'Abilities spend mana. A drink on the Action Bar gives it back.',
   cellar_bar_title: 'Slot Order',
   cellar_bar: 'Action Bar slots are checked left to right. The first slot whose rule is met is used.',
   cellar_rule_title: 'Slot Rules',
@@ -73,7 +73,7 @@ export const COACH_TEXT = Object.freeze({
   cellar_end_title: 'End of Hunt',
   cellar_end: 'At Level {end}, return to town, gear up and recruit a party.',
   /* HOME FROM THE CELLAR (hunt-tutorial.js add_skill, recruit_town, go_below) */
-  add_skill_title: 'Add a Skill',
+  add_skill_title: 'Add an Ability',
   add_skill_any: 'Press an empty slot and pick a skill for it.',
   add_skill: 'Click {slot} on the Action Bar and add {skill}.',
   add_skill_in: 'Select {skill}, set the rule to HP under {pct}%, then press Save.',
@@ -120,14 +120,14 @@ export const COACH_TEXT = Object.freeze({
   talent_point_in: 'View Talents and spend Talent Points.',
   /* hunting a ground on the Danger scale (the `danger` section): the depth the party holds, said as the HUD says it */
   depth_title: 'Depth {depth} of {of}',
-  depth: 'A hunt goes deeper over time. Deeper monsters are tougher and give more XP and loot.',
+  depth: 'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.',
   /* the newest hunt's report holds a fall back (1057-danger-falls.sql falls, a hero left standing) */
-  fell_back_title: 'Fell Back',
-  fell_back: 'The party fell back one Depth to avoid a death. The Risk setting decides when this happens.',
+  fell_back_title: 'Party Retreated',
+  fell_back: 'The party retreated to a lower Depth to avoid a death. The Risk setting decides when this happens.',
   /* the Risk pick, met at the first party ground on the scale ({ground}): Steady is the default, Bold the only stance that can die */
   risk_pick_title: 'Choose a Risk',
   risk_pick: 'Open Hunts, pick {ground} and choose a Risk.',
-  risk_pick_in: 'On Steady, heroes cannot die. Bold goes deeper for more XP and loot, and heroes can die there.',
+  risk_pick_in: 'On Steady, heroes cannot die. On Bold, Rares are 25% more likely, but monsters hit 15% harder and heroes can die.',
   /* a Blessing matters only where a hero can die: Bold, or after a death */
   bless_title: 'Bless Before Bold',
   /* stamina low: the redesign's top-up is a hunting block (src/data/time-blocks.js) */
@@ -175,7 +175,7 @@ export const COACH_TEXT = Object.freeze({
   goal_armor: 'Buy gloves or a belt in the Shop to train Defense',
   goal_recruits: { one: 'Open Heroes and recruit 1 hero', other: 'Open Heroes and recruit {count} heroes' },
   goal_slot: 'Buy a {nth} hero slot for {gold}',
-  goal_top_up: 'Press + beside stamina to buy {hours} h for {gold}',
+  goal_top_up: 'Press + beside stamina to buy {hours}h for {gold}',
   goal_step_up: 'Better gear: {ground}, Level {level}',
   goal_harvest: 'Harvest {crops} on the Farm (J)',
   goal_tally: 'Take a task on Tamsin\'s Tally (Q)',
@@ -212,6 +212,14 @@ export const COACH_TEXT = Object.freeze({
   offer_works: 'Enough gold to build the next hall upgrade.',
   offer_works_price: 'Next work: {price}',
   offer_works_open: 'Open House',
+  /* the same offers under ?ui=iron, in the words of Services and the House (town review T75: the block is Extra Hunting Time there) */
+  io_time: '+{hours} for {price}',
+  io_time_party: '+{hours} per Hero, {price} Total',
+  io_time_each: '+{hours} per Purchase',
+  io_goal: 'The {name} costs {price}. Gold also buys extra hunting time each day.',
+  io_goal_work: 'The next House project costs {price}. Gold also buys extra hunting time each day.',
+  io_works: 'Enough gold for the next House project.',
+  io_works_price: 'Next Project: {price}',
   /* THE NEXT PRESS (the hunt summary's "Next: …", src/shell/windows/hunt-summary.js): a card whose title says what happened ("Better gear
      found", QA pass 9) names the action here, a verb first; a card whose title is already one ("Sell junk") needs none. {ground} a hunting
      ground, {label} and {count} Tamsin's task, {level} the Level that opens the Thicket (tests/tutorial-once.mjs TO-5) */
@@ -247,7 +255,7 @@ export const COACH_TEXT = Object.freeze({
   sewer_party_title: 'Party Roles',
   /* the card's title already says Party Roles (iron play-test P2-7: printed twice) */
   sewer_party: '{roles}',
-  sewer_party_any: 'Each hero in a party has a job.',
+  sewer_party_any: 'Each hero in a party has a role.',
   sewer_role_tank: 'Tank ({name})',
   sewer_role_melee_dps: 'Melee DPS ({name})',
   sewer_role_ranger: 'Ranged DPS ({name})',
@@ -286,4 +294,7 @@ export const COACH_TEXT = Object.freeze({
   iron_start_in: 'Select {ground}, then Start Hunt.',
   iron_start_party: 'Open Hunts, pick {ground} and press Start Hunt. Its monsters are harder and made for a party of four.',
   iron_start_party_in: 'Press Start Hunt. The monsters here are harder and made for a party of four.',
+  iron_loadout_head: 'Save a Loadout',
+  iron_loadout: 'Open Loadouts (P), then press New Loadout and Save Loadout.',
+  iron_loadout_in: 'Press New Loadout and enter a name, then press Save Loadout.',
 });

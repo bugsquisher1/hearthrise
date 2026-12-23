@@ -45,6 +45,9 @@ export const MARKET_IRON_WORDS = Object.freeze({
   'market.want_filled_some': 'market.mi_want_some',
   'market.want_canceled': 'market.mi_want_canceled',
   'market.want_canceled_plain': 'market.mi_want_canceled_plain',
+  'market.want_sold_now': 'market.mi_sold_now',
+  'market.want_sold_rest': 'market.mi_sold_rest',
+  'market.want_sold_piece': 'market.mi_sold_rare',
 });
 
 /** Is the new interface drawn? */

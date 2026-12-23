@@ -42,7 +42,7 @@ import { imbuePartUses } from '../data/imbue-rules.js';
 import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
-import { jobRecipes } from '../core/trades.js';
+import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
@@ -106,10 +106,10 @@ const KIT = new Set([...Object.keys(START_INVENTORY), ...Object.values(START_EQU
 /** Is this in the starting kit? */
 export const isStartKit = (id) => KIT.has(id);
 
-let HOME_SPENDS = null;
 /* Every item some House price names, built once: the deeds and rooms a player can reach (no held offer, no rung of a held
    room: homestead-tiers.js), and the storage chests. */
 const heldRoomRung = (o) => (o.grant || []).some((g) => g && HELD_HOME_ROOMS.some((r) => g.id === 'room:' + r));
+let HOME_SPENDS = null;
 function homeSpends() {
   if (HOME_SPENDS) return HOME_SPENDS;
   HOME_SPENDS = new Set();
@@ -127,9 +127,8 @@ export const temperSpends = (id) => TEMPER_SPENDS.has(id);
 /* the parts an imbuement row names (src/data/imbue-rules.js), read once */
 let PARTS = null;
 /**
- * Is this item kept for a use the game plans but has not built? An imbuement's part: a body's part that an imbuement row names
- * (src/data/imbue-rules.js) is a Material and never bulk-sold, while the Artificing bench that makes it is dark. A part no row names is
- * Junk and sells (lane/tp-im-steps, 2026-11-26: the old field promised every part an imbuement). From the rows, so a new row files its part.
+ * Is this item kept for a use the game plans but has not built? A body's part that an imbuement row names (src/data/imbue-rules.js) is a
+ * Material and never bulk-sold while the Artificing bench is dark; a part no row names is Junk and sells. From the rows, so a new row files its part.
  */
 export const plannedUse = (id) => (PARTS || (PARTS = imbuePartUses())).has(id);
 let CARRY_PARTS = null;
@@ -143,8 +142,9 @@ function carryParts() {
 }
 /** Is this item one Carry over spends? */
 export const carrySpends = (id) => carryParts().has(id);
-/** Does any recipe, House price, Temper rank or Carry over spend this item? From the rows, so a new recipe or rung needs no list. */
-export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);
+export const benchSpends = (id) => BENCH_GOODS.includes(id);   // does a workstation tier take this item?
+/** Does any recipe, House price, Temper rank, Carry over or workstation tier spend this item? From the rows, so a new recipe or rung needs no list. */
+export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);
 
 /* Is it a Rare: src/core/rare-items.js, re-exported so every reader keeps one door. */
 export { isRareRow, isRareItem };
@@ -419,7 +419,7 @@ const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
    monster page's own element names (src/data/text/monster.js), so fire is called the same thing on both. */
 const resistValue = (it, k) => (it && it.resistPm && Number.isFinite(it.resistPm[k]) ? it.resistPm[k] : 0);
-const resistLabel = (k) => t('item.resist_taken', { element: t('monster.el_' + k) });
+const resistLabel = (k) => { const v = { element: t('monster.el_' + k) }; return ironStat('resist', v) || t('item.resist_taken', v); };
 const pctWords = (v) => dec(Math.round(v * 1000) / 10) + '%';
 const cutWords = (v) => dec(Math.abs(v) / 10) + '%';
 
@@ -495,8 +495,8 @@ function vitalsSwap(id, worn, hero) {
   const hp = maxHpFor(hero.level, then.heavy) - maxHpFor(hero.level, now.heavy);
   const mp = maxManaFor(hero.level, then.light) - maxManaFor(hero.level, now.light);
   const out = [];
-  if (hp) out.push({ label: t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
-  if (mp) out.push({ label: t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
+  if (hp) out.push({ label: ironStat('hp') || t('bag.stat_max_hp'), delta: hp, text: (hp > 0 ? '+' : '−') + Math.abs(hp) });
+  if (mp) out.push({ label: ironStat('mana') || t('bag.stat_max_mana'), delta: mp, text: (mp > 0 ? '+' : '−') + Math.abs(mp) });
   return out;
 }
 

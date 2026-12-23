@@ -18,7 +18,7 @@ import { signatureRuleOf } from '../../item-lore.js';
 import { pieceName, traitRules, traitWords, whereWords, pieceLevel, standingWord } from '../../piece-words.js';
 import { slotPicks, rarityPicks, slotWords, pieceAskStep } from '../../market-pieces.js';
 import { WANT_RARITIES, wantHold } from '../../market-wanted.js';
-import { pieceSuits } from '../../piece-suits.js';
+import { bestHero } from '../../item-verdicts.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { slotTraits, traitSlots, traitName } from '../../../render/source-names.js';
 import { WANT_TRAITS } from '../../../session/edge-intents.js';
@@ -98,7 +98,7 @@ export function patchPieceCols(sheet, p, secs) {
   markup(r, pieceDoesHtml(p) + facts.join(''));
 }
 export const originSec = (p) => [t('market.mi_origin'), [whereWords(p) ? [t('market.mi_found'), whereWords(p)] : null]];
-export function partySec(v, p) { const suit = pieceSuits(heroesOf(v.ctx, v.cs), p, v.cs); return suit ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), suit.name]]] : null; }
+export function partySec(v, p) { const best = bestHero(p, heroesOf(v.ctx, v.cs), v.cs); return best ? [t('market.mi_party'), [[t('market.mi_upgrade_for'), best.name]]] : null; }
 /** "Rare Helmet": each language puts the two words in its own order. */
 export const kindWords = (rarity, slot) => (rarity && slot ? t('market.mi_piece_kind', { rarity, slot }) : rarity || slot);
 export const pieceKind = (p) => kindWords(standingWord(p), slotWords(p.slot));
@@ -112,12 +112,12 @@ export function patchRareSheet(v) {
   weigh(v, { id: p.signature || p.base, icon: p, name: pieceName(p), qty: 1, one: true, total: l.ask, price: l.ask, typical: null });
   if (l.mine) {
     const asked = cancelAsked(sc, l.id);
-    patchDeal(sheet, { terms: [[t('market.ir_fee'), t('market.mi_no_refund')], [t('market.mi_returns_to'), t('bag.piece_strip')]], label: t('market.mi_asking'), amount: gp(l.ask),
+    patchDeal(sheet, { terms: [[t('market.ir_fee'), t('market.mi_no_refund')], [t('market.mi_returns_to'), t('market.s_bag')]], label: t('market.mi_asking'), amount: gp(l.ask),
       go: { act: 'mk-cancel', data: { listing: l.id }, label: t(asked ? 'market.mi_confirm_cancel' : 'market.mi_cancel_listing'), off: sc.pending, sel: asked } });
     return;
   }
   const g = sc.gesture && sc.gesture.kind === 'pbuy' && sc.gesture.listing === l.id ? sc.gesture : null, lost = !!g && !sc.pending, asking = !g && pieceAskStep(sc.rareAsk, l) === 'go', short = purse !== null && purse < l.ask;
-  const terms = lost ? lostRows(t('market.mi_purchase')) : [asking ? [t('market.mi_buy_q', { what: pieceName(p), gold: gp(l.ask) })] : [t('market.mi_send_to'), t('bag.piece_strip')], needRow(cs, p.base), ...(gateRow(sc) ? [gateRow(sc)] : purseRows(ctx, cs, l.ask))];
+  const terms = lost ? lostRows(t('market.mi_purchase')) : [asking ? [t('market.mi_buy_q', { what: pieceName(p), gold: gp(l.ask) })] : [t('market.mi_send_to'), t('market.s_bag')], needRow(cs, p.base), ...(gateRow(sc) ? [gateRow(sc)] : purseRows(ctx, cs, l.ask))];
   patchDeal(sheet, { terms, label: t('market.mi_total_cost'), amount: gp(l.ask), back: asking || lost ? { act: 'mi-rback', label: t('controls.cancel') } : null,
     go: { act: 'mr-buy', data: { listing: l.id }, label: lost ? t('controls.try_again') : asking ? t('controls.buy') : t('market.mi_buy_for', { gold: gp(l.ask) }), off: v.off || (short && !g), why: v.offWhy || (short ? t('market.need_more', { left: gp(l.ask - purse) }) : null), sel: asking } });
 }

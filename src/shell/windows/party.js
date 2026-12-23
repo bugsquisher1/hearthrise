@@ -28,6 +28,7 @@ import { whyLine } from '../widgets/why-line.js';
 import { runIntent, refusalText } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { rosterHtml, patchRoster, actRoster } from './party-roster.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { t } from '../../render/player-text.js';
 import { holdAsks } from '../armed-ask.js';
 import { keylessOn } from '../key-words.js';
@@ -89,16 +90,17 @@ function patchInvites(root, ctx, sc, inv) {
 }
 
 /** A FULL PARTY SAYS WHAT AN INVITE WILL DO BEFORE IT GOES OUT (first-hour audit 2026-12-18; 1238-party-join-with.sql): its own newest heroes make
-    room at the friend's Join, in town only; with none of its own to step out it is full. '' while a seat is free. Display only. Pure. */
-export function fullWords(account, cs) {
+    room at the friend's Join, in town only; with none of its own to step out it is full. '' while a seat is free. `made`: the window's own words for the room made. Display only. Pure. */
+export function fullWords(account, cs, made) {
   const room = friendRoomOf(account, cs);
   if (!room.full) return '';
-  return !room.steppable ? refusalText({ error: 'party_full' }) : room.hunting ? refusalText({ error: 'party_hunting', verb: 'party_invite' }) : t('party.invite_full');
+  return !room.steppable ? refusalText({ error: 'party_full' }) : room.hunting ? refusalText({ error: 'party_hunting', verb: 'party_invite' }) : made || t('party.invite_full');
 }
 
-/** What a sent invite says: who makes room for the friend, as the right-click Invite says it (menu-providers.js), or that it went. Pure. */
-export function invitedWords(account, cs, who, own) {
-  const room = own ? [] : friendRoomOf(account, cs).names;
+/** What a sent invite says: who makes room for the friend, as the right-click Invite says it (menu-providers.js), or that it went. `bare`: only that it
+    went, for a hero of your own, and where the seats say who leaves (?ui=iron, party-iron.js: with a long name the foot's line was cut). Pure. */
+export function invitedWords(account, cs, who, bare) {
+  const room = bare ? [] : friendRoomOf(account, cs).names;
   return room.length ? t(room.length > 1 ? 'party.invite_room' : 'party.invite_room_one', { name: who, room: andWords(room) }) : t('social.invite_sent_to', { r: who });
 }
 
@@ -147,7 +149,7 @@ function inviteTyped(ctx, sc, repaint, name, done) {
   /* the invitee as the account's own roster spells it when it is one of this account's heroes (the server finds a name in any case) */
   const own = ctx.account && typeof ctx.account.characters === 'function'
     ? ctx.account.characters().map((o) => nameOf(o)).find((n) => typeof n === 'string' && n.toLowerCase() === name.toLowerCase()) : null;
-  runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), t('social.inviting'), (r) => { done(); return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own); });
+  runIntent(sc, repaint, () => cs.inviteByName(name).then((r) => (r.ok ? r : { ...r, verb: 'party_invite', invitee: own || name })), t('social.inviting'), (r) => { done(); return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own || uiIron(ctx.doc)); });
 }
 
 renderParty.act = function actParty(ctx, body, action, ev, el) {

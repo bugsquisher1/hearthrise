@@ -22,15 +22,16 @@ import { heroVitalsOf } from '../../session/character-sections.js';
 import { settingsOf, partyOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { residentsOf, raresOf, bigPullParts } from '../hunt-ground-facts.js';
-import { listWords, whole } from '../../render/format.js';
+import { listWords, whole, secondsWords } from '../../render/format.js';
 import { gotoKey, patchParts, factsTarget } from '../goto.js';
 import { t } from '../../render/player-text.js';
+import { rejoinWord } from '../../hunt-view/summary-model.js';
 import { groundLines } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { PORTRAIT_DIR } from '../../render/creature-sprite.js';
 import { wantArt, paintSprite } from './hunt-detail.js';
-import { factsHtml, threatHtml } from './hunt-facts.js';
+import { factsHtml, threatHtml, barFirst, wholeRows } from './hunt-facts.js';
 import { depthSectionHtml, nowBarHtml, perfHtml } from './hunts-depth.js';
 import { hover, tipCard, tipLine, tipRow, depthFacts } from './depth-bits.js';
 import { patchCrown } from './hunt-crown.js';
@@ -62,8 +63,8 @@ export function ironPageHtml(v) {
       + '<div class="hl-sec">' + h4('hunts.tab_creatures') + '<small class="hi-met"></small></div><ul class="hi-mons"></ul><p class="hi-note hw-hd-bigpull" hidden></p>')
     + pane('loot', lootHtml())
     + pane('prepare', prepHtml()
-      + '<section class="hi-loadout">' + h4('hunts.head_go_as') + '<div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.head_go_as')) + '"></div><p class="hw-go-note"></p>'
-      + '<dl class="hf-rows"></dl><button type="button" class="hh-tool hw-go-prep" data-hs-act="go-prep">' + esc(t('hunts.open_prep')) + '</button></section>'
+      + '<section class="hi-loadout"><div class="hl-sec">' + h4('hunts.head_go_as') + IK.btn(t('hunts.edit_loadouts'), { act: 'go-prep', link: true }) + '</div><div class="hw-go-list" role="radiogroup" aria-label="' + esc(t('hunts.head_go_as')) + '"></div><p class="hw-go-note"></p>'
+      + '<dl class="hf-rows"></dl></section>'
       + afterHtml()
       + '<section class="hw-hd-party" aria-label="' + esc(t('hunts.head_party')) + '">' + h4('hunts.head_party') + '<p class="hw-hd-party-why"></p>'
       + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>'
@@ -71,18 +72,36 @@ export function ironPageHtml(v) {
     + '</div><div class="hw-hd-more" aria-hidden="true"></div>' + v.foot;
 }
 
+/** Return to Town, and its question once it was pressed (hunts.js HOME_ASK). */
+export const homeWords = (det, asked) => text(det.querySelector('[data-hs-act="party-home"]'), t(asked ? 'hunts.return_town_ask' : 'hunts.return_town'));
+
+/** The press of a hero whose party hunts on here without it: a way back in for one that fell or left, a way in for one that never went. */
+export const backWords = (party, asked) => t(asked ? 'hunts.rejoin_anyway' : rejoinWord(party) === 'hunts.join' ? 'hunts.join' : 'hunts.rejoin_party');
+
+const LOW_PX = 450, FIGHT_PX = 580;
+/* a tab opens at its top, also when the arrow's glide (hunt-facts.js pageOn) was still under way on the last one: the step the browser had already
+   taken lands a frame later, and left the new tab 40 to 60 px down, its last line cut */
+function toTop(page) {
+  page.scrollTop = 0;
+  const view = page.ownerDocument && page.ownerDocument.defaultView;
+  if (view) view.requestAnimationFrame(() => { page.scrollTop = 0; });
+}
 /** The tab shown (`tab`, one of PAGE_TABS) and the Preparation tab's warning mark (`warn`: something there stops or strips the hunt). */
 export function patchTabs(det, tab, warn) {
   const page = det.querySelector('.hw-hd-page');
   if (!page) return;
+  /* over a fight at 1366x768, or at 1911x936 with both rows of the action bar open, the window has FIGHT_PX or less, at 1366 with both
+     rows LOW_PX (window-fit.js writes what it may take): the map and the Depth keep it (hunts-iron.css) */
+  const root = det.closest('.hw-hunts'), frame = det.closest('.hs-win'), has = frame ? parseFloat(frame.style.maxHeight) : NaN;
+  if (root) { cls(root, 'is-fight', has <= FIGHT_PX); cls(root, 'is-low', has <= LOW_PX); }
   const on = PAGE_TABS.includes(tab) ? tab : PAGE_TABS[0];
-  if (page.getAttribute('data-tab') !== on) { attr(page, 'data-tab', on); page.scrollTop = 0; }
-  /* MORE BELOW, DRAWN (a scrollbar a system hides says nothing): the page's foot edge carries a mark while the pane runs on past the box */
+  if (page.getAttribute('data-tab') !== on) { attr(page, 'data-tab', on); toTop(page); }
   if (!page.hdMore && typeof page.addEventListener === 'function') {
-    page.hdMore = () => cls(det, 'is-more', page.scrollTop + page.clientHeight < page.scrollHeight - 2);
+    page.setAttribute('data-hs-ends', '');
+    page.hdMore = () => { cls(det, 'is-more', page.scrollHeight > page.clientHeight + 2); cls(det, 'is-end', page.scrollTop + page.clientHeight >= page.scrollHeight - 2); };
     page.addEventListener('scroll', page.hdMore, { passive: true });
   }
-  if (page.hdMore) page.hdMore();
+  if (page.hdMore) { barFirst(det, page); wholeRows(det, page); page.hdMore(); }
   for (const b of det.querySelectorAll('.hw-hd-tab')) {
     const k = b.getAttribute('data-tab');
     attr(b, 'aria-selected', String(k === on));
@@ -102,7 +121,7 @@ const monHtml = (m, hunt) => '<li class="hi-mon" data-monster="' + esc(m.id) + '
 const TRIOS = new WeakMap();   // the trio -> { p, n } its tooltip reads
 function patchSpawns(box, r, n, depth) {
   const p = packsOf(r.hunt, n), size = (a, b) => (a === b ? String(a) : a + '–' + b);
-  const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: (p ? p.respawnS : r.respawnS) + 's' };
+  const say = { packs: String(r.packs), per_pack: p ? String(p.at(depth)) : size(r.packMin, r.packMax), respawn: secondsWords(p ? p.respawnS : r.respawnS) };
   for (const [k] of SPAWNS) text(box.querySelector('[data-k="' + k + '"] b'), say[k]);
   if (!TRIOS.has(box)) hover(box, () => { const v = TRIOS.get(box); return v.p ? tipCard(t('depth.spawns'), t('depth.party_size', { count: v.n }), [1, DEPTHS].map((d) => tipRow(t('depth.per_pack_at', { n: d }), String(v.p.at(d)))).join('') + tipLine(t('depth.packs_grow'))) : ''; });
   TRIOS.set(box, { p, n });
@@ -112,7 +131,6 @@ function patchSpawns(box, r, n, depth) {
 export function patchIronGround(det, ctx, r, o) {
   const cs = ctx.character, row = HUNT_INDEX[r.hunt] || {}, crown = det.querySelector('.hi-crowned'), crowned = lastDepthReached(o.bests, r.hunt);
   text(det.querySelector('.hw-hd-name'), r.name);
-  text(det.querySelector('[data-hs-act="party-home"]'), t('hunts.return_town'));
   if (!crown.firstElementChild) hover(crown, () => tipCard(t('depth.crowned', { of: DEPTHS }), det.querySelector('.hw-hd-name').textContent, tipLine(t('depth.crowned_tip'))));
   patchCrown(crown, ctx.doc, t('depth.crowned', { of: DEPTHS }), crowned);
   prop(crown, 'hidden', !crowned);

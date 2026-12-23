@@ -32,6 +32,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
 import { decodePNG, encodePNG, createImage } from './png.mjs';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const ATLAS_DIR = join(ROOT, 'assets/world');
@@ -68,7 +69,7 @@ function loadPalette() {
 export function loadAtlases(dir = ATLAS_DIR) {
   const out = {};
   for (const f of readdirSync(dir).filter((f) => /^atlas-.*\.json$/.test(f))) {
-    const json = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+    const json = openManifest(JSON.parse(readFileSync(join(dir, f), 'utf8')));
     const clipped = Object.values(json.sprites || {}).some((s) => s.anims && Object.values(s.anims).some((a) => Object.keys(a.dirs || {}).length > 1));
     if (!clipped) continue;
     /* a set too big for one sheet spills onto pages (pack.mjs): sprite.page counts from 1, page 1 the set's own image */

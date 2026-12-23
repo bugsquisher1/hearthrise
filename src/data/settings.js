@@ -164,7 +164,7 @@ const LOOK_ROWS = [row({
   id: 'ui.useLines',
   category: 'interface',
   label: USE_LINES.label,
-  help: 'Marks on the Health and Mana rings. Gold: food or drink is used. White: the party falls back.',
+  help: 'Marks on the Health and Mana rings. Gold: food or drink is used. White: the party retreats.',
   type: 'toggle',
   default: USE_LINES.defaultOn,
   bind: Object.freeze({ store: 'switch', field: USE_LINES.field, sw: USE_LINES }),
@@ -218,7 +218,7 @@ const PANEL_ROWS = HUD_WIDGETS.filter((w) => w.removable).map((w) => row({
 
 /* ── Controls: every window's key, then the shell's own (display only: hunts play themselves) ── */
 const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && w.key).map((w) => row({
-  id: 'key.' + w.id, category: 'controls', label: 'Open ' + w.label,
+  id: 'key.' + w.id, category: 'controls', label: /^Configure /.test(w.label) ? w.label + ' Window' : 'Open ' + w.label,   // never two verbs in a row
   help: 'Opens or closes ' + (/'s /.test(w.label) ? '' : 'the ') + w.label + ' window.',
   type: 'hotkey', key: w.key,
 })).concat(HOTKEYS.map((k, i) => row(Object.assign({

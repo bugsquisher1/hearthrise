@@ -280,10 +280,10 @@ export const HUNT_MAX_DEGRADE = 3;
    2026-10-28, Node, the real grounds: 0.3-1.4 ms per simulated second lightly loaded, 2.5-3.5 under load; the
    optimization review's 4-hero p95 6.2). At 15 min one 4-hero instance cost 1-2.3 s, so after any tick outage past
    ~4 min every 4-instance body ran over the edge's 2 s CPU limit and died on every retry: the backlog never
-   drained. 3 min is a closed hunt's save (hr_tick_config.flush_seconds x fold_windows, 1619-hunt-save-every-3-min.sql; 2 min
-   while it saved every 90 s) and its worst slice (~1.1 s at 6.2 ms/s) fits beside HUNT_ENGINE_BUDGET_MS under the limit; an edge
-   slower than that bench is held by HUNT_RUN_CUT_MS. */
-export const HUNT_SETTLE_SPAN_MS = 3 * 60000;
+   drained. 2 min clears a closed hunt's 90 s save (hr_tick_config.flush_seconds x fold_windows; 3 min when that
+   dial goes to 2, 1619-hunt-save-every-3-min.sql) and its worst slice (~0.75 s at 6.2 ms/s) fits beside HUNT_ENGINE_BUDGET_MS under the
+   limit; an edge slower than that bench is held by HUNT_RUN_CUT_MS. */
+export const HUNT_SETTLE_SPAN_MS = 2 * 60000;
 
 /* ONE ENGINE RUN ENDS HERE (2026-12-22). A run that has measured this much engine time stops at the swing it is on and what it played
    is saved; the rest stays owed like any slice's. The cut moves no outcome (the engine is cut-invariant, above), so a slow ground on a slow
@@ -299,18 +299,58 @@ export const HUNT_RUN_CUT_MS = 1000;
    Pacing only: where a body stops never moves an outcome. */
 export const HUNT_ENGINE_BUDGET_MS = 800;
 /* The edge's CPU limit per request (Supabase Edge Functions, 2 s): the bound HUNT_ENGINE_BUDGET_MS and
-   HUNT_SETTLE_SPAN_MS are sized against. tests/hunt-tick-shards.mjs OUTAGE measures a full body under it. */
+   HUNT_SETTLE_SPAN_MS are sized against; it is the worker's, over every request it serves (THE WHOLE WORKER'S CPU, below). tests/hunt-tick-shards.mjs OUTAGE measures a full body under it. */
 export const EDGE_CPU_MS = 2000;
 const perfNow = () => (globalThis.performance && typeof globalThis.performance.now === 'function'
   ? globalThis.performance.now() : Date.now());
-/** One request's engine budget: `limitMs` of measured engine time, `clock` the timer of a whole run and `swingClock` of
-    a run's swings (HUNT_RUN_CUT_MS), test seams both (the edge's is performance.now). `spentMs`, `runs` and `maxRunMs` are what the request's engine runs measured. */
-export function engineBudget(limitMs, clock, swingClock) {
-  const lim = Number(limitMs);
-  return { limitMs: Number.isFinite(lim) && lim >= 0 ? lim : HUNT_ENGINE_BUDGET_MS,
-    clock: typeof clock === 'function' ? clock : perfNow, swingClock: typeof swingClock === 'function' ? swingClock : perfNow, spentMs: 0, runs: 0, maxRunMs: 0 };
+/* THE WHOLE WORKER'S CPU (2026-12-22). The edge counts its 2 s over a worker's life, every call it serves together: it hands a worker no new
+   call past about 1 s (740 workers retired so in 7 h, the highest at 1,917 ms) and stops it at 2 s with every call in it. 19 saves were
+   stopped so on live between 19:52 and 20:46 UTC, two or three that landed in one worker at once, each inside its own request's budget. So
+   one meter a worker, kept by index.ts (countWorkerCpu; none in a test or a bench that does not ask): WORKER_BOOT_MS, then every engine run
+   and WORKER_RUN_MS of the reads and writes around it. A run is cut at the room left, and a tick's settle that finds less than
+   HUNT_RUN_MIN_MS is deferred (cpu_worker): owed, its lease freed, taken by the next fire in another worker. A page's poll there
+   answers the hunt as it stands (eight pages far behind in one worker stopped it at 2,247 ms, the same review); a verb's own settle always runs.
+   A worker handed a NEW call WORKER_RELEASE_MS after it first refused some was not retired, so it stands under WORKER_RETIRES_MS, not at
+   zero: the meter goes there (at WORKER_BOOT_MS one at 950 was let run 1,550 more and stopped with 11 saves; the v0.3.38 safety review,
+   on the edge's own runtime). A call already running says nothing of that and releases nothing. Pacing only, like the budget: where a run stops never moves an outcome. */
+export const WORKER_SAFE_MS = 1750;
+export const WORKER_BOOT_MS = 200;
+export const WORKER_RUN_MS = 80;
+export const WORKER_RELEASE_MS = 8000;
+export const WORKER_RETIRES_MS = 1000;
+export const HUNT_RUN_MIN_MS = 300;
+export function workerMeter(now = perfNow) { return { cpuMs: WORKER_BOOT_MS, fullAt: null, now }; }
+let liveWorker = null;
+/** index.ts, once a worker: every budget made after it counts on this worker's one meter. */
+export function countWorkerCpu() { liveWorker = liveWorker || workerMeter(); return liveWorker; }
+const workerRoom = (b) => (b.worker ? WORKER_SAFE_MS - b.worker.cpuMs - WORKER_RUN_MS : Infinity);
+/** Whether this worker has no room for another engine run (above). */
+export function workerFull(b) {
+  if (workerRoom(b) >= HUNT_RUN_MIN_MS) return false;
+  if (b.worker.fullAt === null) b.worker.fullAt = b.worker.now();
+  return true;
 }
-const budgetSpent = (b) => b.spentMs >= b.limitMs;
+/* a new call, handed over long after the worker was full (above) */
+function handedWork(w) {
+  if (!w || w.fullAt === null || w.now() - w.fullAt < WORKER_RELEASE_MS) return;
+  w.cpuMs = WORKER_RETIRES_MS; w.fullAt = null;
+}
+/* how long the next run may play: HUNT_RUN_CUT_MS, or the room the worker has left */
+const runCutMs = (b) => Math.max(HUNT_RUN_MIN_MS, Math.min(HUNT_RUN_CUT_MS, workerRoom(b)));
+function charge(b, ms) {
+  b.spentMs += ms; b.runs += 1; b.maxRunMs = Math.max(b.maxRunMs, ms);
+}
+
+/** One request's engine budget: `limitMs` of measured engine time, `clock` the timer of a whole run and `swingClock` of
+    a run's swings (HUNT_RUN_CUT_MS), test seams both (the edge's is performance.now), `worker` the meter it counts on (this worker's own).
+    `spentMs`, `runs` and `maxRunMs` are what the request's engine runs measured. */
+export function engineBudget(limitMs, clock, swingClock, worker = liveWorker) {
+  const lim = Number(limitMs);
+  handedWork(worker);
+  return { limitMs: Number.isFinite(lim) && lim >= 0 ? lim : HUNT_ENGINE_BUDGET_MS,
+    clock: typeof clock === 'function' ? clock : perfNow, swingClock: typeof swingClock === 'function' ? swingClock : perfNow, worker, spentMs: 0, runs: 0, maxRunMs: 0 };
+}
+const budgetSpent = (b) => b.spentMs >= b.limitMs || workerFull(b);
 /* Refusals that mean "someone else moved the instance under us" — or, with ONE purse per account
    (2026-12-15-account-gold.sql), "another hero of the account moved the purse under us": a store bill
    the purse no longer pays (gold_short) or a gold_out end it no longer proves (another hero's coins
@@ -439,6 +479,8 @@ export function huntSessionFromRead(h, instanceId) {
     swingIndex: num(h.swing_index),
     bag: h.bag || {},
     hoursLimit: num(h.hours_limit),
+    /* A TRAINING SESSION'S TARGET LEVEL (hunt_sessions.stop_level, hr_training_start p_stop); absent or null = none. */
+    stopLevel: num(h.stop_level),
     leaveAtMs: num(h.leave_at_ms),
     changeAtMs: num(h.change_at_ms),
     /* THE KILL SWITCH ends the hunt at its first boundary ('server', END_ORDER
@@ -482,6 +524,7 @@ export const heroOf = (m) => heroSetup({ weaponType: m._weaponType, options: m._
  * @param o.session   the session the caller expects (tick roster), or null
  * @param o.project   answer with the caller's post-settle envelope (player doors)
  * @param o.live      a viewed ask: its read marks what the player watched (HUNT_READ_WATCHED_SQL; `o.watch: false`: not again)
+ * @param o.poll      a page's own 16 s poll, not a verb: in a worker with no CPU left it answers the hunt as it stands
  * @param o.confirm   a viewed hunt's poll whose browser runs a prediction: save only when flushDue says so (HUNT_FLUSH_MS)
  * @param o.end       its browser played a hunt's end: inside the floor, look for it (askOf 'look')
  * @param o.minWindowMs  the floor below which nothing is settled
@@ -622,11 +665,18 @@ function withEngineMs(e, ms) {
   return err;
 }
 const engineMsOf = (e) => (e && Number.isFinite(e.engineMs) ? Math.max(0, e.engineMs) : 0);
-function timedEngine(tick, t0, run) {
+/* The run is on the worker's meter the moment it returns, before any await: another call's settle may be next in line (WORKER_SAFE_MS). */
+function timedEngine(tick, t0, worker, run) {
+  let ms = 0;
   try {
-    return run();
+    const out = run();
+    ms = Math.max(0, tick() - t0);
+    return { out, engineMs: ms };
   } catch (e) {
-    throw withEngineMs(e, Math.max(0, tick() - t0));
+    ms = Math.max(0, tick() - t0);
+    throw withEngineMs(e, ms);
+  } finally {
+    if (worker) worker.cpuMs += ms + WORKER_RUN_MS;
   }
 }
 
@@ -662,22 +712,25 @@ async function settlePlan(o, mode, budget, plan) {
        checks the body's shared budget; a player door's is fresh); a halved window is another engine run, so a spent
        budget answers the refusal it would have escaped. Nothing is written; the next fire tries the instance again. */
     if (degraded > 0 && budgetSpent(budget)) return pending;
+    /* the worker filled while this settle read its hunt (another call's run): the tick's is deferred, tick.js frees its lease */
+    if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };
+    /* and a page's poll reads its hunt as it stands: its next poll, or the tick, saves it. A verb's own settle still runs (THE WHOLE WORKER'S CPU). */
+    if (o.poll === true && !degraded && workerFull(budget)) {
+      return { outcome: 'nothing', reason: 'cpu_worker', status: 200, body: { ok: true, settled: false, reason: 'cpu_worker', ...(await envOf()) } };
+    }
     let p = ahead && ahead.p;
     let thrown = null;
     try {
-      if (!p) p = await proposeHuntSettle(plan, toMs, degraded, budget.clock, null, budget.swingClock);
+      if (!p) p = await proposeHuntSettle(plan, toMs, degraded, budget.clock, null, budget.swingClock, runCutMs(budget), budget.worker);
     } catch (e) {
       thrown = e;
     } finally {
       /* EVERY ENGINE RUN IS CHARGED, a throwing one too (engine audit finding 2: a throw skipped the charge, so a poisoned
          party ran its engine once a member, uncharged, beside its body's other hunts under the edge's 2 s). */
       const ms = ahead ? 0 : p ? p.engineMs : engineMsOf(thrown);   // the look-ahead charged its own run
-      const ran = ahead ? 0 : 1;
+      if (!ahead) charge(budget, ms);
       ahead = null;
-      budget.spentMs += ms;
       ownMs += ms;
-      budget.runs += ran;
-      budget.maxRunMs = Math.max(budget.maxRunMs, ms);
     }
     if (!p) {
       /* THE ENGINE THREW: ask for less, like a refusal, so the part of the window before the fault commits (a death the
@@ -794,15 +847,16 @@ async function lookAnswer(o, k) {
 async function lookAhead(o, plan, budget, peers) {
   const saveAt = Math.min(plan.fromMs + HUNT_FLUSH_MS, plan.stopMs);
   if (plan.pending || plan.look || typeof plan.inst.world !== 'string' || !(plan.toMs === plan.endMs && plan.endMs < saveAt)) return null;
+  if (runCutMs(budget) < HUNT_RUN_CUT_MS) return null;   // its run is never cut, so it wants a worker with a whole run's room
   const notes = lookNotes(SAVE_NOW_EVENTS, plan.endMs);
   let p = null;
   try {
-    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock);
+    p = await proposeHuntSettle(plan, saveAt, 0, budget.clock, notes.onSwing, budget.swingClock, undefined, budget.worker);
   } catch (e) {
-    budget.spentMs += engineMsOf(e); budget.runs += 1;
+    charge(budget, engineMsOf(e));
     return null;   // the ordinary settle meets the throw at its own, shorter window
   }
-  budget.spentMs += p.engineMs; budget.runs += 1; budget.maxRunMs = Math.max(budget.maxRunMs, p.engineMs);
+  charge(budget, p.engineMs);
   /* a display fault, or something due that the notes did not date: not kept */
   if (!p.out.accrued || p.out.faults || (dueIn(p.out) !== null && !notes.due())) return null;
   const last = notes.steps[notes.steps.length - 1];
@@ -925,7 +979,7 @@ export async function readHuntSettle(o, mode, got = null) {
 
 /* (2) THE PROPOSAL: the engine over [fromMs, toMs) and every member's keyed
        share. Answers { out, commit } — `commit` is commitHuntSettle's input. */
-export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swingClock = perfNow) {
+export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swingClock = perfNow, cutMs = HUNT_RUN_CUT_MS, worker = null) {
   const { inst, members, where, fromMs } = plan;
   /* THE ENGINE, TIMED (lane/c-tick-span): accrueHunt is synchronous, so its wall is its CPU (GC included, which the
      edge's limit counts too). `clock` is the request budget's timer (engineBudget); absent, performance.now. */
@@ -939,7 +993,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
   /* THE INNER FLAME (1074-inner-flame-luck.sql): the note of the window's Remains, handed only when the server's read says the fire is lit */
   const flame = flameDropsOf(inst);
   /* a run that throws carries the time it ran (withEngineMs): settlePlan charges it like any other */
-  const out = timedEngine(tick, t0, () => accrueHunt({
+  const { out, engineMs } = timedEngine(tick, t0, worker, () => accrueHunt({
     instance: { id: String(inst.id), nextSwingAtMs: Number(inst.next_swing_at_ms), world: inst.world || null,
       worldSwing: Number(inst.world_swing) || 0 },
     window: { fromMs, toMs }, secret: String(inst.secret || ''),
@@ -955,9 +1009,8 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock, onSwing, swi
     /* PERSONAL LOOT (1076-personal-loot.sql): the instance's own rule, frozen by the server when its hunt began (hunt_instances.personal_loot
        through the read); each hero that took part in a kill rolls its own drops (src/core/hunt-rewards.js payPersonal). Never a client value */
     ...(inst.personal_loot === true ? { personalLoot: true } : {}),
-    ...(onSwing ? { onSwing } : { stopRun: () => swingClock() - s0 >= HUNT_RUN_CUT_MS }),
+    ...(onSwing ? { onSwing } : { stopRun: () => swingClock() - s0 >= cutMs }),
   }));
-  const engineMs = Math.max(0, tick() - t0);
   if (!out.accrued) return { out, commit: null, engineMs };
   const payload = [];
   for (const p of out.members) {

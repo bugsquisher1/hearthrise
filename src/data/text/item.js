@@ -18,10 +18,10 @@ export const ITEM_TEXT = Object.freeze({
   item_level: 'Item Level',
   temper: 'Temper',
   temper_of: '{rank} of {cap}',
-  temper_unseated: '{rank} of {cap} (needs a re-seat)',
+  temper_unseated: '{rank} / {cap}, inactive',
   imbued: 'Imbued',
   imbue_left: '{name} · {left} left',
-  piece_found_depth: '{ground}, depth {depth}',
+  piece_found_depth: '{ground}, Depth {depth}',
   piece_found_for: '{standing} for {hero}: {name}',
   /* the same find still under its seal (?ui=iron): its name is what opening it tells */
   piece_sealed_for: '{standing} Seal for {hero}',
@@ -81,8 +81,8 @@ export const ITEM_TEXT = Object.freeze({
 
   /* A tool, and who won't buy it. */
   tool_effect: '{skill} {speed} faster, {xp} more XP, {extra} extra yield',
-  own_use: 'Own use only, can\'t be sold',
-  kit_unlisted: 'Sells to the Shop only, not at the Weighhouse',
+  own_use: 'Cannot Be Sold',
+  kit_unlisted: 'Shop Only',
   qty_item: '{qty} {item}',
   sells_rares: 'Sells rare finds: {items}',
 
@@ -96,16 +96,18 @@ export const ITEM_TEXT = Object.freeze({
   cook_it: 'Cookable (requires {skill} {level})',
   plant_it: 'Plant it on the Farm',
   cache_open: 'Open in town: keep 1 of {count}',
-  train_open: 'Open in Training: {hours} h of 200% {skill} XP',
+  train_open: 'Open in Training: {hours}h of 200% {skill} XP',
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
   carry_asks: 'Used to carry Traits over',
+  bench_asks: 'Used to upgrade workstations',
   imbue_use: 'Imbues the {slot} slot in town. Lasts {hours} hours of hunting.',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',
   place_house: 'the House',
   place_tempering: 'Tempering',
+  place_bench: 'Workstations',
   sell_it: 'Sell it at the shop',
   keep_only: 'Shop won\'t buy it',
   ammo_rune: 'Used by spells',

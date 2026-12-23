@@ -9,7 +9,9 @@
 // Loaded with its own sheet (styles/iron-inventory.css) the first time the window opens under the switch (index.js), so no player without it
 // carries a byte. The parts it draws are the Inventory's own, patched by the same functions (doll.js, grid.js, key-ring.js, advanced.js,
 // slot-doors.js) through the same class hooks: only the frame round them, the tabs, the grid's cells and the foot are this file's.
+//   iron-menu.js   a stack's context menu
 //   iron-item.js   Item Details, the window beside this one: what is picked, whom it suits, every press it has (item-acts.js)
+//   iron-more.js   More, in the foot
 //   iron-sums.js   Combat and Hero          iron-kinds.js   the tabs' groups, and the junk a player still holds
 //   rare-slot.js   the first square         stand.js        the hero
 //   hunt-supplies.js  what a running hunt carries, over the Food and Gear tabs
@@ -25,16 +27,17 @@ import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
-import { BAG_SORTS } from '../../bag-model.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { patchNeed } from './pockets.js';
 import { upgradeLineHtml } from '../../widgets/upgrade-line.js';
-import { DOLL, slotLineHtml, weightsHtml, patchDoll, patchSlotLine, patchWeights, stackPieces } from './doll.js';
-import { huntPaneHtml, bulkHtml, bagToolsHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
-import { planCopyHtml } from './plan-copy.js';
+import { takeAskedSlot } from '../../company-chores.js';
+import { DOLL, slotLineHtml, patchDoll, patchSlotLine, stackPieces } from './doll.js';
+import { huntPaneHtml, bulkHtml, patchBagCells, patchGrid, patchTools, freeSpaces } from './grid.js';
+import { moreHtml, patchMore } from './iron-more.js';
+export { foldMore } from './iron-more.js';
 import { ringPaneHtml, patchRing } from './key-ring.js';
 import { advancedHtml, patchAdvanced } from './advanced.js';
 import { elsewhereHtml } from './elsewhere.js';
@@ -42,14 +45,16 @@ import { carryHtml, cacheLineHtml } from './slot-doors.js';
 import { selectedIds } from './selection.js';
 import { standHtml, patchStand } from './stand.js';
 import { sumsHtml, patchSums } from './iron-sums.js';
+import './iron-menu.js';
 import { itemHtml, patchItem, gemOf, pieceGem } from './iron-item.js';
 import { rareShown, subjectOf } from './item-facts.js';
-import { IRON_CATS, groupCounts, junkIds } from './iron-kinds.js';
+import { IRON_CATS, groupCounts } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
 import { huntSuppliesHtml, patchHuntSupplies, SUPPLY_ROWS } from './hunt-supplies.js';
 export { actStoreRow } from './store-row.js';
 export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
+import { settleAtStore } from './store-side.js';
 import { roomOver } from '../../iron-place.js';
 
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
@@ -65,14 +70,6 @@ export function ironHtml(g) {
   const slot = ([id, label]) => '<button type="button" class="hw-slot ik-sock is-eq is-empty" data-hs-act="slot" data-slot="' + id + '" draggable="false" aria-label="' + esc(label) + '">'
     + '<span class="hw-ico"></span><span class="ik-sil" data-sil="' + id + '"></span></button>';
   const tabs = IK.tabs(IRON_CATS.map(([id, l]) => IK.tab(l, { act: 'cat', n: 0, attrs: { 'data-cat': id } })).join(''), { cls: 'iv-tabs' });
-  const sort = '<label class="iv-line"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">'
-    + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label>';
-  /* what a player reaches for now and then: old junk's one sale (only while some is held), the other sorts, the bulk presses, the loot plans' run, the bag's worth, Advanced view */
-  const more = '<details class="hs-more iv-more"><summary class="hh-tool">' + t('bag.iv_more') + '</summary><div class="hs-more-in ik-panel">'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-junk" hidden>' + t('bag.iv_sell_junk') + '</button>' + sort
-    + '<button type="button" class="hh-tool iv-rules" data-hs-act="tab" data-tab="hunt" hidden>' + t('bag.iv_rules') + '</button>' + bagToolsHtml() + '<div class="iv-dispatch"><button type="button" class="hh-tool" data-hs-act="dispatch">' + tw('controls.dispatch_loot') + '</button>'
-    + '<p class="hw-why hw-dispatch-why" role="status" aria-live="polite"></p></div>' + planCopyHtml() + weightsHtml()
-    + '<small class="hw-value"></small><label class="hw-adv-toggle"><input type="checkbox" data-hs-act="advanced"> ' + tw('satchel.advanced_view') + '</label></div></details>';
   return '<div class="iv-body"><section class="iv-left">' + IK.sec(t('bag.iv_equipment'))
     + '<div class="iv-set"><div class="hw-doll" role="group" aria-label="' + t('satchel.worn') + '">' + standHtml() + DOLL.map(slot).join('') + '</div>'
     + '<div class="iv-col">' + sumsHtml() + upgradeLineHtml() + '</div></div></section>'
@@ -86,7 +83,7 @@ export function ironHtml(g) {
     + '<div class="iv-over iv-adv ik-panel">' + CLOSE('advanced-close') + advancedHtml() + '</div>'
     + '<div class="iv-says">' + IK.btn(t('early.cb_owed'), { act: 'cache-owed', primary: true, attrs: { hidden: true } }) + '<p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></div></section></div>'
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
-    + page('hunt', t('bag.iv_hunt_loot')) + page('ring', t('bag.ring_tab')) + more
+    + page('hunt', t('bag.iv_hunt_loot')) + page('ring', t('bag.ring_tab')) + moreHtml()
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
     + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + '</div>'
     + storeRowHtml() + carryHtml() + itemHtml();
@@ -144,7 +141,6 @@ function patchTabs(root, st, ctx, rare) {
      town is confusing") */
   const out = hunting(st);
   prop(root.querySelector('.hw-tab[data-tab="hunt"]'), 'hidden', !out);
-  prop(root.querySelector('.iv-rules'), 'hidden', out);
   patchRing(root, st, ctx.doc, ctx.glyphs);
   /* a page over the bag says which it is and leads back */
   const head = root.querySelector('.iv-page');
@@ -165,12 +161,8 @@ function patchFoot(root, st, ctx, overWords) {
   attr(purse, 'aria-label', st.gold === null ? null : t('town.purse', { gold: gold(st.gold) }));
   const q = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== q) prop(q, 'value', st.sc.query);
-  prop(root.querySelector('[data-hs-act="sort"]'), 'value', st.prefs.sort);
   attr(root.querySelector('[data-hs-act="sort-value"]'), 'aria-pressed', String(st.prefs.sort === 'value'));
-  prop(root.querySelector('[data-hs-act="advanced"]'), 'checked', st.prefs.advanced);
-  const junk = root.querySelector('[data-hs-act="sell-junk"]');
-  prop(junk, 'hidden', st.sc.tab !== 'bag' || !st.shop || !junkIds(st.items, st.rules).length);
-  prop(junk, 'disabled', st.sc.pending);
+  patchMore(root, st, hunting(st));
 }
 
 /** Paint everything from the server's sections. `overWords`: index.js overBagWords. */
@@ -182,8 +174,11 @@ export function patchIronBag(root, st, ctx, overWords) {
   if (held && (!root.contains(at) || at.disabled || !at.getClientRects().length || at.closest('.iv-item.is-under'))) root.focus({ preventScroll: true });
 }
 function paintBag(root, st, ctx, overWords) {
-  const { sc } = st, rare = rareShown(st);
+  const { sc } = st, asked = takeAskedSlot();
+  if (asked) Object.assign(sc, { tab: 'bag', slot: asked, piece: null, worn: null, cursor: null });   // Choose on the report: the slot's own pieces
+  const rare = rareShown(st);
   leavePage(st);
+  settleAtStore(st);
   /* Reroll pressed in Item Details goes with the item: the Inventory closed and opened again shows neither */
   if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
@@ -192,7 +187,6 @@ function paintBag(root, st, ctx, overWords) {
   patchDoll(root, st, ctx);
   patchStand(root, st.cs, ctx.doc);
   patchSums(root, st);
-  patchWeights(root, st);
   if (sc.tab === 'bag') patchCells(root, st, ctx, rare); else patchGrid(root, st, ctx);
   patchFoot(root, st, ctx, overWords);
   patchStoreRow(root, st, ctx);
@@ -216,15 +210,18 @@ function paintBag(root, st, ctx, overWords) {
     smaller hero (iron-inventory.css draws both from data-form). Measured, never a screen size; goes back up only with the room for it. */
 export function fitIronBag(root, repaint) {
   const frame = root.closest('.hs-win'), body = root.parentElement, view = root.ownerDocument.defaultView;
-  if (!frame || !body || !view || !frame.offsetHeight) return;
+  if (!frame || !body || !view || !frame.offsetHeight || FITTING.has(root)) return;
   const was = root.getAttribute('data-form') || 'full';
   const cap = parseFloat(frame.style.maxHeight) || parseFloat(view.getComputedStyle(frame).maxHeight) || Infinity;
   const need = frame.offsetHeight - body.clientHeight + tallOf(root) + (was === 'short' ? extraOf(root) : 0);
   const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';
   if (want === was && root.hasAttribute('data-form')) return;
   root.setAttribute('data-form', want);
-  if (want !== was) repaint();
+  if (want === was) return;
+  FITTING.add(root);   // the repaint fits again: it may never answer with the other form
+  try { repaint(); } finally { FITTING.delete(root); }
 }
+const FITTING = new WeakSet();
 /* the window's own content, without the Item Details window standing beside it */
 const tallOf = (root) => Math.max(root.clientHeight, ...[...root.children].filter((e) => !e.classList.contains('iv-item')).map((e) => e.offsetTop + e.offsetHeight));
 /* the room a placed window has over the action bar (../../iron-place.js roomOver); a docked one is capped by the shell */
@@ -232,21 +229,10 @@ function roomOverBar(frame, short) {
   const bar = frame.classList.contains('is-floating') && frame.ownerDocument.querySelector('[data-hs-widget="action-bar"]');
   return bar ? roomOver(frame.getBoundingClientRect().top, bar.getBoundingClientRect().top, short) : Infinity;
 }
-/* the px two more rows take, read off the sockets drawn (folded beside Storage: the bag's own, a gap of 2 art px on 22) */
+/* the px two more rows take, read off the frame every page stands in (iron-inventory.css .iv-view: its rows of 24 art px, less the last gap), never
+   off the bag's squares or the worn set: Key Ring and Loot Rules hide the squares and Storage folds the worn set away, so it read 0, each form
+   called for the other, and the game froze (town review T79) */
 function extraOf(root) {
-  const one = root.classList.contains('is-folded') && root.querySelector('.iv-cells .hw-pocket');
-  if (one) return (ROWS.full - ROWS.short) * one.offsetHeight * 24 / 22;
-  const s = root.querySelectorAll('.hw-doll > .hw-slot'), a = [...s].map((e) => e.offsetTop), rowsAt = [...new Set(a)].sort((x, y) => x - y);
-  return rowsAt.length > 1 ? (ROWS.full - ROWS.short) * (rowsAt[1] - rowsAt[0]) : 0;
-}
-
-/* MORE folds away on the next press outside it, on the junk sale, whose question shows under the bag, and on Loot Rules, whose page takes its place. One listener a window body. */
-const folding = new WeakSet();
-export function foldMore(root) {
-  if (folding.has(root)) return;
-  folding.add(root);
-  root.addEventListener('click', (e) => {
-    const more = root.querySelector('.iv-more[open]');
-    if (more && (!more.contains(e.target) || e.target.closest('[data-hs-act="sell-junk"], .iv-rules'))) more.open = false;
-  });
+  const rows = root.getAttribute('data-form') === 'short' ? ROWS.short : ROWS.full;
+  return (ROWS.full - ROWS.short) * root.querySelector('.iv-view').offsetHeight * 24 / (rows * 24 - 2);
 }

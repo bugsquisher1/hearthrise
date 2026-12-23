@@ -35,7 +35,7 @@ export const PREP_TEXT = Object.freeze({
   use_equipped_ask: 'Replace {name} with worn gear?',
   count_line: '{n} of {max} setups',
   /* While hunting (Tyler 2026-11-17, "Bar only, keep gear"): Use swaps the bar; New and Use equipped take the worn gear, in town. */
-  town_only: 'During a hunt, a setup only changes your action bar. Change gear in town.',
+  town_only: 'During a hunt, a setup only changes your Action Bar. Change gear in town.',
   /* A row's Use, off in a hunt: the setup fights with another weapon type (its ability list, the server's discipline). */
   needs_shield: 'This setup needs a sword and a shield. You can only equip it in town.',
   needs_sword: 'This setup needs a sword with no shield. You can only equip it in town.',
@@ -103,6 +103,7 @@ export const PREP_TEXT = Object.freeze({
   basic_weapon_destruction: 'Wand',
   basic_weapon_restoration: 'Staff',
   basic_none: 'Weapon type unknown',
+  basic_replaces: 'Replaces action bar and style',
 
   /* THE FOOTER. */
   save_and_use: 'Save and Use',
@@ -123,7 +124,7 @@ export const PREP_TEXT = Object.freeze({
   swapping: 'Swapping bar…',
   bar_swapped: 'Action Bar swapped. Your gear stays the same.',
   put_on: 'Setup equipped',
-  replaced: 'Saved equipped gear and Action Bar to {name}',
+  replaced: 'Saved equipped gear and Action Bar to {name}.',
   deleting: 'Deleting…',
   deleted: 'Deleted {name}',
   renaming: 'Renaming…',
@@ -144,7 +145,7 @@ export const PREP_TEXT = Object.freeze({
   carry_head: 'Carry into this hunt',
   /* what the hunt spends: only what a bar slot names (bar-assign.js; fast-forward playtest 2026-12-06: "carried first" read true over 400
      Cooked Shark no slot named, and the hunt bought store Lobster) */
-  carry_note: 'You only use what\'s on your action bar.',
+  carry_note: 'You only use what\'s on your Action Bar.',
   carry_none: 'Nothing to carry in',
   carry_line: '{have} in bag, {inHunt} in this hunt',
   carry_press: 'Carry {n}',
@@ -200,20 +201,15 @@ export const PREP_TEXT = Object.freeze({
   ready_short_bag_full: 'bag full',
   /* Before you go: an own hero the press sends whose bag is at the near-full line (src/shell/hunt-go.js beforeLines) */
   go_bag_of: '{name}’s bag: {used} of {cap} spaces',
-  ready_bar_later: 'Your action bar is checked when you pick a hunt.',
+  ready_bar_later: 'Your Action Bar is checked when you pick a hunt.',
   ready_stamina: 'Stamina: {left} left',
   ready_no_stamina: 'Stamina: none',
   ready_short_stamina: 'no stamina',
   /* the bar's store food heals less than the hero's ground is measured safe on (readiness.js, the one weak-food rule) */
   ready_short_food_weak: 'weak food',
   gold_only: 'Gold: {gold} gp',
-  gold_spend_now: 'Gold: {gold} gp. That lasts about {hours} h of this hunt, at {spend} gp an hour.',
-  gold_spend_last: 'Gold: {gold} gp. That lasts about {hours} h, at the {spend} gp an hour your last hunt cost.',
+  gold_spend_now: 'Gold: {gold} gp. That lasts about {hours}h of this hunt, at {spend} gp an hour.',
+  gold_spend_last: 'Gold: {gold} gp. That lasts about {hours}h, at the {spend} gp an hour your last hunt cost.',
   ready_word: 'ready',
   roles: 'Other ways to fight',
-  /* the new interface's tabs (?ui=iron, src/shell/windows/hunt-prep.js) */
-  tab_bar: 'Action Bar',
-  tab_tactics: 'Tactics',
-  tab_setups: 'Setups',
-  tab_setup: 'Setup',
 });

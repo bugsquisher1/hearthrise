@@ -10,7 +10,7 @@
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //
-// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js src/shell/windows/configure-action-door.js src/shell/item-flavour-door.js
+// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/styles/iron.css src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js src/shell/windows/configure-action-door.js src/shell/item-flavour-door.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real
 // presses, with one file of the window lost once. That the town loads none of it is tests/module-preload.mjs MP-7's and the site
@@ -48,6 +48,8 @@
 //   WD-PARTY   the Party window with party.js lost once, then the window; the town holds none of the windows and sheets that left it (2026-12-22)
 //   WD-WARM    the Inventory and Character come by themselves once the town stands (renderers.js warmWindows): no window opens, and the first open
 //              shows the bag with no loading line
+//   WD-IRON    under ?ui=iron: a first open stands at its full size while its code is held (the Shop: 600 px or more, its one line), then is the stall at once, its
+//              own body with it and no second loading line; and every other window comes behind the town with none opened by itself
 //   WD-JOIN    the join prompt, which opens itself, with its own file lost once: asked for again with nothing on screen; its sheets (summary.css,
 //              character.css) stand between windows.css and app.css, where play.html had them (lazy-sheet.js PLACED)
 //   WD-FLAVOUR the items' flavour lines (src/shell/item-flavour-door.js): the town asks for them by itself once it is up; a card drawn while
@@ -702,6 +704,33 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    if (runs('WD-IRON')) { // WD-IRON: the new interface's windows, one wait each and fetched behind the town
+      const want = ['windows/shop-iron.js', 'windows/party-iron.js', 'windows/house-iron.js', 'windows/farm-body.js', 'windows/talents/iron.js', 'windows/tower.js', 'windows/tally.js'], came = new Set();
+      let go = () => {}; const gate = new Promise((ok) => { go = ok; });
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: inTown, before: async (p) => {
+        await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+        await p.route('**/windows/shop.js*', async (r) => { await gate; return r.continue(); });
+        p.on('requestfinished', (r) => { for (const f of want) if (r.url().includes(f)) came.add(f); }); } });
+      if (!up) fails.push('HARNESS WD-IRON the screen did not mount');
+      else {
+        await page.evaluate(() => {
+          const seen = globalThis.__seen = [], look = () => {
+            const w = document.querySelector('[data-hs-win="shop"]'), b = w && w.querySelector(':scope > .hs-win-body');
+            if (b && getComputedStyle(w).visibility === 'visible') { const k = [b.querySelector(':scope > [data-hs-door]') ? 'line' : /Loading/.test(b.innerText) ? 'line again' : b.innerText.trim() ? 'stall' : 'empty', w.offsetHeight >= 600 ? 'whole' : w.offsetHeight].join(' '); if (seen.at(-1) !== k) seen.push(k); }
+            requestAnimationFrame(look); }; look(); });
+        await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', code: 'KeyV', bubbles: true })));
+        await page.waitForTimeout(900); go();
+        await page.waitForFunction(() => globalThis.__seen.length > 1, null, { timeout: 8000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        const seen = await page.evaluate(() => globalThis.__seen);
+        if (seen.join() !== 'line whole,stall whole') fails.push('WD-IRON the Shop\'s first open went through ' + JSON.stringify(seen));
+        for (const t0 = Date.now(); came.size < want.length && Date.now() - t0 < 25000;) await page.waitForTimeout(100);
+        if (came.size < want.length) fails.push('WD-IRON behind the town came only ' + JSON.stringify([...came]));
+        const own = await page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((w) => w.dataset.hsWin).filter((id) => !['shop', 'chat'].includes(id)));
+        if (own.length) fails.push('WD-IRON opened by itself: ' + own.join());
+      }
+      await ctx.close();
+    }
     if (runs('WD-JOIN')) { // WD-JOIN: a window that opens itself, its code lost once
       let asks = 0;
       const { ctx, page, up } = await open({ mutateEnv: (e) => { inTown(e); e.factions = Object.assign({}, FACTIONS, { can_join: true }); },
@@ -798,6 +827,9 @@ const MUTANTS = [
   ['WD-CONFIG a slot opened again keeps its last view', 'src/shell/windows/configure-action-door.js', 'if (body) body.resetConfigureView(cs);', 'void cs;'],
   ['WD-PARTY Party loads with the town', 'src/shell/renderers.js', "import { renderTraining } from './windows/training-door.js';", "import { renderTraining } from './windows/training-door.js';\nimport './windows/party.js';"],
   ['WD-WARM nothing comes behind the town', 'src/shell/renderers.js', 'for (const w of WARM) w.warm(refresh);', 'void refresh;'],
+  ['WD-IRON the rest wait for their press', 'src/shell/renderers.js', 'if (uiIron(host.document)) next();', 'void next;'],
+  ['WD-IRON a first open waits twice', 'src/shell/body-loader.js', 'await Promise.all(bodies.slice(before).map((b) => b.load()));', 'bodies.slice(before);'],
+  ['WD-IRON a window on its way is a small box', 'src/styles/iron.css', ' { height: 840px; }', ' { height: auto; }'],
   ['WD-JOIN a lost prompt is never asked for again', 'src/shell/window-door.js', 'again = setTimeout(heard, RETRY_MS); return;', 'return;'],
   ['WD-JOIN an open card\'s follow never takes over', 'src/shell/window-door.js', 'for (const f of mounts) f(); refresh(id);', 'refresh(id);'],
   ['WD-JOIN a placed sheet is linked last', 'src/shell/lazy-sheet.js', 'doc.head.insertBefore(link, placeOf(doc, name));', 'doc.head.appendChild(link);'],
@@ -806,7 +838,7 @@ const MUTANTS = [
   ['WD-FLAVOUR its door fetches a file that is not there', 'src/shell/item-flavour-door.js', "new URL('../data/item-descriptions.js'", "new URL('../data/item-description.js'"],
 ];
 /* a close forgets the tab twice (as it starts to slide out, and as it is dropped): the planted defect is in both */
-const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', '    tabWanted.delete(id);\n    if (rows.get(id).startsOpen)', '    if (rows.get(id).startsOpen)'] };
+const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', 'caretWanted, tabWanted, cameAlong]) m.delete(id);', 'caretWanted, cameAlong]) m.delete(id);'] };
 
 const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora, the Clan, the House, Settings, Report a problem, Friends, Inspect, the Outfit and Faction tabs, the Crier\'s bar and Configure action load on their first open, where their press said, and a lost file is asked for again; the items\' flavour lines come once the town is up',
   pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };

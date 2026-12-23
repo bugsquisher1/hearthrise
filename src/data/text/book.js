@@ -341,7 +341,7 @@ export const BOOK_TEXT = Object.freeze({
   tip_distance: 'How many tiles a hero stays away from the target. A hero on Chase closes in instead.',
   tip_target: 'Which creature a hero attacks first, such as the nearest or the strongest.',
   tip_roads: 'One point per Level from Level {level}, spent on The Roads.',
-  tip_temper: 'Strengthens one equipment slot. Each rank adds 1 Item Level and stays with the slot when the item changes.',
+  tip_temper: 'Adds ranks to an equipment slot, and each rank is +2 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
   tip_level: 'A hero’s overall strength. Raised by killing creatures. There is no maximum.',
   tip_defense: 'Lowers the chance to be hit. Trained by taking hits in armor.',
   tip_party: 'Up to {size} heroes hunting together.',

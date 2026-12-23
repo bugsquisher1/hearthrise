@@ -11,12 +11,13 @@
 //   HN-3  in a hunt the Food tab shows the food and drink the hero carries, each with the server's count, and Gear the ammunition; All shows the
 //         bag alone until a search names one; a hover opens the item's card, and a press asks the server nothing
 //   HN-5  Item Details with four such heroes: every name whole in the rows, in the full comparison's heads and on the presses, none past its pane
+//   HN-6  the Heroes list with four such heroes: every name whole beside its role, and the facts under it (hunting review H104, "Bartholomew As…")
 //   HN-4  in town, where the bag holds them, no such section shows
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
 // ci-run: node tests/hero-names-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/inventory/hunt-supplies.js src/shell/windows/inventory/actions.js src/styles/iron-inventory.css src/styles/hunts-iron.css src/styles/iron-character.css
+// mutant-anchors: src/shell/windows/characters-iron.js src/shell/windows/inventory/hunt-supplies.js src/shell/windows/inventory/actions.js src/styles/iron-inventory.css src/styles/hunts-iron.css src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -51,6 +52,18 @@ const carried = (page) => page.evaluate((w) => { const s = document.querySelecto
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = (o) => open(Object.assign({ before: iron, shippedFonts: true, residue: { coach: { read: ['talent_point'], taught: [] } } }, o));
+    /* the short set: at 1366 x 768 the window has room for the full one in a hunt too since the hunt's bar moves up (H22), so a lower screen asks for it */
+    if (runs('HN-1')) for (const [i, name] of NAMES.entries()) {
+      const at = name + ' over the short set at 1366 x 660', { ctx, page, up } = await start({ viewport: { width: 1366, height: 660 }, mutateEnv: env(name, false) });
+      if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, (w) => !!document.querySelector(w + '.iv[data-form="short"] .hw-stand-name'), IV, 6000))) fails.push('HN-1 CONTROL: the Inventory shows no short set: ' + at);
+      else {
+        await page.waitForTimeout(500);
+        const bag = await page.evaluate(NAME, [IV + '.hw-stand-name', IV + '.hw-doll > .hw-slot']);
+        if (!whole(bag, name)) fails.push('HN-1 the name is not whole: ' + at + ' ' + JSON.stringify(bag));
+        await shot(page, 'name-bag-short-' + i);
+      }
+      await ctx.close();
+    }
     if (runs('HN-1', 'HN-2')) await Promise.all(SIZES.map(async ([width, height]) => {
       for (const [i, name] of NAMES.entries()) for (const town of [true, false]) {
         const at = name + ' at ' + width + (town ? ' in town' : ' in a hunt');
@@ -99,6 +112,22 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }));
+    if (runs('HN-6')) await Promise.all(SIZES.map(async ([width, height]) => {
+      for (const name of NAMES) {
+        const at = name + ' at ' + width, W = '[data-hs-win="characters"] ', four = (e) => { env(name, true)(e); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); };
+        const { ctx, page, up } = await start({ viewport: { width, height }, shippedFonts: true, mutateEnv: four });
+        if (!up || !(await openWin(page, 'o', 'characters')) || !(await wait(page, (w) => document.querySelectorAll(w + '.hz-list .hz-role:not(:empty)').length === 4 && getComputedStyle(document.querySelector(w + '.hz')).visibility === 'visible', W, 6000))) { fails.push('HN-6 the Heroes window did not open for four heroes: ' + at); await ctx.close(); continue; }
+        await page.evaluate(() => document.fonts.ready);
+        await page.waitForTimeout(500);
+        const r = await page.$$eval(W + '.hz-list .hz-who', (l) => l.map((who) => [...who.children].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent + ' in ' + e.clientWidth + ' px').join()).filter(Boolean));
+        const said = await page.$$eval(W + '.hz-list .hz-name', (l) => l.map((e) => e.textContent));
+        await shot(page, 'heroes-' + width + '-' + NAMES.indexOf(name));
+        const under = await page.$$eval(W + '.hz-list .hz-line', (l) => l.filter((e) => e.querySelector('.hz-role').getBoundingClientRect().top > e.querySelector('.hz-name').getBoundingClientRect().bottom - 4).length);
+        if (under) fails.push('HN-6 a role stands under its name, not beside it: ' + at + ', ' + under + ' of 4');
+        if (r.length || said.some((x) => x !== name)) fails.push('HN-6 a row is cut: ' + at + ' ' + JSON.stringify(r.length ? r : said));
+        await ctx.close();
+      }
+    }));
     if (runs('HN-3', 'HN-4')) for (const [width, height] of SIZES) {
       const { ctx, page, s, errors, up } = await start({ viewport: { width, height }, mutateEnv: env('Ada', false) });
       if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, (w) => !!document.querySelector(w + '.iv-sup'), IV))) { fails.push('HN-3 the Inventory did not open at ' + width); await ctx.close(); continue; }
@@ -137,6 +166,7 @@ async function checks(overrides, shots, opts) {
 
 const SUP = 'src/shell/windows/inventory/hunt-supplies.js';
 const MUTANTS = [
+  ['HN-6 a long name keeps the wide type in the Heroes list', 'src/shell/windows/characters-iron.js', "'is-long', sum.name.length > LONG_NAME);", "'is-long', false);"],
   ['HN-1 the name over the hero is cut to one line', 'src/styles/iron-inventory.css', 'text-align: center; text-wrap: balance; overflow-wrap: anywhere;', 'text-align: center; white-space: nowrap; overflow: hidden;'],
   ['HN-1 a long name runs down over the short set', 'src/styles/iron-inventory.css', 'top: auto; bottom: 100%; left: auto; right: 0;', 'top: calc(-16 * var(--m-ap)); left: auto; right: 0;'],
   ['HN-2 Preparation cuts the name', 'src/styles/hunts-iron.css', 'text-wrap: balance; overflow-wrap: anywhere; }\n:root[data-ui="iron"] .is-iron .hp-who b.is-long', 'white-space: nowrap; overflow: hidden; }\n:root[data-ui="iron"] .is-iron .hp-who b.is-long'],

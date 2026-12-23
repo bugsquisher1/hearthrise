@@ -1,9 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/widgets/event-plate.js — THE LIVE EVENT PLATE: "+25% LEVEL XP ends Mon 6:00 AM", AT THE WORLD'S TOP LEFT.
+// src/shell/widgets/event-plate.js — THE LIVE EVENT PLATE: "+25% LEVEL XP ends in 2d 5h", AT THE WORLD'S TOP LEFT.
 //
 // The mocks' plate (.claude/coordination/mocks/2026-11-10/SPEC.md §2): the online count's quiet plate, one a live event, in town
 // and in a hunt. It shows only what src/shell/live-events-view.js plateLines reads from the server's `live_events` section: an
-// event on now (its chip and when it ends, the last hour counted down) or starting within a day (its name, quiet). No event, or
+// event on now (its chip and how long until it ends) or starting within a day (its name, quiet). No event, or
 // every switch off (the section is null): the WHOLE widget box goes, so it takes no room and never moves the camera. Its tooltip
 // is the event's own words. A press opens Hunts, on the ground whose boss Open Halls frees. Built once, patched in place on
 // every envelope and display tick.

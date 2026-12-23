@@ -27,6 +27,9 @@ export const WINDOWS_TEXT = Object.freeze({
   help_skills: 'Start a job or look through the trades.',
   help_configure: 'Pick what this slot does, then when it fires.',
   help_prep: 'Pick a setup and press Use before a hunt.',
+  help_loadouts: 'Select a loadout to edit it. Equip Loadout equips its gear and applies its Action Bar and combat rules.',
+  loadouts: 'Loadouts',
+  loadouts_line: 'Save, edit and switch loadouts',
   key_to: 'to',
   profile: 'Character Profile',
 });

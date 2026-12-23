@@ -24,7 +24,7 @@ import { askUp } from '../../armed-ask.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { slotTraits } from '../../../render/source-names.js';
-import { viewOf, setView, offersView, readRares, rereadAll, dropGesture } from './state.js';
+import { viewOf, setView, offersView, readRares, rereadAll, dropGesture, hearMine } from './state.js';
 import { RARES_KIND } from './rares.js';
 import { drawBook, drawClosed } from './iron-art.js';
 import { makeScales } from './iron-scales.js';
@@ -51,6 +51,13 @@ export function buildIron(root, ctx) {
     + '<div class="mk-foot"><span class="mk-purse"><img src="' + esc(new URL('assets/icons/gold.svg', ctx.doc.baseURI).href) + '" alt="" width="16" height="16"><b class="ik-gold"></b></span>' + IK.vdiv() + '<span class="mk-count">' + esc(t('market.mi_listings')) + ' <b></b></span><span class="mk-msg" role="status" aria-live="polite"></span>' + IK.btn(t('market.mi_post_wanted'), { act: 'mw-popen' }) + '</div>'
     + '<div class="mk-pop ik-panel" role="listbox" hidden></div></div>';
   VIEWS.set(root, { scales: makeScales(root.querySelector('.mk-scene'), t('market.mi_plate')), leaf: '', sheet: '', tools: '', book: '' });
+  /* Escape shuts the open list, and only that: the window stays (town review, Market 2). Heard before the page's own Escape, wherever the
+     focus is: the press that opened the list may have been redrawn since. */
+  const win = ctx.doc.defaultView, onKey = (e) => {
+    if (!root.isConnected) { win.removeEventListener('keydown', onKey, true); return; }
+    if (e.key === 'Escape' && !root.querySelector('.mk-pop').hidden && root.getClientRects().length) { e.preventDefault(); e.stopPropagation(); VIEWS.get(root).shut(); }
+  };
+  win.addEventListener('keydown', onKey, true);
   /* a press anywhere else shuts the open list */
   root.addEventListener('click', (e) => {
     const s = root.querySelector('.mk-pop');
@@ -115,9 +122,17 @@ function patchPop(v, leaf) {
   style(pop, 'left', Math.round(b.left - box.left) + 'px'); style(pop, 'top', Math.round(b.bottom - box.top + 4) + 'px');
 }
 
+/* what the counter says with nothing on it: a stack was just listed, or nothing here can be */
+function idleOf(root, leaf, sc) {
+  const list = leaf === 'stacks' || leaf === 'own' ? root.querySelector('[data-l="' + leaf + '"]') : null;
+  if (!list || !list.childElementCount || sc.pending) return '';
+  return !list.querySelector('[data-hs-act]') ? 'market.mi_no_goods_pick' : sc.sell.rest ? 'market.mi_pick_item' : '';
+}
+
 /** Paint the window. */
 export function patchIron(v0) {
   const v = Object.assign({}, v0), { root, sc, ctx, cs } = v, view = VIEWS.get(root);
+  hearMine(cs, sc);
   view.shut = () => { if (sc.iron.drop) { sc.iron.drop = null; ctx.refresh('market'); } };
   v.sheet = root.querySelector('.mk-sheet');
   v.scales = view.scales;
@@ -129,7 +144,7 @@ export function patchIron(v0) {
     const id = b.getAttribute('data-tab'), n = id === 'offers' ? (offers ? offers.forYouTotal : 0) : id === 'mine' ? up : 0, tag = b.querySelector('.ik-n');
     attr(b, 'aria-selected', String(id === sc.tab)); text(tag, n ? whole(n) : ''); prop(tag, 'hidden', !n);
   }
-  if (view.leaf !== leaf) { view.leaf = leaf; root.querySelector('.mk-leaves').innerHTML = LEAVES[leaf][0](); view.sheet = ''; v.sheet.innerHTML = ''; }
+  if (view.leaf !== leaf) { view.leaf = leaf; sc.sell.rest = false; root.querySelector('.mk-leaves').innerHTML = LEAVES[leaf][0](); view.sheet = ''; v.sheet.innerHTML = ''; }
   patchIndex(v, leaf);
   patchTools(v, leaf, view);
   LEAVES[leaf][1](v);
@@ -139,9 +154,10 @@ export function patchIron(v0) {
   if (!wide) {
     v.scales.lay(root.clientHeight < 760);
     const mode = leaf === 'goods' ? goodsMode(v) : leaf === 'rares' ? rareMode(sc) : leaf === 'stacks' || leaf === 'own' ? sellMode(v) : leaf === 'offers' ? offersMode(v) : '';
-    if (view.sheet !== mode) { view.sheet = mode; if (mode) v.sheet.innerHTML = SHEETS[mode][0](); }
+    const key = mode || idleOf(root, leaf, sc);
+    if (view.sheet !== key) { view.sheet = key; v.sheet.innerHTML = mode ? SHEETS[mode][0]() : key && '<p class="mk-idle">' + esc(t(key)) + '</p>'; }
     attr(v.sheet, 'data-mode', mode || null);
-    if (mode) SHEETS[mode][1](v); else { weigh(v, null); markup(v.sheet, leaf === 'stacks' && root.querySelector('[data-l="stacks"]').childElementCount ? '<p class="mk-idle">' + esc(t('market.mi_no_goods_pick')) + '</p>' : ''); }
+    if (mode) SHEETS[mode][1](v); else weigh(v, null);
   }
   patchPop(v, leaf);
   text(root.querySelector('.mk-purse > b'), purse === null ? '–' : gp(purse));

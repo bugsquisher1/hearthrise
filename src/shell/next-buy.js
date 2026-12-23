@@ -102,7 +102,8 @@ const inBag = (o, id) => (o.bag || []).some((r) => r && r.id === id && r.qty > 0
 const TIERS_BEHIND = 1;
 const tierAt = (lv) => MATERIAL_TIERS.reduce((top, m) => (m.level <= lv && m.tier > top ? m.tier : top), 1);
 const tierOf = (it) => (Number.isInteger(it.tier) ? it.tier : tierAt(Number(it.reqLv) || 1));
-const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierAt(level) - TIERS_BEHIND;
+/** Is `it` still of a hero's Level: no more than one tier behind it. The new Shop's arrow asks the same (shop-iron/shelves.js). */
+export const fitsLevel = (it, level) => !Number.isInteger(level) || tierOf(it) >= tierAt(level) - TIERS_BEHIND;
 
 /* A Shop piece Equip upgrades would put on: the plan over the shop's affordable gear as if it were in the bag. The full-game audit's A11 (Next
    buy sold Leather Gloves, medium, to a heavy hero at Level 9 and they stayed on to 85) is the plan's weight rule now: the pair still fills a

@@ -45,6 +45,8 @@
 // from its send until those re-reads are applied: the pressed control waits on it.
 // ════════════════════════════════════════════════════════════════════════
 import { partyMembershipOf, partyPeopleOf, bringOrder } from './party-sections.js';
+import { huntOf } from './hunt-sections.js';
+import { trainingOf } from '../data/training.js';
 import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
@@ -122,12 +124,39 @@ function plannedBeside(account, seats) {
   return all.filter((o) => !seats.includes(o) && slots.has(((companyPlanOf(o) || {}).joins || {}).slot));
 }
 
+const training = (o) => { const h = huntOf(o); return !!h && !h.ended && !!trainingOf(h.huntId); };
+
+/** Each of `heroes` training is sent home (its own Leave, once), then read again (`pause` between reads, at most `tries`) until none trains.
+ * @param {{pause?: () => Promise<any>, tries?: number}} [o] */
+export async function leaveTraining(heroes, o = {}) {
+  const yard = heroes.filter(training);
+  if (!yard.length) return { ok: true, none: true };
+  for (const h of yard) {
+    if (typeof h.leaveAt === 'function' && h.leaveAt() !== null) continue;
+    const r = typeof h.leaveHunt === 'function' ? await h.leaveHunt() : null;
+    if (!r || r.ok !== true) return { ok: false, error: (r && r.error) || 'refused' };
+  }
+  const pause = typeof o.pause === 'function' ? o.pause : () => new Promise((res) => setTimeout(res, 2000));
+  const tries = Number.isInteger(o.tries) && o.tries > 0 ? o.tries : 45;
+  for (let i = 0; yard.some(training); i++) {
+    if (i >= tries) return { ok: false, error: 'still_hunting' };
+    await pause();
+    await Promise.all(yard.map((h) => (typeof h.load === 'function' ? h.load() : null)));
+  }
+  return { ok: true };
+}
+
 /** The leader starts the party's hunt on `hunt`: every member with its own saved setup, or the server says who is not ready. */
 export async function startPartyHunt(account, cs, hunt) {
   if (!usable(account, cs) || !HUNT_ID.test(String(hunt))) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);
   const planned = plannedBeside(account, peers);
   return askVia(cs, 'hunt_party_start', async () => {
+    /* A SEAT TRAINING AFTER ITS JOB (job-then-train, town review T66): training is what a hero does while nothing else is asked of it,
+       so the party's Start ends it first. Each own training hero leaves the yard (a leave lands at the server's settle), and the Start
+       goes once the server says they are home. Another account's seat is never touched: the server names it, as for a hunt. */
+    const home = await leaveTraining(peers.concat(planned));
+    if (!home.ok) return { ok: false, error: home.error, seats: [] };
     for (const o of peers) await settleTownActivity(o);
     for (const o of planned) await settleTownActivity(o);
     return settled(cs, await account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), peers.concat(planned));

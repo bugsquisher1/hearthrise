@@ -2,7 +2,7 @@
 // src/shell/windows/inventory/iron-sums.js — THE NEW INVENTORY'S FACTS BESIDE THE HERO (?ui=iron): COMBAT AND HERO.
 //
 // Combat is what the worn set adds: the catalogue rows of the pieces the server says are worn, summed as the Advanced view sums them
-// (advanced.js). Hero is the server's Level and the mean item Level of the worn gear: a Rare's own (`il`), else its base's
+// (advanced.js). Hero is the server's Level and the worn set's Item Level, every slot by its weight: a Rare's own (`il`), else its base's
 // (src/core/hunt/danger.js itemLevelOf), with the slot's seated Temper ranks as the item card counts them (../item-tip.js). Ammo is a supply
 // and has none. Neutral numbers: green and red mean a comparison, and nothing is compared here (owner 2026-12-21 20:33Z).
 // Display only.
@@ -10,10 +10,12 @@
 import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { TEMPER_STEPS } from '../../../data/temper.js';
+import { GEAR_STEPS } from '../../../data/danger.js';
 import { itemLevelOf } from '../../../core/hunt/danger.js';
 import { temperStepsOf } from '../../../session/item-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
+import { shownLevel } from '../../iron-stats.js';
 import { text } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
@@ -30,13 +32,16 @@ export function sumsHtml() {
 /** What the worn set `eq` ({ slot: item id }) adds to one stat. Pure. */
 export const wornSum = (eq, key) => Object.values(eq || {}).reduce((s, id) => s + (ITEMS[id] && Number.isFinite(ITEMS[id][key]) ? ITEMS[id][key] : 0), 0);
 
-/** The worn gear's mean item Level, or null with nothing worn. `pieces` { slot: Rare }, `temper` { slot: { rank, seated, itemLevel } }. Pure. */
+/** The hero's Item Level as the fight counts it (src/core/hunt/danger.js gearPartPm): each slot by its weight (GEAR_STEPS.slotPm; a two-handed weapon carries the
+    shield's), an empty slot 0, so putting anything on never lowers it (gear check G6: a ring in an empty slot took 40 to 37). Never under 1; null with nothing
+    worn. `pieces` { slot: Rare }, `temper` { slot: { rank, seated, itemLevel } }. Pure. */
 export function wornItemLevel(eq, pieces = {}, temper = {}) {
-  const all = Object.entries(eq || {}).filter(([slot, id]) => slot !== 'ammo' && ITEMS[id]).map(([slot, id]) => {
+  const W = GEAR_STEPS.slotPm, all = Object.entries(eq || {}).filter(([slot, id]) => W[slot] && ITEMS[id]).map(([slot, id]) => {
     const p = pieces[slot], tp = temper[slot];
-    return (tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : p && Number.isInteger(p.il) ? p.il : itemLevelOf(ITEMS[id]) || 0) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+    const il = shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : p && Number.isInteger(p.il) ? p.il : itemLevelOf(ITEMS[id])) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+    return il * (slot === 'weapon' && ITEMS[id].twoHanded ? GEAR_STEPS.twoHand.reduce((n, k) => n + W[k], 0) : W[slot]);
   });
-  return all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : null;
+  return all.length ? Math.max(1, Math.round(all.reduce((a, b) => a + b, 0) / 1000)) : null;
 }
 
 /* a signed total with the true minus */

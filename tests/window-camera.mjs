@@ -90,13 +90,14 @@ import { at as planAt } from '../src/data/world/town/plan.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* WC-11: the cellar patrol's east corner (its path's second corner), a panel's width from the art's east edge */
 const CELLAR_EAST = CELLAR.path[1];
 /* WC-12: a new hero's first stand, and the Great Hearth's visible top (art px: its contact row less the art's measured height) */
 const HEARTH_STAND = STATION_BY_ID.hearth_square.stands[0];
-const HEARTH_ART = JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-hearth.json'), 'utf8')).sprites.great_hearth;
+const HEARTH_ART = openManifest(JSON.parse(await readFile(join(ROOT, 'assets/world/atlas-hearth.json'), 'utf8'))).sprites.great_hearth;
 const HEARTH_ROW = SHOWPIECES.find((r) => r.id === 'great_hearth');
 const HEARTH_TOP = (planAt(HEARTH_ROW.x, HEARTH_ROW.y)[1] + HEARTH_ART.footprint[1]) * 32 - 1 - HEARTH_ART.height;
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -184,6 +185,13 @@ async function press(page, sel, jitter = 0) {
   await page.mouse.up();
 }
 const settle = (page) => page.waitForTimeout(350);
+/* the windows' rects once they have stopped growing: a window's faces load with its first opening, and on a busy runner they landed after `settle` */
+async function atRest(page) {
+  let was = '', same = 0;
+  await page.waitForFunction(() => document.fonts.status === 'loaded' && Array.from(document.querySelectorAll('[data-hs-win]')).every((w) => w.querySelector('.hs-win-body *') && Array.from(w.querySelectorAll('img')).every((i) => i.complete)), null, { timeout: 8000 }).catch(() => null);
+  for (let i = 0; i < 40 && same < 6; i++) { const now = JSON.stringify(await rects(page)); same = now === was ? same + 1 : 0; was = now; await page.waitForTimeout(250); }
+  return JSON.parse(was);
+}
 
 /* WC-6: the action bar's rect, then Settings' every tab; the bar must not move. */
 const barRect = (page) => page.evaluate(() => { const b = document.querySelector('[data-hs-widget="action-bar"]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(','); });
@@ -585,7 +593,7 @@ async function checks(overrides, pages = null) {
       if (!up) fails.push('WC-1 the town did not mount');
       else {
         for (const k of ['e', 'r', 'g']) { await page.keyboard.press(k); await settle(page); }
-        const r0 = await rects(page);
+        const r0 = await atRest(page);
         if (Object.keys(r0).sort().join() !== 'house,shop,skills-trade') fails.push('WC-1 three docked windows did not open: ' + JSON.stringify(r0));
         else {
           const c0 = await camera(page), h0 = await hero(page);
@@ -623,7 +631,7 @@ async function checks(overrides, pages = null) {
           if (r1['shop']) fails.push('WC-1 a press on the Shop’s X did not close it: ' + JSON.stringify(r1));
           if (r1['house'] !== r0['house'] || r1['skills-trade'] !== r0['skills-trade']) fails.push('WC-1 closing one window moved the others: ' + JSON.stringify(r1) + ' vs ' + JSON.stringify(r0));
           await page.keyboard.press('r'); await settle(page);
-          const r2 = await rects(page);
+          const r2 = await atRest(page);
           if (r2['shop'] !== r0['shop']) fails.push('WC-1 a reopened window did not come back to its rect: ' + r2['shop'] + ' vs ' + r0['shop']);
           /* WC-5 (Tyler, v0.2.6): the centred Configure action modal floats over the World: with three
              windows docked, opening it and closing it close no window and leave the camera and hero alone. */
@@ -810,9 +818,12 @@ async function townZoom(browser, base) {
     await page.waitForTimeout(150);
     const mark = await page.evaluate(() => window.__world.stats().walk.mark);
     if (!mark || mark.x !== at[0] || mark.y !== at[1]) fails.push('WC-8 [' + tag + '] a press on tile ' + at + ' walked to ' + JSON.stringify(mark));
-    const q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), PEER_AT);
+    /* the view follows the hero to that tile: the peer is pressed once it stands still, since a busy runner's press lands where the peer was */
+    await page.waitForFunction(() => !window.__world.stats().walk.mark, null, { timeout: 8000 }).catch(() => {});
+    let q = null;
+    for (let i = 0, was = ''; i < 30; i++, was = JSON.stringify(q)) { q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), PEER_AT); if (JSON.stringify(q) === was) break; await page.waitForTimeout(100); }
     await page.mouse.click(q.x, q.y, { button: 'right' });
-    await page.waitForTimeout(200);
+    await page.waitForFunction(() => !!document.querySelector('.hw-menu.is-on'), null, { timeout: 3000 }).catch(() => {});
     const menu = await page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m ? m.querySelector('.hw-menu-title').textContent : null; });
     if (menu !== PEER) fails.push('WC-8 [' + tag + '] a right-click on the peer opened ' + JSON.stringify(menu));
     await page.keyboard.press('Escape');
@@ -1053,7 +1064,7 @@ const MUTANTS = [
   ['under the switch the Analyzer lies over the zoom line again (WC-8, 2026-12-22)', 'src/shell/hud-room.js', 'barsAtHome().concat(holdFolds(rel), dockFloor(rel))', 'barsAtHome().concat(holdFolds(rel))'],
   ['under the switch the control floats in the World again (WC-8, 2026-12-22)', 'src/styles/iron-hud.css', ':root[data-ui="iron"] #panel-world .world-zoom { position: fixed;', ':root[data-ui="iron"] #panel-world .world-zoom-x { position: fixed;'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
-  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
+  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'const viewed = h?.hero.unit ??', 'const viewed = p?.leader ??'],
   ['a phone\'s hunt camera leaves the fight under its panels (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: null,'],
   ['a desktop\'s hunt camera drops the hero for a far pull (WC-13)', 'src/world/render/canvas-backend.js', 'foes: hunt && phoneMq() ? state.foes : null,', 'foes: hunt ? state.foes : null,'],
   ['a phone\'s hero leaves the screen for its fight (WC-13)', 'src/world/core/camera.js', '  return w0 > h1 ? h1 : h0;', '  return w0 > h1 ? w0 : w1;'],

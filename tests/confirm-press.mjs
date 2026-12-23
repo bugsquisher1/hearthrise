@@ -21,7 +21,7 @@
 //   CP-LEAVE  F4: closed and opened again (at once, inside the slide-out, too) the Shop's stamina and Bless all, its sale, the bag's sale and its
 //             two-handed Equip, and Hunt again read as if never asked, and one press sends nothing; a Shop tab left ends them too
 //   CP-MOVED  F4: a question whose price or target moved is taken back: the stamina block's, the sale's, the house step's; nothing is sent
-//   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Sure?
+//   CP-WORDS  F4: free is said as free; a two-handed Equip that has asked reads Confirm
 //   CP-AGE    QA pass 11 F4: every question stands one age (armed-ask.js ASK_STANDS_MS), then its button reads its first words and its press asks again; one in flight
 //             does not age, a new question starts again
 //   CP-BLESS  QA pass 11 F4: the end card's Bless asks before gold, by its own button and line
@@ -70,7 +70,7 @@ const homeFrom = (ground) => (e) => {
 const HELD_BY = Object.freeze({
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
   'src/shell/windows/character/faction.js': 'src/shell/windows/character/state.js', 'src/shell/windows/company-pane.js': 'src/shell/windows/hunts.js',
-  'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
+  'src/shell/windows/hunt-prep/setups.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/hunt-prep/loadouts.js': 'src/shell/windows/hunt-prep.js', 'src/shell/windows/market/browse.js': 'src/shell/windows/market/state.js',
   /* the Weighhouse under ?ui=iron: its Buy asks on the same scratch */
   'src/shell/windows/market/iron-browse.js': 'src/shell/windows/market/state.js',
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
@@ -86,6 +86,10 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/town-iron/frame.js': ['src/shell/windows/farm-body.js', 'src/shell/windows/house.js', 'src/shell/windows/havora/index.js', 'src/shell/windows/havora/works.js'],
   /* the new interface's Party and Clan: one drawing of the question in the foot, held on each window's own scratch */
   'src/shell/windows/social-iron/parts.js': ['src/shell/windows/party.js', 'src/shell/windows/clan.js'],
+  /* the workbench's next tier and the new Shop's purchase over the player's own line ask on their windows' scratches (work.js benchAsk, shop.js ask) */
+  'src/shell/windows/work-bench.js': 'src/shell/windows/work.js', 'src/shell/windows/shop-iron.js': 'src/shell/windows/shop.js',
+  /* the new interface's Burning Tower: Leave Climb asks on the window's own scratch */
+  'src/shell/windows/tower-iron/parts.js': 'src/shell/windows/tower.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   /* the new interface's Factions tab asks on the same scratch (sc.fxAsk, faction.js actFaction) */
   'src/shell/windows/character/iron-faction.js': 'src/shell/windows/character/state.js',
@@ -127,7 +131,7 @@ async function ages(src) {
   const A = await import('data:text/javascript;base64,' + Buffer.from(src + '\n// ' + Math.random()).toString('base64'));
   const S = A.ASK_STANDS_MS, sc = A.holdAsks('w', { msg: '', ask: null }, { ask: null });
   if (S !== 30000) out.push('CP-AGE a question stands ' + S + ' ms');
-  A.armAsk(sc, 'k', 'Sure?');
+  A.armAsk(sc, 'k', 'Confirm');
   sc.ask = 'buy';
   A.ageAsks(1000);
   if (A.ageAsks(1000 + S - 1) || !A.askStands(sc, 'k') || sc.ask !== 'buy') out.push('CP-AGE a question ended under its age');
@@ -136,6 +140,12 @@ async function ages(src) {
   if (A.ageAsks(5000 + 3 * S) || sc.ask !== 'buy') out.push('CP-AGE a question in flight aged out');
   sc.pending = false; sc.ask = 'buy at another price'; A.ageAsks(5000 + 3 * S); A.ageAsks(5000 + 4 * S - 1);
   if (sc.ask !== 'buy at another price') out.push('CP-AGE a new question took the old one\'s age');
+  /* what a window is open on is no question (Item Details' Rare, H113): it stands past the age and ends with the window */
+  const on = A.holdAsks('o', { msg: '', ask: 'sell', piece: 'rare' }, { ask: null }, { piece: null });
+  A.ageAsks(1000); A.ageAsks(1000 + S);
+  if (on.piece !== 'rare' || on.ask !== null) out.push('CP-AGE a Rare being read ages out with its question: ' + JSON.stringify(on));
+  A.leaveAsks('o');
+  if (on.piece !== null) out.push('CP-AGE what a window was open on outlives it');
   return out;
 }
 
@@ -180,7 +190,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, S + '[data-hs-act="again"]', 'CP-TWICE', { dbl: true, ms: 700 });
         if (entered()) fails.push('CP-TWICE a double-click on Hunt again walked the hero in');
         const asked = await said();
-        if (!/^Enter anyway \| \d+ Levels under this ground\. .*Press again to go\.$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
+        if (!/^Enter Anyway \| \d+ Levels under this ground\. .*Press again to go\.$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
         await shot(page, 'again-asked');
         /* CP-LEAVE: closed and opened, at once and after the slide-out */
         for (const ms of [30, 500]) {
@@ -200,8 +210,8 @@ async function checks(overrides, shots, opts = {}) {
         else {
           await press(page, B, 'CP-BLESS', { ms: 400 });
           const q = await says(page, B, S + '.hh-intent-msg');
-          if (blessed() || !/^Sure\? \| Bless for 385 gp\? A death uses it up\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
-          if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt again\'s');
+          if (blessed() || !/^Confirm \| Bless for 385 gp\? A death uses it up\.$/.test(q)) fails.push('CP-BLESS the end card\'s first Bless sent ' + blessed() + ' and reads ' + JSON.stringify(q));
+          if ((await says(page, S + '[data-hs-act="again"]', S + '.hh-intent-msg')).startsWith('Enter Anyway')) fails.push('CP-BLESS the Blessing\'s question reads as Hunt again\'s');
           await apart(page);
           await press(page, B, 'CP-BLESS', { ms: 500 });
           if (!blessed()) fails.push('CP-BLESS the answer to Bless sent nothing');
@@ -214,12 +224,12 @@ async function checks(overrides, shots, opts = {}) {
           const enter = () => says(page, H + '.hw-hunt-enter', H + '.hh-intent-msg'), plan = () => says(page, H + '[data-hs-act="plan-here"]', H + '.hh-intent-msg');
           await press(page, H + '.hw-hunt-enter', 'CP-TWICE', { dbl: true, ms: 700 });
           if (entered() !== before) fails.push('CP-TWICE a double-click on Enter walked the hero in');
-          if (!/^Enter anyway \| /.test(await enter())) fails.push('CP-GO Enter over a ground above the hero reads ' + JSON.stringify(await enter()));
+          if (!/^Enter Anyway \| /.test(await enter())) fails.push('CP-GO Enter over a ground above the hero reads ' + JSON.stringify(await enter()));
           await apart(page);
           /* (the plan's press shows on a ground the hero did not hunt last) */
           await press(page, H + '.hw-hunt[data-hunt="' + PLAN + '"] .hw-hunt-name', 'CP-GO');
           await press(page, H + '[data-hs-act="plan-here"]', 'CP-GO');
-          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set anyway | Press Set anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
+          if (sent(s, 'hr_hero_plan_set').length || await plan() !== 'Set Anyway | Press Set Anyway to plan it' || !/^Enter \|/.test(await enter())) fails.push('CP-GO Set as next hunt over a ground above the hero reads ' + JSON.stringify([await plan(), await enter()]) + ', and sent ' + sent(s, 'hr_hero_plan_set').length);
           await apart(page);
           await press(page, H + '.hw-hunt-enter', 'CP-GO', { ms: 500 });
           if (entered() !== before) fails.push('CP-GO Enter answered the plan\'s question');
@@ -241,7 +251,7 @@ async function checks(overrides, shots, opts = {}) {
           await apart(page);
           await press(page, H + '.hw-hunt-enter', 'CP-AGE', { ms: 500 });
           await older(page, 20000);
-          if (!/^Enter anyway \| /.test(await enter())) fails.push('CP-AGE CONTROL: Enter 20 s after it asked reads ' + JSON.stringify(await enter()));
+          if (!/^Enter Anyway \| /.test(await enter())) fails.push('CP-AGE CONTROL: Enter 20 s after it asked reads ' + JSON.stringify(await enter()));
           await older(page, 11000);
           if (await enter() !== 'Enter | ') fails.push('CP-AGE Enter 31 s after it asked reads ' + JSON.stringify(await enter()));
           await press(page, H + '.hw-hunt-enter', 'CP-AGE', { ms: 500 });
@@ -394,7 +404,7 @@ async function checks(overrides, shots, opts = {}) {
         if (!/^Equip \|/.test(await prim())) fails.push('CP-WORDS CONTROL: the bow reads ' + JSON.stringify(await prim()));
         await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-TWICE', { dbl: true, ms: 500 });
         if (equips()) fails.push('CP-TWICE a double-click on Equip took the shield off');
-        if (!/^Sure\? \| This unequips .*Press Sure\? to equip\.$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
+        if (!/^Confirm \| This unequips .*Press Confirm to equip\.$/.test(await prim())) fails.push('CP-WORDS a two-handed Equip that has asked reads ' + JSON.stringify(await prim()));
         for (const ms of [30, 500]) {
           await reopen(page, 'inventory', 'b', ms);
           await page.waitForTimeout(150);
@@ -413,7 +423,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, I + '.hw-pick [data-hs-act="primary"]', 'CP-AGE', { ms: 400 });
         const sure = await prim();
         await older(page, 31000);
-        if (!/^Sure\?/.test(sure) || !/^Equip \|/.test(await prim())) fails.push('CP-AGE the bag\'s Equip asked ' + JSON.stringify(sure) + ' and 31 s later reads ' + JSON.stringify(await prim()));
+        if (!/^Confirm/.test(sure) || !/^Equip \|/.test(await prim())) fails.push('CP-AGE the bag\'s Equip asked ' + JSON.stringify(sure) + ' and 31 s later reads ' + JSON.stringify(await prim()));
         await openWin(page, 'r', 'shop');
         await press(page, SHOP + '.hw-tab[data-tab="services"]', 'CP-AGE');
         await press(page, SHOP + '[data-hs-act="bless-all"]', 'CP-AGE');
@@ -476,7 +486,7 @@ async function checks(overrides, shots, opts = {}) {
         const asks = async (what, btn, line, gp, word) => {
           const was = await says2(btn, line), before = paid();
           if (!(await press(page, btn, 'CP-GOLD', { dbl: true, ms: 700 }))) return;
-          const now = await says2(btn, line), want = 'Sure? | Pay ' + gp.toLocaleString('en-US') + ' gp? You\'ll have ' + (127449 - gp).toLocaleString('en-US') + ' left.';
+          const now = await says2(btn, line), want = 'Confirm | Pay ' + gp.toLocaleString('en-US') + ' gp? You\'ll have ' + (127449 - gp).toLocaleString('en-US') + ' left.';
           if (paid() !== before || now !== want) { fails.push('CP-GOLD ' + what + ' (' + word + ') reads ' + JSON.stringify(was) + ', then sent ' + (paid() - before) + ' on a double-click and reads ' + JSON.stringify(now) + ', want ' + JSON.stringify(want)); return; }
           await apart(page);
           await press(page, btn, 'CP-GOLD', { ms: 500 });
@@ -488,7 +498,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, '[data-hs-open="clan"]', 'CP-GOLD');
         if (!(await wait(page, (q) => { const b = document.querySelector(q); return b && !b.disabled; }, K + '[data-hs-act="found"]'))) fails.push('CP-GOLD CONTROL: the clan quotes no price');
         else {
-          /* QA pass 15 B: the name is checked BEFORE the price: its shape, then whether a clan has it, each said with no "Sure?" and nothing sent */
+          /* QA pass 15 B: the name is checked BEFORE the price: its shape, then whether a clan has it, each said with no "Confirm" and nothing sent */
           const FOUND = K + '[data-hs-act="found"]';
           for (const [nm, tg, want] of [['X', 'WRD', 'Name must be 3 to 24 letters or digits'], ['Old Guard', 'WRD', 'Clan name taken'], ['The Wardens', 'W', 'Tag must be 2 to 4 letters or digits'],
             ['Game Master', 'GM', 'That name is reserved. Pick another.']]) {
@@ -523,7 +533,7 @@ async function checks(overrides, shots, opts = {}) {
           else {
             await press(page, HAND, 'CP-GOLD', { dbl: true, ms: 700 });
             const asked = await says2(HAND, K + '.hcl-msg');
-            if (ranks() !== 0 || asked !== 'Sure? | Transfer leadership to Kell? The current leader becomes an Officer.') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
+            if (ranks() !== 0 || asked !== 'Confirm | Transfer leadership to Kell? The current leader becomes an Officer.') fails.push('CP-GOLD Make leader sent ' + ranks() + ' on a double-click and reads ' + JSON.stringify(asked) + ' (QA 15 B: one click gave the clan away)');
             await apart(page);
             await press(page, HAND, 'CP-GOLD', { ms: 600 });
             const sent = s.calls.filter((c) => c.name === 'hr_clan_rank');
@@ -534,7 +544,7 @@ async function checks(overrides, shots, opts = {}) {
               await apart(page);
               await press(page, B, 'CP-GOLD', { dbl: true, ms: 700 });
               const q = await says2(B, K + '.hcl-msg');
-              if (s.calls.filter((c) => c.name === rpc).length !== n0 || q !== 'Sure? | ' + ask) fails.push('CP-GOLD the clan\'s ' + act + ' on Kell sent ' + (s.calls.filter((c) => c.name === rpc).length - n0) + ' on a double-click and reads ' + JSON.stringify(q) + ' (QA 16: Remove went on one press)');
+              if (s.calls.filter((c) => c.name === rpc).length !== n0 || q !== 'Confirm | ' + ask) fails.push('CP-GOLD the clan\'s ' + act + ' on Kell sent ' + (s.calls.filter((c) => c.name === rpc).length - n0) + ' on a double-click and reads ' + JSON.stringify(q) + ' (QA 16: Remove went on one press)');
               await apart(page);
               await press(page, B, 'CP-GOLD', { ms: 600 });
               if (s.calls.filter((c) => c.name === rpc).length !== n0 + 1) fails.push('CP-GOLD the answer to the clan\'s ' + act + ' sent ' + (s.calls.filter((c) => c.name === rpc).length - n0));
@@ -552,7 +562,7 @@ async function checks(overrides, shots, opts = {}) {
             await apart(page);
             await press(page, CLAIM, 'CP-GOLD', { dbl: true, ms: 700 });
             const q = await says2(CLAIM, K + '.hcl-msg');
-            if (claims() !== 0 || q !== 'Sure? | Claim leadership of The Wardens? The current leader, Kell, becomes an Officer.') fails.push('CP-GOLD Claim Leadership sent ' + claims() + ' on a double-click and reads ' + JSON.stringify(q));
+            if (claims() !== 0 || q !== 'Confirm | Claim leadership of The Wardens? The current leader, Kell, becomes an Officer.') fails.push('CP-GOLD Claim Leadership sent ' + claims() + ' on a double-click and reads ' + JSON.stringify(q));
             await shot(page, 'clan-claim');
             await apart(page);
             await press(page, CLAIM, 'CP-GOLD', { ms: 900 });
@@ -746,11 +756,11 @@ async function checks(overrides, shots, opts = {}) {
           const floor = HUNT_INDEX[FAR].band[0];
           if (JSON.stringify(got.lines) !== JSON.stringify(['Bevis’s hunt has ended.'])) fails.push('CP-AWAY the alerts read ' + JSON.stringify(got.lines) + ': the ended line alone, the away line is the card\'s');
           if (got.beside) fails.push('CP-AWAY ' + got.beside + ' line(s) stand beside the away card');
-          if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press again to go\.$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
+          if (got.alert[0] !== 'Enter Anyway' || !/Levels under .*Press again to go\.$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
           if (JSON.stringify(got.alertSent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to Start again sent ' + JSON.stringify(got.alertSent));
-          if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press again to go\.$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
+          if (got.away[0] !== 'again' || got.away[1] !== 'Enter Anyway' || !/Levels under .*Press again to go\.$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
           if (JSON.stringify(got.awaySent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to the return card\'s Hunt again sent ' + JSON.stringify(got.awaySent));
-          if (got.carry[0] !== 'Enter anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
+          if (got.carry[0] !== 'Enter Anyway' || !new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.carry[1]) || got.carry[2].includes('hr_carry_on')) fails.push('CP-AWAY Carry on over a ground above a hero: ' + JSON.stringify(got.carry));
           if (!got.carrySent.includes('hr_carry_on')) fails.push('CP-AWAY the answer to Carry on sent ' + JSON.stringify(got.carrySent));
           if (!new RegExp('Under Level ' + floor + '.*: Bevis \\(6\\)\\. Press again to go\\.$').test(got.regear[0]) || got.regear[1].length) fails.push('CP-AWAY Equip upgrades and go back in: ' + JSON.stringify(got.regear));
           if (JSON.stringify(got.bless) !== JSON.stringify(['Bless 2 heroes? Cost: Free. Each death uses up one Blessing.', 'Bless 2 heroes? Next Blessing: Free. Each death uses up one Blessing.', 'Bless 2 heroes? Cost: 40 gp. Each death uses up one Blessing.'])) fails.push('CP-WORDS Bless all asks ' + JSON.stringify(got.bless));
@@ -833,7 +843,7 @@ async function checks(overrides, shots, opts = {}) {
             else { act(ctx, warn, paint, () => Promise.resolve({}), null); await settle(); }
             const note = host.querySelector('.hw-call-warn.is-on .hw-room-note-die');
             out.note = note ? note.textContent.split('\n') : null;
-            out.ends = note ? / falls back\n?$|Ends when the party falls back/.test(host.querySelector('.hw-call-warn.is-on').textContent) : null;
+            out.ends = note ? / retreats\n?$|Ends when the party retreats/.test(host.querySelector('.hw-call-warn.is-on').textContent) : null;
             out.sent = calls.filter((c) => c[0] !== 'hr_boss_call_view' && c[1].p_hunt !== null).map((c) => [c[0], c[1].p_hunt, c[1].p_risk || null]);
             act(ctx, no, paint, () => Promise.resolve({}), null);
             /* Not yet: what was told is taken back once the confirm has been over a moment (1115-far-pick-taken-back.sql) */
@@ -856,7 +866,7 @@ async function checks(overrides, shots, opts = {}) {
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };
-          const careful = ['Fall Back: Below 45% Health (Tank 31%)'], steady = ['Fall Back: Below 25% Health (Tank 17%)'];
+          const careful = ['Retreat: Below 45% Health (Tank 31%)'], steady = ['Retreat: Below 25% Health (Tank 17%)'];
           says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
           says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
           says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);
@@ -891,7 +901,7 @@ async function checks(overrides, shots, opts = {}) {
 
 const MUTANTS = [
   ['CP-GO Hunt again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
-  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
+  ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],
@@ -903,7 +913,7 @@ const MUTANTS = [
   ['CP-TWICE a double-click answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!e.repeat) first ='],
   ['CP-TWICE a held key answers', 'src/shell/press-ack.js', 'if (!(e.detail > 1) && !e.repeat) first =', 'if (!(e.detail > 1)) first ='],
   ['CP-GO the first press goes', 'src/shell/armed-ask.js', '  armAsk(sc, ask.key, ask.words, at);\n  return true;', '  armAsk(sc, ask.key, ask.words, at);\n  return false;'],
-  ['CP-LEAVE a close keeps the ask', 'src/shell/shell.js', 'offAsks = followAsks(wm);', 'offAsks = () => {};'],
+  ['CP-LEAVE a close keeps the ask', 'src/shell/shell.js', 'offAsks = followAsks(wm, () => uiIron(doc));', 'offAsks = () => {};'],
   ['CP-LEAVE the spoken ask outlives its window', 'src/shell/armed-ask.js', '    dropAsk(sc);\n    Object.assign(sc, rest);', '    Object.assign(sc, rest);'],
   ['CP-LEAVE the drawn ask outlives its window', 'src/shell/armed-ask.js', '    dropAsk(sc);\n    Object.assign(sc, rest);', '    dropAsk(sc);'],
   ['CP-LEAVE a Shop tab keeps the ask', 'src/shell/windows/shop.js', "sc.tab = el.getAttribute('data-tab'); leaveAsks('shop');", "sc.tab = el.getAttribute('data-tab'); sc.confirm = null;"],
@@ -913,11 +923,12 @@ const MUTANTS = [
   ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.sure' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
   ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],
   ['CP-FACE the colors are never drawn', 'src/shell/hero-face.js', 'dyes: dyesOf(colors, doc), masks, crop', 'dyes: [], masks, crop'],
+  ['CP-AGE what a window is open on ages out', 'src/shell/armed-ask.js', '  if (open) OPEN.set(sc, open);', '  if (open) Object.assign(rest, open);'],
   ['CP-AGE a question never ages', 'src/shell/shell.js', "    ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched\n", ''],
   ['CP-AGE a spoken question never ages', 'src/shell/armed-ask.js', 'else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }', ''],
   ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
   ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
-  ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (key && !askStands(sc, key)) { armAsk(', 'if (false) { armAsk('],
+  ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(', 'if (false) { armAsk('],
   ['CP-BLESS its question reads as Hunt again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) ?', 'askUp(sc) ?'],
   ['CP-ROOM the call says no death before its press', 'src/shell/windows/boss-call-pane.js', "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: true, off: v.pending });"],
   ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "r.lines.join('\\n')", "''"],

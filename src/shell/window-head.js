@@ -24,6 +24,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 import { attr, text, cls } from '../render/paint.js';
 import { keyLabel, glyphSvg } from './launcher.js';
+import { keyOf } from './key-map.js';
 import { keylessOn } from './key-words.js';
 import { wordsOf } from '../data/glossary.js';
 import { glossListHtml, pressGloss } from '../render/gloss.js';
@@ -40,7 +41,7 @@ const ZONE_RANK = Object.freeze({ confirm: 0, body: 1, coach: 2 });
 /** A window's help line: its row's sentence, then "H opens this window." when there is a key to press. Pure. */
 export function helpLine(row, touch) {
   if (!row || !row.help) return '';
-  const key = row.key && !row.noShortcut && !touch ? ' ' + t('windows.key_line', { key: keyLabel(row.key) }) : '';
+  const key = row.key && !row.noShortcut && !touch ? ' ' + t('windows.key_line', { key: keyLabel(keyOf(row)) }) : '';
   return t(row.help) + key;
 }
 
@@ -54,7 +55,18 @@ export function keysHtml(row, touch) {
 
 /** A window's band on this screen: no key in its help line on a touch screen or the phone layout (key-words.js; QA pass 14). */
 /* under ?ui=iron every frame also carries the kit's corner fire (src/render/iron-kit.js; iron.css IRON · kit); the switch off draws today's band only */
-export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx)) + (uiIron(ctx.doc) ? IK.fire() : '');
+export const headFor = (ctx, row) => (uiIron(ctx.doc) ? headHtml(row.ironHelp ? { ...row, help: row.ironHelp } : row, ctx.glyphs, keylessOn(ctx)) + IK.fire() : headHtml(row, ctx.glyphs, keylessOn(ctx)));
+
+/** Every open window's band with the keys as they are now (the player changed one: play-prefs.js). */
+export function patchHeadKeys(ctx) {
+  const rows = ctx.wm.rows(), touch = keylessOn(ctx);
+  for (const box of ctx.doc.querySelectorAll('.hs-win[data-hs-win]')) {
+    const row = rows.find((r) => r.id === box.getAttribute('data-hs-win')), chip = box.querySelector(':scope > .hs-win-head .hs-key'), line = box.querySelector(':scope > p.hs-win-help, :scope > .hs-win-help > p');
+    if (!row || !row.key) continue;
+    if (chip) chip.outerHTML = keyChip(keyOf(row));
+    if (line) text(line, helpLine(row, touch));
+  }
+}
 
 /** A window's game words under its ?: the glossary list of every row that names this window. Pure. */
 export const wordsHtml = (row) => (row ? glossListHtml(wordsOf(row.id).map((w) => w.id)) : '');
@@ -78,7 +90,7 @@ export function headHtml(row, glyphs, touch) {
     + '<button type="button" class="hs-back" data-hs-back="' + id + '" hidden>&lsaquo; ' + esc(t('controls.back')) + '</button>'
     + '<h2 class="hs-win-title"><span class="hs-win-crumb" hidden></span><span class="hs-win-name">' + esc(row.title || row.label) + '</span></h2>'
     + (help ? '<button type="button" class="hs-help" data-hs-help="' + id + '" aria-expanded="false" aria-label="' + esc(t('windows.help')) + '">?</button>' : '')
-    + (row.key ? keyChip(row.key) : '')
+    + (row.key ? keyChip(keyOf(row)) : '')
     + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('coach.close_card', { title: row.label })) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
     + (keys || words ? '<div class="hs-win-help" hidden>' + (line ? '<p>' + esc(line) + '</p>' : '') + keys + words + '</div>'
       : line ? '<p class="hs-win-help" hidden>' + esc(line) + '</p>' : '');
@@ -97,6 +109,8 @@ export function showPage(frame, pageId) {
   const own = ownBody(frame);
   let page = frame.querySelector(':scope > .hs-win-body.is-page');
   if (page && page.getAttribute('data-hs-win') !== pageId) { page.remove(); page = null; }
+  /* a page stands in its host's own size where the host's sheet asks for it (iron-loadouts.css; town review T106: 507 px, then 445, then 672 as a slot filled) */
+  if (pageId && !page && !own.hidden && frame.offsetHeight > 0) frame.style.setProperty('--hs-own-h', frame.offsetHeight + 'px');
   attr(own, 'hidden', !!pageId);
   cls(frame, 'has-page', !!pageId);
   if (!pageId || page) return null;
@@ -123,13 +137,14 @@ export function paintHead(frame, ctx, renderers) {
   const target = to && wm.row(to);
   attr(back, 'title', target ? t('windows.back_to', { window: target.title || target.label }) : null);
   const page = pageId ? wm.row(pageId) : null;
+  /* a window that names what it shows now (the Tower window on its Catacombs tab) says so through its renderer's `title`; else its row's */
+  const own = render && typeof render.title === 'function' ? render.title(ctx) : null;
+  attr(frame.querySelector(':scope > .hs-win-head .hs-close'), 'aria-label', t('coach.close_card', { title: own || row.label }));
   const crumb = frame.querySelector(':scope > .hs-win-head .hs-win-crumb');
   attr(crumb, 'hidden', !page);
   /* the arrow is text, so a reader gets "Hunts › Mill Cellar", not "HuntsMill Cellar" */
-  text(crumb, page ? (row.title || row.label) + ' › ' : '');
-  /* a window that names what it shows now (the Tower window on its Catacombs tab) says so through its renderer's `title`; else its row's */
-  const named = !page && render && typeof render.title === 'function' ? render.title(ctx) : null;
-  const says = page ? (page.title || page.label) : (named || row.title || row.label);
+  text(crumb, page ? (own || row.title || row.label) + ' › ' : '');
+  const says = page ? (page.title || page.label) : (own || row.title || row.label);
   text(frame.querySelector(':scope > .hs-win-head .hs-win-name'), says);
   attr(frame, 'aria-label', says);   // a reader hears the window by the name it shows (./window-focus.js)
 }

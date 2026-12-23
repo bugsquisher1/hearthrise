@@ -47,8 +47,8 @@ export const SUMMARY_TEXT = Object.freeze({
   from_bag: 'from the bag',
   /* WHO A FIND IS FOR, under its name in Top loot (loot-for.js lootForWords) */
   for_upgrade: 'Upgrade for {name}',
-  for_side: 'Sidegrade for {name}',
-  for_side_trade: 'Sidegrade for {name}: {trade}',
+  for_side: 'Trade-off for {name}',
+  for_side_trade: 'Trade-off for {name}: {trade}',
   for_later: '{name} grows into it',
   for_weight: 'Wrong Armor Weight',
   for_spare: 'Spare',
@@ -185,8 +185,8 @@ export const SUMMARY_TEXT = Object.freeze({
   party_climbing: 'Climbing',
   party_descending: 'Descending',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
-  end_fell_back: 'Fell back',
-  end_fell_at: 'Fell back when {monster} took {name} to {pct}% health',
+  end_fell_back: 'Party Retreated',
+  end_fell_at: 'Retreated when {monster} took {name} to {pct}% health',
   end_boss_felled: 'Boss defeated, new title earned',
   end_party_member_died: 'A party member died',
   end_party_member_left: 'A party member left',
@@ -199,7 +199,7 @@ export const SUMMARY_TEXT = Object.freeze({
   end_runes_out: 'Ran out of runes',
   end_no_fight: 'No hits landed',
   /* the game designer's words (B-08, 2026-11-29): {min} the no-kill span, src/data/hunt-sessions.js NO_KILL_END_MIN */
-  end_no_kills: 'No kills in {min} min, so try an easier ground',
+  end_no_kills: 'No kills in {min}m, so try an easier ground',
   end_gold_out: 'Down to the gold you wanted to keep',
   /* ...said with the numbers that ended it (post-patch audit 2026-11-18 B3: "Gold reserve reached" beside Gold +2,679 gp, nothing said why).
      {spent} the store's supplies, {coins} the coins, both the hunt's own tally; {floor} the Gold reserve, the server's setting. Loot is not
@@ -219,6 +219,9 @@ export const SUMMARY_TEXT = Object.freeze({
   end_rule: 'Stop rule met',
   end_stamina: 'Ran out of stamina',
   end_hours: 'Hunted the full time',
+  /* a training session's own limits (src/data/hunt-sessions.js END_ORDER gold_reserve, target_level) */
+  end_gold_reserve: 'Gold Reserve reached',
+  end_target_level: 'Target Level reached',
   end_boss_time: 'Time ran out',
   end_floor_time: 'Floor time ran out',
   end_left: 'Left the hunt',
@@ -231,7 +234,7 @@ export const SUMMARY_TEXT = Object.freeze({
   forfeit_server: 'The game had to stop this hunt. The last few minutes didn\'t count.',
   forfeit_left: 'You left the hunt. The last few minutes didn\'t count.',
   forfeit_removed: '{name} removed you from the hunt. The last few minutes didn\'t count.',
-  stamina_now: '{why}. You have {left} back now, and you get 1 h of stamina back every hour.',
+  stamina_now: '{why}. Stamina now: {left}. It recovers 1h every hour.',
   /* Hunt again, off for a party member */
   again_elsewhere: 'Your party is hunting somewhere else.',
   again_leader: 'Your party leader picks the hunt.',
@@ -256,7 +259,6 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_level: 'Level {from} → {to}',
   /* the report's stage (src/shell/windows/report-stage.js, src/shell/rare-square.js): unopened Rares, the opened one, the heroes under it */
   rr_break: 'Break Seal',
-  rr_square: { one: 'Rare Seal', other: 'Rare Seal ×{n}' },
   rr_rule: 'Cannot be equipped, sold or listed until opened. Takes no inventory space.',
   rr_auto: 'Auto-Open Seals',
   rr_auto_tip: 'Opens each Rare Seal as it drops, and any still sealed.',
@@ -288,7 +290,14 @@ export const SUMMARY_TEXT = Object.freeze({
   /* one hero's part of the party's damage, healing or damage taken */
   rp_share: '{pct}% of Party Total',
   rp_standing: '{side} Standing',
+  rp_spare_for: 'Sell Spare Gear for {total}',
   rp_next: 'Next Seal',
+  /* the foot under the new UI: Hunt Again's one name, and why it waits; a Rare put on in a hunt goes on at the next save */
+  rp_again: 'Hunt Again',
+  rp_coming: 'Party Returning to Town',
+  rp_tired: 'No Stamina Remaining',
+  rr_coming: 'Equipping',
+  rr_coming_in: 'Equips in {time}',
   rp_all_kind: 'Open All {rarity} ({count})',
   rp_all: 'Open All ({count})',
   rp_tab_res: 'Hunt Results',
@@ -297,11 +306,6 @@ export const SUMMARY_TEXT = Object.freeze({
   rp_effect: 'Signature Effect',
   rp_more: '{count} More',
   rp_to_next: '{pct}% to Level {level}',
-  rr_best: 'Recommended',
-  rr_up: 'Upgrade',
-  rr_side: 'Trade-off',
-  rr_down: 'Downgrade',
-  rr_type: 'Different Weapon Type',
   rr_all_accuracy: 'All Accuracy',
   rr_all_damage: 'All Damage',
   rr_gained: 'New',

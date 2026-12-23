@@ -50,7 +50,7 @@
 //   AW-72 A RING STANDS CLEAR OF THE ANSWER LINE (door panel 2026-11-04, a phone's Services): the next Bless lay behind "Blessing I is yours."
 //   AW-106 A CARD THAT REPORTS OPENS AT ITS TOP (QA pass 11 B: "Next: Equip upgrades" opened the end card 258 px down, its ground, Level, XP, gold and
 //         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
-//   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter anyway): Carry on and a hero's
+//   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter Anyway): Carry on and a hero's
 //         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press;
 //         scrolled back up, the words go with the card and never lie over the press
 //   AW-109 THE AWAY CARD'S SPANS (QA pass 11, qa-mid-1211): one span in its head for the whole party, the one every hero has (stamps one
@@ -408,7 +408,7 @@ async function checks(overrides, shots, opts) {
         });
         const blk = said.rows.find((r) => r.kind === 'block');
         if (said.head !== 'Next Purchase' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
-        if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2 h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
+        if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
           fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
         /* ...or, for two pieces and more, the party's one buy in the gear row's place (playtest loop 4), its button the total */
         const buyAll = (r) => r.kind === 'outfit' && /^Buy \d+ for [\d,]+ gp$/.test(r.verb) && !r.go;
@@ -964,12 +964,12 @@ async function checks(overrides, shots, opts) {
           host.remove();
           return { out, spans, work };
         });
-        const SPANS = ['Away 10 h 23 min | x | x', 'Away 12 h 16 min | x | x', 'Away 30 min | x · Away 10 h 23 min | x'];
+        const SPANS = ['Away 10h 23m | x | x', 'Away 12h 16m | x | x', 'Away 30m | x · Away 10h 23m | x'];
         if (JSON.stringify(asked.spans) !== JSON.stringify(SPANS)) fails.push('AW-109 the spans read ' + JSON.stringify(asked.spans));
-        const WORK = ['Away 24 h 1 min', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Done in 10 min.', '(no job words in Details)'];
+        const WORK = ['Away 24h 1m', 'UI', '(none)', 'Bevis / Cook Shrimp. Finished with 292 Cooked Shrimp and 502 Cooking XP.', 'Corra / Cook Shrimp. Done in 10m.', '(no job words in Details)'];
         if (JSON.stringify(asked.work) !== JSON.stringify(WORK)) fails.push('AW-109 a day of town work reads ' + JSON.stringify(asked.work));
         for (const a of asked.out) {
-          if (a.reads !== 'Enter anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
+          if (a.reads !== 'Enter Anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
           else if (!a.clear || !a.hit || !a.whole) fails.push('AW-107 ' + a.what + '\'s question covers its press or is cut: ' + JSON.stringify(a));
           else if (a.over) fails.push('AW-107 ' + a.what + '\'s question lies over its press as the card scrolls back up: ' + JSON.stringify(a.over));
         }
@@ -997,7 +997,7 @@ const MUTANTS = [
   ['AW-109 the jobs are no rows, each job said under Details (qa-mid-1211)', 'src/shell/windows/away.js', "text(li.querySelector('.haway-why'), a.work || shared || b.yardOver ? '' : b.why);", "text(li.querySelector('.haway-why'), shared ? '' : b.why); prop(root.querySelector('.haway-rows'), 'hidden', true);"],
   ['AW-109 the head is set in Cinzel again (qa-mid-1211)', 'src/styles/summary.css', '.haway-gone { margin: 2px 2px 10px; font-weight: 700;', '.haway-gone { margin: 2px 2px 10px; font-family: var(--f-display); font-weight: 700;'],
   ['AW-107 the question lands under the foot', 'src/shell/windows/away.js', '  showAnswer(body);\n', ''],
-  ['AW-108 a plate lies on the stamina panel', 'src/shell/hud-room.js', 'return panels.concat(opened, Array', 'return panels.concat(Array'],
+  ['AW-108 a plate lies on the stamina panel', 'src/shell/hud-room.js', 'return panels.concat(opened, windowsUp()', 'return panels.concat(windowsUp()'],
   ['AW-108 the plates never hear the panel open', 'src/shell/shell.js', ' for (const p of el.querySelectorAll(BAR_PANELS)) sized.ro.observe(p); }', ' }'],
   ['AW-103 the foot stands beside the doll again', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; }', '[data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; flex-wrap: wrap; } [data-hs-win="inventory"] .hw-inv > .hw-inv-foot { order: -1; }'],
   ['AW-62 the foot scrolls off', 'src/styles/windows.css', '.hs-win[data-hs-win="inventory"] .hs-win-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }\n', ''],

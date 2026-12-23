@@ -16,6 +16,7 @@ import { levelOf } from '../../../session/character-sections.js';
 import { bagOf } from '../../../session/item-sections.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { sellPiece } from '../../../session/piece-intents.js';
+import { piecesOf } from '../../../session/piece-sections.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { kindOf, lootSale, saleMoved, saleTerms, sellPlan, upgradeNeeds } from '../../bag-model.js';
 import { spareOf } from '../../loot-for.js';
@@ -27,7 +28,7 @@ import { askHtml, dayLeftWords, heroesOf, pairsHtml, saidHtml } from './parts.js
 import { effectsOf } from '../inventory/item-facts.js';
 import { fitsOf, fitsHtml } from './compare.js';
 import { headHtml, stageHtml, statsHtml } from './counter.js';
-import { groupOf, levelOfItem, typeWords, SELL_GROUPS } from './kinds.js';
+import { groupOf, levelOfItem, typeLine, typeWords, SELL_GROUPS } from './kinds.js';
 import { speak } from './say.js';
 
 /* a sale of these asks first: what is hard to get back */
@@ -55,7 +56,9 @@ function trayHtml(ctx, st, view, sales) {
   return html || '<p class="sp-note">' + esc(t(st.shop ? 'stall.empty' : 'stall.reading')) + '</p>';
 }
 
-const limitRows = (st, sales) => (st.shop && st.shop.store ? [[t('stall.town_goods'), gold(st.shop.store.left)]] : []).concat([[t('stall.g_rares'), whole(sales.left)]]);
+/* the Rares' daily count only where it means something: the server works it out for an account that owns one, and sends 0 to every other (town review T39) */
+const holdsRares = (cs) => { const sec = piecesOf(cs); return !!sec && sec.pieces.length + sec.sealed.length > 0; };
+const limitRows = (st, sales) => (st.shop && st.shop.store ? [[t('stall.town_goods'), gold(st.shop.store.left)]] : []).concat(sales.left > 0 || holdsRares(st.cs) ? [[t('stall.g_rares'), whole(sales.left)]] : []);
 
 /* NOTHING PICKED: the junk, the spare gear, today's limits */
 function restHtml(ctx, st, sc, sales) {
@@ -76,7 +79,7 @@ function restHtml(ctx, st, sc, sales) {
 function stackHtml(ctx, st, sc, view, r) {
   const id = r.id, bids = st.shop ? st.shop.bids : new Map(), locked = isLocked(st, id), pays = bids.has(id), n = Math.max(1, Math.min(view.amt || r.qty, r.qty));
   const plan = locked || !pays ? null : stackPlan(st, id, n), take = plan && plan.lines.length ? plan.lines[0].qty : 0, lv = levelOfItem(id), gear = !!(ITEMS[id] || {}).slot;
-  const pan = headHtml(itemName(id), typeWords(id) + (lv ? ' · ' + t('stall.item_level') + ' ' + lv : ''), t('stall.sec_spare')) + statsHtml(id) + (gear ? '' : pairsHtml(effectsOf(id, (levelOf(ctx.cs) || {}).level)))
+  const pan = headHtml(itemName(id), typeLine(id, lv), t('stall.sec_spare')) + statsHtml(id) + (gear ? '' : pairsHtml(effectsOf(id, (levelOf(ctx.cs) || {}).level)))
     + (gear ? IK.sec(t('stall.sec_compare')) + fitsHtml(fitsOf(heroesOf(ctx), id), null) : '');
   const amounts = amountsOf(r.qty);
   const why = locked ? t('stall.unlock_first') : !pays ? t('stall.nothing') : !take ? storeWords(st.shop && st.shop.store) : '';

@@ -21,18 +21,22 @@ import { itemName } from '../../widgets/bits.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
 import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
 import { huntGear } from '../../gear-gate.js';
-import { itemOf, heroFacts, verdictFor } from '../../item-verdicts.js';
+import { isWorn } from './item-facts.js';
+import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection } from './selection.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
 import { itemDoors } from './actions.js';
 import { putOn } from './piece-acts.js';
 import { actCarry, actReroll } from './slot-doors.js';
+import { MENU } from './menu.js';
 import { pieceSlotOf } from './doll.js';
 import { hideTip } from '../item-tip.js';
 import { offerForSale } from '../market-door.js';
 import { subjectOf, afterIt, huntHold } from './item-facts.js';
 import { friendSeats } from './item-presses.js';
+import { tw } from './iron-words.js';
+import { actAtStore } from './store-side.js';
 
 /** A plain stack whose sale comes to this or more is asked about first. */
 export const ASK_FROM = 5000;
@@ -51,6 +55,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   const st = stateOf(ctx), { sc } = st, type = ev.type;
   /* the tooltip says less than the window open on the same thing: it stays down there */
   if (type === 'mouseover' && el.matches('.is-cur, .is-picked') && !st.sc.slot && subjectOf(st)) { hideTip(ctx.doc); return true; }
+  if (st.door && actAtStore(ctx, st, action, ev, el, repaint)) return true;
   if (type === 'keydown') return keyItem(ctx, st, ev, el, repaint);
   if (type !== 'click') return false;
   if (/^(pocket|piece-open|slot)$/.test(action)) hideTip(ctx.doc);
@@ -102,11 +107,13 @@ function open(sc, what) {
   if (!sc.pending) { sc.msg = ''; sc.msgAt = null; }
 }
 
-/* Escape: the question, then the window. An arrow walks the stacks, so a Rare or a worn piece lets go. Enter is the lit press. */
+/* Escape: the slot's list, the question, then the window. An arrow walks the stacks, so a Rare or a worn piece lets go. Enter is the lit press. */
 function keyItem(ctx, st, ev, el, repaint) {
   const { sc } = st, sub = subjectOf(st), typing = el && el.classList && el.classList.contains('hw-q');
+  /* a slot's list shuts before the window, with an item open or none (H13) */
+  if (ev.key === 'Escape' && sc.slot && !(sc.menu || sc.confirm || sc.cache || sc.carry || (typing && sc.query))) { Object.assign(sc, { slot: null, reroll: null }); repaint(); return true; }
   if (typing || !sub || sc.menu || sc.confirm) return false;
-  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot && !sc.carry) Object.assign(sc, { slot: null, reroll: null }); else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else open(sc, {}); repaint(); return true; }
+  if (ev.key === 'Escape') { if (sc.cache) sc.cache = null; else if (sc.slot) return false; else if (sc.ask) sc.ask = null; else open(sc, {}); repaint(); return true; }
   if (/^Arrow/.test(ev.key)) { if (sc.piece || sc.worn) shut(sc); return false; }
   const cell = el && el.classList && (el.classList.contains('hw-pocket') || el.classList.contains('hw-inv'));
   return ev.key === 'Enter' && cell && !sub.slot && !sub.piece && !sc.pending ? primary(st, sub, repaint) : false;
@@ -118,10 +125,26 @@ const heroAt = (st, slot) => (st.account && typeof st.account.characters === 'fu
 function primary(st, sub, repaint) {
   const { sc } = st;
   if (sub.slot) return true;
-  if ((ITEMS[sub.id] || {}).slot) { putOnHero(st, sub, st.cs, repaint); return true; }
+  if (isWorn(sub.id)) { putOnHero(st, sub, st.cs, repaint); return true; }
   const verb = (primaryOf(st, sub.id) || [])[0], kind = { hearth: 'burn', use: 'outfit' }[verb];
   if (kind) { sc.ask = { kind, key: sub.key, hero: nameOf(st.cs) || '' }; repaint(); return true; }
   return false;
+}
+
+/* the menu's Equip of a weapon that takes the other hand's piece off asks in the window at once, as the window's own Equip does (town review T105) */
+MENU.act = (ctx, action, repaint) => {
+  const st = stateOf(ctx), { sc } = st, id = sc.menu && sc.menu.id;
+  if (action !== 'm-equip' || !id || sc.pending || !emptiesHand(st, id)) return false;
+  open(sc, { cursor: id, look: id });
+  const sub = subjectOf(st);
+  if (sub) putOnHero(st, sub, st.cs, repaint); else repaint();
+  return true;
+};
+
+/* does wearing the stack `id` on the viewed hero take the other hand's piece off? */
+function emptiesHand(st, id) {
+  const slot = isWorn(id) && !huntGear(st.cs) ? slotFor(itemOf(id), heroFacts(st.cs)) : null;
+  return !!slot && !!handsDropped(slot, equipOps(slot, id, st.eq), st.eq);
 }
 
 /** Put it on hero `cs`: ONE intent, into the slot the comparison read (item-verdicts.js slotFor: the weaker of two rings), after a yes when the other hand empties. */
@@ -131,7 +154,7 @@ function putOnHero(st, sub, cs, repaint, sure = false) {
   const mine = cs === st.cs, off = handsDropped(row.slot, equipOps(row.slot, sub.id, me.eq), me.eq), hero = nameOf(cs) || '';
   if (off && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: itemName(off) }; repaint(); return; }
   sc.ask = null;
-  afterIt(st, sub, mine ? row.slot : null);
+  afterIt(st, sub, { slot: mine ? row.slot : null });
   if (!sub.piece) {
     if (!mine) return;
     /* the bag's own door asks the same of the other hand: this is its yes */
@@ -193,5 +216,5 @@ function sayYes(st, sub, repaint, send) {
   const seat = a.kind === 'friend' ? friendSeats(st, p).find((x) => x.user + ':' + x.slot === a.to) : null;
   if (!seat) { repaint(); return; }
   afterIt(st, sub);
-  send(() => givePiece(st.account, st.cs, p, seat), t('bag.giving'), () => t('bag.piece_given_to', { name: seat.name }), null);
+  send(() => givePiece(st.account, st.cs, p, seat), t('bag.giving'), () => tw('bag.piece_given_to', { name: seat.name }), null);
 }

@@ -26,7 +26,7 @@ def snap(p): return min(ALL, key=lambda q: sum((q[i] - p[i]) ** 2 for i in range
 
 def frame(mid, atlas, d):
     a = json.load(open(W + 'atlas-' + atlas + '.json')); s = a['sprites'][mid]; fw, fh = s['frame']
-    x, y = s['anims']['idle']['dirs'][d][0]
+    x, y = s['anims']['idle']['dirs'][d][0][:2]
     im = Image.open(W + a['image']).convert('RGBA').crop((x, y, x + fw, y + fh))
     im.putdata([T if p[3] < 128 else snap(p) for p in im.getdata()])
     return im.crop(im.getbbox())

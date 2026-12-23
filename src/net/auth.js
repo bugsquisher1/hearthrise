@@ -78,7 +78,7 @@ import { say, pageLang } from '../data/lang.js';
 
 /** A token closer than this to its expiry is refreshed before it is sent. */
 export const TOKEN_MARGIN_MS = 60000;
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const AUTH_COPY = Object.freeze({
   badEmail: say('Enter the email address for your account.'),
@@ -114,8 +114,8 @@ export const AUTH_COPY = Object.freeze({
   credits: say('Credits'),
 });
 
-const fail = (message) => ({ ok: false, message });
-const isNetwork = (e) => !!e && (e.status === 0 || /fetch|network/i.test(String(e.message || '')));
+export const fail = (message) => ({ ok: false, message });
+export const isNetwork = (e) => !!e && (e.status === 0 || /fetch|network/i.test(String(e.message || '')));
 const isRetryable = (e) => isNetwork(e) || (!!e && e.name === 'AuthRetryableFetchError');
 
 /* supabase-js error.code -> the AUTH_COPY line. An email that already has an account is answered
@@ -147,13 +147,13 @@ function emailLimitCopy(error) {
   return waitOf(error) ? 'emailSoon' : 'emailLimit';
 }
 /* The line `key` as said for `error` (the wait in the server's own seconds). */
-const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
+export const wordsOf = (key, error) => { const n = waitOf(error); return AUTH_COPY[key].replace('{wait}', n === 1 ? say('{n} second', { n }) : say('{n} seconds', { n })); };
 /** Between two emails to one address the auth server asks this many seconds: the sign-up screen's resend waits them out before it offers a press. */
 export const EMAIL_WAIT_S = 60;
 const WEAK_REASON_COPY = Object.freeze([['length', 'shortPassword'], ['pwned', 'leakedPassword']]);
 
 /** The AUTH_COPY key that answers a refused auth call (by error.code, then status, then message), or null when it is unknown. */
-function authErrorCopy(error) {
+export function authErrorCopy(error) {
   if (!error) return null;
   if (isNetwork(error)) return 'network';
   const code = typeof error.code === 'string' ? error.code : '';
@@ -307,6 +307,8 @@ export function createAuth(o) {
   }
 
   return {
+    /** The auth client itself, for the login's own changes (src/session/account-login.js, which loads with Settings). */
+    client: auth, redirectTo: o.redirectTo,
     refresh,
     /** The last refresh() kept a stored login it could not renew because the auth server was not reached (see refresh). */
     unreachable: () => unreachable && !session,
@@ -324,7 +326,8 @@ export function createAuth(o) {
       const mine = (t) => (t && uid && userOf(session) === uid && tokenOf(session) === t ? t : null);
       /* `held`: the token in hand NOW, not expired, with no refresh and no wait (a page being left has no time for one: server.js keepalive) */
       const held = () => { const t = tokenOf(session); return t && (!session.expires_at || session.expires_at * 1000 > now()) ? mine(t) : null; };
-      return { fresh: async () => mine(await freshToken()), renew: async (bad) => mine(await renewToken(bad)), held };
+      const kept = () => !!uid && userOf(session) === uid;   // the login, its token run out or not
+      return { fresh: async () => mine(await freshToken()), renew: async (bad) => mine(await renewToken(bad)), held, kept };
     },
 
     async signIn(email, password) {

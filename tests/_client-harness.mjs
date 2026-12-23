@@ -110,20 +110,22 @@ export const SDK_STUB = `(function () {
           return Promise.resolve({ data: { session: cur } });
         },
         signInWithPassword: function (c) {
+          if (c.password === 'wrong-password') return Promise.resolve({ data: { session: null }, error: { name: 'AuthApiError', status: 400, code: 'invalid_credentials', message: 'Invalid login credentials' } });
           var s = { access_token: 'jwt-' + c.email, user: { id: UID, email: c.email } };
           st.setItem(sk, JSON.stringify(s)); localStorage.setItem('sb-stub-auth-token', '1'); fire('SIGNED_IN', s);
           return Promise.resolve({ data: { session: s }, error: null });
         },
         signUp: function () { return Promise.resolve({ data: {}, error: null }); },
         resetPasswordForEmail: function () { return Promise.resolve({ error: null }); },
-        updateUser: function () { return Promise.resolve({ data: {}, error: null }); },
+        /* window.__authCalls: the changes asked of the login; window.__authSays: the error it answers them with */
+        updateUser: function (u) { (window.__authCalls = window.__authCalls || []).push(u); return Promise.resolve({ data: {}, error: window.__authSays || null }); },
         /* window.__refuseRefresh: the server refuses the refresh token (a session that has ended). */
         refreshSession: function () {
           if (window.__refuseRefresh) return Promise.resolve({ data: { session: null, user: null }, error: { name: 'AuthApiError', status: 400, message: 'Invalid Refresh Token' } });
           var s = Object.assign({}, read(), { access_token: 'jwt-refreshed' }); st.setItem(sk, JSON.stringify(s)); fire('TOKEN_REFRESHED', s);
           return Promise.resolve({ data: { session: s }, error: null });
         },
-        signOut: function () { fire('SIGNED_OUT', null); return Promise.resolve({ error: null }); },
+        signOut: function (o) { (window.__authCalls = window.__authCalls || []).push({ out: o && o.scope }); if (o && o.scope === 'others') return Promise.resolve({ error: null }); fire('SIGNED_OUT', null); return Promise.resolve({ error: null }); },
         onAuthStateChange: function (f) { cbs.push(f); return { data: { subscription: { unsubscribe: function () {} } } }; },
       },
       realtime: { setAuth: function () {} },

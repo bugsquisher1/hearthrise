@@ -572,7 +572,7 @@ async function wordsArm() {
   /* every hero is named, the one out hunting too (QA pass 13: never some sent and one unsaid); an out-of-range one never */
   if (lines.length !== 5 || p.heroes.length !== 5) bad.push('CO-WORDS a hero went unsaid or an out-of-range one got a line: ' + JSON.stringify(txt));
   /* (lane/scale-early-grounds) the Thicket is on the Danger scale: its line says the Risk the hero goes back on (Steady, the default) */
-  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Runs the loot plan first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
+  if (!/^Wren: Meadowbrook Thicket \(Steady\)\. Takes 40 Cooked Shrimp from Storage\. You're 5 Cooked Shrimp short of what the last hunt used\. Blesses again for 450 gp\. Applies loot rules first\. Stops gathering\.$/.test(txt[0] || '')) bad.push('CO-WORDS the go line reads ' + JSON.stringify(txt[0]));
   if (txt[1] !== 'Bryn stays in town: no stamina left.' || txt[2] !== 'Tess is waiting for Marlow, the party leader.' || txt[3] !== 'Dorn stays in town: left the hunt.' || txt[4] !== 'Ash is hunting Mill Cellar.') bad.push('CO-WORDS the other lines read ' + JSON.stringify(txt.slice(1)));
   if (txt.some((s) => /[;—–]/.test(s))) bad.push('CO-WORDS a line has a semicolon or a dash: ' + JSON.stringify(txt));
   /* THE PRESS SAYS WHO STAYS (2026-12-18: "Carry on" sent three of four and said nothing): fewer than are free, the count; a hero out hunting or at a job is not free */
@@ -696,6 +696,17 @@ async function wordsArm() {
     await press();
     if (paid() !== 1) bad.push('CO-WORDS the press under the standing bill sent ' + JSON.stringify(asked));
   }
+  /* NO HERO GOES, AND WHY (played 2026-12-23: a party home from the world boss's room pressed Hunt again in town and read "Every hero is busy, so
+     there's nothing to carry on."): one reason for all is said as it is, more than one names each hero */
+  for (const [whys, want] of [[['world_boss_only', 'world_boss_only'], /^Enter from the World Boss panel$/], [['no_stamina', 'world_boss_only'], /^Wren stays in town: [^.]+\. Fenn stays in town: enter from the World Boss panel\.$/]]) {
+    const asked = [];
+    const none = { go: 0, gold: 0, heroes: whys.map((why, slot) => ({ slot, state: 'no', why, name: ['Wren', 'Fenn'][slot], hunt: 'mill_pond' })) };
+    const acct = { characters: () => [], character: () => null, server: { rpc: async (name) => { asked.push(name); return { ok: true, body: name === 'hr_carry_on_plan'
+      ? { ok: true, ...none } : { ok: false, error: 'nothing_to_carry_on', plan: none } }; } } };
+    const hero = { slot: 0, status: 'open', read: () => undefined, async load() {}, async resync() {} }, sc = { pending: false, msg: '' };
+    await S.againAll({ account: acct, character: hero, peers: () => [hero] }, hero, sc, () => {}, [0, 1]);
+    if (!want.test(sc.msg)) bad.push('CO-WORDS Hunt again with no hero to send reads ' + JSON.stringify(sc.msg) + ' after ' + JSON.stringify(asked));
+  }
   if (I.scopeOf([1, 1]) !== undefined || I.scopeOf([6]) !== undefined || JSON.stringify(I.scopeOf([3, 0])) !== '[0,3]' || I.scopeOf(null) !== null) bad.push('CO-WORDS the scope rule lets a bad slot list through');
   return bad;
 }
@@ -739,6 +750,13 @@ export function layOf(f) {
   if (!parts.length) throw new Error('CO-APPLY HARNESS: superseded ' + f + ' lays no watched body');
   return parts.join('\n');
 }
+/** One function's create statement as file `f` writes it. Throws when the file no longer does. */
+function bodyOf(f, fn) {
+  const text = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
+  const m = new RegExp(`create\\s+or\\s+replace\\s+function\\s+public\\.${fn}\\s*\\([\\s\\S]*?\\$fn\\$[\\s\\S]*?\\$fn\\$\\s*;`, 'i').exec(text);
+  if (!m) throw new Error('CO-APPLY HARNESS: ' + f + ' no longer restates ' + fn);
+  return m[0];
+}
 export async function applyReplay(owners = APPLY_OWNERS) {
   const chain = (await chainFiles()).map(([f]) => f);
   const at = owners.map((f) => chain.indexOf(f));
@@ -758,7 +776,9 @@ async function applyArm(db) {
                     where proname like 'hr_carry_on%' or proname in ('hr_company_line_set', 'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set') order by 1`)]);
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
-    try { for (const f of files) await db.exec(layOf(f)); }
+    /* 1654-job-then-train.sql restated hr_hunt_enter_for whole (a party hero trains) after 1203-tally-own-take.sql, the newest image 1127's §0 accepts:
+       1203's own body goes back first, inside the rolled-back transaction, as 1127's retry met it before 1654 */
+    try { await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for')); for (const f of files) await db.exec(layOf(f)); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];
@@ -2059,6 +2079,8 @@ const MUTANTS = [
   /* 1588-carry-on-with-friends.sql: the report itself, then each rule beside it */
   { name: 'Carry on leaves the friend in town (2026-12-22)', arm: 'friends', want: /^CO-FRIENDS the friend who is here/, fn: FN.press,
     find: "public.hr_carry_on_bring(v_uid, v_plan->'friends')", replace: "v_plan->'friends'" },
+  { name: 'Hunt again calls four heroes in town busy (2026-12-23)', arm: 'words', want: /^CO-WORDS Hunt again with no hero to send/, src: ['src/shell/carry-on.js',
+    "if (!r.ok && r.error === 'nothing_to_carry_on') sayOff", 'if (false) sayOff'] },
   { name: 'the away card forgets the friend', arm: 'friends', want: /^CO-FRIENDS viewed/, src: ['src/shell/carry-on.js',
     'for (const f of (plan && Array.isArray(plan.friends) ? plan.friends : [])) {', 'for (const f of []) {'] },
   { name: 'a member waits on a leader who is away', arm: 'friends', want: /^CO-FRIENDS a member's press with the leader away/, fn: FN.plan,
@@ -2217,7 +2239,7 @@ const MUTANTS = [
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
   /* QA pass 16 item 4: "Set as next hunt" during a job, and the player waited for the job's end to start it */
   { name: 'the plan\'s answer does not say what starts it (QA 16)', arm: 'controls', want: /^CO-CONTROLS the plan's answer/, src: ['src/data/text/hunts.js',
-    "  plan_saved: 'Next hunt: {ground}. It starts when you press Continue.',", "  plan_saved: 'Next Start: {ground}',"] },
+    "  plan_saved: 'Next hunt: {ground}. Start it with \"Continue\" in the Hunt Report.',", "  plan_saved: 'Next Start: {ground}',"] },
   /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
   { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
     find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',

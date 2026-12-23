@@ -43,12 +43,14 @@ import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
 import { MOBILE_QUERY } from '../render/mobile-query.js';
+import { uiIron } from '../render/ui-skin.js';
 import { recruitsOf } from '../session/recruit-sections.js';
-import { companyOf, inviteAll, inviting, boldAsk, groupedWords } from '../shell/own-party.js';
+import { companyOf, inviteAll, inviting, boldAsk, groupedLine } from '../shell/own-party.js';
 import { refusalText } from '../shell/intent-words.js';
 import { ASK_STANDS_MS } from '../shell/armed-ask.js';
 import { alertWindow } from '../shell/alert-goes.js';
 import { ironHud, drawnHud } from '../shell/widgets/iron-door.js';
+import { withKeys } from '../shell/key-map.js';
 
 /** THE RECRUITS' OWN PRESS (critic 2026-12-13 C1-F27: past the end card the only way to Recruit was "All characters", which did not
     sound like it): while the server's `recruits` section says an open hero's recruits are ready, the strip names them, "Recruit 3 heroes",
@@ -121,6 +123,8 @@ const ALLY_HTML = '<li class="char-tab-row is-ally"><span class="char-ally">'
   + ROLE_HTML
   + '<span class="char-tab-main"><span class="char-tab-title"><span class="char-lead" role="img" hidden></span><b class="char-tab-name"></b></span><small class="char-tab-doing"></small></span></span></li>';
 
+/* ?ui=iron: how often the heroes' Stamina is counted on while nothing else changes (hunting review 2026-12-23 H141: three minutes behind the plate below it). */
+const STAMINA_TICK_MS = 5000;
 /* How long the strip's line stays up, and how far it keeps from the screen's edge. */
 const NOTE_MS = 7000;
 const EDGE_PX = 8;
@@ -184,6 +188,7 @@ function patchAlly(li, m, glyphs) {
   const doing = m.hunting ? t('heroes.strip_ally_hunting') : t('heroes.strip_ally_town');
   text(li.querySelector('.char-tab-doing'), m.level === null ? doing : t('heroes.strip_level_doing', { level: m.level, doing: lowerFirst(doing) }));
   attr(li.querySelector('.char-ally'), 'title', t('heroes.strip_ally_title', { name: m.name }));
+  attr(li, 'data-level', m.level === null ? null : String(m.level));
   patchLead(li, m.leader, glyphs);
 }
 
@@ -232,10 +237,10 @@ export function mountCharacterStrip(host, o) {
   let noteTimer = 0;
   const glyphs = () => (o.glyphs ? o.glyphs() : {});
 
-  /* The launcher row (a screen widget of the shell) sits over the strip's right end: keep clear of it. */
+  /* The launcher row (a screen widget of the shell) sits over the strip's right end: keep clear of it. The new top bar's sheet keeps its own room for it. */
   function clearLaunchers() {
     const row = doc.querySelector('.hs-launchers');
-    style(host, 'padding-right', row ? row.offsetWidth + 8 + 'px' : null);
+    style(host, 'padding-right', row && !ironHud(doc) ? row.offsetWidth + 8 + 'px' : null);
   }
 
   function patch() {
@@ -270,6 +275,7 @@ export function mountCharacterStrip(host, o) {
     });
     const shown = all.find((x) => x.slot === viewed);
     text(host.querySelector('.char-tool-now'), shown ? shown.name : '');
+    attr(host.querySelector('.char-tool.is-all'), 'title', withKeys(t('heroes.strip_all_title')));
     /* not while a reload still opens heroes (soon): their party is not read yet */
     const ib = host.querySelector('.char-invite'), pending = inviting(o.account);
     prop(ib, 'hidden', !(pending || (!(soon && soon.size) && companyOf(o.account))));
@@ -332,7 +338,7 @@ export function mountCharacterStrip(host, o) {
       for (const b of tabs) text(line(b), b.title);
       if (!cut()) break;
       /* the short word is the line's head: a fight's first word (Hunting, Training), else up to its colon or comma (Working, In town, Job done), or the word the hero's own line brings (Idle) */
-      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^\S+/ : /^[^:,]*/)[0]);
+      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(b.matches('.is-hunting') ? /^[^\s:,]+/ : /^[^:,]*/)[0]);
       if (!cut()) break;
       cls(host, 'is-names', tight);
     }
@@ -352,6 +358,8 @@ export function mountCharacterStrip(host, o) {
   }
   const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => { clearLaunchers(); if (!ironHud(doc)) fitDoing(); }) : null;
   if (fitRoom) for (const e of [host, ...beside]) fitRoom.observe(e);
+
+  const counts = win.setInterval ? win.setInterval(() => { if (!doc.hidden && host.offsetWidth && ironHud(doc)) patch(); }, STAMINA_TICK_MS) : 0;
 
   /* ONE PLAIN LINE under the strip, at the hero pressed: why that press opened nothing (boot.js openHero). Display only. */
   function say(slot, words, ms) {
@@ -386,8 +394,8 @@ export function mountCharacterStrip(host, o) {
     patch();
     const r = await press;
     patch();
-    const said = r.c ? [r.ok ? '' : refusalText(r, r.c.lead), groupedWords(r.c, r)].filter(Boolean).join(' ') : '';
-    if (said && o.alerts) o.alerts.say(r.c.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });   // where the alert's own press says it
+    const line = r.c ? groupedLine(r.c, r, r.ok ? '' : refusalText(r, r.c.lead), uiIron(win.document)) : null;
+    if (line && o.alerts) o.alerts.say(r.c.lead, line);   // where the alert's own press says it
   }
 
   /** A PRESS ON A HERO'S BADGE (boot.js; Tyler 2026-12-20: "if I click it to take me to it"): that hero is shown and its newest line is
@@ -433,6 +441,6 @@ export function mountCharacterStrip(host, o) {
     invitePressed,
     alertGo,
     point,
-    destroy() { win.clearTimeout(noteTimer); if (fitRoom) fitRoom.disconnect(); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
+    destroy() { win.clearTimeout(noteTimer); if (counts) win.clearInterval(counts); if (fitRoom) fitRoom.disconnect(); note.remove(); offAccount(); offAlerts(); for (const off of offs.values()) off(); offs.clear(); host.remove(); },
   };
 }

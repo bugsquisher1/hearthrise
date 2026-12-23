@@ -40,16 +40,15 @@
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron } from '../render/ui-skin.js';
-import { SHELL_WINDOWS } from '../data/shell-windows.js';
-import { markup } from '../render/paint.js';
+import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
-import { again, windowCovered, pressDetails, createPressHold, createQuickPress } from './top-press.js';
-import { pathShows } from '../session/path-sections.js';
+import { again, windowCovered, tabShown, pressDetails, createPressHold, createQuickPress } from './top-press.js';
+import { pathKeys } from './key-locked.js';
 import { switchOn } from '../session/player-switch.js';
 import { STACK_WINDOWS } from '../data/the-path.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
-import { createShellHud, fightOn } from './shell-hud.js';
+import { createShellHud, fightOn, calmOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, dropOf, trimEnds } from './window-fit.js';
@@ -59,16 +58,17 @@ import { coachWindow } from '../data/hunt-tutorial.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
 import { mountContextMenu } from './context-menu.js';
 import { menuProvidersOf } from './menu-providers.js';
-import { followDeaths, deathPopupOf } from './death-popup.js';
+import { followDeaths, deathPopupOf, deathSubject } from './death-popup.js';
 import { followTalentAsk } from './talent-ask.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy, summarySeen } from '../hunt-view/summary-recorder.js';
 import { openEnd, standOver } from './last-stand.js';
 import { sizeStore, placeStore, gripHtml } from './window-sizes.js';
 import { pressWindow } from './window-drag.js';
-import { leftDockOf, clearPart, softPart, plateUnder } from './iron-place.js';
+import { leftDockOf, clearPart, softPart, plateUnder, cornersOf, slideBar } from './iron-place.js';
 import { settleDoneJob, settleAwaySeat, landDoneTries } from '../session/town-poll.js';
 import { chooseByHand, openWaiting } from '../session/rare-open.js';
-import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
+import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
+import { motionReduced } from '../render/motion.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
@@ -104,8 +104,7 @@ export function mountShell(root, o) {
   const opts = o || {};
   const host = opts.host || window;
   const doc = host.document, phoneMq = host.matchMedia(MOBILE_QUERY);
-  const motionMq = host.matchMedia('(prefers-reduced-motion: reduce)');
-  const reducedMotion = () => motionMq.matches;
+  const reducedMotion = () => motionReduced(host);   // the device's, or the player's own (Settings, Reduced Motion)
 
   const shell = doc.createElement('div');
   shell.className = 'hs-shell';
@@ -121,7 +120,7 @@ export function mountShell(root, o) {
   const screenHud = screen.querySelector('[data-hs-hud="screen"]');
   const layer = shell.querySelector('[data-hs-layer]');
 
-  const sizes = sizeStore(opts.character), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
+  const sizes = sizeStore(opts.character, () => (uiIron(doc) ? ctx.peers() : [])), aside = createHomeAside(() => ({ ctx, wm }), (fn) => host.queueMicrotask(fn), () => fightOn(opts));
   const places = placeStore(() => ctx.peers()), keepPlace = (id) => { const at = wm.placedAt(id); if (at || wm.keepsPlace(id)) places.write(id, at); };   // Chat, and under ?ui=iron the Inventory, where the player put it
   const wm = createWindowManager({
     windows: SHELL_WINDOWS,
@@ -130,9 +129,9 @@ export function mountShell(root, o) {
     leftDock: () => leftDockOf(shell, worldHud, DOCK_EDGE, DOCK_GAP),
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, byHand: handHeld, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
-    schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), mayShut: (id) => shutAsk(ctx, id),
+    schedule: (fn, ms) => host.setTimeout(fn, ms), covered: (id) => windowCovered(layer, id), onTab: (id, tab) => uiIron(doc) && tabShown(layer, id, tab), mayShut: (id) => shutAsk(ctx, id),
     /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
-    keyable: (id) => pathShows(ctx.peers(), ctx.account)(id),   // read on a key press, after ctx is built below: one list of heroes, ctx.peers
+    ...pathKeys(doc, () => ctx),
     stack: () => switchOn(ctx.peers(), STACK_WINDOWS),   // Settings Keep several windows open; off, one window at a time (Tyler 2026-12-20)
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
@@ -192,7 +191,7 @@ export function mountShell(root, o) {
       el.classList.toggle('is-floating', !p.docked && !p.modal);
       el.classList.toggle('is-modal', !!p.modal); el.classList.toggle('is-centred', !!p.centred);   // ?ui=iron (iron-sizes.js centreDocked); window-fit.js sets how far down
       if (!p.centred && !p.modal && el.style.translate) el.style.translate = '';
-      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.z);
+      el.classList.toggle('is-top', p.top); el.style.zIndex = String(p.id === 'chat' && keep.has('death') && uiIron(doc) ? 9 : p.z);   // under the death card: at 1366x768 a press on its Bless landed in Chat (review H147)
       if (p.size) for (const z of ['s', 'm', 'r', 'l']) el.classList.toggle('is-size-' + z, p.size === z);   // ?ui=iron: a tab can draw at another size class (window-manager.js showsTab)
       el.style.width = p.width ? p.width + 'px' : '';
       el.style.height = p.height ? p.height + 'px' : '';
@@ -218,7 +217,7 @@ export function mountShell(root, o) {
   /* ── Widgets: shown, faded and placed from the layout ── */
   function paintWidgets() {
     /* The window opacity follows the character's residue on every repaint (a Settings drag included). */
-    applyPanelAlpha(ctx.doc, ctx.character);
+    applyPlayPrefs(ctx);
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       let el = box.querySelector('[data-hs-widget="' + row.id + '"]');
@@ -259,7 +258,7 @@ export function mountShell(root, o) {
     for (const row of hud.rows()) {
       const box = row.layer === 'screen' ? screenHud : worldHud;
       const el = box.querySelector('[data-hs-widget="' + row.id + '"]');
-      if (!el) continue;
+      if (!el || el.querySelector('.it-go')) { if (el) el.style.left = el.style.top = ''; continue; }   // the new top bar's right piece stands where its sheet puts it (iron-top.css)
       const at = placeWidget(hud.layoutOf(row.id), { width: box.clientWidth, height: box.clientHeight }, { width: el.offsetWidth, height: el.offsetHeight }, hud.isMoved(row.id));
       el.style.left = at.left + 'px';
       el.style.top = at.top + 'px';
@@ -352,10 +351,11 @@ export function mountShell(root, o) {
     const iron = uiIron(doc), wins = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)'));
     const box = (w) => { const r = w.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height, z: Number(w.style.zIndex) || 0 }; };   // a centred window is placed by a transform
     const modals = iron ? wins.filter((w) => w.classList.contains('is-modal')).map(box) : [];
-    for (const w of wins) if (!w.classList.contains('is-modal')) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
+    for (const w of wins) w.classList.toggle('is-plate-under', modals.length > 0 && plateUnder(box(w), modals));
+    const bar = worldHud.querySelector('[data-hs-widget="hunt-topbar"]'); if (bar) bar.classList.toggle('is-plate-under', iron && plateUnder(box(clearPart(bar)), wins.filter((w) => w.matches('.is-modal, .is-centred')).map(box)));   // ...and the hunt's bar in town, its name over the window's own
   }
   function capDock() {
-    platesUnder();
+    platesUnder(); slideBar(doc, worldHud, DOCK_GAP);
     const b = shell.getBoundingClientRect();
     const rel = (e) => { const q = e.getBoundingClientRect(); return { left: q.left - b.left, top: q.top - b.top, width: q.width, height: q.height }; };
     const shown = Array.from(worldHud.querySelectorAll('[data-hs-widget]'));
@@ -367,7 +367,7 @@ export function mountShell(root, o) {
     /* ...and under ?ui=iron under the target's frame too, where the window still ends above the bar (iron-place.js underTarget). Its place is
        kept while it hides between fights, so the window never hops as targets come and go. */
     const soft = keepers.map((e) => { const f = softPart(e); if (f) targetSeen.set(e, rel(f)); return targetSeen.get(e) || null; }).filter(Boolean);
-    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep, soft } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
+    fitDocked(layer, bars, phoneMq.matches ? SHEET_GAP : DOCK_EDGE, hunting ? { tops: keep.concat(cornersOf(doc).map(rel)), soft, calm: uiIron(doc) && calmOn(opts) } : null, Array.from(doc.querySelectorAll('.hi-dock'), rel).filter((q) => q.width > 0 && q.height > 0), Array.from(worldHud.querySelectorAll('.hi-medal'), rel));   // a short World in town: a window whose content needs it rises over the bar (never in a hunt); scroll regions end on a whole row (window-fit.js)
     /* The home window (Chat) stands above the bar where its column crosses it and below the widgets over its
        column (a four-seat party panel), never over either: it shrinks, or slides right past them (hud.js homeAt).
        Measured from its home column every time, so it comes back when the panel gets shorter. */
@@ -455,8 +455,8 @@ export function mountShell(root, o) {
   /* The ring's boxes: the World shell, the screen layer, then the whole screen around them (the character strip's
      Characters button and hero tabs, src/app/character-strip.js). */
   const ringRoots = [shell, screen, opts.screen || doc.body];
-  const offWm = wm.subscribe(onWm), offAsks = followAsks(wm);
-  wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row)); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
+  const offWm = wm.subscribe(onWm), offAsks = followAsks(wm, () => uiIron(doc));
+  wm.openAtStart((row) => !aside.asked(row) && (startShut(ctx, row) || aside.waits(row))); noteCoachWindows(ctx);   // Chat stands open at its home unless the player shut it (Tyler 2026-10-22, ./start-open.js); the coach's first window change is the player's
   /* A reset or a size-class reload moves every line of the HUD layout window too. */
   const offHud = hud.subscribe((id) => { paintWidgets(); if (id === null) for (const w of wm.openIds()) refresh(w); });
 
@@ -467,7 +467,7 @@ export function mountShell(root, o) {
     const cs = ctx.character;
     /* ...and a new hunt that starts closes the last one's (playtest v0.2.127: it stayed open over the next hunt) */
     if (cs && takeStarted(cs) && wm.isOpen('hunt-summary')) wm.close('hunt-summary');
-    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !wm.isOpen('death')) queueMicrotask(() => openEnd(ctx, wm));
+    if (cs && (takeFresh(cs) || standOver(ctx)) && !deathPopupOf(cs) && !(wm.isOpen('death') && (!uiIron(doc) || deathSubject(ctx)))) queueMicrotask(() => openEnd(ctx, wm, uiIron(doc)));
   }
 
   /* The display tick: components patch their clocks and play the timeline's due events. A hidden page patches nothing (nobody reads it). */
@@ -592,7 +592,7 @@ export function mountShell(root, o) {
       doc.removeEventListener('keydown', onKey); offShield(); pressHold.destroy();
       phoneMq.removeEventListener('change', onSizeClass);
       host.removeEventListener('resize', onResize);
-      clearPanelAlpha(ctx.doc);
+      clearPlayPrefs(ctx.doc);
       shell.remove();
       screen.remove();
     },

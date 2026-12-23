@@ -104,7 +104,7 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     const tick = () => {
       const left = Math.ceil((until - Date.now()) / 1000);
       press.disabled = left > 0;
-      press.textContent = left > 0 ? RESEND + ' (' + left + ' s)' : RESEND;
+      press.textContent = left > 0 ? RESEND + ' (' + say('{s}s', { s: left }) + ')' : RESEND;
       if (left > 0 && press.isConnected) setTimeout(tick, 1000);
     };
     tick();

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-m4q94d, 2026-12-23), for v0.3.39, off by default (the coordinator asked for it there). The tick can send its hunt saves to copies of hr-accrue (hr-accrue-s1..sN) in turn, a pool of workers each, instead of the one the players' pages use: dial hr_tick_config.save_pools, 0 = off, as it lands. A fire numbers its bodies most behind first. Two md5-pinned splices (hr_tick_cron_run, hr_hunt_roster_sharded). Turn the dial on only after tools/deploy-edge.local.mjs has put every copy live. EDGE-ORDER: either (the dial lands at 0)."
+}

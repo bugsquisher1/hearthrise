@@ -178,7 +178,7 @@ function training() {
   }
   console.log('dummy rungs: ' + SINK_RULES.house_dummy.prices.map(n).join(' / ') + ' in the order the account picks skills.');
   console.log('training items: ' + TRAINING_GEAR.hours.map((h) => h + ' h for ' + n(TRAINING_GEAR.gold[h]) + ' g = ' + n(TRAINING_GEAR.gold[h] / h) + ' g an hour for +' + n(R.xpPerHour) + ' XP an hour over the plain rate (' + (TRAINING_GEAR.gold[h] / (h * R.xpPerHour)).toFixed(2) + ' g a skill XP)').join('; ') + '; ' + TRAINING_GEAR.buyPerDay + ' a day an account.');
-  console.log('min Level ' + R.minLevel + ', a session at most ' + R.maxHours + ' h, the dummy needs the ' + R.houseTier + '.');
+  console.log('min Level ' + R.minLevel + ', ' + (R.maxHours === null ? 'no longest session' : 'a session at most ' + R.maxHours + ' h') + ', the dummy needs the ' + R.houseTier + '.');
 }
 
 /* Every Home price a ruling may rest on, for all seven players (the arithmetic of `measure.mjs price`, one row a price). */

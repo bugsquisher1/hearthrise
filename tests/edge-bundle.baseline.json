@@ -1365,9 +1365,59 @@
         "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
       },
       {
-        "bytes": 4212419,
+        "bytes": 4215899,
         "on": "2026-12-22",
-        "why": "training has no longest session (Tyler 2026-12-21): trainingStopMs keeps the yard uncut when TRAINING_RULES.maxHours is null, and src/data/training.js says why; +698 B over the v0.3.39 base"
+        "why": "Bold's finds and harder blows, the pity lift, the new default settings, on the set with the hunt look-ahead"
+      },
+      {
+        "bytes": 4216080,
+        "on": "2026-12-22",
+        "why": "the Slake's fade past Level 65"
+      },
+      {
+        "bytes": 4216241,
+        "on": "2026-12-22",
+        "why": "the Mill Cellar's health note and its advice rows"
+      },
+      {
+        "bytes": 4219916,
+        "on": "2026-12-23",
+        "why": "the whole worker's CPU meter, saves sharing a worker are cut or deferred before its 2 s (hunt-settle.js), on the fight defaults"
+      },
+      {
+        "bytes": 4220299,
+        "on": "2026-12-23",
+        "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
+      },
+      {
+        "bytes": 4220935,
+        "on": "2026-12-23",
+        "why": "a page's poll in a worker with no CPU left answers its hunt as it stands instead of simulating (o.poll, hunt-settle.js), so pages cannot get a worker stopped with other parties' saves in it; no new module"
+      },
+      {
+        "bytes": 4222267,
+        "on": "2026-12-23",
+        "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
+      },
+      {
+        "bytes": 4222846,
+        "on": "2026-12-23",
+        "why": "the new UI copy joined with set/v0.3.39 fc25bab571: training has no longest session (13w51h, trainingStopMs) and workstation prices in goods (1675); no new module"
+      },
+      {
+        "bytes": 4184459,
+        "on": "2026-12-23",
+        "why": "cut locked in (38387 bytes)"
+      },
+      {
+        "bytes": 4184019,
+        "on": "2026-12-23",
+        "why": "cut locked in (440 bytes)"
+      },
+      {
+        "bytes": 4187783,
+        "on": "2026-12-23",
+        "why": "the training limits: the engine reads a session's target level and names the two new ends, gold_reserve and target_level (S-218)"
       }
     ]
   }

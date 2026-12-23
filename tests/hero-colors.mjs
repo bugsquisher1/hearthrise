@@ -37,8 +37,10 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '000000c0-0000-4000-a000-0000901dc101';
@@ -93,7 +95,7 @@ export const MUTANTS = {
   helper_open: { arm: 'HC-GRANT', why: 'a helper is the client\'s', ddl: `grant execute on function ${TOUCH} to authenticated` },
   no_baseline: { arm: 'HC-GRANT', why: 'the verb is not on the client baseline', ddl: "delete from public.hr_client_rpc_baseline where proname = 'hr_hero_colors_set'" },
   repin_lost: { arm: 'HC-AGAIN', why: 'a second apply refuses because the pin forgot this file\'s own image', sql: [FILE, /('public\.hr_outfit_set\(integer,text,jsonb,uuid\)', '3b261fe4efc49f28df681742affc584f', ')[0-9a-f]{32}'/, '$100000000000000000000000000000000\''] },
-  words_same_lost: { arm: 'HC-CLIENT', why: 'colors_same has no words', js: ['src/data/refusal-words.js', [["  colors_same: 'Those are the colors you already have. You weren\\'t charged.',\n", '']]] },
+  words_same_lost: { arm: 'HC-CLIENT', why: 'colors_same has no words', js: ['src/data/refusal-words.js', [["  colors_same: 'These colors are already applied. You weren\\'t charged.',\n", '']]] },
   words_limit_hardcoded: { arm: 'HC-CLIENT', why: 'the limit\'s words ignore the server\'s number', js: ['src/shell/intent-words.js', [["perday: r.figures.per_day", "perday: 10"]]] },
   figures_dropped: { arm: 'HC-CLIENT', why: 'the session drops the limit\'s number', js: ['src/session/refusal.js', [["'slots', 'price', 'per_day']", "'slots', 'price']"]]] },
   press_own_price: { arm: 'HC-CLIENT', why: 'the press sends a price of its own', js: ['src/session/hero-color-intents.js', [['p_colors, p_price: price,', 'p_colors, p_price: 1,']]] },
@@ -462,7 +464,7 @@ const ARMS = {
     const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
     /* every mask set (src/data/world/atlas-sets.js MASK_SETS: hunt-masks for `heroes`, factionwear-masks for `factionwear`) */
     const { MASK_SETS } = await import(pathToFileURL(join(ROOT, 'src/data/world/atlas-sets.js')).href);
-    const maskAtlases = Object.keys(MASK_SETS).map((set) => ({ manifest: JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')),
+    const maskAtlases = Object.keys(MASK_SETS).map((set) => ({ manifest: openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'))),
       img: decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png'))) }));
     const { OUTFITS } = X.HO;
     for (const [id, r] of Object.entries(OUTFIT_ROWS)) {
@@ -554,13 +556,13 @@ const ARMS = {
     if (X.OF.dyeKeyOf(C1) !== '1.2.3.4') out.push('dyeKeyOf reads ' + X.OF.dyeKeyOf(C1));
     /* THE WORDS, the design's, with the server's number */
     const said = (body) => X.IW.refusalText(X.REF.refusalOf({ ok: true, body: Object.assign({ ok: false }, body) }));
-    if (said({ error: 'colors_same' }) !== 'Those are the colors you already have. You weren\'t charged.') out.push('colors_same says ' + said({ error: 'colors_same' }));
-    if (said({ error: 'colors_limit', per_day: R.perDay }) !== `You've used today's color changes (${R.perDay}). More come at midnight UTC.`) out.push('colors_limit says ' + said({ error: 'colors_limit', per_day: R.perDay }));
-    if (said({ error: 'colors_limit', per_day: 3 }) !== 'You\'ve used today\'s color changes (3). More come at midnight UTC.') out.push('a moved row still says ' + said({ error: 'colors_limit', per_day: 3 }));
+    if (said({ error: 'colors_same' }) !== 'These colors are already applied. You weren\'t charged.') out.push('colors_same says ' + said({ error: 'colors_same' }));
+    if (leftAs(said({ error: 'colors_limit', per_day: R.perDay })) !== `You've used today's color changes (${R.perDay}). Resets in {left}.`) out.push('colors_limit says ' + said({ error: 'colors_limit', per_day: R.perDay }));
+    if (leftAs(said({ error: 'colors_limit', per_day: 3 })) !== 'You\'ve used today\'s color changes (3). Resets in {left}.') out.push('a moved row still says ' + said({ error: 'colors_limit', per_day: 3 }));
     if (!X.IW.refusalWords('colors_limit') || X.IW.refusalWords('colors_limit') === X.RW.REFUSAL_FALLBACK) out.push('colors_limit has no plain line');
     /* THE TRY-ON TELLS THE TRUTH: every part by its name; an outfit with none says why */
     const knight = X.OW.showsWords(X.OF.OUTFIT_ROWS.knight, false);
-    if (!/^Dyeable here: Plume, Waist cloth$/.test(knight)) out.push('the knight\'s try-on says ' + knight);
+    if (!/^Dyeable here: Plume, Waist Cloth$/.test(knight)) out.push('the knight\'s try-on says ' + knight);
     const hidden = X.OW.showsWords(X.OF.OUTFIT_ROWS.knight, true);
     if (!/show only on other outfits/.test(hidden)) out.push('a save the knight can\'t show says ' + hidden);
     const druid = X.OW.showsWords(X.OF.OUTFIT_ROWS.druid, false);

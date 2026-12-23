@@ -73,6 +73,7 @@
 import { WEIGHT_FOR_ROLE } from './hunt-roles.js';
 import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
+import { runRulesOf } from './tower.js';
 import { END_ORDER, STAMINA_LOW_MIN, BAG_NEAR_FULL_PM } from './hunt-sessions.js';
 import { nextUnlocks } from './skill-unlocks.js';
 import { reachableSources } from './catalogue-coherence.js';
@@ -462,7 +463,8 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* Tyler 2026-10-25: the stance, chase and distance sit ON the bar's right side, never behind the sliders popup. */
   step('fight_settings', 'Heavy Damage Taken',
     'Set Fighting Style to Defensive.',
-    'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }] },
+    /* done once the style moved, or it reads Defensive already (a tank's own default since 1621-party-styles-role-defaults: one on it was told to set it) */
+    'hud_vitals', { kind: 'any', of: [READ, { kind: 'stance_changed' }, { kind: 'stance_defensive' }] },
     /* off the scale only: on it the party falls back by itself and the Risk is the answer (fell_back, risk_pick) */
     { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, FRESH, { kind: 'off_scale' }, { kind: 'eating_fast', n: BEATING_EATS, perHour: BEATING_PER_HOUR }], hooks: ['[data-coach-hook="stance"]'] }),
   /* Gated on THIS hero's Level (the server's level_xp), not only on the account having a second hero in town: a
@@ -629,17 +631,18 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('into_the_thicket', 'Into the Thicket',
     'Open Hunts, pick ' + HUNT_INDEX[THICKET].name + ' and press Enter.',
     'hunt_picker', { kind: 'enter', hunt: THICKET },
-    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN] }),
+    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name + '.', when: [THICKET_OPEN, { kind: 'not_climbing' }] }),
   /* ── D / E. The second hunt and the second return ─────────────────── */
   /* Done when Tamsin pays, or once the hero hunts PAST the Thicket (#58, Andy: the wolves still held, out of the
      Sewer the card sent him back to the Thicket; the tally on screen still counts them and she still pays). */
   step('tamsin_pays', 'Payment in Town', wolvesWait(),
     'world', { kind: 'any', of: [{ kind: 'ladder_done' }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
   step('save_setup', 'Save Setup',
-    'Press Setup on the action bar, then New Setup, then Save.',
+    'Press Setup on the Action Bar, then New Setup, then Save.',
     'hunt_prep', { kind: 'setup_saved' }, { when: [IN_TOWN, { kind: 'bar_saved' }, { kind: 'been', hunt: THICKET }],
       inWindow: 'Press New setup, name it, then Save.',
-      hooks: ['[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
+      /* ?ui=iron: the bar's door to Loadouts stands under Combat Rules, then under the loadout's name (its words: key-words.js) */
+      hooks: ['.hi-key[data-x="hb.controls"]', '.hi-pop.is-preset > .hi-pop-go', '[data-hs-act="setups"]', '[data-hs-win="hunt-prep"] [data-coach-hook="setup-save"]'] }),
   /* ── F. Day one: each waits for the chain, then starts on its own fact ── */
   step('harvest_juice', 'Turnips Ready',
     'Harvest the turnips on the Farm, then press them into juice in Work.',
@@ -841,6 +844,7 @@ const FACTS = Object.freeze({
   been: (p, f) => reached(f, p.hunt, p.past === true),
   not_in: (p, f) => f.huntId !== p.hunt,
   not_elsewhere: (p, f) => !f.huntId || f.huntId === p.hunt,
+  not_climbing: (p, f) => !runRulesOf(f.huntId),   // a card that sends the hero to a ground waits for the end of a Burning Tower climb or a Catacomb wing
   /* out of that hunt now, or already hunting past it (back in it later is not a step back) */
   ended: (p, f, c) => f.huntId !== c.openedIn || (!!c.openedIn && reached(f, c.openedIn, true)),
   hunt_age: (p, f) => (!f.huntId || !HUNT_INDEX[f.huntId] || !past(f.huntId, p.past) ? false : known(f.huntMs, (ms) => ms >= p.min)),
@@ -927,6 +931,7 @@ const FACTS = Object.freeze({
   target_changed: (p, f) => (f.targetMode && ROLE_DEFAULTS[f.role] ? f.targetMode !== ROLE_DEFAULTS[f.role].tmode : null),
   distance_changed: (p, f) => (Number.isInteger(f.distance) && ROLE_DEFAULTS[f.role] ? f.distance !== ROLE_DEFAULTS[f.role].dist : null),
   stance_changed: (p, f) => (f.stance && ROLE_DEFAULTS[f.role] ? f.stance !== ROLE_DEFAULTS[f.role].stance : null),
+  stance_defensive: (p, f) => (f.stance ? f.stance === 'defensive' : null),
   /* this hunt, as the analyzer counts it */
   drank: (p, f) => known(used(f, 'drink'), (r) => r.length > 0),
   bought_drinks: (p, f) => known(used(f, 'drink', 'store'), (r) => sum(r) >= p.n),
@@ -1206,7 +1211,8 @@ const SAY = Object.freeze({
     const i = foodSlot(f);
     if (i < 0) return Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_rule_any'), textIn: t('coach.cellar_rule_in_any'), barSlot: f.slots.findIndex(on) } : null;
     const pct = hpBelow(f.slots[i]);
-    return { text: f.grouped ? f.grouped.rule(pct) : t('coach.cellar_rule', { slot: spot(f, i), pct }), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i };
+    /* the new bar keeps food in Supplies, which has no such rule page: the same words inside a window too (hunting review 2026-12-23, H98) */
+    return f.grouped ? { text: f.grouped.rule(pct), barSlot: i } : { text: t('coach.cellar_rule', { slot: spot(f, i), pct }), textIn: t('coach.cellar_rule_in', { pct }), barSlot: i };
   },
   cellar_waits: (f) => (Array.isArray(f.slots) && f.slots.some(on) ? { text: t('coach.cellar_waits') } : null),
   add_skill: (f) => {

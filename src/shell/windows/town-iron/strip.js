@@ -5,6 +5,7 @@
 // nothing. Under reduced motion each stands on its first frame. A hero wears their own outfit in their own colors (src/render/outfit-sprite.js).
 // ════════════════════════════════════════════════════════════════════════
 import { attr } from '../../../render/paint.js';
+import { motionReduced } from '../../../render/motion.js';
 import { outfitArt, outfitMasks, dyesOf } from '../../../render/outfit-sprite.js';
 import { recolourPixels } from '../../../world/hero-dye.js';
 import { lookColors } from '../../../data/outfits.js';
@@ -13,7 +14,7 @@ import { outfitOf } from '../../../session/character-sections.js';
 import { el, IMG, LOADED } from './brush.js';
 
 /** Whether the player asked for less motion. */
-export const still = (doc) => { const w = doc.defaultView; return !w || !w.matchMedia || w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+export const still = (doc) => { const w = doc.defaultView; return !w || !w.matchMedia || motionReduced(w); };
 
 /** Call `step` every `ms` until `node` leaves the page; never under reduced motion. */
 export function beat(node, ms, step) {
@@ -54,7 +55,7 @@ export function strip(im, fw, n, X, Y, fps, o = /** @type {{at?: number, once?: 
 /** A townsperson's clip as a strip: { image, n, fps }; 'reeve' is the packed one. Null before its sheet has come. */
 export function folk(name, clip = 'idle', dir = 's') {
   if (name === 'reeve') return IMG.reeve ? { image: IMG.reeve, n: 4, fps: 5 } : null;
-  const art = LOADED.get(name.startsWith('outfit_') ? 'heroes' : 'townsfolk'), row = art && art.manifest.sprites[name], a = row && (row.anims[clip] || row.anims.idle), at = a && (a.dirs[dir] || a.dirs.s);
+  const art = [...LOADED.values()].find((s) => s.manifest.sprites && s.manifest.sprites[name]), row = art && art.manifest.sprites[name], a = row && (row.anims[clip] || row.anims.idle), at = a && (a.dirs[dir] || a.dirs.s);
   if (!at) return null;
   const c = el('canvas'), [w, h] = row.frame;
   c.width = w * at.length; c.height = h;

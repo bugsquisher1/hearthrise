@@ -17,6 +17,10 @@ import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { nameOf } from '../../../session/item-sections.js';
 
+/** The new interface's own menu (?ui=iron): iron-menu.js puts its drawing here when it loads with the Inventory, item-acts.js the press it answers first.
+    @type {{ draw: Function | null, act: Function | null }} */
+export const MENU = { draw: null, act: null };
+
 /** The item's context menu, as markup: every entry the stack has, an entry that is off with its reason on its own visible line under it
     (Tyler 10-25: "if I try to do something and can't, tell me why"; a title is not enough on a phone). A press in flight says nothing:
     the window's line shows it. Display only: each press goes back to actions.js. */

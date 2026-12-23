@@ -20,8 +20,8 @@
 //   LP-5  THE GLOSSARY: a game word is always the same Portuguese word (tools/lang/glossary.json terms).
 //   LP-6  TYPE: no straight quote, no semicolon, no em dash that the English lacks, no double space, no tag; edges as the English's.
 //   LP-7  THE TABLES FILE: src/app/word-tables.js imports every module whose words are put in place, and no other (--write).
-//   LP-8  NAMES: every hunting ground's article is known (src/data/text/pt-BR/articles.js) or it is listed there as taking none. In Polish every ground
-//         and every boss has its forms (src/data/text/pl-PL/cases.js) and every item's noun its counts (plurals.js).
+//   LP-8  NAMES: every hunting ground's and every monster's article is known (src/data/text/pt-BR/articles.js), or the ground is listed there as
+//         taking none. In Polish every ground and every boss has its forms (src/data/text/pl-PL/cases.js) and every item's noun its counts (plurals.js).
 //   LP-9  THE PAGE IN PORTUGUESE (a process of its own): the tables stand, differ from English in words alone, are frozen, and the readers answer:
 //         plurals, decimals, "no Porão do Moinho", a server's line; and in English nothing of it runs.
 //   LP-10 tools/lang/not-read.mjs: every rule still matches something.
@@ -55,10 +55,10 @@ const ENGLISH = /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|
 /** @type {Record<string, any>} */
 const LANGS = {
   'pt-BR': { name: 'Portuguese', english: ENGLISH, glossary: 'glossary.json', page: 'src/app/in-language.js', legal: /vale a versão em inglês/,
-    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'domingo, 3 de janeiro, às 22:00 UTC' } },
-  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
+    reads: { ground: 'no Porão do Moinho', sewer: 'no Esgoto', dec: '2,5', whole: '22.800', short: '34,5k', many: 'Barras de Bronze', five: 'Barras de Bronze', list: 'A, B e C', zero: '0 Níveis', pool: '1 pesada, +4,6% PV máx.', fed: '[[item:bones]]', town: 'Recomeça em 4\u00a0d 4\u00a0h' } },
+  'pl-PL': { name: 'Polish', forms: ['w', 'do', 'z', 'acc', 'many', 'f'], glossary: 'glossary.pl.json', page: 'src/app/in-polish.js', legal: /wiążąca jest wersja angielska/,
     english: /(?<![\p{L}’'])(the|and|with|your|you|from|this|that|have|not|will|when|every|each|of|for|is|are|at|an|hero|heroes|hunt|hunts|level|gold)(?![\p{L}’'])/iu,   // "to", "by", "on" and "was" are Polish words
-    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'niedziela, 3 stycznia, godz. 22:00 UTC' } },
+    reads: { ground: 'w Piwnicy Młyna', sewer: 'w Kanałach', dec: '2,5', whole: '22\u00a0800', short: '34,5k', many: 'Brązowe Sztabki', five: 'Brązowych Sztabek', list: 'A, B i C', zero: '0 Poziomów', pool: '1 ciężki, +4,6% maks. HP', fed: '[[item:bones]]', town: 'Powrót za 4\u00a0d 4\u00a0h' } },
 };
 
 /* ── THE PAGE IN ANOTHER LANGUAGE, in a process of its own (the language is picked once a process) ── */
@@ -109,7 +109,7 @@ async function shapeOf(code) {
     dec: L.say('{n}', { n: 2.5 }), whole: F.whole(22800), short: F.short(34500), many: manyName(ITEMS.bronze_bar.n), five: manyName(ITEMS.bronze_bar.n, 5), list: L.joinWords(['A', 'B', 'C']),
     pool: (await import(at('src/data/armour-weights.js'))).wornWeights({ body: 'bronze_platebody' })[0].text,
     zero: t('hunts.range_under', { count: 0 }), jobs: jobRecipes().length,
-    fed: noticeLine(HERO_LINES, 'fed the Great Hearth a [[item:bones]].'), town: noticeLine(TOWN_LINES, 'Havora Hearthrise over. Next: Sunday 3 January at 22:00 UTC'),
+    fed: noticeLine(HERO_LINES, 'fed the Great Hearth a [[item:bones]].'), town: noticeLine(TOWN_LINES, 'Havora Hearthrise over. Next: Sunday 03 January at 22:00 UTC', { at: Date.UTC(2026, 11, 13, 22), now: Date.UTC(2026, 11, 30, 17, 30), left: F.timeLeft }),
   };
   process.stdout.write(JSON.stringify({ strings, frozen, says }));
 }
@@ -251,6 +251,8 @@ async function nameFaults(w) {
     const NO_ARTICLE = ['Wickstead'];   // names that take none
     const { ART } = await import(at('src/data/text/pt-BR/articles.js'));
     for (const h of Object.values(HUNT_INDEX)) { const n = w.src[h.name]; if (n && !own(ART, n) && !NO_ARTICLE.includes(n)) out.push('LP-8 ' + n + ' has no article in src/data/text/pt-BR/articles.js'); }
+    const { MONSTERS } = await import(at('src/data/monsters.js'));
+    for (const m of Object.values(MONSTERS)) { const n = w.src[m.name]; if (n && !own(ART, n)) out.push('LP-8 the monster ' + n + ' has no article in src/data/text/pt-BR/articles.js'); }
     for (const n of Object.keys(ART)) if (!names.has(n)) out.push('LP-8 no text is written ' + n);
     return out;
   }
@@ -348,8 +350,9 @@ if (process.argv.includes('--selftest')) {
     plant('a form asked for in Portuguese', 'LP-13', (c) => { c.rows['hunts.lead_hunting'] = c.rows['hunts.lead_hunting'].replace('{ground}', '{ground:w}'); }),
   ];
   const bent8 = await nameFaults({ ...pl, src: { ...pl.src, 'Mill Cellar': 'Nowa Piwnica', 'Bronze Bar': 'Brązowe Coś' } });
-  const red8 = bent8.length >= 2 && !(await nameFaults(pl)).length;
-  console.log((red8 ? '  ok   ' : '  RED  ') + 'a ground with no forms, an item with no counts -> LP-8');
+  const beast8 = await nameFaults({ ...w, src: { ...w.src, 'Rat King': 'Rato Coroado' } });
+  const red8 = bent8.length >= 2 && !(await nameFaults(pl)).length && beast8.some((f) => /monster Rato Coroado/.test(f)) && !(await nameFaults(w)).length;
+  console.log((red8 ? '  ok   ' : '  RED  ') + 'a ground with no forms, an item with no counts, a monster with no article -> LP-8');
   const en = run('en'), pt = run('pt-BR');
   const bent = { ...pt, strings: pt.strings.map(([p, v], i) => [p, i === 7 ? 'Outra Coisa' : v]) };
   const red9 = pageFaults(en, bent, {}, w.keyOf, w.lang).length > 0 && pageFaults(en, { ...pt, frozen: 3 }, w.src, w.keyOf, w.lang).length > 0;

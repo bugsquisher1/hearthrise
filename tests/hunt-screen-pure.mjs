@@ -201,7 +201,7 @@ async function pure(base) {
     early.hunt_analyzer.hero.level.eta_h = null;
     const e = M.HS.analyzerOf(characterOf(early));
     if (!e || e.hero.kills !== a.kills || e.hero.rated || e.hero.perHour.levelXp !== null || e.nextLevelMs !== null) {
-      fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Per hour after 10 min.": ' + JSON.stringify(e && { kills: e.hero.kills, rated: e.hero.rated, perHour: e.hero.perHour, next: e.nextLevelMs }));
+      fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Per hour after 10m.": ' + JSON.stringify(e && { kills: e.hero.kills, rated: e.hero.rated, perHour: e.hero.perHour, next: e.nextLevelMs }));
     }
     const later = M.HS.analyzerOf(characterOf(FIXTURE));
     if (!later || !later.hero.rated || later.hero.perHour.levelXp !== a.per_hour.xp) fails.push('HS-4 once the server sent rates, the per-hour rows did not come back');

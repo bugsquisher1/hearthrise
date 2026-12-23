@@ -18,11 +18,13 @@
 //   RW4 the refusal the session hands back names the item the server named
 //       (hr_apply's detail, one level down on an edge refusal; a malformed id never)
 //   RW5 a verb's own line wins over the code's (an equip mid-hunt); another verb keeps the code's
-//   RW6 a Talents town pick refused not_offered (hr_talent_spend) reads as the Talents' words, through the real
+//   RW9 a bag at its cap says the bag, never Storage (played 2026-12-23: Unequip and the Shop said "Storage full" over an empty Storage: the
+//       engine's `bank` is the hero's bag, hr_apply bank_full); a deposit Storage has no room for says Storage, through the real session
+//   RW6 a Talents pick refused not_offered (hr_talent_spend) reads as the Talents' words, through the real
 //       press and on the card's own reader, while the shop's not_offered keeps the shop's line (lane/borrow-price-card)
 //   RW7 a boss's call and a keyed hall the server refuses `not_ready` name each seat and why (QA pass 11 B: "Party not ready, not charged" named
 //       nobody), through the real presses and the Hunts page's own words, the ground by its name; a seat with no name is still a member
-//   RW8 every refusal that asks for a home (a property tier by name, or a bigger home) says where to get it: "on the Deed tab in House"
+//   RW8 every refusal that asks for a home (a property tier by name, or a bigger home) says where to get it: "in the House window"
 //       (Tyler 12-06: "wtf is the Hearthside Homestead"; the ladder is plain genre words, src/data/homestead-tiers.js)
 //
 //   node tests/refusal-words.mjs            run
@@ -154,14 +156,25 @@ const CLAIMS = {
     if (other !== M.RW.REFUSAL_WORDS.hunt_open) out.push('RW5 another verb\'s hunt_open reads ' + JSON.stringify(other));
     return out;
   },
+  RW9: async (M) => {
+    const out = [], full = { ok: false, error: 'bank_full', detail: { ok: false, error: 'bank_full', detail: { cap: 100, stacks: 101 } } };
+    const cs = new M.CS.CharacterSession({ slot: 0, uid: 'u', server: { intents: null, rpc: async () => ({ ok: true, body: { ok: false, error: 'bank_full', cap: 100 } }) } });
+    for (const verb of ['equip', 'shop_buy', 'cache_open']) {
+      const said = M.IW.refusalText(await cs._settled({ ok: false, status: 409, body: { ...full, verb } }));
+      if (said !== 'Bag full') out.push('RW9 ' + verb + ' with a full bag reads ' + JSON.stringify(said));
+    }
+    const put = M.IW.refusalText(await cs.moveStorage('oak_log', 1, 'deposit'));
+    if (put !== 'Storage full') out.push('RW9 a deposit into a full Storage reads ' + JSON.stringify(put));
+    return out;
+  },
   RW6: async (M) => {
-    /* a border town's pick the server refuses not_offered (hr_talent_spend_problem): the press hands its verb on, so the line is the
+    /* a pick the server refuses not_offered (hr_talent_spend_problem): the press hands its verb on, so the line is the
        Talents' own; the card's spend-problem line reads the same; the shop's not_offered (no verb) is still the shop's */
     const out = [];
     const account = { server: { rpc: async () => ({ ok: true, body: { ok: false, error: 'not_offered' } }) } };
-    const r = await M.TI.spendTalent(account, { slot: 0, status: 'open' }, 'border.shield_restoration.town', 'use_greater_mend');
+    const r = await M.TI.spendTalent(account, { slot: 0, status: 'open' }, 'challenge.x1', 'long_hold');
     const said = M.IW.refusalText(r), card = M.RP.talentWords('not_offered'), shop = M.IW.refusalText({ ok: false, error: 'not_offered' });
-    if (said !== 'Not offered here') out.push('RW6 a town pick refused not_offered reads ' + JSON.stringify(said) + ' (' + JSON.stringify(r) + ')');
+    if (said !== 'Not offered here') out.push('RW6 a Talents pick refused not_offered reads ' + JSON.stringify(said) + ' (' + JSON.stringify(r) + ')');
     if (card !== 'Not offered here') out.push('RW6 the Talents card says a not_offered pick as ' + JSON.stringify(card));
     if (shop !== 'Shop doesn\'t sell that') out.push('RW6 the shop\'s not_offered reads ' + JSON.stringify(shop));
     return out;
@@ -186,11 +199,11 @@ const CLAIMS = {
   },
   RW8: (M) => {
     const out = [], names = M.HT.PROPERTY_TIERS.map((t) => t.name);
-    const asks = (w) => /^(Requires|Needs|You need)\b/.test(w) && (names.some((n) => new RegExp('\\b' + n + '\\b').test(w)) || /\bhome\b/i.test(w));
-    const walk = (v, at) => { if (typeof v === 'string') { if (asks(v) && !v.includes('on the Deed tab in House')) out.push('RW8 ' + at + ' asks for a home without its source: ' + JSON.stringify(v)); }
+    const asks = (w) => /^(Requires|Needs|You need)\b/.test(w) && (names.some((n) => new RegExp('\\b' + n + '\\b').test(w)) || /\b(?:home|house)\b/i.test(w));
+    const walk = (v, at) => { if (typeof v === 'string') { if (asks(v) && !v.includes('in the House window')) out.push('RW8 ' + at + ' asks for a home without its source: ' + JSON.stringify(v)); }
       else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, at + '.' + k); };
     for (const [k, v] of Object.entries(M.RW)) walk(v, k);
-    if (!(M.RW.REFUSAL_VERB_WORDS.house_dummy.no_home || '').includes('on the Deed tab in House')) out.push('RW8 the dummy refusal lost its source');
+    if (!(M.RW.REFUSAL_VERB_WORDS.house_dummy.no_home || '').includes('in the House window')) out.push('RW8 the dummy refusal lost its source');
     return out;
   },
 };
@@ -203,21 +216,23 @@ async function run(root) {
 }
 
 const MUTANTS = [
-  ['RW8', 'the dummy asks for a home by name only (Tyler 12-06)', 'src/data/refusal-words.js', "no_home: 'You need a House first. Buy one on the Deed tab in House.'", "no_home: 'Requires the House'"],
-  ['RW8', 'a deed refusal drops its source', 'src/data/refusal-words.js', "prereq_property_tier: 'You need a bigger home. Buy the next one on the Deed tab in House.'", "prereq_property_tier: 'Requires the next home'"],
+  ['RW8', 'the dummy asks for a home by name only (Tyler 12-06)', 'src/data/refusal-words.js', "no_home: 'Requires a House. Buy one in the House window.'", "no_home: 'Requires the House'"],
+  ['RW8', 'a deed refusal drops its source', 'src/data/refusal-words.js', "prereq_property_tier: 'Requires a larger house. Upgrade it in the House window.'", "prereq_property_tier: 'Requires the next home'"],
   ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "return why ? said + ' ' + why + '.' : said;", 'return said;'],
   ['RW7', 'the hall drops its seats', 'src/session/boss-intents.js', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: seatsOf(body || {}) });', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: [] });'],
   ['RW7', 'any refusal names seats', 'src/shell/intent-words.js', "const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];", 'const seats = r && Array.isArray(r.seats) ? r.seats : [];'],
   ['RW1', 'the Iron Platelegs code loses its line and its family', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],
-  ['RW1', 'the bad_* family is gone', 'src/data/refusal-words.js', "  [/^(bad|missing)_[a-z0-9_]+$|_shape$|^unknown_(verb|op|delta_key|rpc)$/, 'That didn\\'t work. Nothing changed.'],\n", ''],
-  ['RW1', 'a Talents spend problem loses its line (a code only hr_talent_spend_problem returns)', 'src/data/refusal-words.js', "  vow_slots: 'No free vow slot',\n", ''],
+  ['RW1', 'the bad_* family is gone', 'src/data/refusal-words.js', "  [/^(bad|missing)_[a-z0-9_]+$|_shape$|^unknown_(verb|op|delta_key|rpc)$/, 'The action could not be completed. Nothing changed.'],\n", ''],
+  ['RW1', 'a Talents spend problem loses its line (a code only hr_talent_spend_problem returns)', 'src/data/refusal-words.js', "  vow_slots: 'No Vow Slot available',\n", ''],
   ['RW1', 'the old one-word fallback for every unlisted code','src/shell/intent-words.js', '  return (typeof code === \'string\' && familyWords(code)) || say(REFUSAL_FALLBACK);', '  return say(REFUSAL_FALLBACK);'],
-  ['RW2', 'the fallback says nothing about what changed', 'src/data/refusal-words.js', "export const REFUSAL_FALLBACK = 'That didn\\'t go through. Nothing changed.';", "export const REFUSAL_FALLBACK = 'Not done: the server refused it.';"],
+  ['RW2', 'the fallback says nothing about what changed', 'src/data/refusal-words.js', "export const REFUSAL_FALLBACK = 'The action failed. Nothing changed.';", "export const REFUSAL_FALLBACK = 'Not done: the server refused it.';"],
   ['RW3', 'the requirement is not said with its numbers', 'src/shell/intent-words.js', '    const w = requirementWords(r.item, cs, r.counts);', '    const w = null;'],
   ['RW3', 'the refusal\'s own number is not read', 'src/shell/intent-words.js', '  if (it && it.reqSkill && counts && Number.isInteger(counts.have) && counts.need === it.reqLv) return said(', '  if (false) return said('],
   ['RW3', 'the hero\'s own level is not read', 'src/shell/intent-words.js', '  const need = it ? needOf(item, cs ? skillsOf(cs) : null, lv ? lv.level : null) : null;', '  const need = it ? needOf(item, null, null) : null;'],
   ['RW3', 'a Level requirement reads as a skill', 'src/shell/item-lore.js', "  return level ? t(known ? 'item.need_level_have'", "  return false ? t(known ? 'item.need_level_have'"],
-  ['RW5', 'an equip mid-hunt reads as the generic hunt line', 'src/shell/intent-words.js', '  return refusalWords(r && r.error, r && r.verb);', '  return refusalWords(r && r.error);'],
+  ['RW9', 'the engine\'s full bag reads as Storage', 'src/data/refusal-words.js', "  bank_full: 'Bag full',", "  bank_full: 'Storage full',"],
+  ['RW9', 'a full Storage reads as the bag', 'src/session/character-session.js', ", verb: 'bank_move' };", ' };'],
+  ['RW5', 'an equip mid-hunt reads as the generic hunt line', 'src/shell/intent-words.js', '  return refusalWords(r && r.error, r && r.verb, serverNowOf(cs));', '  return refusalWords(r && r.error, undefined, serverNowOf(cs));'],
   ['RW5', 'the session drops the verb', 'src/session/refusal.js', "    verb: typeof b.verb === 'string' && /^[a-z_]{1,32}$/.test(b.verb) ? b.verb : null,\n", ''],
   ['RW6', 'the Talents press drops its verb', 'src/session/talent-intents.js', "|| 'refused', verb };", "|| 'refused' };"],
   ['RW6', 'the Talents card reads the code\'s line only', 'src/shell/windows/talents/road-plan.js', "refusalWords(code, 'talent_spend')", 'refusalWords(code)'],

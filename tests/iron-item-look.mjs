@@ -1,0 +1,341 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/iron-item-look.mjs — AN ITEM READS THE SAME, AND WHOLE, WHEREVER IT IS LOOKED AT (?ui=iron; the hunting review of 2026-12-23, H42 H45 H46 H53).
+//
+//   node tests/iron-item-look.mjs                 every rule, in the real page on a stub server
+//   node tests/iron-item-look.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                               each state at 1366x768 and 1920x1080, for the visual gate
+//
+//   IL-1  Compare All Stats with four heroes: every cell's words stand inside their own column, the verdicts in the last row too
+//   IL-2  Item Details keeps its top, its foot and its presses' place through Loot Rule and Show Summary: it never shrinks on the item it is open on
+//   IL-3  a Rare: its Trait's name on its own line in the rarity's color, the effect under it; its name in the display lettering; each verdict framed
+//   IL-4  a right-click: the menu is the new interface's, no label stands twice, none is today's sentence case, and a shut Market is one line; Item Details
+//         says it once too
+//   IL-5  the hover card: Loot Rule, never Loot Plan; no sentence on what the weight does; no heading with nothing under it; one name per stat
+//   IL-7  Item Details over Chat folds it to one press in its own corner; Link in Chat closes Item Details, the linked item in Chat's field in view
+//   IL-8  Escape shuts a slot's list and leaves the Inventory open, with no item picked; the next Escape is the window's
+//   IL-9  a name of 20 letters stands whole in every press of Item Details, and breaks no word of Compare All Stats' first column (T40)
+//   IL-10 an alert never lies over Item Details at 1366 x 768: it waits, and is back once the item closes (T63)
+//   IL-11 beside Storage at 1366 x 768 the bag keeps its four rows on every page of its own: Key Ring and Loot Rules froze the game (T79)
+//   IL-12 a Rare put on in a hunt: Item Details shuts and the Inventory's own line says it is on its way; never the next item with that line in it (H79)
+//   IL-13 a worn plate body: "Equipped" stands whole in Compare All Stats, and its Attributes say the Max Health its weight gives; a Level 1 Rare
+//         says Item Level 1; a weaker Whetstone than the one loaded reads as a Downgrade by the damage it gives up, and a rune has no comparison (H94 to H97, G1, G3)
+//   IL-14 the menu's Equip of a two-handed weapon opens the question about the other hand at once, with no line about a Confirm there isn't (T105)
+//   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
+// ci-run: node tests/iron-item-look.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
+// mutant-anchors: src/shell/hud-room.js src/styles/iron-inventory.css src/styles/iron.css src/shell/windows/inventory/item-place.js src/shell/windows/inventory/iron-item.js src/shell/windows/inventory/item-presses.js src/shell/windows/inventory/iron-menu.js src/shell/windows/item-tip.js src/shell/iron-stats.js src/shell/gear-gate.js src/shell/windows/inventory/actions.js src/shell/piece-words.js src/shell/item-verdicts.js src/shell/windows/inventory/item-facts.js
+// ════════════════════════════════════════════════════════════════════════
+import { wait, openWin, pageRun, plain, mutate, LEVEL_5_XP } from './_alpha-windows.mjs';
+
+const B = '[data-hs-win="inventory"] ', RARE = '44444444-4444-4444-8444-444444444444';
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
+const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
+const bag = (e) => {
+  e.hero_slots = [0, 1, 2, 3];
+  e.account = Object.assign({}, e.account, { max_concurrent: 4 });
+  e.state = Object.assign({}, e.state, { bank_cap: 100, level_xp: LEVEL_5_XP * 400 });
+  e.inventory = Object.assign({}, e.inventory, { apprentice_staff: 1, apprentice_primer: 1 });
+  e.bag_rules = Object.assign({}, e.bag_rules, { loot: { iron_helm: 'deposit', rat_tail: 'ignore' } });
+  e.pieces = { pieces: [{ id: RARE, base: 'steel_helm', slot: 'helmet', rarity: 'rare', traits: [{ id: 'last_file', rank: 2 }], il: 40, worn: null, escrow: null, sell: 18886 }], sell_left: 20, give_left: 3 };
+};
+const town = (e) => { bag(e); for (const k of HUNT) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
+const openBag = async (page) => await openWin(page, 'b', 'inventory') && wait(page, (b) => { const w = document.querySelector(b + '.iv-well'); return !!w && w.getBoundingClientRect().height > 0 && !!document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'); }, B);
+const go = async (page, q, o) => { await page.click(q, Object.assign({ timeout: 4000 }, o)); await page.waitForTimeout(300); };
+/* the window and the first press in it, rounded: what must hold still */
+const SEAT = (b) => { const e = document.querySelector(b + '.iv-item.is-on'), r = e.getBoundingClientRect(), a = e.querySelector('.it-acts').getBoundingClientRect(); return { box: [r.top, r.bottom].map(Math.round).join(), acts: Math.round(a.bottom), ask: !!e.querySelector('.it-ask') }; };
+const CARD = () => { const c = document.querySelector('.hw-tip.is-on'); return c ? { words: c.innerText, heads: [...c.children].filter((x, i, all) => x.matches('.hw-tip-cmp') && (!all[i + 1] || !all[i + 1].matches('ul, .hw-tip-cmp'))).map((x) => x.textContent) } : null; };
+
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
+    for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      if (!runs('IL-1', 'IL-2', 'IL-3', 'IL-4', 'IL-5')) break;
+      const at = ' at ' + viewport.width + 'x' + viewport.height, tag = 'item-' + viewport.width + '-';
+      const { ctx, page, errors, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: town });
+      if (!up || !(await openBag(page))) { fails.push('IL-1 CONTROL: the Inventory did not open' + at); await ctx.close(); continue; }
+      await page.waitForTimeout(700);
+      if (runs('IL-1', 'IL-2')) for (const id of ['iron_helm', 'apprentice_staff']) {
+        await go(page, B + '.hw-pocket[data-item="' + id + '"]');
+        await shot(page, tag + id);
+        await go(page, B + '[data-hs-act="it-wide"]');
+        const t = await page.evaluate((b) => {
+          const trs = [...document.querySelectorAll(b + '.it-table tr')], bad = [];
+          for (const tr of trs) for (const c of tr.children) { const g = document.createRange(); g.selectNodeContents(c); const w = g.getBoundingClientRect(), r = c.getBoundingClientRect(); if (w.width && (w.left < r.left - .5 || w.right > r.right + .5)) bad.push(c.textContent + ' ' + Math.round(w.width) + '>' + Math.round(r.width)); }
+          return { cols: trs.length ? trs[0].children.length - 1 : 0, end: trs.length ? [...trs[trs.length - 1].children].map((c) => c.textContent) : [], bad };
+        }, B);
+        await shot(page, tag + id + '-all');
+        if (t.cols !== 4) fails.push('IL-1 CONTROL: the comparison has ' + t.cols + ' heroes, not four' + at);
+        if (t.bad.length) fails.push('IL-1 words run out of their column' + at + ': ' + t.bad.slice(0, 4).join(', '));
+        const wide = await page.evaluate(SEAT, B);
+        await go(page, B + '[data-hs-act="it-wide"]');
+        const back = await page.evaluate(SEAT, B);
+        await go(page, B + '[data-hs-act="it-ask"][data-ask="rule"]');
+        const ask = await page.evaluate(SEAT, B);
+        await shot(page, tag + id + '-rule');
+        if (!ask.ask) fails.push('IL-2 CONTROL: Loot Rule asks nothing' + at);
+        for (const [what, s] of [['Show Summary', back], ['Loot Rule', ask]]) if (s.box !== wide.box || s.acts !== wide.acts) fails.push('IL-2 ' + what + ' moves the window or its presses' + at + ': ' + JSON.stringify(wide) + ' then ' + JSON.stringify(s));
+        await go(page, B + '[data-hs-act="it-no"]');
+      }
+      if (runs('IL-3')) {
+        await go(page, B + '.hw-pockets > li[data-piece]');
+        await shot(page, tag + 'rare');
+        const r = await page.evaluate((b) => {
+          const q = (s) => document.querySelector(b + s), p = q('.it-trait'), n = p && p.querySelector('b'), name = q('.it-name > b'), v = q('.it-v');
+          if (!n || !name || !v) return null;
+          const g = document.createRange();
+          g.selectNodeContents(p.lastChild);
+          return { under: g.getBoundingClientRect().top >= n.getBoundingClientRect().bottom - 1, trait: getComputedStyle(n).color, rare: getComputedStyle(name).color, plain: getComputedStyle(p).color, face: getComputedStyle(name).fontFamily, frame: getComputedStyle(v).boxShadow };
+        }, B);
+        if (!r) fails.push('IL-3 CONTROL: no Rare with a Trait is open' + at);
+        else {
+          if (!r.under) fails.push('IL-3 the Trait\'s effect stands on its name\'s line' + at);
+          if (r.trait !== r.rare || r.trait === r.plain) fails.push('IL-3 the Trait\'s name is ' + r.trait + ', the Rare ' + r.rare + at);
+          if (!/Cinzel/.test(r.face)) fails.push('IL-3 the item\'s name is not in the display lettering: ' + r.face + at);
+          if (r.frame === 'none') fails.push('IL-3 a verdict has no frame' + at);
+        }
+      }
+      if (runs('IL-4')) {
+        /* the Market as it is while trading is off: the server's answer, noted as the window notes it */
+        if (!await page.evaluate(async () => { const q = new URL(document.querySelector('link[rel="modulepreload"]').href).search; (await import('/src/shell/windows/market-door.js' + q)).noteTrading({}, false); return true; })) fails.push('IL-4 CONTROL: the Market could not be shut' + at);
+        await go(page, B + '.hw-pocket[data-item="iron_helm"]', { button: 'right' });
+        await shot(page, tag + 'menu');
+        const m = await page.evaluate(() => { const e = document.querySelector('.hw-menu.is-on'), of = (q) => [...e.querySelectorAll(q)].map((x) => x.textContent); return e && { all: of('.hw-mi'), subs: of('.hw-menu-sub'), why: of('.hw-mi-why'), frame: getComputedStyle(e).borderImageSource }; });
+        if (!m) fails.push('IL-4 a right-click opens no menu' + at);
+        else {
+          const twice = m.all.filter((w, i) => !/^Give to /.test(w) && m.all.indexOf(w) !== i), low = m.all.filter((w) => w.split(' ').some((x) => /^[a-z]/.test(x) && !/^(for|gp|to|a|in|on|the|over)$/.test(x)));
+          if (twice.length) fails.push('IL-4 the menu says ' + twice.join() + ' twice' + at);
+          if (low.length) fails.push('IL-4 not in title case: ' + low.join(' | ') + at);
+          if (m.subs.join() !== 'Loot Rule' || !m.all.includes('Ignore')) fails.push('IL-4 the Loot Rule reads ' + JSON.stringify(m) + at);
+          if (/none/.test(m.frame)) fails.push('IL-4 the menu has today\'s frame' + at);
+          if (m.all.concat(m.why).filter((w) => w === 'Market Closed').length !== 1 || /Trading opens/.test(m.all.join())) fails.push('IL-4 the shut Market is said ' + JSON.stringify(m.all.concat(m.why)) + at);
+        }
+        await page.keyboard.press('Escape');
+        await go(page, B + '.hw-pocket[data-item="iron_helm"]');
+        const said = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return { shut: /Market Closed/.test(e.textContent), rows: [...e.querySelectorAll('.it-why .ik-row')].map((x) => x.textContent) }; }, B);
+        if (!said.shut) fails.push('IL-4 CONTROL: Item Details does not say the Market is shut' + at);
+        if (said.rows.some((x) => /Market/.test(x))) fails.push('IL-4 Item Details repeats the shut Market under its press: ' + said.rows.join(' | ') + at);
+        await page.keyboard.press('Escape');
+      }
+      if (runs('IL-5')) {
+        const of = async (sel, name) => { await page.mouse.move(5, 5); await page.hover(sel); await page.waitForTimeout(250); await shot(page, tag + 'tip-' + name); return page.evaluate(CARD); };
+        const cards = { helm: await of(B + '.hw-pocket[data-item="iron_helm"]', 'helm'), worn: await of(B + '.hw-doll [data-slot="boots"]', 'worn'), staff: await of(B + '.hw-pocket[data-item="apprentice_staff"]', 'staff') };
+        for (const [k, c] of Object.entries(cards)) {
+          if (!c) { fails.push('IL-5 CONTROL: no card on ' + k + at); continue; }
+          if (/Loot Plan|On Pickup|It adds|This piece|Halls, Tower/.test(c.words)) fails.push('IL-5 the card says today\'s words on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
+          if (c.heads.length || /^Equipped$/m.test(c.words)) fails.push('IL-5 a heading with nothing under it on ' + k + at + ': ' + c.heads.join());
+        }
+        if (cards.helm && !/Loot Rule\s*Deposit/.test(cards.helm.words)) fails.push('IL-5 the card names no Loot Rule' + at);
+        if (cards.helm && !(/Heavy Armor, Tier/.test(cards.helm.words) && /Defense\s*\+/.test(cards.helm.words) && !/Heavy Armor\s*\+|\+\d+ Heavy Armor/.test(cards.helm.words))) fails.push('IL-5 a helmet\'s Defense has another name' + at + ': ' + cards.helm.words.replace(/\n/g, ' · '));
+        if (cards.staff && !/Magic Strength/.test(cards.staff.words)) fails.push('IL-5 a staff\'s card has no Magic Strength' + at + ': ' + cards.staff.words.replace(/\n/g, ' · '));
+      }
+      if (errors.length) fails.push('IL-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    if (runs('IL-7')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: town });
+      const SEEN = (b) => { const c = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), k = document.querySelector(b + '.it-chat'), r = (e) => e && e.getClientRects().length > 0 && e.getBoundingClientRect(), q = r(k), w = r(c);
+        return { chat: !!w && getComputedStyle(c).opacity !== '0', press: q ? k.textContent : '', home: !!q && !!w && Math.abs(q.left - w.left) < 3 && Math.abs(q.bottom - w.bottom) < 3, hit: !!q && document.elementFromPoint(q.left + 8, q.top + 8) === k, item: !!document.querySelector(b + '.iv-item.is-on') }; };
+      if (!up || !(await openBag(page)) || !(await wait(page, () => !!document.querySelector('[data-hs-win="chat"]')))) fails.push('IL-7 CONTROL: the bag and Chat are not both open');
+      else {
+        const click = async () => { await go(page, B + '.hw-pocket[data-item="iron_helm"]'); return page.evaluate(SEEN, B); };
+        const a = await click();
+        await shot(page, 'item-over-chat');
+        if (a.chat || !a.press || !a.home || !a.hit) fails.push('IL-7 Item Details cuts through Chat: ' + JSON.stringify(a));
+        if (a.press) { await go(page, B + '.it-chat'); const b = await page.evaluate(SEEN, B); if (!b.chat || b.item) fails.push('IL-7 the press does not bring Chat back: ' + JSON.stringify(b)); await click(); }
+        await go(page, B + '.it-tools [data-hs-act="m-link"]');
+        await page.waitForTimeout(400);
+        const c = await page.evaluate(SEEN, B), said = await page.evaluate(() => { const f = document.querySelector('[data-hs-win="chat"] .hc-field'); return f ? f.value : null; });
+        await shot(page, 'item-linked');
+        if (!c.chat || c.item) fails.push('IL-7 Link in Chat leaves the two over each other: ' + JSON.stringify(c));
+        if (!/Iron Helm/.test(said || '')) fails.push('IL-7 CONTROL: Chat\'s field holds ' + JSON.stringify(said));
+      }
+      await ctx.close();
+    }
+    if (runs('IL-10')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.party_invites = [{ id: '55555555-5555-4555-8555-555555555555', party: '66666666-6666-4666-8666-666666666666', hunt: 'mill_cellar', from: 'Rook' }]; } });
+      const LINE = (b) => { const l = document.querySelector('.hw-alert'), r = l && l.getBoundingClientRect(), p = document.querySelector(b + '.iv-item.is-on'), q = p && p.getBoundingClientRect(), shown = !!r && r.height > 0 && l.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+        return { shown, item: !!q, over: shown && !!q && r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom }; };
+      if (!up || !(await openBag(page)) || !(await wait(page, () => !!document.querySelector('.hw-alert')))) fails.push('IL-10 CONTROL: no alert beside the open bag');
+      else {
+        await page.waitForTimeout(500);
+        const before = await page.evaluate(LINE, B);
+        await go(page, B + '.hw-pocket[data-item="iron_helm"]');
+        const open1 = await page.evaluate(LINE, B);
+        await shot(page, 'item-and-alert');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        const after = await page.evaluate(LINE, B);
+        if (!before.shown || !open1.item) fails.push('IL-10 CONTROL: ' + JSON.stringify([before, open1]));
+        if (open1.over) fails.push('IL-10 an alert lies over Item Details: ' + JSON.stringify(open1));
+        if (after.item || !after.shown) fails.push('IL-10 the alert does not come back when Item Details closes: ' + JSON.stringify(after));
+      }
+      await ctx.close();
+    }
+    if (runs('IL-11')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: town });
+      const FORM = (b) => { const r = document.querySelector(b + '.iv'), w = r && r.closest('.hs-win'), k = r && r.querySelector('.hw-pane.is-on'); return r ? [r.classList.contains('is-folded'), r.getAttribute('data-form'), w.offsetHeight, k && k.getAttribute('data-pane')].join() : ''; };
+      const soon = (ask) => Promise.race([ask, new Promise((r) => { setTimeout(() => r('no answer'), 8000); })]);   // a frozen page answers nothing
+      if (!up || !(await openWin(page, 't', 'storage')) || !(await wait(page, (b) => !!document.querySelector(b + '.iv.is-folded .hw-pocket[data-item="iron_helm"]'), B))) fails.push('IL-11 CONTROL: no bag beside Storage');
+      else {
+        await page.waitForTimeout(500);
+        const bagForm = await soon(page.evaluate(FORM, B));
+        if (!/^true,short,\d+,bag$/.test(bagForm)) fails.push('IL-11 CONTROL: the bag beside Storage reads ' + bagForm);
+        for (const tab of ['ring', 'hunt', 'bag']) {
+          /* pressed in a task of its own, so a page that never comes back can't hold the test */
+          await soon(page.evaluate(([b, k]) => { setTimeout(() => document.querySelector(b + '[data-hs-act="tab"][data-tab="' + k + '"]').click(), 0); }, [B, tab]));
+          await new Promise((r) => { setTimeout(r, 500); });
+          const now = await soon(page.evaluate(FORM, B));
+          if (now !== bagForm.replace(/bag$/, tab)) { fails.push('IL-11 beside Storage the page "' + tab + '" reads ' + now + ', the bag ' + bagForm); break; }
+        }
+      }
+      await soon(ctx.close());
+    }
+    if (runs('IL-8', 'IL-9')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.name = 'Bartholomew Ironwood'; } });
+      const OPEN = (b) => ({ bag: !!document.querySelector(b.trim() + ':not(.is-leaving)'), list: !!document.querySelector(b + '.iv-slot .hw-slotline.is-on') });
+      if (!up || !(await openBag(page))) fails.push('IL-8 CONTROL: the Inventory did not open');
+      else {
+        await go(page, B + '.hw-doll [data-slot="necklace"]');
+        const a = await page.evaluate(OPEN, B);
+        if (!a.list) fails.push('IL-8 CONTROL: the necklace square opens no list');
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+        const c = await page.evaluate(OPEN, B);
+        if (!c.bag || c.list) fails.push('IL-8 Escape on a slot\'s list leaves ' + JSON.stringify(c));
+        if (c.bag) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); if ((await page.evaluate(OPEN, B)).bag) fails.push('IL-8 the next Escape does not close the Inventory'); }
+        if (!(await page.evaluate(OPEN, B)).bag) await openBag(page);
+        await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
+        for (const id of ['apprentice_staff', 'iron_platebody']) {
+          await go(page, B + '.hw-pocket[data-item="' + id + '"]'); await go(page, B + '[data-hs-act="it-wide"]');
+          await shot(page, 'item-long-name-all-' + id);
+          const cut = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-table tr > :first-child')].flatMap((c) => { const tn = document.createTreeWalker(c, 4).nextNode(); if (!tn) return []; const g = document.createRange();
+            return [...tn.data.matchAll(/\S+/g)].filter((m) => { g.setStart(tn, m.index); g.setEnd(tn, m.index + m[0].length); return new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size > 1; }).map((m) => m[0]); }), B);
+          if (cut.length) fails.push('IL-9 Compare All Stats breaks ' + cut.join(', ') + ' on ' + id);
+          await go(page, B + '[data-hs-act="it-wide"]');
+        }
+        await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
+        /* the fixture's four heroes are alike, so a second press (another hero's, as on a sword Liss needs) is set beside the first */
+        await page.evaluate((b) => { const f = document.querySelector(b + '.it-first'), two = f.firstElementChild.cloneNode(true); two.textContent = 'Give to Liss'; f.prepend(two); }, B);
+        await shot(page, 'item-long-name');
+        const n = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-acts button')].map((x) => { const g = document.createRange(); g.selectNodeContents(x); const w = g.getBoundingClientRect(), r = x.getBoundingClientRect(); return { say: x.textContent, cut: w.left < r.left || w.right > r.right || x.scrollWidth > x.clientWidth, w: [w.left, w.right, r.left, r.right, x.scrollWidth, x.clientWidth].map(Math.round).join() }; }), B);
+        if (!n.some((x) => /Bartholomew Ironwood/.test(x.say))) fails.push('IL-9 CONTROL: no press names the hero: ' + n.map((x) => x.say).join(' | '));
+        for (const x of n) if (x.cut) fails.push('IL-9 a press cuts its words: ' + x.say + ' ' + x.w);
+      }
+      await ctx.close();
+    }
+    if (runs('IL-6')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { bag(e); e.equipment = { weapon: 'stone_maul' }; } });
+      if (!up || !(await openBag(page))) fails.push('IL-6 CONTROL: the hunt\'s Inventory did not open');
+      else {
+        await go(page, B + '.hw-doll [data-slot="shield"]');
+        await shot(page, 'item-hunt-shield');
+        const words = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-slot'); return e ? e.innerText : ''; }, B);
+        if (!/Primer/i.test(words)) fails.push('IL-6 CONTROL: the slot lists no off-hand piece: ' + words);
+        if (/Take gear off/i.test(words) || !/change your role/i.test(words)) fails.push('IL-6 a shield to put on is held off by: ' + words.replace(/\n/g, ' · '));
+      }
+      await ctx.close();
+    }
+    if (runs('IL-12')) {
+      const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { bag(e); e.pieces.pieces[0].base = 'iron_helm'; e.pieces.pieces.push({ ...e.pieces.pieces[0], id: RARE.replaceAll('4', '5'), base: 'shortbow', slot: 'weapon' }); } });
+      if (!up || !(await openBag(page))) fails.push('IL-12 CONTROL: the hunt\'s Inventory did not open');
+      else {
+        await go(page, B + '[data-piece="' + RARE + '"]');
+        const press = B + '.iv-item.is-on [data-hs-act="primary"]:not([disabled])';
+        if (!(await page.$(press))) fails.push('IL-12 CONTROL: the Rare has no Equip: ' + await page.evaluate((b) => (document.querySelector(b + '.iv-item') || {}).innerText, B));
+        else {
+          await shot(page, 'item-hunt-equip-before');
+          /* the server takes the piece when the press reaches it: gone any sooner, a poll in between closes Item Details under the press */
+          await page.route(/\/(functions|rest)\/v1\//, (q) => { if ((q.request().postData() || '').includes(RARE)) s.env.pieces.pieces = s.env.pieces.pieces.filter((p) => p.id !== RARE); return q.fallback(); });
+          await go(page, press); await page.waitForTimeout(900);
+          await shot(page, 'item-hunt-equip-after');
+          const r = await page.evaluate((b) => { const on = document.querySelector(b + '.iv-item.is-on'), line = [...document.querySelectorAll(b + '.hh-intent-msg')].find((x) => x.textContent && x.getBoundingClientRect().height); return { on: on ? on.innerText.slice(0, 60) : null, line: line ? line.textContent : null }; }, B);
+          if (r.on || !/within a minute/.test(r.line || '')) fails.push('IL-12 after Equip in a hunt the window reads ' + JSON.stringify(r));
+          if (!r.on) await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
+          const next = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText : ''; }, B);
+          if (r.on || !/staff/i.test(next) || /within a minute/.test(next)) fails.push('IL-12 the next item opened reads ' + next.replace(/\n/g, ' · '));
+        }
+      }
+      await ctx.close();
+    }
+    if (runs('IL-13')) for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+      const { ctx, page, up } = await open({ viewport, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.equipment = { weapon: 'bronze_sword', body: 'bronze_platebody', ammo: 'mithril_whetstone' };
+        Object.assign(e.pieces.pieces[0], { base: 'leather_boots', slot: 'boots', il: 0 }); e.inventory = Object.assign({}, e.inventory, { iron_whetstone: 50, chalked_fire_rune: 90 }); } });
+      const at = ' at ' + viewport.width + ': ', said = () => page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText.replace(/\s+/g, ' ') : ''; }, B);
+      if (!up || !(await openBag(page))) fails.push('IL-13 CONTROL: the Inventory did not open' + at);
+      else {
+        await go(page, B + '.hw-doll [data-slot="body"]');
+        const body = await said();
+        await shot(page, 'item-' + viewport.width + '-worn-body');
+        if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
+        await go(page, B + '[data-hs-act="it-wide"]');
+        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
+        await shot(page, 'item-' + viewport.width + '-worn-body-all');
+        if (!over.some((c) => c[0] === 'Equipped')) fails.push('IL-13 CONTROL: nobody reads Equipped' + at + JSON.stringify(over));
+        if (over.some((c) => c[0] === 'Equipped' && c[1] !== 1)) fails.push('IL-13 "Equipped" breaks' + at + JSON.stringify(over));
+        await go(page, B + '[data-piece="' + RARE + '"]');
+        const boots = await said();
+        await shot(page, 'item-' + viewport.width + '-rare-one');
+        if (!/Item Level 1 /i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
+        await go(page, B + '.hw-pocket[data-item="iron_whetstone"]');
+        const stone = await said();
+        await shot(page, 'item-' + viewport.width + '-whetstone');
+        if (!/Damage \+1\.4%.*Damage −2\.9% Downgrade/i.test(stone)) fails.push('IL-13 a weaker Whetstone\'s row' + at + stone);
+        await go(page, B + '.hw-pocket[data-item="chalked_fire_rune"]');
+        const rune = await said();
+        await shot(page, 'item-' + viewport.width + '-rune');
+        if (!/Rune/i.test(rune) || /Cannot Equip|No Matching Weapon|Equipment Comparison/i.test(rune)) fails.push('IL-13 a rune is compared as gear' + at + rune);
+      }
+      await ctx.close();
+    }
+    if (runs('IL-14')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.equipment = { weapon: 'bronze_sword', shield: 'ironbound_shield' }; e.inventory = Object.assign({}, e.inventory, { stone_maul: 1 }); } });
+      if (!up || !(await openBag(page))) fails.push('IL-14 CONTROL: the Inventory did not open');
+      else {
+        await go(page, B + '.hw-pocket[data-item="stone_maul"]', { button: 'right' });
+        await go(page, '.hw-menu [data-hs-act="m-equip"]:not([disabled])');
+        await shot(page, 'item-1366-menu-equip-asks');
+        const r = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'), q = e && e.querySelector('.it-ask'); return { ask: q ? q.innerText.replace(/\s+/g, ' ') : '', all: e ? e.innerText.replace(/\s+/g, ' ') : '' }; }, B);
+        if (!/Removes Ironbound Shield/i.test(r.ask) || /Press Confirm/i.test(r.all)) fails.push('IL-14 the menu\'s Equip of a two-handed weapon reads ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
+  });
+}
+
+const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
+const MUTANTS = [
+  ['IL-11 the two rows are read off squares a page hides', INV + 'iron.js', "root.querySelector('.iv-view').offsetHeight * 24", "((root.querySelector('.iv-cells .hw-pocket') || root).offsetHeight ? root.querySelector('.iv-view').offsetHeight : 0) * 24"],
+  ['IL-10 the alerts do not count Item Details', 'src/shell/hud-room.js', ", .hs-win:not(.is-leaving) .iv-item.is-on'", "'"],
+  ['IL-10 nothing says the item closed', INV + 'iron-item.js', 'versus(root, null); tellHud(pane, ctx); return;', 'versus(root, null); return;'],
+  ['IL-1 four columns of one width', SHEET, '.it-table { width: 100%; ', '.it-table { width: 100%; table-layout: fixed; '],
+  ['IL-2 the window shrinks to a question', INV + 'item-place.js', 'Math.max(own, held)', 'own'],
+  ['IL-3 the effect runs on after the name', SHEET, '.it-trait.is-named > b { display: block; ', '.it-trait.is-named > b { '],
+  ['IL-3 a Trait\'s name in gold on every rarity', SHEET, '.it-trait > b { color: var(--it-rar, var(--k-gold)); }', '.it-trait > b { color: var(--k-gold); }'],
+  ['IL-4 today\'s menu under the new interface', INV + 'iron-menu.js', 'MENU.draw = ironMenuHtml;', ''],
+  ['IL-5 the card keeps today\'s weight sentence', 'src/shell/windows/item-tip.js', 'const wt = iron ? null : pieceWords(id)', 'const wt = pieceWords(id)'],
+  ['IL-5 a staff\'s number says where it counts', 'src/shell/iron-stats.js', ", magicStrB: 'bag.iv_magic_str'", ''],
+  ['IL-5 a helmet\'s Defense by its weight\'s word', 'src/shell/iron-stats.js', "defB: 'satchel.defense', ", ''],
+  ['IL-7 Chat stays drawn under Item Details', SHEET, ':not(:focus-within) { opacity: 0; pointer-events: none; }', ':not(:focus-within) { }'],
+  ['IL-7 Link in Chat leaves Item Details open', INV + 'actions.js', "if (body.querySelector('.iv-item.is-lapping'))", 'if (false)'],
+  ['IL-8 Escape on a slot\'s list closes the bag', INV + 'item-acts.js', "ev.key === 'Escape' && sc.slot && !(", "ev.key === 'Escape' && sub && sc.slot && !("],
+  ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
+  ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
+  ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
+  ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
+  ['IL-14 the menu\'s Equip only warns', INV + 'item-acts.js', "action !== 'm-equip' || !id", 'true || !id'],
+  ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],
+  ['IL-13 a plate body keeps its Max Health to itself', INV + 'iron-item.js', 'if (v || w) rows.push(', 'if (false) rows.push('],
+  ['IL-13 a Level 1 Rare has no Item Level', 'src/shell/piece-words.js', '? shownLevel(il) : null', '? null : null'],
+  ['IL-13 a Whetstone is an Upgrade with no numbers', 'src/shell/item-verdicts.js', '.filter((c) => c.delta);\n    return judge(row);', ".filter((c) => c.delta);\n    row.verdict = 'upgrade';\n    return row;"],
+  ['IL-13 a rune is compared as gear', INV + 'item-facts.js', ' && !isRune(ITEMS[id]);', ';'],
+  ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
+];
+
+async function main() {
+  const g = { guard: 'tests/iron-item-look.mjs', green: 'four heroes\' comparison stands in its columns; Item Details holds its size; a Rare\'s Trait has its own line; the menu and the hover card speak the new interface\'s words',
+    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

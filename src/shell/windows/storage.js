@@ -74,6 +74,7 @@ import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { countedChest, depositChest } from '../open-chest.js';
 import { keylessOn } from '../key-words.js';
 import { moreHtml } from '../more.js';
 
@@ -96,7 +97,7 @@ export function renderStorage(ctx) {
      own, and the bag stands beside it, opened with it. */
   if (uiIron(ctx.doc) && ctx.wm && typeof ctx.wm.openIds === 'function' && !ctx.wm.openIds().includes('inventory')) {
     const view = ctx.doc.defaultView;
-    if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.open('inventory'); }, 0);
+    if (view) view.setTimeout(() => { if (!ctx.wm.openIds().includes('inventory')) ctx.wm.openWith('storage', 'inventory'); }, 0);   // its next press shuts both
   }
   demandOpened(ctx.character, 'storage');
   if (uiIron(ctx.doc)) return '<div class="stg"></div>';
@@ -228,7 +229,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const iron = body.querySelector('.stg');
   if (iron) {
     if (!IRON.body) { text(iron, IRON.words()); IRON.load(() => ctx.refresh('storage')); return; }
-    IRON.body.patchIron(iron, ctx, sc);
+    IRON.body.patchIron(iron, ctx, sc, () => renderStorage.patch(body, ctx));
     return;
   }
   const root = body.querySelector('.hw-store');
@@ -317,7 +318,7 @@ const materialsOf = (cs) => materialsToStore(bagOf(cs) || [], bankOf(cs), depotO
 
 /* ONE hr_bank_move_many naming whole stacks (the server's counts, all or nothing); both grids change only from the re-read envelope. */
 function moveMany(account, cs, sc, repaint, ids, dir) {
-  return runIntent(sc, repaint, () => moveStorageMany(account, cs, ids, dir), dir === 'withdraw' ? t('bag.store_taking') : t('bag.putting_away'),
+  return runIntent(sc, repaint, () => moveStorageMany(account, cs, ids, dir, dir === 'deposit' ? depositChest() : null), dir === 'withdraw' ? t('bag.store_taking') : t('bag.putting_away'),
     (r) => (sc.iron && IRON.body ? IRON.body.movedStacks(dir, r.count) : t(dir === 'withdraw' ? 'bag.store_took_stacks' : 'bag.put_away', { count: r.count })), cs);
 }
 
@@ -347,8 +348,8 @@ async function pump(account, cs, sc, repaint) {
 
 /* ONE hr_bank_move naming exactly `qty`; both grids change only from the re-read envelope. */
 function move(cs, sc, repaint, id, qty, dir) {
-  return runIntent(sc, repaint, () => cs.moveStorage(id, qty, dir), dir === 'withdraw' ? t('bag.store_taking') : t('bag.store_putting'),
-    () => (sc.iron && IRON.body ? IRON.body.movedWords(dir, id, qty) : t(dir === 'withdraw' ? 'bag.store_took' : 'bag.store_put', { n: whole(qty), item: itemNameFor(id, qty) })));
+  return runIntent(sc, repaint, () => cs.moveStorage(id, qty, dir, dir === 'deposit' ? countedChest() : null), dir === 'withdraw' ? t('bag.store_taking') : t('bag.store_putting'),
+    () => (sc.iron && IRON.body ? IRON.body.movedWords(dir, id, qty, cs) : t(dir === 'withdraw' ? 'bag.store_took' : 'bag.store_put', { n: whole(qty), item: itemNameFor(id, qty) })));
 }
 
 /* ONE unlock_buy naming the server's offer id; the cap and the next price change only from the answer's envelope. */
@@ -366,7 +367,7 @@ function expand(cs, sc, repaint) {
 export function askAmount(ctx, body, cs, sc, repaint, row, dir, at, title = '') {
   hideTip(ctx.doc);
   const verb = dir === 'withdraw' ? t('controls.withdraw') : t('controls.deposit');
-  openFloatMenu(ctx.doc, amountHtml({ title: title || t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go' }), at, {
+  openFloatMenu(ctx.doc, amountHtml({ title: title || t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go', iron: uiIron(ctx.doc) }), at, {
     label: t('bag.store_how_many_label', { verb }),
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');

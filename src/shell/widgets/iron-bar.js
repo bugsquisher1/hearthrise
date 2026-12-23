@@ -16,7 +16,7 @@
 import '../../data/text/late/ironhud.js';
 import { castView, conditionsNow, restores as restoredBy } from '../../hunt-view/cast-view.js';
 import { IK } from '../../render/iron-kit.js';
-import { text, attr, cls, prop } from '../../render/paint.js';
+import { text, attr, cls, prop, style } from '../../render/paint.js';
 import { whole, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
@@ -52,7 +52,7 @@ import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
-import { openLayer, closeLayer, layerOpen, standOver, standClear, showIronTip, hideIronTip, patchIronTip } from './iron-layers.js';
+import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -82,7 +82,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   hudSheet(ctx.doc);
   const vital = (k, name) => '<button type="button" class="hi-vital is-' + k + '" data-hs-act="hi-pct" title="' + name + '"><i aria-hidden="true"></i><span data-v="' + k + '"><b></b><small></small></span></button>';
   const railL = popHtml('target', t('widgets.target'), targetButtonsHtml()) + popHtml('stance', t('prep.stance'), stanceButtonsHtml(), 'stance');
-  const railR = popHtml('preset', t('widgets.setup'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('widgets.new_name_for_this_setup')) + '</span>' + prepDoor)
+  const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
     + popHtml('more', t('widgets.more_fight_settings'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');
@@ -349,10 +349,19 @@ function watchRight(el) {
 const AGAIN = new WeakMap();   // the bar widget -> the widget's own patch (action-bar.js), for a press that arrives outside its events
 const patchAgain = (el) => { const f = AGAIN.get(el); if (f) f(); };
 
-/* Close the open Supplies or Equipment window, unless its unsaved changes keep it (it asks). True when it closed. */
-function leave(ctx, el, repaint) {
-  const ok = mayClose(ctx.character);
-  if (ok) closeLayer(el, 'supplies'); else { closePop(el); repaint(); }
+/* May the open window close? With unsaved changes it stays, and every try is answered (hunting review 2026-12-23 H43): the words light up again and Save has the focus. */
+function asked(cs, el) {
+  if (mayClose(cs)) return true;
+  const win = el.querySelector('.hi-supwin.is-open'), says = win.querySelector('.hi-ask');
+  if (says.animate) says.animate([{ opacity: 0.15 }, { opacity: 1 }], { duration: 220, iterations: 2, easing: 'steps(4)' });
+  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });
+  return false;
+}
+
+/* Close the open Supplies or Equipment window, unless its unsaved changes keep it. True when it closed. */
+function leave(ctx, el) {
+  const ok = asked(ctx.character, el);
+  if (ok) closeLayer(el, 'supplies'); else closePop(el);
   return ok;
 }
 
@@ -362,16 +371,20 @@ function openSupplies(ctx, el, hit, repaint) {
   if (layerOpen(el, 'supplies')) {
     const same = win.classList.contains('is-open');
     if (same && !equip && hit.getAttribute('data-kind') !== win.getAttribute('data-of')) { attr(win, 'data-of', hit.getAttribute('data-kind')); return; }   // Food, then Drink: the one window holds both
-    if (!leave(ctx, el, repaint) || same) return;
+    if (!leave(ctx, el) || same) return;
   }
   attr(win, 'data-of', hit.getAttribute('data-kind'));
   if (!equip) startDraft(cs);
   closePop(el);
   SAYS.set(el, '');
+  const place = () => { if (typeof ctx.place === 'function') ctx.place(); };   // a tip that stands where the window opens waits for it (hud-room.js dockTownCoach)
   /* the bar's own sockets keep it open: a press on another kind is still a press in Supplies */
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
+  let back = () => {};
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { back(); closePop(el); dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
   repaint();
-  standClear(el, win, hit);
+  standClear(el, win);
+  back = standAlone(win);
+  place();
   win.querySelector('.ik-cell').focus({ preventScroll: true });
 }
 
@@ -379,21 +392,26 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
   const cs = ctx.character, x = hit.getAttribute('data-x'), slot = Number(hit.getAttribute('data-n')), win = hit.closest('.hi-supwin');
   const say = (r) => { SAYS.set(el, !r || r.ok || r.error === 'busy' ? '' : r.words || refusalWords(r.error)); repaint(); };
   if (x === 'add') {
-    const pop = win.querySelector('.hi-pop.is-add'), was = pop.classList.contains('is-open');
+    const page = win.querySelector('.hi-add'), was = page.classList.contains('is-open');
     closePop(el);
     if (was) return;
     fillOffers(win, ctx, draftSet(cs, NOW.get(el).set), NOW.get(el).castCtx.bag, restores(NOW.get(el)));
-    openLayer(el, 'pop', pop, { doc: ctx.doc, go: hit });
+    style(page, '--hi-was', win.querySelector('.hi-rules').offsetHeight + 'px');   // never shorter than the rules it takes the place of
+    openLayer(el, 'pop', page, { doc: ctx.doc, go: hit, keeps: (n) => win.contains(n), onClose: repaint });
+    repaint();
   } else if (x === 'pick') {
     closePop(el);
     const id = hit.getAttribute('data-id');
     SAYS.set(el, editDraft(cs, (bar) => withSupply(bar, id, barGroups(bar, null).supplies[CONSUMABLES[id].kind])) ? '' : refusalWords('bar_full'));
     repaint();
+    const rows = [...win.querySelectorAll('.hi-rule[data-kind="' + CONSUMABLES[id].kind + '"]')], last = rows[rows.length - 1];
+    if (last) last.scrollIntoView({ block: 'nearest' });
+    win.querySelector('[data-x="add"]').focus({ preventScroll: true });   // the offer it was pressed on is put away
   } else if (x === 'wear') {
     SAYS.set(el, t('bag.equipping'));
     repaint();
     answerWithin(() => wearAmmo(cs, hit.getAttribute('data-id'))).then(say);
-  } else if (x === 'edit') { if (leave(ctx, el, repaint)) openOn(ctx, slot); }
+  } else if (x === 'edit') { if (leave(ctx, el)) openOn(ctx, slot); }
   else if (win.classList.contains('is-equip')) {   // an ammunition rule changes at once, as Equip does
     const bar = serverBar(cs), next = bar && withPress(bar, x, slot, NOW.get(el).plan.supplies.ammo);
     if (next) sendBar(cs, next, repaint).then(say);
@@ -416,7 +434,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   switch (ev.type) {
     case 'mouseover': case 'focusin': {
       const build = NOW.has(el) && !(ev.type === 'focusin' && !ev.target.matches(':focus-visible')) ? tipFor(el, action, hit) : null;
-      if (build && (!closedOver(el) || hit.closest('.hi-pop.is-add'))) showIronTip(el, hit, build);
+      if (build && (!closedOver(el) || hit.closest('.hi-supwin'))) onHover(ev, hit, () => showIronTip(el, hit, build));
       return true;
     }
     case 'mouseout': case 'focusout': if (!hit.contains(ev.relatedTarget)) hideIronTip(el); return true;
@@ -429,7 +447,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   hideIronTip(el);
   if (slot) {
     if (!empty) openMenu(ctx, el, li);
-    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')));
+    else if (hit.hasAttribute('data-slot')) openOn(ctx, Number(hit.getAttribute('data-slot')), 'spells');
     return true;
   }
   if (action === 'hi-pop') openPop(ctx, el, hit.getAttribute('data-x'));
@@ -442,7 +460,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
     if (typeof ctx.place === 'function') ctx.place();   // the panels over the bar stand clear of its new height
   }
   if (action === 'hi-supply') openSupplies(ctx, el, hit, repaint);
-  if (action === 'hi-sup-close') leave(ctx, el, repaint);
+  if (action === 'hi-sup-close') leave(ctx, el);
   if (action === 'hi-sup-discard') { dropDraft(cs); closeLayer(el, 'supplies'); }
   if (action === 'hi-sup-save') {
     closePop(el);

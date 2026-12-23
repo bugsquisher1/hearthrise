@@ -61,9 +61,10 @@ export function patchMine(v) {
       text(cell(li, 'left'), leftShort(w.expiresAt, now)); text(cell(li, 'each'), gp(w.maxEach)); patchCancel(li, sc, 'mw-cancel', w.id);
     },
   });
-  const value = goods.reduce((n, l) => n + l.qty * l.each, 0) + pieces.reduce((n, l) => n + l.ask, 0), earned = goods.reduce((n, l) => n + l.received, 0), r = sc.rules;
+  const value = goods.reduce((n, l) => n + l.qty * l.each, 0) + pieces.reduce((n, l) => n + l.ask, 0), sum = mine ? mine.totals : null, r = sc.rules;
+  /* earned: the server's 30 days, for a listing that sold out leaves this page and takes its gold with it */
   markup(root.querySelector('.mk-sums'), mine && r ? rowsHtml([[t('market.mi_active'), t('market.mi_of', { n: whole(goods.length + pieces.length), max: whole(r.maxListings) })], [t('market.mi_listed_today'), t('market.mi_of', { n: whole((Number(mine.today.listed) || 0) + (Number(mine.today.wanted) || 0)), max: whole(r.maxListsPerDay) })],
-    [t('market.mi_listed_value'), gp(value), 'gold'], [t('market.mi_earned'), gp(earned), 'gold']]) : '');
+    [t('market.mi_listed_value'), gp(value), 'gold']].concat(sum ? [[t('market.mi_earned'), gp(sum.received), 'gold']] : [])) : '');
 }
 
 /* ── HISTORY ── */
@@ -72,6 +73,7 @@ export const historyHtml = () => '<div class="mk-leaf is-l">' + title(t('market.
   + '<div class="mk-leaf is-r">' + title(t('market.mi_gold_received')) + leafHtml('hist', HEAD(t('market.mi_received')), 'got', { cls: 'is-two' }) + '<div class="mk-sums" data-s="received" hidden></div>' + title(t('market.mi_returned')) + leafHtml('hist', HEAD(''), 'back', { cls: 'is-two is-back' }) + '</div>';
 
 const KIND = Object.freeze({ sold: 'market.mi_sold', bought: 'market.mi_bought', listed: 'market.ir_fee', wanted: 'market.mi_post_fee', returned: 'market.mi_expired', cancelled: 'market.mi_canceled_kind', declined: 'market.mi_declined' });
+const FEES = Object.freeze(['listed', 'wanted']);   // their gold is the fee, so the price beside it says whose it is
 const WANTED_BACK = Object.freeze({ returned: 'market.mi_wanted_expired', cancelled: 'market.mi_wanted_canceled' });
 const again = (h, free) => { const back = h.what === 'returned' || h.what === 'cancelled' || h.what === 'declined';
   return h.isWanted ? null : h.piece ? (back && h.piece.id && free.has(h.piece.id) ? 'mk-list-again' : null) : h.what === 'bought' ? 'mk-buy-again' : back ? 'mk-list-again' : null; };
@@ -90,7 +92,7 @@ export function patchHistory(v) {
       },
       patch: (li, h) => {
         const kind = t((h.isWanted && WANTED_BACK[h.what]) || KIND[h.what] || 'market.mi_canceled_kind'), each = h.each ? gp(h.each) : '';
-        setRow(li, h.piece ? pieceName(h.piece) : h.qty ? whole(h.qty) + ' ' + itemNameFor(h.item, h.qty) : itemName(h.item), !each ? kind : t(h.qty > 1 ? 'market.mi_kind_each' : 'market.mi_named', { name: kind, value: each }));
+        setRow(li, h.piece ? pieceName(h.piece) : h.qty ? whole(h.qty) + ' ' + itemNameFor(h.item, h.qty) : itemName(h.item), !each ? kind : t(FEES.includes(h.what) ? (h.qty > 1 ? 'market.mi_fee_each' : 'market.mi_fee_at') : h.qty > 1 ? 'market.mi_kind_each' : 'market.mi_named', { name: kind, value: each }));
         text(cell(li, 'at'), agoShort(h.at, now)); text(cell(li, 'gold'), h.gold ? gp(moved(h)) : '');
         const b = li.querySelector('button'); if (b) prop(b, 'disabled', sc.pending);
       },

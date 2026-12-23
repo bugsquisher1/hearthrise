@@ -405,7 +405,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           const seen = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); const b = w.querySelector('[data-hs-act="again"]'); return { off: b.disabled, why: w.querySelector('.hh-intent-msg').textContent, reason: w.querySelector('.hsum-reason').textContent }; });
           if (!seen.off || seen.why !== 'Your party leader picks the hunt.') fails.push('AW-61 a member\'s Hunt again reads ' + JSON.stringify(seen));
-          if (!/Your party came home\. Bramwell ran out of stamina\./.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
+          if (!/Your party returned to town\. Bramwell ran out of stamina\./.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
           /* the leader's own press is the party's Start, never a lone Enter */
           s.env.party = Object.assign({}, s.env.party, { self_seat: 0, leader_seat: 0 });
           await pushEnvelope(page, s);
@@ -465,10 +465,10 @@ async function checks(overrides, shots, opts) {
             await page.click('[data-hs-win="hunt-party"] [data-hs-act="disband"]').catch(() => fails.push('AW-63 could not press ' + "'[data-hs-win=\"hunt-party\"] [data-hs-act=\"disband\"]'"));
             await page.waitForTimeout(150);
             const armed = await page.evaluate(() => document.querySelector('[data-hs-win="hunt-party"] [data-hs-act="disband"]').textContent);
-            if (armed !== 'Sure?' || s.calls.slice(dk).some((c) => /disband/.test(c.name))) fails.push('AW-63 Disband\'s first press: ' + armed);
+            if (armed !== 'Confirm' || s.calls.slice(dk).some((c) => /disband/.test(c.name))) fails.push('AW-63 Disband\'s first press: ' + armed);
             await page.keyboard.press('y');
           }
-          /* AW-63 a lone hero far under a ground's floor (Tyler 2026-11-04 UTC: never blocked): Enter is live under the words, the first press arms "Enter anyway" and sends nothing */
+          /* AW-63 a lone hero far under a ground's floor (Tyler 2026-11-04 UTC: never blocked): Enter is live under the words, the first press arms "Enter Anyway" and sends nothing */
           delete s.env.party;
           s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
           await pushEnvelope(page, s);
@@ -483,7 +483,7 @@ async function checks(overrides, shots, opts) {
             await page.click('[data-hs-win="hunts"] .hw-hunt-enter');
             await page.waitForTimeout(200);
             const armed = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return { label: w.querySelector('.hw-hunt-enter').textContent, said: w.querySelector('.hh-intent-msg').textContent }; });
-            if (armed.label !== 'Enter anyway' || armed.said !== 'Press again to go.' || s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63 the first press of Enter under the floor reads ' + JSON.stringify(armed));
+            if (armed.label !== 'Enter Anyway' || armed.said !== 'Press again to go.' || s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63 the first press of Enter under the floor reads ' + JSON.stringify(armed));
             /* AW-63c A WARNING NOT ON SCREEN WAS NEVER GIVEN (QA pass 9 F1): another ground and back, then a close and a reopen, each takes the note away, so
                the next press asks again and still sends nothing */
             const pressAgain = async (how) => {
@@ -809,7 +809,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['AW-93 Hunts covers the bar on a 768 px screen', 'src/shell/window-manager.js', 'export const DOCK_ROOM_PX = 490;', 'export const DOCK_ROOM_PX = 525;'],
   ['AW-93 a docked window stops above the bar on a short World again', 'src/shell/window-manager.js', 'return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap;', 'return false && need > cap;'],
-  ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
+  ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && (!hunt || hunt.calm) && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
   ['AW-100 the doll\'s wells never fit a short column', 'src/shell/windows/inventory/doll.js', "    doll.style.setProperty(FIT, dollWell(room, parseFloat(cs.rowGap) || 0, parseFloat(cs.paddingTop) || 0) + 'px');\n", ''],
   ['AW-95 a docked window lies over the hunt bar again', 'src/shell/window-fit.js', '    if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);', '    if (false) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);'],
   /* a phone's sheet is full height in a hunt too (set v0.3.9, critic audit 2026-12-11): the bar steps beside it only by hunt.css, so the

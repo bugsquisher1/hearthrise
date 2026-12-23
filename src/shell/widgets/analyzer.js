@@ -32,7 +32,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { analyzerOf, isPremium, partyOf, sessionClockMs, serverNowOf, huntBagOf } from '../../session/hunt-sections.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
-import { whole, gold, clock, hoursMinutes, hoursWords, shortTime } from '../../render/format.js';
+import { whole, gold, clock, hoursMinutes, hoursWords, shortTime, lengthWords, timeLeft } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { panelHtml, itemIconHtml, itemName, monsterName, abilityName, elementName, skillName } from './bits.js';
 import { rowNeed } from '../gear-gate.js';
@@ -45,7 +45,7 @@ import { skillLevelsOf } from '../../session/item-sections.js';
 import { skillBarHtml, patchSkillProgress } from '../windows/skills.js';
 import { t } from '../../render/player-text.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
-import { heroNow } from '../hud-predict.js';
+import { heroNow, partyNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
 import { ironHud, drawnHud } from './iron-door.js';
 import { actStaminaBuy } from './stamina-buy.js';
@@ -98,7 +98,7 @@ function patchTraining(box, tn, cs) {
   }
   text(box.querySelector('.ha-train-xp-label'), t('training.an_xp_h', { skill: name }));
   text(box.querySelector('[data-train="xp"]'), tn.xpH === null ? '–' : tn.boosted ? t('training.an_xp_h_item', { xp: whole(tn.xpH) }) : whole(tn.xpH));
-  text(box.querySelector('[data-train="fee"]'), tn.place === 'house' ? t('training.an_fee_house') : tn.feeH === null ? '–' : gold(tn.feeH));
+  text(box.querySelector('[data-train="fee"]'), tn.place === 'house' ? t('training.an_fee_house') : tn.feeH === null ? '–' : t('training.fee', { gold: whole(tn.feeH) }));
   for (const n of box.querySelectorAll('[data-train-paid]')) prop(n, 'hidden', tn.place === 'house');
   text(box.querySelector('[data-train="paid"]'), tn.paid === null ? '–' : gold(tn.paid));
 }
@@ -237,7 +237,7 @@ function patchView(root, v, ctx, premium, lasts = new Map()) {
         text(li.querySelector('.ha-name'), skillName(it.skill));
         text(li.querySelector('.ha-count'), '+' + whole(it.xp));
         text(li.querySelector('.ha-val'), it.perHour === null ? '–' : t('hud.an_per_hour', { n: whole(it.perHour) }));
-        text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: shortTime(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));
+        text(li.querySelector('.ha-eta'), it.nextMs === null ? '' : iron ? t('hud.ir_next', { time: timeLeft(it.nextMs) }) : t('hud.an_next_in', { time: hoursMinutes(it.nextMs) }));
       }, ctx);
     } else if (s.list === 'supplies') {
       /* what the store was paid in all, its own row when the lines can't each say theirs (hunt-sections.js suppliesOf) */
@@ -323,17 +323,20 @@ function patchNumbers(el, ctx) {
   const since = ctx.character.receivedAt;
   const live = !a.ended && Number.isFinite(since) ? Math.max(0, ctx.now() - since) : 0;
   const sessionMs = sessionClockMs(a, serverNowOf(ctx.character));
-  text(panel.querySelector('[data-clock="session"]'), clock(sessionMs));
+  const iron = panel.classList.contains('hi-analyzer');
+  /* ?ui=iron: lengths as the plate over it writes them (a clock of hours took the room of the hero's name beside it) */
+  text(panel.querySelector('[data-clock="session"]'), iron ? lengthWords(sessionMs) : clock(sessionMs));
   /* NEXT LEVEL IN stays away until the server has a rate (first-hour play 2026-10-31: "Next level in: after 10 min" read as
      a promise, with Level 3 landing at minute 3); the Per hour section's line says when it comes. */
   const nextClock = panel.querySelector('[data-clock="next"]');
   if (premium) {
     prop(nextClock.parentElement, 'hidden', !a.hero.rated);
-    text(nextClock, a.hero.rated ? clock(a.nextLevelMs === null ? null : Math.max(0, a.nextLevelMs - live)) : '');
+    const left = a.nextLevelMs === null ? null : Math.max(0, a.nextLevelMs - live);
+    text(nextClock, !a.hero.rated ? '' : iron ? timeLeft(left) : clock(left));
     text(panel.querySelector('.ha-later'), RATE_LATER_PREMIUM);
   } else text(panel.querySelector('.ha-later'), RATE_LATER);
-  /* THE HERO'S TOTALS RISE BETWEEN SAVES (../hud-predict.js): the saved figures plus what the prediction played since, display only */
-  const view = scope === 'party' ? a.party : heroNow(ctx.character, a.hero);
+  /* THE TOTALS RISE BETWEEN SAVES, the hero's and the party's (../hud-predict.js): the saved figures plus what the prediction played since, display only */
+  const view = scope === 'party' ? partyNow(ctx.character, a.party) : heroNow(ctx.character, a.hero);
   patchHero(panel, view, premium, sessionMs);
   patchFolds(panel, ctx.character);
   patchView(panel, view, ctx, premium, scope === 'hero' && !a.ended ? ownSuppliesLast(a.hero, huntBagOf(ctx.character), a.sessionMs) : undefined);

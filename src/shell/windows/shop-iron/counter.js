@@ -12,6 +12,7 @@ import { CROPS } from '../../../data/gathering.js';
 import { bagOf, huntBlockOf, nameOf } from '../../../session/item-sections.js';
 import { gold, whole } from '../../../render/format.js';
 import { cls, markup } from '../../../render/paint.js';
+import { longWord } from '../../../render/name-fit.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { statLines } from '../../bag-model.js';
@@ -23,9 +24,9 @@ import { gearLockWhy } from '../../gear-gate.js';
 import { targetOf, gotoKey } from '../../goto.js';
 import { buyFacts } from '../shop.js';
 import { t } from '../../../render/player-text.js';
-import { heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
+import { askHtml, heroesOf, heroAt, faceHtml, pairsHtml, saidHtml, span } from './parts.js';
 import { fitsOf, fitsHtml, buyerOf, wantsIt } from './compare.js';
-import { typeWords, levelOfItem } from './kinds.js';
+import { typeLine, levelOfItem } from './kinds.js';
 import { ownedOf } from './shelves.js';
 import { mountPicked, mountPickedHtml } from './mounts.js';
 import { paintMounts } from '../../mount-picture.js';
@@ -60,6 +61,8 @@ const goalHtml = (label, price, free, attrs) => '<button type="button" class="sp
 /* A hero's upgrades as sockets side by side: the counter is one width at every size, so a row holds UPGRADES_SHOWN without overlap. More than that
    shows one fewer and a count of the rest, each named on its hover (play-through fin2 5: nine icons crowded over each other and into the price) */
 const UPGRADES_SHOWN = 5;
+/* the letters a word of a hero's name may have in the narrow column */
+const NAME_FITS = 7;
 const upgradeSock = (ctx, b) => '<button type="button" class="ik-sock" data-hs-act="ware" data-offer="' + esc(b.offer) + '" data-item="' + esc(b.id)
   + '" aria-label="' + esc(t('stall.ware', { name: itemName(b.id), price: gold(b.gold) })) + '">' + itemIconHtml(ctx.glyphs, b.id) + '</button>';
 function upgradesHtml(ctx, mine) {
@@ -75,9 +78,11 @@ function restHtml(ctx, st, sc) {
   let html = IK.sec(t('stall.sec_party'));
   const foot = saidHtml(sc.msg) + (plan ? '<div class="sp-acts">' + IK.btn(t('stall.buy_all', { price: gold(plan.total) }), { act: 'outfit', primary: true, off: sc.pending, cls: 'is-wide' }) + '</div>' : '');
   if (plan) {
-    html += heroesOf(ctx).map((h) => {
+    /* one long name gives every row the wider name column, so the upgrades stay under each other (town review, fourth check) */
+    const list = heroesOf(ctx), wide = list.some((h) => longWord(nameOf(h) || '', NAME_FITS)) ? ' is-long' : '';
+    html += list.map((h) => {
       const mine = plan.buys.filter((b) => b.slot === h.slot);
-      return mine.length ? '<div class="sp-pu">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + upgradesHtml(ctx, mine) + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
+      return mine.length ? '<div class="sp-pu' + wide + '">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">' + upgradesHtml(ctx, mine) + '</span><b class="ik-gold">' + gold(mine.reduce((n, b) => n + b.gold, 0)) + '</b></div>' : '';
     }).join('');
   } else html += IK.row(t('stall.for_sale'), t(next && next.gold > purse ? 'stall.none_affordable' : next ? 'stall.affordable' : 'stall.none'));
   /** @type {[string, string, number][]} */
@@ -108,7 +113,7 @@ function pickedHtml(ctx, st, sc, view, o) {
   const it = ITEMS[o.item] || {}, seed = o.kind === 'seed', gear = o.kind === 'gear';
   const fits = gear ? fitsOf(heroesOf(ctx), o.item) : null, b = buyingOf(ctx, st, view, o, fits), needs = o.needs || {};
   const lv = levelOfItem(o.item), held = ownedOf(ctx).get(o.item) || 0;
-  let pan = headHtml(itemName(o.item), gear && lv ? typeWords(o.item) + ' · ' + t('stall.item_level') + ' ' + lv : typeWords(o.item), t('stall.sec_party'));
+  let pan = headHtml(itemName(o.item), typeLine(o.item, gear && lv), t('stall.sec_party'));
   if (gear) pan += '<div class="sp-stats">' + statsHtml(o.item) + (it.reqLv > 1 ? IK.row(t('stall.required_level'), whole(it.reqLv), { tone: fits.every((f) => f.verdict === 'no') ? 'loss' : '' }) : '') + '</div>';
   if (o.kind === 'tool' && toolEffect(o.item)) pan += '<p class="sp-desc">' + esc(toolEffect(o.item)) + '</p>';
   if (seed && CROPS[it.seed]) pan += IK.row(t('stall.grows_in'), span(CROPS[it.seed].hours * 3600000)) + IK.row(t('stall.farming_level'), whole(CROPS[it.seed].req), { tone: needs.farming ? 'loss' : '' });
@@ -125,6 +130,16 @@ function pickedHtml(ctx, st, sc, view, o) {
   return { pan, foot };
 }
 
+/** The question for what the counter would buy now, or null when it would buy nothing: the picked ware, else every upgrade (`total` what it spends). */
+export function buyAskOf(ctx, st, view) {
+  const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null;
+  const all = o ? null : partyWants(ctx, st).plan, b = o ? buyingOf(ctx, st, view, o, o.kind === 'gear' ? fitsOf(heroesOf(ctx), o.item) : null) : null;
+  if (b ? b.facts.off : !all) return null;
+  const total = b ? b.total : all.total, price = gold(total), rows = [[t('stall.gold_left'), gold((st.gold || 0) - total)]];
+  return { key: b ? o.offer + ':' + b.n + ':' + b.to.slot : 'party', total, yes: t('stall.buy'), rows: b && o.kind === 'gear' && heroesOf(ctx).length > 1 ? rows.concat([[t('stall.goes_to'), nameOf(b.to) || '']]) : rows,
+    q: b ? t(b.n > 1 ? 'stall.ask_many' : 'stall.ask_one', { item: itemName(o.item), n: b.n, price }) : t('stall.ask_all', { price }) };
+}
+
 /** Draw the counter for the Buy side. */
 export function patchCounter(host, ctx, st, sc, view) {
   const o = st.shop && view.pick ? st.shop.offers.find((x) => x.offer === view.pick) : null, w = o ? null : mountPicked(ctx.character, view);
@@ -132,6 +147,8 @@ export function patchCounter(host, ctx, st, sc, view) {
   cls(host, 'is-picked', !!(o || w));
   const { pan, foot } = o ? pickedHtml(ctx, st, sc, view, o) : w ? mountPickedHtml(ctx, st, sc, w, headHtml) : restHtml(ctx, st, sc);
   markup(host.querySelector('.sp-pan'), pan);
-  markup(host.querySelector('.sp-foot'), foot);
+  const ask = !w && sc.ask && !sc.pending ? buyAskOf(ctx, st, view) : null, stands = !!ask && JSON.stringify(ask) === sc.ask.said;
+  if (!w && sc.ask && !stands && !sc.pending) sc.ask = null;   // something about it moved: it is asked again
+  markup(host.querySelector('.sp-foot'), stands ? askHtml(ask) : foot);
   if (w) paintMounts(host, ctx.doc);
 }

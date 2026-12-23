@@ -25,7 +25,8 @@ import { huntOf } from '../../session/hunt-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { bringOrder, invitesOf, partyMembershipOf, partyPeopleOf, friendRoomOf, bringable, huntName, vitalsOf, roleIdOf } from '../../session/party-sections.js';
-import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
+import { setPartyLead } from '../../session/company-intents.js';
+import { afterLeave, disbandParty, giveLead, leaveParty } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
 import { refusalWords, runIntent } from '../intent-words.js';
@@ -43,7 +44,7 @@ import { classLineOf, leadPressOf, nextStep } from './party-roster.js';
 import { fullWords } from './party.js';
 import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
-import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
+import { artUrl, ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, isShort, longName, patchField, roleName, settle, span, tabsHtml, tipped, typed } from './social-iron/parts.js';
 
 const SEATS = 4;
 /* where each hero stands: art px from its seat's middle, the side of the fire it is on, how near the fire's light is */
@@ -100,7 +101,7 @@ function stateOf(m, offline) {
     return { words: climb ? climb.seat : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
   }
   if (offline) return { words: t(m.away ? 'crew.st_away' : 'crew.st_offline'), tone: '' };
-  if (!m.hunting) return { words: inTown(), tone: '' };
+  if (!m.hunting) return { words: t('crew.st_town', { town: TOWN_NAME }), tone: '' };
   return { words: t(m.eating ? 'crew.st_eating' : m.drinking ? 'crew.st_drinking' : 'crew.st_hunting'), tone: 'live' };
 }
 
@@ -123,7 +124,7 @@ function campHtml(c, card, lead) {
   return bans.map((b) => {
     const crown = lead >= b.i && lead < b.i + b.n && c.seats.length > 1;
     return '<span class="so-ban"' + attrsHtml({ 'data-n': b.n, 'data-cloth': b.cloth, 'data-at': b.i, ...card('ban' + b.i, { name: b.player, sub: t(crown ? 'crew.player_leader' : 'crew.player'), rows: [[t('crew.in_party'), b.names.join(', ')]] }) })
-      + '><b>' + (crown ? '<i class="so-sewn"></i>' : '') + '<span>' + esc(b.player) + '</span></b></span>';
+      + '><b class="' + longName(b.player, 12).trim() + '">' + (crown ? '<i class="so-sewn"></i>' : '') + '<span>' + esc(b.player) + '</span></b></span>';
   }).join('');
 }
 
@@ -197,11 +198,14 @@ function patchSeat(el, ctx, cs, c, i, sc, card, open) {
     return;
   }
   const lead = c.p && s.seat === c.r.leaderSeat && c.seats.length > 1;
-  draw(head, '<b class="so-seat-n"><span>' + esc(s.name) + '</span>' + (lead ? '<i class="so-crown"' + attrsHtml(card('lead', { name: t('social.party_leader'), lines: [t('crew.leader_tip')] })) + '></i>' : '')
-    + (s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t('crew.level')) + '</i>' + s.level + '</span>') + '</b><span class="so-seat-r"><span>' + esc(roleName(s.role)) + '</span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
+  /* a name with no room beside the Level has its line to itself: the Level of every seat goes to the one under it, before the role (T33, T59).
+     The state stands whole: a role with no room beside it is left to the figure's card, never cut (iron-social.css .so-seat-i) */
+  const long = longName(s.name, 12), under = c.seats.some((x) => x.name.length > (c.p && x.seat === c.r.leaderSeat ? 6 : 9)), level = s.level === null ? '' : '<span class="so-seat-l"><i>' + esc(t(under ? 'crew.lv' : 'crew.level')) + '</i>' + s.level + '</span>';
+  draw(head, '<b class="so-seat-n' + long + '"><span>' + esc(s.name) + '</span>' + (lead ? '<i class="so-crown"' + attrsHtml(card('lead', { name: t('social.party_leader'), lines: [t('crew.leader_tip')] })) + '></i>' : '')
+    + (under ? '' : level) + '</b><span class="so-seat-r"><span class="so-seat-i">' + (under ? level + ' ' : '') + '<span>' + esc(roleName(s.role)) + '</span></span><b' + (s.state.tone ? ' class="is-' + s.state.tone + '"' : '') + '>' + esc(s.state.words) + '</b></span>');
   draw(bars, meter('hp', s.hp, s.hpMax) + meter('mp', s.mp, s.mpMax) + (Number.isFinite(s.stamina) ? '<span class="so-seat-r is-st"><span>' + esc(t('crew.stamina')) + '</span><b' + (s.low ? ' class="is-warn"' : '') + '>' + esc(span(s.stamina)) + '</b></span>' : ''));
   const tag = open.leaves.get(s.name), press = tag ? null : seatPress(ctx, cs, c, s, sc);
-  draw(acts, tag ? '<span class="so-tag">' + esc(tag) + '</span>' : press ? press.html : '');
+  draw(acts, tag ? '<span class="so-goes">' + esc(tag) + '</span>' : press ? press.html : '');
   cls(acts, 'is-quiet', !!press && press.quiet);
 }
 
@@ -279,13 +283,17 @@ function bonusHtml(c, card, cs) {
 
 const OUT = (ctx, cs) => { const o = partyOutOf(ctx.account, cs); return o ? o.own : []; };
 
-function pressesHtml(ctx, cs, c, sc) {
+/* the ground is this account's to choose: the leader is its hero, on screen or not (Hunts starts the party from any of them) */
+const ownLead = (c) => c.r.isLeader || c.own.has(c.r.leaderSeat);
+
+/** The foot's presses, `c` campOf. Pure over the sections. */
+export function pressesHtml(ctx, cs, c, sc) {
   const off = sc.pending, p = c.p, out = OUT(ctx, cs), h = huntOf(cs), back = rejoinOf(p, h && !h.ended ? h : null), press = (act, word, why, o = {}) => IK.btn(word, { act, off: off || !!why, attrs: { title: why || null, 'data-off-why': why || null }, ...o });
-  /* a member in town reads what the party waits for: the ground is the leader's pick */
-  return (p && !c.r.isLeader && !c.r.anyHunting ? '<span class="so-say">' + esc(nextStep(p, c.r)) + '</span>' : '') + (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
+  /* a member of another player's party reads in town what it waits for: the ground is the leader's pick */
+  return (p && !ownLead(c) && !c.r.anyHunting ? '<span class="so-say">' + esc(nextStep(p, c.r)) + '</span>' : '') + (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
     + (p ? press('so-leave', t('crew.leave'), leaveOff(c.r)) : '') + (p && c.r.isLeader ? press('so-disband', t('crew.disband'), disbandOff(c.r)) : '')
     + (back ? press('party-hunts', t(rejoinWord(p) === 'hunts.join' ? 'crew.join_hunt' : 'crew.rejoin'), rejoinOff(back), { primary: true })
-      : (p ? c.r.isLeader && !c.r.anyHunting : !(h && !h.ended)) ? press('party-hunts', t('crew.choose_ground'), '', { primary: true }) : '');
+      : (p ? ownLead(c) && !c.r.anyHunting : !(h && !h.ended)) ? press('party-hunts', t('crew.choose_ground'), '', { primary: true }) : '');
 }
 
 /** Draw the Party window into its root (`sc`: ./party.js's scratch, `tab` the tab that stands). */
@@ -294,7 +302,7 @@ export function patchIron(root, ctx, sc, tab) {
   const $ = (q) => root.querySelector(q), cs = ctx.character, inv = invitesOf(cs) || [], c = campOf(ctx, cs), card = cardsOf(root);
   const short = isShort(root, ctx), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
   draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short ? [['more', t(c.seats.length > 1 ? 'crew.settings_tab' : 'crew.friends_online')]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
-  patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs));
+  patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs, t('crew.room_made')));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {
     draw($('.so-letters'), inv.length ? inv.slice(0, 2).map((i) => letterHtml(ctx, cs, c, i, sc)).join('') : '<p class="so-none">' + esc(t('crew.no_invitations')) + '</p>');
@@ -371,6 +379,17 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
   if (action === 'so-kick') {
     const s = seatAt(Number(el.getAttribute('data-seat')));
     if (s) { ask(sc, 'kick' + s.seat, t('party.kick_ask', { name: s.name }), t('crew.remove_go'), () => runIntent(sc, repaint, () => afterLeave(ctx.account, cs, () => cs.kickSeat(s.seat)), t('widgets.removing'), () => t('crew.removed', { name: s.name }))); repaint(); }
+    return true;
+  }
+  /* only the new leader can hand it back (town review, eleventh check) */
+  if (action === 'lead-give') {
+    const s = seatAt(Number(el.getAttribute('data-seat')));
+    if (s) { ask(sc, 'lead' + s.seat, t('crew.promote_ask', { name: s.name }), t('crew.cl_promote'), () => runIntent(sc, repaint, () => giveLead(ctx.account, cs, s.seat), t('heroes.sending'), () => t('crew.lead_now', { name: s.name }), cs)); repaint(); }
+    return true;
+  }
+  if (action === 'lead-pin' || action === 'lead-unpin') {
+    const slot = action === 'lead-pin' ? Number(el.getAttribute('data-slot')) : null, s = c.seats.find((x) => x.own && x.own.slot === slot);
+    if (slot === null || s) runIntent(sc, repaint, () => setPartyLead(ctx.account, cs, slot), t('heroes.sending'), () => (s ? t('crew.lead_now', { name: s.name }) : t('crew.lead_was_reset')), cs);
     return true;
   }
   if (action === 'so-home') {

@@ -20,6 +20,10 @@
 //   SO-7  nothing the live windows had is gone: Report Player opens from Friends, the Character Profile, a party seat, a clan member and a chat name;
 //         a full party says what an invite does before it is sent; a waiting invitation opens first; a member reads the choice the leader made and whom the
 //         party waits for
+//   SO-8  a name of twenty letters is whole and runs over nothing: on a party plate, in the friends list beside "In Your Party", and on the picked friend
+//   SO-9  a friend asked into a full party: who makes room reads whole on its own seat, and the foot's line stands beside its presses, none cut
+//   SO-10 the party's leader is this account's hero, on screen or not: Choose Hunting Ground stands and nobody is awaited; a friend's hero leads: the wait
+//         and no press; and the party a refused Start left in town offers Hunts on its leader (town review T81, T83)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
 // ci-run: node tests/social-iron.mjs
@@ -28,8 +32,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
-import { waitWin } from './_client-harness.mjs';
+import { UID, waitWin } from './_client-harness.mjs';
 import * as S from './_social-scenes.mjs';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const SMALL = { width: 1366, height: 768 }, SIZES = [SMALL, { width: 1920, height: 1080 }];
 /* the screens between them, where a window has its tall form and less room than it asks for: the plain Party, Friends and Leaderboards are read there too */
@@ -45,7 +55,7 @@ function server(rpc, iron) {
     hr_clan_browser: S.clans, hr_clan_name_check: { ok: true }, hr_leaderboard: S.board, ...rpc };
   const intents = { hr_friend_mark: (b) => ({ ok: true, id: b.p_target, favorite: b.p_favorite === true, note: b.p_note || null }) };
   for (const n of ['hr_friend_answer', 'hr_friend_remove', 'hr_friend_request', 'hr_block_set', 'hr_clan_rank', 'hr_clan_kick', 'clan_kick', 'hr_clan_found', 'clan_join', 'hr_clan_request', 'hr_hunt_party_kick', 'hr_hunt_party_invite', 'hr_hunt_party_join_with',
-    'hr_hunt_party_disband', 'hr_guide_hire', 'hr_guide_share']) intents[n] = { ok: true };
+    'hr_hunt_party_disband', 'hr_party_lead_give', 'hr_guide_hire', 'hr_guide_share']) intents[n] = { ok: true };
   const before = async (page) => {
     page.on('response', (r) => { if (/iron\/social\/.*png/.test(r.url()) && r.ok()) art.push(r.url()); });
     if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
@@ -63,9 +73,9 @@ function server(rpc, iron) {
 /* one window standing open with its body, its sheet and its answer in */
 async function up(open, fails, rule, id, env, o = {}) {
   const srv = server(o.rpc || {}, o.iron !== false), r = await open({ viewport: o.viewport || SMALL, before: srv.before, mutateEnv: env, shippedFonts: !!o.fonts, oneHero: false }), page = r.page;
-  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 4000)));
+  const opened = r.up && (KEY[id] ? await openWin(page, KEY[id], id) : (await pressBar(page, id), await waitWin(page, id, 9000)));
   const drawn = opened && (o.iron === false || await wait(page, (q) => { const e = document.querySelector(q + '.so'), f = e && e.querySelector('.so-foot'); return !!f && getComputedStyle(f).display === 'flex' && e.innerText.length > 60; }, w(id), 12000));
-  if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open');
+  if (!drawn) fails.push(rule + ' CONTROL: ' + id + ' did not open (' + (!r.up ? 'the game was not up' : !opened ? 'no window' : 'its foot or its sheet was missing') + ' at ' + JSON.stringify(o.viewport || SMALL) + ')');
   const click = async (q) => { await page.click(w(id) + q, { timeout: 4000 }).catch(() => fails.push(rule + ' ' + id + ' has no press ' + q)); await page.waitForTimeout(350); };
   const act = (a, more = '') => click('[data-hs-act="' + a + '"]' + more);
   const words = (q) => page.$eval(w(id) + q, (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
@@ -126,6 +136,7 @@ async function partyRules(open, fails) {
     await r.act('so-menu', ':visible');
     if (!/Inspect/.test(await r.page.evaluate(() => document.body.innerText))) fails.push('SO-2 the mark beside Promote opens no menu');
     await r.page.keyboard.press('Escape');
+    await r.asks(() => r.act('lead-give', '[data-seat="2"]'), /Promote Rook to Party Leader\?/, /^hr_party_lead_give$/, (b) => b.p_seat === 2);
     await r.click('[data-tab="more"]');
     await r.asks(() => r.act('so-guide'), /Add a share for 6,480 gp\?/, /^hr_guide_(hire|share)/, () => true);
     await r.page.fill(w('hunt-party') + '.so-field input', 'Wren');
@@ -135,6 +146,13 @@ async function partyRules(open, fails) {
     await r.asks(() => r.act('so-disband'), /Disband the party\?/, /^hr_hunt_party_disband/, () => true);
   }
   await r.done();
+  /* a hero with no party: its own card stands at the fire, whole, and the ground is its to choose */
+  const a = await up(open, fails, 'SO-2', 'hunt-party', S.alone);
+  if (a.ok) {
+    const seat = await a.words('.so-seat'), ground = await a.has('.so-foot [data-hs-act="party-hunts"]');
+    if (!/Level\s*\d+/i.test(seat) || !/In Havora/.test(seat) || !ground) fails.push('SO-2 a hero with no party reads ' + JSON.stringify(seat) + (ground ? '' : ', with no Choose Hunting Ground'));
+  }
+  await a.done();
   const h = await up(open, fails, 'SO-2', 'hunt-party', S.party({ hunting: true }), { viewport: SIZES[1] });
   if (h.ok) await h.asks(async () => { await h.click('[data-hs-act="so-pick"][data-i="2"]'); await h.act('so-kick', '[data-seat="2"]'); }, /Remove Rook/, /^hr_hunt_party_kick/, (b) => b.p_seat === 2);
   await h.done();
@@ -224,6 +242,13 @@ async function honorRules(open, fails) {
     if (!(await wait(g.page, (q) => { const e = document.querySelector(q); return !!e && /Player unavailable/.test(e.innerText); }, w('inspect') + '.so-pf', 6000))) fails.push('SO-5 a hero who hides reads ' + JSON.stringify(await g.page.$eval(w('inspect') + '.so-pf', (e) => e.innerText).catch(() => '')));
   }
   await g.done();
+  /* the profile's own key, with no player picked: this account's hero as others see it, asked once (H107: an empty window) */
+  const asked = [], own = await up(open, fails, 'SO-5', 'honor', S.alone, { rpc: { hr_inspect: (b) => { asked.push(b); return typeof S.profile === 'function' ? S.profile(b) : S.profile; } } });
+  if (own.ok) {
+    await own.page.keyboard.press('i');
+    if (!(await wait(own.page, (q) => { const e = document.querySelector(q); return !!e && /EQUIPMENT/i.test(e.innerText); }, w('inspect') + '.so-pf', 6000)) || asked.length !== 1 || !asked[0].p_target) fails.push('SO-5 the I key opens ' + JSON.stringify([asked, await own.page.$eval(w('inspect'), (e) => e.innerText).catch(() => 'nothing')]));
+  }
+  await own.done();
 }
 
 /* A press on a player's Report (the menu `opens` leaves up) opens the Report Player window for that player. */
@@ -264,7 +289,7 @@ async function kept(open, fails) {
     if (!/Awaiting Rook/.test(waits)) fails.push('SO-7 a member in town reads ' + JSON.stringify(waits));
     await m.click('[data-tab="more"]');
     const rule = await m.words('.so-set');
-    if (!/When Stamina Runs Out Continue Hunting(?! Return)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
+    if (!/When Stamina or Supplies Run Out Continue Hunting(?! Return)/.test(rule) || await m.has('.so-seg')) fails.push('SO-7 a member reads the leader\'s choice as ' + JSON.stringify(rule));
   }
   await m.done();
   const i = await up(open, fails, 'SO-7', 'hunt-party', S.invited);
@@ -286,6 +311,96 @@ async function switchOff(open, fails) {
   }
 }
 
+/* twenty letters, the most a hero's name holds, in a party of four and among the friends (the town review's T33) */
+async function longNames(open, shot, fails) {
+  const LONG = 'Bartholomew Ironwood';
+  const env = (e) => { S.party()(e); for (const m of e.party.members) if (m.name !== 'Maela') m.name = LONG; for (const p of e.party_people) p.name = p.player = LONG; };
+  /* and an ordinary name of two words under the leader's crown (T59) */
+  const two = (e) => { S.party()(e); e.name = e.party.members[0].name = 'Ada Thorn'; };
+  const people = S.friends(false); for (const f of people.friends) f.name = LONG;
+  const CUT = (q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).flatMap((e) => {
+    const r = document.createRange(); r.selectNodeContents(e);
+    const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(), says = e.innerText;
+    const over = [...e.parentElement.closest('.so-seat, .so-ban, .so-lan, .so-stand, .so-who-r').querySelectorAll('b, small, em, i.so-crown, .so-seat-l, .so-lan-w > span')].filter((o) => o !== e && !o.contains(e) && !e.contains(o) && o.getClientRects().length)
+      .filter((o) => { const x = document.createRange(); x.selectNodeContents(o); const u = o.childNodes.length ? x.getBoundingClientRect() : o.getBoundingClientRect(); return u.width > 0 && u.left < t.right - 1 && u.right > t.left + 1 && u.top < t.bottom - 3 && u.bottom > t.top + 3; });
+    return [e.scrollWidth > e.clientWidth + 1 && t.right > b.right + 1 ? 'cut: ' + says : '', ...over.map((o) => says + ' over ' + o.innerText)].filter(Boolean);
+  });
+  for (const viewport of SIZES) for (const [id, at, scene] of [['hunt-party', '.so-seat-n > span:first-child, .so-ban > b > span', env], ['hunt-party', '.so-seat-n > span:first-child', two], ['friends', '.so-lan-w > b, .so-name-h, .so-stand-n', env]]) {
+    const r = await up(open, fails, 'SO-8', id, scene, { viewport, fonts: true, rpc: { hr_social_state: people, hr_social_poll: people, hr_friend_heroes: (b) => ({ ok: true, id: b.p_target, clan: null, heroes: S.heroes(b).heroes.map((h) => ({ ...h, name: LONG })) }) } });
+    if (r.ok && id === 'friends') { await r.act('fr-pick'); await r.page.waitForTimeout(400); }
+    const bad = r.ok ? await r.page.evaluate(CUT, at.split(', ').map((q) => w(id) + q).join(', ')) : [];
+    await shot(r.page, 'social-iron-long-' + id + (scene === two ? '-two-' : '-') + viewport.width);
+    if (bad.length) fails.push('SO-8 ' + id + ' at ' + viewport.width + ': ' + JSON.stringify(bad.slice(0, 4)));
+    await r.done();
+  }
+}
+
+/* four of your own, and a friend asked in: who makes room stands on the seats, the foot says it beside its presses (the town review's T60) */
+const GUEST = 'Bartholomew Ashgrove';   // twenty letters, so the foot's line needs its second row
+async function foot(r, fails, at) {
+  const l = await r.page.evaluate(LOOK, w('hunt-party')), s = await r.page.evaluate((q) => { const e = document.querySelector(q + '.so-say'); return { say: e ? e.textContent : '', cut: !e || e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 }; }, w('hunt-party'));
+  if (!s.say.includes(GUEST) || s.cut || l.cut.length || l.out.length) fails.push('SO-9 the foot' + at + ' reads ' + JSON.stringify({ ...s, press: l.cut, out: l.out }));
+}
+async function fullParty(open, shot, fails) {
+  const env = (e) => { S.party({ invited: [GUEST] })(e); e.party_people = e.party.members.map((m) => ({ seat: m.seat, user: UID, slot: m.seat, name: m.name })); };
+  for (const viewport of [SMALL, SIZES[1]]) {
+    const r = await up(open, fails, 'SO-9', 'hunt-party', env, { viewport, fonts: true }), at = ' at ' + viewport.width;
+    if (r.ok) {
+      await r.page.fill(w('hunt-party') + '.so-field input', GUEST);
+      await r.act('so-name');
+      await r.page.waitForTimeout(400);
+      await shot(r.page, 'social-iron-full-' + viewport.width);
+      await foot(r, fails, at);
+      const s = await r.page.evaluate((q) => {
+        const goes = [...document.querySelectorAll(q + '.so-goes')];
+        const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+        return { goes: goes.length,
+          over: goes.filter((e) => { const b = box(e), seat = e.closest('.so-seat').getBoundingClientRect(), st = [...e.closest('.so-seat').querySelectorAll('.so-seat-r, .so-seat-b .ik-bar')].filter((x) => x.textContent.trim()).pop().getBoundingClientRect(); return b.right > seat.right || b.left < seat.left || b.bottom > seat.bottom + 1 || b.top < st.bottom - 2; }).length };
+      }, w('hunt-party'));
+      if (s.goes !== 2 || s.over) fails.push('SO-9 who makes room' + at + ' reads ' + JSON.stringify(s));
+/* the longest answer the foot has: that hero sits in another party */
+      await r.page.route(/\/hr_hunt_party_invite(\?|$)/, (q) => q.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":false,"error":"already_in_party"}' }));
+      await r.page.fill(w('hunt-party') + '.so-field input', GUEST);
+      await r.act('so-name');
+      await r.page.waitForTimeout(400);
+      await shot(r.page, 'social-iron-refused-' + viewport.width);
+      await foot(r, fails, at);
+    }
+    await r.done();
+  }
+}
+
+/* who chooses the ground, read from the sections alone: two heroes of one account and a friend's, `lead` the seat that leads. `base` the tree to judge. */
+async function leadRule(base) {
+  const fails = [], imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const [P, O] = await Promise.all([imp('src/shell/windows/party-iron.js'), imp('src/shell/own-party.js')]);
+  const hero = (slot, lead) => {
+    const e = {}; S.party({ size: 3 })(e);
+    Object.assign(e.party, { self_seat: slot, leader_seat: lead });
+    return { slot, status: 'ready', record: { residue: {} }, read: (k) => e[k] };
+  };
+  for (const [lead, who] of [[0, 'the hero on screen'], [1, 'a hero of the account not on screen'], [2, 'a friend\'s hero']]) {
+    const all = [hero(0, lead), hero(1, lead)], ctx = { account: { characters: () => all } }, html = P.pressesHtml(ctx, all[0], P.campOf(ctx, all[0]), { pending: false });
+    const press = /data-hs-act="party-hunts"/.test(html), waits = /Awaiting (\w+)/.exec(html);
+    if (lead === 2 ? press || !waits || waits[1] !== 'Rook' : !press || waits) fails.push('SO-10 ' + who + ' leads and the foot has ' + (press ? 'Choose Hunting Ground' : 'no press') + (waits ? ', ' + waits[0] : ''));
+    if (lead === 2) continue;
+    const s = { lead: all[lead], heroes: all, hunt: null }, [iron, live] = [true, false].map((x) => O.groupedLine(s, { ok: false, seated: true }, 'Not enough gold.', x));
+    if (!iron || iron.text !== 'Not enough gold. Party formed.' || iron.action !== 'hunts' || iron.button !== 'Open Hunts' || iron.go !== lead) fails.push('SO-10 the party stands in town and the notice is ' + JSON.stringify(iron));
+    if (!live || live.action || live.button || !/Enter with party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
+  }
+  return fails;
+}
+/* a planted src judged by that rule alone, in a copy of its own */
+async function plantedLead(over) {
+  const dir = await mkdtemp(join(tmpdir(), 'social-iron-'));
+  try {
+    await cp(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
+    await writeFile(join(dir, 'package.json'), await readFile(join(ROOT, 'package.json')));
+    for (const [f, text] of Object.entries(over)) await writeFile(join(dir, f), text);
+    return await leadRule(dir);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const all = [];
@@ -296,6 +411,9 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-5')) all.push(() => honorRules(open, fails));
     if (runs('SO-6')) all.push(() => switchOff(open, fails));
     if (runs('SO-7')) all.push(() => kept(open, fails));
+    if (runs('SO-10')) fails.push(...await leadRule(ROOT));
+    if (runs('SO-9')) all.push(() => fullParty(open, shot, fails));
+    if (runs('SO-8')) all.push(() => longNames(open, shot, fails));
     for (const f of all) await f();
   });
 }
@@ -304,18 +422,29 @@ const MUTANTS = [
   ['SO-1 the foot hangs under the window', 'src/styles/iron-social.css', '.so-foot { flex: none; display: flex;', '.so-foot { flex: none; display: flex; position: relative; top: 60px;'],
   ['SO-1 a window keeps its full height on a middling screen', 'src/styles/iron-social.css', '.so { flex: 0 1 auto; position', '.so { flex: none; position'],
   ['SO-1 a hunt gets the town\'s form', 'src/shell/windows/social-iron/parts.js', "room >= SHORT_PX ? 'short' : 'hunt'", "'short'"],
+  ['SO-2 a hero with no party has no card', 'src/shell/windows/party-iron.js', 'c.p && x.seat === c.r.leaderSeat ? 6 : 9', 'x.seat === c.r.leaderSeat ? 6 : 9'],
   ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
   ['SO-3 a note saves over the star', 'src/shell/windows/friends-iron.js', 'mark(ctx.account, id, { note })', 'mark(ctx.account, id, { note, favorite: false })'],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],
   ['SO-5 the wrong board is read', 'src/shell/windows/honor-iron.js', "pick(el.getAttribute('data-board'));", "pick('skill:magic');"],
   ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],
-  ['SO-7 a full party keeps quiet until the invite is out', 'src/shell/windows/party-iron.js', ', fullWords(ctx.account, cs));', ');'],
+  ['SO-7 a full party keeps quiet until the invite is out', 'src/shell/windows/party-iron.js', ', fullWords(ctx.account, cs, t(\'crew.room_made\')));', ');'],
+  ['SO-5 the profile\'s key opens it empty', 'src/shell/windows/inspect-iron.js', 'if (!v && askOwn(ctx, root)) return;', ''],
   ['SO-7 the profile lost its Actions', 'src/shell/windows/inspect-iron.js', "(ready && !who.mine ? IK.btn(t('crew.actions')", "(false ? IK.btn(t('crew.actions')"],
+  ['SO-2 the lead is given on one press', 'src/shell/windows/party-iron.js', "if (action === 'lead-give') {", "if (action === 'lead-gave') {"],
+  ['SO-10 the party waits for the account\'s own hero', 'src/shell/windows/party-iron.js', 'c.r.isLeader || c.own.has(c.r.leaderSeat)', 'c.r.isLeader'],
+  ['SO-10 the notice names a press that isn\'t there', 'src/shell/own-party.js', "t(iron ? 'party.split_formed' : 'party.split_home')", "t('party.split_home')"],
+  ['SO-10 the notice leads nowhere', 'src/shell/own-party.js', "hunts = !!s && iron &&", 'hunts = false &&'],
+  ['SO-9 the foot\'s presses give way to its line', 'src/styles/iron-social.css', '.so-foot > :is(.hh-tool, .hw-primary) { flex: none; }', '.so-foot > :is(.hh-tool, .hw-primary) { flex: 0 1 auto; }'],
+  ['SO-9 the foot\'s line is cut', 'src/styles/iron-social.css', 'line-height: 18px; white-space: normal; text-wrap: balance;', 'line-height: 18px; white-space: nowrap;'],
+  ['SO-9 who leaves runs over the next seat', 'src/styles/iron-social.css', 'color: var(--k-gold); text-wrap: balance; }', 'color: var(--k-gold); white-space: nowrap; font-size: 22px; }'],
+  ['SO-8 a plate keeps the Level beside a long name', 'src/shell/windows/party-iron.js', 'under = c.seats.some(', 'under = [].some('],
+  ['SO-8 the party\'s word stands on the name', 'src/shell/windows/friends-iron.js', "(low ? ' is-low' : '')", "''"],
 ];
 
 async function main() {
   const g = { guard: 'tests/social-iron.mjs', green: 'Party, Friends, Clan, Leaderboards and the Character Profile are drawn and in view at both sizes; removals and gold ask first and send once; what the server doesn\'t send is left out; Report Player opens from every place it did; the switch off is the live game',
-    pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+    pure: () => leadRule(ROOT), checks, mutants: MUTANTS, companion: {}, judges: { 'SO-10': plantedLead } };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);
 }

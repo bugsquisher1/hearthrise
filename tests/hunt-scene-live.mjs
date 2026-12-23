@@ -94,6 +94,7 @@
 //   LV-43 THE HUD PLAYS WITH THE CANVAS FROM THE FIRST BLOW (QA pass 11 B, 7 of 7): a hunt entered from town names no unit, mana or pose until
 //         its first save, up to 90 s away: HP, mana, food, its slot, the cooldown's unit, the party rows, the analyzer's supplies and a room's
 //         boss bar (LV-43b) read what the screen plays from the first blow; with the browser closed the server holds the same mana and bag.
+//         LV-43c: a boss killed since the last save never stands on his bar again (Tyler 2026-12-23), however old that save's pose.
 //   LV-36 A MONSTER'S SPELL IS STILL SEEN AFTER A RETURN OR A RELOAD (Tyler 2026-11-08, lane/b-area-client): every Cellar monster
 //         casts a group strike (a test row, put back after). The hero is viewed again mid-windup after a switch away (its prediction
 //         starts again from the server's world, which holds the cast: live-engine.js openCasts), and its tab comes back mid-windup
@@ -128,6 +129,7 @@ import { judgeMutants } from './_mutant-batch.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -166,7 +168,7 @@ async function load(base) {
 
 function bookOf(M) {
   const manifests = {};
-  for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of M.SETS.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   return M.B.createBook(manifests);
 }
 
@@ -216,6 +218,7 @@ function envFor(nowMs, enteredMs, heroes, fromMs) {
      tamper      (body) => void: every hr-accrue answer's body, changed in place before the session reads it (LV-28)
      onStale     told when the session asks the server link's stale() (LV-28: the reload banner's check)
      env         (e) => void: every envelope the server answers, changed in place before it is sent (LV-43)
+     posed       every envelope carries the stored world's pose, as hr_state_of's do (LV-43c)
      clock       the main-thread clock a live catch-up slice is measured on (LV-29; default performance.now)
      leaving     { at, leaveAt } (server ms): the second member presses Leave at `at` and goes at `leaveAt` (hr_hunt_leave)
      fresh       a party-mate's save lands just before this session is handed a start point, so it names the world of that instant
@@ -242,7 +245,7 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
     const e = Object.assign(envFor(clock.t + OFF, entered, heroes(), T0), { version: ++version }, o.people ? { party_people: clone(o.people) } : null);
     for (const m of e.party.members) if (o.outfits && o.outfits[m.seat]) m.outfit = clone(o.outfits[m.seat]);
     /* `unview`: the hunt section's pose is the stored world's (hr_state_of: the instance at its last commit) */
-    if ((o.unview || o.fresh) && srv.inst.world) e.hunt.pose = poseOf(LM, srv.inst);
+    if ((o.unview || o.fresh || o.posed) && srv.inst.world) e.hunt.pose = poseOf(LM, srv.inst);
     if (o.env) o.env(e);
     return e;
   };
@@ -337,6 +340,15 @@ async function playLive(M, LM, book, mis, spanMs, onFrame, opt) {
   return cs;
 }
 
+/* An element as a widget's patch writes it: its text, classes, attributes, and a child per selector asked for. */
+function stubEl() {
+  const kids = new Map(), at = new Map(), cl = new Set(), st = new Map();
+  return { textContent: '', innerHTML: '', hidden: false, classList: { contains: (c) => cl.has(c), toggle(c, on) { if (on) cl.add(c); else cl.delete(c); } },
+    style: { getPropertyValue: (k) => st.get(k) || '', setProperty(k, v) { st.set(k, v); }, removeProperty(k) { st.delete(k); } },
+    hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, v), removeAttribute: (k) => at.delete(k),
+    querySelector(s) { if (!kids.has(s)) kids.set(s, stubEl()); return kids.get(s); } };
+}
+
 async function nodeRules(M) {
   const fails = [];
   const ok = (id, cond, msg) => { if (!cond) fails.push(id + ': ' + msg); };
@@ -375,7 +387,7 @@ async function nodeRules(M) {
         if (s < T0 - 200) {
           travelFrames++;
           if (h && h.anim === 'walk') travelWalks++;
-          if (h && h.plate && /^Walking to Mill Cellar \(\d+ s\)$/.test(h.plate.text)) travelPlate++;
+          if (h && h.plate && /^Walking to Mill Cellar \(\d+s\)$/.test(h.plate.text)) travelPlate++;
           return;
         }
         if (s < T0) return;
@@ -1471,14 +1483,7 @@ async function nodeRules(M) {
     const hunt = 'millrace_sewer_called', kind = 'rat_king_called';
     const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 34), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 34)];
     for (const mi of mis) { mi.huntId = hunt; mi.hp = 1e9; }
-    const stub = () => {
-      const kids = new Map(), at = new Map();
-      return { textContent: '', innerHTML: '', hidden: false, classList: { contains: () => false, toggle(k, on) { this[k] = on; } },
-        style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
-        hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, v), removeAttribute: (k) => at.delete(k),
-        querySelector(s) { if (!kids.has(s)) kids.set(s, stub()); return kids.get(s); } };
-    };
-    const el = stub();
+    const el = stubEl();
     let hitAt = null, fellAt = null, frames = 0, wrong = 0, said = null;
     await playLive(M, LM, book, mis, 30000, ({ s, cs, T0 }) => {
       if (s < T0 || !cs.live.running()) return;
@@ -1498,6 +1503,43 @@ async function nodeRules(M) {
     console.log('  LV-43b the boss bar: first blow to first move ' + (hitAt === null || fellAt === null ? null : fellAt - hitAt) + ' ms, ' + wrong + ' of ' + frames + ' frames off his own bar, last "' + said + '"');
     ok('LV-43b', frames > 100 && hitAt !== null, 'CONTROL: the boss was drawn in ' + frames + ' frames, first blow ' + hitAt);
     ok('LV-43b', fellAt !== null && fellAt - hitAt <= 0 && wrong === 0, 'the boss bar moved ' + (fellAt === null ? 'never' : fellAt - hitAt + ' ms') + ' after his first blow, ' + wrong + ' of ' + frames + ' frames off the HP he is drawn with');
+    /* KILLED AND HIS BODY CLEARED AWAY, before the room's end is saved: the pose is the last save's, and he reads 0, neither its HP nor a full bar */
+    const e = clone(LIVE), room = stubEl();
+    Object.assign(e.hunt, { hunt_id: hunt, pose: { at_ms: 1000, units: [{ u: 9, x: 1, y: 1, side: 'monster', kind, hp: 400, hp_max: 1000, alive: true }] } });
+    const tl = M.TL.createTimeline({ delayMs: 0 });
+    tl.ingest({ serverNowMs: 5000, fromMs: 1000, units: { 9: [kind, 1000, 400] }, track: [{ u: 9, x: 1, y: 1, atMs: 1000 }] }, 5000);
+    const read = () => { M.BB.renderBossBar.patch(room, { character: { read: (k) => e[k], timeline: tl, now: () => 5000 }, now: () => 5000 }); return room.querySelector('.hs-boss-fill').style.getPropertyValue('width'); };
+    const stood = read(); tl.forget(9, 5000); const lay = read();
+    ok('LV-43b', stood === '40%' && lay === '0%', 'a room boss killed and cleared away reads ' + lay + ' (standing, ' + stood + ')');
+  }
+
+  { // LV-43c A DEAD BOSS'S BAR NEVER COMES BACK (Tyler 2026-12-23: Chief Coppercap dead, the party walked on, his bar at 11% until the next save): the last
+    // save landed mid-fight, so its pose holds him alive and hurt. From his kill on the canvas until the next save the bar says he fell, then steps aside.
+    const hunt = 'coppercap_warrens', kind = 'chief_coppercap', KEEP_MS = 25000;
+    const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => Object.assign(LIVE_H.memberOf(LM, 'lv43c' + i, i, role, 90), { huntId: hunt }));
+    const el = stubEl();
+    let boss, now = 0, hurtAt = null, killAt = null, savedAt = null, after = 0, said = null, fell = 0, frames = 0;
+    await playLive(M, LM, book, mis, 420000, ({ s, cs, T0 }) => {
+      if (s < T0 || !cs.live.running() || (killAt !== null && s > killAt + KEEP_MS)) return;
+      if (boss === undefined) { boss = cs.timeline.units().find((u) => cs.timeline.kindOf(u) === kind); if (boss !== undefined) cs.timeline.subscribe((ev) => { if (ev.type === 'kill' && ev.t === boss) killAt = now; }); }
+      now = s;
+      const hp = boss === undefined ? null : cs.timeline.hpAt(boss, cs.now());
+      if (hurtAt === null && hp && hp.hp > 0 && hp.hp < hp.maxHp * 0.6) hurtAt = s;
+      M.BB.renderBossBar.patch(el, { character: cs, now: () => cs.now() });
+      if (killAt === null) return;
+      frames++;
+      const up = !el.classList.contains('is-quiet'), dead = el.querySelector('.hs-boss').classList.contains('is-fell');
+      if (up && dead) fell++;
+      if (up && !dead) { after++; said = el.querySelector('.hs-boss-state').textContent; }
+    }, { hunt, fps: 10, travelMs: 1500, posed: true, gate: ({ nowMs, fromMs }) => {
+      if (!(nowMs > fromMs)) return 'early';
+      if (hurtAt === null ? nowMs - fromMs >= 15000 : savedAt === null) { if (hurtAt !== null) savedAt = nowMs; return 'settle'; }
+      return 'floor';
+    } });
+    console.log('  LV-43c a dead boss: killed ' + (killAt - LIVE_H.T0) + ' ms in, last saved ' + (killAt - savedAt) + ' ms before; ' + frames + ' frames after, ' + fell + ' saying he fell, ' + after + ' with him still up ("' + said + '")');
+    ok('LV-43c', killAt !== null && savedAt !== null && savedAt < killAt && frames > 100, 'CONTROL: killed ' + killAt + ', saved mid-fight ' + savedAt + ', ' + frames + ' frames after');
+    ok('LV-43c', after === 0, 'a dead boss stood on his bar at "' + said + '" in ' + after + ' of ' + frames + ' frames until the next save');
+    ok('LV-43c', fell > 20, 'the bar said he fell in ' + fell + ' frames');
   }
 
   { // LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: the engine reads no Math function whose last bit the spec leaves
@@ -1826,10 +1868,10 @@ async function nodeRules(M) {
 
   { // LV-61 A LOOK WHOSE ART IS STILL ON ITS WAY: the real worn sets (src/world/worn-sets.js) over a book of the first-open sets, as a pane has
     const LOOK = 'outfit_flamebearer', UID = '11111111-2222-3333-4444-555555555555', THEM = '99999999-8888-4777-8666-555555555555';
-    const manifest = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-factionwear.json'), 'utf8'));
+    const manifest = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-factionwear.json'), 'utf8')));
     const newPane = () => {
       const m = {}; let land = null;
-      for (const set of M.SETS.FIRST_OPEN_SETS) m[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+      for (const set of M.SETS.FIRST_OPEN_SETS) m[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
       const b = M.B.createBook(m), p = { book: b, asked: false, land: () => land && land(manifest) };
       const worn = M.W.createWornSets({ book: b, sheets: { ensure: async () => true }, wake: () => {}, manifest: () => { p.asked = true; return new Promise((k) => { land = k; }); } });
       return Object.assign(p, { wear: worn.ready });
@@ -1872,8 +1914,9 @@ async function nodeRules(M) {
   { // LV-62 NO GHOST PACK: the Sewer four on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
     for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 80000] }]]) {
+    /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
     const mis = ['tank', 'melee_dps', 'ranger', 'melee_dps'].map((role, i) => {
-      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12), { huntId: 'millrace_sewer' });
+      const m = Object.assign(LIVE_H.memberOf(LM, 'u' + i, i, role, 12, { stance: 'balanced' }), { huntId: 'millrace_sewer' });
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
     });
     const steps = new Set(), since = new Map();
@@ -2422,6 +2465,8 @@ const MUTANTS = [
   ['a save\'s own uses are taken off twice (LV-43)', 'src/hunt-view/hud-ledger.js', "const used = base.at > from.at ? {} : less(from.used, base.used);", 'const used = { ...from.used };', /^LV-43: a save that already holds/],
   ['mana drops only at the swing\'s end (LV-43)', 'src/hunt-view/hud-ledger.js', 'start + moved))', 'start))', /^LV-43: the (mana|mateMana) moved/],
   ['the analyzer names no supply before the save (LV-43)', 'src/hunt-view/hud-ledger.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-43: the row moved/],
+  ['a boss dead and cleared away stands again at the last save\'s HP (LV-43c)', 'src/shell/widgets/boss-bar.js', '.filter((u) => !clearedAway(cs, h, u))', '', /^LV-43c: a dead boss stood/],
+  ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', 'return gone ? { hp: 0,', 'return false ? { hp: 0,', /^LV-43b: a room boss killed/],
   ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],

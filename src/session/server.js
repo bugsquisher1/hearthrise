@@ -4,41 +4,31 @@
 // createServerLink({ url, publishableKey, token, fetch }) answers:
 //   rpc(name, args, o)    POST /rest/v1/rpc/<name>        (Postgres RPC); o.keepalive: the fetch outlives the page
 //   accrue(body)          POST /functions/v1/hr-accrue    (the engine's intents)
-//   report(body)          POST /functions/v1/bug-report-bridge  (a player's problem report;
-//                         the bridge names the reporter from the token, stores and rate-limits)
-//   intents               the account's asks in flight (src/session/intent-ledger.js):
-//                         its callers track each intent; the link only carries it
+//   report(body)          POST /functions/v1/bug-report-bridge  (a player's problem report; the bridge names the reporter)
+//   intents               the account's asks in flight (intent-ledger.js): its callers track each; the link only carries it
 // Every answer is { ok, status, body, closed } and never a throw: one that never
 // came (the network, a wait past ANSWER_MS, a body cut off) is { ok:false,
-// status:0, error:'network' }, and a call the browser could not send (offline) is
-// error 'offline'. An INTENT (a call that carries its key) whose answer is lost is
-// asked about under that same key until the server says what it did
-// (src/session/press-keys.js, handed in as o.press: the sign-in screen sends no
-// intent and never loads it).
+// status:0, error:'network' }; one the browser could not send is 'offline'. An
+// INTENT (a call with its key) whose answer is lost is asked about under that key
+// until the server says what it did (press-keys.js, handed in as o.press: the
+// sign-in screen sends no intent and never loads it).
 //
-// THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, a
-// signed-in account that is not on the allowlist is refused by every Data-API
-// request with HTTP 403 and {"code":"hr_closed"}. That answer is marked
-// `closed: true` so the app shows the closed notice. The server decides; this
-// only reads its answer.
+// THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, an
+// account not on the allowlist gets HTTP 403 {"code":"hr_closed"} from every
+// Data-API request, marked `closed: true` here so the app shows the closed notice.
 //
-// The token is asked for on every call (auth.freshToken: refreshed first when it
-// is about to expire); no token, no request. A 401 renews the token once
-// (auth.renewToken) and retries that one call once; a session that cannot be
-// renewed has no token, so it sends nothing more (live 2026-10-20: a dead token
-// was sent 805 times from a background tab).
+// The token is asked for on every call (auth.freshToken, refreshed when about to
+// expire); no token, no request: 'offline' or 'auth_unavailable' while the login is
+// held and cannot be renewed, 'no_token' once it is over. A 401 renews it once
+// (auth.renewToken) and retries that call once; a session that cannot be renewed sends nothing more (live
+// 2026-10-20: a background tab sent a dead token 805 times).
 //
-// A STALE CLIENT (Tyler, 2026-10-22): a tab still running last release's build
-// can ask in a shape the server no longer has. PostgREST answers a call whose
-// arguments match no function with PGRST202 (404); the engine answers a verb it
-// does not run with `unknown_verb`; and `version_conflict` / `*_mismatch` is what
-// an old client rubber-banding against a newer server sees on every ask. Such an
-// answer calls `o.stale()` (src/app/new-version.js check(true)): the client asks
-// which build the site serves, and only a different one raises the reload banner,
-// so a routine version_conflict on a current client shows nothing. The link's
-// own stale() does the same for what an answer held rather than how it was
-// refused (src/session/live-link.js: a start point naming a monster this build
-// does not know).
+// A STALE CLIENT (Tyler, 2026-10-22): last release's tab can ask in a shape the
+// server no longer has: PGRST202 (no such function), `unknown_verb` from the
+// engine, `version_conflict` / `*_mismatch` on every ask. Such an answer calls
+// `o.stale()` (src/app/new-version.js check(true)), and only a different build on
+// the site raises the reload banner. The link's own stale() does the same for what
+// an answer held (src/session/live-link.js: a monster this build does not know).
 // ════════════════════════════════════════════════════════════════════════
 
 import { SUPABASE_CONFIG } from '../net/supabase-bootstrap.js';
@@ -66,9 +56,8 @@ function raisedCode(body) {
 }
 
 /**
- * The text of a file the site serves NOW (the page's own origin, never a cache's
- * copy), or null. No token: src/app/new-version.js reads src/build-info.js with it
- * on every screen, signed in or not. Never throws.
+ * The text of a file the site serves NOW (never a cache's copy), or null. No token: new-version.js reads src/build-info.js with it
+ * on every screen. Never throws.
  * @param {string} url
  * @param {typeof fetch} [doFetch]
  */
@@ -77,6 +66,15 @@ export async function readServed(url, doFetch) {
     const res = await (doFetch || ((...a) => globalThis.fetch(...a)))(url, { cache: 'no-store' });
     return res && res.ok ? await res.text() : null;
   } catch (e) { return null; }
+}
+
+/**
+ * Is a server answering at `url`: any answer but its own failure (a 5xx) is yes, a refused key included; what it said is not read. No token
+ * (the sign-in screen asks before anyone signs in: src/app/iron/servers.js). Never throws.
+ * @param {string} url
+ */
+export async function readUp(url) {
+  try { return (await globalThis.fetch(url, { method: 'GET', cache: 'no-store' })).status < 500; } catch (e) { return false; }
 }
 
 /** The only files readLegal() will ask for: the pages players read from the sign-in screens (src/app/legal-reader.js). */
@@ -101,6 +99,7 @@ export async function readLegal(path, base, doFetch) {
 const KEEPALIVE_MAX_BYTES = 60000;
 /* A call out this long is cut off: its answer is lost, not late (a hung call held a press, or the first load, for ever). */
 const ANSWER_MS = 20000;
+const DOOR_SHUT_MS = 5 * 60000;
 /* Keyed, but no press: each puts its own state again on its own clock and nothing on screen waits on it. */
 const BACKGROUND = new Set(['hr_put_client_states', 'hr_account_coach']);
 
@@ -125,6 +124,7 @@ export function lostAnswer(ans) {
  * @param {string} o.publishableKey    the project's public key
  * @param {() => string|null|Promise<string|null>} o.token   the signed-in user's access token, valid for the call
  * @param {() => string|null} [o.held]   the token in hand now, unexpired, with no wait (auth.tokensFor held): a keepalive call sends with it at once
+ * @param {() => boolean} [o.kept]   is the player's login still held, its token run out or not (auth.tokensFor kept)
  * @param {(bad: string) => string|null|Promise<string|null>} [o.renew]  a new token after a 401, or null
  * @param {typeof fetch} [o.fetch]
  * @param {() => void} [o.stale]  told when an answer looks like a stale client's
@@ -137,6 +137,21 @@ export function createServerLink(o) {
   const doFetch = o.fetch || ((...a) => globalThis.fetch(...a));
   const offline = o.offline || (() => typeof navigator !== 'undefined' && navigator.onLine === false);
   const keys = o.press ? o.press({ hold: (on) => { if (o.watch) o.watch.hold(on); } }) : { wake() {}, press: (path, body, field, go) => go(body) };
+  /* THE ENGINE'S COPIES (hr-accrue cors.js, THE PAGE DOORS): an answer names the copies pages may ask; this page keeps to one. */
+  const pick = Math.random(), shut = new Map();   // shut: a copy that failed -> when it may be asked again
+  let door = 0;
+  const heard = (res) => {
+    const m = /^(\d+)-(\d+)$/.exec(res.headers?.get?.('x-hr-doors') || ''), open = [];
+    if (m) for (let k = +m[1]; k <= Math.min(+m[2], 64); k++) if (!(shut.get(k) > Date.now())) open.push(k);
+    door = open.length ? open[Math.floor(pick * open.length)] : 0;
+  };
+  const askAt = async (k, body) => {
+    const ans = await post(`/functions/v1/hr-accrue${k ? '-s' + k : ''}?forceFunctionRegion=${SUPABASE_CONFIG.functionRegion}`, body, false, heard);
+    if (!k || !(ans.status === 404 || lostAnswer(ans))) return ans;
+    shut.set(k, Date.now() + DOOR_SHUT_MS);
+    door = 0;
+    return ans.status === 404 ? askAt(0, body) : ans;   // no such copy: nothing ran
+  };
   let banned = false;
   let leavingAt = null;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
@@ -151,16 +166,21 @@ export function createServerLink(o) {
       ...(keep && body.length < KEEPALIVE_MAX_BYTES ? { keepalive: true } : {}),
     });
   };
-  async function post(path, payload, keep) {
-    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6, 2026-11-22): a page being closed can be torn down as soon as its pagehide
-       work returns. Behind `await o.token()` the fetch only started after the handler and its microtasks,
-       so on a slow or busy machine the page died first and the last-seen stamp never left: the away card then counted the hunt the player
-       had watched. A keepalive call sends with the token in hand (o.held), at once; only with none does it wait for one. */
+  async function post(path, payload, keep, onAnswer) {
+    /* A GOODBYE LEAVES IN THE CALLER'S OWN TURN (AR-6, 2026-11-22): a closing page can be torn down as soon as its pagehide work
+       returns. Behind `await o.token()` the fetch started too late on a slow machine, so the last-seen stamp never left and the away
+       card counted the hunt the player had watched. A keepalive call sends with the token in hand (o.held); only with none does it wait. */
     let jwt = keep && o.held ? held() : null;
-    if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
-    if (!jwt) return { ok: false, status: 0, error: 'no_token', closed: false };
-    let res, body = null, cut = false;
+    /* The wait for a token is part of the ask (2026-12-23): with the login server down nothing left the page, and a hunt stood still with no word on
+       screen. No token for a login still held is a failed ask, and is never said as signed out; for one that is over it is the sign-in screen's. */
     const ask = o.watch ? o.watch.asked() : 0;
+    if (!jwt) { try { jwt = await o.token(); } catch (e) { jwt = null; } }
+    if (!jwt) {
+      const kept = !!(o.kept && o.kept());
+      if (o.watch) o.watch[kept ? 'failed' : 'answered'](ask);
+      return { ok: false, status: 0, error: !kept ? 'no_token' : offline() ? 'offline' : 'auth_unavailable', closed: false };
+    }
+    let res, body = null, cut = false;
     const unsent = offline();
     const ender = new AbortController();
     const timer = /** @type {any} */ (setTimeout(() => ender.abort(), ANSWER_MS));
@@ -172,6 +192,7 @@ export function createServerLink(o) {
         try { next = await o.renew(jwt); } catch (e) { next = null; }
         if (next && next !== jwt) res = await send(path, payload, next, keep, ender.signal);
       }
+      if (onAnswer) onAnswer(res);
       try { body = await res.json(); } catch (e) { cut = res.ok && res.status !== 204; }   // a yes cut off on its way is no answer
     } catch (e) { cut = true; }
     clearTimeout(timer);
@@ -195,7 +216,7 @@ export function createServerLink(o) {
       return post(path, args, !!(opt && opt.keepalive));
     },
     accrue: (asked) => {
-      const ask = (body) => post('/functions/v1/hr-accrue?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, body);
+      const ask = (body) => askAt(door, body);
       return asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);
     },
     report: (body) => post('/functions/v1/bug-report-bridge', body),

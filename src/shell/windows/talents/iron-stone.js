@@ -17,8 +17,8 @@ export const PLACE = Object.freeze({ w: 700, h: 456, road: 292, hearth: 116, abi
 const AW = PLACE.w / 2, AH = PLACE.h / 2;
 /* each stop's height over its ability */
 export const UP = Object.freeze({ r1: -48, r2: -66, r3: -84, x1: -116, r4: -149, r5: -167, x2: -199, open: -232 });
-/* the low channel's stops, by how many there are; the last is the Havora Crossing */
-export const STOPS_AT = Object.freeze([[540], [320, 540], [264, 424, 584], [222, 340, 458, 576]].map((r) => Object.freeze(r)));
+/* the low channel's stops, by how many there are */
+export const STOPS_AT = Object.freeze([[], [430], [320, 540], [264, 424, 584]].map((r) => Object.freeze(r)));
 const VOW_X = Object.freeze([112, 156, 200, 244]);
 
 const LAYS = {};
@@ -33,7 +33,7 @@ export function passivesOf(move) {
   return TALENT_NODES.filter((n) => n.kind === 'waystone' && n.move === move).map((n) => { const stop = n.after[0].slice(-2); return [n.id, stop, PLACE.passiveAt + PLACE.passiveStep * at[stop]++]; });
 }
 /** A country's Vows, left to right. */
-export const vowsIn = (country) => TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === country && !n.countries);
+export const vowsIn = (country) => TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === country);
 
 export function placeOf(country, id) {
   const n = NODE_INDEX[id];

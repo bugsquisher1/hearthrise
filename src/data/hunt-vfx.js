@@ -83,6 +83,15 @@ export const LOOT_FALL = Object.freeze({
   keepMs: 120000,                 // and one nothing fell for in this long is only in the loot list
   sparkPx: 20, turnMs: 3100,      // a Rare's sparks: how far out, one turn's length
 });
+/* ...and a Trait piece's wax seal among them: the best first, longer on the ground than the rest, and over a Very Rare or a Signature a column of light. */
+export const SEAL_FALL = Object.freeze({
+  order: Object.freeze(['signature', 'very_rare', 'rare']),
+  tone: Object.freeze({ rare: 'rare', very_rare: 'epic', signature: 'unique' }),   // tokens.css --world-drop-<tone>, and its picture's name
+  art: 'assets/ui/iron/report/seal-',   // + tone + .png, the Hunt Report's own seal: 40 x 48, the largest thing that falls
+  longerMs: 2400,
+  beam: Object.freeze(['very_rare', 'signature']), beamPx: 108, beamMs: 420,   // how tall the column stands, how long it takes to rise
+  sparkPx: 32,                    // and how far out its sparks turn
+});
 
 export const HIT_FX = Object.freeze({
   ability: Object.freeze({

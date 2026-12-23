@@ -22,6 +22,7 @@ import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { refusalText } from '../../intent-words.js';
 import { pieceTitle } from '../../market-news.js';
 import { goldWords, feeOf } from '../../market-model.js';
+import { uiIron } from '../../../render/ui-skin.js';
 import { pieceLines, pieceSheet, pieceChips, lowestOther } from '../../market-pieces.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { showTip, hideTip } from '../item-tip.js';
@@ -161,8 +162,8 @@ async function runList(o) {
     sc.iron.kick = 3;
     const fee = goldWords(r.receipt && Number.isSafeInteger(r.receipt.fee) ? r.receipt.fee : sc.rules ? feeOf(sc.rules, 1, g.ask) : 0);
     /* a piece that met a Wanted sold to it at once (market release 1), at the Wanted's price */
-    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? t('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross) }) : mw('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
-    f.piece = null; f.pask = '';
+    sc.msg = r.soldNow && Number.isSafeInteger(r.soldNow.gross) ? mw('market.want_sold_piece', { name: g.name, gold: goldWords(r.soldNow.gross), net: goldWords(Number.isSafeInteger(r.soldNow.net) ? r.soldNow.net : r.soldNow.gross) }) : mw('shop.piece_listed', { name: g.name, price: goldWords(g.ask), fee });
+    f.piece = null; f.rest = true; f.pask = '';
     sc.paged = false;
   }
   repaint();
@@ -191,7 +192,7 @@ export function actSellPieces(o, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (action === 'mp-chip') {
     const p = freePiecesOf(cs).find((x) => x.id === f.piece) || null;
-    const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null).find((x) => x.chip === el.getAttribute('data-chip'));
+    const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null, uiIron(ctx.doc)).find((x) => x.chip === el.getAttribute('data-chip'));
     if (c) { f.pask = String(c.ask); repaint(); }
     return true;
   }

@@ -13,6 +13,8 @@
 //   EW-5  a reload with no ?ui=iron keeps the new interface and the hero
 //   EW-6  signing out greets a known player; signing in lists the hero as the server holds it, and Play enters
 //   EW-7  no page error, nothing left the machine
+//   EW-8  at 1366x768 in English, Portuguese and Polish, a refusal standing: every word and press of Create Account and of hero creation (each
+//         weapon) is whole inside its window, the note beside Enter on one line, nothing has to be scrolled to, and the sound's press is clear of it
 // The lines themselves are mutation-proven by tests/iron-entry.mjs. mutant-anchors: none — a walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync } from 'node:fs';
@@ -42,6 +44,22 @@ try {
   const form = async (o) => { for (const [k, v] of Object.entries(o)) await page.fill('.id-win [name=' + k + ']', v); await page.click('.id-main'); };
   const inGame = () => page.waitForSelector('.app.is-game .hs-launchers');
   const skin = () => page.evaluate(() => document.documentElement.dataset.ui);
+  const read = async (code) => { await page.evaluate((v) => localStorage.setItem('hr.lang', v), code + '@' + Date.now()); await page.reload({ waitUntil: 'load' }); };
+  /* what the window cuts, as drawn: words and presses past its inside, a part that has to be scrolled, the sound's press over it */
+  const cut = () => page.evaluate(async () => {
+    /* a line the press adds grows the window, and the door seats itself again on the frame after (stage.js seat) */
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const body = document.querySelector('.idoor .id-body'), edge = body.getBoundingClientRect(), win = body.closest('.id-win').getBoundingClientRect(), sound = document.querySelector('.id-sound').getBoundingClientRect();
+    const past = (r) => r.width > 0 && (r.right > edge.right + 1 || r.left < edge.left - 1 || r.bottom > edge.bottom + 1), out = [], range = document.createRange();
+    const all = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (all.nextNode()) { range.selectNodeContents(all.currentNode); if (past(range.getBoundingClientRect())) out.push(all.currentNode.data.trim()); }
+    for (const b of body.querySelectorAll('button, input')) if (past(b.getBoundingClientRect())) out.push('[' + (b.textContent || b.className || b.name) + ']');
+    for (const e of [body, ...body.querySelectorAll('.id-fill')]) if (e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY !== 'visible') out.push('scrolls ' + (e.scrollHeight - e.clientHeight) + ' px');
+    const need = body.querySelector('.id-need');
+    if (need && need.getClientRects().length && need.textContent) { range.selectNodeContents(need); if (range.getClientRects().length > 1) out.push('"' + need.textContent + '" breaks over two lines'); }
+    if (sound.left < win.right && sound.top < win.bottom) out.push('the sound lies over it');
+    return out;
+  });
   const heroes = async () => (await world.db.query('select c.name, c.slot from public.character_names c')).rows;
 
   await page.goto(world.url + '?ui=iron', { waitUntil: 'load' });
@@ -56,6 +74,17 @@ try {
   await form({ email: MAIL, password: PASSWORD, confirm: 'something-else-again' });
   const differ = await says();
   step('EW-2 two passwords that differ are caught', differ === W.msg_mismatch, differ);
+  const lost8 = [];
+  for (const lang of ['pt-BR', 'pl-PL', 'en']) {
+    await read(lang);
+    await screen('sign-in');
+    await page.click('[data-id-go="create"]');
+    await screen('create');
+    await form({ email: MAIL, password: PASSWORD, confirm: 'something-else-again' });
+    await says();
+    for (const c of await cut()) lost8.push(lang + ' account: ' + c);
+    await shot('create-account-' + lang);
+  }
   await form({ confirm: PASSWORD });
   await page.waitForSelector('[data-id-resend]');
   step('EW-2 the confirmation email names the address', (await page.innerText('.id-win')).includes(MAIL));
@@ -79,6 +108,21 @@ try {
   const short = await says();
   step('EW-3 a short name is said and sends nothing', !!short && (await heroes()).length === 0, short);
   await shot('create-hero');
+
+  for (const lang of ['pt-BR', 'pl-PL', 'en']) {
+    await read(lang);
+    await page.waitForSelector('.id-create');
+    for (const c of await cut()) lost8.push(lang + ' hero: ' + c);   // no name typed: its line stands between the presses
+    await page.fill('[name=hero]', 'x!');
+    await page.click('[data-id-enter]');
+    await says();
+    for (const set of ['tank', 'club', 'dual_axes', 'mage', 'healer', 'ranger']) {
+      await page.click('[data-id-set="' + set + '"]');
+      for (const c of await cut()) lost8.push(lang + ' ' + set + ': ' + c);
+    }
+    await shot('create-hero-' + lang);
+  }
+  step('EW-8 no word or press is cut in three languages', !lost8.length, lost8.join(' | '));
 
   await page.fill('[name=hero]', NAME);
   await page.click('[data-id-enter]');

@@ -49,6 +49,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
@@ -74,11 +75,12 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 /* in chain order: 2027-02-28-sink-price-plan.sql restates the seams' hr_sink_price */
 /* Every file that writes one of TS-AGAIN's bodies, in apply order: a later file's splice (2027-03-16-crier-muted.sql: hr_crier_send, the Crier's quote) is undone by
    re-applying the file it splices, so it is re-applied after it, as a replay does. */
-/* (1630-round-bonus-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied last, as a replay does, so the house dummy's row stands and no setup slot is sold) */
+/* (1630-round-bonus-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied after the others, as a replay does, so the house dummy's row stands and no setup slot is sold) */
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
   '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1570-mounts-seen.sql', '1155-retire-old-flame-regen.sql',
-  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql'];
+  '1359-trade-boards.sql', '1535-hearth-offerings.sql', '1626-havora-remembers.sql', '1629-round-bonus.sql', '1630-round-bonus-gold-sinks-catalogue.generated.sql',
+  '1651-party-people-names.sql', '1653-hidden-hero-doors.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
@@ -93,7 +95,9 @@ const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'
    re-applied after it (CHAIN's tail), as a replay does. */
 /* and 1359-trade-boards.sql: hr_lb_boards lists the trades' boards too, over the gold-given file's image */
 /* and 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql: hr_town_look carries the glow a hero shows and the mount it rides, over the seams file's image */
-const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'],
+/* and 1651-party-people-names.sql: hr_social_party_view names a seat's player, over 1104-weapon-glow-seen.sql's image */
+/* and 1653-hidden-hero-doors.sql: hr_town_view lists a hero that hides once, over the seams file's image */
+const PINNED_LATER = [['2027-02-27-town-shows.sql', 'hr_hearth_burn'], ['2027-02-27-town-shows.sql', 'hr_hearth_flame_of'], [SEAMS, 'hr_town_look'], [SEAMS, 'hr_town_view'], ['1104-weapon-glow-seen.sql', 'hr_social_party_view'],
   ['2027-02-27-gold-given.sql', 'hr_lb_boards']];
 /* a body from its head to its own closing $fn$; (a PL/pgSQL body's `end $fn$;`, a LANGUAGE sql body's bare one), whatever its dollar tag and the case of its head */
 const ownBody = (text, fn) => {
@@ -435,7 +439,7 @@ const ARMS = {
     const plantIn = (f) => (mutant && mutant.sql && mutant.sql[0] === f ? plantSql(MIG(f), mutant.sql) : MIG(f));
     const inventory = async () => (await q(db, `select p.oid::regprocedure::text fn, md5(pg_get_functiondef(p.oid)) m from pg_proc p
       where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname in ('hr_sink_price', 'hr_sink_lock', 'hr_sink_bought_today', 'hr_title_of', 'hr_town_extras', 'hr_town_shows_of', 'hr_town_look', 'hr_town_view', 'hr_chat_row', 'hr_chat_name_authority',
-        'hr_gold_given_add', 'hr_lb_boards', 'hr_lb_row', 'hr_crier_send', 'hr_crier_has_link', 'hr_town_crier_quote', 'hr_town_show', 'hr_town_show_free_at', 'hr_town_show_push', 'hr_town_sink_quote', 'hr_town_sinks_view', 'hr_hearth_flame_of', 'hr_hearth_burn') order by 1`))
+        'hr_gold_given_add', 'hr_lb_boards', 'hr_lb_row', 'hr_crier_send', 'hr_crier_has_link', 'hr_town_crier_quote', 'hr_town_show', 'hr_town_show_free_at', 'hr_town_show_push', 'hr_town_sink_quote', 'hr_town_sinks_view', 'hr_hearth_flame_of', 'hr_hearth_burn', 'hr_social_party_view') order by 1`))
       .map((r) => r.fn + ':' + r.m).join('\n');
     /* a later lane has put its body in a stub, as the hero lane will */
     await db.exec(`create or replace function public.hr_title_of(p_user uuid, p_slot int) returns text language sql stable security definer set search_path = public, pg_catalog as $fn$ select 'the Later Lane'::text $fn$`);
@@ -766,7 +770,7 @@ const ARMS = {
     const there = { x: me.at[0], y: me.at[1], gx: me.at[0], gy: me.at[1] };
     const env = (m) => ({ place: there, units: [], walkers: [], me: m, active: null, burn, flame: null, xp: null, hero: { x: there.x, y: there.y } });
     const thrown = X.HB.createHearthView(map, { sprites }).frame(env(stood), clock + 40000).fx.map((f) => f.id);
-    if (!thrown.includes(X.GS.POWDER_CHUNK)) out.push('40 s after the press the hero reached the fire and threw nothing: ' + JSON.stringify(thrown));
+    if (!thrown.includes(X.GS.POWDER_CHUNK)) out.push('40s after the press the hero reached the fire and threw nothing: ' + JSON.stringify(thrown));
     const moved = X.HB.createHearthView(map, { sprites }).frame(env({ ...stood, since: stood.since + 60000 }), clock + 40000).fx.map((f) => f.id);
     if (moved.includes(X.GS.POWDER_CHUNK)) out.push('a burn was thrown at a stand its answer did not name');
     return out;
@@ -953,14 +957,14 @@ const ARMS = {
     const out = [];
     const R = (o) => X.IW.refusalText({ ok: false, ...o }, null);
     const want = [
-      [{ error: 'show_limit', verb: 'town_powder', perDay: 7 }, 'You\'ve used all 7 powders for today. More come at midnight UTC.'],
-      [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6 min. You weren\'t charged.'],
-      [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. More come at midnight UTC.'],
-      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20 s.'],
+      [{ error: 'show_limit', verb: 'town_powder', perDay: 7 }, 'You\'ve used all 7 powders for today. Resets in {left}.'],
+      [{ error: 'show_busy', verb: 'town_powder', bookedS: 360, waitS: 60 }, 'Hearth powders are booked for 6m. You weren\'t charged.'],
+      [{ error: 'show_limit', verb: 'town_round', perDay: 4 }, 'You\'ve used all 4 rounds for today. Resets in {left}.'],
+      [{ error: 'show_busy', verb: 'town_round', bookedS: 200, waitS: 20 }, 'A round is already going, and you weren\'t charged. Try again in 20s.'],
       [{ error: 'quote_changed', verb: 'town_powder', price: 10000 }, 'The price is now 10,000 gp. You weren\'t charged.'],
       [{ error: 'not_a_show', verb: 'town_powder' }, 'Havora doesn\'t sell that'],
     ];
-    for (const [r, words] of want) if (R(r) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
+    for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
     return out;
   },
 
@@ -974,7 +978,7 @@ const ARMS = {
     /* the show's facts are label and value rows (CLAUDE.md §11): Effect, Duration, Name Shown */
     const lead = ((/data-pane="hearth"><div class="hv-lead">(.*?)<\/div>/.exec(html) || [])[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
     if (/fill|square/i.test(lead)) out.push('the Hearth tab promises the square a color: ' + lead);
-    if (!lead.includes('Effect Colored Flames on the Great Hearth') || !lead.includes('Duration ' + X.GS.SINK_RULES.powder.seconds + ' s') || !lead.includes('Name Shown To All Players')) out.push('the Hearth tab reads: ' + lead);
+    if (!lead.includes('Effect Colored Flames on the Great Hearth') || !lead.includes('Duration ' + X.GS.SINK_RULES.powder.seconds + 's') || !lead.includes('Name Shown To All Players')) out.push('the Hearth tab reads: ' + lead);
     /* THE DAY'S LINE AND THE ANSWER STAND IN THE FOOT, one line per tab: a short window scrolls the pane under them */
     const foot = (/<div class="hv-foot">(.*)<\/div><\/div>$/.exec(html) || [])[1] || '';
     for (const id of ['hearth', 'round', 'works']) if (!foot.includes('hv-count" data-of="' + id + '"')) out.push('the foot has no line for ' + id + ': ' + foot);

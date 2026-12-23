@@ -9,7 +9,7 @@ import { bagRoomOf } from '../../../session/item-sections.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
-import { bonus, draw, fact, percent, span } from './iron-parts.js';
+import { bonus, draw, fact, percent, time } from './iron-parts.js';
 import { bonusOf, combatFacts, lifetime, records, xpBonuses } from './iron-facts.js';
 import { CARDS, combatRows, heroRows, huntingRows, lastsWords } from './iron-overview.js';
 
@@ -52,7 +52,7 @@ export function patchStatistics(root, ctx, sc, book) {
     + (c ? GAP + IK.sec(t('character.sec_survival')) + combatRows(cs, book, sc, ['defense', 'physical', 'elemental']) + GAP + '<p class="ic-mut">* ' + esc(t('character.same_level')) + '</p>' : ''));
   draw(root.querySelector('.ic-b'), IK.sec(t('character.sec_resources')) + resources(cs, book) + bonusRows(cs, book));
   draw(root.querySelector('.ic-c'), IK.sec(t('character.sec_hunting')) + of('character.hunts', life.hunts)
-    + (life.huntMs === null ? '' : IK.row(t('character.hunting_time'), life.huntMs < 60000 ? '0h' : span(life.huntMs))) + of('character.rare_drops', life.rares)
-    + huntingRows(cs, book) + of('sheet.deaths', life.deaths)
+    + (life.huntMs === null ? '' : IK.row(t('character.hunting_time'), time(life.huntMs))) + of('character.rare_drops', life.rares)
+    + huntingRows(ctx, book) + of('sheet.deaths', life.deaths)
     + GAP + IK.sec(t('character.sec_records')) + recordsHtml(cs));
 }

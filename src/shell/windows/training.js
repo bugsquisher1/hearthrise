@@ -17,11 +17,12 @@
 // the skill's open item, the "Use" switch, the sealed ones held (Open) and the Arms Master's rows (Buy at the price SEEN). Every
 // number is the section's; the window never works one out.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/sinks.js';
 import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor, YARD_LOOK_HOURS } from '../../session/training-sections.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
-import { huntOf, partyOf } from '../../session/hunt-sections.js';
+import { huntOf } from '../../session/hunt-sections.js';
 import { text, cls, attr, prop, rows } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -34,6 +35,14 @@ import { TRAINING_GEAR } from '../../data/training.js';
 import { leavingLine } from '../widgets/hunt-topbar.js';
 import { connection } from '../../net/connection.js';
 import { holdAsks } from '../armed-ask.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+
+/* THE NEW INTERFACE (?ui=iron): the approved Training window (./training-iron.js), its words and its sheet fetched with it the first time it is
+   drawn; players on today's look never load any of it. The body swaps the drawing and its own presses; the intents and rules here are one. */
+const IRON = bodyLoader(new URL('./training-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-training.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-training'));
 
 /* The ground a training session runs on (src/data/hunts.js, the server half): its hunt is the run, not "out hunting". */
 const YARD_GROUND = 'training_yard';
@@ -67,29 +76,36 @@ export function opensAt(tr) {
 
 /**
  * Why Start is off now, said above it, or '' when the server is to judge. Only what the screen already knows from the
- * server's own record: out hunting, in a party, no quote, a purse under the first hour, a dummy in use.
+ * server's own record: out hunting, no quote, a purse under the first hour, a dummy in use. A hero in a party trains too, by itself
+ * (1654-job-then-train.sql, the rule a job has).
  */
 export function startBlock(cs, tr, skill, where) {
-  const h = huntOf(cs);
-  if (h && !h.ended && h.huntId !== YARD_GROUND) return t('training.hunting');
-  const job = jobBlock(cs);
-  if (job) return job;
-  /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
-  const need = opensAt(tr);
-  if (need) return t('training.low_level', { need });
-  if (partyOf(cs)) return t('training.in_party');
-  const q = quoteFor(tr, skill);
-  if (!skill || !q) return t('training.closed');
-  if (where === 'house') {
-    if (tr.dummy && tr.dummy.busy) return t('training.dummy_busy', { who: tr.dummy.busy });
-    return '';
-  }
-  const purse = goldOf(cs);
-  if (purse !== null && purse < q.feeH) return t('training.short_gold', { fee: whole(q.feeH), purse: whole(purse) });
-  return '';
+  const b = blockOf(cs, tr, skill, where);
+  if (!b) return '';
+  if (b.why === 'job') return b.words;
+  if (b.why === 'level') return t('training.low_level', { need: b.level });
+  if (b.why === 'busy') return t('training.dummy_busy', { who: b.who });
+  if (b.why === 'short') return t('training.short_gold', { fee: whole(b.fee), purse: whole(b.purse) });
+  return t({ hunting: 'training.hunting', closed: 'training.closed' }[b.why]);
 }
 
-const serverNow = (cs) => { const v = typeof cs.serverNow === 'function' ? cs.serverNow() : null; return Number.isFinite(v) ? v : Date.now(); };
+/** The same as facts, { why, ... }, or null: each window says it in its own words. */
+export function blockOf(cs, tr, skill, where) {
+  const h = huntOf(cs);
+  if (h && !h.ended && h.huntId !== YARD_GROUND) return { why: 'hunting' };
+  const job = jobBlock(cs);
+  if (job) return { why: 'job', words: job };
+  /* THE LEVEL GATE (the server's rate row: the Level it opens at and this hero's) */
+  const need = opensAt(tr);
+  if (need) return { why: 'level', level: need };
+  const q = quoteFor(tr, skill);
+  if (!skill || !q) return { why: 'closed' };
+  if (where === 'house') return tr.dummy && tr.dummy.busy ? { why: 'busy', who: tr.dummy.busy } : null;
+  const purse = goldOf(cs);
+  return purse !== null && purse < q.feeH ? { why: 'short', fee: q.feeH, purse } : null;
+}
+
+export const serverNow = (cs) => { const v = typeof cs.serverNow === 'function' ? cs.serverNow() : null; return Number.isFinite(v) ? v : Date.now(); };
 
 /* How long an ended session stays the headline (display only). */
 const ENDED_SHOWS_MS = 24 * 3600000;
@@ -109,14 +125,15 @@ function headline(cs, tr, skill, where) {
   if (last && last.at !== null && now - last.at < ENDED_SHOWS_MS) {
     const o = { name, skill: skillWord(last.skill) };
     if (last.reason === 'gold_out') return t('training.lead_gold_out', o);
-    if (last.reason === 'hours' && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
+    if (last.reason === 'hours' && !last.hours && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
   }
   return t('training.lead');
 }
 
 /** The skeleton (built once per opening). */
 export function renderTraining(ctx) {
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.skill = null; sc.where = 'yard'; sc.msg = ''; sc.ask = null; sc.view = null; }
+  if (ctx && uiIron(ctx.doc)) return '<div class="tw-train is-iron tr"></div>';
   return '<div class="tw-train">'
     + '<p class="tw-lead"></p>'
     + '<div class="tw-form">'
@@ -134,7 +151,7 @@ export function renderTraining(ctx) {
        session's clock and fees, and the Arms Master's items. What a session costs, and when its gold ends, is never in here. */
     + '<details class="tw-more"><summary>' + esc(t('training.bar_details')) + '</summary>'
     + '<p class="tw-line tw-xp"></p><p class="tw-line tw-fee"></p><p class="tw-line tw-run-clock"></p><p class="tw-line tw-run-paid"></p><p class="tw-line tw-max"></p>'
-    + '<section class="tw-gear-buys" hidden><h3 class="hs-sub">' + esc(t('training.gear_head')) + '</h3>'
+    + '<section class="tw-gear-buys" hidden><h3 class="hs-sub">' + esc(t('sinks.gear_head')) + '</h3>'
     + '<p class="hs-note tw-gear-note"></p><div class="tw-gear-shop"></div>'
     + '<div class="tw-gear-confirm" hidden><p class="tw-gear-confirm-q"></p><div class="hw-confirm-do">'
     + '<button type="button" class="hw-primary" data-hs-act="gear-yes">' + esc(t('controls.buy')) + '</button>'
@@ -175,8 +192,8 @@ function gearRow(doc, act, label) {
 
 /* THE ITEM BOX for `skill` (the run's, else the picked one): the hours left, the switch, the sealed ones held, the Arms Master's rows. */
 /** A training item's price, and what a purse is short of it ("250,000 gold, need 61,000 more"). Pure. */
-export const gearPriceWords = (price, purse) => (purse !== null && purse < price ? t('training.gear_price_short', { gold: whole(price), short: whole(price - purse) })
-  : t('training.gear_price', { gold: whole(price) }));
+export const gearPriceWords = (price, purse) => (purse !== null && purse < price ? t('sinks.gear_price_short', { gold: whole(price), short: whole(price - purse) })
+  : t('sinks.gear_price', { gold: whole(price) }));
 
 /** Why Buy is off for a price this purse (the server's gold) cannot meet, or null. Unknown purse: null (the server judges). Pure. */
 export const gearBuyOff = (price, purse) => (Number.isSafeInteger(purse) && purse < price ? t('training.gear_short', { price: whole(price), purse: whole(purse) }) : null);
@@ -199,15 +216,15 @@ function patchGear(root, tr, skill, sc, purse) {
   prop(box2, 'disabled', sc.pending);
   attr(box2, 'data-skill', skill);
   text(root.querySelector('.tw-gear-use-text'), g && g.bankedMs > 0
-    ? t('training.gear_use_left', { item: name, time: timeWords(g.bankedMs) }) : t('training.gear_use', { item: name }));
+    ? t('training.gear_use_left', { item: name, time: timeWords(g.bankedMs) }) : t('sinks.gear_use', { item: name }));
   /* the sealed ones: the bag's, then Storage's; Open is off while an item of this skill still has hours */
   const held = g && shopOn ? g.bag.map((h) => ({ ...h, where: 'bag' })).concat(g.stored.map((h) => ({ ...h, where: 'storage' }))) : [];
   rows(root.querySelector('.tw-gear-held'), held, {
     key: (h) => h.where + ':' + h.item,
     build: () => gearRow(doc, 'gear-open', t('training.press_open')),
     patch: (row, h) => {
-      text(row.querySelector('.tw-gear-name'), h.bound ? t('training.gear_bound', { item: itemName(h.item) }) : itemName(h.item));
-      text(row.querySelector('.tw-gear-fig'), t(h.where === 'bag' ? 'training.gear_in_bag' : 'training.gear_in_storage', { count: h.qty }));
+      text(row.querySelector('.tw-gear-name'), h.bound ? t('sinks.gear_bound', { item: itemName(h.item) }) : itemName(h.item));
+      text(row.querySelector('.tw-gear-fig'), t(h.where === 'bag' ? 'sinks.gear_in_bag' : 'sinks.gear_in_storage', { count: h.qty }));
       const b = row.querySelector('.tw-gear-press');
       attr(b, 'data-item', h.item);
       prop(b, 'disabled', sc.pending);
@@ -235,12 +252,23 @@ function patchGear(root, tr, skill, sc, purse) {
   if (!ask) sc.ask = null;
   const cf = root.querySelector('.tw-gear-confirm');
   prop(cf, 'hidden', !ask);
-  text(cf.querySelector('.tw-gear-confirm-q'), ask ? t('training.gear_confirm', { item: itemName(ask.item), price: whole(ask.price) }) : '');
+  text(cf.querySelector('.tw-gear-confirm-q'), ask ? t('sinks.gear_confirm', { item: itemName(ask.item), price: whole(ask.price) }) : '');
   prop(cf.querySelector('[data-hs-act="gear-yes"]'), 'disabled', sc.pending);
-  text(root.querySelector('.tw-gear-note'), !shopOn ? t('training.gear_closed') : t('training.gear_card', { skill: skillWord(skill) }));
-  const day = shopOn && tr.shop.max !== null ? t('training.gear_today', { today: tr.shop.today, max: tr.shop.max }) : '';
+  text(root.querySelector('.tw-gear-note'), !shopOn ? t('training.gear_closed') : t('sinks.gear_card', { skill: skillWord(skill) }));
+  const day = shopOn && tr.shop.max !== null ? t('sinks.gear_today', { today: tr.shop.today, max: tr.shop.max }) : '';
   prop(root.querySelector('.tw-gear-day'), 'hidden', !day);
   text(root.querySelector('.tw-gear-day'), day);
+}
+
+/** A STOP PENDING (post-140 audit C10: the window stood unchanged for 16 s after Stop): the words the hunt bar says
+    (widgets/hunt-topbar.js leavingLine), counted to the SERVER's close (CharacterSession.leaveCountdown: a training leave closes at
+    the press, 2027-05-20-yard-stop.sql), until the server's run is over; '' while none pends. `root` keeps when it was first drawn. */
+export function stoppingWords(ctx, cs, root, run) {
+  const cd = run && typeof cs.leaveCountdown === 'function' ? cs.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined) : null;
+  const at = typeof ctx.now === 'function' ? ctx.now() : Date.now();
+  if (cd === null) STOP_SINCE.delete(root);
+  else if (!STOP_SINCE.has(root) || cd.phase === 'counting') STOP_SINCE.set(root, at);
+  return cd !== null ? leavingLine(cd, at - STOP_SINCE.get(root), connection.state()) : '';
 }
 
 renderTraining.patch = function patchTraining(body, ctx) {
@@ -250,6 +278,11 @@ renderTraining.patch = function patchTraining(body, ctx) {
   const tr = trainingOf(cs);
   if (!tr) { if (ctx.wm && typeof ctx.wm.close === 'function') ctx.wm.close('training'); return; }
   const sc = scratchOf(cs);
+  if (root.classList.contains('is-iron')) {
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('training')); return; }
+    IRON.body.patchIron(root, ctx, cs, tr, sc);
+    return;
+  }
   const purse = goldOf(cs), run = tr.run;
 
   /* THE CHOICES */
@@ -292,14 +325,7 @@ renderTraining.patch = function patchTraining(body, ctx) {
   /* the hour's fee stands on the press that pays it, once */
   text(go, where === 'house' || !q ? t('training.press_start') : t('training.press_start_fee', { gold: whole(q.feeH) }));
   prop(go, 'disabled', sc.pending || !!block);
-  /* A STOP PENDING (post-140 audit C10: the window stood unchanged for 16 s after Stop): Stop off, and the words the hunt bar says
-     (widgets/hunt-topbar.js leavingLine), counted to the SERVER's close (CharacterSession.leaveCountdown: a training leave closes at
-     the press, 2027-05-20-yard-stop.sql), until the server's run is over. */
-  const cd = run && typeof cs.leaveCountdown === 'function' ? cs.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined) : null;
-  const at = typeof ctx.now === 'function' ? ctx.now() : Date.now();
-  if (cd === null) STOP_SINCE.delete(root);
-  else if (!STOP_SINCE.has(root) || cd.phase === 'counting') STOP_SINCE.set(root, at);
-  const stopping = cd !== null ? leavingLine(cd, at - STOP_SINCE.get(root), connection.state()) : '';
+  const stopping = stoppingWords(ctx, cs, root, run);
   prop(stop, 'disabled', sc.pending || !!stopping);
   attr(stop, 'data-off-why', stopping || null);
   text(root.querySelector('.tw-stop-why'), stopping);
@@ -310,20 +336,24 @@ renderTraining.patch = function patchTraining(body, ctx) {
 };
 
 renderTraining.act = function actTraining(ctx, body, action, ev, el) {
-  if (ev.type !== 'click') return false;
+  const iron = !!body.querySelector('.tw-train.is-iron');
+  if (ev.type !== 'click' && !iron) return false;
   const cs = ctx.character;
   if (!cs) return false;
   const sc = scratchOf(cs);
   const repaint = () => ctx.refresh('training');
   const tr = trainingOf(cs);
-  if (!tr) return false;
+  if (!tr || (iron && !IRON.body)) return false;
+  if (iron && IRON.body.actIron(ctx, cs, tr, sc, action, ev, el, repaint)) return true;
+  if (ev.type !== 'click') return false;
   if (action === 'skill') { const k = el.getAttribute('data-skill'); if (tr.skills.includes(k)) { sc.skill = k; sc.msg = ''; repaint(); } return true; }
   if (action === 'where') { sc.where = el.getAttribute('data-where') === 'house' ? 'house' : 'yard'; sc.msg = ''; repaint(); return true; }
   if (sc.pending || !ctx.account) return false;
   if (action === 'train-start') {
     const skill = skillPicked(sc, tr), where = wherePicked(sc, tr, skill), q = quoteFor(tr, skill);
     if (startBlock(cs, tr, skill, where) || !q) { repaint(); return true; }
-    runIntent(sc, repaint, () => startTraining(ctx.account, cs, { skill, where, feeSeen: where === 'house' ? 0 : q.feeH }), t('training.busy_start'),
+    const stop = iron ? IRON.body.stopToSend(cs, tr, sc) : null;
+    runIntent(sc, repaint, () => startTraining(ctx.account, cs, { skill, where, feeSeen: where === 'house' ? 0 : q.feeH, stop }), t('training.busy_start'),
       () => t('training.started'), cs);
     return true;
   }
@@ -347,14 +377,14 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
     const ask = sc.ask, o = ask && tr.offers.find((x) => x.item === ask.item && x.price === ask.price);
     sc.ask = null;
     if (!o) { repaint(); return true; }
-    runIntent(sc, repaint, () => buyGear(ctx.account, cs, o.item, o.price), t('training.busy_buy'), () => t('training.bought', { item: itemName(o.item) }), cs);
+    runIntent(sc, repaint, () => buyGear(ctx.account, cs, o.item, o.price), t('sinks.gear_busy_buy'), () => t('sinks.gear_bought', { item: itemName(o.item) }), cs);
     return true;
   }
   if (action === 'gear-open') {
     const item = el.getAttribute('data-item');
     const g = tr.gear.find((x) => x.bag.concat(x.stored).some((h) => h.item === item));
     if (!g) { repaint(); return true; }
-    runIntent(sc, repaint, () => openGear(ctx.account, cs, item), t('training.busy_open'), () => t('training.opened', { item: itemName(item) }), cs);
+    runIntent(sc, repaint, () => openGear(ctx.account, cs, item), t('sinks.gear_busy_open'), () => t('sinks.gear_opened', { item: itemName(item) }), cs);
     return true;
   }
   if (action === 'gear-use') {
@@ -365,3 +395,7 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
   }
   return false;
 };
+
+/* the pointer over a plaque, a figure or an hour (./training-iron.js, under the new interface; today's window answers clicks alone) */
+renderTraining.events = Object.freeze(['mouseover', 'mouseout']);
+renderTraining.title = (ctx) => (ctx && uiIron(ctx.doc) ? t('training.an_title') : null);

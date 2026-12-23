@@ -37,7 +37,7 @@
 //                            AW-70b AW-97 AW-104
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
-import { leaseBrowser } from './_chrome.mjs';
+import { leaseBrowser, launchOptions } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { mkdtempSync, cpSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -185,8 +185,9 @@ export async function openWin(page, key, id) {
   /* Chat stands open from the start (Esc passes it by): a caret left in its field would take the key */
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
-  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
-  return waitWin(page, id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line. The wait is a ceiling: a busy machine took over 3 s to
+     fetch a window's file (social-iron and character-iron read "did not open" on a clean copy), and one that never opens is red all the same */
+  return waitWin(page, id, 9000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));
@@ -213,9 +214,14 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   const { server, port } = await serve(Object.assign({}, HOOK, overrides || {}));
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
+  /* `bars`: a browser that draws its scrollbars, as a player's does. The shared one hides them, so what a bar's coming does to a line never shows there (H93) */
+  let barred = null;
+  const withBars = async () => (barred = barred || await chromium.launch(launchOptions({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] })));
   const open = async (o = {}) => {
-    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
+    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
     const page = await ctx.newPage();
+    /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -223,6 +229,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     const s = scripted();
     if (o.shippedFonts) s.shippedFonts = true;
     if (o.mutateEnv) o.mutateEnv(s.env);
+    if (o.answer) s.answer = Object.assign({}, s.answer, o.answer);   // ready before the page asks: the HUD asks some of them as it stands up
     if (o.oneHero) { s.oneHero = true; s.env.hero_slots = [0, 1, 2, 3]; }
     if (o.residue) Object.assign(s.residue, o.residue);
     /* a case's cards read are the ACCOUNT's now (1039): the coach's reads go to the account's row, the rest of the residue stays the hero's */
@@ -242,6 +249,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     if (e !== STOP) fails.push(harnessFail('a page step', e));
   } finally {
     await browser.close();
+    if (barred) await barred.close();
     server.close();
   }
   return fails;

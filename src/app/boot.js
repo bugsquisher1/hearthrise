@@ -44,7 +44,6 @@ import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
-import { createSocialRealtime } from '../social/realtime.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
 import { GAME_MODULES } from './game-modules.js';
 import { loadGlyphs } from './glyphs-loader.js';
@@ -191,12 +190,13 @@ function startApp(win) {
     obs.screen('closed');
     const a = account, d = rootFor(door(), showClosed);
     /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
+    const leaving = a.server.leaving() !== null && G ? { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) } : null;
     const draw = (to) => {
-      if (a.server.leaving() !== null && G) G.renderAccountLeaving(to, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
+      if (leaving) G.renderAccountLeaving(to, leaving);
       else if (a.server.banned()) renderBannedNotice(to, { discord: DISCORD });
       else renderClosedNotice(to, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
     };
-    if (d) d.dress(root, draw); else { draw(root); raiseBackdrop(root, win); }
+    if (d && leaving) d.leaving(root, leaving); else if (d) d.dress(root, draw); else { draw(root); raiseBackdrop(root, win); }
   }
 
   /* THE AUTH SERVER OUT OF REACH WITH A LOGIN KEPT (above): the account screen's card, no form. `retry`: ask again until it answers. */
@@ -297,10 +297,10 @@ function startApp(win) {
        link carries THIS login's token only (auth.tokensFor), never another account's a later sign-in left on the device */
     const tokens = auth.tokensFor(auth.userId());
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
-    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
+    const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, kept: tokens.kept, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
     account = new G.AccountSession({ auth, server, tab: HS.session, device: HS, channel: G.channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
-      social: (acc) => new G.SocialSession({ account: acc, realtime: createSocialRealtime(client, auth.token) }) });
+      social: (acc) => new G.SocialSession({ account: acc, realtime: G.createSocialRealtime(client, auth.token, { fresh: tokens.fresh, delay: G.reconnectDelay }) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();
       else if (why === 'viewed' && strip) showPane();

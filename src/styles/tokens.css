@@ -399,6 +399,8 @@ body[data-theme="hearthlight"] {
   --world-float-supply:  #a8e4ff;
   --world-float-loot:    #ffd36a;
   --world-drop-rare:     var(--rar-rare);   /* the sparks round a Rare as it falls (src/world/render/drop-paint.js) */
+  --world-drop-epic:     var(--rar-epic);   /* ...a Very Rare's, and the light it stands in */
+  --world-drop-unique:   var(--rar-unique); /* ...and a Signature's */
   --world-float-ability: #e6dcbc;
   --world-bar-high:      #7ccf4a;
   --world-bar-mid:       #e8c547;
@@ -425,6 +427,9 @@ body[data-theme="hearthlight"] {
      opacity the Danger marks slider's; the line is the palette's torch, always solid, so it reads on grass, stone and dark floors */
   --world-mark-fill:     #c23a2a;
   --world-mark-line:     #f2a03a;
+  --world-mark-white:    #c4ccd2;   /* Settings, Danger Marks: White */
+  /* whole type px added to combat text (Settings, Combat Text Size: [data-text-size], at this file's foot) */
+  --world-float-step:    0;
   /* A hunting ground's air (src/world/core/hunt-atmos.js) and a blow's chips (hunt-vfx.js IMPACT_CHIPS): hr-world-56-v2 entries, drawn as whole pixels or a dither */
   --world-atmos-shimmer: #8a9aa8;
   --world-atmos-drip:    #8a9aa8;
@@ -793,7 +798,7 @@ body[data-ui="iron"] {
 /* ══ IRON · character-talents — lane 5: Character, Talents. Only this lane writes between this line and the next IRON mark. ══ */
 /* THE TALENTS WINDOW (src/styles/iron-talents.css): the states a talent wears on the stone, and the words cut over it (2026-12-22). */
 :root[data-ui="iron"], body[data-ui="iron"] {
-  --k-tl-open: #f0d48c; --k-tl-lit: #ff7a2a; --k-tl-flare: #ffd994; --k-tl-cur: #fff0c8; --k-tl-plan: #9cc4d8; --k-tl-on: #f0a04a; --k-tl-own: #f3ead2;
+  --k-tl-open: #f0d48c; --k-tl-lit: #ff7a2a; --k-tl-flare: #ffd994; --k-tl-cur: #fff0c8; --k-tl-plan: #9cc4d8; --k-bt-wet-hi: #c8fff0; --k-bt-wet: #6fd0b4; --k-bt-wet-lo: #2f7a68; --k-tl-on: #f0a04a; --k-tl-own: #f3ead2;
 }
 
 /* ══ IRON · work-market-book — lane 6: Work, Market, Bestiary, Heroes. Only this lane writes between this line and the next IRON mark. ══ */
@@ -813,3 +818,9 @@ body[data-ui="iron"] {
 }
 
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ SETTINGS THE PLAYER PICKS (src/shell/play-prefs.js writes these attributes on <html>; none: the values above). Entries of hr-world-56-v2. ══ */
+:root[data-ui="iron"][data-text-size="large"] { --world-float-step: 1; }
+:root[data-ui="iron"][data-marks="blue"] { --world-mark-fill: var(--world-bar-mana); --world-mark-line: var(--world-chip-frost); }
+:root[data-ui="iron"][data-marks="yellow"] { --world-mark-fill: var(--world-float-xp); --world-mark-line: var(--world-float-loot); }
+:root[data-ui="iron"][data-marks="white"] { --world-mark-fill: var(--world-mark-white); --world-mark-line: var(--world-float-ability); }

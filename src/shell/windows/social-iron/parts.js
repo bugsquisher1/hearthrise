@@ -9,7 +9,7 @@
 import '../../../data/text/late/crew.js';
 import { IK } from '../../../render/iron-kit.js';
 import { attr, text } from '../../../render/paint.js';
-import { hoursWords } from '../../../render/format.js';
+import { shortTime } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
@@ -31,7 +31,7 @@ export const roleName = (role) => roleNamed(role) || t('social.no_weapon');
 /** "In Havora". */
 export const inTown = () => t('crew.in_town', { town: TOWN_NAME });
 /** "2h 35m", the interface's own form of a length. */
-export const span = (ms) => hoursWords(ms).replace(/(\d) (?=[hm])/g, '$1');
+export const span = shortTime;
 /** A length since something ended, in its largest unit: "12m ago", "2h ago", "6d ago", "3w ago". */
 export function agoWords(min) {
   const n = Math.max(1, Math.floor(min));
@@ -87,9 +87,12 @@ export function hoverAct(ctx, root, ev, el) {
   return true;
 }
 
+/** A name goes to twenty letters: past `fits` of them it is marked is-long, which the sheet sets smaller (T33: it ran over the words beside it). Pure. */
+export const longName = (name, fits) => (String(name).length > fits ? ' is-long' : '');
+
 /** A hero in the hearth's niche: name and title over it; `dim` its player is offline; `look` null: the empty stand. */
 export const standHtml = (look, o = /** @type {{ name?: string, title?: string, dim?: boolean }} */ ({})) => '<div class="so-stand' + (o.dim ? ' is-dim' : '') + '"><i class="ic-niche" aria-hidden="true"></i>' + IK.pedestal()
-  + (look ? figureHtml(look, { still: o.dim }) : '') + (o.name ? '<b class="so-stand-n">' + esc(o.name) + '</b>' : '') + (o.title ? '<span class="so-stand-t">' + esc(o.title) + '</span>' : '') + '</div>';
+  + (look ? figureHtml(look, { still: o.dim }) : '') + (o.name ? '<b class="so-stand-n' + longName(o.name, 12) + '">' + esc(o.name) + '</b>' : '') + (o.title ? '<span class="so-stand-t">' + esc(o.title) + '</span>' : '') + '</div>';
 
 /** A player's heroes in four sockets, the one shown selected: [{ slot, name, level, role, ... }] (or a look of its own); `dots`: the slots in your party. */
 export function heroesHtml(heroes, on, card, o = /** @type {{ dots?: Set<number> }} */ ({})) {

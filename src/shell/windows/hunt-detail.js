@@ -38,8 +38,10 @@ import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-s
 import { chance, listWords, sepHtml, withSeps, whole } from '../../render/format.js';
 import { gotoAttr, patchParts, factsTarget } from '../goto.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { roleName } from '../role-name.js';
 import { moreHtml } from '../more.js';
-import { groundLines } from '../live-events-view.js';
+import { groundLines, findsOn } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
 import { afterHtml } from './hunt-after-pane.js';
 import { SHELL_WINDOWS } from '../../data/shell-windows.js';
@@ -126,7 +128,7 @@ export function patchGo(det, ctx, v) {
       attr(b, 'aria-checked', String(on));
       cls(b, 'is-picked', on);
       text(b.querySelector('.hw-go-name'), p.name);
-      patchParts(b.querySelector('.hw-go-what'), withSeps([p.roleWords, p.inUse ? t('hunts.go_on_now') : null].filter(Boolean)));
+      patchParts(b.querySelector('.hw-go-what'), withSeps([uiIron(ctx.doc) ? roleName(p.role) : p.roleWords, p.inUse ? t('hunts.go_on_now') : null].filter(Boolean)));
       const w = b.querySelector('.hw-go-weapon');
       if (w.getAttribute('data-item') !== String(p.weapon)) { w.innerHTML = p.weapon ? itemIconHtml(ctx.glyphs, p.weapon) : ''; w.setAttribute('data-item', String(p.weapon)); }
       const bar = b.querySelector('.hw-go-bar');
@@ -179,10 +181,14 @@ export function patchDo(slot, ctx, l, pending, barWords) {
     patch: (b, x) => {
       text(b, x.act === 'before-bar' ? onBar : t('prep.withdraw_storage', { n: whole(x.qty), item: itemNameFor(x.item, x.qty) }));
       if (x.act !== 'before-bar') attr(b, 'data-qty', String(x.qty));
+      attr(b, 'data-slot', l.slot === undefined ? null : String(l.slot));   // another own hero's line acts for that hero (heroOf)
       prop(b, 'disabled', pending);
     },
   });
 }
+
+/** The hero a supply line's press is for: the one its line names (`data-slot`), else `cs`, the hero on screen. */
+export const heroOf = (ctx, cs, el) => ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')) || cs;
 
 /* Nobody to bring: the heroes in another party say whose and how to free them; heroes all in this party say nothing; none open, how to play one. */
 export function bringNone(b) {
@@ -264,7 +270,7 @@ export function patchGround(det, ctx, r, o) {
   wantArt(ctx.doc, residents.map((m) => m.id), repaint);
   const size = Math.max(1, Number(o.size) || 1);
   /* where this hero hunts it: the depth it opens at and its company, so every chance is its own (ground-fight.js; audit 2026-12-22 item 6) */
-  const at = { step: depthAt(ctx.character, r.hunt), size };
+  const at = { step: depthAt(ctx.character, r.hunt), size, findMult: findsOn(ctx.character)[r.hunt] };
   const rares = raresOf(r.hunt, o.equipment || null, at), carriers = new Set(rares.map((x) => x.carrier.id));
   const lineup = det.querySelector('.hw-hd-lineup');
   rows(lineup, residents, {

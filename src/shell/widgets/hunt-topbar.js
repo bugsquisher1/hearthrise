@@ -13,7 +13,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
 import { text, prop, attr, cls } from '../../render/paint.js';
-import { clock, whole, shortTime } from '../../render/format.js';
+import { clock, whole, lengthWords, timeLeft } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
 import { pointerFor, actCoach, placeCoach } from '../launcher-coach.js';
@@ -30,7 +30,7 @@ import { tipOf } from '../../render/gloss.js';
 import { tallyOf } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { HUNT_GROUNDS } from '../../data/hunt-grounds.js';
-import { huntGains } from '../hud-predict.js';
+import { taskKills } from '../hud-predict.js';
 import { ownPartyOut } from '../../session/party-home.js';
 import { leaveNow } from '../return-report.js';
 import { leaveOwnWord } from './party-leave.js';
@@ -82,14 +82,13 @@ function ironTopbar(hud) {
     + fact('is-risk', 'hud.risk', '<b class="ht-mark" title="' + esc(tipOf('depth')) + '"></b>')
     + fact('is-fell', 'hud.ir_retreats', '<b class="ht-fell"></b>')
     + fact('is-clock', 'hud.ir_duration', '<b class="ht-clock"></b>')
-    + '<span class="ht-task" hidden></span><span class="ht-wide ht-fee" hidden></span></div>'
+    + '<span class="ht-wide ht-fee" hidden></span></div>'   // no held task here: under ?ui=iron tasks stand in the Tasks list only (owner 2026-12-22)
     + '<div class="ht-tools">'
     + '<button type="button" class="hh-tool is-link" data-hs-act="details" aria-label="' + t('hud.top_details_aria') + '"><span class="ht-det-word">' + t('hud.top_details_aria') + '</span><span class="ht-hunt-word" hidden></span></button>'
-    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>'
-    + '<span class="ht-leaving" role="timer" hidden></span>'
+    + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.top_summary') + '</button>' + hud.wayBackHtml()
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span></button></div>'
+    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place
     + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
     + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
 }
@@ -176,13 +175,14 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */
   const iron = ironHud(ctx.doc);
-  if (iron) { patchIron(el, ctx.character, h, train); iron.patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
+  if (iron) { patchIron(el, ctx.character, h, train); iron.patchWayBack(el, ctx); iron.patchTarget(el, ctx, !!train || !!bossOf(ctx.character, h)); }
   else text(el.querySelector('.ht-mark'), !train && h && !h.ended && marks.length ? ' ' + marks.join(', ') : '');
   text(el.querySelector('.ht-at'), train ? ' ' + train.at : '');
   const ms = sessionClockMs(a, now);
   const left = !!train && train.leftMs !== null;
   const clk = el.querySelector('.ht-clock');
-  text(clk, left ? t('training.bar_left', { time: clock(train.leftMs) }) : ms === null ? '' : iron ? ms < 60000 ? Math.floor(ms / 1000) + 's' : shortTime(ms) : clock(ms));
+  if (iron) text(clk.previousElementSibling, t(left ? 'work.ir_left' : 'hud.ir_duration'));
+  text(clk, left ? (iron ? timeLeft(train.leftMs) : t('training.bar_left', { time: clock(train.leftMs) })) : ms === null ? '' : iron ? lengthWords(ms) : clock(ms));
   attr(clk, 'title', left ? t('training.bar_left_title') : t(iron ? 'hud.ir_duration' : 'hud.top_clock'));
   const fee = el.querySelector('.ht-fee');
   text(fee, train && train.feeH !== null ? t('training.bar_fee', { gold: whole(train.feeH) }) : '');
@@ -204,10 +204,6 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   prop(leave.querySelector('.ht-leave-own'), 'hidden', !own || swap);
   if (ask) prop(ask, 'hidden', !sure);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
-  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
-  attr(leave, 'aria-label', says);
-  attr(leave, 'title', keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
-  attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
   /* LEAVING (the leave pends until the server's leave_at, 2026-10-31-live-horizon.sql): from the press
      until the hunt is over the button is off, and the line beside it says how long is left, counted
      to the SERVER's leave_at on the server's clock (CharacterSession.leaveCountdown), never a device
@@ -215,7 +211,15 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const over = !h || h.ended;
   const asked = leave.hasAttribute('data-pending');
   const cd = over ? null : ctx.character.leaveCountdown(typeof ctx.passNow === 'function' ? ctx.passNow() : undefined);
-  const leaving = asked || cd !== null;
+  const leaving = asked || cd !== null, going = iron && leaving && !over;
+  /* ?ui=iron: the line stands in the plate itself, at the plate's own width (it read Leave Hunt, gray, beside "Leaving in 5s") */
+  if (iron && going !== !!leave.style.minWidth) leave.style.minWidth = going ? leave.offsetWidth + 'px' : '';
+  if (going) for (const w of leave.querySelectorAll('span:not(.ht-leaving)')) prop(w, 'hidden', true);
+  if (iron) prop(leave.querySelector('.ht-leave-q'), 'hidden', going);
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : sure ? t('hud.leave_again') : own || t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  attr(leave, 'aria-label', going ? null : says);
+  attr(leave, 'title', going ? null : keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
+  attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
   const line = el.querySelector('.ht-leaving');
   /* The wait is timed from the last moment the line had a countdown to show. */
   if (!leaving || over) LEAVE_SINCE.delete(el);
@@ -257,8 +261,7 @@ export function taskLine(cs, hunt) {
   const x = tl ? tl.held.find((r) => r.hunt === hunt && !r.done) || tl.held.find((r) => r.hunt === hunt) : null;
   const row = x ? tallyTask(x.task) : null;
   if (!x || !row) return '';
-  const since = x.done ? 0 : huntGains(cs)?.kinds[row.monster] || 0;
-  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: Math.max(x.kills, Math.min(x.target - 1, x.kills + since)), of: x.target });
+  return x.done ? t('hud.task_done', { label: row.label }) : t('hud.task_line', { label: row.label, n: taskKills(cs, x), of: x.target });
 }
 
 /**
@@ -284,9 +287,11 @@ export function groundSteps(cs, hunt) {
 
 function patchSteps(el, cs, hunt) {
   const task = el.querySelector('.ht-task'), steps = el.querySelector('.ht-steps');
-  const line = taskLine(cs, hunt);
-  text(task, line);
-  prop(task, 'hidden', !line);
+  if (task) {
+    const line = taskLine(cs, hunt);
+    text(task, line);
+    prop(task, 'hidden', !line);
+  }
   const s = groundSteps(cs, hunt);
   prop(steps, 'hidden', !s);
   if (!s) return;
@@ -316,6 +321,7 @@ renderHuntTopbar.act = async function actHuntTopbar(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return;
   if (action === 'summary') { ctx.show('hunt-summary'); return; }
   if (action === 'depth') { drawnHud().openDepthGuide(ctx); return; }
+  if (action === 'way-back') { drawnHud().actWayBack(ctx, el, () => renderHuntTopbar.patch(el, ctx)); return; }
   /* A TOGGLE (QA phone playtest 10-24: one press showed the analyzer over the bar for good): shows it, or hides it.
      A folded analyzer (it starts so below --hud-fold-below) opens on the press: hiding its title would read as nothing happening. */
   if (action === 'details') {

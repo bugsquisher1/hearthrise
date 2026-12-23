@@ -51,10 +51,11 @@ export const rowEl = (ctx, kind, icon, a, cells, o = {}) => element(ctx.doc, '<l
   + Object.entries(a || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('') + '><span class="mk-ic">' + itemIconHtml(ctx.glyphs, icon) + '</span><span class="mk-nm' + (o.rarity ? ' is-' + o.rarity : '')
   + '"><b></b>' + (o.two ? '<small></small>' : '') + '</span>' + cells.map(([k, c, h]) => '<span class="' + (c || '') + '" data-c="' + k + '">' + (h || '') + '</span>').join('') + '</li>');
 export const cell = (li, k) => li.querySelector('[data-c="' + k + '"]');
+const LONG = 20;   // letters a name holds on one line over its small line; a longer one takes that line's place (iron-market.css .is-long)
 export function setRow(li, name, small, on, dim) {
   text(li.querySelector('.mk-nm > b'), name);
   const s = li.querySelector('.mk-nm > small');
-  if (s) text(s, small);
+  if (s) { text(s, small); cls(li, 'is-long', name.length > LONG); }
   if (on !== undefined) { cls(li, 'is-sel', on); attr(li, 'aria-selected', String(on)); }
   cls(li, 'is-dim', !!dim);
 }
@@ -176,6 +177,10 @@ function watchChart(cv) {
   cv.addEventListener('mouseleave', () => move(-1));
 }
 
+/** What the Wanted listings pay: their price, or "Up to" it when several stand, because the server sends the highest price and one quantity for them all (town
+    review T82: "29 gp, 6" was one at 29 gp and five at 15 gp). */
+export const wantedAt = (bids, gold) => (bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold);
+
 /** Paint it for the item page `page` of `id`. `plan` the Buy plan (its lines are marked in the book), or null where nothing is bought here. */
 export function patchMarket(root, v, id, page, plan) {
   const { sc, ctx, cs } = v, s = page ? page.item : sc.known.get(id) || null, now = Date.now(), none = t('market.never_yet'), bid = shopBid(cs, id, s);
@@ -191,8 +196,8 @@ export function patchMarket(root, v, id, page, plan) {
     build: (x) => element(ctx.doc, '<li class="mk-ask' + (x.bids ? ' is-bids' : '') + '"><b class="' + (x.key === 'none' ? '' : 'ik-gold') + '"></b><span></span><span></span></li>'),
     patch: (li, x) => {
       const [price, qty, own] = li.children;
-      if (x.bids) { text(price, gp(x.bids.bestEach)); text(qty, whole(x.bids.qty)); text(own, t('market.want_head')); return; }
-      if (!x.a) { text(price, !page ? t('market.mi_loading') : t('market.no_sellers_2')); return; }
+      if (x.bids) { text(price, wantedAt(x.bids, gp(x.bids.bestEach))); text(qty, whole(x.bids.qty)); text(own, t('market.want_head')); return; }
+      if (!x.a) { text(price, !page ? t('market.mi_loading') : t('market.mi_no_sellers')); return; }
       text(price, gp(x.a.each)); text(qty, whole(x.a.qty));
       const mine = x.a.listings.filter((l) => l.mine), take = plan ? plan.lines.filter((l) => l.each === x.a.each).reduce((n, l) => n + l.qty, 0) : 0, key = mine.map((l) => l.id).join(',');
       cls(li, 'is-take', take > 0);

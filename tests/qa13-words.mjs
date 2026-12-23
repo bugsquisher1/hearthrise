@@ -47,10 +47,16 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
   /* the new interface's (?ui=iron) */
   'src/shell/widgets/iron-supplies.js': 'the food, drink and ammunition on the bar and in the Supplies window: used from the bag, it asks nothing here',
+  'src/shell/windows/inventory/hunt-supplies.js': 'what the hunt carries and the hero is using already: no press, so it asks nothing here (Item Details says an item\'s Level)',
   'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
+  'src/shell/windows/inventory/hunt-supplies.js': 'what the hero carries on this hunt already: no press, and the item\'s tip on the pointer',
   'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',
+  'src/shell/windows/hunt-prep/loadout-bar.js': 'a loadout\'s gear and Action Bar: what the hero wore as it was saved, and each piece\'s tooltip is the item\'s own (item-tip.js), which says what it asks',
+  'src/shell/windows/hunt-prep/loadouts.js': 'Hunt Supplies: food, drink and ammunition out of the hero\'s bag, used from it, so it asks nothing here',
   'src/shell/windows/hunt-iron-prep.js': 'the food, drink and shots each hero\'s bar uses already: no press; what the store sells is a name and a price',
-  'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js wearBlock); a loot row\'s one press is Deposit',
+  'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js huntHold), and a hero short of its Level reads Requires Level; a loot row\'s one press is Deposit',
+  'src/shell/windows/report-stage.js': 'an opened Rare: each hero short of it reads Requires Level N or its skill in place of a verdict (verdictsOf, item-verdicts.js needOf), its Equip off with it',
+  'src/shell/windows/report-ends.js': 'the keys a climb earned: they open the Hearth Chest and ask nothing of the hero',
   'src/shell/windows/recruit.js': 'a starting weapon: any new hero wears it at once',
   'src/shell/windows/cache.js': 'a Cache\'s rewards: gear names the hero it fits (loot-for.js lootForWords), and Equip shows only for one that can wear it',
   'src/shell/windows/shop-iron/counter.js': 'the party\'s picks, each one its hero can put on now (next-buy.js gearPicks fitsLevel), and the picked ware on the cloth, whose shelf row says what it asks',
@@ -65,6 +71,9 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/inspect-iron.js': 'what another player\'s hero wears: worn already, it asks nothing',
   'src/shell/windows/storage-iron/over.js': 'Equip Rare: each hero\'s line says why the piece can\'t go on (gear-gate.js wearBlock), its Equip off with it',
   'src/shell/windows/inventory/iron-item.js': 'Item Details: Required Level is a row of the item, and a hero short of it reads Cannot Equip with the Level it lacks (rowHtml reqWords), its Equip off with it',
+  'src/shell/windows/training-iron.js': 'the training item beside each skill: a picture of the skill, and the item asks nothing of the hero',
+  'src/shell/windows/training-iron/items.js': 'the training item sold and held: any hero can use it, so its row says its hours, price and limit',
+  'src/shell/windows/tower-iron/chest-view.js': 'what a Hearth Chest can hold and what one gave: no press there equips it (the Inventory and Item Details say what it asks)',
   'src/shell/windows/storage-rares.js': 'a Rare moved between the bag and Storage: a move asks nothing of the hero',
 });
 
@@ -136,8 +145,8 @@ async function pure(base) {
         system: chat.lines('system').map((l) => l.parts.map((p) => p.text).join('')).filter((s) => !s.startsWith('Rare drop')) };
     };
     for (const order of [[0, 1, 2], [1, 0, 2], [2, 1, 0]]) for (const viewed of [0, 2]) {
-      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home. Sol died.'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
-      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Your party came home. Sol left the hunt.'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order }), { toasts: [], badges: [0, 0, 0], system: ['Your party returned to town. Sol died.'] }, 'a death that brings its party home, hero ' + viewed + ' on screen, records ' + order);
+      is('QX-END', await run({ viewed, order, why: 'left' }), { toasts: [], badges: [0, 0, 0], system: ['Your party returned to town. Sol left the hunt.'] }, 'a leave that brings its party home, hero ' + viewed + ' on screen, records ' + order);
     }
     /* four heroes out of stamina at one instant: the card says it (played: "Jory's hunt ... has ended", "Cade's hunt ... has ended" in System beside it) */
     for (const order of [[0, 1, 2], [2, 1, 0]]) is('QX-END', await run({ viewed: 0, order, why: 'stamina', all: true }), { toasts: [], badges: [0, 0, 0], system: [] }, 'one instant\'s stamina ends, records ' + order);
@@ -163,7 +172,7 @@ async function pure(base) {
     const D = await imp('src/shell/death-popup.js');
     const hero = cs({ name: 'Brenn', hunt: { ended: true, session: { id: U(1), hunt: 'mill_cellar', end_reason: 'died', phase: 'ended' }, session_id: U(1), hunt_id: 'mill_cellar' },
       death_log: [{ id: 1, at: '2026-12-03T06:00:00Z', hunt: 'mill_cellar', session: U(1), monster: 'rat', xp: 5, xp_lost: { level: 5 }, saved: null }], more: { subscribe: () => () => {} } });
-    const opened = (list) => { const o = []; D.followDeaths({ character: hero, alerts: list ? { list: () => list } : null, wm: { isOpen: () => false, open: (id) => o.push(id), subscribe: () => () => {} } }); return o.join(); };
+    const opened = (list) => { const o = []; D.followDeaths({ character: hero, alerts: list ? { list: () => list } : null, wm: { isOpen: () => false, comesBack: () => false, open: (id) => o.push(id), subscribe: () => () => {} } }); return o.join(); };
     const away = (o) => [{ kind: 'away', slot: 0, facts: { deathSession: U(1) }, ...o }];
     is('QX-POPUP', [opened([]), opened(null), opened(away({})), opened(away({ slot: 1 })), opened(away({ facts: { deathSession: U(2) } }))], ['death', 'death', '', 'death', 'death'], 'a death with no card, the card that tells it, another hero\'s card, another death\'s');
   }
@@ -175,7 +184,7 @@ async function pure(base) {
     const st = {};
     const words = (...h) => { const w = W.regearWords(st, h); return w.busy + ' | ' + w.msg; };
     is('QX-REGEAR', [words(out(12), out(34)), words(out(null), home), words(home, home), words(out(null), out(null))],
-      ['Coming home… | Home in 34 s. Keep this page open.', 'Coming home… | Coming home. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.'],
+      ['Coming home… | Returning to town in 34s. Keep this page open.', 'Coming home… | Coming home. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.', 'Going back in… | Equipping and going back in. Keep this page open.'],
       'the leave counted down, one home, all home, and back out');
   }
 
@@ -190,7 +199,7 @@ async function pure(base) {
     const BL = await imp('src/hunt-view/boss-loss.js'), WJ = await imp('src/shell/windows/work-jobs.js'), DO = await imp('src/shell/windows/inventory/doll.js'), RD = await imp('src/shell/room-death.js');
     const { t } = await imp('src/render/player-text.js');
     const series = (o) => BL.seriesLine({ fights: 1, fight: 1, won: 0, paidGold: 0, paidStaminaMs: 120000, ...o });
-    is('QX-WORDS', [series({}), series({ won: 1 }), series({ fights: 3, fight: 3, won: 2 })], ['Fight lost. Paid 2 min of stamina.', 'Fight won. Paid 2 min of stamina.', 'Won 2 of 3 fights. Paid 2 min of stamina.'], 'a called room\'s fights');
+    is('QX-WORDS', [series({}), series({ won: 1 }), series({ fights: 3, fight: 3, won: 2 })], ['Fight lost. Paid 2m of stamina.', 'Fight won. Paid 2m of stamina.', 'Won 2 of 3 fights. Paid 2m of stamina.'], 'a called room\'s fights');
     const lost = (pm, reason = 'fell_back') => BL.lossLine({ hunt: 'millrace_sewer_called', reason, fight: { boss_pm: pm, fired: {} }, role: 'melee_dps' }).split('\n').slice(0, 2).join(' / ');
     is('QX-WORDS', [lost(760), lost(490), lost(170), lost(490, 'boss_time')], ['Lost with the boss at 76% HP / Food eaten: 0', 'Lost with adds alive, boss at 49% HP / Area attacks cast: 0', 'Lost with the boss enraged at 17% HP / Food eaten: 0', 'Time up, adds alive, boss at 49% HP / Area attacks cast: 0'], 'where a called fight was lost');
     is('QX-WORDS', WJ.inputWords({ id: 'meal_b0', face: 'cooked_shrimp', inputs: { shrimp: 1 } }), 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp', 'a kit\'s inputs');

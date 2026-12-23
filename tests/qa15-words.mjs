@@ -73,16 +73,16 @@ async function pure(base) {
     const st = (left) => ({ shownMs: left, capMs: 12 * H });
     is('QW-STAM', [S.staminaNowWords(st(13 * H + 17 * 60000), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(5 * H), { boughtToday: 0, blockMs: 2 * H }),
       S.staminaNowWords(st(5 * H), { boughtToday: 1, blockMs: 2 * H }), S.staminaNowWords(st(13 * H), null), S.staminaNowWords(null, null)],
-    ['13 h 17 m of 14 h', '5 h of 12 h', '5 h of 12 h', '13 h left. Daily cap 12 h, plus bought time.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
+    ['13h 17m of 14h', '5h of 12h', '5h of 12h', '13h left. Daily cap 12h, plus bought time.', ''], 'a bought block over the day, a day under it, under it with a block bought, a block from an earlier day, no read');
   }
 
   { // QW-UNIT
     const WJ = await imp('src/shell/windows/work-jobs.js');
     const nb = (s) => s.replace(/ /g, ' ');
-    is('QW-UNIT', [WJ.quoteWords({ ok: true, count: 20900, made: 20878, fee: 0, ruleMs: 0 }, '9 h', 1, 'turnip'), WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 0, ruleMs: 0 }, '1 h', 1, 'copper_ore')],
-      ['Makes about 20,878 Turnips. Takes ' + nb('9 h') + '.', 'Makes 20 Copper Ore. Takes ' + nb('1 h') + '.'], 'a quote\'s goods');
+    is('QW-UNIT', [WJ.quoteWords({ ok: true, count: 20900, made: 20878, fee: 0, ruleMs: 0 }, '9h', 1, 'turnip'), WJ.quoteWords({ ok: true, count: 20, made: 20, fee: 0, ruleMs: 0 }, '1h', 1, 'copper_ore')],
+      ['Makes about 20,878 Turnips. Takes ' + nb('9h') + '.', 'Makes 20 Copper Ore. Takes ' + nb('1h') + '.'], 'a quote\'s goods');
     const row = { id: 'qa15_turnips', face: 'turnip', quote: { ok: true, count: 20900, made: 20878, fee: 0, ruleMs: 0, lenMs: 9 * H } };
-    is('QW-UNIT', WJ.quoteLine({ read: () => undefined }, row, { job: null, purse: 0 }), 'Makes about 20,878 Turnips. Takes ' + nb('9 h') + '.', 'a Jobs row\'s line');
+    is('QW-UNIT', WJ.quoteLine({ read: () => undefined }, row, { job: null, purse: 0 }), 'Makes about 20,878 Turnips. Takes ' + nb('9h') + '.', 'a Jobs row\'s line');
   }
 
   { // QW-MINUS

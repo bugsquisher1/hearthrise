@@ -34,13 +34,12 @@
 .rdm-rg { fill: var(--bg-1); stroke: var(--steel-edge); stroke-width: 1.5; }
 .rdm-heart { fill: var(--bg-2); stroke: var(--steel-sep); stroke-width: 1.5; }
 
-/* roads (18 section 2, rank 5): the trunk out of Havora 5 px, a move road 3 px, a side path dotted 2 px, a vow road 2 px, a border
-   road 3 px; owned is gold at the same width; nothing that is not owned is gold */
+/* roads (18 section 2, rank 5): the trunk out of Havora 5 px, a move road 3 px, a side path dotted 2 px, a vow road 2 px;
+   owned is gold at the same width; nothing that is not owned is gold */
 .rdm-e { stroke: var(--steel-btn); stroke-width: 3; stroke-linecap: round; fill: none; }
 .rdm-e.is-trunk { stroke-width: 5; }
 .rdm-e.is-side { stroke: var(--steel-edge); stroke-width: 2; stroke-dasharray: 1 5; }
 .rdm-e.is-vow { stroke: var(--steel-edge); stroke-width: 2; }
-.rdm-e.is-border { stroke: var(--steel-edge); stroke-width: 2; }
 .rdm-e.is-owned { stroke: var(--gold); stroke-dasharray: none; }
 /* the plan's roads (plan.js, the server's saved build): a dotted gold-3 line under the route preview's dashes */
 .rdm-e.is-plan { stroke: var(--gold-3); stroke-dasharray: 2 4; }
@@ -69,7 +68,6 @@
 .rdm-dot { fill: var(--steel); }
 .rdm-n.is-open .rdm-dot { fill: var(--ink); }
 .rdm-n.is-owned .rdm-dot { fill: var(--bg-0); }
-.rdm-in { fill: none; stroke: var(--gold-3); stroke-width: 1.5; }
 .rdm-cut { stroke: var(--bg-0); stroke-width: 1.5; }
 .rdm-n.is-owned .rdm-cut { stroke: var(--gold-3); }
 .rdm-od { fill: var(--ink-3); }
@@ -159,10 +157,6 @@
 .rdw-opt-name small:empty, .rdw-opt-says:empty { display: none; }
 /* what an option does, in a sentence; its numbers under it */
 .rdw-opt-says { display: block; white-space: pre-line; font-style: normal; font-size: var(--t-micro); color: var(--ink); line-height: 1.25; }
-/* a lent move's band: the Level it opens at, then its price, the value bold (card.js; the price is the choice) */
-.rdw-opt-name .rdw-opt-at[hidden] { display: none; }
-.rdw-opt-at { color: var(--ink-3); font-variant-numeric: lining-nums tabular-nums; }
-.rdw-opt-price { font-weight: 700; color: var(--ink); }
 .rdw-route { margin-top: 10px; }
 .rdw-row { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.6; }
 .rdw-row b { color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }

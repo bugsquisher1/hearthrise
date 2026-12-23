@@ -86,19 +86,64 @@ const PENALTY = Object.freeze([['xp', 'depth.pen_xp'], ['skill', 'depth.pen_skil
 
 /** THE HUNTING RISK, in the page's fixed foot on every tab: three plates, each with the Health it retreats at and whether a hero can die (company-pane.js
     patchStance: which is on, off or why). The tank's lines and what a death takes are in the tooltip (riskTip). */
-export const riskHtml = () => '<section class="hw-stance hf-risk" hidden>' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
+export const riskHtml = () => '<section class="hw-stance hf-risk" hidden><div class="hf-risk-head">' + IK.sec(t('depth.risk'), { attrs: { role: 'heading', 'aria-level': 4 } })
+  + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
+  /* what Bold costs and the note stand over the plates: they come and go, and the plates stay where the pointer is (review 2026-12-23 H35) */
+  + '<div class="hf-pen" tabindex="0" hidden>' + PENALTY.map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div') + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>'
+  + '<p class="hw-stance-note"></p>'
   + '<div class="hf-risks" role="group" aria-label="' + esc(t('depth.risk')) + '">'
   + STANCE_IDS.map((id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="stance" data-risk="' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
     + esc(t('depth.short_' + id)) + '</span><span class="' + (safe(id) ? '' : 'is-warn') + '">' + esc(t(safe(id) ? 'depth.no_deaths' : 'depth.death_possible')) + '</span></button>').join('')
-  + '</div><div class="hf-pen" tabindex="0" hidden>' + PENALTY.map(([k, words]) => (k === 'blessed' ? '<button type="button" class="hf-pen-go" data-hs-act="hunt-bless"' : '<div') + ' data-k="' + k + '"><b></b><span>' + esc(t(words)) + '</span></' + (k === 'blessed' ? 'button>' : 'div>')).join('') + '</div>'
-  + '<p class="hw-stance-note"></p></section>';
+  + '</div></section>';
+
+/* THE PAGE ENDS ON A WHOLE ROW (the approved prototype): what does not fit waits under it, and the arrow on the Hunting Risk head says so and goes there
+   (a scrollbar a system hides says nothing). A block is read row by row, a grid or a flex line is one row, and a heading never ends the page. */
+const HEADING = '.ik-sec, .hd-head, .hw-hd-h, .hl-sec, .hp-heads, .dg-h', FULL = 0.6;
+export function lastRow(box, lim, top) {
+  let end = 0;
+  for (const el of box.children) {
+    if (!el.getClientRects().length) continue;
+    const b = el.getBoundingClientRect().bottom - top;
+    if (b <= lim + 1) { if (!el.matches(HEADING)) end = Math.max(end, b); continue; }
+    return /^(UL|SECTION|DIV)$/.test(el.tagName) && getComputedStyle(el).display === 'block' ? Math.max(end, lastRow(el, lim, top)) : end;
+  }
+  return end;
+}
+/** THE DEPTH BAR BEFORE THE PICTURE: where the bar and its numbers do not fit over the page's foot the picture waits, then the warning's sentence, which its
+ *  tooltip says (a fight leaves the window less: at 1911 x 936 the bar of a ground far above the party was out of view). Measured once for each thing shown. */
+const GIVES = ['is-snug', 'is-bare'];
+export function barFirst(det, page) {
+  const ends = det.querySelector('.dp-ends'), key = [det.querySelector('.hw-hd-name').textContent, det.clientHeight, det.querySelector('.hw-hd-foot').offsetHeight, det.classList.contains('is-warned')].join('|');
+  if (page.hdBar === key || !ends || !ends.getClientRects().length) return;
+  page.style.maxHeight = page.hdRows = '';   // wholeRows cuts the page again
+  for (const c of GIVES) cls(det, c, false);
+  for (const c of GIVES) if (ends.getBoundingClientRect().bottom - page.getBoundingClientRect().top + page.scrollTop > page.clientHeight + 1) cls(det, c, true);
+  page.hdBar = key;
+}
+
+/** Cut the page `page` of the ground's page `det` at its last whole row, once for each thing it shows. */
+export function wholeRows(det, page) {
+  const key = [page.getAttribute('data-tab'), det.querySelector('.hw-hd-name').textContent, page.scrollHeight, det.clientHeight, det.querySelector('.hw-hd-foot').offsetHeight].join('|');
+  if (page.hdRows === key) return;
+  page.style.maxHeight = '';
+  const lim = page.clientHeight, over = page.scrollHeight > lim + 1, end = over ? lastRow(page, lim, page.getBoundingClientRect().top - page.scrollTop) : 0;
+  if (end > lim * FULL) page.style.maxHeight = Math.ceil(end) + 'px';
+  page.hdRows = key;
+}
+
+/** The arrow's press: a page further down, or back to the top from its end. */
+export function pageOn(det) {
+  const page = det.querySelector('.hw-hd-page');
+  page.scrollTo({ top: det.classList.contains('is-end') ? 0 : page.scrollTop + page.clientHeight - 40, behavior: 'smooth' });
+}
 
 const FACTS = new WeakMap();   // the page -> groundFacts' last argument, for the Risk tooltips
 
 /** A Risk's tooltip: what it is for, the engine's own lines for everybody and for the tank, and on Bold what a death takes with the Blessings held. */
 export function riskTip(id, det) {
   const l = linesOf(id), at = (pct) => t('depth.health', { pct: dec(pct) }), v = FACTS.get(det);
-  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more')))
+  const r = RISKS[id], more = (words, pm) => (pm ? tipRow(t(words), t('depth.plus', { pct: dec((pm - 1000) / 10) })) : '');
+  const lines = tipLine(t('depth.about_' + id)) + (safe(id) ? '' : tipLine(t('depth.about_bold_more'))) + more('depth.rare', r.findPm) + more('depth.enemy_damage', r.foeBlowPm)   // what it gives before what it costs (H90)
     + tipRow(t('depth.retreats_below'), at(l.retreat)) + tipRow(t('depth.tank_retreats'), at(l.tankRetreat)) + tipRow(t('depth.advances_above'), at(l.advance)) + tipRow(t('depth.tank_advances'), at(l.tankAdvance));
   if (safe(id)) return tipCard(stanceName(id), t('depth.risk'), lines + tipRow(t('depth.deaths'), t('depth.none')));
   const cost = v ? groundFacts({ ...v, risk: id }).death.slice(1).filter((x) => x[0] !== 'hunts.f_next_blessing') : [];
@@ -137,7 +182,7 @@ function patchThreat(det, v) {
   const box = det.querySelector('.hf-threat'), x = threatOf(v.r, v.seats.map((s) => ({ name: s.name, level: s.level, kit: s.cs ? kitOf(s.cs) : null })));
   prop(box, 'hidden', !x);
   cls(det, 'is-warned', !!x);
-  if (!THREATS.has(box)) hover(box.querySelector('[data-k="power"]'), () => { const h = THREATS.get(box); return h ? tipCard(t('depth.damage_healing'), t('depth.damage_healing_sub'), h.losses.map((s) => tipRow(s.name, s.pct ? t('depth.minus', { pct: s.pct }) : '100%')).join('')) : ''; });
+  if (!THREATS.has(box)) hover(box.querySelector('[data-k="power"]'), () => { const h = THREATS.get(box); const why = box.children[1]; return h ? tipCard(t('depth.damage_healing'), t('depth.damage_healing_sub'), (why.getClientRects().length ? '' : tipLine(why.textContent)) + h.losses.map((s) => tipRow(s.name, s.pct ? t('depth.minus', { pct: s.pct }) : '100%')).join('')) : ''; });
   THREATS.set(box, x);
   if (!x) return;
   attr(box, 'data-tier', x.tier);

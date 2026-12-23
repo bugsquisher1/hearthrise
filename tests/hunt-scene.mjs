@@ -7,7 +7,7 @@
 //                                       no SC id is HARNESS, never a catch (tests/_mutant-verdict.mjs)
 //   node tests/hunt-scene.mjs --mutate --only=SC-16   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js
+// mutant-anchors: src/hunt-view/scene.js src/hunt-view/clip-hook.js src/hunt-view/stand-aside.js src/hunt-view/scene-fx.js src/hunt-view/scene-pose.js src/hunt-view/hero-roster.js src/hunt-view/timeline.js src/data/hunt-vfx.js src/data/hunt-outfits.js src/world/core/compose.js src/hunt-view/combat-juice.js src/world/core/mark-shapes.js src/world/core/hunt-atmos.js src/hunt-view/loot-fall.js src/hunt-view/ground-loot.js src/session/piece-sections.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // Rendering timing is independent of simulation and persistence (Tyler 10-18).
@@ -97,6 +97,8 @@
 //   SC-24 THE FALL IS SEEN (src/session/fall-hold.js F1-F3): a died end of a watched hunt holds the hunt view and the Defeated
 //         card until the viewed hero's death clip has played (the scene's frame().fall), never past MAX_MS, never when unwatched
 //   SC-38 A NEW MAX IS NO WOUND: a full monster resized by a depth step stays full while the screen crosses from one batch to the next, and a dead one reads 0 until it stands again
+//   SC-41 A FOUND TRAIT PIECE FALLS AS ITS SEAL (?ui=iron): from the next body whatever the pace, the best first, longer on the ground than the rest; a Very
+//         Rare or a Signature in a column of light; never one found off the screen, on another hunt, or while Loot is Hidden
 //   SC-37 EVERY BOSS'S FALL IS SAID: "Rat King defeated!" big where he stood for 3 s, for all of the bestiary's bosses and no one else
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
@@ -116,6 +118,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { withoutFacings } from './_art-without.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -153,14 +156,14 @@ async function load(base) {
     HS: await u('src/hunt-view/hunt-sounds.js'),
     SW: await u('src/data/sound-switches.js'),
   };
-  M.LF = await u('src/hunt-view/loot-fall.js');
+  M.LF = await u('src/hunt-view/loot-fall.js'); M.PS = await u('src/session/piece-sections.js');
   M.SEC = await u('src/session/hunt-sections.js');
   const { isRareItem } = await u('src/core/rare-items.js'), { ITEMS } = await u('src/data/items.js');
   M.RARE = Object.keys(ITEMS).find(isRareItem);
   M.cueSoundOf = M.HS.cueSoundOf;
   M.SOUND_CUE = M.SW.SOUND_CUE;
   const manifests = {};
-  for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of M.SETS.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   M.manifests = manifests;
   M.book = M.B.createBook(manifests);
   const sprites = new Proxy(M.book.sprites, { get: (t, k) => t[k] || M.B.STUB_SPRITE });
@@ -1252,18 +1255,19 @@ async function rules(M) {
      under ?ui=iron what a save adds to the hero's loot falls from the next creature to die that carries it, hops, lies and lifts away, the
      player's pick deciding which; elsewhere the sparkle and the names, as before */
   {
-    const play = (falls, pick, found = { bones: 1 }) => {
+    const play = (falls, pick, found = { bones: 1 }, seals = null) => {
       const clock = { t: C0 }, first = envelope(1, S0), an = first.hunt_analyzer;
       an.hero.loot = { bones: 1 }; an.party = { ...an.hero, ...an.party, loot: { bones: 4 } };
       const cs = session(M, clock, [first]);
       return cs.load().then(() => {
         if (pick) cs.setResidue('groundLoot', pick);
-        let loot = null;
-        const scene = M.S.createHuntScene({ timeline: cs.timeline, book: M.book, falls: () => falls, read: () => ({ ...M.S.readHunt(cs), ...(loot ? { loot } : {}) }) });
+        let loot = null, wax = null;
+        const scene = M.S.createHuntScene({ timeline: cs.timeline, book: M.book, falls: () => falls, read: () => ({ ...M.S.readHunt(cs), ...(loot ? { loot } : {}), ...(wax ? { seals: wax } : {}) }) });
         cs.timeline.subscribe((ev) => scene.onEvent(ev, cs.now()));
         const to = (s) => { clock.t = at(s); cs.timeline.advance(clock.t); return scene.frame(clock.t); };
         to(S0 + 40);
         if (found) loot = { bones: 4 + (found.bones || 0), ...Object.fromEntries(Object.entries(found).filter(([k]) => k !== 'bones')) };   // a save lands
+        wax = seals;
         to(S0 + 80);
         return to;
       });
@@ -1282,13 +1286,17 @@ async function rules(M) {
     ok('SC-39', drops((await play(true, null, null))(S0 + 575)).length === 0, 'loot found before the hunt was on screen falls again');
     ok('SC-39', drops((await play(true, null, { crow_quill: 1 }))(S0 + 575)).length === 0, 'a rat drops a crow\'s quill');
     /* a heap of coins from every body that pays: a party of four finds about two items in ten kills, so most bodies had nothing fall */
-    ok('SC-39', coins(top) === 1 && coins((await play(true, null, null))(S0 + 575)) === 1 && !(await play(true, 'value'))(S0 + 575).fx.some((e) => e.drop === 'coins'), 'no coins fall from a rat, or they fall under Valuables');
+    ok('SC-39', coins(top) === 1 && coins((await play(true, null, null))(S0 + 575)) === 1 && (await play(true, 'value'))(S0 + 575).fx.some((e) => e.drop === 'coins') && !(await play(true, 'rare'))(S0 + 575).fx.some((e) => e.drop === 'coins'), 'no coins fall from a rat or under Valuables, or they fall under Rare Only');
     const purse = M.LF.createLootFall(), pays = () => purse.coins('rat').length;
     purse.see(1, {}, 0, true, 0); const early = pays();
     purse.take('rat', 1); purse.see(1, {}, 2, true, 5); const paid = pays();
     purse.see(1, { bones: 1 }, 3, true, 5); const idle = pays();
     purse.take('rat', 4); purse.see(1, {}, 5, true, 5);
     ok('SC-39', early === 1 && paid === 1 && idle === 1 && pays() === 0 && purse.coins('sewer_door').length === 0, 'coins fall from kills the server paid nothing for: ' + [early, paid, idle, pays()]);
+    /* ...and none at all on a climb, whose mode pays no coin (town review 2026-12-23 T98: gold heaps by every body in the Catacombs) */
+    const climb = M.LF.createLootFall(); climb.see(1, {}, 0, true, 0, false); const dry = climb.coins('rat').length; climb.see(2, {}, 1, true, 0, true);
+    const reads = (hunt) => M.S.readHunt({ read: (s) => (s === 'hunt' ? { hunt_id: hunt, session_id: 's1', hero: { unit: 1 } } : null) }).pays;
+    ok('SC-39', dry === 0 && climb.coins('rat').length === 1 && reads('the_burning_tower') === false && reads('unmarked_flooded_wing') === false && reads('mill_cellar') === true, 'coins fall on a climb, or not after it: ' + [dry, climb.coins('rat').length, reads('the_burning_tower'), reads('mill_cellar')]);
     const wait = M.LF.createLootFall();
     wait.see(1, {}, 0, true); wait.see(1, { crow_quill: 1 }, 100, true);
     ok('SC-39', wait.take('rat', 200).length === 0 && wait.take('carrion_crow', 300).join() === 'crow_quill' && wait.take('carrion_crow', 400).length === 0, 'the quill waits for no crow, or falls twice');
@@ -1308,6 +1316,31 @@ async function rules(M) {
     const spread = falls(6, 101);
     ok('SC-39', spread.join() === '1,0,0,1,0,0', 'a save\'s loot is not spread over the bodies it came from: ' + spread);
     ok('SC-39', M.SEC.lootCountsOf({ read: () => ({ hero: { loot: { bones: 1 } }, party: { loot: { bones: 4 } } }) }).bones === 4, 'only one hero\'s share falls out of the party\'s kills');
+    /* SC-41: a found Trait piece falls as its wax seal, whatever the pace, ahead of the rest; a Very Rare's stands in light */
+    const fallen = async (seals, pick) => (await play(true, pick, null, seals))(S0 + 575);
+    const seal = (f) => drops(f).filter((d) => M.LF.sealOf(d.drop)), purple = await fallen({ very_rare: 1 }), [vr] = seal(purple);
+    ok('SC-41', seal(purple).length === 1 && vr.drop === 'seal:very_rare' && vr.rare === 'epic' && vr.beam > 0, 'the Very Rare found does not fall as its seal in a column of light: ' + JSON.stringify(seal(purple)));
+    ok('SC-41', seal(await fallen({ rare: 1 })).map((d) => [d.rare, d.beam]).join() === 'rare,0', 'a Rare falls as no blue seal, or stands in light it has not earned');
+    ok('SC-41', seal(await fallen({ very_rare: 1 }, 'value')).length === 1 && seal(await fallen({ very_rare: 1 }, 'none')).length === 0, 'Valuables hides a seal, or Hidden shows one');
+    ok('SC-41', seal(await fallen(null)).length === 0, 'a seal falls with none found');
+    const sealList = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 575), roofAlpha: {} }, purple), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32).drops.find((d) => M.LF.sealOf(d.item));
+    ok('SC-41', !!sealList && sealList.beam > 0, 'the canvas is not told of the light: ' + JSON.stringify(sealList));
+    /* the find is the largest thing on the floor and lies over the gold (the hunting review of 2026-12-23, H81: it was half the heap's width, under it) */
+    const laid = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 575), roofAlpha: {} }, await fallen({ rare: 1 })), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32).drops.map((d) => d.item);
+    ok('SC-41', laid.length > 1 && !!M.LF.sealOf(laid[laid.length - 1]), 'the seal is painted under what fell with it: ' + laid.join());
+    const tall = (src) => readFileSync(join(ROOT, src)).readUInt32BE(20);
+    for (const tone of Object.values(M.X.SEAL_FALL.tone)) ok('SC-41', tall(M.X.SEAL_FALL.art + tone + '.png') > tall(M.X.LOOT_FALL.coinsArt), 'the ' + tone + ' seal stands no taller than the gold heap');
+    const wax = M.LF.createLootFall();
+    wax.found(1, { rare: 1 }, true); wax.found(1, { rare: 2 }, false);
+    const before = wax.seal().length;
+    wax.found(1, { rare: 3, very_rare: 1 }, true);
+    ok('SC-41', before === 0 && [wax.seal(), wax.seal(), wax.seal()].join('|') === 'seal:very_rare|seal:rare|', 'a seal found before the hunt was on screen falls again, or the best is not first and one a body');
+    wax.found(1, { rare: 4, very_rare: 1 }, true); wax.found(2, null, true);
+    ok('SC-41', wax.seal().length === 0, 'a seal of the hunt before falls in this one');
+    const late = seal((await play(true, null, null, { very_rare: 1 }))(S0 + 3250))[0];
+    ok('SC-41', !!late && late.up === 0 && late.alpha === 1, 'a seal lifts away as soon as a bone: ' + JSON.stringify(late));
+    const found = (pieces) => { const cs = { read: (k) => (k === 'pieces' ? { pieces } : undefined) }; return M.PS.findsIn(cs, ['a', 'b']); }, row = (session, rarity, unopened) => ({ session, rarity, unopened });
+    ok('SC-41', JSON.stringify(found([row('a', 'very_rare', true), row('b', 'rare', false), row('c', 'very_rare', true), row('a', 'junk', true)])) === '{"very_rare":1,"rare":1}' && found([]) === null, 'the finds counted are not this party\'s own hunts\', opened and sealed');
   }
   return fails;
 }
@@ -1377,8 +1410,8 @@ const MUTANTS = [
   ['a hit tints the sprite again (SC-15)', 'src/world/core/compose.js', 'if (u.recoil) { ', 'if (u.recoil) { d.grey = 0.7; '],
   ['a recoil shakes the name and the bar too (SC-15)', 'src/world/core/compose.js', 'const d = place(u.id, u.x, u.y, {', 'const d = place(u.id, u.x + (u.recoil ? u.recoil[0] / 32 : 0), u.y, {'],
   ['a corpse stands among the living', 'src/world/core/compose.js', "bias: u.under ? -UNDER : 0,", 'bias: 0,'],
-  ['the bleed badge ignores the toggle', 'src/hunt-view/scene.js', "(hero || read.shown('bleed_badge', isBoss(u)))", '(true)'],
-  ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u))) return;\n', ''],
+  ['the bleed badge ignores the toggle', 'src/hunt-view/scene.js', "(hero ? read.mine(u) : read.shown('bleed_badge', isBoss(u)))", '(true)'],
+  ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u), u, by)) return;\n', ''],
   ['a gone unit is kept for ever', 'src/hunt-view/timeline.js', 'if (!listed.has(u) && a[a.length - 1].atMs < pose.at_ms - cfg.forgetMs) steps.delete(u);', ''],
   ['bars from the events, not the snapshot', 'src/hunt-view/scene.js', 'const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;', 'const hp = 1;'],
   ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
@@ -1399,7 +1432,7 @@ const MUTANTS = [
   ['the level-up ignores its toggle', 'src/hunt-view/scene.js', "!read.shown('level', false)", 'false'],
   ['a miss floats its word again (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': addFloat(ev.t, 'miss', 'miss', 'miss', start); glance(ev, start); break;"],
   ['a miss draws nothing (SC-14)', 'src/hunt-view/scene.js', "      case 'miss': glance(ev, start); break;", "      case 'miss': break;"],
-  ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t))) return;\n", ''],
+  ['the spark ignores its toggle (SC-14)', 'src/hunt-view/scene.js', "    if (!read.shown('miss', isBoss(ev.t), ev.t, ev.u)) return;\n", ''],
   ['a full box sparks on every blow (SC-14)', 'src/hunt-view/scene.js', '    if (last !== undefined && Math.abs(start - last) < GLANCE_FX.gapMs) return;\n', ''],
   ['every spark lands on one pixel (SC-14)', 'src/hunt-view/scene.js', '{ follow: ev.t, ox: (dx / d) * GLANCE_FX.reach, oy: (dy / d) * GLANCE_FX.reach }', '{ follow: ev.t }'],
   ['the offset is dropped when the frame reads it (SC-14)', 'src/hunt-view/scene-fx.js', 'x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age', 'x: p.x, y: p.y, age'],
@@ -1422,16 +1455,29 @@ const MUTANTS = [
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the halos ignore the map\'s lights (SC-31)', 'src/world/core/hunt-atmos.js', 'lights.filter((l) => r.flicker.tints.includes(l.tint))', 'lights.slice(0, 1)'],
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
-  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by);', 'const age = now - e.start, alpha = 1;'],
+  ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);', 'const age = now - e.start, alpha = 1;'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
   ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) fx.push(', 'if (spot && 0) fx.push('],
   ['an item falls from any body (SC-39)', 'src/hunt-view/loot-fall.js', 'carries(kind, w.item) ||', 'true ||'],
   ['a hunt coming back keeps its wait (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt || !watched) waiting', 'if (id !== hunt) waiting'],
+  ['coins fall on a climb (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt) pays = pay; else', 'if (id !== hunt) pays = true; else'],
+  ['the scene never asks what a mode pays (SC-39)', 'src/hunt-view/scene-read.js', 'pays: !h || sessionModeOfHunt(h.huntId).coin,', 'pays: true,'],
   ['coins fall from kills that paid none (SC-39)', 'src/hunt-view/loot-fall.js', 'pays = coins > gold', 'pays = true'],
   ['no coins fall (SC-39)', 'src/hunt-view/scene.js', '...lootFall.coins(kindOf(ev.t)), ', ''],
   ['three bones fall as one (SC-39)', 'src/hunt-view/loot-fall.js', 'Math.min(LOOT_FALL.each, n - (counts[item] || 0))', 'Math.min(1, n - (counts[item] || 0))'],
   ['a save\'s loot falls from the first bodies (SC-39)', 'src/hunt-view/loot-fall.js', 'waiting.length / bodies :', 'LOOT_FALL.most :'],
   ['only the viewed hero\'s share falls (SC-39)', 'src/session/hunt-sections.js', '[a.party, a.hero].find', '[a.hero].find'],
+  ['no seal falls (SC-41)', 'src/hunt-view/scene.js', '...lootFall.seal(), ', ''],
+  ['the scene never hears of the finds (SC-41)', 'src/hunt-view/scene.js', 'lootFall.found(read.huntFromMs, read.seals, watched);', ''],
+  ['a seal found off the screen falls on the way back (SC-41)', 'src/hunt-view/loot-fall.js', 'if (id !== sealHunt || !watched) seals = [];', 'if (id !== sealHunt) seals = [];'],
+  ['the best seal waits its turn (SC-41)', 'src/data/hunt-vfx.js', "order: Object.freeze(['signature', 'very_rare', 'rare']),\n  tone", "order: Object.freeze(['rare', 'very_rare', 'signature']),\n  tone"],
+  ['the seal lies under the gold (SC-41)', 'src/world/core/compose.js', "Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))", '0'],
+  ['the seal falls at the bag picture\'s size (SC-41)', 'src/data/hunt-vfx.js', "art: 'assets/ui/iron/report/seal-'", "art: 'assets/ui/iron/report/bag-'"],
+  ['every seal stands in light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: SEAL_FALL.beam.includes(sealOf(drop))', 'beam: !!sealOf(drop)'],
+  ['Valuables hides a seal (SC-41)', 'src/hunt-view/ground-loot.js', '  if (sealOf(id)) return true;', '  if (sealOf(id)) return false;'],
+  ['the canvas drops the light (SC-41)', 'src/world/core/compose.js', 'beam: e.beam || 0', 'beam: 0'],
+  ['a seal lies no longer than a bone (SC-41)', 'src/hunt-view/scene-fx.js', 'fallPose(age, e.lies)', 'fallPose(age)'],
+  ['another hunt\'s find falls here (SC-41)', 'src/session/piece-sections.js', ' && sids.includes(r.session)', ''],
   ['an item hangs in the air (SC-39)', 'src/hunt-view/loot-fall.js', 'left * risePx', 'risePx'],
   ['the canvas is never given the items (SC-39)', 'src/world/core/compose.js', 'if (e.drop) { drops.push(', 'if (e.drop) { [].push('],
   ['a slider pick is not kept in the residue (SC-17)', 'src/session/residue.js', "  fxSelf: valuePick(FX_ALPHA_ROW.self),", "  fxSelfX: valuePick(FX_ALPHA_ROW.self),"],

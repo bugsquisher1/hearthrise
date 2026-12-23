@@ -3,6 +3,10 @@
 
 import { spin } from './combat-juice.js';
 import { fallPose } from './loot-fall.js';
+import { HIT_FX, LOOT_FX } from '../data/hunt-vfx.js';
+
+/* The bright ones: a find, a crit, a boss's blow. With Flashing Effects off (`soft`) each fades in over the first half of its play. */
+const BRIGHT = new Set([LOOT_FX.fx, HIT_FX.crit, HIT_FX.boss]);
 
 /** How long a one-shot effect plays (its frames at its fps, the world's sprite book); a loop shows for its row's lifeMs. */
 export function fxLifeOf(book, id, lifeMs) {
@@ -27,15 +31,15 @@ function placeOfFx(e, drawn, tl, now) {
  * The effects to draw at `now`, after `first` (the shield): each live one past its start at its owner's opacity (`alphaOf(by)`, fx-prefs.js;
  * none at 0), as a chip spray while it shows, a bolt along its flight turned to its heading, or a sprite where it stands (placeOfFx).
  * Two shapes, as the backend draws them apart.
- * @param {any[]} fx  @param {number} now  @param {{ first: any[], drawn: Map<number, any>, tl: any, alphaOf: (by: any) => number }} o
+ * @param {any[]} fx  @param {number} now  @param {{ first: any[], drawn: Map<number, any>, tl: any, alphaOf: (by: any) => number, soft?: boolean }} o
  */
 export function effectsAt(fx, now, o) {
   const out = o.first.slice();
   for (const e of fx) {
     if (now < e.start) continue;
-    const age = now - e.start, alpha = o.alphaOf(e.by);
+    const age = now - e.start, alpha = o.alphaOf(e.by) * (o.soft && BRIGHT.has(e.id) ? Math.min(0.75, (2 * age) / Math.max(1, e.life)) : 1);
     if (alpha <= 0) continue;
-    if (e.drop) { out.push({ drop: e.drop, rare: e.rare, x: e.x, y: e.y, ...fallPose(age) }); continue; }   // an item falling from a body (loot-fall.js)
+    if (e.drop) { out.push({ drop: e.drop, rare: e.rare, beam: e.beam ? age : 0, x: e.x, y: e.y, ...fallPose(age, e.lies) }); continue; }   // an item falling from a body (loot-fall.js)
     if (e.chip) { const p = age < e.show && placeOfFx(e, o.drawn, o.tl, now); if (p) out.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
     if (e.tx !== undefined) {
       const k = Math.min(1, age / e.life);

@@ -30,6 +30,8 @@
 // mutant-anchors: src/shell/windows/character/iron.js src/shell/windows/character/iron-rename.js src/shell/windows/character/iron-overview.js src/shell/windows/character/iron-facts.js src/shell/windows/character/iron-faction.js src/shell/windows/character/iron-outfit.js src/shell/windows/character/iron-titles.js src/shell/windows/character/titles.js src/shell/windows/character/index.js src/styles/iron-character.css
 // ════════════════════════════════════════════════════════════════════════
 import { charXpForLevel, skillXpForLevel } from '../src/core/xp.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { isMet } from '../src/shell/monster-facts.js';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
 const W = '[data-hs-win="character"] ';
@@ -101,6 +103,7 @@ const STALLS = (w) => {
     cards: [...box.querySelectorAll('.ic-stall')].map((b) => { const c = b.querySelector('canvas'); return b.dataset.mount + (c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) ? '' : ' blank'); }).join() };
 };
 const TABS = { sheet: /Combat Skills/i, stats: /Hunting Records/i, outfit: /Dyes/i, titles: /Wolfslayer/i, faction: /Last Ember/i, deaths: /Rat King/i };
+const LONG_TITLE = 'the Resurrection Woman Slayer';   // the longest there is (src/data/slayer-titles.js)
 const SCREENS = [['1366-town', 1366, 768, true], ['1366-hunt', 1366, 768, false], ['1920-town', 1920, 1080, true], ['1920-hunt', 1920, 1080, false]].filter(([n]) => !process.env.CI_ONE || n === process.env.CI_ONE);
 
 /* the window as a player sees it: the tab's words, and what stands out of its box */
@@ -111,7 +114,7 @@ const LOOK = (w) => {
   const inside = (e) => { const b = e.getBoundingClientRect(); return b.height > 8 && b.top >= f.top && b.bottom <= f.bottom && b.left >= f.left && b.right <= f.right; };
   return { panes: pane.map((x) => x.dataset.pane).join(), says: p.innerText, form: root.dataset.form, tall: p.clientHeight, scrolls: p.scrollHeight - p.clientHeight, wide: Math.max(p.scrollWidth - p.clientWidth, root.scrollWidth - root.clientWidth),
     kept: inside(root.querySelector('.ic-top')) && inside(root.querySelector('.ic-foot')), high: Math.round(f.height), over: p.getBoundingClientRect().bottom > root.querySelector('.ic-foot').getBoundingClientRect().top + 1, overBar: !!bar && f.bottom > bar.getBoundingClientRect().top + 1,
-    cut: [...p.querySelectorAll('.ik-row > *, .ic-name')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
+    cut: [...p.querySelectorAll('.ik-row > *, .ic-name, .ic-title')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent) };
 };
 /* the fact rows of the tab that shows: { label: value } */
 const FACTS = (w) => Object.fromEntries([...document.querySelectorAll(w + '.ic-pane:not([hidden]) .ik-row')].map((r) => [r.firstElementChild.textContent, r.lastElementChild.textContent]));
@@ -124,7 +127,7 @@ async function checks(overrides, shots, opts) {
     const start = (o) => open(Object.assign({ viewport: { width: 1366, height: 768 }, before: iron, residue: COACH }, o));
     /* two pages at a time: four starve a four-core runner, and a starved press reads as a broken one */
     if (runs('CI-1')) for (const half of [SCREENS.slice(0, 2), SCREENS.slice(2)]) await Promise.all(half.map(async ([at, width, height, town]) => {
-      const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: hero(town), shippedFonts: true });
+      const { ctx, page, errors, s, up } = await start({ viewport: { width, height }, mutateEnv: (e) => { hero(town)(e); e.titles.rows[0].words = LONG_TITLE; }, shippedFonts: true });
       const tall = new Set();
       s.answer = { hr_hero_colors_view: () => ({ ok: true, price: PRICE }) };
       if (!up || !(await opened(page))) fails.push('CI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
@@ -158,8 +161,10 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await start({ mutateEnv: hero(true) });
       if (!up || !(await opened(page))) fails.push('CI-2 CONTROL: the window did not open');
       else {
-        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '60', Role: 'Melee', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        const want = { Health: '4,310', Mana: '1,240', Stamina: '9h', 'Item Level': '44', Role: 'Melee', Damage: '1–214', 'Hit Chance': '86.4%', 'Critical Chance': '7.5%', Defense: '402', 'Physical Protection': '7.1%', 'Elemental Protection': '4.4%', 'Level XP Bonus': '+25%', 'Skill XP Bonus': '+11%', 'Highest XP/h': '184,200', 'Highest Profit/h': '24,900 gp', Bestiary: '41 / 107' };
+        await wait(page, (q) => [...document.querySelectorAll(q + '.ic-over .ik-row')].some((r) => /Bestiary\s*\d/.test(r.textContent)), W);   // blank until the log's answer is in, or the lack of one
         const got = await page.evaluate(FACTS, W), bad = Object.keys(want).filter((k) => got[k] !== want[k]);
+        /* no log of kills on this server: the sheet's own pair. With one, the Book's count (town review T71: 4/104 here, 3/99 there) */
         if (bad.length) fails.push('CI-2 the Overview reads ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, got[k]]))) + ', the server says ' + JSON.stringify(Object.fromEntries(bad.map((k) => [k, want[k]]))));
         const skills = await page.$$eval(W + '.ic-skill', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim() + ' ' + Math.round(parseFloat(e.querySelector('.ik-bar > i').style.width))).join());
         if (skills !== 'Melee 66 40,Ranged 9 40,Magic 12 40,Defense 61 40') fails.push('CI-2 the combat skills read ' + skills);
@@ -172,6 +177,14 @@ async function checks(overrides, shots, opts) {
         if (/Absorb|Dodge|Ward\b|Lifetime|undefined|NaN|null/i.test(said)) fails.push('CI-2 the Statistics tab says ' + said.replace(/\s+/g, ' '));
       }
       await ctx.close();
+      const k = await start({ mutateEnv: hero(true) });
+      k.s.answer = Object.assign({}, k.s.answer, { hr_hunt_log: () => ({ ok: true, kills: { 0: { gray_wolf: 9, carrion_crow: 1, chief_coppercap_called: 4, walking_vine: 0 }, 1: { glade_poacher: 5 } }, found: {} }) });
+      if (!k.up || !(await opened(k.page))) fails.push('CI-2 CONTROL: the window with a log of kills did not open');
+      else {
+        const met = Object.keys(MONSTERS).filter(isMet).length, of = await wait(k.page, ([w, n]) => [...document.querySelectorAll(w + '.ic-over .ik-row')].some((r) => r.textContent.includes(n)), [W, '2 / ' + met]);
+        if (!of) fails.push('CI-2 the Bestiary row reads ' + (await k.page.evaluate(FACTS, W)).Bestiary + ', the Book counts 2 / ' + met);
+      }
+      await k.ctx.close();
       /* the engine's sheet not read yet: its rows wait, and nothing stands in for them */
       const b = await start({ mutateEnv: hero(true, { character_sheet: { fresh: false }, stamina: null, hunt_bests: null, progress: [] }) });
       if (!b.up || !(await openWin(b.page, 'c', 'character')) || !(await wait(b.page, (w) => !!document.querySelector(w + '.ic-over .ik-row'), W))) fails.push('CI-2 CONTROL: the window with no sheet did not open');
@@ -397,12 +410,14 @@ async function checks(overrides, shots, opts) {
 const DIR = 'src/shell/windows/character/';
 const MUTANTS = [
   ['CI-1 a small screen keeps the full form', DIR + 'iron.js', "const short = (needs[key] || 0) > root.offsetHeight + 1;", 'const short = false;'],
+  ['CI-1 a long title is cut', 'src/styles/iron-character.css', '.ic-title { text-wrap: balance; }', '.ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'],
   ['CI-1 a tab with no room pushes the foot out', 'src/styles/iron-character.css', '.ic-pane { flex: 1; min-height: 0; overflow: hidden auto;', '.ic-pane { flex: none; overflow: visible;'],
   ['CI-1 the window follows each tab\'s own height', 'src/styles/iron-character.css', 'flex: 0 1 auto; height: calc(262 * var(--m-ap)); }', 'flex: 0 1 auto; }'],
   ['CI-1 XP loses its label at a high Level', 'src/styles/iron-character.css', '.ic-under > .ik-row { flex-wrap: wrap; ', '.ic-under > .ik-row { '],
   ['CI-1 a tab paints another tab\'s columns', DIR + 'iron.js', "else patch(pane, ctx, sc, book);", 'else patch(root, ctx, sc, book);'],
   ['CI-2 the event is added to Skill XP', DIR + 'iron-facts.js', "kind: 'level', name: row.words.name", "kind: 'skill', name: row.words.name"],
   ['CI-2 an unread sheet stands in for the engine', DIR + 'iron-overview.js', "stamina: () => (!st ? ''", "stamina: () => (!st ? IK.row(t('sheet.stamina'), '0h')"],
+  ['CI-2 the Bestiary counts what the Book has no page for', 'src/shell/windows/hunt-log.js', 'MET = MET || Object.keys(MONSTERS).filter(isMet);', 'MET = MET || Object.keys(MONSTERS);'],
   ['CI-3 the cards never open', DIR + 'iron.js', "if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }", "if (ev.type === 'mouseover' || ev.type === 'mouseout') return false;"],
   ['CI-3 a face shows no hero', DIR + 'iron.js', "ctx.goTo(slot, 'character');", ''],
   ['CI-4 the titles held stand where the server sent them', DIR + 'iron-titles.js', '.slice().sort((a, b) => Number(b.held) - Number(a.held))', ''],

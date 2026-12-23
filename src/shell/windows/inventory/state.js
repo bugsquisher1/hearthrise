@@ -39,6 +39,7 @@ import { uiIron } from '../../../render/ui-skin.js';
 import { groupOf, inGroup } from './iron-kinds.js';
 import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
+import { storeDoor } from '../../open-chest.js';
 
 const SCRATCH = new WeakMap();
 const CAT_IDS = new Set(BAG_CATS.map(([id]) => id));
@@ -50,7 +51,7 @@ export function scratchOf(cs) {
   if (!s) {
     s = holdAsks('inventory', { tab: 'bag', query: '', sel: new Set(), cursor: null, anchor: null, base: null, menu: null, menuOwner: null, confirm: null, planCopy: null, slot: null,
       /* the Item Details window (?ui=iron, item-acts.js): the Rare or the worn slot it is open on, its question, the whole table shown, what it opens on next */
-      piece: null, worn: null, ask: null, wide: false, itNext: null,
+      piece: null, worn: null, ask: null, wide: false, itNext: null, look: null, atStore: null,
       pending: false, wearing: null, msg: '', msgAt: null, shownNew: new Set(), press: null, pressed: false, touch: false,
       /* the Trait piece whose Sell has said its price once (doll.js patchPieceFits): the next press sells it; and the piece and hero whose
          Give has asked once (piece-give.js giveKey): the next press gives it; and the piece whose Break down has named its parts */
@@ -58,7 +59,9 @@ export function scratchOf(cs) {
       /* Carry over's page (carry.js): the piece it is open on, the base picked, the piece once carried, where the hand goes after a repaint */
       carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null,
       /* Upgrade Bag's question beside Storage (store-row.js) */
-      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null, ask: null, piece: null, worn: null });
+      bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null, ask: null },
+      /* what Item Details is open on: no question, so it stands as long as the Inventory does (review H113: a Rare shut itself after 30 seconds) */
+      { piece: null, worn: null });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -111,6 +114,8 @@ export function stateOf(ctx) {
     /* What "Select outgrown" selects (bag-model.js outgrownIds, Rares in): read off the server's bag, worn set and rules; never a locked stack. */
     outgrown: outgrownIds(list, eq, rules, { wanted }).filter((id) => !(rules && rules.locked.has(id))),
     /* the window manager, for a press that is a link (Cook: the job's row in the Work window, bury.js) */
+    /* the Storage window open beside it in town (?ui=iron, ../../open-chest.js): a press on the bag puts the item in (store-side.js) */
+    door: group ? storeDoor() : null,
     wm: ctx.wm || null, refresh: typeof ctx.refresh === 'function' ? ctx.refresh : null };
 }
 
@@ -131,7 +136,7 @@ export function eatBlock(cs, id) {
   return Number.isFinite(v.hp) && Number.isFinite(v.hpMax) && v.hpMax > 0 && v.hp >= v.hpMax ? REFUSAL_WORDS.already_full : '';
 }
 
-/** Equip's word for `id` in `slot`: Sure? while its ask about the other hand stands (actions.js wear), on the line it was asked on. */
+/** Equip's word for `id` in `slot`: Confirm while its ask about the other hand stands (actions.js wear), on the line it was asked on. */
 export const equipWord = (sc, slot, id) => t(sc && askStands(sc, handsKey(slot, id)) ? 'controls.sure' : 'controls.equip');
 /** The ask a two-handed swap makes: this stack, into this slot. */
 export const handsKey = (slot, id) => 'hands:' + slot + ':' + id;

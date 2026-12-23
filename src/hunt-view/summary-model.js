@@ -34,7 +34,7 @@ import { ITEMS } from '../data/items.js';
 import { MONSTERS } from '../data/monsters.js';
 import { isRareItem } from '../shell/hunt-ground-facts.js';
 import { t } from '../render/player-text.js';
-import { gold as gp } from '../render/format.js';
+import { gold as gp, hoursWords } from '../render/format.js';
 
 export { sanitizeSummaries };
 
@@ -51,9 +51,11 @@ export const END_WORDS = Object.freeze({
   ammo_out: t('summary.end_ammo_out'),
   runes_out: t('summary.end_runes_out'),
   gold_out: t('summary.end_gold_out'),
+  gold_reserve: t('summary.end_gold_reserve'),
   bag_full: t('summary.end_bag_full'),
   rule: t('summary.end_rule'),
   stamina: t('summary.end_stamina'),
+  target_level: t('summary.end_target_level'),
   hours: t('summary.end_hours'),
   boss_time: t('summary.end_boss_time'),
   floor_time: t('summary.end_floor_time'),
@@ -178,8 +180,7 @@ export function reasonWords(s, hero, msLeft, floor) {
     : s.reason === 'fell_back' && s.report && s.report.fell && s.forfeit !== true ? fellWords(s.report.fell)
     : s.reason ? endWords(s.reason, s.forfeit, s.by, hero, s.why, s.hunt) : t('summary.end_plain');
   if (s.reason !== 'stamina' || !Number.isFinite(msLeft)) return why;
-  const m = Math.floor(msLeft / 60000);
-  return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: t('battle.min', { math: (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) }) });
+  return t('summary.stamina_now', { why: why.replace(/\.$/, ''), left: hoursWords(msLeft) });
 }
 
 /* A tally's loot / supplies, whichever shape the server sent: {item: n}, [{item, count}] or {item: {own, store}}. */

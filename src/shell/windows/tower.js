@@ -23,7 +23,7 @@ import { towerOf, keyForLanding, nextKeyLanding } from '../../session/tower-sect
 import { TOWER_FIRST_GOLD } from '../../data/tower.js';
 import { startClimb } from '../../session/tower-intents.js';
 import { wearForStart } from '../../session/carry-on-intents.js';
-import { goingOwn } from '../go-ask.js';
+import { goingOwn, starterOf } from '../go-ask.js';
 import { huntOf, sessionModeOfHunt } from '../../session/hunt-sections.js';
 import { beforeLines, FOOD_WEAK_ID } from '../hunt-go.js';
 import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.js';
@@ -49,6 +49,15 @@ import { chestHtml, patchChest, actChest } from './tower-chest.js';
 import { catacombOf } from '../../session/catacomb-sections.js';
 import { catacombHtml, patchCatacombs, actCatacomb } from './tower-catacombs.js';
 import { afterHtml, patchAfter, actAfter } from './hunt-after-pane.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { bodyLoader } from '../body-loader.js';
+import { lazySheet } from '../lazy-sheet.js';
+import { holdAsks } from '../armed-ask.js';
+
+/* THE NEW INTERFACE'S BODY (?ui=iron: ./tower-iron.js and its sheet), fetched on the window's first open while the switch is on. It paints and takes its
+   own marks; every pick and press it shares with this window is answered here. */
+const IRON = bodyLoader(new URL('./tower-iron.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading',
+  lazySheet(new URL('../../styles/iron-tower.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-tower'));
 
 /* The tabs, in order, each with its label row. Catacombs (./tower-catacombs.js) shows only while the server sends the `catacomb` section
    (the unmarked_catacombs switch, 2027-05-08-catacombs.sql). */
@@ -67,8 +76,8 @@ const SCRATCH = new WeakMap();
 export const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
   if (!s) {
-    s = { tab: 'climb', story: false, landing: null, scrolled: false, key: null, fam: null, pending: false, msg: '', result: null, stale: false,
-      wing: null, doors: {}, catScrolled: false, closeOnHunt: false, folded: {} };
+    s = holdAsks('tower', { tab: 'climb', story: false, landing: null, scrolled: false, key: null, fam: null, pending: false, msg: '', result: null, stale: false,
+      wing: null, doors: {}, catScrolled: false, closeOnHunt: false, folded: {}, leaveAsk: false }, { leaveAsk: false });
     SCRATCH.set(cs, s);
   }
   return s;
@@ -90,7 +99,7 @@ export function enterBlock(cs, tw, landing, peers) {
   if (job) return job;
   /* a party climbs together on its leader's press (hr_tower_start: every seat or none, from its lowest seat's checkpoints) */
   const party = partyMembershipOf(cs);
-  if (party && !party.isLeader) return t('tower.off_leader');
+  if (party && !starterOf(cs, peers)) return t('tower.off_leader');
   /* THE DOOR'S LEVEL (2027-05-05-entry-gates.sql, Tyler 2026-11-18): the server's gate, this hero's and every seat's (`ok`). Enter waits for
      it: a gate not read yet is locked, never guessed open */
   const gate = towerGateOf(cs);
@@ -104,7 +113,7 @@ export function enterBlock(cs, tw, landing, peers) {
 /** The heroes the tower shows: you (on the floor you climb now, else your best), your party's other seats where the server stands them (on
     the climb's floor while they climb it with you, else at their bests), and the field's rivals when the server sends a field. Every floor
     the section's. Pure over the sections. */
-function climbHeroes(cs, tw) {
+export function climbHeroes(cs, tw) {
   const party = partyMembershipOf(cs);
   const roleOf = (seat) => { const s = party ? party.seats.find((x) => x.seat === seat) : null; return s ? s.role : null; };
   const you = { who: 'you', name: nameOf(cs) || t('away.your_hero'), floor: tw.run && tw.run.floor !== null ? tw.run.floor : tw.bestFloor, sprite: heroSprite(cs), dye: heroDye(cs) };
@@ -133,6 +142,7 @@ export function patchFoldedAfter(pane, sc, hunting) {
 /** The skeleton (built once per opening). */
 export function renderTower(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.msg = ''; sc.result = null; sc.story = false; sc.scrolled = false; sc.catScrolled = false; sc.stale = true; sc.closeOnHunt = false; sc.folded = {}; }
+  if (ctx && uiIron(ctx.doc)) return '<div class="bt"></div>';
   return '<div class="tt-tower">'
     + '<div class="tt-top"><div class="hw-tabs" role="tablist">'
     + TABS.map((id, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"'
@@ -282,7 +292,7 @@ function patchClimb(root, cs, tw, sc, peers) {
 
 renderTower.patch = function patchTower(body, ctx) {
   const cs = ctx.character;
-  const root = body.querySelector('.tt-tower');
+  const root = body.querySelector('.tt-tower, .bt');
   if (!cs || !root) return;
   const tw = towerOf(cs);
   /* the switch went off (or the section is not the server's shape): the window has nothing true to say */
@@ -302,11 +312,16 @@ renderTower.patch = function patchTower(body, ctx) {
   /* THE CATACOMBS TAB only while the server sends its section: switched off, the tab is gone and the window shows the Climb */
   const cat = catacombOf(cs);
   if (!offered(cs, sc.tab)) sc.tab = 'climb';
-  prop(root.querySelector('.hw-tab[data-tab="catacomb"]'), 'hidden', !cat);
   /* THE BOARD MOVES WITHOUT THIS HERO: another player's climb changes its rank and rivals, which only its own envelope states (QA gate
      2026-11-17: "Rank #2" stood until a reload). One re-read each opening, in town (a climb's own re-reads keep it fresh while it runs);
      the account's other heroes re-read when one of its climbs ends (src/session/account-session.js). */
   if (sc.stale) { sc.stale = false; if (!hunting && typeof cs.load === 'function') cs.load(); }
+  if (root.classList.contains('bt')) {
+    if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('tower')); return; }
+    IRON.body.patchIron(root, ctx, tw, sc);
+    return;
+  }
+  prop(root.querySelector('.hw-tab[data-tab="catacomb"]'), 'hidden', !cat);
   for (const b of root.querySelectorAll('.hw-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === sc.tab));
   for (const p of root.querySelectorAll('.tt-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
   /* the Story is the Tower's (Tyler's, locked): the Catacombs tab draws none (its story is the designer's draft for Tyler) */
@@ -333,6 +348,7 @@ renderTower.patch = function patchTower(body, ctx) {
    title (The Burning Tower). Read from the tab the window shows, only while the server offers it. */
 renderTower.title = function titleTower(ctx) {
   const cs = ctx && ctx.character;
+  if (cs && uiIron(ctx.doc)) return null;   // its tabs name the place; the band keeps the window's own
   return cs && scratchOf(cs).tab === 'catacomb' && offered(cs, 'catacomb') ? t('catacomb.title') : null;
 };
 
@@ -351,6 +367,10 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   const repaint = () => ctx.refresh('tower');
   const tw = towerOf(cs);
   if (!tw) return false;
+  if (uiIron(ctx.doc)) {
+    const root = body.querySelector('.bt'), r = root && IRON.body ? IRON.body.actIron(ctx, root, sc, action, ev, el, repaint) : false;
+    if (r !== null) return r;
+  } else if (ev.type !== 'click' && ev.type !== 'change') return false;
   if (action === 'floor') { if (ev.type === 'change') { pick(sc, tw, el.value); repaint(); } return true; }
   if (actCatacomb(ctx, cs, sc, action, ev, el, repaint)) return true;
   /* When the hunt ends: the one select at both doors (its change); ONE hr_hunt_after_set, and the answer's section repaints it */
@@ -370,10 +390,14 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   if (action === 'tower-enter') {
     const landing = landingPicked(sc, tw);
     if (enterBlock(cs, tw, landing, ctx.peers())) { repaint(); return true; }
+    const by = starterOf(cs, ctx.peers());
     /* the door's "Wear upgrades" line is kept: the climbing own heroes are dressed first (carry-on-intents.js wearForStart) */
-    runIntent(sc, repaint, () => wearForStart(ctx.account, cs, goingOwn(ctx.peers(), cs, partyMembershipOf(cs), false)).then(() => startClimb(ctx.account, cs, landing)), t('tower.busy_start'),
+    runIntent(sc, repaint, () => wearForStart(ctx.account, by, goingOwn(ctx.peers(), by, partyMembershipOf(by), false)).then(() => startClimb(ctx.account, by, landing)), t('tower.busy_start'),
       () => t('tower.started', { name: nameOf(cs) || t('away.your_hero') }), cs).then((r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } });
     return true;
   }
   return false;
 };
+
+/* the new interface's marks say what they are under the mouse */
+renderTower.events = Object.freeze(['mouseover', 'mouseout']);

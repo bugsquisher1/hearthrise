@@ -7,6 +7,7 @@
 // alert is a keyed row, patched in place.
 //   Open the bag / Buy supplies  show that character and open the window
 //   See the hunt                 show that character; its hunt over, that hunt's summary
+//   Hunt Report                  a sealed Rare: the report, on its Seal (rare-square.js)
 //   Rejoin party                 a fallen hero's way back (../fallen.js rejoinAndSay), the same way
 //   Start again                  that character's restart INTENT; the button
 //                                is off until the server answered, and the
@@ -49,12 +50,18 @@ import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
 import { homeThenJoin } from '../../session/party-home.js';
-import { splitOf, inviteAll, groupedWords, closeSplit, inviting } from '../own-party.js';
+import { splitOf, inviteAll, groupedLine, closeSplit, inviting } from '../own-party.js';
 import { joinedWords } from '../../data/party-words.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
+import { itemIconHtml } from './bits.js';
+import { standingOf } from '../item-standing.js';
+import { isBigFind } from '../piece-words.js';
+import { rowNeed } from '../gear-gate.js';
+import { rareSquareWish } from '../rare-square.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
 import { gold } from '../../render/format.js';
 
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
@@ -68,6 +75,9 @@ const SHARE_WORDS = Object.freeze({
   copied: t('widgets.card_copied'), shared: t('widgets.card_shared'), saved: t('widgets.card_saved_to_downloads'),
   cancelled: '', card_failed: t('widgets.card_failed'),
 });
+
+/** A line whose Trait ranks stay with their names: a Trait's name and a lone "I" under it read as two things (hunting review 2026-12-23, H124). Pure. */
+export const rankKept = (s) => String(s).replace(/ (?=(?:I{1,3}|IV|VI{0,3}|IX)(?:$|[ .,)]))/g, '\u00a0');
 
 /* START AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, go-ask.js): the ask stands on its own line of this widget, so another line, a closed one or a new
    shell (another hero on screen) holds none. The server restarts the hero alone, on the ground of the hunt that ended. */
@@ -124,7 +134,7 @@ export function shownAlerts(ctx) {
 
 /** The skeleton (built once). */
 export function renderAlerts() {
-  return '<section class="hw-alerts is-empty" aria-label="' + t('widgets.alerts') + '"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
+  return '<section class="hw-alerts ik is-empty" aria-label="' + t('widgets.alerts') + '"><ol class="hw-alert-list" aria-live="polite"></ol><p class="hw-alerts-more"></p></section>';
 }
 
 /* Start again on a hero that sits in a party has no restart to send, and a hero home has no hunt to see ("X died", "Party came home", a low
@@ -178,14 +188,21 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     key: (a) => a.key,
     build: (a) => {
       const li = alertRow(ctx);
-      li.querySelector('.hw-alert-glyph').innerHTML = glyphSvg(ctx.glyphs, a.glyph);
+      /* a Trait piece's line wears its standing's color, and a big find (piece-words.js isBigFind) the piece itself in its frame, or its Seal */
+      const std = a.piece ? standingOf(a.piece) : null, big = !!a.find && isBigFind(a.piece);
+      li.querySelector('.hw-alert-glyph').innerHTML = !big && std && a.piece.unopened && ctx.iron() ? '<i class="hw-find-wax"></i>' : !big ? glyphSvg(ctx.glyphs, a.glyph) : a.piece.unopened ? '<i class="hw-find-seal"></i>' : itemIconHtml(ctx.glyphs, a.piece);
       li.setAttribute('data-kind', a.kind);
+      if (std) li.setAttribute('data-std', std);
+      cls(li, 'is-big', big);
+      if (a.find) li.querySelector('.hw-alert-text').innerHTML = '<small class="hw-find-lead"></small> <b class="hw-find-name"></b> <span class="hw-find-traits"></span> <span class="hw-find-note"></span>';
       for (const b of li.querySelectorAll('button, input')) b.setAttribute('data-alert', a.key);
       return li;
     },
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
-      text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
+      const line = li.querySelector('.hw-alert-text');
+      if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || rowNeed(ctx.peers().find((p) => p.slot === a.slot), a.piece.base)); }
+      else text(line, uiIron(ctx.doc) ? rankKept(withNote(a.text, msg)) : withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);
       prop(go, 'hidden', hidden);
@@ -239,8 +256,8 @@ async function group(ctx, el, a) {
   renderAlerts.patch(el, ctx);
   const r = await inviteAll(ctx.account);
   ctx.alerts.dismiss(key);
-  const said = [r.ok ? '' : refusalText(r, s.lead), groupedWords(r.c, r)].filter(Boolean).join(' ');
-  if (said) ctx.alerts.say(s.lead, { id: 'grouped:' + Date.now(), kind: 'party', session: null, transient: true, text: said });
+  const line = groupedLine(r.c, r, r.ok ? '' : refusalText(r, s.lead), uiIron(ctx.doc));
+  if (line) ctx.alerts.say(s.lead, line);
   renderAlerts.patch(el, ctx);
 }
 
@@ -317,6 +334,8 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     close();
     /* a private message opens on its own conversation */
     if (a.tab && ctx.account && ctx.account.social) ctx.account.social.want(a.tab);
+    /* a sealed Rare: the Hunt Report opens on a Seal of its rarity */
+    if (a.action === 'seal') rareSquareWish(ctx.account, a.piece.rarity);
     /* a title earned: the Character window on its Titles tab for the hero on screen, else that hero and its Character window */
     if (a.action === 'titles' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('character', 'titles'); return; }
     /* a Slayer title to claim (./iron-slayer.js): its creature's page, for the hero on screen; another hero's Book opens on it by itself */

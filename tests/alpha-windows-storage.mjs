@@ -220,7 +220,7 @@ async function checks(overrides, shots, opts) {
           await page.click(STACK, { button: 'right', force: true });
           await page.waitForTimeout(150);
           const asked = await lineNow(page);
-          if (!/back to town/i.test(asked.text) || !asked.inView) fails.push('AW-65 a right-click with the hero out hunting does not say why in view: ' + JSON.stringify(asked));
+          if (!/can only be used in town/i.test(asked.text) || !asked.inView) fails.push('AW-65 a right-click with the hero out hunting does not say why in view: ' + JSON.stringify(asked));
           /* Home: the line no longer holds. */
           const away = clone(s.env);
           for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete s.env[k];
@@ -237,7 +237,7 @@ async function checks(overrides, shots, opts) {
           await page.click(STACK, { force: true });
           await page.waitForTimeout(150);
           const said = await lineNow(page);
-          if (!/back to town/i.test(said.text) || !said.inView) fails.push('AW-65 a press with the hero out hunting does not say why in view: ' + JSON.stringify(said));
+          if (!/can only be used in town/i.test(said.text) || !said.inView) fails.push('AW-65 a press with the hero out hunting does not say why in view: ' + JSON.stringify(said));
           if (sent(s, 'hr_bank_move').length) fails.push('AW-65 a hero out hunting sent a move');
         }
         if (errors.length) fails.push('AW-65 console errors (hunting): ' + errors.slice(0, 2).join(' | '));
@@ -449,7 +449,7 @@ async function checks(overrides, shots, opts) {
         const now = [await side(page, 'bank'), await side(page, 'bag')].join(' / '), said = await page.$eval(STO + '.hh-intent-msg', (m) => m.textContent);
         const boots = 'Rare Leather Boots · Ram\'s Head I', helm = 'Rare Iron Helm · Ram\'s Head I, Requires Level 10';
         const want = scene === 'town' ? [helm + ': withdraw; ' + boots + ': withdraw / ', helm + ': withdraw / ' + boots + ': deposit', 'Withdrew Leather Boots', 'in helm, out boots']
-          : [boots + ': withdraw (off) / ' + helm + ': deposit (off)', boots + ': withdraw (off) / ' + helm + ': deposit (off)', 'Come back to town to use Storage.', ''];
+          : [boots + ': withdraw (off) / ' + helm + ': deposit (off)', boots + ': withdraw (off) / ' + helm + ': deposit (off)', 'Storage can only be used in town.', ''];
         const got = [was, now, said, asks()];
         if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('AW-18r in the ' + scene + ': ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
         if (errors.length) fails.push('AW-18r console errors: ' + errors.slice(0, 3).join(' | '));

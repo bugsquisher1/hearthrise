@@ -65,6 +65,10 @@ renderWiki.patch = function patchWiki(el, ctx) {
   door.body.renderWiki.patch(el, ctx);
 };
 
+/* the new interface's, fetched behind the town (../renderers.js warmWindows) */
+renderWiki.warm = () => IRON.load();
+renderWiki.owed = IRON.owed;
+
 renderWiki.events = Object.freeze(['input', 'keydown']);
 
 renderWiki.act = function actWiki(ctx, el, action, ev, target) {

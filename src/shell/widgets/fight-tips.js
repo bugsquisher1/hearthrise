@@ -19,6 +19,7 @@ import { attr, cls, style } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { keyLabel } from '../launcher.js';
+import { keyOf } from '../key-map.js';
 import { keylessOn } from '../key-words.js';
 import { GOLD_FLOOR } from '../../data/hunt-sessions.js';
 import { whole } from '../../render/format.js';
@@ -27,7 +28,7 @@ const HOLD_MS = 450;
 const READ_MS = 3000;
 /* A tap's own mouse events arrive just after it: not a hover. */
 const TAP_ECHO_MS = 700;
-const PREP_KEY = keyLabel(SHELL_WINDOWS.find((w) => w.id === 'hunt-prep').key);
+const PREP = SHELL_WINDOWS.find((w) => w.id === 'hunt-prep');
 
 /** "+10% damage dealt, +10% damage taken": a fighting style's numbers (Hunt prep's line too). Pure. */
 export function styleWords(id) {
@@ -42,7 +43,8 @@ export function fightTip(id, val, s) {
   const row = s && s.role ? HUNT_ROLES[s.role] : null, melee = !!row && !!row.melee;
   if (id === 'stance') return { name: (HUNT_STANCES[val] || HUNT_STANCES.balanced).label, line: styleWords(val) };
   if (id === 'setup') return { name: t('bar.tip_setup'), line: t('bar.tip_setup_line') };
-  if (id === 'prep') return { name: t('bar.tip_prep'), line: t('bar.tip_prep_line'), key: PREP_KEY };
+  if (id === 'prep') return { name: t('bar.tip_prep'), line: t('bar.tip_prep_line'), key: keyLabel(keyOf(PREP)) };
+  if (id === 'loadouts') return { name: t('windows.loadouts'), line: t('windows.loadouts_line'), key: keyLabel(keyOf(PREP)) };
   if (id === 'more') return { name: t('bar.tip_more'), line: t('bar.tip_more_line') };
   if (id === 'target') return { name: t('prep.target'), line: t('bar.tip_target_line') };
   /* the fold-out's settings: what each does, here and never as a standing paragraph under it (iron play-test P1-4) */

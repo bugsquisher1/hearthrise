@@ -29,7 +29,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { primaryOf, confirmWords, sellCatIds, huntLoot, eatBlock, sameAsWorn } from './state.js';
-import { LOOT_CHOICES, choicesFor, planBlock, dispatchBlock } from '../../loot-dispatch.js';
+import { lootChoices, choicesFor, planBlock, dispatchBlock } from '../../loot-dispatch.js';
 import { pocketHtml, patchCount, patchNeed } from './pockets.js';
 import { nameWithTraits, traitWords } from '../../piece-words.js';
 import { MOBILE_QUERY } from '../../../render/mobile-query.js';
@@ -51,8 +51,8 @@ import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 
 /* The This hunt row's choices: the three plans, then the pickup filter (loot-dispatch.js). */
-const RULE_OPTIONS = (ironOn() ? '<optgroup label="' + tw('satchel.loot_plan') + '">' : '<optgroup label="Loot plan">') + LOOT_CHOICES.filter((c) => c[2] === 'plan').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('')
-  + '</optgroup><optgroup label="On pickup">' + LOOT_CHOICES.filter((c) => c[2] === 'pickup').map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('') + '</optgroup>';
+const optionsOf = (group) => lootChoices().filter((c) => !group || c[2] === group).map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('');
+const RULE_OPTIONS = ironOn() ? optionsOf('') : '<optgroup label="Loot plan">' + optionsOf('plan') + '</optgroup><optgroup label="On pickup">' + optionsOf('pickup') + '</optgroup>';
 /* The keys actions.js and selection.js read are listed behind the window's ? (src/data/shell-windows.js helpKeys, the bag.key_* rows). */
 
 /** The toolbar across the window (tabs, search, sort, categories). */
@@ -269,7 +269,7 @@ export function patchTools(root, st, ctx) {
   const cur = onBag && sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   const pick = root.querySelector('.hw-pick');
   if (!pick.classList.contains('iv-item')) patchPick(root, pick, st, ctx, cur);   // ?ui=iron: iron-item.js fills it
-  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
+  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { choose: ironOn(), locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
   const line = buryLine(st.cs);
   const bl = root.querySelector('.hw-burying');
   /* ?ui=iron: the hero strip says the job and the Work window stops it; a line over the grid for hours was in the way (Tyler 2026-12-22) */
@@ -324,7 +324,8 @@ export function patchTools(root, st, ctx) {
   const val = st.shop ? bagValue(st.items, st.shop.bids) : null;
   /* under the bag, one short label; the stacks the shop prices nothing are counted on the pointer */
   const valEl = root.querySelector('.hw-value');
-  text(valEl, !st.shop ? t('satchel.loading_shop_prices') : !val ? t('satchel.value') : tw('satchel.worth_is', { gold: gold(val.total) }));
+  if (valEl.matches('.ik-row > *')) text(valEl, val ? gold(val.total) : st.shop ? gold(0) : '–');   // a value beside its label (iron-more.js)
+  else text(valEl, !st.shop ? t('satchel.loading_shop_prices') : !val ? t('satchel.value') : t('satchel.worth_is', { gold: gold(val.total) }));
   attr(valEl, 'title', val && val.unpriced ? t('satchel.worth_at_the_shops_prices_unpriced', { unpriced: val.unpriced }) : null);
 
   /* a sale that moved (a stack sold or spent elsewhere, another bid) is asked again (armed-ask.js) */

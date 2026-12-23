@@ -36,12 +36,12 @@
 // open doll slot and the "new" marks. No key here is a walk key: selling is
 // Delete, so W, A, S and D always reach the World (Tyler 10-18).
 // ════════════════════════════════════════════════════════════════════════
-import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, styleWords, saleMoved } from '../../bag-model.js';
+import { kindOf, equipSlotFor, equipOps, handsDropped, markSeen, namedFuelOf, saleMoved } from '../../bag-model.js';
 import { cacheGroundOf } from '../../../data/ground-caches.js';
 import { assignToBar, barKind, barIndexOf, tidyBarAfterSwap } from '../../bar-assign.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
-import { tw } from './iron-words.js';
+import { tw, ironOn, equipWords } from './iron-words.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { pressSelect, toggleSelect, rangeTo, selectKey, clearSelection, selectedIds, settleSelection, selectOutgrown } from './selection.js';
 import { gold } from '../../../render/format.js';
@@ -56,7 +56,7 @@ import { stateOf, scratchOf, seenOf, confirmFor, sellCatIds, setPref, eatBlock, 
 import { dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
-import { menuHtml, giveTargets } from './menu.js';
+import { menuHtml, MENU, giveTargets } from './menu.js';
 import { bagShows, pageShows, junkIds } from './iron-kinds.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
@@ -84,7 +84,14 @@ export const INVENTORY_EVENTS = Object.freeze(['input', 'keydown', 'contextmenu'
 const LONG_PRESS_MS = 500;
 /* "Link in chat": the item's id goes into the account's chat draft (ctx.account.social, src/social/chat-store.js
    addLink — the name and rarity render from the catalogue) and the chat shows. False when chat is not connected. */
-const linkInChat = (ctx, id) => { const s = ctx.account && ctx.account.social; if (!s || !s.chat.addLink(id)) return false; ctx.show('chat'); return true; };
+const linkInChat = (ctx, id, body, sc) => {
+  const s = ctx.account && ctx.account.social;
+  if (!s || !s.chat.addLink(id)) return false;
+  /* Item Details standing over Chat (item-place.js) makes room for the line just linked */
+  if (body.querySelector('.iv-item.is-lapping')) Object.assign(sc, { piece: null, worn: null, cursor: null, ask: null });
+  ctx.show('chat');
+  return true;
+};
 const chatOpen = (ctx) => ctx.wm.openIds().includes('chat');
 
 /** Commit the "new" marks the player has now seen (the residue write is deferred out of the paint). */
@@ -173,7 +180,7 @@ function wear(st, repaint, slot, id, at) {
     return Promise.resolve({ ok: false, error: 'armed' });
   }
   dropAsk(sc);
-  const said = id ? styleWords(st.eq, ops) : null;
+  const said = id ? equipWords(st.cs, st.eq, ops) : null;
   sc.wearing = { slots: [slot], items: id ? [id] : [] };
   return send(st, repaint, async () => {
     try { return await equipAndTidy(st.cs, ops); } finally { sc.wearing = null; }
@@ -263,7 +270,7 @@ function doSell(st, repaint) {
   st.sc.confirm = null;
   send(st, repaint, () => cs.edgeIntent('vendor_sell_many', { lines }), t('bag.selling'), (r) => {
     clearSelection(st.sc);   // the action is done with it
-    return r && Number.isSafeInteger(r.paid) ? t('satchel.the_shop_paid', { paid: gold(r.paid) }) : t('satchel.sold');
+    return r && Number.isSafeInteger(r.paid) ? (ironOn() ? t('bag.piece_sold', { gold: gold(r.paid) }) : t('satchel.the_shop_paid', { paid: gold(r.paid) })) : t('satchel.sold');
   });
 }
 
@@ -295,7 +302,7 @@ function doGive(st, id, slot, repaint) {
   const g = giveTargets(st).find((x) => x.cs.slot === slot);
   const n = st.qty.get(id);
   if (!g || !Number.isSafeInteger(n) || n < 1) return;
-  send(st, repaint, () => giveItem(st.account, st.cs, id, n, g.cs), t('bag.giving'), () => t('bag.piece_given_to', { name: g.name }));
+  send(st, repaint, () => giveItem(st.account, st.cs, id, n, g.cs), t('bag.giving'), () => tw('bag.piece_given_to', { name: g.name }));
 }
 
 /* Lock the selection (Unlock when every stack in it is locked): ONE hr_item_lock_many over the stacks not there yet. */
@@ -314,7 +321,7 @@ function doRule(st, id, rule, repaint) {
   const now = st.rules.loot[id] || 'keep';
   const next = rule === 'ignore' && now === 'ignore' ? 'keep' : rule;
   if (next === now) { st.sc.menu = null; repaint(); return; }
-  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? t('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'));
+  send(st, repaint, () => st.cs.setLootRule(id, next), next === 'ignore' ? tw('satchel.saving_dont_pick_it_up') : tw('satchel.saving_the_loot_plan'));
 }
 
 /* Dispatch loot: the server runs every plan on the bag; its one answer is the line. */
@@ -333,11 +340,11 @@ function openMenu(ctx, body, st, id, at, repaint) {
   sc.menu = { id };
   /* The bag's own menu: its repaint closes only this one, never a menu another surface opened (float-menu.js). */
   sc.menuOwner = {
-    onAct: (action, e, b) => actInventory(ctx, body, action, e, b, repaint),
+    onAct: (action, e, b) => (MENU.act && MENU.act(ctx, action, repaint)) || actInventory(ctx, body, action, e, b, repaint),
     onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };
-  openFloatMenu(ctx.doc, menuHtml(ctx, st, id), at, sc.menuOwner);
+  openFloatMenu(ctx.doc, (MENU.draw || menuHtml)(ctx, st, id), at, sc.menuOwner);
   repaint();
 }
 
@@ -486,7 +493,7 @@ function onPocket(ctx, body, st, action, ev, el, repaint) {
   if (type === 'pointerup' || type === 'pointercancel' || type === 'dragend') { clearTimeout(sc.press); return false; }
   if (type !== 'click') return false;
   if (sc.pressed) { sc.pressed = false; return true; }
-  if (ev.shiftKey && chatOpen(ctx) && linkInChat(ctx, id)) return true;   // Shift+click links it into an open chat
+  if (ev.shiftKey && chatOpen(ctx) && linkInChat(ctx, id, body, st.sc)) return true;   // Shift+click links it into an open chat
   /* plain: this one (or none, with none selected); Ctrl: toggled; Shift: the range from the anchor (selection.js). A finger has no
      Ctrl: once a selection stands (the long-press menu's Select starts one) a tap toggles, as a phone's file list does. */
   pressSelect(sc, id, st.shown, { ctrl: ev.ctrlKey || ev.metaKey || (!!sc.touch && sc.sel.size > 0), shift: ev.shiftKey });
@@ -530,6 +537,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'item-close': sc.cursor = null; sc.cache = null; clearSelection(sc); dropAsk(sc); repaint(); return true;
     case 'advanced-close': setPref(st.cs, 'advanced', false); return true;
     case 'sort-value': setPref(st.cs, 'sort', st.prefs.sort === 'value' ? 'type' : 'value'); return true;
+    case 'sort-by': setPref(st.cs, 'sort', el.getAttribute('data-sort')); return true;
     case 'sell-junk': askSell(st, junkIds(st.items, st.rules), t('bag.iv_sell_junk'), repaint); return true;
     case 'primary': if (cur) doPrimary(st, cur, repaint); return true;
     case 'more': if (cur) { const r = el.getBoundingClientRect(); openMenu(ctx, body, st, cur, { x: r.left, y: r.bottom + 4 }, repaint); } return true;
@@ -546,6 +554,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'confirm-no': sc.confirm = null; repaint(); return true;
     case 'bury-stop': doStopBury(st, repaint); return true;
     case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade, st.account); return true;
+    case 'choose-upgrade': { const l = st.upgrade.choices, n = l[(l.findIndex((c) => c.slot === sc.slot) + 1) % l.length]; Object.assign(sc, { slot: n.slot, menu: null, msg: '', msgAt: null }); repaint(); return true; }
     case 'ring-unlock': unlockRing(st, repaint); return true;
     case 'inv': closeMenu(ctx, st); return false;
     default: break;
@@ -565,7 +574,11 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'm-lock': doLock(st, id, repaint); return true;
     case 'm-give': doGive(st, id, Number(el.getAttribute('data-to')), repaint); return true;
     case 'm-select': toggleSelect(sc, id); sc.menu = null; repaint(); return true;
-    case 'm-link': linkInChat(ctx, id); closeMenu(ctx, st); return true;
+    /* beside an open Storage (?ui=iron, store-side.js) */
+    case 'm-put': closeMenu(ctx, st); if (st.door) st.door.put({ item: id }, { all: true }); return true;
+    case 'm-some': { const r = el.getBoundingClientRect(); closeMenu(ctx, st); if (st.door) st.door.some(id, { x: r.left, y: r.top }); return true; }
+    case 'm-look': Object.assign(sc, { menu: null, cursor: id, look: id, piece: null, worn: null, slot: null, ask: null }); repaint(); body.querySelector('.hw-inv').focus({ preventScroll: true }); return true;
+    case 'm-link': linkInChat(ctx, id, body, sc); closeMenu(ctx, st); repaint(); return true;
     case 'm-rule': doRule(st, id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }

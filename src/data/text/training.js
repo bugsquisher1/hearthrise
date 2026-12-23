@@ -34,9 +34,9 @@ export const TRAINING_TEXT = Object.freeze({
   xp_item: '{xp} {skill} XP/h at 200%',
   /* the server's hours are rounded up: "About 1 hour" stood for 16 minutes (QA pass 13) */
   to_level: '{skill} {level} within {hours}',
-  max_hours: 'Max session: {hours} h',
-  covers: 'Gold covers {hours} of {max} h, paid hourly in advance',
-  covers_all: 'Gold covers the full {max} h, paid hourly in advance',
+  max_hours: 'Max session: {hours}h',
+  covers: 'Gold covers {hours} of {max}h, paid hourly in advance',
+  covers_all: 'Gold covers the full {max}h, paid hourly in advance',
   covers_open: 'Gold covers {hours}h, paid hourly in advance',
   covers_week: 'Gold covers more than a week, paid hourly in advance',
 
@@ -54,7 +54,9 @@ export const TRAINING_TEXT = Object.freeze({
      2026-11-16), in the end card's label form (src/data/text/summary.js end_*). The Training window, the end card, the away line and
      the alert all read these. {hours} the longest session. */
   ended_gold_out: 'Training ended (no gold for the next hour)',
-  ended_hours: 'Training ended ({hours} h reached)',
+  ended_hours: 'Training ended ({hours}h reached)',
+  ended_target_level: 'Training ended (Target Level reached)',
+  ended_gold_reserve: 'Training ended (Gold Reserve reached)',
   ended_left: 'Training stopped',
   ended_other: 'Training ended',
   /* THE AWAY LINE (src/shell/away-recap.js) and THE ALERT (src/shell/alerts.js) for a training session. {at} the bar's place words,
@@ -83,45 +85,19 @@ export const TRAINING_TEXT = Object.freeze({
   dummy_busy: 'Dummy in use by {who}',
 
   /* THE TRAINING ITEMS (2027-04-23-training-gear.sql, Tyler 2026-11-14): labels, the server's numbers, and one card line. */
-  gear_head: 'Training Item',
-  gear_use: 'Use {item}',
   /* {item} is the catalogue's name with its size, "Training Sword (12 h)" (src/data/training.js). */
-  gear_bound: '{item}, bound',
-  gear_confirm: '{item}: {price} gp',
-  gear_in_bag: '{count} in bag',
-  gear_in_storage: '{count} in Storage',
-  gear_price: '{gold} gp',
-  gear_price_short: '{gold} gp, need {short} more',
   /* what the day's count counts (audit 2026-11-18 A14: "Daily limit: 0/10" named nothing) */
-  gear_today: 'Bought today: {today} / {max}',
-  gear_card: 'Effect: 200% {skill} XP while training',
   gear_closed: 'Not for sale yet',
   press_buy: 'Buy',
   press_open: 'Open',
-  busy_buy: 'Buying…',
-  busy_open: 'Opening…',
-  bought: 'Bought {item}',
-  opened: 'Opened {item}',
   gear_short: 'Not enough gold (need {price}, have {purse})',
   gear_limit: 'Daily limit reached ({max}/{max})',
   gear_still_open: 'Training item already active',
   gear_none_held: 'None in bag or Storage',
 
   /* THE HOUSE DUMMY (the House window). */
-  dummy_head: 'Training Dummy',
-  dummy_lead: 'Hourly Fee: None\nLimit: 1 per Account',
-  dummy_owned: 'Unlocked',
-  dummy_locked: 'Locked',
-  dummy_next: 'Next Unlock: {price} gp',
   dummy_all: 'All skills unlocked',
-  dummy_needs_home: 'Requires the {home}',
   dummy_short: 'Next Upgrade: {price} gp (Gold: {purse})',
-  /* under the House's own price line */
-  dummy_need: 'Need {gold} more',
-  dummy_in_use: 'In use: {who}',
-  dummy_confirm: 'Unlock {skill} on the dummy for {price} gp?',
-  dummy_buying: 'Unlocking…',
-  dummy_bought: 'Dummy now trains {skill}',
 
   /* A span of time. */
   time_hours: { one: '{count} hour', other: '{count} hours' },
@@ -148,10 +124,10 @@ export const TRAINING_TEXT = Object.freeze({
   bar_stop: 'Stop',
   bar_stop_wide: 'training',
   an_title: 'Training',
-  an_level: '{skill} level {level}',
-  an_xp_h: '{skill} XP per hour',
+  an_level: '{skill} Level {level}',
+  an_xp_h: '{skill} XP/h',
   an_xp_h_item: '{xp} at 200%',
-  an_fee_h: 'Fee per Hour',
+  an_fee_h: 'Fee',
   an_fee_house: 'None at home',
   an_paid: 'Total Paid',
 

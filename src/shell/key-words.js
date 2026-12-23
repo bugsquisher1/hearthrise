@@ -4,12 +4,14 @@
 // QA pass 9 F8: the coach named "(Q)" to a phone. A touch screen and the phone layout draw no key cap (shell.css `:root.is-touch`, the mobile
 // query), so a line that names one drops it there. QA pass 10: it said "Right-click Liss's tab" to a phone, where that press is a hold.
 //   keylessOn(ctx)     this screen has no keys: the touch root class (src/app/boot.js), or the phone layout
+//   (a line that keeps its key names the one the window has now: key-map.js withKeys)
 //   coachWords(card, inWin, keyless, iron)  a tip card with the words it says where it stands
 //   withoutKeys(text)  the line with every window key taken off it, by the keys the windows really have (shell-windows.js), and a hold for a right-click
 // ════════════════════════════════════════════════════════════════════════
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { t } from '../render/player-text.js';
+import { withKeys } from './key-map.js';
 
 const LETTERS = SHELL_WINDOWS.map((w) => w.key).filter((k) => typeof k === 'string' && /^[a-z]$/.test(k)).map((k) => k.toUpperCase()).join('');
 const KEY = new RegExp(' \\([' + LETTERS + '](?:, [' + LETTERS + '])*\\)', 'g');
@@ -24,13 +26,15 @@ const START = ['coach.iron_start', 'coach.iron_start_in'];   // out of the windo
 const IRON_START = Object.freeze({ to_the_cellar: START, into_the_thicket: START, back_down: START, go_below: ['coach.iron_start_party', 'coach.iron_start_party_in'] });
 const ironText = (card, inWin) => {
   if (card.id === 'loot_rules') return t('coach.loot_rules_iv');
+  if (card.id === 'save_setup') return t(inWin ? 'coach.iron_loadout_in' : 'coach.iron_loadout');
   const key = IRON_START[card.id], hunt = card.done && card.done.hunt;
   return key && HUNT_INDEX[hunt] ? t(key[inWin ? 1 : 0], { ground: HUNT_INDEX[hunt].name }) : null;
 };
 
 export function coachWords(card, inWin, keyless, iron) {
+  if (iron && card.id === 'save_setup' && card.title !== t('coach.iron_loadout_head')) return coachWords({ ...card, title: t('coach.iron_loadout_head') }, inWin, keyless, iron);
   const text = (iron && ironText(card, inWin)) || (inWin && card.textIn) || card.text;
-  if (!keyless) return text === card.text ? card : { ...card, text };
+  if (!keyless) { const said = withKeys(text); return said === card.text && !(Array.isArray(card.also) && card.also.some((l) => withKeys(l) !== l)) ? card : { ...card, text: said, also: Array.isArray(card.also) ? card.also.map(withKeys) : card.also }; }
   return { ...card, text: withoutKeys(text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also };
 }
 

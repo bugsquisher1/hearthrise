@@ -55,8 +55,8 @@ export const CATACOMB = {
   end_carried: 'Wyniesienie na górę, bez utraty XP',
   seat_carried: 'Na górze',
   alert_carried: '{name} pada w Katakumbach i wraca na górę bez utraty XP.',
-  alert_home: 'Drużyna wróciła do domu. {member} pada i wraca na górę bez utraty XP.',
+  alert_home: 'Drużyna wróciła do miasta. {member} pada i wraca z Katakumb bez utraty XP.',
   end_rooms: 'Oczyszczone komnaty: {rooms}',
   again_off: 'Otwórz Płonącą Wieżę i kliknij Wejdź w zakładce Katakumby.',
-  descend_again: 'Zejdź znowu',
+  descend_again: 'Zejdź ponownie',
 };

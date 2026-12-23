@@ -15,7 +15,7 @@ import { workArt } from './work-art.js';
 import { chestFront } from './chest-front.js';
 import { beast, cottagePic } from './beasts.js';
 import { strip, actor, pxCss } from './strip.js';
-import { hangTrophy } from './trophies.js';
+import { hangTrophy } from './trophy-art.js';
 
 /* the ten works in the order they are built (src/data/hall-works.js), three rows across the yard */
 const WORKS = Object.freeze(['lamp', 'pile', 'well', 'coop', 'pole', 'board', 'scare', 'butt', 'brazier', 'oven']);

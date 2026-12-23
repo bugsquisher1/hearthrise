@@ -253,7 +253,7 @@ async function checks(overrides, shots) {
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
         const want = { Damage: '1–17', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
-          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'Home and Renown': '+2%', Total: '+2%' };
+          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'House and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');
         if ('Prayer ward' in L || 'Gear' in L || 'Food and drink' in L) fails.push('CW-3 a zero line is drawn: ' + JSON.stringify(L));
@@ -306,7 +306,7 @@ async function checks(overrides, shots) {
         if ('Hearthrise' in await lines(page)) fails.push('CW-2c the event line stays after the server dropped the event');
         /* CW-4: try on an owned outfit, save: ONE intent. */
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
-        await page.waitForTimeout(300);
+        await wait(page, () => !!document.querySelector('[data-hs-act="of-save"]') && !!document.querySelector('[data-hs-act="of-pick"][data-outfit="witch"]'), null, 8000);
         if (shots) await shot(page, 'character-1440x900-outfit');
         const saveOff0 = await page.evaluate(() => document.querySelector('[data-hs-act="of-save"]').disabled);
         if (!saveOff0) fails.push('CW-4 Save is on with nothing changed');
@@ -505,7 +505,7 @@ async function checks(overrides, shots) {
         await press(earned);
         await page.waitForTimeout(650);
         t = await read();
-        if (buys().length || t[earned].press !== 'Sure?') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
+        if (buys().length || t[earned].press !== 'Confirm') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
         await press(earned);
         await page.waitForTimeout(100);
         t = await read();
@@ -662,10 +662,11 @@ async function checks(overrides, shots) {
           const { FIGURE, FIGURE_WIDE } = await import('/src/render/outfit-sprite.js');
           /* every hero set the portrait draws from (heroes, and factionwear since heroes is full) */
           const { HERO_SETS } = await import('/src/data/world/atlas-sets.js');
+          const { openManifest } = await import('/src/data/world/art-budget.js');
           const [fx, fy, fw, fh] = FIGURE, bad = [], overflowed = new Set();
           let n = 0;
           for (const set of HERO_SETS) {
-            const man = await (await fetch('/assets/world/atlas-' + set + '.json')).json();
+            const man = openManifest(await (await fetch('/assets/world/atlas-' + set + '.json')).json());
             const img = new Image(); img.src = '/assets/world/atlas-' + set + '.png'; await img.decode();
             const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
             const g = c.getContext('2d'); g.drawImage(img, 0, 0);
@@ -706,7 +707,7 @@ async function checks(overrides, shots) {
           await push(page, s);
           await wait(page, () => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="emberkeeper"]'), null, 4000);
           list = await cards();
-          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires 37 h of First Flame Standing' }, { id: 'emberkeeper', locked: true, mark: 'Requires 38 h of Last Ember Standing' }];
+          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires 37h of First Flame Standing' }, { id: 'emberkeeper', locked: true, mark: 'Requires 38h of Last Ember Standing' }];
           if (JSON.stringify(faction(list)) !== JSON.stringify(want)) fails.push('CW-11 with the factions on the faction cards are ' + JSON.stringify(faction(list)));
           /* the cards draw from the second hero set: each face is painted from its own sheet (the canvas keeps the sprite it drew) */
           const faces = await wait(page, () => ['flamebearer', 'emberkeeper'].every((id) => { const c = document.querySelector('[data-hs-act="of-pick"][data-outfit="' + id + '"] canvas');
@@ -767,7 +768,7 @@ async function checks(overrides, shots) {
                 need: b.querySelector('small').textContent, off: b.disabled, on: b.getAttribute('aria-checked') === 'true' })) }; });
           let pk = await picker();
           const wantPk = { on: true, head: 'Add-on', opts: [{ look: 'flamebearer', label: 'None', need: '', off: false, on: true }, { look: 'flamebearer_shield', label: 'Shield', need: '', off: false, on: false },
-            { look: 'flamebearer_light', label: 'Light', need: 'Requires 301 h of First Flame Standing', off: true, on: false }] };
+            { look: 'flamebearer_light', label: 'Light', need: 'Requires 301h of First Flame Standing', off: true, on: false }] };
           if (JSON.stringify(pk) !== JSON.stringify(wantPk)) fails.push('CW-11 the Flamebearer\'s picker reads ' + JSON.stringify(pk));
           if (faction(await cards()).length !== 2) fails.push('CW-11 an add-on\'s look has a card of its own: ' + JSON.stringify(faction(await cards())));
           /* the pick is the look Equip names: ONE hr_outfit_set */

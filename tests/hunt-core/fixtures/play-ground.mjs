@@ -121,7 +121,7 @@ export async function loadPlay(root) {
     const line = role === 'ranger' ? ['leather', 'studded', 'boarhide', 'snakeskin'] : ['apprentice', 'adept', 'scholar', 'warlock'];
     return { ...base, helmet: line[t] + '_helmet', body: line[t] + '_body', pants: line[t] + '_pants', boots: line[t] + '_boots' };
   };
-  const hero = (huntId, role, i, L, roles, fullSet, worn, bar, bag, session, options, start, leaveTogether, gold, roads, borrowed, traits, signature, standing) => {
+  const hero = (huntId, role, i, L, roles, fullSet, worn, bar, bag, session, options, start, leaveTogether, gold, roads, traits, signature, standing) => {
     /* A hero at Level L with every combat skill at L (the designer's fit: skill ~ Level through L25), unless
        opts.start gives its own Level XP and skill XP (a career run carries them from one run to the next). */
     const st = (start && start(role, i, L)) || {};
@@ -141,10 +141,6 @@ export async function loadPlay(root) {
         ...(roads ? { talents: build.nodes } : {}),
         /* opts.standing: the section's `auto` and `walk` (hunt-settle.js memberInput `_talentAuto`, `_talentWalk`) */
         ...(build.rule ? { talentAuto: build.rule.auto, talentWalk: build.rule.walk || null } : {}),
-        /* opts.borrowed ((role, seat) -> [ability id | { move, penaltyPm }] | null): moves of another weapon on the hero's own borrow list
-           (heroSetup `borrowed`, the engine's path a lent move plays: its native weapon's blow, src/core/borrow-blow.js, and 17 section 3's
-           rules, talent-rows.js lend), with no build: at full power (a town move's V0) or at the price handed */
-        ...(borrowed && borrowed(role, i) ? { borrowed: borrowed(role, i) } : {}),
         /* opts.traits ((role, seat) -> [{ id, rank }] | null): the Traits the hero's pieces carry, as the server would project them
            (src/core/hunt/trait-rules.js; DARK in the game: only the Lab and the tests hand them) */
         ...(traits && traits(role, i) ? { wornTraits: traits(role, i) } : {}),
@@ -167,7 +163,7 @@ export async function loadPlay(root) {
     /* L: one Level for every hero, or one per hero in seat order (a mixed party: [9, 19]) */
     const members = roles.map((r, i) => hero(huntId, r, i, Array.isArray(L) ? L[i] : L, roles, opts.fullSet === true, opts.equipment || null, opts.bar || null, opts.bag || null, opts.session || null, typeof opts.options === 'function' ? opts.options : null,
       typeof opts.start === 'function' ? opts.start : null, opts.leaveTogether === true, opts.gold, typeof opts.roads === 'function' ? opts.roads : null,
-      typeof opts.borrowed === 'function' ? opts.borrowed : null, typeof opts.traits === 'function' ? opts.traits : null,
+      typeof opts.traits === 'function' ? opts.traits : null,
       typeof opts.signature === 'function' ? opts.signature : null, typeof opts.standing === 'function' ? opts.standing : null));
     /* opts.prizeLeft: a keyed hall's daily prize as the server's read says it (hr_hunt_instance_read `prize_left`): true for every hero, or
        (role, seat) -> whether that hero has today's still to take. Absent: nobody has (the engine rolls only on an explicit true). */
@@ -302,6 +298,10 @@ export async function loadPlay(root) {
     const per = 3600000 / span / roles.length;
     const r = (n) => Math.round(n * per);
     const income = r(T.coin + T.commons), store = r(T.store);
+    /* the bill lists its heroes and items by name, never by who bought first: a longer window settles a hero's first lobster in another order */
+    const byName = (o) => Object.fromEntries(Object.entries(o).sort(([x], [y]) => (x < y ? -1 : 1)));
+    T.buys = byName(T.buys);
+    for (const k of Object.keys(T.buys)) T.buys[k] = byName(T.buys[k]);
     return { grid, spanMs: span, playedMs: played, totals: T, items, heroItems, heroXp, heroRares, rareRolls, killsBy, heroes: members.map((m) => m.key), world,
       members: members.map((m) => ({ key: m.key, levelXp: m.levelXp, skills: { ...m.skills }, gold: m.gold, hp: m.hp, ended: m.ended || null })),
       kills: Math.round(T.kills * 3600000 / span), falls: T.falls, xp: r(T.xp), levelXp: r(T.levelXp), coin: r(T.coin), commons: r(T.commons), rares: r(T.rares), store, income,

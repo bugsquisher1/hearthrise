@@ -25,6 +25,7 @@
 //   import { openWorld } from './tools/qa/local-world.mjs';
 //   const world = await openWorld();                     // { url, db, skip, wait, days, now, tick, play, close }; one world per process
 //   openWorld({ liveCalendar: true })                    // the live events on the wall clock, as serve and smoke play them (default: the guards' quiet calendar)
+//   openWorld({ tokenTtlS: 120 })                        // sign-ins run out after that many seconds (production: an hour) and a push topic is closed when its token does
 //   openWorld({ dayTurns: true })                        // waits TURN THE DAY at each UTC midnight they cross (world.turnDay below): a long bot run's day caps reset
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
 //   play({ locale: 'pt-BR' }) is a browser set to that language: the page opens in it (src/platform/language.js).
@@ -361,7 +362,14 @@ async function loadEngine(db, env) {
   engineLoaded = import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/index.ts')).href);
   await engineLoaded;
   if (!handler) throw new Error('local-world: index.ts registered no handler');
-  return handler;
+  /* THE HOST RETIRES A WORKER (hunt-settle.js THE WHOLE WORKER'S CPU): one past about 1 s of CPU is handed no new call. This process is
+     every worker the world ever has, so its meter starts again there; without it a skip's fires were all deferred cpu_worker. */
+  const { countWorkerCpu, workerMeter, WORKER_RETIRES_MS } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
+  const worker = countWorkerCpu();
+  return (req) => {
+    if (worker.cpuMs >= WORKER_RETIRES_MS) Object.assign(worker, workerMeter());
+    return handler(req);
+  };
 }
 
 // ── THE AUTH SHIM (GoTrue's /auth/v1, what supabase-js calls) ────────────
@@ -377,17 +385,20 @@ async function createIssuer(origin) {
   return { jwks: { keys: [jwk] }, sign, issuer: origin + '/auth/v1' };
 }
 
-function createAuthShim({ db, issuer }) {
+function createAuthShim({ db, issuer, ttlS = 3600 }) {
   const byEmail = new Map(), refresh = new Map();
   let nextIp = 10;
   const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
     created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.meta || {}, identities: [{ id: u.id, provider: 'email' }] });
-  async function session(u) {
-    const now = Math.floor(Date.now() / 1000), exp = now + 3600;
-    const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID() });
+  /* `signedIn`: when the password was typed. The token carries it as the real one does (amr), and a refresh keeps it: deleting an account
+     needs a fresh sign-in (1322-account-privacy.sql) */
+  async function session(u, signedIn = Math.floor(Date.now() / 1000)) {
+    const now = Math.floor(Date.now() / 1000), exp = now + ttlS;
+    const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID(),
+      amr: [{ method: 'password', timestamp: signedIn }] });
     const rt = randomUUID();
-    refresh.set(rt, u);
-    return { access_token: access, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: rt, user: userJson(u) };
+    refresh.set(rt, { u, signedIn });
+    return { access_token: access, token_type: 'bearer', expires_in: ttlS, expires_at: exp, refresh_token: rt, user: userJson(u) };
   }
   const refuse = (status, code, msg) => ({ status, body: { code: status, error_code: code, msg } });
   return {
@@ -415,10 +426,10 @@ function createAuthShim({ db, issuer }) {
         return { status: 200, body: await session(u) };
       }
       if (grant === 'refresh_token') {
-        const u = refresh.get(body.refresh_token);
-        if (!u) return refuse(400, 'refresh_token_not_found', 'Invalid Refresh Token: Refresh Token Not Found');
+        const kept = refresh.get(body.refresh_token);
+        if (!kept) return refuse(400, 'refresh_token_not_found', 'Invalid Refresh Token: Refresh Token Not Found');
         refresh.delete(body.refresh_token);
-        return { status: 200, body: await session(u) };
+        return { status: 200, body: await session(kept.u, kept.signedIn) };
       }
       return refuse(400, 'unsupported_grant_type', 'unsupported grant');
     },
@@ -459,9 +470,9 @@ function createRest({ db, ipOf, verify }) {
     return { row, args: args.join(', '), params };
   }
   return async function rpc(name, body, bearer) {
-    let uid = null;
+    let uid = null, amr;
     if (bearer) {
-      try { uid = await verify(bearer); }
+      try { uid = await verify(bearer); amr = JSON.parse(Buffer.from(bearer.split('.')[1], 'base64url').toString()).amr; }
       catch { return { status: 401, body: { code: 'PGRST301', message: 'JWT expired', details: null, hint: null } }; }
     }
     const role = uid ? 'authenticated' : 'anon';
@@ -475,7 +486,7 @@ function createRest({ db, ipOf, verify }) {
       return await db.transaction(async (tx) => {
         await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true),
                                set_config('request.headers', $3, true), set_config('request.method', 'POST', true), set_config('role', $4, true), set_config('request.path', $5, true)`,
-        [uid || '', JSON.stringify(uid ? { sub: uid, role } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1' }), role, '/rpc/' + name]);
+        [uid || '', JSON.stringify(uid ? { sub: uid, role, amr } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1' }), role, '/rpc/' + name]);
         await tx.query('set local role ' + role);
         await tx.query('select public.hr_access_check()');   // the pre-request hook (pgrst.db_pre_request)
         const out = (await tx.query(sql, call.params)).rows[0];
@@ -494,9 +505,15 @@ function createRest({ db, ipOf, verify }) {
 }
 
 // ── THE PUSH (Realtime's Phoenix socket over a bare RFC 6455) ────────────
-function createPush(db) {
+/* `watch`: the topic's token is checked as Realtime checks it (openWorld tokenTtlS): a join with one that ran out is refused, and a topic whose
+   token runs out is CLOSED unless the page sent a newer one first. Without it a topic lives as long as its socket. */
+function createPush(db, { watch = false } = {}) {
   const sockets = new Set();
   let pushed = 0;
+  const expOf = (jwt) => { try { return JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString()).exp * 1000; } catch { return 0; } };
+  const drop = (s, topic) => { const at = s.topics.get(topic); s.topics.delete(topic); s.until.delete(topic); sendTo(s, { join_ref: at, ref: at, topic, event: 'phx_close', payload: {} }); };
+  const expiry = watch ? setInterval(() => { for (const s of sockets) for (const [topic, at] of s.until) if (at <= Date.now()) drop(s, topic); }, 500) : null;
+  if (expiry) expiry.unref();
   const frame = (text) => {
     const data = Buffer.from(text);
     const head = data.length < 126 ? Buffer.from([0x81, data.length])
@@ -513,9 +530,22 @@ function createPush(db) {
     try { m = JSON.parse(raw); } catch { return; }
     if (Array.isArray(m)) { s.array = true; m = { join_ref: m[0], ref: m[1], topic: m[2], event: m[3], payload: m[4] }; }
     const ok = (response) => sendTo(s, { join_ref: m.join_ref, ref: m.ref, topic: m.topic, event: 'phx_reply', payload: { status: 'ok', response: response || {} } });
-    if (m.event === 'phx_join') { s.topics.set(m.topic, m.ref); ok({ postgres_changes: [] }); }
-    else if (m.event === 'phx_leave') { s.topics.delete(m.topic); ok(); sendTo(s, { join_ref: m.join_ref, ref: m.ref, topic: m.topic, event: 'phx_close', payload: {} }); }
-    else ok();
+    if (m.event === 'phx_join') {
+      if (s.topics.has(m.topic)) drop(s, m.topic);   // Phoenix closes the older join of the same topic, by ITS join ref
+      const until = watch ? expOf(m.payload && m.payload.access_token) : 0;
+      if (watch && until <= Date.now()) { sendTo(s, { join_ref: m.join_ref, ref: m.ref, topic: m.topic, event: 'phx_reply', payload: { status: 'error', response: { reason: 'InvalidJWTToken: Token has expired' } } }); return; }
+      s.topics.set(m.topic, m.ref); if (watch) s.until.set(m.topic, until);
+      ok({ postgres_changes: [] });
+    } else if (m.event === 'phx_leave') {
+      /* Phoenix: the leave of a join it no longer holds changes nothing, and a close always names the join it ends. Naming the leave's own (null for
+         a join that never left the page) closed the topic the page had joined since, and its pushes stopped (2026-12-23). */
+      const at = s.topics.get(m.topic);
+      ok();
+      if (at !== undefined && (m.join_ref === null || m.join_ref === undefined || m.join_ref === at)) drop(s, m.topic);
+    } else if (m.event === 'access_token' && watch && s.topics.has(m.topic)) {
+      const until = expOf(m.payload && m.payload.access_token);
+      if (until <= Date.now()) drop(s, m.topic); else s.until.set(m.topic, until);
+    } else ok();
   }
   function onData(s, chunk) {
     s.buf = Buffer.concat([s.buf, chunk]);
@@ -538,7 +568,7 @@ function createPush(db) {
     upgrade(req, socket) {
       const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
       socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
-      const s = { socket, buf: Buffer.alloc(0), topics: new Map(), array: false };
+      const s = { socket, buf: Buffer.alloc(0), topics: new Map(), until: new Map(), array: false };
       sockets.add(s);
       socket.on('data', (c) => onData(s, c));
       socket.on('close', () => sockets.delete(s));
@@ -554,7 +584,7 @@ function createPush(db) {
       }
     },
     pushed: () => pushed,
-    close() { for (const s of sockets) s.socket.destroy(); },
+    close() { clearInterval(expiry); for (const s of sockets) s.socket.destroy(); },
   };
 }
 
@@ -607,7 +637,7 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
 }
 
 /**
- * @param {{port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
+ * @param {{port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean, tokenTtlS?: number}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
  *   on skip); liveFiles: re-read client files on every request (serve), else each is read once; site: the folder the client's files are
  *   served from (the Pages artifact, `node tools/build-site.mjs`), default the repository. The engine and the chain are always the repository's.
  *   liveCalendar: the live events armed as the chain arms them, on the wall clock (serve and smoke: the calendar production plays); default
@@ -690,11 +720,11 @@ export async function openWorld(o = {}) {
   const unfence = fenceFetch(origin, offsite);
 
   auth.issuer = await createIssuer(origin);
-  auth.shim = createAuthShim({ db, issuer: auth.issuer });
+  auth.shim = createAuthShim({ db, issuer: auth.issuer, ttlS: Number.isFinite(o.tokenTtlS) ? o.tokenTtlS : 3600 });
   const { verifyJwt } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/jwt.js')).href);
   verifyJwtFn = (token) => verifyJwt(token, { jwksUrl: origin + '/auth/v1/.well-known/jwks.json', issuer: auth.issuer.issuer });
   rest = createRest({ db, ipOf: auth.shim.ipOf, verify: verifyJwtFn });
-  push = createPush(db);
+  push = createPush(db, { watch: Number.isFinite(o.tokenTtlS) });
   engine = await loadEngine(db, { HR_ENGINE_DB_URL: 'postgres://local-world@127.0.0.1:6543/local', HR_TICK_SHARED_SECRET: tickSecret, SUPABASE_URL: origin, SUPABASE_PUBLISHABLE_KEYS: '{"default":"sb_publishable_local_world"}' });
 
   /* THE WORLD TICK, the production path: the cron body queues signed POSTs (pg_net's shape), the handler verifies and settles them.
@@ -712,10 +742,14 @@ export async function openWorld(o = {}) {
       await db.query('select public.hr_hearthrise_tick()');
     }
     /* THE TRADE JOBS' MINUTE (1073 hr-trade-jobs, pg_cron each minute in production): unswept here, a finished job never landed and held its
-       hero out of every hunt for days (audit 2026-11-29 R-02, a harness gap production never had). Once a real minute, its own cron command. */
-    if (Date.now() - jobsAt >= 60000 && (await db.query(`select count(*)::int as n from cron.job where jobname = 'hr-trade-jobs'`)).rows[0].n) {
+       hero out of every hunt for days (audit 2026-11-29 R-02, a harness gap production never had). Once a real minute, its own cron command,
+       then hr-job-then's (1654): the training kept for after a job never started here (town review of the new UI, 2026-12-23). */
+    if (Date.now() - jobsAt >= 60000) {
       jobsAt = Date.now();
-      await db.query((await db.query(`select command from cron.job where jobname = 'hr-trade-jobs'`)).rows[0].command);
+      for (const name of ['hr-trade-jobs', 'hr-job-then']) {
+        const job = (await db.query('select command from cron.job where jobname = $1', [name])).rows[0];
+        if (job) await db.query(job.command);
+      }
     }
     /* GLOBAL CHAT'S BATCH (1041 hr-chat-global, pg_cron every 5 s in production): unsent here, a Global line reached another page only on its
        next load (QA pass 11; the same harness gap). Its own cron command, with each fire's drain. */
@@ -998,10 +1032,10 @@ async function smoke({ shots, viewport, touch, site }) {
     const summary = await p.page.evaluate(() => document.querySelector('.hsum-card')?.innerText.replace(/\s+/g, ' ') || '');
     const againOff = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'); return !b || b.disabled; });
     /* A fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053 recruits; back-in-town.js `party`): the card's
-       one gold press is Recruit your party, and the next ground stays as its own row, "Hunt on at Meadowbrook Thicket" */
+       one gold press is Recruit your party, and the next ground stays as its own row, "Next Hunting Ground" (never "Hunt on at", owner 2026-12-22) */
     const lead = await p.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
-    const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Hunt on at (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
+    const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Next Hunting Ground (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
     /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
     const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
     step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt again',

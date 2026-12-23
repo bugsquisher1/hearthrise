@@ -751,7 +751,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         await page.waitForTimeout(150);
         const said = await page.evaluate(() => ({ note: document.querySelector('[data-hs-win="inventory"] .hw-loot-note').textContent,
           keeping: /starts keeping/.test(document.querySelector('[data-hs-win="inventory"]').textContent) }));
-        if (lockSaid !== 'Loading locks…' || said.note !== 'Loading loot plans…' || said.keeping) fails.push('AW-9 before bag_rules loads the bag says ' + JSON.stringify({ lockSaid, ...said }));
+        if (lockSaid !== 'Loading locks…' || said.note !== 'Loading loot rules…' || said.keeping) fails.push('AW-9 before bag_rules loads the bag says ' + JSON.stringify({ lockSaid, ...said }));
       } else fails.push('AW-9 the screen did not mount');
       await ctx.close();
     }
@@ -814,7 +814,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         };
         const m = await menuOf('wolf_pelt');
         const want = [['keep', 'Keep', 'true', false], ['deposit', 'Deposit', 'false', false], ['sell', 'Sell', 'false', false], ['ignore', 'Don\'t pick up', 'false', false]];
-        if (JSON.stringify(m.rules) !== JSON.stringify(want) || !m.subs.includes('Loot plan') || !m.subs.includes('On pickup')) fails.push('AW-32 the item menu offers ' + JSON.stringify(m));
+        if (JSON.stringify(m.rules) !== JSON.stringify(want) || !m.subs.includes('Loot Rule') || !m.subs.includes('On pickup')) fails.push('AW-32 the item menu offers ' + JSON.stringify(m));
         /* AW-32b NO WORD TWICE (UI audit 2026-11-18: the menu listed "Sell" twice, the sale now and the loot plan): every entry reads apart */
         const twice = m.labels.filter((w, i) => m.labels.indexOf(w) !== i);
         if (twice.length || !m.labels.includes('Sell now')) fails.push('AW-32b the item menu repeats ' + JSON.stringify(twice) + ' in ' + JSON.stringify(m.labels));
@@ -1046,7 +1046,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         await shot(page, 'inventory-hunt-rare');
         if (!bow || !bow.off || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a Rare bow for the worn sword reads ' + JSON.stringify(bow));
         if (!helm || helm.off || helm.why) fails.push('AW-21 mid-hunt a Rare helm reads ' + JSON.stringify(helm));
-        if (!helm || helm.store !== 'Come back to town to use Storage.') fails.push('AW-21 mid-hunt a Rare\'s Deposit reads ' + JSON.stringify(helm));   // 1627-rare-storage-town.sql
+        if (!helm || helm.store !== 'Storage can only be used in town.') fails.push('AW-21 mid-hunt a Rare\'s Deposit reads ' + JSON.stringify(helm));   // 1627-rare-storage-town.sql
         await page.click('.hw-piece-fits [data-hs-act="wear-piece"][data-piece="' + P1 + '"]');
         await page.waitForTimeout(600);
         const asks = sent(s, 'hr_hunt_equip');

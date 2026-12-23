@@ -5,7 +5,7 @@
 //   oddsAt(chance, scale, share)   that a kill drops the item for someone in the party: the roller's cap, then the party's share of it
 //   partyShare(kits)               (item id) => the part of an item's chance the party lands, 0 to 1. A kill's drops are rolled by its heroes one share
 //                                  each, and a hero lands a piece of its own fighting style whole, another weight's plain armor in part, the rest never
-//   sealOf(hunt, n)                the ground's Rare Seal: { chance(depth), slots: [{ slot, traits: [ids] }], ranks(depth): [{ rank, pct }], next(depth):
+//   sealOf(hunt, n, rarity)        the ground's Rare Seal, or its Very Rare Seal ('very_rare', null while the ground rolls none): { chance(depth), slots: [{ slot, traits: [ids] }], ranks(depth): [{ rank, pct }], next(depth):
 //                                  { rank, depth } | null }, or null where no Rare rolls. The chance is the party's, with no pity or luck in it
 //   signaturesOn(hunt)             [{ id, name, slot, monster, chance, rule }]: the Signatures that drop there, `chance` a kill of `monster`, any Depth
 //
@@ -20,7 +20,7 @@ import { effectiveDropChance } from '../core/drops.js';
 import { depthRarePm, killsHeadHour } from '../core/drop-rate.js';
 import { dangerDial, wholePullPay } from '../core/hunt/danger.js';
 import { lootShareOf } from '../core/prize-fit.js';
-import { homesOn, killChance } from '../core/signature-roll.js';
+import { homesOn, killChance } from '../core/signature-chance.js';
 import { groundCells, rankDepthsOf } from '../render/source-names.js';
 import { stepAt } from './depth-math.js';
 
@@ -36,10 +36,11 @@ export function partyShare(kits) {
   return (id) => (known.length ? known.reduce((sum, of) => sum + (of ? of({ id }) : 1), 0) / known.length : 1);
 }
 
-export function sealOf(hunt, n) {
+export function sealOf(hunt, n, rarity = 'rare') {
+  if (!DROP_HOURS.rolls.includes(rarity)) return null;
   const row = DANGER_GROUNDS[hunt], cells = row ? Object.entries(groundCells(hunt)) : [];
   if (!cells.length) return null;
-  const g = HUNT_GROUNDS[hunt], base = chanceOf(DROP_HOURS.rarity.rare.everyHours, killsHeadHour(g));
+  const g = HUNT_GROUNDS[hunt], base = chanceOf(DROP_HOURS.rarity[rarity].everyHours, killsHeadHour(g));
   const opens = rankDepthsOf(hunt).map((depth, i) => ({ rank: i + 1, depth })), topPct = DROP_HOURS.topRankPm / 10;
   return {
     chance: (depth) => { const s = stepAt(hunt, depth); return base * depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n)); },

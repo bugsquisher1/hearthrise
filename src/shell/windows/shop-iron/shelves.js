@@ -11,12 +11,15 @@ import { IK } from '../../../render/iron-kit.js';
 import { ITEMS } from '../../../data/items.js';
 import { bandedArmorFrom } from '../../../data/banded-armor.js';
 import { weightOf } from '../../../core/upgrade-pick.js';
-import { bagOf, bankOf } from '../../../session/item-sections.js';
+import { bagOf, bankOf, equipmentOf } from '../../../session/item-sections.js';
+import { levelOf } from '../../../session/character-sections.js';
+import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { gold, whole } from '../../../render/format.js';
 import { markup, attr } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { rowNeed } from '../../gear-gate.js';
+import { fitsLevel } from '../../next-buy.js';
 import { t } from '../../../render/player-text.js';
 import { heroesOf } from './parts.js';
 import { wantsIt } from './compare.js';
@@ -53,10 +56,14 @@ export function shelvesOf(offers) {
   return out.filter((s) => s.offers.length);
 }
 
-/** How many of each item the account holds: every open hero's Inventory and Storage. */
+/** How many of each item the account holds: what every open hero wears and carries, and Storage. */
 export function ownedOf(ctx) {
   const n = new Map(), add = (list) => { for (const r of list || []) n.set(r.id, (n.get(r.id) || 0) + r.qty); };
-  for (const h of heroesOf(ctx)) add(bagOf(h));
+  for (const h of heroesOf(ctx)) {
+    const worn = equipmentOf(h) || {}, rares = wornPiecesOf(h);
+    add(bagOf(h));
+    add(Object.keys(worn).filter((k) => worn[k] && !rares[k] && ITEMS[worn[k]] && k !== 'ammo').map((k) => ({ id: worn[k], qty: 1 })));   // a Rare is a piece of its own
+  }
   add(bankOf(ctx.character));
   return n;
 }
@@ -68,13 +75,35 @@ function lockOf(o, heroes) {
   return heroes.every((h) => rowNeed(h, o.item)) ? t('stall.level', { level: levelNeeded(o.item) }) : '';
 }
 
+/** Is `id` an upgrade worth buying for any of `heroes`: Equip Upgrades would put it on, and it is no more than a tier behind the hero, as Party
+    Upgrades at the counter asks (the shelves' arrow stood on a Copper Ring at Level 64 beside "Upgrades for Sale: None"). Pure. */
+export const upFor = (heroes, id) => heroes.some((h) => wantsIt(h, id) && fitsLevel(ITEMS[id], (levelOf(h) || {}).level));
+
 function wareHtml(ctx, o, v) {
-  const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && v.heroes.some((h) => wantsIt(h, o.item)), held = v.owned.get(o.item) || 0, name = itemName(o.item);
+  const lock = lockOf(o, v.heroes), up = !lock && o.kind === 'gear' && upFor(v.heroes, o.item), held = v.owned.get(o.item) || 0, name = itemName(o.item);
   const label = [t('stall.ware', { name, price: gold(o.price) }), lock, up ? t('stall.ware_up') : '', held ? t('stall.owned') + ' ' + whole(held) : ''].filter(Boolean).join(', ');
   return '<button type="button" class="sp-ware' + (lock ? ' is-lock' : '') + '" data-hs-act="ware" data-offer="' + esc(o.offer) + '" data-item="' + esc(o.item) + '" data-hs-find="' + esc(o.item) + '" aria-label="' + esc(label) + '">'
     + '<span class="sp-ic">' + itemIconHtml(ctx.glyphs, o.item) + '</span><span class="sp-bd">' + esc(name) + '</span>'
     + '<span class="sp-pt"><span class="sp-tag' + (v.gold !== null && v.gold < o.price ? ' is-short' : '') + '">' + gold(o.price) + '</span>' + (lock ? '<span class="sp-req">' + esc(lock) + '</span>' : '') + '</span>'
     + (lock ? '<i class="sp-pad"></i>' : up ? '<i class="sp-up"></i>' : '') + (held ? '<span class="sp-held"><small>' + esc(t('stall.owned')) + '</small>' + whole(held) + '</span>' : '') + '</button>';
+}
+
+/** One shelf: its board's heading and note, the wares, blank boards to its end. `kind`: a class for wares of another height. */
+export function shelfHtml(cols, s, wares, kind = '') {
+  const blank = '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (wares.length % cols)) % cols);
+  return '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><' + SHELF + ' class="sp-shelf' + (kind ? ' ' + kind : '') + '" style="--sp-cols:' + cols + '">'
+    + wares.join('') + blank + '</' + SHELF + '>';
+}
+
+/** Draw the case at as many wares a shelf as its width takes. A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through
+    fin2 3: "Escudo de Borda de Bron…" in Portuguese): a shelf whose board cannot hold a name stands one column fewer, down to three. The count
+    found is kept while the width and `what` stands on the shelves stay the same, so a repaint draws once. */
+export function fitShelves(box, what, draw) {
+  const width = box.clientWidth || 830, key = width + '|' + what, kept = box.spCols;
+  let cols = kept && kept.key === key ? kept.cols : Math.max(3, Math.floor(width / WARE_W));
+  draw(cols);
+  while (cols > 3 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
+  box.spCols = { key, cols };
 }
 
 /** Draw the Buy side: `st` is the Shop's read of the server ({ shop, gold }), `view` the window's own picks ({ cat, pick }). */
@@ -84,23 +113,12 @@ export function patchShelves(host, ctx, st, view) {
   if (!n.get(view.cat)) view.cat = 'all';
   markup(host.querySelector('.sp-cats'), CATS.filter(([k]) => n.get(k)).map(([k, w]) => IK.tab(t(w), { on: k === view.cat, n: n.get(k), act: 'cat', attrs: { 'data-cat': k } })).join(''));
   const box = host.querySelector('.sp-case'), v = { heroes, owned: ownedOf(ctx), gold: st.gold };
-  const draw = (cols) => {
-    const blank = (list) => '<span class="sp-ware is-blank" aria-hidden="true"><span class="sp-bd"></span></span>'.repeat((cols - (list.length % cols)) % cols);
-    const shelf = (s, wares) => '<h3 class="sp-head">' + esc(s.head) + (s.note ? '<span>' + esc(s.note) + '</span>' : '') + '</h3><' + SHELF + ' class="sp-shelf" style="--sp-cols:' + cols + '">'
-      + wares.join('') + blank(wares) + '</' + SHELF + '>';
-    const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelf(s, s.offers.map((o) => wareHtml(ctx, o, v))));
+  fitShelves(box, view.cat + '|' + offers.length + '|' + mounts.length, (cols) => {
+    const shown = shelvesOf(view.cat === 'all' ? offers : offers.filter((o) => catOf(o) === view.cat)).map((s) => shelfHtml(cols, s, s.offers.map((o) => wareHtml(ctx, o, v))));
     /* the town's mounts stand last, on a shelf of their own */
-    if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelf({ head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
+    if (mounts.length && ['all', 'mount'].includes(view.cat)) shown.push(shelfHtml(cols, { head: t('stall.shelf_mounts'), note: '' }, mounts.map((w) => mountWareHtml(w, st.gold))));
     markup(box, shown.join('') || '<p class="sp-note">' + esc(t('town.no_prices_yet')) + '</p>');
-  };
-  /* A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through fin2 3: "Escudo de Borda de Bron…" in Portuguese): a
-     shelf whose board cannot hold a name stands one column fewer, down to three. The count found is kept while the width and the shelf stay
-     the same, so a repaint draws once */
-  const width = box.clientWidth || 830, key = width + '|' + view.cat + '|' + offers.length + '|' + mounts.length, kept = box.spCols;
-  let cols = kept && kept.key === key ? kept.cols : Math.max(3, Math.floor(width / WARE_W));
-  draw(cols);
-  while (cols > 3 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
-  box.spCols = { key, cols };
+  });
   for (const b of box.querySelectorAll('[data-offer]')) attr(b, 'aria-pressed', String(b.getAttribute('data-offer') === view.pick));
   paintMounts(box, ctx.doc);
 }

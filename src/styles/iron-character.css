@@ -68,10 +68,10 @@
 :root[data-ui="iron"] .ic-doll > .ik-pedestal { left: calc(15 * var(--m-ap)); top: calc(94 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-hero { left: calc(21 * var(--m-ap)); top: calc(22 * var(--m-ap)); width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); pointer-events: none; }
 :root[data-ui="iron"] .ic-doll > :is(.ic-name, .ic-title) { left: calc(24 * var(--m-ap)); width: calc(70 * var(--m-ap)); text-align: center; pointer-events: none; }
-:root[data-ui="iron"] .ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .ic-title { text-wrap: balance; }   /* "the Resurrection Woman Slayer" stands whole, on two lines (town review T84) */
 :root[data-ui="iron"] .ic-name { top: calc(10 * var(--m-ap)); font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void), 0 0 6px var(--k-void); }
 :root[data-ui="iron"] .ic-name.is-long { top: auto; bottom: calc(121 * var(--m-ap)); font-size: var(--t-small); letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; }
-:root[data-ui="iron"] .ic-title { top: calc(21 * var(--m-ap)); font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .03em; color: var(--k-gold); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
+:root[data-ui="iron"] .ic-title { top: calc(21 * var(--m-ap)); font: 700 var(--t-micro)/1.1 var(--f-ui); color: var(--k-gold); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
 :root[data-ui="iron"] .ic-doll > .ik-sock { left: calc(var(--ic-c) * var(--ic-step)); top: calc(var(--ic-r) * var(--ic-step)); cursor: pointer; }
 :root[data-ui="iron"] .ic [data-slot="helmet"] { --ic-c: 0; --ic-r: 0; }
 :root[data-ui="iron"] .ic [data-slot="cape"] { --ic-c: 0; --ic-r: 1; }
@@ -216,11 +216,26 @@
 :root[data-ui="iron"] .ic-title-row > b.is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .ic-title-row > button { justify-self: end; }
 :root[data-ui="iron"] .ic-title-row > .is-cold { filter: grayscale(.8) brightness(.6); }
+/* the road to Morrow over both sides (../shell/windows/town-iron/camp.js) */
+:root[data-ui="iron"] .ic-road { position: relative; height: 160px; margin: var(--m-ap) var(--m-ap) calc(6 * var(--m-ap)); overflow: hidden; background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .ic-road canvas { display: block; image-rendering: pixelated; }
+:root[data-ui="iron"] .ic-road .ti-live { position: absolute; pointer-events: none; }
+/* a short World: the road is lower, each side's Standing is in its panel, and the rewards it opens stand straight under it */
+:root[data-ui="iron"] .ic[data-form="short"] .ic-road { height: 112px; margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-side { padding-block: 0; margin-bottom: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction > section { position: relative; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-side > b { align-self: start; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-side + .ik-row { position: absolute; right: calc(6 * var(--m-ap)); top: calc(13 * var(--m-ap)); gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ik-sec { display: none; }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ic-press { gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ic-press > button { padding-inline: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-faction .ic-gap { height: var(--m-ap); }
 :root[data-ui="iron"] .ic-faction { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ic-gap); }
 :root[data-ui="iron"] .ic-side { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; gap: calc(6 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); margin-bottom: calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-side > .ic-two > b { font: 700 var(--t-body)/1.2 var(--f-display); color: var(--k-title); }
 :root[data-ui="iron"] .ic-side > b { color: var(--k-value); }
-:root[data-ui="iron"] .ic-reward { align-items: center; }
+:root[data-ui="iron"] .ic-reward { display: grid; grid-template-columns: calc(16 * var(--m-ap)) minmax(0, 1fr) auto; align-items: center; column-gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .ic-reward.is-sub > .hw-ico { filter: grayscale(.5) brightness(.7); }
 :root[data-ui="iron"] :is(.ic-death-head, .ic-death) { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr calc(55 * var(--m-ap)) calc(12 * var(--m-ap)); align-items: baseline; column-gap: calc(6 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-death-head { padding: 0 calc(7 * var(--m-ap)) var(--m-ap); }
 :root[data-ui="iron"] :is(.ic-death-head, .ic-death) > :nth-child(4) { text-align: right; }

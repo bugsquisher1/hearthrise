@@ -799,7 +799,8 @@
   "trait_pieces",
   "trait_rerolls",
   "world_finds",
-  "trade_job_then"
+  "trade_job_then",
+  "friend_marks"
  ],
  "_player_value_tables_why": [
   "THE CLASS OF THESE IS NOT NEGOTIABLE: restore_only, always. They hold a",
@@ -1182,8 +1183,10 @@
    "note": "2026-10-25-social.sql, ships EMPTY. Accepted friendships, one row per pair (lo < hi), written only by hr_friend_request / hr_friend_answer and ended by hr_friend_remove / hr_block_set; no client grant. A player-built social graph: lost, every player has to re-add every friend, so a restore must carry it."
   },
   "friend_marks": {
-   "class": "UNCLASSIFIED — decide and edit",
-   "replay": 0
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "replay": 0,
+   "note": "1650-friend-marks.sql, ships EMPTY. One row an account and friend: a favorite and a note of up to 90 characters the player typed, theirs alone. Written only by hr_friend_mark and cleared with the friendship (hr_friend_marks_clear on friend_links); RLS on, no policy, no client grant. No gold and no progress, but the player's own words: a rebuild returning it EMPTY loses every note and favorite, and nothing can write them again: restore it."
   },
   "friend_requests": {
    "class": "restore_only",
@@ -1951,7 +1954,7 @@
   },
   "hr_hunt_end_reasons": {
    "class": "seeded",
-   "replay": 21,
+   "replay": 23,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): END_ORDER (src/data/hunt-sessions.js): the reasons the settle applier may end a hunt with. Since 2027-03-24-rune-supply-hunt-sessions-catalogue.generated.sql: runes_out (15 -> 16). Since 2027-05-28-cellar-outgrown-hunt-sessions-catalogue.generated.sql: outgrown (17 -> 18). Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_ground_spawns": {
@@ -1976,7 +1979,7 @@
   },
   "hr_hunt_limits": {
    "class": "seeded",
-   "replay": 45,
+   "replay": 46,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the session limits (presets, slots, conditions, bag lines, falls and hours ranges, cooldowns, vigour_low threshold, sessions kept). Every RPC reads them; a missing key fails the RPC closed. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_resumable_kinds": {
@@ -2482,7 +2485,7 @@
   },
   "hr_talent_nodes": {
    "class": "seeded",
-   "replay": 299,
+   "replay": 271,
    "note": "Generated catalogue (1064-roads-sample-catalogue.generated.sql, tools/gen-talents.mjs from src/data/talents.js and src/core/talents.js): every Roads node, its kind, country, move, links and needs. Empty, every Talents verb answers catalogue_missing or unknown_node and hr_talents_view projects nothing; no build is granted, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_open": {
@@ -2492,7 +2495,7 @@
   },
   "hr_talent_options": {
    "class": "seeded",
-   "replay": 201,
+   "replay": 144,
    "note": "Generated catalogue (1064-roads-sample-catalogue.generated.sql, tools/gen-talents.mjs from src/data/talents.js and src/core/talents.js): every pickable option and the move a border or the crossing lends, with its opening Level. Empty, every Talents verb answers catalogue_missing or unknown_node and hr_talents_view projects nothing; no build is granted, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_rules": {

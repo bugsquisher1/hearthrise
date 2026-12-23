@@ -121,6 +121,7 @@ import { townStations, OUT_FILE as CATALOGUE } from '../tools/gen-town-stations.
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -831,7 +832,7 @@ async function pureRules(M) {
       fail('TW-16 hr_town_look names a walker\'s role with ' + (said ? said[0] : 'nothing') + ', not its own `role` section\'s ('
         + roleFn + '(user, slot)->>\'id\'): every peer that chose no outfit is drawn in the wrong look');
     const manifests = {};
-    for (const set of M.sets.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+    for (const set of M.sets.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
     const book = M.bookm.createBook(manifests);
     const common = M.mapc.compileMap(M.maps.WORLD_MAPS.find((m) => m.id === 'town_common'), { materials: M.terrain.MATERIALS, sprites: book.sprites,
       openClasses: M.terrain.OPEN_CLASSES, treeClasses: M.terrain.TREE_CLASSES, lights: M.terrain.LIGHTS, terrains: book.terrains });

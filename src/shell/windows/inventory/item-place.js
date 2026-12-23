@@ -4,7 +4,7 @@
 // and ends over the action bar.
 //
 //   placeItem(root, pane, ctx, on)   its side and width, before it is filled: { slim, short }
-//   seatItem(root, pane)             its height, once it is
+//   seatItem(root, pane, key)        its height, once it is; it never shrinks while item `key` is open
 // A hunt at 1366 x 768 leaves too little beside the whole Inventory: the Combat column folds and the party's cards narrow while an item is open
 // (`is-tight`, iron-inventory.css), and both come back when it closes. Layout reads only while something is picked.
 // ════════════════════════════════════════════════════════════════════════
@@ -30,7 +30,7 @@ const moved = (f, by, rightHeld) => Object.assign({}, f, rightHeld ? { left: f.l
 
 export function placeItem(root, pane, ctx, on) {
   const frame = root.closest('.hs-win'), view = root.ownerDocument.defaultView;
-  if (!on || !frame || !view || !frame.offsetWidth) { cls(root, 'is-tight', false); return { slim: false, short: false }; }
+  if (!on || !frame || !view || !frame.offsetWidth) { cls(root, 'is-tight', false); cls(pane, 'is-lapping', false); return { slim: false, short: false }; }
   const short = view.innerHeight < SHORT_VIEW, blocks = blocksOf(frame), was = root.classList.contains('is-tight'), held = !frame.classList.contains('is-floating');
   const col = root.querySelector('.iv-col'), set = col && col.parentElement;
   if (!was && col) COL.set(root, col.offsetWidth ? col.getBoundingClientRect().right - set.firstElementChild.getBoundingClientRect().right : 0);
@@ -55,8 +55,17 @@ export function placeItem(root, pane, ctx, on) {
   return { slim: at.width / scale < PANE.slim, short };
 }
 
+/** Where Open Chat's top stands: in Chat's own corner, and under a window that reaches down over it (hunting review 2026-12-23 H140: it lay on the frame's corner)
+    while there is room beside the action bar `bar`. Boxes on the page, `press` { w, h }. Pure. */
+export function chatPressAt(pane, chat, press, bar, high) {
+  const home = chat.bottom - press.h, under = pane.bottom + PANE.gap;
+  if (home >= under || chat.left >= pane.right || chat.left + press.w <= pane.left) return home;
+  return under + press.h <= high && !(bar && chat.left + press.w > bar.left && chat.left < bar.right && under + press.h > bar.top) ? under : home;
+}
+
 /** Its top is the Inventory's, higher when it is too tall to end over the action bar there, and it scrolls only when neither is enough. */
-export function seatItem(root, pane) {
+const HELD = new WeakMap();
+export function seatItem(root, pane, key) {
   const frame = root.closest('.hs-win'), doc = root.ownerDocument, view = doc.defaultView;
   if (!frame || !view || !frame.offsetHeight) return;
   const r = root.getBoundingClientRect(), scale = root.offsetWidth ? r.width / root.offsetWidth : 1, f = box(frame);
@@ -65,16 +74,37 @@ export function seatItem(root, pane) {
   const p = box(pane);
   const layer = frame.closest('.hs-layer'), bar = doc.querySelector('[data-hs-widget="action-bar"]'), top = doc.querySelector('[data-hs-widget="hunt-topbar"]'), b = bar && box(bar), h = top && box(top.querySelector('.ht-bar.is-iron') || top);
   const roof = (h && drawn(h) && h.right > p.left && h.left < p.right ? h.bottom + PANE.gap : layer ? box(layer).top : EDGE) + PLATE / 2;
-  const body = pane.querySelector('.it-body'), tall = p.height - body.getBoundingClientRect().height + body.scrollHeight * scale;
-  /* it ends over Chat where it fits there, else over the action bar */
-  const chat = doc.querySelector(CHAT), c = chat && box(chat), clear = !!c && drawn(c) && c.right > p.left && c.left < p.right && c.top - PANE.gap - Math.min(f.top, roof) >= tall;
+  const body = pane.querySelector('.it-body'), own = p.height - body.getBoundingClientRect().height + body.scrollHeight * scale;
+  /* as tall as it has been for this item at this width: a question, a Loot Rule or Show Summary leaves the presses where they were (H45) */
+  const was = HELD.get(pane), held = was && was.key === key && Math.abs(was.width - p.width) < 1 ? was.tall : 0, tall = Math.max(own, held);
+  HELD.set(pane, { key, width: p.width, tall });
+  /* it ends over Chat where it fits there, else over the action bar, and Chat folds to one press until it closes (`is-lapping`, iron-inventory.css) */
+  const chat = doc.querySelector(CHAT), c = chat && box(chat), meets = !!c && drawn(c) && c.right > p.left && c.left < p.right, laps = pane.classList.contains('is-lapping'), clear = meets && !laps && c.top - PANE.gap - Math.min(f.top, roof) >= tall;
   const floor = (clear ? c.top : b && drawn(b) ? b.top : view.innerHeight) - PANE.gap;
   const y = Math.max(Math.min(f.top, roof), Math.min(f.top, floor - tall));
   style(pane, 'top', Math.round((y - r.top) / scale) + 'px');
   style(pane, 'max-height', Math.floor((floor - y) / scale) + 'px');
+  if (tall > p.height) style(pane, 'min-height', Math.floor(Math.min(tall, floor - y) / scale) + 'px');
+  const over = meets && (laps || Math.min(floor, y + Math.max(tall, p.height)) > c.top);
+  cls(pane, 'is-lapping', over);
+  if (over) {
+    const press = pane.querySelector('.it-chat'), o = box(pane), at = chatPressAt(o, c, { w: press.offsetWidth * scale, h: press.offsetHeight * scale }, b && drawn(b) ? b : null, view.innerHeight);
+    style(press, 'left', Math.round((c.left - o.left) / scale - pane.clientLeft) + 'px');
+    style(press, 'top', Math.round((at - o.top) / scale - pane.clientTop) + 'px');
+  }
   /* the presses stay in view while the reading scrolls; their reasons are the first thing to go under the edge */
   const why = pane.querySelector('.it-why');
   style(pane.querySelector('.it-acts'), 'bottom', why ? -(why.offsetHeight + 2) + 'px' : '');
+}
+
+/* The alerts and plates stand clear of this window as of any other (hud-room.js inTheWay): it is part of the Inventory's, so no size the shell
+   watches changes with it, and "Party ended" lay over the heroes' verdicts for minutes (town review T63). Asked when it opens, moves or closes. */
+const STOOD = new WeakMap();
+export function tellHud(pane, ctx) {
+  const b = pane.classList.contains('is-on') ? box(pane) : null, at = b && drawn(b) ? [b.left, b.top, b.right, b.bottom].map(Math.round).join() : '';
+  if ((STOOD.get(pane) || '') === at) return;
+  STOOD.set(pane, at);
+  if (typeof ctx.place === 'function') ctx.place();
 }
 
 /* THE ITEM DETAILS WINDOW'S PLACE: beside the Inventory, never over it while there is room (owner's review 2026-12-22: overlapping windows). */

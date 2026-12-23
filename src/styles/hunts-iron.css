@@ -428,7 +428,7 @@
   :root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg:not(:empty) { padding-block: var(--m-ap); line-height: 1.2; }
   :root[data-ui="iron"] .is-iron .hw-hunt { padding: 0 calc(2 * var(--m-ap)); margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron :is(.hw-hunt-name, .hw-hunt-lv, .hw-hunt-pay) { line-height: 1.2; }
-  :root[data-ui="iron"] .is-iron .hw-hunt-name { margin-top: calc(-1 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hw-hunt-name { margin: calc(-1 * var(--m-ap)) calc(-2 * var(--m-ap)) 0 0; }   /* the longest is whole beside the list's scrollbar */
   :root[data-ui="iron"] .is-iron .hw-hunt-head { margin: calc(3 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron .hf-threat { padding-block: calc(2 * var(--m-ap)); margin-bottom: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .is-iron :is(.hi-head, .hw-hd-tabs) { margin-bottom: var(--m-ap); }
@@ -489,3 +489,13 @@
 :root[data-ui="iron"] .is-iron.is-low :is(.hd-intro, .hd-scene, .hmap-legend, .hf-threat > p, .hi-face, .hi-seat-st, .hi-fit) { display: none; }
 :root[data-ui="iron"] .is-iron.is-low .hi-seat { grid-template: "name lv" / minmax(0, 1fr) auto; }
 :root[data-ui="iron"] .is-iron.is-low .hi-seat-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ...and on a ground far above the party the Depth bar stays in view under the warning: with one row its sentence goes to the tooltip (hunt-facts.js), with both the
+   warning, the Depth and each Risk are a line shorter */
+:root[data-ui="iron"] .is-iron.is-short .hf-threat > p { display: none; }
+:root[data-ui="iron"] .is-iron.is-low .hf-threat:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: calc(3 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)) 0 calc(5 * var(--m-ap)); margin-bottom: calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron.is-low .hf-threat > b { font-size: var(--t-small); letter-spacing: 0; }
+:root[data-ui="iron"] .is-iron.is-low .hf-threat-rows { display: block; }
+:root[data-ui="iron"] .is-iron.is-low .hf-threat-rows > [data-k="power"]:not([hidden]) + p:not([hidden]) { display: none; }
+:root[data-ui="iron"] .is-iron.is-low .is-warned .hd-trip > div:not([hidden]) { display: flex; justify-content: center; align-items: center; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron.is-low .is-warned .hd-trip b { font: 700 var(--t-small)/1.2 var(--f-ui); }
+:root[data-ui="iron"] .is-iron.is-low .is-warned .hf-risk-go > span:not(:last-child) { display: none; }

@@ -17,6 +17,7 @@ import { DEPTHS } from '../../data/danger.js';
 import { dangerOf, depthOf, onScale } from '../../session/danger-sections.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { factorsOf, startOf } from '../depth-math.js';
+import { stepped } from '../window-focus.js';
 import { creatureArt } from '../../render/creature-sprite.js';
 import { residentsOf } from '../hunt-ground-facts.js';
 import { showHtml, hideTip } from './item-tip.js';
@@ -64,10 +65,12 @@ export const tipCard = (name, sub, body) => '<b class="hw-tip-name">' + esc(name
 export const depthTip = (f, d, more = '') => tipCard(t('depth.at_of', { n: d, of: f.of }), t('depth.tip_sub'), ROWS.map(([label, k]) => tipRow(t(label), times(f.factors[k][d - 1]))).join('') + more);
 export const previewWords = (f) => t(f.levels.length > 1 ? 'depth.tip_preview' : 'depth.tip_preview_one');
 
-/** Say `html()` beside `el` while the pointer or the focus is on it. Bound once an element, which may still be in the template it was built in: its page is read when it is asked. */
+/** Say `html()` beside `el` while the pointer is on it, or the focus the player stepped there (never a window's own: H lit the picked ground, and its
+    card lay over two heroes, hunting review H74). Bound once an element, which may still be in the template it was built in: its page is read when it is asked. */
 export function hover(el, html) {
   const on = () => { const h = html(); if (h) showHtml(el.ownerDocument, el, h, () => h); }, off = () => hideTip(el.ownerDocument);
-  el.addEventListener('mouseenter', on); el.addEventListener('focus', on); el.addEventListener('mouseleave', off); el.addEventListener('blur', off);
+  el.addEventListener('mouseenter', on); el.addEventListener('mouseleave', off);
+  el.addEventListener('focus', () => { if (stepped(el.ownerDocument)) on(); }); el.addEventListener('blur', off);
 }
 
 /* ── THE BAR ── */

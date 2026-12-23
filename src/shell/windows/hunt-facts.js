@@ -169,7 +169,7 @@ function patchThreat(det, v) {
   const box = det.querySelector('.hf-threat'), x = threatOf(v.r, v.seats.map((s) => ({ name: s.name, level: s.level, kit: s.cs ? kitOf(s.cs) : null })));
   prop(box, 'hidden', !x);
   cls(det, 'is-warned', !!x);
-  if (!THREATS.has(box)) hover(box.querySelector('[data-k="power"]'), () => { const h = THREATS.get(box); return h ? tipCard(t('depth.damage_healing'), t('depth.damage_healing_sub'), h.losses.map((s) => tipRow(s.name, s.pct ? t('depth.minus', { pct: s.pct }) : '100%')).join('')) : ''; });
+  if (!THREATS.has(box)) hover(box.querySelector('[data-k="power"]'), () => { const h = THREATS.get(box); const why = box.children[1]; return h ? tipCard(t('depth.damage_healing'), t('depth.damage_healing_sub'), (why.getClientRects().length ? '' : tipLine(why.textContent)) + h.losses.map((s) => tipRow(s.name, s.pct ? t('depth.minus', { pct: s.pct }) : '100%')).join('')) : ''; });
   THREATS.set(box, x);
   if (!x) return;
   attr(box, 'data-tier', x.tier);

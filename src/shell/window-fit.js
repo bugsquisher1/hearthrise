@@ -102,7 +102,7 @@ export function fitDocked(layer, bars, gap, hunt = null, floor = [], crest = [])
     trimEnds(w);
   }
   for (const w of layer.querySelectorAll('.hs-win.is-floating:not(.is-home)')) holdInside(w, layer, gap, floor, bars);
-  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) liftModal(w, bars, gap); trimEnds(w); }
+  for (const w of layer.querySelectorAll('.hs-win.is-modal')) { if (ironRoot(w)) liftModal(w, bars, gap, hunt ? hunt.tops : [], layer.clientHeight); trimEnds(w); }
 }
 
 
@@ -121,16 +121,27 @@ function midway(w, cap, room, crest) {
 
 /* A MODAL POPUP under ?ui=iron stands midway between the top bar and the action bar where it fits there, not midway in the World with its foot on the
    bar (1911 x 936, the owner's screen); one the player dragged stays put. The Hunt Report too tall for it says so, and the bar waits (iron-hud.css).
-   A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it. */
-function liftModal(w, bars, gap) {
-  const h = w.offsetHeight, foot = Math.min(...bars.map((q) => q.top), Infinity), moved = w.classList.contains('is-moved');
-  const over = liftOf(h, moved ? 0 : w.offsetTop, foot, gap), v = over ? '0 -' + over + 'px' : '';
+   A popup hangs by its middle (shell.css translate -50%), so offsetTop is that middle, whatever row of CSS set it.
+   IN A HUNT it opens under the hunt's bar (`tops`), so Report and Leave Hunt stay in view, and takes the room to the action bar at most, the rest a
+   scroll away (hunting review H58, at 1366x768). The Hunt Report, a whole stage, may go on to the World's foot (`room`): the action bar waits then.
+   The death card stands where its sheet puts it, never by its middle (early.css): it is left there. */
+function liftModal(w, bars, gap, tops, room) {
+  const foot = Math.min(...bars.map((q) => q.top), Infinity), moved = w.classList.contains('is-moved'), stage = w.classList.contains('is-size-r');
+  const own = !moved && w.ownerDocument.defaultView.getComputedStyle(w).transform === 'none';
+  const head = Number.isFinite(foot) && !own ? Math.max(0, ...tops.filter((q) => q.width > 0 && q.height > 0).map((q) => Math.round(q.top + q.height + gap))) : 0;
+  const cap = head ? (stage ? room : foot) - gap - head + 'px' : '';
+  if (w.style.maxHeight !== cap) w.style.maxHeight = cap;
+  const h = w.offsetHeight, up = liftOf(h, moved ? 0 : w.offsetTop, foot, gap), low = head > 0 && !moved;
+  const by = low ? underHead(h, w.offsetTop, head, up) : up, v = by ? '0 ' + -by + 'px' : '';
   if (w.style.translate !== v) w.style.translate = v;
-  if (over === null && w.classList.contains('is-size-r')) w.setAttribute('data-hs-over', String(foot)); else w.removeAttribute('data-hs-over');
+  if (stage && (low ? head + h + gap > foot : up === null)) w.setAttribute('data-hs-over', String(foot)); else w.removeAttribute('data-hs-over');
 }
 
 /** How far a window `h` tall whose middle is at `mid` rises to stand midway above a bar at `foot`: null when it fits only over the bar. Pure. */
 export const liftOf = (h, mid, foot, gap) => (!Number.isFinite(foot) ? 0 : h > foot - 2 * gap ? null : Math.max(0, Math.round(mid - foot / 2)));
+
+/** The same in a hunt (`up`, null: it fits only over the bar): never so far that its top passes `head`, one gap under the hunt's bar (below 0: down to it). Pure. */
+export const underHead = (h, mid, head, up) => Math.min(up || 0, Math.floor(mid - h / 2 - head));
 
 /** Half the room to `spare`, or where it stood (`was`) while that still fits. Pure. */
 export const dropTo = (spare, was) => Math.max(0, was === null || was === undefined ? Math.round(spare / 2) : Math.min(was, Math.round(spare)));

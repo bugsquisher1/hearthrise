@@ -13,6 +13,8 @@
 //   IC-2  dragged past the top bar, off either side or below the screen, a window's title plate stays on screen and takes the next press
 //   IC-4  a drag by the title never grows a window, and none lies under the menu (town review 2026-12-23: Character 524 to 720 px)
 //   IC-3  a press inside a window (a tab) never moves it
+//   IC-5  in a hunt Configure Action and the Hunt Report open under the hunt's bar, over none of it (hunting review 2026-12-23 H58: Report and Leave
+//         Hunt were covered at 1366x768); Configure Action ends above the action bar, and a report longer than the screen scrolls inside it
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
 // ci-run: node tests/iron-centre.mjs
@@ -21,7 +23,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { centreDocked } from '../src/shell/iron-sizes.js';
-import { dropTo, floatCap, liftOf } from '../src/shell/window-fit.js';
+import { dropTo, floatCap, liftOf, underHead } from '../src/shell/window-fit.js';
 import { createWindowManager } from '../src/shell/window-manager.js';
 import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 
@@ -49,6 +51,9 @@ function pure() {
   /* a popup hangs by its middle: at 353 or 309 over a bar at 566 it ends midway at 24 px, never above that; too tall for the room, or no bar, it stays */
   const lifts = [liftOf(518, 353, 566, 12), liftOf(518, 309, 566, 12), liftOf(518, 200, 566, 12), liftOf(560, 353, 566, 12), liftOf(518, 353, Infinity, 12)];
   if (JSON.stringify(lifts) !== '[70,26,0,null,0]') bad.push('IC-0 how far a popup rises: ' + JSON.stringify(lifts));
+  /* in a hunt its top stops at the room's head, 100 px down: up by less, or down to it */
+  const under = [underHead(400, 384, 100, 81), underHead(520, 384, 100, 81), underHead(640, 384, 100, null), underHead(300, 384, 100, 81)];
+  if (JSON.stringify(under) !== '[81,24,-36,81]') bad.push('IC-5 how far a popup rises in a hunt: ' + JSON.stringify(under));
   const at = (on) => { const wm = createWindowManager({ windows: SHELL_WINDOWS, isPhone: () => false, world: () => ({ width: 1893, height: 864 }), reducedMotion: () => true, iron: () => on }); wm.open('character'); return wm; };
   if (at(false).layout()[0].right !== 12) bad.push('IC-0 the live interface\'s dock moved');
   const wm = at(true); wm.float('character', { x: 9999, y: -200 });
@@ -109,10 +114,38 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IC-1 console errors' + size + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('IC-5')) await overFight({ fails, open, shot });
   });
 }
 
+/* IC-5: over a fight, each popup against the hunt's bar and the action bar; `tall` fills the report past any screen */
+const OVER = (id) => {
+  const box = (e) => { const r = e.getBoundingClientRect(); return { t: Math.round(r.top), b: Math.round(r.bottom) }; }, seen = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const win = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), top = document.querySelector('.ht-bar.is-iron'), bar = document.querySelector('.hi-bar'), foot = win.querySelector('.hsum-foot, .ca-foot, .hs-win-body');
+  return { w: box(win), top: box(top), bar: seen(bar) ? box(bar) : null, world: box(document.querySelector('.hs-shell')), foot: box(foot) };
+};
+async function overFight({ fails, open, shot }) {
+  await Promise.all(VIEWS.map(async (viewport) => {
+    const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width;
+    if (!up) { fails.push('IC-5 CONTROL: the game did not come up' + size); await ctx.close(); return; }
+    for (const [key, id, tall] of [['k', 'configure-action'], ['l', 'hunt-summary'], ['l', 'hunt-summary', true]]) {
+      if (!(await openWin(page, key, id))) { fails.push('IC-5 CONTROL: ' + id + ' did not open' + size); continue; }
+      if (tall) await page.addStyleTag({ content: '[data-hs-win="hunt-summary"] .hsum { min-height: 1400px; }' });
+      await page.waitForTimeout(tall ? 1200 : 900);
+      await shot(page, 'centre-hunt-' + id + (tall ? '-tall-' : '-') + viewport.width);
+      const a = await page.evaluate(OVER, id), what = 'IC-5 ' + (tall ? 'a long ' : '') + id + size + ' ';
+      if (a.w.t < a.top.b + 4) fails.push(what + 'lies over the hunt\'s bar: ' + JSON.stringify(a));
+      if (a.w.b > a.world.b || (a.bar && a.w.b > a.bar.t)) fails.push(what + 'lies across the action bar or the screen\'s foot: ' + JSON.stringify(a));
+      if (id === 'configure-action' && !a.bar) fails.push(what + 'hides the action bar');
+    }
+    if (errors.length) fails.push('IC-5 console errors' + size + ': ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+  }));
+}
+
 const MUTANTS = [
+  ['IC-5 a popup stands over the hunt\'s bar', 'src/shell/window-fit.js', 'const by = low ? underHead(h, w.offsetTop, head, up) : up', 'const by = up'],
+  ['IC-5 a popup in a hunt is as tall as it likes', 'src/shell/window-fit.js', "const cap = head ? (stage ? room : foot) - gap - head + 'px' : '';", "const cap = '';"],
   ['IC-1 a window opens at the right edge', 'src/shell/iron-sizes.js', "{ d.right = Math.max(EDGE, d.right + by); d.centred = true; }", '{ d.centred = true; }'],
   ['IC-1 the bar shows round a board\'s foot', 'src/styles/iron-hud.css', '.hs-win[data-hs-over]:not(.is-leaving)) .hi-bar { visibility: hidden; }', '.hs-win[data-hs-over]:not(.is-leaving)) .hi-bar { visibility: visible; }'],
   ['IC-2 a window goes under the top bar', 'src/shell/iron-sizes.js', 'export const topEdge = (iron) => (iron ? EDGE : 0);', 'export const topEdge = (iron) => (iron ? -60 : 0);'],

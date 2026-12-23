@@ -67,7 +67,7 @@ export function serve(overrides, api) {
         const rel = f.slice(ROOT.length + 1).split('\\').join('/');
         let raw = overrides && overrides[rel] !== undefined ? overrides[rel] : rel === 'status.json' ? testStatus() : await readFile(f);
         /* the suite played in the new interface starts every page in it, however busy the machine (the page's own wait: tests/site-status.mjs SS-6) */
-        if (process.env.HR_SITE_UI && rel === 'src/app/site-notice.js') raw = String(raw).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
+        if (testStatus() !== '{}' && rel === 'src/app/site-notice.js') raw = String(raw).replace('FIRST_WAIT_MS = 2500', 'FIRST_WAIT_MS = 60000');
         /* as the site build writes it (tools/lib/version-stamp.mjs): every module and page at the release's ?v=, planted mutants too */
         const body = stampKind(rel) ? stampFile(rel, String(raw), release()) : raw;
         res.writeHead(200, { 'Content-Type': MIME[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(body);
@@ -145,6 +145,9 @@ export const SDK_STUB = `(function () {
   } };
 })();`;
 
+
+/** The sign-in form of either interface, for a test that only waits for the page to reach it. */
+export const SIGN_IN_FORM = 'form[data-auth="sign-in"], [data-id-screen="sign-in"] form';
 
 /** Sign in on the first screen the page draws: today's form, or the new interface's own (?ui=iron: src/app/iron/account-forms.js), which takes the
  *  place of today's once its code is in, so it is waited for. A phone draws today's whatever the switch says. */

@@ -70,8 +70,10 @@ export function setSiteUi(ui, { root = ROOT } = {}) {
 }
 
 /** What a test's own site answers for status.json: nothing, whatever the live file says, so turning the new interface on for players changes no
-    test of today's. HR_SITE_UI=iron plays every page that picks no interface as a computer meets it with the switch on (smoke.yml's site_ui). */
-export const testStatus = (env = process.env) => JSON.stringify(STATUS_UI.includes(env.HR_SITE_UI) ? { ui: env.HR_SITE_UI } : {});
+    test of today's. HR_SITE_UI=iron plays every page that picks no interface as a computer meets it with the switch on (smoke.yml's site_ui),
+    but for a test whose header says `// site-ui: today` (it reads today's own windows; the new interface's have tests of their own, *-iron). */
+export const testStatus = (env = process.env, test = process.argv[1]) => JSON.stringify(STATUS_UI.includes(env.HR_SITE_UI) && !ofToday(test) ? { ui: env.HR_SITE_UI } : {});
+const ofToday = (test) => !!test && existsSync(test) && /^\/\/ site-ui: today\b/m.test(readFileSync(test, 'utf8'));
 
 /** What the file says at `now`: { file, status } (status null: nothing shows). Throws on a file that is not JSON. */
 export function siteStatusNow({ now = Date.now(), root = ROOT } = {}) {

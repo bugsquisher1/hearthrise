@@ -468,10 +468,10 @@ const cases = {
     if (all(at({ home: farm, works: null })).some((x) => /hall work/.test(x))) return 'with no hall_works section a hall work is named';
     /* what is wrong now still comes first: no armor */
     if (at({ defenseXp: 0 }).text !== 'Buy gloves or a belt in the Shop to train Defense') return 'the hall goal stands over the armor line';
-    /* THE WORKS, OPEN: the next work at the server's quote leads; short of it, no work line at all */
+    /* THE WORKS, OPEN: the next work at the server's quote is the last thing named, a look and never the lead (2026-12-23); short of it, no work line at all */
     const want = 'Build the next hall work for ' + workGold.toLocaleString('en-US') + ' gp (E)';
     const built = at({ home: farm, works: open, gold: workGold + 1000 });
-    if (!built || built.text !== want) return 'the works open with ' + workGold + ' covered reads ' + JSON.stringify(all(built));
+    if (!built || built.text !== step || built.also[built.also.length - 1] !== want) return 'the works open with ' + workGold + ' covered reads ' + JSON.stringify(all(built));
     if (all(at({ home: farm, works: open, gold: workGold - 1 })).some((x) => /hall work/.test(x))) return 'a work the purse does not cover is named';
     if (!/^goal_[a-z0-9_]+$/.test(built.id) || built.id === day2.id) return 'the hall goal ids ' + JSON.stringify([day2.id, built.id]);
     /* FROM THE SERVER'S SECTIONS (tutorial-sections.js pointerCardOf): the House owned, the works open, the purse past the work's quote */
@@ -486,7 +486,7 @@ const cases = {
       home: { tier: 1, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: true, gold: houseGold, items: [] }], rooms: [] },
       hall_works: { owned: 0, count: 8, open: true, missing: 0, level: S, per_day: 5, bought_today: 0, available: true, why: null, next: { work: 0, price: workGold } } };
     const card = pointerCardOf({ read: (k) => env[k] });
-    if (!card || card.text !== want) return 'from the server\'s sections What next reads ' + JSON.stringify(card && all(card));
+    if (!card || !all(card).includes(want)) return 'from the server\'s sections What next reads ' + JSON.stringify(card && all(card));
     return null;
   },
   'sewer-on-the-map': (M) => {
@@ -2469,7 +2469,7 @@ const cases = {
 const mutants = [
   /* IDLE GOLD NAMES THE HALL (newcomer audit v0.3.10) */
   { name: 'What next never names the hall\'s gold goal early', case: 'what-next-hall-gold',
-    edits: [['src/data/hunt-tutorial.js', "  if (work) add('work_' + facts.works.next.price, 'house', work);\n", '']] },
+    edits: [['src/data/hunt-tutorial.js', "  if (work) add('work', 'house', work);\n", '']] },
   { name: 'What next names a hall work the purse does not cover', case: 'what-next-hall-gold',
     edits: [['src/data/hunt-tutorial.js', 'Number.isSafeInteger(f.gold) && f.gold >= n.price ?', 'Number.isSafeInteger(f.gold) ?']] },
   { name: 'the coach never reads the server\'s hall_works section', case: 'what-next-hall-gold',
@@ -2689,7 +2689,7 @@ const mutants = [
   { name: 'a hero in training is sent to a hunt', case: 'tutorial-launcher-card',
     edits: [['src/data/hunt-tutorial.js', 'town = !facts.huntId && facts.busy !== true;', 'town = !facts.huntId;']] },
   { name: 'What next is a paragraph again (panel 2026-11-03)', case: 'what-next-one-goal',
-    edits: [['src/data/hunt-tutorial.js', 'text: goals[0].text, ...goals[0].way, also: goals.slice(1).map((g) => g.text) }', "text: goals.map((g) => g.text).join(' '), ...goals[0].way, also: [] }"]] },
+    edits: [['src/data/hunt-tutorial.js', 'text: goals[0].text, readKey: goals[0].key, ...goals[0].way, also: goals.slice(1).map((g) => g.text) }', "text: goals.map((g) => g.text).join(' '), readKey: goals[0].key, ...goals[0].way, also: [] }"]] },
   { name: 'the better gear names a ground already hunted', case: 'what-next-one-goal',
     edits: [['src/data/hunt-tutorial.js', 'const better = step && step.band[0] <= facts.charLevel && !(facts.visited instanceof Set && facts.visited.has(step.hunt)),', 'const better = step && step.band[0] <= facts.charLevel,']] },
   /* THE RETIRED REFILL (lane/w-wage; R8 215f80457 moved the line to bought blocks): a stamina line that still reads the refill's 4 h quote

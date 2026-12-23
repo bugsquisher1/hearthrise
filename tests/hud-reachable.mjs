@@ -8,6 +8,7 @@
 //   node tests/hud-reachable.mjs --mutate --shard=K/N      every Nth mutant from the Kth (smoke.yml's in-page-46 and in-page-54)
 //   node tests/hud-reachable.mjs --shots <dir>   also write a screenshot per size, solo and in a party of 4
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-46 | HUD in reach (play.html)
 // ci-run: node tests/hud-reachable.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=1/2

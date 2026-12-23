@@ -60,6 +60,7 @@
 //  as menus do and keep the keyboard through an envelope; the coach rings the group, then the line, and the row
 //  carries its own ring; a phone's menu is a sheet; an open menu never covers the coach card's presses. --mutate plants seventeen.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

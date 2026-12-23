@@ -48,6 +48,7 @@
 //  Training window and the House dummy from the server's `training` section,
 //  start / stop / unlock as intents, say-why on every off state, sizes.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

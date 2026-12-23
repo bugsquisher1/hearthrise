@@ -105,6 +105,7 @@
 //  with the one player menu. The server half is 2026-10-25-town-walk.sql's
 //  §6. The walking itself is world-town-home family T. --mutate plants 13.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

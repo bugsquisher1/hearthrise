@@ -12,6 +12,7 @@
 //
 // TWO SHARDS (lane/ci-inpage-shard, 2026-11-28). --mutate was 47 mutants at 47-62 s each (one 117 s), 40.5 min in one command,
 // and in-page-25 ran 50.8 of its 55 min on run 46138211972. Each shard has a job of its own: about 25 min, x2 = 51.
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-25 | Character window (play.html)
 // ci-run: node tests/character-window.mjs
 // ci-step: in-page-55 | Character window, mutants shard 1 of 2 (play.html)

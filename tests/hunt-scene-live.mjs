@@ -2367,10 +2367,7 @@ async function pageRules() {
       return json({ ok: true });
     });
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load' });
-    await page.waitForSelector('form[data-auth="sign-in"]');
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
+    await H.signIn(page);
     await page.waitForSelector('[data-app="play"][data-slot="0"]');
     await page.click('[data-app="play"][data-slot="0"]');
     await page.waitForSelector('.hs-launchers');

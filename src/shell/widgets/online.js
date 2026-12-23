@@ -26,6 +26,8 @@ renderOnline.patch = function patchOnline(el, ctx) {
   text(el.querySelector('.hs-online-n'), uiIron(ctx.doc) ? onlineShort(n) : onlineWords(n));
   const p = el.querySelector('.hs-online');
   if (p && uiIron(ctx.doc) && p.getAttribute('aria-label') !== onlineWords(n)) p.setAttribute('aria-label', onlineWords(n));
+  /* under the switch the line (its dot too) stands only once the server has a count */
+  if (p && uiIron(ctx.doc) && p.hidden !== !onlineShort(n)) p.hidden = !onlineShort(n);
   rows(el.querySelector('.hs-online-by'), lines, {
     key: (l) => l.id,
     build: () => element(ctx.doc, '<span class="hs-online-line"></span>'),

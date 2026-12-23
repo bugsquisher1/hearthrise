@@ -6,7 +6,8 @@
 //   node tests/iron-steady.mjs --mutate        every planted defect must turn its rule RED
 //   ... --shots DIR                            each state at 1366x768
 //
-//   IY-0  (pure) the loot-rules tip names More and Loot Rules under the new UI and today's words without it; a screen with no keys is told none
+//   IY-0  (pure) the loot-rules tip names More and Loot Rules under the new UI and today's words without it; a screen with no keys is told none;
+//         the first hunt's tip names Start Hunt, the new Hunts window's press
 //   IY-1  Configure Action keeps one size and one place whatever ability, food or ammunition the pointer is on, on every tab (it grew from 607 to
 //         680 px and jumped 37), the live UI's too
 //   IY-2  a cache under the Hunt Report's Loot Kept has Open beside Deposit: it opens the Cache window over the report, asks before it spends, sends ONE
@@ -14,16 +15,18 @@
 //   IY-3  Hunt Loot stands in the Inventory only during a hunt, pressed while it is the page; in town the same rows are Loot Rules behind More;
 //         both say which page they are, Back to Inventory leads back, and the page is left when its hunt ends
 //   IY-4  with a job at work no notice lies on the bag: an answer, a selection and a sale's question take their room from the grid, and the window
-//         keeps its size
+//         keeps its size; a Ctrl+click only selects, and a plain click opens Item Details beside the bag (over Chat in its corner, never over the bag)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css
+// mutant-anchors: src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
+import { readFileSync } from 'node:fs';
 import { coachWords } from '../src/shell/key-words.js';
+import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 
 const VIEW = { width: 1366, height: 768 }, B = '[data-hs-win="inventory"] ', R = '[data-hs-win="hunt-summary"] ', C = 'cache_mosslight_glade';
 const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party'];
@@ -48,6 +51,13 @@ function pure() {
   if (say(card, false, false, false) !== 'today' || say(card, true, false, false) !== 'today in') bad.push('IY-0 today\'s tip changed its words');
   if (!/More.*Loot Rules/.test(say(card, false, false, true)) || !/More.*Loot Rules/.test(say(card, true, false, true))) bad.push('IY-0 the new UI\'s tip reads ' + JSON.stringify(say(card, true, false, true)));
   if (say({ id: 'x', text: 'a' }, true, false, true) !== 'a') bad.push('IY-0 another tip changed its words');
+  /* the first hunt's card names the new Hunts window's press, Start Hunt (copy-tonight QA #1: it said Enter), and today's says Enter */
+  const cellar = HUNT_TUTORIAL.find((c) => c.id === 'to_the_cellar'), inCellar = { ...cellar, textIn: cellar.inWindow };
+  if (!/Start Hunt/.test(say(cellar, false, false, true)) || !/Start Hunt/.test(say(inCellar, true, false, true)) || /Enter/.test(say(inCellar, true, false, true))) bad.push('IY-0 the new UI\'s first hunt tip reads ' + JSON.stringify(say(inCellar, true, false, true)));
+  if (say(cellar, false, false, false) !== cellar.text) bad.push('IY-0 today\'s first hunt tip changed its words');
+  /* Town / Home: the place on screen wears the HUD's selected colour, the other the muted label (copy-tonight QA #4: Home looked lit in Havora) */
+  const css = readFileSync(new URL('../src/styles/iron.css', import.meta.url), 'utf8');
+  if (!/\.world-scene\[aria-pressed="true"\][^}]*color: var\(--k-btn-sel\)/.test(css) || !/\.world-scene\[aria-pressed="false"\][^}]*color: var\(--k-label\)/.test(css)) bad.push('IY-0 Town / Home do not say which place is shown');
   return bad;
 }
 
@@ -62,6 +72,9 @@ const LOOK = (b) => {
   return { box: [r.top, r.height].map(Math.round).join(), grid: Math.round(g.height), says: says.map((x) => x.c), lap: says.filter((x) => x.q.top < g.bottom - .5).length, over: [...new Set(over)], job: shown('.hw-burying'),
     hunt: shown('.iv-foot > .hw-tab[data-tab="hunt"]'), pressed: hunt.getAttribute('aria-pressed') === 'true', head: shown('.iv-page') ? win.querySelector('.iv-page .ik-sec').textContent : '', back: shown('.iv-page [data-tab="bag"]'), bag: shown('[data-pane="bag"]') };
 };
+
+/* the Item Details window as drawn, or null */
+const ITEM = (b) => { const e = document.querySelector(b + '.iv-item'), r = e && e.getBoundingClientRect(); return r && r.width ? { over: e.classList.contains('is-over'), box: [r.left, r.top, r.right, r.bottom].map(Math.round).join() } : null; };
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, async () => pure(), async ({ fails, open, shot, runs }) => {
@@ -164,6 +177,7 @@ async function checks(overrides, shots, opts) {
           if (!/Working/.test(await page.evaluate(() => document.body.textContent))) fails.push('IY-4 CONTROL: no job is at work on screen');
           clear(a, 'the job at work');
           await go(page, B + '.hw-pocket[data-item="bones"]', { modifiers: ['Control'] });
+          if (await page.evaluate(ITEM, B)) fails.push('IY-4 a Ctrl+click opens Item Details, over the stacks still to pick');
           await go(page, B + '.hw-pocket[data-item="rat_tail"]', { modifiers: ['Control'] });
           const two = await page.evaluate(LOOK, B);
           if (!two.says.some((c) => /hw-bulk/.test(c))) fails.push('IY-4 CONTROL: no selection strip with two stacks picked: ' + JSON.stringify(two.says));
@@ -173,6 +187,11 @@ async function checks(overrides, shots, opts) {
           if (!said.says.some((c) => /intent-msg/.test(c)) || said.grid >= a.grid) fails.push('IY-4 CONTROL: the answer takes no room: ' + JSON.stringify(said));
           clear(said, 'an answer');
           if (shots) await shot(page, 'steady-town-bag');
+          await go(page, B + '.hw-pocket[data-item="bones"]');
+          const it = await page.evaluate(ITEM, B);
+          if (shots) await shot(page, 'steady-town-item');
+          if (!it) fails.push('IY-4 a plain click after a selection does not open Item Details');
+          else if (it.over) fails.push('IY-4 Item Details lies over the bag in town: ' + JSON.stringify(it));
         }
         if (runs('IY-3')) {
           if (a.hunt) fails.push('IY-3 Hunt Loot is offered in town');
@@ -209,6 +228,8 @@ const MUTANTS = [
   ['IY-3 a page with no name and no way back', IRON, "prop(head, 'hidden', sc.tab === 'bag');", "prop(head, 'hidden', true);"],
   ['IY-3 the page outlives its hunt', IRON, "sc.pageOut !== out) sc.tab = 'bag';", 'sc.pageOut !== out) void out;'],
   ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
+  ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
+  ['IY-4 Item Details covers the bag rather than Chat', 'src/shell/windows/inventory/item-place.js', 'blocks.filter((b) => !b.chat)', 'blocks'],
 ];
 
 const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, and no notice covers it', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };

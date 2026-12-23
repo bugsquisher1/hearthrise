@@ -139,7 +139,7 @@ const cases = {
     const sl = slotOf('frost_lance', bar[1].conditions);
     const f = fight(M, 'mage', [sl], { mons: [[13, 3]], mana: 200, maxMana: 500 });
     const said = M.W.waitReason(sl, 1, f.test());
-    if (!said || !said.rest || said.need || said.text !== 'Waiting until my mana is at least 70%.') return 'Frost Lance under 70% mana reads ' + JSON.stringify(said);
+    if (!said || !said.rest || said.need || said.text !== 'Waiting until your mana is at least 70%.') return 'Frost Lance under 70% mana reads ' + JSON.stringify(said);
     if (casts(M, f, 100).frost_lance) return 'CONTROL: Frost Lance fired under 70% mana';
     const full = fight(M, 'mage', [sl], { mons: [[13, 3]], mana: 400, maxMana: 500 });
     if (M.W.waitReason(sl, 1, full.test()) !== null || !casts(M, full, 100).frost_lance) return 'Frost Lance over 70% mana does not simply fire';

@@ -17,6 +17,9 @@
 //         that tier at the shown price; while the benches are dark no tier has a price or a press
 //   WK-5  the switch off: the live window as it was, and the new sheet and drawings never asked for
 //   WK-6  a server without orders: the board orders by the whole quote, says "about", and Start sends today's hr_trade_job_start with the quoted count
+//   WK-7  TRAIN AFTER THIS JOB (1654-job-then-train.sql): the switch reads the server's job_then; a press sends ONE hr_job_then_set of the first skill,
+//         a skill press that skill, a press while on null (off); on again it asks the skill last picked; the running job's Then row names it; below
+//         the training Level the switch is off and says the Level; a server without the section draws no switch
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
@@ -204,6 +207,56 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('WK-7')) {
+      const jt = (e, level) => { account(e); e.state.level_xp = charXpForLevel(level); e.job_then = { train: null, last: null }; };
+      const { ctx, page, s, up, errors } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => jt(e, 31) });
+      s.answer = {
+        hr_job_then_set: (b) => { s.env.job_then = { train: b.p_skill, last: null }; return Object.assign({ ok: true, skill: b.p_skill }, s.next()); },
+        hr_trade_order_start: (b) => { s.env.trade_jobs.job = { id: 'j1', recipe: b.p_recipe, name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', count: b.p_amount, amount: b.p_amount, fee: 0, started_at: s.env.now, ends_at: new Date(Date.parse(s.env.now) + b.p_amount * 30000).toISOString(), due: false, landed: { tries: 0, made: 0 } }; return Object.assign({ ok: true }, s.next()); },
+      };
+      const sw = () => page.$eval(W + '.wk-train', (b) => ({ shown: !b.hidden && b.getBoundingClientRect().height > 4, on: b.querySelector('.wk-chk').getAttribute('aria-checked'), label: b.querySelector('.wk-chk').textContent,
+        skills: b.querySelector('.wk-train-skills').hidden ? null : Array.from(b.querySelectorAll('.wk-train-skills button')).map((x) => (x.getAttribute('aria-pressed') === 'true' ? '*' : '') + x.textContent).join(','),
+        note: b.querySelector('.wk-train-note').hidden ? '' : b.querySelector('.wk-train-note').textContent }));
+      const sent = () => asked(s, 'hr_job_then_set').map((b) => b.p_skill);
+      if (!up || !(await openWork(page))) fails.push('WK-7 the Work window did not open'); else {
+        await page.waitForTimeout(300);
+        const off = await sw();
+        if (!off.shown || off.on !== 'false' || off.skills !== null || off.label !== 'Train After This Job' || off.note) fails.push('WK-7 the switch off reads ' + JSON.stringify(off));
+        await page.hover(W + '.wk-chk'); await page.waitForTimeout(300);
+        const tip = await page.evaluate(() => { const e = document.querySelector('.ik-tip'); return e ? e.textContent : ''; });
+        if (!/No limit/.test(tip) || !/At the end of the job/.test(tip)) fails.push('WK-7 the tip reads ' + JSON.stringify(tip));
+        await click(page, '.wk-chk', 500);
+        const on = await sw();
+        if (sent().join() !== 'melee' || on.on !== 'true' || on.skills !== '*Melee,Ranged,Magic,Defense') fails.push('WK-7 the first press sent ' + JSON.stringify(sent()) + ' and reads ' + JSON.stringify(on));
+        await click(page, '.wk-train-skills [data-skill="ranged"]', 500);
+        await click(page, '.wk-chk', 500);
+        const back = await sw();
+        if (sent().join() !== 'melee,ranged,' || back.on !== 'false' || back.skills !== null) fails.push('WK-7 a skill then off sent ' + JSON.stringify(sent()) + ' and reads ' + JSON.stringify(back));
+        await click(page, '.wk-chk', 500);
+        if (sent()[3] !== 'ranged') fails.push('WK-7 on again sent ' + JSON.stringify(sent()));
+        await shot(page, 'work-iron-train-on');
+        await click(page, '.wk-start', 500);
+        await wait(page, (w) => !!document.querySelector(w + '.wk-run:not([hidden])'), W, 4000);
+        const then = await page.$eval(W + '.wk-run [data-f="after"]', (r) => (r.hidden ? null : r.lastElementChild.textContent));
+        if (then !== 'Trains Ranged') fails.push('WK-7 the running job\'s Then reads ' + JSON.stringify(then));
+        await shot(page, 'work-iron-train-running');
+      }
+      if (errors.length) fails.push('WK-7 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+      const low = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => jt(e, 5) });
+      if (!low.up || !(await openWork(low.page))) fails.push('WK-7 the Work window did not open at Level 5'); else {
+        await low.page.waitForTimeout(300);
+        const r = await low.page.$eval(W + '.wk-train', (b) => ({ off: b.querySelector('.wk-chk').disabled, on: b.querySelector('.wk-chk').getAttribute('aria-checked'), note: b.querySelector('.wk-train-note').textContent }));
+        if (!r.off || r.on !== 'false' || r.note !== 'Training opens at Level 10') fails.push('WK-7 at Level 5 the switch reads ' + JSON.stringify(r));
+      }
+      await low.ctx.close();
+      const old = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: account });
+      if (!old.up || !(await openWork(old.page))) fails.push('WK-7 the Work window did not open without the section'); else {
+        await old.page.waitForTimeout(300);
+        if (!(await old.page.$eval(W + '.wk-train', (b) => b.hidden))) fails.push('WK-7 a server without job_then draws the switch');
+      }
+      await old.ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -228,11 +281,14 @@ const MUTANTS = [
     ['WK-4 Buy sends without asking', 'src/shell/windows/work-iron/benches.js', "view.ask = { trade, tier, price };\n    sc.msg = '';\n    repaint();\n    return true;", "view.ask = { trade, tier, price }; return actTiers(ctx, st, view, 'confirm-yes', el, repaint);"],
     ['WK-4 a dark bench sells its next tier', 'src/shell/windows/work-iron/benches.js', "const press = !owned && next && next.open && lit;", "const press = !owned && (next ? next.open : tier === 2);"],
     ['WK-5 the live window draws the rack', 'src/shell/windows/work.js', "if (ctx && ctx.doc && uiIron(ctx.doc)) return", "if (ctx && ctx.doc) return"],
+    ['WK-7 a press while on sends the skill again', 'src/shell/windows/work-iron/order.js', "skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);", "skill = view.trainSkill || TRAINING_SKILLS[0];"],
+    ['WK-7 below the training Level the switch stays open', 'src/shell/windows/work-iron/order.js', "locked = !!lv && lv.level < TRAINING_RULES.minLevel", "locked = false"],
+    ['WK-7 the running job forgets what comes after', 'src/shell/windows/work-iron/order.js', "jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')", "t('bench.then_rest')"],
     ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],
 ];
 
 async function main() {
-  const g = { guard: 'tests/work-iron.mjs', green: 'the rack, the picked job\'s conversion, order and Start in view at both sizes; one order by amount a press, exactly the server\'s; a short job says what it lacks; benches ask first; the switch off is the live window',
+  const g = { guard: 'tests/work-iron.mjs', green: 'the rack, the picked job\'s conversion, order and Start in view at both sizes; one order by amount a press, exactly the server\'s; a short job says what it lacks; benches ask first; the switch off is the live window; Train after this job stores the hero\'s skill and the running job names it',
     pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

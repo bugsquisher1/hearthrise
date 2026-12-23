@@ -3343,7 +3343,7 @@ const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
   ['PH-36 the place\'s name keeps its room on a tight strip', 'src/app/character-strip.js', "    for (const tight of [false, true]) {", "    for (const tight of [false]) {"],
-  ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', '      for (const b of tabs) text(line(b), b.title.match(', '      if (false) for (const b of tabs) text(line(b), b.title.match('],
+  ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', "      for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match(", "      if (false) for (const b of tabs) text(line(b), b.getAttribute('data-short') || b.title.match("],
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', '.char-strip.is-tight .char-bars { width: auto; }', '.char-strip.is-tight .char-bars { width: 160px; max-width: none; }'],
   ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),\n", ''],
   ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-unit:has(.is-shown) { order: -1; }'],
@@ -3499,7 +3499,7 @@ const MUTANTS = [
   ['PH-23 Sort is cut at the sheet\'s edge', 'src/styles/windows.css', '  .hw-find .hw-search { flex: 1 1 0; min-width: 0; }\n', '  .hw-find .hw-search { flex: none; width: 260px; }\n'],
   ['PH-24 the menu\'s Invite is silent until the answer', 'src/shell/context-menu.js', "        say(t('shell.sending'));\n", ''],
   ['PH-24 no invite in the Party window','src/shell/windows/party.js', "cls(root.querySelector('.hw-invite-name'), 'is-on', true);", ''],
-  ['PH-24 the inviter is told nothing', 'src/shell/windows/party.js', "(r) => { box.value = ''; return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own); }", "(r) => { box.value = ''; return ''; }"],
+  ['PH-24 the inviter is told nothing', 'src/shell/windows/party.js', "(r) => { done(); return invitedWords(ctx.account, cs, inviteeName(r, own || name), !!own); }", "(r) => { done(); return ''; }"],
   ['PH-24 no toast beside a sheet', 'src/styles/hunt.css', '  :root:has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-alerts { transform: translateX(calc(-1 * min(400px, 48vw) - 8px)); }\n', ''],
   ['PH-24 the red count says nothing', 'src/shell/windows/characters.js', "text(li.querySelector('.hw-char-waits'), wait ? wait.text : '');", ''],
   ['PH-24 Expand below the Storage fold on a phone', 'src/styles/windows.css', '  .hw-store > :is(.hw-store-note, .hw-store-do, .hw-store-more) { order: 2; }\n', '  .hw-store > :is(.hw-store-note, .hw-store-do) { order: 2; }\n  .hw-store > .hw-store-more { order: 5; }\n'],

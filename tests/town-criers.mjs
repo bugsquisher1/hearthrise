@@ -157,6 +157,8 @@ async function pureRules(M) {
       const words = l ? SH.cryLine({ crier: c, line: l, fact: true }, 0, 0).parts.map((x) => x.text).join('') : '';
       if (!words.includes(Math.round(BLESSING.cutPm / 10) + '%') || /quarter|half|{cut}/.test(words)) fail('TC-1b the Blessing line does not say the data cut ' + BLESSING.cutPm + 'pm: ' + JSON.stringify(words));
     }
+    /* TC-1c no crier line reassures or narrates in the second person (copy-tonight QA #5: "You don't have to watch", guide §2 rule 6) */
+    for (const [k, w] of Object.entries((await import('../src/data/text/criers.js')).CRIERS_TEXT)) if (/\byou don.t have to\b/i.test(w)) fail('TC-1c crier line ' + k + ' reassures: ' + JSON.stringify(w));
     /* every fact a line may key on is one the projection reader answers, and nothing else */
     const read = Object.keys(M.facts.crierFactsOf(hero(M)) || {}).sort().join(','), named = M.data.CRIER_FACTS.slice().sort().join(',');
     if (read !== named) fail('TC-1 CRIER_FACTS [' + named + '] and crierFactsOf [' + read + '] disagree');

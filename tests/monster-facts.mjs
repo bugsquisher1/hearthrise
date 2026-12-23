@@ -378,8 +378,6 @@ const MUTANTS = [
   ['a creature on a hunt\'s page opens nothing', 'src/shell/windows/hunt-detail.js', "esc(m.id) + '\"' + gotoAttr(factsTarget(m.id, hunt)) + '><span", "esc(m.id) + '\"><span"],
   ['a creature\'s link forgets the ground it stands on', 'src/shell/windows/hunt-detail.js', 'gotoAttr(factsTarget(m.id, hunt))', 'gotoAttr(factsTarget(m.id))'],
   ['the page grows its Tier row back', 'src/shell/windows/monster.js', " + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')", " + fact('tier', 'monster.hp') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')"],
-  ['the drops\' note explains the party rule again', 'src/data/text/monster.js', "  per_kill: 'Chance per kill',", "  per_kill: 'Chance per kill. In a party, each drop goes to one hero.',"],
-  ['the page grows its Tier row back', 'src/shell/windows/monster.js', "    + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')", "    + fact('tier', 'monster.hp') + fact('hp', 'monster.hp') + fact('max_hit', 'monster.max_hit')"],
   ['the drops\' note explains the party rule again', 'src/data/text/monster.js', "  per_kill: 'Drop Chance',", "  per_kill: 'Drop Chance. In a party, each drop goes to one hero.',"],
 ];
 

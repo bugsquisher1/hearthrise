@@ -137,9 +137,12 @@ export const PUBLISH = Object.freeze([
   'assets/ui/iron/shop/*.png',                               // the new interface's Shop: the stall, Bess at her counter, signs, shelves, price tags (iron-shop.css)
   'assets/ui/iron/town/*.png',                               // the new interface's Farm, House and Havora: the props their scenes stand up (src/data/world/town-props.js)
   'assets/ui/iron/storage/*.png',                            // the new interface's Storage: the five chests, shut and open (iron-storage.css)
+  'assets/ui/iron/social/*.png',                             // the new interface's Party, Friends, Clan and Leaderboards: banners, campfire, lantern post, clan cloths, steps (iron-social.css)
   'assets/ui/iron/work/*.png',                               // the new interface's Work: the nine trades' signs, the five gathering places, the workstation tiers (iron-work.css)
   'assets/ui/iron/book/*.png',                               // the new interface's Book: the drawn creatures, their studies, each ground's props (src/shell/windows/book-iron/pictures.js)
   'assets/ui/iron/map/*.png',                                // the new interface's Hunts map: the land of each region at five sizes, the paper, the grounds' drawings (src/shell/windows/hunt-map-art.js)
+  'assets/ui/iron/door/*.png',                               // the new interface's first screens: the Hearth at night, the forged name, smoke, banner (src/app/iron)
+  'CHANGELOG.md',                                            // the newest release's notes on the first screens' notice board (src/app/iron/notices.js)
   'assets/ui/iron/depth/*.png',                              // Hunting Depth's pictures: each ground's own setting (tools/make-depth-scenes.mjs)
   'assets/ui/*.png',                                         // the frames and plates the stylesheets draw
   'assets/ui/tower/*.png',                                   // the Burning Tower window: chimney, firebox, chests (tower.css)
@@ -207,6 +210,10 @@ function walk(root, tops) {
   return out.sort();
 }
 
+/** CHANGELOG.md as the site serves it: its newest release alone, all the notice board reads (src/app/iron/notices.js). Pure. */
+export const newestNotes = (text) => (/^## [\s\S]*?(?=^## |$(?![\s\S]))/m.exec(text) || [text])[0];
+const NOTES = 'CHANGELOG.md';
+
 /** The files the rows publish: { files: Map<path, bytes>, dead: rows that matched nothing, repo: every file under the rows' folders }. */
 export function publishSet(root = ROOT, rows = PUBLISH) {
   const res = rows.map(globRe), hit = new Set(), files = new Map();
@@ -215,7 +222,7 @@ export function publishSet(root = ROOT, rows = PUBLISH) {
     const rowsHit = res.map((r, k) => (r.test(rel) ? k : -1)).filter((k) => k >= 0);
     if (!rowsHit.length) continue;
     for (const k of rowsHit) hit.add(k);
-    files.set(rel, statSync(join(root, rel)).size);
+    files.set(rel, rel === NOTES ? Buffer.byteLength(newestNotes(readFileSync(join(root, rel), 'utf8'))) : statSync(join(root, rel)).size);
   }
   return { files, dead: rows.filter((_, k) => !hit.has(k)), repo };
 }
@@ -600,7 +607,8 @@ function prepare(out) {
 
 /** A file as the site serves it: a module or page with the release stamp written on (SITE-9), anything else as it is. */
 const served = (rel, version) => (stampKind(rel) ? Buffer.from(stampFile(rel, readFileSync(join(ROOT, rel), 'utf8'), version))
-  : isLegalPage(rel) ? Buffer.from(stripComments(readFileSync(join(ROOT, rel), 'utf8'))) : null);
+  : isLegalPage(rel) ? Buffer.from(stripComments(readFileSync(join(ROOT, rel), 'utf8')))
+    : rel === NOTES ? Buffer.from(newestNotes(readFileSync(join(ROOT, rel), 'utf8'))) : null);
 
 export const DELIVERIES = Object.freeze(['bundle', 'minify', 'plain']);
 const sizes = (out) => new Map(walk(out, null).filter((f) => f !== MARKER).map((f) => [f, statSync(join(out, f)).size]));

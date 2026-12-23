@@ -53,7 +53,7 @@ export function subjectOf(st) {
     return id ? { key: 'worn:' + sc.worn, id, piece: wornPieceOf(st.cs, sc.worn), slot: sc.worn, qty: 1 } : null;
   }
   const id = sc.cursor;
-  return id && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
+  return id && !sc.picking && st.qty.has(id) && selectedIds(sc, st.items).length < 2 ? { key: id, id, piece: null, slot: null, qty: st.qty.get(id) } : null;
 }
 
 /** Before an action that takes `sub` out of the bag: what is picked once it is gone. `worn`: the slot it goes on, when the viewed hero puts it on. */
@@ -80,7 +80,7 @@ const WEAPON = (it) => (it.weaponType === 'magic' ? (it.discipline !== 'restorat
 export function typeWords(id, piece) {
   const it = ITEMS[id];
   if (!it) return kindWords(id, piece);
-  if (it.slot === 'weapon') return t(it.twoHanded ? 'details.kind_two' : 'details.kind_one', { kind: t('details.w_' + WEAPON(it)) });
+  if (it.slot === 'weapon') return t(it.twoHanded ? 'details.kind_two' : 'details.kind_one', { kind: t('details.weapon_' + WEAPON(it)) });
   if (it.slot === 'shield') return t(it.offhand === 'spellbook' ? 'details.off_spellbook' : 'details.off_shield');
   if (it.slot === 'ammo') return t(/_rune$/.test(id) ? 'item.kind_rune' : it.reqSkill === 'melee' ? 'item.kind_whetstone' : 'item.kind_ammo');
   if (it.slot) {
@@ -98,16 +98,16 @@ export function typeWords(id, piece) {
 }
 
 /* ── its numbers ── */
-const NAMES = Object.freeze({ defB: 'satchel.defense', atkB: 'bag.iv_attack', strB: 'bag.iv_strength', rangeAtkB: 'bag.iv_ranged', rangeStrB: 'details.rangeStrB', magicAtkB: 'bag.iv_magic', magicStrB: 'details.magicStrB',
-  critB: 'details.critB', steadyPm: 'details.steadyPm', meleePlus: 'bag.stat_melee_plus', rangedPlus: 'bag.stat_ranged_plus', magicPlus: 'bag.stat_magic_plus', defensePlus: 'bag.stat_defense_plus', hp: 'details.hp', mana: 'details.mana' });
-const SHORT = new Set(['rangeAtkB', 'rangeStrB', 'magicAtkB', 'magicStrB', 'critB', 'steadyPm', 'hp', 'mana']);
+const NAMES = Object.freeze({ defB: 'satchel.defense', atkB: 'bag.iv_attack', strB: 'bag.iv_strength', rangeAtkB: 'bag.iv_ranged', rangeStrB: 'details.ranged_strength', magicAtkB: 'bag.iv_magic', magicStrB: 'details.magic_strength',
+  critB: 'details.crit_chance', steadyPm: 'details.damage_reduction', meleePlus: 'bag.stat_melee_plus', rangedPlus: 'bag.stat_ranged_plus', magicPlus: 'bag.stat_magic_plus', defensePlus: 'bag.stat_defense_plus', hp: 'details.hp', mana: 'details.mana' });
+const SHORT = Object.freeze({ rangeAtkB: 'details.short_ranged_attack', rangeStrB: 'details.short_ranged_strength', magicAtkB: 'details.short_magic_attack', magicStrB: 'details.short_magic_strength', critB: 'details.short_crit', steadyPm: 'details.short_reduction', hp: 'details.short_health', mana: 'details.short_mana' });
 
 export const statsOf = (id) => new Map(id ? statLines(id).map((s) => [s.key, s.value]) : []);
 export function statName(key, short) {
   const [k, kind] = key.split('.');
   if (k === 'resistPm') return t('item.resist_taken', { element: t('monster.el_' + kind) });
   if (k === 'bane') return t('item.stat_bane', { kind: baneKindName(kind) });
-  return t(short && SHORT.has(k) ? 'details.s_' + k : NAMES[k]);
+  return t((short && SHORT[k]) || NAMES[k]);
 }
 /** "+4", "−1.5%"; a resistance is damage not taken, so more of it reads as less. */
 export function statText(key, v) {
@@ -132,7 +132,7 @@ export function heroRows(st, sub) {
   return verdictsFor(item, all.filter((c) => c && c.status !== 'closed').sort((a, b) => a.slot - b.slot).map(heroFacts));
 }
 
-const HOLDS = Object.freeze({ hunt_role: 'why_role', two_handed: 'why_role', hunt_weapon_type: 'why_weapon', hunt_ammo: 'why_ammo', hunt_take_off: null });
+const HOLDS = Object.freeze({ hunt_role: 'details.why_role', two_handed: 'details.why_role', hunt_weapon_type: 'details.why_weapon', hunt_ammo: 'details.why_ammo', hunt_take_off: null });
 export function huntHold(row, id, piece) {
   const { cs } = row.hero;
   if (!gearLocked(cs)) return null;
@@ -141,7 +141,7 @@ export function huntHold(row, id, piece) {
   if (!r || r.error === 'no_change') return null;
   if (r.error === 'equip_pending') return { why: t('details.why_pending'), town: false };
   if (r.error === 'hunt_vitals') return { why: t(r.lost === 'mana' ? 'details.why_mana' : 'details.why_health'), town: true };
-  return { why: HOLDS[r.error] ? t('details.' + HOLDS[r.error]) : '', town: true };
+  return { why: HOLDS[r.error] ? t(HOLDS[r.error]) : '', town: true };
 }
 
 /** A skill's name in a requirement ("Magic"). */

@@ -59,6 +59,8 @@ export const CHARACTER_TEXT = Object.freeze({
   points: { one: 'Talent Point', other: 'Talent Points' },
   heroes: 'Heroes',
   switch_to: 'View {name}',
+  /* the quill beside the hero's name, and the panel it opens */
+  rename: 'Rename Hero',
   slot_empty: 'Empty',
 
   tip_health: 'Rises with Level. Each piece of heavy armor adds more.',

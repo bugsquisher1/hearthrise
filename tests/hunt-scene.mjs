@@ -153,6 +153,10 @@ async function load(base) {
     HS: await u('src/hunt-view/hunt-sounds.js'),
     SW: await u('src/data/sound-switches.js'),
   };
+  M.LF = await u('src/hunt-view/loot-fall.js');
+  M.SEC = await u('src/session/hunt-sections.js');
+  const { isRareItem } = await u('src/core/rare-items.js'), { ITEMS } = await u('src/data/items.js');
+  M.RARE = Object.keys(ITEMS).find(isRareItem);
   M.cueSoundOf = M.HS.cueSoundOf;
   M.SOUND_CUE = M.SW.SOUND_CUE;
   const manifests = {};
@@ -1244,6 +1248,67 @@ async function rules(M) {
     ok('SC-20', text(late, 2) === null, 'a member the prediction alone still runs goes when the screen reaches the server\'s word');
     ok('SC-20', text(late, 9) === '', 'a hero the live view knows first is drawn with no made-up name, got ' + text(late, 9));
   }
+  /* SC-39 (the approved HUD, owner 2026-12-21: loot falls out of the bodies; in play nothing ever fell, since a kill never says what it dropped):
+     under ?ui=iron what a save adds to the hero's loot falls from the next creature to die that carries it, hops, lies and lifts away, the
+     player's pick deciding which; elsewhere the sparkle and the names, as before */
+  {
+    const play = (falls, pick, found = { bones: 1 }) => {
+      const clock = { t: C0 }, first = envelope(1, S0), an = first.hunt_analyzer;
+      an.hero.loot = { bones: 1 }; an.party = { ...an.hero, ...an.party, loot: { bones: 4 } };
+      const cs = session(M, clock, [first]);
+      return cs.load().then(() => {
+        if (pick) cs.setResidue('groundLoot', pick);
+        let loot = null;
+        const scene = M.S.createHuntScene({ timeline: cs.timeline, book: M.book, falls: () => falls, read: () => ({ ...M.S.readHunt(cs), ...(loot ? { loot } : {}) }) });
+        cs.timeline.subscribe((ev) => scene.onEvent(ev, cs.now()));
+        const to = (s) => { clock.t = at(s); cs.timeline.advance(clock.t); return scene.frame(clock.t); };
+        to(S0 + 40);
+        if (found) loot = { bones: 4 + (found.bones || 0), ...Object.fromEntries(Object.entries(found).filter(([k]) => k !== 'bones')) };   // a save lands
+        to(S0 + 80);
+        return to;
+      });
+    };
+    const drops = (f) => f.fx.filter((e) => e.drop && e.drop !== 'coins'), coins = (f) => f.fx.filter((e) => e.drop === 'coins').length, sparkle = (f) => f.fx.some((e) => e.id === 'fx_loot_sparkle');
+    const iron = await play(true), top = iron(S0 + 575), lying = drops(iron(S0 + 1300))[0], rising = drops(iron(S0 + 3250))[0], gone = drops(iron(S0 + 3600));
+    ok('SC-39', drops(top).map((d) => d.drop).join() === 'bones' && drops(top)[0].up > 30, 'the rat\'s bones are not in the air at the top of its hop: ' + JSON.stringify(drops(top)));
+    ok('SC-39', !sparkle(top) && !top.floats.some((f) => f.kind === 'loot'), 'the falling item still has the sparkle or its name over it');
+    ok('SC-39', !!lying && lying.up === 0 && lying.alpha === 1, 'the item does not lie on the ground: ' + JSON.stringify(lying));
+    ok('SC-39', !!rising && rising.up > 0 && rising.alpha < 1 && gone.length === 0, 'the item never lifts away: ' + JSON.stringify([rising, gone]));
+    const list = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 575), roofAlpha: {} }, top), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32);
+    ok('SC-39', list.drops.map((d) => d.item).join() === 'coins,bones', 'the canvas is not given the item: ' + JSON.stringify(list.drops));
+    ok('SC-39', drops((await play(true, 'none'))(S0 + 575)).length === 0, 'Hidden still drops loot');
+    const old = (await play(false))(S0 + 400);
+    ok('SC-39', sparkle(old) && drops(old).length === 0, 'the look players have today lost its sparkle, or items fall in it');
+    ok('SC-39', drops((await play(true, null, null))(S0 + 575)).length === 0, 'loot found before the hunt was on screen falls again');
+    ok('SC-39', drops((await play(true, null, { crow_quill: 1 }))(S0 + 575)).length === 0, 'a rat drops a crow\'s quill');
+    /* a heap of coins from every body that pays: a party of four finds about two items in ten kills, so most bodies had nothing fall */
+    ok('SC-39', coins(top) === 1 && coins((await play(true, null, null))(S0 + 575)) === 1 && !(await play(true, 'value'))(S0 + 575).fx.some((e) => e.drop === 'coins'), 'no coins fall from a rat, or they fall under Valuables');
+    const purse = M.LF.createLootFall(), pays = () => purse.coins('rat').length;
+    purse.see(1, {}, 0, true, 0); const early = pays();
+    purse.take('rat', 1); purse.see(1, {}, 2, true, 5); const paid = pays();
+    purse.see(1, { bones: 1 }, 3, true, 5); const idle = pays();
+    purse.take('rat', 4); purse.see(1, {}, 5, true, 5);
+    ok('SC-39', early === 1 && paid === 1 && idle === 1 && pays() === 0 && purse.coins('sewer_door').length === 0, 'coins fall from kills the server paid nothing for: ' + [early, paid, idle, pays()]);
+    const wait = M.LF.createLootFall();
+    wait.see(1, {}, 0, true); wait.see(1, { crow_quill: 1 }, 100, true);
+    ok('SC-39', wait.take('rat', 200).length === 0 && wait.take('carrion_crow', 300).join() === 'crow_quill' && wait.take('carrion_crow', 400).length === 0, 'the quill waits for no crow, or falls twice');
+    wait.see(1, { crow_quill: 2 }, 500, true); wait.see(1, { crow_quill: 5 }, 9000, false);
+    ok('SC-39', wait.take('carrion_crow', 9100).length === 0, 'what was found off the screen falls on the way back');
+    wait.see(1, { crow_quill: 6 }, 9200, true);
+    ok('SC-39', wait.take('rat', 20000).join() === 'crow_quill', 'a stray item never falls at all');
+    const heap = M.LF.createLootFall();
+    heap.see(2, {}, 0, true); heap.see(2, { bones: 1, wheat: 1, giant_rat_hide: 1, [M.RARE]: 1 }, 1, true);
+    const one = M.LF.dropsOf(heap.take('rat', 20000), 0, { x: 5, y: 5 });
+    ok('SC-39', one.length === 3 && one[0].rare && one[0].drop === M.RARE && one[0].x < one[1].x && one[0].start < one[1].start && heap.take('rat', 20001).length === 1, 'a save\'s loot falls as one heap, a Rare waits, or two items lie on one another: ' + JSON.stringify(one));
+    /* the hunting review of 2026-12-23: fifteen kills dropped nothing, then Bones ×3 fell once, as one bone */
+    const many = M.LF.createLootFall(), falls = (n, at0) => Array.from({ length: n }, (_, i) => many.take('rat', at0 + i).length);
+    many.see(3, {}, 0, true); many.see(3, { bones: 3 }, 1, true);
+    ok('SC-39', many.take('rat', 2).join() === 'bones,bones,bones', 'three bones do not fall as three');
+    falls(5, 3); many.see(3, { bones: 5 }, 100, true);
+    const spread = falls(6, 101);
+    ok('SC-39', spread.join() === '1,0,0,1,0,0', 'a save\'s loot is not spread over the bodies it came from: ' + spread);
+    ok('SC-39', M.SEC.lootCountsOf({ read: () => ({ hero: { loot: { bones: 1 } }, party: { loot: { bones: 4 } } }) }).bones === 4, 'only one hero\'s share falls out of the party\'s kills');
+  }
   return fails;
 }
 
@@ -1359,6 +1424,16 @@ const MUTANTS = [
   ['the dust hangs in the dark too (SC-31)', 'src/world/core/hunt-atmos.js', 'if (!r.motes.lit || inPool(m.x, m.y, 0.7))', 'if (true)'],
   ['an effect ignores its owner\'s slider (SC-17)', 'src/hunt-view/scene-fx.js', 'const age = now - e.start, alpha = o.alphaOf(e.by);', 'const age = now - e.start, alpha = 1;'],
   ['a reward is dimmed with the spells (SC-17)', 'src/hunt-view/scene.js', 'r.reward ? undefined : Number.isInteger(ev.u)', 'Number.isInteger(ev.u)'],
+  ['no item falls (SC-39)', 'src/hunt-view/scene.js', 'if (spot) fx.push(', 'if (spot && 0) fx.push('],
+  ['an item falls from any body (SC-39)', 'src/hunt-view/loot-fall.js', 'carries(kind, w.item) ||', 'true ||'],
+  ['a hunt coming back keeps its wait (SC-39)', 'src/hunt-view/loot-fall.js', 'if (id !== hunt || !watched) waiting', 'if (id !== hunt) waiting'],
+  ['coins fall from kills that paid none (SC-39)', 'src/hunt-view/loot-fall.js', 'pays = coins > gold', 'pays = true'],
+  ['no coins fall (SC-39)', 'src/hunt-view/scene.js', '...lootFall.coins(kindOf(ev.t)), ', ''],
+  ['three bones fall as one (SC-39)', 'src/hunt-view/loot-fall.js', 'Math.min(LOOT_FALL.each, n - (counts[item] || 0))', 'Math.min(1, n - (counts[item] || 0))'],
+  ['a save\'s loot falls from the first bodies (SC-39)', 'src/hunt-view/loot-fall.js', 'waiting.length / bodies :', 'LOOT_FALL.most :'],
+  ['only the viewed hero\'s share falls (SC-39)', 'src/session/hunt-sections.js', '[a.party, a.hero].find', '[a.hero].find'],
+  ['an item hangs in the air (SC-39)', 'src/hunt-view/loot-fall.js', 'left * risePx', 'risePx'],
+  ['the canvas is never given the items (SC-39)', 'src/world/core/compose.js', 'if (e.drop) { drops.push(', 'if (e.drop) { [].push('],
   ['a slider pick is not kept in the residue (SC-17)', 'src/session/residue.js', "  fxSelf: valuePick(FX_ALPHA_ROW.self),", "  fxSelfX: valuePick(FX_ALPHA_ROW.self),"],
   ['the canvas list drops the opacity (SC-17)', 'src/world/core/compose.js', "angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });", "angle: Number.isFinite(e.angle) ? e.angle : 0 });"],
 ];

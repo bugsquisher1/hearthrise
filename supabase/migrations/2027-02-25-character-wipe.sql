@@ -177,6 +177,8 @@ declare
     /* the company's kit-trade jobs, its trade XP on the jobs' table and its Fine and Master goods (1073-k1-job-slice.sql): earned by heroes
        the wipe clears; trade_jobs keys on player_state, so it goes in the same TRUNCATE */
     'trade_jobs', 'company_trade_xp', 'company_stock',
+    /* what a hero's finished job handed over to training (1654-job-then-train.sql): of jobs the wipe clears */
+    'trade_job_then',
     /* the hall's works an account bought (1099-hall-work-buy.sql): paid with gold the wipe also clears; a wiped account's hall starts bare */
     'account_hall_works',
     /* the workbench tiers bought and the tools worn (1502-work-benches.sql): gold and work the wipe also clears */
@@ -201,6 +203,8 @@ declare
     'hr_feature_switches',
     /* the friend link (1044-friend-link.sql): an account's link and the link it arrived by, part of the friend graph, which stays */
     'friend_link_codes', 'friend_link_redeemed',
+    /* an account's own favorites and notes on its friends (1650-friend-marks.sql): part of the friend graph, which stays */
+    'friend_marks',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a

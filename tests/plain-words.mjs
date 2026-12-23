@@ -149,6 +149,16 @@ const plain = (/** @type {string} */ s) => s.replace(APPROVED_RE, '');
 
 /* A line a rule hits that is right as it stands: "<lang> <id>": [rule, why]. A row that hits nothing any more is red. */
 export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} */ ({
+  'en entry.board_tip': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'en entry.servers': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pt-BR entry.online': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pt-BR entry.offline': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pt-BR entry.board_tip': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pt-BR entry.servers': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pl-PL entry.online': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pl-PL entry.offline': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pl-PL entry.board_tip': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
+  'pl-PL entry.servers': ['machinery', 'the servers\' state on the sign-in screen and its notice board, the one place it is the subject (owner-approved prototype, 2026-12-22)'],
   'en factions.said_venn_join': ['we-voice', 'Venn speaks for the company: a character in the world, the narrative voice (CLAUDE.md §11)'],
   'en factions.said_holly_swap': ['we-voice', 'Holly speaks for her vigil: a character in the world'],
   'en factions.said_venn_swap': ['we-voice', 'Venn speaks for the company: a character in the world'],
@@ -161,6 +171,8 @@ export const ALLOW = Object.freeze(/** @type {Record<string, [string, string]>} 
   'en depth.wisely': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en depth.above': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
   'en depth.ideal': ['second-person', 'the owner\'s own heading or line for the Depth Guide and the Hunts window, word for word (Tyler 2026-12-22)'],
+  'en crew.you': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: the banner over this account\'s seats and its row on a board'],
+  'en crew.in_your_party': ['second-person', 'the language guide\'s rule 11: "your" and "You" stay in a label that tells this account\'s things from another player\'s, as Your Heroes does: a friend in this party, not in another one'],
   'en clan.invite_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en clan.removed_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],
   'en shop.offer_alert': ['second-person', 'a notification to this player names the player as its object, the genre\'s system-message form'],

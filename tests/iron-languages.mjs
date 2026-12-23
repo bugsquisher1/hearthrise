@@ -196,7 +196,7 @@ async function checks(overrides, shots, opts) {
           if (e.scrollWidth > e.clientWidth + 1 && cs.overflowX !== 'visible') return q + ' clips the name';
           return r.right > box.right + 1 ? q + ' runs past its row' : '';
         }, [sel, LONG]);
-        await byId('hunts'); await page.waitForTimeout(600);
+        await byId('hunts'); await wait(page, () => !!document.querySelector('[data-hs-win="hunts"] .hi-seat-name'), null, 8000); await page.waitForTimeout(200);
         const seat = await whole('[data-hs-win="hunts"] .hi-seat-name');
         if (seat) fails.push('IL-8' + at + ' Hunts: ' + seat);
         await shut(); await page.waitForTimeout(300);
@@ -235,7 +235,8 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"]:not(:lang(en)) ';
 const MUTANTS = [
-  ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', L + '.hs-win-head { container-type: inline-size; }', ''],
+  /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
+  ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],
   ['IL-2 the dock\'s words share its width evenly', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:lang(pl) .hi-dock-g { grid-template-columns: 42px 80px 34px; }', ''],
   ['IL-3 a long column head stays on one line', 'src/styles/iron-market.css', L + '.mk-lh { align-items: end; white-space: normal;', L + '.mk-lh { align-items: end;'],
   ['IL-3 four lists keep their long names', 'src/shell/windows/market/iron-rares.js', "(f.trait && !v ? word : '')", "''"],
@@ -249,7 +250,7 @@ const MUTANTS = [
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: calc(3 * var(--m-ap)); }\n:root[data-ui="iron"] .rr-lead small { flex: 1 0 100%; }',
     ':root[data-ui="iron"] .rr-lead:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }\n:root[data-ui="iron"] .rr-lead small { grid-column: 1 / -1; }'],
   ['IL-8 a long title is cut on its narrow plate again', 'src/shell/shell.js', 'if (ironNow) fitTitle(w);', ''],
-  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name {', '.hi-seat-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
+  ['IL-8 a Hunts seat cuts a long name again', 'src/styles/hunts-iron.css', '.hi-seat-name { grid-area: name;', '.hi-seat-name { grid-area: name; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ['IL-8 a Shop service row cuts a long name again', 'src/styles/iron-shop.css', '.sp-hero b {', '.sp-hero b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis;'],
   ['IL-8 the Hunt Report\'s left column ignores its trim again', 'src/styles/report.css', '.is-staged > .rr-left { position: relative; contain: size;', '.is-staged > .rr-left { position: relative; height: 0; min-height: 100%;'],
 ];

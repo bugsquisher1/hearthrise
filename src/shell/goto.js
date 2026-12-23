@@ -42,7 +42,7 @@ export function targetOf(place) {
   if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };
   if (place.kind === 'market') return { win: 'market', tab: 'browse', find: null };
   if (place.kind === 'hunt') return place.hunt ? { win: 'hunts', tab: place.hunt, find: null } : null;
-  /* a creature's facts (windows/monster.js factsTarget reads this one row) */
+  /* a creature's facts (factsTarget below reads this one row) */
   if (place.kind === 'monster') return place.id ? { win: 'monster', tab: place.id, find: null } : null;
   if (place.kind === 'farm' || place.kind === 'house') return { win: place.kind, tab: null, find: null };
   /* a weapon glow is bought on the Character window's Outfit tab (windows/character/glow.js); the Key Ring in the bag (inventory/key-ring.js) */
@@ -55,6 +55,10 @@ export function targetOf(place) {
   if (place.kind === 'recruits') return { win: uiIron(globalThis.document) ? 'recruit' : 'characters', tab: null, find: null };
   return null;
 }
+
+/** The link that opens creature `id`'s page (windows/monster.js); `hunt`, the ground it was opened from, picks whose numbers the page
+    states (a link's `find`, taken by the page as it opens, never a row to ring). */
+export const factsTarget = (id, hunt = null) => ({ win: targetOf({ kind: 'monster', id: 'x' }).win, tab: id, find: hunt || null });
 
 const keyOf = (g) => [g.win, g.tab || '', g.find || ''].join('|');
 /** The attribute value back into a target, or null when it is not one. */

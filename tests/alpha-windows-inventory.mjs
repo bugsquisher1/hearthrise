@@ -345,6 +345,7 @@ async function checks(overrides, shots, opts) {
             rows: new Set(lis.filter((q) => q.top >= b.top - 0.5 && q.bottom <= floor + 0.5).map((q) => Math.round(q.top))).size,
             cut: lis.filter((q) => q.top < floor - 0.5 && q.bottom > floor + 0.5).length, scrolls: box.scrollHeight > box.clientHeight + 1,
             slotsSeen: !!cap && cap.getClientRects().length > 0 && shown(cap) && !meet(cap.getBoundingClientRect(), doll), dollH: Math.round(doll.height),
+            onFrame: Math.round(win.querySelector('.iv-foot').getBoundingClientRect().bottom - win.querySelector('.iv').parentElement.getBoundingClientRect().bottom),
             bagH: box.clientHeight, winH: win.offsetHeight, form: win.querySelector('.iv').getAttribute('data-form'),
             overBar: !!bar && meet(win.getBoundingClientRect(), bar.getBoundingClientRect()), dispatch: [...win.querySelectorAll('[data-hs-act="dispatch"]')].some((d) => d.getClientRects().length > 0),
 rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...win.querySelectorAll('.iv-item.is-on [data-hs-act="primary"]')].some(shown),
@@ -357,6 +358,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         if (rest.n !== 14 || rest.lost.length) fails.push('AW-141 a worn slot is cut in a hunt (P0-2)' + at + ': ' + JSON.stringify(rest));
         if (rest.rows < 4 || rest.cut) fails.push('AW-141 the bag shows fewer than 4 whole rows in a hunt (P0-2)' + at + ': ' + JSON.stringify(rest));
         if (!rest.slotsSeen) fails.push('AW-141 Slots is hidden or under the doll (P1-3)' + at + ': ' + JSON.stringify(rest));
+        if (rest.onFrame > 0) fails.push('AW-141 the gold and the presses lie on the window\'s frame in a hunt (P0-2)' + at + ': ' + JSON.stringify(rest));
         if (rest.overBar) fails.push('AW-141 the Inventory lies over the action bar (P1-1)' + at);
         if (rest.rares !== 1) fails.push('AW-141 the Rare does not stand in the bag' + at + ': ' + JSON.stringify(rest));
         const press = async (sel) => { const why = await pressBlock(page, sel); if (why) { fails.push('AW-141 could not press ' + sel + ': ' + why + at); return false; } await page.click(sel); await page.waitForTimeout(400); return true; };
@@ -387,6 +389,10 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
           const d = await read();
           if (!d.list) fails.push('AW-141 a slot\'s list does not stand over the bag' + at + ': ' + JSON.stringify(d));
           still(d, 'a slot\'s list');
+          /* ...however long that list is: the seat's own few pieces fit the bag's room, so a long one is planted (P1-3) */
+          await page.evaluate(() => { const x = document.createElement('p'); x.style.height = '2000px'; document.querySelector('[data-hs-win="inventory"] .iv-slot').append(x); });
+          await page.waitForTimeout(300);
+          still(await read(), 'a slot\'s long list');
           await page.click('[data-hs-win="inventory"] .iv-slot > .is-close');
           await page.waitForTimeout(300);
         }
@@ -555,7 +561,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         if (!raised) fails.push('AW-34 no bag pocket raised its tooltip');
         await page.keyboard.press('b');
         await page.waitForTimeout(450);
-        await page.mouse.move(40, 40);
+        /* read before the pointer moves: a move puts a gone row's tip away by itself, so after one this proves nothing of the close */
         if (await page.evaluate(() => !!document.querySelector('.hw-tip.is-on'))) fails.push('AW-34 an item tooltip stayed on screen after its window closed by hotkey');
         await page.keyboard.press('b');
         await page.waitForSelector('.hw-slot[data-slot="helmet"]', { timeout: 4000 }).catch(() => fails.push('AW-34 B did not open the bag again'));
@@ -1190,8 +1196,9 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
 const MUTANTS = [
   /* AW-141 the iron Inventory in a hunt (play-test 2026-12-21 P0-2, P1-3) */
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';", "  const want = 'full';"],
-  ['AW-141 a slot\'s list sizes the window (P1-3)', 'src/styles/iron-inventory.css', 'box-sizing: border-box; height: 0;', 'box-sizing: border-box;'],
-  ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/iron.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
+  /* the bag's view holds one height since the approved window, so the list's own height no longer sizes it: its place over the bag does (P1-3) */
+  ['AW-141 a slot\'s list takes its room from the bag (P1-3)', 'src/styles/iron-inventory.css', '.iv-view > .iv-over { grid-row: 1 / 3; }', '.iv-view > .iv-over { grid-row: 3; }'],
+  ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/item-facts.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
   ['AW-141 the keys are lost with the press that closed a list', 'src/shell/windows/inventory/iron.js', "if (held && (!root.contains(at)", "if (false && (!root.contains(at)"],
   ['AW-141 a list\'s X shuts Item Details too', 'src/shell/windows/inventory/item-acts.js', "if (sc.slot && el.matches('.is-close')) return false;", ''],
   ['AW-141 a covering Item Details hides the list it opened', 'src/styles/iron-inventory.css', '.iv-item.is-under { visibility: hidden; }', '.iv-item.is-under { visibility: visible; }'],

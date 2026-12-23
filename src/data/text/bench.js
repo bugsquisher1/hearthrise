@@ -88,4 +88,23 @@ export const BENCH_TEXT = Object.freeze({
   tier_bought: '{tier} {bench} bought',
   tiers_close: 'Back to Jobs',
   /* the station's line while the trade has no workstation */
+  /* TRAIN AFTER THIS JOB (1654-job-then-train.sql; Tyler 2026-12-21: "Train X skill when job completes", no limit on how long): the switch and
+     its skill under the order, the tip, and the running job's Then row */
+  after_job: 'Then',
+  train_after: 'Train After This Job',
+  train_skills: 'Skill to Train',
+  train_tip_sub: 'Uses the hero\'s free time',
+  train_tip_starts: 'Starts',
+  train_tip_starts_v: 'At the end of the job',
+  train_tip_stops: 'Stops',
+  train_tip_stops_v: 'On Stop, or when the gold runs out',
+  train_tip_long: 'Trains for',
+  train_tip_long_v: 'No limit',
+  train_tip_cost: 'Costs',
+  train_tip_cost_v: 'Yard fee each hour',
+  train_tip_early: 'Free on the home dummy. Stopping the job early cancels the training.',
+  train_locked: 'Training opens at Level {level}',
+  then_train: 'Trains {skill}',
+  then_rest: 'Rests in town',
+  train_waited: 'Training did not start after the last job.',
 });

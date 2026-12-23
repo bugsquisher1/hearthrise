@@ -50,6 +50,7 @@
 //   S15 A HERO IS ALWAYS DRAWN: in its last look while a new one's art is on its way (wardrobe.js).
 // ════════════════════════════════════════════════════════════════════════
 import { showsOnGround } from './ground-loot.js';
+import { createLootFall, dropsOf } from './loot-fall.js';
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
@@ -84,7 +85,7 @@ const OFFSETS = Object.freeze([[0, 0], [12, -5], [-12, -5], [0, -10]]);
 const NAME_DY = -12, BIG_DY = -14, LEVEL_DY = -26;   // above the head anchor (core/compose.js: a float over a drawn unit starts clear of its name)
 
 /**
- * @param {{timeline: object, book: object, wear?: (id: string) => boolean, read: () => object}} o
+ * @param {{timeline: object, book: object, wear?: (id: string) => boolean, falls?: () => boolean, read: () => object}} o   (falls: a kill's items fall, loot-fall.js)
  *   timeline  the character's timeline (positionAt, clientAt, tileMs)
  *   book      the world's sprite book (core/book.js): clip fps and lengths
  *   wear      (sprite id) => can it be drawn now (wardrobe.js)
@@ -100,6 +101,7 @@ export function createHuntScene(o) {
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
   const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
   const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed, ringed, wardrobe.worn];
+  const lootFall = createLootFall();
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
   const hook = createClipHook({ book, timeline: tl, foes: (u, tt) => isHero(u) !== isHero(tt), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
@@ -268,8 +270,10 @@ export function createHuntScene(o) {
         if (falls && dead.has(ev.t)) return true;
         if (falls) dead.set(ev.t, start);
         if (!isHero(ev.t)) {
-          const loot = ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => showsOnGround(read.groundLoot, id, read.level)) : [];
-          if (loot.length) {
+          const iron = !!(o.falls && o.falls()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
+          const spot = iron ? fixed(ev.t, start) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
+          if (spot) fx.push(...dropsOf([...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
+          else if (loot.length) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start);
           }
@@ -489,6 +493,7 @@ export function createHuntScene(o) {
   function frame(now) {
     read = fresh();
     levelMoment(now);
+    lootFall.see(read.huntFromMs, read.loot, now, drawnAt !== null && now - drawnAt <= SCENE_TIMING.staleMs, read.coins);
     let hero = null;
     const units = [];
     const ids = tl.units();
@@ -592,4 +597,4 @@ export function createHuntScene(o) {
 }
 
 /* S5 THE CHARACTER'S ONE LIVE SCENE for a hunt, kept across a switch of the viewed character (live-scene.js liveScenes) */
-export const { liveSceneOf, endLiveScene } = liveScenes((cs, o) => createHuntScene({ timeline: cs.timeline, book: o.book, wear: o.wear, read: () => readHunt(cs, o.peers) }));
+export const { liveSceneOf, endLiveScene } = liveScenes((cs, o) => createHuntScene({ timeline: cs.timeline, book: o.book, wear: o.wear, falls: o.falls, read: () => readHunt(cs, o.peers) }));

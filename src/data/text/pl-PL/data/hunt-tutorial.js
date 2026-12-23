@@ -136,7 +136,7 @@ export const HUNT_TUTORIAL = {
   'Open Tamsin\'s Tally (Q) and press Take on Giant Rats. Tamsin pays for the kills.': 'Otwórz Zlecenia Tamsin (Q) i kliknij Weź przy zleceniu „Wielkie Szczury”. Tamsin płaci za każdego zabitego potwora.',
   'Press Take on Giant Rats.': 'Kliknij Weź przy zleceniu: Wielkie Szczury.',
   'Open Hunts, pick the Mill Cellar and press Enter.': 'Otwórz Polowania, wybierz Piwnicę Młyna i kliknij Wejdź.',
-  'Select Mill Cellar, then Enter.': 'Wybierz Piwnicę Młyna, potem Wejdź.',
+  'Select Mill Cellar, then the Enter button.': 'Wybierz Piwnicę Młyna, potem Wejdź.',
   'Load arrows from the bag onto the Action Bar.': 'Przenieś strzały z torby na Pasek akcji.',
   'Leave the hunt, then load arrows from the bag.': 'Opuść polowanie, potem załaduj strzały z torby.',
   'Combat is automatic, even with the game closed.': 'Walka jest automatyczna, także po zamknięciu gry.',

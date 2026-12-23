@@ -2732,7 +2732,7 @@ async function pageRules(overrides, shots) {
       const rpcs = s.calls.slice(badgeAt).filter((c) => PARTY_RPCS.includes(c.name)).map((c) => c.name);
       if (!marked || rpcs.length) fails.push('UI-BADGE [' + tag + '] a click on the invite\'s number ' + JSON.stringify({ marked, rpcs }));
       /* UI-1b A TAB'S LINE IS WHOLE OR ITS SHORT WORD (QA pass 9: "Hunting in Meadowbrook T...", "Working: Pull T..."): on a strip too narrow
-         for the whole lines every tab says Hunting or In town, and no line is cut; at the full width the whole lines come back */
+         for the whole lines every tab says Hunting or Idle, and no line is cut; at the full width the whole lines come back */
       if (!vp.height || vp.height > 540) {
         const lineOf = () => page.evaluate(() => Array.from(document.querySelectorAll('.char-tab .char-tab-doing')).map((d) => ({ t: d.textContent, cut: d.scrollWidth > d.clientWidth + 1, full: d.closest('.char-tab').title, w: [d.clientWidth, d.scrollWidth] })));
         /* (a badge takes no room of the line's since QA pass 10, so two heroes' whole lines fit at 1280 px: 1024 px is the narrow strip) */
@@ -2742,7 +2742,7 @@ async function pageRules(overrides, shots) {
         await page.waitForTimeout(300);
         const wide = await lineOf();
         if (narrow.length !== 4 || narrow.some((d) => d.w[0] < 20)) fails.push('UI-1b [' + tag + '] CONTROL: the strip at 1280 and 1024 px holds ' + JSON.stringify(narrow));
-        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|In town)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 or 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
+        if (narrow.some((d) => d.cut || (d.t !== d.full && !/^(Hunting|Idle)$/.test(d.t)))) fails.push('UI-1b [' + tag + '] at 1280 or 1024 px a tab\'s line is cut: ' + JSON.stringify(narrow));
         /* UI-1c A TAB NEVER NARROWS (playtest loops 5 to 7: a job's end moved every tab, the press landed on the wrong hero): each holds the width it stood at */
         const held = await page.evaluate(() => Array.from(document.querySelectorAll('.char-tab[data-app="show"]')).map((b) => [b.parentElement.style.minWidth, b.getBoundingClientRect().width]));
         if (!held.length || held.some(([m, w]) => !(parseFloat(m) >= w - 1))) fails.push('UI-1c [' + tag + '] a tab gives its width back: ' + JSON.stringify(held));
@@ -2928,7 +2928,9 @@ async function pageRules(overrides, shots) {
           const warns = sent(s, 'hr_hunt_party_warn').length, starts = sent(s, 'hr_hunt_party_start').length;
           s.warnReplies.push(reply);
           await page.click(go);
-          await page.waitForTimeout(600);
+          /* read at the answer, not at a clock: a busy runner's reply took longer than the 600 ms waited here before */
+          await wait(page, (q) => !/^Notifying/.test(document.querySelector(q + '.hh-intent-msg').textContent), W, 6000).catch(() => {});
+          await page.waitForTimeout(100);
           const read = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
           if (read[0] !== want || read[1] !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length < warns + 1 || sent(s, 'hr_hunt_party_start').length !== starts)
             fails.push('UI-TRUTH [' + tag + '] a warning that did not land (' + JSON.stringify(reply) + ') reads ' + JSON.stringify(read) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - starts));

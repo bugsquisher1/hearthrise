@@ -511,9 +511,9 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'retired from play; tools/balance-program/stamina-day.mjs models the day'),
     ev: 'CONFIRMED (read)' }),
   L('econ.hunt-block', 'economy', 'global', 'Bought hunting block price', {
-    at: [at('src/data/time-blocks.js', 'priceHourPm: 2150,')],
-    def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4.3 then 6.45 hours of the hero\'s wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day\'s blocks',
-    range: '2.15 hours of wage a block hour (band 1.5 to 2.5, 04 section 11; 2.0 until imbuements lost their fee, S-266); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero\'s Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)',
+    at: [at('src/data/time-blocks.js', 'priceHourPm: 2000,')],
+    def: 'block n of the UTC day costs ceil(2 h x priceHourPm / 1000 x wage(levelStep(L)) x 1.5^(n - 1)) (src/core/wage.js blockPrice): 4 then 6 hours of the hero\'s wage; each adds 2 h of stamina, 2 a day, banked to the cap + a day\'s blocks',
+    range: '04 section 11: 2.0 hours of wage a block hour (band 1.5 to 2.5); validate refuses 1.0 or less (a block hour would sell for what it pays). RULED (Tyler 2026-11-22), not levers: 2 h a block, x1.5 a block, 2 a day; a per-hero cost reads the hero\'s Level (Tyler 2026-11-22). SQL twin hr_time_block_price (1058, generated)',
     touches: 'a gold sink and the hours past the 10 h day (14 h at most, 16 h with Premium)', out: [], f: [],
     tests: [['tests/hunting-blocks.mjs', 'the wage twin at every step, the day, two blocks at x1.5 priced on the wage, the third refused']], testReads: ['TIME_BLOCKS', 'blockPrice'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/stamina-day.mjs models the day'),
@@ -521,7 +521,7 @@ export const GEAR_ECONOMY = [
   L('econ.house-block-off', 'economy', 'global', 'What a larger house takes off a hunting block', {
     at: [at('src/data/homestead-tiers.js', 'const HOUSE_BLOCK_OFF_PM =')],
     def: 'permille off every bought hunting block of the account by house size: 0, 0, 100, 150, 200, 250 (src/core/wage.js houseBlockPrice; SQL twin hr_property_perks, 1596)',
-    range: '0 to 250, never falling with size: 250 leaves the block at 1.61 hours of wage, over the band floor of econ.hunt-block (1.5)',
+    range: '0 to 250, never falling with size: 250 leaves the block at the 1.5 hours of wage that is econ.hunt-block\'s band floor',
     touches: 'what a deed past the House is worth to a company that buys hunting', out: [], f: ['E43'],
     tests: [['tests/hunting-blocks.mjs', 'the twin by house size, the discounted price charged, the list price refused']], testReads: ['PROPERTY_TIERS'],
     perturb: NP('outside-hunt', 'a block is bought in town or mid-hunt, never by a cell; tools/balance-program/redesign/sinks/stages.mjs and ledger.mjs read it'),

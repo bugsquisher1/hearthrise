@@ -47,10 +47,8 @@ export const TIME_BLOCKS = Object.freeze({
     /* Each block of the day costs growthNum / growthDen of the one before it (Tyler: x1.5). */
     growthNum: 3,
     growthDen: 2,
-    /* LEVER (econ.hunt-block): one block hour's price in permille of an hour of wage (04 section 11: band 1.5 to 2.5).
-       2.0 until imbuements lost their fee (S-266, 2026-12-23), which burned 5% of a company's gold: this lever took that share
-       (tests/econ-levers.mjs EL-SINK, EL-WORK). */
-    priceHourPm: 2150,
+    /* LEVER (econ.hunt-block): one block hour's price in permille of an hour of wage (04 section 11: 2.0, band 1.5 to 2.5). */
+    priceHourPm: 2000,
   }),
   /* Town work: 2 h more of the hero's day a block (Tyler), at most 4 a server day (Tyler: "Bought town work stays at 4 blocks"), each
      x1.5 the one before it (the hunting block's rule). LEVER (econ.work-block): priceHourPm, one block hour's price in permille of an

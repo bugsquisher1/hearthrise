@@ -149,7 +149,7 @@ async function checks(overrides) {
     await openFar(page);
     await page.click('.hw-hunt[data-hunt="' + hunt + '"]');
     await page.waitForTimeout(500);
-    await wait(page, () => { const e = document.querySelector('.hw-hd-call .hw-call-line'); return !e || !/^Checking/.test(e.textContent); });   // the price asked of the server is in
+    await wait(page, () => { const e = document.querySelector('.hw-hd-call .hw-call-line'); return !!e && !!e.textContent && !/^Checking/.test(e.textContent); }, null, 20000);   // the price asked of the server is in (a loaded machine: over 6 s, 2026-12-23)
   };
   const press = async (page, sel, rule) => { try { await page.click(sel, { timeout: 1500 }); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
   /* The plate's own settings: its line in HUD layout (key U) and its toggle in Settings, Interface. */

@@ -584,7 +584,7 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['EI-12 the lowered Risk is looked for in the Depth', 'src/shell/windows/report-side.js', 'falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null', 'falls.length ? depthOf(cur, cards) : null'],
   ['EI-11 a report first opened on an empty hunt never picks a Seal (H89)', 'src/shell/windows/report-stage.js', 'if (st.pick === undefined || st.pick === null || gone || (again && st.pick === st.led)) {', 'if (st.pick === undefined || gone) {'],
-  ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || live)", "'hidden', !home.hidden)"],
+  ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || (live && !run))", "'hidden', !home.hidden)"],
   ['EI-10 the next Cache is looked for in one bag', 'src/shell/windows/cache.js', 'all = slotFor(shell) === null ? [cs] : heroes', 'all = [cs]'],
   ['EI-10 every Cache is opened for the hero on screen', 'src/shell/windows/cache.js', '? { ...ctx, character: o } : ctx;', '? ctx : ctx;'],
   ['EI-1 the window stands empty with no hero left to recruit (H59)', 'src/shell/windows/recruit.js', "if (!o) queueMicrotask(() => ctx.wm.close('recruit'));", ''],

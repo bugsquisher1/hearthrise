@@ -24,10 +24,11 @@ import { pieceSales, TABS } from './shop.js';
 import { t } from '../../render/player-text.js';
 import { heroesOf, paintFaces } from './shop-iron/parts.js';
 import { patchShelves } from './shop-iron/shelves.js';
-import { buyingOf, patchCounter } from './shop-iron/counter.js';
+import { buyAskOf, buyingOf, patchCounter } from './shop-iron/counter.js';
 import { fitsOf } from './shop-iron/compare.js';
 import { patchSell, actSell } from './shop-iron/sell.js';
 import { patchServices, actServices } from './shop-iron/services.js';
+import { asksFirst } from '../spend-ask.js';
 import { actMount, mountPicked } from './shop-iron/mounts.js';
 import { speak, worthOf } from './shop-iron/say.js';
 
@@ -89,6 +90,15 @@ function buyPicked(ctx, st, sc, view, repaint) {
   }, b.to).then((r) => { const set = r && r.ok ? worthOf(o.item, b.total, purse) : null; if (set) speak(view, set, repaint); });
 }
 
+/* A purchase over the player's own line asks first (../spend-ask.js): the counter shows the question (shop-iron/counter.js askStanding) until its
+   Buy, a Cancel, or anything about it moving. True: it was asked, and nothing is sent. */
+function askedFirst(ctx, sc, ask, repaint) {
+  if (!ask || !asksFirst(ctx, ask.total)) return false;
+  sc.ask = { key: ask.key, said: JSON.stringify(ask) }; sc.msg = '';
+  repaint();
+  return true;
+}
+
 function outfit(ctx, st, sc, view, repaint) {
   const all = outfitPlan(outfitHeroes(st.cs, ctx.peers()), st.gold);
   if (!all) { repaint(); return; }
@@ -102,8 +112,15 @@ function actBuy(ctx, st, sc, view, action, el, repaint) {
   if (mount && actMount(ctx, st, sc, mount, action, repaint)) return true;
   if (action === 'qty') { view.qty = Number(el.getAttribute('data-n')) || 1; repaint(); return true; }
   if (action === 'deliver') { view.to = Number(el.getAttribute('data-slot')); repaint(); return true; }
-  if (action === 'outfit') { outfit(ctx, st, sc, view, repaint); return true; }
-  if (action === 'buy') { buyPicked(ctx, st, sc, view, repaint); return true; }
+  if (action === 'confirm-no') { sc.ask = null; repaint(); return true; }
+  if (action === 'confirm-yes') {
+    const now = buyAskOf(ctx, st, view), was = sc.ask;
+    sc.ask = null;
+    if (!now || !was || was.said !== JSON.stringify(now)) repaint(); else if (now.key === 'party') outfit(ctx, st, sc, view, repaint); else buyPicked(ctx, st, sc, view, repaint);
+    return true;
+  }
+  if (action === 'outfit') { if (!askedFirst(ctx, sc, buyAskOf(ctx, st, view), repaint)) outfit(ctx, st, sc, view, repaint); return true; }
+  if (action === 'buy') { if (!askedFirst(ctx, sc, buyAskOf(ctx, st, view), repaint)) buyPicked(ctx, st, sc, view, repaint); return true; }
   if (action === 'svc') { sc.tab = 'services'; view.svc = el.getAttribute('data-svc'); sc.msg = ''; repaint(); return true; }
   if (action === 'equip-picked') {
     const o = st.shop ? st.shop.offers.find((x) => x.offer === view.pick) : null, b = o ? buyingOf(ctx, st, view, o, fitsOf(heroesOf(ctx), o.item)) : null;

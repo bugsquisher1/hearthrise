@@ -309,7 +309,7 @@ export function createAlertCenter(account, opts) {
        hero): a quiet line was said by its own card, so it is saved as told like a line that was shown */
     if (c.quiet) keepSeenByAll(cs, stored, ids);
     if (c.quiet) return false;
-    if (!alertShown(cs, c.kind)) return false;
+    if (!alertShown(cs, c.kind, account.characters())) return false;
     /* ONE LINE ONCE ON SCREEN (QA pass 4: "Party ended" three times, one a hero of the same party): the same words of the same kind already
        standing are not said again */
     /* ...and the hero it was dropped for has seen it too, in its saved list (QA pass 7: "Torva: Died · The rest hunt on" came back on every

@@ -20,6 +20,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { keylessOn, withoutKeys } from '../key-words.js';
+import { withKeys } from '../key-map.js';
 import { factionIconHtml } from '../widgets/bits.js';
 import { sideName, sideMotto, faceOf, said, waitWords, spanWords } from '../faction-words.js';
 import { holdAsks } from '../armed-ask.js';
@@ -75,7 +76,7 @@ export function renderFactionJoin(ctx) {
     + '<button type="button" class="hh-tool is-link" data-hs-act="fx-join-back">' + esc(t('factions.press_back')) + '</button></div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<ul class="hfx-sides"></ul>'
-    + '<div class="hsum-actions hdeath-actions hfx-foot"><small class="hfx-later">' + esc(keylessOn(ctx) ? withoutKeys(later) : later) + '</small>'
+    + '<div class="hsum-actions hdeath-actions hfx-foot"><small class="hfx-later">' + esc(keylessOn(ctx) ? withoutKeys(later) : withKeys(later)) + '</small>'
     + '<button type="button" class="hh-tool" data-hs-act="fx-not-now">' + esc(t('factions.not_now')) + '</button></div></div>';
 }
 

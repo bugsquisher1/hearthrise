@@ -5,6 +5,7 @@
 // nothing. Under reduced motion each stands on its first frame. A hero wears their own outfit in their own colors (src/render/outfit-sprite.js).
 // ════════════════════════════════════════════════════════════════════════
 import { attr } from '../../../render/paint.js';
+import { motionReduced } from '../../../render/motion.js';
 import { outfitArt, outfitMasks, dyesOf } from '../../../render/outfit-sprite.js';
 import { recolourPixels } from '../../../world/hero-dye.js';
 import { lookColors } from '../../../data/outfits.js';
@@ -13,7 +14,7 @@ import { outfitOf } from '../../../session/character-sections.js';
 import { el, IMG, LOADED } from './brush.js';
 
 /** Whether the player asked for less motion. */
-export const still = (doc) => { const w = doc.defaultView; return !w || !w.matchMedia || w.matchMedia('(prefers-reduced-motion: reduce)').matches; };
+export const still = (doc) => { const w = doc.defaultView; return !w || !w.matchMedia || motionReduced(w); };
 
 /** Call `step` every `ms` until `node` leaves the page; never under reduced motion. */
 export function beat(node, ms, step) {

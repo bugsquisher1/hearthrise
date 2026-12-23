@@ -68,6 +68,8 @@ import { CHRONICLE } from './chronicle.js';
 import { GLOW } from './glow.js';
 import { DETAILS } from './details.js';
 import { STALL } from './stall.js';
+import { SETGUIDE } from './setguide.js';
+import { SETWIN } from './setwin.js';
 import { ESTATE } from './estate.js';
 import { ANNEX } from './annex.js';
 import { BENCH } from './bench.js';
@@ -177,6 +179,8 @@ const SURFACES = {
   glow: GLOW,
   details: DETAILS,
   stall: STALL,
+  setwin: SETWIN,
+  setguide: SETGUIDE,
   estate: ESTATE,
   annex: ANNEX,
   bench: BENCH,

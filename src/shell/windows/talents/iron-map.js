@@ -10,6 +10,7 @@
 // FOUR STATES: learned (full color, lit bronze), available (a gold edge), locked (carved in cold stone, a lock where nothing leads to it yet), and
 // recommended (the ember, on an available talent the path takes next).
 // ════════════════════════════════════════════════════════════════════════
+import { motionReduced } from '../../../render/motion.js';
 import { ABILITIES } from '../../../data/abilities.js';
 import { NODE_INDEX, TALENT_RULES } from '../../../data/talents.js';
 import { attr, cls, text } from '../../../render/paint.js';
@@ -125,7 +126,7 @@ function lowHtml(ctx, sc, v, book) {
 
 // ── THE FIRE'S CLOCK ────────────────────────────────────────────────────
 const RUNS = new WeakMap();
-const calm = (win) => !!(win && win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const calm = (win) => motionReduced(win);
 
 /* how far along its way the heat of a spent point has come */
 const pulseAt = (p, now) => { const f = (now - p.t0 - 90) / p.ms; return f <= 0 ? 0 : (1 - Math.pow(1 - Math.min(1, f), 1.5)) * p.len + Math.max(0, f - 1) * p.len; };

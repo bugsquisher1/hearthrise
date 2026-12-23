@@ -11,6 +11,7 @@
 // where the least is drawn. A pin is the list's own press (data-hs-act="pick", ./hunts.js), so the map and the list pick the same way.
 // Nothing here is a number the client authors: what a ground is to the party is handed in (./hunt-chart.js).
 // ════════════════════════════════════════════════════════════════════════
+import { motionReduced } from '../../render/motion.js';
 import { HUNT_CHART, CHART, SHEETS, EDGE } from '../../data/hunt-chart.js';
 import { cls, attr, prop, style, markup, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -171,7 +172,7 @@ export function huntMap(host) {
       if (!art) continue;
       const pin = chart.pins.find((q) => q.hunt === p.hunt), was = /** @type {HTMLCanvasElement} */ (el.querySelector('.hmap-place')), seen = String(!!p.seen);
       if (was && was.getAttribute('data-seen') === seen) continue;
-      if (was && p.seen && !view.matchMedia('(prefers-reduced-motion: reduce)').matches) { attr(was, 'data-seen', seen); soak(was, doc, art, pin); continue; }
+      if (was && p.seen && !motionReduced(view)) { attr(was, 'data-seen', seen); soak(was, doc, art, pin); continue; }
       if (was) was.remove();
       const cv = placeArt(doc, art, pin, p.seen);
       attr(cv, 'data-seen', seen);

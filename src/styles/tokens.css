@@ -427,6 +427,8 @@ body[data-theme="hearthlight"] {
      opacity the Danger marks slider's; the line is the palette's torch, always solid, so it reads on grass, stone and dark floors */
   --world-mark-fill:     #c23a2a;
   --world-mark-line:     #f2a03a;
+  /* whole type px added to combat text (Settings, Combat Text Size: [data-text-size], at this file's foot) */
+  --world-float-step:    0;
   /* A hunting ground's air (src/world/core/hunt-atmos.js) and a blow's chips (hunt-vfx.js IMPACT_CHIPS): hr-world-56-v2 entries, drawn as whole pixels or a dither */
   --world-atmos-shimmer: #8a9aa8;
   --world-atmos-drip:    #8a9aa8;
@@ -815,3 +817,9 @@ body[data-ui="iron"] {
 }
 
 /* ══ IRON · rest — lane 7: every window not redrawn (frame and wording only). Only this lane writes between this line and the next IRON mark. ══ */
+
+/* ══ SETTINGS THE PLAYER PICKS (src/shell/play-prefs.js writes these attributes on <html>; none: the values above). Entries of hr-world-56-v2. ══ */
+:root[data-ui="iron"][data-text-size="large"] { --world-float-step: 1; }
+:root[data-ui="iron"][data-marks="blue"] { --world-mark-fill: #4fa8e8; --world-mark-line: #a8e4ff; }
+:root[data-ui="iron"][data-marks="yellow"] { --world-mark-fill: #e8c547; --world-mark-line: #ffd36a; }
+:root[data-ui="iron"][data-marks="white"] { --world-mark-fill: #c4ccd2; --world-mark-line: #e6dcbc; }

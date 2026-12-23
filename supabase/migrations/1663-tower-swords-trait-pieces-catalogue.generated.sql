@@ -89,7 +89,7 @@ comment on table public.hr_piece_bases is '1663-tower-swords-trait-pieces-catalo
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
-  (true, 3, array[1, 8, 15]::int[], 1, 2, array['file_breaker+rams_head']::text[], 20, 32);
+  (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'candle_stub+den_watch', 'candle_stub+short_drop', 'damped_down+long_draw', 'den_watch+high_and_dry', 'den_watch+short_drop', 'file_breaker+pruning_cut', 'file_breaker+rams_head', 'high_and_dry+short_drop', 'hue_and_cry+last_light', 'pyre_tender+short_drop', 'scorched_grip+slaked_lime']::text[], 20, 32);
 delete from public.hr_piece_fixed;
 delete from public.hr_piece_traits;
 insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) values
@@ -205,26 +205,26 @@ delete from public.hr_piece_bases;
 delete from public.hr_piece_depths;
 delete from public.hr_piece_grounds;
 insert into public.hr_piece_grounds (hunt_id, max_rank, gear_level, pity_step_rare, pity_step_very_rare) values
-  ('ash_gardens', 3, 80, 974286, 19486),
-  ('bellstone_cut', 1, 20, 1082540, 21651),
-  ('charwood', 3, 140, 1091200, 21825),
-  ('cobalt_delvings', 3, 140, 1091200, 21825),
-  ('coppercap_warrens', 1, 40, 1136667, 22734),
-  ('gallowgate', 3, 160, 960564, 19212),
-  ('hasks_ford', 2, 40, 967376, 19348),
-  ('krells_hold', 3, 80, 995621, 19913),
-  ('lime_kilns', 3, 100, 1136667, 22734),
-  ('meadowbrook_thicket', 1, 0, 1091200, 21825),
-  ('mill_cellar', 1, 0, 1136667, 22734),
-  ('millrace_sewer', 1, 0, 1136667, 22734),
-  ('mosslight_glade', 1, 20, 974286, 19486),
-  ('muster_barrows', 2, 60, 1136667, 22734),
-  ('pyre_field', 2, 80, 909334, 18187),
-  ('sallow_moss', 3, 120, 1091200, 21825),
-  ('the_icehouse', 2, 40, 1136667, 22734),
-  ('the_slake', 2, 40, 1136667, 22734),
-  ('the_tanyards', 3, 100, 1091200, 21825),
-  ('wickstead', 1, 0, 974286, 19486);
+  ('ash_gardens', 3, 80, 974286, 97429),
+  ('bellstone_cut', 1, 20, 1082540, 108254),
+  ('charwood', 3, 140, 1091200, 109121),
+  ('cobalt_delvings', 3, 140, 1091200, 109121),
+  ('coppercap_warrens', 1, 40, 1136667, 113667),
+  ('gallowgate', 3, 160, 960564, 96057),
+  ('hasks_ford', 2, 40, 967376, 96738),
+  ('krells_hold', 3, 80, 995621, 99563),
+  ('lime_kilns', 3, 100, 1136667, 113667),
+  ('meadowbrook_thicket', 1, 0, 1091200, 109121),
+  ('mill_cellar', 1, 0, 1136667, 113667),
+  ('millrace_sewer', 1, 0, 1136667, 113667),
+  ('mosslight_glade', 1, 20, 974286, 97429),
+  ('muster_barrows', 2, 60, 1136667, 113667),
+  ('pyre_field', 2, 80, 909334, 90934),
+  ('sallow_moss', 3, 120, 1091200, 109121),
+  ('the_icehouse', 2, 40, 1136667, 113667),
+  ('the_slake', 2, 40, 1136667, 113667),
+  ('the_tanyards', 3, 100, 1091200, 109121),
+  ('wickstead', 1, 0, 974286, 97429);
 insert into public.hr_piece_depths (hunt_id, depth, step_from) values
   ('ash_gardens', 1, 0), ('ash_gardens', 2, 29), ('ash_gardens', 3, 37), ('ash_gardens', 4, 44), ('ash_gardens', 5, 52),
   ('ash_gardens', 6, 60), ('ash_gardens', 7, 67), ('ash_gardens', 8, 75), ('ash_gardens', 9, 82), ('ash_gardens', 10, 90),

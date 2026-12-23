@@ -11,6 +11,7 @@
 //                                   game chains on later is silent, so one press is one sound; and only inside ASK_LATE_MS. A closed session or a bad local ask is quiet.
 //     a hunt cue                    the SOUND_CUE event src/hunt-view/sound-cues.js raises: its row (src/hunt-view/hunt-sounds.js),
 //                                   on the blow's instant
+//     a big find                    the same event raised by src/shell/alerts.js with `find`: a Very Rare or Signature this account found
 //     a chime (boss, Level, rare, buy, sell) that played also leaves its line in the chat's System tab (./sound-lines.js)
 //                                   Loaded by an import() after sign-in (src/shell/sound-door.js), never on the boot path.
 //   soundLevelOf(heroes)           PURE: { on, volume } from the player's two switches, the newest pick any open hero holds
@@ -44,7 +45,11 @@ export function mountSoundWatch(win, account) {
   const heroes = () => (account && typeof account.characters === 'function' ? account.characters() : []);
   mountSoundPlayer(win, () => soundLevelOf(heroes()));
   const say = (text, news) => { const chat = account && account.social && account.social.chat; if (text && chat && chat.note) chat.note(text, news); };
-  const onCue = (e) => { const d = e && e.detail; const id = cueSoundOf(d); if (id && playSound(id, d.at.start - d.at.now)) say(cueLine(id, d, heroes()), true); };   // a hunt cue (sound-cues.js raises it, SITE-10)
+  const onCue = (e) => {
+    const d = e && e.detail;
+    if (d && d.find) { playSound(d.find); return; }   // a big find (alerts.js raises it): its alert's own line is the chat's already
+    const id = cueSoundOf(d); if (id && playSound(id, d.at.start - d.at.now)) say(cueLine(id, d, heroes()), true);   // a hunt cue (sound-cues.js raises it, SITE-10)
+  };
   win.addEventListener(SOUND_CUE, onCue);
   const doc = win.document;
   let armed = false;   // a press's event is being handled: an ask begun now is that press's

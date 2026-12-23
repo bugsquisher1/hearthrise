@@ -3,14 +3,14 @@
 // (systems, lane/drop-formula, 2026-11-22; 04-math-strategy.md section 10, 12-targets.md 3.3 and 8.1, 21-flame-temper-imbue-loot.md
 // sections 1.2 D-4 and 4, 24-content-pipeline.md G8; the numbers are src/data/drop-hours.js and src/data/gear-steps.js).
 //
-// LIVE IN v0.3.0, RARES ONLY (lane/traits-live): it runs only when its caller hands the engine a `traitDrops` (combat-sim.js
+// LIVE SINCE v0.3.0 (lane/traits-live; Very Rares with 12-targets 8.14): it runs only when its caller hands the engine a `traitDrops` (combat-sim.js
 // simulateHuntInstance ctx.traitDrops), which the edge builds only from the server's read with its `trait_drops` switch on
 // (hunt-settle.js traitDropsOf, tests/drop-formula.mjs DF-6). The Lab and the tests hand it one too. With none, nothing here is called
 // and not one die is drawn.
 //
 // ONE KILL, ONE HERO (personal loot, 21 section 4): every hero at the kill (alive at it, the XP share's rule) rolls its own, on its OWN
 // server-only stream (seed domain `t:<unit>`, one a swing), so a hero's finds never depend on who else stood there, and a window cut
-// anywhere draws the same numbers. Rarest first, only the rarities DROP_HOURS.rolls lists (Rares alone in v0.3.0: a rarity not listed draws
+// anywhere draws the same numbers. Rarest first, only the rarities DROP_HOURS.rolls lists (a rarity not listed draws
 // no die and moves no pity; the Lab's what-if `drops.rolls` may list others, the server's never does, hunt-settle.js traitDropsOf):
 //   p(rarity) = chanceOf(its hours, the ground's reference kills a head an hour) / heroes at the kill
 //               x depthRarePm (x1 at depth 1 to x2 at depth 20)
@@ -34,6 +34,7 @@
 //      kindOf: armor class, weapon type, off-hand), or over every one of them when none is (nothing worn there, or the ground drops no
 //      piece of that kind). GEAR_STEPS.traitRoll.baseFit 'seat' (lane loot-choices 2026-12-12): the kind of the hero at the kill who plays
 //      the seat the Trait is sized for (fitWornFor), else the finder's; 'worn' always the finder's; 'uniform' draws over every one always.
+//      A Very Rare is fitted to a seat that can use both its Traits (fitTraitOf): Low Beam with First Blast is a mage's hood, not plate.
 //      Drawn LAST so no draw above moves
 // The piece: { key, unit, rarity, slot, base, traits: [{ id, rank }], ground, step, depth, iL, kill, atMs } (iL the ground's gearLevel: the
 // ground fixes the base; step the swing's, the one the server derives the depth from; kill the monster's unit, so the kill that made it is
@@ -97,14 +98,26 @@ export function seatOfWorn(worn, items = ITEMS) {
 
 /** THE WORN SET A BASE IS FITTED TO (lane loot-choices 2026-12-12; GEAR_STEPS.traitRoll.baseFit 'seat'): the finder's when it plays the seat
     the Trait is sized for (traits.js best.seat), else the first hero at the kill (`company`, in unit order) that plays it, else the
-    finder's. A healer's Trait found by the tank lands as the healer's kind, so the four can wear what it finds. No die is drawn here. */
-export function fitWornFor(traitId, worn, company, fit) {
+    finder's. A healer's Trait found by the tank lands as the healer's kind, so the four can wear what it finds. With nobody in that seat it
+    goes to the first of them who can use every Trait on the piece (`ids`): a party with no mage finds spell Traits on the healer's hood,
+    never on the tank's plate (played 2026-12-23). No die is drawn here. */
+export function fitWornFor(traitId, worn, company, fit, ids = [traitId]) {
   if (fit !== 'seat') return worn;
   const t = own(TRAITS, traitId) ? TRAITS[traitId] : null;
   const want = t && t.best ? t.best.seat : null;
   if (!want || seatOfWorn(worn) === want) return worn;
-  const other = (Array.isArray(company) ? company : []).find((w) => seatOfWorn(w) === want);
-  return other || worn;
+  const four = Array.isArray(company) ? company : [];
+  return four.find((w) => seatOfWorn(w) === want) || [worn, ...four].find((w) => usesAll(ids, seatOfWorn(w))) || worn;
+}
+
+/* the seats that can use a Trait at all (null: any). Healing is the healer's, a bow's Trait the ranger's, a spell's a caster's */
+const usersOf = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer'] : null);
+const usesAll = (ids, seat, traits = TRAITS) => ids.every((x) => { const by = usersOf(traits[x]); return !by || by.includes(seat); });
+
+/** THE TRAIT A PIECE'S BASE IS FITTED TO (12-targets 8.14): the first of `ids` whose own seat (traits.js best.seat) can use every Trait on the
+    piece, else the first (a Rare's one). No die is drawn here. */
+export function fitTraitOf(ids, traits = TRAITS) {
+  return ids.find((id) => usesAll(ids, traits[id].best.seat, traits)) || ids[0];
 }
 
 /** The rank one Trait rolls at `depth` on a ground whose top is `maxRank` (21 D-4): 0 when none is open. One draw only when two are. */
@@ -134,7 +147,7 @@ function makePiece(rarity, ground, step, depth, luckPm, rng, cells, slots, bases
   if (traits.some((t) => t.rank < 1)) return null;
   const list = bases[slot] || [];
   if (!list.length) return null;
-  return { rarity, slot, base: pick(basesFor(list, slot, fitWornFor(first, worn, company, fit), fit), rng), traits, ground: ground.id, step, depth, iL: row.gearLevel };
+  return { rarity, slot, base: pick(basesFor(list, slot, fitWornFor(fitTraitOf(ids), worn, company, fit, ids), fit), rng), traits, ground: ground.id, step, depth, iL: row.gearLevel };
 }
 
 /* a ground's bases (traitBasesOf), read once a ground: its rows and its gearLevel never change inside a run */

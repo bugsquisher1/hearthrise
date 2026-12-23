@@ -76,7 +76,7 @@ export const HUNTS = {
   rares_per: 'szansa za zabicie danego stworzenia',
   per_kill_alone: 'szansa przy każdym zabójstwie, gdy polujesz solo',
   per_kill_party: 'szansa każdego bohatera przy zabójstwie, drużyna {n}-osobowa',
-  traits_line: 'Rzadki sprzęt stąd może mieć jedną z tych premii: {names}.',
+  traits_line: 'Rzadki i Bardzo Rzadki sprzęt stąd ma jedną z tych premii: {names}.',
   lead_hunting: 'Polujesz {ground:w}. Opuść polowanie, aby wybrać inne.',
   lead_leaving: 'Opuszczanie: {ground}',
   lead_party_out: 'Polujesz {ground:w}. Wybierz łowisko, aby przenieść tam drużynę.',

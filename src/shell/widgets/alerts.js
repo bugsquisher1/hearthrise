@@ -53,6 +53,9 @@ import { joinedWords } from '../../data/party-words.js';
 import { setFollow, tallyPartyOf, answerAsk } from '../../session/tally-party.js';
 import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
+import { itemIconHtml } from './bits.js';
+import { standingOf } from '../item-standing.js';
+import { isBigFind } from '../piece-words.js';
 import { t } from '../../render/player-text.js';
 import { gold } from '../../render/format.js';
 
@@ -177,14 +180,21 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
     key: (a) => a.key,
     build: (a) => {
       const li = alertRow(ctx);
-      li.querySelector('.hw-alert-glyph').innerHTML = glyphSvg(ctx.glyphs, a.glyph);
+      /* a Trait piece's line wears its standing's color, and a big find (piece-words.js isBigFind) the piece itself in its frame */
+      const std = a.piece ? standingOf(a.piece) : null, big = !!std && isBigFind(a.piece);
+      li.querySelector('.hw-alert-glyph').innerHTML = big ? itemIconHtml(ctx.glyphs, a.piece) : glyphSvg(ctx.glyphs, a.glyph);
       li.setAttribute('data-kind', a.kind);
+      if (std) li.setAttribute('data-std', std);
+      cls(li, 'is-big', big);
+      if (a.find) li.querySelector('.hw-alert-text').innerHTML = '<small class="hw-find-lead"></small> <b class="hw-find-name"></b> <span class="hw-find-traits"></span> <span class="hw-find-note"></span>';
       for (const b of li.querySelectorAll('button, input')) b.setAttribute('data-alert', a.key);
       return li;
     },
     patch: (li, a) => {
       const armed = asks.msgAt === a.key && askUp(asks), msg = armed ? asks.msg : a.msg;
-      text(li.querySelector('.hw-alert-text'), withNote(a.text, msg));
+      const line = li.querySelector('.hw-alert-text');
+      if (a.find) { for (const k of ['lead', 'name', 'traits']) text(line.querySelector('.hw-find-' + k), a.find[k]); text(line.querySelector('.hw-find-note'), msg || ''); }
+      else text(line, withNote(a.text, msg));
       const go = li.querySelector('.hw-alert-do'), { words, off, hidden } = alertDoor(ctx, a, armed);
       text(go, words);
       prop(go, 'hidden', hidden);

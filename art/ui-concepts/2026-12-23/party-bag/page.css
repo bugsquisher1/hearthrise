@@ -1,0 +1,91 @@
+/* The full screen Inventory. The window, sockets, buttons and tooltips are the approved kit's (kit.css); this file only lays them out. */
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0a0c;-webkit-user-select:none;user-select:none}
+#review{position:fixed;inset:0 0 auto 0;height:28px;z-index:80;display:flex;align-items:center;gap:10px;padding:0 10px;background:#26282c;color:#d6d3cc;font:500 13px 'Alegreya Sans',sans-serif;white-space:nowrap;overflow:hidden}
+#review button{font:inherit;color:#d6d3cc;background:#36393f;border:0;padding:3px 12px;cursor:pointer}#review button.on{background:#d6d3cc;color:#1c1d20}#review .hint{color:#a5a29b}
+#review button:focus-visible{outline:2px solid #fff}
+#stage{position:absolute;left:0;top:28px;transform-origin:0 0;overflow:hidden;background:#0b0a0c center/cover;image-rendering:pixelated}
+#stage.isFull{background:#0b0c0e!important}
+#stage>.win{position:absolute}
+#stage.isFull .win{filter:none}
+/* no accidental text selection while things are dragged */
+input.search{-webkit-user-select:text;user-select:text}
+
+/* ── the four heroes ── */
+.fs{position:absolute;inset:0;display:grid;grid-template-rows:minmax(0,1fr) 40px;row-gap:4px}
+.cols{display:flex;min-height:0}
+.col{display:flex;flex-direction:column;min-height:0;position:relative;flex:none}
+.col+.col::before{content:'';position:absolute;left:var(--mid);top:4px;bottom:8px;width:2px;background:linear-gradient(#0000,#2b2f35 8%,#2b2f35 92%,#0000)}
+.side::before{background:linear-gradient(#0000,#5e4a2c 8%,#5e4a2c 92%,#0000)!important}
+.hh{display:flex;justify-content:space-between;align-items:baseline;height:22px;padding-right:var(--sb);white-space:nowrap}
+.hh b{font:700 16px/22px Cinzel,serif;letter-spacing:.04em;color:#ead9ad;text-shadow:0 1px 0 #000}.hh span{font:500 14px/22px 'Alegreya Sans',sans-serif;color:#cbc3b2}
+.vit{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-right:var(--sb);height:18px;margin-top:2px}
+.dolls{position:relative;margin-top:6px;flex:none}
+.dolls canvas,.dolls .ped{position:absolute;image-rendering:pixelated;pointer-events:none}
+.dolls .slot{position:absolute}
+.slot.lit::after,.slot.sel::after{content:'';position:absolute;inset:-3px;border:2px solid #e6c986;pointer-events:none;z-index:3}
+.slot.lit.up::after{border-color:#9cc27a}.slot.lit.no::after{border-color:#8a4a3c}.slot.lit.side::after{border-color:#d8b46c}
+.slot.sel::after{border-color:#ffd994}
+.slot.off .icon{opacity:.3}
+.slot .rec{position:absolute;right:4px;top:4px;width:14px;height:14px;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 1px 0 #000)}
+.slot .imb{position:absolute;left:3px;bottom:3px;width:16px;height:16px;pointer-events:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+.slot.r-epic::before{content:'';position:absolute;left:4px;top:4px;width:5px;height:5px;transform:rotate(45deg);z-index:2;background:var(--rar-epic)}
+.slot.pend .icon{animation:pend 1.6s infinite ease-in-out}@keyframes pend{0%,100%{opacity:.65}50%{opacity:.25}}
+.slot:focus-visible,.tab:focus-visible,.pbtn:focus-visible{outline:2px solid #ffd994;outline-offset:1px}
+
+/* the band under a hero: its numbers, or what the picked item does for it */
+.band{height:var(--band);flex:none;margin:8px 0 6px;padding-right:var(--sb);display:flex;flex-direction:column;gap:3px;white-space:nowrap}
+.band .l1{display:flex;align-items:center;gap:4px;height:30px}
+.band .v{display:flex;align-items:center;gap:6px;font:700 14px 'Alegreya Sans SC',sans-serif;letter-spacing:.01em;color:#cbc3b2}.band .v img{width:14px;height:14px;image-rendering:pixelated}
+.v.best,.v.upgrade{color:#a9cf86!important}.v.downgrade,.v.cannot{color:#d98a78!important}.v.tradeoff,.v.build{color:#e3c77e!important}
+.band .sp{flex:1}.band .why{font:500 13px 'Alegreya Sans',sans-serif;color:#b9ae98}
+.band .pbtn{padding:0 6px 2px!important}
+.ch{display:flex;flex-wrap:wrap;gap:0 12px;overflow:hidden;max-height:36px;font:500 13px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}
+.ch i{font-style:normal}.ch i b{font-weight:700;margin-left:5px;color:#efe6cf}.ch b.up{color:#a9cf86}.ch b.dn{color:#d98a78}.ch .trait{color:var(--rar-rare)}
+.nums{display:grid;grid-template-columns:4fr 5fr;gap:0 14px;font:500 14px/20px 'Alegreya Sans',sans-serif;color:#cbc3b2;font-variant-numeric:lining-nums tabular-nums}
+.nums i{font-style:normal;display:flex;justify-content:space-between}.nums b{color:#efe6cf}
+.tallband .nums{line-height:22px}
+
+/* bags */
+.bh{display:flex;align-items:center;gap:8px;height:20px;flex:none;margin-right:var(--sb);font:700 13px 'Alegreya Sans SC',sans-serif;letter-spacing:.08em;color:#c9ab6e}
+.bh::after{content:'';order:1;flex:1;height:1px;background:linear-gradient(90deg,#5e4a2c,transparent)}.bh em{order:2;font:500 13px 'Alegreya Sans',sans-serif;letter-spacing:0;color:#b4ad9d;font-variant-numeric:lining-nums tabular-nums}
+.bagbox{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin-top:6px;padding:3px 0 0 3px;margin-left:-3px;position:relative}
+.bagbox .grid{gap:4px}
+.drop .bagbox{background:rgba(216,180,108,.07);box-shadow:inset 0 0 0 2px #8f7445}
+.dolls.over{background:radial-gradient(ellipse at center,rgba(216,180,108,.13),transparent 70%)}
+.none{padding:14px 2px;color:#a39c8e;font:500 14px 'Alegreya Sans',sans-serif}
+
+/* the account's shelf and Item Details */
+.side>.shelf:first-child .bh{margin-top:0}.side .tabs{flex:none;margin-right:var(--sb)}.side .tab{padding-top:2px}
+.shelf{flex:1;min-height:0;display:flex;flex-direction:column}.shelf.short{flex:none}
+.shelf+.shelf{margin-top:12px}.shelf .bh{height:22px}.shelf .bh.act{height:34px}.shelf .bh .pbtn{order:3;letter-spacing:.03em}
+.shelf .sub{display:flex;justify-content:space-between;align-items:center;margin:6px var(--sb) 0 0;height:32px;color:#b4ad9d;font:500 13px 'Alegreya Sans',sans-serif;white-space:nowrap}
+.det{flex:1;min-height:0;display:flex;flex-direction:column;border-top:2px solid #2b2f35;margin-top:8px;padding-top:8px}
+.det .top{display:flex;gap:12px;align-items:flex-start;padding-right:var(--sb);flex:none}
+.det .pic{width:66px;height:66px;flex:none;background:var(--sock) 0 0/100% 100%;image-rendering:pixelated;position:relative}.det .pic img{position:absolute;left:9px;top:9px;width:48px;height:48px;image-rendering:auto}
+.det h3{margin:0;font:700 16px/19px Cinzel,serif;letter-spacing:.03em;color:#efe6cf}.det h3.rare,.det h3.very_rare{color:var(--rar-rare)}.det h3.very_rare,.det h3.signature{color:var(--rar-epic)}
+.det .ty{font:500 14px/18px 'Alegreya Sans',sans-serif;color:#cbc3b2;margin-top:3px}
+.det .mid{flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding-right:4px}
+.det .mid .stat{line-height:20px}.det .sec{margin:8px 0 3px}.det .sec:first-child{margin-top:0}
+.det .acts{flex:none;display:flex;flex-wrap:wrap;gap:4px;padding:8px 0 2px}
+.irow{display:flex;align-items:center;gap:8px;min-height:34px;white-space:nowrap}.irow img{width:28px;height:28px}.irow .tx{flex:1;min-width:0;white-space:normal;font:500 13px/16px 'Alegreya Sans',sans-serif}.irow .tx b{display:block;color:#efe6cf;font-size:14px}
+.irow.wrap{flex-wrap:wrap;margin-bottom:4px}.irow.wrap .tx{flex:1 0 calc(100% - 40px)}.irow.wrap .pbtn{margin-left:36px}
+.pick{cursor:pointer;padding:3px 4px;margin:0 -4px}.pick:hover{background:#1b1e23}.pick.on{background:#262119;box-shadow:inset 2px 0 #e08a3e}
+
+/* the foot */
+.ft{display:flex;align-items:center;gap:10px;white-space:nowrap;font:500 15px 'Alegreya Sans',sans-serif;position:relative;z-index:5}
+.ft .tabs{border:0}.ft .swell input.search{width:112px!important}
+.ft .said{flex:1;min-width:0;text-align:right;color:#cbc3b2;font-size:14px;overflow:hidden}.ft .coin{color:#efe6cf;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+.pbtn[aria-disabled=true]{border-image-source:var(--b-off);color:#77736b!important;cursor:default}
+
+/* the question before something that can't be undone */
+#ask{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(5,6,7,.55)}
+#ask>div{border:8px solid transparent;border-image:var(--tip) 4 fill/8px stretch;padding:14px 18px;min-width:330px;max-width:440px;color:#cbc3b2;font:500 14px/20px 'Alegreya Sans',sans-serif}
+#ask h3{margin:0 0 8px;font:700 17px/22px Cinzel,serif;color:#ead9ad}#ask .go{display:flex;justify-content:flex-end;gap:6px;margin-top:14px}
+#ghost{position:fixed;left:0;top:0;z-index:90;width:44px;height:44px;pointer-events:none;display:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.6))}#ghost img{width:44px;height:44px}
+body.dragging,body.dragging *{cursor:grabbing!important}body.dragging #tip{display:none!important}
+#tip .row b{font-weight:700}
+
+/* the Inventory at its normal size */
+.nm{position:absolute;inset:0;display:grid;grid-template-columns:auto auto;grid-template-rows:auto minmax(0,1fr) 40px;gap:8px 20px}
+.nm .ft{grid-column:1/3}.nm .left{grid-row:1/3;display:flex;gap:14px}.nm .sums{width:146px;padding-top:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

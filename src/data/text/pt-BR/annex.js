@@ -119,7 +119,7 @@ export const ANNEX = {
   ps_code: 'Do Código',
   ps_needs: 'Requer uma área, Risco ou talentos',
   ps_holds: 'Área, Risco, ajustes de caçada e talentos',
-  ps_keeps: 'Vai para Configurações Salvas',
+  ps_keeps: 'Vai para Builds Salvas',
   ps_copy: 'A cópia falhou. Código selecionado.',
   cr_game: 'Hearthrise',
   cr_own: 'A arte do mundo, os sons e todos os outros ícones foram feitos para Hearthrise',

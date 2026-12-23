@@ -6,6 +6,7 @@
 import { IK } from '../../../render/iron-kit.js';
 import { whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
+import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { iconOf } from './iron-art.js';
 import { bonusesOf, panelOf } from './panel.js';

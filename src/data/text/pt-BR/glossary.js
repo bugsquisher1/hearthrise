@@ -58,5 +58,5 @@ export const GLOSSARY = {
   tip_condition: 'Quando um espaço pode ser usado. Com mais de uma condição, escolha se todas precisam ser verdadeiras ou se basta uma.',
   tip_runes: 'Feitiços com runas usam primeiro as marcadas. Quando elas acabam, o herói compra mais ou sai da caçada, conforme o ajuste do espaço.',
   tip_town_work: 'Serviços que os heróis fazem na cidade entre as caçadas, até um limite de horas por dia. Um serviço produz itens e treina a habilidade usada.',
-  tip_roads: '1 ponto por Nível a partir do Nível {level}, gasto em Caminhos ou n’A Fogueira. Cada Tipo de Arma tem 3 Caminhos.',
+  tip_roads: '1 ponto por Nível do {level} ao {steady}, e com menos frequência depois. Gasto em Caminhos ou n’A Fogueira. Cada Tipo de Arma tem 3 Caminhos.',
 };

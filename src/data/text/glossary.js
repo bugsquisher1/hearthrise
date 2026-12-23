@@ -41,7 +41,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_defense: 'Defense',
   tip_defense: 'Makes monsters miss more often. Trains from blows taken while wearing armor.',
   word_roads: 'Talents',
-  tip_roads: '1 point each Level from Level {level}, spent on Roads or in The Hearth. Each weapon type has 3 Roads.',
+  tip_roads: '1 point each Level from Level {level} to {steady}, less often after that. Spent on Roads or in The Hearth. Each weapon type has 3 Roads.',
   word_vows: 'Vows',
   tip_vows: 'The last Talent of a Road: a large bonus with a permanent drawback. Unlocks at Level {level}.',
   word_temper: 'Temper',

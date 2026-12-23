@@ -96,11 +96,12 @@
 :root[data-ui="iron"] .itl-upper > i { flex: 1; min-width: 4px; height: 2px; background: linear-gradient(var(--k-void) 50%, var(--k-bronze-dd) 50%); }
 
 /* the build added up, cut into the slab beside the Roads */
-:root[data-ui="iron"] .itl-sum { position: absolute; left: 16px; top: 16px; width: 200px; text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"] .itl-sum { position: absolute; left: 16px; top: 16px; width: 214px; text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 0 5px var(--k-void); }
 :root[data-ui="iron"] .itl-sum > h4 { margin: 0 0 1px; font: 700 var(--t-body)/1.15 var(--f-display); letter-spacing: .02em; color: var(--k-title); }
 :root[data-ui="iron"] .itl-sum > p { margin-bottom: 8px; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-meta); }
 :root[data-ui="iron"] .itl-line { display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 0; border: 0; background: none; white-space: nowrap; text-align: left; font: 500 var(--t-small)/1.45 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
-:root[data-ui="iron"] .itl-line > b { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .itl-line.is-two > span { white-space: normal; }
+:root[data-ui="iron"] .itl-line > b { flex: none; font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .itl-line > b.is-gain { color: var(--k-gain); }
 :root[data-ui="iron"] .itl-line > b.is-loss { color: var(--k-loss); }
 :root[data-ui="iron"] .itl-line > b.is-zero { font-weight: 500; color: var(--k-meta); }

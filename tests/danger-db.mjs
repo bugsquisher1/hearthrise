@@ -64,13 +64,18 @@ const HELD = 20;
    pull at 740 under the two-sided weight; DZ-6's controls name either drift.) */
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' });
 /* DZ-6's four, one metal lower in helm and body: with each weapon type's own abilities (Stand Fast on the shield's bar, 2026-12-23) the steel four fell 9
-   times in 630 s and exactly 12 in 990 s, so report_falls_max's cap went unexercised again */
+   times in 630 s and exactly 12 in 990 s, so report_falls_max's cap went unexercised again; and with no Talents learned (1810-talent-roads.sql):
+   with a Level 60 hero's own the four fall twice */
 const GEAR_FALLS = Object.freeze({ ...GEAR, helmet: 'iron_helm', body: 'iron_platebody' });
 const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 
 /* The plan and the held steps, through the real verb, inside prepare's fixture transaction. */
-const planWith = (risk, held) => async ({ db, uids, asUser, one: q, idem: id }) => {
+const planWith = (risk, held, talents) => async ({ db, uids, asUser, one: q, idem: id }) => {
+  if (!talents) {
+    await db.query('update public.player_state set talent_auto = false where user_id = any($1::uuid[]) and slot = 0', [uids]);
+    await db.query('delete from public.hero_talents where user_id = any($1::uuid[]) and slot = 0', [uids]);
+  }
   for (const [i, uid] of uids.entries()) {
     if (held[i] !== undefined) {
       await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, held[i]]);
@@ -90,7 +95,7 @@ async function door(db, which, o = {}) {
   const seq = (o.seq || Array.from({ length: o.windows || WINDOWS }, (_, i) => i + 2)).map((s) => (Array.isArray(s) ? s : [s, undefined]));
   const windows = Math.max(...seq.map(([w]) => w)) - 1;
   const run = await prepare({ heroes: o.heroes || 1, windows, ...(o.windowMs ? { windowMs: o.windowMs } : {}), hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: o.gear || GEAR,
-    beforeEnter: planWith(o.risk === undefined ? 'steady' : o.risk, o.held || [HELD]) });
+    beforeEnter: planWith(o.risk === undefined ? 'steady' : o.risk, o.held || [HELD], o.talents !== false) });
   /* the step each window's stored world stands at (the server's row after the commit), so a check reads the climb, not one window's end;
      `o.each(db, world)` reads the server after each window (DZ-2's section); `o.trace` collects the same steps where a refused window
      throws before this returns (DZ-7) */
@@ -200,8 +205,8 @@ async function fallsBothPaths(boot) {
   const DEEP = 760, START = DEEP - DANGER.startMargin;
   /* (lane/r10) a start held past the band's top plays AT the top (src/core/hunt/danger.js stepOn): the deepest step the four stood at */
   const PLAYED = Math.min(START, DANGER_GROUNDS[MUSTER].topStep);
-  const closed = await door((await boot()).db, 'fire', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, windows: 12, windowMs: 90000 });
-  const viewed = await door((await boot()).db, 'viewed', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, windows: 25, windowMs: 45000 });
+  const closed = await door((await boot()).db, 'fire', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 12, windowMs: 90000 });
+  const viewed = await door((await boot()).db, 'viewed', { heroes: 4, risk: null, held: [DEEP, DEEP, DEEP, DEEP], gear: GEAR_FALLS, talents: false, windows: 25, windowMs: 45000 });
   for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.refusals) !== 0) problems.push('DZ-6 ' + name + ': ' + r.refusals + ' window(s) refused');
   const a = await fallsOf(closed.db), b = await fallsOf(viewed.db);
   const canon = (rows) => JSON.stringify(rows.map((x) => [x.seat, x.falls, x.deep, x.heal, x.took, x.sup]));

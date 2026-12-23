@@ -20,9 +20,12 @@
 export const ROAD_RULES = Object.freeze({
   /* THE SWITCH, the server's (hr_talent_config.live): off, no hero is handed a Talent and every verb answers talents_closed. */
   live: true,
-  /* the Levels that give a point, for the Path (src/data/the-path.js): every one to 61, then fewer (core/roads.js pointsAt) */
+  /* the Levels that give a point, for the guides and the Path (src/data/the-path.js): every one from `opensAt` to `steadyTo`, then fewer.
+     core/roads.js pointsAt counts them; tests/hunt-core/roads.mjs holds the two equal, Level by Level */
   opensAt: 2,
-  pointLevels: Object.freeze(Array.from({ length: 60 }, (_, i) => i + 2)),
+  steadyTo: 53,
+  pointLevels: Object.freeze(Array.from({ length: 999 }, (_, i) => i + 2)
+    .filter((L) => L <= 53 || (L <= 61 ? L % 2 === 1 || L === 60 : L <= 200 ? L % 5 === 0 : L % 25 === 0))),
   hearthMax: 10,          // ranks an attribute holds; more on it are Bonus Ranks
   favoredLevel: 20,       // the Favored Enemy opens
   vowLevel: 30,           // the first Vow

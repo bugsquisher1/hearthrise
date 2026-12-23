@@ -514,7 +514,7 @@ export const REFUSAL_WORDS = Object.freeze({
   both_level: 'Requires a higher Level',
   favored_level: 'Unlocks at Level ' + ROAD_RULES.favoredLevel,
   one_road: 'Only one Road can pass step ' + ROAD_RULES.half + ' before Level ' + ROAD_RULES.secondRoadLevel,
-  hearth_full: 'The Hearth holds ' + ROAD_RULES.hearthPoints + ' points',
+  hearth_full: 'The Hearth is full at ' + ROAD_RULES.hearthPoints + ' points',
   needs_reset: 'Requires a Reset. Learned Talents stay learned until then.',
   build_empty: 'No Talents learned',
   build_active: 'Build already in use',

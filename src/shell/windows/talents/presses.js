@@ -10,6 +10,7 @@
 //                                 field() the name typed for a saved build }
 // ════════════════════════════════════════════════════════════════════════
 import { ROAD_RULES, STEPS } from '../../../data/roads.js';
+import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setTalentAuto, useBuild } from '../../../session/talent-intents.js';

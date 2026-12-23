@@ -244,7 +244,7 @@ export const REFUSAL_WORDS = {
   'Name must be 1 to 24 characters': 'O nome deve ter de 1 a 24 caracteres',
   'Unlocks at Level #': 'Desbloqueia no Nível #',
   'Only one Road can pass step # before Level #': 'Só um Caminho pode passar da etapa # antes do Nível #',
-  'The Hearth holds # points': 'A Fogueira comporta # pontos',
+  'The Hearth is full at # points': 'A Fogueira está cheia com # pontos',
   'Requires a Reset. Learned Talents stay learned until then.': 'Requer uma Redefinição. Até lá, os Talentos aprendidos permanecem.',
   'No Talents learned': 'Nenhum Talento aprendido',
   'Build already in use': 'Build já em uso',

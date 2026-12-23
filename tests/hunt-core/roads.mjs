@@ -85,6 +85,11 @@ const cases = {
     const at = { 1: [0, 0], 2: [1, 0], 3: [1, 1], 30: [15, 14], 52: [26, 25], 60: [27, 29], 61: [27, 30], 65: [27, 31], 100: [31, 34], 200: [41, 44], 250: [42, 45], 300: [43, 46] };
     for (const [L, [road, hearth]] of Object.entries(at)) { const p = M.R.pointsAt(+L); if (p.road !== road || p.hearth !== hearth) return 'Level ' + L + ' has ' + p.road + ' and ' + p.hearth + ', not ' + road + ' and ' + hearth; }
     for (let L = 2; L <= 1000; L++) { const a = M.R.pointsAt(L - 1), b = M.R.pointsAt(L); if (b.road < a.road || b.hearth < a.hearth || b.road + b.hearth > a.road + a.hearth + 1) return 'Level ' + L + ' takes a point or gives two'; }
+    /* what the guides and the Path say of them: a point at every Level to `steadyTo`, and each of `pointLevels` one Level that gives a point */
+    const gives = Array.from({ length: 999 }, (_, i) => i + 2).filter((L) => { const a = M.R.pointsAt(L - 1), b = M.R.pointsAt(L); return b.road + b.hearth > a.road + a.hearth; });
+    if (gives.join() !== M.D.ROAD_RULES.pointLevels.join()) return 'pointLevels names Levels that give no point, or leaves some out';
+    const steady = gives.findIndex((L, i) => L !== i + 2) + 1;
+    if (M.D.ROAD_RULES.steadyTo !== steady || M.D.ROAD_RULES.opensAt !== gives[0]) return 'a point comes at every Level to ' + steady + ', the rules say ' + M.D.ROAD_RULES.steadyTo;
     const both = [299, 300, 400, 700, 5000].map((L) => M.R.bothAt(L)).join();
     if (both !== '0,1,2,5,5') return 'the picks that keep both at 299, 300, 400, 700, 5000: ' + both;
     const worth = [0, 1, 4, 1000].map((n) => Math.round(M.R.bonusWorth(n) * 100) / 100).join();
@@ -281,6 +286,7 @@ const D = 'src/data/roads.js', C = 'src/core/roads.js', RR = 'src/core/hunt/road
 const mutants = [
   { name: 'a Vow with no cost', case: 'the-rows-are-whole', edits: [[D, "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', -500)])", "vow('hold_fast', 'Hold Fast', [fx('taken', -1000)], [fx('dealt', 500)])"]] },
   { name: 'a Hearth Point every Level', case: 'the-points', edits: [[C, 'Math.ceil(L / 2) - 1)', 'L - 1)']] },
+  { name: 'the guides promise a point every Level to 61', case: 'the-points', edits: [[D, '  steadyTo: 53,', '  steadyTo: 61,']] },
   { name: 'a second Road before Level 100', case: 'what-may-be-learned', edits: [[C, "if (L < R.secondRoadLevel) return { why: 'level', level: R.secondRoadLevel };", '']] },
   { name: 'auto-spend swears the Vow', case: 'auto-spend-is-legal-and-swears-nothing', edits: [[C, 'count(out.steps[r.id]) < VOW && !stepBlock', 'count(out.steps[r.id]) < FULL && !stepBlock']] },
   { name: 'a wounded hero is read at any Health', case: 'each-share-holds-on-its-condition', edits: [[RR, '  mid: (inst, u) => under(u, LINES.wounded),', '  mid: () => true,']] },

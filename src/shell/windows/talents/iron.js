@@ -86,7 +86,7 @@ export function patchBody(host, ctx) {
   cls(root, 'is-planning', v.plan);
   draw(root.querySelector('.itl-tabs'), tabsHtml(v, sc));
   const left = v.isHearth ? 'hearth' : 'road';
-  draw(root.querySelector('.itl-left'), esc(t('roads.' + left + '_available')) + ' <b>' + whole(v.left[left]) + '</b>');
+  draw(root.querySelector('.itl-left'), esc(t(v.isHearth ? 'roads.hearth_available' : 'roads.road_available')) + ' <b>' + whole(v.left[left]) + '</b>');
   patchParty(root, ctx, book);
   patchMap(root, ctx, sc, v, book);
   draw(root.querySelector('.itl-side'), sideHtml(ctx, sc, v, book));

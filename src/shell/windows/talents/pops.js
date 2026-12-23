@@ -12,6 +12,7 @@ import { resetPrice } from '../../../core/wage.js';
 import { FIRST_ROAD, ROAD_RULES } from '../../../data/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { TALENT_RESET } from '../../../data/talent-reset.js';
+import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import { dayLeft, gold, whole } from '../../../render/format.js';
 import { goldOf } from '../../../session/item-sections.js';

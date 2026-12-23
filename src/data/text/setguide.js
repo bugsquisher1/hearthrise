@@ -37,7 +37,7 @@ export const SETGUIDE_TEXT = Object.freeze({
 
   /* Talents */
   top_talents: 'Talents',
-  top_talents_1: 'Each Level from Level {opens} to 61 grants 1 Talent Point, for the Roads of the equipped weapon type or for The Hearth.',
+  top_talents_1: 'Each Level from Level {opens} to {steady} grants 1 Talent Point, for the Roads of the equipped weapon type or for The Hearth. Later points come less often.',
   top_talents_2: 'Auto-Allocate spends each point along the chosen Road, including offline.',
   top_talents_3: 'Talents can be reset in town. Resets are free until Level {resetFree}.',
 

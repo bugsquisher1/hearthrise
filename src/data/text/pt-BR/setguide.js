@@ -22,7 +22,7 @@ export const SETGUIDE = {
   top_depth_r3: 'Ousado',
   top_depth_v3: 'Vai mais fundo. Os heróis podem morrer.',
   top_talents: 'Talentos',
-  top_talents_1: 'Cada Nível do {opens} ao 61 dá 1 Ponto de Talento, para os Caminhos do Tipo de Arma equipado ou para A Fogueira.',
+  top_talents_1: 'Cada Nível do {opens} ao {steady} dá 1 Ponto de Talento, para os Caminhos do Tipo de Arma equipado ou para A Fogueira. Depois, os pontos vêm com menos frequência.',
   top_talents_2: 'A Distribuição Automática gasta cada ponto no Caminho escolhido, inclusive offline.',
   top_talents_3: 'Os Talentos podem ser redefinidos na cidade. As redefinições são grátis até o Nível {resetFree}.',
   top_weapon: 'Armas e Funções',

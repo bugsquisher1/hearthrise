@@ -15,13 +15,14 @@ import { motionReduced } from '../../../render/motion.js';
 import { attr, cls, text } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';
-import { hasText, t } from '../../../render/player-text.js';
+import '../../../data/text/late/roads.js';
+import { t } from '../../../render/player-text.js';
 import { hearthWorth, pointsAt, spentHearth, spentRoad } from '../../../core/roads.js';
 import { FAVORED, HEARTH, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { draw } from '../character/iron-parts.js';
 import { artReady, hearthFire, iconOf, pieceUrl } from './iron-art.js';
 import { PLACE, ROAD_X, STAT_X, UP, rankY, stoneOf } from './iron-stone.js';
-import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
+import { changesOf, deepRoads, eachRank, forParty, FULL, fxKey, fxName, fxShort, hasShort, goodOf, atLimit, keepsBoth, lockOf, mainRoad, opensNext, opensRank, pickName, ranksOn, roadOf, roadsOf, roadsOpen, saysAll,
   share, signed, stateOf, stepName, stepsOn, toneOf, totalsOf, weaponName } from './reading.js';
 import { pickOf, pressOf, rankSel, roadSel, sourcesCard, stepSel } from './panel.js';
 
@@ -83,7 +84,7 @@ function attributesHtml(ctx, sc, v, book) {
     const tone = n ? (mine ? 'learned' : 'planned') : opensRank(v, h.id, 0) ? 'available' : 'locked';
     return press(ctx, sc, { kind: 'attribute', tone, at: [X, PLACE.base, PLACE.pick], sel: rankSel(h.id, Math.min(MAX, n + 1)), icon: ['emblem', h.id], name: h.n, state: t('roads.rank_n', { n: Math.min(n, MAX) }),
       tip: tip('', { name: h.n, sub: t('roads.rank_n', { n: Math.min(n, MAX) }), rows: [[fxName(key), worth(n)]].concat(more ? [[t('roads.bonus_ranks'), whole(more)]] : [], [[t('roads.each_rank'), signed(h.fx.bp)]]) }) }).replace(' aria-pressed="false"', kind === 'h' && id === h.id ? ' aria-pressed="true"' : '$&')
-      + label('is-road', { left: X - 40, top: PLACE.base + 28, width: 80 }, hasText('roads.st_' + key) ? fxShort(key) : h.n, esc(t('roads.rank_max', { n: Math.min(n, MAX), max: MAX })) + (more ? ' <b>+' + whole(more) + '</b>' : ''))
+      + label('is-road', { left: X - 40, top: PLACE.base + 28, width: 80 }, hasShort(key) ? fxShort(key) : h.n, esc(t('roads.rank_max', { n: Math.min(n, MAX), max: MAX })) + (more ? ' <b>+' + whole(more) + '</b>' : ''))
       + label('is-value' + (n ? '' : ' is-zero'), { left: X - 40, top: rankY(MAX - 1) - 31, width: 80 }, worth(n))
       + Array.from({ length: MAX }, (_, k) => stud(sc, { x: X, y: rankY(k), sel: rankSel(h.id, k + 1), name: t('roads.rank_of', { name: h.n, n: k + 1 }), state: t(n > k ? (mine > k ? 'roads.learned' : 'roads.planned') : 'roads.available'), tip: tip('|' + k, { name: t('roads.rank_of', { name: h.n, n: k + 1 }), sub: n > k ? t(mine > k ? 'roads.learned' : 'roads.planned') : '', rows: [[fxName(key), worth(k + 1)]] }) })).join('');
   }).join('');
@@ -101,14 +102,16 @@ function attributesHtml(ctx, sc, v, book) {
 /* what this build is about first, then what every build has: ten rows at most, the rest under Active Bonuses. A row the picked talent would change
    shows both numbers */
 const BASE = Object.freeze(['dealt', 'crit', 'taken', 'hp', 'heal', 'mana']), ROWS = 10;
+/** Does a name stand on two lines beside its number (and what that becomes)? Then one row fewer fits over the fire (tests/talents-iron.mjs TI-1). */
+export const twoLines = (name, now, next = '') => name.length + now.length + (next ? next.length + 1 : 0) > 26;
 function summaryHtml(v, sc, book) {
   const S = totalsOf(v.b), p = pressOf(v, sc), next = p && (!p.block || p.block.why === 'points') ? changesOf(v.b, p.build) : [], to = new Map(next.map((c) => [c.key, c.to])), bp = (k) => (S.has(k) ? S.get(k).bp : 0);
   const deep = deepRoads(v.b), main = mainRoad(v.b), r = main ? roadOf(main) : null, rank = new Set(r ? r.rank.concat(stepsOn(v.b, main) === FULL ? r.vow.fx.concat(r.vow.cost) : []).map(fxKey) : []);
   const mine = (k) => S.has(k) && S.get(k).src.some(([, , from]) => !from.startsWith('hearth:')), weight = (k) => (to.has(k) ? 1e6 : 0) + (rank.has(k) ? 1e5 : 0) + (mine(k) ? 5e4 : 0) + Math.abs(bp(k)) * (forParty(k) ? 3 : 1);
-  const keys = [...new Set([...S.keys(), ...to.keys()])], base = BASE.filter((k) => keys.includes(k)), room = Math.max(3, ROWS - base.length), rest = keys.filter((k) => !BASE.includes(k)).sort((x, y) => weight(y) - weight(x)), shown = rest.length > room ? rest.slice(0, room - 1) : rest;
+  const two = (k) => twoLines(fxShort(k), signed(bp(k)), to.has(k) ? signed(to.get(k)) : ''), keys = [...new Set([...S.keys(), ...to.keys()])], base = BASE.filter((k) => keys.includes(k)), room = Math.max(3, ROWS - base.length - keys.filter(two).length), rest = keys.filter((k) => !BASE.includes(k)).sort((x, y) => weight(y) - weight(x)), shown = rest.length > room ? rest.slice(0, room - 1) : rest;
   const line = (k) => {
     const x = bp(k), full = atLimit(k, x), tone = x ? (goodOf(k, x) > 0 ? 'gain' : 'loss') : 'zero', card = S.has(k) ? sourcesCard(S.get(k)) : { name: fxName(k), sub: '0%' };
-    return '<div class="itl-line" data-ic-tip="' + book.add('sum|' + k, card)['data-ic-tip'] + '"><span>' + esc(fxShort(k)) + '</span><b class="is-' + tone + '">' + signed(x) + (to.has(k) ? ' <i>\u203a</i> <em>' + signed(to.get(k)) + '</em>' : full ? ' <i>' + esc(t('roads.max')) + '</i>' : '') + '</b></div>';
+    return '<div class="itl-line' + (two(k) ? ' is-two' : '') + '" data-ic-tip="' + book.add('sum|' + k, card)['data-ic-tip'] + '"><span>' + esc(fxShort(k)) + '</span><b class="is-' + tone + '">' + signed(x) + (to.has(k) ? ' <i>\u203a</i> <em>' + signed(to.get(k)) + '</em>' : full ? ' <i>' + esc(t('roads.max')) + '</i>' : '') + '</b></div>';
   };
   const more = rest.length - shown.length;
   return '<h4>' + esc(r ? (deep.length > 1 ? deep : [main]).map((id) => roadOf(id).n).join(' & ') : t('roads.no_road')) + '</h4><p>' + esc(weaponName(v.weapon)) + '</p>' + shown.map(line).join('')

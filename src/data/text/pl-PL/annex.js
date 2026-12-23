@@ -119,7 +119,7 @@ export const ANNEX = {
   ps_code: 'Z kodu',
   ps_needs: 'Wymaga łowiska, Ryzyka lub talentów',
   ps_holds: 'Łowisko, Ryzyko, ustawienia polowania i talenty',
-  ps_keeps: 'Trafi do zapisanych',
+  ps_keeps: 'Trafi do zapisanych buildów',
   ps_copy: 'Kopiowanie nie powiodło się. Kod zaznaczony.',
   cr_game: 'Hearthrise',
   cr_own: 'Grafika świata, dźwięki i pozostałe ikony powstały na potrzeby Hearthrise',

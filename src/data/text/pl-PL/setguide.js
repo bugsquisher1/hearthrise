@@ -22,7 +22,7 @@ export const SETGUIDE = {
   top_depth_r3: 'Śmiałe',
   top_depth_v3: 'Idzie głębiej. Bohaterowie mogą zginąć.',
   top_talents: 'Talenty',
-  top_talents_1: 'Każdy Poziom od {opens} do 61 daje 1 punkt talentu, na Drogi noszonego rodzaju broni lub na Palenisko.',
+  top_talents_1: 'Każdy Poziom od {opens} do {steady} daje 1 punkt talentu do wydania na Drogach używanej broni lub w Palenisku. Później punkty przychodzą rzadziej.',
   top_talents_2: 'Automatyczny przydział wydaje każdy punkt na wybranej Drodze, także offline.',
   top_talents_3: 'Talenty można zresetować w mieście. Resety są darmowe do Poziomu {resetFree}.',
   top_weapon: 'Broń i role',

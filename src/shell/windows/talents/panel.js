@@ -14,6 +14,7 @@ import { bothAt, bonusWorth, hearthWorth, spentHearth } from '../../../core/road
 import { FIRST_ROAD, ROAD_RULES, STEPS } from '../../../data/roads.js';
 import { ROAD_SAYS } from '../../../data/road-says.js';
 import { traitName, traitSlot } from '../../../render/source-names.js';
+import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
 import '../../../data/text/late/book.js';
 import { traitSentence } from '../../../render/trait-lines.js';

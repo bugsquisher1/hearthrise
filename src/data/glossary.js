@@ -40,7 +40,7 @@ export const GLOSSARY = Object.freeze([
   row('distance', ['distance', 'chase'], ['hunt-prep']),
   row('target', ['target', 'target priority'], ['hunt-prep']),
   row('roads', ['talent', 'talents', 'talent point', 'talent points', 'road', 'roads'], ['talents', 'character'], null,
-    () => ({ level: ROAD_RULES.opensAt })),
+    () => ({ level: ROAD_RULES.opensAt, steady: ROAD_RULES.steadyTo })),
   row('temper', ['temper', 'tempering'], ['inventory', 'character']),
   /* the rest the first day meets */
   row('level', ['level', 'levels'], ['character', 'wiki'], { sec: 'formulas', id: 'level_curve' }),

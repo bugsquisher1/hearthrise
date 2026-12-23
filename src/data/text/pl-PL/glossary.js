@@ -28,7 +28,7 @@ export const GLOSSARY = {
   word_defense: 'Obrona',
   tip_defense: 'Potwory częściej chybiają. Rozwija się dzięki ciosom przyjętym w pancerzu.',
   word_roads: 'Talenty',
-  tip_roads: 'Od Poziomu {level} każdy Poziom daje 1 punkt, do wydania na Drogach lub w Palenisku. Każdy rodzaj broni ma 3 Drogi.',
+  tip_roads: '1 punkt za każdy Poziom od {level} do {steady}, później rzadziej. Do wydania na Drogach lub w Palenisku. Każdy rodzaj broni ma 3 Drogi.',
   word_vows: 'Przysięgi',
   tip_vows: 'Ostatni Talent Drogi: duża premia ze stałą wadą. Odblokowuje się na Poziomie {level}.',
   word_temper: 'Hart',

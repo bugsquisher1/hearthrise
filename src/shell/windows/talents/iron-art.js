@@ -18,30 +18,30 @@ import { rng } from '../market/iron-art.js';
 const MARKS = Object.freeze(['mana', 'time', 'power', 'echo', 'guard', 'crack', 'sick', 'weak', 'chill', 'mute', 'area', 'single', 'heal', 'heart', 'skull', 'blood', 'fireland', 'iceland', 'range', 'two', 'more', 'bubble', 'rally', 'calm', 'people', 'shout', 'ring', 'clean', 'hand']);
 /* HOW A ROAD LOOKS: the ability (or the weapon) in its pictures, its own mark, then the marks of its first pair, its second pair and its Vow */
 const LOOK = Object.freeze({
-  gatehouse: ['shelter', 'guard', 'people heart', 'heal bubble', 'hand'],
-  vanguard: ['power_strike', 'power', 'echo fireland', 'calm blood', 'skull'],
-  shieldwall: ['challenge', 'people', 'people time', 'rally heal', 'guard'],
-  siege: ['warhammer', 'power', 'single echo', 'skull rally', 'power'],
-  landslide: ['turning_cut', 'area', 'weak area', 'people time', 'crack'],
-  anvil: ['stagger', 'guard', 'heart heal', 'heal blood', 'guard'],
-  long_shot: ['precision_shot', 'single', 'calm skull', 'echo single', 'range'],
-  arrow_storm: ['flame_volley', 'area', 'two range', 'mana time', 'two'],
-  pathfinder: ['hunters_mark', 'people', 'skull shout', 'rally hand', 'power'],
-  hearthkeeper: ['greater_mend', 'heal', 'heart mana', 'people time', 'calm'],
-  reckoning: ['staff', 'power', 'power fireland', 'skull rally', 'power'],
-  withering: ['green_sickness', 'sick', 'weak blood', 'sick mute', 'blood'],
-  wildfire: ['fireball', 'power', 'area single', 'skull rally', 'fireland'],
-  deep_frost: ['hoarfrost', 'chill', 'weak crack', 'power time', 'chill'],
-  still_water: ['arcane_barrier', 'mana', 'bubble power', 'time mana', 'echo'],
-  duel: ['lunge', 'single', 'range fireland', 'rally time', 'single'],
-  crosswind: ['cross_cut', 'area', 'area guard', 'weak echo', 'two'],
-  blood_debt: ['reprisal', 'blood', 'heart guard', 'blood hand', 'blood'],
-  bloodletting: ['rend', 'blood', 'blood fireland', 'weak time', 'blood'],
-  thresher: ['harrow', 'area', 'area echo', 'people skull', 'power'],
-  old_scars: ['red_harvest', 'guard', 'heart guard', 'heal blood', 'guard'],
-  breach: ['siege_bolt', 'crack', 'single crack', 'skull time', 'power'],
-  firing_line: ['skewer', 'area', 'range fireland', 'calm weak', 'fireland'],
-  long_watch: ['take_cover', 'mana', 'mana hand', 'bubble guard', 'hand'],
+  gatehouse: ['shelter', 'guard', 'people+heart', 'heal+bubble', 'hand'],
+  vanguard: ['power_strike', 'power', 'echo+fireland', 'calm+blood', 'skull'],
+  shieldwall: ['challenge', 'people', 'people+time', 'rally+heal', 'guard'],
+  siege: ['warhammer', 'power', 'single+echo', 'skull+rally', 'power'],
+  landslide: ['turning_cut', 'area', 'weak+area', 'people+time', 'crack'],
+  anvil: ['stagger', 'guard', 'heart+heal', 'heal+blood', 'guard'],
+  long_shot: ['precision_shot', 'single', 'calm+skull', 'echo+single', 'range'],
+  arrow_storm: ['flame_volley', 'area', 'two+range', 'mana+time', 'two'],
+  pathfinder: ['hunters_mark', 'people', 'skull+shout', 'rally+hand', 'power'],
+  hearthkeeper: ['greater_mend', 'heal', 'heart+mana', 'people+time', 'calm'],
+  reckoning: ['staff', 'power', 'power+fireland', 'skull+rally', 'power'],
+  withering: ['green_sickness', 'sick', 'weak+blood', 'sick+mute', 'blood'],
+  wildfire: ['fireball', 'power', 'area+single', 'skull+rally', 'fireland'],
+  deep_frost: ['hoarfrost', 'chill', 'weak+crack', 'power+time', 'chill'],
+  still_water: ['arcane_barrier', 'mana', 'bubble+power', 'time+mana', 'echo'],
+  duel: ['lunge', 'single', 'range+fireland', 'rally+time', 'single'],
+  crosswind: ['cross_cut', 'area', 'area+guard', 'weak+echo', 'two'],
+  blood_debt: ['reprisal', 'blood', 'heart+guard', 'blood+hand', 'blood'],
+  bloodletting: ['rend', 'blood', 'blood+fireland', 'weak+time', 'blood'],
+  thresher: ['harrow', 'area', 'area+echo', 'people+skull', 'power'],
+  old_scars: ['red_harvest', 'guard', 'heart+guard', 'heal+blood', 'guard'],
+  breach: ['siege_bolt', 'crack', 'single+crack', 'skull+time', 'power'],
+  firing_line: ['skewer', 'area', 'range+fireland', 'calm+weak', 'fireland'],
+  long_watch: ['take_cover', 'mana', 'mana+hand', 'bubble+guard', 'hand'],
 });
 /* emblems.png, one 32 px tile after another; `cut_`: the weapon alone, for a Talent's plate */
 const EMBLEMS = Object.freeze(['crit', 'health', 'guard', 'healing', 'mana', 'provisions', 'swarm', 'brutes', 'hunters', 'warhammer', 'staff', 'cut_warhammer', 'cut_staff', 'blade', 'ember_blade', 'bow']);
@@ -125,7 +125,7 @@ export const iconOf = (doc, [kind, id, at, i]) => (kind === 'road' ? roadIcon(do
 
 /** The icon of a Talent of Road `id`: the `i`th of the pair `at`, or its Vow. */
 export function talentIcon(doc, id, at, i = 0) {
-  const look = LOOK[id], vow = at === 'vow', mark = MARKS.indexOf(vow ? look[4] : look[at === 'c1' ? 2 : 3].split(' ')[i]);
+  const look = LOOK[id], vow = at === 'vow', mark = MARKS.indexOf(vow ? look[4] : look[at === 'c1' ? 2 : 3].split('+')[i]);
   if (!SHEET || mark < 0) return '';   // (no such mark: no picture, which tests/talents-iron.mjs TI-0 sees)
   return kept(id + '|' + at + i, () => {
     const c = canvasOf(doc, TILE, TILE), g = c.getContext('2d'), cut = CUTS[look[0]];

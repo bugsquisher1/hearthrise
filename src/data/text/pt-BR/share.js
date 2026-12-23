@@ -34,7 +34,7 @@ export const SHARE = {
   err_unknown_ground: 'Área desconhecida',
   err_unknown_stance: 'Risco desconhecido',
   err_unknown_talent: 'Talento desconhecido',
-  err_bad_build: 'Build impossível',
+  err_bad_build: 'Build inválida',
   news_head: 'Novo na Versão {version}',
   news_030_fresh: 'Seus heróis vieram com você para esta versão. Caçadas, equipamento e preços agora funcionam de outro jeito, então confira cada herói antes de caçar.',
   news_030_lead: 'Agora as caçadas funcionam com Risco. Três recrutas entram na sua companhia, e seus heróis praticam ofícios entre as caçadas.',

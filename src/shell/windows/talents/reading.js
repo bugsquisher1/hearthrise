@@ -172,8 +172,11 @@ export function changesOf(a, b) {
 const amount = (bp) => { const n = Math.abs(bp) / 100; return dec(n >= 1 ? Math.round(n * 10) / 10 : Math.round(n * 100) / 100) + '%'; };
 export const share = amount;
 export const signed = (bp) => (bp ? (bp < 0 ? MINUS : '+') + amount(bp) : '0%');
-export const fxName = (key) => t('roads.fx_' + key);
-export const fxShort = (key) => t((hasText('roads.st_' + key) ? 'roads.st_' : 'roads.fx_') + key);
+/* an effect's kind as its rows spell it: lowTaken, fx_low_taken */
+const spelled = (key) => key.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase());
+export const fxName = (key) => t('roads.fx_' + spelled(key));
+export const hasShort = (key) => hasText('roads.st_' + spelled(key));
+export const fxShort = (key) => (hasShort(key) ? t('roads.st_' + spelled(key)) : fxName(key));
 
 const TYPES = Object.freeze({ type_primary: ['primary'], type_rune: ['rune'], type_area: ['area'], type_area_rune: ['area', 'rune'], type_control: ['control'], recov: ['recovery'] });
 /* the abilities an effect names on one weapon type: the Counter by its mark, the rest by their type */
@@ -183,8 +186,8 @@ function movesOf(weapon, key) {
 }
 /** One effect as a sentence, naming the abilities it means on weapon type `weapon`. */
 export function fxSays(e, weapon) {
-  const key = keyOf(e), id = 'roads.do_' + key + (e.bp > 0 ? '_up' : '_down'), moves = movesOf(weapon, key);
-  return moves.length && hasText(id + '_of') ? t(id + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t(id, { p: amount(e.bp) });
+  const key = keyOf(e), says = spelled(key) + (e.bp > 0 ? '_up' : '_down'), moves = movesOf(weapon, key);
+  return moves.length && hasText('roads.do_' + says + '_of') ? t('roads.do_' + says + '_of', { p: amount(e.bp), move: joinWords(moves) }) : t('roads.do_' + says, { p: amount(e.bp) });
 }
 export const saysAll = (list, weapon) => list.map((e) => fxSays(e, weapon));
 export const eachRank = (list) => list.map((e) => fxName(keyOf(e)) + ' ' + signed(e.bp)).join(', ');

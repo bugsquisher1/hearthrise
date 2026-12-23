@@ -80,12 +80,30 @@ const LOOK = (w) => {
   const ink = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
   const words = all('.itl-sum .itl-line b, .itl-label.is-pick > i').concat(all('.itl-upper').map((e) => [...e.childNodes].find((x) => x.nodeType === 3)));
   const sums = words.flatMap((e) => { const a = ink(e); return all('.itl-over button').filter((n) => { const b = box(n); return a.left < b.right && b.left < a.right && a.top + 2 < b.bottom && b.top < a.bottom - 2; }).map((n) => e.textContent.trim() + ' on ' + says(n)); });
-  return { kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks), sums), scrolls: view.scrollHeight - view.clientHeight,
+  /* a line's name ends before its number, and the last line ends over the fire's own number */
+  const sumOf = all('.itl-sum .itl-line').filter((e) => e.children.length > 1 && (ink(e.children[0]).right > box(e.children[1]).left - 3 || box(e.children[1]).right > box(e).right + 1)).map((e) => e.textContent.trim() + ' runs together');
+  const last = all('.itl-sum .itl-line').pop(), fire = root.querySelector('.itl-points b');
+  if (last && fire && box(last).bottom > box(fire).top) sumOf.push(last.textContent.trim() + ' on the fire');
+  return { kept: foot.length > 3 && foot.every(inside), overBar: !!bar && f.bottom > box(bar).top + 1, over: over(top).concat(over(foot), over(marks), sums, sumOf), scrolls: view.scrollHeight - view.clientHeight,
     wide: root.scrollWidth - root.clientWidth, body: root.querySelector('.itl-body') ? root.querySelector('.itl-body').clientHeight : 0,
     /* words cut by their own box */
     cut: all('button, h3, .ik-row span, .ik-row b, .itl-left, .itl-head p').filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && e.clientWidth > 0).map(says),
     blank: marks.filter((b) => { const i = b.querySelector('img'); return !i || !i.complete || !i.naturalWidth; }).length, marks: marks.length,
     pixels: !!c && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((x) => x > 0), says: root.innerText.replace(/\s+/g, ' ') };
+};
+/* every effect's name on the map beside a short and a long number, in this window's own font: one the window keeps on one line has to fit it */
+const NAMES = async (w) => {
+  const D = '/src/shell/windows/talents/', R = await import(D + 'reading.js'), { twoLines } = await import(D + 'iron-map.js'), S = await import('/src/data/roads.js'), sum = document.querySelector(w + '.itl-sum'), out = [];
+  const every = S.ROADS.flatMap((r) => [...r.rank, ...r.c1.concat(r.c2).flatMap((o) => o.fx), ...r.vow.fx, ...r.vow.cost]).concat(S.HEARTH.map((h) => h.fx)), keys = [...new Set(every.map(R.fxKey))];
+  for (const k of keys) for (const [now, next] of [[-800], [-1200], [-1250], [650, 670], [-1600, -1650]]) {
+    const name = R.fxShort(k), a = R.signed(now), b = next ? R.signed(next) : '', two = twoLines(name, a, b), line = document.createElement('div');
+    line.className = 'itl-line' + (two ? ' is-two' : ''); line.innerHTML = '<span></span><b>' + a + (b ? ' <i>\u203a</i> <em>' + b + '</em>' : '') + '</b>'; line.firstChild.textContent = name; sum.append(line);
+    const span = document.createRange(); span.selectNodeContents(line.firstChild);
+    const q = span.getBoundingClientRect(), v = line.lastChild.getBoundingClientRect(), l = line.getBoundingClientRect();
+    if (q.right > v.left - 3 || v.right > l.right + 1 || l.height > 60) out.push(name + ' ' + a + (b ? ' to ' + b : ''));
+    line.remove();
+  }
+  return { n: keys.length, out };
 };
 const opened = async (page) => { await page.click('.hs-launchers [data-hs-open="talents"]'); return wait(page, (w) => !!document.querySelector(w + '.itl-over .itl-n img'), W, 8000); };
 const said = (page, at = '.itl') => page.evaluate((q) => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, W + at);
@@ -157,6 +175,7 @@ async function checks(overrides, shots, opts) {
         if (!r.kept) fails.push('TI-1 the foot is cut at ' + here);
         if (!town && r.overBar) fails.push('TI-1 the window lies over the action bar at ' + here);
         if (r.over.length || r.wide > 1) fails.push('TI-1 things lie on each other (' + r.wide + ' px too wide) at ' + here + ': ' + r.over.slice(0, 4).join(' · '));
+        if (!view) { const names = await page.evaluate(NAMES, W); if (names.n < 25 || names.out.length) fails.push('TI-1 names too long for the map at ' + here + ' (' + names.n + ' read): ' + names.out.join(' · ')); }
         if (r.cut.length) fails.push('TI-1 words are cut at ' + here + ': ' + r.cut.slice(0, 6).join(' · '));
         if (town && r.scrolls > 1) fails.push('TI-1 the map scrolls ' + r.scrolls + ' px at ' + here);
         if (r.body < 120) fails.push('TI-1 the picked Talent has ' + r.body + ' px at ' + here);
@@ -376,7 +395,7 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
-  ['TI-0 a Talent has no mark of its own', DIR + 'iron-art.js', "thresher: ['harrow', 'area', 'area echo',", "thresher: ['harrow', 'area', 'area ecko',"],
+  ['TI-0 a Talent has no mark of its own', DIR + 'iron-art.js', "thresher: ['harrow', 'area', 'area+echo',", "thresher: ['harrow', 'area', 'area+ecko',"],
   ['TI-0 a line of a Vow has no words', DIR + 'panel.js', "t('roads.vow'), ...stepState", "t('roads.vows'), ...stepState"],
   ['TI-1 the foot is pushed out', 'src/styles/iron-talents.css', '.itl-main { ', '.itl-main { min-height: 800px !important; '],
   ['TI-1 the map is never drawn', DIR + 'iron-map.js', '  stonePaint(run);\n  hearthPaint(run);\n  start(run);', '  hearthPaint(run);'],

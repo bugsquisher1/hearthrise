@@ -692,7 +692,8 @@ const ARMS = {
         await pinAt(db, BASE);
       await rewind(db);
         await rewind(db);
-        const h = await H.hunter(db, M, { ...H.DOOMED, hp: null, level: 26, fromMs: BASE });
+        /* no Talents learned: with a Level 26 hero's own it lives (1810-talent-roads.sql) */
+        const h = await H.hunter(db, M, { ...H.DOOMED, hp: null, level: 26, talentAsks: true, fromMs: BASE });
         await allow([A]);
         const look = async () => H.snapshot(db, h.sid, A);
         const play = (presses, after) => timeline(db, HM, { from: BASE, end: BASE + 1200000, users: [A], presses, path, look, after });

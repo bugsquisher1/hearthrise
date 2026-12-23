@@ -48,7 +48,7 @@ export const SHARE_TEXT = Object.freeze({
   err_unknown_ground: 'Unknown ground',
   err_unknown_stance: 'Unknown risk',
   err_unknown_talent: 'Unknown talent',
-  err_bad_build: 'Not a possible build',
+  err_bad_build: 'Invalid build',
 
   /* THE WHAT'S NEW CARD: the fresh line (a returning account only), the lead, then one label a feature */
   news_head: 'New in {version}',

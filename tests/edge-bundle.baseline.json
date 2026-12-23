@@ -1415,9 +1415,14 @@
         "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670, S-226): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column; merged on the early ground Levels"
       },
       {
-        "bytes": 4228724,
+        "bytes": 4187511,
         "on": "2026-12-23",
-        "why": "three tool fittings (1690 to 1693): their items, icons' ids and recipes, a job's success and XP terms in the settle's twin (src/data/trades.js WORK_FITS, src/core/trades.js), read through the engine's own index"
+        "why": "cut locked in (38411 bytes)"
+      },
+      {
+        "bytes": 4190313,
+        "on": "2026-12-23",
+        "why": "three tool fittings (1690 to 1693): their items, icons' ids and recipes, a job's success and XP terms in the settle's twin (src/data/trades.js WORK_FITS, src/core/trades.js), read through the engine's own index; on set/v0.3.40"
       }
     ]
   }

@@ -1564,7 +1564,8 @@ async function panelLeftovers(base) {
       || HW.rejoinOf({ ...lead, seats: lead.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.enterOffWords(lead, null, 'meadowbrook_thicket') !== '') fails.push('AW-63b a leader home from its party\'s hunt reads ' + JSON.stringify([HW.rejoinOf(lead, null), HW.enterOffWords(lead, 'mill_cellar', 'meadowbrook_thicket')]));
     const sewer = { hunt: 'millrace_sewer', band: [5, 12] };
     const four = { me: 0, seats: [{ seat: 0, name: 'Brenna', level: 5 }, { seat: 1, name: 'Dalla', level: 5 }, { seat: 2, name: 'Edrin', level: 6 }] };
-    if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'Bold: a death drops Brenna (5), Dalla (5) under Level 5' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== '') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));
+    if (HW.boldFloorWords(sewer, 'bold', four, 5) !== 'Bold: a death can drop a hero below Level 5: Brenna (5), Dalla (5)' || HW.boldFloorWords(sewer, 'steady', four, 5) !== '' || HW.boldFloorWords(sewer, 'bold', null, 6) !== ''
+      || HW.boldFloorWords(sewer, 'bold', null, 5) !== 'Bold: a death can drop the hero below Level 5') fails.push('AW-63b Bold at the floor reads ' + HW.boldFloorWords(sewer, 'bold', four, 5));
   }
   const { overBagWords } = await imp('src/shell/windows/inventory/index.js');
   if (overBagWords(99, 100) !== '' || !/^Bag full/.test(overBagWords(114, 100))) fails.push('AW-63 a bag past its spaces says ' + overBagWords(114, 100));

@@ -2490,7 +2490,7 @@
   },
   "hr_talent_nodes": {
    "class": "seeded",
-   "replay": 299,
+   "replay": 271,
    "note": "Generated catalogue (1064-roads-sample-catalogue.generated.sql, tools/gen-talents.mjs from src/data/talents.js and src/core/talents.js): every Roads node, its kind, country, move, links and needs. Empty, every Talents verb answers catalogue_missing or unknown_node and hr_talents_view projects nothing; no build is granted, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_open": {
@@ -2500,7 +2500,7 @@
   },
   "hr_talent_options": {
    "class": "seeded",
-   "replay": 201,
+   "replay": 144,
    "note": "Generated catalogue (1064-roads-sample-catalogue.generated.sql, tools/gen-talents.mjs from src/data/talents.js and src/core/talents.js): every pickable option and the move a border or the crossing lends, with its opening Level. Empty, every Talents verb answers catalogue_missing or unknown_node and hr_talents_view projects nothing; no build is granted, no gold moves. Rebuilt from repo, never restored."
   },
   "hr_talent_rules": {

@@ -6,20 +6,21 @@
 // Fitted, True, Heavy, each a trade of one number for another), so a same-tier piece can be a SIDEGRADE: better at one thing, worse at another.
 // This reads each find against every hero of the company (core/upgrade-pick.js judgePiece, the Equip upgrades rule) and names the use:
 //   upgrade    Equip upgrades would put it on that hero
-//   sidegrade  a cut that trades with the worn piece: the player's call, never swept by a sale
+//   sidegrade  a cut that trades with the worn piece: the player's call, so a sale leaves one of it (keepsOf)
 //   later      a higher tier the hero does not meet yet
 // A piece no hero has one for is either FOR ANOTHER WEIGHT (plain armor of a weight its finder does not wear, core/prize-fit.js offWeightFor:
 // every hero finds some, lane/hunt-drops 2026-12-20), which Sell spare gear leaves while it is of the finder's item Level or over, so it waits for a
 // player who wears it, or it is SPARE:
-// the Back in town Sell spare gear row (bag-model.js spareSale, with the sidegrades, the later and the other-weight pieces kept out). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
+// the Back in town Sell spare gear row (bag-model.js spareSale, over what keepsOf leaves). Display only: every piece, count and number is the server's (the envelope's sections); the server judges the sale.
 // ════════════════════════════════════════════════════════════════════════
-import { judgePiece, loadoutNeeds } from '../core/upgrade-pick.js';
+import { DIMS, EPS, judgePiece, loadoutNeeds, perkOf, perksIn } from '../core/upgrade-pick.js';
 import { offWeightFor } from '../core/prize-fit.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { CUT_IDS, baseOfCut } from '../data/gear-cuts.js';
 import { ITEMS } from '../data/items.js';
 import { wearInput, upgradeOf } from './widgets/upgrade-line.js';
 import { spareSale, upgradeWanted, isRareOnly, kindOf } from './bag-model.js';
+import { expandItemSlot } from '../data/gathering.js';
 import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
@@ -130,24 +131,56 @@ export function offWeightKept(equipment, id) {
 }
 
 /**
- * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale), never what
- * Equip upgrades would put on, a sidegrade or a piece the hero grows into, armor of another weight of the hero's item Level or over, a Rare or a locked stack. One sale's plan.
- * `heroes`: the account's open heroes, `cs` among them (a hood the mage would wear is no spare of the tank's: 2026-12-18): a piece any of them has a use for
- * stays. A hero the page does not have open is not read.
+ * SELL SPARE GEAR, the one rule the Shop's button and the end card's row both read: the outgrown gear (bag-model.js spareSale) over what
+ * keepsOf leaves of each stack, never a Rare or a locked one. One sale's plan. `heroes`: the account's open heroes, `cs` among them (a hood
+ * the mage would wear is no spare of the tank's: 2026-12-18). A hero the page does not have open is not read.
  */
 export function spareOf(cs, bag, rules, shop, heroes) {
-  return spareSale(bag, equipmentOf(cs) || {}, rules, shop, { wanted: wantedOf(cs, bag, heroes), isRare: isRareOnly });
+  const keeps = keepsOf(cs, bag, heroes);
+  const over = bag.map((r) => ({ id: r.id, qty: r.qty - (keeps.get(r.id) || 0) })).filter((r) => r.qty > 0);
+  return spareSale(over, equipmentOf(cs) || {}, rules, shop, { wanted: upgradeWanted(upgradeOf(cs)), isRare: isRareOnly });
 }
 
-/* What this hero's saved loadouts wear and the hero does not wear now (played 2026-12-23: the sale took Loadout 3's helm, and Equip Loadout then refused
-   the whole set), by the rule the company's Start leaves them by (core/upgrade-pick.js loadoutNeeds). */
-const loadoutPieces = (cs) => Object.keys(loadoutNeeds(presetsOf(cs), (settingsOf(cs) || { discipline: null }).discipline, equipmentOf(cs)));
-
-/** The pieces of `bag` a hero of the company has a use for, a saved loadout's among them: what neither Sell spare gear nor the bag's Select outgrown takes. */
-export function wantedOf(cs, bag, heroes) {
-  const wanted = upgradeWanted(upgradeOf(cs));
-  for (const id of loadoutPieces(cs)) wanted.add(id);
-  for (const { id } of bag) if ((heroes || [cs]).some((h) => { const j = judgeFor(h, id); return j && (h !== cs || RANK[j.verdict]); })) wanted.add(id);
-  for (const { id } of bag) if (offWeightKept(equipmentOf(cs) || {}, id)) wanted.add(id);
-  return wanted;
+/* Is a worn set with numbers `a` no better than one with `b` anywhere, and worse somewhere? Perks, banes and resistances count. */
+function worse(a, b) {
+  let less = false;
+  const least = (x, y) => { if (x < y - EPS) less = true; return x <= y + EPS; };
+  return DIMS.every((k) => least(a[k], b[k])) && perksIn(a, b).every((p) => least(perkOf(a, p), perkOf(b, p)))
+    && Object.keys(a.banes).every((c) => least(a.banes[c], b.banes[c]))
+    && Object.keys({ ...a.resist, ...b.resist }).every((k) => least(a.resist[k] || 0, b.resist[k] || 0)) && less;
 }
+
+/**
+ * HOW MANY OF EACH STACK THE COMPANY HAS A USE FOR: { item: copies }, all that Sell spare gear leaves of the plain gear a hero's tier has reached.
+ * It kept the whole stack of every piece any hero could trade for, so a live four with 60 kinds of gear was offered none to sell (Tyler
+ * 2026-12-23, "junk gear is not being sold": 5 Reinforced Platelegs, 4 True Swords). Now:
+ *   a saved loadout   the copies it wears and the hero does not (core/upgrade-pick.js loadoutNeeds: played 2026-12-23, the sale took Loadout 3's helm)
+ *   each hero         one of each piece it has a use for (two of a ring), the viewed hero first, a copy never counted for two heroes; never one
+ *                     another piece it is left beats on every number (a plain Iron Helm beside a True one). A sidegrade counts for the hero that
+ *                     holds it alone: two tanks each kept the other's too, in both bags
+ *   another weight    armor of the hero's item Level or over (offWeightKept): the best one of a slot and weight
+ */
+export function keepsOf(cs, bag, heroes) {
+  const keeps = new Map(), left = new Map(bag.map((r) => [r.id, r.qty]));
+  const claim = (id, n) => { const k = Math.min(n, left.get(id) || 0); if (k > 0) { keeps.set(id, (keeps.get(id) || 0) + k); left.set(id, left.get(id) - k); } };
+  for (const [id, n] of Object.entries(loadoutNeeds(presetsOf(cs), (settingsOf(cs) || { discipline: null }).discipline, equipmentOf(cs)))) claim(id, n);
+  const picked = upgradeWanted(upgradeOf(cs)), list = heroes || [cs];
+  for (const h of [cs, ...list.filter((x) => x !== cs)]) {
+    if (!list.includes(h)) continue;
+    const uses = bag.filter((r) => left.get(r.id) > 0).map((r) => ({ id: r.id, j: judgeFor(h, r.id) }))
+      .filter((u) => u.j && (h === cs ? u.j.verdict !== 'upgrade' || picked.has(u.id) : u.j.verdict !== 'sidegrade'));
+    const beaten = (u) => u.j.after && uses.some((o) => o !== u && o.j.after && o.j.slot === u.j.slot && worse(u.j.after, o.j.after));
+    for (const u of uses.filter((x) => !beaten(x))) claim(u.id, expandItemSlot(ITEMS[u.id].slot).length);
+  }
+  const best = new Map();
+  for (const { id } of bag) {
+    if (!offWeightKept(equipmentOf(cs) || {}, id)) continue;
+    const key = ITEMS[id].slot + ':' + ITEMS[id].armourClass, had = best.get(key);
+    if (!had || itemLevelOf(ITEMS[id]) > itemLevelOf(ITEMS[had])) best.set(key, id);
+  }
+  for (const id of best.values()) if (!keeps.has(id)) claim(id, 1);
+  return keeps;
+}
+
+/** The pieces of `bag` a hero of the company has a use for: what the bag's Select outgrown and a tab's Sell All never take, as each takes whole stacks. */
+export const wantedOf = (cs, bag, heroes) => new Set([...upgradeWanted(upgradeOf(cs)), ...keepsOf(cs, bag, heroes).keys()]);

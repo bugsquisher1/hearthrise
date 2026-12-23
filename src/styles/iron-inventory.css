@@ -116,7 +116,7 @@
 :root[data-ui="iron"] .it-rows { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .it-rows > li { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); min-height: 24px; box-shadow: inset 0 -1px 0 var(--k-rule-dark); }
 :root[data-ui="iron"] .it-rows > li:last-child { box-shadow: none; }
-:root[data-ui="iron"] .it-hero { flex: none; width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--k-label); }
+:root[data-ui="iron"] .it-hero { flex: none; width: 84px; line-height: 1; text-wrap: balance; overflow-wrap: anywhere; color: var(--k-label); }
 :root[data-ui="iron"] :is(.it-rows .is-me > .it-hero, .it-table .is-me) { color: var(--k-title); }
 :root[data-ui="iron"] .it-chg { flex: 1; display: flex; flex-wrap: wrap; column-gap: calc(4 * var(--m-ap)); line-height: 1.2; color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .it-chg > b { white-space: nowrap; }
@@ -131,6 +131,8 @@
 /* every number, a column a hero */
 :root[data-ui="iron"] .it-table { width: 100%; table-layout: fixed; border-collapse: collapse; font: 500 var(--t-micro)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .it-table :is(td, th) { padding: 1px 0 1px 4px; vertical-align: top; text-align: right; font-weight: 700; box-shadow: inset 0 -1px 0 var(--k-rule-dark); }
+:root[data-ui="iron"] .it-table th { overflow-wrap: anywhere; }
+:root[data-ui="iron"] .it-table th[scope="col"] { padding-left: 2px; letter-spacing: -.035em; }
 :root[data-ui="iron"] .it-table tr > :first-child { width: 27%; padding-left: 0; text-align: left; font-weight: 500; color: var(--k-label); }
 :root[data-ui="iron"] .it-table td.is-dim { font-weight: 500; opacity: .7; }
 :root[data-ui="iron"] .it-table .it-over > td { font-weight: 500; color: var(--k-label); overflow-wrap: anywhere; }

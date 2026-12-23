@@ -10,6 +10,7 @@
 //   HN-2  ...and in Preparation's Supplies table and over the hero on the Character screen
 //   HN-3  in a hunt the Food tab shows the food and drink the hero carries, each with the server's count, and Gear the ammunition; All shows the
 //         bag alone until a search names one; a hover opens the item's card, and a press asks the server nothing
+//   HN-5  Item Details with four such heroes: every name whole in the rows, in the full comparison's heads and on the presses, none past its pane
 //   HN-4  in town, where the bag holds them, no such section shows
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
@@ -78,6 +79,26 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }));
+    if (runs('HN-5')) await Promise.all(SIZES.map(async ([width, height]) => {
+      for (const name of NAMES) {
+        const at = name + ' at ' + width, four = (e) => { env(name, true)(e); e.hero_slots = [0, 1, 2, 3]; e.account = Object.assign({}, e.account, { max_concurrent: 4 }); e.inventory = { bronze_helm: 1 }; e.equipment = { weapon: 'bronze_sword' }; };
+        const { ctx, page, up } = await start({ viewport: { width, height }, mutateEnv: four });
+        if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, () => document.querySelectorAll('[data-app="show"]').length === 4))) { fails.push('HN-5 the Inventory did not open for four heroes: ' + at); await ctx.close(); continue; }
+        await page.click(IV + '.hw-pocket[data-item="bronze_helm"]');
+        await page.waitForTimeout(500);
+        for (const wide of [false, true]) {
+          if (wide) { await page.click(IV + '[data-hs-act="it-wide"]'); await page.waitForTimeout(300); }
+          const r = await page.evaluate(([w, n]) => {
+            const pane = document.querySelector(w + '.iv-item'), f = pane.getBoundingClientRect(), said = [...pane.querySelectorAll('.it-hero, .it-table th[scope="col"], .it-acts button')].filter((e) => e.getClientRects().length && e.textContent.includes(n));
+            const split = said.filter((e) => e.tagName !== 'BUTTON' && n.split(' ').some((word) => { if (word.length > 10) return false; const q = document.createRange(), i = e.firstChild.data.indexOf(word); q.setStart(e.firstChild, i); q.setEnd(e.firstChild, i + word.length); return new Set([...q.getClientRects()].map((b) => Math.round(b.top))).size > 1; })).length;
+            return { split, heroes: said.filter((e) => e.tagName !== 'BUTTON').length, cut: said.filter((e) => { const q = document.createRange(); q.selectNodeContents(e); const b = q.getBoundingClientRect(), c = e.getBoundingClientRect(); return b.right > c.right + 1 || b.left < c.left - 1 || b.bottom > c.bottom + 2 || c.right > f.right; }).map((e) => e.className + ' ' + e.textContent) };
+          }, [IV, name]);
+          await shot(page, 'details-' + width + '-' + NAMES.indexOf(name) + (wide ? '-all' : ''));
+          if (r.heroes !== 4 || r.cut.length || r.split) fails.push('HN-5 ' + (wide ? 'the comparison: ' : 'the rows: ') + at + ' ' + JSON.stringify(r));
+        }
+        await ctx.close();
+      }
+    }));
     if (runs('HN-3', 'HN-4')) for (const [width, height] of SIZES) {
       const { ctx, page, s, errors, up } = await start({ viewport: { width, height }, mutateEnv: env('Ada', false) });
       if (!up || !(await openWin(page, 'b', 'inventory')) || !(await wait(page, (w) => !!document.querySelector(w + '.iv-sup'), IV))) { fails.push('HN-3 the Inventory did not open at ' + width); await ctx.close(); continue; }
@@ -123,9 +144,12 @@ const MUTANTS = [
   ['HN-3 the Food tab leaves the carried food out', SUP, "  if (!carried || (group === 'all' && !query)) return [];", '  if (true) return [];'],
   ['HN-3 every tab shows every supply', SUP, 'carried.filter((r) => inGroup(r.id, group))', 'carried'],
   ['HN-3 a hover says nothing', 'src/shell/windows/inventory/actions.js', "action === 'hunt-supply') { tipFor(ctx, st, el); return false; }", "action === 'hunt-supply') return false;"],
+  ['HN-5 Item Details cuts the names in its rows', 'src/styles/iron-inventory.css', 'width: 84px; line-height: 1; text-wrap: balance; overflow-wrap: anywhere;', 'width: 62px; white-space: nowrap;'],
+  ['HN-5 a long name runs over the next one in the comparison', 'src/styles/iron-inventory.css', '.it-table th { overflow-wrap: anywhere; }', '.it-table th { overflow-wrap: normal; }'],
+  ['HN-5 the comparison splits an ordinary name inside a word', 'src/styles/iron-inventory.css', 'padding-left: 2px; letter-spacing: -.035em;', 'padding-left: 16px;'],
   ['HN-4 the bag\'s own food reads as a hunt\'s', SUP, 'carriedShown(huntBagOf(st.cs),', 'carriedShown(huntBagOf(st.cs) || st.items,'],
 ];
 
-const G = { guard: 'tests/hero-names-iron.mjs', green: 'a twenty-letter name stands whole in the Inventory, Preparation and the Character screen at both sizes; in a hunt Food and Gear show what is carried, with the server\'s counts',
+const G = { guard: 'tests/hero-names-iron.mjs', green: 'a twenty-letter name stands whole in the Inventory, Item Details, Preparation and the Character screen at both sizes; in a hunt Food and Gear show what is carried, with the server\'s counts',
   pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
 (process.argv.includes('--mutate') ? mutate(G) : plain(G)).then((code) => process.exit(code));

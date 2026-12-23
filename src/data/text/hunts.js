@@ -157,9 +157,9 @@ export const HUNTS_TEXT = Object.freeze({
   bring_enter: 'Bring All and Enter',
   bring_enter_one: 'Bring {name} and Enter',
   enter_alone: 'Enter Alone',
-  /* Bold at the ground's floor Level: a death takes a Level, under the floor */
-  bold_floor: 'Bold: a death drops {who} under Level {level}',
-  bold_floor_you: 'Bold: a death drops the hero below Level {level}',
+  /* Bold at the ground's floor Level: a death takes some total XP, so it CAN take the Level, under the floor (levelDeathLoss) */
+  bold_floor: 'Bold: a death can drop a hero below Level {level}: {who}',
+  bold_floor_you: 'Bold: a death can drop the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
   lead_party: 'Pick a hunt, then press Enter with party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */

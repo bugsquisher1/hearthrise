@@ -354,9 +354,10 @@ export function patchBoard(board, ctx, st, view, r, v) {
   patchBusy(order, st, v.job, !!sc.pending, view);
   /* ...and says it over the button, not only on a press (town review T88: a gray Start in a hunt or while training, with no reason in view); the job
      running is the row over it already */
-  const said = !!why && !sc.pending && !f.asking && (!!v.block || !v.job);
-  text(order.querySelector('.wk-why'), said ? why : '');
-  prop(order.querySelector('.wk-why'), 'hidden', !said);
+  const said = !!why && !sc.pending && !f.asking;
+  const line = said && (!!v.block || !v.job);
+  text(order.querySelector('.wk-why'), line ? why : '');
+  prop(order.querySelector('.wk-why'), 'hidden', !line);
   text(start, f.asking ? t('controls.loading') : t('bench.start_trade', { trade: TRADES[r.trade].name }));
 }
 const nameWord = (cs) => nameOf(cs) || '';

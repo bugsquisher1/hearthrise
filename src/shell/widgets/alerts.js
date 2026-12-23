@@ -57,7 +57,7 @@ import { tallyAskText } from '../tally-asks.js';
 import { lateImport } from '../../utils/late-import.js';
 import { itemIconHtml } from './bits.js';
 import { standingOf } from '../item-standing.js';
-import { isBigFind } from '../piece-words.js';
+import { isBigFind, reportWord } from '../piece-words.js';
 import { rowNeed } from '../gear-gate.js';
 import { rareSquareWish } from '../rare-square.js';
 import { t } from '../../render/player-text.js';
@@ -152,7 +152,7 @@ const toSummary = (ctx, a) => {
     `held`, tally-asks.js, the line saying why) and whether it is hidden (a line with no next action: a standing tally take, which the server
     lands, only No thanks the player's). A restart with no session opens the summary. Pure. */
 export function alertDoor(ctx, a, armed) {
-  return { words: a.pending ? t('widgets.sending') : toSummary(ctx, a) ? t('away.card_summary') : armed ? t('controls.enter_anyway') : a.button,
+  return { words: a.pending ? t('widgets.sending') : toSummary(ctx, a) ? reportWord(ctx.doc) : armed ? t('controls.enter_anyway') : a.button,
     off: !!a.pending || !!a.held, hidden: !a.button };
 }
 

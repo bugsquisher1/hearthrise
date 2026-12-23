@@ -50,7 +50,7 @@ import { renderCarry, patchCarry, followCarry, pressCarry, carryPlanFor, carryPr
 import { renderNeeds, patchNeeds } from '../needs-you.js';
 import { regear } from '../../session/carry-on-intents.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
-import { pieceName, traitWords, ruleWords, standingWord, standingClass } from '../piece-words.js';
+import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
@@ -150,7 +150,7 @@ export function awayBlockOf(cs, a) {
     /* a seat's next hunt is its party's to start (the server refuses its restart always): the Hunt summary, whose Hunt again is the party's */
     if (restartable(f.hunt) && a.session && !outgrownOf(cs) && !partyMembershipOf(cs)) { go = 'again'; label = t('controls.hunt_again'); }
     else if (ground) { go = 'ground'; label = t('summary.go_ground', { ground: ground.name }); }
-    else { go = 'summary'; label = t('away.card_summary'); }
+    else { go = 'summary'; label = reportWord(); }
     /* gold stopped it and is still short: the loot first, Hunt again would stop at once */
     if (go === 'again' && shortOfGold(a, cs)) { go = 'bag'; label = t('away.go_sell'); }
     /* STAMINA SHORT (audit 2026-11-19 L4, the day-2 return: 1 h 9 min of 12 h and one press, Hunt again on the same ground): the loops this
@@ -221,7 +221,7 @@ export function renderAway() {
     + '<p class="haway-party haway-talent" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-talents">' + t('away.card_talent_open') + '</button></p>'
     + '<p class="haway-party haway-built" hidden></p>'
     + '<ol class="haway-heroes"></ol></details>'
-    + '<div class="hsum-actions haway-foot"><button type="button" class="hh-tool is-link" data-hs-act="away-summary" hidden>' + t('away.card_summary') + '</button>'
+    + '<div class="hsum-actions haway-foot"><button type="button" class="hh-tool is-link" data-hs-act="away-summary" hidden>' + reportWord() + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="away-ok">' + t('away.card_ok') + '</button></div></div>';
 }
 

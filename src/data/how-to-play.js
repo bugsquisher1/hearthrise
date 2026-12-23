@@ -113,7 +113,7 @@ export const HELP_NOTES = Object.freeze([
   note('bar', 'Action Bar',
     'Each slot holds one spell, food or drink, with up to 3 conditions.\nThe first slot that can fire, fires.\nPut your most important slot first.'),
   note('loot', 'Selling and keeping loot',
-    'Loot goes into your bag as it drops.\nMaterials are used by recipes, the House or Tempering.\nIn the Shop, Sell all junk sells your junk in one press.\nSell spare gear sells armor and weapons too weak for you now, never what you wear or anything Rare.\nSet an item to Sell or Deposit once in its menu, and that\'s its plan.\nDispatch loot carries out every plan in one press, in town.'),
+    'Loot goes into your bag as it drops.\nMaterials are used in recipes, the House and Tempering.\nIn the Shop, the Sell All Junk button sells all your junk in one press.\nThe Sell Spare Gear button sells armor and weapons that are now too weak for you, but never equipped or Rare items.\nChoose Sell or Deposit once in an item\'s menu to set its loot rule.\nIn town, the Apply Loot Rules button carries out every rule in one press.'),
   note('gold', 'Gold',
     'Store supplies cost gold as you use them.\nThe Shop sells starter weapons, gloves, belts, capes, jewelry and seeds.\nServices sells stamina and Blessings.'),
   note('armour', 'Armor and Defense',

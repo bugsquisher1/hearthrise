@@ -32,6 +32,7 @@
 //   IT-19 a friend's hero slain while the party hunts on: its card says "Slain" whole, beside a twenty letter name too, the killer on the hover (H144)
 //   IT-20 a tip that needs the loot list's room, a tall Party and Chat open settle at once at 1366, the list whole on the screen (H148)
 //   IT-21 Party Details open over Chat's place at 1911x936: Chat stands at the right, over the dock and the zoom, on nothing, and comes home once they shut; at 1366 solid on the Analyzer's foot (H153)
+//   IT-22 a party on a laptop page 641 px high is drawn one step out, + and − step from there at once, 768 px keeps x2, and a tip that waits unseen moves no World (H169)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
 //   IT-12 back in town while the party hunts on, the plate names its hunt, never a "Last Hunt", and Rejoin Party stands beside Report and goes (hunting review H70); a window opened over it takes it along
@@ -39,7 +40,7 @@
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js
+// mutant-anchors: src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -342,6 +343,40 @@ async function chatRightRule({ fails, open, shot }) {
   }
 }
 
+/* THE FIGHT IN VIEW ON A SHORT PAGE (hunting review 2026-12-23 H169: at 1366x641, a 1366x768 laptop with its browser's bars, most of a party's fight stood behind the
+   hunt bar or on the medallion): no zoom picked, the World draws the party one step out there; + and − step from that step at once and a pick stays. A tip that waits
+   unseen for room pushed the World down by its own height. */
+async function shortWorldRule({ fails, open, shot }) {
+  const expose = (pg) => pg.route('**/src/app/world-pane.js*', async (q) => { const res = await q.fetch(); return q.fulfill({ response: res, body: (await res.text()).replace('    runtime.sync();\n', '    runtime.sync();\n    window.__world = runtime;\n') }); });
+  /* a tip taller than either column from its first look, so it never stood anywhere: it waits where the page's own flow leaves it, under the hunt bar */
+  const tall = (pg) => pg.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const e = document.createElement('style'); e.textContent = '.is-hunt-topbar > .hs-pointer { min-height: 200px; }'; document.head.append(e); }));
+  const o = await open({ viewport: { width: 1366, height: 641 }, before: async (pg) => { await iron(pg); await expose(pg); await tall(pg); }, shippedFonts: true, mutateEnv: FOUR }), p = o.page;
+  if (!o.up || !(await wait(p, () => { const w = window.__world && window.__world.stats(); return !!w && w.kind === 'hunt' && !!w.inset.medal && !!document.querySelector('.is-hunt-topbar > .hs-pointer'); }, null, 12000))) { fails.push('IT-22 no hunt with a World and a tip'); await o.ctx.close(); return; }
+  const now = () => p.evaluate(() => { const s = window.__world.stats(), off = (d) => document.querySelector('.world-zoom [data-zoom="' + d + '"]').disabled; return 'x' + s.z + (off('1') ? '' : ' +') + (off('-1') ? '' : ' −'); });
+  const comes = async (want, ms) => { const till = Date.now() + ms; let at; do { at = await now(); if (at === want) return at; await p.waitForTimeout(80); } while (Date.now() < till); return at; };
+  const press = (d) => p.click('.world-zoom [data-zoom="' + d + '"]', { timeout: 3000 }).catch(() => {});
+  const said = [await comes('x1 +', 4000)];
+  await shot(p, 'short-world');
+  /* the tip waits: the World stands where the hunt bar alone leaves it */
+  const tip = await p.evaluate(() => { const box = (q) => document.querySelector(q).getBoundingClientRect(), host = document.querySelector('.hs-widget.is-hunt-topbar'), i = window.__world.stats().inset;
+    return { waits: host.classList.contains('is-coach-waiting') && host.querySelector(':scope > .hs-pointer').offsetHeight > 0,
+      moves: [i.top - host.getBoundingClientRect().bottom, i.left - box('[data-hs-widget="party"]').right, i.right - (innerWidth - box('[data-hs-widget="analyzer"]').left)].map(Math.round) }; });
+  if (!tip.waits || tip.moves.some((v) => Math.abs(v) > 1)) fails.push('IT-22 a tip waits unseen, and the World is held in from the hunt bar, the Party and the Analyzer by, px: ' + JSON.stringify(tip));
+  await p.setViewportSize({ width: 1366, height: 768 });
+  said.push(await comes('x2 −', 5000));
+  await p.setViewportSize({ width: 1366, height: 641 });
+  said.push(await comes('x1 +', 5000));
+  await press(1);
+  said.push(await comes('x2 −', 900));
+  await p.waitForTimeout(2200);   // past the auto zoom's hold: the pick stands
+  said.push(await now());
+  await press(-1);
+  said.push(await comes('x1 +', 900));
+  if (said.join(' | ') !== 'x1 + | x2 − | x1 + | x2 − | x2 − | x1 +') fails.push('IT-22 a party\'s zoom at 641, 768 and 641 px, after +, 2 s later and after −: ' + said.join(' | '));
+  if (o.errors.length) fails.push('IT-22 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* A friend's hero slain while the party hunts on, and one with a twenty letter name: each card says "Slain" whole, and the killer's line is its hover
    (hunting review 2026-12-23 H144: "Killed by Banded Deserter" fell under the bars and the card said nothing). */
 async function slainRule({ fails, open, shot }) {
@@ -608,6 +643,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-19')) await slainRule(k);
     if (k.runs('IT-20')) await settleRule(k);
     if (k.runs('IT-21')) await chatRightRule(k);
+    if (k.runs('IT-22')) await shortWorldRule(k);
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
     if (k.runs('IT-12')) await plateRule(k);
@@ -620,6 +656,11 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['IT-22 a party on a short page keeps the close view', 'src/world/core/camera.js', 'if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;', ''],
+  ['IT-22 every page draws the party one step out', 'src/world/core/camera.js', 'export const AUTO_WIDE_TILES = 7.5;', 'export const AUTO_WIDE_TILES = 9;'],
+  ['IT-22 + does nothing on a short page', 'src/world/world-boot.js', 'zoom.zoomOf(sc.kind), zoom.own());\n    zoom.show', 'zoom.zoomOf(sc.kind));\n    zoom.show'],
+  ['IT-22 the control steps from x2 on a short page', 'src/world/town-zoom.js', "(over === 'hunt' && o.wide && o.wide())", 'null'],
+  ['IT-22 a tip waiting unseen pushes the World down', 'src/shell/shell.js', ':not(.is-coach-tight, .is-coach-waiting)', ':not(.is-coach-tight)'],
   ['IT-21 Chat lies over the dock', 'src/shell/shell.js', 'bars.concat(dockBars(doc, rel), feed', 'bars.concat(feed'],
   ['IT-21 the Analyzer reads through Chat', 'src/styles/iron-chat.css', '.is-over { background: var(--k-void); }', '.is-over { color: var(--k-value); }'],
   ['IT-21 the zoom is no floor', 'src/shell/hud-room.js', "(uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])'))", "(uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock'))"],

@@ -17,7 +17,7 @@ export const HOUSE_TEXT = Object.freeze({
   perk_flame_speed: 'fueling the Great Hearth {pct}% faster',
   perk_rune_speed: 'rune binding {pct}% faster',
   perk_buff_duration: 'food and drink effects last {pct}% longer',
-  perk_farm_plots: { one: '{count} more shared farm bed', other: '{count} more shared farm beds' },
+  perk_farm_plots: { one: '{count} more shared farm plot', other: '{count} more shared farm plots' },
   perk_trophy_mounts: 'a trophy wall with room for {count} bestiary trophies',
 
   /* A step's cost, line by line, against the bag and the Storage. */

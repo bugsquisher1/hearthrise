@@ -185,7 +185,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (!/^CellarNothing to Build/.test(by('Cellar').t) || /longer|gp/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
         // The Garden has a purpose (game-designer ruling 2026-10-22): its rung is offered and says what it builds,
         // on the ONE field the account's heroes share (Tyler 2026-10-23, 2026-12-14-shared-farm.sql).
-        if (!/Kitchen Garden, 1 of 5: 1 more shared farm bed\nNext: Herb Rows, 2 more shared farm beds/.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
+        if (!/Kitchen Garden, 1 of 5: 1 more shared farm plot\nNext: Herb Rows, 2 more shared farm plots/.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
         /* HW-7 60 logs: 40 in the bag alone is short, 40 + 25 in Storage is not. */
         if (!/Normal Log 60 \(40 in bag \+ 25 in Storage\)/.test(by('Garden').t) || by('Garden').btn !== 'on' || by('Garden').short.length)
           fails.push('HW-7 the Garden (bag + Storage) reads ' + JSON.stringify(by('Garden')));
@@ -259,7 +259,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const deed = await lines(page, '.hw-deed');
         const garden = (await lines(page, '.hw-rooms')).find((r) => r.t.startsWith('Garden')) || { t: '', btn: '?' };
         if (!deed[0] || !/Opens: Garden/.test(deed[0].t)) fails.push('HW-3 the first deed reads ' + JSON.stringify(deed[0] && deed[0].t));
-        if (!/Requires House\nEffect: 1 more shared farm bed/.test(garden.t) || garden.btn !== 'none') fails.push('HW-3 the unopened Garden reads ' + JSON.stringify(garden));
+        if (!/Requires House\nEffect: 1 more shared farm plot/.test(garden.t) || garden.btn !== 'none') fails.push('HW-3 the unopened Garden reads ' + JSON.stringify(garden));
       }
       await ctx.close();
     }

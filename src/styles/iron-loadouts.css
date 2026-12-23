@@ -116,11 +116,11 @@
 :root[data-ui="iron"] .hs-win .ld .ld-line > .hh-tool.ld-step { width: 28px; padding-inline: 0; }
 :root[data-ui="iron"] .ld-dist { width: 18px; text-align: center; font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-value); cursor: help; }
 :root[data-ui="iron"] .ld-target { flex: 1; min-width: 0; max-width: 190px; }
-:root[data-ui="iron"] .ld-target select { width: 100%; min-width: 0; height: 30px; min-height: 0; margin: 0 2px; padding: 0 22px 0 8px; border: 0; -webkit-appearance: none; appearance: none; cursor: pointer; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .ld-target select { width: 100%; min-width: 0; height: 30px; min-height: 0; margin: 0 2px; padding: 0 19px 0 7px; border: 0; -webkit-appearance: none; appearance: none; cursor: pointer; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
 /* its list and its point as Settings draws a list of choices (iron-settings.css .si-pick) */
 :root[data-ui="iron"] .ld-target select > option { background: var(--k-tip-head); color: var(--k-ink); font: 500 var(--t-small) var(--f-ui); }
 :root[data-ui="iron"] .ld-target > .ld-line { position: relative; }
-:root[data-ui="iron"] .ld-target > .ld-line::after { content: ''; position: absolute; right: 8px; top: calc(50% - 3px); border: 5px solid transparent; border-top: 6px solid var(--k-bronze); border-bottom: 0; pointer-events: none; }
+:root[data-ui="iron"] .ld-target > .ld-line::after { content: ''; position: absolute; right: 6px; top: calc(50% - 3px); border: 5px solid transparent; border-top: 6px solid var(--k-bronze); border-bottom: 0; pointer-events: none; }
 :root[data-ui="iron"] .ld-gold .ld-well { width: 72px; }
 :root[data-ui="iron"] .ld-gold input { text-align: right; }
 

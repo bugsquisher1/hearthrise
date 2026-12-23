@@ -785,7 +785,8 @@ async function turnRule({ fails, open, shot }) {
 /* IT-23 A SCREEN OF 1280 x 720: the bar ran 40 px under the menu and over the loot list's corner (hunting review H159) */
 async function smallRule({ fails, open, shot }) {
   for (const [where, env] of [['in town', inTown], ['in a hunt', FOUR]]) {
-    const o = await open({ viewport: { width: 1280, height: 720 }, before: iron, shippedFonts: true, mutateEnv: env });
+    /* a tank: the bar's last slot carries its longest heading, Whetstone */
+    const o = await open({ viewport: { width: 1280, height: 720 }, before: iron, shippedFonts: true, mutateEnv: (e) => { env(e); e.hunt_settings.role = 'tank'; } });
     if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hi-bar .hb-slot') && !!document.querySelector('.hi-dock'), null, 8000))) { fails.push('IT-23 no action bar ' + where); await o.ctx.close(); continue; }
     await o.page.evaluate(() => document.fonts.ready);
     await o.page.waitForTimeout(900);
@@ -829,9 +830,9 @@ async function slimAt({ page }, where, fails, shot) {
     if (four !== 4) fails.push(at + ' ' + four + ' of the four seats stand whole over the loot list');
     const words = await page.evaluate(() => [...document.querySelectorAll('.hi-dock-g .hs-launch-word')].map((e) => (e.getClientRects().length && e.scrollWidth <= e.clientWidth + 1 ? e.textContent : '')).join());
     if (words !== 'Town,Social,Menu') fails.push(at + ' the menu\'s words read ' + JSON.stringify(words));
-    /* Supplies and Equipment keep off the frame's corner braces, 30 px wide at the words' height */
+    /* the end headings (Supplies, and Ammo or Whetstone) keep off the frame's corner braces, 30 px wide at the words' height */
     const ends = await page.evaluate(() => { const bar = document.querySelector('.hi-bar').getBoundingClientRect(), r = document.createRange(), at = (q) => { r.selectNodeContents(document.querySelector('.hi-gp.is-' + q + ' > .hi-gh')); return r.getBoundingClientRect(); }; return [at('supplies').left - bar.left, bar.right - at('equipped').right].map(Math.round); });
-    if (ends.some((n) => n < 32)) fails.push(at + ' Supplies and Equipment stand ' + ends.join() + ' px from the bar\'s ends, under its corner braces');
+    if (ends.some((n) => n < 32)) fails.push(at + ' Supplies and the last slot\'s heading stand ' + ends.join() + ' px from the bar\'s ends, under its corner braces');
   }
   if (hunt) {
     if (!(await openWin(page, 'h', 'hunts'))) fails.push('IT-23 CONTROL: Hunts did not open on half a screen');
@@ -980,7 +981,7 @@ const MUTANTS = [
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
-  ['IT-23 Equipment runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],
+  ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],
   ['IT-23 a low half screen shows three of a party of four', 'src/shell/shell-hud.js', 'LOW_UNDER_PX = 740', 'LOW_UNDER_PX = 100'],
   ['IT-23 half a screen cuts Character to the room over the menu', 'src/shell/window-fit.js', ' || (slim && needed(w) > (dockCap(at, floor, gap) ?? Infinity))', ''],
   ['IT-23 the purse lies on the ground\'s name on half a screen', 'src/styles/iron-top.css', '  :root[data-ui="iron"]:not([data-hud-slim]) .app', '  :root[data-ui="iron"] .app'],

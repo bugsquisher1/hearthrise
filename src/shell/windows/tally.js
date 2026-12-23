@@ -153,7 +153,9 @@ export { resetWords };
 export function suggestedWeight(worn, role) {
   const wears = wornWeightOf(worn);
   const weight = wears || WEIGHT_FOR_ROLE[role] || null;
-  return weight ? { weight, words: wears ? t('tally.suggest_worn', { weight }) : t('tally.suggest_role', { weight, role: ROLE_WORDS[role] }) } : null;
+  if (!weight) return null;
+  const said = lower(weightWord(weight));   // the player's word for it, never the row's own ("medium" stood in the Polish line)
+  return { weight, words: wears ? t('tally.suggest_worn', { weight: said }) : t('tally.suggest_role', { weight: said, role: ROLE_WORDS[role] }) };
 }
 
 /** The line over her board, or '': what holds every Take off. A weight that suits (`suggest`: suggestedWeight) is said once, on her pick line. Hunting has its own line. Pure. */

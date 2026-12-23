@@ -25,6 +25,8 @@
 // Answers { key, words, tell } or null. Asked and answered through armed-ask.js. Display only: the server judges every press. No DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
+import { emptyWords, tiredWords } from './hunt-go.js';
+export { dryWords } from './hunt-go.js';
 import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
@@ -66,7 +68,7 @@ export function enterAskOf(o) {
   const { r, party } = o;
   if (!r || (party && !party.isLeader && !o.rejoining)) return null;
   const lead = party && !o.rejoining ? party : null;
-  const ask = withBags(floorAskOf(o, lead), o.full, r.hunt);
+  const ask = withDry(withBags(floorAskOf(o, lead), o.full, r.hunt), o.dry, r.hunt);
   /* ...AND WHO IT WOULD LEAVE IN TOWN (QA pass 15 B: "Nobody went in. Corwenna is away." and Brannoc sat a day with Enter lit): the server's
      Start takes the seats that are here (1127-party-start-leaves-away.sql), so the leader is asked first and the button reads Go without them */
   const away = awaySeatsOf(lead);
@@ -120,6 +122,12 @@ function withBags(ask, full, hunt) {
   return ask ? Object.assign({}, ask, { key: ask.key + ':' + key, words: words + ' ' + ask.words }) : { key: hunt + ':' + key, words: words + ' ' + t('hunts.enter_anyway_hint'), tell: false };
 }
 
+/* `o.dry` (hunt-go.js dryWords): a hunt that would end at once, a hero out of Stamina or its supplies out and no gold to spend, is said before anything else. */
+function withDry(ask, dry, hunt) {
+  if (!dry) return ask;
+  return ask ? Object.assign({}, ask, { key: ask.key + ':dry', words: dry + ' ' + ask.words }) : { key: hunt + ':dry', words: dry + ' ' + t('hunts.enter_anyway_hint'), tell: false };
+}
+
 /** THE SEATS A LEADER'S START WOULD LEAVE IN TOWN: another seat the server says is away (its page closed past the server's minute) and not
     hunting. The leader's own heroes are never away. [] with no party to lead. Pure. */
 export function awaySeatsOf(lead) {
@@ -143,10 +151,10 @@ const levelIn = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; }
     under, the risk, what a death takes). No hero is named as staying in town: Bring is the ground page's.
     `how.heroes`: this account's heroes the press sends (goingOwn), for their bags; this hero alone when absent.
     `how.risk`: the open hunt's, else this hero's own.
-    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null }} [how] */
+    @param {{ party?: object|null, rejoining?: boolean, heroes?: any[], risk?: string|null, dry?: string }} [how]  `dry`: hunt-go.js dryWords of the heroes it sends */
 export function goAskOf(cs, hunt, how = {}) {
   const r = rowOf(hunt), level = levelIn(cs), risk = how.risk || riskOn(cs, hunt);
-  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]) }) : null;
+  const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining, full: fullBagsOf(how.heroes || [cs]), dry: how.dry }) : null;
   if (!ask || ask.tell) return ask;
   const blessed = blessingsOf(cs), lv = levelOf(cs);
   /* a hero in range has no range line (rangeWords null): the ask is then only who it leaves in town (QA pass 16: Hunt again threw 4 times a second) */
@@ -215,8 +223,11 @@ export function friendsLeftOf(plan) {
 /** The ask of the press a Carry on plan is for: every hero it would send, each on its own ground, and the friends it would leave in town
     (`without`, so the armed press reads "Go without Annika" as a leader's Start does). */
 export function carryAskOf(account, plan) {
-  const ask = groupAskOf((plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt)
-    .map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {})));
+  const going = (plan && Array.isArray(plan.heroes) ? plan.heroes : []).filter((h) => h.state === 'go' && h.hunt);
+  /* ...and each that starts with no Stamina, or nothing to eat and no gold to buy it, on its own ground (played 2026-12-23) */
+  const own = going.map((h) => ({ cs: account && typeof account.character === 'function' ? account.character(h.slot) : null, hunt: h.hunt })).filter((h) => h.cs);
+  const dry = [tiredWords(own.map((h) => h.cs)), own.map((h) => emptyWords([h.cs], h.hunt)).find(Boolean)].filter(Boolean).join(' ');
+  const ask = withDry(groupAskOf(going.map((h) => Object.assign(goerOf(account, h.slot, h.hunt, h.joins), h.name ? { name: h.name } : {}))), dry, 'go');
   const left = friendsLeftOf(plan);
   if (!left.length) return ask;
   const stay = t(left.length > 1 ? 'hunts.stay_town_many' : 'hunts.stay_town', { names: listWords(left) });

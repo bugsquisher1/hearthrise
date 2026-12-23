@@ -325,6 +325,36 @@ export function supplyWords(s, cs, carried) {
   return { lines: out, paysStore };
 }
 
+/* THE PURSE BUYS NOTHING IN A HUNT: empty, or under the gold kept back, which the store never spends. The page's own line for it, or ''. */
+function reserveWords(cs) {
+  const gp = goldOf(cs), keep = goldFloorOf(cs);
+  if (gp === null || (gp > 0 && (keep === null || gp > keep))) return '';
+  return gp > 0 ? t('prep.go_gold_under', { gold: gold(gp), keep: gold(keep) }) : t('prep.go_no_gold');
+}
+
+/* Is a kind this hero's bar spends (food, drink, runes) already out, with only the store to buy it from? */
+function outOfOwn(cs, hunt) {
+  const s = settingsOf(cs), kinds = new Map();
+  for (const sl of s ? s.slots : []) {
+    const p = slotSupply(sl, onGround(s, cs, hunt), carriedOf(cs) || []);
+    if (!p) continue;
+    const k = kinds.get(p.kind) || { own: 0, store: false };
+    kinds.set(p.kind, { own: k.own + (p.own ? p.own.n : 0), store: k.store || !!p.store });
+  }
+  return [...kinds.values()].some((k) => k.store && !k.own);
+}
+
+/** WHO OF `heroes` (a press's) HAS NO STAMINA LEFT: under a minute sends the whole party home at its first save (played 2026-12-23: 10 s). Pure. */
+export const tiredWords = (heroes) => heroes.filter((h) => { const st = staminaOf(h); return !!st && st.shownMs < 60000; })
+  .map((h) => t('away.lead_stamina_one', { name: nameOf(h) || t('away.your_hero') })).join(' ');
+/** ...and one of them already out of what its bar buys, with a purse that buys nothing: that hunt ends as soon as it is needed. The gold line, or ''. Pure. */
+export function emptyWords(heroes, hunt) {
+  const dry = heroes.find((h) => reserveWords(h) && outOfOwn(h, hunt));
+  return dry ? reserveWords(dry) : '';
+}
+/** What a Start asks with first (go-ask.js `o.dry`): a hunt that would end at once. Pure. */
+export const dryWords = (heroes, hunt) => [tiredWords(heroes), emptyWords(heroes, hunt)].filter(Boolean).join(' ');
+
 /**
  * "Before you go": [{ id, text, short }] for the setup in use, or null when the server sent no bar.
  * `o.other` names another setup chosen under Go as: its bar is not in the envelope, so one line says

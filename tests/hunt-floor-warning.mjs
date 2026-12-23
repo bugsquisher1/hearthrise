@@ -490,8 +490,8 @@ async function run(base) {
     ok('W6', bagLines(four[0], p) === 'Bag: 79 of 100 spaces | !Hollis’s bag: 90 of 100 spaces | !Wren’s bag: 97 of 100 spaces | !Tamsyn’s bag: 80 of 100 spaces'
       && bagLines(four[2]) === '!Bag: 97 of 100 spaces', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
     ok('W6', read('src/shell/windows/hunts.js').includes('going: goingOwn(ctx.peers(), cs, party, '), 'the Hunts page does not hand Before you go the heroes Enter sends');
-    for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
-    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes: goingOwn(ctx.peers(), cs, party, rejoining)'), 'the end card\'s Hunt again does not hand its going heroes\' bags');
+    for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(sends\)/g) || []).length === 2 && (read(f).match(/sends = goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
+    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt again does not hand its going heroes\' bags');
   }
   return red;
 }
@@ -504,7 +504,7 @@ const MUTANTS = [
   ['Enter asks to press again over a full bag', 'src/shell/go-ask.js', 'x.room.near && x.room.used < x.room.cap)', 'x.room.near)'],
   ['Carry on asks to press again over a full bag', 'src/shell/go-ask.js', 'h.bag.near && h.bag.used < h.bag.cap)', 'h.bag.near)'],
   /* W6 (lane/bag-full-party, QA pass 18 P1-1): the bags at the near-full line asked about before every way in */
-  ["Enter forgets the going heroes' bags", 'src/shell/go-ask.js', 'const ask = withBags(floorAskOf(o, lead), o.full, r.hunt);', 'const ask = floorAskOf(o, lead);'],
+  ["Enter forgets the going heroes' bags", 'src/shell/go-ask.js', 'withDry(withBags(floorAskOf(o, lead), o.full, r.hunt), o.dry, r.hunt)', 'withDry(floorAskOf(o, lead), o.dry, r.hunt)'],
   ['a bag reads near full only when full', 'src/session/item-sections.js', 'near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM }', 'near: bag.length >= cap }'],
   ["a leader's Start reads only its own hero's bag", 'src/shell/go-ask.js', "  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id)].sort((a, b) => a.slot - b.slot);", '  return [cs];'],
   ['Carry on forgets the bags', 'src/shell/go-ask.js', "  if (!by.size) return withBags(null, full, 'go');", '  if (!by.size) return null;'],

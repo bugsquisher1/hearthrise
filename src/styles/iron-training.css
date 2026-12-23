@@ -28,6 +28,7 @@
 :root[data-ui="iron"] .tr .tr-plaque { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); min-width: 0; min-height: 0; margin: 0; padding: 0 calc(3 * var(--m-ap)) var(--m-ap); background: none; box-shadow: none; text-align: left; cursor: pointer; font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); }
 :root[data-ui="iron"] .tr-plaque > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .tr-plaque.is-shut > span:last-child { white-space: normal; }
+:root[data-ui="iron"] .is-running .tr-plaque.is-shut { display: none; }
 :root[data-ui="iron"] .tr-plaque b { display: block; font: 700 var(--t-small)/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-ink); }
 :root[data-ui="iron"] .tr .tr-plaque:disabled { cursor: default; opacity: 1; }
 :root[data-ui="iron"] .tr .tr-plaque.is-shut { opacity: .72; }
@@ -158,7 +159,7 @@
   /* while the hero trains the World's own bar stands over the window: what can't be picked now steps aside, and the rows close up */
   :root[data-ui="iron"] .tr.is-running { margin-top: calc(-5 * var(--m-ap)); }
   :root[data-ui="iron"] .tr.is-running :is(.tr-plaque:not(.is-sel), .tr-scope.is-tab) { display: none; }
-  :root[data-ui="iron"] .tr.is-running .tr-c .ik-sec { margin-top: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .tr.is-running .tr-c > :not(:empty) + div > .ik-sec { margin-top: calc(3 * var(--m-ap)); }
   :root[data-ui="iron"] .tr.is-running .tr-stops { margin-bottom: var(--m-ap); }
   :root[data-ui="iron"] .tr.is-running .tr-fixed { padding: 0; }
   :root[data-ui="iron"] .tr-tile > u { font-size: var(--t-micro); }

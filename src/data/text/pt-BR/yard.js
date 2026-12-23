@@ -48,7 +48,7 @@ export const YARD = {
   in_storage: 'No Depósito',
   none: 'Nenhum',
   held: '{hours}h ×{n}',
-  use_items: 'Usar Itens de Treino',
+  use_items: 'Usar Itens',
   size: 'Tamanho do Item',
   hours_h: '{n}h',
   price: '{gold} gp',

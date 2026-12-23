@@ -21,6 +21,8 @@
 //   TI-6  a climb under way: its floor, Watch and Leave Climb in the foot; Leave asks first, Cancel sends nothing, the yes sends one Leave
 //   TI-7  off is said: not the leader, a seat under the Level by name; under the Level alone the page is what the door asks, with no press
 //   TI-8  the Hearth Chest tab loads its own body; the Story opens over any tab and closes
+//   TI-11 a display between two sizes (Windows at 125%, Interface Size at 140%): the shaft is drawn as one picture on whole device px, its labels, Keepers and
+//         heroes stand on it, and it opens with the viewed hero in view (2026-12-23: the walls ran out under them)
 //   TI-9  the switch off: the live window as it was, and the new sheet, code and drawings never asked for
 //   TI-10 WHAT ENDS IS TOLD ON THE APPROVED REPORT (town review 2026-12-23 T92, T93: both ended in today's card, and a climb's filled the screen): a climb's and a
 //         training session's, each under its own name (a world boss's hunt with its Event Points, and the event named where it ended the hunt), with its figures, rows, keys and presses, none of today's boxes, and the whole window in a 1366x768 screen
@@ -28,7 +30,7 @@
 // ci-step: in-page-22 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
-// mutant-anchors: src/session/world-boss-sections.js src/shell/windows/report-side.js src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js src/styles/report.css
+// mutant-anchors: src/session/world-boss-sections.js src/shell/windows/report-side.js src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js src/hunt-view/summary-recorder.js src/styles/report.css src/shell/windows/tower-iron/shaft.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -93,6 +95,9 @@ const LOOK = (w) => {
 const ended = (e, hunt, reason, ms) => { const at = Date.now(), end = new Date(at).toISOString(), from = new Date(at - ms).toISOString(); e.hunt = { session_id: SID, hunt_id: hunt, ended: true, session: { id: SID, hunt, phase: 'ended', preset: 0, entered_at: from, ended_at: end, end_reason: reason } }; };
 const climbed = (e) => { world({ me: 32, others: [], paid: 30 })(e); ended(e, 'the_burning_tower', 'died', 780000);
   e.tower.last = { session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 0, first_gold: 5000, best_before: 27, board: { rank: 12, passed: 0, name: null } }; };
+/* ...and with another hero of the party still in there (awkward moments B11: "Descent Complete" and Descend Again over a hero who fights on) */
+const outFirst = (e) => { climbed(e); e.party = { id: 'aaaaaaaa-0000-4000-8000-0000000000a7', leader_seat: 0, self_seat: 0, max: 4, hunt: 'the_burning_tower', leave_together: true, invited: [],
+  members: ['Tyler', 'Mira'].map((name, seat) => ({ seat, name, level: 20, role: 'tank', hunting: seat === 1, away: false, online: true })) }; };
 /* ...and the same Tower while the party still climbs (hunting review H108: "Climb again" and "Continue Hunting" beside a climb still on) */
 const climbing = world({ run: 22, others: [] });
 const trained = (e) => { world({ others: [] })(e); ended(e, 'training_yard_melee', 'left', 2700000);
@@ -116,6 +121,7 @@ const bossOn = (e) => { const was = e.hunt_analyzer; world({ others: [] })(e); e
 const ENDS = [
   ['climb', climbed, { title: 'Climb Report', kick: 'Climb Complete', head: 'New Best / Floor 32', rows: ['Floors Cleared: 21 to 32', 'Knocked Out: Floor 33', 'Monster Level: 33', 'XP Lost: None', 'First-Clear Reward: 5,000 gp'], keys: ['Bronze Key, Floor 30'],
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
+  ['climb another hero is still on', outFirst, { title: 'Climb Report', kick: 'Knocked Out', head: 'New Best / Floor 32', presses: ['Return to Town', 'View Hearth Chest*'] }],
   ['training', trained, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
   ['training, Seals waiting', sealsWait, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
@@ -288,6 +294,25 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('TI-10 console errors: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('TI-11')) for (const [dpr, width, height] of [[1.25, 1536, 864], [1.4, 1371, 771]]) {
+      const { ctx, page, up } = await open({ viewport: { width: width + 60, height }, shippedFonts: true, before: iron, mutateEnv: world() });
+      const screen = await ctx.newCDPSession(page);   // the page hears a new scale with the resize that comes with it (tests/device-px.mjs DP-4)
+      await screen.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile: false });
+      const scaled = await wait(page, (d) => Math.abs(Number(getComputedStyle(document.documentElement).getPropertyValue('--dpr')) - d) < 0.001, dpr);
+      if (!up || !scaled || !(await openTower(page))) fails.push('TI-11 the Tower did not open at ' + dpr);
+      else {
+        await page.waitForTimeout(500);
+        const r = await page.evaluate((w) => {
+          const box = document.querySelector(w + '.bt-pane:not([hidden]) .bt-shaft'), at = (e) => e.getBoundingClientRect(), pic = at(box.querySelector('.bt-in')), you = box.querySelector('.bt-who[data-who="you"]');
+          const all = [...box.querySelectorAll('.bt-in :is(.bt-lb, .bt-band, .bt-who, .bt-keep, canvas)')].filter((e) => e.getClientRects().length);
+          return { art: Math.round(pic.width * devicePixelRatio / 177 * 100) / 100, n: all.length, off: all.filter((e) => at(e).right > pic.right + 1 || at(e).left < pic.left - 1).map((e) => e.className + ' ' + e.textContent.slice(0, 20)),
+            wide: Math.round(pic.width - box.clientWidth), you: !!you && at(you).top >= at(box).top && at(you).bottom <= at(box).bottom };
+        }, W);
+        if (r.art !== Math.round(r.art) || r.n < 8 || r.off.length || r.wide > 1 || !r.you) fails.push('TI-11 at ' + dpr + ' the shaft reads ' + JSON.stringify(r));
+        await shot(page, 'tower-iron-at-' + dpr);   // last: a screenshot puts the browser's own scale back
+      }
+      await ctx.close();
+    }
     if (runs('TI-9')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: world() });
       if (up) await pressBar(page, 'tower');
@@ -308,7 +333,11 @@ const MUTANTS = [
   ['TI-4 a landing with no key hides the next one', PARTS, '(tier ? tier.from : null) : p.nextKey,', '(tier ? tier.from : null) : null,'],
   ['TI-4 gold the account was paid is promised again', 'src/shell/windows/tower-iron/climb.js', 'f > (tw.firstPaid ?? tw.bestFloor)', 'f > tw.bestFloor'],
   ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
+  ['TI-11 the drawing keeps its 2 px an art px', 'src/styles/iron-tower.css', 'position: relative; zoom: var(--art-z); width: 354px;', 'position: relative; width: 354px;'],
+  ['TI-11 the shaft scrolls by the drawing\'s px', 'src/shell/windows/tower-iron/shaft.js', '.y(f) * zoomOf(box) - ', '.y(f) - '],
   ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
+  ['TI-10 a party climb whose gold was never counted does not open', 'src/shell/windows/hunt-summary.js', 'filter((f) => f && (f.key', 'filter((f) => (f.key'],
+  ['TI-10 a run another hero is still on reads complete', 'src/shell/windows/report-side.js', '!cur.live && runsOn(cs);', 'false;'],
   ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],
   ['TI-10 a climb still on is offered again', 'src/shell/windows/hunt-summary.js', ' || (!!cur.live && ironOn(ctx)));', ');'],
   ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],
@@ -321,7 +350,7 @@ const MUTANTS = [
   ['TI-10 its report never says a reward waits', 'src/shell/windows/report-side.js', '(worldBossOf(cs) || {}).due > 0 ?', 'false ?'],
   ['TI-10 a world boss hunt names no points', 'src/shell/windows/report-side.js', 'if (event) fight.unshift(', 'if (false) fight.unshift('],
   ['TI-10 the event\'s end reads as a Leave', 'src/session/world-boss-sections.js', 'b && b.sentHome ? EVENT_OVER : why', 'why'],
-  ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
+  ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) {', 'if (ctx) {'],
 ];
 
 async function main() {

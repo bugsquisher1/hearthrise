@@ -27,6 +27,8 @@ export const SHELL = {
   tamsin_paid_cache_for: 'A Tamsin pagou {gold}, {p} e {cache} a {name} por {label}.',
   a_tally: 'uma contagem',
   is_out_of: 'Acabou {item} de {name}.',
+  no_ammo: '{name} não pode atacar sem munição.',
+  select_ammo: 'Selecionar Munição',
   rare_drop_for: 'Item raro para {name}: {item}!',
   slot_takes_over: ': o espaço {slot} ({item}) assume.',
   next_used: '. Em uso agora: {item}.',

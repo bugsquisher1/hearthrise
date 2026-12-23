@@ -102,6 +102,11 @@ async function pure(base) {
     is('IE-AWAY', v.away && [v.away.ms, v.away.xp, v.away.level, v.away.kills, v.away.gold], [2 * HOUR, 500, [lv.level - 1, lv.level], null, null], 'two hours away, another hunt since');
     is('IE-AWAY', seen(5 * 60000).away, null, 'a reload five minutes on');
     is('IE-AWAY', seen(2 * HOUR, { xp: lv.xp }).away, null, 'nothing gained');
+    /* the page's own stamp is the later look: a hunt started and left inside a minute never moves the server's mark */
+    const own = (stamp) => visitOf(Object.assign({}, body, { client_state: { awaySeen: stamp }, watched: { at: NOW - 3 * HOUR, xp: lv.xp - 500, lv: lv.level - 1, s: 'the hunt before', kills: 0, gold: 0, sp: 0 } })).away;
+    is('IE-AWAY', (({ ms, xp }) => [ms, xp])(own({ s: 'this-hunt', at: NOW - HOUR, xp: lv.xp - 400, lv: lv.level })), [HOUR, 400], 'the later look is the page\'s own');
+    is('IE-AWAY', (({ ms, xp }) => [ms, xp])(own({ s: 'idle', at: NOW - HOUR })), [HOUR, 500], 'an idle stamp moves the time only');
+    is('IE-AWAY', (({ ms, xp }) => [ms, xp])(own({ s: 'old', at: NOW - 4 * HOUR, xp: lv.xp - 900 })), [3 * HOUR, 500], 'an older stamp says nothing');
     const h = detailHtml(v);
     if (!h.includes('While Away (2h') || !h.includes('+500')) fails.push('IE-AWAY the list says ' + h);
     if (detailHtml(null) !== '' || doingOf(null).text !== '') fails.push('IE-AWAY a hero with no answer is said to do something');
@@ -118,6 +123,7 @@ const MUTANTS = [
   ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],
   ['IE-NOTES every release at once', 'src/app/iron/notices.js', 'end < 0 ? rest :', 'end !== -2 ? rest :'],
   ['IE-AWAY a reload is an absence', 'src/session/roster-visit.js', 'AWAY_FROM_MS = 10 * 60 * 1000', 'AWAY_FROM_MS = 1000'],
+  ['IE-AWAY only the server\'s mark is read', 'src/session/roster-visit.js', 'const was = lastLookOf(cs, page)', 'const was = watchedOf(cs)'],
   ['IE-AWAY another hunt\'s kills claimed', 'src/session/roster-visit.js', 'h && h.sessionId === was.s ? analyzerOf', 'h ? analyzerOf'],
 ];
 

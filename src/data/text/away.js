@@ -105,6 +105,10 @@ export const AWAY_TEXT = Object.freeze({
   got_gold_lost: 'Supplies cost {gold} more than the loot paid.',
   /* a hunt, then the yard that took over: the yard's fee, said apart from what the hunt's supplies and loot came to */
   got_gold_yard: 'Training cost {fee}.',
+  /* a Burning Tower climb of the absence, in the Tower's own words (away-party.js climbOf) */
+  got_climb: 'Floors cleared: {from} to {to}.',
+  got_climb_gold: 'First-clear reward: {gold}.',
+  got_climb_keys: 'Keys earned: {keys}.',
   got_skill: 'Reached {skill} {level}.',
   got_skill_xp: 'Earned {xp} {skill} XP.',
   total_gold: 'All heroes together: {gold}',
@@ -124,6 +128,8 @@ export const AWAY_TEXT = Object.freeze({
   needs_change_reserve: 'Change Gold to keep',
   /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
   next_hunting: 'Nothing needs you yet. There\'s stamina for another {time} of hunting.',
+  /* ...said after the first thing that does need the player (a row of Needs You, in its own words) */
+  next_more: 'There\'s stamina for another {time} of hunting.',
   next_rest: 'Out of stamina. Full again in {time}.',
   /* ...and what an idle hero can do meanwhile, said after either (the press is Pick a new job) */
   next_rest_work: 'Jobs use no stamina.',
@@ -153,7 +159,7 @@ export const AWAY_TEXT = Object.freeze({
   card_ended_when: 'It ended {time} ago.',
   /* the stamina the hero has now ({time}), the server's: "now", since it sits beside an end that ran it out */
   card_stamina: 'Stamina now: {time}',
-  card_summary: 'Hunt Report',
+  card_summary: 'Hunt summary',
   card_ok: 'OK',
   /* THE INNER FLAME ON THE RETURN (21 section 1.5, lane/f1-inner-flame): {n} the Remains the hunt burned on the company's fire, {pct} the
      Rare chance it rolled at, the server's own (flame-sections.js flameHuntOf). One of the three, by what the server says happened. */

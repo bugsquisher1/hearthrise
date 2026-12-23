@@ -176,6 +176,7 @@ export const PICTURES = Object.freeze({
   /* the owner's leftover screens (2026-12-22, art/ui-concepts/2026-12-22/leftovers) */
   [TOWN + 'camp.js']: 'the road between the two sides', [TOWN + 'firebox.js']: 'the Great Hearth\'s fire, close', [TOWN + 'fitting-room.js']: 'the Wardrobe\'s fitting room',
   [TOWN + 'loadout-rack.js']: 'the boards the loadouts stand on',
+  'src/shell/windows/action-iron/alcove.js': 'the stone niche Configure Action\'s pick stands in',
 });
 /** Does a picture's source write markup, or put a colour on an element? Then it is interface, and its colours count. Pure. */
 export function paintsInterface(text) {

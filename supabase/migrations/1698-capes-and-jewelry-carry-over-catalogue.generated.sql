@@ -7,8 +7,8 @@
 --
 -- WHAT (lane/carry-over, backend-architect, 2026-12-05; 21-flame-temper-imbue-loot.md section 2.3, D-6): what 1144-carry-over.sql states the
 -- rule with, so none is typed twice: hr_carry_terms (one row: tier_steps 20, tier_min 0, day_max 60), hr_carry_slots
--- (13 rows), hr_carry_parts (120 parts of 25 home grounds), rewritten whole; hr_carry_need(traits) and
--- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 224 quotes
+-- (13 rows), hr_carry_parts (130 parts of 27 home grounds), rewritten whole; hr_carry_need(traits) and
+-- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 254 quotes
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
 -- A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20): hr_carry_ranks (3 rows), the two raise prices on hr_carry_terms, and
 -- hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at 120 quotes of the core.
@@ -92,25 +92,28 @@ delete from public.hr_carry_parts p where (p.hunt_id, p.item_id) not in (values
   ('cobalt_delvings', 'lamp_oil_flask'), ('cobalt_delvings', 'nibbs_ore'), ('cobalt_delvings', 'prop_root'), ('cobalt_delvings', 'spore_sac'),
   ('coppercap_warrens', 'dented_copper_pot'), ('coppercap_warrens', 'foremans_lash'), ('coppercap_warrens', 'glowing_copper_fleck'), ('coppercap_warrens', 'skulkers_shiv'),
   ('gallowgate', 'crales_noose'), ('gallowgate', 'crossbow_bolt_bundle'), ('gallowgate', 'gibbet_feather'), ('gallowgate', 'oilskin_scarf'),
-  ('gallowgate', 'ox_yoke_pin'), ('hasks_ford', 'ford_weed'), ('hasks_ford', 'ledger_leaf'), ('hasks_ford', 'pike_band'),
-  ('hasks_ford', 'toll_token'), ('krells_hold', 'barrow_nail'), ('krells_hold', 'farmhands_tag'), ('krells_hold', 'gatekeepers_chain'),
-  ('krells_hold', 'lookouts_whistle'), ('krells_hold', 'priests_cord'), ('lime_kilns', 'burners_rake_tine'), ('lime_kilns', 'chalk_heart'),
-  ('lime_kilns', 'kiln_door_hinge'), ('lime_kilns', 'lime_shroud'), ('lime_kilns', 'slag_core'), ('meadowbrook_thicket', 'briar_burr'),
-  ('meadowbrook_thicket', 'dire_hackle'), ('meadowbrook_thicket', 'gray_dewclaw'), ('meadowbrook_thicket', 'whelp_milk_tooth'), ('mill_cellar', 'giant_rat_hide'),
-  ('mill_cellar', 'hive_wasp_stinger'), ('mill_cellar', 'sticky_core'), ('millrace_sewer', 'cistern_venom_gland'), ('millrace_sewer', 'culvert_bat_fang'),
-  ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'), ('millrace_sewer', 'sump_membrane'), ('mosslight_glade', 'brook_bear_tooth'),
-  ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'), ('mosslight_glade', 'sluice_crust'), ('mosslight_glade', 'snare_wire'),
-  ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'), ('muster_barrows', 'urn_shard'),
-  ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'), ('ox_road', 'wagon_pin'),
-  ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'), ('pyre_field', 'rake_tine'),
-  ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'), ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'),
-  ('sallow_moss', 'peat_brick'), ('sallow_moss', 'sallows_cotton'), ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'),
-  ('the_icehouse', 'coldwell_key'), ('the_icehouse', 'cutters_tongs'), ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'),
-  ('the_icehouse', 'sleet_ball'), ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'),
-  ('the_slake', 'mudlark_hook'), ('the_tanyards', 'brannocks_tallow'), ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'),
-  ('the_tanyards', 'nose_ring'), ('the_tanyards', 'pit_rat_tail'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'),
-  ('wickstead', 'loft_web'), ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'),
-  ('wyvern_roost', 'fire_gland'), ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur'));
+  ('gallowgate', 'ox_yoke_pin'), ('greenfire_smelter', 'coalers_scarf'), ('greenfire_smelter', 'crucible_handle'), ('greenfire_smelter', 'furnace_hinge'),
+  ('greenfire_smelter', 'slag_glass'), ('greenfire_smelter', 'smelters_tongs'), ('hasks_ford', 'ford_weed'), ('hasks_ford', 'ledger_leaf'),
+  ('hasks_ford', 'pike_band'), ('hasks_ford', 'toll_token'), ('krells_hold', 'barrow_nail'), ('krells_hold', 'farmhands_tag'),
+  ('krells_hold', 'gatekeepers_chain'), ('krells_hold', 'lookouts_whistle'), ('krells_hold', 'priests_cord'), ('lime_kilns', 'burners_rake_tine'),
+  ('lime_kilns', 'chalk_heart'), ('lime_kilns', 'kiln_door_hinge'), ('lime_kilns', 'lime_shroud'), ('lime_kilns', 'slag_core'),
+  ('meadowbrook_thicket', 'briar_burr'), ('meadowbrook_thicket', 'dire_hackle'), ('meadowbrook_thicket', 'gray_dewclaw'), ('meadowbrook_thicket', 'whelp_milk_tooth'),
+  ('mill_cellar', 'giant_rat_hide'), ('mill_cellar', 'hive_wasp_stinger'), ('mill_cellar', 'sticky_core'), ('millrace_sewer', 'cistern_venom_gland'),
+  ('millrace_sewer', 'culvert_bat_fang'), ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'), ('millrace_sewer', 'sump_membrane'),
+  ('mosslight_glade', 'brook_bear_tooth'), ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'), ('mosslight_glade', 'sluice_crust'),
+  ('mosslight_glade', 'snare_wire'), ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'),
+  ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'),
+  ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'),
+  ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'), ('quickthorn_maze', 'boxwood_horn'),
+  ('quickthorn_maze', 'hawthorn_sprig'), ('quickthorn_maze', 'maze_ticket'), ('quickthorn_maze', 'split_rosehip'), ('quickthorn_maze', 'yew_plume'),
+  ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'), ('sallow_moss', 'peat_brick'), ('sallow_moss', 'sallows_cotton'),
+  ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'), ('the_icehouse', 'coldwell_key'), ('the_icehouse', 'cutters_tongs'),
+  ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'), ('the_icehouse', 'sleet_ball'), ('the_slake', 'barge_nail'),
+  ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'), ('the_tanyards', 'brannocks_tallow'),
+  ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'), ('the_tanyards', 'nose_ring'), ('the_tanyards', 'pit_rat_tail'),
+  ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'loft_web'), ('wickstead', 'orchard_boar_tusk'),
+  ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'), ('wyvern_roost', 'fire_gland'), ('wyvern_roost', 'gizzard_stone'),
+  ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur'));
 insert into public.hr_carry_parts (hunt_id, item_id) values
   ('ash_gardens', 'briar_hook'), ('ash_gardens', 'carrier_strap'), ('ash_gardens', 'marls_thorn_crown'), ('ash_gardens', 'sowers_bag'),
   ('ash_gardens', 'spitter_seed'), ('bellstone_cut', 'bowmans_fletching'), ('bellstone_cut', 'brills_tally'), ('bellstone_cut', 'deserters_buckle'),
@@ -123,25 +126,28 @@ insert into public.hr_carry_parts (hunt_id, item_id) values
   ('cobalt_delvings', 'lamp_oil_flask'), ('cobalt_delvings', 'nibbs_ore'), ('cobalt_delvings', 'prop_root'), ('cobalt_delvings', 'spore_sac'),
   ('coppercap_warrens', 'dented_copper_pot'), ('coppercap_warrens', 'foremans_lash'), ('coppercap_warrens', 'glowing_copper_fleck'), ('coppercap_warrens', 'skulkers_shiv'),
   ('gallowgate', 'crales_noose'), ('gallowgate', 'crossbow_bolt_bundle'), ('gallowgate', 'gibbet_feather'), ('gallowgate', 'oilskin_scarf'),
-  ('gallowgate', 'ox_yoke_pin'), ('hasks_ford', 'ford_weed'), ('hasks_ford', 'ledger_leaf'), ('hasks_ford', 'pike_band'),
-  ('hasks_ford', 'toll_token'), ('krells_hold', 'barrow_nail'), ('krells_hold', 'farmhands_tag'), ('krells_hold', 'gatekeepers_chain'),
-  ('krells_hold', 'lookouts_whistle'), ('krells_hold', 'priests_cord'), ('lime_kilns', 'burners_rake_tine'), ('lime_kilns', 'chalk_heart'),
-  ('lime_kilns', 'kiln_door_hinge'), ('lime_kilns', 'lime_shroud'), ('lime_kilns', 'slag_core'), ('meadowbrook_thicket', 'briar_burr'),
-  ('meadowbrook_thicket', 'dire_hackle'), ('meadowbrook_thicket', 'gray_dewclaw'), ('meadowbrook_thicket', 'whelp_milk_tooth'), ('mill_cellar', 'giant_rat_hide'),
-  ('mill_cellar', 'hive_wasp_stinger'), ('mill_cellar', 'sticky_core'), ('millrace_sewer', 'cistern_venom_gland'), ('millrace_sewer', 'culvert_bat_fang'),
-  ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'), ('millrace_sewer', 'sump_membrane'), ('mosslight_glade', 'brook_bear_tooth'),
-  ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'), ('mosslight_glade', 'sluice_crust'), ('mosslight_glade', 'snare_wire'),
-  ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'), ('muster_barrows', 'urn_shard'),
-  ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'), ('ox_road', 'wagon_pin'),
-  ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'), ('pyre_field', 'rake_tine'),
-  ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'), ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'),
-  ('sallow_moss', 'peat_brick'), ('sallow_moss', 'sallows_cotton'), ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'),
-  ('the_icehouse', 'coldwell_key'), ('the_icehouse', 'cutters_tongs'), ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'),
-  ('the_icehouse', 'sleet_ball'), ('the_slake', 'barge_nail'), ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'),
-  ('the_slake', 'mudlark_hook'), ('the_tanyards', 'brannocks_tallow'), ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'),
-  ('the_tanyards', 'nose_ring'), ('the_tanyards', 'pit_rat_tail'), ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'),
-  ('wickstead', 'loft_web'), ('wickstead', 'orchard_boar_tusk'), ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'),
-  ('wyvern_roost', 'fire_gland'), ('wyvern_roost', 'gizzard_stone'), ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur')
+  ('gallowgate', 'ox_yoke_pin'), ('greenfire_smelter', 'coalers_scarf'), ('greenfire_smelter', 'crucible_handle'), ('greenfire_smelter', 'furnace_hinge'),
+  ('greenfire_smelter', 'slag_glass'), ('greenfire_smelter', 'smelters_tongs'), ('hasks_ford', 'ford_weed'), ('hasks_ford', 'ledger_leaf'),
+  ('hasks_ford', 'pike_band'), ('hasks_ford', 'toll_token'), ('krells_hold', 'barrow_nail'), ('krells_hold', 'farmhands_tag'),
+  ('krells_hold', 'gatekeepers_chain'), ('krells_hold', 'lookouts_whistle'), ('krells_hold', 'priests_cord'), ('lime_kilns', 'burners_rake_tine'),
+  ('lime_kilns', 'chalk_heart'), ('lime_kilns', 'kiln_door_hinge'), ('lime_kilns', 'lime_shroud'), ('lime_kilns', 'slag_core'),
+  ('meadowbrook_thicket', 'briar_burr'), ('meadowbrook_thicket', 'dire_hackle'), ('meadowbrook_thicket', 'gray_dewclaw'), ('meadowbrook_thicket', 'whelp_milk_tooth'),
+  ('mill_cellar', 'giant_rat_hide'), ('mill_cellar', 'hive_wasp_stinger'), ('mill_cellar', 'sticky_core'), ('millrace_sewer', 'cistern_venom_gland'),
+  ('millrace_sewer', 'culvert_bat_fang'), ('millrace_sewer', 'kobold_scale'), ('millrace_sewer', 'rat_incisor'), ('millrace_sewer', 'sump_membrane'),
+  ('mosslight_glade', 'brook_bear_tooth'), ('mosslight_glade', 'crow_quill'), ('mosslight_glade', 'mosslight_tendril'), ('mosslight_glade', 'sluice_crust'),
+  ('mosslight_glade', 'snare_wire'), ('muster_barrows', 'coffin_nail'), ('muster_barrows', 'hasks_coin'), ('muster_barrows', 'sergeant_spur'),
+  ('muster_barrows', 'urn_shard'), ('ox_road', 'drovers_goad'), ('ox_road', 'ox_shoe'), ('ox_road', 'runners_tin'),
+  ('ox_road', 'wagon_pin'), ('ox_road', 'waybill'), ('pyre_field', 'kennel_tag'), ('pyre_field', 'pike_ferrule'),
+  ('pyre_field', 'rake_tine'), ('pyre_field', 'shroud_pin'), ('pyre_field', 'warrant_seal'), ('quickthorn_maze', 'boxwood_horn'),
+  ('quickthorn_maze', 'hawthorn_sprig'), ('quickthorn_maze', 'maze_ticket'), ('quickthorn_maze', 'split_rosehip'), ('quickthorn_maze', 'yew_plume'),
+  ('sallow_moss', 'bog_oak_root'), ('sallow_moss', 'hag_spade_head'), ('sallow_moss', 'peat_brick'), ('sallow_moss', 'sallows_cotton'),
+  ('sallow_moss', 'soldiers_badge'), ('sallow_moss', 'wisp_glass'), ('the_icehouse', 'coldwell_key'), ('the_icehouse', 'cutters_tongs'),
+  ('the_icehouse', 'ice_shard'), ('the_icehouse', 'pikemans_tabard'), ('the_icehouse', 'sleet_ball'), ('the_slake', 'barge_nail'),
+  ('the_slake', 'color_cord'), ('the_slake', 'green_rivet'), ('the_slake', 'mudlark_hook'), ('the_tanyards', 'brannocks_tallow'),
+  ('the_tanyards', 'flesher_blade'), ('the_tanyards', 'lime_ball'), ('the_tanyards', 'nose_ring'), ('the_tanyards', 'pit_rat_tail'),
+  ('wickstead', 'barn_wasp_sting'), ('wickstead', 'granary_whisker'), ('wickstead', 'loft_web'), ('wickstead', 'orchard_boar_tusk'),
+  ('wickstead', 'torn_company_badge'), ('wyvern_roost', 'eggshell'), ('wyvern_roost', 'fire_gland'), ('wyvern_roost', 'gizzard_stone'),
+  ('wyvern_roost', 'stolen_fleece'), ('wyvern_roost', 'tail_spur')
 on conflict (hunt_id, item_id) do nothing;
 
 -- ── §2b THE TWINS (internal; plpgsql, so a call is plan-cached) ──────────────
@@ -247,7 +253,7 @@ do $mig$
 declare v_r record;
 begin
   if (select count(*) from public.hr_carry_terms) <> 1 or (select count(*) from public.hr_carry_slots) <> 13
-     or (select count(*) from public.hr_carry_parts) <> 120 then
+     or (select count(*) from public.hr_carry_parts) <> 130 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   /* every Trait's home has a part to pay its carry, and every Trait slot fits an equip slot */
   if exists (select 1 from public.hr_piece_traits t where not exists (select 1 from public.hr_carry_parts p where p.hunt_id = t.source))
@@ -279,6 +285,7 @@ begin
   ('[{"id":"covering_shot","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 4), ('[{"id":"covering_shot","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 7), ('[{"id":"covering_shot","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 10),
   ('[{"id":"crag_shelter","rank":1}]'::jsonb, '{"wyvern_roost":3}'::jsonb, 4), ('[{"id":"crag_shelter","rank":2}]'::jsonb, '{"wyvern_roost":4}'::jsonb, 7), ('[{"id":"crag_shelter","rank":3}]'::jsonb, '{"wyvern_roost":5}'::jsonb, 10),
   ('[{"id":"damped_down","rank":1}]'::jsonb, '{"charwood":3}'::jsonb, 4), ('[{"id":"damped_down","rank":2}]'::jsonb, '{"charwood":4}'::jsonb, 7), ('[{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":5}'::jsonb, 10),
+  ('[{"id":"deadheading","rank":1}]'::jsonb, '{"quickthorn_maze":3}'::jsonb, 4), ('[{"id":"deadheading","rank":2}]'::jsonb, '{"quickthorn_maze":4}'::jsonb, 7), ('[{"id":"deadheading","rank":3}]'::jsonb, '{"quickthorn_maze":5}'::jsonb, 10),
   ('[{"id":"deep_roots","rank":1}]'::jsonb, '{"ash_gardens":3}'::jsonb, 4), ('[{"id":"deep_roots","rank":2}]'::jsonb, '{"ash_gardens":4}'::jsonb, 7), ('[{"id":"deep_roots","rank":3}]'::jsonb, '{"ash_gardens":5}'::jsonb, 10),
   ('[{"id":"den_watch","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"den_watch","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"den_watch","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"down_the_drain","rank":1}]'::jsonb, '{"millrace_sewer":3}'::jsonb, 4), ('[{"id":"down_the_drain","rank":2}]'::jsonb, '{"millrace_sewer":4}'::jsonb, 7), ('[{"id":"down_the_drain","rank":3}]'::jsonb, '{"millrace_sewer":5}'::jsonb, 10),
@@ -286,19 +293,23 @@ begin
   ('[{"id":"dunns_warning","rank":1}]'::jsonb, '{"catacomb_bone_wing":3}'::jsonb, 4), ('[{"id":"dunns_warning","rank":2}]'::jsonb, '{"catacomb_bone_wing":4}'::jsonb, 7), ('[{"id":"dunns_warning","rank":3}]'::jsonb, '{"catacomb_bone_wing":5}'::jsonb, 10),
   ('[{"id":"early_start","rank":1}]'::jsonb, '{"the_slake":3}'::jsonb, 4), ('[{"id":"early_start","rank":2}]'::jsonb, '{"the_slake":4}'::jsonb, 7), ('[{"id":"early_start","rank":3}]'::jsonb, '{"the_slake":5}'::jsonb, 10),
   ('[{"id":"empty_wagon","rank":1}]'::jsonb, '{"wickstead":3}'::jsonb, 4), ('[{"id":"empty_wagon","rank":2}]'::jsonb, '{"wickstead":4}'::jsonb, 7), ('[{"id":"empty_wagon","rank":3}]'::jsonb, '{"wickstead":5}'::jsonb, 10),
+  ('[{"id":"evergreen","rank":1}]'::jsonb, '{"quickthorn_maze":3}'::jsonb, 4), ('[{"id":"evergreen","rank":2}]'::jsonb, '{"quickthorn_maze":4}'::jsonb, 7), ('[{"id":"evergreen","rank":3}]'::jsonb, '{"quickthorn_maze":5}'::jsonb, 10),
   ('[{"id":"field_dressing","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 4), ('[{"id":"field_dressing","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 7), ('[{"id":"field_dressing","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 10),
   ('[{"id":"file_breaker","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"file_breaker","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"file_breaker","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
   ('[{"id":"first_blast","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 4), ('[{"id":"first_blast","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 7), ('[{"id":"first_blast","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 10),
+  ('[{"id":"first_bloom","rank":1}]'::jsonb, '{"quickthorn_maze":3}'::jsonb, 4), ('[{"id":"first_bloom","rank":2}]'::jsonb, '{"quickthorn_maze":4}'::jsonb, 7), ('[{"id":"first_bloom","rank":3}]'::jsonb, '{"quickthorn_maze":5}'::jsonb, 10),
   ('[{"id":"first_rank","rank":1}]'::jsonb, '{"wickstead":3}'::jsonb, 4), ('[{"id":"first_rank","rank":2}]'::jsonb, '{"wickstead":4}'::jsonb, 7), ('[{"id":"first_rank","rank":3}]'::jsonb, '{"wickstead":5}'::jsonb, 10),
   ('[{"id":"floodmark","rank":1}]'::jsonb, '{"millrace_sewer":3}'::jsonb, 4), ('[{"id":"floodmark","rank":2}]'::jsonb, '{"millrace_sewer":4}'::jsonb, 7), ('[{"id":"floodmark","rank":3}]'::jsonb, '{"millrace_sewer":5}'::jsonb, 10),
   ('[{"id":"full_cellar","rank":1}]'::jsonb, '{"carters_rest":3}'::jsonb, 4), ('[{"id":"full_cellar","rank":2}]'::jsonb, '{"carters_rest":4}'::jsonb, 7), ('[{"id":"full_cellar","rank":3}]'::jsonb, '{"carters_rest":5}'::jsonb, 10),
   ('[{"id":"full_wick","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"full_wick","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"full_wick","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
   ('[{"id":"goaded","rank":1}]'::jsonb, '{"hasks_ford":3}'::jsonb, 4), ('[{"id":"goaded","rank":2}]'::jsonb, '{"hasks_ford":4}'::jsonb, 7), ('[{"id":"goaded","rank":3}]'::jsonb, '{"hasks_ford":5}'::jsonb, 10),
   ('[{"id":"hangmans_knot","rank":1}]'::jsonb, '{"gallowgate":3}'::jsonb, 4), ('[{"id":"hangmans_knot","rank":2}]'::jsonb, '{"gallowgate":4}'::jsonb, 7), ('[{"id":"hangmans_knot","rank":3}]'::jsonb, '{"gallowgate":5}'::jsonb, 10),
+  ('[{"id":"hard_frost","rank":1}]'::jsonb, '{"quickthorn_maze":3}'::jsonb, 4), ('[{"id":"hard_frost","rank":2}]'::jsonb, '{"quickthorn_maze":4}'::jsonb, 7), ('[{"id":"hard_frost","rank":3}]'::jsonb, '{"quickthorn_maze":5}'::jsonb, 10),
   ('[{"id":"hasks_bargain","rank":1}]'::jsonb, '{"hasks_ford":3}'::jsonb, 4), ('[{"id":"hasks_bargain","rank":2}]'::jsonb, '{"hasks_ford":4}'::jsonb, 7), ('[{"id":"hasks_bargain","rank":3}]'::jsonb, '{"hasks_ford":5}'::jsonb, 10),
   ('[{"id":"hayloft","rank":1}]'::jsonb, '{"wickstead":3}'::jsonb, 4), ('[{"id":"hayloft","rank":2}]'::jsonb, '{"wickstead":4}'::jsonb, 7), ('[{"id":"hayloft","rank":3}]'::jsonb, '{"wickstead":5}'::jsonb, 10),
   ('[{"id":"held_stair","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"held_stair","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"held_stair","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
   ('[{"id":"high_and_dry","rank":1}]'::jsonb, '{"millrace_sewer":3}'::jsonb, 4), ('[{"id":"high_and_dry","rank":2}]'::jsonb, '{"millrace_sewer":4}'::jsonb, 7), ('[{"id":"high_and_dry","rank":3}]'::jsonb, '{"millrace_sewer":5}'::jsonb, 10),
+  ('[{"id":"high_hedge","rank":1}]'::jsonb, '{"quickthorn_maze":3}'::jsonb, 4), ('[{"id":"high_hedge","rank":2}]'::jsonb, '{"quickthorn_maze":4}'::jsonb, 7), ('[{"id":"high_hedge","rank":3}]'::jsonb, '{"quickthorn_maze":5}'::jsonb, 10),
   ('[{"id":"hue_and_cry","rank":1}]'::jsonb, '{"wickstead":3}'::jsonb, 4), ('[{"id":"hue_and_cry","rank":2}]'::jsonb, '{"wickstead":4}'::jsonb, 7), ('[{"id":"hue_and_cry","rank":3}]'::jsonb, '{"wickstead":5}'::jsonb, 10),
   ('[{"id":"keepers_carry","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"keepers_carry","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"keepers_carry","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
   ('[{"id":"kiln_watch","rank":1}]'::jsonb, '{"lime_kilns":3}'::jsonb, 4), ('[{"id":"kiln_watch","rank":2}]'::jsonb, '{"lime_kilns":4}'::jsonb, 7), ('[{"id":"kiln_watch","rank":3}]'::jsonb, '{"lime_kilns":5}'::jsonb, 10),
@@ -307,6 +318,7 @@ begin
   ('[{"id":"ledge_footing","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"ledge_footing","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"ledge_footing","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"lime_pit","rank":1}]'::jsonb, '{"catacomb_flooded_wing":3}'::jsonb, 4), ('[{"id":"lime_pit","rank":2}]'::jsonb, '{"catacomb_flooded_wing":4}'::jsonb, 7), ('[{"id":"lime_pit","rank":3}]'::jsonb, '{"catacomb_flooded_wing":5}'::jsonb, 10),
   ('[{"id":"liquor_soak","rank":1}]'::jsonb, '{"the_tanyards":3}'::jsonb, 4), ('[{"id":"liquor_soak","rank":2}]'::jsonb, '{"the_tanyards":4}'::jsonb, 7), ('[{"id":"liquor_soak","rank":3}]'::jsonb, '{"the_tanyards":5}'::jsonb, 10),
+  ('[{"id":"long_burn","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"long_burn","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"long_burn","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"long_draw","rank":1}]'::jsonb, '{"the_tanyards":3}'::jsonb, 4), ('[{"id":"long_draw","rank":2}]'::jsonb, '{"the_tanyards":4}'::jsonb, 7), ('[{"id":"long_draw","rank":3}]'::jsonb, '{"the_tanyards":5}'::jsonb, 10),
   ('[{"id":"long_rite","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"long_rite","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"long_rite","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
   ('[{"id":"lookouts_promise","rank":1}]'::jsonb, '{"krells_hold":3}'::jsonb, 4), ('[{"id":"lookouts_promise","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 7), ('[{"id":"lookouts_promise","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 10),
@@ -317,14 +329,17 @@ begin
   ('[{"id":"paupers_share","rank":1}]'::jsonb, '{"catacomb_bone_wing":3}'::jsonb, 4), ('[{"id":"paupers_share","rank":2}]'::jsonb, '{"catacomb_bone_wing":4}'::jsonb, 7), ('[{"id":"paupers_share","rank":3}]'::jsonb, '{"catacomb_bone_wing":5}'::jsonb, 10),
   ('[{"id":"pruning_cut","rank":1}]'::jsonb, '{"ash_gardens":3}'::jsonb, 4), ('[{"id":"pruning_cut","rank":2}]'::jsonb, '{"ash_gardens":4}'::jsonb, 7), ('[{"id":"pruning_cut","rank":3}]'::jsonb, '{"ash_gardens":5}'::jsonb, 10),
   ('[{"id":"pyre_tender","rank":1}]'::jsonb, '{"pyre_field":3}'::jsonb, 4), ('[{"id":"pyre_tender","rank":2}]'::jsonb, '{"pyre_field":4}'::jsonb, 7), ('[{"id":"pyre_tender","rank":3}]'::jsonb, '{"pyre_field":5}'::jsonb, 10),
+  ('[{"id":"quench","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"quench","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"quench","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"raised_colors","rank":1}]'::jsonb, '{"krells_hold":3}'::jsonb, 4), ('[{"id":"raised_colors","rank":2}]'::jsonb, '{"krells_hold":4}'::jsonb, 7), ('[{"id":"raised_colors","rank":3}]'::jsonb, '{"krells_hold":5}'::jsonb, 10),
   ('[{"id":"rams_head","rank":1}]'::jsonb, '{"coppercap_warrens":3}'::jsonb, 4), ('[{"id":"rams_head","rank":2}]'::jsonb, '{"coppercap_warrens":4}'::jsonb, 7), ('[{"id":"rams_head","rank":3}]'::jsonb, '{"coppercap_warrens":5}'::jsonb, 10),
   ('[{"id":"rat_catcher","rank":1}]'::jsonb, '{"mill_cellar":3}'::jsonb, 4), ('[{"id":"rat_catcher","rank":2}]'::jsonb, '{"mill_cellar":4}'::jsonb, 7), ('[{"id":"rat_catcher","rank":3}]'::jsonb, '{"mill_cellar":5}'::jsonb, 10),
+  ('[{"id":"rising_heat","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"rising_heat","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"rising_heat","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"scatter_the_pack","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"scatter_the_pack","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"scatter_the_pack","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"scorched_grip","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"scorched_grip","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"scorched_grip","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"seam_sense","rank":1}]'::jsonb, '{"cobalt_delvings":3}'::jsonb, 4), ('[{"id":"seam_sense","rank":2}]'::jsonb, '{"cobalt_delvings":4}'::jsonb, 7), ('[{"id":"seam_sense","rank":3}]'::jsonb, '{"cobalt_delvings":5}'::jsonb, 10),
   ('[{"id":"short_drop","rank":1}]'::jsonb, '{"gallowgate":3}'::jsonb, 4), ('[{"id":"short_drop","rank":2}]'::jsonb, '{"gallowgate":4}'::jsonb, 7), ('[{"id":"short_drop","rank":3}]'::jsonb, '{"gallowgate":5}'::jsonb, 10),
   ('[{"id":"slack_water","rank":1}]'::jsonb, '{"the_slake":3}'::jsonb, 4), ('[{"id":"slack_water","rank":2}]'::jsonb, '{"the_slake":4}'::jsonb, 7), ('[{"id":"slack_water","rank":3}]'::jsonb, '{"the_slake":5}'::jsonb, 10),
+  ('[{"id":"slag_skin","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"slag_skin","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"slag_skin","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"slaked_lime","rank":1}]'::jsonb, '{"lime_kilns":3}'::jsonb, 4), ('[{"id":"slaked_lime","rank":2}]'::jsonb, '{"lime_kilns":4}'::jsonb, 7), ('[{"id":"slaked_lime","rank":3}]'::jsonb, '{"lime_kilns":5}'::jsonb, 10),
   ('[{"id":"slate_hand","rank":1}]'::jsonb, '{"carters_rest":3}'::jsonb, 4), ('[{"id":"slate_hand","rank":2}]'::jsonb, '{"carters_rest":4}'::jsonb, 7), ('[{"id":"slate_hand","rank":3}]'::jsonb, '{"carters_rest":5}'::jsonb, 10),
   ('[{"id":"sluice_rush","rank":1}]'::jsonb, '{"millrace_sewer":3}'::jsonb, 4), ('[{"id":"sluice_rush","rank":2}]'::jsonb, '{"millrace_sewer":4}'::jsonb, 7), ('[{"id":"sluice_rush","rank":3}]'::jsonb, '{"millrace_sewer":5}'::jsonb, 10),
@@ -334,6 +349,7 @@ begin
   ('[{"id":"spore_dust","rank":1}]'::jsonb, '{"mosslight_glade":3}'::jsonb, 4), ('[{"id":"spore_dust","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 7), ('[{"id":"spore_dust","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 10),
   ('[{"id":"stair_bearer","rank":1}]'::jsonb, '{"catacomb_bone_wing":3}'::jsonb, 4), ('[{"id":"stair_bearer","rank":2}]'::jsonb, '{"catacomb_bone_wing":4}'::jsonb, 7), ('[{"id":"stair_bearer","rank":3}]'::jsonb, '{"catacomb_bone_wing":5}'::jsonb, 10),
   ('[{"id":"stand_between","rank":1}]'::jsonb, '{"mosslight_glade":3}'::jsonb, 4), ('[{"id":"stand_between","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 7), ('[{"id":"stand_between","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 10),
+  ('[{"id":"strike_hot","rank":1}]'::jsonb, '{"greenfire_smelter":3}'::jsonb, 4), ('[{"id":"strike_hot","rank":2}]'::jsonb, '{"greenfire_smelter":4}'::jsonb, 7), ('[{"id":"strike_hot","rank":3}]'::jsonb, '{"greenfire_smelter":5}'::jsonb, 10),
   ('[{"id":"tarred_through","rank":1}]'::jsonb, '{"millrace_sewer":3}'::jsonb, 4), ('[{"id":"tarred_through","rank":2}]'::jsonb, '{"millrace_sewer":4}'::jsonb, 7), ('[{"id":"tarred_through","rank":3}]'::jsonb, '{"millrace_sewer":5}'::jsonb, 10),
   ('[{"id":"worrier","rank":1}]'::jsonb, '{"pyre_field":3}'::jsonb, 4), ('[{"id":"worrier","rank":2}]'::jsonb, '{"pyre_field":4}'::jsonb, 7), ('[{"id":"worrier","rank":3}]'::jsonb, '{"pyre_field":5}'::jsonb, 10),
   ('[{"id":"ash_walker","rank":1},{"id":"damped_down","rank":3}]'::jsonb, '{"charwood":8}'::jsonb, 14), ('[{"id":"ash_walker","rank":3},{"id":"bailey_stand","rank":2}]'::jsonb, '{"charwood":5,"krells_hold":4}'::jsonb, 17)) p(traits, parts, steps) loop
@@ -414,5 +430,5 @@ begin
   if public.hr_carry_raised('[{"id": "no_such_trait", "rank": 1}]'::jsonb, 80) is not null or public.hr_carry_fee_at('[]'::jsonb, 80) is not null
      or public.hr_carry_need_at('[{"id": "file_breaker", "rank": 1}]'::jsonb, null) is not null then
     raise exception 'VERIFY(d): a list that is no Trait list, or no item Level, was raised'; end if;
-  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes and % raises; all green', 13, 120, 25, 224, 120;
+  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes and % raises; all green', 13, 130, 27, 254, 120;
 end $mig$;

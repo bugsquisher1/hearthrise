@@ -257,7 +257,7 @@ export function createWindowManager(o) {
     }
     /* anywhere else it is a window of its own */
     if (hostOf(id)) pages.delete(hostOf(id));
-    giveWay(id);
+    const gave = giveWay(id);
     const caret = !starting && rows.get(id).typing === true;
     if (open.includes(id) && !leaving.has(id)) {
       if (caret) caretWanted.add(id);
@@ -280,7 +280,7 @@ export function createWindowManager(o) {
     if (!stack() && !isPhone() && turns(id) && !starting && !rows.get(id).startsOpen) {
       const others = open.filter((x) => x !== id && turns(x) && !leaving.has(x) && !rows.get(x).startsOpen);
       const partner = others.filter((x) => besides(id, x) || roomBeside(id, x)).pop();
-      const gone = others.filter((x) => x !== partner);
+      const gone = gave.concat(others.filter((x) => x !== partner));   // an L that gave way comes back too (town review T140: B over the Shop, Esc, and the next Esc opened Settings)
       for (const x of gone) close(x);
       if (gone.length && !returning) tookPlace.set(id, gone);
     }
@@ -326,8 +326,8 @@ export function createWindowManager(o) {
      the World less its edges, so nothing can stand beside it. A docked window that opens or comes to the front closes it instead of lying on
      it; a press inside the L keeps the way back to it (from/back). A modal popup, a home window (Chat) and the L's own pages stand over it. */
   function giveWay(id) {
-    if (!iron() || isPhone() || isModal(id) || isHome(id) || isOver(id)) return;
-    for (const x of live()) if (x !== id && isOver(x)) close(x);
+    if (!iron() || isPhone() || isModal(id) || isHome(id) || isOver(id)) return [];
+    return live().filter((x) => x !== id && isOver(x) && close(x));
   }
 
   /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock

@@ -543,15 +543,15 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* A slot the hero picked Carried runes only for, with none left: no default bar reaches it (every default rune spell names its store rune). */
   step('spell_runes', 'Spell Runes',
     'Press the crossed-out spell and pick the store\'s rune.',
-    'action_bar', orGotIt({ kind: 'rune_ready' }), { gotIt: true, when: [LESSON, { kind: 'rune_struck' }], hooks: ['[data-hs-win="configure-action"] .ca-rs[data-store="{store}"]'] }),
+    'action_bar', orGotIt({ kind: 'rune_ready' }), { gotIt: true, when: [LESSON, { kind: 'rune_struck' }], hooks: ['[data-hs-win="configure-action"] [data-store="{store}"]'] }),
   step('food_when', 'Food Timing',
     'Press the food slot and set the HP threshold for eating.',
-    'action_bar', orGotIt({ kind: 'food_cond' }), { gotIt: true, when: [SPENDING_FOOD, { kind: 'food_slot' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
+    'action_bar', orGotIt({ kind: 'food_cond' }), { gotIt: true, when: [SPENDING_FOOD, { kind: 'food_slot' }], hooks: ['[data-hs-win="configure-action"] [data-cond="0"] [data-x="dec"]'] }),
   /* NOT A LESSON OF THE THICKET'S ALONE (playtest loop 3, 2026-12-20): a four in the Sewer never met it, and bought food over 146 free Shrimp) */
   /* Was "Order matters": the lesson is what it costs, not slot arithmetic (first-hour play 2026-10-31). */
   step('food_order', 'Food Priority',
     'Place carried food ahead of store food on the Action Bar.',
-    'action_bar', orGotIt({ kind: 'food_order' }), { gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD, { kind: 'food_order_bad' }], hooks: ['[data-hs-win="configure-action"] .ca-cond[data-cond="0"] [data-x="dec"]'] }),
+    'action_bar', orGotIt({ kind: 'food_order' }), { gotIt: true, reactive: true, when: [HUNTING, SPENDING_FOOD, { kind: 'food_order_bad' }], hooks: ['[data-hs-win="configure-action"] [data-cond="0"] [data-x="dec"]'] }),
   /* A SPELL IS A CHOICE (designer 2026-10-29, lane/a-starter-bars; 2026-11-05 for the bow and the axes): a melee hero's default bar
      holds no rune spell (Flame Strike and Rend each measured against the first grounds, rule-subjects.js; the bow's holds Flame Volley
      since the balance audit's fix 7, 2026-11-19, so a bow, like a caster, is offered nothing here), so the hero
@@ -562,8 +562,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Press an empty slot, then Spells.',
     'action_bar', { kind: 'any', of: [READ, { kind: 'rune_spell_on' }] }, { gotIt: true, when: [HUNTING, FIRST_BEHIND, { kind: 'rune_spell_none' }],
       /* deepest first: the first on screen is ringed (launcher.js ringPlan), so the ring walks tab -> spell -> rune */
-      hooks: ['[data-hs-win="configure-action"] .ca-rs[data-store="{store}"]', '[data-hs-win="configure-action"] .ca-row[data-id="{spell}"]',
-        '[data-hs-win="configure-action"] .ca-tab[data-tab="spells"]'] }),
+      hooks: ['[data-hs-win="configure-action"] [data-store="{store}"]', '[data-hs-win="configure-action"] [data-x="pick"][data-id="{spell}"]',
+        '[data-hs-win="configure-action"] [data-x="tab"][data-tab="spells"]'] }),
   /* THE HELP PAGE, POINTED AT (the panel: "the best thing you've written, buried behind a gear icon"). */
   step('help_page', 'Help',
     'Open Settings and go to Help to read how the game works.',
@@ -614,9 +614,9 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* One decision, not a form (panel 2026-11-01: a 14-dropdown list at hour one, "I don't know what I don't need yet"): after the
      Thicket the bag knows what piles up, and a plan once set is kept for every hunt after (the first principle). */
   step('loot_rules', 'Loot Rules',
-    'Open Inventory, go to This hunt and set one item to Sell.',
+    'Open Inventory, go to Hunt Loot and set one item to Sell.',
     'inventory', { kind: 'any', asks: true, of: [READ, { kind: 'loot_rule' }] },
-    { knowledge: true, gotIt: true, when: [IN_TOWN, FIRST_BEHIND], inWindow: 'Press This hunt, then set one item to Sell.',
+    { knowledge: true, gotIt: true, when: [IN_TOWN, FIRST_BEHIND], inWindow: 'Open the Hunt Loot tab and set one item to Sell.',
       /* ?ui=iron: More, then Loot Rules (its words: launcher-coach.js); today's window has neither, and its tab is the other's in a hunt alone */
       hooks: ['[data-hs-win="inventory"] .iv-more > summary', '[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] .iv-more[open] .iv-rules',
         '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
@@ -781,7 +781,7 @@ const sewerSeats = (f) => (Array.isArray(f.partySeats) ? f.partySeats.filter((s)
 /* The account's other heroes playing and outside this hero's party (the roster's names against the server's seat names), or null while
    either is unknown. A HUNTING HERO IS ONE OF THEM (QA pass 16 B: the recruits gathered on a recruit's tab and left the first hero, out
    hunting, alone): it is invited all the same and joins at the next Start (1051-company-start.sql, the planned seat), and once planned in
-   (`joins`, the server's `company` section: this hero, or a hero seated here) it is outside no more. */
+   (`joins`, the server's `company` section: this hero, or a hero seated here) it is outside no more; nor is one in a friend's party (T148). */
 const outsideParty = (f) => {
   const hs = heroesOn(f);
   /* a hero in no party has no seats to read: every other hero is outside it */
@@ -790,7 +790,7 @@ const outsideParty = (f) => {
   /* a full party has no seat to bring anyone to (blind friends 2026-12-22: two players and their recruits, "Press Bring all" over a page with no such press) */
   if (seated.length >= PARTY.maxSize) return [];
   const promised = (h) => Number.isInteger(h.joins) && (h.joins === f.self || seated.includes((hs.find((x) => x.slot === h.joins) || {}).name));
-  return hs.filter((h) => h.slot !== f.self && h.open === true && typeof h.hunting === 'boolean' && !!h.name && !seated.includes(h.name) && !promised(h));
+  return hs.filter((h) => h.slot !== f.self && h.open === true && typeof h.hunting === 'boolean' && !!h.name && h.withFriend !== true && !seated.includes(h.name) && !promised(h));
 };
 /* The running hunt's place on the Danger scale ({ hunt, step, risk } from the `danger` section), or null off the scale. */
 const scaleHunt = (f) => (f.danger && f.danger.playing && f.danger.playing.hunt === f.huntId && DANGER_GROUNDS[f.huntId] ? f.danger.playing : null);
@@ -1284,7 +1284,7 @@ const SAY = Object.freeze({
     const fam = a && ITEMS[a.rune] ? RUNE_FAMILIES[ITEMS[a.rune].family] : null;
     if (!a || !st || !name(st.id) || !fam || free < 0 || !Number.isInteger(st.price)) return null;
     /* the tab's own name (Configure action's Spells tab: a rune spell is a spell), never a tab that isn't there (designer re-read 2026-11-11) */
-    return { text: t('coach.first_spell', { slot: spot(f, free), tab: BAR_TEXT.tab_spells, spell: a.n, rune: name(st.id) }), barSlot: free, store: st.id, spell: a.id };
+    return { text: t('coach.first_spell', { slot: spot(f, free), tab: f.grouped ? f.grouped.tab() : BAR_TEXT.tab_spells, spell: a.n, rune: name(st.id) }), barSlot: free, store: st.id, spell: a.id };
   },
   /* In a party a leaver takes the others home (Tyler 10-22: every ticked box, on by default): the card says so before the press (party panel 11-03). */
   leave_cellar: (f) => ({ text: f.inParty === true ? t('coach.leave_party') : t('coach.leave_cellar') }),

@@ -185,7 +185,9 @@ export async function mountWorldPane(host, character, o) {
       /* a place's windows stay at their place: Home closes the Shop (live audit 2026-12-07) */
       if (shell) for (const id of leavingFor(SHELL_WINDOWS, shell.wm.openIds(), choice === 'home' ? 'home' : 'town')) shell.close(id);
     };
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf });
+    /* ?ui=iron: the page turns as the new scene's first frame is drawn (../world/scene-turn.js): the panels paint and the camera hears their room first */
+    const onScene = uiIron(doc) ? () => { if (shell) { shell.paint(); place(); } } : undefined;
+    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice, personOf, onScene });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);
@@ -197,7 +199,8 @@ export async function mountWorldPane(host, character, o) {
     doc.defaultView.removeEventListener('online', sayWait);
   }
 
-  const inHunt = () => !!character.read('hunt') || !!view()._huntId;
+  /* ...never while the World still shows the town (?ui=iron, ../world/scene-turn.js): the screen is a town's until the hunt's first frame */
+  const inHunt = () => (!!character.read('hunt') || !!view()._huntId) && !pane.hasAttribute('data-coming');
   if (opts.standing) passEnded(character, crewOf(typeof opts.peers === 'function' ? opts.peers() : [], character));
   shell = mountShell(stage, { character, screen: opts.screen || doc.body, inHunt, peers: opts.peers, account: opts.account,
     alerts: opts.alerts, goTo: opts.goTo, heroAt: () => runtime && runtime.heroAt() });

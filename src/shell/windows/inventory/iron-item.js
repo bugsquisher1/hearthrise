@@ -25,10 +25,10 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { temperStepsOf, imbuesOf, nameOf } from '../../../session/item-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
+import { huntOf, barAbilities } from '../../../session/hunt-sections.js';
 import { itemIconHtml, itemName, glyphSvg } from '../../widgets/bits.js';
 import { pieceName, pieceLevel, traitRules, standingWord } from '../../piece-words.js';
-import { signatureRuleOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
+import { signatureRuleOf, signatureNeedOf, flavourOf, usePlaces, wherePlaces } from '../../item-lore.js';
 import { placeLink, patchParts } from '../../goto.js';
 import { itemOf, ammoDamage } from '../../item-verdicts.js';
 import { shownLevel } from '../../iron-stats.js';
@@ -44,7 +44,7 @@ export const gemOf = (id) => { const s = standingOf(id); return s ? ' ' + pieceG
 export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity === 'very_rare' ? 'r-epic' : 'r-rare');
 
 export function itemHtml() {
-  return IK.win('<div class="it-body"><div class="it-head"></div><div class="it-facts"></div><div class="it-heroes"></div><div class="it-acts"></div>'
+  return IK.win('<div class="it-body"><div class="it-head"></div><div class="it-facts"></div><div class="it-heroes"></div><div class="it-below"></div><div class="it-acts"></div>'
     + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p><p class="hw-pick-ways"></p></div>'
     + '<button type="button" class="hh-tool it-chat" data-hs-act="it-close">' + esc(t('windows.chat_peek_open')) + '</button>',
   { title: t('details.title'), cls: 'hw-pick iv-item', cells: [{ kind: 'close', act: 'it-close', label: t('controls.close') }], attrs: { role: 'group', 'aria-label': t('details.title') } });
@@ -53,7 +53,7 @@ export function itemHtml() {
 const sec = (title, side = '') => '<div class="it-sec">' + IK.sec(title) + (side ? '<span class="it-side">' + side + '</span>' : '') + '</div>';
 
 /* ── the head: the picture, the name, what it is, and the numbers asked for first ── */
-function headHtml(st, ctx, sub, price) {
+function headHtml(st, ctx, sub, price, sold) {
   const { id, piece } = sub, it = ITEMS[id] || {}, locked = !!(st.rules && st.rules.locked.has(id)), out = [];
   const small = (act, glyph, label, on, off) => '<button type="button" class="hh-tool is-link it-small' + (on ? ' is-lit' : '') + '" data-hs-act="' + act + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + (off ? ' disabled' : '') + '>'
     + glyphSvg(ctx.glyphs, glyph) + '</button>';
@@ -64,9 +64,10 @@ function headHtml(st, ctx, sub, price) {
     out.push(IK.row(!it.reqSkill || it.reqSkill === 'level' ? t('details.need_level') : t('details.need_skill', { skill: skillWord(it.reqSkill) }), whole(it.reqLv), { tone: short ? 'loss' : 'gain' }));
   }
   if (sub.qty > 1) out.push(IK.row(t('details.quantity'), whole(sub.qty)));
-  if (price !== null) out.push(IK.row(t('details.shop_value'), gold(price), { tone: 'gold' }));
-  else if (!sub.slot && st.shop) out.push(IK.row(t('details.shop_value'), t('details.no_value')));
-  if (price !== null && sub.qty > 1) out.push(IK.row(t('details.stack_value'), gold(price * sub.qty), { tone: 'gold' }));
+  /* `sold`: the Sell press under it says this sum, so a very short screen keeps the row for the heroes */
+  if (price !== null && !(sold && sub.qty === 1)) out.push(IK.row(t('details.shop_value'), gold(price), { tone: 'gold' }));
+  else if (price === null && !sub.slot && st.shop) out.push(IK.row(t('details.shop_value'), t('details.no_value')));
+  if (price !== null && sub.qty > 1 && !sold) out.push(IK.row(t('details.stack_value'), gold(price * sub.qty), { tone: 'gold' }));
   const link = ctx.account && ctx.account.social && !piece ? small('m-link', 'uiChat', t('details.link'), false) : '';
   const lock = piece || sub.slot ? '' : small('m-lock', 'uiLock', t(locked ? 'details.unlock' : 'details.lock'), locked, !st.rules || st.sc.pending);
   return '<span class="hw-pick-ico it-pic' + (piece ? ' ' + pieceGem(piece) : '') + '">' + itemIconHtml(ctx.glyphs, piece || id) + '</span>'
@@ -76,11 +77,14 @@ function headHtml(st, ctx, sub, price) {
 }
 
 /* ── what it gives: attributes against what is worn there, its Traits; a stack that is no gear, its effect ── */
-function traitsHtml(id, piece) {
+function traitsHtml(st, id, piece) {
   const sig = signatureRuleOf(id, piece), list = traitRules(piece || id), perks = Object.entries((ITEMS[id] || {}).jewelPerks || {}).filter(([p]) => JEWEL_PERKS[p]);
   /* a Trait's name on its own line in the piece's rarity, its effect under it (the owner's Rare rule); a perk is one short line */
   const line = (head, words, c = 'is-named' + (piece ? ' ' + pieceGem(piece) : '')) => '<p class="it-trait ' + c + '">' + (head ? '<b>' + esc(head) + '</b> ' : '') + esc(words) + '</p>';
+  /* the ability a Signature's rule starts from, red when the viewed hero can't play it: the hover card's own reading, so the two never differ */
+  const need = sig ? signatureNeedOf(id, piece, { equipment: st.eq, bar: barAbilities(st.cs) }) : null;
   return (sig ? sec(t('details.signature'), esc(t('details.signature_one'))) + line('', sig) : '')
+    + (need ? IK.row(t('item.sig_needs'), need.text, { tone: need.short ? 'loss' : '', cls: 'it-needs' }) : '')
     + (list.length ? sec(t(list.length > 1 ? 'details.traits' : 'details.trait')) + list.map((x) => line(x.head, x.text)).join('') : '')
     + (perks.length ? sec(t('panes.perks')) + perks.map(([p, pm]) => line(JEWEL_PERKS[p].name, perkWords(p, pm), 'is-perk')).join('') : '');
 }
@@ -116,7 +120,7 @@ function factsHtml(st, sub, mine) {
   const side = ammo ? '' : slot ? esc(t('details.worn_by', { hero: nameOf(st.cs) || '' }))
     : worn ? esc(t('details.versus', { item: HOLE })).replace(HOLE, () => '<b>' + esc(worn.piece ? pieceName({ base: worn.id, signature: worn.signature }) : itemName(worn.id)) + '</b>')
       : mine && mine.slot ? esc(t('details.versus_empty')) : '';
-  return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(id, piece);
+  return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(st, id, piece);
 }
 
 /* ── the heroes: one row each, or the whole table ── */
@@ -192,12 +196,12 @@ export function patchItem(root, st, ctx) {
   sub.unmet = mine && mine.need;
   const price = sub.piece ? sub.piece.sell : st.shop && st.shop.bids.has(sub.id) ? st.shop.bids.get(sub.id) : null;
   const wide = !!sc.wide && gear && rows.some((r) => r.verdict !== 'cannot') && rows[0].slot !== 'ammo';
-  markup(pane.querySelector('.it-head'), headHtml(s, ctx, sub, price));
+  markup(pane.querySelector('.it-head'), headHtml(s, ctx, sub, price, at.tiny && !wide && !sub.slot));
   /* the whole table takes the place of the attributes and Traits it repeats */
   markup(pane.querySelector('.it-facts'), wide && !sc.ask ? '' : factsHtml(s, sub, mine));
   /* a question takes the comparison's place, so the window neither grows nor scrolls for it */
   markup(pane.querySelector('.it-heroes'), rows.length && !sc.ask ? heroesHtml(st, rows, wide, at.slim, at.short) : '');
-  markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short }));
+  markup(pane.querySelector('.it-acts'), actsHtml(s, ctx, sub, { rows, mine, price, slim: at.slim, brief: wide && at.short, short: at.short, tiny: at.tiny }));
   const said = sc.msg && (sc.msgAt === 'item' || sc.msgAt === 'pick:' + sub.id);
   text(pane.querySelector('.hw-pick-why'), said ? sc.msg : '');
   patchParts(pane.querySelector('.hw-pick-ways'), gear ? [] : usePlaces(sub.id).concat(wherePlaces(sub.id)).flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));

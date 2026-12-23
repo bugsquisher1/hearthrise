@@ -92,18 +92,20 @@ export function builderHtml() {
 }
 
 /* THE PICKED SETUP'S VIEW: the envelope's projection for the setup in use (always fresh), else the read's answer; a read is
-   asked once per pick and the column says it is reading. null while there is nothing to show. */
+   asked once per pick and the column says it is reading. null while there is nothing to show. `sc.apart` (./loadouts.js): the one in use was
+   saved with another weapon type than its hero wears, so its own bar is read too, and again once the bar in use changes (`at`). */
 function viewOf(ctx, sc, repaint) {
   const cs = ctx.character;
   const live = settingsOf(cs);
   if (!live) return null;
-  if (sc.picked === live.preset) return live;
-  if (sc.read && sc.read.preset === sc.picked) return sc.read.state === 'ok' ? sc.read.set : null;
-  const preset = sc.picked;
-  sc.read = { preset, state: 'reading', set: null, error: null };
-  readPreset(ctx.account, cs, preset).then((r) => {
-    if (!sc.read || sc.read.preset !== preset) return;
-    sc.read = r.ok ? { preset, state: 'ok', set: r.set, error: null } : { preset, state: 'refused', set: null, error: r.error || 'refused' };
+  const inUse = sc.picked === live.preset;
+  if (inUse && !sc.apart) return live;
+  const preset = sc.picked, at = inUse ? draftKey(draftFrom(live)) : '';
+  if (sc.read && sc.read.preset === preset && sc.read.at === at) return sc.read.state === 'ok' ? sc.read.set : null;
+  sc.read = { preset, at, state: 'reading', set: null, error: null };
+  readPreset(ctx.account, cs, preset, inUse).then((r) => {
+    if (!sc.read || sc.read.preset !== preset || sc.read.at !== at) return;
+    sc.read = r.ok ? { preset, at, state: 'ok', set: r.set, error: null } : { preset, at, state: 'refused', set: null, error: r.error || 'refused' };
     repaint();
   });
   return null;

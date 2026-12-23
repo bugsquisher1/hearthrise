@@ -65,10 +65,9 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords, goingOwn, yardWords } from '../go-ask.js';
-import { dryWords } from '../hunt-go.js';
+import { goAskOf, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
+import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
 const blessAskKey = (s) => (townAsk(s) || { key: '' }).key;
@@ -150,7 +149,7 @@ export function resultOf(cur) {
 /** A PARTY'S CLIMB SAYS ITS FIGURES ONCE (playtest loop 9: this hero's Level, XP and gold stood under the party's table again, and pushed the tower
     out of view): under the table only what it does not hold, the kills and their time. Pure. */
 export function climbResult(r, crew) {
-  return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f.key === 'kills' || f.key === 'ms') }) : r;
+  return crew > 1 ? Object.assign({}, r, { level: null, figs: r.figs.filter((f) => f && (f.key === 'kills' || f.key === 'ms')) }) : r;
 }
 
 /**
@@ -399,7 +398,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   if (sc.huntNow !== huntNow) { if (!sc.pending) sc.msg = ''; sc.huntNow = huntNow; }
   text(root.querySelector('.hh-intent-msg'), sc.msg || againWhy);
 
-  const past = list.filter((s) => s !== cur);
+  const past = pastOf(ctx, list, cur);
   cls(root.querySelector('.hsum-h-past'), 'is-on', past.length > 0);
   rows(root.querySelector('.hsum-past'), past, {
     key: (s) => s.id,
@@ -555,7 +554,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
 function againAsk(ctx, cs, hunt, how) {
-  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), and their supplies */
+  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), their Stamina and their supplies */
   const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
   return goAskOf(cs, hunt, { party, rejoining, heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }

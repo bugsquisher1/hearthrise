@@ -15,6 +15,7 @@
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
 //   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
 //             and send nothing; the second press sends ONE intent; in range each still goes on the first
+//   CP-DRY    with no Stamina left both ask first, naming the hero, and the next press goes (2026-12-23)
 //   CP-AWAY   F3 on the surfaces of heroes not on screen, the real modules on the real DOM: the alert's Start again, the return card's Hunt again, Carry on
 //             and Equip upgrades each ask, naming who stands under which floor; the next press goes
 //   CP-TWICE  F15: a double-click on any of them answers nothing, and a held key is no second press
@@ -180,7 +181,7 @@ async function checks(overrides, shots, opts = {}) {
     const apart = (page) => page.waitForTimeout(650);
 
     /* ── the end card, Hunts, the plan ── */
-    if (runs('CP-GO', 'CP-TWICE', 'CP-LEAVE', 'CP-AGE', 'CP-BLESS')) {
+    if (runs('CP-GO', 'CP-DRY', 'CP-TWICE', 'CP-LEAVE', 'CP-AGE', 'CP-BLESS')) {
       const { ctx, page, errors, s, up } = await open({ mutateEnv: homeFrom(FAR) });
       if (!up) fails.push('CP-GO CONTROL: the page did not mount');
       else {
@@ -270,6 +271,25 @@ async function checks(overrides, shots, opts = {}) {
         if (sent(near.s, 'hr_hunt_enter').length !== 1) fails.push('CP-GO CONTROL: Hunt again on a ground in the hero\'s range sent ' + sent(near.s, 'hr_hunt_enter').length);
       }
       await near.ctx.close();
+      /* CP-DRY: a hero with no Stamina is home at the first save, so both presses ask first and the next one goes (played 2026-12-23) */
+      const tired = await open({ mutateEnv: (e) => { homeFrom(IN)(e); e.state.level_xp = charXpForLevel(20); e.stamina = { ...e.stamina, ms: 0 }; } });
+      if (tired.up) {
+        const went = () => sent(tired.s, 'hr_hunt_enter').length, dry = /^Enter Anyway \| .*\S ran out of stamina\. .*Press again to go\.$/;
+        if (!(await wait(tired.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) await openWin(tired.page, 'l', 'hunt-summary');
+        await press(tired.page, S + '[data-hs-act="again"]', 'CP-DRY', { ms: 500 });
+        const again = await says(tired.page, S + '[data-hs-act="again"]', S + '.hh-intent-msg');
+        if (went() || !dry.test(again)) fails.push('CP-DRY Hunt again with no Stamina sent ' + went() + ' and reads ' + JSON.stringify(again));
+        if (await openWin(tired.page, 'h', 'hunts')) {
+          await press(tired.page, H + '.hw-hunt[data-hunt="' + IN + '"] .hw-hunt-name', 'CP-DRY');
+          await press(tired.page, H + '.hw-hunt-enter', 'CP-DRY', { ms: 500 });
+          const enter = await says(tired.page, H + '.hw-hunt-enter', H + '.hh-intent-msg');
+          if (went() || !dry.test(enter)) fails.push('CP-DRY Enter with no Stamina sent ' + went() + ' and reads ' + JSON.stringify(enter));
+          await apart(tired.page);
+          await press(tired.page, H + '.hw-hunt-enter', 'CP-DRY', { ms: 700 });
+          if (went() !== 1) fails.push('CP-DRY the answer sent ' + went() + ' hr_hunt_enter');
+        } else fails.push('CP-DRY H did not open Hunts');
+      } else fails.push('CP-DRY CONTROL: the page did not mount');
+      await tired.ctx.close();
     }
 
     /* ── CP-SEAT (QA pass 16, P1: the leader's Hunt again did nothing with a seat away, and the card threw 4 times a second): in range, the end card asks
@@ -904,6 +924,8 @@ async function checks(overrides, shots, opts = {}) {
 const MUTANTS = [
   ['CP-GO Hunt again goes unasked', 'src/shell/windows/hunt-summary.js', "else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(", "else if (how === 'enter') runIntent("],
   ['CP-GO the rule asks nobody', 'src/shell/go-ask.js', "  return !o.compared && rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;", '  return null;'],
+  ['CP-DRY Enter goes unasked with no Stamina', 'src/shell/windows/hunts.js', 'dry: dryWords(sends, hunt), yard: yardWords(sends) });', 'yard: yardWords(sends) });'],
+  ['CP-DRY Hunt again goes unasked with no Stamina', 'src/shell/windows/hunt-summary.js', 'heroes, dry: dryWords(heroes, hunt), yard: yardWords(heroes) });', 'heroes, yard: yardWords(heroes) });'],
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],

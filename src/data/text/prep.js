@@ -194,6 +194,11 @@ export const PREP_TEXT = Object.freeze({
   ready_weapon: 'Weapon: {item}',
   ready_no_weapon: 'Weapon: none',
   ready_short_weapon: 'no weapon',
+  /* every ability on the bar is another weapon type's, so the hunt locks them all (src/shell/hunt-go.js barLine): the line, its short word after a hero's
+     name, and the press that adds the worn weapon's own abilities */
+  ready_bar_weapon: 'Action Bar: wrong weapon type',
+  ready_short_bar: 'locked abilities',
+  add_abilities: 'Add Abilities',
   ready_short_ammo: 'no ammo',
   /* the bag's spaces (src/shell/readiness.js; a full bag ends the hunt): short from 80 of 100 */
   ready_bag: 'Bag: {used} of {cap} spaces',

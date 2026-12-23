@@ -71,6 +71,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/market/index.js': 'src/shell/windows/market-door.js imports the Weighhouse by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/market/iron.js': 'src/shell/windows/market/index.js imports the Weighhouse of the new interface by URL when the window first opens under ?ui=iron',
   'src/shell/windows/tower.js': 'src/shell/windows/tower-door.js imports the Tower, the Hearth Chest and the Catacombs by URL on the window\'s first open (lane/boot-doors)',
+  'src/shell/windows/action-iron/page.js': 'src/shell/windows/configure-action.js imports Configure Action by URL the first time it opens under ?ui=iron',
   'src/shell/windows/depth-guide.js': 'src/shell/windows/hunts-depth.js imports the Depth Guide by URL the first time it opens under ?ui=iron',
   'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
   'src/shell/windows/recruit.js': 'src/shell/renderers.js imports Recruit Heroes by URL on the window\'s first open (?ui=iron)',
@@ -176,13 +177,14 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/configure-action.js': 'src/shell/windows/configure-action-door.js imports Configure action by URL the first time a bar slot opens it (lane/boot-path-cut-2)',
   'src/app/in-language.js': 'src/app/boot.js imports the tables in another language by URL, before the game half, in that language only (lane/pt-br)',
   'src/app/in-polish.js': 'src/app/boot.js imports the tables in Polish by URL, before the game half, in that language only (lane/pl-pl)',
+  'src/render/size-frame.js': 'src/app/boot.js imports the zoomed frame by URL in place of the game half, only on a device that holds an Interface Size',
   'src/data/item-descriptions.js':'src/shell/item-flavour-door.js imports the items\' flavour lines by URL once the town is idle, or for the first card that wants one (lane/boot-path-cut-2)',
 });
 /* What every runtime entry's importer runs inside: the game half, the entry's literal import() (src/app/boot.js). */
 export const RUNTIME_AFTER = 'src/app/game-half.js';
-/* But these run BEFORE the game half (src/data/lang.js: the tables are put in the language, then the game's modules read them). They reach the
+/* But these run BEFORE the game half (src/data/lang.js: the tables are put in the language, then the game's modules read them), or in its place (the zoomed frame, which imports nothing). The tables reach the
    data modules alone, so those are one chunk of their own beside the game half's. */
-export const RUNTIME_BEFORE = Object.freeze(['src/app/in-language.js', 'src/app/in-polish.js']);
+export const RUNTIME_BEFORE = Object.freeze(['src/app/in-language.js', 'src/app/in-polish.js', 'src/render/size-frame.js']);
 /* A .js file loaded by URL that is not a module of the graph. */
 export const RUNTIME_FILES = Object.freeze({
   'src/data/glyphs.js': 'a classic script src/app/glyphs-loader.js appends to the page',

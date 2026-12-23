@@ -150,11 +150,12 @@ function patchTabs(root, st, ctx, rare) {
   for (const p of root.querySelectorAll('.hw-pane')) cls(p, 'is-on', p.getAttribute('data-pane') === sc.tab);
 }
 
-function patchFoot(root, st, ctx, overWords) {
+function patchFoot(root, st, ctx, overWords, rares) {
   const used = st.items.length, full = !!st.cap && used >= st.cap;
   const slots = root.querySelector('.hw-captext');
   text(slots, st.cap && st.loaded ? t('satchel.of_spaces', { used: whole(used), cap: whole(st.cap) }) : '');
   cls(slots, 'ik-warn', full);
+  attr(slots, 'title', rares ? t('bag.iv_rares_no_slot') : null);   // All counts them, the slots do not (hunting review H152: All 100 beside 97 / 100 Slots)
   text(root.querySelector('.hw-over'), st.cap ? overWords(used, st.cap) : '');
   const purse = root.querySelector('.hw-gold');
   text(purse, st.gold === null ? '' : whole(st.gold));   // the ACCOUNT's purse, every hero's
@@ -188,7 +189,7 @@ function paintBag(root, st, ctx, overWords) {
   patchStand(root, st.cs, ctx.doc);
   patchSums(root, st);
   if (sc.tab === 'bag') patchCells(root, st, ctx, rare); else patchGrid(root, st, ctx);
-  patchFoot(root, st, ctx, overWords);
+  patchFoot(root, st, ctx, overWords, rare.all > 0);
   patchStoreRow(root, st, ctx);
   patchSlotLine(root, st, ctx);
   const line = root.querySelector('.iv-slot'), shut = line.querySelector('.ik-cell'), was = shut.getAttribute('data-slot');

@@ -196,7 +196,7 @@ export function townSteps(o) {
   const spareWorth = spare.reduce((n, l) => n + bids.get(l.item) * sold(l), 0), spareCount = spare.reduce((n, l) => n + sold(l), 0);   // two helms are two pieces (2026-12-23)
   add({ id: 'spare', count: spareCount, title: t('summary.spare_n', { count: spareCount, total: gold(spareWorth) }),
     words: spare.length ? t('summary.spare_words', { names: names(spare.map((l) => l.item)) }) : '', verb: t('controls.sell'), icon: spare.length ? spare[0].item : null,
-    lines: spare, gold: spareWorth });
+    lines: spare, gold: spareWorth, pieces: spare.map((l) => ({ id: l.item, bid: bids.get(l.item) })) });
   /* always: the junk this card sold with no plan (`sold`, the window's scratch), while the server's plan does not say Sell for it; one press sets
      the plan for up to ALWAYS_PER_PRESS of them. Never before the plans are read. */
   const want = rules ? ((o && o.sold) || []).filter((id) => rules.loot[id] !== 'sell' && !isStartKit(id)) : [];
@@ -355,11 +355,18 @@ export async function depositPlanned(account, cs, lines) {
   return Object.assign({ moved: r && r.ok ? r.count : 0 }, r || { ok: false, error: 'network' });
 }
 
+/** "Outgrown: {names}": the pieces a spare sale takes, the shop's best price first, `max` named before "and N more" (none: every one). Pure. */
+export function spareWords(s, max = Infinity) {
+  const best = (s.pieces || []).slice().sort((a, b) => b.bid - a.bid);
+  return t('summary.spare_words', { names: listWords(best.map((p) => itemName(p.id)), max) });
+}
+
 /** A TOWN TASK THAT ASKS FIRST, { key, words }, or null: a paid Blessing by its price (QA pass 11 F4: 14,635 gp on one press, while Services asks),
     and Sell Spare Gear with the pieces it sells (final walkthrough 2026-12-22: it sold with no list to review). The key is the question's while it
-    stands; the press after the question goes. Pure. */
+    stands; the press after the question goes. The sale names its dearest pieces first (town review 2026-12-23 T147: the wand it sold was the "1 more");
+    the press's tip names them all (windows/report-foot.js). Pure. */
 export function townAsk(s) {
   if (s && s.id === 'bless' && s.cost > 0) return { key: 'bless:' + s.cost, words: t('summary.bless_ask', { price: gold(s.cost) }) };
-  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.asks || s.words ? '\n' + (s.asks || s.words) : '') };
+  if (s && s.id === 'spare' && s.count > 0) return { key: 'spare:' + s.count + ':' + s.gold, words: s.title + '?' + (s.pieces || s.words ? '\n' + (s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words) : '') };
   return null;
 }

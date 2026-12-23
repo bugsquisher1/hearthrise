@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 58 | 44 | 2 | 12 | 0 | 0 | 52 | 45 |
-| **All** | **267** | 149 | 30 | 59 | 29 | 25 | 155 | 160 |
+| Economy sources and sinks | 59 | 45 | 2 | 12 | 0 | 0 | 53 | 46 |
+| **All** | **268** | 150 | 30 | 59 | 29 | 25 | 156 | 161 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 945 (in 379 files, 39866 typed numbers) |
-| Claimed by a lever | 342 |
-| Claimed by a not-a-lever reason | 603 |
+| Top-level bindings in the rule code that hold a typed number | 957 (in 390 files, 41264 typed numbers) |
+| Claimed by a lever | 345 |
+| Claimed by a not-a-lever reason | 612 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -344,6 +344,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.stream-cover` The cover of each hunting stream | Economy sources and sinks | a sink size, read by the job slice |
 | outside-hunt | `econ.tally` Tally task rewards | Economy sources and sinks | the cells hold no task |
 | outside-hunt | `econ.tool-wear` Tools that break after 12 hours of use | Economy sources and sinks | town work |
+| outside-hunt | `econ.tool-wears-from` The Level a company's tools start to wear at (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `econ.town-sinks` Town sinks (powder, rounds, criers, setup slots, colors, the House dummy) | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |
 | outside-hunt | `econ.town-work` Gathering, cooking and crafting rates | Economy sources and sinks | town work (gathering and benches) is not simulated by the matrix |
 | outside-hunt | `econ.town-works` The Weighhouse goal | Economy sources and sinks | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

@@ -56,7 +56,7 @@ Best for: Tank
 Note: Could become a must-have for boss tanks.
 
 **8. Barred Door** · Coppercap Warrens
-−1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 70% health
+−1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 80% health
 Best for: Tank
 
 ## Body
@@ -95,7 +95,7 @@ Note: Similar to #39.
 ## Helmet
 
 **15. Keeper's Carry ✓** · Mill Cellar
-+1.5 / 2.5 / 3.5% healing on targets below 50% health
++1.5 / 2.5 / 3.5% healing on targets below 65% health
 Best for: Healer
 Note: Similar to #38.
 
@@ -195,12 +195,12 @@ Note: Rangers rarely get hit, so it may be always on. Needs testing.
 ## Ring
 
 **33. Banded Oath** · Bellstone Cut
-Party: −1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 50% health
+Party: −1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
 Best for: Any
 Note: Doesn't stack with #8 or another copy in the party.
 
 **34. Lookout's Promise** · Krell's Hold
-+1.5 / 2.5 / 3.5% damage while your tank is below 50% health
++1.5 / 2.5 / 3.5% damage while your tank is below 70% health
 Best for: Ranger
 Note: Fires more once the tank's fall-back line drops to 15% on Steady.
 
@@ -227,7 +227,7 @@ Best for: Healer
 Note: Similar to #15.
 
 **39. Bolting Team** · The Icehouse
-+1.5 / 2.5 / 3.5% damage while the party is below 50% health
++1.5 / 2.5 / 3.5% damage while the party is below 85% health
 Best for: Melee
 Note: Similar to #14.
 
@@ -277,7 +277,7 @@ Best for: Ranger
 ## Boots
 
 **46. Liquor Soak** · The Tanyards
-−1.5 / 2.5 / 3.5% damage taken while 2+ enemies are casting
+−1.5 / 2.5 / 3.5% damage taken while an enemy is casting
 Best for: Tank
 
 ## Gloves
@@ -295,7 +295,7 @@ Best for: Healer
 ## Legs
 
 **49. Bog Footing** · Sallow Moss
-−1.5 / 2.5 / 3.5% damage taken below 50% health
+−1.5 / 2.5 / 3.5% damage taken below 70% health
 Best for: Tank
 
 ## Belt
@@ -319,7 +319,7 @@ Best for: Ranger
 ## Shield
 
 **53. Hangman's Knot** · Gallowgate
-−1.5 / 2.5 / 3.5% damage taken while 2+ party members are below 50% health
+−1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
 Best for: Tank
 
 ## Body
@@ -370,7 +370,7 @@ Note: Needs a tank. Similar to #34.
 ## Body
 
 **60. Den Watch** · Meadowbrook Thicket
-−1.5 / 2.5 / 3.5% damage taken while your healer is below 70% health
+−1.5 / 2.5 / 3.5% damage taken while your healer is below 85% health
 Best for: Tank
 Note: The pack goes round the tank. Needs a healer.
 
@@ -433,7 +433,7 @@ Note: Similar to #16 and #24.
 ## Shield
 
 **69. Stand Between** · Mosslight Glade
-−1.5 / 2.5 / 3.5% damage taken while any party member is below 50% health
+−1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
 Best for: Tank
 Note: Similar to #8 and #33.
 
@@ -454,7 +454,7 @@ Note: Needs Green Sickness, a healer move from skill 1. Similar to #30.
 ## Body
 
 **72. Covering Shot** · Bellstone Cut
-+1.5 / 2.5 / 3.5% damage while your healer is below 70% health
++1.5 / 2.5 / 3.5% damage while your healer is below 85% health
 Best for: Ranger
 Note: Needs a healer. Similar to #34.
 
@@ -474,6 +474,79 @@ Note: Similar to #11 and #26.
 
 Added 2026-12-20 (the designer, lane/hunt-drops, the approved drops redesign): one Trait a seat on the six grounds under Level 40. Each
 held two; these eighteen fill the empty seats. The Mill Cellar drops helmets alone, so its one cell holds five (`GEAR_STEPS.traitRoll.soloCellMax`).
+
+## Ring
+
+**75. First Bloom** · Quickthorn Maze
++1.5 / 2.5 / 3.5% damage vs targets above 75% health
+Best for: Ranger
+Note: Holds on 14 to 19% of a Ranger's hits at home. Similar to #73.
+
+## Necklace
+
+**76. Evergreen** · Quickthorn Maze
++1.5 / 2.5 / 3.5% healing while 2+ party members are below 80% health
+Best for: Healer
+Note: 10 to 29% of heals. Similar to #74.
+
+## Gloves
+
+**77. Deadheading** · Quickthorn Maze
++1.5 / 2.5 / 3.5% damage vs targets below 35% health
+Best for: Melee
+Note: 38 to 40% of hits. Similar to #79.
+
+## Belt
+
+**78. High Hedge** · Quickthorn Maze
+−1.5 / 2.5 / 3.5% damage taken while your target is above 60% health
+Best for: Tank
+Note: 30 to 33% of hits taken.
+
+## Earrings
+
+**79. Hard Frost** · Quickthorn Maze
++1.5 / 2.5 / 3.5% spell damage vs targets below 40% health
+Best for: Mage
+Note: 44% of spells. Similar to #77.
+
+## Necklace
+
+**80. Quench** · Greenfire Smelter
++1.5 / 2.5 / 3.5% spell damage vs chilled targets
+Best for: Mage
+Note: Needs Chill. 13% of spells.
+
+## Cape
+
+**81. Slag Skin** · Greenfire Smelter
+−1.5 / 2.5 / 3.5% damage taken below 75% health
+Best for: Tank
+Note: 34 to 39% of hits taken.
+
+## Ring
+
+**82. Strike Hot** · Greenfire Smelter
++1.5 / 2.5 / 3.5% damage vs targets above 65% health
+Best for: Melee
+Note: 22 to 25% of hits. Similar to #75. The Smelter's Ring always carries it.
+
+## Boots
+
+**83. Rising Heat** · Greenfire Smelter
++1.5 / 2.5 / 3.5% damage while an enemy is casting
+Best for: Ranger
+Note: 7 to 8% of hits: the Crucibles and the Old Furnace cast.
+
+## Gloves
+
+**84. Long Burn** · Greenfire Smelter
++1.5 / 2.5 / 3.5% healing on targets below 65% health
+Best for: Healer
+Note: 20 to 25% of heals.
+
+Added 2026-12-23 (the designer, the second-choice grounds beside the Mosslight Glade and Coppercap Warrens): one Trait a seat on each. The shares are measured at
+home with a party of four on Steady, with and without a Mage. Both grounds are staged.
 
 ## Similar pairs (pick one, or keep both and they won't stack)
 
@@ -504,6 +577,8 @@ Narrowed 2026-11-26 (the designer, lane/designer-reds-1126; 12-targets.md 8.4, m
 Re-homed as Bellstone Cut opened in v0.3.21 (the designer, 2026-12-13; one-hunt-ladder.md section 4): the new iron ground at 24-35 takes 5 Snuffed, 6 Last File and 33 Banded Oath from Muster Barrows, on the weapon, shield and ring it drops (two seats). Muster keeps 1 File Breaker, 26 Long Rite and 27 Captain's Due on three seats.
 
 To be re-homed when Hobb's Fell opens (the designer, 2026-12-14): the new mithril ground at 62-70 takes 32 Early Start from the Slake (the necklace, off Hobb) and 7 Bailey Stand from Krell's Hold (the shield), two seats. The Slake keeps 13 Slack Water and 25 Numbed, Krell's Hold 28 Raised Colors and 34 Lookout's Promise, two seats each.
+
+Eleven lines moved 2026-12-23 (counted over 2,600 test hunts of four, `/mnt/project-files/fires-check/`): healers hold a party above 60% health on every Risk, so a line at 50% held on under 3% of blows. 15 Keeper's Carry 65% (was 50%), 34 Lookout's Promise, 49 Bog Footing and 69 Stand Between 70% (were 50%), 39 Bolting Team 85% (was 50%), 60 Den Watch and 72 Covering Shot 85% (were 70%), 46 Liquor Soak one caster (was two), 33 Banded Oath any hero below 70% (was two below 50%: at the Cut, its home, no line reaches two). With Stand Between at 70%, 53 Hangman's Knot (any hero below 60%) and 8 Barred Door (two below 70%) lost to it on every tank measured, so they moved with it, to 70% and to two below 80%: each of the three is now the best shield for about a third of tanks. No rank's size moved and the 20-step stop stays. Den Watch, Covering Shot and Liquor Soak still hold on under 5% of blows at home, where nothing strikes the healer or casts often; they pay on Hask's Ford, the Slake, Pyre Field and the Ash Gardens. A Keeper of the Tower or the Catacombs is a boss to every item power (`src/data/bosses.js` isBossRow).
 
 Re-homed 2026-12-23, as capes and jewelry began to drop from monsters (the owner; 09-crafting.md 4.21): no open ground was home to a necklace or earrings, so 32 Early Start rolls at the Slake until Hobb's Fell opens and 39 Bolting Team at the Icehouse until the Ox Road opens, where it goes back beside 24 Banked Coals. Each brings its ground a third seat.
 

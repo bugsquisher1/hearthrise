@@ -85,13 +85,13 @@ export function ironBarHtml(ctx, { prepDoor }) {
   const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
-    + popHtml('more', t('widgets.more_fight_settings'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');
+    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');
   const supplies = groupHtml('supplies', wellHtml(['food', 'drink']), 'supplies', t('ironhud.supplies'));
   const equipped = groupHtml('equipped', wellHtml(CHARMS ? ['ammo', 'charm'] : ['ammo']), 'equipped', t('ironhud.equipped'));
   const rows = (side) => groupHtml(side, '<div class="hi-rows"></div>', 'abilities is-' + side);
   return '<section class="hb-bar hi-bar ik-win ik" role="group" aria-label="' + t('widgets.action_bar') + '">' + IK.fire()
     + '<span class="hi-trail" aria-hidden="true"><i class="is-cold"></i><i class="is-hot"></i><i class="is-wave"></i></span>'
-    + '<div class="hb-plaque hi-controls" role="group" aria-label="' + t('widgets.fight_settings') + '"><div class="hi-rail is-l">' + railL + '</div><div class="hi-rail is-r">' + railR + '</div>'
+    + '<div class="hb-plaque hi-controls" role="group" aria-label="' + t('ironhud.combat_settings') + '"><div class="hi-rail is-l">' + railL + '</div><div class="hi-rail is-r">' + railR + '</div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>'
     + '<div class="hi-row">' + supplies + DIVIDER + rows('l')
     + '<div class="hi-core">' + medalHtml() + vital('hp', t('hud.hp')) + vital('mana', t('hud.mana'))

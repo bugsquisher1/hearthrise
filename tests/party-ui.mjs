@@ -543,7 +543,7 @@ async function pureRules(M, base) {
     const party = () => [at(0, X), at(1, X)], alone = () => [at(0, null), at(1, null)];
     const got = [door(party(), run), door(alone(), run), door(alone(), own), door(party(), Object.assign({}, run, { pending: true })),
       await press(party(), run), await press(alone(), run)];
-    const want = ['Hunt Report', 'Hunt Report', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
+    const want = ['Hunt summary', 'Hunt summary', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
     return JSON.stringify(got) === JSON.stringify(want) || 'a run\'s end line reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
@@ -953,6 +953,16 @@ async function pureRules(M, base) {
     /* no server clock yet: the answer's own figure, never a guess */
     const bare = Object.assign({}, cs, { serverNow: () => null });
     if (M.PS.partyMembershipOf(bare).seats[1].seatMs !== 150000) return 'with no server clock the keep reads ' + M.PS.partyMembershipOf(bare).seats[1].seatMs;
+    /* THE READER'S OWN HEROES ARE NEVER AWAY (played 2026-12-23: the first read of a morning is older than the page's first presence stamp, and
+       Enter asked to go without the player's own three): by the seats' account; a friend's seat in the same party still is */
+    const ids = ['22222222-0000-4000-8000-00000000000a', '22222222-0000-4000-8000-00000000000a', '22222222-0000-4000-8000-00000000000b'];
+    const four = party(true);
+    four.members[0].away = true;
+    four.members.push(Object.assign({}, four.members[1], { seat: 2, name: 'Mira' }));
+    const mixed = (people) => ({ read: (k) => (k === 'party' ? four : k === 'party_people' ? people : undefined) });
+    const awayIn = (people) => M.PS.partyMembershipOf(mixed(people)).seats.filter((x) => x.away || x.seatMs !== null).map((x) => x.name).join();
+    if (awayIn(ids.map((user, seat) => ({ seat, slot: 0, user, name: 'x' }))) !== 'Mira') return 'the reader\'s own heroes read away: ' + awayIn(ids.map((user, seat) => ({ seat, slot: 0, user, name: 'x' })));
+    if (awayIn(undefined) !== 'Tavish,Mira') return 'with no accounts named, the away seats are ' + awayIn(undefined);
     /* the re-read: due at once (no answer since 0 for townPollMs), then not again until townPollMs after the ask */
     const POLL = M.CFG.SESSION_CONFIG.townPollMs;
     const settled = () => new Promise((r) => setTimeout(r, 0));
@@ -3279,6 +3289,8 @@ const PURE_MUTANTS = [
   /* UI-RECRUIT (critic 2026-12-13 C1-F27) */
   ['the strip offers recruits before their Level (UI-RECRUIT)', 'src/app/character-strip.js', '    if (o && o.ready) return o.slots.length;', '    if (o) return o.slots.length;'],
   /* PR-AWAY (QA pass 16 A) */
+  ['the reader\'s own heroes read away (PR-AWAY)', 'src/session/party-sections.js', '  ownHere(cs, seats, me);\n', ''],
+  ['a friend\'s away seat reads as here (PR-AWAY)', 'src/session/party-sections.js', 'who.id === mine.id', 'who.id'],
   ['an away seat\'s keep stands frozen (PR-AWAY)', 'src/session/party-sections.js', 'const seatMs = keepLeft(s.away === true', 'const seatMs = ((ms) => ms)(s.away === true'],
   ['a friend\'s two days read in minutes (PR-AWAY)', 'src/shell/widgets/party-panel.js', 'm.seatMs > 3600000 ?', 'false ?'],
   ['an away seat is never read again (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !seatsMove(p)) return false;\n  let a = AWAY.get(cs);', '  if (true) return false;\n  let a = AWAY.get(cs);'],

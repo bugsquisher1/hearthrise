@@ -68,9 +68,11 @@ export function patchStance(det, ctx, o) {
   /* QA pass 6: on the ground being hunted, the pick and the depth are the server's NOW (a Bold death notches the open hunt to Steady,
      the top bar says Steady), never the plan's; the plan shows on the note as "from next hunt" */
   /* ...and a leader home while its own heroes hunt on (newcomer audit 2026-12-11 #3): the party's open hunt is what plays now (`o.out`) */
+  /* ...and a member home while its party hunts here (played 2026-12-23: a friend's party on Bold, and Steady was lit over Rejoin Party): `o.back`, with no Risk
+     lit where only another account's heroes hunt on, since the server does not say theirs */
   const theirs = o.out && o.out.playing && o.out.playing.hunt === o.hunt ? o.out.playing : null;
   const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : theirs;
-  const risk = live ? live.risk : plan;
+  const risk = live ? live.risk : o.back ? null : plan;
   for (const b of box.querySelectorAll('[data-risk]')) {
     attr(b, 'aria-pressed', String(!!risk && risk === b.getAttribute('data-risk')));
     prop(b, 'disabled', !d || o.pending || o.follower);
@@ -138,7 +140,7 @@ export function patchPlan(det, ctx, o) {
      set its state, pressed; what the press does is its tooltip: it plans and starts nothing (Tyler 27-1), and Carry on is the press that goes */
   text(b.querySelector('span'), here ? t('hunts.plan_is') : o.armed ? t('controls.set_anyway') : t('hunts.plan_here'));
   text(b.querySelector('small'), '');
-  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : 'hunts.plan_tip'));
+  attr(b, 'title', t(here ? 'hunts.plan_clear_tip' : uiIron(ctx.doc) ? 'hunts.ir_plan_tip' : 'hunts.plan_tip'));
   prop(b, 'disabled', !co || o.pending);
 }
 
@@ -156,7 +158,7 @@ export function actPlan(ctx, sc, repaint, action, el, enter) {
     const undo = co.planHunt === hunt;
     if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) { repaint(); return true; }
     runIntent(sc, repaint, () => setHeroPlan(ctx.account, cs, undo ? null : hunt), t('heroes.sending'),
-      () => (undo ? t('hunts.plan_undone') : t('hunts.plan_saved', { ground: huntName(hunt) })), cs);
+      () => (undo ? t('hunts.plan_undone') : t(uiIron(ctx.doc) ? 'hunts.ir_plan_saved' : 'hunts.plan_saved', { ground: huntName(hunt) })), cs);
     return true;
   }
   if (action === 'stance') {

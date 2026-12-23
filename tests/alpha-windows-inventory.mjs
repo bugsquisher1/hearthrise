@@ -348,7 +348,7 @@ async function checks(overrides, shots, opts) {
             onFrame: Math.round(win.querySelector('.iv-foot').getBoundingClientRect().bottom - win.querySelector('.iv').parentElement.getBoundingClientRect().bottom),
             bagH: box.clientHeight, winH: win.offsetHeight, form: win.querySelector('.iv').getAttribute('data-form'),
             overBar: !!bar && meet(win.getBoundingClientRect(), bar.getBoundingClientRect()), dispatch: [...win.querySelectorAll('[data-hs-act="dispatch"]')].some((d) => d.getClientRects().length > 0),
-rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...win.querySelectorAll('.iv-item.is-on [data-hs-act="primary"]')].some(shown),
+            why: !!cap && cap.title, rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...win.querySelectorAll('.iv-item.is-on [data-hs-act="primary"]')].some(shown),
             list: !!win.querySelector('.iv-slot') && getComputedStyle(win.querySelector('.iv-slot')).display !== 'none' && shown(win.querySelector('.iv-slot')) };
         });
         const rest = await read();
@@ -360,6 +360,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         if (!rest.slotsSeen) fails.push('AW-141 Slots is hidden or under the doll (P1-3)' + at + ': ' + JSON.stringify(rest));
         if (rest.onFrame > 0) fails.push('AW-141 the gold and the presses lie on the window\'s frame in a hunt (P0-2)' + at + ': ' + JSON.stringify(rest));
         if (rest.overBar) fails.push('AW-141 the Inventory lies over the action bar (P1-1)' + at);
+        if (rest.why !== 'Rares use no Inventory Slots.') fails.push('AW-141 nothing says why All counts more than the slots (H152)' + at + ': ' + JSON.stringify(rest.why));
         if (rest.rares !== 1) fails.push('AW-141 the Rare does not stand in the bag' + at + ': ' + JSON.stringify(rest));
         const press = async (sel) => { const why = await pressBlock(page, sel); if (why) { fails.push('AW-141 could not press ' + sel + ': ' + why + at); return false; } await page.click(sel); await page.waitForTimeout(400); return true; };
         const still = (d, what) => { if (d.winH !== rest.winH || d.form !== rest.form || d.rows !== rest.rows || d.bagH !== rest.bagH || d.lost.length || d.dollH !== rest.dollH) fails.push('AW-141 ' + what + ' moves the bag or the doll (P1-3)' + at + ': ' + JSON.stringify({ rest, d })); };
@@ -1201,6 +1202,7 @@ const MUTANTS = [
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';", "  const want = 'full';"],
   /* the bag's view holds one height since the approved window, so the list's own height no longer sizes it: its place over the bag does (P1-3) */
   ['AW-141 a slot\'s list takes its room from the bag (P1-3)', 'src/styles/iron-inventory.css', '.iv-view > .iv-over { grid-row: 1 / 3; }', '.iv-view > .iv-over { grid-row: 3; }'],
+  ['AW-141 the slots leave their Rares unsaid (H152)', 'src/shell/windows/inventory/iron.js', "rares ? t('bag.iv_rares_no_slot') : null", 'null'],
   ['AW-141 the bag leaves its Rares out', 'src/shell/windows/inventory/item-facts.js', "on = st.group === 'all' || st.group === 'gear';", 'on = false;'],
   ['AW-141 the keys are lost with the press that closed a list', 'src/shell/windows/inventory/iron.js', "if (held && (!root.contains(at)", "if (false && (!root.contains(at)"],
   ['AW-141 a list\'s X shuts Item Details too', 'src/shell/windows/inventory/item-acts.js', "if (sc.slot && el.matches('.is-close')) return false;", ''],

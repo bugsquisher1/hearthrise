@@ -84,6 +84,7 @@
 //   OPEN-ORDER the social side starts after a hero's 'opened' is told (its own poll stamps that hero; no stamp-on-open poll after it)
 //   START-YARD a party's Start sends a seat training after its job home first, then starts; a training seat is not out hunting
 //   START-ENV a party's Start answers with the own heroes it moved (`envelopes`): taken, ONE round trip, nothing read after
+//   START-YARD a party's Start sends a seat training after its job home first, then starts; a training seat is not out hunting
 //   VIEW-2 switching the viewed character asks the newly viewed one ONE settle and nothing else: statuses,
 //          topics, listeners and every other character's calls are exactly as before
 //   VIEW-3 only the viewed character streams live (CLAUDE.md §6): in a four-hero party hunt the viewed one asks
@@ -3781,6 +3782,9 @@ const MUTANTS = [
     "  if (cs._seededV !== null && msg && Number.isSafeInteger(msg.frame) && msg.frame <= cs._seededV) { cs.lastVerdict = 'before_seed'; return true; }\n", ''],
   ['OPEN-ORDER the social side starts before the hero\'s opened is told (its stamp-on-open polls again)', 'src/session/account-session.js',
     "    this._emit('opened', slot);\n    if (this.social) this.social.start();\n", "    if (this.social) this.social.start();\n    this._emit('opened', slot);\n"],
+  ['START-YARD a Start that cannot go ends the training', 'src/session/party-intents.js', "if (b.error !== 'not_ready' || held.length) return", "if (b.error !== 'not_ready') return"],
+  ['START-YARD the Start leaves a training seat in the yard', 'src/session/party-intents.js', "const home = await leaveTraining(peers.concat(planned));", "const home = { ok: true };"],
+  ['START-YARD a training seat counts as out hunting', 'src/session/party-home.js', "const own = mine.filter((o) => out(o) && !trainingOf(huntOf(o).huntId));", "const own = mine.filter(out);"],
   ['START-ENV a Start\'s envelopes are not taken (every hero read again)', 'src/session/party-intents.js',
     'takeWhole(o, envs[o.slot]) ? true : o.load()', 'false ? true : o.load()'],
   ['AWAY-TAB a page back reads each hero itself (an hr_load and a rebase each)', 'src/session/page-away.js',

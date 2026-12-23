@@ -93,12 +93,12 @@ export function joinsOf(inv, cs, others) {
   return [cs, ...bringOrder(cs, others).slice(0, 3)].filter((o) => inv.can.includes(o.slot)).slice(0, inv.share);
 }
 
-const END_WORDS = Object.freeze({ left: 'crew.st_left', died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
-/* a seat's state: its words, and 'live' in a hunt, 'warn' for one that ended badly */
+const END_WORDS = Object.freeze({ died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
+/* a seat's state (one that left by its own press is simply in town, whether it left the hunt or joined the party since): its words, and 'live' in a hunt, 'warn' for one that ended badly */
 function stateOf(m, offline) {
   if (m.ended) {
     const climb = m.ended.why === 'died' ? runFallWords(m.ended.hunt) : null;
-    return { words: climb ? climb.seat : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
+    return { words: climb ? climb.seat : m.ended.why === 'left' ? t('crew.st_town', { town: TOWN_NAME }) : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
   }
   if (offline) return { words: t(m.away ? 'crew.st_away' : 'crew.st_offline'), tone: '' };
   if (!m.hunting) return { words: t('crew.st_town', { town: TOWN_NAME }), tone: '' };
@@ -408,7 +408,7 @@ export function actIron(ctx, root, sc, action, ev, el, repaint, invite) {
   }
   if (action === 'so-home') {
     const who = andWords(OUT(ctx, cs).map((o) => nameOf(o) || ''));
-    ask(sc, 'home', t('crew.home_ask', { who, town: TOWN_NAME }), t('crew.home_go'), () => runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('widgets.leaving'), () => t('crew.home_done', { who, town: TOWN_NAME }), cs));
+    ask(sc, 'home', t('crew.home_ask', { who, town: TOWN_NAME }), t('crew.leave_hunt'), () => runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('widgets.leaving'), () => t('crew.home_done', { who, town: TOWN_NAME }), cs));
     repaint();
     return true;
   }

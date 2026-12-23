@@ -36,6 +36,7 @@ import { returnOf, awayLinesOf } from '../return-report.js';
 import { awayNowOf } from '../away-recap.js';
 import { heroesOf } from '../away-party.js';
 import { leadPlays } from '../go-ask.js';
+import { runsOn } from '../party-end-lines.js';
 import { trainFigures } from './report-ends.js';
 import { kindOf } from './report-kind.js';
 import '../../data/text/late/early.js';
@@ -65,7 +66,7 @@ export function dressReport(root, ctx) {
   const deaths = sec('rp-deaths', t('sheet.deaths'));
   deaths.append(make('<ul class="rp-falls"></ul>'), make('<div class="rp-rows rp-after"></div>'));
   const loot = sec('rp-loot', t('summary.rp_loot'), '<b class="rp-tot"></b>');
-  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
+  loot.append(make('<ul class="rp-shelf"></ul>'), make('<div class="rp-act"><span><b></b><small></small><small class="rp-held"></small></span><span class="rp-does">' + cacheOpenHtml() + '<button type="button" class="hh-tool" data-hs-act="rare-don" hidden>' + t('controls.equip') + '</button><button type="button" class="hh-tool" data-hs-act="rare-stow">' + t('controls.deposit') + '</button></span></div>'));
   const net = sec('rp-net', t('summary.ir_fig_gold'), '<b class="rp-tot"></b>');
   net.append(make('<div class="rp-rows"></div>'));
   const facts = sec('rp-facts', t('early.nx_stats'));
@@ -109,13 +110,14 @@ const sumOf = (list, read) => { const v = list.map(read); return v.length && v.e
 /** The hunt's loot over its cards, one row an item: `order` the card's own (best first), then what only a mate's card has.
     `told`: a running hunt's own counts (./report-live.js), which replace the cards'. */
 export function lootKept(cards, order = [], told = null) {
+  /** @type {Map<string, {it: string, n: number, use: string[], slots: any[], to?: any}>} */
   const byItem = new Map(order.map((l) => [l.it, { it: l.it, n: 0, use: [], slots: [] }]));
   for (const [slot, card] of cards) for (const [it, n] of card.loot || []) {
     const row = byItem.get(it) || { it, n: 0, use: [], slots: [] };
     row.n += n; row.slots.push(slot); byItem.set(it, row);
   }
   for (const l of told || []) { const row = byItem.get(l.item) || { it: l.item, n: 0, use: [], slots: [] }; row.n = l.count; byItem.set(l.item, row); }
-  for (const l of order) { const row = byItem.get(l.it), w = l.what || (l.by ? '' : l.use); if (w && !row.use.includes(w)) row.use.push(w); }
+  for (const l of order) { const row = byItem.get(l.it), w = l.what || (l.by ? '' : l.use); if (w && !row.use.includes(w)) row.use.push(w); if (row && l.to) row.to = l.to; }
   return [...byItem.values()].filter((r) => r.n > 0);
 }
 
@@ -138,10 +140,13 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
    else the cards; the Levels gained are always the cards'. */
 export function figures(cards, lost, list = cards) {
   const ms = Math.max(...list.map((c) => (fin(c.ms) ? c.ms : 0))), kills = Math.max(...list.map((c) => c.kills || 0));
-  const sum = (read) => sumOf(list, read), many = cards.length > 1, rated = list.every((c) => fin(c.xpH) && c.xpH > 0);
+  const sum = (read) => sumOf(list, read), many = cards.length > 1, has = (c) => fin(c.xpH) && c.xpH > 0, rated = list.some(has);
+  /* the hourly figures stand once a hero is rated. One whose own part was too short for a rate (it rejoined just before the end) adds what that part came to, over the hunt's length
+     (review 2026-12-23 H176: 34m and 12,749 XP with no XP/h at all) */
+  const hourly = (h, part) => (rated ? sum((c) => (has(c) ? h(c) : fin(part(c)) ? Math.round(part(c) * 3600000 / ms) : null)) : null);
   const ups = sumOf(cards, (c) => (Number.isInteger(c.lvFrom) && Number.isInteger(c.lvTo) ? c.lvTo - c.lvFrom : null));
   /* the rate is of the number over it, a death's loss taken off both (review 2026-12-23 H160: "Net XP Gained −730,069" over "406,673 XP/h") */
-  const xp = sum((c) => c.xp), gained = rated ? sum((c) => c.xpH) : null, xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = rated ? sum((c) => c.balanceH) : null;
+  const xp = sum((c) => c.xp), gained = hourly((c) => c.xpH, (c) => c.xp), xpH = gained && lost > 0 ? Math.round(gained * (xp - lost) / xp) : gained, net = sum(netOf), netH = hourly((c) => c.balanceH, netOf);
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
@@ -163,9 +168,12 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   const list = cur ? [...cards.values()] : [], lost = heroes.reduce((n, o) => n + (list.includes(cards.get(o.slot)) ? deathsOf(o, cards.get(o.slot)).reduce((m, x) => m + (x.xp || 0), 0) : 0), 0), told = toldOf(ctx, cur, cards), sums = cur ? figures(list, lost, told.list) : null;
   /* a return this report tells (../return-report.js): Welcome Back and how long the player was away over the ground */
   const ret = newest ? returnOf(ctx) : null;
+  /* a run another hero of the party still fights on (awkward moments B11: "Descent Complete" and Descend Again over a hero in the Catacombs) */
+  const goesOn = newest && !!end && end.kind !== 'train' && !cur.live && runsOn(cs);
+  cls(root, 'is-run-on', goesOn);
   prop(q('.rp-head'), 'hidden', !cur && root.classList.contains('is-bare'));
   prop(q('.rp-kick'), 'hidden', !cur);
-  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
+  text(q('.rp-kick'), !cur ? '' : ret ? (ret.ms > 0 ? t('early.wb_kick', { time: shortTime(ret.ms) }) : t('early.wb_plain')) : t(cur.live ? ON[kindOf(cur)] || 'summary.live_row' : goesOn ? 'early.re_out' : end ? DONE[end.kind] : first ? 'early.nx_first' : 'summary.rp_done'));
   cls(q('.rp-kick'), 'is-live', !!cur && (!!cur.live || !!ret));
   const deep = depthSaid(depthOf(cur, cards), !!cur && !!cur.live);
   /* a reason longer than the line takes its own, so nothing divides it from the Depth */
@@ -223,6 +231,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   /* ── Loot Kept ── */
   const kept = cur ? lootKept(cards, loot, told.loot) : [], sec2 = left.querySelector('.rp-loot'), here = newest && !!cur;
   const holds = (r) => r.slots.map((s) => heroes.find((o) => o.slot === s)).filter((o) => o && (bagOf(o) || []).some((b) => b.id === r.it));
+  const holderOf = (r) => { const l = here && r.to ? holds(r).map((o) => nameOf(o) || '') : []; return l.length && !l.includes(r.to) ? t('summary.rp_held', { name: l.join(', ') }) : ''; };
   /* a cache opened is one fewer (H84); an older hunt's with none left keeps the count it found */
   const count = (r) => (cur.live ? r.n : cachesLeft(r, holds(r)) || (here ? 0 : r.n));
   prop(sec2, 'hidden', !kept.length);
@@ -235,7 +244,7 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
       if (!r.it) return;
       const b = li.firstElementChild, on = r.it === st.loot, gone = here && !cur.live && !holds(r).length, n = count(r);
       cls(b, 'is-sel', on); cls(b, 'is-dep', gone); attr(b, 'aria-pressed', on ? 'true' : 'false'); attr(b, 'aria-label', itemName(r.it));
-      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, gone ? t('summary.rp_gone') : ''].filter(Boolean).join('\n'));
+      attr(b, 'title', [itemName(r.it) + (n > 1 ? ' ×' + whole(n) : ''), ...r.use, holderOf(r), gone ? t('summary.rp_gone') : ''].filter(Boolean).join('\n'));
       text(b.querySelector('.ik-q'), n > 1 ? whole(n) : '');
     } });
   text(sec2.querySelector('.rp-tot'), sums && sums.loot > 0 ? gold(sums.loot) : ''); cls(sec2, 'is-cached', kept.some((r) => !!cacheGroundOf(r.it))); cls(sec2, 'is-long', kept.some((r) => itemName(r.it).length > NAME_CHARS || (r.use[0] || '').length > USE_CHARS));
@@ -248,6 +257,9 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
   st.wear = on;
   text(act.querySelector('small'), !pick ? '' : box || (cur.live ? t('summary.rp_in_town') : on ? t('summary.for_upgrade', { name: nameOf(on.hero) }) : worn ? [t('summary.rr_worn'), heroes.length > 1 ? nameOf(worn) : ''].filter(Boolean).join(' · ') : here && !mine.length ? t('summary.rp_gone') : pick.use[0] || (here ? itemSays(heroes, pick.it) : '')));
   attr(act.querySelector('small'), 'title', pick && pick.use.join('\n') || null);
+  /* a piece for one hero in another's bag: Equip needs it in that hero's own, so the line says who has it (hunting review H135: "Upgrade for Jory" over a lone Deposit) */
+  text(act.querySelector('.rp-held'), pick && !box && !on && !cur.live ? holderOf(pick) : '');
+  cls(sec2, 'is-held', !cur || cur.live ? false : kept.some((r) => !!holderOf(r)));
   prop(act.querySelector('[data-hs-act="rare-don"]'), 'hidden', !on); prop(act.querySelector('[data-hs-act="rare-don"]'), 'disabled', st.pending || sc.pending);
   prop(stow, 'hidden', !here || !!on || (!mine.length && !cur.live)); prop(stow, 'disabled', st.pending || sc.pending || !!(cur && cur.live));
   st.stow = mine;

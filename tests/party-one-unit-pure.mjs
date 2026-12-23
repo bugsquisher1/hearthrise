@@ -26,6 +26,7 @@
 //   PU-7  THE SAME PARTY HUNT: a hero who fell early or joined late has its card in it, the hunt before or after on the same ground has not.
 //   PU-8  A HERO WHO FELL AND WENT BACK IN is one hero on the report: both its cards summed, its Level from the first to the last, its death and what it
 //         found there kept, whoever is on screen and whether the hunt is over or still on; a mate who fell before it came back is in it too
+//         Hunt History has one row for it, with the kills its report counts
 //   PU-9  THE PARTY OF THAT HUNT, not today's: a hero in no party now is on the older hunt's report; one sent to the same ground alone is not.
 //   PU-6  THE LAST STAND: a hero down in the Tower hands the screen to an own hero still climbing, and the last one down hands it back, the first
 //         hero's summary open; never with a window open, for an old end, or after a press on another hero's tab
@@ -164,11 +165,14 @@ async function pure(base) {
     const climbs = [climb(true, true), climb(true, false), climb(false, true)].join(' | ');
     if (climbs !== '1: | 1:Party ended: knocked out | 1:Party ended: knocked out') fails.push('PU-3 a hero knocked out of a climb that goes on: ' + climbs);
     /* the party's own Leave under ?ui=iron: each hero leaves at its own swing, and the open report says them all (hunting review 2026-12-23) */
-    const leave = (slot, why, s) => partyHero(slot, [0, 1, 2, 3], [], { hunt: { ...ended(slot, why), session: { end_reason: why, ended_at: new Date(Date.parse(NOW) + s * 1000).toISOString() } } });
-    const told = (iron, rest, why = 'left') => { const on = leave(0, why, 0); return rest.map((cs) => M.PEL.onCard(cs, { viewed: 0, character: () => on }, iron)).join(); };
+    const leave = (slot, why, s, on = {}) => partyHero(slot, [0, 1, 2, 3], [], { hunt: { ...ended(slot, why), ...on, session: { end_reason: why, ended_at: new Date(Date.parse(NOW) + s * 1000).toISOString() } } });
+    const told = (iron, rest, why = 'left', at = {}) => { const on = leave(0, why, 0, at); return rest.map((cs) => M.PEL.onCard(cs, { viewed: 0, character: () => on }, iron)).join(); };
     const left = [leave(1, 'left', 4), leave(2, 'left', -9), leave(3, 'left', 300)], out = [leave(1, 'stamina', 4)];
     const says = [told(true, left), told(false, left), told(true, out), told(true, out, 'stamina')];
     if (JSON.stringify(says) !== JSON.stringify(['same,same,', ',,', '', ''])) fails.push('PU-3 a Leave of the whole party is told by its report ' + JSON.stringify(says) + ', want the two that left with it alone');
+    /* a climb's knock-outs come a hero at a time and its report counts them all: no line beside it, however far apart (played 2026-12-23). A ground's own deaths keep theirs */
+    const run = { hunt_id: 'the_burning_tower' }, falls = [[true, run], [false, run], [true, {}]].map(([iron, at]) => told(iron, [leave(1, 'died', 300, at), leave(2, 'left', 300, at)], 'died', at));
+    if (JSON.stringify(falls) !== JSON.stringify(['same,', ',', ','])) fails.push('PU-3 a climb\'s knock-outs beside its own report ' + JSON.stringify(falls) + ', want the one that fell told by it');
   }
 
   { // PU-4 the party's summary rows
@@ -213,6 +217,9 @@ async function pure(base) {
     /* still on: Ferrin back in since minute 6, no end yet */
     const live = c(1, 3, 6, 20, { at: null, live: true, since: T0 + 6 * M1, xp: 0, lvFrom: 4, lvTo: 4 }), on = M.RC.joinCards(live, [live, cards[1][1]]);
     if (!on.live || on.since !== live.since || on.id !== live.id || on.xp !== 50 || M.RC.idsOf(on).join() !== [sid(1, 2), sid(1, 3)].join()) fails.push('PU-8 a hunt still on joins to ' + JSON.stringify([on.live, on.since, on.id, on.xp, M.RC.idsOf(on)]));
+    /* Hunt History (H162): one row a hunt, with the kills its report opens on, whichever hunt is on show. Ferrin's own last part is 28 kills, the hunt's 40 */
+    const past = (cur) => M.RC.historyOf({ character: heroes[1], peers: () => heroes }, cards[1], cur).map((x) => x.id.slice(12, 13) + ':' + x.kills).join(), was = [past(cards[1][0]), past(cards[1][2]), past(null)].join(' | ');
+    if (was !== '1:40 | 3:40 | 3:40,1:40' || cards[1][0].kills !== 28) fails.push('PU-8 Hunt History lists ' + was + ' (hunt:kills), want one row a hunt, 1:40 | 3:40 | 3:40,1:40');
   }
 
   { // PU-9 the party of THAT hunt (town review 2026-12-23: with Jory out for training, an older hunt's report lost that hero and a third of its damage)
@@ -256,8 +263,10 @@ async function pure(base) {
     const hunt = (n, over) => ({ session_id: sid(n), hunt_id: TOWER, ended: over, session: { end_reason: over ? 'death' : null, ended_at: over ? NOW : null } });
     const make = (n, over, at = T0) => Object.assign(partyHero(n, all, [], { tower: tower(over ? null : { session: sid(n), start: 1, top: 33, floor: 34 }), hunt: hunt(n, over) }),
       { serverNow: () => T0 + 2000, record: { residue: { huntSummaries: over ? [{ id: sid(n), hunt: TOWER, at, ms: 600000, lvFrom: 13, lvTo: 13, xp: 1, gold: 0, loot: [], supplies: [], deaths: [] }] : [] } } });
-    const world = (heroes, at, account, open = ['chat']) => {
+    const world = (heroes, at, account, open = ['chat'], fought = true) => {
       const did = [], ctx = { character: heroes[at], account, peers: () => heroes, goTo: (s, w) => did.push('to ' + s + ':' + w) };
+      if (fought) M.LS.standOver(Object.assign(ctx, { character: make(at, false) }));   // its fight was on screen
+      ctx.character = heroes[at];
       return { ctx, did, end: (iron = false) => { M.LS.openEnd(ctx, { isOpen: (id) => open.includes(id), openIds: () => open, open: (id) => did.push('open ' + id) }, iron); return did.join(); } };
     };
     const acct = {}, up = [make(0, true), make(1, true), make(2, true), make(3, false)], down = [...up.slice(0, 3), make(3, true)];
@@ -273,6 +282,9 @@ async function pure(base) {
        comes up for every other end, for every other window and on the page of today (awkward moments 2026-12-23) */
     const picks = [world(gone, 0, {}, ['chat', 'hunts']).end(true), world(gone, 0, {}, ['chat', 'hunts']).end(), world(gone, 0, {}, ['chat', 'shop']).end(true), world(down, 0, {}, ['hunts']).end(true)].join(' / ');
     if (picks !== ' / open hunt-summary / open hunt-summary / open hunt-summary') fails.push('PU-6 a hero that left with Hunts open did ' + picks);
+    /* it fell while another hero was on screen, and the player presses it: it stays, with its report (played 2026-12-23: back in the climb after a second) */
+    const pressed = world(up, 0, {}, ['chat'], false).end();
+    if (pressed !== 'open hunt-summary') fails.push('PU-6 a press on a hero already down did ' + pressed);
     const left = {}; world(up, 0, left).end();
     const other = world(down, 1, left);
     if (M.LS.standOver(other.ctx) || other.end() !== 'open hunt-summary') fails.push('PU-6 a hero the player went to is taken away');
@@ -289,6 +301,7 @@ const MUTANTS = [
   ['a climb that goes on reads as ended', 'src/shell/alerts.js', 'log: log || runsOn(cs, home)', 'log'],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],
+  ['a press on a hero already down jumps back to the climb', 'src/shell/last-stand.js', '(watch || FOUGHT.has(ctx)) && ', ''],
   ['a Leave jumps to another hero', 'src/shell/last-stand.js', 'if (leftOf(cs, cur.id)) return null;', ''],
   ['the report closes the Hunts window the next ground is picked in', 'src/shell/last-stand.js', "if (iron && wm.isOpen('hunts') && leftOf(cs)) return;", ''],
   ['a lost fight says nothing while Hunts is open', 'src/shell/last-stand.js', "wm.isOpen('hunts') && leftOf(cs)", "wm.isOpen('hunts')"],
@@ -306,9 +319,11 @@ const MUTANTS = [
   ['a hero at its job is pulled into the formation', 'src/world/party-follow.js', 'if (u.ref && u.ref.work) return true;', ''],
   ['a party\'s ends stand one line a hero', 'src/shell/widgets/alerts.js', '    if (a.fold) {\n      const row', '    if (false) {\n      const row'],
   ['the party\'s line says the hero\'s words', 'src/shell/widgets/alerts.js', 'text: a.foldText || a.text, keys', 'text: a.text, keys'],
-  ['a whole party\'s Leave stands beside its own report', 'src/shell/party-end-lines.js', '|| left ?', '?'],
+  ['a whole party\'s Leave stands beside its own report', 'src/shell/party-end-lines.js', '|| left || fell ?', '|| fell ?'],
   ['any two ends a moment apart are one Leave', 'src/shell/party-end-lines.js', "const left = iron && k.endReason === 'left' && (h.endReason === 'left' || h.endBy === nameOf(v)) &&", 'const left = iron &&'],
   ['a Leave from before is told by this report', 'src/shell/party-end-lines.js', 'const LEFT_MS = 60000;', 'const LEFT_MS = 600000;'],
+  ['a climb\'s knock-outs stand beside its report', 'src/shell/party-end-lines.js', 'left || fell ?', 'left ?'],
+  ['any ground\'s deaths are told by one report', 'src/shell/party-end-lines.js', 'iron && !!runRulesOf(h.huntId) && k.endReason', 'iron && k.endReason'],
   ['the older screens lose the party\'s line', 'src/shell/party-end-lines.js', 'const left = iron && ', 'const left = '],
   ['a solo hero folds as a party', 'src/shell/party-end-lines.js', '  if (!p || !h || !h.ended) return null;\n  const sent', "  if (!h || !h.ended) return null;\n  if (!p) return { fold: 'partyend:solo:' + h.huntId, foldText: t('summary.party_ended', { why: 'out' }), main: true };\n  const sent"],
   ['the party line\'s press opens the first hero, not the one on screen', 'src/shell/widgets/alerts.js', 'const at = a.fold && ctx.character', 'const at = false && ctx.character'],
@@ -318,6 +333,8 @@ const MUTANTS = [
   ['the hunt before on the same ground is this one (H56)', 'src/shell/party-result.js', 'return both > 0 && both * 2 >= Math.min(a.end - a.start, b.end - b.start);', 'return both > 0;'],
   ['a hero who fell is out of a hunt still on (H56)', 'src/shell/party-result.js', 'const end = c.live ? Infinity : c.at', 'const end = c.at'],
   ['the death is lost once the hero is back (H56)', 'src/shell/windows/report-cards.js', 'Object.assign({}, main, { parts })', 'Object.assign({}, main)'],
+  ['Hunt History lists the part a hero fell in again (H162)', 'src/shell/windows/report-cards.js', 'if (s !== cur && !told.has(s.id))', 'if (s !== cur)'],
+  ['Hunt History counts a hero\'s last part alone (H162)', 'src/shell/windows/report-cards.js', 'Math.max(...read(s).map((c) => c.kills || 0))', '(read(s), s.kills)'],
   ['only the last card is told (H56)', 'src/shell/windows/report-cards.js', '  if (list.length < 2) return main;', '  if (list.length < 9) return main;'],
   ['a mate who fell before the hero came back is left out (H56)', 'src/shell/windows/report-cards.js', 'grew = next.length > 0;', 'grew = false;'],
   ['a hero who lost a Level reads its Level now (H56)', 'src/shell/windows/report-cards.js', 'lvFrom: began ? began.lvFrom : null', 'lvFrom: main.lvFrom'],

@@ -57,7 +57,7 @@ import { groundTraits } from '../../render/source-names.js';
 import { detailHtml, footHtml, patchGround, goHtml, patchGo, heroOf } from './hunt-detail.js';
 import { setupsOf, beforeLines, dryWords, freeHeroes, FOOD_WEAK_ID, partiedHeroes, openOthers } from '../hunt-go.js';
 import { splitHere, splitWhy, pressSplit } from '../own-party.js';
-import { assignToBar } from '../bar-assign.js';
+import { assignToBar, addWeaponMoves } from '../bar-assign.js';
 import { tallyOf, heldOn, tallyLine } from '../../session/tally-sections.js';
 import { callHtml, patchCall, actCall, callRefusal, hallHtml, patchHall, actHall, hallRefusal, worldBossHtml, patchWorldBoss, actWorldBoss } from './boss-door.js';
 import { callFromGround } from '../../data/boss-calls.js';
@@ -250,6 +250,9 @@ renderHunts.patch = function patchHunts(body, shown) {
      hero is hunting after an Enter pressed here, the window closes and the hunt is in view. Opening it again while
      hunting keeps it open (it says where the hero is). */
   /* ...AND THE WINDOW WHOSE LINK OPENED IT (QA audit 2026-11-18 N12: the Tally stayed over the hunt after Enter from its link): its work is done once the hunt runs. */
+  /* ?ui=iron: it stays, as the press left it, until the answer is in and the World shows the ground (../../world/scene-turn.js): the town never stands bare in between */
+  if (iron && now && !sc.nowShown && !sc.opened && (sc.pending || ctx.doc.querySelector('#panel-world[data-coming]'))) return;
+  sc.nowShown = !!now;   // the page has said this hunt is on: its presses in it paint at once
   if (sc.closeOnHunt && now) {
     sc.closeOnHunt = false;
     const by = typeof ctx.wm.backTo === 'function' ? ctx.wm.backTo('hunts') : null;
@@ -358,7 +361,9 @@ function patchPage(det, ctx, sc, v) {
   /* THE LEADER'S PARTY OUT (newcomer audit 2026-12-11 #3): another ground, or a Risk its hunt does not play, is one press (party-move.js) */
   const out = party && !follower ? partyOutOf(ctx.account, cs) : null, move = moveOf({ party, follower, out, hunt: r.hunt, risk });
   const stakes = stakesOf(goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt), cs);
-  if (page) page.ironFacts(det, ctx, { r, level, party, risk, cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes });
+  /* a member home while its party hunts here: that hunt's Risk is an own hero's still in it, and unsaid where only another account's heroes hunt on */
+  const theirs = follower && rejoin === r.hunt, home = theirs ? partyOutOf(ctx.account, cs) : out;
+  if (page) page.ironFacts(det, ctx, { r, level, party, risk, unsaid: theirs && !(home && home.playing), cut: blessed ? blessed.permille : 0, levelXp: levelXpOf(cs), stakes });
   /* under ?ui=iron the danger is a box of its own and the share a row (hunt-facts.js) */
   text(det.querySelector('.hw-hunt-warn'), [page ? '' : rangeWords(r, level, blessed ? blessed.permille : 0, risk, levelXpOf(cs), stakes), page ? '' : underWords(r, under, risk), page ? '' : shareWords(r, party, level), boldFloorWords(r, risk, party, level, !!page)].filter(Boolean).join('\n'));
   /* a safe stance far under the floor is said beside the stance picker it is about (play gate 0e9ad42 F4) */
@@ -366,7 +371,7 @@ function patchPage(det, ctx, sc, v) {
   const carried = now ? huntBagOf(cs) : null;
   text(det.querySelector('.hw-hunt-pack'), now && now.huntId === r.hunt && carried && !page ? carriedWords(carried) : '');
   /* GO AS, BEFORE YOU GO, WITH A PARTY: the server's setups, bar, stamina and gold, and this account's open heroes. */
-  const setups = setupsOf(cs);
+  const setups = page ? page.asLoadouts(setupsOf(cs)) : setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
   const going = goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt);
@@ -393,7 +398,7 @@ function patchPage(det, ctx, sc, v) {
   patchPlan(det, ctx, { hunt: r.hunt, pending: sc.pending, armed: !!plan && askStands(sc, plan.key) });
   /* THE RISK on a ground of the Danger scale, and the depth this hero last held there (company-pane.js). */
   /* ...with what a death takes on Bold, beside the pick (under the entry the warning above has said it) */
-  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, out, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
+  patchStance(det, ctx, { hunt: r.hunt, follower, pending: sc.pending && !sc.saving, out: home, back: theirs, die: boldDieWords(r, risk, level, blessed ? blessed.permille : 0, levelXpOf(cs), stakes) });
   const working = !!partyJobBlock(cs, ctx.peers());
   patchCall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working });
   patchHall(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || working, other: !!other });
@@ -490,10 +495,10 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     return true;
   }
   /* PUT ON THE BAR (fast-forward round 3, pass G): an own food or drink the bag carries and no slot names, ONE bar intent (bar-assign.js
-     assignToBar: ahead of the store's slot), so the hunt eats it before it buys */
+     assignToBar: ahead of the store's slot), so the hunt eats it before it buys; with no item, the worn weapon's abilities (addWeaponMoves) */
   if (action === 'before-bar') {
     const item = el.getAttribute('data-item'), to = heroOf(ctx, cs, el);
-    runIntent(sc, repaint, () => assignToBar(to, item), t('prep.putting_on_bar'), () => '', to);
+    runIntent(sc, repaint, () => (item ? assignToBar(to, item) : addWeaponMoves(to)), t(item ? 'prep.putting_on_bar' : 'prep.saving'), () => '', to);
     return true;
   }
   if (action === 'bring-all') {

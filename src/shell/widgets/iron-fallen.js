@@ -29,9 +29,11 @@ import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { rejoinAsk, rejoinAndSay, outOf } from '../fallen.js';
 import { asksFirst, askStands, holdAsks } from '../armed-ask.js';
 import { fullBagsOf, leadPlays } from '../go-ask.js';
-import { dieWords } from '../hunt-list.js';
+import { dieWords, huntRows } from '../hunt-list.js';
 import { refusalWords, runIntent } from '../intent-words.js';
-import { FACE, ownHeroOf, paintBust } from './iron-party.js';
+import { FACE, ownHeroOf, paintBust, sizeName } from './iron-party.js';
+
+const BESIDE = 11;   // letters of a name that leave room for the word beside it, in all three languages
 
 /** What a slain hero's card says, its own hero's here and a party seat's (party-panel.js). */
 export const slainWord = () => t('ironhud.slain');
@@ -63,7 +65,9 @@ export function patchFallenCards(ul, list, v) {
     const lv = levelOf(x.cs), face = li.querySelector('.hp-portrait'), shown = x.cs === v.ctx.character;
     paintBust(v.ctx.doc, face.firstElementChild, heroSprite(x.cs), heroDye(x.cs));
     text(li.querySelector('.hp-lv'), lv ? String(lv.level) : '');
-    text(li.querySelector('.hp-name'), x.name);
+    const name = li.querySelector('.hp-name');
+    text(name, x.name); sizeName(name, x.name);
+    cls(li, 'is-two', x.name.length > BESIDE);   // the word stands on the place's line, the name has its own (iron-hud.css; review A8: "Aldric Va…", and no Slain at all)
     /* one that went off to hunt or train by itself is there now, no longer the slain one */
     const h = huntOf(x.cs);
     text(li.querySelector('.hp-state'), h && !h.ended ? '' : slainWord());
@@ -97,9 +101,13 @@ const PLATE_ASK = 'plate-back';
 const SAID = new WeakMap();   // the plate -> the line it wrote, so a leave's own line is never wiped
 export const wayBackHtml = () => '<button type="button" class="hh-tool is-link" data-hs-act="way-back" hidden></button>';
 
+/* The Burning Tower and the Catacombs take nobody back in (the server answers tower_only): the plate keeps its name and its Report there, and offers no
+   press that does nothing (played 2026-12-23). A listed ground's own Enter is the way back in, as hunts.js rejoinOff reads. */
+const takesBack = (hunt) => huntRows().some((r) => r.hunt === hunt);
+
 export function patchWayBack(el, ctx) {
   const cs = ctx.character, way = outOf(ctx.account, cs), b = el.querySelector('[data-hs-act="way-back"]'), sc = PLATE.get(el);
-  prop(b, 'hidden', !way);
+  prop(b, 'hidden', !way || !takesBack(way.hunt));
   /* what the press asked or heard, else why it is off: a full party has no seat to come back to */
   const line = !way ? '' : (sc && sc.msg) || (way.full ? refusalWords('party_full') : '');
   if (line !== (SAID.get(el) || '')) { text(el.querySelector('.hh-intent-msg'), line); SAID.set(el, line); }

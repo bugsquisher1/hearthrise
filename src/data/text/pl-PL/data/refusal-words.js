@@ -416,7 +416,7 @@ export const REFUSAL_WORDS = {
   'Keys per open: # to #': 'Klucze na otwarcie: od # do #',
   'Stokes: # to #': 'Podsycenia: od # do #',
   'Weekly limit reached': 'Tygodniowy limit osiągnięty',
-  'Not enough Cinders for this boost. No key was used.': 'Za mało Żaru na tę premię. Żaden klucz nie został zużyty.',
+  'Not enough Cinders for this boost. No key was used.': 'Masz za mało Żaru na to wzmocnienie. Klucz nie został zużyty.',
   'Four heroes are already playing on this account. Stop one first.': 'Na tym koncie gra już czterech bohaterów. Najpierw zatrzymaj jednego.',
   'Unknown hunt': 'Nieznane polowanie',
   'That setup is gone. Pick another.': 'Tego zestawu już nie ma. Wybierz inny.',

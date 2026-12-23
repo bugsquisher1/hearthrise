@@ -85,6 +85,17 @@ function seatOf(s, hunt, at, now) {
   };
 }
 
+/* THE READER'S OWN HEROES ARE NEVER AWAY (played 2026-12-23: for the first 20 seconds of a morning Enter asked "Tilda, Corin and Ysolde are
+   away. Go without them" of the player who runs all four). The server's `away` is the account's last presence stamp, and the first read after a
+   night is older than this page's first one; its Start always takes them (1127-party-start-leaves-away.sql). Own by `party_people`'s account. */
+function ownHere(cs, seats, me) {
+  const people = partyPeopleOf(cs), mine = people.get(me);
+  for (const s of seats) {
+    const who = people.get(s.seat);
+    if (s.seat === me || (mine && who && who.id === mine.id)) Object.assign(s, { away: false, seatMs: null });
+  }
+}
+
 /** `party` as S1 projects it: this character's own party, or null when it is in none. */
 export function partyMembershipOf(cs) {
   const p = read(cs, 'party');
@@ -94,6 +105,7 @@ export function partyMembershipOf(cs) {
   const seats = p.members.slice(0, 8).map((m) => seatOf(m, hunt, at, now)).filter(Boolean).sort((a, b) => a.seat - b.seat);
   const me = seatNo(p.self_seat);
   if (me === null || !seats.some((s) => s.seat === me)) return null;
+  ownHere(cs, seats, me);
   const max = Number.isInteger(p.max) && p.max >= 1 && p.max <= 8 ? p.max : null;
   return {
     id: p.id, hunt, max,
@@ -242,6 +254,9 @@ export function roleIdOf(cs) {
   const mine = p && p.seats.find((s) => s.seat === p.me);
   return mine ? mine.role : null;
 }
+
+/** Is own hero `o` seated in a party that holds another player's hero? Pure. */
+export const seatedWithFriend = (o) => !!partyMembershipOf(o) && new Set(Array.from(partyPeopleOf(o).values()).map((x) => x.id)).size > 1;
 
 /** An own hero `cs` may bring into its party: in no party, or in a party of only this account's heroes that is not hunting (1232
     hr_party_seat_own moves it). Pure. */

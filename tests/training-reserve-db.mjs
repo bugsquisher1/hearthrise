@@ -159,7 +159,8 @@ const MUTANTS = [
   { name: 'the default keeps the whole purse', fn: FN.dflt, find: '(1000 - r.reserve_keep_pm) / 1000', repl: '0', arm: 'start', want: /GR-START no p_stop/ },
   { name: 'a named 0 is taken for none', fn: FN.start, find: 'if v_t.fee and v_reserve is null then', repl: 'if v_t.fee and coalesce(v_reserve, 0) = 0 then', arm: 'start', want: /GR-START a reserve of 0 named/ },
   { name: 'the journal forgets the default', fn: FN.start, find: "jsonb_build_object('reserve', v_reserve, 'reserve_default', true)", repl: "'{}'::jsonb", arm: 'start', want: /GR-START .*journal/ },
-  { name: 'the quote keeps no reserve', fn: FN.section, find: "'reserve', public.hr_training_reserve_default(public.hr_purse_of(p_user), public.hr_training_fee(q.lv)),", repl: '', arm: 'quote', want: /GR-QUOTE melee quotes/ },
+  { name: 'the quote keeps no reserve', fn: FN.section, find: "'reserve', public.hr_training_reserve_default(q.purse, public.hr_training_fee(q.lv)),", repl: '', arm: 'quote', want: /GR-QUOTE melee quotes/ },
+  { name: 'the quote reads no purse', fn: FN.section, find: 'b.item, pp.purse, case when b.item then', repl: 'b.item, 0::bigint as purse, case when b.item then', arm: 'quote', want: /GR-QUOTE melee quotes/ },
   { name: 'the others count the hero itself', fn: FN.section, find: 'h.slot <> p_slot', repl: 'true', arm: 'quote', want: /GR-QUOTE the second hero counts itself/ },
   { name: 'the others forget their fees', fn: FN.section, find: "'fee_h', coalesce(sum(", repl: "'fee_h', 0 * coalesce(sum(", arm: 'quote', want: /GR-QUOTE with the second hero/ },
 ];

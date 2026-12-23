@@ -36,10 +36,11 @@ export const TALENTS_TEXT = Object.freeze({
   route_saved: 'Route saved.',
   start_over: 'Reset ({price})',
   start_over_ask: 'Confirm Reset ({price})',
-  advanced: 'View The Roads',
+  advanced: 'Open the full map',
   /* the first point's popup (src/shell/windows/talent-ask.js) */
   ask_lead: Object.freeze({ one: '1 Unspent Talent Point', other: '{count} Unspent Talent Points' }),
-  ask_later: 'Assignment mode can be changed in Talents.',
+  ask_later: 'You can change this later in Character, on the Talents tab.',
+  ir_ask_later: 'Assignment mode can be changed in Talents.',
   later: 'Later',
   /* the short guide over the tab, one card at a time */
   guide_n: '{n} of {of}',

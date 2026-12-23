@@ -142,7 +142,12 @@ export function patchFoldedAfter(pane, sc, hunting) {
 /** The skeleton (built once per opening). */
 export function renderTower(ctx) {
   if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.msg = ''; sc.result = null; sc.story = false; sc.scrolled = false; sc.catScrolled = false; sc.stale = true; sc.closeOnHunt = false; sc.folded = {}; }
-  if (ctx && uiIron(ctx.doc)) return '<div class="bt"></div>';
+  if (ctx && uiIron(ctx.doc)) {
+    /* opened anew it is the Burning Tower's own tab, whatever stood here last; mid climb or mid wing the tab in use stays (a link's own tab wins: takeTab) */
+    const h = ctx.character ? huntOf(ctx.character) : null;
+    if (ctx.character && (!h || h.ended)) scratchOf(ctx.character).tab = 'climb';
+    return '<div class="bt"></div>';
+  }
   return '<div class="tt-tower">'
     + '<div class="tt-top"><div class="hw-tabs" role="tablist">'
     + TABS.map((id, i) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '" aria-selected="' + (i === 0) + '"'

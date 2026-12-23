@@ -112,11 +112,12 @@ export function tipWords(n, pick, level) {
   return x.from ? t(/[.!?]$/.test(x.tip) ? 'talents.tip_from_says' : 'talents.tip_from', { tip: x.tip, level: x.from }) : x.tip;
 }
 
+const NOTHING = /(?<![\d.,])0(?![\d.,]*[1-9])/;   // a figure of 0: "0s", "0%", never "10%" or "0.3%"
 /** A choice option's effects as label/value rows at the hero's Level ("Damage +30%", "Cooldown +2s"), one a line (CLAUDE.md §11), or ''
-    when its tip names no number; the caller then says it in words (talent-says.js). */
+    when its tip names no number, or one that is still nothing at this Level ("Cooldown 0s"); the caller then says it in words (talent-says.js). */
 export function effectRows(n, pick, level) {
   const words = tipWords(n, pick, level);
-  return /\d/.test(words) ? words.split(' · ').join('\n') : '';
+  return /\d/.test(words) && !NOTHING.test(words) ? words.split(' · ').join('\n') : '';
 }
 
 /** Does a rank of `move` count for a hero of `discipline` (core/talents.js grantsOf: a rank on a move the hero never casts

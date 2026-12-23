@@ -313,6 +313,16 @@ async function runTests(M) {
       [null, null, null], 'another session\'s loot, a card with loot already, or none: nothing');
   });
 
+  /* S10b (play 2026-12-23: a Mage's first night found a Wasp Sting and no card said so): the card keeps six finds, and a piece that is Rare
+     wherever it drops is one of them, however little the shop pays for it */
+  await t('S10b a night\'s named find is on the card, over everyday gear the shop pays more for', () => {
+    const everyday = ['leather_body_fine', 'bronze_platelegs_fitted', 'apprentice_body_reinforced', 'bronze_platebody_reinforced', 'bronze_helm_fine', 'leather_body_fitted', 'bronze_platelegs'];
+    const rows = [...everyday.map((item, i) => ({ item, count: 1, value: 90 - i })), { item: 'cache_wickstead', count: 5, value: 2700 }, { item: 'wasp_sting', count: 1, value: 22 }, { item: 'bones', count: 273, value: 273 }];
+    const card = { id: 'sess-ws', hunt: 'wickstead', at: 1, reason: 'stamina', ms: 60000, loot: [], supplies: [], bag: [], deaths: [], kills: 1, xp: 10, gold: 0, lootValue: 0 };
+    const late = MD.withLateLoot(card, { session: { id: 'sess-ws' }, hero: { loot: rows, lootValue: 4, supplies: [] } });
+    eq(late && late.loot.slice(0, 3), [['cache_wickstead', 5], ['wasp_sting', 1], ['leather_body_fine', 1]], 'the sealed cache, the named find, then the dearest everyday piece');
+  });
+
   /* S8 (the designer's coherence pass 2026-11-15, walk rows 5 and 7): an hour of Defense at the yard read "You left the hunt. Monsters 0,
      Level XP 0, Gold 0 gp" and left out the Defense 18 to 20 and the 176 g; its 12-hour end read "The hunt reached its time limit." */
   await t('S8 a training session\'s card is the skill it gave and the fee it cost, from the server, in the yard\'s own words', () => {
@@ -333,8 +343,7 @@ async function runTests(M) {
     eq([MD.withTrainingStop(early, { ...stop, session: 'sess-other' }), MD.withTrainingStop(c, stop)], [null, null], 'another session\'s stop, or a card already full: nothing');
     /* why it ended: the Training window's words, never a hunt's */
     eq(MD.endWords('left', false, null, 'Wren', null, 'training_yard_defense'), 'Training stopped', 'stopped');
-    /* no longest session (TRAINING_RULES.maxHours null, Tyler 2026-12-21): an `hours` end names no number of its own, and never a stale 12 */
-    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'the hours end, no longest session');
+    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended (Duration reached)', 'the Duration the player picked: training has no last hour of its own since Tyler 2026-12-21 (1649)');
     eq(MD.endWords('gold_out', false, null, 'Wren', null, 'training_yard_defense'), 'Training ended (no gold for the next hour)', 'out of gold');
     /* Tyler 2026-11-16: a yard session's end read "You went 10 minutes without landing a blow, so you headed home." Every end a
        training session can carry reads as training, never a hunt's words. */
@@ -730,6 +739,10 @@ async function runTests(M) {
   await t('T-FIN3 Sell Spare Gear asks with its list first', () => {
     const spare = TN.townAsk({ id: 'spare', count: 3, gold: 120, title: 'Sell 3 spare pieces for 120 gp', words: 'Outgrown: Bronze Helm, Iron Boots and Leather Body' });
     eq(spare, { key: 'spare:3:120', words: 'Sell 3 spare pieces for 120 gp?\nOutgrown: Bronze Helm, Iron Boots and Leather Body' }, 'the spare sale\'s question');
+    /* T147: the dearest piece is named, never the "1 more"; the tip names every one */
+    const sale = { id: 'spare', count: 4, gold: 97, title: 'Sell 4 spare pieces for 97 gp', words: 'x', pieces: [{ id: 'bronze_belt', bid: 4 }, { id: 'bronze_helm', bid: 6 }, { id: 'iron_boots', bid: 30 }, { id: 'iron_platebody', bid: 57 }] };
+    eq(TN.townAsk(sale).words, 'Sell 4 spare pieces for 97 gp?\nOutgrown: Iron Platebody, Iron Boots, Bronze Helm and 1 more', 'the sale\'s question names its dearest pieces');
+    eq(TN.spareWords(sale), 'Outgrown: Iron Platebody, Iron Boots, Bronze Helm and Bronze Belt', 'the sale\'s tip names them all');
     eq([TN.townAsk({ id: 'spare', count: 0 }), TN.townAsk({ id: 'bless', cost: 0 }), TN.townAsk({ id: 'sell', count: 2 })], [null, null, null], 'a step with nothing to ask asks');
     eq(TN.townAsk({ id: 'bless', cost: 500 }).key, 'bless:500', 'a paid Blessing asks by its price');
   });
@@ -879,7 +892,7 @@ async function runTests(M) {
   });
   await t('T12d a party\'s climb says its figures once (playtest loop 9): the table holds the Level, the XP and the gold', async () => {
     const { climbResult } = await import(pathToFileURL(join(ROOT, 'src/shell/windows/hunt-summary.js')).href);
-    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, { key: 'gold' }, { key: 'kills' }] };
+    const r = { level: { name: 'Level', from: 17, to: 17 }, ups: ['Melee 1 to 2'], figs: [{ key: 'xp' }, null, { key: 'kills' }] };   // null: a record that never counted its gold (the whole report failed to open on it, 2026-12-23)
     eq([climbResult(r, 4).level, climbResult(r, 4).figs.map((f) => f.key), climbResult(r, 4).ups.length, climbResult(r, 1)], [null, ['kills'], 1, r], 'a party of four, and a lone climber');
   });
 
@@ -1491,6 +1504,11 @@ async function runTests(M) {
     /* never the shelf order: an earlier shelf's dearer rung loses to a later shelf's cheaper one (the Tempering shelf, the old earlier-and-dearer
        row here, left with lane/tp-im-steps; the chest's shelf stands before the bag's) */
     eq(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }], bagGrow: grow }).kind, 'bag', 'the bag at 1,000 over the chest at 1,500, a shelf before it');
+    /* A FULL BAG SENT THE HERO HOME (played 2026-12-23: 627,000 gp, and a 150,000 gp dummy was named over 20 bag spaces for 3,000): room first */
+    const rich = { ...all, home: deedHome(true), purse: 627000 };
+    eq([shelf(rich).kind, shelf({ ...rich, full: true }).kind], ['dummy', 'bag'], 'small change waits, but not after a hunt a full bag ended');
+    eq(shelf({ ...rich, full: true, purse: 900 }).kind, 'bag', 'CONTROL: short of the rung, it is still the nearest');
+    eq(shelf({ ...rich, full: true, bagGrow: { ...grow, next: null } }).kind, 'dummy', 'no rung left: the shelf as before');
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
     eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
@@ -1802,6 +1820,8 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/shell/hunt-after.js', from: "event ? 'away.then_work_event' : 'away.then_work'", to: "'away.then_work'" },
   /* a Very Rare back under Top loot, below the fold (played 2026-12-23) */
   { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "    + '<ul class=\"hsum-finds hsum-list\"></ul>'\n", to: '' },
+  { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: '.sort((a, b) => b.bid - a.bid)', to: '' },
+  { test: 'T-FIN3', file: 'src/shell/back-in-town.js', from: "(s.pieces ? spareWords(s, Array.isArray(s.per) && s.per.length > 1 ? 2 : 3) : s.words)", to: 's.words' },
   { test: 'A5', file: 'src/hunt-view/summary-recorder.js', from: 'if (a.sid !== s.id && !trainedBy(s.hunt)) a.fresh = null;', to: '' },
   /* A7 (fit bar C2): an unclosed summary opens again on a reload, a closed one never */
   { test: 'A7', file: 'src/hunt-view/summary-recorder.js', from: '{ if (!summaryClosedFor(cs, s.id) && !seenCard(cs, s.id)) a.fresh = s.id; return; }', to: 'return;' },
@@ -1885,6 +1905,7 @@ const MUTANTS = [
   { test: 'A1', file: SESSION, from: "if (!a || !ITEM.test(String(a.hunt)) ||", to: "if (!a ||" },
   { test: 'A5', file: RECORDER, from: 'a.started = a.sid !== null || a.done.size > 0;', to: 'a.started = false;' },
   { test: 'A2', file: RECORDER, from: "    if (a.done.has(s.id)) return fillTraining(cs, stop);\n    a.done.add(s.id);", to: "    a.done.add(s.id);" },
+  { test: 'S10b', file: MODEL, from: ' || (Number(isRareOnly(b.item)) - Number(isRareOnly(a.item)))', to: '' },
   { test: 'S10', file: MODEL, from: '  if (!summary || summary.train || (summary.loot && summary.loot.length) || !hero || !an.session || an.session.id !== summary.id) return null;', to: '  return null;' },
   { test: 'A2', file: RECORDER, from: "const ex = a.sid === s.id ? explainDeaths(a.rec.events(), { whoOf, words: fallWordsOf(s.hunt) }) : { deaths: [] };", to: "const ex = { deaths: [] };" },
   /* the level line (L1, L2) */
@@ -1997,6 +2018,7 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
   { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: did.get(step.id) || step.title, words: '' }));", to: '' },
   { test: 'T3', file: TOWN, from: "done: true, title: did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
+  { test: 'T5', file: NEXT, from: '  if (bag && bag.gold <= o.purse) return bag;\n', to: '' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
   /* T14 the covered House reads ready until bought (critic 2026-12-13 C1-F13) */

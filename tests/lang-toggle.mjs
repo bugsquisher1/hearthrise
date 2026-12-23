@@ -103,6 +103,12 @@ function lt2(code) {
   want('...and is followed where nobody pressed', step([hero({ v: 'pt-BR', at: 9e6 })], { code: 'en', at: 1 }, 2000), { keep: 'pt-BR', at: 9e6, reload: true });
   want('what the account set is told to no hero', step([hero()], { code: 'pt-BR', at: 1 }), null);
   want('a settled page asks for nothing', step([hero(en), hero(en)], { code: 'en', at: 20 }), null);
+  /* a press in the game carries the server's time: on a device ten minutes slow it is a press all the same (town review T141) */
+  const follow = new Function('LANGUAGE_PICK', 'switchWord', 'observeSessions', 'serverNowOf', code.slice(code.indexOf('/* Whether a hero')).replaceAll('export function', 'function') + '\nreturn followLanguage;');
+  const kept = [], server = Date.now() + 600000, cs = Object.assign(hero({ v: 'pt-BR', at: server - 1000 }), { subscribe: (f) => { cs.hears = f; }, setResidue: () => {}, flushResidue: () => true });
+  follow(LANGUAGE_PICK, switchWord, (f) => f(cs), () => server)({ HearthriseLanguage: { code: 'en', at: 20, keep: (v) => { kept.push(v); return false; } } });
+  cs.hears(cs, 'residue');
+  want('a press on a device whose clock is slow', kept, ['pt-BR']);
   return bad;
 }
 
@@ -198,6 +204,7 @@ async function selftest() {
     ['LT-1', 'a fast clock beats a press', all(edit('device', 'Math.max(Date.now(), this.at + 1)', 'Date.now()'))],
     ['LT-1', 'a refused save counts as a pick', all(edit('device', "=== false) return false;", "=== false) { this.at = when; return false; }"))],
     ['LT-2', 'a fast clock undoes a press', all(edit('pick', 'held.at > now + 60000', 'false'))],
+    ['LT-2', 'a slow clock undoes a press', all(edit('pick', 'Math.max(Date.now(), ...all.map((cs) => serverNowOf(cs) || 0))', 'Date.now()'))],
     ['LT-2', 'every player of a device is told its language', all(edit('pick', 'if (page.at > 1 && read', 'if (page.at && read'))],
     ['LT-1', 'a refused save reloads anyway', all(edit('device', 'if (win.HearthriseLanguage.keep(to)) win', 'win.HearthriseLanguage.keep(to); win'))],
     ['LT-1', 'the page keeps its English lang', all(edit('device', '    doc.documentElement.lang = code;\n', ''))],

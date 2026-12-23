@@ -19,12 +19,14 @@
 //         behind another window stops; Chat's times, size and hidden words; a purchase over the line asks first and one under it does not
 //   ST-9  this device's own: the frame rate limit slows the World, FPS and ping show and go, full screen turns on and off
 //   ST-10 in the background: what ended, died, was found or filled is told once each, as the alert picks say, and only with the browser's leave
+//   ST-13 Show Online Status, Whispers From and Invitations From: not to be pressed before the server has said how they
+//         stand ("Connecting…"); a press asks, moves only with the answer, and a refusal puts it back and says so; Friends shows the same Show Online Status
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
-// mutant-anchors: src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/shell/play-prefs.js src/styles/iron-settings.css
+// mutant-anchors: src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/privacy.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/shell/play-prefs.js src/styles/iron-settings.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { SETTINGS } from '../src/data/settings.js';
@@ -62,10 +64,10 @@ function pure() {
   }
   for (const id of homes) if (!ROWS[id]) fails.push('ST-1 a page names a setting that is not one: ' + id);
   for (const p of PAGES) for (const s of p.sections) if (s.scope !== null && !SCOPES.includes(s.scope)) fails.push('ST-1 a section is no one\'s: ' + p.id + ' ' + s.id);
-  for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language or the recording');
+  for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay', 'social.online', 'social.whispers', 'social.invites'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language, the recording or the privacy picks');
   const loot = ROWS['loot.ground'];
   if (!homes.includes('loot.ground') || JSON.stringify(loot.options.map((o) => o.value)) !== JSON.stringify(GROUND_LOOT) || loot.default !== groundLootOf(null) || loot.bind.field !== 'groundLoot') fails.push('ST-1 Show Loot is not the loot feed\'s own pick');
-  if (KEEP.length !== 2) fails.push('ST-1 KEEP is ' + KEEP.join());
+  if (KEEP.length !== 5) fails.push('ST-1 KEEP is ' + KEEP.join());
   /* a hero in a party of two: unit 1 is the viewed one, unit 2 another hero, unit 7 a monster */
   const cs = (textFrom) => ({ slot: 0, uid: 'u', record: { residue: { textFrom, combatText: PRESETS.find((p) => p.id === 'all').shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });
   const all = readHunt(cs('all')), me = readHunt(cs('me')), at = (r) => [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');
@@ -368,6 +370,52 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-13')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: (e) => { town(e); delete e.presence; } });
+      if (!up || !(await openSettings(page))) fails.push('ST-13 Settings did not open');
+      else {
+        const { pushEnvelope } = await import('./_alpha-windows.mjs');
+        const THREE = ['social.online', 'social.whispers', 'social.invites'];
+        const look = () => page.evaluate(([w, ids]) => ids.map((id) => { const e = document.querySelector(w + '[data-sid="' + id + '"]'); return !e ? 'none' : (e.matches('select') ? e.value : e.getAttribute('aria-checked')) + (e.disabled ? ' off' : ''); }).join(), [W, THREE]);
+        const said = () => page.$eval(W + '[data-said="privacy"]', (e) => e.textContent), want = async (what, is, words) => { const r = [await look(), await said()]; if ((is && r[0] !== is) || !words.test(r[1])) fails.push('ST-13 ' + what + ': ' + JSON.stringify(r)); };
+        await cat(page, 'social');
+        const dark = await look();
+        if (!/^\w+ off,none,none$/.test(dark) || await said() !== 'Connecting…') fails.push('ST-13 before the server has spoken: ' + JSON.stringify([dark, await said()]));
+        s.env.presence = { quiet: false, whispers: 'everyone', invites: 'everyone' };
+        await pushEnvelope(page, s);
+        await cat(page, 'display'); await cat(page, 'social');
+        await want('as the server says', 'true,everyone,everyone', /^$/);
+        /* the server's own rule: what it keeps, it sends back; `no` refuses */
+        let no = false, held;
+        const keeps = (put) => (b) => { if (no) return { ok: false, error: 'rate_limited' }; put(b, s.env.presence); return { ok: true, quiet: s.env.presence.quiet, envelope: s.next() }; };
+        const asks = { hr_presence_quiet_set: keeps((b, p) => { p.quiet = b.p_quiet; }), hr_contact_set: keeps((b, p) => { if (b.p_whispers) p.whispers = b.p_whispers; if (b.p_invites) p.invites = b.p_invites; }) };
+        s.answer = Object.assign({}, s.answer, asks);
+        let go; held = new Promise((ok) => { go = ok; });
+        await page.route('**/rpc/hr_presence_quiet_set', async (r) => { await held; await r.fallback(); });
+        await page.click(W + '[data-sid="social.online"]'); await page.waitForTimeout(200);
+        await want('while the ask is out', 'true off,everyone off,everyone off', /^$/);
+        go(); await page.waitForTimeout(400);
+        await want('Show Online Status turned off', 'false,everyone,everyone', /^$/);
+        await page.selectOption(W + '[data-sid="social.whispers"]', 'friends'); await page.waitForTimeout(400);
+        await page.selectOption(W + '[data-sid="social.invites"]', 'nobody'); await page.waitForTimeout(400);
+        await want('the two lists picked', 'false,friends,nobody', /^$/);
+        no = true;
+        await page.selectOption(W + '[data-sid="social.whispers"]', 'everyone'); await page.waitForTimeout(400);
+        await want('a refusal', 'false,friends,nobody', /\S/);
+        no = false;
+        const FR = '[data-hs-win="friends"] .so-check[data-hs-act="fr-quiet"]';
+        if (!(await openWin(page, 'n', 'friends')) || !(await wait(page, (q) => !!document.querySelector(q), FR))) fails.push('ST-13 Friends did not open');
+        else {
+          const box = () => page.$eval(FR, (e) => e.textContent + ' ' + e.getAttribute('aria-checked')), was = await box();
+          await page.click(FR); await page.waitForTimeout(400);
+          if (was !== 'Show Online Status false' || await box() !== 'Show Online Status true' || s.env.presence.quiet !== false) fails.push('ST-13 Friends reads ' + was + ', then ' + await box());
+          if (await openSettings(page)) { await cat(page, 'social'); await want('after a press in Friends', 'true,friends,nobody', /^$/); }
+        }
+      }
+      if (errors.length) fails.push('ST-13 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
     if (runs('ST-7')) {
       const { ctx, page, up } = await open({ viewport: SIZES[0], mutateEnv: town });
       if (!up || !(await openWin(page, 'Escape', 'settings'))) fails.push('ST-7 CONTROL: the live Settings did not open');
@@ -390,6 +438,8 @@ const MUTANTS = [
   ['ST-10 nothing is told in the background', 'src/shell/desk-news.js', 'const note = new win.Notification(', 'const note = {}; if (0) new win.Notification('],
   ['ST-11 the page never hears the new keys', 'src/shell/play-prefs.js', "setKeyWord(keys ? keys.v : '')", "setKeyWord('')"],
   ['ST-12 the password is never asked for', 'src/session/account-login.js', 'return r.ok ? null', 'return r ? null'],
+  ['ST-13 the three stand ready before the server has spoken', 'src/shell/windows/settings-iron/privacy.js', "v.busy === 'privacy' || waits", "v.busy === 'privacy'"],
+  ['ST-13 a refusal is not told', 'src/shell/windows/settings-iron/privacy.js', "a.ok ? '' : refusalWords(a.error, a.verb)", "''"],
   ['ST-7 the new Settings is drawn for everyone', 'src/shell/windows/settings.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (ctx) return'],
 ];
 

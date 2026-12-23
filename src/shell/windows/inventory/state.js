@@ -37,6 +37,7 @@ import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks, askStands } from '../../armed-ask.js';
 import { uiIron } from '../../../render/ui-skin.js';
 import { groupOf, inGroup } from './iron-kinds.js';
+import { ironOn } from './iron-words.js';
 import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
 import { storeDoor } from '../../open-chest.js';
@@ -60,8 +61,9 @@ export function scratchOf(cs) {
       carry: null, carryTo: null, carryDone: null, carryHand: null, carryFrom: null,
       /* Upgrade Bag's question beside Storage (store-row.js) */
       bagAsk: null }, { confirm: null, planCopy: null, sellPiece: null, givePiece: null, breakPiece: null, bundleArm: null, bagAsk: null, ask: null },
-      /* what Item Details is open on: no question, so it stands as long as the Inventory does (review H113: a Rare shut itself after 30 seconds) */
-      { piece: null, worn: null });
+      /* what Item Details is open on: no question, so it stands as long as the Inventory does (review H113: a Rare shut itself after 30 seconds). In the new
+         interface a slot's list goes the same way: it lay over the bag of the next visit (review 2026-12-23 H175) */
+      ironOn() ? { piece: null, worn: null, slot: null } : { piece: null, worn: null });
     SCRATCH.set(cs, s);
   }
   return s;

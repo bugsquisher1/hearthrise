@@ -6286,7 +6286,7 @@ const DB_ARMS = {
     };
     /* THE RACE, on the commit statement itself: B's bones leave the bag after the read, come back after the commit */
     const grief = async (text, params) => {
-      if (text !== M.HS.HUNT_APPLY_SQL && text !== M.HS.HUNT_APPLY_WATCHED_SQL) return exec(text, params);   // a viewed ask's commit too
+      if (!M.HS.HUNT_APPLIES.includes(text)) return exec(text, params);
       const held = Number(await one(db, "select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'), 0)", [B]));
       if (held > 0) await bank('deposit', held);
       try { return await exec(text, params); } finally { if (held > 0) await bank('withdraw', held); }
@@ -6630,7 +6630,7 @@ const DB_ARMS = {
     /* THE ENGINE BEFORE THE DEPLOY: the real engine writing field list OLD and reading OLD as its own. It predates
        the edge's shape check, so the read's world_shape never reaches it. */
     const oldEngine = async (text, params) => {
-      if (text === M.HS.HUNT_APPLY_SQL || text === M.HS.HUNT_APPLY_WATCHED_SQL) {   // a viewed ask's commit too
+      if (M.HS.HUNT_APPLIES.includes(text)) {
         const st = JSON.parse(params[2]);
         st.world = swapS(st.world, NEW, OLD);
         params = [params[0], params[1], JSON.stringify(st), ...params.slice(3)];
@@ -7028,7 +7028,7 @@ const MUTANTS = [
   { arm: 'WATCHED', name: '[watched-stamp] a viewed ask reads without the mark', file: join(FN, 'hunt-settle.js'),
     from: "  const [read] = got ? [got] : await (mode === 'settle' && o.live === true && o.watch !== false", to: '  const [read] = got ? [got] : await (false' },
   { arm: 'WATCHED', name: '[watched-stamp] a viewed ask\'s save marks nothing (the mark lags the record it answered)', file: join(FN, 'hunt-settle.js'),
-    from: "      watch: mode === 'settle' && o.live === true ? { user, slot } : null });", to: '      watch: null });' },
+    from: "        watch: mode === 'settle' && o.live === true ? { user, slot } : null, tick: mode === 'tick' });", to: "        watch: null, tick: mode === 'tick' });" },
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] a confirm always saves (no flush)', file: join(FN, 'hunt-settle.js'),
     from: "if (o.confirm === true && mode === 'settle' && !degraded && flushDue(plan, p.out) === null) {", to: 'if (false) {' },
   { arm: 'FLUSH-HORIZON', name: '[settle-flush] the flush never comes due', file: join(FN, 'hunt-settle.js'),
@@ -7365,8 +7365,8 @@ const MUTANTS = [
   { arm: 'TICK-ONE-READ', name: '[settle-cost] a slice the span cap cut short covers nobody (a lagging party takes a slice per member a body)', file: join(FN, 'hunt-settle.js'),
     from: '    covers: replayed ? null :', to: '    covers: (replayed || plan.toMs - plan.fromMs >= HUNT_SETTLE_SPAN_MS) ? null :' },
   { arm: 'TICK-ONE-READ', name: '[settle-cost] the read builds the caller\'s envelope again', file: join(FN, 'hunt-settle.js'),
-    from: "         r.inst                                                                     as inst,\n",
-    to: "         r.inst                                                                     as inst,\n         case when r.allowed then public.hr_state_of($1::uuid, $2::int) end as state,\n" },
+    from: "         ${storeOnce('r.inst')} as inst,\n",
+    to: "         ${storeOnce('r.inst')} as inst,\n         case when r.allowed then public.hr_state_of($1::uuid, $2::int) end as state,\n" },
   { arm: 'LEAVE-FLOOR', name: '[stall] a pending leave settles every ask (no start point until it lands)', file: join(FN, 'hunt-settle.js'),
     from: '  const come = (at) => at !== null && at !== undefined && Number(at) <= nowMs;', to: '  const come = (at) => at !== null && at !== undefined;' },
   { arm: 'LEAVE-FLOOR', name: '[stall] a leave that is due waits out the floor', file: join(FN, 'hunt-settle.js'),

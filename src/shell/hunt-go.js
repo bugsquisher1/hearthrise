@@ -35,12 +35,13 @@ import { shotPlan, mainShot } from './ammo-plan.js';
 import { ammoPerShot } from '../core/ammo.js';
 import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { ABILITIES } from '../data/abilities.js';
-import { storeOf, storeName, moveOffWeapon } from './bar-draft.js';
+import { storeOf, storeName, moveOffWeapon, barForAnother } from './bar-draft.js';
 import { itemName, itemNameFor, runeWords } from './widgets/bits.js';
 import { ownCount } from './rune-supply.js';
 import { shortOf } from './item-lore.js';
 import { whole, gold, hoursWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { weakFoodOf, weakFoodWords, weakVars, groundFloor } from './weak-food.js';
 import { cookNextOf } from './cook-next.js';
@@ -257,6 +258,15 @@ export function noShotWords(cs) {
   return shot && shot.short ? shot.text.replace(t('hunting.ammo') + ': ', '') : '';
 }
 
+/** That warning as an alert's own fields, null when the hero can shoot. ?ui=iron: one sentence, its button opening the pick itself, up until the
+    hero can shoot (review A12, 2026-12-23: "Liss: none loaded", three steps to follow, See the hunt inside that hunt, gone in 30 seconds). */
+export function noShotAlert(cs, name) {
+  const words = noShotWords(cs);
+  if (!words) return null;
+  return typeof document !== 'undefined' && uiIron(document) ? { text: t('shell.no_ammo', { name }), action: 'ammo', button: t('shell.select_ammo'), stays: true, transient: true }
+    : { text: name + ': ' + words };
+}
+
 /* HELD TASKS THAT DO NOT COUNT HERE (the panel 2026-11-01: 11 h at 0/120 because the list had moved its pick): said, never
    a stop. Quiet with no open task, or when any open task counts on this ground. */
 function tallyElsewhere(cs, hunt) {
@@ -384,7 +394,9 @@ export function reserveWords(cs) {
     and 3 gp a party of four was home 14 seconds after Start Hunt, and Hunt Again did the same). What the press asks with (go-ask.js withDry), or ''. Pure. */
 export function emptyWords(heroes, hunt) {
   const dry = heroes.find((h) => reserveWords(h) && Object.values(supplyCells(h, hunt) || {}).some((c) => c && !c.own && c.store));
-  return dry ? reserveWords(dry) : '';
+  if (!dry) return '';
+  const gp = goldOf(dry) || 0;   // today's Hunts names both amounts, as its Before You Go line does
+  return gp > 0 && !(typeof document !== 'undefined' && uiIron(document)) ? t('prep.go_gold_under', { gold: gold(gp), keep: gold(goldFloorOf(dry) || 0) }) : reserveWords(dry);
 }
 
 /** ...or of Stamina: each of `heroes` whose Stamina reads 0m, "Maela ran out of stamina.", or '' (review 2026-12-23: one such hero had the party home
@@ -410,6 +422,8 @@ export function beforeLines(cs, o) {
   else {
     const worn = equipmentOf(cs);
     if (worn && !worn.weapon) out.push({ id: 'weapon', text: t('prep.go_no_weapon'), short: true });
+    const bar = barLine(cs, s);
+    if (bar) out.push(bar);
     const said = supplyWords(onGround(s, cs, o && o.hunt), cs, carriedOf(cs) || [], !!(o && o.carriedOnly));
     out.push(...said.lines);
     paysStore = said.paysStore;
@@ -446,6 +460,12 @@ export function beforeLines(cs, o) {
   const bless = blessingWords(blessingsOf(cs));
   if (bless) out.push({ id: 'blessings', text: bless, short: false });
   return out;
+}
+
+/** THE BAR IS ANOTHER WEAPON TYPE'S: the hunt would lock every ability on it, so the hero only strikes. { id, text, short, moves } or null; `moves`: the line's press
+    adds the worn weapon's own abilities (bar-assign.js addWeaponMoves). Nothing with no weapon on: that is the line. Hunt prep's checklist says the same (readiness.js). */
+export function barLine(cs, s) {
+  return (equipmentOf(cs) || {}).weapon && barForAnother(s) ? { id: 'bar', text: t('prep.ready_bar_weapon'), short: true, moves: true } : null;
 }
 
 /* STORE FOOD TOO WEAK (weak-food.js, the one rule: the slot, the server's heal and HP, the food to use instead): a slot names one item until the

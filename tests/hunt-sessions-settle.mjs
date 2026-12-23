@@ -82,7 +82,7 @@
 //              store-rune spell never ends the hunt; one span == cut windows.
 //   IGNORE-AIMS  a food or heal slot ignoring every monster still fires (the same
 //              hunt as no ignore list); an attack ignoring them never does.
-//   SPELL-CONTENT  Mend heals only the hurt, Protective Ward shields an ally,
+//   SPELL-CONTENT  Bind Wounds heals only the hurt, Protective Ward shields an ally,
 //              Green Sickness marks with one stack, a Greater Mend aimed at
 //              yourself heals its caster; one span == cut windows.
 //   WORLD-BOUND  a four-hero party's world stays inside world_max_bytes on the
@@ -1511,7 +1511,7 @@ const ENGINE_ARMS = {
     if (toEnd(poor) !== toEnd(poorCut)) problems.push(`iron, no gold: the viewed cut ended differently ${firstDiff(toEnd(poor), toEnd(poorCut))}`);
     if (!ended(poor) || ended(poor).reason !== 'gold_out') problems.push(`a Ranger out of arrows and gold hunted on: ended ${canon(ended(poor))}`);
     /* (4) a tank whose first slot is Flame Strike on the store's rune it cannot pay (the gold floor), then Power Strike */
-    const broke = both('broke', () => [memberIn(M, 'a', { role: 'tank', level: 30, floor: 100000,
+    const broke = both('broke', () => [memberIn(M, 'a', { role: 'tank', weaponType: 'shield', level: 30, floor: 100000,
       bar: [{ action: { type: 'ability', id: 'flame_strike', store: 'plain_fire_rune' }, conditions: [], join: 'and' }, 'power_strike'] })]);
     if (ended(broke)) problems.push(`an unaffordable store-rune spell ended the hunt ${canon(ended(broke))} while Power Strike could cast`);
     if (!(casts(broke, 'power_strike') > 0)) problems.push('CONTROL: Power Strike never cast');
@@ -1572,19 +1572,19 @@ const ENGINE_ARMS = {
     };
     const roles = ['ranger', 'healer'];
     /* the Ward at under 99% (lane/refhero-recut, 2026-11-27): the spiders' aim re-derived on the clock's REF_HERO lands less on a Level 20
-       Ranger, who still takes blows (it casts Mend) but never falls under 90% in ten minutes, so the old line cast no Ward at all */
+       Ranger, who still takes blows (it casts its recovery) but never falls under 90% in ten minutes, so the old line cast no Ward at all */
     const party = both('party', () => [
       memberIn(M, 'a', { role: 'ranger', seat: 0, level: 20, partyRoles: roles, bag: { bronze_arrows: { loaded: 1, left: 1 } }, equipment: { ammo: 'bronze_arrows' },
-        bar: [slot('mend', [])] }),
+        bar: [slot('bind_wounds', [])] }),
       memberIn(M, 'b', { role: 'healer', seat: 1, level: 20, partyRoles: roles, bag: runes(),
         bar: [slot('protective_ward', [{ metric: 'ally_hp_pct', op: 'lt', value: 99, subject: 'ranger' }]), slot('green_sickness', [])] }),
     ]);
     const ev = evs(party), ranger = unitOf(party, 'a'), healer = unitOf(party, 'b');
     const casts = (list, ab) => list.filter((e) => e.type === 'cast' && e.ability === ab);
-    const mends = casts(ev, 'mend');
-    if (!mends.length) problems.push('CONTROL: the Ranger never cast Mend');
+    const mends = casts(ev, 'bind_wounds');
+    if (!mends.length) problems.push('CONTROL: the Ranger never cast Bind Wounds');
     for (const c of mends) {
-      if (!ev.some((e) => e.type === 'heal' && e.atMs === c.atMs && e.u === ranger && e.t === ranger && e.amount > 0)) { problems.push(`a Mend at ${c.atMs - T0} ms healed its caster for nothing (cast at full health)`); break; }
+      if (!ev.some((e) => e.type === 'heal' && e.atMs === c.atMs && e.u === ranger && e.t === ranger && e.amount > 0)) { problems.push(`a Bind Wounds at ${c.atMs - T0} ms healed its caster for nothing (cast at full health)`); break; }
     }
     const wards = casts(ev, 'protective_ward');
     const warded = ev.filter((e) => e.type === 'shield' && e.u === healer && e.t === ranger && e.amount > 0);
@@ -3164,7 +3164,7 @@ const DB_ARMS = {
     const journal = async () => (await q(db, `select intent from public.player_ledger where user_id = $1 and kind = 'equip' order by id`, [UID])).map((r) => r.intent).join(',');
 
     /* (1) THE SEEN DEATH */
-    const SEED = 3000;
+    const SEED = 4000;   // (3000 until 2026-12-23: there the hero now lives past the two minutes)
     const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
     const PLATE = { helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
     const DYING = { deadly: true, level: 5, fromMs: FROM, gold: 1000000, inv: { cooked_shark: 200, ...Object.fromEntries(Object.values(PLATE).map((i) => [i, 1])) }, bag: [],
@@ -3255,20 +3255,23 @@ const DB_ARMS = {
       if (!land || land.piece !== pid || land.was !== 'bronze_helm') problems.push(`rare: the landing's journal does not name the Rare it took off (${JSON.stringify(land)})`);
     });
 
-    /* (3) THE PIECES ON THEIR WAY: a two-handed bow on its way, then a shield */
+    /* (3) THE PIECES ON THEIR WAY: a two-handed hammer on its way, then a shield (a bow for a crossbow until 2026-12-23: they are two weapon
+       types now, so the press is refused as any other weapon type's) */
     await inTx(db, async () => {
       await pinNow(FROM);
-      const h = await hunter(db, M, { ...STRONG, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, practice_bow: 1, practice_shield: 1 }, beforeEnter: async () => {
+      const h = await hunter(db, M, { ...STRONG, level: 45, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, practice_club: 1, practice_bow: 1, practice_shield: 1 }, beforeEnter: async () => {
         await db.query('delete from public.player_equipment where user_id = $1 and slot = 0', [UID]);
-        for (const [k, v] of Object.entries({ weapon: 'practice_crossbow', body: 'bronze_platebody' })) {
+        for (const [k, v] of Object.entries({ weapon: 'rat_stick', body: 'bronze_platebody' })) {
           await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [UID, k, v]);
         }
       } });
       await pinNow(h.from + 12000);
       const bow = await press({ weapon: 'practice_bow' });
-      if (!bow || bow.ok !== true) { problems.push(`on their way: CONTROL: a bow for the crossbow answered ${JSON.stringify(bow && bow.error)}`); return; }
+      if (!bow || bow.error !== 'hunt_weapon_type') problems.push(`on their way: a bow for a hammer mid-hunt answered ${JSON.stringify(bow && (bow.error || bow.ok))}`);
+      const club = await press({ weapon: 'practice_club' });
+      if (!club || club.ok !== true) { problems.push(`on their way: CONTROL: a two-handed hammer for a one-handed one answered ${JSON.stringify(club && club.error)}`); return; }
       const shield = await press({ shield: 'practice_shield' });
-      if (!shield || shield.error !== 'two_handed') problems.push(`on their way: a shield after a two-handed bow on its way answered ${JSON.stringify(shield && (shield.error || shield.ok))}`);
+      if (!shield || shield.error !== 'two_handed') problems.push(`on their way: a shield after a two-handed hammer on its way answered ${JSON.stringify(shield && (shield.error || shield.ok))}`);
     });
     return problems;
   },
@@ -7087,7 +7090,7 @@ const MUTANTS = [
     from: "    if (s.why) return { why: s.short ? 'gold_short' : s.why === 'level' ? 'level' : 'no_stock' };", to: "    if (s.why) { if (s.short) h.hs.goldOut = true; return { why: s.short ? 'gold_short' : s.why === 'level' ? 'level' : 'no_stock' }; }" },
   { arm: 'IGNORE-AIMS', name: '[spell-content] an ignore list holds back a food or heal slot', file: 'src/core/hunt/conditions.js',
     from: ' && Number.isInteger(u.target) && aimsAtMonsters(slot)) {', to: ' && Number.isInteger(u.target)) {' },
-  { arm: 'SPELL-CONTENT', name: '[spell-content] Mend casts at full health', file: 'src/core/hunt/abilities.js',
+  { arm: 'SPELL-CONTENT', name: '[spell-content] Bind Wounds casts at full health', file: 'src/core/hunt/abilities.js',
     from: "    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
     to: "    case 'self': return heals(row) || pct(hero) < 100 ? hero : null;" },
   { arm: 'SPELL-CONTENT', name: '[spell-content] a heal aimed at yourself finds nobody', file: 'src/core/hunt/conditions.js',

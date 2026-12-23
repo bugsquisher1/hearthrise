@@ -7,7 +7,7 @@
 //   node tests/area-spells-server.mjs --mutate   the proof: each planted defect turns it red
 //
 // THE MEASURE: the shipped world tick and the viewed hello (tools/settle-cost.mjs), a party of four on the Coppercap Warrens' own rows: a shield
-// tank, a sword alone with Turning Blow, a wand with Hoarfrost on the shop's Plain Ice Rune, a staff with Spring Tide "when the fight is on".
+// tank, a warhammer with Turning Blow, a wand with Hoarfrost on the shop's Plain Ice Rune, a staff with Spring Tide "when the fight is on".
 //   AS-1 BOTH PATHS, A MONSTER'S SPELL ON A PARTY: the Goblin Diggers' Blasting Charge (whole-group) and the Chief's Slag Toss (marked) land with the
 //        browser closed (the tick's `fire` door) and the hunt viewed (the `viewed` hello) from one anchor: every window lands and nothing is refused,
 //        every hero of the four took the spell's element, the two doors store the same world and the same tallies, and the viewer's answers carry
@@ -106,11 +106,11 @@ const one = async (db, sql, params) => { const r = await db.query(sql, params); 
 const rowsOf = async (db, sql, params) => (await db.query(sql, params)).rows;
 const short = (v, n = 260) => JSON.stringify(v).slice(0, n);
 
-/* THE FOUR (seat order): a shield tank, a sword alone, a wand, a staff, each in steel at Level 38 (in the Warrens' band). */
+/* THE FOUR (seat order): a shield tank, a warhammer (Turning Blow is the Hammer's own since 2026-12-23), a wand, a staff, each in steel at Level 38 (in the Warrens' band). */
 const PLATE = { helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' };
 const GEAR = [
   { ...PLATE, weapon: 'steel_sword', shield: 'coppercap_shield' },
-  { ...PLATE, weapon: 'steel_sword', shield: null },
+  { ...PLATE, weapon: 'steel_warhammer', shield: null },
   { ...PLATE, weapon: 'maple_wand', shield: 'maple_spellbook' },
   { ...PLATE, weapon: 'maple_staff', shield: null },
 ];
@@ -193,7 +193,7 @@ async function bothPaths(boot, only, noStaggerAt) {
     const dry = r.seats.filter((s) => !(ember(s) > 0));
     if (dry.length) problems.push('AS-1 ' + name + ': a whole-group spell missed seat(s) ' + dry.map((s) => s.seat).join() + ' (ember taken ' + r.seats.map(ember).join() + ')');
     if (r.seats.some((s) => s.ended)) problems.push('AS-1 ' + name + ': a hunt ended: ' + r.seats.map((s) => s.ended).join());
-    if (!(by(r.seats[1], 'turning_cut') > 0)) problems.push('AS-2 ' + name + ': the sword dealt nothing with Turning Blow: ' + short(r.seats[1].dealt));
+    if (!(by(r.seats[1], 'turning_cut') > 0)) problems.push('AS-2 ' + name + ': the warhammer dealt nothing with Turning Blow: ' + short(r.seats[1].dealt));
     if (!(by(r.seats[2], 'hoarfrost') > 0)) problems.push('AS-2 ' + name + ': the wand dealt nothing with Hoarfrost: ' + short(r.seats[2].dealt));
     const ice = Object.keys(r.seats[2].bought).filter((k) => /_rune$/.test(k));
     if (ice.join() !== 'plain_ice_rune') problems.push('AS-2 ' + name + ': Hoarfrost bought ' + short(r.seats[2].bought) + ', its slot names plain_ice_rune');

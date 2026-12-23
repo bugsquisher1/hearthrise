@@ -416,8 +416,8 @@ const mutants = [
   /* RE-AIMED onto the scale (2026-12-12, as the Sewer's below): the Granary Rat's hand row moved nothing a four on Steady meets. MEASURED written for
      Level 60 (refLevel 13 -> 60): the starter four's tank dipped 14 times in its hour, the melee four's 6. 2026-12-23: 3 to 4 times, and a four's
      dips on Steady are no longer judged; the typical low catches it, thin (44.8% against 45), so the two plants after it carry the case */
-  { name: 'Wickstead\'s monsters are written for a Level 60 hero (refLevel 13 -> 60): a fresh four\'s tank keeps dipping under 25%', case: 'four-wickstead',
-    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 60,"]] },
+  { name: 'Wickstead\'s monsters are written for a Level 75 hero (refLevel 13 -> 75): a fresh four\'s tank keeps dipping under 25%', case: 'four-wickstead',
+    edits: [['src/data/danger.js', "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13,", "traits: traitPool('wickstead'), entryLevel: 12, refLevel: 75,"]] },
   /* THE BARS A FOUR ON STEADY FEELS (FIRST_BAR, 2026-12-23): its dips are not judged, so a death and a slow hour are what catch it. The first plants
      the stance that promises no death fighting on past its line like Bold (no fall back, no save; at the floor that alone killed nobody in the
      hour, so its monsters hit harder too), the second a ground a fresh four cannot keep up on. The save itself is hunt-core/danger.mjs nodeath's */
@@ -440,8 +440,8 @@ const mutants = [
      can meet is the ground written too hard at its floor: MEASURED written for Level 60, the starter and melee fours' tank dipped 9-21 times an hour
      (Level 20 and 30: 3, inside the climb's noise). 2026-12-23: a four's dips on Steady are no longer judged; the typical low catches it, thin
      (44.9% against 45); four-wickstead's death and pace plants prove the same bars */
-  { name: 'the Sewer\'s monsters are written for a Level 60 hero (refLevel 7 -> 60): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
-    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 60,"]] },
+  { name: 'the Sewer\'s monsters are written for a Level 90 hero (refLevel 7 -> 90): a fresh four\'s tank keeps dipping under 25% at the floor', case: 'four-millrace_sewer',
+    edits: [['src/data/danger.js', "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7,", "traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 90,"]] },
 ];
 
 const R = makeReport('hunt-core/first-week-bands');

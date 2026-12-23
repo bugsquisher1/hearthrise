@@ -36,6 +36,7 @@
 import { GEAR_STEPS, TRAITS } from '../../data/gear-steps.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { ABILITIES } from '../../data/abilities.js';
+import { STATUSES } from '../../data/statuses.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { holds as barHolds, compare } from './conditions.js';
 import { isHero, isAlly, isMonster } from './sides.js';
@@ -137,7 +138,8 @@ function startedWith(cx, sm) {
 
 const bool = (v, w) => v !== null && compare(w.op, v === true, w.value === true);
 const pctOf = (x, w) => !!x && Number(x.maxHp) > 0 && compare(w.op, Math.floor(Number(x.hp) || 0) * 100, w.value * Math.floor(Number(x.maxHp)));
-const statusOn = (x, id) => !!x && Array.isArray(x.statuses) && x.statuses.some((st) => st.s === id);
+/* (a status that `countsAs` another holds for it: Poison is poisoned as Sickness is) */
+const statusOn = (x, id) => !!x && Array.isArray(x.statuses) && x.statuses.some((st) => st.s === id || (!!STATUSES[st.s] && STATUSES[st.s].countsAs === id));
 
 /* does condition `w` hold in Trait context `cx` (the header's readings, else the bar's own) */
 function whenHolds(cx, w) {

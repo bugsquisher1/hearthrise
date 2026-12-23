@@ -1,13 +1,15 @@
 // ============================================================
 // src/core/hunt/signature-auras.js — AN AURA A SIGNATURE WEARS: a standing effect on the heroes round its wearer, or on its partner (systems,
 // lane/signatures-batch-4, 2026-11-28; docs/design/redesign/15-signature-candidates.md "Batch 4: what is left, and the pieces it needs" P1,
-// "Stacking keys"; the rows are src/data/signatures.js `aura`: Sergeant's Sash, Gatekeeper's Plate, Convoy Bell, Lead Rein).
+// "Stacking keys"; the rows are src/data/signatures.js `aura`: Sergeant's Sash, Gatekeeper's Plate, Convoy Bell, Lead Rein, Lock-Keeper's Chain).
 //
 // A worn Signature with `aura` holds its effect on every living hero it covers while its wearer lives, read at every blow, heal and regen
 // tick (never persisted, never a stack on the unit, so a settle cut anywhere reads the same tiles and health at the same sub-step):
-//   covers   the wearer, and with `r` every living hero of its side within r tiles (Chebyshev); with `to: 'with'` only the living hero
-//            of its side that wears the Signature `with` names (its partner)
+//   covers   the wearer, and with `r` every living hero of its side within r tiles (Chebyshev); with `to: 'party'` every living hero of its
+//            side; with `to: 'with'` only the living hero of its side that wears the Signature `with` names (its partner)
 //   with     only while a living hero of the wearer's side, not the wearer, wears that Signature (the pair: #45 and #46 name each other)
+//   ready    only while that ability is on the wearer's bar and off its cooldown at this sub-step (Lock-Keeper's Chain: the Spring Tide a
+//            healer holds back)
 //   belowPm  only on a covered hero under that share of its max health, read as the effect is (a heal's line as it begins)
 //   one effect, permille:
 //     takenPm  less (negative) damage taken from every blow: Guarded's key (statuses.js hero_takes_less, `add`, held to its cap with
@@ -25,6 +27,7 @@
 import { SIGNATURES } from '../../data/signatures.js';
 import { cheb } from './grid.js';
 import { isHero, isAlly } from './sides.js';
+import { slotsFor } from './conditions.js';
 
 const NONE = Object.freeze([]);
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
@@ -43,6 +46,13 @@ function wearersOf(inst) {
 /* does a living hero of `w`'s side other than `w` wear Signature `id` */
 const partnerIn = (inst, w, id) => inst.world.units.some((o) => o !== w && o.alive === true && isHero(o) && isAlly(w, o) && o.signature === id);
 
+/* is ability `id` on hero `w`'s bar and off its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
+function moveReady(inst, w, id) {
+  const h = inst.heroes && inst.heroes[w.id];
+  if (!slotsFor(h, 'ability').some((r) => r.slot.action.id === id)) return false;
+  return !(own(w.cds, id) && w.cds[id] > int(inst.atMs));
+}
+
 /**
  * THE AURA EFFECTS hero `unit` holds now of one field ('takenPm' | 'regenPm' | 'healPm'): [{ key, id, v }], one a Signature (its id the
  * row, its stacking key the field's), or none. `from`: only the aura its wearer `from` holds (a heal `from` casts: healPm).
@@ -57,7 +67,8 @@ export function auraEffects(inst, unit, field, from) {
     const s = SIGNATURES[w.signature], a = s.aura;
     if (!Number.isInteger(a[field])) continue;
     if (a.with !== undefined && !partnerIn(inst, w, a.with)) continue;
-    const covers = a.to === 'with' ? unit !== w && unit.signature === a.with : w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r);
+    if (a.ready !== undefined && !moveReady(inst, w, a.ready)) continue;
+    const covers = a.to === 'with' ? unit !== w && unit.signature === a.with : a.to === 'party' || w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r);
     if (!covers) continue;
     if (a.belowPm !== undefined && !(int(unit.hp) * 1000 < a.belowPm * int(unit.maxHp))) continue;
     if (out && out.some((e) => e.id === s.id)) continue;

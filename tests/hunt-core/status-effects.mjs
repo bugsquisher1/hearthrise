@@ -209,7 +209,7 @@ const cases = {
     return M.sh.overflowShield(sc, a, c, 100, 300, 500) === 0 ? null : 'a heal with no overflow kept a shield';
   },
   'aura-party-rule': (M) => withRows(M, [
-    ['src/data/abilities.js', "  ab({ id: 'mend', n: 'Mend',", "  ab({ id: 't_fire', n: 'T Fire', disciplines: ['restoration'], lane: 'heal', cdMs: 1000, mana: 0, target: 'aura', aura: 'open_fire', magicXpMult: 0 }),\n  ab({ id: 'mend', n: 'Mend',"],
+    ['src/data/abilities.js', "  ab({ id: 'stand_fast', n: 'Stand Fast',", "  ab({ id: 't_fire', n: 'T Fire', type: 'heal', disciplines: ['restoration'], lane: 'heal', cdMs: 1000, mana: 0, target: 'aura', aura: 'open_fire', magicXpMult: 0 }),\n  ab({ id: 'stand_fast', n: 'Stand Fast',"],
   ], (P) => {
     const bad = P.AD.validate();
     if (bad.length) return 'the planted aura move: ' + bad.join('; ');

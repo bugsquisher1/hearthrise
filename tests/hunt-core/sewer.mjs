@@ -871,9 +871,11 @@ const cases = {
        Help page wait for the Sewer (owner 2026-12-22: it comes before the Thicket), where a hero has time to read, and Decide once for the second return */
     /* TAMSIN FIRST (designer 2026-11-10, the first ten minutes): her rats before the first hunt, her count while it runs, "Tamsin owes you" when it is
        done, the helmet worn in town, then back down, and "After the Cellar" only on that second trip */
+    /* (no "Add to your bar" card since 2026-12-23: a sword and shield starts with its own recovery, Stand Fast, on the bar; tutorial-once.mjs
+       TO-15 plays the card for a weapon whose recovery is not on its starting bar) */
     /* PLANT YOUR LAND IN TOWN (audit 2026-11-18 A4): home from the first hunt, before back down, never two minutes into it */
     const want = ['tamsins_rats', 'to_the_cellar', 'first_kill', 'first_level', 'bar_intro', 'rats_count', 'tamsin_owes', 'styles', 'equip_upgrades', 'plant_land', 'back_down', 'earn_the_thicket',
-      'leave_cellar', 'sell_loot', 'add_skill', 'weighhouse', /* the Sewer */ 'food_when', 'first_spell', 'help_page',
+      'leave_cellar', 'sell_loot', 'weighhouse', /* the Sewer */ 'food_when', 'first_spell', 'help_page',
       'loot_rules', 'tamsins_task', 'into_the_thicket', 'tamsin_pays', 'cook_catch', 'save_setup', 'own_runes', null];
     if (order.join() !== want.join()) return 'a sword-and-shield hero walks ' + order.join(' > ') + ', wanted ' + want.join(' > ');
     /* NO SOLO WALL: paid, a solo hero at the Sewer's floor is done (What next), at any Level up to the Sewer's top. */

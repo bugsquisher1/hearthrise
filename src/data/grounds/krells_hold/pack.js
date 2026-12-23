@@ -250,8 +250,10 @@ export default definePack({
        cheapest store food every party it names wins on). Two formulas moved the fight, not this room: on the to-hit ratio alone (src/data/to-hit.js)
        a third and fourth tank won 2 of 40 at 85, out of time; with the spell rule (every cast a share of the caster's blow) every one of the 36
        parties wins 40 of 40 on Swordfish and 38 to 40 of 40 on Salted Lobster, and on Salted Trout 23 to 31 of 40 in 19 of them (deaths). So
-       the card asks for Lobster, at 180 gold a bite against Swordfish's 432. */
-    storeFloor: 'salted_lobster',
+       the card asks for Lobster, at 180 gold a bite against Swordfish's 432.
+       THE FLOOR IS TROUT SINCE EACH WEAPON TYPE'S OWN ABILITIES (claude/project-thread-b3aj5x, 2026-12-23): the card's four wins 30 of 33 on Salted
+       Trout at its weakest, so Lobster billed every hero for food nobody needs. Salted Shrimp is still the loss. */
+    storeFloor: 'salted_trout',
     /* THE HALL'S SWITCH (lane/hall-formula, 2026-11-23): ON. Lord Krell and Captain Hask fight on the stat formula at their boss kinds
        (src/core/hunt/hall-formula.js; the dials are src/data/bosses.js BOSS_KINDS.hall and .add), not on the hand lines on their rows below,
        which only a switch turned off reads. FITTED AT THE FLOOR (85: the Level a key holder first walks in, and the Level this card speaks

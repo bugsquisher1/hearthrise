@@ -57,7 +57,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1604-wickstead-trait-pieces-catalogue (claude/project-thread-fshsik, 2026-12-22): 1406 is APPLIED (v0.3.35). No row moves: Wickstead's reference step 80 -> 72 (1602) is
    one more point the self-check pins the twins at. */
 /* THE EARLY GROUND LEVELS (owner 2026-12-22): 1604-wickstead-trait-pieces-catalogue.generated.sql is history; the Trait piece catalogue whole: its pity steps on the three grounds follow their new steps. */
-export const OUT_NAME = '1635-early-levels-trait-pieces-catalogue.generated.sql';
+/* 1717-weapon-abilities-trait-pieces-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1635 is STAGED before it and this forward file carries it whole:
+   the pity step a kill on Wickstead and the Mill Cellar follows their new kill rates, so a Rare still takes the same hours. */
+export const OUT_NAME = '1717-weapon-abilities-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

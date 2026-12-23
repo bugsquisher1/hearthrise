@@ -36,11 +36,11 @@
 //   hit-silence       #15 Catacomb Shroud: a Hoarfrost hit Silences its monster 3 s; another move's hit nothing
 //   break-kindle      #16 Lamplighter's Robe: the wearer's own shell breaking Kindles it; its next Fireball casts 30% stronger and spends it,
 //                     the one after casts plain
-//   heal-guard        #17 Bargeman's Pole: a Greater Mend on a hero under half its health as it begins (healed past the line or not) Guards it -15%
+//   heal-guard        #17 Bargeman's Pole: a Greater Mend on a hero under 60% of its health as it begins (healed past the line or not) Guards it -10% for 2 s
 //                     taken for 4 s; one on a hero over the line nothing
 //   absorb-reflect    #21 Drover's Hat (cut to 25%, lane/designer-sig-metric: 50% read 19.6 pace steps): a monster's blow the wearer's
 //                     shell takes lands a quarter of what it took back on that monster, exact; another hero's shell nothing
-//   low-mend-blunt    #23 Ferry Pennies (reshaped): a Mend begun under 45% (healed past it or not) Blunts every monster next to the wearer
+//   low-mend-blunt    #23 Ferry Pennies (reshaped): a recovery ability begun under 60% (healed past it or not) Blunts every monster next to the wearer
 //                     (its next blow at half), none further; a Mend begun over the line, or another heal, nothing
 //   reset-from-move   The Wood Book: any Frost Lance hit makes Hoarfrost ready now, another move's nothing; the has filter (a planted
 //                     row): only on a chilled target, or another move's
@@ -52,7 +52,9 @@
 //                     the party -12.5% for 3 s, a fallen one not
 //   taunt-armor-break the piece #1 carried (a planted row): the monsters a Challenge takes off an ally lose a quarter of their armor; one
 //                     already on the tank is not taunted (the taunt names its monsters: `list`)
-//   near-fall-ready   #19 Lock-Keeper's Chain: an ally crossing its near-fall line readies Spring Tide, once a 30 s clock
+//   ready-party-guard #19 Lock-Keeper's Chain (reshaped 2026-12-23: Spring Tide was nearly always ready, so readying it paid nothing): while
+//                     Spring Tide is on the wearer's bar and off its cooldown, every living hero of the party takes 4% less, at any distance
+//   near-fall-ready   the piece #19 carried (a planted row): an ally crossing its near-fall line readies a move, once a 60 s clock
 //   cast-steeped      #20 Greened Bracers: a Green Sickness cast Steeps its caster (not its monster: `to: 'self'`), its next Greater Mend
 //                     casts 30% stronger and spends it
 //   kill-heal-any     #22 Slake Waders: a kill heals its hero 4%, hunting alone or in a party (dead in a party until 2026-12-22)
@@ -250,10 +252,11 @@ const cases = {
         && ((c.belowManaPm === undefined) === (c.ms === undefined) && (c.ms === undefined) === (c.clockMs === undefined))
         && (c.belowManaPm === undefined || (c.belowManaPm > 0 && c.belowManaPm < 1000 && c.ms % 100 === 0 && c.clockMs % 100 === 0 && c.clockMs >= c.ms)))) return id + ': costs ' + JSON.stringify(c);
       const a = s.aura;
-      if (a && !(['takenPm', 'regenPm', 'healPm'].filter((k) => a[k] !== undefined).length === 1 && Object.keys(a).every((k) => ['takenPm', 'regenPm', 'healPm', 'r', 'to', 'with', 'belowPm'].includes(k))
+      if (a && !(['takenPm', 'regenPm', 'healPm'].filter((k) => a[k] !== undefined).length === 1 && Object.keys(a).every((k) => ['takenPm', 'regenPm', 'healPm', 'r', 'to', 'with', 'belowPm', 'ready'].includes(k))
         && (a.takenPm === undefined || (Number.isInteger(a.takenPm) && a.takenPm < 0 && a.takenPm >= -300)) && (a.regenPm === undefined || (Number.isInteger(a.regenPm) && a.regenPm > 0 && a.regenPm <= 1000))
         && (a.healPm === undefined || (Number.isInteger(a.healPm) && a.healPm > 0 && a.healPm <= 1000)) && (a.r === undefined || (Number.isInteger(a.r) && a.r >= 1 && a.r <= 12))
-        && (a.to === undefined || (a.to === 'with' && a.with !== undefined && a.r === undefined)) && (a.with === undefined || (M.SG.SIGNATURES[a.with] && a.with !== id))
+        && (a.ready === undefined || (a.ready === s.move && !!M.AD.ABILITIES[a.ready]))
+        && (a.to === undefined || (a.to === 'party' && a.with === undefined && a.r === undefined) || (a.to === 'with' && a.with !== undefined && a.r === undefined)) && (a.with === undefined || (M.SG.SIGNATURES[a.with] && a.with !== id))
         && (a.belowPm === undefined || (Number.isInteger(a.belowPm) && a.belowPm > 0 && a.belowPm < 1000)))) return id + ': aura ' + JSON.stringify(a);
       if (s.save && !(Object.keys(s.save).join() === 'clockMs' && Number.isInteger(s.save.clockMs) && s.save.clockMs >= 60000 && s.save.clockMs % 100 === 0)) return id + ': save ' + JSON.stringify(s.save);
       if (!s.reacts.length && !s.saves && !s.stackPlus && !c && !a && !s.save && !rz) return id + ': a Signature with no rule';
@@ -624,19 +627,25 @@ const cases = {
     return null;
   },
   'heal-guard': (M) => {
-    const g = H(M, 1, 10, 3, 'healer', { mana: 999, maxMana: 999 }), a = H(M, 2, 11, 3, 'tank', { hp: 25, maxHp: 100 }), b = H(M, 3, 12, 3, 'mage', { hp: 50, maxHp: 100 });
+    const g = H(M, 1, 10, 3, 'healer', { mana: 999, maxMana: 999 }), a = H(M, 2, 11, 3, 'tank', { hp: 25, maxHp: 100 }), b = H(M, 3, 12, 3, 'mage', { hp: 60, maxHp: 100 });
     const inst = fight(M, [g, a, b]);
     wear(M, g, 'bargemans_pole');
     const sc = sc2(M, 54);
     const mend = M.AD.ABILITIES.greater_mend, circle = M.AD.ABILITIES.circle_of_renewal;
     M.HR.landHeal(g, b, 20, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
-    if (stacksOf(b, 'guarded').length) return 'a Greater Mend on a hero at 50% Guarded it';
+    if (stacksOf(b, 'guarded').length) return 'a Greater Mend on a hero at 60% Guarded it';
     M.HR.landHeal(g, a, 20, sc, false, circle, false, { inst, fx: null }); a.hp = 25; M.RX.drainReactions(inst, sc);
     if (stacksOf(a, 'guarded').length) return 'another heal Guarded';
-    /* healed from 25 to 60: the line is read as the heal begins */
+    /* healed from 59 to 94: the line is read as the heal begins */
+    a.hp = 59;
     M.HR.landHeal(g, a, 35, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
     const s = stacksOf(a, 'guarded');
-    if (s.length !== 1 || s[0].left !== 4000 || M.SE.effectPm(a, 'takenPm') !== -150) return 'a Greater Mend begun at 25%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -15% for 4 s)';
+    if (s.length !== 1 || s[0].left !== 2000 || M.SE.effectPm(a, 'takenPm') !== -100) return 'a Greater Mend begun at 59%: ' + JSON.stringify(a.statuses) + ' takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want Guarded -10% for 2 s)';
+    /* a planted row with a strength of its own (`pw`, permille of the status's row): half as much again */
+    a.hp = 25; a.statuses = [];
+    g.reacts = [{ kind: 'react', id: 'strong_test', on: 'heal', of: 'greater_mend', do: 'boon', status: 'guarded', pw: 1500, ms: 2000 }];
+    M.HR.landHeal(g, a, 35, sc, false, mend, false, { inst, fx: null }); M.RX.drainReactions(inst, sc);
+    if (M.SE.effectPm(a, 'takenPm') !== -150) return 'a boon at 1.5 times its row gives takenPm ' + M.SE.effectPm(a, 'takenPm') + ' (want -150)';
     return null;
   },
   'absorb-reflect': (M) => {
@@ -663,17 +672,17 @@ const cases = {
     const cast = (id) => { M.abilities.fire(inst, u, { row: M.AD.ABILITIES[id], target: u, lines: [] }, sc); M.RX.drainReactions(inst, sc); };
     cast('greater_mend'); u.hp = 150;
     if (stacksOf(a, 'blunted').length) return 'another heal under the line Blunted';
-    /* begun at 44%, healed past the 45% line: the line is read as the cast begins */
-    u.hp = 440;
+    /* begun at 59%, healed past the 60% line: the line is read as the cast begins */
+    u.hp = 590;
     cast('stand_fast');
-    if (!(u.hp > 450)) return 'CONTROL: Stand Fast healed to ' + u.hp + ' of 1000, not past the line';
+    if (!(u.hp > 600)) return 'CONTROL: Stand Fast healed to ' + u.hp + ' of 1000, not past the line';
     const got = [a, b, far].map((m) => stacksOf(m, 'blunted').length);
-    if (got.join() !== '1,1,0') return 'a Stand Fast begun at 44%: Blunted on the two beside and the far one ' + got + ' (want 1,1,0)';
+    if (got.join() !== '1,1,0') return 'a Stand Fast begun at 59%: Blunted on the two beside and the far one ' + got + ' (want 1,1,0)';
     if (M.SE.effectPm(a, 'dealtPm') !== -500) return 'Blunted cuts the next blow by ' + M.SE.effectPm(a, 'dealtPm') + ' permille, not 500';
     a.statuses = []; b.statuses = [];
-    u.hp = 460;
+    u.hp = 610;
     cast('stand_fast');
-    if (stacksOf(a, 'blunted').length) return 'a Stand Fast begun at 46% (over the 45% line) Blunted';
+    if (stacksOf(a, 'blunted').length) return 'a Stand Fast begun at 61% (over the 60% line) Blunted';
     return null;
   },
   /* ── BATCH 3 ── */
@@ -711,11 +720,36 @@ const cases = {
     if (M.SE.effectPm(a, 'armorPm') !== -250) return 'Armor Break keeps ' + M.SE.effectPm(a, 'armorPm') + ' permille of armor off, not 250';
     return null;
   },
+  'ready-party-guard': (M) => {
+    /* #19 Lock-Keeper's Chain: while Spring Tide is ready on the wearer's bar every hero below half health takes 8% less, wherever it stands; not
+       at half or over, not while it is on its cooldown, not off the bar, and not once the wearer has fallen */
+    const play = (bar) => {
+      const g = H(M, 1, 3, 3, 'healer', { hp: 49, maxHp: 100 }), a = H(M, 2, 25, 9, 'tank', { hp: 49, maxHp: 100 }), m = E(M, 10, 0, 26, 9, 1);
+      const inst = fight(M, [g, a, m], { risk: null });
+      inst.heroes = { 1: entry(M, bar) };
+      wear(M, g, 'lock_keepers_chain');
+      at(inst, sc2(M, 62), 5000);
+      return { g, a, eff: (h) => M.SE.effectPm(h, 'takenPm', M.SA.auraEffects(inst, h, 'takenPm')) };
+    };
+    const w = play(['greater_mend', 'spring_tide']), none = play(['greater_mend']);
+    if (w.eff(w.g) !== -80 || w.eff(w.a) !== -80) return 'with Spring Tide ready the wearer and a far ally at 49% take ' + [w.eff(w.g), w.eff(w.a)] + ' (want -80, -80)';
+    w.a.hp = 50;
+    if (w.eff(w.a) !== 0) return 'the cut held on a hero at half health: ' + w.eff(w.a);
+    w.a.hp = 49;
+    if (none.eff(none.a) !== 0) return 'the cut held with Spring Tide off the bar: ' + none.eff(none.a);
+    w.g.cds = { spring_tide: 5100 };
+    if (w.eff(w.a) !== 0) return 'the cut held while Spring Tide recharges: ' + w.eff(w.a);
+    w.g.cds = { spring_tide: 5000, greater_mend: 9000 };
+    if (w.eff(w.a) !== -80) return 'the cut did not come back with Spring Tide: ' + w.eff(w.a);
+    w.g.alive = false;
+    if (w.eff(w.a) !== 0) return 'the Chain held on after its wearer fell: ' + w.eff(w.a);
+    return null;
+  },
   'near-fall-ready': (M) => {
-    /* #19 Lock-Keeper's Chain: an ally crossing its near-fall line readies Spring Tide, once a 60 s clock (30 s until lane/designer-sig-batch5) */
+    /* the piece Lock-Keeper's Chain used to carry (a planted row): an ally crossing its near-fall line readies Spring Tide, once a 60 s clock */
     const g = H(M, 1, 10, 3, 'healer'), a = H(M, 2, 12, 3, 'mage', { hp: 1000, maxHp: 1000 }), m = E(M, 10, 0, 13, 3, 2);
     const inst = fight(M, [g, a, m]);
-    wear(M, g, 'lock_keepers_chain');
+    g.reacts = [{ kind: 'react', id: 'ready_test', on: 'near_fall', do: 'ready', move: 'spring_tide', clockMs: 60000 }];
     const sc = sc2(M, 62);
     at(inst, sc, 1000);
     g.cds = { spring_tide: 61000 };
@@ -1948,15 +1982,20 @@ const mutants = [
   /* (lane/designer-sig-metric) the Hat at the 50% that read 19.6 pace steps, over the band */
   { name: 'the Hat sends back half', case: 'absorb-reflect', edits: [[SG, "reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }]", "reacts: [{ on: 'absorb', do: 'reflect', pm: 500 }]"]] },
   { name: 'a status ignores its reach', case: 'low-mend-blunt', edits: [[RX, 'const list = Number.isInteger(row.r) ?', 'const list = false ?']] },
-  { name: 'the Pennies\' line at half health', case: 'low-mend-blunt', edits: [[SG, "belowPm: 450, do: 'status', status: 'blunted', r: 1 }", "belowPm: 500, do: 'status', status: 'blunted', r: 1 }"]] },
+  { name: 'the Pennies\' line at 65%', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }", "belowPm: 650, do: 'status', status: 'blunted', r: 1 }"]] },
+  { name: 'the Pennies\' line at half health', case: 'low-mend-blunt', edits: [[SG, "belowPm: 600, do: 'status', status: 'blunted', r: 1 }", "belowPm: 500, do: 'status', status: 'blunted', r: 1 }"]] },
+  { name: 'the Pole\'s line at half health', case: 'heal-guard', edits: [[SG, "of: 'greater_mend', belowPm: 600,", "of: 'greater_mend', belowPm: 500,"]] },
   /* ── batch 3: each row's case, its mutant (a new piece's seam or filter, else the row itself) ── */
   /* (lane/designer-sig-batch4) the Pavise at the -15% for 4 s that read 17.6 pace steps, over the band */
   { name: 'the Pavise at -15% for 4 s', case: 'taunt-party-guard', edits: [[SG, "status: 'guarded', pw: 1250, ms: 3000 }", "status: 'guarded', pw: 1500, ms: 4000 }"]] },
   { name: 'the Pavise guards only the tank', case: 'taunt-party-guard', edits: [[SG, "{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded'", "{ on: 'taunt', do: 'boon', to: 'self', status: 'guarded'"]] },
   { name: 'a taunt names no monsters', case: 'taunt-armor-break', edits: [[TG, "queueOn(inst, k, 'taunt', { n: took.length, list: took })", "queueOn(inst, k, 'taunt', { n: took.length })"]] },
-  { name: 'the Chain has no clock', case: 'near-fall-ready', edits: [[SG, "move: 'spring_tide', clockMs: 60000 }", "move: 'spring_tide' }"]] },
-  /* (lane/designer-sig-batch5: the Chain's clock as set, a minute; at the 30 s it was it read 13.0 pace steps, over the band) */
-  { name: 'the Chain at 30 s', case: 'near-fall-ready', edits: [[SG, "move: 'spring_tide', clockMs: 60000 }", "move: 'spring_tide', clockMs: 30000 }"]] },
+  { name: 'an ally near its line queues nothing', case: 'near-fall-ready', edits: [[DM, "queueOn(inst, h, 'near_fall', { t: target });", ';']] },
+  { name: 'the Chain holds while Spring Tide recharges', case: 'ready-party-guard', edits: [[SA, "  return !(own(w.cds, id) && w.cds[id] > int(inst.atMs));", '  return true;']] },
+  { name: 'the Chain works with Spring Tide off the bar', case: 'ready-party-guard', edits: [[SA, "  if (!slotsFor(h, 'ability').some((r) => r.slot.action.id === id)) return false;\n", '']] },
+  { name: 'the Chain covers only its wearer', case: 'ready-party-guard', edits: [[SA, "a.to === 'party' || w === unit", 'w === unit']] },
+  { name: 'the Chain at 4%', case: 'ready-party-guard', edits: [[SG, "aura: { takenPm: -80, to: 'party', ready: 'spring_tide', belowPm: 500 }", "aura: { takenPm: -40, to: 'party', ready: 'spring_tide', belowPm: 500 }"]] },
+  { name: 'the Chain covers a healthy party', case: 'ready-party-guard', edits: [[SG, "aura: { takenPm: -80, to: 'party', ready: 'spring_tide', belowPm: 500 }", "aura: { takenPm: -80, to: 'party', ready: 'spring_tide' }"]] },
   { name: 'a self boon lands on the cast\'s monster', case: 'cast-steeped', edits: [[SG, "do: 'boon', to: 'self', status: 'steeped' }", "do: 'boon', status: 'steeped' }"]] },
   { name: 'the Waders heal 3%', case: 'kill-heal-any', edits: [[SG, "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }]", "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 30 }]"]] },
   { name: 'family is never read', case: 'ice-stokes-fire', edits: [[RQ, '(row.family === undefined || familyOf(ctx.ability) === row.family)', 'true']] },

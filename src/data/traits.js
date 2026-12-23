@@ -210,7 +210,7 @@ export const TRAITS = Object.freeze({
   slaked_lime: T({ n: 47, name: 'Slaked Lime', slot: 'gloves', raises: 'offense', move: 'spell', key: 'weakness', source: 'lime_kilns', seat: 'mage',
     when: W('target_weak', 'eq', true), tip: '+{pct}% spell damage vs targets weak to it' }),
   kiln_watch: T({ n: 48, name: 'Kiln Watch', slot: 'helmet', raises: 'heal', key: 'mass_heal', source: 'lime_kilns', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party is below 85% health' }),
+    when: W('party_hp_pct', 'lt', 87), tip: '+{pct}% healing while the party is below 87% health' }),
   bog_footing: T({ n: 49, name: 'Bog Footing', slot: 'pants', raises: 'defense', key: 'low_hp', source: 'sallow_moss', seat: 'tank',
     when: W('self_hp_pct', 'lt', 50), tip: '−{pct}% damage taken below 50% health' }),
   drowned_oath: T({ n: 50, name: 'Drowned Oath', slot: 'belt', raises: 'offense', key: 'rally', source: 'sallow_moss', seat: 'melee_dps',
@@ -220,7 +220,7 @@ export const TRAITS = Object.freeze({
   seam_sense: T({ n: 52, name: 'Seam Sense', slot: 'gloves', raises: 'offense', key: 'execute', source: 'cobalt_delvings', seat: 'ranger',
     when: W('target_hp_pct', 'lt', 30), tip: '+{pct}% damage vs targets below 30% health' }),
   hangmans_knot: T({ n: 53, name: 'Hangman\'s Knot', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'gallowgate', seat: 'tank',
-    when: W('allies_below', 'gte', 1, 'under_60'), tip: '−{pct}% damage taken while any party member is below 60% health' }),
+    when: W('allies_below', 'gte', 1, 'under_65'), tip: '−{pct}% damage taken while any party member is below 65% health' }),
   short_drop: T({ n: 54, name: 'Short Drop', slot: 'body', raises: 'offense', key: 'desperate', source: 'gallowgate', seat: 'melee_dps',
     when: W('self_hp_pct', 'lt', 75), tip: '+{pct}% damage while you\'re below 75% health' }),
   /* THE THREE GROUNDS AFTER (the designer, 2026-12-15, next-grounds-2026-12-15.md: six new Traits, two a ground, on slots each ground

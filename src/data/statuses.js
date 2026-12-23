@@ -149,8 +149,9 @@ export const STATUSES = Object.freeze({
      Break, Weakened, Silenced and Sapped are shown: Roads options lay them, so a bar may test them (lane/roads-wave3; tests/hunt-core/
      talents.mjs bar-can-test) ── */
   /* POISON (15 #7 Floodwater Hatchets: "Rend also applies Poison, 20% of Rend's damage over 6 s"): a poison tick beside Bleed, a share of
-     the source's blow as Bleed's is. One stack; a new one restarts it. */
-  poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true,
+     the source's blow as Bleed's is. One stack; a new one restarts it. A Trait that reads a "poisoned" monster (Green Sickness's mark) reads
+     this one too (`countsAs`, src/core/hunt/trait-rules.js: Spore Dust, Lime Pit, Sour Vault). */
+  poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 20, tierPermille: TIERS, damageType: 'poison' }),
   /* ARMOR BREAK (22 Coal Hands, Coal Palm: "-25% armor for 6 s"): the monster keeps a quarter less of its defence. One a monster. */
   armor_break: Object.freeze({ id: 'armor_break', name: 'Armor Break', key: 'armor_break', durationMs: 6000, maxStacks: 1, armorPm: -250 }),
@@ -246,7 +247,7 @@ const ID = /^[a-z0-9_]{1,32}$/;
 const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'once']);
+  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'once', 'countsAs']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, silence, parry, healCutPm, castPm. */
 export function effectsOf(row) {
   const out = [];
@@ -286,6 +287,8 @@ export function validateStatus(row) {
   if (row.slowPm !== undefined && (!Number.isInteger(row.slowPm) || row.slowPm <= 0 || row.slowPm > 1000)) out.push(at + 'slowPm must be an integer 1..1000');
   if (row.silence !== undefined && row.silence !== true) out.push(at + 'silence is true or absent');
   if (row.parry !== undefined && row.parry !== true) out.push(at + 'parry is true or absent');
+  /* COUNTS AS ANOTHER STATUS where a Trait asks for that one (trait-rules.js statusOn): one step, never itself */
+  if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');
   /* A NEXT CAST RAISED (castPm, kindled): a whole permille and the moves whose cast spends it */
   if (row.castPm !== undefined && (!Number.isInteger(row.castPm) || row.castPm <= 0 || row.castPm > 1000)) out.push(at + 'castPm must be an integer 1..1000');
   if ((row.castPm === undefined) !== (row.castOf === undefined)) out.push(at + 'castPm and castOf come together (the share and the moves that spend it)');

@@ -403,6 +403,22 @@ const cases = {
      hits taken or heals. MEASURED on two seeds of an hour: 9% (Damped Down) to 25%.
      Drowned Oath's line is 65% since v0.3.39: the v0.3.38 fight settings keep a four healthier. MEASURED (8 seeds, 20 min each, Sallow Moss at its
      own Level, Steady, rank 3): a 60% line 5.2% pooled (3.4-7.4%), 63% 10.3%, 65% 13.1% (8.7-17.9%), 67% 20.3%. */
+  'poison-counts': (M) => {
+    /* A "poisoned" Trait (Lime Pit, Sour Vault, Spore Dust) reads the Poison a Signature lays as it reads Green Sickness's mark, and no other
+       status (2026-12-23, statuses.js `countsAs`). The Traits are found by their condition, so a new one is held to it as well */
+    const ids = Object.keys(M.GS.TRAITS).filter((id) => M.GS.TRAITS[id].when.metric === 'effect_missing' && M.GS.TRAITS[id].when.value === 'sickness');
+    if (ids.length < 3) return 'CONTROL: ' + ids.length + ' Traits read a poisoned monster';
+    for (const id of ids) {
+      const s = scene(M, id), ch = s.t.raises, steps = M.GS.GEAR_STEPS.traitSteps[RANK - 1], worn = [{ id, rank: RANK }];
+      for (const [status, want] of [['poison', steps], ['sickness', steps], ['chill', 0]]) {
+        s.set(false);
+        s.mon.statuses = [{ s: status }];
+        const got = condOf(M, s, ch, worn) - condOf(M, s, ch, []);
+        if (Math.abs(got - want) > 1e-9) return id + ' moved ' + ch + ' by ' + got + ' on a monster with ' + status + ' (want ' + want + ')';
+      }
+    }
+    return null;
+  },
   home: async (M) => {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root), D = (await import(pathToFileURL(join(M.root, 'src/data/danger.js')).href + V)).DANGER_GROUNDS, HOME_MIN = 5, low = [];
@@ -459,8 +475,10 @@ const mutants = [
   { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
   { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party is below 80% health'", "tip: '+{pct}% healing while the party is below 50% health'"]] },
   { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health'", "when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 70% health'"]] },
+  { name: 'Poison no longer counts as poisoned', case: 'poison-counts', edits: [[TR, 'STATUSES[st.s].countsAs === id', 'STATUSES[st.s].countsAs === null']] },
+  { name: 'Hangman\'s Knot waits for 60% health again', case: 'home', edits: [[TD, "when: W('allies_below', 'gte', 1, 'under_65'), tip: '−{pct}% damage taken while any party member is below 65% health'", "when: W('allies_below', 'gte', 1, 'under_60'), tip: '−{pct}% damage taken while any party member is below 60% health'"]] },
   { name: 'Drowned Oath waits for half health again', case: 'home', edits: [[TD, "when: W('allies_below', 'gte', 1, 'under_65'), tip: '+{pct}% damage while any party member is below 65% health'", "when: W('allies_below', 'gte', 1, 'under_50'), tip: '+{pct}% damage while any party member is below 50% health'"]] },
-  { name: 'Kiln Watch waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 85), tip: '+{pct}% healing while the party is below 85% health'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health'"]] },
+  { name: 'Kiln Watch waits for half health again', case: 'home', edits: [[TD, "when: W('party_hp_pct', 'lt', 87), tip: '+{pct}% healing while the party is below 87% health'", "when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
   { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },

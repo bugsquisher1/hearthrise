@@ -153,6 +153,8 @@ const OWN0 = 20;
    hunt eat all 20 of its own before the minute-4 deposit (a store buy the rule allows: Storage held nothing yet); read alone it ate 11.
    Each path now starts from one counter (the house pattern: CARRY-HORIZON's SEED), so the verdict is the rule's, not the order's. */
 const SETTLE_SEED = 1000;
+/* (45 min since 2026-12-23, 30 before: with its own Stand Fast the sword and shield had eaten 36 of its 40 by minute 30) */
+const SETTLE_MIN = 45;
 export async function settleReading(db, M) {
   const play = (stepMs) => H.inTx(db, async () => {
     await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [SETTLE_SEED]);
@@ -160,7 +162,7 @@ export async function settleReading(db, M) {
     await clock(T0);
     const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000 });
     const windows = [];
-    for (const t of H.ticksOf(stepMs, 30 * MIN)(h.from)) {
+    for (const t of H.ticksOf(stepMs, SETTLE_MIN * MIN)(h.from)) {
       /* a job lands Storage goods between two saves: at minute 4, before the settle that ends there */
       if (t === h.from + DEPOSIT_AT) await setStock(db, U, 0, {}, { cooked_shrimp: DEPOSIT });
       const r = await H.settleTo(db, M, t, { clock });
@@ -179,7 +181,7 @@ export function settleRed(x, tag = 'RS-SETTLE') {
     if (!p || !p.windows || !p.windows.length) { out.push(`${tag} harness: ${path} read nothing`); continue; }
     const last = p.windows[p.windows.length - 1];
     const firstBuy = p.windows.find((w) => w.store > 0);
-    if (!firstBuy) { out.push(`${tag} CONTROL ${path}: the hunt never reached the store in 30 minutes (${JSON.stringify(last)}): it ate too little to test`); continue; }
+    if (!firstBuy) { out.push(`${tag} CONTROL ${path}: the hunt never reached the store in ${SETTLE_MIN} minutes (${JSON.stringify(last)}): it ate too little to test`); continue; }
     if (firstBuy.own !== OWN0 + DEPOSIT || firstBuy.storage !== 0 || firstBuy.pending !== 0) {
       out.push(`${tag} ${path}: the first store food was bought at minute ${(firstBuy.t / MIN).toFixed(1)} with ${firstBuy.own} of its own eaten of ${OWN0 + DEPOSIT}, ${firstBuy.storage} in Storage and ${firstBuy.pending} on the way`);
     }

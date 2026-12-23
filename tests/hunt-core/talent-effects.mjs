@@ -634,7 +634,7 @@ const mutants = [
   { name: 'a melee filter reads any hit', case: 'reactions', edits: [[DM, 'melee: isMonster(source) && cheb(source, target) <= 1,', 'melee: false,']] },
   { name: 'a reaction ignores its clock', case: 'reactions', edits: [[RX, '  if (row.clockMs && readyAt(u.cds, key) > sc.atMs) return;\n', '']] },
   { name: 'a free cast costs its mana', case: 'reactions', edits: [[AB, '    const mana = react && react.free ? 0 : manaOn(inst, hero, v.mana, v.full);', '    const mana = manaOn(inst, hero, v.mana, v.full);']] },
-  { name: 'a reaction reads every move', case: 'reactions', edits: [[RX, '  if (row.of && ctx.ability !== row.of) return;\n', '']] },
+  { name: 'a reaction reads every move', case: 'reactions', edits: [[RX, '  if (row.of && !(row.itself ? ctx.ability === row.of : isMove(ctx.ability, row.of))) return;\n', '']] },
   { name: 'a taunt lost queues nothing', case: 'reactions', edits: [[TG, "  if (was && m.holdMs > 0 && isHero(was) && was.alive === true) queueOn(inst, was, 'taunt_lost', { m });\n", '']] },
   { name: 'a cut has no cap', case: 'cooldown-reset-cap', edits: [[RX, '  const next = Math.max(atMs, orig - capMs, ready - ms);', '  const next = Math.max(atMs, ready - ms);']] },
   { name: 'a new cast keeps the old cycle', case: 'cooldown-reset-cap', edits: [[RX, '  const orig = readyAt(u.cds, key) >= ready ? readyAt(u.cds, key) : ready;', '  const orig = Number.isInteger(u.cds[key]) ? u.cds[key] : ready;']] },

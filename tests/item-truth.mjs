@@ -104,18 +104,23 @@ const RULES = {
     return Math.abs(on - off - line.value) > NEAR ? 'the Bramble Blade\'s card says ' + line.text + ' and it lands ' + pct(on - off) + ' more on a plant' : null;
   },
   'IT-3': (M) => {
-    const hunt = 'mosslight_glade', at = (weapon) => hits(M, hunt, 25, 1, kit(M, 1, 25, { weapon }));
-    const sword = at('iron_sword'), hammer = at('iron_warhammer'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
+    /* (the hero casts nothing, 2026-12-23: each weapon type has its own abilities, and the sword's Lunge and the hammer's Crack Plate raise its
+       plain blows too. A bar with no ability plays the weapon's own, so it holds one that waits for 1% health) */
+    const hunt = 'mosslight_glade', never = (id) => ({ id: 't_never', action: { type: 'ability', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 1 }], join: 'and' });
+    const at = (weapon, own) => hits(M, hunt, 25, 1, { ...kit(M, 1, 25, { weapon }), bar: (role, s) => M.P.refBar(hunt).concat(s === 1 ? [never(own)] : []), spanMs: 10800000 });
+    const sword = at('iron_sword', 'reprisal'), hammer = at('iron_warhammer', 'dig_in'), said = (k) => M.MF.monsterFactsOf(k, hunt).weak;
     const bad = [];
     let read = 0;
     const same = more(sword, hammer, (k) => { const w = said(k); return !w || (w.weapon !== 'sword' && w.weapon !== 'hammer'); });
     for (const [weapon, lo, hi] of [['hammer', sword, hammer], ['sword', hammer, sword]]) {
       const kinds = Object.keys(lo).filter((k) => said(k) && said(k).weapon === weapon);
-      const got = more(lo, hi, (k) => kinds.includes(k));
-      if (got === null) continue;
+      const lands = more(lo, hi, (k) => kinds.includes(k));
+      if (lands === null || same === null) continue;
       read += 1;
-      const want = said(kinds[0]).damagePct / 100;
-      if (Math.abs(got - want) > NEAR + Math.abs(same || 0)) bad.push('the page says ' + weapon + 's land ' + pct(want) + ' more, they land ' + pct(got));
+      /* against what the same two weapons do to a monster weak to neither (the two weapon types' plain blows are not the same size), over three
+         hours: a hit rolls from 1 to its top, so 7% needs the count, and 5% is what is left of the dice */
+      const got = (1 + lands) / (weapon === 'hammer' ? 1 + same : 1 / (1 + same)) - 1, want = said(kinds[0]).damagePct / 100;
+      if (Math.abs(got - want) > NEAR + 0.05) bad.push('the page says ' + weapon + 's land ' + pct(want) + ' more, they land ' + pct(got));
     }
     return bad.join('; ') || (read ? null : 'CONTROL: no monster here is weak to a sword or a hammer');
   },

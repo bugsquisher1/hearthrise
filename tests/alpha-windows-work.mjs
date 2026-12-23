@@ -1202,7 +1202,7 @@ const MUTANTS = [
   ['jobs: a refused start names no verb', 'src/session/trade-intents.js', 'Object.assign(refusalOf(ans || {}), { verb, body: b })', 'Object.assign(refusalOf(ans || {}), { body: b })'],
   /* AW-J2 (jobWordRules), judged the same way */
   ['jobs: a hero at work reads idle', 'src/session/party-sections.js', "? openJobOf(cs) : null;", '? null : null;'],
-  ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t('work.block_job', { name: job.name }) : '';", "  return '';"],
+  ['jobs: a hunt is not blocked for a hero at work', 'src/shell/job-words.js', "  return job ? t(job.due ? 'work.block_job_done' : 'work.block_job', { name: job.name }) : '';", "  return '';"],
   ['jobs: a party start forgets the own hero at work', 'src/shell/job-words.js', 'return [cs, ...beside].filter(', 'return [cs].filter('],
   ['jobs: another party\'s worker blocks this one', 'src/shell/job-words.js', '(partyMembershipOf(p) || {}).id === mine.id)', '(partyMembershipOf(p) || {}).id)'],
   ['jobs: a finished job is told to stop', 'src/shell/job-words.js', "t(job.due ? 'work.block_job_done' : 'work.block_job',", "t('work.block_job',"],

@@ -21,7 +21,8 @@ import { serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { unopenedOf } from '../../session/piece-sections.js';
 import { bodyLoader } from '../body-loader.js';
 import { lazySheet } from '../lazy-sheet.js';
-import { endKindOf } from './report-kind.js';
+import { kindOf } from './report-kind.js';
+export { kindOf };
 import '../../data/text/late/early.js';
 
 export const ironOn = (ctx) => !!ctx && uiIron(ctx.doc);
@@ -138,4 +139,4 @@ export function whoRow(el, who) {
 
 const TITLES = Object.freeze({ train: 'early.re_title_train', climb: 'early.re_title_climb', descent: 'early.re_title_descent' });
 /** The window's name under the switch, by what the card on screen tells (`card()`): Hunt Report, Training Report, Climb Report; null keeps the row's. */
-export const ironReportTitle = (ctx, card) => (ironOn(ctx) ? t(TITLES[endKindOf(card())] || 'summary.ir_title') : null);
+export const ironReportTitle = (ctx, card) => (ironOn(ctx) ? t(TITLES[kindOf(card())] || 'summary.ir_title') : null);

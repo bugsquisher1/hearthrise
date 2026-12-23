@@ -28,7 +28,7 @@
 // ci-step: in-page-22 | Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
 // ci-run: node tests/tower-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
-// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js
+// mutant-anchors: src/session/tower-starts.js src/shell/windows/tower-iron.js src/shell/windows/tower-iron/parts.js src/shell/windows/tower-iron/climb.js src/shell/windows/tower.js src/styles/iron-tower.css src/shell/windows/report-ends.js src/shell/windows/report-kind.js src/shell/windows/hunt-summary.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-foot.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -91,6 +91,8 @@ const LOOK = (w) => {
 const ended = (e, hunt, reason, ms) => { const at = Date.now(), end = new Date(at).toISOString(), from = new Date(at - ms).toISOString(); e.hunt = { session_id: SID, hunt_id: hunt, ended: true, session: { id: SID, hunt, phase: 'ended', preset: 0, entered_at: from, ended_at: end, end_reason: reason } }; };
 const climbed = (e) => { world({ me: 32, others: [], paid: 30 })(e); ended(e, 'the_burning_tower', 'died', 780000);
   e.tower.last = { session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 0, first_gold: 5000, best_before: 27, board: { rank: 12, passed: 0, name: null } }; };
+/* ...and the same Tower while the party still climbs (hunting review H108: "Climb again" and "Continue Hunting" beside a climb still on) */
+const climbing = world({ run: 22, others: [] });
 const trained = (e) => { world({ others: [] })(e); ended(e, 'training_yard_melee', 'left', 2700000);
   e.training = Object.assign({ skills: ['melee', 'ranged', 'magic', 'defense'], quotes: [] }, e.training, { run: null, last_stop: { session: SID, reason: 'left', skill: 'melee', at: new Date().toISOString(), xp: 27240, paid: 1700, level: 14, from: 13 } }); };
 const ENDS = [
@@ -98,6 +100,7 @@ const ENDS = [
     presses: ['Return to Town', 'Climb Again', 'View Hearth Chest*'] }],
   ['training', trained, { title: 'Training Report', kick: 'Training Complete', head: 'Melee / Level 13 → 14', rows: ['Skill: Melee', 'Levels Gained: 1', 'Location: Training Yard'], keys: [], figs: ['Duration 45m', 'XP Gained 27,240', 'Total Cost 1,700 gp'],
     presses: ['Train Again*', 'Close'] }],
+  ['climb still on', climbing, { title: 'Climb Report', kick: 'Climbing', keys: [], presses: ['Close'] }, '.rp-kick'],
 ];
 const REPORT = (w) => {
   const win = document.querySelector(w), seen = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden', all = (q) => Array.from(win.querySelectorAll(q)).filter(seen), said = (q) => all(q).map((e) => e.textContent.trim()).join(' '), body = win.querySelector('.hs-win-body');
@@ -243,11 +246,11 @@ async function checks(overrides, shots, opts) {
       await page.waitForTimeout(200);
       if (await page.evaluate((w) => document.querySelector(w + '.bt-pane:not([hidden])').getAttribute('data-pane'), W) !== 'chest') fails.push('TI-8 closing the Story left the tab it was read over');
     });
-    if (runs('TI-10')) for (const [kind, env, want] of ENDS) {
+    if (runs('TI-10')) for (const [kind, env, want, shows = '.re-top'] of ENDS) {
       const { ctx, page, errors, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: env, shippedFonts: true });
       const card = '[data-hs-win="hunt-summary"]';
       if (up && !(await wait(page, (w) => !!document.querySelector(w), card, 3000))) await page.keyboard.press('l');
-      if (!up || !(await wait(page, (w) => { const e = document.querySelector(w + ' .re-top'); return !!e && e.getClientRects().length > 0; }, card, 9000))) fails.push('TI-10 CONTROL: no ' + kind + ' report');
+      if (!up || !(await wait(page, (w) => { const e = document.querySelector(w); return !!e && e.getClientRects().length > 0; }, card + ' ' + shows, 9000))) fails.push('TI-10 CONTROL: no ' + kind + ' report');
       else {
         await page.waitForTimeout(700);
         await shot(page, 'report-' + kind);
@@ -280,6 +283,8 @@ const MUTANTS = [
   ['TI-6 Leave goes on one press', 'src/shell/windows/tower-iron.js', "sc.leaveAsk = action === 'bt-leave'; sc.msg = '';", "if (action === 'bt-leave') { leaveNow(ctx); } sc.msg = '';"],
   ['TI-10 a climb keeps today\'s card', 'src/shell/windows/hunt-summary.js', 'patchIronReport(root, ctx, { cur, climb, name:', 'patchIronReport(root, ctx, { cur: climb ? null : cur, climb, name:'],
   ['TI-10 training keeps today\'s card', 'src/shell/windows/hunt-summary-iron.js', 'told = !!cur,', 'told = !!cur && !cur.train,'],
+  ['TI-10 a climb still on is offered again', 'src/shell/windows/hunt-summary.js', ' || (!!cur.live && ironOn(ctx)));', ');'],
+  ['TI-10 a climb still on keeps Continue Hunting', 'src/shell/windows/report-foot.js', "const run = live && kindOf(cur) !== '';", 'const run = false;'],
   ['TI-10 every report is a hunt\'s by name', 'src/shell/windows/report-kind.js', "if (card.train) return 'train';", ''],
   ['TI-9 the new Tower is drawn for everyone', 'src/shell/windows/tower.js', 'if (ctx && uiIron(ctx.doc)) return \'<div class="bt"></div>\';', 'if (true) return \'<div class="bt"></div>\';'],
 ];

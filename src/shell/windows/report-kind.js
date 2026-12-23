@@ -4,10 +4,13 @@
 // ════════════════════════════════════════════════════════════════════════
 import { runRulesOf } from '../../data/tower.js';
 
-/** 'train', 'climb', 'descent', or '' for a hunt (one still on is a hunt whatever its ground: its card is the running one). */
-export function endKindOf(card) {
-  if (!card || card.live) return '';
+/** 'train', 'climb', 'descent', or '' for a hunt, ended or still on. */
+export function kindOf(card) {
+  if (!card) return '';
   if (card.train) return 'train';
   const run = runRulesOf(card.hunt);
   return !run ? '' : run.family === 'catacomb' ? 'descent' : 'climb';
 }
+
+/** The same for a card that has ended; '' while it is still on. */
+export const endKindOf = (card) => (card && !card.live ? kindOf(card) : '');

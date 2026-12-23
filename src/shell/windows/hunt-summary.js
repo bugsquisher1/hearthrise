@@ -64,7 +64,7 @@ import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
-import { ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle } from './hunt-summary-iron.js';
+import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, patchIronReport, actIronReport, ironReportTitle } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
 export { sellOut };
 /* A TOWN TASK THAT ASKS FIRST (../back-in-town.js townAsk): its question's key, '' for none */
@@ -256,7 +256,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   cls(root, 'is-empty', !cur && !bare);
   if (cur) {
     text(root.querySelector('.hsum-title'), groundTitle(cur));
-    text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? t('summary.live_when', { time: dayTime(cur.since) }) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
+    text(root.querySelector('.hsum-when'), cur.live ? (cur.since ? (ironOn(ctx) && kindOf(cur) ? dayTime(cur.since) : t('summary.live_when', { time: dayTime(cur.since) })) : ironOn(ctx) ? '' : t('summary.live_row')) : cur.at ? dayTime(cur.at) : '');
     const st = cur === list[0] && !huntOpen ? staminaOf(cs) : null;
     /* the newest hunt, none open: what the hero did after it, from the server's pointer (../after-hunt.js) */
     /* ...or what came of the choice the hunt carried (a training session it opened is a hunt of its own, so this one is said either way) */
@@ -283,7 +283,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
        stood there reading "Hunt again off"): the same press, in the descent's word */
     const run = runRulesOf(cur.hunt);
     const descent = !climb && !cur.live && !!run && run.family === 'catacomb' && !!catacombOf(cs);
-    prop(toClimb, 'hidden', !(climb && tw) && !descent);
+    prop(toClimb, 'hidden', (!(climb && tw) && !descent) || (!!cur.live && ironOn(ctx)));   // no Climb Again beside a climb still on (H108)
     text(toClimb, t(descent ? 'catacomb.descend_again' : 'tower.climb_again'));
     /* A Call out series: how many fights the server counted, how many were won, what it charged (hunt-view/boss-loss.js seriesLine). */
     text(root.querySelector('.hsum-series'), cur.series || '');
@@ -495,7 +495,7 @@ export function doTown(ctx, cs, sc, repaint, cur, step) {
 }
 
 /* the window's name under the new interface ("Hunt Report", the prototype's); null keeps the row's */
-renderHuntSummary.title = (ctx) => ironReportTitle(ctx, () => { const { pick } = scratchOf(ctx.character), list = sanitizeSummaries(summariesOf(ctx.character)); return list.find((s) => s.id === pick) || (liveSummaryOf(ctx.character) ? null : list[0]); });
+renderHuntSummary.title = (ctx) => ironReportTitle(ctx, () => { const { pick } = scratchOf(ctx.character), list = sanitizeSummaries(summariesOf(ctx.character)); return list.find((s) => s.id === pick) || liveSummaryOf(ctx.character) || list[0]; });
 
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;

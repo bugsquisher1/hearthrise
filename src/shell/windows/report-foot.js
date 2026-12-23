@@ -21,6 +21,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { staminaOf } from '../../session/hunt-sections.js';
 import { askStands } from '../armed-ask.js';
 import { townAsk } from '../back-in-town.js';
+import { kindOf } from './report-kind.js';
 
 /** The facts and the presses today's card has not, put in once among its own (hunt-summary.js). */
 export function dressFoot(root, make) {
@@ -51,10 +52,11 @@ export function patchFoot(root, ctx, { cur, newest, first, end = null, way, ret,
   if (asked && spare.offsetWidth && !spare.style.minWidth) style(spare, 'min-width', spare.offsetWidth + 'px');
   if (!asked) style(spare, 'min-width', '');
   prop(spare, 'hidden', !step); text(spare, !step ? '' : asked ? t('controls.sure') : t('summary.rp_spare_for', { total: gold(step.gold) })); attr(spare, 'title', step && step.words ? step.words : null);
-  prop(q('.rp-on'), 'hidden', !live);
+  const run = live && kindOf(cur) !== '';   // a climb still on: its report closes, and keeps no "Continue Hunting"
+  prop(q('.rp-on'), 'hidden', !live || run);
   const leave = q('.rp-leave');
   prop(leave, 'hidden', !ret || !live); prop(leave, 'disabled', st.pending); text(leave, t(askStands(st, 'leave') ? 'controls.sure' : 'early.wb_leave'));
   /* a session at the yard ends in town, so its report closes; a climb's main press is its own */
   prop(home, 'hidden', !now || live || first || (!!end && end.kind === 'train')); if (!sc.pending) cls(home, 'is-primary', again.disabled && !way && !end);   // a press in flight turns nothing gold
-  prop(q('.rp-close'), 'hidden', !home.hidden || live);   // Return to Town closes the report, and so does Continue Hunting
+  prop(q('.rp-close'), 'hidden', !home.hidden || (live && !run));   // Return to Town closes the report, and so does Continue Hunting
 }

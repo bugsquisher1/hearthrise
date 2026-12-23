@@ -45,7 +45,8 @@ export function crop(img, x0, y0, n) {
   return out;
 }
 
-/** Every file a re-pour writes: path -> bytes. `bodies` { id: { from: 'set/id', pour, after?(img, cell), headAt?: [x, y], plain?: the pour leaves none of
+/** Every file a re-pour writes: path -> bytes. `bodies` { id: { from: 'set/id', pour, after?(img, cell), headAt?: [x, y], rim?: its own rim light in place of
+    the source's (build.mjs), plain?: the pour leaves none of
     the colours the source's restyle moves, so the body carries none } }, `icons` { id: [from, pour] },
     `props` { id: ['set/id', pour] }, written to `propSet`. */
 export function repours({ set, ground, tool, bodies, icons, props = {}, propSet = '' }) {
@@ -64,6 +65,7 @@ export function repours({ set, ground, tool, bodies, icons, props = {}, propSet 
     out.set(`art/world/${set}/${id}.png`, encodePNG(p));
     const own = { ...side, id, source: id + '.png', material: 'native', notes: note + ' Source sidecar: ' + side.notes };
     if (b.plain) delete own.restyle;
+    if (b.rim) own.rim = b.rim;
     out.set(`art/world/${set}/${id}.json`, Buffer.from(JSON.stringify(own, null, 2) + '\n'));
     let head;
     if (b.headAt) head = crop(p, ...b.headAt, 32);

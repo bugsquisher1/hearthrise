@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-smelter.png",
   "size": [1024,1004],
-  "pixels": "528b011221c8f6f34921cd0abcb3fce5e832f9014d43959f4e611c508dedd3f6",
+  "pixels": "0c37d2ee2c4e8f93dca2987494e169f6d236d5412d3161ffb7bb4b98819edf0e",
   "sprites": {
     "gs_copper_crane": {
       "class": "building",
@@ -66,6 +66,27 @@
           "loop": false,
           "dirs": {
             "s": [[99,0]]
+          }
+        }
+      }
+    },
+    "gs_scorch_mark": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [47,29],
+      "anchor": [18,28],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 23,
+      "contact": [15,36],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[660,969]]
           }
         }
       }

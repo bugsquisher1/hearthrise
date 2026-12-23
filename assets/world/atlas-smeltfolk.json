@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-smeltfolk.png",
   "size": [2048,1532],
-  "pixels": "9c925dbd396b972a00e0d29ce32088b21bcfaed43461cd435442918d26118793",
+  "pixels": "86ae583e8c7c4b9932f14dedf43dcc5b435702295db1363be8a96cc0ba0b819b",
   "sprites": {
     "crucible": {
       "class": "vermin_flier",

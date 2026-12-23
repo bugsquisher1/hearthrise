@@ -262,7 +262,7 @@ const L = ':root[data-ui="iron"]:not(:lang(en)) ';
 const MUTANTS = [
   ['IL-3 an index word is cut', 'src/styles/iron-market.css', ':root[data-ui="iron"]:not(:lang(en)) .mk-tabx { white-space: normal; }', ''],
   ['IL-5 a hero\'s facts are cut at the row\'s end', 'src/styles/heroes.css', '.hz-row .hz-facts { display: flex; flex-wrap: wrap;', '.hz-row .hz-facts { display: flex;'],
-  ['IL-10 a ground\'s name is cut', 'src/styles/hunts-iron.css', 'letter-spacing: 0; white-space: normal; }', 'letter-spacing: 0; }'],
+  ['IL-10 a ground\'s name is cut', 'src/styles/hunts-iron.css', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; white-space: normal; }', ':not(:lang(en)) .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }'],
   /* one long plate for every language since fitTitle (IL-8); the older rule for Portuguese and Polish alone said the same twice, so it is gone */
   ['IL-1 a small window\'s plate keeps the width a wide one has', 'src/styles/iron.css', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title { left: calc(50% - 11 * var(--m-ap)); max-width: calc(100% - 74 * var(--m-ap));', ':root[data-ui="iron"] .hs-win-head.is-long > .hs-win-title {'],
   ['IL-2 a menu word is wider than its press', 'src/data/text/pl-PL/data/shell-windows.js', "Social: 'Gracze'", "Social: 'Społeczność'"],

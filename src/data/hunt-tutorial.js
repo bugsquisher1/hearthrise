@@ -25,8 +25,7 @@
 //                { skill, work } the skill and its recipe, { task } Tamsin's task
 //     hooks      the ring hooks the card's way needs that the client does not carry yet (lane 2 adds them); the
 //                card shows without them. Tokens: {store} (the store rune B5 names), {slot} (the card's bar slot),
-//                {other} (another hero's strip slot), {spell} (the rune spell "A spell costs runes" offers),
-//                {shot} (the ammo stack 'No Ammunition' names)
+//                {other} (another hero's strip slot), {spell} (the rune spell offered), {shot} (the ammo stack 'No Ammunition' names)
 //     inWindow   the words once the card shows INSIDE its window (it no longer says "open X")
 //     hooksFirst a Hunts card whose press is on the ground's page and is not Enter (Bring all): its hooks ring before the ground's line
 //     when      the facts the card needs to be on the hero's way (all of them); unmet = passed by

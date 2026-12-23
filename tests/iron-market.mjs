@@ -350,9 +350,9 @@ const MUTANTS = [
   ['IM-10 the line after a purchase is cut', 'src/styles/iron-market.css', 'white-space: normal; text-wrap: balance; color: var(--k-value); }', 'white-space: nowrap; color: var(--k-value); }'],
   ['IM-7 two Wanted listings read as one', 'src/shell/windows/market/iron-parts.js', "(bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold)", 'gold'],
   ['IM-8 Escape closes the Market over its open list', IRON, "  win.addEventListener('keydown', onKey, true);\n", ''],
-  ['IM-9 a listing made after sign-in is never watched', WATCH, 'if (iron()) hearNewest();', ''],
+  ['IM-9 a listing made after sign-in is never watched', WATCH, '    hearNewest();\n', ''],
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
-  ['IM-9 a reload is called an absence', WATCH, '!told && !iron()', '!told'],
+  ['IM-9 a reload is called an absence', WATCH, '!told && !uiIron(win.document)', '!told'],
   ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];

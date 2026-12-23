@@ -181,22 +181,17 @@ export function renderHuntSummary() {
     + '<section class="hsum-live"><h3 class="hw-ledger-head is-on">' + t('hunting.just_now') + '</h3><ul class="hsum-falls hsum-live-falls"></ul></section>'
     + '<section class="hsum-card">'
     + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
-    /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat under Top loot, below the fold at 1440x900): a Very Rare's or a Signature's
-       row, in its own frame, over the result; a Rare keeps its place first under Top loot */
+    /* A BIG FIND LEADS THE CARD (played 2026-12-23: a Very Rare sat below the fold at 1440x900): a Very Rare or a Signature, over the result */
     + '<ul class="hsum-finds hsum-list"></ul>'
-    /* THE RESULT, FIRST (UI audit 2026-11-18 #1: three chores led the card and every number sat under the fold): the Level line, the three
-       figures, then why it ended (../result-block.js, the away card's block too) */
+    /* THE RESULT, FIRST (UI audit 2026-11-18 #1): the Level line, the three figures, then why it ended (../result-block.js, the away card's block too) */
     + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
-       the first open one is the card's one gold press, and a done one stays, ticked. Right after the result, over Top loot
-       (2026-12-18: it is the first time the game says what to do next, and it opened under the fold at 1366x657). */
+       the first open one is the card's one gold press, and a done one stays, ticked. Over Top loot (2026-12-18: under the fold at 1366x657). */
     + '<section class="hsum-town"><h4 class="hw-ledger-head hsum-h-town is-on">' + esc(t('summary.town_head')) + '</h4><ul class="hsum-steps"></ul></section>'
-    /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight). Each list's first class is its
-       own: window-fit.js reads boxes of one tag and first class side by side as rows, so it dropped the whole loot list as one cut row */
+    /* TOP LOOT next. Each list's first class is its own: window-fit.js reads boxes of one tag and first class as rows, and dropped the whole list as one */
     + '<h4 class="hw-ledger-head hsum-h-loot">' + t('hunting.top_loot') + '</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-loot hsum-list"></ul><ul class="hsum-mates hsum-falls"></ul>'
-    /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, after the loot and the steps home (critic 2 F24,
-       2026-12-13: on a 900 px screen it pushed Back in town out of the first view), with the details */
+    /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, after the loot and the steps home (critic 2 F24), with the details */
     + moreHtml(riskHtml()
     /* the details, quiet, right over the presses (under them they peeked from below a sticky foot, AW-66) */
     + '<dl class="hsum-stats">' + STATS.map(([k, label]) => '<div class="hsum-stat"><dt>' + label + '</dt><dd data-stat="' + k + '"></dd></div>').join('') + '</dl>'

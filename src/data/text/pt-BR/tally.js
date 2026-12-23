@@ -39,6 +39,7 @@ export const TALLY = {
   done_bag: 'Concluída. Bolsa cheia.',
   counting_here: 'Contando em {ground}',
   not_here: 'Não conta aqui',
+  call_not_counted: 'Lutas avulsas (Chamar): Não contam',
   keep: 'Repetir',
   keep_why: 'Aceita a tarefa novamente assim que a Tamsin pagar.',
   keep_on: 'Repetir: Ligado',

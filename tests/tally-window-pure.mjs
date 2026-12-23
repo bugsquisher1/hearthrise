@@ -48,6 +48,7 @@
 //   TW-23 THE DAY ENDS UNDER A HERO IN TOWN: past the server's day_ends_at an open hero is read again (town-poll.js settleNewDay), spread over
 //         the pages open at the reset, never in a hunt, slower each time, and no more once a new day is named (its page: tally-window.mjs TW-25)
 //   TW-24 the first task, the game's own gift, goes with the Mill Cellar unsaid
+//   TW-28 a task for a boss with a Call Out press says those fights are not counted, and no other task does
 //   TW-7  FAIL SAFE: with no tally section nothing is read and she says nothing
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
@@ -105,7 +106,7 @@ function cssWords(base) {
 /** The modules the rules read, from `base` (the repository, or a temp copy of src with a mutant planted). */
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
+  return { TD: await imp('src/data/tally-tasks.js'), TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
     TP: await imp('src/session/town-poll.js') };
 }
@@ -278,6 +279,11 @@ async function pure(base) {
     if (await none.go(120000)) fails.push('TW-23 a hero with no tally section was read again');
   }
 
+  { // TW-28 (a player's message 2026-12-23: the Rat King called out five times, and none of it counted for her task)
+    const said = M.TD.TALLY_TASKS.map((r) => [r.id, M.TW.callWords(r.id)]).filter(([, w]) => w);
+    if (JSON.stringify(said) !== '[["sewer_rat_king","Call Out Fights: Not Counted"]]') fails.push('TW-28 the tasks that say it: ' + JSON.stringify(said));
+  }
+
   { // TW-24 (2026-12-23): the first task is the game's own gift, so its leaving with the Mill Cellar goes unsaid, whatever her board's answer lists
     const outgrew = Object.assign(clone(BOARD), { released: [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T11:50:00.000Z' }] });
     const answer = /** @type {any} */ (await M.TI.tallyBoard({ server: { rpc: async () => ({ ok: true, status: 200, body: outgrew, closed: false }) } }, characterOf(TOWN)));
@@ -313,6 +319,7 @@ const MUTANTS = [
   /* TW-14: her line per state (mocks 2026-11-11) */
   ['her line counts one kill more than the server', 'src/shell/windows/tally.js', "{ down: whole(open.kills), left: whole(open.target - open.kills) }", "{ down: whole(open.kills + 1), left: whole(open.target - open.kills - 1) }"],
   ['her line is the same in every state', 'src/shell/windows/tally.js', "  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);", "  return t('tally.say_none');\n  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);"],
+  ['every task of a called ground says Call Out fights are not counted (TW-28)', 'src/shell/windows/tally.js', 'c.of === row.monster && c.from === row.hunt', 'c.from === row.hunt'],
   /* TW-24: nothing held, and the first task gone with the Cellar */
   ['with nothing held she tells her story again', 'src/shell/windows/tally.js', "'tally.say_first' : 'tally.say_none'", "'tally.say_first' : 'tally.say_first'"],
   /* TW-15, TW-17: the once note's reader and the creature's head */
@@ -332,5 +339,5 @@ const MUTANTS = [
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/tally-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-17, TW-7)' })
+  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-28, TW-17, TW-7)' })
   .then((code) => process.exit(code));

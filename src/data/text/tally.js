@@ -50,6 +50,8 @@ export const TALLY_TEXT = Object.freeze({
   done_bag: 'Complete. Free an inventory slot to collect.',
   counting_here: 'Counting in {ground}',
   not_here: 'Not counting here',
+  /* a boss task whose boss has a Call Out press on his ground's page (tally.js callWords) */
+  call_not_counted: 'Call Out Fights: Not Counted',
   /* the box on a held task (audit 2026-11-15 F6: it read "Keep" beside Abandon, and nothing said keep what): its label, and its hover */
   keep: 'Repeat',
   keep_why: 'Takes this task again as soon as Tamsin pays for it.',

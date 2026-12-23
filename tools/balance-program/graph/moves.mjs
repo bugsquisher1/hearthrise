@@ -280,6 +280,7 @@ export const LEVER_MOVES = Object.freeze({
   'econ.work-benches': [['+sink.other', 'a bench tier is gold burned once, 10 to 150 hours of wage each (trades.js WORK_BENCHES, hr_bench_buy); lit, it takes the job fee\'s place'],
     ['+gold.day', 'a tier runs a batch 5% faster (trades.js benchPacePm), so a day of work makes more goods to sell; the trade XP an hour is unchanged']],
   'econ.work-tool': [['+sink.other', 'a dearer or shorter-lived Shop tool burns more gold a work-hour (trades.js WORK_TOOL, hr_work_tool_price); a made one burns none']],
+  'econ.tool-wears-from': [['-sink.other', 'a higher Level keeps more companies\' tools from wearing (bench-goods.js TOOL_WEARS_FROM, hr_work_tool.wears_from), so fewer replacements are bought']],
   'econ.work-fits': [['+gold.day', 'a faster or surer batch lands more goods a work-hour to sell (trades.js WORK_FITS pacePm, yieldPm); no fitting burns gold'],
     ['+town.skill', 'Keen gives a job more trade XP for the same work (trades.js WORK_FITS xpPm), so a day of work reaches a higher trade Level']],
   'econ.store-lag': [['~sink.other', 'a store further behind asks V at a lower step (a smaller sink, a weaker good); a higher floor share bids more for surplus (a larger faucet, inside the day budget)']],

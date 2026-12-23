@@ -565,6 +565,10 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'm-lock': doLock(st, id, repaint); return true;
     case 'm-give': doGive(st, id, Number(el.getAttribute('data-to')), repaint); return true;
     case 'm-select': toggleSelect(sc, id); sc.menu = null; repaint(); return true;
+    /* beside an open Storage (?ui=iron, store-side.js) */
+    case 'm-put': closeMenu(ctx, st); if (st.door) st.door.put({ item: id }, { all: true }); return true;
+    case 'm-some': { const r = el.getBoundingClientRect(); closeMenu(ctx, st); if (st.door) st.door.some(id, { x: r.left, y: r.top }); return true; }
+    case 'm-look': Object.assign(sc, { menu: null, cursor: id, look: id, piece: null, worn: null, slot: null, ask: null }); repaint(); body.querySelector('.hw-inv').focus({ preventScroll: true }); return true;
     case 'm-link': linkInChat(ctx, id); closeMenu(ctx, st); return true;
     case 'm-rule': doRule(st, id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;

@@ -50,6 +50,7 @@ import { huntSuppliesHtml, patchHuntSupplies, SUPPLY_ROWS } from './hunt-supplie
 export { actStoreRow } from './store-row.js';
 export { actItem } from './item-acts.js';
 import { storeRowHtml, patchStoreRow } from './store-row.js';
+import { settleAtStore } from './store-side.js';
 import { roomOver } from '../../iron-place.js';
 
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
@@ -184,6 +185,7 @@ export function patchIronBag(root, st, ctx, overWords) {
 function paintBag(root, st, ctx, overWords) {
   const { sc } = st, rare = rareShown(st);
   leavePage(st);
+  settleAtStore(st);
   /* Reroll pressed in Item Details goes with the item: the Inventory closed and opened again shows neither */
   if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */

@@ -10,7 +10,9 @@
 -- LOCK: every save writes hunt_instances, so the swap waits at most 3 s for its lock (then the file fails whole and can run again), adds the check NOT VALID
 -- and proves the rows after it (51 live, 4 with a world). A re-apply finds the check as this file leaves it and takes no lock.
 -- ORDER: after 1595. EDGE: before (the old engine stays under the old bound; the new one needs this room).
--- REVERSIBLE: put 16384 back in hr_hunt_limits and re-run §1, once no open hunt holds a larger world.
+-- REVERSIBLE only once no open hunt holds a larger world: then put 16384 back in hr_hunt_limits and re-run §1. Before that, leave BOTH as they are:
+--   the row alone at 16,384 already makes the database refuse that hunt's saves, whichever engine runs (Security, S-230). An older engine on this
+--   database is safe: it holds its own smaller limit, and a bigger fight saves again from its last save once this engine is back.
 -- PRE-EA SECURITY LIST: S-230.
 -- ════════════════════════════════════════════════════════════════════════
 

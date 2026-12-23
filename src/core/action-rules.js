@@ -62,7 +62,8 @@ function isEssential(id, line) {
    A store supply is not an item. `hs.basics` is the SERVER's catalogue
    (hr_hunt_basic_supplies: id → { kind, price, heals, mana, partner }), never a
    client value. WHICH row a use buys is the PLAYER's (Tyler 2026-10-19/21): a bar
-   slot names ONE item; the game never picks one. A store use is paid from `hs.purse` (the
+   slot names ONE item; the game never picks one (a store row spends the hero's own
+   version of itself first, resolveLine below). A store use is paid from `hs.purse` (the
    character's gold at the window start plus the coins this window has earned).
    The database re-prices every use from its own catalogue and debits it in the
    locked settle (one `supply_buy` ledger row per settle). */
@@ -182,11 +183,17 @@ export function canAfford(hs, price) {
 /* ── THE ONE SUPPLY RESOLVER (architecture contracts §1.2 / S5; HUNT_SCREEN_SPEC
    §3.4, §3.8) ──────────────────────────────────────────────────────────────
    `resolveLine(hs, id, store)` answers which line ONE use of the item a slot
-   names comes from (Tyler 2026-10-21, designer-confirmed: a slot names ONE
-   item, with no hidden fallback; the player builds the fallback by slot order):
+   names comes from. OWN GOODS FIRST, on every kind of slot (the owner,
+   2026-12-23; ruling SU-2: "own stock is used first, then the store"):
      a crafted FOOD or DRINK   the hero's OWN carried line only (free); none left
                                is `none` and the slot is struck
-     a STORE food or drink     that store row (hr_hunt_basic_supplies), bought
+     a STORE food or drink     the hero's own crafted version of it first (the
+                               row's `partner`: Turnip Juice for Thin Turnip
+                               Juice; free), then that store row
+                               (hr_hunt_basic_supplies), bought. Only its own
+                               version: another food or drink is its own slot.
+                               `buys` (conditions.js placeBar: the bar keeps that
+                               version, on a slot switched Off): bought at once
      an arrow or a rune        its own line first, then the store row the slot
                                names (`store`), else its plain partner; `store`
                                null = carried only (a rune spell's default)
@@ -199,13 +206,14 @@ export function canAfford(hs, price) {
    Food and drink (src/core/hunt/consumables.js) and runes and ammo
    (src/core/hunt/abilities.js) all resolve here. */
 
-export function resolveLine(hs, want, store) {
+export function resolveLine(hs, want, store, buys = false) {
   if (!hs) return { why: 'none' };
   const c = Object.prototype.hasOwnProperty.call(CONSUMABLES, want) ? CONSUMABLES[want] : null;
   if (c && c.source === 'own') return leftOf(hs, want) > 0 ? { id: want, source: 'own', price: 0 } : { why: 'none' };
   if (c) {
     const b = basicOf(hs, want);
     if (!b) return { why: 'none' };
+    if (!buys && leftOf(hs, b.partner) > 0) return { id: b.partner, source: 'own', price: 0 };
     if (!storeAllowed(hs)) return { why: 'store_off' };
     /* a carried use (THE SHEAF) is free */
     if (carriedOf(hs, want) > 0) return { id: want, source: 'store', price: 0 };

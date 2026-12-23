@@ -88,7 +88,7 @@ import { isShield } from './shields.js';
 import { deriveProfile } from '../core/member.js';
 import { ABILITIES, abilitySkill, partyOnly } from './abilities.js';
 import { skillLevelFromXp } from '../core/xp.js';
-import { CONSUMABLES } from './consumables.js';
+import { CONSUMABLES, ownVersionOf } from './consumables.js';
 import { RUNE_FAMILIES } from './runes.js';
 import { ROLE_DEFAULTS, ACTION_SET_LIMITS } from './rule-subjects.js';
 import { START_EQUIPMENT, START_BAR } from './start-kit.js';
@@ -724,7 +724,8 @@ const waitingSlot = (f) => (Array.isArray(f.slots) ? f.slots.findIndex((s) => on
   && (!f.discipline || ABILITIES[s.id].disciplines.includes(f.discipline)) && !underUnlock(f, ABILITIES[s.id]) && !!countWait(s)) : -1);
 /* The first pair where a STORE food slot eats while the hero's own food would wait: it fires at a higher HP than an
    own food slot that still holds stock, or at the same HP from an earlier slot (the engine fires the first slot whose
-   conditions pass, conditions.js pickSlot). { store, own } slot indices, or null. */
+   conditions pass, conditions.js pickSlot). Never the store's version of that very food: its slot eats the hero's own first.
+   { store, own } slot indices, or null. */
 function storeFirst(f) {
   if (!Array.isArray(f.slots)) return null;
   for (let o = 0; o < f.slots.length; o++) {
@@ -732,7 +733,7 @@ function storeFirst(f) {
     if (!on(O) || !ownFood(O) || hpBelow(O) === null || O.count === 0) continue;
     for (let s = 0; s < f.slots.length; s++) {
       const S = f.slots[s];
-      if (!on(S) || !isStore(S) || BASIC_INDEX[S.id].kind !== 'heal' || hpBelow(S) === null) continue;
+      if (!on(S) || !isStore(S) || BASIC_INDEX[S.id].kind !== 'heal' || hpBelow(S) === null || ownVersionOf(S.id) === O.id) continue;
       if (hpBelow(S) > hpBelow(O) || (s < o && hpBelow(S) >= hpBelow(O))) return { store: s, own: o };
     }
   }
@@ -907,11 +908,12 @@ const FACTS = Object.freeze({
   food_order_bad: (p, f) => (Array.isArray(f.slots) ? storeFirst(f) !== null : null),
   food_order: (p, f) => (Array.isArray(f.slots) ? storeFirst(f) === null : null),
   bar_saved: (p, f) => (Array.isArray(f.stored) ? f.stored.some(Boolean) : null),
-  /* the bar the hero RUNS drinks its own `item` before any store drink (the start bar does: QA pass 14, 1125-drink-own-first.sql) */
+  /* the bar the hero RUNS drinks its own `item` before it buys one (the start bar does: QA pass 14, 1125-drink-own-first.sql; so does a slot of the
+     store's version of it) */
   drink_slot: (p, f) => {
     if (!Array.isArray(f.slots)) return null;
     const own = slotOf(f, (s) => isDrink(s) && s.id === p.item), st = slotOf(f, (s) => isDrink(s) && isStore(s));
-    return own >= 0 && (st < 0 || own < st);
+    return st >= 0 && ownVersionOf(f.slots[st].id) === p.item && !f.slots.some((s) => s && s.id === p.item && !on(s)) ? true : own >= 0 && (st < 0 || own < st);
   },
   carries: (p, f) => known(f.carried, (c) => c[p.item] >= (p.n || 1)),
   stored_item: (p, f) => known(f.bank, (b) => b[p.item] >= (p.n || 1)), // in Storage, where a job's goods land (playtest loop 12)
@@ -1291,7 +1293,8 @@ const SAY = Object.freeze({
   first_eat: (f) => {
     const ate = used(f, 'food', 'own');
     const item = ate && ate.length ? ate[0].item : null;
-    const i = item ? slotOf(f, (s) => s.type === 'consume' && s.id === item) : -1;
+    let i = item ? slotOf(f, (s) => s.type === 'consume' && s.id === item) : -1;
+    if (i < 0 && item) i = slotOf(f, (s) => s.type === 'consume' && ownVersionOf(s.id) === item);   // a store food's slot that ate the hero's own version
     if (i < 0 || hpBelow(f.slots[i]) === null) return null;
     return { text: t('coach.first_eat', { item: name(item) }), barSlot: i };
   },
@@ -1300,11 +1303,12 @@ const SAY = Object.freeze({
     const d = used(f, 'drink'), had = d && d.length ? d[0].item : null;
     const mana = (s) => isDrink(s) && below(s, 'self_mana_pct') !== null;
     let i = had ? slotOf(f, (s) => mana(s) && s.id === had) : -1;
+    if (i < 0 && had) i = slotOf(f, (s) => mana(s) && ownVersionOf(s.id) === had);
     if (i < 0) i = slotOf(f, mana);
     if (i < 0) return null;
-    const s = f.slots[i];
-    if (isStore(s) && priceOf(f, s.id) === null) return null;
-    return { text: isStore(s) ? t('coach.first_drink_store') : t('coach.first_drink_own', { item: name(s.id) }), barSlot: i };
+    const s = f.slots[i], own = !isStore(s) ? s.id : ownVersionOf(s.id) === had ? had : null;
+    if (!own && priceOf(f, s.id) === null) return null;
+    return { text: own ? t('coach.first_drink_own', { item: name(own) }) : t('coach.first_drink_store'), barSlot: i };
   },
   /* unstated until the server's recruit press is ready (never a card on a guess): its count in the words */
   more_heroes: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.more_heroes', { count: f.recruits.count }) } : null),

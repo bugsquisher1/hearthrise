@@ -1363,6 +1363,16 @@
         "bytes": 4211792,
         "on": "2026-12-22",
         "why": "hunt look-ahead (1618) on set/v0.3.38: hunt-look.js and its store statements"
+      },
+      {
+        "bytes": 4213334,
+        "on": "2026-12-23",
+        "why": "a Shop food or drink slot uses the hero's own crafted version first (1670): the rule in resolveLine, slotStock's own version and the consumable rows' twin column"
+      },
+      {
+        "bytes": 4214152,
+        "on": "2026-12-23",
+        "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column"
       }
     ]
   }

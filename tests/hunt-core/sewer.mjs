@@ -854,7 +854,7 @@ const cases = {
        done, the helmet worn in town, then back down, and "Out to the brook" only on that second trip */
     /* PLANT YOUR LAND IN TOWN (audit 2026-11-18 A4): home from the first hunt, before back down, never two minutes into it */
     const want = ['tamsins_rats', 'to_the_cellar', 'first_kill', 'first_level', 'bar_intro', 'rats_count', 'tamsin_owes', 'styles', 'equip_upgrades', 'plant_land', 'back_down', 'earn_the_thicket',
-      'leave_cellar', 'sell_loot', 'add_skill', 'tamsins_task', 'into_the_thicket', 'food_when', 'food_order', 'first_spell', 'help_page', 'tamsin_pays',
+      'leave_cellar', 'sell_loot', 'add_skill', 'tamsins_task', 'into_the_thicket', 'food_when', 'first_spell', 'help_page', 'tamsin_pays',
       'loot_rules', 'cook_catch', 'save_setup', 'own_runes', 'weighhouse', null];
     if (order.join() !== want.join()) return 'a sword-and-shield hero walks ' + order.join(' > ') + ', wanted ' + want.join(' > ');
     /* NO SOLO WALL: paid, a solo hero at the Sewer's floor is done (What next), at any Level up to the Sewer's top. */
@@ -964,7 +964,11 @@ const cases = {
       /* the player sets 45%: the stored bar and the shown bar both say so */
       const at = (pct) => (s) => (s && s.id === 'cooked_shrimp' ? { ...s, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }] } : s);
       const set45 = { ...fixed, slots: fixed.slots.map(at(45)), stored: kitStored.stored.map(at(45)) };
-      const order = say(set45);
+      /* the Shop's slot of that very food eats the hero's own first (1670-own-version-first.sql), so its order asks nothing; the lesson is a bar whose
+         own food is another one */
+      if ((say(set45) || {}).id === 'food_order') return set + ': the order card asks of Salted Shrimp, whose slot eats the Cooked Shrimp first';
+      const trout = (g) => ({ ...g, slots: g.slots.map((s) => (s && s.id === 'cooked_shrimp' ? { ...s, id: 'cooked_trout' } : s)), carried: { ...(g.carried || {}), cooked_trout: 20 } });
+      const order = say(trout(set45));
       const shop = T.slots.findIndex((s) => s.type === 'consume' && s.id === 'salted_shrimp');
       if (!order || order.id !== 'food_order' || order.barSlot !== shop || order.text !== 'Press slot ' + (shop + 1) + ' and lower it to 45% HP.') return set + ': the order card reads ' + JSON.stringify(order && order.text);
       const both = (s) => (s && s.id === 'salted_shrimp' ? { ...s, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 45 }] } : at(45)(s));
@@ -981,10 +985,10 @@ const cases = {
          first; the card asks to move it after the own slot (lowering it to the same HP would not do) */
       const swapped = fixedOrder.slots.slice();
       [swapped[food], swapped[shop]] = [swapped[shop], swapped[food]];
-      const early = say({ ...fixedOrder, slots: swapped });
+      const early = say(trout({ ...fixedOrder, slots: swapped }));
       if (!early || early.id !== 'food_order' || early.barSlot !== food || early.text !== 'Press slot ' + (food + 1) + ', then Later until it\'s after slot ' + (shop + 1) + '.') return set + ': a store slot ahead of the own food reads ' + JSON.stringify(early && early.text);
       /* the own food gone (struck "none left"): the store eating first is the fallback working, not a wrong order */
-      if ((say({ ...set45, slots: set45.slots.map((s) => (s && s.id === 'cooked_shrimp' ? { ...s, count: 0 } : s)) }) || {}).id === 'food_order') return set + ': with no own food left the order card still asks';
+      if ((say(trout({ ...set45, slots: set45.slots.map((s) => (s && s.id === 'cooked_shrimp' ? { ...s, count: 0 } : s)) })) || {}).id === 'food_order') return set + ': with no own food left the order card still asks';
       /* no food slot on the bar at all (the player emptied it): no card names one (#2: "Press the Cooked Shrimp slot") */
       const bare = { ...fixed, slots: fixed.slots.map((s) => (s && s.type === 'consume' ? null : s)) };
       const b = say(bare);
@@ -1397,12 +1401,16 @@ const cases = {
     /* own juice in the bag: asked once a hunt has bought the store's drinks (a Mage's twenty minutes), never for a hero who
        hardly drinks (played 10-31: a sword hero drank one store juice in twelve hours and the card hid What next for days) */
     const storeJuice = (n) => [{ item: 'thin_turnip_juice', source: 'store', count: n }];
-    /* the start bar drinks its own juice first (QA pass 14), so the card asks only of a bar that does not: here one saved without it */
-    const noOwn = after.slots.filter((s) => !(s && s.id === 'turnip_juice')), storeAt = noOwn.findIndex((s) => s && s.id === 'thin_turnip_juice');
+    /* the start bar drinks its own juice first (QA pass 14), and so does a slot of the Shop's version of it (1670-own-version-first.sql), so the card
+       asks only of a bar that does neither: here one saved with another Shop drink */
+    const twinOnly = after.slots.filter((s) => !(s && s.id === 'turnip_juice')), storeAt = twinOnly.findIndex((s) => s && s.id === 'thin_turnip_juice');
+    const noOwn = twinOnly.map((s, i) => (i === storeAt ? { ...s, id: 'thin_carrot_juice' } : s));
     const slotJ = say(R({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
     if (storeAt < 0 || !slotJ || slotJ.id !== 'juice_slot' || slotJ.text !== 'Put Turnip Juice in a slot before slot ' + (storeAt + 1) + '.' || slotJ.barSlot !== storeAt) return 'the juice slot card reads ' + JSON.stringify(slotJ && slotJ.text);
     const ownFirst = say(R({ ...after, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
     if (after.slots.findIndex((s) => s && s.id === 'turnip_juice') < 0 || (ownFirst && ownFirst.id === 'juice_slot')) return 'a bar that drinks its own juice first is asked to slot it (' + JSON.stringify(ownFirst && ownFirst.text) + ')';
+    const underShop = say(R({ ...after, slots: twinOnly, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
+    if (underShop && underShop.id === 'juice_slot') return 'a Shop drink that spends the hero\'s own juice first is asked for a slot of it (' + JSON.stringify(underShop.text) + ')';
     for (const sup of [storeJuice(1), null]) {
       const sip = say(R({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: sup }));
       if (sip && sip.id === 'juice_slot') return 'a hero who bought ' + (sup ? '1 store drink' : 'nothing (in town)') + ' is asked to slot own juice';
@@ -2625,7 +2633,11 @@ const mutants = [
   { name: 'a saved bar naming Turnip Juice counts as juice made (the harvest card never comes)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "(used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),", "(Array.isArray(f.stored) && f.stored.some((s) => !!s && s.id === 'turnip_juice'))),"]] },
   { name: 'the juice slot card asks of a bar that drinks its own juice first', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', '    return own >= 0 && (st < 0 || own < st);', '    return false;']] },
+    edits: [['src/data/hunt-tutorial.js', ' ? true : own >= 0 && (st < 0 || own < st);', ' ? true : false;']] },
+  { name: 'the order card asks over a Shop food that eats the hero\'s own version first', case: 'tutorial-bar-chain',
+    edits: [['src/data/hunt-tutorial.js', ' || ownVersionOf(S.id) === O.id) continue;', ') continue;']] },
+  { name: 'the juice slot card asks over a Shop drink that spends the own juice first', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', '    return st >= 0 && ownVersionOf(f.slots[st].id) === p.item && ', '    return false && ']] },
   { name: 'the drink card names the bar\'s first drink, not the one it had', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', '    let i = had ? slotOf(f, (s) => mana(s) && s.id === had) : -1;', '    let i = -1;']] },
   { name: 'a free-death mode raises the death card', case: 'tutorial-reactive',

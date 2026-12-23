@@ -150,10 +150,15 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
     const a = await still(id), b = await page.evaluate(POP, id);
     if (shots) await shot(page, 'popup-' + id + '-' + viewport.width);
     if (!b || !a.w) { fails.push('IC-10 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
-    /* Configure Action is 680 px, more than a 1366 x 768 hunt has over the action bar: it lies over that bar, never over Leave Hunt */
-    if (a.w.t < a.bar.b || a.w.b > (id === 'configure-action' && viewport.height <= 800 ? viewport.height - 8 : a.action.t) || a.under || !a.leave || !b.free || Math.abs(b.off) > 1) fails.push('IC-10 ' + id + ' stands over the hunt\'s bar, the corner or the action bar' + size + ': ' + JSON.stringify([a, b]));
+    /* Configure Action is 680 px, more than a 1366 x 768 hunt has over the action bar: its list scrolls, and the bar with the slot it changes stays in view */
+    if (a.w.t < a.bar.b || a.w.b > a.action.t || a.under || !a.leave || !b.free || Math.abs(b.off) > 1) fails.push('IC-10 ' + id + ' stands over the hunt\'s bar, the corner or the action bar' + size + ': ' + JSON.stringify([a, b]));
     if (!(b.foot < 0)) fails.push('IC-10 a strip of the World shows in the foot of ' + id + size);
     if (b.dock !== 'visible' || b.bar !== 'visible' || (id === 'hunt-summary') !== /brightness/.test(b.dim)) fails.push('IC-10 under ' + id + ' the dock and the action bar are ' + JSON.stringify(b) + size);
+    if (id === 'hunt-summary') {   // longer than the screen (its details open): it scrolls inside, from the hunt's bar to the World's foot
+      const long = await page.addStyleTag({ content: '[data-hs-win="hunt-summary"] .hsum { min-height: 1400px; }' }), c = await still(id);
+      if (c.w.t < c.bar.b || c.w.b > viewport.height - 8 || !c.leave) fails.push('IC-10 a long Hunt Report passes the hunt\'s bar or the screen\'s foot' + size + ': ' + JSON.stringify(c));
+      await long.evaluate((e) => e.remove());
+    }
   }
   await shut(page);
 }
@@ -267,6 +272,8 @@ const MUTANTS = [
   ['IC-6 the hunt\'s name keeps its room on a low screen', 'src/styles/iron-hud.css', '.ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) { display: none; }', '.ht-bar.is-iron:not(.is-last, .is-tight) .is-fell { display: none; }'],
   ['IC-6 a dragged window gives the bar its name back', 'src/styles/iron-hud.css', "[data-hs-win=\"chat\"]), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {", "[data-hs-win=\"chat\"], .is-floating), .hi-supwin.is-open) .ht-bar.is-iron:not(.is-last, .is-tight) :is(.ht-ground, .is-fell) {"],
   ['IC-10 a popup lies over the hunt\'s bar', 'src/shell/window-fit.js', 'liftModal(w, layer, bars, gap, hunt ? hunt.tops : [])', 'liftModal(w, layer, bars, gap)'],
+  ['IC-10 Configure Action lies over the action bar', 'src/shell/window-fit.js', 'const room = (r && h >', 'const room = (h >'],
+  ['IC-10 a long report leaves the screen', 'src/shell/window-fit.js', "if (h > room) { w.style.maxHeight = room + 'px'; h = room; }", 'h = Math.min(h, room);'],
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],
   ['IC-10 the World shows in a window\'s foot', 'src/styles/iron.css', 'inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body)', 'inset: 0; z-index: -1; pointer-events: none; background: var(--k-body)'],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],

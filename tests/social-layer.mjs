@@ -57,6 +57,10 @@
 //   SL-TRADE      THE TRADE CHANNEL (1639-trade-chat.sql, owner 2026-12-22): a line said in Trade reaches another player's history and one pushed batch
 //                 beside Global's, never pushed twice; the same press makes one line; a mute, a block and the send limit hold; each room is slowed by
 //                 its own lines alone; the line can be reported with Trade's lines around it, and the Game Master reads where it was said
+//   SL-PRIVATE    PRIVATE MESSAGES FOR 30 DAYS (1797-private-messages-kept.sql): back after three days, a player reads who wrote, however much somebody else wrote since;
+//                 public rooms stay at 24 hours; an answered conversation is left out of the sign-in read and opened a page at a time; a block hides both reads
+//                 and the table; a third account, and a line's id tried on another conversation, read nothing; the message can be reported; a deleted account
+//                 takes both sides' lines
 //   SL-LEDGER     D-5: an account in no clan, a removed member and anon read none of a clan's journal; its member reads all of it
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -948,6 +952,68 @@ const ARMS = {
     return bad;
   },
 
+  /* 1797-private-messages-kept.sql: a private message was stored 30 days and read for one */
+  'SL-PRIVATE': async (db) => {
+    const bad = [], D = '000000c0-0000-4000-a000-00005c1a0004';
+    await players(db, [[A, 'Probe Home', 24 * 90], [B, 'Probe Friend', 24 * 90], [C, 'Probe Talker', 24 * 90], [D, 'Probe Stranger', 24 * 90]]);
+    await db.query('delete from public.hr_chat_config');   // the start-clean moment only moves forward: a world whose chat is 90 days old
+    await db.query(`insert into public.hr_chat_config (id, history_epoch, history_hours) values (true, now() - interval '90 days', 24)`);
+    const wrote = (from, to, what, n, ago, step = '1 second') => db.query(`insert into public.chat_whispers (from_id, from_slot, from_name, to_id, to_name, body, created_at)
+      select $1::uuid, 0, 'x', $2::uuid, 'x', $3::text || i, now() - $5::interval + i * $6::interval from generate_series(1, $4::int) i`, [from, to, what, n, ago, step]);
+    const ask = async (uid, sql, args) => { await db.query('delete from public.hr_rate_counters'); return (await as(db, uid, sql, args)) || {}; };
+    const recent = async (uid) => ((await ask(uid, 'select public.hr_whispers_recent()')).lines || []);
+    const page = (uid, other, before) => ask(uid, 'select public.hr_whispers_with($1::uuid, $2::uuid)', [other, before || null]);
+    const direct = async (uid) => Number(await as(db, uid, 'select count(*) from public.chat_whispers'));
+    const count = (lines, re) => (lines || []).filter((l) => re.test(l.body)).length;
+    await wrote(B, A, 'zq friend ', 7, '3 days');
+    await wrote(B, A, 'zq stale ', 1, '31 days');
+    await wrote(C, A, 'zq today ', 130, '2 hours');
+    await db.query(`insert into public.chat_messages (channel, from_id, from_name, body, from_slot, created_at) values ('global', $1, 'x', 'zq public', 0, now() - interval '25 hours')`, [B]);
+    const back = await recent(A);
+    if (count(back, /friend/) !== 5 || back.find((l) => /friend/.test(l.body)).from_name !== 'Probe Friend') bad.push('back after three days, the sign-in read holds ' + count(back, /friend/) + ' of a friend\'s lines, want the last 5');
+    if (count(back, /today/) !== 100) bad.push('the day\'s lines read ' + count(back, /today/) + ', want 100');
+    if (count(back, /stale/) || count((await page(A, B)).lines, /stale/) || await direct(A) !== 137) bad.push('a line past 30 days is read, or the table reads ' + await direct(A) + ' of 137');
+    if (count((await ask(A, 'select public.hr_chat_recent(0)')).lines, /zq public/)) bad.push('a Global line older than a day is read');
+    /* the pages: the newest 50, then the ones before, none twice, `more` until the last */
+    const seen = [], more = [];
+    for (let before = null, i = 0; i < 4; i++) { const p = await page(A, C, before); if (!(p.lines || []).length) break; seen.unshift(...p.lines.map((l) => Number(l.body.split(' ').pop()))); more.push(p.more); before = p.lines[0].id; }
+    if (seen.join() !== Array.from({ length: 130 }, (_, i) => i + 1).join() || more.join() !== 'true,true,false') bad.push('the pages hold ' + seen.length + ' lines, more ' + more.join());
+    /* nobody else's: a stranger, and a line's id tried on another conversation */
+    const line = (await page(A, C)).lines[0].id, first = { id: await one(db, `select id from public.chat_whispers where body = 'zq friend 4'`) };
+    if ((await recent(D)).length || count((await page(D, A)).lines, /./) || count((await page(D, A, line)).lines, /./) || count((await page(A, B, line)).lines, /./) || await direct(D)) bad.push('a private line is read by somebody it was not written to');
+    if ((await page(A, A)).error !== 'no_player') bad.push('a conversation with oneself answered');
+    /* reported from three days back, with that conversation's lines around it */
+    const old = ((await page(A, B)).lines || [])[3] || first;
+    const filed = await ask(A, `select public.hr_report_player(0, $1::uuid, 0, 'spam', 'whisper', $2::uuid, null, gen_random_uuid())`, [B, old.id]);
+    const ev = await one(db, 'select evidence from public.hr_player_reports where reporter = $1 and line_id = $2', [A, old.id]);
+    if (filed.ok !== true || !ev || count(ev.lines, /friend/) !== 6 || count(ev.lines, /today/)) bad.push('a message three days old reported answered ' + JSON.stringify(filed) + ' and copied ' + JSON.stringify(ev));
+    /* answered: no longer waiting, still there to open */
+    await db.query('savepoint answered');
+    await wrote(A, B, 'zq answer ', 1, '26 hours');
+    if (count(await recent(A), /friend|answer/) || count((await page(A, B)).lines, /friend|answer/) !== 8) bad.push('an answered conversation reads ' + count(await recent(A), /friend/) + ' at sign-in and ' + count((await page(A, B)).lines, /./) + ' opened');
+    await db.query('rollback to savepoint answered');
+    /* the most recent twenty of those waiting, not all of them at once */
+    await db.query('savepoint crowd');
+    await db.query(`insert into auth.users (id) select ('000000c0-0000-4000-a001-' || lpad(i::text, 12, '0'))::uuid from generate_series(1, 30) i`);
+    await db.query(`insert into public.chat_whispers (from_id, from_slot, from_name, to_id, to_name, body, created_at)
+      select ('000000c0-0000-4000-a001-' || lpad(i::text, 12, '0'))::uuid, null, 'x', $1::uuid, 'x', 'zq crowd ' || i, now() - interval '20 days' + i * interval '1 hour' from generate_series(1, 30) i`, [A]);
+    const crowd = (await recent(A)).filter((l) => /crowd/.test(l.body)).map((l) => Number(l.body.split(' ').pop()));
+    if (crowd.length !== 19 || Math.min(...crowd) !== 12) bad.push('of 31 players waiting the read names ' + crowd.length + ' beside the friend, from number ' + Math.min(...crowd) + ', want the newest 19');
+    await db.query('rollback to savepoint crowd');
+    /* a block hides every read; the start-clean moment rules here too */
+    await db.query('savepoint block');
+    await db.query('insert into public.chat_blocks (blocker_id, blocked_id) values ($1, $2)', [A, B]);
+    if (count(await recent(A), /friend/) || count((await page(A, B)).lines, /./) || await direct(A) !== 130) bad.push('a blocked player\'s messages are read');
+    await db.query('rollback to savepoint block');
+    await db.query(`update public.hr_chat_config set history_epoch = now() - interval '1 day'`);
+    if (count(await recent(A), /friend/) || count((await page(A, B)).lines, /./)) bad.push('a message from before the start-clean moment is read');
+    /* deleted, an account takes both sides' lines */
+    await wrote(A, B, 'zq to the friend ', 1, '1 hour');
+    await db.query('delete from auth.users where id = $1', [B]);
+    if (Number(await one(db, 'select count(*) from public.chat_whispers where from_id = $1 or to_id = $1', [B]))) bad.push('a deleted account\'s private messages stay');
+    return bad;
+  },
+
   'SL-STRIP': async (db) => {
     const bad = [];
     await players(db, [[A, 'Probe Strip', 24 * 30]]);
@@ -1063,6 +1129,20 @@ const MUTANTS = [
   { arm: 'SL-TRADE', name: 'the batch leaves Trade out: a line waits for the next read', sql: () => planted('public.hr_chat_global_flush()', "m.channel in ('global', 'trade')", "m.channel = 'global'") },
   { arm: 'SL-TRADE', name: 'a Trade line is pushed on its own too', sql: () => planted('public.hr_chat_topic(text)', "('global', 'system')", "('global', 'trade', 'system')") },
   { arm: 'SL-TRADE', name: 'a Trade line can\'t be reported', sql: () => planted('public.hr_report_player(integer,uuid,integer,text,text,uuid,text,uuid)', "m.channel in ('global', 'trade')", "m.channel = 'global'") },
+  /* SL-PRIVATE (1797-private-messages-kept.sql): the bug itself, then each rule beside it */
+  { arm: 'SL-PRIVATE', name: 'private messages are read for a day (the bug)', sql: () => planted('public.hr_whisper_history_floor()', 'c.whisper_hours', 'c.history_hours') },
+  { arm: 'SL-PRIVATE', name: 'public rooms are read as far back as private ones', sql: () => planted('public.hr_chat_history_floor()', 'c.history_hours', 'c.whisper_hours') },
+  { arm: 'SL-PRIVATE', name: 'who is waiting is left out', sql: () => planted('public.hr_whispers_recent()', 'limit c_people', 'limit 0') },
+  { arm: 'SL-PRIVATE', name: 'everyone waiting comes at once', sql: () => planted('public.hr_whispers_recent()', 'limit c_people', 'limit 1000') },
+  { arm: 'SL-PRIVATE', name: 'a whole conversation comes at sign-in', sql: () => planted('public.hr_whispers_recent()', 'limit c_tail', 'limit 1000') },
+  { arm: 'SL-PRIVATE', name: 'an answered conversation is waiting still', sql: () => planted('public.hr_whispers_recent()', 'o.to_id = s.from_id and', 'false and') },
+  { arm: 'SL-PRIVATE', name: 'a blocked player is waiting', sql: () => planted('public.hr_whispers_recent()', 'where s.from_id not in (select h.id from hidden h)', 'where true') },
+  { arm: 'SL-PRIVATE', name: 'a blocked player\'s conversation opens', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'b.blocker_id = v_uid and b.blocked_id = p_other', 'false') },
+  { arm: 'SL-PRIVATE', name: 'anybody\'s conversation opens', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'where w.to_id = p_other and w.from_id = v_uid and', 'where w.to_id = p_other and') },
+  { arm: 'SL-PRIVATE', name: 'a line\'s id opens another conversation', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'where w.id = p_before and ((w.to_id = v_uid and w.from_id = p_other) or (w.to_id = p_other and w.from_id = v_uid))', 'where w.id = p_before') },
+  { arm: 'SL-PRIVATE', name: 'every page is the newest', sql: () => planted('public.hr_whispers_with(uuid,uuid)', '(p_before is null or', '(true or') },
+  { arm: 'SL-PRIVATE', name: 'the page never says it is the last', sql: () => planted('public.hr_whispers_with(uuid,uuid)', 'v_n > c_page', 'true') },
+  { arm: 'SL-PRIVATE', name: 'an old message can\'t be reported', sql: () => planted('public.hr_report_player(integer,uuid,integer,text,text,uuid,text,uuid)', 'v_floor := public.hr_whisper_history_floor();', '') },
   { arm: 'SL-LEDGER', name: 'every role reads every clan\'s journal (part-d D-5)', sql: `drop policy if exists "clan_ledger readable by members" on public.clan_ledger;
       create policy "clan_ledger readable" on public.clan_ledger for select using (true); grant select on public.clan_ledger to anon` },
 ];

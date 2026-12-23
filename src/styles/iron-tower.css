@@ -183,7 +183,8 @@
 :root[data-ui="iron"] .bt-run button { margin: 0; }
 
 /* a short World (1366 x 768, and 1911 x 936: the bar under the window leaves both about 690 px): what is told first stands whole, the next Keeper a head
-   smaller, the rest a scroll away */
+   smaller, the rest a scroll away. 999, not the short World's 899: a 1080p screen under the browser's own bars is 930 to 970 px tall, and the Tower is the
+   one page that needs the room the shared step gives away there */
 @media (max-height: 999px) {
   :root[data-ui="iron"] .bt-top { margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .bt-side .ik-sec { margin: var(--m-ap) 0; }

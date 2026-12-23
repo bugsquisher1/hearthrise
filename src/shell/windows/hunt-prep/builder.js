@@ -30,7 +30,7 @@ import { settleTownActivity } from '../../../session/party-intents.js';
 import { readPreset } from '../../../session/preset-read.js';
 import { draftFrom, draftKey, isDirty, rebaseDraft, optionsOf, clearedBar, stepDistance, goldFloorFrom } from '../../prep-draft.js';
 import { sortBar } from '../../bar-sort.js';
-import { basicBar, basicSetupOf } from '../../basic-setup.js';
+import { basicBar, basicSetupOf, basicStance } from '../../basic-setup.js';
 import { t } from '../../../render/player-text.js';
 import { gold } from '../../../render/format.js';
 import { gridHtml, patchGrid, actGrid } from './grid.js';
@@ -56,9 +56,9 @@ export function draftDirty(sc) {
 function head(key) { return '<h3 class="hw-ledger-head is-on">' + t(key) + '</h3>'; }
 
 /** BASIC SETUP'S PRESS: in the setups column beside Use equipped (hunt-prep.js; Tyler 2026-11-17 did not find it as a word beside Sort, and the
-    head of the builder grew the window past its last bar row). Two lines, Use equipped's way: the feature's name, then the weapon type it loads. */
+    head of the builder grew the window past its last bar row). Three lines: the feature's name, the weapon type it loads, what it replaces. */
 export function basicPressHtml() {
-  return '<button type="button" class="hh-tool hpb-basic" data-hs-act="basic"><b>' + t('controls.basic_setup') + '</b><small></small></button>';
+  return '<button type="button" class="hh-tool hpb-basic" data-hs-act="basic"><b>' + t('controls.basic_setup') + '</b><small></small><small>' + t('prep.basic_replaces') + '</small></button>';
 }
 
 /** The column's skeleton. */
@@ -279,12 +279,14 @@ export function keepAsSetup(cs, preset) {
 }
 
 /** BASIC SETUP: the copy's bar becomes the basic setup of the weapon type the picked setup fights as (its discipline, the server's),
-    with the moves the server's skill levels allow and the food and drink the hero carries (basic-setup.js). The fight options stay. */
+    with the moves the server's skill levels allow and the food and drink the hero carries (basic-setup.js), and its style the role's own (the decision audit, 2026-12-22).
+    Target, distance and the gold reserve stay. */
 function loadBasic(ctx, sc) {
   const cs = ctx.character;
   const bar = sc.draft && sc.view ? basicBar({ discipline: sc.view.discipline, skills: skillsOf(cs), carried: carriedOf(cs), level: heroVitalsOf(cs).level }) : null;
   if (!bar) return false;
   sc.draft.slots = bar;
+  sc.draft.stance = basicStance(sc.view.discipline) || sc.draft.stance;
   sc.basic = true; sc.sorted = false; sc.cleared = false;
   return true;
 }

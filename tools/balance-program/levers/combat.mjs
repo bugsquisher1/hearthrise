@@ -464,9 +464,9 @@ export const COMBAT = [
     perturb: NP('not-built', 'no played bar slots Parry or Stagger yet: both are the player\'s picks, off every default bar (23 section 9 step 8 re-runs the move table)'),
     ev: 'CONFIRMED (read; tests/hunt-core/abilities.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {
-    at: [at('src/data/rule-subjects.js', 'const SPARE_MANA = '), at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
-    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count'), home('src/data/rule-subjects.js#HOARFROST_WHEN', 'count')]),
-    def: 'the default bar\'s triggers: cast spare spells at 70% mana, Sickness when the lowest ally is at 70% and mana at 78% ...',
+    at: [at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
+    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count')]),
+    def: 'the default bar\'s triggers: Frost Lance and Hoarfrost whenever they are ready (no mana gate, 2026-12-22), Sickness when the lowest ally is at 70% and mana at 78% ...',
     range: 'percent 0..100',
     touches: 'mana sustainability and damage of every cell (the cells play the default bar)', out: [...KILL, 'suppliesPerH'], f: ['C-MANA'],
     perturb: P('a player can change it; the cells play the default'),

@@ -113,7 +113,7 @@ function actsHtml(ctx, st, f, party, hero) {
 }
 const menuBtn = (off) => IK.btn(t('crew.actions'), { act: 'fr-menu', off, attrs: { 'aria-haspopup': 'menu' } });
 
-const BLOCK_FACTS = Object.freeze([['crew.block_chat', 'crew.hidden'], ['crew.block_whispers', 'crew.blocked'], ['crew.block_requests', 'crew.blocked'], ['crew.block_profile', 'crew.hidden']]);
+const BLOCK_FACTS = Object.freeze([['crew.block_chat', 'crew.block_chat_v'], ['crew.block_whispers', 'crew.block_whispers_v'], ['crew.block_requests', 'crew.block_requests_v'], ['crew.block_profile', 'crew.block_profile_v']]);
 
 function linkHtml(ctx, st, card) {
   const p = ctx.character && typeof ctx.character.read === 'function' ? ctx.character.read('presence') : null, on = !!(p && p.quiet === true);

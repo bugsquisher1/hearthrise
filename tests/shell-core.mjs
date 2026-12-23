@@ -1058,6 +1058,7 @@ async function runTests(mods) {
         hunt: { session_id: session, hunt_id: 'meadowbrook_thicket', ended: !!ended, session: ended ? { end_reason: 'stamina' } : {}, hero: {}, pose: { units: [] } },
         hunt_analyzer: { hero: { kills: 644, coins: 1956, waste: 400 } } })[k] });
     const back = AR.awayRecapOf(env(T0 + H2));
+    ok(back && /^Brannoc: Meadowbrook Thicket, 2h, \+[\d,]+ XP(, \+[\d,]+ gp)?$/.test(back.brief), 'the same absence as one chat line (the new interface): ' + (back && back.brief));
     ok(back && back.kind === 'away' && /^Away 2 h 0 min · Brannoc hunted Meadowbrook Thicket · Level 5 to 10, /.test(back.text)
       && /Level 5 to 10/.test(back.text) && /\+842 gold/.test(back.text) && !/1,142 gold|99,185|98,185/.test(back.text) && /544 kills/.test(back.text) && /· Still hunting$/.test(back.text),
       'the return line: ' + JSON.stringify(back));

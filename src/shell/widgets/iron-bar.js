@@ -52,7 +52,7 @@ import { emptyTipHtml, unmetOf } from './iron-waits.js';
 import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
-import { openLayer, closeLayer, layerOpen, standOver, standClear, showIronTip, hideIronTip, patchIronTip } from './iron-layers.js';
+import { openLayer, closeLayer, layerOpen, standOver, standClear, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -368,10 +368,12 @@ function openSupplies(ctx, el, hit, repaint) {
   if (!equip) startDraft(cs);
   closePop(el);
   SAYS.set(el, '');
+  const place = () => { if (typeof ctx.place === 'function') ctx.place(); };   // a tip that stands where the window opens waits for it (hud-room.js dockTownCoach)
   /* the bar's own sockets keep it open: a press on another kind is still a press in Supplies */
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { closePop(el); dropDraft(cs); place(); }, mayClose: () => { const ok = mayClose(cs); if (!ok) repaint(); return ok; } });
   repaint();
   standClear(el, win, hit);
+  place();
   win.querySelector('.ik-cell').focus({ preventScroll: true });
 }
 
@@ -416,7 +418,7 @@ export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) 
   switch (ev.type) {
     case 'mouseover': case 'focusin': {
       const build = NOW.has(el) && !(ev.type === 'focusin' && !ev.target.matches(':focus-visible')) ? tipFor(el, action, hit) : null;
-      if (build && (!closedOver(el) || hit.closest('.hi-pop.is-add'))) showIronTip(el, hit, build);
+      if (build && (!closedOver(el) || hit.closest('.hi-pop.is-add'))) onHover(ev, hit, () => showIronTip(el, hit, build));
       return true;
     }
     case 'mouseout': case 'focusout': if (!hit.contains(ev.relatedTarget)) hideIronTip(el); return true;

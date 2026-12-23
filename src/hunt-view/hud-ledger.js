@@ -21,14 +21,14 @@ import { dangerOn, dangerDial, coinLevelRatio, heroCount } from '../core/hunt/da
 const KEEP_GAINS = 256;
 
 /* Every hero of the world as a swing left it: what the server's party view reads off the same world (2027-04-26 party view: eating and
-   drinking are the running over-time halves, aggro a living monster's target). */
+   drinking are the running over-time halves, aggro a living monster's target); `target` is whom it has chosen to strike (iron-target.js). */
 function heroesAt(world) {
   const on = new Set(), out = {};
   const units = world ? world.units : [];
   for (const u of units) if (u.side !== 'hero' && u.alive && Number.isSafeInteger(u.target)) on.add(u.target);
   for (const u of units) {
     if (u.side === 'hero' && Number.isSafeInteger(u.id)) out[u.id] = { mana: Number(u.mana) || 0, manaMax: Number(u.maxMana) || 0, shield: Number(u.shield) || 0,
-      eating: Array.isArray(u.otHp), drinking: Array.isArray(u.otMana), aggro: on.has(u.id) };
+      eating: Array.isArray(u.otHp), drinking: Array.isArray(u.otMana), aggro: on.has(u.id), target: Number.isSafeInteger(u.target) ? u.target : null };
   }
   return out;
 }
@@ -52,6 +52,18 @@ export function viewerCoinPm(s) {
   return dangerDial(ground, step, heroCount(s.world)).coinPm * coinLevelRatio(ground, step, u ? u.heroLv : null);
 }
 
+/* THE PARTY'S PART of a record (the Hunt Analyzer's Party press stood on the last save, 0 kills for 80 s, while the hero's rose; hunting review 2026-12-23
+   H32): every hero's Level XP and supplies summed, and the whole coin of each kill (at the viewer's own multiple: the heroes of a party hunt at like Levels). */
+function crewOf(s, coin) {
+  const out = { lx: 0, coin, used: {}, bought: {} };
+  for (const x of s.sides) {
+    if (typeof x.levelGained === 'function') out.lx += Math.floor(x.levelGained());
+    const tally = (x.member && x.member.hs && x.member.hs.tally) || {};
+    for (const [to, from] of [[out.used, tally.supplies], [out.bought, tally.bought]]) for (const [id, n] of Object.entries(from || {})) to[id] = (to[id] || 0) + Number(n);
+  }
+  return out;
+}
+
 /** After one swing of the prediction `s` (the engine's state, its `gains` ledger) whose simulation answered `sim`: append its record.
     `coinPm`: the swing's coin multiple in permille (the scale's dial); anything not a number reads 1000 (off the scale). */
 export function noteGains(s, sim, monsters, coinPm) {
@@ -60,20 +72,21 @@ export function noteGains(s, sim, monsters, coinPm) {
   const last = s.gains[s.gains.length - 1];
   const unit = me && me.member ? me.member.unitId : null;
   const heroes = s.world ? s.world.units.filter((u) => u.side === 'hero' && u.alive).length : 0;
-  let kills = last.kills, share = last.share, coin = last.coin || last.share;
+  let kills = last.kills, share = last.share, coin = last.coin || last.share, whole = last.crew ? last.crew.coin : {};
   if (Number.isSafeInteger(unit) && heroes > 0) {
     for (const ev of sim.events) {
       const row = ev.type === 'kill' && sim.units ? sim.units[ev.t] : null;
       if (!row || !monsters[row[0]]) continue;
-      if (kills === last.kills) { kills = { ...kills }; share = { ...share }; coin = { ...coin }; }
+      if (kills === last.kills) { kills = { ...kills }; share = { ...share }; coin = { ...coin }; whole = { ...whole }; }
       kills[row[0]] = (kills[row[0]] || 0) + 1;
       share[row[0]] = (share[row[0]] || 0) + 1 / heroes;
       coin[row[0]] = (coin[row[0]] || 0) + k / heroes;
+      whole[row[0]] = (whole[row[0]] || 0) + k;
     }
   }
   const tally = (me && me.member && me.member.hs && me.member.hs.tally) || {};
   s.gains.push({ at: s.next, lx: me && typeof me.levelGained === 'function' ? Math.floor(me.levelGained()) : last.lx, kills, share, coin,
-    heroes: heroesAt(s.world), moves: movesOf(sim.events, unit), used: { ...tally.supplies }, bought: { ...tally.bought } });
+    heroes: heroesAt(s.world), moves: movesOf(sim.events, unit), used: { ...tally.supplies }, bought: { ...tally.bought }, crew: crewOf(s, whole) });
   if (s.gains.length > KEEP_GAINS) s.gains.shift();
 }
 
@@ -123,7 +136,7 @@ function playedAt(ledger, base, t) {
   return { heroes, used, bought, supplied: (/** @type {any} */ hero, /** @type {(id: string) => (number | null)} */ price) => suppliedHero(hero, { used, bought }, price) };
 }
 
-/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, kinds (by monster), gold }. A kind's coin is its average roll times `coin`
+/** The prediction's gains `g` (live-engine.js gainsSince) as HUD figures: { levelXp, kills, kinds (by monster), gold }, and the party's (`crew`). A kind's coin is its average roll times `coin`
     (1 / the heroes there a kill, times each swing's coin multiple, the Danger scale's dial). No loot (../shell/hud-predict.js). Pure. */
 export function gainsFigures(g) {
   if (!g) return null;
@@ -134,7 +147,7 @@ export function gainsFigures(g) {
     if (Array.isArray(gp)) gold += x * (Number(gp[0]) + Number(gp[1])) / 2;
   }
   const f = { levelXp: Math.max(0, Math.floor(g.lx || 0)), kills, kinds: g.kills || {}, gold: Math.floor(gold) };
-  return Object.assign(f, { gained: (/** @type {any} */ hero) => gainedHero(hero, f), ring: (/** @type {any} */ v) => ringWith(v, f) });
+  return Object.assign(f, { crew: g.crew ? gainsFigures({ lx: g.crew.lx, kills: g.kills, coin: g.crew.coin }) : null, gained: (/** @type {any} */ hero) => gainedHero(hero, f), ring: (/** @type {any} */ v) => ringWith(v, f) });
 }
 
 /* The hub's vitals with the XP ring filled by the gains (heroVitalsOf's into / need); never a whole ring before the save says the Level. */
@@ -183,5 +196,7 @@ export function hudGainsSince(ledger, atMs) {
   for (const r of ledger) { if (r.at <= atMs) base = r; else break; }
   const top = ledger[ledger.length - 1];
   const g = { lx: Math.max(0, top.lx - base.lx), kills: less(top.kills, base.kills), share: less(top.share, base.share), coin: less(top.coin || top.share, base.coin || base.share) };
-  return Object.assign(g, { figures: () => gainsFigures(g), playedAt: (/** @type {number} */ t) => playedAt(ledger, base, t) });
+  const a = top.crew, b = base.crew;   // the party's, from the same two records
+  const crew = a ? { lx: Math.max(0, a.lx - (b ? b.lx : 0)), coin: less(a.coin, b && b.coin), supplied: (/** @type {any} */ view, /** @type {(id: string) => (number | null)} */ price) => suppliedHero(view, { used: less(a.used, b && b.used), bought: less(a.bought, b && b.bought) }, price) } : null;
+  return Object.assign(g, { crew, figures: () => gainsFigures(g), playedAt: (/** @type {number} */ t) => playedAt(ledger, base, t) });
 }

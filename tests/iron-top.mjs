@@ -7,19 +7,23 @@
 //   node tests/iron-top.mjs --mutate        every planted defect must turn its rule RED
 //   ... --shots DIR                         the screens, for the visual gate
 //
-//   IT-1  in town: each hero a portrait, Level and Stamina; a recruit an open seat that opens Recruit Heroes; Heroes opens the Heroes window;
+//   IT-1  in town: each hero a portrait, its whole name, Level and Stamina; a recruit an open seat that opens Recruit Heroes; Heroes opens the Heroes window;
 //         the three pieces stand on the screen, clear of each other
 //   IT-2  the World fills the screen behind the bar, and its windows and panels keep clear of the bar in town
-//   IT-3  in a hunt the strip is gone and Tasks, Heroes and the gold stand beside the Analyzer, over neither it nor the hunt's plate
+//   IT-3  in a hunt the strip is gone and Tasks, Heroes and the gold stand beside the Analyzer, over neither it nor the hunt's plate; the plate
+//         names no hunting task; the loot and combat feed ends before the action bar, with the Party's details open too (hunting review H18, H30)
 //   IT-4  the Analyzer has no frame and is see-through, its five tabs fit, and it is folded beside an open Tasks list on a short window only
 //   IT-5  the switch off: the strip, the World and the launcher as they were, and the new stylesheet never asked for
 //   IT-6  a window made a phone's under the page gets today's strip back whole, and a desktop's again the new one
 //   IT-7  Leave Hunt pressed once asks with a "?" and keeps its words (who leaves) and its width under the pointer
+//   IT-8  a tip in town waits while the Supplies window or another stands in its place, and points at nothing; a bar slot that comes under a pointer nobody moved
+//         opens no tooltip until it moves (hunting review H50); IT-3: the feed waits under a window over its corner (H51)
+//   IT-9  Chat held up off the menu while the page still loads goes back to where the player put it (hunting review H28)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/iron-top.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css
+// mutant-anchors: src/shell/widgets/iron-top.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate } from './_alpha-windows.mjs';
 
@@ -39,7 +43,7 @@ const over = (a, b) => !!a && !!b && a.l < b.r && b.l < a.r && a.t < b.b && b.t 
 const inside = (a, w) => !!a && a.l >= 0 && a.r <= w && a.t >= 0;
 
 async function townRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; } });
+  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; e.name = 'Ada Thornfield'; } });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.it-heroes .it-face') && !!document.querySelector(go), GO, 6000))) { fails.push('IT-1 no top bar in town'); await o.ctx.close(); return; }
   await o.page.waitForTimeout(700);
   await shot(o.page, 'top-town');
@@ -47,6 +51,8 @@ async function townRule({ fails, open, shot, runs }) {
     const hero = await o.page.$eval('.it-heroes .char-tab.is-shown', (e) => ({ level: e.querySelector('.it-face > b').textContent, stam: e.querySelector('.it-stam').offsetWidth ? e.querySelector('.it-stam > b').textContent : '',
       name: e.querySelector('.char-tab-name').textContent, face: [...e.querySelector('canvas').getContext('2d').getImageData(0, 0, e.querySelector('canvas').width, e.querySelector('canvas').height).data].some((v) => v) }));
     if (!/^\d+$/.test(hero.level) || !/\d+[hm]/.test(hero.stam) || !hero.name || !hero.face) fails.push('IT-1 the hero reads ' + JSON.stringify(hero));
+    const cut = await o.page.$eval('.it-heroes .char-tab.is-shown .char-tab-name', (e) => e.textContent.trim() + ' ' + e.clientWidth + ' of ' + e.scrollWidth + (e.scrollWidth > e.clientWidth ? ' cut' : ''));
+    if (!/^Ada Thornfield /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
@@ -68,7 +74,7 @@ async function townRule({ fails, open, shot, runs }) {
 }
 
 async function huntRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; } });
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); } });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.waitForTimeout(900);
@@ -79,6 +85,30 @@ async function huntRule({ fails, open, shot, runs }) {
     if (!inside(b.right, 1366) || over(b.right, b.analyzer) || b.right.r > b.analyzer.l) fails.push('IT-3 the small bar is not beside the Analyzer: ' + JSON.stringify(b));
     const slat = await o.page.$$eval('.ht-bar *', (l) => l.filter((e) => e.childElementCount === 0 && e.textContent.trim() && e.offsetWidth).map((e) => e.getBoundingClientRect()).map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })));
     if (slat.some((s) => over(s, b.right))) fails.push('IT-3 the small bar covers the plate\'s words');
+    if (await o.page.$('.ht-task')) fails.push('IT-3 the plate names a hunting task');
+    /* the feed at its full height, the Party whole: as it stands, then with its details open, on both screens */
+    await o.page.evaluate(() => { const l = document.querySelector('.hi-feed-l.is-loot'); for (let i = 0; i < 5; i++) l.insertAdjacentHTML('beforeend', '<li data-try><i></i><span>Bronze Platelegs</span><small>×5</small><b>65 gp</b></li>'); });
+    for (const size of [{ width: 1366, height: 768 }, { width: 1911, height: 936 }]) for (const open2 of [false, true]) {
+      await o.page.setViewportSize(size);
+      const more = await o.page.$('[data-hs-widget="party"] [data-hs-act="expand"][aria-pressed="false"]');
+      if (more && open2) await more.click().catch(() => {});
+      await o.page.waitForTimeout(500);
+      const q = await boxes(o.page, { feed: '.hi-feed', bar: '.hi-bar', party: '[data-hs-widget="party"]' });
+      if (q.feed && (over(q.feed, q.bar) || over(q.feed, q.party) || q.feed.r - q.feed.l < 150)) fails.push('IT-3 the feed at ' + size.width + (open2 ? ' with the Party\'s details open' : '') + ': ' + JSON.stringify(q));
+      if (!q.feed && !open2) fails.push('IT-3 no feed at ' + size.width);
+    }
+    /* a window over the feed's corner (narrow, so there is room between it and the bar): the feed waits, it never prints beside it */
+    await o.page.setViewportSize({ width: 1911, height: 1000 });
+    await o.page.keyboard.press('b');
+    await o.page.waitForSelector('[data-hs-win="inventory"]', { timeout: 4000 }).catch(() => {});
+    const over1 = await o.page.addStyleTag({ content: '[data-hs-win="inventory"] { left: 0 !important; right: auto !important; top: auto !important; bottom: 20px !important; width: 80px !important; min-width: 0 !important; } .hs-widget { padding-top: 1px !important; }' });
+    await o.page.waitForTimeout(500);
+    const under = await o.page.$eval('.hi-feed', (e) => getComputedStyle(e).visibility + ' at ' + Math.round(e.getBoundingClientRect().left));
+    if (!/^hidden/.test(under)) fails.push('IT-3 with the Inventory over its corner the feed is ' + under);
+    await over1.evaluate((e) => e.remove());
+    await o.page.keyboard.press('Escape');
+    await o.page.setViewportSize({ width: 1366, height: 768 });
+    await o.page.waitForTimeout(400);
   }
   if (runs('IT-7')) {
     const said = () => o.page.$eval('.ht-tools > .is-leave', (e) => ({ w: Math.round(e.getBoundingClientRect().width), says: e.innerText.trim().toLowerCase(), asks: getComputedStyle(e, '::after').visibility }));
@@ -104,6 +134,48 @@ async function huntRule({ fails, open, shot, runs }) {
     if (!(await tabsShown()) || !c.tasks || over(c.tasks, c.analyzer)) fails.push('IT-4 the Tasks list open at 1080: the Analyzer folds with room to spare, or they overlap: ' + JSON.stringify(c));
   }
   if (o.errors.length) fails.push('IT-3 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+/* a tip in town waits while a window stands in its place, and a slot that comes under a pointer nobody moved opens no tooltip */
+async function tipRule({ fails, open }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: inTown });
+  const tip = () => o.page.$eval('.hs-launchers > .hs-pointer', (e) => getComputedStyle(e).visibility + ', arrow ' + getComputedStyle(e, '::before').display).catch(() => 'none');
+  const slot = () => o.page.$eval('.hb-tip', (e) => e.classList.contains('is-on'));
+  if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hs-launchers > .hs-pointer') && !!document.querySelector('.hi-bar .is-empty'), null, 8000))) { fails.push('IT-8 no tip in town'); await o.ctx.close(); return; }
+  await o.page.waitForTimeout(700);
+  const free = await tip();
+  await o.page.click('.hi-sup', { timeout: 3000 }).catch(() => {});
+  await o.page.waitForTimeout(500);
+  const box = await boxes(o.page, { supplies: '.hi-supwin.is-open' }), covered = await tip();
+  await o.page.keyboard.press('Escape');
+  await o.page.waitForTimeout(500);
+  if (free !== 'visible, arrow none' || !box.supplies || !/^hidden/.test(covered) || (await tip()) !== free) fails.push('IT-8 the tip is ' + free + ', under Supplies ' + covered + ' and then ' + (await tip()) + ': ' + JSON.stringify(box));
+  const at = await o.page.$eval('.hi-bar .is-empty', (e) => { const r = e.getBoundingClientRect(), d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999'; d.onclick = () => d.remove(); document.body.append(d); return [r.left + r.width / 2, r.top + r.height / 2]; });
+  await o.page.mouse.click(...at);
+  await o.page.waitForTimeout(600);
+  const still = await slot();
+  await o.page.mouse.move(at[0] + 3, at[1] + 3);
+  await o.page.waitForTimeout(300);
+  if (still || !(await slot())) fails.push('IT-8 a slot under a still pointer ' + (still ? 'opens its tooltip' : 'has none once the pointer moves'));
+  if (o.errors.length) fails.push('IT-8 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
+/* the menu stands at the top of the page until its stylesheet has come: a Chat put over its column was pushed up there and stayed */
+async function chatRule({ fails, open }) {
+  const o = await open({ viewport: { width: 1911, height: 936 }, before: iron, oneHero: true, mutateEnv: inTown, residue: { chatOpen: { on: true, at: 1 }, winSize: { chat: [900, 236] }, winPlace: { at: 5, to: { chat: [900, 440] } } } });
+  const top = () => o.page.$eval('[data-hs-win="chat"]', (e) => Math.round(e.getBoundingClientRect().top)).catch(() => null);
+  if (!o.up || !(await wait(o.page, () => !!document.querySelector('[data-hs-win="chat"].is-floating') && !!document.querySelector('.hi-dock'), null, 6000))) { fails.push('IT-9 no Chat in town'); await o.ctx.close(); return; }
+  await o.page.waitForTimeout(700);
+  const put = await top();
+  const early = await o.page.addStyleTag({ content: '.hi-dock { position: fixed !important; top: 70px !important; bottom: auto !important; } .hs-widget { padding-top: 1px !important; }' });   // the padding: a widget changed size, so the page places everything again, as it does when a stylesheet lands
+  await o.page.waitForTimeout(500);
+  const pushed = await top();
+  await early.evaluate((e) => e.remove());
+  await o.page.waitForTimeout(500);
+  if (!(put > 400) || !(pushed < 100) || (await top()) !== put) fails.push('IT-9 Chat was put at ' + put + ', stood at ' + pushed + ' while the menu was over it, and then at ' + (await top()));
+  if (o.errors.length) fails.push('IT-9 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
 }
 
@@ -138,6 +210,8 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-3') || k.runs('IT-4') || k.runs('IT-7')) await huntRule(k);
     if (k.runs('IT-5')) await offRule(k);
     if (k.runs('IT-6')) await phoneRule(k);
+    if (k.runs('IT-9')) await chatRule(k);
+    if (k.runs('IT-8')) await tipRule(k);
   });
 }
 
@@ -146,11 +220,19 @@ const MUTANTS = [
   ['IT-1 Heroes is gone from the top bar', 'src/shell/launcher.js', 'hud.heroesHtml(ctx) + ', ''],
   ['IT-2 the World keeps its old edge', 'src/styles/iron-top.css', '.game #panel-world { padding: 0; }', '.game #panel-world { padding: 9px; }'],
   ['IT-3 the strip stays in a hunt', 'src/styles/iron-top.css', '> .char-strip { display: none; }', '> .char-strip { opacity: 1; }'],
-  ['IT-3 the small bar lies on the Analyzer', 'src/styles/iron-top.css', '{ right: 298px !important; }', '{ right: 14px !important; }'],
+  ['IT-3 the small bar lies on the Analyzer', 'src/styles/iron-top.css', '{ right: 298px; }', '{ right: 14px; }'],
   ['IT-4 the charcoal comes back', 'src/styles/iron-hud.css', '.hi-analyzer.hh-panel::before { display: none; }', '.hi-analyzer.hh-panel::before { opacity: 1; }'],
   ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', "::after { content: '?'; visibility: hidden; }", "[data-sure]::after { content: '?'; }"],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],
+  ['IT-1 a long name is cut', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 236', 'HERO_MAX = 100'],
+  ['IT-3 the feed runs into the action bar', 'src/shell/hud-room.js', '      holdFeed(plate, bars);\n', ''],
+  ['IT-3 the Party\'s details run down onto the feed', 'src/shell/hud-room.js', 'if (!feed || !feed.offsetHeight) return out;', 'return out;'],
+  ['IT-3 the feed steps out from under a window', 'src/shell/hud-room.js', 'const left = onBar || kept ? null : to;', 'const left = onBar ? null : to;'],
+  ['IT-8 the tip lies over Supplies', 'src/shell/hud-room.js', "...worldHud.querySelectorAll('.hi-supwin.is-open')", ''],
+  ['IT-8 the tip\'s arrow points at the gold', 'src/shell/hud-room.js', 'const tip = iron ? null : hangFromRing(', 'const tip = hangFromRing('],
+  ['IT-8 a slot under a still pointer opens its tooltip', 'src/shell/widgets/iron-layers.js', "if (ev.type === 'mouseover' && still)", 'if (false)'],
+  ['IT-9 Chat stays where the menu pushed it', 'src/shell/window-fit.js', 'was.top === w.style.top ? was.put : w.offsetTop', 'false ? was.put : w.offsetTop'],
   ['IT-6 the phone keeps the new bar\'s parts', 'src/app/character-strip.js', 'drawnHud().undressStrip(host); ', ''],
 ];
 

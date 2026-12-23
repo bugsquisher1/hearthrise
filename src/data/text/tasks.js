@@ -15,10 +15,14 @@ export const TASKS_TEXT = Object.freeze({
   /* a paid task: {name} the creature as the board counts it */
   defeated: '{name} Defeated',
   claimed: 'Claimed',
+  /* a hero's first task: paid on top of the day's limit */
+  bonus: 'Bonus Claimed',
+  bonus_tip: 'Not counted toward the daily limit',
   cache_claimed: 'Daily Cache: Claimed',
   /* a held task, and why a finished one is not paid yet */
   none: 'No Active Hunting Tasks',
   limit: 'Daily Limit Reached',
+  resets: 'Resets in {left}',
   full: 'Inventory Full',
   after_hunt: 'Pays When the Hunt Ends',
   complete: 'Complete',
@@ -39,4 +43,8 @@ export const TASKS_TEXT = Object.freeze({
   bless: 'Receive a Blessing',
   bless_free: 'Free Until Level {level}',
   bless_go: 'Bless',
+  /* the crew's free Blessings in one press: for one other hero, for more, and what it answers */
+  bless_one: 'Free for {name}',
+  bless_crew: Object.freeze({ one: 'Free for 1 Hero', other: 'Free for {count} Heroes' }),
+  blessed: Object.freeze({ one: '1 Hero Blessed', other: '{count} Heroes Blessed' }),
 });

@@ -5,13 +5,16 @@
 //   node tests/iron-chat-tasks.mjs             the guard
 //   node tests/iron-chat-tasks.mjs --selftest  each check goes red on a planted defect
 //
-//   IC-1  an edge or a corner moves only its own sides, never under the smallest box nor past the World
+//   IC-1  an edge or a corner moves only its own sides, never under the smallest box nor past the World; the size is kept for every open hero; a
+//         box held up off a menu goes back where it was put (hunting review 2026-12-22, H28)
 //   IC-2  the Trade tab is there only once the server says it holds the room, in the new interface's chat and never in today's
 //   IC-3  All reads every room by the server's time; while it is on screen nothing is unread, and closed Chat counts every room and conversation
 //   IC-4  the field speaks to the tab read; All, System and Combat keep the room it spoke to, and a room that went away falls back to Global
-//   IC-5  the icon counts the payments the list has not shown; Completed is the server's day, newest first
+//   IC-5  the icon counts the payments the list has not shown; Completed is the server's day, newest first; the first task, paid on top of the
+//         day's limit, is the bonus one (H23)
 //   IC-6  a finished task says why it is not paid (the day's limit, a full bag, the hunt), and nothing in the list is a Claim press
-//   IC-7  the suggested actions leave out a finished step, a tie, a loot plan's offer and the report's own Recruit row; a line lists with commas
+//   IC-7  the suggested actions leave out a finished step, a tie, a loot plan's offer and the report's own Recruit row; a line lists with commas; one press
+//         takes every free Blessing (H07)
 //   IC-8  every rule of the sheet is scoped to the switch, and the list's words exist in all three languages with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron chat and tasks - the see-through Chat and the Tasks list draw by their rules
@@ -20,12 +23,13 @@
 // mutant-anchors: none — every mutant is planted in memory
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
-import { edgeBox } from '../src/shell/window-sizes.js';
+import { edgeBox, sizeStore } from '../src/shell/window-sizes.js';
+import { heldTop } from '../src/shell/window-fit.js';
 import { ChatStore, ALL_TAB } from '../src/social/chat-store.js';
 import { CHAT_TABS } from '../src/data/chat-channels.js';
 import { ironChatLines, ironChatTab, ironChatTabs } from '../src/shell/windows/chat-iron.js';
 import { unreadOf } from '../src/shell/widgets/iron-feed.js';
-import { ironTasksHtml, paidTodayOf, suggestionOf, unseenOf, waitLabel } from '../src/shell/widgets/iron-tasks.js';
+import { blessRow, bonusOf, ironTasksHtml, paidTodayOf, suggestionOf, unseenOf, waitLabel } from '../src/shell/widgets/iron-tasks.js';
 import { parseTally } from '../src/session/tally-sections.js';
 import { residueOf } from '../src/session/residue.js';
 import { TASKS_TEXT as en } from '../src/data/text/tasks.js';
@@ -54,7 +58,7 @@ const tallyWith = (o) => parseTally(Object.assign({ held: [], paid_today: 1, per
 const HELD = (o) => Object.assign({ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 9, target: 9, done: true }, o);
 const tokens = (s) => [...JSON.stringify(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().filter((x, i, a) => a.indexOf(x) === i).join();
 
-const REAL = { edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
+const REAL = { heldTop, sizeStore, blessRow, bonusOf, edgeBox, ironChatTabs, ironChatTab, ironChatLines, unreadOf, unseenOf, paidTodayOf, waitLabel, suggestionOf, listHtml: ironTasksHtml, sheet: SHEET, chat: CHAT, list: LIST, words: { en, pt, pl } };
 
 /** Every red of the interface `M`. */
 async function check(M) {
@@ -65,6 +69,10 @@ async function check(M) {
   ok('IC-1', box('nw', -10, -40) === '10,360,390,240', 'the top left corner gives ' + box('nw', -10, -40));
   ok('IC-1', box('w', 300, 0) === '80,400,320,200', 'the left edge at the smallest gives ' + box('w', 300, 0));
   ok('IC-1', box('se', 5000, 5000) === '20,400,1328,300', 'the corner past the World gives ' + box('se', 5000, 5000));
+  const hero = () => ({ record: { residue: {} }, setResidue(k, v) { this.record.residue[k] = v; } }), two = [hero(), hero()];
+  M.sizeStore(two[0], () => two).write('chat', { w: 560.4, h: 300 });
+  ok('IC-1', two.every((c) => M.sizeStore(c).read('chat')?.w === 560 && M.sizeStore(c).read('chat').h === 300), 'the next hero has another size of Chat');
+  ok('IC-1', M.heldTop(457, 236, 681).top === 445 && M.heldTop(457, 236, 681).put === 457 && M.heldTop(457, 236, 70).top === 0 && M.heldTop(457, 236, 700).top === 457, 'a box over the menu stands at ' + JSON.stringify(M.heldTop(457, 236, 681)));
   /* IC-2 */
   const withTrade = await socialOf(true, [{ tab: 'w:1', name: 'Tobin', unread: 2 }]), without = await socialOf(false), ids = (s, st = {}) => M.ironChatTabs(s, st).map((x) => x.id).join();
   ok('IC-2', ids(withTrade) === 'all,global,trade,system,w:1', 'the tabs with a Trade room are ' + ids(withTrade));
@@ -87,6 +95,8 @@ async function check(M) {
   const tally = tallyWith({ recent: [PAID('cellar_giant_rats', -1100), PAID('sewer_rat_king', -60), PAID('thicket_gray_wolves', -5)] });
   ok('IC-5', M.unseenOf(tally, NOW - 30 * 60000).length === 1 && M.unseenOf(tally, NOW).length === 0 && M.unseenOf(tally, 0).length === 3, 'the count is not the payments newer than the list\'s mark');
   ok('IC-5', M.paidTodayOf(tally, NOW).map((r) => r.task).join() === 'thicket_gray_wolves,sewer_rat_king', 'Completed is ' + M.paidTodayOf(tally, NOW).map((r) => r.task).join());
+  const first = tallyWith({ paid_today: 1, recent: [PAID('cellar_giant_rats', -90), PAID('sewer_rat_king', -60)] }), today = paidTodayOf(first, NOW), one = M.bonusOf(first, today);
+  ok('IC-5', !!one && one.task === 'cellar_giant_rats' && M.bonusOf(tallyWith({ paid_today: 2 }), today) === null && M.bonusOf(tally, []) === null, 'the task paid on top of the limit is ' + JSON.stringify(one));
   const kept = residueOf({ tasksSeen: NOW, chatAlpha: { v: 65, at: 1 }, chatTimes: { on: false, at: 1 } });
   ok('IC-5', kept.tasksSeen === NOW && !!kept.chatAlpha && kept.chatAlpha.v === 65 && !!kept.chatTimes && kept.chatTimes.on === false && residueOf({ tasksSeen: 'x' }).tasksSeen === undefined, 'the list\'s mark or Chat\'s settings are lost on a reload');
   /* IC-6 */
@@ -99,6 +109,10 @@ async function check(M) {
   ok('IC-7', step('sell').title === en.sell && step('ground', { name: 'The Sewer' }).words === 'The Sewer' && /30/.test(step('bless').words) && !/30/.test(step('bless', { cost: 500 }).words), 'a step does not read as the list says it');
   const per = [2, 1].map((n, i) => ({ slot: i, name: ['Brannoc', 'Tamsin'][i], step: { count: n } })), crew = step('equip', { per, count: 3, icon: 'bronze_helm' });
   ok('IC-7', crew.words.replace(/\u00a0/g, ' ') === 'Brannoc 2, Tamsin 1' && !/ · /.test(M.list.replace(/^\s*(\/\/|\/?\*).*$/gm, '')), 'the crew\'s upgrades read "' + crew.words + '", or a line of the list is strung with dots');
+  const blessed = (name, price, held = false) => ({ read: (k) => (k === 'name' ? name : k === 'blessings' ? { held: [], permille: 0, free_until: 30, tiers: [{ tier: 1, permille: 500, price, held }] } : null) });
+  const ada = blessed('Ada', 0), joss = blessed('Joss', 0), nell = blessed('Nell', 900), done = blessed('Yeva', 0, true), row = (...crew) => M.blessRow(crew, ada, 30);
+  ok('IC-7', !!row(ada, joss, nell, done) && row(ada, joss, nell, done).step.crew.length === 2 && /2/.test(row(ada, joss, nell, done).words) && row(ada, nell) === null, 'one press blesses ' + JSON.stringify(row(ada, joss, nell, done)));
+  ok('IC-7', /Joss/.test((M.blessRow([done, joss], done, 30) || {}).words), 'another hero\'s free Blessing is not named');
   /* IC-8 */
   const loose = [...M.sheet.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{[^{}]*\}/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith(':root[data-ui="iron"]'));
   ok('IC-8', !loose.length, 'not scoped to the switch: ' + loose.join(' | '));
@@ -110,6 +124,8 @@ const MUTANTS = [
   ['IC-1', 'the left edge drags the right one along', { edgeBox: (b, e, dx, dy, m, w) => Object.assign(edgeBox(b, e, dx, dy, m, w), { w: b.w }) }],
   ['IC-1', 'a box smaller than its smallest', { edgeBox: (b, e, dx, dy, m, w) => edgeBox(b, e, dx, dy, { w: 0, h: 0 }, w) }],
   ['IC-1', 'an edge past the World', { edgeBox: (b, e, dx, dy, m) => edgeBox(b, e, dx, dy, m, { width: 9e9, height: 9e9 }) }],
+  ['IC-1', 'each hero keeps its own size of Chat', { sizeStore: (c) => sizeStore(c) }],
+  ['IC-1', 'the box forgets where it was put', { heldTop: (p, h, r) => { const x = heldTop(p, h, r); return { put: x.top, top: x.top }; } }],
   ['IC-2', 'Trade shows before the server holds it', { ironChatTabs: (s, st) => { const x = ironChatTabs(s, st); return x.some((q) => q.id === 'trade') ? x : [x[0], x[1], { id: 'trade', label: '', unread: 0 }, ...x.slice(2)]; } }],
   ['IC-2', 'today\'s chat draws Trade', { chat: CHAT.replace(/!(\w+)\.iron/g, '$1') }],
   ['IC-3', 'All is one room after another', { ironChatLines: (s, tab) => (tab === ALL_TAB ? ['trade', 'global'].flatMap((r) => s.chat.lines(r)).concat(s.whispers.lines()) : ironChatLines(s, tab)) }],
@@ -117,11 +133,14 @@ const MUTANTS = [
   ['IC-4', 'the field speaks to whatever tab is read', { ironChatTab: (t, s, st) => { const x = ironChatTab(t, s, st); st.say = x; return x; } }],
   ['IC-5', 'the count is every payment', { unseenOf: (t) => t.recent }],
   ['IC-5', 'Completed keeps yesterday', { paidTodayOf: (t) => [...t.recent].reverse() }],
+  ['IC-5', 'the bonus task reads like the day\'s own', { bonusOf: () => null }],
+  ['IC-5', 'the newest payment is the bonus', { bonusOf: (_t, p) => p[0] || null }],
   ['IC-6', 'a finished task only says Complete', { waitLabel: (t, h) => (h.done ? en.complete : '') }],
   ['IC-6', 'a Claim press', { listHtml: () => ironTasksHtml() + '<button type="button">Claim</button>' }],
   ['IC-7', 'the report\'s Recruit row doubles the list\'s', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { id: s.id === 'party' ? 'tower' : s.id }), f) }],
   ['IC-7', 'a priced Blessing reads Free', { suggestionOf: (s, f) => suggestionOf(Object.assign({}, s, { cost: 0 }), f) }],
   ['IC-7', 'a reward\'s line is strung with dots', { list: LIST.replace("join(', ')", "join(' · ')") }],
+  ['IC-7', 'the press blesses one hero', { blessRow: (c, v, f) => { const r = blessRow(c, v, f); return r && { ...r, step: { ...r.step, crew: r.step.crew.slice(0, 1) } }; } }],
   ['IC-8', 'a rule outside the switch', { sheet: SHEET + '\n.hc-chat { opacity: 0; }' }],
   ['IC-8', 'a language lost a word', { words: { en, pt, pl: { ...pl, limit: undefined } } }],
 ];

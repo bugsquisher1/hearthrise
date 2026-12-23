@@ -2172,3 +2172,35 @@ So the first weeks run faster than the pace of record for a company that never o
 **Rares (six grounds, 5 seeds x 5 h, measured in the x1.24 trial, not since):** Bold +15% over Steady, counting hunts that dropped to Steady after a death. Pity used to swallow about half of any Rare bonus, so `personal-loot.js` `pityLift` raises a pitied roll until the long run brings the whole bonus. It does the same for a ground weekend (S-187): its 25% now means 25%.
 
 **Not moved.** Bold's thresholds, and every other ground's XP and coin rows.
+
+## 41. Gold never falls when a party goes deeper (the systems audit, 2026-12-23)
+
+**The rule.** A kill's gold rises with every Depth step, on every ground. An hour's gold follows the pull the four really fights, never the pull the ground was first built with.
+
+**How it plays.** A deeper hunt always pays more a kill and more an hour than a shallower one at the same kill rate. Before, one step on 23 of 26 grounds cut the gold a kill by 15% to 33%, so the party that pushed past it earned less for harder fights.
+
+**The cause.** Each fight's coin is shared over its monsters, so an hour pays the same however many stand in it. The share was read from the as-built pull (`pullAt`), while the four has fought the formula pull (`formulaPull`) since the monster formula landed. The two round up to one more monster at different steps. Where only the as-built one stepped, coin fell and no extra monster came.
+
+**The fix.** `src/core/hunt/danger.js` `coinShareAt`: the share is the as-built one at the ground's reference step, moved by the fought pull from there. At the reference step nothing changes. One-monster rooms never share. Proof: `tests/hunt-core/danger.mjs` case `coin`, every scale ground, one to four heroes, floor to top.
+
+**The re-cut.** With the fix alone, grounds whose drop sat under the usual hold paid up to 1.5x. Each ground's `coinPm` was set so its mean hour stays where it was, or rises to 1.00 of the wage where it paid under it. The mean is over 12 cells: entry, reference and top Level; a four with a Mage and one without; the first hour from the floor and two hours at the hold (2 seeds, Steady).
+
+| Ground | `coinPm` | Mean hour, share of the wage | With a Mage, at the hold | Without, at the hold |
+|---|---|---|---|---|
+| Meadowbrook Thicket | 41100 to 42800 | 1.02 to 1.02 | 1.30 to 1.35 | 1.06 to 1.10 |
+| Millrace Sewer | 7540 to 8450 | 0.95 to 0.98 | 1.05 to 1.10 | 1.00 to 1.04 |
+| Wickstead | 16900 to 13500 | 0.99 to 1.05 | 1.07 to 1.20 | 0.95 to 1.09 |
+| Mosslight Glade | 9310 to 8560 | 0.83 to 1.00 | 0.89 to 1.21 | 0.80 to 0.99 |
+| Coppercap Warrens | 4150 to 3840 | 0.90 to 1.00 | 1.01 to 1.19 | 0.92 to 1.02 |
+| The Slake | 5600 to 5420 | 0.85 to 1.00 | 0.88 to 1.18 | 0.86 to 1.00 |
+| Pyre Field | 3200 to 3100 | 0.98 to 1.00 | 1.11 to 1.15 | 1.02 to 1.05 |
+| The Saltings (staged) | 4400 to 4560 | 0.91 to 0.91 | 1.01 to 1.04 | 0.88 to 0.90 |
+| Krell's Hold | 3780 to 3650 | 0.95 to 1.00 | 1.13 to 1.23 | 0.99 to 1.06 |
+| Ash Gardens | 4300 to 3000 | 1.03 to 1.02 | 1.15 to 1.19 | 1.00 to 1.04 |
+| Gallowgate | 2870 to 2990 | 0.94 to 0.94 | 1.03 to 1.06 | 0.88 to 0.91 |
+
+**Across the 19 open grounds:** gold an hour +4% for a four with a Mage and +2% for one without. A four with a Mage holds deeper, so it gains more. Level XP, kills and holds are the same to the number (24 of 24 cells replayed), since no fight reads coin.
+
+**What pays less.** The first, shallow hour of a new party, because those Depths were paid over the rate their own share asked for: up to 10% on Wickstead (13, no Mage) and the Sewer (5), up to 9% in the Thicket (5). The same party makes it back at its hold.
+
+**Not moved.** The other 15 grounds' `coinPm` (each mean within 5%). Carter's Rest, the Ox Road and Wyvern Roost pay 0.47 to 0.65 of the wage before and after: staged, so their coin is cut when they open.

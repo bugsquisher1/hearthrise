@@ -20,6 +20,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readBuild, stampFile, stampKind } from '../tools/lib/version-stamp.mjs';
+import { testStatus } from '../tools/site-status.mjs';
 
 /* A window behind a door (src/shell/window-door.js) is marked built while it still shows its Loading line, so "built" alone
    is not "drawn". Self-contained: Playwright ships it into the page. */
@@ -64,7 +65,7 @@ export function serve(overrides, api) {
         const info = await stat(f).catch(() => null);
         if (info && info.isDirectory()) f = join(f, 'index.html');
         const rel = f.slice(ROOT.length + 1).split('\\').join('/');
-        const raw = overrides && overrides[rel] !== undefined ? overrides[rel] : await readFile(f);
+        const raw = overrides && overrides[rel] !== undefined ? overrides[rel] : rel === 'status.json' ? testStatus() : await readFile(f);
         /* as the site build writes it (tools/lib/version-stamp.mjs): every module and page at the release's ?v=, planted mutants too */
         const body = stampKind(rel) ? stampFile(rel, String(raw), release()) : raw;
         res.writeHead(200, { 'Content-Type': MIME[extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(body);

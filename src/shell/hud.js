@@ -23,6 +23,10 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SIZE_CLASSES = Object.freeze(['desktop', 'phone']);
+/* THE NEW LOOK KEEPS A LAYOUT OF ITS OWN: its panels stand elsewhere, so the Analyzer a player had moved in today's look lay over the new look's gold
+   (four of ten live accounts had a place saved, 2026-12-23). Until it has one, it takes what they hid, faded and folded, never a place. */
+const IRON_LAYOUT = 'iron', LAYOUTS = Object.freeze([...SIZE_CLASSES, IRON_LAYOUT]);
+const unplaced = (rows) => Object.fromEntries(Object.entries(isObj(rows) ? rows : {}).filter(([, r]) => isObj(r)).map(([id, { anchor, dx, dy, ...rest }]) => [id, rest]));
 export const OPACITY_MIN = 0.4;
 export const OPACITY_MAX = 1;
 const ANCHOR_RE = /^[tmb][lcr]$/;
@@ -460,21 +464,22 @@ export function createHud(o) {
   const alone = o.alone || (() => false);
   const facts = { alone, narrow: o.narrow || (() => false) };
   const listeners = new Set();
-  let cls = null;
+  let cls = null, own = null;   // the size class; the name its layout is kept under
   let layout = new Map();
 
   function load() {
     cls = SIZE_CLASSES.includes(sizeClass()) ? sizeClass() : 'desktop';
     const all = store.read();
-    const saved = isObj(all) && isObj(all[cls]) ? all[cls] : {};
+    own = cls === 'desktop' && iron() ? IRON_LAYOUT : cls;
+    const saved = !isObj(all) ? {} : isObj(all[own]) ? all[own] : own === IRON_LAYOUT ? unplaced(all[cls]) : {};
     layout = new Map();
     for (const row of rows.values()) layout.set(row.id, mergeEntry(row, defaultsFor(row, cls, iron()), saved[row.id]));
   }
 
   function save(now = false) {
     const all = store.read();
-    const next = {};
-    if (isObj(all)) for (const k of SIZE_CLASSES) if (k !== cls && isObj(all[k])) next[k] = all[k];
+    const next = /** @type {Record<string, any>} */ ({});
+    if (isObj(all)) for (const k of LAYOUTS) if (k !== own && isObj(all[k])) next[k] = all[k];
     const mine = {};
     for (const row of rows.values()) {
       /* a moved widget's place is kept whole: its offsets mean nothing without its corner (a later default never mixes in) */
@@ -482,7 +487,7 @@ export function createHud(o) {
       const d = Object.assign(isMoved(row.id) ? { anchor: L.anchor, dx: L.dx, dy: L.dy } : {}, diffEntry(L, defaultsFor(row, cls, iron())));
       if (Object.keys(d).length) mine[row.id] = d;
     }
-    if (Object.keys(mine).length) next[cls] = mine;
+    if (Object.keys(mine).length || (own === IRON_LAYOUT && next.desktop)) next[own] = mine;   // an empty one still says this look has its own
     store.write(next, now);
   }
 
@@ -541,8 +546,9 @@ export function createHud(o) {
   /** Back to the rows' defaults for THIS size class; the other class is untouched. */
   function reset() {
     const all = store.read();
-    const next = {};
-    if (isObj(all)) for (const k of SIZE_CLASSES) if (k !== cls && isObj(all[k])) next[k] = all[k];
+    const next = /** @type {Record<string, any>} */ ({});
+    if (isObj(all)) for (const k of LAYOUTS) if (k !== own && isObj(all[k])) next[k] = all[k];
+    if (own === IRON_LAYOUT && next.desktop) next[own] = {};
     store.write(next);
     load(); changed(null);
   }

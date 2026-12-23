@@ -51,6 +51,7 @@ import { extname, join, normalize } from 'node:path';
 import { leaseBrowser } from './_chrome.mjs';
 import { ROOT } from './_client-harness.mjs';
 import { readBuild, stampFile } from '../tools/lib/version-stamp.mjs';
+import { testStatus } from '../tools/site-status.mjs';
 import { judgePlanted, harnessFail } from './_mutant-verdict.mjs';
 
 const REAL = readBuild(ROOT).version;
@@ -78,6 +79,7 @@ async function site(overrides) {
   async function raw(rel) {
     if (s.extra[rel] !== undefined) return Buffer.from(s.extra[rel]);
     if (overrides && overrides[rel] !== undefined) return Buffer.from(overrides[rel]);
+    if (rel === 'status.json') return Buffer.from(testStatus());   // never the live switch (tools/site-status.mjs)
     if (!cached.has(rel)) cached.set(rel, await readFile(join(ROOT, rel)));
     return cached.get(rel);
   }

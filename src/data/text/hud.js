@@ -106,7 +106,7 @@ export const HUD_TEXT = Object.freeze({
   stam_skip_full: '{name} (stamina full)',
   stam_hero: 'Hero',
   /* the hours of this company's own hunting pay the price is (the server's estimate, 1119-ground-pay.generated.sql), on the ground the Hunts window recommends */
-  stam_cost: 'That\'s about {hours} of hunting pay in {ground}.',
+  stam_cost: 'Equal to about {hours} of hunting profit in {ground}.',
 
   /* PLAYERS ONLINE (src/shell/widgets/online.js, src/social/players-online.js; Tyler 2026-11-18, OP-1 of 12-targets 20). The accounts of
      every hero playing in a browser or still active with the game closed; on hover or focus, those heroes and their lines by what they
@@ -187,7 +187,7 @@ export const HUD_TEXT = Object.freeze({
   an_hero_profit: 'Profit/h',
   an_hero_loot: 'Gold and Loot/h',
   an_hero_later: 'Hourly rates available after {min}m',
-  an_hero_soon: 'Rates in a moment',
+  an_hero_soon: 'Calculating rates…',
   an_later: 'Hourly rates available after {min}m',
   an_later_premium: 'Hourly rates available after {min}m',
   an_tab_session: 'Session',
@@ -196,6 +196,7 @@ export const HUD_TEXT = Object.freeze({
   an_tab_dealt: 'Dealt',
   an_sec_totals: 'Totals',
   an_kills: 'Kills',
+  an_boss_points: 'Event Points',
   an_level_xp: 'Level XP',
   /* the hunt's coins (the server's `coins`), so it is never read as the gold the purse kept: the cards' Gold is coins less supplies
      (src/shell/result-block.js goldFig; post-patch audit 2026-11-18). The Party tab's row is the same figure, summed. */
@@ -246,6 +247,7 @@ export const HUD_TEXT = Object.freeze({
   ir_remove_ask: 'Remove?',
   ir_disband: 'Disband Party',
   ir_disband_ask: 'Disband Party?',
+  ir_party_settings: 'Party Settings',
   ir_leave_party: 'Leave Party',
   ir_leave_party_ask: 'Leave Party?',
   ground_loot: 'Show Loot',

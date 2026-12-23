@@ -14,7 +14,8 @@ export const FOLD_DEFAULTS = Object.freeze({
   'an.rates': false,     // ...its Per hour rows
   'an.supplies': false,  // ...Supplies used
   'an.loot': false,      // ...Loot collected
-  'pp.stats': false,     // the Party panel's DPS and HPS
+  'pp.stats': false,     // the Party panel's DPS and HPS (the new cards open with them in a hunt: party-panel.js)
+  'pp.manage': false,    // ...the party's own controls under the new cards
   'hb.second': false,    // the new action bar's second row of ten
   'hb.controls': false,  // ...its combat controls
   'an.page': true,       // the new Analyzer's page under its tabs
@@ -24,10 +25,11 @@ export const FOLD_DEFAULTS = Object.freeze({
 
 const savedOf = (cs) => (cs && cs.record && cs.record.residue && cs.record.residue.hudFolds) || null;
 
-/** Whether a part stands open: the player's pick, else its default. Pure. */
-export function foldOpen(cs, key) {
+/** Whether a part stands open: the player's pick, else its default (`or`: the one for this screen). Pure. */
+export function foldOpen(cs, key, or) {
   const saved = savedOf(cs);
   if (saved && typeof saved[key] === 'boolean') return saved[key];
+  if (or) return true;
   return Object.prototype.hasOwnProperty.call(FOLD_DEFAULTS, key) ? FOLD_DEFAULTS[key] : true;
 }
 

@@ -262,9 +262,11 @@ async function armourWordRules(base) {
     const w = it.slot ? ARMOUR_WEIGHT[it.armourClass] : null;
     const pw = AW.pieceWords(id);
     if (!w) { if (pw) fails.push('AW-34 ' + id + ' (no armor weight) gets a weight line'); continue; }
-    const f = FULL[w];
-    const ok = pw && pw.head.toLowerCase() === w + ' armor'
-      && (f ? pw.text.includes(pc(f[1] / ARMOUR_SLOTS.length) + ' ' + f[0] + ', of the ' + pc(f[1]) + ' a full ' + w + ' set') : /no HP or mana/.test(pw.text) && /miss/.test(pw.text));
+    const f = FULL[w], rows = pw ? pw.rows.map((r) => r.join(' ')) : [];
+    const pool = f && f[0].replace('max', 'Max').replace('mana', 'Mana').replace('HP', 'Health');
+    const ok = pw && pw.head.toLowerCase() === w + ' armor' && rows.length >= 2
+      && (f ? rows[0] === pool + ' ' + pc(f[1] / ARMOUR_SLOTS.length) && rows[1] === 'Total, Full Set of ' + ARMOUR_SLOTS.length + ' ' + pc(f[1])
+        : rows[0] === 'Max Health and Mana No Bonus' && rows[1] === 'Enemy Hit Chance Reduced');
     if (!ok) { fails.push('AW-34 ' + id + ' (' + w + ') tooltip weight line reads ' + JSON.stringify(pw)); break; }
   }
   const wornW = AW.wornWeights({ helmet: 'iron_helm', body: 'bronze_platebody', boots: 'leather_boots', pants: 'apprentice_pants', cape: Object.keys(ITEMS).find((k) => ITEMS[k].slot === 'cape'), weapon: 'iron_sword' });
@@ -521,8 +523,8 @@ async function checks(overrides, shots, opts) {
         if ((await weightsLine()) !== want) fails.push('AW-34 the worn-weight line reads ' + JSON.stringify(await weightsLine()) + ', want ' + JSON.stringify(want));
         if (shots) await shot(page, 'armour-weight-1440x900-doll');
         await page.hover('.hw-slot[data-slot="helmet"]');
-        const tip = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on .hw-tip-weight'); return t ? t.textContent : null; });
-        if (!tip || !tip.startsWith('Heavy armor') || !tip.includes(share(VITALS.heavyHpPermille, 1) + ' max HP, of the ' + share(VITALS.heavyHpPermille, ARMOUR_SLOTS.length) + ' a full heavy set of ' + ARMOUR_SLOTS.length))
+        const tip = await page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on .hw-tip-weight'); return t ? t.textContent + '|' + [...t.nextElementSibling.children].map((e) => e.textContent).join('|') : null; });
+        if (!tip || !tip.startsWith(['Heavy Armor', 'Max Health', share(VITALS.heavyHpPermille, 1), 'Total, Full Set of ' + ARMOUR_SLOTS.length, share(VITALS.heavyHpPermille, ARMOUR_SLOTS.length)].join('|')))
           fails.push('AW-34 the worn plate helmet\'s tooltip weight line reads ' + JSON.stringify(tip));
         if (shots) await shot(page, 'armour-weight-1440x900-doll-tip');
         /* AW-21 IN THE PAGE: a side-grade's own attribute on its card and its compare (lane/a-compare-lines 2026-11-16, re-landed by lane/a-honesty-rescue;

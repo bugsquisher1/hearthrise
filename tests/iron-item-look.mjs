@@ -31,6 +31,8 @@
 //         a rule that starts from no ability has no such row
 //   IL-18 at 1366 x 641 in Portuguese the longest hover card stands whole on the page, its last row too
 //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
+//   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
+//         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
 // ci-run: node tests/iron-item-look.mjs
@@ -459,6 +461,20 @@ async function checks(overrides, shots, opts) {
         await ctx.close();
       }
     }
+    if (runs('IL-20')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => { town(e); e.inventory = Object.assign({}, e.inventory, { bellows_ring: 1 }); } });
+      if (!up || !(await openBag(page))) { fails.push('IL-20 CONTROL: the Inventory did not open in ' + lang); await ctx.close(); continue; }
+      await go(page, B + '.hw-pocket[data-item="bellows_ring"]');
+      await shot(page, 'item-surge-' + lang);
+      const r = await page.evaluate((b) => {
+        const n = document.querySelector(b + '.iv-item.is-on .it-trait.is-perk'), out = [];
+        for (let e = n && n.nextElementSibling; e && e.matches('.ik-row'); e = e.nextElementSibling) out.push({ label: e.children[0].innerText, value: e.children[1].innerText, flat: e.getBoundingClientRect().height < 30 });
+        return { name: n && n.innerText.trim(), rows: out };
+      }, B);
+      if (!r.name || r.rows.length !== 2 || !/^6[.,]7%$/.test(r.rows[0].value) || r.rows[1].value !== '+50%' || r.rows.some((x) => !x.label || !x.flat)) fails.push('IL-20 Surge in ' + lang + ' reads ' + JSON.stringify(r));
+      await ctx.close();
+    }
   });
 }
 
@@ -504,6 +520,7 @@ const MUTANTS = [
   ['IL-17 a Signature names no ability', INV + 'iron-item.js', "+ (need ? IK.row(", "+ (false ? IK.row("],
   ['IL-17 the row is never red', INV + 'iron-item.js', "need.short ? 'loss' : ''", "''"],
   ['IL-17 the action bar is not read', INV + 'iron-item.js', 'bar: barAbilities(st.cs) }', 'bar: null }'],
+  ['IL-20 a perk is one line of words', INV + 'iron-item.js', "perkRows(p, pm).map(([k, v]) => IK.row(k, v)).join('')", "'<p>' + perkRows(p, pm).map((x) => x.join(' ')).join(' ') + '</p>'"],
   ['IL-6 a press says twice why it is off (H174)', 'src/shell/windows/inventory/item-presses.js', 'whyRows([...why.values()])', '[...why.values()]'],
   ['IL-18 a tall card compares in one column', 'src/styles/iron.css', '.is-tall .hw-tip-delta { columns: 2; }', '.is-tall .hw-tip-delta { columns: 1; }'],
   ['IL-18 a tall card keeps its width', 'src/shell/windows/item-tip.js', "el.classList.add('is-tall')", 'void 0'],

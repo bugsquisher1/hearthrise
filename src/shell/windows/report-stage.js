@@ -102,14 +102,15 @@ const newReport = (st, card) => { if (card && st.card !== card) { st.card = card
  * earlier hunt led, ahead of this hunt's unopened Seal). The figures are nobody's pick, so the first find takes their place, and a window opened again
  * (`again`) keeps only what the player pressed (review 2026-12-23 H89: a report first opened on an empty hunt never showed a Seal's Break Seal), in
  * Loot Kept too (./report-side.js lootPick).
- * `card`: the report's id, null for none. Writes and returns st.pick. Pure but for `st`.
+ * `card`: the report's id, null for none. `fold`: nothing is picked for the player, only by them (a running hunt on a 1366x641 screen: the Seals took the
+ * room of every hero's gains). Writes and returns st.pick. Pure but for `st`.
  */
-export function stagePick(st, card, wait, finds, here, again = false) {
+export function stagePick(st, card, wait, finds, here, again = false, fold = false) {
   newReport(st, card);
   if (again && st.loot === st.lootLed) st.loot = null;
   const gone = (st.pick === SEAL && !wait.length) || (!!st.pick && st.pick !== SEAL && !finds.some((p) => p.id === st.pick));
-  if (st.pick === undefined || st.pick === null || gone || (again && st.pick === st.led)) {
-    st.pick = wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
+  if (st.pick === undefined || st.pick === null || gone || ((again || fold) && st.pick === st.led)) {
+    st.pick = fold ? null : wait.length ? SEAL : (finds.find((p) => here.includes(p.id)) || finds[0] || { id: null }).id;
     st.led = st.pick;   // chosen for the player, not by them
   }
   return st.pick;
@@ -300,7 +301,8 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   const finds = [...new Set(st.opened.concat(rares.map((x) => x.p.id)))].filter((id) => !st.hold.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, SHELF_MAX);
   const now = sessionsOf(ctx, cur, cards), stacks = stacksOf(wait, now);
   if (wish !== null && wait.length && !busy) { st.pick = SEAL; st.kind = wish || null; }
-  if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el)); DRAWN.add(el); }
+  st.fold = !!cur && !!cur.live && !!el.closest('.is-squat');
+  if (!busy) { stagePick(st, cur ? cur.id : null, wait, finds, rares.map((x) => x.p.id), !DRAWN.has(el), st.fold); DRAWN.add(el); }
   if (!busy) { if (!stacks.some((s) => s.r === st.kind)) st.kind = stacks.length ? stacks[stacks.length - 1].r : null;   // the best that waits leads
     st.lay = layOf(stacks); }
   const sealed = st.pick === SEAL, p = busy ? byId.get(st.pick) || st.shown : sealed ? wait.find((x) => x.rarity === st.kind) || null : byId.get(st.pick) || null;
@@ -363,7 +365,7 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
   if (away) prop(store, 'disabled', true);
   attr(store, 'title', away || null); attr(store, 'data-off-why', away || null);
   patchDetails(root, ctx, { cur, cards, heroes, hero: st.hero });
-  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, sec });
+  patchSide(root, ctx, { cur, cards, heroes, loot: loot || [], newest, first, end, way: on2.next || on2.party, town, sc, risk, recruiting: on2.party, st, stacks, found: foundIn(wait, now, rares), finds, sealed: sealed || busy, folded: st.fold && !p, sec });
   /* the message line: the last press's answer, else why the chosen hero's Equip is off */
   text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip', { why: hold.town ? t('details.why_town') : hold.why }) : ''));
 }
@@ -424,10 +426,12 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
   if (!action.startsWith('rare-')) return false;
   const st = stageOf(ctx), cs = ctx.character, slot = Number(target.getAttribute('data-slot')), foot = sc || st;   // Loot Kept's presses answer in the foot: "Deposited Wheat" lay over the skill gains (review 2026-12-23 T114)
   const moving = st.broke !== null, pick = (id) => { if (!moving && !st.pending) { st.pick = id; st.msg = ''; repaint(); } };
-  if (action === 'rare-square') { const r = target.getAttribute('data-r'); if (!moving && !st.pending) { if (r) st.kind = r; st.pick = SEAL; st.msg = ''; repaint(); } return true; }
+  /* where the Seals start folded (stagePick), the lit square pressed again folds them back */
+  const lit = st.fold && target.getAttribute('aria-pressed') === 'true';
+  if (action === 'rare-square') { const r = target.getAttribute('data-r'); if (lit) pick(null); else if (!moving && !st.pending) { if (r) st.kind = r; st.pick = SEAL; st.msg = ''; repaint(); } return true; }
   if (actReportCache(ctx, st, action, target)) return true;
   if (action === 'rare-next') { pick(SEAL); return true; }
-  if (action === 'rare-show') { pick(target.getAttribute('data-piece')); return true; }
+  if (action === 'rare-show') { pick(lit ? null : target.getAttribute('data-piece')); return true; }
   if (action === 'rare-hero') { st.hero = slot; repaint(); return true; }
   if (action === 'rare-tab') { st.tab = target.getAttribute('data-id') === 'res' ? 'res' : 'gear'; repaint(); return true; }
   if (action === 'rare-loot') { st.loot = target.getAttribute('data-it'); st.lootLed = null; repaint(); return true; }

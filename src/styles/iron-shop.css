@@ -307,3 +307,21 @@
   :root[data-ui="iron"] .sp-covers > .sp-hero > span:not(.sp-face) { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .sp-covers .sp-face { width: 26px; height: 26px; padding: 0; overflow: hidden; background: none; }
 }
+
+/* A LOWER SHOP STILL (1366x641 in a hunt, 314 px; 441 at 1366x768): the four rooms took the window and one hero of four stood in view under Blessings. They
+   stand as one row of tabs, each its board, and the counter lies under them the width of the Shop, its presses beside what they are for */
+:root[data-ui="iron"] .sp[data-tab="services"] { container: sp-services / size; }
+@container sp-services (max-height: 370px) {
+  :root[data-ui="iron"] .is-squat .sp[data-tab="services"] .sp-left { grid-column: 1 / -1; align-self: start; }
+  :root[data-ui="iron"] .is-squat .sp[data-tab="services"] .sp-case { grid-template: 50px / minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-squat .sp-niche { background-image: none; }
+  :root[data-ui="iron"] .is-squat .sp[data-tab="services"] .sp-counter { grid-column: 1 / -1; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 372px; column-gap: calc(14 * var(--m-ap)); margin-top: calc(31 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-squat .sp[data-tab="services"] .sp-stage { display: none; }
+  :root[data-ui="iron"] .is-squat .sp[data-tab="services"] .sp-foot { align-self: end; }
+  :root[data-ui="iron"] .is-squat .sp[data-tab="services"] .sp-pan { padding-top: 0; }
+  /* the lit tab names the room; the heroes stand two by two */
+  :root[data-ui="iron"] .is-squat .sp-nm.is-room { display: none; }
+  :root[data-ui="iron"] .is-squat .sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: calc(12 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-squat .sp-pan > :not(.sp-hero) { grid-column: 1 / -1; }
+  :root[data-ui="iron"] .is-squat .sp-covers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(12 * var(--m-ap)); }
+}

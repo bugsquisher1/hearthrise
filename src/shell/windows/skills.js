@@ -75,7 +75,7 @@ export function patchSkillProgress(el, r, ahead) {
 function entryHtml(g, id) {
   const guide = SKILL_GUIDE[id];
   const name = SKILLS_DEF[id].name;
-  return '<li class="hw-skill" tabindex="0"' + (guide ? ' title="' + esc(name + ': ' + guide.use + ' ' + guide.where) + '"' : '') + '>'
+  return '<li class="hw-skill" tabindex="0"' + (guide ? ' title="' + esc(name + '\n' + guide.use + '\n' + guide.where) + '"' : '') + '>'
     + '<span class="hw-skill-top"><span class="hw-skill-glyph">' + glyphSvg(g, guide ? guide.glyph : 'uiStar') + '</span>'
     + '<b class="hw-skill-name">' + esc(name) + '</b><b class="hw-skill-lv"></b></span>'
     + '<span class="hw-skill-mid">' + skillBarHtml(name)

@@ -67,6 +67,9 @@
 //         desktop keeps it bottom-left and on screen. The Tally drags by its title without opening her window
 //         (a plain press still does) and, moved, sits where it was dropped, stacked under nothing; Put back
 //         (HUD layout) returns the analyzer. The phone (844x390) folds and keeps the fold, and never drags.
+//   TW-25 HER DAY ENDS UNDER AN OPEN WINDOW: no reload, her new board is asked for and the done task is handed in once (its clock: tally-window-pure TW-23)
+//   TW-26 HER NAME AND HER DAY: the count, the reset and the cache wrap at their dots, never over her name
+//   TW-27 ABANDON ON A FINISHED TASK ASKS FIRST, naming the pay that goes with it; an unfinished one goes on one press
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-20, step "Tally window (play.html)"):
 //  TAMSIN'S TALLY ON SCREEN (lane c-tally-tasks): her window (Q) draws the server's
@@ -1036,6 +1039,70 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
+    { // TW-25 HER DAY ENDS UNDER AN OPEN WINDOW (played 2026-12-23, town-poll.js settleNewDay): 3 of 3 paid, the page left open in town over the reset.
+      // No reload: the hero is read again and her new board is asked for. A done task that waited is handed in ONCE (`done`); with none waiting nothing
+      // but the new day asks for her board (`open`), so each has its own page, both at once (a page asks within DAY_SPREAD_MS of the reset)
+      const turn = async (held, what) => {
+        const capped = Object.assign(clone(TALLY), { paid_today: 3, held, day_ends_at: '2025-10-17T12:00:06.000Z' });
+        const { ctx, page, s, up } = await open(Object.assign(clone(TOWN), { tally: capped }), null, Object.assign(clone(BOARD), { tally: capped, daily: { cache_paid: true } }));
+        if (!(up && await show(page))) fails.push('TW-25 her window did not open (' + what + ')');
+        else {
+          await page.evaluate(() => { window.__stay = 1; });
+          const day = (await page.evaluate(STATE)).day, pays = () => sent(s, 'hr_tally_collect').length, due = held.filter((h) => h.done).length;
+          if (day !== 'Paid Today: 3 / 3' || pays()) fails.push('TW-25 CONTROL: before the reset (' + what + ') ' + JSON.stringify([day, pays()]));
+          /* the server's new day: nothing paid, another day's end, another board */
+          const next = Object.assign(clone(capped), { paid_today: 0, day_ends_at: '2025-10-18T12:00:06.000Z' });
+          s.env.tally = next;
+          s.env.hunt_server_now_ms = Date.parse('2025-10-17T12:00:30.000Z');
+          s.board = Object.assign(clone(BOARD), { tally: next, daily: { cache_paid: false }, board: BOARD.board.map((r) => Object.assign({}, r, { gold: r.gold + 7 })) });
+          if (!(await wait(page, () => document.querySelector('[data-hs-win="tally"] .ht-day-paid').textContent === 'Paid Today: 0 / 3', null, 30000))) fails.push('TW-25 the day ended and her open window still reads ' + JSON.stringify((await page.evaluate(STATE)).day) + ' (' + what + ')');
+          else {
+            await wait(page, () => /927/.test(document.querySelector('[data-hs-win="tally"] .ht-row[data-task="glade_poachers"]')?.textContent || ''), null, 4000);
+            await idle(page);
+            await page.waitForTimeout(700);
+            const board = await txt(page, W + '.ht-row[data-task="glade_poachers"]'), cache = await txt(page, W + '.ht-day-cache');
+            if (!/927/.test(board || '') || cache !== 'Daily Cache: Available') fails.push('TW-25 her new day\'s board reads ' + JSON.stringify([board, cache]) + ' (' + what + ')');
+            if (pays() !== due) fails.push('TW-25 after the reset her pay was asked for ' + pays() + ' times (want ' + due + ', ' + what + ')');
+            if (!(await page.evaluate(() => window.__stay))) fails.push('TW-25 the page reloaded (' + what + ')');
+          }
+        }
+        await ctx.close();
+      };
+      await Promise.all([turn([TALLY.held[1]], 'done'), turn([TALLY.held[0]], 'open')]);
+    }
+    { // TW-26 HER NAME AND HER DAY SHARE ONE ROW (played 2026-12-23, 1440x900: "Paid today: 3 of 3 · resets in 6 h · Daily Cache: Claimed" was printed over
+      // "Tamsin Reeve"), and TW-27 ABANDON ON A DONE TASK ASKS FIRST (one press threw away a finished task and its pay); one not done goes on one press
+      const capped = Object.assign(clone(TALLY), { paid_today: 3 });
+      const { ctx, page, s, up } = await open(Object.assign(clone(TOWN), { tally: capped }), null, Object.assign(clone(BOARD), { tally: capped, daily: { cache_paid: true } }));
+      if (!(up && await show(page))) fails.push('TW-26 her window did not open');
+      else {
+        for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }, { width: 844, height: 390 }]) {
+          await page.setViewportSize(vp);
+          await page.waitForTimeout(300);
+          const r = await page.evaluate(() => { const box = (q) => { const g = document.createRange(); g.selectNodeContents(document.querySelector('[data-hs-win="tally"] ' + q)); return [...g.getClientRects()].filter((b) => b.width > 0); };
+            const who = box('.ht-who'), day = box('.ht-day'), win = document.querySelector('[data-hs-win="tally"] .ht-say').getBoundingClientRect();
+            return { day: document.querySelector('[data-hs-win="tally"] .ht-day').innerText.replace(/\s+/g, ' '), over: day.some((d) => who.some((w) => d.left < w.right && d.right > w.left && d.top < w.bottom - 2 && d.bottom > w.top + 2)), out: day.some((d) => d.left < win.left - 1 || d.right > win.right + 1) }; });
+          if (!/^Paid Today: 3 \/ 3 · Resets in .+ · Daily Cache: Claimed$/.test(r.day.trim())) fails.push('TW-26 CONTROL: her day reads ' + JSON.stringify(r.day));
+          if (r.over || r.out) fails.push('TW-26 at ' + vp.width + 'x' + vp.height + ' her day\'s line ' + (r.over ? 'is printed over her name' : 'runs out of her window'));
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.waitForTimeout(300);
+        const drop = (task) => W + '.ht-entry[data-task="' + task + '"] [data-hs-act="drop"]';
+        await press(page, drop('cellar_giant_rats'), 'TW-27');
+        await page.waitForTimeout(700);
+        const asked = [await txt(page, drop('cellar_giant_rats')), await txt(page, W + '.hh-intent-msg'), sent(s, 'hr_tally_drop').length];
+        if (asked[2] !== 0 || asked[0] !== 'Confirm' || !/100 gp and 4 Slime Gel/.test((asked[1] || '').replace(/\u00a0/g, ' '))) fails.push('TW-27 one press on a finished task\'s Abandon gives ' + JSON.stringify(asked));
+        await press(page, drop('cellar_giant_rats'), 'TW-27');
+        await idle(page);
+        const gone = sent(s, 'hr_tally_drop').map((c) => c.body.p_task);
+        if (JSON.stringify(gone) !== '["cellar_giant_rats"]') fails.push('TW-27 the second press sent ' + JSON.stringify(gone));
+        await press(page, drop('thicket_gray_wolves'), 'TW-27');
+        await page.waitForTimeout(700); await idle(page);
+        const all = sent(s, 'hr_tally_drop').map((c) => c.body.p_task);
+        if (all[1] !== 'thicket_gray_wolves' || all.length !== 2) fails.push('TW-27 one press on an unfinished task\'s Abandon sent ' + JSON.stringify(all.slice(1)));
+      }
+      await ctx.close();
+    }
   } catch (e) { if (e !== STOP) throw e; } finally {
     await browser.close();
     server.close();
@@ -1044,6 +1111,12 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
 }
 
 const MUTANTS = [
+  /* TW-25 to TW-27 (played 2026-12-23) */
+  ['the shell never asks about a day that ended (TW-25)', 'src/shell/shell.js', ' settleNewDay(p);', ''],
+  ['a new day keeps yesterday\'s board (TW-25)', 'src/shell/windows/tally.js', 'if (sc.day !== null) { sc.stale = true; sc.paidNow = false; }', ''],
+  ['her day\'s line never wraps (TW-26)', 'src/styles/windows.css', '.ht-day > .hh-sep { white-space: normal; }', ''],
+  ['Abandon on a finished task asks nothing (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, false ? {'],
+  ['every Abandon asks first (TW-27)', 'src/shell/windows/tally.js', 'asksFirst(sc, own && own.done ? {', 'asksFirst(sc, own ? {'],
   ['TW-10 the empty Tally says nothing to press', 'src/shell/widgets/tally-hud.js', "'hidden', !tl || held.length > 0);", "'hidden', true);"],
   ['TW-13b her answer sticks to the foot over her rows', 'src/styles/windows.css', '.hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }', '.hs-win .hw-tally > .ht-msg { order: 9; }'],
   /* The mutants planted where no page is needed (her words, the stylesheet `content:` text, the section reader, the Take's body, the

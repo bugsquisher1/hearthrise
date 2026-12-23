@@ -252,7 +252,7 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
+        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', 'Defense Rating': '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
           Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'House and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');
@@ -411,7 +411,7 @@ async function checks(overrides, shots) {
         await push(page, s);
         await page.waitForTimeout(1000);
         const L = await lines(page);
-        for (const k of ['Damage', 'Hit Chance', 'Critical Chance', 'Defense', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
+        for (const k of ['Damage', 'Hit Chance', 'Critical Chance', 'Defense Rating', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
         if (L['Max Health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
         /* Max mana is a vital like max health (Tyler 10-19): the server's hunt vitals carry it when the sheet is stale. */
         if (L['Max Mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));

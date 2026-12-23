@@ -8,7 +8,8 @@
 //   ... --shots DIR                             the window at each size, for the visual gate
 //   ... --only AC-1,AC-3                        those rules alone, while one of them is being fixed (never the record run)
 //
-//   AC-1  at 1366×768 and 1911×936, in town and in a hunt, and in Portuguese and Polish at 1366×768: whole on the screen, nothing cut, no press outside it, and
+//   AC-1  at 1366×768 and 1911×936, in town and in a hunt, in a hunt at 1366×641 and 1280×593 (a laptop's browser), and in Portuguese and Polish at the first
+//         and the last: whole on the screen, nothing cut, no press outside it or under another part, four rows of facts and a row of the list in view, and
 //         one size whatever it shows (an empty slot, each list, a pick with three conditions, Show All, Unsaved Changes, a row under the pointer)
 //   AC-2  the strip: the open slot is lit, a + opens a free slot in its own group, and another slot pressed with a change not saved asks: Save sends one
 //         intent and opens it, Discard sends none and opens it
@@ -18,12 +19,16 @@
 //         Save sends exactly what stands there
 //   AC-6  a spell's runes: a tier ticked, the Shop's tier when they run out, or Leave Hunt, each saved as chosen
 //   AC-7  in a hunt a supply can be carried in with one intent, and in town the line is not there
-//   AC-8  Use Earlier and Use Later each send one intent and the window stays on the same action
-//   AC-9  from Loadouts nothing is sent until Save, Back keeps the change, and Save saves that loadout once
+//   AC-8  Use Earlier and Use Later each send one intent, the window stays on the same action and says Saved
+//   AC-9  from Loadouts nothing is sent until Save, Back keeps the change, and Save saves that loadout once; its narrower page stands whole on a low screen
 //   AC-10 a refusal says why, marks its condition and keeps the change; while a save is out every control is off
 //   AC-11 the switch off: today's window, and the new page, its sheet and its words never asked for
-//   AC-12 what has no words on it says what it is: a slot, the two moves, the tick, a rune, Leave Hunt, the max hit's warning and the wait's
-//   AC-13 an empty slot has no conditions and nothing to save or empty; Empty Slot sends the bar without it
+//   AC-12 what has no words on it says what it is: a slot, the two moves, the tick, a rune, Leave Hunt, the max hit's warning and the wait's; a condition whose
+//         words don't fit reads whole under the pointer, and one that does has no tooltip
+//   AC-13 an empty slot has no conditions and nothing to save or clear; Clear Slot sends the bar without it and stays on it
+//   AC-14 Save stays on the slot and says Saved, so two slots are set in one opening; asked by the X, Save shuts the window
+//   AC-15 a lesson open in the window stands over the slots' headings, never on them
+//   AC-16 a list scrolled to the pick stays there while the shell measures the window again
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
 // ci-run: node tests/action-iron.mjs
@@ -36,7 +41,7 @@ import * as L from './_loadout-scenes.mjs';
 
 const DIR = 'src/shell/windows/action-iron/';
 const WIN = '.hs-win[data-hs-win="configure-action"]:not(.is-leaving) ', C = '.cfa ';
-const SIZES = [[1366, 768], [1911, 936]];
+const SIZES = [[1366, 768], [1911, 936]], LOW = [[1366, 603], [1280, 555]];   // LOW: small laptops, 1366x641 and 1280x593, less the 38 px a real ground's name takes from the window in a hunt (played 2026-12-23)
 const x = (name, more = '') => C + '[data-x="' + name + '"]' + more;
 const pick = (id) => x('pick', '[data-id="' + id + '"]');
 const slot = (i) => x('slot', '[data-slot="' + i + '"]');
@@ -69,8 +74,13 @@ const LOOK = () => {
   /* a choice reads whole, its arrow beside it */
   const pen = document.createElement('canvas').getContext('2d'), short = [...root.querySelectorAll('select')].filter(vis).filter((e) => { const g = getComputedStyle(e); pen.font = g.font; return pen.measureText(e.options[e.selectedIndex].text).width + parseFloat(g.paddingLeft) + parseFloat(g.paddingRight) > e.getBoundingClientRect().width + 1; }).map((e) => e.options[e.selectedIndex].text);
   const cut = [...root.querySelectorAll('button, h4, .cfa-say, .cfa-note, .cfa-name b, .cfa-name span, .cfa-facts b, .cfa-facts span, .cfa-ab b, .cfa-ab small, .cfa-row b, .cfa-n, .cfa-head span, .cfa-carry span, .cfa-when-h span, .ik-sec')].filter((e) => vis(e) && !e.matches('.ik-sock') && getComputedStyle(e).display !== 'inline' && !e.matches('.is-locked small') && e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText.slice(0, 40));   // what a locked one needs is whole in the facts beside it
-  const list = root.querySelector('.cfa-list').getBoundingClientRect();
-  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, rows: list.height >= 120,
+  const list = root.querySelector('.cfa-list').getBoundingClientRect(), low = innerHeight < 700, facts = root.querySelector('.cfa-facts'), three = root.querySelectorAll('.cfa-line[data-cond]').length > 2;
+  /* the lines of the facts that stand whole before any scroll */
+  const lines = [...facts.querySelectorAll('.ik-row')].filter(vis), told = lines.filter((e) => e.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1).length;
+  /* the pick stands in the list under its heading, whatever is written below it */
+  const on = root.querySelector('.cfa-list .is-on'), head = on && on.closest('.cfa-run') && on.closest('.cfa-run').querySelector('.cfa-head'), o = on && on.getBoundingClientRect(), top = Math.max(list.top, head && vis(head) ? head.getBoundingClientRect().bottom : 0);
+  const lost = !!on && Math.min(o.bottom, list.bottom) - Math.max(o.top, top) < 24;
+  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
     out: all.filter((e) => !e.closest(rolls) && !inside(e)).map((e) => (e.innerText || e.className || e.name || '').slice(0, 24)), scrolls: Math.max(root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth) };
 };
 
@@ -104,7 +114,7 @@ const scene = (rule, env, play, size, o) => async (open, shot, fails) => {
 
 async function looks(open, shot, fails) {
   const at = (size, hunt, lang) => size.join('x') + (hunt ? ' in a hunt' : ' in town') + (lang ? ' ' + lang : '');
-  const runs = SIZES.flatMap((size) => [[size, false, null], [size, true, null]]).concat(['pt-BR', 'pl-PL'].map((l) => [SIZES[0], true, l]));
+  const runs = SIZES.flatMap((size) => [[size, false, null], [size, true, null]]).concat(LOW.map((size) => [size, true, null]), ['pt-BR', 'pl-PL'].flatMap((l) => [[SIZES[0], true, l], [LOW[1], true, l]]));
   const walk = async ([size, hunt, lang]) => {
     const name = at(size, hunt, lang), r = await window1(open, withRunes((hunt ? L.kitsInHunt : L.kits)()), size, { lang });
     if (!r.ok) { fails.push('AC-1 ' + name + ': Configure Action did not open'); await r.ctx.close(); return; }
@@ -115,18 +125,22 @@ async function looks(open, shot, fails) {
       const v = await page.evaluate(LOOK);
       await shot(page, 'configure-action-' + (name + '-' + what).replace(/[^\w]+/g, '-'));
       first = first || v.size;
-      if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
+      if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
     };
     await look('an empty slot');
     await page.click(pick('gash')); await look('an ability with runes');
     await page.click(x('add')); await page.click(x('add')); if (await page.locator(x('add')).count()) await page.click(x('add'));
     await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'effect_missing'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemies_in_aoe');
     await look('three conditions');
+    /* five parts on a line: whole in English; a longer language reads the rest under the pointer (AC-12) */
+    if (!lang) { await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'allies_below'); await page.selectOption(C + '[data-f="metric"][data-i="2"]', 'enemy_casting'); await look('conditions of five parts'); }
     await page.click(slot(1)); await look('changes asked about');
     await page.click(foot('cancel')); await look('another slot');
     await page.click(x('every')); await page.hover(pick('fireball')).catch(() => {}); await look('every ability, one of another weapon under the pointer');
     await page.click(x('tab', '[data-tab="food"]')); await look('Food and Drink');
     await page.click(pick('cooked_trout')); await page.hover(pick('salted_trout')); await look('two foods compared');
+    while (await page.locator(x('add')).count()) await page.click(x('add'));
+    await look('a food under three conditions');
     await page.click(x('tab', '[data-tab="ammo"]')); await look('Ammunition');
     await close(r, fails, 'AC-1');
   };
@@ -231,10 +245,8 @@ const conditions = scene('AC-5', () => L.kits(), async (page, s, must) => {
   await press(page, foot('save')); await settle(page, 500);
   const c = (bars(s)[0] || [])[6];
   must(bars(s).length === 1 && c && c.action.id === 'mend' && JSON.stringify(c.conditions.map((k) => [k.metric, k.op, k.value])) === JSON.stringify([['self_hp_pct', 'lt', 30], ['enemies_in_aoe', 'gte', n], ['effect_missing', c.conditions[2].op, effect]]), 'Save sent', c);
-  must(!await page.locator(WIN).count(), 'the window stays open once it is saved');
   /* one removed: the others keep their places */
-  await openWin(page, 'k', 'configure-action'); await wait(page, () => !!document.querySelector('.cfa-foot'));
-  await press(page, slot(6)); await press(page, x('drop', '[data-i="1"]'));
+  await press(page, x('drop', '[data-i="1"]'));
   must((await lines(page)).length === 2 && /^Health/.test((await lines(page))[0]) && /^Status Effect/.test((await lines(page))[1]), 'a condition removed takes another with it', await lines(page));
 });
 
@@ -274,8 +286,12 @@ const moves = scene('AC-8', () => L.kits(), async (page, s, must) => {
   must((await facts(page)).name === 'Salted Trout' && await one(page, C + '.cfa-prio b') === '1' && await page.isDisabled(x('move', '[data-focus="earlier"]')), 'the window leaves the action it moved', [await facts(page), await one(page, C + '.cfa-prio b')]);
   await press(page, x('move', '[data-focus="later"]')); await settle(page, 300);
   must(bars(s).length === 2 && bars(s)[1][3].action.id === 'salted_trout', 'Use Later sent', bars(s).length);
+  must(await one(page, C + '.cfa-say') === 'Saved', 'a priority the server kept is not said', await one(page, C + '.cfa-say'));
+  await press(page, x('add'));
+  must(!(await one(page, C + '.cfa-say')), 'Saved stands over a change that is not', await one(page, C + '.cfa-say'));
 });
 
+const TILE = '.hs-win[data-hs-win="hunt-prep"] .ld-cell[data-tip="slot.0"]';
 const hosted = scene('AC-9', () => L.kits(), async (page, s, must, shot) => {
   const P = '.hs-win[data-hs-win="hunt-prep"]';
   await press(page, x('add')); await press(page, x('dec', '[data-i="0"]'));
@@ -288,7 +304,15 @@ const hosted = scene('AC-9', () => L.kits(), async (page, s, must, shot) => {
   await press(page, foot('save')); await settle(page, 500);
   must(bars(s).length === 1 && bars(s)[0][0].conditions.length === 1, 'Save does not save the loadout once', bars(s).length);
   must(await page.locator(P + ' .ld-foot').count() === 1 && !await page.locator(C).count(), 'Save does not go back to Loadouts');
-}, SIZES[0], { from: '.hs-win[data-hs-win="hunt-prep"] .ld-cell[data-tip="slot.0"]' });
+}, SIZES[0], { from: TILE });
+/* the page Loadouts hosts is narrower than the window: whole there too, on the lowest screen */
+const hostedLow = scene('AC-9', () => withRunes(L.kitsInHunt()), async (page, s, must, shot) => {
+  await page.click(x('add')); await page.click(x('add'));
+  await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'allies_below'); await page.selectOption(C + '[data-f="metric"][data-i="1"]', 'enemy_casting'); await settle(page);
+  const v = await page.evaluate(LOOK);
+  await shot(page, 'configure-action-from-loadouts-low');
+  must(!v.off && !v.out.length && !v.cut.length && !v.over.length && !v.short.length && v.scrolls <= 1, 'from Loadouts on a low screen', v);
+}, LOW[1], { from: TILE });
 
 const refused = scene('AC-10', () => L.kits(), async (page, s, must) => {
   await press(page, slot(1)); await press(page, x('add'));
@@ -303,7 +327,7 @@ const refused = scene('AC-10', () => L.kits(), async (page, s, must) => {
   must((await lines(page)).length === 2, 'the refusal drops the change', await lines(page));
   s.answer.hr_action_set_options = fine;
   await press(page, foot('save')); await settle(page, 500);
-  must(bars(s).length === 2 && !await page.locator(WIN).count(), 'it can\'t be saved after a refusal', bars(s).length);
+  must(bars(s).length === 2 && await one(page, C + '.cfa-say') === 'Saved', 'it can\'t be saved after a refusal', [bars(s).length, await one(page, C + '.cfa-say')]);
 });
 
 async function switchOff(open, fails) {
@@ -332,7 +356,14 @@ const tips = scene('AC-12', () => withRunes(L.kitsInHunt()), async (page, s, mus
   await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemies_in_aoe'); await settle(page);
   await page.selectOption(C + '[data-f="op"][data-i="0"]', 'gte'); await page.fill(C + '[data-f="value"][data-i="0"]', '3'); await page.press(C + '[data-f="value"][data-i="0"]', 'Enter'); await settle(page);
   await says(C + '[data-tip="note"]', /\d/);
+  await says(C + '[data-f="metric"][data-i="0"]', /^$/);
 });
+const wholeTip = scene('AC-12', () => L.kits(), async (page, s, must) => {
+  await press(page, slot(0)); await press(page, x('add')); await page.selectOption(C + '[data-f="metric"][data-i="0"]', 'enemy_casting'); await settle(page);
+  await page.hover(C + '[data-f="metric"][data-i="0"]'); await settle(page, 450);
+  const v = await page.evaluate(() => [...document.querySelectorAll('.ik-tip, .hs-tip, .hw-tip, [role="tooltip"]')].filter((e) => e.getClientRects().length).map((e) => e.textContent).join('|'));
+  must(/Wrogowie rzucający zaklęcie.*na tego bohatera.*Co najmniej 1/.test(v), 'a condition cut short does not read whole under the pointer', v);
+}, SIZES[0], { lang: 'pl-PL' });
 
 const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
   const off = (n) => page.evaluate((q) => { const b = document.querySelector(q); return b.hidden || b.disabled || !b.getClientRects().length; }, foot(n));
@@ -340,11 +371,53 @@ const empty = scene('AC-13', () => L.kits(), async (page, s, must) => {
   await supply(page, 5);
   must(await off('save') && !await off('clear'), 'a slot with nothing changed can be saved, or can\'t be emptied');
   await press(page, foot('clear')); await settle(page, 400);
-  must(bars(s).length === 1 && !bars(s)[0][5] && bars(s)[0].filter(Boolean).length === 5, 'Empty Slot sent', bars(s).map((b) => b.filter(Boolean).length));
+  must(bars(s).length === 1 && !bars(s)[0][5] && bars(s)[0].filter(Boolean).length === 5, 'Clear Slot sent', bars(s).map((b) => b.filter(Boolean).length));
+  const lit = await page.evaluate(() => { const e = document.querySelector('.cfa-slot.is-on'); return e && e.getAttribute('data-slot') + ':' + e.getAttribute('data-grp') + (e.classList.contains('is-empty') ? ':empty' : ''); });
+  must(lit === '5:drink:empty' && await one(page, C + '.cfa-say') === 'Saved' && await off('save') && await off('clear'), 'a cleared slot is not the one open, empty', [lit, await one(page, C + '.cfa-say')]);
 });
 
+const stays = scene('AC-14', () => L.kits(), async (page, s, must) => {
+  const say = () => one(page, C + '.cfa-say'), name = async (n) => ((await texts(page, foot(n)))[0] || '').toLowerCase(), off = () => page.isDisabled(foot('save'));
+  must(await name('cancel') === 'close', 'with nothing changed the press beside Save says', await name('cancel'));
+  await press(page, pick('gash'));
+  must(await name('cancel') === 'cancel' && !(await off()), 'a change can\'t be saved or cancelled', await name('cancel'));
+  await press(page, foot('save')); await settle(page, 400);
+  must(await page.locator(WIN).count() === 1 && (await facts(page)).name === 'Gash' && await say() === 'Saved' && await off() && await name('cancel') === 'close', 'Save does not stay on the slot', [await page.locator(WIN).count(), await say(), await name('cancel')]);
+  const focus = () => page.evaluate(() => (document.activeElement.closest('.cfa') ? document.activeElement.getAttribute('data-focus') : null));
+  must(await focus() === 'slot.6', 'Save drops the keyboard\'s place', await focus());
+  await press(page, slot(1)); await press(page, x('add')); await press(page, foot('save')); await settle(page, 400);
+  const b = bars(s);
+  must(b.length === 2 && b[1][6].action.id === 'gash' && b[1][1].conditions.length === b[0][1].conditions.length + 1, 'the second slot of one opening', b.map((k) => k.filter(Boolean).length));
+  /* asked by the X: Save shuts it, as was asked */
+  await press(page, x('add')); await page.keyboard.press('Escape'); await settle(page);
+  must(await page.locator(WIN).count() === 1 && /^Unsaved Changes$/i.test(await say() || ''), 'Escape drops a change unasked', await say());
+  await press(page, foot('save')); await settle(page, 500);
+  must(bars(s).length === 3 && !await page.locator(WIN).count(), 'Save, asked by the X, leaves the window open', bars(s).length);
+});
+
+/* the shell measures the window again every second or two (window-fit.js), and whatever is scrolled in it stays where it stands */
+const stands = scene('AC-16', () => withRunes(L.kitsInHunt()), async (page, s, must) => {
+  await press(page, pick('gash'));
+  while (await page.locator(x('add')).count()) await page.click(x('add'));
+  const top = () => page.evaluate(() => Math.round(document.querySelector('.cfa-list').scrollTop));
+  const was = await top();
+  for (let i = 0; i < 3; i++) { await page.evaluate(() => window.dispatchEvent(new Event('resize'))); await settle(page, 200); }
+  must(was > 0 && await top() === was, 'the list slides while nobody touches it', [was, await top()]);
+  must(!(await page.evaluate(LOOK)).lost, 'the picked ability left the list', null);
+}, LOW[1]);
+
+const lesson = scene('AC-15', () => L.kitsInHunt(), async (page, s, must) => {
+  const v = await page.evaluate(() => {
+    const at = document.querySelector('[data-hs-win="configure-action"] > .hs-win-coach');
+    at.innerHTML = '<div class="hs-pointer"><b class="hs-coach-title">Food and Healing</b><span class="hs-coach-text">Cooked Shrimp in Supplies is eaten when HP drops under 60%. Food is the main source of healing in a hunt.</span></div>';
+    const h = (q) => document.querySelector(q).getBoundingClientRect(), foot = h('.cfa-foot'), runes = h('.cfa-facts');
+    return { under: Math.round(h('.cfa-strip').top - h('[data-hs-win="configure-action"] > .hs-win-coach > .hs-pointer').bottom), out: Math.round(foot.bottom - h('.cfa').bottom), facts: Math.round(runes.height) };
+  });
+  must(v.under >= 0 && v.out <= 1, 'a lesson lies on the slots', v);
+}, LOW[0]);
+
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
-const RULES = [['AC-2', strip], ['AC-3', list], ['AC-3', none], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-9', hosted], ['AC-10', refused], ['AC-12', tips], ['AC-13', empty]];
+const RULES = [['AC-2', strip], ['AC-3', list], ['AC-3', none], ['AC-4', pointed], ['AC-5', conditions], ['AC-6', runes], ['AC-7', carries], ['AC-7', carriesNot], ['AC-8', moves], ['AC-9', hosted], ['AC-9', hostedLow], ['AC-10', refused], ['AC-12', tips], ['AC-12', wholeTip], ['AC-13', empty], ['AC-14', stays], ['AC-15', lesson], ['AC-16', stands]];
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('AC-1')) await looks(open, shot, fails);
@@ -357,8 +430,12 @@ const MUTANTS = [
   ['AC-1 the conditions take the room of the foot', 'src/styles/iron-action.css', '.cfa-list { flex: 1; min-height: 0;', '.cfa-list { flex: none; height: 330px;'],
   ['AC-1 Leave Hunt stands beside five tiers', 'src/styles/iron-action.css', '.cfa-out { display: flex;', '.cfa-out { width: 420px; display: flex;'],
   ['AC-1 the window grows with what it shows', 'src/styles/iron-action.css', '[data-hs-win="configure-action"] { height: 552px; }', '[data-hs-win="configure-action"] { height: auto; }'],
+  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 400px) {', '@container cfa (max-height: 40px) {'],
+  ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
+  ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],
+  ['AC-1 five parts share the line by the old widths', 'src/styles/iron-action.css', '.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px);', '.is-five > .cfa-sel { flex: 1 1 84px;'],
   ['AC-2 another slot takes the change unasked', DIR + 'page.js', 'else if (!hosted(cs) && slotChanged(cs)) {', 'else if (false) {'],
-  ['AC-2 Save forgets where it was going', DIR + 'page.js', 'saveOpen(cs, repaint, () => turn(go)); return true; }', 'saveOpen(cs, repaint, () => {}); return true; }'],
+  ['AC-2 Save forgets where it was going', DIR + 'page.js', 'saveOpen(cs, repaint, () => { turn(go); kept(); }); return true; }', 'saveOpen(cs, repaint, () => {}); return true; }'],
   ['AC-2 a + opens the first group', DIR + 'strip.js', '(groups.find((g) => g.id === grp) || groups[0]).id', 'groups[0].id'],
   ['AC-3 Show All shows no more', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: !some.length ? all :'],
   ['AC-3 a hero who can use none reads an empty list', DIR + 'list.js', 'rows: every || !some.length ? all :', 'rows: every ? all :'],
@@ -374,12 +451,23 @@ const MUTANTS = [
   ['AC-6 Leave Hunt still buys', DIR + 'page.js', ".onEmpty === 'leave' ? 'store' : 'leave' }", ".onEmpty === 'leave' ? 'store' : 'store' }"],
   ['AC-7 a hunt\'s supplies are not there', DIR + 'page.js', 'const c = pick || !row ? q.carry : null;', 'const c = null;'],
   ['AC-8 Use Earlier uses it later', DIR + 'strip.js', "move('earlier', t('ironhud.earlier'), '◂', p.prev)", "move('earlier', t('ironhud.earlier'), '◂', p.next)"],
+  ['AC-9 the narrower page keeps the wide line', 'src/styles/iron-action.css', '@container cfa (max-width: 760px) {', '@container cfa (max-width: 76px) {'],
   ['AC-9 Back loses an added condition', 'src/shell/windows/configure-action.js', "/* hosted by Hunt prep, the change is in its copy now: the window's Back keeps it (bar-draft.js keepInHost, the 139 audit's B1) */\n    keepInHost(cs);", ''],
   ['AC-10 a refusal marks nothing', DIR + 'page.js', 'Number.isInteger(s.error.condition) ? s.error.condition : null', 'null'],
   ['AC-10 the controls work while a save is out', DIR + 'page.js', "prop(b, 'disabled', off || b.hasAttribute('data-off'))", "prop(b, 'disabled', b.hasAttribute('data-off'))"],
   ['AC-11 the new page is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc)', 'on: () => true'],
   ['AC-12 the moves say nothing', DIR + 'page.js', "if (kind === 'earlier' || kind === 'later') return", "if (kind === 'never') return"],
   ['AC-12 the warning does not say why', DIR + 'page.js', "if (kind === 'risk') return q.risk ?", "if (kind === 'risk') return false ?"],
+  ['AC-8 a priority is kept in silence', DIR + 'page.js', "if (x === 'move') { if (!hosted(cs)) kept();", "if (x === 'move') {"],
+  ['AC-12 a condition cut short says no more', DIR + 'page.js', "if (kind === 'cond') return d.conditions[Number(id)] && isCut(el) ?", "if (kind === 'cond') return false ?"],
+  ['AC-12 every condition has a tooltip', DIR + 'page.js', '&& isCut(el) ?', '&& true ?'],
+  ['AC-13 a cleared slot shuts the window', DIR + 'page.js', "(x === 'clear' || (x === 'save' && !s.ask))", "x === 'save' && !s.ask"],
+  ['AC-14 the keyboard loses its place', 'src/shell/windows/action-iron/page.js', "if (to) to.focus();", ""],
+  ['AC-14 Save shuts the window', DIR + 'page.js', "(x === 'clear' || (x === 'save' && !s.ask))", "x === 'clear'"],
+  ['AC-14 asked by the X, Save stays', DIR + 'page.js', "(x === 'save' && !s.ask))", "x === 'save')"],
+  ['AC-16 a pass of the shell slides the list', 'src/shell/window-fit.js', 'if (y && e.scrollTop !== y) e.scrollTop = y;', 'void [e, y];'],
+  ['AC-16 every pass takes the cap off first', 'src/shell/shell.js', '(p.height || !uiIron(doc))', 'true'],
+  ['AC-15 the lesson lies on the headings', 'src/styles/iron-action.css', '.hs-win-body:has(> .cfa-host) { margin-top: 0; }', '.hs-win-body:has(> .cfa-host) { margin-top: -12px; }'],
   ['AC-13 an empty slot can be emptied', DIR + 'page.js', "prop(foot('clear'), 'hidden', !q.strip.wires[s.open]);", ''],
 ];
 async function main() {

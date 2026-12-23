@@ -133,6 +133,7 @@
 :root[data-ui="iron"] .hi-supwin.is-open { display: block; }
 :root[data-ui="iron"] .hi-supwin .hi-rules { max-height: var(--hi-room, 300px); overflow: hidden auto; scrollbar-width: thin; }
 :root[data-ui="iron"] .hi-supwin ol { margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .ik-sec.has-switch > small { order: 2; margin-right: 10px; font: 500 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; text-transform: none; font-variant: normal; color: var(--k-count); }   /* over the switches */
 :root[data-ui="iron"] .hi-rule { display: grid; grid-template-columns: 16px 40px minmax(0, 1fr) 148px 186px 76px 42px 18px; column-gap: 6px; align-items: center; min-height: 49px; border-bottom: 1px solid var(--k-rule-dark); }
 :root[data-ui="iron"] .hi-rule-none { margin: 6px 0; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-count); }
 :root[data-ui="iron"] .hi-supwin .hi-rule [class^="hi-r-"] { padding: 0; border: 0; border-image: none; background: none; box-shadow: none; min-width: 0; min-height: 0; cursor: pointer; }
@@ -207,6 +208,7 @@
 :root[data-ui="iron"] .hi-medal .hb-lv { left: 0; width: 200px; top: 64px; text-align: center; font: 700 var(--t-h1)/1 var(--f-display); font-size: clamp(var(--t-h1), 36px, var(--t-front)); color: var(--k-btn-hover); text-shadow: 2px 0 0 var(--k-void), -2px 0 0 var(--k-void), 0 2px 0 var(--k-void), 0 -2px 0 var(--k-void); }
 :root[data-ui="iron"] .hi-medal.is-wide .hb-lv { top: 70px; font-size: var(--t-num); }
 :root[data-ui="iron"] .hi-xp { left: 0; width: 200px; top: -21px; text-align: center; font: 700 var(--t-micro)/1 var(--f-ui); color: var(--k-xp-0); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
+:root[data-ui="iron"] .hi-medal.is-name-under > :is(.hi-name, .hi-xp) { visibility: hidden; }   /* a window lies on them (iron-place.js nameUnder) */
 /* a Level gained: the four fasteners light in turn, the fire bursts and falls to coals, the coals' wave runs out to both ends of the bar */
 :root[data-ui="iron"] .is-levelup .hi-hearth { background-position-y: -460px; animation: hi-burst 2s steps(20) 1 both; }
 @keyframes hi-burst { from { background-position-x: 0; } to { background-position-x: -1840px; } }
@@ -285,14 +287,16 @@
 :root[data-ui="iron"] .hi-controls > .hh-intent-msg:empty { display: none; }
 
 /* ── THE PARTY'S CARDS (iron-party.js): no window round them. A plaque a seat, the hero's face and Level in a socket; the one on screen wears
-   the bronze rim. The details press adds DPS, HPS, stamina and the party's own controls. ── */
+   the bronze rim. The details press adds DPS, HPS and stamina, Party Settings the party's own controls. ── */
 :root[data-ui="iron"] .hh-panel.hp-party { width: 316px; border: 0; border-image: none; box-shadow: none; background: none; }
-:root[data-ui="iron"] .hp-party:not(.is-expanded) { width: 260px; }
+:root[data-ui="iron"] .hp-party:not(.is-expanded, .is-managed) { width: 260px; }
 :root[data-ui="iron"] .hh-panel.hp-party::before { display: none; }
 :root[data-ui="iron"] .hp-party > .hh-panel-head { min-height: 24px; padding: 0 2px; gap: 6px; justify-content: flex-start; box-shadow: none; }
 :root[data-ui="iron"] .hp-party .hh-panel-title { flex: none; font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .1em; color: var(--k-head); paint-order: stroke; -webkit-text-stroke: 3px var(--k-void); }
 :root[data-ui="iron"] .hp-party [data-hs-act="expand"] { background-image: url('../../assets/ui/iron/hud/down.png'); }
 :root[data-ui="iron"] .hp-party [data-hs-act="expand"][aria-pressed="true"] { background-image: url('../../assets/ui/iron/hud/up.png'); }
+:root[data-ui="iron"] .hi-cell.is-more { background: linear-gradient(var(--k-head) 0 0) 3px 9px / 4px 4px no-repeat, linear-gradient(var(--k-head) 0 0) 9px 9px / 4px 4px no-repeat, linear-gradient(var(--k-head) 0 0) 15px 9px / 4px 4px no-repeat, url('../../assets/ui/iron/kit/cell.png') center / 22px 22px no-repeat; }   /* three dots */
+:root[data-ui="iron"] .hi-cell.is-more[aria-pressed="true"] { filter: brightness(1.35); }
 :root[data-ui="iron"] .hp-party .hh-panel-body { padding: 0; font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hp-members { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .hp-m.is-card { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; padding: 2px 8px 4px 4px; background-color: transparent; }
@@ -348,7 +352,8 @@
 :root[data-ui="iron"] .hp-fell .hh-tool { width: 100%; height: calc(14 * var(--m-ap)); margin-top: 3px; }
 :root[data-ui="iron"] .hp-fell .hp-fell-msg:not(:empty) { font-weight: 700; color: var(--k-warn); }
 :root[data-ui="iron"] .hp-manage { display: none; margin-top: 5px; padding: 6px 8px; }
-:root[data-ui="iron"] .is-expanded .hp-manage { display: block; }
+:root[data-ui="iron"] .is-managed .hp-manage { display: block; }
+:root[data-ui="iron"] .hp-party:not(.is-managed) .hp-kick { display: none; }   /* a card open by itself offers no Remove */
 :root[data-ui="iron"] .hp-party:has(.hp-msg:not(:empty)) .hp-manage { display: block; }
 :root[data-ui="iron"] .hp-manage .hp-rule-picks { display: flex; gap: 6px; }
 /* a rule the leader set, read by another: who set it and the answer, no presses */

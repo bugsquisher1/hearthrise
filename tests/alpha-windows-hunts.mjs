@@ -115,8 +115,15 @@ async function huntsPure(imp) {
   const cellar = residentsOf('mill_cellar').map((m) => m.id + ':' + m.band + ':' + m.level).join();
   if (cellar !== 'rat:common:2,slime:uncommon:2,hive_wasp:uncommon:4') fails.push('AW-25 the Mill Cellar lives as ' + cellar);
   const thicket = residentsOf('meadowbrook_thicket').map((m) => m.id + ':' + m.band).join();
-  if (thicket !== 'gray_wolf:common,gray_whelp:common,briarcoat_wolf:uncommon,dire_gray:rare,grayjaw:rare') fails.push('AW-25 the Thicket lives as ' + thicket);
+  if (thicket !== 'gray_whelp:common,gray_wolf:common,briarcoat_wolf:uncommon,dire_gray:rare,grayjaw:rare') fails.push('AW-25 the Thicket lives as ' + thicket);
   for (const r of huntRows()) if (!residentsOf(r.hunt).some((m) => m.band === 'common')) fails.push('AW-25 ' + r.hunt + ' has no common creature');
+  /* the word follows the pull a party meets, not the two bodies a pocket is built with (2026-12-23: the Cobalt Beetle, a fifth of the Delvings, was on no list, and the Barn Wasp, a fifth
+     of Wickstead, was rare) */
+  { const { killShares } = await imp('src/core/drop-rate.js'), { OPEN_GROUNDS: OG } = await imp('src/data/hunt-grounds.js');
+    for (const g of Object.values(OG)) { const shares = killShares(g); if (!shares) continue; const listed = residentsOf(g.hunt), low = listed.find((m) => m.band !== 'common'), want = Object.keys(shares);
+      if (listed.length !== want.length || want.some((id) => !listed.some((m) => m.id === id && m.share === shares[id])) || listed.some((m, i) => i && m.share > listed[i - 1].share) || (low && low.share >= 0.25)) fails.push('AW-25S ' + g.hunt + ' lists ' + listed.map((m) => m.id + ':' + m.band).join()); }
+    const word = (h, id) => (residentsOf(h).find((m) => m.id === id) || {}).band;
+    if (word('cobalt_delvings', 'cobalt_beetle') !== 'uncommon' || word('wickstead', 'barn_wasp') !== 'uncommon') fails.push('AW-25S the Cobalt Beetle reads ' + word('cobalt_delvings', 'cobalt_beetle') + ', the Barn Wasp ' + word('wickstead', 'barn_wasp')); }
   /* What drops (the loot bands, 2026-10-23): every Rare and Trophy row of the ground's creatures, item and carrier, the
      Trophies last, never a Scarce piece; the hourly gear a line a tier, the worn weight's line word first. */
   const { homesOn } = await imp('src/core/signature-roll.js'), { OPEN_GROUNDS: OPEN_G } = await imp('src/data/hunt-grounds.js');
@@ -134,11 +141,11 @@ async function huntsPure(imp) {
   if (!signed) fails.push('AW-25 CONTROL: no open ground has a Signature, so the page\'s are never checked');
   const sets = (h, w) => scarceSetOf(h, w).map((e) => e.lines.join(',') + ':' + e.slots.join(',') + ':' + e.weapons.join(',')).join('|');
   /* (lane/scale-grounds-sweep, 12-targets 8.3: the Sewer is bronze, one base, and bronze's weapons are the practice kit) */
-  if (sets('millrace_sewer', 'medium') !== 'Leather,Bronze,Apprentice:helmets,bodies,legs,boots:') fails.push('AW-25 the Sewer\'s gear reads ' + sets('millrace_sewer', 'medium'));
+  if (sets('millrace_sewer', 'medium') !== 'Leather,Bronze,Apprentice:helmets,body armor,legs,boots:') fails.push('AW-25 the Sewer\'s gear reads ' + sets('millrace_sewer', 'medium'));
   /* the page's words are one list (v0.2.100 played on Wickstead: "Iron, Studded, Adept: bodies, legs; Bramble Blade") */
   const wick = scarceSetOf('wickstead', 'medium').map((e) => e.what).join('|');
-  if (wick !== 'helmets, bodies, legs and boots') fails.push('AW-25 Wickstead\'s drop lines read ' + wick);
-  if (sets('mosslight_glade', null) !== 'Iron,Studded,Adept:helmets,bodies,legs,boots:Iron Sword,Oak Staff,Longbow,Iron Warhammer,Oak Crossbow') fails.push('AW-25 the glade\'s gear for no worn weight reads ' + sets('mosslight_glade', null));
+  if (wick !== 'helmets, body armor, legs and boots') fails.push('AW-25 Wickstead\'s drop lines read ' + wick);
+  if (sets('mosslight_glade', null) !== 'Iron,Studded,Adept:helmets,body armor,legs,boots:Iron Sword,Oak Staff,Longbow,Iron Warhammer,Oak Crossbow') fails.push('AW-25 the glade\'s gear for no worn weight reads ' + sets('mosslight_glade', null));
   /* THE ODDS (Tyler 2026-10-24: "a % drop chance or nothing at all"): each line's chance per kill is the engine's rows
      (monsters.js, the catalogue hr-accrue rolls), the whole kill's for every party size since 2026-11-08. Worked here from the
      rows on the Sewer (a hall built for a party, two tiers): a tier line = any piece of it on one kill of the ground's mix (every
@@ -293,7 +300,7 @@ async function huntsPure(imp) {
   const say = (cs, o) => beforeLines(cs, o).map((l) => (l.short ? '!' : '') + l.text).join(' | ');
   /* (A fresh hero's starter bar and Bring your heroes are read on the page's own modules, AW-27 / AW-28 in checks.) */
   const bare = say(sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', 0)], store: STORE }, state: { gold: 0 }, stamina: { ms: 0, max_ms: 28800000 } }));
-  if (bare !== 'Food: no Cooked Shrimp left. HP regenerates only between fights | !Stamina: none') fails.push('AW-27 an empty bar and no stamina read ' + JSON.stringify(bare));
+  if (bare !== 'Food: Cooked Shrimp ×0. HP regenerates only between fights | !Stamina: none') fails.push('AW-27 an empty bar and no stamina read ' + JSON.stringify(bare));
   const poor = say(sess({ state: { gold: 0 }, stamina: { ms: 30 * 60000, max_ms: 28800000 } }));
   if (!/\| Stamina: 30m left \| !Gold: none\. The hunt ends when your supplies run out\.$/.test(poor)) fails.push('AW-27 low stamina and no gold read ' + JSON.stringify(poor));
   const other = say(sess({}), { other: 'Bow' });
@@ -906,7 +913,7 @@ async function checks(overrides, shots, opts) {
         const b0 = await before();
         if (await emptyShown()) fails.push('AW-27 the Hunts window draws an empty Before you go row');
         /* (the food line ends in its Put on the bar press, fast-forward round 3 pass G: the line's text, then the press's label) */
-        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | Gold: 5,200 gp')
+        if (b0 !== 'Runes: 40 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 14 Cooked Trout. Not on the Action Bar: Cooked Shrimp ×5Put on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | Gold: 5,200 gp')
           fails.push('AW-27 Before you go reads ' + JSON.stringify(b0));
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="hunts"] .hw-ready, [data-hs-win="hunts"] .hw-checks'))) fails.push('AW-27 the Hunts window still carries the readiness checklist');
         /* The next envelope REPLACES every number (CLAUDE.md §6): fewer runes, less bread, no gold (that line now stops the hunt). */
@@ -916,7 +923,7 @@ async function checks(overrides, shots, opts) {
         s.env.state = Object.assign({}, s.env.state, { gold: 0 });
         await pushEnvelope(page, s);
         const b1 = await before();
-        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Nothing uses the 5 Cooked Shrimp in the bagPut on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | !Gold: none. The hunt ends when your supplies run out.')
+        if (b1 !== 'Runes: 3 Fire runes, then Plain Fire Rune (1 gp per 2 casts) | Food: 2 Cooked Trout. Not on the Action Bar: Cooked Shrimp ×5Put on the bar | Drink: 6 Goldenroot Tea | Stamina: 30m left | !Gold: none. The hunt ends when your supplies run out.')
           fails.push('AW-27 Before you go kept a number the server replaced: ' + JSON.stringify(b1));
         /* AW-27s FOOD ONLY STORAGE HOLDS (QA pass 7: a Cook job's meals land in Storage, a hunt packs the bag, and the line said none left):
            the line says where it is and its Withdraw is ONE hr_bank_move of that stack into this hero's bag, the server's count */

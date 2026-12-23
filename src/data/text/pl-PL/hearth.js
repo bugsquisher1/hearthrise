@@ -8,7 +8,7 @@ export const HEARTH = {
   fire: 'Ogień ma {now} z {room}.',
   fire_meter: 'Ogień',
   burns: 'Każdy polujący bohater zużywa {n} na godzinę.',
-  title_level: 'To Palenisko ma Poziom {level}. Im wyższy, tym więcej ognia mieści.',
+  title_level: 'Palenisko: Poziom {level}. Pojemność ognia rośnie wraz z Poziomem.',
   full: 'Ogień jest pełny',
   remains_head: 'Szczątki do spalenia',
   remains_none: 'Nie masz jeszcze Szczątków w torbach ani w Magazynie. Zdobądź je na polowaniu.',

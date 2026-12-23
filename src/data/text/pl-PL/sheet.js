@@ -19,7 +19,7 @@ export const SHEET = {
   owned: 'Masz',
   equipped: 'Założone',
   stamina: 'Wigor',
-  defense: 'Obrona',
+  defense: 'Wskaźnik obrony',
   physical_protection: 'Ochrona fizyczna',
   elemental_protection: 'Ochrona przed żywiołami',
   physical_protection_tip: 'Zmniejsza obrażenia fizyczne otrzymywane na łowiskach w porównaniu z brakiem wyposażenia. Odporności liczą się osobno. Źródła: ciężki pancerz, peleryny, buty, niektóre potrawy.',

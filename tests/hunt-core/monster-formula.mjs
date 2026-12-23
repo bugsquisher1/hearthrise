@@ -147,7 +147,7 @@ const CASES = {
         if (!close(M.danger.dangerDial(ground, step, h).coinPm, M.danger.dangerDial(ground, step, 4).coinPm * whole, 1e-9)) return 'a kill of ' + h + ' heroes at step ' + step + ' pays coin off its share of the four\'s pull';
       }
     }
-    /* coin a kill on the switch is the as-built pull's: the same number the switch off pays */
+    /* at the pay's reference a kill on the switch pays the as-built pull's coin, the number the switch off pays (deeper or shallower: danger.mjs, the case coin) */
     const asBuilt = (step) => { const n0 = ground.route.reduce((a, p) => a + ground.pockets[p].spawns.length, 0) / ground.route.length;
       const pull = Math.max(1, Math.min(DANGER.pullMax, Math.round(n0 * Math.pow(1 + DANGER.pullStep, step)))); return n0 / pull; };
     /* (lane/scale-early-grounds) read at the pay's reference (refStep, where the reference four holds) and the ground's own coin level */

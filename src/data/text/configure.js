@@ -134,4 +134,6 @@ export const CONFIGURE_TEXT = Object.freeze({
   no: 'No',
   leave_tip: 'Ends the hunt when the last carried rune is used.',
   leave_off: 'Requires a carried rune in use.',
+  /* the server kept a change: Save, Clear Slot or a new priority */
+  saved: 'Saved',
 });

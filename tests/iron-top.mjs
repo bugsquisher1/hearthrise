@@ -31,7 +31,9 @@
 //   IT-18 in a hunt at 1366 with Chat open a notice lies on nothing: not on the medallion, the hero's name, Chat, the Analyzer or the Party (H142)
 //   IT-19 a friend's hero slain while the party hunts on: its card says "Slain" whole, beside a twenty letter name too, the killer on the hover (H144)
 //   IT-20 a tip that needs the loot list's room, a tall Party and Chat open settle at once at 1366, the list whole on the screen (H148)
-//   IT-21 Party Details open over Chat's place at 1911x936: Chat stands at the right, over the dock and the zoom, on nothing, and comes home once they shut; at 1366 solid on the Analyzer's foot (H153)
+//   IT-21 Party Settings open over Chat's place at 1911x936: Chat stands at the right, over the dock and the zoom, on nothing, and comes home once they shut; at 1366 solid on the Analyzer's foot (H153)
+//   IT-25 in a hunt the Party's cards open with DPS, HPS and Stamina (owner 2026-12-23), four of them, a friend's too, whole over the action bar with a tip under them and the loot list full; on a page
+//         under 800 px high they are the short ones, which leave the tips and Chat their room; a pick of either holds; Remove and the party's own controls stand behind Party Settings, scrolled to when pressed
 //   IT-22 a party on a laptop page 641 px high is drawn one step out, + and − step from there at once, 768 px keeps x2, and a tip that waits unseen moves no World (H169)
 //   IT-13 a boss is fought in the target's own frame, where the target stood: his face, "Boss · Level", his Health in numbers, his state under it, every boss's
 //         name whole; killed, the same frame says Defeated, the win and the drop. Switch off, today's bar (hunting review H77)
@@ -47,7 +49,7 @@
 // ci-step: in-page-22 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/styles/iron-shop.css src/data/hud-widgets.js src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs
+// mutant-anchors: src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/styles/iron-shop.css src/data/hud-widgets.js src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -72,6 +74,8 @@ const boxes = (page, map) => page.evaluate((m) => Object.fromEntries(Object.entr
   const e = document.querySelector(s), r = e && e.getBoundingClientRect();
   return [k, r && r.width && r.height ? { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) } : null];
 })), map);
+/* the Party's cards and its settings, both open or both shut */
+const PARTY_OPEN = (v) => { for (const act of ['expand', 'manage']) { const b = document.querySelector('[data-hs-widget="party"] [data-hs-act="' + act + '"]'); if (b && (b.getAttribute('aria-pressed') === 'true') !== v) b.click(); } };
 const over = (a, b) => !!a && !!b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
 const inside = (a, w) => !!a && a.l >= 0 && a.r <= w && a.t >= 0;
 
@@ -149,15 +153,14 @@ async function huntRule({ fails, open, shot, runs }) {
     const slat = await o.page.$$eval('.ht-bar *', (l) => l.filter((e) => e.childElementCount === 0 && e.textContent.trim() && e.offsetWidth).map((e) => e.getBoundingClientRect()).map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })));
     if (slat.some((s) => over(s, b.right))) fails.push('IT-3 the small bar covers the plate\'s words');
     if (await o.page.$('.ht-task')) fails.push('IT-3 the plate names a hunting task');
-    /* the feed at its full height, the Party whole: as it stands, then with its details open, on both screens */
+    /* the feed at its full height, the Party whole: as it stands, then with Party Settings open, on both screens */
     await o.page.evaluate(() => { const l = document.querySelector('.hi-feed-l.is-loot'); for (let i = 0; i < 5; i++) l.insertAdjacentHTML('beforeend', '<li data-try><i></i><span><i class="hi-feed-n">Reinforced Bronze Platelegs</i> <small>×5</small></span><b>65 gp</b></li>'); });
     for (const size of [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1911, height: 936 }]) for (const open2 of [false, true]) {
       await o.page.setViewportSize(size);
-      const more = await o.page.$('[data-hs-widget="party"] [data-hs-act="expand"][aria-pressed="false"]');
-      if (more && open2) await more.click().catch(() => {});
+      if (open2) await o.page.evaluate(PARTY_OPEN, true);
       await o.page.waitForTimeout(500);
       const q = await boxes(o.page, { feed: '.hi-feed', bar: '.hi-bar', party: '[data-hs-widget="party"]' });
-      if (q.feed && (over(q.feed, q.bar) || over(q.feed, q.party) || q.feed.r - q.feed.l < 150)) fails.push('IT-3 the feed at ' + size.width + (open2 ? ' with the Party\'s details open' : '') + ': ' + JSON.stringify(q));
+      if (q.feed && (over(q.feed, q.bar) || over(q.feed, q.party) || q.feed.r - q.feed.l < 150)) fails.push('IT-3 the feed at ' + size.width + (open2 ? ' with Party Settings open' : '') + ': ' + JSON.stringify(q));
       if (!q.feed && !open2) fails.push('IT-3 no feed at ' + size.width);
       /* the longest names there are, beside a count and a price: whole, on a second row where the action bar leaves the feed little */
       const long = await o.page.$eval('.hi-feed-l.is-loot > li[data-try]', (li, l) => { const n = li.querySelector('.hi-feed-n'), was = li.innerHTML; li.querySelector('small').textContent = '×12'; li.querySelector('b').textContent = '1,250 gp';
@@ -168,7 +171,7 @@ async function huntRule({ fails, open, shot, runs }) {
       const crown = await o.page.$eval('.hp-m .hp-lead:not([hidden])', (e) => { const n = e.parentElement.querySelector('.hp-name'), r = document.createRange(); r.selectNodeContents(n); return n.textContent + ' ' + Math.round(e.getBoundingClientRect().left - r.getBoundingClientRect().right); });
       if (!/^\S{1,5} [0-9]$/.test(crown)) fails.push('IT-3 the crown after a short name at ' + size.width + ', px from its last letter: ' + crown);
     }
-    /* the tip: under the Party with its details shut, elsewhere or waiting with them open, whole wherever it stands (H68) */
+    /* the tip: under the Party with its settings shut, elsewhere or waiting with them open, whole wherever it stands (H68) */
     await o.page.setViewportSize({ width: 1366, height: 768 });
     const words = (t) => o.page.$eval('.is-hunt-topbar > .hs-pointer > .hs-coach-text', (e, x) => { e.textContent = x; }, t);
     const tipAt = async () => { await o.page.evaluate(() => { const w = document.querySelector('[data-hs-widget="party"]'); w.style.paddingBottom = w.style.paddingBottom ? '' : '1px'; }); await o.page.waitForTimeout(400);
@@ -180,7 +183,7 @@ async function huntRule({ fails, open, shot, runs }) {
     const more = await o.page.$eval('.is-hunt-topbar > .hs-pointer > .hs-coach-text', (e) => { const at = (x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect().left; };
       const b = document.createElement('button'); b.className = 'hs-coach-more'; b.textContent = 'More'; e.after(b); const off = Math.round(at(b) - at(e)); b.remove(); return off; });
     if (more) fails.push('IT-11 the tip\'s More stands ' + more + ' px from the goal\'s first letter');
-    const details = (on) => o.page.evaluate((v) => { const b = document.querySelector('[data-hs-widget="party"] [data-hs-act="expand"]'); if ((b.getAttribute('aria-pressed') === 'true') !== v) b.click(); }, on);
+    const details = (on) => o.page.evaluate(PARTY_OPEN, on);
     await details(false);
     const tips = [await tipAt()];
     await details(true);
@@ -190,7 +193,7 @@ async function huntRule({ fails, open, shot, runs }) {
     await words('A hunt goes deeper over time. '.repeat(12));
     tips.push(await tipAt());
     await low.evaluate((e) => e.remove());
-    if (tips.join(' | ') !== 'left 3 | waits 5 | right 5 | waits 5') fails.push('IT-11 where the tip stands at 1366, and the loot lines shown, with the Party\'s details shut, open, over a shorter Analyzer, and with a long text: ' + tips.join(' | '));
+    if (tips.join(' | ') !== 'left 3 | waits 5 | right 5 | waits 5') fails.push('IT-11 where the tip stands at 1366, and the loot lines shown, with Party Settings shut, open, over a shorter Analyzer, and with a long text: ' + tips.join(' | '));
     /* three notices with room for fewer: a short tip under them stands clear of their "2 more" line as well (H87); the tall Analyzer keeps it out of the other column */
     const was = o.s.env, small = await o.page.addStyleTag({ content: '.is-hunt-topbar > .hs-pointer > :not(.hs-coach-text) { display: none !important; } .hi-analyzer { min-height: 560px !important; } .hi-feed-l.is-loot > li { display: none !important; }' });
     await details(false);
@@ -291,7 +294,7 @@ async function tipRule({ fails, open }) {
 
 /* the menu stands at the top of the page until its stylesheet has come: a Chat put over its column was pushed up there and stayed */
 async function chatRule({ fails, open }) {
-  const o = await open({ viewport: { width: 1911, height: 936 }, before: iron, oneHero: true, mutateEnv: inTown, residue: { chatOpen: { on: true, at: 1 }, winSize: { chat: [900, 236] }, winPlace: { at: 5, to: { chat: [900, 440] } } } });
+  const o = await open({ viewport: { width: 1911, height: 936 }, before: iron, oneHero: true, mutateEnv: inTown, residue: { chatOpen: { on: true, at: 1 }, winSize: { 'iron-chat': [900, 236] }, winPlace: { at: 5, to: { 'iron-chat': [900, 440] } } } });
   const top = () => o.page.$eval('[data-hs-win="chat"]', (e) => Math.round(e.getBoundingClientRect().top)).catch(() => null);
   if (!o.up || !(await wait(o.page, () => !!document.querySelector('[data-hs-win="chat"].is-floating') && !!document.querySelector('.hi-dock'), null, 6000))) { fails.push('IT-9 no Chat in town'); await o.ctx.close(); return; }
   await o.page.waitForTimeout(700);
@@ -351,7 +354,7 @@ async function chatRightRule({ fails, open, shot }) {
     if (o.up) await p.click('.hi-feed-chat', { timeout: 6000 }).catch(() => {});
     if (!o.up || !(await wait(p, () => !!document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), null, 8000))) { fails.push('IT-21 no hunt with Chat open at ' + w); await o.ctx.close(); continue; }
     for (const i of [0, 1, 2]) {
-      if (i) await p.click('.hp-party [data-hs-act="expand"]');
+      if (i) await p.evaluate(PARTY_OPEN, i === 1);
       await p.waitForTimeout(900);
       await shot(p, 'chat-' + w + '-' + i);
       const b = await boxes(p, { chat: '[data-hs-win="chat"]:not(.is-leaving)', dock: '.hi-dock', zoom: '#panel-world .world-zoom', party: '.hp-party', analyzer: '.hi-analyzer', feed: '.hi-feed', bar: '.hs-widget.is-action-bar',
@@ -360,10 +363,36 @@ async function chatRightRule({ fails, open, shot }) {
       const solid = on.length && !/rgba|\/ 0/.test(await p.$eval('[data-hs-win="chat"]', (e) => getComputedStyle(e).backgroundColor).catch(() => 'rgba'));
       said.push(!b.chat ? 'gone' : (b.chat.l > w / 2 ? 'right' : 'left') + (on.length ? ' on ' + on.join(', ') : '') + (solid ? ', solid' : ''));
     }
-    if (said.join('; ') !== want) fails.push('IT-21 Chat as Party Details open and shut at ' + w + ': ' + said.join('; '));
+    if (said.join('; ') !== want) fails.push('IT-21 Chat as Party Settings open and shut at ' + w + ': ' + said.join('; '));
     if (o.errors.length) fails.push('IT-21 console errors: ' + o.errors.slice(0, 2).join(' | '));
     await o.ctx.close();
   }
+}
+
+/* THE PARTY'S CARDS OPEN BY THEMSELVES IN A HUNT (owner 2026-12-23: "lets make the default this view of the party") */
+const WITH_FRIENDS = (e) => { FOUR(e); e.party.leader_seat = 0; e.party_people = e.party.members.map((m, i) => ({ seat: m.seat, user: '11111111-0000-4000-8000-0000000000d' + i, slot: 0, name: m.name })); };
+async function cardsRule({ fails, open, shot }) {
+  const read = (p) => p.evaluate(() => { const seen = (q) => [...document.querySelectorAll('.hp-party ' + q)].filter((e) => e.offsetWidth), at = (e) => e && e.getBoundingClientRect(), all = seen('.hp-m'), view = at(document.querySelector('.hp-party')), last = at(all[all.length - 1]);
+    const bar = at(document.querySelector('.hi-bar')), tip = at(document.querySelector('.is-hunt-topbar:not(.is-coach-waiting) > .hs-pointer')), end = at(seen('.hp-manage')[0]);
+    return [all.length + ' cards', seen('.hp-stats').length + ' open', seen('.hp-kick:not([hidden])').length + ' Remove', last.bottom <= view.bottom + 1 && last.bottom <= bar.top && !!tip && last.bottom <= tip.top ? 'whole' : 'cut or no tip', end ? (end.top < view.bottom - 40 ? 'settings' : 'settings under the foot') : ''].join(', '); });
+  const said = [];
+  for (const [w, h, fold] of [[1440, 800], [1911, 936], [1366, 768], [1911, 936, false], [1366, 641, true]]) {
+    const o = await open({ viewport: { width: w, height: h }, before: iron, shippedFonts: true, mutateEnv: WITH_FRIENDS, residue: fold === undefined ? {} : { hudFolds: { 'pp.stats': fold } } }), p = o.page;
+    if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-party .hp-m').length === 4 && !!document.querySelector('.hi-bar'), null, 8000))) { fails.push('IT-25 no party of four at ' + w + 'x' + h); await o.ctx.close(); continue; }
+    await p.evaluate(() => { const l = document.querySelector('.hi-feed-l.is-loot'); for (let i = 0; i < 5; i++) l.insertAdjacentHTML('beforeend', '<li data-try><i></i><span><i class="hi-feed-n">Rat Tail</i></span><b>5 gp</b></li>'); });
+    await p.waitForTimeout(900);
+    const one = await read(p);
+    await shot(p, 'party-' + w + 'x' + h + (fold === undefined ? '' : '-picked'));
+    await p.click('.hp-party [data-hs-act="manage"]');
+    await p.waitForTimeout(700);
+    said.push(w + 'x' + h + (fold === undefined ? '' : fold ? ' picked open' : ' picked short') + ': ' + one + ' / ' + (await read(p)).split(', ').slice(2).filter((x) => !/whole|cut/.test(x)).join(', '));
+    if (o.errors.length) fails.push('IT-25 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+  const card = (at, n, cut = 'whole') => at + ': 4 cards, ' + n + ' open, 0 Remove, ' + cut + ',  / ' + (n ? 3 : 0) + ' Remove, settings';
+  const want = [card('1440x800', 4), card('1911x936', 4), card('1366x768', 0), card('1911x936 picked short', 0), said[4]];
+  if (said.join(' | ') !== want.join(' | ')) fails.push('IT-25 the Party reads ' + said.join(' | '));
+  if (!/^1366x641 picked open: 4 cards, 4 open/.test(said[4] || '')) fails.push('IT-25 a pick of the open cards is dropped on a short page: ' + said[4]);
 }
 
 /* THE FIGHT IN VIEW ON A SHORT PAGE (hunting review 2026-12-23 H169: at 1366x641, a 1366x768 laptop with its browser's bars, most of a party's fight stood behind the
@@ -795,6 +824,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-19')) await slainRule(k);
     if (k.runs('IT-20')) await settleRule(k);
     if (k.runs('IT-21')) await chatRightRule(k);
+    if (k.runs('IT-25')) await cardsRule(k);
     if (k.runs('IT-22')) await shortWorldRule(k);
     if (k.runs('IT-8')) await tipRule(k);
     if (k.runs('IT-10')) await listRule(k);
@@ -851,6 +881,10 @@ async function narrowRule({ fails, open, shot }) {
 }
 
 const MUTANTS = [
+  ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
+  ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', '>= CARDS_ROOM', '>= 0'],
+  ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(.is-managed) .hp-kick { display: none; }', '.hp-party:not(.is-managed) .hp-kick { opacity: 1; }'],
+  ['IT-25 Party Settings opens under the panel\'s foot', 'src/shell/widgets/party-panel.js', "el.querySelector('.hp-manage').scrollIntoView({ block: 'nearest' })", '{}'],
   ['IT-24 the place keeps its words on half a screen', 'src/shell/widgets/iron-top.js', "cls(host, 'is-icons', said.over);", "cls(host, 'is-icons', false);"],
   ['IT-24 the pictures say nothing on their hover', 'src/shell/widgets/iron-top.js', "attr(b, 'title', said.over ? b.textContent : null)", "attr(b, 'title', null)"],
   ['IT-24 Hunts keeps its map with no room for it', 'src/styles/hunts-iron.css', '@container hunts (max-width: 1100px)', '@container hunts (max-width: 300px)'],

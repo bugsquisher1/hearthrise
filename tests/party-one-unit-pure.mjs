@@ -148,6 +148,9 @@ async function pure(base) {
     };
     const shown = M.WA.shownAlerts({ alerts: { list: () => all } }).map((a) => a.text);
     if (JSON.stringify(shown) !== JSON.stringify(['Party ended: out of stamina', 'Solo’s hunt has ended'])) fails.push('PU-3 the lines read ' + JSON.stringify(shown));
+    /* another player's invite leads the lines, whatever came after it: a hunt shows one and "2 more" (Fable review 2026-12-23) */
+    const line = (key, kind) => ({ key, slot: 0, kind, text: key }), order = M.WA.shownAlerts({ alerts: { list: () => [line('newest', 'talents'), line('trait', 'rare'), line('later', 'cache'), line('gold', 'pay'), line('invite', 'invite')] } }).map((a) => a.key);
+    if (order.length !== 4 || order[0] !== 'invite' || order[1] !== 'newest') fails.push('PU-3 a party invite stands at ' + JSON.stringify(order));
     const got = [await press('alert-x', 2), await press('alert-do', 2)];
     if (JSON.stringify(got) !== JSON.stringify(['4 | ', '4 | 2:hunt-summary'])) fails.push('PU-3 the party line did ' + JSON.stringify(got) + ', want its close and press to take all four, the press onto the hero on screen');
     /* a climb goes on without the heroes knocked out: no line says the party ended while one fights, and the last one's does (?ui=iron, T121) */
@@ -290,14 +293,15 @@ async function pure(base) {
     if (M.LS.standOver(other.ctx) || other.end() !== 'open hunt-summary') fails.push('PU-6 a hero the player went to is taken away');
   }
 
-  { // PU-5 the yard in a party
-    const w = M.PT.t('away.train_party') + ' / ' + M.PT.t('away.done_party', { name: 'Alma' });
+  { // PU-5 the yard in a party: a hunt that ended before the server trained a party's hero (1687-job-then-train.sql)
+    const w = M.PT.t('away.done_party', { name: 'Alma' });
     if (/solo/i.test(w) || !/Leave the party to train/.test(w)) fails.push('PU-5 the yard in a party reads ' + w);
   }
   return fails;
 }
 
 const MUTANTS = [
+  ['a party invite waits behind the news', 'src/shell/widgets/alerts.js', "out.filter((a) => a.kind === 'invite').concat(out.filter((a) => a.kind !== 'invite'))", 'out'],
   ['a climb that goes on reads as ended', 'src/shell/alerts.js', 'log: log || runsOn(cs, home)', 'log'],
   ['a climb ends in town while a hero fights on', 'src/shell/last-stand.js', 'if (next !== null) {', 'if (false) {'],
   ['a short word keeps its colon', 'src/shell/widgets/iron-top.js', '/^[^\\s:]+/', '/^\\S+/'],
@@ -343,7 +347,7 @@ const MUTANTS = [
   ['a hero out of the party tells only its last card of the hunt', 'src/shell/windows/report-cards.js', 'new Set([cs, ...own, ...beside])', 'new Set([cs, ...own])'],
   ['a hero still climbing is left out (qa-mid-1211 e)', 'src/shell/party-result.js', '    if (o && !card && !on) continue;', '    if (o && !card) continue;'],
   ['every hero reads the floor of the hero on screen (qa-mid-1211 e)', 'src/shell/party-result.js', "spot: on ? 'on' : o ? spotOf(o, card, cur.hunt) : null });", "spot: on ? 'on' : o ? spotOf(cs, cur, cur.hunt) : null });"],
-  ['the yard says Training is solo again', 'src/data/text/away.js', "  train_party: 'Leave the party to train.',", "  train_party: 'Training is solo.',"],
+  ['the yard says Training is solo again', 'src/data/text/away.js', "waited in town. Leave the party to train.',", "waited in town. Training is solo.',"],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/party-one-unit-pure.mjs', pure, mutants: MUTANTS,

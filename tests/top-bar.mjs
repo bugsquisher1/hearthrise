@@ -616,7 +616,7 @@ const MUTANTS = [
   ['an icon waits for a click that may never come (TB-15)', 'src/shell/shell.js', "screen.addEventListener('mousedown', quick.down);", ''],
   ['the click of a press already answered shuts the window (TB-10)', 'src/shell/shell.js', 'if (!quick.took(e)) inWin(', 'inWin('],
   ['the icons are narrow again (TB-16)', 'src/styles/shell.css', 'min-width: 64px; padding: 0 8px;', 'min-width: 40px; padding: 0 4px;'],
-  ['an item\'s card lies over the bag (TB-16)', 'src/shell/windows/item-tip.js', 'b && b.left - w - GAP >= 4 ?', 'false ?'],
+  ['an item\'s card lies over the bag (TB-16)', 'src/shell/windows/item-tip.js', 'const fitsLeft = b && b.left - w - GAP >= 4,', 'const fitsLeft = false,'],
   ['a double-click opens a group\'s menu and shuts it (TB-11)', 'src/shell/launcher-menu.js', "    if (ev.type === 'click' && again(ev)) return true;", ''],
   ['a double-click on All characters opens and shuts it (TB-11)', 'src/app/boot.js', "if (pane && e.detail < 2) pane.shell.toggle('characters');", "if (pane) pane.shell.toggle('characters');"],
   ['Hunt details lights and its panel waits under the dock (TB-12)', 'src/shell/shell.js', 'pressDetails(e, { wm, layer, worldHud }, () => onAct(e))', 'onAct(e)'],

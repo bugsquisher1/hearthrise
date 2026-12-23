@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/widgets/iron-party.js — THE PARTY'S CARDS UNDER ?ui=iron (the approved sixth-pass Hunting HUD, owner 2026-12-21): one plaque a
 // seat, with the hero's own face and Level in a socket, health over mana, and what the hero is doing. The details press adds each seat's DPS,
-// HPS and stamina and the party's own controls under the cards. party-panel.js still reads the roster and owns every press; this file is
+// HPS and stamina (open by default in a hunt); Party Settings stands the party's own controls under the cards. party-panel.js still reads the roster and owns every press; this file is
 // only the seat's markup, its face and the press that shows another of the player's own heroes.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';

@@ -24,12 +24,14 @@
 //   SI-12 the Services key (R) leaves no mark on the Shop's own: V after it opens the shelves
 //   SI-11 a food picked to sell says what it restores
 //   SI-13 a party of four at 1920×1080 and 1911×936: every hero's comparison with a piece that moves four numbers stands in view, none under the scroll
+//   SI-15 at 1366x641 in a hunt, in three languages: the four services are one row of tabs with their words whole, and all four heroes under Blessings and the press
+//         for the rest stand in view; at 1366x768 with both rows of the action bar open the rooms keep their pictures
 //   What a piece is to a hero, and which shelf it stands on, are pure: tests/shop-window-pure.mjs SH-9 and SH-10
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
 // ci-run: node tests/shop-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop.js src/styles/iron-shop.css
+// mutant-anchors: src/shell/windows/shop-iron.js src/shell/windows/shop-iron/mounts.js src/shell/windows/shop-iron/sell.js src/shell/windows/shop-iron/services.js src/shell/windows/shop-iron/shelves.js src/shell/windows/shop.js src/styles/iron-shop.css src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { inHunt } from './_social-scenes.mjs';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -248,6 +250,31 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('SI-15')) for (const lang of ['en', 'pt-BR', 'pl-PL']) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 641 }, before: async (p) => { await iron(p); if (lang !== 'en') await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: inHunt(served) });
+      if (!up || !(await openShop(page))) fails.push('SI-15 the Shop did not open ' + lang);
+      else {
+        await tab(page, 'services');
+        await page.waitForTimeout(400);
+        const look = () => page.evaluate((w) => {
+          const all = (s) => [...document.querySelectorAll(w + s)], box = (e) => e.getBoundingClientRect(), v = box(document.querySelector(w + '.sp-pan')), win = box(document.querySelector(w.trim()));
+          const rooms = all('.sp-niche'), cut = all('.sp-niche-b > *').filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), n = box(e.closest('.sp-niche')); return b.left < n.left || b.right > n.right || b.top < n.top || b.bottom > n.bottom + 1; }).map((e) => e.textContent);
+          const press = all('.sp-acts button').map(box);
+          return { lines: new Set(rooms.map((e) => Math.round(box(e).top))).size, high: Math.round(box(rooms[0]).height), cut, heroes: all('.sp-hero').filter((e) => box(e).top >= v.top - 1 && box(e).bottom <= v.bottom + 1 && box(e.lastElementChild).right <= v.right + 1).length, press: press.length === 1 && press[0].bottom <= win.bottom };
+        }, W);
+        const r = await look();
+        await shot(page, 'shop-iron-laptop-services-' + lang);
+        if (r.lines !== 1 || r.high > 60 || r.cut.length || r.heroes !== 4 || !r.press) fails.push('SI-15 Services at 1366x641 in a hunt ' + lang + ' reads ' + JSON.stringify(r));
+        if (lang === 'en') {
+          await page.setViewportSize({ width: 1366, height: 768 });
+          await page.evaluate(() => { for (const b of document.querySelectorAll('.hb-bar button')) if (['Abilities', 'Combat Rules'].includes(b.textContent.trim())) b.click(); });
+          await page.waitForTimeout(700);
+          const big = await look();
+          if (big.lines !== 2) fails.push('SI-15 at 1366x768 with both rows open the rooms are tabs: ' + JSON.stringify(big));
+        }
+      }
+      await ctx.close();
+    }
     if (runs('SI-13')) for (const viewport of [{ width: 1920, height: 1080 }, { width: 1911, height: 936 }]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height, plate = W + '.sp-ware[data-item="banded_platebody"]';
       const { ctx, page, up } = await open({ viewport, before: iron, mutateEnv: robed });
@@ -379,6 +406,9 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['SI-15 the rooms take a small laptop\'s Services', 'src/styles/iron-shop.css', '@container sp-services (max-height: 370px)', '@container sp-services (max-height: 1px)'],
+  ['SI-15 every laptop loses the rooms\' pictures', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
+  ['SI-15 a hero a line', 'src/styles/iron-shop.css', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));', '.sp-pan:has(> .sp-hero) { display: grid; grid-template-columns: minmax(0, 1fr);'],
   ['SI-14 the stall takes a small laptop\'s counter', 'src/shell/windows/shop-iron/parts.js', 'host.clientHeight > 0 && host.clientHeight < LOW_PX', 'false'],
   ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked .sp-stage { height: calc(52 * var(--m-ap)); }', '.sp-counter.is-picked .sp-stage { height: calc(170 * var(--m-ap)); }'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],

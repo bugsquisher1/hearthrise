@@ -57,8 +57,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1431-junk-cut-danger-catalogue (lane/hunt-drops-2, 2026-12-20): 1353 is APPLIED (v0.3.28); the kill bounds without the cut junk drops. */
 /* 1602-wickstead-pay-danger-catalogue (claude/project-thread-fshsik, 2026-12-22): 1431 is APPLIED (v0.3.36); Wickstead's pay reference step and coin. */
 /* 1622-charwood-danger-catalogue (the decision audit, 2026-12-22): the Charwood's kills and coin, over 1607's staged rows. */
-/* THE EARLY GROUND LEVELS (owner 2026-12-22): 1622 is staged before it; the danger catalogue whole: the three grounds' steps, coin levels and holds at their new Levels. */
-/* BOLD PAST DEPTH 20 (owner 2026-12-23): 1634 is staged before it; the deep rows (danger.js DEEP) and each ground's top, whole. */
+/* THE EARLY GROUND LEVELS (1634, owner 2026-12-22) are staged before it. */
+/* 1661-coin-by-depth-danger-catalogue (systems audit item, 2026-12-23): the most coin a kill pays follows the pull the four fights, and twelve grounds' coin. */
+/* BOLD PAST DEPTH 20 (owner 2026-12-23): 1661 is staged before it; the deep rows (danger.js DEEP) and each ground's top, whole. */
 export const OUT_NAME = '1820-deep-bold-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;

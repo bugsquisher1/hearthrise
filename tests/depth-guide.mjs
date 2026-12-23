@@ -33,8 +33,8 @@ async function rules(base) {
   for (const [hunt, d] of Object.entries(DANGER_GROUNDS)) for (const n of [1, 2, 3, 4]) {
     const f = M.factorsOf(hunt, Array(n).fill(d.refLevel || d.entryLevel || 20));
     for (const [k, v] of Object.entries(f || {})) if (v.length !== DEPTH_LIMIT.max || v[0] !== 1 || !(v[DEPTHS - 1] > 1) || v.some((x) => !(x > 0) || !Number.isFinite(x))) bad('DG-1', hunt + ' ' + k + ' for ' + n, v.map((x) => +x.toFixed(2)));
-    /* past the ground's Depths a four's XP still rises (gold a kill dips where a ground's paid pack grows by one, as above it), each Depth over the last (Bold's Depth Limit, owner 2026-12-23) */
-    if (f && n === 4 && f.xp.slice(DEPTHS).some((x, i) => !(x > f.xp[DEPTHS - 1 + i]))) bad('DG-1', hunt + ' past Depth ' + DEPTHS, f.xp.slice(DEPTHS - 1));
+    /* past the ground's Depths a four's XP and gold still rise, each Depth over the last (Bold's Depth Limit, owner 2026-12-23) */
+    if (f && n === 4 && [f.xp, f.gold].some((v) => v.slice(DEPTHS).some((x, i) => !(x > v[DEPTHS - 1 + i])))) bad('DG-1', hunt + ' past Depth ' + DEPTHS, [f.xp.slice(DEPTHS - 1), f.gold.slice(DEPTHS - 1)]);
     const p = M.packsOf(hunt, n), top = dangerDial(HUNT_GROUNDS[hunt], d.topStep, n).pull[0];
     if (!p || p.max < top || p.min > p.max || p.respawnS * 1000 !== DANGER.respawnMs) bad('DG-2', hunt + ' for ' + n, [p, top]);
   }

@@ -139,27 +139,27 @@ insert into public.hr_danger_stances (risk, rank, fall_pm, clean_pm, after_death
   ('bold', 2, 80, 300, 'steady', false);
 delete from public.hr_danger_grounds;
 insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_max, coin_pm_max, kill_xp_pm, boss_xp_pm, top_step, deep_steps) values
-  ('ash_gardens', 80, 25, 1062, 6325, 1000, 1000, 135, 8),
+  ('ash_gardens', 80, 25, 1062, 6619, 1000, 1000, 135, 8),
   ('bellstone_cut', 85, 80, 1062, 25661, 1000, 1000, 190, 8),
-  ('charwood', 50, 15, 1062, 4120, 1000, 7400, 150, 8),
-  ('cobalt_delvings', 130, 85, 1062, 6920, 1000, 1000, 240, 8),
-  ('coppercap_warrens', 80, 25, 1062, 9567, 1000, 8400, 190, 8),
-  ('gallowgate', 90, 40, 1062, 4723, 1000, 1000, 160, 8),
-  ('hasks_ford', 590, 555, 1426, 11831, 1000, 1000, 710, 8),
-  ('krells_hold', 40, 0, 1062, 7601, 1000, 1000, 160, 8),
+  ('charwood', 50, 15, 1062, 7199, 1000, 7400, 150, 8),
+  ('cobalt_delvings', 130, 85, 1062, 7237, 1000, 1000, 240, 8),
+  ('coppercap_warrens', 80, 25, 1062, 11220, 1000, 8400, 190, 8),
+  ('gallowgate', 90, 40, 1062, 4920, 1000, 1000, 160, 8),
+  ('hasks_ford', 590, 555, 1426, 13803, 1000, 1000, 710, 8),
+  ('krells_hold', 40, 0, 1062, 10591, 1000, 1000, 160, 8),
   ('lime_kilns', 130, 75, 1062, 7517, 1000, 1000, 205, 8),
-  ('meadowbrook_thicket', 110, 65, 1062, 64884, 1000, 1000, 210, 8),
-  ('mill_cellar', 120, 0, 1062, 194816, 1000, 1000, 170, 8),
-  ('mill_pond', 160, 60, 1001, 12800, 13334, 1000, 900, 0),
-  ('millrace_sewer', 51, 0, 1062, 15103, 1000, 7100, 135, 8),
-  ('mosslight_glade', 60, 0, 1062, 19177, 1000, 1000, 160, 8),
+  ('meadowbrook_thicket', 110, 65, 1062, 62824, 1000, 1000, 210, 8),
+  ('mill_cellar', 120, 0, 1062, 222918, 1000, 1000, 170, 8),
+  ('mill_pond', 160, 60, 1001, 14979, 13334, 1000, 900, 0),
+  ('millrace_sewer', 51, 0, 1062, 15757, 1000, 7100, 135, 8),
+  ('mosslight_glade', 60, 0, 1062, 25645, 1000, 1000, 160, 8),
   ('muster_barrows', 610, 520, 1426, 12299, 1000, 7600, 730, 8),
-  ('pyre_field', 50, 0, 1062, 6517, 1000, 1000, 145, 8),
+  ('pyre_field', 50, 0, 1062, 8517, 1000, 1000, 145, 8),
   ('sallow_moss', 120, 65, 1062, 6812, 1000, 1000, 205, 8),
-  ('the_icehouse', 160, 125, 1062, 14412, 1000, 1000, 255, 8),
-  ('the_slake', 100, 45, 1062, 8194, 1000, 1000, 165, 8),
-  ('the_tanyards', 130, 70, 1062, 9232, 1000, 1000, 220, 8),
-  ('wickstead', 72, 30, 1062, 35028, 1000, 1000, 190, 8);
+  ('the_icehouse', 160, 125, 1062, 16866, 1000, 1000, 255, 8),
+  ('the_slake', 100, 45, 1062, 11895, 1000, 1000, 165, 8),
+  ('the_tanyards', 130, 70, 1062, 9136, 1000, 1000, 220, 8),
+  ('wickstead', 72, 30, 1062, 41446, 1000, 1000, 190, 8);
 
 -- ── §2b THE PAY'S SQL TWINS (internal) ──────────────────────────────────────
 create or replace function public.hr_danger_hours_for(p_level int)

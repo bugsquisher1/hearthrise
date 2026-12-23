@@ -54,7 +54,7 @@ import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
 import { landHit, PIPE_TOP, AGAIN } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
-import { challengeable, challengeFrom, holderTank, shedFrom } from './targeting.js';
+import { challengeable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm } from './status.js';
@@ -145,7 +145,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
         const picked = fresh.find((m) => { const r = monsterRoleOf(inst, m); return !!r && row.prefers.some((id) => MONSTER_ROLES[id] === r); });
         if (picked) return picked;
       }
-      return fresh[0] || null;
+      /* (a throw that turns its monster takes one loose on an ally first) */
+      return (row.turnsMs && fresh.find((m) => looseOnAlly(inst, hero, m))) || fresh[0] || null;
     }
     case 'area': {
       if (cx && cx.aim && cx.aim.alive) return cx.aim;
@@ -477,6 +478,7 @@ function situationPm(inst, u, row, m) {
   let pm = 1000;
   if (row.few && engaged(inst, u).length <= row.few.n) pm = row.few.pm;
   if (row.vsStatus && holds(m, row.vsStatus.status)) pm = Math.floor((pm * row.vsStatus.pm) / 1000);
+  if (row.low && int(m.hp) * 100 < int(m.maxHp) * row.low.pct) pm = Math.floor((pm * row.low.pm) / 1000);
   return pm;
 }
 
@@ -598,6 +600,7 @@ function effect(inst, u, row, t, sc, v) {
         if (landsBlow(row)) strike(t);
         afflict(t);
       }
+      if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs);
       answer(t);
       break;
     /* AN AREA: every engaged monster the row's shape covers (shapes.js, areaSpec: the 3x3 on its aim, a line from the hero

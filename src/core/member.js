@@ -23,7 +23,7 @@ import { vitalsOf, wearsArmour, holdsShield } from './vitals.js';
 import { newHuntSession, takeLine } from './action-rules.js';
 import { makeGoalCounter, makeBestiaryCounter, makeCollectionCounter } from './goals.js';
 import { MONSTERS } from '../data/monsters.js';
-import { honeOf, honeWornAt, ammoPerShot } from './ammo.js';
+import { honeOf, honeWornAt, ammoPerShot, ammoStrength } from './ammo.js';
 import { armourValues, steadyPmOf } from './mitigation.js';
 import { isRune } from '../data/runes.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
@@ -156,7 +156,7 @@ export function heroSnapshot(state, c) {
      chainSteps: they read no item Level), each only on a hero that has it */
   const ammo = c.equipment && c.equipment.ammo, ammoRow = ammo && c.items ? c.items[ammo] : null;
   /* (ammo the worn weapon has no use for, a whetstone on a bow, adds nothing, as its typed bonus does not) */
-  const ammoSt = ammoRow && ammoRow[(c.profile || DEFAULT_PROFILE).strengthBonusField] > 0 ? ammoStepsOf(ammo) : 0;
+  const ammoSt = ammoRow && ammoStrength(ammoRow, c.equipment, c.items, c.profile || DEFAULT_PROFILE) > 0 ? ammoStepsOf(ammo) : 0;
   const bare = defenseGearPm(c.equipment, c.items, null, false);
   const temperPm = { offense: gearPm - gearPartPm(c.equipment, c.items, null, false), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm };
   const wt = (c.eq && c.eq.weaponType) || 'neutral';

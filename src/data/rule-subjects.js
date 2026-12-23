@@ -53,6 +53,7 @@ export const HERO_DISTANCE = Object.freeze({ min: 1, max: 8 });
 export const ROLE_DEFAULTS = Object.freeze({
   tank: Object.freeze({ dist: 1, tmode: 'nearest', stance: 'defensive', chase: true }),
   melee_dps: Object.freeze({ dist: 1, tmode: 'follow', stance: 'offensive', chase: true }),
+  skirmisher: Object.freeze({ dist: 3, tmode: 'follow', stance: 'offensive', chase: true }),
   ranger: Object.freeze({ dist: 3, tmode: 'follow', stance: 'offensive', chase: true }),
   healer: Object.freeze({ dist: 5, tmode: 'follow', stance: 'offensive', chase: true }),
   mage: Object.freeze({ dist: 6, tmode: 'follow', stance: 'offensive', chase: true }),
@@ -125,6 +126,7 @@ export const ROLE_RULES = Object.freeze({
   /* (the bow's four, then the crossbow's three: its own list since 2026-12-23) */
   ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley'),
     slot('siege_bolt'), slot('skewer'), slot('firepot')]),
+  skirmisher: Object.freeze([slot('pinning_throw'), slot('impale'), slot('spear_volley'), slot('hunters_resolve')]),
   mage: Object.freeze([slot('fireball'), slot('frost_lance'), slot('arcane_barrier'), slot('hoarfrost')]),
   /* (Undertow, the strike it cast only alone, is CUT: Green Sickness carries the alone rule, abilities.js aloneHitPm, 23-spell-audit.md section 4) */
   healer: Object.freeze([slot('greater_mend'), slot('circle_of_renewal'), slot('green_sickness', SICKNESS_WHEN), slot('spring_tide'), slot('clear_spring')]),

@@ -86,6 +86,8 @@
 //     own now. Whatever names the old move (a talent, a Signature, a next cast raised, a saved bar) reads the weapon's own row instead: isMove
 //     and movesNamed below, the one reading
 //   THE SITUATIONS A HIT READS (src/core/hunt/abilities.js situationPm), each raising what the row's hits land, never its base:
+//     low: { pct, pm } the hits land pm permille on a monster under pct% health (Finishing Throw)
+//     turnsMs a monster hit while it is on an ally that is no tank turns on the caster, held so long (Pinning Throw)
 //     few: { n, pm } the hits land pm permille while at most n monsters are in the fight (Cross Cut)
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
 //     opens: pm more of everything the hero lands on this row's target, until the hero strikes another first (Lunge; amount.js openPmOn)
@@ -149,6 +151,7 @@ export const DISCIPLINES = Object.freeze({
   club: Object.freeze({ skill: 'melee' }), // a two-handed club: crush (no stagger, Tyler 2026-10-23)
   ranged: Object.freeze({ skill: 'ranged' }), // a bow
   crossbow: Object.freeze({ skill: 'ranged' }), // a crossbow, its own list since 2026-12-23
+  javelin: Object.freeze({ skill: 'ranged' }), // a javelin and a shield: thrown, never used up
   destruction: Object.freeze({ skill: 'magic' }), // a wand (and its spellbook): the Mage
   restoration: Object.freeze({ skill: 'magic' }), // a staff: the Healer
   /* wraps: the fist line (src/data/fists.js), its blows on Melee, its strikes naming Magic; only while the sample is live */
@@ -390,6 +393,27 @@ export const ABILITIES = Object.freeze([
     rune: 'chalked_poison_rune', ammo: 1, target: 'area', hitPm: 350, element: 'poison', status: 'limed', magicXpMult: 250, versions: [15, 18, 22, 26, 31] }),
   ab({ id: 'dug_in', n: 'Dug In', type: 'recovery', pair: 'take_cover', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, unlock: 60,
     target: 'self', selfStatus: 'dug_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* ── the javelin and shield: the off-tank (owner 2026-12-23: "medium range and damage, high survival, off-tank"). ── PINNING THROW, ITS COUNTER,
+     slows a monster and turns one that is on an ally, not on a tank, onto the thrower. IMPALE goes through two in a line; VOLLEY OF SPEARS falls on a
+     small group; HUNTER'S RESOLVE heals the thrower for half of what it takes; SHIELD BRACE is a short strong guard; FINISHING THROW lands hard on
+     what is nearly down. No throw spends anything: the javelin comes back. */
+  ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 8,
+    target: 'enemy', hitPm: 560, base: [5, 9], status: 'chill', turnsMs: 4000 }),
+  ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 6000, mana: 6, target: 'line', len: 3,
+    maxHits: 2, hitPm: 780, base: [7, 13], status: 'bleed' }),
+  ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 9000, mana: 10, unlock: 5,
+    target: 'area', hitPm: 420, base: [3, 6] }),
+  ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy',
+    hitPm: 500, base: [5, 9], leechPm: 500, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }] }),
+  ab({ id: 'shield_brace', n: 'Shield Brace', type: 'protection', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'self',
+    selfStatus: 'shield_braced', whenBelowPct: 60 }),
+  ab({ id: 'finishing_throw', n: 'Finishing Throw', type: 'primary', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 18, target: 'enemy',
+    hitPm: 800, base: [7, 13], low: { pct: 35, pm: 1600 }, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 35 }] }),
+  /* THE JAVELIN'S LATE TWO, each the later half of a pair */
+  ab({ id: 'barbed_spear', n: 'Barbed Spear', type: 'primary', pair: 'impale', disciplines: ['javelin'], lane: 'offense', cdMs: 6000, mana: 6, unlock: 25,
+    target: 'enemy', hitPm: 620, status: 'spear_barb' }),
+  ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
+    target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
   /* staff — Mage (destruction) */
   /* Fireball is a FIRE rune spell (Tyler 2026-10-23, the approved spell map: "gold per cast covers heroes without
      runes"): a hero with no Fire Rune casts it on the store's, which the Mage's default slot names (rule-subjects.js). */
@@ -694,6 +718,8 @@ export function validate(rows = ABILITIES) {
     const permille = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
     if (r.few !== undefined && !(r.few && permille(r.few.n, 1, 7) && permille(r.few.pm, 1001, 3000) && landsBlow(r))) bad('few is { n: 1..7 monsters, pm: 1001..3000 } on a row that lands blows');
     if (r.vsStatus !== undefined && !(r.vsStatus && Object.prototype.hasOwnProperty.call(STATUSES, r.vsStatus.status) && permille(r.vsStatus.pm, 1001, 3000) && landsBlow(r))) bad('vsStatus is { status, pm: 1001..3000 } on a row that lands blows');
+    if (r.low !== undefined && !(r.low && permille(r.low.pct, 1, 99) && permille(r.low.pm, 1001, 3000) && landsBlow(r))) bad('low is { pct: 1..99 of the target\'s health, pm: 1001..3000 } on a row that lands blows');
+    if (r.turnsMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.turnsMs) && r.turnsMs > 0 && r.turnsMs % step === 0 && landsBlow(r))) bad('turnsMs is whole sub-steps on a row that hits one monster');
     if (r.opens !== undefined && !(permille(r.opens, 1, 1000) && landsBlow(r))) bad('opens is a whole permille 1..1000 on a row that lands blows');
     if (r.selfStatus !== undefined && !(r.target === 'self' && Object.prototype.hasOwnProperty.call(STATUSES, r.selfStatus))) bad('selfStatus is a statuses.js id on a self row');
     if (r.allyStatus !== undefined && !(['ally', 'party'].includes(r.target) && Object.prototype.hasOwnProperty.call(STATUSES, r.allyStatus))) bad('allyStatus is a statuses.js id on an ally or a party row');

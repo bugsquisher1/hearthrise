@@ -54,6 +54,9 @@ export const PERSISTED = Object.freeze({
 /** KITING = chase off AND distance > 1; distance 1 with chase off holds (spec §3.2 #5, RO-09). */
 export const kites = (u) => !u.chase && u.dist > 1;
 
+/** Does hero `h`, no tank, stand in front now: a role that `leads` (hunt-roles.js), pulling for a party with no tank. */
+export const standsFront = (inst, h) => { const r = roleOf(h); return !!r && r.leads === true && inst.world.leader === h.id; };
+
 /** The pull leader: the first hero by role order, ties by id (spec §3.2 #3). Null with no hero that has a role. */
 export function pickLeader(units) {
   let best = null; let rank = Infinity;
@@ -72,7 +75,8 @@ export function pickLeader(units) {
 export function defaultSettings(role, partyRoles) {
   const d = ROLE_DEFAULTS[role];
   if (!d || !HUNT_ROLES[role]) throw new Error('roles: no defaults for role ' + role);
-  const noMelee = !partyRoles.some((r) => HUNT_ROLES[r] && HUNT_ROLES[r].melee);
+  /* (an off-tank in front is a front: its party stands and shoots) */
+  const noMelee = !partyRoles.some((r) => HUNT_ROLES[r] && (HUNT_ROLES[r].melee || HUNT_ROLES[r].leads));
   const dist = Math.min(HERO_DISTANCE.max, Math.max(HERO_DISTANCE.min, d.dist));
   return {
     dist,
@@ -628,7 +632,7 @@ export function positionHeroes(inst, sc) {
     /* (what it fights: its foes in the fight, sides.js; in a hunt the engaged monsters, one list for every hero) */
     const mons = engaged(inst, h);
     if (!fighting || !mons.length) { h.spot = null; continue; }
-    if (row.tank) tankPos(inst, h, mons);
+    if (row.tank || standsFront(inst, h)) tankPos(inst, h, mons);
     else if (row.melee) meleePos(inst, h, mons);
     else {
       rangedPos(inst, h, mons, marked);

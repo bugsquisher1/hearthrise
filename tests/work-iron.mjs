@@ -26,7 +26,7 @@
 //         (town review T109: the window ended above the bar and the order was cut in half); the jobs list shows nearly three rows (T117: one and a half)
 //   WK-9  IN PORTUGUESE AND POLISH the workstations' pictures are drawn and no value of the board is cut
 //   WK-12 at 1366x641, in town and in a hunt: three jobs (two in a hunt) and Start in view, the workstation reached by a scroll that shows its bar
-//   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another (review T134)
+//   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the last line one line (review T134)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Work under the new interface - the rack, one order by amount a press, benches ask first
 // ci-run: node tests/work-iron.mjs
@@ -224,6 +224,10 @@ async function checks(overrides, shots, opts) {
           return { whole, jobs: jobs.length, end: getComputedStyle(left).overflowY === 'auto' && last.bottom <= left.getBoundingClientRect().bottom + 1, start: s.height > 20 && s.top >= b.top - 1 && s.bottom <= b.bottom + 1 };
         }, W);
         await shot(page, 'work-iron-laptop' + (hunt ? '-hunt' : ''));
+        /* the job a trade opens on is in sight, however far down its list (Fable review 2026-12-23) */
+        const seen = async () => { await page.waitForTimeout(250); return page.evaluate((w) => { const e = document.querySelector(w + '.wk-job[aria-selected="true"]'), x = e && e.getBoundingClientRect(); return !!x && e.contains(document.elementFromPoint(x.left + 20, x.top + 6)) && e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); }, W); };
+        const far = await page.evaluate((w) => { document.querySelector(w + '.wk-left').scrollTop = 0; const all = [...document.querySelectorAll(w + '.wk-job')], e = all[all.length - 1], x = e.getBoundingClientRect(), hid = !e.contains(document.elementFromPoint(x.left + 20, x.bottom - 6)); e.click(); return hid; }, W);
+        if (!(await seen())) fails.push('WK-12 the picked job is out of sight' + at + (far ? '' : ' (it was in sight before)'));
         if (r.whole < Math.min(hunt ? 2 : 3, r.jobs) || !r.end || !r.start) fails.push('WK-12 Work' + at + ' reads ' + JSON.stringify(r));
       }
       await ctx.close();
@@ -406,6 +410,8 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, up } = await open({ viewport: NARROW[0], shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pl-PL@1')); }, mutateEnv: (e) => { account(e); e.name = 'Bartholomew Ashgrove'; } });
       if (!up || !(await openWork(page))) fails.push('WK-10 the Work window did not open'); else for (const size of NARROW) {
         await page.setViewportSize(size); await page.waitForTimeout(500);
+        const foot = await page.$eval(W + '.wk-foot', (e) => e.getBoundingClientRect().height);
+        if (foot > 50) fails.push('WK-10 the last line at ' + size.width + ' is ' + Math.round(foot) + ' px tall, not one line: it takes the job\'s room');
         for (const what of ['board', 'workstations']) {
           const bad = await page.evaluate(WORDS_AT, W);
           if (bad.length) fails.push('WK-10 the ' + what + ' at ' + size.width + ': ' + bad.slice(0, 4).join(' | '));
@@ -433,6 +439,7 @@ async function checks(overrides, shots, opts) {
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
     ['WK-12 the workstation is cut with no way down to it', 'src/styles/iron-work.css', 'min-height: 0; min-width: 0; overflow: hidden auto; }', 'min-height: 0; min-width: 0; overflow: hidden; }'],
+    ['WK-12 a picked job stays under the list\'s foot', 'src/shell/windows/work-iron/body.js', "b.scrollIntoView({ block: 'nearest' });", ''],
     ['WK-12 the jobs keep one row of a small laptop', 'src/styles/iron-work.css', '.wk-jobs { flex: none; overflow: visible; }', '.wk-jobs { flex: none; height: 52px; overflow: hidden; }'],
   ['WK-9 a laptop\'s board is squeezed as on half a screen', 'src/styles/iron-work.css', '((max-width: 640px) and', '((max-width: 660px) and'],
   ['WK-8 a laptop gets the half screen\'s board', 'src/styles/iron-work.css', '@container work (max-width: 910px)', '@container work (max-width: 960px)'],

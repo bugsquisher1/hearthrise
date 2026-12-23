@@ -147,7 +147,9 @@ async function pure(base) {
   is('RC-6 a death\'s loss is off the rate too', [netOf(1200, 0), netOf(1200, 300), netOf(1200, 2100)], [['1,200', '400 XP/h'], ['900', '300 XP/h'], ['−900', '−300 XP/h']]);
   /* H176: the leader fell, rejoined a few seconds before the end, and its short part took every hourly figure off a 30 minute hunt */
   const half = { ms: 1800000, xp: 1000, xpH: 2000, kills: 60, balance: 500, balanceH: 1000 }, brief = { ms: 20000, xp: 50, xpH: null, kills: 1, balance: 5, balanceH: null }, rates = (l) => D.figures(l, 0).figs.slice(1).map((f) => f[3]);
-  is('RC-6 a hero back for the last seconds takes no rate away (H176)', [rates([half, half, brief]), rates([brief, brief])], [['4,100 XP/h', '2,010 gp/h', '120 kills/h'], ['', '', '']]);
+  /* the figure over the party's XP is the party's, one hero's is not called that (Fable review 2026-12-23 A3) */
+  is('RC-6 the hourly XP says whose it is', [rates([half])[0], rates([half, half])[0]], ['2,000 XP/h', '4,000 Party XP/h']);
+  is('RC-6 a hero back for the last seconds takes no rate away (H176)', [rates([half, half, brief]), rates([brief, brief])], [['4,100 Party XP/h', '2,010 gp/h', '120 kills/h'], ['', '', '']]);
   const kills = (order) => D.highlightsOf({}, new Map(order.map((slot) => [slot, { first: [['rat_king'], ['sump_slime']][slot] }])), []).map((r) => r[1]);
   is('RC-6 Loot Kept is in one order from any hero', from(1), from(0));
   /* the ended hunt's card keeps every kind the hero found (12-23: a card held the best six, so Bones ×42 left Loot Kept as the hunt ended); the Top loot list of today's report still leads with six */

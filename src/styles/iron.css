@@ -78,6 +78,9 @@
 :root[data-ui="iron"] .hs-tally-sum { font-size: var(--t-small); color: var(--m-bone-1); }
 :root[data-ui="iron"] .hs-tally-open > b { font: 700 var(--t-lead)/1.2 var(--f-label); letter-spacing: .07em; color: var(--m-bronze-3); }
 :root[data-ui="iron"] .hs-tally-go { color: var(--m-bone-1); text-decoration-color: var(--m-bronze-2); }
+/* Tamsin's Tally: her words on her own paper, and Reward with its Change held at the foot while the board scrolls (Fable review 2026-12-23 A2) */
+:root[data-ui="iron"] .hw-tally .ht-voice { padding: 9px 14px; border: 0; background: url('../../assets/ui/iron/parchment-tile.png') 0 0 / calc(128 * var(--m-ap)) calc(128 * var(--m-ap)); image-rendering: pixelated; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--m-ink); }
+:root[data-ui="iron"] .hw-tally .ht-pick { position: sticky; bottom: 0; z-index: 2; margin: 8px 0 0; padding: 10px 2px; border-top: 0; background: var(--k-body); box-shadow: 0 -1px 0 var(--k-rule-dark); font-size: var(--t-small); color: var(--k-label); }
 
 /* ══ IRON · hunts-party — this sheet's new-interface rules (?ui=iron, src/render/ui-skin.js), every one scoped :root[data-ui="iron"]. ══ */
 /* its presses (Invite, Leave, Sort, Save...) are the foundation's iron press above; nothing to paint here. */

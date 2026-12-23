@@ -19,6 +19,8 @@
 import { floatShown, withFloat } from '../hunt-view/float-prefs.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord, setSwitchWord } from '../session/player-switch.js';
 import { devicePref, setDevicePref } from '../render/device-prefs.js';
+import { uiIron } from '../render/ui-skin.js';
+import { setStyle } from '../render/ui-style.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { pageLang, fold } from '../data/lang.js';
 import { keylessOn } from './key-words.js';
@@ -42,6 +44,7 @@ export function read(ctx, row) {
   if (b.store === 'hud') { const L = ctx.hud.layoutOf(b.id); return L ? L.visible : row.default; }
   if (b.store === 'device') return row.type === 'toggle' ? devicePref(b.id) === 'on' : devicePref(b.id);
   if (b.store === 'screen') return !!ctx.doc.fullscreenElement;
+  if (b.store === 'style') return uiIron(ctx.doc) ? 'iron' : 'off';
   if (b.store === 'residue') { const v = residueOf(ctx)[b.field]; return v === undefined ? row.default : v; }
   /* a player switch: the newest pick any open hero holds, else its default (another when the device asks for reduced motion) */
   if (b.store === 'switch' && row.type === 'slider') return switchValue(peersOf(ctx), b.sw);
@@ -75,6 +78,7 @@ export function write(ctx, row, value) {
   if (b.store === 'hud') return ctx.hud.setVisible(b.id, value);
   if (b.store === 'device') { setDevicePref(ctx.doc.defaultView, b.id, row.type === 'toggle' ? (value ? 'on' : 'off') : value); return true; }
   if (b.store === 'screen') return fullScreen(ctx.doc, value);
+  if (b.store === 'style') return setStyle(ctx.doc.defaultView, value);
   if (b.store === 'residue') return ctx.character.setResidue(b.field, value);
   if (b.store === 'switch' && row.type === 'slider') return setSwitchValue(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));
   if (b.store === 'switch' && row.type === 'choice') return setSwitchWord(peersOf(ctx), b.sw, value, serverNowOf(ctx.character));

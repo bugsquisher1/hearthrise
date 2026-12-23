@@ -425,11 +425,11 @@ async function checks(overrides, shots, opts) {
         if (names.length) fails.push('HU-16 with both rows open a hero\'s name is cut or broken: ' + names.join(', '));
         if (!(two.cap < 450 && low.cap > 450 && low.cap < 530 && one.cap > 530 && [one, low, two].every((x) => x.warned && x.costs))) fails.push('HU-16 CONTROL: ' + JSON.stringify([one, low, two]));
         for (const [n, x] of [['one row', one], ['one row on a screen 720 px high', low], ['both rows', two]]) if (!x.bar || !x.ends) fails.push('HU-16 on a ground far above the party, ' + n + ' of the action bar open, the Depth bar ' + (x.bar ? 'keeps its numbers' : 'is') + ' out of view');
-        /* the browser of a test draws no scrollbar: a thin one's 10 px are taken off the list */
+        /* the browser of a test draws no scrollbar (HR_SCROLLBARS=1 does): a thin one's 10 px are taken off the list */
         for (const { region } of HUNT_CHART) {
           await page.click(W + '.hmap-tab[data-region="' + region + '"]');
           await page.waitForTimeout(250);
-          const cut = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list'); l.style.paddingRight = parseFloat(getComputedStyle(l).paddingRight) + 10 + 'px'; const out = [...l.querySelectorAll('.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent); l.style.paddingRight = ''; return out; }, W);
+          const cut = await page.evaluate((w) => { const l = document.querySelector(w + '.hw-hunt-list'); l.style.paddingRight = parseFloat(getComputedStyle(l).paddingRight) + Math.max(0, 10 - (l.offsetWidth - l.clientWidth)) + 'px'; const out = [...l.querySelectorAll('.hw-hunt-name')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent); l.style.paddingRight = ''; return out; }, W);
           if (cut.length) fails.push('HU-16 a name in the list is cut beside its scrollbar: ' + cut.join(', '));
         }
       }

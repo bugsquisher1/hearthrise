@@ -22,11 +22,12 @@
 //   TI-7  the switch off, and any phone: today's window, with neither the new stylesheet nor the new code asked for
 //   TI-8  a talent recommended for the build names the next one on the suggested path, and no weapon in hand still opens a map;
 //         a new hero with points opens on a talent they can learn
+//   TI-9  a hovered line's card stands on the side of the window it is nearer (Fable review 2026-12-23 B2: a line at the right had its card at the screen's far left)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Talents under the new interface - the server's numbers, one ask a press, today's window with the switch off
 // ci-run: node tests/talents-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/talents.js src/shell/windows/talents/iron.js src/shell/windows/talents/iron-facts.js src/shell/windows/talents/iron-map.js src/shell/windows/talents/iron-panels.js src/shell/windows/talents/iron-side.js src/render/talent-lines.js src/styles/iron-talents.css
+// mutant-anchors: src/shell/windows/item-tip.js src/shell/windows/talents.js src/shell/windows/talents/iron.js src/shell/windows/talents/iron-facts.js src/shell/windows/talents/iron-map.js src/shell/windows/talents/iron-panels.js src/shell/windows/talents/iron-side.js src/render/talent-lines.js src/styles/iron-talents.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -145,6 +146,22 @@ async function checks(overrides, shots, opts) {
         await press(page, act('itl-side') + '[data-side="bonuses"]');
         const sum = await said(page, '.itl-side');
         if (!/Damage \+\d/.test(sum) || /Rank Bonus/i.test(sum)) fails.push('TI-2 Active Bonuses says ' + sum.slice(0, 300));
+      }
+      await ctx.close();
+    }
+    if (runs('TI-9')) {
+      const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, MID) });
+      if (!up || !(await opened(page))) fails.push('TI-9 CONTROL: the window did not open');
+      else {
+        const ends = await page.evaluate((w) => { const e = [...document.querySelectorAll(w + '[data-ic-tip]')].map((n, i) => [i, n.getBoundingClientRect()]).filter(([, r]) => r.width && r.height && r.top > 150 && r.bottom < 850).sort((a, b) => a[1].left - b[1].left); return e.length > 1 ? [e[0][0], e[e.length - 1][0]] : []; }, W);
+        if (ends.length < 2) fails.push('TI-9 CONTROL: no two lines with a card');
+        for (const [k, side] of [[ends[0], 'left'], [ends[1], 'right']]) if (k !== undefined) {
+          const el = (await page.$$(W + '[data-ic-tip]'))[k];
+          await el.hover(); await page.waitForTimeout(350);
+          const at = await page.evaluate((w) => { const t = document.querySelector('.hw-tip.is-on'), b = document.querySelector(w.trim()).getBoundingClientRect(), r = t && t.getBoundingClientRect(); return !r ? 'nowhere' : r.right <= b.left ? 'left' : r.left >= b.right ? 'right' : 'over it'; }, W);
+          if (at !== side) fails.push('TI-9 the ' + side + ' line has its card ' + at);
+          await page.mouse.move(960, 5); await page.waitForTimeout(200);
+        }
       }
       await ctx.close();
     }
@@ -282,6 +299,7 @@ async function checks(overrides, shots, opts) {
 
 const DIR = 'src/shell/windows/talents/';
 const MUTANTS = [
+  ['TI-9 a card stands across the window from its line', 'src/shell/windows/item-tip.js', 'fitsLeft && !nearRight ?', 'fitsLeft ?'],
   ['TI-1 a small laptop opens on the row over the picked talent', DIR + 'iron.js', 'box && box.height ?', 'false ?'],
   ['TI-0 a talent loses its sentence', 'src/render/talent-lines.js', 'export function talentLines(', 'export function talentLines() { return { gain: [], cost: [] }; }\nfunction unread('],
   ['TI-0 a choice has no name', DIR + 'iron-facts.js', "    case 'gash.x2': return t('roads.branch_gash_x2');\n", ''],

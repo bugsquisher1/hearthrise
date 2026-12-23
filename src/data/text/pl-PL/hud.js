@@ -188,6 +188,7 @@ export const HUD = {
   ir_remove_ask: 'Usunąć?',
   ir_disband: 'Rozwiąż drużynę',
   ir_disband_ask: 'Rozwiązać drużynę?',
+  ir_party_settings: 'Ustawienia drużyny',
   ir_leave_party: 'Opuść drużynę',
   ir_leave_party_ask: 'Opuścić drużynę?',
   ground_loot: 'Łupy',

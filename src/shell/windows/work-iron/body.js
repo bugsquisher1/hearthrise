@@ -163,6 +163,14 @@ function pickOf(st, view, shown) {
   return open ? open.id : null;
 }
 
+/* A new pick is in sight: the first open job of a long list stood under its foot (Fable review 2026-12-23: 3 of 9 jobs at 1366x768). `at`: the trade and the pick. */
+function inSight(list, at) {
+  const b = list.querySelector('[aria-selected="true"]');
+  if (!b || !list.clientHeight || list.getAttribute('data-at') === at) return;
+  list.setAttribute('data-at', at);
+  b.scrollIntoView({ block: 'nearest' });
+}
+
 /* THE TRADE'S LEVEL: its XP as the server holds it, what the order on the board adds (lit on the bar), and the next job it opens: at a Level,
    or behind a hunting ground's record (the quotes' own reason: Artificing opens by hunting, not by Level) */
 function patchProg(root, ctx, st, trade, gain) {
@@ -247,6 +255,7 @@ export function patchIron(root, ctx, st0) {
     attr(b, 'aria-selected', String(r.id === pick));
   } });
   prop(root.querySelector('.wk-jobs'), 'hidden', !shown.length);
+  inSight(root.querySelector('.wk-jobs'), trade + '|' + pick);
   /* THE BOARD: the picked job as a conversion and its order (./order.js) */
   const r = shown.find((x) => x.id === pick) || null, running = !!job && !!r && job.recipe === r.id;
   patchBoard(root.querySelector('.wk-board'), ctx, st, view, r, { job, trade, block: startJobBlock(cs), goods: r ? goodsName(r.face, r.name) : '', what: r ? whatOf(r.face) : '' });

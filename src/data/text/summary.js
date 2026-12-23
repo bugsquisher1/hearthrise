@@ -255,6 +255,7 @@ export const SUMMARY_TEXT = Object.freeze({
   ir_fig_gold: 'Net Profit',
   ir_xp: '{amount} XP',
   ir_xp_h: '{amount} XP/h',
+  rp_party_xp_h: '{amount} Party XP/h',
   ir_coins: 'Gold Collected +{gold}',
   ir_supplies: 'Supplies −{gold}',
   ir_level_up: 'Level Up',

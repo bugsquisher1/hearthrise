@@ -136,7 +136,8 @@ const factRow = (host, doc, list) => rows(host, list.filter(Boolean).map(([label
   patch: (el, f) => { text(el.firstElementChild, f.label); const b = el.lastElementChild; text(b, f.value); cls(b, 'is-loss', f.tone === 'loss'); cls(b, 'is-gold', f.tone === 'gold'); attr(el, 'title', f.title || null); } });
 
 /* the four figures: [key, label, value, line under it, hover]. They always tell the whole hunt: every own hero's card in it, summed, whichever hero is
-   on screen and whoever fell on the way (review 2026-12-23 H16: the same labels were the party's in one report and one hero's in the next). `list`: a running hunt's own sums (./report-live.js),
+   on screen and whoever fell on the way (review 2026-12-23 H16: the same labels were the party's in one report and one hero's in the next); the hourly XP says so,
+   for every other place gives one hero's (Fable review 2026-12-23 A3: 830,664 XP/h over a Personal Best of 207,666). `list`: a running hunt's own sums (./report-live.js),
    else the cards; the Levels gained are always the cards'. */
 export function figures(cards, lost, list = cards) {
   const ms = Math.max(...list.map((c) => (fin(c.ms) ? c.ms : 0))), kills = Math.max(...list.map((c) => c.kills || 0));
@@ -150,7 +151,7 @@ export function figures(cards, lost, list = cards) {
   const coins = sum((c) => (goldKeptOf(c) || { coins: null }).coins), spent = sum((c) => (goldKeptOf(c) || { spent: null }).spent), loot = sum((c) => c.lootValue);
   return { coins, spent, loot, net, figs: [
     ms > 0 ? ['ms', t('panes.for_how_long'), lengthWords(ms), ups > 0 ? t(many ? 'summary.rp_party_levels' : 'summary.rp_levels', { count: ups }) : ''] : null,
-    xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t('summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
+    xp !== null ? ['xp', t(lost > 0 ? 'early.wb_net_xp' : 'summary.ir_fig_xp'), whole(xp - lost), xpH ? t(many ? 'summary.rp_party_xp_h' : 'summary.ir_xp_h', { amount: whole(xpH) }) : ''] : null,
     net !== null ? ['net', t('summary.ir_fig_gold'), gold(net), fin(netH) ? t('summary.rp_gold_h', { gold: gold(netH) }) : ''] : null,
     /* a party's kills are every hero's: the count of the one there longest, never the sum */
     kills > 0 ? ['kills', t('summary.fig_kills'), whole(kills), rated && ms > 0 ? t('summary.rp_kills_h', { amount: whole(Math.round(kills * 3600000 / ms)) }) : ''] : null,

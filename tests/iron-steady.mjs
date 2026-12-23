@@ -25,13 +25,15 @@
 //         beside Save, and the X and every Escape answer (Save takes the focus) and keep it; Save sends the bar once (hunting review 2026-12-23 H24, H43, H63)
 //   IY-7  a choice Equip Upgrades leaves to the player opens on its pieces: the Tasks list names it, its press opens the Inventory with that slot's list up, and
 //         in the Inventory the button is Choose Upgrade, lit, and opens the same list, each slot's from its top (it was off, its reason in a tooltip; hunting review 2026-12-23 H39)
+//   IY-10 a hero's name over the medallion is whole or not there: hidden while a window lies on it, back when that closes; each kind of Supplies names its switches,
+//         Automation; Tamsin's Tally keeps Reward and its Change at the window's foot while the board scrolls (Fable review 2026-12-23 A2, B3, B5)
 //   IY-8  Supplies comes out on top of what is open: over Chat in town, and in the place of a window it would lie through, which is back when it closes
 //         (2026-12-23: its Add Supply stood under Chat, and it opened behind Hunts)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
-// mutant-anchors: src/styles/iron.css src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js
+// mutant-anchors: src/styles/iron.css src/shell/shell.js src/shell/context-menu.js src/shell/bar-draft.js src/shell/start-open.js src/shell/windows/configure-action.js src/styles/hunt.css src/styles/report.css src/shell/windows/report-cache.js src/shell/windows/report-stage.js src/shell/windows/inventory/iron.js src/shell/windows/inventory/grid.js src/styles/iron-inventory.css src/shell/windows/inventory/item-facts.js src/shell/windows/inventory/item-place.js src/shell/widgets/iron-draft.js src/shell/widgets/iron-layers.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-bar.js src/styles/iron-hud.css src/shell/company-chores.js src/shell/widgets/upgrade-line.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/state.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pushEnvelope, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { tradeJobsFixture, UID } from './_client-harness.mjs';
@@ -103,6 +105,9 @@ const MENU = () => {
 const ITEM = (b) => { const e = document.querySelector(b + '.iv-item'), r = e && e.getBoundingClientRect(); return r && r.width ? { over: e.classList.contains('is-over'), box: [r.left, r.top, r.right, r.bottom].map(Math.round).join() } : null; };
 
 const TALLY = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [], day_ends_at: '2030-01-01T00:00:00Z' };
+const job = (task, hunt, monster, target, gold, band_min, item) => ({ task, hunt, monster, target, gold, party: false, band_min, held: false, pick: { pick: 'piece', item, qty: 1 } });
+const BOARD = [job('cellar_giant_rats', 'mill_cellar', 'rat', 120, 100, 1, 'apprentice_body'), job('thicket_gray_wolves', 'meadowbrook_thicket', 'gray_wolf', 200, 480, 5, 'apprentice_body'), job('cellar_slimes', 'mill_cellar', 'slime', 30, 90, 1, 'apprentice_body'),
+  job('ford_fordsunk', 'hasks_ford', 'fordsunk', 30, 5400, 40, 'apprentice_body'), job('warrens_diggers', 'coppercap_warrens', 'goblin_digger', 30, 5300, 32, 'apprentice_body'), job('glade_poachers', 'mosslight_glade', 'glade_poacher', 60, 920, 16, 'apprentice_body')];
 /* a Practice Bow worn and four better bows in the bag, one with a Trait of its own: no clear best, so the pick is the player's */
 const BOWS = ['ferrymans_bow', 'maple_bow_fine', 'maple_bow_heavy', 'maple_bow_true'];
 const bows = (e) => {
@@ -427,6 +432,46 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IY-9 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
+    if (runs('IY-10')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); delete e.trade_jobs; below(e); e.tally = Object.assign({}, TALLY, { order: BOARD.map((r) => r.item) }); } });
+      s.answer = { hr_tally_view: () => ({ ok: true, hunting: false, tally: TALLY, board: BOARD }) };
+      const names = () => page.evaluate(() => [...document.querySelectorAll('.hi-medal > :is(.hi-name, .hi-xp)')].map((e) => {
+        const r = e.getBoundingClientRect(), wins = [...document.querySelectorAll('.hs-win:not(.is-leaving)')].map((w) => w.getBoundingClientRect()).filter((w) => w.width);
+        return { on: getComputedStyle(e).visibility === 'visible', met: wins.some((w) => w.left < r.right && r.left < w.right && w.top < r.bottom && r.top < w.bottom) };
+      }));
+      let met = 0;
+      if (!up) fails.push('IY-10 CONTROL: the town did not open ' + errors.slice(0, 2).join(' | '));
+      else {
+        for (const [key, id] of [['c', 'character'], ['b', 'inventory'], ['h', 'hunts']]) {
+          await openWin(page, key, id); await page.waitForTimeout(500);
+          const seen = await names();
+          met += seen.filter((x) => x.met).length;
+          if (seen.length !== 2 || seen.some((x) => x.on === x.met)) fails.push('IY-10 with ' + id + ' open the name and XP over the medallion are ' + JSON.stringify(seen));
+          await page.keyboard.press(key); await page.waitForTimeout(500);
+          if ((await names()).some((x) => !x.on)) fails.push('IY-10 with ' + id + ' closed the name does not come back');
+        }
+        if (!met) fails.push('IY-10 CONTROL: no window reached the hero\'s name');
+        await go(page, '.hi-sup[data-kind="food"]'); await page.waitForTimeout(300);
+        const heads = await page.evaluate(() => [...document.querySelectorAll('.hi-supwin.is-open .hi-rules .ik-sec')].map((h) => [h.nextElementSibling && h.nextElementSibling.tagName, h.querySelector('small') ? h.querySelector('small').textContent : '']));
+        if (!heads.some((h) => h[0] === 'OL') || heads.some(([list, says]) => (list === 'OL') !== (says === 'Automation'))) fails.push('IY-10 the kinds of Supplies head their switches ' + JSON.stringify(heads));
+        await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+        await openWin(page, 'q', 'tally'); await page.waitForTimeout(600);
+        for (const end of [0, 9999]) {
+          const f = await page.evaluate((y) => {
+            const w = document.querySelector('[data-hs-win="tally"]'), b = w && w.querySelector('.hs-win-body'), p = w && w.querySelector('.ht-pick'); if (!p) return null;
+            b.scrollTop = y;
+            const q = p.getBoundingClientRect(), v = b.getBoundingClientRect(), hit = document.elementFromPoint(q.left + 20, q.top + q.height / 2);
+            return { runs: b.scrollHeight > b.clientHeight + 40, inside: q.top >= v.top && q.bottom <= v.bottom + 1, gap: Math.round(v.bottom - q.bottom), top: p.contains(hit) };
+          }, end);
+          if (!f || !f.runs) fails.push('IY-10 CONTROL: the Tally\'s board does not scroll: ' + JSON.stringify(f));
+          else if (!f.inside || !f.top || f.gap > (end ? 60 : 24))   /* the Details line stands under it at the end */
+            fails.push('IY-10 Reward is not at the Tally\'s foot ' + (end ? 'scrolled down' : 'at the top') + ': ' + JSON.stringify(f));
+        }
+      }
+      await shot(page, 'steady-tally-foot');
+      if (errors.length) fails.push('IY-10 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('IY-8')) for (const id of ['chat', 'character']) {   // Chat in town; a window in a hunt (in town it has the bar's place)
       const { ctx, page, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { if (id === 'chat') town(e); below(e); } });
       const see = () => page.evaluate((other) => {
@@ -494,6 +539,9 @@ const MUTANTS = [
   ['IY-9 Add Supply stands under the rules, not in their place', 'src/styles/iron-hud.css', ', :root[data-ui="iron"] .hi-supwin:has(.hi-add.is-open) .hi-rules { display: none; }', ' { display: none; }'],
   ['IY-9 a change not saved is not said', 'src/shell/widgets/iron-supplies.js', 'const changed = isChanged(ctx.character);', 'const changed = false;'],
   ['IY-9 the X drops the change', 'src/shell/widgets/iron-draft.js', 'mayClose = (cs) => !isChanged(cs);', 'mayClose = () => true;'],
+  ['IY-10 half a name stands out under a window', 'src/shell/shell.js', 'if (iron) nameUnder(', 'if (false) nameUnder('],
+  ['IY-10 a row of switches with no name', 'src/shell/widgets/iron-supplies.js', "rules ? '<div class=\"ik-sec has-switch\">'", "false ? '<div class=\"ik-sec has-switch\">'"],
+  ['IY-10 the reward scrolls away with the board', 'src/styles/iron.css', '.hw-tally .ht-pick { position: sticky;', '.hw-tally .ht-pick { position: static;'],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],

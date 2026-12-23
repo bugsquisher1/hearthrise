@@ -23,7 +23,7 @@ import { gearLocked, wearBlock } from '../gear-gate.js';
 import { needOf, shortOf } from '../item-lore.js';
 import { assignToBar } from '../bar-assign.js';
 import { itemIconHtml, itemName } from './bits.js';
-import { KIND_NAME, needRow, patchBody, ruleHtml } from './iron-supplies.js';
+import { KIND_NAME, needRow, patchBody, ruleHtml, ruleSec } from './iron-supplies.js';
 
 const strOf = (it) => Number(it.rangeStrB || it.strB) || 0;
 
@@ -71,7 +71,7 @@ export function patchEquip(pane, ctx, n, msg) {
   const list = carriedFor(n.role, n.bag, worn, skillsOf(cs)), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
   const uses = !!worn && !!p.next && p.next.id === worn;
   const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + line(worn, qty(worn), !fitsSlot(n.role, worn) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', '') + '</ol>' : none(t('ironhud.none')))
-    + (p.rules.length ? IK.sec(t('ironhud.ammo_rules')) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
+    + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
     + IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq">' + list.map((r) => line(r.id, r.n, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.short ? '<small class="hi-eq-need">' + esc(needOf(r.id, skillsOf(cs), null).brief) + '</small>' : press(r.id))).join('') + '</ol>'
       : none(t(shoots || (HUNT_ROLES[n.role] && HUNT_ROLES[n.role].melee) ? 'ironhud.no_equipment' : 'ironhud.no_ammo_weapon')))
     + (hunting && !shoots && list.length ? none(esc(wearBlock(cs, list[0].id, 'ammo'))) : '');

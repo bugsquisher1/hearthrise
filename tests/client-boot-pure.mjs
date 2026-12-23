@@ -345,7 +345,7 @@ const MUTANTS = [
   ['a read with no word on the press opens empty slots (B-9a)', 'src/app/slot-offer.js', 'heroes.every((r) => r.recruits === null)', 'heroes.every((r) => !r.recruits)'],
   ['a company no press fills has no slot to make one in (B-9a)', 'src/app/slot-offer.js', '.slice(0, Math.max(0, party - held.length))', '.slice(0, 0)'],
   ['the line names the press only for one hero (B-9a)', 'src/app/slot-offer.js', "  if (offer && most > 1)", "  if (offer && held.length === 1 && most > 1)"],
-  ['the roster row drops the server\'s word on the press (B-9a)', 'src/session/roster-read.js', "recruits: 'recruits' in body ? recruitsOf(read) : undefined };", 'recruits: undefined };'],
+  ['the roster row drops the server\'s word on the press (B-9a)', 'src/session/roster-read.js', "recruits: 'recruits' in body ? recruitsOf(read) : undefined }", 'recruits: undefined }'],
   /* an answer that did not come is not "no hero" (B-9u, QA pass 13) */
   ['a failed load reads as no hero (B-9u)', 'src/session/roster-read.js', 'heroOf(null), had, { unknown: true });', 'heroOf(null));'],
   ['a rate limited read reads as no hero (B-9u)', 'src/session/roster-read.js', "  return !!b && (b.ok === true || b.error === 'no_character' || b.error === 'needs_name');", '  return !!b;'],

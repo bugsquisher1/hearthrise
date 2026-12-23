@@ -7,6 +7,7 @@ import { HEARTH } from './hearth.js';
 import { CARRY } from './carry.js';
 import { ROSTER } from './roster.js';
 import { EARLY } from './early.js';
+import { ENTRY } from './entry.js';
 import { CHARACTER } from './character.js';
 import { SINKS } from './sinks.js';
 import { TALENTS } from './talents.js';
@@ -115,6 +116,7 @@ const SURFACES = {
   tasks: TASKS,
   roster: ROSTER,
   early: EARLY,
+  entry: ENTRY,
   character: CHARACTER,
   sinks: SINKS,
   talents: TALENTS,

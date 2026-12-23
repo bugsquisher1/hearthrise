@@ -7,10 +7,11 @@
 //   node tests/town-iron.mjs --mutate        every planted defect must turn its rule RED
 //   ... --shots DIR                          the windows at each size, for the visual gate
 //
-//   TI-1  at 1366×768 and 1920×1080: each place is drawn, its signs lie inside it and over no other, and the counter's foot stands in view over no action bar
+//   TI-1  at 1366×768 and 1920×1080: each place is drawn, its signs lie inside it and over no other, the counter's foot stands in view, and the window is a whole one at
+//         either size (over the action bar on a 768 px screen)
 //   TI-2  the Farm: picking a plot sends nothing; Tend sends ONE tend, of the crop picked, at the quoted gold; better soil asks first, Cancel sends nothing
 //   TI-3  the House: a deed asks first with its price and materials; Cancel sends nothing, the yes sends ONE purchase of it; short of materials it can't be pressed
-//   TI-4  Havora: a flame and a round ask before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
+//   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
@@ -73,7 +74,7 @@ const foot = (page, id) => page.$eval(w(id) + '.ti-foot', (e) => e.innerText.rep
 
 /* the place and its counter as a player sees them: is there a picture, are its signs inside it and clear of each other, is the foot in view */
 const LOOK = (q) => {
-  const root = document.querySelector(q + '.ti'), scene = root.querySelector('.ti-scene'), s = scene.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect(), bar = document.querySelector('.hb-bar');
+  const root = document.querySelector(q + '.ti'), scene = root.querySelector('.ti-scene'), s = scene.getBoundingClientRect(), win = root.closest('.hs-win').getBoundingClientRect();
   const c = scene.querySelector('canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set();
   for (let i = 0; i < px.length; i += 4 * 97) if (px[i + 3]) seen.add(px[i] << 16 | px[i + 1] << 8 | px[i + 2]);
   const signs = Array.from(scene.querySelectorAll('.ti-board, .ti-sign, .ti-firesign, .ti-roundsign')).filter((e) => e.getClientRects().length).map((e) => ({ is: e.innerText.replace(/\s+/g, ' ').slice(0, 24), b: e.getBoundingClientRect() }));
@@ -82,7 +83,7 @@ const LOOK = (q) => {
   const f = root.querySelector('.ti-foot').getBoundingClientRect(), counter = root.querySelector('.ti-counter').getBoundingClientRect(), pan = root.querySelector('.ti-pan').getBoundingClientRect();
   /* a sign's words are never cut to its box (copy-tonight QA #8: "Cottage" and "Storage" on the House's boards) */
   const cut = Array.from(scene.querySelectorAll('.ti-board > b')).filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
-  return { colors: seen.size, signs: signs.length, out, over, cut, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), bar: !!bar && win.bottom > bar.getBoundingClientRect().top + 1 };
+  return { colors: seen.size, signs: signs.length, out, over, cut, foot: f.height > 20 && f.bottom <= win.bottom + 1, wide: root.querySelector('.ti-pan').scrollWidth <= root.querySelector('.ti-pan').clientWidth + 1 && counter.right <= win.right + 1, pan: Math.round(pan.height), tall: Math.round(win.height) };
 };
 
 async function looks(open, shot, fails) {
@@ -97,7 +98,7 @@ async function looks(open, shot, fails) {
         await page.waitForTimeout(900);
         const r = await page.evaluate(LOOK, w(id)), name = id + (tab ? '-' + tab : '');
         await shot(page, 'town-iron-' + name + '-' + viewport.width);
-        if (r.colors < 40 || r.out.length || r.over.length || r.cut.length || !r.foot || !r.wide || r.pan < 120 || r.bar || (id !== 'havora' && r.signs < 5)) fails.push('TI-1 ' + name + at + ' reads ' + JSON.stringify(r));
+        if (r.colors < 40 || r.out.length || r.over.length || r.cut.length || !r.foot || !r.wide || r.pan < 120 || r.tall < 640 || (id !== 'havora' && r.signs < 5)) fails.push('TI-1 ' + name + at + ' reads ' + JSON.stringify(r));
       }
       await page.keyboard.press(KEY[id]);
       await page.waitForTimeout(200);
@@ -188,6 +189,12 @@ async function havoraRules(open, fails, runs) {
       await act(page, 'havora', a);
       const q = await foot(page, 'havora');
       if (got.length !== n || !q.includes(price.toLocaleString('en-US') + ' gp?')) { fails.push('TI-4 the first press on ' + a + ' asked ' + JSON.stringify(q) + ' and sent ' + (got.length - n)); continue; }
+      const yes = await page.$$eval(w('havora') + '.ti-ask button', (l) => l.map((e) => e.textContent.trim()).join());
+      if (yes !== (a === 'round' ? 'Cancel,Buy a Round' : 'Cancel,Kindle')) fails.push('TI-4 the question on ' + a + ' offers ' + yes);
+      await page.waitForTimeout(500);
+      await act(page, 'havora', 'pay-no');
+      if (got.length !== n || await page.$(w('havora') + '.ti-ask')) fails.push('TI-4 Cancel on ' + a + ' sent ' + JSON.stringify(got.slice(n)) + ' or kept the question');
+      await act(page, 'havora', a);
       await page.waitForTimeout(500);
       await act(page, 'havora', a);
       await page.waitForTimeout(500);
@@ -260,10 +267,12 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
   ['TI-4 a round is bought on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price))", 'if (false)'],
+  ['TI-4 the question turns the same button into the yes', 'src/shell/windows/havora-iron.js', 'if (!off && askStands(sc, what + price))', 'if (false)'],
   ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],
   ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
   ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],

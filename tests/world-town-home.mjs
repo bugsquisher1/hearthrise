@@ -338,6 +338,11 @@ function check(M) {
     ok('H', opens('house', 'kitchen') === 'house' && opens('room', 'kitchen') === 'house', 'a home room\'s signpost and piece open the House screen, got ' + opens('house', 'kitchen') + ' / ' + opens('room', 'kitchen'));
     ok('H', opens('house', 'garden') === 'farm' && opens('room', 'garden') === 'farm', 'the Garden\'s signpost and pieces open the Farm, got ' + opens('house', 'garden') + ' / ' + opens('room', 'garden'));
     ok('H', M.pane.tapWindowOf('house', {}, seen) === null && M.pane.tapWindowOf('keeper', { window: 'settings' }, seen) === null, 'a tap naming no room, or a window no station names, opens nothing');
+    /* THE FIRE (town review 2026-12-23): under the new interface a press on it opens the Great Hearth's own window while the server sends it; the
+       chest on its ledge, today's interface and a hero without that window keep the Tower */
+    const lit = { read: (k) => (k === 'flame' || k === 'tower' ? {} : null) }, dark = { read: (k) => (k === 'tower' ? {} : null) }, fire = M.stations.TAP_OPENS.great_hearth;
+    const fires = [M.pane.tapWindowOf('keeper', fire, lit, true), M.pane.tapWindowOf('keeper', { window: 'tower', tab: 'chest' }, lit, true), M.pane.tapWindowOf('keeper', fire, dark, true), M.pane.tapWindowOf('keeper', fire, lit)];
+    ok('H', fires.join() === 'hearth,tower,tower,tower', 'the fire, its chest, the fire with no Remains to burn, and the fire in today\'s interface open ' + fires.join());
     const walk = M.steer.tapAction(town, { tile: [11, 9], hits: [{ id: 'hero', tx: 11, ty: 9, ref: null }] }, o);
     ok('H', walk.kind === 'walk' && walk.to.join() === '11,9', 'open ground is a walk');
     const exit = M.steer.tapAction(cottage, { tile: [22, 12], hits: [] }, o);
@@ -598,6 +603,7 @@ function plantIn(dir, rel, edits) {
 
 /* [family that must go red, the defect, file, [[anchor, replacement], …]] */
 const MUTANTS = [
+  ['H', 'the fire opens the Tower under the new interface', 'src/app/world-pane.js', [["if (iron && kind === 'keeper'", "if (false && kind === 'keeper'"]]],
   ['F', 'an unnamed room\'s sign reads its raw id (QA pass 8)', 'src/world/home-scene.js', [['names[id] || roomWord(id)', 'names[id] || id']]],
   ['F', 'the deed\'s sign stands on the lamp (QA pass 11)', 'src/data/world/maps/home_cottage.js', [["{ id: 'lamppost', x: 14, y: 10 }", "{ id: 'lamppost', x: 14, y: 9 }"]]],
   ['F', 'a held room keeps its signpost (QA pass 9 shot 73)', 'src/world/home-scene.js', [['if (HELD_HOME_ROOMS.includes(room)) continue;', 'void HELD_HOME_ROOMS;']]],

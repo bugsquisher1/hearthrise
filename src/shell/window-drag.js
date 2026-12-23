@@ -24,8 +24,8 @@ export function pressWindow(e, { wm, shell, host, phoneMq, sizes, keepPlace }) {
   const kept = wm.keepsPlace(id), head = e.target.closest('[data-hs-drag]') || (kept && grabs(e));
   if (!head || e.button !== 0 || phoneMq.matches) return;
   const b = shell.getBoundingClientRect(), r = win.getBoundingClientRect();
-  /* A modal (Configure action) is held wholly inside the World, so the manager takes its measured height. */
-  const h = wm.row(id).modal ? r.height : undefined;
+  /* A modal (Configure action, the Hunt Report under ?ui=iron) is held wholly inside the World, so the manager takes its measured height. */
+  const h = win.classList.contains('is-modal') ? r.height : undefined;
   const ox = e.clientX - r.left, oy = e.clientY - r.top;
   /* A press that wanders under DRAG_SLOP_PX is a click, not a drag: it never floats the window. */
   let dragging = false;

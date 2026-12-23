@@ -234,7 +234,8 @@ export function saleWords(id) {
   const it = ITEMS[id] || DRINK_ITEMS[id];
   if (!it) return '';
   if (!(Number(it.v) > 0) || it.bop) return t('item.own_use');
-  return isStartKit(id) ? t('item.kit_unlisted') : '';
+  /* the kit's own food has no bid at the Shop either (vendorPriceOf), so it never says the Shop takes it */
+  return isStartKit(id) ? t(it.heals > 0 ? 'item.own_use' : 'item.kit_unlisted') : '';
 }
 
 /* THE PIECE ON THIS GROUND (lane/a-honest-lines 2026-11-16, re-landed by lane/a-honesty-rescue): a unique can read worse than the ladder's

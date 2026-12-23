@@ -80,7 +80,7 @@ function roadHtml(ctx, sc, v, book, p, i, n, next) {
   const m = p.move, nm = ABILITIES[m].n, rank = rankOf(v.nodes, m), first = m + '.r1', stop = RANKS.concat('open').find((k) => k === 'open' || !own(v.nodes, m + '.' + k)), last = i === n - 1;
   const sel = sc.sel || '', onRank = sel.startsWith(m + '.') && ['rank', 'open'].includes(NODE_INDEX[sel].kind);
   let html = press(ctx, sc, v, first, { kind: 'ability', at: [p.x, PLACE.road, PLACE.ability], icon: abilityIcon(m), goes: m + '.' + stop, eq: true, on: onRank, lock: !rank && !inReach(v, first), next: next.has(first), name: nm, tip: book.add('m|' + m, abilityCard(v, m))['data-ic-tip'] });
-  html += i === 0 ? label('is-road is-left', 4, PLACE.road - 20, PLACE.hearth - 54, nm, rankWords(v, m)) : label('is-road is-under', p.x - 66, PLACE.road + 42, 132, nm, rankWords(v, m));
+  html += i === 0 ? label('is-road is-left', 2, PLACE.road - 20, PLACE.hearth - 50, nm, rankWords(v, m)) : label('is-road is-under', p.x - 66, PLACE.road + 42, 132, nm, rankWords(v, m));
   for (const k of [...RANKS, 'open']) {
     const id = m + '.' + k, held = v.nodes[id];
     const rows = (k === 'open' ? [[t('roads.points_invested'), whole(held || 0)]] : []).concat([[t('roads.leads_to'), leadsTo(v, m, k)]], needRows(v, id));
@@ -113,9 +113,11 @@ function vowsHtml(ctx, sc, v, book) {
 
 function lowHtml(ctx, sc, v, book) {
   const list = sharedOf(v, sc.view), xs = STOPS_AT[list.length], room = xs.length > 1 ? xs[1] - xs[0] : 150, held = borrowedCount(v.nodes), of = TALENT_RULES.maxBorrowed, x = xs[xs.length - 1];
+  /* three abilities leave a locked one no room for what it needs beside its name: the lock says it and its card names the points */
+  const locked = (m) => !rankOf(v.nodes, m) && !inReach(v, m + '.r1'), short = (m) => list.length > 2 && locked(m);
   return list.map((m, i) => '<button type="button" class="ik-sock v0 itl-n is-shared is-' + toneOf(v, m + '.r1') + (rankOf(v.nodes, m) ? ' is-eq' : '') + '"' + at(xs[i], PLACE.low, PLACE.choice) + ' data-hs-act="itl-view" data-country="' + countryOf(m) + '" data-ic-tip="'
-      + book.add('m|' + m, { ...abilityCard(v, m), sub: t('roads.country_talents', { country: countryName(countryOf(m)) }) })['data-ic-tip'] + '" aria-label="' + esc(ABILITIES[m].n) + '">' + img(abilityIcon(m), 'itl-art') + '</button>'
-      + label('is-road is-low', xs[i] + 27, PLACE.low - 40, room - 50, ABILITIES[m].n, rankWords(v, m))).join('')
+      + book.add('m|' + m, { ...abilityCard(v, m), sub: t('roads.country_talents', { country: countryName(countryOf(m)) }) })['data-ic-tip'] + '" aria-label="' + esc(ABILITIES[m].n) + '">' + img(abilityIcon(m), 'itl-art') + (locked(m) ? img(pieceUrl(ctx.doc, 'lock'), 'itl-lock') : '') + '</button>'
+      + label('is-road is-low', xs[i] + 27, PLACE.low - 40, room - 50, ABILITIES[m].n, short(m) ? '' : rankWords(v, m))).join('')
     + '<button type="button" class="ik-sock v0 itl-n is-shared is-' + (held ? 'learned is-eq' : 'locked') + (sc.sel === 'havora' ? ' is-cur' : '') + '"' + at(x, PLACE.low, PLACE.choice) + ' data-hs-act="itl-pick" data-node="havora" data-ic-tip="'
     + book.add('n|havora', { name: t('roads.crossing'), sub: t('roads.crossing_sub'), rows: [[t('roads.borrowed_label'), whole(held) + '/' + whole(of)]] })['data-ic-tip'] + '" aria-label="' + esc(t('roads.crossing')) + '">' + img(pieceUrl(ctx.doc, 'sign'), 'itl-sign') + '</button>'
     + label('is-road', x + 27, PLACE.low - 42, PLACE.w - x - 34, t('roads.crossing'), t('roads.borrowed_n', { n: held, of }));

@@ -49,20 +49,28 @@ function hpOf(cs, u, x) {
   return { hp, max, pm: Number.isFinite(hp) && max > 0 ? Math.max(0, Math.min(1000, Math.round((hp * 1000) / max))) : null };
 }
 
+/* HIS BODY IS GONE FROM THE SCREEN, THE POSE IS OLDER (Tyler 2026-12-23, Chief Coppercap dead and his bar at 11%): 3 s after a kill the timeline
+   forgets the unit, while the last save's row still holds it alive and hurt for up to a flush (90 s). That row is the past. */
+const clearedAway = (cs, h, u) => cs.timeline?.past?.(u, h.poseAtMs ?? 0) === true;
+
 /* EVERY UNIT THE INSTANT SHOWN HOLDS, { kind, row, hp, max, pm, x (its pose row, or undefined) }: the timeline's own (the canvas draws these), then the pose's. Before
    the first save of a hunt, and for anything spawned since the last, the pose lists nothing while the canvas already plays the fight (QA pass
    11 B: "100%" for 28 to 48 s of a one minute fight). */
 function shownUnits(cs, h) {
   const tl = cs.timeline;
-  return Array.from(new Set([...(tl?.units?.() || []), ...h.units.keys()]), (u) => {
+  return Array.from(new Set([...(tl?.units?.() || []), ...Array.from(h.units.keys()).filter((u) => !clearedAway(cs, h, u))]), (u) => {
     const x = h.units.get(u), kind = x?.kind || tl?.kindOf?.(u);
     return { kind, x, row: MONSTERS[kind], ...hpOf(cs, u, x) };
   });
 }
 
-/* His HP at the instant shown, { hp, max, pm }, pm null before the world has shown him: the one standing, if an older one's corpse still lies. */
+/* His HP at the instant shown, { hp, max, pm }, pm null before the world has shown him: the one standing, if an older one's corpse still lies. Killed and
+   his body cleared away, 0 until the room ends. */
 function bossHpOf(cs, h, monster) {
-  return shownUnits(cs, h).filter((e) => e.kind === monster && e.pm !== null).sort((a, b) => b.pm - a.pm).map(({ hp, max, pm }) => ({ hp, max, pm }))[0] || { hp: NaN, max: 0, pm: null };
+  const seen = shownUnits(cs, h).filter((e) => e.kind === monster && e.pm !== null).sort((a, b) => b.pm - a.pm)[0];
+  if (seen) return { hp: seen.hp, max: seen.max, pm: seen.pm };
+  const gone = Array.from(h.units).find(([u, x]) => x.kind === monster && clearedAway(cs, h, u));
+  return gone ? { hp: 0, max: gone[1].hpMax || 0, pm: 0 } : { hp: NaN, max: 0, pm: null };
 }
 
 /* A GROUND'S BOSS BEING FOUGHT: the standing boss (monsters.js `boss`) the instant shown has hurt, the lowest if two. */

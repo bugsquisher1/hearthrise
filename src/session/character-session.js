@@ -553,11 +553,11 @@ export class CharacterSession {
     if (joinedFor(this, st)) return;   // a join the account waits on (page-away.js back): its one read is this hero's catch-up
     if (st === 'SUBSCRIBED') this._rebase();   // a join: the server's last frame on the topic may be one this tab never saw
     if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }   // hunting: the armed re-read restates
-    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
-      this._dropChannel();
+    if (st === 'OFFLINE' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
+      if (st !== 'OFFLINE') this._dropChannel();   // OFFLINE is the whole socket: this same topic joins again with it (channel-for.js)
       /* THE PUSH IS GONE: a re-read the frames deferred goes out at once (a frame may be lost); a flapping channel asks once */
       if (this._fed && this._huntOpen()) { this._fed = false; this._poll.arm(this._pace.waitMs()); }
-      if (this._retry) return;
+      if (st === 'OFFLINE' || this._retry) return;
       this._retry = this._setTimer(() => { this._retry = null; this.connect(); }, reconnectDelay(++this._attempt));
     }
   }

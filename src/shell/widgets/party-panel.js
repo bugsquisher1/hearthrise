@@ -92,13 +92,13 @@ function patchMember(el, m, party, glyphs) {
   attr(el.querySelector('.hp-role'), 'title', role ? role.label : null);
   text(el.querySelector('.hp-lv'), m.level === null ? '' : card ? String(m.level) : t('widgets.lv', { level: m.level }));
   /* the crown is the leader's alone, to a reader too (QA pass 16: every seat was read "Party leader", the crown hidden by its style only) */
-  const lead = el.querySelector('.hp-lead');
-  cls(lead, 'is-on', m.seat === party.leaderSeat);
-  prop(lead, 'hidden', m.seat !== party.leaderSeat);
-  const words = seatWords(m, !!party.offline && party.offline(m.seat));
+  const lead = el.querySelector('.hp-lead'), { seen, leads } = seatSeen(m, party, card);
+  cls(lead, 'is-on', leads);
+  prop(lead, 'hidden', !leads);
+  const words = seatWords(seen, !!party.offline && party.offline(m.seat));
   text(el.querySelector('.hp-state'), words);
   /* WHY A MONSTER IS ON THIS HERO (Tyler 2026-12-06: mobs always go after the healer): the Targeted tag says it on hover */
-  attr(el.querySelector('.hp-state'), 'title', stateWords(m) === t('widgets.targeted') ? t('party.targeted_why') : words || null);
+  attr(el.querySelector('.hp-state'), 'title', stateWords(seen) === t('widgets.targeted') ? t('party.targeted_why') : words || null);
   text(el.querySelector('.hp-turn'), m.turn || '');
   attr(el.querySelector('.hp-turn'), 'title', m.turn || null);
   cls(el, 'has-turn', !!party.turns && !!m.role && !!HUNT_ROLES[m.role].tank);   // its line is kept while the hunt has turns at all
@@ -126,6 +126,13 @@ export function seatPlayer(people, m, selfSeat) {
   if (m.seat === selfSeat) return null;
   const p = people && people.get(m.seat);
   return p ? { id: p.id, name: m.name, slot: p.slot } : { name: m.name };
+}
+
+/** The seat as its line says it: { seen, leads }. On the new cards (`card`) a hero hunting alone leads nobody, and every blow is meant for it, so it wears
+    no crown and no Targeted (town review 2026-12-23: a lone hero at the training yard had both). Pure. */
+export function seatSeen(m, party, card) {
+  const lone = card && party.roster.members.length < 2;
+  return { seen: lone ? Object.assign({}, m, { aggro: false }) : m, leads: !lone && m.seat === party.leaderSeat };
 }
 
 /** A SEAT'S WORDS WITH ITS PLAYER'S PRESENCE (friends playthrough 2026-12-13 F20: no online or offline mark for a friend): stateWords, then "Offline"

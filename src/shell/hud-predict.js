@@ -61,6 +61,10 @@ export function heroNow(cs, hero) {
   return h && since ? since.supplied(h, pricesOf(cs).store) : h;
 }
 
+/** Another of the player's heroes in the same party, its saved view `hero` with what the kills since paid one hero (the hero on screen `cs`'s gains: a kill's
+    coin and XP are split evenly between heroes at like Levels). `hero` itself with no prediction. */
+export const mateNow = (cs, hero) => (hero && huntGains(cs)?.gained(hero)) || hero;
+
 /** The analyzer's party view `party` with what the whole party played since the save (hud-ledger.js crewOf), or `party` itself with no prediction. */
 export function partyNow(cs, party) {
   const g = cs?.liveLink?.engine.gainsSince?.(savedAt(cs));

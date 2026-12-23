@@ -13,7 +13,7 @@ const W = whole;
 export const FLOOR = Object.freeze({
   at: (n) => t('tower.start_floor', { floor: W(n) }), foot: () => t('ascent.ledge'), left: (count) => t('ascent.floors_left', { count }),
   partyStarts: (n) => t('ascent.party_starts', { floor: W(n) }), starts: (n) => t('ascent.starts', { floor: W(n) }),
-  bestTip: (name) => t('ascent.best_tip_floor', { name }), checkpointTip: () => t('ascent.checkpoint_tip_floor'), nextTip: (name) => t('ascent.milestone_tip_floor', { name }),
+  bestTip: (name) => t('ascent.best_tip_floor', { name }), checkpointTip: () => t('ascent.checkpoint_tip_floor'), checkpointSolo: (name) => t('ascent.checkpoint_tip_solo_floor', { name }), nextTip: (name) => t('ascent.milestone_tip_floor', { name }),
   guards: (n, min) => t('ascent.guards_floor', { floor: W(n), min }), startAt: (n) => t('ascent.start_at_floor', { floor: W(n) }), startTip: (n) => t('ascent.start_tip_floor', { floor: W(n) }),
   nextKey: (metal, n) => t('ascent.next_key_floor', { metal, floor: W(n) }), nextTier: (metal, n) => t('ascent.next_tier_floor', { metal, floor: W(n) }),
   unlock: (n) => t('ascent.unlock_floor', { floor: W(n) }), need: (who, count, need, n) => t('ascent.need_floor', { who, count, need, floor: W(n) }),
@@ -26,7 +26,7 @@ export const FLOOR = Object.freeze({
 export const ROOM = Object.freeze({
   at: (n) => t('catacomb.start_room', { room: W(n) }), foot: () => t('catacomb.entrance'), left: (count) => t('ascent.rooms_left', { count }),
   partyStarts: (n) => t('ascent.party_starts_room', { room: W(n) }), starts: (n) => t('ascent.starts_room', { room: W(n) }),
-  bestTip: (name) => t('ascent.best_tip_room', { name }), checkpointTip: () => t('ascent.checkpoint_tip_room'), nextTip: (name) => t('ascent.milestone_tip_room', { name }),
+  bestTip: (name) => t('ascent.best_tip_room', { name }), checkpointTip: () => t('ascent.checkpoint_tip_room'), checkpointSolo: (name) => t('ascent.checkpoint_tip_solo_room', { name }), nextTip: (name) => t('ascent.milestone_tip_room', { name }),
   guards: (n, min) => t('ascent.guards_room', { room: W(n), min }), startAt: (n) => t('ascent.start_at_room', { room: W(n) }), startTip: (n) => t('ascent.start_tip_room', { room: W(n) }),
   nextKey: (metal, n) => t('ascent.next_key_room', { metal, room: W(n) }), nextTier: (metal, n) => t('ascent.next_tier_room', { metal, room: W(n) }),
   unlock: (n) => t('ascent.unlock_room', { room: W(n) }), need: (who, count, need, n) => t('ascent.need_room', { who, count, need, room: W(n) }),

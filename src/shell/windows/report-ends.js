@@ -27,14 +27,15 @@ import { itemIconHtml } from '../widgets/bits.js';
 import { firstGoldOf, spotOf } from '../party-result.js';
 import { rankWords } from '../tower-words.js';
 import { skillWord } from '../training-words.js';
-import { endKindOf } from './report-kind.js';
+import { endKindOf, kindOf } from './report-kind.js';
 
 const HOUR = 3600000, RATED_MS = 600000, PCT = 100;
 const VIEW = Object.freeze({ h: 140, stand: 112 });   // CSS px: the picture's window, and where the floor reached stands in it
 
-/** What a card is besides a hunt: { kind, climb }, or null for a hunt. `climb`: ../tower-words.js climbEnd's, null for none. */
+/** What a card is besides a hunt: { kind, climb }, or null for a hunt. `climb`: ../tower-words.js climbEnd's, null for none. A session still at the yard is
+    told in the same rows as one that ended (H132: it read "Hunting Now" over a Net Profit of 0 gp); a climb still on keeps the hunt's. */
 export function endOf(cur, climb) {
-  const kind = endKindOf(cur);
+  const kind = endKindOf(cur) || (kindOf(cur) === 'train' ? 'train' : '');
   return kind ? { kind, climb: kind === 'climb' ? climb : null } : null;
 }
 

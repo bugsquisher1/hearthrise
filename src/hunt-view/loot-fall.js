@@ -6,7 +6,8 @@
 //              before it is paid: live-engine.js), only what the party's loot now counts, once a save. So what a save adds waits here and falls
 //              from the next creatures to die that carry it, three bones as three bones, spread over as many bodies as the last save's: always
 //              an item already paid, never a guess. A hunt first seen, and one coming back to the screen, owes nothing for what it had found before
-//              Gold needs no wait: a creature that carries coins always pays them, so a heap falls from each until a save says none were paid
+//              Gold needs no wait: a creature that carries coins always pays them, so a heap falls from each until a save says none were paid; none at all
+//              where the hunt's mode pays no coin (`pay`: the Burning Tower, the Catacombs)
 //   A SEAL     a Rare, Very Rare or Signature the hunt found (`seals`, piece-sections.js findsIn) falls as its wax seal from the next creature to die,
 //              whatever the pace, ahead of the rest: it takes no place of theirs. Its id is sealId(rarity), a picture of its own (drop-paint.js)
 //   dropsOf    those items as the scene's own effect records (scene.js keeps them with its others and drops them when their life is over)
@@ -31,14 +32,14 @@ export function createLootFall() {
   let sealed = {}, sealHunt = null, seals = [];   // the seals this hunt had found, and the ones still to fall, the best first
   let bodies = 0, pace = /** @type {number} */ (LOOT_FALL.most), due = 0, gold = null, pays = true;   // the bodies since the last save, what one shows until the next, what is owed the next one
   return {
-    /** The loot as the server counts it now ({ item: n }) in session `id`, and its `coins`; `watched`: the screen was drawing this hunt until now. */
-    see(id, loot, now, watched, coins = null) {
+    /** The loot as the server counts it now ({ item: n }) in session `id`, and its `coins`, `pay` whether its mode pays any; `watched`: the screen was drawing this hunt until now. */
+    see(id, loot, now, watched, coins = null, pay = true) {
       if (loot === counts && id === hunt) return;
       if (id === hunt && counts && loot) for (const [item, n] of Object.entries(loot)) for (let i = Math.min(LOOT_FALL.each, n - (counts[item] || 0)); i > 0; i--) waiting.push({ item, at: now });
       if (id !== hunt || !watched) waiting = [];
       pace = bodies ? waiting.length / bodies : LOOT_FALL.most;
       due = Math.max(0, 1 - pace);
-      if (id !== hunt) pays = true; else if (bodies && gold !== null) pays = coins > gold;
+      if (id !== hunt) pays = pay; else if (bodies && gold !== null) pays = coins > gold;
       bodies = 0; gold = coins;
       hunt = id; counts = loot;
     },

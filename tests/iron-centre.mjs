@@ -25,6 +25,7 @@
 //   IC-10 in a hunt a popup (the Hunt Report, Configure Action, Settings) stands in the middle between the hunt's bar and the action bar, its X free
 //         (H58, H63, H66); under the report the action bar and the dock stay on screen, the dock dimmed (H17); no strip of the World shows in its foot (H10);
 //         the report dragged into the corner has no press under the dock (H86)
+//   IC-11 the connection's line stands under the hunt's bar and the creature's or the boss's frame, never on Report and Leave Hunt (connection sweep 2026-12-23)
 //   IC-7  the Inventory let go low on the right stays there against the edge (H52); let go near the dock's top, or above it, it docks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
@@ -190,11 +191,32 @@ async function popups({ fails, page, shot, shots, size, viewport, still }) {
   }
   await shut(page);
 }
+/* IC-11: the line's box against the bar's slat and the frame under it, the creature's and then a boss's with all three of its lines, shown for the measuring */
+const LINE = () => {
+  const $ = (q) => document.querySelector(q), top = () => Math.round($('body > .conn-line').getBoundingClientRect().top), said = $('body > .conn-line'), bar = Math.round($('.ht-bar .hi-slat').getBoundingClientRect().bottom);
+  const boss = $('.is-boss-bar'), kept = boss.innerHTML, foot = (q) => { const e = $(q); return e && !e.hidden ? bar + 8 + Math.round(e.getBoundingClientRect().height) : 0; }, plain = [top(), Math.max(bar, foot('.hi-target:not(.is-boss)'))];
+  boss.classList.remove('is-quiet'); for (const [q, w] of [['.hs-boss-state', 'Enraged'], ['.hs-boss-add', 'Named'], ['.hs-boss-flare', 'Spell']]) { const e = boss.querySelector(q); e.hidden = false; e.textContent = w; }
+  const under = [top(), foot('.hi-target.is-boss')]; boss.innerHTML = kept; boss.classList.add('is-quiet');
+  return { words: said.hidden ? '' : said.textContent, plain, under };
+};
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
   const still = async (id) => { let a = null, was = ''; for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); a = await look(id); const now = JSON.stringify(a); if (i && now === was) break; was = now; } return a; };
+  for (let i = 0; up && i < 40 && !(await look('hunts')).leave; i++) await page.waitForTimeout(200);   // the hunt's bar loads after the World stands
   if (!up || !(await look('hunts')).leave) { fails.push('IC-6 CONTROL: no hunt on screen' + size); await ctx.close(); return; }
   const before = await look('hunts');
+  if (runs('IC-11')) {
+    const net = (on) => page.evaluate((v) => { Object.defineProperty(navigator, 'onLine', { get: () => v, configurable: true }); dispatchEvent(new Event(v ? 'online' : 'offline')); }, on);
+    await net(false); await page.waitForSelector('body > .conn-line:not([hidden])', { timeout: 4000 }).catch(() => {});
+    const a = await page.evaluate(LINE);
+    if (shots) await shot(page, 'line-' + viewport.width);
+    if (!a.words || a.under[1] < 150) fails.push('IC-11 CONTROL: no line, or no boss\'s frame' + size + ': ' + JSON.stringify(a));
+    if (a.plain[0] < a.plain[1] || a.under[0] < a.under[1]) fails.push('IC-11 the connection\'s line lies on the hunt\'s bar or the frame under it' + size + ' [its top, their foot]: ' + JSON.stringify(a));
+    await openWin(page, 'h', 'hunts'); await still('hunts');
+    const w = await page.evaluate(() => { const l = document.querySelector('body > .conn-line').getBoundingClientRect(), b = document.querySelector('.ht-bar .hi-slat').getBoundingClientRect(); return [l.top, b.bottom]; });
+    if (w[0] < w[1]) fails.push('IC-11 with a window open the line lies on the hunt\'s bar' + size + ': ' + w);
+    await net(true); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  }
   if (runs('IC-10')) await popups({ fails, page, shot, shots, size, viewport, still });
   if (runs('IC-6', 'IC-7')) for (const [key, id] of [['h', 'hunts'], ['v', 'shop'], ['b', 'inventory']]) {
     if (!(await openWin(page, key, id))) { fails.push('IC-6 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
@@ -277,7 +299,7 @@ async function checks(overrides, shots, opts) {
       if (errors.length) fails.push('IC-1 console errors' + size + ': ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
-    if (runs('IC-6', 'IC-7', 'IC-10')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
+    if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
   });
 }
 
@@ -309,6 +331,8 @@ const MUTANTS = [
   ['IC-10 the dock lies over a popup dragged across it', 'src/shell/window-fit.js', "(w.hasAttribute('data-hs-over') || w.classList.contains('is-modal'))", "w.hasAttribute('data-hs-over')"],
   ['IC-10 the dock goes as the report opens', 'src/styles/report.css', 'filter: brightness(.46)', 'visibility: hidden'],
   ['IC-10 the World shows in a window\'s foot', 'src/styles/iron.css', 'inset: 0 0 calc(-1 * var(--m-ap)); z-index: -1; pointer-events: none; background: var(--k-body)', 'inset: 0; z-index: -1; pointer-events: none; background: var(--k-body)'],
+  ['IC-11 the connection\'s line lies on Leave Hunt', 'src/styles/iron-hud.css', 'body:has(.ht-bar.is-iron) > .conn-line { top: 164px; }', 'body:has(.ht-bar.is-iron) > .conn-line { }'],
+  ['IC-11 the line lies on a boss\'s frame', 'src/styles/iron-hud.css', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { top: 208px; }', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { }'],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],
 ];

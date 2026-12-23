@@ -60,7 +60,7 @@ import { rewardSwing } from './hunt-rewards.js';
 import { BOSS_CALLS } from '../data/boss-calls.js';
 import { roomOf } from './hunt/boss-room.js';
 import { roomFallOf } from './hunt/room-fall.js';
-import { trainOf, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
+import { trainOf, trainingReads, trainingTick, TRAINING_SLOTS } from './hunt/training.js';
 import { towerOf, towerMonsters, towerEndsAt } from './hunt/tower.js';
 import { sessionPayOf } from '../data/session-modes.js';
 import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/danger.js';
@@ -403,7 +403,7 @@ export function simulateHuntInstance(inst, ctx) {
     for (const m of members) m.hs.killAtMs = world && m.unitId !== null && !train ? world.killAt : null;
     readLevels(members, endsAt);
     if (tw) for (const m of members) m.hs.floorEndsAtMs = world && m.unitId !== null ? towerEndsAt(world, tw) : null;
-    if (train) for (const m of members) m.hs.fightAtMs = null;
+    if (train) trainingReads(members, train);
   };
   while (atMs < toMs && members.some((m) => !m.left)) {
     // (0) THE NO-FIGHT CLOCK (designer 2026-10-31) for the end checks: the world's own, a hero not yet in it has none.

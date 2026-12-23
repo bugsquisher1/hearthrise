@@ -43,6 +43,9 @@ export function createQuickPress(act) {
   };
 }
 
+/** Does the open window `id` show its tab `tab` now? */
+export const tabShown = (layer, id, tab) => !!layer.querySelector(':scope > [data-hs-win="' + id + '"] [role="tab"][data-tab="' + tab + '"][aria-selected="true"]');
+
 /** Does a live window higher in the stack lie over window `id` in `layer`? */
 export function windowCovered(layer, id) {
   const el = layer.querySelector(':scope > [data-hs-win="' + id + '"]');

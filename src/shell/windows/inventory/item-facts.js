@@ -6,7 +6,7 @@
 //   settleNext(st)           the item left the bag: its slot, the one after it, or none is picked (afterIt says which)
 //   typeWords(id, piece)     what it is: "Heavy Body Armor", "Two-Handed Staff", "Food"
 //   statsOf(id)              Map stat key -> number, every number a piece gives
-//   statName(key, short)     its name; `short`: for a hero's one line            statText(key, v, signed)   its number
+//   statName(key)            its name, never shortened                            statText(key, v, signed)   its number
 //   effectsOf(id, level)     [[label, value]] of a stack that is no gear          heroRows(st, item)          item-verdicts.js rows, viewed hero's marked
 //   huntHold(row, id, piece) why this hero may not change into it now, as { why, town } or null (gear-gate.js huntSwapRefusal's rule, in two words)
 // Display only: every number is the catalogue's or the server's section, and every press is judged again by the server.
@@ -14,6 +14,7 @@
 import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { CACHE, cacheGroundOf } from '../../../data/ground-caches.js';
+import { isRune } from '../../../data/runes.js';
 import { imbueBandOf } from '../../../data/imbue-rules.js';
 import { dec } from '../../../data/lang.js';
 import { whole, shortTime } from '../../../render/format.js';
@@ -119,6 +120,9 @@ export function effectsOf(id, level) {
   if (cacheGroundOf(id)) out.push([t('details.cache_shown'), whole(CACHE.offers)], [t('details.cache_kept'), '1']);
   return out.filter((r) => r[1]);
 }
+
+/** Is it put on a hero? Ammo is; a rune never is, a spell on the Action Bar spends it, so it has no comparison and no Equip (gear check 2026-12-23). */
+export const isWorn = (id) => !!(ITEMS[id] || {}).slot && !isRune(ITEMS[id]);
 
 /* ── the heroes ── */
 export function heroRows(st, sub) {

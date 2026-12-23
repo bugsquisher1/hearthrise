@@ -139,6 +139,7 @@
 :root[data-ui="iron"] .it-table tr > :first-child { padding-left: 0; overflow-wrap: normal; text-align: left; font-weight: 500; color: var(--k-label); }
 :root[data-ui="iron"] .it-table td.is-dim { font-weight: 500; opacity: .7; }
 :root[data-ui="iron"] .it-table .it-over > td { font-weight: 500; color: var(--k-label); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .it-table .it-over > td.is-whole { white-space: nowrap; letter-spacing: -.02em; }
 :root[data-ui="iron"] .it-table .it-end > :is(td, th) { box-shadow: none; }
 /* a verdict breaks between its words, never into the next hero's column: the columns give each other room (H45) */
 :root[data-ui="iron"] .it-table .it-end > td { padding-top: calc(2 * var(--m-ap)); letter-spacing: -.02em; }

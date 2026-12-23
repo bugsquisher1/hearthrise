@@ -40,6 +40,7 @@ import { headHtml } from '../src/shell/window-head.js';
 /* A control's own label or a press word on a card, never a game word: the card names the button, the button names itself. */
 export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP',
   'More', 'Loot', 'Rules', 'Sell',   // the Inventory's More > Loot Rules press and the rule's own Sell (?ui=iron, the loot-rules card)
+  'New', 'Loadout',   // the Loadouts window's New Loadout and Save Loadout presses (?ui=iron, the iron_loadout card)
   'Purchase',   // "+2h per Purchase" on the offer of hunting time: the deal itself, in a price line's title case
   'Action',   // the Action Bar, the HUD's own label (as a window's)
   'Tank', 'Healer', 'Damage']);   // the genre's three party roles (CLAUDE.md §11: a term every RPG player knows needs no row)

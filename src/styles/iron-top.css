@@ -45,6 +45,8 @@
 :root[data-ui="iron"] .it-heroes .char-lead { width: 12px; height: 12px; color: var(--k-gold); }
 :root[data-ui="iron"] .it-heroes .char-lead .hs-glyph { width: 12px; height: 12px; }
 :root[data-ui="iron"] .it-heroes .char-tab.is-resting .char-tab-doing, :root[data-ui="iron"] .it-heroes .char-tab:not(.is-resting) .it-stam { display: none; }
+/* another player's hero where the row is short of room: its Level alone (iron-top.js rowWidths) */
+:root[data-ui="iron"] .char-strip.is-close .is-ally .char-tab-doing:not(.it-level), :root[data-ui="iron"] .char-strip:not(.is-close) .it-level { display: none; }
 :root[data-ui="iron"] .it-stam { display: flex; align-items: center; gap: 4px; font: 700 var(--t-micro)/1.15 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); white-space: nowrap; }
 :root[data-ui="iron"] .it-stam > i { flex: none; width: 14px; height: 14px; background: url('../../assets/ui/iron/hud/pip-stam.png') center / 14px 14px no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .it-face, :root[data-ui="iron"] .it-seat { position: relative; flex: none; width: 44px; height: 44px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 44px 44px no-repeat; image-rendering: pixelated; }

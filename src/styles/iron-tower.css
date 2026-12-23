@@ -22,7 +22,7 @@
 :root[data-ui="iron"] .bt-pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 :root[data-ui="iron"] .bt-chest { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; }
 :root[data-ui="iron"] .bt-cols { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / 372px minmax(0, 1fr); column-gap: calc(9 * var(--m-ap)); }
-:root[data-ui="iron"] .bt-side { min-height: 0; padding-right: 2px; overflow: hidden auto; scrollbar-width: thin; }
+:root[data-ui="iron"] .bt-side { min-height: 0; padding: 0 2px 18px 0; overflow: hidden auto; scrollbar-width: thin; mask-image: linear-gradient(var(--k-void) calc(100% - 18px), transparent); }
 :root[data-ui="iron"] .bt-side .ik-sec { margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); }
 /* the wings stand over the Catacombs' page: its sections close up, so Descent starts in view */
 :root[data-ui="iron"] .bt-pane[data-pane="catacomb"] .bt-side .ik-sec { margin: calc(2 * var(--m-ap)) 0 var(--m-ap); }
@@ -84,6 +84,7 @@
 :root[data-ui="iron"] .bt-pl > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .bt-pl > span { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: 0; color: var(--bt-k); }
 :root[data-ui="iron"] .bt-pl > b { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .bt-pl[data-long] > b { font-size: var(--t-h3); line-height: 1.57; }
 :root[data-ui="iron"] .bt-pl > em { font: 500 var(--t-micro)/1.15 var(--f-ui); color: var(--k-label); }
 
 /* ── THE NEXT KEEPER ── */
@@ -181,8 +182,9 @@
 :root[data-ui="iron"] .bt-ask > .hw-confirm-q { flex: 1; font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .bt-run button { margin: 0; }
 
-/* a short World (1366 x 768, the bar under the window): what is told first stands whole, the next Keeper a head smaller, the rest a scroll away */
-@media (max-height: 899px) {
+/* a short World (1366 x 768, and 1911 x 936: the bar under the window leaves both about 690 px): what is told first stands whole, the next Keeper a head
+   smaller, the rest a scroll away */
+@media (max-height: 999px) {
   :root[data-ui="iron"] .bt-top { margin-bottom: calc(2 * var(--m-ap)); }
   :root[data-ui="iron"] .bt-side .ik-sec { margin: var(--m-ap) 0; }
   :root[data-ui="iron"] .bt-foot { margin-top: calc(2 * var(--m-ap)); padding-top: calc(2 * var(--m-ap)); }

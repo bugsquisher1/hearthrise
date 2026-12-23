@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-oxroad-floor.png",
   "size": [2048,1288],
-  "pixels": "92133ef37d2013f929be849af5817957abd3658ff6ce22042e2d104e6b4d6888",
+  "pixels": "7fbb0d0b8268b44a41adcb2ed11522d951eccfc74259fbbbc6e8fcdb19f71701",
   "sprites": {},
   "terrain": {
     "ox_road_ground": {

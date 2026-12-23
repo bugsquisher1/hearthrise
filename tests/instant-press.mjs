@@ -43,12 +43,13 @@
 //  never marked; the ?debug=live corner shows only with the flag.
 //  --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { ROOT, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, quotesAnswer, signIn } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
@@ -161,10 +162,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const s = { env: env || Object.assign(clone(BASE_ENV), clone(SECTIONS)), version: 1, calls: [], loadDelay: 0 };
     await stub(page, s);
     await page.goto(base + '/play.html' + query, { waitUntil: 'load' });
-    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
+    await signIn(page);
     const roster = await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     return { ctx, page, errors, s, roster };
   };

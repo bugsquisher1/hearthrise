@@ -77,6 +77,7 @@
 //  refusals in words, nothing taken or handed in mid-hunt, the HUD and the hunt
 //  list read the server's count, fails safe. --mutate plants eight defects.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';

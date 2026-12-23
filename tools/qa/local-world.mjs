@@ -1012,10 +1012,10 @@ async function smoke({ shots, viewport, touch, site }) {
     const summary = await p.page.evaluate(() => document.querySelector('.hsum-card')?.innerText.replace(/\s+/g, ' ') || '');
     const againOff = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'); return !b || b.disabled; });
     /* A fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053 recruits; back-in-town.js `party`): the card's
-       one gold press is Recruit your party, and the next ground stays as its own row, "Hunt on at Meadowbrook Thicket" */
+       one gold press is Recruit your party, and the next ground stays as its own row, "Next Hunting Ground, Meadowbrook Thicket" */
     const lead = await p.page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="hunt-summary"] button.is-primary')).filter((b) => b.offsetParent !== null).map((b) => b.textContent));
     /* the next ground is the one the Hunts advice names for this hero (the Thicket or the Sewer, by way), not a fixed row */
-    const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Hunt on at (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
+    const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Next Hunting Ground (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
     /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
     const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
     step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt again',

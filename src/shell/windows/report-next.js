@@ -7,7 +7,8 @@
 //                       against the player's own, and Travel. It stands where the parchment does, so an opened or waiting Rare takes its place.
 //   YOUR PARTY AWAITS   while the server offers the recruits: the first hero beside the outlines of the roles to come, and Recruit Heroes,
 //                       over what this hunt raised
-//   HUNTING TASK        the tasks this hunt paid, each with its reward
+// Hunting tasks stand in the Tasks list alone (hunting review H65: a task paid in one ground stood on the next one's report); the first hunt's own is one
+// of the figures over the recruits, as the approved first report draws it.
 // Display and links only (../goto.js): every number is the server's or the ground's own data.
 //
 //   nextHtml() · wayOn(cs, town) · patchNext(el, ctx, v) · paidTasksOf(tally, card) · milestonesOf(card, offer, paid)
@@ -18,13 +19,12 @@ import { SCENE_SIZES } from '../../data/depth-scenes.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
-import { whole, gold } from '../../render/format.js';
+import { whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
 import { creatureArt } from '../../render/creature-sprite.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { itemName } from '../widgets/bits.js';
 import { targetOf, gotoKey } from '../goto.js';
 import { residentsOf } from '../hunt-ground-facts.js';
 import { skillWord } from '../training-words.js';
@@ -71,15 +71,6 @@ function patchMark(li, [label, value, mark]) {
   const i = li.firstElementChild, src = mark.startsWith('m:') ? headPathFor(mark.slice(2)) : null;
   if (i.getAttribute('data-mark') !== mark) { attr(i, 'data-mark', mark); i.innerHTML = imgHtml(src); }
   text(li.children[1], label); text(li.lastElementChild, value);
-}
-
-/** One paid task as a line of the left column. */
-export const paidHtml = () => '<li class="rp-paid"><i aria-hidden="true"></i><span><b></b><small></small></span><em>' + t('tasks.claimed') + '</em></li>';
-export function patchPaid(li, r) {
-  const src = r.monster ? headPathFor(r.monster) : null, face = li.querySelector('i');
-  if (face.getAttribute('data-src') !== (src || '')) { attr(face, 'data-src', src || ''); face.innerHTML = imgHtml(src); }
-  text(li.querySelector('b'), t('tasks.defeated', { name: r.name }));
-  text(li.querySelector('small'), [gold(r.gold), (r.qty > 1 ? r.qty + ' ' : '') + itemName(r.item), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', '));
 }
 
 /* THE GROUND, DRAWN: its picture's three rooms (the way in is left out), one of its creatures in each, the smallest first. A creature or a picture

@@ -173,6 +173,12 @@ export function createWindowManager(o) {
   let returning = false;         // back() is reopening a window: its own way back is kept
 
   const isModal = (id) => rows.get(id).modal === true || (iron() && !isPhone() && sizeClass(id) === 'r');   /* the iron Hunt Report stands centred */
+  /* THE HUNT REPORT TAKES ITS TURN with the docked windows (review 2026-12-23 H40: the Inventory it opened slid over its X, and the next press on the report
+     only brought it forward): one at a time like any two, side by side only where both stand whole (a 2560 screen). A popup never takes a turn. */
+  const isReport = (id) => iron() && sizeClass(id) === 'r', turns = (id) => !isModal(id) || isReport(id);
+  const roomBeside = (a, b) => (isReport(a) || isReport(b)) && [a, b].reduce((n, x) => n + (isModal(x) ? modalWide(x) : width(x)), 2 * DOCK_EDGE + DOCK_GAP) <= world().width;
+  /* the popups opened from `id`: they stand over it, and close with it (a Cache opened from the report stood behind it, and into the next hunt) */
+  const popupsOf = (id) => (iron() ? live().filter((x) => x !== id && !turns(x) && cameFrom.get(x) === id) : []);
   /* THE SIZE CLASS a window draws at under the switch: its row's; null with the switch off */
   const sizeClass = (id) => { const r = rows.get(id); return iron() ? r.size || null : null; };
   /* Over the dock: with the switch off, a row marked `over` (wider than the dock); on, an L only (a map or a board: every S and M docks) */
@@ -287,9 +293,9 @@ export function createWindowManager(o) {
        partner from the coexistence table (`beside`: the bag and Storage, the Shop or Character). Chat (startsOpen, part of the
        screen) and the modals stay; a window opened from inside another keeps its way back (back), so nothing is lost. */
     if (!returning) tookPlace.delete(id);   // a window brought back keeps what it had replaced, so Esc walks the whole way back
-    if (!stack() && !isPhone() && !isModal(id) && !starting && !rows.get(id).startsOpen) {
-      const others = open.filter((x) => x !== id && !isModal(x) && !leaving.has(x) && !rows.get(x).startsOpen);
-      const partner = others.filter((x) => besides(id, x)).pop();
+    if (!stack() && !isPhone() && turns(id) && !starting && !rows.get(id).startsOpen) {
+      const others = open.filter((x) => x !== id && turns(x) && !leaving.has(x) && !rows.get(x).startsOpen);
+      const partner = others.filter((x) => besides(id, x) || roomBeside(id, x)).pop();
       const gone = others.filter((x) => x !== partner);
       for (const x of gone) close(x);
       if (gone.length && !returning) tookPlace.set(id, gone);
@@ -321,6 +327,7 @@ export function createWindowManager(o) {
     const host = hostOf(id);
     if (host) { pages.delete(host); emit(); return true; }
     if (!open.includes(id) || leaving.has(id)) return false;
+    for (const x of popupsOf(id)) if (!o.mayShut || o.mayShut(x)) close(x);
     cameFrom.delete(id);
     entering.delete(id);
     caretWanted.delete(id);
@@ -358,7 +365,8 @@ export function createWindowManager(o) {
     if (hostOf(id)) return focus(hostOf(id));
     if (!open.includes(id) || leaving.has(id)) return false;
     giveWay(id);
-    if (open[open.length - 1] !== id) { open.splice(open.indexOf(id), 1); open.push(id); emit(); }
+    const up = [id, ...popupsOf(id)], at = open.length - up.length;
+    if (up.some((x, i) => open[at + i] !== x)) { for (const x of up) { open.splice(open.indexOf(x), 1); open.push(x); } emit(); }
     return true;
   }
 
@@ -398,7 +406,7 @@ export function createWindowManager(o) {
      rather than run off the left edge, and a press raises it. */
   function floatAt(id) {
     const f = floating.get(id), w = world();
-    if (f.x === 0 && keepsPlace(id) && o.leftDock) { const at = o.leftDock(); return { x: Math.max(0, Math.min(w.width - width(id), at.x)), y: at.y }; }
+    if (f.x === 0 && keepsPlace(id) && o.leftDock) { const at = o.leftDock(); return { x: Math.max(0, Math.min(w.width - width(id), at.x)), y: Math.max(at.y, topOf(f.y)) }; }
     return { x: Math.max(0, Math.min(w.width - width(id), f.x)), y: topOf(f.y) };
   }
   function dockRight(id, r) {
@@ -547,7 +555,7 @@ export function createWindowManager(o) {
       out.push(e);
     }
     entering.clear();
-    return iron() && !phone ? asideOf(centreDocked(out, world().width, keepsPlace, stood), world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
+    return iron() && !phone ? asideOf(centreDocked(out, world().width, keepsPlace, stood, (id) => !rows.get(id).startsOpen), world().width) : out;   // a centred window a docked one opens over steps aside (iron-sizes.js)
   }
 
   function subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); }
@@ -581,6 +589,8 @@ export function createWindowManager(o) {
     /** The open windows, oldest first, then the pages they show. */
     openIds: () => live().concat(live().filter((h) => pages.has(h)).map((h) => pages.get(h))),
     isOpen,
+    /** Did an open window take `id`'s place (closing it brings `id` back)? */
+    comesBack: (id) => live().some((x) => (tookPlace.get(x) || []).includes(id)),
     back, backTo, from,
     /** The page window `id` shows in place of its own body, or null. */
     pageIn: (id) => (live().includes(id) && pages.has(id) ? pages.get(id) : null),

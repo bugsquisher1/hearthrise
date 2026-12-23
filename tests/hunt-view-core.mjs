@@ -38,7 +38,7 @@
 //   HUD-2 the HUD shows the SAVED figures plus that, recomputed on every read: a save that credits less than the prediction ran
 //         (it ran ahead) REPLACES it, the XP ring never shows a whole Level the save has not, and no prediction shows without one
 //         LOOT IS NEVER PREDICTED: the Unsold loot value is the save's, as the list under it is (QA pass 11: 2 gp over "Nothing yet", 311 over 309)
-//   HUD-3 display only: only the four HUD widgets read src/shell/hud-predict.js (the bar's task count the fourth, 2026-12-17), and it asks the server nothing
+//   HUD-3 display only: only the HUD's widgets and the Hunt Report's running totals read src/shell/hud-predict.js, and it asks the server nothing
 //   HUD-5 between saves the hub reads the instant shown (hud-ledger.js playedAt): mana and uses inside a swing by its own events, none of what a
 //         save already holds, and no pool over its max
 //   HUD-4 on the Danger scale the gold line between saves reads the swing's coin multiple (the dial's coinPm, as payKill pays), not the
@@ -497,7 +497,7 @@ async function rules(M) {
     };
     walk(join(M.base, 'src'));
     /* iron-bar, iron-feed and iron-tasks (the held task's count, the hunt bar's under ?ui=iron) are the new HUD's halves of the same */
-    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js'];
+    const allowed = ['src/shell/widgets/action-bar.js', 'src/shell/widgets/analyzer.js', 'src/shell/widgets/hunt-topbar.js', 'src/shell/widgets/iron-bar.js', 'src/shell/widgets/iron-feed.js', 'src/shell/widgets/iron-tasks.js', 'src/shell/widgets/vitals-hub.js', 'src/shell/windows/report-live.js'];   // report-live: the Hunt Report's totals while the hunt runs, the analyzer's own (H32)
     ok('HUD-3', users.sort().join() === allowed.join(), 'the prediction is read by ' + users.join(', ') + ' (only the HUD widgets may)');
     /* ...and the readers of what the screen plays between saves (hunt-sections.js) are the readouts' alone, never an intent's or a gate's */
     const readers = [];

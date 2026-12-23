@@ -16,6 +16,7 @@ import '../../data/text/late/tasks.js';
 import { tallyOf, resetWords } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { headPathFor } from '../../data/monster-art.js';
+import { EQUIP_SLOT_META } from '../../data/gathering.js';
 import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
@@ -25,8 +26,8 @@ import { gold, listWords } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
-import { townStepsOf } from '../back-in-town.js';
-import { companyRows, crewOf } from '../company-chores.js';
+import { townStepsOf, townAsk } from '../back-in-town.js';
+import { companyRows, crewOf, bagHeroOf, openChoice } from '../company-chores.js';
 import { holdAsks, dropAsk, askStands } from '../armed-ask.js';
 import { targetOf } from '../goto.js';
 import { runIntent } from '../intent-words.js';
@@ -40,8 +41,8 @@ const SUGGESTED_MIN = 2;
 const DAY_MS = 86400000;
 const HUD_ART = 'assets/ui/iron/hud/';
 const ART = Object.freeze({ recruit: HUD_ART + 'nav-character.png', ground: HUD_ART + 'nav-map.png', work: HUD_ART + 'nav-work.png', bless: 'assets/icons-bundle/pixel/abilities/protective_ward.png' });
-/* The report's rows the list leaves out: a tie the player settles in the Inventory, a loot plan's offer, and its Recruit row (the list's own is below). */
-const LEFT_OUT = new Set(['choose', 'always', 'party']);
+/* The report's rows the list leaves out: a loot plan's offer, and its Recruit row (the list's own is below). */
+const LEFT_OUT = new Set(['always', 'party']);
 const FIRST_TASK = 'cellar_giant_rats';
 const REPORT_URL = new URL('../windows/hunt-summary.js', import.meta.url).href + new URL(import.meta.url).search;
 
@@ -97,6 +98,12 @@ export function suggestionOf(s, free, me = null) {
   const row = { id: s.id, title: s.title, words: s.words, verb: s.verb, item: s.icon, art: ART[s.id] || null, glyph: s.glyph || null, step: s };
   if (s.id === 'equip') return Object.assign(row, { title: t('tasks.equip'), words: s.per && s.per.length > 1 ? s.per.map((p) => p.name + NBSP + p.step.count).join(', ')
     : (s.per && s.per[0].slot !== me ? s.per[0].name + ': ' : '') + itemName(s.icon) + (s.count > 1 ? ' +' + (s.count - 1) : ''), tip: s.words, verb: t('tasks.view') });
+  /* better pieces with no clear best (Equip Upgrades leaves them on nobody): which slot, or which heroes; its press opens them (company-chores.js openChoice) */
+  if (s.id === 'choose') {
+    const per = s.per || [], first = per.length ? per[0].step : s, meta = EQUIP_SLOT_META[(first.place || {}).slot];
+    return Object.assign(row, { title: t('tasks.choose'), tip: s.words, words: per.length > 1 ? per.map((p) => p.name + NBSP + p.step.count).join(', ')
+      : (per.length && per[0].slot !== me ? per[0].name + ': ' : '') + (meta ? meta.label : '') + (s.count > 1 ? ' +' + (s.count - 1) : '') });
+  }
   if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), s.day].filter(Boolean).join(', ') });
   if (s.id === 'deposit') return Object.assign(row, { title: t('tasks.deposit'), words: t('tasks.deposit_n', { count: s.count }) });
   if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? gold(s.cost) : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
@@ -229,7 +236,7 @@ export function patchIronTasks(el, ctx) {
     rows(groups('do').querySelector('ul'), shown, { key: (r) => r.id, build: make, patch: (li, r) => patchRow(li, {
       icon: r.item ? itemIconHtml(ctx.glyphs, r.item) : r.art ? imgHtml(r.art) : glyphSvg(ctx.glyphs, r.glyph || 'navBounty'),
       title: r.title, words: r.words, tip: r.tip, step: r.id, pending: sc.pending,
-      verb: r.id === 'bless' && r.step.cost > 0 && askStands(sc, 'bless:' + r.step.cost) ? t('controls.sure') : r.verb }) });
+      verb: askStands(sc, (townAsk(r.step) || { key: '' }).key) ? t('controls.sure') : r.verb }) });
     prop(more, 'hidden', shown.length === todo.length);
     text(more, t('tasks.more', { count: todo.length - shown.length }));
   };
@@ -277,6 +284,7 @@ function doTask(ctx, cs, sc, repaint, id) {
     if (at === cs.slot) ctx.wm.open('inventory'); else if (ctx.goTo) ctx.goTo(at, 'inventory');
     return;
   }
+  if (id === 'choose') { openChoice(ctx, s, bagHeroOf(s, cs.slot)); return; }
   if (s.crew) { runIntent(sc, repaint, () => blessEveryHero(s.crew, null), t('town.blessing'), (r) => t('tasks.blessed', { count: r.heroes }), cs); return; }
   if (s.place) { open(s.place); return; }
   lateImport(REPORT_URL).then((m) => m.doTown(ctx, cs, sc, repaint, { id: null }, id), () => runIntent(sc, repaint, async () => ({ ok: false, error: 'network' }), '', () => '', cs));

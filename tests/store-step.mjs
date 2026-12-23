@@ -50,7 +50,8 @@ const LEVEL = 60;
 /* (lane/scale-early-grounds) 800, not 760: the store's depth is read from where the reference company holds (Muster's refStep 610, not its
    monsters' anchor 590), so 760 opened only 10 steps past the pay ceiling, a price difference the whole gold rounds away (the gap_max mutant escaped) */
 const DEEP = 800;
-const FOOD = 'salted_shrimp';
+/* never the store's version of the Cooked Shrimp every hero here packs (settle-cost.mjs): its slot would eat those first (1670-own-version-first.sql) */
+const FOOD = 'salted_trout';
 /* every weapon and armor piece item Level 60 (tests/danger-db.mjs REF_KIT): at 760 it falls back rather than dying in its first pull */
 const REF_KIT = Object.freeze({ helmet: 'rune_helm', body: 'rune_platebody', pants: 'rune_platelegs', boots: 'rune_boots', gloves: 'rune_gauntlets', belt: 'rune_belt',
   weapon: 'rune_sword', shield: 'coppercap_shield' });

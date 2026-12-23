@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "75f6d48cf77967610287701d982083f11c6f9dc6871722f8056527680dd8cc72",
+ "digest": "2aa4c667961c5ca08a425bf690412ea87ce462b814f75fb9c4900eaa2029c25b",
  "counts": {
   "relations": 469,
-  "functions": 1312,
+  "functions": 1313,
   "policies": 127,
   "indexes": 689,
   "triggers": 171,
@@ -1644,6 +1644,7 @@
    "hr_town_refresh(p_zone text)",
    "hr_town_release(p_user uuid, p_slot integer)",
    "hr_town_seat(p_user uuid, p_map text)",
+   "hr_town_seen_mark(p_user uuid, p_slot integer, p_at timestamp with time zone)",
    "hr_town_show(p_slot integer, p_show text, p_price bigint, p_idem uuid)",
    "hr_town_show_free_at(p_map text, p_sink text)",
    "hr_town_show_push(p_map text, p_from timestamp with time zone, p_until timestamp with time zone)",

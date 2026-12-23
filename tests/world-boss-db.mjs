@@ -67,8 +67,9 @@ async function booted(boot) {
   const M = await H.loadEdge(H.ROOT);
   await db.query('update public.hr_hunt_config set enabled = true where id');
   await db.query('update public.hr_tick_config set enabled = true where id');
-  /* his window: opened three hours ago for everyone */
-  await db.query(`update public.hr_live_events set first_at = date_trunc('hour', now()) - interval '3 hours' where event_id = $1`, [WORLD_BOSS.event]);
+  /* his window: opened three and a half hours ago for everyone. Never on the hour: from 03:00 to 03:59 UTC three hours back was midnight, the
+     start a rehearsal keys its window on (1562 hr_world_boss_window), so WB-TEST met the calendar's window and its fall (v0.3.38 run 51231568099) */
+  await db.query(`update public.hr_live_events set first_at = date_trunc('hour', now()) - interval '3 hours 30 minutes' where event_id = $1`, [WORLD_BOSS.event]);
   return { db, M };
 }
 

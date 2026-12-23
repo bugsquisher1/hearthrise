@@ -889,15 +889,18 @@ const SPAN_ARMS = {
         grounds: groundsOf(M), budget: M.HS.engineBudget(undefined, fakeClock(600), undefined, w) });
       if (player.outcome !== 'paid') problems.push(`a player's own ask in a full worker answered ${player.outcome}/${player.reason}`);
       await db.query('rollback to savepoint late');
-      /* the page's 16 s poll waits for a worker with room, and is answered its hunt as it stands: nothing runs, nothing is written */
+      /* the page's 16 s poll waits for a worker with room, and is answered its hero's version alone: nothing runs, nothing is written */
       const poll = (wk) => { const budget = M.HS.engineBudget(undefined, fakeClock(600), undefined, wk);
         return M.HS.settleHunt({ exec: makeExec(db), user: again[0].hunts[0].user_id, slot: again[0].hunts[0].slot, mode: 'settle', bucket: null, project: true, live: true, poll: true, grounds: groundsOf(M), budget })
           .then((v) => ({ v, runs: budget.runs })); };
       const p0 = (await clockOf(db, left))[left[0]];
       const page = await poll(w);
-      if (page.v.reason !== 'cpu_worker' || page.v.status !== 200 || page.runs !== 0 || !page.v.body || !page.v.body.hunt || !Number.isFinite(Number(page.v.body.version))) {
-        problems.push(`a page's poll in a full worker answered ${page.v.outcome}/${page.v.reason} after ${page.runs} runs, with ${Object.keys(page.v.body || {}).length} keys: it wants its hunt as it stands`);
+      const b = page.v.body || {};
+      const ver = Number((await db.query('select version from public.player_state where user_id = $1 and slot = $2', [again[0].hunts[0].user_id, again[0].hunts[0].slot])).rows[0].version);
+      if (page.v.reason !== 'cpu_worker' || page.v.status !== 200 || page.runs !== 0 || b.ok !== true || b.version !== ver) {
+        problems.push(`a page's poll in a full worker answered ${page.v.outcome}/${page.v.reason} at version ${b.version} (the hero's is ${ver}) after ${page.runs} runs`);
       }
+      if (b.state || b.hunt) problems.push('a page\'s poll in a full worker was sent the whole character, which the page drops');
       if ((await clockOf(db, left))[left[0]] !== p0) problems.push('a page\'s poll in a full worker moved its hunt');
       if ((await poll(worker())).v.outcome !== 'paid') problems.push('CONTROL: the same poll in a fresh worker did not save');
       await db.query('rollback to savepoint late');
@@ -1170,6 +1173,8 @@ const MUTANTS = [
     from: "    if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };\n", to: '' },
   { arm: 'WORKER', name: '[worker-cpu] a page\'s poll runs its engine in a full worker (eight of them stopped one at 2,247 ms)', file: join(FN, 'hunt-settle.js'),
     from: '    if (o.poll === true && !degraded && workerFull(budget)) {', to: '    if (false) {' },
+  { arm: 'WORKER', name: '[worker-cpu] a page\'s poll in a full worker is sent the whole character', file: join(FN, 'hunt-settle.js'),
+    from: "reason: 'cpu_worker', version: plan.version, now: new Date(plan.nowMs).toISOString() } };", to: "reason: 'cpu_worker', ...(await envOf()) } };" },
   { arm: 'WORKER', name: '[worker-cpu] a verb\'s own settle waits for another worker too', file: join(FN, 'hunt-settle.js'),
     from: '    if (o.poll === true && !degraded && workerFull(budget)) {', to: '    if (o.live === true && !degraded && workerFull(budget)) {' },
   { arm: 'WORKER', name: '[worker-cpu] a hunt deferred for the worker keeps its lease', file: join(FN, 'tick.js'),

@@ -27,8 +27,8 @@
   "live_measured": "2026-12-22",
   "replay_ms": 37135,
   "counts": {
-    "tracked_names": 1514,
-    "entries": 1311
+    "tracked_names": 1515,
+    "entries": 1312
   },
   "functions": [
     {
@@ -6698,7 +6698,8 @@
         "1560-world-boss-danger-catalogue.generated.sql",
         "1602-wickstead-pay-danger-catalogue.generated.sql",
         "1607-ash-gardens-coin-danger-catalogue.generated.sql",
-        "1622-charwood-danger-catalogue.generated.sql"
+        "1622-charwood-danger-catalogue.generated.sql",
+        "1634-early-levels-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d38e11e4ad367f151b11ed132b423c0c",
@@ -6707,12 +6708,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "cfed3b33c277928fbdfcd6f597081daa",
-        "norm_len": 1048,
+        "md5": "5b1b6d3c0090f765e0e723f23daeae2c",
+        "norm_len": 1052,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql, 1217-pay-bands-coin-danger-catalogue.generated.sql, 1226-wickstead-from-ten-danger-catalogue.generated.sql, 1251-new-grounds-danger-catalogue.generated.sql, 1272-depth-four-danger-catalogue.generated.sql, 1280-two-grounds-danger-catalogue.generated.sql, 1296-six-grounds-danger-catalogue.generated.sql, 1333-bellstone-danger-catalogue.generated.sql, 1353-quick-cellar-danger-catalogue.generated.sql, 1431-junk-cut-danger-catalogue.generated.sql, 1560-world-boss-danger-catalogue.generated.sql, 1602-wickstead-pay-danger-catalogue.generated.sql, 1607-ash-gardens-coin-danger-catalogue.generated.sql, 1622-charwood-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1622-charwood-danger-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql, 1217-pay-bands-coin-danger-catalogue.generated.sql, 1226-wickstead-from-ten-danger-catalogue.generated.sql, 1251-new-grounds-danger-catalogue.generated.sql, 1272-depth-four-danger-catalogue.generated.sql, 1280-two-grounds-danger-catalogue.generated.sql, 1296-six-grounds-danger-catalogue.generated.sql, 1333-bellstone-danger-catalogue.generated.sql, 1353-quick-cellar-danger-catalogue.generated.sql, 1431-junk-cut-danger-catalogue.generated.sql, 1560-world-boss-danger-catalogue.generated.sql, 1602-wickstead-pay-danger-catalogue.generated.sql, 1607-ash-gardens-coin-danger-catalogue.generated.sql, 1622-charwood-danger-catalogue.generated.sql, 1634-early-levels-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1634-early-levels-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_level_xp_max(p_level integer)",
@@ -6739,7 +6740,8 @@
         "1560-world-boss-danger-catalogue.generated.sql",
         "1602-wickstead-pay-danger-catalogue.generated.sql",
         "1607-ash-gardens-coin-danger-catalogue.generated.sql",
-        "1622-charwood-danger-catalogue.generated.sql"
+        "1622-charwood-danger-catalogue.generated.sql",
+        "1634-early-levels-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d4fae2d67e001e5299a98fb63c7a3a14",
@@ -6748,12 +6750,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7cf47731755f250d539b65f3da3b97e8",
-        "norm_len": 752,
+        "md5": "a73d8864a688c2573ab124222dfab769",
+        "norm_len": 756,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql, 1217-pay-bands-coin-danger-catalogue.generated.sql, 1226-wickstead-from-ten-danger-catalogue.generated.sql, 1251-new-grounds-danger-catalogue.generated.sql, 1272-depth-four-danger-catalogue.generated.sql, 1280-two-grounds-danger-catalogue.generated.sql, 1296-six-grounds-danger-catalogue.generated.sql, 1333-bellstone-danger-catalogue.generated.sql, 1353-quick-cellar-danger-catalogue.generated.sql, 1431-junk-cut-danger-catalogue.generated.sql, 1560-world-boss-danger-catalogue.generated.sql, 1602-wickstead-pay-danger-catalogue.generated.sql, 1607-ash-gardens-coin-danger-catalogue.generated.sql, 1622-charwood-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1622-charwood-danger-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql, 1209-newcomer-pace-danger-catalogue.generated.sql, 1217-pay-bands-coin-danger-catalogue.generated.sql, 1226-wickstead-from-ten-danger-catalogue.generated.sql, 1251-new-grounds-danger-catalogue.generated.sql, 1272-depth-four-danger-catalogue.generated.sql, 1280-two-grounds-danger-catalogue.generated.sql, 1296-six-grounds-danger-catalogue.generated.sql, 1333-bellstone-danger-catalogue.generated.sql, 1353-quick-cellar-danger-catalogue.generated.sql, 1431-junk-cut-danger-catalogue.generated.sql, 1560-world-boss-danger-catalogue.generated.sql, 1602-wickstead-pay-danger-catalogue.generated.sql, 1607-ash-gardens-coin-danger-catalogue.generated.sql, 1622-charwood-danger-catalogue.generated.sql, 1634-early-levels-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1634-early-levels-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_of(p_instance uuid)",
@@ -10034,7 +10036,8 @@
         "1350-small-company-ground-pay.generated.sql",
         "1530-ground-supply-cost.generated.sql",
         "1603-climbing-hour.generated.sql",
-        "1608-ash-gardens-coin-estimate.generated.sql"
+        "1608-ash-gardens-coin-estimate.generated.sql",
+        "1642-early-levels-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "91722d368ec7985bfa87133dd46587f6",
@@ -10043,12 +10046,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "75fe4e289a88c7e805a1dc3d50e60246",
-        "norm_len": 3582,
+        "md5": "7f0ec522ac5b46473bdcdb1f8d5490d6",
+        "norm_len": 3583,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1060-gold-estimate-catalogue.generated.sql, 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql, 1608-ash-gardens-coin-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1608-ash-gardens-coin-estimate.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1060-gold-estimate-catalogue.generated.sql, 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql, 1608-ash-gardens-coin-estimate.generated.sql, 1642-early-levels-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1642-early-levels-gold-estimate.generated.sql."
     },
     {
       "sig": "hr_gold_given_add(p_user uuid, p_slot integer, p_gold bigint)",
@@ -10145,7 +10148,8 @@
         "1350-small-company-ground-pay.generated.sql",
         "1530-ground-supply-cost.generated.sql",
         "1603-climbing-hour.generated.sql",
-        "1608-ash-gardens-coin-estimate.generated.sql"
+        "1608-ash-gardens-coin-estimate.generated.sql",
+        "1642-early-levels-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "384f660c4b87713077128f4bdd7ff4e1",
@@ -10154,12 +10158,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a45a1bdf3459dae1af36524f34b04c98",
-        "norm_len": 3216,
+        "md5": "0050565632475f6e3ec3c2d9c9ef3fd0",
+        "norm_len": 3217,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql, 1608-ash-gardens-coin-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1608-ash-gardens-coin-estimate.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql, 1608-ash-gardens-coin-estimate.generated.sql, 1642-early-levels-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1642-early-levels-gold-estimate.generated.sql."
     },
     {
       "sig": "hr_ground_pay_rows(p_hunt text, p_shape text)",
@@ -10183,7 +10187,8 @@
         "1350-small-company-ground-pay.generated.sql",
         "1530-ground-supply-cost.generated.sql",
         "1603-climbing-hour.generated.sql",
-        "1608-ash-gardens-coin-estimate.generated.sql"
+        "1608-ash-gardens-coin-estimate.generated.sql",
+        "1642-early-levels-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "02bbbbf07e59a9de7434bfc2d672c307",
@@ -10192,12 +10197,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a5263b5aae3d979f960d43f53a99d903",
-        "norm_len": 71681,
+        "md5": "c58de465ca33fed1fdac5321e3b4805a",
+        "norm_len": 68382,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql, 1608-ash-gardens-coin-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1608-ash-gardens-coin-estimate.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1119-ground-pay.generated.sql, 1190-ground-pay-levers.generated.sql, 1212-party-pay-ground-pay.generated.sql, 1218-pay-bands-coin-ground-pay.generated.sql, 1227-wickstead-from-ten-ground-pay.generated.sql, 1240-ladder-fade-ground-pay.generated.sql, 1256-new-grounds-ground-pay.generated.sql, 1274-depth-four-ground-pay.generated.sql, 1286-two-grounds-ground-pay.generated.sql, 1303-six-grounds-ground-pay.generated.sql, 1337-bellstone-ground-pay.generated.sql, 1350-small-company-ground-pay.generated.sql, 1530-ground-supply-cost.generated.sql, 1603-climbing-hour.generated.sql, 1608-ash-gardens-coin-estimate.generated.sql, 1642-early-levels-gold-estimate.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1642-early-levels-gold-estimate.generated.sql."
     },
     {
       "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
@@ -12473,7 +12478,8 @@
         "restate"
       ],
       "touched_by": [
-        "1197-party-storage-draw.sql"
+        "1197-party-storage-draw.sql",
+        "1670-own-version-first.sql"
       ],
       "live": {
         "md5": "0a669e75b8a3b6eaff98566016ca1a7f",
@@ -12482,11 +12488,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "0a669e75b8a3b6eaff98566016ca1a7f",
-        "norm_len": 3126,
+        "md5": "a908850d51a7d19ecfe9b0477d4494d5",
+        "norm_len": 3606,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1197-party-storage-draw.sql, 1670-own-version-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1670-own-version-first.sql."
     },
     {
       "sig": "hr_hunt_draw_even(p_wants jsonb, p_stock bigint)",
@@ -14137,6 +14144,7 @@
         "1179-saved-bar-untouched.sql",
         "1181-prep-bar-one-rule.sql",
         "1197-party-storage-draw.sql",
+        "1670-own-version-first.sql",
         "2027-04-13-hunt-preset-read.sql"
       ],
       "live": {
@@ -14146,11 +14154,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "27dd7142ae6a9f2472d38454f8aba8a2",
-        "norm_len": 8387,
+        "md5": "a8153c8e306fa5ff22c80d20f6e109bd",
+        "norm_len": 9632,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1179-saved-bar-untouched.sql, 1181-prep-bar-one-rule.sql, 1197-party-storage-draw.sql, 1670-own-version-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1670-own-version-first.sql."
     },
     {
       "sig": "hr_hunt_preset_read(p_slot integer, p_preset integer)",
@@ -14820,6 +14829,7 @@
         "1399-stamina-keep.sql",
         "1480-stamina-keep-out.sql",
         "1628-settle-leaf-functions.sql",
+        "1670-own-version-first.sql",
         "2026-10-23-hunt-settings-options.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-action-conditions.sql",
@@ -14840,12 +14850,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "79aef5bd431a1496a9d2c6fbc91ebd91",
-        "norm_len": 11874,
+        "md5": "3b15944451cc25cf274800f453826581",
+        "norm_len": 13119,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1062-store-step.sql, 1120-start-food.sql, 1125-drink-own-first.sql, 1179-saved-bar-untouched.sql, 1180-starter-bar-usable.sql, 1181-prep-bar-one-rule.sql, 1195-bar-counts-storage.sql, 1197-party-storage-draw.sql, 1399-stamina-keep.sql, 1480-stamina-keep-out.sql, 1628-settle-leaf-functions.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1628-settle-leaf-functions.sql."
+      "why": "STAGED for the v0.3.39 release by 1062-store-step.sql, 1120-start-food.sql, 1125-drink-own-first.sql, 1179-saved-bar-untouched.sql, 1180-starter-bar-usable.sql, 1181-prep-bar-one-rule.sql, 1195-bar-counts-storage.sql, 1197-party-storage-draw.sql, 1399-stamina-keep.sql, 1480-stamina-keep-out.sql, 1628-settle-leaf-functions.sql, 1670-own-version-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1670-own-version-first.sql."
     },
     {
       "sig": "hr_hunt_settle_held(p_instance uuid, p_world_from bigint, p_first jsonb, p_answer jsonb)",
@@ -17060,11 +17070,13 @@
       "sig": "hr_level_xp_in(p_xp bigint, p_pm integer)",
       "name": "hr_level_xp_in",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1603-climbing-hour.generated.sql",
-        "1608-ash-gardens-coin-estimate.generated.sql"
+        "1608-ash-gardens-coin-estimate.generated.sql",
+        "1642-early-levels-gold-estimate.generated.sql"
       ],
       "live": null,
       "replay": {
@@ -20659,7 +20671,8 @@
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
-        "1604-wickstead-trait-pieces-catalogue.generated.sql"
+        "1604-wickstead-trait-pieces-catalogue.generated.sql",
+        "1635-early-levels-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "190a5747e27555b824f4516d8332b03f",
@@ -20668,12 +20681,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "acb46c74f8b84b04fdf88067ebb2e43a",
-        "norm_len": 493,
+        "md5": "ba335bd0199fc20b221fd8eaf6cd0825",
+        "norm_len": 496,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1604-wickstead-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1635-early-levels-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -20908,7 +20921,8 @@
         "1356-quick-cellar-trait-pieces-catalogue.generated.sql",
         "1406-hunt-drops-trait-pieces-catalogue.generated.sql",
         "1579-named-finds-trait-pieces-catalogue.generated.sql",
-        "1604-wickstead-trait-pieces-catalogue.generated.sql"
+        "1604-wickstead-trait-pieces-catalogue.generated.sql",
+        "1635-early-levels-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e193cb3bf565c705a31c3ba273e8bd84",
@@ -20917,12 +20931,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3d37b6e4a31d8c04752dd3cc97d2bd1a",
-        "norm_len": 689,
+        "md5": "bf0d06b28da1a46d7b4b6e39b5d82d7c",
+        "norm_len": 692,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.38 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1604-wickstead-trait-pieces-catalogue.generated.sql."
+      "why": "STAGED for the v0.3.39 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1635-early-levels-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",
@@ -22622,7 +22636,8 @@
         "1350-small-company-ground-pay.generated.sql",
         "1530-ground-supply-cost.generated.sql",
         "1603-climbing-hour.generated.sql",
-        "1608-ash-gardens-coin-estimate.generated.sql"
+        "1608-ash-gardens-coin-estimate.generated.sql",
+        "1642-early-levels-gold-estimate.generated.sql"
       ],
       "live": {
         "md5": "37902f06d5ffeead6ce6840258d69eec",
@@ -24466,7 +24481,8 @@
         "1081-bench-cut-store-terms-catalogue.generated.sql",
         "1255-new-grounds-store-terms-catalogue.generated.sql",
         "1281-two-grounds-store-terms-catalogue.generated.sql",
-        "1297-six-grounds-store-terms-catalogue.generated.sql"
+        "1297-six-grounds-store-terms-catalogue.generated.sql",
+        "1605-early-levels-store-terms-catalogue.generated.sql"
       ],
       "live": {
         "md5": "00a58447be520b80f57795c7cdd6b66b",
@@ -24475,11 +24491,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "00a58447be520b80f57795c7cdd6b66b",
-        "norm_len": 1118,
+        "md5": "59bfcc0e2af8a86c4672aa2ed89827dc",
+        "norm_len": 1119,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1061-store-step-catalogue.generated.sql, 1081-bench-cut-store-terms-catalogue.generated.sql, 1255-new-grounds-store-terms-catalogue.generated.sql, 1281-two-grounds-store-terms-catalogue.generated.sql, 1297-six-grounds-store-terms-catalogue.generated.sql, 1605-early-levels-store-terms-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1605-early-levels-store-terms-catalogue.generated.sql."
     },
     {
       "sig": "hr_store_prices(p_step integer)",
@@ -27846,11 +27863,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9a90b4da48f89c9aa44c3493316d1a77",
-        "norm_len": 6252,
+        "md5": "7d66cc29fd52daf70e16160650a76ba7",
+        "norm_len": 6060,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1685-town-read-order.sql, which splices it (md5-pinned; the chain's touched_by misses a splice): its three writes of town_seen go through hr_town_seen_mark, so two town reads never wait on each other. Live is the current body, replay is the staged body from 1685-town-read-order.sql."
     },
     {
       "sig": "hr_town_note_job()",
@@ -28082,6 +28100,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_town_seen_mark(p_user uuid, p_slot integer, p_at timestamp with time zone)",
+      "name": "hr_town_seen_mark",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1685-town-read-order.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "2497375aff3c7a1dd3c2fabe1a24afe6",
+        "norm_len": 811,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.39 release by 1685-town-read-order.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1685-town-read-order.sql."
     },
     {
       "sig": "hr_town_show(p_slot integer, p_show text, p_price bigint, p_idem uuid)",
@@ -29281,7 +29318,8 @@
         "1073-k1-job-slice.sql",
         "1365-job-landing.sql",
         "1502-work-benches.sql",
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "1681-work-switch-marker.sql"
       ],
       "live": {
         "md5": "f6e846d9c60d08264a7f49327f2e0275",
@@ -29290,12 +29328,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "26bc971008fa52b17920617b93b50101",
-        "norm_len": 2811,
+        "md5": "c740f5c0a8425e330560f037cb18f046",
+        "norm_len": 3042,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1645-work-amounts.sql."
+      "why": "STAGED for the v0.3.39 release by 1073-k1-job-slice.sql, 1365-job-landing.sql, 1502-work-benches.sql, 1645-work-amounts.sql, 1681-work-switch-marker.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1681-work-switch-marker.sql."
     },
     {
       "sig": "hr_trade_level(p_xp bigint)",

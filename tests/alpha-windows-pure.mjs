@@ -568,10 +568,15 @@ async function planRules(base) {
   /* a store row's price as the line prints it, read from the data: this case pins the reader, not a price (a store price tune, such as
      lane/d-supply-prices' first pass, turned the literal red) */
   const gp = (id) => BASIC_SUPPLIES.find((b) => b.id === id).price.toLocaleString('en-US') + ' gp';
+  /* a Shop food's or drink's slot spends the hero's own version of it first, and the server counts that on the slot (1670-own-version-first.sql) */
+  const owned = (slots, packed) => slots.map((s) => {
+    const b = s.action.type === 'consume' && BASIC_SUPPLIES.find((x) => x.id === s.action.id), kept = !!b && slots.some((x) => x.enabled === false && x.action.id === b.partner);
+    return b ? { ...s, own: kept ? null : { item: b.partner, count: packed[b.partner] || 0 } } : s;
+  });
   const barOf = (role, slots) => ({ preset: 0, presets: [], role, slots, store: LIVE, supply_source: 'mine', on_empty: 'switch' });
-  const inHunt = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, slots), equipment, inventory: {},
+  const inHunt = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, owned(slots, packed)), equipment, inventory: {},
     hunt: { session_id: 's-1', hunt_id: 'mosslight_glade', session: { bag: Object.entries(packed).map(([item, left]) => ({ item, left })) } } });
-  const inTown = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, slots), equipment, inventory: packed });
+  const inTown = (name, role, slots, packed, equipment) => sess({ name, hunt_settings: barOf(role, owned(slots, packed)), equipment, inventory: packed });
   const prepOf = (cs, id) => (readinessOf(cs).checks.find((c) => c.id === id) || {}).text;
   const beforeOf = (cs, id) => (beforeLines(cs).find((l) => l.id === id) || {}).text;
   const eat = (id) => slot('consume', id);
@@ -588,8 +593,12 @@ async function planRules(base) {
     ['Eddie drink', 'drink', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], 'Drink: Thin Carrot Juice (' + gp('thin_carrot_juice') + ')'],
     ['Eddie ammo', 'ammo', ['Cheeseburger Eddie', 'melee_dps', ...EDDIE], undefined],
     ['Fremulon ammo', 'ammo', ['Fremulon', 'ranger', ...FREMULON], FREMULON_SAYS],
-    /* the player's order stands: a store slot ahead of his own is said as what it is, the store first */
-    ['store ahead of own', 'food', ['A', 'melee_dps', [eat('salted_shrimp'), eat('cooked_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + gp('salted_shrimp') + '), then 5 Cooked Shrimp'],
+    /* own goods first (the owner, 2026-12-23): a Shop food spends the hero's own version of it, then the Shop's, with or without a slot of its own... */
+    ['a Shop slot over its own version', 'food', ['A', 'melee_dps', [eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: 5 Cooked Shrimp, then Salted Shrimp (' + gp('salted_shrimp') + ')'],
+    ['a Shop slot ahead of its own version', 'food', ['A', 'melee_dps', [eat('salted_shrimp'), eat('cooked_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: 5 Cooked Shrimp, then Salted Shrimp (' + gp('salted_shrimp') + ')'],
+    ['a Shop drink over its own version', 'drink', ['A', 'mage', [eat('thin_turnip_juice')], { turnip_juice: 5 }, { weapon: 'practice_staff' }], 'Drink: 5 Turnip Juice, then Thin Turnip Juice (' + gp('thin_turnip_juice') + ')'],
+    /* ...and only its own version: the player's order stands between two foods, the store's first */
+    ['a Shop slot ahead of another own food', 'food', ['A', 'melee_dps', [eat('salted_shrimp'), eat('cooked_trout')], { cooked_trout: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + gp('salted_shrimp') + '), then 5 Cooked Trout'],
     /* the bar's pick first, its own and then its store partner; the worn ammo is the backup (Tyler 2026-12-20) */
     ['the engine\'s order', 'ammo', ['A', 'ranger', [shoot('steel_arrows')], { steel_arrows: 5, iron_arrows: 3 }, { weapon: 'willow_longbow', ammo: 'iron_arrows' }], 'Ammo: 5 Steel Arrows, then Plain Steel Arrows (1 gp per 2 shots)'],
     /* a free stack the bar picks ends the line: nothing behind it ever flies, the store included */
@@ -599,7 +608,8 @@ async function planRules(base) {
     /* the worn slot empty, own stock behind: the store is reached only when it is gone, and idle stock is said beside it */
     ['store with stock idle', 'ammo', ['A', 'ranger', [], { mithril_arrows: 9 }, { weapon: 'willow_longbow', ammo: 'steel_arrows' }], 'Ammo: no Steel Arrows left, then Plain Steel Arrows (1 gp per 2 shots). Nothing uses the 9 Mithril Arrows in the bag'],
     /* a slot switched Off spends nothing */
-    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Shrimp in the bag'],
+    ['an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_trout'), { enabled: false }), eat('salted_shrimp')], { cooked_trout: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Trout in the bag'],
+    ['its own version kept on an Off slot', 'food', ['A', 'melee_dps', [Object.assign(eat('cooked_shrimp'), { enabled: false }), eat('salted_shrimp')], { cooked_shrimp: 5 }, { weapon: 'steel_hatchets' }], 'Food: Salted Shrimp (' + LIVE.find((b) => b.id === 'salted_shrimp').price + ' gp). Nothing uses the 5 Cooked Shrimp in the bag'],
   ];
   /* every tier, every line: own stock counted, then its store row at the server's price */
   const KIND_64 = { heal: ['food', 'Food'], mana: ['drink', 'Drink'] };
@@ -1195,28 +1205,31 @@ async function itemTruthRules(base) {
   /* "... has not priced this yet" reads as an unfinished game: nowhere in the client. */
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'vendor' ? [] : walk(join(d, e.name))) : e.name.endsWith('.js') ? [join(d, e.name)] : []));
   for (const f of walk(join(base, 'src'))) if (/has not priced this yet/.test(readFileSync(f, 'utf8'))) fails.push('AW-60 ' + f.slice(base.length) + ' still says "has not priced this yet"');
-  /* BUG 10: a slot names ONE item, so own food the bar doesn't name goes unused: Before you go says so, beside what the bar will do. */
+  /* BUG 10: a slot spends ONE item and its own version, so any other own food goes unused: Before you go says so, beside what the bar will do. */
   const slot = (id) => ({ action: { type: 'consume', id }, conditions: [], join: 'and', usable: true });
   const STORE = FIXTURE.hunt_settings.store;
   const sess = (slots, inv) => { const e = { hunt_settings: { preset: 0, presets: [], slots, store: STORE }, state: { gold: 500 }, inventory: inv, stamina: { ms: 28800000, at: '2026-10-22T00:00:00Z', max_ms: 28800000 }, equipment: { weapon: 'practice_sword' } }; return { read: (k) => e[k] }; };
   const lines = (cs) => beforeLines(cs).map((l) => l.text).join(' | ');
   const starter = [slot('cooked_shrimp'), slot('salted_shrimp'), slot('thin_turnip_juice')];
-  const unused = lines(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 }));
-  if (!unused.includes('Nothing uses the 78 Turnip Juice in the bag') || !unused.includes('Nothing uses the 112 Cooked Trout in the bag')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
+  const unused = lines(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 }));
+  if (!unused.includes('Nothing uses the 78 Carrot Juice in the bag') || !unused.includes('Nothing uses the 112 Cooked Trout in the bag')) fails.push('AW-60 Before you go, own stock unused: ' + unused);
+  /* a Shop drink's slot spends the hero's own version: never said unused, and nothing to put on the bar */
+  const twin = sess(starter, { turnip_juice: 78, cooked_shrimp: 34 });
+  if (/Nothing uses /.test(lines(twin)) || beforeLines(twin).some((l) => l.bar)) fails.push('AW-60 Before you go, juice under the Shop\'s: ' + lines(twin));
   const named = lines(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (/Nothing uses /.test(named) || !named.includes('Drink: 78 Turnip Juice')) fails.push('AW-60 Before you go, own juice on the bar: ' + named);
   const noDrink = lines(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 }));
   if (!noDrink.includes('Drink: none on the action bar. Nothing uses the 78 Turnip Juice in the bag')) fails.push('AW-60 Before you go, no drink slot: ' + noDrink);
-  /* ...AND IN STORAGE, where a job's goods land and a start draws what the bar names (playtest loop 12: 1,460 juice there, the store's bought) */
-  const inStorage = (slots) => { const cs = sess(slots, { cooked_shrimp: 34 }), e = { bank: { turnip_juice: 1460 } }; return { read: (k) => e[k] || cs.read(k) }; };
-  if (!lines(inStorage(starter)).includes('Not on the action bar: 1,460 Turnip Juice in Storage')) fails.push('AW-60 Before you go, own juice in Storage: ' + lines(inStorage(starter)));
-  const bars = beforeLines(inStorage(starter)).filter((l) => l.bar).map((l) => l.bar).join() + '|' + beforeLines(inStorage([slot('cooked_shrimp'), slot('turnip_juice')])).filter((l) => l.bar).length;
-  if (bars !== 'turnip_juice|0') fails.push('AW-60 Put on the bar for juice in Storage reads ' + bars);
+  /* ...AND IN STORAGE, where a job's goods land and a start draws what the bar spends (playtest loop 12: 1,460 juice there, the store's bought) */
+  const inStorage = (slots) => { const cs = sess(slots, { cooked_shrimp: 34 }), e = { bank: { carrot_juice: 1460 } }; return { read: (k) => e[k] || cs.read(k) }; };
+  if (!lines(inStorage(starter)).includes('Not on the action bar: 1,460 Carrot Juice in Storage')) fails.push('AW-60 Before you go, own juice in Storage: ' + lines(inStorage(starter)));
+  const bars = beforeLines(inStorage(starter)).filter((l) => l.bar).map((l) => l.bar).join() + '|' + beforeLines(inStorage([slot('cooked_shrimp'), slot('carrot_juice')])).filter((l) => l.bar).length;
+  if (bars !== 'carrot_juice|0') fails.push('AW-60 Put on the bar for juice in Storage reads ' + bars);
   /* ...WITH ITS ONE PRESS (fast-forward round 3, pass G: 400 Cooked Shark packed, 820 store food bought): each line that names an unused own
      stack carries the item Put on the bar sets (hunts.js before-bar, bar-assign.js assignToBar: ahead of the store's slot); a line whose
      stack the bar names carries none */
   const presses = (cs) => beforeLines(cs).filter((l) => l.bar).map((l) => l.id + '=' + l.bar).join();
-  if (presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=turnip_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { turnip_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
+  if (presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })) !== 'food=cooked_trout,drink=carrot_juice') fails.push('AW-60 Before you go offers Put on the bar for ' + presses(sess(starter, { carrot_juice: 78, cooked_trout: 112, cooked_shrimp: 34 })));
   if (presses(sess([slot('cooked_shrimp'), slot('turnip_juice')], { turnip_juice: 78, cooked_shrimp: 34 })) !== '') fails.push('AW-60 Before you go offers Put on the bar for a stack the bar names');
   if (presses(sess([slot('cooked_shrimp')], { turnip_juice: 78, cooked_shrimp: 34 })) !== 'drink=turnip_juice') fails.push('AW-60 a drink with no bar slot offers no Put on the bar');
   /* THE RARE PICK OVER AN EMPTY GRID POINTS AT THE RARE PIECES (fast-forward round 3, pass G: "No matches" with the Signature in the strip right
@@ -1696,6 +1709,9 @@ async function playtestRules(base) {
   const hub = (slots) => foodOf([{ id: 'cooked_shark', qty: 400 }], slots === null ? null : settingsOf(csOf(slots)));
   const f = [hub([slot(storeFood)]), hub([slot('cooked_shark')]), hub(null)].map((x) => x.n + '/' + (x.idle ? x.idle.qty : 0));
   if (f.join() !== '0/400,400/0,400/0') fails.push('AW-83 the food socket counts ' + f.join(', ') + ' (want 400 Cooked Shark idle while no slot names it)');
+  /* ...and a Shop slot spends its own version, unless a slot of that version is switched Off (1670-own-version-first.sql: goods kept to sell) */
+  const kept = [[slot('salted_shark')], [slot('salted_shark'), { ...slot('cooked_shark'), enabled: false }]].map((x) => hub(x)).map((x) => x.n + '/' + (x.idle ? x.idle.qty : 0));
+  if (kept.join() !== '400/0,0/400') fails.push('AW-83 a Shop slot over its own version, then with that switched Off, counts ' + kept.join(', '));
   /* AW-83b (QA blind 12-11): food held only in Storage is what a start draws (1127, 1193), so the town socket counts it */
   const { foodStockOf } = await imp('src/shell/widgets/vitals-hub.js');
   const town = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 5 }], [{ id: 'cooked_shark', qty: 150 }]), settingsOf(csOf([slot('cooked_shark')])));
@@ -1705,6 +1721,18 @@ async function playtestRules(base) {
   const share = settingsOf(csOf([{ ...slot('cooked_shark'), count: 73 }]));
   const split = foodOf(foodStockOf([{ id: 'cooked_shark', qty: 12 }], [{ id: 'cooked_shark', qty: 280 }, { id: 'cooked_trout', qty: 50 }], share), share);
   if (split.n !== 73 || !split.idle || split.idle.qty !== 50) fails.push('AW-83c the town food socket counts ' + split.n + ', idle ' + JSON.stringify(split.idle) + ' (want 73, the slot\'s server count, and 50 Cooked Trout idle)');
+  /* AW-83d the action bar's and Configure action's cost line in town says what the slot counts (played 2026-12-23: "300" on a Shop drink's slot over a tip
+     that read "Cost: 1 Thin Turnip Juice (6 g)"), and with the hero's own kept on a slot switched Off it is the Shop's price again */
+  const { spendable } = await imp('src/shell/widgets/vitals-hub.js'), { factsOf } = await imp('src/shell/action-facts.js');
+  const tip = (slots) => {
+    const store = [{ id: 'salted_shark', kind: 'heal', partner: 'cooked_shark', heals: 396, price: 44 }];
+    const set = settingsOf({ read: (k) => (k === 'hunt_settings' ? { preset: 0, slots, store, on_empty: 'switch' } : null) }), at = { read: (k) => (k === 'bank' ? { cooked_shark: 280 } : null) };
+    const f = factsOf({ type: 'consume', id: 'salted_shark' }, { bag: spendable(at, [{ id: 'cooked_shark', qty: 12 }], set), store, set });
+    return f.cost + ' ' + f.numbers.join();
+  };
+  const own83 = (count) => ({ ...slot('salted_shark'), own: count === null ? null : { item: 'cooked_shark', count } });
+  const tips = [tip([own83(73)]), tip([own83(null), { ...slot('cooked_shark'), count: 73, enabled: false }])];
+  if (tips[0] !== 'Cost: 1 Cooked Shark, 73 left, then 1 Salted Shark (44 g) Restores ' + CONSUMABLES.cooked_shark.amount + ' health' || tips[1] !== 'Cost: 1 Salted Shark (44 g) Restores 396 health') fails.push('AW-83d the cost lines in town read ' + JSON.stringify(tips));
   /* AW-84 */
   const { tipHtml } = await imp('src/shell/windows/item-tip.js');
   const plain = (s) => s.replace(/<[^>]+>/g, '|');
@@ -1763,7 +1791,7 @@ const MUTANTS = [
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
   ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')]", "['eat', t('bar.verb_eat')]"],
   ['ff6: the town food socket leaves Storage out (qa 12-11)', 'src/shell/widgets/vitals-hub.js', '  if (!bank || !bank.length) return bag;', '  return bag;'],
-  ['ff6: the town food socket counts all of Storage over the slot\'s share (qa mid 12-11)', 'src/shell/widgets/vitals-hub.js', " && Number.isInteger(s.count) && m.has(s.action.id)) m.set(s.action.id, s.count);", ' && false) m.set(s.action.id, s.count);'],
+  ['ff6: the town food socket counts all of Storage over the slot\'s share (qa mid 12-11)', 'src/shell/widgets/vitals-hub.js', "if (own && m.has(own.id)) m.set(own.id, own.n);", ''],
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
   ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],
@@ -1817,7 +1845,12 @@ const MUTANTS = [
   ['item truth: panel: a message already read still toasts (AW-61)', 'src/shell/social-watch.js', " || (a.kind === 'whisper' && !unread.has(a.peer))", ''],
   ['item truth: Before you go never looks in Storage', 'src/shell/hunt-go.js', 'const could = drawable(carried, stored);', 'const could = carried;'],
   ['item truth: Before you go hides the spare juice', 'src/shell/hunt-go.js', "const spare = usable && HEADS_UP_KINDS.has(kind) ? spareWords(kind, could, barNames(s)) : '';", "const spare = '';"],
-  ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').map((sl) => sl.action.id));", 'const barNames = () => new Set();'],
+  ['item truth: Before you go nags about what is on the bar', 'src/shell/hunt-go.js', "const barNames = (s) => new Set(s.slots.filter((sl) => !sl.empty && sl.enabled !== false && sl.action.type === 'consume').flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));", 'const barNames = () => new Set();'],
+  ['item truth: Before you go calls the own version of a Shop drink unused', 'src/shell/hunt-go.js', '.flatMap((sl) => [sl.action.id, ownVersionOf(sl.action.id, s.slots)]));', '.map((sl) => sl.action.id));'],
+  ['ff6: the tip prices and heals by the Shop\'s row over the hero\'s own version', 'src/shell/cast-facts.js', 'return qtyOf(c && c.bag, twin) > 0 ? twin : id;', 'return id;'],
+  ['ff6: in town the tip reads the bag without Storage', 'src/shell/widgets/vitals-hub.js', '(huntBagOf(cs) ? bag : foodStockOf(bag, bankOf(cs), set));', 'bag;'],
+  ['ff6: a slot switched Off does not keep its food', 'src/data/consumables.js', 's.enabled === false && s.action.id === twin', 'false'],
+  ['plans: AW-64 a Shop slot hides the own version it spends first', 'src/shell/hunt-go.js', 'own: sl.twin && sl.twin.n > 0 ? { ...sl.twin } : null,', 'own: null,'],
   ['item truth: no drink slot, no word', 'src/shell/hunt-go.js', "if (spare) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'", "if (false) out.push({ id: kind, bar: spare.id, text: t('hunting.no_bar_slot'"],
   ['item truth: panel: own stock goes behind the store again', 'src/shell/bar-assign.js', 'const store = named ? -1 : storeSlotFor(wire, id);', 'const store = -1;'],
   ['item truth: panel: own stock keeps its own lower condition', 'src/shell/bar-assign.js', 'conditions: conditions.map((c) => Object.assign({}, c)), join };', 'conditions: startConditions(action), join };'],

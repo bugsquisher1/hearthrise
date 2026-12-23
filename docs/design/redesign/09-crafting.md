@@ -238,6 +238,8 @@ The basic system stays exactly as the player knows it: a hero uses carried stock
 | Price | `storeCeiling` times the reference price of the crafted good of that strength (start 1.5) | Whatever players ask. In practice between the floor and the ceiling |
 | Trade | Never an item. It cannot be resold | Trades freely |
 
+**"Used first" holds whatever the slot names (2026-12-23, `1670-own-version-first.sql`).** A slot set to a store food or drink spends the hero's own crafted version of that same good while the hunt carries any, then buys the store's. Runes and arrows already did. Off means off: a crafted good on a slot switched Off is kept, to sell or to save, and the store's slot only buys. Before, a bar that named only the store's drink never touched the drink its own company made, so crafting for your own hunts saved nothing.
+
 So the store is a price ceiling and a safety net. It is not a supplier of anything good. A crafted kit wins twice, on price and on strength, and the two wins are separate levers.
 
 **How large the strength gap is.** A Master kit against a store kit is `storeLag` plus two quality rungs: 30 item steps at the starting values. The kit is one part of a hero's rating at weight `kitWeight` (start 0.15), so that is 4.5 hero steps. COMPUTED on `04`'s example ratios: about 3.2% more XP and 1.6% more coin an hour. I think that is too small to be felt, and the Lab should search `kitWeight` and `storeLag` until the gap is 6 to 10 hero steps, 4 to 7% of pace. It must stay small enough that a company on store basics still holds its ground one stance lower.

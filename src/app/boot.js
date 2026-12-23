@@ -108,19 +108,6 @@ function loadGameHalf(doc) {
   return ready.then(() => import('./game-half.js')).then((m) => { G = m; useHeroReaders(m.HERO_READERS); return m; });
 }
 
-/** A private broadcast topic on the shared client: (topic, onMessage, onStatus) => leave. */
-function channelFor(client, auth) {
-  return (topic, onMessage, onStatus) => {
-    try { client.realtime.setAuth(auth.token()); } catch (e) { /* the join reports it */ }
-    const ch = client.channel(topic, { config: { private: true } });
-    ch.on('broadcast', { event: G.FRAME_EVENT }, (m) => onMessage(m && m.payload));
-    /* Left once; a status after the leave (removeChannel's own CLOSED) is not reported back. */
-    let left = false;
-    ch.subscribe((status) => { if (!left) onStatus(status); });
-    return () => { if (left) return; left = true; client.removeChannel(ch); };
-  };
-}
-
 function startApp(win) {
   /* What this load saw go wrong (src/net/diagnostics.js), on every host: a player's report attaches it.
      First, so its console copy sits under Sentry's. Then errors and replays (src/net/observability.js):
@@ -309,7 +296,7 @@ function startApp(win) {
     const tokenForCall = async () => { const t = await tokens.fresh(); timing.sending(); return t; };
     const server = createServerLink({ url: SUPABASE_CONFIG.url, publishableKey: SUPABASE_CONFIG.publishableKey, token: tokenForCall, renew: tokens.renew, held: tokens.held, watch: connection, press: G.createPressKeys,
       stale: () => fresh.check(true) });
-    account = new G.AccountSession({ auth, server, tab: HS.session, channel: channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
+    account = new G.AccountSession({ auth, server, tab: HS.session, channel: G.channelFor(client, auth), tabBus: G.createTabBus(win, auth.userId()),
       social: (acc) => new G.SocialSession({ account: acc, realtime: G.createSocialRealtime(client, auth.token, { fresh: tokens.fresh, delay: G.reconnectDelay }) }) });
     account.subscribe((why) => {
       if (why === 'closed-game') showClosed();

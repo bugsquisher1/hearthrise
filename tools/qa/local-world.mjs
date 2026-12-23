@@ -25,6 +25,7 @@
 //   import { openWorld } from './tools/qa/local-world.mjs';
 //   const world = await openWorld();                     // { url, db, skip, wait, days, now, tick, play, close }; one world per process
 //   openWorld({ liveCalendar: true })                    // the live events on the wall clock, as serve and smoke play them (default: the guards' quiet calendar)
+//   openWorld({ tokenTtlS: 120 })                        // sign-ins run out after that many seconds (production: an hour) and a push topic is closed when its token does
 //   openWorld({ dayTurns: true })                        // waits TURN THE DAY at each UTC midnight they cross (world.turnDay below): a long bot run's day caps reset
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
 //   play({ locale: 'pt-BR' }) is a browser set to that language: the page opens in it (src/platform/language.js).
@@ -384,17 +385,17 @@ async function createIssuer(origin) {
   return { jwks: { keys: [jwk] }, sign, issuer: origin + '/auth/v1' };
 }
 
-function createAuthShim({ db, issuer }) {
+function createAuthShim({ db, issuer, ttlS = 3600 }) {
   const byEmail = new Map(), refresh = new Map();
   let nextIp = 10;
   const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
     created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.meta || {}, identities: [{ id: u.id, provider: 'email' }] });
   async function session(u) {
-    const now = Math.floor(Date.now() / 1000), exp = now + 3600;
+    const now = Math.floor(Date.now() / 1000), exp = now + ttlS;
     const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID() });
     const rt = randomUUID();
     refresh.set(rt, u);
-    return { access_token: access, token_type: 'bearer', expires_in: 3600, expires_at: exp, refresh_token: rt, user: userJson(u) };
+    return { access_token: access, token_type: 'bearer', expires_in: ttlS, expires_at: exp, refresh_token: rt, user: userJson(u) };
   }
   const refuse = (status, code, msg) => ({ status, body: { code: status, error_code: code, msg } });
   return {
@@ -501,9 +502,15 @@ function createRest({ db, ipOf, verify }) {
 }
 
 // ── THE PUSH (Realtime's Phoenix socket over a bare RFC 6455) ────────────
-function createPush(db) {
+/* `watch`: the topic's token is checked as Realtime checks it (openWorld tokenTtlS): a join with one that ran out is refused, and a topic whose
+   token runs out is CLOSED unless the page sent a newer one first. Without it a topic lives as long as its socket. */
+function createPush(db, { watch = false } = {}) {
   const sockets = new Set();
   let pushed = 0;
+  const expOf = (jwt) => { try { return JSON.parse(Buffer.from(String(jwt).split('.')[1], 'base64url').toString()).exp * 1000; } catch { return 0; } };
+  const drop = (s, topic) => { const at = s.topics.get(topic); s.topics.delete(topic); s.until.delete(topic); sendTo(s, { join_ref: at, ref: at, topic, event: 'phx_close', payload: {} }); };
+  const expiry = watch ? setInterval(() => { for (const s of sockets) for (const [topic, at] of s.until) if (at <= Date.now()) drop(s, topic); }, 500) : null;
+  if (expiry) expiry.unref();
   const frame = (text) => {
     const data = Buffer.from(text);
     const head = data.length < 126 ? Buffer.from([0x81, data.length])
@@ -520,9 +527,22 @@ function createPush(db) {
     try { m = JSON.parse(raw); } catch { return; }
     if (Array.isArray(m)) { s.array = true; m = { join_ref: m[0], ref: m[1], topic: m[2], event: m[3], payload: m[4] }; }
     const ok = (response) => sendTo(s, { join_ref: m.join_ref, ref: m.ref, topic: m.topic, event: 'phx_reply', payload: { status: 'ok', response: response || {} } });
-    if (m.event === 'phx_join') { s.topics.set(m.topic, m.ref); ok({ postgres_changes: [] }); }
-    else if (m.event === 'phx_leave') { s.topics.delete(m.topic); ok(); sendTo(s, { join_ref: m.join_ref, ref: m.ref, topic: m.topic, event: 'phx_close', payload: {} }); }
-    else ok();
+    if (m.event === 'phx_join') {
+      if (s.topics.has(m.topic)) drop(s, m.topic);   // Phoenix closes the older join of the same topic, by ITS join ref
+      const until = watch ? expOf(m.payload && m.payload.access_token) : 0;
+      if (watch && until <= Date.now()) { sendTo(s, { join_ref: m.join_ref, ref: m.ref, topic: m.topic, event: 'phx_reply', payload: { status: 'error', response: { reason: 'InvalidJWTToken: Token has expired' } } }); return; }
+      s.topics.set(m.topic, m.ref); if (watch) s.until.set(m.topic, until);
+      ok({ postgres_changes: [] });
+    } else if (m.event === 'phx_leave') {
+      /* Phoenix: the leave of a join it no longer holds changes nothing, and a close always names the join it ends. Naming the leave's own (null for
+         a join that never left the page) closed the topic the page had joined since, and its pushes stopped (2026-12-23). */
+      const at = s.topics.get(m.topic);
+      ok();
+      if (at !== undefined && (m.join_ref === null || m.join_ref === undefined || m.join_ref === at)) drop(s, m.topic);
+    } else if (m.event === 'access_token' && watch && s.topics.has(m.topic)) {
+      const until = expOf(m.payload && m.payload.access_token);
+      if (until <= Date.now()) drop(s, m.topic); else s.until.set(m.topic, until);
+    } else ok();
   }
   function onData(s, chunk) {
     s.buf = Buffer.concat([s.buf, chunk]);
@@ -545,7 +565,7 @@ function createPush(db) {
     upgrade(req, socket) {
       const accept = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
       socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + accept + '\r\n\r\n');
-      const s = { socket, buf: Buffer.alloc(0), topics: new Map(), array: false };
+      const s = { socket, buf: Buffer.alloc(0), topics: new Map(), until: new Map(), array: false };
       sockets.add(s);
       socket.on('data', (c) => onData(s, c));
       socket.on('close', () => sockets.delete(s));
@@ -561,7 +581,7 @@ function createPush(db) {
       }
     },
     pushed: () => pushed,
-    close() { for (const s of sockets) s.socket.destroy(); },
+    close() { clearInterval(expiry); for (const s of sockets) s.socket.destroy(); },
   };
 }
 
@@ -614,7 +634,7 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
 }
 
 /**
- * @param {{port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
+ * @param {{port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean, tokenTtlS?: number}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
  *   on skip); liveFiles: re-read client files on every request (serve), else each is read once; site: the folder the client's files are
  *   served from (the Pages artifact, `node tools/build-site.mjs`), default the repository. The engine and the chain are always the repository's.
  *   liveCalendar: the live events armed as the chain arms them, on the wall clock (serve and smoke: the calendar production plays); default
@@ -696,11 +716,11 @@ export async function openWorld(o = {}) {
   const unfence = fenceFetch(origin, offsite);
 
   auth.issuer = await createIssuer(origin);
-  auth.shim = createAuthShim({ db, issuer: auth.issuer });
+  auth.shim = createAuthShim({ db, issuer: auth.issuer, ttlS: Number.isFinite(o.tokenTtlS) ? o.tokenTtlS : 3600 });
   const { verifyJwt } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/jwt.js')).href);
   verifyJwtFn = (token) => verifyJwt(token, { jwksUrl: origin + '/auth/v1/.well-known/jwks.json', issuer: auth.issuer.issuer });
   rest = createRest({ db, ipOf: auth.shim.ipOf, verify: verifyJwtFn });
-  push = createPush(db);
+  push = createPush(db, { watch: Number.isFinite(o.tokenTtlS) });
   engine = await loadEngine(db, { HR_ENGINE_DB_URL: 'postgres://local-world@127.0.0.1:6543/local', HR_TICK_SHARED_SECRET: tickSecret, SUPABASE_URL: origin, SUPABASE_PUBLISHABLE_KEYS: '{"default":"sb_publishable_local_world"}' });
 
   /* THE WORLD TICK, the production path: the cron body queues signed POSTs (pg_net's shape), the handler verifies and settles them.

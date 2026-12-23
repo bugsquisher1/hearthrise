@@ -158,6 +158,8 @@
 :root[data-ui="iron"] .id-colors { display: grid; gap: calc(2.5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-colors > div { display: contents; }
 :root[data-ui="iron"] .id-colors:has([role]) { grid-template-columns: 1fr auto; column-gap: var(--m-ap); align-items: center; color: var(--k-label); }
+/* "Painel da Saia" is a px wider than its column: on two lines it pushed the page's last line under the presses at 1366 x 768 */
+:root[data-ui="iron"]:not(:lang(en)) .id-colors:has([role]) { column-gap: 0; letter-spacing: -.01em; }
 :root[data-ui="iron"] .id-colors > [role] { display: flex; }
 :root[data-ui="iron"] .id-dye { flex: none; width: 18px; height: 20px; padding: 0; border: solid var(--k-void); border-width: 2px 1px; background: var(--d); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--k-value) 16%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--k-void) 35%, transparent); cursor: pointer; outline: none; }
 :root[data-ui="iron"] .id-dye:is(:hover, :focus-visible) { border-color: var(--k-bronze); }

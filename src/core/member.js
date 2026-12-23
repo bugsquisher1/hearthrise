@@ -439,6 +439,8 @@ export function memberSide(mi, ctx) {
         ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),
         /* THE STANDING RULE the build plays through (src/core/talents.js standingBuild; hunt-spawn.js heroSetup `standing`): only while it is on */
         ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),
+        /* THE TALENTS (src/core/roads.js; hunt-spawn.js heroSetup): DARK, only on a hero handed them */
+        ...(h.roads && typeof h.roads === 'object' ? { roads: h.roads } : {}),
         /* THE LEVEL ITS BAR WAS PLACED AT and its source (hunt-spawn.js heroAtLevel), only on a hero a Level decides */
         ...(Number.isInteger(h.barLevel) && h.barSource && typeof h.barSource === 'object' ? { barLevel: h.barLevel, barSource: h.barSource } : {}),
         /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js; hunt-spawn.js heroSetup): DARK, only on a hero handed them */

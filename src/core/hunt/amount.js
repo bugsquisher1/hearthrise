@@ -47,6 +47,7 @@ import { imbueRows, convertMult } from '../imbue.js';
 import { elementOn } from './targeting.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { isHero, isMonster } from './sides.js';
+import { roadDealt, roadTaken, roadHeal, roadShare } from './road-rows.js';
 
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const int = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : 0; };
@@ -247,9 +248,14 @@ export function chainSteps(inst, u, channel, c, other) {
 }
 /** `n` moved by those steps (a heal or a shell off the scale), a whole number of at least 1; `n` itself at 0 steps. */
 export function chainHeal(inst, u, n, c) {
-  const steps = n > 0 && isHero(u) ? chainSteps(inst, u, 'heal', c, null) : 0;
-  return steps ? Math.max(1, Math.round(n * ratioAt(steps))) : n;
+  if (!(n > 0) || !isHero(u)) return n;
+  const steps = chainSteps(inst, u, 'heal', c, null), k = u.roads ? roadHeal(u, c) : 1;
+  return steps || k !== 1 ? Math.max(1, Math.round(n * k * ratioAt(steps))) : n;
 }
+
+/* WHAT THE STATUSES ON A BLOW ALREADY MAKE OF IT on the scale (`pm`: a boon on its dealer, a guard on its target), as the held steps
+   blowAmount counts: the share the Talents' party limits stand beside (road-rows.js) */
+const heldMult = (pm) => (pm ? ratioOf(held(stepsOf(Math.max(1, 1000 + pm) / 1000))) : 1);
 
 /**
  * ONE BLOW ON THE SCALE (damage.js hurt): c = { source, target, mean (the move's mean, in the source's units: a hero's thousandths of its top,
@@ -257,7 +263,7 @@ export function chainHeal(inst, u, n, c) {
  * this blow), ward (the blow has an element: it reads ward), answerPm (a hero's weapon weakness x enchant, permille), banePm (its bane), ammoSt (the steps
  * of the ammo this shot spent, else the worn one's: the unit's `ammoSt`), markPm (the
  * target's mark and marking statuses), slowPm (the source's slow), critMult, rng, trace?, tag? (the hit's tag: the move a worn Trait's `move`
- * reads) }. Answers the whole HP it lands (at least 1); the worn Traits that held on it are left on c.traits (trait-rules.js withTraits).
+ * reads), guardedPm (what the party's guards take off a blow at this hero, inside markPm already: road-rows.js) }. Answers the whole HP it lands (at least 1); the worn Traits that held on it are left on c.traits (trait-rules.js withTraits).
  */
 export function blowAmount(inst, c) {
   const { source, target } = c;
@@ -270,6 +276,8 @@ export function blowAmount(inst, c) {
     if (isHero(source)) {
       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
+      /* THE TALENTS (road-rows.js): plain shares, the same way */
+      if (source.roads) base *= roadDealt(inst, source, target, c, heldMult(Math.max(0, int(c.dealerPm))));
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
       cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c)
         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);
@@ -281,6 +289,7 @@ export function blowAmount(inst, c) {
     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
     const L = lvOf(target);
     base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(L) / refHealth(L0));
+    if (target.roads) base *= roadTaken(inst, target, { party: heldMult(int(c.guardedPm)), foes: heldMult(Math.min(0, int(c.dealerPm))) / heldMult(int(c.slowPm)) });
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
     cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
     /* WHAT A CAPE AND BOOTS TAKE OFF EVERY HIT (`wornCutPm`) is the gear's own, whole: it used to share the meal's cap of 5 steps, so every
@@ -310,7 +319,7 @@ export function blowAmount(inst, c) {
  */
 export function healAmount(inst, u, mean, c) {
   const L = lvOf(u);
-  const base = c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L);
+  const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) * (u.roads ? roadHeal(u, c) : 1);
   const gap = (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)) + mightSteps(u);
   const steps = gap + cond;
@@ -326,14 +335,16 @@ export function healAmount(inst, u, mean, c) {
     Level. Off the pipeline, or at the ground's Level, it is the row's own. `full`: the cost before a talent's saving, so the saving is still at
     least 1 mana once both are rounded at the hero's Level (a cost never falls under 1). */
 export function manaOn(inst, u, n, full) {
-  if (!(n > 0) || !stepsOn(inst)) return n;
+  const k = u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;
+  if (!(n > 0) || !stepsOn(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground);
-  const at = (m) => Math.max(1, Math.round((m * refMana(lvOf(u))) / refMana(L0)));
+  const at = (m) => Math.max(1, Math.round((m * k * refMana(lvOf(u))) / refMana(L0)));
   return full > n ? Math.max(1, Math.min(at(n), at(full) - 1)) : at(n);
 }
 /** A FOOD'S OR A DRINK'S RESTORE as a share of the reference (D-5): HP of the ground's Level's health, mana of its mana, read at the hero's. */
 export function supplyOn(inst, u, stat, n) {
-  if (!(n > 0) || !stepsOn(inst)) return n;
+  const k = u.roads && u.roads.food ? roadShare(u, 'food') : 1;
+  if (!(n > 0) || !stepsOn(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground), L = lvOf(u);
-  return Math.max(1, Math.round(stat === 'mana' ? (n * refMana(L)) / refMana(L0) : (n * refHealth(L)) / refHealth(L0)));
+  return Math.max(1, Math.round((stat === 'mana' ? (n * refMana(L)) / refMana(L0) : (n * refHealth(L)) / refHealth(L0)) * k));
 }

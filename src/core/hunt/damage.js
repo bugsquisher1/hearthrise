@@ -54,6 +54,7 @@ import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
+import { roadDealt, roadTaken } from './road-rows.js';
 import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { baneMultFor, classOfMonster } from '../bane.js';
@@ -88,6 +89,9 @@ export const PERSISTED = Object.freeze({
 /* (lane/signatures-batch-4) on a hero, beside its stacks, the party's worn Signature auras (signature-auras.js: Gatekeeper's Plate, Lead Rein), in Guarded's key */
 /* (a hero's cuts together never pass HERO_CUT_CAP_PM: Stand Fast, Guarded and Braced each have a key of their own) */
 const takenPmOf = (u, inst) => (isHero(u) ? Math.max(-HERO_CUT_CAP_PM, effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'))) : effectPm(u, 'takenPm', null));
+/* THE PART OF IT THE PARTY GAVE (Guarded and the worn auras), apart from the hero's own Stand Fast or Braced: what the Talents' party cut stands
+   beside (road-rows.js `got`). Read only for a hero with such a cut. */
+const guardedPm = (u, inst) => (u.roads && u.roads.party.taken ? effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'), 'hero_takes_less') : 0);
 /* A MONSTER A HERO OPENED UP (abilities.js `opens`, Lunge): everything that hero lands on it is that much more, until the move lands on
    another monster. Answers the permille more, 0 for any other target or dealer. */
 const openPmOn = (source, target) => (source && source.openPm > 0 && source.openOn === target.id && isMonster(target) ? source.openPm : 0);
@@ -183,12 +187,23 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   /* (a fraction of a point lands that often: on a blow of 40 two steps are a quarter of a point, and any rounding makes it nothing. Only a
      hero with steps draws, so every other fight draws what it drew) */
   if (by) { const at = n * ratioAt(by); n = Math.floor(at) + (rng && rng.chance(at - Math.floor(at)) ? 1 : 0); }
+  /* THE TALENTS of the hero on either side (road-rows.js), the same share as on the scale and landed the same way */
+  const k = roadsOff(inst, source, target, cc);
+  if (k !== 1) { const at = n * k; n = Math.floor(at) + (rng && rng.chance(at - Math.floor(at)) ? 1 : 0); }
   /* THE HERO'S ARMOUR, in the fixed order (dodge was rolled by landHit): absorb, resistances,
      ward, never past the total cap (src/core/mitigation.js), then the shield below and HP.
      Every landed blow deals at least 1. */
   n = isHero(target) ? mitigate(n, el, armourVs(inst, target, source), target.armorPm, rng) : Math.max(1, n);
   const r = landOn(inst, target, source, n);
   return cc.traits ? Object.assign(r, { traits: cc.traits }) : r;
+}
+
+/* THE TALENTS' SHARE OF A BLOW OFF THE SCALE (road-rows.js), 1 on a blow no hero with a build deals or takes; the statuses there are plain
+   permille (landHit folds them into the blow's `mult`). */
+function roadsOff(inst, source, target, cc) {
+  const pm = (v) => (1000 + v) / 1000;
+  if (isMonster(target)) return isHero(source) && source.roads ? roadDealt(inst, source, target, cc, pm(Math.max(0, effectPm(source, 'dealtPm')))) : 1;
+  return target.roads ? roadTaken(inst, target, { party: pm(guardedPm(target, inst)), foes: source ? pm(Math.min(0, effectPm(source, 'dealtPm'))) : 1 }) : 1;
 }
 
 /* A MOVE'S BANE, permille: a worn bane is damage to that kind of monster, so an ability or a tick reads it as a swing does (a swing's comes in
@@ -209,7 +224,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null,
-    answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0,
+    answerPm: ability && ability.answerPm, banePm: (ability && ability.banePm) || moveBanePm(inst, source, target), ammoSt: ability && ability.ammoSt, markPm: ability && ability.markPm, dealerPm: ability && ability.dealerPm, slowPm: source ? slowPmOf(source) : 0, guardedPm: isHero(target) ? guardedPm(target, inst) : 0,
     critMult: COMBAT_BALANCE.critMult, rng, tag: ability || null, traits: /** @type {string[] | undefined} */ (undefined) };
 }
 /* WHAT A BLOW DOES ONCE ITS AMOUNT IS KNOWN (both chains): the target's shield first, then HP. */

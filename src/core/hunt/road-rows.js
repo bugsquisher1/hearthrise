@@ -1,0 +1,145 @@
+// ============================================================
+// src/core/hunt/road-rows.js — WHAT THE TALENTS DO TO A BLOW, A HEAL AND A COST (src/data/roads.js, src/core/roads.js grantsOf)
+//
+// THEIR OWN TOTAL, OUTSIDE THE STEP LEDGER, as a Tavern round is: a plain share of the blow, so no Trait's or meal's cap takes it back, and
+// the scale (amount.js) and the older chain (damage.js: the Tower, Krell's Hall, the Catacombs) land the same share.
+//
+//   a hero's blow    x (1 + own damage + what holds on this blow) x (1 + the party's)
+//   a blow at a hero x (1 + own cut) x (1 + the party's cut) x (1 + how much weaker monsters are) x (1 + the cuts that hold now)
+//
+// Shares of one kind add up; the kinds multiply. OWN CUTS AND CONDITIONAL CUTS are held by LIMITS here; THE THREE PARTY SHARES (what allies
+// take less, monsters deal less and allies deal more) count every source: `got`, the share statuses and Signatures already moved this blow,
+// leaves the Talents only the room under the limit. A status past the limit alone stays as it is.
+//
+// WHO GIVES. Every hero of the party standing in the hunt (combat-sim.js inWorld, once a swing), wherever it stands: a hero whose hunt is over
+// gives nothing from the next swing. Never persisted: written on the unit as `roads` at every boundary, absent on a party with no build.
+//
+// CRITICAL CHANCE is damage here: 1% more crits is critMult - 1 of it, the average a basic attack's chance already lands on the scale.
+//
+// PURE ESM, dual-runtime. No DOM, no clock, no Math.random. Draws nothing.
+// ============================================================
+
+import { LIMITS, LINES, EFFECTS, LASTING_TYPE, ARMORED_ROLES } from '../../data/roads.js';
+import { ABILITIES } from '../../data/abilities.js';
+import { STATUSES } from '../../data/statuses.js';
+import { COMBAT_BALANCE } from '../combat.js';
+import { grantsOf, standingBuild } from '../roads.js';
+import { sideOf } from './sides.js';
+import { targetedFoesOf } from './unit-index.js';
+
+const BP = 10000;
+const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+const n = (v) => (Number.isInteger(v) ? v : 0);
+
+/* the plain shares a unit carries by name, and those that hold on a condition */
+const PLAIN = ['heal', 'healLow', 'healIn', 'shield', 'recov', 'food', 'hp'];
+const ON_BLOW = Object.keys(EFFECTS).filter((k) => EFFECTS[k].to === 'self' && EFFECTS[k].good > 0 && (EFFECTS[k].when || k === 'basic' || k === 'bleed') && k !== 'healLow');
+
+/** The grants of member hero `hero` at `level`, or null for one that was handed no build (hunt-spawn.js heroSetup `roads`). */
+export const roadGrants = (hero, level) => (hero && hero.roads ? grantsOf(standingBuild(hero.roads, level)) : null);
+
+/**
+ * WHAT EVERY HERO OF A PARTY PLAYS WITH: `list`, one grant (or null) a hero; answers one frozen record a hero, or null when no hero of the
+ * party has a build:
+ *   { dealt, taken, party: { dealt, taken }, foes, mana, counter, lowTaken, packTaken, heal ... hp, on: { effect: bp } | null, types, roles, rolesBp }
+ */
+export function partyRoads(list) {
+  if (!list.some(Boolean)) return null;
+  const foes = Math.max(-LIMITS.foeDealt, list.reduce((a, g) => a + (g ? g.foes : 0), 0));
+  return list.map((g, i) => {
+    const self = g ? { ...g.self } : {}, party = { dealt: 0, taken: 0 };
+    list.forEach((x, j) => {
+      if (!x || j === i) return;
+      for (const [k, bp] of Object.entries(x.allies)) {
+        if (k === 'allyDealt') party.dealt += bp; else if (k === 'allyTaken') party.taken += bp;
+        else self[EFFECTS[k].as] = n(self[EFFECTS[k].as]) + bp;
+      }
+    });
+    const o = { dealt: n(self.dealt) + Math.round(n(self.crit) * (COMBAT_BALANCE.critMult - 1)), taken: n(self.taken), party: Object.freeze(party), foes,
+      mana: n(self.mana), counter: n(self.counter), lowTaken: n(self.lowTaken), packTaken: n(self.packTaken) };
+    for (const k of PLAIN) o[k] = n(self[k]);
+    const on = {};
+    for (const k of ON_BLOW) if (self[k]) on[k] = self[k];
+    return Object.freeze({ ...o, on: Object.keys(on).length ? Object.freeze(on) : null, types: g ? g.types : null, roles: g ? g.roles : null, rolesBp: g ? g.rolesBp : 0 });
+  });
+}
+
+/* WHICH KIND OF ABILITY A HIT IS (its tag's id: abilities.js, status.js), 'basic' for a swing, null for a piece of neither (a carried
+   overkill, a guard's share). Bleed is counted as itself, never as the ability that opened it. */
+const KIND = new Map();
+function kindOf(tag) {
+  const id = tag && tag.id;
+  if (!id || id === 'basic') return 'basic';
+  let k = KIND.get(id);
+  if (k === undefined) KIND.set(id, (k = own(ABILITIES, id) ? ABILITIES[id].type : own(LASTING_TYPE, id) ? LASTING_TYPE[id] : null));
+  return k;
+}
+const isBleed = (id) => own(STATUSES, id) && STATUSES[id].key === 'bleed';
+const roleOf = (inst, m) => { const row = inst.monsters && inst.monsters[m.kind]; return row ? row.role : null; };
+const under = (u, pm) => u.maxHp > 0 && u.hp * 1000 < u.maxHp * pm;
+
+/* DOES EFFECT `k` HOLD on this blow of hero `u` at monster `t` */
+const HOLDS = {
+  basic: (inst, u, t, tag) => kindOf(tag) === 'basic',
+  bleed: (inst, u, t, tag) => !!tag && isBleed(tag.id),
+  high: (inst, u) => u.maxHp > 0 && !under(u, LINES.healthy),
+  mid: (inst, u) => under(u, LINES.wounded),
+  shielded: (inst, u) => n(u.shield) > 0,
+  exec: (inst, u, t) => under(t, LINES.low),
+  fresh: (inst, u, t) => t.maxHp > 0 && !under(t, LINES.fresh),
+  armored: (inst, u, t) => ARMORED_ROLES.includes(roleOf(inst, t)),
+  bleeding: (inst, u, t) => Array.isArray(t.statuses) && t.statuses.some((s) => s.left > 0 && isBleed(s.s)),
+  crowd: (inst, u) => targetedFoesOf(inst, sideOf(u)).length >= LINES.crowd,
+};
+
+/* A party share of `bp` beside what other sources already moved (`got`, a multiplier), held so both together stop at `limit` */
+const beside = (bp, got, limit) => (bp < 0 ? Math.min(1, Math.max((BP + bp) / BP, (BP - limit) / BP / got)) : Math.max(1, Math.min((BP + bp) / BP, (BP + limit) / BP / got)));
+
+/** WHAT HERO `u`'S BLOW AT MONSTER `t` IS MULTIPLIED BY. `c`: { tag } (the hit's tag); `got`: what a boon on the hero already makes of it. */
+export function roadDealt(inst, u, t, c, got) {
+  const r = u.roads;
+  let bp = r.dealt;
+  if (r.on) for (const k of Object.keys(r.on)) if (HOLDS[k](inst, u, t, c.tag)) bp += r.on[k];
+  if (r.types) { const k = kindOf(c.tag); if (k && r.types[k]) bp += r.types[k]; }
+  if (r.roles && r.roles.includes(roleOf(inst, t))) bp += r.rolesBp;
+  return (Math.max(0, BP + bp) / BP) * (r.party.dealt ? beside(r.party.dealt, got || 1, LIMITS.allyDealt) : 1);
+}
+
+/** WHAT A MONSTER'S BLOW AT HERO `u` IS MULTIPLIED BY. `got`: { party, foes } what the hero's guard and the monster's own weakness already
+    make of it. A tick whose monster has left counts as any blow. */
+export function roadTaken(inst, u, got) {
+  const r = u.roads;
+  let when = 0;
+  if (r.lowTaken && under(u, LINES.wounded)) when += r.lowTaken;
+  if (r.packTaken && targetedFoesOf(inst, sideOf(u)).filter((m) => m.target === u.id).length >= LINES.pack) when += r.packTaken;
+  return ((BP + r.taken) / BP) * (r.party.taken ? beside(r.party.taken, (got && got.party) || 1, LIMITS.allyTaken) : 1)
+    * (r.foes ? beside(r.foes, (got && got.foes) || 1, LIMITS.foeDealt) : 1) * ((BP + Math.max(-LIMITS.lowTaken, when)) / BP);
+}
+
+/** WHAT HERO `u`'S HEAL OR SHELL IS MULTIPLIED BY. `c`: { to?, shell?, recovery? } (the hero it lands on; a shell; a Recovery ability's). */
+export function roadHeal(u, c) {
+  const r = u.roads;
+  let bp = r.heal + (c.shell ? r.shield : 0) + (c.recovery ? r.recov : 0);
+  if (r.healLow && !c.shell && c.to && under(c.to, LINES.mend)) bp += r.healLow;
+  return Math.max(0, BP + bp) / BP;
+}
+/** A mana cost, a food's or a drink's restore, a Recovery ability's leech and the hero's maximum Health: their multipliers. */
+export const roadShare = (u, k) => (BP + u.roads[k]) / BP;
+
+/** WRITE HERO UNIT `u`'S TALENTS at a boundary (combat-sim.js syncParty): `r`, its record of partyRoads, or null; `maxHp`, its maximum Health
+    without them (raise-only in a hunt, as a Level's is). */
+export function syncRoads(u, r, maxHp) {
+  if (r) u.roads = r; else if (u.roads) delete u.roads;
+  const mods = counterMods(r);
+  if (mods) u.moveMods = mods; else if (u.moveMods && r) delete u.moveMods;
+  if (r && r.hp) u.maxHp = Math.max(u.maxHp, Math.round(maxHp * roadShare(u, 'hp')));
+}
+
+const COUNTERS = new Map();
+/** THE COOLDOWN A COUNTER LOSES, as a move modifier (talent-rows.js moddedRow `cdPm`) for every Counter: { id: { cdPm } }, or null. */
+function counterMods(r) {
+  if (!r || !r.counter) return null;
+  let m = COUNTERS.get(r.counter);
+  if (!m) COUNTERS.set(r.counter, (m = Object.freeze(Object.fromEntries(Object.values(ABILITIES).filter((a) => a.counter).map((a) => [a.id, Object.freeze({ cdPm: Math.round(r.counter / 10) })])))));
+  return m;
+}

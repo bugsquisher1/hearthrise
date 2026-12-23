@@ -190,7 +190,7 @@ export function outPmFor(inst, u, row, t) {
     condition holds, and the `warded` rows of the living hero whose shell it holds, added and held to TALENT_RULES.healInCapPm. 0 with none. */
 export function healInPm(inst, u) {
   if (!u || !isHero(u)) return 0;
-  let pm = 0;
+  let pm = u.roads ? Math.round(u.roads.healIn / 10) : 0;   // (the Talents' own and their allies', road-rows.js)
   for (const r of Array.isArray(u.healIn) ? u.healIn : NONE) if (r.scope !== 'warded' && (!r.when || holds(inst, u, r.when))) pm += r.pm;
   if ((u.shield | 0) > 0 && Number.isInteger(u.shieldBy) && inst && inst.world) {
     const by = inst.world.units.find((x) => x.id === u.shieldBy);
@@ -218,7 +218,8 @@ const TALENT_KEYS = ['ledger', 'talentWhen', 'moveMods', 'tauntHoldMs', 'tauntRa
     setting off), so a Level's point plays from the swing it arrives, as the commit that credits the Level writes it. */
 export function syncTalents(u, hero, level) {
   if (!hero || !hero.talents) {
-    for (const k of TALENT_KEYS) if (u[k] !== undefined) delete u[k];
+    /* (a hero with the Talents of 2026-12-23 keeps its Counters' cooldown: road-rows.js syncRoads writes and clears it) */
+    for (const k of TALENT_KEYS) if (u[k] !== undefined && !(k === 'moveMods' && hero && hero.roads)) delete u[k];
     return;
   }
   const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);

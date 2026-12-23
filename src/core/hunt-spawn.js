@@ -15,6 +15,7 @@ import { pickLeader, settingsOf } from './hunt/roles.js';
 import { placeBar, heroStopRules, stopRulesProblem } from './hunt/conditions.js';
 import { isHero } from './hunt/sides.js';
 import { normalize, standingOf } from './talents.js';
+import { buildOn } from './roads.js';
 import { wornTraitsOf } from './hunt/trait-rules.js';
 import { wornSignatureOf } from './hunt/signature-rules.js';
 import { wornImbuesOf } from './imbue.js';
@@ -52,10 +53,13 @@ export function heroSetup(o) {
   if (!role) return null;
   const row = HUNT_ROLES[role];
   /* THE ROADS (src/core/talents.js): the build the server projected (hr_talents_view `nodes`, none while the switch is off) */
-  const talents = o.talents && typeof o.talents === 'object' ? normalize(o.talents) : null;
+  const talents = !o.roads && o.talents && typeof o.talents === 'object' ? normalize(o.talents) : null;
   /* THE STANDING RULE the server writes at each Level (src/core/talents.js standingOf): none with no build or the setting off */
   const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;
   const { slots, fresh, discipline } = placedAt(o, role);
+  /* THE TALENTS OF 2026-12-23 (src/core/roads.js), which take the place of the build above on a hero the server hands them: what it learned on
+     the weapon type in hand, its Hearth and its Favored Enemy. DARK: nothing hands them while ROAD_RULES.live is off; the Lab and the tests do */
+  const roads = o.roads && typeof o.roads === 'object' ? Object.freeze(buildOn(o.roads, discipline)) : null;
   /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }], handed only by
      the server's read (tests/hunt-core/trait-rules.mjs live); the Lab and the tests hand them too */
   const worn = wornTraitsOf(o.wornTraits);
@@ -81,6 +85,8 @@ export function heroSetup(o) {
     ...(talents ? { talents: Object.freeze(talents), discipline } : {}),
     /* the standing rule the engine plays the build through at every boundary (talent-rows.js syncTalents); absent while it is off */
     ...(standing ? { standing } : {}),
+    /* the Talents the engine grants at every boundary (combat-sim.js syncUnit, road-rows.js); absent on a hero handed none */
+    ...(roads ? { roads } : {}),
     /* the Traits as the engine plays them (unknown ids and ranks dropped, the key rule applied); absent with none */
     ...(worn ? { wornTraits: worn } : {}),
     /* the Signature as the engine plays it (an unknown id dropped, one a hero); absent with none */

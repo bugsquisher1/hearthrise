@@ -67,6 +67,7 @@ import { dangerOn, dangerDial, openDanger, riskOf, heroCount } from './hunt/dang
 import { huntPlayOf, swingRows, lootRowsOf } from './hunt/play-rows.js';
 import { isHero } from './hunt/sides.js';
 import { syncTalents } from './hunt/talent-rows.js';
+import { roadGrants, partyRoads, syncRoads } from './hunt/road-rows.js';
 import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
 import { syncSignature } from './hunt/signature-rules.js';
@@ -201,6 +202,16 @@ function syncUnit(u, m, roles, atMs, roundPm) {
   if (row === 'front' || row === 'back') u.row = row; else if (u.row !== undefined) delete u.row;
   /* THE SEAT (the server's hunt_sessions.seat), the same: what a fall back on the Danger scale names its hero by (danger.js noteHurt) */
   if (Number.isSafeInteger(m.seat) && m.seat >= 0) u.seat = m.seat; else if (u.seat !== undefined) delete u.seat;
+}
+
+/* THE TALENTS OF THE PARTY AS IT STANDS (road-rows.js partyRoads), written on every hero in the world once each is synced at this boundary: what
+   one hero gives the others follows who is in the hunt now. Nothing for a party that was handed none. */
+function syncParty(world, members) {
+  if (!members.some((m) => m.hero.roads)) return;
+  const at = [];
+  for (const m of inWorld(members)) { const u = world.units.find((x) => x.id === m.unitId); if (u) at.push([m, u]); }
+  const rows = partyRoads(at.map(([m, u]) => roadGrants(m.hero, u.heroLv)));
+  at.forEach(([m, u], i) => syncRoads(u, rows ? rows[i] : null, m.state.playerMaxHp));
 }
 
 /* A DEATH (Tyler 2026-10-19): priced on the member at once (Level and every
@@ -389,6 +400,7 @@ export function simulateHuntInstance(inst, ctx) {
     const u = world && m.unitId !== null ? world.units.find((x) => x.id === m.unitId) : null;
     if (u) syncUnit(u, m, roles0, atMs, round0);
   }
+  if (world) syncParty(world, members);
   /* A HERO WITH NO MEMBER walks out first: a session the database closed between
      settles (a kick, a leave at once — hr_hunt_close clears unit_id, not the world)
      left its unit standing, and an unowned hero would earn kills nobody is paid for. */
@@ -478,6 +490,7 @@ export function simulateHuntInstance(inst, ctx) {
       if (u) syncUnit(u, m, roles, atMs, round);
       byUnit.set(m.unitId, m);
     }
+    if (world) syncParty(world, members);
     // (2) ONE world swing for the whole instance, then what it paid each member.
     if (world) {
       const sw = world.swing;

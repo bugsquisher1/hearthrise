@@ -121,7 +121,7 @@ export async function loadPlay(root) {
     const line = role === 'ranger' ? ['leather', 'studded', 'boarhide', 'snakeskin'] : ['apprentice', 'adept', 'scholar', 'warlock'];
     return { ...base, helmet: line[t] + '_helmet', body: line[t] + '_body', pants: line[t] + '_pants', boots: line[t] + '_boots' };
   };
-  const hero = (huntId, role, i, L, roles, fullSet, worn, bar, bag, session, options, start, leaveTogether, gold, roads, traits, signature, standing) => {
+  const hero = (huntId, role, i, L, roles, fullSet, worn, bar, bag, session, options, start, leaveTogether, gold, roads, traits, signature, standing, learned) => {
     /* A hero at Level L with every combat skill at L (the designer's fit: skill ~ Level through L25), unless
        opts.start gives its own Level XP and skill XP (a career run carries them from one run to the next). */
     const st = (start && start(role, i, L)) || {};
@@ -139,6 +139,9 @@ export async function loadPlay(root) {
         /* opts.roads ((role, seat) -> { nodeId: value } | null): the hero's Roads build as hr_talents_view projects it and the settle hands
            it to heroSetup (hunt-settle.js memberInput `_talents`), at the hero's Level */
         ...(roads ? { talents: build.nodes } : {}),
+        /* opts.learned ((role, seat) -> { weapons, hearth, favored } | null): the hero's Talents of 2026-12-23 as the server would hand them
+           (src/core/roads.js buildOn; DARK in the game: only the Lab and the tests hand them) */
+        ...(learned && learned(role, i) ? { roads: learned(role, i) } : {}),
         /* opts.standing: the section's `auto` and `walk` (hunt-settle.js memberInput `_talentAuto`, `_talentWalk`) */
         ...(build.rule ? { talentAuto: build.rule.auto, talentWalk: build.rule.walk || null } : {}),
         /* opts.traits ((role, seat) -> [{ id, rank }] | null): the Traits the hero's pieces carry, as the server would project them
@@ -164,7 +167,7 @@ export async function loadPlay(root) {
     const members = roles.map((r, i) => hero(huntId, r, i, Array.isArray(L) ? L[i] : L, roles, opts.fullSet === true, opts.equipment || null, opts.bar || null, opts.bag || null, opts.session || null, typeof opts.options === 'function' ? opts.options : null,
       typeof opts.start === 'function' ? opts.start : null, opts.leaveTogether === true, opts.gold, typeof opts.roads === 'function' ? opts.roads : null,
       typeof opts.traits === 'function' ? opts.traits : null,
-      typeof opts.signature === 'function' ? opts.signature : null, typeof opts.standing === 'function' ? opts.standing : null));
+      typeof opts.signature === 'function' ? opts.signature : null, typeof opts.standing === 'function' ? opts.standing : null, typeof opts.learned === 'function' ? opts.learned : null));
     /* opts.prizeLeft: a keyed hall's daily prize as the server's read says it (hr_hunt_instance_read `prize_left`): true for every hero, or
        (role, seat) -> whether that hero has today's still to take. Absent: nobody has (the engine rolls only on an explicit true). */
     if (opts.prizeLeft !== undefined) members.forEach((m, i) => { m.prizeLeft = typeof opts.prizeLeft === 'function' ? opts.prizeLeft(roles[i], i) === true : opts.prizeLeft === true; });

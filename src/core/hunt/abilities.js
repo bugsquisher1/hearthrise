@@ -54,6 +54,7 @@ import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
+import { roadShare } from './road-rows.js';
 import { challengeable, challengeFrom, holderTank } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
@@ -332,7 +333,8 @@ const landsShield = (u, row, pm, inst) => {
   const a = castAmount(row, unitOf(inst, u), u && u.maxHp, pm);
   if (!a || !a.shield) return 0;
   /* on the scale the shell's mean, no roll (src/core/hunt/amount.js healAmount) */
-  return stepsOn(inst) ? healAmount(inst, u, a.shield, {}) : chainHeal(inst, u, a.shield, {});
+  const c = { shell: true, recovery: row.type === 'recovery' };
+  return stepsOn(inst) ? healAmount(inst, u, a.shield, c) : chainHeal(inst, u, a.shield, c);
 };
 
 /**
@@ -479,7 +481,7 @@ function situationPm(inst, u, row, m) {
    comes from already was. Draws nothing. A wiki formula: back = floor(hpTaken x leechPm / 1000). */
 function leechBack(u, row, took, sc) {
   if (!(took > 0) || !u.alive) return;
-  const got = Math.max(0, Math.min(healTaken(u, Math.floor((took * row.leechPm) / 1000)), int(u.maxHp) - int(u.hp)));
+  const got = Math.max(0, Math.min(healTaken(u, Math.floor((took * row.leechPm * (u.roads && row.type === 'recovery' ? roadShare(u, 'recov') : 1)) / 1000)), int(u.maxHp) - int(u.hp)));
   if (!got) return;
   u.hp = int(u.hp) + got;
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: row.id }));
@@ -501,11 +503,11 @@ function effect(inst, u, row, t, sc, v) {
   let to = null;
   const amount = (o) => {
     const a = /** @type {{ hit?: number[], heal?: number, shield?: number }} */ (castAmount(row, blow, u.maxHp, pm) || {});
-    /** @type {{ hp?: boolean, rng: any, to: any, traits?: string[] }} */
-    const hc = { hp: !Number.isInteger(row.healPm) && Number.isInteger(row.healHpPm), rng: sc.rng, to: o || to };
+    /** @type {{ hp?: boolean, rng: any, to: any, recovery?: boolean, traits?: string[] }} */
+    const hc = { hp: !Number.isInteger(row.healPm) && Number.isInteger(row.healHpPm), rng: sc.rng, to: o || to, recovery: row.type === 'recovery' };
     if (a.heal) a.heal = piped ? healAmount(inst, u, a.heal, hc) : chainHeal(inst, u, a.heal, hc);
-    /** @type {{ rng: any, to: any, traits?: string[] }} */
-    const sh = { rng: sc.rng, to: hc.to };
+    /** @type {{ rng: any, to: any, shell: boolean, recovery?: boolean, traits?: string[] }} */
+    const sh = { rng: sc.rng, to: hc.to, shell: true, recovery: hc.recovery };
     if (a.shield) a.shield = piped ? healAmount(inst, u, a.shield, sh) : chainHeal(inst, u, a.shield, sh);
     if (hc.traits || cast.tr) cast.tr = hc.traits;
     return a;

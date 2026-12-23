@@ -34,7 +34,7 @@ export function goodsRows(next, held) {
 export function goodsHtml(rows) {
   if (!rows.length) return '';
   const cell = (n, off) => '<td' + (off ? ' class="is-off"' : '') + '>' + whole(n) + '</td>';
-  return '<tr><th scope="col">' + ['bench_goods', 'bench_required', 'bench_owned', 'bench_missing'].map((k) => esc(t('work.' + k))).join('</th><th scope="col">') + '</th></tr>'
+  return '<tr><th scope="col">' + [t('work.bench_goods'), t('work.bench_required'), t('work.bench_owned'), t('work.bench_missing')].map(esc).join('</th><th scope="col">') + '</th></tr>'
     + rows.map((r) => '<tr data-item="' + r.id + '"><th scope="row">' + esc(itemNameFor(r.id, r.need)) + '</th>' + cell(r.need) + cell(r.have) + cell(r.missing, r.missing > 0) + '</tr>').join('');
 }
 
@@ -65,9 +65,12 @@ export function fitWords(fits, own) {
   return t(own.stock > 0 ? 'work.fit_left_n' : 'work.fit_left', { time: hoursWords(own.leftMs), n: whole(own.stock) });
 }
 
-/** The lines' markup, inside the card (work-jobs.js rowHtml). */
-export const benchHtml = () => '<small class="hw-job-tool"></small><div class="hw-job-fit" hidden><label><span class="hw-fit-name">' + esc(t('work.fit_label')) + '</span>'
-  + '<span class="hw-fit-pick"><span class="hw-fit-ico"></span><select class="hh-select" data-hs-act="tjob-fit" aria-label="' + esc(t('work.fit_label')) + '"></select></span></label><small></small></div><div class="hw-bench" hidden><p class="hw-bench-own"></p>'
+/** The fitting's row, over the amount: it is picked before Start (work-jobs.js rowHtml). */
+export const fitHtml = () => '<div class="hw-job-fit" hidden><label><span class="hw-fit-name">' + esc(t('work.fit_label')) + '</span>'
+  + '<span class="hw-fit-pick"><span class="hw-fit-ico"></span><select class="hh-select" data-hs-act="tjob-fit" aria-label="' + esc(t('work.fit_label')) + '"></select></span></label><small></small></div>';
+
+/** The tool's line and the workstation's, under Start. */
+export const benchHtml = () => '<small class="hw-job-tool"></small><div class="hw-bench" hidden><p class="hw-bench-own"></p>'
   + '<p class="hw-bench-next"><span><b></b> <small></small></span><button type="button" class="hh-tool" data-hs-act="tjob-bench"></button></p><div class="hw-bench-pay"><table class="hw-bench-goods"></table>'
   + '<div class="hw-confirm" role="alertdialog" aria-label="' + esc(t('work.bench_confirm_label')) + '"><p class="hw-confirm-q"></p><div class="hw-confirm-do">'
   + '<button type="button" class="hw-primary" data-hs-act="tjob-bench-yes"></button>'

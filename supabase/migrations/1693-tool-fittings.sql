@@ -3,7 +3,7 @@
 --   (claude/project-thread-exm6eo, 2026-12-23; docs/design/redesign/09-crafting.md section 4.21; the owner: "Build all of it, in order").
 --
 -- STATUS: supabase/migration-notes/1693-tool-fittings.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1645-work-amounts.sql and 1676-bench-goods.sql (the bodies it restates and splices), 1690 (the items), 1691 (their recipes, and a
+-- ORDER: after 1645-work-amounts.sql, 1676-bench-goods.sql and 1681-work-switch-marker.sql (the bodies it restates and splices), 1690 (the items), 1691 (their recipes, and a
 --   pace over 1200) and 1692 (hr_work_fits). Applied as ONE transaction by the apply tool; never begin/commit here.
 -- ON THE PRE-EA SECURITY LIST (S-231, docs/design/redesign/13-security-list.md): it takes an item out of Storage and raises a job's goods and XP.
 --
@@ -34,7 +34,7 @@
 -- EXPLOIT SURFACE. The client names a trade and a fitting, never an amount. An item goes out, journalled work_fit, and buys work_fits.life_ms of
 --   terms. A pool may end one start under 0 (a tool's own rule: work past its life is on the next one), and then no start has that fitting until
 --   whole new ones have paid it back. Stopping a job returns only time it did not work. XP and goods are bounded by the job's own row.
--- ROLLBACK: turn the switch off. To remove it, restore the bodies from the replay to 1680 and drop the verb, hr_work_fit_yield, hr_work_fit_for, the columns and the table.
+-- ROLLBACK: turn the switch off. To remove it, restore the bodies from the replay to 1681 and drop the verb, hr_work_fit_yield, hr_work_fit_for, the columns and the table.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -208,7 +208,8 @@ begin
   foreach v_sig in array array['public.hr_trade_quotes_of(uuid,integer,text)', 'public.hr_trade_order_row(uuid,integer,text,integer,jsonb,bigint,bigint,bigint,timestamptz,jsonb,bigint)',
                                    'public.hr_trade_job_quote(uuid,integer,text,integer)', 'public.hr_trade_order_decide(uuid,integer,text,bigint)',
                                    'public.hr_trade_job_count_quote(integer,text,integer)', 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)',
-                                   'public.hr_trade_job_close(uuid,integer,timestamptz,boolean)', 'public.hr_trade_job_land(integer)', 'public.hr_trade_jobs_view(uuid,integer)'] loop
+                                   'public.hr_trade_job_close(uuid,integer,timestamptz,boolean)', 'public.hr_trade_job_land(integer)', 'public.hr_trade_jobs_view(uuid,integer)',
+                                   'public.hr_trade_job_wants_block(uuid,integer)'] loop
     v_def := replace(pg_get_functiondef(v_sig::regprocedure), chr(13), '');
     continue when strpos(v_def, 'TOOL-FITTINGS (1693') > 0;
     for r in select * from (values
@@ -311,6 +312,11 @@ $n$),
 $o$, $n$      -- TOOL-FITTINGS (1693-tool-fittings.sql): the fitting it started with, when it has one
       || case when v_open.fit is not null then jsonb_build_object('fit', v_open.fit) else '{}'::jsonb end
       -- WORK-AMOUNTS (1645-work-amounts.sql): the goods this job was asked for, while lit
+$n$),
+      -- does the open job need another bought block of town work: its length, which no added success changes
+      ('hr_trade_job_wants_block', 1, $o$  v_full := public.hr_trade_order_bound(j.kind, j.rung, j.level, j.pace, j.count, j.tail, j.out, 1000000000000);
+$o$, $n$  -- TOOL-FITTINGS (1693-tool-fittings.sql): the bound's last argument, the success added, moves no time
+  v_full := public.hr_trade_order_bound(j.kind, j.rung, j.level, j.pace, j.count, j.tail, j.out, 1000000000000, 0);
 $n$)
     ) x(fn, n, was, now_) where v_sig like 'public.' || x.fn || '(%' loop
       if (length(v_def) - length(replace(v_def, r.was, ''))) <> r.n * length(r.was) then
@@ -369,7 +375,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
   on conflict (proname, identity_args, grantee) do update set note = excluded.note;
 
 -- ── §7 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ────────────
--- (a) grants; a fitting never adds success past the last failed batch.
+-- (a) grants; every body that reads a job's bound or roll was moved to their new last argument; a fitting never adds success past the last failed batch.
 -- (b) DARK: the verb is not_open and a job starts as before.
 -- (c) LIT, chosen with none owned: the job is quoted plain. With one in Storage it is quoted faster; its start takes the one, journals it once and sets its
 --     planned time aside; a second start on the time left takes none; the stop hands back exactly what was not worked.
@@ -388,6 +394,9 @@ begin
      or has_function_privilege('authenticated', 'public.hr_trade_order_roll(text,integer,integer,integer,integer,integer,integer,bigint,bigint,integer)', 'execute')
      or has_table_privilege('authenticated', 'public.account_work_fits', 'select') or has_table_privilege('anon', 'public.account_work_fits', 'select') then
     raise exception 'VERIFY(a): a client role holds a wrong grant'; end if;
+  for r in select p.oid::regprocedure::text as sig from pg_proc p where p.pronamespace = 'public'::regnamespace
+             and (strpos(p.prosrc, 'hr_trade_order_bound(') > 0 or strpos(p.prosrc, 'hr_trade_order_roll(') > 0) and strpos(p.prosrc, 'TOOL-FITTINGS (1693') = 0 loop
+    raise exception 'VERIFY(a): % still calls the bound or the roll this file replaced', r.sig; end loop;
   perform public.hr_assert_grant_hygiene(true);
   for r in select l.lv, (select public.hr_trade_yield_pm(l.lv, 11, false, 0)) as base from generate_series(11, 40) l(lv) loop
     if r.base + public.hr_work_fit_yield('{"yield":100}'::jsonb, r.lv, 11) > greatest(r.base, 1000) then

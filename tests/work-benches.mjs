@@ -16,6 +16,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/work-benches.mjs --mutate
 //
 // THE MEASURE: the replayed chain (PGlite), the real verbs called as PostgREST calls them (the JWT subject set, `set role authenticated`).
+//   WB-SAYS     (1681-work-switch-marker.sql) every envelope says `benches: true` while the switch is on, and no such key while it is off
 //   WB-DARK     as shipped the switch is off: the bench verb is not_open, the read and a quote gain no key, a finished recipe keeps core/trades.js's
 //               fee, a stop hands its share back, no wear is written, and a recipe past Level 20 needs no bench
 //   WB-TWIN     the bound and the roll are core/trades.js jobBound and settleJob at every bench pace, and hold a pace past the top one there
@@ -477,6 +478,17 @@ const ARMS = {
     return p;
   },
 
+  'WB-SAYS': async (db) => {
+    const p = [], u = await company(db);
+    const said = async () => (await one(db, 'select public.hr_state_of($1, 0)', [u])).trade_jobs;
+    const dark = await said();
+    await lit(db);
+    const on = await said();
+    if (!dark || 'benches' in dark) p.push('dark, the envelope says ' + js(dark).slice(0, 120));
+    if (!on || on.benches !== true) p.push('lit, the envelope says ' + js(on).slice(0, 120));
+    return p;
+  },
+
   'WB-OPEN': async (db) => {
     const p = [];
     const u = await company(db);
@@ -921,6 +933,8 @@ const DUE = 'public.hr_work_tools_due(bigint,bigint,bigint,bigint,bigint)', ORDE
 const FITSET = 'public.hr_work_fit_set(integer,text,text)';
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', ROWS = 'public.hr_trade_quotes_of(uuid,integer,text)';
 const MUTANTS = [
+  { arm: 'WB-SAYS', name: 'the envelope says the switch is on while it is off', fn: 'public.hr_trade_jobs_view(uuid,integer)', find: "|| case when public.hr_flag_on('work_benches') then jsonb_build_object('benches', true)", repl: "|| case when true then jsonb_build_object('benches', true)" },
+  { arm: 'WB-SAYS', name: 'the envelope never says the switch is on', fn: 'public.hr_trade_jobs_view(uuid,integer)', find: "|| case when public.hr_flag_on('work_benches') then jsonb_build_object('benches', true)", repl: "|| case when false then jsonb_build_object('benches', true)" },
   { arm: 'WB-DARK', name: 'the switch is not read', fn: TOWN, find: "  if not public.hr_flag_on('work_benches') then return null; end if;\n", repl: '' },
   { arm: 'WB-DARK', name: 'wear is written while dark', fn: CLOSE, find: "  if v_ms > 0 and public.hr_flag_on('work_benches') then", repl: '  if v_ms > 0 then' },
   { arm: 'WB-TWIN', name: 'the bound holds a pace at 1000', fn: 'public.hr_trade_job_bound(text,integer,integer,boolean,integer,integer,integer,bigint)', find: 'least(1320, greatest(1', repl: 'least(1000, greatest(1' },

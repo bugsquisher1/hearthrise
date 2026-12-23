@@ -169,8 +169,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   /* A trade's tool fitting (1693-tool-fittings.sql hr_work_fit_set, src/session/trade-intents.js setFit). */
   work_fit_set: Object.freeze({
-    not_open: 'Tool fittings aren\'t open yet',
-    bad_trade: 'This trade takes no fitting',
+    not_open: 'Tool fittings aren\'t available yet',
+    bad_trade: "This trade doesn't use tool fittings",
     bad_fit: 'Not a tool fitting',
   }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
@@ -657,6 +657,9 @@ export const REFUSAL_WORDS = Object.freeze({
   glow_owned: 'Glow already owned',
   glow_out_of_order: 'Glows are bought in order',
   glow_not_owned: 'Glow not owned',
+  /* A workstation's next tier (1502-work-benches.sql): the same words anywhere. */
+  bench_complete: 'This workstation is at its top tier',
+  bench_out_of_order: 'Workstation tiers are bought in order',
   /* The town mounts (1569): the same words anywhere. */
   mount_owned: 'Mount already owned',
   mount_not_owned: 'Mount not owned',

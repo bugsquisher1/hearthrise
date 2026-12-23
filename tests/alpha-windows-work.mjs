@@ -1031,6 +1031,10 @@ async function checks(overrides, shots, opts) {
         const keen = await choose('keen', '4 h of work left, 1 in Storage');
         s.quotesGate = null; letQuotes();
         if (!keen) say('Marking Brush picked reads ' + JSON.stringify(await card()));
+        /* it is picked before Start: over it on the desktop, in its own row on a sheet, and nothing pushes Start out of view */
+        const at = await page.evaluate((w) => { const box = (q) => document.querySelector(w + ' .hw-jobs-detail ' + q).getBoundingClientRect(), f = box('.hw-fit-pick'), g = box('[data-hs-act="work-go"]'), d = document.querySelector(w + ' .hw-jobs-detail').getBoundingClientRect();
+          return { over: f.bottom <= g.top, row: f.top < g.bottom && f.bottom > g.top && f.right <= g.left, shown: g.bottom <= Math.min(d.bottom, innerHeight) + 1 }; }, W);
+        if (!(phone ? at.row : at.over) || !at.shown) say('the fitting and Start stand ' + JSON.stringify(at));
         if (shots) await shot(page, 'work-' + size + '-fit-keen');
         if (!(await choose('precise', 'Not used on a job that never fails'))) say('Copper Gauge on a Level 1 job reads ' + JSON.stringify(await card()));
         for (const r of s.env.trade_jobs.recipes) if (r.id === 'meal_b0') r.r_level = 11;
@@ -1167,6 +1171,7 @@ const MUTANTS = [
   ['AW-WB a good short leaves the yes lit', 'src/shell/windows/work-bench.js', 'short || !!lack || ', 'short || '],
   ['AW-WB the goods are counted in the bag alone', 'src/shell/windows/work-bench.js', 'goodsRows(next, heldOf(cs))', 'goodsRows(next, cs.read(\'inventory\') || {})'],
   ['AW-WB the question leaves the goods out', 'src/shell/windows/work-bench.js', "? 'work.bench_ask_goods' :", "? 'work.bench_ask' :"],
+  ['AW-FIT the fitting\'s line pushes Start down a sheet', 'src/styles/work.css', '.hs-win .hw-job-fit > small { order: 1; flex', '.hs-win .hw-job-fit > small { flex'],
   ['AW-FIT the pick is not sent', 'src/shell/windows/work.js', "if (ev.type === 'change' && action === 'tjob-fit') return actFit(ctx, el, sc, repaint);", ''],
   ['AW-FIT one not owned can be picked', 'src/shell/windows/work-bench.js', "f.leftMs < 1 && f.stock < 1 ? ' disabled'", "false ? ' disabled'"],
   ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],

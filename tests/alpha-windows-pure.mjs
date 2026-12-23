@@ -1637,6 +1637,38 @@ async function playtestRules(base) {
   if (lootToSell([{ id: 'rat_tail', qty: 3 }]).join() !== 'rat_tail') fails.push('AW-80 CONTROL: plain junk is no longer sold');
   const { usesOf } = await imp('src/shell/item-lore.js');
   if (!usesOf(parts[0]).includes('Used to carry Traits over')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
+  /* AW-WS: WHAT A PART IS FOR FOLLOWS THE SERVER'S WORK SWITCH (1681-work-switch-marker.sql): off, or not said, no item's card
+     names workstations. On, every good a tier takes says so. Sell all junk keeps the nine hunted parts either way: Carry over spends each
+     of them too. Through the page's own door (src/app/game-half.js). */
+  {
+    const { BENCH_GOODS } = await imp('src/data/bench-goods.js');
+    const { usePlaces } = await imp('src/shell/item-lore.js');
+    const { announceSession } = await imp('src/session/session-observers.js');
+    await imp('src/app/game-half.js');
+    const hero = () => {
+      const fns = new Set(), cs = { data: {}, record: null, timeline: { subscribe: () => () => {} }, subscribe: (f) => { fns.add(f); return () => fns.delete(f); }, read: (k) => cs.data[k], hear: (sec) => { cs.data.trade_jobs = sec; for (const f of fns) f(cs, 'load'); } };
+      announceSession(cs);
+      return cs;
+    };
+    const only = ['crow_quill', 'snare_wire', 'dented_copper_pot', 'bowmans_fletching', 'cutters_tongs', 'ice_shard', 'barge_nail', 'pike_ferrule', 'rake_tine'];
+    const words = (id) => usesOf(id).concat(usePlaces(id).map((x) => x.words)).filter((w) => /workstation/i.test(w));
+    const judge = (when, want) => {
+      const sells = lootToSell(only.map((id) => ({ id, qty: 2 })));
+      const says = BENCH_GOODS.filter((id) => words(id).length > 0);
+      if (sells.length) fails.push('AW-WS ' + when + ': Sell all junk sells ' + sells.join(', '));
+      if (says.length !== (want ? BENCH_GOODS.length : 0)) fails.push('AW-WS ' + when + ': ' + says.length + ' of ' + BENCH_GOODS.length + ' items name workstations');
+      /* a tool's or a fitting's recipe is no use of its materials until a job makes it (1521, 1691): the first by its name, the others by the count */
+      const grip = usesOf('deserters_buckle').some((w) => /Buckled Grip/.test(w)), bar = usesOf('iron_bar').some((w) => /Pickaxe|Buckled Grip|and 10 more/.test(w));
+      if (grip !== want || bar !== want) fails.push('AW-WS ' + when + ': Deserter\'s Buckle ' + (grip ? 'names' : 'hides') + ' the fitting it makes, an Iron Bar reads ' + JSON.stringify(usesOf('iron_bar')[0]));
+    };
+    judge('before the server speaks', false);
+    const a = hero(), b = hero();
+    a.hear({ trades: {}, job: null }); judge('off', false);
+    b.hear({ trades: {}, job: null, benches: true }); judge('on', true);
+    a.hear(a.data.trade_jobs); judge('on, and another hero repeats what it heard before', true);
+    b.hear({ trades: {}, job: null }); judge('off again', false);
+    b.hear({ trades: {}, job: null, benches: true }); b.hear(null); judge('on, then jobs closed', false);
+  }
   /* AW-81 */
   const { primaryOf, scratchOf } = await imp('src/shell/windows/inventory/state.js');
   const { settingsOf } = await imp('src/session/hunt-sections.js');
@@ -1749,8 +1781,13 @@ async function playtestRules(base) {
 const MUTANTS = [
   ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
   ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
+  ['work switch: AW-WS an item names a tool or fitting no job makes yet', 'src/shell/item-lore.js', "if (!lit && KINDS[j.kind].ships === 'tools') continue;", ''],
+  ['work switch: AW-WS the item\'s use ignores the switch', 'src/shell/bag-model.js', 'workSwitchOn() && BENCH_GOODS', 'BENCH_GOODS'],
+  ['work switch: AW-WS no hero is followed', 'src/app/game-half.js', 'observeSessions(followWorkSwitch);', ''],
+  ['work switch: AW-WS a section heard before is heard again', 'src/session/work-switch.js', 'section === undefined || section === heard', 'section === undefined'],
+  ['work switch: AW-WS any section reads as on', 'src/session/work-switch.js', '!!section && section.benches === true', '!!section'],
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
-  ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id);', ' || TEMPER_SPENDS.has(id);'],
+  ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);', ' || TEMPER_SPENDS.has(id) || benchSpends(id);'],
   ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (loadsAmmo(st, id)) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
   ['ff6: a whetstone has no Equip', 'src/shell/windows/inventory/state.js', " || honeOf({ ammo: id }, ITEMS) === id)", ')'],
   ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
@@ -1975,6 +2012,7 @@ const JUDGES = {
   'qa11:': (over) => tickerMutant(over, panelLeftovers),
   'qa14:': (over) => tickerMutant(over, panelLeftovers),
   'ff6:': (over) => tickerMutant(over, playtestRules),
+  'work switch:': (over) => tickerMutant(over, playtestRules),
 };
 
 async function main() {

@@ -31,7 +31,7 @@ import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
 import { spansHtml, patchSpans, spanCount } from './work-spans.js';
 import { catsCue } from './work-cats-cue.js';
-import { benchHtml, patchBench } from './work-bench.js';
+import { benchHtml, fitHtml, patchBench } from './work-bench.js';
 import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords, imbueJobLine } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -227,7 +227,7 @@ function rowHtml(g, r, open = false) {
     + aboutHtml(r.trade)
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small>'
     + '<button type="button" class="hh-tool hw-job-fetch" data-hs-act="tjob-fetch" hidden></button></span>'
-    + spansHtml(r.id)
+    + fitHtml() + spansHtml(r.id)
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)

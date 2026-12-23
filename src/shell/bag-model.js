@@ -42,7 +42,7 @@ import { imbuePartUses } from '../data/imbue-rules.js';
 import { RETIRED_DROPS } from '../data/retired-drops.js';
 import { TRAITS } from '../data/danger.js';
 import { carryPartsOfGround } from '../data/carry-parts.js';
-import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js';
+import { jobRecipes } from '../core/trades.js'; import { BENCH_GOODS } from '../data/bench-goods.js'; import { workSwitchOn } from '../session/work-switch.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
 import { HERO_RESIST_KEYS } from '../data/elements.js';
@@ -143,7 +143,7 @@ function carryParts() {
 }
 /** Is this item one Carry over spends? */
 export const carrySpends = (id) => carryParts().has(id);
-export const benchSpends = (id) => BENCH_GOODS.includes(id);   // does a workstation tier take this item?
+export const benchSpends = (id) => workSwitchOn() && BENCH_GOODS.includes(id);   // does a workstation tier take this item? None does while the server's Work switch is off
 /** Does any recipe, House price, Temper rank, Carry over or workstation tier spend this item? From the rows, so a new recipe or rung needs no list. */
 export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id) || benchSpends(id);
 

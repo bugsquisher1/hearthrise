@@ -30,7 +30,8 @@ import { LEVEL_REQ } from '../data/gear-tiers.js';
 import { DRINK_ITEMS, DRINK_DESC } from '../data/drinks.js';
 import { MONSTERS } from '../data/monsters.js';
 import { CROPS, EQUIP_SLOT_META } from '../data/gathering.js';
-import { TRADES, WORK_FITS, WORK_TOOL, toolItemOf, fitItemOf } from '../data/trades.js';
+import { TRADES, KINDS, WORK_FITS, WORK_TOOL, toolItemOf, fitItemOf } from '../data/trades.js';
+import { workSwitchOn } from '../session/work-switch.js';
 import { jobRecipes } from '../core/trades.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
@@ -65,14 +66,16 @@ const typeWord = (type, or) => (TYPES.has(type) ? t('item.type_' + type) : t(or)
 /* a Signature's type word by its slot (src/data/signatures.js): any other slot is armor */
 const SIG_TYPE = Object.freeze({ weapon: 'weapon', necklace: 'jewelry', ring: 'jewelry' });
 
-let INDEX = null;
+const INDEXES = {};
 /* item -> { drops:[monster], made:[trade], from:[gather trade], at:{trade: lowest Level}, row:{trade: the job recipe at that Level}, shop,
    inputOf:[[trade, output, job, recipe, Level]] }, built once. Since the bench cut (09-crafting 4.17) every made and gathered good is a JOB's
    (src/core/trades.js jobRecipes, the rows hr_trade_job_start sells): its trade and the Level that opens it, its row the link's target
-   (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today. */
+   (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today.
+   A tool's or a fitting's recipe (`ships` tools, 1521 and 1691) is in it only while the server's Work switch is on: no job makes one before. */
 function index() {
-  if (INDEX) return INDEX;
-  INDEX = new Map();
+  const lit = workSwitchOn();
+  if (INDEXES[lit]) return INDEXES[lit];
+  const INDEX = INDEXES[lit] = new Map();
   const at = (id) => { let r = INDEX.get(id); if (!r) { r = { drops: [], made: [], from: [], at: {}, row: {}, shop: false, inputOf: [] }; INDEX.set(id, r); } return r; };
   for (const [mid, m] of Object.entries(MONSTERS)) for (const d of (m && m.drops) || []) if (d && d.id) at(d.id).drops.push(mid);
   /* the lowest Level a trade gets it at, and the job that does it there (the row a link opens) */
@@ -81,6 +84,7 @@ function index() {
     if (!(lv >= row.at[trade])) { row.at[trade] = lv; row.row[trade] = rowId || null; }
   };
   for (const j of jobRecipes()) {
+    if (!lit && KINDS[j.kind].ships === 'tools') continue;
     const r = at(j.face);
     (j.stage === 'gather' ? r.from : r.made).push(j.trade);
     lowest(r, j.trade, j.R, j.id);

@@ -39,16 +39,16 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
-| Economy sources and sinks | 57 | 43 | 2 | 12 | 0 | 0 | 51 | 44 |
-| **All** | **267** | 149 | 30 | 59 | 29 | 25 | 155 | 160 |
+| Economy sources and sinks | 58 | 44 | 2 | 12 | 0 | 0 | 52 | 45 |
+| **All** | **268** | 150 | 30 | 59 | 29 | 25 | 156 | 161 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 923 (in 369 files, 40027 typed numbers) |
-| Claimed by a lever | 343 |
-| Claimed by a not-a-lever reason | 580 |
+| Top-level bindings in the rule code that hold a typed number | 926 (in 369 files, 40038 typed numbers) |
+| Claimed by a lever | 345 |
+| Claimed by a not-a-lever reason | 581 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 20 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
@@ -358,6 +358,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | outside-hunt | `econ.work-benches` The four workbenches: tier prices and speed (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `econ.work-block` Bought town-work block price | Economy sources and sinks | a block is bought in town, never by a cell |
 | outside-hunt | `econ.work-day` A hero's daily town work | Economy sources and sinks | town work is not a hunt cell. 09 section 5.8 names the labor model the Lab must add |
+| outside-hunt | `econ.work-fits` The three tool fittings: speed, success and trade XP (dark) | Economy sources and sinks | a choice of town work |
 | outside-hunt | `econ.work-premium` Premium's extra town work | Economy sources and sinks | town work is not a hunt cell |
 | outside-hunt | `econ.work-tool` The company tool's life and price (dark) | Economy sources and sinks | a gold sink of town work |
 | outside-hunt | `rare.chest-keys` Chest keys and opens | Rare-drop probabilities | a town system the matrix does not simulate: town work (gathering, benches, crafting), the market, sinks past the store, the House |

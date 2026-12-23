@@ -101,7 +101,7 @@ export const ITEM_TEXT = Object.freeze({
   carry_asks: 'Used to carry Traits over',
   bench_asks: 'Used to upgrade workstations',
   /* a crafted hand tool, and a tool fitting (1523-work-tools.sql, 1693-tool-fittings.sql) */
-  tool_use: 'Used in {skill} jobs for {hours} of work',
+  tool_use: 'Lasts {hours} of work in {skill} jobs',
   fit_use: 'Tool Fitting: {effect} for {hours} of work',
   imbue_use: 'Imbues the {slot} slot in town. Lasts {hours} hours of hunting.',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */

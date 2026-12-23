@@ -43,7 +43,7 @@ export const JOB_WHYS = Object.freeze({
   tool_chisel: 'Runecutting jobs wear out Stone Chisels. Crafted ones last longer than bought ones.',
   tool_graver: 'Artificing jobs wear out Gravers. Crafted ones last longer than bought ones.',
   fit_quick: 'A Buckled Grip makes a tool work faster. Best on jobs that never fail.',
-  fit_precise: 'A Copper Gauge cuts failed batches. Best on jobs you just unlocked.',
+  fit_precise: 'A Copper Gauge means fewer failed batches. Best on jobs you just unlocked.',
   fit_keen: 'A Marking Brush makes a job earn more trade XP. Best while you level a trade.',
   imbue: 'Imbuements add a lasting bonus to a gear slot. They use parts you pick up while hunting, so they turn loot into power.',
 });

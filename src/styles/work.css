@@ -203,7 +203,7 @@
   .hs-win .hw-fit-ico { width: 40px; height: 40px; }
   .hs-win .hw-fit-pick > .hh-select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
   .hs-win .hw-fit-pick:focus-within { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
-  .hs-win .hw-job-fit > small { flex: 1 1 100%; margin: 0; text-align: right; }
+  .hs-win .hw-job-fit > small { order: 1; flex: 1 1 100%; margin: 0; text-align: right; }
   .hs-win .hw-bench { padding-top: 0; }
   .hs-win .hw-bench-next > .hh-tool { min-height: 40px; }
   .hs-win .hw-bench:not(.is-asking) > .hw-bench-pay { display: none; }

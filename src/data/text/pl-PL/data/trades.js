@@ -137,7 +137,7 @@ export const TRADES = {
   'Forge Gravers': 'Wykuj Rylce',
   'Forge Buckled Grips': 'Wykuj Chwyty z Klamrami',
   'Make Copper Gauges': 'Zrób Miedziane Wzorniki',
-  'Bind Marking Brushes': 'Zwiąż Pędzle do Znakowania',
+  'Bind Marking Brushes': 'Zrób Pędzle do Znakowania',
   Mining: 'Górnictwo',
   Woodcutting: 'Drwalstwo',
   Fishing: 'Rybołówstwo',

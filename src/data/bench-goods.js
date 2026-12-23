@@ -13,5 +13,5 @@ export const WORK_BENCH_GOODS = Object.freeze({
   runecutting: Object.freeze([{ iron_bar: 30, oak_plank: 60, crow_quill: 120 }, { steel_bar: 50, willow_plank: 110, magic_essence: 200 }].map(Object.freeze)),
 });
 
-/** Every item some workstation tier takes: never bulk-sold as Junk. */
+/** Every item some workstation tier takes. */
 export const BENCH_GOODS = Object.freeze([...new Set(Object.values(WORK_BENCH_GOODS).flatMap((tiers) => tiers.flatMap((g) => Object.keys(g))))]);

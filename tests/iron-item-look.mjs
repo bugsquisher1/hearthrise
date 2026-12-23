@@ -20,6 +20,7 @@
 //   IL-12 a Rare put on in a hunt: Item Details shuts and the Inventory's own line says it is on its way; never the next item with that line in it (H79)
 //   IL-13 a worn plate body: "Equipped" stands whole in Compare All Stats, and its Attributes say the Max Health its weight gives; a Level 1 Rare
 //         says Item Level 1; a weaker Whetstone than the one loaded reads as a Downgrade by the damage it gives up, and a rune has no comparison (H94 to H97, G1, G3)
+//   IL-14 the menu's Equip of a two-handed weapon opens the question about the other hand at once, with no line about a Confirm there isn't (T105)
 //   IL-6  in a hunt a shield over a two-handed weapon is held off as a change of role, never as gear to take off
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -286,6 +287,18 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('IL-14')) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { town(e); e.equipment = { weapon: 'bronze_sword', shield: 'ironbound_shield' }; e.inventory = Object.assign({}, e.inventory, { stone_maul: 1 }); } });
+      if (!up || !(await openBag(page))) fails.push('IL-14 CONTROL: the Inventory did not open');
+      else {
+        await go(page, B + '.hw-pocket[data-item="stone_maul"]', { button: 'right' });
+        await go(page, '.hw-menu [data-hs-act="m-equip"]:not([disabled])');
+        await shot(page, 'item-1366-menu-equip-asks');
+        const r = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'), q = e && e.querySelector('.it-ask'); return { ask: q ? q.innerText.replace(/\s+/g, ' ') : '', all: e ? e.innerText.replace(/\s+/g, ' ') : '' }; }, B);
+        if (!/Removes Ironbound Shield/i.test(r.ask) || /Press Confirm/i.test(r.all)) fails.push('IL-14 the menu\'s Equip of a two-handed weapon reads ' + JSON.stringify(r));
+      }
+      await ctx.close();
+    }
   });
 }
 
@@ -309,6 +322,7 @@ const MUTANTS = [
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
   ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
   ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
+  ['IL-14 the menu\'s Equip only warns', INV + 'item-acts.js', "action !== 'm-equip' || !id", 'true || !id'],
   ['IL-13 Equipped breaks like an item name', INV + 'iron-item.js', "r.verdict === 'worn' ? 'is-whole' : ''", "''"],
   ['IL-13 a plate body keeps its Max Health to itself', INV + 'iron-item.js', 'if (v || w) rows.push(', 'if (false) rows.push('],
   ['IL-13 a Level 1 Rare has no Item Level', 'src/shell/piece-words.js', '? shownLevel(il) : null', '? null : null'],

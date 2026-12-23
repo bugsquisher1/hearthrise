@@ -90,7 +90,6 @@ export const HUNT_TUTORIAL = {
   'Cook the Catch': 'Cozinhe a Pesca',
   'Tamsin\'s Next Task': 'A Próxima Tarefa da Tamsin',
   'Into the Thicket': 'Para Dentro do Matagal',
-  'After the Cellar': 'Depois do Porão',
   'Enter Meadowbrook Thicket': 'Entrar no Matagal de Meadowbrook',
   'Payment in Town': 'Pagamento na Cidade',
   'Save Setup': 'Salve a Montagem',

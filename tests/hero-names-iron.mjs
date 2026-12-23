@@ -174,7 +174,7 @@ const MUTANTS = [
   ['HN-3 the Food tab leaves the carried food out', SUP, "  if (!carried || (group === 'all' && !query)) return [];", '  if (true) return [];'],
   ['HN-3 every tab shows every supply', SUP, 'carried.filter((r) => inGroup(r.id, group))', 'carried'],
   ['HN-3 a hover says nothing', 'src/shell/windows/inventory/actions.js', "action === 'hunt-supply') { tipFor(ctx, st, el); return false; }", "action === 'hunt-supply') return false;"],
-  ['HN-5 Item Details cuts the names in its rows', 'src/styles/iron-inventory.css', 'width: 84px; line-height: 1; text-wrap: balance; overflow-wrap: anywhere;', 'width: 62px; white-space: nowrap;'],
+  ['HN-5 Item Details cuts the names in its rows', 'src/styles/iron-inventory.css', '.it-hero { min-width: 56px; line-height: 1; text-wrap: balance; overflow-wrap: anywhere;', '.it-hero { width: 62px; min-width: 0; white-space: nowrap;'],
   ['HN-5 a long name runs over the next one in the comparison', 'src/styles/iron-inventory.css', '.it-table th { overflow-wrap: anywhere; }', '.it-table th { overflow-wrap: normal; }'],
   ['HN-5 the comparison splits an ordinary name inside a word', 'src/styles/iron-inventory.css', 'padding-left: 2px; letter-spacing: -.035em;', 'padding-left: 16px;'],
   ['HN-4 the bag\'s own food reads as a hunt\'s', SUP, 'carriedShown(huntBagOf(st.cs),', 'carriedShown(huntBagOf(st.cs) || st.items,'],

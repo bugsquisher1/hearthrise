@@ -91,7 +91,6 @@ export const HUNT_TUTORIAL = {
   'Loot Rules': 'Zasady łupów',
   'Cook the Catch': 'Ugotuj połów',
   'Tamsin\'s Next Task': 'Następne zlecenie Tamsin',
-  'After the Cellar': 'Po wyjściu z Piwnicy',
   'Into the Thicket': 'Naprzód do Gąszczu',
   'Enter Meadowbrook Thicket': 'Wejdź do Gąszczu Meadowbrook',
   'Payment in Town': 'Zapłata w mieście',

@@ -10,7 +10,7 @@
 //
 //   EI-1  Recruit Heroes: a row for each hero the server offers, its weapon saying the role; a bad name stops the press and says why; one ask
 //   EI-2  the Cache: its price before it is paid, asked once; the three rewards wait with Keep off until one is chosen
-//   EI-3  the death card: who fell and to what, the server's own XP lost and saved, Bless
+//   EI-3  the death card: who fell and to what, the server's own XP lost and saved, Bless; a window opened beside it never moves it over the hero tabs
 //   EI-4  Welcome Back: the hunt's report tells the return of a hunt it holds, and no other (a job, training, another hunt, the switch off)
 //   EI-5  the switch off: the live windows as they were, and the new stylesheet never asked for
 //   EI-6  the first Hunt Report: no Town Tasks, gold or stamina on it (owner 2026-12-22: "i thought we were removing town tasks from this screen?");
@@ -33,7 +33,7 @@
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css
+// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/iron.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -152,6 +152,16 @@ async function deathRule({ fails, open, shot }) {
       }, [W, [name, '16,497 gp', 'Bless ' + name + ' \u2014 16,497 gp']]);
       await shot(o.page, 'early-bless-' + name.length);
       if (cut.length) fails.push('EI-3 the Bless press breaks or cuts ' + cut.join(' and '));
+    }
+    /* Inventory or Hunts opened with the card up: the card is no centred window to stand aside, so it stays where it was, clear of the hero tabs */
+    const at = () => o.page.evaluate(() => { const r = document.querySelector('[data-hs-win="death"]').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; });
+    const was = await at();
+    for (const [key, win] of [['b', 'inventory'], ['h', 'hunts']]) {   // by its key alone: openWin would close the card first
+      await o.page.keyboard.press(key);
+      if (!(await wait(o.page, (w) => !!document.querySelector('[data-hs-win="' + w + '"]'), win, 9000))) fails.push('EI-3 CONTROL: ' + win + ' did not open over the card');
+      await o.page.waitForTimeout(400);
+      const now = await at();
+      if (now.some((v, i) => Math.abs(v - was[i]) > 1)) fails.push('EI-3 the card moves from ' + was + ' to ' + now + ' when ' + win + ' opens');
     }
   }
   if (o.errors.length) fails.push('EI-3 console errors: ' + o.errors.slice(0, 2).join(' | '));
@@ -588,6 +598,7 @@ const MUTANTS = [
   ['EI-3 the Bless press breaks inside the name', 'src/shell/windows/death-iron.js', "{ name: held(name), price: held(gold(cost)) }", '{ name, price: gold(cost) }'],
   ['EI-3 a long name takes the Bless press to three lines', 'src/styles/shell.css', '.dc-foot > button.is-long { font-family: var(--f-ui); letter-spacing: 0; }', '.dc-foot > button.is-long { letter-spacing: .1em; }'],
   ['EI-3 the card leaves out what the Blessing saved', 'src/shell/windows/death-iron.js', "t('early.dc_saved')", "t('early.dc_level')"],
+  ['EI-3 the card stands aside as a centred window does', 'src/styles/iron.css', ':not(.is-moved, [data-hs-win="death"])', ':not(.is-moved)'],
   ['EI-7 a slain hero keeps its place in the party', 'src/shell/widgets/iron-fallen.js', 'return !own || !slots.has(own.slot);', 'return true;'],
   ['EI-7 the fight shows through the card', 'src/styles/early.css', '::before { opacity: .96;', '::before { opacity: .74;'],
   ['EI-7 a long press never takes a second line', 'src/styles/early.css', 'white-space: normal; text-wrap: balance; }', '}'],

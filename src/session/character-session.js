@@ -304,7 +304,7 @@ export class CharacterSession {
   async moveStorage(item, qty, dir, chest) {
     if (this._closed || !ITEM.test(String(item)) || !Number.isSafeInteger(qty) || qty < 1 || qty > 1000000 || (dir !== 'deposit' && dir !== 'withdraw')) return { ok: false, error: 'bad_intent' };
     return this.intents.track('bank_move', async () => {
-      return this._settled(await this._server.rpc('hr_bank_move', Object.assign({ p_slot: this.slot, p_item: item, p_qty: qty, p_dir: dir, p_idem: newIdem() }, chest && dir === 'deposit' ? { p_chest: chest } : null)));
+      return { ...await this._settled(await this._server.rpc('hr_bank_move', Object.assign({ p_slot: this.slot, p_item: item, p_qty: qty, p_dir: dir, p_idem: newIdem() }, chest && dir === 'deposit' ? { p_chest: chest } : null))), verb: 'bank_move' };
     });
   }
 

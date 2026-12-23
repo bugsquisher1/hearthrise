@@ -170,7 +170,7 @@ async function checks(overrides) {
     io.answer = LIMITED;
     await pg.fill(WIN + ' .rp-text', 'A second report');
     await pg.click(WIN + ' [data-hs-act="send"]');
-    if (!(await wait(pg, (w) => /Try Again in 5 minutes/.test(document.querySelector(w + ' .rp-said').textContent), WIN))) fails.push('RP-3 the rate limit shows: "' + await pg.evaluate((w) => document.querySelector(w + ' .rp-said').textContent, WIN) + '"');
+    if (!(await wait(pg, (w) => /Try again in 5 minutes/.test(document.querySelector(w + ' .rp-said').textContent), WIN))) fails.push('RP-3 the rate limit shows: "' + await pg.evaluate((w) => document.querySelector(w + ' .rp-said').textContent, WIN) + '"');
     if (await pg.evaluate((w) => document.querySelector(w + ' .rp-text').value, WIN) !== 'A second report') fails.push('RP-3 a refused report lost its text');
 
     // RP-4: Settings > Help

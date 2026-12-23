@@ -1806,7 +1806,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         o.down = true;
         await page.click(CHECK);
         await wait(page, (q) => !document.querySelector(q).disabled, CHECK, 4000);
-        if (!/^Couldn.t connect\. Try Again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
+        if (!/^Couldn.t connect\. Try again\.$/.test(await lineOf(page))) fails.push('B-7 a failed check reads as ' + JSON.stringify(await lineOf(page)));
         o.down = false;
         if (await page.$('form[data-auth="sign-in"]')) fails.push('B-7 a check landed on the sign-in screen');
 

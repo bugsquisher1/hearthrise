@@ -27,7 +27,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import { loadCore, plant, makeReport, ROOT } from './fixtures/h1.js';
+import { loadCore, plant, makeReport, ROOT, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { casesDone } from '../_mutant-batch.mjs';
@@ -537,23 +537,26 @@ const mutants = [
 
 /* the suite: cases on the repo, each mutant on a planted copy must be caught (h1's rule) */
 const R = makeReport('trait-rules');
-const M0 = await load(ROOT);
-for (const [cn, fn] of Object.entries(cases)) {
-  let why = null;
-  try { why = await fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
-  R.ok(!why, cn + ': ' + why);
+if (!inMutantBatch()) {
+  const M0 = await load(ROOT);
+  for (const [cn, fn] of Object.entries(cases)) {
+    let why = null;
+    try { why = await fn(M0); } catch (e) { why = 'threw ' + (e && e.stack || e); }
+    R.ok(!why, cn + ': ' + why);
+  }
 }
 casesDone(R);
-if (!process.argv.includes('--no-mutants')) for (const mu of mutants) {
-  if (!cases[mu.case]) { R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case); continue; }
-  /* the trees a planted run needs: the real settle's (play-ground.mjs) and, for the view's cases, the log's own import graph */
-  const view = mu.case === 'view-names', lab = mu.case === 'lab-kits';
-  const p = plant(mu.edits, ['src/render', 'supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', ...(view ? VIEW_TREES : []), ...(lab ? ['tools/balance-program/trait-kits.mjs'] : [])]);
-  try {
-    let why = null;
-    try { why = await cases[mu.case](await load(p.root)); } catch (e) { why = 'threw ' + e.message; }
-    R.ok(caughtBy(why), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(why));
-  } finally { p.done(); }
+if (!process.argv.includes('--no-mutants')) {
+  /* a batch of mutants a process (fixtures/h1.js judgeMutants): one process held every planted copy, 1,073 MB (run 51406289427) */
+  const named = mutants.filter((mu) => cases[mu.case]);
+  for (const mu of mutants) if (!cases[mu.case]) R.ok(false, 'mutant "' + mu.name + '" names no case ' + mu.case);
+  const whys = await judgeMutants(named, async (mu) => {
+    /* the trees a planted run needs: the real settle's (play-ground.mjs) and, for the view's cases, the log's own import graph */
+    const view = mu.case === 'view-names', lab = mu.case === 'lab-kits';
+    const p = plant(mu.edits, ['src/render', 'supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', ...(view ? VIEW_TREES : []), ...(lab ? ['tools/balance-program/trait-kits.mjs'] : [])]);
+    try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
+  });
+  named.forEach((mu, k) => R.ok(caughtBy(whys[k]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[k])));
 }
 if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + mutants.length + ' mutants caught');
 R.finish();

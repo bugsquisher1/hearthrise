@@ -242,6 +242,8 @@ export const HUNTS_TEXT = Object.freeze({
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party.',
   telling: 'Notifying party…',
+  /* a Start on Bold with a friend seated: the friend is told first, and the hunt goes when the seconds are up (1912-party-told-before-bold.sql) */
+  told_wait: 'Party notified. Hunt starts in {n}s.',
   party_warned: 'Party notified. Press again to enter.',
   /* the same under the new interface (?ui=iron): the press already reads Enter Anyway */
   party_warned_iron: 'Party notified.',

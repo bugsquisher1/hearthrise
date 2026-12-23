@@ -69,7 +69,7 @@ export function patchStance(det, ctx, o) {
      the top bar says Steady), never the plan's; the plan shows on the note as "from next hunt" */
   /* ...and a leader home while its own heroes hunt on (newcomer audit 2026-12-11 #3): the party's open hunt is what plays now (`o.out`) */
   /* ...and a member home while its party hunts here (played 2026-12-23: a friend's party on Bold, and Steady was lit over Rejoin Party): `o.back`, with no Risk
-     lit where the server says none. A friend's hunt says its Risk alone (1814-party-hunt-risk.sql), so the depth under it is this hero's own held one */
+     lit where the server says none. A friend's hunt says its Risk alone (1911-party-hunt-risk.sql), so the depth under it is this hero's own held one */
   const theirs = o.out && o.out.playing && o.out.playing.hunt === o.hunt ? o.out.playing : null;
   const live = !!d && !!d.playing && d.playing.hunt === o.hunt ? d.playing : theirs;
   const risk = live ? live.risk : o.back ? null : plan;

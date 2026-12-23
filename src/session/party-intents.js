@@ -146,8 +146,28 @@ export async function leaveTraining(heroes, o = {}) {
   return { ok: true };
 }
 
-/** The leader starts the party's hunt on `hunt`: every member with its own saved setup, or the server says who is not ready. */
-export async function startPartyHunt(account, cs, hunt) {
+/* A told friend's longest wait and the most rounds of it: one who sits down while the press waits is told too, and the server says when to come back. */
+const TOLD_WAIT_MAX_MS = 15000, TOLD_ROUNDS = 3;
+
+/**
+ * A FRIEND HEARS OF A HUNT THAT CAN KILL ITS HERO BEFORE IT GOES (1912-party-told-before-bold.sql): the server starts nothing, tells the seats that
+ * have not been told and answers `party_told` with the ms they get (`wait_ms`). The same press goes again after that, `onWait(seconds)` said each
+ * second. Any other answer is the start's. `ask` sends one start (its own key each time); `pause(ms)` is a test's clock.
+ */
+export async function toldFirst(ask, onWait, pause = (ms) => new Promise((res) => setTimeout(res, ms))) {
+  for (let i = 1; ; i++) {
+    const ans = await ask(), b = ans && ans.body;
+    if (!b || b.error !== 'party_told' || i >= TOLD_ROUNDS) return ans;
+    let left = Math.min(TOLD_WAIT_MAX_MS, Number.isFinite(b.wait_ms) && b.wait_ms > 0 ? b.wait_ms : 1000);
+    for (; left > 0; left -= 1000) {
+      if (typeof onWait === 'function') onWait(Math.ceil(left / 1000));
+      await pause(Math.min(left, 1000));
+    }
+  }
+}
+
+/** The leader starts the party's hunt on `hunt`: every member with its own saved setup, or the server says who is not ready. `onWait`: toldFirst's. */
+export async function startPartyHunt(account, cs, hunt, onWait, pause) {
   if (!usable(account, cs) || !HUNT_ID.test(String(hunt))) return { ok: false, error: 'bad_intent', seats: [] };
   const peers = partyPeersOf(account, cs);
   const planned = plannedBeside(account, peers);
@@ -157,7 +177,7 @@ export async function startPartyHunt(account, cs, hunt) {
        goes once the server says they are home. Another account's seat is never touched: the server names it, as for a hunt.
        ITS HOUR IS PAID, so the server is asked first who else cannot go (played 2026-12-23: a leader's full bag kept everyone home, and the
        healer's paid training had ended for it): the yard is left only when the training seats alone hold the Start back. */
-    const start = () => account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() });
+    const start = () => toldFirst(() => account.server.rpc('hr_hunt_party_start', { p_slot: cs.slot, p_hunt: hunt, p_idem: newIdem() }), onWait, pause);
     const yard = new Set(peers.filter(training).map((o) => (partyMembershipOf(o) || {}).me));
     if (yard.size) {
       const ask = await start(), b = (ask && ask.body) || {}, held = seatsOf(b).filter((s) => !yard.has(s.seat));

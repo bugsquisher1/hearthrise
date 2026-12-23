@@ -47,7 +47,7 @@ import { huntOf } from '../../session/hunt-sections.js';
 import { OPENS } from '../alert-goes.js';
 import { returnOf } from '../return-report.js';
 import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf } from '../go-ask.js';
+import { boldJoin, friendRisk, goAskOf } from '../go-ask.js';
 import { wayBackOf, rejoinAsk, rejoinAndSay } from '../fallen.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
@@ -89,7 +89,7 @@ const asksOf = (el) => { let s = ASKS.get(el); if (!s) { s = holdAsks('alerts', 
 const askOf = (ctx, a) => {
   if (a.action === 'rejoin') { const o = ctx.peers().find((p) => p.slot === a.slot), ask = o ? rejoinAsk(ctx.account, o, wayBackOf(ctx.account, o)) : null; return ask && { key: ask.key + a.key, words: ask.words }; }
   const cs = a.action === 'restart' && a.session ? ctx.peers().find((p) => p.slot === a.slot) : null, h = cs ? huntOf(cs) : null;
-  const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
+  const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId, { bold: boldJoin(ctx.account, cs, h.huntId) }) : null;
   return ask && { key: ask.key + a.key, words: ask.words };
 };
 
@@ -360,5 +360,5 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     return;
   }
   if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) { renderAlerts.patch(el, ctx); return; }
-  await settle(ctx, el, a, (cs) => (a.action === 'rejoin' ? rejoinAndSay(ctx, cs) : cs.restartHunt(a.session)));
+  await settle(ctx, el, a, (cs) => (a.action === 'rejoin' ? rejoinAndSay(ctx, cs) : cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId))));
 };

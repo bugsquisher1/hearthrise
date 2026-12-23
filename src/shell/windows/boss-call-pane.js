@@ -240,9 +240,9 @@ export function actCall(ctx, action, repaint, run, el) {
   const { call, quote } = sc;
   if (!call || !quote || !quote.available || !sc.warned || sc.pending) return true;   // ...only while the question is up
   const n = pickOf(sc, quote);
-  sc.warned = false;
+  sc.warned = false; sc.out = true;   // what it told stands while the Start waits for the friends told (room-risk.js)
   const answered = quote.alone ? BOSS_CALL_WORDS.answered.alone : BOSS_CALL_WORDS.answered.party;
-  run(() => callOut(ctx.account, cs, call.id, n, quote.price), callWords(BOSS_CALL_WORDS.calling, call), () => callWords(answered, call))
-    .then((r) => { if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });
+  run((told) => callOut(ctx.account, cs, call.id, n, quote.price, told), callWords(BOSS_CALL_WORDS.calling, call), () => callWords(answered, call))
+    .then((r) => { sc.out = false; if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });
   return true;
 }

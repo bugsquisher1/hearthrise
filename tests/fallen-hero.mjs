@@ -37,7 +37,8 @@ const T = (m) => new Date(Date.UTC(2026, 11, 19, 20, m)).toISOString();
 
 async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href);
-  return { F: await u('src/shell/fallen.js'), PH: await u('src/session/party-home.js'), AL: await u('src/shell/alerts.js'), PP: await u('src/shell/widgets/party-panel.js'), DP: await u('src/shell/death-popup.js'), IF: await u('src/shell/widgets/iron-fallen.js') };
+  return { F: await u('src/shell/fallen.js'), PH: await u('src/session/party-home.js'), AL: await u('src/shell/alerts.js'), PP: await u('src/shell/widgets/party-panel.js'), DP: await u('src/shell/death-popup.js'), IF: await u('src/shell/widgets/iron-fallen.js'),
+    DW: await u('src/shell/windows/death.js'), text: (f) => readFileSync(join(base, f), 'utf8') };
 }
 
 /* One hero's sections as the server sends them. */
@@ -142,7 +143,7 @@ const RULES = {
     }
     return !bad.length || bad.join(' | ');
   },
-  /* the party a friend leads hunts on Bold (1814-party-hunt-risk.sql `hunt_risk`): every Rejoin says so and asks once, in range too; told Steady, or led from here, it goes */
+  /* the party a friend leads hunts on Bold (1911-party-hunt-risk.sql `hunt_risk`): every Rejoin says so and asks once, in range too; told Steady, or led from here, it goes */
   'FH-BOLD': async (M) => {
     const bad = [], line = 'This hunt is on Bold. Heroes can die.';
     for (const [n, risk, own, want] of [['a friend on Bold', 'bold', false, true], ['a friend on Steady', 'steady', false, false], ['unsaid', null, false, false], ['led by an own hero', 'bold', true, false]]) {
@@ -152,7 +153,31 @@ const RULES = {
       Object.assign(w.tyler.sections, { level: { xp: 90000, level: 14, into: 0, need: 100 }, danger: { risk: 'steady', held: {}, playing: null } });
       const way = M.F.wayBackOf(w.account, w.tyler), asks = [M.F.rejoinAsk(w.account, w.tyler, way), M.IF.rejoinIronAsk(w.account, w.tyler, way)];
       if (!way || asks.some((a) => !!a !== want || (want && !a.words.startsWith(line))) || (want && asks[1].words !== line)) bad.push(n + ': ' + JSON.stringify([!!way, ...asks.map((a) => a && a.words)]));
+      /* the press carries the Risk that line showed, and the server refuses it once the hunt plays another (1912-party-told-before-bold.sql) */
+      let sent = 'nothing'; w.tyler.enterHunt = async (h, _bag, _preset, shown) => { sent = shown; return { ok: true }; };
+      await M.F.rejoinPress({ account: w.account }, w.tyler);
+      const say = own ? null : risk || 'none';
+      if (sent !== say) bad.push(n + ': the press carries ' + JSON.stringify(sent) + ', the line showed ' + JSON.stringify(say));
     }
+    return !bad.length || bad.join(' | ');
+  },
+  /* ...and a Risk that rose while the question stood is a new question (safety read 2026-12-23: a Level gap asked on Steady, the leader started again on Bold, the second press went) */
+  'FH-ROSE': async (M) => {
+    const bad = []; M.DW.renderDeath.patch = () => {};
+    for (const [door, press] of [['the plate', (w, el) => M.IF.actWayBack({ account: w.account, character: w.tyler }, el, () => {})], ['the death window', (w, el) => M.DW.renderDeath.act({ account: w.account, character: w.tyler, wm: { close() {} } }, el, 'death-way', { type: 'click' })]]) {
+      for (const rises of [false, true]) {
+        const w = world({ seat: true }), p = w.tyler.sections.party, sent = [], el = { querySelector: () => null };
+        Object.assign(p, { leader_seat: 2, hunt_risk: 'steady', members: [seat(0, 'Alma', false), p.members[1], seat(2, 'Rook', true)] });
+        w.alma.sections.party = { ...p, self_seat: 0 }; w.alma.sections.hunt = hunt(9, { ended: 8, why: 'left' });
+        Object.assign(w.tyler.sections, { level: { xp: 300, level: 3, into: 0, need: 100 }, danger: { risk: 'steady', held: {}, playing: null } });
+        w.tyler.enterHunt = async (h, _bag, _preset, shown) => { sent.push(shown); return { ok: false, error: 'network' }; };
+        const at = [], go = async () => { await press(w, el); await new Promise((r) => { setTimeout(r, 5); }); at.push(sent.join('+') || '-'); };
+        await go(); if (rises) p.hunt_risk = 'bold'; await go(); if (rises) await go();
+        if (at.join() !== (rises ? '-,-,bold' : '-,steady')) bad.push(door + (rises ? ', the Risk risen' : '') + ': ' + at.join());
+      }
+    }
+    for (const [f, want] of [['src/shell/windows/death-iron.js', "{ key: 'back:' + ask.key, words: ask.words }"], ['src/shell/widgets/party-panel.js', "{ key: BACK_ASK + x.slot + ':' + ask.key, words: ask.words }"], ['src/shell/windows/party-iron.js', 'rejoinPress(ctx, x.cs, wayBackOf(ctx.account, x.cs), risk)']])
+      if (!M.text(f).includes(want)) bad.push(f + ' does not hold its question to the Risk it named');
     return !bad.length || bad.join(' | ');
   },
   'FH-ALERT': async (M) => {
@@ -227,6 +252,10 @@ const MUTANTS = [
   ['FH-BOLD', 'src/shell/fallen.js', ', bold: boldJoin(account, way.mate || cs, way.hunt) }', ' }'],
   ['FH-BOLD', 'src/shell/widgets/iron-fallen.js', "boldJoin(account, way.mate || cs, way.hunt) ? t('hunts.join_bold') : ''", "''"],
   ['FH-BOLD', 'src/session/party-sections.js', 'STANCE_IDS.includes(p.hunt_risk) ? p.hunt_risk : null', 'null'],
+  ['FH-BOLD', 'src/shell/fallen.js', 's ? s.preset : 0, risk));', 's ? s.preset : 0));'],
+  ['FH-BOLD', 'src/shell/fallen.js', '(way && way.hunt ? friendRisk(account, way.mate || cs, way.hunt) : null)', 'null'],
+  ['FH-ROSE', 'src/shell/widgets/iron-fallen.js', 'if (asksFirst(sc, ask))', "if (asksFirst(sc, ask && { key: 'back', words: ask.words }))"],
+  ['FH-ROSE', 'src/shell/windows/death.js', "{ key: 'back:' + ask.key, words: ask.words }", "{ key: 'back:', words: ask.words }"],
   ['FH-ALERT', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
   ['FH-GONE', 'src/shell/fallen.js', '{ fadeMs: BACK_FADE_MS }', 'null'],
   ['FH-GONE', 'src/shell/alerts.js', 'c.stays ? 0 : c.fadeMs || kind.fadeMs', 'c.stays ? 0 : kind.fadeMs'],

@@ -27,7 +27,7 @@ import { trainingOf } from '../../data/training.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { TOWN_NAME } from '../../data/world/town/plan.js';
 import { rejoinAsk, rejoinAndSay, outOf } from '../fallen.js';
-import { asksFirst, askStands, holdAsks } from '../armed-ask.js';
+import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { boldJoin, fullBagsOf, leadPlays } from '../go-ask.js';
 import { dieWords, huntRows } from '../hunt-list.js';
 import { refusalWords, runIntent } from '../intent-words.js';
@@ -97,7 +97,6 @@ export function rejoinIronAsk(account, cs, way) {
 }
 
 const PLATE = new WeakMap();   // the plate -> what its press asked and heard
-const PLATE_ASK = 'plate-back';
 const SAID = new WeakMap();   // the plate -> the line it wrote, so a leave's own line is never wiped
 export const wayBackHtml = () => '<button type="button" class="hh-tool is-link" data-hs-act="way-back" hidden></button>';
 
@@ -113,7 +112,7 @@ export function patchWayBack(el, ctx) {
   if (line !== (SAID.get(el) || '')) { text(el.querySelector('.hh-intent-msg'), line); SAID.set(el, line); }
   if (!way) return;
   text(el.querySelector('.ht-name'), t('ironhud.party_out', { ground: huntName(way.hunt) }));
-  text(b, t(sc && askStands(sc, PLATE_ASK) ? 'ironhud.rejoin_anyway' : 'ironhud.rejoin'));
+  text(b, t(sc && askUp(sc) ? 'ironhud.rejoin_anyway' : 'ironhud.rejoin'));
   prop(b, 'disabled', way.full || !!(sc && sc.pending));
 }
 
@@ -123,6 +122,6 @@ export function actWayBack(ctx, el, repaint) {
   if (!sc) PLATE.set(el, sc = holdAsks('hunt-topbar', { pending: false, msg: '' }));
   if (!way || sc.pending) return;
   const ask = rejoinIronAsk(ctx.account, cs, way);
-  if (asksFirst(sc, ask && { key: PLATE_ASK, words: ask.words })) { repaint(); return; }
+  if (asksFirst(sc, ask)) { repaint(); return; }
   runIntent(sc, repaint, () => rejoinAndSay(ctx, cs, way), t('death.going_back', { name: nameOf(cs) || t('away.your_hero') }), null, cs);
 }

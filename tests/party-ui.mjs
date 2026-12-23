@@ -2069,7 +2069,7 @@ async function pureRules(M, base) {
      Bold under another player's lead, the member's own screen says so, with the Blessings press while it holds none (Shop on Services for the hero on
      screen); a Risk that falls back, an own leader and the leader itself read nothing. */
   await t('AL-BOLD', async () => {
-    const read = async ({ from = 'bold', risk = from, held = false, people = null, seat = 1 } = {}) => {
+    const read = async ({ from = 'bold', risk = from, held = false, people = null, seat = 1, then = null } = {}) => {
       const srv = fakeServer();
       const e = srv.env[0];
       Object.assign(e, { name: 'Annika', danger: { risk: from, held: {}, playing: { hunt: e.hunt.hunt_id, from, risk, start: 0, step: 3 } },
@@ -2078,8 +2078,14 @@ async function pureRules(M, base) {
       e.party.members = [Object.assign({}, e.party.members[0], { name: 'Bramwell' }), Object.assign({}, e.party.members[1], { name: 'Annika' })];
       if (people) e.party_people = people;
       const acc = account(M, srv), centre = M.AL.createAlertCenter(acc);
-      await (await acc.open(0)).session.load();
-      return centre.list().find((a) => a.id.startsWith('boldpick:')) || null;
+      const cs = (await acc.open(0)).session;
+      await cs.load();
+      const line = () => centre.list().find((a) => a.id.startsWith('boldpick:')) || null;
+      if (!then) return line();
+      const said = line();
+      then(e);
+      await cs.load();
+      return said && [line()];
     };
     const bare = await read();
     if (!bare || bare.text !== 'Bramwell picked Bold, so Annika can die here and has no Blessing.' || bare.action !== 'bless' || bare.button !== 'Blessings') return 'an unblessed member reads ' + JSON.stringify(bare);
@@ -2097,6 +2103,10 @@ async function pureRules(M, base) {
       const got = await read(o);
       if (got) return why + ' a member reads ' + JSON.stringify(got.text);
     }
+    /* A LINE ALREADY UP GOES WITH THE RISK (played 2026-12-23: "Heroes can die in this hunt." stood under "Risk Steady" after a death), and stays while it is Bold */
+    const fell = await read({ then: (e) => { e.danger.playing.risk = 'steady'; } }), still = await read({ then: () => {} });
+    if (!fell || fell[0]) return 'after a death took the party to Steady the line still stands: ' + JSON.stringify(fell);
+    if (!still || !still[0]) return 'the line goes while the hunt is still on Bold';
     const opened = [], hero = { slot: 0, read: () => undefined };
     const ctx = { doc: {}, glyphs: {}, character: hero, account: { characters: () => [hero] }, peers: () => [hero], goTo: () => opened.push('goTo'),
       wm: { openTab: (w, tab) => opened.push(w + ':' + tab) }, alerts: { list: () => [Object.assign({}, bare, { key: 'k', slot: 0 })], dismiss: () => {}, mark: () => {} } };
@@ -2408,6 +2418,12 @@ async function pureRules(M, base) {
       if (picks().join('|') !== want) return 'after the pick on ' + risk + ' the far picks on screen are ' + JSON.stringify(picks());
       if (!got || got.text !== want || read[0].risk !== (risk === 'no_such_stance' ? null : risk)) return 'a pick on ' + risk + ' reads ' + JSON.stringify([got && got.text, read[0].risk]) + ', want ' + JSON.stringify(want);
     }
+    /* ...and on Bold a hero in the ground's range is told too, before the hunt starts (1912-party-told-before-bold.sql): the Risk, and no Level */
+    { const low = srv.env[0].level; srv.env[0].level = { level: 20, xp: 200000, into: 0, need: 1000 };
+      srv.env[0].party_notices = [{ id: id('a'), kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'bold' }];
+      await cs.load();
+      if (picks().join('|') !== 'Bramwell picked Mosslight Glade on Bold. Tyler can die there.') return 'a hero in range, on Bold, reads ' + JSON.stringify(picks());
+      srv.env[0].level = low; }
     /* THE NEWEST FAR PICK ALONE STANDS (played 2026-12-02: "on Bold" beside "on Steady" for two minutes): the section, newest first. The newest takes every older line down at
        once, two that come in one read raise one line, another kind of notice takes none down, and a read with no pick in it takes it down: the pick was dropped, or is one
        this hero is not under (1115-far-pick-taken-back.sql). Told again, it is news again. */
@@ -3350,6 +3366,7 @@ const PURE_MUTANTS = [
   ['the stepped-out line opens the hero\'s own Hunts, not its leader\'s (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', 'Number.isInteger(lead.slot) ? lead.slot : cs.slot;', 'Number.isInteger(lead.slot) ? cs.slot : cs.slot;'],
   ['under the new UI a hero with no Blessing is not named (AL-BOLD)', 'src/shell/party-end-lines.js', "(bare ? 'party.bold_by_bare' : 'party.bold_by')", "'party.bold_by'"],
   ['a friend\'s Bold pick warns on after a death took the party to Steady (AL-BOLD, H145)', 'src/shell/party-end-lines.js', 'RISKS[play.risk].breakOff !== false', 'RISKS[play.from].breakOff !== false'],
+  ['a friend\'s Bold line stands after a death took the party to Steady (AL-BOLD)', 'src/shell/alerts.js', '(?:low|lowstam|boldpick):', '(?:low|lowstam):'],
   ['each stepped-out hero reads its own line (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "seat: p ? 'room:' + n.who : undefined", "seat: p ? 'room:' + cs.slot : undefined"],
   ['the stepped-out line names one hero (UI-FRIEND-HOME)', 'src/shell/party-end-lines.js', "  return { names: andWords(heroes.map(who)), party: p ? p.id : undefined", "  return { names: who(cs), party: p ? p.id : undefined"],
   ['a full party says nothing before the invite (UI-FULL)', 'src/shell/windows/party.js', "  if (!room.full) return '';\n", "  return '';\n"],

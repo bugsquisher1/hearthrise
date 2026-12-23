@@ -149,6 +149,7 @@ export const HUNTS = {
   bringing: 'Sprowadzanie: {name}…',
   joined: '{name} dołącza do drużyny.',
   telling: 'Powiadamianie drużyny…',
+  told_wait: 'Drużyna powiadomiona. Polowanie zacznie się za {n} s.',
   party_warned: 'Drużyna powiadomiona. Kliknij ponownie, aby wejść.',
   party_warned_iron: 'Drużyna powiadomiona.',
   party_not_warned: 'Drużyna nie dostała ostrzeżenia. {why}',

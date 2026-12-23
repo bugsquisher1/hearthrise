@@ -138,6 +138,7 @@ export const HUNTS = {
   bringing: 'Levando {name}…',
   joined: '{name} entrou no grupo.',
   telling: 'Avisando o grupo…',
+  told_wait: 'Grupo notificado. A caçada começa em {n} s.',
   party_warned: 'Grupo notificado. Pressione de novo para entrar.',
   party_warned_iron: 'Grupo notificado.',
   party_not_warned: 'Grupo não avisado. {why}',

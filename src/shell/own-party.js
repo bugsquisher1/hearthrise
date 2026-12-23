@@ -36,7 +36,7 @@ import { runRulesOf } from '../data/tower.js';
 import { PARTY } from '../data/party.js';
 import { alertsResidueOf, alertShown } from './alert-prefs.js';
 import { runIntent } from './intent-words.js';
-import { partyWentWords, yardWords } from './go-ask.js';
+import { partyWentWords, yardWords, toldWait } from './go-ask.js';
 import { walkIn } from './fallen.js';
 
 const heroName = (cs) => nameOf(cs) || t('shell.character', { slot: cs.slot + 1 });
@@ -135,7 +135,7 @@ export function splitWhy(s) {
 export const inviting = (account) => PRESSED.has(account);
 
 /** Answers the server's answer and `c`, who it took (null: nobody was left to take).
- * @param {{ pause?: () => Promise<unknown>, tries?: number }} [o]  the reads' test seams */
+ * @param {{ pause?: () => Promise<unknown>, tries?: number, onWait?: (n: number) => void }} [o]  the reads' test seams, and startPartyHunt's wait */
 export async function inviteAll(account, o = {}) {
   let c = companyOf(account);
   if (PRESSED.has(account) || !c) return { ok: false, error: 'in_flight', c: null };
@@ -149,7 +149,7 @@ export async function inviteAll(account, o = {}) {
     const join = others.filter((x) => (partyMembershipOf(x) || {}).id !== (partyMembershipOf(lead) || { id: null }).id);
     const go = async () => {
       if (!hunt) return { ok: true, seated: true };
-      if (!stay) return wearForStart(account, lead, heroes).then(() => startPartyHunt(account, lead, hunt));
+      if (!stay) return wearForStart(account, lead, heroes).then(() => startPartyHunt(account, lead, hunt, o.onWait));
       for (const x of join) { const r = await walkIn(account, x, hunt); if (!r || !r.ok) return r || { ok: false, error: 'refused' }; }
       return { ok: true };
     };
@@ -164,7 +164,7 @@ export function splitHere(account, cs, hunt) {
 }
 /** The page's own press, its words on the window's line (intent-words.js runIntent). */
 export function pressSplit(account, cs, sc, repaint, iron = false) {
-  if (splitOf(account)) runIntent(sc, repaint, () => inviteAll(account), t('party.split_going'), (r) => groupedWords(r.c, r, iron), cs);
+  if (splitOf(account)) runIntent(sc, repaint, () => inviteAll(account, { onWait: toldWait(sc, repaint) }), t('party.split_going'), (r) => groupedWords(r.c, r, iron), cs);
   return true;
 }
 

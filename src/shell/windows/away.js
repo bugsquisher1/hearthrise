@@ -55,7 +55,7 @@ import { pieceName, traitWords, ruleWords, standingWord, standingClass, reportWo
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
-import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
+import { boldJoin, friendRisk, goAskOf, groupAskOf, goerOf } from '../go-ask.js';
 import { resultsOf, heroesOf, goldWords, bestOf, endedLineOf, freeLineOf, shortOfGold, nextOf, storeBillOf, awayTalentOf, tallyPaidOf, bossLineOf, rested } from '../away-party.js';
 import { cookNextOf, cookLink } from '../cook-next.js'; import { lootFor, lootForWords } from '../loot-for.js';
 import { targetOf } from '../goto.js'; import { awayLinesOf, goneOf, oneSpanOf, returnOf } from '../return-report.js';
@@ -400,7 +400,7 @@ const againAsks = (ctx) => { let s = AGAIN.get(ctx); if (!s) { s = holdAsks('awa
 const againArmed = (ctx, a) => { const s = againAsks(ctx); return s.msgAt === a.key && askUp(s); };
 function againAsked(ctx, a) {
   const cs = heroOf(ctx, a), h = cs ? huntOf(cs) : null;
-  const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId) : null;
+  const ask = h && h.sessionId === a.session ? goAskOf(cs, h.huntId, { bold: boldJoin(ctx.account, cs, h.huntId) }) : null;
   return asksFirst(againAsks(ctx), ask && { key: ask.key + a.key, words: ask.words }, a.key);
 }
 /* what its press reads while its ask stands (../needs-you.js `armed`) */
@@ -542,7 +542,7 @@ async function restart(ctx, body, a) {
   ctx.alerts.mark(a.key, true, '');
   renderAway.patch(body, ctx);
   let r;
-  try { r = await cs.restartHunt(a.session); } catch (e) { r = { ok: false, error: 'network' }; }
+  try { r = await cs.restartHunt(a.session, friendRisk(ctx.account, cs, (huntOf(cs) || {}).huntId)); } catch (e) { r = { ok: false, error: 'network' }; }
   if (r && r.ok) { readTold(ctx, [a.slot]); ctx.alerts.dismiss(a.key); if (!linesOf(ctx).length) ctx.wm.close('away'); }
   else ctx.alerts.mark(a.key, false, playCapOf(r) ? '' : refusalWords(r && r.error));
   if (ctx.wm.isOpen('away')) renderAway.patch(body, ctx);

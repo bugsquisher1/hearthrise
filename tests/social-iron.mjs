@@ -47,7 +47,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const SMALL = { width: 1366, height: 768 }, SIZES = [SMALL, { width: 1920, height: 1080 }];
 /* the screens between them, where a window has its tall form and less room than it asks for: the plain Party, Friends and Leaderboards are read there too */
-const BETWEEN = [{ width: 1911, height: 936 }, { width: 1600, height: 900 }], TALL = [0, 2, 5];
+const BETWEEN = [{ width: 1912, height: 936 }, { width: 1600, height: 900 }], TALL = [0, 2, 5];
 const KEY = { 'hunt-party': 'y', friends: 'n', honor: 'z', clan: null };
 const w = (id) => '[data-hs-win="' + id + '"] ';
 const rich = (e) => { S.alone(e); e.gold = e.state.gold = 214300; };
@@ -144,7 +144,7 @@ const FITS = (l) => {
     if (k.right > c.left + 197 && k.top + 4 < c.top + 68 && k.bottom > c.top + 26) bad.push('on the seal: ' + e.innerText); }
   return { bad, rows: rows.length, text: l.innerText.replace(/\s+/g, ' ') };
 };
-/* an invitation into a hunt under way names its Risk, Bold in warning red, before Join (1814-party-hunt-risk.sql); one the server says no Risk of names the
+/* an invitation into a hunt under way names its Risk, Bold in warning red, before Join (1911-party-hunt-risk.sql); one the server says no Risk of names the
    last hunt, as before; today's window says Bold in words */
 async function boldLetter(open, fails, shot) {
   const env = (e) => { S.invited(e); e.party_invites[0].risk = 'bold'; e.party_invites[1].hunt = 'mill_cellar'; };

@@ -30,7 +30,7 @@ import { trainingOf } from '../data/training.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { packFor } from './hunt-list.js';
 import { lowItems } from './low-supply.js';
-import { boldJoin, goAskOf, leadPlays } from './go-ask.js';
+import { boldJoin, friendRisk, goAskOf, leadPlays } from './go-ask.js';
 import { pressJobBlock } from './job-words.js';
 import { monsterName, itemName, slainBy } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
@@ -129,17 +129,18 @@ export const rejoinAsk = (account, cs, way) => (way && way.hunt ? goAskOf(cs, wa
   risk: leadPlays(account, (way.mate || cs).slot, way.hunt)?.risk, bold: boldJoin(account, way.mate || cs, way.hunt) }) : null);
 
 /** THE PRESS. Out on its own hunt, the hero leaves it first; then its seat, then the party's running hunt with what its bag holds. */
-export async function rejoinPress(ctx, cs, way = wayBackOf(ctx.account, cs)) {
+export const rejoinRisk = (account, cs, way) => (way && way.hunt ? friendRisk(account, way.mate || cs, way.hunt) : null);   // what the ask said of a friend's hunt, for the press
+export async function rejoinPress(ctx, cs, way = wayBackOf(ctx.account, cs), risk = rejoinRisk(ctx.account, cs, way)) {   // `risk` read before the hero moves
   if (!way || way.full) return { ok: false, error: way ? 'party_full' : 'no_party' };
   if (pressJobBlock(cs, [cs], false)) return { ok: false, error: 'trade_job_open' };
-  return backToParty(ctx.account, cs, way.mate, (hunt) => walkIn(ctx.account, cs, hunt));
+  return backToParty(ctx.account, cs, way.mate, (hunt) => walkIn(ctx.account, cs, hunt, risk));
 }
-/** A hero seated in a party that is out walks into its running hunt, dressed first, with what its bag holds. */
-export async function walkIn(account, cs, hunt) {
+/** A hero seated in a party that is out walks into its running hunt, dressed first, with what its bag holds; `risk`: the one shown for a friend's (go-ask.js). */
+export async function walkIn(account, cs, hunt, risk = null) {
   if (roomOfHunt(hunt)) return { ok: true, seated: true };
   await settleTownActivity(cs);
   const s = settingsOf(cs);
-  return wearForStart(account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0));
+  return wearForStart(account, cs, [cs]).then(() => cs.enterHunt(hunt, packFor(bagOf(cs)), s ? s.preset : 0, risk));
 }
 /** ...and what came of it. */
 export const rejoinedWords = (cs, r) => t(r && r.seated ? 'death.back_seated' : 'death.back_going', { name: nameOf(cs) || t('away.your_hero') });

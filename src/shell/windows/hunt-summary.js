@@ -65,7 +65,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, boldJoin, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
+import { goAskOf, boldJoin, friendRisk, toldWait, askedPressWords, partyWentWords, goingOwn, dryWords, yardWords } from '../go-ask.js';
 import { locale } from '../../data/lang.js';
 import { kindOf, ironOn, againName, againWait, ironTown, ironResultOf, pastOf, patchIronReport, actIronReport, ironReportTitle, openedAfresh } from './hunt-summary-iron.js';
 /* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */ export { sellOut };
@@ -545,7 +545,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     if ((how || own) && pressJobBlock(cs, ctx.peers(), how === 'party' || !!own)) { repaint(); return true; }
     if (own) againAll(ctx, cs, sc, repaint, own);
     else if (how === 'party') leadAgain(ctx, cs, sc, repaint, args.hunt);
-    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain(againWithBag(args, packFor(bagOf(cs)))), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
+    else if (how === 'enter' && !askedFirst(ctx, cs, sc, repaint, args.hunt, how)) runIntent(sc, repaint, () => cs.huntAgain({ ...againWithBag(args, packFor(bagOf(cs))), risk: friendRisk(ctx.account, cs, args.hunt) }), t('hunting.setting_out'), () => t('hunting.setting_out'), cs);
     return true;
   }
   return false;
@@ -556,7 +556,7 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 function againAsk(ctx, cs, hunt, how) {
   /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf), their Stamina and their supplies */
   const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter', heroes = goingOwn(ctx.peers(), cs, party, rejoining);
-  return goAskOf(cs, hunt, { party, rejoining, heroes, risk: rejoining ? againRiskOf(ctx, cs, hunt) : null, bold: rejoining && boldJoin(ctx.account, cs, hunt), dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
+  return goAskOf(cs, hunt, { party, rejoining, heroes, risk: rejoining ? againRiskOf(ctx, cs, hunt) : null, bold: how === 'enter' && boldJoin(ctx.account, cs, hunt), dry: dryWords(heroes, hunt), yard: yardWords(heroes) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while
@@ -594,5 +594,5 @@ function aloneThroughTown(ctx, s) {
 /* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js). */
 function leadAgain(ctx, cs, sc, repaint, hunt) {
   if (askedFirst(ctx, cs, sc, repaint, hunt, 'party')) return;
-  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), t('hunting.gathering_the_party_for', { hunt: huntName(hunt) }), (res) => partyWentWords(hunt, res), cs);
+  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt, toldWait(sc, repaint)), t('hunting.gathering_the_party_for', { hunt: huntName(hunt) }), (res) => partyWentWords(hunt, res), cs);
 }

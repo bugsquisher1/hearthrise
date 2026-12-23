@@ -391,6 +391,8 @@ export const REFUSAL_WORDS = {
   'No stamina left': 'Brak wigoru',
   'The party leader must start the hunt': 'Polowanie musi rozpocząć przywódca drużyny',
   'Each player must join a Bold hunt themselves': 'Do śmiałego polowania każdy gracz musi dołączyć osobiście',
+  'The Risk changed. Check it again.': 'Ryzyko się zmieniło. Sprawdź je jeszcze raz.',
+  'Party notified. Press again to enter.': 'Drużyna powiadomiona. Kliknij ponownie, aby wejść.',
   'Every hero is busy. There is no hunt to continue.': 'Wszyscy bohaterowie są zajęci. Nie ma polowania do kontynuowania.',
   'Level too low for that hunt': 'Za niski Poziom na to polowanie',
   'The hero has outgrown this hunting ground. Choose a harder one.': 'Bohater ma już za wysoki Poziom na to łowisko. Wybierz trudniejsze.',

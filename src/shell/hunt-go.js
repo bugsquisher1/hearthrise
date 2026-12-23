@@ -237,7 +237,7 @@ function shotLine(s, cs, carried, carriedOnly = false) {
   const dry = !!worn && (!main || main.id === worn) && shootsItem(s.role, ITEMS[worn]) && !((carried.find((r) => r.id === worn) || {}).qty > 0) ? t('hunting.no_left', { item: itemName(worn) }) : null;
   if (!plan.steps.length) {
     const spare = carried.find((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && !shortOf(r.id, skills, null));
-    return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false };
+    return { id: 'ammo', text: t('hunting.ammo_no_attacks', { dry: dry || t('hunting.none_loaded'), itemName: spare ? t('hunting.bag_put_on_the_bar', { item: itemName(spare.id) }) : t('hunting.empty_slot_ammo_pick_a_store_shot'), waiting }), short: true, pays: false, ...(carriedOnly && spare ? { bar: spare.id } : {}) };
   }
   const parts = carriedOnly && !own.length ? [t('hunts.f_none')] : (dry ? [dry] : [])
     .concat(own.map((o) => (o.free ? itemName(o.id) : whole(o.n) + ' ' + itemNameFor(o.id, o.n)) + (carriedOnly ? (o.free ? ' (' + t('hunts.unlimited') + ')' : '') : o.id === worn ? ' ' + t('hunting.loaded_tag') : '')))
@@ -246,7 +246,7 @@ function shotLine(s, cs, carried, carriedOnly = false) {
     : carried.filter((r) => r.qty > 0 && shootsItem(s.role, ITEMS[r.id]) && ammoPerShot(ITEMS[r.id]) > 0 && !plan.steps.some((x) => x.id === r.id) && !shortOf(r.id, skills, null));
   const spare = idle.reduce((best, r) => (!best || r.qty > best.qty ? r : best), null);
   return { id: 'ammo', text: t('hunting.ammo') + ': ' + parts.join(t('hunting.and_then') + ' ') + (!carriedOnly && own.some((o) => o.free) ? t('hunting.never_runs_out') : '')
-    + (spare ? carriedOnly ? '. ' + t('hunts.not_slotted', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: store.length > 0 };
+    + (spare ? carriedOnly ? '. ' + t('hunts.not_slotted', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : t('hunting.not_on_the_bar', { qty: whole(spare.qty), item: itemNameFor(spare.id, spare.qty) }) : '') + waiting, short: false, pays: store.length > 0, ...(carriedOnly && spare ? { bar: spare.id } : {}) };
 }
 
 /** The hunt screen's warning: a hero hunting with a weapon that can shoot nothing won't attack at all (the panel 2026-11-01
@@ -298,7 +298,7 @@ export function supplyWords(s, cs, carried, carriedOnly = false) {
     kinds.get(p.kind).push(p);
   }
   const shot = shotLine(s, cs, carried, carriedOnly);
-  if (shot) out.push({ id: shot.id, text: shot.text, short: shot.short });
+  if (shot) out.push({ id: shot.id, text: shot.text, short: shot.short, ...(shot.bar ? { bar: shot.bar } : {}) });
   let paysStore = !!shot && shot.pays;
   for (const [kind, all] of kinds) {
     if (all.some((p) => p.store)) paysStore = true;

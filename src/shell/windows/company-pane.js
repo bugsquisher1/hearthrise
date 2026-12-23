@@ -92,6 +92,7 @@ export function patchStance(det, ctx, o) {
     lines.forEach((e, i) => text(e, parts[i] || ''));
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')
+    : uiIron(ctx.doc) ? [live && live.from && live.from !== live.risk ? t('hunts.risk_this', { from: stanceName(live.from), to: stanceName(live.risk) }) : '', later ? t('hunts.risk_plan', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' · ')
     : [live && live.from !== live.risk ? t('hunts.stance_after') : '', later ? t('hunts.stance_next_is', { stance: stanceName(plan) }) : ''].filter(Boolean).join(' '));
   text(box.querySelector('.hw-stance-die'), o.die || '');
   prop(box.querySelector('.hw-stance-die'), 'hidden', !o.die);
@@ -106,10 +107,11 @@ export function stanceSavedWords(d, risk, out = null) {
   return t((d && d.playing) || out ? 'hunts.stance_saved' : 'hunts.stance_saved_now', { stance: stanceName(risk) });
 }
 
-/** The page's answer line: a Risk's own answer is marked, for the new page draws it beside the Hunting Risk head (hunts-iron.css). */
+/** The page's answer line: a Risk's own answer is marked, for the new page draws it beside the Hunting Risk head, and so is "Press again to go."
+    alone, which its press says by its new words: the new page keeps it for a screen reader (hunts-iron.css). */
 export function sayFoot(line, sc) {
   text(line, sc.msg);
-  attr(line, 'data-of', sc.msg && sc.risked === sc.msg ? 'risk' : null);
+  attr(line, 'data-of', !sc.msg ? null : sc.risked === sc.msg ? 'risk' : sc.msg === t('hunts.enter_anyway_hint') ? 'ask' : null);
 }
 
 /** The ground's own Setup for Go as (the server's pointer), or null. */

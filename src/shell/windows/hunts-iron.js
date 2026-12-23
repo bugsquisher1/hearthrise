@@ -24,7 +24,7 @@ import { fitSay } from './hunt-iron-face.js';
 import { patchCrown } from './hunt-crown.js';
 import { patchParty } from './hunt-strip.js';
 
-export { patchIronGround, patchTabs } from './hunt-iron-page.js';
+export { patchIronGround, patchTabs, homeWords, backWords } from './hunt-iron-page.js';
 export { patchHeroes } from './hunt-iron-prep.js';
 export { heldBack } from './hunt-compare.js';
 export { ironFacts, riskHtml } from './hunt-facts.js';

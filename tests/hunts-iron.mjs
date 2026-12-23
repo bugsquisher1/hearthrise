@@ -261,6 +261,32 @@ async function checks(overrides, shots, opts) {
             if (!(await wait(page, (w) => !!document.querySelector(w + '.dg-leaf.is-more.is-end'), W, 2500))) fails.push('HU-14 the arrow of the Depth Guide goes nowhere');
           }
         }
+        /* the browser window made larger takes a picture of another size, which comes after its page is drawn: it is painted then, not left black (review 2026-12-23) */
+        await page.click(W + '.dg-tab[data-tab="rewards"]');
+        const was = await page.evaluate((w) => document.querySelector(w + '.dg-scene').width, W);
+        await page.setViewportSize(SIZES[1]);
+        const lit = await wait(page, ([w, n]) => {
+          const c = document.querySelector(w + '.dg-scene');
+          if (!c || c.width === n) return false;
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          let seen = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 90) seen++;
+          return seen > d.length / 4 * 0.1;
+        }, [W, was], 6000);
+        await shot(page, 'hunts-iron-guide-larger');
+        if (!lit) fails.push('HU-14 the Depth Guide\'s picture is black once the browser window is larger');
+        /* both rows of the action bar open: the map's paper and the Depth bar stay in view (H22) */
+        await page.setViewportSize(SIZES[0]);
+        await page.click(W + '.dg-back');
+        await page.evaluate(() => { for (const b of document.querySelectorAll('.hb-bar button')) if (['Abilities', 'Combat Rules'].includes(b.textContent.trim())) b.click(); });
+        await page.waitForTimeout(700);
+        await shot(page, 'hunts-iron-low');
+        const low = await page.evaluate((w) => {
+          const q = (s) => document.querySelector(w + s), m = q('.hmap-sheet').getBoundingClientRect(), d = q('.dp-bar').getBoundingClientRect(), p = q('.hw-hd-page').getBoundingClientRect();
+          return { cap: parseFloat(q('.hw-hunts').closest('.hs-win').style.maxHeight), map: Math.round(m.height), depth: d.height > 0 && d.top >= p.top - 1 && d.bottom <= p.bottom + 1, guide: !!q('[data-hs-act="depth-guide"]').getClientRects().length };
+        }, W);
+        if (!(low.cap < 450)) fails.push('HU-14 CONTROL: the action bar\'s rows did not open: ' + JSON.stringify(low));
+        else if (low.map < 200 || !low.depth || !low.guide) fails.push('HU-14 over a fight with both rows of the action bar open ' + JSON.stringify(low));
       }
       await done('HU-14', it);
     }
@@ -376,6 +402,8 @@ async function planted(over) {
 const MUTANTS = [
   ['HU-1 the wide window is given to no screen', 'src/data/shell-windows.js', "id: 'hunts', size: 'l', bigWidth: 2160,", "id: 'hunts', size: 'l',"],
   ['HU-2 the names never move off each other', 'src/shell/windows/hunt-map.js', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy);', 'const all = pins.map((p) => { const spots = spotsFor(p, s, busy).slice(0, 1);'],
+  ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
+  ['HU-14 a low window keeps its pictures and loses the Depth bar', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
   ['HU-14 two names may stand end to end', 'src/shell/windows/hunt-map.js', 'const APART = 12;', 'const APART = 0;'],
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],

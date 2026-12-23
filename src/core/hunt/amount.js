@@ -153,6 +153,16 @@ export function protectionPct(snap, ward) {
   const steps = gap + cutStepsOf(int(u.wornCutPm)) + clampLedger([{ slice: 'temper', raises: 'defense', steps: cutStepsOf(int(u.armorPm) - int(u.wornCutPm)), key: 'steady' }], u.heroLv).defense;
   return Math.max(0, (1 - 1 / ratioAt(steps)) * 100);
 }
+/** ONE BASIC ATTACK, for the hero sheet, before the monster's armor: `ground` { min, max } on a hunting ground at a monster of the hero's Level,
+    as blowAmount counts it; `hall` off the scale (halls, Tower, Catacombs), before a critical hit. Traits and Talents are not in either. */
+export function damageRange(snap, critMult) {
+  const u = { ...snap, heroLv: snap.level }, L = u.heroLv, might = mightSteps(u);
+  const base = 0.5005 * (topBpOf(u) / 10000) * refHealth(L);
+  const steps = (offensePm(u) - 1000 * L) / 1000 + clampLedger(heroRows(u, 'offense', {}, null, null), L).offense + strikeSteps(u, { critMult }) + (u.ammoSt || 0) + might;
+  const at = (pm) => Math.max(1, Math.round(base * (pm / 1000) * ratioAt(steps)));
+  const top = Math.max(1, int(u.maxHit)) * ratioAt((u.temperPm ? u.temperPm.offense / 1000 : 0) + might);
+  return { ground: { min: at(1000 - AMOUNT.rollSpreadPm), max: at(1000 + AMOUNT.rollSpreadPm) }, hall: { min: 1, max: Math.ceil(top) } };
+}
 /** The percent a meal's buff of `magnitude` percent really moves in a hunt (its slice's cap counted): `defense` off every hit, `damage` on every
     hit. Null for any other buff, which pays its own number. */
 export function mealPct(type, magnitude) {

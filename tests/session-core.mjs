@@ -3837,7 +3837,7 @@ const MUTANTS = [
   ['ASK-6 an end goes as a plain save', 'src/session/hunt-ask.js', "(confirm === true || confirm === 'end') ? { ...b, confirm } : b;", "(confirm === true) ? { ...b, confirm } : b;"],
   ['ASK-6 a save behind an end rides it', 'src/session/character-session.js', 'this._confirming = !!confirm;', 'this._confirming = confirm === true;'],
   ['ASK-6 an end behind a confirm goes as a save', 'src/session/character-session.js', 'this._asking.then(() => this.hello(confirm));', 'this._asking.then(() => this.hello());'],
-  ['ASK-6 the poll of an ended view confirms', 'src/session/live-link.js', "confirming() { return this._end !== null ? 'end' : ", 'confirming() { return '],
+  ['ASK-6 the poll of an ended view confirms', 'src/session/live-link.js', "    if (this._end !== null) return 'end';\n", ''],
   ['CLOCK-END an unviewed hero\'s stamina end waits for the tick', 'src/session/character-session.js', "clockEndAt(this.leaveAt(), this.read('stamina')); }", 'this.leaveAt(); }'],
   ['CLOCK-END its stamina end is a plain read', 'src/session/character-session.js', ' || (at !== null && at <= this.serverNow());', ';'],
   ['CLOCK-END it goes as a save, held by the floor', 'src/session/character-session.js', "this.hello(this._viewed ? this.liveLink.confirming() : 'end')", 'this.hello(this._viewed && this.liveLink.confirming())'],

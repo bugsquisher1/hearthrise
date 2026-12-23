@@ -213,9 +213,10 @@ function contract(R, cs, body, tl) {
   const wd = R.TJ.workDayOf(cs);
   need('work_day', !!wd && isNum(wd.capMs) && wd.capMs > 0 && isNum(wd.leftMs) && wd.leftMs <= wd.capMs,
     'workDayOf yields ' + JSON.stringify(wd) + ' from ' + JSON.stringify(body.work_day).slice(0, 200));
-  // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run
+  // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run;
+  // no longest session (1470: max_hours null, Tyler 2026-12-21)
   const tr = R.TR.trainingOf(cs);
-  need('training', !!tr && tr.skills.length === 4 && tr.maxHours > 0 && tr.run === null && tr.quotes.length === 4
+  need('training', !!tr && tr.skills.length === 4 && tr.maxHours === null && tr.run === null && tr.quotes.length === 4
     && tr.quotes.every((q) => Number.isInteger(q.feeH) && q.feeH > 0 && Number.isInteger(q.level))
     && !!tr.dummy && tr.dummy.ladder.length === 4 && Number.isInteger(tr.dummy.nextPrice) && tr.dummy.nextPrice > 0,
     'trainingOf yields ' + JSON.stringify(tr) + ' from ' + JSON.stringify(body.training).slice(0, 200));
@@ -258,6 +259,10 @@ function contract(R, cs, body, tl) {
   need('hunt_after', !!ha && ha.choice === 'job' && ha.skill === null && Number.isInteger(ha.graceS) && ha.graceS > 0
     && !!ha.now && typeof ha.now.session === 'string' && ha.now.choice === 'job' && ha.now.done === null,
     'huntAfterOf yields ' + JSON.stringify(ha) + ' from ' + JSON.stringify(body.hunt_after).slice(0, 240));
+  // train after a job (1687-job-then-train.sql): a hero that never set it reads off, with no last job. Its reader (src/session/job-then-sections.js)
+  // comes with the new UI's Work screen (owner 2026-12-21: not today's game), so the raw section is read here
+  const jt = body.job_then;
+  need('job_then', !!jt && typeof jt === 'object' && jt.train === null && (jt.last === null || jt.last === undefined), 'job_then reads ' + JSON.stringify(jt));
   // each ground's Setup (2026-12-05-hunt-setup-per-ground.sql `hunt_setup`, read by company-sections.js groundSetupOf for Go as and the plan)
   const hs = body.hunt_setup;
   const hk = hs && typeof hs === 'object' ? Object.keys(hs) : [];
@@ -479,7 +484,7 @@ function sheetContract(R, cs, body) {
   const need = (sec, cond, msg) => { if (!cond) out.push({ sec, msg }); };
   const sh = R.CS.characterSheetOf(cs);
   const c = sh && sh.combat;
-  need('character_sheet', !!sh && sh.fresh && !!c && !!c.damage && c.damage.max >= 1 && c.defence !== null && c.accuracyPct !== null
+  need('character_sheet', !!sh && sh.fresh && !!c && !!c.damage && c.damage.max >= 1 && !!c.damageHalls && c.damageHalls.max >= 1 && c.defence !== null && c.accuracyPct !== null
     && c.critPct !== null && !!c.role,
     'after the sheet verb characterSheetOf yields ' + JSON.stringify(sh) + ' from ' + JSON.stringify(body.character_sheet));
   const ss = R.IS.setupSlotsOf(cs);
@@ -531,7 +536,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
-  'leave_then', 'crowns', 'world_boss']);
+  'leave_then', 'crowns', 'world_boss', 'job_then']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -872,6 +877,8 @@ const DB_MUTANTS = [
   ['catacomb', 'public.hr_catacomb_section(uuid,integer)', "'door_every', w0.landing_every,", "'landing_every', w0.landing_every,"],
   /* lane/c-hunt-itinerary: the hunt page's control and the analyzer's line read the grace and the running hunt's own choice */
   ['hunt_after', 'public.hr_hunt_after_section(uuid,integer)', "'grace_s', v_grace,", "'grace', v_grace,"],
+  /* claude/project-thread-13w51h: the new Work screen's "Train after this job" reads the hero's skill */
+  ['job_then', 'public.hr_job_then_section(uuid,integer)', "return jsonb_build_object('train', v_skill, 'last', v_last);", "return jsonb_build_object('skill', v_skill, 'last', v_last);"],
   ['company', 'public.hr_company_view(uuid,integer)', "'wear_upgrades', coalesce(", "'wear', coalesce("],
   ['company', 'public.hr_company_view(uuid,integer)', "'keep_going', coalesce(", "'keep', coalesce("],
   /* lane/k9778z-leave: a Join or Invite from a hunt reads its plan from the hero's envelope */
@@ -893,7 +900,8 @@ const DB_MUTANTS = [
 const EDGE_MUTANTS = [
   ['hunt_track', 'src/core/hunt-track.js', '    hunt_track: pb.steps.map(', '    track: pb.steps.map('],
   ['hunt_server_now_ms', 'src/core/hunt-track.js', '    hunt_server_now_ms: Math.floor(', '    server_now_ms: Math.floor('],
-  ['character_sheet', join(FN, 'character-sheet.js'), '    damage: { min: 1, max: snap.maxHit },', '    dmg: { min: 1, max: snap.maxHit },'],
+  ['character_sheet', join(FN, 'character-sheet.js'), '    damage: blow.ground,', '    dmg: blow.ground,'],
+  ['character_sheet', join(FN, 'character-sheet.js'), '    damage_halls: blow.hall,', '    damage_hall: blow.hall,'],
 ];
 
 async function main() {

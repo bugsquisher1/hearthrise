@@ -1,14 +1,14 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1688-talents-no-borrowing.sql — THE POINTS OF THE BORROWED SKILLS COME BACK
+-- supabase/migrations/1702-talents-no-borrowing.sql — THE POINTS OF THE BORROWED SKILLS COME BACK
 --   (owner 2026-12-23: "One thing I think we should scrap is the ability for a class to use another weapons skill. It's too confusing. so that
 --   needs taken out and removed from the Talent tree.")
 --
--- STATUS: supabase/migration-notes/1688-talents-no-borrowing.sql.json (STAGED until the Coordinator applies it).
--- ORDER: after 1687-talents-no-borrowing-catalogue.generated.sql, which takes the 28 nodes off the map. One transaction by the apply tool; never
+-- STATUS: supabase/migration-notes/1702-talents-no-borrowing.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: after 1701-talents-no-borrowing-catalogue.generated.sql, which takes the 28 nodes off the map. One transaction by the apply tool; never
 --   begin/commit here.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
--- 1687 removes the nine border towns, the nine hybrids and the nine hybrid Vows behind them, and the Havora crossing. A hero that owned one would
+-- 1701 removes the nine border towns, the nine hybrids and the nine hybrid Vows behind them, and the Havora crossing. A hero that owned one would
 -- keep a point on a node the map no longer has. This file takes those nodes off every hero's build and lowers `spent` to match, so each point is
 -- free to spend again. It costs nothing, uses no reset and touches no other node: nothing on the map ever stood behind one of the 28
 -- (VERIFY(b)). A saved route loses the same nodes, its `order` included, and keeps the rest. One hero_talent_log row a hero says what came back.
@@ -18,7 +18,7 @@
 -- ── SECURITY ─────────────────────────────────────────────────────────────────
 -- No new verb, grant, table, policy or lasting function (the worker is the session's own, pg_temp). It reads no client value. It only removes nodes and
 -- can only lower `spent`; the Level's points (hr_talent_points) are not touched, so no hero gains a point. In a hunt the build as it stood is held to
--- the seed horizon first (hr_hunt_talents_hold), as for any talent press. The server's own checks stay as they are: with 1687's catalogue a retired
+-- the seed horizon first (hr_hunt_talents_hold), as for any talent press. The server's own checks stay as they are: with 1701's catalogue a retired
 -- node answers unknown_node.
 -- IDEMPOTENT: a second run finds no retired node and writes nothing.
 -- REVERSIBLE: hero_talent_log's row holds the nodes it took (meta.nodes), and the map's older file puts them back.
@@ -31,7 +31,7 @@ begin
     raise exception 'PRECONDITION: apply 1366-talents-in-hunt.sql first'; end if;
   if coalesce((select max_borrowed from public.hr_talent_rules where id), -1) <> 0
      or exists (select 1 from public.hr_talent_nodes where id = 'havora' or id like 'border.%') then
-    raise exception 'PRECONDITION: apply 1687-talents-no-borrowing-catalogue.generated.sql first: the map still lends a move'; end if;
+    raise exception 'PRECONDITION: apply 1701-talents-no-borrowing-catalogue.generated.sql first: the map still lends a move'; end if;
 end $mig$;
 
 -- ── §1 THE WORKER (this session's own), ONE ACCOUNT A CALL: §4 can only reach its own probe ──
@@ -76,7 +76,7 @@ begin
     select * into w from pg_temp.hr_lent_nodes_off(r.user_id);
     v_heroes := v_heroes + w.n_heroes; v_points := v_points + w.n_points; v_routes := v_routes + w.n_routes;
   end loop;
-  raise notice '1688: % points back to % heroes, % saved routes trimmed', v_points, v_heroes, v_routes;
+  raise notice '1702: % points back to % heroes, % saved routes trimmed', v_points, v_heroes, v_routes;
 end $mig$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ─────────────
@@ -90,8 +90,8 @@ end $mig$;
 -- (f) the server refuses a retired node: a spend and a saved route both answer unknown_node.
 do $chk$
 declare
-  c_a constant uuid := '000000c1-0000-4000-a000-000016880001';
-  k   constant text := '000000c1-0000-4000-b000-00001688';
+  c_a constant uuid := '000000c1-0000-4000-a000-000017020001';
+  k   constant text := '000000c1-0000-4000-b000-00001702';
   c_kept constant jsonb := '{"challenge.r1": true, "challenge.r2": true, "challenge.r3": true, "challenge.x1": "long_hold", "mend.r1": true, "mend.r2": true, "mend.r3": true}';
   c_gone constant jsonb := '{"border.shield_restoration.town": "use_shelter", "border.shield_restoration.x": "guarded_mend", "havora": "use_fireball"}';
   c_order constant jsonb := '["mend.r1", "challenge.r1", "havora", "challenge.r2", "challenge.r3", "challenge.x1", "border.shield_restoration.town", "mend.r2", "mend.r3", "border.shield_restoration.x"]';
@@ -107,7 +107,7 @@ begin
   update public.hr_hunt_config set enabled = true where id;
   update public.hr_talent_rules set live = true where id;
   insert into auth.users (id) values (c_a) on conflict (id) do nothing;
-  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1688 §4 probe') on conflict (user_id) do nothing;
+  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1702 §4 probe') on conflict (user_id) do nothing;
   perform set_config('request.jwt.claim.sub', c_a::text, true);
   v := public.hr_create_character(0);
   if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY-harness: hr_create_character(0) refused: %', v - 'envelope'; end if;

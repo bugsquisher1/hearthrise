@@ -17,7 +17,7 @@
 // the skill's open item, the "Use" switch, the sealed ones held (Open) and the Arms Master's rows (Buy at the price SEEN). Every
 // number is the section's; the window never works one out.
 // ════════════════════════════════════════════════════════════════════════
-import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor } from '../../session/training-sections.js';
+import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor, YARD_LOOK_HOURS } from '../../session/training-sections.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
 import { goldOf, nameOf, skillsOf } from '../../session/item-sections.js';
@@ -268,8 +268,11 @@ renderTraining.patch = function patchTraining(body, ctx) {
   for (const b of root.querySelectorAll('.tw-place')) attr(b, 'aria-checked', String(b.getAttribute('data-where') === where));
   /* HOW LONG THE GOLD LASTS, before the press (Tyler 2026-12-20: a night in the yard ended after 3 hours with no word of it) */
   const sk = (skillsOf(cs) || {})[skill];
-  const covers = where === 'yard' && q && q.xpH !== null && sk && purse !== null && tr.maxHours ? yardHoursCovered(skill, sk.xp, q.xpH, purse, tr.maxHours) : 0;
-  text(root.querySelector('.tw-covers'), !covers ? '' : covers < tr.maxHours ? t('training.covers', { hours: covers, max: tr.maxHours }) : t('training.covers_all', { max: tr.maxHours }));
+  /* no longest session (tr.maxHours null, Tyler 2026-12-21): the count looks a week ahead, and past that the gold is no limit worth naming */
+  const look = tr.maxHours || YARD_LOOK_HOURS;
+  const covers = where === 'yard' && q && q.xpH !== null && sk && purse !== null ? yardHoursCovered(skill, sk.xp, q.xpH, purse, look) : 0;
+  text(root.querySelector('.tw-covers'), !covers ? '' : !tr.maxHours ? t(covers < look ? 'training.covers_open' : 'training.covers_week', { hours: covers })
+    : covers < tr.maxHours ? t('training.covers', { hours: covers, max: tr.maxHours }) : t('training.covers_all', { max: tr.maxHours }));
   for (const b of root.querySelectorAll('.tw-skill, .tw-place')) prop(b, 'disabled', sc.pending);
 
   /* DETAILS. The server's rate for this hero now, each skill its own (Defense 15%): the item's (200%) while that skill's item time runs

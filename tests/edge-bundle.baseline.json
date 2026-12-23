@@ -1495,29 +1495,29 @@
         "why": "the Greenfire Smelter's two creatures cast its own two spell rows (closed ground)"
       },
       {
-        "bytes": 4276627,
+        "bytes": 4264449,
         "on": "2026-12-23",
-        "why": "the fifteen weapon-type abilities (claude/project-thread-b3aj5x): their rows, Counters, statuses and the rules that read them in the hunt engine, and the Signatures and Talents that name them"
+        "why": "S-266, owner 2026-12-23 'Build all four': item Levels by rarity (gear-level.js), weapon resistances on every monster row, Depths past 20 on Bold with the Depth Limit, and it94d5's Trait and Signature conditions; rules and rows the engine reads"
       },
       {
-        "bytes": 4288590,
+        "bytes": 4264764,
         "on": "2026-12-23",
-        "why": "release 1 (claude/project-thread-djrvqr: the Bold Depth Limit from the setup, stats by rarity, weapon weaknesses, the imbuement ladder; it94d5's item conditions and three Signature texts) joined under the weapon types' own abilities"
+        "why": "the join of S-266 with set/v0.3.40 504f298671 (the Smelter's two spell rows, the Thicket's raise)"
       },
       {
-        "bytes": 4288731,
+        "bytes": 4264821,
         "on": "2026-12-23",
-        "why": "Den Watch waits for one hurt hero under 70%, with its measurement beside it"
+        "why": "two Very Rare pairs no hero can use both halves of join the banned list (gear-steps.js), measured with rarity stats and weapon weaknesses"
       },
       {
-        "bytes": 4288970,
+        "bytes": 4265551,
         "on": "2026-12-23",
-        "why": "38 bytes: twelve grounds' refKillsHead set again for the weapon abilities, two of them had none (danger.js)"
+        "why": "S-276 (1947-depth-at-the-end.sql): each hero's end says the step and Risk it left at (combat-sim.js endMember leftAt, accrue-hunt.js hunt.ended.danger), code and its comments"
       },
       {
-        "bytes": 4290058,
+        "bytes": 4290729,
         "on": "2026-12-23",
-        "why": "1,088 bytes: the drop chances of eight grounds written again from their hours at the new kill rates (gen-drop-hours), the Mill Cellar's note, and the longer way round a Melee hero no longer takes"
+        "why": "each weapon type its own abilities (fifteen new, none shared), joined on the Bold Depth Limit, stats by rarity and weapon weaknesses"
       }
     ]
   }

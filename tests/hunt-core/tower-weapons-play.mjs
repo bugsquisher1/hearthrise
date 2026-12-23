@@ -54,6 +54,7 @@ function play(P, X, roles, o) {
   const r = P.run(WARRENS, L, roles, { spanMs: o.spanMs || HOUR / 4, secret: o.secret || '-4611686018427387904', windowMs: o.windowMs || 600000,
     equipment: (role) => Object.assign(P.kitFor(L, role), { weapon: o.weapon(role) }),
     ...(o.lv ? { start: (role) => ({ skills: Object.fromEntries(SKILLS.map((k) => [k, X.XP.skillXpForLevel(k, o.lv(role, k))])) }) } : {}),
+    ...(o.wornRarity ? { wornRarity: { weapon: o.wornRarity } } : {}),
     /* the Traits each hero wears, as the server projects them (the fixture's opts.traits), and the hunt's stance (a Trait is a step of the
        Danger scale's pipeline, amount.js stepsOn: it plays only on a hunt with one) */
     ...(o.traits ? { traits: (role) => o.traits(role) } : {}),
@@ -64,6 +65,10 @@ function play(P, X, roles, o) {
     } });
   return { r, events, ids, whole: JSON.stringify(sorted([r.totals, r.members, r.items, r.heroXp])) + JSON.stringify(events) };
 }
+
+/* A TOWER WEAPON IS ITS TWIN WORN AT THE SAME RARITY, plus its +skill (owner 2026-12-23, GEAR_STEPS.ownLevels.tower: the item Levels a Tower weapon carries by
+   itself), so a twin measured against it is worn at the rarity that adds as many. */
+const twinRarity = (X) => Object.keys(X.GS.GEAR_STEPS.rarityLevels).find((r) => X.GS.GEAR_STEPS.rarityLevels[r] === X.GS.GEAR_STEPS.ownLevels.tower);
 
 const cases = {
   'as-skill-levels': (P, X) => {
@@ -110,7 +115,7 @@ const cases = {
       const viewed = play(P, X, roles, { windowMs: 10000, weapon: (r) => TOWER[r] });
       const closed = play(P, X, roles, { windowMs: 600000, weapon: (r) => TOWER[r] });
       if (viewed.whole !== closed.whole) return roles.join('+') + ': a watched hunt and a closed browser disagree';
-      const twin = play(P, X, roles, { windowMs: 600000, weapon: (r) => TWIN[r] });
+      const twin = play(P, X, roles, { windowMs: 600000, weapon: (r) => TWIN[r], wornRarity: twinRarity(X) });
       if (twin.whole === closed.whole) return roles.join('+') + ': the +skill changed nothing on this hunt';
     }
     return null;
@@ -124,8 +129,10 @@ const cases = {
         .map((x) => x.ability + ':' + x.amount).join(' ');
     };
     const tower = first({ weapon: () => TOWER.mage });
-    const twin = first({ weapon: () => TWIN.mage });
-    const twinUp = first({ weapon: () => TWIN.mage, lv: (role, k) => (k === 'magic' ? L + 2 : L) });
+    const wornRarity = twinRarity(X);
+    if (!wornRarity) return 'CONTROL: no rarity adds what a Tower weapon carries';
+    const twin = first({ weapon: () => TWIN.mage, wornRarity });
+    const twinUp = first({ weapon: () => TWIN.mage, wornRarity, lv: (role, k) => (k === 'magic' ? L + 2 : L) });
     if (tower.split(' ').length < 6) return 'the Mage landed under six spell hits: ' + tower;
     if (tower !== twinUp) return 'the tower wand\'s spells landed ' + tower + ', the plain wand\'s two Magic levels up ' + twinUp;
     if (tower === twin) return 'the tower wand\'s spells landed as the plain wand\'s at the same level: ' + tower;

@@ -251,14 +251,13 @@ function readLevels(members, endsAt) {
   for (const m of members) Object.assign(m.hs, { endsAtLevel: endsAt, levelNow: lowest });
 }
 
-function endMember(m, why, atMs, world, out) {
-  const hs = m.hs;
-  hs.endedReason = why;
-  hs.endedAtMs = atMs;
+/* THE DEPTH A HERO LEAVES AT (1947-depth-at-the-end.sql): the world's as it ends. A death's own drop is for the hunt that goes on: the fallen, and those it sent home, leave from `stood`, the last swing's. */
+function endMember(m, why, atMs, world, out, stood) {
+  const hs = Object.assign(m.hs, { endedReason: why, endedAtMs: atMs });
+  if (dangerOn(world)) hs.leftAt = (hs.died || why === 'party_member_died') && stood ? stood : { step: world.danger, risk: world.risk };
   out.events.push(makeEvent('ended', atMs, { reason: why, ...(why === 'rule' ? { rule: hs.ruleStop } : {}), ...(why === 'runes_out' ? { ability: hs.runesOut } : {}) }));
-  /* EVERY END SENDS THE HERO HOME WHOLE (designer 2026-10-29, extending Tyler 2026-10-19's death rule): town is
-     safe and the next hunt starts fresh, so whatever ended it (a death, a leave, stamina, supplies, gold, a stop
-     rule, a party end) the hero is back with full HP. Mana is never stored: a hero enters every hunt full
+  /* EVERY END SENDS THE HERO HOME WHOLE (designer 2026-10-29, extending Tyler 2026-10-19's death rule): town is safe and the next hunt starts fresh, so whatever ended
+     it (a death, a leave, stamina, supplies, gold, a stop rule, a party end) the hero is back with full HP. Mana is never stored: a hero enters every hunt full
      (hunt-spawn.js). The settle stores this HP (accrual.js delta.hp, hr_apply clamps it to the derived max). */
   m.state.playerHp = m.state.playerMaxHp;
   if (world && m.unitId !== null) leaveHero(world, m.unitId);
@@ -382,7 +381,7 @@ export function simulateHuntInstance(inst, ctx) {
      tile, so a unit that never moves inside a window is still placed by it (the track is moves). */
   const anchor = (at) => { if (world) for (const u of world.units) if (u.alive) track.push(trackStep(u.id, u.x, u.y, at)); };
   anchor(atMs);
-  let swings = 0;
+  let swings = 0, stood = null;
   for (const m of members) {
     m.left = !!m.hs.endedReason;
     m.hs._events = out.get(m.key).events;
@@ -440,7 +439,7 @@ export function simulateHuntInstance(inst, ctx) {
     for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs, !!room);
     for (const m of members) {
       if (m.left || !(stamped.has(m) || m.hs.partyEnd)) continue;
-      if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key));
+      if (atB(m)) endMember(m, stamped.get(m) || endReasonAt(m.hs, when(m)) || 'gold_out', when(m), world, out.get(m.key), stood);
     }
   };
   while (atMs < toMs && members.some((m) => !m.left)) {
@@ -461,7 +460,7 @@ export function simulateHuntInstance(inst, ctx) {
     for (const m of members) {
       if (m.left || m.hs.nextSwingAtMs > atMs) continue;
       const why = endReasonAt(m.hs, atMs);
-      if (why) { endMember(m, why, atMs, world, out.get(m.key)); continue; }
+      if (why) { endMember(m, why, atMs, world, out.get(m.key), stood); continue; }
       m.hs.swingIndex += 1;
       m.hs.nextSwingAtMs = atMs + tick;
       if (m.unitId === null) {
@@ -533,7 +532,7 @@ export function simulateHuntInstance(inst, ctx) {
         pickOf(members.filter((m) => !m.left && m.unitId !== null)));
       /* ON THE DANGER SCALE (src/core/hunt/danger.js dangerDial): the step's own pull, and its dial in place of the tier's */
       const scale = dangerOn(world) ? dangerDial(ctx.ground, world.danger, heroCount(world)) : null;
-      if (scale) world.density = scale.pull[0];
+      if (scale) { world.density = scale.pull[0]; stood = { step: world.danger, risk: world.risk }; }
       /* THE LEADER'S HOLD PICK, read every swing; it takes force at the next lap boundary (pull-cycle.js), or at once
          in a world just made (every member that enters with it has joined by now). */
       world.holdNext = holdPick(members.filter((m) => !m.left && m.unitId !== null));

@@ -495,6 +495,15 @@ async function pure(base) {
     const twinRow = fd(BM.compare('steel_sword', 'steel_sword', null), true, 'Ram\'s Head I');
     if (twinRow !== 'Same stats · Ram&#39;s Head I') out.push('PC-14 a Rare of the worn base reads ' + JSON.stringify(twinRow));
     if (fd([], true, '') !== 'Same as worn' || fd([], false, '') !== 'No change') out.push('PC-14 a copy of the worn piece reads ' + JSON.stringify(fd([], true, '')));
+    /* what a rarity or a Tower weapon adds stands in no stat (gear check 2026-12-23 G19): the list and the tip said "No change" for a plain sword over
+       the Very Rare one, and for the Tower's sword only its Melee Skill; between two of one rarity the stats say it all (CONTROL) */
+    const lv = (id, worn, p) => BM.compare(id, worn, null, p).filter((d) => d.key === 'level').map((d) => d.text + ' ' + d.label).join(), VR = { id: A, base: 'mithril_sword', rarity: 'very_rare', il: 60, traits: [] };
+    const steps = [lv('tollkeepers_sword', 'mithril_sword'), lv('mithril_sword', 'mithril_sword', { worn: VR }), lv('mithril_sword', 'steel_sword', { piece: VR }), lv('steel_sword', 'mithril_sword', { piece: { ...VR, base: 'steel_sword', il: 40 }, worn: VR }), lv('mithril_sword', 'steel_sword')];
+    if (steps.join('|') !== '+20 Item Level|\u221220 Item Level|+40 Item Level||') out.push('PC-14 a swap\'s item Levels read ' + steps.join('|'));
+    const best = BM.sortFits('weapon', ['mithril_sword_fine', 'tollkeepers_sword'].map((id) => ({ id, delta: BM.compare(id, 'mithril_sword', null) })), 'mithril_sword')[0].id;
+    if (best !== 'tollkeepers_sword') out.push('PC-14 the weapon list puts ' + best + ' over the Tower\'s sword');
+    const TIP = await u('src/shell/windows/item-tip.js'), tipOf = (o) => TIP.tipHtml('mithril_sword', { worn: 'mithril_sword', ...o });
+    if (!/Very Rare Mithril Sword[^]*20 Item Level/.test(tipOf({ wornPiece: VR })) || /hw-tip-vs/.test(tipOf({ piece: VR })) || /hw-tip-vs/.test(tipOf({}))) out.push('PC-14 the plain twin\'s tip does not name the Rare worn and its item Levels, or the worn piece\'s compares it with itself');
     /* ...and its slot line row's Equip is off with those words; a plain other piece's is on, an unmet need still says itself (CONTROLS) */
     const off = typeof DL.fitOffWhy === 'function' ? DL.fitOffWhy : () => '';
     if (off({ copy: true, need: '', lockWhy: '', rule: '' }) !== 'Same as worn') out.push('PC-14 a copy of the worn piece\'s Equip is on: ' + JSON.stringify(off({ copy: true })));
@@ -599,6 +608,9 @@ const MUTANTS = [
   ['a Rare over its own plain base is no change', 'src/shell/gear-gate.js', 'b[k] !== id || id !== o[k]', 'b[k] !== id'],
   ['a plain item over a Rare of its base is no change', 'src/shell/gear-gate.js', 'huntPendingSlots(cs), huntPieceSlots(cs))', 'huntPendingSlots(cs))'],
   ['the press never wears the Rare', 'src/shell/widgets/upgrade-line.js', 'const b = await wearPiece(account, cs, { id: w.piece }, w.slot);', 'const b = { ok: true };'],
+  ['a rarity\'s item Levels are not said', 'src/shell/bag-model.js', 'const out = levelSwap(id, worn, p);', 'const out = [];'],
+  ['the weapon list ranks by stats alone', 'src/shell/bag-model.js', "n + (d.key === 'level' ? d.delta : 0), 0) }]", 'n, 0) }]'],
+  ['the tip reads the plain twin of a worn Rare as the worn one', 'src/shell/windows/item-tip.js', '(!opt.wornPiece || (!!opt.piece && opt.piece.id === opt.wornPiece.id))', 'true'],
   ['a Rare row names no stat', 'src/shell/windows/inventory/doll.js', "if (traits) return (moves || esc(t(same ? 'bag.same_stats' : 'bag.no_change'))) + ' · ' + esc(traits);", 'if (traits) return esc(traits);'],
   ['a copy of the worn piece offers Equip', 'src/shell/windows/inventory/state.js', "if (k === 'gear' && !sameAsWorn(st, id)) {", "if (k === 'gear') {"],
   ['a copy of the worn piece\'s slot line Equip is on', 'src/shell/windows/inventory/doll.js', "return o.copy ? t('bag.same_as_worn') : o.need", 'return o.need'],

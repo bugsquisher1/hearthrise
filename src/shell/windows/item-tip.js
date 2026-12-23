@@ -19,7 +19,7 @@ import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { shownLevel, plusOf } from '../iron-stats.js';
 import { standingOf } from '../item-standing.js';
-import { traitRules, pieceName, nameWithTraits } from '../piece-words.js';
+import { traitRules, pieceName, nameWithTraits, standingWord } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords, pieceVital } from '../../data/armour-weights.js';
 import { ironOn, tw } from './inventory/iron-words.js';
@@ -101,14 +101,15 @@ export function tipHtml(id, o) {
   const edge = groundEdgeWords(id, opt.ground);
   if (edge) h += '<p class="hw-tip-line hw-tip-ground"><small>' + esc(edge.ground) + '</small>' + esc(edge.lines.join('. ')) + '</p>';
   if (stats.length && opt.worn !== undefined) {
-    /* `free`: a Rare in the bag on the worn piece's base. The new interface heads nothing with "Equipped": the item is the worn one */
-    if (opt.worn === id && !iron) h += '<p class="hw-tip-cmp">' + t(opt.free ? 'bag.same_stats' : 'panes.equipped') + '</p>';
-    else if (opt.worn !== id || opt.free) {
+    /* the worn one itself: today's screen heads it "Equipped", the new interface nothing. `free`: a Rare in the bag on the worn piece's base;
+       `wornPiece`: the Rare worn there, whose plain twin is another piece, its rarity's item Levels lower */
+    if (opt.worn === id && !opt.free && (!opt.wornPiece || (!!opt.piece && opt.piece.id === opt.wornPiece.id))) h += iron ? '' : '<p class="hw-tip-cmp">' + t('panes.equipped') + '</p>';
+    else {
       /* ONE BLOCK, so the short screen's two columns (windows.css .hw-tip > *: break-inside avoid) never leave "vs Iron Sword:" at the foot
          of one column and its lines at the head of the next (a Bramble Blade's tip at 922x423 did, once its bane joined the list). */
-      const d = compare(id, opt.worn, Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null);
-      /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up */
-      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + '</p>';
+      const d = compare(id, opt.worn, Number.isInteger(opt.level) && opt.equipment ? { level: opt.level, equipment: opt.equipment } : null, { piece: opt.piece, worn: opt.wornPiece });
+      /* the worn side named with a named piece's Trait and rank (a Tower weapon), the Trait a swap gives up; a worn Rare by its own name (`wornPiece`) */
+      h += '<div class="hw-tip-vs"><p class="hw-tip-cmp">' + (opt.worn ? t('panes.vs', { worn: esc(opt.wornPiece ? standingWord(opt.wornPiece) + ' ' + pieceName(opt.wornPiece) : nameWithTraits(opt.worn)) }) : t('panes.vs_empty_slot')) + '</p>';
       h += (d.length ? '<ul class="hw-tip-delta">' + d.map((x) => '<li class="' + (x.delta > 0 ? 'is-gain' : 'is-loss') + '">' + esc(x.text + ' ' + x.label) + '</li>').join('') + '</ul>'
         : '<p class="hw-tip-cmp">' + t('panes.no_change') + '</p>') + '</div>';
     }

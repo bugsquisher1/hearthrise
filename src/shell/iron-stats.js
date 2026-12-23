@@ -5,6 +5,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../data/items.js';
 import { plusLevelsOf } from '../core/gear-level.js';
+import { itemLevelOf } from '../core/hunt/danger.js';
 import { t } from '../render/player-text.js';
 import { whole, MINUS } from '../render/format.js';
 import { uiIron } from '../render/ui-skin.js';
@@ -24,6 +25,14 @@ export const plusOf = (id, piece = null) => plusLevelsOf(id, ITEMS[id], piece ? 
 
 /** A step in item Level as a swap says it, "+20". */
 export const levelStep = (n) => (n > 0 ? '+' : MINUS) + whole(Math.abs(n));
+
+/** The step in item Level a swap makes, as a line of ./bag-model.js compare, or [] where the two pieces' rarities add the same (gear check
+    2026-12-23 G19): what a rarity or a Tower weapon's own row adds stands in no stat. `p`: compare's { piece, worn }. */
+export function levelSwap(id, worn, p) {
+  const plus = [plusOf(id, p.piece), worn ? plusOf(worn, p.worn) : 0], tier = (x, pc) => (pc && pc.il > 0 ? pc.il : itemLevelOf(ITEMS[x]));
+  const d = plus[0] === plus[1] ? 0 : tier(id, p.piece) + plus[0] - (worn ? tier(worn, p.worn) + plus[1] : 0);
+  return d ? [{ key: 'level', label: t('item.item_level'), delta: d, text: levelStep(d) }] : [];
+}
 
 /** The new interface's name for stat `k` (`vars`: its blanks), or null: today's word stands. */
 export const ironStat = (k, vars) => (NAMES[k] && typeof document !== 'undefined' && uiIron(document) ? t(NAMES[k], vars) : null);

@@ -104,6 +104,7 @@ export const DETAILS_TEXT = Object.freeze({
   hp: 'Max Health',
   mana: 'Max Mana',
   crit_chance: 'Critical Chance',
+  damage_healing: 'Damage and Healing',
   damage_reduction: 'Damage Reduction',
   strength_tip: 'Raises damage only in Halls, the Burning Tower and the Catacombs.',
   /* its presses, and what holds one off */

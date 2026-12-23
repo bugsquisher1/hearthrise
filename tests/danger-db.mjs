@@ -43,6 +43,12 @@
 //        (the report's deepest step is at least the floor) and the two doors store the same world. A four with one such hero opens at
 //        the floor under the others' held starts; a four whose weakest hero saved a depth under the floor keeps it (a margin under,
 //        never raised to the floor). Control: the floor is past the start margin, so it is neither step 0 nor a held start.
+//   DZ-9 A HUNT OPEN AT THE DEPTH LIMIT'S APPLY (1821-depth-limit.sql) keeps the ground's top as its limit (openAtTheApply).
+//   DZ-10 A HERO KEEPS THE DEPTH ITS HUNT ENDED AT, BOTH PATHS (1947-depth-at-the-end.sql): never the one the save before stored. A four falls back seconds
+//        before its stamina runs out: every seat's row and held step read what the same hunt, left open, stands at in that instant. A hero that leaves alone
+//        between two falls of one window keeps the step between them, not the window's end. A hero that dies on Bold while the others hunt on keeps the step it
+//        died at, not the one before its last fall and not the drop the death cost the others, and its record of deaths names that death. Controls: the save
+//        before stood at another step each time, and the others' hunt went on from the drop.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,6 +101,7 @@ async function door(db, which, o = {}) {
   const windows = Math.max(...seq.map(([w]) => w)) - 1;
   const run = await prepare({ heroes: o.heroes || 1, windows, ...(o.windowMs ? { windowMs: o.windowMs } : {}), hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: o.gear || GEAR,
     beforeEnter: planWith(o.risk === undefined ? 'steady' : o.risk, o.held || [HELD]) });
+  if (o.entered) await o.entered(db);
   /* the step each window's stored world stands at (the server's row after the commit), so a check reads the climb, not one window's end;
      `o.each(db, world)` reads the server after each window (DZ-2's section); `o.trace` collects the same steps where a refused window
      throws before this returns (DZ-7) */
@@ -333,6 +340,56 @@ async function openAtTheApply(boot) {
   return problems;
 }
 
+/* DZ-10 A HERO KEEPS THE DEPTH ITS HUNT ENDED AT (1947-depth-at-the-end.sql, S-276). The windows are counted in single swings (`seq`, as DZ-7), so each case
+   puts its save where it needs one: the dice are the hunt's own and do not move with the cut. */
+const at = (s) => s * 1000 / SWING_MS - 1;   // the window end `s` seconds in, in the door's own count
+const runsOut = (s) => (db) => db.query(`update public.player_state p set stamina_ms = $1, stamina_at = to_timestamp($2) from public.hunt_sessions h
+    where h.hunt_id = $3 and h.ended_at is null and p.user_id = h.user_id and p.slot = h.slot`, [s * 1000, ANCHOR / 1000, MUSTER]);
+const leaves = (seat, s) => (db) => db.query('update public.hunt_sessions set leave_at = to_timestamp($1) where hunt_id = $2 and seat = $3', [ANCHOR / 1000 + s, MUSTER, seat]);
+const seatsOf = async (db) => (await db.query(`select s.seat, s.end_reason as why, s.risk_end, s.danger_end, d.danger_held as held, d.deepest_held as record, d.died_step, extract(epoch from d.died_at) * 1000 as died_ms,
+      extract(epoch from s.ended_at) * 1000 as ended_ms, t.report->'falls' as falls, t.report->'held' as held_report, t.report->'died' as died
+    from public.hunt_sessions s left join public.hunt_density d on d.user_id = s.user_id and d.slot = s.slot and d.hunt_id = s.hunt_id
+      left join public.hunt_session_tally t on t.session_id = s.id where s.hunt_id = $1 order by s.seat`, [MUSTER])).rows;
+async function depthAtTheEnd(boot) {
+  const problems = [];
+  const four = (n) => [n, n, n, n];
+  const so = { minWindowMs: 0, quiet: true };   // (the viewed hello's: a window of one swing, and no early ask of a hunt whose end is due)
+  const play = async (which, o) => { const r = await door((await boot()).db, which, { heroes: 4, windowMs: SWING_MS, warm: so, ...o, seq: o.seq.map((w) => [w, so]) }); return { ...r, seats: await seatsOf(r.db), w: r.world ? decodeStored(JSON.parse(r.world)) : null }; };
+  const kept = (name, x, risk, step, saved) => {
+    if (step === saved) problems.push('DZ-10 CONTROL ' + name + ': the save before the end stood at ' + saved + ' too: it cannot tell the two apart');
+    if (x.held !== step || x.danger_end !== step || x.risk_end !== risk) {
+      problems.push('DZ-10 ' + name + ': seat ' + x.seat + ' (' + x.why + ') ended at ' + x.risk_end + ' ' + x.danger_end + ' and keeps ' + x.held + ', the hunt stood at ' + risk + ' ' + step + ' (the save before: ' + saved + ')'); }
+    if (x.record !== x.held_report) problems.push('DZ-10 ' + name + ': seat ' + x.seat + '\'s deepest step held is recorded as ' + x.record + ', its hunt held ' + x.held_report);
+  };
+  /* the whole four ends on its stamina 230 s in, after a fall back in the window that ends it */
+  const END = 230, A = { held: four(760), seq: [at(180), at(END)] };
+  const open = await play('fire', A);
+  const LEAVE = 200, DIES = { risk: 'bold', held: four(760), seq: [at(130), at(250)] };
+  for (const [which, name] of [['fire', 'browser closed'], ['viewed', 'hunt viewed']]) {
+    await closeReplays();   // (a path's three replays at a time: ~450 MB each, below)
+    const a = await play(which, { ...A, seq: [at(180), at(END + 10)], entered: runsOut(END) });
+    const last = (a.seats[0].falls || []).at(-1);
+    if (!open.w || !last || last.to !== open.w.danger || !(last.at > ANCHOR + 180e3 && last.at < ANCHOR + END * 1000)) problems.push('DZ-10 CONTROL ' + name + ': the last fall ' + JSON.stringify(last) + ' is not one in the last window down to ' + (open.w && open.w.danger));
+    for (const x of a.seats) { if (x.why !== 'stamina') problems.push('DZ-10 CONTROL ' + name + ': seat ' + x.seat + ' ended ' + x.why); kept(name + ', a fall right before the end', x, open.w.risk, open.w.danger, a.steps.at(-2)); }
+    /* seat 3 leaves alone between two falls of one window */
+    const b = await play(which, { ...A, entered: leaves(3, LEAVE) });
+    const x = b.seats[3], before = (b.seats[0].falls || []).filter((f) => f.at < ANCHOR + LEAVE * 1000).at(-1);
+    if (x.why !== 'left' || b.seats.slice(0, 3).some((s) => s.why)) problems.push('DZ-10 CONTROL ' + name + ': seat 3 was to leave alone, the four ended ' + JSON.stringify(b.seats.map((s) => s.why)));
+    else {
+      if (before.to === b.w.danger) problems.push('DZ-10 CONTROL ' + name + ': the hunt stood at ' + b.w.danger + ' at the leave and at the window\'s end alike');
+      kept(name + ', a hero leaves between two falls', x, 'steady', before.to, b.steps.at(-2));
+    }
+    /* a hero dies on Bold, after a fall in the same window, and the others hunt on */
+    const c = await play(which, DIES);
+    const dead = c.seats.filter((s) => s.why === 'died'), blow = dead.length ? (dead[0].falls || []).at(-1) : null;
+    if (dead.length !== 1 || c.seats.some((s) => s.why && s.why !== 'died') || !blow || blow.pm !== 0 || !c.w || c.w.danger !== blow.to || c.w.risk === 'bold') {
+      problems.push('DZ-10 CONTROL ' + name + ': one hero was to die and the others hunt on from the drop: ' + JSON.stringify([c.seats.map((s) => s.why), blow, c.w && [c.w.risk, c.w.danger]])); continue; }
+    kept(name + ', a death', dead[0], 'bold', blow.from, c.steps.at(-2));
+    if (dead[0].died_step !== blow.from || Number(dead[0].died_ms) !== blow.at) problems.push('DZ-10 ' + name + ': the death at step ' + blow.from + ', ' + blow.at + ', is recorded as ' + dead[0].died_step + ', ' + dead[0].died_ms);
+  }
+  return problems;
+}
+
 /* SQL mutants, patched into the booted replay: the body as it landed, one change. */
 const MUTANTS = [
   { name: 'the freeze ignores the margin', fn: 'public.hr_danger_freeze()', find: "- coalesce(v_margin, 0)", repl: '- 0', want: /^DZ-1 .*froze/ },
@@ -340,13 +397,17 @@ const MUTANTS = [
   { name: 'the climb bound admits no honest climb', fn: 'public.hr_danger_prove(uuid,text,bigint)', find: 'if v_step > v_top + v_climb then', repl: 'if v_step > v_top then', want: /^(DZ-1 .*refused|THREW)/ },
   /* lane/danger-bound-fix: the settle proves the world stored BEFORE the window (the previous one's) against this window's climb */
   { name: 'the settle proves the stored world, a window late', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', find: 'public.hr_danger_prove(p_instance, v_world, v_win)', repl: 'public.hr_danger_prove(p_instance, v_i.world, v_win)', want: /^DZ-7 (browser closed|hunt viewed): the short window/, late: true },
-  { name: 'the end never stamps the held step', fn: 'public.hr_danger_end_stamp()', find: 'on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held;', repl: 'on conflict (user_id, slot, hunt_id) do nothing;', want: /^DZ-3/ },
+  { name: 'the end never stamps the held step', fn: 'public.hr_danger_end_stamp()', find: 'do update set danger_held = excluded.danger_held,', repl: 'do update set danger_held = d.danger_held,', want: /^DZ-3/ },
   { name: 'the section reads the plan for the hunt', fn: 'public.hr_danger_view(uuid,integer)', find: "'step', coalesce(case when jsonb_typeof(v_w->'step') = 'number' then (v_w->>'step')::int end, v_i.danger),", repl: "'step', v_i.danger,", want: /^DZ-2/ },
   { name: 'a party starts at its leader\'s held step', fn: 'public.hr_danger_freeze()', find: 'select m.user_id, m.slot from public.hunt_party_members m where m.party_id = new.instance_id\n          union ', repl: '', want: /^DZ-4/, four: true },
   { name: 'a plan with no stance plays the tier on a scale ground', fn: 'public.hr_danger_freeze()', find: '    select r.default_risk into v_risk from public.hr_danger_rules r where r.id;\n', repl: '', want: /^DZ-5/, off: true },
   /* 1105-first-hunt-floor.sql: a hero who never held a step opens at the floor; a saved depth is kept */
   { name: 'a first hunt opens at step 0', fn: 'public.hr_danger_freeze()', find: 'then coalesce(v_floor, 0)', repl: 'then 0', want: /^DZ-8/, first: true },
   { name: 'a saved depth under the floor is raised to it', fn: 'public.hr_danger_freeze()', find: 'else d.danger_held - coalesce(v_margin, 0) end', repl: 'else greatest(coalesce(v_floor, 0), d.danger_held - coalesce(v_margin, 0)) end', want: /^DZ-8/, first: true },
+  /* 1947-depth-at-the-end.sql: the depth a hero keeps is the one its hunt ended at, and the window that ends it is on its records */
+  { name: 'the end reads the world the save before stored', fn: 'public.hr_danger_end_stamp()', find: "if v_p->>'instance' = new.instance_id::text then", repl: 'if false then', want: /^DZ-10 .*keeps/, end: true },
+  { name: 'the settle never says how a hero left', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', find: "then jsonb_build_object('ends', public.hr_danger_ends(p_members))", repl: "then '{}'::jsonb", want: /^DZ-10 .*keeps/, end: true },
+  { name: 'the records miss the window that ends the hunt', fn: 'public.hr_danger_end_stamp()', find: "v_rep := public.hr_hunt_report_add(v_rep, v_e->'report');", repl: 'null;', want: /^DZ-10 .*the death at step/, end: true },
   /* R2: the falls (1057-danger-falls.sql) */
   { name: 'the fold keeps the stored falls only', fn: 'public.hr_hunt_report_add(jsonb,jsonb)', find: "then b->'falls' else '[]'::jsonb end)) u", repl: "then '[]'::jsonb else '[]'::jsonb end)) u", want: /^DZ-6/, falls: true },
   { name: 'the fold keeps every fall', fn: 'public.hr_hunt_report_add(jsonb,jsonb)', find: 'order by d.at desc limit v_max) k;', repl: 'order by d.at desc) k;', want: /^DZ-6/, falls: true },
@@ -387,7 +448,7 @@ async function main() {
         process.exit(1);
       }, MUTANT_DEADLINE_MS);
       let got = [];
-      try { got = m.four ? await aFour(boot) : m.off ? await byDefault(boot) : m.falls ? await fallsBothPaths(boot) : m.late ? await longThenShort(boot) : m.first ? await firstHunt(boot) : await bothPaths(boot); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
+      try { got = m.four ? await aFour(boot) : m.off ? await byDefault(boot) : m.falls ? await fallsBothPaths(boot) : m.late ? await longThenShort(boot) : m.first ? await firstHunt(boot) : m.end ? await depthAtTheEnd(boot) : await bothPaths(boot); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
       clearTimeout(hung);
       const booted = await closeReplays();
       const rss = process.memoryUsage().rss;
@@ -409,9 +470,9 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  for (const c of [bothPaths, aFour, byDefault, fallsBothPaths, longThenShort, firstHunt, openAtTheApply]) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [bothPaths, aFour, byDefault, fallsBothPaths, longThenShort, firstHunt, openAtTheApply, depthAtTheEnd]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'danger-db: ' + problems.length + ' FAILED' : 'danger-db: green (both paths, the section, the end stamp, a four from its lowest held step, the default stance, the falls both paths, a long window then a short one both paths, a first hunt at the floor both paths)');
+  console.log(problems.length ? 'danger-db: ' + problems.length + ' FAILED' : 'danger-db: green (both paths, the section, the end stamp, a four from its lowest held step, the default stance, the falls both paths, a long window then a short one both paths, a first hunt at the floor both paths, a hunt open at the Depth Limit\'s apply, the depth a hunt ended at both paths)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

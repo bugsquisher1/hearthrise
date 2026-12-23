@@ -205,7 +205,17 @@ export const DECLARED_SHIFTS = Object.freeze([
      hunt on the scale keeps its cape's cut or gains one (tests/hunt-core/amount.mjs cuts-and-capes). Krell's fours stay inside the dice. */
   Object.freeze({ after: '2026-12-22', grounds: Object.freeze(['coppercap_warrens']), why: 'a cape is gear, 1% to 5% off every hit (Tyler 2026-12-22)',
     mult: Object.freeze({ coinPerH: 0.978, dealtPerH: 1.005, takenPerH: 1.048, healedPerH: 1.095, storePerH: 1.032 }) }),
-  /* (12) EACH WEAPON TYPE ITS OWN ABILITIES (claude/project-thread-b3aj5x, 2026-12-23): the shared abilities are gone, so a recorded bar plays its
+  /* (12) THE WEAPON TYPE ANSWERS ON EVERY HIT (owner 2026-12-23; src/core/combat.js typePmOf): -20% from a type the monster resists, +25% from
+     the one it is weak to, abilities and ticks too, where only a basic attack's weakness counted. MEASURED by this guard's own replay (2 h x 2
+     seeds, 504f298671 against claude/project-thread-djrvqr, sim over sim, each hunt on its own as (7) split them): Krell's fours kill, earn and
+     deal x0.998 to x1.001. Its resisted blows leave a monster up a little longer, so the party takes x1.094 and x1.138 (x1.093 and x1.042 on
+     the played profile; the second declares 1.07, inside its pair, as (9) did), the most of it the healer's: the hammer's share falls 90.7 to 85.9 and 88.4 to 85.2. The Warrens' lone hero read
+     x1.000 to x1.005 on all but coin, whose x1.026 is its dice (nothing declared). */
+  Object.freeze({ after: '2026-12-23', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:1']), why: 'the weapon type answers on every hit (owner 2026-12-23)',
+    mult: Object.freeze({ takenPerH: 1.094, storePerH: 1.107 }), seatPts: Object.freeze([-4.8, 0, 0, 4.8]) }),
+  Object.freeze({ after: '2026-12-23', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'the weapon type answers on every hit (owner 2026-12-23)',
+    mult: Object.freeze({ takenPerH: 1.07, storePerH: 1.035 }), seatPts: Object.freeze([-3.2, 0, 0, 3.2]) }),
+  /* (13) EACH WEAPON TYPE ITS OWN ABILITIES (claude/project-thread-b3aj5x, 2026-12-23): the shared abilities are gone, so a recorded bar plays its
      weapon's own in their place. MEASURED by this guard's own replay (2 h x 4 seeds, origin/set/v0.3.40 at 6f3508686a against the lane, sim over
      sim): the Warrens' lone hero takes x0.918 and heals x0.767 (less to heal), kills and Level XP x1.000. Krell's fours stay inside the dice on every
      metric but one: the second's damage taken read x1.034 on the recorded heroes (BC-3) and x0.972 on the played profile (BC-4), so x0.985 here,

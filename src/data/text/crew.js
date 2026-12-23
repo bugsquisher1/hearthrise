@@ -14,10 +14,6 @@ export const CREW_TEXT = Object.freeze({
   stamina: 'Stamina',
   in_town: 'In {town}',
   actions: 'Actions',
-  ago_m: '{n}m ago',
-  ago_h: '{n}h ago',
-  ago_d: '{n}d ago',
-  ago_w: '{n}w ago',
   player: 'Player',
   player_leader: 'Player, Party Leader',
   /* A HERO'S STATE */

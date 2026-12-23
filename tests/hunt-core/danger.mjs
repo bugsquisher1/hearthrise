@@ -143,15 +143,15 @@ function traitOrderProblems(d) {
 }
 
 /* A two-hero party walking into an empty instance (the engine opens the world at the first boundary, from the leader's plan). */
-function party(M, plan) {
-  const ms = [member(M, 'a', { seat: 0, maxHp: 60, hp: 60, maxHit: 12 }), member(M, 'b', { seat: 1, maxHp: 60, hp: 60, maxHit: 12 })];
+function party(M, plan, { hp = 60, maxHit = 12 } = {}) {
+  const ms = [member(M, 'a', { seat: 0, maxHp: hp, hp, maxHit }), member(M, 'b', { seat: 1, maxHp: hp, hp, maxHit })];
   if (plan) for (const m of ms) m.hero = { ...m.hero, ...plan };
   return ms;
 }
 /* Play [T0, T0 + spanMs) cut at `cuts`, the world through JSON at every cut; answers the run's danger events and its last world. */
-function play(M, plan, spanMs, cuts, groundOver) {
+function play(M, plan, spanMs, cuts, groundOver, body) {
   const ground = groundOver || groundRow(), grid = gridOf(M);
-  const members = party(M, plan);
+  const members = party(M, plan, body);
   const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('danger', 7, d, i), monsters: M.MONSTERS, ground, grid };
   const edges = [T0, ...cuts.filter((c) => c > T0 && c < T0 + spanMs).sort((a, b) => a - b), T0 + spanMs];
   let w = null, next = T0;
@@ -508,6 +508,14 @@ const CASES = {
       if (!run.danger.length) return 'CONTROL: no pull ended on ' + risk + ' from past the top';
       if (run.danger[0].step !== want || run.danger.some((e) => e.to > want)) return 'a played ' + risk + ' hunt limited to ' + limit + ' stood at ' + run.danger.map((e) => e.step + '>' + e.to).slice(0, 4) + ', its deepest is ' + want;
     }
+    /* ...and stops there: heroes no pull hurts, from a limit of 21, the start being deeper (the limit reaches every pull, not the opening alone) */
+    if (DEEP.start === 21) return 'CONTROL: the start is the limit this plays';
+    const climb = play(M, { risk: 'bold', danger: at(21), depthLimit: 21 }, 20 * 60000, [], g, { hp: 1e7, maxHit: 1e7 }).danger;
+    if (climb.length < CLIMB.cleanRun) return 'CONTROL: ' + climb.length + ' pulls ended at the limit, too few to climb past it';
+    if (climb.some((e) => e.to !== at(21))) return 'a played Bold hunt limited to 21 went to ' + climb.map((e) => e.step + '>' + e.to).slice(0, 8) + ', its deepest is ' + at(21);
+    /* the server's plan carries it to the fight (src/core/member.js) */
+    const side = M.member.memberSide({ key: 'a', seat: 0, equipment: {}, skills: {}, levelXp: 0, hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [], risk: 'bold', danger: 1, depthLimit: 22 } }, { items: M.items.ITEMS });
+    if (side.member.hero.depthLimit !== 22) return 'a plan limited to 22 reaches the fight as ' + side.member.hero.depthLimit;
     return null;
   },
   /* (lane/r10) ONE BASE A GROUND (12-targets.md 3.3 and 8): every gear piece a scale ground can drop (each monster's rows on its route and the
@@ -583,6 +591,10 @@ const CASES = {
       /* (the ceiling holds inside the band; past its top the case deep) */
       if (MR.topStep - ref > PAY.gapMax) return 'CONTROL: Muster reaches past the gap ceiling inside its band: read it here';
       if (M.danger.levelShareXp(1, MR.topStep, g) / M.danger.levelShareAt(1, M.danger.refKillsOf(g)) > Math.pow(1 + PAY.payStepXp, PAY.gapMax) + 1e-9) return 'depth pays past the gap ceiling';
+      /* (Levels under the refLevel add their own steps, and the ceiling holds the sum: at the entry the top would pay past it) */
+      const E = MR.entryLevel, most = M.danger.levelShareAt(E, M.danger.refKillsOf(g)) * Math.pow(1 + PAY.payStepXp, Math.min(PAY.gapMax, MR.topStep - ref));
+      if (!(E < MR.refLevel)) return 'CONTROL: Muster\'s entry Level adds no steps';
+      if (M.danger.levelShareXp(E, MR.topStep, g) > most * (1 + 1e-9)) return 'depth pays past the gap ceiling at Level ' + E;
       if (!(M.danger.levelShareXp(L, ref - 40, g) < M.danger.levelShareXp(L, ref, g))) return 'a shallower hold pays as much a kill';
     }
     /* (lane/r10) a ground's own kill rate: at its reference a Steady four killing its refKillsHead a head earns the table, never under the scale's */

@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "6a45ac7c7708f0f9ba4f4b9ece302698cbf2692e3348ae95d944113ef7c21494",
+ "digest": "2f01d5c3ba0f09ec7dbb7aba7bc9446351caa009ce40b5270e767295f1ed1423",
  "counts": {
   "relations": 475,
   "functions": 1340,
@@ -781,6 +781,7 @@
    "hr_danger_bound(p_instance uuid, p_user uuid, p_slot integer, p_window_ms bigint)",
    "hr_danger_deepest(p_hunt text, p_risk text, p_limit integer)",
    "hr_danger_end_stamp()",
+   "hr_danger_ends(p_members jsonb)",
    "hr_danger_freeze()",
    "hr_danger_hours_for(p_level integer)",
    "hr_danger_level_xp_max(p_level integer)",

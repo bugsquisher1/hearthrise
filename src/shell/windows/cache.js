@@ -24,6 +24,7 @@ import { imbueBandOf } from '../../data/imbue-rules.js';
 import { traitSeat } from '../../render/source-names.js';
 import { bagOf, goldOf, shopOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
+import { wornPieceOf } from '../../session/piece-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { askCaches, cachesOf, openCache, pickOffer } from '../../session/ground-caches.js';
 import { holdAsks, armAsk, askStands, dropAsk } from '../armed-ask.js';
@@ -31,7 +32,7 @@ import { runIntent } from '../intent-words.js';
 import { compare, statLines, equipSlotFor, equipOps, handsDropped } from '../bag-model.js';
 import { imbueOfItem, imbueSlotOf, imbueEffect, imbueHours } from '../imbue-words.js';
 import { lootFor, lootForWords } from '../loot-for.js';
-import { traitRules } from '../piece-words.js';
+import { traitRules, pieceLevel } from '../piece-words.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { cacheOffWhy } from './inventory/cache.js';
@@ -84,11 +85,12 @@ export function renderCache() {
     + IK.btn('', { act: 'cb-keep', primary: true }) + IK.btn('', { act: 'cb-wear', primary: true }) + IK.btn('', { act: 'cb-next' }) + IK.btn(t('controls.close'), { act: 'cb-close' }) + '</footer></div>';
 }
 
-/* A plain piece on the hero it is for: each of its numbers, with what the swap changes behind it. */
-function pieceRows(cs, id) {
+/* A piece on the hero it is for: each of its numbers, with what the swap changes behind it, its item Level first where a rarity moves it. `piece`: a Rare's row, or null. */
+function pieceRows(cs, id, piece = null) {
   const slot = equipSlotFor(id, equipmentOf(cs) || {}), worn = slot ? (equipmentOf(cs) || {})[slot] || null : null, lv = levelOf(cs);
-  const swap = new Map(compare(id, worn, lv ? { level: lv.level, equipment: equipmentOf(cs) || {} } : undefined).map((d) => [d.label, d]));
-  return statLines(id).slice(0, LINES).map((l) => { const d = swap.get(l.label); return { label: l.label, value: l.text, change: d && d.text !== l.text ? d.text : '', tone: d ? (d.delta > 0 ? 'gain' : 'loss') : '' }; });
+  const swap = new Map(compare(id, worn, lv ? { level: lv.level, equipment: equipmentOf(cs) || {} } : undefined, { piece, worn: slot ? wornPieceOf(cs, slot) : null }).map((d) => [d.label, d]));
+  const il = t('item.item_level'), level = swap.has(il) ? [{ label: il, text: whole(pieceLevel(piece || { base: id })) }] : [];
+  return level.concat(statLines(id)).slice(0, LINES).map((l) => { const d = swap.get(l.label); return { label: l.label, value: l.text, change: d && d.text !== l.text ? d.text : '', tone: d ? (d.delta > 0 ? 'gain' : 'loss') : '' }; });
 }
 
 /** One reward as it stands on the stone: { kind, name, use, line, rare, facts: [{ label, value, change, tone }], icon }. */
@@ -101,7 +103,7 @@ function rewardOf(ctx, o, item, fee) {
   if (o.kind === 'trait') {
     const r = traitRules({ traits: [{ id: o.trait, rank: o.rank }] })[0], seat = traitSeat(o.trait), known = seat ? t('shell.role_' + seat) : '';
     return { kind: t('early.cb_rare'), name: itemName(o.base), use: r.head, line: r.text || '', rare: true, icon: o.base,
-      facts: (known ? [{ label: t('early.cb_best_for'), value: known }] : []).concat(pieceRows(cs, o.base)).slice(0, LINES) };
+      facts: (known ? [{ label: t('early.cb_best_for'), value: known }] : []).concat(pieceRows(cs, o.base, { base: o.base, rarity: 'rare' })).slice(0, LINES) };
   }
   if (o.kind === 'gear') {
     const f = lootFor(heroes, o.item), who = (f && heroes.find((h) => nameOf(h) === f.name)) || cs, eq = equipmentOf(who) || {}, slot = equipSlotFor(o.item, eq);

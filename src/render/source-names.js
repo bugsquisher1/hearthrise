@@ -96,6 +96,9 @@ export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
     key (Traits of one key never stack) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
 export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key } : null);
 
+/** Each rank's percent as its tips show it, in order (the Book's table of ranks). */
+export const rankPercents = () => GEAR_STEPS.shownPct.rank.map(dec);
+
 /** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
 export function traitRule(id, rank) {
   if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;

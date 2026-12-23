@@ -18,7 +18,7 @@ import { partyMembershipOf, invitesOf } from './party-sections.js';
 import { tradeJobsOf } from './trade-sections.js';
 import { switchOn } from './player-switch.js';
 import { benchLevelOf } from './tutorial-sections.js';
-import { marketOpenFor } from '../data/hunt-tutorial.js';
+import { marketOpenFor, WEIGHHOUSE_LEVEL } from '../data/hunt-tutorial.js';
 
 /* The data a level row may read here. A row whose file is not listed has no Level (levelsOf answers []), so it counts as reached. */
 const MODS = Object.freeze({ 'src/data/hunts.js': Object.freeze({ HUNTS }) });
@@ -88,6 +88,13 @@ export function windowShownFor(id, facts) {
   const by = OPENED_BY.get(id);
   if (!by) return true;
   return by.some((rid) => rowReached(ROW_BY_ID.get(rid), facts));
+}
+
+/** The Level window `id` is shown at whatever else happens first, or 0 for one no Path row opens or whose rows name none. Pure. */
+export function opensAtLevel(id) {
+  const at = (OPENED_BY.get(id) || []).map((rid) => { const r = ROW_BY_ID.get(rid); return r.opener.kind === 'level' ? Math.min(...levelsOf(r, MODS)) : r.opener.expectLevel; })
+    .concat(id === 'market' ? WEIGHHOUSE_LEVEL : []).filter(Number.isFinite);   // the server's own gate (GATED above) opens the Market sooner than its row
+  return at.length ? Math.min(...at) : 0;
 }
 
 /** The one reader the icon row, All characters and the keys use: (id) => shown, for the open heroes `heroes`. `account`:

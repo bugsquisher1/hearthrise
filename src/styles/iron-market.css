@@ -22,7 +22,7 @@
 /* four lists at once (a Trait and its rank picked) keep to the ledger's width: a long word gives way, never the row */
 :root[data-ui="iron"] .mk-drops:has(> :nth-child(4)) { min-width: 0; }
 :root[data-ui="iron"] .mk-drops > .hh-tool:nth-child(3):nth-last-child(2) { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-:root[data-ui="iron"]:not(:lang(en)) .mk-drops:has(> :nth-child(4)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: .02em; }
+:root[data-ui="iron"]:not(:lang(en)) .mk-drops:has(> :nth-child(4)) > .hh-tool, :root[data-ui="iron"]:not(:lang(en)) .mk-tools:has(> .mk-drops > :nth-child(4)) > .hh-tool { padding-inline: calc(3 * var(--m-ap)); letter-spacing: 0; }
 :root[data-ui="iron"] .mk-drops { display: flex; gap: calc(2 * var(--m-ap)); min-width: 0; }
 :root[data-ui="iron"] .mk-drop::after { content: ''; display: inline-block; margin-left: calc(3 * var(--m-ap)); vertical-align: 2px; border: calc(2 * var(--m-ap)) solid transparent; border-top-color: var(--k-head); border-bottom: 0; }
 :root[data-ui="iron"] .mk-note { color: var(--k-count); padding-left: calc(60 * var(--m-ap)); }

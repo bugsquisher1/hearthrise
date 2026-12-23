@@ -367,7 +367,7 @@ function expand(cs, sc, repaint) {
 export function askAmount(ctx, body, cs, sc, repaint, row, dir, at, title = '') {
   hideTip(ctx.doc);
   const verb = dir === 'withdraw' ? t('controls.withdraw') : t('controls.deposit');
-  openFloatMenu(ctx.doc, amountHtml({ title: title || t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go' }), at, {
+  openFloatMenu(ctx.doc, amountHtml({ title: title || t('bag.store_how_many', { verb, item: itemName(row.id) }), verb, max: row.qty, value: row.qty, act: 'amt-go', iron: uiIron(ctx.doc) }), at, {
     label: t('bag.store_how_many_label', { verb }),
     onAct: (action) => {
       const menu = ctx.doc.querySelector('.hw-menu');

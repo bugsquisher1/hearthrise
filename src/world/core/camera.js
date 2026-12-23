@@ -80,17 +80,20 @@ export function fpsFor(isMobile) {
   return isMobile ? 30 : 60;
 }
 
-/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent; its `keep` (keep-only strips) cleaned the same, when given. */
+/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent; its `keep` (keep-only strips) and its `medal`
+    (partyLift's: `left` and `right` where it starts and ends, `bottom` its height) cleaned the same, when given. */
 export function cleanInset(inset) {
   const v = (k) => Math.max(0, Number(inset && inset[k]) || 0);
+  /** @type {{left: number, right: number, top: number, bottom: number, keep?: any, medal?: any}} */
   const out = { left: v('left'), right: v('right'), top: v('top'), bottom: v('bottom') };
-  return inset && inset.keep ? Object.assign(out, { keep: cleanInset(inset.keep) }) : out;
+  for (const k of ['keep', 'medal']) if (inset && inset[k]) out[k] = cleanInset(inset[k]);
+  return out;
 }
 
-/** Two clean insets cover the same strips, keep-only ones included. */
+/** Two clean insets cover the same strips, keep-only ones and the medallion included. */
 export function sameInset(a, b) {
   const one = (p, q) => p.left === q.left && p.right === q.right && p.top === q.top && p.bottom === q.bottom;
-  return one(a, b) && !a.keep === !b.keep && (!a.keep || one(a.keep, b.keep));
+  return one(a, b) && ['keep', 'medal'].every((k) => !a[k] === !b[k] && (!a[k] || one(a[k], b[k])));
 }
 
 /* A window opening or closing changes the inset at once; the CAMERA eases to its new place over
@@ -254,6 +257,26 @@ function fightFit(foes, T, hero) {
   return { x: back ? at(sx / foes.length, 'x') : null, y: at(sy / foes.length, 'y') };
 }
 
+/* THE PARTY ABOVE THE BARS (hunting review H72, 2026-12-23: at 1366x768 the healer stood behind the new action bar's medallion for whole
+   fights, one letter of its name showing). The camera holds the viewed hero and leans to the fight; a party member behind the hero still lands under the bar, or under
+   the medallion and the name that rise out of its middle (`inset.medal`, shell/hud-room.js). The view goes down just far enough to lift the
+   lowest of them clear, and never so far that the viewed hero's name or the middle of its monsters goes under the hunt bar. The medallion's
+   cover falls to the bar's over a tile to each side, so a step past its edge glides. */
+const LIFT_SIDE_TILES = 1;
+
+/** How far down (art px) a hunt camera at `cam` goes to lift the party: `party` { mates, foes } ([{x, y}] tiles), `hero` the viewed one. Pure. */
+export function partyLift(cam, vh, inset, T, hero, party) {
+  if (!inset.medal || !hero || !party.mates || !party.mates.length) return 0;
+  const { left, right, bottom } = inset.medal, rise = Math.max(0, bottom - inset.bottom);
+  const need = party.mates.map((p) => {
+    const x = (p.x + 0.5) * T - cam.x, beside = Math.max(0, left - x, x - right) / T;
+    return (p.y + 1) * T - cam.y - (vh - inset.bottom - rise * Math.max(0, 1 - Math.max(0, beside - 0.5) / LIFT_SIDE_TILES));
+  });
+  const room = (y) => (y + 0.5 - FIT_HERO.y[0]) * T - cam.y - inset.top, foes = party.foes || [];
+  const most = foes.length ? Math.min(room(hero.y), room(foes.reduce((n, p) => n + p.y, 0) / foes.length)) : room(hero.y);
+  return Math.max(0, Math.min(most, Math.max(...need)));
+}
+
 /* THE HUNT'S AUTO ZOOM (no pick): whole steps only (ART_DIRECTION: integer scales, never smooth). x3 is the close-up,
    taken only when the World the panels leave shows at least AUTO_CLOSE_TILES there (a 1920x1080 hunt, not a 1280x720 one) AND the fight with AUTO_PAD_TILES
    round it fits; otherwise the screen class's x2. A phone never closes in (its World is ~6 tiles tall at x3). */
@@ -362,7 +385,7 @@ export function alignOf(z) {
  * analyzer). There is still no black band (the UI audit's N10): past the map the
  * backend draws the ground's own edge, darkened by distance (canvas-backend.js
  * edgeFill). Its fight's monsters (`o.foes`, [{x, y}] tiles) stay in view (fightFit).
- * @param {{inset?: any, keep?: any, foes?: any, arrival?: {x: number, y: number, w: number}|null, from?: any, sinceMs?: number}} [o]
+ * @param {{inset?: any, keep?: any, foes?: any, party?: any, arrival?: {x: number, y: number, w: number}|null, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -382,6 +405,7 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
     const p = follow(mid(a), size, bounds, inset, mid(a), margin, { show });
     own = { x: own.x + (p.x - own.x) * a.w, y: own.y + (p.y - own.y) * a.w };
   }
+  if (hunt && o.party) own = { x: own.x, y: own.y + partyLift(own, vh, inset, T, o.keep, o.party) };
   const cam = easedCam(o.from, own, o.sinceMs);
   return viewAt(cam, vw, vh, z, T, inset);
 }

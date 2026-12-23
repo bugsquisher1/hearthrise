@@ -331,5 +331,13 @@ export const HUNTS_TEXT = Object.freeze({
   fit_under: 'Above Your Level',
   move_party: 'Switch Hunting Ground',
   return_town: 'Return to Town',
+  party_at: 'Party Hunting: {ground}',
+  rejoin_party: 'Rejoin Party',
+  rejoin_anyway: 'Rejoin Anyway',
+  return_town_ask: 'Return to Town?',
+  floor_n: 'Can Drop Below Level {level} on Death: {n} of {of} Heroes',
+  floor_one: 'Can Drop Below Level {level} on Death: This Hero',
+  risk_this: 'This Hunt: {from} → {to}',
+  risk_plan: 'Next Hunt: {stance}',
   unlimited: 'Unlimited',
 });

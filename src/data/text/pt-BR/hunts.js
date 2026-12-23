@@ -233,5 +233,13 @@ export const HUNTS = {
   fit_under: 'Acima do Seu Nível',
   move_party: 'Trocar de Área de Caça',
   return_town: 'Voltar à Cidade',
+  party_at: 'Grupo Caçando: {ground}',
+  rejoin_party: 'Voltar ao Grupo',
+  rejoin_anyway: 'Voltar Mesmo Assim',
+  return_town_ask: 'Voltar à Cidade?',
+  floor_n: 'Possível Queda Abaixo do Nível {level} ao Morrer: {n} de {of} Heróis',
+  floor_one: 'Possível Queda Abaixo do Nível {level} ao Morrer: Este Herói',
+  risk_this: 'Esta Caçada: {from} → {to}',
+  risk_plan: 'Próxima Caçada: {stance}',
   unlimited: 'Ilimitado',
 };

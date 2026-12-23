@@ -14,13 +14,15 @@
 export const SHEET = Object.freeze([330, 98]);
 export const LEDGE_H = 14;
 /** Seconds: when the ink may show, and when nothing moves but the embers. */
-export const SHEET_INK = 1.42, SHEET_DONE = 2.1;
-const CRACK = 0.62, BURST = 0.64, ROLL = 0.92, UNROLL = 0.62;
+export const SHEET_INK = 1.42, SHEET_DONE = 2.1, SHEET_BREAK = 0.64;
+const CRACK = 0.62, BURST = SHEET_BREAK, ROLL = 0.92, UNROLL = 0.62;
 
 const NAMES = Object.freeze(['void', 'ink', 'ink-2', 'bronze-2', 'bronze-3', 'iron-0', 'iron-1', 'iron-2', 'raised', 'torch-0', 'torch-1', 'paper-0', 'paper-1', 'paper-2', 'paper-3', 'paper-4',
   'burn-0', 'burn-1', 'burn-2', 'coal-0', 'coal-1', 'coal-2', 'coal-3']);
 const WAX = Object.freeze({ rare: 'rare', very_rare: 'epic', signature: 'unique' });
 const waxOf = (r) => WAX[r] || 'rare';
+/* a Very Rare or a Signature: light behind the wax while it waits, through the cracks, out in rays as it gives, and in the burnt edges after */
+export const isGrand = (r) => r === 'very_rare' || r === 'signature';
 let P = null;
 function palette(doc) {
   if (P) return P;
@@ -213,13 +215,41 @@ const SPARKS = Object.freeze(Array.from({ length: 34 }, (_, i) => {
 }));
 const FIRE = Object.freeze(['coal-0', 'coal-1', 'coal-2', 'coal-3', 'coal-2', 'coal-1']);
 
+/* ── A GRAND SEAL'S LIGHT, in its wax's own steps (wax.png), whole px and no blur ── */
+/* the rays of the break: [angle, how far, how wide]; and its second burst, wider and slower than SPARKS */
+const RAYS = Object.freeze(Array.from({ length: 16 }, (_, i) => Object.freeze([(i + hash(i, 1, 90) * 0.7) / 16 * Math.PI * 2, 70 + hash(i, 2, 90) * 90, i % 4 ? 1 : 2])));
+const STARS = Object.freeze(Array.from({ length: 46 }, (_, i) => {
+  const a = hash(i, 1, 91) * Math.PI * 2, v = 0.7 + hash(i, 2, 91) * 1.5;
+  return Object.freeze([Math.cos(a) * v, Math.sin(a) * v * 0.7 - 0.35, 0.5 + hash(i, 3, 91) * 0.8, i % 5 ? 1 : 2]);
+}));
+/* round a waiting seal: [dx, dy, phase], a few px that catch the light in turn */
+const GLINTS = Object.freeze([[-21, -9, 0], [19, -15, 2], [24, 4, 4], [-25, 5, 5], [-13, -20, 3], [9, -21, 1]]);
+function glints(g, r, cx, cy, now) {
+  const tone = ART.tones[waxOf(r)], beat = Math.floor(now / 210);
+  for (const [dx, dy, at] of GLINTS) {
+    const k = (beat + at * 2) % 12;
+    if (k > 2) continue;
+    g.fillStyle = tone[k === 1 ? 5 : 4];
+    g.fillRect(cx + dx, cy + dy, 1, 1);
+    if (k === 1) { g.fillRect(cx + dx - 1, cy + dy, 3, 1); g.fillRect(cx + dx, cy + dy - 1, 1, 3); }
+  }
+}
+function rays(g, r, d) {
+  const tone = ART.tones[waxOf(r)], far = Math.min(1, d / 0.2), near = Math.max(0, (d - 0.1) / 0.36);
+  for (const [a, len, wide] of RAYS) for (let q = 16 + near * len; q < len * far; q++) {
+    if (hash(Math.floor(q), Math.floor(a * 40), 92) < q / len * 0.55) continue;   // it frays as it goes out
+    g.fillStyle = tone[q < len * 0.45 ? 5 : 4];
+    g.fillRect(Math.round(165 + Math.cos(a) * q), Math.round(MID + Math.sin(a) * q * 0.72), wide, wide);
+  }
+}
+
 /** One frame of the sheet. `now` (ms) moves the embers. False until the page's art is here. */
 export function drawSheet(canvas, { lay = [], rarity, at = null, from = null, now = 0 }) {
   const doc = canvas.ownerDocument, p = palette(doc), g = canvas.getContext('2d');
   if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
   g.clearRect(0, 0, W, H);
   if (!P || !art(doc)) return false;
-  if (at === null) { for (const s of lay) stack(g, s, 0, s.r === rarity ? 0 : 0.42); return true; }
+  if (at === null) { for (const s of lay) { stack(g, s, 0, s.r === rarity ? 0 : 0.42); if (isGrand(s.r)) glints(g, s.r, s.cx, MID, now); } return true; }
   const t = at, frame = Math.floor(now / 140), far = Math.max(0, Math.min(1, (t - ROLL) / UNROLL)), open = far >= 1 ? 1 : Math.min(1, Math.round((1 - (1 - far) ** 3) * 28) / 28);
   /* the chosen scroll comes to the middle, the rest fade behind it */
   const g0 = Math.min(1, t / 0.24), go = g0 * g0 * (3 - 2 * g0), f = from || { cx: 165, w: 198 };
@@ -235,7 +265,7 @@ export function drawSheet(canvas, { lay = [], rarity, at = null, from = null, no
     g.drawImage(sheet.canvas, sx, top + 4, sw, foot - top - 2, sx, top + 4, sw, foot - top - 2);
     for (const [x, y, phase] of sheet.embers) {
       const k = (frame + phase * 2 + x) % (t < 2.6 ? 6 : 9);
-      if (k < 6 && y > top + 4 && y < foot && x >= sx && x < sx + sw) { g.fillStyle = p[FIRE[(k + phase) % 6]]; g.fillRect(x, y, 1, 1); }
+      if (k < 6 && y > top + 4 && y < foot && x >= sx && x < sx + sw) { const f = (k + phase) % 6; g.fillStyle = isGrand(rarity) ? ART.tones[waxOf(rarity)][Math.min(5, f + 1)] : p[FIRE[f]]; g.fillRect(x, y, 1, 1); }
     }
     const fat = Math.round(8 + (1 - open) * 9), up = Math.round((fat - 8) / 2);
     for (const y of [top - up, foot - 2 - up]) { roll(g, p, y, fat, w); band(g, rarity, y, fat, w); }
@@ -244,13 +274,17 @@ export function drawSheet(canvas, { lay = [], rarity, at = null, from = null, no
     scroll(g, X + shake, wide, { straps: t < BURST, sealed: t < BURST ? rarity : '' });
     if (t > 0.2 && t < BURST) {
       const k = Math.min(1, (t - 0.2) / (CRACK - 0.2)) * 20.4;
-      g.fillStyle = p.void;
-      for (const [x, y, d] of shardsOf(doc, rarity).cracks) if (d <= k) g.fillRect(X + shake + x, MID + y, 1, 1);
+      const lit = isGrand(rarity) ? ART.tones[waxOf(rarity)][5] : p.void;
+      for (const [x, y, d] of shardsOf(doc, rarity).cracks) if (d <= k) { g.fillStyle = d <= k - 5 ? lit : p.void; g.fillRect(X + shake + x, MID + y, 1, 1); }
     }
   }
   if (t >= BURST && t < 1.9) {
     const d = t - BURST, fall = Math.round(d * d * 150 + d * 14), q = d + 0.03, s = strapsAt(198), tone = ART.tones[waxOf(rarity)];
     if (MID - 17 + fall < H + 10) { g.drawImage(ART['strap-l'], Math.round(66 + s[0] - d * 16), MID - 17 + fall); g.drawImage(ART['strap-r'], Math.round(66 + s[1] + d * 16), MID - 17 + fall); }
+    if (isGrand(rarity)) {
+      rays(g, rarity, d);
+      for (const [vx, vy, life, size] of STARS) if (d <= life) { g.fillStyle = tone[d < life * 0.6 ? 5 : 3]; g.fillRect(Math.round(165 + vx * d * 96), Math.round(MID + vy * d * 80 + d * d * 46), size, size); }
+    }
     for (const c of shardsOf(doc, rarity).parts) g.drawImage(c.c, Math.round(165 - SX + c.vx * q), Math.round(MID - SY + c.vy * q + q * q * 165));
     for (const [vx, vy, life, size, hot] of SPARKS) if (d <= life) { g.fillStyle = hot ? p['coal-2'] : tone[size > 1 ? 3 : 4]; g.fillRect(Math.round(165 + vx * d * 90), Math.round(MID + vy * d * 70 + d * d * 80), size, size); }
   }

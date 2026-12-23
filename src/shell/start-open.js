@@ -19,7 +19,7 @@
 //                              unless its home has no room (a four-seat party panel over it): then only one opened in this hunt stands
 // ════════════════════════════════════════════════════════════════════════
 import { switchOn, setSwitch } from '../session/player-switch.js';
-import { serverNowOf } from '../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { peersOf } from './settings-model.js';
 import { uiIron } from '../render/ui-skin.js';
 import { mayShutSlot } from './bar-draft.js';
@@ -70,6 +70,9 @@ export function standAgain(wm, was, may) {
 
 /* The startsOpen row the player opened themselves, by account: it stays in every hunt and on every hero's screen until they shut it. */
 const ASKED = new WeakMap();
+/* ?ui=iron: it outlives a reload of this tab (hunting review 2026-12-23: an open Chat was gone after one), with the hunt it was opened in ('' in town). */
+const KEPT = 'hr-asked-open';
+const tabOf = (ctx) => { const win = uiIron(ctx.doc) ? ctx.doc.defaultView : null; return (win && win.HearthriseStorage && win.HearthriseStorage.session) || null; };
 
 /**
  * NEVER OVER THE FIGHT BY ITSELF (QA pass 9: beside a four-seat party at 1440x900 the Chat open at start slid into the middle of the hunt;
@@ -82,11 +85,25 @@ const ASKED = new WeakMap();
 export function createHomeAside(of, later, fighting) {
   let out = '', quiet = false, was = false, now = '';   // now: the row the player opened in this hunt
   const key = () => of().ctx.account || of().ctx;
+  const huntId = () => { const h = huntOf(of().ctx.character); return h && !h.ended ? h.sessionId : ''; };
+  const kept = () => { const tab = tabOf(of().ctx); return ((tab && tab.get(KEPT)) || ' ').split(' '); };
+  const note = (id, inHunt) => {
+    if (id) ASKED.set(key(), id); else ASKED.delete(key());
+    const tab = tabOf(of().ctx), v = id ? id + ' ' + (inHunt ? huntId() : '') : '';
+    if (!tab || (tab.get(KEPT) || '') === v) return;
+    if (v) tab.set(KEPT, v); else tab.remove(KEPT);
+  };
   return {
+    /** ?ui=iron: did the player open this row themselves, before a reload too? Then it opens with the shell, in a hunt or in town. */
+    asked(row) {
+      if (!tabOf(of().ctx)) return false;
+      if (!ASKED.has(key()) && kept()[0]) ASKED.set(key(), kept()[0]);
+      return ASKED.get(key()) === row.id;
+    },
     /** The player opened or shut a startsOpen row (window-manager.js keep); the shell's own setting aside is no pick. */
     keep(id, open) {
       if (quiet) return;
-      if (open) ASKED.set(key(), id); else ASKED.delete(key());
+      note(open ? id : '', was);
       now = open && was ? id : '';
       const { ctx, wm } = of();
       out = !open && was && !startShut(ctx, wm.row(id)) ? id : '';
@@ -102,7 +119,7 @@ export function createHomeAside(of, later, fighting) {
     pass(hunting) {
       if (hunting === was) return;
       was = hunting;
-      now = '';
+      now = hunting && kept()[1] && kept()[1] === huntId() ? kept()[0] : '';
       if (!hunting && out) { out = ''; later(() => of().wm.openAtStart((row) => startShut(of().ctx, row))); }
     },
     /** A home window in a hunt: true when it steps aside. Only one that opens by itself does (Chat): one the player opened (a creature's
@@ -112,7 +129,7 @@ export function createHomeAside(of, later, fighting) {
         with no slide in a hunt), the player's own pick, until they shut it. */
     steps(id, typing, cramped = false) {
       const { wm } = of();
-      if (typing) { ASKED.set(key(), id); now = id; }
+      if (typing) { note(id, true); now = id; }
       if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;
       if (out !== id) { out = id; later(() => { quiet = true; try { wm.close(id); } finally { quiet = false; } }); }
       return true;

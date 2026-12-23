@@ -233,5 +233,13 @@ export const HUNTS = {
   fit_under: 'Powyżej twojego Poziomu',
   move_party: 'Zmień łowisko',
   return_town: 'Wróć do miasta',
+  party_at: 'Drużyna poluje: {ground}',
+  rejoin_party: 'Wróć do drużyny',
+  rejoin_anyway: 'Wróć mimo to',
+  return_town_ask: 'Wrócić do miasta?',
+  floor_n: 'Możliwy spadek poniżej Poziomu {level} po śmierci: {n} z {of} bohaterów',
+  floor_one: 'Możliwy spadek poniżej Poziomu {level} po śmierci: ten bohater',
+  risk_this: 'To polowanie: {from} → {to}',
+  risk_plan: 'Następne polowanie: {stance}',
   unlimited: 'Bez limitu',
 };

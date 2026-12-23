@@ -177,6 +177,9 @@ export function dropPlaceOf(item) {
   return standing.length ? { kind: 'hunt', hunt: pageOf(standing[0].g) } : best ? { kind: 'monster', id: best.id } : null;
 }
 
+/** The ground dropWhereWords names first, by name; '' for an item no open ground has standing. */
+export function dropGroundName(item) { const [first] = dropsAt(item).standing; return first ? groundName(first.g) : ''; }
+
 /** The hunts whose open grounds `item` drops on from a standing creature, lowest floor first (dropWhereWords' grounds, as hunt ids). */
 export function dropHuntsOf(item) {
   return dropsAt(item).standing.map((x) => x.g.hunt);

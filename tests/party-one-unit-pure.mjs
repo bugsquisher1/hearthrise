@@ -80,6 +80,16 @@ async function pure(base) {
     const south = M.PF.formationOf({ x: 10, y: 10, dir: 's' }, 3).map((p) => p.join(',')).join(' ');
     const east = M.PF.formationOf({ x: 10, y: 10, dir: 'e' }, 3).map((p) => p.join(',')).join(' ');
     if (south !== '9,9 11,9 10,8' || east !== '9,11 9,9 8,10') fails.push('PU-2 the formation stands at ' + south + ' / ' + east + ', want behind the lead (9,9 11,9 10,8 / 9,11 9,9 8,10)');
+    /* town review: right before the Great Hearth, its stone behind the hero, the nearest open tile to a follower's place was the hero's own. Each has its own now */
+    const wall = { w: 20, h: 20, start: [10, 10], mask: Uint8Array.from({ length: 400 }, (_, i) => (i < 200 ? 1 : 0)) };   // rows 0-9 are stone
+    for (const [lead, open] of [[{ x: 10, y: 10, dir: 's' }, false], [{ x: 10, y: 10, dir: 'n' }, true], [{ x: 0, y: 10, dir: 'e' }, false], [{ x: 10, y: 14, dir: 's' }, true]]) {
+      const at = M.PF.placesOf(wall, lead, 3), own = new Set(at.map((p) => p.join()));
+      const bad = own.size !== 3 || own.has(lead.x + ',' + lead.y) || at.some(([x, y]) => x < 0 || y < 10 || (x === lead.x && Math.abs(y - lead.y) < 2));
+      if (bad) fails.push('PU-2 with stone behind, a party led from ' + JSON.stringify(lead) + ' stands at ' + at.join(' '));
+      if (open && at.join(' ') !== M.PF.formationOf(lead, 3).join(' ')) fails.push('PU-2 in the open the formation moved: ' + at.join(' '));
+    }
+    const stand = (o) => new Set(M.PF.createPartyFollow(o).frame(wall, { x: 10, y: 10, dir: 's' }, ['a', 'b', 'c'].map((key) => ({ key, id: 'x' })), {}, 0).map((u) => u.x + ',' + u.y).concat('10,10')).size;
+    if (stand({ apart: () => true }) !== 4 || stand() === 4) fails.push('PU-2 the new interface stands a party of four on ' + stand({ apart: () => true }) + ' tiles, today\'s on ' + stand());
     const keys = M.PF.partyFollowKeys(partyHero(0, [0, 1, 2, 3], [3])).join(' ');
     if (keys !== ME + ':1 ' + ME + ':2') fails.push('PU-2 the followers are ' + keys + ', want this account\'s heroes 1 and 2 only');
     /* a hero of the party at its job in town stays at its station; the idle one walks with the party */
@@ -88,6 +98,21 @@ async function pure(base) {
     M.PF.followInto({ frame: (map, lead, bodies) => { led.push(...bodies.map((b) => b.ref.player.slot)); return []; } },
       { map: { kind: 'town' }, f, character: partyHero(0, [0, 1, 2, 3], [3]), sprites: {}, now: 0, look: () => ({}), hunting: () => false, nameOf: () => '' });
     if (led.join() !== '2' || f.units.length !== 1 || f.units[0].ref.player.slot !== 1) fails.push('PU-2 heroes ' + led + ' walk with the party, want 2 alone: hero 1 is at its job');
+  }
+
+  { // PU-2 a party stands together from the first frame: the town names a hero up to 20 s after sign-in (the new interface's `early`)
+    const own = (slot, x = {}) => ({ slot, status: 'live', ...x });
+    const drawn = (early, units, peers) => {
+      const led = [], f = { hero: { x: 10, y: 10, dir: 's' }, units };
+      M.PF.followInto({ frame: (map, lead, bodies) => { led.push(...bodies.map((b) => b.key.split(':')[1] + ' ' + b.plate.text)); return []; } },
+        { map: { kind: 'town' }, f, character: partyHero(0, [0, 1, 2, 3], []), sprites: {}, now: 0, peers: () => peers, early, look: () => ({ id: 'x' }), hunting: (o) => !!o.hunts, busy: (o) => !!o.works,
+          nameOf: (o) => NAMES[o.slot], levelOf: () => 7 });
+      return led.join(', ');
+    };
+    const walker = (slot, work) => ({ id: 'hero', x: 30, y: 30, plate: { text: 'named' }, ref: { player: { id: ME, name: NAMES[slot], slot }, work } });
+    const got = [drawn(true, [], [own(1), own(2), own(3)]), drawn(true, [walker(1)], [own(1), own(2, { works: true }), own(3, { hunts: true })]), drawn(true, [walker(1, true)], [own(1)]), drawn(false, [], [own(1), own(2)])];
+    const want = [[1, 2, 3].map((s) => s + ' ' + NAMES[s] + ' (7)').join(', '), '1 named', '', ''];
+    if (JSON.stringify(got) !== JSON.stringify(want)) fails.push('PU-2 before the town names them the party is ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
   }
 
   { // PU-3 one party, one end line
@@ -186,6 +211,10 @@ const MUTANTS = [
   ['the crown is on every seat', 'src/app/party-unit.js', 'const leader = s.seat === u.p.leader;', 'const leader = true;'],
   ['another player\'s seat is left out of the unit', 'src/app/party-unit.js', "      members.push({ kind: 'ally',", "      if (false) members.push({ kind: 'ally',"],
   ['the followers stand in front', 'src/world/party-follow.js', "const BACK = Object.freeze({ s: [0, -1], n: [0, 1], e: [-1, 0], w: [1, 0] });", "const BACK = Object.freeze({ s: [0, 1], n: [0, -1], e: [1, 0], w: [-1, 0] });"],
+  ['a follower stands on the hero', 'src/world/party-follow.js', 'SPARE.map(at).find(free) || ', ''],
+  ['a hero at its job stands with the party until the town names it', 'src/world/party-follow.js', '!(o.busy && o.busy(p))', 'true'],
+  ['a hero the town has at its station stands twice', 'src/world/party-follow.js', '      if (k) named.add(k);\n', ''],
+  ['two followers share a tile', 'src/world/party-follow.js', '    taken.add(to.join());\n', ''],
   ['another player\'s hero follows too', 'src/world/party-follow.js', 'if (s.seat !== p.me && who && who.id === me.id', 'if (s.seat !== p.me && who'],
   ['a hero at its job is pulled into the formation', 'src/world/party-follow.js', 'if (u.ref && u.ref.work) return true;', ''],
   ['a party\'s ends stand one line a hero', 'src/shell/widgets/alerts.js', '    if (a.fold) {\n      const row', '    if (false) {\n      const row'],

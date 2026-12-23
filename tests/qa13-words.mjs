@@ -47,6 +47,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
   /* the new interface's (?ui=iron) */
   'src/shell/widgets/iron-supplies.js': 'the food, drink and ammunition on the bar and in the Supplies window: used from the bag, it asks nothing here',
+  'src/shell/windows/inventory/hunt-supplies.js': 'what the hunt carries and the hero is using already: no press, so it asks nothing here (Item Details says an item\'s Level)',
   'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
   'src/shell/windows/inventory/hunt-supplies.js': 'what the hero carries on this hunt already: no press, and the item\'s tip on the pointer',
   'src/shell/windows/character/iron-overview.js': 'what the hero wears and its Traits: worn already, it asks nothing',

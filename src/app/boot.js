@@ -191,12 +191,13 @@ function startApp(win) {
     obs.screen('closed');
     const a = account, d = rootFor(door(), showClosed);
     /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
+    const leaving = a.server.leaving() !== null && G ? { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) } : null;
     const draw = (to) => {
-      if (a.server.leaving() !== null && G) G.renderAccountLeaving(to, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
+      if (leaving) G.renderAccountLeaving(to, leaving);
       else if (a.server.banned()) renderBannedNotice(to, { discord: DISCORD });
       else renderClosedNotice(to, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
     };
-    if (d) d.dress(root, draw); else { draw(root); raiseBackdrop(root, win); }
+    if (d && leaving) d.leaving(root, leaving); else if (d) d.dress(root, draw); else { draw(root); raiseBackdrop(root, win); }
   }
 
   /* THE AUTH SERVER OUT OF REACH WITH A LOGIN KEPT (above): the account screen's card, no form. `retry`: ask again until it answers. */

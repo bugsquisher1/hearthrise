@@ -174,7 +174,6 @@ export const SUMMARY = {
   ir_level: 'Poziom {from} → {to}',
   ir_found_by: 'Znalazca',
   rr_break: 'Złam pieczęć',
-  rr_square: 'Rzadka pieczęć[| ×{n}| ×{n}]',
   rr_rule: 'Nie można założyć, sprzedać ani wystawić przed otwarciem. Nie zajmuje miejsca w ekwipunku.',
   rr_auto: 'Automatyczne otwieranie pieczęci',
   rr_auto_tip: 'Otwiera każdą Rzadką Pieczęć, gdy wypadnie, oraz te jeszcze zapieczętowane.',

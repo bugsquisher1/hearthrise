@@ -193,6 +193,9 @@ async function slainRule({ fails, open, shot }) {
     await o.page.waitForTimeout(300);
     await shot(o.page, 'early-slain-details');
     const card = await box(W.trim()), bar = await box('.hi-bar'), more = await box(W + '.dc-foot');
+    /* Details take the summary's own place: stood under it, the card is longer open or closed */
+    const [sum, det] = [await box(W + '.dc-sum'), await box(W + '.dc-details')];
+    if (sum.t === null || det.t !== sum.t) fails.push('EI-7 Details begin at ' + det.t + ', the summary at ' + sum.t);
     if (!/Status Havora · Idle/.test(await text(o.page, W + '.dc-details')) || !(card.b <= bar.t) || more.t !== after.t) fails.push('EI-7 Details end at ' + card.b + ', the action bar begins at ' + bar.t + ', and the presses moved ' + (more.t - after.t) + ' px');
     await o.page.click(W + '[data-hs-act="death-more"]');
     env[1].blessings = { permille: 500, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 0, held: true }] };
@@ -209,7 +212,40 @@ async function slainRule({ fails, open, shot }) {
   if (o.errors.length) fails.push('EI-7 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
   await leftRule({ fails, open, shot });
+  await leadRule({ fails, open, shot });
 }
+
+/* the slain hero LEADS the party that hunts on (H70): its Hunts window has the way back in as its main press, never a restart on the Risk it died on, and
+   Return to Town, which calls the others home, asks first */
+async function leadRule({ fails, open, shot }) {
+  const env = slainWorld(), W = '[data-hs-win="hunts"] ';
+  for (const e of env) e.party.leader_seat = 2;
+  env[1].skills = clone(TWO[1].skills); env[1].state = clone(TWO[1].state);   // of a Level for the ground: nothing to ask about
+  env[1].danger = { risk: 'bold', held: {}, playing: null };
+  const o = await open({ ...VIEW, before: twoHeroes(env) }), sentNow = () => o.s.calls.filter((c) => /enter|leave|start/.test(c.name + ' ' + (c.body.verb || ''))).map((c) => c.body.verb || c.name);
+  if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hp-fell .hp-portrait[data-app]'), null, 8000))) { fails.push('EI-7 CONTROL: no slain leader to show'); await o.ctx.close(); return; }
+  await o.page.click('.hp-fell .hp-portrait');
+  await wait(o.page, () => !!document.querySelector('.hp-fell.is-self'), null, 6000);
+  await o.page.evaluate(() => { const x = document.querySelector('[data-hs-close="death"]'); if (x) x.click(); });
+  if (!(await openWin(o.page, 'h', 'hunts')) || !(await wait(o.page, (w) => { const b = document.querySelector(w + '.hw-hunt-enter'); return !!b && !!b.textContent; }, W, 6000))) fails.push('EI-7 CONTROL: Hunts did not open for the slain leader');
+  else {
+    await o.page.waitForTimeout(400);
+    await shot(o.page, 'early-slain-leader');
+    const press = (sel) => o.page.$eval(W + sel, (b) => ({ says: b.textContent, seen: b.getClientRects().length > 0, off: b.disabled })), way = await press('.hw-hunt-enter'), was = sentNow().length;
+    if (way.says !== 'Rejoin Party' || !way.seen || way.off) fails.push('EI-7 the slain leader\'s Hunts offers ' + JSON.stringify(way));
+    const list = await text(o.page, W);
+    if (!/Party Hunting: The Sewer/.test(list) || /Rejoin to go back/.test(list)) fails.push('EI-7 the slain leader\'s list says ' + list.slice(0, 160));
+    await o.page.click(W + '[data-hs-act="party-home"]');
+    await o.page.waitForTimeout(300);
+    const home = await press('[data-hs-act="party-home"]');
+    if (home.says !== 'Return to Town?' || sentNow().length !== was) fails.push('EI-7 Return to Town ' + JSON.stringify(home) + ' has sent ' + sentNow().slice(was).join());
+    await o.page.click(W + '.hw-hunt-enter');
+    if (!(await until(() => sentNow().length > was)) || sentNow().slice(was).some((v) => /leave/.test(v))) fails.push('EI-7 Rejoin Party sends ' + JSON.stringify(sentNow().slice(was)));
+  }
+  if (o.errors.length) fails.push('EI-7 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+const until = async (f, ms = 3000) => { for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 60))) if (f()) return true; return false; };
 
 /* the party leaves its hunt with the card of the slain hero open (H55): the Hunt Report takes the card's place, and the card is never empty */
 async function leftRule({ fails, open, shot }) {
@@ -218,12 +254,14 @@ async function leftRule({ fails, open, shot }) {
   if (o.up) { await wait(o.page, () => !!document.querySelector('.hp-fell'), null, 8000); await push(0, 900); }
   if (!o.up || !(await wait(o.page, (w) => !!document.querySelector(w + '.dc'), W, 8000))) fails.push('EI-7 CONTROL: no card to leave the hunt with');
   else {
-    /* the slain hero takes a job while the party hunts on: the card still tells its death */
-    env[1].party = null;
-    await push(1, 901);
+    /* the slain hero's seat is let go, then the party itself goes and the hero on screen hunts on alone: the card still tells its death */
+    const crew = env[0].party;
+    env[1].party = null; env[0].party = null;
+    await push(1, 901); await push(0, 901);
     await o.page.waitForTimeout(400);
     if (!/Brannoc was slain/.test(await text(o.page, W)) || /No death to show/.test(await text(o.page, W))) fails.push('EI-7 the open card lost its death: ' + (await text(o.page, W)).slice(0, 200));
     const end = new Date(Date.parse(env[0].now) + 1000).toISOString();
+    env[0].party = crew;
     env[0].hunt = Object.assign({}, env[0].hunt, { ended: true, session: Object.assign({}, env[0].hunt.session, { end_reason: 'left', ended_at: end, phase: 'ended' }) });
     env[0].party = Object.assign({}, env[0].party, { hunt: null, members: env[0].party.members.map((m) => Object.assign({}, m, { hunting: false })) });
     env[0].state = Object.assign({}, env[0].state, { active_kind: 'idle', active_id: null });
@@ -353,8 +391,10 @@ const MUTANTS = [
   ['EI-7 the row says None once Blessed', 'src/shell/windows/death-iron.js', "missing === false ? ['hunts.f_blessing_on', 'gain'] : ", ''],
   ['EI-7 Rejoin asks in the old words', 'src/shell/windows/death-iron.js', 'const ask = rejoinIronAsk(ctx.account, cs, way);', 'const ask = { key: \'back\', words: t(\'hunts.enter_anyway_hint\') };'],
   ['EI-7 the open card asks again whose death it is', 'src/shell/death-popup.js', "return told && ctx.wm.isOpen('death') ? told : untold(ctx);", 'return untold(ctx);'],
+  ['EI-7 a slain leader is offered a restart', 'src/shell/go-ask.js', 'rejoin === hunt && uiIron(ctx.doc) && ', 'false && '],
+  ['EI-7 Return to Town asks nothing', 'src/shell/windows/hunts.js', "uiIron(ctx.doc) && asksFirst(sc, { key: HOME_ASK", "false && asksFirst(sc, { key: HOME_ASK"],
   ['EI-7 the card stays up in town', 'src/shell/death-popup.js', '(!mine || mine.ended) && ctx.wm', 'false && ctx.wm'],
-  ['EI-7 no way back once the card is closed', 'src/shell/widgets/iron-fallen.js', "IK.btn('', { act: 'fallen-back' })", "IK.btn('', { act: 'fallen-back', attrs: { hidden: true } })"],
+  ['EI-7 no way back once the card is closed', 'src/shell/widgets/iron-fallen.js', "IK.btn('', { act: 'fallen-back', cls: 'is-primary' })", "IK.btn('', { act: 'fallen-back', attrs: { hidden: true } })"],
   ['EI-4 the report tells a hunt it does not hold', 'src/shell/return-report.js', 'top.id === a.session && ', ''],
   ['EI-4 the report tells a job', 'src/shell/return-report.js', 'a.work || ', ''],
   ['EI-5 the new death card is drawn for everyone', 'src/shell/windows/death.js', 'if (ctx && uiIron(ctx.doc)) return deathCardHtml();', 'if (ctx) return deathCardHtml();'],

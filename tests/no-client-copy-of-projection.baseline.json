@@ -46,6 +46,7 @@
       "imbues",
       "inventory",
       "inventory_complete",
+      "job_then",
       "key_ring",
       "leave_then",
       "level",
@@ -124,5 +125,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-22"
+  "generatedAt": "2026-12-23"
 }

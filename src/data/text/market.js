@@ -312,7 +312,7 @@ export const MARKET_TEXT = Object.freeze({
   mi_active: 'Active Listings',
   mi_listed_today: 'Listed Today',
   mi_listed_value: 'Listed Value',
-  mi_earned: 'Gold Earned',
+  mi_earned: 'Gold Earned (30 Days)',
   mi_date: 'Date',
   mi_spent: 'Gold Spent',
   mi_paid: 'Paid',

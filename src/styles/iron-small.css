@@ -1,0 +1,133 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-small.css — THE SMALL WINDOWS (src/shell/windows/small-iron/: Report Player, Share Plan, Credits, HUD Layout, Account; the owner's
+   leftover screens, 2026-12-22). Loaded with the first of those bodies and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"].
+   Plain rows on the approved frame: the head, the rows and the presses are the kit's (iron.css, shell.css); here are the fields, the marks and the foot.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root[data-ui="iron"] .hs-win:is([data-hs-win="report-player"], [data-hs-win="plan-share"], [data-hs-win="credits"], [data-hs-win="hud"], [data-hs-win="account"]) .hs-win-body { display: flex; flex-direction: column; min-height: 0; }
+:root[data-ui="iron"] .sm-host { flex: 0 1 auto; display: flex; flex-direction: column; min-height: 0; }
+:root[data-ui="iron"] .sm { display: flex; flex-direction: column; min-height: 0; color: var(--k-ink); font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .sm [hidden] { display: none; }
+:root[data-ui="iron"] .sm :is(p, h3) { margin: 0; }
+:root[data-ui="iron"] .sm .ik-row { font-size: var(--t-small); line-height: 1.5; }
+:root[data-ui="iron"] .sm-note { font: 500 var(--t-micro)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-count); font-variant-numeric: lining-nums tabular-nums; order: 1; }
+:root[data-ui="iron"] .sm-note:empty { display: none; }
+
+/* a field in its well: the well lights, the field itself has no box */
+:root[data-ui="iron"] .sm-well { min-width: 0; margin: 2px; padding: 7px 10px; background: var(--k-void); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .sm-well:focus-within { box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] .sm-well.is-bad { box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 1px var(--k-loss); }
+:root[data-ui="iron"] .sm-well > :is(input, textarea) { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: none; box-shadow: none; resize: none; font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .sm-well > input { text-overflow: ellipsis; }
+:root[data-ui="iron"] .sm-well > ::placeholder { color: var(--k-meta); opacity: 1; }
+:root[data-ui="iron"] .sm-well.is-quote { margin-bottom: 8px; font-style: italic; color: var(--k-ink); overflow-wrap: anywhere; max-height: 63px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+
+/* a mark: the browser's own control lies over it, unseen, so a key, a pointer and a screen reader all reach it */
+:root[data-ui="iron"] .sm-mark { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 4px 2px; color: var(--k-label); cursor: pointer; }
+:root[data-ui="iron"] .sm-mark:hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .sm-mark > input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+:root[data-ui="iron"] .sm-mark > i { flex: none; width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-bronze-dd); }
+:root[data-ui="iron"] .sm-mark.is-radio > i { transform: rotate(45deg) scale(.8); }
+:root[data-ui="iron"] .sm-mark > :checked + i { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void), 0 0 8px 1px color-mix(in srgb, var(--k-ember-2) 50%, transparent); }
+:root[data-ui="iron"] .sm-mark > :checked ~ span { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .sm-mark > :focus-visible + i { outline: 2px solid var(--k-btn-sel); outline-offset: 3px; }
+:root[data-ui="iron"] .sm-mark:has(> :disabled) { cursor: default; color: var(--k-count); }
+
+/* the foot: what the window says on the left, its presses on the right; the line has its room whether it speaks or not */
+:root[data-ui="iron"] .sm-foot { flex: none; display: flex; align-items: center; gap: 8px; min-height: 36px; margin-top: 8px; }
+:root[data-ui="iron"] .sm-foot > .is-wide { flex: 1; }
+:root[data-ui="iron"] .sm-said { flex: 1; min-width: 0; color: var(--k-label); text-wrap: balance; }
+:root[data-ui="iron"] .sm-said.is-ask { font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .sm-said[data-tone="good"] { color: var(--k-gain); }
+:root[data-ui="iron"] :is(.sm-said.is-bad, .sm-said[data-tone="bad"], .sm-ps-say.is-bad) { color: var(--k-loss); }
+
+/* ── REPORT PLAYER ── */
+:root[data-ui="iron"] .sm-rp-head { display: grid; min-height: 48px; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 2px 2px 10px; }
+:root[data-ui="iron"] .sm-rp-head.is-bare { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .sm-rp-head b { display: block; font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .sm-rp-head :is(span, em) { font-style: normal; color: var(--k-label); }
+:root[data-ui="iron"] .sm-face { width: 48px; height: 48px; background: var(--k-body); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 3px var(--k-bronze-dd); }
+:root[data-ui="iron"] .sm-face > canvas { display: block; width: 48px; height: 48px; image-rendering: pixelated; }
+:root[data-ui="iron"] .sm-rp-reasons { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+:root[data-ui="iron"] :is(.sm-rp-block, .sm-rp-blocked:not(:empty)) { margin-top: 6px; }
+:root[data-ui="iron"] .sm-none { padding: 10px 0 14px; text-align: center; color: var(--k-label); }
+
+/* ── SHARE PLAN ── */
+:root[data-ui="iron"] .sm-ps-line { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; gap: 8px; }
+:root[data-ui="iron"] .sm-ps-line input.is-none { color: var(--k-count); }
+:root[data-ui="iron"] .sm-ps-line > .is-lead { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .sm-ps-say { min-height: 20px; margin: 3px 4px 4px; font-size: var(--t-micro); line-height: 20px; color: var(--k-count); }
+:root[data-ui="iron"] .sm-ps-table { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr) 28px minmax(0, 1fr); }
+:root[data-ui="iron"] .sm-ps-table > * { padding: 5px 14px 5px 0; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .sm-ps-table > .is-head { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-head); }
+:root[data-ui="iron"] .sm-ps-table > span { color: var(--k-label); }
+:root[data-ui="iron"] .sm-ps-table > b { font-weight: 500; color: var(--k-value); }
+:root[data-ui="iron"] .sm-ps-table > b.is-gold { font-weight: 700; color: var(--k-new); }
+:root[data-ui="iron"] .sm-ps-table > b.is-same { color: var(--k-count); }
+:root[data-ui="iron"] :is(.sm-ps-table > b.is-loss, .sm-ps-table small) { color: var(--k-loss); }
+:root[data-ui="iron"] .sm-ps-table small { display: block; font: 500 var(--t-micro)/1.2 var(--f-ui); }
+:root[data-ui="iron"] .sm-ps-table > i { position: relative; }
+:root[data-ui="iron"] .sm-ps-table > i.is-go::before { content: ''; position: absolute; left: 2px; top: calc(50% - 5px); border: 5px solid transparent; border-left: 7px solid var(--k-bronze); }
+
+/* ── CREDITS ── */
+:root[data-ui="iron"] .sm-cr { height: 560px; display: grid; grid-template-rows: minmax(0, 1fr) auto; }   /* the shell ends the page on a whole row; the room left over stands above the foot */
+:root[data-ui="iron"] .sm-cr-page { min-height: 0; overflow: hidden auto; padding-right: 10px; outline: 0; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .sm-cr a:not(.hh-tool) { color: var(--k-xp-0); text-decoration: none; border-bottom: 1px solid var(--k-bronze-dd); }
+:root[data-ui="iron"] .sm-cr a:not(.hh-tool):hover { color: var(--k-btn-hover); border-color: var(--k-bronze); }
+:root[data-ui="iron"] .sm-cr-crest { padding: 2px 0 6px; text-align: center; }
+:root[data-ui="iron"] .sm-cr-crest > b { display: block; font: 700 var(--t-h2)/1.35 var(--f-display); letter-spacing: .06em; color: var(--k-title); }
+:root[data-ui="iron"] .sm-cr-crest > span { color: var(--k-label); }
+:root[data-ui="iron"] .sm-cr > .sm-foot { padding-right: 10px; }
+:root[data-ui="iron"] .sm-cr-two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; }
+:root[data-ui="iron"] .sm-cr-made { padding: 4px 0 5px; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .sm-cr-made:has(+ .ik-sec), :root[data-ui="iron"] .sm-cr-made:last-child { border: 0; }
+:root[data-ui="iron"] .sm-cr-made > p:first-child { display: flex; align-items: baseline; gap: 8px; }
+:root[data-ui="iron"] .sm-cr-made b { margin-left: auto; font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] :is(.sm-cr-made small, .sm-cr-made > p + p) { font-size: var(--t-micro); color: var(--k-count); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .sm-cr-made[data-font="0"] p > a { font-family: var(--f-display); }
+:root[data-ui="iron"] .sm-cr-made[data-font="2"] p > a { font-family: var(--f-label); }
+
+/* ── HUD LAYOUT: a row a panel; the row under the pointer and its panel in the World are lit together ── */
+:root[data-ui="iron"] .sm-hl-row { display: grid; grid-template-columns: 148px minmax(0, 1fr) 42px 84px; align-items: center; gap: 12px; height: 30px; padding: 0 2px; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"]:not(:lang(en)) .sm-hl-row { grid-template-columns: 160px minmax(0, 1fr) 42px 84px; }
+:root[data-ui="iron"] .sm-hl-row:is(:hover, .is-marked) { background: color-mix(in srgb, var(--k-ember-2) 9%, transparent); }
+:root[data-ui="iron"] .sm-hl-row > .sm-mark { padding: 0; height: 100%; white-space: nowrap; }
+:root[data-ui="iron"] .sm-hl-row > b { font-weight: 500; text-align: right; color: var(--k-value); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .sm-hl-row > .hh-tool { min-height: 0; height: 24px; padding: 0 8px; font-size: var(--t-micro); }
+:root[data-ui="iron"] .sm-hl-row > :disabled, :root[data-ui="iron"] .sm-hl-row > :disabled + b { opacity: .4; }
+:root[data-ui="iron"] .hs-win .sm-hl-row > [type="range"] { width: 100%; height: 20px; padding: 0; background: linear-gradient(var(--k-void), var(--k-void)) 0 50% / 100% 8px no-repeat; box-shadow: none; }
+:root[data-ui="iron"] .hs-win .sm-hl-row > [type="range"]::-webkit-slider-runnable-track { height: 8px; background: linear-gradient(90deg, var(--k-ember-1), var(--k-ember-2)) 2px 50% / calc(var(--at) * (100% - 12px)) 4px no-repeat; box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .hs-win .sm-hl-row > [type="range"]::-webkit-slider-thumb { width: 12px; height: 20px; margin-top: -6px; background: var(--k-bronze); box-shadow: 0 0 0 2px var(--k-void), inset 0 2px 0 var(--k-xp-0), inset 0 -3px 0 var(--k-bronze-dd); }
+:root[data-ui="iron"] .hs-win .sm-hl-row > [type="range"]::-moz-range-track { height: 8px; background: var(--k-void); }
+:root[data-ui="iron"] .hs-win .sm-hl-row > [type="range"]::-moz-range-progress { height: 4px; background: var(--k-ember-2); }
+:root[data-ui="iron"] .hs-win .sm-hl-row > [type="range"]::-moz-range-thumb { width: 12px; height: 20px; border-radius: 0; background: var(--k-bronze); box-shadow: 0 0 0 2px var(--k-void); }
+:root[data-ui="iron"] .hs-win .sm-hl-row > [type="range"]:focus-visible { outline-color: var(--k-btn-sel); }
+:root[data-ui="iron"] .sm-hl > .sm-foot { min-height: 42px; }   /* the reset's question is two lines */
+:root[data-ui="iron"] .sm-hl-do { display: flex; gap: 8px; }
+:root[data-ui="iron"] [data-hs-widget].is-marked { opacity: 1; outline: 2px solid var(--k-ember-2); outline-offset: 2px; }
+
+/* ── ACCOUNT ── */
+:root[data-ui="iron"] .sm-ac-line { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 6px 2px 7px; color: var(--k-ink); }
+:root[data-ui="iron"] .sm-ac-line small { display: block; font-size: var(--t-micro); line-height: 1.25; color: var(--k-count); text-wrap: pretty; }
+:root[data-ui="iron"] .sm-ac-line > .hh-tool { flex: none; min-width: 132px; }
+:root[data-ui="iron"] .sm-ac-under { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 24px; min-height: 26px; padding: 0 2px; border-bottom: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .sm-ac-under > .sm-said { text-align: right; }
+:root[data-ui="iron"] .sm-ac-under > .ik-row { gap: 10px; }
+:root[data-ui="iron"] .sm-ac-form > h3 { margin-bottom: 6px; font: 700 var(--t-lead)/1.25 var(--f-display); color: var(--k-loss); }
+:root[data-ui="iron"] .sm-ac-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+:root[data-ui="iron"] .sm-ac-two > div > .ik-sec:not(:first-child) { margin-top: 10px; }
+:root[data-ui="iron"] .sm-ac-form .ik-row { gap: 10px; }
+:root[data-ui="iron"] .sm-ac-field { display: block; margin-top: 4px; }
+:root[data-ui="iron"] .sm-ac-field > span { display: block; margin: 0 0 2px 2px; color: var(--k-label); }
+
+/* a short World: the rows stand closer, so the window's press is in view without a scroll */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .sm-cr { height: 430px; }
+  :root[data-ui="iron"] .sm .ik-row { line-height: 1.34; }
+  :root[data-ui="iron"] .sm .ik-sec { margin-top: 7px; margin-bottom: 1px; }
+  :root[data-ui="iron"] .sm-foot { margin-top: 4px; }
+  :root[data-ui="iron"] .sm-hl-row { height: 27px; }
+  :root[data-ui="iron"] .sm-well { padding-block: 5px; }
+  :root[data-ui="iron"] .sm-rp-head { margin-bottom: 7px; }
+  :root[data-ui="iron"] .sm-mark { padding-block: 3px; }
+}

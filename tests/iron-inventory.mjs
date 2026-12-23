@@ -111,6 +111,9 @@ export function checks(o = {}) {
   must('II-3', S.wornItemLevel({ helmet: 'iron_helm' }, {}, { helmet: { rank: 2, seated: true } }) > plain, 'Temper does not raise Item Level');
   /* the first upgrade never reads as a step down (hunting review 2026-12-23 H33: 1 became 0) */
   must('II-3', S.wornItemLevel({ weapon: 'practice_sword' }) === 1 && S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }) === 1, 'a Bronze Helm put on takes Item Level to ' + S.wornItemLevel({ weapon: 'practice_sword', helmet: 'bronze_helm' }));
+  /* the server's Temper row names the same 0 (hr_temper_steps_view): it is lifted too, before the ranks are added */
+  const starter = { weapon: 'practice_bow', helmet: 'leather_hood', body: 'leather_body' }, row = (itemLevel) => ({ rank: 0, seated: false, itemLevel });
+  must('II-3', S.wornItemLevel(starter, {}, { weapon: row(1), helmet: row(0), body: row(0) }) === 1, 'a Temper row at 0 takes starter gear to ' + S.wornItemLevel(starter, {}, { weapon: row(1), helmet: row(0), body: row(0) }));
   must('II-3', S.wornItemLevel({}) === null && S.wornItemLevel({ ammo: 'iron_arrow' }) === null, 'nothing worn must have no Item Level');
   /* II-4 */
   must('II-4', P.snapOf(10, 880, 1348) === 'left' && P.snapOf(456, 880, 1348) === 'right' && P.snapOf(200, 880, 1348) === null, 'a drop docks at ' + JSON.stringify([P.snapOf(10, 880, 1348), P.snapOf(456, 880, 1348), P.snapOf(200, 880, 1348)]));
@@ -207,6 +210,7 @@ async function selftest() {
   say(red({ wornItemLevel: (eq, p, tp) => Sums.wornItemLevel(eq, {}, tp) }, 'II-3'), 'II-3: a Rare read as its base is red');
   say(red({ wornItemLevel: (eq, p) => Sums.wornItemLevel(eq, p) }, 'II-3'), 'II-3: Temper left out is red');
   say(red({ wornItemLevel: (eq, p, tp) => (eq.helmet === 'bronze_helm' ? 0 : Sums.wornItemLevel(eq, p, tp)) }, 'II-3'), 'II-3: a starter piece counted as 0 is red');
+  say(red({ wornItemLevel: (eq, p, tp) => (Object.values(tp || {}).some((r) => r.itemLevel === 0) ? 0 : Sums.wornItemLevel(eq, p, tp)) }, 'II-3'), 'II-3: a Temper row at 0 left at 0 is red');
   say(red({ pageShows: (st, set, tab) => (st.sc.tab === tab ? 'bag' : tab) }, 'II-10'), 'II-10: a foot page left under the slot\'s list is red');
   say(red({ snapOf: () => null }, 'II-4'), 'II-4: a window that never docks is red');
   say(red({ leftDock: (e, g, panels) => Place.leftDock(e, g, panels) }, 'II-4'), 'II-4: a left dock over Leave Hunt is red');

@@ -336,7 +336,7 @@ export const MARKET = {
   mi_active: 'Anúncios Ativos',
   mi_listed_today: 'Anunciado Hoje',
   mi_listed_value: 'Valor Anunciado',
-  mi_earned: 'Ouro Ganho',
+  mi_earned: 'Ouro Ganho (30 Dias)',
   mi_date: 'Data',
   mi_spent: 'Ouro Gasto',
   mi_paid: 'Pago',

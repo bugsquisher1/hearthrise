@@ -1378,6 +1378,11 @@
         "bytes": 4216241,
         "on": "2026-12-22",
         "why": "the Mill Cellar's health note and its advice rows"
+      },
+      {
+        "bytes": 4219916,
+        "on": "2026-12-23",
+        "why": "the whole worker's CPU meter, saves sharing a worker are cut or deferred before its 2 s (hunt-settle.js), on the fight defaults"
       }
     ]
   }

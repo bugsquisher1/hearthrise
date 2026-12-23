@@ -59,6 +59,9 @@
 //            budget is spent: on a 600 ms-a-run clock and a 1 s budget two of
 //            three settle, the least behind is deferred (cpu_budget) and writes
 //            nothing; the summary carries what the runs measured
+//   WORKER ★ (2026-12-22) three parties' calls served at once by ONE worker at 600 ms a run: two save, the third is deferred
+//            (cpu_worker), its lease back, taken at the next fire; a run is cut at the room left; a player's own ask runs; a
+//            worker that was never retired serves again; three parties 10 min behind in one worker drain, no fire past its room; index.ts keeps the meter
 //   LADDER   a settle's degrade steps and its retry run no engine past the budget
 //            (world_too_large: 2 runs, not 4; session_moved: no retry), each with
 //            its control under an unspent budget
@@ -798,6 +801,88 @@ const SPAN_ARMS = {
     return problems;
   }),
 
+  /* SEVERAL SAVES IN ONE WORKER (hunt-settle.js THE WHOLE WORKER'S CPU): three parties' calls served at once by one worker, 600 ms of engine each */
+  WORKER: async (db, M, root = ROOT) => inTx(db, async () => {
+    const problems = [];
+    const sids = await hunters(db, M, 3);
+    await armSpan(db);
+    await db.query('update public.hr_tick_config set hunt_body_max = 1 where id');
+    const f = await fire(db);
+    if (f.bodies.length !== 3) return [`CONTROL: ${f.bodies.length} bodies for 3 due hunts, want one each`];
+    const at = { ms: 0 };
+    const worker = () => M.HS.workerMeter(() => at.ms);
+    const serve = (b, w, more = {}) => M.TK.runTick({ exec: makeExec(db), grounds: groundsOf(M), body: b, engineClock: fakeClock(600), worker: w, ...more }).then((r) => r.body.hunts || {});
+    const sum = (rs) => rs.reduce((a, r) => ({ settled: a.settled + r.settled, deferred: a.deferred + (r.deferred || 0), freed: a.freed + (r.freed || 0),
+      room: a.room + ((r.reasons || {}).cpu_worker || 0), ms: a.ms + (r.engine_ms || 0) }), { settled: 0, deferred: 0, freed: 0, room: 0, ms: 0 });
+    await db.query('savepoint worker');
+    const apart = sum(await Promise.all(f.bodies.map((b) => serve(b, worker()))));
+    if (apart.settled !== 3 || apart.ms !== 1800) problems.push(`CONTROL: three calls in three workers answered ${JSON.stringify(apart)}`);
+    await db.query('rollback to savepoint worker');
+    const c0 = await clockOf(db, sids);
+    const w = worker();
+    const rs = await Promise.all(f.bodies.map((b) => serve(b, w)));
+    const got = sum(rs);
+    if (got.settled !== 2 || got.deferred !== 1 || got.room !== 1 || got.ms !== 1200) problems.push(`three calls in one worker answered ${JSON.stringify(got)}; want 2 saved, 1 deferred cpu_worker, 1200 ms`);
+    if (got.freed !== 1) problems.push(`the deferred hunt's lease was not given back (${got.freed})`);
+    if (!(w.cpuMs <= M.HS.WORKER_SAFE_MS)) problems.push(`the worker was let run to ${w.cpuMs} ms, past ${M.HS.WORKER_SAFE_MS}`);
+    const c1 = await clockOf(db, sids);
+    const left = sids.filter((s) => c1[s] === c0[s]);
+    if (left.length !== 1) problems.push(`${left.length} hunts did not move, want the deferred one alone`);
+    /* the next fire takes it at once, in another worker */
+    const f2 = await fire(db);
+    const again = f2.bodies.filter((b) => b.hunts.some((h) => h.session_id === left[0]));
+    if (again.length !== 1) problems.push('the deferred hunt was not offered at the very next fire');
+    else {
+      const late = f.bodies[rs.findIndex((r) => r.deferred)];
+      await db.query('savepoint late');
+      at.ms = 1000;
+      if ((await serve(late, w)).settled !== 0) problems.push('a full worker ran another save a second later');
+      const player = await M.HS.settleHunt({ exec: makeExec(db), user: again[0].hunts[0].user_id, slot: again[0].hunts[0].slot, mode: 'settle', bucket: null, project: true, live: true,
+        grounds: groundsOf(M), budget: M.HS.engineBudget(undefined, fakeClock(600), undefined, w) });
+      if (player.outcome !== 'paid') problems.push(`a player's own ask in a full worker answered ${player.outcome}/${player.reason}`);
+      await db.query('rollback to savepoint late');
+      at.ms = M.HS.WORKER_RELEASE_MS;
+      if ((await serve(again[0], w)).settled !== 1) problems.push(`a worker still handed work ${M.HS.WORKER_RELEASE_MS} ms after it was full refuses it`);
+      await db.query('rollback to savepoint late');
+      /* the cut: 420 ms of room, a clock that reads 30 ms more at each swing */
+      const tight = worker(); tight.cpuMs = M.HS.WORKER_SAFE_MS - M.HS.WORKER_RUN_MS - 420;
+      let t = 0; let swings = 0;
+      const from = (await clockOf(db, left))[left[0]];
+      const cut = await serve(again[0], tight, { swingClock: () => { swings += 1; return (t += 30); } });
+      const moved = (await clockOf(db, left))[left[0]] - from;
+      if (cut.settled !== 1 || !(moved > 0) || swings > 420 / 30 + 2) problems.push(`with 420 ms of room a run read its clock ${swings} times and saved ${moved} ms (${JSON.stringify(cut)})`);
+    }
+    /* SEVERAL PARTIES ALREADY BEHIND, one worker (live 20:40:22 and again 20:40:52 UTC): each 10 min owed, a clock that reads 20 ms more
+       at each swing, so a whole catch-up slice wants 1.2 s and three of them 3.6 s. No fire passes the worker's room by more than the swing
+       each run was on and its closing read, every fire moves somebody, and the three drain. */
+    await db.query('rollback to savepoint worker');
+    const t10 = "date_trunc('second', now() - interval '10 minutes')";
+    await db.query(`update public.hunt_sessions set entered_at = ${t10} - interval '1 minute', hunt_from = ${t10}, settled_to = ${t10}, next_swing_at = ${t10} where id = any ($1::uuid[])`, [sids]);
+    await db.query(`update public.hunt_instances i set settled_to = ${t10}, next_swing_at = ${t10} from public.hunt_sessions h where h.instance_id = i.id and h.id = any ($1::uuid[])`, [sids]);
+    await db.query('delete from public.hunt_tick_lease');
+    const nowMs = Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
+    const owed = async () => Object.values(await clockOf(db, sids)).map((c) => nowMs - Number(c));
+    let fires = 0; let shared = 0;
+    for (; fires < 30 && Math.max(...await owed()) >= 100000; fires++) {
+      const fb = await fire(db);
+      const one3 = worker(); let c = 0; const read = () => (c += 20);
+      const was = await owed();
+      const r = sum(await Promise.all(fb.bodies.map((b) => serve(b, one3, { engineClock: read, swingClock: read }))));
+      if (fb.bodies.length === 3 && r.deferred) shared += 1;
+      if (one3.cpuMs > M.HS.WORKER_SAFE_MS + 60) { problems.push(`fire ${fires}: three parties behind ran one worker to ${one3.cpuMs} ms`); break; }
+      if (!(await owed()).some((x, i) => x < was[i])) { problems.push(`fire ${fires}: nobody behind moved (${JSON.stringify(r)})`); break; }
+      await db.query('delete from public.hunt_tick_lease');
+    }
+    if (!shared) problems.push('CONTROL: no fire had three parties behind share a worker and defer one');
+    if (Math.max(...await owed()) >= 100000) problems.push(`three parties 10 min behind had not caught up in ${fires} fires`);
+    if (process.env.HR_SPAN_REPORT) console.log(`WORKER: three parties 10 min behind in one worker caught up in ${fires} fires, ${shared} of them deferring`);
+    /* the wiring: index.ts keeps one meter, and a budget made without one counts on it */
+    const src = readFileSync(join(root, FN, 'index.ts'), 'utf8').replace(/\r\n/g, '\n');
+    if (!/^countWorkerCpu\(\);$/m.test(src) || src.search(/^countWorkerCpu\(\);$/m) > src.search(/^Deno\.serve\(/m)) problems.push('index.ts does not start the worker meter before it serves');
+    if (M.HS.engineBudget().worker !== null) problems.push('CONTROL: a bench that asked for no meter has one');
+    return problems;
+  }),
+
   LADDER: async (db, M) => inTx(db, async () => {
     const problems = [];
     const { sid } = await hunter(db, M, STRONG);
@@ -981,7 +1066,7 @@ async function runArms(root, db, only) {
   for (const [name, arm] of Object.entries({ ...ARMS, ...SPAN_ARMS })) {
     if (only && !only.includes(name)) continue;
     const t0 = Date.now();
-    try { out[name] = await arm(db, M); } catch (e) { out[name] = [`threw: ${String(e && e.stack || e).slice(0, 600)}`]; }
+    try { out[name] = await arm(db, M, root); } catch (e) { out[name] = [`threw: ${String(e && e.stack || e).slice(0, 600)}`]; }
     if (process.env.HR_SPAN_REPORT) console.log(`  ${name}: ${Math.round((Date.now() - t0) / 1000)} s`);
   }
   return out;
@@ -1005,7 +1090,19 @@ const MUTANTS = [
   { arm: 'FUSE', name: '[tick-span] the body starts settles past its spent budget', file: join(FN, 'tick.js'),
     from: '      if (engine.spentMs >= engine.limitMs) {', to: '      if (false) {' },
   { arm: 'FUSE', name: '[tick-span] the engine run is not charged to the budget', file: join(FN, 'hunt-settle.js'),
-    from: '      budget.spentMs += ms;\n', to: '' },
+    from: '      if (!ahead) charge(budget, ms);\n', to: '' },
+  { arm: 'WORKER', name: '[worker-cpu] THE BUG: each call has its own 2 s (19 saves stopped, 2026-12-22)', file: join(FN, 'hunt-settle.js'),
+    from: '    if (worker) worker.cpuMs += ms + WORKER_RUN_MS;\n', to: '' },
+  { arm: 'WORKER', name: '[worker-cpu] a save that read its hunt runs in a worker another call filled', file: join(FN, 'hunt-settle.js'),
+    from: "    if (mode === 'tick' && !degraded && workerFull(budget)) return { outcome: 'nothing', reason: 'cpu_worker' };\n", to: '' },
+  { arm: 'WORKER', name: '[worker-cpu] a hunt deferred for the worker keeps its lease', file: join(FN, 'tick.js'),
+    from: "      if (v.reason === 'cpu_worker') { noRoom(); continue; }\n", to: "      if (v.reason === 'cpu_worker') { hunts.deferred = (hunts.deferred || 0) + 1; hunts.reasons.cpu_worker = 1; continue; }\n" },
+  { arm: 'WORKER', name: '[worker-cpu] a run is not cut at the room left', file: join(FN, 'hunt-settle.js'),
+    from: 'Math.min(HUNT_RUN_CUT_MS, workerRoom(b)));', to: 'HUNT_RUN_CUT_MS);' },
+  { arm: 'WORKER', name: '[worker-cpu] a worker that was never retired refuses for good', file: join(FN, 'hunt-settle.js'),
+    from: '  if (at - w.fullAt < WORKER_RELEASE_MS) return true;', to: '  if (at - w.fullAt < Infinity) return true;' },
+  { arm: 'WORKER', name: '[worker-cpu] index.ts keeps no meter', file: join(FN, 'index.ts'),
+    from: '\ncountWorkerCpu();\n', to: '\n' },
   { arm: 'LADDER', name: '[tick-span] a degrade step runs the engine past the budget', file: join(FN, 'hunt-settle.js'),
     from: '    if (degraded > 0 && budgetSpent(budget)) return pending;\n', to: '' },
   { arm: 'LADDER', name: '[tick-span] a retry runs the engine past the budget', file: join(FN, 'hunt-settle.js'),
@@ -1017,7 +1114,7 @@ const MUTANTS = [
   { arm: 'CATCH-UP', name: '[tick-span] the player door settles one slice a call (a mid-hunt verb fails for minutes)', file: join(FN, 'hunt-settle.js'),
     from: "  if (mode !== 'settle' || first.outcome !== 'paid') return first;", to: '  return first;' },
   { arm: 'OUTAGE', name: '[tick-span] THE BUG: the settle span is the pre-fix 15 min', file: join(FN, 'hunt-settle.js'),
-    from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
+    from: 'export const HUNT_SETTLE_SPAN_MS = 2 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
 ];
 /* 1573-tick-spread.sql §3's own line, mutated (SPREAD-CHECK runs the text): */
 let checkPatch = null;

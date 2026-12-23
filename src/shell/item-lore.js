@@ -46,6 +46,8 @@ import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
+import { ABILITIES, DISCIPLINES, isMove, moveOf } from '../data/abilities.js';
+import { wornRoleKey, disciplineOf, roleWeaponOf, SHIELD_ARM } from '../data/hunt-roles.js';
 import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
 import { resistProfile } from '../core/elements.js';
@@ -134,6 +136,48 @@ export function kindWords(id, piece) {
 export function signatureRuleOf(id, piece) {
   const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
   return sid ? SIGNATURES[sid].tip || '' : '';
+}
+
+/* the ability disciplines a weapon Signature's own weapon plays: its base's, and with a shield beside it when that is another list (a sword) */
+function seatsOf(base) {
+  const k = roleWeaponOf(ITEMS[base]);
+  const own = [k, SHIELD_ARM[k]].filter(Boolean).map(disciplineOf);
+  return Object.keys(DISCIPLINES).filter((d) => own.includes(d));
+}
+
+/** The abilities that start Signature `s`'s rule: any that casts a shield (`needs`), else its `move` and each ability its reacts name, with the
+    ones that took over from them (abilities.js isMove, as the engine reads a react); a react marked `itself` is that ability alone. */
+export function startsRule(s, a) {
+  if (s.needs === 'any_shield') return a.shieldPm > 0;
+  const own = s.reacts.filter((r) => r.itself === true).map((r) => r.of);
+  return own.includes(a.id) || [s.move, ...s.reacts.map((r) => r.of)].some((of) => of && !own.includes(of) && isMove(a.id, of));
+}
+
+/**
+ * WHAT A SIGNATURE'S RULE NEEDS (2026-12-23, counted over 2,600 test hunts: 23 of 52 rules start from an ability, and a hero without it on the
+ * bar wore the piece for nothing): the ability and the weapon that plays it. { text, short }, or null for a rule that needs none.
+ * `hero`: { equipment, bar } as the server holds them (`bar`: the ability ids on the action bar, null when it has not said): `short` is true when
+ * this hero can't play it, and never claimed without them. With no hero, or one whose weapon has none, every weapon type's is named (no two
+ * share an ability since 2026-12-23). A weapon Signature is read as if it were in the hand; the bar is another weapon's then, so it is not judged.
+ */
+export function signatureNeedOf(id, piece, hero) {
+  const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
+  const s = sid ? SIGNATURES[sid] : null;
+  if (!s || !s.move) return null;
+  const base = piece && ITEMS[piece.base] ? piece.base : null, inHand = s.slot === 'weapon' && base;
+  const seats = inHand ? seatsOf(base) : Object.keys(DISCIPLINES);
+  const by = (d) => Object.values(ABILITIES).filter((a) => a.active !== false && a.disciplines.includes(d) && startsRule(s, a));
+  const names = (d) => by(d).map((a) => dec(a.n)).join(t('item.sig_or'));
+  const bare = s.slot === 'shield' || (inHand && seats.length === 1);
+  const said = (ds) => (s.needs === 'any_shield' ? t('item.sig_any_shield')
+    : ds.filter((d) => by(d).length).map((d) => (bare ? names(d) : t('item.sig_needs_on', { ability: names(d), weapon: t('item.sig_on_' + d) }))).join(', '));
+  const eq = hero && hero.equipment && hero.equipment.weapon ? hero.equipment : null;
+  if (!eq) return { text: said(seats), short: false };
+  const now = disciplineOf(wornRoleKey(eq, ITEMS)), then = inHand ? disciplineOf(wornRoleKey({ ...eq, weapon: base }, ITEMS)) : now;
+  if (!by(then).length) return { text: said(seats), short: true };
+  const needs = said([then]);
+  if (then !== now || !Array.isArray(hero.bar) || hero.bar.some((x) => { const a = ABILITIES[moveOf(now, x)]; return !!a && startsRule(s, a); })) return { text: needs, short: false };
+  return { text: t('item.sig_off_bar', { needs }), short: true };
 }
 
 /** WHERE A SIGNATURE PIECE COMES FROM: its own home, never its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade said

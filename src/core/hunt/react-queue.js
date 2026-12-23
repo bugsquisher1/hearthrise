@@ -19,6 +19,7 @@ import { isHero } from './sides.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { ITEMS } from '../../data/items.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { isBossRow } from '../../data/bosses.js';
 
 const NONE = Object.freeze([]);
 
@@ -55,7 +56,7 @@ const familyOf = (id) => {
   return FAMILY.get(id);
 };
 const singleOf = (id) => id === 'basic' || (own(ABILITIES, id) && ABILITIES[id].target === 'enemy');
-const bossOf = (inst, t) => { const rows = (inst && inst.monsters) || MONSTERS; return !!t && !isHero(t) && own(rows, t.kind) && rows[t.kind].boss === true; };
+const bossOf = (inst, t) => { const rows = (inst && inst.monsters) || MONSTERS; return !!t && !isHero(t) && own(rows, t.kind) && isBossRow(rows[t.kind]); };
 /* (the batch-3 filters, read only on a row that names one, so every other row reads exactly what it read) */
 const holdsToo = (inst, u, row, ctx) => (row.family === undefined || familyOf(ctx.ability) === row.family) && (row.single !== true || singleOf(ctx.ability))
   && (row.boss !== true || bossOf(inst, ctx.t));

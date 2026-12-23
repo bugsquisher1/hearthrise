@@ -141,7 +141,8 @@
 // move a move Signature belongs to (every live move gets one, CC-5). `best` is the seat (src/data/hunt-roles.js HUNT_ROLES) and the ground it
 // is sized on; a home off the Danger scale, or one whose reference four sits at its top (the tank's on Hask's Ford, Pyre Field and the Bone
 // Wing), is sized on a scale ground its seat meets with room over the plain four (the doc says which). `slot` the equip slot its piece
-// fills; `weapon` the weapon kind a weapon Signature is (src/data/items.js weaponType: its piece is that weapon).
+// fills; `weapon` the weapon kind a weapon Signature is (src/data/items.js weaponType: its piece is that weapon). `needs` 'any_shield': the rule
+// starts from any shield its wearer casts, not from `move` alone (the card's Requires row, src/shell/item-lore.js signatureNeedOf).
 //
 // LIVE IN v0.3.0, THE 23 OF SIGNATURE_DROPS (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): SIGNATURE_RULES.live is
 // the data's twin of the server's `signatures` switch (lit by the arming file after the land, 1158-arm-signatures.sql). A Signature drops
@@ -188,7 +189,7 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'bone_wall' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'Frost Slam: gain a shield of 2% of max health for each monster it Chills (up to 10%)',
     reacts: [{ on: 'cast', of: 'frost_slam', do: 'shield', pm: 20, capPm: 100 }] }),
-  grave_guards_mail: sig({ id: 'grave_guards_mail', n: 3, name: 'Grave Guard\'s Mail', slot: 'body', move: 'shelter',
+  grave_guards_mail: sig({ id: 'grave_guards_mail', n: 3, name: 'Grave Guard\'s Mail', slot: 'body', move: 'shelter', needs: 'any_shield',
     home: { kind: 'monster', id: 'grave_guard' }, best: { seat: 'tank', ground: 'muster_barrows' },
     tip: 'When a shield you cast breaks, that hero takes 30% less damage for 8 s',
     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
@@ -233,7 +234,7 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'bargeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'Greater Mend on a target below 60% health also grants that target 10% damage reduction for 2 s',
     reacts: [{ on: 'heal', of: 'greater_mend', belowPm: 600, do: 'boon', status: 'guarded', ms: 2000 }] }),
-  drovers_hat: sig({ id: 'drovers_hat', n: 21, name: 'Drover\'s Hat', slot: 'helmet', move: 'protective_ward',
+  drovers_hat: sig({ id: 'drovers_hat', n: 21, name: 'Drover\'s Hat', slot: 'helmet', move: 'protective_ward', needs: 'any_shield',
     home: { kind: 'monster', id: 'drover' }, best: { seat: 'healer', ground: 'ox_road' },
     tip: 'Shields you cast return 25% of the damage they absorb to the attacker',
     reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }] }),

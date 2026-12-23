@@ -193,6 +193,9 @@ async function slainRule({ fails, open, shot }) {
     await o.page.waitForTimeout(300);
     await shot(o.page, 'early-slain-details');
     const card = await box(W.trim()), bar = await box('.hi-bar'), more = await box(W + '.dc-foot');
+    /* Details take the summary's own place: stood under it, the card is longer open or closed */
+    const [sum, det] = [await box(W + '.dc-sum'), await box(W + '.dc-details')];
+    if (sum.t === null || det.t !== sum.t) fails.push('EI-7 Details begin at ' + det.t + ', the summary at ' + sum.t);
     if (!/Status Havora · Idle/.test(await text(o.page, W + '.dc-details')) || !(card.b <= bar.t) || more.t !== after.t) fails.push('EI-7 Details end at ' + card.b + ', the action bar begins at ' + bar.t + ', and the presses moved ' + (more.t - after.t) + ' px');
     await o.page.click(W + '[data-hs-act="death-more"]');
     env[1].blessings = { permille: 500, free_until: 30, tiers: [{ tier: 1, permille: 500, price: 0, held: true }] };
@@ -251,12 +254,14 @@ async function leftRule({ fails, open, shot }) {
   if (o.up) { await wait(o.page, () => !!document.querySelector('.hp-fell'), null, 8000); await push(0, 900); }
   if (!o.up || !(await wait(o.page, (w) => !!document.querySelector(w + '.dc'), W, 8000))) fails.push('EI-7 CONTROL: no card to leave the hunt with');
   else {
-    /* the slain hero takes a job while the party hunts on: the card still tells its death */
-    env[1].party = null;
-    await push(1, 901);
+    /* the slain hero's seat is let go, then the party itself goes and the hero on screen hunts on alone: the card still tells its death */
+    const crew = env[0].party;
+    env[1].party = null; env[0].party = null;
+    await push(1, 901); await push(0, 901);
     await o.page.waitForTimeout(400);
     if (!/Brannoc was slain/.test(await text(o.page, W)) || /No death to show/.test(await text(o.page, W))) fails.push('EI-7 the open card lost its death: ' + (await text(o.page, W)).slice(0, 200));
     const end = new Date(Date.parse(env[0].now) + 1000).toISOString();
+    env[0].party = crew;
     env[0].hunt = Object.assign({}, env[0].hunt, { ended: true, session: Object.assign({}, env[0].hunt.session, { end_reason: 'left', ended_at: end, phase: 'ended' }) });
     env[0].party = Object.assign({}, env[0].party, { hunt: null, members: env[0].party.members.map((m) => Object.assign({}, m, { hunting: false })) });
     env[0].state = Object.assign({}, env[0].state, { active_kind: 'idle', active_id: null });

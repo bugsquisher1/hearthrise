@@ -132,24 +132,25 @@ begin
   end if;
 end $mig$;
 
--- ── §1a A CLOSED YARD SESSION HANDS ON NO HUNT LENGTH PAST THE CATALOGUE'S ──────
--- Every door that starts a hunt again (Hunt again, a party's Start, a boss's call, the Tower, Carry on) hands the new session the
--- hero's LAST session's hours_limit, and hr_hunt_enter_check refuses one outside hr_hunt_limit hours_min..hours_max (bad_hours). A yard
--- session's hours_limit is the hours it PAID, and with no last hour it passes 24: the hero's next start would be refused. So as a
--- training session closes, a paid count past hours_max is stored as hours_max (the hours themselves stay journalled, one fee row each).
+-- ── §1a A CLOSED TRAINING SESSION HANDS ON NO HUNT LENGTH ────────────────────
+-- Every door that starts a hunt again (Hunt again, a party's Start and its pending walk, a boss's call, a keyed hall) hands the new session
+-- the hero's LAST session's hours_limit. A yard session's hours_limit is the hours it PAID, not a length the player chose: copied, a
+-- hero that trained 1 h then hunted with its party came home at 1 h and took the party's come-home rule with it (safety review of 1654,
+-- 2026-12-23), and past 24 the start was refused bad_hours. So as a training session closes its hours_limit is cleared (an ordinary hunt
+-- has none). The hours stay journalled, one fee row each; the Training window's last stop reads the ledger and the tally, never this column.
 -- WHEN-guarded: the settle's own updates never call it.
 create or replace function public.hr_training_close_hours()
 returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
 begin
   if exists (select 1 from public.hr_training_grounds t where t.hunt_id = new.hunt_id) then
-    new.hours_limit := least(new.hours_limit, public.hr_hunt_limit('hours_max'));
+    new.hours_limit := null;
   end if;
   return new;
 end $fn$;
 revoke execute on function public.hr_training_close_hours() from public, anon, authenticated, service_role;
 drop trigger if exists hr_training_close_hours on public.hunt_sessions;
 create trigger hr_training_close_hours before update of ended_at on public.hunt_sessions
-  for each row when (old.ended_at is null and new.ended_at is not null and new.hours_limit > 24)
+  for each row when (old.ended_at is null and new.ended_at is not null and new.hours_limit is not null)
   execute function public.hr_training_close_hours();
 
 -- ── §1b A HERO IN A PARTY TRAINS TOO (THE SAME RULE AS A JOB) ────────────────
@@ -752,7 +753,18 @@ begin
         if (public.hr_hunt_enter_check(c_v, 0, (select hunt_id from public.hr_training_grounds order by hunt_id limit 1), '[]'::jsonb, public.hr_hunt_active_set(c_v, 0), null))->>'error'
            is distinct from 'party_hunt_mismatch' then
           raise exception 'job-then-train §5(f): a member outside the door reads %', public.hr_hunt_enter_check(c_v, 0, (select hunt_id from public.hr_training_grounds order by hunt_id limit 1), '[]'::jsonb, public.hr_hunt_active_set(c_v, 0), null); end if;
+        -- ...and once it stops, the party's Start takes it hunting with no hour limit from the yard's paid hours (safety review, 2026-12-23)
         perform public.hr_hunt_close(v_sid, 'left', now(), true);
+        update public.player_state set active_kind = 'idle', active_id = null where user_id = c_u and slot = 0;
+        v := public.hr_hunt_party_start(0, v_ground, gen_random_uuid());
+        raise notice 'job-then-train §5(f) party start: %', v;
+        if coalesce(v->>'ok', '') = 'true' then
+          if exists (select 1 from public.hunt_sessions h where h.instance_id = v_pid and h.ended_at is null and h.hours_limit is not null) then
+            raise exception 'job-then-train §5(f): after training the party hunts with hours_limit %',
+              (select array_agg(h.hours_limit) from public.hunt_sessions h where h.instance_id = v_pid and h.ended_at is null); end if;
+          update public.hunt_sessions set ended_at = now(), end_reason = 'left' where instance_id = v_pid and ended_at is null;
+        elsif (select hours_limit from public.hunt_sessions where id = v_sid) is not null then
+          raise exception 'job-then-train §5(f): the closed training session hands on hours_limit %', (select hours_limit from public.hunt_sessions where id = v_sid); end if;
         exit;
       end if;
 
@@ -766,7 +778,7 @@ begin
 
       -- leave the yard for the stopped job's round: the closed session hands on no hunt length past the catalogue's (§1a)
       perform public.hr_hunt_close(v_sid, 'left', now(), true);
-      if (select hours_limit from public.hunt_sessions where id = v_sid) is distinct from public.hr_hunt_limit('hours_max') then
+      if (select hours_limit from public.hunt_sessions where id = v_sid) is not null then
         raise exception 'job-then-train §5(d): the closed yard session keeps hours_limit %', (select hours_limit from public.hunt_sessions where id = v_sid); end if;
       update public.player_state set active_kind = 'idle', active_id = null where user_id = c_u and slot = 0;
     end loop;

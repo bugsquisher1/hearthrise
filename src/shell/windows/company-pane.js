@@ -32,7 +32,7 @@ import { setRisk, setDepthLimit } from '../../session/danger-intents.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { goldEstimateLevelOf } from '../../session/gold-estimate-sections.js';
 import { DEFAULT_RISK, DANGER_GROUNDS } from '../../data/danger.js';
-import { limitHtml, limitNow, limitStep, patchLimit } from './depth-limit.js';
+import { deeper, limitHtml, limitNow, limitStep, pastTop, patchLimit } from './depth-limit.js';
 import { asksFirst } from '../armed-ask.js';
 import { planAskOf } from '../go-ask.js';
 
@@ -86,9 +86,11 @@ export function patchStance(det, ctx, o) {
   const lv = goldEstimateLevelOf(ctx.character), under = !!lv && lv < DANGER_GROUNDS[o.hunt].entryLevel;
   for (const b of box.querySelectorAll('[data-risk]')) {
     const id = b.getAttribute('data-risk'), words = stanceWords(id, under), parts = words.split(' · '), lines = b.querySelectorAll('small');
-    /* the new interface's plates carry their own words (hunt-facts.js riskHtml) */
-    if (!lines.length) continue;
-    attr(b, 'aria-label', stanceName(id) + ': ' + words);
+    const hot = deeper(id) && pastTop(d, o);
+    /* the new interface's plates carry their own words (hunt-facts.js riskHtml); Bold's follows the Depth Limit */
+    if (!lines.length) { if (deeper(id)) text(b.querySelector('.is-warn'), t(hot ? 'depth.higher_risk' : 'depth.death_possible')); continue; }
+    if (hot) parts[0] = t('depth.higher_risk');
+    attr(b, 'aria-label', stanceName(id) + ': ' + parts.join(' · '));
     lines.forEach((e, i) => text(e, parts[i] || ''));
   }
   text(box.querySelector('.hw-stance-note'), o.follower ? t('hunts.stance_leader') : !d ? t('hunts.stance_reading')

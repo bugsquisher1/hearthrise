@@ -63,7 +63,8 @@ export const DEPTH = Object.freeze({
 
   /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
   limit: 'Limite de Profundidade',
-  limit_tip: 'A maior Profundidade que o grupo pode alcançar no Ousado. No Cauteloso e no Firme é sempre {of}.',
+  limit_tip: 'A maior Profundidade que o grupo pode alcançar no Ousado. Além da Profundidade {of}, os heróis morrem com mais frequência e, depois de uma morte, o resto da caçada é no Firme.',
+  higher_risk: 'Maior Risco de Morte',
   limit_less: 'Diminuir Limite de Profundidade',
   limit_more: 'Aumentar Limite de Profundidade',
   limit_now: 'Limite de Profundidade {n} nesta caçada',

@@ -5,6 +5,7 @@
 //   limitHtml()              the row, built once: Depth Limit with its two presses, Deepest Held, Last Death. Hidden but on Bold
 //   patchLimit(det, ctx, o)  { hunt, risk (the one lit), live (danger-sections.js playing here), follower, pending, saving } over the server's `danger` section
 //   limitNow(d, live)        "Depth Limit 22 this hunt", while the hunt under way froze another one, else ''
+//   pastTop(d, o)            whether the limit goes past the ground's last Depth: the Bold plate says Higher Death Risk (company-pane.js)
 //   limitStep(sc, d, by)     the Depth Limit a press asks for from the one standing (or the one being saved), or null at the end of the scale
 //
 // Deepest Held (a pull fought there with no fall back) is the lowest among this account's heroes going, Last Death the latest of theirs: both the server's records of the ground. The limit is the
@@ -27,7 +28,7 @@ export const limitHtml = () => '<div class="hw-limit" hidden><div class="hw-limi
   + '<p data-k="best" title="' + esc(t('depth.best_depth_tip')) + '"><span>' + esc(t('depth.best_depth')) + '</span><b></b></p><p data-k="death"><span>' + esc(t('depth.last_death')) + '</span><b></b></p></div>';
 
 /* the Risk that goes past the ground's top: the one with no fall back in a fight (src/core/hunt/danger.js deepestStep) */
-const deeper = (risk) => !!risk && RISKS[risk].breakOff === false;
+export const deeper = (risk) => !!risk && RISKS[risk].breakOff === false;
 
 export const limitNow = (d, live) => (d && live && deeper(live.risk) && live.limit !== d.limit ? t('depth.limit_now', { n: live.limit }) : '');
 
@@ -35,6 +36,9 @@ export const limitStep = (sc, d, by) => {
   const to = (sc.saving && sc.saving.limit ? sc.saving.limit : d.limit) + by;
   return to >= DEPTH_LIMIT.min && to <= DEPTH_LIMIT.max ? to : null;
 };
+
+/** The Bold plate's own word on death: a party let past the ground's last Depth meets it more often. The limit is the one the press asks for (as patchLimit). */
+export const pastTop = (d, o) => !!d && !o.follower && (o.saving && o.saving.limit ? o.saving.limit : d.limit) > DEPTHS;
 
 /* the time since, in its largest unit */
 const UNITS = [{ by: 10080, words: 'crew.ago_w', from: 20160 }, { by: 1440, words: 'crew.ago_d', from: 1440 }, { by: 60, words: 'crew.ago_h', from: 60 }, { by: 1, words: 'crew.ago_m', from: 0 }];

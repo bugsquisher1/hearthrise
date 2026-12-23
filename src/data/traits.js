@@ -246,8 +246,9 @@ export const TRAITS = Object.freeze({
     when: W('target_hp_pct', 'lt', 40), tip: '+{pct}% damage vs targets below 40% health' }),
   held_stair: T({ n: 59, name: 'Held Stair', slot: 'helmet', raises: 'offense', key: 'cover', source: 'mill_cellar', seat: 'ranger',
     when: W('ally_hp_pct', 'lt', 70, 'tank'), tip: '+{pct}% damage while your tank is below 70% health' }),
+  /* (2026-12-23: two under 80% read 4% of a tank's hits once every weapon type had its own heal or shield, one under 70% reads 16 to 21%) */
   den_watch: T({ n: 60, name: 'Den Watch', slot: 'body', raises: 'defense', key: 'pack_loose', source: 'meadowbrook_thicket', seat: 'tank',
-    when: W('allies_below', 'gte', 2, 'under_80'), tip: '−{pct}% damage taken while 2+ party members are below 80% health' }),
+    when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health' }),
   scatter_the_pack: T({ n: 61, name: 'Scatter the Pack', slot: 'helmet', raises: 'offense', move: 'spell', key: 'fresh', source: 'meadowbrook_thicket', seat: 'mage',
     when: W('target_hp_pct', 'gt', 60), tip: '+{pct}% spell damage vs targets above 60% health' }),
   briar_salve: T({ n: 62, name: 'Briar Salve', slot: 'pants', raises: 'heal', key: 'rescue', source: 'meadowbrook_thicket', seat: 'healer',

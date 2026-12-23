@@ -1503,6 +1503,11 @@
         "bytes": 4288590,
         "on": "2026-12-23",
         "why": "release 1 (claude/project-thread-djrvqr: the Bold Depth Limit from the setup, stats by rarity, weapon weaknesses, the imbuement ladder; it94d5's item conditions and three Signature texts) joined under the weapon types' own abilities"
+      },
+      {
+        "bytes": 4288731,
+        "on": "2026-12-23",
+        "why": "Den Watch waits for one hurt hero under 70%, with its measurement beside it"
       }
     ]
   }

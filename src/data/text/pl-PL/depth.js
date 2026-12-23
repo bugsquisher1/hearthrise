@@ -63,7 +63,8 @@ export const DEPTH = Object.freeze({
 
   /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
   limit: 'Limit Głębi',
-  limit_tip: 'Największa Głębia, do której drużyna może zejść, gdy Ryzyko jest Śmiałe. Przy Ostrożnym i Zwykłym to zawsze {of}.',
+  limit_tip: 'Największa Głębia, na którą drużyna może zejść przy Śmiałym Ryzyku. Na Głębiach większych niż {of} bohaterowie giną częściej, a po śmierci bohatera reszta polowania toczy się przy Zwykłym Ryzyku.',
+  higher_risk: 'Większe ryzyko śmierci',
   limit_less: 'Zmniejsz Limit Głębi',
   limit_more: 'Zwiększ Limit Głębi',
   limit_now: 'Limit Głębi {n} na tym polowaniu',

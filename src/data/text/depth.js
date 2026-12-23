@@ -73,7 +73,8 @@ export const DEPTH_TEXT = Object.freeze({
 
   /* THE DEPTH LIMIT AND THE PARTY'S RECORD (windows/depth-limit.js) */
   limit: 'Depth Limit',
-  limit_tip: 'The deepest Depth your party can reach on Bold. On Careful and Steady it is always {of}.',
+  limit_tip: 'The deepest Depth your party can reach on Bold. Past Depth {of}, heroes are more likely to die, and after a death the rest of the hunt is on Steady.',
+  higher_risk: 'Higher Death Risk',
   limit_less: 'Lower Depth Limit',
   limit_more: 'Raise Depth Limit',
   limit_now: 'Depth Limit {n} this hunt',

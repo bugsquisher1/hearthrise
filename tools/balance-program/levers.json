@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "9c3e9aef4da49be8",
+ "authored": "5c83317ab315e736",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -121,31 +121,10 @@
   "typed": 40748,
   "files": 380,
   "lever": 343,
-  "notLever": 599,
-  "unclaimed": 5
+  "notLever": 604,
+  "unclaimed": 0
  },
- "problems": [
-  {
-   "kind": "unclaimed",
-   "what": "src/core/chest-odds.js#SURE:17 holds 1 typed number(s) [1000000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/training-forecast.js#FORECAST_HOURS:26 holds 1 typed number(s) [2000] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/core/training-forecast.js#msToNextLevel:90 holds 1 typed number(s) [10] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/key-picks.js#keysOf:19 holds 1 typed number(s) [600] and no lever row or NOT_LEVERS reason claims it"
-  },
-  {
-   "kind": "unclaimed",
-   "what": "src/data/play-switches.js#share:22 holds 1 typed number(s) [10] and no lever row or NOT_LEVERS reason claims it"
-  }
- ],
+ "problems": [],
  "levers": [
   {
    "id": "blow.skill-term",
@@ -19238,6 +19217,26 @@
   {
    "at": "src/data/tower-shaft-art.js#*",
    "why": "the Tower window's shaft and Keepers (?ui=iron): picture sizes and seats, drawing only"
+  },
+  {
+   "at": "src/data/key-picks.js#keysOf",
+   "why": "the longest saved line of the player's own keys"
+  },
+  {
+   "at": "src/data/play-switches.js#share",
+   "why": "a sound volume slider's step, percent"
+  },
+  {
+   "at": "src/core/chest-odds.js#SURE",
+   "why": "one, in millionths: a certain chance"
+  },
+  {
+   "at": "src/core/training-forecast.js#FORECAST_HOURS",
+   "why": "how far ahead the Training window's forecast walks; the server settles the training"
+  },
+  {
+   "at": "src/core/training-forecast.js#msToNextLevel",
+   "why": "the same walk's cap, for one level"
   },
   {
    "at": "src/data/mastery.js#*",

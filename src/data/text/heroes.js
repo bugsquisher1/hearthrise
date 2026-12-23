@@ -32,6 +32,7 @@ export const HEROES_TEXT = Object.freeze({
   /* The phone's routes. */
   icons_head: 'Windows',
   character_list: 'Hero list',
+  hero_list: 'Hero List',
 
   /* A hero's card. */
   alerts_waiting_aria: 'Alerts waiting',

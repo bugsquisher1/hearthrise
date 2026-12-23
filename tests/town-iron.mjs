@@ -15,12 +15,14 @@
 //   TI-4  Havora: a flame and a round ask with Cancel and the press by name before gold leaves; a donation asks with the amount typed, Cancel sends nothing, the yes sends that amount ONCE,
 //         and an amount over the purse or the day's limit can't be sent
 //   TI-5  what the server doesn't send (who offered, who bought a round) is left out, never made up
+//   TI-7  the House's trophies: one framed for each creature a single hero has brought to Nemesis, on the wall and in its own room, never two heroes' kills added together; a trophy
+//         opens that creature's page in the Bestiary; with none, or with no answer from the server, there is no room for them
 //   TI-6  the switch off: the live windows as they were, and the new sheet, code and drawings never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
 // ci-run: node tests/town-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
+// mutant-anchors: src/styles/iron.css src/shell/windows/farm-iron.js src/shell/windows/house-iron.js src/shell/windows/town-iron/trophies.js src/shell/windows/havora-iron.js src/shell/windows/havora/index.js src/shell/windows/house.js src/styles/iron-town.css
 // ════════════════════════════════════════════════════════════════════════
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
@@ -189,6 +191,19 @@ async function houseRules(open, fails) {
     await m.page.evaluate((e) => { document.querySelector(e + '.ti-said').textContent = 'Unlocked: Garden, Hall Works, Training Dummy.'; }, w('house'));
     await m.page.waitForTimeout(100);
     const said = await seen();
+    /* where a creature's material drops reads whole on its line: the place, never cut off behind the names of who drops it */
+    const from = await m.page.evaluate((e) => [...document.querySelectorAll(e + '.ti-mat small > *')].map((x) => [x.textContent, x.scrollWidth <= x.clientWidth + 1]), w('house'));
+    if (!from.some(([x]) => /^Dropped at [A-Z]/.test(x)) || from.some(([, fits]) => !fits)) fails.push('TI-3 a material\'s source reads ' + JSON.stringify(from));
+    /* ...and who drops it reads whole in the tip, inside the tip's one plate (town review T41) */
+    await m.page.hover(w('house') + '.ti-mat[data-mat="wolf_pelt"] b');
+    await m.page.waitForTimeout(150);
+    const tip = await m.page.evaluate(() => { const h = document.querySelector('.hw-tip.is-on'), r = h && h.getBoundingClientRect(), rows = h ? [...h.querySelectorAll('.ik-row')] : [];
+      return h && { says: h.textContent, plates: [h, h.firstElementChild].filter((x) => getComputedStyle(x).borderImageSource !== 'none').length, out: rows.filter((x) => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect().right > r.right; }).length }; });
+    if (!tip || !/Briarcoat Wolf/.test(tip.says) || tip.out || tip.plates !== 1) fails.push('TI-3 the Wolf Pelt\'s tip: ' + JSON.stringify(tip));
+    await m.page.mouse.move(5, 5);
+    /* the longest source there is ("Only a harder hunt at … summons the …") keeps to one line too */
+    const tall = await m.page.evaluate((e) => { const x = document.querySelector(e + '.ti-mat small > *'), was = x.textContent, h0 = x.parentElement.clientHeight; x.textContent = was + ' ' + was + ' ' + was; const h = x.parentElement.clientHeight; x.textContent = was; return [h0, h]; }, w('house'));
+    if (tall[0] !== tall[1]) fails.push('TI-3 a long source makes its line ' + tall[1] + ' px tall, not ' + tall[0]);
     if (bare !== all || said !== all) fails.push('TI-3 the four materials in view read ' + JSON.stringify([bare, said]));
   }
   await m.ctx.close();
@@ -280,14 +295,50 @@ async function checks(overrides, shots, opts) {
     if (runs('TI-3')) await houseRules(open, fails);
     if (runs('TI-4', 'TI-5')) await havoraRules(open, fails, runs);
     if (runs('TI-6')) await switchOff(open, fails);
+    if (runs('TI-7')) await trophyRules(open, shot, fails);
   });
 }
 
+/* two heroes who fought the same Gray Wolves have 24,000 between them and neither has the 20,000; the Rat King, a boss, takes a tenth */
+const KILLED = { ok: true, kills: { 0: { gray_wolf: 12000, rat: 20000, slime: 19999 }, 1: { gray_wolf: 12000, rat_king: 2000 } }, found: {} };
+const WALL = (q) => { const c = document.querySelector(q + '.ti-canvas canvas'); return Array.from(c.getContext('2d').getImageData(139, 0, 30, c.height).data).join(); };
+async function trophyRules(open, shot, fails) {
+  const walls = await Promise.all([['held', KILLED], ['new', { ok: true, kills: { 0: { rat: 14 } }, found: {} }], ['unsaid', null]].map(async ([kind, log]) => {
+    const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: account }), door = w('house') + '.ti-door[data-id="trophies"]';
+    let wall = '';
+    if (log) s.answer = Object.assign({}, s.answer, { hr_hunt_log: () => log });
+    if (!up || !(await show(page, 'house'))) fails.push('TI-7 CONTROL: the House did not open (' + kind + ')');
+    else if (kind !== 'held') {
+      await page.waitForTimeout(900);
+      if (await page.isVisible(door)) fails.push('TI-7 a room for trophies with none held (' + kind + ')');
+      wall = await page.evaluate(WALL, w('house'));
+    } else if (!(await wait(page, (q) => { const d = document.querySelector(q); return !!d && !d.hidden && !!d.querySelector('canvas'); }, door, 9000))) fails.push('TI-7 two trophies held, and no room for them');
+    else {
+      await page.click(door);
+      await wait(page, (q) => document.querySelectorAll(q + '.ti-trophy canvas').length > 1, w('house'), 6000);
+      await page.waitForTimeout(400);
+      wall = await page.evaluate(WALL, w('house'));
+      const names = await page.$$eval(w('house') + '.ti-trophies > span', (all) => all.map((e) => e.getAttribute('data-id') + (e.querySelector('canvas') ? '' : ' undrawn') + (e.innerText.trim() ? '' : ' unnamed')));
+      await shot(page, 'town-iron-trophies');
+      if (names.join() !== 'rat_king,rat') fails.push('TI-7 the trophies read ' + names.join());
+      await page.click(w('house') + '.ti-trophies [data-id="rat_king"] .ti-trophy');
+      if (!(await wait(page, () => { const n = document.querySelector('[data-hs-win="wiki"] .bk-leaf'); return !!n && /Rat King/.test(n.textContent); }, null, 9000))) fails.push('TI-7 a trophy did not open its page in the Bestiary');
+    }
+    if (errors.length) fails.push('TI-7 console errors (' + kind + '): ' + errors.slice(0, 2).join(' | '));
+    await ctx.close();
+    return wall;
+  }));
+  if (walls[0] === walls[1]) fails.push('TI-7 the House wall is bare with two trophies held');
+  if (walls[1] !== walls[2]) fails.push('TI-7 CONTROL: two bare walls differ');
+}
 const MUTANTS = [
   ['TI-1 the Farm stops above the action bar', 'src/data/shell-windows.js', "id: 'farm', size: 'l', ironWidth: 1240,", "id: 'farm', size: 'm', ironWidth: 1100,"],
   ['TI-1 the counter\'s foot hangs under the window', 'src/styles/iron-town.css', '.ti-foot { flex: none;', '.ti-foot { flex: none; position: relative; top: 90px;'],
   ['TI-2 Tend forgets the crop picked', 'src/shell/windows/farm-iron.js', "sc.tendCrop = el.getAttribute('data-crop') || null;", 'sc.tendCrop = null;'],
   ['TI-3 a deed can be pressed a plank short', 'src/shell/windows/house-iron.js', "{ act: 'house-ask', primary: can, off: !can,", "{ act: 'house-ask', primary: can, off: false,"],
+  ['TI-3 a long source runs out of its tip', 'src/styles/iron.css', '> :last-child { min-width: 0; white-space: normal; text-align: right; }', '> :last-child { text-align: right; }'],
+  ['TI-3 a tip stands in two frames', 'src/styles/iron.css', '.hw-tip:has(> .ik-tip) { width: max-content; padding: 0; border: 0;', '.hw-tip:has(> .ik-tip) { width: max-content;'],
+  ['TI-3 the place a pelt drops at is cut off', 'src/shell/windows/house-iron.js', "ground ? t('estate.mat_drops', { place: ground }) : place", 'place'],
   ['TI-2 Buy Seeds opens every shelf', 'src/shell/windows/farm-iron.js', "{ tab: 'buy:seed' }", "{ tab: 'buy' }"],
   ['TI-3 an answer pushes the last material out', 'src/styles/iron-town.css', '.ti-said:not(:empty) + .ik-row { display: none; }', '.ti-said:not(:empty) + .ik-row { display: grid; }'],
   ['TI-3 where a material comes from takes three lines', 'src/styles/iron-town.css', 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n:root[data-ui="iron"] .ti-line.ti-skill', 'white-space: normal; }\n:root[data-ui="iron"] .ti-line.ti-skill'],
@@ -295,6 +346,9 @@ const MUTANTS = [
   ['TI-4 the question turns the same button into the yes', 'src/shell/windows/havora-iron.js', 'if (!off && askStands(sc, what + price))', 'if (false)'],
   ['TI-4 a donation over the day\'s limit can be pressed', 'src/shell/windows/havora-iron.js', "prop(go, 'disabled', ws.pending || !n || poor || over || small);", "prop(go, 'disabled', ws.pending || !n || poor || small);"],
   ['TI-5 a list of rounds nobody sent', 'src/shell/windows/havora-iron.js', "+ (s && s.rounds ? IK.sec(t('estate.recent_rounds'))", "+ (s && !s.rounds ? IK.sec(t('estate.recent_rounds')) : s && s.rounds ? IK.sec(t('estate.recent_rounds'))"],
+  ['TI-7 two heroes\' kills are added together', 'src/shell/windows/town-iron/trophies.js', 'if (n > (best.get(id) || 0)) best.set(id, n);', 'best.set(id, n + (best.get(id) || 0));'],
+  ['TI-7 every creature killed is a trophy', 'src/shell/windows/town-iron/trophies.js', 'masteryRank(id, n) >= MASTERY.length', 'masteryRank(id, n) >= 0'],
+  ['TI-7 nothing hangs on the wall', 'src/shell/windows/town-iron/house-scene.js', 'if (o.trophy) hangTrophy(r, x, g, o.trophy);', ''],
   ['TI-6 the new Havora is drawn for everyone', 'src/shell/windows/havora/index.js', 'if (ctx && uiIron(ctx.doc)) return', 'if (true) return'],
 ];
 

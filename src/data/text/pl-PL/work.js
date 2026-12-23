@@ -144,7 +144,7 @@ export const WORK = {
   of_cost: 'Koszt',
   of_supply: 'Zapas na polowania',
   of_none: 'Brak',
-  ir_left: 'Pozostały Czas',
+  ir_left: 'Pozostały czas',
   ir_stored: 'W Magazynie',
   of_supply_real: 'Zużycie drużyny (7 dni): {n} {item} na godzinę polowania',
   of_supply_est: 'Szacowane zużycie (1 bohater): {n} {item} na godzinę polowania',

@@ -172,7 +172,9 @@ export const PICTURES = Object.freeze({
   [TOWN + 'beasts.js']: 'the farm\'s animals', [TOWN + 'chest-front.js']: 'a storage chest\'s front', [TOWN + 'field.js']: 'the farm\'s plots',
   [TOWN + 'estate-brush.js']: 'the great houses\' brushes', [TOWN + 'estate-grounds.js']: 'their grounds', [TOWN + 'estate.js']: 'the Manor, the Keep and the Castle',
   [TOWN + 'house-scene.js']: 'the House scene', [TOWN + 'home-house.js']: 'the smaller houses', [TOWN + 'home-cellar.js']: 'the cellar', [TOWN + 'home-land.js']: 'the land round them',
-  [TOWN + 'havora-scene.js']: 'Havora\'s square', [TOWN + 'tavern-scene.js']: 'the tavern', [TOWN + 'work-art.js']: 'the Weighhouse as it is built',
+  [TOWN + 'havora-scene.js']: 'Havora\'s square', [TOWN + 'tavern-scene.js']: 'the tavern', [TOWN + 'work-art.js']: 'the Weighhouse as it is built', [TOWN + 'trophy-art.js']: 'the House\'s framed trophies',
+  /* the owner's leftover screens (2026-12-22, art/ui-concepts/2026-12-22/leftovers) */
+  [TOWN + 'camp.js']: 'the road between the two sides', [TOWN + 'firebox.js']: 'the Great Hearth\'s fire, close', [TOWN + 'fitting-room.js']: 'the Wardrobe\'s fitting room',
 });
 /** Does a picture's source write markup, or put a colour on an element? Then it is interface, and its colours count. Pure. */
 export function paintsInterface(text) {

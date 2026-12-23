@@ -178,7 +178,7 @@ export function patchItem(root, st, ctx) {
   seatItem(root, pane, sub.key);
 }
 
-const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : shownLevel(itemOf(sub.piece || sub.id).il); };
+const itemLevel = (sub, st) => { const tp = sub.slot ? (temperStepsOf(st.cs) || {})[sub.slot] : null; return shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : itemOf(sub.piece || sub.id).il); };
 /* the worn piece it is read against, marked on the doll */
 function versus(root, slot) { for (const s of root.querySelectorAll('.hw-doll > .hw-slot')) cls(s, 'is-versus', s.getAttribute('data-slot') === slot); }
 

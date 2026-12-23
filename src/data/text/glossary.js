@@ -44,13 +44,13 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_vows: 'Vows',
   tip_vows: 'A large bonus under specific conditions, with a small permanent cost. The first Vow opens at Level {level}.',
   word_temper: 'Temper',
-  tip_temper: 'The smith adds ranks to a gear slot, and each rank is +1 item Level. Swap the piece and the ranks stay on the slot.',
+  tip_temper: 'Adds ranks to an equipment slot, and each rank is +2 Item Levels. The ranks stay on the slot, but a higher-tier item turns them off until they are restored for a fee.',
 
   /* the hall and the town */
   word_inner_flame: 'Luck',
   tip_inner_flame: 'The account\'s bonus to rare drops. Burning Remains at the Great Hearth raises it, and hunting slowly uses it up.',
   word_imbuement: 'Imbuement',
-  tip_imbuement: 'A bonus added to worn gear that lasts a set number of hunting hours. Made in Jobs under Artificing and applied from the bag in town.',
+  tip_imbuement: 'A bonus added to worn gear that lasts a set number of hunting hours. Made in Work under Artificing and applied from the bag in town.',
   word_monster_kind: 'Monster kinds',
   tip_monster_kind: 'Brutes hit the front row hard and Swarms come in packs. Shooters and Casters hit the back row, Stalkers go for the weakest hero, and Warders heal the other monsters.',
   word_carry_over: 'Carry over',

@@ -197,7 +197,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const leave = el.querySelector('.is-leave');
   const sure = leave.hasAttribute('data-sure') && !train;
   const own = train ? null : leaveOwnWord(ownPartyOut(ctx.account, ctx.character).length);
-  /* ?ui=iron: a "?" (.ht-leave-q) lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
+  /* ?ui=iron: a "?" lights after the words, so who leaves stays said and the plate keeps its width under the pointer (iron-hud.css) */
   const ask = leave.querySelector('.ht-leave-sure'), swap = sure && !!ask;
   prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train || swap || !!own);
   text(leave.querySelector('.ht-leave-own'), own || '');

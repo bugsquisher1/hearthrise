@@ -143,7 +143,9 @@
 :root[data-ui="iron"] .sp-face { display: grid; place-items: center; box-sizing: border-box; padding: calc(2 * var(--m-ap)); background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; }
 :root[data-ui="iron"] .sp-face > canvas { display: block; }
 :root[data-ui="iron"] .sp-pu { display: grid; grid-template-columns: auto 58px minmax(0, 1fr) auto; gap: calc(3 * var(--m-ap)); align-items: center; padding: 1px 0; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-ink); }
-:root[data-ui="iron"] .sp-pu > b:nth-child(2) { overflow: hidden; text-overflow: ellipsis; }
+:root[data-ui="iron"] .sp-pu > b:nth-child(2) { overflow-wrap: anywhere; }
+:root[data-ui="iron"] .sp-pu.is-long { grid-template-columns: auto 84px minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .sp-pu.is-long > b:nth-child(2) { font-size: var(--t-micro); }   /* a twenty-letter name stands whole, on two lines */
 :root[data-ui="iron"] .sp-its { display: flex; align-items: center; min-width: 0; }
 /* the count of a hero's upgrades past the row's five (counter.js upgradesHtml) */
 :root[data-ui="iron"] .sp-more { flex: none; margin-left: calc(2 * var(--m-ap)); font: 700 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-count); cursor: help; }

@@ -38,7 +38,7 @@ export const ALERTS = {
   'Open Trade': 'Otwórz Wymianę',
   'New spells': 'Nowe zaklęcia',
   'Add to bar': 'Dodaj do paska',
-  'Talent points': 'Punkty Talentów',
+  'Talent points': 'Punkty talentów',
   'Job done': 'Praca ukończona',
   'Crops ready': 'Uprawy gotowe',
   'Open Farm': 'Otwórz Farmę',

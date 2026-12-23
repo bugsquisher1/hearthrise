@@ -13,7 +13,7 @@ import { RISKS } from '../../../data/danger.js';
 import { NEAR_FALL_PM } from '../../../core/hunt/talent-rows.js';
 import { borrowBand } from '../../../core/talents.js';
 import { IK } from '../../../render/iron-kit.js';
-import { MINUS, whole } from '../../../render/format.js';
+import { MINUS, whole, secondsWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import { t } from '../../../render/player-text.js';
@@ -182,7 +182,7 @@ function bonusesHtml(ctx, v, book) {
     if (sums.length) {
       const { row: r, outPm: out } = addedUp(m, sums.map((n) => [n, optOf(n)]), v.level);
       if (Math.round(out)) html += IK.row(t(Number.isInteger(a.shieldPm) ? 'roads.shield' : Number.isInteger(a.hitPm) ? 'roads.damage' : 'roads.healing'), signed(out, pct(Math.abs(out))));
-      if (r.cdMs !== a.cdMs) html += IK.row(t('roads.cooldown'), signed(r.cdMs - a.cdMs, dec(Math.round(Math.abs(r.cdMs - a.cdMs) / 100) / 10) + 's'));
+      if (r.cdMs !== a.cdMs) html += IK.row(t('roads.cooldown'), signed(r.cdMs - a.cdMs, secondsWords(Math.round(Math.abs(r.cdMs - a.cdMs) / 100) / 10)));
       if (r.mana !== a.mana) html += IK.row(t('roads.mana_cost'), signed(r.mana - a.mana, whole(Math.abs(r.mana - a.mana))));
     }
     html += mine.filter((n) => !plain(n) && does(n).length).map(named).join('') + gap();

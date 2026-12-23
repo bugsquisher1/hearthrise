@@ -40,7 +40,8 @@
 :root[data-ui="iron"] .wk-sign { display: block; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); margin-top: var(--m-ap); background: center / 100% 100% no-repeat; filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--k-void) 60%, transparent)); }
 :root[data-ui="iron"] .wk-lv { position: absolute; right: calc(50% - 11 * var(--m-ap)); top: calc(14 * var(--m-ap)); padding: 0 2px; font: 700 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value);
   text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
-:root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .06em; color: var(--k-label); }
+:root[data-ui="iron"] .wk-tn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: calc(1.5 * var(--m-ap)); font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .02em; color: var(--k-label); }
+:root[data-ui="iron"]:not(:lang(en)) .wk-tn { letter-spacing: 0; }
 :root[data-ui="iron"] .wk-tool:hover .wk-tn { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .wk-tool[aria-selected="true"] .wk-tn { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .wk-tool[aria-selected="true"]::after { content: ''; position: absolute; left: 50%; bottom: 0; width: calc(18 * var(--m-ap)); height: calc(1.5 * var(--m-ap)); margin-left: calc(-9 * var(--m-ap));
@@ -49,7 +50,7 @@
 :root[data-ui="iron"] .wk-tool:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 
 /* ── THE MAIN: the trade's jobs, its Level and its workstation at the left; the board at the right ── */
-:root[data-ui="iron"] .wk-main { position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); column-gap: 18px; min-height: 0; margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-main { position: relative; display: grid; grid-template-columns: 270px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); column-gap: 18px; min-height: 0; margin-top: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
 :root[data-ui="iron"] .wk-left > .ik-sec { flex: none; margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-left > :is(.wk-prog-h, .wk-bench-h) { margin-top: calc(4 * var(--m-ap)); }
@@ -65,6 +66,7 @@
 :root[data-ui="iron"] .wk-job-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
 :root[data-ui="iron"] .wk-job-line:empty { display: none; }
 :root[data-ui="iron"] .wk-job.is-shut { opacity: .62; }
+:root[data-ui="iron"]:not(:lang(en)) .wk-job-name { white-space: normal; line-height: 1.1; }
 :root[data-ui="iron"] .wk-job.is-shut .wk-job-name { color: var(--k-label); }
 :root[data-ui="iron"] .wk-job.is-working .wk-job-line { color: var(--k-ember-3); }
 :root[data-ui="iron"] .wk-job:hover { background: color-mix(in srgb, var(--k-groove) 35%, transparent); }
@@ -99,6 +101,7 @@
 
 /* ── THE BOARD ── */
 :root[data-ui="iron"] .wk-board { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden auto; padding-right: 2px; }
+:root[data-ui="iron"] .wk-board > * { flex-shrink: 0; }   /* the board scrolls; its parts keep their height, so the sticky Start stays at the board's foot */
 :root[data-ui="iron"] .wk-board > .ik-sec { flex: none; margin-bottom: calc(2 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-name { font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .04em; color: var(--k-title); }
 :root[data-ui="iron"] .wk-empty { padding: calc(8 * var(--m-ap)) 0; text-align: center; color: var(--k-label); }
@@ -133,7 +136,8 @@
 :root[data-ui="iron"] .wk-onboard { position: relative; z-index: 1; flex-basis: 100%; margin-top: calc(3 * var(--m-ap)); }
 
 /* the order */
-:root[data-ui="iron"] .wk-order { display: flex; flex-direction: column; gap: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-order:not([hidden]) { display: contents; }   /* its parts sit in the board's own scroll, so the sticky Start holds to the board's foot even when the order starts below it (AW-J9: a 507 px window in a hunt) */
+:root[data-ui="iron"] .wk-order > * + * { margin-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .wk-amt { display: flex; align-items: center; gap: calc(2.5 * var(--m-ap)); flex-wrap: nowrap; }
 :root[data-ui="iron"] .wk-amt-l { margin-right: calc(2 * var(--m-ap)); font: 700 var(--t-small)/1.5 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
 :root[data-ui="iron"] .wk-presets { display: flex; gap: calc(2.5 * var(--m-ap)); }
@@ -185,8 +189,11 @@
 :root[data-ui="iron"] :is(.wk-dayw, .wk-resets) > b { margin-left: .2em; color: var(--k-value); }
 :root[data-ui="iron"] .wk-gap { flex: 1; }
 :root[data-ui="iron"] .wk .wk-foot > button { flex: none; margin: 0; }
-:root[data-ui="iron"] .wk-blocks { padding-top: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .wk-blocks { grid-row: 3; grid-column: 1; align-self: end; position: relative; z-index: 2; max-height: 100%; overflow: hidden auto; padding: calc(3 * var(--m-ap)) calc(4 * var(--m-ap));
+  background: var(--k-body); box-shadow: 0 -1px 0 var(--k-groove), 0 -6px 12px color-mix(in srgb, var(--k-void) 70%, transparent); }   /* over the board's foot, just above Buy Job Time, so its question and buttons stay in the window (town review T43) */
 :root[data-ui="iron"] .wk-blocks .hw-work-blocks { position: relative; }
+:root[data-ui="iron"] .wk-blocks .hw-confirm.is-on { position: static; }   /* the question takes the pane's place rather than lying over its first line */
+:root[data-ui="iron"] .wk-blocks .hw-work-blocks:has(> .hw-confirm.is-on) > :not(.hw-confirm) { display: none; }
 :root[data-ui="iron"] .wk-said { min-height: calc(9 * var(--m-ap)); margin: 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-xp-0); }
 :root[data-ui="iron"] .wk-said:empty { display: none; }
 
@@ -246,12 +253,7 @@
   :root[data-ui="iron"] .wk-conv .wk-sock { width: calc(26 * var(--m-ap)); height: calc(26 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-conv .wk-sock .hh-icon { width: calc(20 * var(--m-ap)); height: calc(20 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-station { width: calc(56 * var(--m-ap)); height: calc(35 * var(--m-ap)); }
-  /* a sticky row stays inside its parent: in a hunt the picture alone fills the board and the order starts under the fold, Start with it. Its rows are
-     the board's own here, so Start keeps the board's foot whatever stands over it */
-  :root[data-ui="iron"] .wk-order:not([hidden]) { display: contents; }
-  :root[data-ui="iron"] .wk-order > * { flex: none; }
   :root[data-ui="iron"] .wk-order > * + * { margin-top: calc(2 * var(--m-ap)); }
-  :root[data-ui="iron"] .wk-order > .wk-do { margin-top: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .wk .wk-num { width: 52px; }
   :root[data-ui="iron"] .wk-tiers { gap: calc(1.5 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-tiers-note { display: none; }

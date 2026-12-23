@@ -68,7 +68,7 @@ renderWork.patch = function patchWork(body, ctx) {
     if (ctx.wm && typeof ctx.wm.takeTab === 'function') ctx.wm.takeTab('skills-trade');
     if (!IRON.body) { text(root, IRON.words()); IRON.load(() => ctx.refresh('skills-trade')); return; }
     IRON.body.patchIron(root, ctx, IRON.body.readOf(cs, sc));
-    patchWorkBlocksPane(root, ctx, sc);
+    patchWorkBlocksPane(root, IRON.body.pickedCtx(ctx, sc), sc);
     patchHallmark(root, ctx, sc, cs);
     return;
   }
@@ -121,7 +121,7 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
   const sc = scratchOf(cs);
   const repaint = () => renderWork.patch(body, ctx);
   if (uiIron(ctx.doc)) {
-    if (action.indexOf('wblock-') === 0 || action === 'time-rule') return ev.type === 'click' && actTimeRule(ctx, action, el, sc, repaint);
+    if (action.indexOf('wblock-') === 0 || action === 'time-rule') return ev.type === 'click' && !!IRON.body && actTimeRule(IRON.body.pickedCtx(ctx, sc), action, el, sc, repaint);
     const pane = action.indexOf('hallmark-') === 0 && ev.type === 'click' ? HALLMARK.shown(body.querySelector('.hw-hallmark')) : null;
     if (pane) return pane.actHallmarkPane(ctx, action, el, sc, repaint);
     return !!IRON.body && IRON.body.actIron(ctx, body, sc, action, ev, el, repaint);

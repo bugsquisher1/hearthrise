@@ -59,7 +59,8 @@ const RUNGS = Object.freeze(['common', 'uncommon', 'rare', 'epic', 'legendary', 
 const rungOf = (id) => (RANK[standingOf(id)] ? RUNGS.length + RANK[standingOf(id)] : RUNGS.indexOf((ITEMS[id] && ITEMS[id].rarity) || 'common'));
 
 /**
- * What is drawn: { counts: { tab: n }, rares, stacks }, the Rares before the stacks. `at`: standsOn's answer; `o`: { cat, sort, query, bids, seen }. Pure.
+ * What is drawn: { counts: { tab: n }, rares, stacks }, the Rares before the stacks. `at`: standsOn's answer; `o`: { cat, sort, query, seen }. Pure.
+ * By value is by the item's own worth: the Shop's prices name only what the bag holds, so a stored stack has none (town review T21: Value read as Name).
  */
 export function shownIn(store, bank, stored, at, o) {
   const one = at.mode === 'chest' ? at.chest.id : null;
@@ -67,11 +68,11 @@ export function shownIn(store, bank, stored, at, o) {
   const q = String(o.query || '').trim().toLowerCase();
   const says = (p) => (standingWord(p) + ' ' + nameWithTraits(p) + ' ' + itemName(p.base)).toLowerCase();
   const pieces = (one ? stored.filter((p) => (p.chest || STARTER) === one) : stored).filter((p) => !q || says(p).includes(q));
-  const found = view(mine, { cat: 'all', sort: o.sort === 'rarity' ? 'value' : o.sort, query: o.query, bids: o.bids, seen: o.seen });
+  const found = view(mine, { cat: 'all', sort: o.sort === 'rarity' ? 'value' : o.sort, query: o.query, bids: new Map(mine.map((r) => [r.id, (ITEMS[r.id] && ITEMS[r.id].v) || 0])), seen: o.seen });
   if (o.sort === 'rarity') found.sort((a, b) => rungOf(b.id) - rungOf(a.id));
   const counts = { all: found.length + pieces.length, rares: pieces.length };
   for (const [id] of IRON_CATS.slice(1)) counts[id] = found.filter((r) => inGroup(r.id, id)).length + (id === 'gear' ? pieces.length : 0);
-  const rares = o.sort === 'rarity' ? pieces.slice().sort((a, b) => (RANK[standingOf(b)] || 0) - (RANK[standingOf(a)] || 0)) : pieces;
+  const rares = o.sort === 'rarity' ? pieces.slice().sort((a, b) => (RANK[standingOf(b)] || 0) - (RANK[standingOf(a)] || 0)) : o.sort === 'value' ? pieces.slice().sort((a, b) => (b.sell || 0) - (a.sell || 0)) : pieces;
   return { counts, rares: o.cat === 'all' || o.cat === 'rares' || o.cat === 'gear' ? rares : [], stacks: o.cat === 'rares' ? [] : found.filter((r) => inGroup(r.id, o.cat)) };
 }
 

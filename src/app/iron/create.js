@@ -16,7 +16,7 @@ import { START_GOLD } from '../../data/how-to-play.js';
 import { BASE_REGIONS, DYE_COUNT, OUTFIT_ROWS, lookColors, startColors, swatchColors } from '../../data/outfits.js';
 import { RECRUITS } from '../../data/recruits.js';
 import { escapeHtml as esc, roveStep } from '../../utils/dom.js';
-import { whole, gold } from '../../render/format.js';
+import { whole, gold, secondsWords } from '../../render/format.js';
 import { IK } from '../../render/iron-kit.js';
 import { nameProblem } from '../../render/hero-name.js';
 import { sourceName } from '../../render/source-names.js';
@@ -55,7 +55,7 @@ const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
 const itemTip = (id, q) => IK.tip({ icon: itemIcon(id), name: itemName(id) }, q ? IK.row(t('entry.quantity'), whole(q)) : '', ITEMS[id] && ITEMS[id].reqLv ? IK.row(t('entry.required_level'), whole(ITEMS[id].reqLv)) : '');
 function abilityTip(a) {
   return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('entry.ability_' + a.id, { pct: a.bonusPct || Math.round((a.healHpPm || 0) / 10), sec: (a.durMs || 0) / 1000 })) + '</p>'
-    + IK.row(t('entry.mana'), a.mana ? whole(a.mana) : t('early.rc_none')) + (a.rune ? IK.row(t('entry.rune'), itemName(a.rune)) : '') + IK.row(t('entry.cooldown'), a.cdMs / 1000 + 's'));
+    + IK.row(t('entry.mana'), a.mana ? whole(a.mana) : t('early.rc_none')) + (a.rune ? IK.row(t('entry.rune'), itemName(a.rune)) : '') + IK.row(t('entry.cooldown'), secondsWords(a.cdMs / 1000)));
 }
 
 export function createScreen(win, stage, o) {

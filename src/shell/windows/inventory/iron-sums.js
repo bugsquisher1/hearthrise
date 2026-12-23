@@ -35,7 +35,7 @@ export const wornSum = (eq, key) => Object.values(eq || {}).reduce((s, id) => s 
 export function wornItemLevel(eq, pieces = {}, temper = {}) {
   const all = Object.entries(eq || {}).filter(([slot, id]) => slot !== 'ammo' && ITEMS[id]).map(([slot, id]) => {
     const p = pieces[slot], tp = temper[slot];
-    return (tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : p && Number.isInteger(p.il) ? p.il : shownLevel(itemLevelOf(ITEMS[id]))) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+    return shownLevel(tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : p && Number.isInteger(p.il) ? p.il : itemLevelOf(ITEMS[id])) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
   });
   return all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : null;
 }

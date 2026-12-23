@@ -19,6 +19,7 @@ export const HEROES = {
   slot_name: 'Bohater {n}',
   icons_head: 'Okna',
   character_list: 'Lista bohaterów',
+  hero_list: 'Lista bohaterów',
   alerts_waiting_aria: 'Czekają powiadomienia',
   gauge_health: 'Zdrowie',
   hp_unknown: 'HP –',

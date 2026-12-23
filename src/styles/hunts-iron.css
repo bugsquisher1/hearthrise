@@ -234,6 +234,8 @@
 :root[data-ui="iron"] .is-iron .hf-more:is(:hover, :focus-visible) > i { filter: brightness(1.4); }
 /* a Risk's own answer (company-pane.js sayFoot) stands on the head's line: the plates stay under the pointer */
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg[data-of="risk"] { position: absolute; right: 0; top: calc(4 * var(--m-ap)); padding: 0 0 0 calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); background: var(--k-body); }
+/* "Press again to go.": the press says it by its new words (Enter Anyway, Return to Town?), so the line is for a screen reader alone */
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hh-intent-msg[data-of="ask"] { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 :root[data-ui="iron"] .is-iron .hf-risks { display: grid; grid-template-columns: repeat(3, auto); gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hf-risk-go { display: block; min-width: 0; min-height: 0; margin: 0; padding: 0; position: relative; text-align: center; white-space: nowrap; text-transform: none; letter-spacing: 0; }
 :root[data-ui="iron"] .is-iron .hf-risk-go b { display: block; font: 700 var(--t-small)/1.25 var(--f-label); letter-spacing: .04em; }
@@ -481,3 +483,9 @@
   :root[data-ui="iron"] .is-iron .hi-seat-lv { align-self: end; }
   :root[data-ui="iron"] .is-iron .hi-seat-st { display: grid; align-self: start; gap: 0; }
 }
+
+/* OVER A FIGHT WITH BOTH ROWS OF THE ACTION BAR OPEN (hunt-iron-page.js is-low; review 2026-12-23 H22): the map and Hunting Depth keep the room. The pictures,
+   the map's key, the warning's sentence and the heroes' faces come back with it: the head, the figures and each hero's Level stay. */
+:root[data-ui="iron"] .is-iron.is-low :is(.hd-intro, .hd-scene, .hmap-legend, .hf-threat > p, .hi-face, .hi-seat-st, .hi-fit) { display: none; }
+:root[data-ui="iron"] .is-iron.is-low .hi-seat { grid-template: "name lv" / minmax(0, 1fr) auto; }
+:root[data-ui="iron"] .is-iron.is-low .hi-seat-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -29,34 +29,85 @@ import { nextMigrationName, registerNew, seqOfName } from './lib/apply-order.mjs
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIG = join(ROOT, 'supabase', 'migrations'), NOTES = join(ROOT, 'supabase', 'migration-notes');
 
-/* each waiting ground's cache, name and line, in the three languages (read by tests/read-receipts.mjs's readers with the ground) */
+/* each waiting ground's cache, name and line, and its creatures' Slayer titles, in the three languages (read by tests/read-receipts.mjs's readers
+   with the ground). They wait here because tests/lang-pack.mjs refuses a translation nothing asks for, and a closed ground asks for none */
 export const OPENINGS = Object.freeze({
   quickthorn_maze: { en: ['Visitor\'s Picnic Basket', 'Packed for one afternoon in the maze. Nobody ever opened it'],
     'pt-BR': ['Cesta de Piquenique do Visitante', 'Preparada para uma tarde no labirinto. Ninguém chegou a abrir'],
-    'pl-PL': ['Kosz Piknikowy Zwiedzającego', 'Spakowany na jedno popołudnie w labiryncie. Nikt go nie otworzył'] },
+    'pl-PL': ['Kosz Piknikowy Zwiedzającego', 'Spakowany na jedno popołudnie w labiryncie. Nikt go nie otworzył'],
+    titles: [
+      ['the Lost Visitor Slayer', 'Matador de Visitantes Perdidos', 'Pogromca Zagubionych Gości'],
+      ['the Quickthorn Slayer', 'Matador de Espinheiros Vivos', 'Pogromca Żywych Głogów'],
+      ['the Rosehip Slayer', 'Matador de Rosas-mosquetas', 'Pogromca Dzikich Róż'],
+      ['the Topiary Bull Slayer', 'Matador de Touros de Buxo', 'Pogromca Byków z Bukszpanu'],
+      ['the Slayer of Sir Yew', 'Matador de Sir Teixo', 'Pogromca Sir Cisa'],
+    ] },
   greenfire_smelter: { en: ['Smelter\'s Firebox', 'The coals on top are still green. Whatever is under them hasn\'t melted'],
     'pt-BR': ['Caixa de Brasas do Fundidor', 'As brasas de cima ainda estão verdes. O que está embaixo não derreteu'],
-    'pl-PL': ['Popielnik Hutnika', 'Węgle na wierzchu wciąż są zielone. To, co leży pod nimi, się nie stopiło'] },
+    'pl-PL': ['Popielnik Hutnika', 'Węgle na wierzchu wciąż są zielone. To, co leży pod nimi, się nie stopiło'],
+    titles: [
+      ['the Goblin Coaler Slayer', 'Matador de Goblins Carvoeiros', 'Pogromca Goblinów Węglarzy'],
+      ['the Slagling Slayer', 'Matador de Crias da Escória', 'Pogromca Żużlaków'],
+      ['the Crucible Slayer', 'Matador de Cadinhos', 'Pogromca Tygli'],
+      ['the Turncoat Smelter Slayer', 'Matador de Fundidores Vira-casacas', 'Pogromca Hutników Renegatów'],
+      ['the Slayer of the Old Furnace', 'Matador da Velha Fornalha', 'Pogromca Starego Pieca'],
+    ] },
   hobbs_fell: { en: ['Hobb\'s Pay Chest', 'Hobb pays his cutters out of it. He hasn\'t paid them in a while'],
     'pt-BR': ['Baú de Pagamento do Hobb', 'É daqui que o Hobb paga os lenhadores. Faz tempo que ninguém recebe'],
-    'pl-PL': ['Skrzynia Hobba na Wypłaty', 'Z niej Hobb płaci drwalom. Dawno nikt nie dostał wypłaty'] },
+    'pl-PL': ['Skrzynia Hobba na Wypłaty', 'Z niej Hobb płaci drwalom. Dawno nikt nie dostał wypłaty'],
+    titles: [
+      ['the Ogre Bucker Slayer', 'Matador de Ogros Lenhadores', 'Pogromca Ogrów Drwali'],
+      ['the Camp Boar Slayer', 'Matador de Javalis do Acampamento', 'Pogromca Dzików z Obozu'],
+      ['the Ogre Hurler Slayer', 'Matador de Ogros Arremessadores', 'Pogromca Ogrów Miotaczy'],
+      ['the Pitch Pine Slayer', 'Matador de Pinheiros de Piche', 'Pogromca Smolnych Sosen'],
+      ['the Slayer of Hobb', 'Matador de Hobb', 'Pogromca Hobba'],
+    ] },
   the_saltings: { en: ['Barrel of Packing Salt', 'Somebody packed their valuables in salt, the way people pack fish'],
     'pt-BR': ['Barril de Sal Grosso', 'Alguém guardou no sal tudo o que tinha de valor, como se faz com peixe'],
-    'pl-PL': ['Beczka Soli', 'Ktoś zasypał solą swoje kosztowności, tak jak soli się ryby'] },
+    'pl-PL': ['Beczka Soli', 'Ktoś zasypał solą swoje kosztowności, tak jak soli się ryby'],
+    titles: [
+      ['the Brine Spirit Slayer', 'Matador de Espíritos da Salmoura', 'Pogromca Duchów Solanki'],
+      ['the Pan Gull Slayer', 'Matador de Gaivotas da Salina', 'Pogromca Mew z Warzelni'],
+      ['the Pan Fire Slayer', 'Matador de Fogos da Salina', 'Pogromca Ogni z Panwi'],
+      ['the Salt Boiler Slayer', 'Matador de Salineiros', 'Pogromca Warzelników Soli'],
+      ['the Slayer of Ancel', 'Matador de Ancel', 'Pogromca Ancela'],
+    ] },
   ox_road: { en: ['Teamster\'s Lockbox', 'The driver still has the key in his hand'],
     'pt-BR': ['Cofre do Carreteiro', 'O carreteiro ainda está com a chave na mão'],
-    'pl-PL': ['Kasetka Woźnicy', 'Woźnica wciąż ściska w dłoni klucz'] },
+    'pl-PL': ['Kasetka Woźnicy', 'Woźnica wciąż ściska w dłoni klucz'],
+    titles: [
+      ['the Dead Teamster Slayer', 'Matador de Carroceiros Mortos', 'Pogromca Martwych Furmanów'],
+      ['the Coal Runner Slayer', 'Matador de Mensageiros da Brasa', 'Pogromca Gońców z Węglem'],
+      ['the Yoke Ox Slayer', 'Matador de Bois de Canga', 'Pogromca Wołów Pociągowych'],
+      ['the Drover Slayer', 'Matador de Boiadeiros', 'Pogromca Poganiaczy'],
+      ['the Wagonmaster Slayer', 'Matador do Mestre das Carroças', 'Pogromca Mistrza Taboru'],
+    ] },
   carters_rest: { en: ['Innkeeper\'s Mead Barrel', 'The trolls drank the mead and left everything else'],
     'pt-BR': ['Barril de Hidromel do Estalajadeiro', 'Os trolls beberam o hidromel e deixaram todo o resto'],
-    'pl-PL': ['Beczka Miodu Karczmarza', 'Trolle wypiły miód, a całą resztę zostawiły'] },
+    'pl-PL': ['Beczka Miodu Karczmarza', 'Trolle wypiły miód, a całą resztę zostawiły'],
+    titles: [
+      ['the Troll Picker Slayer', 'Matador de Trolls Catadores', 'Pogromca Trolli Zbieraczy'],
+      ['the Slate Thrower Slayer', 'Matador de Atiradores de Ardósia', 'Pogromca Miotaczy Łupków'],
+      ['the Troll Brewer Slayer', 'Matador de Trolls Cervejeiros', 'Pogromca Trolli Piwowarów'],
+      ['the Stable Troll Slayer', 'Matador de Trolls do Estábulo', 'Pogromca Trolli Stajennych'],
+      ['the Landlord Slayer', 'Matador do Estalajadeiro', 'Pogromca Karczmarza'],
+    ] },
   wyvern_roost: { en: ['Courier\'s Mailbag', 'A wyvern carried it up here, and the courier with it'],
     'pt-BR': ['Malote do Mensageiro', 'Uma wyvern trouxe o malote até aqui, junto com o mensageiro'],
-    'pl-PL': ['Torba Kuriera', 'Wiwerna przyniosła ją tutaj razem z kurierem'] },
+    'pl-PL': ['Torba Kuriera', 'Wiwerna przyniosła ją tutaj razem z kurierem'],
+    titles: [
+      ['the Wyvern Fledgling Slayer', 'Matador de Wyverns Filhotes', 'Pogromca Młodych Wiwern'],
+      ['the Ledge Wyvern Slayer', 'Matador de Wyverns da Escarpa', 'Pogromca Wiwern ze Skalnych Półek'],
+      ['the Crag Wyvern Slayer', 'Matador de Wyverns do Penhasco', 'Pogromca Wiwern z Turni'],
+      ['the Bull Wyvern Slayer', 'Matador de Wyverns Machos', 'Pogromca Samców Wiwerny'],
+      ['the Brood Wyvern Slayer', 'Matador de Wyverns Chocadeiras', 'Pogromca Wiwern Matek'],
+    ] },
 });
 /* the whole-catalogue generators an opening moves, in apply order. Items come before the caches, which name them; hunt sessions come last, or
    the server refuses every hunt on the new ground (value_over) */
 const FILES = Object.freeze([['danger', 'danger-catalogue'], ['keep-going', 'keep-going-catalogue'], ['trait-pieces', 'trait-pieces-catalogue'],
-  ['carry-over', 'carry-over-catalogue'], ['catalogues', 'items-catalogue'], ['ground-caches', 'ground-caches-catalogue'], ['hunt-sessions', 'hunt-sessions-catalogue']]);
+  ['carry-over', 'carry-over-catalogue'], ['catalogues', 'items-catalogue'], ['ground-caches', 'ground-caches-catalogue'], ['title-catalogue', 'titles-catalogue'],
+  ['hunt-sessions', 'hunt-sessions-catalogue']]);
 
 const die = (/** @type {string} */ m, code = 1) => { console.error('open-ground: ' + m); process.exit(code); };
 const edit = (/** @type {string} */ p, /** @type {(s: string) => string} */ f) => { const at = join(ROOT, p), was = readFileSync(at, 'utf8'), now = f(was); if (now !== was) writeFileSync(at, now); return now !== was; };
@@ -80,7 +131,7 @@ const slug = '-open-' + ids[0].replace(/_/g, '-') + '-', say = 'STAGED, NOT APPL
 const whose = ids.length > 1 ? 'their' : 'its', after = ' rows. Apply in number order, before the edge deploy. Undo: the file it replaces, applied again.';
 /** Point one whole-catalogue generator at a new file, write it, and give it its STAGED note. */
 function whole(/** @type {string} */ tool, /** @type {string} */ to, /** @type {string} */ what) {
-  if (!edit(tool, (s) => s.replace(/(const OUT_NAME = '|const OUT = join\(ROOT, 'supabase', 'migrations', ')\d{4}-[^']+\.generated\.sql'/, '$1' + to + '\''))) die(tool + ' names its file some other way');
+  if (!edit(tool, (s) => s.replace(/(const OUT_NAME = '|const OUT_FILE = '|const OUT = join\(ROOT, 'supabase', 'migrations', ')\d{4}-[^']+\.generated\.sql'/, '$1' + to + '\''))) die(tool + ' names its file some other way');
   node(tool);
   registerNew(ROOT, to, say + what + ' with ' + whose + after);
 }
@@ -103,6 +154,8 @@ for (const g of ids) {
       if (!s.includes(at)) die('the ' + lang + ' pack has no cache row to stand beside');
       return s.replace(at, o.en.map((en, i) => '  ' + quote(en) + ': ' + quote(o[lang][i]) + ',\n').join('') + at);
     });
+    edit('src/data/text/' + lang + '/data/slayer-titles.js', (s) => s.replace(/\};\s*$/, () => o.titles.filter(([en]) => !s.includes(quote(en) + ':'))
+      .map(([en, pt, pl]) => '  ' + quote(en) + ': ' + quote(lang === 'pt-BR' ? pt : pl) + ',\n').join('') + '};\n'));
   }
 }
 node('tools/world-art/cache-pours-2026-12-23.mjs');

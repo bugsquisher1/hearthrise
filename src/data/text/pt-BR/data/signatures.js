@@ -20,7 +20,7 @@ export const SIGNATURES = {
   'Flame Strike: Power Strike is ready again': 'Golpe Flamejante: Golpe Poderoso fica pronto de novo',
   'Floodwater Hatchets': 'Machadinhas da Enchente',
   'Rend: also applies Poison (#% of Rend\'s damage over #s)': 'Dilacerar: também aplica Veneno (#% do dano de Dilacerar ao longo de # s)',
-  'Coal Runner\'s Bow': 'Arco do Contrabandista de Carvão',
+  'Coal Runner\'s Bow': 'Arco do Mensageiro da Brasa',
   'Flame Volley kills: Flame Volley is ready again (#s cooldown)': 'Abates com Saraivada de Fogo: Saraivada de Fogo fica pronta de novo (# s de recarga)',
   'Provost\'s Longbow': 'Arco Longo do Preboste',
   'Precision Shot: takes #s off Flame Volley\'s and Raking Shot\'s cooldowns': 'Tiro Preciso: tira # s da recarga de Saraivada de Fogo e de Tiro Rasante',

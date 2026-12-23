@@ -32,6 +32,10 @@
 //   TR-11 HOW LONG THE GOLD LASTS (Tyler 2026-12-20): said before Start and while it runs, each hour at its own fee
 //   TR-12 ONE HEADLINE, ONE NEXT STEP (Tyler 2026-12-19, docs/DESIGN_STANDARDS.md §3): the headline a sentence for before, during and after the gold
 //         ran out; Details closed as the window opens; the gold warning, the why and the press outside it
+//   TR-13 THE GOLD TO KEEP AND THE WHOLE ACCOUNT'S COST (1790-training-gold-reserve.sql; three heroes "covered" three days each from one purse
+//         and spent 502,661 gp in three days): before Start the window says the server's Gold Reserve and the cost an hour and a day of every
+//         training hero together; the hours the gold covers count above the reserve and over this hero's share; a run's time left stops at
+//         its reserve; an older server (no reserve, no others) says neither line
 //   TR-9  A STOP PENDING SAYS SO (post-140 audit C10): with the yard session in the hunt section and its Leave pending to the server's
 //         leave_at, Stop is off and the window says the hunt bar's words ("Leaving in Ns"), until the server ends the run
 //   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gp"; Cancel sends nothing; Buy in
@@ -208,6 +212,43 @@ async function checks() {
       const deep = runLeftOf(open, { xp, purse: 1e12 }, 2.5 * H), house = runLeftOf({ ...open, run: { ...open.run, where: 'house' } }, { xp, purse: 0 }, 2.5 * H);
       if (!far || !far.gold || !(far.ms > 9.5 * H)) fails.push('TR-11 an open yard session stops at the old 12 hours: ' + JSON.stringify(far));
       if (deep !== null || house !== null) fails.push('TR-11 an open session with a deep purse or on the house dummy reads an end: ' + JSON.stringify({ deep, house }));
+    }
+    /* TR-13 (pure): the share and the run's reserve */
+    {
+      const { purseShare, runLeftOf } = await import('../src/session/training-sections.js');
+      const { skillXpForLevel } = await import('../src/core/xp.js');
+      if (purseShare(9000, 300, { n: 2, feeH: 600 }) !== 3000 || purseShare(9000, 300, null) !== 9000 || purseShare(-5, 300, null) !== 0)
+        fails.push('TR-13 the share reads ' + [purseShare(9000, 300, { n: 2, feeH: 600 }), purseShare(9000, 300, null)].join(','));
+      const H = 3600000, xp = skillXpForLevel('melee', 10);
+      const tr = { maxHours: null, quotes: [{ skill: 'melee', xpH: 30000, feeH: 1300 }], run: { skill: 'melee', where: 'yard', since: 0, reserve: null } };
+      const all = runLeftOf(tr, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
+      const kept = runLeftOf({ ...tr, run: { ...tr.run, reserve: 30000 } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
+      if (!all || !kept || !kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
+    }
+    /* TR-13 (the window) */
+    {
+      const s = world({ training: SECTION({ quotes: QUOTES.map((q) => Object.assign({}, q, { reserve: q.skill === 'melee' ? 4000 : 2600 })), others: { n: 2, fee_h: 544 } }) });
+      const { ctx, page } = await open(s);
+      if (!await openTraining(page)) fails.push('TR-13 the Training window did not open');
+      else {
+        const kept = await q(page, '.tw-reserve'), cost = await q(page, '.tw-cost'), covers = await q(page, '.tw-covers');
+        if (kept !== 'Gold to keep: 4,000 gp') fails.push('TR-13 the gold to keep reads ' + JSON.stringify(kept));
+        if (cost !== 'Cost for 3 heroes: 816 gp/h, 19,584 gp/day') fails.push('TR-13 the account\'s cost reads ' + JSON.stringify(cost));
+        /* 5,200 gp less 4,000 kept, a third of it this hero's (272 of 816 gp an hour): 400 gp, under the hour's fee, where the whole purse
+           covers hours (the control below) */
+        if (covers) fails.push('TR-13 the hours covered ignore the reserve or the others: ' + JSON.stringify(covers));
+        await labelsOnly(page, 'the reserve and cost');
+      }
+      await ctx.close();
+      const s2 = world({});
+      const o2 = await open(s2);
+      if (await openTraining(o2.page)) {
+        const kept = await q(o2.page, '.tw-reserve'), cost = await q(o2.page, '.tw-cost');
+        if (kept) fails.push('TR-13 an older server\'s window says a reserve: ' + JSON.stringify(kept));
+        if (cost !== 'Cost: 272 gp/h, 6,528 gp/day') fails.push('TR-13 one hero\'s cost reads ' + JSON.stringify(cost));
+        if (!/^Gold covers/.test(await q(o2.page, '.tw-covers') || '')) fails.push('TR-13 CONTROL: the whole purse covers no hour');
+      }
+      await o2.ctx.close();
     }
     /* TR-1 */
     {

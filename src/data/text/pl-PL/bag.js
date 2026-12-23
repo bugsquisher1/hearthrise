@@ -223,6 +223,8 @@ export const BAG = {
   iv_sell: 'Sprzedaj',
   iv_sell_selected: 'Sprzedaj zaznaczone',
   iv_market: 'Wystaw na targu',
+  iv_kit_now: '{name}: nowa rola, {role}.{loaded}',
+  iv_role_now: 'Pasek akcji ustawiony: {role}.{loaded}',
   iv_break: 'Rozłóż',
   iv_advanced: 'Widok zaawansowany',
   iv_effects: 'Aktywne efekty',

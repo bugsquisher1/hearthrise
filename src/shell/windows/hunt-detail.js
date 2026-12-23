@@ -38,6 +38,8 @@ import { creatureArt, drawCreature, PORTRAIT_DIR } from '../../render/creature-s
 import { chance, listWords, sepHtml, withSeps, whole } from '../../render/format.js';
 import { gotoAttr, patchParts, factsTarget } from '../goto.js';
 import { t } from '../../render/player-text.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { roleName } from '../role-name.js';
 import { moreHtml } from '../more.js';
 import { groundLines } from '../live-events-view.js';
 import { stripHtml, patchStrip } from '../presence-strip.js';
@@ -126,7 +128,7 @@ export function patchGo(det, ctx, v) {
       attr(b, 'aria-checked', String(on));
       cls(b, 'is-picked', on);
       text(b.querySelector('.hw-go-name'), p.name);
-      patchParts(b.querySelector('.hw-go-what'), withSeps([p.roleWords, p.inUse ? t('hunts.go_on_now') : null].filter(Boolean)));
+      patchParts(b.querySelector('.hw-go-what'), withSeps([uiIron(ctx.doc) ? roleName(p.role) : p.roleWords, p.inUse ? t('hunts.go_on_now') : null].filter(Boolean)));
       const w = b.querySelector('.hw-go-weapon');
       if (w.getAttribute('data-item') !== String(p.weapon)) { w.innerHTML = p.weapon ? itemIconHtml(ctx.glyphs, p.weapon) : ''; w.setAttribute('data-item', String(p.weapon)); }
       const bar = b.querySelector('.hw-go-bar');

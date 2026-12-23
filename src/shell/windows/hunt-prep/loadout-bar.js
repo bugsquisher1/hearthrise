@@ -46,22 +46,23 @@ export function gearOfLoadout(cs, p, worn) {
   return out;
 }
 const keyOf = (g) => (g ? g.id + ':' + (g.piece ? g.piece.id : '') : '');
-/** The sockets that Equip Loadout would change, by slot. */
-export const changesOf = (gear, now) => GEAR.filter((slot) => gear[slot] && keyOf(gear[slot]) !== keyOf(now[slot]));
+/** The sockets that Equip Loadout would change, by slot: one the loadout leaves empty is taken off too (1074-setup-pieces.sql hr_hunt_preset_apply). */
+export const changesOf = (gear, now) => GEAR.filter((slot) => keyOf(gear[slot]) !== keyOf(now[slot]));
 
 const nameOfGear = (g) => (g.piece ? pieceName(g.piece) : itemName(g.id));
 const slotLabel = (slot) => EQUIP_SLOT_META[slot].label;
 export function gearHtml(ctx, gear, changed) {
   return GEAR.map((slot) => {
     const g = gear[slot], tip = ' data-hs-act="ld-tip" data-tip="gear.' + slot + '" tabindex="0" role="img"';
-    if (!g) return IK.sock({ eq: true, sil: slot, attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'gear.' + slot, role: 'img', 'aria-label': t('annex.ld_no_gear', { slot: slotLabel(slot) }) } });
+    if (!g) return IK.sock({ eq: true, sil: slot, cls: changed.includes(slot) ? 'is-new' : '', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'gear.' + slot, role: 'img', 'aria-label': t('annex.ld_no_gear', { slot: slotLabel(slot) }) } });
     return '<div class="ik-sock is-eq' + gem(g.piece, g.id) + (changed.includes(slot) ? ' is-new' : '') + (g.gone ? ' is-gone' : '') + '"' + tip + ' aria-label="' + esc(slotLabel(slot) + ', ' + nameOfGear(g)) + '">' + itemIconHtml(ctx.glyphs, g.piece || g.id) + '</div>';
   }).join('');
 }
 /** A socket's tooltip: the item's own, or the empty slot's name. */
-export function gearTip(ctx, el, gear, slot) {
+export function gearTip(ctx, el, gear, slot, changed = []) {
   const g = gear[slot], cs = ctx.character;
-  if (!g) return () => IK.tip({ name: slotLabel(slot), sub: t('ironhud.slot_empty') });
+  const off = !g && changed.includes(slot) ? gearOfLoadout(cs, null, true)[slot] : null;
+  if (!g) return () => IK.tip({ name: slotLabel(slot), sub: t('ironhud.slot_empty') }, off ? IK.row(t('annex.ld_takes_off'), nameOfGear(off)) : '');
   if (g.gone) return () => IK.tip({ name: itemName(g.id), sub: slotLabel(slot) }, IK.row(t('annex.ld_sold'), t('annex.ld_sold_v'), { tone: 'loss' }));
   const lv = levelOf(cs), eq = equipmentOf(cs) || {};
   showTip(ctx.doc, el, g.id, { worn: eq[slot] || null, equipment: eq, skills: skillLevelsOf(cs), level: lv ? lv.level : null, ...(g.piece ? { piece: g.piece } : {}) });

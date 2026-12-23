@@ -7,6 +7,11 @@
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../../render/player-text.js';
 import { uiIron } from '../../../render/ui-skin.js';
+import { settingsOf } from '../../../session/hunt-sections.js';
+import { presetsOf } from '../../../session/item-sections.js';
+import { roleOfSet, styleWords } from '../../bag-model.js';
+import { roleName } from '../../role-name.js';
+import { itemName } from '../../widgets/bits.js';
 
 /** today's key → the word the new interface says */
 export const IRON_WORDS = Object.freeze({
@@ -40,3 +45,12 @@ export const IRON_WORDS = Object.freeze({
 /** Is the new interface drawn? */
 export const ironOn = () => typeof document !== 'undefined' && uiIron(document);
 export const tw = (key, vars) => t((ironOn() && IRON_WORDS[key]) || key, vars);
+
+/** What a press of Equip changed about how the hero fights, or null with the same role (bag-model.js styleWords). The loadout in use follows the worn gear,
+    so it is named with its new role (town review T104: a loadout saved with a club became the shield's, unsaid). `eq`: the worn set, `ops`: the delta. */
+export function equipWords(cs, eq, ops) {
+  const said = styleWords(eq, ops), set = said && ironOn() ? settingsOf(cs) : null;
+  if (!set) return said;
+  const kit = (presetsOf(cs) || []).find((p) => p.preset === set.preset && p.wearing !== false);
+  return t(kit ? 'bag.iv_kit_now' : 'bag.iv_role_now', { name: kit ? kit.name : '', role: roleName(roleOfSet({ ...eq, ...ops })), loaded: ops.ammo ? t('shell.loaded', { item: itemName(ops.ammo) }) : '' });
+}

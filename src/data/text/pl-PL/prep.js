@@ -79,6 +79,7 @@ export const PREP = {
   basic_weapon_destruction: 'Różdżka',
   basic_weapon_restoration: 'Kostur',
   basic_none: 'Nieznany rodzaj broni',
+  basic_replaces: 'Zastępuje pasek akcji i styl',
   save_and_use: 'Zapisz i użyj',
   unsaved: 'Niezapisane zmiany',
   changed: 'Pasek zmienił się po otwarciu tego okna. Kliknij Wczytaj ponownie, zanim zapiszesz.',

@@ -18,7 +18,7 @@
 //              hash; after both are saved to one instant, every row a player could own is equal: XP, skills, gold, bag, gear, hp, tally,
 //              the world. And no poll saves later with the look-ahead than without it (a death, a Level or a rare drop is told as soon)
 //   ONCE     ★ the look-ahead simulates each saved second once (at most 1.05 of the span), where the replaying rule needs over 3
-//   SPAN     ★ a closed hunt saved every 3 minutes (1619) holds every row one saved every 90 s does
+//   SPAN     ★ a closed hunt saved every 2 minutes (one settle's longest span) holds every row one saved every 90 s does
 //   CUT      ★ and so does one whose every engine run the cut stops part way (hunt-settle.js HUNT_RUN_CUT_MS)
 //   TEXT     ★ the world's text and hash, written without a copy, are the long way's to the byte at every swing of real fights
 //   LEVEL    ★ a hero that gains a Level between two polls, mid-window: the save lands at the very poll it does without the look-ahead, from the
@@ -237,10 +237,10 @@ async function spans(db, M, { arm, rewind, inPlace }) {
       });
     };
     const base = await way(90000);
-    const three = await way(180000);
-    arm(`SPAN ${name}`, three.saves !== TOTAL / 180000 ? `${three.saves} saves of 3 minutes` : firstDiff(base.holdings, three.holdings), `${three.saves} saves hold every row ${base.saves} do`);
+    const three = await way(120000);
+    arm(`SPAN ${name}`, three.saves !== TOTAL / 120000 ? `${three.saves} saves of 2 minutes` : firstDiff(base.holdings, three.holdings), `${three.saves} saves hold every row ${base.saves} do`);
     /* a clock that says each swing took 60 ms: the cut stops a run about every 17 swings */
-    const slow = await way(180000, () => { let t = 0; return M.HS.engineBudget(1e9, null, () => (t += 60)); });
+    const slow = await way(120000, () => { let t = 0; return M.HS.engineBudget(1e9, null, () => (t += 60)); });
     arm(`CUT ${name}`, slow.saves < 15 ? `the cut stopped nothing: ${slow.saves} saves` : firstDiff(base.holdings, slow.holdings), `${slow.saves} saves of a run cut short hold them too`);
   }
 }
@@ -298,7 +298,7 @@ async function rules(db, M, { arm, rewind, inPlace }) {
   arm('ROUND', !round.true.kinds.includes('paid') ? 'no stored save was paid while a round ran: ' + round.true.kinds.join(' ')
     : !firstDiff(plain.false.holdings, round.false.holdings) ? 'the round changed nothing' : firstDiff(round.false.holdings, round.true.holdings), round.true.kinds.join(' '));
 
-  /* THE PAGE SAVES FIRST (1619): both rosters leave a hunt open in a client to its page for a poll past the flush, and a closed one 3 minutes */
+  /* THE PAGE SAVES FIRST (1619): both rosters leave a hunt open in a client to its page for a poll past the flush, and a closed one flush x fold_windows */
   await inPlace('fx', async () => {
     const fx = await FIXTURES[name].build(db, M);
     const taken = async (fn, behindS, seen) => {
@@ -312,11 +312,12 @@ async function rules(db, M, { arm, rewind, inPlace }) {
       return n;
     };
     let bad = null;
-    for (const fn of ["hr_hunt_roster_sharded('t', 12)", "hr_hunt_roster('t')"]) for (const [behind, seen, want] of [[100, true, 0], [108, true, 4], [108, false, 0], [182, false, 4]]) {
+    for (const fn of ["hr_hunt_roster_sharded('t', 12)", "hr_hunt_roster('t')"]) for (const [behind, seen, want, fold] of [[100, true, 0, 1], [108, true, 4, 1], [88, false, 0, 1], [92, false, 4, 1], [108, true, 4, 2], [108, false, 0, 2], [182, false, 4, 2]]) {
+      await db.query('update public.hr_tick_config set fold_windows = $1, catchup_windows = greatest(catchup_windows, $1) where id', [fold]);
       const n = await taken(fn, behind, seen);
       if (n !== want) bad = bad || `${fn}: ${n} of 4 taken ${behind} s behind, ${seen ? 'open in a client' : 'closed'}, want ${want}`;
     }
-    arm('GRACE', bad, 'the tick takes an open hunt a poll past the flush, a closed one at 3 minutes');
+    arm('GRACE', bad, 'the tick takes an open hunt a poll past the flush, a closed one at flush x fold_windows');
   });
 
   const tick = await both(async (k, fx) => {

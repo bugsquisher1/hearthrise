@@ -198,13 +198,13 @@ export const HUNTS_TEXT = Object.freeze({
   /* the three stand together, each under its Risk's name on its own press (2026-12-18): death first, then what it pays or does, two short parts with one ' · ' between */
   stance_line_careful: 'Can\'t die · Shallow',
   stance_line_steady: 'Can\'t die · Deeper',
-  stance_line_bold: 'Can die · Deepest',
+  stance_line_bold: 'Can die · Rares +25%',
   /* under the ground's entry: the same without the pay (company-pane.js) */
   stance_under_careful: 'Can\'t die · Backs off',
   stance_under_steady: 'Can\'t die · Safe depth',
-  stance_under_bold: 'Can die · Deepest',
+  stance_under_bold: 'Can die · Rares +25%',
   /* the ground held at its top Depth (company-pane.js, critics 2026-12-13 C1-F11): the engine climbs no step past it, so Bold goes no deeper */
-  stance_top_bold: 'Can die · Top Depth',
+  stance_top_bold: 'Can die · Rares +25%',
   bold_no_deeper: 'Bold goes no deeper here.',
   stance_saved: 'Risk set to {stance}, starting with your next hunt.',
   stance_saved_now: 'Risk set to {stance}.',

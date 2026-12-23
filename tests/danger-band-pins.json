@@ -615,11 +615,11 @@
   },
   "charwood": {
    "refStep": 50,
-   "floorStep": 20,
-   "topStep": 145,
+   "floorStep": 15,
+   "topStep": 150,
    "refKillsHead": 125,
    "refHeld": 65,
-   "coinPm": 2300,
+   "coinPm": 2000,
    "print": "0a9e4932fc942e96",
    "verdict": "OPEN",
    "levels": {
@@ -627,22 +627,14 @@
     "top": 150,
     "mid": 142
    },
-   "measured": "2026-12-17",
+   "measured": "2026-12-22",
    "evidence": [
     "tools/balance-program/redesign/grounds/charwood-ref.json",
     "tools/balance-program/redesign/grounds/charwood-top.json",
     "tools/balance-program/redesign/grounds/charwood-floor.json",
     "tools/balance-program/redesign/grounds/charwood-held.json",
     "tools/balance-program/redesign/grounds/charwood-deep.json"
-   ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2300 by hand, not the measured 3000: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2300 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured",
-   "firstHours": {
-    "level": 142,
-    "hours": 2,
-    "seeds": 3,
-    "coinPm": 2300,
-    "wagePm": 1001
-   }
+   ]
   },
   "the_icehouse": {
    "refStep": 160,

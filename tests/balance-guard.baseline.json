@@ -19,53 +19,53 @@
  },
  "cost": {
   "new": {
-   "statementsADay": 1421,
-   "rowWritesADay": 11011,
-   "ledgerRowsADay": 540,
-   "dbSADay": 122,
-   "journalRowsADay": 773
+   "statementsADay": 1820,
+   "rowWritesADay": 13196,
+   "ledgerRowsADay": 900,
+   "dbSADay": 129,
+   "journalRowsADay": 970
   },
   "ownfour": {
-   "statementsADay": 1421,
-   "rowWritesADay": 35165,
-   "ledgerRowsADay": 1579,
-   "dbSADay": 322,
-   "journalRowsADay": 3550
+   "statementsADay": 1820,
+   "rowWritesADay": 42319,
+   "ledgerRowsADay": 2702,
+   "dbSADay": 350,
+   "journalRowsADay": 4334
   },
   "heavy": {
-   "statementsADay": 1421,
-   "rowWritesADay": 35165,
-   "ledgerRowsADay": 1579,
-   "dbSADay": 325,
-   "journalRowsADay": 3702
+   "statementsADay": 1820,
+   "rowWritesADay": 42319,
+   "ledgerRowsADay": 2702,
+   "dbSADay": 353,
+   "journalRowsADay": 4486
   },
   "premium": {
-   "statementsADay": 1421,
-   "rowWritesADay": 35165,
-   "ledgerRowsADay": 1579,
-   "dbSADay": 322,
-   "journalRowsADay": 3550
+   "statementsADay": 1820,
+   "rowWritesADay": 42319,
+   "ledgerRowsADay": 2702,
+   "dbSADay": 350,
+   "journalRowsADay": 4334
   },
   "ceiling": {
-   "statementsADay": 2842,
-   "rowWritesADay": 70330,
-   "ledgerRowsADay": 3158,
-   "dbSADay": 616,
-   "journalRowsADay": 5580
+   "statementsADay": 3640,
+   "rowWritesADay": 84637,
+   "ledgerRowsADay": 5405,
+   "dbSADay": 672,
+   "journalRowsADay": 7148
   },
   "whale": {
-   "statementsADay": 1421,
-   "rowWritesADay": 35165,
-   "ledgerRowsADay": 1579,
-   "dbSADay": 308,
-   "journalRowsADay": 2790
+   "statementsADay": 1820,
+   "rowWritesADay": 42319,
+   "ledgerRowsADay": 2702,
+   "dbSADay": 336,
+   "journalRowsADay": 3574
   },
   "friends": {
-   "statementsADay": 355,
-   "rowWritesADay": 8791,
-   "ledgerRowsADay": 395,
-   "dbSADay": 123,
-   "journalRowsADay": 811
+   "statementsADay": 455,
+   "rowWritesADay": 10580,
+   "ledgerRowsADay": 676,
+   "dbSADay": 130,
+   "journalRowsADay": 1008
   }
  },
  "values": {
@@ -258,6 +258,11 @@
    "at": "2026-12-22",
    "commit": "f050891540",
    "why": "cost: a watched hunt saves every 90 s (it was modelled at 198 an hour), a closed one every 3 minutes (1619)"
+  },
+  {
+   "at": "2026-12-22",
+   "commit": "f050891540",
+   "why": "cost: cost: a watched hunt saves every 90 s (it was modelled at 198 an hour), a closed one at the 90 s flush"
   }
  ]
 }

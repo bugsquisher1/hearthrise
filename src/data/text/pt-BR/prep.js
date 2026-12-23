@@ -78,6 +78,7 @@ export const PREP = {
   basic_weapon_destruction: 'Varinha',
   basic_weapon_restoration: 'Cajado',
   basic_none: 'Tipo de arma desconhecido',
+  basic_replaces: 'Troca a barra de ação e o estilo',
   save_and_use: 'Salvar e usar',
   unsaved: 'Mudanças não salvas',
   changed: 'Sua barra mudou depois que você abriu esta janela. Pressione Carregar de novo antes de salvar.',

@@ -43,7 +43,7 @@ const over = (a, b) => !!a && !!b && a.l < b.r && b.l < a.r && a.t < b.b && b.t 
 const inside = (a, w) => !!a && a.l >= 0 && a.r <= w && a.t >= 0;
 
 async function townRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; e.name = 'Ada Thornfield'; } });
+  const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: (e) => { inTown(e); e.recruits = RECRUITS; e.name = 'Bartholomew Ashgrove'; } });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.it-heroes .it-face') && !!document.querySelector(go), GO, 6000))) { fails.push('IT-1 no top bar in town'); await o.ctx.close(); return; }
   await o.page.waitForTimeout(700);
   await shot(o.page, 'top-town');
@@ -52,7 +52,7 @@ async function townRule({ fails, open, shot, runs }) {
       name: e.querySelector('.char-tab-name').textContent, face: [...e.querySelector('canvas').getContext('2d').getImageData(0, 0, e.querySelector('canvas').width, e.querySelector('canvas').height).data].some((v) => v) }));
     if (!/^\d+$/.test(hero.level) || !/\d+[hm]/.test(hero.stam) || !hero.name || !hero.face) fails.push('IT-1 the hero reads ' + JSON.stringify(hero));
     const cut = await o.page.$eval('.it-heroes .char-tab.is-shown .char-tab-name', (e) => e.textContent.trim() + ' ' + e.clientWidth + ' of ' + e.scrollWidth + (e.scrollWidth > e.clientWidth ? ' cut' : ''));
-    if (!/^Ada Thornfield /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
+    if (!/^Bartholomew Ashgrove /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
@@ -77,7 +77,7 @@ async function townRule({ fails, open, shot, runs }) {
 }
 
 async function huntRule({ fails, open, shot, runs }) {
-  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); } });
+  const o = await open({ ...VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { e.tally = TALLY; const m = e.party.members; for (const n of [3, 4]) m.push({ ...m[1], unit: n, name: n === 4 ? 'Bartholomew Ashgrove' : 'Hero ' + n, seat: n - 1 }); for (const x of m) Object.assign(x, { hunting: true, hero_slot: x.seat }); Object.assign(e.party, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: 1, leave_together: true }); } });
   if (!o.up || !(await wait(o.page, (go) => !!document.querySelector('.hi-analyzer .ha-tabs') && !!document.querySelector(go) && !!document.querySelector('.ht-bar'), GO, 8000))) { fails.push('IT-3 no hunt on screen'); await o.ctx.close(); return; }
   await o.page.evaluate(() => document.fonts.ready);
   await o.page.waitForTimeout(900);
@@ -99,6 +99,8 @@ async function huntRule({ fails, open, shot, runs }) {
       const q = await boxes(o.page, { feed: '.hi-feed', bar: '.hi-bar', party: '[data-hs-widget="party"]' });
       if (q.feed && (over(q.feed, q.bar) || over(q.feed, q.party) || q.feed.r - q.feed.l < 150)) fails.push('IT-3 the feed at ' + size.width + (open2 ? ' with the Party\'s details open' : '') + ': ' + JSON.stringify(q));
       if (!q.feed && !open2) fails.push('IT-3 no feed at ' + size.width);
+      const cut = await o.page.$$eval('.hp-name', (l) => l.filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+      if (cut.length) fails.push('IT-3 the Party cuts ' + cut.join() + ' at ' + size.width);
     }
     /* the leader's rule, read by a hero who doesn't lead: its label on one line, who set it and the answer, no dead presses, no gap under it (H67) */
     const rule = await o.page.$eval('.hp-manage .hp-rule', (e) => { const r = (x) => x.getBoundingClientRect(), label = e.querySelector('.hp-rule-label'), leave = document.querySelector('.hp-acts');
@@ -238,7 +240,8 @@ const MUTANTS = [
   ['IT-4 the tabs read as one line', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro);', '.hi-analyzer .ha-tab { padding-inline: 1px;'],
   ['IT-4 a long name squeezes Party', 'src/styles/iron-hud.css', '.hi-an-scope[data-scope="party"] { flex: none; }', '.hi-an-scope[data-scope="party"] { flex: 0 1 auto; }'],
   ['IT-3 the leader\'s rule is two dead presses', 'src/styles/iron-hud.css', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { display: none; }', '.hp-rule.is-read .hh-seg[aria-pressed="false"] { opacity: 1; }'],
-  ['IT-3 a gap waits over Leave Party', 'src/shell/widgets/party-panel.js', "'is-kept', !(iron && covered) && ", "'is-kept', "],
+  ['IT-1 twenty letters are cut in the top bar', 'src/shell/widgets/iron-top.js', 'HERO_MAX = 272', 'HERO_MAX = 236'],
+  ['IT-3 a long name is cut in the Party', 'src/styles/iron-hud.css', '.hp-name.is-long { font-size: var(--t-micro); letter-spacing: 0; }', '.hp-name.is-long { letter-spacing: .06em; }'],
   ['IT-4 the last tab is cut off', 'src/styles/iron-hud.css', '.hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro); letter-spacing: 0; }', '.hi-analyzer .ha-tab { padding-inline: 6px; }'],
   ['IT-7 the plate shrinks as it asks', 'src/styles/iron-hud.css', "::after { content: '?'; visibility: hidden; }", "[data-sure]::after { content: '?'; }"],
   ['IT-5 every player gets the new strip', 'src/app/character-strip.js', 'const iron = ironHud(doc);', "const iron = { dressStrip: (h) => h.prepend(doc.createElement('i')) };"],

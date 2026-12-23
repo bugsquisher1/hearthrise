@@ -36,6 +36,7 @@
 //   IH-22 the combat feed shows this hunt's lines only, the newest first (H05: a new hunt opened on the last one's blows)
 //   IH-23 a task's count in the list is the server's plus the kills since, on the ground hunted only, never finished before the server says so (H06)
 //   IH-24 the item tip under the switch: a piece's numbers with no story, slot line or old word under them (H08), today's with the switch off
+//   IH-25 the Party keeps no empty row over Leave Party while the hunt bar's Leave Hunt takes every own hero (hunting review H67)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -69,6 +70,7 @@ import { IRONHUD as plIron } from '../src/data/text/pl-PL/ironhud.js';
 import { PUBLISH } from '../tools/build-site.mjs';
 import { ringPlan } from '../src/shell/launcher-coach.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
+import { keepsRow } from '../src/shell/widgets/party-leave.js';
 import { coachBeside, coachColumn, fullFeed } from '../src/shell/hud-room.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
 import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
@@ -136,7 +138,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, leftWords, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -206,6 +208,8 @@ export function check(M) {
   /* IH-12 */
   const bar = (left) => ({ left, top: 555, width: 822, height: 196 });
   ok('IH-12', M.coachBeside(21, 260, [bar(272)], 12) === 239, 'at 1366 with the controls open the card beside the bar is ' + M.coachBeside(21, 260, [bar(272)], 12) + ' wide, not 239 in its column');
+  /* IH-25 */
+  ok('IH-25', !M.keepsRow(true, true, true, 4) && M.keepsRow(true, false, true, 2) && M.keepsRow(false, true, true, 4) && !M.keepsRow(true, false, false, 2) && !M.keepsRow(false, false, true, 1), 'a gap waits over Leave Party, or the live board lost its kept row');
   const few = M.fullFeed({ left: 14, top: 629, width: 177, height: 127 }), many = M.fullFeed({ left: 14, top: 500, width: 177, height: 256 });
   ok('IH-22', few.top === 540 && few.top + few.height === 756 && few.left === 14 && many.top === 500 && many.height === 256, 'an alert over a short loot list lies on its tabs once it is full: ' + JSON.stringify([few, many]));
   ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12) === 316, 'the card is not as wide as the Party above it: ' + M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12));
@@ -373,6 +377,7 @@ const MUTANTS = [
   ['IH-21', 'a skill marks its target', { targetOf: (cs) => { const at = { unit: null }; cs.timeline.subscribe((ev) => { if (ev.u === 1) at.unit = ev.t; }); return at; } }],
   ['IH-21', 'the frame goes out at each kill', { heldView: (_at, v) => (v && v.hp > 0 ? v : null) }],
   ['IH-21', 'the frame waits for the next blow', { shownTarget: (cs, at, now) => shownTarget({ ...cs, live: null }, at, now) }],
+  ['IH-25', 'a gap waits over Leave Party', { keepsRow: (_i, _c, h, own) => h && own > 1 }],
   ['IH-22', 'the list counts as short as it is', { fullFeed: (q) => q }],
   ['IH-22', 'the last hunt\'s blows stay', { feedLines: (l) => [...l].reverse() }],
   ['IH-22', 'the oldest line stands first', { feedLines: (l, s) => feedLines(l, s).reverse() }],
@@ -395,5 +400,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-24 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-25 hold');
 process.exit(reds.length ? 1 : 0);

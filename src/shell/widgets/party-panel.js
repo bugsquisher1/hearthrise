@@ -55,7 +55,7 @@ import { markPlayer } from '../context-menu.js';
 import { hudSheet } from './iron-hud-sheet.js';
 import { gaugeHtml, patchGauge, panelHtml, monsterName } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
-import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
+import { ruleHtml, ruleView, patchRule, ruleAct, keepsRow, seatEndWords, leaveOwnView, patchLeaveOwn, leaveOwnAct } from './party-leave.js';
 import { ownPartyOut } from '../../session/party-home.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { targetOf, patchParts } from '../goto.js';
@@ -399,9 +399,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   const own = leaveOwnView(ctx.account, ctx.character);
   const covered = ownPartyOut(ctx.account, ctx.character).length > 1;
   patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);
-  /* its row stays while the account holds two seats here, so the second-last hero home does not pull the panel up; under the new HUD not while
-     the hunt bar's press stands in for it, an empty gap over Leave Party (hunting review H67) */
-  cls(el.querySelector('.hp-leave-own'), 'is-kept', !(iron && covered) && r.anyHunting && ownSeats(ctx.account, ctx.character) > 1);
+  cls(el.querySelector('.hp-leave-own'), 'is-kept', keepsRow(!!iron, covered, r.anyHunting, ownSeats(ctx.account, ctx.character)));
 };
 
 /* How many of this account's heroes sit in the party of `cs`. */

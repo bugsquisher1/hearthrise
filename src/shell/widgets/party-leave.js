@@ -101,6 +101,10 @@ export function leaveOwnAct(ctx, cs, sc, repaint, action) {
   return true;
 }
 
+/** Does the hidden Leave press keep its row, so the second-last hero home does not pull the panel up? Not under the new HUD while the hunt bar's
+ *  press stands in for it (`covered`), an empty gap over Leave Party (hunting review H67). Pure. */
+export const keepsRow = (iron, covered, hunting, own) => !(iron && covered) && hunting && own > 1;
+
 /** Patch the switch from `v` (ruleView) inside `el` (the board or the tab: each part's selector is its own there); `pending`: a party
     intent is in flight; `says`: the new HUD's own words for it, `by`: who set it, for a reader who can't (its one answer then stands without presses). */
 export function patchRule(el, v, pending, says = null, by = '') {

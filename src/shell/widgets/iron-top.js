@@ -21,7 +21,7 @@ import { hudSheet } from './iron-hud-sheet.js';
 /* A portrait's side in art px: 40 screen px inside the 44 px socket. */
 const HEAD_ART_PX = 20;
 /* a hero's width while there is room (iron-top.css .char-tab-row): one for all, wider for a name that needs it, up to twenty letters */
-const HERO_PX = 142, HERO_MAX = 236, FACE_PX = 61;   // FACE_PX: what stands round the name, the portrait and the gaps
+const HERO_PX = 142, HERO_MAX = 272, FACE_PX = 61;   // FACE_PX: what stands round the name, the portrait and the gaps
 
 const FACE_HTML = '<span class="it-face"><canvas width="' + 2 * HEAD_ART_PX + '" height="' + 2 * HEAD_ART_PX + '" aria-hidden="true"></canvas><b></b></span>';
 const STAM_HTML = '<span class="it-stam"><i aria-hidden="true"></i><b></b></span>';

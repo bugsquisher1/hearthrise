@@ -160,7 +160,7 @@ async function pure(base) {
   {
     const piece = (sig, base) => ({ base, slot: 'x', rarity: 'signature', signature: sig, traits: [] });
     const row = (sig, base, hero) => (TIP.tipHtml(base, { piece: piece(sig, base), ...hero }).match(/<p class="hw-tip-line hw-tip-needs( is-short)?"><small>Requires<\/small>([^<]*)<\/p>/) || []).slice(1).join('|');
-    const sword = { weapon: 'mithril_sword' }, shield = { weapon: 'mithril_sword', shield: 'practice_shield' }, hammer = { weapon: 'mithril_warhammer' }, staff = { weapon: 'maple_staff' };
+    const sword = { weapon: 'mithril_sword' }, shield = { weapon: 'mithril_sword', shield: 'practice_shield' }, hammer = { weapon: 'mithril_warhammer' }, staff = { weapon: 'maple_staff' }, wand = { weapon: 'maple_wand' };
     for (const [what, got, want] of [
       ['Kobold Idol in a shop, no hero', row('kobold_idol', 'cobalt_necklace', {}), '|Flame Strike (Sword)'],
       ['Kobold Idol on a sword with Flame Strike on the bar', row('kobold_idol', 'cobalt_necklace', { equipment: sword, bar: ['mend', 'flame_strike'] }), '|Flame Strike (Sword)'],
@@ -172,9 +172,23 @@ async function pure(base) {
       ['Grave Guard\'s Mail on a healer\'s ward', row('grave_guards_mail', 'mithril_platebody', { equipment: staff, bar: ['protective_ward'] }), '|Any ability that casts a shield'],
       ['Grave Guard\'s Mail on a hammer', row('grave_guards_mail', 'mithril_platebody', { equipment: hammer, bar: ['stagger'] }), ' is-short|Any ability that casts a shield'],
       ['Ferry Pennies without Mend', row('ferry_pennies', 'mithril_earrings', { equipment: shield, bar: ['challenge'] }), ' is-short|Mend. Missing from the action bar'],
+      ['Riverstone Earrings in a shop, no hero', row('riverstone_earrings', 'mithril_earrings', {}), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer with Spring Tide alone', row('riverstone_earrings', 'mithril_earrings', { equipment: staff, bar: ['spring_tide'] }), '|Any Water rune heal (Staff)'],
+      ['Riverstone Earrings on a healer who heals with no Water rune', row('riverstone_earrings', 'mithril_earrings', { equipment: staff, bar: ['green_sickness', 'mend'] }), ' is-short|Any Water rune heal (Staff). Missing from the action bar'],
+      ['Riverstone Earrings on a hammer, whose Mend needs no rune', row('riverstone_earrings', 'mithril_earrings', { equipment: hammer, bar: ['mend'] }), ' is-short|Any Water rune heal (Staff)'],
+      ['Stoker\'s Ring on a wand with both halves', row('stokers_ring', 'mithril_ring', { equipment: wand, bar: ['fireball', 'frost_lance'] }), '|Any Ice rune spell, then any Fire rune spell'],
+      ['Stoker\'s Ring on a wand with the Ice half alone', row('stokers_ring', 'mithril_ring', { equipment: wand, bar: ['frost_lance'] }), ' is-short|Any Ice rune spell, then any Fire rune spell. Missing from the action bar'],
+      ['Stoker\'s Ring on a sword and shield', row('stokers_ring', 'mithril_ring', { equipment: shield, bar: ['frost_slam', 'flame_strike'] }), '|Any Ice rune spell, then any Fire rune spell'],
+      ['Stoker\'s Ring on a staff', row('stokers_ring', 'mithril_ring', { equipment: staff, bar: ['greater_mend'] }), ' is-short|Any Ice rune spell, then any Fire rune spell'],
+      ['Thrower\'s Ring on a healer\'s ward', row('throwers_ring', 'mithril_ring', { equipment: staff, bar: ['protective_ward'] }), '|Any shield spell with an Earth rune'],
+      ['Fledgling Claw on a sword', row('fledgling_claw', 'cobalt_necklace', { equipment: sword, bar: ['mend'] }), ' is-short|Any Rupture rune spell (Hatchets)'],
+      ['Vault Leech Ring on a healer with Green Sickness', row('vault_leech_ring', 'mithril_ring', { equipment: staff, bar: ['green_sickness'] }), '|Any Poison rune spell (Staff)'],
+      ['The Cold Candle, which names its one spell', row('the_cold_candle', 'cobalt_necklace', { equipment: wand, bar: ['fireball'] }), ' is-short|Frost Lance (Wand). Missing from the action bar'],
       ['Cairn Belt, whose rule starts from no ability', row('cairn_belt', 'mithril_belt', { equipment: shield, bar: [] }), ''],
     ]) if (got !== want) out.push('IS-6 ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want));
     if (/hw-tip-needs/.test(TIP.tipHtml('iron_sword', { piece: RARE }))) out.push('IS-6 a Rare carries a Requires row');
+    /* every Signature that names an ability or a rune's family says what it needs, in words of its own (a new family or kind has its row) */
+    for (const [sid, s] of Object.entries(SG.SIGNATURES)) if ((s.move || s.family) && !/^[A-Z]/.test((L.signatureNeedOf(sid, null, null) || {}).text || '')) out.push('IS-6 ' + sid + ' names no need: ' + JSON.stringify(L.signatureNeedOf(sid, null, null)));
   }
   const pieceRule = L.signatureRuleOf('iron_sword', { base: 'iron_sword', signature: sig });
   if (pieceRule !== SG.SIGNATURES[sig].tip) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));

@@ -3593,6 +3593,12 @@ jobs:
         run: |
           node tests/training-limits-db.mjs
           node tools/mutant-gate.mjs node tests/training-limits-db.mjs --mutate
+      # tests/training-reserve-db.mjs
+      - name: Training Gold Reserve - a start with none keeps half the purse, a poor one 12 hours, the section says it
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/training-reserve-db.mjs
+          node tools/mutant-gate.mjs node tests/training-reserve-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── economy-selftests ── THE MUTATION HARNESSES. Twenty guards that each plant

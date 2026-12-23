@@ -30,7 +30,7 @@ export const WINDOWS_TEXT = Object.freeze({
   help_skills: 'Start a job or look through the trades.',
   help_configure: 'Choose what this slot does and when it is used.',
   help_prep: 'Pick a setup and press Use before a hunt.',
-  help_loadouts: 'Select a loadout to edit it. Equip Loadout equips its gear and applies its Action Bar and combat rules. The loadout in use follows every gear change. To keep it unchanged, save a new loadout before changing gear.',
+  help_loadouts: 'Select a loadout to edit it. Equip Loadout equips its gear and applies its Action Bar and combat rules. The loadout in use saves gear changes at the start and end of each hunt. Gear for another weapon type is saved only by Overwrite.',
   loadouts: 'Loadouts',
   loadouts_line: 'Save, edit and switch loadouts',
   key_to: 'to',

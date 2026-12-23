@@ -137,7 +137,6 @@ export const DETAILS = {
   parts_value: 'Valor das Peças',
   suits: 'Recomendado para',
   removes_k: 'Remove',
-  saves_to: 'Salva em',
   give_yes: 'Dar',
   hero: 'Herói',
   used_one: 'Itens Usados',

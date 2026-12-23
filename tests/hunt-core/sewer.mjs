@@ -2171,7 +2171,7 @@ const cases = {
     const barCard = M.tut.cardFor(card('food_when'), bar);
     if (first(barCard, at(null)) !== '[data-hs-widget="action-bar"] .hb-slot[data-slot="2"]') return 'the bar card rings ' + first(barCard, at(null));
     /* inside Configure action on the food slot: the HP condition's − (the card's hook) until the slot is changed, then Save */
-    if (!first(barCard, at('configure-action', { configuring: 2 })).includes('.ca-cond[data-cond="0"] [data-x="dec"]')) return 'Configure action open on the food slot: the − is not ringed first: ' + first(barCard, at('configure-action', { configuring: 2 }));
+    if (!first(barCard, at('configure-action', { configuring: 2 })).includes('[data-cond="0"] [data-x="dec"]')) return 'Configure action open on the food slot: the − is not ringed first: ' + first(barCard, at('configure-action', { configuring: 2 }));
     if (!first(barCard, at('configure-action', { configuring: 2, edited: true })).includes('[data-x="save"]')) return 'Configure action open on the food slot, changed: Save is not ringed';
     /* "set it to 50% HP": the − stays ringed until the slot reaches the card's goal, then Save (one press at
        55% must not send the player to Save) */
@@ -2739,7 +2739,7 @@ const mutants = [
   { name: 'a bow with nothing loaded says nothing', case: 'first-hour-never-walls',
     edits: [['src/data/hunt-tutorial.js', "no_shot: (p, f) => (f.ammo === undefined || !Array.isArray(f.slots) || !f.carried ? null : !canShoot(f)),", 'no_shot: () => false,']] },
   { name: 'the coach rings the Runes tab for ever', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', "hooks: ['[data-hs-win=\"configure-action\"] .ca-rs[data-store=\"{store}\"]', '[data-hs-win=\"configure-action\"] .ca-row[data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] .ca-tab[data-tab=\"spells\"]'] }),", "hooks: ['[data-hs-win=\"configure-action\"] .ca-tab[data-tab=\"spells\"]', '[data-hs-win=\"configure-action\"] .ca-row[data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] .ca-rs[data-store=\"{store}\"]'] }),"]] },
+    edits: [['src/data/hunt-tutorial.js', "hooks: ['[data-hs-win=\"configure-action\"] [data-store=\"{store}\"]', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]'] }),", "hooks: ['[data-hs-win=\"configure-action\"] [data-x=\"tab\"][data-tab=\"spells\"]', '[data-hs-win=\"configure-action\"] [data-x=\"pick\"][data-id=\"{spell}\"]',\n        '[data-hs-win=\"configure-action\"] [data-store=\"{store}\"]'] }),"]] },
   { name: 'the card never advances past the first unmet step', case: 'tutorial-walk-through',
     edits: [['src/data/hunt-tutorial.js', '    if (judge(r.done, facts, { openedIn, id: r.id }) !== false) continue;\n', '']] },
   { name: 'the first kill does not finish its card', case: 'tutorial-walk-through',
@@ -2928,7 +2928,7 @@ const mutants = [
   { name: 'the offer names the hero\'s own rune, not the store\'s', case: 'starter-bars',
     edits: [['src/data/hunt-tutorial.js', "spell: a.n, rune: name(st.id) })", "spell: a.n, rune: name(a.rune) })"]] },
   { name: 'the offer names a tab Configure action does not have', case: 'starter-bars',
-    edits: [['src/data/hunt-tutorial.js', "tab: BAR_TEXT.tab_spells, spell: a.n", "tab: 'Runes', spell: a.n"]] },
+    edits: [['src/data/hunt-tutorial.js', "f.grouped.tab() : BAR_TEXT.tab_spells, spell: a.n", "f.grouped.tab() : 'Runes', spell: a.n"]] },
   { name: 'a default bar shows a struck slot again (the Mage\'s Frost Lance names no store rune)', case: 'starter-bars',
     edits: [['src/data/rule-subjects.js', "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune ?", "const storeOf = (id) => { const r = ABILITIES[id]; const b = r && r.rune && id !== 'frost_lance' ?"]] },
   { name: 'the rune card ignores the server\'s struck state (names a spell the store already feeds)', case: 'tutorial-bar-chain',

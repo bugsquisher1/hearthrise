@@ -148,7 +148,6 @@ export const DETAILS_TEXT = Object.freeze({
   parts_value: 'Parts Value',
   suits: 'Recommended For',
   removes_k: 'Removes',
-  saves_to: 'Saves To',
   give_yes: 'Give',
   hero: 'Hero',
   used_one: 'Items Used',

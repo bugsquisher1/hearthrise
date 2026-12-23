@@ -476,9 +476,11 @@ async function checks(overrides, shots, opts) {
       if (!open.up || early.length) fails.push('HU-18 a double-click on the foot\'s press ' + (early.length ? 'moved the party: ' + JSON.stringify(early) : 'opened no comparison'));
       if (/Anyway/.test(open.go + open.foot) || open.ask) fails.push('HU-18 the comparison asks before it is pressed ' + JSON.stringify(open));
       await page.waitForTimeout(700);
+      await page.evaluate((w) => { const l = document.querySelector(w + '.hh-intent-msg'); window.__said = []; new MutationObserver(() => { if (l.textContent) window.__said.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); }, W);
       await page.click(W + press);
       await page.waitForTimeout(600);
-      const after = await read(), sent = acts(s, from);
+      const after = await read(), sent = acts(s, from), said = await page.evaluate(() => window.__said);
+      if (by !== 'friend' && (!said.some((x) => /Bellstone Cut/.test(x)) || said.some((x) => /home/i.test(x)))) fails.push('HU-18 the party on its way to the new ground reads ' + JSON.stringify(said));
       await shot(page, 'hunts-iron-far-' + by.replace(/\W/g, ''));
       if (by !== 'friend') { if (!sent.length || /Anyway/.test(after.foot)) fails.push('HU-18 one press of ' + press + ' in the comparison did not move the party: ' + JSON.stringify([after, sent])); }
       else {
@@ -585,6 +587,7 @@ const MUTANTS = [
   ['HU-4 a ground with no record shows the record\'s place', 'src/shell/windows/hunts-depth.js', "prop(box.querySelector('.hd-perf-none'), 'hidden', any);", "prop(box.querySelector('.hd-perf-none'), 'hidden', true);"],
   ['HU-19 the Risk\'s answer runs down over the plates and the press', 'src/styles/hunts-iron.css', 'bottom: auto; border: 0; box-shadow: none; ', ''],
   ['HU-18 the comparison\'s press is asked about the Levels again', 'src/shell/go-ask.js', '  return !o.compared && rangeWords(r, level)', '  return rangeWords(r, level)'],
+  ['HU-18 a party moving to another ground reads as coming home', 'src/shell/windows/hunts.js', "moving ? t('hunts.on_way', { ground: huntName(hunt) })", "moving ? t('hunts.moving')"],
   ['HU-18 the rest of a double-click moves the party', 'src/shell/windows/hunt-compare.js', '!(ev && ev.detail === 1)', 'false'],
   ['HU-18 a friend under the ground is asked about on the foot alone', 'src/shell/windows/hunt-compare.js', "  return !el.closest('.hc') &&", "  if (el.closest('.hc')) sc.versus = null;\n  return !el.closest('.hc') &&"],
   ['HU-5 the first press moves the hunt', 'src/shell/windows/hunts.js', 'if (moving && uiIron(ctx.doc) && IRON.body.heldBack(', 'if (false && IRON.body.heldBack('],

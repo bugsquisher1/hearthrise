@@ -381,7 +381,6 @@ renderConfigureAction.act = function actConfigureAction(ctx, body, action, ev, h
     return false;
   }
   if (s.pending || !s.draft) return;
-  if (ev.type === 'click' || ev.type === 'change') s.ask = false;   // ?ui=iron: going on with it answers the question (bar-draft.js mayShutSlot)
   const done = () => { VIEW.delete(cs); ctx.wm.close('configure-action'); };
   const d = s.draft;
   const c = d.conditions[Number(hit.getAttribute('data-i'))];

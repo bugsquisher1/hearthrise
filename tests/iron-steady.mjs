@@ -16,8 +16,8 @@
 //         both say which page they are, Back to Inventory leads back, and the page is left when its hunt ends
 //   IY-4  with a job at work no notice lies on the bag: an answer, a selection and a sale's question take their room from the grid, and the window
 //         keeps its size; a Ctrl+click only selects, and a plain click opens Item Details beside the bag (over Chat in its corner, never over the bag)
-//   IY-5  Configure Action with a change not saved: Escape and the X ask, Unsaved Changes with Save and Discard, and the window stays (owner: "clicking
-//         the x isn't intuitive"); going on answers the question, Discard sends nothing, Save sends the bar once; with no change, and in the live UI, Escape closes
+//   IY-5  Configure Action with a change not saved reads Unsaved Changes, with Save and Discard: Escape and the X leave it standing, Save under the keyboard
+//         (owner: "clicking the x isn't intuitive"); Discard sends nothing, Save sends the bar once, and both close it; with no change, and in the live UI, Escape closes
 //   IY-6  a menu is the tooltip's plate: a stack's own holds each press once, its loot rule one row of choices under its name; a question about another
 //         player keeps the menu's width under the pointer; with the switch off both read as today
 //   IY-9  Supplies in a hunt stands in the middle of the screen, off the party's cards, under the hunt's bar with Leave Hunt in reach; each "is below"
@@ -281,7 +281,7 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('IY-5')) for (const ui of ['iron', 'off']) {
       const { ctx, page, errors, s, up } = await open({ viewport: VIEW, before: skin(ui) }), W = '[data-hs-win="configure-action"]', X = W + ' [data-x=', bars = () => sent(s, 'hr_action_set_options').length;
-      const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg, .cfa-say').textContent, no: e.querySelector(':is(.ca-foot, .cfa-foot) [data-x="cancel"]').textContent } : null; }, W); };
+      const stands = async () => { await page.waitForTimeout(350); return page.evaluate((w) => { const e = document.querySelector(w + ':not(.is-leaving)'); return e ? { msg: e.querySelector('.ca-msg, .cfa-say').textContent, no: e.querySelector(':is(.ca-foot, .cfa-foot) [data-x="cancel"]:not([hidden])')?.textContent, lit: document.activeElement.getAttribute('data-x') } : null; }, W); };
       const pick = async () => { await go(page, X + '"tab"] >> nth=1'); await go(page, X + '"pick"]:not([aria-selected="true"])'); };
       if (!up || !(await openWin(page, 'k', 'configure-action'))) fails.push('IY-5 CONTROL: Configure Action did not open (' + ui + ')');
       else {
@@ -291,15 +291,15 @@ async function checks(overrides, shots, opts) {
         await page.keyboard.press('Escape');
         const a = await stands();
         if (ui === 'off') { if (a) fails.push('IY-5 the live UI asks too: ' + JSON.stringify(a)); }
-        else if (!a || a.msg !== 'Unsaved Changes' || a.no !== 'Discard') fails.push('IY-5 Escape with a change not saved: ' + JSON.stringify(a));
+        else if (!a || a.msg !== 'Unsaved Changes' || a.no !== 'Discard' || a.lit !== 'save') fails.push('IY-5 Escape with a change not saved: ' + JSON.stringify(a));
         else {
           if (shots) await shot(page, 'steady-unsaved');
           await go(page, X + '"tab"] >> nth=0');
           const on = await stands();
-          if (!on || on.msg || on.no !== 'Cancel') fails.push('IY-5 going on leaves the question up: ' + JSON.stringify(on));
+          if (!on || on.msg !== 'Unsaved Changes' || on.no !== 'Discard') fails.push('IY-5 going on hides that the change is not saved: ' + JSON.stringify(on));
           await go(page, '[data-hs-close="configure-action"]');
           const x = await stands();
-          if (!x || x.msg !== 'Unsaved Changes') fails.push('IY-5 the X drops the change: ' + JSON.stringify(x));
+          if (!x || x.msg !== 'Unsaved Changes' || x.lit !== 'save') fails.push('IY-5 the X drops the change: ' + JSON.stringify(x));
           else await go(page, X + '"cancel"]:visible');
           if ((await stands()) || bars()) fails.push('IY-5 Discard leaves it open or sends ' + bars() + ' bars');
           await openWin(page, 'k', 'configure-action'); await pick();
@@ -475,9 +475,9 @@ const MUTANTS = [
   ['IY-4 Chat open in town, Item Details hides the bag', 'src/shell/windows/inventory/item-place.js', "blocks.some((b) => b.soft)", 'false'],
   ['IY-4 what the bag says lies over its grid', SHEET, ':root[data-ui="iron"] .iv-says { grid-row: 3; ', ':root[data-ui="iron"] .iv-says { grid-row: 2; align-self: end; z-index: 3; '],
   ['IY-4 a Ctrl+click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', '!sc.picking && ', ''],
-  ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', "s.ask = true; s.go = null;\n  return false;", 'return true;'],
+  ['IY-5 a change not saved is dropped by Escape', 'src/shell/bar-draft.js', '  return !s.ask;\n', '  return true;\n'],
   ['IY-5 the live UI asks', 'src/shell/start-open.js', "!uiIron(ctx.doc) || ", ''],
-  ['IY-5 the question never goes', 'src/shell/windows/configure-action.js', "if (ev.type === 'click' || ev.type === 'change') s.ask = false;", ''],
+  ['IY-5 a second try is not answered', 'src/shell/windows/action-iron/page.js', "if (s.ask) { s.ask = false; answerShut(say, foot('save')); }", ''],
   ['IY-7 Choose opens the bag and nothing more', 'src/shell/windows/inventory/iron.js', "if (asked) Object.assign(sc,", 'if (asked && !sc) Object.assign(sc,'],
   ['IY-7 the next list opens where the last was left (H164)', 'src/shell/windows/inventory/iron.js', 'if (sc.slot && sc.slot !== was) line.scrollTop = 0;', ''],
   ['IY-7 with only a choice left the button is off', 'src/shell/widgets/upgrade-line.js', '(!plan.picks.length && !pick)', '!plan.picks.length'],
@@ -492,5 +492,8 @@ const MUTANTS = [
   ['IY-9 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],
 ];
 
-const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top', pure: null, checks, mutants: MUTANTS, companion: {}, judges: {} };
+/* today's Configure Action keeps no copy, so its own answer lets it close too: with that answer planted as "ask" for a window with no copy (the new one always
+   has one), only the switch lets today's window close */
+const COMPANION = { 'IY-5 the live UI asks': ['src/shell/bar-draft.js', 's.ask = !!h && !!h.send &&', 's.ask = !h || !!h.send &&'] };
+const g = { guard: 'tests/iron-steady.mjs', green: 'Configure Action keeps its size, the report opens a cache, the bag names its pages and leads back, no notice covers it, Configure Action asks about a change not saved, and Supplies shows every offer, in the middle, and keeps a change until it is saved or discarded; a choice of gear opens on its pieces; Supplies opens on top', pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
 process.exit(process.argv.includes('--mutate') ? await mutate(g) : await plain(g));

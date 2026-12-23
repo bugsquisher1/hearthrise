@@ -522,7 +522,7 @@ export function ringPlan(card, at) {
       /* Inside Configure action on the card's slot: the control the card names (its hooks: the store rune to pick, the
          HP condition's −) until the player has changed the slot as the words ask (down to the card's goal HP: "press −
          until it reads 50%"), then Save. A card that only teaches rings nothing. */
-      const save = inWin('configure-action', '[data-x="save"]:not([disabled])');
+      const save = inWin('configure-action', '[data-x="save"]:not([disabled], [data-idle])');
       if (at.edited && !(Number.isFinite(card.goal) && Number.isFinite(at.cond0) && at.cond0 > card.goal)) return [save];
       const hooks = card.hooks || [];
       return hooks.length ? hooks.concat(save) : card.gotIt || readOnSight(card) ? [] : [save];

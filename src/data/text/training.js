@@ -125,9 +125,9 @@ export const TRAINING_TEXT = Object.freeze({
   bar_stop_wide: 'training',
   an_title: 'Training',
   an_level: '{skill} Level {level}',
-  an_xp_h: '{skill} XP per Hour',
+  an_xp_h: '{skill} XP/h',
   an_xp_h_item: '{xp} at 200%',
-  an_fee_h: 'Fee per Hour',
+  an_fee_h: 'Fee',
   an_fee_house: 'None at home',
   an_paid: 'Total Paid',
 

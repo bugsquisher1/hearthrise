@@ -249,7 +249,7 @@ const MUTANTS = [
   ['QW-DIE the page quotes the leader\'s blessed death for the party', 'src/shell/hunt-list.js', "  return worst ? seatDieWords(", "  return false ? seatDieWords("],
   ['QW-CHAT a chat line sent too fast is a change', 'src/shell/windows/chat.js', "refusalWords(r.error, 'chat')", 'refusalWords(r.error)'],
   ['QW-CHAT the party tab says "No messages yet"', 'src/shell/windows/chat.js', "t(NONE_YET[tab] || 'social.no_messages_yet')", "t('social.no_messages_yet')"],
-  ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes, !!page)", "levelXpOf(cs), [], !!page)"],
+  ['QW-DIE the hunt page forgets the party', 'src/shell/windows/hunts.js', "levelXpOf(cs), stakes });", "levelXpOf(cs), stakes: [] });"],
   ['QW-DIE Hunt again forgets the party', 'src/shell/go-ask.js', "lv.xp : null, stakesOf(how.heroes, cs));", "lv.xp : null);"],
   ['QW-DIE a boss room forgets its Blessings', 'src/shell/room-death.js', "  if (said) out.push(said);\n", ''],
   ["QW-DIE the tank's own line is the party's", 'src/shell/room-death.js', 'RISKS[risk].fallPm * HOLDER.linePm / 10000', 'RISKS[risk].fallPm / 10'],

@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-work.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-work.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.js src/shell/windows/work-jobs.js src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
+// mutant-anchors: src/shell/windows/work.js src/shell/windows/hunts.js src/shell/job-words.js src/shell/windows/work-jobs.js src/shell/windows/work-iron/order.js src/styles/iron-work.css src/shell/windows/skills.js src/session/trade-sections.js src/session/job-quotes.js src/session/tutorial-sections.js src/shell/launcher-coach.js src/shell/windows/shop.js src/shell/windows/item-tip.js src/styles/shell.css src/data/text/shop.js src/data/shell-windows.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -38,8 +38,7 @@
 //   AW-60 the windows say what an item is for (the Shop's Sell all junk, the House's short material, a ground's materials, a stack no one buys)
 //   AW-17 the skills are two ledgers (the combat one inside the Character window, tests/character-window.mjs); neither ledger scrolls at 922x423
 //         (the trades are the Work window's Skills tab); a character that has never fought sees the pointer to Hunts
-//   AW-J9 THE IRON WORK WINDOW IN A HUNT AT 1366x768 (fin3, 20-work-hunting): the picked job's sheet ends inside its column (it scrolls inside its own
-//         border), and while no job can start what the job is worth stands before the off Start
+//   AW-J9 THE IRON WORK BOARD IN A HUNT AT 1366x768 (?ui=iron): the picked job's Start is in view, off, and says why no job can start
 //   AW-73 ON A PHONE THE CARD'S CROSS IS DRAWN IN ITS BUTTON (door panel 2026-11-04): static, it lay over the words in the middle of every closable card
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
@@ -906,7 +905,7 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    if (runs('AW-J9')) { // AW-J9 the iron Work window in a hunt at 1366x768 keeps the picked job's sheet whole (fin3, 20-work-hunting)
+    if (runs('AW-J9')) { // AW-J9 the iron Work board in a hunt at 1366x768 keeps the picked job's Start whole, off, with its reason (the approved board, 2026-12-22)
       const W = '[data-hs-win="skills-trade"]';
       const hunting = (e) => {
         e.state = Object.assign({}, e.state, { bank_cap: 40 });
@@ -916,22 +915,18 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, errors, up } = await open({ viewport: { width: 1366, height: 768 }, mutateEnv: hunting, before: (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) });
       if (!up || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-J9 the hunt\'s Work window did not open under the switch');
       else {
-        await wait(page, (w) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-job-why'), W, 4000).catch(() => {});
-        await page.waitForTimeout(700);
+        await wait(page, (w) => { const b = document.querySelector(w + ' .wk-start'); return !!b && b.getClientRects().length > 0 && !!b.getAttribute('data-off-why'); }, W, 6000).catch(() => {});
         const r = await page.evaluate((w) => {
-          const win = document.querySelector(w), side = win && win.querySelector('.hw-jobs-side'), sheet = win && win.querySelector('.hw-jobs-detail');
-          if (document.documentElement.getAttribute('data-ui') !== 'iron' || !side || !sheet || !sheet.querySelector('.hw-job')) return null;
-          const b = (e) => e.getBoundingClientRect(), sd = b(side), sh = b(sheet), wn = b(win);
-          const foot = Math.min(sd.top + side.clientTop + side.clientHeight, wn.bottom);
-          const go = sheet.querySelector('.hw-work-go'), worth = sheet.querySelector('.hw-job-why');
-          return { out: !!win.querySelector('.hw-jobs.is-out'), sheetFoot: Math.round(sh.bottom), foot: Math.round(foot), sheetTop: Math.round(sh.top),
-            worthFirst: !!go && !!worth && b(worth).top < b(go).top };
+          const win = document.querySelector(w), board = win && win.querySelector('.wk-board'), go = board && board.querySelector('.wk-start');
+          if (document.documentElement.getAttribute('data-ui') !== 'iron' || !go || !go.getClientRects().length) return null;
+          const g = go.getBoundingClientRect(), top = document.elementFromPoint(g.left + g.width / 2, g.top + g.height / 2);
+          return { off: go.disabled, why: go.getAttribute('data-off-why') || '', seen: !!top && go.contains(top), foot: Math.round(g.bottom), winFoot: Math.round(win.getBoundingClientRect().bottom) };
         }, W);
-        if (!r) fails.push('AW-J9 the Work window drew no picked job under the switch');
+        if (process.env.AWJ9_SAY) console.log('AW-J9', JSON.stringify(r));
+        if (!r) fails.push('AW-J9 the Work board drew no Start under the switch');
         else {
-          if (!r.out) fails.push('AW-J9 in a hunt the Jobs board does not say that no job can start');
-          if (r.sheetFoot > r.foot + 1) fails.push('AW-J9 the job\'s sheet is cut by its column: its foot at ' + r.sheetFoot + ', the column ends at ' + r.foot);
-          if (!r.worthFirst) fails.push('AW-J9 in a hunt the off Start stands before what the job is worth');
+          if (!r.off || !r.why) fails.push('AW-J9 in a hunt the board does not say why no job can start: ' + JSON.stringify(r));
+          if (!r.seen || r.foot > r.winFoot) fails.push('AW-J9 the picked job\'s Start is cut or covered: ' + JSON.stringify(r));
         }
         await shot(page, 'work-iron-1366-hunt');
       }
@@ -973,7 +968,7 @@ async function checks(overrides, shots, opts) {
           const inWin = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="hunts"] > .hs-win-coach .hs-pointer'); return p ? p.textContent : null; });
           if (r1.join() !== 'mill_cellar') fails.push('AW-17b with Hunts open on the phone the ring is on ' + JSON.stringify(r1) + ', wanted the Mill Cellar line');
           /* inside the window it says its words for there (board 2026-10-25 #20: never "Open Hunts" over the open Hunts), and the ringed line first (playtest 10-29) */
-          if (!inWin || !/Select Mill Cellar, then Enter/.test(inWin) || /Open Hunts/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
+          if (!inWin || !/Select Mill Cellar, then the Enter button/.test(inWin) || /Open Hunts/.test(inWin)) fails.push('AW-17b the card is not inside the Hunts sheet, in its words for there: ' + JSON.stringify(inWin));
           if (shots) await shot(page, 'alpha-922x423-first-minute-hunts');
           await page.keyboard.press('Escape');
           await page.waitForTimeout(300);
@@ -1066,8 +1061,8 @@ const MUTANTS = [
   ['AW-22 an hour picks the whole day', 'src/shell/windows/work-spans.js', '  if (!hours) return q.count;', '  if (hours < 2) return q.count;'],
   ['AW-22 the running job has no line', 'src/shell/windows/work-jobs.js', "  cls(line, 'is-on', !!job);", "  cls(line, 'is-on', false);"],
   ['AW-22 Stop collects instead', 'src/shell/windows/work-jobs.js', "() => endTradeJob(ctx.account, cs, true)", "() => endTradeJob(ctx.account, cs, false)"],
-  ['AW-J9 the job\'s sheet is cut by its column again', 'src/styles/work.css', ':root[data-ui="iron"] .hw-jobs-detail { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }', ''],
-  ['AW-J9 in a hunt the off Start comes first again', 'src/styles/work.css', ':root[data-ui="iron"] .hw-jobs.is-out .hw-jobs-detail > .hw-work-row > :is(.hw-job-spans, .hw-job-amt, .hw-work-go) { order: 11; }', ''],
+  ['AW-J9 Start lies under the board\'s fold', 'src/styles/iron-work.css', '.wk-do { position: sticky; bottom: 0;', '.wk-do {'],
+  ['AW-J9 in a hunt the off Start says nothing', 'src/shell/windows/work-iron/order.js', "attr(start, 'data-off-why', why || null);", "attr(start, 'data-off-why', null);"],
   ['AW-22 the last job is cut to one line', 'src/styles/work.css', '.hw-jobs-now:not(.is-on) > .hw-jobs-last { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }', ''],
   ['AW-22 the work day is not said', 'src/shell/windows/work.js', "  text(dayEl.firstElementChild, !day ? '' : leftMs > 0", "  text(dayEl.firstElementChild, true ? '' : leftMs > 0"],
   /* (the hearth line's two, never shown and its Stop sending nothing, and the watched fuel run's re-read, retired with the fuel runs:
@@ -1145,7 +1140,7 @@ const MUTANTS = [
   ['jobs: a quote\'s time names nothing (qa-mid-1211 a)', 'src/data/text/work.js', "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). Takes {hours}.',", "  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting). {hours}.',"],
   ['jobs: a short job\'s dot is a word that ends a line (qa-mid-1211 b)', 'src/shell/windows/work-jobs.js', '  return [short.head].concat(short.places.length ? [SEP_PART].concat(', "  return [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? [].concat("],
   /* QA pass 14 */
-  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use) }', 'stock: stockOf(b.stock), use: {} }'],
+  ['jobs: the real use an hour is not read', 'src/session/job-quotes.js', 'stock: stockOf(b.stock), use: useOf(b.use), work', 'stock: stockOf(b.stock), use: {}, work'],
   ['jobs: a bad rate is read', 'src/session/job-quotes.js', 'Number.isFinite(n) && n > 0 && n < 1e9', 'Number.isFinite(n)'],
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
@@ -1168,7 +1163,7 @@ const MUTANTS = [
   ['jobs: the away card never reads the job\'s result', 'src/shell/alerts.js', "{ askPast(cs, a); askJob(cs, a); }", "{ askPast(cs, a); }"],
   ['jobs: a count beside a plain name', 'src/shell/windows/shop.js', "import { shopOf, bagOf,", "const oneOff = (n, id) => whole(n) + ' ' + itemName(id);\nimport { shopOf, bagOf,"],
   ['jobs: a refused start keeps the old quote', 'src/session/trade-intents.js', '    if (recipe && b.quote) replaceQuote(cs, recipe, b.quote);\n', ''],
-  ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at)', 'Math.max(0, ends - Date.now())'],
+  ['jobs: a job\'s length is the browser\'s', 'src/session/job-quotes.js', 'Math.max(0, ends - at) + rule : count(q.spent_ms)', 'Math.max(0, ends - Date.now()) + rule : count(q.spent_ms)'],
   ['jobs: the coach reads no trade XP', 'src/session/tutorial-sections.js', '    tradeXp: tradeXpOf(cs),\n', ''],
   ['jobs: a gathering trade opens the Weighhouse card', 'src/session/tutorial-sections.js', "Object.hasOwn(TRADES, id) && TRADES[id].stage === 'make'", 'Object.hasOwn(TRADES, id)'],
   ['jobs: the coach rings no job', 'src/shell/launcher-coach.js', "typeof g.job !== 'string' ? [] : [inWin(", "true ? [] : [inWin("],

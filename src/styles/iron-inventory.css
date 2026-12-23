@@ -175,7 +175,7 @@
 :root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) [data-hs-widget="party"] { min-width: 0; width: 160px; }
 :root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) .hp-party { width: 160px; min-width: 0; }
 :root[data-ui="iron"] .hs-shell:has(.iv.is-tight .iv-item.is-on) .hp-party .hp-line > :not(.hp-name) { display: none; }
-:root[data-ui="iron"] .hs-win[data-hs-win="inventory"]:has(> .hs-win-body > .iv.is-tight) { width: var(--iv-tight, auto) !important; }
+:root[data-ui="iron"] .hs-win[data-hs-win="inventory"]:has(> .hs-win-body > .iv.is-tight) { min-width: var(--iv-tight, auto); max-width: var(--iv-tight, none); }
 :root[data-ui="iron"] .iv.is-tight .iv-foot { gap: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .iv.is-tight .iv-foot > :is(.iv-coin, .hw-gold, .hw-gold + .ik-vdiv) { display: none; }
 

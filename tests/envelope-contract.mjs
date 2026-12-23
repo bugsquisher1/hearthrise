@@ -213,9 +213,10 @@ function contract(R, cs, body, tl) {
   const wd = R.TJ.workDayOf(cs);
   need('work_day', !!wd && isNum(wd.capMs) && wd.capMs > 0 && isNum(wd.leftMs) && wd.leftMs <= wd.capMs,
     'workDayOf yields ' + JSON.stringify(wd) + ' from ' + JSON.stringify(body.work_day).slice(0, 200));
-  // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run
+  // combat training (2027-04-16-combat-training.sql): the yard's four quotes at the server's fee and the house dummy's ladder; a hunter has no run;
+  // no longest session (1470: max_hours null, Tyler 2026-12-21)
   const tr = R.TR.trainingOf(cs);
-  need('training', !!tr && tr.skills.length === 4 && tr.maxHours > 0 && tr.run === null && tr.quotes.length === 4
+  need('training', !!tr && tr.skills.length === 4 && tr.maxHours === null && tr.run === null && tr.quotes.length === 4
     && tr.quotes.every((q) => Number.isInteger(q.feeH) && q.feeH > 0 && Number.isInteger(q.level))
     && !!tr.dummy && tr.dummy.ladder.length === 4 && Number.isInteger(tr.dummy.nextPrice) && tr.dummy.nextPrice > 0,
     'trainingOf yields ' + JSON.stringify(tr) + ' from ' + JSON.stringify(body.training).slice(0, 200));
@@ -258,6 +259,9 @@ function contract(R, cs, body, tl) {
   need('hunt_after', !!ha && ha.choice === 'job' && ha.skill === null && Number.isInteger(ha.graceS) && ha.graceS > 0
     && !!ha.now && typeof ha.now.session === 'string' && ha.now.choice === 'job' && ha.now.done === null,
     'huntAfterOf yields ' + JSON.stringify(ha) + ' from ' + JSON.stringify(body.hunt_after).slice(0, 240));
+  // train after a job (1650-job-then-train.sql): a hero that never set it reads off, with no last job
+  const jt = R.JT.jobThenOf(cs);
+  need('job_then', !!jt && jt.train === null && jt.last === null, 'jobThenOf yields ' + JSON.stringify(jt) + ' from ' + JSON.stringify(body.job_then));
   // each ground's Setup (2026-12-05-hunt-setup-per-ground.sql `hunt_setup`, read by company-sections.js groundSetupOf for Go as and the plan)
   const hs = body.hunt_setup;
   const hk = hs && typeof hs === 'object' ? Object.keys(hs) : [];
@@ -299,6 +303,10 @@ function contract(R, cs, body, tl) {
   need('recruits', !!rc && rc.ready === true && Number.isInteger(rc.at) && rc.at > 1 && Number.isInteger(rc.level) && rc.level >= rc.at && rc.slots.length === 3
     && !rc.slots.includes(rc.first) && rc.sets.length === 3 && new Set(rc.sets).size === 3,
     'recruitsOf yields ' + JSON.stringify(rc) + ' from ' + JSON.stringify(body.recruits));
+  // the hero's own counters (`progress`, 1533-lifetime-hunting.sql): its finished hunts, their time and its Rares, the Character screen's lifetime rows
+  const lf = R.CIF.lifetime(cs), lifeRow = (k) => { const r = (Array.isArray(body.progress) ? body.progress : []).find((x) => x.kind === 'stat' && !x.period && x.key === 'life:' + k); return r ? r.value : null; };
+  need('progress', lifeRow('hunts') >= 1 && lf.hunts === lifeRow('hunts') && lifeRow('hunt_ms') > 0 && lf.huntMs === lifeRow('hunt_ms') && lf.rares === lifeRow('rares') && lf.rares > 0,
+    'lifetime yields ' + JSON.stringify(lf) + ' from ' + JSON.stringify(body.progress));
   // the bag's next rung (2027-04-15-bag-expand-view.sql): the cap and bank.0 at the server's price, the Storage window's Expand
   const be = R.IS.bagExpandOf(cs);
   need('bag_expand', !!be && be.cap === 100 && be.rung === 0 && !!be.next && be.next.offer === 'bank.0' && be.next.gold === 3000 && be.next.adds === 20,
@@ -381,7 +389,7 @@ function contract(R, cs, body, tl) {
     'the features section is ' + JSON.stringify(sw));
   /* the Characters window's Rename (2026-12-04-hero-rename.sql): what a new name costs this hero now */
   const rn = R.IS.renameOf(cs);
-  need('rename', !!rn && isNum(rn.price) && rn.price > 0 && isNum(rn.level) && typeof rn.available === 'boolean',
+  need('rename', !!rn && rn.free === true && rn.price === 0 && isNum(rn.fullPrice) && rn.fullPrice > 0 && isNum(rn.level) && typeof rn.available === 'boolean',
     'renameOf yields ' + JSON.stringify(rn) + ' from ' + JSON.stringify(body.rename));
   const bl = R.IS.blessingsOf(cs);
   /* ONE Blessing (1063-level-costs.sql: hr_blessings_view's one-row `tiers`, tier 1; the three tiers and their tables are gone) */
@@ -527,11 +535,11 @@ function sheetContract(R, cs, body) {
 export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events', 'hunt_server_now_ms', 'hunt_settings', 'hunt_analyzer',
   'party', 'party_people', 'stamina', 'premium', 'account', 'inventory', 'equipment', 'skills', 'state', 'bank', 'buffs', 'hero_slots',
   'name', 'bag_rules', 'shop', 'hunt_presets', 'role', 'party_invites', 'party_notices', 'time_blocks', 'blessings',
-  'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
+  'progress', 'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
   'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'mounts', 'hall_works', 'hunt_equip',
-  'leave_then', 'crowns', 'world_boss']);
+  'leave_then', 'crowns', 'world_boss', 'job_then']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -565,6 +573,10 @@ async function seedS2(db, M, H) {
   /* hunt_bests: an earlier 30-minute solo hunt on the Mill Cellar, finished and folded by the server's own fold
      (2026-11-04-hunt-bests.sql): 1,000 XP and 100 gp of coins in half an hour = 2,000 XP and 200 gp an hour. */
   await past('2 hours', 1000, 100);
+  /* progress: the lifetime counters as the server's own triggers write them at a hunt's end and a Rare's find (1533-lifetime-hunting.sql hr_life_hunt,
+     hr_life_rare; its self-check proves the writing). The hunts above are planted already ended, so nothing fired. */
+  await db.query("insert into public.player_progress (user_id, slot, kind, key, period_key, value, state, updated_at) select $1, 0, 'stat', k, '', v, 'active', now() "
+    + "from (values ('life:hunts', 2::bigint), ('life:hunt_ms', 3600000), ('life:rares', 1)) as x(k, v)", [me]);
 }
 
 /* Every section key a client reader reads, from the source. */
@@ -595,7 +607,7 @@ async function readers(root) {
     TS: await import(u('src/session/tally-sections.js')), JW: await import(u('src/session/jewelry-sections.js')), WB: await import(u('src/session/world-boss.js')), LE: await import(u('src/session/live-event-sections.js')),
     TR: await import(u('src/session/training-sections.js')), FX: await import(u('src/session/faction-sections.js')),
     TWR: await import(u('src/session/tower-sections.js')), CAT: await import(u('src/session/catacomb-sections.js')),
-    HA: await import(u('src/session/hunt-after-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
+    HA: await import(u('src/session/hunt-after-sections.js')), JT: await import(u('src/session/job-then-sections.js')), CO: await import(u('src/session/company-sections.js')), DG: await import(u('src/session/danger-sections.js')),
     GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')), LT: await import(u('src/session/leave-then-sections.js')),
     CR: await import(u('src/session/crowns-sections.js')),
@@ -603,6 +615,7 @@ async function readers(root) {
     TD: await import(u('src/data/talents.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
     MT: await import(u('src/session/mount-sections.js')),
+    CIF: await import(u('src/shell/windows/character/iron-facts.js')),
     TP: await import(u('src/session/tally-party.js')),
     HW: await import(u('src/session/hall-works-sections.js')), HWD: await import(u('src/data/hall-works.js')),
     PC: await import(u('src/session/piece-sections.js')),
@@ -819,7 +832,7 @@ const DB_MUTANTS = [
   ['hunt_bests', 'public.hr_hunt_bests_view(uuid,integer)', "'min_ms', (extract(", "'minms', (extract("],  ['depot', 'public.hr_depot_view(uuid,integer)', "'cap', public.hr_depot_cap(p_user),", "'capacity', public.hr_depot_cap(p_user),"],
   ['home', 'public.hr_home_view(uuid,integer)', "'rooms', coalesce((select jsonb_agg(", "'room_list', coalesce((select jsonb_agg("],
   ['now', 'public.hr_state_of(uuid,integer)', "'now', now(),", "'stamp', now(),"],
-  ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'price', r.base + r.per_level * v_lv,", "'cost', r.base + r.per_level * v_lv,"],
+  ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'full_price', v_full,", "'whole_price', v_full,"],
   ['tally', 'public.hr_tally_section(uuid,integer)', "'per_day', cfg.paid_per_day,", "'perday', cfg.paid_per_day,"],
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
   /* (lane/cloud-company-flame) the lit `flame` section (1160): a renamed luck reads as none */
@@ -872,6 +885,8 @@ const DB_MUTANTS = [
   ['catacomb', 'public.hr_catacomb_section(uuid,integer)', "'door_every', w0.landing_every,", "'landing_every', w0.landing_every,"],
   /* lane/c-hunt-itinerary: the hunt page's control and the analyzer's line read the grace and the running hunt's own choice */
   ['hunt_after', 'public.hr_hunt_after_section(uuid,integer)', "'grace_s', v_grace,", "'grace', v_grace,"],
+  /* claude/project-thread-13w51h: the new Work screen's "Train after this job" reads the hero's skill */
+  ['job_then', 'public.hr_job_then_section(uuid,integer)', "return jsonb_build_object('train', v_skill, 'last', v_last);", "return jsonb_build_object('skill', v_skill, 'last', v_last);"],
   ['company', 'public.hr_company_view(uuid,integer)', "'wear_upgrades', coalesce(", "'wear', coalesce("],
   ['company', 'public.hr_company_view(uuid,integer)', "'keep_going', coalesce(", "'keep', coalesce("],
   /* lane/k9778z-leave: a Join or Invite from a hunt reads its plan from the hero's envelope */

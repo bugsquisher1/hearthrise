@@ -212,7 +212,7 @@ export function assignmentOf(cs) {
   /* a hero at a job (09 4.17): its pointer is idle and the server refuses every other start, so the job is what it is doing */
   const job = !st.active_kind || st.active_kind === 'idle' ? openJobOf(cs) : null;
   if (job) return { kind: 'busy', where: null, text: job.due ? t('work.doing_due', { name: job.name }) : t('work.doing', { name: job.name }) };
-  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle', { town: TOWN_NAME }) };
+  if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle', { town: TOWN_NAME }), short: t('link.idle') };
   const what = townActivityWords(st) || String(st.active_kind).replace(/_/g, ' ');
   return { kind: 'busy', where: null, text: t('link.in_town', { what }) };
 }

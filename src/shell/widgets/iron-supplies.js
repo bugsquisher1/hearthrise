@@ -1,47 +1,80 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/widgets/iron-supplies.js — FOOD, DRINK AND AMMUNITION ON THE NEW ACTION BAR (?ui=iron; owner 2026-12-22: they come off the
-// ability slots and stand once each in Supplies).
+// ability slots and stand once each on the bar).
 //
 //   the sockets          one a kind, showing the supply used next: the first rule that is on and has something to spend. Low is ten or
 //                        fewer carried: amber with another rule or the shop behind it, a red rim with nothing behind it
-//   the Supplies window  every rule the hero's twenty slots hold for food, drink and ammunition, in the order they are used: earlier or
-//                        later, the percent, on or off, remove, add. The same saved slots Configure Action edits, never a second copy
+//   the Supplies window  every rule the hero's twenty slots hold for food and drink, in the order they are used: what each restores, earlier
+//                        or later, the percent, on or off, remove, add. The same saved slots Configure Action edits, never a second copy
+//                        (ammunition's rules stand in the Equipment window: iron-equip.js)
 //
-// Every press is ONE intent, the whole bar restated (bar-draft.js sendBar), and the window redraws from the server's answer. The percent is
-// held here for a moment while it is being pressed, then sent once.
+// The window's presses edit a copy of the bar and Save sends it (iron-draft.js); this file only draws.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { ITEMS } from '../../data/items.js';
 import { sheafOfStore } from '../../data/supply-basics.js';
-import { shootsItem } from '../../data/hunt-roles.js';
-import { ammoPerShot } from '../../core/ammo.js';
+import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
+import { ammoPerShot, honeOf } from '../../core/ammo.js';
 import { settingsOf } from '../../session/hunt-sections.js';
-import { equipmentOf, skillsOf } from '../../session/item-sections.js';
+import { skillsOf } from '../../session/item-sections.js';
 import { IK } from '../../render/iron-kit.js';
-import { text, attr, cls } from '../../render/paint.js';
+import { text, attr, cls, style } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { shotPlan, mainShot } from '../ammo-plan.js';
-import { storeOf, serverBar, sendBar, swapPlan, startConditions } from '../bar-draft.js';
-import { assignToBar } from '../bar-assign.js';
+import { storeOf } from '../bar-draft.js';
 import { tableOf } from '../action-table.js';
-import { BAR_SUPPLIES, belowOf } from '../bar-groups.js';
+import { belowOf } from '../bar-groups.js';
+import { needOf } from '../item-lore.js';
 import { itemIconHtml, itemName } from './bits.js';
+import { atLeast, atMost, isAsking } from './iron-draft.js';
 import { drawSweep } from './iron-slots.js';
 import { statusRow, leftRow, line, waitRows, whenRows, whenWords } from './iron-waits.js';
 
 /** Carried units at or under which a supply is low. */
 export const LOW = 10;
-const STEP = 5, LEAST = 5, MOST = 95;   // the percent's press, and its ends
-const SEND_MS = 700;                    // how long after the last press the percent is sent
-const EDITS = new WeakMap();            // the CharacterSession -> Map(slot -> { id, value, timer }) while a percent is being pressed
+const LOW_HONE = 2;                    // ...a whetstone lasts fifty swings
 const SHOWN = new WeakMap();            // the window's body -> the markup it holds
 
 export const KIND_NAME = Object.freeze({ food: t('hud.food'), drink: t('hud.drink'), ammo: t('hud.ammo') });
 const STAT_NAME = Object.freeze({ food: t('hud.hp'), drink: t('hud.mana') });
+const OVER_S = CONSUMABLE_RULES.overTimeMs / 1000;
+
+/* What one of a food or drink restores: the server's number for a shop row, else the catalogue's; null for ammunition or one it has not sent. */
+function amountOf(set, id) {
+  const c = CONSUMABLES[id], row = (set.store || []).find((x) => x.id === id);
+  return row && row.amount ? row.amount : c && c.source !== 'store' ? c.amount : null;
+}
+
+/** What `n` restored splits into (consumables.js: half at once, the rest over six seconds): { now, rest }. Pure. */
+export function splitOf(n) {
+  const now = Math.floor((n * CONSUMABLE_RULES.instantPct) / 100);
+  return { now, rest: n - now };
+}
+
+/* "+72 Health" over "36 now, 36 over 6s": the same two lines on a rule and on an offer. `n`: what it restores to this hero. */
+function givesHtml(kind, n) {
+  if (!(n > 0)) return '<span class="hi-gives"></span>';
+  const s = splitOf(n);
+  return '<span class="hi-gives"><b>' + t('ironhud.gives', { n: whole(n), what: STAT_NAME[kind] }) + '</b><small>' + t('ironhud.split', { now: whole(s.now), rest: whole(s.rest), secs: OVER_S }) + '</small></span>';
+}
+
+/* The tooltip rows of a food or drink: what it restores and how fast, and what each hundred costs at the shop's `price`. */
+function givesRows(kind, n, price) {
+  if (!(n > 0)) return '';
+  const s = splitOf(n), stat = STAT_NAME[kind];
+  return IK.row(t('ironhud.restores'), whole(n) + ' ' + stat) + IK.row(t('ironhud.at_once'), whole(s.now), { sub: true }) + IK.row(t('ironhud.over_time', { secs: OVER_S }), whole(s.rest), { sub: true })
+    + (price > 0 ? IK.row(t('ironhud.per_hundred', { what: stat }), gold(Math.round((price / n) * 100))) : '');
+}
+
+/** What an item asks of the hero, as a tooltip row ('' with nothing to ask). */
+export function needRow(cs, id) {
+  const need = needOf(id, skillsOf(cs), null);
+  return need ? IK.row(need.brief, t(need.short ? 'ironhud.not_met' : 'ironhud.is_met'), { tone: need.short ? 'loss' : 'gain' }) : '';
+}
 
 /* What stands behind a slot of `kind` when it fires: { id, n (null: never runs out), price, sheaf, some }. `count(sl)` is the bar's own count. */
 function stockOf(sl, kind, set, count, worn) {
@@ -77,7 +110,12 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
       next = { slot: null, sl: null, on: true, some: true, ...rule, id: has ? shot.id : shot.store.id, n: shot.free ? null : has ? shot.n : null, price: has ? null : shot.store.price, sheaf: has ? 1 : sheafOfStore(shot.store), stored: !!shot.store };
     }
   }
-  const low = !!next && next.price === null && next.n !== null && next.n <= LOW;
+  /* a whetstone is worn in the same slot and is no one's shot (core/ammo.js honeOf): what the hero carries of it */
+  if (kind === 'ammo' && !next && honeOf({ ammo: worn }, ITEMS) && HUNT_ROLES[set.role] && HUNT_ROLES[set.role].melee) {
+    const n = ((bag || []).find((r) => r.id === worn) || { qty: 0 }).qty;
+    if (n > 0) next = { slot: null, sl: null, on: true, some: true, hone: true, id: worn, n, price: null, sheaf: 1 };
+  }
+  const low = !!next && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
   const backed = low && (next.stored === true || rules.some((r) => r !== next && r.slot !== next.slot && r.on && r.some && (r.price !== null || r.n > LOW)));
   return { kind, rules, next, low, backed };
 }
@@ -85,12 +123,31 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
 /* ── the sockets ── */
 
 export const supplyHtml = (kind) => '<button type="button" class="hi-sup" data-hs-act="hi-supply" data-kind="' + kind + '" aria-haspopup="dialog"><span class="hi-sup-ico"></span>'
-  + '<canvas class="hi-sweep" width="24" height="24" aria-hidden="true"></canvas><b class="hi-sec"></b><small class="hi-qty"></small><i class="hi-mark" aria-hidden="true"></i><i class="hi-lamp" aria-hidden="true"></i></button>';
+  + '<canvas class="hi-sweep" width="24" height="24" aria-hidden="true"></canvas><b class="hi-sec"></b><small class="hi-qty"></small><span class="hi-shop">' + t('ironhud.shop') + '</span><i class="hi-mark" aria-hidden="true"></i><i class="hi-lamp" aria-hidden="true"></i></button>';
+
+const DRAWN = new Map();   // a picture's src -> how far its drawn part stands from the middle, in screen px at two to one
+
+/* Set an item's picture in the middle of its socket by what is drawn, not by its 32 px box (a mug stands on the box's floor). */
+function centreArt(img) {
+  if (!img) return;
+  const put = () => { const [x, y] = DRAWN.get(img.src); style(img, '--hi-ax', String(x)); style(img, '--hi-ay', String(y)); };
+  const read = () => {
+    const c = img.ownerDocument.createElement('canvas'), w = c.width = img.naturalWidth, h = c.height = img.naturalHeight, g = w && h ? c.getContext('2d', { willReadFrequently: true }) : null;
+    if (!g) return;
+    g.drawImage(img, 0, 0);
+    const px = g.getImageData(0, 0, w, h).data;
+    let l = w, r = -1, top = h, foot = -1;
+    for (let i = 3; i < px.length; i += 4) if (px[i] > 0) { const x = ((i - 3) / 4) % w, y = Math.floor((i - 3) / 4 / w); l = Math.min(l, x); r = Math.max(r, x); top = Math.min(top, y); foot = Math.max(foot, y); }
+    DRAWN.set(img.src, r < 0 ? [0, 0] : [w - 1 - l - r, h - 1 - top - foot]);
+    put();
+  };
+  if (DRAWN.has(img.src)) put(); else if (img.complete && img.naturalWidth) read(); else img.addEventListener('load', read, { once: true });
+}
 
 /** Patch a kind's socket. `left`: the ms left of the cooldown food and drink share (0 with none running); `waits`: its condition does not hold now. */
 export function patchSupply(b, ctx, p, left, waits) {
   const r = p.next || p.rules[0] || null, id = r && r.id ? r.id : '', out = !!r && !p.next;
-  if (b.getAttribute('data-item') !== id) { attr(b, 'data-item', id); b.querySelector('.hi-sup-ico').innerHTML = id ? itemIconHtml(ctx.glyphs, id) : ''; }
+  if (b.getAttribute('data-item') !== id) { attr(b, 'data-item', id); b.querySelector('.hi-sup-ico').innerHTML = id ? itemIconHtml(ctx.glyphs, id) : ''; centreArt(b.querySelector('.hi-sup-ico > img')); }
   attr(b, 'data-slots', p.rules.map((x) => x.slot).join(' '));
   cls(b, 'is-empty', !id);
   cls(b, 'is-out', out);
@@ -99,7 +156,7 @@ export function patchSupply(b, ctx, p, left, waits) {
   cls(b, 'is-low', !!id && (out || (p.low && !p.backed)));
   cls(b, 'is-backed', p.low && p.backed);
   cls(b, 'is-shop', !!p.next && p.next.price !== null);
-  attr(b.querySelector('.hi-mark'), 'data-mark', out ? 'miss' : p.next && p.next.price !== null ? 'coin' : null);
+  attr(b.querySelector('.hi-mark'), 'data-mark', out ? 'miss' : null);
   text(b.querySelector('.hi-qty'), !id ? '' : out ? '0' : p.next.price !== null ? gold(p.next.price) : p.next.n === null ? '∞' : whole(p.next.n));
   text(b.querySelector('.hi-sec'), id && left > 0 ? String(Math.ceil(left / 1000)) : '');
   drawSweep(b.querySelector('.hi-sweep'), id && left > 0 ? left / CONSUMABLE_RULES.laneMs : 0);
@@ -119,49 +176,66 @@ function stateRows(p, { left, unmet }) {
 /** A socket's tooltip. `restores(kind, n)`: what `n` restores to this hero now; `now`: { left, unmet (iron-waits.js unmetOf) }. */
 export function supplyTipHtml(ctx, p, restores, now) {
   const r = p.next || p.rules.find((x) => x.id) || null;
-  if (!r) return IK.tip({ name: KIND_NAME[p.kind], sub: t('ironhud.none') }, p.kind === 'ammo' ? IK.row(t('ironhud.used_with'), t('ironhud.bows')) : '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
-  const c = CONSUMABLES[r.id], row = settingsOf(ctx.character).store.find((x) => x.id === r.id);
-  const amount = p.kind === 'ammo' ? null : row && row.amount ? row.amount : c ? c.amount : null;
-  let body = stateRows(p, now) + '<div class="ik-tip-rule"></div>' + (amount ? IK.row(t('ironhud.restores'), whole(restores(p.kind, amount)) + ' ' + STAT_NAME[p.kind]) : '');
+  if (!r) return IK.tip({ name: KIND_NAME[p.kind], sub: t('ironhud.none') }, '', IK.row(t('ironhud.click'), t('ironhud.set_supplies')));
+  const amount = p.kind === 'ammo' ? null : amountOf(settingsOf(ctx.character), r.id);
+  let body = stateRows(p, now) + '<div class="ik-tip-rule"></div>' + (amount ? givesRows(p.kind, restores(p.kind, amount), r.price) : '');
   body += IK.row(t(r.price !== null ? 'ironhud.shop_price' : 'hud.ir_carried'), p.next ? stockWords(r) : '0', p.low || !p.next ? { tone: 'loss' } : {});
-  body += r.sl && (r.sl.conditions.length || p.kind !== 'ammo') ? whenRows(r.sl) : IK.row(t('ironhud.use_when'), t('ironhud.every_shot'));
+  body += r.sl && (r.sl.conditions.length || p.kind !== 'ammo') ? whenRows(r.sl) : r.hone ? '' : IK.row(t('ironhud.use_when'), t('ironhud.every_shot'));
   if (p.kind !== 'ammo') body += IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 }));
   const rest = p.rules.filter((x) => x.slot !== r.slot && x.on && x.id);
   const foot = rest.map((x, i) => IK.row(i ? '' : t('ironhud.backup'), itemName(x.id) + (x.some ? '' : ', ' + t('ironhud.none_left')))).join('');
   return IK.tip({ name: itemName(r.id), sub: KIND_NAME[p.kind] }, body, foot);
 }
 
+/** The tooltip of a food or drink in the window: every fact it is picked by. `r`: { kind, id, n, price }; `rule`: its slot on the bar, if it has one. */
+export function foodTipHtml(ctx, r, restores, rule = null) {
+  const cs = ctx.character, amount = amountOf(settingsOf(cs), r.id), shop = r.price !== null;
+  return IK.tip({ name: itemName(r.id), sub: KIND_NAME[r.kind] }, givesRows(r.kind, amount ? restores(r.kind, amount) : 0, r.price) + IK.row(t('ironhud.shared_cooldown'), t('ironhud.secs', { n: CONSUMABLE_RULES.laneMs / 1000 })) + needRow(cs, r.id),
+    IK.row(t(shop ? 'ironhud.shop_price' : 'hud.ir_carried'), shop ? t('ironhud.price_each', { price: gold(r.price) }) : whole(r.n || 0), !shop && !(r.n > 0) ? { tone: 'loss' } : {}) + (rule ? whenRows(rule) : ''));
+}
+
 /* ── the Supplies window ── */
 
-export const suppliesHtml = () => IK.win('<div class="hi-rules"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p><div class="hi-sup-foot">'
-  + '<div class="hi-pop is-add"><div class="ik-panel hi-pop-list" role="group" aria-label="' + t('ironhud.add_supply') + '"></div>' + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false', 'aria-haspopup': 'true' } }) + '</div></div>',
+/** The kinds the Supplies window holds. */
+export const WINDOW_KINDS = Object.freeze(['food', 'drink']);
+
+export const suppliesHtml = () => IK.win('<div class="hi-rules"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p><div class="hi-sup-foot"><span class="hi-ask" role="alert"></span>'
+  + IK.btn(t('ironhud.discard'), { act: 'hi-sup-discard' }) + '<div class="hi-pop is-add"><div class="ik-panel hi-pop-list" role="group" aria-label="' + t('ironhud.add_supply') + '"></div>' + IK.btn(t('ironhud.add_supply'), { act: 'hi-rule', attrs: { 'data-x': 'add', 'aria-expanded': 'false', 'aria-haspopup': 'true' } }) + '</div>' + IK.btn(t('ironhud.save'), { act: 'hi-sup-save', primary: true }) + '</div>',
 { title: t('ironhud.supplies'), cls: 'hi-supwin', cells: [{ kind: 'close', act: 'hi-sup-close', label: t('controls.close') }], attrs: { role: 'dialog', 'aria-label': t('ironhud.supplies') } });
 
-const editsOf = (cs) => { if (!EDITS.has(cs)) EDITS.set(cs, new Map()); return EDITS.get(cs); };
-const editOf = (cs, r) => { const e = editsOf(cs).get(r.slot); return e && e.id === r.sl.action.id ? e : null; };
+/* (the name's press has the item's own tooltip over it, so no `title` of the browser's) */
+const press = (x, slot, label, body, o = '') => '<button type="button" class="hi-r-' + x + '" data-hs-act="hi-rule" data-x="' + x + '" data-n="' + slot + '" aria-label="' + esc(label) + '"' + (x === 'edit' ? '' : ' title="' + esc(label) + '"') + o + '>' + body + '</button>';
 
-const press = (x, slot, label, body, o = '') => '<button type="button" class="hi-r-' + x + '" data-hs-act="hi-rule" data-x="' + x + '" data-n="' + slot + '" aria-label="' + esc(label) + '" title="' + esc(label) + '"' + o + '>' + body + '</button>';
-
-function ruleHtml(ctx, p, r, i) {
-  const cs = ctx.character, e = editOf(cs, r), at = belowOf(r.sl), now = e ? e.value : at, named = r.id ? itemName(r.id) : KIND_NAME[p.kind];
+/** A rule's row. `gives`: the markup of what the item does (a food or drink's is what it restores). */
+export function ruleHtml(ctx, p, r, i, gives) {
+  const now = p.kind === 'ammo' ? null : belowOf(r.sl), named = r.id ? itemName(r.id) : KIND_NAME[p.kind];
   const uses = p.next && p.next.slot === r.slot;
-  const when = at !== null ? '<span>' + t('ironhud.is_below', { what: STAT_NAME[p.kind] || t('hud.hp') }) + '</span>' + press('less', r.slot, t('ironhud.lower'), '−', now <= LEAST ? ' disabled' : '') + '<b>' + now + '%</b>' + press('more', r.slot, t('ironhud.higher'), '+', now >= MOST ? ' disabled' : '')
+  const when = now !== null ? '<span>' + t('ironhud.is_below', { what: STAT_NAME[p.kind] || t('hud.hp') }) + '</span>' + press('less', r.slot, t('ironhud.lower'), '−', atLeast(now) ? ' disabled' : '') + '<b>' + now + '%</b>' + press('more', r.slot, t('ironhud.higher'), '+', atMost(now) ? ' disabled' : '')
     : '<span>' + esc(r.sl.conditions.length ? r.sl.conditions.map(whenWords).join(' ' + t(r.sl.join === 'or' ? 'ironhud.or' : 'ironhud.and').toLowerCase() + ' ') : t(p.kind === 'ammo' ? 'ironhud.every_shot' : 'ironhud.when_ready')) + '</span>';
-  return '<li class="hi-rule' + (r.on ? '' : ' is-off') + (r.some ? '' : ' is-out') + '" data-rule="' + r.slot + '"><span class="hi-order">' + press('up', r.slot, t('ironhud.earlier'), '', i ? '' : ' disabled') + press('down', r.slot, t('ironhud.later'), '', i < p.rules.length - 1 ? '' : ' disabled') + '</span>'
+  return '<li class="hi-rule' + (r.on ? '' : ' is-off') + (r.some ? '' : ' is-out') + '" data-rule="' + r.slot + '" data-kind="' + p.kind + '" data-hs-act="hi-item"><span class="hi-order">' + press('up', r.slot, t('ironhud.earlier'), '', i ? '' : ' disabled') + press('down', r.slot, t('ironhud.later'), '', i < p.rules.length - 1 ? '' : ' disabled') + '</span>'
     + '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span>'
-    + press('edit', r.slot, t('ironhud.configure'), '<b>' + esc(named) + '</b><small>' + t(!r.on ? 'ironhud.off' : !r.some ? 'ironhud.none_left' : uses ? 'ironhud.used_first' : 'ironhud.backup') + '</small>')
-    + '<span class="hi-when">' + when + '</span>'
+    + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<b>' + esc(named) + '</b><small>' + t(!r.on ? 'ironhud.off' : !r.some ? 'ironhud.none_left' : uses ? 'ironhud.used_first' : 'ironhud.backup') + '</small>')
+    + gives + '<span class="hi-when">' + when + '</span>'
     + '<span class="hi-stock"><b>' + (r.price !== null ? gold(r.price) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n)) + '</b><small>' + (r.price !== null ? (r.sheaf > 1 ? t('ironhud.shop_shots', { n: r.sheaf }) : t('ironhud.shop_each')) : t('hud.ir_carried')) + '</small></span>'
     + press('toggle', r.slot, t('ironhud.automation'), '', ' role="switch" aria-checked="' + r.on + '"') + press('remove', r.slot, t('ironhud.remove'), '×') + '</li>';
 }
 
-/** Patch the open window from the three plans. `msg`: the bar's own answer line. */
-export function patchSupplies(pane, ctx, plans, msg) {
+/** Patch the open window from the plans. `restores(kind, n)`: what `n` restores to this hero now. `msg`: the bar's own answer line. */
+export function patchSupplies(pane, ctx, plans, restores, msg) {
+  const set = settingsOf(ctx.character);
+  patchBody(pane, ctx, WINDOW_KINDS.map((k) => {
+    const p = plans[k], gives = (r) => { const n = amountOf(set, r.id); return givesHtml(k, n ? restores(k, n) : 0); };
+    return IK.sec(KIND_NAME[k]) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, gives(r))).join('') + '</ol>' : '<p class="hi-rule-none">' + t('ironhud.none') + '</p>');
+  }).join(''), msg);
+  /* closing with changes asks, where Add Supply stood */
+  const ask = isAsking(ctx.character);
+  cls(pane, 'is-ask', ask);
+  text(pane.querySelector('.hi-ask'), ask ? t('ironhud.unsaved') : '');
+}
+
+/** Write a window's rows when they changed, and its answer line. */
+export function patchBody(pane, ctx, html, msg) {
   const body = pane.querySelector('.hi-rules');
-  const html = BAR_SUPPLIES.filter((k) => k !== 'ammo' || plans.ammo.rules.length || plans.ammo.next).map((k) => {
-    const p = plans[k];
-    return IK.sec(KIND_NAME[k]) + (p.rules.length ? '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i)).join('') + '</ol>' : '<p class="hi-rule-none">' + (p.next && p.next.id ? esc(itemName(p.next.id)) + ', ' + t('ironhud.every_shot') : t('ironhud.none')) + '</p>');
-  }).join('');
   if (SHOWN.get(body) !== html) {
     /* the press that has the focus keeps it through a redraw */
     const was = body.contains(ctx.doc.activeElement) ? ctx.doc.activeElement : null, x = was && was.getAttribute('data-x'), n = was && was.getAttribute('data-n');
@@ -173,88 +247,24 @@ export function patchSupplies(pane, ctx, plans, msg) {
   text(pane.querySelector('.hi-sup-msg'), msg || '');
 }
 
-/* What Add Supply offers: everything carried or sold that fits this hero and has no rule yet, carried first. */
-function offers(cs, bag) {
-  const set = settingsOf(cs), worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, have = new Set(set.slots.filter((s) => !s.empty).map((s) => s.action.id));
-  const ctx = { discipline: set.discipline, role: set.role, bag, store: set.store, skills: skillsOf(cs), set, worn };
-  return ['food', 'ammo'].flatMap((tab) => tableOf(tab, ctx).runs.flatMap((run) => run.rows.map((r) => ({ kind: run.kind, id: r.action.id, name: r.name, locked: r.locked === true, store: r.store === true, n: Number.isInteger(r.carry) ? r.carry : 0, price: r.price }))))
-    .filter((r) => !have.has(r.id) && !r.locked && !Object.hasOwn(ATTACK_KINDS, r.id) && (r.n > 0 || (r.store && r.price !== null)))
-    .sort((a, b) => (b.n > 0 ? 1 : 0) - (a.n > 0 ? 1 : 0));
+/**
+ * What Add Supply offers of `kind`: every food or drink carried or sold that has no rule yet, what the hero carries first, each run from the
+ * least it restores to the most: [{ kind, id, name, n, price, amount }]. `price` is null for one carried. Pure over the server's sections.
+ */
+export function offersOf(kind, set, bag) {
+  const have = new Set(set.slots.filter((s) => !s.empty).map((s) => s.action.id));
+  const run = tableOf('food', { discipline: set.discipline, role: set.role, bag, store: set.store, set }).runs.find((x) => x.kind === kind);
+  return (run ? run.rows : []).map((r) => ({ kind, id: r.action.id, name: r.name, n: Number.isInteger(r.carry) ? r.carry : 0, price: r.store ? r.price : null, amount: r.amount, store: r.store }))
+    .filter((r) => !have.has(r.id) && (r.n > 0 || (r.store && r.price !== null)))
+    .sort((a, b) => Number(a.store) - Number(b.store) || a.amount - b.amount);
 }
 
-/** Fill the Add Supply list. */
-export function fillOffers(pane, ctx, bag) {
-  const list = offers(ctx.character, bag);
+/** Fill the Add Supply list: food, then drink, each with what it restores and what it costs. `set`: the settings with the window's unsaved slots. */
+export function fillOffers(pane, ctx, set, bag, restores) {
+  const all = WINDOW_KINDS.map((k) => [k, offersOf(k, set, bag)]).filter(([, l]) => l.length);
+  const offer = (r) => '<button type="button" class="hh-seg" data-hs-act="hi-rule" data-x="pick" data-id="' + esc(r.id) + '" data-kind="' + r.kind + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, r.id) + '</span><b>' + esc(r.name) + '</b>'
+    + givesHtml(r.kind, restores(r.kind, r.amount)) + '<span class="hi-stock"><b>' + (r.price === null ? whole(r.n) : gold(r.price)) + '</b><small>' + t(r.price === null ? 'hud.ir_carried' : 'ironhud.shop_each') + '</small></span></button>';
   pane.querySelector('.hi-pop.is-add > .hi-pop-list').innerHTML = '<b class="hi-pop-h">' + t('ironhud.add_supply') + '</b><div class="hi-offers">'
-    + (list.length ? list.map((r) => '<button type="button" class="hh-seg" data-hs-act="hi-rule" data-x="pick" data-id="' + esc(r.id) + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, r.id) + '</span><b>' + esc(r.name) + '</b><small>' + (r.n > 0 ? whole(r.n) : gold(r.price)) + '</small></button>').join('')
+    + (all.length ? all.map(([k, l]) => IK.sec(KIND_NAME[k]) + l.map(offer).join('')).join('')
       : '<p class="hi-rule-none">' + t('ironhud.no_other') + '</p>') + '</div>';
-}
-
-/** Put `id` on the bar where its kind's rules read it: own stock before the shop's (bar-assign.js), a shop food or drink after the kind's last rule. */
-export function addSupply(cs, id, rules, repaint) {
-  const c = CONSUMABLES[id];
-  if (!c || c.source !== 'store') return assignToBar(cs, id);
-  const bar = serverBar(cs), action = { type: 'consume', id };
-  if (!bar) return Promise.resolve({ ok: false, error: 'no_bar' });
-  const last = rules.length ? rules[rules.length - 1] : -1, after = bar.findIndex((w, i) => !w && i > last), free = after >= 0 ? after : bar.findIndex((w) => !w);
-  if (free < 0) return Promise.resolve({ ok: false, error: 'bar_full' });
-  bar[free] = { action, conditions: startConditions(action), join: 'and' };
-  return sendBar(cs, bar, repaint);
-}
-
-/* The percent, one press: to the next multiple of five. */
-export const stepPct = (v, by) => Math.max(LEAST, Math.min(MOST, by < 0 ? Math.ceil(v / STEP) * STEP - STEP : Math.floor(v / STEP) * STEP + STEP));
-
-function nudge(cs, slot, by, repaint, say) {
-  const set = settingsOf(cs), sl = set && set.slots[slot], at = belowOf(sl);
-  if (at === null) return;
-  const edits = editsOf(cs), e = edits.get(slot) || { id: sl.action.id, value: at, timer: 0 };
-  e.value = stepPct(e.id === sl.action.id ? e.value : at, by);
-  e.id = sl.action.id;
-  clearTimeout(e.timer);
-  e.timer = setTimeout(() => flush(cs, repaint, say), SEND_MS);
-  edits.set(slot, e);
-  repaint();
-}
-
-/** Send every percent still held, as ONE intent; the server's answer goes to `say`. */
-export function flush(cs, repaint, say = null) {
-  const edits = editsOf(cs), bar = serverBar(cs);
-  if (!edits.size || !bar) return;
-  let changed = false;
-  for (const [slot, e] of edits) {
-    clearTimeout(e.timer);
-    const w = bar[slot];
-    if (!w || w.action.id !== e.id || w.conditions.length !== 1 || w.conditions[0].value === e.value) continue;
-    w.conditions = [{ ...w.conditions[0], value: e.value }];
-    changed = true;
-  }
-  if (!changed) { edits.clear(); return; }
-  const sent = new Map([...edits].map(([k, e]) => [k, e.value]));
-  sendBar(cs, bar, repaint).then((r) => {
-    if (r.error === 'busy') { for (const e of edits.values()) e.timer = setTimeout(() => flush(cs, repaint, say), SEND_MS); return; }
-    for (const [k, v] of sent) if (edits.get(k) && edits.get(k).value === v) edits.delete(k);
-    if (say) say(r);
-    repaint();
-  });
-}
-
-/** A press in the window that changes the bar: `x` its name, `slot` its rule, `rules` the kind's slots in order. The server's answer
-    goes to `say`. */
-export function actRule(cs, x, slot, rules, repaint, say) {
-  if (x === 'less' || x === 'more') { nudge(cs, slot, x === 'less' ? -1 : 1, repaint, say); return; }
-  let bar = serverBar(cs);
-  if (!bar || !bar[slot]) return;
-  const at = rules.indexOf(slot);
-  if (x === 'up' || x === 'down') bar = swapPlan(bar, slot, rules[at + (x === 'up' ? -1 : 1)]);
-  else if (x === 'remove') bar[slot] = null;
-  else if (x === 'toggle') setOn(bar, slot, bar[slot].enabled === false);
-  else return;
-  if (bar) sendBar(cs, bar, repaint).then(say);
-}
-
-/** Turn a slot of a bar in the wire shape on or off. */
-export function setOn(bar, slot, on) {
-  bar[slot] = { ...bar[slot] };
-  if (on) delete bar[slot].enabled; else bar[slot].enabled = false;
 }

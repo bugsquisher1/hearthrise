@@ -149,7 +149,7 @@ export const STALL = {
   auto: 'Compra Automática',
   auto_off: 'Desligada',
   auto_day: '{hours} por Dia',
-  auto_when: 'Compra quando o Vigor acaba durante uma caçada.',
+  auto_when: 'Compra uma recarga de Vigor quando ele acaba durante uma caçada.',
   stam_buy: 'Comprar {hours} — {price}',
   buy: 'Comprar',
   stam_ask: 'Comprar {hours} de Vigor para {name} por {price}?',

@@ -136,7 +136,7 @@ export const HUNT_TUTORIAL = {
   'Open Tamsin\'s Tally (Q) and press Take on Giant Rats. Tamsin pays for the kills.': 'Abra a Contagem (Q) e pressione Aceitar ao lado de Ratos Gigantes. Tamsin paga por abate.',
   'Press Take on Giant Rats.': 'Pressione Aceitar em Ratos Gigantes.',
   'Open Hunts, pick the Mill Cellar and press Enter.': 'Abra Caçadas, escolha o Porão do Moinho e pressione Entrar.',
-  'Select Mill Cellar, then Enter.': 'Selecione o Porão do Moinho, depois Entrar.',
+  'Select Mill Cellar, then the Enter button.': 'Selecione o Porão do Moinho e depois Entrar.',
   'Load arrows from the bag onto the Action Bar.': 'Coloque flechas da bolsa na Barra de Ações.',
   'Leave the hunt, then load arrows from the bag.': 'Saia da caçada, depois carregue flechas da bolsa.',
   'Combat is automatic, even with the game closed.': 'O combate é automático, mesmo com o jogo fechado.',

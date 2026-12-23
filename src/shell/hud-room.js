@@ -74,11 +74,17 @@ const PLATES = Object.freeze(['online', 'chat-peek']);
  * dragged off it: .is-home) adds its column to `inset` as `keep`, a strip the camera holds the hero clear of and never centres on
  * (src/world/core/camera.js). Layout boxes, so a Chat sliding in counts where it will sit and one sliding out is gone. Not in a hunt:
  * there the hero stands in the middle of the World and Chat steps aside, so opening it moves no inset (hunt-screen HS-26).
+ * THE MEDALLION IS A KEEP TOO (owner 2026-12-22: a new hero stood under it at the Hearth): under ?ui=iron it and the name over it rise
+ * out of the action bar's middle (`hud`: the World's HUD), so the hero is held above them. The camera still centres on the bar's edge.
  */
-export function homeKeep(inset, layer, on) {
-  let left = 0;
+export function homeKeep(inset, layer, on, hud = null) {
+  let left = 0, bottom = 0;
+  if (on && hud) {
+    const foot = hud.getBoundingClientRect().bottom;
+    for (const el of hud.querySelectorAll('.hi-medal, .hi-medal > .hi-name')) { const r = el.getBoundingClientRect(); if (r.height > 0) bottom = Math.max(bottom, Math.round(foot - r.top)); }
+  }
   if (on) for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
-  return left > 0 ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom: 0 } }) : inset;
+  return left > 0 || bottom > inset.bottom ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom } }) : inset;
 }
 /**
  * A PHONE'S SHEET IS KEEP-ONLY TOO, in town and in a hunt (QA pass 14, 844x390: a sheet opened in a hunt took the coach card's cover

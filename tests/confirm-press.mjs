@@ -138,6 +138,12 @@ async function ages(src) {
   if (A.ageAsks(5000 + 3 * S) || sc.ask !== 'buy') out.push('CP-AGE a question in flight aged out');
   sc.pending = false; sc.ask = 'buy at another price'; A.ageAsks(5000 + 3 * S); A.ageAsks(5000 + 4 * S - 1);
   if (sc.ask !== 'buy at another price') out.push('CP-AGE a new question took the old one\'s age');
+  /* what a window is open on is no question (Item Details' Rare, H113): it stands past the age and ends with the window */
+  const on = A.holdAsks('o', { msg: '', ask: 'sell', piece: 'rare' }, { ask: null }, { piece: null });
+  A.ageAsks(1000); A.ageAsks(1000 + S);
+  if (on.piece !== 'rare' || on.ask !== null) out.push('CP-AGE a Rare being read ages out with its question: ' + JSON.stringify(on));
+  A.leaveAsks('o');
+  if (on.piece !== null) out.push('CP-AGE what a window was open on outlives it');
   return out;
 }
 
@@ -915,6 +921,7 @@ const MUTANTS = [
   ['CP-WORDS Equip still says Equip', 'src/shell/windows/inventory/state.js', "? 'controls.sure' : 'controls.equip')", "? 'controls.equip' : 'controls.equip')"],
   ['CP-PAID a line is the count at today\'s price', 'src/session/hunt-sections.js', 'gold: exact ? b.at : bought.length === 1 ? paid : null', 'gold: b.at'],
   ['CP-FACE the colors are never drawn', 'src/shell/hero-face.js', 'dyes: dyesOf(colors, doc), masks, crop', 'dyes: [], masks, crop'],
+  ['CP-AGE what a window is open on ages out', 'src/shell/armed-ask.js', '  if (open) OPEN.set(sc, open);', '  if (open) Object.assign(rest, open);'],
   ['CP-AGE a question never ages', 'src/shell/shell.js', "    ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched\n", ''],
   ['CP-AGE a spoken question never ages', 'src/shell/armed-ask.js', 'else if (old(SPOKEN.get(sc.asked), now)) { dropAsk(sc); ended = true; }', ''],
   ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],

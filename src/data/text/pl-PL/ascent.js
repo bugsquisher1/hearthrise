@@ -74,6 +74,7 @@ export const ASCENT = {
   show_floor: 'Pokaż Piętro {floor}',
   show_room: 'Pokaż Komnatę {room}',
   death: 'Kara za śmierć',
+  death_none: 'Brak',
   death_tip_floor: 'Pokonany bohater wraca na dół Wieży. Nie traci XP ani Błogosławieństw.',
   death_tip_room: 'Pokonany bohater wraca do wejścia. Nie traci XP ani Błogosławieństw.',
   kill_xp: 'XP umiejętności',

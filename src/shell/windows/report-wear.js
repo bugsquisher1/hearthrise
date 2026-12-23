@@ -3,12 +3,16 @@
 // heroes whose own bag holds it; the press is the Inventory's one `equip` intent, and its bar follows.
 //   wearerOf(holders, item)     { hero, ops } the first of them it is an upgrade for now, or null
 //   wornBy(heroes, item)        the hero wearing it, or null
+//   itemSays(heroes, item)      what a piece Equip Upgrades has no word on is to them, in Item Details' verdict, or '' (H171: a boss's shield said nothing)
 //   wearFind(hero, ops)         the press
 import { judgeFor } from '../loot-for.js';
 import { equipOps, handsDropped } from '../bag-model.js';
 import { wearBlock } from '../gear-gate.js';
 import { tidyBarAfterSwap } from '../bar-assign.js';
 import { bagOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
+import { rowsFor } from '../item-verdicts.js';
+import { ITEMS } from '../../data/items.js';
+import { t } from '../../render/player-text.js';
 
 /** @returns {{ hero: any, ops: Record<string, string|null> } | null} */
 export function wearerOf(holders, item) {
@@ -22,6 +26,14 @@ export function wearerOf(holders, item) {
 }
 
 export const wornBy = (heroes, item) => heroes.find((h) => Object.values(equipmentOf(h) || {}).includes(item)) || null;
+
+/** @returns {string} */
+export function itemSays(heroes, item) {
+  const it = ITEMS[item];
+  if (!it || !it.slot || it.slot === 'ammo') return '';
+  const rows = rowsFor(item, heroes), row = ['best', 'tradeoff'].map((v) => rows.find((r) => r.verdict === v)).find(Boolean);
+  return row ? t(row.verdict === 'best' ? 'summary.for_upgrade' : 'summary.for_side', { name: row.hero.name }) : '';
+}
 
 export async function wearFind(hero, ops) {
   const r = await hero.edgeIntent('equip', { equip: ops });

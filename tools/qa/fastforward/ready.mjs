@@ -3,7 +3,7 @@
 // tools/qa/fastforward/ready.mjs — A LOCAL WORLD WITH A READY ACCOUNT, SO EVERY SCREEN OPENS WITHOUT LEVELING (2026-12-23, for the owner's play of ?ui=iron).
 //
 //   node tools/qa/fastforward/ready.mjs --port 8787        the game at http://127.0.0.1:8787/play.html?ui=iron, the door at http://127.0.0.1:8788
-//   ... --level 40 --hours 10                              the heroes' Level, and the hours of their first hunt
+//   ... --level 40 --hours 10                              the heroes' Level, and the hours of their last hunt
 //
 // It is tools/qa/fastforward/serve.mjs beside this process, then one player at its real screens: signs up, makes the first hero, recruits the other three (one of
 // each way), wears what the jump gave them, hunts and comes home. The jump, the gold and the Storage goods are FAKED (serve.mjs /boost and /sql); the Rares, the
@@ -25,6 +25,9 @@ const ACCOUNT = 'ready', LEAD = 'Aldric', MATES = ['Maela', 'Corin', 'Brannoc'],
 /* Storage: what the trades take and make, a few hundred of each (an id this build does not have is left out) */
 const STORED = { oak_log: 600, willow_log: 400, maple_log: 300, iron_ore: 500, coal: 500, mithril_ore: 200, iron_bar: 200, steel_bar: 200, mithril_bar: 80,
   raw_trout: 300, raw_salmon: 200, cooked_trout: 200, cooked_salmon: 150, cooked_lobster: 150, bones: 400, wheat: 300, turnip: 200, carrot: 150 };
+/* what stays in the bags between the two hunts: food, ammunition, runes, salts, stones, seeds, Caches and keys. The jump's gear and the first hunt's go, so the last
+   hunt's loot leaves room (played on the owner's PC 2026-12-23: 81 to 97 of 100 kinds, and the next hunt opened on a full-bag warning) */
+const stays = (id) => { const it = ITEMS[id] || {}; return it.slot === 'ammo' || !!it.heal || /^cooked_|^cache_|_key$|temper|whetstone|_seed$|_rune$/.test(id); };
 
 /* its own process: the world refuses every fetch off its own port, and the door is one */
 const world = spawn(process.execPath, [fileURLToPath(new URL('./serve.mjs', import.meta.url)), '--port', String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
@@ -66,8 +69,9 @@ try {
   }
   await page.keyboard.press('Escape'); await see(0);
 
-  /* two hunts with the browser away, a day in town after each: their finds, their reports, full Stamina */
-  for (const [ground, h] of [[null, hours], ['the_icehouse', Math.ceil(hours / 3)]]) {
+  /* two hunts with the browser away, a day in town after each: their finds, their reports, full Stamina. The recommended ground comes last: Hunts opens on a
+     harder ground this hero came home from, so the other way round Start Hunt meant The Icehouse */
+  for (const [ground, h] of [['the_icehouse', Math.ceil(hours / 3)], [null, hours]]) {
     at = 'hunt ' + (ground || 'the recommended ground') + ' for ' + h + ' h'; console.log('fastforward: ' + at);
     await open('KeyH', 'hunts');
     if (ground) { await page.click(`[data-hs-win="hunts"] [data-hunt="${ground}"]`); await wait(800); }
@@ -80,7 +84,12 @@ try {
     at = 'leave the hunt'; const leave = page.locator('[data-hs-act="leave"]:has-text("Leave Hunt")').first();
     await leave.click(); await wait(400); await leave.click(); await wait(6000);
     await page.goto('about:blank'); await s.door('wait', { minutes: 24 * 60 });
+    if (ground) {
+      const held = (await s.sql('select distinct item_id from public.player_inventory where user_id = $1', [uid])).map((r) => r.item_id).filter((id) => !stays(id));
+      await s.sql('delete from public.player_inventory where user_id = $1 and item_id = any($2)', [uid, held]);
+    }
     await page.goto(s.base + '/play.html'); await page.waitForSelector('.hs-launchers, [data-id-hero], [data-app="play"]'); await s.enter(); await wait(2500);
+    const offer = await page.$('[data-hs-act="time-offer"]:not([data-go])'); if (offer) { await offer.click(); await wait(1500); }   // the purse is faked, so its one offer is too
   }
 } catch (e) {
   failed = true; console.error('NOT READY at "' + at + '": ' + String((e && e.message) || e).slice(0, 400));

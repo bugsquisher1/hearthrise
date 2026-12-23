@@ -182,10 +182,13 @@ const CASES = {
     /* (lane/t1-traits-drop) the base rule on a planted ground (every shipped cell already drops one item Level): the ground's base item
        Level only, and every piece of the slot when none sits at it; a cape's and a jewel's are their ladders' (none under the first rung) */
     {
-      const planted = { route: [], pockets: {}, drops: [{ id: 'mithril_sword' }, { id: 'rune_sword' }, { id: 'mithril_belt' }] };
+      const planted = { id: 'planted', route: [], pockets: {}, drops: [{ id: 'mithril_sword' }, { id: 'rune_sword' }, { id: 'mithril_belt' }] };
       const at60 = M.DR.traitBasesOf(planted, G.traitSlots, 60), at7 = M.DR.traitBasesOf(planted, G.traitSlots, 7);
       if (JSON.stringify(at60) !== JSON.stringify({ belt: ['mithril_belt'], cape: ['warband_bulwark'], earrings: ['wraithglass_drops'], necklace: ['warlords_torc'], ring: ['seam_jasper_band'], weapon: ['mithril_sword'] })) return 'traitBasesOf at the base Level: ' + JSON.stringify(at60);
       if (JSON.stringify(at7.weapon) !== JSON.stringify(['mithril_sword', 'rune_sword'])) return 'traitBasesOf with no piece at the Level: ' + JSON.stringify(at7);
+      /* a Trait at home in a slot its ground never drops makes no cell (every open ground's Traits have a base since capes and jewelry drop) */
+      const cells = M.DR.rollableCells(planted, G.traitSlots, { held: { source: 'planted', slot: 'weapon' }, baseless: { source: 'planted', slot: 'helmet' } });
+      if (JSON.stringify(cells) !== JSON.stringify({ weapon: ['held'] })) return 'a ground that drops no helmet rolls ' + JSON.stringify(cells);
     }
     /* shape, on fast hours (the Lab's dial) so thousands of pieces land, Very Rares among them, so the pair rule is played */
     const seenBase = new Set();

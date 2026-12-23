@@ -6,7 +6,8 @@
 //                                              being typed redraws nothing else
 //   actBook(ctx, host, action, ev, el)         every press: a page, a tab, Back, a fold, a bookmark, the page arrows
 //
-// DISPLAY ONLY: kills, finds, chapters, titles and Level are the server's (./model.js recordOf); catalogue facts are the engine's. The one thing kept is
+// Kills, finds, chapters, titles and Level are the server's (./model.js recordOf); catalogue facts are the engine's. ONE press asks the server for
+// anything: Claim Title, on a creature whose Slayer rank this hero has reached (hr_title_buy). The one thing kept here is
 // the bookmarks, a display preference in the residue (`bookMarks`, one list for every hero: shared-view.js). A page's own art is asked for as it opens.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/book.js';
@@ -17,7 +18,10 @@ import { whole } from '../../../render/format.js';
 import { LANG } from '../../../data/lang.js';
 import { IK } from '../../../render/iron-kit.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
+import { buyTitle } from '../../../session/title-intents.js';
+import { runIntent } from '../../intent-words.js';
 import { MASTERY } from '../../../data/mastery.js';
+import { slayerTitleId } from '../../../data/slayer-titles.js';
 import { hideTip } from '../item-tip.js';
 import { drawBook, turnLeaf } from './binding.js';
 import { setPictures } from './marks.js';
@@ -42,7 +46,7 @@ const SCRATCH = new WeakMap();
 const NOBODY = {};
 function scratchOf(cs) {
   const key = cs || NOBODY;
-  if (!SCRATCH.has(key)) SCRATCH.set(key, { sec: 'bestiary', pick: {}, q: '', past: [], shut: null, hl: '', rank: 1, sort: 'chance', full: null, since: Date.now(), turn: 0 });
+  if (!SCRATCH.has(key)) SCRATCH.set(key, { sec: 'bestiary', pick: {}, q: '', past: [], shut: null, hl: '', rank: 1, sort: 'chance', full: null, since: Date.now(), turn: 0, pending: false, msg: '', claim: null });
   return SCRATCH.get(key);
 }
 const listOf = (sec) => LISTS[sec]();
@@ -70,14 +74,25 @@ function foldsFor(level, id) {
 /* ── THE WINDOW ── */
 function skeleton(doc) {
   const el = element(doc, '<section class="bk" aria-label="' + esc(t('book.name')) + '"><header class="bk-top"><div class="bk-tabs" role="tablist">'
-    + SECTIONS.map((s) => '<button type="button" role="tab" class="bk-tab" data-hs-act="bk-tab" data-sec="' + s + '">' + esc(t('book.sec_' + s)) + '</button>').join('') + '</div>'
+    + SECTIONS.map((s) => '<button type="button" role="tab" class="bk-press bk-tab" data-hs-act="bk-tab" data-sec="' + s + '">' + esc(t('book.sec_' + s)) + '</button>').join('') + '</div>'
     + IK.btn(t('book.back'), { act: 'bk-back', cls: 'bk-back' }) + IK.search({ placeholder: t('book.search'), label: t('book.search'), attrs: { 'data-hs-act': 'bk-find', maxlength: 40 } }) + '</header>'
     + '<div class="bk-pages"><canvas aria-hidden="true"></canvas><nav class="bk-index"></nav><article class="bk-leaf"></article><article class="bk-leaf"></article><div class="bk-foot"></div><div class="bk-foot is-right"></div>'
-    + '<button type="button" class="bk-more" data-hs-act="bk-more" data-leaf="0"></button><button type="button" class="bk-more" data-hs-act="bk-more" data-leaf="1"></button><div class="bk-ribbons"></div></div><p class="bk-wait"></p></section>');
+    + '<button type="button" class="bk-press bk-more" data-hs-act="bk-more" data-leaf="0"></button><button type="button" class="bk-press bk-more" data-hs-act="bk-more" data-leaf="1"></button><div class="bk-ribbons"></div></div><p class="bk-wait"></p></section>');
   setPictures(doc, el);
+  escapes(doc, el);
   const more = el.querySelectorAll('.bk-more');
   el.querySelectorAll('.bk-leaf').forEach((leaf, i) => { attr(more[i], 'aria-label', t('book.more')); leaf.addEventListener('scroll', () => { more[i].hidden = !(leaf.scrollHeight - leaf.clientHeight - leaf.scrollTop > 8); }); });
   return el;
+}
+
+/* Escape answers the open question (which bookmark to replace) with Cancel; the next one closes the Book */
+function escapes(doc, el) {
+  const on = (e) => {
+    if (!el.isConnected) { doc.removeEventListener('keydown', on, true); return; }
+    const no = e.key === 'Escape' ? el.querySelector('.bk-swap > .hh-tool') : null;
+    if (no) { e.preventDefault(); e.stopPropagation(); no.click(); }
+  };
+  doc.addEventListener('keydown', on, true);
 }
 
 /* where everything lies on a book w x h, in screen px */
@@ -112,8 +127,8 @@ export function patchBook(host, ctx) {
   if (!sc.shut) sc.shut = foldsFor(rec.level, pickOf(sc, 'bestiary'));
   const drawn = want(doc, artFor(sc.sec, id), again), marks = marksOf(ctx.character), size = w + 'x' + h, gilt = sc.sec === 'bestiary' && rec.rank(id) >= MASTERY.length;
   if (el.bkSize !== size || el.bkGilt !== gilt) { el.bkGilt = gilt; el.bkSize = size; el.bkAt = layOut(el, w, h); }
-  const base = [size, sc.sec, id, recordKey(rec), LANG()], o = { sec: sc.sec, id, rec, marks, q: sc.q, shut: sc.shut, hl: sc.hl, rank: sc.rank, sort: sc.sort, ...el.bkAt };
-  const pageKey = JSON.stringify([base, drawn, marks, sc.hl, sc.rank, sc.sort, sc.full, sc.past.length]), indexKey = JSON.stringify([base, sc.q, [...sc.shut]]);
+  const base = [size, sc.sec, id, recordKey(rec), LANG()], o = { sec: sc.sec, id, rec, marks, q: sc.q, shut: sc.shut, hl: sc.hl, rank: sc.rank, sort: sc.sort, full: !!sc.full, busy: sc.pending, said: sc.claim === id ? sc.msg : '', ...el.bkAt };
+  const pageKey = JSON.stringify([base, drawn, marks, sc.hl, sc.rank, sc.sort, sc.full, sc.past.length, o.busy, o.said]), indexKey = JSON.stringify([base, sc.q, [...sc.shut]]);
   if (el.bkPage === pageKey && el.bkIndex === indexKey) return;
   const held = heldBy(el), k = ink(doc);
   if (el.bkIndex !== indexKey) { drawIndex(k, el, o, el.bkAsk !== size + sc.sec + sc.q); el.bkIndex = indexKey; el.bkAsk = size + sc.sec + sc.q; }
@@ -216,10 +231,18 @@ export function actBook(ctx, host, action, ev, el) {
   else if (action === 'bk-rank') sc.rank = Number(get('rank')) || 1;
   else if (action === 'bk-sort') sc.sort = get('by');
   else if (action === 'bk-mark') mark(ctx.character, sc, get('pick'));
+  else if (action === 'bk-claim') { claim(ctx, host, sc, get('pick')); return true; }
   else if (action === 'bk-swap') { const was = get('pick'), now = sc.full; if (was && now) keepMarks(ctx.character, marksOf(ctx.character).map((id) => (id === was ? now : id))); sc.full = null; }
   else return false;
   patchBook(host, ctx);
   return true;
+}
+
+/* the Slayer title of creature `id`, at the price every one of them has: none. The server counts the kills; the page changes from its envelope */
+function claim(ctx, host, sc, id) {
+  if (sc.pending) return;
+  sc.claim = id;
+  runIntent(sc, () => { if (host.isConnected) patchBook(host, ctx); }, () => buyTitle(ctx.account, ctx.character, slayerTitleId(id), 0), '', () => '', ctx.character);
 }
 
 function step(sc, by) { const l = listOf(sc.sec), to = l[l.indexOf(pickOf(sc)) + by]; if (to) open(sc, sc.sec, to, { back: true }); }

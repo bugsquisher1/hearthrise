@@ -18,7 +18,7 @@ import { draw } from './iron-parts.js';
 export const titlesTabHtml = () => '<div class="ic-titles"></div>';
 
 function rowHtml(r, sc, purse, glyphs) {
-  const d = TITLES[r.id], done = r.have >= r.kills, have = Math.min(r.have, r.kills), name = d ? d.name : r.words;
+  const d = TITLES[r.id], done = r.have >= r.kills, have = Math.min(r.have, r.kills), name = d ? d.name : r.words.replace(/^the /, '');
   const press = r.held ? IK.btn(t(r.worn ? 'controls.unequip' : 'controls.equip'), { act: 'title-go', off: sc.pending, attrs: { 'data-title': r.id } })
     : IK.btn(payWord(sc, r.id, r.price, t('sheet.claim')), { act: 'title-go', primary: done && !(purse !== null && purse < r.price), off: sc.pending || !done || (purse !== null && purse < r.price), attrs: { 'data-title': r.id } });
   const state = r.held ? '<b>' + esc(t(r.worn ? 'sheet.equipped' : 'sheet.owned')) + '</b>' : '<b class="' + (purse !== null && purse < r.price ? 'is-loss' : 'ik-gold') + '">' + esc(r.price ? gold(r.price) : t('character.free')) + '</b>';

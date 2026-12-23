@@ -9,13 +9,15 @@
 //
 //   formationOf(lead, n)        the n tiles behind a lead { x, y, dir } (pure)
 //   partyFollowKeys(cs)         'account:slot' of this account's other heroes in cs's party, from the server's party section (pure)
-//   createPartyFollow()         .frame(map, lead, bodies, sprites, now) -> units on their formation tiles
+//   placesOf(map, lead, n)      formationOf with every follower on an open tile of its own (the new interface; pure)
+//   createPartyFollow(o)        .frame(map, lead, bodies, sprites, now) -> units on their formation tiles
 // ════════════════════════════════════════════════════════════════════════
 import { createSteer, standOn, walkClip } from './steer-local.js';
 import { pickFacing } from './core/facing.js';
 import { rideOf } from './core/riding.js';
 import { GRIDS } from '../data/world/art-budget.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
+import { plateOf } from './town-scene.js';
 
 /* [back, side] steps from the lead, in seat order: the shoulders first, then the rear */
 const SLOTS = Object.freeze([[1, -1], [1, 1], [2, 0], [2, -2], [2, 2], [3, -1], [3, 1]]);
@@ -29,6 +31,23 @@ export function formationOf(lead, n) {
   const b = BACK[lead.dir] || BACK.s, side = [-b[1], b[0]];
   const x = Math.round(lead.x), y = Math.round(lead.y);
   return SLOTS.slice(0, Math.max(0, n)).map(([k, s]) => [x + b[0] * k + side[0] * s, y + b[1] * k + side[1] * s]);
+}
+
+/* where a follower stands whose own place is built over: the rest of the formation, then the lead's two sides, then a step ahead of them.
+   Never the tile right before or behind the lead: the one covers the other */
+const SPARE = Object.freeze([...SLOTS, [0, -2], [0, 2], [-1, -2], [-1, 2], [0, -3], [0, 3]]);
+
+/** formationOf on `map`, each follower on an open tile of its own (town review: before the Great Hearth, whose stone lies behind a hero facing
+    south, the nearest open tile to a follower's place was the hero's own). Pure. */
+export function placesOf(map, lead, n) {
+  const b = BACK[lead.dir] || BACK.s, side = [-b[1], b[0]], x = Math.round(lead.x), y = Math.round(lead.y);
+  const taken = new Set(), at = ([k, s]) => [x + b[0] * k + side[0] * s, y + b[1] * k + side[1] * s];
+  const free = (p) => { const o = standOn(map, p); return o[0] === p[0] && o[1] === p[1] && !taken.has(p.join()); };
+  return formationOf(lead, n).map((p) => {
+    const to = free(p) ? p : SPARE.map(at).find(free) || standOn(map, p);
+    taken.add(to.join());
+    return to;
+  });
 }
 
 /** This account's other heroes in `cs`'s party, as 'account:slot' keys (the town walkers' and the peers'), from the server's
@@ -53,34 +72,37 @@ const onPixelOf = (T) => (v) => Math.round(v * T) / T;
  * viewed hero. In town they are the town's walkers (their look and plate as the server named them), taken off the cast; at home,
  * where no walker is listed, they are the account's open heroes (`peers`) not out hunting, in their own looks (`look(o)`).
  * @param {{frame: Function}} follow  createPartyFollow()
- * @param {{map: object, f: object, character: object, peers?: () => object[], sprites: object, now: number,
- *          look: (o: object) => {id: string, dye: any, glow: any}, hunting: (o: object) => boolean, nameOf: (o: object) => string}} o
+ * `early` (the new interface): a hero the town has not named yet (its first word there is up to 20 s after sign-in, TOWN_PRESENCE.keepaliveMs) is
+ * drawn from the account's open heroes until it is, so a party stands together from the first frame. `busy(o)`: at a job, it stands elsewhere.
+ * @param {{map: object, f: object, character: object, early?: boolean, busy?: (o: object) => boolean, peers?: () => object[], sprites: object, now: number,
+ *          look: (o: object) => {id: string, dye: any, glow: any}, hunting: (o: object) => boolean, nameOf: (o: object) => string, levelOf?: (o: object) => number|null}} o
  */
 export function followInto(follow, o) {
   const keys = partyFollowKeys(o.character);
   if (!keys.length) { follow.frame(o.map, o.f.hero, [], o.sprites, o.now); return o.f; }
   const want = new Set(keys), took = new Map();
   let bodies;
+  const peers = typeof o.peers === 'function' ? o.peers() : [], own = keys[0].split(':')[0], named = new Set();
+  const peerOf = (k) => peers.find((p) => p && own + ':' + p.slot === k && p.status !== 'closed' && !o.hunting(p));
+  const bodyOf = (p) => ({ ...o.look(p), key: own + ':' + p.slot, plate: plateOf({ name: o.nameOf(p), level: o.map.kind === 'town' && o.levelOf ? o.levelOf(p) : null }), ref: { player: { id: own, name: o.nameOf(p), slot: p.slot } } });
   if (o.map.kind === 'town') {
     o.f.units = o.f.units.filter((u) => {
       const r = u.ref && u.ref.player, k = r ? r.id + ':' + r.slot : null;
+      if (k) named.add(k);
       if (u.ref && u.ref.work) return true;   // at its job or the yard: it stays at its station, where the server stands it
       if (k && want.has(k)) { took.set(k, u); return false; }
       return true;
     });
-    bodies = keys.filter((k) => took.has(k)).map((k) => ({ ...took.get(k), key: k }));
-  } else {
-    const peers = typeof o.peers === 'function' ? o.peers() : [];
-    const own = keys[0].split(':')[0];
-    bodies = keys.map((k) => peers.find((p) => p && own + ':' + p.slot === k && p.status !== 'closed')).filter((p) => p && !o.hunting(p))
-      .map((p) => ({ ...o.look(p), key: own + ':' + p.slot, plate: { text: o.nameOf(p), title: null, kind: 'peer' }, ref: { player: { id: own, name: o.nameOf(p), slot: p.slot } } }));
-  }
+    const early = (k) => { const p = o.early && !named.has(k) ? peerOf(k) : null; return p && !(o.busy && o.busy(p)) ? bodyOf(p) : null; };
+    bodies = keys.map((k) => (took.has(k) ? { ...took.get(k), key: k } : early(k))).filter(Boolean);
+  } else bodies = keys.map(peerOf).filter(Boolean).map(bodyOf);
   o.f.units = o.f.units.concat(follow.frame(o.map, o.f.hero, bodies, o.sprites, o.now));
   return o.f;
 }
 
-export function createPartyFollow() {
-  let onMap = null;
+/** @param {{apart?: () => boolean}} [o]  apart: every follower on a tile of its own (placesOf: the new interface) */
+export function createPartyFollow(o = {}) {
+  let onMap = null, placed = null, places = [];   // the lead's tile, facing and party the places were worked out for
   const feet = new Map();   // key -> { steer, goal: [x, y] }
   return {
     /**
@@ -92,13 +114,15 @@ export function createPartyFollow() {
      * @returns {object[]} the units to draw
      */
     frame(map, lead, bodies, sprites, now) {
-      if (onMap !== map) { feet.clear(); onMap = map; }
+      if (onMap !== map) { feet.clear(); onMap = map; placed = null; }
       const onPixel = onPixelOf(map.T || GRIDS.base.T);
-      const spots = formationOf(lead, bodies.length);
+      const apart = !!(o.apart && o.apart()), key = [Math.round(lead.x), Math.round(lead.y), lead.dir, bodies.length].join();
+      if (apart && key !== placed) { places = placesOf(map, lead, bodies.length); placed = key; }
+      const spots = apart ? places : formationOf(lead, bodies.length);
       const live = new Set(), units = [];
       bodies.forEach((b, i) => {
         live.add(b.key);
-        const to = standOn(map, spots[i]);
+        const to = apart ? spots[i] : standOn(map, spots[i]);
         let f = feet.get(b.key);
         const c = f && f.steer.cell();
         if (!f || Math.hypot(c[0] - to[0], c[1] - to[1]) > JUMP_TILES) { f = { steer: createSteer(map, to), goal: to }; feet.set(b.key, f); }

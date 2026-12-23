@@ -9,7 +9,7 @@ export const CARRY = {
   from_bag: 'Torba',
   from_storage: 'Magazyn',
   up: 'Wcześniej: {was}',
-  next: 'Ranga {rank} wymaga Poziomu Przedmiotu {level}+',
+  next: 'Ranga {rank} wymaga Poziomu przedmiotu {level}+',
   rank_aria: 'Ranga {rank} z 3',
   rank_up_aria: 'Ranga {rank} z 3, wcześniej {from}',
   onto: 'Przedmiot docelowy',

@@ -71,7 +71,7 @@ export function tipHtml(id, o) {
      time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them).
      Gear only: ammo is a supply, its row's Level no item Level. A rank reads against the five a slot can hold. */
   const tp = opt.temper, it = ITEMS[id], gear = !!it && !!it.slot && it.slot !== 'ammo';
-  const il = (tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : !gear ? 0 : iron ? shownLevel(itemLevelOf(it)) : itemLevelOf(it)) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+  const own = tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0, il = (gear && iron ? shownLevel(own) : own) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
   /* a short fact is a label and value row (`is-row`: the new interface, ?ui=iron, lays it label left, value right; CLAUDE.md §11) */
   const tl = (k, v) => '<p class="hw-tip-line is-row"><small>' + esc(t(k)) + '</small>' + esc(v) + '</p>';
   if (gear && il && (tp || !opt.piece)) h += tl('item.item_level', whole(il));
@@ -129,8 +129,8 @@ export function tipHtml(id, o) {
   if (bid !== undefined && bid !== null) {
     h += '<p class="hw-tip-line is-row"><small>' + t('panes.value') + '</small>' + esc(t('panes.the_shop_pays', { bid: gold(bid), gold: piece ? '' : ' ' + t('panes.each', { gold: opt.qty > 1 ? t('panes.for', { bid: gold(bid * opt.qty), qty: whole(opt.qty) }) : '' }) })) + '</p>';
   }
-  /* where it can be sold, under the Market's name (with no bid, "Shop Price" over "Sells to the Shop only" named the wrong fact) */
-  if (sale) h += '<p class="hw-tip-line"><small>' + t('panes.market') + '</small>' + esc(sale) + '</p>';
+  /* where it can be sold, under the Market's name (with no bid, "Shop Price" over "Shop Only" named the wrong fact) */
+  if (sale) h += '<p class="hw-tip-line is-row"><small>' + t('panes.market') + '</small>' + esc(sale) + '</p>';
   for (const [k, v] of opt.rows || []) h += '<p class="hw-tip-line is-row"><small>' + esc(k) + '</small>' + esc(v) + '</p>';
   if (opt.locked) h += '<p class="hw-tip-line is-row"><small>' + t('panes.locked') + '</small>' + t('panes.bulk_sales_never_take_it') + '</p>';
   if (opt.rule) h += '<p class="hw-tip-line is-row"><small>' + (opt.rule === 'ignore' && !iron ? t('panes.on_pickup') : tw('panes.loot_plan')) + '</small>' + esc(planWords(opt.rule)) + '</p>';

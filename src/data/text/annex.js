@@ -57,7 +57,7 @@ export const ANNEX_TEXT = Object.freeze({
   /* CHOOSE A SIDE (src/shell/windows/faction-join-iron.js) */
   not_joined: 'Not Joined',
   next_reward: 'Next Reward',
-  unlocks: 'Unlocks at',
+  unlocks: 'Unlocks At',
   joins: 'Joins',
   of_hunting: '{time} of hunting',
   combat_bonus: 'Combat Bonus',

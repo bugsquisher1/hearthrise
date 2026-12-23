@@ -20,6 +20,7 @@
 :root[data-ui="iron"] .so-top .ik-tabs { border: 0; margin: 0; }
 :root[data-ui="iron"] .so-field { display: flex; align-items: center; gap: 8px; margin: 0 0 4px auto; }
 :root[data-ui="iron"] .so-field .ik-search { flex: none; width: 172px; }
+:root[data-ui="iron"]:not(:lang(en)) .so-field .ik-search { width: 206px; }
 :root[data-ui="iron"] .so-field-says { visibility: hidden; max-width: 300px; font: 500 var(--t-micro)/.97 var(--f-ui); color: var(--k-warn); text-align: right; }
 :root[data-ui="iron"] .so-field:is(:focus-within, :has(input:not(:placeholder-shown))) .so-field-says { visibility: visible; }
 :root[data-ui="iron"] .so-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 36px; white-space: nowrap; }

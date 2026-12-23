@@ -200,6 +200,12 @@ export const REASONS = Object.freeze({
   'src/shell/windows/report-stage.js': [
     { cond: '!!why', words: "text(el.querySelector('.rr-msg'), st.msg || why)", where: 'Equip on an opened Rare: the bar\'s message line says why the chosen hero can\'t wear it now, and data-off-why and the title say it on a press' },
   ],
+  /* the slain heroes in Your Heroes (H15): the portrait shows a hero, Rejoin brings one back */
+  'src/shell/widgets/iron-fallen.js': [
+    { cond: 'way.full', words: "(way.full ? refusalWords('party_full') : '')", where: 'Rejoin Party on the plate in town while no seat is left: the line under the plate says the party is full' },
+    { cond: 'shown', words: "cls(li, 'is-self', shown)", where: 'the portrait of the hero already shown: the card wears the shown hero\'s frame and there is nobody else to show' },
+    { cond: 'v.pending || !x.back', words: "text(li.querySelector('.hp-fell-full'), x.back ? '' : refusalWords('party_full'))", where: 'Rejoin while the party has no seat: the line on the card says the party is full; pending is the press already on its way' },
+  ],
   'src/shell/windows/report-side.js': [
     { cond: 'cur.live', words: "cur.live ? t('summary.rp_in_town')", where: 'Deposit on Loot Kept during a hunt: the small line under the item says Deposit in Town' },
   ],
@@ -231,7 +237,6 @@ export const REASONS = Object.freeze({
   'src/shell/windows/hearth.js': [
     { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
   ],
-  /* the new Great Hearth (?ui=iron): Auto-burn is held while the hero hunts, and Sell the Rest needs Auto-burn on */
   /* the small windows of the new interface (2026-12-22): the line at the foot says what a press waits for */
   'src/shell/windows/small-iron/account.js': [
     { cond: 'fetching ||', words: "t(fetching ? 'account.data_busy' : 'annex.ac_download')", where: 'Download while the file is being made: the press itself reads Preparing' },

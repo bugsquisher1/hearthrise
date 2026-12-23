@@ -715,10 +715,14 @@ export async function openWorld(o = {}) {
       await db.query('select public.hr_hearthrise_tick()');
     }
     /* THE TRADE JOBS' MINUTE (1073 hr-trade-jobs, pg_cron each minute in production): unswept here, a finished job never landed and held its
-       hero out of every hunt for days (audit 2026-11-29 R-02, a harness gap production never had). Once a real minute, its own cron command. */
-    if (Date.now() - jobsAt >= 60000 && (await db.query(`select count(*)::int as n from cron.job where jobname = 'hr-trade-jobs'`)).rows[0].n) {
+       hero out of every hunt for days (audit 2026-11-29 R-02, a harness gap production never had). Once a real minute, its own cron command,
+       then hr-job-then's (1654): the training kept for after a job never started here (town review of the new UI, 2026-12-23). */
+    if (Date.now() - jobsAt >= 60000) {
       jobsAt = Date.now();
-      await db.query((await db.query(`select command from cron.job where jobname = 'hr-trade-jobs'`)).rows[0].command);
+      for (const name of ['hr-trade-jobs', 'hr-job-then']) {
+        const job = (await db.query('select command from cron.job where jobname = $1', [name])).rows[0];
+        if (job) await db.query(job.command);
+      }
     }
     /* GLOBAL CHAT'S BATCH (1041 hr-chat-global, pg_cron every 5 s in production): unsent here, a Global line reached another page only on its
        next load (QA pass 11; the same harness gap). Its own cron command, with each fire's drain. */

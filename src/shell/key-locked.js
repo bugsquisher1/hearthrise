@@ -1,0 +1,40 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/key-locked.js — A KEY WHOSE WINDOW HAS NOT OPENED YET SAYS WHEN IT WILL (?ui=iron; town review: a new account's T, G, J, E, M
+// and Y did nothing and said nothing).
+//
+//   lockedKeyNote(doc, row)   one line over the dock for a moment: the window's name and "Unlocks at Level 5"
+//   pathKeys(doc, ctxOf)      the window manager's `keyable` and `keyShut`: which windows answer their key, and the line for one that does not
+//
+// The Level is the Path's own (src/session/path-sections.js opensAtLevel), which hides the window's icon until then. Display only.
+// ════════════════════════════════════════════════════════════════════════
+import { opensAtLevel, pathShows } from '../session/path-sections.js';
+import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
+import { element, text, style } from '../render/paint.js';
+
+const SHOWN_MS = 2600;
+let timer = 0;
+
+export function lockedKeyNote(doc, row) {
+  const level = opensAtLevel(row.id), view = doc.defaultView;
+  if (!level || !view) return;
+  let el = doc.querySelector('.hs-key-note');
+  if (!el) { el = element(doc, '<p class="hs-key-note" role="status" aria-live="polite"><b></b><span></span></p>'); doc.body.appendChild(el); }
+  text(el.querySelector('b'), row.label);
+  text(el.querySelector('span'), t('shell.key_locked', { level }));
+  /* over the dock, where the window's icon will stand */
+  const dock = doc.querySelector('.hi-dock'), r = dock ? dock.getBoundingClientRect() : null;
+  style(el, 'right', (r ? Math.max(8, Math.round(view.innerWidth - r.right)) : 16) + 'px');
+  style(el, 'bottom', (r ? Math.round(view.innerHeight - r.top) + 8 : 180) + 'px');
+  el.hidden = false;
+  view.clearTimeout(timer);
+  timer = view.setTimeout(() => { el.hidden = true; }, SHOWN_MS);
+}
+
+/** `ctxOf` is read on the key press: the shell builds its ctx after the window manager. The new top bar always has Heroes, so its key always works. */
+export function pathKeys(doc, ctxOf) {
+  return {
+    keyable: (id) => (id === 'characters' && uiIron(doc)) || pathShows(ctxOf().peers(), ctxOf().account)(id),
+    keyShut: (row) => { if (uiIron(doc)) lockedKeyNote(doc, row); },
+  };
+}

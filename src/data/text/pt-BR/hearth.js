@@ -2,7 +2,7 @@
 export const HEARTH = {
   keep_off: 'Desligado',
   burn: 'Queimar',
-  stoke_label: 'Queima automática',
+  stoke_label: 'Queima Automática',
   lead: 'Queime aqui os Restos dos monstros para aumentar sua sorte. Mais sorte, mais itens raros.',
   luck: 'Sorte +{pct}% em itens raros',
   fire: 'O fogo tem {now} de {room}.',
@@ -21,7 +21,7 @@ export const HEARTH = {
   keep_two_thirds: 'Manter em 2/3',
   stoke_note: 'Queima os Restos de sobra enquanto você caça. Os Ossos ficam guardados para as runas. Se quiser queimá-los, queime aqui.',
   stoke_setting: 'Definindo…',
-  stoke_set: 'Queima automática: {rule}',
+  stoke_set: 'Queima Automática: {rule}',
   sell_rest: 'Vender o resto',
   sell_rest_on: 'Vender o resto: Ligado',
   sell_rest_off: 'Vender o resto: Desligado',

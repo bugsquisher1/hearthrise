@@ -14,6 +14,7 @@ import { whole, gold } from '../../../render/format.js';
 import { attr } from '../../../render/paint.js';
 import { dec } from '../../../data/lang.js';
 import { TITLES } from '../../../data/titles.js';
+import { SLAYER_TITLES, slayerTitleId, titleName } from '../../../data/slayer-titles.js';
 import { MASTERY, masteryKills } from '../../../data/mastery.js';
 import { elementName } from '../../widgets/bits.js';
 import { hover, tipCard, tipRow, tipLine, span, oddsWords, rankName } from './bits.js';
@@ -27,6 +28,7 @@ export const freq = (how) => t('book.how_' + how);
 const WEAPON_SIGN = Object.freeze({ sword: 'sword', hammer: 'hammer', ranged: 'ranged', magic: 'magic' });
 /* the drawing's height by the room the window has, and how little of the foot is worth filling with tracks */
 const DRAWING = Object.freeze({ short: 218, tall: 310 }), TRACKS_FROM = 74, STUDY_FROM = 90;
+const SLAYER = MASTERY.findIndex((r) => r.id === 'slayer');
 
 export function creaturePage(k, L, R, o) {
   const { rec, short } = o, c = k.lib.creatures.get(o.id), known = rec.known(c.id), rank = rec.rank(c.id), gilt = rank >= MASTERY.length;
@@ -37,7 +39,7 @@ export function creaturePage(k, L, R, o) {
   let scene = draw(height);
   L.append(scene);
   if (rec.log && known && hasText('fieldnotes.note_' + c.id)) L.append(k.note(t('fieldnotes.note_' + c.id), 'is-field'));
-  const titles = titleRows(k, c, rec);
+  const titles = [...slayerRows(k, c, o), ...titleRows(k, c, rec)];
   if (rec.log) L.append(mastery(k, c, o));
   if (!short) L.append(...titles);
   /* a page a little too long gives up some of the drawing before it scrolls */
@@ -60,7 +62,7 @@ function nameRow(k, c, o, gilt) {
   if (gilt) { const i = k.el('span', 'bk-initial', c.name[0]); i.style.backgroundImage = 'url(' + goldInitial(k.doc) + ')'; name.append(i, c.name.slice(1)); }
   const b = k.act(k.el('button', 'bk-mark'), 'bk-mark', { pick: c.id });
   attr(b, 'aria-pressed', String(marked)); attr(b, 'aria-label', words);
-  hover(b, () => tipCard(words, '', ''));
+  if (!o.full) hover(b, () => tipCard(words, '', ''));   // with the question open the tip would lie over it
   return k.el('div', 'bk-name', name, b);
 }
 
@@ -79,18 +81,31 @@ function titleRows(k, c, rec) {
   });
 }
 
+/* the title its Slayer rank earns, once this hero has the rank and the server has the titles: claimed here at no price (hr_title_buy counts the
+   kills itself), worn from the Character window */
+function slayerRows(k, c, { rec, busy, said }) {
+  if (!rec.slayer || rec.rank(c.id) <= SLAYER) return [];
+  const id = slayerTitleId(c.id), held = rec.titles.some((x) => x.id === id && x.held);
+  const claim = held ? null : k.act(k.el('button', 'hh-tool bk-claim', t('book.claim_title')), 'bk-claim', { pick: c.id });
+  if (claim) claim.disabled = !!busy;
+  const line = said && !held ? k.note(said) : null;
+  if (line) attr(line, 'role', 'status');
+  return [k.head(t('book.hero_title')), k.el('div', 'bk-row is-title', k.el('b', '', titleName(SLAYER_TITLES[id].words)), k.el('i'), claim || k.el('b', '', t('book.owned'))), line].filter(Boolean);
+}
+
 /* ── MASTERY ── */
 const rewardOf = (i) => t('book.reward_' + MASTERY[i].id);
 function mastery(k, c, o) {
-  const { rec } = o, kills = rec.kills(c.id), marks = masteryKills(c.id), rank = rec.rank(c.id), done = rank >= MASTERY.length, at = done ? MASTERY.length - 1 : rank;
+  const { rec } = o, pays = (i) => i !== SLAYER || rec.slayer, title = titleName(SLAYER_TITLES[slayerTitleId(c.id)].words);
+  const kills = rec.kills(c.id), marks = masteryKills(c.id), rank = rec.rank(c.id), done = rank >= MASTERY.length, at = done ? MASTERY.length - 1 : rank;
   const rankTip = (i) => tipCard(rankName(i), t(rank > i ? 'book.earned' : 'book.not_earned'), tipRow(t('book.kills_required'), whole(marks[i])) + (rank > i ? '' : tipRow(t('book.kills_left'), whole(marks[i] - kills)))
-    + (hasText('book.reward_' + MASTERY[i].id) ? tipRow(t('book.reward'), rewardOf(i)) + tipLine(t('book.reward_' + MASTERY[i].id + '_tip')) : ''));
+    + (pays(i) ? tipRow(t('book.reward'), rewardOf(i)) + tipLine(t('book.reward_' + MASTERY[i].id + '_tip', { title })) : ''));
   const count = k.el('small', '', t('book.kills_n', { count: kills, n: whole(kills) }));
   hover(count, () => tipCard(t('book.kills'), '', tipRow(t('book.this_hero'), whole(kills)) + tipLine(t('book.per_hero'))));
   const next = k.el('div', 'bk-next', copyOf(k.doc, medal(k.doc, at, true)),
     k.el('div', '', k.el('small', '', t(done ? 'book.highest_rank' : 'book.next_rank')), k.el('b', '', rankName(at))),
     done ? k.el('div', 'is-left', k.el('b', '', t('book.mastered')), k.el('small', '', t('book.at_kills', { count: marks[3], n: whole(marks[3]) }))) : k.el('div', 'is-left', k.el('b', '', whole(marks[rank] - kills)), k.el('small', '', t('book.kills_left'))),
-    hasText('book.reward_' + MASTERY[at].id) && k.el('div', 'is-reward', k.el('span', '', t('book.reward')), k.el('b', '', rewardOf(at))));
+    pays(at) && k.el('div', 'is-reward', k.el('span', '', t('book.reward')), k.el('b', '', rewardOf(at))));
   hover(next, () => rankTip(at));
   const medals = k.el('div', 'bk-medals', ...MASTERY.map((_, i) => { const d = k.el('div', rank > i ? 'is-on' : '', k.picture(medal(k.doc, i, rank > i)), k.el('b', '', rankName(i)), k.el('span', '', whole(marks[i]))); hover(d, () => rankTip(i)); return d; }));
   return k.el('section', 'bk-mastery', k.head(t('book.mastery'), count), next, killBar(k.doc, kills, o.w, marks), medals);
@@ -111,7 +126,7 @@ function facts(k, R, c, titles) {
 }
 
 /* ── ITS DROPS ── */
-const SHELF_FROM = 4;   // this many pieces of gear or more stand on shelves by their chance (on a short book, any two)
+const SHELF_FROM = 4;   // this many pieces of gear or more stand on shelves by their chance; fewer are named, side by side on a short book
 function drops(k, R, c, { rec, short }) {
   const rare = c.drops.filter((d) => isRareBand(d.band)), rest = c.drops.filter((d) => !isRareBand(d.band)), item = (d) => k.lib.items.get(d.id), cache = rest.filter((d) => d.band === 'cache');
   const gear = rest.filter((d) => item(d).slot), stuff = rest.filter((d) => !item(d).slot && d.band !== 'cache');
@@ -120,10 +135,10 @@ function drops(k, R, c, { rec, short }) {
   (low ? stuff : rare).push(...cache);
   let first = true;
   const part = (words, list, cls, kids) => { if (!list.length) return; R.append(k.head(words, first && t('book.chance_per_kill')), k.el('div', cls, ...kids(list))); first = false; };
-  const found = (d) => { const on = rec.found(d.id); return on === null ? null : { on, words: t(on ? 'book.found' : 'book.not_found') }; };
-  part(t('book.rare_drops'), rare, 'bk-two is-rare', (list) => list.map((d) => k.loot(d.id, d.chance, { found: found(d) })));
-  const shelves = gear.length >= (short ? 2 : SHELF_FROM), small = shelves && [...groupBy(gear, (d) => oddsWords(d.chance)).values()].every((l) => l.length < 5);
-  part(t('book.equipment'), gear, shelves && !small ? 'bk-shelves' : 'bk-two', (list) => (shelves ? k.shelf(list) : list.map((d) => k.loot(d.id, d.chance))));
+  const mark = (d) => { const on = rec.obtained(d.id); return on === null ? null : { on, words: t(on ? 'book.found' : 'book.not_found') }; };
+  part(t('book.rare_drops'), rare, 'bk-two is-rare', (list) => list.map((d) => k.loot(d.id, d.chance, { found: mark(d) })));
+  const shelves = gear.length >= SHELF_FROM, small = shelves && [...groupBy(gear, (d) => oddsWords(d.chance)).values()].every((l) => l.length < 5);
+  part(t('book.equipment'), gear, shelves && !small ? 'bk-shelves' : short && !shelves && gear.length > 2 ? 'bk-three' : 'bk-two', (list) => (shelves ? k.shelf(list) : list.map((d) => k.loot(d.id, d.chance))));
   part(t(low && cache.length ? 'book.materials_cache' : 'book.materials'), stuff, 'bk-three', (list) => list.map((d) => k.loot(d.id, d.chance)));
 }
 

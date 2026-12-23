@@ -79,7 +79,7 @@ const tabItemHtml = (ctx, r, m) => '<button type="button" role="menuitem" class=
   + glyphSvg(ctx.glyphs, m.glyph) + '<span class="hs-launch-label">' + esc(m.label) + '</span></button>';
 /* A group's account press (src/data/shell-windows.js MENU_ACCOUNT: Character list, Sign out): the app's own (data-app, src/app/boot.js), after its windows. */
 const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="' + esc(p.app) + '">'
-  + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(p.text)) + '</span></button>';
+  + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(uiIron(ctx.doc) ? p.iron : p.text)) + '</span></button>';
 /* `too`: rows of the icon row that the group's menu lists as well (src/data/shell-windows.js `menuToo`: Work in the Town menu) */
 function groupHtml(ctx, e, open, ring, menu, too = []) {
   const g = e.group, shown = menu === g.id;

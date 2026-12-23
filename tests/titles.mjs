@@ -1,17 +1,18 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/titles.mjs — TITLES: GOLD UNLOCKS ONE ONLY AFTER THE KILLS ARE EARNED (Tyler 2026-11-04; the designer's board section
-//   "2026-11-04 Gold sinks"; 2027-02-28-titles.sql; src/data/titles.js).
+//   "2026-11-04 Gold sinks"; 2027-02-28-titles.sql; src/data/titles.js), AND THE BESTIARY'S SLAYER TITLES, EARNED BY KILLS ALONE (owner 2026-12-22;
+//   1677 and 1678-slayer-titles.sql; src/data/slayer-titles.js).
 //
 //   node tests/titles.mjs             the guard
 //   node tests/titles.mjs --list      the mutation catalogue
 //   node tests/titles.mjs --selftest  every planted defect must turn its arm red
 //   node tests/titles.mjs --mutate=<id>
 //
-// mutant-anchors: supabase/migrations/2027-02-28-titles.sql src/session/character-sections.js src/session/title-intents.js src/shell/intent-words.js src/social/inspect.js src/app/world-view.js supabase/migrations/2027-03-05-hero-colors.sql
+// mutant-anchors: supabase/migrations/2027-02-28-titles.sql src/session/character-sections.js src/session/title-intents.js src/shell/intent-words.js src/social/inspect.js src/app/world-view.js supabase/migrations/2027-03-05-hero-colors.sql supabase/migrations/1678-slayer-titles.sql tools/gen-title-catalogue.mjs
 //
 // Every price and kill count is read from the row. The real chain replayed (PGlite), real client roles, the real client modules; production untouched:
-//   TT-RULES   hr_titles holds exactly the data file's rows, and every title's words survive the client's filters into a plate and a chat line
+//   TT-RULES   hr_titles holds exactly the two data files' rows, and every title's words survive the client's filters into a plate and a chat line
 //   TT-KILLS   GOLD CAN'T SKIP KILLS: refused one short with the server's own count; kills sum across the row's monsters and nothing else (another
 //              monster, another hero, a dated counter); the verb has no way to be told a count
 //   TT-QUOTE   a stale or forged price is quote_changed, a junk one bad_quote, a short purse insufficient_gold; refused means not charged and not held
@@ -21,9 +22,12 @@
 //   TT-SEAM    hr_title_of answers the catalogue's words: into the chat row, a stranger's read of the square and Inspect; a title dropped from the catalogue reads as none;
 //              a hero standing still shows a change of title to others in their next delta, and doesn't move for it
 //   TT-ZERO    a title at price 0 goes through the one path: legal in the data, the same verb, the kills still checked, no gold moved, one journal row
+//   TT-SLAYER  one Slayer title a creature on the open grounds, at the kills of its rank and no price; the section leaves out every one not held (and says the
+//              server has them), so an envelope carries no count for it; claimed by THIS hero's own kills through the one verb, once, for no gold; held, it is
+//              in the section and worn like any other; a second apply of 1677 and 1678 moves nothing
 //   TT-HUNT    a hunting hero may claim and wear, and the running hunt doesn't move
 //   TT-GRANT   the two verbs are the client's and baselined; no helper is; no client role reaches the table; the section is registered
-//   TT-EDGE    src/data/titles.js stays out of the hr-accrue bundle
+//   TT-EDGE    src/data/titles.js and slayer-titles.js stay out of the hr-accrue bundle
 //   TT-AGAIN   a second apply of both files is byte-identical
 //   TT-CLIENT  the reader refuses junk; ONE intent with the QUOTE and no count; a stale quote re-reads; the refusals in the design's words; the hero's own town label
 // TRUE CONCURRENCY is unverified here (PGlite is one backend); two presses on one hero are ordered by hr_hunt_lock (the migration's header).
@@ -38,7 +42,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
-import { OUT_FILE } from '../tools/gen-title-catalogue.mjs';
+import { OUT_FILE, WAS_FILE, ALL_TITLES } from '../tools/gen-title-catalogue.mjs';
+import { SLAYER_TITLES, slayerTitleId } from '../src/data/slayer-titles.js';
+import { MASTERY, masteryKills } from '../src/data/mastery.js';
+import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,6 +54,8 @@ const B = '000000c0-0000-4000-a000-0000901d7c02';
 const idem = () => crypto.randomUUID();
 const MIG = (f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
 const CATALOGUE = OUT_FILE;   // the generator's current forward file: an older catalogue file is applied history and re-running it after its successor would roll the words back
+const OLD_CATALOGUE = WAS_FILE;   // the one in force where TT-AGAIN stands
+const SLAYER_FILE = '1678-slayer-titles.sql';
 const FILE = '2027-02-28-titles.sql';
 const COLORS = '2027-03-05-hero-colors.sql';   // restates hr_title_wear: a second apply of this file is followed by that one's, as the chain orders them
 const BUY = 'public.hr_title_buy(integer,text,bigint,uuid)';
@@ -81,7 +90,15 @@ export const MUTANTS = {
   worn_ignored: { arm: 'TT-SEAM', why: 'the seam answers a held title that isn\'t worn', db: [OF, 'and h.slot = p_slot and h.worn', 'and h.slot = p_slot'] },
   inspect_no_title: { arm: 'TT-SEAM', why: 'Inspect leaves the title out', db: [INSPECT, "    'title', left(public.hr_title_of(v_t, v_slot), 40),\n", ''] },
   zero_refused: { arm: 'TT-ZERO', why: 'a price of 0 is refused', db: [BUY, 'if p_price is null or p_price < 0 or p_price > 1000000000 then', 'if p_price is null or p_price < 1 or p_price > 1000000000 then'] },
-  section_lies: { arm: 'TT-KILLS', why: 'the section shows a count the verb doesn\'t use', db: [VIEW, "'have', public.hr_title_kills(p_user, p_slot, t.monsters),", "'have', t.kills,"] },
+  section_lies: { arm: 'TT-KILLS', why: 'the section shows a count the verb doesn\'t use', db: [VIEW, "public.hr_title_kills(p_user, p_slot, t.monsters) end,", "t.kills end,"] },
+  slayer_all_sent: { arm: 'TT-SLAYER', why: 'every envelope carries all the Slayer titles', db: [VIEW, "where not t.slayer or h.title_id is not null", "where true"] },
+  slayer_never_sent: { arm: 'TT-SLAYER', why: 'a held Slayer title is not in the section, so it can\'t be worn', db: [VIEW, "where not t.slayer or h.title_id is not null", "where not t.slayer"] },
+  slayer_any_account: { arm: 'TT-SLAYER', why: 'another account\'s held title is sent as this hero\'s', db: [VIEW, "h.user_id = p_user and h.slot = p_slot and h.title_id = t.title_id", "h.slot = p_slot and h.title_id = t.title_id"] },
+  slayer_unsaid: { arm: 'TT-SLAYER', why: 'the section does not say the server has them', db: [VIEW, "exists (select 1 from public.hr_titles s where s.slayer)", "false"] },
+  slayer_free_of_kills: { arm: 'TT-SLAYER', why: 'a title at no price is given without its kills', db: [BUY, '  if v_have < v_t.kills then\n', '  if v_t.price > 0 and v_have < v_t.kills then\n'] },
+  slayer_any_hero: { arm: 'TT-SLAYER', why: 'another hero\'s kills earn it', db: [KILLS, "where p.user_id = p_user and p.slot = p_slot and p.kind = 'stat'", "where p.user_id = p_user and p.kind = 'stat'"] },
+  slayer_priced: { arm: 'TT-SLAYER', why: 'one of them costs gold', ddl: `update public.hr_titles set price = 100 where title_id = 'slayer_gray_wolf'` },
+  slayer_repin_lost: { arm: 'TT-SLAYER', why: 'a second apply refuses because the pin forgot this file\'s own image', sql: [SLAYER_FILE, /and v_md5 is distinct from '[0-9a-f]{32}' then/, "and v_md5 is distinct from '00000000000000000000000000000000' then"] },
   verb_open_to_anon: { arm: 'TT-GRANT', why: 'anon can claim', ddl: `grant execute on function public.hr_title_buy(integer, text, bigint, uuid) to anon` },
   helper_open: { arm: 'TT-GRANT', why: 'a client role can call a helper', ddl: `grant execute on function public.hr_title_kills(uuid, integer, text[]) to authenticated` },
   table_open: { arm: 'TT-GRANT', why: 'a client can write what a hero holds', ddl: `grant select, insert on public.player_titles to authenticated` },
@@ -126,16 +143,16 @@ const kills = (db, slot, monster, n, uid = A, period = '') => db.query(`insert i
 const earn = (db, slot, t, uid = A) => kills(db, slot, t.monsters[0], t.kills, uid);
 const held = (db, slot, uid = A) => q(db, 'select title_id, worn from public.player_titles where user_id = $1 and slot = $2 order by title_id', [uid, slot]);
 const journal = (db, slot) => q(db, `select kind, intent, gold from public.player_ledger where user_id = $1 and slot = $2 and intent like 'title\\_buy:%' order by id`, [A, slot]);
-const section = (db, slot) => one(db, 'select public.hr_state_of($1::uuid, $2::int)', [A, slot]).then((e) => e.titles);
+const section = (db, slot, uid = A) => one(db, 'select public.hr_state_of($1::uuid, $2::int)', [uid, slot]).then((e) => e.titles);
 
 const ARMS = {
   'TT-RULES': async (db, X) => {
     const out = [];
     const rows = await titles(db);
-    const want = Object.keys(X.T.TITLES);
+    const want = Object.keys(ALL_TITLES), plain = Object.keys(X.T.TITLES);
     if (rows.map((r) => r.title_id).join() !== want.join()) out.push(`the table holds ${rows.map((r) => r.title_id)}, the data file ${want}`);
     for (const r of rows) {
-      const d = X.T.TITLES[r.title_id];
+      const d = ALL_TITLES[r.title_id];
       if (!d) continue;
       if (r.words !== d.words || r.price !== d.price || r.kills !== d.kills || r.monsters.join() !== d.monsters.join()) out.push(`${r.title_id} differs from the data file: ` + JSON.stringify(r));
       /* the words survive the seam's own filters */
@@ -147,8 +164,8 @@ const ARMS = {
     }
     await hero(db, A, 0, 'Marlow');
     const s = await section(db, 0);
-    if (!s || !Array.isArray(s.rows) || s.rows.length !== rows.length) return out.concat('the envelope\'s titles section reads ' + JSON.stringify(s));
-    if (s.rows.map((r) => r.id).join() !== want.join()) out.push('the section is not in the catalogue\'s order');
+    if (!s || !Array.isArray(s.rows) || s.rows.length !== plain.length) return out.concat('the envelope\'s titles section reads ' + JSON.stringify(s));
+    if (s.rows.map((r) => r.id).join() !== plain.join()) out.push('the section is not in the catalogue\'s order');
     const r0 = s.rows[0];
     if (r0.price !== rows[0].price || r0.kills !== rows[0].kills || r0.have !== 0 || r0.held !== false || r0.worn !== false || r0.words !== rows[0].words) out.push('a fresh row reads ' + JSON.stringify(r0));
     if (s.worn !== null) out.push('a fresh hero wears ' + s.worn);
@@ -392,6 +409,54 @@ const ARMS = {
     return out;
   },
 
+  'TT-SLAYER': async (db, X, mutant) => {
+    const out = [];
+    const all = await q(db, 'select title_id, words, price, kills, monsters, slayer from public.hr_titles order by ord');
+    const mine = all.filter((r) => r.slayer), SLAYER = MASTERY.findIndex((r) => r.id === 'slayer');
+    const live = [...new Set(Object.values(OPEN_GROUNDS).flatMap((g) => g.pockets.flatMap((p) => [...p.spawns, ...(p.pack || [])].map((s) => s.monster))))].sort();
+    if (mine.map((r) => r.monsters.join()).sort().join() !== live.join()) out.push('the Slayer titles are not one a creature on the open grounds: ' + mine.length + ' for ' + live.length);
+    for (const r of mine) if (r.title_id !== slayerTitleId(r.monsters[0]) || Number(r.price) !== 0 || Number(r.kills) !== masteryKills(r.monsters[0])[SLAYER]) out.push('the row reads ' + JSON.stringify(r));
+    if (all.some((r) => !r.slayer && r.title_id.startsWith('slayer_')) || mine.length !== Object.keys(SLAYER_TITLES).length) out.push('the mark is on the wrong rows');
+    /* a hero holding none is sent none of them, and is told the server has them */
+    const wolf = slayerTitleId('gray_wolf'), need = ALL_TITLES[wolf].kills;
+    await hero(db, A, 0, 'Marlow');
+    await hero(db, A, 1, 'Tamsel');
+    await kills(db, 1, 'gray_wolf', need * 3);
+    await kills(db, 0, 'gray_wolf', need - 1);
+    let s = await section(db, 0);
+    if (s.slayer !== true || s.rows.some((r) => r.id.startsWith('slayer_')) || s.rows.length !== all.length - mine.length) out.push('a hero holding none is sent ' + JSON.stringify([s.slayer, s.rows.map((r) => r.id)]).slice(0, 300));
+    /* one kill short, with another hero of the account far past it */
+    let r = await buy(db, 0, wolf, 0);
+    if (!r || r.error !== 'title_kills' || Number(r.have) !== need - 1 || Number(r.need) !== need) out.push('one kill short answered ' + JSON.stringify(r).slice(0, 300));
+    await kills(db, 0, 'gray_wolf', need);
+    const was = await purse(db), key = idem();
+    r = await buy(db, 0, wolf, 0, key);
+    if (!r || r.ok !== true) return out.concat('the claim answered ' + JSON.stringify(r).slice(0, 300));
+    const again = [await buy(db, 0, wolf, 0, key), await buy(db, 0, wolf, 0)];
+    if (again[0].ok !== true || again[1].error !== 'title_owned') out.push('its replay and a second claim answered ' + JSON.stringify(again).slice(0, 300));
+    const wrote = await journal(db, 0);
+    if (await purse(db) !== was || wrote.length !== 1 || Number(wrote[0].gold) !== 0) out.push('a claim at no price moved gold or wrote ' + JSON.stringify(wrote));
+    /* held: in the section with the kills it took, worn like any other, on this hero alone */
+    s = await section(db, 0);
+    const row = s.rows.find((x) => x.id === wolf);
+    if (!row || row.held !== true || row.worn !== false || row.have !== need || row.price !== 0) out.push('the held row reads ' + JSON.stringify(row));
+    if ((await section(db, 1)).rows.some((x) => x.id === wolf)) out.push('the other hero is sent it');
+    await hero(db, B, 0, 'Corwin');
+    if ((await section(db, 0, B)).rows.some((x) => x.id === wolf)) out.push('another account\'s hero is sent it');
+    r = await wear(db, 0, wolf);
+    if (!r || r.ok !== true || (await one(db, `select public.hr_title_of($1::uuid, 0)`, [A])) !== 'the Gray Wolf Slayer' || (await section(db, 0)).worn !== wolf) out.push('wearing it answered ' + JSON.stringify(r).slice(0, 300));
+    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section */
+    const now = async () => JSON.stringify([await q(db, 'select * from public.hr_titles order by title_id'), await one(db, 'select md5(pg_get_functiondef($1::regprocedure))', [VIEW]), await q(db, 'select * from public.player_titles order by 1, 2, 3')]);
+    const before = await now();
+    await db.exec('savepoint slayer');
+    try {
+      await db.exec(MIG(CATALOGUE));
+      await db.exec(mutant && mutant.sql ? plantSql(MIG(SLAYER_FILE), mutant.sql) : MIG(SLAYER_FILE));
+      if (await now() !== before) out.push('a second apply of 1677 and 1678 moved something');
+    } catch (e) { out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180)); await db.exec('rollback to savepoint slayer'); }
+    return out;
+  },
+
   'TT-HUNT': async (db) => {
     const out = [];
     const [t] = (await titles(db)).filter((r) => r.price > 0);
@@ -473,7 +538,7 @@ const ARMS = {
     const rows = JSON.stringify(await q(db, 'select * from public.hr_titles order by title_id'));
     await db.exec('savepoint again');
     try {
-      await db.exec(MIG(CATALOGUE));
+      await db.exec(MIG(OLD_CATALOGUE));
       /* both files' own self-checks make a second hero unpaid: re-applied on the ladder they were written against (tests/_slots.mjs) */
       await asOldLadder((sql) => db.exec(sql), async () => { await db.exec(text); await db.exec(MIG(COLORS)); });
     } catch (e) {

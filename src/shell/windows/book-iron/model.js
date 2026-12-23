@@ -2,7 +2,7 @@
 // src/shell/windows/book-iron/model.js — WHAT THE BOOK KNOWS (?ui=iron): the catalogue as its pages read it, and this hero's own record.
 //
 //   library()            { creatures, grounds, items, sources, traits, seal }, read once a page from the same functions the Hunts window reads
-//   recordOf(ctx, again) { kills(id), known(id), found(item), level, titles, chapters }: the server's, never a guess. With no kill log the
+//   recordOf(ctx, again) { kills(id), known(id), obtained(item), level, titles, chapters }: the server's, never a guess. With no kill log the
 //                        record says `log: false`, and no page claims a creature is undiscovered or an item unfound
 //   LISTS                the pages of each section, in the order they are turned
 //
@@ -15,9 +15,9 @@ import { ITEMS } from '../../../data/items.js';
 import { SIGNATURES } from '../../../data/signatures.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { HUNT_ART_ALIAS } from '../../../data/monster-art.js';
-import { DANGER_GROUNDS, openStepOf } from '../../../data/danger.js';
-import { GLOSSARY } from '../../../data/glossary.js';
-import { wordOf } from '../../../render/gloss.js';
+import { DANGER_GROUNDS, RISKS, openStepOf } from '../../../data/danger.js';
+import { GLOSSARY, glossRow } from '../../../data/glossary.js';
+import { t, hasText } from '../../../render/player-text.js';
 import { sealOf } from '../../loot-odds.js';
 import { monsterFactsOf, isMet } from '../../monster-facts.js';
 import { groundPages, skillPages, traitPages, formulaPages, TRAIT_SLOTS } from '../../wiki-model.js';
@@ -71,6 +71,14 @@ export function groupBy(rows, keyOf) {
   for (const r of rows) { const k = keyOf(r), had = out.get(k); if (had) had.push(r); else out.set(k, [r]); }
   return out;
 }
+/* THE GLOSSARY'S WORDS as the new UI says them (text/book.js word_, tip_); a word with no row there keeps the game's own (render/gloss.js) */
+const TIP_VARS = Object.freeze({ risk: () => ({ careful: RISKS.careful.fallPm / 10, steady: RISKS.steady.fallPm / 10, bold: RISKS.bold.lastPm / 10 }) });
+export const wordOf = (id) => t(hasText('book.word_' + id) ? 'book.word_' + id : 'glossary.word_' + id);
+export function tipOf(id) {
+  const row = glossRow(id), vars = TIP_VARS[id] || row.vars;
+  return t(hasText('book.tip_' + id) ? 'book.tip_' + id : 'glossary.tip_' + id, vars ? vars() : undefined);
+}
+
 const byName = (name) => (a, b) => name(a).localeCompare(name(b));
 
 /** The pages of section `sec` in the order they are turned. `items` is the Bestiary's own second list. */
@@ -89,9 +97,9 @@ export const LISTS = Object.freeze({
 export function recordOf(ctx, again) {
   const cs = ctx.character, log = cs ? huntLog(ctx, again) : null, mine = log && log.kills[cs.slot] ? log.kills[cs.slot] : {}, lv = cs ? levelOf(cs) : null, story = chronicleOf(cs), titles = cs ? titlesOf(cs) : null;
   const kills = (id) => mine[id] || 0;
-  return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), found: (item) => (log ? log.items.has(item) : null),
-    level: lv ? lv.level : null, titles: titles ? titles.rows : [], story };
+  return { waiting: !!cs && !logAnswered(ctx.account), log: !!log, kills, known: (id) => !log || kills(id) > 0, rank: (id) => (log ? masteryRank(id, kills(id)) : 0), obtained: (item) => (log ? log.items.has(item) : null),
+    level: lv ? lv.level : null, titles: titles ? titles.rows : [], slayer: !!titles && titles.slayer, story };
 }
 
 /** Everything of the record a page shows, as one string: the open page is drawn again when it changes. */
-export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held]), r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.found)]);
+export const recordKey = (r) => JSON.stringify([r.log, r.level, r.story.key, r.titles.map((x) => [x.id, x.have, x.held]), r.slayer, r.log && LISTS.bestiary().map(r.kills), r.log && [...library().items.keys()].filter(r.obtained)]);

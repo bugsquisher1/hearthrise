@@ -413,7 +413,7 @@ const STATS = Object.freeze([
 ]);
 
 /* An armor piece's defense is its weight's line, the words upgrade-plan.js DEF_LINES says (QA pass 3: Leather Gloves read "Defense +1" here, "+1 Medium armor" on the plan). */
-const statLabel = (it, k, label, two = false) => { const own = two ? null : ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; if (w === 'none') return label; const v = { w: t('shop.def_' + w) }; return ironStat('armor', v) || t('shell.armor', v); };
+const statLabel = (it, k, label) => { const own = ironStat(k); if (own) return own; const w = k === 'defB' ? weightOf(it) : 'none'; return w === 'none' ? label : t('shell.armor', { w: t('shop.def_' + w) }); };
 const statValue = (it, k) => (it && Number.isFinite(it[k]) ? it[k] : 0);
 /* A PIECE'S RESISTANCE (`resistPm`: { ember | frost | poison | physical: permille less taken }; src/core/elements.js heroElementPermille is the
    engine's read), one line a key in the vocabulary's order: "Fire damage taken −10%", "Physical damage taken −3%". The words are the
@@ -463,10 +463,10 @@ export function compare(id, worn, hero) {
   for (const [k, label, kind] of STATS) {
     /* ARMOR OF TWO WEIGHTS (QA pass 6: a light robe read "−1 Light armor vs Leather Body", the leather's Dodge counted as Ward): each piece's
        defense is its own weight's line, so the swap gains the one and loses the other */
-    if (k === 'defB' && a && b && statLabel(a, k, label, true) !== statLabel(b, k, label, true)) {
+    if (k === 'defB' && a && b && statLabel(a, k, label) !== statLabel(b, k, label)) {
       const va = statValue(a, k), vb = statValue(b, k);
-      if (va) out.push({ label: statLabel(a, k, label, true), delta: va, text: '+' + va });
-      if (vb) out.push({ label: statLabel(b, k, label, true), delta: -vb, text: '−' + vb });
+      if (va) out.push({ label: statLabel(a, k, label), delta: va, text: '+' + va });
+      if (vb) out.push({ label: statLabel(b, k, label), delta: -vb, text: '−' + vb });
       continue;
     }
     const d = statValue(a, k) - statValue(b, k);

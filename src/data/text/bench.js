@@ -44,6 +44,9 @@ export const BENCH_TEXT = Object.freeze({
   running: 'Working',
   time_left: 'Time Remaining',
   made_so_far: 'Made So Far',
+  made: 'Made',
+  sent_to: 'Sent To',
+  to_storage: 'Storage',
   made_of: '{made} of {amount} {item}',
   /* THE WORK DAY in the foot: a length, never a clock time (the owner, 2026-12-22) */
   day_none: 'None today',
@@ -108,7 +111,7 @@ export const BENCH_TEXT = Object.freeze({
   tool_lasts: 'Lasts another {time}',
   tool_wears: 'Wears out during this job',
   preset_short: 'Only enough ingredients for {n} {item}.',
-  short_one: 'Not enough {item} for one batch.',
+  short_one: 'Not enough {item} to start.',
   of_day: 'Uses {time} of the {day} Work Day',
   supply: 'Party Hunting Supply',
   shop_value: 'Shop Value',

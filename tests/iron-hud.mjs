@@ -37,6 +37,7 @@
 //   IH-23 a task's count in the list is the server's plus the kills since, on the ground hunted only, never finished before the server says so (H06)
 //   IH-24 the item tip under the switch: a piece's numbers with no story, slot line or old word under them (H08), today's with the switch off
 //   IH-25 the Party keeps no empty row over Leave Party while the hunt bar's Leave Hunt takes every own hero (hunting review H67)
+//   IH-26 a hunt's tip stands whole down the first column with the room, clear of what is in it, or nowhere (hunting review H68)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron HUD - the Hunting HUD behind its switch draws by its rules
@@ -52,7 +53,7 @@ import { groundLootOf, nextGroundLoot, showsOnGround } from '../src/hunt-view/gr
 import { isRareItem } from '../src/core/rare-items.js';
 import { GROUND_LOOT } from '../src/session/residue.js';
 import { ITEMS } from '../src/data/items.js';
-import { lootOrder, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
+import { lootOrder, withGold, feedLines, groundTip } from '../src/shell/widgets/iron-feed.js';
 import { LOOT_FALL } from '../src/data/hunt-vfx.js';
 import { targetOf, heldView, shownTarget } from '../src/shell/widgets/iron-target.js';
 import { taskKills } from '../src/shell/hud-predict.js';
@@ -72,6 +73,7 @@ import { ringPlan } from '../src/shell/launcher-coach.js';
 import { HUNT_TUTORIAL } from '../src/data/hunt-tutorial.js';
 import { keepsRow } from '../src/shell/widgets/party-leave.js';
 import { coachBeside, coachColumn, fullFeed } from '../src/shell/hud-room.js';
+import { tipTop } from '../src/shell/iron-tip.js';
 import { barGroups, groupCells, groupOffers, mayMove } from '../src/shell/bar-groups.js';
 import { rowsHtml, slotState } from '../src/shell/widgets/iron-slots.js';
 import { unmetOf } from '../src/shell/widgets/iron-waits.js';
@@ -138,7 +140,7 @@ function underIron(run) {
   try { return run(); } finally { if (was === undefined) delete globalThis.document; else globalThis.document = was; }
 }
 
-const REAL = { keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -172,6 +174,9 @@ export function check(M) {
   M.lootOrder(was, L({ a: 1, b: 1, c: 1 }));
   ok('IH-3', M.lootOrder(was, L({ a: 2, b: 1, c: 1 })).join() === 'b,c,a', 'a stack found again is not at the foot: ' + [...was.keys()]);
   ok('IH-3', M.lootOrder(was, L({ c: 1 })).join() === 'c', 'the last hunt\'s items stayed: ' + [...was.keys()]);
+  /* a first kill pays gold and no item: the list says the gold, never "No Loot Yet" (hunting review H73) */
+  const said3 = (n, gp) => M.withGold(Array.from({ length: n }, (_, i) => ({ item: 'i' + i, count: 1, value: 1 })), gp).map((l) => l.item || l.value + ' gp').join();
+  ok('IH-3', [said3(0, 0), said3(0, 57), said3(2, 57), said3(9, 57), said3(9, null)].join(' | ') === ' | 57 gp | 57 gp,i0,i1 | 57 gp,i4,i5,i6,i7,i8 | i3,i4,i5,i6,i7,i8', 'the gold\'s line: ' + [said3(0, 0), said3(0, 57), said3(2, 57), said3(9, 57), said3(9, null)].join(' | '));
   /* IH-4 */
   const row = (id) => ({ row: { id } }), plan = [row('unheard'), row('hunts'), { group: 'town' }, row('inventory'), row('skills-trade'), { group: 'menu' }];
   const d = M.dockPlan(plan, { id: 'talents' });
@@ -217,7 +222,13 @@ export function check(M) {
   ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12) === 316, 'the card is not as wide as the Party above it: ' + M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(415)], 12));
   ok('IH-12', M.coachColumn(14, 260, [{ left: 14, width: 316 }], [bar(335)], 12) === null && M.coachColumn(14, 260, [{ left: 14, width: 240 }], [], 12) === null, 'the card widens against the bar, or to less than its own width');
   ok('IH-12', M.coachBeside(21, 260, [], 12) === null && M.coachBeside(21, 260, [bar(200)], 12) === null, 'the card narrows with no bar in its column, or to a sliver');
-  ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
+  ok('IH-12', /\.is-coach-docked > \.hs-pointer:not\(\.is-min, \.is-offer\) \{ width: var\(--coach-cw/.test(M.sheet), 'the sheet does not draw the docked card at the width it was given');
+  /* IH-26: the boxes of The Sewer at 1366x768 with four heroes, their details open, then shut with a notice under them */
+  const box = (left, top, width, height) => ({ left, top, width, height }), feed = box(14, 565, 177, 191), stats = box(1080, 14, 272, 401), zoom = box(1175, 573, 40, 18);
+  const at = (party, need, ...more) => [M.tipTop({ left: 14, width: party.width }, need, [party, feed, stats, zoom, ...more], 768, 12), M.tipTop({ left: 1080, width: 272 }, need, [party, feed, stats, zoom, ...more], 768, 12)].join();
+  const spots = [at(box(14, 14, 260, 358), 130), at(box(14, 14, 316, 449), 130), at(box(14, 14, 316, 449), 160), at(box(14, 14, 260, 358), 130, box(24, 464, 355, 60))];
+  ok('IH-26', spots.join(' ') === '384,427 ,427 , ,427', 'a tip stands under the Party, under the Analyzer or waits: ' + spots.join(' '));
+  ok('IH-26', M.tipTop({ left: 14, width: 260 }, 100, [box(14, 14, 260, 0), box(300, 14, 200, 700)], 768, 12) === 12, 'a panel not drawn, or one beside the column, moves the tip');
   /* IH-13 */
   const g = M.barGroups(BAR, 'melee'), hg = M.barGroups([cast('green_sickness'), cast('greater_mend')], 'healer');
   ok('IH-13', g.groups[0].at.join() === '2' && g.groups[1].at.join() === '0', 'Power Strike and Challenge stand in ' + JSON.stringify(g.groups.map((x) => x.at)));
@@ -332,6 +343,7 @@ const MUTANTS = [
   ['IH-2', 'Show Loot says only what it is', { groundTip: () => en.ground_tip }],
   ['IH-2', 'Valuables shows everything', { showsOnGround: (m, id, lv) => showsOnGround(m === 'value' ? 'all' : m, id, lv) }],
   ['IH-3', 'the feed keeps the first order', { lootOrder: (seen, loot) => { for (const l of loot) seen.set(l.item, l.count); return [...seen.keys()]; } }],
+  ['IH-3', 'a first kill\'s gold is no loot', { withGold: (items) => items.slice(-6) }],
   ['IH-4', 'an undrawn window is dropped', { dockPlan: (p, t) => { const d = dockPlan(p, t); return { ...d, sockets: d.sockets.filter((r) => DOCK_ICONS[r.id]) }; } }],
   ['IH-4', 'the rows keep the launcher\'s order', { dockPlan: (p, t) => ({ ...dockPlan(p, t), sockets: p.filter((e) => e.row).map((e) => e.row).concat(t) }) }],
   ['IH-5', 'what is still to come reads 0m', { timeLeft: (ms) => (ms === 0 ? '0m' : timeLeft(ms)) }],
@@ -349,6 +361,8 @@ const MUTANTS = [
   ['IH-12', 'the docked card widens into the bar', { coachColumn: (l, cw, col) => col[0].width }],
   ['IH-12', 'the card narrows into the bar', { coachBeside: (l, cw, bars) => (bars.length ? Math.min(...bars.map((q) => q.left)) - l : null) }],
   ['IH-12', 'the sheet keeps the card 260 wide', { sheet: SHEET.replace(/width: var\(--coach-cw, 260px\)/, 'width: 260px') }],
+  ['IH-26', 'a tip is cut to the room it finds', { tipTop: (c, need, way, h, gap) => tipTop(c, 40, way, h, gap) }],
+  ['IH-26', 'a tip lies over what is in its column', { tipTop: (c, need, way, h, gap) => tipTop(c, need, [], h, gap) }],
   ['IH-13', 'food stands among the abilities', { barGroups: (b, r) => { const x = barGroups(b, r); x.groups[1].at.push(...x.supplies.food.splice(0)); return x; } }],
   ['IH-13', 'a Healer reads Attack first', { barGroups: (b) => barGroups(b, 'melee') }],
   ['IH-13', 'a full bar offers a slot', { groupCells: (at, free, open, o) => groupCells(at, free.length ? free : [9], open, o) }],
@@ -402,5 +416,5 @@ if (process.argv.includes('--selftest')) {
   process.exit(bad ? 1 : 0);
 }
 for (const r of reds) console.log('✗ ' + r);
-if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-25 hold');
+if (!reds.length) console.log('✓ iron-hud: IH-1 to IH-26 hold');
 process.exit(reds.length ? 1 : 0);

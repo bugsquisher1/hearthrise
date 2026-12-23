@@ -367,6 +367,7 @@
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg { margin-top: 4px; padding: 3px 10px; background: var(--k-body); box-shadow: inset 4px 0 0 var(--k-ember-2); font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .ht-bar.is-iron > .hh-intent-msg:empty { display: none; }
 :root[data-ui="iron"] .ht-bar.is-iron.is-last .ht-facts { display: none; }
+:root[data-ui="iron"] .ht-bar.is-iron.is-last [data-hs-act="summary"] { box-shadow: none; }   /* first on the plate: nothing to part it from */
 :root[data-ui="iron"] .hi-target:not([hidden]) { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: center; width: 270px; margin: 8px auto 0; padding: 0 6px 0 2px; border-image-source: url('../../assets/ui/iron/hud/foe.png'); border-image-slice: 3 fill; border-image-width: 6px; }
 :root[data-ui="iron"] .hi-target-face { display: grid; place-items: center; width: 44px; height: 44px; background: url('../../assets/ui/iron/kit/sock-0.png') center / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .hi-target-face > img { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
@@ -482,9 +483,6 @@
 :root[data-ui="iron"] .hi-dock .hs-launch-count { z-index: 2; top: -3px; right: -3px; }
 :root[data-ui="iron"] .hi-dock-g { display: grid; grid-template-columns: repeat(3, 52px); gap: 4px; margin-top: 6px; }
 :root[data-ui="iron"] .hi-dock-g > .hs-launch-group { position: static; }
-:root[data-ui="iron"]:lang(pl) .hi-dock-g { grid-template-columns: 42px 80px 34px; }
-:root[data-ui="iron"]:lang(pl) .hi-dock-g .hs-launch.is-group { width: 100%; }
-:root[data-ui="iron"]:lang(pl) .hi-dock-g .hs-launch-word { letter-spacing: 0; }
 :root[data-ui="iron"] .hi-dock-g .hs-launch.is-group { width: 52px; min-width: 0; height: 24px; padding: 0; background: var(--k-tip-head); box-shadow: inset 0 0 0 1px var(--k-void), inset 0 2px 0 var(--k-void), 0 1px 0 var(--k-vdiv); }
 :root[data-ui="iron"] .hi-dock-g .hs-launch > .hs-glyph { display: none; }
 :root[data-ui="iron"] .hi-dock-g .hs-launch-word { font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-head); }
@@ -514,12 +512,14 @@
 :root[data-ui="iron"] .hi-feed { box-sizing: border-box; width: min(290px, var(--feed-w, 290px)); font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-ink); }
 :root[data-ui="iron"] .hi-feed[hidden], :root[data-ui="iron"] .hi-feed.is-town > .ik-tabs > [data-x] { display: none; }
 :root[data-ui="iron"] .hi-feed > .ik-tabs { margin-bottom: 4px; }
+:root[data-ui="iron"]:not(:lang(en)) .hi-feed > .ik-tabs > .ik-tab { padding-inline: calc(2 * var(--m-ap)); letter-spacing: 0; }   /* longer words: Chat and its count end before the action bar */
 :root[data-ui="iron"] .hi-feed-l { margin: 0; padding: 3px 0; list-style: none; background: linear-gradient(90deg, color-mix(in srgb, var(--k-void) 66%, transparent), color-mix(in srgb, var(--k-void) 34%, transparent) 72%, transparent); }
 :root[data-ui="iron"] .hi-feed-l:empty { padding: 0; }
 :root[data-ui="iron"] .hi-feed:not([data-show="loot"]) :is(.is-loot, .hi-feed-ground) { display: none; }
 :root[data-ui="iron"] .hi-feed:not([data-show="combat"]) > .hi-feed-log { display: none; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; height: 24px; padding: 0 6px; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated; }
+:root[data-ui="iron"] .hi-feed-coin { background: url('../../assets/ui/iron/hud/top-coin.png') center / 24px 24px no-repeat; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > span { overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > small { font: inherit; color: var(--k-label); }
 :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { min-width: 56px; text-align: right; font-weight: 700; color: var(--k-gold); }
@@ -530,13 +530,16 @@
 :root[data-ui="iron"] .hi-feed-l.is-combat > li { flex: none; box-sizing: border-box; width: 100%; padding: 2px 6px 2px 14px; text-indent: -8px; overflow-wrap: anywhere; }
 :root[data-ui="iron"] .hi-feed-none { margin: 0; padding: 3px 6px; color: var(--k-label); }
 :root[data-ui="iron"] .hi-feed-none[hidden] { display: none; }
-:root[data-ui="iron"] .hi-feed-ground { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; color: var(--k-title); }
+:root[data-ui="iron"] .hi-feed-ground { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; color: var(--k-title); white-space: nowrap; }
 
 @media (max-height: 899px) {
   :root[data-ui="iron"] :is(.hi-analyzer, .is-folded > .hi-analyzer).ha-analyzer { width: 272px; }
   :root[data-ui="iron"] .hi-analyzer .ha-tabs { margin-inline: -4px; }
   :root[data-ui="iron"] .hi-analyzer .ha-tab { padding-inline: 1px; font-size: var(--t-micro); letter-spacing: 0; }   /* at --t-small the five words read as one line (H62) */
   :root[data-ui="iron"] .hi-analyzer .ha-tabs > .hi-an-fold { min-width: 14px; }
+  /* a hunt's tip of three lines fits under the Analyzer (../shell/iron-tip.js) */
+  :root[data-ui="iron"] .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min, .is-offer) { padding-block: 2px; line-height: 1.2; }
+  :root[data-ui="iron"] .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-foot { margin-top: 2px; }
   /* the slat stays clear of the analyzer's column: the time keeps its tooltip, not its label */
   :root[data-ui="iron"] .ht-fact.is-clock > .ht-k { display: none; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > b { grid-column: 4; min-width: 0; }
@@ -545,8 +548,10 @@
   :root[data-ui="iron"] .hi-feed-l.is-loot > li.is-one > small { display: none; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { height: 22px; }
   /* five lines, so a long name has room for its second row and the newest is never cut */
-  :root[data-ui="iron"] .hi-feed-l.is-loot > li:nth-last-child(n+6) { display: none; }
+  :root[data-ui="iron"] .hi-feed-l.is-loot > li:nth-last-child(n+6), :root[data-ui="iron"] .is-short > .hi-feed .hi-feed-l.is-loot > li:nth-last-child(n+4) { display: none; }
   :root[data-ui="iron"] .hi-feed .ik-tab { padding-inline: 8px; }
+  :root[data-ui="iron"] .hi-feed-ground { gap: 6px; }
+  :root[data-ui="iron"] .hi-feed-ground > .hh-tool { padding-inline: 5px; font-size: var(--t-micro); letter-spacing: 0; }   /* "Show Loot, Valuables" on one line beside the bar (H69) */
   :root[data-ui="iron"] .hb-bar.hi-bar { --hi-gap: 2px; --hi-sup: 52px; --hi-core: 184px; --hi-in: -8px; --hi-up: -4px; }
   :root[data-ui="iron"] .hi-row { gap: 3px; }
   :root[data-ui="iron"] .hi-gp.is-l { margin-right: -3px; }
@@ -561,7 +566,8 @@
 
 /* the icons stand in the dock at the bottom right, so a card at the top right points at none: its arrow stood under Tasks whatever it named */
 :root[data-ui="iron"] .hs-launchers > .hs-pointer::before { display: none; }
-/* a window stands where it would: it waits (hud-room.js dockTownCoach) */
-:root[data-ui="iron"] .is-coach-waiting > .hs-launchers > .hs-pointer { visibility: hidden; }
-/* the hunt's coach card, docked beside a bar that clips its column: as wide as the room hud-room.js coachBeside leaves it */
-:root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) { width: var(--coach-cw, 260px); }
+/* no place holds it whole: it waits, and a card that waits rings nothing (hud-room.js dockTownCoach, ../shell/iron-tip.js, launcher-coach.js coachOnScreen) */
+:root[data-ui="iron"] :is(.is-coach-waiting, .is-coach-waiting > .hs-launchers) > .hs-pointer { visibility: hidden; }
+/* a hunt's tip is as wide as the column it stands in (../shell/iron-tip.js); only its title leaves room for the fold */
+:root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) > .hs-coach-text { margin-right: -22px; }
+:root[data-ui="iron"] .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min, .is-offer) { width: var(--coach-cw, 260px); }

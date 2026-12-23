@@ -8,7 +8,7 @@
 // character). Background traffic (the hunt poll, a frame's
 // gap-closing hello, the residue put, town moves) is never tracked.
 //
-//   track(verb, run)   run() is the whole ask: the server's answer AND, for an
+//   track(verb, run, slot?)  run() is the whole ask: the server's answer AND, for an
 //                      intent, the re-read envelope applied (CharacterSession
 //                      _settled). The ledger notes it open from the call to the
 //                      settle; run() never throws through it (a throw is the
@@ -16,7 +16,8 @@
 //   open()             how many asks are in flight
 //   last()             the last settled ask { verb, ms, ok, error }, or null
 //   subscribe(fn)      fn('begin' | 'end', entry) where entry is
-//                      { id, verb, at, ms?, result? }; returns the stop function
+//                      { id, verb, at, slot?, ms?, result? }; returns the stop function
+//                      (slot: the hero that asked, a CharacterSession's)
 // askVia(holder, verb, run) is the one way a module that holds a session or an
 // account (party-intents.js, src/social/*) tracks an ask: through holder.intents,
 // or, for a test double with no ledger, by just running it.
@@ -42,8 +43,8 @@ export function createIntentLedger(o) {
     for (const fn of Array.from(listeners)) { try { fn(kind, entry); } catch (e) { console.error('[intents] a listener failed', e); } }
   };
   return Object.freeze({
-    async track(verb, run) {
-      const entry = { id: ++seq, verb: VERB.test(String(verb)) ? String(verb) : 'ask', at: now() };
+    async track(verb, run, slot) {
+      const entry = Object.assign({ id: ++seq, verb: VERB.test(String(verb)) ? String(verb) : 'ask', at: now() }, Number.isInteger(slot) ? { slot } : null);
       open.set(entry.id, entry);
       emit('begin', Object.freeze(Object.assign({}, entry)));
       let r;

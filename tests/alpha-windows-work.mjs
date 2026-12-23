@@ -1098,7 +1098,7 @@ async function checks(overrides, shots, opts) {
         /* a pick sends ONE verb with the trade and the fitting, and the line is the server's: the time left, what a start takes, or that it does nothing */
         let letQuotes = () => {};
         s.quotesGate = new Promise((ok) => { letQuotes = ok; });   // the answer's own work stands before the list is read again
-        const keen = await choose('keen', '4 h of work left, 1 in Storage');
+        const keen = await choose('keen', '4h of work left, 1 in Storage');
         s.quotesGate = null; letQuotes();
         if (!keen) say('Marking Brush picked reads ' + JSON.stringify(await card()));
         /* a sheet's picker is the slot alone, so the line under it says which fitting it holds */

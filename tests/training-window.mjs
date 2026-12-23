@@ -231,8 +231,8 @@ async function checks() {
       const H = 3600000, xp = skillXpForLevel('melee', 10);
       const tr = { maxHours: null, quotes: [{ skill: 'melee', xpH: 30000, feeH: 1300 }], run: { skill: 'melee', where: 'yard', since: 0, reserve: null } };
       const all = runLeftOf(tr, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
-      const kept = runLeftOf({ ...tr, run: { ...tr.run, reserve: 30000 } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
-      if (!all || !kept || !kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
+      const kept = runLeftOf({ ...tr, run: { ...tr.run, stop: { hours: null, level: null, reserve: 30000 } } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
+      if (!all || !all.gold || !kept || kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
     }
     /* TR-13 (the window) */
     {
@@ -261,7 +261,7 @@ async function checks() {
     }
     /* TR-14 THE EQUIPPED WEAPON'S SKILL (played 2026-12-23: a Level 16 healer's window stood on Melee 1, one press from paying for it) */
     {
-      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start training (56 gp/h)'], ['shortbow', 'ranged', 'Start training (80 gp/h)'], [null, 'melee', 'Start training (272 gp/h)']]) {
+      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start Training (56 gp/h)'], ['shortbow', 'ranged', 'Start Training (80 gp/h)'], [null, 'melee', 'Start Training (272 gp/h)']]) {
         if (weapon && !ITEMS[weapon]) { fails.push('harness: no item ' + weapon); continue; }
         const s = world({ weapon });
         const { ctx, page } = await open(s);

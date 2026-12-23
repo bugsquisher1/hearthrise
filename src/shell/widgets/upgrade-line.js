@@ -18,7 +18,7 @@ import { tallyOf } from '../../session/tally-sections.js';
 import { settingsOf } from '../../session/hunt-sections.js';
 import { wornPiecesOf, freePiecesOf } from '../../session/piece-sections.js';
 import { wearPiece } from '../../session/piece-intents.js';
-import { pieceSeats } from '../piece-suits.js';
+import { pieceSeats, wields } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
@@ -29,10 +29,11 @@ import { whyLine } from './why-line.js';
 
 /** THE ACCOUNT'S FREE RARES THIS HERO MAY PUT ON (blind playthrough 2026-12-13, C2-F7: a Rare Oak Staff, the worn staff's numbers and a
     Trait, was never offered): the free pieces whose Traits are sized on this hero's seat (../piece-suits.js pieceSeats, the row's own
-    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer. [] before the server has said the seat. */
+    "Suits <name>"), so Equip upgrades never puts a tank's Rare on the archer; and a weapon of the kind it wields with another seat's Trait, as its
+    base alone, the Trait no gain. [] before the server has said the seat. */
 export function freeFor(cs) {
   const seat = (roleOf(cs) || {}).id;
-  return seat ? freePiecesOf(cs).filter((p) => pieceSeats(p).includes(seat)) : [];
+  return seat ? freePiecesOf(cs).flatMap((p) => (pieceSeats(p).includes(seat) ? [p] : wields(cs, p.base) ? [{ ...p, traits: [] }] : [])) : [];
 }
 
 /** THE HERO AS THE UPGRADE PICK READS IT (src/core/upgrade-pick.js): its bag, worn set, skills, Level, worn Trait pieces, the free Rares

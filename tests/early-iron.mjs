@@ -632,7 +632,7 @@ async function noAmmoRule({ fails, open, shot }) {
     await o.page.waitForTimeout(300);
     await shot(o.page, 'early-select-ammo');
     const at = await o.page.evaluate((w) => ({ hero: (document.querySelector('.hi-name') || {}).textContent, tab: (document.querySelector(w + '[role="tab"][aria-selected="true"]') || {}).textContent }), CA);
-    if (!there || at.hero !== 'Liss' || !/^Ammo/.test(at.tab || '')) fails.push('EI-21 Select Ammo opens ' + JSON.stringify(at) + ' ' + (await text(o.page, CA)).slice(0, 160));
+    if (!there || at.hero !== 'Liss' || !/^Ammunition$/.test(at.tab || '')) fails.push('EI-21 Select Ammo opens ' + JSON.stringify(at) + ' ' + (await text(o.page, CA)).slice(0, 160));
   }
   if (o.errors.length) fails.push('EI-21 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();

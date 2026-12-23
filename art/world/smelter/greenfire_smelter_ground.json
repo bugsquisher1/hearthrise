@@ -9618,7 +9618,7 @@
   },
   "pixellab": {
     "tool": "create-tileset (pro), fills painted by cell, borders by seams.mjs",
-    "tileset": "7d0bb45c-751f-47de-992c-a04ea89e39cb,8c4a7375-f427-45f9-88dc-6e2bef3b1cf0,9fc58670"
+    "tileset": "7d0bb45c-751f-47de-992c-a04ea89e39cb,8c4a7375-f427-45f9-88dc-6e2bef3b1cf0,9fc58670-9a4a-47ac-9a5e-f89783ee38b9"
   },
   "notes": "Painted from src/data/grounds/greenfire_smelter/map.js rows by tools/world-art/zone-grounds-2026-12-14.mjs: each cell a variety tile of its material's fill (M, C, L, A), each border redrawn from the two fills' own pixels (seams.mjs); pixels unscaled, nothing drawn."
 }

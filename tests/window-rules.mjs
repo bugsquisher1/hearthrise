@@ -23,7 +23,6 @@
 //   dead-press      each kind of press, pressed once: something moves, opens, asks or answers within 1.2 s
 //   density         words + numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again. A number
 //                   counts as one word, no more (HEARTHRISE-LANGUAGE-GUIDE.md §2: a labeled value replaces a sentence, so rows must not read as filling up)
-//   density         words + 2 × numbers + 3 × presses as it opens stays near its baseline: a window may not quietly fill up again
 // A CREATURE'S PAGE opens only from a link, so no walk of the icons reads one: for every item with three uses or more (Bones, Grave Dust), the page of
 // a creature that drops it is opened at both sizes and must show every use.
 // NOT JUDGED HERE: whether it looks good or reads well. That is docs/QUALITY_CHECKLIST.md's self-review and tests/read-receipts.mjs. Not covered: windows as
@@ -39,11 +38,11 @@ import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { readWindows } from './_window-rules-page.mjs';
 import { winDrawn } from './_client-harness.mjs';
 import { judge, owedTexts, SCREEN_RULES } from './plain-words.mjs';
-
-const OWED_TEXTS = await owedTexts();   // lines CLAUDE.md §11 found and an overhaul lane owes a re-word (plain-words OWED): not red on screen either
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMet, monsterFactsOf } from '../src/shell/monster-facts.js';
 import { factsTarget, gotoKey } from '../src/shell/goto.js';
+
+const OWED_TEXTS = await owedTexts();   // lines CLAUDE.md §11 found and an overhaul lane owes a re-word (plain-words OWED): not red on screen either
 
 const BASE = new URL('./window-rules.baseline.json', import.meta.url);
 const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i < 0 ? '' : argv[i + 1]; };

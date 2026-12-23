@@ -3,7 +3,7 @@
 //
 // A Trait piece is the ACCOUNT's (1072-piece-verbs.sql): any hero of it can put a free one on in town, whoever found it. The screen never
 // said so (blind playthrough 2026-12-13: a healer's Rare "landed on the archer", was sold, and the healer could have worn it). Each Trait
-// is sized on one seat (src/data/traits.js `best.seat`), so a piece suits the heroes who play that seat: the row says who, offers the
+// is sized on one seat (src/data/traits.js `best.seat`), so a piece suits the heroes who play that seat (a weapon, who wields its kind): the row says who, offers the
 // one press that puts it on them (the same hr_piece_wear, for that hero), and Sell asks with their name first.
 // Display only: the server judges every wear and every sale.
 // ════════════════════════════════════════════════════════════════════════
@@ -16,7 +16,7 @@ import { meets } from '../core/upgrade-pick.js';
 import { itemLevelOf } from '../core/hunt/danger.js';
 import { ITEMS } from '../data/items.js';
 import { ARMOUR_WEIGHT } from '../data/core-model.js';
-import { WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
+import { WEIGHT_FOR_ROLE, roleWeaponOf } from '../data/hunt-roles.js';
 
 /** The seats a piece's Traits are sized on, in the piece's order, once each. Pure. */
 export function pieceSeats(p) {
@@ -26,6 +26,14 @@ export function pieceSeats(p) {
     if (seat && !out.includes(seat)) out.push(seat);
   }
   return out;
+}
+
+/** A WEAPON IS ITS WIELDER'S, WHATEVER SEAT ITS TRAIT IS SIZED ON (play-test 2026-12-23: two Rare Willow Longbows, +4 accuracy and +3 damage, sat in
+    the bag of an archer with a Banded Longbow and no line named them, for their Trait is the mage's, and the bows read "Suits" the mage). Does `h`
+    hold the kind of weapon `base` is, by its type and its hands? Null when `base` is no weapon or the hero holds none. Pure. */
+export function wields(h, base) {
+  const it = ITEMS[base], eq = /** @type {{ weapon?: string }} */ ((h && equipmentOf(h)) || {}), on = eq.weapon ? ITEMS[eq.weapon] : null;
+  return !it || it.slot !== 'weapon' || !on ? null : roleWeaponOf(it) === roleWeaponOf(on) && !!it.twoHanded === !!on.twoHanded;
 }
 
 /**
@@ -39,10 +47,10 @@ export function pieceSuits(heroes, p, viewed) {
   /* ...in the armor weight of its base (hunt-roles.js WEIGHT_FOR_ROLE); a weapon or a jewel has none */
   const it = ITEMS[p.base], weight = (it && ARMOUR_WEIGHT[it.armourClass]) || null;
   const fit = (Array.isArray(heroes) ? heroes : []).filter((h) => {
-    const role = h ? (roleOf(h) || {}).id : null;
-    return !!role && seats.includes(role) && (!weight || WEIGHT_FOR_ROLE[role] === weight);
+    const role = h ? (roleOf(h) || {}).id : null, holds = wields(h, p.base);
+    return !!role && (holds === null ? seats.includes(role) && (!weight || WEIGHT_FOR_ROLE[role] === weight) : holds);
   });
-  const cs = fit.includes(viewed) ? viewed : fit[0];
+  const cs = fit.includes(viewed) ? viewed : fit.find((h) => seats.includes(roleOf(h).id)) || fit[0];
   return cs ? { cs, name: nameOf(cs) || '', mine: cs === viewed } : null;
 }
 

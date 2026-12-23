@@ -354,7 +354,8 @@
 :root[data-ui="iron"] .so-gear > span:last-child { display: grid; min-width: 0; }
 :root[data-ui="iron"] .so-gear small { font: 500 var(--t-micro)/1.03 var(--f-ui); color: var(--k-tab-n); }
 :root[data-ui="iron"] .so-gear b { overflow: hidden; font: 700 var(--t-small)/1 var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] .so-gear b:is(.is-rare, .is-very_rare) { color: var(--rar-rare); }
+:root[data-ui="iron"] .so-gear b.is-rare { color: var(--rar-rare); }
+:root[data-ui="iron"] .so-gear b.is-very_rare { color: var(--rar-epic); }
 :root[data-ui="iron"] .so-gear b.is-signature { color: var(--rar-unique); }
 
 /* ══ IN A HUNT ON A SHORT SCREEN ══ the frame stands between the hunt's plate and the action bar: 86 px less than in town. The figures are seen to the

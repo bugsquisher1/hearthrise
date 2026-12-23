@@ -51,11 +51,15 @@ function sealHtml(ctx, v) {
     [ranks.map((r) => (r.pct === 100 ? RANK[r.rank] : RANK[r.rank] + ' ' + dec(r.pct) + '%')).join(' · '), 'depth.seal_rank']];
   return '<div class="hl-seal" tabindex="0"><img src="assets/ui/iron/report/seal-rare.png" alt="" width="80" height="96"><div><b class="hl-seal-name">' + esc(t('depth.rare_seal')) + '</b>'
     + IK.row(t('depth.per_kill'), at(depth)) + IK.row(t('depth.dropped_by'), t('depth.any_creature')) + IK.row(t('depth.at_ends', { of: DEPTHS }), at(1) + ' · ' + at(DEPTHS), { sub: true }) + '</div></div>'
-    + head(t('depth.seal_holds'), t('depth.seal_when'))
+    + (v.very ? veryRareHtml(v.very, depth) : '') + head(t('depth.seal_holds'), t('depth.seal_when'))
     + '<div class="hl-odds">' + odds.map(([x, k]) => '<div><b>' + esc(x) + '</b><span>' + esc(t(k)) + '</span></div>').join('') + '</div>'
     + seal.slots.map((s) => '<div class="hl-slot"><span>' + esc(slotWord(s.slot)) + '</span><div>' + s.traits.map((id) => '<p><b>' + esc(traitName(id)) + '</b><span>' + esc(traitRuleOver(id, ranks.map((r) => r.rank))) + '</span></p>').join('') + '</div></div>').join('')
     + (next ? '<p class="hi-note">' + esc(t('depth.rank_opens', { rank: RANK[next.rank], n: next.depth })) + '</p>' : '') + signatureHtml(ctx, signaturesOn(hunt));
 }
+
+/* a Very Rare Seal: rarer, the same slots, a second Trait beside the first (trait-roll.js veryRarePairs: from any ground) */
+const veryRareHtml = (seal, depth) => '<div class="hl-seal is-very_rare" tabindex="0"><img src="assets/ui/iron/report/seal-epic.png" alt="" width="80" height="96"><div><b class="hl-seal-name">' + esc(t('depth.very_rare_seal')) + '</b>'
+  + IK.row(t('depth.per_kill'), oddsWords(seal.chance(depth))) + IK.row(t('depth.second_trait'), t('depth.any_ground')) + IK.row(t('depth.at_ends', { of: DEPTHS }), oddsWords(seal.chance(1)) + ' · ' + oddsWords(seal.chance(DEPTHS)), { sub: true }) + '</div></div>';
 
 const signatureHtml = (ctx, list) => (list.length ? head(t('depth.signature_seals'), t('depth.every_depth')) + '<ul class="hl-signs">' + list.map((x) => '<li data-sign="' + esc(x.id) + '" tabindex="0"><span class="ik-sock">' + itemIconHtml(ctx.glyphs, x.id)
   + '</span><span><b>' + esc(x.name) + '</b><small>' + esc(slotWord(x.slot) + ' · ' + x.monster) + '</small></span><span class="hl-sign-odds"><b>' + esc(oddsWords(x.chance)) + '</b><small>' + esc(t('depth.a_kill')) + '</small></span></li>').join('') + '</ul>' : '');
@@ -91,7 +95,7 @@ export function patchLoot(root, ctx, sc, hunt, f, repaint) {
   if (wide < 80) return;   // another tab stands: the bar needs a width
   const { n, kits } = partyKits(ctx), at = f ? readingAt(f, sc.seen ? sc.seen.depth : 0) : { own: 1, read: 1 };
   const lists = { rares: raresOf(hunt), gear: gearOf(hunt), materials: materialsOf(hunt) }, signs = signaturesOn(hunt);
-  const v = { ctx, hunt, share: partyShare(kits), scale: (d) => dropScale(hunt, d, n), seal: sealOf(hunt, n), depth: at.read, lists, signs, log: huntLog(ctx, repaint) };
+  const v = { ctx, hunt, share: partyShare(kits), scale: (d) => dropScale(hunt, d, n), seal: sealOf(hunt, n), very: sealOf(hunt, n, 'very_rare'), depth: at.read, lists, signs, log: huntLog(ctx, repaint) };
   READ.set(pane, v);
   /* a tab with nothing in it is not offered */
   const has = { seals: v.seal || signs.length ? 1 : 0, rares: lists.rares.length, gear: lists.gear.length, materials: lists.materials.length };
@@ -108,7 +112,7 @@ export function patchLoot(root, ctx, sc, hunt, f, repaint) {
   if (f) {
     say(0);
     mountBar(bar, { w: wide, start: at.own, deep: 0, last: 0, end: f.deep === f.of, sel: sc.seen ? sc.seen.depth : 0, at: at.read, over: say,
-      tip: (d) => tipCard(t('depth.at_of', { n: d, of: DEPTHS }), t('depth.loot_tip'), (v.seal ? tipRow(t('depth.rare_seal'), oddsWords(v.seal.chance(d))) : '') + tipRow(t('depth.other_loot'), t('depth.times', { n: dec((v.scale(d) / v.scale(1)).toFixed(2)) }))),
+      tip: (d) => tipCard(t('depth.at_of', { n: d, of: DEPTHS }), t('depth.loot_tip'), (v.seal ? tipRow(t('depth.rare_seal'), oddsWords(v.seal.chance(d))) : '') + (v.very ? tipRow(t('depth.very_rare_seal'), oddsWords(v.very.chance(d))) : '') + tipRow(t('depth.other_loot'), t('depth.times', { n: dec((v.scale(d) / v.scale(1)).toFixed(2)) }))),
       pick: (d) => { sc.seen = sc.seen && sc.seen.depth === d ? null : { hunt, depth: d }; repaint(); } });
   }
   const body = pane.querySelector('.hl-body');

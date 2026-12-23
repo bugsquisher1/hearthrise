@@ -11628,31 +11628,31 @@
    "sites": [
     {
      "file": "src/data/gear-tiers.js",
-     "line": 123,
+     "line": 119,
      "text": "export const MATERIAL_TIERS = [",
      "binding": "STEP_TIERS"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 155,
+     "line": 150,
      "text": "export const ARMOUR_SLOTS = [",
      "binding": "ARMOUR_SLOTS"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 297,
+     "line": 292,
      "text": "{ key: 'plate', vmul: 1.00, icon: '🛡️',",
      "binding": "ARMOUR_LINES"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 300,
+     "line": 295,
      "text": "{ key: 'leather', vmul: 0.70, icon: '🎽', craftMat: 'plank',",
      "binding": "ARMOUR_LINES"
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 311,
+     "line": 306,
      "text": "{ key: 'cloth', vmul: 0.70, icon: '🧥', craftMat: 'plank',",
      "binding": "ARMOUR_LINES"
     },
@@ -11664,7 +11664,7 @@
     },
     {
      "file": "src/data/gear-tiers.js",
-     "line": 173,
+     "line": 168,
      "text": "const SHIPPED_FAMILIES = [",
      "binding": "SHIPPED_FAMILIES"
     }
@@ -11839,19 +11839,19 @@
    "sites": [
     {
      "file": "src/data/slot-ladders.js",
-     "line": 71,
+     "line": 70,
      "text": "export const SLOT_ITEMS = withGearStats({",
      "binding": "SLOT_ITEMS"
     },
     {
      "file": "src/data/slot-ladders.js",
-     "line": 52,
+     "line": 51,
      "text": "const STEP_JEWELS = Object.freeze([",
      "binding": "STEP_JEWELS"
     },
     {
      "file": "src/data/slot-ladders.js",
-     "line": 61,
+     "line": 60,
      "text": "const STEP_CAPE = Object.freeze({ firstPm: 15, tierPm: 5 });",
      "binding": "STEP_CAPE"
     }
@@ -12775,31 +12775,31 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 105,
+     "line": 106,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 106,
+     "line": 107,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 107,
+     "line": 108,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 104,
+     "line": 105,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 108,
+     "line": 109,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -13010,43 +13010,43 @@
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 54,
+     "line": 51,
      "text": "chDigits: 3,",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 62,
+     "line": 59,
      "text": "rare: Object.freeze({ everyHours: 8, valueHours: 20, band: Object.freeze([6, 12]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 66,
+     "line": 63,
      "text": "very_rare: Object.freeze({ everyHours: 80, valueHours: 40, band: Object.freeze([60, 120]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 67,
+     "line": 64,
      "text": "signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 73,
+     "line": 70,
      "text": "depthPm: Object.freeze([1000, 2000]),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 74,
+     "line": 71,
      "text": "topRankPm: 500,",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 75,
+     "line": 72,
      "text": "topRankMaxPm: 800,",
      "binding": "DROP_HOURS"
     }
@@ -13073,7 +13073,6 @@
      }
     ],
     "mentions": [
-     "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs",
      "tests/market-wanted-window.mjs",
@@ -13082,7 +13081,7 @@
      "tests/signature-drop.mjs",
      "tests/trait-pieces-db.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13338,7 +13337,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 114,
+     "line": 115,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -14413,7 +14412,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 139,
+     "line": 140,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -14828,7 +14827,7 @@
    "sites": [
     {
      "file": "src/data/imbuements.js",
-     "line": 22,
+     "line": 21,
      "text": "export const IMBUE_DROP = Object.freeze({ above: 0.05, max: 0.15 });",
      "binding": "IMBUE_DROP"
     }

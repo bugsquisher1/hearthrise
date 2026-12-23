@@ -54,6 +54,8 @@ import { caughtBy, missWhy } from './_mutant-verdict.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
 const V = sourceQuery(ROOT);
+/* a cape or a jewel has one kind for every hero: the ground's own rung is its only base (src/data/slot-ladders.js TRAIT_LADDER) */
+const oneKind = (M, slot) => Object.hasOwn(M.SLOT.TRAIT_LADDER, slot);
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
@@ -286,7 +288,7 @@ const CASES = {
       for (let i = 0; i < 3000; i++) sm.kill(1);
       const want = (slot) => M.DR.kindOf(M.ITEMS[worn[slot]]);
       if (sm.tr.found.length < 200) return 'CONTROL: the caster found ' + sm.tr.found.length + ' pieces';
-      for (const pc of sm.tr.found) if (M.DR.kindOf(M.ITEMS[pc.base]) !== want(pc.slot)) return 'a caster in ' + worn[pc.slot] + ' found a ' + pc.slot + ' piece on ' + pc.base;
+      for (const pc of sm.tr.found) if (!oneKind(M, pc.slot) && M.DR.kindOf(M.ITEMS[pc.base]) !== want(pc.slot)) return 'a caster in ' + worn[pc.slot] + ' found a ' + pc.slot + ' piece on ' + pc.base;
       if (M.DR.kindOf(M.ITEMS.maple_wand) === M.DR.kindOf(M.ITEMS.maple_staff)) return "a wand and a healer's staff read as one kind";
       if (M.DR.kindOf(M.ITEMS.mithril_platebody) === M.DR.kindOf(M.ITEMS.warlock_body)) return 'plate and cloth read as one kind';
     }
@@ -302,6 +304,7 @@ const CASES = {
       for (const pc of hunted('bellstone_cut')) {
         const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;
         if (seat === 'tank') tanks += 1;
+        if (oneKind(M, pc.slot)) continue;
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot] || w.body])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;
       }
       if (tanks < 50) return 'CONTROL: only ' + tanks + ' tank Traits found beside the tank';

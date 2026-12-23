@@ -1418,6 +1418,11 @@
         "bytes": 4227275,
         "on": "2026-12-23",
         "why": "the v0.3.39 set (S-229, S-234) joined with the Very Rares (S-225) and the Catacombs' armor (S-224): both branches' reasons above, summed"
+      },
+      {
+        "bytes": 4227636,
+        "on": "2026-12-23",
+        "why": "capes, rings, necklaces and earrings drop their Traits from monsters (owner, 2026-12-23; claude/project-thread-m51mlm): the cape and jewel ladder a found piece lands on in slot-ladders.js, its rung read in core/drop-rate.js, two Traits' home grounds in traits.js, less the removed made-piece hours in drop-hours.js; and claude/project-thread-it94d5 ff868fe3ac joined (its banned pairs in gear-steps.js)"
       }
     ]
   }

@@ -159,7 +159,7 @@ async function presses({ fails, open, shot, runs }) {
       await wait(page, (c) => !!document.querySelector(c + '.ic-say > b'), C, 12000);
       const one = await page.$eval(C, (e) => ({ says: e.querySelector('.ic-say').textContent, seat: e.querySelector('.ic-seat').textContent }));
       await shot(page, 'chest-opening-none-1366');
-      if (one.says !== 'No Weapon FoundHearth’s Warmth ×1 → ×2.75Next Chest: 74.8%'.replace('’', '\'') || one.seat !== 'Chest 1 of 3') fails.push('HC-5 the first chest reads ' + JSON.stringify(one));
+      if (one.says !== 'No Weapon FoundHearth\'s Warmth Rises to ×2.75Next Chest: 74.8%' || one.seat !== 'Chest 1 of 3') fails.push('HC-5 the first chest reads ' + JSON.stringify(one));
       await press(page, '[data-hs-act="ic-next"]', 200);
       await wait(page, (c) => /Key Warden/.test(document.querySelector(c + '.ic-say').textContent), C, 12000);
       await page.waitForTimeout(600);

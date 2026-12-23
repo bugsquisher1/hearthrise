@@ -28,7 +28,6 @@ import { playsOf, saysOf, lootHtml, lootFootHtml } from './chest-loot.js';
 import { playChest, hurryChest, clearStage, warmStage } from './chest-stage.js';
 import { watchTips } from './chest-tips.js';
 
-const T = (key, v) => t('hearthchest.' + key, v);
 const CHEST_ID = Object.keys(CHESTS)[0];
 const SHEET = lazySheet(new URL('../../../styles/iron-chest.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-chest');
 /* what each root shows now, for its hovers and the stage's own calls */
@@ -59,11 +58,11 @@ const still = (ctx) => (typeof ctx.reducedMotion === 'function' ? ctx.reducedMot
 function patchPlay(el, root, ctx, sc, m) {
   const r = sc.result, plays = playsOf(r, m.k), i = Math.min(sc.icPlay.i, plays.length - 1), p = plays[i], n = plays.length, last = i + 1 >= n, best = p.finds.find((f) => f.rare) || p.finds[0];
   const again = () => { const now = NOW.get(root); if (now) patchChest(root, now.ctx, now.sc); };
-  playChest(el.querySelector('.ic-stage'), { key: r.icAt + ':' + i, metal: r.metal, keyItem: m.k.item, boost: p.stokes, find: best ? best.id : null, always: Object.keys(m.k.inside), says: saysOf(p, m.k, m.kind), seat: n > 1 ? T('chest_of', { i: i + 1, n }) : '',
+  playChest(el.querySelector('.ic-stage'), { key: r.icAt + ':' + i, metal: r.metal, keyItem: m.k.item, boost: p.stokes, find: best ? best.id : null, always: Object.keys(m.k.inside), says: saysOf(p, m.k, m.kind), seat: n > 1 ? t('hearthchest.chest_of', { i: i + 1, n }) : '',
     onReady: () => { if (sc.icPlay && sc.icPlay.i === i) { sc.icPlay.ready = true; again(); const go = el.querySelector('[data-hs-act="ic-next"]'), a = root.ownerDocument.activeElement; if (go && (!a || a === root.ownerDocument.body || root.contains(a))) go.focus({ preventScroll: true }); } },
     onNext: last ? null : () => { if (sc.icPlay && sc.icPlay.i === i) { sc.icPlay = { i: i + 1, ready: false }; again(); } } });
   const beads = n > 1 ? '<span class="ic-beads" aria-hidden="true">' + plays.map((x, at) => '<i class="' + (at < i ? (x.found ? 'is-hit' : 'is-miss') : at === i ? 'is-now' : '') + '"></i>').join('') + '</span>' : '';
-  markup(el.querySelector('.ic-sill'), '<div class="ic-uses">' + beads + '</div>' + IK.btn(T(n > 1 ? 'skip_all' : 'skip'), { act: 'ic-skip' }) + IK.btn(sc.icPlay.ready ? T(last ? 'view' : 'next') : T('continue'), { act: 'ic-next', off: !sc.icPlay.ready }));
+  markup(el.querySelector('.ic-sill'), '<div class="ic-uses">' + beads + '</div>' + IK.btn(t(n > 1 ? 'hearthchest.skip_all' : 'hearthchest.skip'), { act: 'ic-skip' }) + IK.btn(sc.icPlay.ready ? t(last ? 'hearthchest.view' : 'hearthchest.next') : t('hearthchest.continue'), { act: 'ic-next', off: !sc.icPlay.ready }));
 }
 
 /** Paint the tab: the keys, the opening, or the loot. */
@@ -106,7 +105,7 @@ function open(ctx, sc, n, repaint) {
     const r = await openChest(ctx.account, cs, CHEST_ID, m.k.key, n, m.boost.n);
     if (r.ok && r.opens.length) { sc.result = Object.assign({}, r, { key: m.k.key, metal: m.metal, icDry: m.dry, icAt: Date.now() }); sc.icN = 1; sc.icPlay = still(ctx) ? null : { i: 0, ready: false }; }
     return r;
-  }, T('opening'), () => '', cs);
+  }, t('hearthchest.opening'), () => '', cs);
 }
 
 /** A press in the tab: true when it was this tab's. */
@@ -130,7 +129,7 @@ export function actChest(ctx, root, sc, action, ev, el, repaint) {
   if (action === 'ic-count') { if (Number.isSafeInteger(n) && n >= 1 && n <= m.most) { sc.icN = n; sc.msg = ''; repaint(); seek(root, n); } return true; }
   if (!ctx.account) return true;
   if (action === 'ic-boost') {
-    if (boostRow(m.k, n) && n !== m.boost.n) { sc.key = m.k.key; runIntent(sc, repaint, () => saveStokes(ctx.account, ctx.character, m.k.key, n), T('saving'), () => '', ctx.character); }
+    if (boostRow(m.k, n) && n !== m.boost.n) { sc.key = m.k.key; runIntent(sc, repaint, () => saveStokes(ctx.account, ctx.character, m.k.key, n), t('hearthchest.saving'), () => '', ctx.character); }
     return true;
   }
   if (action === 'ic-open') { open(ctx, sc, m.n, repaint); return true; }

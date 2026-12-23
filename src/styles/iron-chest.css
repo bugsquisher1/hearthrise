@@ -21,10 +21,12 @@
 /* ── THE SCENE: the firebox and the chest on its ledge; the left column shows the half with both ── */
 :root[data-ui="iron"] .ic-scene { position: relative; flex: none; width: calc(306 * var(--m-ap)); height: calc(96 * var(--m-ap)); margin: 0 auto; overflow: hidden; image-rendering: pixelated; background: url('../../assets/ui/tower/firebox.png') 0 0 / calc(306 * var(--m-ap)) calc(96 * var(--m-ap)) no-repeat; }
 :root[data-ui="iron"] .ic-scene > :is(i, img) { position: absolute; image-rendering: pixelated; }
-:root[data-ui="iron"] .ic-fire { left: calc(118 * var(--m-ap)); top: calc(6 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(62 * var(--m-ap)); background: url('../../assets/ui/tower/fire.png') 0 0 / calc(512 * var(--m-ap)) calc(62 * var(--m-ap)); --ic-run: calc(-448 * var(--m-ap)); animation: ic-loop 1s steps(8, jump-none) infinite; }
-:root[data-ui="iron"] .ic-box { left: calc(234 * var(--m-ap)); top: calc(39 * var(--m-ap)); width: calc(56 * var(--m-ap)); height: calc(50 * var(--m-ap)); background: url('../../assets/ui/tower/chest.png') 0 0 / calc(2240 * var(--m-ap)) calc(50 * var(--m-ap)); --ic-run: calc(-2184 * var(--m-ap)); animation: ic-loop 5s steps(40, jump-none) infinite; }
-:root[data-ui="iron"] .ic-smoke { left: calc(226 * var(--m-ap)); top: calc(17 * var(--m-ap)); width: calc(72 * var(--m-ap)); height: calc(76 * var(--m-ap)); background: url('../../assets/ui/tower/chest-smoke.png') 0 0 / calc(2880 * var(--m-ap)) calc(76 * var(--m-ap)); --ic-run: calc(-2808 * var(--m-ap)); animation: ic-loop 5s steps(40, jump-none) infinite; }
-@keyframes ic-loop { from { background-position: 0 0; } to { background-position: var(--ic-run) 0; } }
+:root[data-ui="iron"] .ic-fire { left: calc(118 * var(--m-ap)); top: calc(6 * var(--m-ap)); width: calc(64 * var(--m-ap)); height: calc(62 * var(--m-ap)); background: url('../../assets/ui/tower/fire.png') 0 0 / calc(512 * var(--m-ap)) calc(62 * var(--m-ap)); animation: ic-fire-loop 1s steps(8, jump-none) infinite; }
+:root[data-ui="iron"] .ic-box { left: calc(234 * var(--m-ap)); top: calc(39 * var(--m-ap)); width: calc(56 * var(--m-ap)); height: calc(50 * var(--m-ap)); background: url('../../assets/ui/tower/chest.png') 0 0 / calc(2240 * var(--m-ap)) calc(50 * var(--m-ap)); animation: ic-box-loop 5s steps(40, jump-none) infinite; }
+:root[data-ui="iron"] .ic-smoke { left: calc(226 * var(--m-ap)); top: calc(17 * var(--m-ap)); width: calc(72 * var(--m-ap)); height: calc(76 * var(--m-ap)); background: url('../../assets/ui/tower/chest-smoke.png') 0 0 / calc(2880 * var(--m-ap)) calc(76 * var(--m-ap)); animation: ic-smoke-loop 5s steps(40, jump-none) infinite; }
+@keyframes ic-fire-loop { from { background-position: 0 0; } to { background-position: calc(-448 * var(--m-ap)) 0; } }
+@keyframes ic-box-loop { from { background-position: 0 0; } to { background-position: calc(-2184 * var(--m-ap)) 0; } }
+@keyframes ic-smoke-loop { from { background-position: 0 0; } to { background-position: calc(-2808 * var(--m-ap)) 0; } }
 :root[data-ui="iron"] .ic-scene.is-half { width: calc(168 * var(--m-ap)); background-position: calc(-125 * var(--m-ap)) 0; }
 :root[data-ui="iron"] .is-half > .ic-fire { left: calc(-7 * var(--m-ap)); }
 :root[data-ui="iron"] .is-half > .ic-box { left: calc(109 * var(--m-ap)); }
@@ -69,7 +71,7 @@
 /* ── THE CHANCE: the one big number, what makes it beside it ── */
 :root[data-ui="iron"] .ic-chance { display: grid; grid-template-columns: calc(80 * var(--m-ap)) minmax(0, 1fr); align-items: center; gap: calc(8 * var(--m-ap)); margin: var(--m-ap); padding-right: calc(6 * var(--m-ap)); background: var(--k-vdiv-lo); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 1px var(--k-bronze-dd); }
 :root[data-ui="iron"] .ic-num { padding: calc(2.5 * var(--m-ap)) 0 calc(3 * var(--m-ap)); text-align: center; line-height: 1.1; color: var(--k-gold); background: linear-gradient(color-mix(in srgb, var(--k-ember-1) 24%, var(--k-body)), color-mix(in srgb, var(--k-ember-1) 7%, var(--k-body))); box-shadow: inset 0 0 0 1px var(--k-bronze-dd); }
-:root[data-ui="iron"] .ic-num > b { display: block; font: 700 calc(22 * var(--m-ap))/1.08 var(--f-display); color: var(--k-new); }
+:root[data-ui="iron"] .ic-num > b { display: block; font-family: var(--f-display); font-weight: 700; font-size: clamp(var(--t-h1), calc(22 * var(--m-ap)), var(--t-front)); line-height: 1.08; color: var(--k-new); }
 :root[data-ui="iron"] .ic-chance.is-sure .ic-num > b { color: var(--k-count-ink); }
 :root[data-ui="iron"] .ic-sum i { margin-right: var(--m-ap); font-weight: 500; color: var(--k-meta); }
 :root[data-ui="iron"] .ic-chance + .ic-note { margin-top: calc(3 * var(--m-ap)); }
@@ -102,7 +104,7 @@
 :root[data-ui="iron"] .ic-embers > .is-lit { background-position: 0 0; }
 :root[data-ui="iron"] .ic-several { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: calc(8 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-least > span, :root[data-ui="iron"] .ic-odds > span { display: block; margin-bottom: var(--m-ap); font: 700 var(--t-micro)/1.1 var(--f-label); color: var(--k-head); }
-:root[data-ui="iron"] .ic-least > b { display: block; font: 700 calc(13 * var(--m-ap))/1.1 var(--f-display); color: var(--k-new); }
+:root[data-ui="iron"] .ic-least > b { display: block; font-family: var(--f-display); font-weight: 700; font-size: clamp(var(--t-h2), calc(13 * var(--m-ap)), var(--t-num)); line-height: 1.1; color: var(--k-new); }
 :root[data-ui="iron"] .ic-odd { display: grid; grid-template-columns: calc(30 * var(--m-ap)) minmax(0, 1fr) calc(24 * var(--m-ap)); align-items: center; gap: calc(3 * var(--m-ap)); line-height: 1.2; white-space: nowrap; color: var(--k-count); }
 :root[data-ui="iron"] .ic-odd > i { height: calc(4 * var(--m-ap)); box-sizing: border-box; padding: var(--m-ap); background: var(--k-void); box-shadow: inset 0 0 0 1px var(--k-groove); }
 :root[data-ui="iron"] .ic-odd s { display: block; height: calc(2 * var(--m-ap)); text-decoration: none; background: linear-gradient(var(--k-new) 25%, var(--k-ember-3) 25% 50%, var(--k-ember-1) 50%); }
@@ -167,7 +169,7 @@
 :root[data-ui="iron"] .ic-right > .ik-tabs { margin-bottom: var(--m-ap); }
 :root[data-ui="iron"] .ic-right > .ik-tabs > .ik-tab { padding-top: 0; padding-bottom: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-keys > .ic-key { padding-top: var(--m-ap); padding-bottom: var(--m-ap); }
-:root[data-ui="iron"] .ic-num > b { font-size: calc(20 * var(--m-ap)); line-height: 1; }
+:root[data-ui="iron"] .ic-num > b { font-size: clamp(var(--t-h1), calc(20 * var(--m-ap)), var(--t-front)); line-height: 1; }
 :root[data-ui="iron"] .ic-right > .ic-advice { min-height: calc(15 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-chance > .ic-num { padding: 0 0 var(--m-ap); }
 :root[data-ui="iron"] .ic-sum > .ik-row { line-height: 1.2; }

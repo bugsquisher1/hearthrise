@@ -6,6 +6,9 @@
 // the server's own rows; nothing here is sent. THE BOOST SHOWN IS THE ONE THE SERVER KEEPS for that key (hr_chest_stoke_default), and Open names it, so a
 // press never spends another. A BOOST THE CINDERS DO NOT COVER ON EVERY CHEST HOLDS OPEN OFF: the server of today would quietly lower it mid-press.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/catacomb.js';
+import '../../../data/text/late/hearthchest.js';
+import '../../../data/text/late/tower.js';
 import { towerOf, familyRow } from '../../../session/tower-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { equipmentOf, nameOf } from '../../../session/item-sections.js';

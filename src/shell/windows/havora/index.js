@@ -119,7 +119,6 @@ export function renderHavora(ctx) {
     + '</section>'
     + '<section class="hw-pane hv-pane" data-pane="round">'
     + factRows(t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }))
-    + '<p class="hv-lead">' + t('town.fireworks_over_hearth_square_for_s', { seconds: whole(SINK_RULES.round.seconds) }) + '</p>'
     + '<dl class="hcl-facts hv-bonus" title="' + esc(t('town.bonus_tip', { pct: whole((SINK_RULES.round.bonusPm - 1000) / 10) })) + '" hidden>' + '<dt></dt><dd></dd>'.repeat(3) + '</dl>'
     + '<p class="hw-why hv-why" data-of="round"></p>'
     + '<button type="button" class="hh-tool is-primary hv-buy" data-hs-act="round"></button>'

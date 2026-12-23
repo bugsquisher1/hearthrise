@@ -50,6 +50,12 @@ export function busyWords(cs, huntWords, key = 'training.busy') {
   return h && !h.ended && trainedBy(h.huntId) ? t(key) : huntWords;
 }
 
+/** Does this hero train now, as the server's open session says? Pure. */
+export function trainsNow(cs) {
+  const h = huntOf(cs);
+  return !!h && !h.ended && !!trainedBy(h.huntId);
+}
+
 /** A training refusal that carries the server's numbers, as a label, or null (the shared table then says it). */
 export function trainingRefusal(r) {
   if (r && (r.verb === 'training_gear_buy' || r.verb === 'training_gear_open' || r.verb === 'training_gear_switch')) return gearRefusal(r);

@@ -22,6 +22,10 @@
 //   LD-11 a hero's name of twenty letters stands whole in Party Readiness beside the longest reason, in three languages
 //   LD-12 every press of the bar and the rules says what it does: Chase, the two steps and their number, Gold Reserve, Sort and Clear
 //   LD-13 equipping a weapon of another role names the loadout in use and its new role
+//   LD-14 gear that is not at hand is said before the press (each socket, the count, the first piece and where it is; Equip Loadout is off), and a
+//         server that refuses a loadout names the piece, and the hero who wears it
+//   LD-15 the loadout in use takes every gear change (1074-setup-pieces.sql), and that is said where it matters: beside its name, on New Loadout, in Help and
+//         at the equip itself; Help names no window by its old name
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -30,7 +34,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
 // mutant-anchors: src/shell/windows/hunt-prep/loadouts.js src/shell/windows/hunt-prep/loadout-bar.js src/shell/windows/hunt-prep/grid.js src/shell/windows/hunt-prep/setups.js
 // mutant-anchors: src/shell/windows/hunt-prep.js src/shell/windows/hunt-prep/builder.js src/styles/iron-loadouts.css src/shell/widgets/action-bar.js src/shell/windows/hunt-iron-page.js
-// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js
+// mutant-anchors: src/shell/windows/inventory/iron-words.js src/shell/windows/social-iron/door.js src/shell/key-words.js src/shell/prep-draft.js src/shell/carry-in.js src/shell/bar-draft.js src/shell/window-head.js src/session/refusal.js src/shell/windows/inventory/item-presses.js
 // ════════════════════════════════════════════════════════════════════════
 import { wait, pageRun, plain, mutate, openWin, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
@@ -57,7 +61,7 @@ const LOOK = (sel) => {
   const heads = [...root.querySelectorAll('h4, .ld-edits > button')].filter(vis).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [e.innerText, g.getBoundingClientRect()]; });
   const over = heads.flatMap(([n, a], i) => heads.slice(i + 1).filter(([, c]) => a.left < c.right + 3 && c.left < a.right + 3 && a.top < c.bottom - 2 && c.top < a.bottom - 2).map(([m]) => n + ' over ' + m));
   const pick = root.querySelector('.ld-target select'), pen = document.createElement('canvas').getContext('2d');
-  if (pick && vis(pick) && pick.selectedIndex >= 0) { pen.font = getComputedStyle(pick).font; const need = pen.measureText(pick.options[pick.selectedIndex].text).width; if (need + 24 > pick.getBoundingClientRect().width) over.push('the target "' + pick.options[pick.selectedIndex].text + '" needs ' + Math.round(need + 24)); }
+  if (pick && vis(pick) && pick.selectedIndex >= 0) { const look = getComputedStyle(pick), room = parseFloat(look.paddingLeft) + parseFloat(look.paddingRight); pen.font = look.font; const need = pen.measureText(pick.options[pick.selectedIndex].text).width; if (need + room > pick.getBoundingClientRect().width) over.push('the target "' + pick.options[pick.selectedIndex].text + '" needs ' + Math.round(need + room) + ' of ' + Math.round(pick.getBoundingClientRect().width)); }
   return { over, size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1,
     out: parts.filter((e) => !inside(e)).map((e) => (e.innerText || e.className || e.name || '').slice(0, 24)), scrolls: Math.max(body.scrollHeight - body.clientHeight, root.scrollHeight - root.clientHeight, body.scrollWidth - body.clientWidth),
     cut: [...root.querySelectorAll('button, h3, h4, .ik-row b, .ld-say, .ld-note, .ld-role, .ld-stand.is-new > span')].filter((e) => vis(e) && !e.matches('.ld-stand') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText.slice(0, 40)) };
@@ -65,7 +69,7 @@ const LOOK = (sel) => {
 const DRAWN = (w) => [...document.querySelectorAll(w + 'canvas.ld-hero')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n > 200; });
 
 async function window1(open, env, size = SIZES[0], o = {}) {
-  const lang = o.lang, r = await open({ viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, before: async (page) => {
+  const lang = o.lang, r = await open({ viewport: { width: size[0], height: size[1] }, shippedFonts: true, mutateEnv: env, names: o.names, before: async (page) => {
     if (o.iron !== false) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
     if (lang) await page.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang);
   } });
@@ -376,6 +380,83 @@ async function follows(open, fails) {
   await close(r, fails, 'LD-13');
 }
 
+/* gear in Storage, gone, on another hero or at the Market: said before the press; and what the server refuses names the piece */
+const WORDS = { en: ['2 Pieces Unavailable', 'Requires Iron Sword (In Storage).', 'Equipped on Hesta'], 'pt-BR': ['2 Peças Indisponíveis', 'No Depósito', 'Em Uso por Hesta'], 'pl-PL': ['2 niedostępne części', 'w Magazynie', 'nosi Hesta'] };
+async function away(open, shot, fails) {
+  const names = { 2: 'Hesta' };
+  const tip = (page) => page.evaluate(() => [...document.querySelectorAll('.ik-tip, .hw-tip')].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join('|'));
+  const hover = async (page, q) => { await page.mouse.move(5, 5); await page.waitForTimeout(150); await page.hover(W + q); await page.waitForTimeout(450); return tip(page); };
+  const read = (page) => page.evaluate((w) => { const g = (q) => document.querySelector(w + q), b = g('[data-hs-act="apply"]'); return { note: g('.ld-note').textContent, foot: g('.ld-foot').innerText.replace(/\s+/g, ' '), off: !!b && b.disabled,
+    marked: [...document.querySelectorAll(w + '.ld-gear > .is-gone')].map((e) => e.getAttribute('data-tip')) }; }, W);
+  for (const lang of [null, 'pt-BR', 'pl-PL']) {
+    const at = 'LD-14 ' + (lang || 'en') + ' ', say = WORDS[lang || 'en'], r = await window1(open, L.kits({ away: true }), SIZES[0], { lang, names });
+    if (!r.ok) { fails.push(at + 'Loadouts did not open'); await r.ctx.close(); continue; }
+    const { page, s } = r;
+    await stand(page, 2); await page.waitForTimeout(500);
+    const a = await read(page), look = await page.evaluate(LOOK, W);
+    await shot(page, 'loadouts-away-' + (lang || 'en'));
+    if (a.note !== say[0] || !a.foot.includes(say[1]) || !a.off || a.marked.join() !== 'gear.weapon,gear.shield') fails.push(at + 'a sword in Storage and a shield that is gone read ' + JSON.stringify(a));
+    if (look.out.length || look.cut.length || look.over.length) fails.push(at + 'is cut: ' + JSON.stringify(look));
+    if (!lang) {
+      const all = await hover(page, '.ld-note'), one = await hover(page, '[data-tip="gear.weapon"]');
+      if (!/Iron Sword.*In Storage.*Bronze-Rimmed Shield.*Not in Bag or Storage/i.test(all) || !/Iron Sword.*Location.*In Storage/i.test(one)) fails.push(at + 'the tooltips do not say where: ' + JSON.stringify([all, one]));
+      s.calls.length = 0; await page.click(W + '[data-hs-act="apply"]', { force: true }); await page.waitForTimeout(300);
+      if (wrote(s).length) fails.push(at + 'Equip Loadout sent ' + JSON.stringify(wrote(s)) + ' without its gear');
+    }
+    await stand(page, 3); await page.waitForTimeout(500);
+    const b = await read(page), hers = await hover(page, '[data-tip="gear.boots"]');
+    if (b.marked.join() !== 'gear.boots,gear.cape' || !b.foot.includes(say[2]) || !hers.includes(say[2])) fails.push(at + 'a Rare on another hero, one at the Market and one in Storage read ' + JSON.stringify([b, hers]));
+    await close(r, fails, 'LD-14');
+  }
+  const r = await window1(open, L.kits({ rares: true }), SIZES[0], { names });
+  if (!r.ok) { fails.push('LD-14 Loadouts did not open'); await r.ctx.close(); return; }
+  for (const [n, body, want] of [[2, { error: 'missing_item', item: 'iron_sword', have: 0, need: 1 }, 'Not in the bag: Iron Sword. Nothing was equipped.'],
+    [3, { error: 'piece_worn', piece: L.RARES.boots, worn: { slot: 2, equip_slot: 'boots' } }, 'Already equipped on Hesta: Leather Boots. Nothing was equipped.']]) {
+    r.s.answer.hr_hunt_preset_apply = () => ({ ok: false, ...body });
+    await stand(r.page, n); await r.page.waitForTimeout(400);
+    const lit = await read(r.page);
+    if (lit.off || lit.marked.length) fails.push('LD-14 a loadout with everything at hand reads ' + JSON.stringify(lit));
+    await act(r.page, 'apply'); await wait(r.page, (w) => { const e = document.querySelector(w + '.ld-say'); return !!e && /equipped\.$/.test(e.textContent); }, W, 4000);
+    if (await says(r.page) !== want) fails.push('LD-14 refused for ' + body.error + ', it says ' + JSON.stringify(await says(r.page)));
+  }
+  await close(r, fails, 'LD-14');
+}
+
+/* the loadout in use takes every gear change: said beside its name, in the form, in Help, and where a piece is put on or taken off */
+async function takes(open, shot, fails) {
+  const r = await window1(open, (e) => { L.kits()(e); e.inventory.leather_boots = 1; });
+  if (!r.ok) { fails.push('LD-15 Loadouts did not open'); await r.ctx.close(); return; }
+  const { page } = r, note = () => page.evaluate((w) => { const e = document.querySelector(w + '.ld-note'); return e && e.textContent; }, W), B = '[data-hs-win="inventory"] ';
+  const inUse = await note();
+  if (inUse) { await page.hover(W + '.ld-note'); await page.waitForTimeout(450); }   // an empty note has no box to rest on
+  const tip = await page.evaluate(() => [...document.querySelectorAll('.ik-tip')].filter((e) => e.getClientRects().length).map((e) => e.innerText.replace(/\s+/g, ' ')).join('|'));
+  await stand(page, 2); await page.waitForTimeout(300);
+  const other = await note();
+  await act(page, 'new'); await page.waitForTimeout(250);
+  const form = await says(page);
+  await shot(page, 'loadouts-form-same-gear');
+  await page.click(W + '[data-hs-help]'); await page.waitForTimeout(250);
+  const help = await page.evaluate((w) => document.querySelector(w + '.hs-win-help').innerText, W);
+  if (inUse !== 'Follows Equipped Gear' || !/New Loadout, then change gear/.test(tip) || !/^Changes \d+ Pieces$/.test(other)) fails.push('LD-15 beside the names: ' + JSON.stringify([inUse, tip, other]));
+  if (form !== 'Same gear as the loadout in use. Save, then change gear.') fails.push('LD-15 New Loadout says ' + JSON.stringify(form));
+  if (!/The loadout in use follows every gear change/.test(help) || /hunt prep/i.test(help)) fails.push('LD-15 Help says ' + JSON.stringify(help));
+  if (!(await openWin(page, 'b', 'inventory')) || !(await wait(page, (w) => !!document.querySelector(w + '[data-item="leather_boots"]'), B))) { fails.push('LD-15 the boots are not in the Inventory'); await r.ctx.close(); return; }
+  await page.click(B + '[data-item="leather_boots"]'); await page.waitForTimeout(250); await page.click(B + '[data-hs-act="primary"]');
+  await wait(page, (w) => [...document.querySelectorAll(w + '.hh-intent-msg')].some((e) => /Packs/.test(e.textContent)), B, 4000);
+  const said = await page.evaluate((w) => [...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).filter(Boolean).join('|'), B);
+  if (said !== 'Saved to Packs.') fails.push('LD-15 boots put on over the loadout in use say ' + JSON.stringify(said));
+  await close(r, fails, 'LD-15');
+  /* a staff over a sword and shield asks first, and the question names the loadout while Cancel still keeps it */
+  const q = await window1(open, (e) => { L.kits()(e); e.equipment = { ...L.KITS.shield }; e.hunt_presets.forEach((p) => { p.wearing = p.preset === 1; }); Object.assign(e.hunt_settings, L.setOf(e, 1, 'shield', 'tank')); });
+  if (!(await openWin(q.page, 'b', 'inventory')) || !(await wait(q.page, (w) => !!document.querySelector(w + '[data-item="practice_staff"]'), B))) { fails.push('LD-15 the staff is not in the Inventory'); await q.ctx.close(); return; }
+  await q.page.click(B + '[data-item="practice_staff"]'); await q.page.waitForTimeout(250); await q.page.click(B + '[data-hs-act="primary"]');
+  await wait(q.page, () => !!document.querySelector('.it-ask'), null, 4000);
+  const asked = await q.page.evaluate(() => { const e = document.querySelector('.it-ask'); return e && e.innerText.replace(/\s+/g, ' '); });
+  await shot(q.page, 'loadouts-staff-asks');
+  if (!/Removes Bronze-Rimmed Shield Saves To Boss Nights/i.test(asked || '')) fails.push('LD-15 a staff over the shield of the loadout in use asks ' + JSON.stringify(asked));
+  await close(q, fails, 'LD-15');
+}
+
 async function tips(open, fails) {
   const r = await window1(open, L.kits());
   if (!r.ok) { fails.push('LD-12 Loadouts did not open'); await r.ctx.close(); return; }
@@ -406,6 +487,8 @@ async function checks(overrides, shots, opts) {
     if (runs('LD-11')) await readiness(open, shot, fails);
     if (runs('LD-12')) await tips(open, fails);
     if (runs('LD-13')) await follows(open, fails);
+    if (runs('LD-14')) await away(open, shot, fails);
+    if (runs('LD-15')) await takes(open, shot, fails);
   });
 }
 const MUTANTS = [
@@ -438,7 +521,16 @@ const MUTANTS = [
   ['LD-12 Chase says nothing', DIR + 'loadouts.js', "attrs: { 'data-tip': 'chase', 'aria-pressed': 'false' }", "attrs: { 'aria-pressed': 'false' }"],
   ['LD-6 a piece taken off is not counted', DIR + 'loadout-bar.js', 'GEAR.filter((slot) => keyOf(gear[slot]) !==', 'GEAR.filter((slot) => gear[slot] && keyOf(gear[slot]) !=='],
   ['LD-10 the page grows with its slot', 'src/styles/iron-loadouts.css', '.has-page { height: var(--hs-own-h); }', '.has-page { height: auto; }'],
-  ['LD-13 the loadout in use changes unsaid', 'src/shell/windows/inventory/iron-words.js', "t(kit ? 'bag.iv_kit_now' : 'bag.iv_role_now'", "t('bag.iv_role_now'"],
+  ['LD-13 the loadout in use changes unsaid', 'src/shell/windows/inventory/iron-words.js', "t(name ? 'bag.iv_kit_now' : 'bag.iv_role_now'", "t('bag.iv_role_now'"],
+  ['LD-14 a piece that is not at hand is not marked', DIR + 'loadout-bar.js', "(g.gone || away[slot] ? ' is-gone' : '')", "(g.gone ? ' is-gone' : '')"],
+  ['LD-14 Equip Loadout is lit without its gear', DIR + 'loadouts.js', 'off: !!s.reading || !!lacks, attrs', 'off: !!s.reading, attrs'],
+  ['LD-14 a Rare in Storage is marked', DIR + 'loadout-bar.js', ': p.escrow ? t(', ': p.stored || p.escrow ? t('],
+  ['LD-14 the hero who wears it is not named', DIR + 'setups.js', '.then((r) => heldBy(r, ctx))', ''],
+  ['LD-14 the missing piece is not read from the answer', 'src/session/refusal.js', "b.error === 'missing_item' && typeof b.item", 'false && typeof b.item'],
+  ['LD-15 the loadout in use does not say it follows the gear', DIR + 'loadouts.js', "follows ? t('annex.ld_follows') : ''", "''"],
+  ['LD-15 New Loadout does not say the two are the same', DIR + 'loadouts.js', "k.row.wearing !== false) ? 'annex.ld_same_gear' : 'annex.ld_saves_line'", "k.row.wearing !== false) ? 'annex.ld_saves_line' : 'annex.ld_saves_line'"],
+  ['LD-15 a piece put on over it says nothing', 'src/shell/windows/inventory/iron-words.js', 'if (!said) return keptWords(cs) || null;', 'if (!said) return null;'],
+  ['LD-15 a weapon that empties the other hand does not name the loadout it goes into', 'src/shell/windows/inventory/item-presses.js', 'if (ask.kit) row(', 'if (false) row('],
   ['LD-9 the coach says setup', 'src/shell/key-words.js', "if (card.id === 'save_setup') return", "if (card.id === 'never') return"],
 ];
 async function main() {

@@ -180,7 +180,7 @@ function wear(st, repaint, slot, id, at) {
     return Promise.resolve({ ok: false, error: 'armed' });
   }
   dropAsk(sc);
-  const said = id ? equipWords(st.cs, st.eq, ops) : null;
+  const said = id || ironOn() ? equipWords(st.cs, st.eq, ops) : null;
   sc.wearing = { slots: [slot], items: id ? [id] : [] };
   return send(st, repaint, async () => {
     try { return await equipAndTidy(st.cs, ops); } finally { sc.wearing = null; }

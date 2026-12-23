@@ -88,12 +88,12 @@ export function hoursMinutes(ms) {
   return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') + 'h';
 }
 
-/** "4 h", "1 h 30 m", "45 m" from ms (how long a stamina refill restores, how much is left). */
+/** "4h", "1h 30m", "45m" from ms (how long a stamina refill restores, how much is left). */
 export function hoursWords(ms) {
   if (!ok(ms) || ms < 0) return DASH;
   const m = Math.floor(ms / 60000);
   const h = Math.floor(m / 60), r = m % 60;
-  return h && r ? say('{h}h {m}m', { h, m: r }) : h ? h + ' h' : say('{m}m', { m: r });
+  return h && r ? say('{h}h {m}m', { h, m: r }) : h ? say('{h}h', { h }) : say('{m}m', { m: r });
 }
 
 /* The player's own clock and language, made once (the HUD's display tick reads them several times a second). */

@@ -333,7 +333,7 @@ async function runTests(M) {
     eq([MD.withTrainingStop(early, { ...stop, session: 'sess-other' }), MD.withTrainingStop(c, stop)], [null, null], 'another session\'s stop, or a card already full: nothing');
     /* why it ended: the Training window's words, never a hunt's */
     eq(MD.endWords('left', false, null, 'Wren', null, 'training_yard_defense'), 'Training stopped', 'stopped');
-    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended (12h reached)', 'the 12-hour end');
+    eq(MD.reasonWords(card(sess({ end_reason: 'hours' }), stop), 'Wren', 5 * 3600000), 'Training ended', 'an hours end from before training had no limit');
     eq(MD.endWords('gold_out', false, null, 'Wren', null, 'training_yard_defense'), 'Training ended (no gold for the next hour)', 'out of gold');
     /* Tyler 2026-11-16: a yard session's end read "You went 10 minutes without landing a blow, so you headed home." Every end a
        training session can carry reads as training, never a hunt's words. */
@@ -1699,7 +1699,7 @@ async function runTests(M) {
     eq([W.t('hud.an_balance'), W.t('hud.an_balance_h')], ['Profit', 'Profit/h'], 'the gain labels');
     ok(W.t('hud.an_raw_xp_h').length <= 40, 'the base XP row is a short label: ' + W.t('hud.an_raw_xp_h'));
     ok(!/'Balance/.test(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8')), 'the summary spells a Balance label of its own');
-    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2h' }));
+    ok(!/no room/.test(W.t('work.block_day_ending', { hours: '2h', left: '4h' })), 'the work block day-end line: ' + W.t('work.block_day_ending', { hours: '2h', left: '4h' }));
   });
 
   return fails;

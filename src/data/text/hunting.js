@@ -23,7 +23,6 @@ export const HUNTING_TEXT = Object.freeze({
   not_on_the_bar: '. Nothing uses the {qty} {item} in the bag',
   nothing_this_bar_can_use: 'nothing this bar can use',
   no_bar_slot: '{kindwords}: none on the Action Bar. {kind}',
-  min: '{math}m',
   character: 'Hero {slot}',
   a_harder_hunt_summons: 'A harder hunt summons',
   the: 'the {name}',

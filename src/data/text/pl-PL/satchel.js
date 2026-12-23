@@ -20,7 +20,6 @@ export const SATCHEL = {
   bag: 'Torba',
   body: 'Tułów',
   legs: 'Nogi',
-  min: '{m} min',
   character: 'Bohater {slot}',
   melee_accuracy: 'Celność wręcz',
   melee_damage: 'Obrażenia wręcz (Sale, Wieża, Katakumby)',

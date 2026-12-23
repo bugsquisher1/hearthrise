@@ -17,7 +17,6 @@ export const SATCHEL_TEXT = Object.freeze({
   ranged: 'Ranged',
   magic: 'Magic',
   under_a_minute: 'under a minute',
-  min: '{m}m',
   active_effects: 'Active effects',
   no_food_or_drink_effects_right_now: 'No food or drink effects right now.',
   worn_set: 'Worn set',

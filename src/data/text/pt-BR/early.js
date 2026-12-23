@@ -19,7 +19,7 @@ export const EARLY = {
   does_tank: 'Atrai os ataques inimigos para longe do grupo.',
   way_healer: 'Cajado',
   does_healer: 'Restaura a vida do grupo. Usa mana e runas.',
-  way_ranger: 'Arco ou Besta',
+  way_ranger: 'Arco e Besta',
   does_ranger: 'Causa dano à distância. Flechas de Bronze são grátis.',
   way_mage: 'Varinha e Grimório',
   does_mage: 'Causa dano de fogo e gelo à distância. Usa mana e runas.',

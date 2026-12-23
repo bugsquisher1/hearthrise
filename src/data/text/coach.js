@@ -247,7 +247,7 @@ export const COACH_TEXT = Object.freeze({
   sewer_party_title: 'Party Roles',
   /* the card's title already says Party Roles (iron play-test P2-7: printed twice) */
   sewer_party: '{roles}',
-  sewer_party_any: 'Each hero in a party has a job.',
+  sewer_party_any: 'Each hero in a party has a role.',
   sewer_role_tank: 'Tank ({name})',
   sewer_role_melee_dps: 'Melee DPS ({name})',
   sewer_role_ranger: 'Ranged DPS ({name})',

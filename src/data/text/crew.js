@@ -87,7 +87,7 @@ export const CREW_TEXT = Object.freeze({
   paid_by: 'Paid By',
   paid_by_v: 'The player who buys the share',
   bought_by: 'Shares Bought By',
-  guide_note_luck: 'Stacks with Luck from the Hearth, up to +60% combined.',
+  guide_note_luck: 'Stacks with Luck from the Great Hearth, up to +60% combined.',
   guide_note_xp: 'Stacks with event XP bonuses. Skill XP is not included.',
   guide_note_price: 'Each share costs 50% more than the last.',
   guide_note_refund: 'Heroes who join later also benefit. No refund if a player leaves or the party disbands.',

@@ -105,7 +105,7 @@ function linesOf(r) {
   const slot = slotWord(r.slot), max = TEMPER_STEPS.ranks;
   const status = r.kind === 'seat' ? t('shop.temper_status_unseated', { slot, rank: r.rank, max })
     : r.level > r.base ? t('shop.temper_status_plus', { slot, rank: r.rank, max, level: r.level, plus: r.level - r.base }) : t('shop.temper_status', { slot, rank: r.rank, max, level: r.level });
-  if (r.kind === 'seat') return [status, t('shop.temper_seat_next', { rank: r.rank }), ''];
+  if (r.kind === 'seat') return [status, t('shop.temper_seat_next'), ''];
   if (r.kind === 'full') return [status, t('shop.temper_full'), ''];
   if (r.kind === 'locked') return [status, r.nextAt ? t('shop.temper_next_at', { level: r.nextAt }) : '', ''];
   /* no "the next rank adds 1 Item Level" line: the section's note says what a rank does once, the press says the price (CLAUDE.md §11).

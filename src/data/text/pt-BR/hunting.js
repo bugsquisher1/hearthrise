@@ -11,7 +11,6 @@ export const HUNTING = {
   save: 'Salvar',
   empty_slot: 'Espaço vazio',
   hunt_again_off: '{why}',
-  min: '{math} min',
   kills: '{kills} abates',
   value: 'Valor',
   runes: 'Runas',

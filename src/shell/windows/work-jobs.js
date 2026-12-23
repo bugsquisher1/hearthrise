@@ -33,6 +33,7 @@ import { spansHtml, patchSpans, spanCount } from './work-spans.js';
 import { catsCue } from './work-cats-cue.js';
 import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords, imbueJobLine } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
+import { say } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords, sayOff } from '../intent-words.js';
@@ -274,7 +275,7 @@ export function quoteWords(q, hours, per = 1, face = null) {
 }
 
 /* the time left on a countdown: seconds under a minute, never "0 m" while time is left (audit 2026-12-07: "Collect in 0 m" for a minute) */
-export const leftWords = (ms) => (ms < 60000 ? Math.max(1, Math.ceil(ms / 1000)) + ' s' : hoursWords(ms));
+export const leftWords = (ms) => (ms < 60000 ? say('{s}s', { s: Math.max(1, Math.ceil(ms / 1000)) }) : hoursWords(ms));
 
 /** THE RUNNING JOB'S LINE (audit 2026-12-07 part 2: "Collect in 0 m" stood, then Collect did nothing): Collect is on only when the SERVER
     says the job is done (the section's `due`, read again past the end by town-poll.js settleDoneJob). This screen's clock only words the

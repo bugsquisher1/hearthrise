@@ -102,7 +102,7 @@ export function resetWords(dayEndsAt, nowMs) {
   const end = dayEndsAt ? Date.parse(dayEndsAt) : NaN;
   if (!Number.isFinite(end) || !Number.isFinite(nowMs) || end <= nowMs) return '';
   const left = end - nowMs;
-  return left >= HOUR_MS ? Math.ceil(left / HOUR_MS) + ' h' : say('{m}m', { m: Math.max(1, Math.ceil(left / 60000)) });
+  return left >= HOUR_MS ? say('{h}h', { h: Math.ceil(left / HOUR_MS) }) : say('{m}m', { m: Math.max(1, Math.ceil(left / 60000)) });
 }
 
 /**

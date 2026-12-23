@@ -52,7 +52,6 @@ export const BATTLE_TEXT = Object.freeze({
   the_hunt: 'the hunt',
   walking_to_s: 'Walking to {name} ({left}s)',
   level_3: 'Level {lv}',
-  min: '{math}m',
   hunt: 'Hunt',
   eats: '{who} eats {item}',
   drinks: '{who} drinks {item}',

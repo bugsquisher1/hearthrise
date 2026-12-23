@@ -191,7 +191,7 @@ async function pure(base) {
     const helm = N.pieceFactsOf(HELM_FACTS), body = N.pieceFactsOf(BODY_FACTS);
     ok('MPC-4', N.pieceTitle(helm) === 'Rare Steel Helm' && N.pieceTitle(body) === 'Very Rare Steel Platebody', 'a piece is not named with its rarity: ' + N.pieceTitle(helm) + ' / ' + N.pieceTitle(body));
     const lines = P.pieceLines(helm, 'Wenna');
-    ok('MPC-4', lines.traits === 'Last File II · Item Level 40' && lines.found === 'Found at The Muster Barrows, depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
+    ok('MPC-4', lines.traits === 'Last File II · Item Level 40' && lines.found === 'Found at The Muster Barrows, Depth 3 · Suits Wenna', 'the row\'s lines do not say its Traits, Level, where and who: ' + JSON.stringify(lines));
     ok('MPC-4', P.pieceLines(body, '').traits === 'Barred Door I · First Rank I · Item Level 40', 'a Very Rare\'s two Traits are not both said: ' + P.pieceLines(body, '').traits);
     const l = { id: LIST, ask: 30000, expiresAt: NOW + 7 * 86400000, mine: false, piece: helm };
     ok('MPC-4', R.askWords(l, 100000) === 'Buy Rare Steel Helm for 30,000 gp? Gold After Purchase: 70,000 gp' && R.askWords(l, null) === 'Buy Rare Steel Helm for 30,000 gp?',
@@ -224,7 +224,7 @@ async function pure(base) {
       const s = say(Object.assign({ verb: 'market_piece_buy', error: 'price_above_max' }, b));
       ok('MPC-5', s === 'The price is now 31,000 gp. Nothing was bought.', 'a moved price does not name the listing\'s price: ' + s);
     }
-    ok('MPC-5', say({ verb: 'market_piece_list', error: 'insufficient_gold', detail: { need: 300, have: 12 } }) === 'Listing fee: 300 gold', 'a fee the purse lacks does not name the fee');
+    ok('MPC-5', say({ verb: 'market_piece_list', error: 'insufficient_gold', detail: { need: 300, have: 12 } }) === 'Listing fee: 300 gp', 'a fee the purse lacks does not name the fee');
     ok('MPC-5', say({ verb: 'market_piece_buy', error: 'insufficient_gold', detail: { need: 30000, have: 5200 } }) === 'Need 30,000 gp, have 5,200', 'a short buy does not name the gold');
     for (const [code, verb, words] of [['piece_worn', 'market_piece_list', 'You\'re wearing it. Take it off first.'], ['piece_escrowed', 'market_piece_list', 'Already listed'],
       ['unknown_piece', 'market_piece_list', 'Piece gone'], ['pieces_dark', 'market_pieces', 'Not open yet'],

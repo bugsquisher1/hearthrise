@@ -66,6 +66,8 @@ export const SIGN_IN = { src: {
   'Still loading the world. The connection is slow, but your heroes keep hunting.': 'O mundo ainda está carregando. A conexão está lenta, mas seus heróis continuam caçando.',
   '{h}h {m}m': '{h} h {m} min',
   '{m}m': '{m} min',
+  '{h}h': '{h} h',
+  '{s}s': '{s} s',
   'under #%': 'menos de #%',
   '{list} or {last}': '{list} ou {last}',
   '{list} and {last}': '{list} e {last}',

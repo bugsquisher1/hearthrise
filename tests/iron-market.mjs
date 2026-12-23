@@ -20,9 +20,12 @@
 //         server will pay (its price, no fee); after a listing nothing is picked, so a second press where the first one was lists nothing
 //   IM-8  Escape with the sort list open shuts the list and leaves the Market open
 //   IM-10 a Rare: Match Shop asks what leaves the Shop's price after the cut AND the fee, and the line after a purchase stands whole
+//   IM-11 in Polish and Portuguese at 1366: a long name stays in its own row, the last sale is said whole, and the lists of the Rares end before Refresh; on Sell a
+//         dear item's Suggested and last price stand whole in their presses, and a name too long for the scales leaves its count under the pan
+//   IM-13 a browser on half the screen (955x936) and a small one (1024x768), in Polish with long names: on every tab no word cut or on another, no press outside the
+//         window, the deal beside its goods and three rows of the ledger over them; two leaves one over the other stand on a single page (town review T134)
 //   IM-12 none left after a purchase, or gone at the press: the sheet stays on Buy with nothing to press, so a second press posts no Wanted
-//   IM-11 in Polish and Portuguese at 1366: a long name stays in its own row, the last sale is said whole, and the lists of the Rares end before Refresh
-//   IM-12 a small laptop (1366×641), in town and in a hunt, in three languages: the deal and its press in view on every tab that has one
+//   IM-14 a small laptop (1366×641), in town and in a hunt, in three languages: the deal and its press in view on every tab that has one
 //   IM-9  a listing made after sign-in is watched: its sale is told once and the hero is read again for the gold; one read a minute; live unchanged
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
@@ -35,6 +38,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { wait, openWin, sent, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { NARROW, WORDS_AT } from './_narrow.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -49,6 +53,7 @@ const ASKS = [{ each: 50, qty: 2, listings: [{ id: id(1), qty: 2, mine: false }]
 /* a Rare of the longest base name on sale, and one of the account's own the Shop pays 7,031 for (town review T77, T78) */
 const LONG = Object.assign({}, HELM, { base: 'studded_gloves', slot: 'gloves', il: 22 });
 const OWN = { pieces: [{ id: id(20), base: 'iron_platebody', slot: 'body', rarity: 'rare', traits: TRAITS, signature: null, il: 22, ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: Date.now() - 60000, worn: null, escrow: null, sell: 7031, give: null, given: null }], sell_left: 20, give_left: 0 };
+const DEAR = 'duskwood_wand_heavy';   // a price of five digits, beside the one asked for it last time
 /* the account's own books: a listing's fee, a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
 const HISTORY = [{ at: at(-0.5), hero: 0, what: 'listed', item_id: 'wolf_pelt', qty: 5, gold: -4, each: 70 }, { at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
   { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) }];
@@ -64,11 +69,11 @@ const inTown = (e, o = {}) => {
 function stub(s, o = {}) {
   const rules = Object.assign({}, RULES, { enabled: !o.closed });
   const sum = (x) => ({ item_id: x, listable: true, floor: 5, ceiling: 100000, lowest: x === 'wolf_pelt' ? 50 : null, for_sale: x === 'wolf_pelt' ? 11 : 0, last_each: 48, last_at: at(-1), typical_7d: 50, volume_7d: 12 });
-  const listings = [{ id: id(3), item_id: 'wolf_pelt', qty: 5, qty_listed: 5, ask_each: 70, fee: 4, source: 'storage', listed_by: 0, posted_at: at(-1), expires_at: at(6), received: 0 }];
+  const listings = [{ id: id(3), item_id: 'wolf_pelt', qty: 5, qty_listed: 5, ask_each: 70, fee: 4, source: 'storage', listed_by: 0, posted_at: at(-1), expires_at: at(6), received: 0 }].concat(o.dear ? [{ id: id(5), item_id: DEAR, qty: 1, qty_listed: 1, ask_each: 31500, fee: 315, source: 'storage', listed_by: 0, posted_at: at(-1), expires_at: at(6), received: 0 }] : []);
   return (body) => {
     const m = body.market || {}, verb = body.verb;
     if (!verb) return Object.assign({ accrued: true }, s.next());
-    if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
+    if (verb === 'market_mine') return Object.assign({ ok: true, rules, locked: false, listings: listings.slice(), pieces: [], history: o.dear ? HISTORY.concat({ at: at(-1), hero: 0, what: 'listed', item_id: DEAR, qty: 1, gold: -315, each: 31500 }) : HISTORY, today: { listed: 1, wanted: 1 }, wanted: [], max_wanted: 20 }, o.old ? {} : { totals: { spent: 98765, received: 4321 } });
     if (o.closed && verb !== 'market_cancel') return { ok: false, verb, error: 'market_closed' };
     if (verb === 'market_browse') return { ok: true, rules, next: null, items: (m.items || o.items || ['wolf_pelt']).map(sum) };
     if (verb === 'market_item') return { ok: true, rules, item: sum(m.item), history: [], recent: [], asks: m.item === 'wolf_pelt' && !s.soldOut ? ASKS : [], bids: o.wanted && m.item === 'wolf_pelt' ? { orders: o.wanted === 'two' ? 2 : 1, qty: 40, best_each: 45 } : { orders: 0, qty: 0, best_each: null } };
@@ -110,10 +115,13 @@ const LOOK = (w) => {
   return out;
 };
 
+/* a press or a well past the frame of the deal it stands in */
+const PAST_DEAL = (w) => { const d = [...document.querySelectorAll(w + '.mk-deal')].find((e) => e.offsetWidth), edge = d ? d.getBoundingClientRect().right - 4 : 0; return d ? [...d.querySelectorAll('button, input')].filter((e) => e.offsetWidth && e.getBoundingClientRect().right > edge).map((e) => 'past the deal: ' + (e.innerText || e.className)) : []; };
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     const start = async (rule, o = {}, viewport = { width: 1366, height: 768 }) => {
-      const A = await open({ viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e, o); if (o.own) e.pieces = o.own; } });
+      const A = await open({ viewport, before: o.live ? undefined : async (pg) => { await iron(pg); if (o.lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, shippedFonts: !!o.lang, mutateEnv: (e) => { inTown(e, o); if (o.dear) e.bank[DEAR] = 2; if (o.own) e.pieces = o.own; } });
       A.s.answer = { 'hr-accrue': stub(A.s, o) };
       const root = o.live ? '.hw-mk .hw-tab' : '.hw-mk.is-iron .ik-tab';
       if (!A.up || !(await openWin(A.page, 'm', 'market')) || !(await wait(A.page, (x) => !!document.querySelector(x), W + root, 6000))) { fails.push(rule + ' the Market did not open'); return null; }
@@ -134,19 +142,19 @@ async function checks(overrides, shots, opts) {
       await end('IM-1', A);
     }
     /* a small laptop: the browser's own bars leave 641 px, and a hunt's plate and action bar take 180 more. A Storage of two rows. */
-    if (runs('IM-12')) for (const [lang, hunt, height = 641] of [['en', false], ['pt-BR', false], ['en', true], ['pl-PL', true], ['en', true, 768], ['en', true, 936]]) {
-      const A = await start('IM-12', { lang: lang === 'en' ? null : lang, hunt, bank: STORE }, { width: height > 900 ? 1911 : 1366, height });
+    if (runs('IM-14')) for (const [lang, hunt, height = 641] of [['en', false], ['pt-BR', false], ['en', true], ['pl-PL', true], ['en', true, 768], ['en', true, 936]]) {
+      const A = await start('IM-14', { lang: lang === 'en' ? null : lang, hunt, bank: STORE }, { width: height > 900 ? 1911 : 1366, height });
       if (!A) continue;
       const { page } = A, where = (hunt ? ' in a hunt' : ' in town') + ' at ' + height + ', ' + lang;
-      const look = async (what) => { const bad = await page.evaluate(LOOK, W); if (bad.length) fails.push('IM-12 ' + what + where + ': ' + bad.slice(0, 3).join(' | ')); await shot(page, 'iron-market-' + height + '-' + (hunt ? 'hunt-' : '') + what + '-' + lang); };
+      const look = async (what) => { const bad = await page.evaluate(LOOK, W); if (bad.length) fails.push('IM-14 ' + what + where + ': ' + bad.slice(0, 3).join(' | ')); await shot(page, 'iron-market-' + height + '-' + (hunt ? 'hunt-' : '') + what + '-' + lang); };
       await look('browse'); await rares(page); await look('rares');
       await tab(page, 'sell'); await look('sell');
       await tab(page, 'offers'); await page.click(W + '[data-hs-act="mi-new"]'); await page.waitForTimeout(400); await look('new-offer');
-      if (await page.evaluate((w) => document.querySelectorAll(w + '.mk-socks > .ik-sock').length, W) < 15) fails.push('IM-12 CONTROL: Storage is not two rows');
-      await end('IM-12', A);
+      if (await page.evaluate((w) => document.querySelectorAll(w + '.mk-socks > .ik-sock').length, W) < 15) fails.push('IM-14 CONTROL: Storage is not two rows');
+      await end('IM-14', A);
     }
     if (runs('IM-11')) for (const lang of ['pl-PL', 'pt-BR']) {
-      const A = await start('IM-11', { lang, items: ['duskwood_wand_heavy', 'warlock_gloves_fitted', 'drakehide_gloves_reinforced', 'wolf_pelt'] });
+      const A = await start('IM-11', { lang, dear: true, items: ['duskwood_wand_heavy', 'warlock_gloves_fitted', 'drakehide_gloves_reinforced', 'wolf_pelt'] });
       if (!A) continue;
       const bad = await A.page.evaluate((w) => {
         const out = [], ink = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, list = [...document.querySelectorAll(w + '.mk-lr.mk-g-browse')];
@@ -157,8 +165,49 @@ async function checks(overrides, shots, opts) {
       await shot(A.page, 'iron-market-browse-' + lang);
       await rares(A.page);
       const tight = await A.page.evaluate((w) => { const d = [...document.querySelectorAll(w + '.mk-drops > .hh-tool')].pop(), r = document.querySelector(w + '.mk-tools > .hh-tool'); return !d || !r ? 'CONTROL: no lists' : d.getBoundingClientRect().right > r.getBoundingClientRect().left || d.scrollWidth > d.clientWidth + 1 ? 'the last list runs under Refresh' : ''; }, W);
+      await tab(A.page, 'sell'); await A.page.click(W + '.mk-idx > .mk-tabx:nth-child(2)'); await A.page.waitForTimeout(300);
+      for (const [n, what] of [[1, 'a dear one'], [2, 'pelts']]) {
+        await A.page.click(W + '[data-l="stacks"] > .mk-lr:has-text("' + (n === 1 ? (lang === 'pl-PL' ? 'Różdżka' : 'Varinha') : lang === 'pl-PL' ? 'Wilcza' : 'Pele de Lobo') + '")'); await A.page.waitForTimeout(400);
+        await shot(A.page, 'iron-market-sell-' + n + '-' + lang);
+        const cap = await A.page.evaluate((w) => { const b = (s) => document.querySelector(w + s).getBoundingClientRect(), c = b('.mk-cap[data-c="left"]'), p = b('.mk-plate');
+          return { out: c.left < b('.mk-scene').left || c.right > (p.left + p.right) / 2 - 114, says: document.querySelector(w + '.mk-cap').innerText }; }, W);
+        if (cap.out || !(n === 1 ? /^2( |$)/ : /^30 \S/).test(cap.says)) bad.push('Sell, ' + what + ': under the left pan ' + JSON.stringify(cap));
+        bad.push(...(await A.page.evaluate(PAST_DEAL, W)).map((x) => 'Sell, ' + what + ': ' + x));
+        bad.push(...(await A.page.evaluate(WORDS_AT, W)).map((x) => 'Sell, ' + what + ': ' + x));
+      }
       for (const x of bad.concat(tight || [])) fails.push('IM-11 ' + lang + ': ' + x);
       await end('IM-11', A);
+    }
+    if (runs('IM-13')) for (const viewport of NARROW) {
+      const A = await start('IM-13', { lang: 'pl-PL', long: true, dear: true, own: OWN, items: ['wolf_pelt', 'duskwood_wand_heavy', 'warlock_gloves_fitted', 'drakehide_gloves_reinforced'] }, viewport);
+      if (!A) continue;
+      const { page } = A, size = ' at ' + viewport.width;
+      const look = async (what) => {
+        const bad = (await page.evaluate(LOOK, W)).concat(await page.evaluate(WORDS_AT, W), await page.evaluate(PAST_DEAL, W), await page.evaluate((w) => {
+          const q = (s) => [...document.querySelectorAll(w + s)].find((e) => e.getClientRects().length), book = q('.mk-book'), list = [...book.querySelectorAll('.mk-lr, .mk-ls')].find((e) => e.offsetWidth), deal = q('.mk-deal'), out = [];
+          const b = book.getBoundingClientRect(), c = q('.mk-ctr');
+          if (c && c.getBoundingClientRect().top < b.bottom - 1) out.push('the counter stands beside the ledger');
+          if (list && b.height < 3 * list.offsetHeight) out.push('the ledger holds under three rows: ' + Math.round(b.height) + ' px');
+          if (deal && deal.getBoundingClientRect().left < innerWidth * .4) out.push('the deal is not beside its goods');
+          const cv = book.querySelector('canvas'), g = cv.getContext('2d'), most = (x) => {   // the paper's own color down a column: a seam has another
+            const px = g.getImageData(x, 20, 1, 60).data, n = {};
+            for (let i = 0; i < px.length; i += 4) { const k = px[i] + ',' + px[i + 1] + ',' + px[i + 2]; n[k] = (n[k] || 0) + 1; }
+            return Object.keys(n).sort((a, z) => n[z] - n[a])[0];
+          };
+          if (most(cv.width >> 1) !== most(cv.width >> 2)) out.push('a double page\'s seam runs through the rows');
+          return out;
+        }, W));
+        if (bad.length) fails.push('IM-13 ' + what + size + ': ' + bad.slice(0, 4).join(' | '));
+        await shot(page, 'narrow-market-' + what + '-' + viewport.width);
+      };
+      await look('browse');
+      await page.click(W + '.mk-lr.mk-g-browse:nth-child(2)'); await page.waitForTimeout(500); await look('browse-long');
+      await rares(page); await pick(page, 'trait', 'last_file'); await pick(page, 'rank', '2'); await look('rares');
+      await tab(page, 'sell'); await look('sell');
+      await page.click(W + '.mk-idx > .mk-tabx:nth-child(2)'); await page.waitForTimeout(300);
+      await page.click(W + '[data-l="stacks"] > .mk-lr:has-text("Różdżka")'); await page.waitForTimeout(500); await look('sell-dear');
+      for (const x of ['offers', 'mine', 'history']) { await tab(page, x); await look(x); }
+      await end('IM-13', A);
     }
     if (runs('IM-2')) {
       const A = await start('IM-2');
@@ -381,6 +430,11 @@ async function plantedWatch(over) {
 
 const RARES = 'src/shell/windows/market/iron-rares.js', SELL = 'src/shell/windows/market/iron-sell.js', WATCH = 'src/shell/market-watch.js', BOOKS = 'src/shell/windows/market/iron-books.js', IRON = 'src/shell/windows/market/iron.js';
 const MUTANTS = [
+  ['IM-13 a price is wider than its press', 'src/styles/iron-market.css', 'letter-spacing: 0; line-height: .9; white-space: normal; }', '}'],
+  ['IM-11 a long name under the pan runs over the plate', 'src/shell/windows/market/iron-scales.js', 'if (c.offsetWidth > room) text(c, S.few);', ''],
+  ['IM-13 the scales stay beside the ledger on half a screen', 'src/styles/iron-market.css', '@container market (max-width: 1120px)', '@container market (max-width: 300px)'],
+  ['IM-13 one leaf over the other on a double page', IRON, "getComputedStyle(root.querySelector('.mk-leaves')).flexDirection === 'row'", 'true'],
+  ['IM-13 the index runs down past the shorter page', 'src/styles/iron-market.css', 'width: auto; flex-direction: row; }', 'width: auto; }'],
   ['IM-11 the names keep the English columns', 'src/styles/iron-market.css', ':not(:lang(en)) .mk-g-browse { grid-template-columns: 44px minmax(0, 1fr) 72px 78px 100px; }', ':not(:lang(en)) .mk-g-browse { --x: 0; }'],
   ['IM-11 three lists keep their air', 'src/styles/iron-market.css', '.mk-drops:has(> :nth-child(3)) > .hh-tool,', '.mk-drops:has(> :nth-child(9)) > .hh-tool,'],
   ['IM-1 the chat lines lie over the window and take its presses', 'src/styles/iron-hud.css', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: hidden; }', '.is-under-dock :is(.hi-bar, .hi-piece) { visibility: visible; }'],
@@ -406,8 +460,8 @@ const MUTANTS = [
   ['IM-9 the sale notice says gold where the Market says gp', 'src/data/text/shop.js', 'for {price} gp. Received: {got} gp\',\n  news_sold_lots', 'for {price} gold. Received: {got} gold\',\n  news_sold_lots'],
   ['IM-9 a reload is called an absence', WATCH, '!told && !uiIron(win.document)', '!told'],
   ['IM-9 a sale leaves the gold as it was', WATCH, '      cs.load();\n', ''],
-  ['IM-12 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low:not([data-leaf="closed"]) .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],
-  ['IM-12 New Offer opens its whole store on a short screen', 'src/styles/iron-market.css', '.is-short .mk-socks { max-height: calc(24 * var(--m-ap));', '.is-short .mk-socks { max-height: none;'],
+  ['IM-14 a small laptop keeps the scales over the order', 'src/styles/iron-market.css', '.is-low:not([data-leaf="closed"]) .mk-scene { display: none; }', '.is-low .mk-scene { opacity: .9; }'],
+  ['IM-14 New Offer opens its whole store on a short screen', 'src/styles/iron-market.css', '.is-short .mk-socks { max-height: calc(24 * var(--m-ap));', '.is-short .mk-socks { max-height: none;'],
   ['IM-5 Sell asks a closed Market', IRON, "if (sc.closed && (sc.tab === 'browse' || sc.tab === 'sell')) return 'closed';", "if (sc.closed && sc.tab === 'browse') return 'closed';"],
 ];
 

@@ -104,7 +104,7 @@ export const BENCH = {
   stop_ask: 'Przerwać wytwarzanie: {item}?',
   day_hero: 'Pozostały czas pracy: {name}',
   resets_in: 'Odnowienie za',
-  goes_to_storage: 'Gotowe wyroby trafiają do Magazynu',
+  goes_to_storage: 'Wyroby trafiają do Magazynu',
   trade_level: '{trade} {level}',
   tier_label: 'Stopień {tier} · {name}',
   tier_recipes: 'Przepisy z Poziomów {from}–{to}',

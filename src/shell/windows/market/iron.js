@@ -153,8 +153,9 @@ export function patchIron(v0) {
   patchTools(v, leaf, view);
   LEAVES[leaf][1](v);
   /* the book is drawn at the size it stands: again only when that moves */
-  const book = root.querySelector('.mk-book'), size = [book.clientWidth, book.clientHeight, leaf === 'closed', wide].join();
-  if (view.book !== size && book.clientWidth) { view.book = size; if (leaf === 'closed') drawClosed(book.querySelector('canvas')); else drawBook(book.querySelector('canvas'), wide); }
+  /* two leaves beside each other are a double page; one over the other, in a narrow window, stand on a single one */
+  const book = root.querySelector('.mk-book'), double = wide && getComputedStyle(root.querySelector('.mk-leaves')).flexDirection === 'row', size = [book.clientWidth, book.clientHeight, leaf === 'closed', double].join();
+  if (view.book !== size && book.clientWidth) { view.book = size; if (leaf === 'closed') drawClosed(book.querySelector('canvas')); else drawBook(book.querySelector('canvas'), double); }
   if (!wide) {
     v.scales.lay(root.clientHeight < 760);
     const mode = leaf === 'goods' ? goodsMode(v) : leaf === 'rares' ? rareMode(sc) : leaf === 'stacks' || leaf === 'own' ? sellMode(v) : leaf === 'offers' ? offersMode(v) : '';

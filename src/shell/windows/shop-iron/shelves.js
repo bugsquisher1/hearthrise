@@ -108,13 +108,13 @@ export function shelfHtml(cols, s, wares, kind = '') {
 }
 
 /** Draw the case at as many wares a shelf as its width takes. A NAME IS NEVER CUT (HEARTHRISE-LANGUAGE-GUIDE.md section 2 rule 13; play-through
-    fin2 3: "Escudo de Borda de Bron…" in Portuguese): a shelf whose board cannot hold a name stands one column fewer, down to three. The count
+    fin2 3: "Escudo de Borda de Bron…" in Portuguese): a shelf whose board cannot hold a name stands one column fewer, down to two. The count
     found is kept while the width and `what` stands on the shelves stay the same, so a repaint draws once. */
 export function fitShelves(box, what, draw) {
   const width = box.clientWidth || 830, key = width + '|' + what, kept = box.spCols;
   let cols = kept && kept.key === key ? kept.cols : Math.max(3, Math.floor(width / WARE_W));
   draw(cols);
-  while (cols > 3 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
+  while (cols > 2 && [...box.querySelectorAll('.sp-bd')].some((b) => b.scrollWidth > b.clientWidth + 1)) draw(--cols);
   box.spCols = { key, cols };
 }
 

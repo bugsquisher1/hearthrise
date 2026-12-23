@@ -238,7 +238,10 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    added, the nine trade tools and their haft; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1521. */
 /* 1592-journeyman-items-catalogue (claude/project-thread-bgsjq3, 2026-12-22; src/data/journeyman-pieces.js): 1520 is STAGED before it and this forward file carries it
    whole. Five rows are added, the Level 15 rings and earrings; no row moves. ORDER: first of the four journeyman files. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1592-journeyman-items-catalogue.generated.sql');
+/* 1665-two-handed-items-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1592 is STAGED before it and this forward file carries it whole.
+   Four rows move, two_handed false -> true: Lazlo's Maul, the Heartgarnet Maul, the Rat Stick and the Banishing Censer. ORDER: after every
+   earlier items catalogue. EDGE: with the engine, whose item rows carry the same four (either first: no hero owns one). */
+const OUT = join(ROOT, 'supabase', 'migrations', '1665-two-handed-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -310,6 +313,11 @@ const ITEM_CUTS_MD5 = createHash('md5').update(itemCuts.map((r) => r.cut_id + '=
 /* The kept list of 1085's held-goods block, pinned to the hr_items this file lands (ids sorted as collate "C", comma-joined). */
 const KEEP_MD5 = createHash('md5').update([...items].map((r) => r.item_id).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0)).join(',')).digest('hex');
 const ITEM_NAMES_MD5 = createHash('md5').update([...items].sort((x, y) => (x.item_id < y.item_id ? -1 : x.item_id > y.item_id ? 1 : 0)).map((r) => r.item_id + '=' + r.name).join('\n')).digest('hex');
+
+/* The two-handed weapons this file lands, the self-check's (handsVerify), sorted as collate "C". */
+const TWO_HANDED = [...items].filter((r) => r.two_handed).map((r) => r.item_id).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
+if (!TWO_HANDED.length) throw new Error('two-handed: no weapon of the catalogue is two-handed: hr_apply would let a shield on beside a bow');
+const TWO_HANDED_MD5 = createHash('md5').update(TWO_HANDED.join(',')).digest('hex');
 
 const equipSlots = EQUIP_SLOTS.map((s, i) => ({ equip_slot: s, ord: i }));
 
@@ -1074,7 +1082,7 @@ begin
     end if;
   end loop;
 end $$;
-${pendingStrandedVerify()}${witherProbe()}`;
+${pendingStrandedVerify()}${handsVerify()}${witherProbe()}`;
 
 /* THE CUT'S HELD GOODS LEAVE, EACH ROW JOURNALLED (Tyler 2026-11-29, "Delete, journalled"). Emitted BEFORE the replace: every held row
    whose item the catalogue this file lands does not carry is deleted, one `admin` player_ledger row per deleted row. The kept list is
@@ -1403,6 +1411,27 @@ ${pendingWhere('      ')}
     execute format('select count(*) from public.%I h where %s', v_t, v_w) into v_n using v_ids;
     if v_n <> 0 then raise exception 'VERIFY: % pending row(s) of public.% name an item this catalogue removes', v_n, v_t; end if;
   end loop;
+end $$;
+`;
+}
+
+/* THE HANDS (2026-12-23): a weapon that turns two-handed under a hero already wearing a shield would refuse that hero's next change of gear
+   (hr_apply reads the worn pair after its own ops). None is worn, so the file stops instead of leaving a pair: a person unequips it first. */
+function handsVerify() {
+  return `
+-- ── TWO HANDS, VERIFIED (§4): the ${TWO_HANDED.length} two-handed weapons of the source and no other, and no hero wears one beside an off-hand ──
+do $$
+declare v_n bigint; v_ids text;
+begin
+  if (select md5(string_agg(i.item_id, ',' order by i.item_id collate "C")) from public.hr_items i where i.two_handed) is distinct from ${q(TWO_HANDED_MD5)} then
+    raise exception 'VERIFY: hr_items.two_handed is not the source''s list (expected digest ${TWO_HANDED_MD5})'; end if;
+  if to_regclass('public.player_equipment') is not null then
+    select count(*), string_agg(distinct w.item_id, ', ') into v_n, v_ids
+      from public.player_equipment w join public.hr_items i on i.item_id = w.item_id and i.two_handed
+     where w.equip_slot = 'weapon' and exists (select 1 from public.player_equipment o
+                                                where o.user_id = w.user_id and o.slot = w.slot and o.equip_slot = 'shield');
+    if v_n <> 0 then raise exception 'VERIFY: % hero(es) wear a two-handed weapon beside an off-hand (%)', v_n, left(v_ids, 300); end if;
+  end if;
 end $$;
 `;
 }

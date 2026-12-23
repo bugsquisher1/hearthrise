@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f59c79b06ab389bf",
+ "authored": "6a965a32b4125642",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 924,
-  "typed": 40032,
+  "bindings": 925,
+  "typed": 40008,
   "files": 369,
-  "lever": 343,
+  "lever": 344,
   "notLever": 581,
   "unclaimed": 0
  },
@@ -133,7 +133,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -217,7 +217,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -278,7 +278,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 391,
+     "line": 406,
      "text": "let maxHit = Math.floor((dmgLvl * 0.35) + (strBonus * 0.6) + 2);",
      "binding": "playerCombatRolls"
     }
@@ -4757,7 +4757,7 @@
    "sites": [
     {
      "file": "src/core/combat.js",
-     "line": 267,
+     "line": 282,
      "text": "return { tier: +t, armourClass: cls, pieces: bestCount, critB: (+t) * 0.01 };",
      "binding": "armorSetBonus"
     }
@@ -11370,13 +11370,13 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 168,
+     "line": 172,
      "text": "warmthStepPm: 1750,",
      "binding": "CHEST_LUCK"
     },
     {
      "file": "src/data/chests.js",
-     "line": 169,
+     "line": 173,
      "text": "warmthCapPm: 50000,",
      "binding": "CHEST_LUCK"
     }
@@ -11433,7 +11433,7 @@
    "sites": [
     {
      "file": "src/data/chests.js",
-     "line": 132,
+     "line": 136,
      "text": "export const CHEST_KEYS = Object.freeze([",
      "binding": "CHEST_KEYS"
     },
@@ -11445,7 +11445,7 @@
     },
     {
      "file": "src/data/chests.js",
-     "line": 121,
+     "line": 125,
      "text": "export const KEY_ODDS = Object.freeze({ firstPm: 160, fallPm: 500 });",
      "binding": "KEY_ODDS"
     }
@@ -12083,7 +12083,8 @@
      "src/data/library2-items.js#TIER_VALUE",
      "src/data/library2-items.js#round5",
      "src/data/shields.js#SHIELD_ITEMS",
-     "src/data/catacomb-armor.js#CATACOMB_ATTRS",
+     "src/data/catacomb-armor.js#MIGHT",
+     "src/data/catacomb-armor.js#STEADY",
      "src/data/catacomb-armor.js#CATACOMB_TIERS",
      "src/data/catacomb-armor.js#WING_LEAN",
      "src/data/fists.js#FIST_ITEMS"
@@ -12374,7 +12375,7 @@
      {
       "table": "src/data/items.js ITEMS",
       "rows": 1521,
-      "carrying": 19,
+      "carrying": 15,
       "distinct": 4,
       "low": 1,
       "high": 4
@@ -20332,7 +20333,7 @@
    "pin": "open",
    "bindings": 1
   },
-  "src/data/catacomb-armor.js#CATACOMB_ATTRS": {
+  "src/data/catacomb-armor.js#MIGHT": {
    "pin": "count",
    "keys": [
     "#key",
@@ -20341,7 +20342,19 @@
     "6",
     "7"
    ],
-   "typed": 38,
+   "typed": 7,
+   "bindings": 1
+  },
+  "src/data/catacomb-armor.js#STEADY": {
+   "pin": "count",
+   "keys": [
+    "#key",
+    "2",
+    "4",
+    "6",
+    "7"
+   ],
+   "typed": 7,
    "bindings": 1
   },
   "src/data/catacomb-armor.js#CATACOMB_TIERS": {

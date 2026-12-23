@@ -34,7 +34,7 @@ export const CREW = {
   recruit_go: 'Recrutar Heróis',
   unlocks: 'Desbloqueia no Nível {n}',
   leaves_when: 'Sai Quando {name} Entrar',
-  room_made: 'Grupo cheio. Quando um jogador entrar, seus heróis mais recentes saem.',
+  room_made: 'Grupo cheio. Quando um jogador entrar, os heróis adicionados por último saem.',
   promote: 'Promover a Líder',
   promote_ask: 'Promover {name} a Líder do Grupo?',
   lead_now: '{name} agora lidera o grupo.',

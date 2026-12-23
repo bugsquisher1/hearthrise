@@ -19,7 +19,7 @@ export const SETWIN = {
   row_sign_in_privacy: 'Logowanie i prywatność',
   row_this_computer: 'Tylko to urządzenie',
   changed: 'Zmienione: {n}',
-  at_defaults: 'Ta strona ma ustawienia domyślne.',
+  at_defaults: 'Na tej stronie są ustawienia domyślne.',
   restore_all: 'Przywróć domyślne',
   restore: 'Przywróć',
   restore_ask: 'Przywrócić domyślne ustawienia ({page})? Do zmiany: {n}.',

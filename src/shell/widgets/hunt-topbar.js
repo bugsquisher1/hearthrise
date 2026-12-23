@@ -88,9 +88,8 @@ function ironTopbar(hud) {
     + '<button type="button" class="hh-tool is-link" data-hs-act="summary">' + t('hud.ir_report') + '</button>' + hud.wayBackHtml()
     + '<button type="button" class="hh-tool is-link is-leave" data-hs-act="leave" aria-label="' + t('hud.top_leave_aria') + '"><span class="ht-leave-hunt">' + t('hud.top_leave_aria') + '</span>'
     + '<span class="ht-leave-own" hidden></span>'
-    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place
-    + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>'
-    + '<p class="ht-why" hidden>' + t('hud.leave_why') + '</p>' + hud.targetHtml();
+    + '<span class="ht-leave-train" hidden>' + t('training.bar_stop') + ' ' + t('training.bar_stop_wide') + '</span><i class="ht-leave-q" aria-hidden="true">?</i><span class="ht-leaving" hidden></span></button></div>'   // the wait stands in the press's own place, and says it all: "Leaving in 5s", with no line under it (owner 2026-12-23)
+    + '</div><span class="hh-intent-msg" role="status" aria-live="polite"></span></div>' + hud.targetHtml();
 }
 
 /** The Danger scale's live Risk and Depth as the banner's two facts: { risk, after, depth } ('' each off the scale), every figure the server's
@@ -226,7 +225,8 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   else if (!LEAVE_SINCE.has(el) || (cd && cd.phase === 'counting')) LEAVE_SINCE.set(el, ctx.now());
   text(line, leaving && !over ? leavingLine(cd, ctx.now() - LEAVE_SINCE.get(el), connection.state()) : '');
   prop(line, 'hidden', !leaving || over);
-  prop(el.querySelector('.ht-why'), 'hidden', over || !cd || cd.phase !== 'counting');
+  const why = el.querySelector('.ht-why');
+  if (why) prop(why, 'hidden', over || !!train || !cd || cd.phase !== 'counting');   // a training stops at the press: no hunt goes on
   attr(leave, 'data-leaving', leaving);
   prop(leave, 'disabled', over || leaving);
   /* A hunt that is over (the hero is back in town) keeps only the way back to its summary (Tyler 10-19):

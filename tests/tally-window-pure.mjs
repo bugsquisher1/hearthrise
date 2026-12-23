@@ -108,7 +108,7 @@ async function modulesOf(base) {
   return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
     TP: await imp('src/session/town-poll.js'), TH: await imp('src/shell/widgets/tally-hud.js'), BAR: await imp('src/shell/widgets/hunt-topbar.js'),
-    IT: await imp('src/shell/widgets/iron-tasks.js') };
+    IT: await imp('src/shell/widgets/iron-tasks.js'), L: await imp('src/data/lang.js') };
 }
 /** A character the readers read (the page's `open(sections)`: the fixture with these sections over it). */
 const characterOf = (sections) => { const e = Object.assign(clone(BASE_ENV), clone(sections)); return { slot: 0, status: 'ready', read: (k) => e[k], load: async () => {} }; };
@@ -166,6 +166,16 @@ async function pure(base) {
     try { none = suggestOf(bare); } catch (e) { none = { threw: String(e && e.message).slice(0, 160) }; }
     const bareWhy = none && none.threw ? '' : M.TW.takeWhyOf(M.TS.tallyOf(bare), false, none);
     if (none !== null || !/^Select an armor weight first/.test(bareWhy)) fails.push('TW-13 with no worn weight and no role her board reads ' + JSON.stringify({ guess: none, why: bareWhy }));
+    /* the weight in the player's own word, in every language (half-screen look 2026-12-23: "Sugerowany: medium") */
+    M.L.setLang('en');
+    M.L.wordsInPlace([]);
+    for (const [code, want] of [['en', 'Suggested: medium (most worn)'], ['pl-PL', 'Sugerowany: średni (noszony najczęściej)'], ['pt-BR', null]]) {
+      const words = code === 'en' ? null : (await import(new URL('../src/data/text/' + code + '/tally.js', import.meta.url).href)).TALLY;
+      M.L.setLang(code, words && { rows: Object.fromEntries(Object.entries(words).map(([k, v]) => ['tally.' + k, v])) });
+      const said = suggestOf(cs).words;
+      M.L.setLang('en');
+      if (want ? said !== want : !said.includes(words.weight_medium.toLowerCase())) fails.push('TW-13 the weight that suits reads ' + JSON.stringify(said) + ' in ' + code);
+    }
     /* TW-14 FIRST VISIT: her story (it outlives the weight's answer) */
     const first = M.TW.keeperSay(tally, false, false, true);
     if (first !== FIRST_LINE) fails.push('TW-14 on a first visit she says ' + JSON.stringify(first));
@@ -332,6 +342,7 @@ const MUTANTS = [
   /* TW-24: nothing held, and the first task gone with the Cellar */
   ['with nothing held she tells her story again', 'src/shell/windows/tally.js', "'tally.say_first' : 'tally.say_none'", "'tally.say_first' : 'tally.say_first'"],
   /* TW-15, TW-17: the once note's reader and the creature's head */
+  ['the weight that suits stays English', 'src/shell/windows/tally.js', 'const said = lower(weightWord(weight));', 'const said = weight;'],
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],
   /* TW-22: the daily board */

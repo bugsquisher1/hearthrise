@@ -59,6 +59,7 @@
 //   FW-13 A LOST CHILD (src/utils/late-import.js, QA pass 10): core/farm.js, which the Farm imports, fails once; the window builds the
 //         field with no reload, and no module the page already held (its modulepreload set) is fetched again, from the page's first request
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

@@ -1150,7 +1150,9 @@ async function nodeRules(M) {
         if (!e.running()) { if (at > hold[0]) for (const d of f.units) if (!d.under && d.ref && d.ref.monster) r.before.add(d.unit); return; }
         if (at < hold[1]) { r.ups = cs.liveStats().catchUps; return; }
         const alive = new Set();
-        for (const k of [e.swingIndex() - 1, e.swingIndex()]) { const w = e.worldAt(k); if (w) for (const u of LM.WS.decodeStored(JSON.parse(w)).units) if (u.alive) alive.add(u.id); }
+        /* the worlds (one a 2 s swing) from the one the DRAWN moment stands in: the picture runs delayMs behind, so just past a swing it still shows the one before
+           (three monsters killed on the very swing counted as standing for that one frame) */
+        for (let k = Math.min(e.swingIndex() - 1, Math.floor((at - cs.timeline.delayMs()) / 2000)); k <= e.swingIndex(); k++) { const w = e.worldAt(k); if (w) for (const u of LM.WS.decodeStored(JSON.parse(w)).units) if (u.alive) alive.add(u.id); }
         if (!alive.size) return;
         if (r.back === null) { r.back = at; r.killed = [...r.before].filter((u) => !alive.has(u)).length; }
         if (at < r.back + 1000) return;
@@ -1968,7 +1970,7 @@ async function nodeRules(M) {
 
   { // LV-62 NO GHOST PACK: the Glade's four, two Levels under it, on the scale at step 50, which falls back on its first pull: the packs stood up at 50 are re-formed smaller
     /* watched throughout, viewed again after another hero, and a tab back from the background: a restart never places them again */
-    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 100000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 80000] }]]) {
+    for (const [tag, opt] of [['watched', {}], ['viewed again', { viewer: 'u0', unview: [LIVE_H.T0 + 40000, LIVE_H.T0 + 89000], clears: true }], ['tab back', { pause: [LIVE_H.T0 + 62000, LIVE_H.T0 + 88500] }]]) {
     /* (the Sewer's own four until its Level went to 5: it now holds step 50. A pull shrinks only under step 34, and the Thicket's four at 8 falls there too but
        leaves the restart mutant uncaught) */
     /* (Balanced, as on the defaults before 1621: on the new ones this four's packs fall before the step moves and no old monster is left to draw) */
@@ -1977,19 +1979,24 @@ async function nodeRules(M) {
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
     });
     const steps = new Set(), since = new Map();
-    let frames = 0, longest = 0, who = null, most = 0;
+    /* a restart can only place them again when it comes back in the very save the pack was re-formed in (86 s into this hunt, saved at 90) */
+    const back = (opt.unview || opt.pause || [])[1];
+    let frames = 0, longest = 0, who = null, most = 0, was = new Set(), reformed = [];
     await playLive(M, LM, book, mis, 150000, ({ s, f, cs, T0, srv }) => {
       const w = srv.inst.world ? LM.WS.decodeStored(JSON.parse(srv.inst.world)) : null;
       if (s < T0 || !w) return;
       frames++; steps.add(w.danger);
       /* the server's world at its last commit: a monster drawn standing that is older than its newest unit and not in it has left the world */
       const held = new Set(w.units.map((u) => u.id)), top = Math.max(...held);
+      if ([...was].filter((u) => !held.has(u)).length >= 5) reformed.push(s);
+      was = held;
       const ghosts = f.units.filter((d) => !d.under && !/^outfit_/.test(d.id) && d.unit < top && !held.has(d.unit)).map((d) => d.unit);
       most = Math.max(most, ghosts.length);
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
     }, { hunt: 'mosslight_glade', fps: 10, ...opt });
     ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    ok('LV-62', !back || reformed.some((at) => at > back && at - back <= 17000), `${tag}, CONTROL: the pack was re-formed at ${reformed.map((at) => at - LIVE_H.T0)} ms, not in the first save after the look came back (${back - LIVE_H.T0})`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
     console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);
     }
@@ -2367,10 +2374,7 @@ async function pageRules() {
       return json({ ok: true });
     });
     await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load' });
-    await page.waitForSelector('form[data-auth="sign-in"]');
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
+    await H.signIn(page);
     await page.waitForSelector('[data-app="play"][data-slot="0"]');
     await page.click('[data-app="play"][data-slot="0"]');
     await page.waitForSelector('.hs-launchers');

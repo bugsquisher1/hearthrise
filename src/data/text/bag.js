@@ -134,7 +134,7 @@ export const BAG_TEXT = Object.freeze({
   store_grow_top: 'Bag at max size',
   store_gold_reading: 'Loading gold…',
   store_grow_short: 'Need {gold} more to expand',
-  store_expand_at: 'Expand (+{n}) for {gold}',
+  store_expand_at: 'Expand bag (+{n}) for {gold}',
   store_expand_tip: 'Room for {n} more stacks',
   store_expanding: 'Expanding bag…',
   store_expanded: 'Bag now holds {n} stacks',
@@ -237,7 +237,7 @@ export const BAG_TEXT = Object.freeze({
   carried: 'Carried over onto {name}',
   /* THE NEW INVENTORY (?ui=iron, inventory/iron.js): its section heads, the worn set's sums (inventory/iron-sums.js) and its foot */
   iv_equipment: 'Equipment',
-  iv_combat: 'Combat',
+  iv_combat: 'Gear Bonuses',
   iv_hero: 'Hero',
   iv_attack: 'Attack',
   iv_strength: 'Strength',

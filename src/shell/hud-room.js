@@ -75,13 +75,14 @@ export const BAR_FOLD = '.hb-plaque.is-open .hb-pl-fold';
    window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
 const PLATES = Object.freeze(['online', 'chat-peek']);
 /* the new HUD's loot feed with its six lines, its tabs and Show Loot (widgets/iron-feed.js, iron-hud.css) */
-const FEED_FULL_PX = 216;
+const FEED_FULL_PX = 216, FEED_LOW_PX = 144;
 const FEED_MIN_PX = 150;
-/** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Pure. */
-export const fullFeed = (q) => { const height = Math.max(q.height, FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
+/** The feed's box as tall as it gets, its foot where it is: what is placed over three lines still stands clear once six have come (hunting review H64). Three are all
+    a short, narrow screen shows: `doc` says so (shell-hud.js markSlim). */
+export const fullFeed = (q, doc) => { const height = Math.max(q.height, doc && doc.querySelector('[data-hud-slim="low"]') ? FEED_LOW_PX : FEED_FULL_PX); return { ...q, top: q.top + q.height - height, height }; };
 /** The feed `e` as Chat's floor, its box `q`: whole while a tip has it short. Judged short, Chat came home into the tip's place, so the feed grew back, so Chat
     left, and the page stopped between the two: a tip over the list, or its foot under the screen (hunting review 2026-12-23 H148). */
-export const feedFloor = (e, q) => (e.closest('.is-short') ? fullFeed(q) : q);
+export const feedFloor = (e, q) => (e.closest('.is-short') ? fullFeed(q, e.ownerDocument) : q);
 /** ?ui=iron: the dock at the screen's bottom right and the line over it (the World's zoom, iron-hud.css), their boxes by `rel`: a floor for what stands
     in their column. None with the switch off. */
 export const dockBars = (doc, rel) => (uiIron(doc) ? Array.from(doc.querySelectorAll('.hi-dock, #panel-world .world-zoom:not([hidden])')).filter((e) => e.getClientRects().length).map(rel) : []);
@@ -197,7 +198,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const out = dockBars(doc, rel);
     const feed = screenHud.querySelector('[data-hs-widget="chat-peek"] > .hi-feed:not(.is-town, [hidden])');
     if (!feed || !feed.offsetHeight) return out;
-    const q = fullFeed(rel(feed)), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height: q.height });
+    const q = fullFeed(rel(feed), doc), at = placeWidget(hud.layoutOf('chat-peek'), { width: worldHud.clientWidth, height: worldHud.clientHeight }, { width: q.width, height: q.height });
     return out.concat({ ...q, left: at.left });
   }
 
@@ -477,7 +478,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const kept = plate.querySelector('.hi-feed:not(.is-town)') && to !== null && to !== Math.round(q.left);
       const left = onBar || kept ? null : to;
       plate.classList.toggle('is-under-dock', left === null);
-      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(plate.querySelector('.hi-feed:not(.is-town)') ? fullFeed(q) : q, { left })); }
+      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(plate.querySelector('.hi-feed:not(.is-town)') ? fullFeed(q, plate.ownerDocument) : q, { left })); }
     }
     const lines = alerts ? Array.from(alerts.querySelectorAll('.hw-alerts:not(.is-empty) .hw-alert')) : [];
     const tip = ironTip();   // it makes way for an alert, never the other way (dockTip, below)
@@ -488,6 +489,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const rows = lines.map((l) => pad + l.offsetTop - lines[0].offsetTop + l.offsetHeight);
       for (const e of [...worldHud.querySelectorAll('.hs-pointer'), ...screenHud.querySelectorAll('.hs-pointer')]) if (e.offsetWidth && e !== tip && !e.closest('.is-coach-waiting')) way.push(rel(e));   // a coach card, folded too
       for (const e of worldHud.querySelectorAll('.hi-medal, .hi-medal .hi-name')) if (e.offsetWidth) way.push(rel(e));   // the medallion stands over its bar, the hero's name over it (hunting review H142)
+      way.push(...dockBars(worldHud.ownerDocument, rel));   // under 1280 px the menu is a row over the bar: a notice lay under it (town review T166)
       at = alertSpot({ rows, widths: [ALERT_WIDE, ALERT_NARROW], home: q.left, ceil, floor, way, hero: [heroAt, heroDrawn].map(spotOf).filter(Boolean), boxWidth: width, gap });
       narrow = at ? at.width === ALERT_NARROW : alerts.style.getPropertyValue('--hs-alert-w') !== '';   // hidden, it keeps its width: a place judged at one height is never taken at another
       if (at && at.rows < lines.length) cut = at.rows;

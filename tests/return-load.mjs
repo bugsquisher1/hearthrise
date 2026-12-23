@@ -49,8 +49,9 @@ import { createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { leaseBrowser } from './_chrome.mjs';
-import { ROOT } from './_client-harness.mjs';
+import { ROOT, SIGN_IN_FORM } from './_client-harness.mjs';
 import { readBuild, stampFile } from '../tools/lib/version-stamp.mjs';
+import { testStatus } from '../tools/site-status.mjs';
 import { judgePlanted, harnessFail } from './_mutant-verdict.mjs';
 
 const REAL = readBuild(ROOT).version;
@@ -64,7 +65,7 @@ const MAX_AGE = 1;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 const TEXT = new Set(['.html', '.js', '.css', '.json', '.svg']);
-const FORM = 'form[data-auth="sign-in"]';
+const FORM = SIGN_IN_FORM;
 const DEPLOY_1 = Date.parse('2026-11-01T12:00:00Z');
 const DEPLOY_2 = Date.parse('2026-11-02T12:00:00Z');
 const sleep = (ms) => new Promise((k) => setTimeout(k, ms));
@@ -78,6 +79,7 @@ async function site(overrides) {
   async function raw(rel) {
     if (s.extra[rel] !== undefined) return Buffer.from(s.extra[rel]);
     if (overrides && overrides[rel] !== undefined) return Buffer.from(overrides[rel]);
+    if (rel === 'status.json') return Buffer.from(testStatus());   // never the live switch (tools/site-status.mjs)
     if (!cached.has(rel)) cached.set(rel, await readFile(join(ROOT, rel)));
     return cached.get(rel);
   }
@@ -164,7 +166,7 @@ async function workerAt(page, version) {
 /* The brake's wipe ('wiped': the once-only flag and the form), or the other answer already given ('kept': our worker of `version` active,
    the page registered in place of wiping, kill-switch register()), so a mutant that keeps the brake off is not a 30 s wait (RL-7, RL-8). */
 const wipedAt = (page, version) => until(page, async (v) => {
-  if (sessionStorage.getItem('hr-sw-purged') === '1' && document.querySelector('form[data-auth="sign-in"]')) return 'wiped';
+  if (sessionStorage.getItem('hr-sw-purged') === '1' && document.querySelector('form[data-auth="sign-in"], [data-id-screen="sign-in"] form')) return 'wiped';
   const r = await navigator.serviceWorker.getRegistration();
   return r && r.active && r.active.state === 'activated' && r.active.scriptURL.endsWith('sw.js?v=' + v) ? 'kept' : null;
 }, version);
@@ -241,6 +243,7 @@ const RULES = {
     await page.waitForLoadState('networkidle').catch(() => {});
     const asked = [];
     await page.addInitScript(() => {
+      performance.setResourceTimingBufferSize(2000);   // the browser keeps 250 by default, and pictures that came first pushed the scripts RL-3 counts out of the record
       window.__bar = 0;
       new MutationObserver(() => { const f = document.querySelector('.boot-shell-fill'); if (f) window.__bar = Math.max(window.__bar, parseInt(f.style.width, 10) || 0); })
         .observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] });
@@ -259,7 +262,7 @@ const RULES = {
     if (last.filter((r) => r.path === '/play.html' && r.dest === 'document').length !== 1) return 'the page\'s HTML did not come from the server exactly once: ' + last.filter((r) => r.path === '/play.html').length;
     if (last.filter((r) => r.path === BRAKE).length !== 1) return 'the brake was not asked of the server: it must never hang on the worker';
     const viaWorker = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.workerStart > 0 && /\.js\?v=/.test(e.name)).length);
-    if (viaWorker < 200) return 'only ' + viaWorker + ' scripts came through the worker';
+    if (viaWorker < 500) return 'only ' + viaWorker + ' scripts came through the worker';
     const bar = await page.evaluate(() => window.__bar);
     if (!(bar > 0)) return 'the loading bar did not move with the worker answering: ' + bar;
     return !errors.length || 'console errors on a return: ' + errors[0];
@@ -358,7 +361,7 @@ const RULES = {
     const docs = () => s.log.filter((r) => r.path === '/play.html' && r.dest === 'document').length;
     const was = docs();
     await page.goBack({ waitUntil: 'commit' });
-    const at = await until(page, (v) => { const t = document.querySelector('script[src*="?v="], link[href*="?v="]'); return t && (t.src || t.href).endsWith('?v=' + v) && document.querySelector('form[data-auth="sign-in"]') ? performance.getEntriesByType('navigation')[0].type : null; }, NEXT, 20000);
+    const at = await until(page, (v) => { const t = document.querySelector('script[src*="?v="], link[href*="?v="]'); return t && (t.src || t.href).endsWith('?v=' + v) && document.querySelector('form[data-auth="sign-in"], [data-id-screen="sign-in"] form') ? performance.getEntriesByType('navigation')[0].type : null; }, NEXT, 20000);
     if (!at) return 'the stored page stayed on ' + REAL + ' (asked the site for the page ' + (docs() - was) + ' times)';
     if (at !== 'reload' || docs() - was !== 1) return 'this rule measures nothing: the page came back by ' + at + ', asked for ' + (docs() - was) + ' times, not from the browser\'s store';
     if (!(await workerAt(page, NEXT))) return 'the new worker did not take over';
@@ -373,7 +376,7 @@ const RULES = {
     await expiry();
     const from = s.log.length;
     await page.goto(s.base + '/play.html?reset-sw=1', { waitUntil: 'commit' });
-    const clean = await until(page, () => !/reset-sw/.test(location.search) && !!document.querySelector('form[data-auth="sign-in"]'));
+    const clean = await until(page, () => !/reset-sw/.test(location.search) && !!document.querySelector('form[data-auth="sign-in"], [data-id-screen="sign-in"] form'));
     if (!clean) return 'the reset did not land on a clean page: ' + page.url();
     await sleep(600);
     let st = await stateOf(page);
@@ -467,7 +470,7 @@ const RULES = {
     s.failing.set(file, 1);
     await expiry();
     await page.goto(s.base + '/play.html', { waitUntil: 'commit' });
-    const up = await until(page, () => !!document.querySelector('form[data-auth="sign-in"]'));
+    const up = await until(page, () => !!document.querySelector('form[data-auth="sign-in"], [data-id-screen="sign-in"] form'));
     if (!up) return 'one 503 under the worker stopped the page';
     const healed = await until(page, async (u) => { for (const k of await caches.keys()) { const r = await caches.open(k).then((c) => c.match('/' + u)); if (r && r.status === 200 && (await r.text()).includes('mountNewVersion')) return true; } return false; }, key, 10000);
     return !!healed || 'the good copy of a file that failed once was not kept';
@@ -483,11 +486,11 @@ const RULES = {
     await page.goto(s.base + '/play.html', { waitUntil: 'commit' });
     const press = await until(page, () => !!document.querySelector('.boot-shell-again'), null, 40000);
     if (!press) return 'a file that always fails never reached the Reload press: ' + JSON.stringify(await page.evaluate(() => ({ line: (document.querySelector('.boot-shell-line') || {}).textContent,
-      form: !!document.querySelector('form[data-auth="sign-in"]'), docs: performance.getEntriesByType('navigation').length })).catch((e) => String(e))) + ', asked '
+      form: !!document.querySelector('form[data-auth="sign-in"], [data-id-screen="sign-in"] form'), docs: performance.getEntriesByType('navigation').length })).catch((e) => String(e))) + ', asked '
       + JSON.stringify(s.log.filter((r) => r.path === file).map((r) => [r.status, r.dest, r.q]));
     s.failing.delete(file);
     await page.click('.boot-shell-again');
-    const clean = await until(page, () => !/reset-sw/.test(location.search) && !!document.querySelector('form[data-auth="sign-in"]'));
+    const clean = await until(page, () => !/reset-sw/.test(location.search) && !!document.querySelector('form[data-auth="sign-in"], [data-id-screen="sign-in"] form'));
     if (!clean) return 'the press did not bring the page back';
     await sleep(500);
     const st = await stateOf(page);

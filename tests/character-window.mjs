@@ -12,6 +12,7 @@
 //
 // TWO SHARDS (lane/ci-inpage-shard, 2026-11-28). --mutate was 47 mutants at 47-62 s each (one 117 s), 40.5 min in one command,
 // and in-page-25 ran 50.8 of its 55 min on run 46138211972. Each shard has a job of its own: about 25 min, x2 = 51.
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-25 | Character window (play.html)
 // ci-run: node tests/character-window.mjs
 // ci-step: in-page-55 | Character window, mutants shard 1 of 2 (play.html)
@@ -252,7 +253,7 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
+        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', 'Defense Rating': '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
           Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'House and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');
@@ -266,7 +267,7 @@ async function checks(overrides, shots) {
         if (!combatSkills.includes('Melee') || combatSkills.includes('Attack') || combatSkills.includes('Mining')) fails.push('CW-6 the Character window\'s skills are ' + combatSkills.join(','));
         /* CW-6b (Tyler 10-19: "Oak Wand (staff)"): a wand reads (wand), a staff (staff), a spellbook (spellbook). Gear is
            worn by the hero's LEVEL since 2026-10-24, so the Magic line names its runes (a supply keeps its skill) and the
-           weapons are read off the Level unlocks the coach names ("What next": src/data/hunt-tutorial.js), each role's own. */
+           weapons are read off the Level unlocks (src/data/skill-unlocks.js). */
         /* CW-6c the old Inner Flame skill claims no recovery (1155-retire-old-flame-regen.sql: the regen reads no skill), even with the
            sheet's Regeneration above the base (lane/cloud-company-flame; it read "Recovery +1.9%" from this sheet) */
         const flameNext = await page.evaluate(() => { const li = Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill')).find((x) => /^\s*Inner Flame/.test(x.textContent)); return li ? li.querySelector('.hw-skill-next').textContent : ''; });
@@ -275,11 +276,10 @@ async function checks(overrides, shots) {
         const magic = await page.evaluate(() => { const li = Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill')).find((x) => /^\s*Magic/.test(x.textContent)); return li ? li.querySelector('.hw-skill-next').getAttribute('title') || '' : ''; });
         if (!/\(rune for staves\)/.test(magic) || /\((wand|staff|spellbook)\)/.test(magic)) fails.push('CW-6 the Magic line does not name its runes alone: ' + JSON.stringify(magic));
         const kinds = await page.evaluate(async () => {
-          const t = await import('/src/data/hunt-tutorial.js');
           const u = await import('/src/data/skill-unlocks.js');
           /* a Level under the Oak Wand's wear (12-targets 8.3: iron is worn from 10, the old 15) */
-          const under = (await import('/src/data/items.js')).ITEMS.oak_wand.reqLv - 1;
-          return ['mage', 'healer'].map((r) => u.nextUnlock('level', under, (id) => t.wornByRole(id, r))).join(' | ');
+          const { ITEMS } = await import('/src/data/items.js'), under = ITEMS.oak_wand.reqLv - 1;
+          return u.nextUnlocks('level', under, (id) => !!ITEMS[id].discipline).all.map((x) => x.name + ' (' + x.use + ')').join(', ');
         });
         if (!/Oak Wand \(wand\)/.test(kinds) || !/Oak Staff \(staff\)/.test(kinds) || !/Spellbook \(spellbook\)/.test(kinds)) fails.push('CW-6 the magic unlock words are wrong: ' + JSON.stringify(kinds));
         if (sheetAsks(s).length !== 1) fails.push('CW-3 one opening asked the engine ' + sheetAsks(s).length + ' time(s), not once');
@@ -411,7 +411,7 @@ async function checks(overrides, shots) {
         await push(page, s);
         await page.waitForTimeout(1000);
         const L = await lines(page);
-        for (const k of ['Damage', 'Hit Chance', 'Critical Chance', 'Defense', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
+        for (const k of ['Damage', 'Hit Chance', 'Critical Chance', 'Defense Rating', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
         if (L['Max Health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
         /* Max mana is a vital like max health (Tyler 10-19): the server's hunt vitals carry it when the sheet is stale. */
         if (L['Max Mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));

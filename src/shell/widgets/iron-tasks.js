@@ -22,7 +22,7 @@ import { huntName } from '../../session/party-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { blessingsOf, nameOf } from '../../session/item-sections.js';
 import { rows, text, cls, attr, prop, style, markup, element } from '../../render/paint.js';
-import { gold, listWords } from '../../render/format.js';
+import { gold, listWords, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { lateImport } from '../../utils/late-import.js';
@@ -106,6 +106,9 @@ export function suggestionOf(s, free, me = null) {
   }
   if (s.id === 'sell' || s.id === 'spare') return Object.assign(row, { title: t(s.id === 'sell' ? 'tasks.sell' : 'tasks.spare'), words: [gold(s.gold), s.day].filter(Boolean).join(', ') });
   if (s.id === 'deposit') return Object.assign(row, { title: t('tasks.deposit'), words: t('tasks.deposit_n', { count: s.count }) });
+  /* a nearly full bag (../bag-relief.js): what each press frees or adds, and what it costs, before it is pressed */
+  if (s.id === 'materials') return Object.assign(row, { title: t('tasks.materials'), words: t('tasks.deposit_n', { count: s.count }), tip: s.words });
+  if (s.id === 'room') return Object.assign(row, { title: t('tasks.room'), words: s.count > 1 ? t('tasks.room_crew', { count: s.count, n: whole(s.adds), price: gold(s.cost) }) : t('tasks.room_n', { n: whole(s.adds), price: gold(s.cost) }), tip: s.words, verb: t('tasks.room_go') });
   if (s.id === 'bless') return Object.assign(row, { title: t('tasks.bless'), words: s.cost > 0 || !free ? gold(s.cost) : t('tasks.bless_free', { level: free }), verb: t('tasks.bless_go') });
   if (s.id === 'ground') return Object.assign(row, { title: t('tasks.hunt'), words: s.name, verb: t('tasks.hunt_go') });
   if (s.id === 'tower') return Object.assign(row, { words: t('tasks.tower'), tip: s.words });

@@ -7,7 +7,7 @@
 // what the hero has slain, the server's own `character_sheet.bestiary` (no per-creature count exists, so none is drawn).
 // DISPLAY ONLY: catalogue rows, no intent, no residue.
 // ════════════════════════════════════════════════════════════════════════
-import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
+import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
 import { OPEN_GROUNDS } from '../../data/hunt-grounds.js';
 import { huntName } from '../../session/party-sections.js';
 import { characterSheetOf } from '../../session/character-sections.js';
@@ -27,7 +27,7 @@ export function bestiaryIndex() {
   const out = [];
   for (const g of Object.values(OPEN_GROUNDS)) {
     const ids = new Set(residentsOf(g.hunt).map((r) => r.id).concat(bigPullOf(g.hunt).map((r) => r.id)));
-    const monsters = [...ids].filter(isMet).map((id) => { const m = MONSTERS[id] || {}; return { id, name: m.name || id, level: monsterLevelOf(m), boss: m.boss === true }; })
+    const monsters = [...ids].filter(isMet).map((id) => { const m = MONSTERS[id] || {}; return { id, name: m.name || id, level: shownLevelOf(m), boss: m.boss === true }; })
       .sort((a, b) => a.level - b.level || (a.name < b.name ? -1 : 1));
     if (monsters.length) out.push({ hunt: g.hunt, name: huntName(g.hunt), band: shownBand(g.hunt), monsters });
   }

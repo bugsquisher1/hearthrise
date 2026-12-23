@@ -143,7 +143,7 @@
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-held.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-deep.json"
    ],
-   "hand": "the designer 2026-12-22 (the second step, 8 to 14): the band as measured but refKillsHead, which stays 125 (120 measured); coinPm 41100 -> 31500, since the monsters' coin rows rise with the floor (gen-ground-stats): the hour's gold 1.10x to 1.11x of before, under Wickstead's at 12 to 14",
+   "hand": "the designer 2026-12-22 (the second step, 8 to 14): the band as measured but refKillsHead, which stays 125 (120 measured); coinPm 41100 -> 31500, since the monsters' coin rows rise with the floor (gen-ground-stats): the hour's gold 1.10x to 1.11x of before, under Wickstead's at 12 to 14. entrySteps 16 (2026-12-23): at 8 and 9 the Sewer paid a four 6 to 17% more Level XP and 15 to 30% more gold at the hold (4 seeds x 2 h, with and without a Mage), after the party order fix; now the Thicket's hold reads 1.32 and 1.28 of the hours table to the Sewer's 1.19 and 1.25. From 10 up nothing moves",
    "coinByDepth": "coin-by-depth 2026-12-23: coinPm 31500 -> 30500, by hand, at the new Levels. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
   },
   "mosslight_glade": {
@@ -353,7 +353,7 @@
    "topStep": 135,
    "refHeld": 55,
    "coinPm": 5900,
-   "print": "5456b1bb0b07d69e",
+   "print": "6e03b31c1d2e4dea",
    "verdict": "OPEN",
    "levels": {
     "entry": 5,
@@ -370,7 +370,8 @@
    ],
    "hand": "the designer 2026-12-22 (owner: the Sewer first, for the Rat King): Levels 5 to 9, refLevel 12 -> 7. refStep 51 keeps the four's Level XP and gold an hour near where they were at 7 to 9; no entrySteps of its own since 2026-12-23: at 10 the eight pace careers took 2.30x as long on Level 6 as on Level 5, without them 2.17x (level-curve C6 allows 2.2x), and reach Level 10 at 2.04 h against 2.02 h; the Rat King's fight 98 to 102 s, was 95 to 100. The top stays the mixed four's 135 (the depth four tops out at 90), so no four is capped under its own hold. fadeSteps 55 -> 10 (2026-12-23): 55 was cut for a band that topped at 19; from a top of 9 a twelve-hour night started at Level 7 paid 0.61 of v0.3.38's Level XP and 0.44 of its gold, at 10 0.92 and 0.91, and the Thicket still pays 1.08 of the Sewer's night (tests/ground-advice.mjs GA-NIGHT)",
    "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 7540 -> 5900, by hand, at the new Levels, on the engine whose ranged heroes keep out of the ring (12-targets section 42: the four now holds the Sewer's top step). A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 7540 -> 5900, by hand, at the new Levels, on the engine whose ranged heroes keep out of the ring (12-targets section 42: the four now holds the Sewer's top step). A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured.",
+   "batsKeepTarget": "2026-12-23 (owner, \"just the bats\"): Culvert Bats keep the hero they are on (e969b01e18). Measured there: the Sewer's Level XP -5% to +2%, no deaths, so the band stands and only its print moves"
   },
   "wyvern_roost": {
    "refStep": 80,

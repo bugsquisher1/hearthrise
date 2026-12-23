@@ -11,6 +11,7 @@
 //                                             v0.3.39's release run (51335892552), which edited this file
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-45 | Chat and social (play.html)
 // ci-run: node tests/chat-social.mjs
 // ci-step: in-page-67 | Chat and social, mutants shard 1 of 3 (play.html)

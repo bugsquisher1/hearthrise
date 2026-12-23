@@ -31,6 +31,7 @@
 //  100/110/125/150/175 % Chromium every pixel frame is whole device px an art px, every item icon a whole
 //  scale inside its pocket, and a changed scale is written again. --mutate plants nine defects.
 // ════════════════════════════════════════════════════════════════════════
+// site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';

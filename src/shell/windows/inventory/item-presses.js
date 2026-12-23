@@ -17,7 +17,7 @@ import { gold, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { piecesOf } from '../../../session/piece-sections.js';
-import { imbueSectionOf } from '../../../session/item-sections.js';
+import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { breakParts } from '../../../core/break-down.js';
 import { itemName } from '../../widgets/bits.js';
@@ -67,6 +67,7 @@ export function actsHtml(st, ctx, sub, o) {
     const h = huntHold({ hero: { cs: st.cs }, slot: sub.slot }, null, null);
     btn(first, t('controls.unequip'), 'it-unequip', h ? off(t('controls.unequip'), h.why || town) : '');
     btn(first, t('details.change'), 'it-slot', '', { 'data-slot': sub.slot });
+    if (imbuesFor(st.cs, sub.slot)) btn(first, t('bag.imbue_plain'), 'it-slot', st.away ? off(t('bag.imbue_plain'), town) : '', { 'data-slot': sub.slot });
   } else if (rows.length) {
     /* a Rare is the account's, so any hero may put it on; a stack is in one hero's bag, so it is given first */
     if (other && sub.piece) equipPress(other, 'it-equip', true);
@@ -97,6 +98,9 @@ export function actsHtml(st, ctx, sub, o) {
   return (first.length ? '<div class="it-first">' + first.join('') + '</div>' : '') + (n ? '<div class="it-rest is-' + cols + '">' + rest.join('') + '</div>' : '')
     + (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 }
+
+/* does the account hold an imbuement for equip slot `slot` (bag or Storage, where hr_imbue_apply takes it from)? Its list is the slot's own, as Change Equipment's is */
+const imbuesFor = (cs, slot) => !!imbueSectionOf(cs) && (bagOf(cs) || []).concat(bankOf(cs) || []).some((x) => { const id = imbueOfItem(x.id); return !!id && imbueSlotOf(id) === slot; });
 
 /* a stack that is no gear: its one use (state.js primaryOf), an imbuement's slot */
 function useOf(st, sub, lit, town) {

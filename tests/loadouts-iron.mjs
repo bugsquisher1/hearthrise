@@ -44,7 +44,7 @@ import * as L from './_loadout-scenes.mjs';
 
 const DIR = 'src/shell/windows/hunt-prep/';
 const W = '[data-hs-win="hunt-prep"] ';
-const SIZES = [[1366, 768], [1911, 936], [1920, 1080]];
+const SIZES = [[1366, 768], [1911, 936], [1920, 1080]], LAPTOP = [1366, 641];   // LAPTOP: 768 less the browser's own bars
 const WRITES = ['hr_hunt_preset_save', 'hr_hunt_preset_apply', 'hr_hunt_preset_rename', 'hr_hunt_preset_delete', 'hr_action_set_options', 'hr_hunt_restock'];
 const wrote = (s) => s.calls.filter((c) => WRITES.includes(c.name)).map((c) => c.name.replace(/^hr_(hunt_preset_|action_|hunt_)/, '') + ':' + (c.body.p_preset ?? c.body.p_item) + (c.body.p_name ? ':' + c.body.p_name : ''));
 const act = (page, a, more = '') => page.click(W + '[data-hs-act="' + a + '"]' + more);
@@ -58,7 +58,7 @@ const LOOK = (sel) => {
   const win = document.querySelector(sel.trim()), root = win && win.querySelector('.ld'), body = win && win.querySelector('.hs-win-body');
   if (!root) return null;
   const f = win.getBoundingClientRect(), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
-  const b = body.getBoundingClientRect(), parts = [...root.querySelectorAll('button, input, select, .ld-cell, .ik-sock, h3, h4, p')].filter(vis);
+  const b = body.getBoundingClientRect(), parts = [...root.querySelectorAll('button, input, select, .ld-cell, .ik-sock, h3, h4, p')].filter((e) => vis(e) && !e.closest('.ld-sup'));   // Hunt Supplies is a list of its own, with its bar
   const inside = (e) => { const r = e.getBoundingClientRect(); return r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1; };
   /* a heading and the links beside it share one line; a picked target is read whole */
   const heads = [...root.querySelectorAll('h4, .ld-edits > button')].filter(vis).map((e) => { const g = document.createRange(); g.selectNodeContents(e); return [e.innerText, g.getBoundingClientRect()]; });
@@ -88,7 +88,7 @@ async function close(r, fails, rule) {
 }
 
 async function looks(open, shot, fails) {
-  for (const [size, lang] of SIZES.map((s) => [s, null]).concat([[SIZES[0], 'pt-BR'], [SIZES[0], 'pl-PL']])) {
+  for (const [size, lang] of SIZES.map((s) => [s, null]).concat([SIZES[0], LAPTOP].flatMap((s) => [[s, 'pt-BR'], [s, 'pl-PL']]), [[LAPTOP, null]])) {
     for (const hunt of [false, true]) {
       const at = size.join('x') + (hunt ? ' in a hunt' : ' in town') + (lang ? ' ' + lang : ''), r = await window1(open, hunt ? L.kitsInHunt({ twin: true }) : L.kits({ healer: true }), size, { lang });
       if (!r.ok) { fails.push('LD-1 ' + at + ': Loadouts did not open'); await r.ctx.close(); continue; }
@@ -171,7 +171,9 @@ async function unsaved(open, fails) {
   const lit = (v) => page.evaluate(([w, x]) => { const b = document.querySelector(w + '[data-hs-act="d-stance"][data-val="' + x + '"]'); return !!b && b.getAttribute('aria-pressed') === 'true'; }, [W, v]);
   const isOpen = () => page.evaluate((w) => !!document.querySelector(w.trim() + ':not(.is-leaving)'), W);
   /* the one in use, changed, then a new loadout: Discard drops the change, so it is not there when the form is let go */
-  await dirty(); await act(page, 'new'); await act(page, 'ld-discard'); await act(page, 'ld-noform'); await page.waitForTimeout(150);
+  await dirty(); await act(page, 'new');
+  if (!await asks()) { fails.push('LD-4 New Loadout took the page of the loadout in use with changes not saved'); return close(r, fails, 'LD-4'); }
+  await act(page, 'ld-discard'); await act(page, 'ld-noform'); await page.waitForTimeout(150);
   if (/Unsaved/.test(await says(page) || '') || await lit('balanced')) fails.push('LD-4 Discard kept the change of the loadout in use');
   await stand(page, 2); await page.waitForTimeout(500);
   s.calls.length = 0;
@@ -346,12 +348,12 @@ async function configure(open, shot, fails) {
   };
   /* one size: an empty slot, a food picked, a spell with three tests; Save stays in it */
   const size = () => page.evaluate((w) => { const e = document.querySelector(w.trim()), b = e.getBoundingClientRect(), v = e.querySelector('.is-page .cfa-foot [data-x="save"]'), g = v && v.getBoundingClientRect(); return [Math.round(b.width) + 'x' + Math.round(b.height), !g || (g.top > b.top && g.bottom < b.bottom)]; }, W);
-  const sizes = [await size()], P = W.trim() + ' > .is-page ';
+  const sizes = [await size()], P = W.trim() + ' > .is-page ', press = (sel, n = 0) => page.$$eval(P + sel, (all, k) => all[k].click(), n);   // by script: a page that has grown under its own head is a red size below, never a press that can't land
   await page.click(W + '.ld-cell.is-plus[data-grp="supplies"]'); await wait(page, (p) => !!document.querySelector(p + '[data-x="pick"]'), P); await page.waitForTimeout(250); sizes.push(await size());
-  await page.click(P + '[data-x="pick"] >> nth=1'); await page.waitForTimeout(250); sizes.push(await size());
-  await page.click(P + '[data-x="tab"][data-tab="spells"]'); await page.click(P + '[data-x="pick"] >> nth=2'); await page.click(P + '[data-x="add"]'); await page.click(P + '[data-x="add"]'); await page.waitForTimeout(250); sizes.push(await size());
+  await press('[data-x="pick"]', 1); await page.waitForTimeout(250); sizes.push(await size());
+  await press('[data-x="tab"][data-tab="spells"]'); await press('[data-x="pick"]', 2); await press('[data-x="add"]'); await press('[data-x="add"]'); await page.waitForTimeout(250); sizes.push(await size());
   if (new Set(sizes.map(([z]) => z)).size !== 1 || sizes.some(([, ok]) => !ok)) fails.push('LD-10 the window changes size as a slot is filled: ' + JSON.stringify(sizes));
-  await page.click(P + '[data-x="cancel"]'); await page.waitForTimeout(250);
+  await press('[data-x="cancel"]'); await page.waitForTimeout(250);
   const tabs = [await tab('supplies'), await tab(await page.evaluate((w) => document.querySelector(w + '.ld-cell.is-plus:not([data-grp="supplies"])').getAttribute('data-grp'), W)), await tab('supplies')].join();
   if (tabs !== 'food,spells,food') fails.push('LD-10 an empty tile under Supplies, then one under an ability group, then Supplies again, open on ' + tabs);
   await close(r, fails, 'LD-10');
@@ -548,6 +550,20 @@ async function tips(open, fails) {
 }
 
 const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;
+/* what a trim took from the body counts in what the window needs: under a target's frame it "fit" at 328 px and stayed there, Save under the scroll */
+async function trimmed(open, fails) {
+  const r = await window1(open, L.kitsInHunt({ twin: true }), LAPTOP);
+  if (!r.ok) { fails.push('LD-17 CONTROL: Loadouts did not open'); await r.ctx.close(); return; }
+  const got = await r.page.evaluate(async () => {
+    const { needed } = await import(performance.getEntriesByType('resource').map((e) => e.name).find((u) => /window-fit\.js/.test(u)));
+    const w = document.querySelector('[data-hs-win="hunt-prep"]'), b = w.querySelector('.hs-win-body'), whole = w.offsetHeight;
+    w.style.maxHeight = '350px'; b.style.maxHeight = '258px'; b.setAttribute('data-hs-trim', '');
+    return [whole, needed(w)];
+  });
+  if (got[1] < got[0] - 4) fails.push('LD-17 a trimmed window ' + got[0] + ' px tall says it needs ' + got[1]);
+  await close(r, fails, 'LD-17');
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
     if (runs('LD-1')) await looks(open, shot, fails);
@@ -566,9 +582,13 @@ async function checks(overrides, shots, opts) {
     if (runs('LD-14')) await away(open, shot, fails);
     if (runs('LD-15')) await keeps(open, shot, fails);
     if (runs('LD-16')) await locked(open, shot, fails);
+    if (runs('LD-17')) await trimmed(open, fails);
   });
 }
 const MUTANTS = [
+  ['LD-17 a trimmed window fits under the target and stays', 'src/shell/window-fit.js', "(b && b.style.maxHeight ? b.scrollHeight - b.clientHeight : 0)", '0'],
+  ['LD-1 a small laptop\'s hunt leaves Save under the scroll', DIR + 'loadouts.js', '[56, 45, 45, 45]', '[56, 45, 45]'],
+  ['LD-1 the edits lie over Support in Portuguese', 'src/styles/iron-loadouts.css', ':not(:lang(en)) .ld:is(', ':lang(xx) .ld:is('],
   ['LD-1 the rules take the room of the foot', 'src/styles/iron-loadouts.css', 'gap: 3px; height: 35px; }', 'gap: 3px; height: 95px; }'],
   ['LD-1 the edits lie over the healer\'s second heading', DIR + 'loadouts.js', "=== 'group_support_attack'", "=== 'never'"],
   ['LD-2 Overwrite does not ask', DIR + 'setups.js', "if (!sc.armingEquipped) { sc.armingEquipped = true; repaint(); return true; }", ''],

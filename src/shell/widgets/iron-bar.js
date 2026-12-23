@@ -49,7 +49,7 @@ import { staminaRowHtml } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
-import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
+import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
@@ -87,7 +87,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
     + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');
   const supplies = groupHtml('supplies', wellHtml(['food', 'drink']), 'supplies', t('ironhud.supplies'));
-  const equipped = groupHtml('equipped', wellHtml(CHARMS ? ['ammo', 'charm'] : ['ammo']), 'equipped', t('ironhud.equipped'));
+  const equipped = groupHtml('equipped', wellHtml(CHARMS ? ['ammo', 'charm'] : ['ammo']), 'equipped');   // its heading names the slot by the hero's weapon (patchLastSlot)
   const rows = (side) => groupHtml(side, '<div class="hi-rows"></div>', 'abilities is-' + side);
   return '<section class="hb-bar hi-bar ik-win ik" role="group" aria-label="' + t('widgets.action_bar') + '">' + IK.fire()
     + '<span class="hi-trail" aria-hidden="true"><i class="is-cold"></i><i class="is-hot"></i><i class="is-wave"></i></span>'
@@ -211,9 +211,10 @@ export function patchIronBar(el, ctx, b) {
     prop(s, 'disabled', !set);
     if (supplies[k]) patchSupply(s, ctx, supplies[k], k === 'ammo' ? 0 : left, unmetSupply(n, k).length > 0);
   }
+  patchLastSlot(el, bar, role);
   if (layerOpen(el, 'supplies')) {
     const win = el.querySelector('.hi-supwin.is-open');
-    if (!set) closeLayer(el, 'supplies');
+    if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
     else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
@@ -221,6 +222,14 @@ export function patchIronBar(el, ctx, b) {
   /* the rail's presses stand once the hero's settings section has come (hidden before it, never an off press with no reason: tests/say-why.mjs SW-2) */
   for (const p of el.querySelectorAll('.hi-rail > .hi-pop')) prop(p, 'hidden', !set);
   patchIronTip(el);
+}
+
+/* The bar's last group: "Ammo" or "Whetstone" over its slot, and no slot at all for a hero whose weapon spends neither (owner 2026-12-23). The
+   sheet holds its room, so the slots never move under the pointer when the bar turns to another hero. */
+function patchLastSlot(el, bar, role) {
+  const of = lastSlotOf(role);
+  text(el.querySelector('.hi-gp.is-equipped > .hi-gh'), of ? t('ironhud.head_' + of) : '');
+  cls(bar, 'has-no-last', !of && !CHARMS);
 }
 
 /* The food and drink plans of the open Supplies window: its unsaved copy of the bar (iron-draft.js), with the same counts. */
@@ -286,7 +295,7 @@ function tipFor(el, action, hit) {
   if (action === 'slot') return hit.classList.contains('is-empty') ? () => tipOfEmpty(el, hit) : () => tipOfSlot(el, i);
   if (action === 'hi-supply') {
     const k = hit.getAttribute('data-kind');
-    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
+    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
   }
   if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);

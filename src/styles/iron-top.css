@@ -91,6 +91,10 @@
 :root[data-ui="iron"] .char-strip.is-icons .world-title { box-sizing: border-box; flex: none; width: 42px; padding: 0 0 0 3px; gap: 12px; overflow: hidden; white-space: nowrap; }
 :root[data-ui="iron"] .char-strip.is-icons .world-scene, :root[data-ui="iron"] .app.is-game:has(> .char-strip.is-icons) .hs-launchers > .it-go { box-sizing: border-box; width: 44px; padding: 0 0 0 8px; gap: 12px; overflow: hidden; white-space: nowrap; }
 
+/* ...and where that is still short: no crest, and the time without its hourglass */
+:root[data-ui="iron"] .app.is-game > .char-strip.is-bare { grid-template-columns: minmax(min(var(--it-w, 0px), 100% - var(--it-r, 290px) - 108px), 1fr) auto minmax(var(--it-r, 290px), 1fr); }
+:root[data-ui="iron"] .char-strip.is-bare :is(.world-title, .it-stam > i) { display: none; }
+
 /* ── Tasks, Heroes and the gold ── */
 :root[data-ui="iron"] .hs-widget.is-launchers:has(.it-go) { top: 8px; right: 14px; left: auto; }
 :root[data-ui="iron"] .hs-launchers:has(> .it-go) > .hk-tasks-go { width: 50px; min-height: 44px; margin: -4px 0; }
@@ -105,9 +109,10 @@
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > :is(.hk-tasks-go, .it-go, .hs-purse) { min-height: 34px; margin: 0; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go { padding: 0 8px; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go > span { display: none; }
-:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 398px; }
+/* ...and under 1280 px, where there is no room beside it and the purse lay over the hunting ground's name, in the corner over it (../shell/shell-hud.js markSlim) */
+:root[data-ui="iron"]:not([data-hud-slim]) .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 398px; }
 @media (max-height: 899px) {
-  :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 298px; }
+  :root[data-ui="iron"]:not([data-hud-slim]) .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 298px; }
 }
 /* the wait of a Leave Hunt stands in the press's own plate (hunt-topbar.js), a little wider than its words: it takes the room from the sides */
 :root[data-ui="iron"] .ht-tools > .is-leave[data-leaving]:not([hidden]) { padding: 0 6px; }

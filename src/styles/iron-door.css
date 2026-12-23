@@ -94,6 +94,17 @@
 :root[data-ui="iron"] .id-presses { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(3 * var(--m-ap)); margin-top: calc(8 * var(--m-ap)); }
 :root[data-ui="iron"] .id-presses > button { height: calc(19 * var(--m-ap)); }
 
+/* a short page (stage.js): the same form, closer together, so the tagline keeps its place over it */
+:root[data-ui="iron"] .is-low .id-win { padding-block: calc(11 * var(--m-ap)) calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-field { margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low :is(.id-well, .id-main) { height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-body .id-wide:not(.id-main) { height: calc(15 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-body > .id-agree { margin-top: calc(3 * var(--m-ap)); line-height: 18px; }
+:root[data-ui="iron"] .is-low :is(.id-agree, .id-legal) .is-link { min-height: 0; }
+:root[data-ui="iron"] .is-low .id-or { margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .is-low .id-foot { margin-top: calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-langs { margin: calc(2.5 * var(--m-ap)) 0; height: calc(14 * var(--m-ap)); }
+
 /* today's own notices (closed, banned) standing in this frame */
 :root[data-ui="iron"] .id-dressed :is(.auth, .auth-card) { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .id-dressed :is(.auth-brand, .auth-title) { display: none; }

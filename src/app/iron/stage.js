@@ -15,7 +15,7 @@ import { createScene, NAME_Y } from './scene.js';
 import { standAt } from './parts.js';
 import '../../data/text/late/entry.js';
 
-const TIGHT_W = 1500, LOW_H = 860, SOUND_H = 52;
+const TIGHT_W = 1500, LOW_H = 860, SOUND_H = 52, EDGE = 5, LOW_TAG = 18, SAID = 30;   // SAID: a refusal's line in a form
 /* the forged name's sheet: three heats beside each other, and the art px of it that hangs on the banner's pole */
 const NAME = Object.freeze({ w: 309, h: 54, mid: 181 });
 
@@ -31,15 +31,24 @@ export function createStage(win, version) {
   const scene = createScene(win, version);
   el.insertBefore(scene.canvas, mark);
   scene.ready.then(() => el.classList.add('is-lit'), () => { /* the windows stand on the dark */ });
-  let now = null, frame = null, shut = null, z = 1, winL = 0;
+  let now = null, frame = null, shut = null, z = 1, winL = 0, seatY = 0, gap = 0, laid = 0;
   /** @type {Record<string, any>} */
   const self = { el, scene, hits, hud, zoom: () => z, winLeft: () => winL, frame: () => frame };
 
   scene.onLight = (n) => { if (now && now.door) mark.style.setProperty('--heat', String(n === 6 ? 2 : n % 3)); };
   self.size = () => ({ w: el.clientWidth || win.innerWidth, h: el.clientHeight || win.innerHeight });
-  /* the sound's press drops its words when the window reaches down to it, a refusal's line in the form included */
-  const seat = () => { if (frame) el.classList.toggle('is-snug', frame.offsetTop + frame.offsetHeight > self.size().h - SOUND_H); };
-  const grows = win.ResizeObserver ? new win.ResizeObserver(seat) : null;
+  /* THE WINDOW'S PLACE on the page's height, asked again when a refusal's line makes it taller: it moves up only where the page ends. A tagline with no
+     room left over it goes whole, never half behind the window. The sound's press drops its words when the window reaches down to it */
+  const seat = () => {
+    if (!frame) return;
+    const H = self.size().h, tall = frame.offsetHeight, over = now.door ? tag.offsetHeight + gap : 0, top = Math.max(18, Math.min(seatY, H - tall - EDGE));
+    frame.style.top = top + 'px';
+    tag.style.top = top - over + 'px';
+    tag.style.visibility = top - over < EDGE ? 'hidden' : '';
+    el.classList.toggle('is-snug', top + tall > H - SOUND_H);
+  };
+  /* a form that grew after it was laid out (the servers' line, a refusal) and pushed the tagline out is laid out again, once at that height */
+  const grows = win.ResizeObserver ? new win.ResizeObserver(() => { seat(); if (now.door && tag.style.visibility && frame.offsetHeight !== laid) self.layout(); }) : null;
 
   self.layout = () => {
     if (!now || !el.isConnected) return;
@@ -48,8 +57,7 @@ export function createStage(win, version) {
     frame.style.height = now.height ? Math.min(now.height(H), H - 32) + 'px' : '';
     winL = W - Math.round(tight ? W * 0.03 : W * 0.065) - now.width;
     frame.style.left = winL + 'px';
-    frame.style.top = Math.max(18, Math.round((H - frame.offsetHeight) / 2 + 8)) + 'px';
-    seat();
+    el.classList.remove('is-low');
     if (now.door) {
       z = Math.max(1, Math.floor(Math.min(W / 640, H / 360)));
       scene.look({ W, H, z, fx: 800, fy: 590, px: winL / 2, py: Math.max(H * 0.645, 239 * z) });
@@ -58,16 +66,22 @@ export function createStage(win, version) {
       mark.style.top = Math.round(ty) + 'px';
       mark.style.setProperty('--z', String(z));
       /* the tagline is whole over the window, never either side of the banner (owner, 2026-12-22) */
-      const mid = winL + now.width / 2, big = tight ? 22 : Math.round(z * 9.4), room = 2 * Math.min(mid - hx - NAME.w * z * 0.4, W - mid) - 24;
+      const mid = winL + now.width / 2, full = tight ? 22 : Math.round(z * 9.4), room = 2 * Math.min(mid - hx - NAME.w * z * 0.4, W - mid) - 24;
       const size = (px) => { tag.style.fontSize = px + 'px'; /** @type {HTMLElement} */ (tag.lastChild).style.fontSize = Math.max(12, Math.round(px * 0.74)) + 'px'; };
-      size(big);
-      if (tag.offsetWidth > room) size(Math.floor(big * room / tag.offsetWidth));
+      const fit = (px) => { size(px); if (tag.offsetWidth > room) size(Math.floor(px * room / tag.offsetWidth)); };
+      fit(full);
       tag.style.left = mid + 'px';
-      tag.style.top = Math.max(8, frame.offsetTop - (tight ? 24 : 38) - tag.offsetHeight) + 'px';
+      gap = tight ? 24 : 38;
+      /* a short page: the form stands closer together, then the tagline a size down, before it is let go */
+      const short = (more) => frame.offsetHeight + tag.offsetHeight + gap + 2 * EDGE + more > H;
+      if (short(SAID)) { el.classList.add('is-low'); gap = 22; if (short(0)) fit(LOW_TAG); }
     } else {
       z = Math.max(1, Math.floor(Math.min(winL / 214, H / 190)));
       scene.look({ W, H, z, fx: 800, fy: H < LOW_H ? 741 : 750, px: winL / 2, py: H });
     }
+    seatY = Math.max(Math.round((H - frame.offsetHeight) / 2 + 8), now.door ? tag.offsetHeight + gap + EDGE : 0);
+    laid = frame.offsetHeight;
+    seat();
     if (now.place) now.place(self);
   };
 

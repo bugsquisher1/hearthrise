@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (claude/project-thread-djrvqr, 2026-12-22, the decision audit): hr_hunt_role_defaults() restated: the tank's fighting style defaults to Defensive and everyone else's to Offensive. Read only for an option the hero never set; no player row moves. EDGE: hr-accrue with this file. Its base carries claude/project-thread-dhrdg0. SHIPS WITH the engine and its 24% tougher monsters, never before them (S-201)."
+  "note": "STAGED, NOT APPLIED (claude/project-thread-djrvqr, 2026-12-22, the decision audit): hr_hunt_role_defaults() restated: the tank's fighting style defaults to Defensive and everyone else's to Offensive. Read only for an option the hero never set; no player row moves. EDGE: hr-accrue right after this file. EDGE-ORDER: before. Its base carries claude/project-thread-dhrdg0. SHIPS WITH the v0.3.38 engine, never before it (S-201; the 24% monster Health was dropped by the owner 2026-12-22)."
 }

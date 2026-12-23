@@ -184,7 +184,9 @@ async function pureChecks(overrides) {
   const fails = [];
   const file = 'src/render/device-px.js';
   const text = overrides && overrides[file] ? overrides[file] : await readFile(join(ROOT, file), 'utf8');
-  const { mountDevicePx } = await import('data:text/javascript;base64,' + Buffer.from(text).toString('base64'));
+  /* read from its text, so a planted defect is what runs; what it imports is read from the tree */
+  const whole = text.replace(/(from\s+')(\.[^']+)'/g, (m, f, to) => f + new URL(to, pathToFileURL(join(ROOT, file))).href + "'");
+  const { mountDevicePx } = await import('data:text/javascript;base64,' + Buffer.from(whole).toString('base64'));
   const props = new Map(), heard = {}, queries = [];
   const win = { devicePixelRatio: 1,
     document: { documentElement: { style: { getPropertyValue: (k) => props.get(k) || '', setProperty: (k, v) => props.set(k, v) } } },

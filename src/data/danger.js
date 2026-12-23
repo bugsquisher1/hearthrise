@@ -322,9 +322,9 @@ export const DANGER_GROUNDS = Object.freeze({
      every drop table, and what the shop paid for them went into the kill's coin: coinPm x (1 + their sale a kill / the coin a kill), to the nearest
      10, on the nine open grounds where that is 10 or more (the Cellar 1.0%, the Warrens 1.1%, Wickstead 0.9%, the Sewer 0.5%, the rest under it) */
   /* TWO STEPS IN A ROW (owner 2026-12-22): the Sewer 5 to 9, the Thicket 8 to 14, Wickstead 12 to 18, each step paying more Level XP than the one before it.
-     The Sewer's entrySteps 10 lift its own Levels only; tests/danger-band-pins.json says what each hand-set number was measured at */
+     The Sewer has no entrySteps (its 10 broke level-curve C6); tests/danger-band-pins.json says what each hand-set number was measured at */
   wickstead: ground({ refStep: 72, floorStep: 30, topStep: 190, refKillsHead: 140, refHeld: 120, coinPm: 16100, fadeSteps: 52, topLevel: 18, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 12, refLevel: 13, monsters: 'formula' }),
-  millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 9, entrySteps: 10, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
+  millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;

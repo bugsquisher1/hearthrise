@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 915,
-  "typed": 37793,
+  "typed": 37733,
   "files": 367,
   "lever": 344,
   "notLever": 571,
@@ -6502,7 +6502,7 @@
     },
     {
      "file": "src/data/monsters.js",
-     "line": 97,
+     "line": 95,
      "text": "export const MONSTER_RANGE = Object.freeze({ min: 2, max: 6 });",
      "binding": "MONSTER_RANGE"
     }
@@ -8346,7 +8346,7 @@
     {
      "file": "src/data/danger.js",
      "line": 327,
-     "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 9, entrySteps: 10, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
+     "text": "millrace_sewer: ground({ refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 7540, fadeSteps: 55, topLevel: 9, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 7, bossXpPm: 7100, restXpPm: 890, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -12675,13 +12675,14 @@
      }
     ],
     "mentions": [
+     "tests/early-pace.mjs",
      "tests/gear-cuts.mjs",
      "tests/gear-stats.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/market-window.mjs",
      "tests/personal-loot-play.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {

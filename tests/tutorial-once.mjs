@@ -14,7 +14,7 @@
 //         (QA pass 9 F8)
 //   TO-5  the hunt summary's Next press names an action, a verb first, for every card it can name (QA pass 9: "Next: Better gear found")
 //   TO-7  the food card comes when the food will run out within the hour at the hunt's rate, never at the first meal (QA pass 14)
-//   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit shows it (QA pass 16 B)
+//   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit names what is left (QA pass 16 B)
 //   TO-9  Hunt together on a recruit's tab names the first hero out hunting too (it joins at the next Start), passes a hero planned in (the
 //         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
 //   TO-PARTY the Cellar's second trip and the Sewer's party card are passed by while the party cannot or should not go there (friends F6)
@@ -32,6 +32,8 @@
 //   TO-19 a paced tip left alone gives way to the next one at its moment, and none opens twice
 //   TO-20 ?ui=iron: the first steps after recruiting, each the next press for the window that is open (src/shell/iron-steps.js; owner 2026-12-23)
 //   TO-18 every line of Next Steps is a press the player can make now, with the way to it on the card; nothing to press, no card (owner 2026-12-23)
+//   TO-21 Got it on What next is for good and for the account: the goal it named leads on no later visit and no other hero; a hall work (a look)
+//         comes after every other goal (two players, 2026-12-23)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -144,7 +146,9 @@ export async function rules(base) {
   /* TO-8 (QA pass 16 B, shot d1-11: Got it on What next pressed three times, the card came back open): the press hides the line for this
      visit, whatever goal it names as the Level moves; the next visit (home from a hunt) shows it again. Through the press itself (actCoach). */
   {
-    const atLevel = (env, lv) => Object.assign(env, { level: levelBlock(charXpForLevel(lv)), inventory: { cooked_shrimp: 5 } });
+    /* two goals to name, a hunt and a hall work: the one a Got it is pressed on is not named again (TO-21) */
+    const atLevel = (env, lv) => Object.assign(env, { level: levelBlock(charXpForLevel(lv)), inventory: { cooked_shrimp: 5 }, state: Object.assign({}, env.state, { gold: 9000000, gold_v: 1 }),
+      hall_works: { owned: 0, count: 6, open: true, available: true, next: { work: 0, price: 250000 } } });
     const cs = { slot: 3, record: { data: atLevel(fresh(), 30), residue: residueOf({}) }, read: (k) => cs.record.data[k],
       setResidue(k, v) { cs.record = { data: cs.record.data, residue: Object.assign({}, cs.record.residue, { [k]: v }) }; return true; } };
     cs.accountCoach = new AccountCoach(null);
@@ -160,6 +164,36 @@ export async function rules(base) {
       const next = L.heldCard(ctx(cs, 3000));
       if (!next || next.title !== 'Next Steps') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
     }
+  }
+  /* TO-21 (two players, 2026-12-23: "why does the game want me to spend my gold on a house cosmetic so badly?", "I've clicked Got It on there like 12 times
+     per character"): through the press itself, on two heroes of one account whose purse covers the next hall work */
+  {
+    const coach = new AccountCoach(null), says = (c) => (c ? [c.text].concat(c.also) : []), WORK = /next hall work/;
+    const rich = (slot) => {
+      const data = Object.assign(fresh(), { level: levelBlock(charXpForLevel(30)), inventory: { cooked_shrimp: 5 },
+        hall_works: { owned: 0, count: 6, open: true, available: true, next: { work: 0, price: 250000 } } });
+      data.state = Object.assign({}, data.state, { gold: 9000000, gold_v: 1 });
+      const cs = { slot, accountCoach: coach, record: { data, residue: residueOf({}) }, read: (k) => cs.record.data[k],
+        setResidue(k, v) { cs.record = { data: cs.record.data, residue: Object.assign({}, cs.record.residue, { [k]: v }) }; return true; } };
+      return cs;
+    };
+    const visit = (cs, n) => { cs.record = { data: Object.assign({}, cs.record.data, { hunt: { session_id: 'to18-' + n, hunt_id: 'mill_cellar', ended: true } }), residue: cs.record.residue }; };
+    const a = rich(3), b = rich(2), first = L.heldCard(ctx(a, 0));
+    if (!says(first).some((x) => WORK.test(x))) fails.push('TO-21 CONTROL: a purse that covers a hall work is told ' + JSON.stringify(says(first)));
+    else if (WORK.test(first.text) || !WORK.test(first.also[first.also.length - 1])) fails.push('TO-21 a hall work (a look) stands over a goal that moves the account on: ' + JSON.stringify(says(first)));
+    /* every goal is said once: a visit a press, no lead comes back, on this hero or the next, and the hall work goes with its own */
+    const led = [];
+    for (let n = 0; n < 20; n++) {
+      const cs = n % 2 ? b : a;
+      visit(cs, n);
+      const c = L.heldCard(ctx(cs, 10000 * (n + 1)));
+      if (!c) continue;
+      if (c.title !== 'Next Steps') { fails.push('TO-21 CONTROL: visit ' + n + ' shows ' + c.id + ', not What next'); break; }
+      if (led.includes(c.text)) { fails.push('TO-21 Got it was pressed on "' + c.text + '" and it leads again'); break; }
+      led.push(c.text);
+      L.actCoach(ctx(cs, 10000 * (n + 1)), {}, 'coach-got', { type: 'click', target: null });
+    }
+    if (!led.some((x) => WORK.test(x))) fails.push('TO-21 CONTROL: the hall work never led in ' + led.length + ' visits: ' + JSON.stringify(led));
   }
   /* TO-16: the shell's own follower on a stand-in window manager, its clock stepped by hand */
   {
@@ -725,6 +759,9 @@ const MUTANTS = [
   ['the food card reads no rate, only what is left (TO-7)', 'src/data/hunt-tutorial.js', 'r.some((x) => x.count >= p.n && ', 'r.some((x) => ', 'TO-7'],
   /* QA pass 16 B: Got it on What next never held, or held only until its goal moved */
   ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
+  ['Got it on What next is forgotten at the next visit (TO-21)', 'src/shell/launcher-coach.js', '    if (card.readKey) markCoachRead(cs, { id: card.readKey });\n', '', 'TO-21'],
+  ['a read goal is named again (TO-21)', 'src/data/hunt-tutorial.js', 'if (OWN_GOAL.has(id) || !facts.read?.has(key)) goals.push(', 'goals.push(', 'TO-21'],
+  ['the hall work leads (TO-21)', 'src/data/hunt-tutorial.js', '  const topUp = topUpLine(facts);\n', "  if (work) add('work', 'house', work);\n  const topUp = topUpLine(facts);\n", 'TO-21'],
   ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],
   /* QA pass 16 B: Hunt together left the first hero, out hunting, outside the recruits' party */
   ['the Talents pop-up opens over a hunt (TO-16)', 'src/shell/talent-ask.js', 'if (h && !h.ended) {', 'if (false) {', 'TO-16'],

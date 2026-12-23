@@ -56,11 +56,14 @@ export function asideOf(placed, worldWidth) {
     slots stay as they are, so a dragged or remembered place is unchanged. `anchored(id)`: a window that keeps its own side (the Inventory), and any
     beside it, stand where the dock puts them. A window the player placed (`solid(id)`: any but Chat) keeps the middle clear of itself: what opens beside it
     steps to the side with the room (town review 2026-12-23 T31: with the Inventory dragged left, Storage opened over it), and stays there while either is
-    dragged. `was`: where each last stood, for one sliding out, and for which windows. The entries, marked in place. Pure. */
+    dragged. One left in the middle, with room on neither side of it, steps aside itself while the two are open and is back in its place after (T85: at 1366
+    Storage hid its last column and its X); its kept place is unchanged, and a drag takes it from where it stands. `was`: where each last stood, for one sliding out, and for which windows. The entries, marked in place. Pure. */
 export function centreDocked(placed, worldWidth, anchored, was, /** @type {(id: string) => boolean} */ solid = () => true) {
   const row = placed.filter((d) => d.docked && !d.leaving), floats = placed.filter((f) => !f.docked && !f.modal && !f.leaving && f.y !== undefined && solid(f.id));
   const key = placed.filter((d) => !d.leaving && !d.modal).map((d) => d.id).sort().join() + '|' + worldWidth, same = was.key === key;
   was.key = key;
+  if (!same) was.step = null;
+  for (const f of floats) if (was.step && f.id === was.step.id && f.x === was.step.from) f.x = was.step.to;
   /* the px a span `l`..`r` moves to clear the placed windows: to the nearer side with room, else to the World's edge on the roomier one */
   const clear = (l, r) => {
     const met = floats.filter((f) => f.x < r + GAP && l < f.x + f.width + GAP);
@@ -76,6 +79,11 @@ export function centreDocked(placed, worldWidth, anchored, was, /** @type {(id: 
     if (floats.length && same && group.every((d) => was.has(d.id))) { for (const d of group) Object.assign(d, was.get(d.id)); return; }
     const mid = Math.round((worldWidth - (left - right)) / 2), by = mid - right - clear(worldWidth - mid - (left - right), worldWidth - mid);
     for (const d of group) { d.right = Math.max(EDGE, d.right + by); d.centred = true; }
+    /* what still lies under the group goes to its nearer side with room, if it is one the player keeps a place for */
+    const l = worldWidth - left - by, r = worldWidth - right - by, met = floats.filter((f) => f.x < r + GAP && l < f.x + f.width + GAP), f = met[0];
+    if (met.length !== 1 || !anchored(f.id)) return;
+    const to = [l - GAP - f.width, r + GAP].filter((x) => x >= EDGE && x + f.width <= worldWidth - EDGE).sort((a, b) => Math.abs(a - f.x) - Math.abs(b - f.x))[0];
+    if (to !== undefined) { was.step = { id: f.id, from: f.x, to }; f.x = to; }
   };
   for (const b of boards) middle([b]);
   /* over a centred report they keep the dock: the report steps aside for them (asideOf) */

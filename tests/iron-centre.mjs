@@ -14,7 +14,8 @@
 //   IC-4  a drag by the title never grows a window, and none lies under the menu (town review 2026-12-23: Character 524 to 720 px)
 //   IC-3  a press inside a window (a tab) never moves it
 //   IC-8  (pure) a window the player placed is stepped aside for (town review 2026-12-23 T31: Storage opened over the Inventory dragged left), on the side
-//         with the room, and nothing moves while either is dragged; Chat, small and see-through, moves nothing
+//         with the room, and nothing moves while either is dragged; Chat, small and see-through, moves nothing. One left in the middle with room on neither
+//         side steps aside itself while both are open (T85: Storage hid the Inventory's last column and its X)
 //   IC-9  a board dragged keeps its whole height over the bar and the dock, both waiting under it, and opens again as tall (T32)
 //   IC-5  (pure) the Hunt Report takes its turn with the docked windows (review 2026-12-23 H40): the Inventory opened from it stands alone and closing it
 //         brings the report back; both stay on a screen with room for both; a popup opened from the report stands over it, rises and closes with it
@@ -58,6 +59,10 @@ async function asideRules(base = ROOT) {
   if (got.join() !== '480,160,640,326') bad.push('IC-8 Storage opens beside a placed window at ' + got.join());
   const held = new Map(), start = beside(0, held);
   if (beside(400, held) !== start) bad.push('IC-8 Storage moves while the Inventory is dragged');
+  /* ...and one in the middle, with room on neither side, steps aside while both are open, is dragged from there, and is back in its place after */
+  const pair = (x, was, open = true, width = 472) => { const l = place([...(open ? [{ id: 'box', docked: true, right: 12, width: 696 }] : []), { id: 'bag', docked: false, x, y: 0, width }], 1348, (q) => q === 'bag', was), bag = l[l.length - 1]; return open ? bag.x + ' ' + (1348 - l[0].right - 696) : String(bag.x); };
+  const mid = new Map(), steps = [pair(245, mid), pair(245, mid), pair(90, mid), pair(245, mid, false), pair(245, new Map(), true, 660)];
+  if (steps.join() !== '160 640,160 640,90 640,245,245 640') bad.push('IC-8 the Inventory left in the middle stands, beside Storage, at ' + steps.join());
   return bad;
 }
 
@@ -273,6 +278,9 @@ const MUTANTS = [
   ['IC-2 a window goes under the top bar', 'src/shell/iron-sizes.js', 'export const topEdge = (iron) => (iron ? EDGE : 0);', 'export const topEdge = (iron) => (iron ? -60 : 0);'],
   ['IC-4 a dragged window grows', 'src/shell/window-fit.js', 'was === undefined ? over : was === null ? Infinity : was);', 'Infinity);'],
   ['IC-8 a placed window is opened over', 'src/shell/iron-sizes.js', 'if (!met.length) return 0;', 'return 0;'],
+  ['IC-8 a window left in the middle stays under the one opened', 'src/shell/iron-sizes.js', 'if (to !== undefined) {', 'if (false) {'],
+  ['IC-8 the stepped window never goes back', 'src/shell/iron-sizes.js', 'if (!same) was.step = null;', ''],
+  ['IC-8 a drag cannot take the stepped window along', 'src/shell/iron-sizes.js', '&& f.x === was.step.from)', ')'],
   ['IC-8 a drag pushes the other window about', 'src/shell/iron-sizes.js', 'if (floats.length && same &&', 'if (false &&'],
   ['IC-9 a dragged board shrinks above the dock', 'src/shell/window-fit.js', 'if (over) room = whole;', ''],
   ['IC-9 a moved board reopens short', 'src/shell/window-fit.js', '(was ? was.over : overBar(', '(was ? was.over : false && overBar('],

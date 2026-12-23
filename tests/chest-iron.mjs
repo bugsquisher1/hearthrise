@@ -225,7 +225,7 @@ async function checks(overrides, shots, opts) {
 const D = 'src/shell/windows/tower-iron/';
 const MUTANTS = [
   ['HC-1 a short screen keeps the scene and pushes the cost out of view', 'src/styles/iron-chest.css', '.ic-left > .ic-scene, ', ''],
-  ['HC-1 the contents come in the order the server\'s row happens to have', D + 'chest-model.js', '(b === CINDERS) - (a === CINDERS)', '0'],
+  ['HC-1 the contents come in the order the server\'s row happens to have', D + 'chest-model.js', 'Number(b === CINDERS) - Number(a === CINDERS)', '0'],
   ['HC-2 Open sends the saved default, not the boost on screen', D + 'chest.js', 'CHEST_ID, m.k.key, n, m.boost.n)', 'CHEST_ID, m.k.key, n)'],
   ['HC-2 Open opens one chest whatever the count', D + 'chest.js', "if (action === 'ic-open') { open(ctx, sc, m.n, repaint)", "if (action === 'ic-open') { open(ctx, sc, 1, repaint)"],
   ['HC-3 a boost the Cinders do not cover can be sent', D + 'chest-model.js', 'if (short > 0) return', 'if (false) return'],

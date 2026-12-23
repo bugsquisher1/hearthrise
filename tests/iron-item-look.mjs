@@ -246,6 +246,9 @@ async function checks(overrides, shots, opts) {
           await shot(page, 'item-hunt-equip-after');
           const r = await page.evaluate((b) => { const on = document.querySelector(b + '.iv-item.is-on'), line = [...document.querySelectorAll(b + '.hh-intent-msg')].find((x) => x.textContent && x.getBoundingClientRect().height); return { on: on ? on.innerText.slice(0, 60) : null, line: line ? line.textContent : null }; }, B);
           if (r.on || !/within a minute/.test(r.line || '')) fails.push('IL-12 after Equip in a hunt the window reads ' + JSON.stringify(r));
+          if (!r.on) await go(page, B + '.hw-pocket[data-item="apprentice_staff"]');
+          const next = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText : ''; }, B);
+          if (r.on || !/staff/i.test(next) || /within a minute/.test(next)) fails.push('IL-12 the next item opened reads ' + next.replace(/\n/g, ' · '));
         }
       }
       await ctx.close();
@@ -272,6 +275,7 @@ const MUTANTS = [
   ['IL-9 two presses share one line whatever they say', SHEET, 'flex: 1 1 0; min-width: max-content;', 'flex: 1 1 0; min-width: 0;'],
   ['IL-9 the first column gives its words up to a long name', SHEET, 'overflow-wrap: normal;', 'overflow-wrap: anywhere;'],
   ['IL-12 the next item takes the place of the piece put on', INV + 'item-acts.js', 'afterIt(st, sub, { slot: mine ? row.slot : null });', 'afterIt(st, sub);'],
+  ['IL-12 the next item opened carries the answer', INV + 'item-facts.js', "if (!subjectOf(st) && sc.msgAt === 'item') sc.msgAt = null;", ''],
   ['IL-6 a shield put on reads as gear to take off', 'src/shell/gear-gate.js', "id && r && r.error === 'hunt_take_off'", 'false'],
 ];
 

@@ -38,7 +38,7 @@ export function pct(ppm) {
 /** A multiplier in permille: 2750 -> "2.75". */
 export const mult = (pm) => dec(Math.round(pm / 10) / 100);
 /** What a chest always holds as [item, count] pairs, the Cinders first (the server's rows come in no order of their own). */
-export const contentsOf = (items) => Object.entries(items).sort(([a], [b]) => (b === CINDERS) - (a === CINDERS));
+export const contentsOf = (items) => Object.entries(items).sort(([a], [b]) => Number(b === CINDERS) - Number(a === CINDERS));
 /** A chance's metal (its art's, its plate's word): the last word of its key's id. */
 export const metalOf = (k) => METALS.find((m) => k.key.endsWith(m)) || METALS[0];
 /** "3 Bronze Keys", "1 Bronze Key". */
@@ -88,7 +88,7 @@ export function readOf(cs, sc) {
   /* what a boost is paid from, the server's own count: the bag and Storage */
   const cinders = c.cinders ? c.cinders.bag + c.cinders.storage : 0;
   const most = useAllCount(tw, k), n = Math.max(1, Math.min(sc.icN || 1, most)), sum = cindersOf(k, boost, n);
-  const m = { cs, tw, c, groups, group, k, fam, dry, boost, armor, cinders, most, n, sum, metal: metalOf(k), sure: sureBoost(k, dry), kind: armor ? 'armor' : 'weapon',
+  const m = { why: null, cs, tw, c, groups, group, k, fam, dry, boost, armor, cinders, most, n, sum, metal: metalOf(k), sure: sureBoost(k, dry), kind: armor ? 'armor' : 'weapon',
     /* the saved boost's chance is the server's own; every other is the same sum on its rows */
     ppm: k.chancePpm !== null ? k.chancePpm : chancePpm(k, dry, boost), warmPm: warmthPm(dry), stepPm: warmthPm(1) - warmthPm(0),
     left: fam ? Math.max(0, fam.maxWeek - fam.openedWeek) : null, resetsIn: c.weekEnds === null ? null : c.weekEnds - (cs.serverNow ? cs.serverNow() : Date.now()) };

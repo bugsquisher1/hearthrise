@@ -1408,6 +1408,11 @@
         "bytes": 4184459,
         "on": "2026-12-23",
         "why": "cut locked in (38387 bytes)"
+      },
+      {
+        "bytes": 4184019,
+        "on": "2026-12-23",
+        "why": "cut locked in (440 bytes)"
       }
     ]
   }

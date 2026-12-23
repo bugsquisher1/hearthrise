@@ -55,6 +55,7 @@ export function trainingView(cs, tr, sc) {
   /* the quote's rate is the item's while its item time runs, and says so */
   const xpH = q.item ? Math.round(q.xpH * 1000 / pm) : q.xpH;
   const held = g && g.on && on ? g.bankedMs + g.bag.reduce((n, h) => n + h.hours * h.qty * HOUR, 0) : 0, boostMs = !q.item ? 0 : run ? run.boostMs : held;
+  /** @type {Record<string, any>} */
   const base = { skill, xp, xpH, boostPm: pm, boostMs, purse, fee: !home, maxHours: tr.maxHours };
   let age = 0;
   if (run) {

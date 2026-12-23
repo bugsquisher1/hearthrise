@@ -31,9 +31,9 @@ export const keyName = (k) => k.name || itemName(k.item);
 const icon = (k) => PIXEL_DIR + k.item + '.png';
 const tip = (k) => ({ 'data-hs-act': 'bt-tip', 'data-k': k });
 /* a name or a floor lit inside a sentence: the row is filled with marks, escaped whole, then the marks become the light */
-const lit = (s) => '\u0001' + s + '\u0002';
+const lit = (s) => '\uE001' + s + '\uE002';
 /* a lit number takes the word before it along: "Floor 30" */
-const lights = (s) => esc(s.replace(/(\p{L}+) \u0001(?=\d)/gu, '\u0001$1 ')).replaceAll('\u0001', '<b class="bt-lit">').replaceAll('\u0002', '</b>');
+const lights = (s) => esc(s.replace(/(\p{L}+) \uE001(?=\d)/gu, '\uE001$1 ')).replaceAll('\uE001', '<b class="bt-lit">').replaceAll('\uE002', '</b>');
 
 export const pageHtml = (down) => '<div class="bt-cols">' + shaftHtml() + '<div class="bt-side"><div class="bt-plates"></div><div class="bt-next"></div>'
   + '<div class="bt-unlock" hidden>' + IK.sec('') + '<p class="bt-need"></p><div class="bt-limits"></div></div><div class="bt-tiers"></div><div class="bt-facts"></div></div></div>'

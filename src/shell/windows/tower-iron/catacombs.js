@@ -72,7 +72,7 @@ export function patchDescent(pane, ctx, cat, sc) {
   const heroes = [{ id: 'you', who: 'you', name, floor: at !== null ? at : w.best, sprite: heroSprite(cs), dye: heroDye(cs) }].concat(cat.party.map((s, i) => ({ id: 'party' + i, who: 'party', name: s.name,
     floor: at !== null ? at : s.best[w.wing] || 0, sprite: outfitSprite(s.outfit, roleOf(s.seat)), dye: (people.get(s.seat) || {}).dye || null })));
   const p = {
-    cs, w: ROOM, down: true, name, rank: w.best > 0 ? rankWords(cat.field.solo) : '', best: w.best, every: cat.rules.doorEvery, top: cat.rules.roomTop, next: nextOf(w.best, cat.rules.doorEvery), limitMin: cat.rules.doorLimitMs / 60000,
+    facts: null, cs, w: ROOM, down: true, name, rank: w.best > 0 ? rankWords(cat.field.solo) : '', best: w.best, every: cat.rules.doorEvery, top: cat.rules.roomTop, next: nextOf(w.best, cat.rules.doorEvery), limitMin: cat.rules.doorLimitMs / 60000,
     starts: w.checkpoints, picked, party: !!party, run: at, hunting: !!out && !out.ended, keeperAt: (d) => (rules ? towerRoom(d, rules).keeper : null), keyAt: (d) => keyForDoor(cat, w, d),
     tiers: cat.chest ? cat.chest.keys.filter((k) => k.ground === w.hunt).slice().sort((a, b) => a.from - b.from) : [], tiersShown: true, nextKey: nextKeyDoor(cat, w), gold: () => 0, pays: cat.pays,
     before: towerBeforeLines(cs, { hunt: w.hunt, run: cat.run }), block, leaveParty: leaderJobHolds(cs, peers, block),

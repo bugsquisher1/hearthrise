@@ -123,9 +123,9 @@ export function playChest(host, o) {
     + INKS.map((n) => '<i class="ic-ink" data-ink="' + n + '" data-metal="' + esc(o.metal) + '"></i>').join('');
   const canvas = host.querySelector('canvas'), zoom = zoomOf(host.clientHeight), w = Math.ceil(host.clientWidth / zoom), h = Math.ceil(host.clientHeight / zoom), floor = h - (h >= TALL ? 26 : 8);
   canvas.width = w; canvas.height = h; canvas.style.width = w * zoom + 'px'; canvas.style.height = h * zoom + 'px';
-  const x = canvas.getContext('2d'), ink = {};
+  const x = canvas.getContext('2d'), /** @type {Record<string, string>} */ ink = {};
   for (const n of INKS) ink[n] = view.getComputedStyle(host.querySelector('.ic-ink[data-ink="' + n + '"]')).color;
-  const box = TOWER_ART.FIREBOX, s = { key: o.key, canvas, x, w, h, floor, ink, metal: o.metal, boost: o.boost, find: !!o.find, from: null, now: 0, said: false, onNext: o.onNext, a: { always: [] },
+  const box = TOWER_ART.FIREBOX, s = { key: o.key, canvas, x, w, h, floor, ink, metal: o.metal, boost: o.boost, find: !!o.find, from: null, now: 0, said: false, onNext: o.onNext, a: /** @type {Record<string, any>} */ ({ always: [] }),
     edge: edgeOf(doc, w, h, floor - 89, box.h, ink.dark), outline: null };
   x.imageSmoothingEnabled = false;
   LIVE.set(host, s);

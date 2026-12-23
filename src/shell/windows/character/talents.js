@@ -23,7 +23,7 @@ import { ITEMS } from '../../../data/items.js';
 import { NODE_INDEX } from '../../../data/talents.js';
 import { TALENT_SAYS } from '../../../data/talent-says.js';
 import { TALENT_RESET } from '../../../data/talent-reset.js';
-import { ABILITIES, heals } from '../../../data/abilities.js';
+import { ABILITIES, heals, moveName as nameOfMove } from '../../../data/abilities.js';
 import { optionsOf, suggestedPick } from '../../../core/talents.js';
 import { skillsOf, picksOf, choose, fillRoute, levelsOf, recommendedDraft } from '../../../core/talent-picks.js';
 import { movesOnBar } from '../../spell-news.js';
@@ -44,7 +44,7 @@ const roleKeyOf = (cs) => { const eq = /** @type {{ weapon?: string }} */ (equip
 const PLAN = 'party';
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const roadsOf = (cs) => talentsOf(cs, roleKeyOf(cs), PLAN);
-const moveName = (m) => (ABILITIES[m] ? ABILITIES[m].n : m);
+const moveName = (m) => nameOfMove(m) || m;
 const pickOf = (id, pick) => optionsOf(NODE_INDEX[id]).find((o) => o.id === pick) || null;
 const pickName = (id, pick) => { const o = pickOf(id, pick); return o ? o.n : ''; };
 /* the guide's cards, by the way chosen: what each points at (a class of this tab) */
@@ -232,7 +232,7 @@ function moveWords(o) {
 /* a condition's label: "In a party", "After Turning Blow (4 s)" */
 function whenWords(w) {
   const m = /^cast:([a-z_]+):(\d+)$/.exec(w);
-  if (m) return t('talents.total_when_cast', { move: ABILITIES[m[1]] ? ABILITIES[m[1]].n : m[1], sec: whole(Number(m[2]) / 1000) });
+  if (m) return t('talents.total_when_cast', { move: moveName(m[1]), sec: whole(Number(m[2]) / 1000) });
   return t('talents.total_when_' + w);
 }
 const powerWords = (r) => [r.offense ? t('talents.total_damage') + ' ' + t('talents.total_pct', { value: signed(r.offense) }) : '',
@@ -247,7 +247,7 @@ function patchTotals(root, ctx, tl, roleKey) {
     if (tot.offense) lines.push({ key: 'off', name: t('talents.total_damage'), value: t('talents.total_pct', { value: signed(tot.offense) }) });
     if (tot.defense) lines.push({ key: 'def', name: t('talents.total_taken'), value: t('talents.total_pct', { value: signed(-tot.defense) }) });
     for (const w of tot.when) lines.push({ key: 'w:' + w.when, name: whenWords(w.when), value: powerWords(w) });
-    for (const o of tot.moves) lines.push({ key: 'm:' + o.move, name: ABILITIES[o.move] ? ABILITIES[o.move].n : o.move, value: moveWords(o) });
+    for (const o of tot.moves) lines.push({ key: 'm:' + o.move, name: moveName(o.move), value: moveWords(o) });
     for (const x of tot.extras) lines.push({ key: 'x:' + x.n, name: x.n, value: tipWords(x.node, x.pick, tot.level) });
     if (tot.idle > 0) lines.push({ key: 'idle', name: t('talents.total_idle'), value: whole(tot.idle) });
   }

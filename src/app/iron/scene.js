@@ -10,6 +10,7 @@
 // It draws only while it is in the page and the page is seen; what it keeps of the lit square goes when it leaves. Reduced motion slows it to
 // a few frames a second. Display only: it reads no game state and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
+import { tokenOf } from './dyes.js';
 import { heldImage } from '../../render/images.js';
 import { loadAtlasSet } from '../../world/atlas.js';
 import { SQUARE, FIRE, LAMPS, NIGHT, WARM, STRENGTHS, lightAt, lampField, litSquare, lampGlows } from './scene-light.js';
@@ -25,11 +26,11 @@ export const BOARD = Object.freeze({ x: 969, y: 663, w: 46, h: 49 });
 const SMOKE = Object.freeze({ w: 80, h: 122, n: 16, x: 760, y: 220 });
 const PUFFS = Object.freeze({ size: 50, w: [14, 18, 22, 26, 30, 34, 38, 42, 46, 50] });
 /* the scene's own paint: embers as they cool, the picked hero's gold, the pale edge under the pointer, the board's lit rim, a shadow */
-const PAINT = Object.freeze({ ember: ['#ffd994', '#f0a04a', '#a8441c'], picked: '#ffd98a', hover: '#d8cba6', board: '#ffd994', shade: 'rgba(6,6,14,.45)' });
+const paintOf = (doc) => ({ ember: ['--k-new', '--k-ember-3', '--k-ember-1'].map((n) => tokenOf(doc, n)), picked: tokenOf(doc, '--k-new'), hover: tokenOf(doc, '--k-map-bone'), board: tokenOf(doc, '--k-new'), shade: 'rgba(6,6,14,.45)' });
 const POOL = Object.freeze([[27, 10, 0.13], [22, 8, 0.17], [17, 6, 0.22]]);
 
 export function createScene(win, version) {
-  const doc = win.document;
+  const doc = win.document, PAINT = paintOf(doc);
   const canvas = doc.createElement('canvas');
   canvas.className = 'id-world';
   canvas.setAttribute('aria-hidden', 'true');
@@ -40,6 +41,7 @@ export function createScene(win, version) {
   let state = { lit: false, banner: false, board: false };
   let catching = 0, burst = 0, level = -1, frameId = 0, last = 0;
   const cast = new Set();
+  /** @type {Record<string, any>} */
   const self = { canvas, onLight: null, onReady: null };
 
   const url = (n) => ART + n + '.png?v=' + version;

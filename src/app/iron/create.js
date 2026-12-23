@@ -7,6 +7,7 @@
 // It opens on the Club, the recommended first weapon. Everything it lists is read from the rows the server grants from (src/data/start-kit.js).
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/early.js';
+import '../../data/text/late/entry.js';
 import { ABILITIES, DISCIPLINES } from '../../data/abilities.js';
 import { ABILITY_DIR, PIXEL_DIR } from '../../data/item-art.js';
 import { ITEMS } from '../../data/items.js';
@@ -24,7 +25,7 @@ import { outfitFor, refusalText } from '../hero-create.js';
 import { OUTFITS } from '../../data/hunt-outfits.js';
 import { focusOffTouch } from '../sign-in.js';
 import { colorOf } from './dyes.js';
-import { node, link, messageHtml } from './parts.js';
+import { node, link, messageHtml, standAt } from './parts.js';
 
 /* the five who stand at the fire, where, and the weapons each one is: the melee fighter holds either of two */
 const FIGHTERS = Object.freeze([
@@ -34,8 +35,8 @@ const SETS = Object.freeze(['tank', 'club', 'dual_axes', 'ranger', 'mage', 'heal
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
 const CASTS = Object.freeze({ tank: 'shield', club: 'club', dual_axes: 'dual_axe', ranger: 'ranged', mage: 'destruction', healer: 'restoration' });
-const WHY = Object.freeze({ tank: 'why_tank', club: 'why_club', dual_axes: 'why_dual_axes', ranger: 'why_ranger', mage: 'why_spells', healer: 'why_spells' });
-const DOES = (set) => t((['mage', 'ranger', 'healer'].includes(set) ? 'entry.does_' : 'early.does_') + set);
+const WHY = Object.freeze({ tank: 'tank', club: 'club', dual_axes: 'dual_axes', ranger: 'ranger', mage: 'spells', healer: 'spells' });
+const DOES = (set) => (['mage', 'ranger', 'healer'].includes(set) ? t('entry.does_' + set) : t('early.does_' + set));
 const fighterOf = (set) => FIGHTERS.findIndex((f) => f.sets.includes(set));
 const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that take a press
 
@@ -53,7 +54,7 @@ const itemIcon = (id) => PIXEL_DIR + id + '.png';
 const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
 const itemTip = (id, q) => IK.tip({ icon: itemIcon(id), name: itemName(id) }, q ? IK.row(t('entry.quantity'), whole(q)) : '', ITEMS[id] && ITEMS[id].reqLv ? IK.row(t('entry.required_level'), whole(ITEMS[id].reqLv)) : '');
 function abilityTip(a) {
-  return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('entry.a_' + a.id, { pct: a.bonusPct || Math.round((a.healHpPm || 0) / 10), sec: (a.durMs || 0) / 1000 })) + '</p>'
+  return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('entry.ability_' + a.id, { pct: a.bonusPct || Math.round((a.healHpPm || 0) / 10), sec: (a.durMs || 0) / 1000 })) + '</p>'
     + IK.row(t('entry.mana'), a.mana ? whole(a.mana) : t('early.rc_none')) + (a.rune ? IK.row(t('entry.rune'), itemName(a.rune)) : '') + IK.row(t('entry.cooldown'), a.cdMs / 1000 + 's'));
 }
 
@@ -63,9 +64,9 @@ export function createScreen(win, stage, o) {
   const body = node(doc, '<div class="id-body id-create">'
     + '<label class="id-field is-line"><span>' + esc(t('entry.name')) + '</span><span class="id-well"><input name="hero" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + esc(t('entry.name_hint')) + '"></span></label>'
     + messageHtml()
-    + '<section class="id-rule">' + IK.sec(t('entry.no_classes')) + ['rule_1', 'rule_2', 'rule_3'].map((k) => '<p>' + esc(t('entry.' + k)) + '</p>').join('') + '</section>'
+    + '<section class="id-rule">' + IK.sec(t('entry.no_classes')) + [t('entry.rule_1'), t('entry.rule_2'), t('entry.rule_3')].map((s) => '<p>' + esc(s) + '</p>').join('') + '</section>'
     + IK.sec(t('entry.choose_weapon')) + '<div class="id-weapons" role="radiogroup" aria-label="' + esc(t('entry.starting_weapon')) + '">'
-    + SETS.map((s) => '<button type="button" role="radio" data-id-set="' + s + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.w_' + s)) + '</span></button>').join('') + '</div>'
+    + SETS.map((s) => '<button type="button" class="id-weapon" role="radio" data-id-set="' + s + '"><i><img src="' + esc(itemIcon(STARTER_SETS[s][0])) + '" alt="" width="32" height="32"></i><span>' + esc(t('entry.weapon_' + s)) + '</span></button>').join('') + '</div>'
     + '<div class="id-way"></div>'
     + IK.sec(t('entry.colors')) + '<div class="id-colors"></div>'
     + (o.unnamed ? '' : '<div class="id-supplies">' + IK.sec(t('entry.supplies')) + link(t('entry.view_all'), { 'data-id-kit': '' }) + '</div><dl class="id-kit"><div><dt>' + esc(t('entry.food')) + '</dt><dd>' + whole(HERO_KIT.cooked_shrimp) + ' ' + esc(itemName('cooked_shrimp'))
@@ -89,7 +90,7 @@ export function createScreen(win, stage, o) {
     const f = FIGHTERS[fighterOf(set)], best = set === BEST, gear = firstGear(set), casts = firstAbilities(set);
     for (const b of body.querySelectorAll('[data-id-set]')) { const on = b.getAttribute('data-id-set') === set; b.setAttribute('aria-checked', String(on)); /** @type {HTMLElement} */ (b).tabIndex = on ? 0 : -1; }
     q('.id-way').innerHTML = '<h2 class="id-head">' + esc(t('early.way_' + set)) + ' <small>' + esc(t('early.rc_' + f.role)) + '</small>' + (best ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</h2>'
-      + '<p class="id-says">' + esc(DOES(set)) + '<br>' + esc(t('entry.' + WHY[set])) + '</p><div class="id-two"><div>' + IK.sec(t('entry.equipment'))
+      + '<p class="id-says">' + esc(DOES(set)) + '<br>' + esc(t('entry.why_' + WHY[set])) + '</p><div class="id-two"><div>' + IK.sec(t('entry.equipment'))
       + socks(gear.map((id) => IK.sock({ icon: itemIcon(id), alt: itemName(id), q: HERO_KIT[id] || null, tag: 'button', attrs: { 'data-id-item': id } }))) + '</div><div>' + IK.sec(t('entry.abilities'))
       + socks(casts.map((a) => IK.sock({ icon: ABILITY_DIR + a.id + '.png', alt: sourceName(a.id), tag: 'button', attrs: { 'data-id-ability': a.id } }))) + '</div></div>';
     tips(body);
@@ -104,7 +105,7 @@ export function createScreen(win, stage, o) {
     q('.id-colors').innerHTML = row.regions.length ? row.regions.map((g) => {
       const part = row.parts[g];
       let h = '<span>' + esc(part) + '</span><div role="radiogroup" aria-label="' + esc(t('entry.color_of', { part })) + '">';
-      for (let i = 0; i < DYE_COUNT; i++) h += '<button type="button" role="radio" data-id-region="' + g + '" data-id-dye="' + i + '" style="--d: var(--dye-' + i + ')" aria-label="' + esc(t('entry.color_n', { part, n: i + 1 })) + '" aria-checked="' + (colors[g] === i) + '" tabindex="' + (colors[g] === i ? 0 : -1) + '"></button>';
+      for (let i = 0; i < DYE_COUNT; i++) h += '<button type="button" class="id-dye" role="radio" data-id-region="' + g + '" data-id-dye="' + i + '" style="--d: var(--dye-' + i + ')" aria-label="' + esc(t('entry.color_n', { part, n: i + 1 })) + '" aria-checked="' + (colors[g] === i) + '" tabindex="' + (colors[g] === i ? 0 : -1) + '"></button>';
       return h + '</div>';
     }).join('') : '<p class="id-says">' + esc(row.plain || '') + '</p>';
   }
@@ -121,7 +122,7 @@ export function createScreen(win, stage, o) {
       if (here) p.hov = false;
       if (!spot) return;
       const z = stage.zoom(), [x, y] = scene.at(f.at[0] - REACH.w / 2, f.at[1] - 54), [px, py] = scene.at(p.x, p.y + 9);
-      spot.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + REACH.w * z + 'px;height:' + REACH.h * z + 'px;--px:' + (px - x) + 'px;--py:' + (py - y) + 'px';
+      standAt(spot, { left: x, top: y, width: REACH.w * z, height: REACH.h * z, px: px - x, py: py - y });
       spot.firstElementChild.setAttribute('aria-pressed', String(here));
     });
     const tag = /** @type {HTMLElement} */ (stage.hits.querySelector('.id-nametag'));
@@ -216,7 +217,7 @@ export function createScreen(win, stage, o) {
     place() {
       const first = !stage.hits.firstChild;   // a redraw of the same screen lets them walk to their mark
       if (first) {
-        stage.hits.innerHTML = FIGHTERS.map((f, i) => '<div class="id-spot"><button type="button" data-i="' + i + '" aria-label="' + esc((f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0])) + ', ' + t('early.rc_' + f.role)) + '"></button><p class="id-plaque">' + esc(f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0]))
+        stage.hits.innerHTML = FIGHTERS.map((f, i) => '<div class="id-spot"><button type="button" class="id-mark" data-i="' + i + '" aria-label="' + esc((f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0])) + ', ' + t('early.rc_' + f.role)) + '"></button><p class="id-plaque">' + esc(f.role === 'melee' ? t('entry.way_melee') : t('early.way_' + f.sets[0]))
           + '<small>' + esc(t('early.rc_' + f.role)) + '</small>' + (f.sets.includes(BEST) ? '<span class="id-best">' + esc(t('entry.recommended')) + '</span>' : '') + '</p></div>').join('') + '<p class="id-nametag is-on" hidden></p>';
         for (const b of stage.hits.querySelectorAll('button')) {
           const i = Number(b.getAttribute('data-i')), over = (v) => () => { figs[i].hov = v && fighterOf(set) !== i; };

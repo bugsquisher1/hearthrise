@@ -15,6 +15,7 @@ import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
 import { openLegal } from '../legal-reader.js';
 import { focusOffTouch } from '../sign-in.js';
+import '../../data/text/late/entry.js';
 import { node, link, messageHtml } from './parts.js';
 
 const EYE_KEY = 'hr-signed-in-here';
@@ -30,7 +31,7 @@ export function wordsFor(message) {
   if (!message) return '';
   if (message === AUTH_COPY.passwordFailed || message === AUTH_COPY.linkExpired) return t('entry.expired_lead');
   const key = SAID.find((k) => AUTH_COPY[k] === message);
-  return key ? t('entry.m_' + key, { count: PASSWORD_MIN_LENGTH }) : message;
+  return key ? t('entry.msg_' + key.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()), { count: PASSWORD_MIN_LENGTH }) : message;
 }
 
 /* one field in its well; a password has an eye */
@@ -51,7 +52,7 @@ const back = () => '<p class="id-mid">' + link(t('entry.back_to_sign_in'), { 'da
 const legal = (which, words) => link(words, { 'data-id-legal': which });
 /* the servers, the language and the pages to read, under every form a stranger sees */
 const footHtml = () => '<footer class="id-foot"><p class="id-servers" data-id-servers hidden><i></i><span></span></p>'
-  + '<div class="id-langs" role="group" aria-label="' + esc(t('entry.language')) + '">' + LANGUAGES.map((l) => '<button type="button" lang="' + l.value + '" data-lang="' + l.value + '" aria-pressed="' + (l.value === pageLang()) + '">' + esc(l.label) + '</button>').join('') + '</div>'
+  + '<div class="id-langs" role="group" aria-label="' + esc(t('entry.language')) + '">' + LANGUAGES.map((l) => '<button type="button" class="id-lang" lang="' + l.value + '" data-lang="' + l.value + '" aria-pressed="' + (l.value === pageLang()) + '">' + esc(l.label) + '</button>').join('') + '</div>'
   + '<p class="id-legal">' + legal('privacy', t('entry.privacy')) + legal('terms', t('entry.terms')) + legal('credits', t('entry.credits')) + '<span>v' + esc(BUILD.version) + '</span></p></footer>';
 
 /* what each screen is: its window's name, the form's fields and press, what stands before and after it */
@@ -78,9 +79,9 @@ function mailScreen(S, mode) {
 
 /* the press waits out the auth server's own pause between two emails to one address, counted on it */
 function cool(win, press, seconds) {
-  const until = win.Date.now() + seconds * 1000;
+  const until = Date.now() + seconds * 1000;
   const tick = () => {
-    const left = Math.ceil((until - win.Date.now()) / 1000);
+    const left = Math.ceil((until - Date.now()) / 1000);
     press.disabled = left > 0;
     press.textContent = left > 0 ? t('entry.resend_in', { count: left }) : t('entry.resend');
     if (left > 0 && press.isConnected) win.setTimeout(tick, 500);
@@ -131,10 +132,10 @@ export function accountScreen(S, mode) {
   if (form) form.addEventListener('submit', async (e) => {
     e.preventDefault();
     keep();
-    const press = /** @type {HTMLButtonElement} */ (form.querySelector('.id-main'));
+    const press = /** @type {any} */ (form.querySelector('.id-main'));
     const again = form.querySelector('[data-id-resend]');
     if (again) again.remove();
-    if (mode === 'sign-in' && !val('password') && /@/.test(S.typed.email)) { tell(t('entry.m_noPassword')); input('password').focus(); return; }
+    if (mode === 'sign-in' && !val('password') && /@/.test(S.typed.email)) { tell(t('entry.msg_no_password')); input('password').focus(); return; }
     press.disabled = true;
     tell('');
     if (mode === 'expired') { await resendFromForm(); press.disabled = false; return; }
@@ -148,7 +149,7 @@ export function accountScreen(S, mode) {
     if (r.unconfirmed) msg.insertAdjacentHTML('beforeend', ' ' + link(t('entry.resend'), { 'data-id-resend': '' }));
   });
   for (const b of body.querySelectorAll('.id-eye')) stage.tip(b, () => IK.tip({ name: t(b.getAttribute('aria-pressed') === 'true' ? 'entry.hide_password' : 'entry.show_password') }));
-  const press = /** @type {HTMLButtonElement | null} */ (mail && body.querySelector('[data-id-resend]'));
+  const press = /** @type {any} */ (mail && body.querySelector('[data-id-resend]'));
   return { key: 'account:' + mode, door: true, title: f ? f.title : m.title, width: 430, body,
     /* once it is on the page: the first empty field is ready to type in, and the email's pause counts down */
     shown() { if (form) focusOffTouch(Array.from(form.querySelectorAll('input')).find((i) => !i.value) || form.querySelector('input')); else if (press) cool(win, press, S.typed.wait || EMAIL_WAIT_S); } };

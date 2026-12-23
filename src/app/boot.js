@@ -118,9 +118,9 @@ function startApp(win) {
   const online = () => win.navigator.onLine !== false;
   /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
   win.addEventListener('hr-late-import-failed', () => { fresh.check(true); });   // LATE_IMPORT_FAILED, src/utils/late-import.js
-  /* the new interface's first screens (./iron/entry-door.js), once they are in and while it is drawn; null: today's */
+  /* the new interface's first screens (./iron/entry-door.js), or null for today's */
   const door = () => (G ? G.entryOf(doc) : null);
-  let again = null;   // draws the screen before the game once more, in the skin now drawn
+  let again = null;   // draws the screen now up once more
   const rootFor = (d, redo) => { again = redo; root.className = d ? 'app' : 'app is-auth'; return d; };
   win.addEventListener(UI_SKIN_EVENT, () => { if (pane) G.loadIronHud(doc).then(() => { if (pane) showPane(true); }, gameFailed); else if (G && again) { const f = again; G.loadEntry(doc).then(() => { if (again === f) f(); }); } });   // the size class crossed the phone query: the game again, in the skin now drawn
   const HS = win.HearthriseStorage;
@@ -132,7 +132,10 @@ function startApp(win) {
   const auth = createAuth({ client, lock: authLock, device: HS, tab: HS.session, redirectTo: win.location.origin + win.location.pathname + friendBack, doc });
   const timing = createBootTiming(win, { lockStats: authLock.stats, perf: diag.perf });
   const gameHalf = loadGameHalf(doc);
-  gameHalf.catch(() => {});   // answered where it is awaited (startAccount): a sign-in screen nobody uses says nothing
+  /* the tab left open and come back to (./tab-left.js); a failure is answered where the half is awaited (startAccount) */
+  gameHalf.then((m) => m.watchTabLeft(win, () => alerts, () => account), () => {});
+  let held = uiIron(doc);   // the new first screens come with the game half: the loading shell stands till then, never today's form
+  const free = () => { held = false; }, ready = held ? gameHalf.then(free, free) : Promise.resolve();
   let starting = false;   // startAccount is waiting for the game half: a second call (a sign-in event beside it) does nothing
   let account = null;
   let alerts = null;
@@ -148,7 +151,7 @@ function startApp(win) {
   let waiting = null;     // the characters screen drawn over a read the server did not answer: redrawn when it does
   let openWhy = null;     // why the last hero asked for did not open
   let soon = new Set();   // the heroes play() opens next, beside the one it shows: off the strip's not-open list until tried
-  let offered = false;    // the new interface took an account with no hero straight to making one, once
+  let offered = false;    // an account with no hero was taken straight to making one
   let reconnect = null;   // keepTrying while a kept login waits for the auth server (showReconnecting)
 
   const recovering = /type=recovery/.test(win.location.hash);
@@ -170,15 +173,16 @@ function startApp(win) {
   }
 
   function showAuth(mode) {
+    if (held) { ready.then(() => showAuth(mode)); return; }
     clear();
     obs.screen('auth');
     if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
-    const d = rootFor(door(), () => showAuth(mode)), signedIn = () => startAccount(false);
-    if (d) { d.auth(root, { auth, mode, site, signedIn }); return; }
+    const d = rootFor(door(), () => showAuth(mode));
+    if (d) { d.auth(root, { auth, mode, site, signedIn: () => startAccount(false) }); return; }
     const box = doc.createElement('main');
     box.className = 'auth';
     root.appendChild(box);
-    renderAuthScreen(box, auth, mode, { signedIn });
+    renderAuthScreen(box, auth, mode, { signedIn: () => startAccount(false) });
     raiseBackdrop(root, win);
   }
 
@@ -186,15 +190,13 @@ function startApp(win) {
     clear();
     obs.screen('closed');
     const a = account, d = rootFor(door(), showClosed);
-    const draw = (to) => {
     /* set to be deleted (1322-account-privacy.sql): the way back, the date the server's */
-    if (a.server.leaving() !== null && G) G.renderAccountLeaving(to, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
-    else if (a.server.banned()) renderBannedNotice(to, { discord: DISCORD });
-    else renderClosedNotice(to, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
+    const draw = (to) => {
+      if (a.server.leaving() !== null && G) G.renderAccountLeaving(to, { purgeAt: a.server.leaving(), win, keep: () => G.keepAccount(a) });
+      else if (a.server.banned()) renderBannedNotice(to, { discord: DISCORD });
+      else renderClosedNotice(to, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
     };
-    if (d) { d.dress(root, draw); return; }
-    draw(root);
-    raiseBackdrop(root, win);
+    if (d) d.dress(root, draw); else { draw(root); raiseBackdrop(root, win); }
   }
 
   /* THE AUTH SERVER OUT OF REACH WITH A LOGIN KEPT (above): the account screen's card, no form. `retry`: ask again until it answers. */
@@ -551,19 +553,6 @@ function startApp(win) {
   /* ...and shown again, the return is judged on each hero's next read, the viewed one's too (alerts.js shown) */
   doc.addEventListener('visibilitychange', () => { if (alerts && !doc.hidden) alerts.shown(); });
   win.addEventListener('pagehide', () => { if (alerts) alerts.leaving(); });
-  /* THE TAB LEFT OPEN (Tyler 2026-12-07: "I clicked back to the browser that was running my game... I don't know where to look"): the window's
-     focus gone with the page still showing is the player looking elsewhere, its focus back the return (alerts.js attend: a hunt that ended
-     meanwhile is the one card, as after a closed tab). Display only. */
-  let lookedAway = false;
-  win.addEventListener('blur', () => { if (!alerts) return; lookedAway = true; alerts.attend(false); });
-  /* ...back: every open hero read afresh first (one hr_load each: the heroes not on screen stream nothing), so the card tells the server's now */
-  win.addEventListener('focus', () => {
-    if (!alerts || !account || !lookedAway) return;
-    lookedAway = false;
-    const a = alerts;
-    Promise.all(account.characters().map((cs) => cs.load(null).catch(() => false))).then(() => { if (alerts === a) a.attend(true); });
-  });
-
   auth.onChange((ev) => {
     if (ev === 'recovery') showAuth('set-password');
     else if (ev === 'signed-out' || ev === 'expired') { if (account) sessionEnded(); else loginSettled(); }
@@ -574,8 +563,6 @@ function startApp(win) {
     else if (ev === 'switched' && account) win.location.reload();
   });
 
-  /* the new interface's first screens come with the game half, so its first one waits for it under the loading shell */
-  const ready = uiIron(doc) ? gameHalf.then(() => {}, () => {}) : Promise.resolve();
   let settled = false;
   const slowLogin = !recovering && auth.hasStoredLogin() ? win.setTimeout(() => ready.then(() => { if (!settled) showReconnecting(false); }), RECONNECT_SHOW_MS) : 0;
   Promise.all([auth.refresh(), ready]).then(() => {

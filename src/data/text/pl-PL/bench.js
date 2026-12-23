@@ -91,6 +91,7 @@ export const BENCH = {
   owned_n: 'Masz {n}',
   missing_n: 'Brakuje {n}',
   taken: 'Zużyto przy rozpoczęciu',
+  tool_safe: 'Bez zużycia do {level}. poziomu bohatera',
   tool_lasts: 'Wystarczy jeszcze na {time}',
   tool_wears: 'Zużyje się w trakcie tej pracy',
   preset_short: 'Składników starczy tylko na: {item} ×{n}.',

@@ -288,6 +288,8 @@
 
 :root[data-ui="iron"] .wk-in small > span + span { margin-left: .6em; }   /* Owned 0  Missing 1: two facts, never one run of words */
 :root[data-ui="iron"] .wk-tc-speed { display: block; color: var(--k-xp-0); }   /* what a tier gives besides recipes: its speed, on its own line (town review) */
+:root[data-ui="iron"] .wk-tc-now { display: block; white-space: normal; text-wrap: balance; }
+:root[data-ui="iron"] .wk-now { margin: calc(2 * var(--m-ap)) 0 0; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .wk-bn-t, :root[data-ui="iron"] .wk-bn-req { display: block; }
 :root[data-ui="iron"] .wk-bn-req { color: var(--k-label); }
 /* the Workstations page scrolls when its rows outgrow the window (1366x768 with an Upgrade on offer): a visible bar and a fade at its foot say there

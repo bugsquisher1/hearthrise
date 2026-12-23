@@ -169,7 +169,8 @@
 .hw-bench p { margin: 0; }
 .hw-bench-own { font-weight: 700; color: var(--gold-2); }
 .hw-bench-next:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
-.hw-bench-next small { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-bench-next small, .hw-bench-now { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-bench-now:empty { display: none; }
 .hw-bench-next > .hh-tool { flex: none; }
 /* what the tier takes besides gold: a row a good, its three counts in columns; the trade's own words make way for them */
 .hw-jobs-detail .hw-work-row:has(.hw-bench.is-open) .hw-job-about { display: none; }
@@ -185,8 +186,12 @@
   .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: wrap; row-gap: 2px; }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-line-name { flex: 1 1 0; }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool { font-size: var(--t-micro); }
-  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool:not(.is-due), .hs-win .hw-bench:not(.is-open), .hs-win .hw-bench-own { display: none; }
+  .hs-win .hw-jobs-detail > .hw-work-row > .hw-job-tool:not(.is-due), .hs-win .hw-bench:not(.is-open), .hs-win .hw-bench-own, .hs-win .hw-bench:not(.is-asking) > .hw-bench-now, .hs-win .hw-bench:not(.is-asking) > .hw-bench-next small { display: none; }
   .hs-win .hw-bench { padding-top: 0; }
+  /* a workstation that can be bought leaves the list no height of its own: the pane scrolls as one, so another job can still be picked */
+  .hs-win .hw-trade-list:has(.hw-bench.is-open) { overflow-y: auto; }
+  .hs-win .hw-trade-list:has(.hw-bench.is-open) .hw-jobs-board { flex: none; grid-template-rows: auto; }
+  .hs-win .hw-trade-list:has(.hw-bench.is-open) .hw-jobs, .hs-win .hw-trade-list:has(.hw-bench.is-open) > .hw-pane.is-on, .hs-win .hw-trade-list:has(.hw-bench.is-open) .hw-jobs-rows { flex: none; }
   .hs-win .hw-bench-next > .hh-tool { min-height: 40px; }
   .hs-win .hw-bench:not(.is-asking) > .hw-bench-pay { display: none; }
   .hs-win .hw-bench > .hw-bench-pay { position: absolute; inset: auto 0 0; z-index: 2; padding: 8px 10px; background: var(--bg-0); border: 1px solid var(--line-strong); }

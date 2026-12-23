@@ -18,7 +18,7 @@ import { whole, gold, hoursWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor } from '../widgets/bits.js';
 import { runIntent } from '../intent-words.js';
-import { feeShort, benchName } from '../job-words.js';
+import { feeShort, benchName, usableWords } from '../job-words.js';
 import { t } from '../../render/player-text.js';
 
 const benchOf = (work, trade) => (work && Object.hasOwn(WORK_BENCHES.trades, trade) ? work.benches.find((b) => b.trade === trade) || null : null);
@@ -41,6 +41,7 @@ const askWords = (trade, next) => t(Object.keys(next.goods).length ? 'work.bench
 export function toolWords(work, r) {
   const own = work && work.trades[r.trade], item = TRADES[r.trade] ? toolItemOf(r.trade) : null, w = r.quote && r.quote.work;
   if (!own || !item) return '';
+  if ((!w || w.tools < 1) && work.tool && work.tool.wearsFrom) return t('work.tool_new', { name: itemName(item), level: whole(work.tool.wearsFrom) });
   if (!w || w.tools < 1) return own.lifeMs === null ? '' : t('work.tool_left', { name: itemName(item), time: hoursWords(Math.max(0, own.lifeMs - own.wornMs)) });
   const bought = w.tools - w.made, name = itemNameFor(item, w.tools), many = w.tools > 1 ? '_n' : '';
   if (bought < 1) return t('work.tool_stored' + many, { n: whole(w.tools), name });
@@ -50,7 +51,7 @@ export function toolWords(work, r) {
 
 /** The two lines' markup, inside the card (work-jobs.js rowHtml). */
 export const benchHtml = () => '<small class="hw-job-tool"></small><div class="hw-bench" hidden><p class="hw-bench-own"></p>'
-  + '<p class="hw-bench-next"><span><b></b> <small></small></span><button type="button" class="hh-tool" data-hs-act="tjob-bench"></button></p><div class="hw-bench-pay"><table class="hw-bench-goods"></table>'
+  + '<p class="hw-bench-next"><span><b></b> <small></small></span><button type="button" class="hh-tool" data-hs-act="tjob-bench"></button></p><small class="hw-bench-now"></small><div class="hw-bench-pay"><table class="hw-bench-goods"></table>'
   + '<div class="hw-confirm" role="alertdialog" aria-label="' + esc(t('work.bench_confirm_label')) + '"><p class="hw-confirm-q"></p><div class="hw-confirm-do">'
   + '<button type="button" class="hw-primary" data-hs-act="tjob-bench-yes"></button>'
   + '<button type="button" class="hh-tool" data-hs-act="tjob-bench-no">' + esc(t('controls.cancel')) + '</button></div></div></div></div>';
@@ -77,6 +78,8 @@ export function patchBench(li, cs, r, sc, job) {
   cls(box, 'is-asking', !!sc.benchAsk);
   cls(yes, 'is-on', !!sc.benchAsk);
   text(cf.querySelector('.hw-confirm-q'), sc.benchAsk || '');
+  const now = usableWords(next);
+  text(box.querySelector('.hw-bench-now'), now ? now.n + ' · ' + now.why : '');
   if (!next) return;
   const short = purse !== null && purse < next.price, buy = box.querySelector('[data-hs-act="tjob-bench"]');
   text(box.querySelector('.hw-bench-next b'), benchName(r.trade, next.tier));

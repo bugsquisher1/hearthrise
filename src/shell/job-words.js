@@ -164,6 +164,11 @@ function bandWords(band, inputs) {
   return g ? t('work.job_band_at', { ground: g.name }) : t('work.job_band');
 }
 
+/** What a workstation's next tier opens today, when hunting still holds part of it back: { n, why } ("Recipes usable now: 0 of 3", "Hunt Ash Gardens
+    first"); null when every recipe is usable or the server does not say. Pure. */
+export const usableWords = (next) => (!next || next.recipes === null || next.usable === null || next.usable >= next.recipes ? null
+  : { n: t('work.bench_usable', { n: whole(next.usable), all: whole(next.recipes) }), why: bandWords(next.band) });
+
 const needsWords = (trade, need, have) => (Number.isInteger(have) ? t('work.job_needs_have', { trade: tradeName(trade), level: whole(need), have: whole(have) })
   : t('work.job_needs', { trade: tradeName(trade), level: whole(need) }));
 

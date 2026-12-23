@@ -203,6 +203,8 @@ export const WORK_TEXT = Object.freeze({
   bench_tier_5: 'Hearthforged',
   bench_name: '{tier} {bench}',
   bench_speed: '+{pct}% speed',
+  /* the next tier's recipes the account's hunting grounds allow today, beside the ground that opens more (1800-tools-wear-from.sql) */
+  bench_usable: 'Recipes usable now: {n} of {all}',
   bench_buy: 'Buy for {gold}',
   bench_ask: 'Buy the {name} for {gold}?',
   /* the materials stand in the table above it */
@@ -217,6 +219,8 @@ export const WORK_TEXT = Object.freeze({
   bench_bought: '{name} bought',
   job_bench: 'Requires {name}',
   tool_left: '{name}, {time} of work left',
+  /* a new company's tools: no job wears them until a hero is there */
+  tool_new: '{name}, no wear until hero Level {level}',
   tool_replaced: '{name} replaced at start for {gold}',
   tool_replaced_n: '{n} {name} replaced at start for {gold}',
   tool_stored: '{name} taken from Storage at start',

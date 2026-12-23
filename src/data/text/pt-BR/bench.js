@@ -91,6 +91,7 @@ export const BENCH = {
   owned_n: 'Possui {n}',
   missing_n: 'Faltam {n}',
   taken: 'Usado no início',
+  tool_safe: 'Sem desgaste até o nível {level} de herói',
   tool_lasts: 'Dura mais {time}',
   tool_wears: 'Não dura até o fim deste serviço',
   preset_short: 'Ingredientes suficientes para apenas {n} {item}.',

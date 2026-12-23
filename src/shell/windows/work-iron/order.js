@@ -190,7 +190,8 @@ function toolInHtml(g, st, trade, lenMs) {
   const item = TOOL_ITEMS[TRADES[trade] ? TRADES[trade].tool : ''], w = st.list.work, tr = w && w.trades ? w.trades[trade] : null;
   if (!item) return '';
   const life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null, left = tr && life ? Math.max(0, life - tr.wornMs) : null;
-  const line = left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
+  const safe = w && w.tool ? w.tool.wearsFrom : null;   // a new company's tools do not wear yet
+  const line = safe ? t('bench.tool_safe', { level: whole(safe) }) : left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
   return '<div class="wk-in is-tool" data-item="' + esc(item) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + esc(line) + '</small></div>';
 }
 
@@ -218,6 +219,7 @@ function toolWords(st, r, f) {
     if (stored) return t('bench.tool_mixed', { stored: whole(stored), bought: whole(bought), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
     return t(f.tools > 1 ? 'bench.tool_replaced_n' : 'bench.tool_replaced', { n: whole(f.tools), name: itemNameFor(item, f.tools), gold: gold(f.toolGold) });
   }
+  if (w.tool && w.tool.wearsFrom) return t('work.tool_new', { name: itemName(item), level: whole(w.tool.wearsFrom) });
   const tr = w.trades && w.trades[r.trade], life = tr && tr.lifeMs ? tr.lifeMs : w.tool ? w.tool.lifeMs : null;
   return tr && life ? t('bench.tool_left', { name: itemName(item), time: span(Math.max(0, life - tr.wornMs)) }) : '';
 }

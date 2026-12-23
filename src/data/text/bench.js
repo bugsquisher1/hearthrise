@@ -110,6 +110,7 @@ export const BENCH_TEXT = Object.freeze({
   owned_n: 'Owned {n}',
   missing_n: 'Missing {n}',
   taken: 'Consumed',
+  tool_safe: 'No wear until hero Level {level}',
   tool_lasts: 'Lasts another {time}',
   tool_wears: 'Wears out during this job',
   preset_short: 'Only enough ingredients for {n} {item}.',

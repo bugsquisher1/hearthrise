@@ -38,7 +38,7 @@ import { RESUME_AFTER_END } from '../data/hunt-sessions.js';
 import { townActivityWords, partyMembershipOf } from '../session/party-sections.js';
 import { huntOf, serverNowOf, settingsOf, staminaOf } from '../session/hunt-sections.js';
 import { nameOf, carriedOf } from '../session/item-sections.js';
-import { CONSUMABLES } from '../data/consumables.js';
+import { CONSUMABLES, ownVersionOf } from '../data/consumables.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { itemName } from './widgets/bits.js';
 import { trainingOf as trainedBy } from '../data/training.js';
@@ -88,7 +88,7 @@ export function spareSupplyOf(cs) {
   const named = new Set(), kinds = new Set();
   for (const sl of s.slots) {
     if (sl.empty || sl.action.type !== 'consume') continue;
-    named.add(sl.item);
+    named.add(sl.item).add(ownVersionOf(sl.item));
     if (CONSUMABLES[sl.item]) kinds.add(CONSUMABLES[sl.item].kind);
   }
   const spare = bag.find((r) => r.qty > 0 && CONSUMABLES[r.id] && kinds.has(CONSUMABLES[r.id].kind) && !named.has(r.id));

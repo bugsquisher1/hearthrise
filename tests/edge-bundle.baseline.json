@@ -1408,6 +1408,11 @@
         "bytes": 4223626,
         "on": "2026-12-23",
         "why": "the early ground Levels on set/v0.3.39 fbd18137d8: ground-pay.js rows for the Sewer, Thicket and Wickstead measured again at their new Levels, more knots than the old rows (+202 bytes over the set)"
+      },
+      {
+        "bytes": 4225922,
+        "on": "2026-12-23",
+        "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670, S-226): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column; merged on the early ground Levels"
       }
     ]
   }

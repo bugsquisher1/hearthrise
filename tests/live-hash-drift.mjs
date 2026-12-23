@@ -795,6 +795,8 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over three bodies' },
   '1716-plain-over-rare.sql': { patches: ['hr_apply', 'hr_hunt_equip'],
     why: 'the same loop as 1705, over two bodies (one equip line each, md5-pinned before and after)' },
+  '1814-party-hunt-risk.sql': { patches: ['hr_hunt_party_view', 'hr_party_invites_view'],
+    why: 'the same loop as 1705, over two bodies; hr_party_hunt_risk is a plain create or replace' },
 };
 
 /**

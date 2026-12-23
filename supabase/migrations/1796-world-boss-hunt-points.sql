@@ -8,11 +8,13 @@
 --
 -- WHAT: hr_world_boss_hunts, one row a hero's session in his room: the points its account earned while that hero hunted, and when the minute's
 --   tick sent it home. By session, never by instance: a party keeps its instance from one hunt to the next (tests/world-boss-db.mjs WB-REPORT).
---   Written where 1562 already writes: hr_world_boss_credit (the amount it adds to the account's share) and hr_world_boss_tick (the hunts it sends home). Read by hr_world_boss_view, which gains one key, `last`. Rows go when his next event opens.
+--   Written where 1562 already writes: hr_world_boss_credit (the amount it adds to the account's share) and hr_world_boss_tick (the hunts it sends home). Read by hr_world_boss_view, which gains one key, `last`.
 -- EXPLOIT SURFACE: none new. No verb, argument or grant. The rows are display: no mark, claim, pool or price reads them (§4 proves the share
 --   and the pool are what they were). The amounts are the credit's own, bounded as before.
 -- CONCURRENCY: a hunt's row is written under its heroes' hunt lock, by the settle and by the tick alike (hr_hunt_leave_pending takes it first).
--- COST: a settle in his room, one more statement an account: an indexed read and a row write a hero; every other settle, nothing. The section, while the switch
+-- WHAT GOES: an account's rows of an earlier event, on its first settle of the next one (its own rows alone: no statement here reaches another account's).
+--   An account that never fights him again keeps its last event's, one a hunt, until it is deleted.
+-- COST: a settle in his room, three more statements an account: a read by primary key, an indexed read, and a row write a hero; every other settle, nothing. The section, while the switch
 --   is on, one indexed read (hunt_sessions_char_recent) and one by primary key.
 -- REVERSIBLE: re-apply 1562's three bodies; drop the table.
 -- ════════════════════════════════════════════════════════════════════════
@@ -53,7 +55,7 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
 -- ── §2 THE THREE BODIES, 1562's restated whole ──
 create or replace function public.hr_world_boss_credit(p_world text, p_start_step int, p_from timestamptz, p_to timestamptz, p_members jsonb)
 returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare r public.hr_world_boss_rule%rowtype; w record; v_m record; v_step int; v_lv int; v_n int; v_max bigint; v_fall int; v_add bigint;
+declare r public.hr_world_boss_rule%rowtype; w record; v_m record; v_step int; v_lv int; v_n int; v_max bigint; v_fall int; v_add bigint; v_ses uuid;
 begin
   -- WORLD-BOSS (1562-world-boss.sql)
   -- WORLD-BOSS-HUNT-POINTS (1796-world-boss-hunt-points.sql): and what this one hunt has earned the account, for its Hunt Report.
@@ -76,14 +78,20 @@ begin
     continue when not found;
     perform public.hr_world_boss_open(w.starts, w.ends, w.rehearsal);
     v_add := v_fall::bigint * 1000 * v_m.falls / v_n;
+    -- the account's first settle of this event: its hunts of the one before go, with the marks it did not claim; a hunt still running stays (a test
+    -- event is a new window each day, and a hunt may cross midnight)
+    if not exists (select 1 from public.hr_world_boss_shares s where s.window_start = w.starts and s.user_id = v_m.u) then
+      delete from public.hr_world_boss_hunts x where x.user_id = v_m.u and x.last_at < w.starts
+         and not exists (select 1 from public.hunt_sessions h where h.id = x.session_id and h.ended_at is null); end if;
     insert into public.hr_world_boss_shares as s (window_start, user_id, milli, hero_falls) values (w.starts, v_m.u, v_add, v_m.falls)
       on conflict (window_start, user_id) do update set milli = s.milli + excluded.milli, hero_falls = s.hero_falls + excluded.hero_falls, last_at = now();
     -- each of the account's heroes here: its session in his room, the latest it has (this settle may have ended it)
-    insert into public.hr_world_boss_hunts as x (user_id, session_id, milli)
-      select v_m.u, l.id, v_add from jsonb_array_elements(p_members) e
+    for v_ses in select l.id from jsonb_array_elements(p_members) e
        cross join lateral (select h.id from public.hunt_sessions h where h.user_id = v_m.u and h.slot = (e.value->>'slot')::int and h.hunt_id = r.hunt_id order by h.entered_at desc limit 1) l
-       where (e.value->>'user')::uuid = v_m.u
-      on conflict (user_id, session_id) do update set milli = x.milli + excluded.milli, last_at = now();
+       where (e.value->>'user')::uuid = v_m.u order by l.id loop
+      insert into public.hr_world_boss_hunts as x (user_id, session_id, milli) values (v_m.u, v_ses, v_add)
+        on conflict (user_id, session_id) do update set milli = x.milli + excluded.milli, last_at = now();
+    end loop;
   end loop;
 end $fn$;
 
@@ -111,8 +119,6 @@ begin
   -- (2) THE OPEN WINDOW HAS ITS ROW, sized when he stands
   if v_scope = 'everyone' then
     for w in select x.starts, x.ends from public.hr_live_event_windows(r.event_id, now(), now() + interval '1 millisecond') x where x.starts <= now() loop
-      -- the last event's hunts go once the next one is open, with its unclaimed marks (each tick: the door may have opened the window before this one)
-      delete from public.hr_world_boss_hunts x where x.last_at < w.starts;
       perform public.hr_world_boss_open(w.starts, w.ends, false);
       update public.hr_world_boss_windows x set everyone = true where x.window_start = w.starts and not x.everyone;
     end loop;

@@ -28,8 +28,8 @@
 //        refuses piece_gone by slot, moving nothing.
 //   PV-6 A PLAIN ITEM REPLACES A WORN PIECE OF ITS OWN BASE (1716-plain-over-rare.sql; the doors compared names and called it already worn):
 //        the edge's press puts the bag's plain unit on and frees the piece, a second press moves nothing, and with no plain unit the press is
-//        refused and the piece stays on; a setup saved plain does the same, but keeps the piece on when the bag holds no plain unit; the
-//        copies of the base never change. The company's own pick never names the base of a piece it wears (src/core/upgrade-pick.js).
+//        refused and the piece stays on; a setup saved plain keeps the piece on, also with a plain unit in the bag (Carry On switches setups by
+//        itself, and a Rare found after the save must not come off without a word); the copies of the base never change. The company's own pick never names the base of a piece it wears (src/core/upgrade-pick.js).
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
 // mutant-anchors: supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql supabase/migrations/1716-plain-over-rare.sql
@@ -209,7 +209,7 @@ async function plainOver(boot) {
     await stands(label, 'plain', 0);
     await same(label);
   }
-  /* (2) a setup saved in the plain one, used over the piece */
+  /* (2) a setup saved in the plain one, used over the piece: the piece stays on, whatever the bag holds */
   await db.query(`insert into public.player_hunt_presets (user_id, slot, preset, name, action_set, gear) values ($1, 0, 1, 'Plain', 0, $2::jsonb)
                   on conflict (user_id, slot, preset) do update set gear = excluded.gear, pieces = '{}'::jsonb`, [a, JSON.stringify(GEAR)]);
   const use = async () => { await db.query("update public.player_hunt_presets set pieces = '{}'::jsonb where user_id = $1 and slot = 0 and preset = 1", [a]);
@@ -218,10 +218,9 @@ async function plainOver(boot) {
   await db.query('delete from public.player_hunt_active where user_id = $1 and slot = 0', [a]);
   let s = await use();
   if (!s || s.ok !== true) problems.push('PV-6 the plain setup refused ' + JSON.stringify(s).slice(0, 160));
-  await stands('the plain setup', 'plain', 0);
+  await stands('the plain setup', 'piece', 1);
   await same('the plain setup');
   /* (3) no plain unit left: the press is refused, the setup keeps the piece on */
-  await wear(db, a, 0, p);
   await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [a, GEAR.body]);
   const none = await edge({ body: GEAR.body });
   if (none.status !== 409 || !none.body || none.body.error !== 'insufficient_item') problems.push('PV-6 a press with no plain unit answered ' + none.status + ' ' + JSON.stringify(none.body).slice(0, 120));
@@ -455,10 +454,8 @@ const MUTANTS = [
   { name: 'the plain item goes on without leaving the bag', fn: APPLY,
     find: '            if v_have = 1 then\n              delete from public.player_inventory', repl: '            if v_have = 1 then\n              perform 1; delete from public.player_inventory where false and user_id = v_uid; perform 1 from public.player_inventory',
     want: /^PV-6 the press moved the plain bodies .*DUPLICATION/, test: plainOver },
-  { name: 'a setup saved plain keeps the piece on', fn: PRESET_APPLY, find: 'and v_p.gear->>s.equip_slot = e.item_id) x', repl: 'and false) x', want: /^PV-6 the plain setup left the piece/, test: plainOver },
-  { name: 'a setup saved plain asks for a unit the bag does not hold', fn: PRESET_APPLY,
-    find: "    join public.player_inventory pi on pi.user_id = v_uid and pi.slot = p_slot and pi.item_id = x.item\n   where x.n + (select count(*) from jsonb_each(v_delta) d where d.value = to_jsonb(x.item)) <= pi.qty;",
-    repl: '    ;', want: /^PV-6 the plain setup with no plain unit refused/, test: plainOver },
+  { name: 'a setup saved plain takes the piece off', fn: PRESET_APPLY, find: "              else (x.want #>> '{}') is distinct from x.worn end;",
+    repl: "              else (x.want #>> '{}') is distinct from x.worn or x.worn_piece is not null end;", want: /^PV-6 the plain setup left the plain/, test: plainOver },
   { name: 'the unequip credits a worn piece\'s base to the bag', fn: APPLY,
     find: '              if v_was.id is null or v_was.base is distinct from v_cur then', repl: '              if true then', want: /^PV-[12] .*(DUPLICATION|copy)/, test: doors },
   { name: 'the swap credits a worn piece\'s base to the bag', fn: APPLY,

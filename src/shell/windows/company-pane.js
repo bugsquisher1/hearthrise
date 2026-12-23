@@ -21,6 +21,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { text, prop, attr, cls } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
+import '../../data/text/late/depth.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { runIntent } from '../intent-words.js';
 import { huntOf } from '../../session/hunt-sections.js';

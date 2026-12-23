@@ -313,7 +313,7 @@
 :root[data-ui="iron"] .hp-fell .hp-state { color: var(--k-loss); }
 :root[data-ui="iron"] .hp-fell p { margin: 0; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); overflow-wrap: anywhere; }
 :root[data-ui="iron"] .hp-fell p:empty { display: none; }
-:root[data-ui="iron"] .hp-fell .hh-tool { width: 100%; height: calc(14 * var(--m-ap)); margin-top: 3px; font: 700 var(--t-micro)/1 var(--f-label); }
+:root[data-ui="iron"] .hp-fell .hh-tool { width: 100%; height: calc(14 * var(--m-ap)); margin-top: 3px; }
 :root[data-ui="iron"] .hp-fell .hp-fell-msg:not(:empty) { font-weight: 700; color: var(--k-warn); }
 :root[data-ui="iron"] .hp-manage { display: none; margin-top: 5px; padding: 6px 8px; }
 :root[data-ui="iron"] .is-expanded .hp-manage { display: block; }

@@ -105,7 +105,7 @@ function lastRow(box, lim, top) {
     if (!el.getClientRects().length) continue;
     const b = el.getBoundingClientRect().bottom - top;
     if (b <= lim + 1) { if (!el.matches(HEADING)) end = Math.max(end, b); continue; }
-    return el.matches('ul,section,div') && getComputedStyle(el).display === 'block' ? Math.max(end, lastRow(el, lim, top)) : end;
+    return /^(UL|SECTION|DIV)$/.test(el.tagName) && getComputedStyle(el).display === 'block' ? Math.max(end, lastRow(el, lim, top)) : end;
   }
   return end;
 }

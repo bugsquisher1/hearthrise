@@ -40,8 +40,8 @@ const cardHtml = () => '<li class="hp-m hp-fell is-card ik ik-panel" data-hs-act
 /** Where a hero is, and what it does there, by the server's sections. */
 export function whereNow(cs) {
   const h = huntOf(cs), out = !!h && !h.ended, train = out && !!trainingOf(h.huntId);
-  const what = train ? 'now_training' : out ? 'now_hunting' : openJobOf(cs) ? 'now_working' : 'now_idle';
-  return (out && !train ? huntName(h.huntId) : TOWN_NAME) + ' · ' + t('ironhud.' + what);
+  const what = train ? 'training' : out ? 'hunting' : openJobOf(cs) ? 'working' : 'idle';
+  return (out && !train ? huntName(h.huntId) : TOWN_NAME) + ' · ' + t('ironhud.now_' + what);
 }
 
 /** The seats still in the fight: a hero listed under Your Heroes is not one of them. */

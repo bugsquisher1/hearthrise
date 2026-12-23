@@ -78,6 +78,7 @@ export function patchTabs(det, tab, warn) {
   const on = PAGE_TABS.includes(tab) ? tab : PAGE_TABS[0];
   if (page.getAttribute('data-tab') !== on) { attr(page, 'data-tab', on); page.scrollTop = 0; }
   if (!page.hdMore && typeof page.addEventListener === 'function') {
+    page.setAttribute('data-hs-ends', '');
     page.hdMore = () => { cls(det, 'is-more', page.scrollHeight > page.clientHeight + 2); cls(det, 'is-end', page.scrollTop + page.clientHeight >= page.scrollHeight - 2); };
     page.addEventListener('scroll', page.hdMore, { passive: true });
   }

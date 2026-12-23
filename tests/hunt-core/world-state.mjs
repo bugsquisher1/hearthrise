@@ -18,7 +18,7 @@ const cases = {
   'bound': (M) => {
     if (M.worldstate.validate(sample(M)).length) return 'the sample world should validate: ' + M.worldstate.validate(sample(M)).join('; ');
     const long = Array.from({ length: 60 }, (_, i) => [i % 19, 8]);
-    const big = world(M, Array.from({ length: 40 }, (_, i) => mon(M, i + 1, 0, 14, 3, { path: long.map((t) => t.slice()) })));
+    const big = world(M, Array.from({ length: 80 }, (_, i) => mon(M, i + 1, 0, 14, 3, { path: long.map((t) => t.slice()) })));
     const bad = M.worldstate.validate(big);
     if (!bad.some((s) => /bytes, over the/.test(s))) return 'a ' + M.worldstate.encodedBytes(big) + '-byte world passed the bound';
     return null;

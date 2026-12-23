@@ -103,6 +103,7 @@ export const PREP_TEXT = Object.freeze({
   basic_weapon_destruction: 'Wand',
   basic_weapon_restoration: 'Staff',
   basic_none: 'Weapon type unknown',
+  basic_replaces: 'Replaces action bar and style',
 
   /* THE FOOTER. */
   save_and_use: 'Save and Use',

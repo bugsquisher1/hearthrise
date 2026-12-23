@@ -165,7 +165,7 @@ async function pure(base) {
     const D = await imp('src/shell/death-popup.js');
     const hero = cs({ name: 'Brenn', hunt: { ended: true, session: { id: U(1), hunt: 'mill_cellar', end_reason: 'died', phase: 'ended' }, session_id: U(1), hunt_id: 'mill_cellar' },
       death_log: [{ id: 1, at: '2026-12-03T06:00:00Z', hunt: 'mill_cellar', session: U(1), monster: 'rat', xp: 5, xp_lost: { level: 5 }, saved: null }], more: { subscribe: () => () => {} } });
-    const opened = (list) => { const o = []; D.followDeaths({ character: hero, alerts: list ? { list: () => list } : null, wm: { isOpen: () => false, open: (id) => o.push(id), subscribe: () => () => {} } }); return o.join(); };
+    const opened = (list) => { const o = []; D.followDeaths({ character: hero, alerts: list ? { list: () => list } : null, wm: { isOpen: () => false, comesBack: () => false, open: (id) => o.push(id), subscribe: () => () => {} } }); return o.join(); };
     const away = (o) => [{ kind: 'away', slot: 0, facts: { deathSession: U(1) }, ...o }];
     is('QX-POPUP', [opened([]), opened(null), opened(away({})), opened(away({ slot: 1 })), opened(away({ facts: { deathSession: U(2) } }))], ['death', 'death', '', 'death', 'death'], 'a death with no card, the card that tells it, another hero\'s card, another death\'s');
   }

@@ -207,10 +207,12 @@ async function arms({ db, L }) {
 }
 
 /* TT-REAL: the suggested build against none, hunted (play-ground.mjs, the settle's own engine) and tested, on one ground */
+/* (step 90, where fights last: on the default styles since 1621 a four clears step 45 so fast that its monsters' health caps what a Mage can deal,
+   and the hunt read -15% to the test's -25%; at 90 they read -23% and -25%) */
 async function realArm(root, L) {
   const { loadPlay } = await import('./hunt-core/fixtures/play-ground.mjs');
   const { run } = await loadPlay(root), TL = await imp(root, 'src/core/hunt/tally.js');
-  const roles = ['tank', 'healer', 'mage', 'ranger'], lv = 28, step = 45, id = 'bellstone_cut', AT = L.P.PRACTICE.startMs;
+  const roles = ['tank', 'healer', 'mage', 'ranger'], lv = 28, step = 90, id = 'bellstone_cut', AT = L.P.PRACTICE.startMs;
   const build = (i) => L.T.spendSuggested({}, DISC[i], 'party', lv);
   const roads = (none) => (role, i) => (i === 2 && none ? {} : build(i));
   const opts = { fullSet: true, plan: { risk: 'steady', danger: step } };

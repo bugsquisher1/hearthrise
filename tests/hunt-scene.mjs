@@ -1320,6 +1320,11 @@ async function rules(M) {
     ok('SC-41', seal(await fallen(null)).length === 0, 'a seal falls with none found');
     const sealList = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 575), roofAlpha: {} }, purple), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32).drops.find((d) => M.LF.sealOf(d.item));
     ok('SC-41', !!sealList && sealList.beam > 0, 'the canvas is not told of the light: ' + JSON.stringify(sealList));
+    /* the find is the largest thing on the floor and lies over the gold (the hunting review of 2026-12-23, H81: it was half the heap's width, under it) */
+    const laid = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(S0 + 575), roofAlpha: {} }, await fallen({ rare: 1 })), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32).drops.map((d) => d.item);
+    ok('SC-41', laid.length > 1 && !!M.LF.sealOf(laid[laid.length - 1]), 'the seal is painted under what fell with it: ' + laid.join());
+    const tall = (src) => readFileSync(join(ROOT, src)).readUInt32BE(20);
+    for (const tone of Object.values(M.X.SEAL_FALL.tone)) ok('SC-41', tall(M.X.SEAL_FALL.art + tone + '.png') > tall(M.X.LOOT_FALL.coinsArt), 'the ' + tone + ' seal stands no taller than the gold heap');
     const wax = M.LF.createLootFall();
     wax.found(1, { rare: 1 }, true); wax.found(1, { rare: 2 }, false);
     const before = wax.seal().length;
@@ -1459,6 +1464,8 @@ const MUTANTS = [
   ['the scene never hears of the finds (SC-41)', 'src/hunt-view/scene.js', 'lootFall.found(read.huntFromMs, read.seals, watched);', ''],
   ['a seal found off the screen falls on the way back (SC-41)', 'src/hunt-view/loot-fall.js', 'if (id !== sealHunt || !watched) seals = [];', 'if (id !== sealHunt) seals = [];'],
   ['the best seal waits its turn (SC-41)', 'src/data/hunt-vfx.js', "order: Object.freeze(['signature', 'very_rare', 'rare']),\n  tone", "order: Object.freeze(['rare', 'very_rare', 'signature']),\n  tone"],
+  ['the seal lies under the gold (SC-41)', 'src/world/core/compose.js', "Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))", '0'],
+  ['the seal falls at the bag picture\'s size (SC-41)', 'src/data/hunt-vfx.js', "art: 'assets/ui/iron/report/seal-'", "art: 'assets/ui/iron/report/bag-'"],
   ['every seal stands in light (SC-41)', 'src/hunt-view/loot-fall.js', 'beam: SEAL_FALL.beam.includes(sealOf(drop))', 'beam: !!sealOf(drop)'],
   ['Valuables hides a seal (SC-41)', 'src/hunt-view/ground-loot.js', '  if (sealOf(id)) return true;', '  if (sealOf(id)) return false;'],
   ['the canvas drops the light (SC-41)', 'src/world/core/compose.js', 'beam: e.beam || 0', 'beam: 0'],

@@ -46,7 +46,9 @@ try {
   const skin = () => page.evaluate(() => document.documentElement.dataset.ui);
   const read = async (code) => { await page.evaluate((v) => localStorage.setItem('hr.lang', v), code + '@' + Date.now()); await page.reload({ waitUntil: 'load' }); };
   /* what the window cuts, as drawn: words and presses past its inside, a part that has to be scrolled, the sound's press over it */
-  const cut = () => page.evaluate(() => {
+  const cut = () => page.evaluate(async () => {
+    /* a line the press adds grows the window, and the door seats itself again on the frame after (stage.js seat) */
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const body = document.querySelector('.idoor .id-body'), edge = body.getBoundingClientRect(), win = body.closest('.id-win').getBoundingClientRect(), sound = document.querySelector('.id-sound').getBoundingClientRect();
     const past = (r) => r.width > 0 && (r.right > edge.right + 1 || r.left < edge.left - 1 || r.bottom > edge.bottom + 1), out = [], range = document.createRange();
     const all = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);

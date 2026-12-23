@@ -184,6 +184,12 @@ async function press(page, sel, jitter = 0) {
   await page.mouse.up();
 }
 const settle = (page) => page.waitForTimeout(350);
+/* the windows' rects once they have stopped growing: a window's faces load with its first opening, and on a busy runner they landed after `settle` */
+async function atRest(page) {
+  let was = '', same = 0;
+  for (let i = 0; i < 32 && same < 3; i++) { const now = JSON.stringify(await rects(page)); same = now === was ? same + 1 : 0; was = now; await page.waitForTimeout(250); }
+  return JSON.parse(was);
+}
 
 /* WC-6: the action bar's rect, then Settings' every tab; the bar must not move. */
 const barRect = (page) => page.evaluate(() => { const b = document.querySelector('[data-hs-widget="action-bar"]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(','); });
@@ -585,7 +591,7 @@ async function checks(overrides, pages = null) {
       if (!up) fails.push('WC-1 the town did not mount');
       else {
         for (const k of ['e', 'r', 'g']) { await page.keyboard.press(k); await settle(page); }
-        const r0 = await rects(page);
+        const r0 = await atRest(page);
         if (Object.keys(r0).sort().join() !== 'house,shop,skills-trade') fails.push('WC-1 three docked windows did not open: ' + JSON.stringify(r0));
         else {
           const c0 = await camera(page), h0 = await hero(page);
@@ -623,7 +629,7 @@ async function checks(overrides, pages = null) {
           if (r1['shop']) fails.push('WC-1 a press on the Shop’s X did not close it: ' + JSON.stringify(r1));
           if (r1['house'] !== r0['house'] || r1['skills-trade'] !== r0['skills-trade']) fails.push('WC-1 closing one window moved the others: ' + JSON.stringify(r1) + ' vs ' + JSON.stringify(r0));
           await page.keyboard.press('r'); await settle(page);
-          const r2 = await rects(page);
+          const r2 = await atRest(page);
           if (r2['shop'] !== r0['shop']) fails.push('WC-1 a reopened window did not come back to its rect: ' + r2['shop'] + ' vs ' + r0['shop']);
           /* WC-5 (Tyler, v0.2.6): the centred Configure action modal floats over the World: with three
              windows docked, opening it and closing it close no window and leave the camera and hero alone. */
@@ -812,7 +818,7 @@ async function townZoom(browser, base) {
     if (!mark || mark.x !== at[0] || mark.y !== at[1]) fails.push('WC-8 [' + tag + '] a press on tile ' + at + ' walked to ' + JSON.stringify(mark));
     const q = await page.evaluate(([x, y]) => window.__world.screenOf(x, y), PEER_AT);
     await page.mouse.click(q.x, q.y, { button: 'right' });
-    await page.waitForTimeout(200);
+    await page.waitForFunction(() => !!document.querySelector('.hw-menu.is-on'), null, { timeout: 3000 }).catch(() => {});
     const menu = await page.evaluate(() => { const m = document.querySelector('.hw-menu.is-on'); return m ? m.querySelector('.hw-menu-title').textContent : null; });
     if (menu !== PEER) fails.push('WC-8 [' + tag + '] a right-click on the peer opened ' + JSON.stringify(menu));
     await page.keyboard.press('Escape');

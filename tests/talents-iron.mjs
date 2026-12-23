@@ -103,6 +103,8 @@ async function checks(overrides, shots, opts) {
       if (!up || !(await opened(page))) fails.push('TI-1 the window did not open at ' + at + ' ' + errors.slice(0, 2).join(' | '));
       else for (const all of [false, true]) {
         if (all) await press(page, act('itl-all'));
+        /* read once every mark's picture is in: a busy runner took longer than the 400 ms this waited alone */
+        await wait(page, (w) => { const l = [...document.querySelectorAll(w + '.itl-over .itl-n')]; return l.length > 11 && l.every((b) => { const i = b.querySelector('img'); return !!i && i.complete && i.naturalWidth > 0; }); }, W, 8000);
         await page.waitForTimeout(400);
         const r = await page.evaluate(LOOK, W), where = at + (all ? ', every weapon' : '');
         await shot(page, 'talents-iron-' + at + (all ? '-all' : ''));

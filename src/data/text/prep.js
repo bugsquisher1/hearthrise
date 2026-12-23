@@ -213,8 +213,4 @@ export const PREP_TEXT = Object.freeze({
   ready_word: 'ready',
   roles: 'Other ways to fight',
   /* the new interface's tabs (?ui=iron, src/shell/windows/hunt-prep.js) */
-  tab_bar: 'Action Bar',
-  tab_tactics: 'Tactics',
-  tab_setups: 'Setups',
-  tab_setup: 'Setup',
 });

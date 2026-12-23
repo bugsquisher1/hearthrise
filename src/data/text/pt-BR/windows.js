@@ -13,6 +13,8 @@ export const WINDOWS = {
   help_shop: 'Compre ferramentas e equipamento e venda seus espólios. As Bênçãos ficam em Serviços.',
   help_skills: 'Comece um serviço ou veja os ofícios.',
   help_prep: 'Escolha uma montagem e pressione Usar antes da caçada.',
+  help_loadouts: 'Escolha uma predefinição para alterá-la. Equipar veste o equipamento e usa a Barra de Ação dela.',
+  loadouts: 'Predefinições',
   key_to: 'para',
   profile: 'Perfil do Personagem',
   help_configure: 'Escolha o que este espaço faz e depois quando ele dispara.',

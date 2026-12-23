@@ -35,38 +35,38 @@ import { whole } from '../../render/format.js';
 import { readinessOf, readinessLine } from '../readiness.js';
 import { t } from '../../render/player-text.js';
 import { setupsHtml, patchSetups, actSetups } from './hunt-prep/setups.js';
-import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft } from './hunt-prep/builder.js';
+import { builderHtml, basicPressHtml, patchBuilder, actBuilder, dropDraft, draftDirty } from './hunt-prep/builder.js';
 import { holdAsks } from '../armed-ask.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { runIntent } from '../intent-words.js';
-import { uiIron } from '../../render/ui-skin.js';
-import { setupsOf } from '../hunt-go.js';
+import { ironDoor } from './social-iron/door.js';
+import { lazySheet } from '../lazy-sheet.js';
 
 /* a food or a drink: a bar slot of its own eats or drinks it (bar-assign.js barKind) */
 const barConsume = (id) => { const k = barKind(id); return k === 'food' || k === 'drink'; };
 
 const SCRATCH = new WeakMap();
-/* the new interface's tabs (?ui=iron): the bar first, then how the hero fights, then the saved loadouts */
-const IRON_TABS = Object.freeze([['bar', 'prep.tab_bar'], ['tactics', 'prep.tab_tactics'], ['setups', 'prep.tab_setups']]);
+/* THE NEW INTERFACE'S PAGE (?ui=iron): Loadouts, its body and sheet asked for the first time it is drawn (./social-iron/door.js) */
+const IRON = ironDoor(new URL('./hunt-prep/loadouts.js', import.meta.url).href + new URL(import.meta.url).search,
+  lazySheet(new URL('../../styles/iron-loadouts.css', import.meta.url).href + new URL(import.meta.url).search, 'iron-loadouts'));
 /* The window's state for one character: `pending` and `msg` (intent-words.js runIntent), `naming` the setup whose name
    field is open, `arming` the setup whose Delete asked, `adding` the New row open, `readyOpen` the checklist shown, and
-   the builder's draft (builder.js): `picked`, `draft`, `base`, `read`, `stale`, `sorted`, `drag`. */
+   the builder's draft (builder.js): `picked`, `draft`, `base`, `read`, `stale`, `sorted`, `drag`. The new interface's page (hunt-prep/loadouts.js) keeps
+   `leave` (where the player was going when changes not saved were asked about) and `page` ('supplies' or ''). */
 export const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = holdAsks('hunt-prep', { pending: false, msg: '', naming: null, arming: null, armingEquipped: false, adding: false, readyOpen: false, picked: null, draft: null, draftFor: null, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, roleHint: null, drag: null }, { arming: null, armingEquipped: false }); SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('hunt-prep', { pending: false, msg: '', naming: null, arming: null, armingEquipped: false, adding: false, readyOpen: false, picked: null, draft: null, draftFor: null, base: '', read: null, stale: false, sorted: false, cleared: false, basic: false, roleHint: null, drag: null, leave: null, page: '' }, { arming: null, armingEquipped: false, leave: null }); SCRATCH.set(cs, s); }
   return s;
 };
 
 /** The skeleton (built once per opening). A fresh opening throws any old draft away: it starts from the server's row. */
 export function renderHuntPrep(ctx) {
   if (ctx && ctx.character) dropDraft(scratchOf(ctx.character));
-  /* THE NEW INTERFACE (?ui=iron): three tabs over the one builder, opening on the Action Bar of the setup in use, the rules that fire
-     in a fight (independent review B6: Hunt Prep starts from the active rule). Every control is today's; the tabs only choose what shows. */
-  const iron = !!ctx && uiIron(ctx.doc);
-  if (iron && ctx.character) scratchOf(ctx.character).ironTab = 'bar';
-  return '<div class="hw-prep hpb"' + (iron ? ' data-iron-tab="bar"' : '') + '>'
-    + (iron ? '<nav class="hpi-tabs" role="tablist">' + IRON_TABS.map(([id, key]) => '<button type="button" role="tab" class="hpi-tab" data-hs-act="prep-tab" data-tab="' + id + '" aria-selected="' + (id === 'bar') + '">' + t(key) + '</button>').join('')
-      + '<span class="hpi-setup"><small>' + t('prep.tab_setup') + '</small> <b></b></span></nav>' : '')
+  if (ctx && IRON.on(ctx.doc)) {
+    if (ctx.character) Object.assign(scratchOf(ctx.character), { leave: null, page: '', naming: null, adding: false, msg: '' });
+    return '<div class="ld-host"></div>';
+  }
+  return '<div class="hw-prep hpb">'
     + '<div class="hpb-left">' + setupsHtml(basicPressHtml()) + '</div>'
     + '<div class="hpb-right">'
     + '<section class="hpb-carry" hidden><h3 class="hw-ledger-head hw-carry-head">' + t('prep.carry_head') + '</h3>'
@@ -90,23 +90,16 @@ function readyRow(ctx) {
 renderHuntPrep.patch = function patchHuntPrep(body, ctx) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
-  const root = body.querySelector('.hw-prep');
   const repaint = () => renderHuntPrep.patch(body, ctx);
+  const host = body.querySelector('.ld-host');
+  if (host) { IRON.patch(host, repaint, (m) => m.patchLoadouts(host, ctx, sc, repaint)); return; }
+  const root = body.querySelector('.hw-prep');
   const h = huntOf(cs);
   const hunting = !!h && !h.ended;
   patchSetups(root, ctx, sc, hunting);
   patchCarry(root, ctx, cs, sc, hunting);
   patchBuilder(root, ctx, sc, hunting, repaint);
   /* THE FOOTER'S READINESS: this hero's line (green when ready, red when short); a press shows every open hero's checklist. */
-  /* the new interface's tab (?ui=iron): the window shows the one the player picked */
-  if (root.hasAttribute('data-iron-tab')) {
-    const tab = sc.ironTab || 'bar';
-    attr(root, 'data-iron-tab', tab);
-    for (const b of root.querySelectorAll('.hpi-tab')) attr(b, 'aria-selected', String(b.getAttribute('data-tab') === tab));
-    /* the setup the tabs edit, named beside them (its list is the Setups tab) */
-    const on = (setupsOf(cs) || []).find((x) => x.preset === sc.picked);
-    text(root.querySelector('.hpi-setup b'), on ? on.name : '');
-  }
   const peers = ctx.peers();
   const mine = readinessOf(cs);
   const line = root.querySelector('.hpb-ready');
@@ -170,6 +163,11 @@ renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => renderHuntPrep.patch(body, ctx);
+  const host = body.querySelector('.ld-host');
+  if (host) {
+    const own = IRON.body ? IRON.body.actLoadouts(host, ctx, sc, action, ev, el, repaint) : true;
+    if (own !== undefined) return own;
+  }
   if (action === 'carry' && ev.type === 'click') {
     const row = (carryRows(cs) || []).find((r) => r.id === el.getAttribute('data-item'));
     const at = el.getBoundingClientRect();
@@ -182,11 +180,21 @@ renderHuntPrep.act = function actHuntPrep(ctx, body, action, ev, el) {
     if (!sc.pending && barConsume(id)) runIntent(sc, repaint, () => assignToBar(cs, id), t('prep.putting_on_bar'), null, cs);
     return true;
   }
-  if (action === 'prep-tab' && ev.type === 'click') { sc.ironTab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action === 'ready' && ev.type === 'click') { sc.readyOpen = !sc.readyOpen; repaint(); return true; }
   if (action === 'close' && ev.type === 'click') { dropDraft(sc); ctx.wm.close('hunt-prep'); return true; }
   const done = actSetups(ctx, body, sc, repaint, action, ev, el);
   if (done !== undefined) return done;
   return actBuilder(ctx, body, sc, repaint, action, ev, el);
 };
-renderHuntPrep.events = Object.freeze(['keydown', 'pointerdown']);
+/* the pointer's own events only once the new page is in: its tooltips are read from them */
+const EVENTS = Object.freeze(['keydown', 'pointerdown']), IRON_EVENTS = Object.freeze([...EVENTS, 'mouseover', 'mouseout']);
+Object.defineProperty(renderHuntPrep, 'events', { get: () => (IRON.body ? IRON_EVENTS : EVENTS) });
+renderHuntPrep.title = (ctx) => (IRON.on(ctx && ctx.doc) ? t('windows.loadouts') : null);
+
+/** ?ui=iron: may the player's press shut the window now? With changes not saved the page asks (Cancel, Discard, Save) and it stays (../start-open.js shutAsk). */
+export function mayShutPrep(cs) {
+  const sc = SCRATCH.get(cs);
+  if (!sc || sc.pending || !draftDirty(sc)) return true;
+  sc.leave = { to: 'close' };
+  return false;
+}

@@ -29,6 +29,7 @@
 //   typing   true: a window opened to type in (Chat). An open by a press hands its field the caret (takeCaret); its key
 //            while it is open hands the caret back instead of closing it; the open at start leaves the caret alone
 //   resizable true: a grip resizes it, the size kept per character (src/shell/window-sizes.js)
+//   ironHelp    its help line there, where the new window is another one (Hunt prep: Loadouts)
 //   ironBox  under ?ui=iron, a resizable row's starting and smallest size: [w, h, min w, min h] (Chat: windows/chat-iron.js)
 //   height   the starting height of a home or resizable row, CSS px
 //   share    the most of the World's width a home row takes until the player sizes it (QA pass 13: at 1280x720 Chat stood on half the hero)
@@ -157,7 +158,7 @@ export const SHELL_WINDOWS = Object.freeze([
      glyph, the name, the key), so does Hunt prep under a ground's Go as, and P. Its glyph is a written plan (Tyler 2026-11-17: the
      tick it had read as a confirm, and nobody found Hunt prep behind it). It rises over the bar in town when it needs the room (Coordinator
      review 2026-11-17: at 1518x845 the dock left it 526 px and its bar's slots 11-20 ran under Close and Save; the bar it edits is this). */
-  Object.freeze({ id: 'hunt-prep', size: 'm', label: 'Hunt prep', key: 'p', launcher: false, glyph: 'uiQuests', width: 1040, object: 'plain', over: true, rise: true, help: 'windows.help_prep' }),
+  Object.freeze({ id: 'hunt-prep', size: 'm', label: 'Hunt prep', key: 'p', launcher: false, glyph: 'uiQuests', width: 1040, ironWidth: 800, object: 'plain', over: true, rise: true, help: 'windows.help_prep', ironHelp: 'windows.help_loadouts' }),
   /* Week plan step 16 + QoL 3: the party, and every open character on one screen (opened from the
      character strip's "All characters", so it takes no launcher icon). */
   Object.freeze({ id: 'hunt-party', size: 'm', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, ironWidth: 880, object: 'plain' }),

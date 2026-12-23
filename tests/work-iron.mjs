@@ -106,8 +106,8 @@ async function checks(overrides, shots, opts) {
       const r = await page.evaluate(LOOK, W);
       await shot(page, 'work-iron-' + viewport.width);
       if (!r || r.tools.join() !== 'Lv 1,Lv 1,Lv 5,Lv 1,Lv 12,Lv 24,Lv 1,Lv 1,Lv 1' || r.picked !== 'cooking' || r.job !== 'meal_b0') fails.push('WK-1 the rack or the pick' + at + ' reads ' + JSON.stringify(r));
-      else if (!r.start || !r.convSeen || r.over || r.amount !== '438' || r.out !== '438 Cooked Shrimp' || r.takes !== '3 h 39 m' || !/^about 13,1\d\d$/.test(r.xp) || r.then !== THEN || r.cost !== 'None'
-        || r.supply !== 'Enough for 4 h 8 m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9 h of work left/.test(r.tool) || r.day !== '8 h' || !/^Resets in /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
+      else if (!r.start || !r.convSeen || r.over || r.amount !== '438' || r.out !== '438 Cooked Shrimp' || r.takes !== '3h 39m' || !/^about 13,1\d\d$/.test(r.xp) || r.then !== THEN || r.cost !== 'None'
+        || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9h of work left/.test(r.tool) || r.day !== '8h' || !/^Resets in /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
       if (r && r.small.length) fails.push('WK-1 text under 12 px' + at + ': ' + r.small.slice(0, 3).join(' | '));
       if (errors.length) fails.push('WK-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       if (runs('WK-2') && r && r.job === 'meal_b0') {
@@ -132,7 +132,7 @@ async function checks(overrides, shots, opts) {
         await wait(page, (w) => !!document.querySelector(w + '.wk-run:not([hidden])'), W, 4000);
         const run = await page.$eval(W + '.wk-board', (b) => ({ left: b.querySelector('[data-f="left"] > b').textContent, sofar: b.querySelector('[data-f="sofar"] > b').textContent, end: b.querySelector('.wk-end').textContent, start: !b.querySelector('.wk-do').hidden }));
         await shot(page, 'work-iron-running-' + viewport.width);
-        if (!/^2 h [45] m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop' || run.start) fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
+        if (!/^2h [45]m$/.test(run.left) || run.sofar !== '0 of 250 Cooked Shrimp' || run.end !== 'Stop' || run.start) fails.push('WK-2 the running job' + at + ' reads ' + JSON.stringify(run));
       }
       if (runs('WK-3') && viewport.width === 1920) {
         /* the running job of WK-2 ends on the server first: the board is an order board again */
@@ -143,7 +143,7 @@ async function checks(overrides, shots, opts) {
         await click(page, '[data-hs-act="wjob"][data-id="bar_b0"]', 300);
         /* the crafted hammer: 15 h of life, 13 worn, so 2 h left (the Shop tool's 12 h would read it as spent; economy thread's review) */
         const hammer = await page.$eval(W + '.wk-board [data-f="tool"] > b', (b) => b.textContent);
-        if (hammer !== 'Smithing Hammer, 2 h of work left') fails.push('WK-3 the crafted tool' + at + ' reads ' + JSON.stringify(hammer));
+        if (hammer !== 'Smithing Hammer, 2h of work left') fails.push('WK-3 the crafted tool' + at + ' reads ' + JSON.stringify(hammer));
         /* Bronze Bars: 7 is all the ore allows; the board says so with no short block; Turnip Juice lacks every turnip */
         await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300);
         await click(page, '[data-hs-act="wjob"][data-id="meal_b1"]', 400);

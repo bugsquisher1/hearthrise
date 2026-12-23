@@ -70,7 +70,7 @@ async function pure(base) {
     if (!/^Blessings: None\. Next Blessing: 900 gp \(Shop › Services\)$/.test(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')[2] || '')) fails.push('QW-DIE a boss room with no Blessing reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, false), peers: () => [] }, null, 'bold')));
     /* BR-1: a boss room on a safe Risk says where its party falls back, the stance's own line and the holding tank's, and no death; under another account's leader it says the one Risk that kills */
     const safe = ['careful', 'steady'].map((r) => RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, null, r).join('|'));
-    if (safe.join(' / ') !== 'Fall Back: Below 45% Health (Tank 31%) / Fall Back: Below 25% Health (Tank 17%)') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
+    if (safe.join(' / ') !== 'Retreat: Below 45% Health (Tank 31%) / Retreat: Below 25% Health (Tank 17%)') fails.push('QW-DIE a boss room on Careful and Steady reads ' + safe.join(' / '));
     if (RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null).join('|') !== 'Death: Bold Only') fails.push('QW-DIE a room another account leads reads ' + JSON.stringify(RD.roomDeathLines({ character: hero(40, true), peers: () => [] }, { id: 'p', isLeader: false }, null)));
   }
 
@@ -122,7 +122,7 @@ async function pure(base) {
     for (const t of TALLY_TASKS) {
       const words = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }).join(' · ');
       /* the Mill Cellar ends at Level 5, before the party comes: one time is its whole story */
-      if (t.hunt === 'mill_cellar') { if (!/, about 3 m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
+      if (t.hunt === 'mill_cellar') { if (!/, about 3m$/.test(words)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify(words)); continue; }
       /* the daily board's tasks are counted for a four alone (owner 2026-12-12: nothing is tuned on a lone hero): a party reads its time, a hero alone its Level */
       if (t.daily) {
         const party = TW.rowLevelParts({ task: t.id, bandMin: HUNT_INDEX[t.hunt].band[0] }, { party: true }).join(' · ');
@@ -135,7 +135,7 @@ async function pure(base) {
       if (!/^Level \d+, about [\d.]+ [hm]$/.test(words) || !/^Level \d+, about [\d.]+ [hm]$/.test(four)) fails.push('QW-TALLY ' + t.id + ' reads ' + JSON.stringify([words, four]));
     }
     const wolves = TW.rowLevelParts({ task: 'thicket_gray_wolves', bandMin: 5 }).join(' · ');
-    if (wolves !== 'Level 5, about 45 m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
+    if (wolves !== 'Level 5, about 45m') fails.push('QW-TALLY the Gray Wolves read ' + JSON.stringify(wolves));
     /* TL-2 (12-targets 22): a task past the rats is an evening's goal for a four and at most 2.5 h alone, whichever way it fights; her gold is the task's hours of wage, so a
        count never moves it. tests/tally-hours.mjs plays the hours */
     const tl1 = Object.fromEntries(TALLY_TASKS.map((t) => [t.id, t])), counts = [tl1.thicket_gray_wolves.count, tl1.wickstead_turncoats.count, tl1.glade_poachers.count];

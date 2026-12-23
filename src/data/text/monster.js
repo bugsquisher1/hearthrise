@@ -34,7 +34,7 @@ export const MONSTER_TEXT = Object.freeze({
   hp: 'Health',
   max_hit: 'Max Hit',
   swing: 'Attack Speed',
-  swing_value: '{secs} s',
+  swing_value: '{secs}s',
   casts: 'Abilities',
   deals: 'Damage Type',
   weak: 'Weakness',
@@ -77,7 +77,7 @@ export const MONSTER_TEXT = Object.freeze({
   ix_slain: 'Killed {slain} / {total}',
   ix_band: 'Level {lo}–{hi}',
   ix_level: 'Lv {level}',
-  ix_boss: 'Lv {level} Boss',
+  ix_boss: 'Lv. {level} Boss',
   band_cache: 'Cache',
   band_signature: 'Signature',
 });

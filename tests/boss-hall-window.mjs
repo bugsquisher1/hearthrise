@@ -237,8 +237,8 @@ async function checks(overrides) {
     }, { named: NAMED, namedRow: ROWS[NAMED], hall: { ...HALL_ROW } });
     const b = r.bars;
     /* BH-3 */
-    if (b.soon.flare !== 'Squeal in 7 s' || b.soon.fill !== '65%' || b.soon.casting) fails.push('BH-3 the countdown reads ' + JSON.stringify(b.soon));
-    if (b.raging.flare !== 'Squeal in 2 s' || b.raging.fill !== '80%') fails.push('BH-3 under his line the countdown reads ' + JSON.stringify(b.raging));
+    if (b.soon.flare !== 'Squeal in 7s' || b.soon.fill !== '65%' || b.soon.casting) fails.push('BH-3 the countdown reads ' + JSON.stringify(b.soon));
+    if (b.raging.flare !== 'Squeal in 2s' || b.raging.fill !== '80%') fails.push('BH-3 under his line the countdown reads ' + JSON.stringify(b.raging));
     if (b.casting.flare !== 'Squeal is coming' || !b.casting.casting) fails.push('BH-3 a windup reads ' + JSON.stringify(b.casting));
     if (b.noLive.flare !== null) fails.push('BH-3 with no prediction the bar counts ' + JSON.stringify(b.noLive.flare));
     if (b.noHasten.flare !== null) fails.push('BH-3 a boss with no hasten counts ' + JSON.stringify(b.noHasten.flare));
@@ -275,7 +275,7 @@ async function checks(overrides) {
     if (pn.otherSetup.food !== null) fails.push('BH-1 the hall judges the bar on now while another setup is picked to go: ' + JSON.stringify(pn.otherSetup));
     for (const [k, x] of Object.entries(pn)) if (/[{}]/.test(Object.values(x).join(' '))) fails.push('BH-1 ' + k + ' left a slot unfilled: ' + JSON.stringify(x));
     /* BH-2 */
-    if (r.sentAfterWarn !== 0 || !r.warned.warn || r.warned.title !== 'Fight the Hall Boss?' || r.warned.alone !== null || !/^Uses your Goblin Totem, win or lose\nTime limit: 10 min$/.test(r.warned.b) || r.warned.go !== 'Use the Goblin Totem') fails.push('BH-2 the first press: ' + r.sentAfterWarn + ' sent, the warning reads ' + JSON.stringify(r.warned));
+    if (r.sentAfterWarn !== 0 || !r.warned.warn || r.warned.title !== 'Fight the Hall Boss?' || r.warned.alone !== null || !/^Uses your Goblin Totem, win or lose\nTime limit: 10m$/.test(r.warned.b) || r.warned.go !== 'Use the Goblin Totem') fails.push('BH-2 the first press: ' + r.sentAfterWarn + ' sent, the warning reads ' + JSON.stringify(r.warned));
     if (/[{}]/.test(Object.values(r.warned).join(' '))) fails.push('BH-2 the warning left a slot unfilled: ' + JSON.stringify(r.warned));
     if (!r.partyWarn.warn || r.partyWarn.alone !== null) fails.push('BH-2 a party\'s leader reads the warning ' + JSON.stringify(r.partyWarn));
     if (r.calls.length !== 1 || r.calls[0].name !== 'hr_boss_hall_enter' || Object.keys(r.calls[0].args).sort().join() !== 'p_hall,p_idem,p_slot'
@@ -292,7 +292,7 @@ async function checks(overrides) {
     if (d.seatSent.join() !== 'hr_boss_hall_enter') fails.push('BH-5 the confirm for another seat\'s key sent ' + JSON.stringify(d.seatSent));
     /* BH-6: THE DAILY PRIZE (2027-04-25-boss-daily.sql), label lines, the wait on the server's clock */
     if (d.seatKey.loot !== 'Loot: available|Party loot: 2 of 2') fails.push('BH-6 a party with the day\'s prize to take reads ' + JSON.stringify(d.seatKey.loot));
-    if (d.taken.loot !== 'Loot: claimed today|Next: 6 h 12 m') fails.push('BH-6 a hero who took it today reads ' + JSON.stringify(d.taken.loot));
+    if (d.taken.loot !== 'Loot: claimed today|Next: 6h 12m') fails.push('BH-6 a hero who took it today reads ' + JSON.stringify(d.taken.loot));
     if (d.left.loot !== 'Loot: available') fails.push('BH-6 a hero with the day\'s to take reads ' + JSON.stringify(d.left.loot));
     if (d.noSection.loot !== '' || pn.one.loot !== '') fails.push('BH-6 with no word from the server the loot line reads ' + JSON.stringify([d.noSection.loot, pn.one.loot]));
     if (d.noneWarn.lootNote !== 'Loot: none today, the key is still used') fails.push('BH-6 with nobody able to take today\'s prize the confirm reads ' + JSON.stringify(d.noneWarn.lootNote));

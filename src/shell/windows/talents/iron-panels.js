@@ -18,7 +18,7 @@ import { PLAN_KEY } from '../../../session/talent-sections.js';
 import { resetTalents, saveBuild, setTalentAuto, spendPlan } from '../../../session/talent-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { IK } from '../../../render/iron-kit.js';
-import { gold, localWhen, whole } from '../../../render/format.js';
+import { dayLeft, gold, whole } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import '../../../data/text/late/roads.js';
 import '../../../data/text/late/talents.js';
@@ -33,8 +33,6 @@ export const autoOn = (v) => !!v.tl.auto && v.tl.auto !== 'route';
 /** Does it spend them on the saved build? */
 const follows = (v) => v.tl.auto === 'route';
 
-/* resets are counted by the server's day (UTC) */
-const dayEnds = (now) => { const d = new Date(now); d.setUTCHours(24, 0, 0, 0); return localWhen(d.getTime(), d.getTime()); };
 const quoteOf = (v) => (v.tl.spent > 0 ? v.tl.reset : null);
 /* the next one's price: the first paid one after a free one, else double (core/wage.js) */
 const nextPrice = (v, q) => (q.price ? Math.ceil((q.price * TALENT_RESET.growthNum) / TALENT_RESET.growthDen) : resetPrice(v.level, 0));
@@ -58,7 +56,7 @@ export function footHtml(v, sc, now, book) {
   }
   const on = autoOn(v), price = priceWords(v), q = quoteOf(v), paid = v.level >= TALENT_RESET.freeUntilLevel;
   const rows = paid && q ? [[t('roads.next_reset'), gold(nextPrice(v, q))], [t('roads.premium'), t('roads.premium_free')]] : [];
-  const tip = book.add('price', { name: t('roads.reset_cost'), sub: q && q.price ? gold(q.price) : t('roads.free'), lines: [t('roads.price_tip', { level: TALENT_RESET.freeUntilLevel, time: dayEnds(now) })], rows })['data-ic-tip'];
+  const tip = book.add('price', { name: t('roads.reset_cost'), sub: q && q.price ? gold(q.price) : t('roads.free'), lines: [t('roads.price_tip', { level: TALENT_RESET.freeUntilLevel, time: dayLeft(now) })], rows })['data-ic-tip'];
   const autoTip = book.add('auto', { name: t('roads.auto'), sub: t(on ? 'roads.on' : 'roads.off'), lines: [t('roads.auto_tip')], rows: v.left > 0 && !on ? [[t('roads.points_available'), whole(v.left)]] : [] })['data-ic-tip'];
   const pop = (id, label, off = false) => IK.btn(label, { act: 'it-pop', sel: sc.pop === id, off, attrs: { 'data-pop': id, 'aria-expanded': String(sc.pop === id) } });
   return '<button type="button" class="it-auto" role="switch" data-hs-act="it-auto" aria-checked="' + on + '" data-ic-tip="' + autoTip + '"' + (sc.pending ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(t('roads.auto')) + ' <b>' + esc(t(on ? 'roads.on' : 'roads.off')) + '</b></button>' + IK.vdiv()
@@ -76,7 +74,7 @@ function resetPanel(v, now) {
   const purse = goldOf(v.cs), left = purse === null ? null : purse - q.price, free = v.level < TALENT_RESET.freeUntilLevel;
   const rows = IK.row(t('roads.reset_cost'), q.price ? gold(q.price) : t('roads.free'), { tone: q.price ? 'gold' : '' })
     + (left === null || !q.price ? '' : left < 0 ? IK.row(t('roads.gold_needed'), gold(-left), { tone: 'loss' }) : IK.row(t('roads.gold_left'), gold(left)))
-    + (free ? IK.row(t('roads.free_resets'), t('roads.until_level', { level: TALENT_RESET.freeUntilLevel })) : IK.row(t('roads.next_reset'), gold(nextPrice(v, q))) + IK.row(t('roads.price_back'), dayEnds(now)));
+    + (free ? IK.row(t('roads.free_resets'), t('roads.until_level', { level: TALENT_RESET.freeUntilLevel })) : IK.row(t('roads.next_reset'), gold(nextPrice(v, q))) + IK.row(t('roads.price_back'), dayLeft(now)));
   const short = left !== null && left < 0;
   return box(t('roads.reset'), counted(t('roads.refunded', { count: v.tl.spent }), v.tl.spent) + rows, IK.btn(t('roads.cancel'), { act: 'it-pop', attrs: { 'data-pop': '' } }) + IK.btn(t('roads.confirm_reset'), { act: 'it-reset', primary: !short, off: short }));
 }

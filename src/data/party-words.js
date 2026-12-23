@@ -50,7 +50,7 @@ const CAME_HOME_BECAUSE = loc(Object.freeze({
   hours: 'Your party came home. {member} hit their time limit.',
   no_fight: 'Your party came home. {member} couldn\'t land a hit.',
   /* the world's kills are the whole party's, so the line names the span, not a member */
-  no_kills: 'Your party came home. Nobody got a kill in ' + NO_KILL_END_MIN + ' min.',
+  no_kills: 'Your party came home. Nobody got a kill in ' + NO_KILL_END_MIN + 'm.',
   outgrown: 'Your party came home. {member} outgrew this ground.',
   /* a full bag sends only that hero home (hunt-sessions.js ENDS_ALONE): the party comes home for it only from a boss room, one fight */
   bag_full: 'Your party came home. {member}’s bag is full.',
@@ -85,7 +85,7 @@ export const andWords = (names) => joinWords(names);
 export function staminaLowWords(member, ms, hero, together) {
   const min = Math.max(1, Math.ceil(ms / 60000));
   const names = [].concat(hero).filter(Boolean);
-  const low = say('{names}: {min} min of stamina left', { names: andWords([].concat(member)), min });
+  const low = say('{names}: {min}m of stamina left', { names: andWords([].concat(member)), min });
   return low + (together && names.length ? say({ one: ', then {names} comes home too', other: ', then {names} come home too' }, { count: names.length, names: andWords(names) }) : '');
 }
 

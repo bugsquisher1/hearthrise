@@ -74,7 +74,7 @@ export const CHARACTER_TEXT = Object.freeze({
   tip_hit: 'The chance for a basic attack to hit a creature of the same Level. Based on combat skill and gear.',
   tip_hit_2: 'Creatures with higher defense are harder to hit.',
   tip_crit: 'The chance for a basic attack to deal 50% more damage. Based on gear.',
-  tip_crit_2: 'Abilities do not critically hit.',
+  tip_crit_2: 'On hunting grounds, it instead raises the average damage of attacks and abilities, by up to 7%.',
   tip_defense: 'Defense from armor and shield, added to the Defense skill.',
   tip_defense_2: 'Higher Defense makes creatures miss more often.',
   tip_physical: 'Reduces the damage of physical hits on hunting grounds, compared with no gear.',

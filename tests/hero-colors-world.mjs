@@ -27,6 +27,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { waitWin } from './_client-harness.mjs';
+import { leftAs } from './_left.mjs';
 /* The words come from their homes, never a pasted copy that drifts: the creation step's line from the text home over the starting outfit's
    row, an outfit's parts and its no-colors line from the outfit rows (src/data/outfits.js), the try-on's frame from the Outfit tab's own
    showsWords (src/shell/windows/character/outfit.js). */
@@ -243,7 +244,7 @@ try {
   await page.click('[data-hs-act="of-colors"]');
   await page.waitForFunction(() => /times a day/.test(document.querySelector('.hw-cs-outfit .hh-intent-msg').textContent), null, { timeout: 15000 }).catch(() => null);
   const said9 = await page.evaluate(() => document.querySelector('.hw-cs-outfit .hh-intent-msg').textContent);
-  step('CW-9 past the cap the words say so, with the row\'s number', said9 === 'You\'ve used today\'s color changes (2). More come at midnight UTC.', said9);
+  step('CW-9 past the cap the words say so, with the row\'s number', leftAs(said9) === 'You\'ve used today\'s color changes (2). Resets in {left}.', said9);
   step('CW-9 and nothing is charged', await purse() === was9, await purse());
   if (shots) await a.shot('outfit-limit');
   await sql(`update public.hr_sink_rules set per_day = 100 where sink_id = 'hero_colors'`);

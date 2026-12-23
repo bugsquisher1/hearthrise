@@ -63,7 +63,7 @@ export const CONTROLS = {
   pick_colors: 'Wybierz kolory',
   stop: 'Przerwij',
   disband: 'Rozwiąż',
-  dispatch_loot: 'Rozdziel łupy',
+  dispatch_loot: 'Zastosuj zasady łupów',
   hunt_again: 'Poluj znowu',
   open_bag: 'Otwórz Ekwipunek',
   expand: 'Powiększ',

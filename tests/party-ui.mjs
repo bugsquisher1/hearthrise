@@ -910,11 +910,11 @@ async function pureRules(M, base) {
     const cs = { read: (k) => (k === 'party' ? sec : k === 'now' ? new Date(at).toISOString() : undefined), serverNow: () => clock, now: () => mono, receivedAt: 0,
       load: async () => { loads++; return true; } };
     const said = () => M.PP.stateWords(M.PP.rosterOf(cs).members.find((m) => m.seat === 1));
-    if (said() !== 'Away, spot held 3 min') return 'at the answer the seat reads ' + said();
+    if (said() !== 'Away, spot held 3m') return 'at the answer the seat reads ' + said();
     clock = at + 61000;
-    if (said() !== 'Away, spot held 2 min') return 'a minute on, the keep still reads ' + said() + ' (frozen)';
+    if (said() !== 'Away, spot held 2m') return 'a minute on, the keep still reads ' + said() + ' (frozen)';
     clock = at + 10 * 60000;
-    if (said() !== 'Away, spot held 1 min' || M.PS.partyMembershipOf(cs).seats[1].seatMs !== 0) return 'past its keep the seat reads ' + said() + ', ' + M.PS.partyMembershipOf(cs).seats[1].seatMs;
+    if (said() !== 'Away, spot held 1m' || M.PS.partyMembershipOf(cs).seats[1].seatMs !== 0) return 'past its keep the seat reads ' + said() + ', ' + M.PS.partyMembershipOf(cs).seats[1].seatMs;
     /* A FRIEND'S SPOT IS HELD TWO DAYS (1587-friends-stay-grouped.sql): over an hour it says so with no count */
     clock = at; sec = party(true); sec.members[1].seat_ms = 47.5 * 3600000;
     if (said() !== 'Away, spot held') return 'a friend\'s spot, 47 h 30 min of it left, reads ' + said();
@@ -969,7 +969,7 @@ async function pureRules(M, base) {
     if (!mira || !mira.away || mira.seatMs !== 420000 || mira.level !== 4) return 'the away seat lost its clock: ' + JSON.stringify(mira);
     /* the row's words: an away seat says so with its clock, a seat in town says In town */
     const words = r.members.map((m) => M.PP.stateWords(m));
-    if (words[0] !== 'In town' || words[1] !== 'Away, spot held 7 min') return 'the town roster reads ' + JSON.stringify(words);
+    if (words[0] !== 'In town' || words[1] !== 'Away, spot held 7m') return 'the town roster reads ' + JSON.stringify(words);
     const hunt = { id: P, hunt: 'mill_cellar', max: 3, open: true, self: 7, leader: 7, self_seat: 0, leader_seat: 0,
       members: [{ seat: 0, unit: 7, hunting: true, name: 'Tyler', level: 5, weapon: 'sword', hp: 120, hp_max: 190, mana: 30, mana_max: 140, dps: 12.5, dealt: 900 },
                 { seat: 2, unit: null, hunting: false, name: 'Mira', level: 4, weapon: 'bow', hp: 150, hp_max: 150, away: false }] };
@@ -1170,7 +1170,7 @@ async function pureRules(M, base) {
     const acct = { userId: UID }, FRIEND = '99999999-0000-4000-8000-000000000041';
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
       W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
-    const want = ['', 'Party full. A joining friend replaces the newest hero.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
+    const want = ['', 'Party full. When a friend joins, your newest heroes leave the party to make room.', 'Your party is out hunting. Invite when it comes home.', 'Party full',
       'Invite sent to Mira. H3 and H2 step out to make room when they join.', 'Invite sent to Mira.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });
@@ -1211,7 +1211,7 @@ async function pureRules(M, base) {
     };
     const got = [board(false), board(true), board(null)];
     if (JSON.stringify(got) !== JSON.stringify(['|Offline', '|', '|'])) return 'the board reads offline, online, no friends list as ' + JSON.stringify(got);
-    return M.PP.seatWords({ away: true, seatMs: 60000 }, true) === 'Away, spot held 1 min' || 'an away seat reads ' + M.PP.seatWords({ away: true, seatMs: 60000 }, true);
+    return M.PP.seatWords({ away: true, seatMs: 60000 }, true) === 'Away, spot held 1m' || 'an away seat reads ' + M.PP.seatWords({ away: true, seatMs: 60000 }, true);
   });
 
   /* UI-LEAVE-ASK (friends playthrough 2026-12-13 F9: "Leave party" was one press with no question, as Disband and Remove are not): the first press
@@ -1604,7 +1604,7 @@ async function pureRules(M, base) {
     const cs = (await acc.open(0)).session;
     if (!cs) return 'the fixture character did not open';
     const LABEL = M.PT.t('away.line_falls');
-    if (LABEL !== 'Out of Stamina or Supplies' || M.PT.t('away.line_hunt_on') !== 'Continue Hunting' || M.PT.t('away.line_all_home') !== 'Return Together') return 'the switch reads ' + LABEL;
+    if (LABEL !== 'When Stamina or Supplies Run Out' || M.PT.t('away.line_hunt_on') !== 'Continue Hunting' || M.PT.t('away.line_all_home') !== 'Return Together') return 'the switch reads ' + LABEL;
     /* (lane/d-tower-dials 2026-12-11) the plan code's row names the switch by the same label, and the switch's tip names the rule's other
        ends and the ones that send only that hero home (party-leave.js title; hunt-sessions.js END_ORDER, LEAVES_ALONE, ENDS_ALONE) */
     const TIP = 'The same choice applies when a hero is down to the gold they wanted to keep, hits a stop rule or gets too strong for the ground. A hero who leaves, dies or fills their bag goes home alone.';
@@ -1869,11 +1869,11 @@ async function pureRules(M, base) {
     const centre = M.AL.createAlertCenter(acc);
     const a = (await acc.open(0)).session, b = (await acc.open(1)).session;
     await a.load(); await b.load();
-    if (lows(centre).length !== 1 || !/^Corwen: 12 min of stamina left, then (Tyler and Mira|Mira and Tyler) come home too$/.test(lows(centre)[0].text)) return 'two own heroes raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
+    if (lows(centre).length !== 1 || !/^Corwen: 12m of stamina left, then (Tyler and Mira|Mira and Tyler) come home too$/.test(lows(centre)[0].text)) return 'two own heroes raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
     /* per tick: the server's number moves, the line is re-worded, never raised again (by either hero) */
     for (const e of [srv.env[0], srv.env[1]]) seatOf(e).stamina_low_ms = 7 * 60000;
     await a.load(); await b.load(); await b.load();
-    if (lows(centre).length !== 1 || !/^Corwen: 7 min of stamina left/.test(lows(centre)[0].text)) return 'a tick re-raised or kept old words: ' + JSON.stringify(lows(centre).map((x) => x.text));
+    if (lows(centre).length !== 1 || !/^Corwen: 7m of stamina left/.test(lows(centre)[0].text)) return 'a tick re-raised or kept old words: ' + JSON.stringify(lows(centre).map((x) => x.text));
     /* a reload with both heroes, the server still saying it: no line */
     await a.flushResidue(); await b.flushResidue();
     const acc2 = account(M, srv);
@@ -1886,7 +1886,7 @@ async function pureRules(M, base) {
     if (lows(centre).length) return 'a refill left the line up';
     for (const e of [srv.env[0], srv.env[1]]) seatOf(e).stamina_low_ms = 5 * 60000;
     await b.load(); await a.load();
-    return (lows(centre).length === 1 && /^Corwen: 5 min of stamina left, then (Tyler and Mira|Mira and Tyler) come home too$/.test(lows(centre)[0].text)) || 'low again after a refill raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
+    return (lows(centre).length === 1 && /^Corwen: 5m of stamina left, then (Tyler and Mira|Mira and Tyler) come home too$/.test(lows(centre)[0].text)) || 'low again after a refill raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
   });
 
   /* AL-QA14 (QA pass 14: a one-account party of three ran low together, and System chat said it three times at 15 min and three toasts stood
@@ -1914,14 +1914,14 @@ async function pureRules(M, base) {
     for (const s of [0, 1, 2]) heroes.push((await acc.open(s)).session);
     for (const cs of heroes) await cs.load();
     const all = names[0] + ', ' + names[1] + ' and ' + names[2];
-    if (lows(centre).length !== 1 || lows(centre)[0].text !== all + ': 15 min of stamina left') return 'three own heroes low together raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
+    if (lows(centre).length !== 1 || lows(centre)[0].text !== all + ': 15m of stamina left') return 'three own heroes low together raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
     low(7 * 60000);
     for (const cs of heroes.slice().reverse()) await cs.load();
-    if (lows(centre).length !== 1 || lows(centre)[0].text !== all + ': 7 min of stamina left') return 'at 7 min the lines read ' + JSON.stringify(lows(centre).map((x) => x.text));
+    if (lows(centre).length !== 1 || lows(centre)[0].text !== all + ': 7m of stamina left') return 'at 7 min the lines read ' + JSON.stringify(lows(centre).map((x) => x.text));
     /* one of them refilled: the line names the two still low, and sends the third home with them */
     for (const e of Object.values(srv.env)) e.party.members.find((m) => m.seat === 1).stamina_low_ms = null;
     for (const cs of heroes) await cs.load();
-    if (lows(centre).length !== 1 || lows(centre)[0].text !== names[0] + ' and ' + names[2] + ': 7 min of stamina left, then ' + names[1] + ' comes home too') return 'one refilled, the lines read ' + JSON.stringify(lows(centre).map((x) => x.text));
+    if (lows(centre).length !== 1 || lows(centre)[0].text !== names[0] + ' and ' + names[2] + ': 7m of stamina left, then ' + names[1] + ' comes home too') return 'one refilled, the lines read ' + JSON.stringify(lows(centre).map((x) => x.text));
     /* THE SWEEP: a leader's pick over the floor is one notice a hero under it (2027-02-18-party-truth.sql), so the same three read ONE line
        naming all three, back in town (a warned ground speaks of the next hunt) */
     const town = fakeServer();
@@ -2346,8 +2346,8 @@ async function pureRules(M, base) {
     srv.env[0].party.leave_together = true;
     await cs.load();
     const stam = centre.list().find((a) => a.id === 'lowstam:' + srv.env[0].hunt.session_id + ':party');
-    if (!stam || stam.text !== hunting.name + ': 14 min of stamina left, then Tyler comes home too') return 'the low-stamina line reads ' + JSON.stringify(centre.list().map((a) => a.text));
-    if (M.PP.stateWords({ staminaLowMs: 13.5 * 60000 }) !== 'Stamina 14 min') return 'the panel reads ' + M.PP.stateWords({ staminaLowMs: 13.5 * 60000 });
+    if (!stam || stam.text !== hunting.name + ': 14m of stamina left, then Tyler comes home too') return 'the low-stamina line reads ' + JSON.stringify(centre.list().map((a) => a.text));
+    if (M.PP.stateWords({ staminaLowMs: 13.5 * 60000 }) !== 'Stamina 14m') return 'the panel reads ' + M.PP.stateWords({ staminaLowMs: 13.5 * 60000 });
     if (M.PP.rosterOf(cs).members.find((m) => m.seat === hunting.seat).staminaLowMs !== 13.5 * 60000) return 'the roster drops the low stamina';
     srv.env[0].hunt.ended = true;
     srv.env[0].hunt.session = Object.assign({}, srv.env[0].hunt.session, { end_reason: 'left', ended_at: '2026-10-17T12:30:00Z', phase: 'ended' });
@@ -2388,22 +2388,22 @@ async function pureRules(M, base) {
     if (!v) return 'HARNESS: the fixture is not a hunting party of two';
     const name = friend(v.e).name;
     let lines = v.centre.list().filter((a) => /^lowstam:/.test(a.id));
-    if (lines.length !== 1 || lines[0].text !== name + ': 1 min of stamina left, then Tyler comes home too') return 'the Start\'s read raised ' + words(lines);
+    if (lines.length !== 1 || lines[0].text !== name + ': 1m of stamina left, then Tyler comes home too') return 'the Start\'s read raised ' + words(lines);
     lines = await says(v, null);
     if (lines.length) return '[F7] the server stopped saying it and the line stood: ' + words(lines);
     if (M.PP.rosterOf(v.cs).members.find((m) => m.seat === friend(v.e).seat).staminaLowMs !== null) return '[F7] the party panel still shows a low stamina the server no longer says';
     /* (2) SAID AGAIN IS NEWS AGAIN, and the number is each read's: 13.5 min, then 4.2 min, one line re-worded. */
     lines = await says(v, 13.5 * 60000);
-    if (lines.length !== 1 || !lines[0].text.startsWith(name + ': 14 min of stamina left')) return 'the server said it again (13.5 min) and the lines read ' + words(lines);
+    if (lines.length !== 1 || !lines[0].text.startsWith(name + ': 14m of stamina left')) return 'the server said it again (13.5 min) and the lines read ' + words(lines);
     const key = lines[0].key;
     lines = await says(v, 4.2 * 60000);
-    if (lines.length !== 1 || lines[0].key !== key || !lines[0].text.startsWith(name + ': 5 min of stamina left')) return 'the server said 4.2 min and the lines read ' + words(lines);
+    if (lines.length !== 1 || lines[0].key !== key || !lines[0].text.startsWith(name + ': 5m of stamina left')) return 'the server said 4.2 min and the lines read ' + words(lines);
     /* (3) DISMISSED STAYS GONE while the server keeps saying it; a refill and a second low spell is a new warning. */
     v.centre.dismiss(key);
     if ((await says(v, 3.9 * 60000)).length) return 'a dismissed warning came back while the server still said it';
     if ((await says(v, null)).length) return 'a refill raised a line';
     lines = await says(v, 9 * 60000);
-    if (lines.length !== 1 || !lines[0].text.startsWith(name + ': 9 min of stamina left')) return 'low again after a refill, the lines read ' + words(lines);
+    if (lines.length !== 1 || !lines[0].text.startsWith(name + ': 9m of stamina left')) return 'low again after a refill, the lines read ' + words(lines);
     /* (4) AN EVENT IS NOT A LIVE LINE: "ran out: slot 2 takes over" happened, and no later read takes it back. */
     v.centre.say(v.cs, { id: 'out:' + v.e.hunt.session_id + ':k1', kind: 'low', session: v.e.hunt.session_id, text: 'Tyler’s Cooked Shrimp ran out.' });
     await v.cs.load();
@@ -2442,7 +2442,7 @@ async function pureRules(M, base) {
     const back = await open((e) => { friend(e).stamina_low_ms = null; }, clone(p1.srv.residue));
     if (!back || back.centre.list().some((a) => /^lowstam:/.test(a.id))) return 'on return a warning stood that the server does not say';
     lines = await says(back, 8 * 60000);
-    if (lines.length !== 1 || !lines[0].text.startsWith(name + ': 8 min of stamina left')) return 'back from a closed browser, a friend who refilled and ran low again raised ' + words(lines);
+    if (lines.length !== 1 || !lines[0].text.startsWith(name + ': 8m of stamina left')) return 'back from a closed browser, a friend who refilled and ran low again raised ' + words(lines);
     if ((await says(back, null)).length) return 'on the return path the line outlived the server\'s word';
     return true;
   });
@@ -2788,7 +2788,7 @@ async function pageRules(overrides, shots) {
           inside: !!br && br.left >= pr.left - 0.5 && br.right <= pr.right + 0.5, picks: pick('rule-hunt-on') + ',' + pick('rule-all-home'),
           rowBoxes: document.querySelectorAll('.hp-party .hp-m .hp-together').length };
       });
-      if (!rule.shown || rule.label !== 'Out of Stamina or Supplies' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
+      if (!rule.shown || rule.label !== 'When Stamina or Supplies Run Out' || rule.picks !== 'off,on' || !(rule.px >= 12) || !rule.inside || rule.rowBoxes) {
         fails.push('PR-8 [' + tag + '] the party panel’s rule reads ' + JSON.stringify(rule));
       }
       /* PR-8b A SEAT'S LINE READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove): the longest state a seat says,
@@ -2796,7 +2796,7 @@ async function pageRules(overrides, shots) {
       const seat = await page.evaluate(() => {
         const panel = document.querySelector('.hp-party'), pr = panel.getBoundingClientRect();
         /* the fullest row a leader sees: the longest role, a state, and Remove */
-        for (const m of panel.querySelectorAll('.hp-m')) { m.querySelector('.hp-role').textContent = 'Melee (shield)'; m.querySelector('.hp-state').textContent = 'Away, spot held 7 min'; m.querySelector('.hp-kick').hidden = false; }
+        for (const m of panel.querySelectorAll('.hp-m')) { m.querySelector('.hp-role').textContent = 'Melee (shield)'; m.querySelector('.hp-state').textContent = 'Away, spot held 7m'; m.querySelector('.hp-kick').hidden = false; }
         return Array.from(panel.querySelectorAll('.hp-m')).flatMap((m) => ['.hp-name', '.hp-role', '.hp-state', '.hp-kick'].map((q) => {
           const e = m.querySelector(q); if (!e || !e.getClientRects().length) return null;
           const r = e.getBoundingClientRect();
@@ -2808,7 +2808,7 @@ async function pageRules(overrides, shots) {
          with nothing said, and with the press's answer up, the panel's height is the same */
       const tall = await page.evaluate(() => {
         const panel = document.querySelector('.hp-party'), msg = panel.querySelector('.hp-msg'), all = (w) => { for (const e of panel.querySelectorAll('.hp-state')) e.textContent = w; return panel.getBoundingClientRect().height; };
-        const was = msg.textContent, out = { quiet: all(''), targeted: all('Targeted'), long: all('Away, spot held 7 min · Offline') };
+        const was = msg.textContent, out = { quiet: all(''), targeted: all('Targeted'), long: all('Away, spot held 7m · Offline') };
         msg.textContent = 'Leave the party?'; out.said = all(''); msg.textContent = was;
         return out;
       });
@@ -3053,7 +3053,7 @@ async function pageRules(overrides, shots) {
         if ((await pageB()) !== 'Enter||-') fails.push('UI-BRING [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await pageB()));
         await page.click(go);
         await page.waitForTimeout(650);
-        if ((await pageB()) !== 'Bring Druid and enter|Not in your party: Druid.|Enter alone' || since() !== '0,0,0') fails.push('UI-BRING [' + tag + '] the first press reads ' + JSON.stringify(await pageB()) + ' and sent (bring, party start, lone enter) ' + since());
+        if ((await pageB()) !== 'Bring Druid and Enter|Not in your party: Druid.|Enter Alone' || since() !== '0,0,0') fails.push('UI-BRING [' + tag + '] the first press reads ' + JSON.stringify(await pageB()) + ' and sent (bring, party start, lone enter) ' + since());
         await page.click(ALONE).catch(() => fails.push('UI-BRING [' + tag + '] Enter alone is not on screen'));
         await page.waitForTimeout(900);
         if (since() !== '0,0,1') fails.push('UI-BRING [' + tag + '] Enter alone sent (bring, party start, lone enter) ' + since());

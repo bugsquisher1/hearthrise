@@ -1,7 +1,7 @@
 // src/data/text/pl-PL/ironhud.js — src/data/text/ironhud.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const IRONHUD = {
   supplies: 'Zapasy',
-  equipped: 'Ekwipunek',
+  equipped: 'Wyposażenie',
   group_attack: 'Ofensywa',
   group_support: 'Wsparcie',
   group_healing: 'Leczenie',

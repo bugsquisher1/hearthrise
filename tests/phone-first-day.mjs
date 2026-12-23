@@ -65,7 +65,7 @@ function measure({ kind, picks }) {
   const bad = [];
   if (!document.fonts.check('700 16px "Alegreya Sans"')) bad.push('fixture: the game\'s own face did not load');
   if (kind === 'away') {
-    $('.haway-gone').textContent = 'Away 8 h 2 min';
+    $('.haway-gone').textContent = 'Away 8h 2m';
     $('.haway-lead').textContent = 'Your party is still hunting.';
     $('.haway-rows').innerHTML = ['Bramble', 'Tamsyn', 'Marigold', 'Osric'].map((n) => '<li class="haway-row"><b>' + n + '</b><span class="haway-said">Still hunting Wickstead.</span><small class="haway-nums">Reached Level 17 and earned 72,287 gp.</small></li>').join('');
     $('.haway-next').textContent = 'The Burning Tower is open to you. If you lose a fight there, you keep all your XP.';

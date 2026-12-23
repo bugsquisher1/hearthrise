@@ -11,6 +11,7 @@ import '../../data/text/late/house.js';
 import '../../data/text/late/estate.js';
 import { homeOf, chestsOf } from '../../session/home-sections.js';
 import { bagOf, bankOf, goldOf, nameOf } from '../../session/item-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { trainingOf } from '../../session/training-sections.js';
 import { hallWorksOf } from '../../session/hall-works-sections.js';
 import { PROPERTY_TIERS, ROOM_RUNGS, STORAGE_CHESTS } from '../../data/homestead-tiers.js';
@@ -19,7 +20,7 @@ import { HALL_WORKS } from '../../data/hall-works.js';
 import { say } from '../../data/lang.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, cls, markup, text, style, prop } from '../../render/paint.js';
-import { gold, whole } from '../../render/format.js';
+import { dayLeft, gold, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName } from '../widgets/bits.js';
 import { t } from '../../render/player-text.js';
@@ -175,7 +176,7 @@ function worksPanel(st, ws) {
   const v = worksView(w, WORK_NAMES, st.purse, ws.pending), nx = w.next, full = w.why === 'work_daily_cap';
   const pan = IK.row(t('estate.built'), t('estate.of', { n: w.owned, total: w.count })) + (w.perDay && w.boughtToday !== null ? IK.row(t('estate.built_today'), t('estate.of', { n: w.boughtToday, total: w.perDay }), full ? { tone: 'loss' } : {}) : '')
     + (w.owned ? IK.sec(t('estate.built')) + '<p class="ti-note">' + esc(WORK_NAMES.slice(0, w.owned).map((n) => say(n)).join(', ')) + '</p>' : '')
-    + (nx ? IK.sec(t('estate.next_work')) + '<div class="ti-next"><h3 class="ti-nm">' + esc(say(WORK_NAMES[nx.work] || '')) + '</h3></div>' + IK.row(t('estate.price_from'), t('estate.top_level')) + (full ? IK.row(t('estate.works_again'), t('estate.midnight'), { tone: 'loss' }) : '') : IK.row(t('estate.next_work'), t('estate.all_built')))
+    + (nx ? IK.sec(t('estate.next_work')) + '<div class="ti-next"><h3 class="ti-nm">' + esc(say(WORK_NAMES[nx.work] || '')) + '</h3></div>' + IK.row(t('estate.price_from'), t('estate.top_level')) + (full ? IK.row(t('estate.works_again'), dayLeft(serverNowOf(st.cs)), { tone: 'loss' }) : '') : IK.row(t('estate.next_work'), t('estate.all_built')))
     + (w.rule === null ? '' : '<div class="ti-line ti-skill"><span data-hs-act="ruletip"><b>' + esc(t('estate.auto_build')) + '</b></span>' + IK.btn(t(w.rule ? 'house.works_rule_on' : 'house.works_rule_off'), { act: 'works-rule', off: ws.pending, attrs: { 'aria-pressed': String(w.rule), 'aria-label': t('estate.auto_build') } }) + '</div>');
   return { pan, foot: nx ? afterHtml(st.purse, nx.price) + actsHtml(IK.btn(t('estate.priced', { action: t('house.build'), price: gold(nx.price) }), { act: 'works-ask', primary: v.canBuy, off: !v.canBuy, cls: 'is-wide' })) : '' };
 }

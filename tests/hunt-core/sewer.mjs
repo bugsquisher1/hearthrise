@@ -1233,7 +1233,7 @@ const cases = {
     const up = (more) => (M.tut.currentCard({ ...at.facts, ...more }) || {}).id;
     if (up({ job: false }) !== 'cook_catch') return 'R-02: with no job the cook card is not up: ' + up({ job: false });
     /* playtest loop 7: its job keeps the party in town, so never while the day still has hunting in it */
-    if (up({ job: false, staminaMs: 8 * 3600000 }) === 'cook_catch') return 'R-02: Cook your catch asks for a town job with 8 h of hunting left';
+    if (up({ job: false, staminaMs: 8 * 3600000 }) === 'cook_catch') return 'R-02: Cook your catch asks for a town job with 8h of hunting left';
     if (up({ job: { recipe: 'meal_b0', due: false } }) === 'cook_catch') return 'R-02: Cook your catch asks again over a running job';
     if (up({ job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'R-02: a finished job names no Collect: ' + up({ job: { recipe: 'meal_b0', due: true } });
     const due = M.tut.cardFor(card('job_due'), { ...at.facts, job: { recipe: 'meal_b0', due: true } });
@@ -1247,7 +1247,7 @@ const cases = {
     patchWorkBlocksPane({ querySelector: (q) => (q === '.hw-work-blocks' ? pane : null) }, { character: cs }, { pending: false });
     const ask = els.get('[data-hs-act="wblock-ask"]'), said = els.get('.hw-wblock-quote');
     if (!ask || !ask.hasAttribute('hidden')) return 'R-10: a work block the server will not sell shows a dead Buy';
-    if (!said || /Not enough of today/.test(said.textContent) || !/2 h/.test(said.textContent)) return 'R-10: the day_ending line reads ' + JSON.stringify(said && said.textContent);
+    if (!said || /Not enough of today/.test(said.textContent) || !/2h/.test(said.textContent)) return 'R-10: the day_ending line reads ' + JSON.stringify(said && said.textContent);
     return null;
   },
   /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step): the Path hides windows until their row is reached
@@ -1310,7 +1310,7 @@ const cases = {
     if ((say(R({ ...inThicket, supplies: own(3), stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'the stance changed, yet the stance card is up';
     /* A BEATING IS A RATE (panel 2026-11-01: "Your hero has eaten 35 times this hunt" over a full-health hero, 8.5 h in, about 4 an hour) */
     const H = 3600000;
-    if ((say(R({ ...inThicket, supplies: own(35), huntMs: 8.5 * H }, 'first_eat', 'food_when')) || {}).id === 'fight_settings') return '35 meals in 8.5 h read as a beating';
+    if ((say(R({ ...inThicket, supplies: own(35), huntMs: 8.5 * H }, 'first_eat', 'food_when')) || {}).id === 'fight_settings') return '35 meals in 8.5h read as a beating';
     if ((say(R({ ...inThicket, supplies: own(3), huntMs: 4 * 60000 }, 'first_eat')) || {}).id !== 'fight_settings') return '3 meals in 4 minutes are not a beating';
     /* BACK FROM AN ABSENCE, the "just now" cards stand aside for that hunt (they speak of what the player did not see) and come back on the next */
     const sid = { sessionId: 's-back' };
@@ -1746,7 +1746,7 @@ const cases = {
     if (id(deep({ charLevel: bare, levelXp: M.xp.charXpForLevel(bare) })) === 'risk_pick') return 'the Risk card comes at Level ' + bare + ', before a party ground is on the scale (floor ' + floor + ')';
     const hunting = deep({ huntId: ground.id, read: new Set([...deep().read, 'risk_pick']), danger: { risk: 'steady', held: {}, playing: { hunt: ground.id, from: 'steady', risk: 'steady', start: 0, step: 0, cool: 0 } }, depth: { depth: 1, of: 20 } });
     const dc = M.tut.cardFor(M.tut.currentCard(hunting), hunting);
-    if (!dc || dc.id !== 'depth' || dc.title !== 'Depth 1 of 20' || dc.text !== 'A hunt goes deeper over time. Deeper monsters are tougher and give more XP and loot.') return 'on the scale the depth card reads ' + JSON.stringify(dc && [dc.id, dc.title, dc.text]);
+    if (!dc || dc.id !== 'depth' || dc.title !== 'Depth 1 of 20' || dc.text !== 'The party goes deeper when fights go well. Deeper monsters are tougher and give more XP and loot.') return 'on the scale the depth card reads ' + JSON.stringify(dc && [dc.id, dc.title, dc.text]);
     if (id({ ...hunting, huntId: 'mill_cellar', danger: null, depth: null }) === 'depth') return 'off the scale the depth card is up';
     const fell = { ...hunting, huntId: null, read: new Set([...hunting.read, 'depth']), falls: 1 };
     if (id(fell) !== 'fell_back') return 'a fall back in the report shows ' + id(fell) + ', not Fell back';
@@ -2728,7 +2728,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', 'const FOOD_LESSON_EATS = 6;', 'const FOOD_LESSON_EATS = 3;']] },
   { name: 'Eat on time asks for a press on an empty food slot (QA pass 15)', case: 'first-hour-never-walls',
     edits: [['src/data/hunt-tutorial.js', ' && hpBelow(s) !== null && s.usable !== false);', ' && hpBelow(s) !== null);']] },
-  { name: 'Eat on time reads a count again, not a rate (8 meals in 2 h)', case: 'first-hour-never-walls',
+  { name: 'Eat on time reads a count again, not a rate (8 meals in 2h)', case: 'first-hour-never-walls',
     edits: [['src/data/hunt-tutorial.js', 'const FOOD_LESSON_PER_HOUR = 12;', 'const FOOD_LESSON_PER_HOUR = 0;']] },
   { name: 'a beating is a count again, not a rate (35 meals in 8.5 h)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', 'sum(r) >= p.n && sum(r) * 3600000 >= p.perHour * (f.huntMs || 0)', 'sum(r) >= p.n']] },

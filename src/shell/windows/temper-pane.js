@@ -95,7 +95,7 @@ export function temperPaneHtml() {
     + '<h3 class="hs-sub">' + esc(t('shop.temper_head')) + '</h3>'
     + '<ul class="hw-ledger hw-temper-list"></ul>'
     /* what a rank does, once, behind Details (CLAUDE.md §11: explanations are not standing lines; more.js) */
-    + moreHtml('<p class="hs-note hw-temper-what">' + esc(t('shop.temper_note')) + '</p>', 'hw-temper-more')
+    + moreHtml('<p class="hs-note hw-temper-what">' + esc(t('shop.temper_note', { count: TEMPER_STEPS.ilPerRank })) + '</p>', 'hw-temper-more')
     + '<p class="hh-empty hw-temper-none">' + esc(t('shop.temper_none')) + '</p>'
     + '<p class="hh-intent-msg hw-temper-msg" role="status" aria-live="polite"></p></div>';
 }

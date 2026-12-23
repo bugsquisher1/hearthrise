@@ -26,6 +26,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 
@@ -327,14 +328,14 @@ const ARMS = {
       [{ error: 'crier_word' }, 'That word isn\'t allowed. You weren\'t charged.'],
       [{ error: 'crier_link' }, 'Web addresses aren\'t allowed. You weren\'t charged.'],
       [{ error: 'crier_long', n: 133, max: 120 }, 'Max 120 characters (133 entered)'],
-      [{ error: 'crier_limit', perDay: 5 }, 'You\'ve used all 5 Crier lines for today. More come at midnight UTC.'],
-      [{ error: 'crier_busy', waitS: 12 }, 'The Crier is busy, and you weren\'t charged. Try again in 12 s.'],
+      [{ error: 'crier_limit', perDay: 5 }, 'You\'ve used all 5 Crier lines for today. Resets in {left}.'],
+      [{ error: 'crier_busy', waitS: 12 }, 'The Crier is busy, and you weren\'t charged. Try again in 12s.'],
       [{ error: 'crier_off' }, 'The Crier is off duty. You weren\'t charged.'],
       [{ error: 'quote_changed', price: 2000 }, 'The price is now 2,000 gp. You weren\'t charged.'],
       /* a muted press, said for the Crier (the raised row lock reads the same code through src/session/server.js raisedCode) */
       [{ error: 'muted' }, 'You\'re muted, so the Crier won\'t take your line.'],
     ];
-    for (const [r, words] of want) if (R(r) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
+    for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(JSON.stringify(r) + ' reads: ' + R(r));
     const lv = X.SW.sinkRefusal({ verb: 'crier', error: 'crier_level', need: 10, level: 7 }, 'Marlow');
     if (lv !== 'Requires Level 10 (Marlow: Level 7)') out.push('the Level gate reads: ' + lv);
     return out;

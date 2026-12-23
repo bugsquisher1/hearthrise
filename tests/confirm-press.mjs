@@ -831,7 +831,7 @@ async function checks(overrides, shots, opts = {}) {
             else { act(ctx, warn, paint, () => Promise.resolve({}), null); await settle(); }
             const note = host.querySelector('.hw-call-warn.is-on .hw-room-note-die');
             out.note = note ? note.textContent.split('\n') : null;
-            out.ends = note ? / falls back\n?$|Ends when the party falls back/.test(host.querySelector('.hw-call-warn.is-on').textContent) : null;
+            out.ends = note ? / retreats\n?$|Ends when the party retreats/.test(host.querySelector('.hw-call-warn.is-on').textContent) : null;
             out.sent = calls.filter((c) => c[0] !== 'hr_boss_call_view' && c[1].p_hunt !== null).map((c) => [c[0], c[1].p_hunt, c[1].p_risk || null]);
             act(ctx, no, paint, () => Promise.resolve({}), null);
             /* Not yet: what was told is taken back once the confirm has been over a moment (1115-far-pick-taken-back.sql) */
@@ -854,7 +854,7 @@ async function checks(overrides, shots, opts = {}) {
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };
-          const careful = ['Fall Back: Below 45% Health (Tank 31%)'], steady = ['Fall Back: Below 25% Health (Tank 17%)'];
+          const careful = ['Retreat: Below 45% Health (Tank 31%)'], steady = ['Retreat: Below 25% Health (Tank 17%)'];
           says('Careful', r.safe, careful, 'false'); asks('Careful', r.safe, careful, true);
           says('its own Bold pick', r.bold, want, 'true'); asks('its own Bold pick', r.bold, want, false);
           says('its own Steady pick over a Bold plan', r.plan, steady, 'false'); asks('its own Steady pick', r.plan, steady, true);

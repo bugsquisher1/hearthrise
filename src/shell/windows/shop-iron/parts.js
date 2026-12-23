@@ -5,15 +5,13 @@
 // Pure markup from what the caller read; a hero's face is a canvas painted after the markup stands (paintFaces). Nothing is sent from here.
 // ════════════════════════════════════════════════════════════════════════
 import { IK } from '../../../render/iron-kit.js';
-import { hoursWords, localWhen } from '../../../render/format.js';
+import { hoursWords, dayLeft } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
 import { t } from '../../../render/player-text.js';
 import { paintHead } from '../../hero-face.js';
 
-const DAY_MS = 86400000;
-const clockAt = (ms) => localWhen(ms, ms);
 
 /** The account's open heroes in slot order, the viewed one among them. */
 export function heroesOf(ctx) {
@@ -51,8 +49,8 @@ export const saidHtml = (words) => '<p class="sp-said" role="status" aria-live="
 /** "2h 35m": a time as the new interface writes it. */
 export const span = (ms) => hoursWords(ms).replace(/(\d) (?=[hm])/g, '$1');
 
-/** When the server's day turns over (00:00 UTC), in the player's own clock, or '' before its clock is read. */
+/** "4h 12m": how long until the server's day turns over (00:00 UTC), or '' before its clock is read. */
 export function dayEndWords(cs) {
   const now = serverNowOf(cs);
-  return Number.isFinite(now) ? clockAt((Math.floor(now / DAY_MS) + 1) * DAY_MS) : '';
+  return Number.isFinite(now) ? dayLeft(now) : '';
 }

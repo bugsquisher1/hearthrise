@@ -104,7 +104,7 @@ export const HEROES = {
   recruits_level: 'Poziom rekruta',
   recruits_name: 'Imię (opcjonalnie)',
   recruits_way: 'Broń startowa',
-  recruits_go: 'Rekrutuj {count} [bohatera|bohaterów|bohaterów]',
+  recruits_go: 'Zrekrutuj {count} [bohatera|bohaterów|bohaterów]',
   recruiting: 'Rekrutowanie…',
   recruits_done: 'Zrekrutowano: {names}',
   recruits_partied: 'Dołączają do drużyny: {names}',

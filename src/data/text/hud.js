@@ -80,9 +80,9 @@ export const HUD_TEXT = Object.freeze({
   /* {cap} the day: the cap plus today's bought blocks (stamina-buy.js staminaNowWords); past it, the cap it rests over (QA pass 15) */
   stam_now: '{left} of {cap}',
   stam_now_over: '{left} left. Daily cap {cap}, plus bought time.',
-  stam_premium: 'Premium: +{hours} h stamina cap',
-  stam_premium_on: 'Premium: {day} h hunting day',
-  stam_premium_left: 'Premium: {day} h hunting day ({left})',
+  stam_premium: 'Premium: +{hours}h stamina cap',
+  stam_premium_on: 'Premium: {day}h hunting day',
+  stam_premium_left: 'Premium: {day}h hunting day ({left})',
   stam_unpriced: 'No block price yet',
   stam_quote: 'One block: +{hours} for {price}',
   stam_day: 'Blocks today: {n} of {max}. Each one costs more than the last.',
@@ -148,7 +148,7 @@ export const HUD_TEXT = Object.freeze({
   leaving_late: 'Still leaving…',
   leaving_lost: 'No connection yet…',
   leaving_slow: 'Still connecting…',
-  leaving_in: 'Leaving in {s} s',
+  leaving_in: 'Leaving in {s}s',
   /* @sentence: the phone's one line under the bar says what the countdown is for */
   leave_why: 'Leaves after the current fight',
   hunting: 'Hunting',
@@ -184,11 +184,11 @@ export const HUD_TEXT = Object.freeze({
   /* the hero line's two numbers (analyzer.js HERO_HTML): Profit/h is premium's, a free hero's is coins and loot */
   an_hero_xp: 'XP/h',
   an_hero_profit: 'Profit/h',
-  an_hero_loot: 'Coins + Loot/h',
-  an_hero_later: 'Rates after {min} min',
+  an_hero_loot: 'Gold and Loot/h',
+  an_hero_later: 'Rates after {min}m',
   an_hero_soon: 'Rates in a moment',
-  an_later: 'Per hour: after {min} min',
-  an_later_premium: 'Per hour: after {min} min',
+  an_later: 'Per hour: after {min}m',
+  an_later_premium: 'Per hour: after {min}m',
   an_tab_session: 'Session',
   an_tab_training: 'Training',
   an_tab_taken: 'Taken',
@@ -210,7 +210,7 @@ export const HUD_TEXT = Object.freeze({
      card's row says the same (hunt-summary.js). */
   /* Level XP before the party, solo and live-event shares (xp-share.js `raw`): it says the event too, so a weekend never goes unsaid */
   an_raw_xp_h: 'Base XP/h (no bonuses)',
-  an_gold_loot_h: 'Coins + Loot/h',
+  an_gold_loot_h: 'Gold and Loot/h',
   an_supplies_h: 'Supplies Bought/h',
   an_balance_h: 'Profit/h',
   an_sec_supplies: 'Supplies Used',

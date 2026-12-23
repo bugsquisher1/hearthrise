@@ -33,7 +33,7 @@ export const PARTY = {
   invite_room: 'Convite enviado para {name}. {room} abrem espaço quando {name} entrar.',
   invite_room_one: 'Convite enviado para {name}. {room} abre espaço quando {name} entrar.',
   invite_hunting: 'O grupo está caçando',
-  rule_read: 'Sem Vigor ou Suprimentos (definido por {name})',
+  rule_read: 'Quando o Vigor ou os Suprimentos Acabarem (definido por {name})',
   rule_tip: 'A mesma escolha vale quando um herói chega ao ouro que queria guardar, cumpre uma regra de parada ou fica forte demais para a área. Quem sai, morre ou enche a bolsa volta para casa sozinho.',
   leave_own_both: 'Sair da caçada (os dois)',
   leave_own_three: 'Sair da caçada (os 3)',
@@ -66,5 +66,5 @@ export const PARTY = {
   invited_wait: 'Convidados: {names} · Aguardando Resposta',
   invited_more: 'Convidados: {names} · Caçada: Não Escolhida',
   targeted_why: 'Um monstro está atacando este herói. Ele fica no herói até cair, até alguém bater nele ou até o tanque usar Desafio. Atiradores miram no herói mais distante.',
-  invite_full: 'Grupo cheio. Quando um amigo entra, os heróis desta conta adicionados por último saem.',
+  invite_full: 'Grupo cheio. Quando um amigo entra, seus heróis adicionados por último saem do grupo para abrir espaço.',
 };

@@ -63,7 +63,7 @@ export const CONTROLS = {
   pick_colors: 'Escolher cores',
   stop: 'Parar',
   disband: 'Desfazer',
-  dispatch_loot: 'Despachar espólios',
+  dispatch_loot: 'Aplicar Regras de Espólios',
   hunt_again: 'Caçar de novo',
   open_bag: 'Abrir Inventário',
   expand: 'Ampliar',

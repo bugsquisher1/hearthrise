@@ -259,15 +259,15 @@ function pure() {
 function tipFails() {
   const out = [], half = (v) => String(Math.round(v * 10) / 10), STEP = 0.35;
   const at = (id, pick, L) => { const n = NODE_INDEX[id]; return tipAt(n, pick ? (n.options || []).find((o) => o.id === pick) : null, L); };
-  for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12 s (from 10 s)'],
-    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4 s. In return, you always take 1.4% more.'],
+  for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12s (from 10s)'],
+    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4s. In return, you always take 1.4% more.'],
     ['turning_cut.x1', 'close_turn', 5, 'Damage +1% · 3 targets max'], ['border.shield_restoration.x', 'healing_shelter', 100, 'Shelter heals 25% of the shield']]) {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
   /* a mana saving takes at least 1 off at once (2026-12-22); a time that rounds to nothing still says where it starts */
   const mana = at('turning_cut.w2', null, 5), later = at('parry.x1', 'long_parry', 5);
   if (mana.tip !== 'Turning Blow −1 mana' || mana.from !== null) out.push('RW-30 a mana stone at Level 5 says ' + JSON.stringify(mana));
-  if (later.tip !== 'Parried +0.1 s' || later.from !== 10) out.push('RW-30 a stone that gives nothing yet says ' + JSON.stringify(later));
+  if (later.tip !== 'Parried +0.1s' || later.from !== 10) out.push('RW-30 a stone that gives nothing yet says ' + JSON.stringify(later));
   for (const n of TALENT_NODES) for (const o of n.options || [null]) {
     const tip = (o ? o.tip : n.tip) || '', fx = (o ? o.effects : n.effects) || [];
     if (!tip) continue;

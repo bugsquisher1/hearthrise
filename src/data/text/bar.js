@@ -78,7 +78,7 @@ export const BAR_TEXT = Object.freeze({
   target_status_enemy_parried: 'Parries the target',
 
   /* A spell's effect lines. */
-  effect_mark: 'Target takes {pct}% more damage for {secs} s',
+  effect_mark: 'Target takes {pct}% more damage for {secs}s',
   /* a spell hits for a share of your own blow (THE SPELL RULE, abilities.js hitPm, blowShare): half the share to the share, at its rune */
   effect_blow: 'Each monster hit: {lo}% to {hi}% of Max Hit',
   effect_blow_el: 'Each monster hit: {lo}% to {hi}% of Max Hit as {element}',
@@ -99,13 +99,13 @@ export const BAR_TEXT = Object.freeze({
   effect_floor: 'Never less than {points}',
   /* what a status does to the monster it lands on, from its row (statuses.js durationMs, slowPm, takenPm) */
   effect_status: 'Causes {status}',
-  effect_status_for: 'Causes {status} for {secs} s',
-  effect_status_for_slow: 'Causes {status} for {secs} s: enemy deals {pct}% less damage',
-  effect_status_for_taken: 'Causes {status} for {secs} s, {pct}% more damage taken',
-  effect_status_for_parry: 'You take no damage from its next attack within {secs} s',
+  effect_status_for: 'Causes {status} for {secs}s',
+  effect_status_for_slow: 'Causes {status} for {secs}s: enemy deals {pct}% less damage',
+  effect_status_for_taken: 'Causes {status} for {secs}s, {pct}% more damage taken',
+  effect_status_for_parry: 'You take no damage from its next attack within {secs}s',
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
   effect_interrupt: 'Interrupts a wind-up',
-  effect_push: 'Delays its next attack by {secs} s',
+  effect_push: 'Delays its next attack by {secs}s',
   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
@@ -119,7 +119,7 @@ export const BAR_TEXT = Object.freeze({
   /* the rune's family alone: how many a cast takes is the cost line's (a store rune is 2 casts, your own is 1) */
   cost_rune: '{rune}',
   cost_ammo: '{ammo} ammo',
-  cooldown: '{secs} s cooldown',
+  cooldown: '{secs}s cooldown',
   requires_any: 'Weapon: any',
   requires: 'Weapon: {weapons}',
   /* {weapons} for a move every melee weapon holds (Power Strike), and one every melee weapon but the tank's holds (Turning Blow,
@@ -128,7 +128,7 @@ export const BAR_TEXT = Object.freeze({
   weapons_melee_no_shield: 'Melee weapon (no shield)',
 
   /* Food, drink and ammo. */
-  spread: 'Half now, the rest over {secs} s',
+  spread: 'Half now, the rest over {secs}s',
   type_drink: 'A drink that restores mana',
   type_food: 'Food that restores health',
   restores_mana: 'Restores {amount} mana',
@@ -251,7 +251,7 @@ export const BAR_TEXT = Object.freeze({
   run_food: 'Food',
   run_drink: 'Drink',
   run_ammo: 'Arrows and bolts',
-  secs: '{secs} s',
+  secs: '{secs}s',
   no_spells: 'No spells yet',
   no_food: 'No food or drink yet',
   cell_store: 'store',
@@ -271,8 +271,8 @@ export const BAR_TEXT = Object.freeze({
   cmp_gold_per_mana: '{ratio}× the gold per mana',
   waste_hp: 'At {pct}% health you\'re missing only {missing} HP, so {lost} of the {amount} it heals is wasted.',
   waste_mana: 'At {pct}% mana you\'re missing only {missing}, so {lost} of the {amount} it restores is wasted.',
-  effect_food: 'Half now, the rest over {secs} s. {lane} s cooldown.',
-  effect_drink: 'Half now, the rest over {secs} s. {lane} s cooldown.',
+  effect_food: 'Half now, the rest over {secs}s. {lane}s cooldown.',
+  effect_drink: 'Half now, the rest over {secs}s. {lane}s cooldown.',
   /* A CONDITION'S WORDS (src/shell/bar-draft.js conditionWords, conditionTip): whose effect, a yes/no denied, and the short label the
      slot's hover title reads ("Target health below 30%", "Target Bleed stacks 3+", "Last move: Rend"). {label} is the test's
      own label (src/data/condition-metrics.js tip), {unit} a percent's % or nothing. */

@@ -251,7 +251,7 @@ async function pure(base) {
       body: { appendChild() {} }, defaultView: { innerWidth: 1440, innerHeight: 900 } };
     const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null };
     DL.dollTip({ doc }, { cs: shopCs, eq: { body: 'steel_platebody' }, sc: { slot: 'body' } }, el, action);
-    return (tip.innerHTML.match(/<small>Sell Price<\/small>([^<]*)/) || [])[1] || null;
+    return (tip.innerHTML.match(/<small>Shop Pays<\/small>([^<]*)/) || [])[1] || null;
   };
   /* the slot line's row for a free piece (what a hover on it shows), the worn piece's slot, and a piece the store buys none of */
   const freeTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': B }, 'fit-row');

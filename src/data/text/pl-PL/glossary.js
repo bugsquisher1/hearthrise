@@ -7,7 +7,7 @@ export const GLOSSARY = {
   word_depth: 'Głębia',
   tip_depth: 'Jak głęboko w łowisku poluje drużyna. Rośnie, dopóki walki idą dobrze, a większa Głębia daje większe nagrody.',
   word_risk: 'Ryzyko',
-  tip_risk: 'Jak mocno drużyna naciska, zanim cofnie się o Głębię. Na początku ustawione jest Zwykłe, a zginąć można tylko na Śmiałym.',
+  tip_risk: 'Jak mocno drużyna naciska, zanim cofnie się o Głębię. Domyślnie ustawione jest Zwykłe, a bohaterowie mogą zginąć tylko na Śmiałym.',
   word_stamina: 'Wigor',
   tip_stamina: 'Dzienny czas polowania: {free} h albo {premium} h z Premium. Gdy się skończy, bohaterowie mogą wrócić do ostatniej pracy w mieście.',
   word_hunting_block: 'Blok polowania',
@@ -55,7 +55,7 @@ export const GLOSSARY = {
   word_slot_order: 'Kolejność miejsc',
   tip_slot_order: 'Bohater najpierw sprawdza miejsce 1, potem 2, i używa pierwszego, które jest gotowe. Ataki, zaklęcia i jedzenie wybiera osobno.',
   word_condition: 'Warunek',
-  tip_condition: 'Warunek użycia slotu. Przy kilku warunkach wybierz, czy muszą być spełnione wszystkie, czy wystarczy jeden.',
+  tip_condition: 'Warunek użycia miejsca na pasku. Przy kilku warunkach wybierz, czy muszą być spełnione wszystkie, czy wystarczy jeden.',
   word_runes: 'Runy',
   tip_runes: 'Niektóre zaklęcia zużywają runy, a zaznaczone idą pierwsze. Gdy się skończą, miejsce kupuje w sklepie z runami albo bohater opuszcza polowanie.',
 };

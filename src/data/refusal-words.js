@@ -136,7 +136,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_open: 'Tempering is not open yet',
     hunt_open: 'Leave the hunt to temper',
     no_piece: 'Wear a piece here first',
-    not_seated: 'Re-seat this slot first',
+    not_seated: 'Restore the slot\'s ranks first.',
     rank_max: 'Fully tempered',
     rank_locked: 'Requires a higher Level',
     kits_owed: 'No Tempering Salts for this metal yet',
@@ -165,9 +165,9 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   temper_seat: Object.freeze({
     not_open: 'Tempering is not open yet',
-    hunt_open: 'Leave the hunt to re-seat',
+    hunt_open: 'Leave the hunt to restore the ranks.',
     no_piece: 'Wear a piece here first',
-    nothing_to_seat: 'Nothing to re-seat',
+    nothing_to_seat: 'There are no ranks to restore.',
     already_seated: 'Already seated',
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
@@ -186,7 +186,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Buy the House first',
     works_complete: 'Every work built',
-    work_daily_cap: 'You\'ve hit today\'s limit. It resets at midnight UTC.',
+    work_daily_cap: 'You\'ve hit today\'s limit. Resets in {reset}.',
     work_out_of_order: 'Works are built in order',
     bad_work: 'Not a hall work',
     bad_quote: 'Price unavailable. Try again.',
@@ -254,7 +254,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     busy: 'This hero is busy',
     rung_locked: 'Trade Level too low',
     band_locked: 'Hunt a ground of this metal first',
-    work_cap: 'You have no job time left today. It resets at midnight UTC.',
+    work_cap: 'You have no job time left today. Resets in {reset}.',
     count_cap: 'More than one work day',
     quote_changed: 'The price changed. Check it again.',
     short_inputs: 'Not enough materials',
@@ -322,7 +322,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   /* What gold buys in town (2027-02-27-town-shows.sql hr_town_show): src/shell/sink-words.js says those with a number. */
   town_powder: Object.freeze({
     hunting: 'Great Hearth is in town',
-    show_limit: 'You\'ve used all 5 powders today. More come at midnight UTC.',
+    show_limit: 'You\'ve used all 5 powders today. Resets in {reset}.',
     show_busy: 'The powders are already booked. You weren\'t charged.',
   }),
   /* The Town Crier (2027-02-27-town-crier.sql hr_crier_send): a mute is refused before the charge (2027-03-16-crier-muted.sql). */
@@ -331,7 +331,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   town_round: Object.freeze({
     hunting: 'Tavern is in town',
-    show_limit: 'You\'ve used all 3 rounds today. More come at midnight UTC.',
+    show_limit: 'You\'ve used all 3 rounds today. Resets in {reset}.',
     show_busy: 'A round is already going. You weren\'t charged.',
   }),
   /* Combat training (lane/c-combat-training hr_training_start, hr_house_dummy_unlock). The ones with the server's numbers are
@@ -562,7 +562,7 @@ export const REFUSAL_WORDS = Object.freeze({
   hearth_busy: 'The Great Hearth is busy. Try again soon.',
   /* What gold buys in town (2027-02-27-town-shows.sql, -town-crier.sql). Every one of these leaves the purse alone. */
   not_a_show: 'Havora doesn\'t sell that',
-  show_limit: 'You\'ve hit today\'s limit. It resets at midnight UTC.',
+  show_limit: 'You\'ve hit today\'s limit. Resets in {reset}.',
   show_busy: 'Someone already booked that. You weren\'t charged.',
   crier_off: 'The Crier is off duty. You weren\'t charged.',
   crier_word: 'That word isn\'t allowed. You weren\'t charged.',
@@ -570,12 +570,12 @@ export const REFUSAL_WORDS = Object.freeze({
   crier_links: 'Only one item link fits in a line. You weren\'t charged.',
   crier_long: 'A line can be 120 letters at most. You weren\'t charged.',
   crier_level: 'Requires Level 10',
-  crier_limit: 'You\'ve used all 5 Crier lines today. More come at midnight UTC.',
+  crier_limit: 'You\'ve used all 5 Crier lines today. Resets in {reset}.',
   crier_busy: 'The Crier is busy. You weren\'t charged.',
   /* The Town Works (2027-03-04-town-works.sql hr_town_works_give): src/shell/sink-words.js says those with a number. */
   not_a_project: 'Havora isn\'t building that',
   bad_amount: 'Whole gold pieces only',
-  works_limit: 'You\'ve given all you can today. Give more after midnight UTC.',
+  works_limit: 'You\'ve given all you can today. Resets in {reset}.',
   works_over: 'Over today\'s limit',
   works_short: 'More than the Works still needs',
   works_small: 'Smallest gift: 100 gp',
@@ -684,20 +684,20 @@ export const REFUSAL_WORDS = Object.freeze({
   /* Temper (hr_temper_rank, hr_temper_seat; the verbs' own lines are REFUSAL_VERB_WORDS.temper_*): these read anywhere */
   rank_max: 'Fully tempered',
   kits_owed: 'No Tempering Salts for this metal yet',
-  nothing_to_seat: 'Nothing to re-seat',
+  nothing_to_seat: 'There are no ranks to restore.',
   two_handed: 'That weapon takes two hands. Take off what\'s in your other hand first.',
   would_confiscate: 'This hero is busy. Stop the current activity first.',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */
   stamina_full: 'Stamina full',
-  block_limit: 'You\'ve bought all the stamina you can today. More comes at midnight UTC.',
+  block_limit: 'You\'ve bought all the stamina you can today. Resets in {reset}.',
   stamina_ahead: 'Stamina full',
   /* Bought town work (1071-work-blocks.sql): a work block is today's, sold only while today can still use it whole. */
-  day_ending: 'There\'s not enough of today left to use it. Try after midnight UTC.',
+  day_ending: 'There\'s not enough of today left to use it. Resets in {reset}.',
   /* The block rule's one offer (1071 hr_time_offer_answer): already answered, or not offered on this server yet. */
   offer_answered: 'Already answered',
   offer_closed: 'Not offered yet',
   /* Town work (1059-company-trades.sql hr_apply): the hero's town work for the day is used up (Tyler 2026-11-22 CR-Q3 b). */
-  work_cap: 'You have no job time left today. It resets at midnight UTC.',
+  work_cap: 'You have no job time left today. Resets in {reset}.',
   /* a kit-trade job (1073-k1-job-slice.sql): more attempts than one work day, and materials short across the bag and Storage */
   count_cap: 'More than one work day',
   short_inputs: 'Not enough materials',
@@ -727,10 +727,10 @@ export const REFUSAL_WORDS = Object.freeze({
   bad_region: 'Pick a color for every part',
   bad_dye: 'Pick a color for every part',
   /* The action bar (bar-draft.js). */
-  no_bar: 'Start a hunt to set up the action bar',
-  bar_full: 'Action bar full',
+  no_bar: 'Start a hunt to set up the Action Bar',
+  bar_full: 'Action Bar full',
   not_for_bar: 'Only food, drinks, arrows and bolts',
-  not_on_bar: 'Not on the action bar',
+  not_on_bar: 'Not on the Action Bar',
   no_room: 'No empty slot after it',
   bad_condition: 'Condition refused',
   bad_metric: 'Unknown test',
@@ -849,11 +849,11 @@ export const REFUSAL_WORDS = Object.freeze({
   title_not_owned: 'Title not claimed yet',
   /* The Hallmark step (2027-03-14-jewelry-hallmark.sql). With the server's numbers these read from intent-words.js refusalText. */
   hallmark_level: 'Requires a higher Smithing level',
-  hallmark_limit: 'You\'ve made all 10 Hallmarks for today. More come at midnight UTC.',
+  hallmark_limit: 'You\'ve made all 10 Hallmarks for today. Resets in {reset}.',
   unknown_hallmark: 'You can\'t Hallmark it that way. Pick another perk.',
   /* The jewel reforge (2027-05-09-jewel-reforge.sql), the same: intent-words.js says the bench and both levels when the server sends them. */
   reforge_level: 'Requires a higher Smithing level',
-  reforge_limit: 'You\'ve used all 10 reforges today. More come at midnight UTC.',
+  reforge_limit: 'You\'ve used all 10 reforges today. Resets in {reset}.',
   unknown_reforge: 'Can\'t reforge that piece that way',
   /* A verb naming a ground the server has no row for. */
   bad_hunt: 'No monsters to set a number for',

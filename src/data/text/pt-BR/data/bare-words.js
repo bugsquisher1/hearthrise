@@ -60,7 +60,7 @@ export const BARE_WORDS = {
   'Your party came home. {member} hit a stop rule.': 'O grupo voltou para casa. {member} cumpriu uma regra de parada.',
   'Your party came home. {member} hit their time limit.': 'O grupo voltou para casa. {member} chegou ao tempo limite.',
   'Your party came home. {member} couldn\'t land a hit.': 'O grupo voltou para casa. {member} não acertou nenhum golpe.',
-  'Your party came home. Nobody got a kill in # min.': 'O grupo voltou para casa. Ninguém abateu nada em # min.',
+  'Your party came home. Nobody got a kill in #m.': 'O grupo voltou para casa. Ninguém abateu nada em # min.',
   'Your party came home. {member} outgrew this ground.': 'O grupo voltou para casa. A área ficou fácil demais para {member}.',
   'Your party came home. {member}’s bag is full.': 'O grupo voltou para casa. A bolsa de {member} está cheia.',
   'Your party came home. The game had to stop {member}’s hunt.': 'O grupo voltou para casa. O jogo precisou parar a caçada de {member}.',

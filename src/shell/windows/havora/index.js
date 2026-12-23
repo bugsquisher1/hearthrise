@@ -12,14 +12,14 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readSinks, throwPowder, standRound } from '../../../session/town-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../../../session/hunt-sections.js';
 import { SHOW_FLAMES, SINK_RULES } from '../../../data/gold-sinks.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
 import { ITEMS } from '../../../data/items.js';
 import { towerOf } from '../../../session/tower-sections.js';
 import { towerDoorHtml } from '../../tower-words.js';
 import { text, cls, attr, prop } from '../../../render/paint.js';
-import { whole, gold, hoursMinutes } from '../../../render/format.js';
+import { whole, gold, dayLeft, hoursMinutes } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, refusalWords, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
@@ -77,7 +77,7 @@ export function roundWords(price) {
 /* A show's facts as label and value rows (CLAUDE.md §11): one "Label: value" a line of its text row. */
 const factRows = (lines) => '<div class="hv-lead">' + String(lines).split('\n').map((l) => { const i = l.indexOf(': ');
   return '<p class="hw-row"><span>' + esc(i > 0 ? l.slice(0, i) : '') + '</span> <b>' + esc(i > 0 ? l.slice(i + 2) : l) + '</b></p>'; }).join('') + '</div>';
-const countLine = (q) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay) }));
+const countLine = (q, nowMs) => (q.perDay === null ? '' : t('town.today_resets_at_midnight_utc', { n: whole(q.n), perDay: whole(q.perDay), left: dayLeft(nowMs) }));
 /** A round's party damage, as the server's read says it: [label, value] rows, none while it sends no bonus. Pure. */
 export function bonusRows(s) {
   const b = s && s.bonus;
@@ -181,8 +181,8 @@ renderHavora.patch = function patchHavora(body, ctx) {
   text(root.querySelector('.hv-why[data-of="hearth"]'), pWhy);
   text(root.querySelector('.hv-why[data-of="round"]'), rWhy);
   for (const b of root.querySelectorAll('.hv-powder')) prop(b, 'disabled', sc.pending);
-  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder) : '');
-  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round) : '');
+  text(root.querySelector('.hv-count[data-of="hearth"]'), s ? countLine(s.powder, serverNowOf(cs)) : '');
+  text(root.querySelector('.hv-count[data-of="round"]'), s ? countLine(s.round, serverNowOf(cs)) : '');
   for (const l of root.querySelectorAll('.hv-count')) cls(l, 'is-on', l.getAttribute('data-of') === sc.tab);
   text(root.querySelector('.hv-queue'), s && sc.tab === 'hearth' ? queueLine(s) : '');
   /* the answer to a press: the Works tab writes its own (./works.js) */

@@ -38,6 +38,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
@@ -893,13 +894,13 @@ const ARMS = {
     const out = [];
     const R = (o) => X.IW.refusalText({ ok: false, verb: 'town_works', project: P, ...o }, null);
     const want = [
-      [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Give more after midnight UTC.'],
+      [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Resets in {left}.'],
       [{ error: 'works_over', left: 4200 }, 'You can give 4,200 gp more today.'],
       [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
       [{ error: 'works_small', min: 100 }, 'Minimum gift: 100 gp'],
       [{ error: 'works_done' }, 'The Weighhouse Hall is finished, and there\'s nothing else to build.'],
     ];
-    for (const [r, words] of want) if (R(r) !== words) out.push(`${r.error} reads "${R(r)}"`);
+    for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(`${r.error} reads "${R(r)}"`);
     /* the plain table says something for every code the verb can answer, in case a number is lost */
     const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [GIVE])) + String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [FAULT]));
     for (const m of def.matchAll(/'error', '((?:works_|not_a_|bad_a)[a-z_]+)'/g)) if (!X.RW.REFUSAL_WORDS[m[1]]) out.push('no words for ' + m[1]);
@@ -963,7 +964,7 @@ const ARMS = {
       if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
       if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));
-      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }) !== 'Daily gift limit reached (25,000 gp). Resets at midnight UTC.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
+      if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }, Date.UTC(2027, 2, 4, 19, 48)) !== 'Daily gift limit reached (25,000 gp). Resets in 4h 12m.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
       if (X.WK.nextWords({ ...w, stage: 4 }, row) !== '') out.push('the finish still asks for more');
       if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: None') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
       if (X.WK.meWords({ ...w, place: null }) !== 'Given: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));

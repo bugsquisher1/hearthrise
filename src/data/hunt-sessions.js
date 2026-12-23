@@ -288,7 +288,7 @@ export const END_REASON_COPY = Object.freeze({
   /* `{name}` the character, `{ground}` the hunt's name, both from the server. */
   died: Object.freeze({ one: '{name} died in {ground} and is back in town.' }),
   /* a boss room on Careful or Steady (src/core/hunt/room-fall.js): a label, like boss_time */
-  fell_back: Object.freeze({ one: 'You fell back before the boss was defeated.' }),
+  fell_back: Object.freeze({ one: 'You retreated before the boss was defeated.' }),
   /* CALL OUT (src/data/boss-calls.js): the kill and the limit. A death is `died` / `party_member_died`, as anywhere. */
   boss_felled: Object.freeze({ one: 'Boss defeated in {ground}. Your new title is in Character, under Titles.' }),
   boss_time: Object.freeze({ one: 'Time ran out before the boss was defeated.' }),
@@ -309,11 +309,11 @@ export const END_REASON_COPY = Object.freeze({
   bag_full: Object.freeze({ one: 'Bag full' }),
   rule: Object.freeze({ one: 'Stop rule met' }),
   stamina: Object.freeze({ one: 'Out of stamina' }),
-  hours: Object.freeze({ one: 'Time limit reached: 1 h', other: 'Time limit reached: {n} h' }),
+  hours: Object.freeze({ one: 'Time limit reached: 1h', other: 'Time limit reached: {n}h' }),
   left: Object.freeze({ one: 'Left the hunt' }),
   changed: Object.freeze({ one: 'Moved on to {hunt}' }),
-  no_fight: Object.freeze({ one: `No hits in ${NO_FIGHT_END_MIN} min. Check your weapon, ammo and action bar.` }),
-  no_kills: Object.freeze({ one: `No kills in ${NO_KILL_END_MIN} min. Try an easier ground.` }),
+  no_fight: Object.freeze({ one: `No hits in ${NO_FIGHT_END_MIN}m. Check your weapon, ammo and Action Bar.` }),
+  no_kills: Object.freeze({ one: `No kills in ${NO_KILL_END_MIN}m. Try an easier ground.` }),
   server: Object.freeze({ one: 'The game had to stop this hunt. You keep everything you earned.' }),
 });
 

@@ -749,7 +749,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         await page.waitForTimeout(150);
         const said = await page.evaluate(() => ({ note: document.querySelector('[data-hs-win="inventory"] .hw-loot-note').textContent,
           keeping: /starts keeping/.test(document.querySelector('[data-hs-win="inventory"]').textContent) }));
-        if (lockSaid !== 'Loading locks…' || said.note !== 'Loading loot plans…' || said.keeping) fails.push('AW-9 before bag_rules loads the bag says ' + JSON.stringify({ lockSaid, ...said }));
+        if (lockSaid !== 'Loading locks…' || said.note !== 'Loading loot rules…' || said.keeping) fails.push('AW-9 before bag_rules loads the bag says ' + JSON.stringify({ lockSaid, ...said }));
       } else fails.push('AW-9 the screen did not mount');
       await ctx.close();
     }
@@ -812,7 +812,7 @@ rares: win.querySelectorAll('.hw-pockets > li[data-piece]').length, picked: [...
         };
         const m = await menuOf('wolf_pelt');
         const want = [['keep', 'Keep', 'true', false], ['deposit', 'Deposit', 'false', false], ['sell', 'Sell', 'false', false], ['ignore', 'Don\'t pick up', 'false', false]];
-        if (JSON.stringify(m.rules) !== JSON.stringify(want) || !m.subs.includes('Loot plan') || !m.subs.includes('On pickup')) fails.push('AW-32 the item menu offers ' + JSON.stringify(m));
+        if (JSON.stringify(m.rules) !== JSON.stringify(want) || !m.subs.includes('Loot Rule') || !m.subs.includes('On pickup')) fails.push('AW-32 the item menu offers ' + JSON.stringify(m));
         /* AW-32b NO WORD TWICE (UI audit 2026-11-18: the menu listed "Sell" twice, the sale now and the loot plan): every entry reads apart */
         const twice = m.labels.filter((w, i) => m.labels.indexOf(w) !== i);
         if (twice.length || !m.labels.includes('Sell now')) fails.push('AW-32b the item menu repeats ' + JSON.stringify(twice) + ' in ' + JSON.stringify(m.labels));

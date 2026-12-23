@@ -222,10 +222,10 @@ async function pure(base) {
     ok('MPC-5', say({ verb: 'market_list', error: 'price_above_cap', detail: { ceiling: 900 } }) === 'Above the highest price: 900 each', 'a stack\'s ceiling lost its "each"');
     for (const b of [{ detail: { ask: 31000 } }, { ask: 31000 }]) {
       const s = say(Object.assign({ verb: 'market_piece_buy', error: 'price_above_max' }, b));
-      ok('MPC-5', s === 'The price is now 31,000 gold. Nothing was bought.', 'a moved price does not name the listing\'s price: ' + s);
+      ok('MPC-5', s === 'The price is now 31,000 gp. Nothing was bought.', 'a moved price does not name the listing\'s price: ' + s);
     }
     ok('MPC-5', say({ verb: 'market_piece_list', error: 'insufficient_gold', detail: { need: 300, have: 12 } }) === 'Listing fee: 300 gold', 'a fee the purse lacks does not name the fee');
-    ok('MPC-5', say({ verb: 'market_piece_buy', error: 'insufficient_gold', detail: { need: 30000, have: 5200 } }) === 'Need 30,000 gold, have 5,200', 'a short buy does not name the gold');
+    ok('MPC-5', say({ verb: 'market_piece_buy', error: 'insufficient_gold', detail: { need: 30000, have: 5200 } }) === 'Need 30,000 gp, have 5,200', 'a short buy does not name the gold');
     for (const [code, verb, words] of [['piece_worn', 'market_piece_list', 'You\'re wearing it. Take it off first.'], ['piece_escrowed', 'market_piece_list', 'Already listed'],
       ['unknown_piece', 'market_piece_list', 'Piece gone'], ['pieces_dark', 'market_pieces', 'Not open yet'],
       ['piece_twin', 'market_piece_buy', 'This hero already has a piece from that kill. Buy it with another hero.']]) {
@@ -248,7 +248,7 @@ async function pure(base) {
     const stack = M.historyWords(N.historyRowOf({ at, what: 'sold', item_id: 'coal', qty: 2, gold: 24, each: 13 }), NOW).line;
     ok('MPC-6', /^Sold 2 /.test(stack), 'a stack\'s History row reads as a piece: ' + stack);
     const sold = N.noticeLines([h({ what: 'sold', gold: 28800, each: 30000 })], false);
-    ok('MPC-6', sold.length === 1 && sold[0].text === 'The Weighhouse sold Rare Steel Helm for 30,000 gold. Received: 28,800 gold', 'the sale notice does not name the piece: ' + JSON.stringify(sold));
+    ok('MPC-6', sold.length === 1 && sold[0].text === 'The Weighhouse sold Rare Steel Helm for 30,000 gp. Received: 28,800 gp', 'the sale notice does not name the piece: ' + JSON.stringify(sold));
     const back = N.noticeLines([h({ what: 'returned', gold: 0 })], false);
     ok('MPC-6', back.length === 1 && back[0].text === 'Rare Steel Helm unsold, back to Rares', 'the return notice does not name the piece: ' + JSON.stringify(back));
   }

@@ -2,7 +2,7 @@
 export const SHARE = {
   using: 'Salvando…',
   part_wear_upgrades: 'Equipar melhorias',
-  part_if_one_falls: 'Sem Vigor ou Suprimentos',
+  part_if_one_falls: 'Quando o Vigor ou os Suprimentos Acabarem',
   copy: 'Copiar',
   news_got_it: 'Entendi',
   state_unread: 'Carregando…',

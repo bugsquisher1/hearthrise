@@ -971,8 +971,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           return { kills: p.querySelector('[data-sec="totals"] [data-stat="kills"]').textContent, rates: shown(p.querySelector('[data-sec="rates"] .ha-stats')),
             line: shown(p.querySelector('.ha-later')) ? p.querySelector('.ha-later').textContent : null, next: p.querySelector('[data-clock="next"]').textContent, nextShown: shown(p.querySelector('[data-clock="next"]')) };
         });
-        if (!/\d/.test(early.kills) || early.rates || early.line !== 'Per hour: after 10 min' || early.next !== '' || early.nextShown) {
-          fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Per hour after 10 min.": ' + JSON.stringify(early));
+        if (!/\d/.test(early.kills) || early.rates || early.line !== 'Per hour: after 10m' || early.next !== '' || early.nextShown) {
+          fails.push('HS-4 a session under 10 minutes (per_hour null) did not show totals plus "Per hour after 10m.": ' + JSON.stringify(early));
         }
         s.env.hunt_analyzer = clone(FIXTURE.hunt_analyzer);
         await pushEnvelope(page, s);
@@ -1111,12 +1111,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const label = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); const l = document.querySelector('.ht-bar .ht-leaving');
           return b && l ? { t: l.textContent, line: l.getClientRects().length > 0, off: b.disabled, shown: b.getClientRects().length > 0,
             px: parseFloat(getComputedStyle(l).fontSize), gold: getComputedStyle(l).color === getComputedStyle(document.querySelector('.ht-ground')).color, next: l.nextElementSibling === b } : null; });
-        const counting = () => { const l = document.querySelector('.ht-bar .ht-leaving'); return !!l && l.getClientRects().length > 0 && /^Leaving in \d+ s$/.test(l.textContent); };
+        const counting = () => { const l = document.querySelector('.ht-bar .ht-leaving'); return !!l && l.getClientRects().length > 0 && /^Leaving in \d+s$/.test(l.textContent); };
         const n = (x) => Number(((x && x.t) || '').replace(/\D+/g, '')) || 0;
         /* What the line must read now: ceil(seconds to leave_at) on the server's clock (hunt-leave.js), which the
            page measures from its answers, so it may run up to one step (50 ms) behind ours. */
         const due = () => { const left = leaveAt - (clockOf.now + SKEW); return [Math.ceil(left / 1000), Math.ceil((left + 100) / 1000)]; };
-        const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+ s$/.test(x.t);
+        const reads = (x, want) => !!x && want.includes(n(x)) && /^Leaving in \d+s$/.test(x.t);
         const press = () => page.evaluate(() => { const b = document.querySelector('.ht-bar [data-hs-act="leave"]'); if (b) b.click(); });
         await pauseClock(page);
         /* IT ASKS FIRST, as Backspace does (a leave can't be taken back): the button says so, nothing is sent, and unanswered for 10 s it reads Leave again */
@@ -1135,7 +1135,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* NO WORDLESS GAP: a number within 1.5 s of the press (page time), while the settle after it is still out */
         await until(() => s.leaveAnswered);
         const quick = await drive(page, { maxMs: 1500, pred: counting });
-        if (!quick.ok) fails.push('HS-15 no number within 1.5 s of the press while the settle after it is out: ' + JSON.stringify(await label()));
+        if (!quick.ok) fails.push('HS-15 no number within 1.5s of the press while the settle after it is out: ' + JSON.stringify(await label()));
         const a = await label();
         const wantA = due();
         if (!reads(a, wantA) || !a.off) fails.push('HS-15 the line does not count down to the server’s leave_at (want Leaving in ' + wantA.join(' or ') + 's, ' + (clockOf.now - t0) + ' ms after the press): ' + JSON.stringify(a));
@@ -1143,7 +1143,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await drive(page, { maxMs: 1300 });
         const b = await label();
         const wantB = due();
-        if (!reads(b, wantB) || !(n(b) < n(a))) fails.push('HS-15 the countdown does not tick (1.3 s later want ' + wantB.join(' or ') + 's): ' + JSON.stringify([a, b]));
+        if (!reads(b, wantB) || !(n(b) < n(a))) fails.push('HS-15 the countdown does not tick (1.3s later want ' + wantB.join(' or ') + 's): ' + JSON.stringify([a, b]));
         if (await page.$('.ht-bar [data-hs-act="leave"]:not([disabled])')) fails.push('HS-15 Leave hunt is pressable again while the leave pends');
         s.release('accrue');
         /* RELOAD during the wait: the same countdown, from the server's leave_at (the clock stays pinned) */

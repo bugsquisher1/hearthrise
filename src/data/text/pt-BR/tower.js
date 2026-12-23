@@ -54,7 +54,7 @@ export const TOWER = {
   story_5: 'O Guardião Rowe diz que toda chave que você alcançar é sua. O Harry diz que carrega lenha para aquela Fogueira há anos e nunca viu ninguém levar um graveto lá para cima, então ele queria saber o que é que está queimando.',
   havora_open: 'Torre Ardente',
   start_head: 'Andar inicial',
-  week_resets: 'A semana reinicia: {when}',
+  week_resets: 'A semana reinicia em {left}',
   run_now: '{name} está no andar {floor}.',
   run_ready: '{name} está entrando no andar {floor}.',
   started: '{name} começou a subida.',

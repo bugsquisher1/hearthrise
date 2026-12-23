@@ -219,7 +219,7 @@ async function pure(base) {
     if (cuts !== '5,0,9,10,3') fails.push('TW-15 the marks cut ' + cuts);
     const now = Date.parse('2026-10-17T12:00:00Z');
     const reset = [M.TW.resetWords('2026-10-17T18:00:00Z', now), M.TW.resetWords('2026-10-17T12:20:00Z', now), M.TW.resetWords('2026-10-17T11:00:00Z', now), M.TW.resetWords(null, now)].join('|');
-    if (reset !== '6 h|20 m||') fails.push('TW-15 the reset reads ' + reset);
+    if (reset !== '6h|20m||') fails.push('TW-15 the reset reads ' + reset);
     if (M.TW.keeperSay(null, false, false) !== '') fails.push('TW-15 with no tally she speaks');
     /* TW-19 (audit 2026-11-29 R-28): the once note names the piece two tasks share, and every board row says how long its count hunts,
        so 25 rats beside 200 wolves reads as two lengths of hunt, not random sizes */
@@ -227,13 +227,13 @@ async function pure(base) {
     if (once !== 'First Task Bonus: Adept Hat' || M.TW.onceWords(new Set()) !== '') fails.push('TW-19 the once note reads ' + JSON.stringify(once));
     const rats = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 1 }).join(' · '), poachers = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }).join(' · '),
       four = M.TW.rowLevelParts({ task: 'glade_poachers', bandMin: 16 }, { party: true }).join(' · ');
-    if (rats !== 'Level 1, about 3 m' || poachers !== 'Level 16, about 2 h' || four !== 'Level 16, about 25 m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
+    if (rats !== 'Level 1, about 3m' || poachers !== 'Level 16, about 2h' || four !== 'Level 16, about 25m') fails.push('TW-19 the rows read ' + JSON.stringify([rats, poachers, four]));
   }
 
   { // TW-22 (1555, 2026-12-22): a task counted for a four says a time to a party and none to a hero alone, a paid cache is in her words, and
     // her board opens on the ground nearest the hero only while the server's daily board is on
     const row = { task: 'bellstone_deserters', bandMin: 24 }, alone = M.TW.rowLevelParts(row).join(' · '), four = M.TW.rowLevelParts(row, { party: true }).join(' · ');
-    if (alone !== 'Level 24' || four !== 'Level 24, about 30 m') fails.push('TW-22 a four\'s task reads ' + JSON.stringify([alone, four]));
+    if (alone !== 'Level 24' || four !== 'Level 24, about 30m') fails.push('TW-22 a four\'s task reads ' + JSON.stringify([alone, four]));
     const pay = (cache) => M.TW.keeperSay(Object.assign({}, M.TS.tallyOf(characterOf({ tally: clone(TALLY) })), { held: [], paidToday: 1, recent: [{ claim: 'c', at: null, task: 'glade_poachers', gold: 4900, item: 'steel_helm', qty: 1, pick: 'piece', cache }] }), false, true, null, []);
     if (pay('cache_mosslight_glade') !== "There you go, 4,900 gold, a Steel Helm and a Poacher's Sack. Want another task?" || pay(null) !== 'There you go, 4,900 gold and a Steel Helm. Want another?') fails.push('TW-22 her pay line reads ' + JSON.stringify([pay('cache_mosslight_glade'), pay(null)]));
     const rows = [{ task: 'a', bandMin: 5 }, { task: 'b', bandMin: 24 }, { task: 'c', bandMin: 16 }], at = (on) => M.TW.foldBoard(rows, 16, on).near.map((r) => r.task).join('');
@@ -253,10 +253,10 @@ async function pure(base) {
     if (spent[0] !== '1 paid task left today.' || !/^All three paid tasks taken today/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
-    if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2 h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
+    if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
     const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
     const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
-    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, about 3 m · Far Above Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
+    if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, about 3m · Far Above Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));
   }
 
   { // TW-17 the pure half: a creature in the head set has a face, one the set lacks has none (the entry then draws no well and no broken image)

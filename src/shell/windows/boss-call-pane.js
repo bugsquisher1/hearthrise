@@ -27,7 +27,8 @@ import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
 import { tallyOf, tallyLine, heldOn } from '../../session/tally-sections.js';
 import { holdAsks } from '../armed-ask.js';
-import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut } from './room-risk.js';
+import { riskHtml, riskPress, patchRisk, actRisk, warnFirst, whileOut, riskOfRoom } from './room-risk.js';
+import { roomRiskKills } from '../../session/room-risk.js';
 import { t } from '../../render/player-text.js';
 import { dec, putIn } from '../../data/lang.js';
 
@@ -81,13 +82,16 @@ export function callRefusal(r, call) {
 /* A row's odds as words: the server's parts per million as a percent of at most two decimals (1,000,000 is every win). */
 const oddsWords = (ppm) => (ppm >= 1000000 ? S.odds.always : S.odds.pct.replace('{pct}', dec(Math.round(ppm / 100) / 100)));
 
+/** Is the room's lowest hero under the Level every page shows for him? The server's count and Levels (the quote's `danger`). Pure. */
+export const underHim = (q, call) => { const d = q && q.danger; return !!d && d.under > 0 && d.lowest !== null && d.lowest < shownLevelOf(MONSTERS[call.of]); };
+
 /** THE DANGER LINES for quote `q` (its `danger`, the server's reading of the room), in the order a player fixes them: Level, a tank, a healer, food.
     His Level is the one every page shows (played 2026-12-23: the Rat King was Level 16 here and Level 10 in Enemies), and a hero who has it reads no line. */
 function dangerLines(q, call) {
   const d = q && q.danger;
   if (!d) return [];
   const W = BOSS_CALL_WORDS.danger, out = [], level = shownLevelOf(MONSTERS[call.of]);
-  if (d.under > 0 && d.lowest !== null && d.lowest < level) out.push(W.under.replace('{Boss}', call.Boss).replace('{bossLevel}', String(level)).replace('{lowest}', String(d.lowest)));
+  if (underHim(q, call)) out.push(W.under.replace('{Boss}', call.Boss).replace('{bossLevel}', String(level)).replace('{lowest}', String(d.lowest)));
   if (!d.tank) out.push(W.tank);
   if (!d.healer) out.push(W.healer);
   if (d.noFood > 0) out.push(d.noFood === 1 ? W.food.one : putIn(W.food.other, { n: d.noFood }));
@@ -114,7 +118,7 @@ function winsLines(q, gate, call) {
 }
 
 /* How many fights the slider holds for quote `q`: the pick, inside the server's range. */
-const pickOf = (sc, q) => Math.max(1, Math.min(q ? q.maxFights : 1, Number.isInteger(sc.fights) ? sc.fights : 1));
+export const pickOf = (sc, q) => Math.max(1, Math.min(q ? q.maxFights : 1, Number.isInteger(sc.fights) ? sc.fights : 1));
 
 export function callHtml() {
   return '<section class="hw-hd-call" aria-label="' + t('town.call_out') + '" hidden><h4 class="hw-hd-h">' + t('town.call_out') + '</h4>'
@@ -134,12 +138,13 @@ export function callHtml() {
     + '<button type="button" class="hh-tool" data-hs-act="call-no"></button></div></div></section>';
 }
 
-/** Write the section for ground `at.hunt`; asks the server once when the page opens on it. */
-export function patchCall(det, ctx, at) {
-  const box = det.querySelector('.hw-hd-call');
+/**
+ * WHAT THE PAGE KNOWS OF THE CALL ON GROUND `at.hunt`, for this panel and the new interface's page (./boss-iron.js): { call, sc, v, q, gate, open }, or null on
+ * a ground with no call. Asks the server once when the page opens on it. `at.shown`: also during a hunt, where the new page stands with its press off.
+ */
+export function readOf(ctx, at) {
   const call = callFromGround(at.hunt);
-  prop(box, 'hidden', !call);
-  if (!call) return;
+  if (!call) return null;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const v = whileOut(at, sc);
@@ -150,7 +155,7 @@ export function patchCall(det, ctx, at) {
   sc.party = v.party || null;
   const now = Date.now();
   /* One ask a minute, answered or not: a server that says nothing is not asked again on every repaint its own answer causes. */
-  if (!sc.asking && !v.now && now - sc.at > QUOTE_STANDS_MS) {
+  if (!sc.asking && (!v.now || at.shown) && now - sc.at > QUOTE_STANDS_MS) {
     sc.asking = true;
     sc.at = now;
     const asked = key;
@@ -161,7 +166,15 @@ export function patchCall(det, ctx, at) {
   const q = sc.quote;
   /* the natural wins as the envelope states them (entry_gates.calls): a gate the server says is shut holds the press off whatever an older quote said */
   const gate = callGateOf(cs, call.id);
-  const open = !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok);
+  return { call, sc, v, q, gate, open: !!q && q.available && !v.now && !v.pending && !(gate && !gate.ok) };
+}
+
+/** Write the section for ground `at.hunt`. */
+export function patchCall(det, ctx, at) {
+  const box = det.querySelector('.hw-hd-call'), read = readOf(ctx, at);
+  prop(box, 'hidden', !read);
+  if (!read) return;
+  const { call, sc, v, q, gate, open } = read;
   const one = fightOf(q);
   const free = !!q && q.price === 0;
   const said = v.now ? BOSS_CALL_WORDS.hunting : !q ? BOSS_CALL_WORDS.noQuote
@@ -224,17 +237,24 @@ export function patchCall(det, ctx, at) {
   }
 }
 
+/** Is the fight likely lost by the server's reading of the room: a hero under the boss's Level, or a bar with no food? */
+export const lostWith = (q, call) => underHim(q, call) || (!!q && !!q.danger && q.danger.noFood > 0);
+/** Does Call Out ask before it goes (the new interface's page)? On a Risk that can kill, or into a fight likely lost; else one press goes. */
+export const asksCall = (ctx, sc) => roomRiskKills(riskOfRoom(ctx, sc.party, sc.call.hunt)) || lostWith(sc.quote, sc.call);
+
 /**
  * The section's presses. `run(send, busy, done)` is hunts.js's: the status line, the setup Go as chose, the close on a hunt under way.
  * `el` the control pressed (the slider's own value is the count). Answers true when the action was this section's.
  */
 export function actCall(ctx, action, repaint, run, el) {
-  if (action !== 'call-warn' && action !== 'call-no' && action !== 'call-go' && action !== 'call-fights' && !riskPress(action, el, false)) return false;
+  if (!['call-warn', 'call-no', 'call-go', 'call-now', 'call-fights'].includes(action) && !riskPress(action, el, false)) return false;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const room = sc.call ? sc.call.hunt : null;
   if (action === 'room-risk') { actRisk(ctx, sc, repaint, el, room); return true; }
-  if (action === 'call-warn') { warnFirst(ctx, sc, repaint, room, sc.party); return true; }
+  /* one press that goes (the new page draws it only where nothing is asked): a danger that came since is asked about all the same */
+  const goes = action === 'call-now' && !!sc.call && !asksCall(ctx, sc);
+  if (action === 'call-warn' || (action === 'call-now' && !goes)) { warnFirst(ctx, sc, repaint, room, sc.party); return true; }
   if (action === 'call-no') { sc.warned = false; repaint(); return true; }
   if (action === 'call-fights') {
     /* the slider's pick: display scratch until the confirm sends it; held to the server's range here, bounded again there */
@@ -243,7 +263,7 @@ export function actCall(ctx, action, repaint, run, el) {
     return true;
   }
   const { call, quote } = sc;
-  if (!call || !quote || !quote.available || !sc.warned || sc.pending) return true;   // ...only while the question is up
+  if (!call || !quote || !quote.available || !(sc.warned || goes) || sc.pending) return true;   // ...only while the question is up
   const n = pickOf(sc, quote);
   sc.warned = false; sc.out = true;   // what it told stands while the Start waits for the friends told (room-risk.js)
   const answered = quote.alone ? BOSS_CALL_WORDS.answered.alone : BOSS_CALL_WORDS.answered.party;

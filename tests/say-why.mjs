@@ -271,6 +271,12 @@ export const REASONS = Object.freeze({
   'src/shell/windows/house-dummy.js': [
     { cond: '!canBuy', words: "text(box.querySelector('.hd-why'), block)", where: 'Unlock on the dummy: the line under the ladder says why (no Homestead, short of the next price); every skill held reads "Every skill is unlocked" and hides the buttons' },
   ],
+  /* the boss's page of Preparation in the new interface (Call Out and Boss Hall on one page) */
+  'src/shell/windows/boss-iron.js': [
+    { cond: 'n <= 1 : n >= top', words: "q ? w('up_to', { n: top }) : ''", where: 'Fewer at one fight, More and Max at the most the stamina covers: the figure over the slider says the count and "Up to 40" under it' },
+    { cond: 'r.off', words: "text(foot.querySelector('.hw-stance-note'), r.said)", where: 'Careful / Steady / Bold for the boss: the line under the pick says a member\'s Risk is set by the party leader, that it is being read, or Sending…' },
+    { cond: '!!why || !read.open', words: "text(cost.firstElementChild, why || side.cost[0])", where: 'Call Out / Open the hall: what holds it stands beside the press in place of its cost (Requires 10 Wins, Requires 1 Hall Key, Available in Town, Party Leader Only, Loading…); with a press out the page\'s line says Sending…' },
+  ],
   'src/shell/windows/boss-call-pane.js': [
     { cond: '!open', words: 'BOSS_CALL_WORDS.noQuote', where: 'Call out: the line above the press reads the server\'s why (party of two, leader only, 3 a day), the hunt under way, or no answer yet' },
   ],

@@ -85,8 +85,10 @@ const bossRoom=(()=>{
  /* a figure in the light it stands in; dim < 1 is one that has not come yet: near black, its rim caught by the fire behind */
  const inLight=(frames,X,Y,room,W,F,dim,rim)=>frames.map(f=>{const o=el('canvas');o.width=f.width+2;o.height=f.height+2;const y=o.getContext('2d',{willReadFrequently:true});y.drawImage(f,1,1);const lamps=room.lamps(W,F).map(L=>({...L,x:L.x-X+1,y:L.y-Y+1,r:L.r*1.25}));lit(o,dim?room.gloom||.26:.62,dim?[]:lamps.map(L=>({...L,c:L.c.map(v=>v*.55)})),dim?[.95,.85,.85]:[1,1,1]);
   if(rim){const m=el('canvas');m.width=o.width;m.height=o.height;const z=m.getContext('2d');for(const [u,v] of [[0,1],[2,1],[1,0]])z.drawImage(f,u,v);z.globalCompositeOperation='source-in';z.fillStyle=rim;z.fillRect(0,0,m.width,m.height);z.globalCompositeOperation='source-over';z.drawImage(o,0,0);return m}return o});
- return (w,h,o)=>{const c=el('canvas','broom');c.width=w;c.height=h;c.style.width=w*2+'px';c.style.height=h*2+'px';const room=ROOMS[o.ground],F=h-Math.round(h*.24),bg=el('canvas');bg.width=w;bg.height=h;
-  rnd=seeded(o.ground.length*7919+13);x=bg.getContext('2d',{willReadFrequently:true});room.draw(w,F,h);floor(w,F,h,room.floor,room.stone);room.front(w,F,h);lit(bg,room.dark,room.lamps(w,F),room.tint);
+ /* the room alone, in full light: what tools/make-depth-scenes.mjs saves for the game, which lights it itself (src/shell/windows/boss-room.js) */
+ const bare=(w,h,ground)=>{const room=ROOMS[ground],F=h-Math.round(h*.24),bg=el('canvas');bg.width=w;bg.height=h;rnd=seeded(ground.length*7919+13);x=bg.getContext('2d',{willReadFrequently:true});room.draw(w,F,h);floor(w,F,h,room.floor,room.stone);room.front(w,F,h);return bg};
+ const make=(w,h,o)=>{const c=el('canvas','broom');c.width=w;c.height=h;c.style.width=w*2+'px';c.style.height=h*2+'px';const room=ROOMS[o.ground],F=h-Math.round(h*.24),bg=bare(w,h,o.ground);
+  lit(bg,room.dark,room.lamps(w,F),room.tint);
   /* who stands where: the tank ahead of the rest; the back row a step up the floor */
   const cast=[],put=(sh,dir,X,Y,dim,rim)=>{const f=cut(sh,dir);Y=Math.max(Y,Math.min(h-2,f[0].height+3));/* a tall one steps forward in a low room, so a crown is never cut */cast.push({f:inLight(f,X-f[0].width/2,Y-f[0].height,room,w,F,dim,rim),X:Math.round(X-f[0].width/2)-1,Y:Y-f[0].height-1,w:f[0].width,b:Y,k:cast.length,dim})};
   (o.adds||[]).forEach((sh,i)=>sh&&put(sh,'w',w*room.adds[i%room.adds.length],F+1+i%2,1,o.rim));
@@ -95,4 +97,5 @@ const bossRoom=(()=>{
   const fires=room.fires(w,F),z=c.getContext('2d');let n=0;
   const step=()=>{x=z;z.drawImage(bg,0,0);fires.forEach(([X,Y,H])=>flame(Math.round(X),Math.round(Y),H,n*.55));for(const q of cast){if(!q.dim){z.globalAlpha=.42;z.fillStyle='#000';z.fillRect(q.X+3,q.b-1,q.w-4,2);z.fillRect(q.X+5,q.b+1,q.w-8,1);z.globalAlpha=1}z.drawImage(q.f[(n+q.k)%q.f.length],q.X,q.Y)}
    z.fillStyle='#050607';z.fillRect(0,0,w,1);z.fillRect(0,h-1,w,1);z.fillRect(0,0,1,h);z.fillRect(w-1,0,1,h);n++};
-  step();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t=setInterval(()=>{if(c.isConnected)c.seen=1,step();else if(c.seen||n>40)clearInterval(t);else n++},200)}return c}})();
+  step();if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const t=setInterval(()=>{if(c.isConnected)c.seen=1,step();else if(c.seen||n>40)clearInterval(t);else n++},200)}return c};
+ return Object.assign(make,{ROOMS,bare})})();

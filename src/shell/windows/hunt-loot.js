@@ -32,7 +32,7 @@ import { huntLog } from './hunt-log.js';
 const TABS = Object.freeze([['seals', 'depth.loot_seals'], ['rares', 'hunts.head_rares'], ['gear', 'hunts.head_gear'], ['materials', 'hunts.head_materials']]);
 const RANK = Object.freeze(['', 'I', 'II', 'III']);
 /* a ring Trait fits either ring: its slot is no equip slot of its own */
-const slotWord = (slot) => (EQUIP_SLOT_META[slot] || EQUIP_SLOT_META[slot + '1'] || {}).label || slot;
+export const slotWord = (slot) => (EQUIP_SLOT_META[slot] || EQUIP_SLOT_META[slot + '1'] || {}).label || slot;
 
 /** A drop's odds a kill: a percentage from 1%, "1 in 667" under it (HEARTHRISE-LANGUAGE-GUIDE.md section 4). Pure. */
 export const oddsWords = (p) => (p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
@@ -41,7 +41,8 @@ export const lootHtml = () => '<div class="hl-head"><p class="hl-at"><span>' + e
   + '<nav class="hl-tabs" role="tablist">' + TABS.map(([k, id]) => '<button type="button" role="tab" class="hl-tab" data-hs-act="depth-loot" data-tab="' + k + '" aria-selected="false">' + esc(t(id)) + ' <i></i></button>').join('') + '</nav></div>'
   + '<div class="hl-body" role="tabpanel"></div>';
 
-const head = (words, aside = '') => '<div class="hl-sec"><div class="ik-sec" role="heading" aria-level="4">' + esc(words) + '</div>' + (aside ? '<small>' + esc(aside) + '</small>' : '') + '</div>';
+/** A section's heading, and what is said beside it. */
+export const head = (words, aside = '') => '<div class="hl-sec"><div class="ik-sec" role="heading" aria-level="4">' + esc(words) + '</div>' + (aside ? '<small>' + esc(aside) + '</small>' : '') + '</div>';
 
 /* what the tooltips and the bar's own reading need, kept a pane: { ctx, hunt, n, share, seal, depth } */
 const READ = new WeakMap();

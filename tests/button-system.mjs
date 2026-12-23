@@ -62,6 +62,8 @@ export const CONTROLS = Object.freeze({
   'hw-tab': 'tab', 'hw-hd-tab': 'tab', 'hmap-tab': 'tab', 'st-tab': 'tab', 'ha-tab': 'tab', 'ca-tab': 'tab', 'char-tab': 'tab',
   // the new Hunts window (hunts-iron.css, depth-guide.css): the Loot tab's lists, the Depth Guide's chapters, the hunt under way over another ground's page, the map's zoom
   'hl-tab': 'tab', 'dg-tab': 'tab', 'hd-now': 'row', 'hf-pen-go': 'row', 'hmap-step': 'head', 'hf-more': 'head',
+  // its Preparation on a boss's ground (boss-iron.css): the hunt or the boss, whichever page is up is the picked plate
+  'bf-side': 'tab',
   // the new Shop (shop-iron/*, iron-shop.css): a ware on its shelf, a hero in the comparison and a savings goal are rows pressed whole; a service's room is the picked choice
   'sp-ware': 'row', 'sp-fit': 'row', 'sp-goal': 'row', 'sp-niche': 'choice',
   // the new Settings (settings-iron/*, iron-settings.css): its pages, a row's switch, a key's cap, and a panel on the HUD's plan or in its list

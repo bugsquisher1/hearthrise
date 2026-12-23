@@ -30,6 +30,12 @@
 //   MATE     ★ a friend's setting pressed and a Leave pending: the next poll reads whole
 //   TICK     ★ the browser closes and the world tick saves: the stored save is dead, nothing is paid twice
 //   GRACE    ★ the tick leaves a watched hunt to its own page for one poll past the flush (1619), on both rosters
+//   ROOM     ★ a worker part way through its CPU still looks ahead: the stored checks and saves are used, every row equal
+//   SHORT    ★ a look-ahead the worker's room cut short is kept for the time it reaches, saved then, every row equal; one that ends before the
+//              next check is not kept
+//   STORE    ★ a read carries the store's price list once, a member at another price step keeps its own, and the engine gets what it always did
+//   SLIM     ★ the world tick's save answers who ended and nothing else of a hero, and saves the same rows
+//   LOST     ★ a save whose answer never came back (the tick's, an open page's own, the stored one's) is paid once: every row equal
 //   OLD DB   ★ a database without 1618 (42883): the poll settles as before
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdtempSync, cpSync, rmSync, symlinkSync } from 'node:fs';
@@ -96,7 +102,7 @@ async function holdings(db, fx) {
 }
 
 /** Play `polls` watched polls from the hunt as it stands, then save it all. `look`: the look-ahead on. `at(k)`: something done before poll k. */
-async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db) }) {
+async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db), budget = null }) {
   const [u, s] = fx.heroes[0];
   const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
   const kinds = []; let sim = 0; let simMs = 0; let spanMs = 0; let first = true; let from = start; let put = null; let kind = null;
@@ -111,10 +117,12 @@ async function play(db, M, fx, { polls, look, at = null, exec = makeExec(db) }) 
     if (at) await at(k);
     put = null; kind = null; n = k;
     const now = start + k * POLL_MS + OFF_MS;
-    const v = await M.HS.settleHunt({ exec: seen, user: u, slot: s, mode: 'settle', bucket: null, project: true, live: true, confirm: true, look,
+    let v = null;
+    try { v = await M.HS.settleHunt({ exec: seen, user: u, slot: s, mode: 'settle', bucket: null, project: true, live: true, confirm: true, look,
       /* a save lands on the swing after the ask, up to 2 s on: the 15 s floor would turn the next poll away by the look-ahead's clock (the ask's), never by the
          plain read's (the wall's, minutes on), so it stands under both */
-      minWindowMs: 13000, grounds: groundsOf(M), atMs: now, ...(held === null ? {} : { have: held }) });
+      minWindowMs: 13000, grounds: groundsOf(M), atMs: now, ...(budget ? { budget: budget() } : {}), ...(held === null ? {} : { have: held }) }); } catch (e) { if (e.lost !== true) throw e; }
+    if (!v || (v.error && v.error.lost === true)) { kinds.push('lost'); out.push({ k, outcome: 'lost' }); first = true; continue; }
     if (v.outcome !== 'paid' && v.outcome !== 'confirmed') { out.push({ k, outcome: v.outcome, reason: v.reason }); break; }
     if (v.body.state && Number.isSafeInteger(v.body.version)) held = v.body.version;
     kinds.push(kind);
@@ -202,6 +210,8 @@ export async function suite(M, db, { only = null, quick = false } = {}) {
     if (!only || only === 'boss') await boss(db, M, { arm, rewind, inPlace });
     if (!only || only === 'span') await spans(db, M, { arm, rewind, inPlace });
     if (!only || only === 'rules') await rules(db, M, { arm, rewind, inPlace });
+    if (!only || only === 'room') await room(db, M, { arm, rewind, inPlace });
+    if (!only || only === 'slim') { await slim(db, M, { arm, rewind, inPlace }); await lost(db, M, { arm, rewind, inPlace }); }
   } finally { await db.query('rollback'); }
   return { fails, say };
 }
@@ -285,6 +295,108 @@ async function spans(db, M, { arm, rewind, inPlace }) {
     /* a clock that says each swing took 60 ms: the cut stops a run about every 17 swings */
     const slow = await way(LONG, () => { let t = 0; return M.HS.engineBudget(1e9, null, () => (t += 60)); });
     arm(`CUT ${name}`, slow.saves < 15 ? `the cut stopped nothing: ${slow.saves} saves` : firstDiff(base.holdings, slow.holdings), `${slow.saves} saves of a run cut short hold them too`);
+  }
+}
+
+/* A WORKER PART WAY THROUGH ITS CPU: 900 of its 1,750 ms spent before each poll, and an engine clock that says each swing took `swingMs`. */
+async function room(db, M, { arm, rewind, inPlace }) {
+  const name = 'party4_L20_millrace_sewer';
+  const spent = (swingMs) => () => { let t = 0; return M.HS.engineBudget(1e9, () => t, () => (t += swingMs), { ...M.HS.workerMeter(() => 0), cpuMs: 900 }); };
+  const way = async (o) => {
+    await rewind();
+    return inPlace('fx', async () => {
+      const fx = await FIXTURES[name].build(db, M);
+      await backdate(db, fx, 18 * (POLL_MS / 1000));
+      const r = await play(db, M, fx, { polls: 15, ...o });
+      return { ...r, kept: Number(await one(db, 'select count(*) from public.hunt_look')) };
+    });
+  };
+  const plain = await way({ look: false });
+  const full = await way({ look: true });
+  const saves = (x) => x.polls.filter((p) => p.outcome === 'paid').length;
+  const part = await way({ look: true, budget: spent(1) });
+  arm('ROOM', part.kinds.join(' ') !== full.kinds.join(' ') ? `answered ${part.kinds.join(' ')}, a fresh worker ${full.kinds.join(' ')}` : firstDiff(plain.holdings, part.holdings), part.kinds.join(' '));
+  /* 770 ms of room at 20 ms a swing: some 76 s of the 90 */
+  const short = await way({ look: true, budget: spent(20) });
+  arm('SHORT', saves(short) <= saves(full) ? `the cut shortened nothing: ${saves(short)} saves, ${saves(full)} without it` : !short.kinds.includes('check') || !short.kinds.includes('paid') ? 'the short run was not used: ' + short.kinds.join(' ')
+    : firstDiff(plain.holdings, short.holdings), `${saves(short)} saves for ${saves(full)}: ${short.kinds.join(' ')}`);
+  /* ...and at 60 ms, 26 s: gone before the next check. Asked of poll 7, the first past the walk in's save (poll 6) */
+  let n = 0;
+  const brief = await way({ look: true, budget: () => spent(++n === 7 ? 60 : 1)(), polls: 7 });
+  arm('SHORT unkept', brief.polls[5].outcome !== 'paid' || brief.polls[6].outcome !== 'confirmed' ? `answered ${brief.polls[5].outcome}, ${brief.polls[6].outcome}` : brief.kept ? 'a run that ends before the next check was stored' : null, 'answered, not stored');
+}
+
+/* WHAT A SAVE SENDS OVER THE WIRE: the store's list once, and the tick's answer without the heroes nobody shows. */
+async function slim(db, M, { arm, rewind, inPlace }) {
+  const name = 'party4_L20_millrace_sewer';
+  await rewind();
+  await inPlace('fx', async () => {
+    const fx = await FIXTURES[name].build(db, M);
+    await backdate(db, fx, 120);
+    const [u, s] = fx.heroes[0]; const exec = makeExec(db);
+    const whole = await one(db, 'select public.hr_hunt_instance_read($1::uuid, $2::int)', [u, s]);
+    const read = async (sql, p) => (await exec(sql, p))[0];
+    let bad = null;
+    for (const [what, of] of [['tick', async () => (await read(M.HS.HUNT_READ_SQL, [u, s, null])).inst], ['viewed', async () => (await read(M.HS.HUNT_READ_WATCHED_SQL, [u, s, null])).inst],
+      ['look', async () => (await read(M.LK.HUNT_LOOK_SQL, [u, s, null, null])).look.inst]]) {
+      const got = await of();
+      const lists = got.members.filter((m) => m.session.basics).length;
+      if (lists !== 1) bad = bad || `${what}: ${lists} members carry the store's list, not one`;
+      M.LK.withStore(got.members);
+      const less = (i) => { const c = JSON.parse(JSON.stringify(i)); delete c.now_ms; return c; };
+      bad = bad || firstDiff(less(whole), less(got), what);
+    }
+    arm('STORE one list', bad, 'the tick, a viewed ask and the look-ahead each read it once, and the engine is handed all four');
+    const two = await one(db, `select ${M.LK.storeOnce('x.i')} from (select jsonb_set($1::jsonb, '{members,2,session,basics}', '{"other": {"kind": "heal", "price": 7}}'::jsonb) as i) x`, [JSON.stringify(whole)]);
+    const has = two.members.map((m) => (m.session.basics ? Object.keys(m.session.basics).length : 0));
+    M.LK.withStore(two.members);
+    arm('STORE another step', has[0] < 2 || has[1] || has[2] !== 1 || has[3] ? 'lists kept: ' + has.join(' ') : Object.keys(two.members[2].session.basics).join() !== 'other' || !isDeepStrictEqual(two.members[3].session.basics, whole.members[3].session.basics) ? 'a member was handed another\'s list' : null, 'a member at another step keeps its own');
+    /* the save: one savepoint each way, the whole answer (what a player's door reads) beside the tick's */
+    const told = (v) => ({ outcome: v.outcome, reason: v.reason, ended: v.ended, covers: v.covers, behindMs: v.behindMs });
+    for (const leaves of [false, true]) {
+      const ways = {};
+      for (const tick of [false, true]) {
+        ways[tick] = await inPlace('way', async () => {
+          if (leaves) await db.query(`update public.hunt_sessions set leave_at = settled_to + interval '30 seconds', version = version + 1 where id = $1`, [fx.sids[0]]);
+          let bytes = 0;
+          const v = await M.HS.settleHunt({ exec: async (t, p) => {
+            const r = await exec(!tick && t === M.HS.HUNT_APPLY_TICK_SQL ? M.HS.HUNT_APPLY_SQL : t, p);
+            if (M.HS.HUNT_APPLIES.includes(t)) bytes = JSON.stringify(r[0].res).length;
+            return r;
+          }, user: u, slot: s, mode: 'tick', grounds: groundsOf(M) });
+          return { v, bytes, holdings: await holdings(db, fx) };
+        });
+      }
+      arm(`SLIM ${leaves ? 'a hero leaves' : 'on it goes'}`, ways.true.v.outcome !== 'paid' ? 'the tick saved nothing: ' + ways.true.v.outcome : !!ways.false.v.ended !== leaves ? `ended ${ways.false.v.ended}`
+        : ways.true.bytes * 5 > ways.false.bytes ? `${ways.true.bytes} bytes against ${ways.false.bytes}` : firstDiff(told(ways.false.v), told(ways.true.v)) || firstDiff(ways.false.holdings, ways.true.holdings),
+      `${ways.true.bytes} bytes for ${ways.false.bytes}`);
+    }
+  });
+}
+
+/* THE ANSWER LOST: the statement landed and the connection died before its row came back, on the first save past 150 s. The next ask goes on
+   from the row the database holds. */
+async function lost(db, M, { arm, rewind, inPlace }) {
+  const name = 'party4_L20_millrace_sewer'; const FIRES = 4;
+  const dying = (exec, pick) => { let n = 0; const x = async (t, p) => {
+    const r = await exec(t, p);
+    if (n === 0 && pick(t, r)) { n = 1; throw Object.assign(new Error('the connection died'), { code: 'CONNECTION_CLOSED', lost: true }); }
+    return r;
+  }; x.lost = () => n; return x; };
+  const way = async (fn) => { await rewind(); return inPlace('fx', async () => { const fx = await FIXTURES[name].build(db, M); await backdate(db, fx, 18 * (POLL_MS / 1000)); return fn(fx); }); };
+  const tick = (pick) => way(async (fx) => {
+    const [u, s] = fx.heroes[0]; const exec = dying(makeExec(db), pick); const said = [];
+    const start = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [fx.sids[0]]));
+    for (let k = 1; k <= FIRES; k++) { const v = await M.HS.settleHunt({ exec, user: u, slot: s, mode: 'tick', grounds: groundsOf(M), atMs: start + k * 60000 }); said.push(v.outcome + (v.reason ? ':' + v.reason : '')); }
+    return { said, n: exec.lost(), holdings: await holdings(db, fx) };
+  });
+  let k = 0;
+  const [a, b] = [await tick(() => false), await tick((t) => M.HS.HUNT_APPLIES.includes(t) && ++k === 2)];
+  arm('LOST the tick', b.n !== 1 || !/^refused/.test(b.said[1]) ? 'no answer was lost: ' + b.said.join(' ') : firstDiff(a.holdings, b.holdings), b.said.join(' '));
+  const page = (look, pick) => way(async (fx) => { const exec = dying(makeExec(db), pick); const r = await play(db, M, fx, { polls: 15, look, exec }); return { ...r, n: exec.lost() }; });
+  for (const [what, look, pick] of [['an open page', false, (t) => M.HS.HUNT_APPLIES.includes(t)], ['the stored save', true, (t, r) => /hr_hunt_look\(/.test(t) && r[0].look.look === 'paid']]) {
+    const [plain, cut] = [await page(look, () => false), await page(look, pick)];
+    arm(`LOST ${what}`, cut.n !== 1 || !cut.kinds.includes('lost') ? 'no answer was lost: ' + cut.kinds.join(' ') : firstDiff(plain.holdings, cut.holdings), cut.kinds.join(' '));
   }
 }
 
@@ -401,6 +513,13 @@ const MUTANTS = [
   ['rules', 'a round read ahead of now moves the digest', null, ", 'round_bonus']) k(k)", ']) k(k)'],
   ['rules', 'the tick takes a watched hunt at the flush', 'public.hr_hunt_roster_sharded(text,integer,integer)', 'then v_flush + v_grace', 'then v_flush'],
   ['rules', 'a moved session is not seen', null, 'and l.sig = v_sig', ''],
+  ['room', 'a worker past its first run looks no further', EDGE + 'hunt-settle.js', "if (workerFull(budget)) return null;\n  const notes", "if (runCutMs(budget) < HUNT_RUN_CUT_MS) return null;\n  const notes"],
+  ['room', 'the look-ahead is never cut', EDGE + 'hunt-settle.js', 'onSwing(at) || swingClock() - s0 >= cutMs', 'onSwing(at)'],
+  ['room', 'a run gone before the next check is stored', EDGE + 'hunt-settle.js', 'last[0] - plan.endMs >= LOOK_SLACK_MS;', 'true;'],
+  ['slim', 'every list is left out', EDGE + 'hunt-look.js', "m.n > 1 and m.v#>'{session,basics}' = ${x}#>'{members,0,session,basics}'", 'm.n > 1'],
+  ['slim', 'the list is not put back', EDGE + 'hunt-look.js', 'm.session.basics = first;', ';'],
+  ['slim', "the tick's save answers whole", EDGE + 'hunt-settle.js', 'c.tick && !c.project ? HUNT_APPLY_TICK_SQL : HUNT_APPLY_SQL', 'HUNT_APPLY_SQL'],
+  ['slim', "the tick's save hides an end", EDGE + 'hunt-settle.js', "'hunt_settle', jsonb_build_object('ended', m.v->'hunt_settle'->'ended')", "'hunt_settle', jsonb_build_object('ended', null)"],
 ];
 async function mutate() {
   let survived = 0; const only = argv.includes('--what') ? argv[argv.indexOf('--what') + 1] : '';

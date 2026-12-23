@@ -742,6 +742,9 @@ const SUPERSEDED = Object.freeze({
   /* 1197-party-storage-draw.sql drops hr_hunt_draw_items(jsonb), which 1132's §0 requires (it stood only while 1127 was laid whole and made it
      again); 1132's watched bodies are still its own */
   '1132-storage-share.sql': '1197-party-storage-draw.sql',
+  /* 1684-invites-closed.sql restates hr_party_invite_core whole, and 1707 splices that image; laid whole, 1238 would put its own older one back
+     under 1707. 1238's watched body (hr_party_seat_own) is still its own */
+  '1238-party-join-with.sql': '1684-invites-closed.sql',
 });
 /** What a retry lays of file `f`: the whole file, or for a SUPERSEDED one (its superseder in the chain) only its watched function bodies, the
     part that is still its own (each `create or replace function public.<watched>(... $fn$ ... $fn$;`, then its hr_client_rpc_baseline rows).
@@ -750,8 +753,8 @@ export function layOf(f) {
   const text = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n');
   if (!Object.hasOwn(SUPERSEDED, f)) return text;
   const body = new RegExp(`create\\s+or\\s+replace\\s+function\\s+public\\.(?:${APPLY_WATCHED.join('|')})\\s*\\([\\s\\S]*?\\$fn\\$[\\s\\S]*?\\$fn\\$\\s*;`, 'gi');
-  /* ...and its client-surface rows (an `update`/`insert` on hr_client_rpc_baseline: 1186 appends its line's note), which CO-APPLY's snapshot reads */
-  const rows = /(?:update\s+public\.hr_client_rpc_baseline|insert\s+into\s+public\.hr_client_rpc_baseline)[\s\S]*?;$/gim;   // to the line-ending `;` (a note may hold one)
+  /* ...and its client-surface rows (an `update`/`delete`/`insert` on hr_client_rpc_baseline: 1186 appends its line's note), which CO-APPLY's snapshot reads */
+  const rows = /(?:update\s+public\.hr_client_rpc_baseline|(?:delete\s+from|insert\s+into)\s+public\.hr_client_rpc_baseline)[\s\S]*?;$/gim;   // to the line-ending `;` (a note may hold one)
   const parts = [...(text.match(body) || []), ...(text.match(rows) || [])];
   if (!parts.length) throw new Error('CO-APPLY HARNESS: superseded ' + f + ' lays no watched body');
   return parts.join('\n');

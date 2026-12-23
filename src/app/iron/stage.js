@@ -3,7 +3,7 @@
 // from screen to screen so the fire never starts over (owner-approved prototype 2026-12-22).
 //
 //   createStage(win, version)   { el, scene, show(root, screen), over(o), tip(el, html), layout(), size() }
-//     show    a screen: { door, lit, title, width, body, cls, figures(stage), place(stage), shown() }. `door`: the wide view with the name, the banner
+//     show    a screen: { door, lit, cold, title, width, body, cls, figures(stage), place(stage), shown() }. `door`: the wide view with the name, the banner
 //             and the tagline; else the close view of the heroes. Drawn at once, under a short fade up from the dark
 //     over    a second window over the first (the reader, the notice board, the supplies): { title, width, height, body, over: 'window'|'heroes' }.
 //             Close, Escape or a press beside it closes it and gives the focus back
@@ -79,7 +79,7 @@ export function createStage(win, version) {
     frame = /** @type {HTMLElement} */ (hud.firstChild);
     frame.appendChild(screen.body);
     el.classList.toggle('is-door', !!screen.door);
-    scene.set({ lit: !!screen.lit, banner: !!screen.door, board: false });
+    scene.set({ lit: !!screen.lit, cold: !!screen.cold, banner: !!screen.door, board: false });
     if (screen.figures) screen.figures(self); else scene.stand([]);
     self.layout();
     if (cut) { veil.classList.remove('is-up'); void veil.offsetWidth; veil.classList.add('is-up'); }

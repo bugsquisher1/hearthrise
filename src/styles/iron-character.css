@@ -59,9 +59,10 @@
   background: url('../../assets/ui/iron/character/niche.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
 :root[data-ui="iron"] .ic-doll > .ik-pedestal { left: calc(15 * var(--m-ap)); top: calc(94 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-hero { left: calc(21 * var(--m-ap)); top: calc(22 * var(--m-ap)); width: calc(84 * var(--m-ap)); height: calc(90 * var(--m-ap)); pointer-events: none; }
-:root[data-ui="iron"] .ic-doll > :is(.ic-name, .ic-title) { left: calc(24 * var(--m-ap)); width: calc(70 * var(--m-ap)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; pointer-events: none; }
+:root[data-ui="iron"] .ic-doll > :is(.ic-name, .ic-title) { left: calc(24 * var(--m-ap)); width: calc(70 * var(--m-ap)); text-align: center; pointer-events: none; }
+:root[data-ui="iron"] .ic-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :root[data-ui="iron"] .ic-name { top: calc(10 * var(--m-ap)); font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .03em; text-transform: uppercase; color: var(--k-title); text-shadow: 0 1px 0 var(--k-void), 0 0 6px var(--k-void); }
-:root[data-ui="iron"] .ic-name.is-long { font-size: var(--t-small); letter-spacing: 0; }
+:root[data-ui="iron"] .ic-name.is-long { top: auto; bottom: calc(121 * var(--m-ap)); font-size: var(--t-small); letter-spacing: 0; text-wrap: balance; overflow-wrap: anywhere; }
 :root[data-ui="iron"] .ic-title { top: calc(21 * var(--m-ap)); font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .03em; color: var(--k-gold); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
 :root[data-ui="iron"] .ic-doll > .ik-sock { left: calc(var(--ic-c) * var(--ic-step)); top: calc(var(--ic-r) * var(--ic-step)); cursor: pointer; }
 :root[data-ui="iron"] .ic [data-slot="helmet"] { --ic-c: 0; --ic-r: 0; }
@@ -121,7 +122,9 @@
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over :is(.ic-niche, .ic-title, .ic-next) { display: none; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-hero { left: calc(38 * var(--m-ap)); top: calc(1 * var(--m-ap)); width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ik-pedestal { left: calc(37 * var(--m-ap)); top: calc(35 * var(--m-ap)); width: calc(44 * var(--m-ap)); height: calc(15 * var(--m-ap)); background-size: 100% 100%; }
-:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-name { left: 0; top: calc(97 * var(--m-ap)); text-align: left; font-size: var(--t-body); }
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-name { left: 0; top: calc(97 * var(--m-ap)); bottom: auto; text-align: left; font-size: var(--t-body); }
+/* one line here, Level beside it: a name past 13 letters is set in the plain face to stand whole */
+:root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-name.is-full { font: 700 var(--t-small)/1.4 var(--f-ui); text-transform: none; white-space: nowrap; }
 :root[data-ui="iron"] .ic[data-form="short"] .ic-over .ic-lv { justify-content: flex-end; margin-top: calc(-11 * var(--m-ap)); }
 :root[data-ui="iron"] .ic[data-form="short"] [data-slot="belt"] { --ic-c: 0; --ic-r: 3; }
 :root[data-ui="iron"] .ic[data-form="short"] [data-slot="weapon"] { --ic-c: 1; --ic-r: 2; }

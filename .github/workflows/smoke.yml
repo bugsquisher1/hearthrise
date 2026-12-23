@@ -6570,6 +6570,12 @@ jobs:
         run: |
           node tests/early-iron.mjs
           node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
+      # tests/hero-names-iron.mjs
+      - name: Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hero-names-iron.mjs
+          node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate
       # tests/heroes-iron.mjs
       - name: Heroes under the new interface - rows whole in view, one page a hero, rename asks once
         if: ${{ !cancelled() }}

@@ -1141,6 +1141,8 @@
     "node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate": "in-page-22",
     "node tests/early-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate": "in-page-22",
+    "node tests/hero-names-iron.mjs": "in-page-22",
+    "node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate": "in-page-22",
     "node tests/heroes-iron.mjs": "in-page-22",
     "node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate": "in-page-22",
     "node tests/hunts-iron.mjs": "in-page-22",

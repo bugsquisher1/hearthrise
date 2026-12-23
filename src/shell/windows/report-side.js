@@ -155,8 +155,8 @@ export function patchSide(root, ctx, { cur, cards, heroes, loot, newest, first, 
     patch: (el, f) => { text(el.children[0], f[1]); text(el.children[1], f[2]); text(el.children[2], f[3]); } });
   cls(root, 'is-told', !!cur);
   /* ── Seals ── */
-  const seals = left.querySelector('.rp-seals'), any = stacks.length + finds.length > 0, can = !!sec && typeof sec.autoOpen === 'boolean';
-  prop(seals, 'hidden', !any);   // no row of empty squares (owner's early game report: no empty Seal section; H03)
+  const seals = left.querySelector('.rp-seals'), any = stacks.length + finds.length + st.hold.size > 0, can = !!sec && typeof sec.autoOpen === 'boolean';
+  prop(seals, 'hidden', !any);   // no row of empty squares (owner's early game report: no empty Seal section; H03); it keeps its room while the last Seals open
   const auto = seals.querySelector('.rr-auto');
   prop(auto, 'hidden', !can); prop(auto, 'disabled', st.pending);
   attr(auto, 'aria-pressed', can && sec.autoOpen ? 'true' : 'false'); attr(auto, 'title', t('summary.rr_auto_tip'));

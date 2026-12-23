@@ -28,12 +28,15 @@
 //   EI-10 a Cache opened from the report (H84): the Cache window on the hero who holds one, named, counting every own hero's; Next Cache goes on to the next
 //         hero's, each paid for by its own holder; the report then offers what it found no more, and never the older panel under the line
 //   EI-12 a death on a running hunt's report: whose it was and the Risk it lowered
+//   EI-13 a finished hunt's report stands still (H93): as its left column needs more room the window takes it in one step and keeps it, bars drawn as a
+//         player's browser draws them, at 1920x1080 and 1911x936; Open All leaves Loot Kept where it stands
+//   EI-14 a report opened afresh starts on the newest hunt (H92), whatever older one was read last; it comes back from the Inventory as it was left
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-22 | The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
 // ci-run: node tests/early-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
-// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css
+// mutant-anchors: src/shell/death-popup.js src/shell/widgets/iron-fallen.js src/styles/early.css src/styles/shell.css src/shell/windows/recruit.js src/shell/windows/cache.js src/shell/windows/death-iron.js src/shell/windows/death.js src/shell/return-report.js src/shell/windows/report-next.js src/shell/windows/hunt-summary-iron.js src/shell/windows/report-stage.js src/shell/windows/hunt-summary.js src/shell/windows/report-foot.js src/styles/report.css src/shell/windows/report-side.js src/shell/window-manager.js
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { wait, openWin, pushEnvelope, sent, clone, pageRun, plain, mutate } from './_alpha-windows.mjs';
@@ -570,13 +573,91 @@ async function fellRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* EI-13 THE REPORT STANDS STILL (hunting review 2026-12-23 H93: a finished hunt's report shook 100 px up and down, six times a second, for ever). Its left
+   column asked for the room window-fit.js had just trimmed off it, and a scrollbar that came and went broke its lines anew. */
+const olderHunt = (n, over) => Object.assign({ id: '5d1c0f2e-0000-4000-8000-00000000010' + n, hunt: 'mill_cellar', at: ENDED - n * 7200000, reason: 'left', ms: 1260000, kills: 47, xp: 388, gold: 421, lootValue: 422, balance: 807, lvFrom: 20, lvTo: 20, ups: [],
+  dealt: 1964, taken: 212, loot: [['rat_tail', 38]], supplies: [], bag: [], deaths: [], seen: true }, over);
+const seals = (session) => ['rare', 'rare', 'very_rare'].map((rarity, i) => ({ id: HAT.slice(0, -1) + (i + 1), rarity, unopened: true, found_by: 0, session, at_ms: ENDED + i }));
+async function stillRule({ fails, open, shot }) {
+  for (const [width, height] of [[1920, 1080], [1911, 936]]) {
+    const f = firstHunt({ card: { reason: 'left', lvFrom: 4 }, before: [olderHunt(2), olderHunt(3)] }), at = ' at ' + width + 'x' + height;
+    const o = await open({ viewport: { width, height }, bars: true, before: iron, oneHero: true, shippedFonts: true, residue: f.residue, mutateEnv: (e) => { f.mutateEnv(e); delete e.recruits; e.pieces = { pieces: seals(e.hunt.session_id), sell_left: 60, give_left: 5, auto_open: false }; } });
+    if (!o.up || !(await openReport(o)) || !(await wait(o.page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, HS + '.rr-break', 6000))) { fails.push('EI-13 no report with its Seals' + at); await o.ctx.close(); continue; }
+    await o.page.waitForTimeout(900);
+    /* one more row in the column: as tall as it has now, then taller than its row by 24 px and by 60 */
+    const seen = await o.page.evaluate(async (w) => {
+      const box = document.querySelector(w.trim()), left = box.querySelector('.rr-left'), row = document.createElement('div'), bottom = () => Math.max(...[...left.children].filter((c) => c.offsetHeight).map((c) => c.offsetTop + c.offsetHeight)), out = [];
+      row.style.order = 9; left.append(row);
+      const spare = left.clientHeight - bottom(), wide = left.clientWidth;
+      for (const more of [24, 60]) {
+        row.style.height = spare + more + 'px';
+        window.dispatchEvent(new Event('resize'));   // the shell fits its windows, the column cut to a whole line, before the report's next look
+        /* the heights it takes, and every move once it had 700 ms to settle (a grown window finds its place above the bar a frame later) */
+        const tall = [], late = [], begun = performance.now(), put = (l, k) => { if (l[l.length - 1] !== k) l.push(k); };
+        while (performance.now() < begun + 1900) { await new Promise((k) => requestAnimationFrame(k)); const r = box.getBoundingClientRect(); put(tall, Math.round(r.height)); if (performance.now() > begun + 700) put(late, Math.round(r.top) + '/' + Math.round(r.height)); }
+        out.push({ more, tall, late, over: left.scrollHeight - left.clientHeight, trim: left.style.maxHeight, lost: wide - left.clientWidth });
+      }
+      return out;
+    }, HS);
+    for (const s of seen) if (s.tall.length > 2 || s.late.length > 1 || s.lost || (s.over > 1 && !s.trim)) fails.push('EI-13 ' + s.more + ' px more in the column' + at + ' and the window is ' + s.tall.slice(0, 6).join(', ') + ' px tall, then ' + s.late.slice(0, 6).join(', ') + (s.lost ? '; its scrollbar takes ' + s.lost + ' px from the lines' : '') + (s.over > 1 ? '; the column scrolls ' + s.over + ' px' : ''));
+    if (width === 1920) {
+      o.s.answer = { hr_piece_open: () => { o.s.env.pieces = Object.assign({}, o.s.env.pieces, { pieces: o.s.env.pieces.pieces.map((p, i) => ({ id: p.id, base: 'apprentice_helmet', slot: 'helmet', rarity: p.rarity, traits: [{ id: 'down_the_drain', rank: 1 }], signature: null, il: 3 + i, ground: 'mill_cellar', depth: 1, found_by: 0, session: p.session, at_ms: p.at_ms, worn: null, escrow: null, sell: 10, give: null, given: null })) }); return Object.assign({ ok: true }, o.s.next()); } };
+      const tops = await o.page.evaluate(async (w) => {
+        const loot = document.querySelector(w + '.rp-loot'), box = document.querySelector(w.trim()), out = [], end = performance.now() + 4000;
+        document.querySelector(w + '.rr-all').click();
+        while (performance.now() < end) { await new Promise((k) => requestAnimationFrame(k)); const y = Math.round(loot.getBoundingClientRect().top - box.getBoundingClientRect().top); if (out[out.length - 1] !== y) out.push(y); }
+        return out;
+      }, HS);
+      if (sent(o.s, 'hr_piece_open').length !== 1 || !(await o.page.$(HS + '.rp-seals [data-hs-act="rare-show"]'))) fails.push('EI-13 Open All opened nothing: ' + (await text(o.page, HS + '.rp-seals')));
+      if (tops.length !== 1) fails.push('EI-13 Loot Kept moves as Open All opens the Seals: ' + tops.join(', '));
+      await shot(o.page, 'early-still');
+    }
+    if (o.errors.length) fails.push('EI-13 console errors' + at + ': ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+}
+
+/* EI-14 THE NEWEST HUNT FIRST (hunting review 2026-12-23 H92): Meadowbrook Thicket read once under Hunt History was the report of the hunt still on, then of the one that ended */
+async function newestRule({ fails, open }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, residue: { huntSummaries: [olderHunt(1, { hunt: 'meadowbrook_thicket' })] } }), title = () => text(o.page, HS + '.hsum-title');
+  const shut = async () => { await o.page.keyboard.press('Escape'); return wait(o.page, (w) => !document.querySelector(w), HS, 4000); };
+  const readOld = async () => { await o.page.click(HS + '[data-hs-act="pick"]'); return wait(o.page, (w) => /Meadowbrook Thicket/.test(document.querySelector(w + '.hsum-title').innerText), HS, 4000); };
+  if (!o.up || !(await openReport(o)) || /Meadowbrook Thicket/.test(await title()) || !(await readOld())) fails.push('EI-14 CONTROL: no older hunt to show beside the one on now: ' + (await title()));
+  else {
+    const now = await (async () => { await shut(); await openReport(o); return title(); })();
+    if (/Meadowbrook Thicket/.test(now)) fails.push('EI-14 opened again, the report still tells ' + now);
+    if (/Meadowbrook Thicket/.test(now) || (await readOld())) {
+      await o.page.keyboard.press('b');   // the player's own key: openWin shuts what is open first
+      await wait(o.page, (w) => !document.querySelector(w), HS, 4000);
+      await o.page.keyboard.press('Escape');
+      if (!(await wait(o.page, (w) => !!document.querySelector(w + '.hsum-title'), HS, 4000)) || !/Meadowbrook Thicket/.test(await title())) fails.push('EI-14 back from the Inventory, the older hunt being read is gone: ' + (await title()));
+    }
+    await shut();
+    const e = o.s.env, name = e.hunt.hunt_id;
+    e.hunt = Object.assign({}, e.hunt, { ended: true, session: Object.assign({}, e.hunt.session, { end_reason: 'left', ended_at: e.now, phase: 'ended' }) });
+    e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+    delete e.party;
+    await pushEnvelope(o.page, o.s);
+    if (!(await wait(o.page, (w) => { const h = document.querySelector(w + '.hsum-title'); return !!h && h.innerText.trim().length > 0; }, HS, 8000))) fails.push('EI-14 no report opens as the hunt on ' + name + ' ends');
+    else if (/Meadowbrook Thicket/.test(await title())) fails.push('EI-14 the report that opens as a hunt ends tells the older one: ' + (await title()));
+  }
+  if (o.errors.length) fails.push('EI-14 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-13 the column asks again for what was trimmed off it (H93)', 'src/shell/windows/hunt-summary-iron.js', 'leftRoom(cols.clientHeight - over, rowsTall(', 'leftRoom(cols.clientHeight - over, cols.clientHeight - left.clientHeight + rowsTall('],
+  ['EI-13 a scrollbar takes the room of the lines (H93)', 'src/styles/report.css', 'overflow-y: auto; scrollbar-gutter: stable;', 'overflow-y: auto;'],
+  ['EI-13 the last row\'s margin is left out', 'src/shell/windows/hunt-summary-iron.js', ' + (parseFloat(view.getComputedStyle(c).marginBottom) || 0)', ''],
+  ['EI-13 the Seals\' row goes while they open', 'src/shell/windows/report-side.js', 'finds.length + st.hold.size > 0', 'finds.length > 0'],
+  ['EI-14 the older hunt read last is the next report (H92)', 'src/shell/windows/hunt-summary-iron.js', "if (ironOn(ctx) && !ctx.wm.cameBack('hunt-summary')) sc.pick = null;", ''],
+  ['EI-14 the Inventory loses the hunt being read', 'src/shell/window-manager.js', 'if (returning) cameBack.add(id); else cameBack.delete(id);', ''],
   ['EI-12 the lowered Risk is looked for in the Depth', 'src/shell/windows/report-side.js', 'falls.length ? leadPlays(ctx.account, cs.slot, cur.hunt) : null', 'falls.length ? depthOf(cur, cards) : null'],
   ['EI-11 a report first opened on an empty hunt never picks a Seal (H89)', 'src/shell/windows/report-stage.js', 'if (st.pick === undefined || st.pick === null || gone || (again && st.pick === st.led)) {', 'if (st.pick === undefined || gone) {'],
   ['EI-9 Close stands beside Continue Hunting', 'src/shell/windows/report-foot.js', "'hidden', !home.hidden || live)", "'hidden', !home.hidden)"],

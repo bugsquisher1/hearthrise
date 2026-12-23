@@ -380,10 +380,11 @@ async function listRule({ fails, open, shot }) {
 }
 
 /* the leader fell or left: its hunt is over, its seat kept, the other seat still in the Mill Cellar */
+const homeFrom = (hunt) => ({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { const p = e.party, h = e.hunt; inTown(e); e.tally = TALLY;
+    e.hunt = Object.assign({}, h, { hunt_id: hunt, ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+    e.party = Object.assign(p, { id: '00000000-0000-4000-8000-0000000000aa', hunt, max: 4, hold_seat: null, invited: [], leader_seat: p.self_seat, members: p.members.map((m) => Object.assign(m, { hunting: m.seat !== p.self_seat })) }); } });
 async function plateRule({ fails, open, shot }) {
-  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { const p = e.party, h = e.hunt; inTown(e); e.tally = TALLY;
-    e.hunt = Object.assign({}, h, { hunt_id: 'mill_cellar', ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
-    e.party = Object.assign(p, { id: '00000000-0000-4000-8000-0000000000aa', hunt: 'mill_cellar', max: 4, hold_seat: null, invited: [], leader_seat: p.self_seat, members: p.members.map((m) => Object.assign(m, { hunting: m.seat !== p.self_seat })) }); } });
+  const o = await open(homeFrom('mill_cellar'));
   const read = () => o.page.evaluate(() => { const b = document.querySelector('.ht-bar'); return b ? [b.querySelector('.ht-name').textContent, ...[...b.querySelectorAll('.ht-tools > button')].filter((e) => e.offsetWidth).map((e) => e.innerText.trim().toLowerCase())].join(' | ') : 'no plate'; });
   /* its Report opens by itself; closed, the plate stays for the way back alone */
   if (await wait(o.page, () => !!document.querySelector('[data-hs-win="hunt-summary"] [data-hs-close]'), null, 8000)) await o.page.click('[data-hs-win="hunt-summary"] [data-hs-close]');
@@ -409,6 +410,15 @@ async function plateRule({ fails, open, shot }) {
   }
   if (o.errors.length) fails.push('IT-12 console errors: ' + o.errors.slice(0, 2).join(' | '));
   await o.ctx.close();
+  /* knocked out of a climb the others go on with: the Tower takes nobody back in, so the plate offers no way back (played 2026-12-23: a press that did nothing) */
+  const t = await open(homeFrom('the_burning_tower'));
+  if (await wait(t.page, () => !!document.querySelector('[data-hs-win="hunt-summary"] [data-hs-close]'), null, 8000)) await t.page.click('[data-hs-win="hunt-summary"] [data-hs-close]');
+  await wait(t.page, () => !!document.querySelector('.ht-bar .ht-name')?.textContent, null, 8000);
+  await t.page.waitForTimeout(500);
+  const climb = await t.page.evaluate(() => { const b = document.querySelector('.ht-bar'); return b ? [b.querySelector('.ht-name').textContent, ...[...b.querySelectorAll('.ht-tools > button')].filter((e) => e.offsetWidth).map((e) => e.innerText.trim().toLowerCase())].join(' | ') : 'no plate'; });
+  await shot(t.page, 'plate-climb');
+  if (climb !== 'Party Hunting: The Burning Tower | report') fails.push('IT-12 the plate of a party still climbing reads ' + climb);
+  await t.ctx.close();
 }
 
 /* THE BOSS'S FRAME. `hp` of his 1,400 in the pose of a hunt on `hunt`; `won`: the server's count of his kills rose and his own drop is in the loot */
@@ -676,6 +686,7 @@ const MUTANTS = [
   ['IT-12 the plate says Last Hunt while the party hunts', 'src/shell/widgets/hunt-topbar.js', 'iron.patchWayBack(el, ctx); ', ''],
   ['IT-12 the way back goes as the Report is closed', 'src/shell/shell-hud.js', 'back || !summaryDone(', '!summaryDone('],
   ['IT-12 the plate reads above a window\'s name', 'src/shell/shell.js', "w.matches('.is-modal, .is-centred')", "w.matches('.is-modal')"],
+  ['IT-12 a climb takes a hero back in', 'src/shell/widgets/iron-fallen.js', '!way || !takesBack(way.hunt)', '!way'],
   ['IT-12 Rejoin Party goes nowhere', 'src/shell/widgets/hunt-topbar.js', "if (action === 'way-back')", "if (action === 'no-way')"],
   ['IT-15 the HUD\'s words select under a drag', 'src/styles/iron-hud.css', '.app.is-game { -webkit-user-select: none; user-select: none; }', '.app.is-game { }'],
   ['IT-15 the Analyzer stays under Tasks and the gold', 'src/shell/widget-move.js', 'if (onCorner(el)) hud.putBack(id); else ', ''],

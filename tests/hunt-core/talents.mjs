@@ -345,12 +345,10 @@ const cases = {
   'whole-map': (M) => {
     const TD = M.TD, T = M.T, AB = M.AB;
     const RETIRED = ['quarry_blow', 'undertow'];
-    /* the Staff's Counter took over from no move: its road comes with the new Talent tree (thread "Talents redesign", 2026-12-23) */
-    const NO_ROAD_YET = ['clear_spring'];
     for (const d of AB.DISCIPLINE_IDS) if (!(TD.COUNTRY_ROADS[TD.countryOf(d)] || []).length) return 'weapon ' + d + ' has no country';
     for (const m of Object.keys(AB.ABILITIES)) {
       const has = TD.TALENT_NODES.some((n) => AB.isMove(m, n.move) && n.kind === 'crossroads');
-      if (RETIRED.includes(m) || NO_ROAD_YET.includes(m) ? has : !has) return 'move ' + m + (has ? ' is retired or waits for the new tree, but has a road' : ' has no road');
+      if (RETIRED.includes(m) ? has : !has) return 'move ' + m + (has ? ' is retired but has a road' : ' has no road');
     }
     for (const d of AB.DISCIPLINE_IDS) {
       const vows = TD.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === TD.countryOf(d)).length;

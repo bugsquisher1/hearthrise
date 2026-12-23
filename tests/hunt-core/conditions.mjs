@@ -510,6 +510,10 @@ const cases = {
     const sword = (id) => M.AD.moveOf('sword', id);
     const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
     if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'lunge,cross_cut,parry') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
+    /* a slot saved with Mend, which no weapon holds now: each weapon type's own recovery, a Staff's Clear Spring (safety read 25); a Wand has none
+       and keeps the slot, crossed out with its reason (bar.gone_ability) */
+    const mend = M.AD.DISCIPLINE_IDS.filter((d) => M.AD.moveOf(d, 'mend') === null), staff = M.cond.heroSlots([ab('mend')], 'healer', (id) => M.AD.moveOf('restoration', id));
+    if (mend.join() !== 'destruction' || staff[0].slot.action.id !== 'clear_spring') return 'a saved Mend slot plays nothing on ' + mend.join() + ', and a Staff\'s reads ' + staff[0].slot.action.id;
     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
     const got = ids(saved);
     return got.some((id) => M.AD.ABILITIES[id])
@@ -1420,6 +1424,8 @@ const mutants = [
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
   { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
     edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
+  { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
+    edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike'), slot('stand_fast')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Kindled Edge by default, with no store rune (struck from minute one)', case: 'starter-bar-fires',

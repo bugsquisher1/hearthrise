@@ -1518,6 +1518,11 @@
         "bytes": 4290729,
         "on": "2026-12-23",
         "why": "each weapon type its own abilities (fifteen new, none shared), joined on the Bold Depth Limit, stats by rarity and weapon weaknesses"
+      },
+      {
+        "bytes": 4290744,
+        "on": "2026-12-23",
+        "why": "a saved Staff bar's old Mend slot is Clear Spring"
       }
     ]
   }

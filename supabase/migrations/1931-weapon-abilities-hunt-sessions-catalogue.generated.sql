@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 72ca362f98519956195b2d0bb044569f67550c75530b60c9596ea0b7eb866fe7
+--   digest: eccaf2659dbe2fc12bcf45ec355420e085d41ffc22d2e7b1b41f97322b0c559c
 --   62 supplies, 224 hunts (named + training), 46 limits, 23 end reasons,
 --   1410 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 38 abilities, 10 action-set options, 35 hunt grounds
@@ -1162,7 +1162,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('bind_wounds', array['ranged']::text[], 'heal', 15000, 15, null, 0, true, 23, 'mend'),
   ('challenge', array['shield']::text[], 'support', 8000, 0, null, 0, true, 0, null),
   ('circle_of_renewal', array['restoration']::text[], 'heal', 12000, 50, 'chalked_water_rune', 0, true, 33, null),
-  ('clear_spring', array['restoration']::text[], 'heal', 15000, 35, 'chalked_water_rune', 0, true, 34, null),
+  ('clear_spring', array['restoration']::text[], 'heal', 15000, 35, 'chalked_water_rune', 0, true, 34, 'mend'),
   ('crack_plate', array['club']::text[], 'offense', 6000, 6, null, 0, true, 12, 'power_strike'),
   ('cross_cut', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 8, 'turning_cut'),
   ('dig_in', array['club']::text[], 'heal', 15000, 15, null, 0, true, 13, 'mend'),

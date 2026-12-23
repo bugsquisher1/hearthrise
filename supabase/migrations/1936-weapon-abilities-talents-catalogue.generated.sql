@@ -10,7 +10,7 @@
 --                          from 2, vow slots at 30 / 50 / 200, no borrowed moves, 32 saved builds
 --   hr_talent_nodes        271 nodes (the whole map: the Great Hearth and seven countries)
 --   hr_talent_options      144 options; none lends a move (owner 2026-12-23), so countries, needs, borrow and opens_at are all null
---   hr_talent_suggest      674 steps of "Spend as suggested" (8 disciplines x party, solo), never a vow; the roads of
+--   hr_talent_suggest      692 steps of "Spend as suggested" (8 disciplines x party, solo), never a vow; the roads of
 --                          each weapon's own countries first, then the rest; in each the moves its default bar casts first, one held back for spare mana last of them, then map order;
 --                          led by a road with no unlock Level (src/core/talents.js roadsFor)
 --   hr_talent_open         8 open roads, hr_talent_disciplines 12 role keys
@@ -1140,6 +1140,15 @@ insert into public.hr_talent_suggest (discipline, plan, seq, node_id, pick) valu
   ('restoration', 'party', 43, 'protective_ward.r5', null),
   ('restoration', 'party', 44, 'protective_ward.x2', 'quick_ward'),
   ('restoration', 'party', 45, 'protective_ward.w2', null),
+  ('restoration', 'party', 46, 'mend.r1', null),
+  ('restoration', 'party', 47, 'mend.r2', null),
+  ('restoration', 'party', 48, 'mend.r3', null),
+  ('restoration', 'party', 49, 'mend.x1', 'steady_mend'),
+  ('restoration', 'party', 50, 'mend.w1', null),
+  ('restoration', 'party', 51, 'mend.r4', null),
+  ('restoration', 'party', 52, 'mend.r5', null),
+  ('restoration', 'party', 53, 'mend.x2', 'light_mend'),
+  ('restoration', 'party', 54, 'mend.w2', null),
   ('restoration', 'solo', 1, 'greater_mend.r1', null),
   ('restoration', 'solo', 2, 'greater_mend.r2', null),
   ('restoration', 'solo', 3, 'greater_mend.r3', null),
@@ -1184,7 +1193,16 @@ insert into public.hr_talent_suggest (discipline, plan, seq, node_id, pick) valu
   ('restoration', 'solo', 42, 'protective_ward.r4', null),
   ('restoration', 'solo', 43, 'protective_ward.r5', null),
   ('restoration', 'solo', 44, 'protective_ward.x2', 'quick_ward'),
-  ('restoration', 'solo', 45, 'protective_ward.w2', null);
+  ('restoration', 'solo', 45, 'protective_ward.w2', null),
+  ('restoration', 'solo', 46, 'mend.r1', null),
+  ('restoration', 'solo', 47, 'mend.r2', null),
+  ('restoration', 'solo', 48, 'mend.r3', null),
+  ('restoration', 'solo', 49, 'mend.x1', 'steady_mend'),
+  ('restoration', 'solo', 50, 'mend.w1', null),
+  ('restoration', 'solo', 51, 'mend.r4', null),
+  ('restoration', 'solo', 52, 'mend.r5', null),
+  ('restoration', 'solo', 53, 'mend.x2', 'light_mend'),
+  ('restoration', 'solo', 54, 'mend.w2', null);
 insert into public.hr_talent_open (discipline, node_id) values
   ('shield', 'challenge.open'),
   ('sword', 'power_strike.open'),
@@ -1213,7 +1231,7 @@ do $mig$
 declare v_n int;
 begin
   if (select count(*) from public.hr_talent_nodes) <> 271 or (select count(*) from public.hr_talent_options) <> 144
-     or (select count(*) from public.hr_talent_suggest) <> 674 or (select count(*) from public.hr_talent_rules) <> 1 then
+     or (select count(*) from public.hr_talent_suggest) <> 692 or (select count(*) from public.hr_talent_rules) <> 1 then
     raise exception 'VERIFY(a): the catalogue''s counts are not the generator''s'; end if;
   -- every link names a node of an earlier seq (the map is a tree out of the one start)
   select count(*) into v_n from public.hr_talent_nodes n, unnest(n.after_ids) a
@@ -1235,5 +1253,5 @@ begin
   -- the switch is the generator's (src/data/talents.js TALENT_RULES.live)
   if (select live from public.hr_talent_rules where id) is distinct from true then
     raise exception 'VERIFY(e): the switch reads %, not on', (select live from public.hr_talent_rules where id); end if;
-  raise notice 'gen-talents: % nodes, % options, % suggested steps, switch on; all green', 271, 144, 674;
+  raise notice 'gen-talents: % nodes, % options, % suggested steps, switch on; all green', 271, 144, 692;
 end $mig$;

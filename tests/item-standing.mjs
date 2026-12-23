@@ -170,7 +170,7 @@ async function pure(base) {
       ranged: { weapon: 'maple_bow' }, crossbow: { weapon: 'maple_crossbow' }, destruction: { weapon: 'maple_wand' }, restoration: { weapon: 'maple_staff' } };
     const WORD = { shield: 'Sword and Shield', sword: 'Sword', dual_axe: 'Hatchets', club: 'Hammer', ranged: 'Bow', crossbow: 'Crossbow', destruction: 'Wand', restoration: 'Staff' };
     const ANY = 'Any ability that casts a shield', shells = { shield: ['shelter'], crossbow: ['take_cover'], destruction: ['arcane_barrier'], restoration: ['protective_ward'] };
-    const mend = { shield: ['stand_fast'], sword: ['reprisal'], dual_axe: ['red_harvest'], club: ['dig_in'], ranged: ['bind_wounds'], crossbow: ['take_cover'] };
+    const mend = { shield: ['stand_fast'], sword: ['reprisal'], dual_axe: ['red_harvest'], club: ['dig_in'], ranged: ['bind_wounds'], crossbow: ['take_cover'], restoration: ['clear_spring'] };
     const flame = { shield: ['flame_strike'], sword: ['kindled_edge'] };
     /* sid: [the base its piece is, { weapon type: the abilities that start its rule }] */
     const STARTS = {
@@ -215,7 +215,7 @@ async function pure(base) {
       ['Riverstone Earrings in a shop, no hero', row('riverstone_earrings', 'mithril_earrings', {}), '|Any Water rune heal (Staff)'],
       ['Riverstone Earrings on a healer with Spring Tide alone', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['spring_tide'] }), '|Any Water rune heal (Staff)'],
       ['Riverstone Earrings on a healer with Clear Spring alone', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['clear_spring'] }), '|Any Water rune heal (Staff)'],
-      ['Riverstone Earrings on a healer who heals with no Water rune', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['green_sickness', 'mend'] }), ' is-short|Any Water rune heal (Staff). Missing from the action bar'],
+      ['Riverstone Earrings on a healer who heals with no Water rune', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.restoration, bar: ['green_sickness'] }), ' is-short|Any Water rune heal (Staff). Missing from the action bar'],
       ['Riverstone Earrings on a hammer, whose Dig In needs no rune', row('riverstone_earrings', 'mithril_earrings', { equipment: HAND.club, bar: ['dig_in'] }), ' is-short|Any Water rune heal (Staff)'],
       ['Stoker\'s Ring on a wand with both halves', row('stokers_ring', 'mithril_ring', { equipment: HAND.destruction, bar: ['fireball', 'frost_lance'] }), FIRE],
       ['Stoker\'s Ring on a wand with the Ice half alone', row('stokers_ring', 'mithril_ring', { equipment: HAND.destruction, bar: ['frost_lance'] }), ' is-short' + FIRE + '. Missing from the action bar'],

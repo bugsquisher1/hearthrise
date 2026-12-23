@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-23",
- "digest": "2f01d5c3ba0f09ec7dbb7aba7bc9446351caa009ce40b5270e767295f1ed1423",
+ "digest": "495fcdc360a7856c8e25762a47aa7178621fb625813e07ad16428d01d3174344",
  "counts": {
   "relations": 475,
-  "functions": 1340,
+  "functions": 1341,
   "policies": 127,
   "indexes": 700,
   "triggers": 174,

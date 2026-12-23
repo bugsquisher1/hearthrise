@@ -1057,7 +1057,16 @@
 :root[data-ui="iron"] .rr-trait-name[data-r="very_rare"] { color: var(--rar-epic); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-rare); }
 :root[data-ui="iron"] :is(.rr-ink, .ir-find)[data-r="very_rare"] :is(.rr-kick, .rr-trait-name) { color: var(--m-ink-epic); }
+:root[data-ui="iron"] .ir-seal[data-r="very_rare"] .ir-find-name { color: var(--m-ink-epic); }
+:root[data-ui="iron"] .ir-seal[data-r="signature"] .ir-find-name { color: var(--m-ink-red); }
 /* the square of unopened Rares on the return card (the Inventory's own is iron-inventory.css): the seal is drawn over the whole socket */
 :root[data-ui="iron"] .ir-seal .m-socket { position: relative; width: calc(22 * var(--m-ap)); height: calc(22 * var(--m-ap)); padding: 0; background: none; cursor: pointer; }
 :root[data-ui="iron"] .rr-square[hidden] { display: none; }
+/* A SEALED VERY RARE OR SIGNATURE, FOUND: its own wax seal on the plate, hero and ground over the name (widgets/alerts.js `is-big`) */
+:root[data-ui="iron"] .hw-alert.is-big { grid-template-columns: auto 1fr auto auto; gap: calc(1 * var(--m-ap)) calc(6 * var(--m-ap)); padding: calc(4 * var(--m-ap)) calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) calc(7 * var(--m-ap)); }
+:root[data-ui="iron"] .hw-find-seal { display: block; width: calc(40 * var(--m-ap)); height: calc(48 * var(--m-ap)); margin: calc(-5 * var(--m-ap)) 0 calc(-3 * var(--m-ap)); background: url('../../assets/ui/iron/report/seal-epic.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+:root[data-ui="iron"] .hw-alert[data-std="signature"] .hw-find-seal { background-image: url('../../assets/ui/iron/report/seal-unique.png'); }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-lead { font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .05em; color: var(--k-label); }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-name { font: 700 var(--t-h2)/1.15 var(--f-display); color: var(--std-ink); }
+:root[data-ui="iron"] .hw-alert.is-big .hw-find-traits:empty { display: none; }
 :root[data-ui="iron"] .rr-square .rr-seal { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }

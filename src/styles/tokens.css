@@ -399,6 +399,8 @@ body[data-theme="hearthlight"] {
   --world-float-supply:  #a8e4ff;
   --world-float-loot:    #ffd36a;
   --world-drop-rare:     var(--rar-rare);   /* the sparks round a Rare as it falls (src/world/render/drop-paint.js) */
+  --world-drop-epic:     var(--rar-epic);   /* ...a Very Rare's, and the light it stands in */
+  --world-drop-unique:   var(--rar-unique); /* ...and a Signature's */
   --world-float-ability: #e6dcbc;
   --world-bar-high:      #7ccf4a;
   --world-bar-mid:       #e8c547;

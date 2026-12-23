@@ -272,7 +272,7 @@ export function createHuntScene(o) {
         if (!isHero(ev.t)) {
           const iron = !!(o.falls && o.falls()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
           const spot = iron ? fixed(ev.t, start) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
-          if (spot) fx.push(...dropsOf([...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
+          if (spot) fx.push(...dropsOf([...lootFall.seal(), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
           else if (loot.length) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start);
@@ -493,7 +493,7 @@ export function createHuntScene(o) {
   function frame(now) {
     read = fresh();
     levelMoment(now);
-    lootFall.see(read.huntFromMs, read.loot, now, drawnAt !== null && now - drawnAt <= SCENE_TIMING.staleMs, read.coins);
+    const watched = drawnAt !== null && now - drawnAt <= SCENE_TIMING.staleMs; lootFall.see(read.huntFromMs, read.loot, now, watched, read.coins); lootFall.found(read.huntFromMs, read.seals, watched);
     let hero = null;
     const units = [];
     const ids = tl.units();

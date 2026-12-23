@@ -66,14 +66,14 @@ const typeWord = (type, or) => (TYPES.has(type) ? t('item.type_' + type) : t(or)
 /* a Signature's type word by its slot (src/data/signatures.js): any other slot is armor */
 const SIG_TYPE = Object.freeze({ weapon: 'weapon', necklace: 'jewelry', ring: 'jewelry' });
 
-const INDEXES = {};
+const INDEXES = [null, null];
 /* item -> { drops:[monster], made:[trade], from:[gather trade], at:{trade: lowest Level}, row:{trade: the job recipe at that Level}, shop,
    inputOf:[[trade, output, job, recipe, Level]] }, built once. Since the bench cut (09-crafting 4.17) every made and gathered good is a JOB's
    (src/core/trades.js jobRecipes, the rows hr_trade_job_start sells): its trade and the Level that opens it, its row the link's target
    (the Work window's Jobs list). The third field, job: the words for a job that names itself rather than its product; null for every job today.
    A tool's or a fitting's recipe (`ships` tools, 1521 and 1691) is in it only while the server's Work switch is on: no job makes one before. */
 function index() {
-  const lit = workSwitchOn();
+  const lit = workSwitchOn() ? 1 : 0;
   if (INDEXES[lit]) return INDEXES[lit];
   const INDEX = INDEXES[lit] = new Map();
   const at = (id) => { let r = INDEX.get(id); if (!r) { r = { drops: [], made: [], from: [], at: {}, row: {}, shop: false, inputOf: [] }; INDEX.set(id, r); } return r; };

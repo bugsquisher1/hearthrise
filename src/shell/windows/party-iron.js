@@ -39,7 +39,7 @@ import { holdAct } from '../widgets/party-hold.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
 import { answerWords } from './friends.js';
 import { rejoinOf, rejoinOff, rejoinWord } from './hunts.js';
-import { classLineOf, leadPressOf } from './party-roster.js';
+import { classLineOf, leadPressOf, nextStep } from './party-roster.js';
 import { fullWords } from './party.js';
 import { guideRows } from './party-guide.js';
 import { figureHtml, faceHtml, lookOf } from './social-iron/figures.js';
@@ -281,7 +281,8 @@ const OUT = (ctx, cs) => { const o = partyOutOf(ctx.account, cs); return o ? o.o
 
 function pressesHtml(ctx, cs, c, sc) {
   const off = sc.pending, p = c.p, out = OUT(ctx, cs), h = huntOf(cs), back = rejoinOf(p, h && !h.ended ? h : null), press = (act, word, why, o = {}) => IK.btn(word, { act, off: off || !!why, attrs: { title: why || null, 'data-off-why': why || null }, ...o });
-  return (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
+  /* a member in town reads what the party waits for: the ground is the leader's pick */
+  return (p && !c.r.isLeader && !c.r.anyHunting ? '<span class="so-say">' + esc(nextStep(p, c.r)) + '</span>' : '') + (p && out.length ? press('so-home', t('crew.leave_hunt')) : '')
     + (p ? press('so-leave', t('crew.leave'), leaveOff(c.r)) : '') + (p && c.r.isLeader ? press('so-disband', t('crew.disband'), disbandOff(c.r)) : '')
     + (back ? press('party-hunts', t(rejoinWord(p) === 'hunts.join' ? 'crew.join_hunt' : 'crew.rejoin'), rejoinOff(back), { primary: true })
       : (p ? c.r.isLeader && !c.r.anyHunting : !(h && !h.ended)) ? press('party-hunts', t('crew.choose_ground'), '', { primary: true }) : '');
@@ -291,7 +292,7 @@ function pressesHtml(ctx, cs, c, sc) {
 export function patchIron(root, ctx, sc, tab) {
   if (!root.querySelector('.so-camp')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), cs = ctx.character, inv = invitesOf(cs) || [], c = campOf(ctx, cs), card = cardsOf(root);
-  const short = isShort(ctx.doc), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
+  const short = isShort(root, ctx), at = tab === 'invites' ? 'invites' : short && tab === 'more' ? 'more' : 'party', asked = (c.p && c.p.invited) || [];
   draw($('.so-tabs'), tabsHtml([['party', t('social.party')], ...(short ? [['more', t(c.seats.length > 1 ? 'crew.settings_tab' : 'crew.friends_online')]] : []), ['invites', t('crew.invitations'), inv.length]], at, 'party-tab'));
   patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));

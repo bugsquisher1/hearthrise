@@ -14,6 +14,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
+import { huntOf } from '../../../session/hunt-sections.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { showHtml, hideTip } from '../item-tip.js';
 import { draw } from '../character/iron-parts.js';
@@ -109,10 +110,21 @@ export const clearField = (root) => { const i = root.querySelector('.so-field in
 
 /** After every draw: the heroes under `root`, and which tab stands open (the sheet reads it). */
 export function settle(root, ctx, tab) {
-  const so = root.querySelector('.so');
+  const so = root.querySelector('.so'), form = formOf(root, ctx);
   attr(so, 'data-tab', tab);
-  attr(so, 'data-short', isShort(ctx.doc) ? '' : null);
+  attr(so, 'data-short', form === 'tall' ? null : form === 'hunt' ? 'hunt' : '');
   paintFigures(root, ctx.doc);
 }
-/** A short screen (1366×768): the room over the action bar is about 450 px, so a window takes its short form (the sheet's [data-short]). */
-export function isShort(doc) { const v = doc && doc.defaultView; return !!(v && v.matchMedia && v.matchMedia('(max-height: 899px)').matches); }
+/** The form a window takes, by the room its frame leaves it: 'tall', 'short' (1366×768 in town, 1600×900 in a hunt) or 'hunt' (1366×768 in a hunt, where
+    the frame also starts under the hunt's plate). The frame's cap is ./window-fit.js's; until it has one the screen says it (the same arithmetic). */
+const FORM = new WeakMap(), TALL_PX = 540, SHORT_PX = 425, BARS_PX = 337, PLATE_PX = 86;
+export function formOf(root, ctx) {
+  const v = ctx.doc && ctx.doc.defaultView, w = root.closest('.hs-win'), cap = w ? w.style.maxHeight : '', was = FORM.get(root);
+  if (!v || !v.innerHeight) return 'tall';
+  if (was && was.cap === cap) return was.form;
+  const body = cap && w.offsetHeight ? w.querySelector('.hs-win-body') : null, h = huntOf(ctx.character);
+  const room = body ? parseFloat(cap) - (w.offsetHeight - body.clientHeight) : v.innerHeight - BARS_PX - (h && !h.ended ? PLATE_PX : 0), form = room >= TALL_PX ? 'tall' : room >= SHORT_PX ? 'short' : 'hunt';
+  if (body) FORM.set(root, { cap, form });
+  return form;
+}
+export const isShort = (root, ctx) => formOf(root, ctx) !== 'tall';

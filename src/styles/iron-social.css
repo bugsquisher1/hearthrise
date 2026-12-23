@@ -357,6 +357,34 @@
 :root[data-ui="iron"] .so-gear b:is(.is-rare, .is-very_rare) { color: var(--rar-rare); }
 :root[data-ui="iron"] .so-gear b.is-signature { color: var(--rar-unique); }
 
+/* ══ IN A HUNT ON A SHORT SCREEN ══ the frame stands between the hunt's plate and the action bar: 86 px less than in town. The figures are seen to the
+   waist, and every fact, row and press keeps its place. */
+:root[data-ui="iron"] .so[data-short="hunt"] { height: 337px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-camp { height: 130px; margin-top: 4px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-guide-at > span { top: 106px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-fire { margin-top: -36px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"][data-tab="invites"] > .so-foot { height: 24px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-p-invites { padding-top: 6px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter { position: relative; isolation: isolate; height: 266px; padding: 14px 24px 12px; background: none; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter::before, :root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 160px; background: url('../../assets/ui/iron/social/letter.png') 0 0 / 260px 328px no-repeat; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter::after { top: 160px; height: auto; bottom: 0; background-position: 0 100%; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter > h3 { margin: 0 0 4px; font-size: 20px; line-height: 24px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter > hr { margin: 4px 0; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-hot::after { display: none; }
+:root[data-ui="iron"] .so[data-short="hunt"] .so-stand { height: 118px; }
+:root[data-ui="iron"] .so[data-short="hunt"] .so-stand > .ik-pedestal { display: none; }
+:root[data-ui="iron"] .so-friends[data-short="hunt"] .so-fr { padding-top: 6px; }
+:root[data-ui="iron"] .so-friends[data-short="hunt"] :is(.so-name-h, .so-facts > .ik-sec) { display: none; }
+:root[data-ui="iron"] .so-friends[data-short="hunt"] .so-facts .ik-row { height: 20px; }
+:root[data-ui="iron"] .so-friends[data-short="hunt"] .so-note { margin-top: 6px; }
+:root[data-ui="iron"] .so-friends[data-short="hunt"] .so-acts { gap: 3px 6px; padding-bottom: 0; }
+:root[data-ui="iron"] .so-clan[data-short="hunt"] .so-cl { padding-top: 6px; }
+:root[data-ui="iron"] .so-clan[data-short="hunt"] .so-wall { height: 126px; }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-lb-list { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-groove) transparent; }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-steps { height: 130px; }
+:root[data-ui="iron"] .so-honor[data-short="hunt"] .so-step > b { left: 34px; right: auto; top: auto; bottom: 6px; font-size: 22px; line-height: 26px; color: var(--k-head); text-shadow: 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .so-profile[data-short="hunt"] .ik-row { height: 20px; }
+
 @media (prefers-reduced-motion: reduce) {
   :root[data-ui="iron"] :is(.so-fire, .so-light, .so-gfig, .so-torch) { animation: none; }
 }

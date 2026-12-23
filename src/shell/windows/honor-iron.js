@@ -8,7 +8,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/crew.js';
 import { IK } from '../../render/iron-kit.js';
-import { attr } from '../../render/paint.js';
+import { attr, cls } from '../../render/paint.js';
 import { gold, shortTime, whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
@@ -67,7 +67,9 @@ const byHtml = (b) => IK.row(t('crew.lb_by'), byWords(b), { cls: 'so-by' });
 export function patchIron(root, ctx, v) {
   if (!root.querySelector('.so-lb')) root.innerHTML = SKELETON;
   const $ = (q) => root.querySelector(q), { b, roll } = v, card = cardsOf(root), top = roll ? roll.top : [];
-  draw($('.so-lb-list'), honorGroups().map((g) => IK.sec(g.boards[0].id === 'skill:melee' ? t('crew.combat') : g.group) + g.boards.map((x) => '<button type="button" class="so-lb-b' + (x.id === b.id ? ' is-on" aria-current="true' : '') + '" data-hs-act="lb-board" data-board="' + esc(x.id) + '">' + esc(labelOf(x)) + '</button>').join('')).join(''));
+  draw($('.so-lb-list'), honorGroups().map((g) => IK.sec(g.boards[0].id === 'skill:melee' ? t('crew.combat') : g.group) + g.boards.map((x) => '<button type="button" class="so-lb-b" data-hs-act="lb-board" data-board="' + esc(x.id) + '">' + esc(labelOf(x)) + '</button>').join('')).join(''));
+  /* the picked board is marked where it stands: a list drawn afresh would jump back to its top (it scrolls in a hunt on a short screen) */
+  root.querySelectorAll('.so-lb-b').forEach((el) => { const on = el.getAttribute('data-board') === b.id; cls(el, 'is-on', on); attr(el, 'aria-current', on ? 'true' : null); });
   draw($('.so-steps'), stepsHtml(top));
   if ($('.so-lb').getAttribute('data-board') !== b.id) { attr($('.so-lb'), 'data-board', b.id); $('.so-lb-scroll').scrollTop = 0; }
   draw($('.so-top3'), top3Html(b, top));

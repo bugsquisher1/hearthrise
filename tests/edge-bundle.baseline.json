@@ -1380,7 +1380,17 @@
         "why": "the Mill Cellar's health note and its advice rows"
       },
       {
-        "bytes": 4217277,
+        "bytes": 4219916,
+        "on": "2026-12-23",
+        "why": "the whole worker's CPU meter, saves sharing a worker are cut or deferred before its 2 s (hunt-settle.js), on the fight defaults"
+      },
+      {
+        "bytes": 4220299,
+        "on": "2026-12-23",
+        "why": "a released worker's CPU meter starts at 1,000 ms, not fresh, and only a new call releases it (hunt-settle.js)"
+      },
+      {
+        "bytes": 4221335,
         "on": "2026-12-23",
         "why": "the coin a kill pays by Depth follows the pull the four fights (coinShareAt, S-222), and twelve grounds' coin rows"
       }

@@ -78,7 +78,7 @@ import { engineInputsFromEnvelope } from './envelope.js';
 /* HUNT SESSIONS (ruling HR-2026-10-14, lane C2). The two hunt verbs, and the
    cheap "is a hunt open?" read the accrue path makes so the old combat pricing
    never runs for a hunter. */
-import { runHuntVerb, settleHunt, HUNT_OPEN_SQL } from './hunt-settle.js';
+import { runHuntVerb, settleHunt, countWorkerCpu, HUNT_OPEN_SQL } from './hunt-settle.js';
 import { dbRetryCode } from './edge-faults.js';
 import { unexpectedLine } from './edge-log.js';
 import { verifyJwt, bearerOf } from './jwt.js';
@@ -248,6 +248,9 @@ type Row = Record<string, any>;
    `Deno.serve(` in this payload and it must be this one — tests/cors-preflight.mjs
    asserts that against the PACKED bytes, so a second registration cannot
    quietly bypass the wrapper. */
+/* one meter of engine CPU for this worker's life, over every request it serves (hunt-settle.js THE WHOLE WORKER'S CPU) */
+countWorkerCpu();
+
 Deno.serve(withCors(async (req: Request): Promise<Response> => {
   /* The build fingerprint. No identity, no database, no state — it exists so
      the smoke suite can compare the bytes DEPLOYED against the bytes in the

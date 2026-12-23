@@ -1,0 +1,216 @@
+/* ══ src/styles/iron-door.css — THE FIRST SCREENS UNDER ?ui=iron (src/app/iron/): signing in, hero creation and hero select at the Great Hearth.
+   Fetched with them (entry-door.js). The frame, sockets, rows and presses are the kit's (iron.css, shell.css "ONE BUTTON SYSTEM"); this sheet lays
+   them out over the painted night. Every size of pixel art is a whole multiple of its own px. ══ */
+
+/* ── THE STAGE: the night, the forged name, the tagline, what can be pressed on the square ── */
+:root[data-ui="iron"] .idoor { position: fixed; inset: 0; overflow: hidden; background: var(--k-void); color: var(--k-ink); font: 500 var(--t-micro)/1.4 var(--f-ui); }
+:root[data-ui="iron"] .id-world { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-name { --z: 2; --heat: 0; display: none; position: absolute; width: calc(309px * var(--z)); height: calc(54px * var(--z)); pointer-events: none; image-rendering: pixelated;
+  background: url('../../assets/ui/iron/door/name.png') calc(-309px * var(--z) * var(--heat)) 0 / calc(927px * var(--z)) calc(54px * var(--z)) no-repeat; }
+:root[data-ui="iron"] .is-door:is(.is-lit) > .id-name { display: block; }
+:root[data-ui="iron"] .id-tag { display: none; position: absolute; margin: 0; transform: translateX(-50%); text-align: center; white-space: nowrap; line-height: 1.2; letter-spacing: .02em; color: var(--k-title);
+  text-shadow: 0 1px 0 var(--k-void), 0 0 3px var(--k-void), 0 0 5px var(--k-void), 0 0 9px var(--k-void); pointer-events: none; }
+:root[data-ui="iron"] .is-door > .id-tag { display: block; }
+:root[data-ui="iron"] .id-tag > * { display: block; }
+:root[data-ui="iron"] .id-tag > small { font-weight: 700; line-height: 1.35; color: var(--k-gold); }
+:root[data-ui="iron"] .id-veil { position: absolute; inset: 0; z-index: 4; background: var(--k-void); opacity: 0; pointer-events: none; }
+:root[data-ui="iron"] .id-veil.is-up { animation: id-veil .28s steps(6) 1; }
+@keyframes id-veil { from { opacity: 1; } to { opacity: 0; } }
+
+:root[data-ui="iron"] .id-win { position: absolute; padding: calc(13 * var(--m-ap)) calc(13 * var(--m-ap)) calc(10 * var(--m-ap)); box-sizing: border-box; }
+:root[data-ui="iron"] .id-win > .ik-plate { max-width: calc(100% - 60 * var(--m-ap)); }   /* no cell beside it but a second window's Close */
+:root[data-ui="iron"] .id-body { position: relative; }
+:root[data-ui="iron"] .id-tall > .id-body { height: 100%; display: flex; flex-direction: column; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .id-tall > .id-body > * { flex: none; }
+:root[data-ui="iron"] .id-body p { margin: 0; }
+
+/* a second window over the first: the notes, the supplies, the pages to read */
+:root[data-ui="iron"] .id-over { position: absolute; inset: 0; z-index: 5; background: color-mix(in srgb, var(--k-void) 62%, transparent); }
+:root[data-ui="iron"] .id-over[hidden], :root[data-ui="iron"] .id-tip[hidden] { display: none; }
+:root[data-ui="iron"] .id-reader, :root[data-ui="iron"] .idoor .auth-doc-body { height: 100%; overflow: auto; padding: 0 calc(6 * var(--m-ap)) 0 0; outline: none; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent;
+  font: 500 var(--t-small)/1.5 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .id-reader p { margin: 0 0 calc(4.5 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.id-reader, .auth-doc-body) strong { color: var(--k-value); }
+:root[data-ui="iron"] .id-release { display: flex; justify-content: space-between; align-items: baseline; gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .id-release > b { font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .id-release > span { font-size: var(--t-micro); color: var(--k-tab-n); }
+:root[data-ui="iron"] .idoor .auth-doc { position: absolute; z-index: 6; background: color-mix(in srgb, var(--k-void) 62%, transparent); }
+:root[data-ui="iron"] .idoor .auth-doc-card { position: relative; display: block; width: min(820px, 100%); height: min(760px, 100%); max-height: 100%; background: none; }
+:root[data-ui="iron"] .idoor .auth-doc-head { display: contents; }
+:root[data-ui="iron"] .idoor .auth-doc-name { position: absolute; top: calc(-15 * var(--m-ap)); font: 700 var(--t-lead)/1 var(--f-display); letter-spacing: .1em; color: var(--k-title); }
+:root[data-ui="iron"] .idoor .auth-doc-close { position: absolute; z-index: 3; top: calc(-9 * var(--m-ap)); right: calc(12 * var(--m-ap)); }
+:root[data-ui="iron"] .idoor .auth-doc-body :is(h2, h3, h4) { font: 700 var(--t-small)/1.3 var(--f-label); letter-spacing: .05em; color: var(--k-head); }
+:root[data-ui="iron"] .idoor .auth-doc-body a { color: var(--k-gold); }
+:root[data-ui="iron"] .id-tip { position: absolute; z-index: 7; pointer-events: none; }
+:root[data-ui="iron"] .id-tip .id-says { margin: 0 0 calc(2 * var(--m-ap)); }
+
+/* ── THE FORMS ── */
+:root[data-ui="iron"] .id-field { display: block; margin: 0 0 calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-field > span:first-child { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 var(--m-ap); font-size: var(--t-micro); line-height: 1.3; color: var(--k-label); }
+:root[data-ui="iron"] .id-field small { font-size: var(--t-micro); color: var(--k-count); }
+:root[data-ui="iron"] .id-well { display: flex; align-items: center; box-sizing: border-box; height: calc(19 * var(--m-ap)); padding: 0 calc(3 * var(--m-ap)); border: calc(3 * var(--m-ap)) solid transparent;
+  border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-well:focus-within { border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); }
+:root[data-ui="iron"] .is-bad > .id-well { box-shadow: 0 0 0 1px var(--k-loss); }
+:root[data-ui="iron"] .id-well > input { flex: 1; min-width: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; outline: none; background: none; box-shadow: none; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .id-well > input::placeholder { color: var(--k-placeholder); opacity: 1; }
+:root[data-ui="iron"] .id-well > input:-webkit-autofill { -webkit-text-fill-color: var(--k-value); box-shadow: 0 0 0 40px var(--k-vdiv-lo) inset; }
+:root[data-ui="iron"] .id-eye { flex: none; width: 30px; height: 26px; padding: 0; border: 0; cursor: pointer; image-rendering: pixelated; opacity: .8; background: url('../../assets/ui/iron/door/eye-off.png') center / 22px 14px no-repeat; }
+:root[data-ui="iron"] .id-eye[aria-pressed="true"] { background-image: url('../../assets/ui/iron/door/eye.png'); }
+:root[data-ui="iron"] .id-eye:is(:hover, :focus-visible) { opacity: 1; filter: brightness(1.35); outline: none; }
+:root[data-ui="iron"] .idoor .id-msg { min-height: 0; margin: 0 0 calc(5 * var(--m-ap)); font-size: var(--t-micro); line-height: 1.35; color: var(--k-loss); }
+:root[data-ui="iron"] .idoor .id-msg.is-good { color: var(--k-gain); }
+:root[data-ui="iron"] .idoor .id-msg:empty { display: none; }
+:root[data-ui="iron"] .id-body > .id-para { margin: 0 0 calc(6 * var(--m-ap)); font-size: var(--t-small); line-height: 1.45; color: var(--k-label); }
+:root[data-ui="iron"] .id-para b { color: var(--k-value); }
+:root[data-ui="iron"] .id-head { margin: 0 0 calc(3 * var(--m-ap)); font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
+:root[data-ui="iron"] .id-body > .id-mid { margin: calc(5 * var(--m-ap)) 0 0; text-align: center; }
+:root[data-ui="iron"] .id-forgot { text-align: right; }
+:root[data-ui="iron"] .id-body .id-forgot { margin: calc(-1.5 * var(--m-ap)) 0 calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-body .id-wide { display: block; width: 100%; box-sizing: border-box; height: calc(17 * var(--m-ap)); text-align: center; }
+:root[data-ui="iron"] .id-body .id-main { height: calc(19 * var(--m-ap)); font-size: var(--t-body); }
+:root[data-ui="iron"] .id-or { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin: calc(6 * var(--m-ap)) 0 calc(4 * var(--m-ap)); font-size: var(--t-small); color: var(--k-label); }
+:root[data-ui="iron"] .id-or::before, :root[data-ui="iron"] .id-or::after { content: ''; flex: 1; height: 1px; background: var(--k-bronze-dd); }
+:root[data-ui="iron"] .id-body > .id-agree { margin: calc(5 * var(--m-ap)) 0 0; text-align: center; }
+:root[data-ui="iron"] .id-agree .is-link { display: inline; }
+:root[data-ui="iron"] .id-gap { height: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-foot { margin-top: calc(7 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); border-top: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .id-foot > p:not([hidden]) { display: flex; justify-content: space-between; align-items: baseline; gap: calc(2 * var(--m-ap)) calc(6 * var(--m-ap)); color: var(--k-tab-n); }
+:root[data-ui="iron"] .id-body .id-legal { flex-wrap: wrap; }
+:root[data-ui="iron"] .id-foot > .id-servers:not([hidden]) { --lamp: var(--k-done); justify-content: flex-start; align-items: center; gap: calc(3.5 * var(--m-ap)); color: var(--k-label); }
+:root[data-ui="iron"] .id-servers > i, :root[data-ui="iron"] .id-doing > i { flex: none; width: 8px; height: 8px; background: var(--lamp); box-shadow: inset -2px -2px 0 color-mix(in srgb, var(--k-void) 40%, transparent), 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .id-foot > .id-servers:not([hidden]).is-soon { --lamp: var(--k-ember-3); color: var(--k-warn); }
+:root[data-ui="iron"] .id-foot > .id-servers:not([hidden]).is-off { --lamp: var(--k-low); color: var(--k-loss); }
+:root[data-ui="iron"] .id-langs { display: grid; grid-template-columns: 1fr 1.55fr 1fr; margin: calc(4 * var(--m-ap)) 0; height: calc(16 * var(--m-ap)); border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; box-sizing: border-box; }
+:root[data-ui="iron"] .id-lang { padding: 0; border: 0; background: none; cursor: pointer; font: 500 var(--t-micro)/1 var(--f-ui); color: var(--k-tab); outline: none; }
+:root[data-ui="iron"] .id-lang:is(:hover, :focus-visible) { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .id-lang[aria-pressed="true"] { color: var(--k-btn-sel); font-weight: 700; background: var(--m-hover); box-shadow: inset 0 calc(-1 * var(--m-ap)) 0 var(--k-ember-1); }
+:root[data-ui="iron"] .id-body > .id-wait { position: relative; overflow: hidden; height: 4px; margin: calc(2 * var(--m-ap)) 0 calc(7 * var(--m-ap)); background: var(--k-vdiv-lo); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .id-wait > i { position: absolute; top: 1px; bottom: 1px; width: 44px; background: var(--k-ember-2); animation: id-wait 1.6s infinite steps(24); }
+@keyframes id-wait { from { left: -44px; } to { left: 100%; } }
+
+/* an account set to be deleted (src/app/iron/leaving.js) */
+:root[data-ui="iron"] .id-leaving > .id-msg { margin: calc(3 * var(--m-ap)) 0 0; }
+:root[data-ui="iron"] .id-presses { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(3 * var(--m-ap)); margin-top: calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .id-presses > button { height: calc(19 * var(--m-ap)); }
+
+/* a short page (stage.js): the same form, closer together, so the tagline keeps its place over it */
+:root[data-ui="iron"] .is-low .id-win { padding-block: calc(11 * var(--m-ap)) calc(8 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-field { margin-bottom: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low :is(.id-well, .id-main) { height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-body .id-wide:not(.id-main) { height: calc(15 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-body > .id-agree { margin-top: calc(3 * var(--m-ap)); line-height: 18px; }
+:root[data-ui="iron"] .is-low :is(.id-agree, .id-legal) .is-link { min-height: 0; }
+:root[data-ui="iron"] .is-low .id-or { margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .is-low .id-foot { margin-top: calc(4 * var(--m-ap)); padding-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-low .id-langs { margin: calc(2.5 * var(--m-ap)) 0; height: calc(14 * var(--m-ap)); }
+
+/* today's own notices (closed, banned) standing in this frame */
+:root[data-ui="iron"] .id-dressed :is(.auth, .auth-card) { display: block; width: auto; max-width: none; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+:root[data-ui="iron"] .id-dressed :is(.auth-brand, .auth-title) { display: none; }
+:root[data-ui="iron"] .id-dressed :is(.auth-lead, .auth-message) { margin: 0 0 calc(5 * var(--m-ap)); font-size: var(--t-small); color: var(--k-label); }
+
+/* ── ON THE SQUARE: the notice board, the heroes' names, the sound ── */
+:root[data-ui="iron"] :is(.id-boardspot, .id-spot) { position: absolute; }
+:root[data-ui="iron"] .id-mark { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; outline: none; }
+:root[data-ui="iron"] .id-boardspot > span, :root[data-ui="iron"] .id-plaque, :root[data-ui="iron"] .id-nametag { position: absolute; margin: 0; white-space: nowrap; pointer-events: none; text-align: center;
+  text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 0 var(--k-void), 0 0 6px var(--k-void); }
+:root[data-ui="iron"] .id-boardspot > span { left: 50%; bottom: 100%; transform: translateX(-50%); font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-new); }
+:root[data-ui="iron"] .id-boardspot > span[hidden], :root[data-ui="iron"] .id-nametag[hidden] { display: none; }
+:root[data-ui="iron"] .id-plaque { left: var(--px); top: var(--py); transform: translateX(-50%); padding: 1px 9px 3px; font: 700 var(--t-micro)/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-title); }
+:root[data-ui="iron"] .id-plaque > small { display: block; font: 500 var(--t-micro)/1.05 var(--f-ui); letter-spacing: 0; color: var(--k-label); }
+:root[data-ui="iron"] .id-spot > .id-mark:is(:hover, :focus-visible) + .id-plaque { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .id-spot > [aria-pressed="true"] + .id-plaque { color: var(--k-btn-hover); background: var(--k-body); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-warn), 0 0 0 3px var(--k-void); }
+:root[data-ui="iron"] .id-nametag { left: var(--px); top: var(--py); transform: translate(-50%, -100%); font: 700 var(--t-small)/1.1 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .id-nametag.is-on { font-size: var(--t-body); color: var(--k-btn-sel); }
+:root[data-ui="iron"] .id-best { display: inline-block; padding: 0 6px 1px; font: 700 var(--t-micro)/1.05 var(--f-label); letter-spacing: .05em; color: var(--k-mk-plate-ink); background: var(--k-warn); box-shadow: 0 1px 0 var(--k-bronze-dd); text-shadow: none; white-space: nowrap; }
+:root[data-ui="iron"] .id-sound { position: absolute; right: 16px; bottom: 14px; z-index: 3; display: flex; flex-direction: row-reverse; align-items: center; gap: calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-sound i { display: inline-block; width: 16px; height: 14px; margin-right: 7px; vertical-align: -2px; image-rendering: pixelated; background: url('../../assets/ui/iron/door/sound-off.png') 0 0 / 16px 14px no-repeat; }
+:root[data-ui="iron"] .id-sound [aria-pressed="true"] i { background-image: url('../../assets/ui/iron/door/sound.png'); }
+:root[data-ui="iron"] .id-sound > input { appearance: none; width: 110px; height: 8px; margin: 0; padding: 0; border: 0; min-height: 0; cursor: pointer; outline: none; background: linear-gradient(90deg, var(--k-ember-1) calc(var(--v) * 1%), var(--k-vdiv-lo) 0); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-bronze-dd); }
+:root[data-ui="iron"] .id-sound > input[hidden] { display: none; }
+:root[data-ui="iron"] .id-sound > input::-webkit-slider-thumb { appearance: none; width: 10px; height: 18px; background: var(--k-bronze); box-shadow: inset 0 2px 0 var(--k-title), inset 0 -2px 0 var(--k-bronze-dd), 0 0 0 1px var(--k-void); }
+:root[data-ui="iron"] .is-snug > .id-sound { right: 4px; bottom: 8px; }
+:root[data-ui="iron"] .is-snug > .id-sound > button { width: 34px; min-width: 0; padding: 0; }
+:root[data-ui="iron"] .is-snug > .id-sound :is(span, input) { display: none; }
+:root[data-ui="iron"] .is-snug > .id-sound i { margin: 0; }
+
+/* ── HERO CREATION ── what a short window cannot show scrolls over the footer: Enter is never cut */
+:root[data-ui="iron"] .id-tall > .id-create { overflow: visible; }
+:root[data-ui="iron"] .id-tall > .id-create > .id-fill { flex: 1 1 auto; min-height: 0; margin: calc(-2 * var(--m-ap)); padding: calc(2 * var(--m-ap)); overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .id-create .ik-sec { margin: calc(5 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-fill:has(> .id-msg:not(:empty)) > .ik-sec, :root[data-ui="iron"] .id-fill:has(> .id-msg:not(:empty)) > .id-supplies > .ik-sec { margin-top: calc(4 * var(--m-ap)); }   /* a refusal's line finds its room between the sections */
+:root[data-ui="iron"] .id-create :is(.id-rule, .id-two > div) > .ik-sec { margin-top: 0; }
+:root[data-ui="iron"] .id-field.is-line { display: grid; grid-template-columns: 52px 1fr; align-items: center; margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .id-field.is-line > .id-well { height: calc(17 * var(--m-ap)); }
+:root[data-ui="iron"] .id-fill > .id-msg { margin: calc(-1 * var(--m-ap)) 0 calc(3 * var(--m-ap)) 52px; }
+:root[data-ui="iron"] .id-rule > p { font-size: var(--t-small); line-height: 18px; color: var(--k-value); }
+/* English stands a sentence to a line; the longer languages run on, in the same three lines */
+:root[data-ui="iron"] .id-rule:is(:lang(pt), :lang(pl)) { font-size: var(--t-small); line-height: 18px; }
+:root[data-ui="iron"] .id-rule > p:is(:lang(pt), :lang(pl)) { display: inline; }
+:root[data-ui="iron"] .id-weapons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 calc(2 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .id-weapon { padding: 0; border: 0; background: none; cursor: pointer; outline: none; text-align: center; font: 500 var(--t-micro)/1.1 var(--f-ui); color: var(--k-tab-n); }
+:root[data-ui="iron"] .id-weapons i { display: flex; align-items: center; justify-content: center; height: calc(21 * var(--m-ap)); margin: 0 0 1px; box-sizing: border-box; border: calc(3 * var(--m-ap)) solid transparent; border-image: url('../../assets/ui/iron/kit/well.png') 3 fill / calc(3 * var(--m-ap)) stretch; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-weapons img { width: 32px; height: 32px; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .id-weapon:is(:hover, :focus-visible) i { filter: brightness(1.5); }
+:root[data-ui="iron"] .id-weapon[aria-checked="true"] { color: var(--k-btn-sel); font-weight: 700; }
+:root[data-ui="iron"] .id-weapon[aria-checked="true"] i { border-image-source: url('../../assets/ui/iron/kit/well-focus.png'); box-shadow: 0 0 0 1px var(--k-new); }
+:root[data-ui="iron"] .id-way > .id-head { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: 0 0 1px; min-height: 24px; }
+:root[data-ui="iron"] .id-way > .id-head > small { font: 500 var(--t-small)/1.2 var(--f-ui); letter-spacing: 0; color: var(--k-gold); }
+:root[data-ui="iron"] .id-way > .id-head > .id-best { margin-left: auto; }
+:root[data-ui="iron"] .id-says { font-size: var(--t-micro); line-height: 1.3; color: var(--k-label); }
+:root[data-ui="iron"] .id-way > .id-says { margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .id-two { display: flex; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .id-two .id-socks { flex-wrap: nowrap; gap: 1px; }
+:root[data-ui="iron"] .id-two > :last-child { flex: 1; }
+:root[data-ui="iron"] .id-socks { display: flex; flex-wrap: wrap; gap: 3px; }
+:root[data-ui="iron"] .id-socks > .ik-sock { padding: 0; border: 0; cursor: default; }
+:root[data-ui="iron"] .id-colors { display: grid; gap: calc(2.5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-colors > div { display: contents; }
+:root[data-ui="iron"] .id-colors:has([role]) { grid-template-columns: 1fr auto; column-gap: var(--m-ap); align-items: center; color: var(--k-label); }
+/* "Painel da Saia" is a px wider than its column: on two lines it pushed the page's last line under the presses at 1366 x 768 */
+:root[data-ui="iron"]:not(:lang(en)) .id-colors:has([role]) { column-gap: 0; letter-spacing: -.01em; }
+:root[data-ui="iron"] .id-colors > [role] { display: flex; }
+:root[data-ui="iron"] .id-colors > span { margin-block: calc(-1 * var(--m-ap)); line-height: 1.1; }
+:root[data-ui="iron"] .id-dye { flex: none; width: 18px; height: 20px; padding: 0; border: solid var(--k-void); border-width: 2px 1px; background: var(--d); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--k-value) 16%, transparent), inset 0 -2px 0 color-mix(in srgb, var(--k-void) 35%, transparent); cursor: pointer; outline: none; }
+:root[data-ui="iron"] .id-dye:is(:hover, :focus-visible) { border-color: var(--k-bronze); }
+:root[data-ui="iron"] .id-dye[aria-checked="true"] { border: 2px solid var(--k-xp-0); }
+:root[data-ui="iron"] .id-supplies { display: flex; align-items: baseline; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .id-supplies > .ik-sec { flex: 1; }
+:root[data-ui="iron"] .id-kit { display: flex; justify-content: space-between; gap: calc(5 * var(--m-ap)); margin: 0; font-variant-numeric: lining-nums; white-space: nowrap; }
+:root[data-ui="iron"] .id-kit dt { font-size: var(--t-micro); line-height: 1.1; color: var(--k-tab-n); }
+:root[data-ui="iron"] .id-kit dd { margin: 0; font-size: var(--t-micro); font-weight: 700; line-height: 1.2; color: var(--k-value); }
+:root[data-ui="iron"] .id-grow { line-height: 1.3; color: var(--k-ink); text-wrap: balance; }
+:root[data-ui="iron"] .id-create > .id-go { position: relative; display: flex; align-items: center; gap: calc(4 * var(--m-ap)); padding-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"]:not(:lang(en)) .id-go > button { min-width: 0; padding-inline: calc(4 * var(--m-ap)); letter-spacing: 0; }
+:root[data-ui="iron"] .id-need { margin-left: auto; color: var(--k-tab-n); }
+:root[data-ui="iron"] .id-reader > .id-kitrow { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); margin: 0 0 calc(2 * var(--m-ap)); font-size: var(--t-micro); line-height: 1.2; }
+:root[data-ui="iron"] .id-kitrow b { display: block; font-size: var(--t-small); color: var(--k-value); }
+:root[data-ui="iron"] .id-reader > .id-socks { margin: 0 0 calc(3 * var(--m-ap)); }
+
+/* ── HERO SELECT ── */
+:root[data-ui="iron"] .id-hero { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 0 calc(5 * var(--m-ap)); align-items: center; width: 100%; box-sizing: border-box; margin: 0 0 calc(2 * var(--m-ap)); padding: 0 calc(2 * var(--m-ap)) 0 0; text-align: left; background: none; cursor: pointer; outline: none; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .id-hero:is(:hover, :focus-visible) { filter: brightness(1.18); }
+:root[data-ui="iron"] .id-face { width: 44px; height: 44px; box-sizing: border-box; padding: 4px; background: url('../../assets/ui/iron/kit/sock-0.png') 0 0 / 100% 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-face > canvas { display: block; width: 36px; height: 36px; image-rendering: pixelated; }
+:root[data-ui="iron"] .id-who { min-width: 0; }
+:root[data-ui="iron"] .id-who > :is(b, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .id-who > b { font: 700 var(--t-body)/1.2 var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .id-hero.is-empty b { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-tab-n); }
+:root[data-ui="iron"] .id-doing { --lamp: var(--k-hair); }
+:root[data-ui="iron"] .id-doing.is-hunting { --lamp: var(--k-ember-2); }
+:root[data-ui="iron"] .id-doing.is-busy { --lamp: var(--k-mk-brass); }
+:root[data-ui="iron"] .id-doing > i { display: inline-block; margin: 0 6px 0 1px; }
+:root[data-ui="iron"] .id-who > .id-rest { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin-top: 2px; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .id-rest > small { flex: none; font-size: var(--t-micro); line-height: 1; }
+:root[data-ui="iron"] .id-rest > u { flex: 1 1 86px; min-width: 24px; max-width: 86px; height: 6px; background: var(--k-vdiv-lo); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-bronze-dd); }
+:root[data-ui="iron"] .id-rest > u > i { display: block; height: 100%; background: var(--k-done); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--k-void) 35%, transparent); }
+:root[data-ui="iron"] .id-lv { text-align: right; color: var(--k-tab-n); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .id-lv > b { display: block; font: 700 var(--t-body)/1.05 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .id-heroes .ik-row { font-size: var(--t-micro); line-height: 1.4; }
+:root[data-ui="iron"] .id-detail > .ik-sec { margin: calc(2.5 * var(--m-ap)) 0 var(--m-ap); }
+:root[data-ui="iron"] .id-play { margin: calc(4 * var(--m-ap)) 0 calc(5 * var(--m-ap)); }
+:root[data-ui="iron"] .id-mail { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.id-wait > i, .id-veil.is-up) { animation: none; } }

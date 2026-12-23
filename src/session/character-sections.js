@@ -72,7 +72,8 @@ export function characterSheetOf(cs) {
 /** The server says this account is the Game Master (2027-03-13-gm-tools.sql's `gm` section). Fails safe to false. */
 export function gmOf(cs) { return read(cs, 'gm') === true; }
 
-/** `titles` (2027-02-28-titles.sql): every title with the server's price, the kills it takes and this hero's own count, or null. A row with words the client refuses is not drawn. */
+/** `titles` (2027-02-28-titles.sql): every title with the server's price, the kills it takes and this hero's own count, or null. A row with words the client refuses is not drawn.
+    `slayer`: the server has the Bestiary's Slayer titles too; one is a row here only once this hero holds it (1678-slayer-titles.sql). */
 export function titlesOf(cs) {
   const t = read(cs, 'titles');
   if (!isObj(t) || !Array.isArray(t.rows)) return null;
@@ -81,7 +82,7 @@ export function titlesOf(cs) {
     if (!isObj(r) || !id(r.id) || typeof r.words !== 'string' || !TITLE_WORDS.test(r.words) || nat(r.price) === null || nat(r.kills) === null || nat(r.have) === null) continue;
     rows.push({ id: r.id, words: say(r.words), price: r.price, kills: r.kills, have: r.have, held: r.held === true, worn: r.worn === true });
   }
-  return { rows };
+  return { rows, slayer: t.slayer === true };
 }
 
 /** The words of the title this hero wears ("the Wolfer"), or null. */
@@ -161,10 +162,17 @@ export function outfitOf(cs) {
 const SESSION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /* An XP map { level|skill: xp }: positive whole numbers only. */
 const xpMap = (o) => {
+  /** @type {Record<string, number>} */
   const out = {};
   if (isObj(o)) for (const [k, v] of Object.entries(o)) if (/^[a-z_]{1,32}$/.test(k) && nat(v)) out[k] = v;
   return out;
 };
+
+/** How many of `death_log`'s rows are a run's knock-outs (deathLogOf drops them): the server's count of deaths (state.deaths_lifetime) has them too. */
+export function runFallsOf(cs) {
+  const d = read(cs, 'death_log');
+  return Array.isArray(d) ? d.filter((r) => isObj(r) && typeof r.hunt === 'string' && !sessionModeOfHunt(r.hunt).deathLossPm).length : 0;
+}
 
 /** `death_log` (a run ground's rows dropped, above): [{ id, atMs, hunt, session, monster, xp, xpLost, saved, blessings, levelFrom, levelTo }] newest first, or null.
  *  saved: the XP a Blessing kept ({} = it kept nothing), null when no Blessing was used, undefined when the

@@ -7,7 +7,7 @@
 // loses its answer keeps its gesture (sc.gesture) and its keys, so the next press sends
 // the same ones and the server replays its decision (market-intents.js).
 // ════════════════════════════════════════════════════════════════════════
-import { marketBrowse, marketItem, marketMine, marketPieces } from '../../../session/market-intents.js';
+import { marketBrowse, marketItem, marketMine, marketPieces, mineNow } from '../../../session/market-intents.js';
 import { marketKey } from '../../../session/market-gesture.js';
 import { rulesOf, summaryOf, asksOf, listingOf, goldWords, MARKET_TABS } from '../../market-model.js';
 import { piecesPageOf, minePieceOf } from '../../market-pieces.js';
@@ -20,6 +20,7 @@ import { refusalText } from '../../intent-words.js';
 import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { t } from '../../../render/player-text.js';
 import { holdAsks, asksFirst, askStands } from '../../armed-ask.js';
+import { mw } from './iron-words.js';
 
 const SCRATCH = new WeakMap();
 /* Items for sale are a page of at most 50 a read, keyset by id: the whole catalogue is about a dozen pages. */
@@ -36,9 +37,12 @@ export function marketScratch(cs) {
     s = holdAsks('market', { fresh: true, tab: 'browse', query: '', pick: null, paged: false, known: new Map(), knownAt: new Map(), forSale: null, rules: null, closed: false,
       buyAsk: null, mine: null, locked: false, page: null, want: 1, pending: false, msg: '', readMsg: '', gesture: null, cancels: new Map(), busy: new Set(), wait: new Map(), timer: 0,
       /* Browse's Rares (rares.js): the two filters, the rows read so far cheapest first and the next page's cursor; `rareAsk` the Buy asked */
-      rares: { slot: '', rarity: '', rows: null, next: null }, rareAsk: null,
-      /* Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
-      sell: { source: null, pick: null, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
+      rares: { slot: '', rarity: '', trait: '', rank: 1, rows: null, next: null, byTrait: false }, rareAsk: null,
+      /* the new interface's own (iron.js); `bought`: the item last pressed to buy, whose sheet stays on Buy when none is left: the list open under a press, the chart or the sales, the offer and the Rare picked, the item an offer's page is on */
+      iron: { drop: null, sub: 'price', offer: null, rare: null, look: null, list: null, moved: false, kick: 0, bought: null },
+      /* `rest`: something was just listed, so nothing is picked until the player picks (the new interface: iron-sell.js).
+         Sell's Rares (sell-pieces.js): the piece picked, its price typed, each piece's ceiling once the server said it, the open asks beside it */
+      sell: { source: null, pick: null, rest: false, qty: '', ask: '', filled: null, msg: '', piece: null, pask: '', ceil: new Map(), low: null },
       /* the Trade tab (offers.js): the form, the held gesture and a key per row press; its rows are the account's view (offersView) */
       offers: { item: null, qty: '', ask: '', to: '', filled: null, msg: '', gesture: null, keys: new Map() },
       /* WANTED (wanted.js): the item page's form (`open` the item it stands on instead of Buy), the piece form under Rares, a key per Cancel */
@@ -126,7 +130,9 @@ export function readNamed(ctx, cs, sc, ids) {
       if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
       takeRules(sc, r.body.rules, cs);
       const when = Date.now();
-      for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) { sc.known.set(s.id, s); sc.knownAt.set(s.id, when); } }
+      /* an item the server says nothing of was answered too: unmarked, every repaint asked for it again, four times a second (played 2026-12-23) */
+      for (const id of part) sc.knownAt.set(id, when);
+      for (const raw of Array.isArray(r.body.items) ? r.body.items : []) { const s = summaryOf(raw); if (s) sc.known.set(s.id, s); }
     }
     ctx.refresh('market');
   });
@@ -142,7 +148,7 @@ export function searchSoon(ctx, cs, sc, ids) {
 export function readItem(ctx, cs, sc, id) {
   return once(sc, 'item:' + id, async () => {
     const r = await marketItem(cs, id);
-    if (sc.pick !== id && sc.sell.pick !== id) return r.ok ? null : r;
+    if (sc.pick !== id && sc.sell.pick !== id && sc.iron.look !== id) return r.ok ? null : r;
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
     const s = summaryOf(r.body.item);
@@ -153,28 +159,42 @@ export function readItem(ctx, cs, sc, id) {
   });
 }
 
+/* the 30-day sums, the server's own over every row (its history stops at 200): both, or null */
+const totalsOf = (raw) => (raw && Number.isSafeInteger(raw.spent) && Number.isSafeInteger(raw.received) && raw.spent >= 0 && raw.received >= 0 ? { spent: raw.spent, received: raw.received } : null);
+
+/* the window's copy of one market_mine answer */
+function takeMine(cs, sc, body) {
+  takeRules(sc, body.rules, cs);
+  sc.locked = body.locked === true;
+  sc.mine = { listings: (Array.isArray(body.listings) ? body.listings : []).map(listingOf).filter(Boolean),
+    /* the account's own piece listings (1271-market-pieces.sql), beside the stacks */
+    pieces: (Array.isArray(body.pieces) ? body.pieces : []).map(minePieceOf).filter(Boolean),
+    history: (Array.isArray(body.history) ? body.history : []).map(historyRowOf).filter(Boolean),
+    /* the account's own Wanted (market release 1), and how many it may hold */
+    wanted: (Array.isArray(body.wanted) ? body.wanted : []).map(wantedOf).filter(Boolean),
+    maxWanted: Number.isSafeInteger(body.max_wanted) && body.max_wanted > 0 ? body.max_wanted : null,
+    today: body.today && typeof body.today === 'object' ? body.today : {}, totals: totalsOf(body.totals) };
+  sc.mineFrom = body;
+}
+/** An answer another reader was given (the sale watch: ../../market-watch.js) is the window's too: a listing it says sold is off My Listings. */
+export function hearMine(cs, sc) {
+  const last = mineNow(cs);
+  if (last && sc.mine && last.body !== sc.mineFrom) takeMine(cs, sc, last.body);
+}
+
 /** The account's own listings, its history and today's counts. Works with the switch off. */
 export function readMine(ctx, cs, sc) {
   return once(sc, 'mine', async () => {
     const r = await marketMine(cs);
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
-    takeRules(sc, r.body.rules, cs);
-    sc.locked = r.body.locked === true;
-    sc.mine = { listings: (Array.isArray(r.body.listings) ? r.body.listings : []).map(listingOf).filter(Boolean),
-      /* the account's own piece listings (1271-market-pieces.sql), beside the stacks */
-      pieces: (Array.isArray(r.body.pieces) ? r.body.pieces : []).map(minePieceOf).filter(Boolean),
-      history: (Array.isArray(r.body.history) ? r.body.history : []).map(historyRowOf).filter(Boolean),
-      /* the account's own Wanted (market release 1), and how many it may hold */
-      wanted: (Array.isArray(r.body.wanted) ? r.body.wanted : []).map(wantedOf).filter(Boolean),
-      maxWanted: Number.isSafeInteger(r.body.max_wanted) && r.body.max_wanted > 0 ? r.body.max_wanted : null,
-      today: r.body.today && typeof r.body.today === 'object' ? r.body.today : {} };
+    takeMine(cs, sc, r.body);
     ctx.refresh('market');
   });
 }
 
 /* A page of Rares is this many rows; More reads the next. */
 const RARES_PAGE = 25;
-const raresKey = (f) => f.slot + '|' + f.rarity;
+const raresKey = (f) => [f.slot, f.rarity, f.trait, f.rank].join('|');
 
 /** Browse's Rares: the first page for the two filters, or (`more`) the next page after the rows read. A read whose filters moved while it
     was out is dropped and asked again for the filters standing. */
@@ -183,11 +203,16 @@ export function readRares(ctx, cs, sc, more) {
   if (more && !f.next) return Promise.resolve();
   return once(sc, 'rares', async () => {
     const key = raresKey(f);
-    const r = await marketPieces(cs, { slot: f.slot || undefined, rarity: f.rarity || undefined, after: more ? f.next : undefined, limit: RARES_PAGE });
+    const r = await marketPieces(cs, { slot: f.slot || undefined, rarity: f.rarity || undefined, trait: f.trait || undefined, minRank: f.trait && f.rank > 1 ? f.rank : undefined, after: more ? f.next : undefined, limit: RARES_PAGE });
     if (raresKey(f) !== key) { setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
     if (!r.ok) { stale(sc, r, cs); ctx.refresh('market'); return r; }
     takeRules(sc, r.body.rules, cs);
     const page = piecesPageOf(r.body);
+    /* The page names the Trait and the lowest rank it applied. One that names others is not the filter's page: the filter goes, and the Rares
+       are read again without it. */
+    const by = r.body.by_trait;
+    f.byTrait = !!by && typeof by === 'object' && (by.trait || '') === f.trait && by.min_rank === (f.trait ? f.rank : 1);
+    if (!f.byTrait && f.trait) { f.trait = ''; f.rank = 1; setTimeout(() => readRares(ctx, cs, sc), 0); return null; }
     const had = more && f.rows ? f.rows : [];
     const seen = new Set(had.map((x) => x.id));
     f.rows = had.concat(page.rows.filter((x) => !seen.has(x.id)));
@@ -246,9 +271,15 @@ export function patchReads(ctx, cs, sc, want) {
 
 /** Everything the open window shows, read again. */
 export function rereadAll(ctx, cs, sc) {
-  const out = [readMine(ctx, cs, sc), readForSale(ctx, cs, sc)];
-  if (sc.tab === 'offers') out.push(readOfferRows(ctx, cs, sc));
-  const id = sc.tab === 'sell' ? stackPick(sc) : sc.pick;
+  /* the account's own read works with trading off and says so: until a read says the market is open, the rest wait for it, and a closed
+     market is not asked (play-through fin2 6: a 409 market_browse on every opening) */
+  const mine = readMine(ctx, cs, sc), offers = sc.tab === 'offers' ? readOfferRows(ctx, cs, sc) : null;
+  const rest = sc.rules && !sc.closed ? readOpen(ctx, cs, sc) : mine.then(() => (sc.closed ? undefined : readOpen(ctx, cs, sc)));
+  return Promise.all([mine, offers, rest]);
+}
+function readOpen(ctx, cs, sc) {
+  const out = [readForSale(ctx, cs, sc)];
+  const id = sc.tab === 'sell' ? stackPick(sc) : sc.tab === 'offers' ? sc.iron.look : sc.pick;
   if (id) out.push(readItem(ctx, cs, sc, id));
   /* the Rares read so far, read again from their first page; the Sell sheet's open asks too */
   if (sc.rares.rows) out.push(readRares(ctx, cs, sc));
@@ -272,10 +303,12 @@ const askKey = (listing) => 'cancel:' + listing;
 export function cancelAsks(sc, listing, to, fee) {
   const where = t(to === 'rares' ? 'shop.to_rares' : 'shop.to_storage');
   return !sc.cancels.has(listing) && asksFirst(sc, { key: askKey(listing),
-    words: fee > 0 ? t('shop.cancel_ask_fee', { where, fee: goldWords(fee) }) : t('shop.cancel_ask', { where }) });
+    words: fee > 0 ? mw('shop.cancel_ask_fee', { where, fee: goldWords(fee) }) : mw('shop.cancel_ask', { where }) });
 }
+/** Is this listing's Cancel asked now? */
+export const cancelAsked = (sc, listing) => askStands(sc, askKey(listing));
 /** A listing's Cancel as it reads now: "Cancel it" while its question stands. */
-export const cancelWord = (sc, listing) => t(askStands(sc, askKey(listing)) ? 'shop.cancel_yes' : 'controls.cancel');
+export const cancelWord = (sc, listing) => t(cancelAsked(sc, listing) ? 'shop.cancel_yes' : 'controls.cancel');
 
 /** A key for this listing's Cancel, kept until the server answers definitely (one key per gesture). */
 export function cancelKey(sc, listing) {

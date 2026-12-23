@@ -23,7 +23,8 @@
 //   CT-3  OFF WITH WHY: the section's gate under the Level holds Enter off ("Requires Level 10") and names the seat under it; no gate
 //         from the server reads "Checking…"; a hunt running holds it off; a checkpoint list out of the server's shape is no start; a
 //         catacomb_party_level refusal says the seat's numbers and re-reads the character; a member
-//         held by its leader's job is offered Leave party beside the reason that names it (QA pass 9 item 7)
+//         held by its leader's job is offered Leave party beside the reason that names it (QA pass 9 item 7); a member led by the
+//         account's own hero may press Enter, one led by another account's hero reads "Party leader only"
 //   CT-4  THE CHEST: a Catacomb key pressed opens the Chest tab on it, the key family picked; its slot says "Armor chance", a key whose armor
 //         is not in the chest says "Armor coming soon" (on the slot and on Use, which stays off and sends nothing); Use sends ONE
 //         hr_chest_open for that key; an armor answer draws the piece with its slot and weight, the reveal in its metal
@@ -298,7 +299,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!v || v.last.join(' | ') !== 'Wing: Bone Wing | Rooms cleared: 11 to 23 | Keys earned: Bronze Bone Key x1 | Key limit reached: 1 not dropped | Rank: #7')
         fails.push('CT-2 the last descent reads ' + JSON.stringify(v && v.last));
       if (!v || v.party.join() !== 'Bram: Room 19') fails.push('CT-2 the party reads ' + JSON.stringify(v && v.party));
-      if (!v || v.rules.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3 min per room | Vault door time limit: 10 min')
+      if (!v || v.rules.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3m per room | Vault door time limit: 10m')
         fails.push('CT-2 the rules read ' + JSON.stringify(v && v.rules));
       if (!v || v.story) fails.push('CT-2 the Tower\'s Story link shows on the Catacombs tab');
       const bad = await notLabels(page);
@@ -363,14 +364,16 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const jobs = (j) => ({ trades: { fishing: { xp: 10, level: 2 } }, job: j });
         const boss = hero({ name: 'Brenna', trade_jobs: jobs(job), party: party(0) }), member = hero({ name: 'Tyler', trade_jobs: jobs(null), party: party(1), catacomb: sec });
         const free = hero({ name: 'Brenna', trade_jobs: jobs(null), party: party(0) });
-        const at = (peer) => { C.patchCatacombs(pane, member, S.catacombOf(member), { pending: false }, () => [], [member, peer]);
+        const at = (peer) => { C.patchCatacombs(pane, member, S.catacombOf(member), { pending: false }, () => [], peer ? [member, peer] : [member]);
           const b = pane.querySelector('[data-hs-act="leave-party"]'); return [pane.querySelector('.tk-off-why').textContent, !!b && !b.hidden && b.getClientRects().length > 0]; };
-        const idle = at(free), busy = at(boss), b = pane.querySelector('[data-hs-act="leave-party"]');
-        if (b) { b.click(); b.click(); } /* Leave party asks first (Sure?), the second press leaves */
-        return { idle, busy };
+        const idle = at(free), strange = at(null), busy = at(boss), b = pane.querySelector('[data-hs-act="leave-party"]');
+        if (b) { b.click(); b.click(); } /* Leave party asks first (Confirm), the second press leaves */
+        return { idle, strange, busy };
       }, catSection());
       if (JSON.stringify(held.busy) !== JSON.stringify(['Your party leader Brenna is at a job (Catch Shrimp). Leave the party to go alone.', true])) fails.push('CT-3 a member held by its leader\'s job reads ' + JSON.stringify(held.busy));
-      if (JSON.stringify(held.idle) !== JSON.stringify(['Party leader only', false])) fails.push('CT-3 a member with nobody at a job reads ' + JSON.stringify(held.idle));
+      /* its leader is one of the account's own heroes, so any of them starts the wing (go-ask.js starterOf); another account's leader starts its own */
+      if (JSON.stringify(held.idle) !== JSON.stringify(['', false])) fails.push('CT-3 a member led by the account\'s own idle hero reads ' + JSON.stringify(held.idle));
+      if (JSON.stringify(held.strange) !== JSON.stringify(['Party leader only', false])) fails.push('CT-3 a member led by another account\'s hero reads ' + JSON.stringify(held.strange));
       for (let i = 0; i < 40 && !s.calls.some((c) => c.name === 'hr_hunt_party_leave'); i++) await page.waitForTimeout(50);
       if (s.calls.filter((c) => c.name === 'hr_hunt_party_leave').length !== 1) fails.push('CT-3 Leave party sent ' + s.calls.filter((c) => c.name === 'hr_hunt_party_leave').length + ' leaves');
       /* a hunt running holds it off */
@@ -445,7 +448,8 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.catacomb = catSection();
       s.env = Object.assign(clone(BASE_ENV), { hunt: ended, death_log: [{ id: 1, at: new Date().toISOString(), hunt: BONE, session: SID, monster: 'keeper_dunn', xp: 0, xp_lost: 0, saved: 0 }] });
       await replay(page);
-      await page.keyboard.press('l');
+      /* the end card opens by itself; L opens it only where it has not, since on an open one L closes it */
+      if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000))) await page.keyboard.press('l');
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-card.is-on'), null, 8000);
       const card = await page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="hunt-summary"]');
@@ -458,7 +462,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (card.death) fails.push('CT-5 the death popup opened for a descent');
       if (!/^Carried up, no XP lost/.test(card.reason) || /died/i.test(card.reason)) fails.push('CT-5 the card\'s reason reads ' + JSON.stringify(card.reason));
       /* QA pass 15 B: no greyed gold Hunt again on a descent: its own door, the Catacombs tab, is the card's press */
-      if (card.again !== 'hidden' || !/^on\*?:Descend again$/.test(card.door) || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(card.offLine)) fails.push('CT-5 the descent presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
+      if (card.again !== 'hidden' || !/^on\*?:Descend Again$/.test(card.door) || /You outgrew this ground|settings weren't saved|A hunt is already running|picks the hunt|hunting somewhere else/.test(card.offLine)) fails.push('CT-5 the descent presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
       else {
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
         if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"].is-on')))) fails.push('CT-5 Descend again opened no Catacombs tab');
@@ -622,6 +626,15 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const got = C.nextKeyDoor(cat, Object.assign({}, w0, { best }));
       if (!(first > 20) || got !== want) fails.push('CT-1 from Room ' + best + ' the next key is at door ' + got + ', want ' + want);
     }
+    /* a wing's name comes from the server in English and is read in the player's language, by the words the tables hold for it */
+    const L = await import(new URL('../src/data/lang.js', import.meta.url).href);
+    for (const [code, words] of [['pt-BR', 'Ala dos Ossos || Ala Inundada'], ['pl-PL', 'Skrzydło Kości || Zalane Skrzydło']]) {
+      const table = Object.values(await import(new URL('../src/data/text/' + code + '/data/more-words.js', import.meta.url).href)).find((t) => t && t['Bone Wing']);
+      L.setLang(code, { rows: {}, src: table });
+      const got = C.catacombOf(cs(catSection())).wings.map((w) => w.name).join(' || ');
+      L.setLang('en');
+      if (got !== words) fails.push('CT-1 the wings in ' + code + ' read ' + got + ', want ' + words);
+    }
   }
   return fails;
 }
@@ -630,13 +643,15 @@ async function checks(overrides, shots, { arm = null } = {}) {
 const MUTANTS = [
   ['CT-1 the tab shows with the switch off', 'src/shell/windows/tower.js', "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', !cat);", "prop(root.querySelector('.hw-tab[data-tab=\"catacomb\"]'), 'hidden', false);"],
   ['CT-1 a forged tab press shows the tab with no section', 'src/shell/windows/tower.js', "const offered = (cs, id) => TABS.includes(id) && (id !== 'catacomb' || !!catacombOf(cs));", 'const offered = (cs, id) => TABS.includes(id);'],
-  ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, cs, w.wing, door)', 'startDescent(ctx.account, cs, w.wing, 0)'],
+  ['CT-2 Enter sends the entrance, not the pick', 'src/shell/windows/tower-catacombs.js', 'startDescent(ctx.account, by, w.wing, door)', 'startDescent(ctx.account, by, w.wing, 0)'],
   ['CT-2 the Catacombs\' door hides When the hunt ends', 'src/shell/windows/tower-catacombs.js', "    + after + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
   ['CT-2 the start the last descent used is forgotten', 'src/shell/windows/tower-catacombs.js', '  if (w.lastStart !== null && w.checkpoints.includes(w.lastStart)) return w.lastStart;', '  if (false) return 0;'],
   ['CT-2 a door past the record is a press', 'src/shell/windows/tower-catacombs.js', "      prop(b, 'disabled', pending || !listed);", "      prop(b, 'disabled', pending);"],
   ['CT-2 a door names another wing\'s key', 'src/session/catacomb-sections.js', '  return cat.chest.keys.filter((k) => k.ground === w.hunt)', '  return cat.chest.keys.filter((k) => k.family === \'catacomb\')'],
   ['CT-2 the wing that ran last is not picked', 'src/shell/windows/tower-catacombs.js', ' || wingRow(cat, cat.lastWing) || cat.wings[0];', ' || cat.wings[cat.wings.length - 1];'],
   ['CT-3 Enter ignores the door\'s Level', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate.ok) return t('tower.off_level', { level: cat.gate.need });", "  if (false) return '';"],
+  ['CT-3 a member led by another account\'s hero may press Enter', 'src/shell/windows/tower-catacombs.js', "  if (party && !starterOf(cs, peers)) return t('tower.off_leader');", "  if (false) return '';"],
+  ['CT-3 a member led by the account\'s own hero may not press Enter', 'src/shell/windows/tower-catacombs.js', '  if (party && !starterOf(cs, peers))', '  if (party && !party.isLeader)'],
   ['CT-3 a member held by its leader\'s job has no way out (QA9)', 'src/shell/windows/tower-catacombs.js', "prop(pane.querySelector('[data-hs-act=\"leave-party\"]'), 'hidden', !leaderJobHolds(cs, peers, block));", ''],
   ['CT-3 a gate not read yet opens Enter', 'src/shell/windows/tower-catacombs.js', "  if (!cat.gate) return t('tower.off_checking');", "  if (!cat.gate) return '';"],
   ['CT-3 a seat\'s Level refusal says no numbers', 'src/shell/tower-words.js', "    if (r.error === 'catacomb_party_level' && r.who && num(r.need) && num(r.have))", "    if (false)"],
@@ -654,7 +669,7 @@ const MUTANTS = [
   ['CT-6 Deepest Room says None for a wing never descended', 'src/data/text/tower.js', "  best_none: '—',", "  best_none: 'None',"],
   ['CT-5 the hunt bar says nothing in the Catacombs','src/shell/widgets/tower-bar.js', '  if (!w) return null;', '  return null;'],
   ['CT-8 a control keeps the browser\'s own face', 'src/styles/app.css', ':where(button, input, select, textarea) { font-family: inherit; font-size: 100%; }\n', ''],
-  ['CT-8 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
+  ['CT-8 the window rises over the bar again', 'src/data/shell-windows.js', "width: 660, object: 'ledger', menuTabs", "width: 660, object: 'ledger', rise: true, menuTabs"],
   ['CT-8 the door\'s boxes stand one under the other, over the column', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot { display: grid;'],
   ['CT-8 the vault doors scroll with the column', 'src/styles/tower.css', '.tk-doors-box { position: sticky; top: 0; }\n', ''],
   ['CT-7 a descent watched draws the town','src/world/hunt-maps.js', 'export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);', 'export const HUNT_MAP_INDEX = huntMapIndex(WORLD_MAPS, HUNT_INDEX);'],

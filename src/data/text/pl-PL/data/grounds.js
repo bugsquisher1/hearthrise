@@ -46,7 +46,7 @@ export const GROUNDS = {
   'Burning Ash': 'Płonący Popiół',
   'There were too many of Hask\'s dead soldiers to bury, so Lord Krell\'s priests burned them here. They keep getting back up.': 'Poległych żołnierzy Haska było zbyt wielu, by ich pochować, więc kapłani lorda Krella spalili ich tutaj. Wciąż wstają.',
   'A clear wedge of river ice. It doesn\'t melt in your hand': 'Przezroczysty klin rzecznego lodu. Nie topnieje w dłoni',
-  'An ice cutter\'s iron tongs, frozen half shut': 'Żelazne szczypce lodziarza, zamarznięte w pół ruchu',
+  'An ice cutter\'s iron tongs, frozen half shut': 'Żelazne szczypce rębacza lodu, zamarznięte w pół ruchu',
   'A packed ball of gray snow. It\'s always cold': 'Ubita kula szarego śniegu. Zawsze jest zimna',
   'A scrap of red tabard cut out of the ice. Hask\'s mark is still on it': 'Strzęp czerwonego tabardu wycięty z lodu. Wciąż widać na nim znak Haska',
   'The iron key to Krell\'s ice house, white with frost': 'Żelazny klucz do lodowni Krella, biały od szronu',

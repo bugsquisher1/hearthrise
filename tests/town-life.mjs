@@ -47,6 +47,8 @@
 //             past the clip the chest holds its loop
 //   TL-TAP    a tap on the drawn chest (composeFrame's hitsUnder, then tapAction) is the Town menu's Hearth Chest line, the Tower's window on
 //             Chest; hidden with the Tower, the same spot is the Great Hearth's own (QA pass 11: it opened the Tower on Climb)
+//   TL-FIRE   no flame of the Great Hearth's fire is cut flat (owner 2026-12-23, "flame is cut off?": every frame's tongue stopped at the frame's own top row,
+//             9 px wide and wider): in each frame the flames end in a point, and every fuel's fire has the plain one's shape
 //   TL-GLANCE a keeper standing at her work (Tamsin at her board, the smith) looks about: every face her idle clip has, turning
 //             on the beat, and the frame drawn is the face of the moment
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -75,9 +77,10 @@ import { FOLK, FOLK_TICK_HZ } from '../src/data/world/town/folk.js';
 import { createTownFolk, folkExtras } from '../src/world/town-folk.js';
 import { STATIONS } from '../src/data/world/stations.js';
 import { reachFrom } from '../src/world/core/path.js';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = (set) => JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+const manifest = (set) => openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
 const MANIFESTS = Object.fromEntries(ATLAS_SETS.map((s) => [s, manifest(s)]));
 const sheets = new Map();
 const sheet = (set) => { if (!sheets.has(set)) sheets.set(set, decodePNG(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.png')))); return sheets.get(set); };
@@ -100,6 +103,24 @@ export function problems(env) {
   const compile = (row) => { const m = compileMap(row, tables); m.life = env.lifeOf(row, m.objects, m.ground, book.sprites, m.w, m.h, m.T); return m; };
   const town = compile(env.town);
   const T = town.T;
+
+  /* TL-FIRE: a tongue's end is a run of flame with no flame over it; the flames alone, never the walls they light (no redder than #da5f0c) */
+  const clear = (px, x, y) => px(x, y)[3] < 128;
+  for (const id of Object.keys(env.manifests.hearth.sprites).filter((k) => /^hearth_fire/.test(k))) {
+    for (let n = 0; n < book.sprite(id).anims.idle.dirs.s.length; n++) {
+      const f = env.fireFrame(book, id, n), base = env.fireFrame(book, 'hearth_fire', n), hot = (x, y) => y >= 0 && x >= 0 && x < f.w && f.px(x, y)[3] >= 128 && f.px(x, y)[0] >= 230;
+      let other = 0, flat = 0;
+      for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (clear(f.px, x, y) !== clear(base.px, x, y)) other++;
+      if (other) bad('TL-FIRE', id + ' frame ' + n + ' is not the plain fire\'s shape (' + other + ' px)');
+      if (id !== 'hearth_fire') continue;
+      for (let x = 0, run = 0; x <= f.w; x++) { run = hot(x, 0) ? run + 1 : 0; flat = Math.max(flat, run); }
+      if (flat > 2) bad('TL-FIRE', id + ' frame ' + n + ' is cut flat at its top, ' + flat + ' px wide');
+      let y = 0;   // the fire's own highest row, the sparks beside it left out: the first with flame still under it eight rows on
+      while (y < f.h && ![...Array(f.w).keys()].some((x) => hot(x, y) && Array.from({ length: 8 }, (_, d) => d + 1).every((d) => [-1, 0, 1, 2, -2].some((s) => hot(x + s, y + d))))) y++;
+      const wide = [...Array(f.w).keys()].filter((x) => hot(x, y) && (hot(x - 1, y) || hot(x + 1, y))).length;
+      if (y > 8 || wide > 4) bad('TL-FIRE', id + ' frame ' + n + ' does not end in a point: ' + wide + ' px wide on row ' + y);
+    }
+  }
 
   /* TL-SMOKE */
   const loops = town.life.filter((a) => !/^water_/.test(a.id));
@@ -550,7 +571,9 @@ export function problems(env) {
   return out;
 }
 
-const real = () => ({ manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
+/* one frame of a hearth sprite: its size and its pixels */
+const fireFrame = (book, id, n) => { const f = book.frame(id, 'idle', 's', n), img = sheet(f.set); return { w: f.w, h: f.h, px: (x, y) => { const i = ((f.sy + y) * img.width + f.sx + x) * 4; return img.data.subarray(i, i + 4); } }; };
+const real = () => ({ fireFrame, manifests: MANIFESTS, town: TOWN, emitters: EMITTERS, surfaces: SURFACES, lifeOf, lifeDraws, composeFrame, hitsUnder, sinkTaps: SINK_TAPS, folk: FOLK, createTownFolk, folkExtras, glanceOf, swayOf, sways: SWAYS, bumpAt, bumpSeedOf });
 
 function selftest() {
   const ok = problems(real());
@@ -568,7 +591,12 @@ function selftest() {
   /* a copy of the town's townsfolk with person i edited; a stand tile of a station */
   const folkWith = (i, edit) => ({ [TOWN.id]: FOLK[TOWN.id].map((r, j) => (j === i ? Object.assign({}, r, edit(r)) : r)) });
   const stand = (id) => { const st = STATIONS.find((x) => x.id === id || x.kind === id); return [st.stands[0][0], st.stands[0][1], 9000, 's']; };
+  const fire = (edit) => (book, id, n) => { const f = fireFrame(book, id, n); return { w: f.w, h: f.h, px: edit(f, id, n) }; };
   const mutants = {
+    /* TL-FIRE */
+    'the fire cut flat at its top': { fireFrame: fire((f) => (x, y) => f.px(x, Math.min(f.h - 1, y + 9))) },
+    'one frame ends in a stump': { fireFrame: fire((f, id, n) => (x, y) => (n === 3 && y < 12 ? [0, 0, 0, 0] : f.px(x, y))) },
+    'a fuel\'s fire keeps the old shape': { fireFrame: fire((f, id) => (x, y) => (id === 'hearth_fire_honey' && y === 0 && x > 25 && x < 38 ? [207, 162, 92, 255] : f.px(x, y))) },
     'a chimney point in the sky beside it': { emitters: Object.assign({}, EMITTERS, { havora_home_p09: [{ clip: 'chimney_smoke', at: [3, 2] }] }) },
     'the smoke ignores the sprite anchor': { lifeOf: withLife((l) => l.map((a) => (/smoke/.test(a.id) ? Object.assign({}, a, { px: a.px + 16 }) : a))) },
     'a home loses its smoke': { lifeOf: withLife((l) => { const i = l.findIndex((a) => a.id === 'chimney_smoke'); return l.filter((_, j) => j !== i); }) },

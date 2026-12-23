@@ -24,6 +24,12 @@ import { openFloatMenu, closeFloatMenu } from './windows/float-menu.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
 import { t } from '../render/player-text.js';
+import { uiIron } from '../render/ui-skin.js';
+
+/* the entries whose words the new interface writes in title case (src/data/social-menu.js holds today's) */
+const IRON_LABELS = Object.freeze({ 'friend-add': 'social.add_friend', 'friend-remove': 'social.remove_friend', 'party-invite': 'social.invite_to_party', 'party-leave': 'hud.ir_leave_party', 'party-remove': 'social.remove_from_party' });
+/* a hero of yours in the party you lead: Leave Party and Remove from Party are one act, said once */
+export const actOnce = (list) => (list.some((e) => e.id === 'party-leave') ? list.filter((e) => e.id !== 'party-remove') : list);
 
 const LONG_PRESS_MS = 500;
 /* How long a finished action's line stays up, its menu gone. */
@@ -103,8 +109,9 @@ export function mountContextMenu(ctx, roots, providers) {
   }
 
   function open(target, at) {
-    const list = entriesFor(target, providers());
+    const all = entriesFor(target, providers()), iron = uiIron(doc), list = iron ? actOnce(all) : all;
     if (!list.length) return false;
+    if (iron) for (const e of list) if (!e.off && IRON_LABELS[e.id]) e.label = t(IRON_LABELS[e.id]);
     const title = target.kind === 'player' ? target.name : (target.title || target.id);
     const html = '<b class="hw-menu-title">' + esc(title) + '</b>'
       + list.map((e) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + esc(e.id) + '"' + (e.off ? ' disabled' : '') + '>' + esc(e.label) + '</button>').join('')
@@ -128,7 +135,7 @@ export function mountContextMenu(ctx, roots, providers) {
         const e = list.find((x) => x.id === action);
         if (!e) return;
         ev.stopPropagation();
-        /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Sure? on its button; a double-click answers nothing */
+        /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Confirm on its button; a double-click answers nothing */
         if (e.ask && asked !== e.id) {
           unask();
           if (ev.detail > 1) return;

@@ -269,7 +269,7 @@ const ARMS = {
     const asWords = (status, body) => IW.refusalText(RF.refusalOf({ ok: false, status, body }), null);
     const left = asWords(409, { ok: false, verb: 'vendor_sell_many', error: 'store_budget', stage: 'apply', detail: { ok: false, error: 'store_budget', limit, used: limit - 700, left: 700, add: 900 } });
     const none = asWords(409, { ok: false, verb: 'vendor_sell_many', error: 'store_budget', stage: 'apply', detail: { ok: false, error: 'store_budget', limit, used: limit, left: 0, add: 900 } });
-    if (left !== 'Town goods limit: 700 gp left today' || none !== 'Town goods limit reached today') p.push(`the refusals read ${JSON.stringify([left, none])}`);
+    if (left !== 'Town goods limit: 700 gp left today' || none !== 'Daily limit on town goods reached') p.push(`the refusals read ${JSON.stringify([left, none])}`);
     return p;
   },
 
@@ -346,7 +346,7 @@ const ARMS = {
     await spend(cx, A, 1, limit - short);
     await tell('with less left than a bar costs', [1, null, short, `Stored 1 stack. Town goods limit: ${short} gp left today.`]);
     await spend(cx, A, 1, short);
-    await tell('with the day spent', [1, null, 0, 'Stored 1 stack. Town goods limit reached today.']);
+    await tell('with the day spent', [1, null, 0, 'Stored 1 stack. Daily limit on town goods reached.']);
     return p;
   },
 

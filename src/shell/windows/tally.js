@@ -31,7 +31,8 @@ import { wornWeightOf } from '../hunt-ground-facts.js';
 import { TALLY_KEEPER, TALLY_RULES, TALLY_TASKS, tallyTask } from '../../data/tally-tasks.js';
 import { weightSentence, WEIGHT_ORDER } from '../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element, keyedChild } from '../../render/paint.js';
-import { whole, gold, sepHtml, SEP_PART, withSeps } from '../../render/format.js';
+import { uiIron } from '../../render/ui-skin.js';
+import { whole, gold, sepHtml, SEP_PART, withSeps, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import '../../data/text/late/tally.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -41,7 +42,7 @@ import { targetOf, patchParts } from '../goto.js';
 import { FAR_UNDER_LEVELS } from '../hunt-list.js';
 import { levelOf } from '../../session/character-sections.js';
 import { runIntent, refusalText } from '../intent-words.js';
-import { dec } from '../../data/lang.js';
+import { say } from '../../data/lang.js';
 import { moreHtml, showMore } from '../more.js';
 
 const SCRATCH = new WeakMap();
@@ -79,20 +80,20 @@ export function sharedPieces(board) {
   return both;
 }
 
-/** ONE round time from thousandths of an hour, the middle of a span: "20 m", "45 m", "1 h", "1.5 h", "2 h". A span read "0.5–1.5 h", and six
+/** ONE round time from thousandths of an hour, the middle of a span: "20m", "45m", "1h", "1h 30m", "2h". A span read "0.5–1.5 h", and six
     rows in a row read "1.5–2.5 h" (the plain-words pass 2026-12-19): a player plans "about 2 h". Minutes to the nearest five under an hour,
     half hours past it. Pure. */
 const aboutWords = (pm) => {
   const mid = pm.reduce((a, x) => a + x, 0) / pm.length;
-  if (mid < 875) { const m = mid * 0.06; return (m < 10 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5) + ' m'; }
-  return Math.round(mid / 500) / 2 + ' h';
+  if (mid < 875) { const m = mid * 0.06; return say('{m}m', { m: m < 10 ? Math.max(1, Math.round(m)) : Math.round(m / 5) * 5 }); }
+  return shortTime(Math.round(mid / 500) * 1800000);
 };
 
 /** A board row's small line after its ground: its Level, and how long the count is to hunt (audit 2026-11-29 R-28: 25 rats
     beside 200 wolves read as random sizes). ONE time, the one for how this hero plays now (the declutter, 2026-12-19: two sat on every row):
     alone, the middle of the quickest way to fight and the slowest, or in a party (`party`; tally-tasks.js soloPm, fourPm; QA pass 12).
-    As its pieces, each drawn unbroken (windows.css .ht-row-lvl) with a dot between: on a narrow sheet the line wraps only at that dot, which
-    goes with the break (render/format.js sepHtml), never inside a piece and never under the reward box (QA phone 2026-12-11, 922x423). Pure. */
+    As its pieces, with a dot between: in a narrow column the line wraps (windows.css .ht-row-lvl), never under the reward box (QA phone
+    2026-12-11, 922x423). Pure. */
 export function rowLevelParts(r, /** @type {{level?: number, party?: boolean}} */ o = {}) {
   const row = tallyTask(r.task);
   const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;
@@ -131,10 +132,14 @@ export function onceWords(shared) {
   return names.length ? t('tally.once', { items: names.join(', ') }) : '';
 }
 
-/** How many of her ten strokes are cut for a count: a tenth each, all ten once done. Pure. */
-export function cutMarks(kills, target, done) {
-  return done ? MARKS : Math.max(0, Math.min(MARKS, Math.floor((kills / target) * MARKS)));
+/** How many of her ten strokes are cut for a count: a tenth each, all ten once done. `marks`: fewer strokes than ten (marksFor). Pure. */
+export function cutMarks(kills, target, done, marks = MARKS) {
+  return done ? marks : Math.max(0, Math.min(marks, Math.floor((kills / target) * marks)));
 }
+
+/** The strokes a task of `target` kills is drawn with: ten, but under the new interface one a kill for a count below ten (town review T124: ten
+    marks beside "0 / 5"). Pure. */
+export const marksFor = (target, iron) => (iron && target < MARKS ? target : MARKS);
 
 /* "6 h" or "20 m" until the server's day ends (src/session/tally-sections.js, where the HUD reads it too) */
 export { resetWords };
@@ -216,7 +221,7 @@ function entryHtml(h) {
   const task = esc(h.task);
   return '<li class="ht-entry" data-task="' + task + '"><span class="ht-face"></span><span class="ht-entry-top"><b></b><span class="ht-count"><b></b> <small></small></span></span>'
     + marksHtml() + '<span class="ht-pocket"></span><p class="ht-get"></p>'
-    + '<span class="ht-foot"><span class="ht-where"></span><span class="ht-tools"><label class="ht-keep"><input type="checkbox" data-hs-act="keep" data-task="' + task + '"><span></span></label>'
+    + '<span class="ht-foot"><span class="ht-where"></span><span class="ht-acts"><label class="ht-keep"><input type="checkbox" data-hs-act="keep" data-task="' + task + '"><span></span></label>'
     + '<button type="button" class="hh-tool" data-hs-act="drop" data-task="' + task + '"></button></span></span></li>';
 }
 
@@ -253,8 +258,8 @@ function patchEntry(li, h, st) {
   text(li.querySelector('.ht-entry-top > b'), labelOf(h.task));
   text(li.querySelector('.ht-count b'), whole(h.kills));
   text(li.querySelector('.ht-count small'), '/ ' + whole(h.target));
-  const cut = cutMarks(h.kills, h.target, h.done);
-  li.querySelectorAll('.ht-five i').forEach((s, i) => cls(s, 'is-cut', i < cut));
+  const marks = marksFor(h.target, uiIron(st.doc)), cut = cutMarks(h.kills, h.target, h.done, marks);
+  li.querySelectorAll('.ht-five i').forEach((s, i) => { cls(s, 'is-cut', i < cut); prop(s, 'hidden', i >= marks); });
   cls(li, 'is-done', h.done);
   const offer = st.board.find((r) => r.task === h.task) || null;
   patchPocket(li.querySelector('.ht-pocket'), offer && offer.pick, st);

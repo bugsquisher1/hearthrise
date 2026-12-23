@@ -4,7 +4,7 @@
 // One WhisperStore per AccountSession (owned by its SocialSession). A
 // conversation is keyed by the other player's user id and becomes a chat tab
 // ('w:<id>', src/data/chat-channels.js WHISPER) while it is open.
-//   conversations()       the open ones, oldest first: [{ tab, id, name, unread }]
+//   conversations()       the open ones, oldest first: [{ tab, id, name, unread, waited }] (`waited`: unread since before this page signed in)
 //   open(id, name)        start or show one (the right-click menu's "Message")
 //   close(tab)            put one away (its lines stay until the page reloads)
 //   lines(tab)            its lines, oldest first
@@ -117,6 +117,7 @@ export class WhisperStore {
       c.owed = !c.open;
       c.open = true;
       c.unread = Math.max(c.unread, n);
+      c.waited = true;
       any = true;
     }
     if (any) this._trim();
@@ -129,6 +130,7 @@ export class WhisperStore {
       const n = c.unread ? this._waiting(c) : 0;
       if (n >= c.unread) continue;
       c.unread = n;
+      c.waited = c.waited && n > 0;
       if (!n && c.owed) c.open = false;
       any = true;
     }
@@ -168,7 +170,7 @@ export class WhisperStore {
 
   _conv(id, name) {
     let c = this._convs.get(id);
-    if (!c) { c = { id, name: name || t('social.adventurer'), lines: [], unread: 0, open: false, last: 0, from: null, more: true, asking: false, askedAt: 0 }; this._convs.set(id, c); }
+    if (!c) { c = { id, name: name || t('social.adventurer'), lines: [], unread: 0, waited: false, open: false, last: 0, from: null, more: true, asking: false, askedAt: 0 }; this._convs.set(id, c); }
     return c;
   }
 
@@ -246,7 +248,7 @@ export class WhisperStore {
 
   conversations() {
     return Array.from(this._convs.values()).filter((c) => c.open).sort((a, b) => a.last - b.last)
-      .map((c) => ({ tab: whisperTab(c.id), id: c.id, name: c.name, unread: c.unread }));
+      .map((c) => ({ tab: whisperTab(c.id), id: c.id, name: c.name, unread: c.unread, waited: c.waited }));
   }
 
   /** Every player a conversation was ever held with this page, open or not: [{ id, name }] (a '/w Name' resolves among these). */
@@ -272,6 +274,7 @@ export class WhisperStore {
     if (!c || !c.open) return false;
     c.open = false;
     c.unread = 0;
+    c.waited = false;
     this._markRead(c);
     this._changed();
     return true;
@@ -292,7 +295,7 @@ export class WhisperStore {
     const c = this._convs.get(String(tab).slice(WHISPER.prefix.length));
     if (!c) return;
     this._markRead(c);
-    if (c.unread) { c.unread = 0; this._changed(); }
+    if (c.unread) { c.unread = 0; c.waited = false; this._changed(); }
   }
 
   async send(tab, text, links) {

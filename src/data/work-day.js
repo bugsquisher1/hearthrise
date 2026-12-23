@@ -48,7 +48,7 @@ export function validate(day = WORK_DAY, cats = TRADE_CATS, kinds = WORK_KINDS) 
   /* a bought work block (src/data/time-blocks.js TIME_BLOCKS.work: Tyler's 2 h, at most 4 a day) */
   const W = TIME_BLOCKS.work;
   const longest = day.freeMin + day.premiumExtraMin + W.blockMin * W.perDay;
-  if (!(longest < 1440)) out.push('the longest work day (' + longest + ' min) is not under 24 h');
+  if (!(longest < 1440)) out.push('the longest work day (' + longest + ' min) is not under 24h');
   if (!cats.length || cats.some((c) => !/^[a-z]{1,16}$/.test(c))) out.push('a trade category is not a lower-case word');
   if (cats.includes('combat')) out.push('combat skills are each hero\'s own, never a company trade');
   if (!kinds.length || kinds.some((c) => !/^[a-z]{1,16}$/.test(c))) out.push('a work kind is not a lower-case word');

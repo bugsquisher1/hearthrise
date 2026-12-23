@@ -83,7 +83,7 @@ function foldStep(id, open, me) {
   const count = open.reduce((n, p) => n + p.step.count, 0), worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);
   const solo = open.length === 1;
   /* SELL SPARE GEAR SAYS WHAT IT SELLS (playtest 2026-12-20: "Sell 13 spare pieces" named none): the pieces first, a few and how many more */
-  const what = id === 'spare' ? [t('summary.spare_words', { names: listWords(open.flatMap((p) => (p.step.lines || []).map((l) => itemName(l.item))), 4) })] : [];
+  const pieces = id === 'spare' ? open.flatMap((p) => (p.step.lines || []).map((l) => itemName(l.item))) : [], what = pieces.length ? [t('summary.spare_words', { names: listWords(pieces, 4) })] : [];
   const words = solo ? (open[0].slot === me ? open[0].step.words : t('summary.crew_one', { name: open[0].name, words: open[0].step.words }))
     : what.concat(open.map((p) => t(CREW_UNIT[id], { name: p.name, count: p.step.count, n: whole(p.step.count) }).replace(/ /g, NBSP)))
       .concat(open.map((p) => p.step.day).find(Boolean) || []).join(NBSP + '· ');
@@ -93,7 +93,8 @@ function foldStep(id, open, me) {
     : id === 'sell' ? (open.every((p) => p.step.junk) ? t('summary.sell_junk', { total: gold(worth) }) : t('summary.sell_n', { count, total: gold(worth) }))
       : id === 'deposit' ? t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count, worth: gold(worth) } : { count })
         : open[0].step.title;
-  return Object.assign({}, open[0].step, { count, title, words, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
+  /* `pieces`: every hero's, for the sale's question and its tip (../back-in-town.js spareWords) */
+  return Object.assign({}, open[0].step, { count, title, words, pieces: id === 'spare' ? open.flatMap((p) => p.step.pieces || []) : undefined, gold: worth, done: false, per: open.map((p) => ({ slot: p.slot, name: p.name, step: p.step })) });
 }
 
 /** The hero whose bag a folded Choose row opens: the viewed one when it has a pick (listed first), else the first that does; null on an
@@ -101,6 +102,18 @@ function foldStep(id, open, me) {
 export function bagHeroOf(s, me) {
   const at = s && s.id === 'choose' && Array.isArray(s.per) && s.per.length ? s.per[0].slot : me;
   return at === me ? null : at;
+}
+
+/* A CHOICE OPENS ON ITS PIECES (?ui=iron, the Tasks list; hunting review 2026-12-23 H39: nothing named it, and a 6 px dot on the weapon was the only sign):
+   the worn slot it is about, asked by the press and taken by the next Inventory drawn, on the hero whose bag it opens (another hero's opens a moment later). */
+let askedSlot = null;
+export const takeAskedSlot = () => { const s = askedSlot; askedSlot = null; return s; };
+/** Open the Choose row `s` of the hero on screen, or of the hero at `at` (bagHeroOf). */
+export function openChoice(ctx, s, at) {
+  const row = Array.isArray(s.per) && s.per.length ? s.per[0].step : s;
+  askedSlot = (row.place && row.place.slot) || null;
+  if (at !== null) { if (ctx.goTo) ctx.goTo(at, 'inventory'); return; }
+  if (ctx.wm.goTo('inventory', {}) && typeof ctx.refresh === 'function') ctx.refresh('inventory');
 }
 
 /* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one

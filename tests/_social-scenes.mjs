@@ -1,0 +1,77 @@
+// tests/_social-scenes.mjs — the stub accounts tests/social-iron.mjs plays the social windows on (?ui=iron): a party of two players' heroes, a hero
+// alone, friends, a clan and a board, each in the shape the server sends (1650-friend-marks.sql, 1651-party-people-names.sql,
+// 1652-board-and-profile-looks.sql and the reads before them).
+import { UID } from './_client-harness.mjs';
+
+export const id = (n) => 'aaaaaaaa-0000-4000-8000-' + String(n).padStart(12, '0');
+export const ROOK = id(1), WREN = id(2), ASHBY = id(3), PARTY = id(90);
+const HUNT = ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party', 'party_people', 'party_invites'];
+const BARE = { ended: null, hunting: false, away: false, seat_ms: null, stamina_low_ms: null };
+export const seat = (n, name, level, weapon, o = {}) => Object.assign({ seat: n, name, level, weapon, hp: 480, hp_max: 640, mana: 90, mana_max: 150 }, BARE, o);
+
+/** In town, alone. */
+export const alone = (e) => {
+  for (const k of HUNT) delete e[k];
+  e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 90000, gold_v: 9 });
+  e.gold = 90000;
+  e.party_invites = [];
+};
+/** The hero's own party: two of this account's seats' shape and a friend's two, led by the hero (or by the friend). */
+export const party = (o = {}) => (e) => {
+  alone(e);
+  const more = o.hunting ? { hunting: true } : {};
+  e.party = { id: PARTY, hunt: 'mill_cellar', max: 4, self_seat: 0, leader_seat: o.friendLeads ? 2 : 0, hold_seat: null, leave_together: false, invited: o.invited || [], ...(o.invites ? { invites: o.invites } : {}),
+    members: [seat(0, 'Maela', 14, 'staff', more), seat(1, 'Bram', 13, 'sword', more), seat(2, 'Rook', 15, 'bow', more), seat(3, 'Tamsyn', 12, 'wand', more)].slice(0, o.size || 4) };
+  e.party_people = [{ seat: 2, user: ROOK, slot: 0, name: 'Rook', player: 'Rook' }, { seat: 3, user: ROOK, slot: 1, name: 'Tamsyn', player: 'Rook' }].slice(0, Math.max(0, (o.size || 4) - 2));
+};
+/** The scene `env` with the hero out in its hunt (the page's own), so the window stands under the hunt's plate. */
+export const inHunt = (env) => (e) => {
+  const kept = Object.fromEntries(['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events'].map((k) => [k, e[k]])), state = e.state;
+  env(e);
+  Object.assign(e, kept);
+  e.state = Object.assign({}, state, { gold: e.state.gold, gold_v: e.state.gold_v });
+};
+/** Two invitations wait. */
+export const invited = (e) => { alone(e); e.party_invites = [{ id: id(70), hunt: 'meadowbrook_thicket', from: 'Rook', share: 2, can: [0, 1], bar: null }, { id: id(71), hunt: null, from: 'Wren', share: 0, can: [0], bar: 'party_full' }]; };
+
+export const GUIDE = { ok: true, state: 'waiting', why: null, guide: 'tracker', shares: 2, share_max: 4, fee: 6480, guides: [{ guide: 'tracker', luck_pm: 50, xp_pm: 0 }, { guide: 'drillmaster', luck_pm: 0, xp_pm: 30 }], paid: [{ name: 'Maela', n: 1 }, { name: 'Rook', n: 1 }] };
+
+const hero = (slot, name, level, role, o = {}) => ({ slot, name, level, role, outfit: null, ...o });
+/** hr_social_state with everything the server says, or `old`: as it answered before. */
+export const friends = (old) => ({ ok: true, self: UID, blocks: [{ id: id(9), name: 'Grendel', slot: 0 }],
+  incoming: [{ id: id(5), name: 'Osric', slot: 0, ...(old ? {} : { level: 11, role: 'tank' }) }], outgoing: [{ id: id(6), name: 'Petra', slot: 0 }],
+  friends: [{ id: ROOK, name: 'Rook', slot: 0, online: true, doing: { kind: 'hunting', hunt: 'mill_cellar' } }, { id: WREN, name: 'Wren', slot: 0, online: true, doing: { kind: 'town' } },
+    { id: ASHBY, name: 'Ashby', slot: 0, online: false, doing: null, seen_min: 155 }, { id: id(4), name: 'Druid', slot: 0, online: false, doing: null, seen_min: 9000 }]
+    .map((f, i) => (old ? f : Object.assign(f, { favorite: i === 1 || i === 2, note: i === 0 ? 'Good tank, plays most evenings.' : null, clan: i < 2 ? { name: 'Emberwatch', tag: 'EMBR' } : null }))) });
+/** hr_friend_heroes for the player asked: a friend's four, or the one hero a request names. */
+export const heroes = (b) => ({ ok: true, id: b.p_target, clan: null, heroes: b.p_target === id(5) ? [hero(0, 'Osric', 11, 'tank')] : [hero(0, { [ROOK]: 'Rook', [WREN]: 'Wren', [ASHBY]: 'Ashby' }[b.p_target] || 'Druid', 15, 'ranger'), hero(1, 'Tamsyn', 12, 'healer'), hero(2, 'Holt', 12, 'tank'), hero(3, 'Ysolde', 11, 'mage')] });
+
+/** hr_inspect's answer for a friend's hero. */
+export const profile = (b) => ({ ok: true, id: ROOK, slot: b && b.p_slot || 0, name: ['Rook', 'Tamsyn', 'Holt', 'Ysolde'][(b && b.p_slot) || 0], player: 'Rook', clan: { name: 'Emberwatch', tag: 'EMBR' }, title: null, level: 15, weapon: 'bow', role: 'ranger',
+  look: { outfit: null, role: 'ranger', colors: null }, stats: { max_hp: 704, max_mana: 212 }, skills: { melee: 6, ranged: 17, magic: 5, defense: 12 },
+  gear: [['helmet', 'bronze_helm'], ['body', 'leather_body'], ['pants', 'leather_pants'], ['boots', 'leather_boots'], ['gloves', 'leather_gloves'], ['weapon', 'practice_bow'], ['cape', 'woolen_cloak'], ['ammo', 'bronze_arrows'], ['necklace', 'wolfbone_torc']].map(([slot, item]) => ({ slot, item, temper: 0 })) });
+
+/* ── the clan ── */
+const CLAN = id(80), card = (n, name, tag, members, policy, leader, o = {}) => ({ id: id(n), name, tag, join_policy: policy, members, member_cap: 30, leader, mine: false, invited: false, invited_by: null, expires_ms: null, request: null, ...o });
+const mate = (n, name, role, level, online, doing) => ({ id: n ? id(n) : UID, name, slot: 0, role, level, online, doing: doing || null, joined_ms: 1 });
+const HUNTS = { kind: 'hunting', hunt: 'mill_cellar' }, TOWN = { kind: 'town' };
+/** hr_clan_roster for a member of a clan: `role` the viewer's; `absent` the leader has been away 16 days. */
+export const roster = (role, absent) => ({ ok: true, me: UID, role, price: 100000, invites: [],
+  clan: { ...card(80, 'Emberwatch', 'EMBR', 8, 'invite', role === 'leader' ? 'Maela' : 'Ysolde'), id: CLAN, mine: true },
+  members: [mate(20, 'Ysolde', role === 'leader' ? 'officer' : 'leader', 44, !absent, absent ? null : HUNTS), mate(21, 'Bramwell', 'officer', 52, false), mate(22, 'Linnet', 'officer', 47, true, HUNTS), mate(0, 'Maela', role, 14, true, TOWN),
+    mate(23, 'Orla', 'member', 39, true, TOWN), mate(24, 'Wren', 'member', 30, true, HUNTS), mate(25, 'Hesk', 'member', 41, false, { kind: 'working', trade: 'mining' }), mate(26, 'Edric', 'member', 35, false)],
+  invited: role === 'member' ? [] : [{ id: id(30), name: 'Corin', expires_ms: null }], requests: role === 'member' ? [] : [{ id: id(31), name: 'Nessa', slot: 0, level: 12, asked_ms: 1 }, { id: id(32), name: 'Edda', slot: 0, level: 21, asked_ms: 2 }],
+  leadership: absent ? { away_days: 16, can_claim: role === 'officer', wait: role === 'officer' ? null : 'member_later', officer_days: 14, member_days: 28 } : null });
+/** ...and for a hero in none: an invitation waits, one request is out. */
+export const clanless = { ok: true, me: UID, role: null, clan: null, price: 100000, members: [], invited: [], leadership: null,
+  invites: [card(80, 'Emberwatch', 'EMBR', 13, 'invite', 'Ysolde', { invited: true, invited_by: 'Ysolde' })], requests: [card(83, 'Oath of Cinder', 'OC', 9, 'invite', 'Varric', { request: 'pending' })] };
+export const clans = { ok: true, mine: null, clans: [card(81, 'The Lantern Row', 'LRW', 22, 'open', 'Linden'), card(82, 'Millbrook Guard', 'MILL', 30, 'open', 'Hesper'), card(83, 'Oath of Cinder', 'OC', 9, 'invite', 'Varric', { request: 'pending' }), card(84, 'Night Ferry', 'NF', 4, 'invite', 'Odo')] };
+
+/* ── the leaderboards ── */
+const LOOKS = [['dawnward', 'tank'], [null, 'mage'], [null, 'healer']].map(([outfit, role]) => ({ outfit, role, colors: null }));
+const NAMES = ['Varric', 'Hesper', 'Sunniva', 'Pell', 'Linden', 'Odo', 'Isolde', 'Dunstan', 'Thessaly', 'Petra', 'Anselm', 'Roderic', 'Mirelle', 'Cassian', 'Brenna'];
+const placed = (n, name, o = {}) => ({ rank: n, place: n, name, level: 60 - Math.min(n, 40), score: Math.round(9.1e6 / n), ...o });
+/** hr_leaderboard's answer for the board asked: the hero stands 148th; no one is on a trade board yet. */
+export const board = (b) => ({ ok: true, available: true, board: b.p_board, refreshed_at: new Date(Date.now() - 190000).toISOString(), ...(b.p_board.startsWith('trade:') ? { total: 0, top: [], mine: [] }
+  : { total: 2310, top: NAMES.map((n, i) => placed(i + 1, n, i < 3 ? { look: LOOKS[i] } : i === 9 ? { mine: true, slot: 1 } : {})),
+    mine: [placed(148, 'Maela', { mine: true, slot: 0, near: [placed(147, 'Merrick', { score: 62000 }), placed(149, 'Osgood', { score: 61000 })], score: 61486 }), placed(10, 'Petra', { mine: true, slot: 1, near: [placed(9, 'Thessaly'), placed(11, 'Anselm')] })] }) });

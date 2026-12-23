@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+// tools/make-depth-scenes.mjs - draws HUNTING DEPTH'S PICTURES (?ui=iron): every hunting ground's own setting, at the way in and at Depths 1, 10 and 20.
+//   node tools/make-depth-scenes.mjs          write assets/ui/iron/depth/<hunt>-<size>.png
+//   node tools/make-depth-scenes.mjs --check  exit 1 if a committed picture, or a row of src/data/depth-scenes.js, differs from the drawing
+// The drawing is the owner-approved prototype's (art/ui-concepts/2026-12-21/hunts-refined/scenes.js, 2026-12-22), run in Chromium without the
+// creature and the coin, which the game lays over it (src/shell/windows/depth-scene.js). Sizes come from src/data/depth-scenes.js. No generated art.
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { launchOptions } from '../tests/_chrome.mjs';
+import { encodeSheetPNG, decodePNG, pixelHash } from './world-art/png.mjs';
+import { SCENE_SIZES, DEPTH_LIGHT } from '../src/data/depth-scenes.js';
+
+const DRAWING = new URL('../art/ui-concepts/2026-12-21/hunts-refined/scenes.js', import.meta.url);
+const OUT = new URL('../assets/ui/iron/depth/', import.meta.url);
+const COLOURS = 256;
+
+/* what scenes.js expects around it: an element maker, the fixed noise, and the two prototype functions it replaces */
+const STAGE = 'var el=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e},'
+  + 'rng=(s)=>()=>(s=(s*16807)%2147483647)/2147483647,depthScene,depthBar=()=>null;';
+
+/** The picture in at most 256 colours, so it packs as an indexed PNG: the rarest colours take the nearest common one. */
+function held({ width, height, data }) {
+  const count = new Map(), at = (i) => (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+  for (let i = 0; i < data.length; i += 4) count.set(at(i), (count.get(at(i)) || 0) + 1);
+  const kept = [...count.keys()].sort((a, b) => count.get(b) - count.get(a) || a - b).slice(0, COLOURS), to = new Map(kept.map((c) => [c, c]));
+  const far = (a, b) => ((a >> 16) - (b >> 16)) ** 2 + (((a >> 8) & 255) - ((b >> 8) & 255)) ** 2 + ((a & 255) - (b & 255)) ** 2;
+  for (const c of count.keys()) if (!to.has(c)) to.set(c, kept.reduce((best, k) => (far(k, c) < far(best, c) ? k : best)));
+  const out = Buffer.from(data);
+  for (let i = 0; i < out.length; i += 4) { const c = to.get(at(i)); out[i] = c >> 16; out[i + 1] = (c >> 8) & 255; out[i + 2] = c & 255; }
+  return { width, height, data: out };
+}
+
+async function draw() {
+  const browser = await chromium.launch(launchOptions());
+  try {
+    const page = await browser.newPage();
+    await page.addScriptTag({ content: STAGE });
+    await page.addScriptTag({ content: readFileSync(DRAWING, 'utf8') });
+    return await page.evaluate(({ hunts, sizes }) => {
+      /* global SCENE */
+      const light = Object.fromEntries(Object.entries(SCENE.S).map(([k, g]) => [k, [g.mid, g.deep]])), pictures = {};
+      for (const hunt of hunts) for (const [size, { w, h, left }] of Object.entries(sizes)) {
+        const cv = SCENE.scene(w * 2, { ground: hunt, h, left: left * 2, bare: true });
+        pictures[hunt + '-' + size] = { width: w, height: h, data: Array.from(cv.getContext('2d').getImageData(0, 0, w, h).data) };
+      }
+      return { light, pictures };
+    }, { hunts: Object.keys(DEPTH_LIGHT), sizes: SCENE_SIZES });
+  } finally { await browser.close(); }
+}
+
+const { light, pictures } = await draw(), check = process.argv.includes('--check'), wrong = [];
+for (const [hunt, inks] of Object.entries(DEPTH_LIGHT)) {
+  const drawn = light[hunt] && light[hunt].map((c) => parseInt(c.slice(1), 16));
+  if (!drawn || drawn.join() !== inks.join()) wrong.push('src/data/depth-scenes.js DEPTH_LIGHT.' + hunt + ' is not the drawing\'s own light');
+}
+mkdirSync(OUT, { recursive: true });
+const files = new Set(Object.keys(pictures).map((k) => k + '.png'));
+for (const f of readdirSync(OUT)) if (!files.has(f)) { if (check) wrong.push(f + ' has no row'); else rmSync(new URL(f, OUT)); }
+let bytes = 0;
+for (const [name, raw] of Object.entries(pictures)) {
+  const img = held(raw), file = new URL(name + '.png', OUT);
+  if (check) {
+    let same = false;
+    try { same = pixelHash(decodePNG(readFileSync(file))) === pixelHash(img); } catch { /* missing or unreadable: not the same */ }
+    if (!same) wrong.push(name + '.png differs from the drawing');
+  } else { const png = encodeSheetPNG(img); bytes += png.length; writeFileSync(file, png); }
+}
+if (wrong.length) { console.error('make-depth-scenes: ' + wrong.length + ' wrong\n  ' + wrong.join('\n  ')); process.exit(1); }
+console.log('make-depth-scenes: ' + files.size + ' pictures ' + (check ? 'match the drawing' : 'written, ' + Math.round(bytes / 1024) + ' KB'));

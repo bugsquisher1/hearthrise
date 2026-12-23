@@ -19,9 +19,11 @@
 import { t } from '../render/player-text.js';
 import { whole, gold } from '../render/format.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
+import { trainingOf as trainingHuntOf } from '../data/training.js';
 import { jobRecipes } from '../core/trades.js';
 import { skillName } from './widgets/bits.js';
 
@@ -74,7 +76,7 @@ export function afterChoices(cs) {
   const options = [];
   const notes = {};
   for (const row of Object.values(AFTER_INDEX)) {
-    if (row.runs === 'nothing') { options.push({ value: row.id, label: t('away.opt_wait') }); notes[row.id] = t('away.note_wait'); }
+    if (row.runs === 'nothing') { options.push({ value: row.id, label: t('away.opt_wait') }); notes[row.id] = ''; }   // the select says it (no echo under it)
     else if (row.runs === 'job') {
       if (work) { options.push({ value: row.id, label: t('away.opt_work', { job: work }) }); notes[row.id] = t('away.note_work'); continue; }
       if (!doing) continue;
@@ -111,11 +113,27 @@ function planWords(choice, skill, job) {
   return t('away.then_wait');
 }
 
-/** The running session's own plan, or '' when none runs or the server has not said. Pure. */
-export function thenWords(cs) {
+/* The town job that starts after the running session. A training session spends no stamina, and only spent stamina starts the last one (1575). */
+function jobAfter(cs, a) {
+  const h = huntOf(cs);
+  return a.job && a.job.kind === 'trade_job' && h && trainingHuntOf(h.huntId) ? null : a.job;
+}
+
+/** The running session's plan as a row's value ("Wait in town", "Train Melee at the yard"): the Hunts window's own option words, so one
+    choice reads the same in both places. '' when none runs or the server has not said. Pure. */
+export function thenValue(cs) {
   const a = huntAfterOf(cs);
   if (!a || !a.now) return '';
-  return planWords(a.now.choice, a.now.skill, a.job);
+  const row = AFTER_INDEX[a.now.choice], doing = doingOf(jobAfter(cs, a));
+  if (row && row.runs === 'training' && a.now.skill) return t('away.opt_train', { skill: skillName(a.now.skill) });
+  if (row && row.runs === 'job' && doing) return t('away.opt_job', { doing });
+  return t('away.opt_wait');
+}
+
+/** The running session's own plan, or '' when none runs or the server has not said (played on v0.3.40: the yard said "When stamina runs out ..."). Pure. */
+export function thenWords(cs) {
+  const a = huntAfterOf(cs);
+  return a && a.now ? planWords(a.now.choice, a.now.skill, jobAfter(cs, a)) : '';
 }
 
 /* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */

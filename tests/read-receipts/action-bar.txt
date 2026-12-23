@@ -1,0 +1,15 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-NKXMhKw 05lfACDm 0A9FBIRa 0YriFhqe 0eVN7ytr 0pkjyvPf 1wOt-CQL 2Q2HC3Ii 2YQLeEfq 2ZutHLLx 3nu843ss 3ph_7LR5 4qlqLLCJ 52gAahlJ 5_QW4cEW 5cbaElA9
+5jvb_edN 5oQHX7G9 5to5Q0wV 6Thyjc4R 6WbyejwX 6c_Xs0cC 6d3hbz1g 75XoYPsH 7fYFRCpL 7mDNgJSm 7yUtokgR 86C7EIRt 8NTfnuhN 8Pk-x_XW 8rwH4821 8rxC5hl4
+9Lm-XWBc 9_3yY7l0 9po3a8hi AlJ4kZc6 AwbN545y BAII9GKQ BFrtcBEO BlqjkktA BspwHLkv CNOMbzu2 Cc71n2az D7zcvCZW D9MdFzF2 DB7kMT_x DBerP4dq DzrwfOsj
+EK_YIv2- EopmUKq0 FLi0hbHT Gb8Iv3HO GdLOod0Y I1WYVabx IGWOscdf IGgwx6ea Ierwb8Ws J-vX8EqS J4ou_JKz JEh3CPbE JYArWIze J_kD1hmT JicXi9Si JqE4rl4I
+K3Pic4ka KIKUzhiE KMc7nPrA M9to6nzi MJV1f83H MdDOT9lP NXDN5abv NcwdAeSW NeRjZdFV O3J6fSur OPJDjHjp OmZnVIVP PX8PaPxl PXIOGQo6 Pf3WSW1b PgNu6Qfy
+Pnk8uVVo PppRoLFP Q19SbmQ_ QdnduGWA Qy8g911Z RIk_r7Vz RQZ7C8i8 RSclNPTH RVXgLKaA RiUSH1aa Ru2ng3bg Sb9gT7GT SjYBhAQL TExNUoLp TU0oBUY5 TpZhjCIf
+U46vBURy U9Lrb5d1 UPKHgQRd UW93mQBe Ua5YzmNy Un5BjuVN V9BRdpxW WCdmLpRw WCiwQlgY WDrWjeKE Wt2eaD8t XCYz-H7t XG8Jf_NW XYXTvKKM X_6U2X9x Xjsi1tO5
+Y-1_h-dx Y0XpuCLa YBRbL0fU YG63SQ_A YPH-FTnh YZWdBab8 YeWSyZ9A ZYAc_SKN Zi6lZoAc ZyHWCSzP _8jyqdQv aPjghYkD ajTHDSz8 arVIxTwN argMr1B7 b56Kw_HT
+biYeqxKG c5n8QPhl c7n4K8zs cH8CWRmA cv1VlX-F d_TvLOhu dwb2dJKc dyEyGi42 eVdL3jZH epY0a4nb f70dl-KD fSJCATQ6 fYVGkuqz ftG4_JVG fujjopNc g7O91x56
+gBwrf-oE gprRQMXm hDnpHaoi hK9XjKzX hQRSEPUj hbvcFg8G hgtnKmcd hj5bmjwL hjOdJRPc iS9pIRiY iVW5WDqW iZ7twlVS i_J5D0U6 io70eTG7 jDjOrYxG jN8WQA4a
+jQ4usTg- jay4nvx3 kEUsVKPs kKb-ndR- knrTtYiG kyYelqyu l3q9Cw8E lTZ6tQFY l__7GCg2 ll-5byAm lmqknJoI n0LG-e6B nMgrvgsN nROI41ma nVOraB7I ncMTxUCC
+nwkvhNXW nx54LFnY o1ZI7SNx o8DU1V-I oTO8IO-q oh8bqU9Y ooQrnNGi ovGPQ8pN phfieHG2 qu_lQmk4 qyaAKpld r1P5R_Hn ri2h_nCy rzEKklPH s8grCbEN sCB44ATh
+sGZKZlOv stu6Wy5d t4xjtfeG tR5P1zlG tYLYT2vE tagwQr52 tsUi9Sgq uBrVFGRM uf4RCgew vXt6cq1c vZgZmnvx w4aCqmZX wAu6eTVD wLsNmgHL wRcmJLN0 y0tQYvIR
+y0ylt0Bk yLrJRGe- yYCspvEe z5gITBYk zeUfGLMo zkOaU27h

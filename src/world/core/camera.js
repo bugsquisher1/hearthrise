@@ -35,8 +35,9 @@
 // a moment is in neither, so it never moves the World (Tyler 10-19).
 //
 // A SHOWPIECE. A walked map may name a landmark the camera frames when the hero
-// stands near it (map row `shows`, map-compile.js): it looks up to the
-// landmark's top and across its width as far as the hero allows (showAt).
+// ARRIVES near it (map row `shows`, map-compile.js): it looks up to the landmark's
+// top and across its width as far as the hero allows (showAt). From the hero's
+// first step the camera is the hero's own, so the way ahead is always in view.
 //
 // THE BLIT. A frame is composed at art resolution on an offscreen canvas whose
 // origin is a whole art pixel, with one tile of overscan on every side, then
@@ -79,17 +80,20 @@ export function fpsFor(isMobile) {
   return isMobile ? 30 : 60;
 }
 
-/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent; its `keep` (keep-only strips) cleaned the same, when given. */
+/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent; its `keep` (keep-only strips) and its `medal`
+    (partyLift's: `left` and `right` where it starts and ends, `bottom` its height) cleaned the same, when given. */
 export function cleanInset(inset) {
   const v = (k) => Math.max(0, Number(inset && inset[k]) || 0);
+  /** @type {{left: number, right: number, top: number, bottom: number, keep?: any, medal?: any}} */
   const out = { left: v('left'), right: v('right'), top: v('top'), bottom: v('bottom') };
-  return inset && inset.keep ? Object.assign(out, { keep: cleanInset(inset.keep) }) : out;
+  for (const k of ['keep', 'medal']) if (inset && inset[k]) out[k] = cleanInset(inset[k]);
+  return out;
 }
 
-/** Two clean insets cover the same strips, keep-only ones included. */
+/** Two clean insets cover the same strips, keep-only ones and the medallion included. */
 export function sameInset(a, b) {
   const one = (p, q) => p.left === q.left && p.right === q.right && p.top === q.top && p.bottom === q.bottom;
-  return one(a, b) && !a.keep === !b.keep && (!a.keep || one(a.keep, b.keep));
+  return one(a, b) && ['keep', 'medal'].every((k) => !a[k] === !b[k] && (!a[k] || one(a[k], b[k])));
 }
 
 /* A window opening or closing changes the inset at once; the CAMERA eases to its new place over
@@ -114,12 +118,13 @@ export function easedCam(from, to, ms) {
  * A SHOWPIECE ON ONE AXIS (follow's `o.show`): where the uncovered part would start to show the span
  * [s.lo, s.hi] whole with the least move from `c` (a span longer than the part: its middle), never
  * moving the hero `k` more than s.reach x u off the part's middle nor past `hold`; then s.w of the way
- * there. The weight scales the move the hero allows, not the wish, so easing off never outruns the walk.
+ * there. `s.cuts`: the starts that cut the art cleanly, best first; the first the hero allows is taken.
  */
 function shown(c, u, k, s, hold) {
   if (!s || !(s.w > 0)) return c;
-  let aim = s.hi - s.lo <= u ? Math.min(s.lo, Math.max(s.hi - u, c)) : (s.lo + s.hi - u) / 2;
-  if (k != null) aim = hold(Math.min(k - u / 2 + s.reach * u, Math.max(k - u / 2 - s.reach * u, aim)));
+  const allow = (a) => (k == null ? a : hold(Math.min(k - u / 2 + s.reach * u, Math.max(k - u / 2 - s.reach * u, a))));
+  const aim = s.cuts ? s.cuts.map(allow).find((a, i) => a === s.cuts[i]) ?? allow(s.cuts[0])
+    : allow(s.hi - s.lo <= u ? Math.min(s.lo, Math.max(s.hi - u, c)) : (s.lo + s.hi - u) / 2);
   return c + s.w * (aim - c);
 }
 
@@ -252,18 +257,74 @@ function fightFit(foes, T, hero) {
   return { x: back ? at(sx / foes.length, 'x') : null, y: at(sy / foes.length, 'y') };
 }
 
+/* THE PARTY ABOVE THE BARS (hunting review H72, 2026-12-23: at 1366x768 the healer stood behind the new action bar's medallion for whole
+   fights, one letter of its name showing). The camera holds the viewed hero and leans to the fight; a party member behind the hero still lands under the bar, or under
+   the medallion and the name that rise out of its middle (`inset.medal`, shell/hud-room.js). The view goes down just far enough to lift the
+   lowest of them clear, and never so far that the viewed hero's name or the middle of its monsters goes under the hunt bar. The medallion's
+   cover falls to the bar's over a tile to each side, so a step past its edge glides. */
+const LIFT_SIDE_TILES = 1;
+
+/** How far down (art px) a hunt camera at `cam` goes to lift the party: `party` { mates, foes } ([{x, y}] tiles), `hero` the viewed one. Pure. */
+export function partyLift(cam, vh, inset, T, hero, party) {
+  if (!inset.medal || !hero || !party.mates || !party.mates.length) return 0;
+  const { left, right, bottom } = inset.medal, rise = Math.max(0, bottom - inset.bottom);
+  const need = party.mates.map((p) => {
+    const x = (p.x + 0.5) * T - cam.x, beside = Math.max(0, left - x, x - right) / T;
+    return (p.y + 1) * T - cam.y - (vh - inset.bottom - rise * Math.max(0, 1 - Math.max(0, beside - 0.5) / LIFT_SIDE_TILES));
+  });
+  const room = (y) => (y + 0.5 - FIT_HERO.y[0]) * T - cam.y - inset.top, foes = party.foes || [];
+  const most = foes.length ? Math.min(room(hero.y), room(foes.reduce((n, p) => n + p.y, 0) / foes.length)) : room(hero.y);
+  return Math.max(0, Math.min(most, Math.max(...need)));
+}
+
+/* ...AND BESIDE THE MEDALLION where the lift ran out (H72 again: at 1366x768 the target's frame holds the top of the view, so the healer's
+   name and head stood clear and its body did not). The view steps aside just far enough for the member to stand SIDE_CLEAR_TILES past the
+   medallion's nearer edge, where only the lower bar covers it, once that uncovers SIDE_FROM_TILES of its figure (SIDE_FIGURE_TILES tall); never so
+   far that the viewed hero or a monster in view leaves the uncovered part. The side it took is kept (`was`) until the other uncovers
+   SIDE_KEEP_TILES more, so a hero stepping back and forth never swings the view across. */
+const SIDE_CLEAR_TILES = 0.6, SIDE_FIGURE_TILES = 1.5, SIDE_FROM_TILES = 0.5, SIDE_KEEP_TILES = 1;
+
+/** How far across (art px, the camera's own way) a lifted hunt camera at `cam` steps for the party, and the side it took (-1, 0, 1). Pure. */
+export function partySide(cam, vw, vh, inset, T, hero, party, was = 0) {
+  const none = { dx: 0, side: 0 };
+  if (!inset.medal || !hero || !party.mates || !party.mates.length) return none;
+  const { left, right, bottom } = inset.medal, rise = Math.max(0, bottom - inset.bottom), tall = SIDE_FIGURE_TILES * T;
+  const mates = party.mates.map((p) => {
+    const under = (p.y + 1) * T - cam.y - (vh - inset.bottom - rise);   // of its figure, below the medallion's top
+    return { x: (p.x + 0.5) * T - cam.x, gain: Math.max(0, Math.min(tall, under)) - Math.max(0, Math.min(tall, under - rise)) };
+  }).filter((m) => m.gain > (was ? 0 : SIDE_FROM_TILES * T));
+  const clear = SIDE_CLEAR_TILES * T, hid = (dx) => mates.reduce((n, m) => n + (m.x - dx > left - clear && m.x - dx < right + clear ? m.gain : 0), 0);
+  const at = (p) => (p.x + 0.5) * T - cam.x, l = inset.left, r = vw - inset.right, foes = (party.foes || []).map(at).filter((x) => x > l && x < r);
+  /* side -1: the members go to the medallion's left, so the camera goes right */
+  const way = (side) => {
+    const room = Math.max(0, Math.min(...[[at(hero), HUNT_KEEP_TILES], ...foes.map((x) => [x, 0.5])].map(([x, keep]) => (side < 0 ? x - l : r - x) - keep * T)));
+    const step = Math.max(0, ...mates.map((m) => (side < 0 ? m.x - (left - clear) : right + clear - m.x) * (m.x > left - clear && m.x < right + clear ? 1 : 0)));
+    const dx = -side * Math.min(room, step);
+    return { dx, side: dx ? side : 0, cost: hid(dx - side * 0.01) / T + Math.abs(dx) / T - (side === was ? SIDE_KEEP_TILES : 0) };
+  };
+  const [a, b] = [way(-1), way(1)], best = a.cost <= b.cost ? a : b;
+  return best.dx ? { dx: best.dx, side: best.side } : none;
+}
+
 /* THE HUNT'S AUTO ZOOM (no pick): whole steps only (ART_DIRECTION: integer scales, never smooth). x3 is the close-up,
    taken only when the World the panels leave shows at least AUTO_CLOSE_TILES there (a 1920x1080 hunt, not a 1280x720 one) AND the fight with AUTO_PAD_TILES
    round it fits; otherwise the screen class's x2. A phone never closes in (its World is ~6 tiles tall at x3). */
 export const AUTO_CLOSE = 3;
 export const AUTO_CLOSE_TILES = [13, 7];
 export const AUTO_PAD_TILES = 3;
+/* THE WIDE STEP (hunting review 2026-12-23 H169: at 1366x641, a 1366x768 laptop with its browser's bars, a healer watched an empty floor, the
+   whole fight behind the hunt bar or on the medallion). The new action bar's medallion rises into a short World's middle, so a PARTY watched
+   there is drawn one step out: seen from the healer in The Sewer 100% of the monsters stood in view so and 41% at x2, the party 100% and 13%; it
+   takes 768 px of page before x2 shows most of both. A hero alone fights at its own feet and keeps the closer look, and a viewer's own pick wins. */
+export const AUTO_WIDE_TILES = 7.5;
 
 /**
- * The CSS px per base art px a hunt draws at with no pick: AUTO_CLOSE or `base`, for an uncovered World `ow` x `oh`
- * CSS px, the hero and its fight (tiles). Pure; the backend holds a change a moment and fades across it.
+ * The CSS px per base art px a hunt draws at with no pick: AUTO_CLOSE, `base` or the wide step under it, for an uncovered World `ow` x `oh`
+ * CSS px, the hero and its fight (tiles). `over`: the CSS px of World above the medallion when a party may be drawn one step out
+ * (AUTO_WIDE_TILES), else null. Pure; the backend holds a change a moment and fades across it.
  */
-export function autoHuntZoom(ow, oh, hero, fight, base) {
+export function autoHuntZoom(ow, oh, hero, fight, base, over = null) {
+  if (over !== null && base > 1 && over < AUTO_WIDE_TILES * 32 * base) return base - 1;
   const tile = 32 * AUTO_CLOSE;   // CSS px per base tile at the close-up
   const cw = ow / tile, ch = oh / tile;
   if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;
@@ -309,15 +370,15 @@ const smooth = (q) => q * q * (3 - 2 * q);
  */
 export function showAt(map, at, uh) {
   if (!at || !map.shows || !map.shows.length) return null;
-  let best = null, bw = 0;
+  let best = null, bw = 0, cuts = [];
   for (const s of map.shows) {
     const n = s.near, d = Math.max(n.x - at.x, at.x - (n.x + n.w - 1), n.y - at.y, at.y - (n.y + n.h - 1), 0);
     const w = d <= 0 ? 1 : d < s.fade ? 1 - smooth(d / s.fade) : 0;
-    if (w > bw) { best = s.box; bw = w; }
+    if (w > bw) { best = s.box; bw = w; cuts = s.cuts || []; }
   }
   if (!best || !(uh >= SHOW_MIN_SHARE * best.h)) return null;
   const top = best.y - SHOW_AIR;
-  return { x: { lo: best.x, hi: best.x + best.w, w: bw, reach: SHOW_REACH_X }, y: { lo: top, hi: top, w: bw, reach: 0.5 } };
+  return { x: { lo: best.x, hi: best.x + best.w, w: bw, reach: SHOW_REACH_X }, y: { lo: top, hi: top, w: bw, reach: 0.5, cuts: [top].concat(cuts.map((c) => best.y + c)) } };
 }
 
 /**
@@ -349,8 +410,9 @@ export function alignOf(z) {
  * walk scene leans it toward; the room's middle when null) inside the part the
  * docked HUD leaves uncovered (`o.inset`, art px), keeps `o.keep` (the hero,
  * tiles) a tile inside that part, and is bounded by the map's room `frame` when
- * it has one, else by the whole map. On a walked map a showpiece the hero stands
- * near leans it (showAt). `open` is the uncovered part in world art px.
+ * it has one, else by the whole map. On a walked map a hero just arrived (`o.arrival`,
+ * walk-scene.js: { x, y } the tile it arrived on, `w` 1 until its first step, then
+ * easing to 0) near a showpiece sees it framed (showAt). `open` is the uncovered part in world art px.
  *
  * A HUNT ROOM (map kind 'hunt') IS FRAMED ON THE VIEWED HERO (Tyler 2026-10-22,
  * "this is ridiculous": the hero stood at the analyzer's edge with most of the
@@ -359,7 +421,8 @@ export function alignOf(z) {
  * analyzer). There is still no black band (the UI audit's N10): past the map the
  * backend draws the ground's own edge, darkened by distance (canvas-backend.js
  * edgeFill). Its fight's monsters (`o.foes`, [{x, y}] tiles) stay in view (fightFit).
- * @param {{inset?: any, keep?: any, foes?: any, from?: any, sinceMs?: number}} [o]
+ * `o.side`: the side of the medallion the last frame's view stepped to (its own `side`), kept until the other is clearly better (partySide).
+ * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, arrival?: {x: number, y: number, w: number}|null, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -368,11 +431,22 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   const target = mid(look) || { x: bounds.x + bounds.w / 2, y: bounds.y + bounds.h / 2 };
   const inset = cleanInset(o.inset);
   const hunt = map.kind === 'hunt';
-  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T, o.keep) } : { show: showAt(map, o.keep, vh - inset.top - inset.bottom) };
+  const rule = hunt ? { art: { x: 0, y: 0, w: map.w * T, h: map.h * T }, fit: fightFit(o.foes, T, o.keep) } : {};
   const margin = hunt ? HUNT_KEEP_TILES * T : T;
   /* o.from / o.sinceMs: where the camera stood when the inset last changed, and how long ago (easedCam). */
-  const cam = easedCam(o.from, follow(target, { w: vw, h: vh }, bounds, inset, mid(o.keep), margin, rule), o.sinceMs);
-  return viewAt(cam, vw, vh, z, T, inset);
+  const size = { w: vw, h: vh };
+  let own = follow(target, size, bounds, inset, mid(o.keep), margin, rule);
+  /* the arrival's frame stands still where the hero arrived, and hands over to the hero's own as it walks off */
+  const a = hunt ? null : o.arrival, show = a && a.w > 0 ? showAt(map, a, vh - inset.top - inset.bottom) : null;
+  if (show) {
+    const p = follow(mid(a), size, bounds, inset, mid(a), margin, { show });
+    own = { x: own.x + (p.x - own.x) * a.w, y: own.y + (p.y - own.y) * a.w };
+  }
+  if (hunt && o.party) own = { x: own.x, y: own.y + partyLift(own, vh, inset, T, o.keep, o.party) };
+  const aside = hunt && o.party ? partySide(own, vw, vh, inset, T, o.keep, o.party, o.side) : { dx: 0, side: 0 };
+  own = { x: own.x + aside.dx, y: own.y };
+  const cam = easedCam(o.from, own, o.sinceMs);
+  return Object.assign(viewAt(cam, vw, vh, z, T, inset), { side: aside.side });
 }
 
 /** frameView's frame for a camera already chosen (`cam`, art px): the backend's eased follow re-plans its blit here. */

@@ -48,7 +48,7 @@
 //         docked window starts under the hunt bar and ends above the action bar; a phone's sheet is full height and the bar steps beside
 //         it, its fight panel back as the sheet closes), and the window opened ends above the action bar wherever its column crosses it
 //   AW-94 ONE WINDOW HEADER (UX flow audit 2026-11-11): at 1440 every keyed row of src/data/shell-windows.js opens wearing the same band
-//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
+//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens the Bestiary as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
 //         and Character; Hunts lies over Party and Gathering without closing them; two more gold plates planted in the Shop leave one gold
 //
@@ -99,6 +99,27 @@ const FREED_ROOM = async (id) => {
   r.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
   F.trimEnds(frame);
   return { was, card: small, after: r.offsetHeight };
+};
+/* AW-93: the room a region gave up to end on a whole row comes back once it is scrolled, where no row moves for it (played at 844x390, 2026-12-23: the
+   Hunt summary was read over 80 px of nothing). Each trimmed region of the window (id): scrolled to its end at once it stays as it was fitted,
+   and scrolled 40 px from its rest it stands as tall as its box, its first row where the scroll put it: [{ fitted, end, slid, open, box, frame }]. */
+const SCROLLED_ROOM = async (id) => {
+  const frame = document.querySelector('.hs-win[data-hs-win="' + id + '"]'), out = [];
+  const tick = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  for (const r of Array.from(frame.querySelectorAll('[data-hs-trim]')).filter((e) => e.style.maxHeight && !e.scrollTop)) {
+    const fitted = r.clientHeight, max = r.style.maxHeight, tall = frame.offsetHeight, end = r.scrollHeight - fitted;
+    r.style.maxHeight = '';
+    const box = r.clientHeight, room = r.scrollHeight - fitted - 40 > box - fitted + 2 && frame.offsetHeight === tall;
+    r.style.maxHeight = max;
+    if (box - fitted < 8) continue;
+    r.scrollTop = end; await tick();
+    const atEnd = { h: r.clientHeight, top: Math.round(r.scrollTop) };
+    r.scrollTop = 0; await tick();
+    if (!r.style.maxHeight) { out.push({ fitted, end: false }); continue; }
+    r.scrollTop = 40; await tick();
+    out.push({ fitted, box, room, end: atEnd.h === fitted && atEnd.top === end, slid: Math.round(r.scrollTop) !== 40, open: r.clientHeight, frame: frame.offsetHeight === tall });
+  }
+  return out;
 };
 /* AW-93: what a window loses at rest, measured in the page (window id): the frame past the World, a shown word or press past a box that
    hides its overflow or past the frame, and a row (a list's line, a slot, a creature card) cut by its scroll region's foot line
@@ -188,7 +209,7 @@ async function checks(overrides, shots, opts) {
           fails.push('AW-16 with the Inventory docked the camera shows past the map: map ' + JSON.stringify([tl.x - half, tl.y - half, br.x + half, br.y + half].map(Math.round)) + ' vs canvas ' + JSON.stringify([box.left, box.top, box.right, box.bottom].map(Math.round)));
         /* The capacity bar and the gold under the two columns. */
         const foot = await page.evaluate(() => ({ cap: document.querySelector('.hw-captext').textContent, gold: document.querySelector('.hw-gold').textContent }));
-        if (!/ of 40 spaces$/.test(foot.cap) || foot.gold !== 'Gold: 5,200 gp') fails.push('AW-14 the Inventory foot reads ' + JSON.stringify(foot));
+        if (!/^\d+ \/ 40 Slots$/.test(foot.cap) || foot.gold !== 'Gold: 5,200 gp') fails.push('AW-14 the Inventory foot reads ' + JSON.stringify(foot));
         if (shots) await shot(page, 'alpha-1440x900-inventory-town');
         /* AW-14 going hunting is two presses from town: the mill hatch opens Hunts on the Mill Cellar, Enter goes. */
         await page.keyboard.press('Escape');
@@ -405,7 +426,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           const seen = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); const b = w.querySelector('[data-hs-act="again"]'); return { off: b.disabled, why: w.querySelector('.hh-intent-msg').textContent, reason: w.querySelector('.hsum-reason').textContent }; });
           if (!seen.off || seen.why !== 'Your party leader picks the hunt.') fails.push('AW-61 a member\'s Hunt again reads ' + JSON.stringify(seen));
-          if (!/Your party came home\. Bramwell ran out of stamina\./.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
+          if (!/Your party returned to town\. Bramwell ran out of stamina\./.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
           /* the leader's own press is the party's Start, never a lone Enter */
           s.env.party = Object.assign({}, s.env.party, { self_seat: 0, leader_seat: 0 });
           await pushEnvelope(page, s);
@@ -465,10 +486,10 @@ async function checks(overrides, shots, opts) {
             await page.click('[data-hs-win="hunt-party"] [data-hs-act="disband"]').catch(() => fails.push('AW-63 could not press ' + "'[data-hs-win=\"hunt-party\"] [data-hs-act=\"disband\"]'"));
             await page.waitForTimeout(150);
             const armed = await page.evaluate(() => document.querySelector('[data-hs-win="hunt-party"] [data-hs-act="disband"]').textContent);
-            if (armed !== 'Sure?' || s.calls.slice(dk).some((c) => /disband/.test(c.name))) fails.push('AW-63 Disband\'s first press: ' + armed);
+            if (armed !== 'Confirm' || s.calls.slice(dk).some((c) => /disband/.test(c.name))) fails.push('AW-63 Disband\'s first press: ' + armed);
             await page.keyboard.press('y');
           }
-          /* AW-63 a lone hero far under a ground's floor (Tyler 2026-11-04 UTC: never blocked): Enter is live under the words, the first press arms "Enter anyway" and sends nothing */
+          /* AW-63 a lone hero far under a ground's floor (Tyler 2026-11-04 UTC: never blocked): Enter is live under the words, the first press arms "Enter Anyway" and sends nothing */
           delete s.env.party;
           s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
           await pushEnvelope(page, s);
@@ -483,7 +504,7 @@ async function checks(overrides, shots, opts) {
             await page.click('[data-hs-win="hunts"] .hw-hunt-enter');
             await page.waitForTimeout(200);
             const armed = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return { label: w.querySelector('.hw-hunt-enter').textContent, said: w.querySelector('.hh-intent-msg').textContent }; });
-            if (armed.label !== 'Enter anyway' || armed.said !== 'Press again to go.' || s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63 the first press of Enter under the floor reads ' + JSON.stringify(armed));
+            if (armed.label !== 'Enter Anyway' || armed.said !== 'Press again to go.' || s.calls.filter((c) => c.name === 'hr_hunt_enter').length !== sentBefore) fails.push('AW-63 the first press of Enter under the floor reads ' + JSON.stringify(armed));
             /* AW-63c A WARNING NOT ON SCREEN WAS NEVER GIVEN (QA pass 9 F1): another ground and back, then a close and a reopen, each takes the note away, so
                the next press asks again and still sends nothing */
             const pressAgain = async (how) => {
@@ -551,7 +572,7 @@ async function checks(overrides, shots, opts) {
     { // AW-93 a window opens whole: the short Worlds Tyler plays on (1014x652), a 1024x768 laptop and a phone held sideways
       const lv36 = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, level_xp: LEVEL_36_XP }); };
-      let trimmedSeen = 0, freed = 0;
+      let trimmedSeen = 0, freed = 0, roomy = 0;
       for (const viewport of [{ width: 1014, height: 652 }, { width: 1024, height: 768 }, { width: 922, height: 423 }]) {
         const { ctx, page, up } = await open({ viewport, mutateEnv: lv36 });
         const at = viewport.width + 'x' + viewport.height;
@@ -566,6 +587,10 @@ async function checks(overrides, shots, opts) {
           if (still.writes < 0) fails.push('AW-93 CONTROL: the page\'s window-fit module or ' + id + ' was not found at ' + at);
           else if (still.writes) fails.push('AW-93 at ' + at + ' ' + id + ' re-trims on a pass that moved nothing: ' + still.writes + ' DOM changes');
           if (still.trims) trimmedSeen++;
+          if (viewport.height < 540) for (const q of await page.evaluate(SCROLLED_ROOM, id)) {
+            if (q.room) roomy++;
+            if (!q.end || q.slid || !q.frame || (q.room && q.open !== q.box)) fails.push('AW-93 at ' + at + ' ' + id + ' scrolled keeps a blank foot, or its rows slide: ' + JSON.stringify(q));
+          }
           if (viewport.height === 652) {
             const room = await page.evaluate(FREED_ROOM, id);
             if (room && room.card <= room.was - 48) freed++;
@@ -585,6 +610,7 @@ async function checks(overrides, shots, opts) {
         }
         await ctx.close();
       }
+      if (!roomy) fails.push('AW-93 CONTROL: no sheet opened with room given up and more to scroll, so the room that comes back proved nothing');
       if (!freed) fails.push('AW-93 CONTROL: no list lost room to the card, so the freed room proved nothing');
       if (!trimmedSeen) fails.push('AW-93 CONTROL: no window opened with a trimmed region, so the still pass proved nothing');
       /* THE SHOP GIVES UP ONE ROW AT MOST, ON EVERY OPENING (2026-12-18: 621 px of it at first, 397 on every later open, each of its lists cut as one
@@ -700,7 +726,7 @@ async function checks(overrides, shots, opts) {
           await page.waitForTimeout(300);
           const pg = await page.evaluate(() => ({ page: !!document.querySelector('.hs-win[data-hs-win="hunts"] > .is-page[data-hs-win="monster"]'), second: !!document.querySelector('.hs-win[data-hs-win="monster"]'),
             own: !!document.querySelector('.hs-win[data-hs-win="hunts"] > .hs-win-body:not(.is-page)')?.getClientRects().length, name: document.querySelector('.hs-win[data-hs-win="hunts"] .hs-win-name')?.textContent ?? null }));
-          if (!pg.page || pg.second || pg.own || pg.name !== 'Monster facts' || !(await shown('[data-hs-win="hunts"] .hs-win-head .hs-back'))) fails.push('AW-94 Monster facts from Hunts is not a page with Back: ' + JSON.stringify(pg));
+          if (!pg.page || pg.second || pg.own || pg.name !== 'Bestiary' || !(await shown('[data-hs-win="hunts"] .hs-win-head .hs-back'))) fails.push('AW-94 Monster facts from Hunts is not a page with Back: ' + JSON.stringify(pg));
           if (shots) await shot(page, 'header-1440-monster-page');
           /* a link out of the page opens its window, whose Back names Hunts and goes there */
           const out = await page.evaluate(() => { const l = Array.from(document.querySelectorAll('[data-hs-win="monster"] [data-hs-goto]')).find((a) => !/^(hunts|monster)\|/.test(a.getAttribute('data-hs-goto')) && a.getClientRects().length);
@@ -809,24 +835,26 @@ async function checks(overrides, shots, opts) {
 const MUTANTS = [
   ['AW-93 Hunts covers the bar on a 768 px screen', 'src/shell/window-manager.js', 'export const DOCK_ROOM_PX = 490;', 'export const DOCK_ROOM_PX = 525;'],
   ['AW-93 a docked window stops above the bar on a short World again', 'src/shell/window-manager.js', 'return Number.isFinite(cap) && (rise || cap < DOCK_ROOM_PX) && need > cap;', 'return false && need > cap;'],
-  ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && !hunt && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
+  ['AW-95 a window rises over the action bar in a hunt again', 'src/shell/window-fit.js', 'if (cap !== null && (!hunt || hunt.calm) && overBar(cap, Infinity, rise)) {', 'if (cap !== null && overBar(cap, Infinity, rise)) {'],
   ['AW-100 the doll\'s wells never fit a short column', 'src/shell/windows/inventory/doll.js', "    doll.style.setProperty(FIT, dollWell(room, parseFloat(cs.rowGap) || 0, parseFloat(cs.paddingTop) || 0) + 'px');\n", ''],
-  ['AW-95 a docked window lies over the hunt bar again', 'src/shell/window-fit.js', '    if (hunt) clearTops(w, hunt.tops, gap);', '    if (false) clearTops(w, hunt.tops, gap);'],
+  ['AW-95 a docked window lies over the hunt bar again', 'src/shell/window-fit.js', '    if (hunt) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);', '    if (false) clearTops(w, hunt.tops, gap, hunt.soft, bars, layer.clientHeight);'],
   /* a phone's sheet is full height in a hunt too (set v0.3.9, critic audit 2026-12-11): the bar steps beside it only by hunt.css, so the
      regression is that rule kept to town, the bar's Setup, stance and Target left under the sheet */
   ['AW-95 the phone sheet lies over the action bar in a hunt again', 'src/styles/hunt.css',
     '  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n',
     '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hb-bar { max-width: calc(100vw - min(400px, 48vw) - 40px); }\n  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n'],
   ['AW-93 a pressed list keeps the height a closed card left it', 'src/shell/window-fit.js', 'e.offsetHeight - h >= FREED_PX', 'false'],
+  ['AW-93 a scrolled sheet is read over the blank its first row left', 'src/shell/window-fit.js', '    if (!fit || ', '    if (true || '],
+  ['AW-93 a list scrolled to its end slides as its room comes back', 'src/shell/window-fit.js', ' || s.scrollHeight - s.clientHeight - s.scrollTop < fit.cut) return;', ') return;'],
   ['AW-93 a scroll region ends on a cut row again', 'src/shell/window-fit.js', "  if (!frame || frame.classList.contains('is-sized')) return;", '  return;'],
   ['AW-93 a whole list of the Shop is cut as one row', 'src/shell/window-fit.js', '/^(SECTION|ARTICLE|UL|OL|DL)$/', '/^(SECTION|ARTICLE)$/'],
   ['AW-93 a still pass re-makes the same trims again', 'src/shell/window-fit.js', '  if (lastPass.get(frame) === passInputs(frame, view)) return;', '  if (false) return;'],
-  ['AW-94 a window shows two gold plates at once', 'src/shell/shell.js', "    for (const w of layer.querySelectorAll(':scope > .hs-win')) oneGold(w);\n", ''],
+  ['AW-94 a window shows two gold plates at once', 'src/shell/shell.js', "    for (const w of layer.querySelectorAll(':scope > .hs-win')) { oneGold(w); ", "    for (const w of layer.querySelectorAll(':scope > .hs-win')) { "],
   ['AW-94 a press inside a window is not remembered as where the next came from', 'src/shell/shell.js', 'if (!quick.took(e)) inWin(e, () => press(e)); }', 'if (!quick.took(e)) press(e); }'],
   ['AW-94 a page is never drawn in its host', 'src/shell/shell.js', '      if (showPage(el, page)) refresh(page);\n', ''],
   ['AW-94 the host\'s own body shows under its page', 'src/styles/shell.css', '.hs-shell .hs-win > .hs-win-body[hidden] { display: none; }\n', ''],
   ['AW-94 the header has no ?', 'src/shell/window-head.js', "    + (help ? '<button type=\"button\" class=\"hs-help\"", "    + (false ? '<button type=\"button\" class=\"hs-help\""],
-  ['AW-94 the bag and Storage cannot stay open together at 1440', 'src/shell/window-manager.js', '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * DOCK_MAX;', '    return world().width * DOCK_MAX;'],
+  ['AW-94 the bag and Storage cannot stay open together at 1440', 'src/shell/window-manager.js', '    return occ.length && occ.every((q) => besides(id, q.id)) ? world().width - DOCK_EDGE : world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);', '    return world().width * (iron() ? IRON_DOCK_MAX : DOCK_MAX);'],
   ['AW-94 Hunts closes the windows under it again', 'src/shell/window-manager.js', '    if (isOver(id)) { slot.set(id, DOCK_EDGE); return; }\n', ''],
   ['AW-93 the empty Market hides its press again', 'src/styles/market.css', 'flex: 1; min-height: 0; overflow-y: auto; flex-direction: column;', 'flex: 1; flex-direction: column;'],
   ['AW-62 the Shop\'s confirmation hides the rares', 'src/shell/windows/shop.js', "[p.spare ? spareNames(p.lines) : rareSaleWords(p.lines), p.kept.length", "[p.kept.length"],

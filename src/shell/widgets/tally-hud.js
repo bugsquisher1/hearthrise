@@ -16,6 +16,7 @@ import { huntName } from '../../session/party-sections.js';
 import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
 import { foldButtonHtml } from '../widget-move.js';
 import { t } from '../../render/player-text.js';
+import { ironHud, drawnHud } from './iron-door.js';
 
 /** The one held task the hunt bar already says (hunt-topbar.js taskLine): one task, on the ground being hunted, still counting. Pure. */
 export function tallyInBar(held, h) {
@@ -23,13 +24,16 @@ export function tallyInBar(held, h) {
 }
 
 /** The skeleton (built once). Its title opens her window on a press and drags the widget on a drag. */
-export function renderTallyHud() {
+export function renderTallyHud(ctx) {
+  const hud = ctx && ironHud(ctx.doc);
+  if (hud) return hud.ironTasksHtml();   // ?ui=iron: the Tasks list in its place, opened by its icon at the top
   return '<section class="hs-tally" aria-label="' + t('hud.tally_aria') + '"><div class="hs-tally-head">'
     + '<button type="button" class="hs-tally-open" data-hs-act="tally-open" data-hs-wdrag title="' + t('hud.tally_open') + '">'
     + '<b>' + t('hud.tally') + '</b><span class="hs-tally-sum"></span><span class="hs-tally-none" hidden><span>' + t('hud.tally_none') + '</span><b class="hs-tally-go">' + t('hud.tally_none_open') + '</b></span></button>' + foldButtonHtml(t('hud.tally')) + '</div><ul class="hs-tally-list"></ul></section>';
 }
 
 renderTallyHud.patch = function patchTallyHud(el, ctx) {
+  if (el.querySelector('.hk-tasks')) { drawnHud().patchIronTasks(el, ctx); return; }
   const tl = tallyOf(ctx.character);
   const h = huntOf(ctx.character);
   const hunting = !!h && !h.ended;
@@ -62,7 +66,8 @@ renderTallyHud.patch = function patchTallyHud(el, ctx) {
   });
 };
 
-renderTallyHud.act = function actTallyHud(ctx, el, action, ev) {
+renderTallyHud.act = function actTallyHud(ctx, el, action, ev, btn) {
+  if (el.querySelector('.hk-tasks')) return drawnHud().actIronTasks(ctx, el, action, ev, btn);
   if (ev.type !== 'click' || action !== 'tally-open' || !ctx.wm) return;
   if (ctx.wm.isOpen('tally')) ctx.refresh('tally'); else ctx.wm.open('tally');
 };

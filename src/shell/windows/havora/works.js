@@ -8,15 +8,16 @@
 // charge. Every control is off while a gift is in flight. The field opens on the last gift, from the server (CLAUDE.md §1, §6). Display scratch per CharacterSession: nothing persists.
 // What the day leaves and the answer to a press stand in the window's foot (.hv-count[data-of="works"], .hh-intent-msg), so a short window never cuts them off: patchWorks writes both.
 // A GIFT OF MORE THAN HALF THE PURSE ASKS FIRST (QA pass 12: one press of "Give all 27,449 gp" left four heroes with 0 gp, and the next hunt ended at its gold reserve
-// in 15 s): the foot says what it takes and what is left, the pressed button reads Sure?, and the next press gives. A smaller gift is its button's own words.
+// in 15 s): the foot says what it takes and what is left, the pressed button reads Confirm, and the next press gives. A smaller gift is its button's own words.
 // A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (the house style; v0.2.97 gate: a 500 gp purse saw three live buttons that only said "Not enough gold."
 // after the press): the purse is the envelope's (goldOf), the room today the server's read, and the last button gives the smaller of the two. The server still judges.
 // ════════════════════════════════════════════════════════════════════════
 import { readWorks, giveToWorks } from '../../../session/town-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
+import { serverNowOf } from '../../../session/hunt-sections.js';
 import { TOWN_WORKS } from '../../../data/town-works.js';
 import { text, cls, attr, prop, style, rows, element } from '../../../render/paint.js';
-import { whole, gold } from '../../../render/format.js';
+import { whole, gold, dayLeft } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
@@ -88,10 +89,10 @@ export function nextWords(w, row) {
   return Number.isInteger(next) ? gold(next - w.total) + (s && s.line ? ' ' + t('town.more_and_it', { line: s.line }) : ' ' + t('town.more_to_the_next_stage')) : '';
 }
 
-/** Today's line, in the designer's words where the day is done. Pure. */
-export function todayWords(w) {
+/** Today's line, in the designer's words where the day is done, at the server's `nowMs`. Pure. */
+export function todayWords(w, nowMs) {
   if (w.finished) return '';
-  if (w.maxGift === 0) return t('town.daily_limit_reached_resets_at_midnight', { perDay: gold(w.perDay) });
+  if (w.maxGift === 0) return t('town.daily_limit_reached_resets_at_midnight', { perDay: gold(w.perDay), left: dayLeft(nowMs) });
   return t('town.left_today_resets_at_midnight_utc', { leftToday: gold(w.leftToday) });
 }
 
@@ -132,6 +133,23 @@ function patchPlaqueRow(el, r) {
   text(el.querySelector('.hr-place'), whole(r.place));
   text(el.querySelector('.hr-name b'), r.name);
   text(el.querySelector('.hr-val b'), gold(r.gold));
+}
+
+/** The tab's display scratch for `cs`, for the drawing under the new interface (../havora-iron.js). */
+export const worksScratch = (cs) => scratchOf(cs);
+/** The window opened again: the read is asked afresh, and the last answer is gone. */
+export function reopenWorks(cs) { const sc = scratchOf(cs); sc.stale = true; sc.msg = ''; }
+/** THE READ: once per opening, after a gift, and every ASK_MS while on show (a read, never the record). */
+export function readWorksDue(ctx, sc) {
+  const cs = ctx.character, due = sc.stale || ctx.now() - sc.askedAt >= ASK_MS;
+  if (!due || sc.asking || !ctx.account) return;
+  sc.asking = true; sc.stale = false; sc.askedAt = ctx.now();
+  readWorks(ctx.account, cs).then((r) => {
+    sc.asking = false;
+    if (r.ok) sc.works = r.works;
+    else { sc.askedAt = ctx.now() - ASK_MS + RETRY_MS; if (!sc.works) sc.msg = refusalText(r, cs); }
+    ctx.refresh('havora');
+  });
 }
 
 /** Patch the pane in place, from what the server said. */
@@ -184,23 +202,13 @@ export function patchWorks(pane, ctx) {
   }
   /* THE WINDOW'S FOOT: the day's line and the answer stand whole wherever the pane is scrolled to */
   const root = pane.closest('.hw-havora');
-  text(root.querySelector('.hv-count[data-of="works"]'), w ? todayWords(w) : '');
+  text(root.querySelector('.hv-count[data-of="works"]'), w ? todayWords(w, serverNowOf(cs)) : '');
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   text(pane.querySelector('.hv-works-me'), w ? meWords(w) : '');
   /* no head over an empty plaque: it stood over the day's limit line as if that were the plaque (the plain-words pass 2026-12-19) */
   prop(pane.querySelector('.hv-works-head'), 'hidden', !(w && w.plaque.length));
   rows(pane.querySelector('.hv-works-plaque'), w ? w.plaque : [], { key: (r) => String(r.place), build: () => plaqueRow(pane.ownerDocument), patch: patchPlaqueRow });
-  /* THE READ: once per opening, after a gift, and every ASK_MS while on show (a read, never the record) */
-  const due = sc.stale || ctx.now() - sc.askedAt >= ASK_MS;
-  if (due && !sc.asking && ctx.account) {
-    sc.asking = true; sc.stale = false; sc.askedAt = ctx.now();
-    readWorks(ctx.account, cs).then((r) => {
-      sc.asking = false;
-      if (r.ok) sc.works = r.works;
-      else { sc.askedAt = ctx.now() - ASK_MS + RETRY_MS; if (!sc.works) sc.msg = refusalText(r, cs); }
-      ctx.refresh('havora');
-    });
-  }
+  readWorksDue(ctx, sc);
 }
 
 /* The server's answer, in the giver's words. A gift that finishes it says so. */
@@ -223,8 +231,8 @@ export function worksAfterGift(w, r) {
     maxGift: left > 0 && room >= floor ? room : 0, gold: w.gold + r.amount, lastGift: r.amount });
 }
 
-/** One press in the window: true when it was the Works'. */
-export function actWorks(ctx, body, action, ev, tgt) {
+/** One press in the window: true when it was the Works'. `say`: the new interface's words for a gift on its way and given (../havora-iron.js). */
+export function actWorks(ctx, body, action, ev, tgt, say = null) {
   if (action !== 'works-give' && action !== 'works-max' && action !== 'works-typed') return false;
   const cs = ctx.character;
   if (!cs || !ctx.account) return true;
@@ -242,6 +250,6 @@ export function actWorks(ctx, body, action, ev, tgt) {
   const row = rowOf(w);
   sc.given = amount;
   if (giftAsks(amount) && paysFirst(sc, cs, action, amount)) { repaint(); return true; }
-  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), t('town.giving_it'), (r) => thanks(r, row), cs);
+  runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), say ? say.giving : t('town.giving_it'), say ? say.gave : (r) => thanks(r, row), cs);
   return true;
 }

@@ -11,6 +11,7 @@
 //   GL-4  every window's ? lists rows, not only a sentence: a window with a ? has at least one word, and its fold lists exactly its rows
 //   GL-5  the words the blind play found nobody explains (8b.1 finding 10, the lane's 12-row sample) each have a row, even where a
 //         line opens on them ("Depth climbs by itself") or says them in lower case ("buy a hunting block"), which GL-3 cannot see
+//   GL-6  under ?ui=iron no window's ? names Hunt prep, a window the new interface calls Loadouts (review 2026-12-23)
 //
 //   node tests/glossary.mjs             the guard
 //   node tests/glossary.mjs --selftest  each planted defect must turn its own check red
@@ -38,7 +39,12 @@ import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
 
 /* A control's own label or a press word on a card, never a game word: the card names the button, the button names itself. */
-export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP']);
+export const NOT_WORDS = Object.freeze(['All', 'Burn', 'Collect', 'Cook', 'Enter', 'Equip', 'Follow', 'Harvest', 'Later', 'Leave', 'Plant', 'Put', 'Save', 'Services', 'Spend', 'Start', 'Take', 'HP', 'XP',
+  'More', 'Loot', 'Rules', 'Sell',   // the Inventory's More > Loot Rules press and the rule's own Sell (?ui=iron, the loot-rules card)
+  'New', 'Loadout',   // the Loadouts window's New Loadout and Save Loadout presses (?ui=iron, the iron_loadout card)
+  'Purchase',   // "+2h per Purchase" on the offer of hunting time: the deal itself, in a price line's title case
+  'Action',   // the Action Bar, the HUD's own label (as a window's)
+  'Tank', 'Healer', 'Damage']);   // the genre's three party roles (CLAUDE.md §11: a term every RPG player knows needs no row)
 
 /* 8b.1 finding 10 and the lane's sample: each must be some row's form. */
 export const MUST_HAVE = Object.freeze(['depth', 'risk', 'stamina', 'stoke', 'inner flame', 'hearth', 'vows', 'dps', 'hps', 'distance', 'target',
@@ -96,15 +102,23 @@ export function checkPages(rows, words, book) {
 }
 
 /* GL-3 */
+const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'on', 'in', 'to', 'at', 'by', 'for', 'with', 'from']);
+const titleCase = (seg) => { const w = seg.trim().split(/\s+/).map((x) => x.replace(/[^A-Za-z]/g, '')).filter((x) => x && !SMALL.has(x));
+  return w.length > 0 && w.every((x) => /^[A-Z]/.test(x)); };
 export function checkLines(rows, lines, names) {
   const forms = new Set(rows.flatMap((r) => r.forms));
   const bad = new Set();
+  const multi = [...forms].filter((f) => f.includes(' '));   // "Talent Points": a word of a two-word form the line says whole
   for (const line of lines) {
+    const low = line.toLowerCase();
     for (const seg of line.split(/[.→·:,()?!]/)) {
+      /* a heading, label or button is title case (CLAUDE.md §11: "Hunt Analyzer", "Spend Talent Points"): its capitals are its case, not
+         game words, so only a segment written in sentence case (a word of four letters or more in lower case) is read */
+      if (titleCase(seg)) continue;
       const words = seg.trim().split(/\s+/).slice(1);
       for (const raw of words) {
         const w = raw.replace(/['’]s$/, '').replace(/[^A-Za-z]/g, '');
-        if (!/^[A-Z]/.test(w) || forms.has(w.toLowerCase()) || names.has(w) || names.has(w.replace(/s$/, '')) || NOT_WORDS.includes(w)) continue;
+        if (!/^[A-Z]/.test(w) || forms.has(w.toLowerCase()) || multi.some((f) => f.split(' ').includes(w.toLowerCase()) && low.includes(f)) || names.has(w) || names.has(w.replace(/s$/, '')) || NOT_WORDS.includes(w)) continue;
         bad.add(w + ' (in "' + line.trim() + '")');
       }
     }
@@ -131,6 +145,15 @@ export function checkWindows(rows, windows, head = headHtml) {
   return bad;
 }
 
+/* GL-6 */
+export function checkIron(windows, head = headHtml) {
+  const keep = globalThis.document;
+  globalThis.document = /** @type {any} */ ({ documentElement: { getAttribute: (k) => (k === 'data-ui' ? 'iron' : null) } });
+  try { return windows.filter((w) => /Hunt prep/i.test(head(w, {}, false).split('hs-win-help')[1] || '')).map((w) => w.id + ': its ? sends the player to Hunt prep'); } finally {
+    if (keep === undefined) delete globalThis.document; else globalThis.document = keep;
+  }
+}
+
 const book = () => ({ skills: new Set(skillPages().map((p) => p.id)), grounds: new Set(groundPages().map((p) => p.id)),
   formulas: new Set(formulaPages().map((p) => p.id)), words: new Set(wordPages().map((p) => p.id)),
   traits: new Set(['carry_over', 'reroll', ...traitPages().map((p) => p.id)]) });
@@ -143,6 +166,7 @@ function runAll(o = {}) {
     'GL-3': checkLines(rows, o.lines || linesOf(), namesOf()),
     'GL-4': checkWindows(rows, o.windows || SHELL_WINDOWS, o.head),
     'GL-5': checkMust(rows),
+    'GL-6': checkIron(o.windows || SHELL_WINDOWS, o.head),
   };
 }
 
@@ -163,8 +187,10 @@ function selftest() {
     ['GL-2', 'a see that names no page', { rows: GLOSSARY.map((r, i) => (i ? r : { ...r, see: { sec: 'formulas', id: 'no_such_page' } })) }],
     ['GL-2', 'a row the Book has no page for', { words: wordPages().slice(1) }],
     ['GL-3', 'a coach line naming a word with no row', { lines: [...linesOf(), 'Pick a Crossroads on the map'] }],
+    ['GL-3', 'a sentence after a title-case label naming a word with no row', { lines: [...linesOf(), 'Party Roles: one Crossroads for every hunt'] }],
     ['GL-5', 'the Depth row gone', { rows: GLOSSARY.filter((r) => r.id !== 'depth').map((r) => ({ ...r, windows: [] })), windows: [] }],
     ['GL-4', 'a window whose ? is only a sentence', { windows: [{ id: 'planted', label: 'Planted', help: 'windows.help_hunts' }] }],
+    ['GL-6', 'a ? that names Hunt prep', { head: () => '<div class="hs-win-help"><dd>Set the order in Hunt prep.</dd>' }],
     ['GL-4', 'a ? that lists nothing', { head: () => '<button type="button" class="hs-help">?</button>' }],
   ];
   let escaped = 0;

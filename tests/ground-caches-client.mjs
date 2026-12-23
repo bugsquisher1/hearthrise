@@ -96,7 +96,7 @@ async function pure(base) {
   gold = 2099;
   if (!why(c({}))) out.push('CC-2 Open is on with the purse short');
   gold = 1_000_000;
-  /* CC-5 (live play v0.3.36): during a hunt Open offered its fee and asked "Sure?" before the server's hunt_open; off from the first look, on
+  /* CC-5 (live play v0.3.36): during a hunt Open offered its fee and asked "Confirm" before the server's hunt_open; off from the first look, on
      the server's hunt section, and on again once that hunt has ended */
   hunt = { session_id: OID, hunt_id: 'mosslight_glade', ended: false };
   if (why(c({})) !== RW.REFUSAL_VERB_WORDS.cache_open.hunt_open) out.push('CC-5 Open during a hunt reads ' + JSON.stringify(why(c({}))));

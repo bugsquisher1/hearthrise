@@ -156,7 +156,7 @@
 .rdw-opt-name small { display: block; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.25; }
 .rdw-opt-name small:empty, .rdw-opt-says:empty { display: none; }
 /* what an option does, in a sentence; its numbers under it */
-.rdw-opt-says { display: block; font-style: normal; font-size: var(--t-micro); color: var(--ink); line-height: 1.25; }
+.rdw-opt-says { display: block; white-space: pre-line; font-style: normal; font-size: var(--t-micro); color: var(--ink); line-height: 1.25; }
 .rdw-route { margin-top: 10px; }
 .rdw-row { display: flex; justify-content: space-between; gap: 10px; margin: 0; font-size: var(--t-micro); color: var(--ink-2); line-height: 1.6; }
 .rdw-row b { color: var(--ink); text-align: right; font-variant-numeric: lining-nums tabular-nums; }

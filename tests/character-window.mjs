@@ -252,8 +252,8 @@ async function checks(overrides, shots) {
         if (tabs.join('|') !== 'Character|Outfit|Titles|Deaths') fails.push('CW-1 the tabs are ' + tabs.join('|'));
         /* CW-2: exactly the section's numbers. */
         const L = await lines(page);
-        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit chance': '74.5%', 'Critical chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max mana': '60', 'Max health': '220',
-          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'Home and renown': '+2%', Total: '+2%' };
+        const want = { Damage: '1–17', 'Damage (Halls, Tower, Catacombs)': '1–22', 'Hit Chance': '74.5%', 'Critical Chance': '4.5%', Defense: '23', 'Physical Protection': '9.4%', 'Elemental Protection': '4.9%', 'Max Mana': '60', 'Max Health': '220',
+          Regeneration: '+1.9%', Speed: '3.2 tiles/s', 'House and Renown': '+2%', Total: '+2%' };
         for (const [k, v] of Object.entries(want)) if (L[k] !== v) fails.push('CW-2 ' + k + ' reads ' + JSON.stringify(L[k]) + ', the server sent ' + v);
         for (const k of ['Dodge', 'Absorb', 'Ward', 'Damage cut']) if (k in L) fails.push('CW-2 the sheet draws ' + k + ', which no hunting ground reads');
         if ('Prayer ward' in L || 'Gear' in L || 'Food and drink' in L) fails.push('CW-3 a zero line is drawn: ' + JSON.stringify(L));
@@ -261,7 +261,7 @@ async function checks(overrides, shots) {
         if (level !== 'Level 21') fails.push('CW-2 the level reads ' + JSON.stringify(level));
         const words = await page.evaluate(() => document.querySelector('[data-hs-win="character"]').textContent);
         for (const w of ['Leech', 'Protection', 'Proficiency', 'Mount']) if (words.replace(/(?:Physical|Elemental) Protection/g, '').includes(w)) fails.push('CW-3 the window draws a "' + w + '" line the engine does not have');
-        if (!/7 of 119 creatures slain/.test(words)) fails.push('CW-2 the bestiary line is missing');
+        if (!/7 of 119 creatures killed/.test(words)) fails.push('CW-2 the bestiary line is missing');
         const combatSkills = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill-name')).map((b) => b.textContent));
         if (!combatSkills.includes('Melee') || combatSkills.includes('Attack') || combatSkills.includes('Mining')) fails.push('CW-6 the Character window\'s skills are ' + combatSkills.join(','));
         /* CW-6b (Tyler 10-19: "Oak Wand (staff)"): a wand reads (wand), a staff (staff), a spellbook (spellbook). Gear is
@@ -306,7 +306,7 @@ async function checks(overrides, shots) {
         if ('Hearthrise' in await lines(page)) fails.push('CW-2c the event line stays after the server dropped the event');
         /* CW-4: try on an owned outfit, save: ONE intent. */
         await page.click('[data-hs-win="character"] .hw-tab[data-tab="outfit"]');
-        await page.waitForTimeout(300);
+        await wait(page, () => !!document.querySelector('[data-hs-act="of-save"]') && !!document.querySelector('[data-hs-act="of-pick"][data-outfit="witch"]'), null, 8000);
         if (shots) await shot(page, 'character-1440x900-outfit');
         const saveOff0 = await page.evaluate(() => document.querySelector('[data-hs-act="of-save"]').disabled);
         if (!saveOff0) fails.push('CW-4 Save is on with nothing changed');
@@ -411,10 +411,10 @@ async function checks(overrides, shots) {
         await push(page, s);
         await page.waitForTimeout(1000);
         const L = await lines(page);
-        for (const k of ['Damage', 'Hit chance', 'Critical chance', 'Defense', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
-        if (L['Max health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
+        for (const k of ['Damage', 'Hit Chance', 'Critical Chance', 'Defense', 'Physical Protection', 'Elemental Protection', 'Speed', 'Total']) if (k in L) fails.push('CW-3 a stale sheet still draws ' + k + ' = ' + L[k]);
+        if (L['Max Health'] !== '220') fails.push('CW-3 the server-owned max health is gone with the stale sheet: ' + JSON.stringify(L));
         /* Max mana is a vital like max health (Tyler 10-19): the server's hunt vitals carry it when the sheet is stale. */
-        if (L['Max mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));
+        if (L['Max Mana'] !== '60') fails.push('CW-3 max mana went with the stale sheet instead of reading the server vitals: ' + JSON.stringify(L));
         if (sheetAsks(s).length !== 2) fails.push('CW-3 the opening plus a stale version asked the engine ' + sheetAsks(s).length + ' times, not 2');
         const ask = sheetAsks(s)[1];
         if (ask && Object.keys(ask.body).some((k) => !['slot', 'verb', 'intentId'].includes(k))) fails.push('CW-3 the sheet ask carries ' + JSON.stringify(ask.body));
@@ -433,7 +433,7 @@ async function checks(overrides, shots) {
           const L = {};
           for (const el of document.querySelectorAll('[data-hs-win="character"] .hw-cs-line')) if (getComputedStyle(el).display !== 'none') L[el.querySelector('dt').textContent] = el.querySelector('dd').textContent;
           const max = (q) => { const v = t(q); return v && v.includes('/') ? v.split('/')[1].replace(/,/g, '') : null; };
-          return { tab: { level: (t('[data-hs-win="character"] .hw-cs-lv') || '').replace('Level ', ''), hp: (L['Max health'] || '').replace(/,/g, ''), mana: (L['Max mana'] || '').replace(/,/g, '') },
+          return { tab: { level: (t('[data-hs-win="character"] .hw-cs-lv') || '').replace('Level ', ''), hp: (L['Max Health'] || '').replace(/,/g, ''), mana: (L['Max Mana'] || '').replace(/,/g, '') },
             hud: { level: t('.hb-lv'), hp: max('.hb-read-v[data-v="hp"]'), mana: max('.hb-read-v[data-v="mana"]') } };
         });
         const same = (when, want) => both().then((r) => {
@@ -505,7 +505,7 @@ async function checks(overrides, shots) {
         await press(earned);
         await page.waitForTimeout(650);
         t = await read();
-        if (buys().length || t[earned].press !== 'Sure?') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
+        if (buys().length || t[earned].press !== 'Confirm') fails.push('CW-9 the first Claim sent ' + buys().length + ' and reads ' + JSON.stringify(t[earned]));
         await press(earned);
         await page.waitForTimeout(100);
         t = await read();
@@ -568,7 +568,7 @@ async function checks(overrides, shots) {
       if (up && await openWin(page, 'c', 'character')) {
         await waitCombat(page);
         const L = await lines(page);
-        if ('Max mana' in L) fails.push('CW-3 a max mana the server did not send reads ' + L['Max mana']);
+        if ('Max Mana' in L) fails.push('CW-3 a max mana the server did not send reads ' + L['Max Mana']);
         if (L.Damage !== '1–17') fails.push('CW-3 the other lines went with it: ' + JSON.stringify(L));
       } else fails.push('CW-3 the no-mana character did not open');
       await ctx.close();
@@ -595,7 +595,7 @@ async function checks(overrides, shots) {
             }
             return { n: vit.length, names: vit.map((v) => v.querySelector('dt').textContent), bad };
           }, vp[2] || 0);
-          if (['Max health', 'Max mana'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
+          if (['Max Health', 'Max Mana'].some((k) => !r.names.includes(k))) fails.push('CW-7 at ' + vp.join('x') + ' only ' + r.names.join(',') + ' show');
           if (r.bad.length) fails.push('CW-7 at ' + vp.join('x') + ': ' + r.bad.join('; '));
         } else fails.push('CW-7 the window did not open at ' + vp.join('x'));
         await ctx.close();
@@ -662,10 +662,11 @@ async function checks(overrides, shots) {
           const { FIGURE, FIGURE_WIDE } = await import('/src/render/outfit-sprite.js');
           /* every hero set the portrait draws from (heroes, and factionwear since heroes is full) */
           const { HERO_SETS } = await import('/src/data/world/atlas-sets.js');
+          const { openManifest } = await import('/src/data/world/art-budget.js');
           const [fx, fy, fw, fh] = FIGURE, bad = [], overflowed = new Set();
           let n = 0;
           for (const set of HERO_SETS) {
-            const man = await (await fetch('/assets/world/atlas-' + set + '.json')).json();
+            const man = openManifest(await (await fetch('/assets/world/atlas-' + set + '.json')).json());
             const img = new Image(); img.src = '/assets/world/atlas-' + set + '.png'; await img.decode();
             const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
             const g = c.getContext('2d'); g.drawImage(img, 0, 0);
@@ -706,7 +707,7 @@ async function checks(overrides, shots) {
           await push(page, s);
           await wait(page, () => !!document.querySelector('[data-hs-act="of-pick"][data-outfit="emberkeeper"]'), null, 4000);
           list = await cards();
-          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires 37 h of First Flame Standing' }, { id: 'emberkeeper', locked: true, mark: 'Requires 38 h of Last Ember Standing' }];
+          const want = [{ id: 'flamebearer', locked: true, mark: 'Requires 37h of First Flame Standing' }, { id: 'emberkeeper', locked: true, mark: 'Requires 38h of Last Ember Standing' }];
           if (JSON.stringify(faction(list)) !== JSON.stringify(want)) fails.push('CW-11 with the factions on the faction cards are ' + JSON.stringify(faction(list)));
           /* the cards draw from the second hero set: each face is painted from its own sheet (the canvas keeps the sprite it drew) */
           const faces = await wait(page, () => ['flamebearer', 'emberkeeper'].every((id) => { const c = document.querySelector('[data-hs-act="of-pick"][data-outfit="' + id + '"] canvas');
@@ -767,7 +768,7 @@ async function checks(overrides, shots) {
                 need: b.querySelector('small').textContent, off: b.disabled, on: b.getAttribute('aria-checked') === 'true' })) }; });
           let pk = await picker();
           const wantPk = { on: true, head: 'Add-on', opts: [{ look: 'flamebearer', label: 'None', need: '', off: false, on: true }, { look: 'flamebearer_shield', label: 'Shield', need: '', off: false, on: false },
-            { look: 'flamebearer_light', label: 'Light', need: 'Requires 301 h of First Flame Standing', off: true, on: false }] };
+            { look: 'flamebearer_light', label: 'Light', need: 'Requires 301h of First Flame Standing', off: true, on: false }] };
           if (JSON.stringify(pk) !== JSON.stringify(wantPk)) fails.push('CW-11 the Flamebearer\'s picker reads ' + JSON.stringify(pk));
           if (faction(await cards()).length !== 2) fails.push('CW-11 an add-on\'s look has a card of its own: ' + JSON.stringify(faction(await cards())));
           /* the pick is the look Equip names: ONE hr_outfit_set */
@@ -871,7 +872,7 @@ const MUTANTS = [
   ['a wide look is dropped from FIGURE_WIDE (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);", "export const FIGURE_WIDE = Object.freeze(['outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);"],
   ['a look that fits is listed as wide (CW-10)', 'src/render/outfit-sprite.js', "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand']);", "export const FIGURE_WIDE = Object.freeze(['outfit_roost_drakehide', 'outfit_frost_reaver_twohand', 'outfit_frost_reaver_bow', 'outfit_pyre_sworn_twohand', 'outfit_hold_captain']);"],
   ['the FIGURE is cut to the body (CW-10)', 'src/render/outfit-sprite.js', 'export const FIGURE = Object.freeze([13, 15, 42, 45]);', 'export const FIGURE = Object.freeze([16, 19, 32, 40]);'],
-  ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = lookColors(d.outfit, shown);', 'const worn = shown;'],
+  ['the picker presses the stored dye while a faction look wears its side colors (CW-11)', 'src/shell/windows/character/outfit.js', 'const worn = swatchColors(d.outfit, shown);', 'const worn = shown;'],
 ];
 
 async function main() {

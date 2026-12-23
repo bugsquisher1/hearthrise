@@ -22,6 +22,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FACINGS = ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw'], CARDINALS = ['s', 'e', 'n', 'w'];
@@ -252,7 +253,7 @@ export async function loadArtData(root = ROOT) {
     if (MASK_SETS[set]) continue;
     const f = join(root, atlasPaths(set).manifest);
     if (!existsSync(f)) continue;
-    const m = JSON.parse(readFileSync(f, 'utf8'));
+    const m = openManifest(JSON.parse(readFileSync(f, 'utf8')));
     for (const [id, s] of Object.entries(m.sprites)) sprites[id] = { set, class: s.class, anims: Object.fromEntries(Object.entries(s.anims).map(([n, a]) => [n, { dirs: Object.fromEntries(Object.entries(a.dirs).map(([dd, l]) => [dd, l.length])) }])) };
     for (const id of Object.keys(m.terrain)) terrains[id] = set;
   }

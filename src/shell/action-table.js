@@ -33,6 +33,7 @@ import { dec } from '../data/lang.js';
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const secs = (ms) => dec(ms % 1000 ? (ms / 1000).toFixed(1) : ms / 1000);
 const fixed = (n) => dec((Math.round(n * 100) / 100).toFixed(2));
+const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The column headers of a run (the sort column says "cheapest first"). */
 const cols = (...ids) => Object.freeze(ids.map((id) => (Array.isArray(id) ? t(id[0], id[1]) : id ? t(id) : '')));
@@ -109,7 +110,7 @@ export function tableOf(tab, ctx) {
       const need = rowNeed({ type: 'ability', id: a.id }, { discipline: disc, skills: c.skills });
       return { action: { type: 'ability', id: a.id }, kind: 'spells', name: abilityName(a.id), store: false,
         amount: cast ? cast.mana : a.mana, price: null, per: null, carry: null,
-        cooldown: t('bar.secs', { secs: secs(a.cdMs) }), rune: a.rune ? t('bar.cost_rune', { rune: runeWords(a.rune, 1) }) : '—', unpriced: false, none: false,
+        cooldown: t('bar.secs', { secs: secs(a.cdMs) }), rune: a.rune ? capital(t('bar.cost_rune', { rune: runeWords(a.rune, 1) })) : '—', unpriced: false, none: false,
         locked: !!need, need };
     });
     rows.sort((a, b) => a.locked - b.locked);

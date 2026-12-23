@@ -10,7 +10,7 @@
 
 export const CRIERS_TEXT = Object.freeze({
   /* the Town Crier at the gate */
-  say_gate: 'Hunts are at the gate. Pick one and your hero walks out and fights on its own. You don\'t have to watch.',
+  say_gate: 'Hunts leave from the gate. A hunt runs on its own, watched or not.',
   go_gate: 'Open Hunts',
   say_blessing: 'Dying costs you XP. Each Blessing cuts that loss by {cut}%. The Shop sells them under Services.',
   go_blessing: 'Open Services',

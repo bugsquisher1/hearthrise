@@ -188,7 +188,10 @@ async function checks() {
         [{ verb: 'training_start', error: 'bad_stop', why: 'hours', min: 1, max: 168 }, /^Duration must be 1 to 168 hours\.$/],
         [{ verb: 'training_start', error: 'bad_stop', why: 'level', min: 31, max: 200 }, /^Target Level must be 31 to 200\.$/],
         [{ verb: 'training_start', error: 'bad_stop', why: 'reserve', min: 0, max: 2800, fee: 400 }, /^Gold Reserve must be 0 to 2,800 gp\.$/],
-        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^The next unlock costs 250,000 gp and you have 5,200 gp\.$/],
+        [{ verb: 'house_dummy', error: 'insufficient_gold', price: 250000, purse: 5200 }, /^Next Upgrade: 250,000 gp \(Gold: 5,200 gp\)$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'hours', min: 1, max: 168 }, /^Duration must be 1 to 168 hours\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'level', min: 31, max: 200 }, /^Target Level must be 31 to 200\.$/],
+        [{ verb: 'training_start', error: 'bad_stop', why: 'reserve', min: 0, max: 2800, fee: 400 }, /^Gold Reserve must be 0 to 2,800 gp\.$/],
         [{ verb: 'training_start', error: 'hunt_open' }, /^Not available while hunting$/],
         [{ verb: 'training_gear_buy', error: 'insufficient_gold', price: 250000, purse: 1200 }, /^Not enough gold \(need 250,000, have 1,200\)$/],
         [{ verb: 'training_gear_buy', error: 'buy_limit', max: 10 }, /^Daily limit reached \(10\/10\)$/],
@@ -228,8 +231,8 @@ async function checks() {
       const H = 3600000, xp = skillXpForLevel('melee', 10);
       const tr = { maxHours: null, quotes: [{ skill: 'melee', xpH: 30000, feeH: 1300 }], run: { skill: 'melee', where: 'yard', since: 0, reserve: null } };
       const all = runLeftOf(tr, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
-      const kept = runLeftOf({ ...tr, run: { ...tr.run, reserve: 30000 } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
-      if (!all || !kept || !kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
+      const kept = runLeftOf({ ...tr, run: { ...tr.run, stop: { hours: null, level: null, reserve: 30000 } } }, { xp, purse: 40000, paidHours: 1 }, 0.5 * H);
+      if (!all || !all.gold || !kept || kept.gold || !(kept.ms < all.ms)) fails.push('TR-13 a run\'s reserve does not shorten its time left: ' + JSON.stringify({ all, kept }));
     }
     /* TR-13 (the window) */
     {
@@ -258,7 +261,7 @@ async function checks() {
     }
     /* TR-14 THE EQUIPPED WEAPON'S SKILL (played 2026-12-23: a Level 16 healer's window stood on Melee 1, one press from paying for it) */
     {
-      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start training (56 gp/h)'], ['shortbow', 'ranged', 'Start training (80 gp/h)'], [null, 'melee', 'Start training (272 gp/h)']]) {
+      for (const [weapon, want, fee] of [['oak_staff', 'magic', 'Start Training (56 gp/h)'], ['shortbow', 'ranged', 'Start Training (80 gp/h)'], [null, 'melee', 'Start Training (272 gp/h)']]) {
         if (weapon && !ITEMS[weapon]) { fails.push('harness: no item ' + weapon); continue; }
         const s = world({ weapon });
         const { ctx, page } = await open(s);
@@ -290,13 +293,13 @@ async function checks() {
       else {
         const fee = await q(page, '.tw-go'), xp = await q(page, '.tw-xp'), lvl = await q(page, '.tw-to-level');
         await headline(page, 'before a start', /^Pay gold to train a skill while not hunting\.$/);
-        if (fee !== 'Start training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
+        if (fee !== 'Start Training (272 gp/h)') fails.push('TR-2 the fee is not the server\'s quote: ' + JSON.stringify(fee));
         await labelsOnly(page, 'the quote');
         if (!/8,100 Melee XP/.test(xp || '')) fails.push('TR-2 the XP an hour is not the server\'s: ' + JSON.stringify(xp));
         if (!/^Melee 21 within 5 hours$/.test(lvl || '')) fails.push('TR-2 the hours to the next level are not the server\'s: ' + JSON.stringify(lvl));
         /* TR-11: how long the purse lasts, said before the press */
         const covers = await q(page, '.tw-covers');
-        if (!/^Gold covers (\d+ of 12|the full 12) h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
+        if (!/^Gold covers (\d+ of 12|the full 12)h, paid hourly in advance$/.test(covers || '')) fails.push('TR-11 the window does not say how long the gold lasts: ' + JSON.stringify(covers));
         await page.click('[data-hs-act="train-start"]');
         await wait(page, () => { const r = document.querySelector('[data-hs-win="training"] .tw-stop'); return !!r && !r.hidden; }, null, 4000);
         const starts = s.calls.filter((c) => c.name === 'hr_training_start');
@@ -319,6 +322,20 @@ async function checks() {
         await labelsOnly(page, 'after Stop');
       }
       if (errors.length) fails.push('TR-2 console: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+    /* TR-13 THE RUN KEEPS SAYING IT (played on v0.3.40, 2026-12-23: Start said the gold to keep, and "until the gold runs out" did not) */
+    for (const [reserve, want] of [[2600, 'Gold to keep: 2,600 gp'], [null, '']]) {
+      const yard = Object.assign(clone(BASE_ENV.hunt), { session_id: '00000000-0000-4000-a000-0000000000b1', hunt_id: 'training_yard_melee', ended: false });
+      yard.session = { id: yard.session_id, hunt: 'training_yard_melee', phase: 'hunting' };
+      const run = { skill: 'melee', where: 'yard', since: iso(Date.now() - 20 * 60000), fee_h: 272, paid: 272 };
+      const { ctx, page, errors } = await open(world({ hunt: yard, training: SECTION({ run: reserve ? { ...run, stop: { reserve } } : run }) }));
+      if (!await openTraining(page)) fails.push('TR-13 the Training window did not open on a running yard session');
+      else {
+        const keeps = await q(page, '.tw-run-keeps');
+        if (keeps !== want) fails.push('TR-13 a run that keeps ' + reserve + ' reads ' + JSON.stringify(keeps));
+      }
+      if (errors.length) fails.push('TR-13 the run\'s console: ' + errors.slice(0, 2).join(' | '));
       await ctx.close();
     }
     /* TR-10 A SESSION RUNNING ON A PHONE (v0.2.141 gate, 922x423: the sheet stands above the action bar while the yard runs, 275 px, and the sticky
@@ -365,7 +382,7 @@ async function checks() {
         if (before.hidden || before.off || before.why) fails.push('TR-9 before the press Stop reads ' + JSON.stringify(before));
         await page.click('[data-hs-act="train-stop"]');
         /* the line beside Stop says it, shown (say-why: a control off for a rule shows why), and the press carries it too */
-        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \d s$/.test(e.textContent); }, null, 4000);
+        const said = await wait(page, () => { const e = document.querySelector('[data-hs-win="training"] .tw-stop-why'); return !!e && !e.hidden && /^Leaving in \ds$/.test(e.textContent); }, null, 4000);
         const during = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="training"]'); const b = w.querySelector('[data-hs-act="train-stop"]');
           return { off: b.disabled, why: w.querySelector('.tw-stop-why').textContent, offWhy: b.getAttribute('data-off-why'), bar: (document.querySelector('.ht-leaving') || {}).textContent || '' }; });
         if (!said || !during.off || during.offWhy !== during.why || (during.bar && during.bar !== during.why)) fails.push('TR-9 while the Stop pends the window reads ' + JSON.stringify(during));

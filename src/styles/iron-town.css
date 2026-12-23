@@ -1,0 +1,360 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-town.css — THE FARM, THE HOUSE, HAVORA AND THE GREAT HEARTH AS PLACES (src/shell/windows/farm-iron.js, house-iron.js, havora-iron.js, hearth-iron.js; the owner's
+   approved town screens, 2026-12-22). Loaded with the first of those bodies and only under ?ui=iron, so every rule is scoped :root[data-ui="iron"].
+   The places themselves are canvases (./shell/windows/town-iron/*), drawn at 1 art px and shown at 2 (--m-ap); the boards are the Shop's own.
+   The presses are the kit's, painted in shell.css.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* the L coal bed: these windows' rail is about its length */
+:root[data-ui="iron"] .hs-win:is([data-hs-win="farm"], [data-hs-win="house"], [data-hs-win="havora"], [data-hs-win="hearth"], [data-hs-win="faction-join"]) > .ik-fire .ik-coals::before { background: url('../../assets/ui/iron/kit/fire-l-l.png') left bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .hs-win:is([data-hs-win="farm"], [data-hs-win="house"], [data-hs-win="havora"], [data-hs-win="hearth"], [data-hs-win="faction-join"]) > .ik-fire .ik-coals::after { background: url('../../assets/ui/iron/kit/fire-l-r.png') right bottom / calc(300 * var(--m-ap)) calc(35 * var(--m-ap)) no-repeat; }
+
+/* ── THE FRAME: the place, and the counter beside it; each side scrolls by itself, and the window never moves ── */
+:root[data-ui="iron"] .hs-win:is([data-hs-win="farm"], [data-hs-win="house"], [data-hs-win="havora"], [data-hs-win="hearth"], [data-hs-win="faction-join"]) .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] [data-farm-door] { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+:root[data-ui="iron"] .ti { position: relative; flex: 0 1 auto; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 372px; column-gap: calc(8 * var(--m-ap)); height: 732px; min-height: 0; margin: 0; color: var(--k-ink); font: 500 var(--t-body)/1.35 var(--f-ui); image-rendering: pixelated; }
+:root[data-ui="iron"] .ti [hidden] { display: none; }
+:root[data-ui="iron"] .ti :is(p, h3) { margin: 0; }
+:root[data-ui="iron"] .ti-scene { position: relative; min-width: 0; min-height: 0; margin: var(--m-ap); overflow: hidden auto; background: var(--k-body); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .ti canvas { display: block; image-rendering: pixelated; }
+:root[data-ui="iron"] .ti-live { position: absolute; pointer-events: none; }
+:root[data-ui="iron"] .ti-counter { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+:root[data-ui="iron"] .ti-top { position: relative; flex: none; display: none; height: calc(56 * var(--m-ap)); margin: var(--m-ap) var(--m-ap) 0; box-shadow: 0 0 0 var(--m-ap) var(--k-void); overflow: hidden; }
+:root[data-ui="iron"] .ti-top.is-on { display: block; }
+:root[data-ui="iron"] .ti-pan { flex: 1; min-height: 0; padding: 0 2px; overflow: hidden auto; }
+:root[data-ui="iron"] .ti-top.is-on + .ti-pan { padding-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-pan > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-pan > .ik-sec:first-child { margin-top: 0; }
+:root[data-ui="iron"] .ti-foot { flex: none; padding: calc(2 * var(--m-ap)) 2px 0; }
+:root[data-ui="iron"] .ti .ti-counter .ik-row { gap: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .ti .ti-counter .ik-row > b { text-align: right; }
+:root[data-ui="iron"]:not(:lang(en)) .ti .ti-counter .ik-row > b { white-space: normal; line-height: 1.2; }
+:root[data-ui="iron"] .ti .ti-counter .ik-row.is-why { align-items: flex-start; }
+:root[data-ui="iron"] .ti .ti-counter .ik-row.is-why > b { font-weight: 500; color: var(--k-label); }
+:root[data-ui="iron"] .ti-nm { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ui="iron"] .ti-ty { font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .ti-pan > .ik-bar { margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .ti-note { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .ti-said { font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-xp-0); }
+:root[data-ui="iron"] .ti-said:not(:empty) { padding: var(--m-ap) 0; }
+:root[data-ui="iron"] .ti-acts { display: grid; grid-template-columns: 1fr 1fr; gap: calc(3 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-acts > button { min-width: 0; margin: 0; padding-inline: calc(2 * var(--m-ap)); white-space: nowrap; }
+:root[data-ui="iron"] .ti-acts > .is-wide { grid-column: 1 / -1; }
+:root[data-ui="iron"] .ti-ask { margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .ti-pick { display: flex; gap: calc(2 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .ti .ti-pick > .hh-seg { flex: 1; min-width: 0; min-height: calc(14 * var(--m-ap)); margin: 0; padding: 0 var(--m-ap); }
+
+/* a line with a picture: what it is, what it says of itself, its press */
+:root[data-ui="iron"] .ti-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(5 * var(--m-ap)); align-items: center; padding: calc(2 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .ti-line b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ti-line small { display: block; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .ti-line small.is-why { color: var(--k-loss); }
+:root[data-ui="iron"] .ti-line.is-locked > .ik-sock { opacity: .55; }
+:root[data-ui="iron"] .ti-line > button { margin: 0; white-space: nowrap; }
+:root[data-ui="iron"] .ti .ik-q.is-none { color: var(--k-count); }
+
+/* ── THE FARM: a board under each bed, the picked one ringed, the ripe one lit ── */
+:root[data-ui="iron"] .ti-field { position: relative; }
+:root[data-ui="iron"] .ti-canvas { position: absolute; inset: 0; }
+:root[data-ui="iron"] .ti .ti-bed { position: absolute; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .ti-board { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: calc(2 * var(--m-ap)); height: calc(11 * var(--m-ap)); padding: 0 calc(4 * var(--m-ap)); overflow: hidden;
+  background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) calc(11 * var(--m-ap)); box-shadow: 0 0 0 var(--m-ap) var(--k-void); font: 700 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; color: var(--k-map-bone); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-board > b { overflow: hidden; text-overflow: ellipsis; font: inherit; }
+:root[data-ui="iron"] .ti-board > em { font: 500 var(--t-small)/1 var(--f-ui); font-variant-numeric: inherit; }
+:root[data-ui="iron"] .ti-board > u { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--m-leaf-5); box-shadow: 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-bed.is-ready > .ti-board { background-image: url('../../assets/ui/iron/shop/board-on.png'); }
+:root[data-ui="iron"] .ti-bed.is-ready > .ti-board > em { font-weight: 700; color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti-bed.is-ready > .ti-board::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: 1px; height: 2px; background: linear-gradient(90deg, transparent, var(--k-ember-1) 15%, var(--k-ember-3) 50%, var(--k-ember-1) 85%, transparent); }
+:root[data-ui="iron"] .ti-bed:hover > .ti-board { background-image: url('../../assets/ui/iron/shop/board-h.png'); color: var(--k-btn-hover); }
+:root[data-ui="iron"] .ti-bed[aria-pressed="true"]::before { content: ''; position: absolute; inset: 0 0 30px; box-shadow: 0 0 0 2px var(--k-void), 0 0 0 4px var(--k-mk-brass), 0 0 14px 4px color-mix(in srgb, var(--k-ember-2) 45%, transparent); }
+:root[data-ui="iron"] .ti-bed:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: var(--m-ap); }
+:root[data-ui="iron"] .ti-bed.is-lot > .ti-board { justify-content: center; padding: 0; font-size: var(--t-micro); letter-spacing: -.01em; filter: saturate(.6) brightness(.8); }
+:root[data-ui="iron"] .ti-bed.is-far > .ti-board { opacity: 0; }
+:root[data-ui="iron"] .ti-bed.is-far:is(:hover, :focus-visible) > .ti-board { opacity: 1; }
+:root[data-ui="iron"] .ti-glint { position: absolute; left: 22px; top: 20px; width: 10px; height: 10px; background: linear-gradient(var(--k-mk-glint) 0 0) 4px 0 / 2px 10px no-repeat, linear-gradient(var(--k-mk-glint) 0 0) 0 4px / 10px 2px no-repeat; opacity: 0; pointer-events: none; animation: ti-glint 3.6s steps(5) infinite; }
+:root[data-ui="iron"] .ti-glint:nth-child(2) { left: 82px; top: 62px; animation-delay: -1.1s; }
+:root[data-ui="iron"] .ti-glint:nth-child(3) { left: 126px; top: 14px; animation-delay: -2.2s; }
+@keyframes ti-glint { 0%, 70% { opacity: 0; } 78% { opacity: .9; } 86% { opacity: .4; } 92%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] .ti-glint { animation: none; opacity: .6; } }
+
+:root[data-ui="iron"] .ti-crops { display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ti .ti-crops > .hh-seg { min-height: calc(18 * var(--m-ap)); margin: 0; padding: 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti .ti-crops > .ik-sock { margin: 0; padding: 0; cursor: pointer; }
+/* a seed the press uses, and where it comes from: from Storage green, bought gold, a vine that needs none in its own red */
+:root[data-ui="iron"] .ti-seed { display: grid; grid-template-columns: minmax(0, 1fr) auto; margin: calc(2 * var(--m-ap)) 0; padding: 1px 0 1px calc(5 * var(--m-ap)); border-left: var(--m-ap) solid var(--m-leaf-4); font: 500 var(--t-body)/1.3 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .ti-seed > b { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ti-seed > em { font-style: normal; color: var(--k-label); }
+:root[data-ui="iron"] .ti-seed > small { grid-column: 1 / -1; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-count); }
+:root[data-ui="iron"] .ti-seed.is-buy { border-left-color: var(--k-bronze); }
+:root[data-ui="iron"] .ti-seed.is-buy > em { font-weight: 700; color: var(--k-gold); }
+:root[data-ui="iron"] .ti-seed.is-vine { border-left-color: var(--k-job-2); }
+
+/* ── THE HOUSE: a room rings and names itself under the pointer; the doors beside it are always there ── */
+:root[data-ui="iron"] .ti-house .ti-scene { overflow: hidden; }
+/* a property looked at on a short screen is drawn whole, roof first */
+:root[data-ui="iron"] .ti-house .ti-scene.is-preview { overflow: hidden auto; }
+:root[data-ui="iron"] .ti .ti-room { position: absolute; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font: inherit; color: inherit; cursor: pointer; }
+:root[data-ui="iron"] .ti .ti-room:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-gold) 50%, transparent), inset 0 0 26px color-mix(in srgb, var(--k-ember-3) 14%, transparent); }
+:root[data-ui="iron"] .ti .ti-room[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--k-mk-brass), inset 0 0 26px color-mix(in srgb, var(--k-ember-3) 22%, transparent); }
+/* a room's board is as wide as its words, wider than a narrow room if it must (copy-tonight QA #8: "Cottage" and "Storage" were cut to the box) */
+:root[data-ui="iron"] .ti-room > .ti-board { inset: 4px auto auto 50%; width: max-content; max-width: none; gap: calc(4 * var(--m-ap)); transform: translateX(-50%); opacity: 0; pointer-events: none; z-index: 1; }
+:root[data-ui="iron"] .ti-room:is(:hover, :focus-visible, [aria-pressed="true"]) > .ti-board { opacity: 1; }
+:root[data-ui="iron"] .ti-room[aria-pressed="true"] > .ti-board { background-image: url('../../assets/ui/iron/shop/board-on.png'); color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti-room.is-shut > .ti-board { filter: saturate(.6) brightness(.85); }
+:root[data-ui="iron"] .ti-sign { position: absolute; right: 14px; top: 12px; padding: 8px 18px 10px; text-align: right; pointer-events: none; background: color-mix(in srgb, var(--k-void) 78%, transparent); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 3px var(--k-bronze); }
+:root[data-ui="iron"] .ti-sign > small { display: block; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ti-sign > b { display: block; font: 700 var(--t-num)/1.1 var(--f-display); letter-spacing: .03em; color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti-later { position: absolute; inset: 0; opacity: 0; transition: opacity .16s; pointer-events: none; }
+:root[data-ui="iron"] .ti-scene:is([data-room="works"], [data-room="garden"], :has(.ti-room:is([data-id="works"], [data-id="garden"]):hover)) .ti-later { opacity: 1; }
+:root[data-ui="iron"] .ti-live.is-smoke { opacity: .62; }
+:root[data-ui="iron"] .ti-glow { width: 156px; height: 130px; background: radial-gradient(closest-side, color-mix(in srgb, var(--k-ember-3) 34%, transparent), transparent); animation: ti-glow 2.3s steps(6) infinite alternate; }
+:root[data-ui="iron"] .ti-live.is-wander { animation: ti-wander 16s steps(40) infinite alternate; }
+@keyframes ti-glow { 0% { opacity: .5; } 35% { opacity: .85; } 60% { opacity: .6; } 100% { opacity: 1; } }
+@keyframes ti-wander { 0%, 18% { transform: translateX(0); } 50%, 64% { transform: translateX(38px); } 100% { transform: translateX(-10px); } }
+@media (prefers-reduced-motion: reduce) { :root[data-ui="iron"] :is(.ti-glow, .ti-live.is-wander) { animation: none; } }
+
+:root[data-ui="iron"] .ti-doors { flex: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(2 * var(--m-ap)); margin: var(--m-ap) var(--m-ap) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-doors.is-more { grid-template-columns: repeat(7, 1fr); }
+:root[data-ui="iron"] .ti .ti-door[hidden] { display: none; }
+:root[data-ui="iron"] .ti .ti-door { display: flex; align-items: center; justify-content: center; min-width: 0; height: calc(24 * var(--m-ap)); min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); cursor: pointer; }
+:root[data-ui="iron"] .ti .ti-door:hover { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-bronze); }
+:root[data-ui="iron"] .ti .ti-door[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-mk-brass), inset 0 0 16px color-mix(in srgb, var(--k-ember-2) 30%, transparent); }
+:root[data-ui="iron"] .ti-door.is-shut > i { filter: brightness(.4) saturate(.35); }
+:root[data-ui="iron"] .ti-door > i { display: block; }
+:root[data-ui="iron"] .ti-door > i > canvas { width: auto; max-height: 44px; }
+:root[data-ui="iron"] .ti .is-home { width: 128px; height: 128px; background: url('../../assets/ui/house-tiers.png') calc(var(--hw-tier, 0) * -128px) 0 / 768px 128px no-repeat; }
+:root[data-ui="iron"] .ti-door > .is-home { width: 44px; height: 44px; background-position-x: calc(var(--hw-tier, 0) * -44px); background-size: 264px 44px; image-rendering: auto; }
+:root[data-ui="iron"] .ti-head { flex: none; display: flex; align-items: center; gap: calc(6 * var(--m-ap)); min-height: calc(38 * var(--m-ap)); box-sizing: border-box; overflow: hidden; margin: 0 var(--m-ap) calc(4 * var(--m-ap)); padding: calc(2 * var(--m-ap)) calc(5 * var(--m-ap)); background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); }
+:root[data-ui="iron"] .ti-head > .ti-pic { flex: none; }
+:root[data-ui="iron"] .ti-head.is-deed > .ti-pic, :root[data-ui="iron"] .ti-head.is-deed > .ti-pic > canvas { width: 84px; height: 84px; }
+:root[data-ui="iron"] .ti-head > .is-home { background-position-x: calc(var(--hw-tier, 0) * -84px); background-size: 504px 84px; image-rendering: auto; }
+:root[data-ui="iron"] .ti-head > span { flex: 1; min-width: 0; }
+:root[data-ui="iron"] .ti-head b { display: block; font: 700 var(--t-h2)/1.1 var(--f-display); letter-spacing: .03em; color: var(--k-title); }
+:root[data-ui="iron"] .ti-head small { display: block; white-space: nowrap; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .ti-step { display: flex; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-counter .ti-head .ti-step > .hh-tool { flex: none; width: 34px; min-width: 0; margin: 0; padding: 0; }
+:root[data-ui="iron"] .ti-next { display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-next > button { min-width: 104px; margin: 0; }
+:root[data-ui="iron"] .ti-line > em { font: 500 var(--t-body)/1.2 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; text-align: right; white-space: nowrap; color: var(--k-value); }
+:root[data-ui="iron"] .ti-line > em.is-short { color: var(--k-loss); }
+:root[data-ui="iron"] .ti-line.ti-mat { padding: var(--m-ap) 0; }
+/* where it comes from stands on one line, the whole of it on hover */
+:root[data-ui="iron"] .ti-mat small, :root[data-ui="iron"] .ti-mat small > * { max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="iron"] .ti-line.ti-skill { grid-template-columns: minmax(0, 1fr) auto; min-height: calc(18 * var(--m-ap)); box-sizing: border-box; }
+
+/* ── HAVORA: three pennants over the counter, and what each place has standing in it ── */
+:root[data-ui="iron"] .ti-over { position: absolute; inset: 0; pointer-events: none; }
+:root[data-ui="iron"] .ti-over > button { pointer-events: auto; }
+:root[data-ui="iron"] .ti-havora .ti-scene { overflow: hidden; }
+:root[data-ui="iron"] .ti-layer { inset: 0; }
+:root[data-ui="iron"] .ti-live.is-rise { transition: transform .4s ease-out; transform: translateY(var(--rise)); }
+@starting-style { :root[data-ui="iron"] .ti-live.is-rise { transform: none; } }
+:root[data-ui="iron"] .ti-live.is-grate { clip-path: polygon(30% 100%, 30% 70%, 38% 58%, 50% 52%, 62% 58%, 70% 70%, 70% 100%); }
+:root[data-ui="iron"] .ti-flags { position: relative; flex: none; display: grid; grid-template-columns: repeat(3, 112px); justify-content: space-evenly; height: 74px; padding-top: 9px; box-sizing: border-box; }
+:root[data-ui="iron"] .ti-flags > i { position: absolute; left: 0; right: 0; top: 0; z-index: 1; display: flex; justify-content: center; pointer-events: none; }
+:root[data-ui="iron"] .ti .ti-flag { position: relative; align-self: start; width: 112px; min-width: 0; min-height: 0; height: 62px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+:root[data-ui="iron"] .ti-flag > i { position: absolute; left: 0; top: 0; }
+:root[data-ui="iron"] .ti-flag[aria-selected="true"] > i:first-child, :root[data-ui="iron"] .ti-flag[aria-selected="false"] > i:nth-child(2) { display: none; }
+:root[data-ui="iron"] .ti-flag > b { position: absolute; left: 0; right: 0; top: 14px; text-align: center; white-space: nowrap; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; color: var(--k-map-bone); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-flag:last-child > b { font-size: var(--t-micro); letter-spacing: 0; }
+:root[data-ui="iron"] .ti-flag[aria-selected="true"] > b { top: 19px; color: var(--k-btn-hover); }
+:root[data-ui="iron"] .ti-flag:hover > i { filter: brightness(1.18); }
+:root[data-ui="iron"] .ti-flag:hover > b { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .ti-flag:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: 0; }
+:root[data-ui="iron"] .ti-havora .ti-note { margin: calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-havora .ti-note.is-one { font-size: var(--t-micro); color: var(--k-count); }
+:root[data-ui="iron"] .ti-havora .ik-row > b > small { font: 500 var(--t-small)/1 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .ti-havora .ik-row.is-hint > b { text-decoration: underline dotted var(--k-bronze); text-underline-offset: 3px; cursor: help; }
+/* each flame's own colour: the powders', and the five rare fuels' */
+:root[data-ui="iron"] .ti-havora { --fl: var(--k-ember-3); }
+:root[data-ui="iron"] .ti-havora [data-flame="cinnabar"] { --fl: color-mix(in srgb, var(--powder-cinnabar) 70%, var(--k-mk-glint)); }
+:root[data-ui="iron"] .ti-havora [data-flame="quicklime"] { --fl: var(--k-mk-glint); }
+:root[data-ui="iron"] .ti-havora [data-flame="borax"] { --fl: color-mix(in srgb, var(--powder-borax) 75%, var(--k-mk-glint)); }
+:root[data-ui="iron"] .ti-havora [data-flame="honey"] { --fl: var(--m-torch-1); }
+:root[data-ui="iron"] .ti-havora [data-flame="amber"] { --fl: var(--m-torch-0); }
+:root[data-ui="iron"] .ti-havora [data-flame="marsh"] { --fl: var(--m-frost-0); }
+:root[data-ui="iron"] .ti-havora [data-flame="mosslight"] { --fl: color-mix(in srgb, var(--m-frost-0) 50%, var(--m-venom)); }
+:root[data-ui="iron"] .ti-havora [data-flame="verdigris"] { --fl: color-mix(in srgb, var(--m-frost-0) 30%, var(--m-leaf-5)); }
+:root[data-ui="iron"] .ti-dot { display: inline-block; width: 8px; height: 8px; margin-right: 7px; background: var(--fl); box-shadow: 0 0 0 2px var(--k-void); }
+:root[data-ui="iron"] .ti-pows { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(4 * var(--m-ap)); margin: calc(2 * var(--m-ap)) 0 calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .ti .ti-pow { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; height: auto; margin: 0; padding: 8px 2px 7px; border: 0; border-radius: 0; background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); cursor: pointer; }
+:root[data-ui="iron"] .ti .ti-pow:hover { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-bronze); }
+:root[data-ui="iron"] .ti .ti-pow[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-mk-brass), inset 0 0 18px color-mix(in srgb, var(--k-ember-2) 28%, transparent); }
+:root[data-ui="iron"] .ti-pow > b { margin-top: 5px; white-space: nowrap; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ti-pow > small { white-space: nowrap; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"]:not(:lang(en)) .ti-pow > small { white-space: normal; text-align: center; }
+:root[data-ui="iron"] .ti-paid { display: grid; grid-template-columns: 1fr auto; margin: calc(2 * var(--m-ap)) 0; padding: 5px 10px 6px 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--fl) 18%, var(--k-body)), var(--k-body)); box-shadow: inset 3px 0 0 var(--fl), 0 0 0 1px var(--k-bronze-dd); font: 700 var(--t-body)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti-paid > em { font-style: normal; text-align: right; }
+:root[data-ui="iron"] .ti-paid > small { font: 500 var(--t-small)/1.3 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ti-paid > .is-paid { text-align: right; font-weight: 700; color: var(--k-gain); }
+:root[data-ui="iron"] .ti-pips { display: flex; align-items: center; gap: 7px; margin: calc(2 * var(--m-ap)) 0; cursor: help; }
+:root[data-ui="iron"] .ti-pips > span { flex: 1; margin-left: 6px; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+/* the boards in the place: what burns, the Tavern's own sign, who is buying */
+:root[data-ui="iron"] .ti .ti-corner { position: absolute; right: 12px; top: 12px; margin: 0; padding-inline: 16px; }
+:root[data-ui="iron"] .ti-firesign { position: absolute; left: 50%; bottom: 12px; min-width: 236px; box-sizing: border-box; padding: 8px 20px 9px; transform: translateX(-50%); text-align: center; background: color-mix(in srgb, var(--k-void) 86%, transparent); box-shadow: 0 0 0 2px var(--k-void), 0 0 0 4px var(--k-bronze-dd), 0 0 0 5px var(--k-void); }
+:root[data-ui="iron"] .ti-firesign > b { display: block; white-space: nowrap; font: 700 var(--t-h2)/1.1 var(--f-display); letter-spacing: .03em; color: var(--fl); }
+:root[data-ui="iron"] .ti-firesign > :is(span, em) { display: block; font: 500 var(--t-small)/1.25 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); }
+:root[data-ui="iron"] .ti-firesign > em { color: var(--k-count); }
+:root[data-ui="iron"] :is(.ti-tavernsign, .ti-roundsign) { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; text-align: center; background: url('../../assets/ui/iron/shop/board.png') 0 0 / calc(64 * var(--m-ap)) 100%; image-rendering: pixelated; }
+:root[data-ui="iron"] .ti-tavernsign { display: flex; align-items: center; gap: 8px; padding: 3px 14px 4px 10px; box-shadow: 0 0 0 2px var(--k-void), 0 0 0 4px var(--m-bronze-1), 0 0 0 6px var(--k-void); }
+:root[data-ui="iron"] .ti-tavernsign > b { font: 700 var(--t-lead)/1.2 var(--f-display); letter-spacing: .05em; color: var(--k-title); text-shadow: 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-roundsign { padding: 9px 26px 10px; box-shadow: 0 0 0 2px var(--k-void), 0 0 0 4px var(--k-bronze-d), 0 0 0 6px var(--k-void), 0 0 26px 6px color-mix(in srgb, var(--k-ember-3) 30%, transparent); }
+:root[data-ui="iron"] .ti-roundsign > b { display: block; font: 700 var(--t-h2)/1.1 var(--f-display); letter-spacing: .02em; color: var(--k-btn-sel); text-shadow: 0 2px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-roundsign > span { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-ink); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(4 * var(--m-ap)); margin: calc(3 * var(--m-ap)) 0; }
+:root[data-ui="iron"] .ti-cards > div { min-width: 0; padding: 8px 10px; background: var(--k-body); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); }
+:root[data-ui="iron"] .ti-cards > .is-next { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-mk-brass); }
+:root[data-ui="iron"] .ti-cards small { display: block; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ti-cards b { display: block; white-space: nowrap; font: 700 var(--t-body)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-gold); }
+:root[data-ui="iron"] .ti-cards > .is-done b { color: var(--k-gain); }
+/* the Hall: its five stages along the foot of the lot, the plaque in brass, the gift */
+:root[data-ui="iron"] .ti-sign.is-left { left: 12px; right: auto; text-align: left; }
+:root[data-ui="iron"] .ti-stages { position: absolute; left: 44px; right: 44px; bottom: 12px; height: 60px; }
+:root[data-ui="iron"] .ti-stages > .ik-bar { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
+:root[data-ui="iron"] .ti-stages > span { position: absolute; top: -3px; display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); white-space: nowrap; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-count); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-stages > .is-first { align-items: flex-start; transform: none; }
+:root[data-ui="iron"] .ti-stages > .is-last { align-items: flex-end; transform: translateX(-100%); }
+:root[data-ui="iron"] .ti-stages i { width: 10px; height: 18px; margin-bottom: 5px; background: var(--k-rule-dark); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 2px var(--k-groove); }
+:root[data-ui="iron"] .ti-stages > .is-got { color: var(--k-label); }
+:root[data-ui="iron"] .ti-stages > .is-got i { background: var(--k-ember-2); box-shadow: 0 0 0 2px var(--k-void), inset 0 0 0 2px var(--k-xp-0); }
+:root[data-ui="iron"] .ti-stages b { font: 700 var(--t-small)/1.15 var(--f-ui); }
+:root[data-ui="iron"] .ti-stages > .is-now b { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti-stages em { font-style: normal; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ti-brass { position: relative; margin: calc(4 * var(--m-ap)) 0 calc(2 * var(--m-ap)); padding: 9px 14px 17px; background: linear-gradient(var(--k-bronze-dd), var(--k-mk-gutter)); box-shadow: inset 0 0 0 2px var(--k-mk-plate-ink), inset 0 0 0 3px var(--k-bronze), inset 0 0 0 5px var(--k-mk-brass-lo); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-title); text-shadow: 0 -1px 0 var(--k-mk-plate-ink); }
+:root[data-ui="iron"] .ti-brass > h4 { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 5px; white-space: nowrap; font: 700 var(--t-body)/1.15 var(--f-label); letter-spacing: .04em; color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti-brass > u { position: absolute; left: 5px; top: 5px; }
+:root[data-ui="iron"] .ti-brass > u:nth-child(even) { left: auto; right: 5px; transform: scaleX(-1); }
+:root[data-ui="iron"] .ti-brass > u:nth-child(3) { top: auto; bottom: 5px; transform: scaleY(-1); }
+:root[data-ui="iron"] .ti-brass > u:nth-child(4) { top: auto; bottom: 5px; transform: scale(-1); }
+:root[data-ui="iron"] .ti-brass > ol { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 18px; margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .ti-brass li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .ti-brass li > i { font-style: normal; color: var(--k-head); }
+:root[data-ui="iron"] .ti-brass li > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: 700; }
+:root[data-ui="iron"] .ti-brass li > em { font-style: normal; }
+:root[data-ui="iron"] .ti-brass li.is-mine > :is(b, em) { color: var(--m-torch-1); }
+:root[data-ui="iron"] .ti-brass li:is(.is-own, .is-rest) { grid-column: 1 / -1; padding-inline: 0 12px; }
+:root[data-ui="iron"] .ti-brass li:not(.is-own, .is-rest) + li:is(.is-own, .is-rest) { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--k-bronze-d); }
+:root[data-ui="iron"] .ti-brass li.is-rest > b { font-weight: 500; }
+:root[data-ui="iron"] .ti-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(3 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .ti-give { display: grid; grid-template-columns: 1fr 1.25fr; gap: calc(3 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] :is(.ti-steps, .ti-give) > button { min-width: 0; margin: 0; padding-inline: var(--m-ap); white-space: nowrap; }
+:root[data-ui="iron"] .ti-give > input { min-width: 0; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-groove); font: 500 var(--t-body)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-value); }
+:root[data-ui="iron"] .ti-give > input:focus-visible { outline: 0; box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 3px var(--k-bronze); }
+
+/* THE HOUSE'S TROPHIES: framed heads on an oak wall, three across (./town-iron/trophies.js draws the wood and the frames) */
+:root[data-ui="iron"] .ti-trophies { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-content: start; min-height: 100%; }
+:root[data-ui="iron"] .ti-trophies > .ti-oak { position: absolute; inset: 0; overflow: hidden; }
+:root[data-ui="iron"] .ti-trophies > span { position: relative; min-width: 0; }
+:root[data-ui="iron"] .ti .ti-trophy { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 0; margin: 0; padding: 14px 4px 8px; border: 0; background: none; cursor: pointer; text-align: center; }
+:root[data-ui="iron"] .ti-trophy > b { margin-top: 5px; font: 700 var(--t-small)/1.15 var(--f-ui); color: var(--k-title); }
+:root[data-ui="iron"] .ti-trophy:is(:hover, :focus-visible) > b { color: var(--k-btn-sel); }
+
+/* ── SHORT SCREENS (1366×768) ── */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .ti-flags { height: 73px; }
+  :root[data-ui="iron"] .ti-flags + .ti-top + .ti-pan > .ti-nm { font-size: var(--t-body); }
+  :root[data-ui="iron"] .ti-pips > i { display: none; }
+  :root[data-ui="iron"] .ti-pips > span { margin-left: 0; }
+  :root[data-ui="iron"] .ti-havora .ti-note { margin: var(--m-ap) 0 calc(2 * var(--m-ap)); line-height: 1.25; }
+  :root[data-ui="iron"] .ti-brass { padding: 6px 12px 15px; }
+  :root[data-ui="iron"] .ti-top { height: calc(46 * var(--m-ap)); }
+  :root[data-ui="iron"] .ti .ti-counter .ik-row { line-height: 1.3; }
+  :root[data-ui="iron"] .ti-pan > .ik-sec { margin-top: calc(2 * var(--m-ap)); }
+  /* an answer stands where the purse did (the top bar holds the gold too), so the panel over it keeps its height */
+  :root[data-ui="iron"] .ti-foot > .ti-said:not(:empty) + .ik-row { display: none; }
+  :root[data-ui="iron"] .ti-line.ti-mat { padding: 1px 0; }
+  :root[data-ui="iron"] .ti-mat > .ik-sock { width: calc(18 * var(--m-ap)); height: calc(18 * var(--m-ap)); background-size: 100% 100%; }
+  :root[data-ui="iron"] .ti-mat > .ik-sock > .hw-ico { left: var(--m-ap); top: var(--m-ap); }
+  :root[data-ui="iron"] .ti-seed { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: calc(4 * var(--m-ap)); align-items: baseline; margin: var(--m-ap) 0; padding: 0 0 0 calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .ti-seed > small { grid-area: 1 / 2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-micro); }
+  :root[data-ui="iron"] .ti-seed > :is(b, em) { font-size: var(--t-small); }
+  :root[data-ui="iron"] .ti-seed > em { grid-area: 1 / 3; }
+  :root[data-ui="iron"] .ti-acts { gap: calc(2 * var(--m-ap)); margin-top: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .ti .ti-door { height: calc(21 * var(--m-ap)); }
+  :root[data-ui="iron"] .ti-doors, :root[data-ui="iron"] .ti-head { margin-bottom: calc(3 * var(--m-ap)); }
+  :root[data-ui="iron"] .ti-head { min-height: calc(24 * var(--m-ap)); }
+  :root[data-ui="iron"] .ti-head:not(.is-deed) > .ti-pic { display: none; }
+  :root[data-ui="iron"] .ti-head.is-deed > .ti-pic, :root[data-ui="iron"] .ti-head.is-deed > .ti-pic > canvas { width: 64px; height: 64px; }
+  :root[data-ui="iron"] .ti-head > .is-home { background-position-x: calc(var(--hw-tier, 0) * -64px); background-size: 384px 64px; }
+}
+
+/* ── THE GREAT HEARTH: a look into its fire at 4 screen px to one (town-iron/firebox.js), what it takes laid on the hearthstone before it ── */
+:root[data-ui="iron"] .ti-hearth .ti-scene { overflow: hidden; }
+:root[data-ui="iron"] .ti-mark { position: absolute; font: 700 var(--t-small)/1 var(--f-ui); font-style: normal; color: var(--k-map-bone); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 2px 3px var(--k-void); }
+:root[data-ui="iron"] .ti-gauge { position: absolute; width: 64px; pointer-events: auto; cursor: help; }
+:root[data-ui="iron"] .ti-rems { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; }
+:root[data-ui="iron"] .ti .ti-rem { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 86px; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: auto; cursor: pointer; }
+:root[data-ui="iron"] .ti-rem > .ik-sock { width: 60px; height: 60px; }
+:root[data-ui="iron"] .ti-rem > .ik-sock > :is(img, svg) { width: 48px; height: 48px; }
+:root[data-ui="iron"] .ti-rem > b { text-align: center; font: 700 var(--t-small)/1.15 var(--f-ui); color: var(--k-map-bone); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }
+:root[data-ui="iron"] .ti-rem:is(:hover, [aria-pressed="true"]) > b { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti-rem[aria-pressed="true"] > .ik-sock { box-shadow: 0 0 0 2px var(--k-mk-brass), 0 0 12px 2px color-mix(in srgb, var(--k-ember-2) 55%, transparent); }
+:root[data-ui="iron"] .ti-rem:focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: var(--m-ap); }
+:root[data-ui="iron"] .ti-thrown { position: absolute; z-index: 1; width: 48px; height: 48px; image-rendering: pixelated; pointer-events: none; }
+:root[data-ui="iron"] .ti-luck { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; cursor: help; }
+:root[data-ui="iron"] .ti-luck > b { font: 700 var(--t-h1)/1.05 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-gold); }
+:root[data-ui="iron"] .ti-luck > span { font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ti-luck i { display: block; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .1em; color: var(--k-head); }
+:root[data-ui="iron"] .ti-hearth .ik-row.is-hint > b { text-decoration: underline dotted var(--k-bronze); text-underline-offset: 3px; cursor: help; }
+:root[data-ui="iron"] .ti-hearth .ik-sec > small { order: 1; font: 500 var(--t-small)/1.15 var(--f-ui); letter-spacing: 0; color: var(--k-loss); }
+:root[data-ui="iron"] .ti-hearth .ik-sec > .ti-said { order: 1; margin: 0; padding: 0; line-height: 1.15; letter-spacing: 0; text-align: right; }
+:root[data-ui="iron"] .ti-bare { padding: 6px 0 4px; }
+:root[data-ui="iron"] .ti-bare > b { font: 700 var(--t-body)/1.3 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ti-keeps { display: flex; flex-direction: column; gap: 2px; margin: 6px 0 8px; }
+:root[data-ui="iron"] .ti .ti-keep { display: flex; align-items: center; justify-content: space-between; min-width: 0; min-height: 0; height: 26px; margin: 0; padding: 0 10px; border: 0; border-radius: 0; background: var(--k-body); box-shadow: inset 0 0 0 1px var(--k-groove); font: 500 var(--t-small)/1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-label); cursor: pointer; }
+:root[data-ui="iron"] .ti-keep > b { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .04em; color: var(--k-ink); }
+:root[data-ui="iron"] .ti .ti-keep:is(:hover, :focus-visible):not(:disabled) { box-shadow: inset 0 0 0 1px var(--k-bronze); }
+:root[data-ui="iron"] .ti .ti-keep[aria-pressed="true"] { background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-2) 16%, var(--k-body)), var(--k-body)); box-shadow: inset 0 0 0 1px var(--k-bronze), inset 3px 0 0 var(--k-ember-2); }
+:root[data-ui="iron"] .ti-keep[aria-pressed="true"] > b { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .ti .ti-keep:disabled { cursor: default; }
+:root[data-ui="iron"] .ti-keep:disabled:not([aria-pressed="true"]) > :is(b, span) { color: var(--k-count); }
+:root[data-ui="iron"] .ti .ti-check { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 0; margin: 0; padding: 2px 0; border: 0; background: none; box-shadow: none; font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-ink); cursor: pointer; }
+:root[data-ui="iron"] .ti-check > i { width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-groove); }
+:root[data-ui="iron"] .ti-check[aria-checked="true"] > i { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
+:root[data-ui="iron"] .ti .ti-check:disabled { color: var(--k-count); cursor: default; }
+/* a low screen: two short facts share a line, the three Auto-burn choices stand side by side and what it takes lies smaller, so every row of the panel is in view. Where
+   that is not enough, the steps of [data-low] (../shell/windows/hearth-iron.js fit) */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .ti-two { display: flex; flex-wrap: wrap; column-gap: 18px; }
+  :root[data-ui="iron"] .ti .ti-counter .ti-two > .ik-row { flex: 1 1 auto; }
+  :root[data-ui="iron"] .ti-hearth .ti-line > :is(.ik-sock, .hw-ico) { width: 40px; height: 40px; }
+  :root[data-ui="iron"] .ti-keeps { flex-direction: row; margin: 4px 0; }
+  :root[data-ui="iron"] .ti .ti-keep { flex: 1 1 auto; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; height: 38px; padding: 0 7px; white-space: nowrap; }
+}
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-luck > b { font-size: var(--t-h2); }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-luck i { display: inline; margin-right: 8px; }
+:root[data-ui="iron"] .ti-hearth[data-low]:not([data-low="0"]) .ti-line { padding: 2px 0; }
+:root[data-ui="iron"] .ti-hearth:is([data-low="2"], [data-low="3"]) .ti-next, :root[data-ui="iron"] .ti-hearth[data-low="3"] .ti-more, :root[data-ui="iron"] .ti-hearth[data-low="4"] .ti-rise { display: none; }
+
+/* ── CHOOSE A SIDE: the road to Morrow across the top (town-iron/camp.js), a side under each camp, what joining costs between them ── */
+:root[data-ui="iron"] .ti-join { display: flex; flex-direction: column; height: auto; }
+:root[data-ui="iron"] .ti-join > .ti-scene { flex: none; height: 340px; overflow: hidden; }
+:root[data-ui="iron"] .ti-cloth { filter: drop-shadow(0 4px 0 color-mix(in srgb, var(--k-void) 45%, transparent)); }
+:root[data-ui="iron"] .ti-sides { flex: 0 1 auto; min-height: 0; display: grid; grid-template-rows: minmax(300px, auto); grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr); column-gap: 26px; margin-top: 12px; overflow: hidden auto; }
+:root[data-ui="iron"] :is(.ti-side, .ti-between) { display: flex; flex-direction: column; min-width: 0; padding: 0 2px; }
+:root[data-ui="iron"] .ti-side > h3 { display: flex; align-items: baseline; gap: 12px; }
+:root[data-ui="iron"] .ti-side > h3 > b { font: 700 var(--t-h2)/1.2 var(--f-display); letter-spacing: .03em; color: var(--k-xp-0); }
+:root[data-ui="iron"] .ti-side.is-last_ember > h3 > b { color: var(--k-loss); }
+:root[data-ui="iron"] .ti-side > h3 > em { font: italic 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .ti-side > blockquote { margin: 6px 0 10px; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ti-side cite { display: block; font: 700 var(--t-small)/1.35 var(--f-label); letter-spacing: .04em; color: var(--k-count); }
+:root[data-ui="iron"] .ti-reward { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; margin-top: 5px; font: 500 var(--t-small)/1.2 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-label); }
+:root[data-ui="iron"] .ti-reward > b { font-weight: 700; color: var(--k-ink); }
+:root[data-ui="iron"] .ti-side.is-lost > :is(h3, blockquote, .ti-reward) { opacity: .5; }
+:root[data-ui="iron"] .ti-between > h3 { margin-bottom: 8px; text-align: center; font: 700 var(--t-lead)/1.35 var(--f-display); letter-spacing: .02em; color: var(--k-value); }
+:root[data-ui="iron"] .ti-lead { margin: 2px 0 8px; text-align: center; text-wrap: balance; font: 500 var(--t-small)/1.35 var(--f-ui); color: var(--k-ink); }
+:root[data-ui="iron"] .ti-between > .ik-row.is-hint > b { text-decoration: underline dotted var(--k-bronze); text-underline-offset: 3px; cursor: help; }
+:root[data-ui="iron"] .ti-side-do { display: flex; gap: 8px; margin-top: auto; padding: 10px 0 2px; }
+:root[data-ui="iron"] .ti-side-do > button { flex: 1; min-width: 0; margin: 0; }
+:root[data-ui="iron"] .ti-side-do > span { flex: 1; text-align: center; font: 700 var(--t-body)/2.1 var(--f-label); letter-spacing: .05em; color: var(--k-meta); }
+:root[data-ui="iron"] .ti-side-do > .is-gain { color: var(--k-gain); }
+/* it stands over the action bar in a large World; in a smaller one the bar and the dock wait under it, as under the Hunt Report */
+:root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: 50%; }
+:root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: hidden; }
+:root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: 0; pointer-events: none; }
+@media (min-width: 1600px) and (min-height: 960px) {
+  :root[data-ui="iron"] .hs-win.is-modal[data-hs-win="faction-join"]:not(.is-moved) { top: calc(50% - 44px); }
+  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) :is(.hi-dock, #panel-world .world-zoom) { visibility: visible; }
+  :root[data-ui="iron"]:has([data-hs-win="faction-join"]:not(.is-leaving)) .hs-widget.is-action-bar { opacity: var(--hs-op, 1); pointer-events: auto; }
+}
+@media (max-height: 899px) { :root[data-ui="iron"] .ti-join > .ti-scene { height: 252px; } }

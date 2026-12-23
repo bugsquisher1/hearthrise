@@ -37,14 +37,14 @@
 //                            AW-70b AW-97 AW-104
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
-import { leaseBrowser } from './_chrome.mjs';
+import { leaseBrowser, launchOptions } from './_chrome.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { mkdtempSync, cpSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin } from './_client-harness.mjs';
+import { ROOT, UID, serve, SDK_STUB, quotesAnswer, waitWin, signIn } from './_client-harness.mjs';
 import { harnessFail, ruleOf, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
@@ -75,8 +75,11 @@ function scripted() {
   s.clock = (ms = 0) => new Date(Date.parse(said) + Date.now() - born + ms).toISOString();
   /* (A case that sets its own clock, AW-24's, keeps it.) */
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
-  s.next = () => {
+  /* (`o.names`: { slot: name }, a case that tells the account's heroes apart; every other field is the one hero's) */
+  s.next = (slot) => {
     const e = withServerLevel(clone(s.env));
+    if (s.names && s.names[slot]) e.name = s.names[slot];
+    if (s.each) s.each(e, slot);   // `o.each`: (envelope, slot), a case whose heroes differ in more than their name
     return Object.assign(e, { version: ++s.version, client_state: clone(s.residue), now: e.now === said ? new Date(Date.parse(said) + Date.now() - born).toISOString() : e.now });
   };
   return s;
@@ -96,9 +99,9 @@ async function stub(page, s) {
     if (s.answer && typeof s.answer[name] === 'function') return json(s.answer[name](body));
     /* an account of ONE hero in four slots (o.oneHero): every other slot answers the bare no_character, as the server does for an empty slot */
     /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
-    if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.oneHero && slot > 0 ? { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] } : s.next())));
+    if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.oneHero && slot > 0 ? { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] } : s.next(slot))));
     if (name === 'hr_load' && s.oneHero && body.p_slot > 0) return json({ ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] });
-    if (name === 'hr_load') return json(s.next());
+    if (name === 'hr_load') return json(s.next(body.p_slot));
     if (name === 'hr-accrue') {
       if (body.verb) {
         await new Promise((ok) => setTimeout(ok, s.delayMs));
@@ -110,9 +113,9 @@ async function stub(page, s) {
             body: JSON.stringify(Object.assign(withServerLevel(clone(s.env)), { version: s.version, ok: false, verb: body.verb, error })) });
         }
         if (s.onEdge) s.onEdge(body);
-        return json(Object.assign({ ok: true, accrued: true }, s.next()));
+        return json(Object.assign({ ok: true, accrued: true }, s.next(body.slot)));
       }
-      return json(Object.assign({ accrued: true }, s.next()));
+      return json(Object.assign({ accrued: true }, s.next(body.slot)));
     }
     if (ITEM_RPCS.includes(name)) { await new Promise((ok) => setTimeout(ok, s.delayMs)); return json(s.reply); }
     /* the Jobs list's read: held back while `s.quotesGate` is pending, then as `s.quotesNo` refuses or the section's fixture answers */
@@ -158,10 +161,7 @@ export async function reloadAndPlay(page) {
 
 async function signInAndPlay(page, base) {
   await page.goto(base + '/play.html', { waitUntil: BOOTED, timeout: BOOT_MS });
-  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-  await page.fill('input[name=email]', 'qa@example.test');
-  await page.fill('input[name=password]', 'not-a-real-password');
-  await page.click('.auth-submit');
+  await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
   return wait(page, () => document.querySelector('.hs-launchers'));
@@ -188,8 +188,9 @@ export async function openWin(page, key, id) {
   /* Chat stands open from the start (Esc passes it by): a caret left in its field would take the key */
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
-  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
-  return waitWin(page, id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line. The wait is a ceiling: a busy machine took over 3 s to
+     fetch a window's file (social-iron and character-iron read "did not open" on a clean copy), and one that never opens is red all the same */
+  return waitWin(page, id, 9000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));
@@ -216,16 +217,24 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
   const { server, port } = await serve(Object.assign({}, HOOK, overrides || {}));
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
+  /* `bars`: a browser that draws its scrollbars, as a player's does. The shared one hides them, so what a bar's coming does to a line never shows there (H93) */
+  let barred = null;
+  const withBars = async () => (barred = barred || await chromium.launch(launchOptions({ headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] })));
   const open = async (o = {}) => {
-    const ctx = await browser.newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
+    const ctx = await (o.bars ? await withBars() : browser).newContext({ viewport: o.viewport || { width: 1440, height: 900 } });
     const page = await ctx.newPage();
+    /* a browser lists 250 files and stops: past them "never asked for" reads true of anything (LO-3's mutant escaped, 2026-12-23) */
+    await page.addInitScript(() => performance.setResourceTimingBufferSize(5000));
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = scripted();
     if (o.shippedFonts) s.shippedFonts = true;
+    if (o.names) s.names = o.names;
+    if (o.each) s.each = o.each;
     if (o.mutateEnv) o.mutateEnv(s.env);
+    if (o.answer) s.answer = Object.assign({}, s.answer, o.answer);   // ready before the page asks: the HUD asks some of them as it stands up
     if (o.oneHero) { s.oneHero = true; s.env.hero_slots = [0, 1, 2, 3]; }
     if (o.residue) Object.assign(s.residue, o.residue);
     /* a case's cards read are the ACCOUNT's now (1039): the coach's reads go to the account's row, the rest of the residue stays the hero's */
@@ -245,6 +254,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     if (e !== STOP) fails.push(harnessFail('a page step', e));
   } finally {
     await browser.close();
+    if (barred) await barred.close();
     server.close();
   }
   return fails;

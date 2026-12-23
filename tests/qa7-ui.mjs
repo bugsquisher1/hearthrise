@@ -93,6 +93,10 @@ async function run(base) {
   const ash = CC.chatCommand('/w bren ashby hi there', two), bren = CC.chatCommand('/w Bren ashbys are here', two), far = CC.chatCommand('/w "Tess Vale" hi', two);
   ok('Q7-5', ash && ash.id === two[2].id && ash.body === 'hi there' && bren && bren.id === two[1].id && bren.body === 'ashbys are here' && far && far.id === null && far.name === 'Tess Vale' && far.body === 'hi',
     'a two-word name was read as ' + JSON.stringify([ash, bren, far]));
+  /* ...one nobody here knows is read as two words too, asked first (played 2026-12-23: "/w Hester Quill thanks" went to "Hester") */
+  const pair = CC.chatCommand('/w Hester Quill thanks for the coal', two), short = CC.chatCommand('/w Hester thanks', two);
+  ok('Q7-5', pair && pair.two && pair.two.name === 'Hester Quill' && pair.two.body === 'thanks for the coal' && pair.name === 'Hester' && ash && !ash.two && far && !far.two && short && !short.two,
+    'an unknown two-word name was read as ' + JSON.stringify([pair, short]));
   ok('Q7-5', CC.chatCommand('hello', known) === null, 'a plain line read as a command');
   const no = CC.chatCommand('/w Nobody hi', known), bare = CC.chatCommand('/w', known);
   /* QA pass 14: a name no conversation or friend holds goes to the server as a name (it finds the hero), never refused here */
@@ -115,7 +119,7 @@ async function run(base) {
   /* Q7-8 */
   const BM = await imp('src/shell/bag-model.js');
   const d = BM.compare('studded_body', 'iron_platebody', { level: 20, equipment: { body: 'iron_platebody' } });
-  const weights = d.filter((x) => / armor$/.test(x.label)).length;
+  const weights = d.filter((x) => / Armor$/.test(x.label)).length;
   const hp = d.find((x) => x.label === 'Max health');
   ok('Q7-8', weights === 2 && !!hp && hp.delta < 0, 'Studded vs a worn Iron Platebody reads ' + JSON.stringify(d));
   ok('Q7-8', read('src/shell/windows/item-tip.js').includes('{ level: opt.level, equipment: opt.equipment }'), 'the tooltip does not hand the compare the hero');

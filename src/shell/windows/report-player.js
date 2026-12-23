@@ -15,6 +15,12 @@ import { keylessOn } from '../key-words.js';
 import { attr, cls, prop, text } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { smallDoor, HOST, hostIn } from './small-iron/door.js';
+
+/* THE NEW INTERFACE'S REPORT PLAYER (?ui=iron, ./small-iron/report.js): its note and its Block box carry these names too */
+const IRON = smallDoor(new URL('./small-iron/report.js', import.meta.url).href + new URL(import.meta.url).search);
+const noteIn = (body) => body.querySelector('.rpp-note, .sm-rp-note');
+const blockIn = (body) => body.querySelector('.rpp-block-on, .sm-rp-block-on');
 
 /* The form, per account and report: a new target starts it over. */
 const FORMS = new WeakMap();
@@ -27,7 +33,8 @@ function formOf(ctx) {
   return { social, r, f };
 }
 
-export function renderReportPlayer() {
+export function renderReportPlayer(ctx) {
+  if (IRON.on(ctx && ctx.doc)) return HOST;
   return '<div class="rp rpp" data-state="edit"><h3 class="hs-sub rpp-who"></h3><p class="hs-note rp-what rpp-what"></p>'
     + '<div class="rpp-reasons" role="radiogroup" aria-label="' + esc(t('moderation.reason')) + '">'
     + REPORT_REASONS.map((x) => '<label class="rp-shot rpp-reason"><input type="radio" name="rpp-reason" value="' + esc(x.id) + '" data-hs-act="report-reason"> ' + esc(x.label) + '</label>').join('')
@@ -37,9 +44,12 @@ export function renderReportPlayer() {
     + '<p class="rp-said" role="status" aria-live="polite"></p></div><p class="hh-empty rpp-none"></p></div>';
 }
 
-renderReportPlayer.events = Object.freeze(['change']);
+const EVENTS = Object.freeze(['change']), IRON_EVENTS = Object.freeze(['change', 'input', 'mouseover', 'mouseout']);
+Object.defineProperty(renderReportPlayer, 'events', { get: () => (IRON.body ? IRON_EVENTS : EVENTS) });
 
 renderReportPlayer.patch = function patchReportPlayer(body, ctx) {
+  const host = hostIn(body), again = () => { if (body.isConnected) renderReportPlayer.patch(body, ctx); };
+  if (host) { IRON.patch(host, again, (m) => m.patchReport(host, ctx, formOf(ctx), again)); return; }
   const root = body.querySelector('.rpp');
   if (!root) return;
   const { social, r, f } = formOf(ctx);
@@ -69,23 +79,23 @@ renderReportPlayer.patch = function patchReportPlayer(body, ctx) {
 
 async function send(ctx, body) {
   const { social, r, f } = formOf(ctx);
-  const root = body.querySelector('.rpp');
   if (!r || !f.reason || f.state === 'sending' || f.state === 'sent' || !ctx.character) return;
-  const block = root.querySelector('.rpp-block-on').checked && !(social.blocks && social.blocks.has(r.id));
+  const block = blockIn(body).checked && !(social.blocks && social.blocks.has(r.id));
   f.state = 'sending'; f.said = '';
   renderReportPlayer.patch(body, ctx);
-  const res = await sendReport(ctx.account, ctx.character.slot, r, f.reason, root.querySelector('.rpp-note').value);
+  const res = await sendReport(ctx.account, ctx.character.slot, r, f.reason, noteIn(body).value);
   let blockedNow = false;
   if (block) { try { const b = await social.blocks.set(r.id, true); blockedNow = !b || b.ok !== false; } catch (e) { blockedNow = false; } }
   f.state = res.ok ? 'sent' : 'failed';
   const said = res.ok ? t('moderation.report_sent') : refusalText(res, ctx.character);
   f.said = blockedNow ? t('moderation.said_blocked', { said, name: r.name }) : said;
-  if (res.ok) prop(root.querySelector('.rpp-note'), 'value', '');
+  if (res.ok) prop(noteIn(body), 'value', '');
   if (body.isConnected) renderReportPlayer.patch(body, ctx);
 }
 
 renderReportPlayer.act = function actReportPlayer(ctx, body, action, ev, el) {
-  const { f } = formOf(ctx);
+  const { f } = formOf(ctx), host = hostIn(body);
+  if (host && (!IRON.body || IRON.body.actReport(ctx, host, action, ev, el, formOf(ctx)))) return false;
   if (action === 'report-reason' && ev.type === 'change') {
     if (f.state === 'failed') { f.state = 'edit'; f.said = ''; }
     f.reason = el.value;

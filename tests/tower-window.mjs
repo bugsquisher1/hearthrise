@@ -90,6 +90,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
+import { leftAs } from './_left.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -100,6 +101,8 @@ import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
 import { bootAnswer } from './_boot-answer.mjs';
+/* the words a door head or tip label should read, from the text table (§11 labels move; the rule is the row, not its wording) */
+const { t } = await import(pathToFileURL(join(ROOT, 'src/render/player-text.js')).href);
 /* the reveal's frame lays the chest's frame centred on its foot (tools/world-art/tower-art.mjs): CSS px from the reveal's left to the chest's */
 const REVEAL_IN = (TOWER_ART.CHEST_AT.x - TOWER_ART.REVEAL_AT.x) * SCALE;
 
@@ -138,6 +141,8 @@ function section(o = {}) {
 const OPEN_GATES = Object.freeze({ tower: { need: 10, level: 12, ok: true, short: [] }, calls: {} });
 const gates = (level, short = []) => ({ tower: { need: 10, level, ok: level >= 10 && !short.length, short }, calls: {} });
 const wait = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+/* the end card opens by itself when the page loads on an ended climb; L opens it only where it has not, since on an open one L closes it */
+const endCard = async (page) => { if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000))) await page.keyboard.press('l'); };
 
 async function stub(page, s) {
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
@@ -325,7 +330,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         /* the column: only what a player acts on, label and value (the mode's own pay, the rules), Best Floor, Next Key (the server's key
            row for the next landing) and a tick a floor toward it; no rank with no field */
         /* "Kill XP" says of what (audit 2026-11-18 A5: a bare "37.5%") */
-        if (!v || v.rows.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3 min per floor'
+        if (!v || v.rows.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3m per floor'
           || /Floors: one room|Party: solo|Keys open|this week|60 floors|under your best/i.test(v.pane))
           fails.push('TW-2 the column rows read ' + JSON.stringify(v && v.rows));
         /* BEFORE ENTERING, AS A HUNT'S CARD SAYS IT (audit 2026-11-18 A5: 56 Salted Shrimp from the store, 794 gp, and no word before Enter): the bar's
@@ -572,7 +577,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
           })() };
       });
       const v = await afterOf();
-      if (!v || !v.shown || v.head !== 'When the hunt ends' || v.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
+      if (!v || !v.shown || v.head !== t('away.when_ends') || v.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
         || v.value !== 'train:melee' || v.note !== 'Costs 122 gp an hour, for up to 12 hours. If you run out of gold, your hero waits in town.' || v.off || !v.overEnter || v.go !== 'on' || !v.beforeWhole)
         fails.push('TW-11 the Climb\'s door reads ' + JSON.stringify(v));
       /* ONE RULE OVER THE DOOR (v0.2.141 gate: the last shown stat row's divider stood 4 px over the foot's own rule): the last row the Climb's
@@ -672,7 +677,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env = Object.assign(clone(BASE_ENV), { hunt, name: 'Corrabelle Wintermos' });
       s.tower = section({ best: 19, checkpoints: [0, 10], last: { session: SID, start: 11, top: 19, floors: 9, end_reason: 'died', ended_at: new Date().toISOString(), keys: [], withheld: 0, best_before: 12 } });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       if (!(await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .te-stage .tt-mk')))) fails.push('TW-12 CONTROL: no end card');
       else {
         const e = await marksOf(page, '[data-hs-win="hunt-summary"] .te-stage');
@@ -888,7 +893,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await openTower(page, 'chest');
       let c = await chestView(page);
       /* one family: an ember a chest left this week, the count, keys held; no family name (the window's only family) */
-      if (c.fams.join(' || ') !== 'Opens left 4 / 6 [111100] | Keys held (all heroes) 3 / 30' || !/^Week resets: /.test(c.resets || '')) fails.push('TW-7 the Tower family reads ' + JSON.stringify([c.fams, c.resets]));
+      if (c.fams.join(' || ') !== 'Opens left 4 / 6 [111100] | Keys held (all heroes) 3 / 30' || leftAs(c.resets || '') !== 'Week resets in {left}') fails.push('TW-7 the Tower family reads ' + JSON.stringify([c.fams, c.resets]));
       if (c.use !== 'on' || c.all !== 'on') fails.push('TW-7 Use/Use all with 4 chests left read ' + JSON.stringify([c.use, c.all]));
       /* one chest left of the week: Use on, Use all off (it would open past the server's week) */
       s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, opened: 5 });
@@ -1005,7 +1010,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       const last = (bestBefore) => ({ session: SID, start: 21, top: 32, floors: 12, end_reason: 'died', ended_at: new Date().toISOString(), keys: [{ landing: 30, key: 'bronze' }], withheld: 1, first_gold: 5000, best_before: bestBefore, board: BOARD });
       s.tower = section({ best: 32, checkpoints: [0, 10, 20, 30], last: last(27) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       const cardOf = () => page.evaluate(() => {
         const w = document.querySelector('[data-hs-win="hunt-summary"]'), c = w && w.querySelector('.hsum-climb');
         if (!c || c.hidden) return null;
@@ -1031,7 +1036,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         || /died|\byou\b/i.test(got.text + got.reason)) fails.push('TW-6 the end card reads ' + JSON.stringify(got));
       if (!got || got.keys.join() !== 'Bronze Key x1 | Floor 30' || got.run !== 12 * 8 || got.marks.join() !== 'you:Floor 32'
         || got.labels.join(' | ') !== 'New Best | 30 Bronze | 27 Old best | 21 Start') fails.push('TW-6 the run on the tower reads ' + JSON.stringify(got && [got.keys, got.run, got.marks, got.labels]));
-      if (!got || got.again !== 'hidden' || got.tower !== 'on:Open chest' || got.climb !== 'on:Climb again') fails.push('TW-6 the card\'s presses read ' + JSON.stringify(got));
+      if (!got || got.again !== 'hidden' || got.tower !== 'on:Open chest' || got.climb !== 'on:Climb Again') fails.push('TW-6 the card\'s presses read ' + JSON.stringify(got));
       /* THE KEYS THIS CLIMB EARNED (Andy 2026-11-19: one climb minted 18 keys a hero and the chest's 6 opens left 12, which read as keys the
          chest gave back): the box says Keys earned, and each kind the landings it came from on this run, never only the highest */
       if (!got || got.keysHead !== 'Keys earned') fails.push('TW-6 the end card\'s keys are headed ' + JSON.stringify(got && got.keysHead) + ', not Keys earned');
@@ -1046,7 +1051,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.tower = section({ best: 47, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(27), { top: 47, floors: 27, withheld: 0,
         keys: [{ landing: 30, key: 'bronze' }, { landing: 40, key: 'silver' }, { landing: 10, key: 'bronze' }, { landing: 20, key: 'bronze' }] }) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => document.querySelectorAll('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-key').length === 2, null, 8000);
       got = await cardOf();
       if (!got || got.keys.join() !== 'Bronze Key x3 | Floors 10 to 30,Silver Key x1 | Floor 40' || got.keysHead !== 'Keys earned')
@@ -1054,18 +1059,18 @@ async function checks(overrides, shots, { arm = null } = {}) {
       /* a climb that set no record (the server's best_before null): no New Best, no old best, no Rank or Passed (its board place is no news); with no key, Climb again is the press */
       s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { keys: [], withheld: 0, first_gold: 0 }) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows .tt-row'), null, 8000);
       got = await cardOf();
       if (!got || got.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Knocked out: Floor 33 | XP lost: None' || got.labels.join(' | ') !== '21 Start'
-        || got.tower !== 'hidden' || got.climb !== 'on:Climb again') fails.push('TW-6 a climb that set no record reads ' + JSON.stringify(got));
+        || got.tower !== 'hidden' || got.climb !== 'on:Climb Again') fails.push('TW-6 a climb that set no record reads ' + JSON.stringify(got));
       if (got && got.climb) {
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
         if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="climb"].is-on')))) fails.push('TW-6 Climb again opened no Climb tab');
       }
       s.tower = section({ best: 32, checkpoints: [0, 10, 20, 30], last: last(27) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => !!document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]:not([hidden])'), null, 8000);
       await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower"]').click());
       if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="chest"].is-on')))) fails.push('TW-6 Open chest opened no Chest tab');
@@ -1098,7 +1103,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       s.env = Object.assign(clone(s.env), { hunt: left, death_log: [] });
       s.tower = section({ best: 40, checkpoints: [0, 10, 20, 30, 40], last: Object.assign(last(null), { session: SID2, end_reason: 'party_member_left', keys: [], withheld: 0, first_gold: 0 }) });
       await replay(page);
-      await page.keyboard.press('l');
+      await endCard(page);
       await wait(page, () => /A party member left/.test(document.querySelector('[data-hs-win="hunt-summary"] .hsum-climb:not([hidden]) .te-rows')?.textContent || ''), null, 8000);
       const gone = await cardOf();
       if (!gone || gone.rows.join(' | ') !== 'Floors cleared: 21 to 32 | Ended: A party member left' || /gathering/i.test(gone.reason) || gone.steps.includes('bless'))
@@ -1125,9 +1130,10 @@ async function checks(overrides, shots, { arm = null } = {}) {
         await page.waitForTimeout(200);
         if ((await strip()) !== 'Use') fails.push('TW-9 the bundle\'s strip offers ' + JSON.stringify(await strip()));
         await page.hover(POCKET);
-        await wait(page, () => /Used for/.test(document.querySelector('.hw-tip.is-on')?.textContent || ''), null, 3000);
-        const used = await page.evaluate(() => Array.from(document.querySelectorAll('.hw-tip.is-on .hw-tip-line')).map((p) => p.textContent).find((x) => x.startsWith('Used for')) || '');
-        if (used !== 'Used forUnlocks the Key Warden outfit for this hero') fails.push('TW-9 the bundle\'s tip reads ' + JSON.stringify(used));
+        const USED = t('panes.used_for');
+        await wait(page, (u) => (document.querySelector('.hw-tip.is-on')?.textContent || '').includes(u), USED, 3000);
+        const used = await page.evaluate((u) => Array.from(document.querySelectorAll('.hw-tip.is-on .hw-tip-line')).map((p) => p.textContent).find((x) => x.startsWith(u)) || '', USED);
+        if (used !== USED + 'Unlocks the Key Warden outfit for this hero') fails.push('TW-9 the bundle\'s tip reads ' + JSON.stringify(used));
         /* the menu: the first Use asks again on its own line and the menu stays; the second sends the one intent */
         await page.click(POCKET, { button: 'right' });
         await wait(page, () => document.querySelector('.hw-menu.is-on [data-hs-act="m-use"]'), null, 3000);
@@ -1223,7 +1229,7 @@ const MUTANTS = [
   ['TW-2 the first-climb gold is offered twice', 'src/shell/windows/tower.js', '(tw.firstPaid === null ? tw.bestFloor : tw.firstPaid)', 'tw.bestFloor'],
   ['TW-6 the end card drops the gold the first landings paid', 'src/shell/tower-words.js', 'if (run && run.firstGold > 0)', 'if (false)'],
   ['TW-2 a seat\'s marker forgets its colors', 'src/shell/windows/tower.js', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }', 'sprite: outfitSprite(p.outfit, roleOf(p.seat)) }'],
-  ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],
+  ['TW-6 the end card\'s head names no end (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "climb ? [reasonWords(cur, nameOf(cs), null, null), wall || (!ironOn(ctx) && cur.reason === 'died' && out && out.v)].filter(Boolean).map((x, k, all) => (all.length > 1 && !/[.!?…]$/.test(x) ? x + '.' : x)).join(' ') :", "climb ? '' :"],
   ['TW-6 the end card\'s hero forgets its colors', 'src/shell/tower-end-card.js', 'sprite: heroSprite(cs), dye: heroDye(cs) }', 'sprite: heroSprite(cs) }'],
   /* audit 2026-11-29 R-26: a number on the tower or the chest names what it counts */
   ['TW-4 a key slot\'s count names nothing again ("x0")', 'src/shell/windows/tower-chest.js', "t('tower.key_held', { count: whole(k.heldAll) })", "t('tower.count', { count: whole(k.heldAll) })"],
@@ -1254,7 +1260,7 @@ const MUTANTS = [
   ['TW-3 the parser keeps a forged checkpoint', 'src/session/tower-sections.js', '  const out = v.slice(0, max).map((x) => (Number.isSafeInteger(x) && x >= 0 ? x : null));', '  const out = v.slice(0, max);'],
   ['TW-3 a dropped checkpoint is still sent', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];'],
   ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[0];'],
-  ['TW-3 a party seat that does not lead may press Enter', 'src/shell/windows/tower.js', "  if (party && !party.isLeader) return t('tower.off_leader');", '  if (false) return \'\';'],
+  ['TW-3 a party seat that does not lead may press Enter', 'src/shell/windows/tower.js', "  if (party && !starterOf(cs, peers)) return t('tower.off_leader');", '  if (false) return \'\';'],
   ['TW-13 the window stays over the climb it started', 'src/shell/windows/tower.js', '  if (sc.closeOnHunt && hunting) {', '  if (sc.closeOnHunt && !hunting) {'],
   ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);\n      /* ...and what else lay open: the Hunts window under this one came back over the climb (playtest loop 3, 2026-12-20) */\n      if (ctx.wm.clearWay) ctx.wm.clearWay(); });", ' });'],
   ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
@@ -1262,7 +1268,7 @@ const MUTANTS = [
   ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],
   ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
   ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],
-  ['TW-4 Use sends a stoke count of its own', 'src/session/tower-intents.js', 'p_count: count, p_stokes: null, p_idem: newIdem()', 'p_count: count, p_stokes: 1, p_idem: newIdem()'],
+  ['TW-4 Use sends a stoke count of its own', 'src/session/tower-intents.js', 'p_count: count, p_stokes: stokes, p_idem: newIdem()', 'p_count: count, p_stokes: 1, p_idem: newIdem()'],
   ['TW-4 the chance is the page\'s own', 'src/shell/windows/tower-chest.js', "k.chancePpm !== null ? ppmWords(k.chancePpm) : ''", "k.chancePpm !== null ? ppmWords(k.basePm * 1000) : ''"],
   ['TW-4 Use is on while hunting', 'src/shell/windows/tower-chest.js', "  if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
   ['TW-4 a key with no weapons opens', 'src/shell/windows/tower-chest.js', "  if (!k.ready) return k.gear === 'armor' ? t('catacomb.not_ready') : t('tower.not_ready');", '  if (false) return \'\';'],
@@ -1300,7 +1306,7 @@ const MUTANTS = [
   ['TW-5 the phone\'s start pick under a thumb', 'src/styles/tower.css', '  .tt-start-row .hh-select { min-height: 40px; }\n', ''],
   ['TW-5 the phone\'s tower keeps every swipe', 'src/styles/tower.css', '  .tt-climb-stage { overscroll-behavior-y: auto; }\n', ''],
   ['TW-5 the phone\'s door squeezed into two columns', 'src/styles/tower.css', '  .tt-foot, .tt-foot.tc-foot { display: block; position: static;', '  .tt-foot, .tt-foot.tc-foot { position: static;'],
-  ['TW-12 the window rises over the bar again', 'src/data/shell-windows.js', "glyph: 'uiFlame', width: 660, object: 'ledger', menuTabs", "glyph: 'uiFlame', width: 660, object: 'ledger', rise: true, menuTabs"],
+  ['TW-12 the window rises over the bar again', 'src/data/shell-windows.js', "width: 660, object: 'ledger', menuTabs", "width: 660, object: 'ledger', rise: true, menuTabs"],
   ['TW-12 the door\'s boxes stand one under the other', 'src/styles/tower.css', '.tt-climb-foot, .tk-foot { display: grid;', '.tt-climb-foot, .tk-foot { display: block;'],
   ['TW-12 a pane among its hidden ones is a row', 'src/shell/window-fit.js', '!PART.test(k.tagName) && kids.some(', 'kids.some('],
   ['TW-12 a long name runs off the stage', 'src/styles/tower.css', '-webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;', 'white-space: nowrap;'],

@@ -68,6 +68,15 @@ export async function readServed(url, doFetch) {
   } catch (e) { return null; }
 }
 
+/**
+ * Is a server answering at `url`: any answer but its own failure (a 5xx) is yes, a refused key included; what it said is not read. No token
+ * (the sign-in screen asks before anyone signs in: src/app/iron/servers.js). Never throws.
+ * @param {string} url
+ */
+export async function readUp(url) {
+  try { return (await globalThis.fetch(url, { method: 'GET', cache: 'no-store' })).status < 500; } catch (e) { return false; }
+}
+
 /** The only files readLegal() will ask for: the pages players read from the sign-in screens (src/app/legal-reader.js). */
 export const LEGAL_PATHS = Object.freeze(['legal/PRIVACY_POLICY.md', 'legal/TERMS_OF_SERVICE.md', 'legal/pt-BR/PRIVACY_POLICY.md', 'legal/pt-BR/TERMS_OF_SERVICE.md',
   'legal/pl-PL/PRIVACY_POLICY.md', 'legal/pl-PL/TERMS_OF_SERVICE.md']);
@@ -203,7 +212,8 @@ export function createServerLink(o) {
     rpc: (name, args, opt) => {
       if (!/^[a-z_][a-z0-9_]*$/.test(String(name))) return Promise.resolve({ ok: false, status: 0, error: 'bad_rpc', closed: false });
       const path = '/rest/v1/rpc/' + name;
-      if (args && typeof args.p_idem === 'string' && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));
+      /* `opt.again`: a press the player waits on that repeats safely, so it carries no key. A lost answer of it is asked for again the same way. */
+      if (args && (typeof args.p_idem === 'string' || (opt && opt.again)) && !BACKGROUND.has(name)) return keys.press(path, args, 'p_idem', (a) => post(path, a));
       return post(path, args, !!(opt && opt.keepalive));
     },
     accrue: (asked) => {

@@ -118,12 +118,15 @@ function sowOn(body, s) {
   s.env.farm_land.plots.push({ i: body.p_plot_idx, crop: body.p_crop, ready: false, ready_in_s: 21600, waterable: true, regrows_left: null, by: 0, by_name: 'Alda', extra: false });
   return { ok: true, plot: body.p_plot_idx, crop: body.p_crop };
 }
-/* FW-10: Farming at the carrot's on tier-2 land, two empty plots, no carrot seed, and the Shop's seed counter (its server offers) */
+/* FW-10: Farming at the carrot's on tier-2 land, two empty plots, no carrot seed, and the Shop's seed counter (its server offers). The live Shop
+   sells gear over the seeds, so the fixture's does too: with no gear the Buy tab is short enough (since its lists lost their standing lines,
+   2026-12-21) that the seed row stood in view without the link's reveal, and the 'seed row out of view' mutant went uncaught. */
+const SHOP_GEAR = ['bronze', 'iron'].flatMap((m, i) => ['helm', 'platebody', 'platelegs', 'boots', 'gauntlets', 'belt'].map((p, j) => ({ offer: 'supply.' + m + '_' + p, item: m + '_' + p, kind: 'gear', price: 20 + 40 * i + j })));
 const SEEDLESS = {
   farm_land: { cap: 2, plot_level: 2, upgrade: null, plots: [] },
   trade_jobs: tradesAt(CARROT_REQ),
   inventory: Object.assign(clone(BASE_ENV.inventory), { turnip_seed: 4 }),
-  shop: Object.assign(clone(BASE_ENV.shop), { offers: BASE_ENV.shop.offers.concat([
+  shop: Object.assign(clone(BASE_ENV.shop), { offers: BASE_ENV.shop.offers.concat(SHOP_GEAR, [
     { offer: 'supply.turnip_seed', item: 'turnip_seed', kind: 'seed', price: 5 }, { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 10 }]) }),
 };
 const CLEAR = { ok: true, plot: 1, crop: 'tomato', produce: 'tomato', qty: 3, xp: 4410, regrew: false, withered: false, extra: false, cleared: true, regrows_left: null };
@@ -210,7 +213,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         if (errors.length) fails.push('FW-1 console errors: ' + errors.join(' | ').slice(0, 300));
         const plots = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.querySelector('.hw-plot-say').textContent));
-        if (plots.length !== 3 || !/^Turnip1 h 30 m left$/.test(plots[0]) || plots[1] !== 'TurnipReady' || plots[2] !== 'Empty') fails.push('FW-1 the field reads ' + JSON.stringify(plots));
+        if (plots.length !== 3 || !/^Turnip1h 30m left$/.test(plots[0]) || plots[1] !== 'TurnipReady' || plots[2] !== 'Empty') fails.push('FW-1 the field reads ' + JSON.stringify(plots));
         /* THE PLOT'S WORDS STAND CENTRED UNDER IT, as its press does (v0.2.141 gate: "Empty" at the left edge over a centred Plant): the words' own
            extent, not their box (a box can stretch the plot's width and still hold its words at the left) */
         const off = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => {
@@ -239,7 +242,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] button').disabled))) fails.push('FW-2 carrot can be planted at Farming 1');
         /* the tier line agrees with the picker (playtest 2026-10-29 #12): the soil needs Farming 5, the carrot itself its own (CARROT_REQ) */
         const tier = await txt(page, W + '.hw-tier');
-        if (!new RegExp('^Your soil grows Turnip\\. Better soil adds Carrot \\(Farming ' + CARROT_REQ + '\\).*\\. Improving it needs Farming 5\\.$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
+        if (!new RegExp('^Soil Tier 1 ?Crops Turnip ?Next Tier Adds Carrot \\(Farming ' + CARROT_REQ + '\\).* ?Requires Farming 5$').test(tier || '')) fails.push('FW-2 the tier line reads ' + JSON.stringify(tier) + ' beside "Needs Farming ' + CARROT_REQ + '"');
         /* the tier is priced in gold only: the Farmer's Deed left the catalogue with its sources (2026-10-23) and its server
            payment with lane/c-dead-plot-deed (2026-11-07), so the line never offers one */
         if (/Deed/.test(tier || '')) fails.push('FW-2 the tier line offers a Farmer\'s Deed, which no player can get: ' + JSON.stringify(tier));
@@ -284,14 +287,14 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         /* in Details, a press away (Tyler 2026-12-19) */
         if (await page.isVisible(W + '.hw-farm-shared')) fails.push('FW-7 the Farm opens with Details open');
         if (await page.isVisible(W + '.hs-more > summary')) await page.click(W + '.hs-more > summary');
-        if (!(await shown(page, W + '.hw-farm-shared')) || !/^All your heroes share this land and one Farming Level\. Any of them can harvest any plot\.$/.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
+        if (!(await shown(page, W + '.hw-farm-shared')) || !/^Shared by All Heroes: Plots and Farming Level$/.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
         const drawn = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.getAttribute('data-plot')));
         if (drawn.join() !== '0,1,3') fails.push('FW-7 the field draws plots ' + JSON.stringify(drawn) + ', want 0,1 and the extra 3');
         const by0 = await txt(page, W + '.hw-plot[data-plot="0"] .hw-plot-by');
         if (by0 !== 'Planted by Bren') fails.push('FW-7 plot 0 says ' + JSON.stringify(by0) + ', want "Planted by Bren"');
         const by3 = await txt(page, W + '.hw-plot[data-plot="3"] .hw-plot-by');
         if (!/^Planted by Alda\. This extra plot goes away after you harvest it\.$/.test(by3 || '') || !(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-plot[data-plot="3"]').classList.contains('is-extra')))) fails.push('FW-7 the extra plot says ' + JSON.stringify(by3));
-        if (!/^You can plant 2 plots\. 1 extra plot disappears after you harvest it\.$/.test((await txt(page, W + '.hw-farm-land')) || '')) fails.push('FW-7 the land line reads ' + JSON.stringify(await txt(page, W + '.hw-farm-land')));
+        if (!/^Plots: \d \/ 2 Extra Plots: 1 \(single harvest\)$/.test((await txt(page, W + '.hw-farm-land')) || '')) fails.push('FW-7 the land line reads ' + JSON.stringify(await txt(page, W + '.hw-farm-land')));
         const lone = await txt(page, W + '.hw-plot[data-plot="3"] .hw-harvest');
         if (lone !== 'Harvest') fails.push('FW-7 the extra plot\'s one button reads ' + JSON.stringify(lone) + ', want "Harvest" (it never replants)');
         await press(page, W + '.hw-plot[data-plot="3"] .hw-harvest', 'FW-7');
@@ -361,7 +364,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const head = await txt(page, W + '.hw-sow.is-on .hw-sow-head');
         const top1 = (await view(sow)).top;
         const gone = await page.evaluate(() => window.__sowGone);
-        if (head !== 'Plant in plot 3' || gone || top1 !== top0) fails.push('FW-9 after a plant the picker reads ' + JSON.stringify(head) + ' (want "Plant in plot 3"), hid ' + gone + ' time(s), scroll ' + top0 + ' -> ' + top1);
+        if (head !== 'Plot 3' || gone || top1 !== top0) fails.push('FW-9 after a plant the picker reads ' + JSON.stringify(head) + ' (want "Plot 3"), hid ' + gone + ' time(s), scroll ' + top0 + ' -> ' + top1);
         const all = W + '.hw-seeds li[data-crop="carrot"] [data-hs-act="sowall"]';
         const label = await txt(page, all);
         if (label !== 'Plant 2 empty plots' || !(await shown(page, all))) fails.push('FW-9 the sweep reads ' + JSON.stringify(label));
@@ -385,7 +388,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const link = W + '.hw-seeds li[data-crop="carrot"] small .hs-goto';
       /* the dot before the link is the line's own (format.js sepHtml), never a word left at a line's end when the link wraps (qa-mid-1211 b) */
       const dot = await page.evaluate((q) => { const a = document.querySelector(q), d = a && a.previousElementSibling; return !!d && d.classList.contains('hh-sep'); }, link);
-      if (!/^Grows in 6 h\. No seeds · Shop: 10 gp$/.test(said || '') || !dot || (await txt(page, link)) !== 'Shop: 10 gp')
+      if (!/^Grows in 6h\. No seeds · Shop: 10 gp$/.test(said || '') || !dot || (await txt(page, link)) !== 'Shop: 10 gp')
         fails.push('FW-10 the carrot row reads ' + JSON.stringify(said) + ' with the link ' + JSON.stringify(await txt(page, link)) + (dot ? '' : ', its dot a word'));
       else if (!(await page.evaluate(() => document.querySelector('[data-hs-win="farm"] .hw-seeds li[data-crop="carrot"] [data-hs-act="sow"]').disabled)))
         fails.push('FW-10 a crop with no seed can be planted');
@@ -416,11 +419,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const { ctx, page, errors, s, opened } = await open(clone(TEND), { hr_farm_tend: TENDED });
       if (!opened) fails.push('FW-11 the Farm did not open with a tend bill');
       else {
-        const bill = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].map((li) => li.textContent));
+        const bill = () => page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].map((li) => li.textContent.trim()));
         const goSel = W + '[data-hs-act="tend"]';
-        const want = ['Harvest 1 ready plot', 'Replant 1 plot (same crop)', 'Buys 1 Turnip Seed for 5 gp', 'Water 2 plots', 'Plot 3 is empty. Pick a crop to plant it.'];
+        const want = ['Harvest 1 plot', 'Replant 1 plot', 'Seeds Bought 1 Turnip Seed', 'Seed Cost 5 gp', 'Water 2 plots', 'Plot 3 Empty'];
         if (!(await shown(page, W + '.hw-tend')) || JSON.stringify(await bill()) !== JSON.stringify(want)) fails.push('FW-11 the bill reads ' + JSON.stringify(await bill()));
-        if ((await txt(page, goSel)) !== 'Tend the field for 5 gp') fails.push('FW-11 the press reads ' + JSON.stringify(await txt(page, goSel)));
+        if ((await txt(page, goSel)) !== 'Tend Field for 5 gp') fails.push('FW-11 the press reads ' + JSON.stringify(await txt(page, goSel)));
         if (await press(page, goSel, 'FW-11')) {
           const off = await wait(page, () => !!document.querySelector('[data-hs-win="farm"] .hw-farm.is-pending')
             && document.querySelector('[data-hs-win="farm"] [data-hs-act="tend"]').disabled
@@ -435,8 +438,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         }
         /* Plant with: Turnip in every plot it plants, the server's compact bill for it, then one press carrying that crop and that gold */
         await page.selectOption(W + '[data-hs-act="tendcrop"]', 'turnip');
-        const picked = await wait(page, () => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].some((li) => li.textContent === 'Plant Turnip in 2 plots'), null, 2000);
-        if (!picked || !(await bill()).includes('Buys 2 Turnip Seeds for 10 gp') || (await txt(page, goSel)) !== 'Tend the field for 10 gp')
+        const picked = await wait(page, () => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].some((li) => li.textContent.trim() === 'Plant Turnip 2 plots'), null, 2000);
+        if (!picked || !(await bill()).includes('Seeds Bought 2 Turnip Seeds') || !(await bill()).includes('Seed Cost 10 gp') || (await txt(page, goSel)) !== 'Tend Field for 10 gp')
           fails.push('FW-11 the bill for Turnip reads ' + JSON.stringify(await bill()) + ' / ' + JSON.stringify(await txt(page, goSel)));
         else if (await press(page, goSel, 'FW-11')) {
           await idle(page);
@@ -465,7 +468,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           return { press: [Math.round(q.top), Math.round(q.bottom)], body: [Math.round(w.top), Math.round(w.bottom)], whole: q.height > 0 && q.top >= w.top && q.bottom <= Math.min(w.bottom, innerHeight), hit };
         });
         if (!seen.whole || !seen.hit) fails.push('FW-14 at ' + at + ' Tend the field opens out of view: ' + JSON.stringify(seen));
-        if (!(await shown(page, W + '.hw-water-does')) || (await txt(page, W + '.hw-water-does')) !== 'Watering makes a crop grow twice as fast for 2 h.') fails.push('FW-14 Water does not say what it does: ' + JSON.stringify(await txt(page, W + '.hw-water-does')));
+        if (!(await shown(page, W + '.hw-water-does')) || (await txt(page, W + '.hw-water-does')) !== 'Watering: 2× Growth Speed for 2h') fails.push('FW-14 Water does not say what it does: ' + JSON.stringify(await txt(page, W + '.hw-water-does')));
       }
       await ctx.close();
     }
@@ -476,8 +479,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!opened) fails.push('FW-11 the Farm did not open with an empty bill');
       else {
         const go = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="farm"] [data-hs-act="tend"]'); return b ? [b.textContent, b.disabled] : null; });
-        const lines = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].map((li) => li.textContent));
-        if (JSON.stringify(go) !== JSON.stringify(['Tend the field', true]) || JSON.stringify(lines) !== JSON.stringify(['The field needs nothing now.'])
+        const lines = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-tend-bill li')].map((li) => li.textContent.trim()));
+        if (JSON.stringify(go) !== JSON.stringify(['Tend Field', true]) || JSON.stringify(lines) !== JSON.stringify(['None'])
           || await shown(page, W + '.hw-tend-pick')) fails.push('FW-11 with nothing to do the press reads ' + JSON.stringify(go) + ' and the bill ' + JSON.stringify(lines));
       }
       await ctx.close();
@@ -487,7 +490,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       const { ctx, page } = await open(clone(FARM), {}, null, async (p) => {
         await p.route('**/farm-body.js*', (r) => { asked.push(r.request().url()); return asked.length === 1 ? r.abort() : r.continue(); });
       }, () => asked.length);
-      const said = await wait(page, () => /^I couldn.t load this\. I.m trying again…$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
+      const said = await wait(page, () => /^Couldn.t load this\. Retrying…$/.test((document.querySelector('[data-hs-win="farm"] [data-farm-door]') || {}).textContent || ''), null, 4000);
       if (!said) fails.push('FW-12 a failed fetch reads ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
       if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 9000))) fails.push('FW-12 the Farm never came after a failed fetch (' + asked.length + ' asks)');
       /* the failed ask, the file itself, and (this server says no-store, so nothing is cached) the import's own read of it */
@@ -569,7 +572,7 @@ const MUTANTS = [
   /* Two layers keep Enter on the link: goto.js ownsKey in the shell, and the window manager's pressesControl (a focused button, audit
      2026-11-13). The link is a button, so either alone holds it: the mutant takes both (its fifth element: further [file, from, to]). */
   ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => wm.handleKey(e)))', 'if (focus.key(e, () => wm.handleKey(e)))',
-    [['src/shell/window-manager.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
+    [['src/shell/key-map.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
   ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */
   ['a failed Farm fetch is never asked again', 'src/shell/body-loader.js', 'asking = false; failed = true;', 'failed = true;'],

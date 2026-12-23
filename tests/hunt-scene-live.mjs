@@ -131,6 +131,7 @@ import { judgeMutants } from './_mutant-batch.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
+import { openManifest } from '../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
@@ -169,7 +170,7 @@ async function load(base) {
 
 function bookOf(M) {
   const manifests = {};
-  for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+  for (const set of M.SETS.ATLAS_SETS) manifests[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
   return M.B.createBook(manifests);
 }
 
@@ -400,7 +401,7 @@ async function nodeRules(M) {
         if (s < T0 - 200) {
           travelFrames++;
           if (h && h.anim === 'walk') travelWalks++;
-          if (h && h.plate && /^Walking to Mill Cellar \(\d+ s\)$/.test(h.plate.text)) travelPlate++;
+          if (h && h.plate && /^Walking to Mill Cellar \(\d+s\)$/.test(h.plate.text)) travelPlate++;
           return;
         }
         if (s < T0) return;
@@ -1922,10 +1923,10 @@ async function nodeRules(M) {
 
   { // LV-61 A LOOK WHOSE ART IS STILL ON ITS WAY: the real worn sets (src/world/worn-sets.js) over a book of the first-open sets, as a pane has
     const LOOK = 'outfit_flamebearer', UID = '11111111-2222-3333-4444-555555555555', THEM = '99999999-8888-4777-8666-555555555555';
-    const manifest = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-factionwear.json'), 'utf8'));
+    const manifest = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-factionwear.json'), 'utf8')));
     const newPane = () => {
       const m = {}; let land = null;
-      for (const set of M.SETS.FIRST_OPEN_SETS) m[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
+      for (const set of M.SETS.FIRST_OPEN_SETS) m[set] = openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8')));
       const b = M.B.createBook(m), p = { book: b, asked: false, land: () => land && land(manifest) };
       const worn = M.W.createWornSets({ book: b, sheets: { ensure: async () => true }, wake: () => {}, manifest: () => { p.asked = true; return new Promise((k) => { land = k; }); } });
       return Object.assign(p, { wear: worn.ready });
@@ -2180,14 +2181,15 @@ async function nodeRules(M) {
           { id: me + 1, side: 'hero', kind: 'mage', role: 'mage', alive: true, hp: 100, maxHp: 100, x: 6, y: 6 },
           { id: me + 2, side: 'mon', kind: 'rat', pocket: 0, alive: true, hp: 9, maxHp: 9, target: me, x: 5, y: 6 },
           { id: me + 3, side: 'mon', kind: 'rat', pocket: 0, alive: true, hp: 9, maxHp: 9, target, x: 6, y: 7 }] }))) } });
-    /* the bar on a small stub DOM: one slot (the Challenge, slot 1), every other part a stub */
+    /* the bar on a small stub DOM: one slot (the Challenge, slot 1), every other part a stub. The classic bar's: it has no .hi-bar, the
+       ?ui=iron skeleton the patch reads its skin from (action-bar.js), so the stub answers none for it */
     const stub = () => {
       const kids = new Map(), at = new Map(), cl = new Set();
       return { textContent: '', innerHTML: '', childNodes: [], firstChild: null, style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
         classList: { contains: (c) => cl.has(c), toggle(c, on) { if (on) cl.add(c); else cl.delete(c); } },
         hasAttribute: (k) => at.has(k), getAttribute: (k) => (at.has(k) ? at.get(k) : null), setAttribute: (k, v) => at.set(k, String(v)), removeAttribute: (k) => at.delete(k),
         replaceChildren(...c) { this.childNodes = c; this.firstChild = c[0] || null; },
-        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on')) return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
+        querySelectorAll: () => [], querySelector(sel) { if (sel.startsWith('.hb-tip.is-on') || sel === '.hi-bar') return null; if (!kids.has(sel)) kids.set(sel, stub()); return kids.get(sel); } };
     };
     const slot = stub(); slot.setAttribute('data-slot', '0');
     const el = stub(); el.querySelectorAll = (sel) => (sel === '.hb-slot' ? [slot] : []);
@@ -2528,7 +2530,7 @@ const MUTANTS = [
   ['mana drops only at the swing\'s end (LV-43)', 'src/hunt-view/hud-ledger.js', 'start + moved))', 'start))', /^LV-43: the (mana|mateMana) moved/],
   ['the analyzer names no supply before the save (LV-43)', 'src/hunt-view/hud-ledger.js', "  for (const [id, n] of Object.entries(since.used)) add(id, 'own', n, 0);\n", '', /^LV-43: the row moved/],
   ['a boss dead and cleared away stands again at the last save\'s HP (LV-43c)', 'src/shell/widgets/boss-bar.js', '.filter((u) => !clearedAway(cs, h, u))', '', /^LV-43c: a dead boss stood/],
-  ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', "clearedAway(cs, h, u))) return 0;", "clearedAway(cs, h, u))) return null;", /^LV-43b: a room boss killed/],
+  ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', 'return gone ? { hp: 0,', 'return false ? { hp: 0,', /^LV-43b: a room boss killed/],
   ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],

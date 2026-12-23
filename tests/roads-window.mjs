@@ -58,7 +58,8 @@
 //         Spent (nothing picked) names the server's roads; while the hero hunts all answer as in town (1366), Reset too (1491: its price on the
 //         button, the ask, then Auto-pick off and ONE hr_talent_reset at that price), and a changed plan says when it counts
 //   RW-33 THE FIRST POINT ASKS (Tyler 2026-12-19: "Give an option on the first level up"): while the server says `asks` and a point is
-//         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good
+//         there, one popup with "Plan a route" and "Auto-pick recommended route"; never without a point, or once chosen. Later closes it for good.
+//         Under ?ui=iron no window asks (play-test 2026-12-21 P1-1): the point is the count on the dock's Talents socket, and none on Character's
 //   RW-34 PLAN A ROUTE: it sends nothing until Save route; each skill offers two choices of three in words; a pick says its Level; Save is ONE
 //         hr_talent_build_save under 'hero', then ONE hr_talent_auto_set 'route'. In a hunt the first answer counts
 //   RW-35 THE WALKTHROUGH: either answer opens the tab with its three cards, the part each speaks of outlined; Got it ends it. The
@@ -81,7 +82,7 @@ import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { ROOT, serve, SDK_STUB, signIn } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { judgePlanted, report, exitOf, cleanControl, harnessFail } from './_mutant-verdict.mjs';
 import { roadsLayout, D } from '../src/render/roads-layout.js';
@@ -97,6 +98,8 @@ import * as PICKS from '../src/core/talent-picks.js';
 const { skillsOf } = PICKS;
 import { TALENTS_TEXT } from '../src/data/text/talents.js';
 import { TALENT_RESET } from '../src/data/talent-reset.js';
+/* a row of the tab's text table with its {slots} filled, as t('talents.<key>', vars) draws it (a row with a slot left unfilled reads 'undefined' and fails) */
+const TT = (k, v = {}) => TALENTS_TEXT[k].replace(/\{(\w+)\}/g, (_, n) => String(v[n]));
 import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
@@ -245,15 +248,15 @@ function pure() {
 function tipFails() {
   const out = [], half = (v) => String(Math.round(v * 10) / 10), STEP = 0.35;
   const at = (id, pick, L) => { const n = NODE_INDEX[id]; return tipAt(n, pick ? (n.options || []).find((o) => o.id === pick) : null, L); };
-  for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12 s (from 10 s)'],
-    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4 s. In return, you always take 1.4% more.'],
-    ['turning_cut.x1', 'close_turn', 5, '+1% damage · 3 targets max']]) {
+  for (const [id, pick, L, want] of [['turning_cut.x2', 'reaping_turn', 5, 'Kills carry 1.3% of the overkill to the nearest enemy'], ['challenge.x1', 'long_hold', 100, 'Taunt holds 12s (from 10s)'],
+    ['rend.x1', 'deep_cuts', 100, 'Bleed lasts 25% longer'], ['vow.duelists_guard', null, 100, 'After Power Strike, you take 3.2% less damage for 4s. In return, you always take 1.4% more.'],
+    ['turning_cut.x1', 'close_turn', 5, 'Damage +1% · 3 targets max']]) {
     if (at(id, pick, L).tip !== want) out.push('RW-30 ' + id + ' ' + pick + ' at Level ' + L + ' says ' + JSON.stringify(at(id, pick, L)) + ', want ' + want);
   }
   /* a mana saving takes at least 1 off at once (2026-12-22); a time that rounds to nothing still says where it starts */
   const mana = at('turning_cut.w2', null, 5), later = at('parry.x1', 'long_parry', 5);
   if (mana.tip !== 'Turning Blow −1 mana' || mana.from !== null) out.push('RW-30 a mana stone at Level 5 says ' + JSON.stringify(mana));
-  if (later.tip !== 'Parried +0.1 s' || later.from !== 10) out.push('RW-30 a stone that gives nothing yet says ' + JSON.stringify(later));
+  if (later.tip !== 'Parried +0.1s' || later.from !== 10) out.push('RW-30 a stone that gives nothing yet says ' + JSON.stringify(later));
   for (const n of TALENT_NODES) for (const o of n.options || [null]) {
     const tip = (o ? o.tip : n.tip) || '', fx = (o ? o.effects : n.effects) || [];
     if (!tip) continue;
@@ -328,10 +331,7 @@ async function stub(page, s) {
 
 async function signInAndPlay(page, base) {
   await page.goto(base + '/play.html', { waitUntil: 'load', timeout: 60000 });
-  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-  await page.fill('input[name=email]', 'qa@example.test');
-  await page.fill('input[name=password]', 'not-a-real-password');
-  await page.click('.auth-submit');
+  await signIn(page);
   await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
   await page.click('[data-app="play"][data-slot="0"]');
   return wait(page, () => document.querySelector('.hs-launchers'));
@@ -410,9 +410,10 @@ async function checks(overrides, opts = {}) {
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
   const L = roadsLayout();
-  const open = async (section, viewport = { width: 1440, height: 900 }, touch = false, more = {}) => {
+  const open = async (section, viewport = { width: 1440, height: 900 }, touch = false, more = {}, iron = false) => {
     const ctx = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
     const page = await ctx.newPage();
+    if (iron) await page.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
     page.setDefaultTimeout(6000);
     const errors = [];
     page.on('console', (m) => { if (m.type() === 'error' && !/400|404/.test(m.text())) errors.push(m.text()); });
@@ -486,8 +487,9 @@ async function checks(overrides, opts = {}) {
             + ':' + li.querySelector('.rdm-n').classList.contains('is-' + li.getAttribute('data-key'))),
           paints: ['crossroads', 'open', 'owned'].map(paint) };
       }, { W });
-      const wantKey = ['rank:Step: costs 1 point:true', 'crossroads:Choice: pick 1 of 3:true', 'waystone:Bonus: a small extra:true', 'vow:Vow: strong, with a cost:true', 'open:White edge: you can take it next:true', 'owned:Gold: you have it:true'];
-      if (!none.shown || !/^You get 1 point each Level\./.test(none.text) || !/Points 4\b/.test(none.text) || !/Next point Level 8/.test(none.text) || !/Next Power Strike step Each point gives 1% more damage and brings you closer to your next choice\./.test(none.text) || /Plan\b/.test(none.text)) {
+      const wantKey = ['rank', 'crossroads', 'waystone', 'vow', 'open', 'owned'].map((k) => k + ':' + TT('key_' + k) + ':true');
+      if (!none.shown || !none.text.startsWith(TT('guide')) || !new RegExp('\\b' + TT('points_label') + ' 4\\b').test(none.text) || !none.text.includes(TT('next_point') + ' ' + TT('level', { level: LEVEL + 1 }))
+        || !none.text.includes(TT('next_label') + ' ' + TT('rank_name', { move: 'Power Strike' }) + ' ' + TT('rank_tip', { bonus: '1% more damage' })) || /Plan\b/.test(none.text)) {
         fails.push('RW-16 with nothing picked the card reads ' + JSON.stringify(none.text.slice(0, 240)));
       }
       if (JSON.stringify(none.key) !== JSON.stringify(wantKey) || new Set(none.paints).size !== 3 || none.paints.includes(null)) fails.push('RW-16 the key reads ' + JSON.stringify(none));
@@ -498,14 +500,27 @@ async function checks(overrides, opts = {}) {
       await page.waitForTimeout(400);
       const openCard = await page.evaluate(({ W }) => ({ kind: document.querySelector(W + ' .rdw-kind').textContent, name: document.querySelector(W + ' .rdw-name').textContent,
         tip: document.querySelector(W + ' .rdw-sel .rdw-tip').innerText, times: (document.querySelector(W + ' .rdw-card').innerText.match(/spare points/gi) || []).length }), { W });
-      if (openCard.kind !== 'Spare points' || openCard.name !== 'Power Strike' || openCard.times !== 1 || !/^Once you.ve picked this ability.s last talent, .* Every 20 points give 1% more damage\./.test(openCard.tip)) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
+      if (openCard.kind !== TT('kind_open') || openCard.name !== 'Power Strike' || openCard.times !== 1 || !openCard.tip.startsWith(TT('open_tip', { per: 20, bonus: '1% more damage' }))) fails.push('RW-16 an open road\'s card reads ' + JSON.stringify(openCard));
       /* RW-30: a rank stone says what its point does for this weapon, and a choice its numbers at the hero's Level */
       const cardOf = async (id) => { await page.evaluate(({ W, id }) => { const b = document.querySelector(W + ' .rdw-step'); b.setAttribute('data-node', id); b.click(); }, { W, id }); await page.waitForTimeout(300);
         return page.evaluate(({ W }) => [document.querySelector(W + ' .rdw-sel .rdw-tip').textContent, ...[...document.querySelectorAll(W + ' .rdw-opt-name > small:first-of-type')].map((x) => x.textContent), ...[...document.querySelectorAll(W + ' .rdw-opt-says')].map((x) => x.textContent)], { W }); };
-      const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1')];
-      const wantSaid = [[TALENTS_TEXT.rank_tip.replace('{bonus}', '1% more damage')], [TALENTS_TEXT.rank_tip_idle], ['Choose 1 of 3 ways to change Power Strike.', ...NODE_INDEX['power_strike.x1'].options.map((o) => tipAt(NODE_INDEX['power_strike.x1'], o, LEVEL).tip),
-        ...NODE_INDEX['power_strike.x1'].options.map((o) => TALENTS_TEXT['say_' + TALENT_SAYS[o.id]])]];
-      if (JSON.stringify(said) !== JSON.stringify(wantSaid) || /30%/.test(said[2][1])) fails.push((JSON.stringify(said[2].slice(0, 4)) === JSON.stringify(wantSaid[2].slice(0, 4)) && said[2][4] !== wantSaid[2][4] ? 'RW-32' : 'RW-30') + ' the cards say ' + JSON.stringify(said));
+      /* each option's effects as label/value rows at the hero's Level (CLAUDE.md §11), its words only where it names no number: a numbers
+         line wrong is RW-30, a words line wrong RW-32. challenge.x1 holds both kinds (power_strike.x1 names numbers only since 12-21). */
+      const optSaid = (id) => NODE_INDEX[id].options.map((o) => { const tip = tipAt(NODE_INDEX[id], o, LEVEL).tip, nums = /\d/.test(tip);
+        return { small: nums ? '' : tip, says: nums ? tip.split(' · ').join('\n') : TALENT_SAYS[o.id] ? TALENTS_TEXT['say_' + TALENT_SAYS[o.id]] : '', rule: nums ? 'RW-30' : 'RW-32' }; });
+      const said = [await cardOf('power_strike.r3'), await cardOf('precision_shot.r1'), await cardOf('power_strike.x1'), await cardOf('challenge.x1')];
+      const wantSaid = [[TT('rank_tip', { bonus: '1% more damage' })], [TALENTS_TEXT.rank_tip_idle]];
+      if (JSON.stringify(said.slice(0, 2)) !== JSON.stringify(wantSaid)) fails.push('RW-30 the rank stones say ' + JSON.stringify(said.slice(0, 2)));
+      for (const [k, id] of [[2, 'power_strike.x1'], [3, 'challenge.x1']]) {
+        const rows = optSaid(id), n = rows.length, got = said[k];
+        if (got.length !== 1 + 2 * n) fails.push('RW-30 the ' + id + ' card reads ' + JSON.stringify(got));
+        rows.forEach((w, i) => {
+          if (got[1 + i] !== w.small) fails.push('RW-30 ' + id + ' option ' + (i + 1) + '\'s rule line reads ' + JSON.stringify(got[1 + i]) + ', want ' + JSON.stringify(w.small));
+          if (got[1 + n + i] !== w.says) fails.push(w.rule + ' ' + id + ' option ' + (i + 1) + ' says ' + JSON.stringify(got[1 + n + i]) + ', want ' + JSON.stringify(w.says));
+        });
+      }
+      if (!optSaid('challenge.x1').some((w) => w.rule === 'RW-32') || !optSaid('power_strike.x1').some((w) => w.rule === 'RW-30')) fails.push('RW-30 CONTROL: the two cards no longer hold a words option and a numbers option');
+      if (said[2][0] !== 'Choose 1 of 3 ways to change Power Strike.' || /30%/.test(said[2][4] || '')) fails.push('RW-30 the power_strike.x1 card reads ' + JSON.stringify(said[2]));
       await page.click(W + ' [data-hs-act="rd-clear"]');
       await page.click(W + ' [data-hs-act="rd-view"][data-view="mine"]');
       await page.waitForTimeout(300);
@@ -516,7 +531,7 @@ async function checks(overrides, opts = {}) {
         const before = await ask();
         await page.click(W + ' .rdw-reset');
         const asked = await ask();
-        if (before[1] !== '' || asked[0] !== 'Reset all? 1,200 gp' || asked[1] !== 'Unspent points make you a little weaker.' || s.calls.some((c) => c.name === 'hr_talent_reset')) fails.push('RW-31 Reset reads ' + JSON.stringify([before, asked]));
+        if (before[1] !== '' || asked[0] !== TT('reset_ask', { price: '1,200 gp' }) || asked[1] !== TT('reset_note') || s.calls.some((c) => c.name === 'hr_talent_reset')) fails.push('RW-31 Reset reads ' + JSON.stringify([before, asked]));
       }
 
       /* RW-6 */
@@ -547,7 +562,7 @@ async function checks(overrides, opts = {}) {
       const want = routeTo(OWNED, LEVEL, 'power_strike.x2', 4);
       if (route.join() !== [...want.path].sort().join()) fails.push('RW-7 the route drawn is not the route: ' + route.join());
       if (lk.badge !== String(want.cost)) fails.push('RW-7 the badge reads ' + JSON.stringify(lk.badge) + ', not ' + want.cost);
-      if (!/Cost 5 points/.test(lk.card) || !/You get there at Level 8/.test(lk.card) || !/You have 4 points/.test(lk.card)) fails.push('RW-7 the card reads ' + lk.card.slice(0, 260));
+      if (!lk.card.includes(TT('cost') + ' 5 points') || !lk.card.includes(TT('reach') + ' ' + TT('level', { level: 8 })) || !lk.card.includes(TT('have') + ' 4 points')) fails.push('RW-7 the card reads ' + lk.card.slice(0, 260));
       const takeFar = await page.evaluate(({ W }) => [...document.querySelectorAll(W + ' [data-hs-act="rd-take"]')].some((b) => !b.hidden && !b.disabled && b.offsetParent !== null), { W });
       if (takeFar) fails.push('RW-7 a stone 5 points away offers a Take');
       if (sent(s).length) fails.push('RW-7 a preview sent a spend');
@@ -585,7 +600,7 @@ async function checks(overrides, opts = {}) {
       await page.click(W + ' .rdw-none-show');
       await page.waitForTimeout(300);
       const t = await page.evaluate(({ W }) => { const b = document.querySelector(W + ' .rdw-take'); return { off: !b || b.hidden || b.disabled, why: document.querySelector(W + ' .rdw-why').textContent }; }, { W });
-      if (!t.off || t.why !== 'No points') fails.push('RW-9 with no point left Take reads ' + JSON.stringify(t));
+      if (!t.off || t.why !== 'No Talent Points available') fails.push('RW-9 with no point left Take reads ' + JSON.stringify(t));
       await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-take').click(), { W });
       await page.waitForTimeout(300);
       if (sent(s).length) fails.push('RW-9 a press with no point sent a spend');
@@ -636,15 +651,15 @@ async function checks(overrides, opts = {}) {
       /* RW-20 in the page: the tab's Total gained, the server's build at the server's Level (two rank stones of 6 points: +2% on their move, 4 unspent) */
       const total = await page.evaluate(() => { document.querySelector('[data-hs-win="character"] .hw-tl-gives').open = true; return [document.querySelector('[data-hs-win="character"] .hw-tl-total-h')?.textContent,
         ...[...document.querySelectorAll('[data-hs-win="character"] .hw-tl-total li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim())]; });
-      if (JSON.stringify(total) !== JSON.stringify(['Total gained at Level ' + LEVEL, 'Power Strike Damage +2%', 'Unspent points ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
-      if (one.oneShot || one.ways !== 'route:true,party:false' || one.band !== 'Auto-pick: Off') fails.push('RW-19 with the server\'s own route on the tab and the band read ' + JSON.stringify(one));
+      if (JSON.stringify(total) !== JSON.stringify([TT('total_head', { level: LEVEL }), 'Power Strike Damage +2%', TT('total_idle') + ' ' + (pointsAt(LEVEL) - 2)])) fails.push('RW-20 the tab Total gained reads ' + JSON.stringify(total));
+      if (one.oneShot || one.ways !== 'route:true,party:false' || one.band !== TT('auto_off')) fails.push('RW-19 with the server\'s own route on the tab and the band read ' + JSON.stringify(one));
       if (JSON.stringify(one.card) !== JSON.stringify(['Spent', 'Power Strike 2 points'])) fails.push('RW-19 the map card\'s Spent reads ' + JSON.stringify(one.card));
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-way="party"]').click());
       await wait(page, () => document.querySelector('[data-hs-win="character"] [data-way="party"]').getAttribute('aria-pressed') === 'true', null, 5000);
       one = await both();
       a = calls(s, 'hr_talent_auto_set');
       if (calls(s, 'hr_talent_spend_suggested').length || a.length !== 3 || a[2].body.p_plan !== 'party') fails.push('RW-19 the tab\'s press sent ' + JSON.stringify(s.calls.filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + c.body.p_plan)));
-      if (one.ways !== 'route:false,party:true' || one.band !== 'Auto-pick: On') fails.push('RW-19 with the server\'s auto on the tab and the band read ' + JSON.stringify(one));
+      if (one.ways !== 'route:false,party:true' || one.band !== TT('auto_on')) fails.push('RW-19 with the server\'s auto on the tab and the band read ' + JSON.stringify(one));
 
       /* RW-14: Find talent, by an option's name */
       if (await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-tools').offsetParent !== null, { W })) fails.push('RW-14 Find talent stands over the hero\'s own skills');
@@ -710,12 +725,12 @@ async function checks(overrides, opts = {}) {
       await openMap(page);
       const map = await page.evaluate((W) => { const go = document.querySelector(W + ' [data-hs-act="rd-auto"]'), rb = document.querySelector(W + ' [data-hs-act="rd-reset"]');
         return { go: go.disabled, reset: [rb.textContent, rb.disabled].join() }; }, W);
-      if (map.go || map.reset !== 'Reset · 1,200 gp,false') fails.push('RW-19 while hunting the map\'s band reads ' + JSON.stringify(map));
+      if (map.go || map.reset !== TT('reset_at', { price: '1,200 gp' }) + ',false') fails.push('RW-19 while hunting the map\'s band reads ' + JSON.stringify(map));
       await page.evaluate((C) => document.querySelector(C + '.hw-tab[data-tab="talents"]').click(), C);
       await page.waitForTimeout(300);
       const tab = await page.evaluate((C) => { const rb = document.querySelector(C + '[data-hs-act="tl-reset"]');
         return { ways: [...document.querySelectorAll(C + '.hw-tl-way')].map((b) => b.disabled).join(), reset: [rb.textContent, rb.disabled].join() }; }, C);
-      if (tab.ways !== 'false,false' || tab.reset !== 'Start over · 1,200 gp,false') fails.push('RW-19 while hunting the tab reads ' + JSON.stringify(tab));
+      if (tab.ways !== 'false,false' || tab.reset !== TT('start_over', { price: '1,200 gp' }) + ',false') fails.push('RW-19 while hunting the tab reads ' + JSON.stringify(tab));
       else {
         const said = await page.evaluate(async (C) => {
           const $ = (q) => document.querySelector(C + q), wait = () => new Promise((r) => setTimeout(r, 200));
@@ -730,7 +745,7 @@ async function checks(overrides, opts = {}) {
         }, C);
         await page.waitForTimeout(700);
         const went = s.calls.filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + (c.body.p_hunt || c.body.p_plan)).join();
-        if (said !== 'In a hunt, a saved change counts after about half a minute.') fails.push('RW-19 a pick changed in a hunt says ' + JSON.stringify(said));
+        if (said !== TT('in_hunt')) fails.push('RW-19 a pick changed in a hunt says ' + JSON.stringify(said));
         if (went !== 'hr_talent_build_save:hero,hr_talent_auto_set:route') fails.push('RW-19 a route saved in a hunt sent ' + JSON.stringify(went));
         /* Start over in the hunt: the first press asks with the price, the second turns Auto-pick off and sends ONE reset at that price */
         const before = s.calls.length;
@@ -742,7 +757,7 @@ async function checks(overrides, opts = {}) {
         await page.evaluate((C) => document.querySelector(C + '[data-hs-act="tl-reset"]').click(), C);
         await page.waitForTimeout(700);
         const reset = s.calls.slice(before).filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + (c.name === 'hr_talent_reset' ? c.body.p_price : c.body.p_plan)).join();
-        if (asked !== 'Take all points back? 1,200 gp,false' || reset !== 'hr_talent_auto_set:null,hr_talent_reset:1200') fails.push('RW-19 Start over in a hunt asked ' + JSON.stringify(asked) + ' and sent ' + JSON.stringify(reset));
+        if (asked !== TT('start_over_ask', { price: '1,200 gp' }) + ',false' || reset !== 'hr_talent_auto_set:null,hr_talent_reset:1200') fails.push('RW-19 Start over in a hunt asked ' + JSON.stringify(asked) + ' and sent ' + JSON.stringify(reset));
       }
       if (errors.length) fails.push('RW-19 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -752,6 +767,16 @@ async function checks(overrides, opts = {}) {
       const { ctx, page } = await open(sec);
       await page.waitForTimeout(700);
       if (await page.evaluate(() => !!document.querySelector('[data-hs-win="talent-ask"]'))) fails.push('RW-33 the popup asks ' + why);
+      await ctx.close();
+    }
+    /* RW-33 under ?ui=iron (play-test 2026-12-21 P1-1: the popup came up mid-hunt and Summary opened over it): no window asks; the point
+       is the count on the dock's Talents socket (the HUD pass gave Talents its own socket, launcher.js pointsFor), never on Character's too */
+    {
+      const { ctx, page } = await open(SECTION({}, 2, 1, { asks: true }), undefined, false, {}, true);
+      await page.waitForTimeout(900);
+      const r = await page.evaluate(() => { const n = (id) => (document.querySelector('[data-hs-open="' + id + '"] .hs-launch-count') || {}).textContent || '';
+        return { iron: document.documentElement.getAttribute('data-ui') === 'iron', pop: !!document.querySelector('[data-hs-win="talent-ask"]'), mark: n('talents'), character: n('character') }; });
+      if (!r.iron || r.pop || r.mark !== '1' || r.character !== '') fails.push('RW-33 under ?ui=iron the first point opens a window, or marks no count on Talents, or a second on Character: ' + JSON.stringify(r));
       await ctx.close();
     }
     const asked = (page) => wait(page, () => document.querySelector('[data-hs-win="talent-ask"] [data-hs-act="ta-route"] b')?.textContent, null, 5000);
@@ -774,7 +799,7 @@ async function checks(overrides, opts = {}) {
       if (!await asked(page)) fails.push('RW-33 the first point opens no popup');
       else {
         const pop = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="talent-ask"] .hw-tl-way b')].map((b) => b.textContent));
-        if (pop.join('|') !== 'Plan a route|Auto-pick recommended route') fails.push('RW-33 the popup offers ' + JSON.stringify(pop));
+        if (pop.join('|') !== [TT('way_route'), TT('way_party')].join('|')) fails.push('RW-33 the popup offers ' + JSON.stringify(pop));
         await page.click('[data-hs-act="ta-later"]');
         await page.waitForTimeout(500);
         if (await page.evaluate(() => !!document.querySelector('[data-hs-win="talent-ask"]:not(.is-leaving)')) || s.calls.some((c) => /^hr_talent/.test(c.name))) fails.push('RW-33 Later leaves the popup up, or sends something');
@@ -876,7 +901,7 @@ async function checks(overrides, opts = {}) {
         if (marks.join() !== [...plannedOf(OWNED, want)].sort().join()) fails.push('RW-13 the map marks ' + JSON.stringify(marks) + ' planned');
         /* with nothing picked the plan's rows say its next step, the server's walk's first (nextPlanStep: Power Strike's stone 3) */
         const planRows = await page.evaluate(({ W }) => document.querySelector(W + ' .rdw-plan').innerText.replace(/\s+/g, ' '), { W });
-        if (!/To go 4 points Next step Power Strike step/.test(planRows)) fails.push('RW-13 the plan\'s rows read ' + JSON.stringify(planRows));
+        if (!planRows.includes(TT('plan_to_go') + ' 4 points ' + TT('plan_next') + ' ' + TT('rank_name', { move: 'Power Strike' }))) fails.push('RW-13 the plan\'s rows read ' + JSON.stringify(planRows));
         const pay = await page.evaluate(({ W }) => { const b = document.querySelector(W + ' [data-hs-act="rd-plan-pay"]'); return !!b && !b.hidden && !b.disabled; }, { W });
         if (!pay) fails.push('RW-13 Spend on plan is off: ' + (await look(page)).card.slice(0, 240));
         else {
@@ -898,7 +923,7 @@ async function checks(overrides, opts = {}) {
           const after = await page.evaluate(({ W }) => ({ marks: [...document.querySelectorAll(W + ' [data-rd-node].is-plan')].map((g) => g.getAttribute('data-rd-node')),
             pay: document.querySelector(W + ' [data-hs-act="rd-plan-pay"]').disabled, why: document.querySelector(W + ' .rdw-plan-why').textContent,
             card: document.querySelector(W + ' .rdw-plan').innerText.replace(/\s+/g, ' ') }), { W });
-          if (after.marks.join() !== FAR || !after.pay || after.why !== 'No points' || !/To go 1 point/.test(after.card)) fails.push('RW-13 after the points ran out: ' + JSON.stringify(after));
+          if (after.marks.join() !== FAR || !after.pay || after.why !== 'No Talent Points available' || !new RegExp(TT('plan_to_go') + ' 1 point\\b').test(after.card)) fails.push('RW-13 after the points ran out: ' + JSON.stringify(after));
         }
       }
       if (errors.length) fails.push('RW-13 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -953,7 +978,7 @@ async function checks(overrides, opts = {}) {
 const MUTANTS = [
   { name: 'the Reset question says nothing of the points it leaves', file: 'src/shell/windows/talents/index.js', from: "text(rn, sc.resetArm !== null ? t('talents.reset_note') : '');", to: "", want: /RW-31/ },
   /* RW-30 (club playthrough 2026-12-18): a tip at the hero's Level, a rank stone's own line */
-  { name: 'a choice says its Level 200 number', file: 'src/shell/windows/talents/card.js', from: "tipWords(n, o, level)", to: 'o.tip', want: /RW-30/ },
+  { name: 'a choice says its Level 200 number', file: 'src/shell/windows/talents/card.js', from: 'const rows = effectRows(n, o, level);', to: 'const rows = effectRows(n, o, 200);', want: /RW-30/ },
   { name: 'a tip is read at full size', file: 'src/shell/talent-tips.js', from: 'now = grownAt(n, pick, level)', to: 'now = grownAt(n, pick, FULL)', want: /RW-30/ },
   /* lane/talent-map-clear (Tyler 2026-12-19) */
   { name: 'a choice says its numbers only', file: 'src/shell/windows/talents/card.js', from: "TALENT_SAYS[o.id] ? t('talents.say_' + TALENT_SAYS[o.id]) : ''", to: "''", want: /RW-32/ },
@@ -974,6 +999,7 @@ const MUTANTS = [
   { name: 'the popup asks with no point', file: 'src/shell/talent-ask.js', from: '!(tl.left > 0) ||', to: '', want: /RW-33/ },
   { name: 'the popup asks a hero that has chosen', file: 'src/shell/talent-ask.js', from: '!tl.asks ||', to: '', want: /RW-33/ },
   { name: 'the first point asks nothing', file: 'src/shell/shell.js', from: 'offTalentAsk = followTalentAsk(ctx)', to: 'offTalentAsk = () => {}', want: /RW-33/ },
+  { name: 'the first point opens a window under ?ui=iron (P1-1)', file: 'src/shell/talent-ask.js', from: " || uiIron(ctx.doc)) return () => {};", to: ') return () => {};', want: /RW-33/ },
   { name: 'a hunt refuses a pick', file: 'src/shell/windows/character/talents.js', from: "prop(b, 'disabled', sc.pending);", to: "prop(b, 'disabled', v.hunting || sc.pending);", want: /RW-19/ },
   { name: 'Save route never turns the route on', file: 'src/shell/windows/character/talents.js', from: "const r = await setTalentAuto(ctx.account, cs, 'route');", to: 'const r = { ok: true };', want: /RW-19|RW-34/ },
   { name: 'a pick says no Level', file: 'src/shell/windows/character/talents.js', from: "t('talents.pick_at', { name: pickName(id, planned.get(id)), level: whole(v.levels[id] || 0) })", to: 'pickName(id, planned.get(id))', want: /RW-34/ },

@@ -56,7 +56,7 @@
 //   ... --selftest --reuse-world          the planted defects on those cells, not a second measure of the same cells
 //
 // THREE SHARDS, ONE MEASURE EACH (lane/ci-db-replay-8, 2026-11-28). The step ran in db-replay-8 and measured C7 three times: the run,
-// --selftest's shipped world (the run's exact cells again) and its engine defect (every cell from step 0), 7.1-12.2 min each. While
+// --selftest's shipped world (the run's exact cells again) and its engine defect (every cell from halfway to its held depth), 7.1-12.2 min each. While
 // C7 was red the step stopped after the first (6.8-12.3 min); once it went green (fe4d7ee2a) the step took 22.3-29.6 min and the job
 // 52-62 of its 62 (46075588494 and 46097542921 cancelled inside --selftest). The engine did not slow (the measure is 1.58-1.66x the
 // same job's Core model step on all four green-era runs). Now the run hands its cells to the --selftest after it (--keep-world,

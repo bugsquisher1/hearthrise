@@ -44,7 +44,6 @@ import { thenValue } from '../hunt-after.js';
 import { trainingNowOf } from '../training-now.js';
 import { skillLevelsOf } from '../../session/item-sections.js';
 import { skillBarHtml, patchSkillProgress } from '../windows/skills.js';
-import '../../data/text/late/boss.js';
 import { t } from '../../render/player-text.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
 import { heroNow, partyNow } from '../hud-predict.js';
@@ -125,7 +124,7 @@ const EVENT_XP_LABEL = Object.values(LIVE_EVENTS).map((e) => (e.type === 'xp_bon
 /* Each section: its tab, its title and its body (a fixed list of stat rows, or a keyed list). A stat row is
    [key, label, format, from?]: v[key], or v[from][key]; its node is data-stat="key" (from-prefixed: "perHour.key"). */
 const SECTIONS = Object.freeze([
-  { id: 'totals', tab: 'session', title: t('hud.an_sec_totals'), stats: [['kills', t('hud.an_kills'), whole], ['levelXp', t('hud.an_level_xp'), whole], ...(EVENT_XP_LABEL ? [['eventXp', EVENT_XP_LABEL, whole]] : []), ['bossPoints', t('boss.points'), whole], ['gold', t('hud.an_gold'), gold], ['lootValue', t('hud.an_loot_value'), gold], ['waste', t('hud.an_supplies_cost'), gold], ['balance', t('hud.an_balance'), gold]] },
+  { id: 'totals', tab: 'session', title: t('hud.an_sec_totals'), stats: [['kills', t('hud.an_kills'), whole], ['levelXp', t('hud.an_level_xp'), whole], ...(EVENT_XP_LABEL ? [['eventXp', EVENT_XP_LABEL, whole]] : []), ['bossPoints', t('hud.an_boss_points'), whole], ['gold', t('hud.an_gold'), gold], ['lootValue', t('hud.an_loot_value'), gold], ['waste', t('hud.an_supplies_cost'), gold], ['balance', t('hud.an_balance'), gold]] },
   { id: 'rates', tab: 'session', title: t('hud.an_sec_rates'), stats: [['levelXp', t('hud.an_level_xp_h'), whole, 'perHour'], ['rawLevelXp', t('hud.an_raw_xp_h'), whole, 'perHour'], ['goldAndLoot', t('hud.an_gold_loot_h'), gold, 'perHour'], ['waste', t('hud.an_supplies_h'), gold, 'perHour'], ['balance', t('hud.an_balance_h'), gold, 'perHour']] },
   { id: 'supplies', tab: 'session', title: t('hud.an_sec_supplies'), list: 'supplies' },
   { id: 'loot', tab: 'session', title: t('hud.an_sec_loot'), list: 'loot' },

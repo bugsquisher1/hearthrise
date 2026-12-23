@@ -150,6 +150,7 @@ export const HUD = {
   an_tab_dealt: 'Zadane',
   an_sec_totals: 'Razem',
   an_kills: 'Zabójstwa',
+  an_boss_points: 'Punkty wydarzenia',
   an_level_xp: 'XP Poziomu',
   an_gold: 'Monety',
   an_loot_value: 'Wartość niesprzedanych łupów',

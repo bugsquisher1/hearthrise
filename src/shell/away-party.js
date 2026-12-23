@@ -38,7 +38,6 @@ import { ITEMS } from '../data/items.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { towerWaits } from '../session/tower-sections.js';
 import { bossHuntOf, EVENT_OVER } from '../session/world-boss-sections.js';
-import { worldBossOf } from '../session/world-boss.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { kindOf } from './bag-model.js';
 
@@ -287,8 +286,8 @@ export function nextOf(list, heroOf, idle = []) {
  * and not a word of the points it paid): the account's points in his window and whether a reward waits, the server's section. '' with no such hunt. Pure.
  */
 export function bossLineOf(list, heroOf) {
-  const cs = huntLines(list).map((a) => ({ a, cs: heroOf(a) })).filter((x) => bossHuntOf(x.cs, x.a.session)).map((x) => x.cs)[0], b = worldBossOf(cs);
-  return b ? t(b.due > 0 ? 'away.boss_ready' : 'away.boss_points', { n: whole(b.points) }) : '';
+  const b = huntLines(list).map((a) => bossHuntOf(heroOf(a), a.session)).find(Boolean);
+  return b ? t(b.due > 0 ? 'away.boss_ready' : 'away.boss_points', { n: whole(b.total) }) : '';
 }
 
 /**

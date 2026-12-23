@@ -1795,7 +1795,7 @@ const MUTANTS = [
   { test: 'WB-1', file: 'src/shell/away-party.js', from: "return Array.from(new Set(out)).join(' ');", to: "return out.join(' ');" },
   { test: 'WB-1', file: 'src/shell/away-party.js', from: "'bag_full', 'outgrown', EVENT_OVER]", to: "'bag_full', 'outgrown']" },
   { test: 'WB-1', file: 'src/shell/away-party.js', from: "b.due > 0 ? 'away.boss_ready' : 'away.boss_points'", to: "'away.boss_points'" },
-  { test: 'WB-1', file: 'src/shell/away-party.js', from: '.filter((x) => bossHuntOf(x.cs, x.a.session))', to: '' },
+  { test: 'WB-1', file: 'src/shell/away-party.js', from: '(a) => bossHuntOf(heroOf(a), a.session)', to: "(a) => bossHuntOf(heroOf(a), heroOf(a).read('world_boss').last.session)" },
   { test: 'WB-1', file: 'src/shell/windows/hunt-summary.js', from: '(worldBossOf(cs) || {}).live ?', to: 'true ?' },
   { test: 'WB-1', file: 'src/shell/after-hunt.js', from: ' || reason === EVENT_OVER', to: '' },
   { test: 'WB-1', file: 'src/session/world-boss-sections.js', from: " || why === 'party_member_left'", to: '' },

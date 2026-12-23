@@ -129,7 +129,7 @@ export async function pure(base = ROOT) {
   const now = Date.parse('2026-12-20T10:00:00Z');
   ok('MW-PURE', MW.bidsWords(MW.bidsOf({ orders: 2, qty: 5, best_each: 9000 })) === '2 players want this, up to 9,000 each.', 'the bids line: ' + MW.bidsWords(MW.bidsOf({ orders: 2, qty: 5, best_each: 9000 })));
   ok('MW-PURE', MW.bidsWords(MW.bidsOf({ orders: 1, qty: 1, best_each: 9000 })) === 'A player wants this for 9,000 each.' && MW.bidsOf({ orders: 0, best_each: null }) === null, 'one bid, and none');
-  ok('MW-PURE', MW.nobodyWords('shortbow').head === 'No Listings for Shortbows yet.', 'the nobody headline: ' + MW.nobodyWords('shortbow').head);
+  ok('MW-PURE', MW.nobodyWords('shortbow').head === 'No Listings for Shortbows', 'the nobody headline: ' + MW.nobodyWords('shortbow').head);
   const w = MW.wantedOf({ id: 'cccccccc-0000-4000-8000-000000000001', kind: 'item', item_id: 'shortbow', qty_wanted: 5, qty_left: 3, max_each: 9000, held: 27000,
     posted_at: '2026-12-20T09:00:00Z', expires_at: new Date(now + 6 * 86400000).toISOString() });
   ok('MW-PURE', MW.wantedLine(w, now) === 'Buying 3 of 5 Shortbows, up to 9,000 each. 6 days left.', 'My listings\' line: ' + MW.wantedLine(w, now));
@@ -170,7 +170,7 @@ async function checks(overrides, shots, opts) {
       await wait(a, (w) => !!document.querySelector(w + '[data-hs-act="mk-pick"][data-item="wolf_pelt"]'), W, 8000);
       /* ── MW-EMPTY ── */
       await pickItem(a, 'shortbow', 'shortbow');
-      const lead = await wait(a, (w) => /No Listings for Shortbows yet\./.test(document.querySelector(w + '.hw-mk-lead').innerText), W, 6000);
+      const lead = await wait(a, (w) => /No Listings for Shortbows/.test(document.querySelector(w + '.hw-mk-lead').innerText), W, 6000);
       if (!lead) fails.push('MW-EMPTY an item nobody sells does not lead with its headline: ' + JSON.stringify(await textOf(a, W + '.hw-mk-lead')));
       if (!(await visible(a, W + '.hw-mk-wantfoot')) || await visible(a, W + '.hw-mk-buy')) fails.push('MW-EMPTY the next step is not the Wanted form in Buy\'s place');
       await a.fill('#hw-mk-wqty', '3');

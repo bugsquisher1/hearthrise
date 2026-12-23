@@ -33,8 +33,8 @@ async function pure(base) {
     const job = (endsAt, due) => ({ name: 'Mine Copper Ore', endsAt, due });
     const t0 = 1_000_000;
     const at = (j, now) => { const l = WJ.jobLineOf(j, now); return [l.words.replace(/ /g, ' '), l.collect, l.why, l.shown]; };
-    is('WJ-READY', at(job(t0 + 45000, false), t0), ['Mine Copper Ore: 45s Remaining', false, "The job isn't finished. 45s left.", false], 'under a minute left');
-    is('WJ-READY', at(job(t0 + 3 * 60000, false), t0), ['Mine Copper Ore: 3m Remaining', false, "The job isn't finished. 3m left.", false], 'minutes left');
+    is('WJ-READY', at(job(t0 + 45000, false), t0), ['Mine Copper Ore: 45s Remaining', false, "The job isn't finished. 45s remaining.", false], 'under a minute left');
+    is('WJ-READY', at(job(t0 + 3 * 60000, false), t0), ['Mine Copper Ore: 3m Remaining', false, "The job isn't finished. 3m remaining.", false], 'minutes left');
     is('WJ-READY', at(job(t0 - 5000, false), t0), ['Mine Copper Ore: finishing', false, "The job is finishing. Collect in a moment.", true], 'past the end, the server not yet');
     is('WJ-READY', at(job(t0 + 5000, true), t0), ['Mine Copper Ore: done', true, null, true], 'the server says done');
     is('WJ-READY', at(null, t0), ['', false, null, false], 'no job');

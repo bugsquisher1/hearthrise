@@ -329,7 +329,7 @@ const ARMS = {
       [{ error: 'crier_link' }, 'Web addresses aren\'t allowed. You weren\'t charged.'],
       [{ error: 'crier_long', n: 133, max: 120 }, 'Max 120 characters (133 entered)'],
       [{ error: 'crier_limit', perDay: 5 }, 'You\'ve used all 5 Crier lines for today. Resets in {left}.'],
-      [{ error: 'crier_busy', waitS: 12 }, 'The Crier is busy, and you weren\'t charged. Try Again in 12s.'],
+      [{ error: 'crier_busy', waitS: 12 }, 'The Crier is busy, and you weren\'t charged. Try again in 12s.'],
       [{ error: 'crier_off' }, 'The Crier is off duty. You weren\'t charged.'],
       [{ error: 'quote_changed', price: 2000 }, 'The price is now 2,000 gp. You weren\'t charged.'],
       /* a muted press, said for the Crier (the raised row lock reads the same code through src/session/server.js raisedCode) */

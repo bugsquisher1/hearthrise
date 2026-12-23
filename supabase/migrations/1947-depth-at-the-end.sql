@@ -48,7 +48,7 @@ declare
   v_def text; v_md5 text; v_n int; r record;
 begin
   for r in select * from (values
-    ('public.hr_danger_end_stamp()', '15212aeafe4edc546b0a73fbd44eb931'),
+    ('public.hr_danger_end_stamp()', '34ebe2475ced17d33c6851fc623789ac'),
     ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', '7822d8d9b30e837f527fe939e901d3f2')) x(sig, pin) loop
     v_def := replace(pg_get_functiondef(r.sig::regprocedure), chr(13), '');
     if strpos(v_def, c_mark) > 0 then continue; end if;

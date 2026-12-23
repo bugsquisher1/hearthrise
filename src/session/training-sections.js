@@ -93,12 +93,11 @@ function shopOf(s) {
 
 /* The last ended session: why, which skill, when, and what it came to (2027-04-23-training-gear.sql: `session` its id, `xp` the
    skill's XP its tally holds, `paid` its fee rows' gold, `level` / `from` the skill's level now and before that XP; null where unsent).
-   `timed`: its `hours` end was the duration the player set (the section's `limits`), not the longest session. */
-function lastStopOf(l, limits) {
+   `hours`: the duration the player set, null for none (then an `hours` end is the longest session's). */
+function lastStopOf(l) {
   if (!isObj(l) || !word(l.reason) || !word(l.skill)) return null;
   const sid = typeof l.session === 'string' && l.session && l.session.length <= 64 ? l.session : null;
-  return Object.freeze({ reason: l.reason, skill: l.skill, at: at(l.at), session: sid, xp: nat(l.xp), paid: nat(l.paid), level: nat(l.level), from: nat(l.from),
-    timed: limits && l.reason === 'hours' && (!isObj(l.stop) || nat(l.stop.hours) !== null) });
+  return Object.freeze({ reason: l.reason, skill: l.skill, at: at(l.at), session: sid, xp: nat(l.xp), paid: nat(l.paid), level: nat(l.level), from: nat(l.from), hours: l.stop ? nat(l.stop.hours) : null });
 }
 
 function dummyOf(d) {
@@ -128,7 +127,7 @@ export function trainingOf(cs) {
     limits: s.limits === true,
     quotes: Object.freeze(quotes),
     run: runOf(s.run),
-    lastStop: lastStopOf(s.last_stop, s.limits === true),
+    lastStop: lastStopOf(s.last_stop),
     dummy: dummyOf(s.dummy),
     rate: rateOf(s.rate),
     gear: Object.freeze((Array.isArray(s.gear) ? s.gear : []).slice(0, 16).map(gearOf).filter(Boolean)),
@@ -190,13 +189,13 @@ export function runLeftOf(tr, { xp, purse, paidHours = null }, serverNowMs) {
   let most = Math.max(0, top * HOUR - gone);
   const rated = !!q && q.xpH > 0 && Number.isSafeInteger(xp);
   if (stop.level && rated) most = Math.min(most, Math.max(0, Math.ceil((skillXpForLevel(run.skill, stop.level) - xp) * HOUR / q.xpH)));
-  const other = () => (Number.isFinite(most) ? { ms: most, gold: false } : null);
-  if (run.where !== 'yard' || !rated || !Number.isSafeInteger(purse)) return other();
+  const other = most < Infinity ? { ms: most, gold: false } : null;
+  if (run.where !== 'yard' || !rated || !Number.isSafeInteger(purse)) return other;
   const far = Math.min(top, FAR_HOURS), paid = Math.min(top, paidHours > 0 ? paidHours : Math.floor(gone / HOUR) + 1);
   const rest = Math.max(0, paid * HOUR - gone);
   const more = yardHoursCovered(run.skill, xp + Math.floor(q.xpH * rest / HOUR), q.xpH, purse - (stop.reserve || 0), far - paid);
   const ms = rest + more * HOUR;
-  return paid + more < far && ms < most ? { ms, gold: !stop.reserve } : other();
+  return paid + more < far && ms < most ? { ms, gold: !stop.reserve } : other;
 }
 
 /** How long the run has gone (ms) at `serverNowMs`; display only, never under 0. */

@@ -17,6 +17,7 @@
 // the skill's open item, the "Use" switch, the sealed ones held (Open) and the Arms Master's rows (Buy at the price SEEN). Every
 // number is the section's; the window never works one out.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/sinks.js';
 import { trainingOf, quoteFor, runForMs, yardHoursCovered, gearFor, offersFor } from '../../session/training-sections.js';
 import { startTraining, stopTraining, buyGear, openGear, useGear } from '../../session/training-intents.js';
 import { itemName } from '../widgets/bits.js';
@@ -124,7 +125,7 @@ function headline(cs, tr, skill, where) {
   if (last && last.at !== null && now - last.at < ENDED_SHOWS_MS) {
     const o = { name, skill: skillWord(last.skill) };
     if (last.reason === 'gold_out') return t('training.lead_gold_out', o);
-    if (last.reason === 'hours' && !last.timed && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
+    if (last.reason === 'hours' && !last.hours && tr.maxHours) return t('training.lead_hours', { ...o, hours: t('training.time_hours', { count: tr.maxHours }) });
   }
   return t('training.lead');
 }
@@ -150,7 +151,7 @@ export function renderTraining(ctx) {
        session's clock and fees, and the Arms Master's items. What a session costs, and when its gold ends, is never in here. */
     + '<details class="tw-more"><summary>' + esc(t('training.bar_details')) + '</summary>'
     + '<p class="tw-line tw-xp"></p><p class="tw-line tw-fee"></p><p class="tw-line tw-run-clock"></p><p class="tw-line tw-run-paid"></p><p class="tw-line tw-max"></p>'
-    + '<section class="tw-gear-buys" hidden><h3 class="hs-sub">' + esc(t('training.gear_head')) + '</h3>'
+    + '<section class="tw-gear-buys" hidden><h3 class="hs-sub">' + esc(t('sinks.gear_head')) + '</h3>'
     + '<p class="hs-note tw-gear-note"></p><div class="tw-gear-shop"></div>'
     + '<div class="tw-gear-confirm" hidden><p class="tw-gear-confirm-q"></p><div class="hw-confirm-do">'
     + '<button type="button" class="hw-primary" data-hs-act="gear-yes">' + esc(t('controls.buy')) + '</button>'
@@ -191,8 +192,8 @@ function gearRow(doc, act, label) {
 
 /* THE ITEM BOX for `skill` (the run's, else the picked one): the hours left, the switch, the sealed ones held, the Arms Master's rows. */
 /** A training item's price, and what a purse is short of it ("250,000 gold, need 61,000 more"). Pure. */
-export const gearPriceWords = (price, purse) => (purse !== null && purse < price ? t('training.gear_price_short', { gold: whole(price), short: whole(price - purse) })
-  : t('training.gear_price', { gold: whole(price) }));
+export const gearPriceWords = (price, purse) => (purse !== null && purse < price ? t('sinks.gear_price_short', { gold: whole(price), short: whole(price - purse) })
+  : t('sinks.gear_price', { gold: whole(price) }));
 
 /** Why Buy is off for a price this purse (the server's gold) cannot meet, or null. Unknown purse: null (the server judges). Pure. */
 export const gearBuyOff = (price, purse) => (Number.isSafeInteger(purse) && purse < price ? t('training.gear_short', { price: whole(price), purse: whole(purse) }) : null);
@@ -215,15 +216,15 @@ function patchGear(root, tr, skill, sc, purse) {
   prop(box2, 'disabled', sc.pending);
   attr(box2, 'data-skill', skill);
   text(root.querySelector('.tw-gear-use-text'), g && g.bankedMs > 0
-    ? t('training.gear_use_left', { item: name, time: timeWords(g.bankedMs) }) : t('training.gear_use', { item: name }));
+    ? t('training.gear_use_left', { item: name, time: timeWords(g.bankedMs) }) : t('sinks.gear_use', { item: name }));
   /* the sealed ones: the bag's, then Storage's; Open is off while an item of this skill still has hours */
   const held = g && shopOn ? g.bag.map((h) => ({ ...h, where: 'bag' })).concat(g.stored.map((h) => ({ ...h, where: 'storage' }))) : [];
   rows(root.querySelector('.tw-gear-held'), held, {
     key: (h) => h.where + ':' + h.item,
     build: () => gearRow(doc, 'gear-open', t('training.press_open')),
     patch: (row, h) => {
-      text(row.querySelector('.tw-gear-name'), h.bound ? t('training.gear_bound', { item: itemName(h.item) }) : itemName(h.item));
-      text(row.querySelector('.tw-gear-fig'), t(h.where === 'bag' ? 'training.gear_in_bag' : 'training.gear_in_storage', { count: h.qty }));
+      text(row.querySelector('.tw-gear-name'), h.bound ? t('sinks.gear_bound', { item: itemName(h.item) }) : itemName(h.item));
+      text(row.querySelector('.tw-gear-fig'), t(h.where === 'bag' ? 'sinks.gear_in_bag' : 'sinks.gear_in_storage', { count: h.qty }));
       const b = row.querySelector('.tw-gear-press');
       attr(b, 'data-item', h.item);
       prop(b, 'disabled', sc.pending);
@@ -251,10 +252,10 @@ function patchGear(root, tr, skill, sc, purse) {
   if (!ask) sc.ask = null;
   const cf = root.querySelector('.tw-gear-confirm');
   prop(cf, 'hidden', !ask);
-  text(cf.querySelector('.tw-gear-confirm-q'), ask ? t('training.gear_confirm', { item: itemName(ask.item), price: whole(ask.price) }) : '');
+  text(cf.querySelector('.tw-gear-confirm-q'), ask ? t('sinks.gear_confirm', { item: itemName(ask.item), price: whole(ask.price) }) : '');
   prop(cf.querySelector('[data-hs-act="gear-yes"]'), 'disabled', sc.pending);
-  text(root.querySelector('.tw-gear-note'), !shopOn ? t('training.gear_closed') : t('training.gear_card', { skill: skillWord(skill) }));
-  const day = shopOn && tr.shop.max !== null ? t('training.gear_today', { today: tr.shop.today, max: tr.shop.max }) : '';
+  text(root.querySelector('.tw-gear-note'), !shopOn ? t('training.gear_closed') : t('sinks.gear_card', { skill: skillWord(skill) }));
+  const day = shopOn && tr.shop.max !== null ? t('sinks.gear_today', { today: tr.shop.today, max: tr.shop.max }) : '';
   prop(root.querySelector('.tw-gear-day'), 'hidden', !day);
   text(root.querySelector('.tw-gear-day'), day);
 }
@@ -373,14 +374,14 @@ renderTraining.act = function actTraining(ctx, body, action, ev, el) {
     const ask = sc.ask, o = ask && tr.offers.find((x) => x.item === ask.item && x.price === ask.price);
     sc.ask = null;
     if (!o) { repaint(); return true; }
-    runIntent(sc, repaint, () => buyGear(ctx.account, cs, o.item, o.price), t('training.busy_buy'), () => t('training.bought', { item: itemName(o.item) }), cs);
+    runIntent(sc, repaint, () => buyGear(ctx.account, cs, o.item, o.price), t('sinks.gear_busy_buy'), () => t('sinks.gear_bought', { item: itemName(o.item) }), cs);
     return true;
   }
   if (action === 'gear-open') {
     const item = el.getAttribute('data-item');
     const g = tr.gear.find((x) => x.bag.concat(x.stored).some((h) => h.item === item));
     if (!g) { repaint(); return true; }
-    runIntent(sc, repaint, () => openGear(ctx.account, cs, item), t('training.busy_open'), () => t('training.opened', { item: itemName(item) }), cs);
+    runIntent(sc, repaint, () => openGear(ctx.account, cs, item), t('sinks.gear_busy_open'), () => t('sinks.gear_opened', { item: itemName(item) }), cs);
     return true;
   }
   if (action === 'gear-use') {

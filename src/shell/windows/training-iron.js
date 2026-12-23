@@ -114,7 +114,7 @@ function factsHtml(p, why) {
   const fact = (k, v, c) => '<span>' + esc(k) + ' <b' + (c ? ' class="is-gold"' : '') + '>' + esc(v) + '</b></span> ', gold = p.purse === null ? '' : fact(t('yard.gold'), t('yard.price', { gold: whole(p.purse) }), true);
   if (p.run) return gold + fact(t('yard.time_trained'), span(trainedMs(p))) + fact(t('yard.gold_spent'), p.home ? t('yard.none') : t('yard.price', { gold: whole(p.run.paid) }));
   const l = p.tr.lastStop, says = l && l.at !== null && p.now - l.at < ENDED_SHOWS_MS && ['gold_out', 'hours', 'target_level', 'gold_reserve'].includes(l.reason);
-  return gold + (says ? fact(t('yard.last_session'), t('yard.last_' + (l.reason === 'hours' && !l.timed ? 'max' : l.reason), { skill: skillWord(l.skill), hours: p.tr.maxHours || 0 })) : '');
+  return gold + (says ? fact(t('yard.last_session'), t('yard.last_' + (l.reason === 'hours' && !l.hours ? 'max' : l.reason), { skill: skillWord(l.skill), hours: p.tr.maxHours || 0 })) : '');
 }
 
 function actsHtml(p, tips, why, stopping) {

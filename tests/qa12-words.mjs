@@ -117,7 +117,7 @@ const MUTANTS = [
   ['QV-DEATH the Deaths row drops the skills', 'src/shell/windows/character/deaths.js', 'deathXp(level, anySkill(r.xpLost))', 'deathXp(level, false)'],
   ['QV-DEATH Needs you drops the skills', 'src/shell/needs-you/death.js', 'deathXp(xp, anySkill(row.xpLost))', 'deathXp(xp, false)'],
   ['QV-DEATH the Blessing drops the skills', 'src/shell/death-popup.js', 'deathXp(row.saved.level, anySkill(row.saved))', 'deathXp(row.saved.level, false)'],
-  ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('training.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
+  ['QV-DUMMY the price is said twice', 'src/shell/windows/house-dummy.js', "t('house.dummy_need', { gold: gold(d.nextPrice - purse) })", "t('training.dummy_short', { price: whole(d.nextPrice), purse: gold(purse) })"],
   ['QV-CARRY two verbs', 'src/data/text/town.js', "seat_carried: 'Carried up'", "seat_carried: 'Carried out'"],
   ['QV-CARRY the return card says no rooms', 'src/shell/windows/away.js', "? roomsCleared(catacombOf(cs), { id: a.session, hunt: f.hunt }) : '';", "? '' : '';"],
   ['QV-CARRY the room calls the hero', 'src/data/refusal-words.js', "call_only: 'That\\'s a boss room.", "call_only: 'Call him out, boss room."],

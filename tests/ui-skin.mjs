@@ -112,7 +112,7 @@ function checks(o = {}) {
     const wm = (o.wmAt || wmAt)(1366, 768, true, rows);
     wm.open(r.id);
     const e = wm.layout().find((x) => x.id === r.id);
-    const own = r.ironWidth || 0;   // a row drawn to its art's own width (Inventory: eight sockets, the doll, the numbers)
+    const own = r.shortWidth || r.ironWidth || 0;   // 1366 is a small World (shortWidth: Training's three columns); a row drawn to its art's own width (Inventory: eight sockets, the doll, the numbers)
     if (own) {
       if (!e || e.width !== Math.min(own, 1366 - 2 * WM.DOCK_EDGE)) fail('US-4', r.id + ' must draw its own ' + own + ' px, no wider than the World, drew ' + (e && e.width));
     } else if (!(width(r.size, 1366) <= 1366 - 2 * WM.DOCK_EDGE)) fail('US-4', r.id + ' (' + r.size + ') is ' + width(r.size, 1366) + ' px wide at 1366, wider than the World');

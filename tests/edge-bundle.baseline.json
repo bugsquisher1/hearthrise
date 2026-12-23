@@ -1398,6 +1398,21 @@
         "bytes": 4222267,
         "on": "2026-12-23",
         "why": "every answer names the copies of the engine a page may ask (HR_PAGE_DOORS, cors.js THE PAGE DOORS), so pages stop sharing one worker's queue; no new module"
+      },
+      {
+        "bytes": 4223424,
+        "on": "2026-12-23",
+        "why": "a full worker's poll answers its hero's version, the fight tally is walked once a settle, gear rows are derived on first read (S-229's follow-up, 2026-12-23): 1.1 KB, mostly their reasons"
+      },
+      {
+        "bytes": 4225720,
+        "on": "2026-12-23",
+        "why": "a Shop food or drink slot uses the hero's own crafted version first, unless the bar keeps it on a slot switched Off (1670): resolveLine, placeBar's buys, slotStock and the consumable rows' twin column"
+      },
+      {
+        "bytes": 4228522,
+        "on": "2026-12-23",
+        "why": "three tool fittings (1690 to 1693): their items, icons' ids and recipes, a job's success and XP terms in the settle's twin (src/data/trades.js WORK_FITS, src/core/trades.js), read through the engine's own index"
       }
     ]
   }

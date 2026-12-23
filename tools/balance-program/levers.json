@@ -17379,15 +17379,15 @@
     ],
     "mentions": [
      "tests/alpha-windows-hunts.mjs",
+     "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-work.mjs",
      "tests/carry-over-db.mjs",
      "tests/client-intent-surface.mjs",
      "tests/hunt-summary.mjs",
      "tests/kit-recipes.mjs",
-     "tests/lost-answers.mjs",
-     "tests/say-why.mjs"
+     "tests/lost-answers.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {

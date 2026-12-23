@@ -1037,8 +1037,14 @@ async function checks(overrides, shots, opts) {
         if (!(phone ? at.row : at.over) || !at.shown) say('the fitting and Start stand ' + JSON.stringify(at));
         if (shots) await shot(page, 'work-' + size + '-fit-keen');
         if (!(await choose('precise', 'Not used on a job that never fails'))) say('Copper Gauge on a Level 1 job reads ' + JSON.stringify(await card()));
+        /* the amount picked first stands through a pick: the answer moves the hero's record, which drops a pick of its own accord */
+        s.answer.hr_trade_job_count_quote = (b) => { const r = s.env.trade_jobs.recipes.find((x) => x.id === b.p_recipe); return { ok: true, at: s.env.now, recipe: b.p_recipe, quote: Object.assign({}, r.quote, { count: b.p_count }) }; };
+        const COUNT = W + ' .hw-jobs-detail .hw-job-count', typed = (n) => wait(page, ([q, c]) => { const e = document.querySelector(q); return e.value === c && !document.querySelector('.hw-jobs-detail [data-hs-act="work-go"]').disabled; }, [COUNT, n], 6000);
+        await page.fill(COUNT, '1'); await page.press(COUNT, 'Tab');
+        if (!(await typed('1'))) say('the amount typed did not stand before the pick');
         for (const r of s.env.trade_jobs.recipes) if (r.id === 'meal_b0') r.r_level = 11;
-        if (!(await choose('', '')) || !(await choose('precise', 'Copper Gauge taken from Storage at start'))) say('Copper Gauge on a job that can fail reads ' + JSON.stringify(await card()));
+        if (!(await choose('', '')) || !(await typed('1')) || sent(s, 'hr_trade_job_count_quote').length !== 2) say('the pick lost the amount: ' + (await page.inputValue(COUNT)) + ', ' + sent(s, 'hr_trade_job_count_quote').length + ' asked');
+        if (!(await choose('precise', 'Copper Gauge taken from Storage at start'))) say('Copper Gauge on a job that can fail reads ' + JSON.stringify(await card()));
         const calls = sent(s, 'hr_work_fit_set').map((c) => [c.body.p_slot, c.body.p_trade, c.body.p_fit]);
         if (JSON.stringify(calls) !== JSON.stringify([[0, 'cooking', 'keen'], [0, 'cooking', 'precise'], [0, 'cooking', null], [0, 'cooking', 'precise']])) say('the picks sent ' + JSON.stringify(calls));
         /* the last one used up by another hero: said, still the one picked, and Start stands */
@@ -1174,6 +1180,7 @@ const MUTANTS = [
   ['AW-FIT the fitting\'s line pushes Start down a sheet', 'src/styles/work.css', '.hs-win .hw-job-fit > small { order: 1; flex', '.hs-win .hw-job-fit > small { flex'],
   ['AW-FIT the pick is not sent', 'src/shell/windows/work.js', "if (ev.type === 'change' && action === 'tjob-fit') return actFit(ctx, el, sc, repaint);", ''],
   ['AW-FIT one not owned can be picked', 'src/shell/windows/work-bench.js', "f.leftMs < 1 && f.stock < 1 ? ' disabled'", "false ? ' disabled'"],
+  ['AW-FIT a pick puts the amount back to the most', 'src/shell/windows/work-bench.js', '    if (ans.ok) again(repaint);\n', ''],
   ['AW-FIT the answer is not taken', 'src/session/trade-intents.js', '    takeWork(cs, b.work);\n', ''],
   ['AW-FIT a job it does nothing for says nothing', 'src/shell/windows/work-bench.js', "if (own.idle) return t('work.fit_idle');", ''],
   ['AW-WB the yes sends a price of its own', 'src/shell/windows/work-bench.js', 'trade, next.tier, next.price)', 'trade, next.tier, next.price - 1)'],

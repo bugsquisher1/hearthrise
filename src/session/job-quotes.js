@@ -227,6 +227,13 @@ export function takeWork(cs, work) {
   askAgain(cs);
 }
 
+/** The count picked on a row, kept over a change that moves this hero's record but not the day (a tool's fitting): called before the change, and what
+    it returns after it, which asks the same count again. */
+export function keepPick(account, cs, recipe) {
+  const p = PICKS.has(cs) ? PICKS.get(cs).get(recipe) : null;
+  return (done) => (p ? pickCount(account, cs, recipe, p.count, done) : false);
+}
+
 /** The result of `job` (its id) once the server has settled it, or null until it is read: asked for at most once every ASK_EVERY_MS. */
 export function askLastJob(account, cs, job, done) {
   if (!usable(account, cs)) return null;

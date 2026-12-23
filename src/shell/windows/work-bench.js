@@ -13,7 +13,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { TRADES, WORK_BENCHES, toolItemOf } from '../../data/trades.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
-import { jobListOf, askAgain } from '../../session/job-quotes.js';
+import { jobListOf, askAgain, keepPick } from '../../session/job-quotes.js';
 import { buyBench, setFit } from '../../session/trade-intents.js';
 import { text, cls, prop, attr, markup } from '../../render/paint.js';
 import { whole, gold, hoursWords } from '../../render/format.js';
@@ -55,14 +55,15 @@ export function toolWords(work, r) {
 export const fitOptions = (fits, on) => '<option value="">' + esc(t('work.fit_none')) + '</option>' + fits.map((f) => '<option value="' + esc(f.id) + '"'
   + (f.id !== on && f.leftMs < 1 && f.stock < 1 ? ' disabled' : '') + '>' + esc(t('work.fit_option', { name: itemName(f.item), effect: fitEffect(f) })) + '</option>').join('');
 
-/** The line under it: the time left, what the start takes, or why it does nothing. `own`: the job's own (its quote's), else the trade's. Pure. */
-export function fitWords(fits, own) {
+/** The line under it: the time left, what the start takes, or why it does nothing. `own`: the job's own (its quote's), else the trade's; `time` writes
+    a length. Pure. */
+export function fitWords(fits, own, time = hoursWords) {
   const f = own && fits.find((x) => x.id === own.id);
   if (!f) return fits.some((x) => x.leftMs > 0 || x.stock > 0) ? '' : t('work.fit_out', { name: t('work.fit_any') });
   if (own.idle) return t('work.fit_idle');
   if (!own.on) return t('work.fit_out', { name: itemNameFor(f.item, 2) });
   if (own.take > 0) return t('work.tool_stored' + (own.take > 1 ? '_n' : ''), { n: whole(own.take), name: itemNameFor(f.item, own.take) });
-  return t(own.stock > 0 ? 'work.fit_left_n' : 'work.fit_left', { time: hoursWords(own.leftMs), n: whole(own.stock) });
+  return t(own.stock > 0 ? 'work.fit_left_n' : 'work.fit_left', { time: time(own.leftMs), n: whole(own.stock) });
 }
 
 /** The fitting's row, over the amount: it is picked before Start (work-jobs.js rowHtml). */
@@ -114,12 +115,21 @@ export function patchBench(li, cs, r, sc, job, glyphs) {
 
 /* A job runs, or its trade, Level or workstation shuts this one: no start here takes a fitting, so none is asked for. */
 const SHUT = new Set(['rung_locked', 'band_locked', 'bench_locked']);
-function patchFit(row, work, r, sc, job, glyphs) {
-  const own = work && work.trades[r.trade], fits = own ? work.fits : [], pick = row.querySelector('select');
-  const show = fits.length > 0 && !job && !(r.quote && SHUT.has(r.quote.error));
-  attr(row, 'hidden', show ? null : '');
-  if (!show) return;
+
+/** The fitting of row `r`'s trade: { fits, on, own }, `on` the one picked ('' for none), `own` the job's own reading of it (its quote's), else the
+    trade's; null where nothing is picked. The new interface's board draws the same (work-iron/order.js). Pure. */
+export function fitState(work, r, job) {
+  const own = work && work.trades[r.trade], fits = own ? work.fits : [];
+  if (!fits.length || job || (r.quote && SHUT.has(r.quote.error))) return null;
   const on = own.fit ? own.fit.id : '', q = r.quote && r.quote.work && r.quote.work.fit;
+  return { fits, on, own: q && q.id === on ? q : own.fit };
+}
+
+function patchFit(row, work, r, sc, job, glyphs) {
+  const st = fitState(work, r, job), pick = row.querySelector('select');
+  attr(row, 'hidden', st ? null : '');
+  if (!st) return;
+  const { fits, on } = st;
   cls(row, 'is-owned', !!on || fits.some((f) => f.leftMs > 0 || f.stock > 0));
   attr(pick, 'data-trade', r.trade);
   prop(pick, 'disabled', !!sc.pending);
@@ -128,13 +138,19 @@ function patchFit(row, work, r, sc, job, glyphs) {
   prop(pick, 'value', on);
   const set = fits.find((f) => f.id === on);
   markup(row.querySelector('.hw-fit-ico'), set ? itemIconHtml(glyphs, set.item) : '');
-  text(row.querySelector('small'), fitWords(fits, q && q.id === on ? q : own.fit));
+  text(row.querySelector('small'), fitWords(fits, st.own));
 }
 
 /** A fitting picked (work.js routes the `tjob-fit` change here): ONE hr_work_fit_set, and the server's answer is what stands. */
-export function actFit(ctx, el, sc, repaint) {
-  const cs = ctx.character, trade = el.getAttribute('data-trade'), fit = el.value || null;
-  runIntent(sc, repaint, () => setFit(ctx.account, cs, trade, fit), t('work.fit_setting'), () => '', cs);
+export function actFit(ctx, el, sc, repaint) { return sendFit(ctx, ctx.character, { trade: el.getAttribute('data-trade'), id: el.closest('[data-id]').getAttribute('data-id') }, el.value || null, sc, repaint); }
+
+/** Send the pick made on row `r`; true: handled. The amount picked on that row stays picked. */
+export function sendFit(ctx, cs, r, fit, sc, repaint) {
+  runIntent(sc, repaint, async () => {
+    const again = keepPick(ctx.account, cs, r.id), ans = await setFit(ctx.account, cs, r.trade, fit);
+    if (ans.ok) again(repaint);
+    return ans;
+  }, t('work.fit_setting'), () => '', cs);
   return true;
 }
 

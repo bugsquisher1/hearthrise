@@ -7,9 +7,9 @@
 --
 -- WHY. A row of the jobs list that cannot start (no materials, no gold, a Level too low, no work time left) answered with its refusal alone, so
 --   the Work window had no time and no XP to show for a job the player has yet to gather for.
--- WHAT. hr_trade_quotes_of restated from 1645 with one key on every row, open or shut:
+-- WHAT. hr_trade_quotes_of restated from 1645 with one key on every row that cannot start (an open row's own terms say it):
 --   each { lot, ms, xp, level, needs {item: n}, short {item: n} }
---     lot     the smallest amount an order takes (hr_trade_lot)          ms, xp   its work time at the workstation's pace, and its XP
+--     lot     the smallest amount a start takes: hr_trade_lot's, or a whole batch while the switch is off    ms, xp   its work time at the workstation's pace, and its XP
 --     level   the company's own Level in the trade, the one it works at. Below the recipe's Level, ms and xp are those at the recipe's Level
 --     needs   the materials of one lot                                   short    what bag and Storage lack of them; {} when nothing is missing
 --   `quote` and `order` are byte for byte what they were, and no start reads `each`: a refused start is refused as before.
@@ -23,13 +23,13 @@ declare v_md5 text;
 begin
   -- the body restated is 1645's, or this file's own: another file's change is never overwritten blind
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = 'public.hr_trade_quotes_of(uuid,integer,text)'::regprocedure;
-  if v_md5 is null or v_md5 not in ('fd8f9b3b5fa5e72fe6c403c8db72e5dc', 'b00270179491a34c1dc5cf83cf60ff75') then
+  if v_md5 is null or v_md5 not in ('fd8f9b3b5fa5e72fe6c403c8db72e5dc', '071746787076941039c19a14bb081012') then
     raise exception 'WORK-EACH: hr_trade_quotes_of is not the body this file restates (md5 %)', v_md5; end if;
 end $pre$;
 
-create or replace function public.hr_trade_row_each(p_user uuid, p_slot int, p_kind text, p_rung int, p_r_level int, p_out int, p_inputs jsonb, p_level int, p_pace int)
+create or replace function public.hr_trade_row_each(p_user uuid, p_slot int, p_kind text, p_rung int, p_r_level int, p_out int, p_inputs jsonb, p_level int, p_pace int, p_whole boolean)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
-declare v_out constant int := greatest(1, p_out); v_lot constant int := public.hr_trade_lot(v_out, p_inputs); b jsonb; v_need jsonb; v_short jsonb;
+declare v_out constant int := greatest(1, p_out); v_lot constant int := case when p_whole then v_out else public.hr_trade_lot(v_out, p_inputs) end; b jsonb; v_need jsonb; v_short jsonb;
 begin
   -- WORK-EACH (1686-work-row-each.sql): ONE LOT OF A JOB, whatever shuts it. Read by hr_trade_quotes_of alone; it decides nothing.
   b := public.hr_trade_order_bound(p_kind, p_rung, greatest(p_level, p_r_level), p_pace, 1, v_lot % v_out, v_out, 1000000000000);
@@ -41,7 +41,7 @@ begin
             left join public.account_bank k on k.user_id = p_user and k.item_id = e.key) x;
   return jsonb_build_object('lot', v_lot, 'ms', b->'spent_ms', 'xp', b->'xp', 'level', p_level, 'needs', v_need, 'short', v_short);
 end $fn$;
-revoke all on function public.hr_trade_row_each(uuid, int, text, int, int, int, jsonb, int, int) from public, anon, authenticated;
+revoke all on function public.hr_trade_row_each(uuid, int, text, int, int, int, jsonb, int, int, boolean) from public, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.hr_trade_quotes_of(p_user uuid, p_slot integer, p_recipe text)
  RETURNS jsonb
@@ -55,7 +55,7 @@ declare v_purse constant bigint := public.hr_purse_of(p_user); v_stop timestampt
   -- WORK-AMOUNTS (1645-work-amounts.sql): lit, each row gains `order`, the same job counted in goods (hr_trade_order_row)
   v_day bigint := 0;
 begin
-  -- WORK-EACH (1686-work-row-each.sql): every row, open or shut, says what one lot takes and gives (hr_trade_row_each)
+  -- WORK-EACH (1686-work-row-each.sql): a row that cannot start says what one lot takes and gives (hr_trade_row_each)
   -- K1 (1073-k1-job-slice.sql, lane/bench-cut-quotes): THE JOBS LIST'S ROWS (header §3), every recipe that ships or one (p_recipe). The
   -- quote is the job the start would take: the most sets the day (g.cap), the stock (bag + Storage) and the purse allow, at the start's
   -- own numbers for that count, or what shuts it. Read by hr_trade_job_quotes and by a refused start; never by the envelope (TJ-LEAN).
@@ -70,7 +70,10 @@ begin
   if v_w is not null then
     select (w.j->>'base_ms')::bigint + (w.j->>'extra_ms')::bigint into v_day from (select public.hr_work_state(p_user, p_slot) as j) w; end if;
   return coalesce((
-    select jsonb_agg(jsonb_build_object('id', r.recipe, 'name', r.name, 'trade', r.trade, 'kind', r.kind, 'band', r.band, 'face', r.face,
+    select jsonb_agg(z.j || case when coalesce(z.j->'order', z.j->'quote')->>'ok' = 'true' then '{}'::jsonb else jsonb_build_object('each',
+             public.hr_trade_row_each(p_user, p_slot, z.kind, z.rung, z.r_level, z.out, z.inputs, z.lv, z.pace, v_w is null)) end order by z.trade, z.band, z.recipe)
+      from (
+    select jsonb_build_object('id', r.recipe, 'name', r.name, 'trade', r.trade, 'kind', r.kind, 'band', r.band, 'face', r.face,
              'r_level', r.r_level, 'inputs', r.inputs, 'quote',
              case when g.refusal is not null then g.refusal
                   when t.n < 1 then jsonb_build_object('ok', false, 'error', 'work_cap', 'count_cap', g.cap, 'left_ms', v_run,
@@ -86,10 +89,10 @@ begin
                          'rule_ms', greatest(0, s.ms - v_left),
                          'ends_at', least(now() + (s.ms * interval '1 millisecond'), g.stop_at))
                        || case when v_w is null then '{}'::jsonb else jsonb_build_object('work', jsonb_build_object('tools', v_w->r.trade->'tools', 'made', v_w->r.trade->'made',
-                                 'tool_gold', v_w->r.trade->'tool_gold', 'gold', m.fee + (v_w->r.trade->>'tool_gold')::bigint)) end end,
-             'each', public.hr_trade_row_each(p_user, p_slot, r.kind, r.rung, r.r_level, r.out, r.inputs, g.lv, pc.n))
+                                 'tool_gold', v_w->r.trade->'tool_gold', 'gold', m.fee + (v_w->r.trade->>'tool_gold')::bigint)) end end)
              || case when v_w is null then '{}'::jsonb else jsonb_build_object('order',
-                  public.hr_trade_order_row(p_user, p_slot, r.recipe, g.lv, g.refusal, v_day, v_run, v_left, g.stop_at, v_w->r.trade, v_purse)) end order by r.trade, r.band, r.recipe)
+                  public.hr_trade_order_row(p_user, p_slot, r.recipe, g.lv, g.refusal, v_day, v_run, v_left, g.stop_at, v_w->r.trade, v_purse)) end as j,
+           r.recipe, r.trade, r.band, r.kind, r.rung, r.r_level, r.out, r.inputs, g.lv, pc.n as pace
       from public.hr_trade_open_of(p_user, p_slot, p_recipe) g
       join public.hr_trade_recipes r on r.recipe = g.recipe_id
       join public.hr_trade_kinds k on k.kind = r.kind and (k.ships = 'v030' or (k.ships = 'tools' and v_w is not null))
@@ -104,7 +107,7 @@ begin
      cross join lateral (select a.n, a.fee from public.hr_trade_afford(r.kind, r.band, case when g.refusal is null then n.n else 0 end, v_purse) a where v_w is null
                           union all select case when g.refusal is null then n.n else 0 end, 0::bigint where v_w is not null) m
      cross join lateral (select (x.j->>'spent_ms')::bigint as ms, (x.j->>'yield_pm')::bigint as y from (select case when m.n >= 1 then
-                           public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, pc.n, m.n::int, 1000000000000) end as j) x) s), '[]'::jsonb);
+                           public.hr_trade_job_bound(r.kind, r.rung, g.lv, false, 0, pc.n, m.n::int, 1000000000000) end as j) x) s) z), '[]'::jsonb);
 end $function$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ──
@@ -113,8 +116,9 @@ end $function$;
 do $chk$
 declare c_u constant uuid := '000000c1-0000-4000-a000-000016860001'; v jsonb; w jsonb; r public.hr_trade_recipes%rowtype; v_n bigint;
 begin
-  if has_function_privilege('anon', 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer)', 'execute')
-     or has_function_privilege('authenticated', 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer)', 'execute')
+  if has_function_privilege('anon', 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer,boolean)', 'execute')
+     or has_function_privilege('authenticated', 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer,boolean)', 'execute')
+     or has_function_privilege('service_role', 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer,boolean)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_trade_quotes_of(uuid,integer,text)', 'execute') then
     raise exception 'VERIFY(a): a player may call the rows'' own functions'; end if;
   update public.hr_flags set enabled = true where key = 'trade_jobs';
@@ -131,10 +135,11 @@ begin
     raise exception 'VERIFY(b): a job with no materials reads %', v; end if;
   insert into public.account_bank (user_id, item_id, qty) select c_u, e.key, e.value::bigint from jsonb_each_text(v->'each'->'needs') e;
   w := public.hr_trade_quotes_of(c_u, 0, 'meal_b0')->0;
-  if w->'each'->'short' is distinct from '{}'::jsonb or (w->'each') - 'short' is distinct from (v->'each') - 'short' then
-    raise exception 'VERIFY(c): with one lot''s materials the job reads %', w->'each'; end if;
-  select count(*) into v_n from jsonb_array_elements(public.hr_trade_quotes_of(c_u, 0, null)) x where coalesce((x->'each'->>'ms')::bigint, 0) < 1;
-  if v_n > 0 then raise exception 'VERIFY(d): % rows say no time', v_n; end if;
+  if w->'quote'->>'error' is not distinct from 'short_inputs' or (w->'quote'->>'ok' = 'true' and w ? 'each') then
+    raise exception 'VERIFY(c): with one lot''s materials the job reads %', w; end if;
+  select count(*) into v_n from jsonb_array_elements(public.hr_trade_quotes_of(c_u, 0, null)) x
+   where coalesce(x->'order', x->'quote')->>'ok' is distinct from 'true' and coalesce((x->'each'->>'ms')::bigint, 0) < 1;
+  if v_n > 0 then raise exception 'VERIFY(d): % shut rows say no time', v_n; end if;
   raise exception 'WORK-EACH-PROBE-ROLLBACK';
 exception when raise_exception then
   if sqlerrm <> 'WORK-EACH-PROBE-ROLLBACK' then raise; end if;

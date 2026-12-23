@@ -16,7 +16,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/work-benches.mjs --mutate
 //
 // THE MEASURE: the replayed chain (PGlite), the real verbs called as PostgREST calls them (the JWT subject set, `set role authenticated`).
-//   WB-EACH     (1686-work-row-each.sql) every row, open or shut, says one lot's time, XP, Level, materials and what is missing, as worked by hand
+//   WB-EACH     (1686-work-row-each.sql) every row that cannot start says one lot's time, XP, Level, materials and what is missing, as worked by hand
 //   WB-SAYS     (1681-work-switch-marker.sql) every envelope says `benches: true` while the switch is on, and no such key while it is off
 //   WB-DARK     as shipped the switch is off: the bench verb is not_open, the read and a quote gain no key, a finished recipe keeps core/trades.js's
 //               fee, a stop hands its share back, no wear is written, and a recipe past Level 20 needs no bench
@@ -483,6 +483,7 @@ const ARMS = {
     await setTrade(db, u, 'smithing', 41);
     await setTier(db, u, 'cooking', 2);
     const levels = { cooking: 21, smithing: 41 };
+    let opened = 0;
     const many = RECIPES.filter((r) => Object.values(r.inputs).some((per) => (per * lotOf(r)) / r.out > 1)).slice(0, 3);
     if (many.length < 3) return ['HARNESS: no job takes two of a material a lot'];
     const holds = async (item, n) => { await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [u, item]);
@@ -491,11 +492,11 @@ const ARMS = {
       await lit(db, on);
       await db.query('delete from public.player_inventory where user_id = $1', [u]);
       await db.query('delete from public.account_bank where user_id = $1', [u]);
-      if (held !== 'none') for (const r of many) for (const [item, per] of Object.entries(r.inputs)) await holds(item, (per * lotOf(r)) / r.out - 1);
+      if (held !== 'none') for (const r of many) for (const [item, per] of Object.entries(r.inputs)) await holds(item, (on ? (per * lotOf(r)) / r.out : per) - 1);
       const l = await read(db, u), when = (on ? 'lit' : 'dark') + ', ' + held + ' held: ';
       const bad = [];
       for (const row of (l && l.recipes) || []) {
-        const r = RECIPES.find((x) => x.id === row.id), lv = levels[r.trade] || 1, lot = lotOf(r), pace = on && r.trade === 'cooking' ? 1000 + 1000 * WORK_BENCHES.speedStep : 1000;
+        const r = RECIPES.find((x) => x.id === row.id), lv = levels[r.trade] || 1, lot = on ? lotOf(r) : r.out, open = okd(row.order || row.quote), pace = on && r.trade === 'cooking' ? 1000 + 1000 * WORK_BENCHES.speedStep : 1000;
         const w = timeOf(r, Math.max(lv, r.R), pace, lot), needs = {}, short = {};
         for (const [item, per] of Object.entries(r.inputs)) {
           needs[item] = (per * lot) / r.out;
@@ -503,8 +504,10 @@ const ARMS = {
           if (n > 0) short[item] = n;
         }
         const e = row.each, same = (a, b) => js(Object.entries(a || { no: 1 }).sort()) === js(Object.entries(b).sort());
-        if (!e || e.lot !== lot || e.ms !== w.ms || e.xp !== w.xp || e.level !== lv || !same(e.needs, needs) || !same(e.short, short)) bad.push(row.id + ' ' + js(e) + ', want ' + js({ lot, ...w, level: lv, needs, short }));
-        if (Object.keys(short).length && row.quote.ok) bad.push(row.id + ' is open with materials missing');
+        if (open) { opened++; if (e) bad.push(row.id + ' is open and says ' + js(e)); }
+        else if (!e || e.lot !== lot || e.ms !== w.ms || e.xp !== w.xp || e.level !== lv || !same(e.needs, needs) || !same(e.short, short)) bad.push(row.id + ' ' + js(e) + ', want ' + js({ lot, ...w, level: lv, needs, short }));
+        if (Object.keys(short).length && (open || row.quote.ok)) bad.push(row.id + ' is open with materials missing');
+        if ((row.order || row.quote).error === 'short_inputs' && !Object.keys(e.short).length) bad.push(row.id + ' is short of materials and names none');
       }
       if (!l || !l.recipes || l.recipes.length < 40) p.push(when + 'the list reads ' + js(l && (l.error || l.thrown)));
       if (bad.length) p.push(when + bad.length + ' rows wrong: ' + bad[0]);
@@ -516,6 +519,7 @@ const ARMS = {
       const mine = jobListOf(cs).rows.find((x) => x.id === R1.id), sent = l.recipes.find((x) => x.id === R1.id);
       if (!mine || !mine.each || mine.each.ms !== sent.each.ms || mine.each.xp !== sent.each.xp || js(mine.each.short) !== js(sent.each.short)) p.push(when + 'the page reads ' + js(mine && mine.each));
     }
+    if (!opened) p.push('HARNESS: no job was open (gathering takes no materials)');
     return p;
   },
 
@@ -835,11 +839,13 @@ const GIFT = 'public.hr_bench_gift()', BUY = 'public.hr_bench_buy(integer,text,i
 const OPEN = 'public.hr_trade_open_of(uuid,integer,text)', QUOTE = 'public.hr_trade_job_quote(uuid,integer,text,integer)', TOWN = 'public.hr_work_town_of(uuid)';
 const DUE = 'public.hr_work_tools_due(bigint,bigint,bigint,bigint,bigint)', ORDER = 'public.hr_market_wanted_open_good()';
 const CLOSE = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)', ROWS = 'public.hr_trade_quotes_of(uuid,integer,text)';
-const EACH = 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer)';
+const EACH = 'public.hr_trade_row_each(uuid,integer,text,integer,integer,integer,jsonb,integer,integer,boolean)';
 const MUTANTS = [
   { arm: 'WB-EACH', name: 'a job below its Level says nothing of its time', fn: EACH, find: 'greatest(p_level, p_r_level)', repl: 'p_level' },
   { arm: 'WB-EACH', name: 'the workstation\'s pace is left out', fn: EACH, find: 'p_r_level), p_pace, 1,', repl: 'p_r_level), 1000, 1,' },
   { arm: 'WB-EACH', name: 'the time is a whole batch\'s, not one lot\'s', fn: EACH, find: 'v_lot % v_out', repl: '0' },
+  { arm: 'WB-EACH', name: 'with the switch off a lot is still one good', fn: EACH, find: 'case when p_whole then v_out else', repl: 'case when false then v_out else' },
+  { arm: 'WB-EACH', name: 'an open row carries it too', fn: 'public.hr_trade_quotes_of(uuid,integer,text)', find: "->>'ok' = 'true' then '{}'::jsonb else jsonb_build_object('each'", repl: "->>'ok' = 'never' then '{}'::jsonb else jsonb_build_object('each'" },
   { arm: 'WB-EACH', name: 'what is held is not counted', fn: EACH, find: 'coalesce(k.qty, 0)::bigint as have', repl: '0 as have' },
   { arm: 'WB-EACH', name: 'the Level said is the recipe\'s', fn: EACH, find: "'level', p_level", repl: "'level', p_r_level" },
   { arm: 'WB-SAYS', name: 'the envelope says the switch is on while it is off', fn: 'public.hr_trade_jobs_view(uuid,integer)', find: "|| case when public.hr_flag_on('work_benches') then jsonb_build_object('benches', true)", repl: "|| case when true then jsonb_build_object('benches', true)" },

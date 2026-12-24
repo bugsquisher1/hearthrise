@@ -6,11 +6,11 @@
   "schema change was intended — the diff of this file is the review surface.",
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
- "generated": "2026-12-23",
- "digest": "765c78dffb59dcae47f3cff1f645a1664eaf66773a7ab8319847d604d514198a",
+ "generated": "2026-12-24",
+ "digest": "7a934bd5eed016763d9b56a74556f97cb53912a6d21f29037afc3ebe513e4fd9",
  "counts": {
   "relations": 475,
-  "functions": 1336,
+  "functions": 1337,
   "policies": 127,
   "indexes": 700,
   "triggers": 174,
@@ -1468,6 +1468,7 @@
    "hr_setups_of(p_user uuid, p_slot integer)",
    "hr_shard_of(p_user uuid)",
    "hr_shop_view(p_user uuid, p_slot integer)",
+   "hr_shot_arm(p_item text)",
    "hr_signup_gate(event jsonb)",
    "hr_signup_log_keep()",
    "hr_signup_log_prune(p_limit integer)",

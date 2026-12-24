@@ -495,7 +495,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]')).filter(Boolean);
     if (isPhone()) { if (alerts) { setRoom(alerts, null); alerts.removeAttribute('data-shown'); } return; }
     const rel = relTo(screenHud), width = screenHud.clientWidth;
-    const way = inTheWay(), bars = uiIron(worldHud.ownerDocument) ? worldEls().filter((e) => isBar(e) && e.offsetWidth).map(rel) : [];   // the new HUD's feed is tall: aside it may stand on no bar
+    const way = /** @type {any[]} */ (inTheWay()), bars = uiIron(worldHud.ownerDocument) ? worldEls().filter((e) => isBar(e) && e.offsetWidth).map(rel) : [];   // the new HUD's feed is tall: aside it may stand on no bar
     for (const plate of plates) {
       if (!plate.offsetHeight) { plate.classList.remove('is-under-dock'); continue; }   // Chat, small, while its window is open: no box
       holdFeed(plate, bars);

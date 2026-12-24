@@ -1588,6 +1588,11 @@
         "bytes": 1800827,
         "on": "2026-12-24",
         "why": "a spell trains Magic on its cost before a Talent's share: the plain cost beside the paid one"
+      },
+      {
+        "bytes": 1801999,
+        "on": "2026-12-24",
+        "why": "v0.3.46's join: a full party's start, the Rare rounds and the Magic cost in the engine together"
       }
     ]
   }

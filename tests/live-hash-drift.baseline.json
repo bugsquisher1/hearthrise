@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-24",
- "replay_ms": 4678,
+ "replay_ms": 5508,
  "counts": {
-  "tracked_names": 1593,
-  "entries": 1376
+  "tracked_names": 1594,
+  "entries": 1377
  },
  "functions": [
   {
@@ -15050,6 +15050,24 @@
    "agree": true
   },
   {
+   "sig": "hr_hunt_rooms_prune(p_limit integer, p_id uuid)",
+   "name": "hr_hunt_rooms_prune",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2261-hunts-nobody-keeps.sql"
+   ],
+   "live": null,
+   "replay": {
+    "md5": "72e28bb24057cd9d7b1e9e09755f5f80",
+    "norm_len": 1564,
+    "source": "computed-from-replay"
+   },
+   "agree": false,
+   "why": "STAGED for v0.3.46: new in 2261-hunts-nobody-keeps.sql, not applied; live has no such function until the release applies it."
+  },
+  {
    "sig": "hr_hunt_roster(p_holder text, p_limit integer, p_lease_ms integer)",
    "name": "hr_hunt_roster",
    "tracked_by": [
@@ -15866,10 +15884,12 @@
    "sig": "hr_hunt_tally_prune(p_limit integer)",
    "name": "hr_hunt_tally_prune",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1611-keep-30-days.sql"
+    "1611-keep-30-days.sql",
+    "2261-hunts-nobody-keeps.sql"
    ],
    "live": {
     "md5": "8a780f530f197f3290aaae9fda682976",
@@ -15878,11 +15898,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8a780f530f197f3290aaae9fda682976",
-    "norm_len": 1477,
+    "md5": "6655777121420bf89954a5568e39b007",
+    "norm_len": 1566,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "STAGED for v0.3.46 by 2261-hunts-nobody-keeps.sql, not applied: live still runs the body from before it and the replay holds the restated one."
   },
   {
    "sig": "hr_hunt_target_kind_set(p_slot integer, p_hunt text, p_kind text, p_idem uuid)",

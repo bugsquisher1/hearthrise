@@ -621,6 +621,9 @@ begin
   if not coalesce(c.live, false) then return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'talents_closed')); end if;
   if p_road is not null and not exists (select 1 from public.hr_talent_roads r where r.id = p_road and r.weapon = p_weapon) then
     return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
+  -- the journal below stores the weapon type said: with no Road it is null (what the game sends) or a real one, never a caller's own text
+  if p_weapon is not null and not exists (select 1 from public.hr_talent_roads r where r.weapon = p_weapon) then
+    return public.hr_note_rejection('talent_auto', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   v_verb := 'talent_auto:' || coalesce(p_road, 'off');
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return v_r; end if;
@@ -723,6 +726,9 @@ begin
       if v_why is not null then return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', v_why)); end if;
     end if;
   end if;
+  -- a rename says no weapon type (what the game sends) or a real one: the journal below stores it, never a caller's own text
+  if p_id is not null and p_weapon is not null and not exists (select 1 from public.hr_talent_roads r where r.weapon = p_weapon) then
+    return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'bad_intent')); end if;
   v_verb := 'talent_build:' || md5(coalesce(p_id::text, '') || ':' || coalesce(v_name, '') || ':' || coalesce(p_weapon, '') || ':' || coalesce(v_b::text, '') || ':' || coalesce(v_h::text, ''));
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return v_r; end if;
@@ -1182,6 +1188,9 @@ begin
   if coalesce(v->>'ok', '') <> 'true' or not (v->'builds' @> '[{"id": 6, "name": "Long Night"}]'::jsonb) then raise exception 'VERIFY(e): a name answered %', v - 'envelope'; end if;
   v := public.hr_talent_build_save(0, 6, repeat('x', 25), null, null, null, (k || '0075')::uuid);
   if v->>'error' is distinct from 'bad_name' then raise exception 'VERIFY(e): a name of 25 answered %', v - 'envelope'; end if;
+  v := jsonb_build_array(public.hr_talent_build_save(0, 6, 'Long Night', 'my own text', null, null, (k || '0091')::uuid)->'error', public.hr_talent_auto_set(0, 'my own text', null, (k || '0092')::uuid)->'error');
+  if v is distinct from '["bad_intent", "bad_intent"]'::jsonb or exists (select 1 from public.hero_talent_log l where l.user_id = c_u and l.node = 'my own text') then
+    raise exception 'VERIFY(e): a weapon type that is no weapon answered % and may stand in the journal', v; end if;
   v := public.hr_talent_build_delete(0, 6, (k || '0076')::uuid);
   if coalesce(v->>'ok', '') <> 'true' or v->'talents'->>'active' is not null or (v->'talents'->>'builds')::int <> 5 or (v->'talents'->'weapons'->v_hand->'steps'->>r1.id)::int <> 5 then
     raise exception 'VERIFY(e): a delete of the build worn answered %', v - 'envelope'; end if;

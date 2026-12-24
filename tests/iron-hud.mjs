@@ -275,7 +275,7 @@ export function check(M) {
   const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('crack_plate'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
   const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
   ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
-  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Turning Blow is still locked: ' + JSON.stringify(at5[0]));
+  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Sweeping Blow is still locked: ' + JSON.stringify(at5[0]));
   const cells = M.groupCells([0], [1, 2], false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true, at1[0]);
   ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
   ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
@@ -435,7 +435,7 @@ export function check(M) {
   ok('IH-34', extra.length > 7 && extra.every((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) !== ''), 'an ability says nothing of what it adds: ' + extra.filter((a) => M.effectRows(castOf({ type: 'ability', id: a.id }, {})) === '').map((a) => a.id));
   const odd = Object.keys(ABILITIES).filter((id) => /undefined|NaN|null|ironhud\.|[{}]/.test(rows34(id)));
   ok('IH-34', !odd.length, 'broken words on ' + odd.map((id) => id + ': ' + rows34(id)));
-  const want34 = { cross_cut: /^\d+% of Basic Attack 3 or Fewer Enemies \+60% Damage$/, harrow: /Enemies with Bleed \+40% Damage$/, lunge: /Until Target Changes \+40% Damage$/, red_harvest: /Healing 40% of Damage Dealt$/,
+  const want34 = { cross_cut: /^\d+% of Basic Attack 3 or Fewer Enemies \+60% Damage$/, harrow: /Enemies with Bleed \+40% Damage$/, lunge: /Primary Target \+40% Damage$/, red_harvest: /Healing 40% of Damage Dealt$/,
     stand_fast: /^8% of Max Health Damage Taken −\d+% for 6s$/, dig_in: /^24% of Max Health over 8s$/, clear_spring: /Removes Harmful Effects$/, firepot: /Burning Ground 6s Damage per Second \d+% of Basic Attack$/ };
   const off34 = Object.keys(want34).filter((id) => !want34[id].test(rows34(id)));
   ok('IH-34', !off34.length, 'the rows read ' + off34.map((id) => id + ': ' + rows34(id)));

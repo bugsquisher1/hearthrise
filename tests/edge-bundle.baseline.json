@@ -1558,6 +1558,16 @@
         "bytes": 4243154,
         "on": "2026-12-24",
         "why": "holdPick moved from combat-sim.js (over its 600 lines) to pull-cycle.js: one export and one import more"
+      },
+      {
+        "bytes": 4243609,
+        "on": "2026-12-24",
+        "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
+      },
+      {
+        "bytes": 4243761,
+        "on": "2026-12-24",
+        "why": "the Light Harness Vow lowers the maximum Health it costs (road-rows.js syncRoads, 152 bytes)"
       }
     ]
   }

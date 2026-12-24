@@ -131,7 +131,7 @@ const STATIC = {
         to: 'function applyVitals(state, equipment, items, talents) {\n  const v0 = vitalsOf({ levelXp: state.levelXp, equipment, items });\n  const v = talents ? { ...v0, maxHp: Math.round(v0.maxHp * (1 + (talents.grit || 0) / 1000)), maxMana: Math.round(v0.maxMana * (1 + (talents.reserve || 0) / 1000)) } : v0;' },
       { file: 'src/core/member.js', from: '  applyVitals(state, equipment, items);', to: '  applyVitals(state, equipment, items, mi.perks && mi.perks.talents);' },
       { file: 'src/core/member.js', from: '> lv0) applyVitals(state, equipment, items);', to: '> lv0) applyVitals(state, equipment, items, mi.perks && mi.perks.talents);' },
-      { file: 'src/core/member.js', from: 'temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null };', to: 'temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null, talents: mi.perks && mi.perks.talents ? mi.perks.talents : null };' },
+      { file: 'src/core/member.js', from: 'wornRarity: mi.perks && mi.perks.wornRarity ? mi.perks.wornRarity : null };', to: 'wornRarity: mi.perks && mi.perks.wornRarity ? mi.perks.wornRarity : null, talents: mi.perks && mi.perks.talents ? mi.perks.talents : null };' },
       { file: 'src/core/member.js', from: "  const def = Math.floor((Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0));",
         to: "  const def = Math.floor(((Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0)) * (1 + ((c.talents && c.talents.footing) || 0) / 1000));" },
     ],

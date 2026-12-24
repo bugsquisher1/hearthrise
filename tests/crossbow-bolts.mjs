@@ -9,13 +9,15 @@
 //             bolts; with Iron Arrows it looses none and kills nothing; a bow the mirror of it. (What a swing rolls is keyed by
 //             the hunt's id, so two hunts differ by a few shots; one hunt cut both ways is tests/hunt-sessions-settle.mjs's)
 //   CB-SWAP   ★ BOTH PATHS: a hero out hunting with a crossbow and Iron Arrows when the update lands (the migration's own hr_bolt_swap, before
-//             the engine's rule): the bolts go on at the seed horizon with as many as it had arrows left, it shoots on, and its arrows come
-//             home. In a full hunt bag the arrows' own line becomes the bolts', and the settle does not
+//             the engine's rule): the bolts go on at once, with as many as it had arrows left, it shoots on, and its arrows come
+//             home. A hunt nobody has played for 12 minutes (the new world's freeze) plays them all with bolts. In a full hunt bag the arrows' own line becomes the bolts', and the settle does not
 //             fail on its line fuse; a hero on the free Bronze Arrows gets a free Bronze Bolt and shoots on
 //   CB-HUNT   every way a hunting hero is moved: arrows used up in a full hunt bag, another line used up, ten lines in use with the store feeding
 //             it, its last arrow, ten lines in use, room, arrows still on their way in, bolts of its own. Each kills on after the bolts land, and no bolt is made past its arrows
 //   CB-AGAIN  the whole file applied three times to a hero who puts its arrows back on and goes out again: paid once; and a body a later file
 //             changed is refused, never undone
+//   CB-KEEP   the other paid arrows in its bag become bolts when its only bow is the Practice Bow, and stay arrows with a real one: in the bag, in
+//             hand while the crossbow is on its way, in Storage, or a Rare one free on the account (trait_pieces, never a bag row)
 //   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears bow), another bow does: the server and the client agree
 //
 //   node tests/crossbow-bolts.mjs            the guard
@@ -123,18 +125,44 @@ export async function swapReading(db, M, { sql = moverSql(), paths = PATHS } = {
       const h = name === 'free' ? await hunt(db, M, 'oak_crossbow', 'bronze_arrows', { inv: { bronze_arrows: 50 }, more: [{ item: 'cooked_shrimp', qty: 5 }], load: 1 })
         : await hunt(db, M, 'oak_crossbow', 'iron_arrows', { inv: { iron_arrows: 430, longbow: 1 }, more });
       const lines = Number(await one(db, 'select count(*) from public.hunt_bag where session_id = $1', [h.sid]));
-      const did = await one(db, 'select public.hr_bolt_swap($1, 0)', [U]);
-      const again = await one(db, 'select public.hr_bolt_swap($1, 0)', [U]);
-      const lands = Number(await one(db, `select floor(extract(epoch from lands_at) * 1000)::bigint from public.hunt_equip_pending where session_id = $1 and equip_slot = 'ammo'`, [h.sid]));
+      let did, again;
+      try { did = await one(db, 'select public.hr_bolt_swap($1, 0)', [U]); again = await one(db, 'select public.hr_bolt_swap($1, 0)', [U]); } catch (e) { return { err: 'the swap: ' + String(e && e.message), lines }; }
+      const on = (await readOf(db, h.sid)).worn, coming = Number(await one(db, 'select count(*) from public.hunt_equip_pending where session_id = $1', [h.sid]));
       let err = null;
       try { await H.run(db, M, h.from, H.ticksOf(stepMs, 8 * MIN), { clock: pinNow(db) }); } catch (e) { err = String(e && e.message); }
       if (err) return { err, lines };
       const r = await readOf(db, h.sid);
       await db.query(`select public.hr_hunt_close($1, 'stamina', now(), true)`, [h.sid]);
       const home = await one(db, `select jsonb_object_agg(item_id, qty) from public.player_inventory where user_id = $1 and slot = 0 and (item_id like '%\\_arrows' or item_id like '%\\_bolts')`, [U]);
-      return { did, again, lands: lands - h.from, lines, worn: r.worn, kills: Number(r.kills || 0), shot: Number((r.own || {}).iron_bolts || 0), arrows: Number((r.own || {}).iron_arrows || 0), home, end: r.end };
+      return { did, again, on, coming, lines, worn: r.worn, kills: Number(r.kills || 0), shot: Number((r.own || {}).iron_bolts || 0), arrows: Number((r.own || {}).iron_arrows || 0), home, end: r.end };
     });
   }
+  /* the hunt is last saved at 2 min, nobody plays it for 12 more, the swap lands, and the engine then plays all of it */
+  out.frozen = await H.inTx(db, async () => {
+    await db.exec(sql);
+    const h = await hunt(db, M, 'oak_crossbow', 'iron_arrows', { more: [] }), from = h.from + 2 * MIN, upto = from + 12 * MIN;
+    await underToday(M, () => H.run(db, M, h.from, () => [from], { clock: pinNow(db) }));
+    const was = await readOf(db, h.sid);
+    await pinNow(db)(upto);
+    await one(db, 'select public.hr_bolt_swap($1, 0)', [U]);
+    const r = { first: null };
+    try {
+      for (let i = 0; i < 12 && !(await readOf(db, h.sid)).end && Number((await readOf(db, h.sid)).settled) < upto; i++) {
+        await H.run(db, M, h.from, () => [upto + i], { clock: pinNow(db) });
+        if (r.first === null) r.first = Number((await readOf(db, h.sid)).kills || 0) - Number(was.kills || 0);
+      }
+    } catch (e) { r.err = String(e && e.message); }
+    const x = await readOf(db, h.sid);
+    return { ...r, end: x.end, shot: Number((x.own || {}).iron_bolts || 0), arrows: Number((x.own || {}).iron_arrows || 0) - Number((was.own || {}).iron_arrows || 0), wasShot: Number((was.own || {}).iron_arrows || 0), behind: upto - Number(x.settled) };
+  });
+  out.frozen.bow = await H.inTx(db, async () => {
+    await db.exec(sql);
+    const h = await hunt(db, M, 'longbow', 'iron_arrows', { more: [] });
+    await db.query(`insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, item_id, lands_at, intent_id) values ($1, $2, 0, 'weapon', 'oak_crossbow', to_timestamp($3::double precision / 1000), gen_random_uuid())`, [h.sid, U, h.from + 34000]);
+    await one(db, 'select public.hr_bolt_swap($1, 0)', [U]);
+    const at = async (slot) => Number(await one(db, `select floor(extract(epoch from lands_at) * 1000)::bigint from public.hunt_equip_pending where session_id = $1 and equip_slot = $2`, [h.sid, slot])) - h.from;
+    return { now: (await readOf(db, h.sid)).worn, at: await at('ammo'), weapon: await at('weapon') };
+  });
   return out;
 }
 export function swapRed(x) {
@@ -142,7 +170,7 @@ export function swapRed(x) {
   for (const [path, r] of Object.entries(x.room)) {
     if (r.err) { out.push(`CB-SWAP ${path}: the settle failed: ${r.err}`); continue; }
     if (r.did !== 'hunt' || r.again !== 'ready') out.push(`CB-SWAP ${path}: the swap answered ${r.did}, then ${r.again}; want hunt, then ready`);
-    if (!(r.lands >= 32000)) out.push(`CB-SWAP ${path}: the bolts land ${r.lands} ms on, inside the swings already shown (want 32 s at least)`);
+    if (r.on !== 'iron_bolts' || r.coming) out.push(`CB-SWAP ${path}: right after the swap it wears ${r.on} with ${r.coming} on the way, want Iron Bolts on`);
     if (r.worn !== 'iron_bolts' || r.shot < 20 || r.kills < 1) out.push(`CB-SWAP ${path}: it wears ${r.worn}, loosed ${r.shot} bolts and killed ${r.kills}: it stopped shooting`);
     /* 400 arrows went out, 30 stayed in the bag and became bolts; 400 bolts were made, one of them worn; what was not shot comes home, the worn arrow too */
     if (r.home && (r.home.iron_arrows !== 401 - r.arrows || r.home.iron_bolts !== 429 - r.shot)) out.push(`CB-SWAP ${path}: ${JSON.stringify(r.home)} came home after ${r.arrows} arrows and ${r.shot} bolts loosed, want ${401 - r.arrows} and ${429 - r.shot}`);
@@ -151,6 +179,11 @@ export function swapRed(x) {
     if (r.lines !== 10) { out.push(`CB-SWAP harness: the full hunt bag holds ${r.lines} lines, want 10`); continue; }
     if (r.err) out.push(`CB-SWAP ${path}, a full hunt bag: the settle failed: ${r.err}`);
     else if (r.worn !== 'iron_bolts' || r.kills < 1) out.push(`CB-SWAP ${path}, a full hunt bag: it wears ${r.worn} and killed ${r.kills}, want Iron Bolts and kills`);
+  }
+  if (x.frozen) {
+    const r = x.frozen;
+    if (r.err || r.end || r.arrows || !(r.first > 0) || !(r.shot > 20)) out.push(`CB-SWAP a hunt 12 min behind: ${r.first} kills in its first minutes, ${r.shot} bolts and ${r.arrows} arrows loosed, ended ${r.end} (${r.err || 'no error'}), want it killing from its last save on`);
+    if (!r.bow || r.bow.now !== 'iron_arrows' || r.bow.at !== r.bow.weapon) out.push(`CB-SWAP a bow whose crossbow is on its way: ${JSON.stringify(r.bow)}, want its arrows on until the crossbow lands`);
   }
   for (const [path, r] of Object.entries(x.free)) if (r.err || r.worn !== 'bronze_bolts' || r.kills < 1) out.push(`CB-SWAP ${path}, on the free Bronze Arrows: it wears ${r.worn} and killed ${r.kills} (${r.err || 'no error'}), want Bronze Bolts and kills`);
   return out;
@@ -258,6 +291,27 @@ export function againRed(x) {
   return out;
 }
 
+/* ── CB-KEEP: which other arrows a crossbow hero keeps: those it has a real bow for, in its bag, in its hand or a Rare one free on the account ── */
+export async function keepReading(db, M, { sql = moverSql() } = {}) {
+  const out = {};
+  for (const [name, bows] of [['practice', { practice_bow: 1 }], ['longbow', { practice_bow: 1, longbow: 1 }], ['rare', { practice_bow: 1 }], ['held', { practice_bow: 1 }], ['stored', { practice_bow: 1 }]]) out[name] = await H.inTx(db, async () => {
+    await db.exec(sql);
+    const h = await hunt(db, M, name === 'held' ? 'longbow' : 'oak_crossbow', 'iron_arrows', { inv: { rune_arrows: 2000, ...bows }, more: [] });
+    if (name === 'rare') await db.query(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+      values ($1, 0, 'vigil_bow', 'weapon', 40, 'rare', '[{"id":"first_bloom","rank":1}]'::jsonb, 'mill_cellar', 0, 1, gen_random_uuid(), 0, $2)`, [U, T0]);
+    if (name === 'stored') await db.query(`insert into public.account_bank (user_id, item_id, qty) values ($1, 'longbow', 1)`, [U]);
+    if (name === 'held') await db.query(`insert into public.hunt_equip_pending (session_id, user_id, slot, equip_slot, item_id, lands_at, intent_id) values ($1, $2, 0, 'weapon', 'oak_crossbow', to_timestamp($3::double precision / 1000), gen_random_uuid())`, [h.sid, U, h.from + 34000]);
+    await one(db, 'select public.hr_bolt_swap($1, 0)', [U]);
+    const n = async (id) => Number(await one(db, 'select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [U, id]));
+    return { arrows: await n('rune_arrows'), bolts: await n('rune_bolts') };
+  });
+  return out;
+}
+export function keepRed(x) {
+  return Object.entries(x).filter(([name, r]) => (name === 'practice' ? r.bolts !== 2000 || r.arrows : r.arrows !== 2000 || r.bolts))
+    .map(([name, r]) => `CB-KEEP ${name}: 2,000 Rune Arrows in the bag became ${r.arrows} arrows and ${r.bolts} bolts, want ${name === 'practice' ? 'bolts: its only bow is the Practice Bow' : 'them kept: it has a bow for them'}`);
+}
+
 /* ── CB-EQUIP ─────────────────────────────────────────────────────────────── */
 export async function equipReading(db, M) {
   return H.inTx(db, async () => {
@@ -285,11 +339,11 @@ async function boot() {
 }
 async function guard() {
   const { db, M } = await boot();
-  const fire = await fireReading(db, M), swap = await swapReading(db, M), moves = await movesReading(db, M), today = await underToday(M, () => movesReading(db, M)), again = await againReading(db, M), equip = await equipReading(db, M);
-  const red = [...rowsRed(), ...fireRed(fire), ...swapRed(swap), ...movesRed(moves), ...movesRed(today).map((x) => x + ' (the engine before the rule)'), ...againRed(again), ...equipRed(equip)];
+  const fire = await fireReading(db, M), swap = await swapReading(db, M), moves = await movesReading(db, M), today = await underToday(M, () => movesReading(db, M)), again = await againReading(db, M), equip = await equipReading(db, M), keep = await keepReading(db, M);
+  const red = [...rowsRed(), ...fireRed(fire), ...swapRed(swap), ...movesRed(moves), ...movesRed(today).map((x) => x + ' (the engine before the rule)'), ...againRed(again), ...equipRed(equip), ...keepRed(keep)];
   for (const r of red) console.log('  ✗ ' + r);
   if (!red.length) console.log(`✓ a crossbow fires bolts only: CB-ROWS, CB-FIRE (${fire.bolts.viewed.shot} bolts and ${fire.arrows.viewed.shot} arrows loosed, both paths; none by the wrong weapon), `
-    + `CB-SWAP (on at ${swap.room.viewed.lands} ms, ${swap.room.viewed.shot} bolts loosed both paths; a full bag and the free rung too), CB-HUNT (${Object.keys(moves).length} ways, under the engine before the rule and after it), CB-AGAIN (${again.total.join(', ')} bolts after three applies), CB-EQUIP`);
+    + `CB-SWAP (on at once, 12 min behind too, ${swap.room.viewed.shot} bolts loosed both paths; a full bag and the free rung too), CB-HUNT (${Object.keys(moves).length} ways, under the engine before the rule and after it), CB-AGAIN (${again.total.join(', ')} bolts after three applies), CB-KEEP, CB-EQUIP`);
   return red.length ? 1 : 0;
 }
 
@@ -316,9 +370,16 @@ async function mutate() {
     try { want('a crossbow looses arrows (the rule before)', fireRed(await fireReading(db, M, one1)), 'CB-FIRE'); } finally { M.ITEMS.iron_arrows = row; }
   } else console.log('  - the engine\'s item rows are frozen; CB-FIRE\'s mutant is tests/hunt-core/damage.mjs\'s');
   const S = moverSql();
-  want('the bolts go on at the press, inside the swings already shown', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, 'v_at := public.hr_hunt_lever_at(p_user, p_slot);', 'v_at := v_s.settled_to;') })), 'CB-SWAP');
+  want('the bolts wait for the seed horizon, and a hunt that is behind plays its time with nothing to fire', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, "v_at := date_trunc('milliseconds', v_s.settled_to);", 'v_at := public.hr_hunt_lever_at(p_user, p_slot);') })), 'CB-SWAP a hunt 12 min behind');
+  want('the landing waits for the next save', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, 'update public.hunt_sessions set settled_to = settled_to where id = v_s.id;', '') })), 'CB-SWAP');
+  want('a bow gets its bolts before its crossbow', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, "e.equip_slot = 'weapon')) is distinct from 'crossbow' then\n      v_at", "e.equip_slot = 'weapon')) is distinct from 'crossbow' and false then\n      v_at") })), 'CB-SWAP a bow');
   want('no bolts land beside the worn one', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, '    if v_land > 0 then\n', '    if false then\n') })), 'CB-SWAP');
   want('a full hunt bag is given an eleventh line', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, "'bag_lines'), 0);", "'bag_lines'), 0) + 9;") })), 'CB-SWAP');
+  const kp = async (name, arm, from, to) => want(name, keepRed(await keepReading(db, M, { sql: textSwap(S, from, to) })), 'CB-KEEP ' + arm);
+  await kp('the Practice Bow keeps arrows no hero will loose', 'practice', "and v.item_id <> 'practice_bow')", ')');
+  await kp('a Rare bow is not seen', 'rare', 't.worn_slot is null and', 'false and');
+  await kp('a bow in Storage is not seen', 'stored', 'b.user_id = p_user and b.qty > 0 and', 'false and');
+  await kp('a bow still in hand is not seen', 'held', "and e.item_id <> 'practice_bow')", 'and false)');
   const mv = async (name, only, from, to) => want(name, movesRed(await movesReading(db, M, { only: [only], sql: textSwap(S, from, to) })), 'CB-HUNT');
   await mv('a used-up arrow line keeps its place in a full hunt bag', 'used_up', 'b.session_id = v_s.id and b.qty_left = 0', 'b.session_id = v_s.id and b.qty_left < 0');
   await mv('one bolt more than its arrows', 'room', 'v_land := v_left - 1;', 'v_land := v_left;');

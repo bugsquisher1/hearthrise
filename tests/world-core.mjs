@@ -899,11 +899,19 @@ async function check(M) {
     /* W5 A FIGHT IS NOT READ EVERY FRAME (2026-12-24): while each frame differs most are painted unread, every one of them is painted, and a scene that
        comes to rest is held within a few frames */
     const k0 = cb.snapshot().kept;
-    for (let i = 1; i <= 240; i++) cb.sync(Object.assign({}, state, { hero: { x: at[0] + (i % 40) / 40, y: at[1] } }));
+    let stale = 0, moves = 0;   // frames whose view moved, and those of them drawn on the ground of the view before
+    for (let i = 1, was = null; i <= 240; i++) {
+      const f0 = cb.snapshot().kept.floorKept;
+      cb.sync(Object.assign({}, state, { hero: { x: at[0] + (i % 40) / 40, y: at[1] } }));
+      const view = JSON.stringify(cb.screenOf(at[0], at[1]));   // where one tile stands on the screen
+      if (was !== null && view !== was) { moves++; if (cb.snapshot().kept.floorKept > f0) stale++; }
+      was = view;
+    }
     const k1 = cb.snapshot().kept;
     for (let i = 0; i < 30; i++) cb.sync(state);
     const k2 = cb.snapshot().kept;
     ok('W5', k1.painted - k0.painted === 240 && k1.read - k0.read <= 100, 'of 240 frames that differ ' + (k1.painted - k0.painted) + ' were painted (want all) and ' + (k1.read - k0.read) + ' walked whole to compare (want 100 at most)');
+    ok('W5', moves >= 20 && stale === 0, stale + ' of ' + moves + ' frames whose view moved (want 20 moves or more) were drawn on the ground of the view before');
     ok('W5', k2.held - k1.held >= 20, 'a scene that came to rest was painted ' + (k2.painted - k1.painted) + ' times in 30 frames (want 10 at most)');
     /* W5: a pane let go gives every canvas back at once (left to the collector they came due as a 166-318 ms pause in a later frame, perf-budget long frames) */
     cb.destroy();
@@ -1674,6 +1682,7 @@ const MUTANTS = [
   ['W5', 'the World closes in between two pulls and out again in each', 'src/world/render/canvas-backend.js', [['const ZOOM_IN_HOLD_MS = 20000;', 'const ZOOM_IN_HOLD_MS = 1500;']]],
   ['W5', 'the backend keeps no lean: a kiting party jerks the view', 'src/world/render/canvas-backend.js', [['lead: hunt ? lead : undefined,', 'lead: undefined,']]],
   ['W5', 'a fight is read whole every frame', 'src/world/render/canvas-backend.js', [['if (moving >= MOVING_FRAMES) {', 'if (false) {']]],
+  ['W5', 'an unread frame stands on old ground', 'src/world/render/canvas-backend.js', [['    if (floorChanged(list.decals, fv.view)) floorTurn++;', '    if (unread <= 0 && floorChanged(list.decals, fv.view)) floorTurn++;']]],
   ['W5', 'a frame not read is held', 'src/world/render/canvas-backend.js', [['if (!--unread) repaint(); return true; }', 'if (!--unread) repaint(); return false; }']]],
   ['W5', 'a scene at rest is never read again', 'src/world/render/canvas-backend.js', [['if (!--unread) repaint(); return true; }', 'return true; }']]],
   ['W5', 'a pane let go leaves its canvases to the collector', 'src/world/render/canvas-backend.js', [['if (c) { c.width = 0; c.height = 0; }', 'if (c) { }']]],

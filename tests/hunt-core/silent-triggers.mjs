@@ -15,7 +15,7 @@
 //   ignored             a slot ignoring the monster its hero fights says that, not a condition that holds.
 //   order               a strike beats a wait; a marked wait beats mana; mana beats a wait the player can read.
 //   configure-note      the line Configure action shows: the lone monster, the lone hero, and silence where nothing surprises.
-//   alone-rule          THE ALONE RULE (23-spell-audit.md section 4: Undertow, alone only, cut into Green Sickness's aloneHitPm): on the same
+//   alone-rule          THE ALONE RULE (23-spell-audit.md section 4: Undertow, alone only, cut into Pestilence's aloneHitPm): on the same
 //                       dice its first cast lands double alone and single beside a living partner, double again once the partner falls; it
 //                       fires in a party and its slot never greys for the company; its card says "Hunting alone: +100% damage" and no other
 //                       move's does; the mirror stays: a lone tank's Frost Slam greys "Party only" and Configure action says so.
@@ -231,9 +231,9 @@ const cases = {
     return M.W.slotWhy(slotOf('challenge', []), facts({ set, holding: true })).code === 'holding' ? null : 'a tank holding the pack does not read Holding';
   },
   'alone-rule': (M) => {
-    /* THE ROWS: Green Sickness alone carries the alone rule (re-judge this case when another strike does), and no row is alone only */
+    /* THE ROWS: Pestilence alone carries the alone rule (re-judge this case when another strike does), and no row is alone only */
     const rule = Object.values(M.AD.ABILITIES).filter((r) => Number.isInteger(r.aloneHitPm)).map((r) => r.id + '=' + r.aloneHitPm);
-    if (rule.join() !== 'green_sickness=2000') return 'the alone-rule rows are ' + JSON.stringify(rule) + ', want Green Sickness at 2000: re-judge this case';
+    if (rule.join() !== 'green_sickness=2000') return 'the alone-rule rows are ' + JSON.stringify(rule) + ', want Pestilence at 2000: re-judge this case';
     if (Object.values(M.AD.ABILITIES).some((r) => r.alone !== undefined) || M.AD.ABILITIES.undertow) return 'a row is still alone only (the gate Undertow carried, cut)';
     const sl = slotOf('green_sickness', []);
     const facts = (alone) => ({ set: { discipline: 'restoration', role: 'healer', store: [], slots: [] }, bag: [{ id: 'chalked_poison_rune', qty: 5 }], hero: { mana: 500 }, worn: null, skills: null, pack: null, party: alone ? 1 : 2, alone, holding: false, test: null });
@@ -249,8 +249,8 @@ const cases = {
     const lone = hits({}), duo = hits({ duo: true }), left = hits({ duo: true, fallen: true });
     if (M.abilities.aloneIn(duo.f.inst.world, duo.f.me)) return 'CONTROL: a Healer beside a living partner reads alone';
     if (!M.abilities.aloneIn(left.f.inst.world, left.f.me)) return 'a Healer whose partner fell does not read alone';
-    if (!lone.cast || !duo.cast || !left.cast) return 'Green Sickness did not fire (alone ' + lone.cast + ', in a party ' + duo.cast + ', partner fallen ' + left.cast + '): the alone rule never gates the slot';
-    if (!(duo.n > 0 && duo.sum > 0)) return 'CONTROL: Green Sickness landed no hit in a party';
+    if (!lone.cast || !duo.cast || !left.cast) return 'Pestilence did not fire (alone ' + lone.cast + ', in a party ' + duo.cast + ', partner fallen ' + left.cast + '): the alone rule never gates the slot';
+    if (!(duo.n > 0 && duo.sum > 0)) return 'CONTROL: Pestilence landed no hit in a party';
     if (lone.sum !== 2 * duo.sum) return 'alone its hits land ' + lone.sum + ', beside a living partner ' + duo.sum + ': want double';
     if (left.sum !== lone.sum) return 'the partner dead its hits land ' + left.sum + ', want the lone ' + lone.sum;
     /* THE SLOT never greys for the company it keeps: in a party it fires and says nothing about being alone */
@@ -262,7 +262,7 @@ const cases = {
     const stray = Object.keys(M.AD.ABILITIES).filter((id) => id !== 'green_sickness' && M.F.factsOf({ type: 'ability', id }).numbers.some((n) => /alone/i.test(n)));
     if (stray.length) return 'a move with no alone rule says it has one: ' + stray.join(', ');
     const draft = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
-    if (M.W.setupNote(draft, 2) !== '' || M.W.setupNote(draft, 1) !== '') return 'Configure action notes Green Sickness: ' + JSON.stringify([M.W.setupNote(draft, 2), M.W.setupNote(draft, 1)]);
+    if (M.W.setupNote(draft, 2) !== '' || M.W.setupNote(draft, 1) !== '') return 'Configure action notes Pestilence: ' + JSON.stringify([M.W.setupNote(draft, 2), M.W.setupNote(draft, 1)]);
     /* THE MIRROR STAYS: a party spell (Frost Slam) greys alone and Configure action says so for a hero with no party */
     const tank = { set: { discipline: 'shield', role: 'tank', store: [], slots: [] }, bag: [{ id: 'chalked_ice_rune', qty: 5 }], hero: { mana: 500 }, worn: null, skills: null, pack: null, party: 1, alone: true, holding: false, test: null };
     const slam = M.W.slotWhy(slotOf('frost_slam', []), tank);
@@ -281,10 +281,10 @@ const cases = {
     const set = (id, c) => M.W.setupNote({ action: { type: 'ability', id }, conditions: [c], join: 'and' }, 1);
     if (!/^This slot waits when fewer than 3 monsters/.test(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }))) return 'three on the area reads ' + JSON.stringify(set('fireball', { metric: 'enemies_in_aoe', op: 'gte', value: 3 }));
     if (!/^This slot never fires\. It reaches 1 monster at most, and you set it to wait for 2\.$/.test(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a strike wanting 2 reads ' + JSON.stringify(set('power_strike', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
-    /* Turning Blow (Cleave merged into it, Tyler 32-2) hits up to eight beside its hero (abilities.js maxHits, its ring's eight tiles): two is
+    /* Sweeping Blow (Cleave merged into it, Tyler 32-2) hits up to eight beside its hero (abilities.js maxHits, its ring's eight tiles): two is
        a crowd it can see, nine never comes. */
-    if (/never fires/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a Turning Blow wanting 2 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
-    if (!/^This slot never fires\. It reaches 8 monsters at most, and you set it to wait for 9\.$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Turning Blow wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
+    if (/never fires/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }))) return 'a Sweeping Blow wanting 2 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 2 }));
+    if (!/^This slot never fires\. It reaches 8 monsters at most, and you set it to wait for 9\.$/.test(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }))) return 'a Sweeping Blow wanting 9 reads ' + JSON.stringify(set('turning_cut', { metric: 'enemies_in_aoe', op: 'gte', value: 9 }));
     return /never happens/.test(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 })) ? null : 'below 0% HP reads ' + JSON.stringify(set('mend', { metric: 'self_hp_pct', op: 'lt', value: 0 }));
   },
 };
@@ -324,13 +324,13 @@ const MUTANTS = [
     edits: [['src/shell/slot-waits.js', "  return { code: 'wait_until', text: t('shell.waiting_until', { c: conditionWords(c) }), glyph: 'uiHourglass', strike: false, quiet: true, rest: true };\n", '  return null;\n']] },
   { name: 'the Mage\'s default fires on one (re-judge: a default the display no longer has to explain)', case: 'lone-monster',
     edits: [['src/data/abilities.js', '  areaMin: 2,\n', '  areaMin: 1,\n']] },
-  { name: '[alone] the engine never reads the alone rule (a lone Healer\'s Green Sickness lands single)', case: 'alone-rule',
+  { name: '[alone] the engine never reads the alone rule (a lone Healer\'s Pestilence lands single)', case: 'alone-rule',
     edits: [['src/core/hunt/abilities.js', '  if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));\n', '']] },
   { name: '[alone] the alone rule ignores the company (a party lands double too)', case: 'alone-rule',
     edits: [['src/data/abilities.js', '(solo === true && row && Number.isInteger(row.aloneHitPm)', '(row && Number.isInteger(row.aloneHitPm)']] },
   { name: '[alone] a dead partner still counts as company', case: 'alone-rule',
     edits: [['src/core/hunt/abilities.js', "!world.units.some((o) => o !== hero && isAlly(hero, o) && o.alive === true);", "!world.units.some((o) => o !== hero && isAlly(hero, o));"]] },
-  { name: '[alone] the alone gate comes back (Green Sickness never fires in a party)', case: 'alone-rule',
+  { name: '[alone] the alone gate comes back (Pestilence never fires in a party)', case: 'alone-rule',
     edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n  );', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role)) && (solo || r.slot.action.id !== \'green_sickness\')\n  );']] },
   { name: '[alone] the card loses the rule', case: 'alone-rule',
     edits: [['src/shell/action-facts.js', "    if (Number.isInteger(r.aloneHitPm)) numbers.push(t('bar.effect_alone', { pct: (alonePmOf(r, true) - 1000) / 10 }));\n", '']] },

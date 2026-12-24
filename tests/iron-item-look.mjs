@@ -301,7 +301,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-' + viewport.width + '-worn-body');
         if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
         await go(page, B + '[data-hs-act="it-wide"]');
-        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
+        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { c.style.fontSize = '125%';   /* room for a machine whose letters run wider: on GitHub's the word just fitted */ const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
         await shot(page, 'item-' + viewport.width + '-worn-body-all');
         if (!over.some((c) => c[0] === 'Equipped')) fails.push('IL-13 CONTROL: nobody reads Equipped' + at + JSON.stringify(over));
         if (over.some((c) => c[0] === 'Equipped' && c[1] !== 1)) fails.push('IL-13 "Equipped" breaks' + at + JSON.stringify(over));

@@ -21,49 +21,49 @@
   "new": {
    "statementsADay": 1820,
    "rowWritesADay": 13196,
-   "ledgerRowsADay": 900,
+   "ledgerRowsADay": 1044,
    "dbSADay": 129,
    "journalRowsADay": 970
   },
   "ownfour": {
    "statementsADay": 1820,
-   "rowWritesADay": 42319,
-   "ledgerRowsADay": 2702,
+   "rowWritesADay": 45959,
+   "ledgerRowsADay": 3384,
    "dbSADay": 350,
    "journalRowsADay": 4334
   },
   "heavy": {
    "statementsADay": 1820,
-   "rowWritesADay": 42319,
-   "ledgerRowsADay": 2702,
+   "rowWritesADay": 45959,
+   "ledgerRowsADay": 3384,
    "dbSADay": 353,
    "journalRowsADay": 4486
   },
   "premium": {
    "statementsADay": 1820,
-   "rowWritesADay": 42319,
-   "ledgerRowsADay": 2702,
+   "rowWritesADay": 45959,
+   "ledgerRowsADay": 3384,
    "dbSADay": 350,
    "journalRowsADay": 4334
   },
   "ceiling": {
    "statementsADay": 3640,
-   "rowWritesADay": 84637,
-   "ledgerRowsADay": 5405,
+   "rowWritesADay": 91918,
+   "ledgerRowsADay": 6768,
    "dbSADay": 672,
    "journalRowsADay": 7148
   },
   "whale": {
    "statementsADay": 1820,
-   "rowWritesADay": 42319,
-   "ledgerRowsADay": 2702,
+   "rowWritesADay": 45959,
+   "ledgerRowsADay": 3384,
    "dbSADay": 336,
    "journalRowsADay": 3574
   },
   "friends": {
    "statementsADay": 455,
-   "rowWritesADay": 10580,
-   "ledgerRowsADay": 676,
+   "rowWritesADay": 11490,
+   "ledgerRowsADay": 846,
    "dbSADay": 130,
    "journalRowsADay": 1008
   }
@@ -263,6 +263,11 @@
    "at": "2026-12-22",
    "commit": "f050891540",
    "why": "cost: cost: a watched hunt saves every 90 s (it was modelled at 198 an hour), a closed one at the 90 s flush"
+  },
+  {
+   "at": "2026-12-24",
+   "commit": "f050891540",
+   "why": "cost: G16 re-read on per-player-cost's accepted raise of 2026-12-24 (f1d461f8d5): its fixtures hold no new Talents and the new abilities cost them more Health, so they buy more potions (only supply_buy rows grew, 21 from 9; the Sewer four's journal rows 54 -> 70.5 a hero-hour). Every reference day read 1.16 to 1.25, so the selftest's cost plant had no clean row (run 51590994229)."
   }
  ]
 }

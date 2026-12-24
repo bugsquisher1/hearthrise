@@ -772,7 +772,8 @@ const ARMS = {
     let clock = 1000;
     const css = (t) => (String(t).startsWith('--dye-') ? '#c23a2a' : '#101010');
     const atlas = fakeImage(24, 2, () => [120, 120, 120, 255]);
-    const dyes = X.HD.createHeroDye({ doc: doc0, version: 'x', css, now: () => clock, cap: 2, masks: () => Promise.resolve(art.masks) });
+    let land = null; const masks = new Promise((r) => { land = () => r(art.masks); });   // the look's masks wait until the world holds still
+    const dyes = X.HD.createHeroDye({ doc: doc0, version: 'x', css, now: () => clock, cap: 2, masks: () => masks });
     const row = { class: 'unit', layer: 'unit', frame: [FW, FH], anchor: [1, 1], footprint: [1, 1], hover: 0, height: 2, shadow: null, anims: { idle: { fps: 5, loop: true, dirs: { s: [[0, 0]] } }, walk: { fps: 8, loop: true, dirs: { s: [[2, 0], [4, 0]] } } } };
     const book = X.BK.createBook({ hunt: { size: [24, 2], sprites: { a: row }, terrain: {} } });
     const win = { innerWidth: 400, innerHeight: 300, devicePixelRatio: 1, performance: { now: () => clock }, addEventListener() {}, removeEventListener() {},
@@ -803,6 +804,10 @@ const ARMS = {
     await frame();
     /* the frame before the look lands: drawn undyed, from the atlas */
     if (!fromAtlas().length) out.push('CONTROL: the first frame drew the hero from nowhere: ' + paints.length + ' paints');
+    /* the first frames settle by themselves (a repaint of their own hid a look that never repainted): the world holds, then the look may land */
+    for (let i = 0; i < 20 && paints.length; i++) await frame();
+    if (paints.length) out.push('CONTROL: the world never held still before the look landed');
+    land();
     /* the next frames bake it, with nothing else on screen moving: the held frame must repaint once it lands */
     let painted = false;
     for (let i = 0; i < 6 && !painted; i++) { await frame(); painted = fromSheet().length > 0; }

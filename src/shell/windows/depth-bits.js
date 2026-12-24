@@ -2,7 +2,8 @@
 // src/shell/windows/depth-bits.js — WHAT HUNTING DEPTH'S TWO PLACES SHARE (?ui=iron): the Hunts window's section (./hunts-depth.js) and the
 // Depth Guide (./depth-guide.js).
 //
-//   depthFacts(cs, hunt, v)   where this hero stands on a ground: { of, levels, factors, live, last, deep, start, xpH, profitH, mode }, each the server's
+//   depthFacts(cs, hunt, v)   where this hero stands on a ground: { of, levels, factors, live, last, whole, deep, start, xpH, profitH, mode }, each the server's
+//   returnWords(f)            "Your last hunt ended at Depth 9...", or where the full party last hunted together, when that is where it starts from
 //   ROWS, times(x)            the five things a Depth changes, and "1.42×"
 //   mountBar(host, o)         the 20-segment bar: hover reads a Depth, a press, the arrow keys, Home and End pick one
 //   tipCard(...), hover(...)  the game's own tooltip (./item-tip.js) with label and value rows
@@ -14,7 +15,7 @@ import { attr, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { dec } from '../../data/lang.js';
 import { DEPTHS } from '../../data/danger.js';
-import { dangerOf, depthOf, onScale } from '../../session/danger-sections.js';
+import { dangerOf, depthOf, nextOpen, onScale } from '../../session/danger-sections.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { factorsOf, startOf } from '../depth-math.js';
 import { stepped } from '../window-focus.js';
@@ -38,16 +39,20 @@ export function modeBest(row, party) {
 /**
  * `v`: { level, party (partyMembershipOf), bests (huntBestsOf) }. Null off the scale or before the hero's Level has come. `last` is the Depth the last hunt
  * there held (`live`: the open hunt's, now), null for a ground never hunted; `start` the server's opening Depth for this company, else the same rule read here.
+ * `whole`: a hero left that hunt early, so `last` is where the full party last stood together, which is what the server starts it from.
  */
 export function depthFacts(cs, hunt, v) {
   if (!onScale(hunt) || !Number.isInteger(v.level)) return null;
   const seats = v.party ? v.party.seats.map((s) => (s.seat === v.party.me ? v.level : s.level)) : [v.level], levels = seats.filter(Number.isInteger);
   const d = dangerOf(cs), live = !!d && !!d.playing && d.playing.hunt === hunt, held = d ? (live ? d.playing.step : d.held[hunt]) : undefined;
   const depth = (step) => { const at = depthOf(hunt, step); return at ? at.depth : null; };
-  const { mode, best } = modeBest(v.bests && v.bests.grounds[hunt], levels.length > 1), est = estimateOf(cs, hunt), last = depth(held);
-  return { of: DEPTHS, levels, factors: factorsOf(hunt, levels), live, last, deep: best ? depth(best.deep) : null, mode,
-    start: last === null ? 1 : (est && depth(est.open)) || startOf(hunt, held), xpH: best && best.xpH > 0 ? best.xpH : null, profitH: best && best.balanceH > 0 ? best.balanceH : null };
+  const { mode, best } = modeBest(v.bests && v.bests.grounds[hunt], levels.length > 1), est = estimateOf(cs, hunt);
+  const next = live ? null : nextOpen(d, hunt), whole = !!next && next.held !== null, last = depth(whole ? next.held : held);
+  return { of: DEPTHS, levels, factors: factorsOf(hunt, levels), live, last, whole, deep: best ? depth(best.deep) : null, mode,
+    start: last === null ? 1 : (next && depth(next.open)) || (est && depth(est.open)) || startOf(hunt, held), xpH: best && best.xpH > 0 ? best.xpH : null, profitH: best && best.balanceH > 0 ? best.balanceH : null };
 }
+
+export const returnWords = (f) => t(f.whole ? 'depth.returns_whole' : 'depth.returns', { last: f.last, start: f.start });
 
 /* ── THE GROUND'S CREATURE, for the picture: its commonest that is no boss ── */
 const VERSION = new URL(import.meta.url).searchParams.get('v') || '', ART = new Map();

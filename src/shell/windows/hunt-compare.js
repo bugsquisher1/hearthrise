@@ -13,7 +13,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { IK } from '../../render/iron-kit.js';
-import { riskOn, depthOf } from '../../session/danger-sections.js';
+import { dangerOf, nextOpen, riskOn, depthOf } from '../../session/danger-sections.js';
 import { analyzerOf, sessionClockMs, serverNowOf, staminaOf } from '../../session/hunt-sections.js';
 import { partyOutOf } from '../../session/party-home.js';
 import { partyMembershipOf, huntName } from '../../session/party-sections.js';
@@ -66,10 +66,12 @@ export function patchCompare(root, ctx, sc, v) {
 
   const a = analyzerOf(cs), rates = a && a.hero.rated ? a.hero.perHour : null, ms = sessionClockMs(a, serverNowOf(cs)), at = (h, step) => { const d = depthOf(h, step); return d ? d.depth : null; };
   const now = at(on.hunt, on.step), began = at(on.hunt, on.start), next = depthFacts(cs, hunt, v), { best } = modeBest(v.bests && v.bests.grounds[hunt], party.seats.length > 1);
+  /* the hunt they are on, begun again with everyone: the server's step where a hero left it early, else a margin under where it stands */
+  const whole = nextOpen(dangerOf(cs), on.hunt), again0 = whole && whole.held !== null ? at(on.hunt, whole.open) : startOf(on.hunt, on.step);
   const depth = (n) => (Number.isInteger(n) ? ofDepths(n) : '–'), death = (r) => (r === 'bold' ? [t('depth.possible'), '', 'loss'] : [t('depth.risk_none'), '', '']);
   const rate = (n, say, under) => (Number.isFinite(n) ? [say(n), t(under), ''] : [t(under === 'depth.this_hunt' ? 'depth.measuring' : 'depth.no_record'), '', 'none']);
   const table = [
-    ['depth.start', [depth(began)], [depth(move.same ? startOf(on.hunt, on.step) : next && next.start)]],
+    ['depth.start', [depth(began)], [depth(move.same ? again0 : next && next.start)]],
     ['depth.now', [depth(now)], ['–']],
     ['depth.xp_hour', rate(rates && rates.levelXp, whole, 'depth.this_hunt'), rate(best && best.xpH > 0 ? best.xpH : NaN, whole, 'depth.best_record')],
     ['depth.profit_hour', rate(rates && rates.balance, gold, 'depth.this_hunt'), rate(best && best.balanceH > 0 ? best.balanceH : NaN, gold, 'depth.best_record')],
@@ -87,7 +89,7 @@ export function patchCompare(root, ctx, sc, v) {
     ['depth.loot_supplies', t('depth.kept')],
     ...(low.length ? [['hunts.strip_stamina', t('depth.stamina_goes_on', { time: staminaWords(Math.min(...low)) })]] : []),
     ...(ms !== null && Number.isFinite(min) ? [['depth.record_row', ms >= min ? t('depth.counts') : t('depth.too_short', { count: Math.round(min / 60000) })]] : []),
-    ...(move.same ? [] : [['depth.progress', t('depth.next_from', { ground: huntName(on.hunt), at: depth(startOf(on.hunt, on.step)) })]])];
+    ...(move.same ? [] : [['depth.progress', t('depth.next_from', { ground: huntName(on.hunt), at: depth(again0) })]])];
   rows(el.querySelector('.hc-facts'), facts, { key: (x) => x[0], build: (x) => element(ctx.doc, '<div class="ik-row"><dt>' + esc(t(x[0])) + '</dt><dd></dd></div>'), patch: (row, x) => text(row.lastElementChild, x[1]) });
   const go = el.querySelector('.hc-go');
   /* what the comparison does not say (a friend to warn, a seat away, a bag nearly full) is asked here, where the press was */

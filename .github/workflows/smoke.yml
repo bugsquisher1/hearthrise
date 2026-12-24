@@ -2277,9 +2277,17 @@ jobs:
       # tests/shop-to-storage.mjs
       - name: Shop and Buy Back - what a full bag can't hold goes to Storage, once and at the same price
         if: ${{ !cancelled() }}
+        background: true
         run: |
           node tests/shop-to-storage.mjs
           node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest
+      # tests/steady-after-a-wipe.mjs
+      - name: Risk after a wipe - the heroes that died plan on Steady, and nobody else does
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/steady-after-a-wipe.mjs
+          node tools/mutant-gate.mjs node tests/steady-after-a-wipe.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:

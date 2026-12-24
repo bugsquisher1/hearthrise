@@ -4232,20 +4232,26 @@ const DB_ARMS = {
       if (r.kinds !== h.cap) problems.push(`${path} OPEN: ${r.kinds} kinds in a bag of ${h.cap}: Storage was used before the bag was full`);
       await db.query('rollback'); await db.query('begin');
     }
-    const room1 = await setup(1);
+    /* ONE and THREE spaces left: the hunt ends on the drop that takes the last (three: a kind already sent takes no second space). PLACED: Storage has two
+       spaces and holds every drop already, so nothing takes a space and the hunt goes on, as with none left at all (FULL) */
+    for (const [name, free, placed] of [['LAST', 1], ['THREE', 3], ['PLACED', 2, true], ['FULL', 0, true]]) {
+    const room = await setup(placed ? null : free);
+    if (placed) { await db.query('insert into public.account_bank (user_id, item_id, qty) select $1, unnest($2::text[]), 1', [UID, [...new Set(drops)]]); await storageWith(db, UID, free, drops); }
     await db.query('savepoint bag_room');
     for (const [path, cuts] of Object.entries(PATHS)) {
-      const h = room1;
+      const h = room;
       for (const at of cuts(h.from)) { if (await one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [h.sid])) break; await settleTo(db, M, at); }
       const r = await held(h);
-      whole(path + ' LAST', h, r);
-      if (r.s.session.end_reason !== 'bag_full') problems.push(`${path} LAST: the hunt ended ${r.s.session.end_reason}, not bag_full`);
-      if (r.kinds !== h.cap || Object.keys(r.store).length !== 1) problems.push(`${path} LAST: home with ${r.kinds} of ${h.cap} kinds and ${Object.keys(r.store).length} in Storage's one space`);
-      last[path] = canon({ ended: Date.parse(r.s.session.ended_at) - h.from, loot: r.loot, kills: r.s.tally.kills, xp: r.s.tally.xp });
+      if (placed) { for (const id of new Set(drops)) { r.store[id] = Number(r.store[id]) - 1; if (!r.store[id]) delete r.store[id]; } }
+      whole(path + ' ' + name, h, r);
+      if (r.s.session.end_reason !== (placed ? null : 'bag_full')) problems.push(`${path} ${name}: the hunt ended ${r.s.session.end_reason}, want ${placed ? 'it still running, every drop having a place' : 'bag_full'}`);
+      if (r.kinds !== h.cap || (placed ? !Object.keys(r.store).length : Object.keys(r.store).length !== free)) problems.push(`${path} ${name}: home with ${r.kinds} of ${h.cap} kinds and ${Object.keys(r.store).length} sent to Storage's ${free} space(s)`);
+      last[path] = canon({ ended: r.s.session.ended_at && Date.parse(r.s.session.ended_at) - h.from, loot: r.loot, kills: r.s.tally.kills, xp: r.s.tally.xp });
       await db.query('rollback to savepoint bag_room');
     }
     await db.query('rollback'); await db.query('begin');
-    if (last['the browser closed'] !== last['the hunt viewed']) problems.push(`LAST: viewed and closed ended apart ${firstDiff(...Object.values(last))}`);
+    if (last['the browser closed'] !== last['the hunt viewed']) problems.push(`${name}: viewed and closed ended apart ${firstDiff(...Object.values(last))}`);
+    }
 
     let h = await setup(null), sent = null;
     await settleTo(db, M, h.from + 360000, { tamper: (c) => { sent = JSON.parse(JSON.stringify(c)); } });
@@ -6094,6 +6100,7 @@ const DB_ARMS = {
     const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [b.sids[2]])).map((x) => x.item_id);
     await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UIDS[2]]);
     await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [UIDS[2], [...drops, ...lines], cap - 1 - lines.length]);
+    await storageWith(db, UIDS[2], 0, drops);   // Storage full too (2580)
     const f = await play(b, 'a full bag');
     if (f.ends !== 'party_member_left,party_member_left,bag_full' || !f.together) problems.push(`a full bag under Everyone Returns ended ${f.ends} (${f.together ? 'at once' : 'apart'})`);
     if (!/bag_full/.test(f.names[0])) problems.push(`seat 0's ended hunt names ${JSON.stringify(f.names[0])}, want the full bag`);
@@ -7743,9 +7750,12 @@ const DB_MUTANTS = [
   { arm: 'BAG-ROOM', name: '[bag room] Storage\'s room is not counted', fn: 'public.hr_hunt_loot_home(uuid,integer,uuid)',
     find: '      continue when v_room <= 0;\n', replace: '' },
   { arm: 'BAG-ROOM', name: '[bag room] the engine is told of the bag\'s room alone', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)',
-    find: "(p_state->'state'->>'bank_cap')::int + v_free + coalesce(v_new, 0)", replace: "(p_state->'state'->>'bank_cap')::int" },
+    find: "'bank_cap', v_cap + v_free + v_out)", replace: "'bank_cap', v_cap)" },
   { arm: 'BAG-ROOM', name: '[bag room] a kind already sent takes a second space (a watched hunt ends sooner)', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)',
-    find: "select jsonb_object_agg(k, 1) from jsonb_object_keys(coalesce(v_stored, '{}'::jsonb)) k", replace: "select null::jsonb" },
+    find: 'v_cap + v_free + v_out', replace: 'v_cap + v_free' },
+  { arm: 'BAG-ROOM', name: '[bag room] a kind Storage holds takes a space there again', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)', find: "'inventory', v_home || v_bag", replace: "'inventory', v_bag" },
+  { arm: 'BAG-ROOM', name: '[bag room] loot in the bag that may go home counts against the bag (a watched hunt ends sooner)', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)',
+    find: " or coalesce((v_loot->>k.item_id)::numeric, 0) >= (v_bag->>k.item_id)::numeric", replace: '' },
   /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql): the fuse lets a hunt's loot past the bag and all of Storage, and
      the proof that ends it refuses the honest end. */
   { arm: 'BAG-CAP', name: '[bag full] a hunt\'s loot passes the bag and all of Storage', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',

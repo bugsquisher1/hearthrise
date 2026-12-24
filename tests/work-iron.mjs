@@ -654,8 +654,9 @@ async function checks(overrides, shots, opts) {
           await click(page, '.wk-kit-go:visible', 300); await click(page, '.wk-kit-list [data-id="drink_b1"] button', 400);
           const y = asked(s, 'hr_trade_order_quote').pop();
           if (!y || y.p_recipe !== 'drink_b1' || y.p_amount !== 600) fails.push('WK-18 a job that fails one in four is asked for ' + JSON.stringify(y) + ', not 600 for 450');
+          const quotes = () => asked(s, 'hr_trade_order_quote').map((q) => q.p_recipe).join(), before = quotes();
           await click(page, '.wk-kit-go:visible', 300); await click(page, '.wk-kit-list [data-id="rune_fire_b1"] button', 400);
-          if ((await page.evaluate(LOOK, W)).job !== 'rune_fire_b1' || asked(s, 'hr_trade_order_quote').length !== 2) fails.push('WK-18 View Job asked the server for a job it refuses, or opened another trade');
+          if ((await page.evaluate(LOOK, W)).job !== 'rune_fire_b1' || quotes() !== before) fails.push('WK-18 View Job asked the server for a job it refuses, or opened another trade (' + before + ' then ' + quotes() + ')');
         }
         if (errors.length) fails.push('WK-18 console' + at + ': ' + errors.slice(0, 2).join(' | '));
         await ctx.close();

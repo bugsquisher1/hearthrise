@@ -131,7 +131,7 @@ export function patchSellRare(v) {
   const { cs, sc, ctx, sheet } = v, f = sc.sell, free = freePiecesOf(cs), p = free.find((x) => x.id === f.piece), r = sc.rules, purse = goldOf(cs), last = lastPieceAsk(sc, p.id);
   readLow(ctx, cs, sc, p);
   readWants(ctx, cs, sc, p.id, free);
-  const chips = pieceChips(r, p, last, true), chip = (c) => chips.find((x) => x.chip === c);
+  const chips = pieceChips(r, p, last), chip = (c) => chips.find((x) => x.chip === c);
   /* the first price: this piece's own last one, else the one that matches the Shop. Once: a field the player cleared stays clear. */
   if (f.pfor !== p.id && chips.length) { f.pfor = p.id; if (f.pask === '') f.pask = String((chip('last') || chip('match') || chips[0]).ask); }
   const g = sc.gesture && sc.gesture.kind === 'plist' && sc.gesture.piece === p.id ? sc.gesture : null, lost = !!g && !sc.pending, off = v.off || !!g;

@@ -58,8 +58,8 @@ const LONG = Object.assign({}, HELM, { base: 'studded_gloves', slot: 'gloves', i
 const OWN = { pieces: [{ id: id(20), base: 'iron_platebody', slot: 'body', rarity: 'rare', traits: TRAITS, signature: null, il: 22, ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: Date.now() - 60000, worn: null, escrow: null, sell: 7031, give: null, given: null }], sell_left: 20, give_left: 0 };
 const DEAR = 'duskwood_wand_heavy';   // a price of five digits, beside the one asked for it last time
 /* the account's own books: a listing's fee, a Wanted posted (5 gp of its 505 is the fee, 500 is held), a sale into another player's Wanted, a Wanted taken back */
-const HISTORY = [{ at: at(-0.5), hero: 0, what: 'listed', item_id: 'wolf_pelt', qty: 5, gold: -4, each: 70 }, { at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
-  { at: at(-2), hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold: 144, each: 50, cut: 6, wanted: true }, { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) },
+const SOLD_AT = at(-2), HISTORY = [{ at: at(-0.5), hero: 0, what: 'listed', item_id: 'wolf_pelt', qty: 5, gold: -4, each: 70 }, { at: at(-1), hero: 0, what: 'wanted', item_id: 'wolf_pelt', qty: 10, gold: -505, fee: 5, held: 500, max_each: 50, wanted: id(7) },
+  ...[144, 173].map((gold) => ({ at: SOLD_AT, hero: 0, what: 'sold', item_id: 'wolf_pelt', qty: 3, gold, each: 50, cut: 6, wanted: true })), { at: at(-3), hero: 0, what: 'cancelled', item_id: 'slime_gel', qty: 4, gold: 40, wanted: id(8) },
   { at: at(-4), hero: 0, what: 'returned', item_id: null, qty: 1, gold: 900, reason: 'expired', wanted: id(9), crit: { slot: 'helmet', traits: [], min_rank: 1, rarity: 'rare' } }];
 
 /* two rows of goods in New Offer */
@@ -285,6 +285,7 @@ async function checks(overrides, shots, opts) {
       if (!/5 Wolf Pelts Listing Fee, listed at 70 gp each .* 4 gp ;/.test(spent)) fails.push('IM-4 a listing\'s fee reads as a price for each: ' + spent);
       if (!/Posting Fee.* 5 gp$/.test(spent) || /505/.test(spent)) fails.push('IM-4 a Wanted\'s posting reads: ' + spent);
       if (!/Sold.*144 gp/.test(got) || !/Wanted Listing Canceled.*40 gp/.test(back)) fails.push('IM-4 a sale into a Wanted and a Wanted taken back read: ' + got + ' / ' + back);
+      if (!/144 gp/.test(got) || !/173 gp/.test(got)) fails.push('IM-4 two equal lots sold at one instant show ' + got);
       if (!/Rare Helmet Wanted Listing Expired.* 900 gp/.test(back)) fails.push('IM-4 a Wanted for any Rare helmet that ran out reads: ' + back);
       await tab(page, 'mine');
       const mine = await says(page, '.mk-sums');
@@ -476,6 +477,7 @@ const MUTANTS = [
   ['IM-7 the first price is another player\'s', SELL, 'fillPrice(sc, id, s, null, bid, have.qty);', 'fillPrice(sc, id, s, page ? page.bids : null, bid, have.qty);'],
   ['IM-7 a sale to a Wanted reads as a listing', SELL, 'sold: now > 0 && !rest', 'sold: false'],
   ['IM-7 a sale to a Wanted is charged the listing fee', SELL, 'bids && bids.orders === 1 ? bids.bestEach : 0', '0'],
+  ['IM-4 two equal trades of one instant show as one', BOOKS, "key: twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'))", "key: (h) => [h.at, h.what, h.item || h.crit.slot, h.qty].join(':')"],
   ['IM-4 a listing\'s fee reads as a price for each', BOOKS, "const FEES = Object.freeze(['listed', 'wanted']);", 'const FEES = Object.freeze([]);'],
   ['IM-10 the match forgets the listing fee', 'src/shell/market-model.js', '- feeOf(rules, qty, ask) < qty * each) ask++;', '< qty * each) ask++;'],
   ['IM-10 the press asks another price than its label', 'src/shell/windows/market/sell-pieces.js', ', uiIron(ctx.doc)).find(', ').find('],

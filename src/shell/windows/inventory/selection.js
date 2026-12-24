@@ -41,9 +41,9 @@ function toggle(sc, id) { if (sc.sel.has(id)) sc.sel.delete(id); else sc.sel.add
 export function clearSelection(sc) { sc.sel.clear(); sc.base = null; }
 
 /** After a bulk press (Sell, Deposit, Lock: one server ask, all or nothing): done with the selection on ok; a refusal
-    moved nothing, so the selection stands for the next try. Returns whether it went. */
+    moved nothing, or left the rest (`stopped`, rare-picks.js putAway), so the selection stands for the next try. Returns whether it went. */
 export function settleSelection(sc, r) {
-  const went = !!(r && r.ok);
+  const went = !!(r && r.ok && !r.stopped);
   if (went) clearSelection(sc);
   return went;
 }

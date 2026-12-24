@@ -2342,7 +2342,7 @@ const KEYS_SHOWN = () => {
   const on = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
   return {
     chips: Array.from(document.querySelectorAll('kbd, .hs-key, .hs-launch-key')).filter(on).map((e) => e.textContent.trim()),
-    tips: Array.from(document.querySelectorAll('.hs-launch, .hs-keytip')).filter((e) => getComputedStyle(e, '::before').display !== 'none').map((e) => e.getAttribute('data-tip')),
+    tips: Array.from(document.querySelectorAll('.hs-launch')).filter((e) => getComputedStyle(e, '::before').display !== 'none').map((e) => e.getAttribute('data-tip')),
     help: Array.from(document.querySelectorAll('.hs-win-help')).map((e) => e.textContent).filter((x) => /Shortcut:/.test(x)),
     helpKeys: document.querySelectorAll('.hs-help-keys').length,
   };
@@ -3505,7 +3505,7 @@ const MUTANTS = [
   ['PH-13 the icon\'s tooltip stays on a tapped sheet', 'src/styles/shell.css', '  .hs-win-head .hs-key, .hs-launch::before { display: none; }\n', '  .hs-win-head .hs-key { display: none; }\n'],
   ['PH-14 a held icon says nothing', 'src/shell/launcher-names.js', 'swallow = true; show(icon); }', 'swallow = true; }'],
   ['PH-14 letting go of a held icon opens it', 'src/shell/launcher-names.js', "function onClick(e) { if (swallow && ", "function onClick(e) { if (false && "],
-  ['PH-14 the key chips stay on touch', 'src/styles/shell.css', ':root.is-touch .hs-win-head .hs-key, :root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }', ':root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }'],
+  ['PH-14 the key chips stay on touch', 'src/styles/shell.css', ':root.is-touch .hs-win-head .hs-key, :root.is-touch .hs-launch::before { display: none; }', ':root.is-touch .hs-launch::before { display: none; }'],
   ['PH-14 a grey button says nothing', 'src/shell/off-why.js', "if (words) show(b, words); else hide();", "hide();"],
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
   ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
@@ -3605,7 +3605,7 @@ const MUTANTS = [
   ['PH-34 the phone list rests part-way into a line', 'src/styles/windows.css', '  .hw-hunt-list { flex: 1 1 auto; scroll-snap-type: y mandatory; }', '  .hw-hunt-list { flex: 1 1 auto; }'],
   ['PH-34 the phone lines keep the desktop\'s height', 'src/styles/windows.css', '  .hw-hunt-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.15; }\n', ''],
   ['PH-35 the foot of the bag runs under the fold of a phone', 'src/styles/windows.css', '  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }\n', ''],
-  ['PH-41 a phone with a hover shows a key under every window in the Town sheet', 'src/styles/shell.css', '  .hs-launch-key, .hs-keytip::before { display: none; }\n', ''],
+  ['PH-41 a phone with a hover shows a key under every window in the Town sheet', 'src/styles/shell.css', '  .hs-launch-key { display: none; }\n', ''],
   ['PH-41 Settings lists the Controls page on a phone', 'src/shell/settings-model.js', "  if (row.type === 'hotkey' && keylessOn(ctx)) return false;\n", ''],
   ['PH-41 a phone\'s help line names its shortcut','src/shell/window-head.js', 'headHtml(row, ctx.glyphs, keylessOn(ctx))', "headHtml(row, ctx.glyphs, ctx.doc.documentElement.classList.contains('is-touch'))"],
   ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],

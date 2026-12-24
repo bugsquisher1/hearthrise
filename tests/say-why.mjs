@@ -359,7 +359,7 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/market/sell.js': [
     { cond: 'sug === null', words: "!s ? '…'", where: 'Suggested: off only until the server has said the item\'s floor and ceiling; the facts read … until then' },
-    { cond: '!s || !!why || !!shortFee', words: "text(foot.querySelector('.hw-mk-why'), why || shortFee || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
+    { cond: '!s || !!stops', words: "text(foot.querySelector('.hw-mk-why'), stops || f.msg);", where: 'List: its own line says the reason (locked, how many, under the shop, over the most, short of the fee)' },
     { cond: 'v.off || !!g', words: "mw('market.no_answer_safe_to_press_again')", where: 'while a lost answer is out, only Try again and Cancel stay on; the window\'s line says why' },
   ],
   /* Single pieces on the Weighhouse (1271-market-pieces.sql, lane/market-pieces-client): Sell's Rares and Browse's Rares */
@@ -420,6 +420,7 @@ export const REASONS = Object.freeze({
     { cond: '!cur', words: "cls(pick, 'is-on', !!cur)", where: 'More sits on the picked line, which shows only with a stack picked' },
   ],
   'src/shell/windows/inventory/key-ring.js': [
+    { cond: '!!why', words: "ring.keys.length ? why : t('bag.ring_empty')", where: 'Deposit a key: the line under the keys says Storage is in town while the hero hunts' },
     { cond: 'purseShort(st.cs, ring.offer.gold)', words: "payWord(st.sc, 'ring', ring.offer.gold,", where: 'Unlock the Key Ring with a purse the server says is short: the press itself reads "Need 25,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/windows/inventory/doll.js': [

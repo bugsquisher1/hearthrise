@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "56b86f5c9f1e7b56",
+ "authored": "b783c5623ad8ab27",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -20077,10 +20077,6 @@
    "why": "the hunt report's counters and the shape the database accepts (32 rules, 8 reasons a rule, counts under 999,999,999, gear under 9,999): display counters, no value moves on them (its header)"
   },
   {
-   "at": "src/core/hunt/why-died.js#*",
-   "why": "how \"Why did we die?\" words a finished hunt: which fault it names and in what order. It reads the record of a death that already happened; no fight, purse or clock reads it"
-  },
-  {
    "at": "src/data/hunt-report.js#HUNT_REPORT",
    "why": "the hunt report's reading thresholds (a close call under 25% HP, near death, the bar's length, the rules shown, the Danger scale's falls one report keeps): src/core/hunt/report.js words the fight with them, no fight, purse or clock reads them"
   },
@@ -20165,12 +20161,36 @@
    "why": "how many depths a ground's band is cut into for the player's \"Depth N of 20\" words (12-targets 3.1): display, the server and the engine read steps"
   },
   {
-   "at": "src/core/trait-roll.js#SEEN_KEPT",
-   "why": "how many past finds the memory keeps (hr_rare_seen), above the cells of any ground: a round treats every find alike, so the size changes no chance"
-  },
-  {
    "at": "src/core/hunt/danger.js#stepRatio",
    "why": "a memo bound (4096 power-step ratios kept): a cache size, no outcome reads it"
+  },
+  {
+   "at": "src/core/hunt/why-died.js#WEIGHT",
+   "why": "how heavily each cause of a death counts when the Hunt Report picks which one to name: read after the hunt, no fight or payout reads it"
+  },
+  {
+   "at": "src/core/hunt/why-died.js#NAMED",
+   "why": "the least a cause must weigh to earn a sentence in the Hunt Report: words only"
+  },
+  {
+   "at": "src/core/hunt/why-died.js#NEARLY",
+   "why": "the share of the first cause a second one needs to be named too: words only"
+  },
+  {
+   "at": "src/core/hunt/why-died.js#STARVED",
+   "why": "how often a healer waited on mana before the Hunt Report calls it short: words only"
+  },
+  {
+   "at": "src/core/hunt/why-died.js#stepsUnder",
+   "why": "the Hunt Report's estimate of what missing Levels cost a hero, measured for its words: the engine's own rule is amount.js underEntrySteps"
+  },
+  {
+   "at": "src/core/hunt/why-died.js#whyDied",
+   "why": "the party size cap and how much of the dead hero's own missing Levels counts against the party's, for the Hunt Report's words only"
+  },
+  {
+   "at": "src/core/trait-roll.js#SEEN_KEPT",
+   "why": "a memory bound: the last 12 Rares of a ground are remembered, more than any ground has cells, so a round never runs past it"
   },
   {
    "at": "src/core/hunt/amount.js#ratioOf",

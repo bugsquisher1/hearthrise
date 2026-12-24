@@ -346,11 +346,11 @@ export const HUNT_TUTORIAL = Object.freeze([
      why, since the first kill's card waits for a kill that never comes). Equip loads a shot now (bag-model.js equipOps);
      these catch a hero who took it off or came by another door. First, so they stand before that wait. ── */
   step('load_shot', 'No Ammunition',
-    'Load arrows from the bag onto the Action Bar.',
+    'Load ammo from the bag onto the Action Bar.',
     'inventory', { kind: 'shot_ready' }, { when: [IN_TOWN, { kind: 'no_shot' }],
       hooks: ['[data-hs-win="inventory"] .hw-pocket[data-item="{shot}"]', '[data-hs-win="inventory"] .hw-pick[data-item="{shot}"] [data-hs-act="primary"]'] }),
   step('load_shot_hunt', 'No Ammunition',
-    'Leave the hunt, then load arrows from the bag.',
+    'Leave the hunt, then load ammo from the bag.',
     'hunt_topbar', { kind: 'shot_ready' }, { when: [HUNTING, { kind: 'no_shot' }] }),
   /* ── B. The first hunt: the cards the server finishes on its own come first (AUTO_KINDS) ── */
   step('first_kill', 'Automatic Combat',
@@ -775,7 +775,7 @@ const shotRole = (r) => shootsItem(r, { slot: 'ammo', reqSkill: 'ranged' });
 function canShoot(f) {
   if (!shotRole(f.role)) return true;
   const ids = [f.ammo, ...f.slots.filter((s) => on(s) && s.type === 'attack_with_item').map((s) => (s.id === 'loaded' ? f.ammo : s.id))];
-  return ids.some((id) => !!id && shootsItem(f.role, ITEMS[id]) && (f.carried[id] > 0 || (Array.isArray(f.store) && f.store.some((r) => r && r.partner === id))));
+  return ids.some((id) => !!id && shootsItem(f.role, ITEMS[id], f.arm) && (f.carried[id] > 0 || (Array.isArray(f.store) && f.store.some((r) => r && r.partner === id))));
 }
 const heroesOn = (f) => (Array.isArray(f.roster) ? f.roster.filter((h) => h && Number.isInteger(h.slot)) : null);
 /* The party's seats whose role a lesson can name (the server's seats: { name, role }), in seat order */
@@ -1191,7 +1191,7 @@ const SAY = Object.freeze({
   },
   load_shot: (f) => {
     /* the bag's first stack the weapon can loose: the card names and rings it (none: the Hunts page's Ammo line says the rest) */
-    const id = f.carried ? Object.keys(f.carried).find((x) => f.carried[x] > 0 && shootsItem(f.role, ITEMS[x])) : null;
+    const id = f.carried ? Object.keys(f.carried).find((x) => f.carried[x] > 0 && shootsItem(f.role, ITEMS[x], f.arm)) : null;
     if (!id) return null;
     return { text: t('coach.load_shot', { shot: name(id) }), textIn: t('coach.load_shot_in', { shot: name(id) }), shot: id };
   },

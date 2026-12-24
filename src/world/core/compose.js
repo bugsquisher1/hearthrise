@@ -554,10 +554,11 @@ export function composeFrame(map, book, state, view, tables, T) {
     return { cx, foot, top: foot - (s.height || 20) - (s.class === 'flier' ? s.hover || 0 : 0) };
   };
   /* PROPS come from state, not the map row (a home's furniture follows the rooms
-     you own): { id, x, y, ref, plate:{text,kind} }, placed exactly like objects. A plate's `text` is its name line and
+     you own): { id, x, y, ref, plate:{text,kind}, anim?, alpha? }, placed exactly like objects
+     (one with an `anim` plays it on the state's clock, as a unit's: the season's tree, src/world/town-season.js). A plate's `text` is its name line and
      its `title` (a hero's worn title, or none) the line under it (core/plates.js). */
   for (const o of state.props || []) {
-    const d = place(o.id, o.x, o.y, { ref: o.ref });
+    const d = place(o.id, o.x, o.y, o.anim ? { ref: o.ref, alpha: o.alpha, anim: o.anim, dir: 's', i: clipFrame(book, o.id, o.anim, 's', state.t || 0) } : { ref: o.ref });
     if (o.plate) { const hd = head(d); plates.push({ text: o.plate.text, kind: o.plate.kind, x: hd.cx, y: hd.top, alpha: 1, id: o.id, ref: o.ref || null }); }
   }
   /* A unit: { id, x, y, anim, dir, diag, age (ms into the clip) | frame (the clip frame itself, a

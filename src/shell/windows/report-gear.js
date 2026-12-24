@@ -9,6 +9,7 @@
 //   patchGear(root, ctx, on, sc)          paint both; `on`: a return to a hunt still running, `sc` the card's scratch
 //   actGear(ctx, action, sc, repaint)     the press; true when it was this one
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/early.js';
 import { text, prop } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { gearOutHunting } from '../needs-you/gear-choice.js';

@@ -215,7 +215,7 @@ export function patchIronBar(el, ctx, b) {
   if (layerOpen(el, 'supplies')) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
-    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, bag: b.facts.bag }, SAYS.get(el));
+    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
   patchControlsRail(el, cs, set);
@@ -295,7 +295,7 @@ function tipFor(el, action, hit) {
   if (action === 'slot') return hit.classList.contains('is-empty') ? () => tipOfEmpty(el, hit) : () => tipOfSlot(el, i);
   if (action === 'hi-supply') {
     const k = hit.getAttribute('data-kind');
-    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of, p.dry); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
+    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of, p.dry, p.arm); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
   }
   if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);

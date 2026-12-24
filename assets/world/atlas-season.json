@@ -1,0 +1,14 @@
+{
+"version":2,
+"set":"season",
+"palette":"hr-world-56-v2",
+"T":32,
+"image":"atlas-season.png",
+"size":[512,132],
+"pixels":"76e72721bd190e7d95bc3693147743601f6820b002a1339107b8692e1f0fe0d9",
+"sprites":{
+"season_gifts":{"class":"gifts","layer":"prop","frame":[66,34],"anchor":[33,33],"footprint":[2,1],"overhang":[0,0,0,0],"hover":0,"height":30,"contact":[32,46],"shadow":{"kind":"ellipse","w":51,"h":18,"dx":2,"dy":2},"anims":{"idle":{"fps":0,"loop":false,"dirs":{"s":[[300,0]]}}}},
+"season_tree":{"class":"tree","layer":"unit","frame":[74,128],"anchor":[37,127],"footprint":[2,1],"overhang":[0,0,0,0],"hover":0,"height":126,"contact":[25,48],"shadow":{"kind":"cast","height":126,"base":[25,48]},"anims":{"idle":{"fps":2,"loop":true,"dirs":{"s":[[0,0,4,75]]}}}}
+},
+"terrain":{}
+}

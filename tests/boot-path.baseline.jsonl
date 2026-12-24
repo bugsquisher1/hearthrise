@@ -461,3 +461,5 @@
 {"id":"1efc918a","on":"2026-12-23","move":{"town":{"gzipBytes":109}},"why":"free supplies in the world boss's room: the bar, the cost line and the low-supply notice read them (settingsInHunt)"}
 {"id":"51330125","on":"2026-12-23","move":{"town":{"gzipBytes":69}},"why":"a won Call Out counts for its boss's task: the bar and the task list read the called room (countsIn)"}
 {"id":"6b7f35ae","on":"2026-12-24","move":{"town":{"gzipBytes":174}},"why":"Hunts says why Start Hunt is off and carries the press that ends it (training and jobs): three lines and one press in the town stage, +0.2 KB"}
+{"id":"e0ad4faa","on":"2026-12-23","move":{"town":{"gzipBytes":836}},"why":"Six bolts for crossbows (Tyler 2026-12-23: a crossbow fires bolts only) and their five store rows, recipes and names join the item catalogue every page reads at the start"}
+{"id":"4230ad67","on":"2026-12-24","move":{"town":{"gzipBytes":520}},"why":"the Christmas tree by the Hearth (src/world/town-season.js, src/data/world/season.js): two small modules the town reads each frame; loading them on need split the bundle and cost more"}

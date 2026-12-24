@@ -23,7 +23,7 @@
 //      docked window never covers the hero, a small room centres in the
 //      uncovered part; C9 a hunt camera stays on its map (centred when the map
 //      is smaller than the World; Coordinator 2026-12-09); C10 the Great Hearth is framed
-//      as far up as a new hero allows (the audit's town camera)
+//      as far up as a new hero allows (the audit's town camera); C15 a kiting party never jerks a hunt's view
 //   L  map lint over every shipped map, and over planted bad rows (whole
 //      tiles, doors, roofs, reachability of walked maps, the wall kit, stations
 //      in plain view)
@@ -429,6 +429,38 @@ async function check(M) {
       for (const close of [[{ x: 28, y: 20 }], [{ x: 30, y: 19 }]]) { const c0 = frame(close), c1 = held(close); ok('C12', c0.x === c1.x && c0.y === c1.y, 'a hero in its fight moves the camera off its party: ' + JSON.stringify([c0, c1])); }
       const two = [{ x: 28, y: 18 }], t0 = frame(two), t1 = part(t0);
       ok('C12', t0.x === held(two).x && inside(heroBox, t1) && (mid(two, 'y') + 0.5) * T >= t1.y[0] + 0.25 * T, 'a fight 2 tiles north: its middle under the hunt bar, the hero cut, or the camera moved across: ' + JSON.stringify([t1, heroBox.y]));
+    }
+
+    /* C15 A CALM VIEW (Tyler 2026-12-23, his tank watched in Bellstone Cut: "the camera jerking around super quickly when the ranged are
+       kiting"). A tank stands still while a shooter steps between two spots and a pack comes and goes: the view glides, never over
+       LEAD_MAX_TILES_S, and barely turns; it comes to rest exactly where the frame with no glide stands; a hero walking alone is
+       followed as fast as ever; a fresh view and a view back from a gap take the lean whole; a glide near the map's edge shows no more past it. */
+    {
+      const C = M.camera, map = { kind: 'hunt', w: 80, h: 80 }, vw = 960, vh = 540, ins = { left: 160, right: 140, top: 30, bottom: 58 }, dt = 1000 / 60;
+      const at = (hero, near, lead, m = map) => C.frameView(C.fightLook(hero, near), vw, vh, m, 2, T, { inset: ins, keep: hero, lead, leadMs: dt });
+      const tank = { x: 40, y: 40 }, kite = (i) => [{ x: 40 + 5 * (Math.floor(i / 60) % 2 ? 1 : -1), y: 44 }].concat(Math.floor(i / 150) % 2 ? [{ x: 41, y: 35 }, { x: 42, y: 35 }] : []);
+      const play = (n, near, hero, calm) => {
+        let lead = null, cam = null, top = 0, went = 0;
+        for (let i = 0; i < n; i++) {
+          const fv = at(hero(i), near(i), calm ? lead : undefined), next = C.followCam(cam, fv.cam, dt, T);
+          lead = fv.lead;
+          if (cam) { const v = Math.hypot(next.x - cam.x, next.y - cam.y); went += v / T; top = Math.max(top, v / T * 60); }
+          cam = next;
+        }
+        return { cam, top, went };
+      };
+      const still = () => tank, jolt = play(900, kite, still, false), calm = play(900, kite, still, true);
+      ok('C15', jolt.top > 6, 'CONTROL: with no glide this fight does not jolt the view (' + jolt.top.toFixed(1) + ' tiles/s)');
+      ok('C15', calm.top <= C.LEAD_MAX_TILES_S + 0.01 && calm.went < 0.6 * jolt.went, 'a kiting party moves a standing tank\'s view at ' + calm.top.toFixed(1) + ' tiles/s, ' + calm.went.toFixed(1) + ' tiles in 15 s (' + jolt.went.toFixed(1) + ' with no glide)');
+      const pack = [{ x: 45, y: 36 }], rest = play(360, (i) => (i < 30 ? [] : pack), still, true).cam, own = at(tank, pack, undefined).cam;
+      ok('C15', rest.x === own.x && rest.y === own.y, 'the glide does not come to rest where the fight puts the view: ' + JSON.stringify([rest, own]));
+      const walk = (i) => ({ x: 20 + i / 15, y: 40 }), a = play(400, () => [], walk, true).cam, b = play(400, () => [], walk, false).cam;
+      ok('C15', Math.abs(a.x - b.x) < 0.01, 'a hero walking to the next fight is followed ' + (b.x - a.x).toFixed(1) + ' art px late');
+      const fresh = at(tank, pack, null), gap = C.steadyLead({ x: 0, y: 0, vx: 0, vy: 0 }, { x: 64, y: 0 }, 1200, T);
+      ok('C15', fresh.cam.x === own.x && fresh.cam.y === own.y && gap.x === 64, 'a fresh view, or one back from a gap, glides in from the hero');
+      /* the lean held from a fight to the west, the hero now by the west edge: past the art no further than its own frame */
+      const edge = at({ x: 10, y: 40 }, [], { x: -2 * T, y: 0, vx: 0, vy: 0 });
+      ok('C15', edge.cam.x + ins.left >= -0.01, 'a glide shows ' + (-(edge.cam.x + ins.left)).toFixed(1) + ' art px past the map');
     }
 
     /* C10 THE GREAT HEARTH, A SHOWPIECE (Tyler's UI audit 2026-11-18: centred on a new hero at 1440x900, the town never
@@ -902,6 +934,33 @@ async function check(M) {
     };
     const four = huntAt([{ x: hs.hero.x + 1, y: hs.hero.y }]), alone = huntAt([]);
     ok('W5', four === '2,1,1,2' && alone === '2,2,2,2', 'a hunt on a 1366x641 page before the medallion, with it, with it hidden, and after a pick of the top step: a party x' + four + ', want 2,1,1,2; a hero alone x' + alone + ', want 2,2,2,2');
+    /* W5 A KITING PARTY IN THE REAL BACKEND (Tyler 2026-12-23; C15 has the rule): the tank stands still for a minute at 1920x1080 while a shooter steps out and back every 7 s.
+       The World takes no step closer between two pulls, the tank's place on screen never jumps, and 25 s with the fight close brings the close-up back. */
+    {
+      let now = 0;
+      const big = Object.assign({}, win, { innerWidth: 1920, innerHeight: 1080, performance: { now: () => now }, matchMedia: (m) => ({ matches: /reduced-motion/.test(m) }) });   // less motion: a zoom step cuts, no fade to wait for
+      const b = M.canvasM.createCanvasBackend({ win: big, doc, book, images, tables, css: tone }), n = canvases.length, box = () => ({ left: 0, top: 0, width: 1920, height: 1080 });
+      b.mount({ appendChild() {}, getBoundingClientRect: box });
+      canvases[n].getBoundingClientRect = box;
+      b.setMap(cellar); b.setInset({ left: 320, right: 280, top: 60, bottom: 116 });
+      const h = Object.assign({ unit: 1 }, hs.hero), zs = [];
+      let was = null, top = 0;
+      const frame = (far) => {
+        const m = { x: h.x + (far ? 7 : 2), y: h.y }, st = { hero: h, mates: [m], foes: [], fight: [m, m], t: now };
+        let k = 0; while (!b.ready(st) && k < 10000) k++;
+        b.sync(st);
+        const at = b.screenOf(h.x, h.y), z = b.snapshot().z;
+        if (was && z === was.z) top = Math.max(top, Math.hypot(at.x - was.at.x, at.y - was.at.y) / (T * z) * 10);   // tiles a second at 10 frames a second
+        if (!was || z !== was.z) zs.push(z);
+        was = { at, z }; now += 100;
+      };
+      for (let i = 0; i < 600; i++) frame(Math.floor(i / 70) % 2 === 1);
+      const kited = zs.join();
+      for (let i = 0; i < 250; i++) frame(false);
+      ok('W5', kited === '3,2' && zs.join() === '3,2,3', 'a kiting party\'s World at 1920x1080 went x' + kited + ' in a minute (want x3,2), then x' + zs.join() + ' with the fight close for 25 s (want 3,2,3)');
+      ok('W5', top > 0.1 && top <= M.camera.LEAD_MAX_TILES_S + 0.1, 'a standing tank slid across the screen at ' + top.toFixed(1) + ' tiles/s while its party kited');
+      b.destroy();
+    }
     q.length = 0;
   });
 
@@ -1305,9 +1364,9 @@ async function check(M) {
       'the worn sets ' + JSON.stringify(M.atlasSets.WORN_SETS) + ' are not hero sets whose outfits the book draws from them');
     /* ...and no client module reads every set: the World's first open, the Hunts window's creatures and the rest read FIRST_OPEN_SETS */
     ok('A3', !M.atlasReaders.length, 'src/' + M.atlasReaders.join(', src/') + ' reads ATLAS_SETS, the worn sets included: every player would fetch the faction looks\' manifest (read FIRST_OPEN_SETS)');
-    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && !M.atlasSets.FIRST_OPEN_SETS.some((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s) || Object.hasOwn(M.atlasSets.MOUNT_SETS, s))
-      && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size - Object.keys(M.atlasSets.PLACE_SETS).length - Object.keys(M.atlasSets.MOUNT_SETS).length,
-      'FIRST_OPEN_SETS is not every set but the worn, the mount and the place ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
+    ok('A3', !M.atlasSets.FIRST_OPEN_SETS.some((s) => worn.has(s)) && !M.atlasSets.FIRST_OPEN_SETS.some((s) => Object.hasOwn(M.atlasSets.PLACE_SETS, s) || Object.hasOwn(M.atlasSets.MOUNT_SETS, s) || Object.hasOwn(M.atlasSets.SEASON_SETS, s))
+      && M.atlasSets.FIRST_OPEN_SETS.length === M.atlasSets.ATLAS_SETS.length - worn.size - Object.keys(M.atlasSets.PLACE_SETS).length - Object.keys(M.atlasSets.MOUNT_SETS).length - Object.keys(M.atlasSets.SEASON_SETS).length,
+      'FIRST_OPEN_SETS is not every set but the worn, the mount, the season and the place ones: ' + M.atlasSets.FIRST_OPEN_SETS.join(', '));
     /* A4  THE TOWN'S SETS ARE ENOUGH FOR THE TOWN (lane/town-perf-1217): with their manifests alone in the book (and a bigger home's entry sets, entrySetsOf), the town and every home compile
        to the same map and load the same sheets, in the same order, as with all of them, and none of the twelve is there for nothing. The
        World reads these before its first frame and the hunting grounds' after it (src/world/hunt-door.js): a sprite of any other set would
@@ -1559,6 +1618,10 @@ const MUTANTS = [
   ['W5', 'a window over the medallion ends the wide step', 'src/world/render/canvas-backend.js', [['rise = next.medal.bottom; }', 'rise = next.medal.bottom; } else rise = 0;']]],
   ['W5', 'the viewer cannot step back in on a short page', 'src/world/render/canvas-backend.js', [['wide = own && wideStep() !== null;', 'wide = false;']]],
   ['C11', 'the follow never cuts: a hero switch slides across the map', 'src/world/core/camera.js', [['> FOLLOW_SNAP_TILES * T) return to;', '> Infinity) return to;']]],
+  ['C15', 'the lean turns at once: kiting jerks a standing hero\'s view', 'src/world/core/camera.js', [['lead = steadyLead(o.lead, ', 'lead = steadyLead(null, ']]],
+  ['C15', 'the glide has no top speed', 'src/world/core/camera.js', [['k = v > top ? top / v : 1;', 'k = 1;']]],
+  ['C15', 'a glide by the edge shows past the map', 'src/world/core/camera.js', [['Math.max(Math.min(a, b, -i0), c)', 'c']]],
+  ['C15', 'a view back from a gap glides', 'src/world/core/camera.js', [['dt < 0 || dt > LEAD_GAP_MS', 'dt < 0']]],
   ['C11', 'the follow never settles: a still hunt repaints forever', 'src/world/core/camera.js', [['return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };', 'return { x, y };']]],
   ['C10', 'the showpiece takes its wish, not the move the hero allows: a new hero under the bar', 'src/world/core/camera.js', [['(k == null ? a : hold(', '(true ? a : hold(']]],
   ['C10', 'the camera stays on the Hearth as the hero walks away from it', 'src/world/walk-scene.js', [['{ steered = true; sent = false; }\n      steer.drive', '{ sent = false; }\n      steer.drive']]],
@@ -1599,6 +1662,8 @@ const MUTANTS = [
   ['W5', 'a resumed chunk skips the tile it stopped at', 'src/world/render/ground-chunks.js', [['    for (const t = own.tiles; j.i < t.length; j.i += 5) {\n      if (spent()) return false;', '    for (const t = own.tiles; j.i < t.length; j.i += 5) {\n      if (spent()) { j.i += 5; return false; }']]],
   ['W6', 'a frame places every object of the map again', 'src/world/core/compose.js', [['    if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;\n', '']]],
   ['W6', 'the cull drops art that reaches into the view from its west edge', 'src/world/core/compose.js', [['if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;', 'if (!near(b[4 * i], b[4 * i + 1], 0, b[4 * i + 3])) continue;']]],
+  ['W5', 'the World closes in between two pulls and out again in each', 'src/world/render/canvas-backend.js', [['const ZOOM_IN_HOLD_MS = 20000;', 'const ZOOM_IN_HOLD_MS = 1500;']]],
+  ['W5', 'the backend keeps no lean: a kiting party jerks the view', 'src/world/render/canvas-backend.js', [['lead: hunt ? lead : undefined,', 'lead: undefined,']]],
   ['W5', 'a pane let go leaves its canvases to the collector', 'src/world/render/canvas-backend.js', [['if (c) { c.width = 0; c.height = 0; }', 'if (c) { }']]],
   ['W5', 'a chunk let go keeps its pixels', 'src/world/render/ground-chunks.js', [['  function release(c) { c.width = 0; c.height = 0; }', '  function release(c) { }']]],
   ['W5', 'a new map drawn before its view\'s ground is baked', 'src/world/render/canvas-backend.js', [['      if ((!hold && !ground.stale()) || !map || !canvas) return true;', '      return true;']]],

@@ -391,7 +391,7 @@ function ammoUse(id, it) {
   if (/_rune$/.test(id)) return t('item.ammo_rune');
   const per = Number(it.ammoPerShot) || 0;
   if (it.reqSkill === 'melee') return t('item.ammo_whetstone', { swings: Math.round(1 / per) });
-  return per > 0 ? t('item.ammo_shot') : t('item.ammo_endless');
+  return per > 0 ? t('item.ammo_shot_' + it.firedBy) : t('item.ammo_endless_' + it.firedBy);
 }
 
 /**

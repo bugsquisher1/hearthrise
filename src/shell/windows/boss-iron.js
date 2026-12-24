@@ -57,7 +57,6 @@ import { mountRoom, roomFit } from './boss-room.js';
 export { actCall, callRefusal } from './boss-call-pane.js';
 export { actHall, hallRefusal } from './boss-hall-pane.js';
 
-const w = (k, v) => t('bossfight.' + k, v);
 const kills = (risk) => !!risk && RISKS[risk].breakOff === false;
 
 /* ── THE FIGHT, from the game's own rows ── */
@@ -98,16 +97,16 @@ function tipsOn(det, more) {
 
 /* ── THE PAGE'S SKELETON ── */
 const plate = (side, inner) => '<button type="button" class="bf-side" data-hs-act="boss-side" data-side="' + side + '" aria-pressed="false">' + inner + '</button>';
-const switchHtml = () => '<div class="bf-switch" role="group" aria-label="' + esc(w('pages')) + '" hidden>' + plate('hunt', '<span>' + esc(w('hunt')) + '</span>') + plate('boss', '<img alt="" width="32" height="28"><span></span>') + '</div>';
+const switchHtml = () => '<div class="bf-switch" role="group" aria-label="' + esc(t('bossfight.pages')) + '" hidden>' + plate('hunt', '<span>' + esc(t('bossfight.hunt')) + '</span>') + plate('boss', '<img alt="" width="32" height="28"><span></span>') + '</div>';
 const figure = (k) => '<div class="bf-fig" data-bf="' + k + '" data-k="' + k + '" tabindex="0"><i class="bf-key" hidden></i><span class="bf-l"></span><b></b><small></small></div>';
 const pageHtml = () => '<section class="bf-page" hidden><div class="bf-room" aria-hidden="true"><canvas></canvas></div><div class="bf-name"><h4></h4><span></span></div><div class="bf-marks"></div>'
   + '<div class="bf-figs">' + figure('a') + figure('b') + figure('c') + '</div>'
-  + '<div class="bf-slide" hidden><button type="button" class="hh-tool" data-step="-1" aria-label="' + esc(w('fewer')) + '">−</button><input type="range" min="1" max="1" step="1" value="1" data-hs-act="call-fights" aria-label="' + esc(BOSS_CALL_WORDS.series.pick) + '">'
-  + '<button type="button" class="hh-tool" data-step="1" aria-label="' + esc(w('more')) + '">+</button><button type="button" class="hh-tool" data-step="max">' + esc(w('max')) + '</button></div>'
+  + '<div class="bf-slide" hidden><button type="button" class="hh-tool" data-step="-1" aria-label="' + esc(t('bossfight.fewer')) + '">−</button><input type="range" min="1" max="1" step="1" value="1" data-hs-act="call-fights" aria-label="' + esc(BOSS_CALL_WORDS.series.pick) + '">'
+  + '<button type="button" class="hh-tool" data-step="1" aria-label="' + esc(t('bossfight.more')) + '">+</button><button type="button" class="hh-tool" data-step="max">' + esc(t('bossfight.max')) + '</button></div>'
   + '<section class="bf-owed" hidden><div class="hl-sec"></div><ul class="bf-wins"></ul></section>'
   + '<section class="bf-needs" hidden>' + head(t('depth.needs')) + '<ul class="hi-lines"></ul></section><section class="bf-drops"></section><section class="bf-advice"></section></section>';
 const riskPlate = (id) => '<button type="button" class="hh-tool hf-risk-go" data-hs-act="room-risk" data-risk="' + id + '" data-bf="risk-' + id + '" aria-pressed="false"><b>' + esc(stanceName(id)) + '</b><span>'
-  + esc(kills(id) ? w('short_bold') : w('short_safe', { pct: RISKS[id].fallPm / 10 })) + '</span><span class="' + (kills(id) ? 'is-warn' : '') + '">' + esc(t(kills(id) ? 'depth.death_possible' : 'depth.no_deaths')) + '</span></button>';
+  + esc(kills(id) ? t('bossfight.short_bold') : t('bossfight.short_safe', { pct: RISKS[id].fallPm / 10 })) + '</span><span class="' + (kills(id) ? 'is-warn' : '') + '">' + esc(t(kills(id) ? 'depth.death_possible' : 'depth.no_deaths')) + '</span></button>';
 const footHtml = () => '<section class="bf-foot" hidden><div class="hf-risk-head">' + IK.sec('', { attrs: { role: 'heading', 'aria-level': 4 } })
   + '<button type="button" class="hf-more" data-hs-act="depth-more" aria-label="' + esc(t('depth.scroll_down')) + '"><i aria-hidden="true"></i></button></div>'
   + penaltyHtml(true) + '<p class="hw-stance-note" role="status"></p><div class="hf-risks" role="group">' + STANCE_IDS.map(riskPlate).join('') + '</div>'
@@ -149,20 +148,20 @@ function stepsOn(box) {
 }
 
 /* ── WHAT THE BOSS DOES: one column a health mark ── */
-const markHtml = (at, k, lines) => '<div class="bf-mark" data-bf="' + k + '" data-k="' + k + '" tabindex="0"><i class="bf-hp" style="--at:' + at / 100 + '"></i><span>' + esc(w('hp', { pct: at })) + '</span>'
+const markHtml = (at, k, lines) => '<div class="bf-mark" data-bf="' + k + '" data-k="' + k + '" tabindex="0"><i class="bf-hp" style="--at:' + at / 100 + '"></i><span>' + esc(t('bossfight.hp', { pct: at })) + '</span>'
   + lines.map(([words, sub]) => '<b' + (sub ? ' class="is-sub"' : '') + '>' + esc(words) + '</b>').join('') + '</div>';
 const waveName = (x) => (x.n > 1 ? x.n + ' ' + manyName(monsterName(x.id), x.n) : monsterName(x.id));
 function marksHtml(F) {
   return markHtml(100, 'full', F.spells.map((s) => [s.n]))
-    + markHtml(F.at.adds, 'adds', [...F.waves.map((x) => [waveName(x)]), [F.guard ? w('shielded', { pct: F.guard }) : w('attack_others'), true]])
-    + markHtml(F.at.rage, 'rage', [[w('enraged')], [w('more_damage', { pct: F.rage }), true], ...(F.haste ? [[w('twice', { spell: spellOf(F, F.haste.id).n }), true]] : [])]);
+    + markHtml(F.at.adds, 'adds', [...F.waves.map((x) => [waveName(x)]), [F.guard ? t('bossfight.shielded', { pct: F.guard }) : t('bossfight.attack_others'), true]])
+    + markHtml(F.at.rage, 'rage', [[t('bossfight.enraged')], [t('bossfight.more_damage', { pct: F.rage }), true], ...(F.haste ? [[t('bossfight.twice', { spell: spellOf(F, F.haste.id).n }), true]] : [])]);
 }
-const every = (ms) => w('every', { time: secondsWords(ms / 1000) });
+const every = (ms) => t('bossfight.every', { time: secondsWords(ms / 1000) });
 const markTips = (F) => ({
-  full: () => tipCard(w('attacks'), F.name, F.spells.map((s) => tipRow(s.n, every(s.cdMs)) + tipRow(w('hits'), w('shape_' + s.shape)) + tipRow(w('damage'), t('monster.el_' + (s.element || 'physical')))).join('')),
-  adds: () => tipCard(w('summon_at', { pct: F.at.adds }), F.name, F.waves.map((x) => tipRow(waveName(x), t('hunting.level', { level: x.level }))).join('')
-    + tipLine(w('adds_rule') + (F.guard ? ' ' + w('shield_rule', { boss: F.said, pct: F.guard }) : ''))),
-  rage: () => tipCard(w('enraged_at', { pct: F.at.rage }), F.name, tipRow(w('damage'), '+' + F.rage + '%') + (F.haste ? tipRow(spellOf(F, F.haste.id).n, every(spellOf(F, F.haste.id).cdMs / F.haste.times)) : '')),
+  full: () => tipCard(t('bossfight.attacks'), F.name, F.spells.map((s) => tipRow(s.n, every(s.cdMs)) + tipRow(t('bossfight.hits'), t('bossfight.shape_' + s.shape)) + tipRow(t('bossfight.damage'), t('monster.el_' + (s.element || 'physical')))).join('')),
+  adds: () => tipCard(t('bossfight.summon_at', { pct: F.at.adds }), F.name, F.waves.map((x) => tipRow(waveName(x), t('hunting.level', { level: x.level }))).join('')
+    + tipLine(t('bossfight.adds_rule') + (F.guard ? ' ' + t('bossfight.shield_rule', { boss: F.said, pct: F.guard }) : ''))),
+  rage: () => tipCard(t('bossfight.enraged_at', { pct: F.at.rage }), F.name, tipRow(t('bossfight.damage'), '+' + F.rage + '%') + (F.haste ? tipRow(spellOf(F, F.haste.id).n, every(spellOf(F, F.haste.id).cdMs / F.haste.times)) : '')),
 });
 
 /* ── THE THREE FIGURES ── */
@@ -183,23 +182,23 @@ function noFood(cs) {
 }
 /** The lines, the ones that cost the fight first: [{ key, head, say, hot, act, slot, words }]. `v`: { F, seats, risk, q, weak (boss-hall-pane.js weakFoods) }. */
 export function needsOf(v) {
-  const { F, seats, risk, q } = v, out = [], own = seats.filter((s) => s.cs), named = (who, k) => who + ' · ' + w(k);
+  const { F, seats, risk, q } = v, out = [], own = seats.filter((s) => s.cs), named = (who, k) => who + ' · ' + t(k);
   const kit = (s) => ({ act: 'boss-loadout', slot: s.cs.slot, words: t('hunts.edit_loadouts') }), d = q && q.danger;
   if (F.kind === 'call' && d) {
-    if (underHim(q, F.row)) { const low = seats.filter((s) => s.level === d.lowest); out.push({ key: 'under', head: w('under'), hot: true, say: low.length === 1 ? w('under_who', { name: low[0].name, level: d.lowest }) : w('under_say', { level: d.lowest }) }); }
+    if (underHim(q, F.row)) { const low = seats.filter((s) => s.level === d.lowest); out.push({ key: 'under', head: t('bossfight.under'), hot: true, say: low.length === 1 ? t('bossfight.under_who', { name: low[0].name, level: d.lowest }) : t('bossfight.under_say', { level: d.lowest }) }); }
     const bare = d.noFood > 0 ? own.filter((s) => noFood(s.cs)).slice(0, d.noFood) : [], more = d.noFood - bare.length;
-    for (const s of bare) out.push({ key: 'food:' + s.key, head: named(s.name, 'no_food'), say: w('no_food_say'), hot: true, ...kit(s) });
-    if (more > 0) out.push({ key: 'food', head: w('no_food'), say: w('no_food_count', { count: more }), hot: true });
-    if (!d.tank) out.push({ key: 'tank', head: w('no_tank'), say: w('no_tank_say') });
-    if (!d.healer) out.push({ key: 'healer', head: w('no_healer'), say: w('no_healer_say') });
+    for (const s of bare) out.push({ key: 'food:' + s.key, head: named(s.name, 'bossfight.no_food'), say: t('bossfight.no_food_say'), hot: true, ...kit(s) });
+    if (more > 0) out.push({ key: 'food', head: t('bossfight.no_food'), say: t('bossfight.no_food_count', { count: more }), hot: true });
+    if (!d.tank) out.push({ key: 'tank', head: t('bossfight.no_tank'), say: t('bossfight.no_tank_say') });
+    if (!d.healer) out.push({ key: 'healer', head: t('bossfight.no_healer'), say: t('bossfight.no_healer_say') });
   }
   for (const x of v.weak || []) {
     const s = own.find((y) => y.cs === x.cs);
-    if (s) out.push({ key: 'weak:' + s.key, head: named(s.name, 'weak_food'), say: w('weak_food_say', { food: storeName(x.weak.food), heal: whole(x.weak.heal), hp: whole(x.hpMax) }), hot: true, ...kit(s) });
+    if (s) out.push({ key: 'weak:' + s.key, head: named(s.name, 'bossfight.weak_food'), say: t('bossfight.weak_food_say', { food: storeName(x.weak.food), heal: whole(x.weak.heal), hp: whole(x.hpMax) }), hot: true, ...kit(s) });
   }
   if (kills(risk)) {
     const bare = own.filter((s) => { const b = blessingsOf(s.cs); return !!b && b.tiers.length > 0 && !(b.permille > 0); });
-    if (bare.length) out.push({ key: 'bless', head: named(listWords(bare.map((s) => s.name), 4), 'unblessed'), say: w('unblessed_say'), hot: true, act: 'hunt-bless', words: t('hunts.f_blessings') });
+    if (bare.length) out.push({ key: 'bless', head: named(listWords(bare.map((s) => s.name), 4), 'bossfight.unblessed'), say: t('bossfight.unblessed_say'), hot: true, act: 'hunt-bless', words: t('hunts.f_blessings') });
   }
   return out.sort((a, b) => Number(!!b.hot) - Number(!!a.hot));
 }
@@ -226,15 +225,15 @@ export function callDrops(F, said) {
   return list.map((d) => { const cuts = landShares(d.id), row = F.drops.find((x) => x.id === d.id); return { ...d, only: d.id === own, rare: !!row && isRareRow(row), cuts: cuts.length > 1 ? cuts : [] }; }).sort((a, b) => rank(b) - rank(a));
 }
 /* under one in a hundred a chance reads "1 in 667", as on the Loot tab (hunt-loot.js oddsWords) */
-const odds = (p) => (p >= 1 ? w('every_win') : p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
-const kindOf = (id) => { const it = ITEMS[id]; return it && it.slot ? w('gear', { slot: slotWord(it.slot), level: it.reqLv || 1 }) : kindWords(id); };
+const odds = (p) => (p >= 1 ? t('bossfight.every_win') : p > 0 && p < 0.01 ? t('hunts.odds_in', { n: whole(Math.round(1 / p)) }) : chance(p));
+const kindOf = (id) => { const it = ITEMS[id]; return it && it.slot ? t('bossfight.gear', { slot: slotWord(it.slot), level: it.reqLv || 1 }) : kindWords(id); };
 /* a drop's card: what it is, what it gives, its chance here, and what it asks of the hero on screen that they lack */
 const itemTip = (cs, id, more) => tipCard(itemName(id), kindOf(id), (ITEMS[id] && ITEMS[id].slot ? statLines(id).map((l) => tipRow(l.label, l.text)).join('') : '') + more + (rowNeed(cs, id) ? tipLine(rowNeed(cs, id)) : ''));
 const sock = (ctx, id) => '<span class="ik-sock">' + itemIconHtml(ctx.glyphs, id) + '</span>';
 const dropHtml = (ctx, d) => '<li class="hl-item' + (d.rare ? ' is-rare' : '') + '" data-item="' + esc(d.id) + '" data-bf="item-' + esc(d.id) + '" tabindex="0">' + sock(ctx, d.id) + '<span><b>' + esc(itemName(d.id)) + '</b><small>' + esc(odds(d.p))
-  + (d.only || d.cuts.length ? ' <i>' + esc(d.only ? w('call_only') : w('versions', { n: d.cuts.length })) + '</i>' : '') + '</small></span></li>';
-const callTip = (cs, d, n) => itemTip(cs, d.id, tipRow(w('per_win'), odds(d.p)) + d.cuts.map(([id, share]) => tipRow(itemName(id), odds(d.p * share / 1000))).join('')
-  + (d.p < 1 && n > 1 ? tipRow(w('in_wins', { n }), odds(1 - Math.pow(1 - d.p, n))) : ''));
+  + (d.only || d.cuts.length ? ' <i>' + esc(d.only ? t('bossfight.call_only') : t('bossfight.versions', { n: d.cuts.length })) + '</i>' : '') + '</small></span></li>';
+const callTip = (cs, d, n) => itemTip(cs, d.id, tipRow(t('bossfight.per_win'), odds(d.p)) + d.cuts.map(([id, share]) => tipRow(itemName(id), odds(d.p * share / 1000))).join('')
+  + (d.p < 1 && n > 1 ? tipRow(t('bossfight.in_wins', { n }), odds(1 - Math.pow(1 - d.p, n))) : ''));
 
 /* the hall's pieces, weapons first: a few letters under each socket, the whole name in its tooltip */
 const PRIZE_ORDER = Object.freeze(['dawn_warhammer', 'dawn_sword', 'dawn_hatchets', 'duskwood_bow', 'duskwood_crossbow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet', 'banded_legguards', 'krells_tollgate']);
@@ -243,7 +242,7 @@ export function prizesOf(F, hero) {
   const all = prizeSlices(F.drops, false), sure = prizeSlices(F.drops, true, hero ? prizeFitOf(F.drops, hero) : null), place = (id) => { const i = PRIZE_ORDER.indexOf(id); return i < 0 ? PRIZE_ORDER.length : i; };
   return all.map((d, i) => ({ id: d.id, p: d.ch, first: sure[i].ch })).sort((a, b) => place(a.id) - place(b.id));
 }
-const capOf = (id) => (hasText('bossfight.cap_' + id) ? w('cap_' + id) : itemName(id));
+const capOf = (id) => (hasText('bossfight.cap_' + id) ? t('bossfight.cap_' + id) : itemName(id));
 const prizeHtml = (ctx, d) => '<li class="bf-prize" data-item="' + esc(d.id) + '" data-bf="item-' + esc(d.id) + '" tabindex="0">' + sock(ctx, d.id) + '<small>' + esc(capOf(d.id)) + '</small></li>';
 
 /* ── CALL OUT ── */
@@ -259,7 +258,7 @@ function callSide(det, ctx, F, read, v) {
   const known = seats.filter((s) => Number.isInteger(s.staminaMs)), low = known.reduce((a, s) => (!a || s.staminaMs < a.staminaMs ? s : a), null);
   prop(page.querySelector('.bf-figs'), 'hidden', owed); prop(page.querySelector('.bf-slide'), 'hidden', owed); prop(page.querySelector('.bf-owed'), 'hidden', !owed);
   if (owed) {
-    markup(page.querySelector('.bf-owed > .hl-sec'), '<div class="ik-sec" role="heading" aria-level="4">' + esc(w('wins', { boss: F.name })) + '</div><small>' + esc(w('wins_from')) + '</small>');
+    markup(page.querySelector('.bf-owed > .hl-sec'), '<div class="ik-sec" role="heading" aria-level="4">' + esc(t('bossfight.wins', { boss: F.name })) + '</div><small>' + esc(t('bossfight.wins_from')) + '</small>');
     rows(page.querySelector('.bf-wins'), seats, {
       key: (s) => s.key,
       build: () => element(ctx.doc, '<li>' + faceHtml() + '<div><b></b><span></span></div><i class="bf-won"></i></li>'),
@@ -267,41 +266,41 @@ function callSide(det, ctx, F, read, v) {
         const got = Math.min(have(s), wins.need), done = got >= wins.need;
         patchFace(li.querySelector('.hi-face'), ctx, s.cs, s.look);
         text(li.querySelector('b'), s.name);
-        text(li.querySelector('div > span'), (done ? '✓ ' : '') + w('of', { n: got, of: wins.need }));
+        text(li.querySelector('div > span'), (done ? '✓ ' : '') + t('bossfight.of', { n: got, of: wins.need }));
         attr(li, 'data-tone', done ? 'ok' : null);
         li.querySelector('.bf-won').style.setProperty('--at', 100 * got / wins.need + '%');
       },
     });
   } else {
-    figures(det, [[w('fights'), String(n), q ? w('up_to', { n: top }) : ''], [w('stamina'), need === null ? DASH : fightTime(need), low ? w('has', { name: low.name, time: staminaWords(low.staminaMs) }) : ''], [w('limit'), limit, w('each_fight')]], {
-      a: () => tipCard(w('fights'), w('fights_sub'), (q ? tipRow(w('most_now'), whole(q.covers)) : '') + tipRow(w('ends_early'), w('ends_stamina')) + tipRow('', w(kills(v.risk) ? 'ends_dies' : 'ends_falls'))),
-      b: () => tipCard(w('stamina'), w('count', { count: n, n }), tipRow(w('each_fight'), fightTime(each)) + known.map((s) => tipRow(s.name, staminaWords(s.staminaMs))).join('')),
+    figures(det, [[t('bossfight.fights'), String(n), q ? t('bossfight.up_to', { n: top }) : ''], [t('bossfight.stamina'), need === null ? DASH : fightTime(need), low ? t('bossfight.has', { name: low.name, time: staminaWords(low.staminaMs) }) : ''], [t('bossfight.limit'), limit, t('bossfight.each_fight')]], {
+      a: () => tipCard(t('bossfight.fights'), t('bossfight.fights_sub'), (q ? tipRow(t('bossfight.most_now'), whole(q.covers)) : '') + tipRow(t('bossfight.ends_early'), t('bossfight.ends_stamina')) + tipRow('', t(kills(v.risk) ? 'bossfight.ends_dies' : 'bossfight.ends_falls'))),
+      b: () => tipCard(t('bossfight.stamina'), t('bossfight.count', { count: n, n }), tipRow(t('bossfight.each_fight'), fightTime(each)) + known.map((s) => tipRow(s.name, staminaWords(s.staminaMs))).join('')),
       c: null,
     });
     const range = page.querySelector('.bf-slide input');
     attr(range, 'max', String(top));
     if (range.value !== String(n)) range.value = String(n);
-    attr(range, 'aria-valuetext', w('count', { count: n, n }));
+    attr(range, 'aria-valuetext', t('bossfight.count', { count: n, n }));
     range.style.setProperty('--f', String(top > 1 ? (n - 1) / (top - 1) : 0));
     const off = !q || !read.open;
     prop(range, 'disabled', off);
     for (const b of page.querySelectorAll('[data-step]')) prop(b, 'disabled', off || (b.getAttribute('data-step') === '-1' ? n <= 1 : n >= top));
   }
   const list = callDrops(F, q && q.drops);
-  markup(page.querySelector('.bf-drops'), head(w('drops'), w('no_pay')) + '<ul class="hl-grid">' + list.map((d) => dropHtml(ctx, d)).join('') + '</ul>');
+  markup(page.querySelector('.bf-drops'), head(t('bossfight.drops'), t('bossfight.no_pay')) + '<ul class="hl-grid">' + list.map((d) => dropHtml(ctx, d)).join('') + '</ul>');
   tipsOn(det, Object.fromEntries(list.map((d) => ['item-' + d.id, () => callTip(ctx.character, d, owed ? 1 : n)])));
-  return { n, cost: [w('count', { count: n, n }), need === null ? '' : w('for_stamina', { time: fightTime(need) }) + (fee > 0 ? ' · ' + gold(fee) : '')], wins, owed };
+  return { n, cost: [t('bossfight.count', { count: n, n }), need === null ? '' : t('bossfight.for_stamina', { time: fightTime(need) }) + (fee > 0 ? ' · ' + gold(fee) : '')], wins, owed };
 }
 
 /* why Call Out is off, beside it; '' while it can be pressed */
 const WHY = Object.freeze({
-  call_leader: () => w('leader'), call_stamina: (q) => w('need_stamina', { time: fightTime(q.staminaMs) }), insufficient_gold: (q) => w('need_gold', { gold: gold(q.price) }),
-  party_stamina: (q) => (q.who ? w('need_stamina_who', { name: q.who, time: fightTime(q.staminaMs) }) : w('need_stamina', { time: fightTime(q.staminaMs) })),
-  party_gold: (q) => (q.who ? w('need_gold_who', { name: q.who, gold: gold(q.price) }) : w('need_gold', { gold: gold(q.price) })),
+  call_leader: () => t('bossfight.leader'), call_stamina: (q) => t('bossfight.need_stamina', { time: fightTime(q.staminaMs) }), insufficient_gold: (q) => t('bossfight.need_gold', { gold: gold(q.price) }),
+  party_stamina: (q) => (q.who ? t('bossfight.need_stamina_who', { name: q.who, time: fightTime(q.staminaMs) }) : t('bossfight.need_stamina', { time: fightTime(q.staminaMs) })),
+  party_gold: (q) => (q.who ? t('bossfight.need_gold_who', { name: q.who, gold: gold(q.price) }) : t('bossfight.need_gold', { gold: gold(q.price) })),
 });
 /* what holds any boss's door: a hunt, a job, another's lead */
-const held = (v) => (v.yard ? [v.yard, v.job].filter(Boolean).join(' ') : v.now ? w('in_town') : v.out ? w('party_out') : v.job ? v.job : v.party && !v.party.isLeader ? w('leader') : '');
-const callWhy = (F, { q, sc }, v, side) => held(v) || (side.owed ? w('need_wins', { n: side.wins.need, boss: F.name }) : !q ? (sc.asking ? t('controls.loading') : w('not_now')) : q.available ? '' : Object.hasOwn(WHY, q.why) ? WHY[q.why](q) : w('not_now'));
+const held = (v) => (v.yard ? [v.yard, v.job].filter(Boolean).join(' ') : v.now ? t('bossfight.in_town') : v.out ? t('bossfight.party_out') : v.job ? v.job : v.party && !v.party.isLeader ? t('bossfight.leader') : '');
+const callWhy = (F, { q, sc }, v, side) => held(v) || (side.owed ? t('bossfight.need_wins', { n: side.wins.need, boss: F.name }) : !q ? (sc.asking ? t('controls.loading') : t('bossfight.not_now')) : q.available ? '' : Object.hasOwn(WHY, q.why) ? WHY[q.why](q) : t('bossfight.not_now'));
 
 /* ── BOSS HALL ── */
 function hallSide(det, ctx, F, read, v) {
@@ -309,45 +308,45 @@ function hallSide(det, ctx, F, read, v) {
   for (const [k, on] of [['.bf-figs', true], ['.bf-slide', false], ['.bf-owed', false]]) prop(page.querySelector(k), 'hidden', !on);
   const of = st ? st.seats || 1 : 0, left = st ? (st.left === null ? Number(!st.taken) : st.left) : 0, now = serverNowOf(ctx.character), wait = st && st.nextAtMs !== null && Number.isFinite(now) && st.nextAtMs > now ? timeLeft(st.nextAtMs - now) : '';
   const any = chance(Math.round(prizeChance(F.drops) * 100) / 100), first = !!st && st.first, icon = page.querySelector('.bf-key');
-  figures(det, [[key, whole(keys || (seatKey ? 1 : 0)), seatKey ? w('key_held', { name: seatKey.name || BOSS_HALL_WORDS.someHero }) : has ? w('key_uses') : dropper ? w('key_from', { name: dropper.name }) : '', has ? '' : 'warn'],
-    [w('loot'), st ? w('of', { n: left, of }) : DASH, !st ? '' : left > 0 ? w('loot_today') : wait ? w('loot_resets', { time: wait }) : '', st && !left ? 'warn' : ''], [w('chance'), any, first ? w('first') : w('each_roll')]], {
-    a: () => tipCard(key, w('key_opens', { hall: name }), (dropper ? tipRow(t('depth.dropped_by'), dropper.name) : '') + tipRow(w('key_used'), w('key_used_say')) + tipLine(w('key_any'))),
-    b: () => tipCard(w('loot'), w('loot_sub'), seats.filter((s) => s.cs).map((s) => { const x = hallStateOf(s.cs, hall.id); return x ? tipRow(s.name, w(x.taken ? 'loot_claimed' : 'loot_ready')) : ''; }).join('') + tipLine(w('loot_rule'))),
-    c: () => tipCard(w('chance'), F.name, tipRow(w('each_roll'), any) + (first ? tipRow(w('first_win'), w('first_win_say')) : '') + tipRow(w('xp_gold'), w('every_win'))),
+  figures(det, [[key, whole(keys || (seatKey ? 1 : 0)), seatKey ? t('bossfight.key_held', { name: seatKey.name || BOSS_HALL_WORDS.someHero }) : has ? t('bossfight.key_uses') : dropper ? t('bossfight.key_from', { name: dropper.name }) : '', has ? '' : 'warn'],
+    [t('bossfight.loot'), st ? t('bossfight.of', { n: left, of }) : DASH, !st ? '' : left > 0 ? t('bossfight.loot_today') : wait ? t('bossfight.loot_resets', { time: wait }) : '', st && !left ? 'warn' : ''], [t('bossfight.chance'), any, first ? t('bossfight.first') : t('bossfight.each_roll')]], {
+    a: () => tipCard(key, t('bossfight.key_opens', { hall: name }), (dropper ? tipRow(t('depth.dropped_by'), dropper.name) : '') + tipRow(t('bossfight.key_used'), t('bossfight.key_used_say')) + tipLine(t('bossfight.key_any'))),
+    b: () => tipCard(t('bossfight.loot'), t('bossfight.loot_sub'), seats.filter((s) => s.cs).map((s) => { const x = hallStateOf(s.cs, hall.id); return x ? tipRow(s.name, t(x.taken ? 'bossfight.loot_claimed' : 'bossfight.loot_ready')) : ''; }).join('') + tipLine(t('bossfight.loot_rule'))),
+    c: () => tipCard(t('bossfight.chance'), F.name, tipRow(t('bossfight.each_roll'), any) + (first ? tipRow(t('bossfight.first_win'), t('bossfight.first_win_say')) : '') + tipRow(t('bossfight.xp_gold'), t('bossfight.every_win'))),
   });
   markup(icon, itemIconHtml(ctx.glyphs, hall.key));
   cls(icon, 'is-none', !has);
   const lead = seats.find((s) => s.cs === ctx.character), list = prizesOf(F, first ? { equipment: equipmentOf(ctx.character), level: lead ? lead.level : null } : null);
-  markup(page.querySelector('.bf-drops'), head(w('drops'), w('a_day')) + '<ul class="bf-prizes">' + list.map((d) => prizeHtml(ctx, d)).join('') + '</ul>');
-  tipsOn(det, Object.fromEntries(list.map((d) => ['item-' + d.id, () => itemTip(ctx.character, d.id, tipRow(w('per_roll'), chance(d.p)) + (first ? tipRow(w('first_win'), chance(d.first)) : ''))])));
+  markup(page.querySelector('.bf-drops'), head(t('bossfight.drops'), t('bossfight.a_day')) + '<ul class="bf-prizes">' + list.map((d) => prizeHtml(ctx, d)).join('') + '</ul>');
+  tipsOn(det, Object.fromEntries(list.map((d) => ['item-' + d.id, () => itemTip(ctx.character, d.id, tipRow(t('bossfight.per_roll'), chance(d.p)) + (first ? tipRow(t('bossfight.first_win'), chance(d.first)) : ''))])));
   const a = HALL_ADVICE[hall.id], foods = [...new Set(seats.filter((s) => Number.isInteger(s.level)).map((s) => storeName(hallFood(hall, s.level))))];
-  markup(page.querySelector('.bf-advice'), head(w('strategy')) + (a ? IK.row(w('eat'), w('under_hp', { pct: a.eat })) + IK.row(ABILITIES.circle_of_renewal.n, w('heroes_under', { count: a.circle.heroes, pct: a.circle.under }))
-    + IK.row(ABILITIES.greater_mend.n, w('heroes_under', { count: 1, pct: a.mend })) + (a.party ? IK.row(w('party'), w('party_say')) : '') : '')
-    + (foods.length ? IK.row(w('food'), listWords(foods)) : '') + IK.row(w('limit'), shortTime(BOSS_HALL_RULES.limitMs)));
-  return { cost: [w('for_item', { item: key }), w('win_or_lose')], has, key, name, none: !!st && left === 0 };
+  markup(page.querySelector('.bf-advice'), head(t('bossfight.strategy')) + (a ? IK.row(t('bossfight.eat'), t('bossfight.under_hp', { pct: a.eat })) + IK.row(ABILITIES.circle_of_renewal.n, t('bossfight.heroes_under', { count: a.circle.heroes, pct: a.circle.under }))
+    + IK.row(ABILITIES.greater_mend.n, t('bossfight.heroes_under', { count: 1, pct: a.mend })) + (a.party ? IK.row(t('bossfight.party'), t('bossfight.party_say')) : '') : '')
+    + (foods.length ? IK.row(t('bossfight.food'), listWords(foods)) : '') + IK.row(t('bossfight.limit'), shortTime(BOSS_HALL_RULES.limitMs)));
+  return { cost: [t('bossfight.for_item', { item: key }), t('bossfight.win_or_lose')], has, key, name, none: !!st && left === 0 };
 }
 
 /* ── THE FOOT: the room's own Risk, what Bold costs, and one press ── */
 const riskTip = (det, F, id) => {
-  const r = RISKS[id], hp = (pm) => w('hp', { pct: Math.floor(pm / 10) });
-  return tipCard(stanceName(id), w('risk_' + F.kind), tipLine(w('about_' + id))
+  const r = RISKS[id], hp = (pm) => t('bossfight.hp', { pct: Math.floor(pm / 10) });
+  return tipCard(stanceName(id), t('bossfight.risk_' + F.kind), tipLine(t('bossfight.about_' + id))
     + (kills(id) ? lossRows(det, true) : tipRow(t('depth.retreats_below'), hp(r.fallPm)) + tipRow(t('depth.tank_retreats'), hp(r.fallPm * HOLDER.linePm / 1000)) + tipRow(t('depth.death_risk'), t('depth.risk_none')))
-    + tipLine(w('apart', { boss: F.said })));
+    + tipLine(t('bossfight.apart', { boss: F.said })));
 };
 function askWords(F, side, bold, lost) {
-  if (F.kind === 'call') return bold && lost ? w('ask_lost_bold') : w(bold ? 'ask_bold' : 'ask_lost', { boss: F.said });
-  return [w('ask_hall', { hall: side.name, item: side.key }), side.none ? w('ask_no_loot') : '', bold ? w('ask_dies') : ''].filter(Boolean).join(' ');
+  if (F.kind === 'call') return bold && lost ? t('bossfight.ask_lost_bold') : t(bold ? 'bossfight.ask_bold' : 'bossfight.ask_lost', { boss: F.said });
+  return [t('bossfight.ask_hall', { hall: side.name, item: side.key }), side.none ? t('bossfight.ask_no_loot') : '', bold ? t('bossfight.ask_dies') : ''].filter(Boolean).join(' ');
 }
 function patchFoot(det, ctx, F, read, v, side) {
   const foot = det.querySelector('.bf-foot'), sc = read.sc, bold = kills(v.risk), hall = F.kind === 'hall', r = riskState(ctx, { room: F.room, sc, party: v.party, off: v.pending });
   attr(foot, 'data-kind', F.kind);
-  text(foot.querySelector('.ik-sec'), w('risk_' + F.kind));
-  attr(foot.querySelector('.hf-risks'), 'aria-label', w('risk_' + F.kind));
+  text(foot.querySelector('.ik-sec'), t('bossfight.risk_' + F.kind));
+  attr(foot.querySelector('.hf-risks'), 'aria-label', t('bossfight.risk_' + F.kind));
   for (const b of foot.querySelectorAll('[data-risk]')) { attr(b, 'aria-pressed', String(v.risk === b.getAttribute('data-risk'))); prop(b, 'disabled', r.off); }
   text(foot.querySelector('.hw-stance-note'), r.said);
   patchPenalty(det, foot.querySelector('.hf-pen'), bold);
   tipsOn(det, Object.fromEntries(STANCE_IDS.map((id) => ['risk-' + id, () => riskTip(det, F, id)])));
-  const why = hall ? held(v) || (side.has ? '' : w('need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why, lost = !hall && lostWith(read.q, F.row);
+  const why = hall ? held(v) || (side.has ? '' : t('bossfight.need_item', { item: side.key })) : callWhy(F, read, v, side), asking = !!sc.warned && read.open && !why, lost = !hall && lostWith(read.q, F.row);
   const go = foot.querySelector('.bf-go'), no = foot.querySelector('.bf-no'), cost = foot.querySelector('.bf-cost');
   text(foot.querySelector('.bf-ask'), asking ? askWords(F, side, bold, lost) : '');
   cls(foot, 'is-asking', asking);
@@ -385,13 +384,13 @@ export function patchBossPage(det, ctx, v) {
   for (const b of plates.children) attr(b, 'aria-pressed', String((b.getAttribute('data-side') === 'boss') === on));
   const face = plates.querySelector('img'), src = 'assets/icons-bundle/pixel/heads/' + (F.kind === 'call' ? F.row.of : F.boss) + '.png';
   if (face.getAttribute('src') !== src) face.setAttribute('src', src);
-  text(plates.lastElementChild.lastElementChild, F.kind === 'call' ? w('call') : BOSS_HALL_WORDS.heading);
+  text(plates.lastElementChild.lastElementChild, F.kind === 'call' ? t('bossfight.call') : BOSS_HALL_WORDS.heading);
   /* the server's quote is asked for as Preparation opens, so the boss's page has its numbers when its plate is pressed */
   const read = F.kind === 'call' ? readCall(ctx, { ...v, shown: true }) : readHall(ctx, v, F.row);
   if (!on) return;
   const seats = stripSeats(ctx.character, typeof ctx.peers === 'function' ? ctx.peers() : []).filter((s) => s.name), all = { ...v, seats, risk: riskState(ctx, { room: F.room, sc: read.sc, party: v.party }).risk };
   text(page.querySelector('.bf-name > h4'), F.name);
-  text(page.querySelector('.bf-name > span'), w('level', { level: F.level }));
+  text(page.querySelector('.bf-name > span'), t('bossfight.level', { level: F.level }));
   markup(page.querySelector('.bf-marks'), marksHtml(F));
   tipsOn(det, markTips(F));
   prop(page.querySelector('.bf-key'), 'hidden', F.kind !== 'hall');

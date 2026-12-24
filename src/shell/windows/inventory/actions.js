@@ -375,24 +375,24 @@ function moveCursor(body, st, key) {
 
 function onKey(ctx, body, st, ev, el, repaint) {
   const sc = st.sc;
-  const k = ev.key;
+  const k = ev.key, esc = k === 'Escape';
   if (el.classList.contains('hw-q')) {
-    if (k === 'Escape' && sc.query) { sc.query = ''; el.value = ''; repaint(); return true; }
+    if (esc && sc.query) { sc.query = ''; el.value = ''; repaint(); return true; }
     if (k === 'ArrowDown' || k === 'Enter') { if (!sc.cursor && st.shown.length) sc.cursor = st.shown[0].id; repaint(); focusCursor(body, st, ctx); return true; }
     return false;
   }
-  if (sc.menu && k === 'Escape') { closeMenu(ctx, st); focusCursor(body, st, ctx); return true; }
+  if (sc.menu && esc) { closeMenu(ctx, st); focusCursor(body, st, ctx); return true; }
   const mods = { ctrl: ev.ctrlKey || ev.metaKey, shift: ev.shiftKey };
   /* Ctrl+A anywhere in the window but the search box is the selection's, never the page's text: the browser's own
      select-all is stopped here (visual gate v0.2.123: the item column and the Dispatch lines went blue). */
   if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, orderOf(st)); if (sc.sel.size) sc.piece = null; repaint(); return true; }
   /* A button or a select keeps its own keys (Enter, Space); only Escape is the Inventory's: the confirmation, then the selection. */
   if (!el.classList.contains('hw-pocket') && !el.classList.contains('hw-inv')) {
-    if (sc.confirm && k === 'Escape') { sc.confirm = null; repaint(); return true; }
-    if (k === 'Escape' && selectKey(sc, k, mods, st.shown)) { repaint(); return true; }
+    if (sc.confirm && esc) { sc.confirm = null; repaint(); return true; }
+    if (esc && selectKey(sc, k, mods, st.shown)) { repaint(); return true; }
     return false;
   }
-  if (sc.confirm && k === 'Escape') { sc.confirm = null; repaint(); return true; }
+  if (sc.confirm && esc) { sc.confirm = null; repaint(); return true; }
   if (k === '/' || (mods.ctrl && k.toLowerCase() === 'f')) { body.querySelector('.hw-q').focus(); return true; }
   if (el.getAttribute('data-hs-act') === 'piece-open' && /^(Enter| )$/.test(k)) {
     ev.preventDefault();

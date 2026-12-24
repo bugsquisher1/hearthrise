@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (crossbows fire bolts only, Tyler 2026-12-23; lane/crossbow-bolts): the restock and the mid-hunt swap learn the bolt rule, and every hero who fights with a crossbow gets its bolts. Apply in number order, EDGE-ORDER: before. Apply, wait over 2 minutes (a hunting hero's bolts land 34 to 94 s after), deploy the engine, apply once more. A re-apply refuses once a later file (1980) has changed one of its functions. Undo: re-apply hr_hunt_ammo_use and hr_hunt_restock_items from 1176 and hr_hunt_equip from 1490; the bolts given stay."
+}

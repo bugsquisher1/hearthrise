@@ -10,6 +10,6 @@
     "src/shell/press-ack.js": 1,
     "src/shell/share-card.js": 1,
     "src/shell/widgets/action-bar.js": 1,
-    "src/shell/windows/inventory/actions.js": 8
+    "src/shell/windows/inventory/actions.js": 5
   }
 }

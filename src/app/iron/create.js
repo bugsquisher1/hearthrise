@@ -46,7 +46,7 @@ export function firstAbilities(set) {
   return all.filter((a) => !a.universal).concat(all.filter((a) => a.universal));
 }
 /** What a new hero with `set` wears and holds: item ids. Pure. */
-export const firstGear = (set) => STARTER_SETS[set].concat(set === 'ranger' ? ['bronze_arrows'] : [], START_BODY[set]);
+export const firstGear = (set) => STARTER_SETS[set].concat(set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : [], START_BODY[set]);
 /** Everything the account's first hero is given beside its gear: [item, count], food first. Pure. */
 export const firstSupplies = () => Object.entries(Object.assign({}, HERO_KIT, ACCOUNT_KIT));
 

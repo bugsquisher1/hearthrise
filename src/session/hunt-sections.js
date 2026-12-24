@@ -16,7 +16,8 @@
 // A field this reader does not know is ignored; a field it needs and cannot read makes that ROW null, not the whole section.
 // ════════════════════════════════════════════════════════════════════════
 
-import { roleForWeapon } from '../data/hunt-roles.js';
+import { roleForWeapon, shotArmOf } from '../data/hunt-roles.js';
+import { ITEMS } from '../data/items.js';
 import { VITALS } from '../data/core-model.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 import { HUNT_GROUNDS, groundOfHunt } from '../data/hunt-grounds.js';
@@ -212,9 +213,11 @@ export function huntBagOf(cs) {
     .sort((a, b) => b.qty - a.qty || (a.id < b.id ? -1 : 1));
 }
 
-/** `hunt_settings`: the per-hero options of the active preset, and its bar. */
+/** `hunt_settings`: the per-hero options of the active preset, and its bar. `arm`: the worn weapon's kind (hunt-roles.js shotArmOf), whose own ammo alone it fires. */
 export function settingsOf(cs) {
-  return settingsView(section(cs, 'hunt_settings'));
+  const v = settingsView(section(cs, 'hunt_settings')), eq = section(cs, 'equipment');
+  if (v && isObj(eq)) v.arm = shotArmOf(ITEMS[str(eq.weapon)]);
+  return v;
 }
 
 /** A settings section in the panels' shape, from the raw object the server sent (the envelope's `hunt_settings`, or one saved
@@ -228,6 +231,7 @@ export function settingsView(s) {
        never the role (a sword alone and a club are both Melee, on their own lists). */
     role: str(s.role),
     discipline: str(s.discipline),
+    arm: /** @type {string | null} */ (null),   // the worn weapon's, set by settingsOf: a saved setup's view names none
     presets: list(s.presets, (p) => (isObj(p) && int(p.preset) !== null && str(p.name) ? { preset: p.preset, name: presetName(p.name) } : null), 8),
     targetMode: str(s.target_mode), stance: str(s.stance), distance: int(s.distance),
     chase: typeof s.chase === 'boolean' ? s.chase : null,

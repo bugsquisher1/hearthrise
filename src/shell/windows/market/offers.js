@@ -10,6 +10,7 @@
 // Names are the server's (hr_offer_view). The typed name only asks the server who it is. Every press is off until the server has
 // answered, and a lost answer keeps its key so the next press is the same request (market-gesture.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/market.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';

@@ -28,7 +28,7 @@ export function shotPlan(set, worn, carried, skills) {
   const order = [], locked = [];
   for (const r of attackOrder(rows.concat([DEFAULT_ATTACK_ROW]))) {
     const id = r.slot.action.id === 'loaded' ? worn : r.slot.action.id;
-    if (!id || !shootsItem(set.role, ITEMS[id])) continue;
+    if (!id || !shootsItem(set.role, ITEMS[id], set.arm)) continue;
     const short = shortOf(id, skills, null);
     if (short) { if (!locked.some((l) => l.id === id)) locked.push({ id, text: short.text }); continue; }
     const ruled = (r.slot.conditions || []).length > 0, seen = order.find((o) => o.id === id);
@@ -51,5 +51,5 @@ export function shotPlan(set, worn, carried, skills) {
 export const mainShot = (plan) => (plan.steps.length && !plan.steps[plan.steps.length - 1].ruled ? plan.steps[plan.steps.length - 1] : null);
 
 /** Does the hero's weapon shoot with nothing it can fire (Tyler 2026-12-23: "need a red ! point on the ammo slot")? The engine's own rule, so a
-    whetstone left on after a sword is swapped for a bow is marked and ammo that does fire never is. False until the bag has come. */
+    whetstone left on after a sword is swapped for a bow is marked, arrows left on for a crossbow are, and ammo that does fire never is. False until the bag has come. */
 export const noShot = (set, worn, carried, skills) => !!set && !!carried && shootsItem(set.role, { slot: 'ammo', reqSkill: 'ranged' }) && !mainShot(shotPlan(set, worn, carried, skills));

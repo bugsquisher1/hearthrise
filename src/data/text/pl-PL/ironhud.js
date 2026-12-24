@@ -120,6 +120,8 @@ export const IRONHUD = {
   bleed_does: 'Każdy ładunek zadaje obrażenia fizyczne co sekundę przez {s}.',
   bleed_max: 'Limit ładunków',
   fits_ammo: 'Łuk lub kusza',
+  fits_bow: 'Łuk',
+  fits_crossbow: 'Kusza',
   fits_whetstone: 'Broń do walki wręcz',
   no_ammo: 'W torbie nie ma innej amunicji.',
   no_whetstone: 'W torbie nie ma innych osełek.',

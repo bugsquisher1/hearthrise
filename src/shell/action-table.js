@@ -134,8 +134,8 @@ export function tableOf(tab, ctx) {
     .map((id) => {
       /* under its skill it is locked too, and keeps its place on a bar for the level (abilities.js shotLine); `skills` is the server's */
       const short = shortOf(id, c.skills, null);
-      return Object.assign(ammoRow(id, c.store, c.bag, c.worn), { locked: !own(ATTACK_KINDS, id) && (!shootsItem(c.role, ITEMS[id]) || !!short), lockWhy: short ? short.text : null,
-        need: rowNeed({ type: 'attack_with_item', id }, { role: c.role, skills: c.skills }) });
+      return Object.assign(ammoRow(id, c.store, c.bag, c.worn), { locked: !own(ATTACK_KINDS, id) && (!shootsItem(c.role, ITEMS[id], c.set && c.set.arm) || !!short), lockWhy: short ? short.text : null,
+        need: rowNeed({ type: 'attack_with_item', id }, { role: c.role, skills: c.skills, arm: c.set && c.set.arm }) });
     });
   const loaded = ammo.filter((r) => own(ATTACK_KINDS, r.action.id));
   runs.push({ kind: 'ammo', label: RUN_LABEL.ammo, head: RUN_LABEL.ammo, cols: RUN_COLUMNS.ammo, rows: loaded.concat(ammo.filter((r) => !own(ATTACK_KINDS, r.action.id)).sort(byTier)) });

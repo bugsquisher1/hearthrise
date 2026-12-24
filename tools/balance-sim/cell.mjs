@@ -140,7 +140,7 @@ export async function loadCellRunner(root) {
      free Bronze Arrow carries one (ammoPerShot 0: it never runs out). */
   const bagFor = (huntId, supply, kit, also) => {
     const bag = {};
-    if (kit.ammo === 'bronze_arrows') bag.bronze_arrows = { loaded: 1 };
+    if (/^bronze_(arrows|bolts)$/.test(kit.ammo)) bag[kit.ammo] = { loaded: 1 };
     /* cell.bagByRole { role: { item: n } }: carried stock beside the supply policy (a self-bound caster's own runes) */
     for (const [id, n] of Object.entries(also || {})) bag[id] = { loaded: n };
     if (supply === 'own') {

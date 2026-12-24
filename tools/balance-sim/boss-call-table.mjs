@@ -234,7 +234,7 @@ function tryOnce(call, c, seed) {
     ground, spanMs: (call.hall ? BOSS_HALL_RULES : BOSS_CALL_RULES).limitMs + 30000, windowMs: TRACE ? 10000 : 30000, secret: secretOf(seed), equipment: (role, i) => kits[i],
     bar, leaveTogether: true, ...(RISK ? { plan: { risk: RISK, danger: 0 } } : {}), ...(c.temperSteps ? { temperSteps: c.temperSteps } : {}),
     ...(named ? { options: (role) => (role === 'tank' || role === 'healer' || !named.tmode ? {} : { target_mode: named.tmode }) } : {}),
-    bag: (role, i) => (kits[i].ammo === 'bronze_arrows' ? { bronze_arrows: { loaded: 1 } } : {}),
+    bag: (role, i) => (/^bronze_(arrows|bolts)$/.test(kits[i].ammo) ? { [kits[i].ammo]: { loaded: 1 } } : {}),
     onWindow: (o) => {
       if (TRACE) traceWindow(o, roles);
       for (const [id, r] of Object.entries(o.units || {})) units[id] = r;

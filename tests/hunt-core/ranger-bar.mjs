@@ -279,7 +279,7 @@ const SHOT_MUTANTS = [
   { name: 'the bar reads a shot spell with no shot as ready (Andy #62)', edits: [['src/shell/action-facts.js', '    if (r.ammo > 0 && set && !hasShot(set, bag, worn, skills)) {', '    if (false) {']] },
   { name: 'the bar counts the store behind an arrow while the store is off', edits: [['src/shell/action-facts.js', '    if (storeOn && storeOf({ type: \'attack_with_item\', id }, set.store)) return true;', '    if (storeOf({ type: \'attack_with_item\', id }, set.store)) return true;']] },
   { name: 'the bar forgets the worn ammo', edits: [['src/shell/action-facts.js', '  const ids = new Set([worn]);', '  const ids = new Set();']] },
-  { name: 'the bar counts a shot under its skill for a shot spell', edits: [['src/shell/action-facts.js', 'if (!id || !shootsItem(set.role, ITEMS[id]) || shortOf(id, skills, null)) continue;', 'if (!id || !shootsItem(set.role, ITEMS[id])) continue;']] },
+  { name: 'the bar counts a shot under its skill for a shot spell', edits: [['src/shell/action-facts.js', 'if (!id || !shootsItem(set.role, ITEMS[id], set.arm) || shortOf(id, skills, null)) continue;', 'if (!id || !shootsItem(set.role, ITEMS[id], set.arm)) continue;']] },
 ];
 for (const mu of SHOT_MUTANTS) {
   const p = plant(mu.edits, ['src', ...PLAY_TREES]);
@@ -291,13 +291,13 @@ for (const mu of SHOT_MUTANTS) {
 }
 const CLIENT_MUTANTS = [
   { name: 'the bar shows a bow\'s whetstone slot as ready',
-    edits: [['src/shell/action-facts.js', "  if (shot) return { code: shootsItem(set && set.role, ITEMS[a.id]) ? 'skill' : 'weapon', text: shot, glyph: 'uiLock', strike: true };\n", '']] },
+    edits: [['src/shell/action-facts.js', "  if (shot) return { code: shootsItem(set && set.role, ITEMS[a.id], set && set.arm) ? 'skill' : 'weapon', text: shot, glyph: 'uiLock', strike: true };\n", '']] },
   { name: 'the bag puts a whetstone on the bar (Andy a41)',
     edits: [['src/shell/bar-assign.js', "  if (k === 'ammo' && !attackItem(id)) return null;", "  if (k === 'ammo' && /_rune$/.test(id)) return null;"]] },
   { name: 'the bar shows a shot under its skill as ready',
-    edits: [['src/shell/action-facts.js', "if (shootsItem(role, it)) { const need = shortOf(a.id, skills, null); return need ? t('bar.shot_waits', { need: need.text }) : ''; }", "if (shootsItem(role, it)) return '';"]] },
+    edits: [['src/shell/action-facts.js', "if (shootsItem(role, it, arm)) { const need = shortOf(a.id, skills, null); return need ? t('bar.shot_waits', { need: need.text }) : ''; }", "if (shootsItem(role, it, arm)) return '';"]] },
   { name: 'the Ammo run does not lock a shot under its skill',
-    edits: [['src/shell/action-table.js', '(!shootsItem(c.role, ITEMS[id]) || !!short)', '!shootsItem(c.role, ITEMS[id])']] },
+    edits: [['src/shell/action-table.js', '(!shootsItem(c.role, ITEMS[id], c.set && c.set.arm) || !!short)', '!shootsItem(c.role, ITEMS[id], c.set && c.set.arm)']] },
   { name: 'Configure action offers whetstones as shots',
     edits: [['src/shell/action-table.js', "r.kind === 'ammo' && roles.some((k) => shootsItem(k, ITEMS[r.id]))", "r.kind === 'ammo'"]] },
 ];
@@ -313,7 +313,7 @@ for (const mu of CLIENT_MUTANTS) {
 /* The rule's own proof: each half of the live bug, planted back, turns it red (live v0.2.35 is both at once). */
 const MUTANTS = [
   { name: 'a bow shoots the whetstone an attack slot names (1,012 spent live)',
-    edits: [['src/core/hunt/damage.js', '    if (!shootsItem(u.role, itemRow(h, id))) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
+    edits: [['src/core/hunt/damage.js', '    if (!shootsItem(u.role, itemRow(h, id), h.arm)) return null;\n', ''], ['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]] },
   { name: 'a shot ability reads only the worn ammo (Precision Shot never cast live)',
     edits: [['src/core/hunt/abilities.js', "    const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;", '    const id = h.ammo;']] },
 ];

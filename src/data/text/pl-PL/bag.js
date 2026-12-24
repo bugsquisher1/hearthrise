@@ -128,6 +128,8 @@ export const BAG = {
   hunt_weapon_town: 'Nieuzbrojony bohater może założyć broń tylko w mieście.',
   hunt_type_axe: 'para toporków',
   hunt_type_hammer: 'maczuga lub młot',
+  hunt_type_bow: 'łuk',
+  hunt_type_crossbow: 'kusza',
   hunt_role: 'To zmieniłoby twoją rolę. Załóż to w mieście.',
   hunt_vitals_health: 'To obniżyłoby twoje maks. zdrowie. Załóż to w mieście.',
   hunt_vitals_mana: 'To obniżyłoby twoją maks. manę. Załóż to w mieście.',

@@ -120,7 +120,7 @@ async function checks(overrides, shots, opts) {
           const before = await page.evaluate(shown), asks = s.calls.length;
           await row(2).click({ position: { x: 160, y: 20 } });
           await page.waitForTimeout(250);
-          const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
+          const r = await page.evaluate(LOOK, W), now = await page.evaluate(shown), moved = s.calls.slice(asks).filter((c) => !/^hr_(load|boot|account|put_client|town_here|chat_recent$)|_(poll|view|quotes?)$|^hr-accrue$/.test(c.name)).map((c) => c.name);
           if (!r) { fails.push('HI-2 a press on a row closed the window'); await ctx.close(); return; }
           if (r.rows.map((x) => +x.on).join('') !== '0010' || r.tab !== 'hero' || r.panes !== 'hero') fails.push('HI-2 a press on the third row opened ' + JSON.stringify([r.rows.map((x) => x.on), r.tab, r.panes]));
           if (r.rows.some((x) => x.view !== 'View Hero') || r.rows.map((x) => +x.lit).join('') !== '1000') fails.push('HI-2 View Hero is not one button, lit for the hero on screen: ' + JSON.stringify(r.rows.map((x) => [x.view, x.lit])));

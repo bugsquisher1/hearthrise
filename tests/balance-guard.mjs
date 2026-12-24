@@ -6,7 +6,7 @@
 //                                                line in `red` mode is out of band (today G14, and G6 since L05)
 //   node tests/balance-guard.mjs --strict        every line judged as if `red` (exit 1 on any line outside its red band): the waves' check
 //   node tests/balance-guard.mjs --nightly       + the nightly twin: the death cells at 4 seeds x 8 h, judging D1 and D2
-//                                                (also chosen when GITHUB_EVENT_NAME=schedule)
+//                                                (also chosen on any full sweep: fullSweep())
 //   node tests/balance-guard.mjs --selftest      measures once, then plants out-of-band data line by line (and one dial on the real
 //                                                engine) and proves each turns its OWN line red and no other
 //   node tests/balance-guard.mjs --write --why "<what moved and why>"   re-writes tests/balance-guard.baseline.json
@@ -44,7 +44,7 @@
 // from other lanes (146 s for 114 cells at 100%), --selftest about the plain run + 20 s, --nightly + about 4 min (the six twin cells are
 // 128 hero-hours each, about 150 s apiece; G21's climbs ride with them). A cell read only for sums settles in 60 s windows
 // (guard-cells.mjs SUMS_WINDOW_MS: the same swings, about a fifth faster).
-// THE NIGHTLY PATH. The registered plain step IS the twin on smoke.yml's schedule (GITHUB_EVENT_NAME=schedule, as settle-properties
+// THE NIGHTLY PATH. The registered plain step IS the twin on every full sweep (mutant-gate.mjs fullSweep, as settle-properties
 // does), so a red twin is a red nightly and blocks the next release (CLAUDE.md §3.6); a push runs the plain size.
 //
 // Exit: 0 clean (or report-only lines out of band) · 1 a red line out of band (any line with --strict; a selftest plant not caught) ·
@@ -56,6 +56,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { fullSweep } from '../tools/mutant-gate.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE = join(ROOT, 'tests', 'balance-guard.baseline.json');
@@ -645,7 +646,7 @@ async function main() {
   const workers = Number(arg('workers', Math.min(4, availableParallelism())));
   if (!(workers >= 1)) { console.error('balance-guard: --workers wants a number'); return 2; }
   if (has('selftest')) return selftest(workers);
-  const strict = has('strict'), nightly = has('nightly') || process.env.GITHUB_EVENT_NAME === 'schedule';
+  const strict = has('strict'), nightly = has('nightly') || fullSweep();
   if (has('write') && !arg('why')) { console.error('balance-guard: --write wants --why "<what moved and why>"'); return 2; }
   /* --write --cost: G16's pin alone, from the data and tests/per-player-cost.baseline.json. No fight is measured, every other pin stands. */
   if (has('write') && has('cost')) {

@@ -33,6 +33,8 @@
 //         Sell names them before it sends anything, then sells each at the server's price, and a refusal half way says what was sold and keeps the rest picked
 //   IY-12 a small fire moves at its own pace, not the screen's: left alone, in town and in a hunt, the page restyles itself at most PACE.most times a second (it was 60
 //         and over), and the medallion's hearth still turns through its pictures; what ends by itself, and a quick smooth motion, keep every frame (iron-embers.js)
+//   IY-13 in Supplies and Ammo a rule's picture, name and effect are one press that lights up whole and opens Configure Action on that item (only the name was,
+//         and the picture did nothing: owner 2026-12-24); the arrows, the percent, the count, Automation and × keep their own ground
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
 // ci-run: node tests/iron-steady.mjs
@@ -570,6 +572,40 @@ async function checks(overrides, shots, opts) {
       if (seen < 10) fails.push('IY-12 in ' + where + ' the hearth shows ' + seen + ' of its twelve pictures in two seconds');
       await o.ctx.close();
     }
+    if (runs('IY-13')) for (const [kind, item] of [['food', 'cooked_trout'], ['ammo', 'iron_arrows']]) {
+      const { ctx, page, errors, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => {
+        below(e);
+        if (kind !== 'ammo') return;
+        e.hunt_settings.role = 'ranger';
+        e.inventory = Object.assign({}, e.inventory, { iron_arrows: 50 });
+        e.hunt_settings.slots[e.hunt_settings.slots.findIndex((sl) => sl && sl.action && sl.action.type === 'ability')] = { action: { type: 'attack_with_item', id: item }, conditions: [], join: 'and', enabled: true };
+      } }), at = ' (' + kind + ')', ROW = '.hi-supwin.is-open .hi-rule[data-rule][data-kind="' + kind + '"] ';
+      if (up) await go(page, '.hi-sup[data-kind="' + kind + '"]');
+      /* what a press on the middle of each part of the row lands on, and how the press looks */
+      const see = () => page.evaluate((q) => {
+        const row = document.querySelector(q.trim()); if (!row) return null;
+        const lands = (sel) => { const e = row.querySelector(sel); if (!e) return 'none'; const b = e.getBoundingClientRect(), h = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), p = h && h.closest('button'); return p ? p.getAttribute('data-x') : 'row'; };
+        const css = getComputedStyle(row.querySelector('.hi-r-edit'));
+        return { edit: ['.hi-r-ico', '.hi-r-name', '.hi-r-name > b', '.hi-gives', '.hi-gives > small'].map(lands).join(), own: ['.hi-r-up', '.hi-r-down', '.hi-r-less', '.hi-when > b', '.hi-r-more', '.hi-stock', '.hi-r-toggle', '.hi-r-remove'].map(lands).join(),
+          back: css.backgroundColor, name: getComputedStyle(row.querySelector('.hi-r-edit b')).color, hand: css.cursor };
+      }, ROW);
+      const a = up && await see();
+      if (!a) fails.push('IY-13 CONTROL: no rule in the window' + at);
+      else {
+        if (a.edit !== 'edit,edit,edit,edit,edit') fails.push('IY-13 the picture, the name and the effect lead to ' + a.edit + at);
+        const own = kind === 'food' ? 'up,down,less,row,more,row,toggle,remove' : 'up,down,none,none,none,row,toggle,remove';
+        if (a.own !== own) fails.push('IY-13 the row\'s other parts lead to ' + a.own + ', want ' + own + at);
+        await page.hover(ROW + '.hi-r-ico'); await page.waitForTimeout(500);
+        const b = await see();
+        if (b.back === a.back || b.name === a.name || b.hand !== 'pointer') fails.push('IY-13 the pointer on the picture lights nothing: ' + JSON.stringify([a, b]) + at);
+        await shot(page, 'steady-rule-lit-' + kind);
+        await go(page, ROW + '.hi-r-ico');
+        if (!(await wait(page, (id) => { const on = document.querySelector('[data-hs-win="configure-action"] .cfa-list .is-on'); return !!on && on.getAttribute('data-id') === id; }, item, 6000))) fails.push('IY-13 a press on the picture did not open Configure Action on ' + item + at);
+        await shot(page, 'steady-rule-pressed-' + kind);
+      }
+      if (errors.length) fails.push('IY-13 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('IY-8')) for (const id of ['chat', 'character']) {   // Chat in town; a window in a hunt (in town it has the bar's place)
       const { ctx, page, up } = await open({ viewport: VIEW, before: iron, shippedFonts: true, mutateEnv: (e) => { if (id === 'chat') town(e); below(e); } });
       const see = () => page.evaluate((other) => {
@@ -652,6 +688,8 @@ const MUTANTS = [
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
   ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],
+  ['IY-13 the picture is no part of the press', 'src/shell/widgets/iron-supplies.js', `press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span><span`, `'<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span>' + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span`],
+  ['IY-13 nothing lights up under the pointer', 'src/styles/iron-hud.css', '.hi-supwin ol:not(.is-eq) > .hi-rule > .hi-r-edit:is(:hover, :focus-visible) { background: var(--k-rule-dark); }', '.hi-supwin ol:not(.is-eq) > .hi-rule > .hi-r-edit:focus-visible { background: var(--k-rule-dark); }'],
   ['IY-9 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],
 ];
 

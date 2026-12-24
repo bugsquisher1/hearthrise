@@ -101,7 +101,9 @@ const MUTANTS = [
     { from: (life) => { const e = slowStep(life, 8, 1.5), m = Math.min(e, real(10) - real(9) - 1); return (L) => real(L) + (L === 9 ? e : L > 9 ? e - m : 0); } }],
   ['SK-2', 'Level 12 -> 13 at 1.5x its band\'s cap at the shipped pace (a 4.5-hour Level where 10-15 take XP back)',
     { from: (life) => { const e = slowStep(life, 12, 1.5); return (L) => real(L) + (L > 12 ? e : 0); } }],
-  ['SK-3', 'a wall at Level 15 (its step ten times dearer: the life never reaches 16)', { xpFor: (L) => real(L) + (L > 15 ? 9 * (real(16) - real(15)) : 0) }],
+  /* sized at the shipped pace too: at v0.3.44's pace a step ten times dearer was climbed inside the budget (run 51590994229) */
+  ['SK-3', 'a wall at Level 15 (its step longer than every hour the bounds allow: the life never reaches 16)',
+    { from: (life) => { const e = slowStep(life, 15, 1.5 * budgetOf(NP) / capOf(15)); return (L) => real(L) + (L > 15 ? e : 0); } }],
 ];
 
 function table(lives, np = NP) {

@@ -144,7 +144,7 @@ const SHARE = /^(?:\{\w*pct\}%?|\d[\d.,]*%) \p{L}/iu;
 /* the end of a whole sentence */
 const ENDS = /[.!?:…]['"”)]?$/;
 /* a word only a clause has: who it speaks to, what joins it, or its verb */
-const CLAUSE_WORD = Object.freeze({ en: any(['you', 'your', 'it', 'they', 'them', 'that', 'which', 'when', 'while', 'is', 'are', 'was', 'were', 'lands?', '(?<!Max(?:imum)? )hits?(?! taken)', 'costs?', 'deals?', 'heals?', 'gives?', 'adds?', 'takes?', 'comes?', 'goes?', 'keeps?', 'absorbs?', 'misse?s?']),
+const CLAUSE_WORD = Object.freeze({ en: any(['you', 'your', 'it', 'they', 'them', 'that', 'which', 'when', 'while', 'is', 'are', 'was', 'were', 'lands?', '(?<!Max(?:imum)? )hits?(?! taken)', '(?<!mana )costs?', 'deals?', 'heals?', 'gives?', 'adds?', 'takes?', 'comes?', 'goes?', 'keeps?', 'absorbs?', 'misse?s?']),
   'pt-BR': any(['você', 'seu', 'sua', 'seus', 'suas', 'que', 'quando', 'enquanto', 'é', 'são', 'acertam?', 'custam?', 'causam?', 'dão', 'dá']),
   'pl-PL': any(['twój', 'twoja', 'twoje', 'twoich', 'twojego', 'twojej', 'twoim', 'ciebie', 'że', 'któr\\p{L}+', 'gdy', 'jest', 'są', 'działa(?:ją)?', 'trafia(?:ją)?', 'kosztuj[eą]', 'zadaj[eą]', 'zostaje', 'wraca']) });
 

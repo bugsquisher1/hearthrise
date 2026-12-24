@@ -259,8 +259,9 @@ async function sellGoldOut(boot) {
     const ex = H.makeExec(db);
     const commit = (p) => M.HS.commitHuntSettle(ex, { ...p.commit, project: null });
     let seen = null;
-    /* the pinned dice give one window that ends gold_out on a claim: 16 gold with wheat (14, 15, 17 run out before the wheat drops) */
-    for (const start of [14, 15, 16, 17, 20, 24, 30, 40, 60]) {
+    /* the pinned dice must give one window that ends gold_out on a claim. Which purse does moves with every change to the fights, so each
+       whole purse up to 60 is tried, 16 (v0.3.43's) first */
+    for (const start of [16, ...Array.from({ length: 58 }, (_, i) => i + 3)]) {
       seen = await H.inTx(db, async () => {
         await db.query('insert into public.hr_flame_fuel (item_id, band) values ($1, 70) on conflict (item_id) do nothing', [SALE_ITEM]);
         await db.query('update public.hr_hunt_vendor_value set unit = $2 where item_id = $1', [SALE_ITEM, SALE_BID]);

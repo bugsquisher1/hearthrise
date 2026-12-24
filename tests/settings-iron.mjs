@@ -29,7 +29,7 @@
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
-// ci-step: in-page-71 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
+// ci-step: in-page-77 | Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
 // ci-run: node tests/settings-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
 // mutant-anchors: src/app/site-notice.js src/data/settings-iron.js src/hunt-view/scene-read.js src/shell/play-prefs.js src/shell/settings-model.js src/shell/windows/settings-iron.js src/shell/windows/settings-iron/account.js src/shell/windows/settings-iron/combat.js src/shell/windows/settings-iron/control.js src/shell/windows/settings-iron/desk.js src/shell/windows/settings-iron/find.js src/shell/windows/settings-iron/guide.js src/shell/windows/settings-iron/keys.js src/shell/windows/settings-iron/plan.js src/shell/windows/settings-iron/preview.js src/shell/windows/settings-iron/privacy.js src/shell/windows/settings-iron/restore.js src/shell/windows/settings.js src/styles/iron-settings.css

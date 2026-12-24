@@ -49,6 +49,25 @@ insert into public.hr_keep_going_ends (reason, follows) values
   ('rule', false),
   ('party_member_left', true)
 on conflict (reason) do update set follows = excluded.follows;
+-- WHOLE-LIST GUARD: hr_keep_going_ends, hr_road_grounds
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_keep_going_ends', 'hr_road_grounds']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_keep_going_ends where reason <> all (array['outgrown', 'heals_out', 'ammo_out', 'runes_out', 'bag_full', 'rule', 'party_member_left']::text[]);
 insert into public.hr_keep_going_rule (id, min_hunt_ms, tie_pm, move_on_pm, next_band_pm, near_level_s) values
   (true, 600000, 50, 1100, 750, 600)
@@ -102,3 +121,23 @@ begin
     end loop;
   end loop;
 end $$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

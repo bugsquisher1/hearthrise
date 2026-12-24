@@ -764,6 +764,25 @@ begin
   end loop;
 end $$;
 
+-- WHOLE-LIST GUARD: hr_hunt_supplies, hr_hunt_basic_supplies, hr_hunt_action_ids, hr_hunt_cover_items, hr_hunt_lanes, hr_hunt_set_options, hr_hunt_kill_bounds, hr_hunt_target_modes, hr_hunt_abilities, hr_hunt_ground_spawns, hr_hunt_grounds, hr_hunt_roster, hr_hunt_weapons, hr_hunt_weapon_roles, hr_hunt_shields, hr_hunt_roles, hr_hunt_world_shape, hr_premium_login_reward, hr_hunt_travel, hr_hunt_limits, hr_hunt_end_reasons, hr_hunt_resumable_kinds, hr_hunt_vendor_value, hr_boss_calls, hr_training_grounds, hr_training_rules, hr_training_gear, hr_boss_halls
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_hunt_supplies', 'hr_hunt_basic_supplies', 'hr_hunt_action_ids', 'hr_hunt_cover_items', 'hr_hunt_lanes', 'hr_hunt_set_options', 'hr_hunt_kill_bounds', 'hr_hunt_target_modes', 'hr_hunt_abilities', 'hr_hunt_ground_spawns', 'hr_hunt_grounds', 'hr_hunt_roster', 'hr_hunt_weapons', 'hr_hunt_weapon_roles', 'hr_hunt_shields', 'hr_hunt_roles', 'hr_hunt_world_shape', 'hr_premium_login_reward', 'hr_hunt_travel', 'hr_hunt_limits', 'hr_hunt_end_reasons', 'hr_hunt_resumable_kinds', 'hr_hunt_vendor_value', 'hr_boss_calls', 'hr_training_grounds', 'hr_training_rules', 'hr_training_gear', 'hr_boss_halls']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_hunt_supplies;
 insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type) values
   ('bear_steak', 'heal', true, 210, null),
@@ -6320,3 +6339,23 @@ begin
   if exists (select 1 from pg_policies where schemaname = 'public' and tablename in ('hr_hunt_supplies', 'hr_hunt_travel', 'hr_hunt_limits', 'hr_hunt_end_reasons', 'hr_hunt_vendor_value', 'hr_hunt_target_modes', 'hr_hunt_resumable_kinds', 'hr_hunt_basic_supplies', 'hr_hunt_cover_items', 'hr_hunt_lanes', 'hr_hunt_set_options', 'hr_hunt_kill_bounds', 'hr_hunt_abilities', 'hr_hunt_grounds', 'hr_hunt_ground_spawns', 'hr_hunt_world_shape', 'hr_premium_login_reward', 'hr_hunt_roster', 'hr_hunt_weapons', 'hr_hunt_weapon_roles', 'hr_hunt_roles', 'hr_hunt_shields', 'hr_boss_calls', 'hr_training_rules', 'hr_training_grounds', 'hr_boss_halls', 'hr_training_gear')) then
     raise exception 'a policy exists on the hunt-session catalogue'; end if;
 end $$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

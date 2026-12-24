@@ -188,6 +188,25 @@ begin
     update public.piece_depth_move set moved_at = now() where id;
   end if;
 end $moved$;
+-- WHOLE-LIST GUARD: hr_piece_rules, hr_piece_fixed, hr_piece_traits, hr_piece_bases, hr_piece_depths, hr_piece_grounds, hr_piece_signatures
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_piece_rules', 'hr_piece_fixed', 'hr_piece_traits', 'hr_piece_bases', 'hr_piece_depths', 'hr_piece_grounds', 'hr_piece_signatures']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
   (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'bottom_of_the_quiver+going_under', 'bottom_of_the_quiver+watering_round', 'candle_stub+short_drop', 'crag_shelter+slag_skin', 'cut_down+last_muster', 'damped_down+long_draw', 'dunns_warning+last_muster', 'evergreen+last_muster', 'fresh_ash+liquor_soak', 'hard_frost+smoke_sight', 'high_and_dry+short_drop', 'last_muster+quench', 'liquor_soak+packed_ice', 'liquor_soak+throw_line', 'long_burn+scorched_grip', 'pyre_tender+short_drop', 'scorched_grip+slaked_lime', 'smoke_sight+stair_bearer']::text[], 20, 32);
@@ -895,3 +914,23 @@ begin
   end loop;
   raise notice 'gen-trait-pieces: % Traits, % ground(s), % bases, the twins pinned at % points; all green', 110, 22, 581, 518;
 end $mig$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

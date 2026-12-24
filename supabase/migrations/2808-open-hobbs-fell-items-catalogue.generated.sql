@@ -804,6 +804,25 @@ end $$;
 -- ── Replace the contents. Wholesale, so a DELETED item really disappears —
 --    an upsert-only generator leaves ghosts behind, and a ghost item id is a
 --    hole in exactly the allowlist this table exists to be.
+-- WHOLE-LIST GUARD: hr_item_slots, hr_items, hr_equip_slots, hr_skills, hr_crops, hr_activities, hr_start_skill_xp, hr_start_inventory, hr_start_equipment, hr_runes, hr_feast_foods, hr_item_cuts
+-- (tools/lib/whole-list.mjs). The keys these lists hold now; the end of the file refuses if one is gone and not named as cut.
+create temp table if not exists whole_list_was (list text not null, cols text not null, k text not null);
+do $wl$
+declare
+  v_t text; v_c text;
+begin
+  if exists (select 1 from pg_temp.whole_list_was) then raise exception 'whole list: this session still holds the keys of another file'; end if;
+  foreach v_t in array array['hr_item_slots', 'hr_items', 'hr_equip_slots', 'hr_skills', 'hr_crops', 'hr_activities', 'hr_start_skill_xp', 'hr_start_inventory', 'hr_start_equipment', 'hr_runes', 'hr_feast_foods', 'hr_item_cuts']::text[] loop
+    if to_regclass('public.' || v_t) is null then continue; end if;
+    select string_agg(format('%I::text', a.attname), ', ' order by k.ord) into v_c
+      from pg_index i cross join lateral unnest(i.indkey::int2[]) with ordinality k(attnum, ord)
+      join pg_attribute a on a.attrelid = i.indrelid and a.attnum = k.attnum
+     where i.indrelid = to_regclass('public.' || v_t) and i.indisprimary;
+    if v_c is null then raise exception 'whole list: public.% has no primary key, so its rows cannot be told apart', v_t; end if;
+    execute format('insert into pg_temp.whole_list_was select %L, %L, concat_ws(''/'', %s) from public.%I', v_t, v_c, v_c, v_t);
+  end loop;
+end $wl$;
+
 delete from public.hr_item_slots;
 delete from public.hr_items;
 delete from public.hr_equip_slots;
@@ -5109,3 +5128,23 @@ begin
     raise exception 'wither probe LEAKED a probe row'; end if;
   raise notice 'wither probe: tomato regrows 4 times, then withers and clears the plot';
 end $$;
+
+-- WHOLE-LIST GUARD, the end: every key the lists held is still there, or named here as cut.
+do $wl$
+declare
+  r record; v_gone text[]; v_bad text := '';
+begin
+  for r in select distinct list, cols from pg_temp.whole_list_was order by list loop
+    execute format('select array_agg(w.k order by w.k) from pg_temp.whole_list_was w where w.list = %L
+        and not exists (select 1 from public.%I t where concat_ws(''/'', %s) = w.k)
+        and (w.list, w.k) not in (%s)', r.list, r.list, r.cols, $cuts$select null::text, null::text where false$cuts$) into v_gone;
+    if v_gone is not null then
+      v_bad := v_bad || format(' %s: %s row(s) (%s)', r.list, cardinality(v_gone), array_to_string(v_gone[1:8], ', '));
+    end if;
+  end loop;
+  if v_bad <> '' then
+    raise exception 'whole list: this file would erase rows it does not know.%', v_bad
+      using hint = 'Another branch added them. Merge it and write the list again, or name a key you cut in the sidecar (tools/lib/whole-list.mjs).';
+  end if;
+end $wl$;
+drop table pg_temp.whole_list_was;

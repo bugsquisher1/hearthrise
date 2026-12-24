@@ -24,7 +24,7 @@ import { bagOf, bankOf, shopOf, rulesOf as bagRulesOf, nameOf, presetsOf, goldOf
 import { refusalText } from '../../intent-words.js';
 import { marketList } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
-import { feeOf, netEachOf, netLotOf, evenAskOf, sellRowWords, goldWords, priceSample, ageWords } from '../../market-model.js';
+import { feeOf, netEachOf, netLotOf, evenListAsk, shopMatch, sellRowWords, goldWords, priceSample, ageWords } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { notListableWords, keptWords, keptWhy } from '../../market-words.js';
 import { viewOf, setView, readItem, readNamed, rereadAll, holdGesture, dropGesture } from './state.js';
@@ -170,7 +170,7 @@ function patchSheet(pane, v, have, source) {
     : locked ? t('market.item_locked')
     : !qty ? t('market.set_a_quantity') : qty > have.qty ? t('market.max', { n: whole(have.qty) })
     : !ask ? t('market.set_a_price')
-    : s && s.floor !== null && ask < s.floor ? t('market.minimum_price_each', { floor: whole(s.floor), whole: rules ? t('market.ask_to_match_the_shop', { rules: whole(evenAskOf(rules, s.floor)) }) : '' })
+    : s && s.floor !== null && ask < s.floor ? t('market.minimum_price_each', { floor: whole(s.floor), whole: rules ? t('market.ask_to_match_the_shop', { rules: whole(evenListAsk(rules, qty, s.floor)) }) : '' })
     : s && s.ceiling !== null && ask > s.ceiling ? t('market.maximum_price_each', { ceiling: whole(s.ceiling) })
     : '';
   const purse = goldOf(cs);
@@ -181,7 +181,8 @@ function patchSheet(pane, v, have, source) {
     ? t('market.listing_fee_kept_if_unsold_cut_per', { fee: goldWords(fee), cutBp: rules.cutBp / 100, rules: payWords(rules, qty, ask), ttlH: Math.round(rules.ttlH / 24) })
     : '');
   /* A sale that pays less than the shop would is the seller's call, and the sheet says so (a 1-gold ask nets 0 after the cut). */
-  const under = rules && ask && bid !== null && netEachOf(rules, ask) < bid ? t('market.below_shop_price_ask_to_match', { rules: whole(evenAskOf(rules, bid)) }) : '';
+  const match = rules && qty && ask && bid !== null ? shopMatch(rules, qty, ask, bid, bids) : null;
+  const under = match !== null ? t('market.below_shop_price_ask_to_match', { rules: whole(match) }) : '';
   text(foot.querySelector('.hw-mk-warn'), [under, setupNaming(cs, id)].filter(Boolean).join(' '));
   /* a press whose answer was lost was judged by the server on what stood then: it goes again as it was, whatever the bag and purse hold now (iron-sell.js, the same) */
   const stops = g ? '' : why || shortFee;

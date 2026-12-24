@@ -22,7 +22,6 @@ import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { refusalText } from '../../intent-words.js';
 import { pieceTitle } from '../../market-news.js';
 import { goldWords, feeOf } from '../../market-model.js';
-import { uiIron } from '../../../render/ui-skin.js';
 import { pieceLines, pieceSheet, pieceChips, lowestOther } from '../../market-pieces.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { showTip, hideTip } from '../item-tip.js';
@@ -198,7 +197,7 @@ export function actSellPieces(o, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (action === 'mp-chip') {
     const p = freePiecesOf(cs).find((x) => x.id === f.piece) || null;
-    const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null, uiIron(ctx.doc)).find((x) => x.chip === el.getAttribute('data-chip'));
+    const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null).find((x) => x.chip === el.getAttribute('data-chip'));
     if (c) { f.pask = String(c.ask); repaint(); }
     return true;
   }

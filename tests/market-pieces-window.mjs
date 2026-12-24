@@ -34,6 +34,7 @@
 //   MPW-BLANK   a quantity cleared on Sell or in an offer is no quantity: the press is off and says nothing of the whole stack; picked again, the stack is full
 //   MPW-RETRY   a listing the server made whose answer was lost: with the stack, or the Rare, gone and the purse short of a second fee, Try Again is
 //               still there and sends the same listing with the same key
+//   MPW-MATCH   the price Sell names to match the Shop pays the Shop's price once the cut and the listing fee are off, and is not warned about
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { pageRun, plain, mutate, shardPlan, wait, openWin, sent, pushEnvelope } from './_alpha-windows.mjs';
@@ -170,7 +171,7 @@ async function checks(overrides, shots, opts) {
       }
       await S.ctx.close();
     }
-    if (runs('MPW-BLANK')) {
+    if (runs('MPW-BLANK', 'MPW-MATCH')) {
       const S = await open({ mutateEnv: (e) => { inTown([], 5000)(e); e.bank = { wolf_pelt: 30 }; } }), p = S.page;
       S.s.answer = { 'hr-accrue': stackStub(S.s, {}) };
       const sheet = (qty, go) => p.evaluate(([w, q, g]) => { const b = document.querySelector(w + g); return [document.querySelector(w + q).value, b.disabled, b.textContent]; }, [W, qty, go]);
@@ -183,6 +184,10 @@ async function checks(overrides, shots, opts) {
         await stack('wolf_pelt');
         const full = await sheet(QTY, GO);
         if (full[0] !== '30' || full[1] || !/30/.test(full[2])) fails.push('MPW-BLANK CONTROL: a picked stack reads ' + JSON.stringify(full));
+        const at = async (n) => { await p.fill('#hw-mk-ask', String(n)); await p.waitForTimeout(250); return textOf(p, W + '.hw-mk-sellfoot .hw-mk-warn'); };
+        const low = await at(7), named = Number((/\d+/.exec(low) || [0])[0]), pays = 30 * named - Math.ceil(30 * named * .04) - Math.ceil(30 * named * .01);
+        const kept = await at(named);
+        if (!named || pays < 30 * 7 || kept) fails.push('MPW-MATCH 30 at the Shop\'s 7 reads ' + JSON.stringify(low) + ', which pays ' + pays + ' against ' + 30 * 7 + ', and there ' + JSON.stringify(kept));
         await p.fill(QTY, '');
         await p.waitForTimeout(250);
         const blank = await sheet(QTY, GO);
@@ -353,6 +358,7 @@ async function checks(overrides, shots, opts) {
 
 const TWINS = "twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'))";
 const MUTANTS = [
+  ['MPW-MATCH Sell never says the Shop pays more', 'src/shell/windows/market/sell.js', 'shopMatch(rules, qty, ask, bid, bids) : null;', 'null : null;'],
   ['MPW-RETRY Try Again is off on a smaller stack', 'src/shell/windows/market/sell.js', "const stops = g ? '' : why || shortFee;", 'const stops = why || shortFee;'],
   ['MPW-RETRY the sheet leaves with the whole stack listed', 'src/shell/windows/market/sell.js', '(held ? { id: f.pick, qty: 0 } : null)', 'null'],
   ['MPW-RETRY the sheet leaves with the Rare listed', 'src/shell/windows/market/sell-pieces.js', '(held && held === f.piece ?', '(false ?'],

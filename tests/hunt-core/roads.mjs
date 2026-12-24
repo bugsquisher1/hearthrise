@@ -254,6 +254,10 @@ const cases = {
     const hurt = hero(M, { hp: 400 });
     M.RR.syncRoads(hurt, r, 1000);
     if (hurt.hp !== 400 || hurt.maxHp !== 1100) return 'a hurt hero should keep its 400 Health of 1100, not ' + hurt.hp + ' of ' + hurt.maxHp;
+    /* the next settle keeps a wound: 1050 of 1100 is over the maximum without Talents, and is not full */
+    hurt.hp = 1050;
+    M.RR.syncRoads(hurt, r, 1000);
+    if (hurt.hp !== 1050) return 'a settle healed a hurt hero from 1050 to ' + hurt.hp;
     /* Light Harness costs 15% of maximum Health, and still does once syncUnit wrote the maximum without Talents again */
     const light = hero(M), v = rows(M, [build(M, 'sword', { crosswind: 12 })])[0];
     for (let i = 0; i < 2; i++) {

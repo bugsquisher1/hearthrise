@@ -1563,6 +1563,11 @@
         "bytes": 4243609,
         "on": "2026-12-24",
         "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
+      },
+      {
+        "bytes": 4244105,
+        "on": "2026-12-24",
+        "why": "Talent Health: a full hero stays full when the hunt adds its Talents, and a negative share lowers the maximum (talentHp in src/core/hunt/road-rows.js)"
       }
     ]
   }

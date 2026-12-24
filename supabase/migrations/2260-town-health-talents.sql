@@ -34,7 +34,7 @@
 do $pre$
 begin
   if to_regprocedure('public.hr_vitals_of(uuid,integer)') is null or to_regprocedure('public.hr_talent_now(uuid,integer)') is null
-     or to_regprocedure('public.hr_talent_unspent(jsonb,jsonb,integer,boolean)') is null or to_regprocedure('public.hr_town_hp_whole()') is null
+     or to_regprocedure('public.hr_talent_hearth_spent(jsonb,integer)') is null or to_regprocedure('public.hr_town_hp_whole()') is null
      or to_regprocedure('public.hr_hunt_weapon_of(uuid,integer)') is null or to_regclass('public.hero_talents') is null then
     raise exception 'town-health-talents §0: 1946-talent-roads.sql and 2027-02-23-town-hp-whole.sql come first'; end if;
   if (select p.prosrc from pg_proc p where p.oid = 'public.hr_vitals_of(uuid,integer)'::regprocedure) not like all (array['%RETIRE-OLD-FLAME-REGEN%', '%1019%']) then
@@ -76,8 +76,11 @@ begin
   if not found or (not v_auto and v_mine is null) then return 0; end if;
   select d.discipline into v_hand from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of(p_user, p_slot);
   v_mine := coalesce(v_mine->v_hand, '{}'::jsonb); v_h := coalesce(v_h, '{}'::jsonb);
-  -- auto-spend's points for a weapon type first taken in hand are placed when they are read (hr_talent_now); a hero with none waiting skips the walk
-  if v_auto and (public.hr_talent_unspent(v_mine, v_h, p_level, false) > 0
+  -- auto-spend's points for a weapon type first taken in hand are placed when they are read (hr_talent_now); a hero with none waiting skips
+  -- the walk, and the point auto-spend leaves for the followed Road's Vow is not one that waits
+  if v_auto and (public.hr_talent_road_points(p_level) - coalesce(public.hr_talent_spent(v_mine), 0)
+                   > case when p_level >= (select c.vow_level from public.hr_talent_config c where c.id) and v_mine->'steps'->>(v_mine->>'follow') = '11' then 1 else 0 end
+                 or public.hr_talent_hearth_points(p_level) > public.hr_talent_hearth_spent(v_h)
                  or coalesce(jsonb_array_length(v_mine->'both'), 0) < public.hr_talent_both_points(p_level)) then
     s := public.hr_talent_now(p_user, p_slot);
     v_mine := coalesce(s->'weapons'->v_hand, '{}'::jsonb); v_h := coalesce(s->'hearth', '{}'::jsonb);

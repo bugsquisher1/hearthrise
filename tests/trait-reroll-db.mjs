@@ -187,6 +187,9 @@ async function refusals(boot) {
   if (!sq || sq.error !== 'piece_sealed' || /first_rank/.test(JSON.stringify(sq)) || !sp || sp.error !== 'piece_sealed' || await purse(db, a) !== g) problems.push('TR-2 a sealed Rare answered ' + brief(sq) + ' ' + brief(sp && sp.error));
   const r = await pay(db, a, p, fee), before = await snapshot(db, a), n = await pick(db, a, p, 'first_rank');
   if (!r || r.ok !== true || !n || n.error !== 'not_offered' || await snapshot(db, a) !== before) problems.push('TR-2 want not_offered, got ' + brief(n));
+  /* offered, then taken out of the slot by a later catalogue */
+  const gone = r.reroll.offer[0], l = await under("update public.hr_piece_traits set slot = 'cape' where trait_id = '" + gone + "'", "update public.hr_piece_traits set slot = 'body' where trait_id = '" + gone + "'", () => pick(db, a, p, gone));
+  if (!l || l.error !== 'not_offered') problems.push('TR-2 a Trait that left the slot was taken: ' + brief(l && (l.error || l.reroll)));
   return problems;
 }
 
@@ -237,7 +240,8 @@ const PAY = 'public.hr_trait_reroll(integer,uuid,bigint,uuid,text,integer)', PIC
 const MUTANTS = [
   { name: 'the fee is never compared', fn: PAY, find: 'if v_fee is distinct from p_fee or', repl: 'if', want: /^TR-2 want quote_changed/, test: refusals },
   { name: 'the day fuse is cut', fn: PAY, find: "if (v_q->'day'->>'max') is null or", repl: 'if false and', want: /^TR-2 want reroll_day_cap/, test: refusals },
-  { name: 'a Trait never offered is taken', fn: PICK, find: 'if p_trait is not null and not (p_trait = any (v_o.offer)) then', repl: 'if false then', want: /^TR-2 want not_offered/, test: refusals },
+  { name: 'a Trait never offered is taken', fn: PICK, find: 'p_trait = any (v_o.offer) and p_trait = any (public.hr_reroll_pool(v_p, v_own))', repl: 'true', want: /^TR-2 want not_offered/, test: refusals },
+  { name: 'an offered Trait that no longer drops is taken', fn: PICK, find: ' and p_trait = any (public.hr_reroll_pool(v_p, v_own))', repl: '', want: /^TR-2 a Trait that left/, test: refusals },
   { name: 'another hero\'s worn piece', fn: RULE, find: 'if p_piece.worn_slot is not null and p_piece.worn_slot is distinct from p_slot then', repl: 'if false then', want: /^TR-2 want piece_worn/, test: refusals },
   { name: 'a listed piece', fn: RULE, find: 'if p_piece.escrow is not null then', repl: 'if false then', want: /^TR-2 want piece_escrowed/, test: refusals },
   { name: 'an old quote pays again', fn: PAY, find: 'and p_times is not null then', repl: 'and false then', want: /^TR-1 a press from an old/, test: played },

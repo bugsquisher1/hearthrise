@@ -31,7 +31,7 @@ import { BACKGROUND } from './side-by-side.mjs';
 export const SELF = 'tools/mutant-gate.mjs';
 /** The gate and every file it loads: what a change to the gate itself is. The selftest holds this to the real imports. */
 export const GATE_OWN = Object.freeze([SELF, 'tools/guard-anchors.mjs', 'tools/lib/ci-history.mjs', 'tools/lib/guard-deps.mjs',
-  'tools/lib/mutant-scope.mjs', 'tools/lib/night-proofs.mjs', 'tools/lib/side-by-side.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs',
+  'tools/lib/mutant-scope.mjs', 'tools/lib/night-proofs.mjs', 'tools/lib/release-proof.mjs', 'tools/lib/side-by-side.mjs', 'tools/lib/workflow-delta.mjs', 'tests/guard-hygiene.mjs', 'tests/run-ci-local.mjs', 'tests/_is-main.mjs',
   /* the fixture walk (lane/mutant-scope-harness, 2026-11-29): harness-deps reads a fixture's imports with the layering guard's parser */
   'tools/lib/harness-deps.mjs', 'tests/layering.mjs', 'tests/_js-strip.mjs']);
 /* What picks the tools, the Node or the bytes a step runs with: npm's files, the Node version files, git's checkout attributes. */

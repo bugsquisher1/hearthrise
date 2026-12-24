@@ -132,8 +132,9 @@ import {
 import { scopedProofs, committedTexts, anchorLinesIn } from './guard-anchors.mjs';
 import { scopeMutants, splitMutants, parseMutants, classifyRuleEdit } from './lib/mutant-scope.mjs';
 import { fixtureSide, readHarness, harnessPicks, isFixture } from './lib/harness-deps.mjs';
-import { readHistory, readNightly, readProved, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, BRANCH_RULES, sweepCovers, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
+import { readHistory, readNightly, readProved, historyPolicy, lastGreenRun, lastFullGreen, previousRelease, PREVIOUS_RULES, BRANCH_RULES, sweepCovers, sweptRelease, asOf, FRESH_RUNS, githubReader, STALE_MS, WORKFLOW as WORKFLOW_PATH } from './lib/ci-history.mjs';
 import { pushVerdict, mergeVerdicts, reproveOf, registeredIn, runKey, sweptRed, workflowShape, lostSteps, SELF } from './lib/workflow-delta.mjs';
+import { JOB_IFS, jobIfs } from './lib/release-proof.mjs';
 import { editedGuards, nightDecide, redRuns, sweepJudged, sweepLeft } from './lib/night-proofs.mjs';
 import { parseWorkflow, flatSteps } from '../tests/run-ci-local.mjs';
 import { isMain } from '../tests/_is-main.mjs';
@@ -469,7 +470,12 @@ function makePlan(env, mode, io, stand) {
  * nobody can read is `all`, every protected proof; a history nobody can read costs the runs the last nightly did not prove, and
  * --nightly-gate says so in its own step. `lost` is what a push no longer runs since the release's base, red as under every value.
  */
-function nightPlan(env, mode, io, get, stand) {
+function nightPlan(env, mode, io, ask, stand) {
+  const get = memo(ask);
+  /* one nobody can work out proves everything: a job left to its diff here, under a gate that opens on this run as the sweep, is a hole */
+  let own = null;
+  if (!stand) { try { own = ownSweep(env, { io, get, mode }); } catch (e) { own = { owed: true, why: `whether a sweep saw this release's base could not be read (${String(e.message).split('\n')[0]}) — fail safe` }; } }
+  if (own?.owed) return { full: true, why: own.why, lost: [] };
   const plan = { full: false, night: true, all: null, base: null, tip: null, how: '', changed: [], deferred: 0, selected: {}, red: {}, nightly: null, lost: [] };
   if (env.GITHUB_EVENT_NAME === 'push' && env.GITHUB_REF_NAME === 'main') {
     let proved = null;
@@ -612,6 +618,44 @@ export function gate(argv, env = process.env, deps = {}) {
   return (r.status === null ? 1 : r.status) || (red ? 1 : 0);
 }
 
+const memo = (get) => { const kept = new Map(); return (path) => { if (!kept.has(path)) kept.set(path, get(path)); return kept.get(path); }; };
+/* git's two answers sweepCovers asks for, a commit the checkout lacks fetched first */
+const sweepGit = (io) => ({
+  isAncestor: (a, b) => {
+    for (const s of [a, b]) if (!holds(io, s)) fetchHistory(io, [`+${s}:refs/hr-gate/nightly`], DEPTH);
+    return io.ok(['merge-base', '--is-ancestor', a, b]);
+  },
+  filesBetween: (a, b) => io.diff(`${a}..${b}`).files,
+});
+/** The green release run that was its own sweep and saw `base`, or null (ci-history.mjs sweptRelease). */
+const releaseSweep = (env, io, get, base) => sweptRelease({ base, own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get, ...sweepGit(io),
+  sweepJobs: [...jobIfs(workflowAt(io, 'HEAD'))].filter(([, cond]) => cond === JOB_IFS.sweep).map(([j]) => j) });
+
+/**
+ * THE RELEASE IS ITS OWN SWEEP (2026-12-24): { owed, why }. v0.3.41 and v0.3.42 were green in 38 minutes and then stood two hours for a
+ * sweep of main, because none had seen the commit they were built on. Such a release now proves everything itself: every proof
+ * of every job and the sweep-only jobs, on the very commit that ships, and all of it must be green (release-proof.mjs PROOF_RULES), where a
+ * sweep on main may be a tenth cut off. One whose base a sweep did see is measured from its diff, as before.
+ *
+ * EVERY JOB GETS ONE ANSWER. Each reads the sweeps that had ended when this run was CREATED, so one that ends half way, or a
+ * job run again, changes nothing. A base that moves can only turn no into yes; release-proven's `sweep` then still says no, and the
+ * gate, which asks last, is red. Only a push to release/** under protected-only asks: a dispatch proves no commit. Throws when unread.
+ */
+export function ownSweep(env, { io = REAL, get: ask = io.reader(env), mode = decideMode(env) } = {}) {
+  if (mode.full || mode.rehearsal || nightlyOnly(env, mode) !== 'protected' || env.GITHUB_EVENT_NAME !== 'push' || !/^release\//.test(env.GITHUB_REF_NAME || '')) return { owed: false, why: 'not a push to a release branch' };
+  const me = (ask(FRESH_RUNS)?.workflow_runs || []).find((r) => String(r.id) === String(env.GITHUB_RUN_ID)) || ask(`/actions/runs/${env.GITHUB_RUN_ID}`);
+  const at = Date.parse(me?.created_at);
+  if (String(me?.id) !== String(env.GITHUB_RUN_ID) || me.head_sha !== env.GITHUB_SHA || !Number.isFinite(at)) throw new Error('GitHub answered another run for this one');
+  const get = asOf(ask, at);
+  const base = releaseBase(env, io, get).sha;
+  /* every job of a hundred asks this, on one allowance of calls: only a sweep whose commit could answer has its jobs read */
+  const n = readNightly(get, sweepJudged, (r) => sweepCovers({ base, sweepSha: r.head_sha, ...sweepGit(io) }));
+  if (n) return { owed: false, why: `sweep ${n.id} on main saw its base ${base.slice(0, 9)}` };
+  const r = releaseSweep(env, io, get, base);
+  if (r) return { owed: false, why: `release run ${r.id} (${r.branch}) was a full sweep and saw its base ${base.slice(0, 9)}` };
+  return { owed: true, why: `no sweep had seen this release's base ${base.slice(0, 9)} when it was pushed, so every job proves everything here` };
+}
+
 /**
  * NIGHTLY ONLY's one block: { ok, why }. Red when the last sweep cannot be read, or its commit does not cover this push's base
  * (ci-history.mjs sweepCovers): the release would otherwise ship code no sweep has proved. Red too when the release loses a step
@@ -624,7 +668,7 @@ export function nightlyGate(env, o = {}) {
   if (!nightlyOnly(env, mode) || mode.rehearsal || !shipsFrom(env)) {
     return { ok: true, why: `not a release or next push under HR_RELEASE_PROOFS=protected-only, nightly-only or plain-only (it is ${env.HR_RELEASE_PROOFS || 'unset'}, ref ${env.GITHUB_REF_NAME || '?'}): nothing to gate` };
   }
-  const fix = 'to clear it: run the sweep on main (gh workflow run smoke.yml --ref main) and re-run this job, or sweep this commit in full (gh workflow run smoke.yml --ref <this branch> -f rehearse_range=full)';
+  const fix = 'to clear it: push this commit to a release branch, whose run is then the full sweep, or run the sweep on main (gh workflow run smoke.yml --ref main) and re-run this job';
   const night = nightlyOnly(env, mode) === 'protected';
   let n = null;
   try {
@@ -632,23 +676,28 @@ export function nightlyGate(env, o = {}) {
     if (h.nightlyError) throw new Error(h.nightlyError);
     n = h.nightly;
   } catch (e) { return { ok: false, why: `the last nightly sweep could not be read (${String(e.message).split('\n')[0]}): re-run this job` }; }
-  if (!n || !n.sha) return { ok: false, why: `no nightly sweep on record with its commit — ${fix}` };
+  const seen = !!(n && n.sha);
+  if (!seen && !night) return { ok: false, why: `no nightly sweep on record with its commit — ${fix}` };
   let base;
   try { base = (o.base || ((e) => releaseBase(e, io, get)))(env).sha; } catch (e) { return { ok: false, why: `this push's base could not be found (${String(e.message).split('\n')[0]}) — ${fix}` }; }
-  const git = o.git || {
-    isAncestor: (a, b) => {
-      if (!holds(io, b)) fetchHistory(io, [`+${b}:refs/hr-gate/nightly`], DEPTH);
-      return io.ok(['merge-base', '--is-ancestor', a, b]);
-    },
-    filesBetween: (a, b) => io.diff(`${a}..${b}`).files,
-  };
+  const git = o.git || sweepGit(io);
   let covered = false;
-  try { covered = sweepCovers({ base, sweepSha: n.sha, ...git }); } catch { covered = false; }
-  const red = Object.entries(n.jobs || {}).filter(([, c]) => c !== 'success').map(([j, c]) => `${j} (${c})`);
-  if (!covered) return { ok: false, why: `the last nightly sweep (run ${n.id}, ${n.at}, commit ${n.sha.slice(0, 9)}) never saw this push's base ${base.slice(0, 9)}, so no sweep has proved the code it builds on — ${fix}` };
+  try { covered = seen && sweepCovers({ base, sweepSha: n.sha, ...git }); } catch { covered = false; }
+  const red = Object.entries(n?.jobs || {}).filter(([, c]) => c !== 'success').map(([j, c]) => `${j} (${c})`);
+  /* another release's sweep, or this run's own: a base only one of these answers for is as good as swept (ownSweep) */
+  let other = null;
+  if (!covered && night) {
+    try {
+      const r = (o.release || (() => (o.history ? null : releaseSweep(env, io, get, base))))();
+      const own = r ? null : (o.own || (() => (o.history ? { owed: false } : ownSweep(env, { io, get, mode }))))();
+      other = r ? `release run ${r.id} on ${r.branch} was a full sweep and covers base ${base.slice(0, 9)}` : own.owed ? `this run is the sweep: ${own.why}. The gate job is green only when every job is` : null;
+    } catch (e) { return { ok: false, why: `whether a release run swept this base could not be read (${String(e.message).split('\n')[0]}): re-run this job` }; }
+  }
+  if (!covered && !other) return !seen ? { ok: false, why: `no nightly sweep on record with its commit — ${fix}` } : { ok: false, why: `the last nightly sweep (run ${n.id}, ${n.at}, commit ${n.sha.slice(0, 9)}) never saw this push's base ${base.slice(0, 9)}, so no sweep has proved the code it builds on — ${fix}` };
   let lost;
   try { lost = lostSteps(...(o.texts || (() => [workflowAt(io, base), workflowAt(io, 'HEAD')]))().map(workflowShape)); } catch (e) { return { ok: false, why: `smoke.yml could not be read step by step, so nothing says this release still runs every step (${String(e.message).split('\n')[0]})` }; }
   if (lost.length) return { ok: false, why: `since this release's base ${base.slice(0, 9)}: ${lostLine(lost)}` };
+  if (other) return { ok: true, why: other };
   return { ok: true, why: `the last nightly sweep (run ${n.id}, commit ${n.sha.slice(0, 9)}) covers base ${base.slice(0, 9)}${night ? sweepLeft(n) : red.length ? `; the jobs it left red re-prove in full in their own jobs: ${red.join(', ')}` : ''}` };
 }
 

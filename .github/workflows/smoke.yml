@@ -73,9 +73,9 @@ env:
   HR_SITE_UI: ${{ inputs.site_ui }}
   # WHAT A RUN PROVES (CLAUDE.md §3.6; Tyler 2026-12-23, "Yes, the whole list"). protected-only: every run but the full sweep runs
   # every plain guard, and a mutation proof only when its own test was edited, or the last nightly did not prove it, and that test
-  # is not one of the look, wording or balance tests of tools/lib/night-proofs.mjs OPEN. The nightly sweep proves the rest, and
-  # "Nightly gate" (client-guards) is red on a release whose base no sweep on main has seen. The values before it, nightly-only
-  # and plain-only (Tyler 2026-11-19), are in tools/mutant-gate.mjs, which reads this one switch.
+  # is not one of the look, wording or balance tests of tools/lib/night-proofs.mjs OPEN. The nightly sweep proves the rest, and a
+  # release whose base no sweep has seen is its own full sweep: every proof of every job, on the commit that ships, all of it green
+  # (tools/mutant-gate.mjs ownSweep, asked again by the gate job). The values before it, nightly-only and plain-only (Tyler 2026-11-19), are in tools/mutant-gate.mjs, which reads this one switch.
   HR_RELEASE_PROOFS: protected-only
 
 # ── THE MATRIX (cleanup slice 8a, 2026-09-07) ───────────────────────────────
@@ -270,6 +270,7 @@ jobs:
       proven: ${{ steps.look.outputs.proven }}
       idle: ${{ steps.look.outputs.idle }}
       idle_pin: ${{ steps.look.outputs.idle_pin }}
+      sweep: ${{ steps.look.outputs.sweep }}
 
     steps:
       - uses: actions/checkout@v4
@@ -7756,7 +7757,7 @@ jobs:
   pg17-lt:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}
     timeout-minutes: 40
 
     env:
@@ -9052,7 +9053,7 @@ jobs:
   pg17-load:
     runs-on: ubuntu-latest
     needs: release-proven
-    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}
     timeout-minutes: 26
 
     env:

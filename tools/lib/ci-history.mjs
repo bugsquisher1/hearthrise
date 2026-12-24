@@ -87,13 +87,14 @@ export const JOB_PAGE = 50;
 export const JOB_PAGES = 10;
 const jobsPath = (id, page) => `/actions/runs/${id}/jobs?per_page=${JOB_PAGE}&filter=latest&page=${page}`;
 const lastPage = (r, jobs, all) => jobs.length < JOB_PAGE || !Number.isFinite(r.total_count) || all.length >= r.total_count;
-export function runJobs(get, id) {
+/* `stop(jobs)`: a page that already answers the caller's question, so no later one is read. */
+export function runJobs(get, id, stop = () => false) {
   const all = [];
   for (let page = 1; page <= JOB_PAGES; page++) {
     const r = get(jobsPath(id, page)) || {};
     const jobs = r.jobs || [];
     all.push(...jobs);
-    if (lastPage(r, jobs, all)) break;
+    if (lastPage(r, jobs, all) || stop(jobs)) break;
   }
   return all;
 }
@@ -109,7 +110,13 @@ export async function runJobsAsync(get, id) {
   }
   return all;
 }
+/* One call for both sweep events: the token allows 1000 calls an hour and every job asks. */
+function mainSweeps(get) {
+  const runs = get('/actions/workflows/smoke.yml/runs?branch=main&status=completed&per_page=50').workflow_runs || [];
+  return runs.filter((r) => r.event === 'schedule' || r.event === 'workflow_dispatch').sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+}
 /**
+ * With `only(run)`, no other sweep is looked at: its jobs are three calls more.
  * The last completed sweep on main: { at, id, jobs: { job name: conclusion } }, or null. A red
  * run no job explains proves nothing, so its list is empty. A sweep CANCELLED before any job
  * reached a verdict says nothing at all, so the sweep before it decides (11-10: dispatch
@@ -122,14 +129,12 @@ export async function runJobsAsync(get, id) {
  * job cut off at its own limit reads `cancelled` with its running step at no conclusion at all (in-page-48, 50783271081), so nothing in
  * `failed` names it.
  */
-export function readNightly(get, counts = null) {
-  /* One call for both sweep events: the token allows 1000 calls an hour and every job asks. */
-  const runs = get('/actions/workflows/smoke.yml/runs?branch=main&status=completed&per_page=50').workflow_runs || [];
-  const sweeps = runs.filter((r) => r.event === 'schedule' || r.event === 'workflow_dispatch').sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+export function readNightly(get, counts = null, only = () => true) {
+  const sweeps = mainSweeps(get).slice(0, SWEEP_LOOKBACK).filter(only);
   if (!sweeps.length) return null;
   let run = counts ? null : sweeps[0];
   let list = null;
-  for (const r of sweeps.slice(0, SWEEP_LOOKBACK)) {
+  for (const r of sweeps) {
     const jobs = runJobs(get, r.id);
     if (r === sweeps[0]) list = jobs;
     if (counts && !(explains(r, jobs) && counts(Object.fromEntries(jobs.map((j) => [j.name, j.conclusion]))))) continue;
@@ -284,6 +289,33 @@ export function sweepCovers({ base, sweepSha, isAncestor, filesBetween }) {
   return filesBetween(sweepSha, base).every(SWEEP_IGNORED);
 }
 
+/* A RELEASE THAT WAS ITS OWN SWEEP (2026-12-24, tools/mutant-gate.mjs ownSweep). It proved its commit as a night on main does, and
+   more strictly: every job of it ended green, the sweep-only ones too, which a push runs in no other case. So the next release may build
+   on it. A skipped, cancelled or cut-off job, or a sweep-only job it does not list, and it is an ordinary release run: no sweep. */
+const RELEASE_SWEEPS = 5;
+/** Did this run's jobs all end green, the sweep-only jobs (`sweepJobs`, smoke.yml's) among them? Pure. */
+export function wasFull(jobs, sweepJobs, run) {
+  return sweepJobs.length > 0 && jobs.length > sweepJobs.length
+    && jobs.every((j) => j.status === 'completed' && j.conclusion === 'success' && j.run_id === run.id && j.head_sha === run.head_sha)
+    && sweepJobs.every((name) => jobs.some((j) => j.name === name));
+}
+/** The newest green release run that was a full sweep and saw the code at `base`: { id, sha, branch }, or null. */
+export function sweptRelease({ base, own, repo, get, sweepJobs, isAncestor, filesBetween }, rules = PREVIOUS_RULES, full = wasFull) {
+  const runs = (get('/actions/workflows/smoke.yml/runs?event=push&status=success&per_page=50').workflow_runs || [])
+    .filter((r) => rules.every(([, ok]) => ok(r, { own, repo })))
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, RELEASE_SWEEPS);
+  for (const r of runs) {
+    if (sweepCovers({ base, sweepSha: r.head_sha, isAncestor, filesBetween }) && full(runJobs(get, r.id, (jobs) => jobs.some((j) => j.conclusion !== 'success')), sweepJobs, r)) return { id: r.id, sha: r.head_sha, branch: r.head_branch };
+  }
+  return null;
+}
+
+/** `get` as it stood when this run was created: a run that ended later is on no list of runs. A re-run job reads what the first did. */
+export const asOf = (get, at) => (path) => {
+  const r = get(path);
+  return Array.isArray(r?.workflow_runs) ? { ...r, workflow_runs: r.workflow_runs.filter((w) => w.status !== 'completed' || Date.parse(w.updated_at) <= at) } : r;
+};
+
 /* A LIST GITHUB FILTERS CAN BE DAYS OLD (2026-12-23, v0.3.40). `runs?status=...` and its kin are answered from a search index, and
    between 20:19 and 20:25 that index left out every run since 12-20: no red run under the test-only fix (pages refused the release three
    times), no sweep under the nightly gate, no previous release to measure from (every job proved everything, and one ran out of time).
@@ -308,6 +340,7 @@ export function currentRuns(get, now = Date.now) {
     return kept.rows;
   };
   return (path) => {
+    if (path === FRESH_RUNS) return { workflow_runs: fresh() };
     const m = RUNS_QUERY.exec(path);
     const q = m && new URLSearchParams(m[1]);
     const asked = q ? [...q].filter(([k]) => k !== 'per_page') : [];

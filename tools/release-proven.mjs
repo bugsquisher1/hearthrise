@@ -44,7 +44,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../tests/_is-main.mjs';
 import { parseWorkflow } from '../tests/run-ci-local.mjs';
-import { REAL, decide as decideCommand, decideMode, planOf } from './mutant-gate.mjs';
+import { REAL, decide as decideCommand, decideMode, ownSweep, planOf } from './mutant-gate.mjs';
 import { idleJobs, makePin, pinnedIo, readPin } from './lib/idle-jobs.mjs';
 import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader, currentRuns, readNightly, previousRelease, FRESH_RUNS } from './lib/ci-history.mjs';
 import {
@@ -445,6 +445,10 @@ export function idleNow(env, text, o = {}) {
       lines: [`${idle.size} job(s) have nothing to run on this commit and are skipped`, ...[...idle].map(([j, why]) => `  skipped ${j}: ${why}`), ...[...busy].map(([j, why]) => `  runs    ${j}: ${why}`)] };
   } catch (e) { return none(String(e.message || e).split('\n')[0]); }
 }
+/** Must this release run be its own full sweep? { sweep, line }. One nobody can work out says no, and then the gate, which asks again, is red. */
+export function sweepNow(env, ask = ownSweep) {
+  try { const o = ask(env); return { sweep: o.owed === true, line: o.owed ? `this run is the full sweep of its commit: ${o.why}` : `no sweep of its own: ${o.why}` }; } catch (e) { return { sweep: false, line: `whether a sweep saw this base could not be read (${String(e.message || e).split('\n')[0]}): every job proves everything, and the gate asks again` }; }
+}
 const workflowText = () => readFileSync(join(ROOT, '.github', 'workflows', 'smoke.yml'), 'utf8');
 
 function gate(env) {
@@ -452,7 +456,7 @@ function gate(env) {
   let needs = null;
   try { needs = JSON.parse(env.NEEDS || ''); } catch { /* judged below as no needs */ }
   const text = workflowText();
-  const v = gateVerdict({ needs, text, event: env.GITHUB_EVENT_NAME, confirm: (pin) => idleAt(env, pin, text) });
+  const v = gateVerdict({ needs, text, event: env.GITHUB_EVENT_NAME, confirm: (pin) => idleAt(env, pin, text), owes: () => ownSweep(env) });
   const n = needs && typeof needs === 'object' ? Object.keys(needs).length : 0;
   if (v.ok) { console.log(`gate: GREEN, ${n} job(s) ended as smoke.yml says they must on a ${env.GITHUB_EVENT_NAME} run`); out(env, `gate: GREEN (${n} jobs)`); return 0; }
   for (const p of v.problems) console.log(`::error title=gate::${p}`);
@@ -482,9 +486,10 @@ async function main(argv) {
     : plan(env);
   console.log(`release-proven: ${d.why}`);
   const idle = d.proven ? { list: '', pin: '', lines: [] } : idleNow(env, workflowText());
-  for (const l of idle.lines) console.log(`release-proven: ${l}`);
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\nidle=${idle.list}\nidle_pin=${idle.pin}\n`);
-  out(env, [`release-proven: ${d.why}`, ...idle.lines.slice(0, 1)].join('\n\n'));
+  const own = d.proven ? { sweep: false, line: '' } : sweepNow(env);
+  for (const l of [...idle.lines, own.line].filter(Boolean)) console.log(`release-proven: ${l}`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\nidle=${idle.list}\nidle_pin=${idle.pin}\nsweep=${own.sweep && !idle.list ? 'true' : 'false'}\n`);
+  out(env, [`release-proven: ${d.why}`, ...idle.lines.slice(0, 1), ...(own.sweep ? [own.line] : [])].join('\n\n'));
   return 0;
 }
 

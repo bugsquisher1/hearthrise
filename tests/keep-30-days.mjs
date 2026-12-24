@@ -13,6 +13,11 @@
 //   KD-TALLY   a hunt over for 31 days loses its tally and keeps its row; one over for 29 days keeps both
 //   KD-TRAIN   a hero's newest training keeps its tally after later hunts (hr_training_section reads the skill it gained); an older one goes
 //   KD-LAST    a hero's newest hunt keeps its tally however old it is, and so does every party member's tally of that same hunt
+//   KD-ROOMS   (2261-hunts-nobody-keeps.sql) the instance of a hunt no hero keeps goes, and a party closed for 30 days with it; a kept hunt's instance and
+//              party, an open party's, one closed for 29 days and an instance made today stay
+//   KD-SEEN    (2261) A PRUNE THE PLAYER NEVER SEES: a party of four that hunted through the real engine, its party closed 40 days ago, and a second party
+//              in town. Every row of every public table is read before and after: only the rows named to go are gone, nothing is added or changed, and
+//              each hero's whole envelope, party view, party notices and the page others read of it are the same to the byte
 //   KD-OPEN    an open hunt keeps its tally however long it has been open
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -86,6 +91,85 @@ const ARMS = {
     if (!(await tallied(db, last))) p.push('the newest training lost what it gained');
     return p;
   },
+  'KD-ROOMS': async (db) => {
+    const aged = async (closed, opts = {}) => {
+      const id = await group(db);
+      await db.query(`update public.hunt_instances set created_at = now() - make_interval(days => $2::int) where id = $1`, [id, opts.made ?? 90]);
+      if (closed !== undefined) await db.query(`insert into public.hunt_parties (id, hunt_id, leader_user, leader_slot, max_size, created_at, closed_at)
+        values ($1, 'mill_cellar', $2, 0, 4, now() - interval '90 days', now() - make_interval(days => $3::int))`, [id, A, closed]);
+      return id;
+    };
+    const solo = await aged(undefined), today = await aged(undefined, { made: 0 }), shut = await aged(31), young = await aged(29), open = await aged(null), kept = await aged(60);
+    await hunt(db, A, 60, 60, kept);
+    await prune(db);
+    const p = [];
+    const has = async (t, id) => one(db, `select exists (select 1 from public.${t} where id = $1)`, [id]);
+    for (const [name, id, room, party] of [['a hunt nobody keeps', solo, false, false], ['an instance made today', today, true, false], ['a party closed for 31 days', shut, false, false],
+      ['a party closed for 29 days', young, false, true], ['an open party', open, true, true], ['a kept hunt\'s party', kept, true, true]]) {
+      const now = [await has('hunt_instances', id), await has('hunt_parties', id)];
+      if (now[0] !== room || now[1] !== party) p.push(name + ' keeps [instance, party] ' + JSON.stringify(now) + ', want ' + JSON.stringify([room, party]));
+    }
+    return p;
+  },
+  'KD-SEEN': async (db) => {
+    const p = [];
+    const h = await H.hunter(db, M, { party: [{ ...H.STRONG }, { ...H.STRONG }, { ...H.STRONG }, { ...H.STRONG }] });
+    await H.settleTo(db, M, h.from + 240000);
+    if (!(Number(await one(db, 'select sum(kills) from public.hunt_session_tally where session_id = any ($1::uuid[])', [h.sids])) > 0)) p.push('CONTROL: the party\'s hunt killed nothing');
+    /* the hunt ends and its party closes, 40 days ago: each hero's newest hunt, so its rows are read by its card */
+    await db.query(`update public.hunt_sessions set entered_at = now() - interval '41 days', hunt_from = now() - interval '41 days', ended_at = now() - interval '40 days', end_reason = 'left' where id = any ($1::uuid[])`, [h.sids]);
+    await db.query(`update public.hunt_session_tally set updated_at = now() - interval '40 days' where session_id = any ($1::uuid[])`, [h.sids]);
+    await db.query('delete from public.hunt_party_members where party_id = $1', [h.party]);
+    await db.query(`update public.hunt_parties set created_at = now() - interval '41 days', closed_at = now() - interval '40 days' where id = $1`, [h.party]);
+    await db.query(`update public.hunt_instances set created_at = now() - interval '41 days' where id = $1`, [h.party]);
+    const [LEAD, MATE] = H.UIDS;
+    const party = async (closed, seats, room = true) => {
+      const id = await group(db);
+      if (room) await db.query(`update public.hunt_instances set created_at = now() - interval '50 days' where id = $1`, [id]);
+      else await db.query('delete from public.hunt_instances where id = $1', [id]);
+      await db.query(`insert into public.hunt_parties (id, hunt_id, leader_user, leader_slot, max_size, created_at, closed_at)
+        values ($1, 'mill_cellar', $2, 0, 4, now() - interval '50 days', now() - make_interval(days => $3::int))`, [id, LEAD, closed]);
+      for (const [i, u] of seats.entries()) await db.query('insert into public.hunt_party_members (party_id, user_id, slot, seat) values ($1, $2, 0, $3)', [id, u, i]);
+      return id;
+    };
+    const town = await party(null, [LEAD, MATE]), shut = await party(45, []);
+    const left = await party(45, [H.UIDS[2]], false);   // closed with a seat never cleared: kept whole
+    const solo = await group(db);
+    await db.query(`update public.hunt_instances set created_at = now() - interval '50 days' where id = $1`, [solo]);
+    await db.query(`insert into public.hunt_party_invites (party_id, from_user, from_slot, to_user, to_slot, created_at) values ($1, $2, 0, $3, 0, now() - interval '45 days')`, [shut, LEAD, MATE]);
+    const tables = (await q(db, `select c.relname as t from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and not c.relispartition order by 1`)).map((x) => x.t);
+    const rows = async () => { const m = {}; for (const t of tables) m[t] = (await q(db, `select to_jsonb(x)::text as r from public."${t}" x`)).map((x) => x.r).sort(); return m; };
+    const seen = async () => {
+      const o = {};
+      for (const u of H.UIDS) {
+        await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [u]);
+        for (const [n, sql, a] of [['envelope', 'select public.hr_state_of($1::uuid, 0)::text', [u]], ['party', 'select public.hr_hunt_party_view($1::uuid, 0)::text', [u]],
+          ['company', 'select public.hr_company_view($1::uuid, 0)::text', [u]], ['notices', 'select public.hr_party_notices_view($1::uuid, 0)::text', [u]],
+          ['invites', 'select public.hr_party_invites_view($1::uuid, 0)::text', [u]], ['hunt', 'select public.hr_hunt_section_view($1::uuid, 0)::text', [u]],
+          ['page', 'select public.hr_inspect(public.hr_character_name($1::uuid, 0), 0)::text', [u]]]) o[n + ' of hero ' + H.UIDS.indexOf(u)] = await one(db, sql, a);
+      }
+      await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
+      return o;
+    };
+    /* the page others read counts its readers, so what a player sees is read once before the first count of rows and once after the last */
+    const saw = await seen(), was = await rows();
+    if (!(tables.length > 100) || !String(saw['envelope of hero 0']).includes(town)) p.push('CONTROL: ' + tables.length + ' tables read, the envelope names the party in town: ' + String(saw['envelope of hero 0']).includes(town));
+    await prune(db);
+    const now = await rows(), sees = await seen();
+    const gone = [];
+    for (const t of tables) {
+      const left0 = new Map();
+      for (const r of now[t]) left0.set(r, (left0.get(r) || 0) + 1);
+      for (const r of was[t]) { const n = left0.get(r) || 0; if (n) left0.set(r, n - 1); else { const j = JSON.parse(r); gone.push(t + ' ' + (t === 'hunt_party_invites' ? j.party_id : j.id || j.session_id)); } }
+      const added = [...left0.values()].reduce((a, n) => a + n, 0);
+      if (added) p.push(`${added} row(s) of ${t} added or changed`);
+    }
+    const want = [`hunt_instances ${solo}`, `hunt_instances ${shut}`, `hunt_parties ${shut}`, `hunt_party_invites ${shut}`].sort();
+    if (gone.sort().join() !== want.join()) p.push('the rows gone are ' + gone.join(', ') + '; want ' + want.join(', ') + ` (the hunt they had ${h.party}, in town ${town}, a seat left ${left})`);
+    for (const k of Object.keys(saw)) if (saw[k] !== sees[k]) p.push('a player sees another ' + k);
+    if (process.argv.includes('--show')) console.log(`  KD-SEEN: ${tables.length} tables, ${Object.values(was).reduce((a, x) => a + x.length, 0)} rows read twice; ${Object.keys(saw).length} views, ${Object.values(saw).join('').length} characters; gone: ${gone.join(', ')}`);
+    return p;
+  },
   'KD-OPEN': async (db) => {
     const open = await hunt(db, A, 40, null);
     await db.query(`update public.hunt_sessions set entered_at = now() - interval '41 days' where id = $1`, [open]);
@@ -95,7 +179,7 @@ const ARMS = {
   },
 };
 
-/* [rule, name, anchor in hr_hunt_tally_prune, its replacement] */
+/* [rule, name, anchor in hr_hunt_tally_prune or hr_hunt_rooms_prune, its replacement] */
 const MUTANTS = [
   ['KD-TALLY', 'the prune takes a hunt a day early', "s.ended_at < now() - interval '30 days'", "s.ended_at < now() - interval '28 days'", "t.updated_at < now() - interval '30 days'", "t.updated_at < now() - interval '28 days'"],
   ['KD-TALLY', 'the prune never deletes', 'where t.session_id = d.session_id', 'where false and t.session_id = d.session_id'],
@@ -103,6 +187,11 @@ const MUTANTS = [
   ['KD-LAST', 'the party\'s tallies are not kept', 'm.instance_id = s.instance_id', 'false'],
   ['KD-TRAIN', 'a training goes like any hunt', 'where g.hunt_id = s.hunt_id)', 'where false)'],
   ['KD-TRAIN', 'every training stays', 'n.ended_at > s.ended_at', 'false'],
+  ['KD-ROOMS', 'an open party loses its instance', 'where p.id = i.id and p.closed_at is null', 'where false'],
+  ['KD-ROOMS', 'nothing but tallies goes', "i.created_at < now() - interval '1 day'", 'false'],
+  ['KD-ROOMS', 'a party goes a day early', "p.closed_at < now() - interval '30 days'", "p.closed_at < now() - interval '28 days'"],
+  ['KD-SEEN', 'a closed party goes with a seat in it', 'where m.party_id = p.id)', 'where false)'],
+  ['KD-SEEN', 'the party of a hunt a hero keeps goes', 'where s.instance_id = p.id)', 'where false)', 'where i.id = p.id)', 'where false)'],
   ['KD-OPEN', 'an open hunt is judged by its tally\'s age alone', "and s.ended_at < now() - interval '30 days'", ''],
 ];
 
@@ -114,7 +203,7 @@ async function run(db, only) {
   const out = {};
   for (const [name, arm] of Object.entries(ARMS)) {
     if (only && only !== name) continue;
-    try { out[name] = await H.inTx(db, async () => { await heroes(db); return arm(db); }); } catch (e) { out[name] = ['threw: ' + String(e && e.message).slice(0, 300)]; }
+    try { out[name] = await H.inTx(db, async () => { if (name !== 'KD-SEEN') await heroes(db); return arm(db); }); } catch (e) { out[name] = ['threw: ' + String(e && e.message).slice(0, 300)]; }
   }
   return out;
 }
@@ -131,8 +220,9 @@ for (const [name, problems] of Object.entries(res)) { console.log((problems.leng
 if (red || !process.argv.includes('--mutate')) { console.log('keep-30-days: ' + (red ? red + ' rule(s) RED' : 'green')); process.exit(red ? 1 : 0); }
 
 const FN = "select pg_get_functiondef('public.hr_hunt_tally_prune(integer)'::regprocedure)";
-const clean = String(await one(db, FN)).replace(/\r/g, '');
+const tallies = String(await one(db, FN)).replace(/\r/g, ''), rooms = String(await one(db, FN.replace('tally_prune(integer)', 'rooms_prune(integer,uuid)'))).replace(/\r/g, '');
 for (const [rule, name, ...edits] of MUTANTS) {
+  const clean = rooms.includes(edits[0]) ? rooms : tallies;   // the prune, or the rooms' half of it (2261)
   let text = clean, bad = '';
   for (let i = 0; i < edits.length; i += 2) { if (text.split(edits[i]).length !== 2) bad = edits[i]; text = text.replace(edits[i], () => edits[i + 1]); }
   if (bad) { console.log('✗ HARNESS ' + name + ': anchor not found once: ' + bad); red++; continue; }

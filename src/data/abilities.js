@@ -400,27 +400,27 @@ export const ABILITIES = Object.freeze([
      slows a monster and turns one that is on an ally, not on a tank, onto the thrower. IMPALE goes through two in a line; VOLLEY OF SPEARS falls on a
      small group; HUNTER'S RESOLVE heals the thrower for half of what it takes; SHIELD BRACE is a short strong guard; FINISHING THROW lands hard on
      what is nearly down. No throw spends anything: the javelin comes back. */
-  ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 8,
-    target: 'enemy', hitPm: 560, base: [5, 9], status: 'chill', turnsMs: 4000 }),
-  ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 6000, mana: 6, target: 'line', len: 3,
-    maxHits: 2, hitPm: 780, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
-  ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 9000, mana: 10, unlock: 5,
-    target: 'area', hitPm: 420, base: [3, 6] }),
-  ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy',
-    hitPm: 500, base: [5, 9], leechPm: 500, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }] }),
+  ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 8,
+    target: 'enemy', hitPm: 480, base: [5, 9], status: 'chill', turnsMs: 4000 }),
+  ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, target: 'line', len: 3,
+    maxHits: 2, hitPm: 660, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 11000, mana: 10, unlock: 5,
+    target: 'area', hitPm: 360, base: [3, 6] }),
+  ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 14000, mana: 10, target: 'enemy',
+    hitPm: 500, base: [5, 9], leechPm: 800, trigger: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }] }),
   ab({ id: 'shield_brace', n: 'Shield Brace', type: 'protection', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'self',
-    selfStatus: 'shield_braced', whenBelowPct: 60 }),
-  ab({ id: 'finishing_throw', n: 'Finishing Throw', type: 'primary', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 18, target: 'enemy',
-    hitPm: 800, base: [7, 13], low: { pct: 35, pm: 1600 }, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 35 }] }),
+    selfStatus: 'shield_braced', whenBelowPct: 75 }),
+  ab({ id: 'finishing_throw', n: 'Finishing Throw', type: 'primary', disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 10, unlock: 18, target: 'enemy',
+    hitPm: 700, base: [7, 13], low: { pct: 35, pm: 1600 }, trigger: [{ metric: 'target_hp_pct', op: 'lt', value: 35 }] }),
   /* THE JAVELIN'S LATE TWO, each the later half of a pair */
-  ab({ id: 'barbed_spear', n: 'Barbed Spear', type: 'primary', pair: 'impale', disciplines: ['javelin'], lane: 'offense', cdMs: 6000, mana: 6, unlock: 25,
+  ab({ id: 'barbed_spear', n: 'Barbed Spear', type: 'primary', pair: 'impale', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, unlock: 25,
     target: 'enemy', hitPm: 620, status: 'spear_barb' }),
   ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
   /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
      away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
      death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
-  ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 20, target: 'enemy', hitPm: 620, base: [12, 18],
+  ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 20, target: 'enemy', hitPm: 800, base: [12, 18],
     magicXpMult: 1600 }),
   ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 8000, mana: 20, target: 'enemy',
     hitPm: 500, base: [5, 9], status: 'unwritten', magicXpMult: 1600 }),

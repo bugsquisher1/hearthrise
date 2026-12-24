@@ -89,7 +89,7 @@ export const SIGNATURES = {
   'Stable Troll\'s Maul': 'Malho do Troll do Estábulo',
   'Stagger ends a wind-up: gain a shield of #% of max health for each wind-up it ends': 'Desequilibrar encerra uma preparação: ganha um escudo de #% da vida máxima por preparação encerrada',
   'Ledgehide Breeches': 'Calções de Couro da Escarpa',
-  'Parry also guards an ally: it can answer a monster next to you winding up a blow at another hero. Shield Brace or Hold Ground: gain a shield for #% of max health': 'Aparar também protege um aliado: pode responder a um monstro ao seu lado que prepara um golpe contra outro herói. Escudo Firme ou Manter Posição: ganhe um escudo de #% da vida máxima',
+  'Parry also guards an ally: it can answer a monster next to you winding up a blow at another hero. Shield Brace or Hold Ground: heals you for #% of max health': 'Aparar também protege um aliado: pode responder a um monstro ao seu lado que prepara um golpe contra outro herói. Escudo Firme ou Manter Posição: cura você em #% da vida máxima',
   'Troll Picker\'s Hooks': 'Ganchos do Catador de Trolls',
   'Gash hits # or more: your next Rend deals #% more damage': 'Talho acerta # ou mais: seu próximo Dilacerar causa #% mais dano',
   'Flesher\'s Strop': 'Assentador do Descarnador',

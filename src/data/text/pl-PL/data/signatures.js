@@ -89,7 +89,7 @@ export const SIGNATURES = {
   'Stable Troll\'s Maul': 'Młot Trolla ze Stajni',
   'Stagger ends a wind-up: gain a shield of #% of max health for each wind-up it ends': 'Zachwianie przerywa szykowany cios: zyskujesz tarczę o wartości #% maks. zdrowia za każdy przerwany cios',
   'Ledgehide Breeches': 'Spodnie ze Skóry z Półek Skalnych',
-  'Parry also guards an ally: it can answer a monster next to you winding up a blow at another hero. Shield Brace or Hold Ground: gain a shield for #% of max health': 'Parowanie chroni też sojusznika: odpowiada potworowi obok ciebie, który szykuje cios w innego bohatera. Oparta Tarcza lub Utrzymanie Pozycji: zyskujesz tarczę równą #% maksymalnego zdrowia',
+  'Parry also guards an ally: it can answer a monster next to you winding up a blow at another hero. Shield Brace or Hold Ground: heals you for #% of max health': 'Parowanie chroni też sojusznika: odpowiada potworowi obok ciebie, który szykuje cios w innego bohatera. Oparta Tarcza lub Utrzymanie Pozycji: przywraca ci #% maksymalnego zdrowia',
   'Troll Picker\'s Hooks': 'Haki Trolla Zbieracza',
   'Gash hits # or more: your next Rend deals #% more damage': 'Rozpłatanie trafia co najmniej #: twoje następne Rozprucie zadaje o #% więcej obrażeń',
   'Flesher\'s Strop': 'Pas do Ostrzenia Mizdrownika',

@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/1990-javelin-bar.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1982-late-abilities-hunt-sessions-catalogue (the javelin's abilities) and 1933.
--- WHAT: hr_hunt_role_rules, ⟦role-rules⟧ full replace: the skirmisher's six slots. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
+-- WHAT: hr_hunt_role_rules, ⟦role-rules⟧ full replace: the skirmisher's six slots, and the grimoire's six after the wand's in the mage's. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
 -- NO PLAYER ROW MOVES. A hero with no bar of its own reads these as defaults. REVERSIBLE: re-apply 1933's block. EDGE: either.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- ════════════════════════════════════════════════════════════════════════
@@ -26,6 +26,12 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
   ('mage', 1, '{"id":"d_frost_lance","action":{"type":"ability","id":"frost_lance","store":"plain_ice_rune"},"conditions":[],"join":"and"}'::jsonb),
   ('mage', 2, '{"id":"d_arcane_barrier","action":{"type":"ability","id":"arcane_barrier","store":"plain_earth_rune"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":85}],"join":"and"}'::jsonb),
   ('mage', 3, '{"id":"d_hoarfrost","action":{"type":"ability","id":"hoarfrost","store":"plain_ice_rune"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
+  ('mage', 4, '{"id":"d_ink_lash","action":{"type":"ability","id":"ink_lash"},"conditions":[],"join":"and"}'::jsonb),
+  ('mage', 5, '{"id":"d_slow_rot","action":{"type":"ability","id":"slow_rot","store":"plain_poison_rune"},"conditions":[],"join":"and"}'::jsonb),
+  ('mage', 6, '{"id":"d_turn_the_page","action":{"type":"ability","id":"turn_the_page"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
+  ('mage', 7, '{"id":"d_last_page","action":{"type":"ability","id":"last_page"},"conditions":[],"join":"and"}'::jsonb),
+  ('mage', 8, '{"id":"d_blood_ledger","action":{"type":"ability","id":"blood_ledger"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":75}],"join":"and"}'::jsonb),
+  ('mage', 9, '{"id":"d_unwrite","action":{"type":"ability","id":"unwrite"},"conditions":[],"join":"and"}'::jsonb),
   ('melee_dps', 0, '{"id":"d_lunge","action":{"type":"ability","id":"lunge"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'::jsonb),
   ('melee_dps', 1, '{"id":"d_crack_plate","action":{"type":"ability","id":"crack_plate"},"conditions":[],"join":"and"}'::jsonb),
   ('melee_dps', 2, '{"id":"d_cross_cut","action":{"type":"ability","id":"cross_cut"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
@@ -41,7 +47,7 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
   ('ranger', 5, '{"id":"d_skewer","action":{"type":"ability","id":"skewer"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('ranger', 6, '{"id":"d_firepot","action":{"type":"ability","id":"firepot","store":"plain_fire_rune"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('skirmisher', 0, '{"id":"d_pinning_throw","action":{"type":"ability","id":"pinning_throw"},"conditions":[],"join":"and"}'::jsonb),
-  ('skirmisher', 1, '{"id":"d_impale","action":{"type":"ability","id":"impale"},"conditions":[],"join":"and"}'::jsonb),
+  ('skirmisher', 1, '{"id":"d_impale","action":{"type":"ability","id":"impale"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'::jsonb),
   ('skirmisher', 2, '{"id":"d_spear_volley","action":{"type":"ability","id":"spear_volley"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('skirmisher', 3, '{"id":"d_hunters_resolve","action":{"type":"ability","id":"hunters_resolve"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":70}],"join":"and"}'::jsonb),
   ('skirmisher', 4, '{"id":"d_shield_brace","action":{"type":"ability","id":"shield_brace"},"conditions":[{"metric":"self_hp_pct","op":"lt","value":60}],"join":"and"}'::jsonb),
@@ -60,7 +66,7 @@ begin
     v := public.hr_hunt_slot_check(r.slot);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY: the % default slot % is refused: %', r.role, r.ord, v; end if;
   end loop;
-  if (select count(*) from public.hr_hunt_role_rules) <> 32 or (select count(distinct role) from public.hr_hunt_role_rules) <> 6 then
+  if (select count(*) from public.hr_hunt_role_rules) <> 38 or (select count(distinct role) from public.hr_hunt_role_rules) <> 6 then
     raise exception 'VERIFY: % default slots of % roles', (select count(*) from public.hr_hunt_role_rules), (select count(distinct role) from public.hr_hunt_role_rules); end if;
   select string_agg(distinct w.weapon_type, ', ') into t from public.hr_hunt_weapon_roles w
    where w.discipline is not null

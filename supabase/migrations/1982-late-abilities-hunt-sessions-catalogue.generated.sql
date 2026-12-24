@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: e8b3010d470650c47a5f59b48a83f2cabd675b6b2cef0a794cf04ecdac60dfb4
+--   digest: b731d013048ec6fec084ace9588af1cd55720f52da469344e4fad7dcd7888454
 --   68 supplies, 236 hunts (named + training), 46 limits, 23 end reasons,
 --   1500 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 82 abilities, 10 action-set options, 37 hunt grounds
@@ -1199,7 +1199,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 67, null, null),
   ('arrowfall', array['ranged']::text[], 'offense', 10000, 12, null, 3, true, 39, null, 'raking_shot'),
   ('barbed_arrow', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 38, null, 'precision_shot'),
-  ('barbed_spear', array['javelin']::text[], 'offense', 6000, 6, null, 0, true, 55, null, 'impale'),
+  ('barbed_spear', array['javelin']::text[], 'offense', 8000, 6, null, 0, true, 55, null, 'impale'),
   ('bind_wounds', array['ranged']::text[], 'heal', 15000, 15, null, 0, true, 37, 'mend', null),
   ('blood_ledger', array['grimoire']::text[], 'support', 16000, 15, null, 0, true, 61, 'mend', null),
   ('bristle', array['shield']::text[], 'support', 12000, 8, null, 0, true, 8, null, 'frost_slam'),
@@ -1214,7 +1214,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('dug_in', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 48, null, 'take_cover'),
   ('ember_bed', array['destruction']::text[], 'offense', 10000, 22, 'chalked_fire_rune', 0, true, 70, null, 'hoarfrost'),
   ('ember_dart', array['destruction']::text[], 'offense', 6000, 20, 'chalked_fire_rune', 0, true, 68, null, 'frost_lance'),
-  ('finishing_throw', array['javelin']::text[], 'offense', 8000, 10, null, 0, true, 54, null, null),
+  ('finishing_throw', array['javelin']::text[], 'offense', 10000, 10, null, 0, true, 54, null, null),
   ('fireball', array['destruction']::text[], 'offense', 8000, 25, 'chalked_fire_rune', 0, true, 64, null, null),
   ('firepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_fire_rune', 1, true, 44, 'flame_volley', null),
   ('flame_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 3, null, null),
@@ -1232,9 +1232,9 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 66, null, null),
   ('hold_ground', array['javelin']::text[], 'support', 14000, 10, null, 0, true, 56, null, 'shield_brace'),
   ('hunters_mark', array['ranged']::text[], 'support', 12000, 8, null, 0, true, 33, null, null),
-  ('hunters_resolve', array['javelin']::text[], 'offense', 12000, 10, null, 0, true, 52, 'mend', null),
+  ('hunters_resolve', array['javelin']::text[], 'offense', 14000, 10, null, 0, true, 52, 'mend', null),
   ('hush', array['destruction']::text[], 'support', 18000, 30, null, 0, true, 71, null, 'arcane_barrier'),
-  ('impale', array['javelin']::text[], 'offense', 6000, 6, null, 0, true, 50, 'precision_shot', null),
+  ('impale', array['javelin']::text[], 'offense', 8000, 6, null, 0, true, 50, 'precision_shot', null),
   ('ink_lash', array['grimoire']::text[], 'offense', 6000, 20, null, 0, true, 57, null, null),
   ('iron_wall', array['shield']::text[], 'support', 20000, 25, 'chalked_earth_rune', 0, true, 7, null, 'shelter'),
   ('kindled_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 11, 'flame_strike', null),
@@ -1245,7 +1245,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('measured_guard', array['sword']::text[], 'support', 12000, 10, null, 0, true, 18, null, 'reprisal'),
   ('nettle_field', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 80, null, 'green_sickness'),
   ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 14, null, null),
-  ('pinning_throw', array['javelin']::text[], 'offense', 8000, 8, null, 0, true, 49, null, null),
+  ('pinning_throw', array['javelin']::text[], 'offense', 10000, 8, null, 0, true, 49, null, null),
   ('power_strike', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 4, null, null),
   ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 35, null, null),
   ('press_on', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 15, null, 'lunge'),
@@ -1267,7 +1267,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('slip_away', array['ranged']::text[], 'support', 15000, 15, null, 0, true, 41, null, 'bind_wounds'),
   ('slow_rot', array['grimoire']::text[], 'offense', 6000, 15, 'chalked_poison_rune', 0, true, 59, null, null),
   ('slow_water', array['restoration']::text[], 'heal', 3000, 25, 'chalked_water_rune', 0, true, 78, null, 'greater_mend'),
-  ('spear_volley', array['javelin']::text[], 'offense', 9000, 10, null, 0, true, 51, 'raking_shot', null),
+  ('spear_volley', array['javelin']::text[], 'offense', 11000, 10, null, 0, true, 51, 'raking_shot', null),
   ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 75, null, null),
   ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 32, null, null),
   ('stand_fast', array['shield']::text[], 'heal', 12000, 8, null, 0, true, 5, 'mend', null),

@@ -172,10 +172,10 @@ const mutants = [
   { name: 'the page turns nothing', case: 'turn-the-page', edits: [['src/core/hunt/abilities.js', 'if (row.spreads) copyAfflictions(', 'if (false) copyAfflictions(']] },
   { name: 'a weakness is unwritten too', case: 'unwrite-bares', edits: [['src/core/hunt/targeting.js', '(pm < 1000 && isBare(unit) ? 1000 : pm)', '(isBare(unit) ? 1000 : pm)']] },
   { name: 'the resistance stays', case: 'unwrite-bares', edits: [['src/core/hunt/targeting.js', '(pm < 1000 && isBare(unit) ? 1000 : pm)', 'pm']] },
-  { name: 'the ledger is always open', case: 'blood-ledger', edits: [['src/core/hunt/damage.js', '  if (!st) return;\n  const got', '  if (!st) { u.hp += 1; return; }\n  const got']] },
-  { name: 'any monster\'s fall bursts', case: 'last-page', edits: [['src/core/hunt/damage.js', 'STATUSES[s.s] && STATUSES[s.s].burstPm > 0);\n  if (!st) return;', 'STATUSES[s.s] && STATUSES[s.s].burstPm > 0) || { s: \'last_page\', src: 1 };\n  if (!st) return;']] },
+  { name: 'the ledger feeds nothing', case: 'blood-ledger', edits: [['src/core/hunt/damage.js', 'drinkBack(source, ability.id, r.dmg, sc);', ';']] },
+  { name: 'the last page reaches the whole field', case: 'last-page', edits: [['src/core/hunt/damage.js', 'cheb(o, dead) <= BURST_TILES', 'true']] },
   { name: 'the last page is blank', case: 'last-page', edits: [['src/core/hunt/damage.js', 'burstOf(inst, sc, target);', ';']] },
-  { name: 'Impale stops at one', case: 'impale-line', edits: [['src/data/abilities.js', "target: 'line', len: 3, maxHits: 2", "target: 'line', len: 3, maxHits: 1"]] },
+  { name: 'Impale stops at one', case: 'impale-line', edits: [['src/data/abilities.js', "maxHits: 2, hitPm: ", "maxHits: 1, hitPm: "]] },
 ];
 
 await suiteH4('hunt-core/new-weapons', cases, mutants);

@@ -63,6 +63,7 @@ export const AS_IS = Object.freeze({
 export const RUNTIME_MODULES = Object.freeze({
   'src/app/iron/entry.js': 'src/app/iron/entry-door.js imports the new interface\'s first screens by URL beside the game half while the switch is on (?ui=iron)',
   'src/app/steam-door.js': 'src/app/game-half.js imports Sign in with Steam by URL, only in the desktop app with Steam running (lane/steam-1217)',
+  'src/app/hero-create.js': 'src/app/hero-create-door.js imports the creation step by URL the first time a player makes a hero (the town\'s boot path, 2026-12-24)',
   'src/shell/windows/game-master-body.js': 'src/shell/windows/game-master.js imports it by URL on the window\'s first open',
   'src/shell/notice-watch.js': 'src/shell/watch-doors.js imports the watch on the Game Master\'s notices by URL once the World is up',
   'src/shell/notice-bar.js': 'src/shell/notice-watch.js imports the bar by URL when the first notice waits; the Announce page shares it',
@@ -93,6 +94,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/boss-iron.js': 'src/shell/windows/boss-door.js imports the new interface\'s Call Out and Boss Hall by URL on the first ground with a boss while the switch is on',
   'src/shell/windows/plan-share.js': 'src/shell/windows/plan-share-door.js imports Share plan by URL on the window\'s first open (lane/qa12-fixes)',
   'src/shell/widgets/iron-loadouts.js': 'src/shell/widgets/iron-bar.js imports the action bar\'s Loadout menu by URL the first time the menu opens',
+  'src/shell/windows/hunt-ready.js': 'src/shell/renderers.js imports Hunt Preparation by URL on the window\'s first open',
   'src/shell/windows/hunts-iron.js': 'src/shell/windows/hunts.js imports the new interface\'s Hunts window by URL on its first open while the switch is on',
   'src/shell/widgets/iron-hud.js': 'src/shell/widgets/iron-door.js imports the new interface\'s HUD by URL before the game is mounted, only with ?ui=iron on',
   'src/shell/windows/character/iron.js': 'src/shell/windows/character/index.js imports the new interface\'s Character window by URL on its first open while the switch is on',

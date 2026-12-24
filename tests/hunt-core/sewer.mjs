@@ -59,17 +59,17 @@ async function load(root) {
   M.terrain = await imp('src/data/world/terrain.js');
   M.mapc = await imp('src/world/core/map-compile.js');
   M.sets = await imp('src/data/world/atlas-sets.js');
-  M.classes = await imp('src/data/monster-classes.js');
+  M.audit = await imp('src/data/monster-audit.js');
   M.tut = await imp('src/data/hunt-tutorial.js');
   M.hunts = await imp('src/data/hunts.js');
   M.danger = await imp('src/data/danger.js');
   M.recruits = await imp('src/data/recruits.js');
   M.hl = await imp('src/shell/hunt-list.js');
-  M.cm = await imp('src/data/condition-metrics.js');
+  M.cm = { ...await imp('src/data/condition-metrics.js'), ...await imp('src/data/checks/condition-metrics.js') };
   M.kit = await imp('src/data/start-kit.js');
   M.xp = await imp('src/core/xp.js');
   M.supplies = await imp('src/data/supplies.js');
-  M.roles = await imp('src/data/hunt-roles.js');
+  M.roles = { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') };
   M.hs = await imp('src/core/hunt-spawn.js');
   M.ws = await imp('src/core/hunt/world-step.js');
   M.basics = await imp('src/data/supply-basics.js');
@@ -80,15 +80,15 @@ async function load(root) {
   M.trades = await imp('src/data/trades.js');
   M.tally = await imp('src/data/tally-tasks.js');
   M.items = await imp('src/data/items.js');
-  M.abilities = await imp('src/data/abilities.js');
+  M.abilities = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.rules = await imp('src/data/rule-subjects.js');
   M.blessings = await imp('src/data/blessings.js');
   /* the ONE Blessing's price (lane/level-costs): hours of the wage at the hero's Level */
   M.wage = await imp('src/core/wage.js');
   M.sessions = await imp('src/data/hunt-sessions.js');
   M.coreModel = await imp('src/data/core-model.js');
-  M.runes = await imp('src/data/runes.js');
-  M.consumables = await imp('src/data/consumables.js');
+  M.runes = { ...await imp('src/data/runes.js'), ...await imp('src/data/checks/runes.js') };
+  M.consumables = { ...await imp('src/data/consumables.js'), ...await imp('src/data/checks/consumables.js') };
   return M;
 }
 
@@ -507,7 +507,7 @@ const cases = {
     return null;
   },
   'formation-rows': (M) => {
-    const bad = M.classes.auditRoster(M.MONSTERS);
+    const bad = M.audit.auditRoster(M.MONSTERS);
     if (bad.length) return 'roster audit: ' + bad.join('; ');
     for (const id of SEWER) {
       const m = M.MONSTERS[id];
@@ -2636,7 +2636,7 @@ const mutants = [
     edits: [['src/data/hunt-grounds.js', "pocket([15, 5, 21, 10], ['rat', 18, 7], ['rat', 19, 6]),", "pocket([15, 5, 21, 10], ['rat_king', 18, 7]),"]] },
   { name: 'the King\'s hall is kept for a party again', case: 'one-king',
     edits: [['src/data/hunt-grounds.js', "      pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]),", "      { ...pocket([51, 17, 57, 29], ['rat_king', 55, 23], ['drain_rat', 54, 21], ['drain_rat', 54, 25]), forParty: 2 },"],
-      ['src/data/hunt-grounds.js', "    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');", '']] },
+      ['src/data/checks/hunt-grounds.js', "    if (p && p.forParty !== undefined) bad('pocket ' + i + ' forParty is retired: one kind of hunt (Tyler 2026-12-12)');", '']] },
   /* THE FIRST HOUR (lane/b-first-hour, 2026-10-28) */
   /* THE PANEL, ROUND 2 (2026-11-01): the coach's load before hunt 2, a return's stale cards, What next's goals */
   { name: 'Decide once is back before the second hunt', case: 'tutorial-town-chain',

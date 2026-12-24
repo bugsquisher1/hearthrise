@@ -64,7 +64,6 @@ const stepCapeSteadyPm = (tier) => STEP_CAPE.firstPm + STEP_CAPE.tierPm * (tier 
    material tier's own economic curve rather than a hand-guessed number.
    value multipliers: [0.6, 1.3, 5, 15, 45, 130, 360] for tiers 1..7.       */
 const TIER_VALUE = [0.6, 1.3, 5, 15, 45, 130, 360];
-const RARITY = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'legendary', 'mythic'];
 const priced = (vmul, tier) => Math.max(1, Math.round((vmul * TIER_VALUE[tier - 1]) / 5) * 5);
 
 export const SLOT_ITEMS = withGearStats({
@@ -159,7 +158,7 @@ export const SLOT_ITEMS = withGearStats({
      30, book priced like its rungs, armourClass cape so it never counts toward a plate set) and its plain stats help every way to fight (the
      plan's rule): the ladder's cut between the Houndskin's 70 and the Trollhide's 150, and a point of damage for each style. Ships plain until
      the cloak's perks (Slip, Stride) are hooked. */
-  warband_bulwark: { n: 'Warband Bulwark', icon: '🦸', v: priced(240, 3), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 3, rarity: 'rare',      reqSkill: 'level', ...onTier(3), steadyPm: 25 },
+  warband_bulwark: { n: 'Warband Cloak', icon: '🦸', v: priced(240, 3), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 3, rarity: 'rare',      reqSkill: 'level', ...onTier(3), steadyPm: 25 },
   shadowsilk_cape: { n: 'Spidersilk Cape', icon: '🦸', v: priced(240, 5), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 5, rarity: 'legendary', reqSkill: 'level', reqLv: 63, steadyPm: 35 },
   dawnlit_mantle:  { n: 'Dawnlit Mantle',  icon: '🦸', v: priced(240, 7), type: 'armor', slot: 'cape', armourClass: 'cape', tier: 7, rarity: 'mythic',    reqSkill: 'level', ...onTier(7), steadyPm: 45 },
 
@@ -242,42 +241,3 @@ export const TRAIT_BASE_HOLDS = Object.freeze({
   cobalt_earrings: '4.21', cobalt_necklace: '4.21',
   wolfram_ring: '4.21', cerecloth_cloak: '4.21',
 });
-
-export const SLOT_DESC = {
-  bronze_arrows: 'Plain arrows with blunt bronze heads. They\'re free, and you never run out of them',
-  steel_arrows: 'Arrows with needle-sharp steel points. They fly straight even at long range',
-  mithril_arrows: 'Arrows with light mithril heads. They fly so fast you can barely see them, and they don\'t bend on armor',
-  rune_arrows: 'Arrows with rune-carved points. They hit a lot harder than you\'d expect from something so light',
-  emberhead_arrows: 'Arrows with emberforged heads that never fully cool down. They\'re still glowing when they hit',
-  dawnpoint_arrows: 'Arrows with dawnsteel points. They\'re the best arrows there are, and you\'ll burn through them by the quiverful',
-  bronze_bolts: 'Plain bolts with blunt bronze heads. They\'re free, and you never run out of them',
-  steel_bolts: 'Short bolts with hard steel points. A crossbow drives them deep',
-  mithril_bolts: 'Light mithril bolts, hard enough to go through a shield',
-  rune_bolts: 'Heavy bolts with rune-carved points. Few monsters stand up after one',
-  emberhead_bolts: 'Bolts with emberforged heads, still glowing when they hit',
-  dawnpoint_bolts: 'Bolts with dawnsteel points, the best a crossbow can fire',
-
-  copper_studs: 'Two small copper earrings, the kind a village smith makes for weddings. Fighters wear them for luck in a scrap',
-  fang_studs: 'Wolf fangs capped in bronze and worn as earrings. Trackers wear them for an edge in every fight',
-  spidereye_studs: 'A venom spider\'s eyes set in steel and worn as earrings. They help you find the soft spot on a monster',
-  wraithglass_drops: 'Earrings of cold glass with a wraith\'s veil melted into them. Light looks strange coming through them',
-  rubyfire_studs: 'Ruby earrings in rune-carved settings. They flash like sparks when the light hits them',
-  dragon_gem_earrings: 'A dragon\'s heart-gem cut in half to make a pair of earrings. It\'s the best work a gemcutter can do',
-
-  woolen_cloak: 'A plain wool cloak that keeps the rain off. It\'s the first cloak most people ever own',
-  warband_bulwark: 'Bear pelts sewn over a steel frame and worn on your back. Every hit you take lands a little softer',
-  houndskin_cloak: 'A cape for any fighter, with more force behind a blade or a hammer. Wolf pelts backed with bear hide, cut short for the swing',
-  shadowsilk_cape: 'A cape of spider silk, woven tight on a cave loom. It doesn\'t move, even when you\'re running',
-  dawnlit_mantle: 'A cape woven from duskwood thread with strands of dawnsteel through it. The hem shines when the sun\'s up',
-
-  wolfbone_torc: 'A wolf bone necklace bound in bronze. Hunters keep count of their kills on it',
-  spidersilk_choker: 'A tight necklace of spider silk spun with gold thread',
-  warlords_torc: 'Two warlords\' badges melted down into one necklace. The second warlord didn\'t hand his over',
-  dawnbound_amulet: 'A dawnsteel and dragon gem amulet on a gold chain. It\'s worth more than most towns',
-
-  banded_signet: 'A copper ring with a bronze band around it. The Banded Company gave one to each of its soldiers',
-  seam_jasper_band: 'A plain steel band cut to hold a jasper from the Warrens seams. Smiths make them in pairs, one for each hand',
-  ruby_signet: 'A ruby as big as your thumbnail on a mithril band. Everyone notices it on your hand',
-  spellstone_ring: 'A warlock\'s cracked spellstone wrapped in runes. It still hums when a spell goes off',
-  dawnforged_signet: 'A ring forged from dawnsteel, death-steel and gold. It\'s about as tough as a ring gets',
-};

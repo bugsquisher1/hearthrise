@@ -193,6 +193,8 @@ const ARMS = {
       if (said(r) !== 'demo_no_gift' || await w.owner(id) !== from) no('a Rare ' + what + ' a demo account answered ' + js(r));
     }
     await db.query('update public.steam_links set game_at = now() where user_id = $1', [D]);
+    await db.query("update public.hr_flags set enabled = false where key = 'steam_demo'");
+    await db.query("update public.hr_flags set enabled = false where key = 'wipe_announced'");   // as the wipe leaves it
     const id = await w.rare(E, D), r = await w.give(E, D, id);
     if (said(r) !== undefined && said(r) !== 'ok' || await w.owner(id) !== D) no('after buying the game a gift answered ' + js(r));
   },
@@ -213,6 +215,14 @@ const ARMS = {
   async 'SD-WIPE'(db, w, no) {
     await w.level(D, DEMO_LEVEL_END);
     await w.market();
+    /* the demo is open, so the hold is on and can't come off; it stays when the demo closes, until it is turned off by itself */
+    const hold = () => one(db, "select enabled from public.hr_flags where key = 'wipe_announced'");
+    const off = async () => { await db.query('savepoint off'); try { await db.query("update public.hr_flags set enabled = false where key = 'wipe_announced'"); return true; } catch { await db.query('rollback to savepoint off'); return false; } };
+    if (await hold() !== true) no('the demo is open with its accounts free to trade once bought');
+    if (await off()) { no('the hold came off under an open demo'); return; }
+    await db.query("update public.hr_flags set enabled = false where key = 'steam_demo'");
+    if (await hold() !== true) no('closing the demo let its accounts trade');
+    if (!await off()) { no('with the demo closed the hold could not come off'); return; }
     await db.query('update public.steam_links set game_at = now() where user_id = $1', [D]);
     const free = await w.trades(D);
     if (Object.values(free).some((v) => HELD.includes(v))) no('an account that bought the game is held with no wipe announced: ' + js(free));
@@ -255,6 +265,7 @@ const ARMS = {
     await db.query('update public.steam_links set game_at = now() where user_id = $1', [D]);
     const at = await starts(w, D);
     if (at.enter !== 'ok' || Object.values(at).some((v) => String(v).startsWith('demo_'))) no('after buying the game: ' + js(at));
+    await db.query("update public.hr_flags set enabled = false where key = 'wipe_announced'");   // as the wipe leaves it
     if (Object.values(await w.trades(D)).some((v) => HELD.includes(v))) no('after buying the game trade is refused');
   },
 };
@@ -284,6 +295,8 @@ const MUTANTS = [
   ['SD-CHANGE', 'a change of ground is not asked', inBody('hr_hunt_change(integer,text,uuid)', 'v_r := public.hr_demo_refusal(v_uid, p_slot);', '')],
   ['SD-WIPE', 'buying the game frees a kept account before a wipe', inBody(HOLD, "when public.hr_flag_on('wipe_announced') then 'wipe_hold'", '')],
   ['SD-WIPE', 'kept accounts are always held', inBody(HOLD, "when public.hr_flag_on('wipe_announced') then", 'when true then')],
+  ['SD-WIPE', 'the demo opens without the hold', inBody('hr_demo_flags()', "if new.key = 'steam_demo' and new.enabled then", 'if false then')],
+  ['SD-WIPE', 'the hold comes off under an open demo', inBody('hr_demo_flags()', "and public.hr_flag_on('steam_demo') then", 'and false then')],
   ['SD-WIPE', 'a held order is met', inBody(TAKE, over('v_w.user_id'), '')],
   ['SD-WIPE', 'a held piece order is met', inBody('hr_market_piece_list(uuid,integer,uuid,uuid,bigint)', over('v_w.user_id'), '')],
   ['SD-WIPE', 'a held listing is met', inBody('hr_market_want_place(uuid,integer,uuid,text,bigint,bigint)', over('v_l.user_id'), '')],

@@ -16,14 +16,14 @@ const V = sourceQuery(ROOT);
 async function load(root) {
   const M = await loadCore(root), imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   M.root = root;
-  M.D = await imp('src/data/roads.js');
+  M.D = { ...await imp('src/data/roads.js'), ...await imp('src/data/checks/roads.js') };
   M.R = await imp('src/core/roads.js');
   M.RR = await imp('src/core/hunt/road-rows.js');
   M.AM = await imp('src/core/hunt/amount.js');
-  M.AD = await imp('src/data/abilities.js');
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.RO = await imp('src/data/monster-roles.js');
   M.TR = await imp('src/core/hunt/talent-rows.js');
-  M.ST = await imp('src/data/statuses.js');
+  M.ST = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   return M;
 }
 
@@ -328,7 +328,7 @@ const mutants = [
   { name: 'a hero shields itself with its party cut', case: 'the-party-shares', edits: [[RR, 'if (!x || j === i) return;', 'if (!x) return;']] },
   { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: heldMult(int(c.guardedPm))', 'party: 1']] },
   { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
-  { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, '.filter((a) => a.counter)', '']] },
+  { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, 'if (r.counter && a.counter) o.cdPm', 'if (r.counter) o.cdPm']] },
   { name: 'a Vow that costs Health costs none', case: 'counters-and-health', edits: [[RR, 'u.maxHp = r.hp > 0 ? Math.max(u.maxHp, max) : max;', 'u.maxHp = Math.max(u.maxHp, max);']] },
   { name: 'a hunt starts short of the Health Talents give', case: 'counters-and-health', edits: [[RR, 'if (full || u.hp > u.maxHp) u.hp = u.maxHp;', '']] },
   { name: 'the older chain reads no Talent', case: 'the-older-chain-lands-them', edits: [[DM, 'const k = roadsOff(inst, source, target, cc);', 'const k = 1;']] },

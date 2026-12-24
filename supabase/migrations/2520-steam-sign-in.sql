@@ -21,14 +21,17 @@
 --       server decided on. `ticket` is the SHA-256 of the ticket (never the ticket), UNIQUE: a ticket is spent by its first decision,
 --       whatever that was. `net` is the salted network hash (hr_play_net_hash), never an address. RLS on, no client privilege.
 --   steam_door_rate (bucket pk, minute, n)  NEW. The unauthenticated door's counter: `net:<hash>` (20 sign-ins a minute), `ask:net:<hash>`
---       (20 questions a minute, which never ask Steam) and `all` (3,000 sign-ins a minute; Steam's own limit is 100,000 calls a day a key). Rows over an hour old are swept by the door itself.
+--       (20 questions a minute, which never ask Steam) and `all` (3,000 sign-ins a minute). Steam's own limit is 100,000 calls a day a key, so three
+--       more count a UTC day: `day:net:<hash>` (500 sign-ins), `day:bad:<hash>` (30 tickets Steam refused) and `day:all`, the calls asked of Steam
+--       (one from the demo, two from the game): at 50,000 it leaves one maintenance_alerts row. The door sweeps minutes over an hour old and days gone by.
 --   hr_feature_switches 'steam_sign_in'  NEW ROW, scope off. off: nothing is asked of Steam and nothing is written. accounts / testers:
 --       those accounts may link and sign in, nobody may create. everyone: open.
 --   hr_flags 'steam_demo'  NEW ROW, off. The demo's own switch, asked ON TOP of steam_sign_in, never instead. The Game Master's Switches page
 --       closes it on any day (2521-steam-demo.sql lists it there).
 --   p_app ('game' | 'demo') is which app's ticket Steam verified: the function asks Steam about that app's own App ID, so a client that
 --       names the wrong one brings a ticket Steam refuses.
---   hr_steam_door(p_ip, p_app, p_op) -> jsonb   engine only. Before Steam is asked: { ok } | { ok:false, error: off | rate_limited }.
+--   hr_steam_door(p_ip, p_app, p_op) -> jsonb   engine only. Before Steam is asked: { ok } | { ok:false, error: off | demo_closed | rate_limited |
+--       day_limited }. p_op 'refused' is the function's own word once Steam has refused a ticket (no caller can send it): it counts it and answers ok.
 --   hr_steam_sign_in(p_op, p_steam, p_ticket, p_ip, p_user, p_vac, p_app) -> jsonb   engine only, AFTER Steam has verified the ticket. p_steam is
 --       Steam's answer, never the client's word. p_op:
 --         sign-in  the linked account, or `unlinked` (a second account is never made silently)
@@ -58,7 +61,7 @@
 --
 -- ── COST (100x players: ~10,000 accounts) ────────────────────────────────
 --   steam_links one row an account (~80 bytes). steam_sign_ins ~200 bytes a sign-in; a session lasts until sign-out, so ~2,000 a day at
---   most, 180 days: ~70 MB at the cap, swept 20 rows a call. steam_door_rate: one row a network in the last hour. No per-tick row.
+--   most, 180 days: ~70 MB at the cap, swept 20 rows a call. steam_door_rate: one row a network in the last hour and up to two a network today. No per-tick row.
 --
 -- ── ROLLBACK ─────────────────────────────────────────────────────────
 --   Set the switch off (nothing else is needed). To remove: revoke and drop both functions, then the three tables and the switch row;
@@ -127,7 +130,7 @@ create table if not exists public.steam_door_rate (
   n      int         not null check (n >= 1)
 );
 comment on table public.steam_door_rate is
-  '2520-steam-sign-in.sql: how often the Steam sign-in door was knocked on this minute, by network and in all (hr_steam_door).';
+  '2520-steam-sign-in.sql: how often the Steam sign-in door was knocked on, by network and in all: this minute, and (day:) this UTC day (hr_steam_door).';
 
 alter table public.steam_links enable row level security;
 alter table public.steam_sign_ins enable row level security;
@@ -161,7 +164,14 @@ returns jsonb language plpgsql security definer set search_path = public, pg_cat
 declare
   c_net constant int := 20;      -- a network's, for the question and for the sign-ins apart
   c_all constant int := 3000;    -- everybody's sign-ins: far over a busy launch, since each one asks Steam
+  c_net_day constant int := 500;    -- a network's sign-ins a day, so no one place spends Steam's 100,000 calls
+  c_bad_day constant int := 30;     -- a network's tickets Steam refused a day
+  c_warn    constant int := 50000;  -- calls asked of Steam in a day: half its limit, told once a day
   v_ask constant text := case when p_op = 'status' then 'ask:' else '' end;
+  v_net constant text := 'net:' || coalesce(encode(public.hr_play_net_hash(p_ip), 'hex'), 'unknown');
+  v_bad constant text := 'day:bad:' || substr(v_net, 5);
+  v_calls constant int := case when p_app = 'demo' then 1 else 2 end;   -- whose ticket it is, then (the game) who owns it
+  v_day timestamptz := public.hr_utc_day_start(now());
   v_min timestamptz := date_trunc('minute', now());
   v_n   int;
 begin
@@ -171,19 +181,41 @@ begin
   then return jsonb_build_object('ok', false, 'error', 'off'); end if;
   if p_app = 'demo' and not public.hr_flag_on('steam_demo') then
     return jsonb_build_object('ok', false, 'error', 'demo_closed'); end if;
+  -- a ticket Steam has just refused: counted against its network, whatever the minute holds
+  if p_op = 'refused' then
+    insert into public.steam_door_rate as r (bucket, minute, n) values (v_bad, v_day, 1)
+    on conflict (bucket) do update set n = case when r.minute = excluded.minute then r.n + 1 else 1 end, minute = excluded.minute;
+    return jsonb_build_object('ok', true);
+  end if;
   -- a network first, so one that is over never uses up everybody's
   insert into public.steam_door_rate as r (bucket, minute, n)
-  values (v_ask || 'net:' || coalesce(encode(public.hr_play_net_hash(p_ip), 'hex'), 'unknown'), v_min, 1)
+  values (v_ask || v_net, v_min, 1)
   on conflict (bucket) do update set n = case when r.minute = excluded.minute then r.n + 1 else 1 end, minute = excluded.minute
   returning n into v_n;
   if v_n > c_net then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
-  if v_n = 1 then delete from public.steam_door_rate where minute < v_min - interval '1 hour'; end if;
+  if v_n = 1 then delete from public.steam_door_rate where minute < case when bucket like 'day:%' then v_day else v_min - interval '1 hour' end; end if;
   -- 'status' asks Steam nothing and signs nobody in, so it is held by network alone and never uses up everybody's sign-ins
   if p_op = 'status' then return jsonb_build_object('ok', true); end if;
+  if coalesce((select r.n from public.steam_door_rate r where r.bucket = v_bad and r.minute = v_day), 0) >= c_bad_day then
+    return jsonb_build_object('ok', false, 'error', 'day_limited'); end if;
+  insert into public.steam_door_rate as r (bucket, minute, n) values ('day:' || v_net, v_day, 1)
+  on conflict (bucket) do update set n = case when r.minute = excluded.minute then r.n + 1 else 1 end, minute = excluded.minute
+  returning n into v_n;
+  if v_n > c_net_day then return jsonb_build_object('ok', false, 'error', 'day_limited'); end if;
   insert into public.steam_door_rate as r (bucket, minute, n) values ('all', v_min, 1)
   on conflict (bucket) do update set n = case when r.minute = excluded.minute then r.n + 1 else 1 end, minute = excluded.minute
   returning n into v_n;
   if v_n > c_all then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  insert into public.steam_door_rate as r (bucket, minute, n) values ('day:all', v_day, v_calls)
+  on conflict (bucket) do update set n = case when r.minute = excluded.minute then r.n + v_calls else v_calls end, minute = excluded.minute
+  returning n into v_n;
+  if v_n >= c_warn and v_n - v_calls < c_warn then
+    insert into public.maintenance_alerts (source, ref, severity, message, detail)
+    values ('steam', 'steam-calls:' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD'), 'warn',
+            format('Steam sign-in has asked Steam %s times today. Steam stops answering at 100,000 a day, and then nobody signs in with Steam until the next day.', v_n),
+            jsonb_build_object('calls', v_n, 'steam_limit', 100000))
+    on conflict (ref) do nothing;
+  end if;
   return jsonb_build_object('ok', true);
 end $fn$;
 
@@ -1319,7 +1351,8 @@ revoke execute on function public.hr_assert_grant_hygiene(boolean)
 --     the journal's triggers attached; the switch row there; the hygiene detector quiet.
 -- (b) OFF: the door and the decision answer off and write nothing.
 -- (c) OPEN, inside the probe: an unknown Steam account is unlinked and makes no account; create makes one, with a token that stands in both
---     of the auth server's places; the same ticket is ticket_used; a second create answers the SAME account; a ban shuts it.
+--     of the auth server's places; the same ticket is ticket_used; a second create answers the SAME account; a ban shuts it. (d) the demo's
+--     own switch. (e) a day's refused tickets.
 do $chk$
 declare
   c_s   constant text := '76561197960265729';
@@ -1375,6 +1408,12 @@ begin
     v := public.hr_steam_sign_in('create', c_s, t[4], '192.0.2.1', null, false, 'game');
     if (v->>'user_id')::uuid is distinct from v_user or (v->>'created')::boolean then
       raise exception '2520 §4(c): one Steam account made a second account'; end if;
+    -- (e) THE DAY: the thirtieth ticket Steam refused shuts its network's door until the next day, and no other's.
+    if public.hr_steam_door('192.0.2.7', 'game', 'sign-in')->>'ok' is distinct from 'true' then raise exception '2520 §4(e): the open door is shut'; end if;
+    for i in 1..30 loop perform public.hr_steam_door('192.0.2.7', 'game', 'refused'); end loop;
+    if public.hr_steam_door('192.0.2.7', 'game', 'sign-in')->>'error' is distinct from 'day_limited'
+       or public.hr_steam_door('192.0.2.8', 'game', 'sign-in')->>'ok' is distinct from 'true' then
+      raise exception '2520 §4(e): refused tickets are not held by network'; end if;
     -- (d) THE DEMO: shut by its own switch; the full game's sign-in is kept on the link.
     update public.hr_flags set enabled = false where key = 'steam_demo';
     if public.hr_steam_sign_in('sign-in', c_s, t[6], '192.0.2.1', null, false, 'demo')->>'error' is distinct from 'demo_closed'

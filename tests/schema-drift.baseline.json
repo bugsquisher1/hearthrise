@@ -4,21 +4,10 @@
   "produce when replayed in the apply order (tools/lib/apply-order.mjs).",
   "Regenerate ONLY with `node tests/schema-drift.mjs --write`, and only when the",
   "schema change was intended — the diff of this file is the review surface.",
-  "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
+  "What it can and cannot see is documented in the header of tests/schema-drift.mjs.",
+  "Two branches merge here by themselves (.gitattributes merge=union). If the merged list is not",
+  "what the merged migrations build, the check says which object, and --write settles it."
  ],
- "generated": "2026-12-24",
- "digest": "a067f8b9f06c48227d9d48622b0d719dd96d97a246a06dad2a18a1f5a58c62d8",
- "counts": {
-  "relations": 520,
-  "functions": 1487,
-  "policies": 127,
-  "indexes": 760,
-  "triggers": 195,
-  "constraints": 2432,
-  "columns": 3103,
-  "rls": 471,
-  "event_triggers": 1
- },
  "known_production_delta": null,
  "inventory": {
   "relations": [
@@ -541,7 +530,8 @@
    "r trait_rerolls",
    "r world_finds",
    "v hr_gm_action_day",
-   "v hr_market_items"
+   "v hr_market_items",
+   ""
   ],
   "functions": [
    "beta_invite_check(p_code text)",
@@ -640,6 +630,7 @@
    "hr_base_colors_problem(p_colors jsonb)",
    "hr_base_regions()",
    "hr_bench_buy(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_idem uuid)",
+   "hr_bench_buy_shown(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_goods jsonb, p_idem uuid)",
    "hr_bench_gift()",
    "hr_bench_makes(p_user uuid, p_slot integer, p_bench text)",
    "hr_bench_run_view(p_user uuid, p_slot integer)",
@@ -1204,6 +1195,7 @@
    "hr_hunt_look_sig(p_instance uuid)",
    "hr_hunt_loot_book(p_user uuid, p_slot integer, p_items jsonb)",
    "hr_hunt_loot_freeze()",
+   "hr_hunt_loot_home(p_user uuid, p_slot integer, p_session uuid)",
    "hr_hunt_loot_rules(p_user uuid, p_slot integer, p_session uuid, p_intent uuid, p_items jsonb, p_at timestamp with time zone)",
    "hr_hunt_loot_unsold(p_user uuid, p_slot integer, p_item text)",
    "hr_hunt_member_read(p_s hunt_sessions)",
@@ -1252,6 +1244,7 @@
    "hr_hunt_role_default(p_role text, p_party text[])",
    "hr_hunt_role_defaults()",
    "hr_hunt_role_of(p_user uuid, p_slot integer)",
+   "hr_hunt_room_of(p_session uuid, p_user uuid, p_state jsonb)",
    "hr_hunt_room_risk_set(p_slot integer, p_hunt text, p_risk text, p_idem uuid)",
    "hr_hunt_rooms_prune(p_limit integer, p_id uuid)",
    "hr_hunt_roster(p_holder text, p_limit integer, p_lease_ms integer)",
@@ -1457,6 +1450,7 @@
    "hr_outfit_owned(p_user uuid, p_slot integer)",
    "hr_outfit_set(p_slot integer, p_outfit text, p_colors jsonb, p_idem uuid)",
    "hr_outfit_view(p_user uuid, p_slot integer)",
+   "hr_own_press_due(p_user uuid, p_slot integer, p_seated timestamp with time zone)",
    "hr_partied(p_user uuid, p_slot integer)",
    "hr_party_alone(p_party uuid, p_less_user uuid, p_less_slot integer)",
    "hr_party_away(p_user uuid, p_slot integer, p_joined timestamp with time zone)",
@@ -1662,10 +1656,12 @@
    "hr_social_friends(p_a uuid, p_b uuid)",
    "hr_social_look(p_user uuid, p_slot integer)",
    "hr_social_name(p_user uuid)",
+   "hr_social_named(p_viewer uuid, p_target text, OUT target_user uuid, OUT hero_slot integer, OUT named_only boolean)",
    "hr_social_nudge(p_user uuid, p_other uuid)",
    "hr_social_nudge_trg()",
    "hr_social_party_view(p_user uuid, p_slot integer)",
    "hr_social_person(p_user uuid)",
+   "hr_social_person_to(p_viewer uuid, p_user uuid, p_slot integer, p_named_only boolean)",
    "hr_social_poll(p_slot integer, p_slots integer[])",
    "hr_social_quiet(p_user uuid)",
    "hr_social_resolve(p_target text)",
@@ -1683,6 +1679,7 @@
    "hr_steam_door(p_ip text, p_app text, p_op text)",
    "hr_steam_sign_in(p_op text, p_steam text, p_ticket text, p_ip text, p_user uuid, p_vac boolean, p_app text)",
    "hr_steam_sign_ins_frozen()",
+   "hr_steady_after_wipe()",
    "hr_storage_chest_build(p_slot integer, p_chest text, p_price bigint, p_idem uuid)",
    "hr_storage_chest_name(p_slot integer, p_chest text, p_name text)",
    "hr_storage_chest_put(p_slot integer, p_chest text, p_items text[], p_pieces uuid[])",
@@ -1984,6 +1981,7 @@
    "hr_whisper_history_floor()",
    "hr_whisper_immutable()",
    "hr_whisper_row(w chat_whispers)",
+   "hr_whisper_row_to(p_viewer uuid, w chat_whispers)",
    "hr_whisper_send(p_slot integer, p_target text, p_body text, p_idem uuid)",
    "hr_whisper_zgm_gate()",
    "hr_whispers_recent()",
@@ -2030,7 +2028,8 @@
    "hr_xp_for_level(p_level integer)",
    "market_sales_prune(p_older interval)",
    "rls_auto_enable()",
-   "sync_profile_clan()"
+   "sync_profile_clan()",
+   ""
   ],
   "policies": [
    "account_bank :: account_bank own read",
@@ -2075,7 +2074,7 @@
    "clans :: clans readable",
    "clans :: hr_closed_anon",
    "company_flame :: company_flame_own",
-   "display_names :: display names readable",
+   "display_names :: display names own read",
    "display_names :: hr_closed_anon",
    "game_events :: hr_closed_admit",
    "game_saves :: own saves",
@@ -2154,12 +2153,13 @@
    "player_state :: player_state own read",
    "player_training_gear :: player_training_gear own read",
    "player_workers :: player_workers own read",
-   "profiles :: profiles readable",
+   "profiles :: profiles own read",
    "session_claims :: hr_closed_admit",
    "tower_progress :: tower_progress own read",
    "tower_runs :: tower_runs own read",
    "trait_pieces :: trait_pieces_own",
-   "world_finds :: world_finds_read"
+   "world_finds :: world_finds_read",
+   ""
   ],
   "indexes": [
    "account_bank_pkey",
@@ -2921,7 +2921,8 @@
    "world_finds_at_idx",
    "world_finds_char_idx",
    "world_finds_item_idx",
-   "world_finds_pkey"
+   "world_finds_pkey",
+   ""
   ],
   "triggers": [
    "account_bank :: hr_bank_row_chest",
@@ -3023,6 +3024,7 @@
    "hunt_sessions :: hr_life_hunt",
    "hunt_sessions :: hr_setup_gear_close",
    "hunt_sessions :: hr_setup_gear_open",
+   "hunt_sessions :: hr_steady_after_wipe",
    "hunt_sessions :: hr_tower_run_end",
    "hunt_sessions :: hr_training_close_hours",
    "hunt_sessions :: hunt_sessions_carry_land",
@@ -3118,7 +3120,8 @@
    "trait_pieces :: hr_piece_unopened_found",
    "trait_pieces :: hr_piece_unopened_used",
    "trait_pieces :: hr_rare_round_found",
-   "world_finds :: hr_gm_wall"
+   "world_finds :: hr_gm_wall",
+   ""
   ],
   "constraints": [
    "account_bank :: account_bank_chest",
@@ -4095,6 +4098,7 @@
    "hr_hunt_abilities :: hr_hunt_abilities_ammo_check",
    "hr_hunt_abilities :: hr_hunt_abilities_cd_ms_check",
    "hr_hunt_abilities :: hr_hunt_abilities_check",
+   "hr_hunt_abilities :: hr_hunt_abilities_check1",
    "hr_hunt_abilities :: hr_hunt_abilities_disciplines_check",
    "hr_hunt_abilities :: hr_hunt_abilities_lane_check",
    "hr_hunt_abilities :: hr_hunt_abilities_mana_check",
@@ -5125,6 +5129,7 @@
    "hunt_session_tally :: hunt_session_tally_raw_xp_check",
    "hunt_session_tally :: hunt_session_tally_report_ck",
    "hunt_session_tally :: hunt_session_tally_session_id_fkey",
+   "hunt_session_tally :: hunt_session_tally_stored_check",
    "hunt_session_tally :: hunt_session_tally_supplies_check",
    "hunt_session_tally :: hunt_session_tally_xp_check",
    "hunt_session_tally :: hunt_session_tally_xp_event_check",
@@ -5236,6 +5241,7 @@
    "party_guides :: party_guides_guide_fkey",
    "party_guides :: party_guides_party_id_fkey",
    "party_guides :: party_guides_pkey",
+   "party_guides :: party_guides_priced_check",
    "party_guides :: party_guides_shares_check",
    "party_hunt :: party_hunt_ended_ck",
    "party_hunt :: party_hunt_party_id_fkey",
@@ -5552,7 +5558,8 @@
    "trait_rerolls :: trait_rerolls_user_id_fkey",
    "world_finds :: world_finds_one_in_check",
    "world_finds :: world_finds_pkey",
-   "world_finds :: world_finds_source_kind_check"
+   "world_finds :: world_finds_source_kind_check",
+   ""
   ],
   "columns": [
    "account_bank.chest_id text",
@@ -5729,6 +5736,8 @@
    "chat_blocks.blocked_id uuid NOT NULL",
    "chat_blocks.blocker_id uuid NOT NULL",
    "chat_blocks.created_at timestamp with time zone",
+   "chat_blocks.hero_slot smallint",
+   "chat_blocks.named_only boolean NOT NULL",
    "chat_messages.audience uuid[]",
    "chat_messages.body text NOT NULL",
    "chat_messages.channel text NOT NULL",
@@ -5752,8 +5761,10 @@
    "chat_whispers.from_slot smallint",
    "chat_whispers.from_weapon text",
    "chat_whispers.id uuid NOT NULL",
+   "chat_whispers.named_only boolean NOT NULL",
    "chat_whispers.to_id uuid NOT NULL",
    "chat_whispers.to_name text NOT NULL",
+   "chat_whispers.to_slot smallint",
    "chest_luck.opens bigint NOT NULL",
    "chest_luck.slot integer NOT NULL",
    "chest_luck.stokes jsonb NOT NULL",
@@ -5797,8 +5808,10 @@
    "clan_invites.created_at timestamp with time zone NOT NULL",
    "clan_invites.declined_at timestamp with time zone",
    "clan_invites.expires_at timestamp with time zone NOT NULL",
+   "clan_invites.hero_slot smallint",
    "clan_invites.id uuid NOT NULL",
    "clan_invites.invited_by uuid NOT NULL",
+   "clan_invites.named_only boolean NOT NULL",
    "clan_invites.revoked_at timestamp with time zone",
    "clan_invites.user_id uuid NOT NULL",
    "clan_ledger.at timestamp with time zone NOT NULL",
@@ -5939,6 +5952,8 @@
    "friend_marks.user_id uuid NOT NULL",
    "friend_requests.created_at timestamp with time zone NOT NULL",
    "friend_requests.from_id uuid NOT NULL",
+   "friend_requests.hero_slot smallint",
+   "friend_requests.named_only boolean NOT NULL",
    "friend_requests.to_id uuid NOT NULL",
    "game_events.event_type text NOT NULL",
    "game_events.id bigint NOT NULL",
@@ -6810,6 +6825,7 @@
    "hr_hunt_abilities.lane text NOT NULL",
    "hr_hunt_abilities.mana integer NOT NULL",
    "hr_hunt_abilities.ord integer NOT NULL",
+   "hr_hunt_abilities.pair text",
    "hr_hunt_abilities.rune text",
    "hr_hunt_abilities.takes text",
    "hr_hunt_action_ids.id text NOT NULL",
@@ -7990,6 +8006,7 @@
    "hunt_session_tally.report jsonb NOT NULL",
    "hunt_session_tally.session_id uuid NOT NULL",
    "hunt_session_tally.slot integer NOT NULL",
+   "hunt_session_tally.stored jsonb NOT NULL",
    "hunt_session_tally.supplies jsonb NOT NULL",
    "hunt_session_tally.supply_gold bigint NOT NULL",
    "hunt_session_tally.taken jsonb NOT NULL",
@@ -8173,6 +8190,7 @@
    "party_guides.guide text NOT NULL",
    "party_guides.hired_at timestamp with time zone NOT NULL",
    "party_guides.party_id uuid NOT NULL",
+   "party_guides.priced jsonb NOT NULL",
    "party_guides.shares integer NOT NULL",
    "party_guides.started_at timestamp with time zone",
    "party_hunt.accrued_to timestamp with time zone NOT NULL",
@@ -8657,7 +8675,8 @@
    "world_finds.slot integer NOT NULL",
    "world_finds.source_id text NOT NULL",
    "world_finds.source_kind text NOT NULL",
-   "world_finds.user_id uuid NOT NULL"
+   "world_finds.user_id uuid NOT NULL",
+   ""
   ],
   "rls": [
    "account_bank rls=true force=false",
@@ -9130,10 +9149,12 @@
    "trait_piece_seats rls=true force=false",
    "trait_pieces rls=true force=false",
    "trait_rerolls rls=true force=false",
-   "world_finds rls=true force=false"
+   "world_finds rls=true force=false",
+   ""
   ],
   "event_triggers": [
-   "ensure_rls on ddl_command_end"
+   "ensure_rls on ddl_command_end",
+   ""
   ]
  }
 }

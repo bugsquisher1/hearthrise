@@ -16,7 +16,7 @@ export function paintFace(doc, canvas, cs, px) {
   attr(canvas, 'data-look', sig);
   const v = new URL(import.meta.url).searchParams.get('v') || '';
   const draw = (art, masks) => {
-    const at = canvas.getAttribute('data-look') === sig ? outfitHead(art, sprite) : null;
+    const at = canvas.getAttribute('data-look') === sig ? outfitHead(art, sprite, doc) : null;
     if (at) drawOutfit(canvas, art, sprite, { dir: 's', scale: 2, dyes, masks, crop: [Math.round(at.cx - px / 2), at.top - 2, px, px] });
   };
   outfitArt(doc, v, [sprite]).then((art) => {

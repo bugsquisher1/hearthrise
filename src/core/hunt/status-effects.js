@@ -1,7 +1,7 @@
 // ============================================================
 // src/core/hunt/status-effects.js — WHAT A UNIT'S STATUSES DO NOW (the general status system's one reader, lane/e2-e3-statuses, E2)
 //
-// Every engine reader of a status effect asks here, never a status by name: damage.js (takenPm, dealtPm, armorPm, slowPm), heal-cut.js
+// Every engine reader of a status effect asks here, never a status by name: damage.js (takenPm, dealtPm, armorPm, slowPm, quickPm), heal-cut.js
 // (healCutPm), monster-spells.js (silence). The rows and their keys are src/data/statuses.js's.
 //
 // effectPm(u, field)  a unit's value of one effect, permille, over its keys (statuses.js STATUS_KEYS):
@@ -28,6 +28,7 @@ const VALUE = Object.freeze({
   dealtPm: (u, row) => n(row.dealtPm),
   armorPm: (u, row) => n(row.armorPm),
   slowPm: (u, row, st) => slowAt(row, st.scale),
+  quickPm: (u, row) => n(row.quickPm),
   healCutPm: (u, row, st) => (!row.healCutPm ? 0
     : isHero(u) ? Math.floor((row.healCutPm.hero * (Number.isInteger(st.scale) ? st.scale : 1000)) / 1000) : row.healCutPm.monster),
   /* A WIND-UP'S SLOW (monster-spells.js begin, damage.js slowedWindup): the stack's slow at its wind-up share (`wu`, a branch's: Slowing
@@ -87,6 +88,12 @@ export function effectPm(u, field, standing, only) {
 }
 
 const NO_STACKS = Object.freeze([]);
+
+/** WAS MONSTER `u` JUST PULLED (statuses.js `pulled`: Reap)? The one question for whatever reads a pull: a Trait, a Talent, a move. */
+export const wasPulled = (u) => Array.isArray(u.statuses) && u.statuses.some((st) => { const r = rowOfStack(st); return !!r && r.pulled === true && st.left > 0; });
+
+/** Is monster `u`'s every resistance gone now (statuses.js `bares`: Unwrite)? */
+export const isBare = (u) => Array.isArray(u.statuses) && u.statuses.some((st) => { const r = rowOfStack(st); return !!r && r.bares === true && st.left > 0; });
 /* one standing effect into the keys map (effectPm): its slot as a row of its key, the larger by size kept */
 function foldStanding(keys, e) {
   if (!e || !Number.isInteger(e.v) || e.v === 0 || !own(STATUS_KEYS, e.key)) return keys;

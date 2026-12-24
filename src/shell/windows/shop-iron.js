@@ -87,7 +87,7 @@ function buyPicked(ctx, st, sc, view, repaint) {
   if (b.facts.off) { sayOff(sc, repaint, b.facts.why); return; }
   runIntent(sc, repaint, () => b.to.edgeIntent('shop_buy', { offer: o.offer, qty: b.n, shown: o.price }), t('town.buying'), (r) => {
     const price = gold(r && Number.isSafeInteger(r.paid) ? Math.abs(r.paid) : b.total);
-    return t(b.n > 1 ? 'stall.bought_many' : 'stall.bought_one', { item: itemName(o.item), n: b.n, price });
+    return t(b.n > 1 ? 'stall.bought_many' : 'stall.bought_one', { item: itemName(o.item), n: b.n, price }) + (r && r.stored ? ' ' + t('town.stored') : '');
   }, b.to).then((r) => { const set = r && r.ok ? worthOf(o.item, b.total, purse) : null; if (set) speak(view, set, repaint); });
 }
 

@@ -22,6 +22,7 @@ import { itemName, monsterName } from '../widgets/bits.js';
 import { whole } from '../../render/format.js';
 import { BOSS_CALL_RULES, BOSS_CALL_WORDS, callFromGround, isGuarded } from '../../data/boss-calls.js';
 import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
+import { leftWords } from '../go-ask.js';
 import { callOut } from '../../session/boss-intents.js';
 import { readCall } from '../../session/boss-quote.js';
 import { callGateOf } from '../../session/gate-sections.js';
@@ -267,7 +268,7 @@ export function actCall(ctx, action, repaint, run, el) {
   const n = pickOf(sc, quote);
   sc.warned = false; sc.out = true;   // what it told stands while the Start waits for the friends told (room-risk.js)
   const answered = quote.alone ? BOSS_CALL_WORDS.answered.alone : BOSS_CALL_WORDS.answered.party;
-  run((told) => callOut(ctx.account, cs, call.id, n, quote.price, told), callWords(BOSS_CALL_WORDS.calling, call), () => callWords(answered, call))
+  run((told) => callOut(ctx.account, cs, call.id, n, quote.price, told), callWords(BOSS_CALL_WORDS.calling, call), (r) => [callWords(answered, call), leftWords(r, true)].filter(Boolean).join('. '))
     .then((r) => { sc.out = false; if (r && r.quote) sc.quote = r.quote; else sc.at = 0; repaint(); });
   return true;
 }

@@ -22,8 +22,8 @@
 //              go back to their own jobs too, once each, and the one set to wait waits. The hunt page of a hero sent home says so. (Live, 2026-12-23:
 //              only the hero that ran out went; the others stood in town 8 to 14 hours)
 //   SW-CAUSE   a companion's stamina or hours are the only ends that send the others to work, whichever hero the settle answers first
-//   SW-ENDS    every other end that sends a hero home leaves it in town; so does a hero set to wait, one that moved first, a dearer job and one
-//              whose materials are gone
+//   SW-ENDS    every other end that sends a hero home leaves it in town; so does a hero set to wait, one that moved first, a dearer job, one
+//              whose materials are gone and one past the workstation tier the account owns
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -315,6 +315,8 @@ async function endsArm(db) {
   return H.inTx(db, async () => {
     const bad = [];
     const { RESUME_AFTER_END } = await imp('src/data/hunt-sessions.js');
+    /* a job's fee is read with Workstations off; the cases under WORK-BENCHES turn them on (2370 leaves the chain with them on) */
+    await db.query("update public.hr_flags set enabled = false where key = 'work_benches'");
     await heroes(db, A, 1);
     await levelTo(db, A, 0, 6);
     await worked(db, A, 0);
@@ -369,6 +371,16 @@ async function endsArm(db) {
       spent.push(had - await purse(db, A));
     });
     if (!tool.open || !tool.done || tool.done.state !== 'started' || !(spent[0] > 0)) bad.push('SW-ENDS a job with a tool due reads ' + JSON.stringify({ ...tool, spent }));
+    /* a last job past the workstation the account owns: the hero waits, and the page says which rule held it */
+    const HA = await imp('src/shell/hunt-after.js');
+    const shut = await after('stamina', async () => {
+      await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+      await db.query('delete from public.account_work_benches where user_id = $1', [A]);
+      await db.query("insert into public.company_trade_xp (user_id, trade_id, xp) select $1, 'cooking', xp from public.hr_trade_xp where level = 30 on conflict (user_id, trade_id) do update set xp = excluded.xp", [A]);
+      await db.query("update public.trade_jobs set recipe = 'meal_b2', fee = 0 where user_id = $1 and recipe = 'meal_b0'", [A]);
+    });
+    const said = HA.afterDoneWords({ read: (k) => (k === 'hunt_after' ? { choice: 'job', last: { session: 'x', choice: 'job', done: shut.done } } : undefined) }, 'x', NAMES[0]);
+    if (shut.open || !shut.done || shut.done.why !== 'bench_locked' || !/requires a higher Workstation tier/.test(said)) bad.push('SW-ENDS a job past its workstation reads ' + JSON.stringify({ ...shut, said }));
     /* WORK-AMOUNTS (1645): a job ordered as an exact amount comes back as that amount, or as the most the goods left allow */
     for (const [held, want] of [[1000, 150], [60, 60]]) {
       const again = [];
@@ -381,6 +393,22 @@ async function endsArm(db) {
         again.push(...await q(db, 'select ((count - 1) * out + case when tail > 0 then tail else out end)::int as n from public.trade_jobs where user_id = $1 and settled_at is null', [A]));
       });
       if (again.length !== 1 || again[0].n !== want) bad.push(`SW-ENDS an order for 150 with ${held} shrimp left came back as ` + JSON.stringify(again) + ', want ' + want);
+    }
+    /* EARLY-GOODS (2392): an amount ordered before its recipe took a second crop is brought to whole lots (Carrot Juice, 12 a lot), never under one */
+    for (const [asked, held, want] of [[100, 1000, 96], [8, 1000, 12], [100, 20, 24]]) {
+      const again = [];
+      let why = null;
+      await after('stamina', async () => {
+        await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+        await db.query("insert into public.company_trade_xp (user_id, trade_id, xp) select $1, 'cooking', xp from public.hr_trade_xp where level = 15 on conflict (user_id, trade_id) do update set xp = excluded.xp", [A]);
+        await db.query("update public.trade_jobs set recipe = 'drink_b1', kind = 'drink', band = 1, count = 1, tail = $2::int, fee = 0 where user_id = $1 and recipe = 'meal_b0'", [A, asked]);
+        await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) select $1::uuid, 0, hunt_id, 1, 10 from public.hr_trade_ground_bands on conflict (user_id, slot, hunt_id) do update set danger_held = 10', [A]);
+        for (const item of ['carrot', 'turnip']) await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = excluded.qty', [A, item, held]);
+        await sweep(db);
+        why = await one(db, "select after_done->>'why' from public.hunt_sessions where user_id = $1 order by ended_at desc nulls last limit 1", [A]);
+        again.push(...await q(db, 'select ((count - 1) * out + case when tail > 0 then tail else out end)::int as n from public.trade_jobs where user_id = $1 and settled_at is null', [A]));
+      });
+      if (again.length !== 1 || again[0].n !== want) bad.push(`SW-LOTS an order for ${asked} Carrot Juice with ${held} of each crop came back as ` + JSON.stringify([again, why]) + ', want ' + want);
     }
     return bad;
   });
@@ -400,7 +428,10 @@ const MUTANTS = [
   { name: 'a dearer job is paid', arm: 'ends', want: /SW-ENDS a dearer job/, fn: START, find: "elsif v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) > (v_j->>'fee')::bigint then v_why := 'dearer';", replace: '' },
   { name: 'a tool due reads as a dearer job', arm: 'ends', want: /SW-ENDS a job with a tool due/, fn: START, find: "v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) >", replace: 'v_gold >' },
   { name: 'an exact amount comes back as whole batches', arm: 'ends', want: /SW-ENDS an order for 150/, fn: START, find: "case when v_j ? 'amount' and v_q ? 'order' then", replace: 'case when false then' },
+  { name: 'an amount is asked again without its lot', arm: 'ends', want: /SW-LOTS an order for 100/, fn: START, find: 'if v_amt > 0 then v_amt := greatest', replace: 'if false then v_amt := greatest' },
+  { name: 'less than a lot asks for none', arm: 'ends', want: /SW-LOTS an order for 8/, fn: START, find: ", coalesce((v_q #>> '{order,lot}')::bigint, 1)); end if;", replace: ', 0::bigint); end if;' },
   { name: 'the page offers no last job', arm: 'viewed', want: /SW-VIEWED the hunt page offers/, fn: 'public.hr_hunt_after_job(uuid,integer)', find: 'a.activity_id = v_i) then return public.hr_hunt_after_trade(p_user, p_slot) - ', replace: 'a.activity_id = v_i) then return null::jsonb - ' },
+  { name: 'a job past its workstation is told as any refusal', arm: 'ends', want: /SW-ENDS a job past its workstation/, src: ['src/shell/hunt-after.js', ", bench_locked: 'away.done_work_bench'", ''] },
   { name: 'the page reads a town job as the yard', arm: 'viewed', want: /SW-VIEWED (before|after) the sweep/, src: ['src/shell/hunt-after.js', "  if (d.kind === 'trade_job') return workDoneWords(d, name);\n", ''] },
 ];
 

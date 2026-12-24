@@ -36,6 +36,8 @@
 //               server refusing the token is `failed`; nobody is signed in and no ticket is spent by Steam's trouble
 //   SI-RATE     twenty sign-ins a minute from one network, then `rate_limited` before Steam is asked; another network still gets in. The question
 //               (status) is counted apart, a network's own: any number of networks asking it leaves the sign-ins of everybody else alone
+//   SI-DAY      a network's day: 500 sign-ins, and 30 tickets Steam refused, then `day_limited` before Steam is asked; the next day starts afresh.
+//               The calls asked of Steam are counted, one or two a sign-in, and half of Steam's day leaves one alert
 //   SI-QUIET    nothing the function logs or answers holds the key, a ticket, a Steam ID or an address
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
@@ -444,6 +446,48 @@ const ARMS = {
     await w.db.query("update public.steam_door_rate set minute = minute - interval '1 minute'");
     if (limited(await knock('sign-in'))) no('the next minute does not start afresh');
   },
+  async 'SI-DAY'(w, no) {
+    const N = '198.51.100.90', M = '198.51.100.91', q = (s, p = []) => w.db.query(s, p).then((r) => r.rows);
+    const knock = (ip, o = {}) => w.go(o.op || 'sign-in', S1, { keepRate: true, ip, ...o });
+    const minute = () => q("delete from public.steam_door_rate where bucket not like 'day:%'");
+    const bad = (ip) => w.post({ op: 'sign-in', ticket: randomBytes(120).toString('hex') }, { keepRate: true, ip });
+    const calls = async () => ((await q("select n from public.steam_door_rate where bucket = 'day:all'"))[0] || { n: 0 }).n;
+    const alerts = () => q("select severity, detail from public.maintenance_alerts where source = 'steam'");
+    await w.flag('steam_demo', true);
+    await q('delete from public.steam_door_rate');
+    /* the calls: the game asks Steam twice, the demo once, the status question never */
+    await knock(N); if (await calls() !== 2) no('a sign-in to the game counted ' + await calls() + ' calls');
+    await knock(N, { app: 'demo' }); if (await calls() !== 3) no('a sign-in to the demo did not count one call');
+    await w.post({ op: 'status' }, { keepRate: true, ip: N }); if (await calls() !== 3) no('the question counted as a call');
+    /* refused tickets */
+    for (let i = 0; i < 30; i++) { if (i % 15 === 0) await minute(); const r = await bad(N); if (r.error !== 'refused') no('refused ticket ' + i + ' answered ' + r.error); }
+    await minute();
+    let asked = w.steam.asked.length, r = await knock(N);
+    if (r.error !== 'day_limited' || r.status !== 429 || w.steam.asked.length !== asked) no('after thirty refused tickets a network still asks Steam: ' + JSON.stringify(r));
+    if ((await knock(M)).error === 'day_limited') no('another network was shut out too');
+    /* the sweep on a new minute keeps the day, and drops the days gone by */
+    await q("insert into public.steam_door_rate (bucket, minute, n) values ('day:net:old', public.hr_utc_day_start(now()) - interval '1 day', 9)");
+    await minute(); await knock(M);
+    if ((await q("select 1 from public.steam_door_rate where bucket = 'day:net:old'")).length) no('yesterday\'s count is kept for ever');
+    if ((await knock(N)).error !== 'day_limited') no('the sweep forgot the day');
+    await q("update public.steam_door_rate set minute = minute - interval '1 day' where bucket like 'day:%'");
+    await minute();
+    if ((await knock(N)).error === 'day_limited') no('the next day does not start afresh');
+    /* sign-ins */
+    await q("update public.steam_door_rate set n = 499 where bucket like 'day:net:%'");
+    await minute();
+    if ((await knock(N)).error === 'day_limited') no('the five hundredth sign-in of a day was refused');
+    asked = w.steam.asked.length;
+    if ((await knock(N)).error !== 'day_limited' || w.steam.asked.length !== asked) no('a network has no limit a day');
+    /* half of Steam's day, told once */
+    if ((await alerts()).length) no('an ordinary day left an alert');
+    await q('delete from public.steam_door_rate');
+    await knock(N);
+    await q("update public.steam_door_rate set n = 49999 where bucket = 'day:all'");
+    await knock(N); await knock(N);
+    const a = await alerts();
+    if (a.length !== 1 || a[0].severity !== 'warn' || a[0].detail.calls !== 50001) no('half of Steam\'s day left ' + JSON.stringify(a));
+  },
   async 'SI-QUIET'(w, no) {
     await w.go('create', S1);
     await w.go('create', S1, { steam: { own: { owns: false } } });
@@ -530,6 +574,13 @@ const MUTANTS = [
   ['SI-RATE', 'the question is counted with the sign-ins', { sql: inBody(DOOR, "case when p_op = 'status' then 'ask:' else '' end", "''") }],
   ['SI-RATE', 'the question uses up everybody\'s sign-ins', { sql: inBody(DOOR, "if p_op = 'status' then return jsonb_build_object('ok', true); end if;", '') }],
   ['SI-RATE', 'the door does not say what is asked', { js: js('door.js', 'o.db.door(ip, app, op)', "o.db.door(ip, app, 'sign-in')") }],
+  ['SI-DAY', 'a network has no limit a day', { sql: inBody(DOOR, 'if v_n > c_net_day then', 'if false then') }],
+  ['SI-DAY', 'refused tickets are not held', { sql: inBody(DOOR, '>= c_bad_day then', '>= 100000 then') }],
+  ['SI-DAY', 'a refused ticket is not counted', { js: js('door.js', "if (steam.error === 'refused') await", "if (false) await") }],
+  ['SI-DAY', 'the sweep forgets the day', { sql: inBody(DOOR, "case when bucket like 'day:%' then v_day else v_min - interval '1 hour' end", 'v_min') }],
+  ['SI-DAY', 'days gone by are kept', { sql: inBody(DOOR, "case when bucket like 'day:%' then v_day else v_min - interval '1 hour' end", "v_min - interval '9 days'") }],
+  ['SI-DAY', 'the game counts one call', { sql: inBody(DOOR, "case when p_app = 'demo' then 1 else 2 end", '1') }],
+  ['SI-DAY', 'nobody is told', { sql: inBody(DOOR, 'if v_n >= c_warn and v_n - v_calls < c_warn then', 'if false then') }],
   ['SI-QUIET', 'a refusal logs the ticket', { js: js('door.js', 'if (!steam.ok) return { error: steam.error };', 'if (!steam.ok) { log(body.ticket); return { error: steam.error }; }') }],
 ];
 

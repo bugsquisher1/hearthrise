@@ -181,7 +181,7 @@ const SHIPPED_FAMILIES = [
     ids:   ['stone_maul', 'iron_warhammer', 'steel_warhammer', 'mithril_warhammer', 'rune_warhammer', 'ember_warhammer', 'dawn_warhammer'],
   },
   {
-    /* A BOW FILLS BOTH HANDS (Tyler 2026-10-23, SHIELDS: a bow can't carry a shield; a crossbow and a shield can). */
+    /* A BOW FILLS BOTH HANDS, and so does a crossbow (the owner, 2026-12-23: only the sword and shield, and the javelin and shield to come, wear one). */
     key: 'bow', label: 'Bow', weaponType: 'ranged', skill: 'crafting', mat: 'plank', twoHanded: true,
     vmul: 105, lvOff: 5, planks: 3, thread: 2,
     names: ['Shortbow', 'Longbow', 'Willow Longbow', 'Maple Bow', 'Yew Bow', 'Runewood Bow', 'Duskwood Bow'],
@@ -224,11 +224,35 @@ const SHIPPED_FAMILIES = [
     ids:   [null, 'iron_hatchets', 'steel_hatchets', 'mithril_hatchets', 'rune_hatchets', 'ember_hatchets', 'dawn_hatchets'],
   },
   {
-    key: 'crossbow', label: 'Crossbow', weaponType: 'ranged', skill: 'crafting', mat: 'plank',   // wood-named, as the bow line is
+    key: 'crossbow', label: 'Crossbow', weaponType: 'ranged', discipline: 'crossbow', twoHanded: true, skill: 'crafting', mat: 'plank',   // wood-named, as the bow line is
     vmul: 100,
     /* tiers 5 to 7 as the hatchets' (Captain Hask at 5, beside his Yew Bow) */
     names: [null, 'Oak Crossbow', 'Willow Crossbow', 'Maple Crossbow', 'Yew Crossbow', 'Runewood Crossbow', 'Duskwood Crossbow'],
     ids:   [null, 'oak_crossbow', 'willow_crossbow', 'maple_crossbow', 'yew_crossbow', 'runewood_crossbow', 'duskwood_crossbow'],
+  },
+  /* THE JAVELIN (owner 2026-12-23: medium range and damage, high survival, an off-tank, no new ammunition). One hand, so a shield rides beside it;
+     it trains Ranged and spends no arrow: a whetstone keeps its point (src/core/ammo.js honeOf). Metal, as the sword is. */
+  {
+    key: 'javelin', label: 'Javelin', weaponType: 'ranged', discipline: 'javelin', skill: 'smithing', mat: 'bar',
+    vmul: 95,
+    names: [null, 'Iron Javelin', 'Steel Javelin', 'Mithril Javelin', 'Rune Javelin', 'Emberforged Javelin', 'Dawnsteel Javelin'],
+    ids:   [null, 'iron_javelin', 'steel_javelin', 'mithril_javelin', 'rune_javelin', 'ember_javelin', 'dawn_javelin'],
+  },
+  /* THE CHAIN SCYTHE (owner 2026-12-23: "a melee weapon that has a skill that pulls in archers/ranged enemies"). A scythe on a chain, in both hands.
+     Its weaponType is the axe's (a blade a monster is weak to or resists as it is to one); its `discipline` gives it its own moves. */
+  {
+    key: 'scythe', label: 'Scythe', weaponType: 'axe', discipline: 'scythe', twoHanded: true, skill: 'smithing', mat: 'bar',
+    vmul: 105,
+    names: [null, 'Iron Scythe', 'Steel Scythe', 'Mithril Scythe', 'Rune Scythe', 'Emberforged Scythe', 'Dawnsteel Scythe'],
+    ids:   [null, 'iron_scythe', 'steel_scythe', 'mithril_scythe', 'rune_scythe', 'ember_scythe', 'dawn_scythe'],
+  },
+  /* THE GRIMOIRE (owner 2026-12-23: back row, Magic, curses enemies). A book held in both hands, so no spellbook rides beside it; its boards are
+     wood, so it is named for the wood as the staff is. */
+  {
+    key: 'grimoire', label: 'Grimoire', weaponType: 'magic', discipline: 'grimoire', twoHanded: true, skill: 'crafting', mat: 'plank',
+    vmul: 100,
+    names: [null, 'Oak Grimoire', 'Willow Grimoire', 'Maple Grimoire', 'Yew Grimoire', 'Runewood Grimoire', 'Duskwood Grimoire'],
+    ids:   [null, 'oak_grimoire', 'willow_grimoire', 'maple_grimoire', 'yew_grimoire', 'runewood_grimoire', 'duskwood_grimoire'],
   },
 ];
 /* A ladder's ids and names carried up every step tier: `line` names the tier's word (the metal, or the wood) and `label` the piece. */

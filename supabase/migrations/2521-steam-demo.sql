@@ -23,9 +23,10 @@
 --     trigger on the six tables every trade and gift is written to, raised through hr_reject (HR000), which each Market verb already answers as a
 --     refusal after undoing itself. A Wanted order or listing of an account that may not trade is passed over, as a Game Master's is, so it never
 --     stops somebody else's trade; a demo hero's Sell plan sells to the shop.
---   BEFORE A WIPE: hr_flags 'wipe_announced', off. A character wipe keeps the accounts the demo made (2027-02-25-character-wipe.sql), so from the
---     day it is announced to the day it runs none of them, bought since or not, trades or is given a Rare: {ok:false, error:'wipe_hold'}
---     (hr_trade_held). The wipe refuses while the switch is off and turns it off when it is done.
+--   BEFORE A WIPE: hr_flags 'wipe_announced'. A character wipe keeps the accounts the demo made (2027-02-25-character-wipe.sql), so while it is on
+--     none of them, bought since or not, trades or is given a Rare: {ok:false, error:'wipe_hold'} (hr_trade_held). OPENING THE DEMO TURNS IT ON,
+--     and it can't be turned off while the demo is open (hr_demo_flags, a trigger on hr_flags, whoever writes the switch). It stays on when the
+--     demo closes. The wipe refuses while it is off, and turns it off when it is done.
 --
 -- ── CONCURRENCY / COST ─────────────────────────────────────────────────────
 --   Reads only, two primary or unique key lookups a start or a trade. Nothing on the settle path, no row a tick. A hero levelling between the
@@ -37,7 +38,7 @@
 --   NOT COVERED: gifts to a clan's stores (they can't be taken out as goods) and hunting in a party with players who own the game.
 --
 -- ── ROLLBACK ─────────────────────────────────────────────────────────
---   Drop the six triggers; set hr_demo_rule.level_end to 1000. Both leave every account free of the limits.
+--   Drop the seven triggers; set hr_demo_rule.level_end to 1000. Both leave every account free of the limits.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND PINS ────────────────────────────────────────────────
@@ -51,7 +52,7 @@ begin
     ('public.hr_play_refusal(uuid,integer,bytea,uuid)', 'c79e089a73a87db4b66544c14713205e'),
     ('public.hr_trade_job_start(integer,text,integer,bigint,uuid)', '2ac977fd147fc4f2fcbe66be22fba222'),
     ('public.hr_trade_order_start(integer,text,bigint,bigint,uuid)', 'be3694fad6234c26c4a82d2d30448edb'),
-    ('public.hr_hunt_change(integer,text,uuid)', 'dbac91a768853d21d5b5f98ba0e51bba'),
+    ('public.hr_hunt_change(integer,text,uuid)', '66cdc8aabc8734b794394cd80716c239'),
     ('public.hr_piece_give(integer,uuid,uuid,integer,uuid)', '7bc9b24e58c3e1cfa68727560ef8636f'),
     ('public.hr_market_wanted_take(uuid,text,bigint,bigint,boolean,bigint,integer)', 'a2964639501faa5bd4d8a9301e5ac469'),
     ('public.hr_market_want_place(uuid,integer,uuid,text,bigint,bigint)', '8ea296eaa01d5453cb8cddb2ce0ad7ec'),
@@ -75,9 +76,25 @@ revoke all on public.hr_demo_rule from public, anon, authenticated, service_role
 
 -- THE GAME MASTER'S SWITCH: off at once, on any day. Not `ready` until the demo is approved to open: the page can't turn it on before then.
 insert into public.hr_gm_switch_list (key, ready, ord) values ('steam_demo', false, 8) on conflict (key) do nothing;
--- A WIPE IS ANNOUNCED (header, BEFORE A WIPE): the Game Master's too, and safe on any day.
+-- A WIPE IS ANNOUNCED (header, BEFORE A WIPE): the Game Master's too, and safe to turn on any day.
 insert into public.hr_flags (key, enabled) values ('wipe_announced', false) on conflict (key) do nothing;
 insert into public.hr_gm_switch_list (key, ready, ord) values ('wipe_announced', true, 9) on conflict (key) do nothing;
+
+create or replace function public.hr_demo_flags()
+returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
+begin
+  -- STEAM-DEMO (2521-steam-demo.sql): the demo never stands open with the accounts it makes free to gather goods and carry them past a wipe.
+  if new.key = 'steam_demo' and new.enabled then
+    insert into public.hr_flags (key, enabled) values ('wipe_announced', true)
+    on conflict (key) do update set enabled = true, updated_at = clock_timestamp() where not hr_flags.enabled;
+  elsif new.key = 'wipe_announced' and not new.enabled and public.hr_flag_on('steam_demo') then
+    raise exception 'wipe_announced stays on while steam_demo is on: close the demo first' using errcode = 'check_violation';
+  end if;
+  return null;
+end $fn$;
+drop trigger if exists hr_demo_flags on public.hr_flags;
+create trigger hr_demo_flags after insert or update of enabled on public.hr_flags
+  for each row when (new.key in ('steam_demo', 'wipe_announced')) execute function public.hr_demo_flags();
 
 create or replace function public.hr_demo_account(p_user uuid)
 returns boolean language sql stable security definer set search_path = public, pg_catalog as $fn$
@@ -354,15 +371,16 @@ revoke all on function public.hr_trade_held(uuid) from public, anon, authenticat
 revoke all on function public.hr_demo_account(uuid) from public, anon, authenticated, service_role, hr_engine;
 revoke all on function public.hr_demo_refusal(uuid, integer) from public, anon, authenticated, service_role, hr_engine;
 revoke all on function public.hr_demo_no_trade() from public, anon, authenticated, service_role, hr_engine;
+revoke all on function public.hr_demo_flags() from public, anon, authenticated, service_role, hr_engine;
 
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, the probe rolled back by a sentinel ──
--- (a) nothing here is callable by a client or the engine, and the six triggers are on.
+-- (a) nothing here is callable by a client or the engine, and the six triggers of trade are on.
 -- (b) at the last Level, or with the demo's switch off: an account the demo made is refused; under it, or once the full game signed it in, or made by email, it is not.
--- (c) a demo account is held from trade; one that bought the game only while a wipe is announced.
+-- (c) a demo account is held from trade; one that bought the game only while a wipe is announced. (d) opening the demo announces it.
 do $chk$
 declare v_role text; v_fn text; v_u uuid := gen_random_uuid(); v_end int;
 begin
-  foreach v_fn in array array['hr_demo_account(uuid)', 'hr_demo_refusal(uuid,integer)', 'hr_demo_no_trade()', 'hr_trade_held(uuid)'] loop
+  foreach v_fn in array array['hr_demo_account(uuid)', 'hr_demo_refusal(uuid,integer)', 'hr_demo_no_trade()', 'hr_trade_held(uuid)', 'hr_demo_flags()'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine'] loop
       if has_function_privilege(v_role, 'public.' || v_fn, 'execute') then raise exception '2521 §5(a): % can execute %', v_role, v_fn; end if;
     end loop;
@@ -376,7 +394,15 @@ begin
     alter table public.hr_demo_rule drop constraint hr_demo_rule_level_end_check;
     update public.hr_demo_rule set level_end = 1;
     insert into auth.users (id) values (v_u);
+    update public.hr_flags set enabled = false where key = 'steam_demo';
+    update public.hr_flags set enabled = false where key = 'wipe_announced';
     update public.hr_flags set enabled = true where key = 'steam_demo';
+    if not public.hr_flag_on('wipe_announced') then raise exception '2521 §5(d): the demo opened with its accounts free to trade'; end if;
+    begin
+      update public.hr_flags set enabled = false where key = 'wipe_announced';
+      raise exception '2521 §5(d): the hold came off under an open demo';
+    exception when check_violation then null;
+    end;
     if public.hr_demo_refusal(v_u, 0) is not null or public.hr_play_refusal(v_u, 0, null) is not null then raise exception '2521 §5(b): an account the demo never made was stopped'; end if;
     insert into public.steam_links (steam_id, user_id, made_by_demo) values ('76561197960265730', v_u, true);
     if public.hr_play_refusal(v_u, 0, null)->>'error' is distinct from 'demo_over' then

@@ -36,16 +36,16 @@ const V = (root) => sourceQuery(root);
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V(root));
-  M.MS = await imp('src/data/monster-spells.js');
+  M.MS = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
   M.spells = await imp('src/core/hunt/monster-spells.js');
   M.marks = await imp('src/core/hunt/marks.js');
   M.shapes = await imp('src/core/hunt/shapes.js');
   M.EL = await imp('src/core/elements.js');
-  M.DEL = await imp('src/data/elements.js');
+  M.DEL = { ...await imp('src/data/elements.js'), ...await imp('src/data/checks/elements.js') };
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
   M.tiers = await imp('src/core/hunt/dial.js');
-  M.AD = await imp('src/data/abilities.js');
-  M.ST = await imp('src/data/statuses.js');
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
+  M.ST = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   M.memberMod = await imp('src/core/member.js');
   M.monLevelOf = (await imp('src/data/monsters.js')).monsterLevelOf;
   return M;
@@ -661,7 +661,7 @@ const mutants = [
   { name: 'the cooldown runs from the landing', case: 'telegraph-then-land', edits: [[S, '  u.cast = null;\n  restart(u, inst);\n', '  u.cast = null;\n  u.spellCds = Object.assign({}, u.spellCds || {}, { [id]: sp.cdMs });\n  restart(u, inst);\n']] },
   { name: 'the hit has no roll range (always its top)', case: 'rows-and-formulas', edits: [['src/data/monster-spells.js', 'export const SPELL_ROLL = Object.freeze({ lowPm: 500 });', 'export const SPELL_ROLL = Object.freeze({ lowPm: 1000 });']] },
   { name: 'the windup is skipped', case: 'telegraph-then-land', edits: [[S, '  const ms = slowedWindup(u, sp.windupMs, inst);', '  const ms = 100;']] },
-  { name: 'a fair warning of a flat 1.2 s', case: 'rows-and-formulas', edits: [['src/data/monster-spells.js', '  return FAIR_WARNING.baseMs + FAIR_WARNING.perRadiusMs * (r - 1);', '  return FAIR_WARNING.baseMs;']] },
+  { name: 'a fair warning of a flat 1.2 s', case: 'rows-and-formulas', edits: [['src/data/checks/monster-spells.js', '  return FAIR_WARNING.baseMs + FAIR_WARNING.perRadiusMs * (r - 1);', '  return FAIR_WARNING.baseMs;']] },
   { name: "the screen's mark lands on its own clock", case: 'telegraph-then-land', edits: [['src/core/hunt/marks.js', 'landsAtMs: ev.atMs + ev.ms };', 'landsAtMs: ev.atMs + 2000 };']] },
   { name: "the screen's mark keeps the walls", case: 'shapes', edits: [['src/core/hunt/marks.js', '  return { caster: ev.u, spell: ev.spell, tiles: tilesOf(s, grid),', '  return { caster: ev.u, spell: ev.spell, tiles: tilesOf(s),']] },
   { name: 'a ring covers its caster', case: 'shapes', edits: [['src/core/hunt/shapes.js', "    case 'ring': return d >= 1 && d <= s.r;", "    case 'ring': return d <= s.r;"]] },
@@ -673,14 +673,14 @@ const mutants = [
   { name: 'a reset caster still lands', case: 'dropped', edits: [[S, " : !Number.isInteger(u.target) ? 'reset' : null);", ' : null);']] },
   { name: 'the drop hook does nothing (the mark closes a sub-step late)', case: 'dropped', edits: [[S, '    const why = outOf(u);\n    if (why) drop(u, sc, why);\n', '']] },
   { name: 'a Chill does not stretch the windup', case: 'chill-slows', edits: [[S, '  const ms = slowedWindup(u, sp.windupMs, inst);', '  const ms = sp.windupMs;']] },
-  { name: 'a Chill does not stretch the swing', case: 'chill-slows', edits: [['src/core/hunt/damage.js', 'export function restart(u, inst) { u.swingLeftMs = slowed(u, COMBAT_BALANCE.tickMs, inst); }', 'export function restart(u, inst) { u.swingLeftMs = COMBAT_BALANCE.tickMs; }']] },
+  { name: 'a Chill does not stretch the swing', case: 'chill-slows', edits: [['src/core/hunt/damage.js', 'export function restart(u, inst) { u.swingLeftMs = slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst); }', 'export function restart(u, inst) { u.swingLeftMs = COMBAT_BALANCE.tickMs; }']] },
   { name: 'a Silenced caster starts its spell', case: 'silenced-starts-nothing', edits: [[S, "    if (hasEffect(u, 'silence')) continue;\n", '']] },
   { name: 'Silenced stops a windup already started', case: 'silenced-starts-nothing', edits: [[S, '    if (u.cast) {\n      u.cast.left = Math.max(0, u.cast.left - sc.dtMs);', "    if (u.cast && hasEffect(u, 'silence')) { drop(u, sc, 'reset'); continue; }\n    if (u.cast) {\n      u.cast.left = Math.max(0, u.cast.left - sc.dtMs);"]] },
   { name: 'a Chill that outlasts its 4 s', case: 'chill-slows', edits: [['src/data/statuses.js', 'durationMs: 4000, maxStacks: 1, slowPm: 300', 'durationMs: 40000, maxStacks: 1, slowPm: 300']] },
   { name: 'a ranged hero holds on a mark', case: 'ranged-off-melee-holds', edits: [['src/core/hunt/roles.js', '      if (marked) stepOff(inst, h, mons, marked);\n', '']] },
   { name: 'a ranged hero held in melee steps off anyway', case: 'ranged-off-melee-holds', edits: [['src/core/hunt/roles.js', '  if (heldInMelee(h, mons)) return false;\n', '']] },
   { name: 'the strike lands on every hero whatever the mark', case: 'ranged-off-melee-holds', edits: [[S, "isEnemy(u, h) && h.alive && covers(s, h.x, h.y)", "isEnemy(u, h) && h.alive"]] },
-  { name: 'Melee steps off too', case: 'ranged-off-melee-holds', edits: [['src/core/hunt/roles.js', "    if (row.tank) tankPos(inst, h, mons);\n    else if (row.melee) meleePos(inst, h, mons);\n    else {", '    if (false) tankPos(inst, h, mons);\n    else if (false) meleePos(inst, h, mons);\n    else {']] },
+  { name: 'Melee steps off too', case: 'ranged-off-melee-holds', edits: [['src/core/hunt/roles.js', "    if (row.tank || standsFront(inst, h)) tankPos(inst, h, mons);\n    else if (row.melee) meleePos(inst, h, mons);\n    else {", '    if (false) tankPos(inst, h, mons);\n    else if (false) meleePos(inst, h, mons);\n    else {']] },
   { name: 'a spot may stand on a mark', case: 'spots-avoid-marks', edits: [['src/core/hunt/roles.js', ' && !beside(x, y)\n    && !(marked && marked(x, y));', ' && !beside(x, y);']] },
   { name: 'a group strike marks the ground', case: 'spots-avoid-marks', edits: [['src/core/hunt/marks.js', "const groundOf = (m) => { const s = castShape(m); return s && s.kind !== 'group' ? s : null; };", 'const groundOf = (m) => castShape(m);']] },
   { name: 'a group strike hits only its target\'s tile', case: 'group-strikes-all', edits: [['src/core/hunt/shapes.js', "    case 'group': return true;", "    case 'group': return d === 0;"]] },

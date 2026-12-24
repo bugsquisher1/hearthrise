@@ -67,9 +67,9 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
 /* The metrics (Pestilence's mark, the heal aimed at yourself; 2027-01-13-spell-content.sql, lane b-spell-content, Tyler
    2026-10-23), then the area spells' five conditions and Chill (2027-04-15-area-conditions.sql, lane/b-area-engine, Tyler 2026-11-08),
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
-   2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (2026-12-23): the last full
-   replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
+   2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
+   the late abilities (1830, the same day): the last full replace of the rows. */
+const METRICS_MIGRATION = 'supabase/migrations/2624-late-abilities-metrics.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -82,17 +82,17 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
    and the Healer's Pestilence on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
-const BAR_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
+const BAR_MIGRATION = 'supabase/migrations/2630-javelin-bar.sql';   // the Off-Tank's six slots (2026-12-23)
 
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   const raw = (p) => import(pathToFileURL(join(root, p)).href);
   M.cond = await imp('src/core/hunt/conditions.js');
-  M.CM = await imp('src/data/condition-metrics.js');
-  M.roles = await imp('src/data/hunt-roles.js');
-  M.AD = await imp('src/data/abilities.js');
-  M.CD = await imp('src/data/consumables.js');
+  M.CM = { ...await imp('src/data/condition-metrics.js'), ...await imp('src/data/checks/condition-metrics.js') };
+  M.roles = { ...await imp('src/data/hunt-roles.js'), ...await imp('src/data/checks/hunt-roles.js') };
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
+  M.CD = { ...await imp('src/data/consumables.js'), ...await imp('src/data/checks/consumables.js') };
   M.SUP = await imp('src/data/supplies.js');
   M.kit = await imp('src/data/start-kit.js');
   M.acc = await raw('supabase/functions/hr-accrue/accrual.js');
@@ -245,7 +245,8 @@ function starterWorn(M) {
 /* The hunt's bag as Enter packs it (hunt-list.js packFor): every hunt supply in the kit. */
 const kitBag = (M) => Object.fromEntries(Object.entries(M.kit.START_INVENTORY).filter(([id]) => M.SUP.SUPPLIES[id]).map(([id, n]) => [id, { loaded: n }]));
 /* Why a default slot may never cast alone at the Thicket's floor. Add an ability here only with its reason. */
-const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank', circle_of_renewal: 'it needs two hurt heroes, and this hero is alone' });
+const WAITS_FOR_OTHERS = Object.freeze({ challenge: 'nothing leaves a lone tank', circle_of_renewal: 'it needs two hurt heroes, and this hero is alone',
+  reap: 'every monster at the Thicket runs up to the hero, so none stands off to be pulled (starter-bar-fires proves it at the Sewer, among archers)' });
 /* Skill-unlock moves RULED OFF every default bar, each with its ruling. The new-spell prompt offers them at their unlock (src/shell/spell-news.js).
    Add an ability here only with its ruling: area-moves-default holds every other such move ON its default bar, and every one listed here OFF. */
 const OFF_THE_DEFAULT_BAR = Object.freeze({
@@ -1075,7 +1076,8 @@ const cases = {
   },
   /* THE AREA MOVES ON AN UNEDITED BAR (playtest v0.2.127 P1: a Level 14 sword, a Level 24 mage and a Level 36 party saw none).
      Every weapon key and role: a hero whose stored bar is empty holds every skill-unlock move of its discipline, but for the moves ruled
-     off every default bar (OFF_THE_DEFAULT_BAR, the tank rune spells), which none holds. */
+     off every default bar (OFF_THE_DEFAULT_BAR, the tank rune spells), which none holds, and the later half of a pair (abilities.js `pair`), which
+     only the player puts on. */
   'area-moves-default': (M) => {
     const gated = Object.values(M.AD.ABILITIES).filter((r) => r.active && r.unlock && !r.universal);
     if (gated.length < 4) return 'CONTROL: ' + gated.length + ' unlock-gated moves, want the four area moves';
@@ -1084,8 +1086,10 @@ const cases = {
     for (const [k, rk] of Object.entries(M.roles.ROLE_KEYS)) for (const role of rk.roles) {
       const setup = M.heroSetup({ weaponType: k, options: { role }, bar: [], partyRoles: [] });
       const held = new Set(setup.slots.filter((r) => r.slot.action.type === 'ability').map((r) => r.slot.action.id));
-      const miss = gated.filter((r) => r.disciplines.includes(rk.discipline) && !held.has(r.id) && !OFF_THE_DEFAULT_BAR[r.id]).map((r) => r.id);
+      const miss = gated.filter((r) => r.disciplines.includes(rk.discipline) && !held.has(r.id) && !OFF_THE_DEFAULT_BAR[r.id] && !r.pair).map((r) => r.id);
       if (miss.length) return k + ' as ' + role + ': its default bar lacks ' + miss.join(', ');
+      const late = [...held].filter((id) => M.AD.ABILITIES[id].pair);
+      if (late.length) return k + ' as ' + role + ': its default bar chooses the later half of a pair for the player: ' + late.join(', ');
       const ruledOff = [...held].filter((id) => OFF_THE_DEFAULT_BAR[id]);
       if (ruledOff.length) return k + ' as ' + role + ': its default bar holds ' + ruledOff.join(', ') + ' (' + OFF_THE_DEFAULT_BAR[ruledOff[0]] + ')';
     }
@@ -1134,7 +1138,13 @@ const cases = {
       const idle = abilities.filter((a) => !earned.casts[a.id] && !WAITS_FOR_OTHERS[a.id] && !M.AD.ABILITIES[a.id].unlock).map((a) => a.id);
       if (idle.length) return name + ': in 30 minutes at the Thicket\'s floor ' + idle.join(', ') + ' never cast (' + JSON.stringify(earned.casts) + ')';
     }
-    return null;
+    /* REAP WHERE ARCHERS STAND OFF: a new scythe hero's untouched bar in a party of four at the Sewer */
+    let pulls = 0;
+    const four = ['tank', 'melee_dps', 'healer', 'mage'], scythe = starterWorn(M).find((w) => w.weapon === 'practice_scythe');
+    if (!scythe) return 'CONTROL: no starter set holds the practice scythe';
+    M.play.run('millrace_sewer', 14, four, { spanMs: 10 * 60000, windowMs: 60000, secret: '42', bar: () => [], onWindow: (w) => { for (const e of w.events || []) if (e.type === 'cast' && e.ability === 'reap') pulls++; },
+      equipment: (role, i, L) => (role === 'melee_dps' ? Object.assign({}, scythe) : M.play.kitFor(L, role)) });
+    return pulls > 0 ? null : 'practice_scythe: in 10 minutes among the Sewer\'s archers, in a party of four, reap never cast';
   },
   /* BOTH PATHS (CLAUDE.md §4): a new caster's bar, watched (the 10 s settle the open client asks for) and with the browser closed (the world tick's long window):
      one settle, one result: the same casts at the same moments, the same store bill, gold, XP and bag. A guard on the rows, so a bar that buys has its proof.
@@ -1318,9 +1328,9 @@ const cases = {
       if (got !== want) return 'the migration\'s ' + tag + ' block is stale (node tests/hunt-core/conditions.mjs --print)';
     }
     /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another */
-    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql is missing'; }
+    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8') + readFileSync(join(M.root, 'supabase/migrations/2635-late-area-counts.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql or 2635-late-area-counts.sql is missing'; }
     const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([, n]) => n > 1).sort(([a], [b]) => (a < b ? -1 : 1)));
-    const sizes = (/'(\{"cross_cut"[^']*)'::jsonb/.exec(fit) || [])[1];
+    const sizes = ([...fit.matchAll(/'(\{"[a-z_]+": \d[^']*)'::jsonb/g)].pop() || [])[1];   // the last list written is the one that runs
     if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
     /* the chain end's bar rule (1181-prep-bar-one-rule.sql hr_hunt_place_bar, read by the view and the preset read; one ⟦starter-bar⟧ block) */
@@ -1359,7 +1369,7 @@ const mutants = [
   /* lane/c-brook-bear (Tyler 2026-11-11): the party pull is retired; each mutant brings a piece of it back */
   { name: 'a party with no pick draws a bigger pull again', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'const p = Number.isInteger(pick) && pick > 0 ? pick : 0;', 'const p = Number.isInteger(pick) && pick > 0 ? pick : (n > 1 ? 4 : 0);']] },
   { name: 'a pick ignores the ground\'s clamp', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'return Math.max(0, Math.min(max, p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK', 'return Math.max(0, Math.min(p, DENSITY_PICK.max));\n}\n\n/** THE PULL\'S PICK']] },
-  { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
+  { name: 'a ground carrying a party pull passes validation', case: 'party-pull', edits: [['src/data/checks/hunt-grounds.js', 'if (row.partyPull !== undefined) bad(', 'if (false) bad(']] },
   { name: 'a metric row with no evaluator', case: 'registry', edits: [['src/core/hunt/conditions.js', '  target_is_boss: (cx) => {', '  target_is_boss_x: (cx) => {']] },
   /* (Tyler 2026-11-08, "at or above 2 what?": a count reads its noun after the number, the picker and the summary alike) */
   { name: 'a count with no noun passes the registry', case: 'registry', edits: [['src/data/condition-metrics.js', "say: 'it would hit', unit: noun('monster', 'monsters'), value: 'count',", "say: 'it would hit', value: 'count',"]] },
@@ -1384,7 +1394,7 @@ const mutants = [
   { name: 'a slot with no conditions takes a hidden default again (c21)', case: 'consume-slot', edits: [['src/core/hunt/conditions.js', '  const conds = slot.conditions;', '  const conds = slot.conditions.length ? slot.conditions : suggestedConditions(slot.action);']] },
   { name: 'a slot with no conditions takes a hidden default again (c21), an ability', case: 'no-hidden-defaults', edits: [['src/core/hunt/conditions.js', '  const conds = slot.conditions;', '  const conds = slot.conditions.length ? slot.conditions : suggestedConditions(slot.action);']] },
   { name: 'a food with nothing to restore is eaten anyway', case: 'consume-slot', edits: [['src/core/hunt/consumables.js', "  if (int(u[stat]) >= int(u[MAX_OF[stat]])) return null;\n", '']] },
-  { name: 'a slot switched Off still fires', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s)) out.push({ rule: s.id, slot: s, at }); });']] },
+  { name: 'a slot switched Off still fires', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false && !second(s)) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s)) out.push({ rule: s.id, slot: s, at }); });']] },
   { name: 'a slot fires while its hero fights an ignored monster', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', '    if (ignores(slot, t)) return { pass: false, mask: 0, cx };\n', '']] },
   { name: 'an ignore list holds back a food or a heal slot (S1a)', case: 'slot-switch-and-ignore', edits: [['src/core/hunt/conditions.js', ' && Number.isInteger(u.target) && aimsAtMonsters(slot)) {', ' && Number.isInteger(u.target)) {']] },
   { name: '[spell-content] Protective Ward recasts over a standing shield', case: 'friend-shield-and-yourself',
@@ -1405,7 +1415,7 @@ const mutants = [
   { name: 'an empty attack stack does not fall back', case: 'attack-item', edits: [['src/core/hunt/damage.js', "    if (!l.id || l.why) return { why: shotWait(l) };\n    const size", '    if (!l.id) return { id, size: 1, aim: cx.aim || u };\n    const size']] },
   { name: 'a store food slot counts the store item, which no hero carries', case: 'metrics-misc', edits: [['src/core/hunt/conditions.js', 'return leftOf(hs, cx.slot.buys ? a.id : ownVersionOf(a.id));', 'return leftOf(hs, a.id);']] },
   { name: 'target_is_boss reads the wrong flag', case: 'metrics-misc', edits: [['src/core/hunt/conditions.js', 'MONSTERS[t.kind].boss === true', 'MONSTERS[t.kind].formation === false']] },
-  { name: 'the id is the slot position', case: 'stable-ids', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: \'p\' + at, slot: s, at }); });']] },
+  { name: 'the id is the slot position', case: 'stable-ids', edits: [['src/core/hunt/conditions.js', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false && !second(s)) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });', '  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: \'p\' + at, slot: s, at }); });']] },
   { name: 'the all-kept shortcut keeps a wait whose rule left the bar (lane/r-engine-profile part 2)', case: 'rekey',
     edits: [['src/core/hunt/conditions.js', '    if (!waits.length || !waits.every(([, key]) => kept(key))) {', '    if (!waits.length) {']] },
   { name: 'a wait read against one bar stands on the next', case: 'rekey', edits: [['src/core/hunt/conditions.js', 'KEPT.get(u.ruleWait) === h.slots', 'KEPT.has(u.ruleWait)']] },
@@ -1446,7 +1456,7 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
   { name: 'a crossbow\'s Skewer keeps the bow\'s 3 monsters', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' && c.value > top ?"]] },
   { name: 'a count the axes\' own ring can meet is lowered too', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' ?"]] },
-  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [['supabase/migrations/2000-bar-counts-fit.sql', '"skewer": 3', '"skewer": 4']] },
+  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [['supabase/migrations/2635-late-area-counts.sql', '"skewer": 3, "spear_volley"', '"skewer": 4, "spear_volley"']] },
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

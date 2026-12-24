@@ -49,6 +49,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/temper-pane.js': 'a worn piece\'s Temper row: worn already, it asks nothing; the next rank\'s Level and the salts short are said on the row (temperPaneOf)',
   'src/shell/windows/work-bench.js': 'the tool set fitted on a bench: fitted already, it asks nothing (work-jobs.js withNeed says what a job\'s set asks)',
   /* the new interface's (?ui=iron) */
+  'src/shell/windows/work-iron/supplies.js': 'what the party\'s heroes used on their last hunts, so one of them can use it already; the job opens on the board, whose goods line says what they ask (order.js withNeed)',
   'src/shell/widgets/iron-supplies.js': 'the food, drink and ammunition on the bar and in the Supplies window: used from the bag, it asks nothing here',
   'src/shell/windows/inventory/hunt-supplies.js': 'what the hunt carries and the hero is using already: no press, so it asks nothing here (Item Details says an item\'s Level)',
   'src/shell/widgets/iron-feed.js': 'what the hunt picked up: no press',
@@ -58,6 +59,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/action-iron/facts.js': 'Configure Action\'s runes and ammunition: a tier above the hero\'s skill stands dim with its Level in place of a count or price, and its tooltip and the facts beside the list say Requires (rune-supply.js and action-facts.js needs)',
   'src/shell/windows/action-iron/page.js': 'Configure Action\'s one carried item: in the bag already, used from it, so it asks nothing here',
   'src/shell/windows/hunt-prep/loadouts.js': 'Hunt Supplies: food, drink and ammunition out of the hero\'s bag, used from it, so it asks nothing here',
+  'src/shell/windows/hunt-ready-pick.js': 'Hunt Preparation\'s menus: only the ammunition the hero\'s skill allows is listed (shotsFor `short`), food and drink ask nothing, and an upgrade is one the hero can wear now (upgrade-plan.js)',
   'src/shell/windows/hunt-iron-prep.js': 'the food, drink and shots each hero\'s bar uses already: no press; what the store sells is a name and a price',
   'src/shell/windows/report-side.js': 'the Report\'s Rares and top loot: a Rare\'s Equip on the stage is off with its why (report-stage.js huntHold), and a hero short of its Level reads Requires Level; a loot row\'s one press is Deposit',
   'src/shell/windows/report-stage.js': 'an opened Rare: each hero short of it reads Requires Level N or its skill in place of a verdict (verdictsOf, item-verdicts.js needOf), its Equip off with it',

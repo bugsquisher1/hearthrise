@@ -76,6 +76,8 @@
 //              never a trigger (lane/leave-one-hero, LEAVES_ALONE): the ticked rest hunt the whole span.
 //   PARTY-FALL-RULE  WHEN A HERO DIES OR FILLS ITS BAG (1913-party-fall-together.sql), the engine alone; PARTY-FALL the same through the
 //               chain, both paths, and who each ended hunt names.
+//   PARTY-TOTALS  an ended hunt's party figures stand as that hunt left them (2127-party-totals.sql), both paths: the analyzer's `party`, the
+//               room's clock and the report's seat names, while the rest of the party hunts on and another hero takes the seat.
 //   PARTY-LEAVE-DEATH  a death sends no partner home, ticked or not, nor a ticked hero walking in at its instant; nor does a
 //              leave at the death's boundary (LEAVES_ALONE).
 //   QUIVER     every ranged basic looses one shot of the loaded ammo; a
@@ -200,6 +202,8 @@
 //              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
 //              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full. The fire dark: the
 //              settle's proof counts the bag with nothing burned.
+//   BAG-ROOM   a full bag sends its loot to Storage and hunts on until both are full (2580-hunt-loot-to-storage.sql): both paths end at one instant
+//              with the same loot; every unit is in one place; a commit sent twice, and Storage filling midway, neither double nor lose one.
 //   BAG-CAP-LIT  the same proof with the fire lit (1169-bag-full-burned-kinds.sql; Security 2026-12-06 S-75 R-1): the kinds
 //              this window's walk burned count, "the fire was lit" proves nothing. Bone Chips burned to zero take the engine's
 //              last space and the hunt ends bag_full, both paths; a forged bag_full on an empty lit bag is end_not_proven.
@@ -1950,6 +1954,10 @@ async function hunter(db, M, o) {
 }
 
 /* Lock these kinds in the hero's bag: what a hunt brings home of them stays there (1970-supplies-home-to-storage.sql). */
+/* the account's Storage with `free` spaces left, holding no kind of `but` (2580-hunt-loot-to-storage.sql: a hunt's loot goes there) */
+const storageWith = (db, uid, free, but) => db.query(`insert into public.account_bank (user_id, item_id, qty)
+  select $1::uuid, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($3::text[])) order by i.item_id
+   limit greatest(0, public.hr_storage_room_cap($1::uuid) - public.hr_storage_room_used($1::uuid) - $2::int)`, [uid, free, but]);
 const keepHome = (db, uid, items) => db.query('insert into public.player_item_rules (user_id, slot, item_id, locked) select $1, 0, x, true from unnest($2::text[]) x on conflict (user_id, slot, item_id) do update set locked = true', [uid, items]);
 
 /* ONE settle of the instance, ending at `toMs`, through hunt-settle.js's three pieces (tamper between). */
@@ -3206,8 +3214,7 @@ const DB_ARMS = {
     const CASES = [
       [SWORD, { weapon: 'practice_bow' }], [SWORD, { shield: 'practice_shield' }], [SWORD, { body: 'apprentice_body' }], [SWORD, { body: null }],
       [SWORD, { ammo: 'bronze_arrows' }], [SWORD, { helmet: 'bronze_helm' }], [SWORD, { weapon: 'iron_sword' }], [SWORD, { weapon: 'practice_sword' }],
-      [{ weapon: 'practice_crossbow', shield: 'practice_shield' }, { weapon: 'practice_bow', shield: null }],
-      [{ weapon: 'practice_crossbow', shield: 'practice_shield' }, { weapon: 'practice_bow' }],
+      [{ weapon: 'practice_crossbow' }, { weapon: 'practice_bow' }], [{ weapon: 'practice_crossbow' }, { shield: 'practice_shield' }],
       [{ weapon: 'practice_sword', shield: 'practice_shield' }, { shield: 'bronze_rimmed_shield' }],
       [{ weapon: 'practice_sword', shield: 'practice_shield' }, { weapon: 'practice_hatchets', shield: null }],
       [{ weapon: 'practice_sword', shield: 'practice_shield' }, { shield: 'practice_spellbook' }],
@@ -4105,7 +4112,7 @@ const DB_ARMS = {
     return problems;
   }),
   /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql; audit pass 2 B-05: "122 of 100 spaces", loot kept arriving; the redesign's
-     rule, docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"). A hero whose bag, counting the hunt bag's lines that
+     rule, docs/design/redesign/10-premium.md section 4: "a full bag can end a hunt"), once the account's Storage is full too (2580). A hero whose bag, counting the hunt bag's lines that
      come home with it, holds all but one of its spaces in kinds the ground never drops hunts until a drop takes the last space: the hunt
      ends bag_full, the bag never passes its cap (in any window, nor after the walk home), every window lands, nothing is refused or
      forfeited. Then the fuse itself: a hunt delta that brings a new kind to the full bag, stamped as the settle stamps it
@@ -4134,6 +4141,7 @@ const DB_ARMS = {
       await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
         select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`,
         [UID, [...drops, ...lines], cap - 1 - lines.length]);
+      await storageWith(db, UID, 0, drops);   // Storage full too (2580): only then does a full bag end the hunt
       const stacks = async () => Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [UID]));
       if (await stacks() + lines.length !== cap - 1) { problems.push(`${path}: CONTROL: the bag holds ${await stacks()} kinds and ${lines.length} lines of ${cap}`); continue; }
       const ended = async () => one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [h.sid]);
@@ -4153,17 +4161,125 @@ const DB_ARMS = {
       if (await stacks() !== cap) problems.push(`${path}: home from a full bag, it holds ${await stacks()} of ${cap} kinds`);
       const refused = await one(db, `select count(*) from public.hr_rejections where user_id = $1 and code = 'bank_full'`, [UID]);
       if (Number(refused) !== 0) problems.push(`${path}: ${refused} bank_full refusal row(s) for a hunter`);
-      /* THE FUSE: a forged hunt delta, stamped as the settle stamps it, brings a new kind to the full bag */
-      const fresh = await one(db, `select i.item_id from public.hr_items i where not exists (select 1 from public.player_inventory p
-        where p.user_id = $1 and p.slot = 0 and p.item_id = i.item_id) order by i.item_id limit 1`, [UID]);
+      /* THE FUSE: a forged hunt delta, stamped as the settle stamps it, brings more new kinds to the full bag than all of Storage holds */
+      const both = Number(await one(db, 'select public.hr_storage_room_cap($1::uuid)', [UID]));
+      const fresh = (await q(db, `select i.item_id from public.hr_items i where not exists (select 1 from public.player_inventory p
+        where p.user_id = $1 and p.slot = 0 and p.item_id = i.item_id) and not exists (select 1 from public.hr_hearthfind_items h where h.item_id = i.item_id)
+        order by i.item_id limit $2`, [UID, both + 1])).map((r) => r.item_id);
+      if (fresh.length !== both + 1) problems.push(`${path}: CONTROL: ${fresh.length} new kinds to forge, want ${both + 1}`);
       const ver = await one(db, 'select version from public.player_state where user_id = $1 and slot = 0', [UID]);
       const [f] = await exec(`select set_config('hr.hunt_session', $5, true) as stamp,
         public.hr_apply($1::uuid, 0, $2::bigint, $3::uuid, $4::text::jsonb) as r`,
-        [UID, ver, idem(), JSON.stringify({ items: { [fresh]: 1 }, journal: { kind: 'admin', intent: 's1_probe' } }), h.sid]);
+        [UID, ver, idem(), JSON.stringify({ items: Object.fromEntries(fresh.map((id) => [id, 1])), journal: { kind: 'admin', intent: 's1_probe' } }), h.sid]);
       await db.query("select set_config('hr.hunt_session', '', true)");
-      if (!f || !f.r || f.r.error !== 'bank_full') problems.push(`${path}: a hunt delta of a new kind at the full bag answered ${JSON.stringify(f && f.r).slice(0, 200)}`);
+      if (!f || !f.r || f.r.error !== 'bank_full') problems.push(`${path}: a hunt delta past the bag and all of Storage answered ${JSON.stringify(f && f.r).slice(0, 200)}`);
       await db.query('rollback'); await db.query('begin');
     }
+    return problems;
+  }),
+  /* A FULL BAG SENDS ITS LOOT TO STORAGE (2580-hunt-loot-to-storage.sql; the full playthrough 2026-12-24, finding 1: a healer's bag filled after 57
+     minutes, she walked home and the rest hunted on until one died). BOTH PATHS, the bag one space under its size:
+     OPEN  Storage has room: the hunt hunts on, the bag never passes its size, and every unit the tally says was picked up is in the bag or in Storage.
+     LAST  Storage has one space: the hunt ends bag_full once both are full, at the same instant with the same loot whichever way it is watched.
+     SENT  a commit sent twice moves nothing the second time.
+     SHUT  Storage fills between the read and the commit: nothing is lost or refused, the loot waits in the bag past its size, and goes once there is room. */
+  'BAG-ROOM': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const drops = ['rat', 'wolf'].flatMap((k) => M.MONSTERS[k].drops.map((d) => d.id));
+    const VIEWED = (from) => [from + 7001, from + 33333, from + 99999, from + 170001, from + 250001, from + 360000];
+    const setup = async (free, open = 1) => {
+      await db.query("update public.hr_flags set enabled = false where key = 'inner_flame'");
+      const h = await hunter(db, M, { minutesAgo: 6, level: 12, inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
+      const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
+      const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [h.sid])).map((r) => r.item_id);
+      await keepHome(db, UID, lines);
+      await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
+      await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
+        select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [UID, [...drops, ...lines], cap - open - lines.length]);
+      if (free !== null) await storageWith(db, UID, free, drops);
+      return { ...h, cap, lines };
+    };
+    const held = async (h) => {
+      const bag = await one(db, 'select coalesce(jsonb_object_agg(item_id, qty), $2::jsonb) from public.player_inventory where user_id = $1 and slot = 0', [UID, '{}']);
+      const store = await one(db, 'select coalesce(jsonb_object_agg(item_id, qty), $3::jsonb) from public.account_bank where user_id = $1 and item_id = any ($2::text[])', [UID, drops, '{}']);
+      const s = await snapshot(db, h.sid), loot = (s.tally && s.tally.loot) || {}, stored = (s.tally && s.tally.stored) || {};
+      const rows = await q(db, "select qty::int n, qty_in, meta from public.player_ledger where user_id = $1 and intent = 'hunt_to_storage' order by id", [UID]);
+      return { s, loot, stored, bag, store, rows, kinds: new Set([...Object.keys(bag), ...h.lines]).size, over: Number(await one(db, 'select count(*) from public.hr_rejections where user_id = $1', [UID])) };
+    };
+    /* every unit picked up is in one place, the tally names what went to Storage, and the journal's rows add up to it */
+    const whole = (at, h, r) => {
+      for (const id of new Set([...drops, ...Object.keys(r.loot)])) {
+        const got = Number(r.loot[id]) || 0, now = (Number(r.bag[id]) || 0) + (Number(r.store[id]) || 0);
+        if (got !== now) problems.push(`${at}: ${got} ${id} picked up, ${now} held (bag ${r.bag[id] || 0}, Storage ${r.store[id] || 0})`);
+      }
+      if (canon(r.stored) !== canon(r.store)) problems.push(`${at}: the tally says ${canon(r.stored)} went to Storage, which holds ${canon(r.store)}`);
+      const moved = {}; for (const x of r.rows) for (const [k, n] of Object.entries(x.meta.items)) moved[k] = (moved[k] || 0) + Number(n);
+      if (canon(moved) !== canon(r.store) || r.rows.some((x) => x.qty_in !== null || x.n !== -Object.values(x.meta.items).reduce((a, n) => a + Number(n), 0))) problems.push(`${at}: the journal's moves read ${canon(moved)} (${r.rows.length} rows)`);
+      if (r.over) problems.push(`${at}: ${r.over} refusal row(s)`);
+    };
+    const PATHS = { 'the browser closed': ticksOf(60000, 360000), 'the hunt viewed': VIEWED };
+    const last = {};
+    for (const [path, cuts] of Object.entries(PATHS)) {
+      const h = await setup(null);
+      for (const at of cuts(h.from)) {
+        const r = await settleTo(db, M, at);
+        if (!r.res || r.res.ok !== true) problems.push(`${path} OPEN: +${at - h.from} ms answered ${JSON.stringify(r.res).slice(0, 200)}`);
+        const x = await held(h); if (x.kinds > h.cap) problems.push(`${path} OPEN: +${at - h.from} ms left ${x.kinds} kinds in a bag of ${h.cap}`);
+      }
+      const r = await held(h);
+      whole(path + ' OPEN', h, r);
+      if (r.s.session.ended_at !== null) problems.push(`${path} OPEN: the hunt ended ${r.s.session.end_reason} with room in Storage`);
+      if (Object.keys(r.store).length < 2) problems.push(`${path} OPEN: CONTROL: ${Object.keys(r.store).length} kind(s) reached Storage`);
+      if (r.kinds !== h.cap) problems.push(`${path} OPEN: ${r.kinds} kinds in a bag of ${h.cap}: Storage was used before the bag was full`);
+      await db.query('rollback'); await db.query('begin');
+    }
+    /* ONE and THREE spaces left: the hunt ends on the drop that takes the last (three: a kind already sent takes no second space). PLACED: Storage has two
+       spaces and holds every drop already, so nothing takes a space and the hunt goes on, as with none left at all (FULL). MIXED: two spaces in the bag, none in Storage, which
+       holds Bones and Wolf Pelt: the wolf's three drops fill the bag past it, the two that have a place take no space of it, and the second kind without one ends it */
+    for (const [name, free, placed, mixed] of [['LAST', 1], ['THREE', 3], ['PLACED', 2, true], ['FULL', 0, true], ['MIXED', 0, true, true]]) {
+    const kept = [...new Set(drops)].filter((id, i) => !mixed || i % 2 === 1);
+    const room = await setup(placed ? null : free, mixed ? 2 : 1);
+    if (placed) { await db.query('insert into public.account_bank (user_id, item_id, qty) select $1, unnest($2::text[]), 1', [UID, kept]); await storageWith(db, UID, free, drops); }
+    await db.query('savepoint bag_room');
+    for (const [path, plain] of Object.entries(PATHS)) {
+      /* MIXED is watched drop by drop, so a settle falls between the kind that has its place and the ones that have none */
+      const h = room, cuts = mixed && plain === VIEWED ? (from) => Array.from({ length: 60 }, (_, i) => from + 7001 + i * 1500) : plain;
+      for (const at of cuts(h.from)) { if (await one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [h.sid])) break; await settleTo(db, M, at); }
+      const r = await held(h);
+      if (placed) { for (const id of kept) { r.store[id] = Number(r.store[id]) - 1; if (!r.store[id]) delete r.store[id]; } }
+      whole(path + ' ' + name, h, r);
+      if (r.s.session.end_reason !== (placed && !mixed ? null : 'bag_full')) problems.push(`${path} ${name}: the hunt ended ${r.s.session.end_reason}, want ${placed && !mixed ? 'it still running, every drop having a place' : 'bag_full'}`);
+      if (r.kinds !== h.cap || (placed ? !Object.keys(r.store).length || (mixed && Object.keys(r.loot).filter((id) => !kept.includes(id)).length !== 2) : Object.keys(r.store).length !== free)) problems.push(`${path} ${name}: home with ${r.kinds} of ${h.cap} kinds and ${Object.keys(r.store).length} sent to Storage's ${free} space(s)`);
+      last[path] = canon({ ended: r.s.session.ended_at && Date.parse(r.s.session.ended_at) - h.from, loot: r.loot, kills: r.s.tally.kills, xp: r.s.tally.xp });
+      await db.query('rollback to savepoint bag_room');
+    }
+    await db.query('rollback'); await db.query('begin');
+    if (last['the browser closed'] !== last['the hunt viewed']) problems.push(`${name}: viewed and closed ended apart ${firstDiff(...Object.values(last))}`);
+    }
+
+    let h = await setup(null), sent = null;
+    await settleTo(db, M, h.from + 360000, { tamper: (c) => { sent = JSON.parse(JSON.stringify(c)); } });
+    const one1 = await held(h);
+    const again = await M.HS.commitHuntSettle(makeExec(db), { ...sent, project: null }), two = await held(h);
+    if (!Object.keys(one1.store).length) problems.push('SENT: CONTROL: nothing reached Storage');
+    if (!again || again.replayed !== true) problems.push(`SENT: the commit sent again answered ${JSON.stringify(again).slice(0, 200)}`);
+    if (canon([one1.bag, one1.store, one1.stored, one1.rows]) !== canon([two.bag, two.store, two.stored, two.rows])) problems.push('SENT: the commit sent again moved something');
+    await db.query('rollback'); await db.query('begin');
+
+    h = await setup(null);
+    const read = await M.HS.readHuntSettle({ exec: makeExec(db), user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + 180000 }, 'tick');
+    const plan = await M.HS.proposeHuntSettle(read, read.toMs, 0);
+    await storageWith(db, UID, 0, drops);
+    const late = await M.HS.commitHuntSettle(makeExec(db), { ...plan.commit, project: null });
+    let r = await held(h);
+    whole('SHUT', h, r);
+    if (!late || late.ok !== true) problems.push(`SHUT: the window answered ${JSON.stringify(late).slice(0, 200)}`);
+    if (!(r.kinds > h.cap) || Object.keys(r.store).length) problems.push(`SHUT: ${r.kinds} kinds in a bag of ${h.cap}, ${Object.keys(r.store).length} in a full Storage`);
+    await db.query('delete from public.account_bank where user_id = $1', [UID]);
+    await db.query('select public.hr_hunt_loot_home($1::uuid, 0, $2::uuid)', [UID, h.sid]);
+    r = await held(h);
+    whole('SHUT, then room', h, r);
+    if (r.kinds !== h.cap) problems.push(`SHUT, then room: ${r.kinds} kinds in a bag of ${h.cap}`);
     return problems;
   }),
   /* A FULL BAG IS COUNTED WITH THE FIRE LIT (1169-bag-full-burned-kinds.sql; Security 2026-12-06 S-75 R-1, F-1, probe SF-1). Lit, every hunt
@@ -4205,6 +4321,7 @@ const DB_ARMS = {
       await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
         select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`,
         [UID, [KEPT, FIRE, ...lines], cap - 2 - lines.length]);
+      await storageWith(db, UID, 0, [KEPT, FIRE]);
       if (await stacks() + lines.length !== cap - 1) return problems.push(`${path}: CONTROL: the bag holds ${await stacks()} kinds and ${lines.length} lines of ${cap}`);
       let paid = 0;
       const refusedWindows = [];
@@ -4260,6 +4377,7 @@ const DB_ARMS = {
     await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [uid]);
     await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
       select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [uid, [...drops, ...lines], cap - 1 - lines.length]);
+    await storageWith(db, uid, 0, drops);
     const stacks = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [uid]));
     if (stacks + lines.length !== cap - 1) return [`CONTROL: seat ${FULL}'s bag holds ${stacks} kinds and ${lines.length} lines of ${cap}`];
     await db.query('savepoint bag_party');
@@ -5292,7 +5410,7 @@ const DB_ARMS = {
     /* THE TWIN READ: today's body with each member's state = hr_state_of (the pre-image's line), as hr_engine. */
     const def = String(await one(db, `select pg_get_functiondef('public.hr_hunt_instance_read(uuid,integer)'::regprocedure)`)).split(String.fromCharCode(13)).join('');
     const twin = def.replace('public.hr_hunt_instance_read(', 'public.hr_hunt_instance_read_full(')
-      .replace("'state', public.hr_hunt_member_state(h.user_id, h.slot))", "'state', public.hr_state_of(h.user_id, h.slot))");
+      .replace("public.hr_hunt_member_state(h.user_id, h.slot)))", "public.hr_state_of(h.user_id, h.slot)))");
     if (twin === def || twin.includes('hr_hunt_member_state(h.')) return [...problems, 'HARNESS: the twin read could not be built from the live body'];
     await db.exec(twin);
     await db.exec('grant execute on function public.hr_hunt_instance_read_full(uuid, integer) to hr_engine');
@@ -5986,9 +6104,62 @@ const DB_ARMS = {
     const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [b.sids[2]])).map((x) => x.item_id);
     await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UIDS[2]]);
     await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [UIDS[2], [...drops, ...lines], cap - 1 - lines.length]);
+    await storageWith(db, UIDS[2], 0, drops);   // Storage full too (2580)
     const f = await play(b, 'a full bag');
     if (f.ends !== 'party_member_left,party_member_left,bag_full' || !f.together) problems.push(`a full bag under Everyone Returns ended ${f.ends} (${f.together ? 'at once' : 'apart'})`);
     if (!/bag_full/.test(f.names[0])) problems.push(`seat 0's ended hunt names ${JSON.stringify(f.names[0])}, want the full bag`);
+    return problems;
+  }),
+  /* PARTY-TOTALS (2127-party-totals.sql), BOTH PATHS: while a hero hunts its party's figures are the party's, live, and its page has the room's clock.
+     Seat 0's stamina runs out, seats 1 and 2 hunt on: its ended hunt's `party` is what had come to it by its end (its own hunt, the first to end) and stands to the
+     byte while they earn more, its page keeps the room's id and kind, and the running hunts still count all three. Then seat 0 leaves the party by the
+     real verb, another hero joins and takes the free seat: the ended hunt's report still names seat 0 by who held it. */
+  'PARTY-TOTALS': async (db, M) => inTx(db, async () => {
+    const problems = [], GROUND = 'meadowbrook_thicket', LINE = 8 * 60000;
+    const say = (v, what) => { if (!v || v.ok !== true) throw new Error(`${what} answered ${JSON.stringify(v).slice(0, 300)}`); return v; };
+    const verb = async (uid, sql, args) => { await asUser(db, uid); try { return await one(db, sql, args); } finally { await asUser(db, ''); } };
+    const party = (h, i) => one(db, "select public.hr_hunt_analyzer_of($1::uuid, 0, $2::uuid)->'party'", [UIDS[i], h.sids[i]]);
+    const room = (i) => one(db, "select public.hr_hunt_section_view($1::uuid, 0)->'instance'", [UIDS[i]]);
+    const own = async (h, i) => (await q(db, 'select t.kills::int kills, (t.coins + t.cover_gold)::int coins, s.ended_at is null as open from public.hunt_session_tally t join public.hunt_sessions s on s.id = t.session_id where t.session_id = $1', [h.sids[i]]))[0];
+    const sum = (rows) => rows.reduce((a, r) => ({ kills: a.kills + r.kills, coins: a.coins + r.coins }), { kills: 0, coins: 0 });
+    const is = (p, rows) => p && p.heroes === rows.length && p.kills === sum(rows).kills && p.coins === sum(rows).coins;
+    const h = await hunter(db, M, { realGround: true, hunt: GROUND, stamina: 200000, party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }],
+      beforeEnter: () => db.query('update public.player_state set party_leave_together = false where user_id = $1 and slot = 0', [UIDS[0]]) });
+    const all = async () => [await own(h, 0), await own(h, 1), await own(h, 2)];
+    const before = await party(h, 0), clock = await room(0);
+    if (!is(before, await all())) problems.push(`while it hunts, seat 0's party reads ${JSON.stringify(before)}, want all three`);
+    if (!clock || !clock.settled_to || clock.world_swing == null) problems.push(`while it hunts, seat 0's room reads ${JSON.stringify(clock)}, want its clock`);
+    for (const [at, cuts] of [['closed', ticksOf(90000, LINE)], ['viewed', (f) => [f + 7001, f + 33333, f + 99999, f + 250001, f + LINE]]]) {
+      await db.query('savepoint party_totals');
+      let k = 0; const line = cuts(h.from);
+      for (; k < line.length && (await own(h, 0)).open; k++) await settleTo(db, M, line[k], { user: UIDS[2] });
+      const first = await party(h, 0), mates = await all();
+      if (mates[0].open || !mates[1].open || !mates[2].open) { problems.push(`${at}: CONTROL: seat 0 alone was to end (${mates.map((r) => r.open).join()})`); await db.query('rollback to savepoint party_totals'); continue; }
+      for (; k < line.length; k++) await settleTo(db, M, line[k], { user: UIDS[2] });
+      const later = await party(h, 0), rows = await all(), page = await room(0);
+      if (rows[1].kills + rows[2].kills <= mates[1].kills + mates[2].kills) problems.push(`${at}: CONTROL: seats 1 and 2 earned nothing more (${JSON.stringify(rows)})`);
+      if (!is(first, [mates[0]])) problems.push(`${at}: at its end seat 0's hunt counts ${JSON.stringify(first)}, want its own ${JSON.stringify(mates[0])}`);
+      if (canon(later) !== canon(first)) problems.push(`${at}: the party hunted on and seat 0's ended hunt moved: ${firstDiff(canon(first), canon(later))}`);
+      if (!page || Object.keys(page).sort().join() !== 'id,kind') problems.push(`${at}: seat 0's ended hunt has the room ${JSON.stringify(page)}, want its id and kind`);
+      const live = await party(h, 1);
+      if (rows[1].open && !is(live, rows)) problems.push(`${at}: seat 1 hunts on and its party reads ${JSON.stringify(live)}, want all three`);
+      await db.query('rollback to savepoint party_totals');
+    }
+    /* the seat, taken by another hero */
+    await run(db, M, h.from, ticksOf(90000, 25 * 60000), { user: UIDS[2] });
+    say(await verb(UIDS[0], 'select public.hr_character_name_set(0, $1, $2::uuid)', ['Settle First', idem()]), 'the name of seat 0');
+    await character(db, M, UIDS[3], STRONG);
+    say(await verb(UIDS[3], 'select public.hr_character_name_set(0, $1, $2::uuid)', ['Settle Fourth', idem()]), 'the name of the hero to come');
+    say(await verb(UIDS[0], 'select public.hr_hunt_party_leave(0, $1::uuid)', [idem()]), 'leaving the party');
+    const lead = await one(db, 'select user_id from public.hunt_party_members where party_id = $1::uuid order by seat limit 1', [h.party]);
+    say(await verb(lead, 'select public.hr_hunt_party_invite_player(0, $1::uuid, 0, $2::uuid)', [UIDS[3], idem()]), 'the invitation');
+    const id = await one(db, 'select id from public.hunt_party_invites where to_user = $1::uuid and to_slot = 0 and party_id = $2::uuid', [UIDS[3], h.party]);
+    say(await verb(UIDS[3], 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [id, idem()]), 'accepting');
+    say(await verb(UIDS[3], "select public.hr_hunt_enter(0, $2, '[]'::jsonb, 0, null, $1::uuid)", [idem(), GROUND]), 'entering');
+    const seat = await one(db, 'select seat from public.hunt_sessions where instance_id = $1::uuid and user_id = $2::uuid and slot = 0', [h.inst, UIDS[3]]);
+    if (seat !== 0) problems.push(`CONTROL: the hero to come was to take seat 0, it has ${JSON.stringify(seat)}`);
+    const names = await one(db, "select public.hr_hunt_view($1::uuid)->'tally'->'report'->'seats'", [h.sids[0]]);
+    if (!names || names['0'] !== 'Settle First') problems.push(`the ended hunt's report names seat 0 ${JSON.stringify(names)}, want Settle First`);
     return problems;
   }),
   /* LEAVE-TOGETHER-HORIZON (1130-lever-sweep.sql; Security 2026-12-04 C-2 and E-2): "ALL COME HOME" PRESSED INSIDE THE SEEDS SHOWN
@@ -7168,8 +7339,8 @@ const MUTANTS = [
   { arm: 'IGNORE-AIMS', name: '[spell-content] an ignore list holds back a food or heal slot', file: 'src/core/hunt/conditions.js',
     from: ' && Number.isInteger(u.target) && aimsAtMonsters(slot)) {', to: ' && Number.isInteger(u.target)) {' },
   { arm: 'SPELL-CONTENT', name: '[spell-content] Bind Wounds casts at full health', file: 'src/core/hunt/abilities.js',
-    from: "    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
-    to: "    case 'self': return heals(row) || pct(hero) < 100 ? hero : null;" },
+    from: "      return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
+    to: "      return heals(row) || pct(hero) < 100 ? hero : null;" },
   { arm: 'SPELL-CONTENT', name: '[spell-content] a heal aimed at yourself finds nobody', file: 'src/core/hunt/conditions.js',
     from: "  if (subject === 'self') return cx.u.alive ? cx.u : null;\n", to: '' },
   { arm: 'SPELL-CONTENT', name: '[spell-content] Protective Ward shields nothing', file: 'src/core/hunt/abilities.js',
@@ -7203,7 +7374,7 @@ const MUTANTS = [
   { arm: 'WEAKNESS', name: 'the settle hands the swing no per-monster rolls', file: 'src/core/combat-sim.js',
     from: ' range: m.hero.range, rollsVs: m.rollsVs,', to: ' range: m.hero.range,' },
   { arm: 'WEAKNESS', name: 'the matched weapon pays nothing', file: 'src/core/hunt/damage.js',
-    from: 'isMonster(target) && source.weaponType ? typePmOf(rowOf(inst, target.kind), source.weaponType) : 1000);', to: 'isMonster(target) && source.weaponType ? 1000 : 1000);' },
+    from: 'isMonster(target) && source.weaponType ? bared(target, typePmOf(rowOf(inst, target.kind), source.weaponType)) : 1000);', to: 'isMonster(target) && source.weaponType ? 1000 : 1000);' },
   { arm: 'CRIT', name: 'a hero blow never crits', file: 'src/core/hunt/damage.js',
     from: '    vs ? Number(vs.critChance) || 0 : 0);', to: '    0);' },
   { arm: 'CRIT', name: 'a crit is not journalled as the lifetime stat', file: join(FN, 'accrue-hunt.js'),
@@ -7514,6 +7685,16 @@ const DB_MUTANTS = [
     find: 'and p.closed_at is null), false)', replace: 'and p.closed_at is null), true)' },
   { arm: 'PARTY-FALL', name: '[fall together] an ended hunt names nobody', fn: 'public.hr_hunt_view(uuid)',
     find: 'and o.ended_at <= s.ended_at and o.ended_at > s.entered_at', replace: 'and false' },
+  /* AN ENDED HUNT'S PARTY FIGURES (2127-party-totals.sql) */
+  { arm: 'PARTY-TOTALS', name: '[party totals] an ended hunt counts the hunts still running', fn: 'public.hr_hunt_analyzer_of(uuid,integer,uuid)',
+    find: 'and (v_s.ended_at is null or h.ended_at <= v_s.ended_at)', replace: '' },
+  { arm: 'PARTY-TOTALS', name: '[party totals] a running hunt counts the ended ones alone', fn: 'public.hr_hunt_analyzer_of(uuid,integer,uuid)',
+    find: 'and (v_s.ended_at is null or h.ended_at <= v_s.ended_at)', replace: 'and (h.id = v_s.id or h.ended_at <= coalesce(v_s.ended_at, now()))' },
+  { arm: 'PARTY-TOTALS', name: '[party totals] a seat is named by who holds it now', fn: 'public.hr_hunt_view(uuid)',
+    find: 'and (s.ended_at is null or o.entered_at <= s.ended_at)', replace: '' },
+  { arm: 'PARTY-TOTALS', name: '[party totals] an ended hunt keeps the room\'s clock', fn: 'public.hr_hunt_section_view(uuid,integer)',
+    find: "case when s.ended_at is null then jsonb_build_object('world_swing', i.world_swing, 'settled_to', i.settled_to) else '{}'::jsonb end",
+    replace: "jsonb_build_object('world_swing', i.world_swing, 'settled_to', i.settled_to)" },
   /* THE ONE CLOSE (1191-leave-one-hero.sql): the 34 s horizon back, and no exit window at all, each red on each path */
   { arm: 'LEAVE-VIEWED', name: '[leave in 5 s] viewed: a Leave waits out the old live horizon (~34 s)', fn: 'public.hr_hunt_close_at(uuid)',
     find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() + make_interval(secs => 34000 / 1000.0) - b.at)' },
@@ -7627,11 +7808,24 @@ const DB_MUTANTS = [
     find: "where b.session_id = p_session and x.rs->'own' @> jsonb_build_array(b.item_id)", replace: "where b.session_id = p_session and x.rs->'runes' @> jsonb_build_array(b.item_id)" },
   { arm: 'RUNE-SUPPLY', name: '[rune supply] a hunting hero\'s view counts runes the slot never ticked', fn: 'public.hr_hunt_rune_state(uuid,integer,uuid,text,jsonb)',
     find: "and b.qty_left > 0 and v_row->'runes' ? b.item_id and v_own @> jsonb_build_array(b.item_id)", replace: "and b.qty_left > 0 and v_row->'runes' ? b.item_id" },
-  /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql): the fuse lets a hunt's loot past the cap again (2027-02-11's pass back), and
+  /* A FULL BAG SENDS ITS LOOT TO STORAGE (2580-hunt-loot-to-storage.sql) */
+  { arm: 'BAG-ROOM', name: '[bag room] the loot sent to Storage stays in the bag too', fn: 'public.hr_hunt_loot_home(uuid,integer,uuid)',
+    find: '    delete from public.player_inventory where user_id = p_user and slot = p_slot and item_id = v_r.item_id;\n', replace: '' },
+  { arm: 'BAG-ROOM', name: '[bag room] the loot leaves the bag and never reaches Storage', fn: 'public.hr_hunt_loot_home(uuid,integer,uuid)',
+    find: '  perform public.hr_storage_put(p_user, v_moved);\n', replace: '' },
+  { arm: 'BAG-ROOM', name: '[bag room] Storage\'s room is not counted', fn: 'public.hr_hunt_loot_home(uuid,integer,uuid)',
+    find: '      continue when v_room <= 0;\n', replace: '' },
+  { arm: 'BAG-ROOM', name: '[bag room] the engine is told of the bag\'s room alone', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)',
+    find: "'bank_cap', v_cap + v_free + v_out)", replace: "'bank_cap', v_cap)" },
+  { arm: 'BAG-ROOM', name: '[bag room] a kind already sent takes a second space (a watched hunt ends sooner)', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)',
+    find: 'v_cap + v_free + v_out', replace: 'v_cap + v_free' },
+  { arm: 'BAG-ROOM', name: '[bag room] a kind Storage holds takes a space there again', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)', find: "'inventory', v_home || v_bag", replace: "'inventory', v_bag" },
+  { arm: 'BAG-ROOM', name: '[bag room] loot in the bag that may go home counts against the bag (a watched hunt ends sooner)', fn: 'public.hr_hunt_room_of(uuid,uuid,jsonb)',
+    find: " or coalesce((v_loot->>k.item_id)::numeric, 0) >= (v_bag->>k.item_id)::numeric", replace: '' },
+  /* A FULL BAG ENDS THE HUNT (1094-bag-full-ends-hunt.sql): the fuse lets a hunt's loot past the bag and all of Storage, and
      the proof that ends it refuses the honest end. */
-  { arm: 'BAG-CAP', name: '[bag full] a hunt\'s loot passes the bag\'s cap again', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
-    find: "so an honest settle never meets this refusal.\n      if v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then",
-    replace: "so an honest settle never meets this refusal.\n      if coalesce(current_setting('hr.hunt_session', true), '') = '' and v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then" },
+  { arm: 'BAG-CAP', name: '[bag full] a hunt\'s loot passes the bag and all of Storage', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
+    find: " or v_stacks > v_st.bank_cap + public.hr_storage_room_cap(v_uid)) then", replace: ") then" },
   { arm: 'BAG-CAP', name: '[bag full] the proof forgets the hunt bag\'s lines that come home', fn: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
     find: "select b.item_id from public.hunt_bag b where b.session_id = p_session and b.qty_left > 0\n", replace: "select b.item_id from public.hunt_bag b where false\n" },
   /* 1169 (Security 2026-12-06 S-75 R-1): the lit proof counts what the fire took, and the lit escape stays gone */

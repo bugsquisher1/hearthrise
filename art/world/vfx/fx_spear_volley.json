@@ -1,0 +1,32 @@
+{
+  "id": "fx_spear_volley",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_spear_volley.png",
+  "frame": [
+    33,
+    29
+  ],
+  "anchor_px": [
+    16,
+    14
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Volley of Spears: three javelins strike the ground. PixelLab, art/world-src/gen-2026-12-24-fx/raw/spear_volley-t1, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

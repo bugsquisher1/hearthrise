@@ -13,7 +13,9 @@
 //   node tools/gen-ground-stats.mjs --propose [--grounds a,b]   also write tools/balance-sim/out/formula-proposal.json
 //   node tools/gen-ground-stats.mjs --write [--grounds a,b]     write the formula's numbers into those rows of src/data/monsters.js
 //   node tools/gen-ground-stats.mjs --check [--grounds a,b]     exit 1 if a row on those grounds is not the formula's
-//                                                               (a named exception in EXCEPTIONS stands, with its reason)
+//                                                               (a named exception in EXCEPTIONS stands, with its reason),
+//                                                               or if any monster breaks its class's rules (monster-audit.js), or if any
+//                                                               row a hunt reads breaks its table's (src/data/checks)
 //   node tools/gen-ground-stats.mjs --selftest                  every refusal bites
 //
 // PURE where it counts: proposeGround() reads only the data it is handed, so the grader and the lab can call it.
@@ -23,6 +25,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { GROUND_ROSTER, FORMULA_EXCEPTIONS } from '../src/data/balance-sheet.js';
+import { auditRoster } from '../src/data/monster-audit.js';
+import { rowProblems } from '../src/data/checks/index.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PROPOSAL = join(ROOT, 'tools', 'balance-sim', 'out', 'formula-proposal.json');
@@ -128,14 +132,16 @@ async function main() {
     return;
   }
   if (argv.includes('--check')) {
+    const wrong = auditRoster(D.MONSTERS).concat(rowProblems());
+    if (wrong.length) { console.error('\ngen-ground-stats --check: RED, ' + wrong.join('\n  ')); process.exit(1); }
     if (drift) { console.error('\ngen-ground-stats --check: RED, ' + drift + ' row(s) are not the formula\'s'); process.exit(1); }
-    console.log('\ngen-ground-stats --check: green, every row is the formula\'s');
+    console.log('\ngen-ground-stats --check: green, every row is the formula\'s and every monster keeps its class\'s rules');
   }
 }
 
 /* THE ROW'S STAT LINE in monsters.js: `hp: N, atk: N, aim: N, evasion: N, def: N, xp: N, gp: [a, b]` (one line, the house style; a row
    written before the to-hit ratio carried `baseAcc: N, ` where aim and evasion stand, and --write replaces it), with
-   `formula: true` after it once the formula owns it (monster-classes.js auditRoster then holds the row to the formula, not to TIER_BANDS). */
+   `formula: true` after it once the formula owns it (monster-audit.js auditRoster then holds the row to the formula, not to TIER_BANDS). */
 const STAT_LINE = /hp: \d+, atk: \d+, (?:baseAcc: -?[\d.]+, )?(?:aim: \d+, evasion: \d+, )?def: \d+, xp: \d+, gp: \[\d+, \d+\](?:, formula: true)?/;
 /** Write each proposed row's formula numbers into src/data/monsters.js (or a ground pack's file, src/data/grounds/<id>/pack.js,
     where the row sits one level deeper: the row is found at any indent), in place. Answers how many rows moved. */

@@ -218,16 +218,24 @@ function fightWords(huntId) {
   return tr ? tr.doing + ' ' + tr.at : t('link.hunting_in', { hunt: huntName(huntId) });
 }
 
+/* An open session: a hunt, or a training session, which the server holds as one and no screen counts or names as a hunt
+   (Tyler 2026-12-24: the Heroes window counted a hero at the yard under Hunting). `short` is its word where a line has no room. */
+function sessionDoing(huntId) {
+  if (!trainingPhrase(huntId)) return { kind: 'hunting', where: huntId, text: fightWords(huntId) };
+  const word = t('link.training');
+  return { kind: 'training', where: huntId, text: fightWords(huntId), short: word.charAt(0).toUpperCase() + word.slice(1) };
+}
+
 /**
- * What a character is doing, as the server says: { kind: 'hunting'|'idle'|'busy'|'unknown', where, text }.
- * A hunt the server still holds open is "hunting"; an idle state is "in town".
+ * What a character is doing, as the server says: { kind: 'hunting'|'training'|'idle'|'busy'|'unknown', where, text }.
+ * A hunt the server still holds open is "hunting", a training session "training"; an idle state is "in town".
  */
 export function assignmentOf(cs) {
   const h = huntOf(cs);
-  if (h && !h.ended) return { kind: 'hunting', where: h.huntId, text: fightWords(h.huntId) };
+  if (h && !h.ended) return sessionDoing(h.huntId);
   const st = read(cs, 'state');
   if (!isObj(st)) return { kind: 'unknown', where: null, text: t('link.not_read_yet') };
-  if (st.active_kind === 'combat' && typeof st.active_id === 'string') return { kind: 'hunting', where: st.active_id, text: fightWords(st.active_id) };
+  if (st.active_kind === 'combat' && typeof st.active_id === 'string') return sessionDoing(st.active_id);
   /* Idle is idle: "the hunt is over" stayed on a hero that had chopped or cooked since (board 2026-10-25 #10); the
      hunt's end is its summary's to say. */
   /* a hero at a job (09 4.17): its pointer is idle and the server refuses every other start, so the job is what it is doing */
@@ -235,7 +243,7 @@ export function assignmentOf(cs) {
   if (job) return { kind: 'busy', where: null, text: job.due ? t('work.doing_due', { name: job.name }) : t('work.doing', { name: job.name }) };
   if (!st.active_kind || st.active_kind === 'idle') return { kind: 'idle', where: null, text: t('link.in_town_idle', { town: TOWN_NAME }), short: t('link.idle') };
   const what = townActivityWords(st) || String(st.active_kind).replace(/_/g, ' ');
-  return { kind: 'busy', where: null, text: t('link.in_town', { what }) };
+  return { kind: st.active_kind === 'training' ? 'training' : 'busy', where: null, text: t('link.in_town', { what }) };
 }
 
 /** HP, mana and stamina as the server says: HP and mana from character-sections.js heroVitalsOf (the
@@ -278,7 +286,7 @@ export function bringable(o, cs) {
 /* THE JOIN ORDER for a friend's four: the jobs a four misses most when its host keeps its front seats (the leader and the next, the
    company's shield since the recruits), the healer first; a hero of the invited one's own job last. Display data, never a gate: the
    server seats the share and passes over a hero that cannot come. */
-const BRING_JOBS = Object.freeze(['healer', 'tank', 'ranger', 'mage', 'melee_dps']);
+const BRING_JOBS = Object.freeze(['healer', 'tank', 'ranger', 'mage', 'melee_dps', 'skirmisher']);
 
 /** The account's other heroes in the order a friend's party is best joined with them: by BRING_JOBS, the invited hero's own job last, then
     by slot. `others` are CharacterSessions (roleIdOf reads each one's server role). Pure. */

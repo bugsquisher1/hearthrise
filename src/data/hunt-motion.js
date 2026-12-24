@@ -28,17 +28,27 @@
 
 export const STANCE = Object.freeze({
   outfit_knight: Object.freeze({ guard: Object.freeze({ s: 1, e: 2, n: 2, w: 1 }) }),
+  outfit_javelin: Object.freeze({ guard: Object.freeze({ s: 1, e: 2, n: 2, w: 1 }) }),
   /* lane/archer-ns-aim 2026-12-07: east and west only (the north and south rolls never raise the bow); the arrow leaves the bow hand, 11 art px out at the shoulder */
   outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w']), muzzle: Object.freeze({ e: Object.freeze([0.35, 0.65]), w: Object.freeze([-0.35, 0.65]) }) }),
+  /* 2026-12-24: these bows loose cleanly east and west only (north and south hide the bow, draw a second arrow or lose the bow at the shot) */
+  ...Object.fromEntries(['bellfounder', 'pyre_sworn', 'frost_reaver'].map((k) => ['outfit_' + k + '_bow',
+    Object.freeze({ aim: Object.freeze(['e', 'w']), muzzle: Object.freeze({ e: Object.freeze([0.35, 0.65]), w: Object.freeze([-0.35, 0.65]) }) })])),
 });
 
 export const SKILL_MOTION = Object.freeze({
   /* the hold is all in the wind-up: after the blow frame each plays as its basic swing, so a walk after it starts on time */
   tank: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
+  skirmisher: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
   melee_dps: Object.freeze([0, 1, 1, 2, 2, 2, 2, 3, 4, 5]),
   ranger: Object.freeze([0, 1, 2, 2, 2, 2, 3, 4, 5]),
   mage: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
   healer: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
+  /* a monster's spell or a boss's marked hit: a held wind-up, so it reads apart from its plain swing (2026-12-24) */
+  monster: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),
 });
+
+/* ability -> the clip of its own a look may be drawn with (the scythe's pull and its spin, 2026-12-24). A look without that clip plays the blow as any other. */
+export const ABILITY_CLIP = Object.freeze({ reap: 'reap', far_hook: 'reap', full_circle: 'circle', harvest_ring: 'circle' });
 
 export const ENGAGED_MS = 2500;

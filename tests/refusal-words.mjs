@@ -82,7 +82,7 @@ async function load(root) {
   return { IW: await import(u('src/shell/intent-words.js')), RW: await import(u('src/data/refusal-words.js')), IL: await import(u('src/shell/item-lore.js')),
     CS: await import(u('src/session/character-session.js')), TI: await import(u('src/session/talent-intents.js')),
     XP: await import(u('src/core/xp.js')), ITEMS: (await import(u('src/data/items.js'))).ITEMS, root,
-    HT: await import(u('src/data/homestead-tiers.js')), BI: await import(u('src/session/boss-intents.js')), BC: await import(u('src/data/boss-calls.js')), BH: await import(u('src/data/boss-halls.js')), HU: await import(u('src/shell/windows/hunts.js')),
+    HT: await import(u('src/data/homestead-tiers.js')), BI: await import(u('src/session/boss-intents.js')), BC: await import(u('src/data/boss-calls.js')), BH: await import(u('src/data/boss-halls.js')), HU: await import(u('src/shell/windows/hunts.js')), GA: await import(u('src/shell/go-ask.js')), PE: await import(u('src/shell/party-end-lines.js')),
     CP: await import(u('src/shell/windows/boss-call-pane.js')), HP: await import(u('src/shell/windows/boss-hall-pane.js')) };
 }
 
@@ -199,11 +199,17 @@ const CLAIMS = {
     const said = [M.HU.roomRefused(M.CP.callRefusal(c, call), c), M.HU.roomRefused(M.HP.hallRefusal(h, hall), h)];
     if (said[0] !== 'Party not ready. Nothing was charged. ' + WHO + '.') out.push('RW7 a call the party was not ready for reads ' + JSON.stringify(said[0]));
     if (said[1] !== 'Party not ready. Nothing was used. ' + WHO + '.') out.push('RW7 a hall the party was not ready for reads ' + JSON.stringify(said[1]));
+    /* 2130-party-start-rules.sql: a hero that fell in the party's hunt waits for its own player; a ground has a Join, a boss's room has none, so its line says the way in */
+    const fell = [{ seat: 1, name: 'Mira', error: 'bold_own' }], ROOM = 'To enter a boss room after a death, Mira must leave the party and rejoin it.', JOIN = 'Each player must join a Bold hunt themselves.';
+    const lines = { hall: M.HU.roomRefused('Party not ready.', { error: 'not_ready', seats: fell }), world: M.IW.refusalText({ error: 'not_ready', verb: 'world_boss_enter', seats: fell }),
+      called: M.GA.leftWords({ left: fell }, true), notice: M.PE.noticeLine({ kind: 'stayed', who: 'Ann', hunt: call.hunt }, 'Mira', [{}]) };
+    for (const [k, line] of Object.entries(lines)) if (!line.endsWith(ROOM) || line.includes(JOIN)) out.push('RW7 a fallen hero at a boss room (' + k + ') reads ' + JSON.stringify(line));
+    for (const line of [M.GA.leftWords({ left: fell }), M.PE.noticeLine({ kind: 'stayed', who: 'Ann', hunt: 'millrace_sewer' }, 'Mira', [{}])]) if (!line.endsWith(JOIN) || line.includes(ROOM)) out.push('RW7 a fallen hero at a ground reads ' + JSON.stringify(line));
     if (M.HU.roomRefused('Party leader only', { error: 'call_leader', seats }) !== 'Party leader only') out.push('RW7 another refusal names seats');
     if (M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) }) !== 'Hunt not started. Tess is away.') out.push('RW7 the party start reads ' + JSON.stringify(M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) })));
     /* 1205-full-bag-stays-home.sql (fast-forward round 3 pass G): a seat at its bag cap holds the Start back, by name */
     const full = M.IW.refusalText({ error: 'not_ready', seats: [{ seat: 1, name: 'Gil', error: 'bag_full' }] });
-    if (full !== 'Hunt not started. Gil has a full bag.') out.push('RW7 a full bag holding the start back reads ' + JSON.stringify(full));
+    if (full !== 'Hunt not started. Gil has no space left in the bag or Storage.') out.push('RW7 a full bag holding the start back reads ' + JSON.stringify(full));
     return out;
   },
   RW10: (M) => {
@@ -241,7 +247,9 @@ const MUTANTS = [
   ['RW10', 'a hero at a job is only "not ready"', 'src/shell/intent-words.js', " trade_job_open: t('shell.is_busy_in_town'),", ''],
   ['RW8', 'the dummy asks for a home by name only (Tyler 12-06)', 'src/data/refusal-words.js', "no_home: 'Requires a House. Buy one in the House window.'", "no_home: 'Requires the House'"],
   ['RW8', 'a deed refusal drops its source', 'src/data/refusal-words.js', "prereq_property_tier: 'Requires a larger house. Upgrade it in the House window.'", "prereq_property_tier: 'Requires the next home'"],
-  ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "return why ? said + ' ' + why + '.' : said;", 'return said;'],
+  ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "return why ? [said + ' ' + why + '.', ownPressWords(r.seats, true)].filter(Boolean).join(' ') : said;", 'return said;'],
+  ['RW7', 'a boss room never says how a fallen hero gets in', 'src/shell/intent-words.js', "room ? t('hunts.stay_room'", "false ? t('hunts.stay_room'"],
+  ['RW7', 'the notice of a boss room names a Join it has not', 'src/shell/party-end-lines.js', 'n.hunt && roomOfHunt(n.hunt) ? t(', 'false ? t('],
   ['RW7', 'the hall drops its seats', 'src/session/boss-intents.js', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: seatsOf(body || {}) });', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: [] });'],
   ['RW7', 'any refusal names seats', 'src/shell/intent-words.js', "const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];", 'const seats = r && Array.isArray(r.seats) ? r.seats : [];'],
   ['RW1', 'the Iron Platelegs code loses its line and its family', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],

@@ -7,7 +7,7 @@
 //     [--shard=K/N]  every Nth mutant from the Kth (smoke.yml's in-page-41..43); [--only <fragment>]  the mutants whose name holds it
 //   node tests/client-boot.mjs --selftest  the sweep itself: a thrown or hung arm is HARNESS and never ends the sweep (no browser)
 //
-// mutant-anchors: src/app/sign-in.js src/app/legal-reader.js src/styles/app.css src/data/outfits.js src/platform/load-shell.js play.html src/app/boot.js src/app/character-list.js src/app/world-pane.js src/net/auth.js src/world/world-boot.js src/world/view-sheets.js src/world/atlas.js src/world/render/canvas-backend.js src/world/prewarm.js src/render/images.js index.html src/app/closed-notice.js src/session/account-session.js src/app/auth-backdrop.js
+// mutant-anchors: src/app/sign-in.js src/app/hero-create.js src/app/legal-reader.js src/styles/app.css src/data/outfits.js src/platform/load-shell.js play.html src/app/boot.js src/app/character-list.js src/app/world-pane.js src/net/auth.js src/world/world-boot.js src/world/view-sheets.js src/world/atlas.js src/world/render/canvas-backend.js src/world/prewarm.js src/render/images.js index.html src/app/closed-notice.js src/session/account-session.js src/app/auth-backdrop.js
 //
 // THE PURE HALF RUNS IN NODE (lane/c-rules-in-node 2026-11-20, architecture audit item 8): tests/client-boot-pure.mjs proves the logic
 // half of B-7, B-11, B-17 and B-20 (the slot offer, the admission read, the keepalive put, the legal pages) and holds the 8 mutants
@@ -1451,7 +1451,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         step.destroy(); card.remove();
         return { lit, ways, said, before, sent, mark };
       });
-      if (pick.lit !== 0 || pick.ways !== 6 || pick.before !== 0 || pick.said !== 'Choose a starting weapon first.' || pick.sent.join() !== 'club' || pick.mark !== 'Recommended')
+      if (pick.lit !== 0 || pick.ways !== 9 || pick.before !== 0 || pick.said !== 'Choose a starting weapon first.' || pick.sent.join() !== 'club' || pick.mark !== 'Recommended')
         fails.push('B-9 the first hero\'s pick reads ' + JSON.stringify(pick));
       /* THE PRESS MOVES ON (friends' panel 2026-11-01): off with its words while the server is out; a lost answer's retry keeps its key; once made, no press asks again. */
       const press = await page.evaluate(async () => {
@@ -1546,6 +1546,11 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           const short = await page.evaluate(() => document.querySelector('.auth-message').textContent);
           if (o.created.length || !/3 to 20 characters/.test(short)) fails.push('B-9 the creation step sent ' + JSON.stringify(o.created) + ' / said "' + short + '" for an empty name');
           await page.fill('.hero-name', 'Fennick');
+          /* every card draws its hero, from whichever set holds it (2026-12-24: the three new weapons' cards stood empty, their set never asked for) */
+          const bare = () => [...document.querySelectorAll('canvas[data-hero-outfit]')].filter((c) => !c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0)).map((c) => c.getAttribute('data-hero-outfit'));
+          let empty = await page.evaluate(bare);
+          for (let i = 0; i < 100 && empty.length; i++) { await page.waitForTimeout(100); empty = await page.evaluate(bare); }
+          if (empty.length) fails.push('B-9 a starting weapon\'s card draws no hero: ' + empty.join(', '));
           await page.click('.hero-way[data-hero-set="tank"]');
           await page.click('.hero-confirm');
         }
@@ -1910,6 +1915,7 @@ const MUTANTS = [
     ['const recovering = /type=recovery/.test(win.location.hash);', 'const recovering = false;']]],
   ['the hunt panels never mount', 'src/data/hud-widgets.js', 'min: Object.freeze([320, 64]), opacity: 1, visible: true', 'min: Object.freeze([320, 64]), opacity: 1, visible: false'],
   ['every hero is "Character N" again', 'src/app/character-list.js', "(r.exists ? esc(r.name || t('slots.unnamed'))", "(r.exists ? 'Character ' + (r.slot + 1)"],
+  ['a new weapon\'s hero is never asked for at creation (B-9)', 'src/app/hero-create.js', 'outfitArt(doc, version, CARD_SPRITES)', 'outfitArt(doc, version)'],
   ['an empty owned slot offers no Create', 'src/app/character-list.js', `: 'data-app="create"') + ' data-slot="'`, `: 'data-app="nothing"') + ' data-slot="'`],
   ['Create skips the name and colours step', 'src/app/boot.js', "else if (what === 'create') showCreate(slot);",
     "else if (what === 'create') account.create(slot, 'New hero', { head: 13, body: 5, legs: 3, feet: 0 }).then(() => play(slot));"],

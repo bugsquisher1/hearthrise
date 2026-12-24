@@ -65,7 +65,7 @@ export function hourGoodsOf(face) {
       seen.add(f);
       const kit = all.find((r) => r.face === f && ['meal', 'charge'].includes(KINDS[r.kind] && KINDS[r.kind].line));
       let n = kit ? kit.out : null;
-      for (const c of kit ? [] : all.filter((r) => r.inputs[f] > 0)) {
+      for (const c of kit ? [] : all.filter((r) => r.inputs[f] > 0 && r.early !== f)) {
         const h = walk(c.face, seen);
         if (h) n = Math.min(n ?? Infinity, (c.inputs[f] * h) / c.out);
       }

@@ -6,7 +6,7 @@
 //   its fitting      the one the trade's tool takes, picked here, with the time left on it or what the start takes from Storage (1693-tool-fittings.sql).
 //                    One the company has none of can't be picked. On a sheet it stands once one is owned
 //   the workstation  the tier the account owns and the next one: the trade Level that opens it, or its price and Buy. Buy opens a question with
-//                    that price; the yes sends ONE hr_bench_buy, refused if the price moved. On a sheet it stands only once the tier can be bought
+//                    that price; the yes sends ONE hr_bench_buy_shown, refused if the price or the materials moved. On a sheet it stands only once the tier can be bought
 //   its goods        what the tier takes besides gold (1676-bench-goods.sql), from Storage and the bag: required, owned and missing. On a sheet they
 //                    come with the question, so Buy opens it whatever is short, and the yes is off with the reason
 // The new interface draws its own (work-iron/); this is today's window, which phones keep.
@@ -41,6 +41,13 @@ export function goodsHtml(rows) {
 }
 
 const askWords = (trade, next) => t(Object.keys(next.goods).length ? 'work.bench_ask_goods' : 'work.bench_ask', { name: benchName(trade, next.tier), gold: gold(next.price) });
+
+/** What happens to a trade's tool once it wears, for its line's hover: from the server's life and price; null while the workstations are dark. Pure. */
+export function toolTip(work, trade) {
+  const tool = work && work.tool, own = (work && work.trades && work.trades[trade]) || {};
+  if (!tool || !tool.lifeMs || tool.price === null) return null;
+  return tool.wearsFrom ? t('work.tool_later', { level: whole(tool.wearsFrom), time: hoursWords(own.lifeMs || tool.lifeMs), gold: gold(tool.price) }) : t('work.tool_next', { gold: gold(tool.price) });
+}
 
 /** THE TOOL'S LINE: what this start takes to replace it, by where each comes from, else the work it has left; '' while the benches are dark. Pure. */
 export function toolWords(work, r) {
@@ -95,6 +102,7 @@ export function patchBench(li, cs, r, sc, job, glyphs) {
   const work = jobListOf(cs).work, b = benchOf(work, r.trade), next = b && b.next, purse = goldOf(cs);
   const tool = li.querySelector('.hw-job-tool'), box = li.querySelector('.hw-bench');
   text(tool, job ? '' : toolWords(work, r));
+  attr(tool, 'title', toolTip(work, r.trade));
   cls(tool, 'is-due', !!r.quote && !!r.quote.work && r.quote.work.tools > 0);
   patchFit(li.querySelector('.hw-job-fit'), work, r, sc, job, glyphs, rateOf(cs, r));
   attr(box, 'hidden', b ? null : '');
@@ -180,7 +188,7 @@ export function actBench(ctx, action, el, sc, repaint) {
   if (action === 'tjob-bench' && next) { sc.benchAsk = askWords(trade, next); sc.msg = ''; }
   if (action !== 'tjob-bench-yes' || !next || was !== askWords(trade, next)) { repaint(); return true; }
   runIntent(sc, repaint, async () => {
-    const r = await buyBench(ctx.account, cs, trade, next.tier, next.price);
+    const r = await buyBench(ctx.account, cs, trade, next.tier, next.price, next.goods);
     askAgain(cs);   // the tier opens jobs and moves every pace; a refusal was made on an old list
     return r;
   }, t('work.bench_buying'), () => t('work.bench_bought', { name: benchName(trade, next.tier) }), cs);

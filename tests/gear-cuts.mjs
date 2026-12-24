@@ -24,6 +24,7 @@
 //   GC-7  SPARE FOR THE WHOLE ACCOUNT (playtest 2026-12-18: a tank's Sell spare gear took the hood the mage would wear): a piece any open
 //         hero has a use for is never in the sale (loot-for.js spareOf), nor is armor of a weight its holder does not wear (lane/hunt-drops), nor what
 //         another of its saved loadouts wears, and one no hero wants still is
+//   GC-11 the practice weapons are spare from Level 10 on, and stay before it
 //   GC-10 ONE OF EACH CHOICE (Tyler 2026-12-23, "junk gear is not being sold"; loot-for.js keepsOf): Sell spare gear leaves one copy of a sidegrade
 //         for the hero that holds it, none that another held piece beats, one a mate would wear, and the best of a slot in another weight
 //   GC-6  TOP LOOT NEVER HEADS WITH JUNK (blind playthrough 2026-12-13, C1-F17, C2-F22; loot-for.js topLoot): a find a hero can use first,
@@ -217,6 +218,10 @@ export function check(o) {
   const richIn = (rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(rich, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [rich, bare2]).lines.map((l) => l.item + '*' + l.qty).join(); };
   for (const [what, rows, want] of [['two different rings a mate would wear both stay', { seam_jasper_band: 1, ruby_signet: 1 }, ''], ['...the weaker one goes beside two better', { seam_jasper_band: 1, ruby_signet: 2 }, 'seam_jasper_band*1'],
     ['a sword with its own Trait stays beside a stronger plain one', { palisade_sword: 1, ember_sword: 1 }, ''], ['...where a plain one goes', { iron_sword: 1, ember_sword: 1 }, 'iron_sword*1']]) if (richIn(rows) !== want) out.push('GC-10 ' + what + ': sells "' + richIn(rows) + '", want "' + want + '"');
+  /* GC-11 THE PRACTICE GEAR IS SPARE FROM LEVEL 10 (played 2026-12-24: six practice weapons in a Level 60 bag, no sale took one), and stays before it */
+  const kitIn = (level) => { const h = hero(0, 'Hollis', { weapon: 'iron_sword' }, level), b = ['practice_sword', 'practice_bow', 'practice_staff'].map((id) => ({ id, qty: 1 }));
+    return o.spare(h, b, { locked: new Set(['practice_staff']), loot: {} }, { bids: new Map(b.map((x) => [x.id, 1])), store: null }, [h]).lines.map((l) => l.item).join(); };
+  if (kitIn(9) !== '' || kitIn(10) !== 'practice_sword,practice_bow') out.push('GC-11 Sell spare gear takes ' + JSON.stringify([kitIn(9), kitIn(10)]) + ' of the practice weapons at Level 9 and 10');
   /* GC-6 A MATE'S USE SAYS WHO HOLDS IT (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done, since Equip upgrades puts on
      only what a hero's own bag holds): Hollis's find a bare-headed Bram would wear reads as held by Hollis; Hollis's own use reads as before */
   const held = o.top([tank, bram], [['bronze_helm', 1]]).map((x) => x.use);
@@ -260,6 +265,7 @@ const MUTANTS = [
   ['GC-9', 'every weight whole', (o) => { o.share = (eq) => { const f = lootShareOf(eq); return f && ((d) => (f(d) > 0 ? 1 : 0)); }; }],
   ['GC-9', 'another weight on its own die', (o) => { o.roll = (t, m, rng, fit) => rollDropTable(t, m, rng, fit && ((d) => { const s = fit(d); return s > 0 && s < 1 ? rng.next() < s : s; })); }],
   ['GC-7', 'the hood of his own tier sold too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: [...r.lines, { item: 'adept_helmet', qty: 1 }] }; }; }],
+  ['GC-11', 'the practice weapons never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => !b.id.startsWith('practice_')), rules, shop, heroes); }],
   ['GC-7', 'an outgrown hood never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => b.id !== HOOD), rules, shop, heroes); }],
   ['GC-7', 'the sale takes what a saved loadout wears (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf({ ...cs, read: (k) => (k === 'hunt_presets' ? undefined : cs.read(k)) }, bag, rules, shop, heroes); }],
   ['GC-10', 'every copy of a sidegrade kept (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes), k = keepsOf(cs, bag, heroes); return { ...r, lines: r.lines.filter((l) => !k.has(l.item)) }; }; }],

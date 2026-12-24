@@ -19,11 +19,11 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, pairedWith, shells, partyOnly, alonePmOf } from '../data/abilities.js';
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
-import { STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
+import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
 import { HUNT_ROLES, ROLE_KEYS, shootsItem } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
@@ -194,6 +194,8 @@ function targetLine(r) {
   /* one target that lands only its status (Parry): what the status does, by its own row (bar.target_status_enemy_<status>) */
   if (r.target === 'enemy' && !landsBlow(r) && r.status) return t('bar.target_status_enemy_' + r.status);
   if (spec && spec.shape === 'line') return t('bar.target_line', { len: spec.len });
+  if (r.drags) return t('bar.target_drags');
+  if (r.hooks) return t('bar.target_hooks');
   /* a strike that picks its mark (`prefers`): the roles it takes first, by their own names (monster-roles.js) */
   if (r.target === 'enemy' && Array.isArray(r.prefers)) return t('bar.target_prefers', { roles: r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ') });
   if (spec && spec.shape === 'ring') {
@@ -218,13 +220,23 @@ function blowShareLine(r, pm) {
    hero's largest blow (status.js tickScale), at the tier's step. */
 export const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[1]) / 2) * st.blowPm, st.tierPermille ? st.tierPermille[Math.max(1, tier || 1) - 1] : 1000) * (1000 / st.everyMs));
 
+/** What a thorned status `st` lands on each attacker at the rune `tier`, against the hero's basic attack (statuses.js `thorns`). */
+export const thornPct = (st, tier) => basicPct(st.blowPm, st.tierPermille[Math.max(1, tier || 1) - 1]);
+
+/** The abilities a raised next cast waits for (statuses.js `castOf`), each with the other of its pair: "Harrow or Windrow". */
+export const nextCastName = (st) => listWords(st.castOf.flatMap((id) => [id, pairedWith(id)]).filter(Boolean).map(moveName), 4, 'or');
+
+/** The abilities of row `r`'s own weapon type that pass `is`, by name: "Full Circle or Harvest Ring". */
+const ownName = (r, is) => listWords(Object.values(ABILITIES).filter((a) => a.disciplines.includes(r.disciplines[0]) && is(a)).map((a) => moveName(a.id)), 4, 'or');
+
 /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
     slowAt), as the hunt lands it (amount.js, held steps): "Causes chill for 4 s: enemy deals 7% less damage". */
 function statusLine(st, tier) {
   const status = st.name.toLowerCase();
   if (!st.durationMs) return t('bar.effect_status', { status });
-  if (st.tick && !st.heals) return t('bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
-  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : null;
+  if (st.tick && !st.heals) return t(st.pierces ? 'bar.effect_status_for_pierces' : 'bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
+  if (st.burstPm) return t('bar.effect_status_for_burst', { secs: secs(st.durationMs), n: BURST_TILES, pct: st.burstPm / 10 });
+  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.stuns ? ['_stuns', 0] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : st.bares ? ['_bares', 0] : null;
   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 
@@ -251,23 +263,44 @@ export function factsOf(a, ctx) {
     const numbers = [];
     if (r.target === 'mark') numbers.push(t('bar.effect_mark', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) }));
     if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));
-    if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: basicPct(r.healPm, k.pm) }));
+    const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
+    if (Number.isInteger(r.healPm)) numbers.push(t(over ? 'bar.effect_heal_blow_over' : 'bar.effect_heal_blow', Object.assign({ pct: basicPct(r.healPm, k.pm) }, over ? { secs: secs(over) } : null)));
     if (r.few) numbers.push(t('bar.effect_few', { pct: (r.few.pm - 1000) / 10, n: r.few.n }));
     if (r.vsStatus) numbers.push(t('bar.effect_vs_status', { pct: (r.vsStatus.pm - 1000) / 10, status: STATUSES[r.vsStatus.status].name }));
     if (r.opens > 0) numbers.push(t('bar.effect_opens', { pct: r.opens / 10 }));
+    if (r.again) numbers.push(t('bar.effect_again'));
     if (r.leechPm > 0) numbers.push(t('bar.effect_leech', { pct: r.leechPm / 10 }));
-    const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
     if (Number.isInteger(r.healHpPm)) numbers.push(t(over ? 'bar.effect_heal_hp_over' : 'bar.effect_heal_hp', Object.assign({ pct: sharePct(r.healHpPm, k.pm) }, over ? { secs: secs(over) } : null)));
-    if (r.selfStatus) numbers.push(t('bar.effect_guard', { pct: -heldMorePct(STATUSES[r.selfStatus].takenPm), secs: secs(STATUSES[r.selfStatus].durationMs) }));
+    const self = STATUSES[r.selfStatus || r.allyStatus] || null;
+    if (self && self.quickPm) numbers.push(t('bar.effect_quick', { pct: self.quickPm / 10, secs: secs(self.durationMs) }));
+    if (self && self.takenPm > 0) numbers.push(t('bar.effect_exposed', { pct: heldMorePct(self.takenPm), secs: secs(self.durationMs) }));
+    if (self && self.takenPm < 0) numbers.push(t(self.each ? 'bar.effect_guard_hits' : 'bar.effect_guard', Object.assign({ pct: -heldMorePct(self.takenPm), secs: secs(self.durationMs) }, self.each ? { n: r.selfStacks } : null)));
+    if (self && self.thorns) numbers.push(t('bar.effect_thorns', { pct: thornPct(self, k.version), secs: secs(self.durationMs) }));
+    if (self && self.castPm) numbers.push(t('bar.effect_next', { action: nextCastName(self), pct: self.castPm / 10, secs: secs(self.durationMs) }));
+    if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
+    if (self && self.drinksPm) numbers.push(t('bar.effect_drinks', { pct: self.drinksPm / 10, secs: secs(self.durationMs) }));
+    if (r.spreads) numbers.push(t('bar.effect_spreads', { n: r.spreads }));
+    if (r.drags) numbers.push(t('bar.effect_drags', { n: r.drags, tiles: r.reach }));
+    if (r.hooks) numbers.push(t('bar.effect_hooks', { tiles: r.reach }));
+    if (r.hastens) numbers.push(t('bar.effect_hastens', { action: moveName(r.hastens.move), secs: secs(r.hastens.ms) }));
+    if (self && (self.feedsPm || self.shellsPm)) numbers.push(t(self.feedsPm ? 'bar.effect_feeds' : 'bar.effect_shells', { action: ownName(r, (a) => a.target === 'ring'), secs: secs(self.durationMs), pct: (self.feedsPm || self.shellsPm) / 10, n: SWING_MAX }));
+    if (self && self.stallsMs) numbers.push(t('bar.effect_stalls', { action: ownName(r, (a) => a.counter && a.drags), secs: secs(self.durationMs), delay: secs(self.stallsMs) }));
+    if (r.costHpPm) numbers.push(t('bar.effect_cost_health', { pct: r.costHpPm / 10 }));
+    if (r.sheds) numbers.push(t('bar.effect_shed', { secs: secs(STATUSES[r.selfStatus].durationMs) }));
     if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));
-    if (r.patch) { const st = STATUSES[r.patch]; numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) })); }
+    if (r.patch) {
+      const st = STATUSES[r.patch], lay = st.lays ? STATUSES[st.lays] : null;
+      numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) }));
+      if (lay && lay.slowPm) numbers.push(t('bar.effect_patch_slows', { pct: heldLessPct(lay.slowPm) }));
+    }
     if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: basicPct(r.shieldPm, k.pm) }));
     /* the answers to a wind-up (Stagger): it ends one, and the monster's next attack waits */
     if (r.interrupts === true) numbers.push(t('bar.effect_interrupt'));
     if (r.pushMs > 0) numbers.push(t('bar.effect_push', { secs: secs(r.pushMs) }));
     /* the alone rule (abilities.js aloneHitPm): how much harder its hits land while the hero hunts alone */
     if (Number.isInteger(r.aloneHitPm)) numbers.push(t('bar.effect_alone', { pct: (alonePmOf(r, true) - 1000) / 10 }));
-    const effect = numbers.concat(r.status && STATUSES[r.status] ? [statusLine(STATUSES[r.status], k.version)] : []);
+    const lays = r.status ? STATUSES[r.status] : null;
+    const effect = numbers.concat(r.links ? [t('bar.effect_links', { n: r.links, secs: secs(lays.durationMs), pct: lays.linkPm / 10 })] : lays ? [statusLine(lays, k.version)] : [], lays && lays.deepens ? [t('bar.effect_deepens', { status: lays.name, n: lays.maxStacks })] : []);
     /* (the universal self-heal needs no particular weapon) */
     return { type: targetLine(r), cost: costLine(a, ctx), cooldown: t('bar.cooldown', { secs: secs(r.cdMs) }), numbers, effect, unlock: unlockLine(r),
       requires: r.universal ? t('bar.requires_any') : t('bar.requires', { weapons: weaponsFor(r) }), alone: partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };
@@ -357,11 +390,34 @@ function weaker(a, b) {
   return ca.every((c) => keys.has(condKey(c)));
 }
 
+/** WHAT EVENT `ev` OF A HUNT DOES TO THE BAR'S CLOCKS `w` = { at: Map(ability -> the time hero `unit` cast it last), struck: Map(ability -> the monster
+    it struck) }, `now()` its time here. Food and drink share one cooldown, 'supply'. A move that is ready again once the monster it struck falls
+    (abilities.js `again`, Press On) stops cooling there, whoever felled it, as the server's does (src/core/hunt/damage.js landHit). */
+export function noteCast(w, ev, unit, now) {
+  if (ev.type === 'kill') { for (const [id, t] of w.struck) if (t === ev.t) { w.struck.delete(id); w.at.delete(id); } return; }
+  if (ev.u !== unit) return;
+  if (ev.type === 'eat' || ev.type === 'drink') w.at.set('supply', now());
+  else if (ev.type === 'cast' && ABILITIES[ev.ability]) w.at.set(ev.ability, now());
+  else if (ev.type === 'dmg' && ABILITIES[ev.ability] && ABILITIES[ev.ability].again) w.struck.set(ev.ability, ev.t);
+}
+
+/** The cooldown ability `id`'s slot shows: [the ability whose cast started it, when], the later of its own cast and the other's of its pair (the
+    engine's gate: src/core/hunt/abilities.js gateOf), so an ability picked in a hunt never reads ready while the one it replaced still cools. `at`: Map
+    of ability -> the time it was last cast. Pure. */
+export function lastCast(id, at) {
+  const other = pairedWith(id), mine = at.get(id), its = other ? at.get(other) : undefined;
+  return Number.isFinite(its) && !(mine >= its) ? [other, its] : [id, mine];
+}
+
+/* The two slots of a pair (abilities.js `pair`), the first of them on. */
+const rivals = (a, b) => a.enabled !== false && a.action.type === 'ability' && b.action.type === 'ability' && pairedWith(a.action.id) === b.action.id;
+
 /**
  * Which slots can never fire, and why: Map index -> { by: earlier index, why }.
  * The engine walks a lane's slots in order and fires the first that passes and can
  * act (conditions.js pickSlot), so a later slot never fires when an earlier one
- * does the same action under conditions it always meets.
+ * does the same action under conditions it always meets. The second of a pair (abilities.js `pair`) never fires either (placeBar), whatever
+ * its conditions, while the first of the two is on.
  */
 export function conflictsOf(wires) {
   const out = new Map();
@@ -369,6 +425,7 @@ export function conflictsOf(wires) {
     if (!b) return;
     for (let i = 0; i < j; i++) {
       const a = wires[i];
+      if (a && rivals(a, b)) { out.set(j, { by: i, pair: true, why: t('bar.pair_blocked', { action: actionName(a.action), slot: i + 1 }) }); break; }
       if (!a || !weaker(a, b)) continue;
       if (a.action.type === b.action.type && a.action.id === b.action.id) {
         out.set(j, { by: i, why: t('bar.blocked_by', { action: actionName(a.action), slot: i + 1 }) });

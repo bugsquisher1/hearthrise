@@ -333,14 +333,21 @@ async function names(open, shot, fails) {
   await page.click('.hi-pop.is-preset > .hi-pop-go');
   if ((await pop('preset')).says.toLowerCase() !== 'loadouts') fails.push('LD-9 the Loadout panel\'s press says ' + JSON.stringify(await pop('preset')));
   await shot(page, 'loadouts-action-bar-panel');
+  /* a loadout nobody has named has one name on the press and in its panel; the open panel stands over the screen's own notices, and only while it is open (played through 2026-12-24) */
+  const over = () => page.evaluate(() => Number(getComputedStyle(document.querySelector('.hs-screen')).zIndex) < Number(getComputedStyle(document.querySelector('.hs-hud:not(.is-screen)')).zIndex));
+  r.s.env.hunt_settings.presets = r.s.env.hunt_settings.presets.map((p) => ({ ...p, name: 'Preset ' + (p.preset + 1) })); await pushEnvelope(page, r.s); await page.waitForTimeout(400);
+  const called = await page.evaluate(() => ['.hi-pop-go', '.hs-name-t'].map((q) => document.querySelector('.hi-pop.is-preset ' + q).textContent.trim()));
+  if (!/Loadout \d$/.test(called[0]) || !called[0].endsWith(called[1])) fails.push('LD-9 the loadout is named ' + JSON.stringify(called));
+  if (!(await over())) fails.push('LD-9 a notice lies over the bar\'s open panel');
   await page.click('.hi-pop.is-more > .hi-pop-go'); await page.click('.hi-pop.is-more .hb-effects'); await page.waitForTimeout(300);
+  if (await over()) fails.push('LD-9 the notices stay under the bar with its panel shut');
   if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');
   await page.keyboard.press('Escape'); await page.waitForTimeout(250);
   await openWin(page, 'h', 'hunts');
-  const go = W.replace('hunt-prep', 'hunts') + '[data-hs-act="go-prep"]';
+  const go = '.rdy [data-hs-act="go-prep"]', ready = '[data-hs-win="hunts"] [data-hs-act="to-ready"]';
+  await wait(page, (q) => !!document.querySelector(q), ready);
+  await page.click(ready).catch(() => {});
   await wait(page, (q) => !!document.querySelector(q), go);
-  const prep = page.locator('[data-hs-win="hunts"] [role="tab"]', { hasText: 'Preparation' });
-  if (await prep.count()) await prep.first().click();
   if (!await page.locator(go).count()) fails.push('LD-9 Hunts has no way to edit the loadouts it lists');
   else {
     await page.locator(go).first().click();
@@ -722,11 +729,13 @@ const MUTANTS = [
   ['LD-8 Loadouts is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
   ['LD-10 Configure Action opens beside the loadout', 'src/styles/iron-loadouts.css', '> .hs-win-body:not(.is-page):not([hidden]) {', '> .hs-win-body:not(.is-page) {'],
   ['LD-9 the Action Bar still says Hunt prep', 'src/shell/widgets/action-bar.js', "prepName(iron ? t('windows.loadouts') : PREP.label));", 'prepName(PREP.label));'],
-  ['LD-9 Hunts has no door', 'src/shell/windows/hunt-iron-page.js', "act: 'go-prep'", "act: 'go-nowhere'"],
+  ['LD-9 Hunts has no door', 'src/shell/windows/hunt-ready-hero.js', "act: 'go-prep'", "act: 'go-nowhere'"],
   ['LD-2 the rules look live under New Loadout', DIR + 'loadouts.js', 'off = sc.pending || s.form, blank', 'off = sc.pending, blank'],
   ['LD-5 what the hunt carries is not listed once the bag has none', 'src/shell/carry-in.js', '  return rows.concat(only).sort(', '  return rows.sort('],
   ['LD-9 the X keeps the old name', 'src/shell/window-head.js', '{ title: own || row.label }));', '{ title: row.label }));'],
   ['LD-9 the Loadout panel\'s press has no word', 'src/shell/widgets/action-bar.js', "(iron ? esc(t('windows.loadouts')) : glyphSvg(g, PREP.glyph))", 'glyphSvg(g, PREP.glyph)'],
+  ['LD-9 the panel says Preset 1 under Loadout 1', 'src/shell/widgets/action-bar.js', "set && iron ? iron.loadoutName(set.name) : set ?", 'set ?'],
+  ['LD-9 a notice covers the open panel', 'src/styles/iron-hud.css', '.is-bar-menu .hs-screen { z-index: 1; }', '.is-bar-menu .hs-screen { z-index: 6; }'],
   ['LD-9 More stays open behind Settings', 'src/shell/widgets/action-bar.js', "if (action === 'effects' && ev.type === 'click') { if (iron) iron.closePop(el);", "if (action === 'effects' && ev.type === 'click') {"],
   ['LD-10 an empty tile opens the tab last used', 'src/shell/bar-draft.js', '  s.tab = !cur && kind ? kind : null;', '  s.tab = null;'],
   ['LD-11 the boards take the names\' room', 'src/styles/iron-loadouts.css', 'left: 452px; right: 0;', 'left: 552px; right: 0;'],

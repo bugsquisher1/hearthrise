@@ -31,10 +31,10 @@ export function pieceSeats(p) {
 
 /** A WEAPON IS ITS WIELDER'S, WHATEVER SEAT ITS TRAIT IS SIZED ON (play-test 2026-12-23: two Rare Willow Longbows, +4 accuracy and +3 damage, sat in
     the bag of an archer with a Banded Longbow and no line named them, for their Trait is the mage's, and the bows read "Suits" the mage). Does `h`
-    hold the kind of weapon `base` is, by its type and its hands? Null when `base` is no weapon or the hero holds none. Pure. */
+    hold the kind of weapon `base` is (hunt-roles.js roleWeaponOf)? Null when `base` is no weapon or the hero holds none. Pure. */
 export function wields(h, base) {
   const it = ITEMS[base], eq = /** @type {{ weapon?: string }} */ ((h && equipmentOf(h)) || {}), on = eq.weapon ? ITEMS[eq.weapon] : null;
-  return !it || it.slot !== 'weapon' || !on ? null : roleWeaponOf(it) === roleWeaponOf(on) && !!it.twoHanded === !!on.twoHanded;
+  return !it || it.slot !== 'weapon' || !on ? null : roleWeaponOf(it) === roleWeaponOf(on);
 }
 
 /**

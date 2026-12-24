@@ -62,7 +62,7 @@ async function load(root) {
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   return {
     root,
-    grounds: await imp('src/data/hunt-grounds.js'), hunts: await imp('src/data/hunts.js'), MONSTERS: (await imp('src/data/monsters.js')).MONSTERS,
+    grounds: { ...await imp('src/data/hunt-grounds.js'), ...await imp('src/data/checks/hunt-grounds.js') }, hunts: await imp('src/data/hunts.js'), MONSTERS: (await imp('src/data/monsters.js')).MONSTERS,
     maps: await imp('src/data/world/maps/index.js'), terrain: await imp('src/data/world/terrain.js'), mapc: await imp('src/world/core/map-compile.js'),
     sets: await imp('src/data/world/atlas-sets.js'), budget: await imp('src/data/world/art-budget.js'),
     kit: await imp('src/data/start-kit.js'), packs: (await imp('src/data/grounds/index.js')).GROUND_PACKS,
@@ -632,7 +632,7 @@ for (const mu of mutants) R.ok(cases[mu.case], 'mutant "' + mu.name + '" names n
 const whys = await judgeMutants(named, async (mu) => {
   const p = plant(mu.edits);
   try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
-});
+}, { per: 6 });
 named.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + mutants.length + ' mutants caught');
 R.finish();

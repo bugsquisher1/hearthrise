@@ -85,7 +85,7 @@ export function createTownCast(map, o) {
       const units = [];
       for (const p of people.values()) {
         const at = p.steer.step(now);
-        const id = outfitSprite(p.w.outfit, p.w.role);
+        const id = outfitSprite(p.w.outfit, p.w.role, p.w.weapon);
         const { anim, age } = walkClip(o.sprites[id], at, p.steer.restMs(now), pickFacing);
         units.push({
           id, x: onPixel(at.x), y: onPixel(at.y), dir: at.moving ? at.dir : p.dir, diag: at.moving ? at.diag : null, anim, age,

@@ -65,8 +65,8 @@ export const AWAY_TEXT = Object.freeze({
   lead_runes_out_party: 'Your party ran out of runes and returned to town.',
   lead_gold_out_one: '{name} stopped hunting. There wasn\'t enough gold for more supplies.',
   lead_gold_out_party: 'Your party stopped hunting. There wasn\'t enough gold for more supplies.',
-  lead_bag_full_one: '{name} returned to town with a full bag.',
-  lead_bag_full_party: 'Your party returned to town with full bags.',
+  lead_bag_full_one: '{name} returned to town. Bag and Storage full.',
+  lead_bag_full_party: 'Your party returned to town. Bags and Storage full.',
   lead_outgrown_one: '{name} outgrew the hunting ground.',
   lead_outgrown_party: 'Your party outgrew the hunting ground.',
   lead_event_over_one: 'The event ended.',
@@ -239,6 +239,7 @@ export const AWAY_TEXT = Object.freeze({
   done_work_goods: '{name} waited in town. There weren\'t enough materials for the last job: {job}.',
   done_work_gold: '{name} waited in town. There wasn\'t enough gold for the last job: {job}.',
   done_work_dearer: '{name} waited in town. The last job costs more gold now: {job}.',
+  done_work_bench: '{name} waited in town. The last job ({job}) requires a higher Workstation tier.',
   done_work_no: '{name} waited in town. The last job couldn\'t start: {job}.',
   /* KEEP GOING (1186-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
   done_keep: '{name} is heading back out.',
@@ -321,7 +322,7 @@ export const AWAY_TEXT = Object.freeze({
   needs_top_go: 'Go',
   /* far under the floor of the ground it hunts (src/shell/needs-you/under-level.js) */
   needs_under: { one: '{name} is {count} Level too low for {ground}.', other: '{name} is {count} Levels too low for {ground}.' },
-  needs_bag_full: '{name}\'s bag is full.',
+  needs_bag_full: '{name}\'s bag and Storage are full.',
   needs_empty_bag: 'Empty Bag',
   needs_storage_full: 'Storage is full, so {name} can\'t deposit.',
   needs_open_storage: 'Open Storage',

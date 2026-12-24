@@ -229,7 +229,7 @@ export function validateChestOutfits(outfits = CHEST_OUTFITS, keys = HEARTH_CHES
 /* The weapon families a key's weapons come in (gear-tiers.js WEAPON_FAMILIES), in its order: the seven "types". */
 export const WEAPON_FAMILY_KEYS = Object.freeze(WEAPON_FAMILIES.map((f) => f.key));
 
-/** The family an ITEMS row of slot `weapon` belongs to, read from its own fields (weaponType, discipline, two hands), or null. The
+/** The family an ITEMS row of slot `weapon` belongs to, read from its own fields (weaponType, discipline), or null. The
     same rule as the families' own rows (validateChests checks every family's ids land on it), so a special or unique weapon finds its
     family without a list. Pure. */
 export function weaponFamilyOf(item) {
@@ -237,9 +237,9 @@ export function weaponFamilyOf(item) {
   switch (item.weaponType) {
     case 'sword': return 'sword';
     case 'hammer': return 'warhammer';
-    case 'axe': return 'hatchets';
-    case 'ranged': return item.twoHanded === true ? 'bow' : 'crossbow';
-    case 'magic': return item.discipline === 'restoration' ? 'staff' : item.discipline === 'destruction' ? 'wand' : null;
+    case 'axe': return item.discipline === 'scythe' ? 'scythe' : 'hatchets';
+    case 'ranged': return item.discipline === 'crossbow' || item.discipline === 'javelin' ? item.discipline : 'bow';
+    case 'magic': return item.discipline === 'restoration' ? 'staff' : item.discipline === 'destruction' ? 'wand' : item.discipline === 'grimoire' ? 'grimoire' : null;
     default: return null;
   }
 }

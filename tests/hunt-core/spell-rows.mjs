@@ -28,8 +28,8 @@ const V = (root) => sourceQuery(root);
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V(root));
-  M.MS = await imp('src/data/monster-spells.js');
-  M.AD = await imp('src/data/abilities.js');
+  M.MS = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
   M.BC = await imp('src/data/boss-calls.js');
   return M;
 }
@@ -118,13 +118,13 @@ const mutants = [
   { name: 'the called Rat King casts nothing', case: 'boss-kits', edits: [[MON, "    spells: ['tail_lash', 'squeal'],\n    hp: 1450,", '    hp: 1450,']] },
   { name: 'a regular carries two spells', case: 'boss-kits', edits: [[MON, "    spells: ['spore_cloud'],\n", "    spells: ['spore_cloud', 'venom_spray'],\n"]] },
   { name: 'Spring Tide fires between pulls', case: 'hero-area-rows',
-    edits: [[AB, ", { metric: 'in_fight', op: 'eq', value: true }, { metric: 'self_mana_pct'", ", { metric: 'self_mana_pct'"]] },
+    edits: [[AB, "base: 150, radius: 8, magicXpMult: 1600,\n    trigger: [{ metric: 'party_hp_pct', op: 'lt', value: 85 }, { metric: 'in_fight', op: 'eq', value: true }, ", "base: 150, radius: 8, magicXpMult: 1600,\n    trigger: [{ metric: 'party_hp_pct', op: 'lt', value: 85 }, "]] },
   { name: 'Spring Tide waits for two allies under 60% again (the rule that never fired)', case: 'hero-area-rows',
-    edits: [[AB, "trigger: [{ metric: 'party_hp_pct', op: 'lt', value: 85 },", "trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_60' },"]] },
+    edits: [[AB, "base: 150, radius: 8, magicXpMult: 1600,\n    trigger: [{ metric: 'party_hp_pct', op: 'lt', value: 85 },", "base: 150, radius: 8, magicXpMult: 1600,\n    trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_60' },"]] },
   { name: 'Spring Tide spends the last of the mana (no mana floor)', case: 'hero-area-rows',
     edits: [[AB, ", { metric: 'self_mana_pct', op: 'gte', value: 50 }],\n    versions: [120,", "],\n    versions: [120,"]] },
   { name: 'Spring Tide is as cheap as Circle of Renewal', case: 'hero-area-rows',
-    edits: [[AB, "lane: 'heal', cdMs: 60000, mana: 120,", "lane: 'heal', cdMs: 60000, mana: 50,"], [AB, 'versions: [120, 144,', 'versions: [50, 144,']] },
+    edits: [[AB, "lane: 'heal', cdMs: 60000, mana: 120,", "lane: 'heal', cdMs: 60000, mana: 50,"], [AB, "value: 50 }],\n    versions: [120, 144,", "value: 50 }],\n    versions: [50, 144,"]] },
   /* (Sweeping Blow's own rule of 3 went with the spell rule's merge, Tyler 32-2: a party shield's rule is the row's own one now) */
   { name: "Shelter's rule names a metric the server does not know", case: 'hero-area-rows',
     edits: [[AB, "    trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_80' }],", "    trigger: [{ metric: 'allies_under', op: 'gte', value: 2, subject: 'under_80' }],"]] },

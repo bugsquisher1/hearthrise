@@ -10,8 +10,9 @@
 import '../../../data/text/late/annex.js';
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
-import { OUTFIT_ROWS, VERSION_ROLES, lookColors, outfitOfLook, versionRoles } from '../../../data/outfits.js';
-import { ROLE_OUTFIT } from '../../../data/hunt-outfits.js';
+import { OUTFIT_ROWS, VERSION_ROLES, lookColors, outfitOfLook, versionLacks, versionRoles } from '../../../data/outfits.js';
+import { ROLE_OUTFIT, WEAPON_OUTFIT } from '../../../data/hunt-outfits.js';
+import { WEAPON_WORDS } from '../../../data/hunt-hud.js';
 import { outfitOf } from '../../../session/character-sections.js';
 import { crownsOf } from '../../../session/crowns-sections.js';
 import { roleOf } from '../../../session/item-sections.js';
@@ -33,7 +34,12 @@ const STAND = Object.freeze([2, 6, 60, 54]);
 
 const heroOf = (ctx, view) => (view.who === null ? ctx.character : heroAt(ctx, view.who));
 const swing = (id) => { const w = OUTFIT_ROWS[id].swing; return w ? t('shop.swing_' + w) : ''; };
-const everyWeapon = (id) => { const r = versionRoles(id); return !r || r.length === VERSION_ROLES.length; };
+/* the weapons a look is drawn with, in words: a look for the four older ones names the newer ones it lacks */
+const weaponsOf = (id) => {
+  const r = versionRoles(id), lacks = versionLacks(id);
+  if (r && !VERSION_ROLES.every((k) => k === 'skirmisher' || r.includes(k))) return swing(id);
+  return lacks.length ? t('annex.every_weapon_but', { weapons: lacks.map((w) => WEAPON_WORDS[w]).join(', ') }) : t('annex.every_weapon');
+};
 const dyed = (id) => Object.values(OUTFIT_ROWS[id].parts).join(', ') || t('annex.dye_none');
 const fits = (f) => f.state !== 'no_version';
 const kindOf = (id) => t(OUTFIT_ROWS[id].shop === 'place' ? 'annex.regional' : 'annex.showpiece');
@@ -122,10 +128,10 @@ function patchRoom(stage, ctx, r, f, dir, priced, again) {
 
 /* ── THE COUNTER ── */
 function panHtml(ctx, r, f) {
-  const own = r.cs && roleOf(r.cs), worn = r.o && r.o.worn && r.o.worn !== f.id ? outfitOfLook(r.o.worn) : own ? ROLE_OUTFIT[own.id] : null, had = worn ? OUTFIT_ROWS[worn] : null;
+  const own = r.cs && roleOf(r.cs), worn = r.o && r.o.worn && r.o.worn !== f.id ? outfitOfLook(r.o.worn) : own ? WEAPON_OUTFIT[own.weapon] || ROLE_OUTFIT[own.id] : null, had = worn ? OUTFIT_ROWS[worn] : null;
   const owned = !!r.o && r.o.owned.has(f.id), heroes = heroesOf(ctx);
   return (heroes.length > 1 ? whoHtml(heroes, r.cs.slot, 'is-under') : '') + '<header class="sp-look-h"><h3 class="sp-nm">' + esc(f.label) + '</h3><p class="sp-ty">' + esc(t('shop.wd_cosmetic')) + '</p></header>'
-    + (fits(f) ? IK.row(t('character.weapon'), everyWeapon(f.id) ? t('annex.every_weapon') : swing(f.id)) : IK.row(t('character.weapon'), f.why, { tone: 'loss' }))
+    + (fits(f) ? IK.row(t('character.weapon'), weaponsOf(f.id)) : IK.row(t('character.weapon'), f.why, { tone: 'loss' }))
     + (OUTFIT_ROWS[f.id].regions.length ? IK.row(t('annex.dyeable'), dyed(f.id), { cls: 'is-hint', attrs: { 'data-hs-act': 'wd-dyes', 'data-look': f.id } }) : IK.row(t('annex.dyeable'), dyed(f.id)))
     + (!r.o ? '' : f.kept ? IK.row(t('character.available'), t('shop.wd_kept_line'), { tone: 'gain' }) : IK.row(t('character.available'), t(owned ? 'annex.premium_on' : 'shop.wd_needs_premium'), { tone: owned ? '' : 'loss' }))
     + (fits(f) && had ? IK.row(t('annex.replaces'), had.label) : '');
@@ -171,7 +177,7 @@ function dyeTip(id) {
 }
 function lookTip(f, r) {
   const has = !!r.o && r.o.owned.has(f.id);
-  return IK.tip({ name: f.label, sub: kindOf(f.id) }, IK.row(t('character.weapon'), everyWeapon(f.id) ? t('annex.every_weapon') : swing(f.id)) + IK.row(t('annex.dyeable'), dyed(f.id))
+  return IK.tip({ name: f.label, sub: kindOf(f.id) }, IK.row(t('character.weapon'), weaponsOf(f.id)) + IK.row(t('annex.dyeable'), dyed(f.id))
     + (f.keep.shown ? IK.row(t('annex.price_keep'), t('annex.crowns_n', { n: whole(f.offer.crowns) })) : ''),
   IK.row(t('character.available'), f.kept ? t('shop.wd_kept_line') : t(has ? 'annex.premium_on' : 'shop.wd_needs_premium'), { tone: f.kept || has ? '' : 'loss' }));
 }

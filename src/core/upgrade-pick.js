@@ -259,9 +259,9 @@ const same = (a, b) => DIMS.every((k) => Math.abs(a[k] - b[k]) < EPS) && perksIn
 /* Two pieces that differ only in plain numbers: no Trait on either, the same perks, banes and resistances where they play. */
 const plainTie = (x, y) => !x.carries && !y.carries && perksIn(x.after, y.after).every((p) => perkOf(x.after, p) === perkOf(y.after, p))
   && MONSTER_CLASSES.every((c) => baneSide(x.after, y.after, c) === 0) && resistsIn(x.after, y.after).every((k) => resistOf(x.after, k) === resistOf(y.after, k));
-/* A weapon that plays what the worn one plays: its family (hunt-roles.js roleWeaponOf: sword, hammer, axe, wand, staff, ranged), the same grip (a bow and a crossbow share
-   their family, and a crossbow can hold a shield), and the worn set's role unmoved. Empty hands have no family, so they stay the player's choice of style. */
-const sameHands = (id, cur, worn) => roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur]) && !!ITEMS[id].twoHanded === !!ITEMS[cur].twoHanded
+/* A weapon that plays what the worn one plays: its family (hunt-roles.js roleWeaponOf: sword, hammer, axe, wand, staff, ranged), a bow and a crossbow two of them), and the
+   worn set's role unmoved. A family's weapons all fill the same hands (tests/style-gear.mjs SG-10). Empty hands have no family, so they stay the player's choice of style. */
+const sameHands = (id, cur, worn) => roleWeaponOf(ITEMS[id]) === roleWeaponOf(ITEMS[cur])
   && wornRoleKey(Object.assign({}, worn, { weapon: id }), ITEMS) === wornRoleKey(worn, ITEMS);
 /* An off-hand that plays what the worn one plays: its kind (a shield, a spellbook), its discipline, and the worn set's role unmoved. An empty off-hand stays the player's choice. */
 const sameOffhand = (id, cur, worn) => !!cur && !!ITEMS[cur] && !!ITEMS[id].offhand && ITEMS[id].offhand === ITEMS[cur].offhand && (ITEMS[id].discipline || null) === (ITEMS[cur].discipline || null)

@@ -1,0 +1,32 @@
+{
+  "id": "fx_last_page",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_last_page.png",
+  "frame": [
+    33,
+    33
+  ],
+  "anchor_px": [
+    16,
+    16
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Last Page: a skull page bursts in ink. PixelLab, art/world-src/gen-2026-12-24-fx/raw/last_page-t1, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

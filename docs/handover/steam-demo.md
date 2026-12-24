@@ -31,8 +31,10 @@ gold, items, house, journal and finished hunts, whether or not it has bought the
 wipe pays them first what they have earned and not taken, and refuses to run while a demo account is hunting or has goods on the Market (CW-DEMO in `tests/char-wipe.mjs`). That file runs
 once a database, so on one it has already wiped the next wipe is a new file with a new key: copy it from this one.
 
-The day a wipe is announced, turn on Wipe Announced on the Game Master's Switches page: accounts the demo made neither trade nor exchange Rares until
-the wipe is done. The wipe file refuses to run without it, and turns it off.
+**What opening the demo costs.** Turning Steam Demo on also turns on Wipe Announced, and it stays on until the wipe is done. While it is on, an account
+made in the demo can't trade on the Market or exchange Rares, even after its player buys the full game. Everyone else trades as usual. Wipe Announced
+can't be turned off while the demo is open; leave it on after the demo closes, too, because the wipe turns it off. The wipe refuses to run while it is off,
+or while the demo is open. If the demo ever opens again after the wipe, the hold comes back: close the demo, then turn Wipe Announced off by hand.
 
 ## Switching it on
 
@@ -41,9 +43,11 @@ the wipe is done. The wipe file refuses to run without it, and turns it off.
 2. Security reads S-370 and S-371.
 3. Apply 2520 (after 2180 and 2181), then 2521, and re-measure live-hash.
 4. Deploy the edge function `steam-sign-in`. `tools/deploy-edge.local.mjs` deploys `hr-accrue` only.
-5. Open the feature switch `steam_sign_in`, then the Game Master switch Steam Demo. Turning Steam Demo off closes the demo at once: a hunt under way
+5. Open the feature switch `steam_sign_in`, then the Game Master switch Steam Demo, which turns on Wipe Announced with it (above). Turning Steam Demo off closes the demo at once: a hunt under way
    finishes and nothing new starts.
-6. `cd desktop && npm run pack:demo` builds the demo's Windows app.
+6. Steam answers 100,000 calls a day, one a sign-in from the demo and two from the game. At 50,000 in a day the server leaves an alert (`steam-calls`).
+   One network is allowed 500 sign-ins a day, and 30 tickets Steam refused.
+7. `cd desktop && npm run pack:demo` builds the demo's Windows app.
 
 Where this meets the paid shop's branch (`claude/project-thread-jbl14d`): the paid door must let in an account whose `steam_links.game_at` is set and
 an open demo's accounts, and the Store must stay hidden when `window.hrSteam` is there (Steam takes payments only through its own wallet).

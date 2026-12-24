@@ -468,6 +468,7 @@
 {"id":"1b6ea146","on":"2026-12-24","move":{"town":{"gzipBytes":237}},"why":"the Christmas event's words and the join of its two rows (Tyler 2026-12-24); it leaves with the event's rows after January"}
 {"id":"9bf81591","on":"2026-12-24","move":{"town":{"gzipBytes":664}},"why":"The snow on Havora's ground through January 1 (src/world/town-snow.js), 0.6 KB of code the town stage draws; its art waits behind the first view."}
 {"id":"155156a0","on":"2026-12-24","move":{"town":{"gzipBytes":106}},"why":"Set as Next Hunt works while a hero trains, and says what has to end first: three lines of text"}
+{"id":"8ba6fa18","on":"2026-12-24","move":{"sign-in":{"gzipBytes":-33},"town":{"gzipBytes":-4978}},"why":"a cut locked in by --boot-path-write: sign-in gzipBytes -33; town gzipBytes -4978"}
 {"id":"e01227db","on":"2026-12-24","move":{"sign-in":{"gzipBytes":377}},"why":"Streamer Mode (src/render/streamer.js): the switch is on the page before the sign-in draws, so the email is never shown; +0.3 KB"}
 {"id":"bd9bec92","on":"2026-12-24","move":{"sign-in":{"gzipBytes":368},"town":{"gzipBytes":988}},"why":"every hunting ground's own light and the town's evening and night: 44 color tokens in tokens.css and the light painter in the World's chunk (Tyler, 2026-12-24)"}
 {"id":"19f462fe","on":"2026-12-24","move":{"town":{"gzipBytes":155}},"why":"the World's new light baked a slice a frame before a view opens, so a hero switch never stutters on it (Tyler's pick, 2026-12-24)"}
@@ -489,3 +490,6 @@
 {"id":"0e169259","on":"2026-12-24","move":{"town":{"gzipBytes":93}},"why":"What went to Storage: the refusal's words and the farm, chest and Market lines that say it (S-343)"}
 {"id":"49044d49","on":"2026-12-11","move":{"sign-in":{"gzipBytes":135},"town":{"gzipBytes":182}},"why":"lane/steam-shell: src/net/steam.js (steamShell, the desktop shell's bridge read at boot; the Steam sign-in that follows needs it on the sign-in screen)"}
 {"id":"56aaa1a6","on":"2026-12-17","move":{"sign-in":{"gzipBytes":150},"town":{"gzipBytes":135}},"why":"lane/steam-1217: askSteamDoor in src/session/server.js, the one server link (IS-3), which the sign-in stage already loads; the card that calls it (steam-door.js) loads only in the desktop app"}
+{"id":"9f492b33","on":"2026-12-24","move":{"town":{"gzipBytes":113}},"why":"the Shop's line for a purchase sent to Storage and the bag's room rule Party Upgrades asks (2346-shop-to-storage.sql)"}
+{"id":"3a278c0e","on":"2026-12-24","move":{"town":{"gzipBytes":614}},"why":"whispers, friend requests, blocks and clan invitations go by a name where the server gives no id (src/social, 0.5 KB)"}
+{"id":"d813cc85","on":"2026-12-24","move":{"town":{"gzipBytes":236}},"why":"v0.3.45's words for heroes who stay in town (the leader's start, the alert), joined under v0.3.46 (0.2 KB)"}

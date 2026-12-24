@@ -62,7 +62,7 @@ import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, noticeLine, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, lastToLeave, pickOver, toldByParty, onCard, whyEnded, warnedOf, noticeLine, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName } from './widgets/bits.js';
 import { noShotAlert } from './hunt-go.js';
@@ -243,7 +243,7 @@ export function createAlertCenter(account, opts) {
   const wasSaved = (cs, id) => { const stored = residueOf(cs).seen; return Array.isArray(stored) && stored.includes(id); };
   const wasSeen = (cs, id) => seenOf(cs.slot).has(id) || wasSaved(cs, id);
   const heroAt = (party, seat) => account.characters().find((o) => { const m = partyMembershipOf(o); return !!m && m.id === party && m.me === seat; });
-  const homeSeat = (party, seat) => { const o = heroAt(party, seat), h = o && huntOf(o); return !!o && (!h || h.ended || o.leaveAt?.() > 0); };
+  const homeSeat = (party, seat) => { const o = heroAt(party, seat), h = o && huntOf(o); return !!o && (!h || h.ended || o.leaveAt?.() > 0 || lastToLeave(partyMembershipOf(o), seat)); };
   const ownSeatOf = (cs) => (party, seat) => { const o = heroAt(party, seat); return !!o && o !== cs; };
   /* A hero not judged yet keeps its absence for the next load (2026-11-04: a reload 0.6 s after Play ate the card). A card up holds its own stamp
      (away-recap.js pinStands, fit bar C2); a line read is retired there (`told`), so it never comes back (audit 2026-11-18 A23). */
@@ -483,6 +483,8 @@ export function createAlertCenter(account, opts) {
       /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list) */
       if (a.kind === 'rare' && pieceNewsOver(piecesOf(cs), a.piece)) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
+      /* Rejoin Party goes with the party (played 2026-12-24: it stood two hours after everyone was home, and answered "This party no longer exists.") */
+      if (a.action === 'rejoin' && !(wayBackOf(account, cs) || {}).hunt) { delete a.action; delete a.button; any = true; }
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);
       /* AN END ALREADY SEEN IS OVER (party panel 2026-11-03: "Pip left the hunt, so Kell came home too" outlived that hunt's summary): the player closed the summary, or dismissed the death. */

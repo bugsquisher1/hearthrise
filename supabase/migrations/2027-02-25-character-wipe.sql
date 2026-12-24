@@ -39,8 +39,8 @@
 --     for them too. Refused while one of them hunts, or has goods or gold on the Market: neither can be put back whole.
 --     WHAT THEY ARE OWED IS PAID FIRST (§1): world boss marks reached and not taken, to Storage, full or not; and a clan withdrawal still
 --     waiting, to the purse, as far as the clan's treasury holds it. What a member gave a clan is the clan's, and goes with it.
---     ANNOUNCE IT FIRST: hr_flags 'wipe_announced' (2521-steam-demo.sql, the Game Master's Switches page) holds those accounts from trade and
---     gifts from the day the wipe is announced. This file refuses while one of them exists and the switch is off, and turns it off at the end.
+--     HELD UNTIL THEN: hr_flags 'wipe_announced' (2521-steam-demo.sql) holds those accounts from trade and gifts from the day the demo opens.
+--     This file refuses while the demo is open, or while one of them exists and the switch is off, and turns it off at the end.
 --   MUST ALREADY BE EMPTY (c_market): market_listings is the escrow, so its own file empties it first; this file refuses otherwise.
 --   NAMES NO PLAYER (c_no_player): catalogues, config, baselines, operator logs. Counted before and after.
 --   ALSO: every row of leaderboard_ranked (a refresh), private frames in realtime.messages (no page can read them back).
@@ -424,7 +424,9 @@ begin
   if to_regclass('public.steam_links') is not null then
     execute 'select coalesce(array_agg(user_id), ''{}'') from public.steam_links where made_by_demo' into v_demo; end if;
   if cardinality(v_demo) > 0 and not coalesce((select enabled from public.hr_flags where key = 'wipe_announced'), false) then
-    raise exception 'PRECONDITION: wipe_announced is not ON: the Steam demo''s accounts keep what they own, so they are held from trade from the day a wipe is announced'; end if;
+    raise exception 'PRECONDITION: wipe_announced is not ON: the Steam demo''s accounts keep what they own, so they are held from trade until it is done'; end if;
+  if coalesce((select enabled from public.hr_flags where key = 'steam_demo'), false) then
+    raise exception 'PRECONDITION: steam_demo is ON: close the Steam demo first (the switch that holds its accounts from trade stays on while it is open)'; end if;
 
   -- ── §1 THE SNAPSHOT AND THE WIPE ───────────────────────────────────────────
   set local lock_timeout = '10s';

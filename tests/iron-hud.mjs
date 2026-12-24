@@ -117,7 +117,7 @@ import { costLine } from '../src/shell/cast-facts.js';
 import { lowItems } from '../src/shell/low-supply.js';
 import { stepPct, withPress, withSupply } from '../src/shell/widgets/iron-draft.js';
 import { pickShot } from '../src/shell/bar-assign.js';
-import { fitsSlot, carriedFor, emptySocketTip, ammoOffers, takeOf } from '../src/shell/widgets/iron-equip.js';
+import { fitsSlot, carriedFor, emptySocketTip, ammoOffers, takeOf, firingFor } from '../src/shell/widgets/iron-equip.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
@@ -185,7 +185,7 @@ function underIron(run) {
 }
 
 const SETTING33 = ROWS33['panel.effects'];
-const REAL = { ammoOffers, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { ammoOffers, firingFor, pickShot, effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -284,13 +284,13 @@ export function check(M) {
   ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
   const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('crack_plate'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
   const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
-  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
-  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Sweeping Blow is still locked: ' + JSON.stringify(at5[0]));
+  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5,anvil_dropmelee25,quake_linemelee35' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
+  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.some((x) => x.id === 'turning_cut'), 'at Melee Level 5 Sweeping Blow is still locked: ' + JSON.stringify(at5[0]));
   const cells = M.groupCells([0], 1, false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], null, true, at1[0]);
-  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
+  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).map((c) => c.empty && !c.plus && c.later && c.later.id).join() === 'anvil_drop,quake_line', 'the free cells are ' + JSON.stringify(cells));
   ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
   const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
-  ok('IH-13', stops(M.groupCells([0], 1, false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], 1, false)) + ' cells with one ability and nothing to add');
+  ok('IH-13', stops(M.groupCells([0], 1, false)) === 2 && stops(cells) === 5, 'the keyboard reaches ' + stops(M.groupCells([0], 1, false)) + ' cells with one ability and nothing to add');
   ok('IH-13', M.mayMove(g, 2, 0) && M.mayMove(g, 0, 2) && M.mayMove(g, 2, null) && !M.mayMove(g, 2, 1) && !M.mayMove(g, 1, 2), 'a drop does not cross the groups, or a supply takes part');
   ok('IH-13', g.next === 5 && M.barGroups([{ empty: true }, cast('challenge'), { empty: true }], 'melee').next === 2, 'a new ability does not go under every other: ' + g.next);
   /* IH-14 */
@@ -363,9 +363,13 @@ export function check(M) {
   const picked = (bar, id, add = false) => { const next = M.pickShot(bar, id, add); return next && next.map((w) => (w ? w.action.id : '-')).join(); };
   ok('IH-36', picked([null, slot36('iron_bolts'), slot36('steel_bolts')], 'steel_bolts') === '-,steel_bolts,iron_bolts' && picked([slot36('rune_bolts', when), slot36('iron_bolts', [], false), slot36('iron_bolts')], 'steel_bolts') === 'rune_bolts,iron_bolts,steel_bolts', 'the pressed one is not the first used: ' + picked([null, slot36('iron_bolts'), slot36('steel_bolts')], 'steel_bolts') + ' and ' + picked([slot36('rune_bolts', when), slot36('iron_bolts', [], false), slot36('iron_bolts')], 'steel_bolts'));
   ok('IH-36', picked([null, slot36('loaded')], 'steel_bolts') === '-,loaded' && picked([null, null], 'steel_bolts') === '-,-' && picked([null, null], 'steel_bolts', true) === 'steel_bolts,-' && picked([slot36('rune_bolts', when)], 'steel_bolts', true) === null, 'worn ammo needs no slot, and the Shop\'s needs one');
+  /* a worn kind that ran out: the Shop's kind that flies for it stands first in the Ammo window (played through 2026-12-24), never while the worn one is carried or a rule names what flies */
+  const flying = (qty, slots = []) => { const at = { count: () => 0, worn: 'steel_bolts', bag: qty ? [{ id: 'steel_bolts', qty }] : [], skills: { ranged: { level: 45 } } }, set = { ...SET, role: 'ranger', arm: 'crossbow', supplySource: 'mine', onEmpty: 'switch', store: [rung('steel_bolts', 1)], slots };
+    const f = M.firingFor(M.supplyPlan('ammo', slots.map((_, i) => i), set, at), 'steel_bolts', qty); return f && f.id + ' ' + f.price; };
+  ok('IH-36', flying(0) === 'plain_steel_bolts 1' && flying(9) === null && flying(0, [slot36('steel_bolts')]) === null, 'worn bolts that ran out show as fired ' + JSON.stringify([flying(0), flying(9), flying(0, [slot36('steel_bolts')])]));
   /* ...and is named by what the weapon spends (owner 2026-12-23: "Equipment" said nothing): every role in the game */
   const spent = Object.keys(HUNT_ROLES).map((r) => r + ' ' + M.lastSlotOf(r)).sort().join();
-  ok('IH-19', spent === 'healer null,mage null,melee_dps whetstone,ranger ammo,tank whetstone' && M.lastSlotOf(null) === null && M.lastSlotOf('toString') === null, 'the last slot is ' + spent);
+  ok('IH-19', spent === 'healer null,mage null,melee_dps whetstone,ranger ammo,skirmisher null,tank whetstone' && M.lastSlotOf(null) === null && M.lastSlotOf('toString') === null, 'the last slot is ' + spent);
   /* IH-31 */
   const bag31 = [{ id: 'bronze_arrows', qty: 9 }, { id: 'iron_arrows', qty: 9 }, { id: 'iron_bolts', qty: 9 }, { id: 'bronze_bolts', qty: 9 }, { id: 'copper_whetstone', qty: 9 }];
   const marks = (weapon, ammo, bag = bag31, lv = 9) => {
@@ -454,7 +458,9 @@ export function check(M) {
   ok('IH-33', ['Guarded', 'Takes 10% less damage.', 'Source|Quarry Chain'].every((w) => tip33(worn33).includes(w)) && !tip33(worn33).includes('Cast By'), 'Quarry Chain\'s effect says ' + tip33(worn33));
   ok('IH-33', ['Absorbs 80 damage.', 'Source|Protective Ward', 'Cast By|Wren'].every((w) => tip33(ward33).includes(w)), 'a friend\'s shield says ' + tip33(ward33));
   ok('IH-33', ['Negative Effect', 'Source|' + MONSTERS.rat_king.name].every((w) => tip33(bad33).includes(w)), 'a creature\'s poison says ' + tip33(bad33));
-  const mute33 = Object.keys(STATUSES).filter((id) => !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
+  /* (the bar shows what stands on a hero: a status an ability lays on its enemy, or a pull leaves on one, is not told there) */
+  const onFoe33 = new Set(['pulled', ...Object.values(ABILITIES).filter((a) => a.status && a.target !== 'self' && a.target !== 'ally').map((a) => a.status)]);
+  const mute33 = Object.keys(STATUSES).filter((id) => !onFoe33.has(id) && !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
   ok('IH-33', flips33.join() === 'true,false', 'the switch in Combat Rules sets the pick in Settings to ' + flips33.join());
@@ -548,6 +554,7 @@ const MUTANTS = [
   ['IH-18', 'all of it lands at once', { splitOf: (n) => ({ now: n, rest: 0 }) }],
   ['IH-35', 'the Shop\'s ammunition is read as an item', { equipTipHtml: (c, id, ...a) => { if (!ITEMS[id]) throw new TypeError('rangeAtkB'); return equipTipHtml(c, id, ...a); } }],
   ['IH-36', 'only what is carried is offered (the window Tyler had)', { ammoOffers: (n) => ({ list: carriedFor(n.role, n.bag, n.worn, n.skills, n.arm).map((r) => ({ ...r, from: 'bag' })), get: [] }) }],
+  ['IH-36', 'worn ammunition that ran out reads as the one fired', { firingFor: () => null }],
   ['IH-36', 'the weakest stands first', { ammoOffers: (n) => { const x = ammoOffers(n); return { ...x, list: x.list.reverse() }; } }],
   ['IH-36', 'the bar keeps its old ammo first', { pickShot: (bar) => bar }],
   ['IH-36', 'a slot with a condition is overwritten', { pickShot: (bar, id, add) => pickShot(bar.map((w) => w && { ...w, conditions: [] }), id, add) }],

@@ -29,6 +29,7 @@ import { setPartyLead } from '../../session/company-intents.js';
 import { afterLeave, cancelInvite, disbandParty, giveLead, leaveParty } from '../../session/party-intents.js';
 import { bringPartyHome, joinHomeOf, partyOutOf } from '../../session/party-home.js';
 import { askGuide, guideOf, hireGuide } from '../../session/party-guide.js';
+import { trainsNow } from '../training-words.js';
 import { refusalWords, runIntent } from '../intent-words.js';
 import { gotoKey, targetOf } from '../goto.js';
 import { markPlayer, playerTargetOf, entriesFor } from '../context-menu.js';
@@ -81,7 +82,7 @@ export function campOf(ctx, cs) {
     return { m, seat: m.seat, own: mine || null, id: who ? who.id : null, target: p ? seatPlayer(people, m, r.selfSeat) : null, name: m.name, level: m.level, role: m.role,
       look: mine ? lookOf(mine) : lookOf({ outfit: (worn.get(m.seat) || {}).outfit, role: m.role, dye: (worn.get(m.seat) || {}).dye || (who && who.dye) }), player: mine ? null : (who && who.player) || null,
       hp: full ? vit.hp : m.hp, hpMax: full ? vit.hpMax : m.hpMax, mp: full ? vit.mana : m.mana, mpMax: full ? vit.manaMax : m.manaMax,
-      stamina: vit ? vit.staminaMs : m.staminaLowMs, low: Number.isFinite(m.staminaLowMs), dim: offline || !!m.ended, state: stateOf(m, offline) };
+      stamina: vit ? vit.staminaMs : m.staminaLowMs, low: Number.isFinite(m.staminaLowMs), dim: offline || !!m.ended, state: stateOf(m, offline, !!mine && trainsNow(mine)) };
   });
   return { p, r, own, seats, people };
 }
@@ -95,7 +96,8 @@ export function joinsOf(inv, cs, others) {
 
 export const END_WORDS = Object.freeze({ died: 'crew.st_died', stamina: 'crew.st_stamina', gold_out: 'crew.st_gold', bag_full: 'crew.st_bag', heals_out: 'crew.st_supplies', ammo_out: 'crew.st_supplies', runes_out: 'crew.st_supplies' });
 /* a seat's state (one that left by its own press is simply in town, whether it left the hunt or joined the party since): its words, and 'live' in a hunt, 'warn' for one that ended badly */
-function stateOf(m, offline) {
+function stateOf(m, offline, trains = false) {
+  if (trains && !(m.ended && m.ended.why === 'died')) return { words: t('crew.st_training'), tone: 'live' };   // the server seats a hero at the yard in town, and one with no party as out hunting
   if (m.ended) {
     const climb = m.ended.why === 'died' ? runFallWords(m.ended.hunt) : null;
     return { words: climb ? climb.seat : m.ended.why === 'left' ? t('crew.st_town', { town: TOWN_NAME }) : t(END_WORDS[m.ended.why] || 'crew.st_home'), tone: ['left', 'gold_out'].includes(m.ended.why) ? '' : 'warn' };
@@ -345,7 +347,7 @@ export function patchIron(root, ctx, sc, tab) {
 }
 
 /* the shapes of the heroes still to be recruited, by the weapon sets the server names (src/data/start-kit.js STARTER_SETS) */
-const SET_ROLE = Object.freeze({ tank: 'tank', dual_axes: 'melee_dps', club: 'melee_dps', mage: 'mage', ranger: 'ranger', healer: 'healer' });
+const SET_ROLE = Object.freeze({ tank: 'tank', javelin: 'skirmisher', dual_axes: 'melee_dps', club: 'melee_dps', scythe: 'melee_dps', mage: 'mage', grimoire: 'mage', ranger: 'ranger', healer: 'healer' });
 function ghostsOf(rec, from) {
   const out = [];
   rec.slots.forEach((_, k) => { out[from + k] = SET_ROLE[rec.sets[k]] || 'tank'; });

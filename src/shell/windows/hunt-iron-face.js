@@ -16,9 +16,9 @@ export const fitSay = (fit) => !fit ? '' : fit.tone === 'above' || fit.tone === 
 const SIDE = 20;
 export const faceHtml = () => '<span class="hi-face" aria-hidden="true"><canvas width="' + SIDE + '" height="' + SIDE + '"></canvas></span>';
 
-/** Draw the hero `cs` (an own session), or the party member `m` ({ outfit, role, dye }), into the socket `box`, once a look. */
+/** Draw the hero `cs` (an own session), or the party member `m` ({ outfit, role, weapon, dye }), into the socket `box`, once a look. */
 export function patchFace(box, ctx, cs, m) {
-  const canvas = box.querySelector('canvas'), sprite = cs ? heroSprite(cs) : m ? outfitSprite(m.outfit, m.role) : null, dye = cs ? heroDye(cs) : m ? m.dye : null;
+  const canvas = box.querySelector('canvas'), sprite = cs ? heroSprite(cs) : m ? outfitSprite(m.outfit, m.role, m.weapon) : null, dye = cs ? heroDye(cs) : m ? m.dye : null;
   const sig = sprite ? sprite + '|' + (dye || '') : '';
   if ((canvas.getAttribute('data-face-of') || '') === sig) return;
   canvas.setAttribute('data-face-of', sig);
@@ -28,7 +28,7 @@ export function patchFace(box, ctx, cs, m) {
   const [head, body, legs, feet] = String(dye || '').split('.').map(Number);
   const colors = dye ? lookColors(sprite, { head, body, legs, feet }) : null, v = new URL(import.meta.url).searchParams.get('v') || '';
   Promise.all([outfitArt(ctx.doc, v, [sprite]), colors ? outfitMasks(ctx.doc, v, [sprite]).catch(() => null) : null]).then(([art, masks]) => {
-    const at = outfitHead(art, sprite);
+    const at = outfitHead(art, sprite, ctx.doc);
     if (!at || canvas.getAttribute('data-face-of') !== sig) return;
     drawOutfit(canvas, art, sprite, { dir: 's', scale: 1, dyes: dyesOf(colors, ctx.doc), masks, crop: [Math.max(0, at.cx - SIDE / 2), Math.max(0, at.top - 1), SIDE, SIDE] });
   }).catch(() => { canvas.removeAttribute('data-face-of'); });   // asked again on the next paint

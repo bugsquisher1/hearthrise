@@ -191,8 +191,10 @@ export const LEFT_OUT = Object.freeze({
    v0.3.20's deploy step took 6 s at 27.11 MB served (run 50306991716).
    Raised 2026-12-22 to 36 MB: the ?ui=iron build is 34.42 MB as copied (v0.3.35's 33.99 plus the new Shop, Storage and Character windows:
    189 KB of modules, 47 KB of stylesheets, 63 KB of words in three languages, 120 KB of art after a lossless recompression that saved 15 KB);
-   v0.3.36's deploy step took 15 s at 30.84 MB served (run 50972688406). */
-export const SITE_BUDGET_BYTES = 36 * 1024 * 1024;
+   v0.3.36's deploy step took 15 s at 30.84 MB served (run 50972688406).
+   Raised 2026-12-24 to 37 MB: v0.3.48 is 36.12 MB as copied (three weapons' heroes and icons, 53 abilities in three languages, 168 redrawn
+   combat clips) after every atlas was recompressed without loss; v0.3.45's deploy step took 7 s (run 51651230652). */
+export const SITE_BUDGET_BYTES = 37 * 1024 * 1024;
 
 const MARKER = '.built-by-build-site';
 const VENDOR = 'src/vendor/';   // third-party bundles, pinned by hash: they load nothing by path, and are not ours to read

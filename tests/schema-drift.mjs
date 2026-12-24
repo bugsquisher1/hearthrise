@@ -218,9 +218,16 @@ function localLevel1(inv) {
   return { cat, tbl };
 }
 
+/* THE BASELINE MERGES BY ITSELF (2026-12-24). It held a digest and a count of every list, two totals that every branch with a
+   migration moved, so 37 of the 130 joins that conflicted in a day conflicted there, and each needed a replay to settle. The
+   totals are derived here instead, the file is one object a line, and git keeps both sides' lines (.gitattributes merge=union;
+   the empty last entry of each list keeps the commas whole). Nothing is trusted to the merge: the replay is compared with the
+   merged list object by object, so a line a merge brought back, dropped or doubled wrongly is a difference, and red. */
+const LIST_END = '';
+const listOf = (list) => [...new Set(list || [])].filter((x) => x !== LIST_END).sort();
 const digest = (inv) =>
   createHash('sha256')
-    .update(CATEGORIES.map((c) => `${c}\n${inv[c].join('\n')}`).join('\n--\n'))
+    .update(CATEGORIES.map((c) => `${c}\n${listOf(inv[c]).join('\n')}`).join('\n--\n'))
     .digest('hex');
 
 // The file's own bystander canary, planted away by the three self-check
@@ -1375,7 +1382,7 @@ async function main() {
           try {
             await writeFile(path, JSON.stringify(m.manifestPatch(JSON.parse(original)), null, 2));
             const inv = await fingerprint();
-            if (digest(inv) !== base.digest) caught = 'fingerprint';
+            if (digest(inv) !== digest(base.inventory)) caught = 'fingerprint';
           } catch (e) {
             caught = e.replay || e.harness ? 'replay' : 'replay';
           } finally {
@@ -1384,7 +1391,7 @@ async function main() {
         } else {
           const patches = new Map(m.patches);
           const inv = await fingerprint(patches, m.seedBefore);
-          if (digest(inv) !== base.digest) caught = 'fingerprint';
+          if (digest(inv) !== digest(base.inventory)) caught = 'fingerprint';
         }
       } catch (e) {
         if (e.harness && !e.replay) {
@@ -1433,12 +1440,11 @@ async function main() {
         'Regenerate ONLY with `node tests/schema-drift.mjs --write`, and only when the',
         'schema change was intended — the diff of this file is the review surface.',
         'What it can and cannot see is documented in the header of tests/schema-drift.mjs.',
+        'Two branches merge here by themselves (.gitattributes merge=union). If the merged list is not',
+        'what the merged migrations build, the check says which object, and --write settles it.',
       ],
-      generated: new Date().toISOString().slice(0, 10),
-      digest: d,
-      counts: Object.fromEntries(CATEGORIES.map((c) => [c, inv[c].length])),
       known_production_delta: prev.known_production_delta || null,
-      inventory: inv,
+      inventory: Object.fromEntries(CATEGORIES.map((c) => [c, [...inv[c], LIST_END]])),
     };
     await writeFile(BASELINE, `${JSON.stringify(out, null, 1)}\n`);
     console.log(`baseline written: ${d}`);
@@ -1449,11 +1455,11 @@ async function main() {
   let base;
   try { base = JSON.parse(await readFile(BASELINE, 'utf8')); }
   catch {
-    console.error('no baseline — run: node tests/schema-drift.mjs --write');
+    console.error('no readable baseline — run: node tests/schema-drift.mjs --write');
     process.exit(2);
   }
 
-  if (d === base.digest) {
+  if (d === digest(base.inventory)) {
     console.log(`schema-drift: OK — repo rebuilds to the committed fingerprint (${d.slice(0, 12)}…)`);
     const tail = await stagedTail();
     const t1 = Date.now();
@@ -1470,7 +1476,7 @@ async function main() {
     console.error('SCHEMA DRIFT: the repo no longer rebuilds to the committed baseline.\n');
     let n = 0;
     for (const c of CATEGORIES) {
-      const was = new Set(base.inventory[c] || []);
+      const was = new Set(listOf(base.inventory[c]));
       const now = new Set(inv[c]);
       const gone = [...was].filter((x) => !now.has(x));
       const added = [...now].filter((x) => !was.has(x));

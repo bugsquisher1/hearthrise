@@ -94,14 +94,14 @@ export async function loadPlay(root) {
   const kit = (L, role) => {
     const t = L < 15 ? 0 : L < 30 ? 1 : L < 45 ? 2 : 3;
     const weapon = { tank: ['bronze_sword', 'iron_sword', 'steel_sword', 'mithril_sword'], melee_dps: ['stone_maul', 'iron_warhammer', 'steel_warhammer', 'mithril_warhammer'],
-      ranger: ['shortbow', 'willow_longbow', 'maple_bow', 'maple_bow'],
+      ranger: ['shortbow', 'willow_longbow', 'maple_bow', 'maple_bow'], skirmisher: ['practice_javelin', 'iron_javelin', 'steel_javelin', 'mithril_javelin'],
       mage: ['apprentice_wand', 'oak_wand', 'willow_wand', 'maple_wand'], healer: ['apprentice_staff', 'oak_staff', 'willow_staff', 'maple_staff'] }[role][t];
     /* A Mage is wand + spellbook (since 10-19; a staff is the Healer's: hunt-roles.js roleWeaponOf). The harness's
        "mage" held a staff until 2026-10-21, so it measured a second Healer (designer pass 2026-10-21). */
     const book = role === 'mage' ? { shield: ['apprentice_primer', 'oak_spellbook', 'willow_spellbook', 'maple_spellbook'][t] } : {};
     /* THE TANK CARRIES A SHIELD (Tyler 2026-10-23: the SHIELD makes the tank; a sword alone is Melee damage): the
        Shop's Bronze-Rimmed, then the smiths' Ironbound and Coppercap (src/data/shields.js) at the Defense they need. */
-    const guard = role === 'tank' ? { shield: ['bronze_rimmed_shield', 'ironbound_shield', 'coppercap_shield', 'coppercap_shield'][t] } : {};
+    const guard = role === 'tank' || role === 'skirmisher' ? { shield: ['bronze_rimmed_shield', 'ironbound_shield', 'coppercap_shield', 'coppercap_shield'][t] } : {};
     return { weapon, ...book, ...guard, body: ['bronze_platebody', 'iron_platebody', 'steel_platebody', 'mithril_platebody'][t], helmet: ['bronze_helm', 'iron_helm', 'steel_helm', 'steel_helm'][t],
       ...(role === 'ranger' ? { ammo: 'bronze_arrows' } : {}) };
   };
@@ -302,7 +302,7 @@ export async function loadPlay(root) {
       ...(opts.tower ? { tower: { top: towerTop, floors: towerFloors } } : {}) };
   };
   /* kitFor(L, role, full): the worn set a measured hero at Level L wears (the ladder kit, or the full own-tier set), so a
-     test can wear one hero differently and the rest as measured (drop-tables.mjs ranger-floor: the crossbow and shield). */
+     test can wear one hero differently and the rest as measured (drop-tables.mjs ranger-floor: the crossbow). */
   const kitFor = (L, role, full) => (full ? fullKit(L, role) : kit(L, role));
   /* refBar(huntId): the reference bar a measured hero runs (above), so a test can add its own ability lane beside the ground's food and drink. */
   return { run, kitFor, refBar, memberKey, MONSTERS, ITEMS, vendorPriceOf: CAT.vendorPriceOf, basics: SB.BASIC_INDEX };

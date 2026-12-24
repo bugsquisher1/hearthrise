@@ -1,0 +1,32 @@
+{
+  "id": "fx_gather_in",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_gather_in.png",
+  "frame": [
+    15,
+    24
+  ],
+  "anchor_px": [
+    7,
+    23
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 8
+      }
+    }
+  ],
+  "notes": "Gather In: a sheaf of wheat shines. PixelLab, art/world-src/gen-2026-12-24-fx/raw/gather_in-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

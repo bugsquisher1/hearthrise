@@ -23,6 +23,7 @@ import { nameOf } from '../../session/item-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { openJobOf } from '../../session/trade-sections.js';
 import { trainingOf } from '../../data/training.js';
+import { runRulesOf } from '../../data/tower.js';
 import { spanWords } from '../after-hunt.js';
 import { resultsOf, READY_MS } from '../away-party.js';
 import { lootForWords } from '../loot-for.js';
@@ -48,11 +49,13 @@ export function nextHuntOf(heroes) {
   const free = heroes.filter((h) => now || !h.busy), busy = heroes.filter((h) => !now && h.busy);
   const byMs = free.slice().sort((a, b) => (a.ms ?? -1) - (b.ms ?? -1));
   const ready = byMs.filter((h) => h.ms !== null && (now || h.ms >= READY_MS));
-  const first = ready.length ? ready[0] : null;
+  const next = ready.length ? ready[0] : null;
+  /* heroes with the same time left come home together: none of them is first (played 2026-12-24: "First to Return Rowan" over four heroes at 12h) */
+  const first = next && ready.length > 1 && ready[ready.length - 1].ms - next.ms < 60000 ? null : next;
   const status = (h) => (h.busy === 'hunt' ? (h.training ? 'train' : 'busy') : h.busy === 'work' ? 'work' : h.ms === null || h.ms < READY_MS ? 'rest' : h.short ? 'short' : 'ready');
   const out = byMs.concat(busy).map((h) => ({ name: h.name, ms: h.ms, st: status(h), first: h === first }));
   const ground = (heroes.find((h) => h.hunt) || {}).hunt || null;
-  return { rows: out, first: first ? first.name : null, timeMs: first ? first.ms : null, ground, now };
+  return { rows: out, first: first ? first.name : null, timeMs: next ? next.ms : null, ground, now };
 }
 
 const MOMENT = '<section class="ir-moment m-parchment" hidden><i class="m-clip tl"></i><i class="m-clip tr"></i><i class="m-clip bl"></i><i class="m-clip br"></i>'
@@ -74,7 +77,7 @@ export function stateWordOf(cs, a) {
 }
 
 /** The heroes the next hunt is about: the server plan's when it has come, else the heroes the card's lines name. */
-function heroesFor(ctx, list) {
+export function heroesFor(ctx, list) {
   const plan = carryPlanFor(ctx);
   const peers = ctx.peers();
   const slots = plan && Array.isArray(plan.heroes) && plan.heroes.length ? plan.heroes.map((h) => h.slot) : list.map((a) => a.slot);
@@ -85,7 +88,7 @@ function heroesFor(ctx, list) {
     const h = huntOf(cs), st = staminaOf(cs);
     return { name: nameOf(cs) || (p && p.name) || '', ms: st ? st.shownMs : null,
       busy: h && !h.ended ? 'hunt' : openJobOf(cs) ? 'work' : '', training: !!(h && trainingOf(h.huntId)),
-      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && h.huntId) || null };
+      short: !!(p && Array.isArray(p.short) && p.short.length), hunt: p && p.state === 'go' ? p.hunt : (h && !(h.ended && runRulesOf(h.huntId)) && h.huntId) || null };   // a climb that is over is no hunting ground to go back to
   }).filter(Boolean);
 }
 

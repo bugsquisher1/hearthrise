@@ -23,6 +23,7 @@ export const STEAM_TEXT = Object.freeze({
   says_account_has_steam: 'This Hearthrise account is linked to another Steam account.',
   says_sign_in_again: 'Sign in by email again to link Steam.',
   says_rate_limited: 'Too many attempts. Try again in a minute.',
+  says_day_limited: 'Too many attempts today. Try again tomorrow.',
   says_failed: 'Steam sign-in failed. Try again, or sign in by email.',
   demo_no_steam: 'Steam is not running. Start the demo from Steam.',
   demo_off: 'The demo is not open yet.',

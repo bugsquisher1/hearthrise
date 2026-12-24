@@ -1,0 +1,6 @@
+import { writeFileSync } from 'node:fs';
+const H={hood:'a deep heavy black hood drawn up over the head with an oxblood red lining, the face lost in black shadow with only two small pale eyes and a pale chin showing',
+ hair:'a bare head with very long straight pale silver white hair parted in the middle and falling over both shoulders, a gaunt pale young face with dark ink-black eyes',
+ crown:'a bare head with short slicked black hair, a pale gaunt face with ink-black streaks under the eyes, and a thin circlet of dark iron with two tall curved ram horns rising from it'};
+const jobs={};for(const[k,t]of Object.entries(H))for(const s of [61,62])jobs[`gh_${k}_${s}`]={path:'/edit-image-pro-flash',body:{image:{$file:'grimoire/south.png'},method:'text',no_background:true,seed:s,description:`Change only the head of this pixel art character: remove the wide black hat completely and give the character ${t}. The head is small and in proportion, the same size as the old face. Keep the open book, the black and oxblood red robe, the brass clasps, the gloves, the pose, the size, the position and the dark outline exactly the same. Crisp pixels, no glow.`}};
+writeFileSync('h1.json',JSON.stringify(jobs));

@@ -33,7 +33,7 @@ export function applyPlayPrefs(ctx) {
   const root = ctx.doc.documentElement, heroes = ctx.peers();
   if (!shown) ctx.doc.defaultView.addEventListener(DEVICE_PREF, again);
   shown = ctx;
-  applyPanelAlpha(ctx.doc, ctx.character);
+  applyPanelAlpha(ctx.doc, heroes);
   if (streamerOn() && ctx.wm && ctx.wm.isOpen('game-master')) ctx.wm.close('game-master');
   for (const [name, sw] of WORDS) { const p = switchWord(heroes, sw), v = p ? p.v : sw.initial; attr(root, name, v === sw.initial ? null : v); }
   attr(root, 'data-flash', switchOn(heroes, FLASH) ? null : 'off');

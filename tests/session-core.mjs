@@ -215,7 +215,7 @@ async function load(base) {
     ITEMS: (await import(u('src/data/items.js'))).ITEMS,
     LEVEL_REQ: (await import(u('src/data/gear-tiers.js'))).LEVEL_REQ,
     /* a skill's bar (SKL-1, SKL-2) */
-    SW: await import(u('src/shell/windows/skills.js')),
+    SW: { ...await import(u('src/shell/windows/skills.js')), ...await import(u('src/shell/skill-bar.js')) },
     /* the priced presses outside the session (QUOTE-1) */
     TI: await import(u('src/session/training-intents.js')),
     HI: await import(u('src/session/home-intents.js')),
@@ -317,6 +317,8 @@ const ASKVIA_SITES = Object.freeze({
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
   'src/session/piece-intents.js': { rule: 2 },
   'src/session/storage-chests.js': { rule: 1 },
+  /* 1992-store-buyback.sql: a line sold to the Shop, bought back whole, one askVia on the one rule */
+  'src/session/buyback-intents.js': { rule: 1 },
   /* lane/hunt-equip (1175-hunt-equip.sql): an upgrade put on in a hunt, one askVia on the one rule */
   'src/session/hunt-equip-intents.js': { rule: 1 },
   /* lane/imbue-live (1136-imbue-live.sql lights hr_imbue_apply): an imbuement onto a slot at the shown fee, one askVia on the one rule */
@@ -395,6 +397,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   }],
   ['src/session/carry-on-intents.js', 'setCompanyLine', 'hr_company_line_set', ['wear_upgrades', 'off']],
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de', ['mage', null, null]]],
+  ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '41', item: 'rat_tail' }]],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
   ['src/session/rare-open.js', 'openRare', 'hr_piece_open', [{ id: '11111111-1111-4111-8111-111111111111' }]],
@@ -462,7 +465,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/trade-intents.js', 'startTradeJob', 'hr_trade_job_start', ['meal_b0', 3, 113]],
   ['src/session/trade-intents.js', 'endTradeJob', 'hr_trade_job_end', [false]],
   ['src/session/trade-intents.js', 'startTradeOrder', 'hr_trade_order_start', ['meal_b0', 100, 0]],
-  ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy', ['cooking', 2, 150000]],
+  ['src/session/trade-intents.js', 'buyBench', 'hr_bench_buy_shown', ['cooking', 2, 150000, { iron_bar: 25 }]],
   ['src/session/trade-intents.js', 'setFit', 'hr_work_fit_set', ['cooking', 'quick']],
   ['src/session/job-then-intents.js', 'setJobThen', 'hr_job_then_set', ['melee']],
   /* lane/a29-trade (1092-market-reserved.sql): an offer from Storage to a player, and the recipient's decline */
@@ -845,24 +848,24 @@ async function rules(M) {
     const puts = () => srv.calls.filter((c) => c[0] === 'hr_put_client_states');
     const settleTurn = () => new Promise((ok) => setTimeout(ok, 0));
     const fire = async () => { const h = acc._residue._timer; const a = h ? armed[h - 1] : null; if (!a || !a.fn || a.ms !== CFG.SESSION_CONFIG.residueDebounceMs) return false; const fn = a.fn; a.fn = null; fn(); await settleTurn(); return true; };
-    for (const s of [0, 1, 2]) acc.character(s).setResidue('panelAlpha', 70 + s * 10);
+    for (const s of [0, 1, 2]) acc.character(s).setResidue('tasksSeen', 70 + s * 10);
     if (puts().length) return 'a put left inside the debounce';
     if (!(await fire())) return 'the burst armed no put';
     if (puts().length !== 1) return 'three heroes of one burst sent ' + puts().length + ' puts';
     const one = puts()[0][1].p_puts;
-    if (Object.keys(one).sort().join() !== '0,1,2' || one[0].panelAlpha !== 70 || one[2].panelAlpha !== 90 || typeof puts()[0][1].p_idem !== 'string')
+    if (Object.keys(one).sort().join() !== '0,1,2' || one[0].tasksSeen !== 70 || one[2].tasksSeen !== 90 || typeof puts()[0][1].p_idem !== 'string')
       return 'the one put did not carry each hero its own patch under a key: ' + JSON.stringify(puts()[0][1]);
     /* lost: every patch back, the next put carries them all */
     putAnswer = () => ({ ok: false, error: 'boom' });
-    acc.character(0).setResidue('panelAlpha', 60); acc.character(1).setResidue('panelAlpha', 50);
+    acc.character(0).setResidue('tasksSeen', 60); acc.character(1).setResidue('tasksSeen', 50);
     if (await acc.character(1).flushResidue()) return 'a refused put answered ok';
     putAnswer = null;
     await acc.character(2).flushResidue();
     const again = puts()[puts().length - 1][1].p_puts;
-    if (puts().length !== 3 || Object.keys(again).sort().join() !== '0,1' || again[0].panelAlpha !== 60) return 'a lost put did not hand its patches back to the next: ' + JSON.stringify(puts().map((c) => c[1].p_puts));
+    if (puts().length !== 3 || Object.keys(again).sort().join() !== '0,1' || again[0].tasksSeen !== 60) return 'a lost put did not hand its patches back to the next: ' + JSON.stringify(puts().map((c) => c[1].p_puts));
     /* one hero refused alone keeps its patch; a missing slot keeps nothing */
     putAnswer = () => ({ ok: true, bytes: {}, refused: { 1: 'state_too_large' }, missing: [2] });
-    for (const s of [0, 1, 2]) acc.character(s).setResidue('panelAlpha', 40);
+    for (const s of [0, 1, 2]) acc.character(s).setResidue('tasksSeen', 40);
     await acc.character(0).flushResidue();
     putAnswer = null;
     if (RP.hasResidue(acc.character(0)) || !RP.hasResidue(acc.character(1)) || RP.hasResidue(acc.character(2)))
@@ -887,7 +890,7 @@ async function rules(M) {
     for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
     const bag = (s) => { const p = INV.prefsOf(acc.character(s)); return p.cat + '/' + p.sort; };
     if (bag(0) !== 'all/type' || bag(1) !== 'gear/name') return 'before any pick the bags read ' + [bag(0), bag(1)] + ', want each hero its own';
-    acc.character(0).setResidue('panelAlpha', 55); acc.character(0).setResidue('alerts', { off: ['low'], seen: [] });
+    acc.character(0).setResidue('tasksSeen', 55); acc.character(0).setResidue('alerts', { off: ['low'], seen: [] });
     await acc.character(0).flushResidue();
     INV.setPref(acc.character(0), 'sort', 'count'); MKT.setView(acc.character(1), 'deliver', 'bag');
     if (bag(0) !== 'all/count' || bag(1) !== 'all/count') return 'a sort picked on one hero reads ' + [bag(0), bag(1)];
@@ -896,7 +899,7 @@ async function rules(M) {
     const put = srv.calls.filter((c) => c[0] === 'hr_put_client_states').pop()[1].p_puts;
     if (Object.keys(put).join() !== '0,1' || [0, 1].some((s) => Object.keys(put[s]).sort().join() !== 'bagView,marketView')) return 'the pick put ' + JSON.stringify(put);
     const other = acc.character(1).record.residue;
-    if (other.panelAlpha !== undefined || (other.alerts && other.alerts.off)) return 'one hero\'s other residue reached another: ' + JSON.stringify(other);
+    if (other.tasksSeen !== undefined || (other.alerts && other.alerts.off)) return 'one hero\'s other residue reached another: ' + JSON.stringify(other);
     if (!(await acc.open(2)).ok || bag(2) !== 'all/count' || bag(0) !== 'all/count') return 'a hero opened with an older pick reads ' + [bag(2), bag(0)];
     if (!(await acc.open(3)).ok || bag(0) !== 'rare/value') return 'a newer pick another hero holds reads ' + bag(0);
     INV.setPref(acc.character(0), 'cat', 'gear');
@@ -4120,12 +4123,12 @@ const MUTANTS = [
   ['a client module takes the Level curve again', 'src/session/party-sections.js', "import { heroVitalsOf } from './character-sections.js", "import { charLevelFromXp } from '../core/xp.js';\nimport { heroVitalsOf } from './character-sections.js"],
   ['a client module reads level_xp again', 'src/session/tutorial-sections.js', '  const lv = levelOf(cs);\n  if (!lv) return null;\n', "  const lv = levelOf(cs);\n  if (!lv || !(cs.read('state').level_xp >= 0)) return null;\n"],
   /* lane/c-skills-from-server: the skill bars' bug itself (the client curve restored in the caller), then each way back to it */
-  ['a skill bar is filled from its XP on this build\'s curve (the bug)', 'src/shell/windows/skills.js',
+  ['a skill bar is filled from its XP on this build\'s curve (the bug)', 'src/shell/skill-bar.js',
     'const levelProgress = (r, extra) => (mastered(r) ? 1 : Math.max(0, Math.min(1, (r.into + extra) / r.need)));',
-    "import { xpForLevel as mutXp } from '../../core/xp.js';\nconst levelProgress = (r, extra) => (mastered(r) ? 1 : Math.max(0, Math.min(1, (r.xp + extra - mutXp(r.level)) / (mutXp(r.level + 1) - mutXp(r.level)))));"],
-  ['a skill\'s "XP to" words are worked out of its XP, not the server\'s marks', 'src/shell/windows/skills.js', 'whole(Math.max(0, r.need - r.into - a))', 'whole(Math.max(0, r.need - (r.xp % r.need) - a))'],
-  ['"Mastered" is this build\'s cap, not the server\'s word', 'src/shell/windows/skills.js', 'const mastered = (r) => r.need === 0;', 'const mastered = (r) => r.level >= 99;'],
-  ['pending XP runs a skill bar past the server\'s level', 'src/shell/windows/skills.js', 'Math.min(1, (r.into + extra) / r.need)', '(r.into + extra) / r.need'],
+    "import { xpForLevel as mutXp } from '../core/xp.js';\nconst levelProgress = (r, extra) => (mastered(r) ? 1 : Math.max(0, Math.min(1, (r.xp + extra - mutXp(r.level)) / (mutXp(r.level + 1) - mutXp(r.level)))));"],
+  ['a skill\'s "XP to" words are worked out of its XP, not the server\'s marks', 'src/shell/skill-bar.js', 'whole(Math.max(0, r.need - r.into - a))', 'whole(Math.max(0, r.need - (r.xp % r.need) - a))'],
+  ['"Mastered" is this build\'s cap, not the server\'s word', 'src/shell/skill-bar.js', 'const mastered = (r) => r.need === 0;', 'const mastered = (r) => r.level >= 99;'],
+  ['pending XP runs a skill bar past the server\'s level', 'src/shell/skill-bar.js', 'Math.min(1, (r.into + extra) / r.need)', '(r.into + extra) / r.need'],
   ['the ledger\'s reader works the marks out of `skills` on this build\'s curve', 'src/session/item-sections.js',
     "export function skillLevelsOf(cs) {\n  const sk = read(cs, 'skill_levels');\n",
     "import { skillXpForLevel as mutXp, skillLevelFromXp as mutLv } from '../core/xp.js';\nexport function skillLevelsOf(cs) {\n  const mutSk = read(cs, 'skills');\n"

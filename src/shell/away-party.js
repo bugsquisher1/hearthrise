@@ -32,7 +32,7 @@ import { sessionFloorOf } from '../hunt-view/summary-recorder.js';
 import { goldOf } from '../session/item-sections.js';
 import { trainingOf, quoteFor } from '../session/training-sections.js';
 import { trainingOf as trainedBy } from '../data/training.js';
-import { openJobOf } from '../session/trade-sections.js';
+import { openJobOf, daySpent } from '../session/trade-sections.js';
 import { skillName, itemName } from './widgets/bits.js';
 import { spanWords } from './after-hunt.js';
 import { ITEMS } from '../data/items.js';
@@ -49,7 +49,7 @@ export const READY_MS = 30 * 60 * 1000;
 export const BILL_SHARE = 0.1;
 
 /* The away lines of hunts the card tells (not a town job's). The night after a hunt that ended itself (`idle`) is a hunt line too: its numbers
-   were told when it ended, so it has no row in the table, but its end is what the headline says. */
+   were told when it ended, so it has no row in the table, but its end is what the headline says while no hero has news of the absence itself. */
 const huntLines = (list) => (list || []).filter((a) => a && !a.work && a.facts);
 const toldLines = (list) => huntLines(list).filter((a) => a.facts.idle !== true);
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
@@ -70,6 +70,7 @@ export function resultsOf(list, heroOf = () => null) {
 /** THE CLIMB OF A LINE (play-test 2026-12-23: a first climb to Floor 69 paid 81,400 gp and three keys, and the card said "Supplies cost 784 gp more than the
     loot paid" and a loss for the party): the run of the line's own session as the hero's Tower section tells it, or null when it was no climb. Pure. */
 export function climbOf(a, cs) {
+  if (a && a.facts && a.facts.idle === true) return null;   // its floors and keys were told before the player left
   const tw = cs && a && typeof a.session === 'string' ? towerOf(cs) : null, run = tw && tw.last;
   return run && run.session === a.session.toLowerCase() ? { run, chest: tw.chest } : null;
 }
@@ -224,7 +225,8 @@ function saidOf(lines, state, heroOf) {
  * `heroOf(a)` answers the line's hero (its CharacterSession).
  */
 export function endedLineOf(list, heroOf) {
-  const hunts = huntLines(list);
+  /* AN END TOLD BEFORE THE PLAYER LEFT leads no return with news of its own (played through 2026-12-24: "Brannoc: Knocked out, no XP lost", ten hours old, over three jobs done) */
+  const fresh = toldLines(list), hunts = fresh.length || (list || []).some((a) => a && a.work) ? fresh : huntLines(list);
   if (!hunts.length) return '';
   const states = hunts.map((a) => stateOf(a, heroOf(a))), kinds = hunts.map((a) => trains(a, heroOf(a)));
   const shared = states.every((s) => s === states[0]) && kinds.every((k) => k === kinds[0]);
@@ -296,6 +298,11 @@ export function nextOf(list, heroOf, idle = [], need = '') {
     const time = out.length ? spanWords(Math.min(...out.map((x) => st(x).shownMs))) : '';
     if (need) return { text: time ? need + ' ' + t('away.next_more', { time }) : need, rest: false };
     return { text: time ? t('away.next_hunting', { time }) : t('away.next_busy'), rest: false };
+  }
+  /* no Work Time left and stamina to hunt: Hunts, never a job the server refuses (played 2026-12-24: Choose New Job over 0m, four heroes with 11 hours of stamina) */
+  if (lead.work && daySpent(heroOf(lead), serverNowOf(heroOf(lead)))) {
+    const able = lines.map(heroOf).filter((cs) => cs && staminaOf(cs) && !openJobOf(cs) && !(huntOf(cs) && !huntOf(cs).ended) && staminaOf(cs).shownMs >= READY_MS);
+    if (able.length) return { text: t('away.next_ready', { time: spanWords(Math.min(...able.map((cs) => staminaOf(cs).shownMs))) }), rest: false, hunts: able[0].slot };
   }
   if (lead.work) return { text: t('away.next_job', { name: lead.facts.name || t('away.your_hero') }), rest: false };
   const heroes = hunters.filter((x) => stateOf(x.a, x.cs) !== 'hunting' && !(trains(x.a, x.cs) && !huntOf(x.cs).ended));

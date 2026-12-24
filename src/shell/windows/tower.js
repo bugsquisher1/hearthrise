@@ -125,11 +125,11 @@ export function enterBlock(cs, tw, landing, peers) {
     the section's. Pure over the sections. */
 export function climbHeroes(cs, tw) {
   const party = partyMembershipOf(cs);
-  const roleOf = (seat) => { const s = party ? party.seats.find((x) => x.seat === seat) : null; return s ? s.role : null; };
+  const seatOf = (seat) => { const s = party ? party.seats.find((x) => x.seat === seat) : null; return s || {}; };
   const you = { who: 'you', name: nameOf(cs) || t('away.your_hero'), floor: tw.run && tw.run.floor !== null ? tw.run.floor : tw.bestFloor, sprite: heroSprite(cs), dye: heroDye(cs) };
   /* each in its own colors, the party's people row's (QA pass 10 F9: two Melee heroes were one face); the field's rows send no colors */
   const people = partyPeopleOf(cs), dyeOf = (seat) => { const x = people.get(seat); return x ? x.dye : null; };
-  const seats = tw.party.map((p) => ({ who: 'party', name: p.name, floor: p.floor, sprite: outfitSprite(p.outfit, roleOf(p.seat)), dye: dyeOf(p.seat) }));
+  const seats = tw.party.map((p) => ({ who: 'party', name: p.name, floor: p.floor, sprite: outfitSprite(p.outfit, seatOf(p.seat).role, seatOf(p.seat).weapon), dye: dyeOf(p.seat) }));
   const field = tw.field ? tw.field.above.concat(tw.field.below).map((r) => ({ who: 'rival', name: r.name, floor: r.floor, sprite: outfitSprite(r.outfit, null) })) : [];
   return [you].concat(seats, field);
 }

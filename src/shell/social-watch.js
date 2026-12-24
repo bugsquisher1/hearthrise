@@ -83,7 +83,7 @@ export function mountSocialWatch(account, alerts) {
   const off = social.subscribe(check);
   const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};
   /* Streamer Mode turned: a line already up says a name no more, or says it again */
-  const win = globalThis.window;
+  const win = typeof window !== 'undefined' ? window : null;
   if (win) win.addEventListener(DEVICE_PREF, check);
   return { destroy() { off(); offClan(); if (win) win.removeEventListener(DEVICE_PREF, check); } };
 }

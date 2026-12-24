@@ -1,0 +1,5 @@
+// the eight idle stills of a shipped two-handed skin, off its sheet, into <look>/rot/twohand/ : the bodies the scythe versions are drawn on
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'; import { decodePNG, encodePNG, createImage } from '../../../tools/world-art/png.mjs';
+const SET = { barrow_king: 'wardrobe5', pyre_sworn: 'wardrobe7', mosslight_stalker: 'wardrobe8' }, N = { s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' };
+for (const [l, set] of Object.entries(SET)) { const b = `../../world/${set}/outfit_${l}_twohand`, im = decodePNG(readFileSync(b + '.png')), a = JSON.parse(readFileSync(b + '.json', 'utf8')).anims[0]; mkdirSync(l + '/rot/twohand', { recursive: true });
+  Object.keys(a.dirs).forEach((d, j) => { const o = createImage(64, 64); for (let y = 0; y < 64; y++) { const s = (y + j * 64) * im.width * 4; o.data.set(im.data.subarray(s, s + 256), y * 256); } writeFileSync(`${l}/rot/twohand/${N[d]}.png`, encodePNG(o)); }); }

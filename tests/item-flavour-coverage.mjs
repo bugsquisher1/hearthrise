@@ -54,7 +54,7 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
 const DESC_PATH = join(ROOT, 'src', 'data', 'item-descriptions.js');
 
 /* The WAVE3 uniques whose lines were authored, and approved, ending in a
-   full stop before this guard existed (the Warband Bulwark left with its
+   full stop before this guard existed (the Warband Cloak left with its
    new line, a crafted cloak, 2026-11-18). Nothing NEW may end in one; these
    are grandfathered and must STAY grandfathered — an allowlisted id whose
    line no longer ends in '.' is a stale entry (FLV-8) just as much as a new
@@ -203,8 +203,7 @@ async function loadReal() {
   const { ITEMS } = await import('../src/data/items.js');
   const { ITEM_DESC } = await import('../src/data/item-descriptions.js');
   const { WAVE3_DESC } = await import('../src/data/wave3-uniques.js');
-  const { SLOT_DESC } = await import('../src/data/slot-ladders.js');
-  const { LIB2_DESC } = await import('../src/data/library2-items.js');
+  const { SLOT_DESC, LIB2_DESC } = await import('../src/data/item-lines.js');
   const srcText = readFileSync(DESC_PATH, 'utf8');
   const spreadKeys = new Set([...Object.keys(WAVE3_DESC), ...Object.keys(SLOT_DESC), ...Object.keys(LIB2_DESC)]);
   const { MONSTERS } = await import('../src/data/monsters.js');

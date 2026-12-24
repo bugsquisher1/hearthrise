@@ -21,6 +21,7 @@ export const STEAM = {
   says_account_has_steam: 'Esta conta de Hearthrise está vinculada a outra conta Steam.',
   says_sign_in_again: 'Entre com seu e-mail de novo para vincular a Steam.',
   says_rate_limited: 'Muitas tentativas. Tente de novo em um minuto.',
+  says_day_limited: 'Muitas tentativas hoje. Tente de novo amanhã.',
   says_failed: 'O login com a Steam falhou. Tente de novo ou entre com seu e-mail.',
   demo_no_steam: 'A Steam não está aberta. Abra a demo pela Steam.',
   demo_off: 'A demo ainda não está disponível.',

@@ -36,7 +36,7 @@ export const SUMMARY = {
   end_died: 'Morreu',
   end_gold_out: 'Reserva de Ouro Atingida',
   town_head: 'Tarefas na Cidade',
-  end_bag_full: 'A bolsa encheu',
+  end_bag_full: 'Bolsa e Depósito cheios',
   lv_at: '{name} {level}',
   lv_arrow: '→',
   skill_up: '{skill} {from} → {to}',

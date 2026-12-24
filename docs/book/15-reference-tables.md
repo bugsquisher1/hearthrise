@@ -356,7 +356,7 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 31 | The Cellar Key | Necklace | Carter's Rest, The Landlord | On kill: 20% chance to heal the party for 3% health | Later |
 | 32 | Ledger Ring | Ring | Hask's Ford, Ledger Wight | On crit: your next spell costs no mana (10 s cooldown) | Yes |
 | 33 | Teamster's Mitts | Gloves | Ox Road, Dead Teamster | On kill: restore 4 mana | Later |
-| 34 | Sergeant's Sash | Cape | The Slake, Color Sergeant | Party aura: +20% mana regeneration within 8 tiles | Yes |
+| 34 | Sergeant's Cape | Cape | The Slake, Color Sergeant | Party aura: +20% mana regeneration within 8 tiles | Yes |
 | 35 | Gatekeeper's Plate | Body | Krell's Hold, Gatekeeper | Aura: monsters within 2 tiles deal 8% less damage | Yes |
 | 36 | Cairn Belt | Belt | Muster Barrows, Cairn Wight | Below 30% health: a shield for 25% of max health (60 s cooldown) | Yes (sample) |
 | 37 | Lychgate Leggings | Legs | Hearth Chest, Gold lock | Below 30% mana: heals cost no mana for 5 s (90 s cooldown) | Yes |

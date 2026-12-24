@@ -207,7 +207,7 @@
 :root[data-ui="iron"] .id-hero.is-empty b { font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-tab-n); }
 :root[data-ui="iron"] .id-doing { --lamp: var(--k-hair); }
 :root[data-ui="iron"] .id-doing.is-hunting { --lamp: var(--k-ember-2); }
-:root[data-ui="iron"] .id-doing.is-busy { --lamp: var(--k-mk-brass); }
+:root[data-ui="iron"] .id-doing:is(.is-busy, .is-training) { --lamp: var(--k-mk-brass); }
 :root[data-ui="iron"] .id-doing > i { display: inline-block; margin: 0 6px 0 1px; }
 :root[data-ui="iron"] .id-who > .id-rest { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin-top: 2px; font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .id-rest > small { flex: none; font-size: var(--t-micro); line-height: 1; }

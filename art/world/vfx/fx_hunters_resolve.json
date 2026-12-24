@@ -1,0 +1,32 @@
+{
+  "id": "fx_hunters_resolve",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_hunters_resolve.png",
+  "frame": [
+    32,
+    38
+  ],
+  "anchor_px": [
+    16,
+    19
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Hunter's Resolve: a strike that gives leaves of healing. PixelLab, art/world-src/gen-2026-12-24-fx/raw/hunters_resolve-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

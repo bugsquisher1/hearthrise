@@ -45,6 +45,8 @@
 //   T5 bounded: at most `maxSteps` per unit and `maxEvents` remembered ids, and
 //      a unit the snapshot's pose no longer lists is forgotten once its last step
 //      is `forgetMs` behind the pose (a corpse has lain; a respawn is a new id).
+//   T17 A PULL (the Chain Scythe, src/core/hunt/drag.js): one step several tiles long, drawn as a quick eased slide over its own `dur`, never
+//      a walk at the unit's pace and never T8's fade: the player must see who was pulled and to whom.
 //   T11 FORGET (the live view, which reads no pose): forget(u) drops a unit the scene has
 //      finished drawing (its corpse has lain), steps and book, once nothing it holds is still
 //      to play (no step rolling or ahead of the instant shown, no queued event naming it).
@@ -149,7 +151,7 @@ export function createTimeline(o) {
     }
   }
 
-  function addStep(u, x, y, atMs, dur, far) {
+  function addStep(u, x, y, atMs, dur, far, pull) {
     if (![u, x, y, atMs].every(isInt)) return false;
     let a = steps.get(u);
     if (!a) { if (past(u, atMs)) return false; a = []; steps.set(u, a); }
@@ -159,6 +161,7 @@ export function createTimeline(o) {
     if (i > 0 && a[i - 1].x === x && a[i - 1].y === y) return false;   // T7: holds its tile already
     a.splice(i, 0, isInt(dur) && dur > 0 ? { x, y, atMs, d: 0, hx: 0, hy: 1, dur } : { x, y, atMs, d: 0, hx: 0, hy: 1 });
     if (far) a[i].far = true;   // T8: a far ease, drawn as a fade
+    if (pull) a[i].pull = true;   // T17: dragged, not walked
     derive(a, i);
     if (a.length > cfg.maxSteps) a.splice(0, a.length - cfg.maxSteps);
     return true;
@@ -211,7 +214,7 @@ export function createTimeline(o) {
     noteUnits(b.endUnits, b.toMs);   // T13: the window's end, the next base known at once
     let ns = 0, ne = 0;
     /* a step may carry its roll's own duration (`dur`, the live engine's drawn timing); else it rolls over tileMs */
-    for (const s of Array.isArray(b.track) ? b.track : []) if (s && addStep(s.u, s.x, s.y, s.atMs, s.dur)) ns++;
+    for (const s of Array.isArray(b.track) ? b.track : []) if (s && addStep(s.u, s.x, s.y, s.atMs, s.dur, false, s.pull)) ns++;
     for (const ev of Array.isArray(b.events) ? b.events : []) {
       if (!ev || typeof ev.type !== 'string' || !isInt(ev.atMs)) continue;
       const k = eventKey(ev);
@@ -245,7 +248,7 @@ export function createTimeline(o) {
     if (cur.atMs > t || i === 0) return { x: cur.x, y: cur.y, moving: false, d: cur.d, hx: cur.hx, hy: cur.hy, since: cur.atMs };
     const prev = a[i - 1];
     const roll = rollMs(a, i);
-    const f = Math.min(1, (t - cur.atMs) / roll);
+    const k = Math.min(1, (t - cur.atMs) / roll), f = cur.pull ? k * k * (3 - 2 * k) : k;   // T17: a drag starts and stops softly
     const moving = f < 1 && (cur.x !== prev.x || cur.y !== prev.y);
     /** @type {{x:number,y:number,moving:boolean,d:number,hx:any,hy:any,since:number,until:number,tx:number,ty:number,fade?:number}} */
     const out = { x: prev.x + (cur.x - prev.x) * f, y: prev.y + (cur.y - prev.y) * f, moving,

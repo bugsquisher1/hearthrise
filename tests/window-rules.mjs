@@ -199,6 +199,10 @@ async function mutate(read) {
     const got = rulesOf(await read({ ids: ['chat'], plant, press: rule === 'dead-press' }));
     say(got.has(rule), rule + ' catches its planted defect' + (got.has(rule) ? '' : ', got: ' + [...got]));
   }
+  /* the same words said by a town crier add nothing to how full Chat is; on any other line they do */
+  const full = async (kind) => (await read({ ids: ['chat'], plant: add('<ol><li class="hc-line ' + kind + '">' + 'The mill wheel turns again. '.repeat(12) + '</li></ol>') })).views[0].score;
+  const [crier, other] = [await full('is-npc'), await full('is-system')];
+  say(other - crier >= 50, 'density leaves out a town crier\'s line and counts any other: ' + crier + ' and ' + other);
   say(tooDense(200, 120) && !tooDense(125, 120) && tooDense(5, undefined), 'density: 120 to 200 is red, 120 to 125 is not, a window with no baseline is red');
   console.log(bad ? `window-rules --mutate: ${bad} FAILED` : `window-rules --mutate: every planted defect caught, ${took()}`);
   return bad ? 1 : 0;

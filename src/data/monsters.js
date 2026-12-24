@@ -32,7 +32,7 @@
 //   dropBonus    see the `neutral` note below.
 //   aim/evasion  its to-hit ratings against a hero's Defense and blow (src/data/to-hit.js), on EVERY row (formula rows: balance-sheet.js formulaStats).
 //   tier/hp/atk/def/xp/gp
-//                must land inside `TIER_BANDS` in monster-classes.js, which
+//                must land inside `TIER_BANDS` in monster-audit.js, which
 //                is the MEASURED curve of the 31 originals. New content bends
 //                to the curve; the curve does not bend to new content.
 //   drops        `{id, ch}` — `id` MUST exist in ITEMS.
@@ -322,7 +322,7 @@ export const MONSTERS = {
       { id: 'maple_bow', ch: .0004, lucky: true }] },
   /* FOLD-15 — THE DIFFERENTIATION. zombie and ghoul shared Tier 3 Undead and
      were indistinguishable by role, so the pair is pushed to opposite corners of
-     the SAME tier band (monster-classes.js TIER_BANDS[3]: hp 52-78, atk 14-24,
+     the SAME tier band (monster-audit.js TIER_BANDS[3]: hp 52-78, atk 14-24,
      def 5-12) rather than out of it:
        zombie = the punching bag — band-top HP and armour, band-FLOOR damage.
                 It shambles; it will outlast you before it hurts you.
@@ -912,7 +912,8 @@ export const MONSTERS = {
     role: 'brute',
     hp: 57, atk: 17, aim: 38, evasion: 19, def: 6, xp: 225, gp: [8, 26], formula: true, speed: 3000,
     /* the Pelt .18 to .21 (lane/d-harder-monsters, 2026-11-19): the bear's tenth more HP slowed the pull, and the Keep's five took 2.2 h at the Glade's Dangerous 6 (the bar is 2 h) */
-    drops: [{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.477, band: 'common' }, { id: 'bear_pelt', everyHours: 0.85, ch: 0.187, band: 'common' }, { id: 'brook_bear_tooth', everyHours: 2.5, ch: 0.0636, band: 'uncommon' }, { id: 'bear_claw', everyHours: 45, ch: 0.00353, band: 'rare' }] },
+    drops: [{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.477, band: 'common' }, { id: 'bear_pelt', everyHours: 0.85, ch: 0.187, band: 'common' }, { id: 'brook_bear_tooth', everyHours: 2.5, ch: 0.0636, band: 'uncommon' },
+      { id: 'iron_javelin', everyHours: 3.18, ch: 0.05, band: 'scarce' }, { id: 'bear_claw', everyHours: 45, ch: 0.00353, band: 'rare' }] },
 
   /* ══ Wickstead, levels 8-18, solo, mixed (lane b-greenhaven-6, designer 2026-10-28): roles and economy in the
      src/data/hunt-grounds.js header. THE LOOT BANDS: tier-1 boots (rats) and helmets (wasps), tier-2 legs (spiders) and

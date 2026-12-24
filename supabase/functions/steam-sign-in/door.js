@@ -32,7 +32,7 @@ import { publishableKey, redeem, whoIs } from './session.js';
 export const ORIGIN = 'https://hearthrise.net';
 export const MAX_BODY_BYTES = 8192;
 const OPS = new Set(['status', 'sign-in', 'create', 'link']);
-const HTTP = Object.freeze({ method: 405, bad_request: 400, refused: 401, ticket_used: 401, sign_in_again: 401, rate_limited: 429,
+const HTTP = Object.freeze({ method: 405, bad_request: 400, refused: 401, ticket_used: 401, sign_in_again: 401, rate_limited: 429, day_limited: 429,
   not_configured: 503, steam_down: 503, failed: 503 });
 
 const CORS = Object.freeze({
@@ -109,6 +109,7 @@ export function createSteamDoor(o) {
       userId = who.userId;
     }
     const steam = await askSteam({ fetch: o.fetch, base: o.steamApi || STEAM_API, key, appId, identity: STEAM_TICKET_IDENTITY, free: app === 'demo', timeoutMs: STEAM_TIMEOUT_MS }, body.ticket);
+    if (steam.error === 'refused') await o.db.door(ip, app, 'refused');   // a day of these shuts this network's door: each one spent a call
     if (!steam.ok) return { error: steam.error };
 
     const d = await o.db.decide(op, steam.steamId, await sha256Hex(body.ticket), ip, userId, steam.vac, app);

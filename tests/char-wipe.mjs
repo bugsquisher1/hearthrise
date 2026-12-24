@@ -164,11 +164,15 @@ async function scenario(db, wipeSql, demo = false, mWipeSql = SRC.mWipe) {
     if (!/Steam demo account/.test(rMarket || '')) bad.push('the market wipe took a demo account\'s listing: ' + rMarket);
     await db.query('delete from public.market_listings where user_id = $1', [E]);
     if (rMarket) await must('market-wipe', mWipeSql);
-    /* refused until it was announced, which is what holds the kept accounts from trade */
+    /* refused until the kept accounts are held from trade, and while the demo is open */
     const rSaid = await apply(wipeSql);
     if (!/wipe_announced is not ON/.test(rSaid || '')) bad.push('the wipe ran without being announced: ' + rSaid);
     if (rSaid === null) { arm('CW-DEMO', false, '', bad.join('; ')); return; }
-    await db.query("update public.hr_flags set enabled = true where key = 'wipe_announced'");
+    await db.query("update public.hr_flags set enabled = true where key = 'steam_demo'");   // opening it is what turns the hold on
+    const rOpen = await apply(wipeSql);
+    if (!/steam_demo is ON/.test(rOpen || '')) bad.push('the wipe ran with the demo open: ' + rOpen);
+    if (rOpen === null) { arm('CW-DEMO', false, '', bad.join('; ')); return; }
+    await db.query("update public.hr_flags set enabled = false where key = 'steam_demo'");
     const rHunt = await apply(wipeSql);
     if (!/demo account is hunting/.test(rHunt || '')) bad.push('the wipe ran over a demo account\'s hunt: ' + rHunt);
     if (rHunt === null) { arm('CW-DEMO', false, '', bad.join('; ')); return; }
@@ -554,6 +558,7 @@ const MUTANTS = [
   { id: 'demo_triggers_left_off', arm: 'CW-DEMO', why: 'the kept tables come out with their guards off', edits: [["execute format('alter table public.%I enable trigger %I', t, v_bad); end loop;", 'null; end loop;']] },
   { id: 'demo_hunt_cut', arm: 'CW-DEMO', why: 'the wipe runs over a demo account\'s open hunt', edits: [["where user_id = any (v_demo) and ended_at is null) then", 'where false) then']] },
   { id: 'demo_not_announced', arm: 'CW-DEMO', why: 'the wipe runs with the kept accounts free to trade until it', edits: [["  if cardinality(v_demo) > 0 and not coalesce((select enabled from public.hr_flags where key = 'wipe_announced'), false) then", '  if false then']] },
+  { id: 'demo_still_open', arm: 'CW-DEMO', why: 'the wipe runs with the demo open, and new demo accounts are left free to trade', edits: [["  if coalesce((select enabled from public.hr_flags where key = 'steam_demo'), false) then", '  if false then']] },
   { id: 'demo_hold_stays', arm: 'CW-DEMO', why: 'the kept accounts never trade again', edits: [["  update public.hr_flags set enabled = false where key = 'wipe_announced' and enabled;\n", '']] },
   { id: 'demo_marks_unpaid', arm: 'CW-DEMO', why: 'a kept account\'s world boss marks go with the window', edits: [['and d.marks is not null\n', 'and false\n']] },
   { id: 'demo_withdrawal_unpaid', arm: 'CW-DEMO', why: 'a withdrawal still waiting goes with the clan', edits: [['w.settled_at is null and w.cancelled_at is null order by', 'false order by']] },

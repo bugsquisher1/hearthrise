@@ -1,0 +1,123 @@
+diff --git a/src/core/hunt/abilities.js b/src/core/hunt/abilities.js
+index 68f5f9af8b..7bf119ab9c 100644
+--- a/src/core/hunt/abilities.js
++++ b/src/core/hunt/abilities.js
+@@ -505,7 +505,7 @@ function effect(inst, u, row, t, sc, v) {
+     const hc = { hp: !Number.isInteger(row.healPm) && Number.isInteger(row.healHpPm), rng: sc.rng, to: o || to };
+     if (a.heal) a.heal = piped ? healAmount(inst, u, a.heal, hc) : chainHeal(inst, u, a.heal, hc);
+     /** @type {{ rng: any, to: any, traits?: string[] }} */
+-    const sh = { rng: sc.rng, to: hc.to };
++    const sh = { rng: sc.rng, to: hc.to, shell: true };
+     if (a.shield) a.shield = piped ? healAmount(inst, u, a.shield, sh) : chainHeal(inst, u, a.shield, sh);
+     if (hc.traits || cast.tr) cast.tr = hc.traits;
+     return a;
+diff --git a/src/core/hunt/trait-rules.js b/src/core/hunt/trait-rules.js
+index f9cb4210ae..cb8c06ec76 100644
+--- a/src/core/hunt/trait-rules.js
++++ b/src/core/hunt/trait-rules.js
+@@ -48,7 +48,7 @@ const NONE = Object.freeze([]);
+ const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+ const RANKS = GEAR_STEPS.traitSteps.length;
+ /* the most Traits one Trait slot's worn pieces carry: a Very Rare's on each equip slot it fills (a ring Trait fits either ring) */
+-const PER_PIECE = Math.max(...Object.values(GEAR_STEPS.traitsByRarity));
++const PER_PIECE = globalThis.__MEASURE ? 99 : Math.max(...Object.values(GEAR_STEPS.traitsByRarity));
+ const roomOf = (slot) => (own(GEAR_STEPS.traitSlots, slot) ? GEAR_STEPS.traitSlots[slot].length * PER_PIECE : 0);
+ const isParty = (id) => TRAITS[id].scope === 'party';
+ /* the key rule's order: the higher rank, then the party-wide one, then the lower number */
+@@ -65,8 +65,8 @@ export function wornTraitsOf(list) {
+     const t = TRAITS[id], n = perSlot.get(t.slot) || 0;
+     if (n >= roomOf(t.slot)) continue;
+     perSlot.set(t.slot, n + 1);
+-    const was = byKey.get(t.key), w = { id, rank };
+-    if (!was || better(w, was)) byKey.set(t.key, w);
++    const key = globalThis.__MEASURE ? id : t.key, was = byKey.get(key), w = { id, rank };
++    if (!was || better(w, was)) byKey.set(key, w);
+   }
+   const out = [...byKey.values()].sort((a, b) => TRAITS[a.id].n - TRAITS[b.id].n).map((w) => Object.freeze(w));
+   return out.length ? Object.freeze(out) : null;
+@@ -81,9 +81,9 @@ function rulesOf(list) {
+   /** @type {Record<string, any[]>} */
+   const o = { offense: [], defense: [], heal: [], party: [] };
+   for (const w of wornTraitsOf(list) || NONE) {
+-    const t = TRAITS[w.id], steps = GEAR_STEPS.traitSteps[w.rank - 1];
+-    const put = (raises, n) => (t.scope === 'party' ? o.party : o[raises]).push(Object.freeze({ id: w.id, t, raises, steps: n }));
+-    if (t.trade === true) { put('offense', GEAR_STEPS.tradeSteps[w.rank - 1]); put('defense', -steps); } else put(t.raises, steps);
++    const t = TRAITS[w.id], steps = (globalThis.__SIZES && globalThis.__SIZES[w.id]) || GEAR_STEPS.traitSteps[w.rank - 1];
++    const put = (raises, k) => { const n = globalThis.__MEASURE ? 0 : k; return (t.scope === 'party' ? o.party : o[raises]).push(Object.freeze({ id: w.id, t, raises, steps: n })); };
++    if (t.trade) { put('offense', GEAR_STEPS.tradeSteps[w.rank - 1]); put(t.trade === true ? 'defense' : t.trade, -steps); } else put(t.raises, steps);
+   }
+   r = Object.freeze({ offense: Object.freeze(o.offense), defense: Object.freeze(o.defense), heal: Object.freeze(o.heal), party: Object.freeze(o.party) });
+   RULES.set(list, r);
+@@ -113,7 +113,7 @@ function contextOf(inst, u, channel, c) {
+   return {
+     inst, u, channel,
+     other: channel === 'offense' ? c.target || null : channel === 'defense' ? c.source || null : null,
+-    el: Number.isFinite(c.el) ? c.el : null, weaponPm: Number.isFinite(c.weaponPm) ? c.weaponPm : null, tag: c.tag || null, to: c.to || null,
++    el: Number.isFinite(c.el) ? c.el : null, weaponPm: Number.isFinite(c.weaponPm) ? c.weaponPm : null, tag: c.tag || null, to: c.to || null, shell: !!c.shell,
+     /* the bar's own context: no slot, no aim, the sub-step's instant */
+     bar: { inst, u, h: inst.heroes ? inst.heroes[u.id] || null : null, slot: null, aim: null, ally: null, atMs: inst.atMs },
+   };
+@@ -126,6 +126,7 @@ function moveIs(kind, cx) {
+   const id = tag && typeof tag.id === 'string' ? tag.id : 'basic';
+   const row = own(ABILITIES, id) ? ABILITIES[id] : null;
+   const role = HUNT_ROLES[cx.u.role] || null;
++  if (kind === 'shell') return !!cx.shell;
+   if (kind === 'area') return !!tag && Number.isInteger(tag.area) && tag.area > 0;
+   if (kind === 'spell') return row ? row.magicXpMult > 0 : id === 'basic' && !!(role && role.basic && role.basic.magicXpMult > 0);
+   if (kind === 'ranged') return row ? row.ammo > 0 : id === 'basic' && !!role && role.melee !== true && !role.basic;
+@@ -150,6 +151,16 @@ const rowIn = (inst, kind) => { const rows = inst && inst.monsters && own(inst.m
+ /* does condition `w` hold in Trait context `cx` (the header's readings, else the bar's own) */
+ function whenHolds(cx, w) {
+   switch (w.metric) {
++    case 'on_fire': { const m = cx.other; if (!m) return false; if (statusOn(m, 'burning')) return true;
++      return cx.inst.world.units.some((h) => isHero(h) && Array.isArray(h.statuses) && h.statuses.some((st) => (st.s === 'pot_fire' || st.s === 'burning_ground') && Array.isArray(st.at) && Math.max(Math.abs(m.x - st.at[0]), Math.abs(m.y - st.at[1])) <= 1)); }
++    case 'own_alone': return !!cx.other && cx.u.target === cx.other.id && !cx.inst.world.units.some((h) => isHero(h) && h !== cx.u && h.alive === true && h.target === cx.other.id);
++    case 'other_stacks': return !!cx.other && compare(w.op, Array.isArray(cx.other.statuses) ? cx.other.statuses.filter((x) => x.s === w.subject).length : 0, w.value);
++    case 'attackers': return compare(w.op, cx.inst.world.units.filter((m) => isMonster(m) && m.alive === true && m.target === cx.u.id).length, w.value);
++    case 'distance': return !!cx.other && compare(w.op, Math.max(Math.abs(cx.other.x - cx.u.x), Math.abs(cx.other.y - cx.u.y)), w.value);
++    case 'to_shielded': return !!cx.to && (cx.shell || Number(cx.to.shield) > 0);
++    case 'own_shield': return Number(cx.u.shield) > 0 && cx.u.shieldBy === cx.u.id;
++    case 'shielded': return compare(w.op, Number(cx.u.shield) > 0, w.value === true);
++    case 'shared_by': return !!cx.other && compare(w.op, cx.inst.world.units.filter((h) => isHero(h) && h !== cx.u && h.alive === true && h.target === cx.other.id).length, w.value);
+     case 'enemies_in_aoe': return compare(w.op, cx.tag && Number.isInteger(cx.tag.area) ? cx.tag.area : 0, w.value);
+     case 'target_weak': return bool(cx.channel === 'offense' && cx.el !== null ? (cx.el > 1000 || cx.weaponPm > 1000 || !!(cx.tag && cx.tag.answerPm > 1000)) : null, w);
+     case 'target_resists': return bool(cx.channel === 'offense' && cx.el !== null ? cx.el < 1000 || (cx.weaponPm !== null && cx.weaponPm < 1000) : null, w);
+diff --git a/src/data/traits.js b/src/data/traits.js
+index 4751335f68..1ccaf81e61 100644
+--- a/src/data/traits.js
++++ b/src/data/traits.js
+@@ -301,6 +301,34 @@ export const TRAITS = Object.freeze({
+     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting' }),
+   long_burn: T({ n: 84, name: 'Long Burn', slot: 'gloves', raises: 'heal', key: 'rescue', source: 'greenfire_smelter', seat: 'healer',
+     when: W('ally_hp_pct', 'lt', 65, 'lowest'), tip: '+{pct}% healing on targets below 65% health' }),
++  red_vein: T({ n: 101, name: 'Red Vein', slot: 'gloves', raises: 'offense', key: 'deep_bleed', source: 'coppercap_warrens', seat: 'melee_dps',
++    when: Object.freeze({ metric: 'other_stacks', op: 'gte', value: 2, subject: 'bleed' }), tip: '+{pct}% damage vs targets with 2+ Bleed stacks' }),
++  cracked_ore: T({ n: 102, name: 'Cracked Ore', slot: 'helmet', raises: 'offense', key: 'broken', source: 'coppercap_warrens', seat: 'ranger',
++    when: Object.freeze({ metric: 'effect_missing', op: 'has_effect', value: 'armor_break', subject: 'target' }), tip: '+{pct}% damage vs targets with Armor Break' }),
++  pit_prop: T({ n: 103, name: 'Pit Prop', slot: 'pants', raises: 'offense', scope: 'party', key: 'shelter', source: 'coppercap_warrens', seat: 'healer',
++    when: Object.freeze({ metric: 'shielded', op: 'eq', value: true }), tip: 'x' }),
++  narrow_crossing: T({ n: 104, name: 'Narrow Crossing', slot: 'shield', raises: 'offense', key: 'held_crowd', source: 'hasks_ford', seat: 'tank',
++    when: Object.freeze({ metric: 'attackers', op: 'gte', value: 6 }), tip: '+{pct}% damage' }),
++  far_bank: T({ n: 105, name: 'Far Bank', slot: 'boots', raises: 'offense', key: 'reach', source: 'hasks_ford', seat: 'ranger',
++    when: Object.freeze({ metric: 'distance', op: 'gte', value: 5 }), tip: '+{pct}% damage' }),
++  pike_wall: T({ n: 106, name: 'Pike Wall', slot: 'necklace', raises: 'offense', key: 'shielded', source: 'hasks_ford', seat: 'mage',
++    when: Object.freeze({ metric: 'own_shield', op: 'eq', value: true }), tip: '+{pct}% damage' }),
++  thaw: T({ n: 107, name: 'Thaw', slot: 'pants', raises: 'offense', key: 'burn', source: 'the_icehouse', seat: 'melee_dps',
++    when: Object.freeze({ metric: 'on_fire', op: 'eq', value: true }), tip: '+{pct}% damage' }),
++  clean_break: T({ n: 108, name: 'Clean Break', slot: 'body', raises: 'offense', key: 'alone', source: 'the_icehouse', seat: 'ranger',
++    when: Object.freeze({ metric: 'own_alone', op: 'eq', value: true }), tip: '+{pct}% damage' }),
++  thin_ice: T({ n: 109, name: 'Thin Ice', slot: 'body', raises: 'offense', key: 'thin', source: 'the_icehouse', seat: 'healer', trade: 'heal',
++    when: Object.freeze({ metric: 'in_fight', op: 'eq', value: true }), tip: '+{gain}% damage but -{pct}% healing' }),
++  near1: T({ n: 301, name: 'near1', slot: 'boots', raises: 'offense', key: 'near1', source: 'the_icehouse', seat: 'ranger',
++    when: Object.freeze({ metric: 'distance', op: 'lte', value: 1 }), tip: 'x' }),
++  near2: T({ n: 302, name: 'near2', slot: 'boots', raises: 'offense', key: 'near2', source: 'the_icehouse', seat: 'ranger',
++    when: Object.freeze({ metric: 'distance', op: 'lte', value: 2 }), tip: 'x' }),
++  dist4: T({ n: 303, name: 'dist4', slot: 'boots', raises: 'offense', key: 'dist4', source: 'the_icehouse', seat: 'ranger',
++    when: Object.freeze({ metric: 'distance', op: 'gte', value: 4 }), tip: 'x' }),
++  att7: T({ n: 304, name: 'att7', slot: 'shield', raises: 'offense', key: 'att7', source: 'the_icehouse', seat: 'ranger',
++    when: Object.freeze({ metric: 'attackers', op: 'gte', value: 7 }), tip: 'x' }),
++  bleed3: T({ n: 305, name: 'bleed3', slot: 'gloves', raises: 'offense', key: 'bleed3', source: 'the_icehouse', seat: 'ranger',
++    when: Object.freeze({ metric: 'other_stacks', op: 'gte', value: 3, subject: 'bleed' }), tip: 'x' }),
+ });
+ 
+ /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

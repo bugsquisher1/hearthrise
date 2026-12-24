@@ -41,6 +41,8 @@
 //   HU-20 no food, no drink and gold under the Gold Reserve: Needs Attention says each once for the party, and Start Hunt asks first, for that hunt ends at once
 //   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
 //   HU-25 a member home while another player's heroes hunt on: no Risk is lit and no Death Risk said, for the server does not tell theirs (2026-12-23)
+//   HU-26 at 1440x900 the map's box is narrower than its smallest sheet: a ground picked there is brought whole into view (2026-12-23: Mill Cellar and
+//         Quickthorn Maze stood half behind the frame)
 //   HU-23 a loadout nobody has named is Loadout 1 in Preparation, as on the action bar and in Loadouts (H154)
 //   HU-26 at 1366x641 in a hunt, in Portuguese and Polish: seven items or more (8 today, 6 under a head that stays) stand in view on the Loot page once it scrolls, and nothing runs off sideways
 //   HU-27 at 1366x641 in a hunt, in three languages: the map gives the page its width, and the Depth bar, Multipliers, Hunting Performance and the three Risks stand
@@ -303,6 +305,29 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-14', it);
     }));
+    if (runs('HU-26')) {
+      const it = await show({ width: 1440, height: 900 }, {}), { page } = it;
+      if (!it.ok || !(await pick(page, 'coppercap_warrens'))) fails.push('HU-26 CONTROL: the window did not open');
+      else {
+        await page.waitForTimeout(600);
+        const cut = [];
+        let slid = 0, at = '';
+        for (const { hunt } of await page.evaluate((w) => [...document.querySelectorAll(w + '.hmap-pin')].map((e) => ({ hunt: e.getAttribute('data-hunt'), x: e.offsetLeft })).sort((a, b) => a.x - b.x), W)) {
+          const r = await page.evaluate(([w, h]) => {
+            const el = document.querySelector(w + '.hmap-pin[data-hunt="' + h + '"]'), b = document.querySelector(w + '.hmap-sheet').getBoundingClientRect();
+            el.click();
+            return new Promise((go) => { setTimeout(() => { const on = document.querySelector(w + '.hmap-pin[data-hunt="' + h + '"]'); go({ picked: on.classList.contains('is-picked'), to: document.querySelector(w + '.hmap-chart').style.transform, out: ['.hmap-place', '.hmap-name'].filter((s) => { const e = on.querySelector(s).getBoundingClientRect(); return e.left < b.left || e.right > b.right || e.top < b.top || e.bottom > b.bottom; }) }); }, 250); });
+          }, [W, hunt]);
+          if (!r.picked || r.out.length) cut.push(hunt + ' ' + JSON.stringify(r));
+          if (at && at !== r.to) slid++;
+          at = r.to;
+        }
+        await shot(page, 'hunts-iron-1440-picked');
+        if (!slid) fails.push('HU-26 CONTROL: the whole map fits at 1440x900, so nothing here is tested');
+        if (cut.length) fails.push('HU-26 a picked ground is cut by the map\'s frame: ' + cut.join(', '));
+      }
+      await done('HU-26', it);
+    }
     if (runs('HU-25')) {
       const it = await show(SIZES[0], { level: 10, home: 'mosslight_glade' }), { page } = it;
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-25 CONTROL: the window did not open');
@@ -831,6 +856,7 @@ const MUTANTS = [
   ['HU-14 a picture that comes late is never painted', 'src/shell/windows/depth-guide.js', 'if (cv.isConnected) paint();', ''],
   ['HU-14 a low window keeps its pictures and the map loses its room', 'src/shell/windows/hunt-iron-page.js', "cls(root, 'is-low', ", "cls(root, 'is-lo', "],
   ['HU-14 the short window keeps no room for the page', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { padding: calc(4 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); margin-top: calc(-4 * var(--m-ap)); }', '.is-iron .hw-hd-page { padding: calc(20 * var(--m-ap)) calc(3 * var(--m-ap)) 0 var(--m-ap); }'],
+  ['HU-26 a picked ground stays behind the frame', 'src/shell/windows/hunt-map.js', '(st.s > 1 || cut())', 'st.s > 1'],
   ['HU-14 two names may stand end to end', 'src/shell/windows/hunt-map.js', 'const APART = 12;', 'const APART = 0;'],
   ['HU-14 the guide\'s picture is wider than its page', 'src/shell/windows/depth-guide.js', "if (cut) cv.style.width = o.w + 'px';", ''],
   ['HU-14 the chart keeps its height over a fight', 'src/shell/windows/depth-guide.js', 'Math.min(40, low)', '240'],

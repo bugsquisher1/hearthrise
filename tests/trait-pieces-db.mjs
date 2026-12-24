@@ -129,7 +129,7 @@ const trace = (...a) => { if (process.env.TP_TRACE) console.log('  .', new Date(
 const EVIDENCE = [];
 async function door(db, which, o = {}) {
   trace(which, 'prepare');
-  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
     edgeRoot: o.edgeRoot, beforeEnter: fixture(o) });
   trace(which, 'warm');
   await run.warm();

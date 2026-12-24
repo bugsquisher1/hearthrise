@@ -71,7 +71,7 @@ const fixture = async ({ db, uids, asUser, one: q, idem: id }) => {
 
 const EVIDENCE = [];
 async function door(db, which, edgeRoot) {
-  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR, edgeRoot, beforeEnter: fixture });
+  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR, edgeRoot, beforeEnter: fixture });
   await run.warm();
   for (let w = 2; w <= WINDOWS + 1; w++) await run.step(w);
   const inst = (await db.query('select id, refusals from public.hunt_instances where hunt_id = $1', [MUSTER])).rows[0];

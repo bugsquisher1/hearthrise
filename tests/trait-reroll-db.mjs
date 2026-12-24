@@ -142,7 +142,7 @@ async function refusals(boot) {
 async function hunt(boot, which, reroll) {
   const { db } = await boot();
   let worn = null, took = 'first_rank';
-  const run = await prepare({ heroes: 4, windows: 4, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: async (x) => {
+  const run = await prepare({ heroes: 4, windows: 4, hunt: MUSTER, door: which, still: true, db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: async (x) => {
     await db.query(ON);
     await db.query('update public.account_wallet set gold = 50000000');
     for (const uid of x.uids) await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, 20) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER]);

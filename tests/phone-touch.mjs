@@ -2170,17 +2170,18 @@ async function huntsSheetFull(o, tag, fails) {
 /* ── PH-37 ── */
 /* The HUD places a widget from its last size (hud.js placeWidget, after its size settles): words a case plants on the bar are read once the
    bar stands inside its HUD box for them and holds still for 4 frames, each frame planting them again (the next patch puts the server's back;
+   it gives up after 120 frames, never after seconds: a slow machine draws 7 in 4 s, and the bar takes about 8;
    inside the SCREEN was not enough: a climb's bar stood 11 px past its box, placed from the width it had with the clock). {name, mark, task?, floor?, left?} */
-const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0]; }).then(() => page.waitForFunction((w) => {
+const barPlanted = (page, p) => page.evaluate(() => { window.__barStill = ['', 0, 0]; }).then(() => page.waitForFunction((w) => {
   const q = (s) => document.querySelector('.ht-bar ' + s);
   q('.ht-name').textContent = w.name; q('.ht-mark').textContent = w.mark;
   if (w.task) { q('.ht-task').hidden = false; q('.ht-task').textContent = w.task; }
   if (w.floor) { q('.ht-tower').hidden = false; q('.ht-floor').textContent = w.floor; q('.ht-floor-left').textContent = w.left; }
   const e = document.querySelector('[data-hs-widget="hunt-topbar"]'), b = e.getBoundingClientRect(), box = e.parentElement.getBoundingClientRect();
   const sig = [b.left, b.right, b.top, b.bottom].map(Math.round).join(), s = window.__barStill;
-  window.__barStill = [sig, sig === s[0] ? s[1] + 1 : 0];
-  return b.left >= box.left - 0.5 && b.right <= box.right + 0.5 && window.__barStill[1] >= 4;
-}, p, { timeout: 4000, polling: 'raf' })).then(() => true, () => false);
+  window.__barStill = [sig, sig === s[0] ? s[1] + 1 : 0, s[2] + 1];
+  return b.left >= box.left - 0.5 && b.right <= box.right + 0.5 && window.__barStill[1] >= 4 ? 'still' : window.__barStill[2] >= 120 && 'never';
+}, p, { timeout: 60000, polling: 'raf' })).then(async (h) => (await h.jsonValue()) === 'still', () => false);
 async function huntBarWords(o, tag, fails) {
   const { page } = o;
   /* (with the first minute's task beside the clock, as a new hero's bar has it: local world 2026-12-11 at 667x375, "Giant Rats done" cut the

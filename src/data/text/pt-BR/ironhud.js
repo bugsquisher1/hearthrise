@@ -106,7 +106,6 @@ export const IRONHUD = {
   cooldown_resets: 'Recarga Zerada',
   target_death: 'Na Morte do Alvo',
   more_damage: '+{pct}% de Dano',
-  taken: 'Dano Sofrido',
   taken_less: '−{pct}% por {secs} s',
   taken_less_hits: '−{pct}% por {n} Golpes ou {secs} s',
   next_cast: 'Próximo Uso de {action}',

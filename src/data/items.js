@@ -11,7 +11,7 @@ import { STONECRAFT_ITEMS } from './stonecraft.js';
 import { CHAMPION_ITEMS } from './champions.js';
 import { DRINK_ITEMS } from './drinks.js';
 import { IMBUE_ITEMS } from './imbuements.js';
-import { IMBUE, IMBUE_RULES } from './imbue-rules.js';
+import { IMBUE, IMBUE_RULES, imbueItemOf } from './imbue-rules.js';
 import { IMBUE_JOBS, streamFaceOf } from './job-faces.js';
 import { SHIELD_ITEMS } from './shields.js';
 import { BANDED, bandedRowsOf } from './banded-weapons.js';
@@ -694,13 +694,17 @@ for (const [id, row] of Object.entries(foldRows('item', {}, GROUND_PACKS, (p) =>
 /* THE MADE IMBUEMENTS (lane/k1-job-slice, backend-architect, 2026-11-26; src/data/trades.js IMBUE_JOBS, 21 section 3.2): one good an
    imbuement, `imbue_<id>`, made by Artificing from its part and its band's Remains, spent by hr_imbue_apply onto the worn piece. Derived,
    never typed: its name is the row's, its book value the book value of the set it is made from, raw like its inputs, so selling it to the
-   vendor never pays more than selling the set (the job fee is burned on top). After the packs: a part is a pack's item. */
+   vendor never pays more than selling the set (the job fee is burned on top). After the packs: a part is a pack's item.
+   A RETIRED one (src/data/imbue-rules.js) stays an item at the value it had, for the ones players hold: no job makes it. */
 for (const j of IMBUE_JOBS) {
   if (Object.prototype.hasOwnProperty.call(ITEMS, j.face)) throw new Error('made imbuement ' + j.face + ' is already an item');
-  const part = ITEMS[j.part], rem = ITEMS[streamFaceOf('remains', j.band)];
-  if (!part || !rem) throw new Error('made imbuement ' + j.face + ': its part or its band\'s Remains is no item');
-  ITEMS[j.face] = { n: IMBUE_RULES[j.imbue].name, icon: '🔮', v: IMBUE.parts * (part.v || 0) + IMBUE.remains * (rem.v || 0), raw: true, tag: 'imbue' };
+  const set = [...Object.entries(j.inputs), [streamFaceOf('remains', j.band), IMBUE.remains]];
+  if (set.some(([id]) => !ITEMS[id])) throw new Error('made imbuement ' + j.face + ': a part, its essence or its band\'s Remains is no item');
+  ITEMS[j.face] = { n: IMBUE_RULES[j.imbue].name, icon: '🔮', v: set.reduce((a, [id, n]) => a + n * (ITEMS[id].v || 0), 0), raw: true, tag: 'imbue' };
 }
+const RETIRED_IMBUE_VALUE = Object.freeze({ fire_edge: 1120, brute_edge: 1080, small_brute_edge: 134, swarm_edge: 104, fire_ward: 504, brute_ward: 114, life_leech: 524, small_life_leech: 154,
+  mana_leech: 604, small_mana_leech: 224 });
+for (const [id, v] of Object.entries(RETIRED_IMBUE_VALUE)) ITEMS[imbueItemOf(id)] = { n: IMBUE_RULES[id].name, icon: '🔮', v, raw: true, tag: 'imbue' };
 
 /* b215: backfill tier + rarity onto the hand-authored pieces that sit on the
    generated ladder (bronze_sword, iron_warhammer, shortbow, oak_staff …).

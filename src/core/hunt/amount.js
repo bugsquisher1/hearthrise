@@ -44,9 +44,8 @@ import { temperLevelsOn } from '../temper-steps.js';
 import { plusLevelsOn } from '../gear-level.js';
 import { auraRowsOn } from './auras.js';
 import { withTraits } from './trait-rules.js';
-import { roleIdOf } from './monster-roles.js';
-import { imbueRows, convertMult } from '../imbue.js';
-import { elementOn } from './targeting.js';
+import { familyOf } from './monster-roles.js';
+import { imbueRows, bellyPm } from '../imbue.js';
 import { dangerOn, itemLevelOf } from './danger.js';
 import { isHero, isMonster } from './sides.js';
 import { disciplineOf, wornRoleKey } from '../../data/hunt-roles.js';
@@ -219,10 +218,7 @@ const cutStepsOf = (pm) => stepsOf(1000 / (1000 - Math.min(999, Math.max(0, pm))
    cape's cut is. On a tight cap a crit build would get nothing from it. */
 const mightSteps = (u) => stepsOf(1 + int(u.mightPm) / 1000);
 function heroRows(u, channel, c, inst, other) {
-  /* a conversion (Fire Edge, 21 D-18) is priced on a hero's blow at a monster: its share of the blow at the target's percent for its
-     element over the blow's own (c.el), in whole steps (imbue.js convertMult, stepsOf) */
-  const convert = u.imbues && channel === 'offense' && other && isMonster(other) ? (cv) => stepsOf(convertMult(cv, elementOn(other, cv.element), c.el)) : null;
-  const rows = u.imbues ? imbueRows(u.imbues, channel, { role: other ? roleIdOf(inst, other) : null, element: c.element || null, convert }, u.heroLv) : [];
+  const rows = u.imbues ? imbueRows(u.imbues, channel, { family: other ? familyOf(inst, other) : null, element: c.element || null }, u.heroLv) : [];
   const add = (slice, steps, key) => { if (steps) rows.push({ slice, raises: channel, steps, key }); };
   if (channel === 'offense' || channel === 'heal') {
     add('consumable', mealSteps(int(u.buffDmgPm)), 'food');
@@ -348,7 +344,8 @@ export function manaOn(inst, u, n, full) {
 }
 /** A FOOD'S OR A DRINK'S RESTORE as a share of the reference (D-5): HP of the ground's Level's health, mana of its mana, read at the hero's. */
 export function supplyOn(inst, u, stat, n) {
-  const k = u.roads && u.roads.food ? roadShare(u, 'food') : 1;
+  /* (and a worn Full Belly's share, src/core/imbue.js bellyPm) */
+  const k = (u.roads && u.roads.food ? roadShare(u, 'food') : 1) * (u.imbues ? 1 + bellyPm(u.imbues, u.heroLv) / 1000 : 1);
   if (!(n > 0) || !stepsOn(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground), L = lvOf(u);
   return Math.max(1, Math.round((stat === 'mana' ? (n * refMana(L)) / refMana(L0) : (n * refHealth(L)) / refHealth(L0)) * k));

@@ -412,7 +412,7 @@ export function jobFaces({ tools = false } = {}) {
     const hunt = (k.hunted || []).map((h) => streamFaceOf(h.stream, r.band));
     return Object.freeze({ id: r.id, trade: k.trade, band: r.band, output: faceOf(r.kind, r.band), inputs: Object.freeze([...ins, ...hunt, ...Object.keys(k.finds || {})]) });
   });
-  for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, band: j.band, output: j.face, inputs: Object.freeze([j.part, streamFaceOf('remains', j.band)]) }));
+  for (const j of IMBUE_JOBS) out.push(Object.freeze({ id: j.id, trade: KINDS.imbuement.trade, band: j.band, output: j.face, inputs: Object.freeze([...Object.keys(j.inputs), streamFaceOf('remains', j.band)]) }));
   return Object.freeze(out);
 }
 

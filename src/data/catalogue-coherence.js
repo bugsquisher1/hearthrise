@@ -45,9 +45,9 @@ import { CACHE_DROPS } from './ground-caches.js';
 import { NAMED_FUELS } from './hearth.js';
 import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
-import { imbuePartUses } from './imbue-rules.js';
+import { IMBUE_RULES, imbueItemOf, imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
-import { jobFaces, IMBUE_JOBS, TRADES, WORK_FITS, toolItemOf, fitItemOf } from './trades.js';
+import { jobFaces, TRADES, WORK_FITS, toolItemOf, fitItemOf } from './trades.js';
 import { BENCH_GOODS } from './bench-goods.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS, HALL_GROUNDS, OPEN_HALL_GROUNDS, CALLED_GROUNDS } from './hunt-grounds.js';
 import { DANGER_GROUNDS, GEAR_STEPS, TRAITS } from './danger.js';
@@ -519,7 +519,7 @@ export function itemUses() {
   for (const f of Object.keys(WORK_FITS)) push(m, fitItemOf(f), 'fitted to a trade tool');
   /* a workstation's tier takes goods besides gold (src/data/bench-goods.js; hr_bench_buy, 1676-bench-goods.sql) */
   for (const id of BENCH_GOODS) push(m, id, 'pays for a workstation tier');
-  for (const j of IMBUE_JOBS) push(m, j.face, 'imbued onto a worn piece');
+  for (const id of Object.keys(IMBUE_RULES)) push(m, imbueItemOf(id), 'imbued onto a worn piece');
   addSet(m, seedIds(), 'planted');
   addSet(m, HEARTHFIND_ITEMS, 'a Hearthfind set piece');
   for (const id of VENDOR_TRASH) push(m, id, 'vendor trash');

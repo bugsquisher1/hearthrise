@@ -148,7 +148,7 @@ export function tradeCatalogue(kinds = KINDS, levers = TRADE_LEVERS, lines = LIN
    (one attempt spends one set). A material or a part is the catalogue's count of its band's face. A HUNTED input is permille of an
    hour-unit of its stream (09 4.8); an hour-unit of a stream is as many goods as 21's imbuement takes of it for the hour-units the
    catalogue gives it (IMBUE.parts rare parts for its rare_part share, IMBUE.remains Remains for its remains share), so the imbuement's
-   own set is exactly imbueRecipe's (5 parts, 4 Remains) and a rune's 0.15 hour-units of Remains is one bone (rounded, never under one).
+   own set is exactly imbueRecipe's (its row's parts, 4 Remains) and a rune's 0.15 hour-units of Remains is one bone (rounded, never under one).
    JUDGMENT (CONFLICTS 2026-11-26 k1-job-slice): a stream no imbuement names has no rule yet, and a recipe that needs one is not sold. */
 
 /** Whole goods of a hunted stream in one set, for `pm` permille of an hour-unit (null: no rule for the stream). */
@@ -227,10 +227,12 @@ export function jobRecipes(cat = null) {
   const imb = c.kinds.imbuement;
   for (const j of IMBUE_JOBS) {
     if (!imb) break;
-    const inputs = {};
+    /* its own parts stand for the catalogue's rare_part share; every other stream is its band's face */
+    const inputs = { ...j.inputs };
     let ok = true;
     for (const h of imb.hunted) {
-      const face = h.stream === 'rare_part' ? j.part : streamFaceOf(h.stream, j.band);
+      if (h.stream === 'rare_part') continue;
+      const face = streamFaceOf(h.stream, j.band);
       const u = huntedUnits(h.stream, h.pm, c);
       if (!face || !u) ok = false; else inputs[face] = (inputs[face] || 0) + u;
     }

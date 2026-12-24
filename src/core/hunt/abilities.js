@@ -65,6 +65,8 @@ import { rowsFor } from './talent-rows.js';
 import { reachOf, allyOrder, allyTargets, partyOf, onlyOne, tuneAfflict } from './cast-targets.js';
 import { levelOf } from '../xp.js';
 import { ammoPerShot } from '../ammo.js';
+import { thriftPm, thriftOn } from '../imbue.js';
+import { noteThrift } from './imbue-tally.js';
 import { ITEMS } from '../../data/items.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { castCostOf } from './signature-costs.js';
@@ -639,6 +641,19 @@ function effect(inst, u, row, t, sc, v) {
   if (ended > 0) queueOn(inst, u, 'interrupt', { t, ability: row.id, n: ended });
 }
 
+/* A WORN THRIFT ON ONE SHOT OR RUNE (src/core/imbue.js thriftOn): true when this one costs nothing. The count, thousandths of a unit, is on
+   the hero's cooldowns ('~n:thrift'), persisted with them, so a settle cut anywhere keeps the same ones. A practice (`hs.free`) spends
+   nothing, so it counts nothing. */
+function thriftUse(inst, u, hs) {
+  const pm = hs && hs.free !== true ? thriftPm(u.imbues, u.heroLv) : 0;
+  if (!(pm > 0)) return false;
+  const r = thriftOn(1, pm, readyAt(u.cds, THRIFT_KEY));
+  u.cds = Object.assign({}, u.cds || {}, { [THRIFT_KEY]: r.carry });
+  if (r.free > 0) noteThrift(inst, u);
+  return r.free > 0;
+}
+const THRIFT_KEY = '~n:thrift';
+
 /* THE RUNE SAVE ON THIS CAST for a hero wearing a Signature with `saves` ({ family, every, of? }): { key, count, drop } (drop: this cast's
    rune line is left unpaid), or null (no such Signature, a cast of no rune of its family, or, with `of`, a cast of another move: lane/
    signatures-batch-5, #25 The Cold Candle's Frost Lance, so only that move's casts are counted). The count is the cast's place in its run
@@ -661,6 +676,9 @@ export function fire(inst, u, pick, sc) {
      cast is paid. A hero with none pays as before */
   const save = typeof u.signature === 'string' ? runeSaveOf(u, pick) : null;
   if (save && save.drop) pick = Object.assign({}, pick, { lines: pick.lines.slice(1), saved: pick.lines[0].id });
+  /* A SHOT OR RUNE A WORN THRIFT KEEPS (thriftUse): nothing taken, nothing bought, and the cast names it as a saved one */
+  const kept = u.imbues ? pick.lines.filter((l) => thriftUse(inst, u, h.hs)) : [];
+  if (kept.length) pick = Object.assign({}, pick, { lines: pick.lines.filter((l) => !kept.includes(l)), ...(pick.row.rune && kept.includes(pick.lines[0]) ? { saved: kept[0].id } : {}) });
   for (const l of pick.lines) if (!takeLine(h.hs, l, sc.atMs)) { h.hs.goldOut = true; return false; }
   if (save) u.cds = Object.assign({}, u.cds || {}, { [save.key]: save.count });
   const row = pick.row;
@@ -705,7 +723,7 @@ export function fire(inst, u, pick, sc) {
      (permille of the row's numbers: a store rune's basic version is under 1000). */
   const gold = pick.lines.reduce((a, l) => a + l.price, 0);
   const source = pick.lines.some((l) => l.source === 'store') ? 'store' : 'own';
-  const rune = row.rune && pick.lines.length ? pick.lines[0].id : null;
+  const rune = row.rune && !pick.saved && pick.lines.length ? pick.lines[0].id : null;
   /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number }} */
   const v = surged(u, row, sc) ? { version, pm: Math.floor((pm * SURGE_MULT_PM) / 1000), surge: true } : { version, pm };
   /* THE ALONE RULE (abilities.js aloneHitPm): on its hits only, never its status or `power` */
@@ -826,6 +844,8 @@ export function payBasic(inst, hero, cost, sc) {
     /* A SAVED SHOT (src/core/hunt/signature-costs.js, lane/signatures-batch-4: Brood Bracers' credit, `free`): the line is the shot's, so it
        is priced as it would be, but no arrow is taken from the bag and none bought (nothing minted, nothing refunded) */
     if (c.free === true) return Object.assign({}, l, { saved: true });
+    /* (a worn Thrift's: the line is the shot's, unmarked, so a Signature's own count reads it as any shot) */
+    if (hero.imbues && thriftUse(inst, hero, h.hs)) return l;
     if (!takeLine(h.hs, l, sc.atMs)) { h.hs.goldOut = true; return false; }
     return l;
   }

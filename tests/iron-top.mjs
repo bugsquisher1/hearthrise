@@ -672,6 +672,10 @@ async function heroKeyRule({ fails, open }) {
   const read = [await to('Shift+Digit2', 'Dinah'), await to('Digit1', ''), await to('Shift+Digit1', 'Aldric')];
   await p.evaluate(() => { const i = document.createElement('input'); i.id = 'it32'; document.body.append(i); i.focus(); });
   read.push(await to('Shift+Digit2', ''));
+  /* a window over the others keeps the hero it was opened for */
+  await p.evaluate(() => { const i = document.getElementById('it32'); i.remove(); const w = document.createElement('div'); w.className = 'hs-win'; w.setAttribute('data-hs-win', 'configure-action'); document.querySelector('[data-hs-win="inventory"]').parentElement.append(w); });
+  const held = await to('Shift+Digit2', '');
+  if (held !== 'Aldric true') fails.push('IT-32 Shift+2 under an open Configure Action shows ' + held);
   if (read.join('|') !== 'Dinah true|Dinah true|Aldric true|Aldric true') fails.push('IT-32 Shift+2, 1, Shift+1, then Shift+2 in a field show ' + JSON.stringify(read));
   if (!/^Aldric.*\(Shift\+1\)$/.test(tips[0]) || !/^Dinah.*\(Shift\+2\)$/.test(tips[1])) fails.push('IT-32 the heroes\' hovers read ' + JSON.stringify(tips));
   await o.ctx.close();
@@ -1182,6 +1186,7 @@ const MUTANTS = [
   ['IT-33 a full party leaves the heroes at home no line', 'src/styles/iron-hud.css', '.is-snug .hp-else .hp-portrait { display: none; }', '.is-snug .hp-else .hp-portrait { display: block; }'],
   ['IT-33 a job says no time left', 'src/shell/widgets/iron-elsewhere.js', "    text(state, left);", "    text(state, '');"],
   ['IT-32 no key shows a hero', 'src/shell/hero-keys.js', "  tab.click();\n", ''],
+  ['IT-32 a key shuts the window over the others', 'src/shell/hero-keys.js', "  if (doc.querySelector(COVERS)) return false;\n", ''],
   ['IT-32 a number alone changes the hero', 'src/shell/hero-keys.js', ' || !ev.shiftKey', ''],
   ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
   ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', 'CARDS_ROOM = 800,', 'CARDS_ROOM = 0,'],

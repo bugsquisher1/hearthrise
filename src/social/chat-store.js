@@ -28,8 +28,9 @@
 // alerts (src/shell/alerts.js: rare drops, knock-outs, low supplies, ended hunts).
 // ════════════════════════════════════════════════════════════════════════
 import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
-import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel } from './chat-lines.js';
+import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel, clockOf } from './chat-lines.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
+import { FIND_HOLD, createFindQueue, findKeyOf } from '../session/find-hold.js';
 import { askVia } from '../session/intent-ledger.js';
 import { uiIron } from '../render/ui-skin.js';
 
@@ -49,6 +50,7 @@ export class ChatStore {
    * @param {() => number} [o.now]
    * @param {(id: string) => boolean} [o.blocked]  has this account blocked that player (the BlockStore)?
    * @param {(fn: Function, ms: number) => any} [o.later]  the catch-up's coalescing timer
+   * @param {{ now?: () => number, later?: (fn: () => void, ms: number) => any }} [o.finds]  the clock its held finds wait on (find-hold.js)
    * @param {{ wrap: (fn: Function) => Function }} [o.gate]  whether a join needs its catch-up (social-session.js JoinGate)
    */
   constructor(o) {
@@ -61,6 +63,7 @@ export class ChatStore {
     this._dead = false;
     this._lines = new Map(CHAT_TABS.map((t) => [t.id, []]));
     this._ids = new Set();
+    this._finds = createFindQueue(o.finds);   // the server's lines of finds still to fall in the World (find-hold.js)
     this._unread = new Map();
     this._listeners = new Set();
     this._leavePublic = null; this._leaveInbox = null; this._inbox = false;   // Global and System, joined once; the inbox's line listener
@@ -223,8 +226,21 @@ export class ChatStore {
     if (live && l.fromId && this._blocked(l.fromId)) return false;
     const tab = tabOfChannel(l.channel, this.party, this.clan);
     if (!tab) return false;
+    if ('find' in l && l.find && this._unfallen(tab, l, live)) return false;
     this._push(tab, l, live);
     return true;
+  }
+
+  /* The server's line of this account's own find waits for it to fall where the player is watching that hunt, then stands at that moment. */
+  _unfallen(tab, l, live) {
+    const cs = l.fromId === this._account.userId ? this._account.character(l.slot) : null;
+    if (!cs || this._serverNow() - l.at > FIND_HOLD.MAX_MS) return false;
+    return this._finds.hold(l.id, cs, () => findKeyOf(cs, l.find, l.at), () => {
+      if (this._dead || this._ids.has(l.id)) return;
+      const at = this._serverNow();
+      this._push(tab, Object.assign(l, { at, time: clockOf(at) }), live);
+      this._changed();
+    });
   }
 
   _rename(l) {
@@ -372,6 +388,7 @@ export class ChatStore {
 
   destroy() {
     this._dead = true;
+    this._finds.clear();
     if (this._leavePublic) this._leavePublic();
     if (this._leaveInbox) this._leaveInbox();
     if (this._offChar) this._offChar();

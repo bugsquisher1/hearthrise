@@ -50,7 +50,7 @@
 //   S15 A HERO IS ALWAYS DRAWN: in its last look while a new one's art is on its way (wardrobe.js).
 // ════════════════════════════════════════════════════════════════════════
 import { showsOnGround } from './ground-loot.js';
-import { createLootFall, dropsOf } from './loot-fall.js';
+import { createLootFall, dropsOf, sealId } from './loot-fall.js';
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, TARGET_FX, SCREEN_KICK, healFxOf } from '../data/hunt-vfx.js';
 import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
@@ -272,7 +272,7 @@ export function createHuntScene(o) {
         if (!isHero(ev.t)) {
           const iron = !!(o.falls && o.falls()), shows = (id) => showsOnGround(read.groundLoot, id, read.level);
           const spot = iron ? fixed(ev.t, start) : null, loot = !iron && ev.loot && typeof ev.loot === 'object' ? Object.entries(ev.loot).filter(([id]) => shows(id)) : [];
-          if (spot) fx.push(...dropsOf([...lootFall.seal(), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
+          if (spot) fx.push(...dropsOf([...lootFall.seal(start), ...lootFall.coins(kindOf(ev.t)), ...lootFall.take(kindOf(ev.t), start)].filter(shows), start, spot));   // the items themselves, under ?ui=iron (loot-fall.js)
           else if (loot.length) {
             addFx(LOOT_FX.fx, start, fixed(ev.t, start) || at(ev.t), LOOT_FX.lift, undefined, ev.t);
             addFloat(ev.t, 'loot', loot.map(([id, q]) => itemName(id) + (q > 1 ? ' ×' + q : '')).join(', '), 'loot', start, false, false, read.viewed);
@@ -557,7 +557,7 @@ export function createHuntScene(o) {
     const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
     /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
     const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
-    return { hero, units, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    return { hero, units, finds: o.falls && o.falls() ? { by: read.finders, ...lootFall.told(now), shows: (key) => showsOnGround(read.groundLoot, key.startsWith('item:') ? key.slice(5) : sealId('rare'), read.level) } : null, fight, foes, mates, floats: shown, fx: effects, fall, kick: kickOf(kicks, now), marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

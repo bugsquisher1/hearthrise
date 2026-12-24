@@ -1317,7 +1317,8 @@ async function rules(M) {
     ok('SC-39', spread.join() === '1,0,0,1,0,0', 'a save\'s loot is not spread over the bodies it came from: ' + spread);
     ok('SC-39', M.SEC.lootCountsOf({ read: () => ({ hero: { loot: { bones: 1 } }, party: { loot: { bones: 4 } } }) }).bones === 4, 'only one hero\'s share falls out of the party\'s kills');
     /* SC-41: a found Trait piece falls as its wax seal, whatever the pace, ahead of the rest; a Very Rare's stands in light */
-    const fallen = async (seals, pick) => (await play(true, pick, null, seals))(S0 + 575);
+    const of = (n) => Object.entries(n).flatMap(([rarity, k]) => Array.from({ length: k }, (_, i) => ({ id: rarity + i, rarity })));
+    const fallen = async (n, pick) => (await play(true, pick, null, n && of(n)))(S0 + 575);
     const seal = (f) => drops(f).filter((d) => M.LF.sealOf(d.drop)), purple = await fallen({ very_rare: 1 }), [vr] = seal(purple);
     ok('SC-41', seal(purple).length === 1 && vr.drop === 'seal:very_rare' && vr.rare === 'epic' && vr.beam > 0, 'the Very Rare found does not fall as its seal in a column of light: ' + JSON.stringify(seal(purple)));
     ok('SC-41', seal(await fallen({ rare: 1 })).map((d) => [d.rare, d.beam]).join() === 'rare,0', 'a Rare falls as no blue seal, or stands in light it has not earned');
@@ -1331,16 +1332,16 @@ async function rules(M) {
     const tall = (src) => readFileSync(join(ROOT, src)).readUInt32BE(20);
     for (const tone of Object.values(M.X.SEAL_FALL.tone)) ok('SC-41', tall(M.X.SEAL_FALL.art + tone + '.png') > tall(M.X.LOOT_FALL.coinsArt), 'the ' + tone + ' seal stands no taller than the gold heap');
     const wax = M.LF.createLootFall();
-    wax.found(1, { rare: 1 }, true); wax.found(1, { rare: 2 }, false);
+    wax.found(1, of({ rare: 1 }), true); wax.found(1, of({ rare: 2 }), false);
     const before = wax.seal().length;
-    wax.found(1, { rare: 3, very_rare: 1 }, true);
+    wax.found(1, of({ rare: 3, very_rare: 1 }), true);
     ok('SC-41', before === 0 && [wax.seal(), wax.seal(), wax.seal()].join('|') === 'seal:very_rare|seal:rare|', 'a seal found before the hunt was on screen falls again, or the best is not first and one a body');
-    wax.found(1, { rare: 4, very_rare: 1 }, true); wax.found(2, null, true);
+    wax.found(1, of({ rare: 4, very_rare: 1 }), true); wax.found(2, null, true);
     ok('SC-41', wax.seal().length === 0, 'a seal of the hunt before falls in this one');
-    const late = seal((await play(true, null, null, { very_rare: 1 }))(S0 + 3250))[0];
+    const late = seal((await play(true, null, null, of({ very_rare: 1 })))(S0 + 3250))[0];
     ok('SC-41', !!late && late.up === 0 && late.alpha === 1, 'a seal lifts away as soon as a bone: ' + JSON.stringify(late));
-    const found = (pieces) => { const cs = { read: (k) => (k === 'pieces' ? { pieces } : undefined) }; return M.PS.findsIn(cs, ['a', 'b']); }, row = (session, rarity, unopened) => ({ session, rarity, unopened });
-    ok('SC-41', JSON.stringify(found([row('a', 'very_rare', true), row('b', 'rare', false), row('c', 'very_rare', true), row('a', 'junk', true)])) === '{"very_rare":1,"rare":1}' && found([]) === null, 'the finds counted are not this party\'s own hunts\', opened and sealed');
+    const found = (pieces) => { const cs = { read: (k) => (k === 'pieces' ? { pieces } : undefined) }; return M.PS.findsIn(cs, ['a', 'b']); }, row = (session, rarity, unopened) => ({ id: session + rarity, session, rarity, unopened });
+    ok('SC-41', JSON.stringify(found([row('a', 'very_rare', true), row('b', 'rare', false), row('c', 'very_rare', true), row('a', 'junk', true)])) === '[{"id":"avery_rare","rarity":"very_rare"},{"id":"brare","rarity":"rare"}]' && found([]) === null, 'the finds counted are not this party\'s own hunts\', opened and sealed');
   }
   return fails;
 }
@@ -1467,7 +1468,7 @@ const MUTANTS = [
   ['three bones fall as one (SC-39)', 'src/hunt-view/loot-fall.js', 'Math.min(LOOT_FALL.each, n - (counts[item] || 0))', 'Math.min(1, n - (counts[item] || 0))'],
   ['a save\'s loot falls from the first bodies (SC-39)', 'src/hunt-view/loot-fall.js', 'waiting.length / bodies :', 'LOOT_FALL.most :'],
   ['only the viewed hero\'s share falls (SC-39)', 'src/session/hunt-sections.js', '[a.party, a.hero].find', '[a.hero].find'],
-  ['no seal falls (SC-41)', 'src/hunt-view/scene.js', '...lootFall.seal(), ', ''],
+  ['no seal falls (SC-41)', 'src/hunt-view/scene.js', '...lootFall.seal(start), ', ''],
   ['the scene never hears of the finds (SC-41)', 'src/hunt-view/scene.js', 'lootFall.found(read.huntFromMs, read.seals, watched);', ''],
   ['a seal found off the screen falls on the way back (SC-41)', 'src/hunt-view/loot-fall.js', 'if (id !== sealHunt || !watched) seals = [];', 'if (id !== sealHunt) seals = [];'],
   ['the best seal waits its turn (SC-41)', 'src/data/hunt-vfx.js', "order: Object.freeze(['signature', 'very_rare', 'rare']),\n  tone", "order: Object.freeze(['rare', 'very_rare', 'signature']),\n  tone"],

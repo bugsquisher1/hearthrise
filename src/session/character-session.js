@@ -54,7 +54,7 @@ import { envelopeOf } from './time-intents.js';
 import { pageAway, backHello } from './page-away.js';
 import { heldGlance, takeGlance, whenCurrent } from './glance.js';
 import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
-import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
+import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js'; import { holdFinds } from './find-hold.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
 import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk, shownRisk } from './bag-asks.js';
@@ -238,7 +238,7 @@ export class CharacterSession {
     const sid = h0 && typeof h0.session_id === 'string' && h0.ended !== true ? h0.session_id : null;
     if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }
     if (sid !== null) this._huntSid = sid;
-    this._liveFrom(body, asked);
+    this._liveFrom(body, asked); body = holdFinds(this, body);   // a rare drop plays as it falls (find-hold.js)
     /* ONE POSITION SOURCE: while a prediction exists (even one out of seeds) or a view JOINS (a hero switch, live-link.js
        join), the server's window never writes the same units (its steps are the past, played over the prediction's:
        two sources bouncing one hero). Only its SERVER-ONLY events (a party's rare roll) come from it. */

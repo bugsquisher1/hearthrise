@@ -58,6 +58,7 @@ import { unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
+import { noteFinds } from '../session/find-hold.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
@@ -313,6 +314,7 @@ export async function bootWorld(panel, opts) {
     tl.advance(now);
     const f = scene.frame(now);
     noteHuntFrame(character, Date.now(), f.fall);   // fall-hold.js: the hero's fall plays before the town (F1, F2)
+    noteFinds(f.finds, Date.now());   // find-hold.js: the alert, the chat and the feed tell a find as it falls
     /* A unit whose sheet has not landed is asked for and drawn when it lands, never a stub box (the Tower's rooms name monsters its scene's sheets lack). */
     const units = f.units.filter((u) => {
       if (!worn.ready(u.id)) return false;   // a seat in a faction look: drawn once its worn set lands (worn-sets.js)

@@ -214,8 +214,7 @@ export function createCanvasBackend(o) {
     g.drawImage(alt, d.sx, d.sy, d.w, d.h, d.x - view.ox, d.y - view.oy, d.w, d.h);
   }
 
-  /* EFFECTS, after the light (a spell is its own light): at the anchor, rotated for a
-     projectile, additively when the manifest says so. Art resolution, no smoothing. */
+  /* EFFECTS, after the light (a spell is its own light): at the anchor, rotated for a projectile, additively when the manifest says so. Art resolution, no smoothing. */
   function effects(g, list, view) {
     for (const e of list.fx || []) {
       if (!e.set || !images[e.set]) continue;
@@ -374,8 +373,7 @@ export function createCanvasBackend(o) {
     if (sig !== litSig) { litSig = sig; masks.light++; paint.mask(L, view, map, T); } else masks.kept++;
     paint.light(g, L, view);
     if (map.kind !== 'hunt') return;
-    /* the edge shade rings the uncovered World where it sits on the SCREEN: the camera's walk moves it by under an art px here, so it is
-       held on a whole one and its mask outlives the walk */
+    /* the edge shade rings the uncovered World on the SCREEN: held on a whole art px, so its mask outlives the camera's walk */
     const vw = fv.open.w, vh = fv.open.h, own = lr && lr.rim;
     const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
     const edgeSig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + (own ? map.id : 'corners');
@@ -430,8 +428,7 @@ export function createCanvasBackend(o) {
     ctx.textBaseline = 'bottom';
   }
 
-  /* Screen-resolution marks: the target square, HP bars, damage floats, then
-     nameplates on top. Sizes scale with the zoom so they track the art. */
+  /* Screen-resolution marks: the target square, HP bars, damage floats, then nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
     drawDrops(ctx, list.drops || [], at);

@@ -18,11 +18,12 @@
 //   HR-7  during a hunt: no Start and no Risk, the after-hunt plan is read-only, the party's lines still answer, a loadout of another weapon type is off
 //   HR-8  it opens from Hunts and from Party Settings, Change Ground goes back to Hunts, and with today's look nothing of it is asked for
 //   HR-9  a party with an open place offers the free hero by name there, and an Invite once none is free
+//   HR-10 food only Storage holds counts as the hero's: its cell says what the start packs, and no line says None or offers a Withdraw
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-71 | Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
 // ci-run: node tests/hunt-ready.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
-// mutant-anchors: src/shell/windows/hunt-ready.js src/shell/windows/hunt-ready-hero.js src/shell/windows/hunt-ready-pick.js src/styles/hunt-ready.css
+// mutant-anchors: src/shell/windows/hunt-ready.js src/shell/windows/hunt-ready-hero.js src/shell/windows/hunt-ready-pick.js src/shell/windows/hunt-iron-prep.js src/styles/hunt-ready.css
 // ════════════════════════════════════════════════════════════════════════
 import { openWin, pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
 import { tradeJobsFixture } from './_client-harness.mjs';
@@ -203,6 +204,16 @@ async function checks(overrides, shots, opts) {
       }
       await done('HR-9', it);
     }
+    if (runs('HR-10')) {
+      /* every food on the bar is Storage's; for the first two heroes the store's stands behind it */
+      const eat = (id, count) => ({ usable: true, enabled: true, count, conditions: [], action: { type: 'consume', id } });
+      const it = await show('HR-10', { each: (e, slot) => { for (const id of ['cooked_trout', 'cooked_shrimp', 'goldenroot_tea']) delete e.inventory[id]; e.hunt_settings.slots = [eat('cooked_lobster', 149), ...(slot < 2 ? [eat('salted_lobster', null)] : [])].concat(Array.from({ length: 18 }, () => ({ empty: true }))); } }), { page } = it;
+      if (it.ok) {
+        const r = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy-sups > .rdy-at')].map((e) => [e.querySelector('.hp-cell[data-k="food"] > small').textContent, [...e.querySelectorAll('.hi-lines > li')].map((l) => l.innerText.replace(/\s+/g, ' ')).join(' | ')]), R);
+        if (r.length !== 4 || !r.every(([n, lines]) => n === '149' && !/Food|Lobster|Withdraw/.test(lines))) fails.push('HR-10 food in Storage reads ' + JSON.stringify(r));
+      }
+      await done('HR-10', it);
+    }
   });
 }
 
@@ -219,6 +230,7 @@ const MUTANTS = [
   ['HR-7 the running hunt\'s Risk can be pressed', WIN, "cls(root, 'is-out', out);", "cls(root, 'is-out', false);"],
   ['HR-7 a loadout of another weapon type can be picked', HERO, "prop(o, 'disabled', !!off);", "prop(o, 'disabled', false);"],
   ['HR-8 Party Settings has no way to it', 'src/shell/widgets/iron-party.js', 'if (action === READY) {', 'if (false) {'],
+  ['HR-10 food in Storage is offered as a Withdraw', 'src/shell/windows/hunt-iron-prep.js', '(row.more && !(l.take && l.take.length))', 'row.more || (l.take && l.take.length)'],
   ['HR-9 an open place offers nobody', HERO, 'if (bring[at]) does.push(', 'if (false) does.push('],
 ];
 

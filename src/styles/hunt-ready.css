@@ -54,7 +54,8 @@
 :root[data-ui="iron"] .rdy .hi-lines { margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .rdy .hi-lines > li:first-child { margin-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .rdy .hp-need > .hi-line-do:empty, :root[data-ui="iron"] .rdy .hp-need.is-bar > b { display: none; }
-:root[data-ui="iron"] .rdy .hp-need .is-link { margin: 0; padding-inline: 0; }
+:root[data-ui="iron"] .rdy .hp-need .is-link { min-height: calc(11 * var(--m-ap)); margin: 0; padding: 0; }   /* two presses on a line where they fit: a hero with goods to move still leaves its after-hunt choice in reach */
+:root[data-ui="iron"] .is-iron.rdy .hp-need > .hi-line-do:has(> :nth-child(2)) { column-gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .rdy-sups .hh-opt { margin: calc(3 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .rdy-cost { display: flex; justify-content: space-between; margin: calc(2 * var(--m-ap)) 0 0; }
 :root[data-ui="iron"] .rdy-cost[hidden] { display: none; }

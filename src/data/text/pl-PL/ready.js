@@ -4,7 +4,7 @@ export const READY = {
   bag_of: '{used} / {cap}',
   finished: 'Zakończono',
   set_all: 'Ustaw dla wszystkich',
-  upgrades: { one: '{count} ulepszenie', few: '{count} ulepszenia', many: '{count} ulepszeń', other: '{count} ulepszenia' },
+  upgrades: '{count} [ulepszenie|ulepszenia|ulepszeń]',
   upgrades_title: 'Dostępne ulepszenia',
   at_start: 'Zakładane na starcie',
   replaces: 'Zastępuje: {item}',

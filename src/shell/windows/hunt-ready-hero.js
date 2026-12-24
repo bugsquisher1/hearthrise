@@ -139,12 +139,12 @@ function patchSupply(el, ctx, v, h) {
     key: (l) => l.key,
     build: () => element(ctx.doc, '<li class="hp-need"><b></b><span></span><span class="hi-line-do"></span><button type="button" class="hh-tool is-link rdy-mend"></button></li>'),
     patch: (li, l) => {
-      const [name, words, does, mend] = li.children, to = MENDS[l.key.split(':')[1]], pressed = !!(l.bar || l.moves || (l.take && l.take.length));
+      const [name, words, does, mend] = li.children, to = MENDS[l.key.split(':')[1]], pressed = !!(l.bar || l.moves);
       cls(li, 'is-short', l.short);
       cls(li, 'is-bar', !!l.bar);   // its words name the food or drink: no label over them
       text(name, l.label);
       text(words, l.words);
-      patchDo(does, ctx, { take: l.take, bar: l.bar, moves: l.moves, slot: h.slot }, v.off, t('hunts.add_to_bar'));
+      patchDo(does, ctx, { bar: l.bar, moves: l.moves, slot: h.slot }, v.off, t('hunts.add_to_bar'));
       prop(mend, 'hidden', pressed || !to);
       attr(mend, 'data-hs-act', to === 'inventory' ? 'ready-bag' : 'prep-cell');
       attr(mend, 'data-k', to === 'inventory' ? null : to || null);

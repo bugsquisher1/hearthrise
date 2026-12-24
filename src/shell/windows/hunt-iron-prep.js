@@ -43,9 +43,10 @@ export function beforeRow(l) {
 const weakRow = (w, h, hunt) => ({ label: t('hunting.food'), value: t(w.hp ? 'depth.weak_food' : 'bar.food_weak', Object.assign({}, w, { heal: whole(onGround(h, hunt, 'food', w.amount)) })), more: '' });
 
 /**
- * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, take, bar }]. A supply that is
+ * WHAT NEEDS ATTENTION among the heroes a press sends (`going`: go-ask.js goingOwn): [{ key, cs, name, mine, label, words, short, bar, moves }]. A supply that is
  * simply carried or bought is the table's; here is a line that stops or strips the hunt, holds goods no slot uses, or has a press. `other`: another
- * setup picked for the hero on screen. A line about tasks is that hero's alone. Pure over the sections.
+ * setup picked for the hero on screen. A line about tasks is that hero's alone. Food the bar names that Storage holds is no line: the start packs the hero's
+ * share of it, which its cell counts (1197-party-storage-draw.sql; the playthrough of 2026-12-24 read "Food: None" on four heroes that all left with 149). Pure over the sections.
  */
 export function needsOf(cs, going, hunt, other) {
   const all = going.flatMap((h) => {
@@ -53,13 +54,13 @@ export function needsOf(cs, going, hunt, other) {
     /* with no gold to buy it, a supply that is out is out for the hunt: the store's price in its cell is no answer */
     const out = COLS.filter(([k]) => UNIT[k] && cells[k] && !cells[k].own).map(([k, label]) => ({ key: h.slot + ':no-' + k, cs: h, name, mine, label: t(label), words: t('hunts.f_none'), short: true }));
     return out.concat((beforeLines(h, { hunt, other: mine ? other : null, going: [h], carriedOnly: true }) || []).map((/** @type {any} */ l) => ({ l, row: l.weak ? weakRow(l.weak, h, hunt) : l.id === 'gold' && poor ? Object.assign(beforeRow(l), { more: poor }) : beforeRow(l) }))
-      .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || row.more || l.bar || (l.take && l.take.length)))
-      .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, take: l.take, bar: l.bar, moves: l.moves })));
+      .filter(({ l, row }) => l.id !== 'blessings' && l.id !== 'stamina' && (mine || l.id !== 'tally') && (l.short || !row.label || (row.more && !(l.take && l.take.length)) || l.bar))
+      .map(({ l, row }) => ({ key: h.slot + ':' + l.id, cs: h, name, mine, label: row.label, words: row.more || row.value, short: !!l.short, bar: l.bar, moves: l.moves })));
   }).sort((a, b) => Number(b.short) - Number(a.short));
   /* the same line of several heroes is said once, with their names; of everyone going, with none */
   const said = new Map();
   for (const l of all) {
-    const k = l.bar || l.moves || (l.take && l.take.length) ? l.key : l.label + ':' + l.words, was = said.get(k);
+    const k = l.bar || l.moves ? l.key : l.label + ':' + l.words, was = said.get(k);
     if (was) was.names.push(l.name); else said.set(k, Object.assign(l, { names: [l.name] }));
   }
   return [...said.values()].map((l) => Object.assign(l, { name: l.names.length === going.length ? '' : listWords(l.names) }));

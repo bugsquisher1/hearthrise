@@ -78,7 +78,7 @@ To undo: the step back, the old engine right after it, then the old site. With t
 
 1. `node tools/deploy-edge.local.mjs --pack a7248c65cac6680c6dcd4c0211fcba7dcf8a878bbf77ce34d7f6246a4324aa64` (a dry run: the old engine is kept).
 2. No called or keyed boss fight is running.
-3. `node tools/step-back.local.mjs keep --release <vX.Y.Z> --from 2ead1fb0e6 --to <the final tip> --go`, right before the first server file.
+3. `node tools/step-back.local.mjs keep --release v0.3.44 --from 2ead1fb0e6 --to <the final tip> --go`, right before the first server file.
 4. The server files, then the engine at once.
 5. `node tools/step-back.local.mjs back --try`: the way back runs on live, is checked and rolled back. Saves wait about a second.
    REFUSED: STOP. The site does not go out; tell the coordinator.

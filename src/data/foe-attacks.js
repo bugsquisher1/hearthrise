@@ -76,7 +76,7 @@ export const FOE_ATTACKS = Object.freeze({
    share of HIS blow, which is far bigger than the ground boss's. */
 export const CALL_ATTACKS = Object.freeze({
   rat_king_called: Object.freeze({ of: 'rat_king', rows: Object.freeze({
-    drain_ambush: Object.freeze({ hitPm: 2000 }), sewer_fever: Object.freeze({ tickPm: 120 }), crushing_lash: Object.freeze({ hitPm: 2200 }) }) }),
+    drain_ambush: Object.freeze({ hitPm: 1300 }), sewer_fever: Object.freeze({ tickPm: 110 }), crushing_lash: Object.freeze({ hitPm: 1800 }) }) }),
 });
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

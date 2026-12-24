@@ -27,8 +27,8 @@ import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
 const P = '11111111-1111-4111-8111-111111111111';
-const QUOTE = { ok: true, piece: P, why: null, trait: 'first_rank', rank: 2, times: 0, fee: 30218, pool: 4, shows: 2, offer: null, day: { done: 0, max: 60 }, version: 7 };
-const OFFER = { ...QUOTE, times: 1, fee: 45327, offer: ['candle_stub', 'pyre_tender'], day: { done: 1, max: 60 } };
+const QUOTE = { ok: true, piece: P, why: null, traits: [{ trait: 'first_rank', rank: 2, fee: 60000, pool: 4, shows: 2 }, { trait: 'field_dressing', rank: 1, fee: 30000, pool: 3, shows: 2 }], times: 0, offer: null, offer_for: null, day: { done: 0, max: 60 }, version: 7 };
+const OFFER = { ...QUOTE, times: 1, offer: ['candle_stub', 'pyre_tender'], offer_for: 'first_rank', day: { done: 1, max: 60 } };
 const GUIDE = { ok: true, why: null, state: 'none', guide: null, shares: 0, share_max: 4, fee: 16365, guides: [{ guide: 'tracker', luck_pm: 60, xp_pm: 0 }, { guide: 'drillmaster', luck_pm: 0, xp_pm: 40 }], paid: [] };
 const HIRED = { ...GUIDE, state: 'waiting', guide: 'tracker', shares: 1, fee: 24548, paid: [{ name: 'Wenna', n: 1 }] };
 
@@ -52,7 +52,7 @@ async function pure(base) {
   await settle();
   if (!same(sent[0], ['hr_reroll_quote', { p_slot: 0, p_piece: P }])) out.push('GC-1 the read sent ' + JSON.stringify(sent[0]));
   const c = RR.rerollOf(cs, P);
-  if (c.off || !c.q || c.q.fee !== 30218 || c.q.offer !== null || c.q.shows !== 2 || c.q.day.max !== 60) out.push('GC-1 the answer reads ' + JSON.stringify(c));
+  if (c.off || !c.q || c.q.traits.map((x) => x.fee).join() !== '60000,30000' || c.q.offer !== null || c.q.traits[0].shows !== 2 || c.q.day.max !== 60) out.push('GC-1 the answer reads ' + JSON.stringify(c));
   now += 60000;
   if (RR.askReroll(account, cs, P, false, null)) out.push('GC-1 an ask with nothing owed asked again');
   record.version = 8;
@@ -70,22 +70,24 @@ async function pure(base) {
   sent.length = 0;
   const env = { ok: true, version: 10, reroll: OFFER };
   answers.push(ok(env));
-  const paid = await RR.rerollTrait(account, cs, P), a1 = (sent[0] || [])[1] || {};
-  if (!paid.ok || sent[0][0] !== 'hr_trait_reroll' || !same(Object.keys(a1).sort(), ['p_fee', 'p_idem', 'p_piece', 'p_slot']) || a1.p_fee !== 30218 || !/^[0-9a-f-]{36}$/.test(String(a1.p_idem))) out.push('GC-2 the paid press sent ' + JSON.stringify(sent[0]));
+  const paid = await RR.rerollTrait(account, cs, P, 'first_rank'), a1 = (sent[0] || [])[1] || {};
+  if (!paid.ok || sent[0][0] !== 'hr_trait_reroll' || !same(Object.keys(a1).sort(), ['p_fee', 'p_idem', 'p_piece', 'p_slot', 'p_trait']) || a1.p_fee !== 60000 || a1.p_trait !== 'first_rank' || !/^[0-9a-f-]{36}$/.test(String(a1.p_idem))) out.push('GC-2 the paid press sent ' + JSON.stringify(sent[0]));
   if (loaded !== env) out.push('GC-2 an ok press did not take its answer as the character');
   late(ok({ ...QUOTE, version: 99 })); await settle();
   const held = RR.rerollOf(cs, P);
-  if (!held.q || !same(held.q.offer, OFFER.offer) || held.q.fee !== 45327) out.push('GC-2 the press\'s own quote is not held: ' + JSON.stringify(held.q));
+  if (!held.q || !same(held.q.offer, OFFER.offer) || held.q.offerFor !== 'first_rank') out.push('GC-2 the press\'s own quote is not held: ' + JSON.stringify(held.q));
   sent.length = 0;
   const no = await RR.pickTrait(account, cs, P, 'long_draw');
   if (no.ok || sent.length) out.push('GC-2 a Trait the offer does not hold was sent');
+  const gone = await RR.rerollTrait(account, cs, P, 'long_draw');
+  if (gone.ok || sent.length) out.push('GC-2 a Trait the piece lacks was sent');
   /* a refusal carrying a fresh quote */
   const before = resynced;
-  answers.push(ok({ ok: false, error: 'quote_changed', quote: { ...OFFER, fee: 50000 } }));
-  const ref = await RR.rerollTrait(account, cs, P);
-  if (ref.ok || ref.error !== 'quote_changed' || ref.verb !== 'trait_reroll' || RR.rerollOf(cs, P).q.fee !== 50000 || resynced !== before + 1) out.push('GC-2 a refused press answered ' + JSON.stringify(ref) + ', holds ' + JSON.stringify(RR.rerollOf(cs, P).q) + ', read again ' + (resynced - before));
+  answers.push(ok({ ok: false, error: 'quote_changed', quote: { ...OFFER, traits: [{ ...QUOTE.traits[0], fee: 70000 }, QUOTE.traits[1]] } }));
+  const ref = await RR.rerollTrait(account, cs, P, 'first_rank');
+  if (ref.ok || ref.error !== 'quote_changed' || ref.verb !== 'trait_reroll' || RR.rerollOf(cs, P).q.traits[0].fee !== 70000 || resynced !== before + 1) out.push('GC-2 a refused press answered ' + JSON.stringify(ref) + ', holds ' + JSON.stringify(RR.rerollOf(cs, P).q) + ', read again ' + (resynced - before));
   const good = RR.rerollOf(cs, P);
-  sent.length = 0; answers.push(ok({ ok: true, version: 11, reroll: { ...OFFER, offer: null } }));
+  sent.length = 0; answers.push(ok({ ok: true, version: 11, reroll: { ...OFFER, offer: null, offer_for: null } }));
   const kept = await RR.pickTrait(account, cs, P, null), a2 = (sent[0] || [])[1] || {};
   if (!kept.ok || sent[0][0] !== 'hr_reroll_pick' || !same(Object.keys(a2).sort(), ['p_idem', 'p_piece', 'p_slot', 'p_trait']) || a2.p_trait !== null || RR.rerollOf(cs, P).q.offer !== null) out.push('GC-2 Keep sent ' + JSON.stringify(sent[0]));
 
@@ -101,6 +103,14 @@ async function pure(base) {
   gold = 1_000_000;
   const rows = RW.offerRows(good.q);
   if (!same(rows.map((r) => [r.id, r.mine]), [['candle_stub', false], ['pyre_tender', false], ['first_rank', true]]) || rows.some((r) => !r.head || !r.rule)) out.push('GC-3 the offer\'s rows read ' + JSON.stringify(rows));
+
+  /* a Very Rare with no offer open: each Trait its own price, off on its own reason */
+  const free = { ...good, q: { ...good.q, offer: null, offerFor: null } }, own = RW.traitRows(free.q);
+  if (!same(own.map((r) => [r.id, r.fee]), [['first_rank', 70000], ['field_dressing', 30000]]) || RW.traitRows(good.q).length || RW.offerRows(free.q).length) out.push('GC-3 the piece\'s own rows read ' + JSON.stringify(own));
+  gold = 40_000;
+  if (!RW.rerollOffWhy(st, free, o, own[0].at) || RW.rerollOffWhy(st, free, o, own[1].at) || why(free)) out.push('GC-3 a purse for one Trait and not the other reads otherwise');
+  gold = 1_000_000;
+  if (!RW.rerollOffWhy(st, free, o, { ...own[0].at, shows: 0 })) out.push('GC-3 a Trait with no other to show leaves its Reroll on');
 
   /* GC-4 */
   sent.length = 0; answers.push(ok(GUIDE)); now += 60000;
@@ -128,7 +138,9 @@ const MUTANTS = [
   ['a newer record never asks', HQ, '|| (versioned && v !== null && (h.version === null || v > h.version))', ''],
   ['a crossed read takes the press\'s quote back', HQ, 'q && seq > h.took &&', 'q &&'],
   ['a refused read reads on', HQ, 'h.off = true; h.why = whyOf(ans);', 'h.why = whyOf(ans);'],
-  ['the press sends its own fee', TR, 'p_fee: q.fee,', 'p_fee: q.fee + 1,'],
+  ['the press sends its own fee', TR, 'p_fee: row.fee,', 'p_fee: row.fee + 1,'],
+  ['the press names no Trait', TR, 'p_trait: trait });', '});'],
+  ['a Trait the piece lacks is sent', TR, '|| !row || q.why', '|| q.why'],
   ['an ok answer is read again', TR, 'await cs.load(b);', 'await cs.load();'],
   ['the answer\'s quote is dropped', TR, "HOLD.take(cs, piece, b.reroll, '');", ''],
   ['a fresh quote is dropped', TR, "HOLD.take(cs, piece, b.quote, '');", ''],
@@ -138,9 +150,11 @@ const MUTANTS = [
   ['on after a refusal', RL, 'if (c.off || !c.q) return refusalWords(c.why, VERB);', ''],
   ['on for a refused piece', RL, 'if (c.q.why) return refusalWords(c.q.why, VERB);', ''],
   ['on past the day', RL, "if (c.q.day.max !== null && c.q.day.done >= c.q.day.max) return refusalWords('reroll_day_cap', VERB);", ''],
-  ['on with the purse short', RL, 'if (purseShort(st.cs, c.q.fee)) return needGoldWords(c.q.fee);', ''],
+  ['on with the purse short', RL, 'if (purseShort(st.cs, at.fee)) return needGoldWords(at.fee);', ''],
+  ['every Trait at the first one\'s price', RL, 'const at = row || openRow', 'const at = openRow'],
+  ['on with no other Trait', RL, "if (!at || at.shows < 1) return refusalWords('no_other_trait', VERB);", ''],
   ['on in a hunt', RL, 'if (o.locked) return o.lockWhy;', ''],
-  ['no way to keep the Trait', RL, '[...q.offer, q.trait].map', '[...q.offer].map'],
+  ['no way to keep the Trait', RL, '[...q.offer, own.trait].map', '[...q.offer].map'],
   ['the guide\'s own fee', SG, 'p_fee: q.fee,', 'p_fee: q.fee + 1,'],
   ['a share of the other guide', SG, "|| (q.state === 'waiting' && q.guide !== guide)", ''],
   ['the other guide stays listed', GL, '.filter((g) => !held || g.guide === held)', ''],

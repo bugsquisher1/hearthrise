@@ -1,11 +1,12 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/trait-reroll.js — THE TRAIT REROLL IN THE BROWSER: THE SERVER'S QUOTE FOR ONE RARE, THE PAID PRESS AND THE PICK
-//   (lane/trait-reroll, 2026-12-19; supabase/migrations/1368-trait-reroll.sql).
+// src/session/trait-reroll.js — THE TRAIT REROLL IN THE BROWSER: THE SERVER'S QUOTE FOR ONE PIECE, THE PAID PRESS AND THE PICK
+//   (lane/trait-reroll, 2026-12-19; supabase/migrations/1368-trait-reroll.sql, 2031-flat-rerolls.sql).
 //
 //   askReroll(account, cs, piece, opened, done)   reads hr_reroll_quote when one is owed (./held-quote.js)
-//   rerollOf(cs, piece)   { loading, off, why, q }, q { why, trait, rank, times, fee, shows, offer: [trait id] or null, day: { done, max } }:
-//                         `why` the server's word on the piece itself (or null); `offer` the Traits it drew and the player has not answered
-//   rerollTrait(account, cs, piece)        ONE hr_trait_reroll at the fee the held quote shows, nothing else of the client's
+//   rerollOf(cs, piece)   { loading, off, why, q }, q { why, traits: [{ trait, rank, fee, shows }], offer: [trait id] or null, offerFor, day: { done, max } }:
+//                         `why` the server's word on the piece itself (or null); `traits` each Trait of the piece with its own price;
+//                         `offer` the Traits it drew for `offerFor` and the player has not answered
+//   rerollTrait(account, cs, piece, trait) ONE hr_trait_reroll of that Trait at the fee the held quote shows, nothing else of the client's
 //   pickTrait(account, cs, piece, trait)   ONE hr_reroll_pick: a Trait of the held offer, or null to keep the piece as it is
 // An ok answer IS the character (rule 11: taken, never read again) and its `reroll` the fresh quote; a refusal's fresh quote takes the held
 // one's place before its words are said, and the hero is re-read once (A20). Every fee, count and Trait is the server's.
@@ -23,10 +24,13 @@ const id = (v) => (typeof v === 'string' && NAME.test(v) ? v : null);
 
 /* The quote as the server sent it, or null for a body that is not one. */
 function parse(b) {
-  if (b.ok !== true || (b.why === null && (id(b.trait) === null || count(b.fee) === null))) return null;
+  if (b.ok !== true || !Array.isArray(b.traits)) return null;
+  const traits = b.traits.filter(isObj).map((x) => Object.freeze({ trait: id(x.trait), rank: count(x.rank), fee: count(x.fee), shows: count(x.shows) ?? 0 }));
+  if (traits.some((x) => x.trait === null || x.rank === null) || (b.why === null && !traits.length)) return null;
   const offer = Array.isArray(b.offer) ? b.offer.filter((x) => id(x) !== null) : [], d = isObj(b.day) ? b.day : {};
-  return Object.freeze({ why: typeof b.why === 'string' ? b.why : null, trait: id(b.trait), rank: count(b.rank), times: count(b.times) ?? 0, fee: count(b.fee),
-    shows: count(b.shows) ?? 0, offer: offer.length ? Object.freeze(offer) : null, day: Object.freeze({ done: count(d.done) ?? 0, max: count(d.max) }) });
+  const open = offer.length > 0 && traits.some((x) => x.trait === b.offer_for);
+  return Object.freeze({ why: typeof b.why === 'string' ? b.why : null, traits: Object.freeze(traits), offer: open ? Object.freeze(offer) : null,
+    offerFor: open ? b.offer_for : null, day: Object.freeze({ done: count(d.done) ?? 0, max: count(d.max) }) });
 }
 const HOLD = heldQuote((server, args) => server.rpc('hr_reroll_quote', args), parse, { every: 5000, wait: 30000 });
 
@@ -51,11 +55,11 @@ function press(cs, piece, name, send) {
 }
 const usable = (account, cs, piece) => !!account && !!account.server && !!cs && UUID.test(String(piece));
 
-/** Pay for a new pair of Traits at the fee the held quote shows. */
-export function rerollTrait(account, cs, piece) {
-  const q = rerollOf(cs, piece).q;
-  if (!usable(account, cs, piece) || !q || q.why !== null || q.fee === null) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return press(cs, piece, 'trait_reroll', (key) => account.server.rpc('hr_trait_reroll', { p_slot: cs.slot, p_piece: piece, p_fee: q.fee, p_idem: key }));
+/** Pay for a new pair of Traits in place of `trait`, at the fee the held quote shows for it. */
+export function rerollTrait(account, cs, piece, trait) {
+  const q = rerollOf(cs, piece).q, row = q ? q.traits.find((x) => x.trait === trait) : null;
+  if (!usable(account, cs, piece) || !row || q.why !== null || row.fee === null) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return press(cs, piece, 'trait_reroll', (key) => account.server.rpc('hr_trait_reroll', { p_slot: cs.slot, p_piece: piece, p_fee: row.fee, p_idem: key, p_trait: trait }));
 }
 
 /** Take `trait` of the held offer, or null to keep the piece's own. */

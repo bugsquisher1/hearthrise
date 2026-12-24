@@ -65,7 +65,8 @@ const REROLL_WORDS = Object.freeze({
   not_open: 'Trait rerolls aren\'t open yet.',
   hunt_open: 'Traits can\'t be rerolled during a hunt.',
   signature: 'Signature pieces keep their own Trait.',
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  no_trait: 'There\'s no Trait to reroll.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   piece_worn: 'Another hero is wearing this. Take it off first.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
@@ -495,7 +496,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_parts: 'Not enough parts',
   carry_day_cap: 'Daily carry-over limit reached',
   /* The Trait reroll and the party guide (1368, 1369), for a reader with no verb to go by */
-  very_rare: 'Very Rare pieces can\'t be rerolled.',
+  trait_gone: 'That Trait isn\'t on this piece anymore.',
   fixed_trait: 'This piece always has this Trait.',
   no_other_trait: 'There\'s no other Trait for this slot yet.',
   reroll_day_cap: 'Daily reroll limit reached',

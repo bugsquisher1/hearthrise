@@ -444,8 +444,8 @@ export const REASONS = Object.freeze({
   ],
   /* lane/trait-reroll: the reroll's paid press and its Take / Keep say why on the panel's one line; a guide's Hire on its own row */
   'src/shell/windows/inventory/reroll.js': [
-    { cond: 'sc.pending || o.locked', words: "off || says)", where: 'the panel\'s line: rerollOffWhy says the hunt\'s lock first, and data-off-why says it on a press' },
-    { cond: 'sc.pending || !!off', words: "off || says)", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!why', words: "off || saysOf(c.q, own))", where: 'the panel\'s line says the hunt\'s lock and the piece\'s own refusal; a Trait\'s own reason (its price, no other Trait) is data-off-why on its press' },
+    { cond: 'sc.pending || !!off', words: "off || saysOf(c.q, own))", where: 'the panel\'s line ("Not enough gold", the piece\'s own refusal, the day\'s cap), and data-off-why says it on a press' },
   ],
   /* lane/carry-rank: the Carry over page's one press; the line over it speaks for every rule */
   /* lane/hunt-drops-3: a cache's Open; the panel's line says the ask, the purse, the day, the open offer or the server's own refusal */

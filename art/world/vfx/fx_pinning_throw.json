@@ -1,0 +1,32 @@
+{
+  "id": "fx_pinning_throw",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-weapon-fx-2026-12-24.mjs",
+  "material": "light",
+  "source": "fx_pinning_throw.png",
+  "frame": [
+    30,
+    33
+  ],
+  "anchor_px": [
+    15,
+    16
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 7
+      }
+    }
+  ],
+  "notes": "Pinning Throw: a javelin in a burst of ice. PixelLab, art/world-src/gen-2026-12-24-fx/raw/pinning_throw-t2, imported by tools/world-art/import-weapon-fx-2026-12-24.mjs: pixels unscaled."
+}

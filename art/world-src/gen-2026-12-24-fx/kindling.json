@@ -1,0 +1,10 @@
+{
+ "size": 48,
+ "house": "One small game spell effect, crisp hard pixels, dark outline, few flat shades, high contrast, centred with empty space round it. Plain empty background, no character, no ground.",
+ "fx": {
+  "kindling_page": {
+   "still": "A flat torn sheet of parchment with three straight lines of black writing, tilted, burning along its whole lower edge with tall bright orange and yellow flame, embers rising.",
+   "move": "the flames climb up over the sheet and burn it away from the bottom to the top until no paper is left, only orange embers rising that fade to nothing"
+  }
+ }
+}

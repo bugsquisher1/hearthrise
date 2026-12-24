@@ -29,7 +29,7 @@ import { ABILITIES } from './abilities.js';
 
 /* Where on a unit an effect centres, as a fraction of its art height: a rat's chest is
    lower than the Rat King's, and a mark floats over whichever head it is on. */
-const CHEST = 0.5, HEAD = 1, FEET = 0;
+const CHEST = 0.5, HEAD = 1, OVER = 1.4, FEET = 0;   // OVER: clear of the name plate (a raised scythe already stands that tall: 1.25)
 
 const row = (o) => Object.freeze(o);
 
@@ -103,12 +103,15 @@ export const HIT_FX = Object.freeze({
     anvil_drop: 'fx_power_strike', quake_line: 'fx_x_slash', caltrops: 'fx_crossbow_bolt_impact', limepot: 'fx_natures_wrath',
     press_on: 'fx_power_strike', rimed_edge: 'fx_frost_lance_shatter', half_moon: 'fx_x_slash', butchers_cut: 'fx_x_slash', windrow: 'fx_x_slash',
     barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',
-    pinning_throw: 'fx_crossbow_bolt_impact', impale: 'fx_crossbow_bolt_impact', spear_volley: 'fx_crossbow_bolt_impact', hunters_resolve: 'fx_crossbow_bolt_impact',
-    finishing_throw: 'fx_power_strike', barbed_spear: 'fx_x_slash',
-    reap: 'fx_x_slash', long_cut: 'fx_x_slash', far_hook: 'fx_power_strike', full_circle: 'fx_x_slash', harvest_ring: 'fx_x_slash',
-    slow_rot: 'fx_natures_wrath', turn_the_page: 'fx_natures_wrath', kindling_page: 'fx_fire_rune_burst',
+    /* the new weapons' own (tools/world-art/import-weapon-fx-2026-12-24.mjs) */
+    pinning_throw: 'fx_pinning_throw', impale: 'fx_impale', spear_volley: 'fx_spear_volley', hunters_resolve: 'fx_hunters_resolve',
+    finishing_throw: 'fx_finishing_throw', barbed_spear: 'fx_barbed_spear',
+    reap: 'fx_scythe_cut', long_cut: 'fx_long_cut', far_hook: 'fx_scythe_cut', full_circle: 'fx_scythe_cut', harvest_ring: 'fx_scythe_cut',
+    ink_lash: 'fx_ink_lash', unwrite: 'fx_unwrite', slow_rot: 'fx_slow_rot', turn_the_page: 'fx_turn_the_page', kindling_page: 'fx_kindling_page', last_page: 'fx_last_page',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
+  /* a curse's picture shows as it lands; its ticks (a `dot` of the same id) show their element's spark only */
+  once: new Set(['slow_rot', 'kindling_page', 'barbed_spear']),
   /* a spark per damage type (import-hit-fx-2026-12-07.mjs) */
   element: Object.freeze({ ember: 'fx_hit_fire', frost: 'fx_hit_frost', poison: 'fx_hit_poison' }),
   /* A SKILL BLOW with no row of its own above (Tyler 12-07: "skills should read as special"): its role's signature
@@ -135,7 +138,8 @@ export const HIT_FX = Object.freeze({
    spells land where they are aimed; their burst is the hit. */
 const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', skirmisher: 'fx_thrown_spear', mage: 'fx_wand_bolt', healer: 'fx_staff_bolt' });
 export const PROJECTILE = Object.freeze({
-  ability: Object.freeze({ fireball: null, green_sickness: null }),
+  ability: Object.freeze({ fireball: null, green_sickness: null,
+    ink_lash: null, unwrite: null, slow_rot: null, turn_the_page: null, kindling_page: null, last_page: null }),   // a Grimoire writes on its target: no wand orb flies
   role: BOLT,
   /* THE VIEWED HERO'S ARROW BY ITS WORN AMMO (lane/art-gen-1209-combat): an arrow tier flies its own head; bolts and a party's
      shots keep the role's crossbow bolt */
@@ -164,8 +168,17 @@ export const PROJECTILE = Object.freeze({
   lift: CHEST,
 });
 
+/* A status that lands with no blow of its own, on whoever takes it (`status_on`): both ends of a Shackle show the chain. */
+export const STATUS_FX = Object.freeze({ shackled: row({ fx: 'fx_shackle', lift: CHEST }) });
+
 export const CAST_FX = Object.freeze({
-  ability: Object.freeze({ circle_of_renewal: row({ fx: 'fx_circle_of_renewal', lift: FEET, lifeMs: 1400 }) }),
+  ability: Object.freeze({
+    circle_of_renewal: row({ fx: 'fx_circle_of_renewal', lift: FEET, lifeMs: 1400 }),
+    /* over the caster's name, so the hero stays in view; a brace is on the chest and a stand at the feet */
+    blood_ledger: row({ fx: 'fx_blood_ledger', lift: OVER }), gather_in: row({ fx: 'fx_gather_in', lift: 1.25 }),
+    tangle: row({ fx: 'fx_tangle', lift: 1.25 }), last_sheaf: row({ fx: 'fx_last_sheaf', lift: 1.25 }),
+    shield_brace: row({ fx: 'fx_shield_brace', lift: CHEST }), hold_ground: row({ fx: 'fx_hold_ground', lift: FEET }),
+  }),
   role: Object.freeze({
     tank: row({ fx: 'fx_cast_knight_shield_bash', lift: CHEST }),
     skirmisher: row({ fx: 'fx_cast_knight_shield_bash', lift: CHEST }),
@@ -256,6 +269,7 @@ export function effectIds() {
   add(TARGET_FX);
   Object.values(HEAL_FX.tiers).forEach(add);
   for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.skill, HIT_FX.role, HIT_FX.weapon, PROJECTILE.ability, PROJECTILE.ammo, PROJECTILE.role, PROJECTILE.monster, PROJECTILE.kind, DEATH_FX.kind, DEATH_FX.family]) for (const v of Object.values(t)) if (v) out.add(v);
+  Object.values(STATUS_FX).forEach(add);
   Object.values(CAST_FX.ability).forEach(add);
   Object.values(CAST_FX.role).forEach(add);
   return Array.from(out).sort();

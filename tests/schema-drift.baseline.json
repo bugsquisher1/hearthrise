@@ -8,19 +8,6 @@
   "Two branches merge here by themselves (.gitattributes merge=union). If the merged list is not",
   "what the merged migrations build, the check says which object, and --write settles it."
  ],
- "generated": "2026-12-24",
- "digest": "a6cbb965dc2a92c6186853ce56395c6ce0ad8774436a07da39af57236ebbb9db",
- "counts": {
-  "relations": 515,
-  "functions": 1483,
-  "policies": 127,
-  "indexes": 753,
-  "triggers": 188,
-  "constraints": 2415,
-  "columns": 3084,
-  "rls": 467,
-  "event_triggers": 1
- },
  "known_production_delta": null,
  "inventory": {
   "relations": [

@@ -217,8 +217,8 @@ declare
   v_md5 text := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = v_sig::regprocedure);
   e record;
 begin
-  if v_md5 = 'c5a78b0b7fe0d2c75b749b7ad4ed28fa' then return; end if;   -- a second apply changes nothing
-  if v_md5 is distinct from '91fec1b9062b0521724b97a6081eb18b' then raise exception 'HUNT-ROOM: % is not the body this file edits (md5 %); re-derive', v_sig, v_md5; end if;
+  if v_md5 = '917cd01346207e9e07f489e9bf19d6f7' then return; end if;   -- a second apply changes nothing
+  if v_md5 is distinct from 'd928faad5b2069752957f2b01d654148' then raise exception 'HUNT-ROOM: % is not the body this file edits (md5 %); re-derive', v_sig, v_md5; end if;
   for e in select * from (values
     (1, $was$                       || case when coalesce(t.xp_event, 0) > 0 then$was$, $now$                       -- HUNT-ROOM (2580-hunt-loot-to-storage.sql): the loot that went to Storage, the bag having no space (no key when none)
                        || case when t.stored = '{}'::jsonb then '{}'::jsonb else jsonb_build_object('stored', t.stored) end
@@ -228,7 +228,7 @@ begin
   end loop;
   execute v_def;
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = v_sig::regprocedure;
-  if v_md5 is distinct from 'c5a78b0b7fe0d2c75b749b7ad4ed28fa' then raise exception 'HUNT-ROOM: % came out as %, not the body reviewed', v_sig, v_md5; end if;
+  if v_md5 is distinct from '917cd01346207e9e07f489e9bf19d6f7' then raise exception 'HUNT-ROOM: % came out as %, not the body reviewed', v_sig, v_md5; end if;
 end $mig$;
 
 -- ── §4 SELF-CHECK, executed and rolled back: a bag of one, Storage with one space ──

@@ -241,7 +241,7 @@ export const MUTANTS = [
   ['CC-1 two drop homes', (d) => { const r = d.danger[first(d)]; r.ladderTier = 3; r.named = 'catacomb'; }],
   ['CC-1 no Trait pool at all', (d) => { delete d.danger[first(d)].traits; }],
   ['CC-1 an empty pool', (d) => { d.danger[first(d)].traits = []; }],
-  ['CC-1 a pool only on slots the ground never drops', (d) => { d.dropSlots.hasks_ford = ['cape']; }],
+  ['CC-1 a pool only on slots the ground never drops', (d) => { d.dropSlots.hasks_ford = ['cape']; d.rungs.hasks_ford = []; }],   // (the rungs too: the Ford's ring and necklace roll on the ladder)
   ['CC-1 a pool of one seat', (d) => { for (const id of d.danger.hasks_ford.traits) d.traits[id].best.seat = 'tank'; }],
   /* lane/scale-early-grounds: a ground under rank 1's entry Level holds no pool */
   /* (lane loot-choices, 2026-12-12: every open ground rolls rank 1 from Level 1, gear-steps.js rankFrom, so no real ground rolls none; the
@@ -262,7 +262,8 @@ export const MUTANTS = [
   ['CC-5 live Roads, a weapon type short one', (d) => { sample(d, true); d.talents.roads.splice(0, 1); }],
   ['CC-5 live Roads, a new weapon type with none', (d) => { sample(d, true); d.weaponTypes.push('spear'); }],
   ['CC-5 live Signatures, a move with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.moves[0]]; }],
-  ['CC-5 live Signatures, a move its only Signature stopped listening to', (d) => { for (const s of Object.values(d.signatures.rows)) if (s.reacts) s.reacts = s.reacts.filter((r) => r.of !== 'clear_spring'); }],
+  /* (Clear Spring is a recovery too, so Ferry Pennies counts for it, `takes` mend: the plant leaves it the Brewer's Apron alone, then stops that) */
+  ['CC-5 live Signatures, a move its only Signature stopped listening to', (d) => { delete d.takes.clear_spring; for (const s of Object.values(d.signatures.rows)) if (s.reacts) s.reacts = s.reacts.filter((r) => r.of !== 'clear_spring'); }],
   ['CC-5 live Signatures, a rune family with none', (d) => { sample(d, true); delete d.signatures.rows['sig_' + d.families[0]]; }],
   ['CC-6 a Signature homed nowhere', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'monster', id: 'nobody' }; }],
   ['CC-6 a Signature with a made-up home kind', (d) => { sample(d, false); d.signatures.rows['sig_' + d.moves[0]].home = { kind: 'shop', id: 'x' }; }],

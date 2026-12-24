@@ -38,7 +38,7 @@ for (const e of now.functions) {
   if (!(typeof e.why === 'string' && /^REVIEW\b/.test(e.why))) continue;
   const o = bySig.get(e.sig);
   if (o && o.why && !/^REVIEW\b/.test(o.why) && o.replay && e.replay && o.replay.md5 === e.replay.md5) { e.why = o.why; restored++; continue; }
-  const files = (e.touched_by || []).filter((f) => /^\d{4}-/.test(f) && !/^20\d\d-/.test(f));
+  const files = (e.touched_by || []).filter((f) => /^\d{4}-/.test(f) && !/^20\d\d-\d\d-\d\d-/.test(f));
   if (files.length) {
     e.why = `STAGED for the ${release} release by ${files.join(', ')} (production frozen on the live version; staged server changes apply together at the release). Live is the current body${e.live ? '' : ' (absent on production)'}, replay is the staged body from ${files[files.length - 1]}.`;
     written++; continue;

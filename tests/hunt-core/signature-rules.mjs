@@ -746,6 +746,8 @@ const cases = {
     if (w.eff(w.a) !== 0) return 'the Chain held on after its wearer fell: ' + w.eff(w.a);
     /* Held Breath stands in Spring Tide's place and its recharge counts the same */
     const held = play(['greater_mend', 'held_breath']);
+    if (held.eff(held.a) !== -40) return 'a Spring Tide still recharging when Held Breath took its place (one cooldown for the pair) stopped counting: ' + held.eff(held.a);
+    held.g.cds = {};
     if (held.eff(held.a) !== 0) return 'the cut held before Held Breath was cast: ' + held.eff(held.a);
     held.g.cds = { held_breath: 5100 };
     if (held.eff(held.a) !== -40) return 'with Held Breath recharging a far ally takes ' + held.eff(held.a) + ' (want -40)';
@@ -2067,7 +2069,7 @@ const mutants = [
   { name: 'the Tooth\'s line at 30%', case: 'single-low-double', edits: [[SG, "{ on: 'hit', single: true, belowPm: 500,", "{ on: 'hit', single: true, belowPm: 300,"]] },
   /* (lane/signatures-batch-4: the Mitts' mana on a kill is retired with its row; the wearer's mana doer is #27's) */
   { name: 'boss is never read', case: 'low-target-party', edits: [[RQ, '(row.boss !== true || bossOf(inst, ctx.t))', 'true']] },
-  { name: 'the Idol says its row\'s 10%', case: 'gain-as-dealt', edits: [[SG, "Casting Flame Strike or Kindled Edge increases your party's damage by 7% for 4s", "Casting Flame Strike or Kindled Edge increases your party's damage by 10% for 4s"]] },
+  { name: 'the Idol says its row\'s 10%', case: 'gain-as-dealt', edits: [[SG, "Kindled Edge or Rimed Edge increases your party\\'s damage by 7% for 4s", "Kindled Edge or Rimed Edge increases your party\\'s damage by 10% for 4s"]] },
   { name: 'the Signet\'s boon falls under its words', case: 'gain-as-dealt', edits: [[SG, "status: 'emboldened', pw: 700", "status: 'emboldened', pw: 400"]] },
   { name: 'the Signet reads a target at any health', case: 'low-target-party', edits: [[SG, "on: 'hit', belowPm: 500, do: 'boon', to: 'party', status: 'emboldened', pw: 700", "on: 'hit', do: 'boon', to: 'party', status: 'emboldened', pw: 700"]] },
   { name: 'a moment\'s monsters are never read', case: 'pull-chill', edits: [[RX, '    : Array.isArray(ctx.list) ? ctx.list : [ctx.src || ctx.t];', '    : [ctx.src || ctx.t];']] },
@@ -2137,10 +2139,10 @@ const mutants = [
   { name: 'the Breeches guard 2 tiles', case: 'guard-parry', edits: [[SG, "{ on: 'windup', within: 1, do: 'cast', move: 'parry' }", "{ on: 'windup', within: 2, do: 'cast', move: 'parry' }"]] },
   { name: 'min is never read', case: 'gash-whetted', edits: [[RX, '  if (row.min !== undefined && !(int(ctx.n) >= row.min)) return;\n', '']] },
   { name: 'Whetted at 30%', case: 'gash-whetted', edits: [[STD, "castPm: 400,\n    castOf: Object.freeze(['rend'])", "castPm: 300,\n    castOf: Object.freeze(['rend'])"]] },
-  { name: 'the Hooks Whet on any Gash', case: 'gash-whetted', edits: [[SG, "{ on: 'cast', of: 'gash', min: 3, do: 'boon'", "{ on: 'cast', of: 'gash', do: 'boon'"]] },
-  { name: 'a Brace is never spent', case: 'power-braced', edits: [[DM, "Array.isArray(target.statuses) && target.statuses.length) spendOnce(target, sc, 'takenPm');", 'false) spendOnce(target, sc, \'takenPm\');']] },
+  { name: 'the Hooks Whet on any Gash', case: 'gash-whetted', edits: [[SG, "{ on: 'cast', of: 'gash', itself: true, min: 3, do: 'boon'", "{ on: 'cast', of: 'gash', itself: true, do: 'boon'"]] },
+  { name: 'a Brace is never spent', case: 'power-braced', edits: [[DM, "Array.isArray(target.statuses) && target.statuses.length) { spendOnce(target, sc, 'takenPm');", 'Array.isArray(target.statuses) && target.statuses.length) { if (false) spendOnce(target, sc, \'takenPm\');']] },
   { name: 'a tick spends the Brace', case: 'power-braced', edits: [[DM, "  if (isHero(target) && !(ability && ability.dot) && Array.isArray(target.statuses)", '  if (isHero(target) && Array.isArray(target.statuses)']] },
-  { name: 'Braced cuts nothing', case: 'power-braced', edits: [[STD, 'takenPm: -500, once: true', 'takenPm: -1, once: true']] },
+  { name: 'Braced cuts nothing', case: 'power-braced', edits: [[STD, 'takenPm: -500, once: true }', 'takenPm: -1, once: true }']] },
   { name: 'the Mitts Brace on any cast', case: 'power-braced', edits: [[SG, "{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }", "{ on: 'cast', do: 'boon', to: 'self', status: 'braced' }"]] },
   { name: 'a standing raise is never read', case: 'earth-shell-raise', edits: [[AB, "+ (typeof u.signature === 'string' ? castRaiseOf(u, row) : 0);", '+ 0;']] },
   { name: 'a raise reads every Earth cast', case: 'earth-shell-raise', edits: [[SCA, " || (r.of === 'shell' && !shells(row))) return 0;", ') return 0;']] },

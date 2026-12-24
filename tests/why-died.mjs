@@ -71,7 +71,7 @@ async function pure(base) {
     }
   }
   L.setLang('en');
-  say(W.whyLines(named(of('noFood')), (s) => NAMES[s]).join(' ') === "Aldric had no food on the action bar to win back health. Put food on Aldric's action bar.", 'WD-WORDS: no food reads ' + js(W.whyLines(named(of('noFood')), (s) => NAMES[s])));
+  say(W.whyLines(named(of('noFood')), (s) => NAMES[s]).join(' ') === "Aldric had no food on the action bar to restore health. Put food on Aldric's action bar.", 'WD-WORDS: no food reads ' + js(W.whyLines(named(of('noFood')), (s) => NAMES[s])));
   say(W.whyLines(null, String)[0] === 'The report shows no clear cause of death.', 'WD-WORDS: no clear cause is said as such');
 
   /* ── WD-BUTTON ── */

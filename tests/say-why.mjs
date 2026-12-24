@@ -207,6 +207,10 @@ export const REASONS = Object.freeze({
   'src/shell/needs-you.js': [
     { cond: 'd.off', words: "pending && st && st.armed && d.go === 'regear' ? st.armed : d.label", where: 'Equip upgrades on the return card while pieces are on their way: the press itself reads "Equipping…" (gear-choice.js)' },
   ],
+  /* Why did we die? (why-died.js): the line beside the press reads "Reading the hunt…" while the server answers */
+  'src/shell/why-died.js': [
+    { cond: "!!st && st.state === 'busy'", words: "st.state === 'busy' ? t('early.why_busy')", where: 'Why did we die? on the report while its answer is on the way: the line beside it says so' },
+  ],
   'src/shell/windows/report-gear.js': [
     { cond: 'p.off', words: "t(p.off ? 'bag.equipping'", where: 'Equip Upgrades on Welcome Back while pieces are on their way: the press itself reads "Equipping…"' },
   ],

@@ -15,7 +15,7 @@ import { keyBelongsToField } from '../utils/dom.js';
 export const heroKeyWord = (n) => t('heroes.strip_key', { n });
 
 /* A window over all the others (a `modal` row: Configure Action, Defeated) shuts when the hero changes, so a key lost what was picked in it: it waits */
-const COVERS = SHELL_WINDOWS.filter((w) => w.modal === true).map((w) => '.hs-win[data-hs-win="' + w.id + '"]:not(.is-leaving)').join();
+const COVERS = SHELL_WINDOWS.filter((w) => 'modal' in w && w.modal === true).map((w) => '.hs-win[data-hs-win="' + w.id + '"]:not(.is-leaving)').join();
 
 export function heroKey(ev, doc) {
   const at = /^(?:Digit|Numpad)([1-9])$/.exec(ev.code || '');

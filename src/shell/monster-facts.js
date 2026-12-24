@@ -66,7 +66,7 @@ export function homesOf(id) {
 
 /* every creature with a home (homesOf), listed once: the Wiki and the Character window ask it of each monster there is */
 let MET = null;
-const met = () => (MET = MET || new Set(Object.values(OPEN_GROUNDS).flatMap((g) => residentsOf(g.hunt).concat(bigPullOf(g.hunt)).map((r) => r.id))));
+const met = () => (MET = MET || new Set(Object.values(OPEN_GROUNDS).flatMap((g) => [...residentsOf(g.hunt), ...bigPullOf(g.hunt)].map((r) => r.id))));
 
 /** Is `id` a monster a player can meet (it lives on an open ground)? The page shows no other. */
 export function isMet(id) {

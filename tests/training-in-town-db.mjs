@@ -151,6 +151,21 @@ const scroll = async (db) => {
   const id = await one(db, "insert into public.hr_death_scrolls (user_id, slot, event_id, died_at, hunt_id, xp) values ($1::uuid, 0, -1, now(), 'mill_cellar', $2::jsonb) returning id", [UID, js(SCROLL)]);
   return as(db, 'select public.hr_scroll_use(0, $1::bigint)', [id]);
 };
+/* what a press asks for, planted for that press alone, before what the hero holds is read */
+const dispatchPlan = async (db) => { await put(db, 0, SOLD, 2); await db.query("insert into public.player_item_rules (user_id, slot, item_id, loot_rule) values ($1, 0, 'trout', 'deposit'), ($1, 0, $2, 'sell') on conflict (user_id, slot, item_id) do update set loot_rule = excluded.loot_rule", [UID, SOLD]); };
+const reroll = async (db, w) => (await one(db, 'select public.hr_reroll_quote_of($1::uuid, 0, $2::uuid)', [UID, w.piece])).traits[0];
+const offered = async (db, w) => { const { trait } = await reroll(db, w);
+  await db.query('insert into public.trait_rerolls (piece_id, user_id, times, from_trait, offer) select p.id, $1::uuid, 1, $3, (public.hr_reroll_pool(p, $3))[1:2] from public.trait_pieces p where p.id = $2::uuid', [UID, w.piece, trait]); };
+const road = async (db) => (await q(db, 'select r.weapon, r.id as road from public.hr_talent_roads r join public.hr_talent_disciplines d on d.discipline = r.weapon where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0) order by r.ord limit 1', [UID]))[0];
+const learned = async (db) => { const { weapon, road: id } = await road(db);
+  await db.query("select public.hr_talent_put($1::uuid, 0, public.hr_talent_now($1::uuid, 0) || jsonb_build_object('weapons', jsonb_build_object($2::text, public.hr_talent_build_of($2::text, $3::jsonb))))", [UID, weapon, js({ steps: { [id]: 1 } })]); };
+const planned = async (db) => { const { weapon, road: id } = await road(db);
+  const r = await as(db, "select public.hr_talent_build_save(0, null, 'Probe', $1, $2::jsonb, '{}'::jsonb, $3::uuid)", [weapon, js({ steps: { [id]: 1 } }), idem()]);
+  if (!r || r.ok !== true) throw new Error('the build was not saved: ' + js(r).slice(0, 160)); };
+const wornLevel = (db) => one(db, "select public.hr_worn_level($1::uuid, 0, 'weapon')", [UID]);
+const rankQuote = async (db) => one(db, "select public.hr_temper_rank_quote('weapon', 1, $1::int)", [await wornLevel(db)]);
+const kits = async (db) => put(db, 0, await one(db, 'select public.hr_temper_kit_at($1::int)', [await wornLevel(db)]), (await rankQuote(db)).kits);
+const ranked = (db) => db.query("insert into public.hero_temper (user_id, slot, equip_slot, rank, seated_tier) values ($1, 0, 'weapon', 1, 0)", [UID]);
 /** [verb, how it is asked]: each is pressed in a savepoint of its own. `soft`: it answers no refusal of its own, so what it leaves behind is the check. */
 const VERBS = [
   ['hr_bank_move_many', (db) => as(db, `select public.hr_bank_move_many(0, '[{"item": "cooked_shrimp", "dir": "deposit"}]', $1::uuid)`, [idem()])],
@@ -163,7 +178,7 @@ const VERBS = [
   ['hr_imbue_apply', (db) => imbue(db)],
   ['hr_piece_wear', (db, w) => as(db, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [w.piece, idem()])],
   ['hr_chest_open', (db, w) => as(db, 'select public.hr_chest_open(0, (select min(chest_id) from public.hr_chests), $1, 1, 0, $2::uuid)', [w.key.key_id, idem()])],
-  ['hr_loot_dispatch', (db) => as(db, 'select public.hr_loot_dispatch(0, $1::uuid)', [idem()])],
+  ['hr_loot_dispatch', (db) => as(db, 'select public.hr_loot_dispatch(0, $1::uuid)', [idem()]), { lands: true, plant: dispatchPlan }],
   ['hr_hunt_preset_save', (db) => as(db, "select public.hr_hunt_preset_save(0, 2, 'Third', $1::uuid)", [idem()])],
   ['hr_hunt_preset_apply', (db) => as(db, 'select public.hr_hunt_preset_apply(0, 1, $1::uuid)', [idem()]), { hunt: 'bar_only' }],
   ['hr_hero_rename', (db) => as(db, "select public.hr_hero_rename(0, 'Corvane', (public.hr_hero_rename_quote($1, 0)->>'price')::bigint, $2::uuid)", [UID, idem()])],
@@ -189,14 +204,14 @@ const VERBS = [
   ['hr_forge_pick', async (db, w) => { const f = await forge(db, w); if (!f || f.ok !== true) return f;
     return as(db, 'select public.hr_forge_pick(0, $1::uuid, $2, $3::uuid)', [w.piece, await one(db, 'select offer[1] from public.hearth_forgings where piece_id = $1::uuid', [w.piece]), idem()]); }, { lands: true, drawn: true }],
   ['hr_piece_break', (db, w) => as(db, 'select public.hr_piece_break(0, $1::uuid, $2::uuid)', [w.piece, idem()])],
-  ['hr_trait_reroll', (db, w) => as(db, 'select public.hr_trait_reroll(0, $1::uuid, 1, $2::uuid)', [w.piece, idem()])],
-  ['hr_reroll_pick', (db, w) => as(db, "select public.hr_reroll_pick(0, $1::uuid, 'first_rank', $2::uuid)", [w.piece, idem()])],
-  ['hr_talent_reset', (db) => as(db, 'select public.hr_talent_reset(0, 0, $1::uuid)', [idem()])],
-  ['hr_talent_build_use', (db) => as(db, 'select public.hr_talent_build_use(0, 1, 0, $1::uuid)', [idem()])],
+  ['hr_trait_reroll', async (db, w) => as(db, 'select public.hr_trait_reroll(0, $1::uuid, $2::bigint, $3::uuid)', [w.piece, (await reroll(db, w)).fee, idem()]), { lands: true }],
+  ['hr_reroll_pick', async (db, w) => as(db, 'select public.hr_reroll_pick(0, $1::uuid, $2, $3::uuid)', [w.piece, await one(db, 'select offer[1] from public.trait_rerolls where piece_id = $1::uuid', [w.piece]), idem()]), { lands: true, plant: offered }],
+  ['hr_talent_reset', async (db) => as(db, 'select public.hr_talent_reset(0, $1::bigint, $2::uuid)', [await one(db, "select public.hr_talent_reset_quote($1::uuid, 0)->>'price'", [UID]), idem()]), { lands: true, plant: learned }],
+  ['hr_talent_build_use', (db) => as(db, 'select public.hr_talent_build_use(0, 1, 0, $1::uuid)', [idem()]), { lands: true, plant: planned }],
   ['hr_talent_learn, Favored Enemy', async (db) => as(db, "select public.hr_talent_learn(0, $1, '{}'::jsonb, '{}'::jsonb, (select favored[1] from public.hr_talent_config where id), $2::uuid)",
     [await G(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]), idem()])],
-  ['hr_temper_rank', (db) => as(db, "select public.hr_temper_rank(0, 'weapon', 1, $1::uuid)", [idem()])],
-  ['hr_temper_seat', (db) => as(db, "select public.hr_temper_seat(0, 'weapon', 1, $1::uuid)", [idem()])],
+  ['hr_temper_rank', async (db) => as(db, "select public.hr_temper_rank(0, 'weapon', $1::bigint, $2::uuid)", [(await rankQuote(db)).fee, idem()]), { lands: true, plant: kits }],
+  ['hr_temper_seat', async (db) => as(db, "select public.hr_temper_seat(0, 'weapon', $1::bigint, $2::uuid)", [await one(db, "select public.hr_temper_seat_price('weapon', 1, $1::int)", [await wornLevel(db)]), idem()]), { lands: true, plant: ranked }],
   ['hr_item_lock', (db) => as(db, "select public.hr_item_lock(0, 'iron_sword', true, $1::uuid)", [idem()])],
   ['hr_item_lock_many', (db) => as(db, `select public.hr_item_lock_many(0, '["iron_sword"]'::jsonb, true, $1::uuid)`, [idem()])],
   ['hr_loot_plan_copy', (db) => as(db, 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', [idem()])],
@@ -213,6 +228,9 @@ const held = (db) => one(db, `select jsonb_build_object(
   'setups', (select jsonb_agg(jsonb_build_array(preset, name, gear, pieces) order by slot, preset) from public.player_hunt_presets where user_id = $1),
   'rules', (select jsonb_agg(jsonb_build_array(slot, item_id, locked, loot_rule) order by slot, item_id) from public.player_item_rules where user_id = $1),
   'party', (select jsonb_agg(jsonb_build_array(m.user_id, m.slot) order by m.user_id, m.slot) from public.hunt_party_members m where m.user_id = $1),
+  'temper', (select jsonb_agg(jsonb_build_array(slot, equip_slot, rank, seated_tier) order by slot, equip_slot) from public.hero_temper where user_id = $1),
+  'rerolls', (select jsonb_agg(jsonb_build_array(piece_id, times, from_trait) order by piece_id) from public.trait_rerolls where user_id = $1),
+  'talents', (select jsonb_agg(jsonb_build_array(slot, weapons, hearth, active) order by slot) from public.hero_talents where user_id = $1),
   'names', (select jsonb_agg(name order by slot) from public.character_names where user_id = $1))`, [UID]);
 /* an answer without what differs from one press to the next: ids, instants, the envelope */
 const plain = (r) => js({ ok: r && r.ok, error: r && r.error, why: r && r.why, pending: r && r.pending, bar: r && r.bar, bar_only: r && r.bar_only, available: r && r.available, slots: r && r.slots });
@@ -224,14 +242,18 @@ async function verbsArm(db, M) {
   for (const where of ['town', 'yard', 'hunt']) {
     if (where === 'yard') await startYard(db);
     if (where === 'hunt') await openHunt(db);
-    const before = js(await held(db));
-    for (const [name, press] of VERBS) {
+    const world0 = js(await held(db));
+    for (const [name, press, o = {}] of VERBS) {
       await db.query('savepoint one_press');
-      let r, after;
-      try { r = await press(db, w); after = js(await held(db)); }
+      let r, after, before = world0, paid;
+      try {
+        if (o.plant) { await o.plant(db, w); before = js(await held(db)); }
+        const had = await purse(db);
+        r = await press(db, w); after = js(await held(db)); paid = had - await purse(db);
+      }
       catch (e) { r = { threw: String(e.message).slice(0, 160) }; }
       await db.query('rollback to savepoint one_press');
-      (seen[name] ||= {})[where] = { r, moved: after === undefined ? 'threw' : after === before ? 'nothing' : after };
+      (seen[name] ||= {})[where] = { r, paid, moved: after === undefined ? 'threw' : after === before ? 'nothing' : after };
     }
     await db.query('rollback to savepoint world');
   }
@@ -242,6 +264,8 @@ async function verbsArm(db, M) {
     if (town.r && REFUSED.includes(town.r.error)) bad.push(`TT-VERBS ${name}: CONTROL: in town it answered ${plain(town.r)}`);
     if (plain(yard.r) !== plain(town.r)) bad.push(`TT-VERBS ${name}: at the yard ${js(yard.r).slice(0, 160)}, in town ${plain(town.r).slice(0, 160)}`);
     if (!o.drawn && yard.moved !== town.moved) bad.push(`TT-VERBS ${name}: the yard left the hero other than town did`);
+    if (yard.paid !== town.paid) bad.push(`TT-VERBS ${name}: the yard's press cost ${yard.paid} gold, the town's ${town.paid}`);
+    if (hunt.paid) bad.push(`TT-VERBS ${name}: out hunting it cost ${hunt.paid} gold`);
     if (town.r && town.r.ok === true) good.push(name);
     if (o.lands && !(town.r.ok === true && yard.r.ok === true && yard.moved !== 'nothing')) bad.push(`TT-VERBS ${name}: it must succeed in town and at the yard: ${plain(town.r).slice(0, 160)} | ${plain(yard.r).slice(0, 160)}`);
     const out = typeof o.hunt === 'function' ? o.hunt(hunt.r) : o.hunt === 'bar_only' ? hunt.r && (hunt.r.bar_only === true || REFUSED.includes(hunt.r.error) || hunt.r.error === 'setup_needs_weapon') : hunt.r && REFUSED.includes(hunt.r.error);

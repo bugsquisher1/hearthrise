@@ -80,7 +80,7 @@ const slimHud = (w) => w.closest('[data-hud-slim]');
 /* A WINDOW MEASURED WITH NO CAP is taller for that moment, and the browser pulls a list scrolled near its end up to fill it: each pass slid the pick out of
    Configure Action's list at 1280 x 593 (2026-12-23). What stood scrolled is put back once the cap is. */
 function keepScrolls(w) {
-  const at = w.style.maxHeight ? Array.from(w.querySelectorAll('*'), (e) => [e, e.scrollTop]) : [];
+  const at = w.style.maxHeight || w.querySelector('[' + TRIM + ']') ? Array.from(w.querySelectorAll('*'), (e) => [e, e.scrollTop]) : [];
   return () => { for (const [e, y] of at) if (y && e.scrollTop !== y) e.scrollTop = y; };
 }
 
@@ -180,7 +180,7 @@ export const roomFor = (h, above, whole, least = 0) => (h > above && h <= above 
 function liftModal(w, layer, bars, gap, tops = [], corner = []) {
   const r = w.classList.contains('is-size-r'), whole = layer.clientHeight, foot = Math.min(...bars.map((q) => q.top), Infinity), back = keepScrolls(w);
   if (w.style.maxHeight) w.style.maxHeight = '';
-  let h = w.offsetHeight, over = false, up = 0;
+  let h = wholeHeight(w), over = false, up = 0;
   const wide = w.offsetWidth, left = w.classList.contains('is-aside') ? gap : (layer.clientWidth - wide) / 2;
   if (w.classList.contains('is-moved')) up = Math.min(w.offsetTop - underCorner(w.offsetLeft, wide, corner, gap), Math.max(0, w.offsetTop + h - (whole - gap)));
   else {
@@ -310,6 +310,17 @@ export const floatCap = (was, room, over) => Math.min(room, was === undefined ? 
 export function footRoom(left, width, worldHeight, floor, gap) {
   const tops = floor.filter((q) => q.width > 0 && q.height > 0 && q.left < left + width && left < q.left + q.width).map((q) => q.top);
   return Math.min(worldHeight, ...tops) - gap;
+}
+
+/* A POPUP IS MEASURED WITHOUT WHAT ITS LISTS GAVE UP (owner 2026-12-24: Welcome Back "bounces up and down like crazy"). Read with them, a card 683 px tall in
+   562 px of room was 538, so it "fit": its cap came off, its list grew back, and the next pass capped it again, 72 px up and down each time a widget changed
+   size. Each trim is put back as it was, so a pass that changes nothing leaves nothing changed. */
+function wholeHeight(w) {
+  const cuts = Array.from(w.querySelectorAll('[' + TRIM + ']'), (e) => [e.style, e.style.cssText]);
+  for (const [css] of cuts) { css.maxHeight = ''; css.removeProperty(MORE); }
+  const h = w.offsetHeight;
+  for (const [css, was] of cuts) css.cssText = was;
+  return h;
 }
 
 /** Undo every trim inside `root`, so the frame is measured as its content draws it. */

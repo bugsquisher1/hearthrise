@@ -28,6 +28,9 @@
 //   IC-11 the connection's line stands under the hunt's bar and the creature's or the boss's frame, never on Report and Leave Hunt (connection sweep 2026-12-23)
 //   IC-12 in a hunt a window dragged to the top stands under Tasks, Heroes and the gold where it crosses them, which are drawn over it: its X is free (H155)
 //   IC-13 at 1440 x 900 beside the Hunt Analyzer the hunting ground's name stands clear of Tasks, Heroes and the gold (playtest 2026-12-24)
+//   IC-14 a popup longer than its room stands still while the widgets round it change size, at every length (owner 2026-12-24: Welcome Back "bounces up and
+//         down like crazy" on the way back into the browser): its box is read on every drawn frame
+//   IC-15 no half of a creature's frame stands out over a popup lying on it, and it is back once the popup closes (same report)
 //   IC-7  the Inventory let go low on the right stays there against the edge (H52); let go near the dock's top, or above it, it docks
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
@@ -245,6 +248,51 @@ async function nameClear({ fails, open, shot }) {
   await ctx.close();
 }
 
+/* IC-14 A POPUP STANDS STILL. Rows are added to its page, then the alerts' widget changes size as it does when one comes and goes. */
+const STILL = async (id) => {
+  const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), list = document.createElement('ul'), by = document.querySelector('[data-hs-widget="alerts"]');
+  const frame = () => new Promise((ok) => requestAnimationFrame(ok)), at = () => { const r = w.getBoundingClientRect(); return Math.round(r.top) + ' to ' + Math.round(r.bottom); };
+  const moved = []; let cut = 0;
+  list.style.cssText = 'margin:0;padding:0;list-style:none'; w.querySelector('.hs-win-body').append(list);
+  for (let n = 1; n <= 8; n++) {
+    const row = document.createElement('li'), places = []; row.textContent = 'Row ' + n; row.style.height = '90px'; list.append(row);
+    for (let k = 0; k < 6; k++) await frame();   // the longer page is measured in the frame after it is drawn
+    for (let i = 0; i < 10; i++) { by.style.minHeight = 20 + i % 2 * 3 + 'px'; for (let k = 0; k < 4; k++) { await frame(); const now = at(); if (now !== places[places.length - 1]) places.push(now); } }
+    if (w.querySelector('.hs-win-body').matches('[data-hs-trim]')) cut++;
+    if (new Set(places).size < places.length) moved.push(n + ' rows: ' + places.join(' / '));   // a longer page may take a new place; back where it was is a bounce
+  }
+  list.remove(); by.style.minHeight = '';
+  return { moved, cut };
+};
+/* IC-15: the creature's frame, shown for the measuring, with the popup `id` open and closed */
+const FRAME = (id) => {
+  const w = document.querySelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving)'), f = document.querySelector('.hi-target:not(.is-boss)'), hid = f.hidden; f.hidden = false;
+  const q = f.getBoundingClientRect(), r = w && w.getBoundingClientRect(), seen = getComputedStyle(f).visibility; f.hidden = hid;
+  return { seen, laps: !!r && r.top - 12 < q.bottom && q.top < r.bottom, at: [q.top, q.bottom, r && r.top].map(Math.round).join() };
+};
+async function frameWaits({ fails, page, size, still }) {
+  const id = 'hunt-summary'; await shut(page);
+  const show = (on) => page.evaluate((v) => { let s = document.getElementById('ic15'); if (!v) { s.remove(); return; } s = document.createElement('style'); s.id = 'ic15'; s.textContent = '.hi-target[hidden]:not(.is-boss) { display: grid !important; }'; document.head.append(s); }, on);
+  await show(true); await goto(page, id); await still(id); await page.waitForTimeout(300);
+  const a = await page.evaluate(FRAME, id); await shut(page); await page.waitForTimeout(300);
+  const b = await page.evaluate(FRAME, id); await show(false);
+  if (!a.laps) fails.push('IC-15 CONTROL: the report does not lie on the creature\'s frame' + size + ': ' + a.at);
+  if (a.laps && a.seen !== 'hidden') fails.push('IC-15 half of the creature\'s frame stands out over the report' + size + ': ' + a.at);
+  if (b.seen !== 'visible') fails.push('IC-15 the creature\'s frame does not come back as the report closes' + size);
+}
+async function standsStill({ fails, page, size, still }) {
+  let cut = 0;
+  for (const id of ['hunt-summary', 'settings']) {
+    await shut(page); await goto(page, id);
+    await page.waitForSelector('.hs-win[data-hs-win="' + id + '"]:not(.is-leaving) .hs-win-body > *', { timeout: 8000 }).catch(() => {});
+    if (!(await still(id)).w) { fails.push('IC-14 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
+    const r = await page.evaluate(STILL, id); cut += r.cut;
+    if (r.moved.length) fails.push('IC-14 ' + id + ' jumps up and down' + size + ', from its top to its foot: ' + r.moved.join(' · '));
+  }
+  if (!cut) fails.push('IC-14 CONTROL: no popup was long enough to end on a whole row' + size);
+  await shut(page);
+}
+
 async function inHunt({ fails, open, shot, shots, runs, viewport }) {
   const { ctx, page, errors, up } = await open({ viewport, before: iron }), size = ' at ' + viewport.width, low = viewport.height <= 800, look = (id) => page.evaluate(HUD, id);
   const still = async (id) => { let a = null, was = ''; for (let i = 0; i < 20; i++) { await page.waitForTimeout(200); a = await look(id); const now = JSON.stringify(a); if (i && now === was) break; was = now; } return a; };
@@ -264,6 +312,8 @@ async function inHunt({ fails, open, shot, shots, runs, viewport }) {
     await net(true); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   }
   if (runs('IC-10')) await popups({ fails, page, shot, shots, size, viewport, still });
+  if (runs('IC-15')) await frameWaits({ fails, page, size, still });
+  if (runs('IC-14')) await standsStill({ fails, page, size, still });
   if (runs('IC-6', 'IC-7', 'IC-12')) for (const [key, id] of [['h', 'hunts'], ['v', 'shop'], ['b', 'inventory']]) {
     if (!(await openWin(page, key, id))) { fails.push('IC-6 CONTROL: ' + id + ' did not open in a hunt' + size); continue; }
     const a = await still(id);
@@ -347,7 +397,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
     if (runs('IC-13')) await nameClear({ fails, open, shot });
-    if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
+    if (runs('IC-6', 'IC-7', 'IC-10', 'IC-11', 'IC-12', 'IC-14', 'IC-15')) await Promise.all(VIEWS.map((viewport) => inHunt({ fails, open, shot, shots, runs, viewport })));
   });
 }
 
@@ -386,6 +436,8 @@ const MUTANTS = [
   ['IC-11 the line lies on a boss\'s frame', 'src/styles/iron-hud.css', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { top: 208px; }', 'body:has(.is-boss-bar:not(.is-quiet)) > .conn-line { }'],
   ['IC-12 a dragged window\'s X lies under the gold', 'src/shell/window-fit.js', 'iron && hunt ? underCorner(w.offsetLeft, w.offsetWidth, hunt.corner, gap) : topEdge(iron)', 'topEdge(iron)'],
   ['IC-12 the dragged report\'s X lies under the gold', 'src/shell/window-fit.js', 'w.offsetTop - underCorner(w.offsetLeft, wide, corner, gap)', 'w.offsetTop - topEdge(true)'],
+  ['IC-14 a popup is measured with what its lists gave up', 'src/shell/window-fit.js', 'let h = wholeHeight(w), over', 'let h = w.offsetHeight, over'],
+  ['IC-15 half a creature\'s frame stands out over a popup', 'src/shell/shell.js', "framesUnder(worldHud.querySelectorAll('.hi-target'), modals);", ''],
   ['IC-7 every drop on the right docks', 'src/shell/iron-place.js', 'wm.dock(id);\n    if (offDock(y, frame.offsetTop))', 'wm.dock(id);\n    if (false)'],
   ['IC-3 a tab re-centres the window', 'src/shell/window-fit.js', 'pressed.has(w) ? drops.get(w) : null)', 'null)'],
 ];

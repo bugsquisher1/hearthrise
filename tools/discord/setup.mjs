@@ -96,6 +96,11 @@ async function read() {
   console.log(`Community ${w.community ? 'on' : 'off'} · verification level ${g.verification_level} · boost level ${g.premium_tier} · 2FA for moderators ${g.mfa_level ? 'on' : 'off'} · default notifications ${g.default_message_notifications ? 'mentions' : 'all'} · join messages in ${g.system_channel_id || 'no channel'}`);
   console.log(`features ${g.features.join(' ') || 'none'}\nroles ${[...g.roles].sort((a, b) => b.position - a.position).map((r) => `${r.name}(${r.position})`).join(' ')}\n`);
   show(w);
+  const ask = async (route) => { try { return await get(route); } catch (e) { return { error: e.message.slice(0, 200) }; } };
+  const all = await ask(`/guilds/${g.id}?with_counts=true`), invite = await ask('/invites/NH44eMUYDK?with_counts=true'), threads = await ask(`/guilds/${g.id}/threads/active`);
+  console.log(`\nmembers ${all.approximate_member_count} · the game's invite goes to ${invite.error || `${invite.guild?.id} "${invite.guild?.name}" #${invite.channel?.name} (${invite.approximate_member_count} members)`}`);
+  console.log(`threads ${threads.error || threads.threads.map((t) => `${t.id} "${t.name}" under ${w.channels.find((c) => c.id === t.parent_id)?.name || t.parent_id}`).join(' · ') || 'none open'}`);
+  for (const c of w.channels.filter((x) => (x.type === TEXT || x.type === NEWS))) { const one = await ask(`/channels/${c.id}`); if (one.error) console.log(`the bot cannot open #${c.name}`); }
 }
 
 // Where every existing channel goes. A channel nobody placed stops the run, so nothing is moved or missed by accident.

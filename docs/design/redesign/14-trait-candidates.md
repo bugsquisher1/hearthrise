@@ -676,3 +676,5 @@ Re-homed 2026-11-23 (the designer, lane/designer-reads-1123; 29-tuning-pass.md 7
 - #40 Sour Vault: Green Sickness is the only Sickness left (Breaking Blow and Lye Hands are cut).
 - #4 Worrier / #85 Red Vein
 - #87 Pit Prop / #89 Pike Wall
+
+Moved 2026-12-24, with the weapon types' own abilities, the new Talents and the stronger tank armor in: parties take less damage, so two healer Traits fell under 5% of their heals at home. #48 Kiln Watch reads 87% (was 85%): 5% to 31% of the heals on the Lime Kilns. #51 Candle Stub reads 65% (was 60%): 4.5% to 29% on Cobalt Delvings (one 20-minute hunt of four each, Steady, `tests/hunt-core/trait-rules.mjs` home).

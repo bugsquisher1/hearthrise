@@ -99,7 +99,7 @@ export const IRONHUD = {
   versus: 'Wrogowie z efektem {status}',
   same_target: 'Do zmiany celu',
   more_damage: '+{pct}% obrażeń',
-  taken: 'Otrzymywane obrażenia',
+  taken: 'Otrzymane obrażenia',
   taken_less: '−{pct}% przez {secs} s',
   removes: 'Usuwa',
   harmful: 'Szkodliwe efekty',
@@ -214,7 +214,6 @@ export const IRONHUD = {
   loot: 'Wartość łupów',
   cost: 'Koszt zapasów',
   cost_h: 'Koszt zapasów/h',
-  taken: 'Otrzymane obrażenia',
   healed: 'Wyleczone obrażenia',
   dealt: 'Zadane obrażenia',
   /* a hero's hover in the top bar */

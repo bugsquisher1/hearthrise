@@ -705,7 +705,7 @@ export function validate(rows = ABILITIES) {
   /* NO TWO WEAPON TYPES SHARE A MOVE (owner 2026-12-23), and each has its Counter (the Wand's one a element) */
   if (rows === ABILITIES) {
     for (const r of Object.values(rows)) if (r.disciplines.filter((d) => !HIDDEN_LINES.includes(d)).length > 1 && !r.universal) out.push(r.id + ': two weapon types share it');
-    for (const d of DISCIPLINE_IDS) if (!HIDDEN_LINES.includes(d) && countersOf(d).length !== (d === 'destruction' ? 2 : 1)) out.push(d + ': its Counters are ' + countersOf(d).join(', '));
+    for (const d of DISCIPLINE_IDS) if (!HIDDEN_LINES.includes(/** @type {any} */ (d)) && countersOf(d).length !== (d === 'destruction' ? 2 : 1)) out.push(d + ': its Counters are ' + countersOf(d).join(', '));
   }
   return out;
 }

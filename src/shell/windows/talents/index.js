@@ -27,6 +27,7 @@ import { FULL, fxKey, isPick, keepsBoth, pickName, ranksOn, roadsOf, share, sign
 
 const attrsOf = (o) => Object.entries(o || {}).map(([k, v]) => ' ' + k + '="' + esc(String(v)) + '"').join('');
 const tab = (label, n, on, act, attrs) => '<button type="button" role="tab" class="hw-tab" data-hs-act="' + act + '" aria-selected="' + on + '"' + attrsOf(attrs) + '>' + esc(label) + (n ? '<b>' + whole(n) + '</b>' : '') + '</button>';
+/** @param {string} label @param {string} act @param {{ primary?: boolean, off?: boolean, attrs?: object }} [o] */
 const press = (label, act, o = {}) => '<button type="button" class="hh-tool' + (o.primary && !o.off ? ' is-primary' : '') + '" data-hs-act="' + act + '"' + attrsOf(o.attrs) + (o.off ? ' disabled' : '') + '>' + esc(label) + '</button>';
 const line = (label, value, tone = '') => '<p class="hw-row"><span>' + esc(label) + '</span><b' + (tone ? ' class="is-' + tone + '"' : '') + '>' + esc(value) + '</b></p>';
 

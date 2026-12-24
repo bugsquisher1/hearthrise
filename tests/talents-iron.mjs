@@ -219,7 +219,7 @@ async function checks(overrides, shots, opts) {
       await q.ctx.close();
     }
     if (runs('TI-9')) {
-      const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, MID) });
+      const { ctx, page, up } = await start({ viewport: { width: 1920, height: 1080 }, mutateEnv: hero(22, AT22) });
       if (!up || !(await opened(page))) fails.push('TI-9 CONTROL: the window did not open');
       else {
         const ends = await page.evaluate((w) => { const e = [...document.querySelectorAll(w + '[data-ic-tip]')].map((n, i) => [i, n.getBoundingClientRect()]).filter(([, r]) => r.width && r.height && r.top > 150 && r.bottom < 850).sort((a, b) => a[1].left - b[1].left); return e.length > 1 ? [e[0][0], e[e.length - 1][0]] : []; }, W);

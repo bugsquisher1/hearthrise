@@ -705,8 +705,8 @@ const cases = {
      never casts, so it never pays Magic XP for nothing), and it pays Magic at the physical builds' quarter. */
   'mend-heals-only-the-hurt': (M) => {
     /* MEND IS EACH WEAPON'S OWN RECOVERY (owner 2026-12-23: "no weapons share skills anymore"): a saved bar's Mend slot plays the move that took over
-       from it (abilities.js `takes`), and a wand or a staff, which has none, drops the slot. The stored slot keeps its conditions. */
-    const own = { shield: 'stand_fast', sword: 'reprisal', hammer: 'dig_in', axe: 'red_harvest', bow: 'bind_wounds', crossbow: 'take_cover', wand: null, staff: null };
+       from it (abilities.js `takes`), and a wand, which has none, drops the slot. The stored slot keeps its conditions. */
+    const own = { shield: 'stand_fast', sword: 'reprisal', hammer: 'dig_in', axe: 'red_harvest', bow: 'bind_wounds', crossbow: 'take_cover', wand: null, staff: 'clear_spring' };
     for (const [w, id] of Object.entries(own)) {
       const saved = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 40 }], join: 'and' };
       const got = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [saved], partyRoles: [] }).slots.find((r) => r.slot.conditions.some((c) => c.metric === 'self_hp_pct' && c.value === 40));

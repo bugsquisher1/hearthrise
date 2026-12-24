@@ -2299,3 +2299,20 @@ Those 84 hunts fell back 37 times before and 3 after. Nobody died. Over three se
 **Two kill rates re-cut (C7, `tests/level-curve.mjs`).** On most grounds a hammer four with its healer last earns what it did before (every scale ground played both ways, 3 sets of dice, 2 hours). At the Charwood it holds step 88 where it held 38, and read 1.26 of the hours table at Level 142 and 1.29 at 150 (1.08 and 1.10 before; the band is 0.8 to 1.2). The Flooded Wing, which is not open, read 1.22 at 170. `refKillsHead` 125 to 137 and 133 to 138 puts them at 1.15, 1.18 and 1.17. Not lower: a four behind a shield holds at the Charwood what it held (0.98 to 1.04 of the table at its hold with a Mage, 0.73 to 0.90 without), so it gains nothing and pays the whole cut. The Charwood's drops keep their hours (`tools/gen-drop-hours.mjs`; its row in 1635).
 
 **Pace.** With v0.3.39's early Levels (Sewer 5 to 9, Thicket 8 to 14, Wickstead 12 to 18), a hammer or tank start reaches Level 26 in about 32 h and a Mage start in 28 (39 and 34 before, 36.7 planned). Overall pace is its own pass; nothing here is trimmed for it.
+
+### v0.3.42: the pay and the depths set again (2026-12-24)
+
+Measured with the weapon types' own abilities, the new Talents' instrument (none learned) and the heavier plate beside a shield in.
+
+| Ground | What moved | Why |
+|---|---|---|
+| Quickthorn Maze | floor 125 to 150, reference hold 240 to 255 | an arriving four read Depth 7 of 20, now 3 |
+| The Tanyards | floor 90 to 95, hold 165 to 180, coin 4780 to 5220 | Depth 6, now 4; first 2 h paid 0.93 of the wage |
+| Gallowgate | floor 40 to 55, hold 120 to 130, coin 2990 to 2800 | Depth 6, now 2; first 2 h paid 1.08 |
+| Cobalt Delvings, Charwood | coin 3260 to 3750, 2330 to 2800 | first 2 h paid 0.90 and 0.87 of the wage |
+| Lime Kilns, Sallow Moss | coin 4400 to 4100, 3700 to 3450 | first 2 h paid 1.11 and 1.10 |
+| Coppercap Warrens | kills a head 120 to 125, coin 3650 to 3500 | a hammer four read 1.20x the hours; its gold an hour stays |
+| Pyre Field, Ash Gardens | kills a head 150 to 156, 140 to 155 | 1.21x the hours; a lone tank earned more on the Gardens than on the Tanyards |
+| Mosslight Glade | floor 0 to 10 | as its evidence cuts it |
+
+First hours: the mixed four at the reference Level, 6 seeds x 2 h from the floor, income before supplies over the wage (`tests/danger-band-pins.json` `firstHours`).

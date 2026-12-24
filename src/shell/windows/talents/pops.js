@@ -62,7 +62,7 @@ function autoPop(v, sc) {
     facts: [[t('roads.strength'), ROAD_SAYS[r.id].plus, 'gain'], [t('roads.tradeoff'), ROAD_SAYS[r.id].minus, 'loss']] }));
   return { title: t(back ? 'roads.refunded' : 'roads.auto'), across: back,
     acts: [btn(t(v.tl.asks ? 'roads.by_hand' : v.tl.auto ? 'roads.turn_off' : 'roads.cancel'), v.tl.asks || v.tl.auto ? 'tl-auto-off' : 'tl-pop', { attrs: v.tl.asks || v.tl.auto ? {} : { 'data-pop': '' }, off: v.busy }), btn(t('roads.follow_road'), 'tl-auto-on', { primary: true, off: v.busy })],
-    parts: (back ? [row(t('roads.road_available'), whole(v.tl.points.road)), row(t('roads.hearth_available'), whole(v.tl.points.hearth)), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
+    parts: /** @type {any[]} */ (back ? [row(t('roads.road_available'), whole(v.tl.points.road)), row(t('roads.hearth_available'), whole(v.tl.points.hearth)), row(t('roads.reset_cost'), t('roads.free')), { p: 'gap' }] : [])
       .concat({ p: 'sec', text: t('roads.follow') }, back ? { p: 'list', across: true, rows: list } : list) };
 }
 /** The Road picked in the Auto-Allocate panel: the one pressed, the one followed, the furthest walked, else the weapon's first. */
@@ -81,8 +81,8 @@ function savedPop(v, sc) {
     : list.map((b) => { const x = savedRow(v, b), deep = deepRoads(b.build), main = mainRoad(b.build);
       return { p: 'choice', act: 'tl-build', attrs: { 'data-build': b.id }, icon: main ? ['road', main] : ['weapon', b.weapon], name: buildName(b), small: weaponName(b.weapon) + (deep.length ? ', ' + deep.map((id) => roadOf(id).n).join(' & ') : ''), on: b.id === sc.build, dim: !!x.why && !x.active, value: value(x),
         under: x.active || x.why === 'level' ? '' : t(b.used ? 'roads.in_town' : 'roads.new_build') }; });
-  const parts = [{ p: 'list', rows }, row(t('roads.saved_n'), t('roads.rank_max', { n: list ? list.length : v.tl.builds, max: ROAD_RULES.savedBuildsMax })), row(t('roads.switching'), t('roads.free_town')),
-    row(t('roads.new_builds'), v.now < FREE_TO ? t('roads.free_until', { level: FREE_TO }) : free ? t('roads.new_free', { n: free, max: ROAD_RULES.newBuildsFree }) : q ? (q.price ? gold(q.price) : priceWords(v, q)) : t('roads.no_resets'), { card: { name: t('roads.new_builds'), sub: weaponName(v.weapon) } })];
+  const parts = /** @type {any[]} */ ([{ p: 'list', rows }, row(t('roads.saved_n'), t('roads.rank_max', { n: list ? list.length : v.tl.builds, max: ROAD_RULES.savedBuildsMax })), row(t('roads.switching'), t('roads.free_town')),
+    row(t('roads.new_builds'), v.now < FREE_TO ? t('roads.free_until', { level: FREE_TO }) : free ? t('roads.new_free', { n: free, max: ROAD_RULES.newBuildsFree }) : q ? (q.price ? gold(q.price) : priceWords(v, q)) : t('roads.no_resets'), { card: { name: t('roads.new_builds'), sub: weaponName(v.weapon) } })]);
   if (at) parts.push({ p: 'name', value: buildName(at), label: t('roads.build_name'), id: at.id });
   return { title: t('roads.saved'), parts, acts: at ? [btn(t('roads.delete_build'), 'tl-delete', { off: v.busy || at.active }), btn(t('roads.use_build'), 'tl-use', { primary: !s.why, off: !!s.why || v.busy })]
     : [btn(t('roads.save_current'), 'tl-save', { off: v.busy || !list || list.length >= ROAD_RULES.savedBuildsMax || !spentRoad(buildOf(v.tl, v.weapon)) })] };

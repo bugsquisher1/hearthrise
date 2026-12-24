@@ -214,7 +214,6 @@ export const IRONHUD = {
   loot: 'Valor dos Espólios',
   cost: 'Custo dos Suprimentos',
   cost_h: 'Custo dos Suprimentos/h',
-  taken: 'Dano Sofrido',
   healed: 'Cura Realizada',
   dealt: 'Dano Causado',
   /* a hero's hover in the top bar */

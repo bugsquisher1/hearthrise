@@ -224,7 +224,6 @@ export const IRONHUD_TEXT = Object.freeze({
   loot: 'Loot Value',
   cost: 'Supply Cost',
   cost_h: 'Supply Cost/h',
-  taken: 'Damage Taken',
   healed: 'Healing Done',
   dealt: 'Damage Dealt',
   /* a hero's hover in the top bar */

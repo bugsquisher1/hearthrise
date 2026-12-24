@@ -234,7 +234,8 @@ export const attributeOf = (id) => HEARTH.find((h) => h.id === id) || null;
 export const favoredOf = (id) => FAVORED.find((f) => f.id === id) || null;
 
 /** Every problem with the rows (or `d`, tables of the same shape: a test plants a defective one), as strings. Empty = valid.
-    `known` { weapons, roles } (ids, src/data/abilities.js and monster-roles.js) is handed in: this module imports nothing. */
+    `known` { weapons, roles } (ids, src/data/abilities.js and monster-roles.js) is handed in: this module imports nothing.
+    @param {any} [d] @param {{ weapons?: string[], roles?: string[] }} [known] */
 export function validate(d = {}, known = {}) {
   const roads = d.roads || ROADS, hearth = d.hearth || HEARTH, enemies = d.favored || FAVORED;
   const out = [], ids = new Set(), perWeapon = new Map();

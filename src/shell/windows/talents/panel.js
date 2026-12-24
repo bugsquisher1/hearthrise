@@ -59,7 +59,8 @@ export function pickedAt(v, sc, id, k) {
   const c = STEPS[k], held = stepsOn(v.b, id) > k ? v.b.picks[id + '.' + c] : null, r = roadOf(id);
   return r[c].some((o) => o.id === sc.pick) ? sc.pick : held || r[c][0].id;
 }
-/** What the picked talent's press takes: { kind: 'step' | 'switch' | 'rank' | 'bonus', id, k?, n, build, block }, or null (nothing to learn here). */
+/** What the picked talent's press takes: { kind: 'step' | 'switch' | 'rank' | 'bonus', id, k?, n, build, block }, or null (nothing to learn here).
+    @returns {any} */
 export function pressOf(v, sc) {
   const { kind, id, n } = split(sc.sel);
   if (kind === 's') {
@@ -111,7 +112,7 @@ function vowPanel(v, sc, p, r, k) {
 function pickPanel(v, sc, p, r, k) {
   const c = STEPS[k], got = stepsOn(v.b, r.id) > k, both = got && keepsBoth(v.b, r.id, c), held = got ? v.b.picks[r.id + '.' + c] : null, picked = pickedAt(v, sc, r.id, k), at = r[c].findIndex((o) => o.id === picked);
   const [state, tone] = stepState(v, r.id, k), badge = t(tone === 'planned' ? 'roads.planned' : 'roads.learned');
-  const out = [head(['talent', r.id, c, at], pickName(r.id, c), t('roads.choose_of', { road: r.n }), state, tone)];
+  const out = /** @type {any[]} */ ([head(['talent', r.id, c, at], pickName(r.id, c), t('roads.choose_of', { road: r.n }), state, tone)]);
   r[c].forEach((o, i) => out.push({ p: 'option', id: o.id, icon: ['talent', r.id, c, i], name: o.n, badge: both || o.id === held ? badge : '', on: o.id === picked, off: both, lines: saysAll(o.fx, v.weapon) }));
   out.push(...changesFor(v, p, got ? 'roads.after_switch' : 'roads.after'));
   if (p && p.kind === 'step') out.push(takeAct(v, p, t('roads.learn')));

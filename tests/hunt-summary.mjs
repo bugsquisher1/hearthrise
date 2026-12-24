@@ -1906,7 +1906,7 @@ const MUTANTS = [
   { test: 'A6', file: RECORDER, from: "  if (!s || s.ended) return null;\n  const an = analyzerOf(cs);", to: "  if (!s) return null;\n  const an = analyzerOf(cs);" },
   { test: 'A3', file: SESSION, from: 'for (const [f, v] of Object.entries({ ...this._sent, ...this._pending })) this._record', to: 'for (const [f, v] of Object.entries({ ...this._sent })) this._record' },
   { test: 'A4', file: 'src/session/residue-put.js', from: 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', to: 'cs._pending = {};' },
-  { test: 'A4', file: RESIDUE, from: 'if (back === undefined || JSON.stringify(back) !== JSON.stringify(v)) out[f] = v;', to: 'out[f] = v;' },
+  { test: 'A4', file: RESIDUE, from: 'if (back === undefined || sameText(back) !== sameText(v)) out[f] = v;', to: 'out[f] = v;' },
   { test: 'D1', file: EXPLAIN, from: "t('battle.hit_times', { count: g.amounts.length,", to: "t('battle.hit_times', { count: 1," },
   { test: 'D1', file: EXPLAIN, from: "else if (to - lastHeal >= 3000)", to: "else if (false)" },
   { test: 'D1', file: EXPLAIN, from: "for (const o of who.others || []) if", to: "for (const o of []) if" },

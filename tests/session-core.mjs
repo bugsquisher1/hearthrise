@@ -28,6 +28,7 @@
 //          still lets the screen go
 //   GLANCE-4 a glance's purse and Storage reach every other hero (raise-only), the depot stays the whole answers'
 //   RES-1  the residue is an allowlist: unknown client_state fields never arrive
+//   RES-2  a setting put and handed back in the server's own key order is seen back (another device's change then shows)
 //   ISO-1  two characters never share a record, a topic, a listener or a residue write
 //   ISO-2  a frame for one character changes only that one
 //   CHAN-1 every join of a character's topic re-reads the character once (hello); a dropped
@@ -663,6 +664,25 @@ async function rules(M) {
     if (Object.keys(a.residue).join() !== 'hudLayout') return 'non-allowlisted residue arrived: ' + Object.keys(a.residue);
     if ('client_state' in a.data) return 'client_state leaked into the record data';
     return (R.residueOf({ hudLayout: { desktop: { v: { opacity: 9 } } } }).hudLayout.desktop.v.opacity === 1) || 'residue not sanitized';
+  });
+
+  /* RES-2: jsonb hands a map back with its keys in its own order (by length, then by letter). A put seen back that way is seen back: held as
+     unseen it hid the same setting changed on another device, and this page's next write went over it. */
+  await t('RES-2', () => {
+    const jsonb = (v) => (Array.isArray(v) ? v.map(jsonb) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map((k) => [k, jsonb(v[k])])) : v);
+    const put = { hudLayout: { desktop: { minimap: { visible: false }, log: { visible: true } } }, combatText: { status: { regular: true }, heal: { boss: false } },
+      hudFolds: { 'party.loot': true, 'bag.a': false }, winSize: { storage: [400, 400], bag: [300, 300] }, winPlace: { at: 5, to: { storage: [1, 2], chat: [3, 4] } },
+      jobsDone: { last: null, n: { woodcutting: 1, fish: 2 } }, bagSeen: { iron_sword: [1, 1], egg: [2, 1] }, storeSeen: { iron_sword: [1, 1], egg: [2, 1] },
+      huntStart: { s: 'a', lv: 3, sk: { sword: 2, axe: 1 }, fx: { watch: 3, foe: 1 } } };
+    for (const [f, v] of Object.entries(put)) {
+      const sent = { [f]: R.sanitizeResidueField(f, v) }, back = R.residueOf(jsonb(sent));
+      if (JSON.stringify(jsonb(sent)) === JSON.stringify(sent)) return 'the case no longer builds its situation: ' + f + ' is already in the server\'s order';
+      if (Object.keys(R.unconfirmedResidue(sent, back)).length) return f + ' came back whole and still counts as never seen';
+    }
+    const sent = { winSize: R.sanitizeResidueField('winSize', put.winSize) };
+    if (!R.unconfirmedResidue(sent, { winSize: { bag: [300, 300], storage: [400, 401] } }).winSize) return 'another value counts as the one that was sent';
+    return !!R.unconfirmedResidue({ x: [1, 2] }, { x: [2, 1] }).x || 'a list in another order counts as the one that was sent';
   });
 
   await t('ISO-1', async () => {
@@ -3880,6 +3900,7 @@ const MUTANTS = [
   ['a join sends no hello', 'src/session/character-session.js', "if (!this._huntOpen()) this.hello(); else if (lost", "if (lost"],
   ['[HUNT-5] a join after a loss reads no hero off screen', 'src/session/character-session.js', ' else if (lost && !this._viewed) this.resync();', ''],
   ['[HUNT-5] a first join reads a hunting hero off screen', 'src/session/character-session.js', 'else if (lost && ', 'else if ('],
+  ['[RES-2] a put is seen back only in the same key order', 'src/session/residue.js', 'sameText(back) !== sameText(v)', 'JSON.stringify(back) !== JSON.stringify(v)'],
   ['a leave inside the channel callback recurses', 'src/session/character-session.js', "    const leave = this._leave;\n    this._leave = null;\n    if (leave) { try { leave(); } catch (e) { /* already gone */ } }", "    if (this._leave) { try { this._leave(); } catch (e) { /* already gone */ } this._leave = null; }"],
   ['a dropped channel is never re-joined', 'src/session/character-session.js', "this._retry = this._setTimer(() => { this._retry = null; this.connect(); }, reconnectDelay(++this._attempt));", "this._retry = null;"],
   ['a version gap asks the engine', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    if (f.env && this._record && f.env.version > this._record.version + 1) this.hello();\n    return f.env !== null && this._take(f.env, FRAME_EVENT);'],

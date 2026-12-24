@@ -184,7 +184,9 @@ async function onceReading(db) {
     /* THE LOCK ROOM: with none to spare it refuses, and nothing has moved (the full arm below reads the bags) */
     const room = ONCE.replace(')::bigint) / 4;', ')::bigint) * 0;');
     if (room === ONCE) throw harness('SS-ONCE: the lock room is not in the file as read');
+    await db.query('savepoint lock_room');
     const full = await db.query(room).then(() => 'it ran', (e) => String(e.message));
+    await db.query('rollback to savepoint lock_room');
     if (!/locks to hold/.test(full)) throw harness('SS-ONCE: no lock room, and ' + full);
     await db.query(ONCE);
     await db.query('drop trigger zz_ss_other on public.account_bank');

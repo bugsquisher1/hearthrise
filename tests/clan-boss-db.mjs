@@ -252,9 +252,9 @@ async function fightArm(boot) {
   await db.query('update public.hr_clan_boss_fighters set fight_ms = $2, falls = $3 where user_id = $1', [B, 2 * HOUR, c.claimFalls]);
   /* THE PIECES, beside a full party with all its Health in: what the other member's heroes put in before the fall, the most it brought, and the clan's points past his
      Health. A lone hero counts two fifths of a full party, two heroes three; one brought after the fall counts as the points reach its Health, and never takes a piece away */
-  const share = c.hoursEach * c.pointsPartyHour / c.partyFull, laid = [];
+  const share = c.hoursEach * c.pointsPartyHour / c.partyFull, enough = Math.ceil(1.5 * share), laid = [];
   const CASES = [['a full party', 4000, 4, 0, 1], ['two heroes', 2000, 2, 0, 1], ['a lone hero', 1000, 1, 0, 0], ['two heroes, then four after the fall', 2000, 4, 0, 1],
-    ['a four after the fall, nothing dealt for it', 0, 4, 0, 0], ['a four after the fall, a point under', 0, 4, 1.5 * share - 1, 0], ['a four after the fall, enough dealt', 0, 4, 1.5 * share, 1]];
+    ['a four after the fall, nothing dealt for it', 0, 4, 0, 0], ['a four after the fall, a point under', 0, 4, enough - 1, 0], ['a four after the fall, enough dealt', 0, 4, enough, 1]];
   for (const [, weight, heroes, over] of CASES) await whatIf(db, async () => {
     await db.query('update public.hr_clan_boss_fighters set weight = $2, heroes = $3, milli = 0, late_milli = $4::bigint * 1000 where user_id = $1', [B, weight, heroes, over]);
     await db.query('update public.hr_clan_boss_fighters set weight = 4000, heroes = 4, milli = (select size from public.hr_clan_boss_fights) * 1000, late_milli = 0 where user_id = $1', [A]);

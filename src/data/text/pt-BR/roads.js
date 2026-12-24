@@ -228,7 +228,7 @@ export const ROADS = {
   max: 'Máximo',
   limit: 'Limite',
   party: 'Grupo',
-  auto: 'Distribuição Automática de Pontos',
+  auto: 'Distribuição Automática',
   off: 'Desligada',
   on: 'Ligada',
   auto_tip: 'Gasta os pontos atuais e futuros em um Caminho e nos atributos que combinam com ele, mesmo com o jogo fechado. Juramentos são escolhidos manualmente.',

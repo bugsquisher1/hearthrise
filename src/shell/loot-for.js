@@ -25,6 +25,7 @@ import { gainsOf } from './upgrade-plan.js';
 import { equipmentOf, nameOf, presetsOf } from '../session/item-sections.js';
 import { settingsOf } from '../session/hunt-sections.js';
 import { itemName } from './widgets/bits.js';
+import { itemTraits } from '../render/source-names.js';
 import { t } from '../render/player-text.js';
 
 /* The order a find's uses are told in: one that puts it on now first */
@@ -156,7 +157,7 @@ function worse(a, b) {
  * 2026-12-23, "junk gear is not being sold": 5 Reinforced Platelegs, 4 True Swords). Now:
  *   a saved loadout   the copies it wears and the hero does not (core/upgrade-pick.js loadoutNeeds: played 2026-12-23, the sale took Loadout 3's helm)
  *   each hero         one of each piece it has a use for (two of a ring), the viewed hero first, a copy never counted for two heroes; never one
- *                     another piece it is left beats on every number (a plain Iron Helm beside a True one). A sidegrade counts for the hero that
+ *                     better pieces beat on every number and fill its places (a plain Iron Helm beside a True one). A sidegrade counts for the hero that
  *                     holds it alone: two tanks each kept the other's too, in both bags
  *   another weight    armor of the hero's item Level or over (offWeightKept): the best one of a slot and weight
  */
@@ -169,8 +170,11 @@ export function keepsOf(cs, bag, heroes) {
     if (!list.includes(h)) continue;
     const uses = bag.filter((r) => left.get(r.id) > 0).map((r) => ({ id: r.id, j: judgeFor(h, r.id) }))
       .filter((u) => u.j && (h === cs ? u.j.verdict !== 'upgrade' || picked.has(u.id) : u.j.verdict !== 'sidegrade'));
-    const beaten = (u) => u.j.after && uses.some((o) => o !== u && o.j.after && o.j.slot === u.j.slot && worse(u.j.after, o.j.after));
-    for (const u of uses.filter((x) => !beaten(x))) claim(u.id, expandItemSlot(ITEMS[u.id].slot).length);
+    /* beaten: better pieces fill every place it has, two for a ring; one with a Trait of its own never is, since no number here holds its rule */
+    const places = (u) => expandItemSlot(ITEMS[u.id].slot).length;
+    const beaten = (u) => u.j.after && !itemTraits(u.id).length
+      && uses.filter((o) => o !== u && o.j.after && o.j.slot === u.j.slot && worse(u.j.after, o.j.after)).reduce((n, o) => n + left.get(o.id), 0) >= places(u);
+    for (const u of uses.filter((x) => !beaten(x))) claim(u.id, places(u));
   }
   const best = new Map();
   for (const { id } of bag) {

@@ -89,6 +89,11 @@ export function checks(o = {}) {
     ['grave_guards_mail', 'mithril_platebody', tank, 'tank', true], ['grave_guards_mail', 'mithril_platebody', mage, 'mage', true], ['grave_guards_mail', 'mithril_platebody', axes, 'hatchet hero', false],
     ['pikemans_gauntlets', 'mithril_gauntlets', tank, 'tank', true], ['pikemans_gauntlets', 'mithril_gauntlets', axes, 'hatchet hero', false], ['stokers_ring', 'ruby_signet', mage, 'mage', true], ['stokers_ring', 'ruby_signet', bow, 'ranger', false],
     ['slake_waders', 'steel_boots', bow, 'ranger', true], ['bannermans_pavise', 'coppercap_shield', { weapon: 'steel_sword', shield: 'mithril_faced_shield' }, 'tank', true]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
+  /* a rule that names an ability holds for each weapon's own in that place (abilities.js isMove), and one of several is enough (review 2026-12-24: six Signatures read as unused on weapons that play them) */
+  const sword = { weapon: 'steel_sword' }, xbow = { weapon: 'maple_crossbow' };
+  for (const [sig, base, eq, who, on] of [['kobold_idol', 'ruby_signet', sword, 'sword hero', true], ['charred_sabre', 'steel_sword', sword, 'sword hero', true], ['pikemans_gauntlets', 'mithril_gauntlets', sword, 'sword hero', true], ['barrow_knights_blade', 'steel_sword', sword, 'sword hero', true],
+    ['barrow_knights_blade', 'steel_sword', tank, 'tank', true], ['fleshers_strop', 'ruby_signet', xbow, 'crossbow hero', true], ['ferry_pennies', 'ruby_signet', axes, 'hatchet hero', true], ['ferry_pennies', 'ruby_signet', healer, 'healer', true], ['ferry_pennies', 'ruby_signet', mage, 'mage', false],
+    ['kobold_idol', 'ruby_signet', axes, 'hatchet hero', false], ['fleshers_strop', 'ruby_signet', tank, 'tank', false]]) must('ID-3', sigOn(sig, base, eq) === on, sig + ' reads as ' + (on ? 'no ' : '') + 'help for a ' + who);
   /* ID-4 */
   const ring = V.itemOf('ruby_signet'), one = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet' }, melee))), two = V.slotFor(ring, hero(0, Object.assign({ ring1: 'ruby_signet', ring2: 'copper_ring' }, melee)));
   must('ID-4', one === 'ring2' && two === 'ring2', 'a second ring goes to ' + one + ', a third to ' + two);

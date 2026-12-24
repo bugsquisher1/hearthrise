@@ -10,6 +10,9 @@
 // Every other browser test runs in Chromium (tests/perf-budget.mjs also measures Firefox), so a fault only Safari has reached a
 // player first. This plays the real page on the local world (tools/qa/local-world.mjs, nothing leaves the machine): the sign-up
 // and sign-in screens, town, every window a settled Level 25 hero can open, a hunt that fights, leaving it, and a reload.
+//   ... --sheets   with both engines: each picture beside the other engine's, on JPEG sheets in the log too (base64 between
+//                  SHEET lines), for a reader with the log and no way to the artifact
+//
 //   SW-1 the page raises no error and asks for no file it lacks
 //   SW-2 the world is drawn: its canvas holds a picture, in town and in a hunt, and the hunt's picture moves
 //   SW-3 each window opens with words in it, lies inside the screen, and closes by a tap on its own close
@@ -20,11 +23,12 @@
 // Runs nightly in .github/workflows/safari-walk.yml, never on a release. WebKit: `npx playwright install --with-deps webkit`.
 // mutant-anchors: none — a nightly walk of the real page, no guard of the source; --selftest plants a fault for each rule
 // ════════════════════════════════════════════════════════════════════════
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { devices } from 'playwright';
+import { chromium, devices } from 'playwright';
 import { openWorld } from './local-world.mjs';
+import { launchOptions } from '../../tests/_chrome.mjs';
 import { settleHero } from './settled-hero.mjs';
 import { SHELL_WINDOWS } from '../../src/data/shell-windows.js';
 
@@ -200,6 +204,34 @@ async function walk(engine, name) {
   return { engine, device: name, seconds: Math.round((Date.now() - t0) / 1000), faults, windows, errors: p.errors };
 }
 
+/** Pairs of pictures, the first engine's on the left, eight a sheet, drawn by the headless Chromium. */
+async function sheets() {
+  const browser = await chromium.launch(launchOptions({ headless: true })), page = await browser.newPage();
+  const slugOf = (engine, name) => (engine + '-' + name).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  for (const name of DEVICES) {
+    const [a, b] = ENGINES.map((e) => join(OUT, slugOf(e, name)));
+    const files = (existsSync(a) ? readdirSync(a) : []).filter((f) => existsSync(join(b, f))).sort();
+    for (let i = 0; i < files.length; i += 8) {
+      const pairs = files.slice(i, i + 8).map((f) => [f, ...[a, b].map((d) => 'data:image/png;base64,' + readFileSync(join(d, f)).toString('base64'))]);
+      const jpeg = await page.evaluate(async (pairs) => {
+        const load = (src) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
+        const W = 640, all = await Promise.all(pairs.map(async ([f, x, y]) => [f, await load(x), await load(y)]));
+        const H = Math.round(all[0][1].height * W / all[0][1].width) + 16;
+        const c = document.createElement('canvas');
+        c.width = W * 2; c.height = H * all.length;
+        const g = c.getContext('2d');
+        g.font = '12px sans-serif';
+        all.forEach(([f, x, y], k) => { g.fillStyle = '#fff'; g.fillText(f, 4, k * H + 12); g.drawImage(x, 0, k * H + 16, W, H - 16); g.drawImage(y, W, k * H + 16, W, H - 16); });
+        return c.toDataURL('image/jpeg', 0.72).split(',')[1];
+      }, pairs);
+      const id = slugOf('sheet', name) + '-' + (i / 8 + 1);
+      writeFileSync(join(OUT, id + '.jpg'), Buffer.from(jpeg, 'base64'));
+      console.log('SHEET ' + id + '\n' + jpeg.match(/.{1,6000}/g).join('\n') + '\nSHEET END');
+    }
+  }
+  await browser.close();
+}
+
 mkdirSync(OUT, { recursive: true });
 const runs = [];
 let broke = false;
@@ -210,6 +242,7 @@ for (const name of DEVICES) for (const engine of ENGINES) {
   }
 }
 await world.close();
+if (argv.includes('--sheets') && ENGINES.length > 1) await sheets();
 /* A window one engine opens and another does not is a fault of the one that did not */
 for (const r of runs) for (const o of runs) if (o.device === r.device && o.engine !== r.engine) {
   for (const id of Object.keys(o.windows)) if (o.windows[id] && r.windows[id] === null) r.faults.push(`SW-3 ${id} opens in ${o.engine}, not here`);

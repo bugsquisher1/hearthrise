@@ -26,7 +26,7 @@ import { pieceName } from '../../piece-words.js';
 import { actionIconHtml, itemIconHtml, itemName, skillName } from '../../widgets/bits.js';
 import { KIND_NAME, foodTipHtml } from '../../widgets/iron-supplies.js';
 import { emptyTipHtml, whenRows } from '../../widgets/iron-waits.js';
-import { slotNumbers } from '../../widgets/iron-slots.js';
+import { abilitySays, slotNumbers } from '../../widgets/iron-slots.js';
 import { gem } from '../character/iron-parts.js';
 import { showHtml, showTip, tipHtml } from '../item-tip.js';
 
@@ -171,7 +171,7 @@ export function slotTip(ctx, b, i) {
     if (!k) return IK.tip({ name: actionName(a) }, off, whenRows(sl));
     const f = factsOf(a, { bag: carriedOf(cs), store: b.store, skills: skillsOf(cs), set: b.set, role: b.role });
     return IK.tip({ icon: ABILITY_ART.includes(a.id) ? ABILITY_DIR + a.id + '.png' : null, name: actionName(a), sub: t('ironhud.ability', { skill: skillName(k.skill) }) },
-      off + p(f.type) + f.effect.filter((x) => !f.numbers.includes(x)).map(p).join('') + slotNumbers(k, null, b.store), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
+      off + p(abilitySays(a.id)) + f.effect.filter((x) => !f.numbers.includes(x)).map(p).join('') + slotNumbers(k, null, b.store), IK.row(t('ironhud.priority'), String(b.rank.get(i))) + whenRows(sl));
   }
   const c = CONSUMABLES[a.id], n = b.counts.get(keyOfAction(a)) || 0;
   if (c) { const row = c.source === 'store' ? b.store.find((r) => r.id === a.id) : null; return foodTipHtml(ctx, { kind: c.kind === 'drink' ? 'drink' : 'food', id: a.id, n, price: row ? row.price : null }, (_, amount) => amount, sl); }

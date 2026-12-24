@@ -14,6 +14,7 @@
 //
 // Display only: a press opens Configure Action or sends the one slot intent the caller owns (iron-bar.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ability.js';
 import '../../data/text/late/ironhud.js';
 import { cooldownOf } from '../../hunt-view/cast-view.js';
 import { ABILITIES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
@@ -159,6 +160,9 @@ const TONE = Object.freeze({ ready: 'gain', cast: 'gold', cool: 'gold', wait: 'w
 
 const spanWords = ([lo, hi]) => (lo === hi ? whole(lo) : whole(lo) + '–' + whole(hi));
 
+/** What ability `id` does, in a sentence or two (src/data/text/ability.js): first in its tooltip and beside the list of Configure Action. */
+export const abilitySays = (id) => t('ability.does_' + id);
+
 /** One cast against the hero's own basic attack or Max Health, on average: '120% of Basic Attack × 2', or '' for one that lands no number. `k`: castOf's. */
 export function landsWords(k) {
   const r = k.row, over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
@@ -245,7 +249,7 @@ export function slotTipHtml(v) {
   const f = factsOf(sl.action, v.facts), extra = f.effect.filter((x) => !f.numbers.includes(x));
   const mana = live ? live.mana : k.mana;
   const p = (words) => (words ? '<p>' + esc(words) + '</p>' : '');
-  const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + p(f.type) + extra.map(p).join('')
+  const body = stateRows({ ...v, mana }) + '<div class="ik-tip-rule"></div>' + p(abilitySays(sl.action.id)) + extra.map(p).join('')
     + slotNumbers(k, live, st.k === 'miss' || st.k === 'lock' ? null : v.store);
   const foot = v.rank === null || st.k === 'lock' ? '' : IK.row(t('ironhud.priority'), String(v.rank)) + (partyOnly(k.row, v.role) ? IK.row(t('ironhud.party_only'), t('ironhud.yes')) : '') + whenRows(sl);
   return IK.tip({ icon: ABILITY_ART.includes(sl.action.id) ? ABILITY_DIR + sl.action.id + '.png' : null, name: actionName(sl.action), sub: t('ironhud.ability', { skill: skillName(k.skill) }) }, body, foot);

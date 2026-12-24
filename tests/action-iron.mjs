@@ -45,11 +45,14 @@
 import { wait, pageRun, plain, mutate, openWin, pushEnvelope, sent } from './_alpha-windows.mjs';
 import * as L from './_loadout-scenes.mjs';
 import { readFileSync } from 'node:fs';
+import { IRONHUD as PT } from '../src/data/text/pt-BR/ironhud.js';
+import { IRONHUD as PL } from '../src/data/text/pl-PL/ironhud.js';
 
 const DIR = 'src/shell/windows/action-iron/';
 const WIN = '.hs-win[data-hs-win="configure-action"]:not(.is-leaving) ', C = '.cfa ';
 const SIZES = [[1366, 768], [1911, 936]], LOW = [[1366, 603], [1280, 555]];   // LOW: small laptops, 1366x641 and 1280x593, less the 38 px a real ground's name takes from the window in a hunt (played 2026-12-23)
 const x = (name, more = '') => C + '[data-x="' + name + '"]' + more;
+const COST = { en: ['Mana Cost', 'Cooldown'], 'pt-BR': [PT.mana_cost, PT.cooldown], 'pl-PL': [PL.mana_cost, PL.cooldown] };   // the facts an ability has in view at every size
 const pick = (id) => x('pick', '[data-id="' + id + '"]');
 const slot = (i) => x('slot', '[data-slot="' + i + '"]');
 const foot = (name) => C + '.cfa-foot [data-x="' + name + '"]';
@@ -84,10 +87,12 @@ const LOOK = () => {
   const list = root.querySelector('.cfa-list').getBoundingClientRect(), low = innerHeight < 700, facts = root.querySelector('.cfa-facts'), three = root.querySelectorAll('.cfa-line[data-cond]').length > 2;
   /* the lines of the facts that stand whole before any scroll */
   const lines = [...facts.querySelectorAll('.ik-row')].filter(vis), told = lines.filter((e) => e.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1).length;
+  /* the sentence that says what an ability does, whole, and the names of the facts in view under it (COST has those that must be there); an action with no sentence has four */
+  const says = facts.querySelector('.cfa-says'), seen = says && [says.getBoundingClientRect().bottom <= facts.getBoundingClientRect().bottom + 1, ...lines.slice(0, told).map((e) => e.querySelector('span').textContent)];
   /* the pick stands in the list under its heading, whatever is written below it */
   const on = root.querySelector('.cfa-list .is-on'), head = on && on.closest('.cfa-run') && on.closest('.cfa-run').querySelector('.cfa-head'), o = on && on.getBoundingClientRect(), top = Math.max(list.top, head && vis(head) ? head.getBoundingClientRect().bottom : 0);
   const lost = !!on && Math.min(o.bottom, list.bottom) - Math.max(o.top, top) < 24;
-  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
+  return { size: Math.round(f.width) + 'x' + Math.round(f.height), off: f.left < -1 || f.top < -1 || f.right > innerWidth + 1 || f.bottom > innerHeight + 1, over, short, cut, lost, seen, room: [Math.round(list.height), facts.clientHeight, told + ' of ' + lines.length], rows: list.height >= (low ? (three ? 34 : 60) : 120) && (low ? !!says || told >= Math.min(4, lines.length) : facts.clientHeight >= Math.min(120, facts.scrollHeight)),
     out: all.filter((e) => !e.closest(rolls) && !inside(e)).map((e) => (e.innerText || e.className || e.name || '').slice(0, 24)), scrolls: Math.max(root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth) };
 };
 
@@ -132,7 +137,8 @@ async function looks(open, shot, fails) {
       const v = await page.evaluate(LOOK);
       await shot(page, 'configure-action-' + (name + '-' + what).replace(/[^\w]+/g, '-'));
       first = first || v.size;
-      if (v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
+      const costs = !v.seen || (v.seen[0] && COST[lang || 'en'].every((k) => v.seen.includes(k)));   // Mana Cost and Cooldown, by name
+      if (!costs || v.off || v.out.length || v.scrolls > 1 || v.cut.length || v.over.length || v.short.length || (v.lost && !/pointer|compared/.test(what)) || !v.rows || v.size !== first) fails.push('AC-1 ' + name + ', ' + what + ': ' + JSON.stringify({ ...v, first }));
     };
     await look('an empty slot');
     await page.click(pick('gash')); await look('an ability with runes');
@@ -506,7 +512,8 @@ const MUTANTS = [
   ['AC-1 the conditions take the room of the foot', 'src/styles/iron-action.css', '.cfa-list { flex: 1; min-height: 0;', '.cfa-list { flex: none; height: 330px;'],
   ['AC-1 Leave Hunt stands beside five tiers', 'src/styles/iron-action.css', '.cfa-out { display: flex;', '.cfa-out { width: 420px; display: flex;'],
   ['AC-1 the window grows with what it shows', 'src/styles/iron-action.css', '[data-hs-win="configure-action"] { height: 552px; }', '[data-hs-win="configure-action"] { height: auto; }'],
-  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 400px) {', '@container cfa (max-height: 40px) {'],
+  ['AC-1 the mana and the cooldown stand below the other facts', DIR + 'facts.js', '  return row(\'ironhud.mana_cost\',', '  return row(\'configure.targets\', targetsOf(r)).repeat(3) + row(\'ironhud.mana_cost\','],
+  ['AC-1 a low window keeps the tall layout', 'src/styles/iron-action.css', '@container cfa (max-height: 450px) {', '@container cfa (max-height: 40px) {'],
   ['AC-1 the lowest window keeps the low one\'s lines', 'src/styles/iron-action.css', '@container cfa (max-height: 270px) {', '@container cfa (max-height: 27px) {'],
   ['AC-1 a condition more pushes the pick out of the list', 'src/shell/windows/action-iron/page.js', 'if (v.seen !== now) {', 'if (!(v.seen || "").startsWith(at)) {'],
   ['AC-1 five parts share the line by the old widths', 'src/styles/iron-action.css', '.is-five > .cfa-sel { flex: var(--cfa-n, 10) 1 calc(var(--cfa-n, 10) * .5em + 20px);', '.is-five > .cfa-sel { flex: 1 1 84px;'],

@@ -40,8 +40,11 @@ export const gmReportClose = (account, id, note) => ask(account, 'gm_report_clos
 export const gmRename = (account, target, slot, reason) => ask(account, 'gm_rename', () => account.server.rpc('hr_gm_rename', { p_target: target, p_slot: Number.isInteger(slot) ? slot : null, p_reason: reason, p_idem: key() }));
 
 /* An event refusal names the box, the language or the event in the way: kept beside the code (game-master-events.js eventRefusal says it). */
-const event = async (account, verb, send) => { /** @type {any} */ let body = null; const r = await ask(account, verb, async () => { const a = await send(); body = a && a.body; return a; });
-  return r.ok || !body || typeof body !== 'object' ? r : { ...r, lang: body.lang, part: body.part, min: body.min, max: body.max, with: body.with }; };
+const event = async (account, verb, send) => {
+  const said = /** @type {any} */ ({});
+  const r = await ask(account, verb, async () => { const a = await send(); said.body = a && a.body; return a; }), body = said.body;
+  return r.ok || !body || typeof body !== 'object' ? r : { ...r, lang: body.lang, part: body.part, min: body.min, max: body.max, with: body.with };
+};
 const eventArgs = (e, check) => ({ p_type: e.type, p_pm: e.pm, p_ground: e.ground, p_starts: e.starts, p_ends: e.ends, p_name: e.name, p_said: e.said, p_decor: e.decor, p_check: check, p_idem: check ? null : key() });
 export const gmEvents = (account) => event(account, 'gm_event_list', () => account.server.rpc('hr_gm_event_list', {}));
 export const gmEventCheck = (account, e) => event(account, 'gm_event_check', () => account.server.rpc('hr_gm_event_make', eventArgs(e, true)));

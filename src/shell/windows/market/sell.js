@@ -32,7 +32,7 @@ import { sellPiecesHtml, patchSellPieces, actSellPieces } from './sell-pieces.js
 import { piecesOf } from '../../../session/piece-sections.js';
 import { sellBidWords, soldNowWords } from '../../market-wanted.js';
 import { t } from '../../../render/player-text.js';
-import { mw, ironOn } from './iron-words.js';
+import { mw } from './iron-words.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 
 /** The Sell pane's skeleton. */
@@ -106,7 +106,7 @@ function setupNaming(cs, id) {
   return name ? t('market.in_s_setup_list_anyway', { nameOf: nameOf(cs) || t('market.hero'), name }) : '';
 }
 
-/** The sheet's first quantity (all of it) and price: the best Wanted where one beats the shop's `bid`, so List sells at once, else the
+/** The sheet's first quantity (all of it, and never again once the player cleared the box: `emptied`) and price: the best Wanted where one beats the shop's `bid`, so List sells at once, else the
     catalogue's once the server has said what it may be. Answers that Wanted's price each, or null. */
 export function fillPrice(sc, id, s, bids, bid, have) {
   const f = sc.sell, sug = suggested(id, s), bidEach = bids && (bid === null || bids.bestEach > bid) ? bids.bestEach : null;
@@ -274,14 +274,14 @@ export function actSell(o, action, ev, el) {
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
     if (ev.type !== 'click') return false;
     hideTip(ctx.doc);
-    if (f.pick !== id) { f.pick = id; f.qty = ''; f.ask = ''; f.filled = null; f.msg = ''; if (sc.gesture && sc.gesture.kind === 'list') dropGesture(sc); }
+    if (f.pick !== id) { f.pick = id; f.qty = ''; f.emptied = null; f.ask = ''; f.filled = null; f.msg = ''; if (sc.gesture && sc.gesture.kind === 'list') dropGesture(sc); }
     sc.paged = true;
     sc.msg = '';
     repaint();
     readItem(ctx, cs, sc, id);
     return true;
   }
-  if (action === 'ms-qty' && ev.type === 'input') { f.qty = el.value.slice(0, 12); f.emptied = !f.qty && ironOn() ? f.pick : null; repaint(); return false; }
+  if (action === 'ms-qty' && ev.type === 'input') { f.qty = el.value.slice(0, 12); f.emptied = f.qty ? null : f.pick; repaint(); return false; }
   if (action === 'ms-ask' && ev.type === 'input') { f.ask = el.value.slice(0, 12); f.filled = f.pick; f.typed = f.pick; repaint(); return false; }
   if (ev.type !== 'click') return false;
   if (action === 'ms-from') {

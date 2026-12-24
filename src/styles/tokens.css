@@ -644,7 +644,7 @@ body[data-theme-palette="iron"] {
 
    --panel-alpha is THE WINDOW OPACITY SETTING (Settings > Interface, 60 to 100%;
    src/shell/panel-alpha.js writes it on <html> from the shown character's
-   residue `panelAlpha`). It is declared on :root alone so that write reaches every
+   residue `windowAlpha`). It is declared on :root alone so that write reaches every
    --fill-N below. Only fills fade: a frame, a rule, the gold and all text stay
    solid at any setting.
    ══════════════════════════════════════════════════════════════════════════ */

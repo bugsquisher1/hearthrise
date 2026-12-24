@@ -291,8 +291,9 @@ renderActionBar.patch = function patchActionBar(el, ctx) {
   if (iron) iron.patchIronBar(el, ctx, { slots, conflicts, facts, casts, now });
   const set = s && s.presets.find((p) => p.preset === s.preset);
   const nm = el.querySelector('.hb-set');
-  text(nm.querySelector('.hs-name-t'), set ? set.name : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');
-  if (set) tipName(nm, set.name);   // a long name is cut on the bar
+  const setName = set && iron ? iron.loadoutName(set.name) : set ? set.name : '';   // one nobody named is Loadout 1 in its menu too, as on the press that opens it (played through 2026-12-24)
+  text(nm.querySelector('.hs-name-t'), set ? setName : s ? t('widgets.set', { preset: s.preset + 1 }) : '–');
+  if (set) tipName(nm, setName);   // a long name is cut on the bar
   for (const c of nm.querySelectorAll('button, input')) prop(c, 'disabled', !s || RENAMING.has(el));
   patchControls(el.querySelector('.hb-plaque'), cs);
   patchFirstTarget(el.querySelector('.hb-plaque'), ctx);

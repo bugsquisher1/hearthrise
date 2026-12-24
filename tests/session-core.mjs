@@ -848,24 +848,24 @@ async function rules(M) {
     const puts = () => srv.calls.filter((c) => c[0] === 'hr_put_client_states');
     const settleTurn = () => new Promise((ok) => setTimeout(ok, 0));
     const fire = async () => { const h = acc._residue._timer; const a = h ? armed[h - 1] : null; if (!a || !a.fn || a.ms !== CFG.SESSION_CONFIG.residueDebounceMs) return false; const fn = a.fn; a.fn = null; fn(); await settleTurn(); return true; };
-    for (const s of [0, 1, 2]) acc.character(s).setResidue('panelAlpha', 70 + s * 10);
+    for (const s of [0, 1, 2]) acc.character(s).setResidue('tasksSeen', 70 + s * 10);
     if (puts().length) return 'a put left inside the debounce';
     if (!(await fire())) return 'the burst armed no put';
     if (puts().length !== 1) return 'three heroes of one burst sent ' + puts().length + ' puts';
     const one = puts()[0][1].p_puts;
-    if (Object.keys(one).sort().join() !== '0,1,2' || one[0].panelAlpha !== 70 || one[2].panelAlpha !== 90 || typeof puts()[0][1].p_idem !== 'string')
+    if (Object.keys(one).sort().join() !== '0,1,2' || one[0].tasksSeen !== 70 || one[2].tasksSeen !== 90 || typeof puts()[0][1].p_idem !== 'string')
       return 'the one put did not carry each hero its own patch under a key: ' + JSON.stringify(puts()[0][1]);
     /* lost: every patch back, the next put carries them all */
     putAnswer = () => ({ ok: false, error: 'boom' });
-    acc.character(0).setResidue('panelAlpha', 60); acc.character(1).setResidue('panelAlpha', 50);
+    acc.character(0).setResidue('tasksSeen', 60); acc.character(1).setResidue('tasksSeen', 50);
     if (await acc.character(1).flushResidue()) return 'a refused put answered ok';
     putAnswer = null;
     await acc.character(2).flushResidue();
     const again = puts()[puts().length - 1][1].p_puts;
-    if (puts().length !== 3 || Object.keys(again).sort().join() !== '0,1' || again[0].panelAlpha !== 60) return 'a lost put did not hand its patches back to the next: ' + JSON.stringify(puts().map((c) => c[1].p_puts));
+    if (puts().length !== 3 || Object.keys(again).sort().join() !== '0,1' || again[0].tasksSeen !== 60) return 'a lost put did not hand its patches back to the next: ' + JSON.stringify(puts().map((c) => c[1].p_puts));
     /* one hero refused alone keeps its patch; a missing slot keeps nothing */
     putAnswer = () => ({ ok: true, bytes: {}, refused: { 1: 'state_too_large' }, missing: [2] });
-    for (const s of [0, 1, 2]) acc.character(s).setResidue('panelAlpha', 40);
+    for (const s of [0, 1, 2]) acc.character(s).setResidue('tasksSeen', 40);
     await acc.character(0).flushResidue();
     putAnswer = null;
     if (RP.hasResidue(acc.character(0)) || !RP.hasResidue(acc.character(1)) || RP.hasResidue(acc.character(2)))
@@ -890,7 +890,7 @@ async function rules(M) {
     for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
     const bag = (s) => { const p = INV.prefsOf(acc.character(s)); return p.cat + '/' + p.sort; };
     if (bag(0) !== 'all/type' || bag(1) !== 'gear/name') return 'before any pick the bags read ' + [bag(0), bag(1)] + ', want each hero its own';
-    acc.character(0).setResidue('panelAlpha', 55); acc.character(0).setResidue('alerts', { off: ['low'], seen: [] });
+    acc.character(0).setResidue('tasksSeen', 55); acc.character(0).setResidue('alerts', { off: ['low'], seen: [] });
     await acc.character(0).flushResidue();
     INV.setPref(acc.character(0), 'sort', 'count'); MKT.setView(acc.character(1), 'deliver', 'bag');
     if (bag(0) !== 'all/count' || bag(1) !== 'all/count') return 'a sort picked on one hero reads ' + [bag(0), bag(1)];
@@ -899,7 +899,7 @@ async function rules(M) {
     const put = srv.calls.filter((c) => c[0] === 'hr_put_client_states').pop()[1].p_puts;
     if (Object.keys(put).join() !== '0,1' || [0, 1].some((s) => Object.keys(put[s]).sort().join() !== 'bagView,marketView')) return 'the pick put ' + JSON.stringify(put);
     const other = acc.character(1).record.residue;
-    if (other.panelAlpha !== undefined || (other.alerts && other.alerts.off)) return 'one hero\'s other residue reached another: ' + JSON.stringify(other);
+    if (other.tasksSeen !== undefined || (other.alerts && other.alerts.off)) return 'one hero\'s other residue reached another: ' + JSON.stringify(other);
     if (!(await acc.open(2)).ok || bag(2) !== 'all/count' || bag(0) !== 'all/count') return 'a hero opened with an older pick reads ' + [bag(2), bag(0)];
     if (!(await acc.open(3)).ok || bag(0) !== 'rare/value') return 'a newer pick another hero holds reads ' + bag(0);
     INV.setPref(acc.character(0), 'cat', 'gear');

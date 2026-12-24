@@ -134,9 +134,9 @@ async function townRule({ fails, open, shot, runs }) {
     await o.page.$eval('.it-heroes .char-tab.is-shown .it-stam > b', (e) => { e.textContent = 'old'; });
     if (!(await wait(o.page, () => document.querySelector('.it-heroes .char-tab.is-shown .it-stam > b').textContent !== 'old', null, 8000))) fails.push('IT-1 the Stamina in the top bar stands still while nothing else changes');
     /* the Town menu open at 1366x768: the town's tip leaves, it lay over Shop, the menu's first entry (played 2026-12-24); shut, the tip is back */
-    const tip = (press) => o.page.evaluate(async (go) => { const row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>');
-      if (go) { document.querySelector('.hi-dock-g [data-hs-group]').click(); await new Promise((r) => setTimeout(r, 300)); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>'); }
-      row.classList.remove('is-coach-waiting'); row.closest('.hs-widget').classList.remove('is-coach-waiting');
+    const tip = (press) => o.page.evaluate(async (go) => { let row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>');
+      if (go) { document.querySelector('.hi-dock-g [data-hs-group]').click(); await new Promise((r) => setTimeout(r, 300)); row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>'); }
+      row.classList.remove('is-coach-waiting'); row.closest('.hs-widget')?.classList.remove('is-coach-waiting');
       const said = !!document.querySelector('.hi-dock-g .is-menu') + ' ' + getComputedStyle(row.querySelector(':scope > .hs-pointer')).visibility; row.querySelectorAll('[data-try]').forEach((e) => e.remove()); return said; }, press);
     const tips = [await tip(false), await tip(true), await tip(true)].join(', ');
     if (tips !== 'false visible, true hidden, false visible') fails.push('IT-1 the town\'s tip with the Town menu shut, open, shut: ' + tips);

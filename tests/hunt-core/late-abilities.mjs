@@ -476,7 +476,7 @@ const mutants = [
   { name: 'a rule that names the later one is lost with it', case: 'a-name-holds-both', edits: [['src/core/hunt/conditions.js', " || (typeof v === 'string' && pairedWith(v) === c.value)", '']] },
   { name: 'a late ability is lost in another weapon\'s hand', case: 'a-name-holds-both', edits: [['src/data/abilities.js', 'base = (ABILITIES[id] && ABILITIES[id].pair) || id;', 'base = id;']] },
   { name: 'a swap in a hunt casts at once', case: 'a-swap-keeps-the-clock', edits: [['src/core/hunt/abilities.js', ' || readyAt(hero.cds, pairedWith(row.id)) > atMs', '']] },
-  { name: 'a pair crosses weapon types', case: 'bad-pair-refused', edits: [['src/data/abilities.js', ' || o.disciplines.join() !== r.disciplines.join()', '']] },
+  { name: 'a pair crosses weapon types', case: 'bad-pair-refused', edits: [['src/data/abilities.js', ' || !r.disciplines.every((d) => o.disciplines.includes(d))', '']] },
   { name: 'two late rows share an early one', case: 'bad-pair-refused', edits: [['src/data/abilities.js', "if (Object.values(rows).some((x) => x !== r && x.pair === r.pair)) bad(", 'if (false) bad(']] },
   { name: 'armor cuts a Barbed tick', case: 'barbed-ignores-armor', edits: [['src/core/hunt/status.js', '...(row.pierces ? { pierces: true } : {})', '']] },
   { name: 'a wide area strikes a 3x3', case: 'hail-reaches-wider', edits: [['src/data/abilities.js', 'ABILITY_RULES.areaSide + (row.side || 0) +', 'ABILITY_RULES.areaSide +']] },

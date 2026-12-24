@@ -349,6 +349,7 @@ export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_st
   'barbed_arrow', 'arrowfall', 'rime_volley', 'slip_away', 'ember_dart', 'hailfall', 'ember_bed', 'hush',
   'press_on', 'rimed_edge', 'half_moon', 'measured_guard', 'butchers_cut', 'windrow', 'red_wager',
   'anvil_drop', 'quake_line', 'grudge', 'caltrops', 'limepot', 'dug_in',
+  'pinning_throw', 'impale', 'spear_volley', 'hunters_resolve', 'shield_brace', 'finishing_throw', 'barbed_spear', 'hold_ground',
   'shield_bash', 'iron_wall', 'bristle', 'rime_strike', 'slow_water', 'thorn_ward', 'nettle_field', 'held_breath',
   'mend']);   // no weapon casts Mend (2026-12-23), but its Road is on the Talents map until the new Talents replace it
 

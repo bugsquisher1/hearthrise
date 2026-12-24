@@ -705,10 +705,10 @@ export function validate(rows = ABILITIES) {
     if (!TARGETS.includes(r.target)) bad('unknown target ' + r.target);
     if (!ABILITY_TYPES.includes(r.type)) bad('type names one of ABILITY_TYPES');
     if (r.counter !== undefined && r.counter !== true) bad('counter is true or absent');
-    /* A PAIR: a late row and an early one of its own weapon type and type, each in one pair at most, the early one with none of its own. */
+    /* A PAIR: a late row and an early one of every weapon type it has (a sample may give the early one to another too) and of its type, each in one pair at most, the early one with none of its own. */
     if (r.pair !== undefined) {
       const o = rows[r.pair];
-      if (!o || o === r || o.pair !== undefined || o.type !== r.type || o.disciplines.join() !== r.disciplines.join() || !(r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
+      if (!o || o === r || o.pair !== undefined || o.type !== r.type || !r.disciplines.every((d) => o.disciplines.includes(d)) || !(r.unlock > (o.unlock || 1))) bad('pair names an early row of its weapon type and its type, unlocked before it');
       if (Object.values(rows).some((x) => x !== r && x.pair === r.pair)) bad('pair ' + r.pair + ' is another row\'s too');
     }
     /* A row takes over from a move its own weapon no longer holds, and one row a weapon does. */

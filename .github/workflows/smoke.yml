@@ -2680,6 +2680,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow.mjs
+      # tests/why-died.mjs
+      - name: Why did we die - the planted fault is the answer, in whole sentences in every language, on the hunts that lost a hero
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/why-died.mjs
+          node tools/mutant-gate.mjs node tests/why-died.mjs --mutate
       # tests/work-job-ready.mjs
       - name: Work job ready - Collect only on the server's done, no "0 m" countdown
         if: ${{ !cancelled() }}

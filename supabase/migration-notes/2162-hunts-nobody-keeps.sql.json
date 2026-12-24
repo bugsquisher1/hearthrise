@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (audit/sql, 2026-12-24): DELETES ROWS ONCE APPLIED. The daily hr_hunt_tally_prune (spliced, md5 pinned) also clears hunt_instances rows no kept hunt names (over a day old, never an open party's) and hunt_parties rows closed for 30 days that no kept hunt names, 20,000 of each a run. Bookkeeping only: no gold, item, XP or level moves, and no history a player can read goes. ORDER: any time after 1971. EDGE: none. CLIENT: none."
+}

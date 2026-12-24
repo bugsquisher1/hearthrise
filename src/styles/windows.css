@@ -109,7 +109,7 @@
 .ge-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
 .ge-label { flex: 0 0 11em; margin: 0; color: var(--ink-3); font-size: var(--t-micro); font-weight: 600; }
 .ge-check { display: inline-flex; align-items: center; gap: 6px; margin: 2px 12px 2px 0; }
-.ge-zone, .ge-facts-is, .ge-line { margin: 4px 0; color: var(--ink-2); font-size: var(--t-micro); }
+.ge-zone, .ge-facts-is, .ge-fact { margin: 4px 0; color: var(--ink-2); font-size: var(--t-micro); }
 .ge-list, .ge-past, .ge-calendar { margin: 4px 0; padding: 0; list-style: none; }
 .ge-past, .ge-calendar { max-height: 12em; overflow-y: auto; }
 .ge-event { padding: 6px 0; border-top: 2px solid var(--steel-sep); }
@@ -117,7 +117,10 @@
 .ge-state { margin-left: 6px; color: var(--ink-3); font-size: var(--t-micro); }
 .ge-state.is-on, .ge-ask-words, .ge-said, .ge-facts { color: var(--gold-2); }
 .ge-ask-words, .ge-facts { margin: 6px 0; }
-.ge-said { min-height: 1.4em; margin: 0 0 8px; }
+.ge-stack { display: grid; gap: 4px; }
+/* the last answer stays in sight wherever the page is scrolled */
+.ge-said { position: sticky; bottom: 0; margin: 0; padding: 6px 8px; background: var(--bg-1); }
+.ge-said:empty { display: none; }
 .ge-none.is-on, .ge-past-none.is-on { display: block; }
 .ge-view { margin: 0 0 10px; }
 .ge-view > h5 { margin: 6px 0 2px; color: var(--ink); }

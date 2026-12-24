@@ -28,9 +28,9 @@ const HOUR = 3600000;
 const PACKS = { 'pt-BR': new URL('../../data/text/pt-BR/pack.js', import.meta.url).href, 'pl-PL': new URL('../../data/text/pl-PL/pack.js', import.meta.url).href };
 
 const STATES = new WeakMap();
-/* Per account, as the window's own state. A question and a preview end when the window is left. */
+/* Per account, as the window's own state. A preview and an end being typed stay until the window is left; a question ages as every one does (armed-ask.js). */
 const stateOf = (ctx) => {
-  if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { tab: 'players', list: null, pending: false, ask: null, preview: null, said: '' }, { ask: null, preview: null }));
+  if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { tab: 'players', list: null, pending: false, begun: false, ask: null, edit: null, preview: null, said: '' }, { ask: null }, { edit: null, preview: null }));
   return STATES.get(ctx.account);
 };
 /** Whether the window shows its Events page. */
@@ -64,7 +64,7 @@ const skeleton = () => '<section class="gm-part">' + head('gmevents.listed') + '
   + '<p class="ge-zone"></p>'
   + field(t('gmevents.name'), pick('ge-ready', READY_EVENTS.map((r) => [r.id, r.name.en]).concat([['own', t('gmevents.name_own')]])))
   + '<div class="ge-own" hidden><div class="gm-row">' + words('ge-name', 'gmevents.name', 40) + '</div></div>'
-  + '<div class="ge-field"><span class="ge-label">' + esc(t('gmevents.line')) + '</span></div><div class="gm-row">' + words('ge-line', 'gmevents.line', 160) + '</div>'
+  + '<div class="ge-field"><span class="ge-label">' + esc(t('gmevents.line')) + '</span></div><div class="ge-stack">' + words('ge-line', 'gmevents.line', 160) + '</div>'
   + '<p class="ge-zone">' + esc(t('gmevents.lang_blank')) + '</p>'
   + '<div class="ge-field"><span class="ge-label">' + esc(t('gmevents.decor')) + '</span></div><div class="gm-row"><label class="ge-check"><input type="checkbox" class="ge-tree" data-hs-act="ge-edit"> ' + esc(t('gmevents.decor_tree'))
   + '</label><label class="ge-check"><input type="checkbox" class="ge-snow" data-hs-act="ge-edit"> ' + esc(t('gmevents.decor_snow')) + '</label></div>'
@@ -86,7 +86,7 @@ function builtIn(e) {
   const name = row ? fill(row.words.name, { ground: row.scope && row.scope[0] !== 'world' ? huntName(row.scope[0]) : '' }) : e.name;
   return name + ' · ' + span(e.starts, e.ends);
 }
-const plain = (host, items, words_) => rows(host, items, { key: (e, i) => e.id + ':' + e.starts, build: () => element(host.ownerDocument, '<li class="ge-line"></li>'), patch: (li, e) => { text(li, words_(e)); } });
+const plain = (host, items, words_) => rows(host, items, { key: (e, i) => e.id + ':' + e.starts, build: () => element(host.ownerDocument, '<li class="ge-fact"></li>'), patch: (li, e) => { text(li, words_(e)); } });
 
 /** What a refusal of this page's calls says: the box, the language or the event in the way when the server named one. */
 export function eventRefusal(r, cs) {
@@ -143,7 +143,7 @@ export function patchEvents(root, ctx) {
     $('.ge-starts').value = boxOf(d.getTime()); $('.ge-ends').value = boxOf(d.getTime() + 48 * HOUR); $('.ge-size').value = '25';
     text($('.ge-zone'), t('gmevents.zone', { zone: zone() }));
   }
-  if (!st.list && !st.pending && !st.asked) { st.asked = true; run(root, ctx, (s) => read(ctx, s)); return; }
+  if (!st.list && !st.pending && !st.begun) { st.begun = true; run(root, ctx, (s) => read(ctx, s)); return; }
   const list = st.list || { events: [], past: [], calendar: [] };
   rows($('.ge-list'), list.events, {
     key: (e) => e.id,
@@ -161,9 +161,9 @@ export function patchEvents(root, ctx) {
   plain($('.ge-calendar'), list.calendar, builtIn);
   plain($('.ge-past'), list.past, (e) => nameOf(e) + ' · ' + t('gmevents.state_' + e.state) + ' · ' + factsOf(e));
   cls($('.ge-past-none'), 'is-on', !!st.list && !list.past.length);
-  const a = st.ask;
+  const a = st.ask || st.edit;
   attr($('.ge-ask'), 'hidden', a ? null : '');
-  if (a) { text($('.ge-ask-words'), a.ask); text($('[data-hs-act="ge-yes"]'), a.yes); attr($('.ge-new-end'), 'hidden', a.move ? null : ''); }
+  if (a) { text($('.ge-ask-words'), a.ask); text($('[data-hs-act="ge-yes"]'), a.yes); attr($('.ge-new-end'), 'hidden', st.ask ? '' : null); }
   attr($('.ge-ground-row'), 'hidden', $('.ge-kind').value === 'ground_finds' ? null : '');
   attr($('.ge-own'), 'hidden', $('.ge-ready').value === 'own' ? null : '');
   prop($('.ge-starts'), 'disabled', $('.ge-now').checked);
@@ -214,14 +214,16 @@ export function actEvents(ctx, root, action, ev, btn) {
   const event = st.list ? st.list.events.find((e) => e.id === btn.getAttribute('data-id')) : null;
   if (action === 'ge-stop' && event) {
     const on = event.state === 'on';
-    st.ask = { id: event.id, move: false, ask: t(on ? 'gmevents.stop_ask' : 'gmevents.cancel_ask', { name: nameOf(event) }), yes: t(on ? 'gmevents.stop' : 'gmevents.cancel'), done: on ? 'gmevents.stopped' : 'gmevents.canceled' };
+    st.edit = null;
+    st.ask = { id: event.id, ask: t(on ? 'gmevents.stop_ask' : 'gmevents.cancel_ask', { name: nameOf(event) }), yes: t(on ? 'gmevents.stop' : 'gmevents.cancel'), done: on ? 'gmevents.stopped' : 'gmevents.canceled' };
     st.said = ''; patchEvents(root, ctx); return false;
   }
   if (action === 'ge-move' && event) {
-    st.ask = { id: event.id, move: true, ask: t('gmevents.move_ask', { name: nameOf(event) }), yes: t('gmevents.move'), done: 'gmevents.moved' };
+    st.ask = null;
+    st.edit = { id: event.id, ask: t('gmevents.move_ask', { name: nameOf(event) }), yes: t('gmevents.move'), done: 'gmevents.moved' };
     $('.ge-new-end').value = boxOf(Date.parse(event.ends)); st.said = ''; patchEvents(root, ctx); return false;
   }
-  if (action === 'ge-no') { st.ask = null; patchEvents(root, ctx); return false; }
+  if (action === 'ge-no') { st.ask = null; st.edit = null; patchEvents(root, ctx); return false; }
   const go = {
     'ge-refresh': (s) => read(ctx, s),
     'ge-preview': async (s) => {
@@ -241,12 +243,12 @@ export function actEvents(ctx, root, action, ev, btn) {
       if (!s.said) s.said = t('gmevents.scheduled');
     },
     'ge-yes': async (s) => {
-      const a = s.ask, ends = a && a.move ? msOf($('.ge-new-end').value) : null;
+      const a = s.ask || s.edit, move = !!a && a === s.edit, ends = move ? msOf($('.ge-new-end').value) : null;
       if (!a) return;
-      if (a.move && ends === null) { s.said = t('gmevents.need_times'); return; }
-      const r = await gmEventEnd(ctx.account, a.id, a.move ? new Date(ends).toISOString() : null);
+      if (move && ends === null) { s.said = t('gmevents.need_times'); return; }
+      const r = await gmEventEnd(ctx.account, a.id, move ? new Date(ends).toISOString() : null);
       if (!r.ok) { refused(ctx, s, r); return; }
-      s.ask = null;
+      s.ask = null; s.edit = null;
       await read(ctx, s);
       if (!s.said) s.said = t(a.done);
     },

@@ -114,7 +114,7 @@ const CANCEL_SQL = `
   select public.hr_market_cancel($1::uuid, $2::int, $3::uuid, $4::uuid) as res`;
 const BUY_SQL = `
   select public.hr_market_buy($1::uuid, $2::int, $3::bigint, $4::uuid,
-                              $5::uuid, $6::bigint, $7::bigint, $8::text) as res`;
+    $5::uuid, $6::bigint, $7::bigint, $8::text) as res`;
 /* `$3::text::text[]`: the ids are CATALOGUE_ID_RE-shaped (no comma, brace, quote
    or space), joined into an array literal and bound as TEXT, so every driver
    passes it through untouched (the ::text::jsonb rule's reason, for an array). */
@@ -156,7 +156,7 @@ export const MARKET_SQL = Object.freeze({
 
 /** The refusals that carry a FRESH envelope: the player's view of their own bag, purse or Storage is stale. */
 export const MARKET_STATE_CODES = Object.freeze([
-  'version_conflict', 'insufficient_item', 'insufficient_gold', 'bag_full', 'storage_full', 'storage_no_room',
+  'version_conflict', 'insufficient_item', 'insufficient_gold', 'bag_full', 'bag_and_storage_full', 'storage_full', 'storage_no_room',
 ]);
 
 /** Lane 1's SHAPE codes (and the edge's), answered 400. */

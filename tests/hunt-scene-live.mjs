@@ -112,6 +112,9 @@
 //   LV-45 NOBODY DEAD IS LEFT STANDING AFTER A DRY SPELL (Tyler 2026-12-18, live v0.3.20: "a duplicate body staying there"): a four whose
 //         answers stop until the prediction is out of seeds, then start again from a start point a mate's save made that instant. Every
 //         monster drawn standing is one the prediction's world holds alive, within a second of the restart and to the run's end.
+//   LV-64 A WATCHED DEATH STAYS WHERE IT PLAYED: the envelope that ends the hunt stops the prediction and leaves the clock a hair behind
+//         real time while the fall is on screen (set back to the server's pace, the picture jumped 19 s into the past); the next hunt opens
+//         at the server's pace, before its start point.
 //   LV-4  THE PAGE (headless Chrome, the real client, the same server answers): the hunt
 //         draws, no page error, and the frame loop holds budget against the frozen sim
 //         (prototypes/hunt-sim) measured the same way.
@@ -1601,6 +1604,35 @@ async function nodeRules(M) {
     }
   }
 
+  { // LV-64 A WATCHED DEATH STAYS WHERE IT PLAYED: a frail tank dies on screen, its end is asked and answered while the fall still plays
+    const CFGS = M.CFG.SESSION_CONFIG, hunt = 'millrace_sewer', delays = new Set();
+    const FH = await import(pathToFileURL(join(M.base, 'src/session/fall-hold.js')).href + V);
+    const tank = LIVE_H.memberOf(LM, 'lv64', 0, 'tank', 1);
+    Object.assign(tank, { hp: 150, huntId: hunt, huntSession: Object.assign({}, tank.huntSession, { bag: {}, onEmpty: 'end' }) });
+    let diedAt = null, unit = 1, held = 0, fell = false, town = false, session = null;
+    await playLive(M, LM, book, [tank], 260000, ({ s, f, cs }) => {
+      if (town) return;
+      session = cs;
+      const end = cs.live.end && cs.live.end();
+      if (end && diedAt === null) { diedAt = end.at; unit = cs.live.selfUnit(); }
+      if (f.hero && f.hero.under) fell = true;
+      if (cs.read('hunt').ended === true) {
+        if (!FH.fallHoldLeft(cs, 'x', s)) { town = true; return; }
+        held++; delays.add(cs.timeline.delayMs());
+      }
+      FH.noteHuntFrame(cs, s, f.fall);
+    }, { hunt, latencyMs: 400, confirms: true, fps: 30, clears: true,
+      env: (e) => { if (diedAt !== null) { e.hunt.ended = true; e.hunt.end_reason = 'died'; e.hunt.pose = null; e.hunt.hero.unit = unit; e.party = null; } } });
+    ok('LV-64', fell && held > 0 && town, `CONTROL: the frail hero ${fell ? 'fell' : 'never fell'}, the hunt stayed on screen ${held} frames after its end, then town ${town}`);
+    ok('LV-64', delays.size === 1 && delays.has(CFGS.liveDelayMs), `with the fall on screen the picture played ${[...delays].join(', ')} ms behind (want ${CFGS.liveDelayMs}, where it was)`);
+    const at = Date.parse(session.read('now')), next = envFor(at, at, [{ unit: null, name: 'Hero 1', weapon: 'sword' }]);
+    next.version = session.record.version + 1;
+    next.hunt.session_id = next.hunt.session.id = '32808e42-2b63-4790-b8f3-13b68caa3228';
+    ok('LV-64', session._take(next, 'load') && session.read('hunt').ended === false && !session.live.running(), 'CONTROL: the next hunt did not open');
+    ok('LV-64', session.timeline.delayMs() === CFGS.huntPlaybackDelayMs, `the next hunt opens ${session.timeline.delayMs()} ms behind, before its start point (want ${CFGS.huntPlaybackDelayMs})`);
+    session.close();
+  }
+
   { // LV-33 EVERY BROWSER COMPUTES THE SERVER'S WORLD: the engine reads no Math function whose last bit the spec leaves
     // to each JS engine (V8's Math.hypot differs from the rounded root on a third of integer pairs; roles.js's kite
     // compared two of them), so a Firefox prediction cannot leave the edge's V8 on one. sqrt and the rounders are exact.
@@ -2570,6 +2602,8 @@ const MUTANTS = [
   ['a boss dead and cleared away stands again at the last save\'s HP (LV-43c)', 'src/shell/widgets/boss-bar.js', '.filter((u) => !clearedAway(cs, h, u))', '', /^LV-43c: a dead boss stood/],
   ['a room\'s boss cleared away reads a full bar (LV-43b)', 'src/shell/widgets/boss-bar.js', 'return gone ? { hp: 0,', 'return false ? { hp: 0,', /^LV-43b: a room boss killed/],
   ['the boss bar looks for him in the pose alone (LV-43b)', 'src/shell/widgets/boss-bar.js', '...(tl?.units?.() || []), ', '', /^LV-43b: the boss bar/],
+  ['an end sets the clock back under the fall (LV-64)', 'src/session/character-session.js', ' else if (this._viewed) this.liveLink.over();', '', /^LV-64: with the fall/],
+  ['the next hunt keeps the last one\'s live clock (LV-64)', 'src/session/live-link.js', 'off() { this._stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }', 'off() { this._stop(); }', /^LV-64: the next hunt/],
   ['a weapon with nothing to fire is not marked (LV-63)', 'src/shell/widgets/vitals-hub.js', "  cls(sock, 'is-marked', !shot && !!carriedNow(cs));", '', /^LV-63/],
   ['the per-minute figure printed as /s (LV-3)', 'src/shell/widgets/vitals-hub.js', 'regen(hero.hpPerS)', 'regen(hero.hpPerS * 60)', /^LV-3/],
   ['HP regen at the resting rate (LV-3)', 'src/session/hunt-sections.js', '* VITALS.inFightRegenPermillePerS *', '* 60 *', /^LV-3/],

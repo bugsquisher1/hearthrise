@@ -263,7 +263,7 @@ export class CharacterSession {
   }
 
   /* THE LIVE VIEW (src/session/live-link.js): reads every answer while a hunt is open. */
-  _liveFrom(body, asked) { if (this._huntOpen() && this._viewed) this.liveLink.from(body, asked); else this.liveLink.off(); }
+  _liveFrom(body, asked) { if (this._huntOpen() && this._viewed) this.liveLink.from(body, asked); else if (this._viewed) this.liveLink.over(); else this.liveLink.off(); }
 
   /** The frame loop's step: run the live engine to the server's clock now (the viewed character). */
   liveAdvance(clientNow) { return this.liveLink.advance(clientNow); }

@@ -195,9 +195,13 @@ export class LiveLink {
     for (const u of this._tl.units()) if (!listed.has(u)) this._tl.forget(u, now);
   }
 
-  /** The hunt is over (or there is none): back to the server-paced view. */
-  off() {
-    if (this.engine.running() || this.engine.stalled() || this._joining) { this.engine.stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }
+  /** The hunt on screen ended: the prediction stops and the clock stays where it plays, because the fall is still on screen (fall-hold.js):
+      set back to the server's pace here, the picture jumped 19 s into the past. The next hunt's off() resets it. */
+  over() { this._stop(); }
+  /** No hunt to show: back to the server-paced view. */
+  off() { this._stop(); this._tl.setDelay(SESSION_CONFIG.huntPlaybackDelayMs); }
+  _stop() {
+    if (this.engine.running() || this.engine.stalled() || this._joining) this.engine.stop();
     this.want = false; this._tries = 0; this._joining = false; this.failure = null; this._catching = null; this._held = null;
     this._pending = null; this._posed.clear(); this._commit = false;
     this._end = this._endAsked = null; this._denied = false;

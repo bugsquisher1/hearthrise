@@ -25,11 +25,6 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-24",
-  "replay_ms": 5070,
-  "counts": {
-    "tracked_names": 1701,
-    "entries": 1484
-  },
   "functions": [
     {
       "sig": "beta_invite_check(p_code text)",
@@ -1894,7 +1889,9 @@
         "2027-02-11-bag-over-cap.sql",
         "2027-02-11-hunt-loot-past-bag-cap.sql",
         "2027-02-19-bench-tax.sql",
-        "2027-03-30-dead-writes.sql"
+        "2027-03-30-dead-writes.sql",
+        "2346-shop-to-storage.sql",
+        "2580-hunt-loot-to-storage.sql"
       ],
       "live": {
         "md5": "dd70440fadea81dcf8dc733401f6453b",
@@ -1903,11 +1900,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "dd70440fadea81dcf8dc733401f6453b",
-        "norm_len": 146874,
+        "md5": "427cb78c16e6f4293b6e2dc8f9939b1c",
+        "norm_len": 149758,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1026-job-counts.sql, 1040-rested-bank-cut.sql, 1059-company-trades.sql, 1072-piece-verbs.sql, 1075-work-blocks-midnight.sql, 1079-one-town-work-cut.sql, 1094-bag-full-ends-hunt.sql, 1716-plain-over-rare.sql, 2346-shop-to-storage.sql, 2580-hunt-loot-to-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2580-hunt-loot-to-storage.sql."
     },
     {
       "sig": "hr_assert_grant_hygiene(p_strict boolean)",
@@ -2302,6 +2300,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_bench_buy_shown(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_goods jsonb, p_idem uuid)",
+      "name": "hr_bench_buy_shown",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "2392-early-goods-orders.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "54268e879843bd6c898c36d70c5feb3e",
+        "norm_len": 1689,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 2392-early-goods-orders.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 2392-early-goods-orders.sql."
     },
     {
       "sig": "hr_bench_gift()",
@@ -4141,7 +4157,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2693995423aa38d9e643a58f1a749306",
@@ -6837,6 +6854,7 @@
       "sig": "hr_create_character__as(p_slot integer, p_set text)",
       "name": "hr_create_character__as",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
@@ -6844,7 +6862,8 @@
         "1038-start-kits.sql",
         "1097-start-body.sql",
         "1360-talents-one-route.sql",
-        "1946-talent-roads.sql"
+        "1946-talent-roads.sql",
+        "2627-javelin-start-shield.sql"
       ],
       "live": {
         "md5": "838d1fab9c4d70d5494c4cd575bd990b",
@@ -6853,11 +6872,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "838d1fab9c4d70d5494c4cd575bd990b",
-        "norm_len": 9475,
+        "md5": "e409b6c1a8dd1fcd8e9e49f6e0d1ff1c",
+        "norm_len": 9657,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1038-start-kits.sql, 1097-start-body.sql, 1360-talents-one-route.sql, 1946-talent-roads.sql, 2627-javelin-start-shield.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2627-javelin-start-shield.sql."
     },
     {
       "sig": "hr_create_hero(p_slot integer, p_name text, p_colors jsonb, p_idem uuid, p_set text)",
@@ -9061,7 +9081,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -9100,7 +9121,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b42a6178ea46938cadb5ad17059cf3e6",
@@ -9139,7 +9161,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -9179,7 +9202,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "1e252d9c5b7e469f01ffb18d386a93b3",
@@ -9242,7 +9266,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5000b002fda6ae42d2d1a0ee81d63431",
@@ -9283,7 +9308,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "58cece0f4ef59247c0367074c8e044fc",
@@ -9347,7 +9373,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "8d0d5808d89e83013d60df11c87620f4",
@@ -9435,7 +9462,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -9547,7 +9575,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "213c19cb6c8faba60f38114baa258aef",
@@ -9611,7 +9640,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -9650,7 +9680,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -13171,7 +13202,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -13818,7 +13850,8 @@
       ],
       "touched_by": [
         "1575-stamina-to-work.sql",
-        "1645-work-amounts.sql"
+        "1645-work-amounts.sql",
+        "2392-early-goods-orders.sql"
       ],
       "live": {
         "md5": "674cb2af3364a70a8a42e20bb31fade0",
@@ -13827,11 +13860,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "674cb2af3364a70a8a42e20bb31fade0",
-        "norm_len": 4404,
+        "md5": "23e931ee4c9376cf6c180a17c2de3587",
+        "norm_len": 4671,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1575-stamina-to-work.sql, 1645-work-amounts.sql, 2392-early-goods-orders.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2392-early-goods-orders.sql."
     },
     {
       "sig": "hr_hunt_ammo_use()",
@@ -14039,7 +14073,8 @@
         "2027-04-24-tower-climb.sql",
         "2027-04-25-boss-daily.sql",
         "2027-05-17-scaled-best.sql",
-        "2027-05-17-scaled-loot.sql"
+        "2027-05-17-scaled-loot.sql",
+        "2580-hunt-loot-to-storage.sql"
       ],
       "live": {
         "md5": "161a6da0f1f6e2e0787c5e46b20f32e8",
@@ -14048,11 +14083,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "161a6da0f1f6e2e0787c5e46b20f32e8",
-        "norm_len": 45505,
+        "md5": "d15b7c2dd4f68cce6422713a0e3d537f",
+        "norm_len": 45894,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1005-lever-horizon.sql, 1053-hunt-report.sql, 1056-danger-scale.sql, 1062-store-step.sql, 1097-charge-sheaf.sql, 1129-carry-horizon.sql, 1249-gear-cuts-family-bound.sql, 2580-hunt-loot-to-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2580-hunt-loot-to-storage.sql."
     },
     {
       "sig": "hr_hunt_bag_fuse()",
@@ -14790,7 +14826,8 @@
         "1205-full-bag-stays-home.sql",
         "1687-job-then-train.sql",
         "2026-12-05-hunt-setup-per-ground.sql",
-        "2027-04-16-combat-training.sql"
+        "2027-04-16-combat-training.sql",
+        "2580-hunt-loot-to-storage.sql"
       ],
       "live": {
         "md5": "a672446a6edcf9ec2b2c3e054c434b9e",
@@ -14799,11 +14836,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a672446a6edcf9ec2b2c3e054c434b9e",
-        "norm_len": 8407,
+        "md5": "89293cc40efdcfde120aaf644ae813b9",
+        "norm_len": 8590,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1080-job-busy-truth.sql, 1205-full-bag-stays-home.sql, 1687-job-then-train.sql, 2580-hunt-loot-to-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2580-hunt-loot-to-storage.sql."
     },
     {
       "sig": "hr_hunt_enter_for(p_uid uuid, p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer)",
@@ -15165,7 +15203,8 @@
         "2027-04-22-target-kind.sql",
         "2027-04-23-session-modes.sql",
         "2027-04-24-tower-climb.sql",
-        "2027-04-25-boss-daily.sql"
+        "2027-04-25-boss-daily.sql",
+        "2580-hunt-loot-to-storage.sql"
       ],
       "live": {
         "md5": "d7547ec074742a9aa73a279570062a37",
@@ -15174,11 +15213,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d7547ec074742a9aa73a279570062a37",
-        "norm_len": 11957,
+        "md5": "13b40db2ec16fa87acfbff2f81263bf3",
+        "norm_len": 12099,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1005-lever-horizon.sql, 1025-own-heroes-apart.sql, 1046-settle-plans.sql, 1053-lever-gates.sql, 1056-danger-scale.sql, 1071-trait-pieces.sql, 1074-inner-flame-luck.sql, 1076-personal-loot.sql, 1077-worn-imbues.sql, 1117-boss-room-risk.sql, 1157-signature-drops.sql, 1369-party-guide.sql, 1583-ground-weekends.sql, 1629-round-bonus.sql, 1913-party-fall-together.sql, 1929-depth-limit.sql, 2580-hunt-loot-to-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2580-hunt-loot-to-storage.sql."
     },
     {
       "sig": "hr_hunt_instance_solo()",
@@ -15574,6 +15614,24 @@
       "agree": true
     },
     {
+      "sig": "hr_hunt_loot_home(p_user uuid, p_slot integer, p_session uuid)",
+      "name": "hr_hunt_loot_home",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "2580-hunt-loot-to-storage.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "fcf5864802a3fadab25a80012cd4bb53",
+        "norm_len": 2982,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 2580-hunt-loot-to-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 2580-hunt-loot-to-storage.sql."
+    },
+    {
       "sig": "hr_hunt_loot_rules(p_user uuid, p_slot integer, p_session uuid, p_intent uuid, p_items jsonb, p_at timestamp with time zone)",
       "name": "hr_hunt_loot_rules",
       "tracked_by": [
@@ -15715,7 +15773,8 @@
         "restate"
       ],
       "touched_by": [
-        "1933-weapon-abilities-bar.sql"
+        "1933-weapon-abilities-bar.sql",
+        "2624-late-abilities-metrics.sql"
       ],
       "live": {
         "md5": "12f3022f4a032b863167b94f542dca65",
@@ -15724,11 +15783,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "12f3022f4a032b863167b94f542dca65",
-        "norm_len": 784,
+        "md5": "880e1baa27422e8bda2186b142af34a6",
+        "norm_len": 961,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1933-weapon-abilities-bar.sql, 2624-late-abilities-metrics.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2624-late-abilities-metrics.sql."
     },
     {
       "sig": "hr_hunt_new_session(p_user uuid, p_slot integer, p_hunt text, p_prev uuid, p_preset integer, p_hours integer)",
@@ -16278,7 +16338,8 @@
       "touched_by": [
         "1181-prep-bar-one-rule.sql",
         "1933-weapon-abilities-bar.sql",
-        "2000-bar-counts-fit.sql"
+        "2000-bar-counts-fit.sql",
+        "2635-late-area-counts.sql"
       ],
       "live": {
         "md5": "2e09fcb8a8a496d67ae977c4628d6310",
@@ -16287,11 +16348,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2e09fcb8a8a496d67ae977c4628d6310",
-        "norm_len": 6646,
+        "md5": "f3aaf3cb9abe2301d5c4eeeb60a124db",
+        "norm_len": 6889,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1181-prep-bar-one-rule.sql, 1933-weapon-abilities-bar.sql, 2000-bar-counts-fit.sql, 2635-late-area-counts.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2635-late-area-counts.sql."
     },
     {
       "sig": "hr_hunt_point(p_user uuid, p_slot integer, p_hunt text)",
@@ -16776,7 +16838,8 @@
       "touched_by": [
         "1621-party-styles-role-defaults.generated.sql",
         "1826-closer-role-defaults.generated.sql",
-        "2027-01-25-hunt-role-defaults.generated.sql"
+        "2027-01-25-hunt-role-defaults.generated.sql",
+        "2628-javelin-role-defaults.generated.sql"
       ],
       "live": {
         "md5": "c1984cc7228e49364b99727fc97c6642",
@@ -16785,11 +16848,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c1984cc7228e49364b99727fc97c6642",
-        "norm_len": 1387,
+        "md5": "4158029d94d7febdb7db68726e14dde3",
+        "norm_len": 1575,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1621-party-styles-role-defaults.generated.sql, 1826-closer-role-defaults.generated.sql, 2628-javelin-role-defaults.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2628-javelin-role-defaults.generated.sql."
     },
     {
       "sig": "hr_hunt_role_of(p_user uuid, p_slot integer)",
@@ -16814,6 +16878,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_room_of(p_session uuid, p_user uuid, p_state jsonb)",
+      "name": "hr_hunt_room_of",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "2580-hunt-loot-to-storage.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "9e82ab9dca3405e6973c927de82fb0b1",
+        "norm_len": 2282,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 2580-hunt-loot-to-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 2580-hunt-loot-to-storage.sql."
     },
     {
       "sig": "hr_hunt_room_risk_set(p_slot integer, p_hunt text, p_risk text, p_idem uuid)",
@@ -16933,7 +17015,8 @@
         "2027-03-08-rune-ladder-rune-spells.generated.sql",
         "2027-03-24-undertow-rune-spells.generated.sql",
         "2027-04-15-area-spells-rune-spells.generated.sql",
-        "2027-05-25-tank-runes-rune-spells.generated.sql"
+        "2027-05-25-tank-runes-rune-spells.generated.sql",
+        "2623-late-abilities-rune-spells.generated.sql"
       ],
       "live": {
         "md5": "d2fd8720b157b3abafb67dd5795910ca",
@@ -16942,11 +17025,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d2fd8720b157b3abafb67dd5795910ca",
-        "norm_len": 5861,
+        "md5": "9d0ca754ce3faaa23c59c28584c2a43d",
+        "norm_len": 10620,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1029-spell-rule-rune-spells.generated.sql, 1069-wave3-moves-rune-spells.generated.sql, 1149-undertow-cut-rune-spells.generated.sql, 1932-weapon-abilities-rune-spells.generated.sql, 2623-late-abilities-rune-spells.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2623-late-abilities-rune-spells.generated.sql."
     },
     {
       "sig": "hr_hunt_rune_state(p_user uuid, p_slot integer, p_session uuid, p_ability text, p_own jsonb)",
@@ -17769,7 +17853,8 @@
         "2027-03-16-ended-hunt-tier.sql",
         "2027-03-22-live-events.sql",
         "2027-04-24-boss-call-series.sql",
-        "2127-party-totals.sql"
+        "2127-party-totals.sql",
+        "2580-hunt-loot-to-storage.sql"
       ],
       "live": {
         "md5": "5b212486ca3671382a07843e299bcfd1",
@@ -17778,11 +17863,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5b212486ca3671382a07843e299bcfd1",
-        "norm_len": 7876,
+        "md5": "8e42c8e490395e2b6483747722367783",
+        "norm_len": 8097,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1053-hunt-report.sql, 1057-danger-falls.sql, 1532-hunt-report-numbers.sql, 1913-party-fall-together.sql, 2127-party-totals.sql, 2580-hunt-loot-to-storage.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2580-hunt-loot-to-storage.sql."
     },
     {
       "sig": "hr_hunt_watch_gap()",
@@ -17974,7 +18060,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fdf85dbc5c0b58c68362aaf05fff8b3a",
@@ -18013,7 +18100,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e6acd5778db434dd749867060c274660",
@@ -18051,7 +18139,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -23559,7 +23648,8 @@
         "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql",
         "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql",
         "1924-own-conditions-trait-pieces-catalogue.generated.sql",
-        "1938-weapon-abilities-trait-pieces-catalogue.generated.sql"
+        "1938-weapon-abilities-trait-pieces-catalogue.generated.sql",
+        "2625-javelin-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3402e32e3bc44a049ac8408663ee106d",
@@ -23568,11 +23658,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3402e32e3bc44a049ac8408663ee106d",
-        "norm_len": 500,
+        "md5": "530c9d02df25a9482202bc613ac7813e",
+        "norm_len": 491,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql, 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql, 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql, 1924-own-conditions-trait-pieces-catalogue.generated.sql, 1938-weapon-abilities-trait-pieces-catalogue.generated.sql, 2625-javelin-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2625-javelin-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_give(p_slot integer, p_piece uuid, p_to_user uuid, p_to_slot integer, p_idem uuid)",
@@ -23816,7 +23907,8 @@
         "1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql",
         "1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql",
         "1924-own-conditions-trait-pieces-catalogue.generated.sql",
-        "1938-weapon-abilities-trait-pieces-catalogue.generated.sql"
+        "1938-weapon-abilities-trait-pieces-catalogue.generated.sql",
+        "2625-javelin-trait-pieces-catalogue.generated.sql"
       ],
       "live": {
         "md5": "22c0b1aa304c2e689b9b4f2b89899687",
@@ -23825,11 +23917,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "22c0b1aa304c2e689b9b4f2b89899687",
-        "norm_len": 696,
+        "md5": "223d70ca7304df7aa967d1673d6db30f",
+        "norm_len": 687,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1071-trait-pieces-catalogue.generated.sql, 1137-trait-pieces-catalogue.generated.sql, 1139-pity-margin-trait-pieces-catalogue.generated.sql, 1198-tower-weapon-traits-catalogue.generated.sql, 1213-party-pay-trait-pieces-catalogue.generated.sql, 1223-loot-choices-trait-pieces-catalogue.generated.sql, 1259-new-grounds-trait-pieces-catalogue.generated.sql, 1273-depth-four-trait-pieces-catalogue.generated.sql, 1284-two-grounds-trait-pieces-catalogue.generated.sql, 1300-six-grounds-trait-pieces-catalogue.generated.sql, 1335-bellstone-trait-pieces-catalogue.generated.sql, 1356-quick-cellar-trait-pieces-catalogue.generated.sql, 1406-hunt-drops-trait-pieces-catalogue.generated.sql, 1579-named-finds-trait-pieces-catalogue.generated.sql, 1604-wickstead-trait-pieces-catalogue.generated.sql, 1635-early-levels-trait-pieces-catalogue.generated.sql, 1654-very-rares-trait-pieces-catalogue.generated.sql, 1663-tower-swords-trait-pieces-catalogue.generated.sql, 1695-capes-and-jewelry-trait-pieces-catalogue.generated.sql, 1904-open-quickthorn-maze-trait-pieces-catalogue.generated.sql, 1924-own-conditions-trait-pieces-catalogue.generated.sql, 1938-weapon-abilities-trait-pieces-catalogue.generated.sql, 2625-javelin-trait-pieces-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2625-javelin-trait-pieces-catalogue.generated.sql."
     },
     {
       "sig": "hr_piece_unchest()",
@@ -23923,7 +24016,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d7472ed4975364f475d92e312de8a0fb",
@@ -23962,7 +24056,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -25504,7 +25599,8 @@
         "restate"
       ],
       "touched_by": [
-        "1051-company-start.sql"
+        "1051-company-start.sql",
+        "2634-javelin-rank-and-cloak.sql"
       ],
       "live": {
         "md5": "6c377010f9d968fa4df74334008289ff",
@@ -25513,11 +25609,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6c377010f9d968fa4df74334008289ff",
-        "norm_len": 274,
+        "md5": "8e10758c4f79b4e30b14323c6d36c384",
+        "norm_len": 288,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1051-company-start.sql, 2634-javelin-rank-and-cloak.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2634-javelin-rank-and-cloak.sql."
     },
     {
       "sig": "hr_role_view(p_user uuid, p_slot integer)",
@@ -26301,7 +26398,8 @@
         "restate"
       ],
       "touched_by": [
-        "1956-crossbow-bolts-only.sql"
+        "1956-crossbow-bolts-only.sql",
+        "2620-crossbow-shield-off.sql"
       ],
       "live": {
         "md5": "5c4c1b0fc67e7dc5864b415f22884d80",
@@ -26310,11 +26408,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5c4c1b0fc67e7dc5864b415f22884d80",
-        "norm_len": 709,
+        "md5": "369683aceebb1f3338a4e5c15d26bcfa",
+        "norm_len": 664,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1956-crossbow-bolts-only.sql, 2620-crossbow-shield-off.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2620-crossbow-shield-off.sql."
     },
     {
       "sig": "hr_signup_gate(event jsonb)",
@@ -26774,7 +26873,8 @@
         "restate"
       ],
       "touched_by": [
-        "1650-friend-marks.sql"
+        "1650-friend-marks.sql",
+        "2633-weapon-looks.sql"
       ],
       "live": {
         "md5": "fe465cd682c46af2e7d515763d9ec1a5",
@@ -26783,11 +26883,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "fe465cd682c46af2e7d515763d9ec1a5",
-        "norm_len": 708,
+        "md5": "ddc14bcbafdc1398a9bf7752e3c202dd",
+        "norm_len": 846,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1650-friend-marks.sql, 2633-weapon-looks.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2633-weapon-looks.sql."
     },
     {
       "sig": "hr_social_name(p_user uuid)",
@@ -27352,6 +27453,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_steady_after_wipe()",
+      "name": "hr_steady_after_wipe",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "2581-steady-after-a-wipe.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6de7b4a49723b8b41ae2c2549646f856",
+        "norm_len": 1655,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 2581-steady-after-a-wipe.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 2581-steady-after-a-wipe.sql."
     },
     {
       "sig": "hr_storage_chest_build(p_slot integer, p_chest text, p_price bigint, p_idem uuid)",
@@ -29242,7 +29361,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -29307,7 +29427,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "42fbc66aff850a895a5a8ad58c085038",
@@ -29346,7 +29467,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "fe363536b11fc8523d517ac1c00dc023",
@@ -29385,7 +29507,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -29448,7 +29571,8 @@
         "1561-world-boss-flame-temper-catalogue.generated.sql",
         "1578-temper-two-levels-flame-temper-catalogue.generated.sql",
         "1594-journeyman-flame-temper-catalogue.generated.sql",
-        "1927-free-imbue-flame-temper-catalogue.generated.sql"
+        "1927-free-imbue-flame-temper-catalogue.generated.sql",
+        "2625-javelin-flame-temper-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -31261,7 +31385,8 @@
         "1104-weapon-glow-seen.sql",
         "1570-mounts-seen.sql",
         "2027-01-28-town-stands.sql",
-        "2027-02-27-gold-sinks-seams.sql"
+        "2027-02-27-gold-sinks-seams.sql",
+        "2633-weapon-looks.sql"
       ],
       "live": {
         "md5": "02f9e1ecba67e4c9fcfeb608fe54569d",
@@ -31270,11 +31395,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "02f9e1ecba67e4c9fcfeb608fe54569d",
-        "norm_len": 1635,
+        "md5": "81ff32a714c0234118a6d03dc32fb4e0",
+        "norm_len": 1822,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1104-weapon-glow-seen.sql, 1570-mounts-seen.sql, 2633-weapon-looks.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2633-weapon-looks.sql."
     },
     {
       "sig": "hr_town_look_touch(p_user uuid, p_slot integer)",
@@ -32328,7 +32454,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aa42f4457f1567bdc0325fcb858732ac",
@@ -32337,11 +32464,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "aa42f4457f1567bdc0325fcb858732ac",
-        "norm_len": 745,
+        "md5": "41700b76240c2828352ad93ab0a8b6c4",
+        "norm_len": 742,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_behind_pm(p_steps integer)",
@@ -32362,7 +32490,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c0c14d668a2df3a46ef092a8166536d9",
@@ -32371,11 +32500,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c0c14d668a2df3a46ef092a8166536d9",
-        "norm_len": 822,
+        "md5": "79fc5ed3e681945414cf8297df460fbb",
+        "norm_len": 819,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_fine_pm(p_level integer, p_r integer)",
@@ -32396,7 +32526,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "4e4d02b01b6ddba44d1c66c3bfb190e1",
@@ -32405,11 +32536,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4e4d02b01b6ddba44d1c66c3bfb190e1",
-        "norm_len": 659,
+        "md5": "4fd9c02e0c11054daa80dae62dcdcfec",
+        "norm_len": 656,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_fresh_quote(p_user uuid, p_slot integer, p_recipe text, p_order boolean)",
@@ -32499,7 +32631,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3c1aacbbc8507b0295b382767c7ea576",
@@ -32508,11 +32641,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3c1aacbbc8507b0295b382767c7ea576",
-        "norm_len": 1966,
+        "md5": "07e1ffc483138b0a44db5ab3e306b01f",
+        "norm_len": 1963,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_job_busy()",
@@ -32634,7 +32768,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "bbe010dba557bb4ad06bedbcd38dcedf",
@@ -32643,11 +32778,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bbe010dba557bb4ad06bedbcd38dcedf",
-        "norm_len": 903,
+        "md5": "5655c8cf1506dbbefe5fb265014383ca",
+        "norm_len": 900,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_job_land(p_slot integer)",
@@ -32918,7 +33054,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e205358b501ae9a2130bb8ea3ecb900f",
@@ -32927,11 +33064,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e205358b501ae9a2130bb8ea3ecb900f",
-        "norm_len": 436,
+        "md5": "000ccef021a65d0477c8c9327fece1b9",
+        "norm_len": 433,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_level_of(p_user uuid, p_trade text)",
@@ -32996,7 +33134,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c34f42917847614508960168b34b799f",
@@ -33005,11 +33144,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c34f42917847614508960168b34b799f",
-        "norm_len": 682,
+        "md5": "63ad1d8ecabfb49f802e6c95ceabbacd",
+        "norm_len": 679,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_mulberry(p_a bigint)",
@@ -33030,7 +33170,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5ae6d60dc603382b33afbf664b3fd963",
@@ -33039,11 +33180,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5ae6d60dc603382b33afbf664b3fd963",
-        "norm_len": 991,
+        "md5": "9b53c7f09419a343f11510acef083700",
+        "norm_len": 988,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_open_of(p_user uuid, p_slot integer, p_recipe text)",
@@ -33283,7 +33425,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "9a0298c26810d2f88c89957e28fa02c8",
@@ -33292,11 +33435,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "9a0298c26810d2f88c89957e28fa02c8",
-        "norm_len": 3487,
+        "md5": "cb37daa5c4c2405685ead2f09b664304",
+        "norm_len": 3484,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_row_each(p_user uuid, p_slot integer, p_kind text, p_rung integer, p_r_level integer, p_out integer, p_inputs jsonb, p_level integer, p_pace integer, p_whole boolean)",
@@ -33339,7 +33483,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "cfc3d4a5174a586a8b9c4c025b33c5b7",
@@ -33348,11 +33493,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "cfc3d4a5174a586a8b9c4c025b33c5b7",
-        "norm_len": 485,
+        "md5": "cf149d5e6b20bae632668ea8905780e8",
+        "norm_len": 482,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_ask(p_kind text, p_hero_step integer)",
@@ -33373,7 +33519,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "34d60fa0dc35706c00e5fcbbe6ce0655",
@@ -33382,11 +33529,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "34d60fa0dc35706c00e5fcbbe6ce0655",
-        "norm_len": 892,
+        "md5": "24771da62a0a9e5c8b33c094102d9f15",
+        "norm_len": 889,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_bid(p_kind text, p_band integer, p_q integer)",
@@ -33407,7 +33555,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2f61d4c8560f8ecb48b8f76d56c7c28c",
@@ -33416,11 +33565,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2f61d4c8560f8ecb48b8f76d56c7c28c",
-        "norm_len": 617,
+        "md5": "6c5f6be21f9f5926959fbc308ad65687",
+        "norm_len": 614,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_store_step(p_hero_step integer)",
@@ -33441,7 +33591,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3c4f5cfe51943a17ca2ad0dbd0a612a4",
@@ -33450,11 +33601,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3c4f5cfe51943a17ca2ad0dbd0a612a4",
-        "norm_len": 539,
+        "md5": "857ea4a2bfafb7b09b0f49187a6f3960",
+        "norm_len": 536,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_life_ms(p_q integer)",
@@ -33475,7 +33627,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "2d192d8a1f79bdec9892992de6fc1844",
@@ -33484,11 +33637,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "2d192d8a1f79bdec9892992de6fc1844",
-        "norm_len": 549,
+        "md5": "4be8331ecf0f184b09185c8b1e2d2118",
+        "norm_len": 546,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_rent(p_kind text, p_hero_step integer)",
@@ -33509,7 +33663,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "753fac0841bf1e354c369280b27a9f2f",
@@ -33518,11 +33673,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "753fac0841bf1e354c369280b27a9f2f",
-        "norm_len": 852,
+        "md5": "5b94bcff95ef1c6e0ebbbaead3748c9f",
+        "norm_len": 849,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_tool_speed_pm(p_tool_band integer, p_job_band integer)",
@@ -33543,7 +33699,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "22e754f13c90938d9603e70ab51b4d43",
@@ -33552,11 +33709,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "22e754f13c90938d9603e70ab51b4d43",
-        "norm_len": 608,
+        "md5": "5a3354383a423241b0009e7a2f465532",
+        "norm_len": 605,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_value(p_kind text, p_band integer, p_q integer)",
@@ -33577,7 +33735,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "25d9c51526321ccf7cb3aef873554a7e",
@@ -33586,11 +33745,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "25d9c51526321ccf7cb3aef873554a7e",
-        "norm_len": 1114,
+        "md5": "71f60ee4922698fcc0a38ca0814b198e",
+        "norm_len": 1111,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_work_stop(p_user uuid, p_slot integer, p_from timestamp with time zone)",
@@ -33633,7 +33793,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "189cd047b6561d0b3cc948e8237f5f67",
@@ -33642,11 +33803,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "189cd047b6561d0b3cc948e8237f5f67",
-        "norm_len": 754,
+        "md5": "c10572d2178a4c0c8083211a1ab98232",
+        "norm_len": 751,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_trade_yield_pm(p_level integer, p_r integer, p_mastery boolean, p_bench_pm integer)",
@@ -33667,7 +33829,8 @@
         "1606-early-salts-trade-formulas-catalogue.generated.sql",
         "1615-full-price-tools-trade-formulas-catalogue.generated.sql",
         "1691-tool-fittings-trade-formulas-catalogue.generated.sql",
-        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql"
+        "1954-crossbow-bolts-trade-formulas-catalogue.generated.sql",
+        "2390-early-goods-trade-formulas-catalogue.generated.sql"
       ],
       "live": {
         "md5": "302d47d39ca3f5bb8907b496bca1eb18",
@@ -33676,11 +33839,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "302d47d39ca3f5bb8907b496bca1eb18",
-        "norm_len": 1061,
+        "md5": "4e38f85b90460e0d7e31a0fe6eecfea2",
+        "norm_len": 1058,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1063-trade-formulas-catalogue.generated.sql, 1258-new-grounds-trade-formulas-catalogue.generated.sql, 1283-two-grounds-trade-formulas-catalogue.generated.sql, 1299-six-grounds-trade-formulas-catalogue.generated.sql, 1389-trade-fast-start-trade-formulas-catalogue.generated.sql, 1433-junk-cut-trade-formulas-catalogue.generated.sql, 1500-work-pace-trade-formulas-catalogue.generated.sql, 1521-work-tools-trade-formulas-catalogue.generated.sql, 1606-early-salts-trade-formulas-catalogue.generated.sql, 1615-full-price-tools-trade-formulas-catalogue.generated.sql, 1691-tool-fittings-trade-formulas-catalogue.generated.sql, 1954-crossbow-bolts-trade-formulas-catalogue.generated.sql, 2390-early-goods-trade-formulas-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2390-early-goods-trade-formulas-catalogue.generated.sql."
     },
     {
       "sig": "hr_training_close_hours()",
@@ -35306,7 +35470,8 @@
         "1501-work-benches-catalogue.generated.sql",
         "1614-full-price-tools-benches-catalogue.generated.sql",
         "1675-bench-goods-catalogue.generated.sql",
-        "1799-tools-wear-from-benches-catalogue.generated.sql"
+        "1799-tools-wear-from-benches-catalogue.generated.sql",
+        "2391-early-goods-benches-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1df34b1b68b6321d694cbbbd3ec04a6",
@@ -35315,11 +35480,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "c1df34b1b68b6321d694cbbbd3ec04a6",
-        "norm_len": 489,
+        "md5": "cdbe9180951ec9d999f707407256b9f1",
+        "norm_len": 485,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.48 release by 1501-work-benches-catalogue.generated.sql, 1614-full-price-tools-benches-catalogue.generated.sql, 1675-bench-goods-catalogue.generated.sql, 1799-tools-wear-from-benches-catalogue.generated.sql, 2391-early-goods-benches-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 2391-early-goods-benches-catalogue.generated.sql."
     },
     {
       "sig": "hr_work_tools_due(p_worn bigint, p_life bigint, p_shop bigint, p_made_life bigint, p_stock bigint)",

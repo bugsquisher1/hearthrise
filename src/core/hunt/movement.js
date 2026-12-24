@@ -30,6 +30,7 @@ import { walkable, astar, bfsTo, bfsWithin, cheb, dist2, stepCost, tileKey } fro
 import { leashAllows, inArea } from './leash.js';
 import { trackStep } from './events.js';
 import { isHero, isMonster } from './sides.js';
+import { hasEffect } from './status-effects.js';
 
 /* What this module keeps on the persisted world (world-state.js encodes it). */
 export const PERSISTED = Object.freeze({
@@ -206,6 +207,8 @@ export function moveAll(inst, sc) {
       u.path = plan(inst, u, u.goal[0], u.goal[1]) || [];
       u.repathMs = HUNT_TUNING.blockedRepathMs;
     }
+    /* (STUNNED: statuses.js `stuns`) */
+    if (u.statuses && hasEffect(u, 'stuns')) continue;
     /* A MONSTER WINDING UP A SPELL stands until it lands (monster-spells.js: it starts only at rest). */
     if (u.cast) continue;
     stepUnit(inst, u, sc);

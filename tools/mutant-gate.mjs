@@ -211,6 +211,8 @@ export const REAL = Object.freeze({
   diff: (range) => committedDiff(ROOT, range),
   reader: githubReader,
   select: (changed, o) => selectGuards(changed, o),
+  /* GitHub's own machine, whose checkout is thrown away. GITHUB_ACTIONS does not say so: a rehearsal on a PC sets it. */
+  throwaway: process.env.RUNNER_ENVIRONMENT === 'github-hosted',
 });
 const gitOut = (io, args) => io.git(args).trim();
 const ZERO = /^0+$/;
@@ -222,9 +224,12 @@ const norm = (p) => p.replace(/\\/g, '/').replace(/^\.\//, '');
    (the remote becomes a promisor, so the few blobs the diff reads — the changed files'
    base side — come lazily; the repository is public, no credential is needed), 50 deep
    first, deepened once to DEPTH if the merge base is further back. A failure throws, and
-   the caller fails safe to the full sweep. */
+   the caller fails safe to the full sweep.
+   ONLY A RUNNER'S CHECKOUT IS FETCHED BY DEPTH (2026-12-24). A rehearsal on a PC whose repository had one shallow edge fetched
+   depth 1 into it: that cuts every branch the commit is on, for every worktree at once, and left origin a promisor in .git/config.
+   Anywhere else a fetch adds what is missing and cuts nothing. */
 function fetchHistory(io, refspecs, depth) {
-  if (gitOut(io, ['rev-parse', '--is-shallow-repository']) !== 'true') {
+  if (!io.throwaway || gitOut(io, ['rev-parse', '--is-shallow-repository']) !== 'true') {
     if (!io.ok(['fetch', '--no-tags', '--quiet', 'origin', ...refspecs])) throw new Error(`git fetch ${refspecs.join(' ')} failed`);
     return;
   }

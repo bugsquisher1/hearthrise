@@ -757,7 +757,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (name === 'hr_chest_stoke_default') { s.tower = section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } }, stokes: body.p_stokes, chance: 480000 }); return { ok: true, key: body.p_key, stokes: body.p_stokes }; }
         /* one key finds the Palisade Sword; Use all's three find no weapon (the result is the loot list only) */
         if (name === 'hr_chest_open' && body.p_count === 1) return { ok: true, count: 1, opens: [{ n: 13, stokes: 1, chance_ppm: 326400, weapon: 'palisade_sword', family: 'sword' }],
-          haul: { palisade_sword: 1, tower_cinders: 50, temper_salts: 15, cooked_shrimp: 20 }, cinders_spent: 150 };
+          haul: { palisade_sword: 1, tower_cinders: 50, temper_salts: 15, cooked_shrimp: 20 }, stored: { palisade_sword: 1, temper_salts: 15 }, cinders_spent: 150 };
         if (name === 'hr_chest_open') return { ok: true, count: body.p_count, opens: Array.from({ length: body.p_count }, (_, i) => ({ n: 14 + i, stokes: 1, chance_ppm: 326400, weapon: null })),
           haul: { tower_cinders: 50 * body.p_count, temper_salts: 15 * body.p_count, cooked_shrimp: 20 * body.p_count }, cinders_spent: 450 };
         return { ok: true };
@@ -811,7 +811,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         || sent[0].body.p_stokes !== null || sent[0].body.p_count !== 1 || sent[0].body.p_key !== 'bronze' || sent[0].body.p_chest !== 'great_hearth') fails.push('TW-4 Use sent ' + JSON.stringify(sent));
       c = await chestView(page);
       /* a piece the hero is under says what it asks after its line (qa13-ui, gear-gate.js withNeed), as every row that lists it does */
-      if (!drawn || c.result !== 'Palisade Sword Sword +1 · Pruning Cut II · Requires Level 10 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20' || c.keysShown || c.hand !== 'Bronze Key x3')
+      if (!drawn || c.result !== 'Palisade Sword Sword +1 · Pruning Cut II · Requires Level 10 | Hearth Cinders x50 | Tempering Salts x15 | Cooked Shrimp x20 | Sent to Storage: Palisade Sword, Tempering Salts' || c.keysShown || c.hand !== 'Bronze Key x3')
         fails.push('TW-4 the answer reads ' + JSON.stringify([c.result, c.keysShown, c.hand]));
       /* THE REVEAL, WHERE THE CHEST SITS: the opened key's own strip, its box over the shut chest's place (2 CSS px an art px), the weapon the
          server named rising in its column; a repaint never replays it */

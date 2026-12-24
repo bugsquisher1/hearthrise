@@ -316,7 +316,7 @@ async function runBuy(o, plan, deliver) {
   const { ctx, cs, sc, repaint } = o;
   const item = sc.pick;
   const g = sc.gesture && sc.gesture.kind === 'buy' && sc.gesture.item === item ? sc.gesture
-    : holdGesture(sc, { kind: 'buy', item, deliver, lines: plan.lines.map((l) => Object.assign({ key: marketKey() }, l)), bought: 0, spent: 0 });
+    : holdGesture(sc, { kind: 'buy', item, deliver, lines: plan.lines.map((l) => Object.assign({ key: marketKey() }, l)), bought: 0, spent: 0, stored: false });
   sc.buyAsk = null;
   sc.pending = true;
   sc.msg = t('market.buying');
@@ -327,6 +327,8 @@ async function runBuy(o, plan, deliver) {
     let r;
     try { r = await marketBuy(ctx.account, cs, { listing: l.listing, qty: l.qty, maxEach: l.each, deliver: g.deliver, key: l.key }); } catch (e) { r = { ok: false, error: 'network' }; }
     if (!r.ok) { stop = r; said = refusalText(r, cs); break; }
+    /* a bag with no space for the goods sends them to Storage: the answer says where they went (2344-market-to-storage.sql) */
+    if (g.deliver === 'storage' || (r.receipt && r.receipt.deliver === 'storage')) g.stored = true;
     g.bought += l.qty;
     g.spent += l.qty * l.each;
     g.lines.shift();
@@ -337,7 +339,7 @@ async function runBuy(o, plan, deliver) {
   if (g.bought) sc.iron.kick = 3;
   const done = g.bought ? t('market.bought_for_2', { bought: whole(g.bought), item: itemNameFor(item, g.bought), spent: goldWords(g.spent) }) : '';
   const raced = stop && ['gone', 'not_enough', 'expired'].includes(stop.error);
-  sc.msg = !stop ? done + (g.deliver === 'storage' ? mw('market.sent_to_storage') : mw('market.sent_to_bag'))
+  sc.msg = !stop ? done + (g.stored ? mw('market.sent_to_storage') : mw('market.sent_to_bag'))
     : raced && g.bought ? mw('market.the_rest_sold_first', { done })
     : (done ? done + '. ' : '') + said;
   if (!stop) sc.want = 1;

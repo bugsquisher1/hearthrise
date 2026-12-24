@@ -52,6 +52,12 @@ export function workDayLeftAt(cs, nowMs) {
   return day && day.leftMs;
 }
 
+/** IS TODAY'S WORK TIME GONE: under a minute of it left at the server's clock (every job is longer). False with no work day. Display only. */
+export function daySpent(cs, nowMs) {
+  const left = workDayLeftAt(cs, nowMs);
+  return left !== null && left < 60000;
+}
+
 /**
  * THE SAME WITH ITS DAY'S CAP: { capMs, leftMs }, or null. A hero standing in town gets no answer from the server, so past its UTC midnight the
  * section is yesterday's: the new day is the hero's base day, whole, with no block bought on it yet, less what a job still running spent of it.

@@ -10,7 +10,7 @@
 //   node tests/tower-chest.mjs --arm=odds   one arm
 //   node tests/tower-chest.mjs --mutate     every planted defect must turn its arm red (--mutant=<part of a name>)
 //
-// mutant-anchors: src/data/tower.js, supabase/migrations/1591-tower-first-gold-account.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js
+// mutant-anchors: src/data/tower.js, supabase/migrations/1591-tower-first-gold-account.sql, src/data/chests.js, supabase/migrations/2027-04-27-tower-chest.sql, supabase/migrations/2027-04-30-sweeps-coat.sql, src/shell/windows/inventory/outfit-bundle.js supabase/migrations/2343-chests-to-storage.sql
 //
 //   TCH-DATA    the table is the formulas' (first landings 40 / 70 / 120 / 130: where the floor's Level reaches the weapons' item Level, Silver's and Platinum's one landing sooner, owner 2026-12-23, odds 16 / 8 / 4 / 2%
 //               halved a metal; lane/tower-boss-formula), Tyler's stokes and warmth (x1.7 / 2.5 / 3.3 for 3 / 7 / 12 keys' Cinders, +175% of base a dry key to 50x at 28: lane/tower-pays);
@@ -83,6 +83,12 @@ const ROOT = H.ROOT;
 const UID = C.UID;
 const V = sourceQuery(ROOT);
 const idem = () => crypto.randomUUID();
+/* Storage at its cap with kinds no chest pays (and none of `but`) */
+const storeFull = async (db, uid, but = []) => {
+  await db.query('delete from public.account_bank where user_id = $1', [uid]);
+  await db.query(`insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id not like 'tower%' and not (i.item_id = any($2::text[]))
+    and not exists (select 1 from public.hr_chest_keys k where i.item_id in (k.item_id, k.salts_item, k.food_item)) order by i.item_id limit public.hr_storage_room_cap($1)`, [uid, but]);
+};
 const N = 20000;   // keys a cell in TCH-ODDS
 const Z = 4.5;     // the measurement's tolerance, in standard deviations
 
@@ -834,9 +840,32 @@ async function forgedArm(db, M) {
     for (const it of Object.keys(M.CH.keyHaul(M.CH.CHEST_KEYS.find((k) => k.id === 'bronze')))) await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [UID, it]);
     await db.query('update public.player_state set bank_cap = (select count(*) from public.player_inventory where user_id = $1 and slot = 0) where user_id = $1 and slot = 0', [UID]);
     const n0 = Number(await one(db, 'select opens from public.chest_luck where user_id = $1 and slot = 0', [UID]));
+    await storeFull(db, UID);
     out.full = await open(db, 'bronze', 1, 0);
     out.fullRows = [n0, Number(await one(db, 'select opens from public.chest_luck where user_id = $1 and slot = 0', [UID])), Number(await one(db, 'select count(*) from public.chest_opens where user_id = $1', [UID]))];
+    /* the same press with Storage empty (2343-chests-to-storage.sql): it opens, the bag gains no kind, every find is in one place, once */
+    await db.query('savepoint tch_store');
+    await db.query('delete from public.account_bank where user_id = $1', [UID]);
+    const held = async () => Object.fromEntries((await q(db, 'select x.item_id, sum(x.qty)::int n from (select item_id, qty from public.player_inventory where user_id = $1 union all select item_id, qty from public.account_bank where user_id = $1) x group by 1', [UID])).map((x) => [x.item_id, x.n]));
+    const stacksOf = async () => Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [UID]));
+    const h0 = await held(), st0 = await stacksOf(), kSent = idem();
+    out.sent = await open(db, 'bronze', 1, 0, kSent);
+    await open(db, 'bronze', 1, 0, kSent);
+    const h1 = await held();
+    out.sentWrong = Object.keys((out.sent && out.sent.haul) || {}).filter((it) => (h1[it] || 0) - (h0[it] || 0) !== out.sent.haul[it]);
+    out.sentStacks = [st0, await stacksOf()];
+    out.sentStore = Object.fromEntries((await q(db, 'select item_id, qty::int n from public.account_bank where user_id = $1', [UID])).map((x) => [x.item_id, x.n]));
+    await db.query('rollback to savepoint tch_store');
+    await db.query('delete from public.account_bank where user_id = $1', [UID]);
     await db.query('update public.player_state set bank_cap = 200 where user_id = $1 and slot = 0', [UID]);
+    /* THE DAY'S ITEM LIMIT, two under the most a Bronze Key can hold: refused before any roll with that most, whatever the key would hold */
+    await db.query('savepoint tch_day');
+    out.most = Number(await one(db, "select cinders + salts_qty + food_qty + 2 from public.hr_chest_keys where key_id = 'bronze'"));
+    await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, qty, gold_in, xp_in, qty_in, meta)
+      select $1, 0, 'hunt', 'day_full', 0, 0, 0, (public.hr_day_budget_limits()->>'qty')::bigint - (public.hr_day_budget_used($1, 0, now())->>'qty')::bigint - $2 + 1, '{}'::jsonb`, [UID, out.most]);
+    out.day = await open(db, 'bronze', 1, 0);
+    out.dayOpens = Number(await one(db, 'select opens from public.chest_luck where user_id = $1 and slot = 0', [UID])) - n0;
+    await db.query('rollback to savepoint tch_day');
     /* THE FAMILY'S WEEK, counted from chest_opens: one key used, (week - 2) more Tower keys this week, three last week and a week's worth of
        another family's this week: the next key is the week's last and opens, the one after it is week_limit and moves nothing */
     const week = Number(await one(db, "select opens_per_week from public.hr_chest_key_families where key_family = 'tower'"));
@@ -870,7 +899,12 @@ async function forgedArm(db, M) {
   if (!r.again || r.again.error !== 'no_key') bad.push('TCH-FORGED a used key answered ' + JSON.stringify(r.again).slice(0, 160));
   if (!r.replay || JSON.stringify(r.replay.opens) !== JSON.stringify(r.first && r.first.opens) || r.rows !== 1) bad.push(`TCH-FORGED the replayed key answered ${JSON.stringify(r.replay).slice(0, 160)} (${r.rows} rows)`);
   if (!r.reuse || r.reuse.error !== 'intent_mismatch') bad.push('TCH-FORGED a key reused for another press answered ' + JSON.stringify(r.reuse).slice(0, 160));
-  if (!r.full || r.full.error !== 'bag_full' || r.fullRows[0] !== r.fullRows[1] || r.fullRows[2] !== 1) bad.push(`TCH-FORGED a full bag answered ${JSON.stringify(r.full).slice(0, 160)} with counts ${r.fullRows}`);
+  if (!r.full || r.full.error !== 'bag_and_storage_full' || r.fullRows[0] !== r.fullRows[1] || r.fullRows[2] !== 1) bad.push(`TCH-FORGED a full bag answered ${JSON.stringify(r.full).slice(0, 160)} with counts ${r.fullRows}`);
+  const sentTo = (r.sent && r.sent.stored) || {}, sorted = (o) => JSON.stringify(Object.entries(o).sort());
+  if (!r.sent || r.sent.ok !== true || r.sentWrong.length || !Object.keys(sentTo).length || sorted(sentTo) !== sorted(r.sentStore) || r.sentStacks[1] > r.sentStacks[0]) {
+    bad.push(`TCH-FORGED a chest opened with a full bag did not land in Storage once: ${JSON.stringify(r.sent && { ok: r.sent.ok, error: r.sent.error, haul: r.sent.haul, stored: r.sent.stored }).slice(0, 260)}, Storage ${JSON.stringify(r.sentStore)}, wrong ${r.sentWrong}, stacks ${r.sentStacks}`);
+  }
+  if (!r.day || r.day.error !== 'daily_budget' || Number((r.day.detail || {}).add) !== r.most || r.dayOpens !== 0) bad.push(`TCH-FORGED a key at the day's item limit answered ${JSON.stringify(r.day && { ok: r.day.ok, error: r.day.error, detail: r.day.detail })}, not the most it can hold (${r.most})`);
   if (!r.lastOfWeek || r.lastOfWeek.ok !== true) bad.push(`TCH-FORGED the week's ${r.week}th key (last week's and another family's opens not counted) answered ${JSON.stringify(r.lastOfWeek).slice(0, 160)}`);
   if (!r.weekOver || r.weekOver.error !== 'week_limit' || r.weekOver.family !== 'tower' || r.weekOver.used !== r.week || r.weekOver.limit !== r.week || r.weekMoved) {
     bad.push(`TCH-FORGED the family's week answered ${JSON.stringify(r.weekOver).slice(0, 160)}${r.weekMoved ? ' and moved something' : ''}`);
@@ -968,10 +1002,12 @@ async function outfitArm(db, M) {
     const stacks = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [UID]));
     /* the gold key's press needs: Cinders, salts, food (3 new stacks) + a weapon + the bundle; its key stack stays (2 held, 1 used) */
     await db.query('update public.player_state set bank_cap = $2 where user_id = $1 and slot = 0', [UID, stacks + 4]);
+    await storeFull(db, UID, [coat.item]);
     out.full = await open(db, 'gold', 1, 0);
     await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1)', [UID, coat.item]);
     await db.query('update public.player_state set bank_cap = $2 where user_id = $1 and slot = 0', [UID, stacks + 5]);
     out.fits = await open(db, 'gold', 1, 0);
+    await db.query('delete from public.account_bank where user_id = $1', [UID]);
     /* (4) THE BUNDLE IN THE BAG, USED: this hero owns the coat and wears it; a hero with none can't wear it */
     await db.query('update public.player_state set bank_cap = 200 where user_id = $1 and slot = 0', [UID]);
     const use = (uid, it, k = idem()) => (async () => {
@@ -1040,7 +1076,7 @@ async function outfitArm(db, M) {
   const said = 'found the [[item:' + coat.item + ']] in the Hearth Chest (' + M.CH.CHEST_KEYS.find((k) => k.id === 'silver').name + ')';
   if (r.lines.length !== 1 || r.lines[0].body !== said) bad.push(`TCH-OUTFIT the call-out reads ${JSON.stringify(r.lines)}, want one line ${JSON.stringify(said)}`);
   if (!r.quiet || r.quiet.ok !== true || r.quiet.opens[0].outfit !== coat.outfit || r.linesQuiet.length !== 1) bad.push('TCH-OUTFIT a quiet hero\'s find was called out, or not found: ' + JSON.stringify(r.linesQuiet));
-  if (!r.full || r.full.error !== 'bag_full' || !r.fits || r.fits.ok !== true) bad.push(`TCH-OUTFIT the bag's worst case misses the bundle: ${JSON.stringify(r.full).slice(0, 120)} / with one held ${JSON.stringify(r.fits).slice(0, 120)}`);
+  if (!r.full || r.full.error !== 'bag_and_storage_full' || !r.fits || r.fits.ok !== true) bad.push(`TCH-OUTFIT the bag's worst case misses the bundle: ${JSON.stringify(r.full).slice(0, 120)} / with one held ${JSON.stringify(r.fits).slice(0, 120)}`);
   if ((r.ownedBefore || []).includes(coat.outfit) || !r.wearBefore || r.wearBefore.error !== 'not_owned' || r.bagBefore !== 2) bad.push(`TCH-OUTFIT before the bundle is used the hero owns or wears the coat: ${JSON.stringify([r.ownedBefore, r.wearBefore])}`);
   if (!r.use || r.use.ok !== true || r.use.outfit !== coat.outfit || r.bagAfter !== r.bagBefore - 1 || !(r.ownedAfter || []).includes(coat.outfit)) bad.push(`TCH-OUTFIT the use answered ${JSON.stringify(r.use).slice(0, 200)} (bag ${r.bagBefore} -> ${r.bagAfter}, owned ${r.ownedAfter})`);
   if (!r.useAgain || r.useAgain.version !== r.use.version) bad.push('TCH-OUTFIT a replayed use answered ' + JSON.stringify(r.useAgain).slice(0, 160));
@@ -1165,8 +1201,14 @@ const MUTANTS = [
     find: "  if v_s.id is not null then return", replace: "  if false then return" },
   { name: 'a key with no weapons opens', arm: 'forged', want: /^TCH-FORGED a key with no weapons/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
     find: '  if cardinality(v_fams) <> (select count(*) from public.hr_chest_families) then', replace: '  if cardinality(v_fams) = 0 and false then' },
-  { name: 'the bag is checked after the roll', arm: 'forged', want: /^TCH-FORGED a full bag/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
-    find: '  if v_new > 0 and v_stacks + v_new > v_cap then', replace: '  if false then' },
+  { name: 'the room is checked after the roll', arm: 'outfit', want: /^TCH-OUTFIT the bag's worst case/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: '  if v_over > 0 and public.hr_storage_room_used(v_uid) + v_over > public.hr_storage_room_cap(v_uid) then', replace: '  if false then' },
+  { name: 'a full bag refuses the chest with room in Storage (2343)', arm: 'forged', want: /^TCH-FORGED a chest opened with a full bag/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: '  if v_over > 0 and public.hr_storage_room_used(v_uid) + v_over > public.hr_storage_room_cap(v_uid) then', replace: '  if v_over > 0 then' },
+  { name: 'the day\'s item limit is told after the roll', arm: 'forged', want: /^TCH-FORGED a key at the day's item limit/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: "  if v_a is not null then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'daily_budget', 'detail', v_a)); end if;\n", replace: '' },
+  { name: 'what the bag has no space for is lost', arm: 'forged', want: /^TCH-FORGED a chest opened with a full bag/, fn: 'public.hr_chest_open(integer,text,text,integer,integer,uuid)',
+    find: "    v_a := public.hr_storage_land(v_uid, p_slot, v_room->'storage', 'hunt',", replace: "    v_a := public.hr_storage_land(v_uid, p_slot, '{}'::jsonb, 'hunt'," },
   /* TCH-OUTFIT: the Key Warden (lane/c-sweeps-coat-drop) */
   { name: 'the outfit rides the weapon\'s stream', arm: 'outfit', want: /^TCH-OUTFIT the outfit roll is not its own stream/, fn: 'public.hr_chest_outfit_roll(uuid,integer,bigint)',
     find: "'chest:' || p_n || ':outfit'", replace: "'chest:' || p_n" },

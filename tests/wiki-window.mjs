@@ -321,8 +321,8 @@ async function groundRules() {
   if (!some) out.push('WK-10 (CONTROL) no open ground hits with an element');
   /* the engine's own blow at the middle of its roll, for a hero of nothing but a Level, gear and a skill */
   const g = Object.values(OPEN_GROUNDS).find((x) => x.hunt === 'muster_barrows');
-  for (const [heroLv, gearPm, skillGapPm] of [[60, 60000, 0], [70, 50000, 4000], [62, 80000, -8000]]) {
-    const u = { id: 1, side: 'hero', heroLv, gearPm, skillGapPm, blowBp: 580 }, inst = { world: { risk: 'steady', danger: 0 }, ground: g, units: [] };
+  for (const [heroLv, gearPm, skillOffPm] of [[60, 60000, 0], [70, 50000, 4000], [62, 80000, -8000]]) {
+    const u = { id: 1, side: 'hero', heroLv, gearPm, skillOffPm, blowBp: 580 }, inst = { world: { risk: 'steady', danger: 0 }, ground: g, units: [] };
     const said = heroHitOf(g, 'sword', u).hit, trace = {};
     blowAmount(inst, { source: u, target: { id: 2, side: 'mon', kind: 'barrow_pikeman' }, mean: 500.5, mult: 1000, el: 1000, critMult: 1.5, rng: { int: () => 1000 }, trace });
     if (Math.abs(trace.n - said) > 0.5 + 1e-9) out.push('WK-10 a Level ' + heroLv + ' hero hits for ' + trace.n + ', the Book works out ' + said);

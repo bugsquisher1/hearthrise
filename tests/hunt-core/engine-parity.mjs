@@ -43,9 +43,6 @@ const SEED = '-4611686018427387904';
 
 /* The live-shaped hard grounds at a full box (density 8), a lone kiting ranger, and a melee + healer pair on another map:
    every positioning path (tank hold and open ground, melee walk, ranged spot, kite), the bar, the supplies, the rewards. */
-/* RE-PINNED 2026-12-24 (claude/pay-muster-and-gaps), muster-steps-4's TALLY ONLY, from settle 1; every world and timeline hash and its kills (203)
-   held, the other scenarios hold. Cause: Muster Barrows' coin src/data/danger.js coinPm 9900 -> 8300, so each kill's coin moves. Proof: the guard
-   on this tree before the re-pin was red on that tally alone; the baseline's diff touches no other scenario and no world or timeline line. */
 /* RE-PINNED 2026-11-12 (lane/d-solo-fifteen), DATA ONLY, THE ENGINE UNCHANGED. The pins were stamped on d86e0ac4f (lane/r-engine-profile, 2026-11-10). Proof, by
    laying files into an archive of that commit and running this test there: the CURRENT src/core and supabase/functions/hr-accrue over the pin's data hold
    every pin (the engine profile lane's byte-identity, played); the current src/data moves them. One current data file at a time into the pin's tree:
@@ -513,6 +510,7 @@ const WRITERS = [
   ['src/core/hunt/pull-cycle.js', 'if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }', 'spawnAdds drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.alive = false;', 'fallen drops the index'],
   ['src/core/hunt/pull-cycle.js', 'u.target = null;', 'fallen drops the index'],
+  ['src/core/hunt/drag.js', 'u.x = u.fx = best.x; u.y = u.fy = best.y; u.prog = 0; u.target = m.id;', 'a hero\'s target, in no kept list (hookTo)'],
   ['src/core/hunt/pull-cycle.js', 'h.target = null;', 'a hero\'s target, in no kept list'],
   ['src/core/hunt/pull-cycle.js', 'for (const m of packMonsters(inst, p)) m.target = aimOf(inst, m, k.id);', 'startPull drops the index'],
   ['src/core/hunt/pull-cycle.js', 'w.packs[p].alive = false;', 'a pack\'s alive, not a unit\'s'],
@@ -628,7 +626,7 @@ const mutants = [
   { name: 'A* takes "too big to tell" for "sealed off" (grid.js sealedOff)', only: ['warrens-4', 'glade-4'],
     edits: [['src/core/hunt/grid.js', '      if (seen.size >= budget) return false;', '      if (seen.size >= budget) return true;']] },
   { name: 'the basic attack takes the last monster in range (targeting.js basicTarget)', only: ['glade-4'],
-    edits: [['src/core/hunt/targeting.js', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) < 0) bi = i;', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) > 0) bi = i;']] },
+    edits: [['src/core/hunt/targeting.js', 'if ((cmp(a, b) || farOf(inst, u, a) - farOf(inst, u, b) || a.id - b.id) < 0) bi = i;', 'if ((cmp(a, b) || dist2(a, u) - dist2(b, u) || a.id - b.id) > 0) bi = i;']] },
   /* part 2: a writer that forgets the index (the audit planted beside it throws on the first stale answer). A death is read
      again in its own sub-step; a pull is mostly read again only after the sub-step drops the index anyway, so it runs with the
      sub-step's drop taken out too. A retarget moves a list only when it drops a target (no leader to turn on), which these

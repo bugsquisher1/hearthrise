@@ -325,6 +325,12 @@ export function bagRoomOf(cs) {
   return bag && cap ? { used: bag.length, cap, near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM } : null;
 }
 
+/** Can the bag take the stack `id`: one it already holds, or a free space? An unknown bag or cap never blocks (the server judges). */
+export function bagTakes(cs, id) {
+  const bag = bagOf(cs) || [], cap = bagCapOf(cs);
+  return !cap || bag.length < cap || bag.some((r) => r.id === id);
+}
+
 /** `state.bank_cap`: how many stacks the bag holds (hr_apply's and hr_bank_move's bag fuse), or null. */
 export function bagCapOf(cs) {
   const st = read(cs, 'state');

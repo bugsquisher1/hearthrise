@@ -763,7 +763,7 @@ async function jobsContract(db, M, R, H) {
   const kinds = new Set(list.rows.filter((r) => r.quote && !r.quote.ok).map((r) => r.quote.error));
   need(list.rows.some((r) => r.quote.ok) && ['rung_locked', 'band_locked', 'short_inputs'].every((k) => kinds.has(k)), 'the list holds no open job, or not every way one is shut: ' + [...kinds].join());
   const meal = list.rows.find((r) => r.id === 'meal_b0');
-  need(meal && meal.quote.ok && meal.quote.fee > 0, 'Cook Shrimp reads ' + JSON.stringify(meal));
+  need(meal && meal.quote.ok && meal.quote.fee === 0 && meal.quote.work, 'Cook Shrimp, with Workstations on (2370), reads ' + JSON.stringify(meal));
   if (out.length) return out;
   const went = await R.TI.startTradeJob({ server }, cs, meal.id, meal.quote.count, meal.quote.fee);
   const job = R.TJ.openJobOf(cs);

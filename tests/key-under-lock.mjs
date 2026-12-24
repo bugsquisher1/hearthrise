@@ -380,7 +380,7 @@ const SAFE_BY_STATE = Object.freeze({
   hr_hero_rename: { check: "'same_name'", why: 'the name the first press wrote is the name the second asks for' },
   hr_hero_colors_set: { check: "'colors_same'", why: 'the colours the first press wrote are the colours the second asks for' },
   hr_training_start: { check: 'public.hr_hunt_enter_for(', why: 'the session the first press opened refuses the second (busy / hunt_open)' },
-  hr_boss_call: { check: "md5('boss_call:start:' || p_idem::text)", why: 'solo: the hunt the first press opened refuses the second; party: the start replays its own derived key' },
+  hr_boss_call: { check: "v_r := jsonb_build_object('ok', false, 'error', 'party_hunting', 'hunt', v_c.hunt_id);", why: 'the hunt the first press opened refuses the second, a party\'s before its Start (2130-party-start-rules.sql party_hunting)' },
   hr_hunt_preset_apply: { check: "if v_delta <> '{}'::jsonb then", why: 'equips the hero\'s own items; the second press finds them worn and calls no hr_apply' },
 });
 

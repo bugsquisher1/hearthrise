@@ -8,7 +8,7 @@
 //   ... --shots DIR                          the window at each size, for the visual gate
 //
 //   SI-1  at 1366×768 and 1920×1080: the shelves, a picked piece's comparison (every hero, a verdict each) and its Buy stand in view
-//   SI-2  picking a ware sends nothing; Buy sends ONE purchase, of that ware, at the shown price, for the hero the comparison has lit
+//   SI-2  picking a ware sends nothing; Buy sends ONE purchase, of that ware, at the shown price, for the hero the comparison has lit; the line says when it went to Storage
 //   SI-3  a gear sale asks first: Cancel sends nothing, the yes sends one sale of that piece; a plain stack sells at once, the amount picked and no more
 //   SI-4  a service that costs gold asks first with its price; Cancel sends nothing
 //   SI-6  the town's mounts: no shelf, tab or press without the server's `mounts` section; with it each is drawn at its price, an owned one is Owned and never sold
@@ -310,6 +310,18 @@ async function checks(overrides, shots, opts) {
           await wait(page, () => false, null, 500);
           const b = buys(s);
           if (b.length !== 1 || b[0].verb !== 'shop_buy' || !/"gear\.banded_signet"/.test(b[0].p) || !/390/.test(b[0].p) || !lit || !new RegExp('"slot":' + lit.slot + '\\b').test(b[0].p)) fails.push('SI-2 Buy sent ' + JSON.stringify(b) + ' with hero ' + JSON.stringify(lit) + ' lit');
+          /* the bag had no space: the answer names what went to Storage (2346-shop-to-storage.sql), and so does the line; else it says nothing of it */
+          for (const stored of [null, { banded_signet: 1 }]) {
+            const n = buys(s).length;
+            s.answer = { 'hr-accrue': (m) => Object.assign({ ok: true, accrued: true, verb: m.verb }, s.next(), m.verb === 'shop_buy' ? { receipt: { offer: m.offer, qty: 1, gold: -390 } } : null, stored && m.verb === 'shop_buy' ? { stored } : null) };
+            await page.click(W + '[data-hs-act="buy"]');
+            await wait(page, (x) => /bought for/.test(document.querySelector(x).textContent), W + '.sp-foot', 5000);
+            const says = await page.$eval(W + '.sp-foot', (e) => e.textContent);
+            if (buys(s).length !== n + 1 || !/Banded Signet bought for 390 gp\./.test(says) || /Sent to Storage\./.test(says) !== !!stored) fails.push('SI-2 a purchase ' + (stored ? 'sent to Storage' : 'in the bag') + ' reads ' + JSON.stringify(says));
+            await page.waitForTimeout(300);
+          }
+          if (shot) await shot(page, 'shop-iron-stored');
+          s.answer = null;
         }
         if (runs('SI-3', 'SI-11')) {
           await tab(page, 'sell');
@@ -413,6 +425,7 @@ const MUTANTS = [
   ['SI-14 the stall takes a small laptop\'s counter', 'src/shell/windows/shop-iron/parts.js', 'host.clientHeight > 0 && host.clientHeight < LOW_PX', 'false'],
   ['SI-1 the picked counter keeps the tall stall on a short screen', 'src/styles/iron-shop.css', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(52 * var(--m-ap));', '.sp-counter.is-picked:has(.sp-fit:nth-child(3)) .sp-stage { height: calc(170 * var(--m-ap));'],
   ['SI-2 a ware is bought as it is picked', 'src/shell/windows/shop-iron.js', "if (action === 'ware') return pick(el.getAttribute('data-offer'), el.getAttribute('data-slot'));", "if (action === 'ware') { pick(el.getAttribute('data-offer')); buyPicked(ctx, st, sc, view, repaint); return true; }"],
+  ['SI-2 a purchase sent to Storage says nothing of it', 'src/shell/windows/shop-iron.js', "(r && r.stored ? ' ' + t('town.stored') : '')", "''"],
   ['SI-11 a food on the counter says nothing of what it restores', 'src/shell/windows/shop-iron/sell.js', "(gear ? '' : pairsHtml(", "(true ? '' : pairsHtml("],
   ['SI-4 a paid blessing is bought on one press', 'src/shell/windows/shop-iron/services.js', 'else if (total(want) > 0) ask(', 'else if (false) ask('],
   ['SI-6 a mount is bought on one press', 'src/shell/windows/shop-iron/mounts.js', "if (action === 'buy') { const now", "if (action === 'buy') { buyMount(ctx.account, cs, w.id, w.price); const now"],

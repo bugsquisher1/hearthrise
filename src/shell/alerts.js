@@ -483,6 +483,8 @@ export function createAlertCenter(account, opts) {
       /* a Rare's line goes once its seal is broken or the piece is worn, whichever hero did it (the account's newest list) */
       if (a.kind === 'rare' && pieceNewsOver(piecesOf(cs), a.piece)) { alerts.splice(i, 1); any = true; continue; }
       if (a.slot !== cs.slot) continue;
+      /* Rejoin Party goes with the party (played 2026-12-24: it stood two hours after everyone was home, and answered "This party no longer exists.") */
+      if (a.action === 'rejoin' && !(wayBackOf(account, cs) || {}).hunt) { delete a.action; delete a.button; any = true; }
       /* A warning is about what comes next: a friend's low stamina goes with the hunt it was raised in, a warned ground once a hunt is open. */
       const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);
       /* AN END ALREADY SEEN IS OVER (party panel 2026-11-03: "Pip left the hunt, so Kell came home too" outlived that hunt's summary): the player closed the summary, or dismissed the death. */

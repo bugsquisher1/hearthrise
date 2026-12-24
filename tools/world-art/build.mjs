@@ -33,6 +33,7 @@
 //   for the [ring] readability rule (tests/world-assets.mjs); never another hue.
 //   restyle (a sprite, tools/world-art/restyle.mjs): whole-pixel repaints on the palette just after the lock (a ramp stepped or
 //   clamped, the rim given the world's line), so a drawing in another hand meets the dominant style; the source stays the drawing.
+//   order (strike-lays.mjs, not the sidecar): the order a swing's drawn frames play in, per facing, and the loose specks left out.
 // THE SET'S GRID: art/world/<set>/_set.json { "grid": "hd64" } names the art grid the set is
 // drawn on (src/data/world/art-budget.js GRIDS); no file is the base grid. The grid's T, class
 // table, shadow rule and measuring bands build and validate the set, and the manifest records
@@ -54,6 +55,7 @@ import { fileURLToPath } from 'node:url';
 import { decodePNG, encodeSheetPNG, crop, pixelHash, createImage } from './png.mjs';
 import { lock, regradeFinding, liftBody, rimLight, shadeGround } from './lock.mjs';
 import { restyle, restyleProblems } from './restyle.mjs';
+import { layOf, rowOf, tidyOf, dropSpecks } from './strike-lays.mjs';
 import { measureFrame, contactSpans } from './measure.mjs';
 import { validateSprite, validateMask, validateTerrain, validateAtlasSize, referenceFrames, MASK_PALETTE, REGRADE_KEPT } from './validate.mjs';
 import { packPages } from './pack.mjs';
@@ -112,14 +114,22 @@ export function framesOf(sc, sheet, grid = gridOf(), prep = (img) => lockOf(sc, 
   const [fw, fh] = sc.frame || cls.frame || [sheet.width, sheet.height];
   const frames = [];
   const problems = [];
+  /* where each drawn row sits: one per (clip, facing), clips in sidecar order */
+  const rows = new Map();
   let row = 0;
+  for (const a of sc.anims) for (const d of FACINGS) if (a.dirs[d]) rows.set(a.name + '/' + d, row++);
+  const id = sc.mask_of || sc.id;
   for (const a of sc.anims) {
     for (const d of FACINGS) {
-      const n = a.dirs[d];
-      if (!n) continue;
-      if ((row + 1) * fh > sheet.height || n * fw > sheet.width) problems.push({ rule: 'source', id: sc.id, detail: `${a.name}/${d}: row ${row} x ${n} frames of ${fw}x${fh} does not fit the ${sheet.width}x${sheet.height} source` });
-      else for (let i = 0; i < n; i++) frames.push({ anim: a.name, dir: d, i, img: prep(crop(sheet, i * fw, row * fh, fw, fh)) });
-      row++;
+      if (!a.dirs[d]) continue;
+      /* a swing or a flinch plays its drawn frames in its own order, and a fall may be its neighbour's (strike-lays.mjs); a mask follows its hero */
+      const from = rowOf(id, a.name, d), n = a.dirs[from], at = rows.get(a.name + '/' + from), tidy = tidyOf(id, a.name, d);
+      if ((at + 1) * fh > sheet.height || n * fw > sheet.width) { problems.push({ rule: 'source', id: sc.id, detail: `${a.name}/${d}: row ${at} x ${n} frames of ${fw}x${fh} does not fit the ${sheet.width}x${sheet.height} source` }); continue; }
+      (layOf(id, a.name, d) || Array.from({ length: n }, (_, i) => i)).forEach((k, i) => {
+        if (k >= n) return problems.push({ rule: 'lay', id: sc.id, detail: `${a.name}/${d}: its order (strike-lays.mjs) names frame ${k} of ${n}` });
+        const img = prep(crop(sheet, k * fw, at * fh, fw, fh));
+        frames.push({ anim: a.name, dir: d, i, img: tidy ? dropSpecks(img, tidy) : img });
+      });
     }
   }
   if (!problems.length && row * fh !== sheet.height) problems.push({ rule: 'source', id: sc.id, detail: `source has ${sheet.height / fh} rows, the sidecar declares ${row}` });
@@ -246,7 +256,7 @@ export function buildSet(root, set) {
     const anims = {};
     for (const a of sc.anims) {
       const dirs = {};
-      for (const d of FACINGS) if (a.dirs[d]) dirs[d] = Array.from({ length: a.dirs[d] }, (_, i) => packed.rects.get(`${sc.id}:${a.name}:${d}:${i}`));
+      for (const d of FACINGS) if (a.dirs[d]) dirs[d] = sp.frames.filter((f) => f.anim === a.name && f.dir === d).map((f) => packed.rects.get(`${sc.id}:${a.name}:${d}:${f.i}`));
       anims[a.name] = { fps: a.fps || 0, loop: !!a.loop, ...(a.hit !== undefined ? { hit: a.hit } : {}), dirs };
     }
     manifest.sprites[sc.id] = {

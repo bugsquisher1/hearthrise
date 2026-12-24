@@ -71,6 +71,10 @@ export const TOWER_RULES = Object.freeze({
      'formula' each band's reach role's derived stats (src/core/hunt/monster-formula.js formulaAt) against the reference company of the
      floor's Level, at a gap of the floor's depth. Flipping it moves every room: re-measure the Tower (tests/tower-climb.mjs) */
   monsters: 'rows',
+  /* THE ROWS' OWN DIALS on the hunting grounds' damage (Tyler 2026-12-24): every room monster's health and blow, permille of its kind's.
+     Fitted so a climb ends within a few floors of where it ended on the old damage (tests/tower-climb.mjs) */
+  hpPm: 1030,
+  monsterBlowPm: 1050,
   minLevel: 10,
   /* STARTING VALUES, MEASURED (the header): one Level a floor, and 2.3 Danger steps a floor (`depthPm`) */
   steps: Object.freeze({ levelPm: 1000, depthPm: 2300 }),
@@ -144,7 +148,7 @@ export function validateTower(rules, swingMs) {
   const pos = (k) => { if (!Number.isInteger(rules[k]) || rules[k] <= 0) out.push(k + ' is not a whole number above 0'); };
   if (!rules || typeof rules !== 'object') return ['the rules are no row'];
   if (typeof rules.hunt !== 'string' || !/^[a-z0-9_]{1,64}$/.test(rules.hunt)) out.push('hunt is not an id');
-  for (const k of ['roomSize', 'landingEvery', 'floorLimitMs', 'landingLimitMs', 'stairMs', 'minLevel']) pos(k);
+  for (const k of ['roomSize', 'landingEvery', 'floorLimitMs', 'landingLimitMs', 'stairMs', 'minLevel', 'hpPm', 'monsterBlowPm']) pos(k);
   if (Number.isInteger(rules.roomSize) && (rules.roomSize < 2 || rules.roomSize > 8)) out.push('roomSize is not 2..8 (a landing is a Keeper and at least one more, and a full box is 8)');
   if (Number.isInteger(rules.minLevel) && rules.minLevel > 999) out.push('minLevel is over 999 (no hero could ever enter)');
   if (Number.isInteger(rules.stairMs) && Number.isInteger(swingMs) && rules.stairMs < 2 * swingMs) out.push('stairMs is under two engine swings, so a floor\'s rows could change inside the swing it was cleared in');
@@ -206,6 +210,8 @@ export const CATACOMB_RULES = Object.freeze({
   stairMs: 4000,
   fit: 'both',
   minLevel: 10,
+  hpPm: TOWER_RULES.hpPm,
+  monsterBlowPm: TOWER_RULES.monsterBlowPm,
   steps: TOWER_RULES.steps,
   pay: TOWER_RULES.pay,
 });

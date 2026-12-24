@@ -22,8 +22,8 @@
 //              go back to their own jobs too, once each, and the one set to wait waits. The hunt page of a hero sent home says so. (Live, 2026-12-23:
 //              only the hero that ran out went; the others stood in town 8 to 14 hours)
 //   SW-CAUSE   a companion's stamina or hours are the only ends that send the others to work, whichever hero the settle answers first
-//   SW-ENDS    every other end that sends a hero home leaves it in town; so does a hero set to wait, one that moved first, a dearer job and one
-//              whose materials are gone
+//   SW-ENDS    every other end that sends a hero home leaves it in town; so does a hero set to wait, one that moved first, a dearer job, one
+//              whose materials are gone and one past the workstation tier the account owns
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -315,6 +315,8 @@ async function endsArm(db) {
   return H.inTx(db, async () => {
     const bad = [];
     const { RESUME_AFTER_END } = await imp('src/data/hunt-sessions.js');
+    /* a job's fee is read with Workstations off; the cases under WORK-BENCHES turn them on (2370 leaves the chain with them on) */
+    await db.query("update public.hr_flags set enabled = false where key = 'work_benches'");
     await heroes(db, A, 1);
     await levelTo(db, A, 0, 6);
     await worked(db, A, 0);
@@ -369,6 +371,16 @@ async function endsArm(db) {
       spent.push(had - await purse(db, A));
     });
     if (!tool.open || !tool.done || tool.done.state !== 'started' || !(spent[0] > 0)) bad.push('SW-ENDS a job with a tool due reads ' + JSON.stringify({ ...tool, spent }));
+    /* a last job past the workstation the account owns: the hero waits, and the page says which rule held it */
+    const HA = await imp('src/shell/hunt-after.js');
+    const shut = await after('stamina', async () => {
+      await db.query("update public.hr_flags set enabled = true where key = 'work_benches'");
+      await db.query('delete from public.account_work_benches where user_id = $1', [A]);
+      await db.query("insert into public.company_trade_xp (user_id, trade_id, xp) select $1, 'cooking', xp from public.hr_trade_xp where level = 30 on conflict (user_id, trade_id) do update set xp = excluded.xp", [A]);
+      await db.query("update public.trade_jobs set recipe = 'meal_b2', fee = 0 where user_id = $1 and recipe = 'meal_b0'", [A]);
+    });
+    const said = HA.afterDoneWords({ read: (k) => (k === 'hunt_after' ? { choice: 'job', last: { session: 'x', choice: 'job', done: shut.done } } : undefined) }, 'x', NAMES[0]);
+    if (shut.open || !shut.done || shut.done.why !== 'bench_locked' || !/requires a higher Workstation tier/.test(said)) bad.push('SW-ENDS a job past its workstation reads ' + JSON.stringify({ ...shut, said }));
     /* WORK-AMOUNTS (1645): a job ordered as an exact amount comes back as that amount, or as the most the goods left allow */
     for (const [held, want] of [[1000, 150], [60, 60]]) {
       const again = [];
@@ -401,6 +413,7 @@ const MUTANTS = [
   { name: 'a tool due reads as a dearer job', arm: 'ends', want: /SW-ENDS a job with a tool due/, fn: START, find: "v_gold - coalesce((v_q #>> '{work,tool_gold}')::bigint, 0) >", replace: 'v_gold >' },
   { name: 'an exact amount comes back as whole batches', arm: 'ends', want: /SW-ENDS an order for 150/, fn: START, find: "case when v_j ? 'amount' and v_q ? 'order' then", replace: 'case when false then' },
   { name: 'the page offers no last job', arm: 'viewed', want: /SW-VIEWED the hunt page offers/, fn: 'public.hr_hunt_after_job(uuid,integer)', find: 'a.activity_id = v_i) then return public.hr_hunt_after_trade(p_user, p_slot) - ', replace: 'a.activity_id = v_i) then return null::jsonb - ' },
+  { name: 'a job past its workstation is told as any refusal', arm: 'ends', want: /SW-ENDS a job past its workstation/, src: ['src/shell/hunt-after.js', ", bench_locked: 'away.done_work_bench'", ''] },
   { name: 'the page reads a town job as the yard', arm: 'viewed', want: /SW-VIEWED (before|after) the sweep/, src: ['src/shell/hunt-after.js', "  if (d.kind === 'trade_job') return workDoneWords(d, name);\n", ''] },
 ];
 

@@ -137,7 +137,7 @@ async function checks(overrides, shots, opts) {
         const cards = { helm: await of(B + '.hw-pocket[data-item="iron_helm"]', 'helm'), worn: await of(B + '.hw-doll [data-slot="boots"]', 'worn'), staff: await of(B + '.hw-pocket[data-item="apprentice_staff"]', 'staff') };
         for (const [k, c] of Object.entries(cards)) {
           if (!c) { fails.push('IL-5 CONTROL: no card on ' + k + at); continue; }
-          if (/Loot Plan|On Pickup|It adds|This piece|Halls, Tower/.test(c.words)) fails.push('IL-5 the card says today\'s words on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
+          if (/Loot Plan|On Pickup|It adds|This piece|Halls, Tower|Summoned Bosses/.test(c.words)) fails.push('IL-5 the card says today\'s words on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
           if (/Full Set of|Damage per Hit|Enemy Hit Chance/.test(c.words)) fails.push('IL-5 the card keeps today\'s lines on its weight on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
           if (c.heads.length || /^Equipped$/m.test(c.words)) fails.push('IL-5 a heading with nothing under it on ' + k + at + ': ' + c.heads.join());
         }
@@ -321,7 +321,7 @@ async function checks(overrides, shots, opts) {
         await shot(page, 'item-' + viewport.width + '-worn-body');
         if (!/Max Health \+4\.6%/i.test(body)) fails.push('IL-13 a plate body does not say what it gives' + at + body);
         await go(page, B + '[data-hs-act="it-wide"]');
-        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
+        const over = await page.evaluate((b) => [...document.querySelectorAll(b + '.it-over > td')].map((c) => { c.style.fontSize = '125%';   /* room for a machine whose letters run wider: on GitHub's the word just fitted */ const g = document.createRange(); g.selectNodeContents(c); return [c.textContent, new Set([...g.getClientRects()].map((r) => Math.round(r.top))).size]; }), B);
         await shot(page, 'item-' + viewport.width + '-worn-body-all');
         if (!over.some((c) => c[0] === 'Equipped')) fails.push('IL-13 CONTROL: nobody reads Equipped' + at + JSON.stringify(over));
         if (over.some((c) => c[0] === 'Equipped' && c[1] !== 1)) fails.push('IL-13 "Equipped" breaks' + at + JSON.stringify(over));

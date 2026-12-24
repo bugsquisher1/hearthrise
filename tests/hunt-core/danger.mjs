@@ -895,29 +895,54 @@ const CASES = {
     if (snapAt(line[1]).skillGapPm !== 0) return 'a hero on its career line carries a skill gap of ' + snapAt(line[1]).skillGapPm;
     const behind = snapAt(line[1] - 6), want = B.skillLevelPm('melee', line[1] - 6) - 1000 * L;
     if (!(want < 0) || behind.skillGapPm !== want) return 'a hero 6 skill under its line carries ' + behind.skillGapPm + ', the line says ' + want;
-    /* the blow, through hurt, at the ground's gear Level so only the skill part moves it */
-    const gl = DANGER_GROUNDS.muster_barrows.gearLevel, gap = -20000;
-    const steps = Math.round((gap * POWER.weightSkillPm) / 1e6), ratio = Math.pow(1 + DANGER.powerStep, steps);
-    if (steps === 0) return 'CONTROL: 20 Levels of skill are 0 steps at weightSkillPm ' + POWER.weightSkillPm;
+    /* THE SKILL PARTS (owner 2026-12-24, "as strong as a gear tier"), by hand from the snapshot: 2 steps a level for the first ten either way of the
+       usual skill, a quarter step past them, worn +skill whole on top. The usual one: all of the Level for a weapon and 35% of it for Defense, 75%
+       and all of it behind a shield; a spellbook is no shield */
+    const heroWith = (worn, skills) => {
+      const o = M.member.loadoutOf(worn, M.ITEMS);
+      return M.member.heroSnapshot({ skills: Object.fromEntries(Object.entries(skills).map(([k, v]) => [k, M.xp.skillXpForLevel(k, v)])), levelXp: M.xp.charXpForLevel(L) },
+        { eq: o.eq, equipment: worn, items: M.ITEMS, bonus: () => 0, setBonus: o.setBonus, profile: o.profile });
+    };
+    const TANK = { ...IRON, shield: 'ironbound_shield' }, MAGE = { weapon: 'oak_wand', shield: 'oak_spellbook' };
+    for (const [who, worn, skills, off, def] of [
+      ['a sword at its Level', IRON, { melee: 60, defense: 21 }, 0, 0],
+      ['a sword and shield at 75% of its Level', TANK, { melee: 45, defense: 60 }, 0, 0],
+      ['a wand and spellbook at its Level', MAGE, { magic: 60, defense: 21 }, 0, 0],
+      ['a sword 10 up, Defense 10 up', IRON, { melee: 70, defense: 31 }, 20000, 20000],
+      ['a sword 4 down', IRON, { melee: 56, defense: 21 }, -8000, 0],
+      ['a tank 5 up, Defense 5 down', TANK, { melee: 50, defense: 55 }, 10000, -10000],
+      ['a sword 30 up', IRON, { melee: 90, defense: 21 }, 25000, 0],
+      ['a style switcher, Melee 1', IRON, { melee: 1, defense: 21 }, -32250, 0]]) {
+      const s = heroWith(worn, skills);
+      if (s.skillOffPm !== off || s.skillDefPm !== def) return who + ' carries skill parts ' + s.skillOffPm + ' and ' + s.skillDefPm + ', want ' + off + ' and ' + def;
+    }
+    const towerId = Object.keys(M.ITEMS).find((k) => M.ITEMS[k].towerKey && M.ITEMS[k].magicPlus === 4);
+    if (!towerId) return 'CONTROL: no Tower weapon gives + 4 Magic';
+    if (heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm !== 21250 + 8000) return 'a worn + 4 Magic past the ten is not whole: ' + heroWith({ weapon: towerId }, { magic: 75, defense: 21 }).skillOffPm;
+    /* the blow, through hurt, at the ground's gear Level so only the skill parts move it: the weapon's on what the hero lands, Defense on what it takes */
+    const gl = DANGER_GROUNDS.muster_barrows.gearLevel, gap = -20000, ratio = Math.pow(1 + DANGER.powerStep, gap / 1000);
     const rng = { chance: () => false, int: (a) => a };
     const instOn = (risk) => ({ world: { risk, units: [] }, ground: { id: 'muster_barrows' }, monsters: M.MONSTERS, tier: null });
     const blow = (inst, from, to, n) => M.hunt.damage.hurt(inst, { ...to, alive: true, hp: 1e9, maxHp: 1e9 }, n, from, null, null, rng).dmg;
-    const heroAt = (sk) => ({ side: 'hero', id: 1, heroLv: DANGER_GROUNDS.muster_barrows.entryLevel, gearPm: 1000 * gl, skillGapPm: sk }); /* at the entry: only the skill part moves it */
+    const heroAt = (off, def = 0) => ({ side: 'hero', id: 1, heroLv: DANGER_GROUNDS.muster_barrows.entryLevel, gearPm: 1000 * gl, armorGearPm: 1000 * gl, wardPm: 1000 * gl, skillGapPm: 0, skillOffPm: off, skillDefPm: def }); /* at the entry: only the skill parts move it */
     const rat = { side: 'mon', id: 2, kind: 'rat' };
-    const N = 100000, base = blow(instOn('steady'), heroAt(0), rat, N);
+    const N = 100000, S = instOn('steady'), base = blow(S, heroAt(0), rat, N), taken = blow(S, rat, heroAt(0), N);
     if (blow(instOn(''), heroAt(gap), rat, N) !== blow(instOn(''), heroAt(0), rat, N)) return 'off the scale the skill part moved the blow';
-    if (Math.abs(blow(instOn('steady'), heroAt(gap), rat, N) / base - ratio) > 6e-4) return 'a skill 20 Levels behind moved the blow x' + blow(instOn('steady'), heroAt(gap), rat, N) / base + ', not x' + ratio;
-    const atHero = (sk) => blow(instOn('steady'), rat, { ...heroAt(sk), armorGearPm: 1000 * gl, wardPm: 1000 * gl }, N);
-    if (Math.abs(atHero(gap) / atHero(0) - 1 / ratio) > 6e-4) return 'a skill 20 Levels behind moved the blow at the hero x' + atHero(gap) / atHero(0) + ', not x' + 1 / ratio;
-    /* in play and on the browser's peer: the unit carries it */
-    const ms = party(M, { risk: 'steady', danger: 0 }).map((m) => ({ ...m, snapshot: () => ({ acc: 900, maxHit: 12, def: 1, gearPm: 0, skillGapPm: gap }) }));
+    if (Math.abs(blow(S, heroAt(gap), rat, N) / base - ratio) > 6e-4) return 'a weapon skill part of -20 moved the blow x' + blow(S, heroAt(gap), rat, N) / base + ', not x' + ratio;
+    if (blow(S, heroAt(0, gap), rat, N) !== base) return 'the Defense skill part moved the blow the hero lands';
+    if (Math.abs(blow(S, rat, heroAt(0, gap), N) / taken - 1 / ratio) > 6e-4) return 'a Defense skill part of -20 moved the blow at the hero x' + blow(S, rat, heroAt(0, gap), N) / taken + ', not x' + 1 / ratio;
+    if (blow(S, rat, heroAt(gap), N) !== taken) return 'the weapon skill part moved the blow at the hero';
+    /* in play and on the browser's peer: the unit carries them */
+    const parts = { skillGapPm: -6000, skillOffPm: 7000, skillDefPm: -3000 }, same = (o) => Object.keys(parts).every((k) => o[k] === parts[k]);
+    const ms = party(M, { risk: 'steady', danger: 0 }).map((m) => ({ ...m, snapshot: () => ({ acc: 900, maxHit: 12, def: 1, gearPm: 0, ...parts }) }));
     const r = M.cs.simulateHuntInstance({ world: null, nextSwingAtMs: T0, members: ms },
       { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('skill', 1, d, i), monsters: M.MONSTERS, ground: groundRow(), grid: gridOf(M), toMs: T0 + 30000 });
     const hs = (r.world && r.world.units || []).filter((u) => u.side === 'hero');
-    if (!hs.length || !hs.every((u) => u.skillGapPm === gap)) return 'a hero unit carries a skill gap of ' + hs.map((u) => u.skillGapPm);
-    const side = M.member.memberSide({ key: 'a', seat: 0, equipment: IRON, skills: { melee: M.xp.skillXpForLevel('melee', line[1] - 6) }, levelXp: M.xp.charXpForLevel(L), hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [] } }, { items: M.ITEMS });
-    const fr = M.member.frozenOf(side, [], 0, M.MONSTERS), peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: fr }).member.snapshot();
-    if (peer.skillGapPm !== behind.skillGapPm) return 'the browser\'s peer fights at a skill gap of ' + peer.skillGapPm + ', the server\'s ' + behind.skillGapPm;
+    if (!hs.length || !hs.every(same)) return 'a hero unit carries ' + JSON.stringify(hs.map((u) => [u.skillGapPm, u.skillOffPm, u.skillDefPm]));
+    const side = M.member.memberSide({ key: 'a', seat: 0, equipment: IRON, skills: { melee: M.xp.skillXpForLevel('melee', line[1] - 6), defense: M.xp.skillXpForLevel('defense', 30) }, levelXp: M.xp.charXpForLevel(L), hp: 100, gold: 0, hero: { role: 'melee_dps', slots: [] } }, { items: M.ITEMS });
+    const fr = M.member.frozenOf(side, [], 0, M.MONSTERS), peer = M.member.frozenSide({ key: 'a', seat: 0, unitId: 1, frozen: fr }).member.snapshot(), mine = side.member.snapshot(side.member.state);
+    if (!mine.skillOffPm || !mine.skillDefPm) return 'CONTROL: the server hero has no skill parts';
+    for (const k of Object.keys(parts)) if (peer[k] !== mine[k]) return 'the browser\'s peer fights at ' + k + ' ' + peer[k] + ', the server\'s ' + mine[k];
     return null;
   },
   /* A GROUND PAYS ITS ROWS AT ITS OWN COIN LEVEL (src/data/ground-rates.js) and its drop table as written at the reference, at every step and party size,
@@ -1249,11 +1274,16 @@ const CASES = {
 
 const MUTANTS = [
   /* lane/foundations-block: the skill part and loot by depth */
-  { name: 'the skill part never reaches a blow at a monster', case: 'skill', edits: [['src/core/hunt/amount.js', 'export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm), skillLevelPm: skillPmOf(u) });', 'export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm) });']] },
-  { name: 'the skill part never reaches a blow at the hero', case: 'skill', edits: [['src/core/hunt/amount.js', 'gearPm: int(ward ? u.wardPm : u.armorGearPm), skillLevelPm: skillPmOf(u) });', 'gearPm: int(ward ? u.wardPm : u.armorGearPm) });']] },
+  { name: 'the weapon skill never reaches a blow at a monster', case: 'skill', edits: [['src/core/hunt/amount.js', 'gearPm: int(u.gearPm), skillPm: int(u.skillOffPm) });', 'gearPm: int(u.gearPm) });']] },
+  { name: 'the Defense skill never reaches a blow at the hero', case: 'skill', edits: [['src/core/hunt/amount.js', 'skillPm: int(u.skillDefPm) });', 'skillPm: 0 });']] },
+  { name: 'a blow at the hero reads its weapon skill', case: 'skill', edits: [['src/core/hunt/amount.js', 'skillPm: int(u.skillDefPm) });', 'skillPm: int(u.skillOffPm) });']] },
   { name: 'the snapshot reads the skill, not its Level on the line', case: 'skill', edits: [['src/core/member.js', 'const skillGapPm = skillLv === null ? 0 : skillLv - 1000 * level;', 'const skillGapPm = 0;']] },
-  { name: 'the unit never carries the skill part', case: 'skill', edits: [['src/core/combat-sim.js', " u.skillGapPm = pipeOf(snap, 'skillGapPm');", '']] },
-  { name: 'the browser\'s peer fights on its line', case: 'skill', edits: [['src/core/member.js', '      skillGapPm: snap.skillGapPm || 0,\n', '']] },
+  { name: 'a hero behind a shield is held to the whole Level', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded)', 'usualSkillPm(kind, level, false)']] },
+  { name: 'a spellbook counts as a shield', case: 'skill', edits: [['src/core/member.js', 'const shielded = holdsShield(c.equipment, c.items);', 'const shielded = !!(c.equipment && c.equipment.shield);']] },
+  { name: 'worn +skill never reaches the rating', case: 'skill', edits: [['src/core/member.js', 'usualSkillPm(kind, level, shielded), skillPlusOf(c.eq, skill))', 'usualSkillPm(kind, level, shielded), 0)']] },
+  { name: 'training past ten levels counts whole', case: 'skill', edits: [['src/core/bands.js', '(far - full) * POWER.weightSkillPastPm', '(far - full) * POWER.weightSkillPm']] },
+  { name: 'the unit never carries the skill parts', case: 'skill', edits: [['src/core/combat-sim.js', " u.skillOffPm = pipeOf(snap, 'skillOffPm'); u.skillDefPm = pipeOf(snap, 'skillDefPm');", '']] },
+  { name: 'the browser\'s peer fights with no skill part', case: 'skill', edits: [['src/core/member.js', ' skillOffPm: snap.skillOffPm || 0, skillDefPm: snap.skillDefPm || 0,\n', '\n']] },
   { name: 'loot does not follow depth', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP);', 'const dropPmAt = (ground) => 1000;']] },
   { name: 'a kill under the floor pays the thin pull\'s coin', case: 'underfloor', edits: [['src/core/hunt/danger.js', 'const row = groundRow(ground), at = paidOn(ground, s);', 'const row = groundRow(ground), at = s;']] },
   { name: 'a formula ground\'s coin follows the as-built pull', case: 'coin', edits: [['src/core/hunt/danger.js', "if (!row || row.monsters !== 'formula' || !Number.isInteger(row.refLevel)) return n0 / pullAt(n0, at);", 'return n0 / pullAt(n0, at);']] },
@@ -1392,8 +1422,8 @@ const MUTANTS = [
   { name: 'an ally\'s party row fills the hero\'s cap', case: 'ledger', edits: [['src/core/power-ledger.js', 'if (g > mine) lent += g; else gains += mine;', 'if (g > mine) gains += g; else gains += mine;']] },
   { name: 'the engine never reads the ledger', case: 'ledger', edits: [['src/core/hunt/amount.js', "      cond += ledgerSteps(source, 'offense',", "      cond += 0 * ledgerSteps(source, 'offense',"]] },
   { name: 'a defense row raises the blow at the hero', case: 'ledger', edits: [['src/core/hunt/amount.js', "    cond -= ledgerSteps(target, 'defense',", "    cond += ledgerSteps(target, 'defense',"]] },
-  { name: 'the power step is never read', case: 'power', edits: [['src/core/hunt/amount.js', 'export const stepsOn = (inst) => !!inst && dangerOn(inst.world) && refLevelOf(inst.ground) !== null;', 'export const stepsOn = (inst) => false;']] },
-  { name: 'the power step plays off the scale', case: 'power', edits: [['src/core/hunt/amount.js', 'export const stepsOn = (inst) => !!inst && dangerOn(inst.world) && refLevelOf(inst.ground) !== null;', 'export const stepsOn = (inst) => !!inst && refLevelOf(inst.ground) !== null;']] },
+  { name: 'the power step is never read', case: 'power', edits: [['src/core/hunt/amount.js', 'export const stepsOn = (inst) => !!inst && (atOwnLevel(inst.ground) || onScale(inst));', 'export const stepsOn = (inst) => false;']] },
+  { name: 'the power step plays off the scale', case: 'power', edits: [['src/core/hunt/amount.js', 'export const stepsOn = (inst) => !!inst && (atOwnLevel(inst.ground) || onScale(inst));', 'export const stepsOn = (inst) => !!inst && (atOwnLevel(inst.ground) || refLevelOf(inst.ground) !== null);']] },
   { name: 'armor raises the blows at its wearer', case: 'power', edits: [['src/core/hunt/amount.js', '    gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken', '    gap = (defensePm(target, c.ward) - R) / 1000 + underEntrySteps']] },
   { name: 'a tier of armor is half its steps at the hero', case: 'power', edits: [['src/core/hunt/amount.js', '    gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken', '    gap = (R - defensePm(target, c.ward)) / 2000 + underEntrySteps']] },
   { name: 'the slot weights are dropped', case: 'power', edits: [['src/core/hunt/danger.js', '    sum += W[slot] * levelOn(slot);', '    sum += 100 * levelOn(slot);']] },

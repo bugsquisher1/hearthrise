@@ -71,7 +71,7 @@ async function loadAll(root) {
     S: await import(u('src/data/hunt-sessions.js')),
     H: await import(u('src/data/hunts.js')),
     M: await import(u('src/data/monsters.js')),
-    MC: await import(u('src/data/monster-classes.js')),
+    MA: await import(u('src/data/monster-audit.js')),
     BE: await import(u('src/data/bestiary.js')),
     /* CT-WORTH's formulas: the to-hit contest, the skill clock and the danger scale's step */
     TH: await import(u('src/data/to-hit.js')),
@@ -100,7 +100,7 @@ function yard(X, skill, role, o = {}) {
 
 async function guard(X) {
   const bad = [];
-  const { T, G, H, M, MC, BE } = X;
+  const { T, G, H, M, MA, BE } = X;
   const rate = T.TRAINING_RULES.xpPerHour, item = T.trainingXpPerHour(true);
 
   /* CT-ROW */
@@ -111,7 +111,7 @@ async function guard(X) {
   if (d.cls || d.weaponWeak || (d.weaponResist && d.weaponResist.length) || (d.elements && Object.keys(d.elements).length)) bad.push('CT-ROW the dummy has a class or a weak spot: ' + JSON.stringify({ cls: d.cls, weak: d.weaponWeak }));
   if (M.monsterSpeedOf(d) !== 0) bad.push('CT-ROW the dummy walks at ' + M.monsterSpeedOf(d));
   if (BE.buildBestiary(M.MONSTERS)[dId]) bad.push('CT-ROW the Bestiary lists the dummy');
-  const audit = MC.auditRoster(M.MONSTERS).filter((p) => p.startsWith(String(dId)));
+  const audit = MA.auditRoster(M.MONSTERS).filter((p) => p.startsWith(String(dId)));
   if (audit.length) bad.push('CT-ROW the roster audit says ' + audit.join('; '));
   const want = Object.keys(T.TRAINING_PLACES).flatMap((p) => T.TRAINING_SKILLS.map((s) => T.trainingHuntId(p, s)));
   if (JSON.stringify(Object.keys(G.TRAINING_GROUNDS).sort()) !== JSON.stringify([...want].sort())) bad.push('CT-ROW the training grounds are ' + Object.keys(G.TRAINING_GROUNDS).join(','));
@@ -166,7 +166,8 @@ async function guard(X) {
   }
 
   /* CT-WORTH: what a yard night (12 hours) of Defense and of the weapon skill buy the reference hero, in the danger scale's steps (Defense
-     through the monster's landed chance; the weapon skill through the hero's and its rating, out and in: member.js skillGapPm feeds both),
+     through the monster's landed chance and what it lands, the weapon skill through the hero's landed chance and what it lands: each rating's skill
+     part, member.js skillOffPm and skillDefPm, the first ten levels at POWER.weightSkillPm),
      and what each night's fee asks (each hour at its skill's level then): the price of a night is its hours and its gold */
   {
     const { TH, XP, DG } = X;
@@ -184,7 +185,7 @@ async function guard(X) {
       const aim = TH.aimFor(0.7, L), ev = TH.evasionFor(0.85, L);
       const mon = (d) => TH.heldToHit(TH.toHitRatio(aim, TH.TO_HIT.base + d)), hero = (m) => TH.heldToHit(TH.toHitRatio(TH.TO_HIT.base + m + r.accuracy, ev));
       const D = night('defense', d0, defRate), M = night('melee', m0, T.trainingXpPerHour(false, 'melee'));
-      const wd = Math.log(mon(d0) / mon(d0 + D.gain)) / lnS, wm = Math.log(hero(m0 + M.gain) / hero(m0)) / lnS + 2 * M.gain * DG.POWER.weightSkillPm / 1000;
+      const wd = Math.log(mon(d0) / mon(d0 + D.gain)) / lnS + D.gain * DG.POWER.weightSkillPm / 1000, wm = Math.log(hero(m0 + M.gain) / hero(m0)) / lnS + M.gain * DG.POWER.weightSkillPm / 1000;
       const hour = wd / wm, coin = (wd / D.gold) / (wm / M.gold);
       return { hour, coin, both: Math.sqrt(hour * coin) };
     };

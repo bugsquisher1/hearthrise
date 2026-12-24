@@ -2,18 +2,19 @@
 // src/shell/windows/all-heroes/buyback.js — RECENT SALES ON THE ALL HEROES SCREEN: what the Shop bought in the last hour, each with Buy Back.
 //
 // The list and every price are the server's (session/buyback-intents.js). Asked when the screen opens and after a sale; it stands in the panel while
-// no item is open. A thing goes back to the hero that sold it, or, with that one out or full, to the first in town with room.
+// no item is open. A thing goes back to the hero that sold it, or, with that one out or full, to the first in town with room;
+// with every bag full, to Storage, and the line says so (2346-shop-to-storage.sql).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
 import { askSales, buyBack } from '../../../session/buyback-intents.js';
-import { needGoldWords, purseShort, runIntent } from '../../intent-words.js';
+import { needGoldWords, purseShort, refusalWords, runIntent } from '../../intent-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { gemOf, pieceGem } from '../inventory/iron-item.js';
-import { hasRoom, heroesOf, heroName, isOut } from './state.js';
+import { hasRoom, heroesOf, heroName, isOut, storeTakes } from './state.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 
@@ -28,11 +29,11 @@ const nameOf = (r) => (r.piece ? pieceName(r.piece) : itemName(r.item)) + (r.qty
 
 function takerOf(ctx, r) {
   const all = heroesOf(ctx).sort((a, b) => Number(b.slot === r.slot) - Number(a.slot === r.slot)).filter((cs) => !isOut(cs));
-  return { town: all.length > 0, cs: all.find((cs) => r.piece || hasRoom(cs, r.item)) || null };
+  return { town: all.length > 0, cs: all.find((cs) => r.piece || hasRoom(cs, r.item)) || all.find((cs) => storeTakes(cs, r.item)) || null };
 }
 function offOf(ctx, r) {
   const to = takerOf(ctx, r);
-  if (!to.cs) return t(to.town ? 'allheroes.why_full' : 'details.why_town');
+  if (!to.cs) return to.town ? refusalWords('bag_and_storage_full') : t('details.why_town');
   return purseShort(to.cs, r.gold) ? needGoldWords(r.gold) : '';
 }
 /** The list, or '' with none. */
@@ -54,5 +55,5 @@ export function buyNow(ctx, sc, sale, item, repaint) {
     const a = await buyBack(ctx.account, to, r);
     if (a.ok) keep(sc, a.sales); else readSales(ctx, sc, repaint);
     return a;
-  }, t('allheroes.buying'), () => t('allheroes.bought', { item: nameOf(r), gold: gold(r.gold) }), to);
+  }, t('allheroes.buying'), (a) => t(a && a.stored ? 'allheroes.bought_stored' : 'allheroes.bought', { item: nameOf(r), gold: gold(r.gold) }), to);
 }

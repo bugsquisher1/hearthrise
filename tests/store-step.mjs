@@ -21,6 +21,8 @@
 //             the depth price differs from the hero's Level price and from the row's list price (the arm can tell the three apart)
 //   SS-READ   the hunt still open: the engine's input (hr_hunt_member_read's `basics`) and the settings view both price every row at the
 //             depth the stored world stands at now: the price the next window's bill will charge
+//   SS-CEIL   the server's step at depths past the pay ceiling, up to and past Bold's deepest, is the client's depthStep: where the pay stops, so
+//             does the price
 //   SS-CLASS  no public function that reads the store's rows prices a use from a row's list price (`<alias>.price` of
 //             hr_hunt_basic_supplies): the one reader is hr_store_price
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
@@ -42,7 +44,7 @@ import { bootReplay } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { BASIC_SUPPLIES, BASIC_INDEX, storeUsePrice } from '../src/data/supply-basics.js';
 import { depthStep, levelStep } from '../src/core/wage.js';
-import { DANGER } from '../src/data/danger.js';
+import { DANGER, DANGER_GROUNDS, DEEP as PAST_TOP, DEPTHS, DEPTH_LIMIT } from '../src/data/danger.js';
 
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
 const MUSTER = 'muster_barrows';
@@ -168,6 +170,19 @@ async function door(db, which, o = {}) {
   const view = await one(db, "select public.hr_hunt_settings_view($1::uuid, 0)->'store'", [uids[0]]);
   const offView = (view || []).filter((r) => r.price !== want[r.id]).map((r) => r.id + ' ' + r.price + ' (want ' + want[r.id] + ')');
   if (!Array.isArray(view) || view.length !== BASIC_SUPPLIES.length || offView.length) problems.push(tag('SS-READ') + ' the settings view lists ' + (offView.slice(0, 4).join(', ') || (view || []).length + ' rows') + ' at step ' + now);
+  /* SS-CEIL: the ceiling itself. Since the Depth Limit (1929) a Steady four opens at Muster's top, which is where the pay stops, so no window above
+     goes past it. The server's step is read at depths up to and past Bold's deepest, against the client's (src/core/wage.js depthStep); undone after. */
+  const top = DANGER_GROUNDS[MUSTER].topStep, bold = top + PAST_TOP.stepsPerDepth * (DEPTH_LIMIT.max - DEPTHS);
+  await db.exec('begin');
+  try {
+    const read = new Map();
+    for (const at of [top - 1, top, top + 1, bold, bold + 1, DANGER.stepMax]) {
+      await db.query('update public.hunt_instances set world = null, danger = $2, danger_top = $2 where id = $1', [inst, at]);
+      read.set(at, Number(await one(db, 'select public.hr_store_step($1::uuid, $2::uuid, 0)', [inst, uids[0]])));
+    }
+    for (const [at, got] of read) if (got !== depthStep(MUSTER, at)) problems.push(tag('SS-CEIL') + ' at step ' + at + ' the server prices at wage step ' + got + ', want ' + depthStep(MUSTER, at));
+    if (!(depthStep(MUSTER, bold) > depthStep(MUSTER, top)) || depthStep(MUSTER, DANGER.stepMax) !== depthStep(MUSTER, bold)) problems.push(tag('SS-CEIL') + ' CONTROL: the client\'s price has no ceiling past step ' + bold);
+  } finally { await db.exec('rollback'); }
   return { problems, opened, units };
 }
 
@@ -195,7 +210,7 @@ const MUTANTS = [
   { name: 'the step is the frozen start, not the window\'s depth', fn: 'public.hr_store_step(uuid,uuid,integer)',
     find: "then floor((v_w->>'step')::numeric) else v_i.danger end", repl: 'then v_i.danger else v_i.danger end', want: /^SS-(BILL|READ) / },
   { name: 'the step has no pay ceiling (gap_max)', fn: 'public.hr_store_step(uuid,uuid,integer)',
-    find: 'least(v_step - v_g.ref_step, v_g.gap_max::numeric)', repl: '(v_step - v_g.ref_step)', want: /^SS-(BILL|READ) / },
+    find: 'least(v_step - v_g.ref_step, v_g.gap_max::numeric)', repl: '(v_step - v_g.ref_step)', want: /^SS-CEIL .*at step 4000 the server/ },
   { name: 'the scale prices by the hero\'s Level', fn: 'public.hr_store_step(uuid,uuid,integer)',
     find: "if v_w is null or coalesce(v_w->>'risk', '') <> '' then", repl: 'if false then', want: /^SS-(BILL|READ) / },
   { name: 'the scale prices at the raw Danger step', fn: 'public.hr_store_step(uuid,uuid,integer)',
@@ -218,7 +233,7 @@ const MUTANTS = [
     find: '* public.hr_store_price(q.basic_id, (select public.hr_store_step(p_instance, v_m.user_id, v_m.slot)))', repl: '* q.price', want: /^SS-CLASS / },
 ];
 /* the arms a mutant's own target needs: the twin and the class alone are cheap; a hunt is played only for what reads one */
-const needsDoor = (m) => /BILL|TOWN|READ/.test(m.want.source);
+const needsDoor = (m) => /BILL|TOWN|READ|CEIL/.test(m.want.source);
 
 async function plain(boot, doors, log = () => {}) {
   const b = await boot();

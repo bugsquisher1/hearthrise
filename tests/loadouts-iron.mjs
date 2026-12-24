@@ -273,10 +273,12 @@ async function drags(open, fails) {
   const bar = () => page.evaluate((w) => [...document.querySelectorAll(w + '.ld-grp')].map((g) => [...g.querySelectorAll('.ld-cell[data-tip^="slot."]')].map((c) => c.getAttribute('aria-label').split(',')[0]).join('>')), W);
   const mid = (g, n) => page.evaluate(([w, i, k]) => { const e = document.querySelectorAll(w + '.ld-grp')[i].querySelectorAll('.ld-cell')[k], b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, [W, g, n]);
   const drag = async (a, b) => { await page.mouse.move(...a); await page.mouse.down(); await page.mouse.move(a[0] + 8, a[1] + 3); await page.mouse.move(...b, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(400); };
+  /* (which bar slot holds what: a group lists its tiles in slot order, so two groups can trade slots and read the same) */
+  const held = () => page.evaluate((w) => [...document.querySelectorAll(w + '.ld-cell[data-tip^="slot."]')].map((c) => c.getAttribute('data-slot') + ' ' + c.getAttribute('aria-label').split(',')[0]).join('>'), W);
   s.calls.length = 0;
-  const was = await bar();
+  const was = await bar(), stood = await held();
   await drag(await mid(0, 0), await mid(1, 1));
-  if (JSON.stringify(await bar()) !== JSON.stringify(was)) fails.push('LD-7 a supply dropped among the abilities moved: ' + JSON.stringify([was, await bar()]));
+  if (await held() !== stood) fails.push('LD-7 a supply dropped among the abilities moved: ' + JSON.stringify([stood, await held()]));
   await drag(await mid(0, 0), await mid(0, 1));
   const now = await bar(), a = was[0].split('>'), b = now[0].split('>');
   if (b[0] !== a[1] || b[1] !== a[0] || now[1] !== was[1]) fails.push('LD-7 a tile dragged onto the next one does not trade places: ' + JSON.stringify([was, now]));

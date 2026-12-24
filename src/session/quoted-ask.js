@@ -20,6 +20,12 @@ export async function afterRefusal(cs, ans) {
   if (refusedByServer(ans) && cs && cs.status !== 'closed' && typeof cs.resync === 'function') await cs.resync();
 }
 
+/** Re-read the account's other open heroes, after a press that changed what they all share. */
+export function rereadOthers(account, cs) {
+  const all = account && typeof account.characters === 'function' ? account.characters() : [];
+  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
+}
+
 /** `send` (one priced rpc) wrapped so a refusal the server answered re-reads `cs` before it resolves. */
 export function quoted(cs, send) {
   return async () => {

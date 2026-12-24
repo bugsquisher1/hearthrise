@@ -41,7 +41,7 @@ import { discordArt } from '../tools/lib/discord-art.mjs';
 import { bossIds, discordBook } from '../tools/lib/discord-book.mjs';
 import { OUTFITS, OUTFIT_VERSIONS, outfitSprite } from '../src/data/hunt-outfits.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
-import { beyondJob, bossSql, clean, strongUnder, unpin } from '../tools/discord-bot.local.mjs';
+import { beyondJob, bossSql, clean, feedOff, strongUnder, unpin } from '../tools/discord-bot.local.mjs';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), BOT = join(ROOT, 'services', 'discord-bot');
@@ -186,6 +186,9 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
   const bare = await board({ ok: true, level: [], climbs: {}, events: [] }, { book, art, now: NOW });
   if (js(bare.message.attachments) !== '[]' || bare.file) fail('DB-TOLD with nobody on the podium the old picture stays: ' + js(bare.message.attachments));
   for (const [status, ok] of [[204, true], [404, true], [500, false]]) { let did = '', threw = false; try { await unpin('https://hook.test/x', async (_, o) => { did = o.method; return { ok: status < 300, status }; }); } catch (e) { threw = !e.message.includes('hook.test'); } if (did !== 'DELETE' || threw === ok) fail('DB-TOLD the leaderboard message is not taken down on ' + status); }
+  const off = async (kept) => { const did = []; let threw = false; try { await feedOff({ stop: async () => { did.push('stop'); }, kept, take: async (id) => { did.push('take ' + id); }, save: (o) => { did.push(js(o)); } }); } catch { threw = true; } return js([did, threw]); };
+  if (await off(() => { throw new Error('no file'); }) !== js([['stop'], true])) fail('DB-TOLD a broken settings file keeps the feed on');
+  if (await off(() => ({ guild: '1', board: '7' })) !== js([['stop', 'take 7', js({ guild: '1' })], false]) || await off(() => ({ guild: '1' })) !== js([['stop'], false])) fail('DB-TOLD --feed off leaves the leaderboard message or forgets a setting');
   if ((await call(mark, { down: true })).pinned.length) fail('DB-TOLD the leaderboard was written over with nothing');
 
   const linked = [], link = (reply) => ({ link: async (user, code) => { linked.push([user, code]); return reply; } });

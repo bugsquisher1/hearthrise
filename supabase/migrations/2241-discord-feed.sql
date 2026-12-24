@@ -163,7 +163,8 @@ end $fn$;
 
 -- NOTHING FROM BEFORE A PLAYER TURNED SHOW IN DISCORD ON (2240's discord_since). Any change of it drops what waits with the account's name on it; turned
 -- on, the account's records and Levels as they stand are written down as told. The finds ask discord_since themselves (§4), and a first kill is filed as it
--- happens or never. The tick's own lock, so no round files from the old answer meanwhile.
+-- happens or never. HIDING IN THE GAME is not this rule: a find made while hidden is journaled 'quiet' (1656) and never told, but a record or a Level reached
+-- while hidden is told if the hero shows itself again before the next sweep, within about ten minutes. The tick's own lock, so no round files from the old answer meanwhile.
 create or replace function public.hr_bot_pick_moved()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin

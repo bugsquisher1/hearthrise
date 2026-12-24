@@ -77,28 +77,31 @@ export async function unpin(address, ask = fetch) {
   if (!r.ok && r.status !== 404) throw new Error('the leaderboard message was not taken down: HTTP ' + r.status);
 }
 
+/** The feed goes off FIRST, whatever the settings file holds; then the leaderboard message. `kept` reads the file, `take` takes the message down, `save` writes the file. */
+export async function feedOff({ stop, kept, take, save }) {
+  await stop();
+  const { board, ...rest } = kept();
+  if (board) { await take(board); save(rest); }
+}
+
 const HOOK = /^https:\/\/(discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 async function feed(on, go) {
   const steps = on ? ['the leaderboard gets its one message', 'both addresses to the function', 'the boss list', 'the feed goes on'] : ['the feed goes off', 'the leaderboard message is taken down'];
   if (!go) { console.log(steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + '\nDry run. Add --go.'); return 0; }
   const db = 'Bearer ' + secret(join(homedir(), '.supabase-token'));
-  const kept = JSON.parse(readFileSync(SETTINGS, 'utf8'));
+  const read = () => JSON.parse(readFileSync(SETTINGS, 'utf8')), save = (o) => writeFileSync(SETTINGS, JSON.stringify(o, null, 2) + '\n');
   if (!on) {
-    await sql(db, 'feed off', 'select public.hr_bot_feed_switch(false);');
-    if (kept.board) {
-      await unpin(`${secret(join(HOME, 'discord-leaderboard-webhook'))}/messages/${kept.board}`);
-      delete kept.board;
-      writeFileSync(SETTINGS, JSON.stringify(kept, null, 2) + '\n');
-    }
-    console.log('the feed is off and the leaderboard is down'); return 0;
+    await feedOff({ stop: async () => { await sql(db, 'feed off', 'select public.hr_bot_feed_switch(false);'); console.log('the feed is off'); }, kept: read, save,
+      take: (id) => unpin(`${secret(join(HOME, 'discord-leaderboard-webhook'))}/messages/${id}`) });
+    console.log('the leaderboard is down'); return 0;
   }
-  const [crier, board] = ['discord-feed-webhook', 'discord-leaderboard-webhook'].map((f) => secret(join(HOME, f)));
+  const kept = read(), [crier, board] = ['discord-feed-webhook', 'discord-leaderboard-webhook'].map((f) => secret(join(HOME, f)));
   if (![crier, board].every((h) => HOOK.test(h))) { console.error('REFUSED: a webhook file does not hold a Discord webhook address'); return 2; }
   if (!kept.board) {
     const r = await fetch(board + '?wait=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: 'Leaderboard on the way.', flags: 4096 }) });
     if (!r.ok) throw new Error('the leaderboard channel answered ' + r.status);   // never the address
     kept.board = (await r.json()).id;
-    writeFileSync(SETTINGS, JSON.stringify(kept, null, 2) + '\n');
+    save(kept);
   }
   await setSecrets(db, [{ name: 'HR_BOT_FEED_HOOK', value: crier }, { name: 'HR_BOT_BOARD', value: `${board}/messages/${kept.board}` }]);
   await sql(db, 'boss list', bossSql());

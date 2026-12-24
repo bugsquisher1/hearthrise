@@ -1,0 +1,1552 @@
+diff --git a/src/core/hunt/abilities.js b/src/core/hunt/abilities.js
+index b77b6cddbf..3e6673776e 100644
+--- a/src/core/hunt/abilities.js
++++ b/src/core/hunt/abilities.js
+@@ -72,6 +72,9 @@ import { auraPm } from './signature-auras.js';
+ import { isRune } from '../../data/supplies.js';
+ import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, runeSupplyOf, shapedAim } from './conditions.js';
+ import { place, covers } from './shapes.js';
++import { castsCovering } from './marks.js';
++import { N as NWN } from '../../data/new-weapons-lab.js';
++import { isMonster as nwMon } from './sides.js';
+ import { shootsItem } from '../../data/hunt-roles.js';
+ import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
+ import { sideOf, isAlly, isHero } from './sides.js';
+@@ -122,6 +125,7 @@ function targetFor(inst, hero, h, row, sc, cx) {
+   const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
+   switch (row.target) {
+     /* The Challenge (targeting.js challengeable): a target only while a monster in its reach is off the tank. */
++    case 'rollcall': return mons.length ? hero : null;
+     case 'taunt': return challengeable(inst, hero).length ? hero : null;
+     /* THE MARK (23-spell-audit.md section 4): the hero's own target while it is unmarked, so the party's blows land on it; else the
+        healthiest in reach (a pull just begun), never one already marked */
+@@ -159,8 +163,9 @@ function targetFor(inst, hero, h, row, sc, cx) {
+     }
+     /* A self-heal (Mend) and a self-shield (Arcane Barrier) need missing HP; a self-shield's standing shell must
+        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
+-       what is left of it (shieldRefund). */
+-    case 'self': return pct(hero) < 100 ? hero : null;
++       what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
++       blow that covers the hero: that blow is what the stance is for. */
++    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
+     case 'ally': {
+       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
+          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
+@@ -466,6 +471,7 @@ const roll = (sc, r) => sc.rng.int(r[0], r[1]);
+ /* WHAT A HIT OF `row` LANDS ON MONSTER `m` NOW, permille of its number: the situations the row reads (src/data/abilities.js `few`,
+    `vsStatus`), multiplied. 1000 with none. Pure. */
+ function situationPm(inst, u, row, m) {
++  if (row.low && int(m.maxHp) > 0 && (int(m.hp) * 100) / int(m.maxHp) < row.low.pct) return row.low.pm;
+   let pm = 1000;
+   if (row.few && engaged(inst, u).length <= row.few.n) pm = row.few.pm;
+   if (row.vsStatus && holds(m, row.vsStatus.status)) pm = Math.floor((pm * row.vsStatus.pm) / 1000);
+@@ -569,6 +575,7 @@ function effect(inst, u, row, t, sc, v) {
+   if (tally) cast.healed = tally.healed;
+   switch (row.target) {
+     case 'taunt': challengeFrom(inst, sc, u); break;
++    case 'rollcall': for (const a of partyOf(inst, u, row)) { if (!(a === u || dist2(a, u) <= 64) || !a.cds) continue; const c = Object.assign({}, a.cds); for (const id of Object.keys(c)) if (ABILITIES[id] && (ABILITIES[id].type === 'primary' || ABILITIES[id].type === 'heal') && c[id] > sc.atMs) c[id] = Math.max(sc.atMs, c[id] - NWN.rcMs); a.cds = c; } break;
+     case 'mark':
+       /* The marked target takes bonusPct more damage from every blow until markUntil (damage.landHit). */
+       t.markPm = row.bonusPct * 10; t.markUntil = sc.atMs + row.durMs;
+@@ -580,6 +587,7 @@ function effect(inst, u, row, t, sc, v) {
+         if (landsBlow(row)) strike(t);
+         afflict(t);
+       }
++      if (row.nw === 'page') for (const o of engaged(inst, u)) if (o !== t && o.alive && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= NWN.page) for (const st of (t.statuses || [])) { const r0 = statusRow(st.s); if (r0 && r0.everyMs && !r0.ground && r0.blowPm) applyStatus(inst, o, r0, { u: st.u ?? u.id, maxHit: blow || 1, runeTier: 1 }, sc); }
+       answer(t);
+       break;
+     /* AN AREA: every engaged monster the row's shape covers (shapes.js, areaSpec: the 3x3 on its aim, a line from the hero
+diff --git a/src/core/hunt/amount.js b/src/core/hunt/amount.js
+index bbaf3a0a86..a9d094d01c 100644
+--- a/src/core/hunt/amount.js
++++ b/src/core/hunt/amount.js
+@@ -35,6 +35,8 @@
+ 
+ import { DANGER, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
+ import { AMOUNT } from '../../data/amount.js';
++import { supAura } from './nw-read.js';
++import { N as NWN } from '../../data/new-weapons-lab.js';
+ import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
+ import { powSquare } from '../../data/wage.js';
+ import { ratingPm, bandAbs, entryReadyPm } from '../bands.js';
+@@ -254,6 +256,7 @@ export function blowAmount(inst, c) {
+   if (isMonster(target)) {
+     /* a hero's blow at a monster (a source that has left: the reference) */
+     base = (c.mean / 1000) * (topBpOf(source) / 10000) * refHealth(L0);
++    { const da = isHero(source) ? supAura(inst, source, 'dealtPm') : 0; if (da) base *= (1000 + da) / 1000; if (NWN.unwritePlain && (target.statuses || []).some((s) => s.s === 'nw_bared')) base *= (1000 + NWN.unwritePlain) / 1000; }
+     if (isHero(source)) {
+       /* A TAVERN ROUND (combat-sim.js roundPmAt): a plain share of the blow, outside the ledger, so no cap on conditional steps takes it back */
+       if (source.roundPm > 0) base *= (1000 + source.roundPm) / 1000;
+@@ -262,7 +265,7 @@ export function blowAmount(inst, c) {
+         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0);
+     }
+     /* the monster's element answer: a weakness is a held gain, a resistance a whole cost */
+-    const e = stepsOf(c.el / 1000);
++    const e = stepsOf(Math.max(c.el, (target.statuses || []).some((s) => s.s === 'nw_bared') ? 1000 : 0) / 1000);
+     cond += e > 0 ? held(e) : e;
+   } else {
+     /* a monster's blow at a hero (a tick whose monster has left: the same, from the reference) */
+diff --git a/src/core/hunt/conditions.js b/src/core/hunt/conditions.js
+index 7f6cf5b6a5..3ca72e6a01 100644
+--- a/src/core/hunt/conditions.js
++++ b/src/core/hunt/conditions.js
+@@ -389,7 +389,9 @@ export function placeBar(stored, role, allowed, level = 1) {
+   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e').map(named);
+   const has = (lane) => list.some((s) => s && !slotProblem(s) && LANE_OF[s.action.type] === lane);
+   const fresh = !list.some(keep);
+-  if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
++  /* ...a default keeps its own move only: the job's list holds every weapon type's rows, and one another weapon plays is no slot here */
++  const own = (s) => keep(s) && (!allowed || s.action.type !== 'ability' || [true, s.action.id].includes(allowed(s.action.id)));
++  if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(own));
+   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
+   const out = [];
+   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still
+diff --git a/src/core/hunt/damage.js b/src/core/hunt/damage.js
+index 9179bde27c..f72daa6694 100644
+--- a/src/core/hunt/damage.js
++++ b/src/core/hunt/damage.js
+@@ -27,6 +27,7 @@
+ // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
+ // ============================================================
+ 
++import { N as NWN } from '../../data/new-weapons-lab.js';
+ import { MONSTERS, monsterLevelOf } from '../../data/monsters.js';
+ import { atTier, levelAtTier } from './dial.js';
+ import { HUNT_TUNING } from '../../data/hunt-tuning.js';
+@@ -248,6 +249,12 @@ function guardFor(inst, target, source) {
+  * which the analyzer tally reads. abilities.js lands its hits here too.
+  */
+ export function landHit(inst, sc, source, target, amount, element, ability, crit) {
++  const nl = isMonster(target) && target.alive && Array.isArray(target.statuses) && target.statuses.some((x) => x.s === 'nw_last' && x.left > 0);
++  const r = landHit0(inst, sc, source, target, amount, element, ability, crit);
++  if (nl && (r.killed || r.felled)) for (const o of inst.world.units.slice()) if (o !== target && isMonster(o) && o.alive && o.pocket === target.pocket && Math.max(Math.abs(o.x - target.x), Math.abs(o.y - target.y)) <= NWN.page) landHit0(inst, sc, source, o, Math.max(1, Math.floor((target.maxHp * NWN.last) / 1000)), null, { id: 'ng_last', exact: true }, false);
++  return r;
++}
++function landHit0(inst, sc, source, target, amount, element, ability, crit) {
+   /* (a boss room's party that fell back: no blow after it, room-fall.js) */
+   if (!target || !target.alive || inst.fell) return { dmg: 0, absorbed: 0, killed: false };
+   /* DODGE, the chain's first step (ruling K7): a BLOW at a hero wearing medium armour misses
+diff --git a/src/core/hunt/danger.js b/src/core/hunt/danger.js
+index 8e49a76cc6..c74a707156 100644
+--- a/src/core/hunt/danger.js
++++ b/src/core/hunt/danger.js
+@@ -45,13 +45,14 @@ export const PERSISTED = Object.freeze({
+   pack: Object.freeze([['down', 'int']]),
+ });
+ 
++const LABD = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}').deep || 0;
+ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
+ const clampStep = (s) => Math.max(0, Math.min(DANGER.stepMax, Number.isInteger(s) ? s : 0));
+ /* THE TOP OF THE GROUND (lane/r10-more-grounds; 12-targets.md 3.2): no step past its band's topStep (DANGER_GROUNDS), so the climb stops at
+    depth 20 on every stance and a start held from before plays there; a ground with no row is held only by the scale's stepMax. */
+ const stepOn = (ground, s) => {
+   const row = groundRow(ground);
+-  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep : DANGER.stepMax, clampStep(s));
++  return Math.min(row && Number.isInteger(row.topStep) ? row.topStep + LABD : DANGER.stepMax, clampStep(s));
+ };
+ 
+ /** True when this world plays the Danger scale (its plan named a stance). The server freezes a stance only on a ground of
+@@ -222,7 +223,8 @@ export const powStep = powSquare;
+    (a shallower hold earns less a kill, so depth always pays). */
+ function gapOf(ground, step, level = null) {
+   const row = groundRow(ground), ref = row ? payRefOf(row) : 0;
+-  return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
++  const LABDX = row && step > row.topStep ? LABD : 0;
++  return Math.min(PAY.gapMax + LABDX, row ? row.topStep + LABDX - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
+ }
+ /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
+    take, 0 with no Level (the dial, the drops) or off the scale. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */
+@@ -485,7 +487,8 @@ export function pullEnds(inst, sc, cleared = false) {
+       if (w.clean >= CLIMB.cleanRun) { why = 'climb'; to = from + w.climb; w.climb = Math.min(CLIMB.climbMax, w.climb * 2); w.clean = 0; }
+     }
+   } else { w.clean = 0; w.climb = 1; }
+-  w.danger = stepOn(inst.ground, to);
++  { const nr = why === 'death' && own(RISKS, st.afterDeath) ? st.afterDeath : w.risk, t = stepOn(inst.ground, to), row = groundRow(inst.ground);
++    w.danger = LABD && nr !== 'bold' && row ? Math.min(t, row.topStep) : t; }
+   /* A FALL BACK NAMES ITS CAUSE (R2): the hero that broke the pull off (its seat, when it has one) and the monster whose blow did it */
+   const cause = why === 'fall' || why === 'death'
+     ? { ...(Number.isSafeInteger(w.lowHero) ? { hero: w.lowHero } : {}), monster: w.lowBy || 'unknown' } : null;
+diff --git a/src/core/hunt/signature-auras.js b/src/core/hunt/signature-auras.js
+index 2071bf657b..96aaaf5cda 100644
+--- a/src/core/hunt/signature-auras.js
++++ b/src/core/hunt/signature-auras.js
+@@ -23,6 +23,7 @@
+ // ============================================================
+ 
+ import { SIGNATURES } from '../../data/signatures.js';
++import { supAura } from './nw-read.js';
+ import { cheb } from './grid.js';
+ import { isHero, isAlly } from './sides.js';
+ 
+@@ -50,8 +51,9 @@ const partnerIn = (inst, w, id) => inst.world.units.some((o) => o !== w && o.ali
+ export function auraEffects(inst, unit, field, from) {
+   if (!inst || !inst.world || !isHero(unit) || unit.alive !== true) return NONE;
+   const ws = wearersOf(inst);
+-  if (!ws.length) return NONE;
+   let out = null;
++  const lab = supAura(inst, unit, field); if (lab) out = [{ key: KEY[field] || null, id: 'lab', v: lab }];
++  if (!ws.length) return out || NONE;
+   for (const w of ws) {
+     if (w.alive !== true || (w !== unit && !isAlly(w, unit)) || (from && w !== from)) continue;
+     const s = SIGNATURES[w.signature], a = s.aura;
+diff --git a/src/core/member.js b/src/core/member.js
+index a4b16bc167..0020b51d50 100644
+--- a/src/core/member.js
++++ b/src/core/member.js
+@@ -13,6 +13,7 @@
+ // PURE ESM, Node + Deno + browser.
+ // ============================================================================
+ 
++import { N as NWN, NEW_KEYS } from '../data/new-weapons-lab.js';
+ import { DEFAULT_PROFILE, equipmentStats, armorSetBonus, playerCombatRolls, weaknessInfo, skillPlusOf } from './combat.js';
+ import { makeBonus, EMPTY_PERKS } from './perks.js';
+ import { companionBonus } from './companion-perk.js';
+@@ -158,7 +159,8 @@ export function heroSnapshot(state, c) {
+   const bare = c.temperSteps ? defenseGearPm(c.equipment, c.items, null) : null;
+   const temperPm = bare ? { offense: gearPm - gearPartPm(c.equipment, c.items, null), armor: dg.armorPm - bare.armorPm, ward: dg.wardPm - bare.wardPm } : null;
+   const wt = (c.eq && c.eq.weaponType) || 'neutral';
+-  const blowBp = Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, wt) ? AMOUNT.blowTopBp[wt] : AMOUNT.blowTopBp.neutral;
++  const supW = c.equipment && c.equipment.weapon && c.items ? c.items[c.equipment.weapon] : null;
++  const blowBp = Math.round((Object.prototype.hasOwnProperty.call(AMOUNT.blowTopBp, wt) ? AMOUNT.blowTopBp[wt] : AMOUNT.blowTopBp.neutral) * (supW && supW.supKey ? NWN[NEW_KEYS[supW.supKey][1]] / 1000 : 1));
+   const critPm = Math.round((Number(roll.critChance) || 0) * 1000);
+   const buffDmgPm = Math.round((Number(typeof c.bonus === 'function' ? c.bonus('damage') : 0) || 0) * 1000);
+   return { acc: Math.round(roll.accuracy * 1000), maxHit: Math.max(1, Math.floor(roll.maxHit)), def, armour: armourValues(c.equipment, c.items), level,
+diff --git a/src/data/abilities.js b/src/data/abilities.js
+index 2cdd089a1c..102dbdd581 100644
+--- a/src/data/abilities.js
++++ b/src/data/abilities.js
+@@ -121,6 +121,7 @@ import { isRune, runeTierOf, RUNE_TIERS, versionStep } from './runes.js';
+ import { shapeProblem } from './shape-kinds.js';
+ import { FIST_LINE, FIST_ELEMENTS } from './fists.js';
+ import { NECROTIC_STORM } from './necrotic-storm.js';
++import { NEW_ROWS } from './new-weapons-lab.js';
+ import { MONSTER_ROLES } from './monster-roles.js';
+ import { AURAS } from './auras.js';
+ import { STATUSES } from './statuses.js';
+@@ -145,6 +146,7 @@ export const DISCIPLINES = Object.freeze({
+   ranged: Object.freeze({ skill: 'ranged' }), // a bow
+   crossbow: Object.freeze({ skill: 'ranged' }), // a crossbow, its own list since 2026-12-23
+   destruction: Object.freeze({ skill: 'magic' }), // a wand (and its spellbook): the Mage
++  banner: Object.freeze({ skill: 'melee', weapon: 'warhammer' }), grimoire: Object.freeze({ skill: 'magic', weapon: 'wand' }), javelin: Object.freeze({ skill: 'ranged', weapon: 'crossbow' }),
+   restoration: Object.freeze({ skill: 'magic' }), // a staff: the Healer
+   /* wraps: the fist line (src/data/fists.js), its blows on Melee, its strikes naming Magic; only while the sample is live */
+   ...(FIST_LINE.live ? { [FIST_LINE.family]: Object.freeze({ skill: 'melee' }) } : {}),
+@@ -187,6 +189,7 @@ const ab = (o) => Object.freeze({ rune: null, ammo: 0, magicXpMult: 0, active: t
+    spell rule): the caster's blow carries the skill and the weapon, the step carries the rune. */
+ 
+ export const ABILITIES = Object.freeze([
++  ...NEW_ROWS.map(ab),
+   /* shield — the tank's Melee. The Challenge is a SUPPORT cast (it strikes nothing): the bar fires it like every
+      other ability, and its target rule finds a monster only while one is off the tank (targeting.js challengeable).
+      A NEW SLOT STARTS ON "my HP is at least 60%" (`trigger`; docs/design/redesign/23-spell-audit.md section 3): taunt while you can take
+@@ -396,7 +399,7 @@ export const ABILITIES = Object.freeze([
+   ...(FIST_LINE.live ? FIST_ELEMENTS.flatMap(([family, element, word]) => [
+     ab({ id: family + '_hands', n: word + ' Hands', type: 'primary', disciplines: [FIST_LINE.family], skill: 'magic', lane: 'offense', cdMs: 6000, mana: 8,
+       target: 'enemy', hitPm: 510, base: [8, 14], element, weakPm: 500, magicXpMult: 1600 }),
+-    ab({ id: family + '_palm', n: word + ' Palm', type: 'rune', type: 'rune', disciplines: [FIST_LINE.family], skill: 'magic', lane: 'offense', cdMs: 8000, mana: 12,
++    ab({ id: family + '_palm', n: word + ' Palm', type: 'rune', disciplines: [FIST_LINE.family], skill: 'magic', lane: 'offense', cdMs: 8000, mana: 12,
+       rune: 'chalked_' + family + '_rune', target: 'enemy', hitPm: 1360, base: [10, 18], element, weakPm: 500, magicXpMult: 1600, versions: [12, 14, 17, 21, 25] }),
+   ]) : []),
+   /* NECROTIC AND STORM, THE SAMPLE (itemization plan Appendix B3 and §11 phase 6b; Tyler 2026-11-18: "i want each weapon type to have a
+diff --git a/src/data/danger.js b/src/data/danger.js
+index d2f3c22713..2afa5f7971 100644
+--- a/src/data/danger.js
++++ b/src/data/danger.js
+@@ -538,7 +538,8 @@ export function scaleItemLevels(ladder, items) {
+   return out;
+ }
+ 
+-export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: 120, coolPulls: 10 });
++const LAB = JSON.parse((globalThis.process && globalThis.process.env.LAB) || '{}');
++export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, deathSteps: LAB.deathSteps ?? 120, coolPulls: 10 });
+ 
+ /* The risk stances, safest first. 'steady' is the default a plan starts on (02 package 3). */
+ /* `afterDeath`: the stance the rest of the hunt plays once a hero has died (V1.1: the company stops pushing, so the heroes left are not
+@@ -547,7 +548,7 @@ export const CLIMB = Object.freeze({ cleanRun: 2, climbMax: 8, fallSteps: 18, de
+ export const RISKS = Object.freeze({
+   careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),
+   steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),
+-  bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250, foeBlowPm: 1150 }),
++  bold: Object.freeze({ fallPm: LAB.fall ?? 80, cleanPm: LAB.clean ?? 300, afterDeath: LAB.after ?? 'steady', breakOff: false, lastPm: LAB.last ?? 70, findPm: 1250, foeBlowPm: LAB.foe ?? 1150 }),
+ });
+ /* BOLD FIGHTS EVERY PULL TO THE END (`breakOff: false`; the designer, lane/designer-reads-1123, 2026-11-23, 29-tuning-pass.md section 7.2).
+    Careful and Steady break a pull off the moment a hero is under their line (src/core/hunt/danger.js breaksOff), so they fall back before
+diff --git a/src/data/hunt-roles.js b/src/data/hunt-roles.js
+index 3a1a5dcb50..21e3ce46c2 100644
+--- a/src/data/hunt-roles.js
++++ b/src/data/hunt-roles.js
+@@ -86,6 +86,7 @@ export const ROLE_KEYS = Object.freeze({
+   ranged: key(['ranger'], 'ranged'),
+   staff: key(['healer'], 'restoration'),
+   wand: key(['mage'], 'destruction'),
++  banner: key(['melee_dps'], 'banner'), grimoire: key(['mage'], 'grimoire'), javelin: key(['ranger'], 'javelin'),
+   /* wraps: the fist line (src/data/fists.js), a Melee seat on its own list; only while the sample is live */
+   ...(FIST_LINE.live ? { [FIST_LINE.family]: key(['melee_dps'], FIST_LINE.family) } : {}),
+ });
+@@ -108,6 +109,7 @@ const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'sta
+  *  that named none would fall to the Mage. */
+ export function roleWeaponOf(item) {
+   if (!item) return 'neutral';
++  if (item.supKey) return item.supKey;
+   if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';
+   if (item.weaponType === 'ranged' && item.twoHanded !== true) return 'crossbow';
+   return item.weaponType || 'neutral';
+diff --git a/src/data/hunt-vfx.js b/src/data/hunt-vfx.js
+index 096b9a3b35..9e338d285f 100644
+--- a/src/data/hunt-vfx.js
++++ b/src/data/hunt-vfx.js
+@@ -73,6 +73,8 @@ export const HIT_FX = Object.freeze({
+   ability: Object.freeze({
+     power_strike: 'fx_power_strike', stagger: 'fx_power_strike', flame_strike: 'fx_flame_volley_puff', rend: 'fx_x_slash', gash: 'fx_x_slash',
+     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
++    lunge: 'fx_power_strike', crack_plate: 'fx_power_strike', kindled_edge: 'fx_flame_volley_puff', cross_cut: 'fx_x_slash', reprisal: 'fx_power_strike',
++    harrow: 'fx_x_slash', red_harvest: 'fx_x_slash', siege_bolt: 'fx_crossbow_bolt_impact', skewer: 'fx_crossbow_bolt_impact', firepot: 'fx_fire_rune_burst',
+     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
+   }),
+   /* a spark per damage type (import-hit-fx-2026-12-07.mjs) */
+@@ -192,7 +194,7 @@ export const HEAL_FX = Object.freeze({
+     big: row({ fx: 'fx_nature_heal_motes', lift: FEET }),
+   }),
+   order: Object.freeze(['minor', 'mid', 'big']),
+-  ability: Object.freeze({ mend: 'mid', circle_of_renewal: 'mid', greater_mend: 'big', spring_tide: 'big' }),
++  ability: Object.freeze({ stand_fast: 'mid', dig_in: 'mid', bind_wounds: 'mid', clear_spring: 'mid', circle_of_renewal: 'mid', greater_mend: 'big', spring_tide: 'big' }),
+   item: 'minor',
+   fallback: 'minor',
+ });
+diff --git a/src/data/item-art.js b/src/data/item-art.js
+index 86fae360a2..37d0521595 100644
+--- a/src/data/item-art.js
++++ b/src/data/item-art.js
+@@ -338,12 +338,14 @@ export const ITEM_ART_SET = 'pixel';
+ export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
+ 
+ /* THE ABILITY ICONS: 32x32 pixel tiles, one per ability, under assets/icons-bundle/pixel/abilities/<id>.png
+-   (ported from the hunt sim's set, the same 32 px grid as the items; Mend, Rend, Protective Ward, Frost Slam,
+-   Shelter, Stagger, Parry, Gash, Turning Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs). A new ability with no tile is a tests/pixel-icons.mjs finding. */
++   (ported from the hunt sim's set, the same 32 px grid as the items; Rend, Protective Ward, Frost Slam,
++   Shelter, Stagger, Parry, Gash, Turning Blow and Power Strike are drawn in that family by tools/world-art/ability-tiles.mjs, the last fifteen, each weapon's own of 2026-12-23, by
++   tools/world-art/weapon-ability-tiles.py). A new ability with no tile is a tests/pixel-icons.mjs finding. */
+ export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
+ export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_strike', 'stagger', 'rend', 'hunters_mark', 'flame_volley', 'precision_shot',
+-  'fireball', 'frost_lance', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'green_sickness', 'protective_ward', 'mend', 'hoarfrost', 'raking_shot', 'turning_cut', 'spring_tide',
+-  'frost_slam', 'shelter', 'parry', 'gash']);
++  'fireball', 'frost_lance', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'green_sickness', 'protective_ward', 'hoarfrost', 'raking_shot', 'turning_cut', 'spring_tide',
++  'frost_slam', 'shelter', 'parry', 'gash',
++  'stand_fast', 'lunge', 'kindled_edge', 'cross_cut', 'reprisal', 'crack_plate', 'dig_in', 'harrow', 'red_harvest', 'bind_wounds', 'siege_bolt', 'skewer', 'firepot', 'take_cover', 'clear_spring']);
+ 
+ /* THE SHOP'S BASIC SUPPLIES (salted food, thin drinks, plain ammo) are not items, so they are not under
+    items/: one 32x32 pixel icon per row of src/data/supply-basics.js BASIC_SUPPLIES, <id>.png, same
+diff --git a/src/data/items.js b/src/data/items.js
+index 39bb7aab52..78de3b7dc9 100644
+--- a/src/data/items.js
++++ b/src/data/items.js
+@@ -927,3 +927,7 @@ const BULK_GOODS = [
+ 
+ export const RAW_MATERIAL_IDS = [...new Set([...RAW_GATHERED, ...RAW_DROPS, ...BULK_GOODS])];
+ for (const id of RAW_MATERIAL_IDS) { if (ITEMS[id]) ITEMS[id].raw = true; }
++
++/* LAB */
++import { NEW_KEYS } from './new-weapons-lab.js';
++for (const id of Object.keys(ITEMS)) { const it = ITEMS[id]; if (it && it.slot === 'weapon' && !it.supKey) for (const k of Object.keys(NEW_KEYS)) ITEMS[id + '__' + k] = Object.assign({}, it, { supKey: k }); }
+diff --git a/src/data/signatures.js b/src/data/signatures.js
+index 137673472b..ae75ea52a2 100644
+--- a/src/data/signatures.js
++++ b/src/data/signatures.js
+@@ -164,7 +164,7 @@ export const SIGNATURES = Object.freeze({
+   barrow_knights_blade: sig({ id: 'barrow_knights_blade', n: 6, name: 'Barrow Knight\'s Blade', slot: 'weapon', weapon: 'sword', move: 'turning_cut',
+     /* RE-HOMED (lane/cloud-signatures-drop, 20 1.3 "Muster: 5, 6, 36"): Muster's own Barrow Knight, muster_knight; barrow_knight spawns nowhere */
+     home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
+-    tip: 'Turning Blow hits: gain a shield for 6% of max health',
++    tip: 'Cross Cut or Power Strike hits: gain a shield for 6% of max health',
+     /* (a sword and shield casts no area strike of its own since 2026-12-23: its Power Strike counts there, and only its own, never Lunge) */
+     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }, { on: 'hit', of: 'power_strike', itself: true, do: 'shield', pm: 60 }] }),
+   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Ash Wolf\'s Fang', slot: 'necklace', move: 'hunters_mark',
+@@ -191,11 +191,11 @@ export const SIGNATURES = Object.freeze({
+     reacts: [{ on: 'shield_break', do: 'boon', status: 'guarded', pw: 3000, ms: 8000 }] }),
+   charred_sabre: sig({ id: 'charred_sabre', n: 4, name: 'Charred Saber', slot: 'weapon', weapon: 'sword', move: 'flame_strike',
+     home: { kind: 'monster', id: 'charred_pikeman' }, best: { seat: 'melee_dps', ground: 'pyre_field' },
+-    tip: 'Flame Strike: its target\'s next blow lands at half damage',
++    tip: 'Flame Strike or Kindled Edge: its target\'s next blow lands at half damage',
+     reacts: [{ on: 'cast', of: 'flame_strike', do: 'status', status: 'blunted' }] }),
+   pikemans_gauntlets: sig({ id: 'pikemans_gauntlets', n: 5, name: 'Pikeman\'s Gauntlets', slot: 'gloves', move: 'flame_strike',
+     home: { kind: 'monster', id: 'barrow_pikeman' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
+-    tip: 'Flame Strike: Power Strike is ready again',
++    tip: 'Flame Strike or Kindled Edge: Power Strike or Lunge is ready again',
+     reacts: [{ on: 'hit', of: 'flame_strike', do: 'ready', move: 'power_strike' }] }),
+   floodwater_hatchets: sig({ id: 'floodwater_hatchets', n: 7, name: 'Floodwater Hatchets', slot: 'weapon', weapon: 'axe', move: 'rend',
+     home: { kind: 'ground', id: 'catacomb_flooded_wing' }, best: { seat: 'melee_dps', ground: 'catacomb_flooded_wing' },
+@@ -212,7 +212,7 @@ export const SIGNATURES = Object.freeze({
+       { on: 'hit', of: 'precision_shot', do: 'reset', move: 'raking_shot', ms: 1000, capMs: 4000 }] }),
+   wyvern_barb_crossbow: sig({ id: 'wyvern_barb_crossbow', n: 12, name: 'Wyvern Barb Crossbow', slot: 'weapon', weapon: 'ranged', move: 'raking_shot',
+     home: { kind: 'monster', id: 'crag_wyvern' }, best: { seat: 'ranger', ground: 'wyvern_roost' },
+-    tip: 'Raking Shot: also Poisons every monster hit (20% of its damage over 6 s)',
++    tip: 'Skewer: also Poisons every monster hit (20% of its damage over 6 s)',
+     reacts: [{ on: 'hit', of: 'raking_shot', do: 'status', status: 'poison', pm: 200 }] }),
+   hall_fire_wand: sig({ id: 'hall_fire_wand', n: 13, name: 'Hall Fire Wand', slot: 'weapon', weapon: 'magic', move: 'fireball',
+     home: { kind: 'monster', id: 'lord_krell' }, best: { seat: 'mage', ground: 'krells_hold' },
+@@ -236,7 +236,7 @@ export const SIGNATURES = Object.freeze({
+     reacts: [{ on: 'absorb', do: 'reflect', pm: 250 }] }),
+   ferry_pennies: sig({ id: 'ferry_pennies', n: 23, name: 'Ferry Pennies', slot: 'earrings', move: 'mend',
+     home: { kind: 'monster', id: 'fordsunk' }, best: { seat: 'tank', ground: 'muster_barrows' },
+-    tip: 'Mend below 45% health: the next blow of every monster next to you lands at half',
++    tip: 'Recovery ability below 45% health: the next blow of every monster next to you lands at half',
+     /* (on the cast, not the heal: a sword's and the axes' recovery heal by the damage they do, so no heal of theirs starts under the line) */
+     reacts: [{ on: 'cast', of: 'mend', belowPm: 450, do: 'status', status: 'blunted', r: 1 }] }),
+ 
+@@ -289,7 +289,7 @@ export const SIGNATURES = Object.freeze({
+     reacts: [{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
+   teamsters_mitts: sig({ id: 'teamsters_mitts', n: 33, name: 'Teamster\'s Mitts', slot: 'gloves', move: 'power_strike',
+     home: { kind: 'monster', id: 'dead_teamster' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
+-    tip: 'Power Strike: the next blow you take lands at half',
++    tip: 'Power Strike, Lunge or Crack Plate: the next blow you take lands at half',
+     reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }] }),
+   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
+     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
+@@ -363,7 +363,7 @@ export const SIGNATURES = Object.freeze({
+   /* the Tanyards: Mother Brannock's strop, the leather she hones the flesher's knives on (base dragonhide_belt) */
+   fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
+     home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
+-    tip: 'Precision Shot: hits again for 70%',
++    tip: 'Precision Shot or Siege Bolt: hits again for 70%',
+     reacts: [{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }] }),
+   /* the Lime Kilns: the Burnmaster's tally of the dead he burned for lime (base ember_necklace). Quicklime and water: a Fireball on a
+      chilled monster cracks it */
+@@ -380,7 +380,7 @@ export const SIGNATURES = Object.freeze({
+   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
+   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',
+     home: { kind: 'monster', id: 'gaffer_nibb' }, best: { seat: 'melee_dps', ground: 'cobalt_delvings' },
+-    tip: 'Flame Strike: your party deals 10% more damage for 4 s',
++    tip: 'Flame Strike or Kindled Edge: your party deals 10% more damage for 4 s',
+     reacts: [{ on: 'cast', of: 'flame_strike', do: 'boon', to: 'party', status: 'emboldened', ms: 4000 }] }),
+   /* Gallowgate: Hangman Crale's lantern, the light the body takers fear (base wolfram_shield) */
+   grave_lantern: sig({ id: 'grave_lantern', n: 53, name: 'Grave Lantern', slot: 'shield',
+diff --git a/src/data/statuses.js b/src/data/statuses.js
+index 2a50606bbc..364b7acbe5 100644
+--- a/src/data/statuses.js
++++ b/src/data/statuses.js
+@@ -67,6 +67,7 @@
+ // ════════════════════════════════════════════════════════════════════════
+ 
+ import { HUNT_TUNING } from './hunt-tuning.js';
++import { N as NWN } from './new-weapons-lab.js';
+ import { PHYSICAL, isElement } from './elements.js';
+ import { NECROTIC_STORM } from './necrotic-storm.js';
+ 
+@@ -86,7 +87,7 @@ export const STATUS_KEYS = Object.freeze({
+   /* the weapon types' own moves (2026-12-23): a sword's burn, a crossbow's Firepot, the shield's stance */
+   burning: Object.freeze({ combine: 'strongest' }),
+   pot_fire: Object.freeze({ combine: 'strongest' }),
+-  standing_fast: Object.freeze({ combine: 'strongest' }),
++  standing_fast: Object.freeze({ combine: 'strongest' }), nw_bared: Object.freeze({ combine: 'strongest' }), nw_rot: Object.freeze({ combine: 'strongest' }), nw_last: Object.freeze({ combine: 'strongest' }), nw_barb: Object.freeze({ combine: 'strongest' }),
+   /* (lane/signatures-batch-2) a monster's next blow, cut (15 #1 Bannerman's Pavise): its own key, so it adds to Weakened and never
+      replaces it; and a hero's next cast of a named move, raised (15 #16 Lamplighter's Robe) */
+   blunted: Object.freeze({ combine: 'strongest' }),
+@@ -167,6 +168,12 @@ export const STATUSES = Object.freeze({
+     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 95,
+     tierPermille: TIERS, damageType: 'ember' }),
+   /* STANDING FAST (the shield's Counter, Stand Fast): 25% less damage taken for 6 s, on its own key, so it adds to Guarded's */
++  nw_bared: Object.freeze({ id: 'nw_bared', name: 'Bared', key: 'nw_bared', hidden: true, durationMs: NWN.unwriteMs, maxStacks: 1, armorPm: -1 }),
++  nw_last: Object.freeze({ id: 'nw_last', name: 'Last Page', key: 'nw_last', hidden: true, durationMs: 12000, maxStacks: 1, armorPm: -1 }),
++  nw_rot: Object.freeze({ id: 'nw_rot', name: 'Rot', key: 'nw_rot', hidden: true, tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: NWN.rot, tierPermille: Object.freeze([1000, 1000, 1000, 1000, 1000]), damageType: 'poison' }),
++  nw_barb: Object.freeze({ id: 'nw_barb', name: 'Barb', key: 'nw_barb', hidden: true, tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: NWN.barbedTick, tierPermille: Object.freeze([1000, 1000, 1000, 1000, 1000]), damageType: 'physical' }),
++  nw_brace: Object.freeze({ id: 'nw_brace', name: 'Brace', key: 'standing_fast', hidden: true, durationMs: 7000, maxStacks: 1, takenPm: NWN.brace }),
++  nw_hold: Object.freeze({ id: 'nw_hold', name: 'Hold', key: 'standing_fast', hidden: true, durationMs: 10000, maxStacks: 1, takenPm: NWN.brace }),
+   standing_fast: Object.freeze({ id: 'standing_fast', name: 'Standing Fast', key: 'standing_fast', hidden: true, durationMs: 6000, maxStacks: 1, takenPm: -250 }),
+   /* BURNING GROUND (15 #10 Coal Runner's Bow: "Flame Volley leaves the ground burning for 4 s, 10% of its damage a second"): a patch
+      round the tile it lands on, each its own; three at most from one hero. */
+diff --git a/src/data/talents.js b/src/data/talents.js
+index 5dacb6329c..af19958d7f 100644
+--- a/src/data/talents.js
++++ b/src/data/talents.js
+@@ -112,7 +112,7 @@ export const COUNTRY_ROADS = Object.freeze({
+ 
+ /** THE COUNTRY A HERO OF DISCIPLINE `d` WALKS: its own, or its kin's while it has none (the crossbow walks the bow's until its Roads are
+     drawn: a road names the move, abilities.js `takes` the crossbow's own row for it). */
+-export const countryOf = (d) => (d === 'crossbow' ? 'ranged' : d);
++export const countryOf = (d) => ({ crossbow: 'ranged', javelin: 'ranged', banner: 'club', grimoire: 'destruction' }[d] || d);
+ 
+ /* ── builders ── */
+ const fz = (o) => Object.freeze(o);
+diff --git a/src/data/text/bar.js b/src/data/text/bar.js
+index d2848ee263..78b80f9c53 100644
+--- a/src/data/text/bar.js
++++ b/src/data/text/bar.js
+@@ -88,7 +88,7 @@ export const BAR_TEXT = Object.freeze({
+   effect_blow_enemy_el: 'Target: {pct}% of basic attack damage as {element}',
+   effect_blow_enemy_hits: 'Target: {hits} × {pct}% of basic attack damage',
+   effect_blow_enemy_hits_el: 'Target: {hits} × {pct}% of basic attack damage as {element}',
+-  /* a heal or a shell reads the same; Mend heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
++  /* a heal or a shell reads the same; a weapon's own recovery heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
+   effect_heal_blow: 'Heals for {pct}% of basic attack damage',
+   effect_heal_hp: 'Heals {pct}% of your max HP',
+   effect_shield_blow: 'Shield: {pct}% of basic attack damage',
+@@ -101,6 +101,17 @@ export const BAR_TEXT = Object.freeze({
+   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
+   effect_interrupt: 'Interrupts a wind-up',
+   effect_push: 'Delays its next attack by {secs} s',
++  /* each weapon's own abilities (2026-12-23): the situations a hit reads, a monster opened up, Health back, a stance, burning ground */
++  effect_few: '+{pct}% damage with {n} or fewer enemies in combat',
++  effect_vs_status: '+{pct}% damage to enemies with {status}',
++  effect_opens: '+{pct}% damage to this target until it hits another',
++  effect_leech: 'Heals for {pct}% of damage dealt',
++  effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs} s',
++  effect_guard: 'You take {pct}% less damage for {secs} s',
++  effect_cleanse: 'Removes harmful effects',
++  effect_status_for_armor: 'Causes {status} for {secs} s: enemy armor −{pct}%',
++  effect_status_for_ticks: 'Causes {status} for {secs} s: {pct}% of basic attack damage per second',
++  effect_patch: '{status} for {secs} s: {pct}% of basic attack damage per second',
+   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
+   effect_alone: '+{pct}% damage when you hunt alone',
+   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
+@@ -117,10 +128,6 @@ export const BAR_TEXT = Object.freeze({
+   cooldown: '{secs} s cooldown',
+   requires_any: 'Weapon: any',
+   requires: 'Weapon: {weapons}',
+-  /* {weapons} for a move every melee weapon holds (Power Strike), and one every melee weapon but the tank's holds (Turning Blow,
+-     Tyler 2026-11-16: "all melee that doesn't have a shield on") */
+-  weapons_melee: 'Melee weapon',
+-  weapons_melee_no_shield: 'Melee weapon (no shield)',
+ 
+   /* Food, drink and ammo. */
+   spread: 'Half now, the rest over {secs} s',
+diff --git a/src/data/text/pl-PL/bar.js b/src/data/text/pl-PL/bar.js
+index 489234800a..0e8da194f5 100644
+--- a/src/data/text/pl-PL/bar.js
++++ b/src/data/text/pl-PL/bar.js
+@@ -62,6 +62,16 @@ export const BAR = {
+   effect_status_for_parry: 'Nie otrzymujesz obrażeń od jego następnego ataku w ciągu {secs} s',
+   effect_interrupt: 'Przerywa szykowany cios',
+   effect_push: 'Opóźnia jego następny atak o {secs} s',
++  effect_few: '+{pct}% obrażeń, gdy walczysz z najwyżej {n} wrogami',
++  effect_vs_status: '+{pct}% obrażeń przeciw wrogom z efektem {status}',
++  effect_opens: '+{pct}% obrażeń przeciw temu celowi, dopóki nie trafi innego',
++  effect_leech: 'Leczy {pct}% zadanych obrażeń',
++  effect_heal_hp_over: 'Leczy {pct}% twojego maks. HP w ciągu {secs} s',
++  effect_guard: 'Otrzymujesz o {pct}% mniej obrażeń przez {secs} s',
++  effect_cleanse: 'Usuwa szkodliwe efekty',
++  effect_status_for_armor: 'Nakłada: {status} na {secs} s, pancerz wroga −{pct}%',
++  effect_status_for_ticks: 'Nakłada: {status} na {secs} s, co sekundę {pct}% obrażeń zwykłego ataku',
++  effect_patch: '{status} na {secs} s: co sekundę {pct}% obrażeń zwykłego ataku',
+   effect_alone: '+{pct}% obrażeń, gdy polujesz solo',
+   unlock: 'Odblokowanie: {skill} {level}',
+   unlock_wait: 'Wymaga: {skill} {level}, teraz {have}',
+@@ -73,8 +83,6 @@ export const BAR = {
+   cooldown: 'Odnowienie: {secs} s',
+   requires_any: 'Broń: dowolna',
+   requires: 'Broń: {weapons}',
+-  weapons_melee: 'Broń do walki wręcz',
+-  weapons_melee_no_shield: 'Broń do walki wręcz (bez tarczy)',
+   spread: 'Połowa teraz, reszta w ciągu {secs} s',
+   type_drink: 'Napój, który odnawia manę',
+   type_food: 'Jedzenie, które przywraca zdrowie',
+diff --git a/src/data/text/pl-PL/data/more-words.js b/src/data/text/pl-PL/data/more-words.js
+index b3bee50ec2..960f5361e5 100644
+--- a/src/data/text/pl-PL/data/more-words.js
++++ b/src/data/text/pl-PL/data/more-words.js
+@@ -227,7 +227,21 @@ export const MORE_WORDS = {
+   'Spring Tide': 'Wiosenny Przypływ',
+   'Green Sickness': 'Zielona Choroba',
+   'Protective Ward': 'Pieczęć Ochronna',
+-  Mend: 'Uleczenie',
++  'Stand Fast': 'Nieugięta Postawa',
++  'Lunge': 'Pchnięcie',
++  'Kindled Edge': 'Rozżarzone Ostrze',
++  'Cross Cut': 'Cięcie na Krzyż',
++  'Reprisal': 'Odwet',
++  'Crack Plate': 'Skruszenie Pancerza',
++  'Dig In': 'Okopanie',
++  'Harrow': 'Rozszarpanie',
++  'Red Harvest': 'Czerwone Żniwo',
++  'Bind Wounds': 'Opatrzenie Ran',
++  'Siege Bolt': 'Bełt Oblężniczy',
++  'Skewer': 'Przebicie',
++  'Firepot': 'Ognisty Garniec',
++  'Take Cover': 'Za Osłoną',
++  'Clear Spring': 'Czyste Źródło',
+   'Open Fire': 'Otwarty Ogień',
+   'Unmarked Catacombs, Bone Wing': 'Bezimienne Katakumby, Skrzydło Kości',
+   'The Keepers stacked the old bones down here to make room. Now the walls get up.': 'Opiekunowie układali tu stare kości, żeby zrobić miejsce. Teraz ściany wstają.',
+@@ -529,6 +543,8 @@ export const MORE_WORDS = {
+   'Armor Break': 'Rozbity Pancerz',
+   Weakened: 'Osłabienie',
+   Silenced: 'Uciszenie',
++  'Burning': 'Podpalenie',
++  'Standing Fast': 'Nieugięta Postawa',
+   'Burning Ground': 'Płonąca Ziemia',
+   Guarded: 'Ochrona',
+   Emboldened: 'Śmiałość',
+diff --git a/src/data/text/pl-PL/data/signatures.js b/src/data/text/pl-PL/data/signatures.js
+index dcb6f38329..ac6a2a5379 100644
+--- a/src/data/text/pl-PL/data/signatures.js
++++ b/src/data/text/pl-PL/data/signatures.js
+@@ -3,7 +3,7 @@ export const SIGNATURES = {
+   'Cairn Belt': 'Kurhanowy Pas',
+   'Below #% health: gain a shield for #% of max health (# s cooldown)': 'Poniżej #% zdrowia: zyskujesz tarczę o wartości #% maks. zdrowia (odnowienie # s)',
+   'Barrow Knight\'s Blade': 'Ostrze Rycerza z Kurhanu',
+-  'Turning Blow hits: gain a shield for #% of max health': 'Trafienia Ciosu Obrotowego: zyskujesz tarczę o wartości #% maks. zdrowia',
++  'Cross Cut or Power Strike hits: gain a shield for #% of max health': 'Trafienia: Cięcie na Krzyż lub Potężny Cios: zyskujesz tarczę o wartości #% maks. zdrowia',
+   'Ash Wolf\'s Fang': 'Kieł Popielnego Wilka',
+   'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every # s)': 'Znak Łowcy: twoje trafienia w naznaczony cel dodają ładunek Krwawienia (raz na # s)',
+   'The Wood Book': 'Księga Drewna',
+@@ -15,9 +15,9 @@ export const SIGNATURES = {
+   'Grave Guard\'s Mail': 'Kolczuga Strażnika Grobów',
+   'When a shield you cast breaks, that hero takes #% less damage for # s': 'Gdy pęka rzucona przez ciebie tarcza, ten bohater otrzymuje o #% mniej obrażeń przez # s',
+   'Charred Saber': 'Zwęglona Szabla',
+-  'Flame Strike: its target\'s next blow lands at half damage': 'Płomienne Uderzenie: następny cios celu zadaje połowę obrażeń',
++  'Flame Strike or Kindled Edge: its target\'s next blow lands at half damage': 'Płomienne Uderzenie lub Rozżarzone Ostrze: następny cios celu zadaje połowę obrażeń',
+   'Pikeman\'s Gauntlets': 'Rękawice Pikiniera',
+-  'Flame Strike: Power Strike is ready again': 'Płomienne Uderzenie: Potężny Cios jest znów gotowy',
++  'Flame Strike or Kindled Edge: Power Strike or Lunge is ready again': 'Płomienne Uderzenie lub Rozżarzone Ostrze: Potężny Cios lub Pchnięcie jest znów gotowe',
+   'Floodwater Hatchets': 'Toporki z Powodzi',
+   'Rend: also applies Poison (#% of Rend\'s damage over # s)': 'Rozprucie: nakłada też Truciznę (#% obrażeń Rozprucia w ciągu # s)',
+   'Coal Runner\'s Bow': 'Łuk Gońca z Węglem',
+@@ -25,7 +25,7 @@ export const SIGNATURES = {
+   'Provost\'s Longbow': 'Długi Łuk Profosa',
+   'Precision Shot: takes # s off Flame Volley\'s and Raking Shot\'s cooldowns': 'Precyzyjny Strzał: skraca o # s odnowienie Salwy Płomieni i Przeszywającego Strzału',
+   'Wyvern Barb Crossbow': 'Kusza z Kolcem Wiwerny',
+-  'Raking Shot: also Poisons every monster hit (#% of its damage over # s)': 'Przeszywający Strzał: zatruwa też każdego trafionego potwora (#% swoich obrażeń w ciągu # s)',
++  'Skewer: also Poisons every monster hit (#% of its damage over # s)': 'Przebicie: zatruwa też każdego trafionego potwora (#% swoich obrażeń w ciągu # s)',
+   'Hall Fire Wand': 'Różdżka Ognia Sali',
+   'Fireball on a kill: the monster explodes for #% of its max health to every monster next to it': 'Kula Ognia po zabiciu: potwór wybucha i zadaje #% swojego maks. zdrowia każdemu potworowi obok',
+   'Catacomb Shroud': 'Całun z Katakumb',
+@@ -37,7 +37,7 @@ export const SIGNATURES = {
+   'Drover\'s Hat': 'Kapelusz Poganiacza',
+   'Shields you cast return #% of the damage they absorb to the attacker': 'Rzucone przez ciebie tarcze oddają atakującemu #% pochłoniętych obrażeń',
+   'Ferry Pennies': 'Promowe Pensy',
+-  'Mend below #% health: the next blow of every monster next to you lands at half': 'Uleczenie poniżej #% zdrowia: następny cios każdego potwora obok ciebie zadaje połowę obrażeń',
++  'Recovery ability below #% health: the next blow of every monster next to you lands at half': 'Zdolność leczenia siebie poniżej #% zdrowia: następny cios każdego potwora obok ciebie zadaje połowę obrażeń',
+   'Bannerman\'s Pavise': 'Pawęż Chorążego',
+   'Challenge: your party takes #% less damage for # s': 'Wyzwanie: twoja drużyna otrzymuje o #% mniej obrażeń przez # s',
+   'Lock-Keeper\'s Chain': 'Łańcuch Śluzowego',
+@@ -61,7 +61,7 @@ export const SIGNATURES = {
+   'The Cellar Key': 'Klucz do Piwnicy',
+   'When a monster hits an ally below #% health, that ally heals #% of max health (once every # s for each ally)': 'Gdy potwór trafia sojusznika poniżej #% zdrowia, ten sojusznik leczy się za #% maks. zdrowia (raz na # s dla każdego sojusznika)',
+   'Teamster\'s Mitts': 'Mitenki Furmana',
+-  'Power Strike: the next blow you take lands at half': 'Potężny Cios: następny cios, który otrzymasz, zadaje połowę obrażeń',
++  'Power Strike, Lunge or Crack Plate: the next blow you take lands at half': 'Potężny Cios, Pchnięcie lub Skruszenie Pancerza: następny cios, który otrzymasz, zadaje połowę obrażeń',
+   'Drowned Signet': 'Sygnet Topielca',
+   'Your target boss below #% health: you and your party deal #% more damage for # s (once per boss)': 'Twój cel to boss poniżej #% zdrowia: ty i twoja drużyna zadajecie o #% więcej obrażeń przez # s (raz na bossa)',
+   'Night Carter\'s Boots': 'Buty Nocnego Woźnicy',
+@@ -93,13 +93,13 @@ export const SIGNATURES = {
+   'Troll Picker\'s Hooks': 'Haki Trolla Zbieracza',
+   'Gash hits # or more: your next Rend deals #% more damage': 'Rozpłatanie trafia co najmniej #: twoje następne Rozprucie zadaje o #% więcej obrażeń',
+   'Flesher\'s Strop': 'Pas do Ostrzenia Mizdrownika',
+-  'Precision Shot: hits again for #%': 'Precyzyjny Strzał: trafia drugi raz za #%',
++  'Precision Shot or Siege Bolt: hits again for #%': 'Precyzyjny Strzał lub Bełt Oblężniczy: trafia drugi raz za #%',
+   'Burnmaster\'s Tally': 'Karb Mistrza Wypału',
+   'Fireball on a Chilled monster: hits again for #%, and your party takes #% less damage for # s': 'Kula Ognia w wychłodzonego potwora: trafia drugi raz za #%, a twoja drużyna otrzymuje o #% mniej obrażeń przez # s',
+   'Sallow\'s Wreath': 'Wieniec Sallowa',
+   'Green Sickness: every hero of your party heals #% of max health': 'Zielona Choroba: każdy bohater twojej drużyny leczy się za #% maks. zdrowia',
+   'Kobold Idol': 'Bożek Koboldów',
+-  'Flame Strike: your party deals #% more damage for # s': 'Płomienne Uderzenie: twoja drużyna zadaje o #% więcej obrażeń przez # s',
++  'Flame Strike or Kindled Edge: your party deals #% more damage for # s': 'Płomienne Uderzenie lub Rozżarzone Ostrze: twoja drużyna zadaje o #% więcej obrażeń przez # s',
+   'Grave Lantern': 'Cmentarna Latarnia',
+   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Gdy grupa rusza na twoją drużynę: tarcza o wartości #% twojego maks. zdrowia za każdego jej potwora, najwyżej #%',
+   'Quarry Chain': 'Łańcuch z Kamieniołomu',
+diff --git a/src/data/text/pl-PL/prep.js b/src/data/text/pl-PL/prep.js
+index bed99fc525..7ca3a48203 100644
+--- a/src/data/text/pl-PL/prep.js
++++ b/src/data/text/pl-PL/prep.js
+@@ -75,7 +75,8 @@ export const PREP = {
+   basic_weapon_dual_axe: 'Topory',
+   basic_weapon_club: 'Maczuga lub młot',
+   basic_weapon_bare: 'Gołe ręce',
+-  basic_weapon_ranged: 'Łuk albo kusza',
++  basic_weapon_ranged: 'Łuk',
++  basic_weapon_crossbow: 'Kusza',
+   basic_weapon_destruction: 'Różdżka',
+   basic_weapon_restoration: 'Kostur',
+   basic_none: 'Nieznany rodzaj broni',
+diff --git a/src/data/text/prep.js b/src/data/text/prep.js
+index b37743142d..3033f1d1db 100644
+--- a/src/data/text/prep.js
++++ b/src/data/text/prep.js
+@@ -99,7 +99,8 @@ export const PREP_TEXT = Object.freeze({
+   basic_weapon_dual_axe: 'Axes',
+   basic_weapon_club: 'Club or hammer',
+   basic_weapon_bare: 'Bare hands',
+-  basic_weapon_ranged: 'Bow or crossbow',
++  basic_weapon_ranged: 'Bow',
++  basic_weapon_crossbow: 'Crossbow',
+   basic_weapon_destruction: 'Wand',
+   basic_weapon_restoration: 'Staff',
+   basic_none: 'Weapon type unknown',
+diff --git a/src/data/text/pt-BR/bar.js b/src/data/text/pt-BR/bar.js
+index 9a4683fba3..b6814742b3 100644
+--- a/src/data/text/pt-BR/bar.js
++++ b/src/data/text/pt-BR/bar.js
+@@ -62,6 +62,16 @@ export const BAR = {
+   effect_status_for_parry: 'Você não sofre dano do próximo ataque dele em até {secs} s',
+   effect_interrupt: 'Interrompe uma preparação',
+   effect_push: 'Atrasa o próximo ataque dele em {secs} s',
++  effect_few: '+{pct}% de dano com até {n} inimigos em combate',
++  effect_vs_status: '+{pct}% de dano a inimigos com {status}',
++  effect_opens: '+{pct}% de dano a este alvo até atingir outro',
++  effect_leech: 'Cura {pct}% do dano causado',
++  effect_heal_hp_over: 'Cura {pct}% dos seus PV máximos ao longo de {secs} s',
++  effect_guard: 'Você sofre {pct}% menos dano por {secs} s',
++  effect_cleanse: 'Remove efeitos nocivos',
++  effect_status_for_armor: 'Causa {status} por {secs} s: armadura do inimigo −{pct}%',
++  effect_status_for_ticks: 'Causa {status} por {secs} s: {pct}% do dano de um ataque básico por segundo',
++  effect_patch: '{status} por {secs} s: {pct}% do dano de um ataque básico por segundo',
+   effect_alone: '+{pct}% de dano quando você caça só',
+   unlock: 'Liberado com {skill} {level}',
+   unlock_wait: 'Requer {skill} {level}, agora {have}',
+@@ -73,8 +83,6 @@ export const BAR = {
+   cooldown: 'Recarga: {secs} s',
+   requires_any: 'Arma: qualquer uma',
+   requires: 'Arma: {weapons}',
+-  weapons_melee: 'Arma corpo a corpo',
+-  weapons_melee_no_shield: 'Arma corpo a corpo (sem escudo)',
+   spread: 'Metade agora, o resto em {secs} s',
+   type_drink: 'Bebida que restaura mana',
+   type_food: 'Comida que restaura vida',
+diff --git a/src/data/text/pt-BR/data/more-words.js b/src/data/text/pt-BR/data/more-words.js
+index a32a1d8a67..ecb5f58592 100644
+--- a/src/data/text/pt-BR/data/more-words.js
++++ b/src/data/text/pt-BR/data/more-words.js
+@@ -227,7 +227,21 @@ export const MORE_WORDS = {
+   'Spring Tide': 'Maré da Primavera',
+   'Green Sickness': 'Mal Verde',
+   'Protective Ward': 'Égide Protetora',
+-  'Mend': 'Cura Simples',
++  'Stand Fast': 'Firmar Posição',
++  'Lunge': 'Estocada',
++  'Kindled Edge': 'Fio em Brasa',
++  'Cross Cut': 'Corte Cruzado',
++  'Reprisal': 'Represália',
++  'Crack Plate': 'Rachar Couraça',
++  'Dig In': 'Fincar Pé',
++  'Harrow': 'Rasgar Fileiras',
++  'Red Harvest': 'Colheita Rubra',
++  'Bind Wounds': 'Atar Feridas',
++  'Siege Bolt': 'Virote de Cerco',
++  'Skewer': 'Trespassar',
++  'Firepot': 'Pote de Fogo',
++  'Take Cover': 'Buscar Cobertura',
++  'Clear Spring': 'Nascente Límpida',
+   'Open Fire': 'Fogo Aberto',
+   'Unmarked Catacombs, Bone Wing': 'Catacumbas Sem Nome, Ala dos Ossos',
+   'The Keepers stacked the old bones down here to make room. Now the walls get up.': 'Os Guardiões empilharam os ossos velhos aqui embaixo para abrir espaço. Agora as paredes se levantam.',
+@@ -530,6 +544,8 @@ export const MORE_WORDS = {
+   'Armor Break': 'Armadura Quebrada',
+   'Weakened': 'Enfraquecido',
+   'Silenced': 'Silenciado',
++  'Burning': 'Queimadura',
++  'Standing Fast': 'Posição Firme',
+   'Burning Ground': 'Chão em Chamas',
+   'Guarded': 'Protegido',
+   'Emboldened': 'Encorajado',
+diff --git a/src/data/text/pt-BR/data/signatures.js b/src/data/text/pt-BR/data/signatures.js
+index cb61979acc..0c95f3a181 100644
+--- a/src/data/text/pt-BR/data/signatures.js
++++ b/src/data/text/pt-BR/data/signatures.js
+@@ -3,7 +3,7 @@ export const SIGNATURES = {
+   'Cairn Belt': 'Cinto do Dólmen',
+   'Below #% health: gain a shield for #% of max health (# s cooldown)': 'Abaixo de #% de vida: ganha um escudo de #% da vida máxima (# s de recarga)',
+   'Barrow Knight\'s Blade': 'Lâmina do Cavaleiro do Túmulo',
+-  'Turning Blow hits: gain a shield for #% of max health': 'Golpes do Golpe Giratório: ganha um escudo de #% da vida máxima',
++  'Cross Cut or Power Strike hits: gain a shield for #% of max health': 'Golpes de Corte Cruzado ou Golpe Poderoso: ganha um escudo de #% da vida máxima',
+   'Ash Wolf\'s Fang': 'Presa do Lobo das Cinzas',
+   'Hunter\'s Mark: your hits on the marked target add a Bleed stack (once every # s)': 'Marca do Caçador: seus golpes no alvo marcado somam uma carga de Sangramento (uma vez a cada # s)',
+   'The Wood Book': 'O Livro da Lenha',
+@@ -15,9 +15,9 @@ export const SIGNATURES = {
+   'Grave Guard\'s Mail': 'Cota do Guarda das Covas',
+   'When a shield you cast breaks, that hero takes #% less damage for # s': 'Quando um escudo conjurado por você se quebra, aquele herói sofre #% menos dano por # s',
+   'Charred Saber': 'Sabre Carbonizado',
+-  'Flame Strike: its target\'s next blow lands at half damage': 'Golpe Flamejante: o próximo golpe do alvo acerta com metade do dano',
++  'Flame Strike or Kindled Edge: its target\'s next blow lands at half damage': 'Golpe Flamejante ou Fio em Brasa: o próximo golpe do alvo acerta com metade do dano',
+   'Pikeman\'s Gauntlets': 'Manoplas do Piqueiro',
+-  'Flame Strike: Power Strike is ready again': 'Golpe Flamejante: Golpe Poderoso fica pronto de novo',
++  'Flame Strike or Kindled Edge: Power Strike or Lunge is ready again': 'Golpe Flamejante ou Fio em Brasa: Golpe Poderoso ou Estocada fica pronto de novo',
+   'Floodwater Hatchets': 'Machadinhas da Enchente',
+   'Rend: also applies Poison (#% of Rend\'s damage over # s)': 'Dilacerar: também aplica Veneno (#% do dano de Dilacerar ao longo de # s)',
+   'Coal Runner\'s Bow': 'Arco do Contrabandista de Carvão',
+@@ -25,7 +25,7 @@ export const SIGNATURES = {
+   'Provost\'s Longbow': 'Arco Longo do Preboste',
+   'Precision Shot: takes # s off Flame Volley\'s and Raking Shot\'s cooldowns': 'Tiro Preciso: tira # s da recarga de Saraivada de Fogo e de Tiro Rasante',
+   'Wyvern Barb Crossbow': 'Besta de Ferrão de Wyvern',
+-  'Raking Shot: also Poisons every monster hit (#% of its damage over # s)': 'Tiro Rasante: também envenena todos os monstros atingidos (#% do dano ao longo de # s)',
++  'Skewer: also Poisons every monster hit (#% of its damage over # s)': 'Trespassar: também envenena todos os monstros atingidos (#% do dano ao longo de # s)',
+   'Hall Fire Wand': 'Varinha do Fogo do Salão',
+   'Fireball on a kill: the monster explodes for #% of its max health to every monster next to it': 'Bola de Fogo em um abate: o monstro explode e causa #% da vida máxima dele a todos os monstros ao lado',
+   'Catacomb Shroud': 'Mortalha das Catacumbas',
+@@ -37,7 +37,7 @@ export const SIGNATURES = {
+   'Drover\'s Hat': 'Chapéu do Boiadeiro',
+   'Shields you cast return #% of the damage they absorb to the attacker': 'Os escudos que você conjura devolvem ao atacante #% do dano que absorvem',
+   'Ferry Pennies': 'Moedas da Balsa',
+-  'Mend below #% health: the next blow of every monster next to you lands at half': 'Cura Simples abaixo de #% de vida: o próximo golpe de cada monstro ao seu lado acerta com metade da força',
++  'Recovery ability below #% health: the next blow of every monster next to you lands at half': 'Habilidade de recuperação abaixo de #% de vida: o próximo golpe de cada monstro ao seu lado acerta com metade da força',
+   'Bannerman\'s Pavise': 'Pavês do Porta-estandarte',
+   'Challenge: your party takes #% less damage for # s': 'Desafio: seu grupo sofre #% menos dano por # s',
+   'Lock-Keeper\'s Chain': 'Corrente do Guarda da Eclusa',
+@@ -61,7 +61,7 @@ export const SIGNATURES = {
+   'The Cellar Key': 'A Chave do Porão',
+   'When a monster hits an ally below #% health, that ally heals #% of max health (once every # s for each ally)': 'Quando um monstro atinge um aliado abaixo de #% de vida, esse aliado recupera #% da vida máxima (uma vez a cada # s por aliado)',
+   'Teamster\'s Mitts': 'Luvas do Carroceiro',
+-  'Power Strike: the next blow you take lands at half': 'Golpe Poderoso: o próximo golpe que você recebe acerta com metade da força',
++  'Power Strike, Lunge or Crack Plate: the next blow you take lands at half': 'Golpe Poderoso, Estocada ou Rachar Couraça: o próximo golpe que você recebe acerta com metade da força',
+   'Drowned Signet': 'Sinete Afogado',
+   'Your target boss below #% health: you and your party deal #% more damage for # s (once per boss)': 'Seu chefe alvo abaixo de #% de vida: você e seu grupo causam #% mais dano por # s (uma vez por chefe)',
+   'Night Carter\'s Boots': 'Botas do Carroceiro da Noite',
+@@ -93,13 +93,13 @@ export const SIGNATURES = {
+   'Troll Picker\'s Hooks': 'Ganchos do Catador de Trolls',
+   'Gash hits # or more: your next Rend deals #% more damage': 'Talho acerta # ou mais: seu próximo Dilacerar causa #% mais dano',
+   'Flesher\'s Strop': 'Assentador do Descarnador',
+-  'Precision Shot: hits again for #%': 'Tiro Preciso: acerta de novo com #%',
++  'Precision Shot or Siege Bolt: hits again for #%': 'Tiro Preciso ou Virote de Cerco: acerta de novo com #%',
+   'Burnmaster\'s Tally': 'Contagem do Mestre-forneiro',
+   'Fireball on a Chilled monster: hits again for #%, and your party takes #% less damage for # s': 'Bola de Fogo em um monstro Gelado: acerta de novo com #%, e seu grupo sofre #% menos dano por # s',
+   'Sallow\'s Wreath': 'Grinalda do Salgueiro',
+   'Green Sickness: every hero of your party heals #% of max health': 'Mal Verde: cada herói do seu grupo recupera #% da vida máxima',
+   'Kobold Idol': 'Ídolo Kobold',
+-  'Flame Strike: your party deals #% more damage for # s': 'Golpe Flamejante: seu grupo causa #% mais dano por # s',
++  'Flame Strike or Kindled Edge: your party deals #% more damage for # s': 'Golpe Flamejante ou Fio em Brasa: seu grupo causa #% mais dano por # s',
+   'Grave Lantern': 'Lanterna de Cova',
+   'When a pack turns on your party: a shield of #% of your max health for each monster in it, at most #%': 'Quando um bando ataca seu grupo: um escudo de #% da sua vida máxima por monstro do bando, até #%',
+   'Quarry Chain': 'Corrente da Pedreira',
+diff --git a/src/data/text/pt-BR/prep.js b/src/data/text/pt-BR/prep.js
+index 3d8b40abf6..31d7925864 100644
+--- a/src/data/text/pt-BR/prep.js
++++ b/src/data/text/pt-BR/prep.js
+@@ -74,7 +74,8 @@ export const PREP = {
+   basic_weapon_dual_axe: 'Machados',
+   basic_weapon_club: 'Clava ou martelo',
+   basic_weapon_bare: 'Mãos vazias',
+-  basic_weapon_ranged: 'Arco ou besta',
++  basic_weapon_ranged: 'Arco',
++  basic_weapon_crossbow: 'Besta',
+   basic_weapon_destruction: 'Varinha',
+   basic_weapon_restoration: 'Cajado',
+   basic_none: 'Tipo de arma desconhecido',
+diff --git a/src/shell/action-facts.js b/src/shell/action-facts.js
+index 390217c2fa..f60a90c829 100644
+--- a/src/shell/action-facts.js
++++ b/src/shell/action-facts.js
+@@ -19,12 +19,12 @@
+ // Display only: every number is a catalogue row or the server's projection.
+ // ════════════════════════════════════════════════════════════════════════
+ import { ATTACK_KINDS } from '../data/condition-metrics.js';
+-import { ABILITIES, DISCIPLINE_IDS, DISCIPLINE_SKILL, abilitySkill, areaSpec, landsBlow, shells, partyOnly, alonePmOf } from '../data/abilities.js';
++import { ABILITIES, abilitySkill, areaSpec, landsBlow, shells, partyOnly, alonePmOf } from '../data/abilities.js';
+ import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
+ import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
+ import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
+ import { STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
+-import { HUNT_ROLES, ROLE_KEYS, SHIELD_ARM, shootsItem } from '../data/hunt-roles.js';
++import { HUNT_ROLES, ROLE_KEYS, shootsItem } from '../data/hunt-roles.js';
+ import { ITEMS } from '../data/items.js';
+ import { MONSTER_ROLES } from '../data/monster-roles.js';
+ import { isRune } from '../data/supplies.js';
+@@ -58,18 +58,10 @@ export function actionName(a) {
+   return own(ATTACK_KINDS, a.id) ? t('bar.loaded_ammo') : itemName(a.id);
+ }
+ 
+-/* The melee disciplines (abilities.js DISCIPLINE_SKILL), and the ones a worn shield makes (hunt-roles.js SHIELD_ARM: the tank's). */
+-const MELEE = DISCIPLINE_IDS.filter((d) => DISCIPLINE_SKILL[d] === 'melee');
+-const SHIELDED = new Set(Object.values(SHIELD_ARM).map((k) => ROLE_KEYS[k].discipline));
+-
+-/* The worn sets that cast row `r`, in words, from EVERY discipline it names (a move's first one alone said Shield for Power Strike):
+-   "Melee weapon" when every melee weapon casts it, "Melee weapon (no shield)" when every one but the tank's does (Turning Blow,
+-   Tyler 2026-11-16), else each worn set's word once ("Shield or Sword"): every role key playing one of them (ROLE_KEYS). */
++/* The worn sets that cast row `r`, in words: each worn set's word once ("Shield", "Club, hammer or bare hands"), every role key playing
++   its discipline (ROLE_KEYS). No two weapon types share a move (owner 2026-12-23). */
+ function weaponsFor(r) {
+   const ds = r.disciplines;
+-  const same = (list) => list.length === ds.length && list.every((d) => ds.includes(d));
+-  if (same(MELEE)) return t('bar.weapons_melee');
+-  if (same(MELEE.filter((d) => !SHIELDED.has(d)))) return t('bar.weapons_melee_no_shield');
+   return wordsOfKeys(Object.keys(ROLE_KEYS).filter((k) => ds.includes(ROLE_KEYS[k].discipline))) || joinWords(ds, 'or');
+ }
+ 
+@@ -80,7 +72,8 @@ function weaponsOf(roles) {
+ 
+ /* In a list the hatchets are the pair they are: the only axe weapon (the Practice Hatchets, weaponType 'axe') plays as dual axes,
+    so its word is the pair's and the list names it once (Tyler 2026-11-18: "are there even single axes in the game?"). */
+-const LIST_WORDS = Object.freeze({ axe: WEAPON_WORDS.dual_axe });
++/* (a shooter whose make is not known, `ranged`, plays the bow's list) */
++const LIST_WORDS = Object.freeze({ axe: WEAPON_WORDS.dual_axe, ranged: WEAPON_WORDS.bow });
+ 
+ /* One sentence: "Dual axes, club, hammer or bare hands", "Bow or crossbow" (the first word capitalized, each weapon once). */
+ function wordsOfKeys(keys) {
+@@ -216,12 +209,17 @@ function blowShareLine(r, pm) {
+   return t('bar.effect_blow' + shape + (r.element ? '_el' : ''), Object.assign({ pct: hitPct(r.hitPm, pm) }, r.hits > 1 ? { hits: r.hits } : null, r.element ? { element: elementName(r.element) } : null));
+ }
+ 
++/* What a ticking status `st` lands a second at the rune `tier`, against the hero's basic attack: the middle of its roll times its share of the
++   hero's largest blow (status.js tickScale), at the tier's step. */
++const tickPct = (st, tier) => Math.round(basicPct(((st.tick[0] + st.tick[1]) / 2) * st.blowPm, st.tierPermille ? st.tierPermille[Math.max(1, tier || 1) - 1] : 1000) * (1000 / st.everyMs));
++
+ /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
+     slowAt), as the hunt lands it (amount.js, held steps): "Causes chill for 4 s: enemy deals 7% less damage". */
+ function statusLine(st, tier) {
+   const status = st.name.toLowerCase();
+   if (!st.durationMs) return t('bar.effect_status', { status });
+-  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : null;
++  if (st.tick && !st.heals) return t('bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
++  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : null;
+   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
+ }
+ 
+@@ -249,7 +247,15 @@ export function factsOf(a, ctx) {
+     if (r.target === 'mark') numbers.push(t('bar.effect_mark', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) }));
+     if (landsBlow(r)) numbers.push(blowShareLine(r, k.pm));
+     if (Number.isInteger(r.healPm)) numbers.push(t('bar.effect_heal_blow', { pct: basicPct(r.healPm, k.pm) }));
+-    if (Number.isInteger(r.healHpPm)) numbers.push(t('bar.effect_heal_hp', { pct: sharePct(r.healHpPm, k.pm) }));
++    if (r.few) numbers.push(t('bar.effect_few', { pct: (r.few.pm - 1000) / 10, n: r.few.n }));
++    if (r.vsStatus) numbers.push(t('bar.effect_vs_status', { pct: (r.vsStatus.pm - 1000) / 10, status: STATUSES[r.vsStatus.status].name }));
++    if (r.opens > 0) numbers.push(t('bar.effect_opens', { pct: r.opens / 10 }));
++    if (r.leechPm > 0) numbers.push(t('bar.effect_leech', { pct: r.leechPm / 10 }));
++    const over = r.fx && r.fx.hotAll ? r.fx.hotMs : 0;
++    if (Number.isInteger(r.healHpPm)) numbers.push(t(over ? 'bar.effect_heal_hp_over' : 'bar.effect_heal_hp', Object.assign({ pct: sharePct(r.healHpPm, k.pm) }, over ? { secs: secs(over) } : null)));
++    if (r.selfStatus) numbers.push(t('bar.effect_guard', { pct: -heldMorePct(STATUSES[r.selfStatus].takenPm), secs: secs(STATUSES[r.selfStatus].durationMs) }));
++    if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));
++    if (r.patch) { const st = STATUSES[r.patch]; numbers.push(t('bar.effect_patch', { status: st.name, secs: secs(st.durationMs), pct: tickPct(st, k.version) })); }
+     if (shells(r)) numbers.push(t('bar.effect_shield_blow', { pct: basicPct(r.shieldPm, k.pm) }));
+     /* the answers to a wind-up (Stagger): it ends one, and the monster's next attack waits */
+     if (r.interrupts === true) numbers.push(t('bar.effect_interrupt'));
+diff --git a/tests/hunt-core/abilities.mjs b/tests/hunt-core/abilities.mjs
+index cfb90a16bc..85e66d2568 100644
+--- a/tests/hunt-core/abilities.mjs
++++ b/tests/hunt-core/abilities.mjs
+@@ -44,9 +44,13 @@ const cases = {
+     if (new Set(loose.map((id) => M.ITEMS[id].family)).size !== loose.length || !loose.every((id) => M.runes.runeTierOf(M.ITEMS[id]) === 1)) return 'an uncrafted family has more than its one old rune: ' + loose;
+     const inactive = Object.values(M.AD.ABILITIES).filter((r) => !r.active).map((r) => r.id).sort();
+     if (JSON.stringify(inactive) !== '[]') return 'held rows changed: ' + JSON.stringify(inactive);
++    /* NO WEAPON TYPES SHARE A MOVE (owner 2026-12-23: "No weapons should share skills"): each live row is one weapon type's own. The dark sample's
++       Brand and Reave (NECRO_STORM) name two, so they are given one each before they are lit. */
++    const shared = Object.values(M.AD.ABILITIES).filter((r) => r.disciplines.filter((d) => M.AD.DISCIPLINE_IDS.includes(d)).length !== 1).map((r) => r.id);
++    if (shared.length) return 'moves held by more than one weapon type, or none: ' + shared;
+     /* THE TANK RUNES' RULES (board 2026-11-19 section 6): a party row heals or shields, a shape lands numbers or a status, a row is
+        alone or party only. Each defect planted beside the real table must be refused, and each sound twin taken. */
+-    const base = { n: 'Test', disciplines: ['shield'], lane: 'support', cdMs: 6000, mana: 6, ammo: 0, magicXpMult: 0, active: true, rune: null };
++    const base = { n: 'Test', type: 'primary', disciplines: ['shield'], lane: 'support', cdMs: 6000, mana: 6, ammo: 0, magicXpMult: 0, active: true, rune: null };
+     const plant = (r) => M.AD.validate({ ...M.AD.ABILITIES, [r.id]: { ...base, ...r } }).filter((m) => m.startsWith(r.id + ':'));
+     for (const [r, want] of [
+       [{ id: 'zz_hollow_party', target: 'party', radius: 8 }, 'neither heal nor shield'],
+@@ -700,25 +704,30 @@ const cases = {
+      the three), it heals its own caster on the heal lane with mana and no rune, it needs missing HP (at full health it
+      never casts, so it never pays Magic XP for nothing), and it pays Magic at the physical builds' quarter. */
+   'mend-heals-only-the-hurt': (M) => {
+-    const mend = M.AD.ABILITIES.mend;
+-    for (const w of ['sword', 'axe', 'ranged', 'wand', 'staff']) {
+-      const setup = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [{ action: { type: 'ability', id: 'mend' }, conditions: [], join: 'and' }], partyRoles: [] });
+-      if (!setup.slots.some((r) => r.slot.action.id === 'mend')) return 'a ' + w + ' hero cannot keep Mend on its bar';
++    /* MEND IS EACH WEAPON'S OWN RECOVERY (owner 2026-12-23: "no weapons share skills anymore"): a saved bar's Mend slot plays the move that took over
++       from it (abilities.js `takes`), and a wand or a staff, which has none, drops the slot. The stored slot keeps its conditions. */
++    const own = { shield: 'stand_fast', sword: 'reprisal', hammer: 'dig_in', axe: 'red_harvest', bow: 'bind_wounds', crossbow: 'take_cover', wand: null, staff: null };
++    for (const [w, id] of Object.entries(own)) {
++      const saved = { action: { type: 'ability', id: 'mend' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 40 }], join: 'and' };
++      const got = M.spawn.heroSetup({ weaponType: w, options: {}, bar: [saved], partyRoles: [] }).slots.find((r) => r.slot.conditions.some((c) => c.metric === 'self_hp_pct' && c.value === 40));
++      if ((got ? got.slot.action.id : null) !== id) return 'a ' + w + ' hero\'s saved Mend slot plays ' + (got ? got.slot.action.id : 'nothing') + ', not ' + id;
++      if (saved.action.id !== 'mend') return 'the stored slot was rewritten to ' + saved.action.id;
+     }
++    const row = M.AD.ABILITIES.stand_fast;
+     const run = (hp) => {
+-      const x = oneHero(M, { hp, maxHp: 100, mana: 100, maxMana: 100 }, { bar: ['mend'] }, [{ x: 13, y: 3, hp: 500, maxHp: 500 }]);
++      const x = oneHero(M, { hp, maxHp: 100, mana: 100, maxMana: 100 }, { bar: ['stand_fast'] }, [{ x: 13, y: 3, hp: 500, maxHp: 500 }]);
+       x.sc.rng = rngOf(M, 4);
+       M.abilities.castAbilities(x.inst, x.sc);
+-      return { x, cast: x.sc.events.find((e) => e.type === 'cast' && e.ability === 'mend') || null, heal: x.sc.events.find((e) => e.type === 'heal') || null };
++      return { x, cast: x.sc.events.find((e) => e.type === 'cast' && e.ability === 'stand_fast') || null, heal: x.sc.events.find((e) => e.type === 'heal') || null };
+     };
+     const full = run(100);
+-    if (full.cast) return 'Mend cast at full health: ' + JSON.stringify(full.cast);
++    if (full.cast) return 'Stand Fast cast at full health: ' + JSON.stringify(full.cast);
+     const hurt = run(40);
+-    if (!hurt.cast || hurt.cast.mana !== mend.mana || hurt.cast.magicXpMult !== mend.magicXpMult || hurt.cast.supply) return 'a hurt hero did not cast Mend at its mana and no rune: ' + JSON.stringify(hurt.cast);
+-    /* 11% of its own max HP (Tyler 2026-11-21, 32-4): 11 of 100 */
+-    if (!hurt.heal || hurt.heal.u !== 1 || hurt.heal.t !== 1 || hurt.heal.amount !== Math.floor((100 * mend.healHpPm) / 1000) || hurt.x.h.hp !== 40 + hurt.heal.amount) return 'Mend did not heal its caster 11% of its max HP: ' + JSON.stringify(hurt.heal);
+-    if (hurt.x.h.shield) return 'Mend left a shield (' + hurt.x.h.shield + ') instead of healing';
+-    return mend.lane === 'heal' && mend.universal === true ? null : 'Mend is not a universal heal-lane row';
++    if (!hurt.cast || hurt.cast.mana !== row.mana || hurt.cast.magicXpMult !== row.magicXpMult || hurt.cast.supply) return 'a hurt hero did not cast Stand Fast at its mana and no rune: ' + JSON.stringify(hurt.cast);
++    /* its share of the caster's own max HP: 8 of 100 */
++    if (!hurt.heal || hurt.heal.u !== 1 || hurt.heal.t !== 1 || hurt.heal.amount !== Math.floor((100 * row.healHpPm) / 1000) || hurt.x.h.hp !== 40 + hurt.heal.amount) return 'Stand Fast did not heal its caster ' + row.healHpPm / 10 + '% of its max HP: ' + JSON.stringify(hurt.heal);
++    if (hurt.x.h.shield) return 'Stand Fast left a shield (' + hurt.x.h.shield + ') instead of healing';
++    return Object.values(M.AD.ABILITIES).some((r) => r.universal) ? 'an ability is every weapon\'s again' : null;
+   },
+   /* GREEN SICKNESS'S MARK (roadmap p22; Bible §17: a fixed, non-stacking ~10% vulnerability): every monster its area hits
+      takes `takenPm` more from every blow while the mark lasts; a second cast refreshes the one stack; it wears off. */
+@@ -921,9 +930,9 @@ const cases = {
+       M.abilities.castAbilities(x.inst, x.sc);
+       return x;
+     };
+-    const hurt = run(40, ['power_strike', 'mend']);
+-    if (JSON.stringify(casts(hurt.sc)) !== '["mend"]' || !(hurt.h.hp > 40)) return 'a hurt hero between pulls cast ' + JSON.stringify(casts(hurt.sc)) + ' (HP ' + hurt.h.hp + ')';
+-    const full = run(100, ['mend', 'arcane_barrier']);
++    const hurt = run(40, ['power_strike', 'stand_fast']);
++    if (JSON.stringify(casts(hurt.sc)) !== '["stand_fast"]' || !(hurt.h.hp > 40)) return 'a hurt hero between pulls cast ' + JSON.stringify(casts(hurt.sc)) + ' (HP ' + hurt.h.hp + ')';
++    const full = run(100, ['stand_fast', 'arcane_barrier']);
+     if (casts(full.sc).length) return 'a full-health hero cast ' + JSON.stringify(casts(full.sc)) + ' between pulls';
+     const shell = run(70, ['arcane_barrier']);
+     if (JSON.stringify(casts(shell.sc)) !== '["arcane_barrier"]' || shell.h.shield !== M.AD.ABILITIES.arcane_barrier.base) return 'a hurt hero between pulls raised no shell: ' + JSON.stringify(casts(shell.sc));
+@@ -1143,7 +1152,7 @@ const cases = {
+     for (const [id, type, effect, unlock] of rows) if (!has(f(id), type, effect, unlock)) return id + ' reads ' + JSON.stringify(f(id));
+     if (f('power_strike').unlock !== null) return 'a row with no unlock reads one: ' + f('power_strike').unlock;
+     /* a status with no slow and no mark still says how long it lasts, and Sickness what it does */
+-    if (!f('rend').effect.includes('Causes bleed for 6 s') || !f('green_sickness').effect.includes('Causes sickness for 6 s, 7% more damage taken')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
++    if (!f('rend').effect.some((w) => w.startsWith('Causes bleed for 6 s')) || !f('green_sickness').effect.includes('Causes sickness for 6 s, 7% more damage taken')) return 'the old statuses read ' + JSON.stringify([f('rend').effect, f('green_sickness').effect]);
+     /* a Mark says what the hunt lands (amount.js heldMorePct: its 200 permille held to one tier), never its row's 20% */
+     if (!f('hunters_mark').effect.includes('Target takes 7% more damage for 8 s')) return 'Hunter\'s Mark reads ' + JSON.stringify(f('hunters_mark').effect);
+     /* a shot spell's cost line says what each cast shoots (Raking Shot looses two of the bar's ammo), a plain one only mana */
+@@ -1183,18 +1192,20 @@ const cases = {
+       ['my target is winding up', 'Target winding up']];
+     return JSON.stringify(words) === JSON.stringify(wantWords) ? null : 'the Roads\' tests read ' + JSON.stringify(words);
+   },
+-  /* TURNING CUT ON EVERY MELEE WEAPON WITHOUT A SHIELD (Tyler 2026-11-16, from Andy: "Give it to all melee that doesn't have a shield on"):
+-     every worn set that plays Melee damage keeps the slot (a sword alone, two axes, a club or hammer, bare hands) and every other one drops it
+-     (hunt-spawn heroSetup, the key's discipline list), the tank's sword and shield first. A club at Melee 10, its unlock, casts it on its
+-     starting rule and strikes all three monsters beside it, each for its share of the club's own blow; at Melee 9 it waits; the tank's set
+-     never casts it. The card and a struck slot name every weapon that casts a move (not its first discipline's alone). */
+-  'turning-cut-every-shieldless-melee': (M) => {
++  /* TURNING BLOW IS THE HAMMER'S (owner 2026-12-23: "No weapons should share skills"; every melee weapon without a shield before): only a club or
++     hammer keeps the slot, and a sword's or the axes' saved one plays the ring that took over from it (abilities.js `takes`). At its unlock it
++     strikes all three monsters beside the hero, each for its share of the hero's own blow; under it, it waits. The card and a struck slot name
++     the one weapon that casts it. */
++  'turning-blow-is-the-hammers': (M) => {
+     const tc = M.AD.ABILITIES.turning_cut;
+     const slot = { action: { type: 'ability', id: 'turning_cut' }, conditions: M.AD.suggestedTrigger(tc), join: 'and' };
+     const setupOf = (key) => M.spawn.heroSetup({ weaponType: key, options: {}, bar: [slot], partyRoles: [] });
+     for (const [key, row] of Object.entries(M.HR.ROLE_KEYS)) {
+       const keeps = setupOf(key).slots.some((r) => r.slot.action.id === 'turning_cut');
+-      if (keeps !== row.roles.includes('melee_dps')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
++      /* THE HAMMER'S OWN since 2026-12-23 (owner: "No weapons should share skills"): the sword's and the axes' saved slot plays the ring that took over */
++      if (keeps !== (row.discipline === 'club')) return 'a ' + key + ' hero ' + (keeps ? 'keeps' : 'drops') + ' Turning Blow';
++      const own = { sword: 'cross_cut', dual_axe: 'harrow' }[row.discipline];
++      if (own && !setupOf(key).slots.some((r) => r.slot.action.id === own)) return 'a ' + key + ' hero\'s saved Turning Blow does not play ' + own;
+     }
+     const fight = (key, lv) => {
+       const x = oneHero(M, { role: M.HR.ROLE_KEYS[key].roles[0], acc: 1000, maxHit: 20, target: 10 }, { slots: setupOf(key).slots, skills: { melee: M.XP.skillXpForLevel('melee', lv) } },
+@@ -1214,12 +1225,11 @@ const cases = {
+     if (!M.shell) return null;
+     const { factsOf, reasonOf } = M.shell.facts;
+     const req = (id) => factsOf({ type: 'ability', id }).requires;
+-    if (!req('turning_cut').includes('Melee weapon (no shield)') || /sword/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
+-    /* (Power Strike is every melee weapon's but the two axes', Tyler 32-3: the card names the weapons that cast it) */
+-    if (/axe/i.test(req('power_strike')) || !/sword/i.test(req('power_strike')) || !/hammer/i.test(req('power_strike'))) return 'Power Strike, every melee weapon\'s but the axes\', reads ' + JSON.stringify(req('power_strike'));
+-    if (!/shield/i.test(req('flame_strike')) || !/sword/i.test(req('flame_strike'))) return 'Flame Strike, a shield\'s and a sword\'s, reads ' + JSON.stringify(req('flame_strike'));
++    /* each card names the one weapon type that casts it */
++    if (!/hammer/i.test(req('turning_cut')) || /sword|axe/i.test(req('turning_cut'))) return 'Turning Blow reads ' + JSON.stringify(req('turning_cut'));
++    for (const id of ['power_strike', 'flame_strike']) if (!/sword and shield/i.test(req(id)) || /axe|hammer/i.test(req(id))) return id + ', a sword and shield\'s, reads ' + JSON.stringify(req(id));
+     const struck = reasonOf({ action: { type: 'ability', id: 'turning_cut' }, conditions: [], join: 'and', usable: false }, { discipline: 'shield', role: 'tank', slots: [], store: [], supplySource: 'store', onEmpty: 'switch' }, [], null, null, null, null);
+-    return struck && struck.code === 'weapon' && struck.text.includes('Melee weapon (no shield)') ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
++    return struck && struck.code === 'weapon' && /hammer/i.test(struck.text) ? null : 'a sword and shield\'s Turning Blow slot reads ' + JSON.stringify(struck);
+   },
+   /* HERO AREA ABILITIES BY SHAPE (lane/b-area-engine; Tyler 2026-11-08 "our heros some more aoe spells"): a LINE from the hero
+      through its best aim, a RING round the hero up to maxHits, a hitPm row hitting for a share of the hero's own largest blow,
+@@ -1295,10 +1305,10 @@ const cases = {
+ /* THE TEST AREA ROWS (hero-area-shapes): planted beside Circle of Renewal in a copy of the tree under test, never shipped. */
+ const AREA_ROWS = [['src/data/abilities.js', "    healPm: 1600, base: 25, whenBelowPct: 80, minHurt: 2, radius: 8, magicXpMult: 1600, versions: [50, 60, 72, 86, 104] }),\n",
+   "    healPm: 1600, base: 25, whenBelowPct: 80, minHurt: 2, radius: 8, magicXpMult: 1600, versions: [50, 60, 72, 86, 104] }),\n"
+-  + "  ab({ id: 'zz_line', n: 'Test Line', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 10, target: 'line', len: 4, hitPm: 800 }),\n"
+-  + "  ab({ id: 'zz_ring', n: 'Test Ring', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 2, hitPm: 600,\n"
++  + "  ab({ id: 'zz_line', n: 'Test Line', type: 'area', disciplines: ['ranged'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 10, target: 'line', len: 4, hitPm: 800 }),\n"
++  + "  ab({ id: 'zz_ring', n: 'Test Ring', type: 'area', disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, target: 'ring', maxHits: 2, hitPm: 600,\n"
+   + "    trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }, { metric: 'in_fight', op: 'eq', value: true }] }),\n"
+-  + "  ab({ id: 'zz_tide', n: 'Test Tide', disciplines: ['restoration'], lane: 'heal', cdMs: 60000, mana: 160, target: 'party', healPm: 1000, base: 150, radius: 8,\n"
++  + "  ab({ id: 'zz_tide', n: 'Test Tide', type: 'emergency', disciplines: ['restoration'], lane: 'heal', cdMs: 60000, mana: 160, target: 'party', healPm: 1000, base: 150, radius: 8,\n"
+   + "    trigger: [{ metric: 'allies_below', op: 'gte', value: 2, subject: 'under_60' }, { metric: 'in_fight', op: 'eq', value: true }] }),\n"]];
+ /** A copy of `root`'s src/core + src/data with `edits` applied, loaded as the suite loads a tree: { M, done() }. */
+ async function withRows(root, edits) {
+@@ -1340,7 +1350,7 @@ const mutants = [
+     edits: [['src/core/hunt/abilities.js', '    if (row.interrupts === true) interrupt(m, sc);\n', '']] },
+   { name: 'a Parried stack is lost at a settle cut (the viewed hunt and the closed one part)', case: 'wave3-both-paths', also: ['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures'],
+     edits: [['src/core/hunt/status.js', "export const PERSISTED = Object.freeze({ unit: Object.freeze([['statuses', 'json']]),", "export const PERSISTED = Object.freeze({ unit: Object.freeze([]),"]] },
+-  { name: 'Gash cuts one monster', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "  ab({ id: 'gash', n: 'Gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'ring',", "  ab({ id: 'gash', n: 'Gash', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'enemy',"]] },
++  { name: 'Gash cuts one monster', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'ring',", "  ab({ id: 'gash', n: 'Gash', type: 'rune', disciplines: ['dual_axe'], lane: 'offense', cdMs: 8000, mana: 10, unlock: 12, rune: 'chalked_rupture_rune',\n    target: 'enemy',"]] },
+   { name: 'a healer spell trains Magic at another rate', case: 'a-mage-and-a-healer-train-alike',
+     edits: [['src/data/abilities.js', 'healPm: 3170, base: 50, whenBelowPct: 70, magicXpMult: 1600,', 'healPm: 3170, base: 50, whenBelowPct: 70, magicXpMult: 1200,']] },
+   { name: "a healer's basic trains Magic at another rate", case: 'a-mage-and-a-healer-train-alike',
+@@ -1446,15 +1456,15 @@ const mutants = [
+   { name: '[rune supply] the bar takes any onEmpty', case: 'only-ticked-runes-then-on-empty',
+     edits: [['src/core/hunt/conditions.js', "  if (a.onEmpty !== undefined && a.onEmpty !== sup.onEmpty) return { error: 'bad_on_empty' };\n", '']] },
+   { name: '[spell-content] Mend casts at full health', case: 'mend-heals-only-the-hurt',
+-    edits: [['src/core/hunt/abilities.js', "    case 'self': return pct(hero) < 100 ? hero : null;",
++    edits: [['src/core/hunt/abilities.js', "    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
+       "    case 'self': return heals(row) || pct(hero) < 100 ? hero : null;"]] },
+   /* the shield it plants is Mend's own amount (lane/c-hollow-proofs 2026-11-20, re-aimed by lane/c-spell-rule): dropping the heal line alone sent Mend
+      down the shield path with no shield share on its row, makeEvent refused the empty amount and the throw read as the catch, the case unrun */
+   { name: '[spell-content] Mend shields instead of healing', case: 'mend-heals-only-the-hurt',
+     edits: [['src/core/hunt/abilities.js', '      if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }\n',
+       "      if (heals(row)) { u.shield = amount().heal; u.shieldBy = u.id; sc.emit(makeEvent('shield', sc.atMs, { u: u.id, t: u.id, amount: u.shield })); break; }\n"]] },
+-  { name: '[spell-content] Mend is kept off a physical bar', case: 'mend-heals-only-the-hurt',
+-    edits: [['src/data/abilities.js', 'disciplines: DISCIPLINE_IDS, universal: true,', "disciplines: ['destruction', 'restoration'], universal: true,"]] },
++  { name: 'a saved Mend slot plays nothing (each weapon\'s own recovery)', case: 'mend-heals-only-the-hurt',
++    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) === id, o.level);']] },
+   { name: '[spell-content] the sickness mark adds nothing', case: 'sickness-marks-what-it-hits',
+     edits: [['src/core/hunt/damage.js', ' ? target.markPm : 0) + takenPmOf(target, inst);', ' ? target.markPm : 0);']] },
+   { name: '[spell-content] an area spell marks only its aim', case: 'sickness-marks-what-it-hits',
+@@ -1543,12 +1553,10 @@ const mutants = [
+     edits: [['src/shell/bar-draft.js', "  return !conds || !conds.length || untouched ? startConditions(next) : conds;", '  return !conds || !conds.length ? startConditions(next) : conds;']] },
+   { name: '[area-client] a picked count starts below 0', case: 'configure-words', also: ['src'],
+     edits: [['src/shell/bar-draft.js', "  const any = m.value === 'count' && m.ops.includes('gte');", '  const any = false;']] },
+-  { name: '[turning cut] a sword alone\'s again (Tyler 2026-11-16: every melee weapon without a shield)', case: 'turning-cut-every-shieldless-melee',
+-    edits: [['src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,"]] },
+-  { name: '[turning cut] the tank\'s too', case: 'turning-cut-every-shieldless-melee',
+-    edits: [['src/data/abilities.js', "disciplines: ['sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "disciplines: ['shield', 'sword', 'dual_axe', 'club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 10,"]] },
+-  { name: '[turning cut] a move names its first discipline\'s weapons alone', case: 'turning-cut-every-shieldless-melee', also: ['src'],
+-    edits: [['src/shell/action-facts.js', '  const ds = r.disciplines;\n', '  const ds = r.disciplines.slice(0, 1);\n']] },
++  { name: '[turning cut] the sword shares it again (owner 2026-12-23: no weapons share skills)', case: 'turning-blow-is-the-hammers',
++    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'sword'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
++  { name: '[turning cut] the tank\'s too', case: 'turning-blow-is-the-hammers',
++    edits: [['src/data/abilities.js', "type: 'area', disciplines: ['club'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,", "type: 'area', disciplines: ['club', 'shield'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5,"]] },
+   /* THE TANK RUNE SPELLS (board 2026-11-19 section 6) */
+   { name: '[tank runes] a party row with no heal passes validate', case: 'rows-validate',
+     edits: [['src/data/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r)) bad(", "if (false) bad("]] },
+@@ -1583,7 +1591,7 @@ const mutants = [
+   { name: '[tank runes] the slot fires alone (Tyler 2026-11-19: party only)', case: 'party-only-waits-alone',
+     edits: [['src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '']] },
+   { name: '[tank runes] Frost Slam is no longer party only', case: 'party-only-waits-alone',
+-    edits: [['src/data/abilities.js', "n: 'Frost Slam', disciplines: ['shield'], party: true,", "n: 'Frost Slam', disciplines: ['shield'],"]] },
++    edits: [['src/data/abilities.js', "n: 'Frost Slam', type: 'control', disciplines: ['shield'], party: true,", "n: 'Frost Slam', type: 'control', disciplines: ['shield'],"]] },
+   { name: '[tank runes] the bar never greys a party spell alone', case: 'tank-rune-words', also: ['src'],
+     edits: [['src/shell/action-facts.js', "  return r && partyOnly(r, role) && alone === true ?", "  return false ?"]] },
+   { name: '[tank runes] the card forgets Party only', case: 'tank-rune-words', also: ['src'],
+diff --git a/tests/hunt-core/conditions.mjs b/tests/hunt-core/conditions.mjs
+index 558cd4217a..f8a1fd8123 100644
+--- a/tests/hunt-core/conditions.mjs
++++ b/tests/hunt-core/conditions.mjs
+@@ -251,6 +251,7 @@ const OFF_THE_DEFAULT_BAR = Object.freeze({
+      prompt at their unlock, whose Add to bar is the one decision; an unedited bar's gold and lanes do not move under them */
+   parry: 'the designer 2026-11-23 (lane/roads-wave3): a wave-3 pick, offered by the new-spell prompt at Melee 10',
+   gash: 'the designer 2026-11-23 (lane/roads-wave3): a wave-3 pick, offered by the new-spell prompt at Melee 12',
++  clear_spring: 'the designer 2026-12-23: the Staff\'s Counter costs mana and a rune for poison and other harmful effects, which most grounds never lay, so the player equips it; offered by the new-spell prompt at Magic 8',
+ });
+ /* A new hero on the real settle: an empty stored bar, the kit's bag. Each cast of its own ability, by the first pull's clock. */
+ function newHeroCasts(M, worn, huntId, L, ground, spanMs, secret) {
+@@ -504,12 +505,12 @@ const cases = {
+   /* A SAVED BAR IS NEVER TOUCHED (Tyler, live 2026-12-06: a sword's last own move changed in Configure action came back in the next empty
+      slot, read as a spell added; 1179-saved-bar-untouched.sql is the view's half). The role's moves stand on a bar never saved, and only there. */
+   'saved-bar-untouched': (M) => {
+-    const sword = (id) => M.AD.ABILITIES[id] && (M.AD.ABILITIES[id].universal || M.AD.ABILITIES[id].disciplines.includes('sword'));
++    const sword = (id) => M.AD.moveOf('sword', id);
+     const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
+-    if (!ids([]).includes('power_strike')) return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
++    if (ids([]).filter((id) => M.AD.ABILITIES[id]).join() !== 'lunge,cross_cut') return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
+     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
+     const got = ids(saved);
+-    return got.some((id) => ['power_strike', 'turning_cut', 'rend'].includes(id))
++    return got.some((id) => M.AD.ABILITIES[id])
+       ? 'a saved bar with no move of its weapon got the role\'s moves back in its empty slot: ' + got.join() : null;
+   },
+   /* ON / OFF AND IGNORED MONSTERS (Tyler 2026-10-19 Configure action; c23): a slot switched Off never fires (and still holds
+@@ -1033,7 +1034,8 @@ const cases = {
+      levels slow alone on purpose; a tank spell holds, it never speeds a lone tank up). */
+   'default-rune-spells': (M) => {
+     const set = (role) => M.RS.ROLE_RULES[role];
+-    const tail = set('ranger').slice(-2).map((s) => s.action.id).join(', ');
++    /* (the crossbow's own rows follow the bow's on the Ranger's list; each weapon keeps its own, conditions.js placeBar) */
++    const tail = set('ranger').filter((s) => M.AD.ABILITIES[s.action.id].disciplines.includes('ranged')).slice(-2).map((s) => s.action.id).join(', ');
+     if (tail !== 'raking_shot, flame_volley') return 'the bow\'s default set ends ' + tail + ', not Raking Shot, Flame Volley';
+     const v = set('ranger').find((s) => s.action.id === 'flame_volley');
+     const rune = M.AD.ABILITIES.flame_volley.rune;
+@@ -1397,14 +1399,14 @@ const mutants = [
+     edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
+   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
+     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
+-  { name: 'a sword alone casts Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
+-    edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([slot('power_strike'), slot('turning_cut'), slot('rend')]),", "  melee_dps: Object.freeze([NO_STORE('flame_strike'), slot('power_strike'), slot('turning_cut'), slot('rend')]),"], NO_STORE_ROW] },
++  { name: 'a sword alone casts Kindled Edge by default, with no store rune (struck from minute one)', case: 'starter-bar-fires',
++    edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([slot('lunge'),", "  melee_dps: Object.freeze([NO_STORE('kindled_edge'), slot('lunge'),"], NO_STORE_ROW] },
+   /* Rend stands on the axes' default set since the spell rule (lane/c-spell-rule 2026-11-21: the axes lost Power Strike and Cleave, Tyler 32-2 and 32-3) */
+   { name: 'Rend on the axes\' default set names no store rune', case: 'starter-bar-fires',
+-    edits: [['src/data/rule-subjects.js', "  melee_dps: Object.freeze([slot('power_strike'), slot('turning_cut'), slot('rend')]),", "  melee_dps: Object.freeze([slot('power_strike'), slot('turning_cut'), NO_STORE('rend')]),"], NO_STORE_ROW] },
++    edits: [['src/data/rule-subjects.js', "slot('harrow'), slot('rend')]),", "slot('harrow'), NO_STORE('rend')]),"], NO_STORE_ROW] },
+   /* Flame Volley stands on the bow's default set since the balance audit's fix 7 (lane/d-audit-fixes-sim, 2026-11-19): its store rune is what lets it fire */
+   { name: 'Flame Volley on the Ranger\'s default set names no store rune', case: 'starter-bar-fires',
+-    edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley')]),", "slot('raking_shot', RAKING_WHEN), NO_STORE('flame_volley')]),"], NO_STORE_ROW] },
++    edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", "slot('raking_shot', RAKING_WHEN), NO_STORE('flame_volley'),\n"], NO_STORE_ROW] },
+   { name: 'a cooldown is lost at a window cut (watched and closed part ways)', case: 'starter-bars-both-paths',
+     edits: [['src/core/hunt/abilities.js', "['lanes', 'json'], ['cds', 'json'],", "['lanes', 'json'],"]] },
+   { name: 'Frost Lance names no store rune (the Mage\'s slot 2 struck again)', case: 'starter-bar-fires',
+@@ -1444,9 +1446,9 @@ const mutants = [
+   { name: '[tank runes] Frost Slam on the tank\'s default bar (Tyler 2026-11-19: not on it)', case: 'area-moves-default',
+     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
+   { name: 'the area moves fall off the default bars (the v0.2.127 P1)', case: 'area-moves-default',
+-    edits: [['src/data/rule-subjects.js', ", slot('raking_shot', RAKING_WHEN), slot('flame_volley')]),", ", slot('flame_volley')]),"]] },
++    edits: [['src/data/rule-subjects.js', ", slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", ", slot('flame_volley'),\n"]] },
+   { name: 'Flame Volley falls off the bow\'s default set again', case: 'default-rune-spells',
+-    edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley')]),", "slot('raking_shot', RAKING_WHEN)]),"]] },
++    edits: [['src/data/rule-subjects.js', "slot('raking_shot', RAKING_WHEN), slot('flame_volley'),\n", "slot('raking_shot', RAKING_WHEN),\n"]] },
+   { name: 'the tank\'s default set casts Flame Strike (a rune spell to speed a lone tank, ruled out 2026-11-19)', case: 'default-rune-spells',
+     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), slot('flame_strike'), slot('power_strike')]),"]] },
+   { name: 'a Mark is read with no clock (a run-out Mark still holds)', case: 'roads-metrics', edits: [['src/core/hunt/conditions.js', 'int(t.markPm) > 0 && int(t.markUntil) > cx.atMs', 'int(t.markPm) > 0']] },
+@@ -1455,7 +1457,7 @@ const mutants = [
+   { name: 'a landed wind-up still reads as winding up', case: 'winding-up-metric', edits: [['src/core/hunt/conditions.js', 'return !!t && isObj(t.cast) && int(t.cast.left) > 0; },', 'return !!t && isObj(t.cast); },']] },
+   { name: 'any monster\'s wind-up reads as my target\'s', case: 'winding-up-metric', edits: [['src/core/hunt/conditions.js', 'target_winding_up: (cx) => { const t = foeTarget(cx);', "target_winding_up: (cx) => { const t = cx.inst.world.units.find((x) => x.alive && x.cast && sideOf(x) !== sideOf(cx.u));"]] },
+   { name: 'a cast never writes the last move (no rotation)', case: 'roads-rotation-span', edits: [['src/core/hunt/abilities.js', '{ [row.lane]: row.id, any: row.id });', '{});']] },
+-  { name: 'the last move is not persisted (a settle cut forgets it)', case: 'roads-rotation-span', edits: [['src/core/hunt/abilities.js', ", ['lastMove', 'json']]),", ']),']] },
++  { name: 'the last move is not persisted (a settle cut forgets it)', case: 'roads-rotation-span', edits: [['src/core/hunt/abilities.js', ", ['lastMove', 'json'], ['openOn'", ", ['openOn'"]] },
+   { name: 'a migration row drifts from the registry', case: 'sql-rows', edits: [['src/data/condition-metrics.js', "say: 'my target is a boss', value: 'bool', ops: Object.freeze(['eq'])", "say: 'my target is a boss', value: 'bool', ops: Object.freeze(['eq', 'ne'])"]] },
+   { name: 'the start kit bar drifts from the server one', case: 'sql-rows', edits: [['src/data/start-kit.js', "startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 30)", "startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 35)"]] },
+   { name: 'a store food is no slot item', case: 'sql-rows', edits: [['src/data/consumables.js', "    .map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price)),", "    .filter(() => false).map((b) => row(b.id, b.kind === 'heal' ? 'food' : 'drink', b.kind === 'heal' ? b.heals : b.mana, 'store', b.price)),"]] },
+diff --git a/tests/hunt-core/necrotic-storm.mjs b/tests/hunt-core/necrotic-storm.mjs
+index c790b1098e..7f8515fc6b 100644
+--- a/tests/hunt-core/necrotic-storm.mjs
++++ b/tests/hunt-core/necrotic-storm.mjs
+@@ -353,7 +353,7 @@ const cases = {
+   'both-paths': (X) => {
+     const P = X.P, M = X.M;
+     const own = { etched_storm_rune: { loaded: 2000 }, etched_bone_rune: { loaded: 2000 } };
+-    const swordBar = [slot('reave'), slot('brand'), slot('power_strike'), { ...slot('mend'), conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }] }];
++    const swordBar = [slot('reave'), slot('brand'), slot('lunge'), { ...slot('reprisal'), conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 50 }] }];
+     const mageBar = [slot('blight'), slot('updraft'), slot('frost_lance')];
+     const play = (roles, windowMs) => {
+       const events = [];
+@@ -388,11 +388,11 @@ const mutants = [
+   { name: 'the class layer runs with the switch off', case: 'dark', shipped: true,
+     edits: [['src/data/monster-classes.js', '  if (!NECROTIC_STORM.live) return profile;\n', ''], ['src/data/monster-classes.js', 'const NEW_ELEMENT_CLASSES = Object.freeze(NECROTIC_STORM.live ? {', 'const NEW_ELEMENT_CLASSES = Object.freeze(true ? {']] },
+   { name: 'the tank\'s list loses the sword\'s pair', case: 'sample-rows',
+-    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', disciplines: ['shield', 'sword'],", "ab({ id: 'brand', n: 'Brand', disciplines: ['sword'],"]] },
++    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield', 'sword'],", "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['sword'],"]] },
+   { name: 'a party list names a role no discipline of the row plays', case: 'sample-rows',
+-    edits: [['src/data/abilities.js', "ab({ id: 'reave', n: 'Reave', disciplines: ['shield', 'sword'], party: ['tank'],", "ab({ id: 'reave', n: 'Reave', disciplines: ['shield', 'sword'], party: ['healer'],"]] },
++    edits: [['src/data/abilities.js', "ab({ id: 'reave', n: 'Reave', type: 'rune', disciplines: ['shield', 'sword'], party: ['tank'],", "ab({ id: 'reave', n: 'Reave', type: 'rune', disciplines: ['shield', 'sword'], party: ['healer'],"]] },
+   { name: 'Brand is no longer party only for the tank', case: 'tank-party-only',
+-    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', disciplines: ['shield', 'sword'], party: ['tank'],", "ab({ id: 'brand', n: 'Brand', disciplines: ['shield', 'sword'],"]] },
++    edits: [['src/data/abilities.js', "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield', 'sword'], party: ['tank'],", "ab({ id: 'brand', n: 'Brand', type: 'rune', disciplines: ['shield', 'sword'],"]] },
+   { name: 'the engine reads no role, so a lone tank casts Brand', case: 'tank-party-only',
+     edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], null))\n']] },
+   { name: 'a party list binds every caster, so a lone sword waits', case: 'tank-party-only',
+diff --git a/tests/hunt-core/roles.mjs b/tests/hunt-core/roles.mjs
+index db4b0054e5..7339fc7a3d 100644
+--- a/tests/hunt-core/roles.mjs
++++ b/tests/hunt-core/roles.mjs
+@@ -568,9 +568,9 @@ const mutants = [
+   { name: 'the club shares the axes\' list (audit c03)', case: 'the-club-is-its-own-discipline',
+     edits: [['src/data/hunt-roles.js', "  club: key(['melee_dps'], 'club'),\n  hammer: key(['melee_dps'], 'club'),", "  club: key(['melee_dps'], 'dual_axe'),\n  hammer: key(['melee_dps'], 'dual_axe'),"]] },
+   { name: 'the club bleeds', case: 'the-club-is-its-own-discipline',
+-    edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', disciplines: ['dual_axe', 'club'],"]] },
++    edits: [['src/data/abilities.js', "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe'],", "  ab({ id: 'rend', n: 'Rend', type: 'primary', counter: true, disciplines: ['dual_axe', 'club'],"]] },
+   { name: 'a stored bar keeps an ability its discipline does not hold', case: 'the-club-is-its-own-discipline',
+-    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => allowed.includes(id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
++    edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
+   { name: 'a magic weapon ignores its discipline', case: 'role-from-weapon', edits: [['src/data/hunt-roles.js', "  if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';", "  if (item.weaponType === 'magic') return 'wand';"]] },
+ ];
+ 
+diff --git a/tests/hunt-core/signature-rules.mjs b/tests/hunt-core/signature-rules.mjs
+index 080b4cbdf4..ebe5d7a8d4 100644
+--- a/tests/hunt-core/signature-rules.mjs
++++ b/tests/hunt-core/signature-rules.mjs
+@@ -1898,7 +1898,7 @@ const mutants = [
+   { name: 'a boundary adds the rows again', case: 'worn-signature', edits: [[SR, '.filter((r) => r.sig !== true)', '.filter(() => true)']] },
+   { name: 'the Roads\' rows go with the Signature', case: 'worn-signature', edits: [[SR, '    const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);', '    const reacts = signatureReacts(id);']] },
+   { name: 'a line-less hp_below passes the check', case: 'rows', edits: [['src/data/talents.js', "  if (e.on === 'hp_below' && e.belowPm === undefined) out.push('hp_below names its line (belowPm)');\n", '']] },
+-  { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
++  { name: 'the line is read when the queue drains, not as the blow lands', case: 'low-health-shield', edits: [[RQ, ' && holdsNow(u, row, ctx, inst.atMs) && holdsToo(inst, u, row, ctx)) (inst.reactQ', ' && holdsToo(inst, u, row, ctx)) (inst.reactQ']] },
+   { name: 'the hero\'s own health is never queued', case: 'low-health-shield', edits: [[DM, "  if (target.alive) queueOn(inst, target, 'hp_below', { t: target });\n", '']] },
+   { name: 'a death is the killer\'s only', case: 'pass-on-death', edits: [[DM, "for (const h of rs) queueOn(inst, h, 'death',", "for (const h of rs) if (h === source) queueOn(inst, h, 'death',"]] },
+   { name: 'a Mark moves onto a marked monster', case: 'pass-on-death', edits: [[RX, '(o) => !(int(o.markUntil) > sc.atMs)', '() => true']] },
+@@ -1911,7 +1911,7 @@ const mutants = [
+   /* ── batch 2: each row's case, its mutant ── */
+   { name: 'a Blunted swing is never spent', case: 'first-blow-half', edits: [[DM, '      spendOnce(u, sc);\n      continue;', '      continue;']] },
+   { name: 'Blunted cuts nothing', case: 'first-blow-half', edits: [[STD, 'dealtPm: -500, once: true', 'dealtPm: -1, once: true']] },
+-  { name: 'a cast queues no moment', case: 'cast-count-shield', edits: [[AB, "  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed });\n", '']] },
++  { name: 'a cast queues no moment', case: 'cast-count-shield', edits: [[AB, "  if (tally) queueOn(inst, u, 'cast', { t: pick.target, ability: row.id, n: tally.n.size, dmg: tally.dmg, healed: tally.healed, was: tally.was });\n", '']] },
+   { name: 'a shield ignores its cap', case: 'cast-count-shield', edits: [[RX, 'row.capPm ? Math.min(n, Math.floor((int(u.maxHp) * row.capPm) / 1000)) : n', 'n']] },
+   { name: 'a cast counts one monster', case: 'cast-count-shield', edits: [[RX, 'const k = ctx.n === undefined ? 1 : int(ctx.n);', 'const k = 1;']] },
+   { name: 'Grave Guard\'s Mail guards at its row\'s own strength', case: 'shell-break-guard', edits: [[SG, "status: 'guarded', pw: 3000, ms: 8000 }", "status: 'guarded', ms: 8000 }"]] },
+@@ -1958,7 +1958,7 @@ const mutants = [
+      reads the count again and brings its case and the count's mutant back with it: HANDOFFS 2026-11-28 designer-sig-batch4 item 4) */
+   { name: 'the Candle saves every third', case: 'rune-save', edits: [[SG, "saves: { family: 'ice', every: 1, of: 'frost_lance' }", "saves: { family: 'ice', every: 3, of: 'frost_lance' }"]] },
+   /* (lane/signatures-batch-5, `saves.of`: the Candle on Frost Lance alone) */
+-  { name: 'a rune save reads every spell of its family', case: 'rune-save', edits: [[AB, ' || (s.saves.of && s.saves.of !== pick.row.id)) return null;', ') return null;']] },
++  { name: 'a rune save reads every spell of its family', case: 'rune-save', edits: [[AB, ' || (s.saves.of && !isMove(pick.row.id, s.saves.of))) return null;', ') return null;']] },
+   /* (lane/signatures-batch-4: the Ring's heal is a planted row now; its own rule Blunts the breaker, below) */
+   { name: 'a heal to the moment\'s hero lands on the wearer', case: 'shell-break-heal', edits: [[RX, "for (const t of row.to === 'party' ? partyOf(inst, u) : [ctx.t]) {", "for (const t of row.to === 'party' ? partyOf(inst, u) : [u]) {"]] },
+   { name: 'a heal moment carries no amount', case: 'heal-mana', edits: [[HRL, 'was, dmg: landed });', 'was });']] },
+@@ -2021,7 +2021,7 @@ const mutants = [
+   /* (the Plate at the 8% that read 22.0 pace steps, over the band) */
+   { name: 'the Plate at 8%', case: 'aura-guard', edits: [[SG, 'aura: { takenPm: -40, r: 2 }', 'aura: { takenPm: -80, r: 2 }']] },
+   { name: 'an aura reaches past its r', case: 'aura-guard', edits: [[SA, 'w === unit || (Number.isInteger(a.r) && cheb(w, unit) <= a.r)', 'w === unit || Number.isInteger(a.r)']] },
+-  { name: 'a blow reads no aura', case: 'aura-guard', edits: [[DM, "isHero(u) ? auraEffects(inst, u, 'takenPm') : null", 'null']] },
++  { name: 'a blow reads no aura', case: 'aura-guard', edits: [[DM, "effectPm(u, 'takenPm', auraEffects(inst, u, 'takenPm'))", "effectPm(u, 'takenPm', null)"]] },
+   { name: 'a standing effect is never folded into its key', case: 'aura-guard', edits: [[SE, '  for (const e of held) keys = foldStanding(keys, e);\n', '']] },
+   { name: 'regen reads no aura', case: 'aura-regen', edits: [[AB, '  if (aura) pm = Math.floor((pm * (1000 + aura)) / 1000);\n', '']] },
+   /* (the Rein at the 15% whose own half read 19.0 pace steps, over the band) */
+diff --git a/tests/hunt-core/talent-effects.mjs b/tests/hunt-core/talent-effects.mjs
+index 91d9667b36..f95561d502 100644
+--- a/tests/hunt-core/talent-effects.mjs
++++ b/tests/hunt-core/talent-effects.mjs
+@@ -85,18 +85,19 @@ const healer = (M, id, x, y, o) => H(M, id, x, y, 'healer', Object.assign({ mana
+ 
+ const cases = {
+   'heal-over-time': (M) => {
+-    const u = healer(M, 1, 12, 3, { hp: 40 });
++    /* (Mend's road acts on each weapon's own recovery that took over from it, abilities.js `takes`: a Shield hero's Stand Fast) */
++    const u = H(M, 1, 12, 3, 'tank', { hp: 40, mana: 2000, maxMana: 2000, maxHit: 40 });
+     const inst = fight(M, [u]);
+-    inst.heroes = { 1: entry(M, ['mend']) };
+-    grant(M, u, road('mend', 'steady_mend'), 'restoration');
++    inst.heroes = { 1: entry(M, ['stand_fast']) };
++    grant(M, u, road('mend', 'steady_mend'), 'shield');
+     const sc = sc2(M, 1);
+     M.abilities.castAbilities(inst, sc);
+-    if (!sc.events.some((e) => e.type === 'cast' && e.ability === 'mend')) return 'Mend was not cast';
++    if (!sc.events.some((e) => e.type === 'cast' && e.ability === 'stand_fast')) return 'Stand Fast was not cast';
+     if (heals(sc, 1).length) return 'Steady Mend healed at once: ' + JSON.stringify(heals(sc, 1));
+     const st = (u.statuses || []).find((s) => s.s === 'mending');
+-    const whole = M.AD.castAmount(M.TR.rowFor(u, 'mend'), u.maxHit, u.maxHp, 1000).heal;
++    const whole = M.AD.castAmount(M.TR.rowFor(u, 'stand_fast'), u.maxHit, u.maxHp, 1000).heal;
+     if (!st || st.left !== 6000 || st.amt !== Math.floor(whole / 6)) return 'no Mending stack of the heal over 6 s: ' + JSON.stringify(st) + ' heal ' + whole;
+-    if (whole <= M.AD.castAmount(M.AD.ABILITIES.mend, u.maxHit, u.maxHp, 1000).heal) return 'Steady Mend\'s +25% did not reach the heal';
++    if (whole <= M.AD.castAmount(M.AD.ABILITIES.stand_fast, u.maxHit, u.maxHp, 1000).heal) return 'Steady Mend\'s +25% did not reach the heal';
+     tick(M, inst, sc, 61);
+     const t = heals(sc, 1);
+     if (t.length !== 6 || sum(t) !== 6 * st.amt || u.hp !== 40 + 6 * st.amt) return 'the stack ticked ' + t.length + ' times for ' + sum(t);
+@@ -204,9 +205,9 @@ const cases = {
+     const inst = fight(M, [u, a]);
+     const pm = (build, disc, move, t) => { grant(M, u, build, disc); return M.TR.outPmFor(inst, u, M.TR.rowFor(u, move), t); };
+     const sw = road('mend', 'second_wind');
+-    if (pm(sw, 'shield', 'mend', u) !== 800) return 'Second Wind far from the line: ' + pm(sw, 'shield', 'mend', u);
++    if (pm(sw, 'shield', 'stand_fast', u) !== 800) return 'Second Wind far from the line: ' + pm(sw, 'shield', 'stand_fast', u);
+     u.hp = nearHp(M, inst, u);
+-    if (pm(sw, 'shield', 'mend', u) !== 1600) return 'Second Wind near the line: ' + pm(sw, 'shield', 'mend', u);
++    if (pm(sw, 'shield', 'stand_fast', u) !== 1600) return 'Second Wind near the line: ' + pm(sw, 'shield', 'stand_fast', u);
+     u.hp = 200;
+     const sh = { ...road('challenge', 'long_hold'), ...road('frost_slam', 'long_frost'), ...road('shelter', 'stone_wall') };
+     if (pm(sh, 'shield', 'shelter', u) !== 2000 || pm(sh, 'shield', 'shelter', a) !== 700) return 'Stone Wall: ' + pm(sh, 'shield', 'shelter', u) + ' / ' + pm(sh, 'shield', 'shelter', a);
+diff --git a/tests/hunt-core/talents.mjs b/tests/hunt-core/talents.mjs
+index 8694db388d..c2e9a5e63f 100644
+--- a/tests/hunt-core/talents.mjs
++++ b/tests/hunt-core/talents.mjs
+@@ -60,7 +60,7 @@ const fight = (M, units, o) => inst2(M, world(M, units, Object.assign({ phase: '
+ 
+ const cases = {
+   'map-valid': (M) => {
+-    const bad = M.TD.validate(M.TD.TALENT_NODES, { moves: Object.keys(M.AB.ABILITIES) });
++    const bad = M.TD.validate(M.TD.TALENT_NODES, { moves: M.CM.MOVE_IDS });
+     if (bad.length) return 'the map: ' + bad.join('; ');
+     /* the validator bites: a node touching nothing earlier, a vow with no cost, a step on a condition the engine never reads */
+     const n = M.TD.TALENT_NODES;
+@@ -130,18 +130,21 @@ const cases = {
+     const T = M.T, TD = M.TD, RK = M.roleData.ROLE_KEYS;
+     const countryOf = {};
+     for (const [c, ms] of Object.entries(TD.COUNTRY_ROADS)) for (const m of ms) countryOf[m] = c;
++    /* a weapon's own move walks the road of the move it took over from (abilities.js `takes`: Lunge, Power Strike's), so roads are read by that name */
++    const roadOf = (m) => (TD.NODE_INDEX[m + '.x2'] ? m : M.AB.ABILITIES[m].takes || m);
+     for (const d of M.AB.DISCIPLINE_IDS) {
+       const key = Object.keys(RK).find((k) => RK[k].discipline === d);
+       const role = RK[key].roles[0];
+       const placed = M.spawn.heroSetup({ weaponType: key, options: role === 'healer' ? { role: 'healer' } : {}, bar: [], partyRoles: [] }).slots;
+-      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id).filter((m) => TD.NODE_INDEX[m + '.x2']);
++      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => roadOf(a.id)).filter((m) => TD.NODE_INDEX[m + '.x2']);
+       if (!bar.length) return 'CONTROL: ' + d + ' has no bar move with a road';
+-      if (bar.join() !== T.barMovesOf(d).filter((m) => TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
++      if (bar.join() !== T.barMovesOf(d).map(roadOf).filter((m) => TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
+       /* its own countries, read from the data: its discipline's, and the discipline of each weapon a shield turns into this one */
+-      const mine = new Set([d, ...Object.keys(M.roleData.SHIELD_ARM).filter((w) => RK[M.roleData.SHIELD_ARM[w]] && RK[M.roleData.SHIELD_ARM[w]].discipline === d && RK[w]).map((w) => RK[w].discipline)]);
++      const mine = new Set([TD.countryOf(d), ...Object.keys(M.roleData.SHIELD_ARM).filter((w) => RK[M.roleData.SHIELD_ARM[w]] && RK[M.roleData.SHIELD_ARM[w]].discipline === d && RK[w]).map((w) => RK[w].discipline)]);
+       const order = T.suggestedOrder(d, 'party').map(([id]) => id);
+       const moveOf = (id) => (TD.NODE_INDEX[id] || {}).move;
+-      const roads = [...new Set(order.map(moveOf))].filter((m) => typeof m === 'string' && countryOf[m] && countryOf[m] !== 'hearth');
++      /* (a road of a move this weapon never casts is only the way to its own: a crossbow passes Hunter's Mark's) */
++      const roads = [...new Set(order.map(moveOf))].filter((m) => typeof m === 'string' && countryOf[m] && countryOf[m] !== 'hearth' && M.AB.moveOf(d, m));
+       /* the way to a road: the road its first stone leaves, up to that road's crossroads I */
+       const way = new Set();
+       for (const m of roads) {
+@@ -263,10 +266,11 @@ const cases = {
+     const outOf = (g, m) => (g.mods[m] || {}).outPm || 0;
+     for (const L of [6, 60, 200]) {
+       const g = T.grantsOf(ranks('mend', 3), 'sword', L);
+-      if (outOf(g, 'mend') !== 30 || Object.keys(g.mods).join() !== 'mend' || g.ledger.some((x) => x.slice === 'ranks' && x.steps > 0)) return 'three ranks of Mend at Level ' + L + ' give ' + JSON.stringify(g.mods);
++      if (outOf(g, 'reprisal') !== 30 || Object.keys(g.mods).join() !== 'reprisal' || g.ledger.some((x) => x.slice === 'ranks' && x.steps > 0)) return 'three ranks of Mend at Level ' + L + ' give ' + JSON.stringify(g.mods);
+     }
+-    const base = outOf(T.grantsOf(road('power_strike', 'sword', 0), 'sword', 200), 'power_strike');
+-    const more = (n) => outOf(T.grantsOf(road('power_strike', 'sword', n), 'sword', 200), 'power_strike') - base;
++    /* (ranks in Power Strike's road strengthen the sword's own Lunge, ranks in Mend's its Reprisal: a rank strengthens the move the weapon casts) */
++    const base = outOf(T.grantsOf(road('power_strike', 'sword', 0), 'sword', 200), 'lunge');
++    const more = (n) => outOf(T.grantsOf(road('power_strike', 'sword', n), 'sword', 200), 'lunge') - base;
+     if (more(20) !== 10 || more(100) !== 50) return 'spare points in Power Strike past its five rank stones: ' + more(20) + ', ' + more(100);
+     if (T.grantsOf(ranks('greater_mend', 3), 'sword', 60).mods.greater_mend) return 'ranks strengthened a move a sword never casts';
+     /* the moves that land no number, each by its own row, as the hero casts it */
+@@ -340,16 +344,19 @@ const cases = {
+   'whole-map': (M) => {
+     const TD = M.TD, T = M.T, AB = M.AB;
+     const RETIRED = ['quarry_blow', 'undertow'];
+-    for (const d of AB.DISCIPLINE_IDS) if (!TD.COUNTRY_ROADS[d] || !TD.COUNTRY_ROADS[d].length) return 'weapon ' + d + ' has no country';
++    /* the Staff's Counter took over from no move: its road comes with the new Talent tree (thread "Talents redesign", 2026-12-23) */
++    const NO_ROAD_YET = ['clear_spring'];
++    for (const d of AB.DISCIPLINE_IDS) if (!(TD.COUNTRY_ROADS[TD.countryOf(d)] || []).length) return 'weapon ' + d + ' has no country';
+     for (const m of Object.keys(AB.ABILITIES)) {
+-      const has = TD.TALENT_NODES.some((n) => n.move === m && n.kind === 'crossroads');
+-      if (RETIRED.includes(m) ? has : !has) return 'move ' + m + (has ? ' is retired but has a road' : ' has no road');
++      const has = TD.TALENT_NODES.some((n) => AB.isMove(m, n.move) && n.kind === 'crossroads');
++      if (RETIRED.includes(m) || NO_ROAD_YET.includes(m) ? has : !has) return 'move ' + m + (has ? ' is retired or waits for the new tree, but has a road' : ' has no road');
+     }
+     for (const d of AB.DISCIPLINE_IDS) {
+-      const vows = TD.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === d).length;
++      const vows = TD.TALENT_NODES.filter((n) => n.kind === 'vow' && n.country === TD.countryOf(d)).length;
+       if (vows !== 4) return 'country ' + d + ' has ' + vows + ' vows of 4';
+     }
+-    for (const d of AB.DISCIPLINE_IDS) for (const m of AB.disciplineAbilities(d)) {
++    for (const d of AB.DISCIPLINE_IDS) for (const own of AB.disciplineAbilities(d)) {
++      const m = TD.NODE_INDEX[own + '.x2'] ? own : AB.ABILITIES[own].takes;
+       if (RETIRED.includes(m) || !TD.NODE_INDEX[m + '.x2']) continue;
+       if (!T.suggestedOrder(d, 'party').some(([id]) => id === m + '.x2')) return d + ' casts ' + m + ' but never walks its road';
+     }
+@@ -389,24 +396,26 @@ const cases = {
+       cdMs: () => true, cdPm: () => true, mana: () => true, manaPm: () => true, manaOnCastPm: () => true,
+     };
+     for (const k of ['nearFallPm', 'notNearFallPm', 'frontPm', 'backPm', 'selfPm', 'othersPm', 'tankPm', 'tauntingPm', 'onWindupPm']) READS[k] = support;
++    /* a name written for a move is read by each weapon's own that took over from it (abilities.js movesNamed) */
++    const rowsOf = (name) => M.AB.movesNamed(name).map((m) => A[m]).filter(Boolean);
+     const groups = { '*heal': (r) => M.AB.heals(r), '*spell': (r) => M.AB.abilitySkill(r) === 'magic' && r.mana > 0 };
+     for (const n of M.TD.TALENT_NODES) {
+       const lists = [...(n.options || []).map((o) => [o.id, o.effects]), ...(n.effects ? [[null, n.effects]] : [])];
+       for (const [pick, fx] of lists) for (const e of fx) {
+         const at = n.id + (pick ? ':' + pick : '') + ' ';
+         if (e.kind === 'mod') {
+-          const rows = groups[e.move] ? Object.values(A).filter(groups[e.move]) : [A[e.move]];
++          const rows = groups[e.move] ? Object.values(A).filter(groups[e.move]) : rowsOf(e.move);
+           for (const f of Object.keys(e)) {
+             if (f === 'kind' || f === 'move') continue;
+             if (!READS[f]) return at + 'mod field ' + f + ' has no reader in this check';
+             if (!rows.some((r) => r && READS[f](r, e[f]))) return at + e.move + ' never reads ' + f;
+           }
+         } else if (e.kind === 'react') {
+-          if (e.of && !(A[e.of] && lands(A[e.of]) && !M.AB.heals(A[e.of]))) return at + 'reacts to ' + e.of + ', which lands no blow';
+-          if ((e.do === 'cast' || e.do === 'reset') && e.move !== '*heal' && !A[e.move]) return at + e.do + ' names no move';
++          if (e.of && !rowsOf(e.of).some((r) => lands(r) && !M.AB.heals(r))) return at + 'reacts to ' + e.of + ', which lands no blow';
++          if ((e.do === 'cast' || e.do === 'reset') && e.move !== '*heal' && !rowsOf(e.move).length) return at + e.do + ' names no move';
+         } else if (e.kind === 'step' || e.kind === 'heal_in') {
+           const m = e.when && /^cast:([a-z_]+):/.exec(e.when);
+-          if (m && !A[m[1]]) return at + 'a cast window on no move ' + m[1];
++          if (m && !rowsOf(m[1]).length) return at + 'a cast window on no move ' + m[1];
+         }
+       }
+     }
+@@ -570,7 +579,7 @@ const mutants = [
+     edits: [[T, '  const mine = new Set([discipline, ...Object.keys(SHIELD_ARM)', '  const mine = new Set([discipline, ...[]']] },
+   /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
+   { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
+-    edits: [[T, 'bar.includes(m) ? +late.includes(m) : 2);', 'bar.includes(m) ? 0 : 2);']] },
++    edits: [[T, 'bar.includes(mine) ? +late.includes(mine) : 2;', 'bar.includes(mine) ? 0 : 2;']] },
+   /* lane/v0324-fix-gear (playtest 2026-12-18): a club's first points on Turning Blow, locked until Melee 5 */
+   { name: 'a locked bar move is walked first', case: 'road-open-first', edits: [[T, '  const lead = r.find((m) => usable(m));', '  const lead = r[0];']] },
+   { name: 'a road that leaves a locked one is walked first', case: 'road-open-first', edits: [[T, ' || usable(p.move, d + 1)); };', ' || true); };']] },
+@@ -578,7 +587,7 @@ const mutants = [
+     edits: [[T, ".filter((s) => !spare || ROUTE_LATE.includes(s.action.id) || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
+   { name: 'the bar read is another weapon\'s', case: 'road-own-first',
+     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
+-  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
++  { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => !!moveOf(discipline, m)));", ".flatMap(() => []);"]] },
+   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
+   { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', '  const hold = tauntHold(k);', '  const hold = CHALLENGE.holdMs;']] },
+   { name: 'a conditional row always holds', case: 'engine-rows', edits: [[TR, '  for (const r of when) if (holds(inst, u, r.when)) (out || (out = rows.slice())).push(r);', '  for (const r of when) (out || (out = rows.slice())).push(r);']] },
+@@ -586,17 +595,17 @@ const mutants = [
+   { name: 'the member drops the build (the settle never grants it)', case: 'real-settle-both-paths', edits: [['src/core/member.js', "        ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),\n", '']] },
+   { name: 'a hero whose build went keeps its rows', case: 'no-build-no-change', edits: [[TR, "    for (const k of TALENT_KEYS) if (u[k] !== undefined) delete u[k];\n", '']] },
+   /* owner 2026-12-22: each rank strengthens its own move */
+-  { name: 'a rank gives nothing', case: 'rank-bonus', edits: [[T, 'ranks[n.move] = (ranks[n.move] || 0) + by;', 'ranks[n.move] = 0;']] },
++  { name: 'a rank gives nothing', case: 'rank-bonus', edits: [[T, 'ranks[m] = (ranks[m] || 0) + by;', 'ranks[m] = 0;']] },
+   { name: 'every rank past the stones gives the whole', case: 'rank-bonus', edits: [['src/data/talents.js', 'full: 5, pastPm: 50,', 'full: 5, pastPm: 999,']] },
+   { name: 'a rank bonus ramps', case: 'rank-bonus', edits: [[T, 'o[f] = (o[f] || 0) + own1[f];', 'o[f] = (o[f] || 0) + Math.round(own1[f] * k);']] },
+-  { name: 'a rank strengthens a move never cast', case: 'rank-bonus', edits: [[T, 'if (moves.has(n.move)) ranks[n.move]', 'if (true) ranks[n.move]']] },
++  { name: 'a rank strengthens a move never cast', case: 'rank-bonus', edits: [[T, 'const m = moveOf(discipline, n.move); if (m)', 'const m = n.move; if (m)']] },
+   { name: 'the Challenge\'s ranks count nothing', case: 'rank-bonus', edits: [['src/data/power-ledger.js', 'rankStepsMax: 4,', 'rankStepsMax: 0,']] },
+   /* owner 2026-12-23: every door another weapon's move once came through */
+-  { name: 'the bar holds any weapon\'s move', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', "  const allowed = ['shield', 'sword', 'club', 'dual_axe', 'ranged', 'destruction', 'restoration'].flatMap((d) => disciplineAbilities(d));"]] },
+-  { name: 'a borrow list handed to heroSetup reaches the bar', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', '  const allowed = disciplineAbilities(discipline).concat(o.borrowed || []);']] },
++  { name: 'the bar holds any weapon\'s move', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, null, o.level);']] },
++  { name: 'a borrow list handed to heroSetup reaches the bar', case: 'own-moves-only', edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) || (o.borrowed || []).includes(id), o.level);']] },
+   { name: 'an option lends a move', case: 'own-moves-only', edits: [['src/data/talents.js', "[mod('rend', { statusMs: 3000 })]", "[{ kind: 'borrow', move: 'stagger' }]"]] },
+   { name: 'a build casts every move', case: 'own-moves-only', edits: [[T, '.filter((id) => ABILITIES[id].disciplines.includes(discipline));', '.filter((id) => !!discipline);']] },
+-  { name: 'the bar keeps a stored move of another weapon on the settle', case: 'own-moves-both-paths', edits: [['src/core/hunt-spawn.js', '  const allowed = disciplineAbilities(discipline);', "  const allowed = disciplineAbilities(discipline).concat('greater_mend');"]] },
++  { name: 'the bar keeps a stored move of another weapon on the settle', case: 'own-moves-both-paths', edits: [['src/core/hunt-spawn.js', 'const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id), o.level);', "const bar = placeBar(o.bar, role, (id) => moveOf(discipline, id) || id === 'greater_mend', o.level);"]] },
+   /* lane/arm-talents-temper: the standing rule as the engine plays it (the twin of hr_talent_standing), and its both paths */
+   { name: 'the engine plays the window\'s build, not the rule\'s walk (C-2 lighting note)', case: 'standing-both-paths',
+     edits: [[TR, '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);', '  const g = grantsOf(hero.talents, hero.discipline, level);']] },
+diff --git a/tests/hunt-core/targeting.mjs b/tests/hunt-core/targeting.mjs
+index 2abfd635d7..c8f9ecb4cb 100644
+--- a/tests/hunt-core/targeting.mjs
++++ b/tests/hunt-core/targeting.mjs
+@@ -369,7 +369,7 @@ const mutants = [
+   { name: 'the Challenge has no cooldown', case: 'challenge-when-monster-off-tank',
+     edits: [['src/core/hunt/abilities.js', '{ [row.id]: sc.atMs + row.cdMs }', '{ [row.id]: sc.atMs }']] },
+   { name: 'the Challenge rides the offense lane (audit c16)', case: 'challenge-obeys-its-slot',
+-    edits: [['src/data/abilities.js', "n: 'Challenge', disciplines: ['shield'], party: true, lane: 'support',", "n: 'Challenge', disciplines: ['shield'], party: true, lane: 'offense',"]] },
++    edits: [['src/data/abilities.js', "n: 'Challenge', type: 'control', disciplines: ['shield'], party: true, lane: 'support',", "n: 'Challenge', type: 'control', disciplines: ['shield'], party: true, lane: 'offense',"]] },
+   { name: 'the auto-Challenge fires on its own path again (audit c18)', case: 'challenge-obeys-its-slot',
+     edits: [['src/core/hunt/abilities.js', '    const pick = firstUsable(inst, u, sc, engaged(inst, u).length ? null : mends);\n',
+       "    if (challengeable(inst, u).length && !(u.cds && u.cds.challenge > sc.atMs)) { challengeFrom(inst, sc, u); u.cds = Object.assign({}, u.cds, { challenge: sc.atMs + 8000 }); }\n    const pick = firstUsable(inst, u, sc, engaged(inst, u).length ? null : mends);\n"]] },
+diff --git a/tests/hunt-sessions-settle.mjs b/tests/hunt-sessions-settle.mjs
+index 42a979b701..022900349c 100644
+--- a/tests/hunt-sessions-settle.mjs
++++ b/tests/hunt-sessions-settle.mjs
+@@ -7028,7 +7028,7 @@ const MUTANTS = [
+   { arm: 'IGNORE-AIMS', name: '[spell-content] an ignore list holds back a food or heal slot', file: 'src/core/hunt/conditions.js',
+     from: ' && Number.isInteger(u.target) && aimsAtMonsters(slot)) {', to: ' && Number.isInteger(u.target)) {' },
+   { arm: 'SPELL-CONTENT', name: '[spell-content] Mend casts at full health', file: 'src/core/hunt/abilities.js',
+-    from: "    case 'self': return pct(hero) < 100 ? hero : null;",
++    from: "    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;",
+     to: "    case 'self': return heals(row) || pct(hero) < 100 ? hero : null;" },
+   { arm: 'SPELL-CONTENT', name: '[spell-content] a heal aimed at yourself finds nobody', file: 'src/core/hunt/conditions.js',
+     from: "  if (subject === 'self') return cx.u.alive ? cx.u : null;\n", to: '' },
+diff --git a/tools/world-art/ability-tiles.mjs b/tools/world-art/ability-tiles.mjs
+index cb7a5282ab..9f8c9db954 100644
+--- a/tools/world-art/ability-tiles.mjs
++++ b/tools/world-art/ability-tiles.mjs
+@@ -14,13 +14,12 @@
+ //
+ // The shape of each emblem is data and its shading is a rule, as in longbow-icon.mjs; nothing is read from a
+ // shipped file, so the output is fixed by this script (tests/pixel-icons.mjs rule `drawn`).
+-//   MEND  one leaf, torn and sewn back up: Greater Mend's green and its white plus, but a single stitched leaf
+-//         rather than a plant in leaf, so the humble spell reads as the humble spell.
+ //   REND  three torn gashes and the drops they shed: Challenge's reds. Nothing else on the bar is a wound, and
+ //         Cleave's hatchet is one tile away, so this one shows what the axes do, not the axes.
+ //   WARD  a gold-rimmed heater shield with a leaf on it inside a pale bubble: a shield put on someone else, not
+ //         Challenge's steel one held up, and not the Barrier's blue disc.
+-//   (UNDERTOW's whirlpool left with the move, cut 2026-12-05: 23-spell-audit.md section 4.)
++//   (UNDERTOW's whirlpool left with the move, cut 2026-12-05: 23-spell-audit.md section 4; MEND's leaf with Mend, 2026-12-23: every weapon
++//   has its own recovery, weapon-ability-tiles.py.)
+ //   FROST SLAM (2026-11-19) the tank's steel sabaton stamping down, ice bursting out from under it every way.
+ //   SHELTER    (2026-11-19) the earth's dome over the party: the tank's great helm in front, a mage's hat and a healer's hood.
+ //         These two draw their emblems from the world palette only (ON_WORLD_PALETTE; the writer refuses a stray colour).
+@@ -93,37 +92,8 @@ function lens([ax, ay], [bx, by], width, fn) {
+   return out;
+ }
+ 
+-const LEAF = { lit: '#a6e8da', hi: '#7dcf4c', mid: '#5fb83f', low: '#379638', deep: '#21802e', dark: '#0c552f', stem: '#0a452c' };
+ const THREAD = '#fdfeff';
+ 
+-function mend() {
+-  const g = frame();
+-  const A = [8, 25], B = [25, 7];
+-  const len = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+-  /** The pixel `d` across the rib (positive = the lit, upper-left side) at `t` along it. */
+-  const P = (t, d) => [Math.round(A[0] + (B[0] - A[0]) * t + d * uy), Math.round(A[1] + (B[1] - A[1]) * t - d * ux)];
+-  const leaf = lens(A, B, (t) => 7.4 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.8), (t, d, w) => {
+-    const e = Math.abs(d) / w;
+-    if (d > 0) return e > 0.78 ? (t > 0.3 && t < 0.72 ? LEAF.lit : LEAF.hi) : e > 0.2 ? LEAF.hi : LEAF.mid;
+-    return e > 0.78 ? LEAF.dark : e > 0.45 ? LEAF.deep : LEAF.low;
+-  });
+-  stamp(g, leaf);
+-  // veins: dark steps off the rib on the lit half, light steps on the shaded half
+-  for (const t of [0.24, 0.4, 0.56, 0.72]) {
+-    for (const d of [1, 2, 3, 4]) { const [x, y] = P(t + d * 0.024, d); if (g[y][x] !== INK) g[y][x] = LEAF.mid; }
+-    for (const d of [1, 2, 3]) { const [x, y] = P(t + d * 0.024, -d); if (g[y][x] !== INK) g[y][x] = LEAF.mid; }
+-  }
+-  // the torn rib: a dark seam, and white stitches across it
+-  for (let t = 0.04; t < 0.95; t += 0.01) { const [x, y] = P(t, 0); if (g[y][x] !== INK) g[y][x] = LEAF.dark; }
+-  for (const t of [0.3, 0.5, 0.7]) for (const d of [-1, 0, 1]) { const [x, y] = P(t, d); g[y][x] = THREAD; }
+-  // the stem
+-  stamp(g, [[7, 25, LEAF.deep], [6, 26, LEAF.deep], [5, 27, LEAF.dark], [6, 25, LEAF.dark], [5, 26, LEAF.dark]]);
+-  // the plus, Greater Mend's: white on a dark halo
+-  for (const [x, y] of [[9, 4], [8, 5], [9, 5], [10, 5], [7, 6], [8, 6], [9, 6], [10, 6], [11, 6], [8, 7], [9, 7], [10, 7], [9, 8]]) g[y][x] = LEAF.dark;
+-  for (const [x, y] of [[9, 5], [8, 6], [9, 6], [10, 6], [9, 7]]) g[y][x] = THREAD;
+-  return g;
+-}
+-
+ const GASH = { core: '#fe0010', mid: '#d10011', low: '#87001c' };
+ 
+ function rend() {
+@@ -410,7 +380,7 @@ function powerStrike() {
+   return g;
+ }
+ 
+-export const DRAW = Object.freeze({ mend, rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash, turning_cut: turningBlow, power_strike: powerStrike });
++export const DRAW = Object.freeze({ rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash, turning_cut: turningBlow, power_strike: powerStrike });
+ 
+ /** The tiles whose emblems are locked to the world palette (the four above them wear their sibling tiles' colours, as the header says). */
+ const ON_WORLD_PALETTE = Object.freeze(['frost_slam', 'shelter', 'stagger', 'parry', 'gash', 'turning_cut', 'power_strike']);

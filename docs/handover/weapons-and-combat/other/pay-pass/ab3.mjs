@@ -1,0 +1,1 @@
+import {imp} from '/tmp/lab/lib.mjs';const m=await imp('src/data/abilities.js');for(const i of ['fireball','hoarfrost','frost_lance','raking_shot','flame_volley','precision_shot','turning_cut','gash','rend','power_strike','stagger','green_sickness'])console.log(JSON.stringify(m.ABILITIES[i]).slice(0,900));

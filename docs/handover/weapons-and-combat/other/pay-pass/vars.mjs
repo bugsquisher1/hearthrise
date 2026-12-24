@@ -1,0 +1,11 @@
+import {V} from './v5.mjs';import {kit} from './kit.mjs';
+const wrap=(v)=>({g,L,j})=>({kit:kit(j.down||0),...v});
+export const VAR=Object.fromEntries(Object.entries(V).map(([k,v])=>[k,wrap(v)]));
+const il=n=>({extra:{temperSteps:{lab:{all:n}}}});
+const im_=(L)=>L<40?V['imbued early'].extra:V['imbued late'].extra;
+const TS={weapon:'soft_scale',body:'first_rank',pants:'slack_water',boots:'ledge_footing',helmet:'full_wick',gloves:'slaked_lime'};
+VAR.imbued=({L,j})=>({kit:kit(0),extra:im_(L)});
+VAR.vr=()=>({kit:kit(0),...il(20)});
+VAR.rare=()=>({kit:kit(0),...il(10)});
+VAR.great=({L})=>({kit:kit(0),...V['runes: best store tier'],extra:{...im_(L),...il(20)},traits:()=>Object.values(TS).map(id=>({id,rank:L>=85?3:L>=40?2:1}))});
+VAR.weak=()=>({kit:kit(1),tal:'none'});

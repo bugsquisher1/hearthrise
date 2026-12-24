@@ -7,7 +7,7 @@
 //   node tests/ground-boss.mjs            the guard (no database, no browser)
 //   node tests/ground-boss.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: src/core/hunt/boss-phases.js src/core/hunt/leash.js src/core/hunt/pull-cycle.js src/core/hunt/damage.js src/data/grounds/muster_barrows/pack.js src/data/hunt-grounds.js tools/gen-hunt-sessions.mjs
+// mutant-anchors: src/core/hunt/boss-phases.js src/core/hunt/leash.js src/core/hunt/pull-cycle.js src/core/hunt/damage.js src/data/grounds/muster_barrows/pack.js src/data/hunt-grounds.js tools/gen-hunt-sessions.mjs src/data/checks/hunt-grounds.js
 //
 //   GB-ROW    Hask carries both lines and his barrow names his wave: the ground's own monsters (his file of Pikemen), who pay. A wave with no boss to
 //             call it, a boss in a wave and an add outside its room are refused (hunt-grounds.js validateGround); the catalogue generator
@@ -43,11 +43,11 @@ async function loadAll(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
   return { root,
     play: await loadPlay(root),
-    G: await import(u('src/data/hunt-grounds.js')),
+    G: { ...await import(u('src/data/hunt-grounds.js')), ...await import(u('src/data/checks/hunt-grounds.js')) },
     M: await import(u('src/data/monsters.js')),
     /* the engine's own instances (src/core imports with ?v=): the rows the fight reads, and the reset it runs */
     EM: (await import(u('src/data/monsters.js') + V)).MONSTERS,
-    EG: await import(u('src/data/hunt-grounds.js') + V),
+    EG: { ...await import(u('src/data/hunt-grounds.js') + V), ...await import(u('src/data/checks/hunt-grounds.js') + V) },
     LE: await import(u('src/core/hunt/leash.js') + V),
     /* the engine's per-ground copy of the rows (play-rows.js huntPlayOf): every open ground carries its sealed cache since drops-3 (1438),
        so the fight reads that copy, not EM (run 50818132047: his atk 10 never reached the fight, his blows stayed 84) */
@@ -257,7 +257,7 @@ const MUTANTS = [
   { name: 'a hero still aims at an add that left', edits: [['src/core/hunt/leash.js', '    for (const u of inst.world.units) if (gone.has(u.target)) u.target = null;\n', '']], want: /GB-RESET/ },
   { name: 'a called room resets', edits: [['src/core/hunt/leash.js', 'if (!pack || (inst.ground && inst.ground.call)) return;', 'if (!pack) return;']], want: /GB-RESET/ },
   /* THE DATA'S DOORS */
-  { name: 'a wave validates with no boss to call it', edits: [['src/data/hunt-grounds.js', "    if (!(p.pack || p.spawns || []).concat(p.spawns || []).some(ph)) bad('pocket ' + i + ' has adds and no boss with phases to call them');\n", '']], want: /GB-ROW/ },
+  { name: 'a wave validates with no boss to call it', edits: [['src/data/checks/hunt-grounds.js', "    if (!(p.pack || p.spawns || []).concat(p.spawns || []).some(ph)) bad('pocket ' + i + ' has adds and no boss with phases to call them');\n", '']], want: /GB-ROW/ },
   { name: 'the generator refuses a ground boss with lines', edits: [['tools/gen-hunt-sessions.mjs', '    if (m.boss !== true) throw new Error(`monster ${id} has phases and is no boss`);', '    if (m.called !== true) throw new Error(`monster ${id} has phases and is no called row`);']], want: /GB-ROW/ },
 ];
 

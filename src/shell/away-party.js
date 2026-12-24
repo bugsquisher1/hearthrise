@@ -49,7 +49,7 @@ export const READY_MS = 30 * 60 * 1000;
 export const BILL_SHARE = 0.1;
 
 /* The away lines of hunts the card tells (not a town job's). The night after a hunt that ended itself (`idle`) is a hunt line too: its numbers
-   were told when it ended, so it has no row in the table, but its end is what the headline says. */
+   were told when it ended, so it has no row in the table, but its end is what the headline says while no hero has news of the absence itself. */
 const huntLines = (list) => (list || []).filter((a) => a && !a.work && a.facts);
 const toldLines = (list) => huntLines(list).filter((a) => a.facts.idle !== true);
 const int = (v) => (Number.isSafeInteger(v) ? v : null);
@@ -70,6 +70,7 @@ export function resultsOf(list, heroOf = () => null) {
 /** THE CLIMB OF A LINE (play-test 2026-12-23: a first climb to Floor 69 paid 81,400 gp and three keys, and the card said "Supplies cost 784 gp more than the
     loot paid" and a loss for the party): the run of the line's own session as the hero's Tower section tells it, or null when it was no climb. Pure. */
 export function climbOf(a, cs) {
+  if (a && a.facts && a.facts.idle === true) return null;   // its floors and keys were told before the player left
   const tw = cs && a && typeof a.session === 'string' ? towerOf(cs) : null, run = tw && tw.last;
   return run && run.session === a.session.toLowerCase() ? { run, chest: tw.chest } : null;
 }
@@ -224,7 +225,8 @@ function saidOf(lines, state, heroOf) {
  * `heroOf(a)` answers the line's hero (its CharacterSession).
  */
 export function endedLineOf(list, heroOf) {
-  const hunts = huntLines(list);
+  /* AN END TOLD BEFORE THE PLAYER LEFT leads no return with news of its own (played through 2026-12-24: "Brannoc: Knocked out, no XP lost", ten hours old, over three jobs done) */
+  const fresh = toldLines(list), hunts = fresh.length || (list || []).some((a) => a && a.work) ? fresh : huntLines(list);
   if (!hunts.length) return '';
   const states = hunts.map((a) => stateOf(a, heroOf(a))), kinds = hunts.map((a) => trains(a, heroOf(a)));
   const shared = states.every((s) => s === states[0]) && kinds.every((k) => k === kinds[0]);

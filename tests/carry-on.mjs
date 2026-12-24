@@ -888,6 +888,7 @@ function bodyOf(f, fn) {
 /* A later file that refuses to go in before another one, which restates no watched body itself: the retry lays that one first, whole, as a
    retry of the staged tail does (2341 calls the Tally's claim as 2340 left it, and an older file of the replay has just put its own back). */
 const NEEDS_FIRST = Object.freeze({ '2341-carry-on-tally-room.sql': '2340-tally-to-storage.sql' });
+const ROOM_LAST = '2580-hunt-loot-to-storage.sql';
 export async function applyReplay(owners = APPLY_OWNERS) {
   const chain = (await chainFiles()).map(([f]) => f);
   const at = owners.map((f) => chain.indexOf(f));
@@ -914,7 +915,13 @@ async function applyArm(db) {
     try { await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
       await db.exec(bodyOf('1107-start-packs-the-bag.sql', 'hr_hunt_restart'));
       await db.exec("grant execute on function public.hr_hunt_restart(integer,uuid,uuid) to authenticated; update public.hr_client_rpc_baseline set identity_args = 'p_slot integer, p_session uuid, p_idem uuid' where proname = 'hr_hunt_restart'");
-      await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for')); for (const f of files) await db.exec(layOf(f)); }
+      await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for'));
+      /* 2580-hunt-loot-to-storage.sql spliced the door's room check after 2341, which pins it: its edits come off first and it is laid again last */
+      let door = (await db.query("select replace(pg_get_functiondef('public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)'::regprocedure), chr(13), '') d")).rows[0].d;
+      const part = readFileSync(join(ROOT, 'supabase', 'migrations', ROOM_LAST), 'utf8').replace(/\r\n/g, '\n').split("v_sig constant text := 'public.hr_hunt_enter_check(")[1].split('end loop;')[0];
+      for (const [, was, now] of part.matchAll(/\$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$/g)) door = door.replace(now, () => was);
+      await db.exec(door);
+      for (const f of files.concat(ROOM_LAST)) await db.exec(layOf(f)); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];
@@ -2457,7 +2464,7 @@ const MUTANTS = [
   { name: 'a guest\'s open hunt is guessed', arm: 'words', want: /^CO-WORDS a guest\'s open hunt/, src: ['src/shell/go-ask.js', 'c && !p?.anyHunting ?', 'c ?'] },
   /* qa11-fixes' report: the ask read each hero's own Risk while the line read the leader's */
   { name: 'the ask reads each hero\'s own Risk', arm: 'words', want: /^CO-WORDS the ask of a Bold/, src: ['src/shell/go-ask.js',
-    'risk: leadPlays(account, slot, hunt, joins)?.risk,', 'risk: cs ? riskOn(cs, hunt) : null,'] },
+    'risk: leadPlays(account, slot, hunt, joins)?.risk }', 'risk: cs ? riskOn(cs, hunt) : null }'] },
   { name: 'the ask forgets a pending seat\'s partner', arm: 'words', want: /^CO-WORDS a pending seat/, src: ['src/shell/go-ask.js',
     'goerOf(account, h.slot, h.hunt, h.joins)', 'goerOf(account, h.slot, h.hunt)'] },
   { name: 'one ground on two Risks is one warning', arm: 'words', want: /^CO-WORDS two solo heroes/, src: ['src/shell/go-ask.js',

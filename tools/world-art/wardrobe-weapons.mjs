@@ -104,16 +104,19 @@ export const WARDROBE_WEAPONS = Object.freeze({
     return {
       materials: [OUTLINE(0.12), ['bone', { s: [0, 0.3], v: [0.8, 1] }]],
       use: ['bone'],
-      rects: { s: ALL, e: ALL, n: ALL, w: ALL, se: ALL, sw: ALL, ne: ALL, nw: ALL },
+      rects: { s: ALL, e: ALL, n: ALL, w: ALL, se: ALL, sw: ALL, ne: ALL, nw: ALL,
+        /* the redrawn swings: the raised bow's horn stands over the hood; elsewhere it is wood, or behind the cloak */
+        'attack.e': null, 'attack.n.2': [BOX(28,2,36,20)], 'attack.n.3': [BOX(28,2,36,20)], 'attack.n.4': [BOX(28,2,36,20)], 'attack.n.5': null, 'attack.ne.1': [BOX(34,10,39,24)], 'attack.ne.2': [BOX(32,2,37,18)], 'attack.ne.3': [BOX(32,2,37,18)], 'attack.ne.4': [BOX(37,14,42,28)] },
     };
   })(),
   hold_captain: (() => {
     /* the sword's pale steel below the fur collar */
     const ALL=[BOX(0,33,63,62)];
     return {
-      materials: [OUTLINE(0.12), ['blade', { h: [150, 235], s: [0.03, 0.2], v: [0.72, 1] }]],
+      materials: [OUTLINE(0.12), ['blade', { h: [150, 235], s: [0.03, 0.2], v: [0.72, 1] }], ['blade', { s: [0, 0.03], v: [0.97, 1] }]],
       use: ['blade'],
-      rects: { s: ALL, e: ALL, n: ALL, w: ALL, se: ALL, sw: ALL, ne: [BOX(0,10,63,62), CUT(20, 22, 37, 34)], nw: ALL },
+      rects: { s: ALL, e: ALL, n: ALL, w: ALL, se: ALL, sw: ALL, ne: [BOX(0,10,63,62), CUT(20, 22, 37, 34)], nw: ALL,
+        'attack.n.1': [BOX(26,2,37,21)], 'attack.n.2': [BOX(26,2,37,21)], 'attack.n.3': [BOX(41,38,56,48)], 'attack.n.4': [BOX(41,38,56,48)], 'attack.n.5': [BOX(41,38,56,48)] },
     };
   })(),
   barrow_graveknight: (() => {

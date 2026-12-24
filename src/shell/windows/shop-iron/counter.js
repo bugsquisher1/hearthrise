@@ -72,6 +72,17 @@ function upgradesHtml(ctx, mine) {
     + (rest.length ? '<span class="sp-more" title="' + esc(rest.map((b) => itemName(b.id)).join('\n')) + '">+' + rest.length + '</span>' : '');
 }
 
+/* THE PIECES THE LINE COUNTS, EACH HERO'S IN ITS OWN ROW, the highest Item Level first; a press puts one on the counter, where it is compared and bought
+   (played through 2026-12-24: "Upgrades for Sale 9" with 1.9 million gp and no word of which nine). They compete for a slot, so no total is said. */
+function choicesHtml(ctx, open) {
+  const list = heroesOf(ctx), wide = list.some((h) => longWord(nameOf(h) || '', NAME_FITS)) ? ' is-long' : '';
+  return open.length ? list.map((h) => {
+    const mine = markedOf(ctx, open, [h]).sort((a, b) => (levelOfItem(b.item) || 0) - (levelOfItem(a.item) || 0) || b.price - a.price);
+    return mine.length ? '<div class="sp-pu is-choice' + wide + '">' + faceHtml(h, 14) + '<b>' + esc(nameOf(h) || '') + '</b><span class="sp-its">'
+      + upgradesHtml(ctx, mine.map((o) => ({ slot: h.slot, offer: o.offer, id: o.item, gold: o.price }))) + '</span></div>' : '';
+  }).join('') : '';
+}
+
 /** PARTY UPGRADES, THEN WHERE THE GOLD GOES. An upgrade is affordable out of the gold over the Gold Reserve, as the goals under it count it (town
     review T123: "Affordable" at 659 gp over a goal of 180 with 159 available). Pure. */
 export function restHtml(ctx, st, sc) {
@@ -89,8 +100,8 @@ export function restHtml(ctx, st, sc) {
   } else {
     /* the pieces that trade one stat for another are the player's to choose, so the press names none: the line counts the arrows on the shelves
        the gold covers (town review T145: "None" beside eight of them) */
-    const marked = markedOf(ctx, st.shop ? st.shop.offers : []), n = marked.filter((o) => o.price <= free).length;
-    html += IK.row(t('stall.for_sale'), n ? whole(n) : t(marked.length || next ? 'stall.none_affordable' : 'stall.none'));
+    const marked = markedOf(ctx, st.shop ? st.shop.offers : []), open = marked.filter((o) => o.price <= free), n = open.length;
+    html += IK.row(t('stall.for_sale'), n ? whole(n) : t(marked.length || next ? 'stall.none_affordable' : 'stall.none')) + choicesHtml(ctx, open);
   }
   /** @type {[string, string, number][]} */
   const parts = [['a', 'upgrades', spent], ['k', 'reserved', kept], ['f', 'available', free]];

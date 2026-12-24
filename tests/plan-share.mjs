@@ -96,7 +96,7 @@ const ARMS = {
     const C = await imp(base, 'src/core/plan-code.js'), { T, R, weapons, of, auto } = await roadsLib(base);
     const { OPEN_HUNTS } = await imp(base, 'src/data/hunts.js'), { RISKS } = await imp(base, 'src/data/danger.js');
     const risks = Object.keys(RISKS), cases = [];
-    if (weapons.length !== 8) p.push('the table holds ' + weapons.length + ' weapon types, not 8');
+    if (weapons.length !== 11) p.push('the table holds ' + weapons.length + ' weapon types, not 11');
     for (const w of weapons) {
       for (const L of [2, 10, 40, 200]) cases.push([`${w} L${L}`, auto(w, L)]);
       const [a, b, c] = of(w);

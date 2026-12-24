@@ -181,7 +181,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     quote_changed: 'The price changed. Check it again.',
     insufficient_gold: 'Not enough gold',
   }),
-  /* A workstation's next tier (1502-work-benches.sql hr_bench_buy, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
+  /* A workstation's next tier (2392-early-goods-orders.sql hr_bench_buy_shown, src/session/trade-intents.js buyBench); rung_locked is said with its numbers
      (src/shell/windows/work-bench.js, work-iron/benches.js). */
   bench_buy: Object.freeze({
     not_open: 'Workstations aren\'t open yet',
@@ -277,6 +277,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     no_job: 'No job running',
     not_due: 'Not done yet',
   }),
+  /* loot the bag can't hold goes to Storage (2580-hunt-loot-to-storage.sql), so only both full keep a hero home */
+  hunt_enter: Object.freeze({ bag_full: 'Bag and Storage full' }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
   key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */

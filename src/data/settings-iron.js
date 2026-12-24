@@ -104,7 +104,7 @@ const page = (id, ...sections) => Object.freeze({ id, sections: Object.freeze(se
 export const PAGES = Object.freeze([
   page('interface',
     sec('general', 'all', ['ui.language', 'ui.tips', 'ui.idleMotion', 'ui.monsterNames', 'ui.showEveryWindow', 'ui.stackWindows', 'ui.useLines']),
-    sec('windows', 'hero', ['ui.windowOpacity'])),
+    sec('windows', 'all', ['ui.windowOpacity'])),
   page('hud', sec('hud', 'hero', Object.keys(PLAN), 'plan')),
   page('display', sec('screen', 'device', ['ui.style', 'screen.size', 'screen.full', 'screen.fps', 'screen.stats'])),
   page('combat',

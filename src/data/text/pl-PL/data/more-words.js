@@ -785,7 +785,6 @@ export const MORE_WORDS = {
   'An old war banner lined with Mossback\'s fur, cut short to free the sword arm': 'Stary sztandar wojenny podbity futrem Mossbacka, o krótkim kroju, który nie krępuje ramienia z mieczem',
   'An old war banner lined with Mossback\'s fur, slit at the side to clear a quiver': 'Stary sztandar wojenny podbity futrem Mossbacka, z rozcięciem z boku na kołczan',
   'An old war banner lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Stary sztandar wojenny podbity futrem Mossbacka, z obrębkiem z mchu, który pachnie deszczem',
-  /* the Javelin and Shield (2026-12-23) */
   'Pinning Throw': 'Przygważdżający Rzut',
   'Impale': 'Przebicie',
   'Volley of Spears': 'Salwa Oszczepów',
@@ -866,7 +865,6 @@ export const MORE_WORDS = {
   'Off-Tank': 'Drugi tank',
   'Load Ammo': 'Załaduj amunicję',
   'Practice Javelin': 'Oszczep Ćwiczebny',
-  /* the Grimoire (2026-12-23) */
   'Ink Lash': 'Bicz z Atramentu',
   'Unwrite': 'Wymazanie',
   'Slow Rot': 'Powolny Rozkład',
@@ -952,7 +950,6 @@ export const MORE_WORDS = {
   'Curses use Poison runes and some mana. Make runes in town, or buy them as you cast. Each store rune lasts for # casts.': 'Klątwy zużywają runy Trucizny i trochę many. Zrób runy w mieście albo kupuj je podczas rzucania. Liczba rzuceń na jedną runę ze sklepu: #.',
   'A juniper grimoire. Juniper grows twisted on the ledges where the wyverns nest': 'Jałowcowy grymuar. Jałowiec rośnie poskręcany na półkach skalnych, gdzie gnieżdżą się wiwerny',
   'A rowan grimoire. Rowan is the wood the Keepers hang over the dead to keep them down': 'Jarzębinowy grymuar. Jarzębinę Opiekunowie wieszają nad zmarłymi, żeby nie wstali',
-  /* the Chain Scythe (2026-12-24) */
   'Reap': 'Żniwo',
   'Long Cut': 'Długie Cięcie',
   'Full Circle': 'Pełny Krąg',

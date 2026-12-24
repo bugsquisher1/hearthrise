@@ -3,10 +3,6 @@
 // {boss} is the boss as a sentence names it ("the Rat King"), {name} a hero or a creature, {time} a length, {pct} a percentage the rules hold.
 
 export const BOSSFIGHT_TEXT = Object.freeze({
-  /* the two pages of Preparation on a boss's ground (the second is the call's name or BOSS_HALL_WORDS.heading) */
-  pages: 'Hunt or Boss Fight',
-  hunt: 'Hunt',
-  call: 'Call Out',
 
   /* WHAT THE BOSS DOES as its health falls: a column a mark */
   level: 'Level {level} · Boss',

@@ -53,7 +53,7 @@ const KNOWN_ABSENT = {
 /* What the browser (or Deno / Node, for the dual-runtime modules) provides on the
    global object. A new legitimate platform read joins this list in its own commit. */
 const PLATFORM = new Set([
-  'addEventListener', 'removeEventListener', 'dispatchEvent', 'document', 'location', 'history', 'navigator', 'screen',
+  'window', 'addEventListener', 'removeEventListener', 'dispatchEvent', 'document', 'location', 'history', 'navigator', 'screen',
   'parent', 'top', 'opener', 'frameElement', 'performance', 'PerformanceObserver', 'ResizeObserver', 'IntersectionObserver', 'MutationObserver',
   'requestAnimationFrame', 'cancelAnimationFrame', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval',
   'queueMicrotask', 'requestIdleCallback', 'cancelIdleCallback', 'matchMedia', 'getComputedStyle', 'getSelection', 'devicePixelRatio', 'innerWidth', 'innerHeight',

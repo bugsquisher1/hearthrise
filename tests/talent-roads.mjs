@@ -116,8 +116,8 @@ async function health(db) {
       }
       await ask(`auto-spend on ${r.weapon}, never learned`, { hand: r.weapon, auto: true, weapons: {}, hearth: {} });
     }
-    /* Thick Oak twice and Thick Skull at steps 8, 11 and 12; Light Harness at 12 with either pick */
-    if (moved !== 11) bad.push(`TR-HEALTH CONTROL: ${moved} Road builds move Health, not 11`);
+    /* Thick Oak twice and Thick Skull at steps 8, 11 and 12; Light Harness at 12 with either pick; Strong Back at 7, 8, 11 and 12 */
+    if (moved !== 15) bad.push(`TR-HEALTH CONTROL: ${moved} Road builds move Health, not 15`);
     for (let n = 1; n <= 400; n++) await ask(`Health at ${n}`, { hand: ROADS[0].weapon, weapons: {}, hearth: { health: n } });
     await holds('fist');
     await ask('a weapon type with no Roads', { hand: 'fist', weapons: {}, hearth: { health: 10 } });

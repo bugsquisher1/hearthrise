@@ -150,10 +150,10 @@ async function load(root) {
   const { loadPlay } = await import(pathToFileURL(join(root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   const imp = (r, p) => import(pathToFileURL(join(r, p)).href + V);
   const P = await loadPlay(root);
-  return { root, P, AD: await imp(root, 'src/data/abilities.js'), HR: await imp(root, 'src/data/hunt-roles.js'), ITEMS: (await imp(root, 'src/data/items.js')).ITEMS,
+  return { root, P, AD: { ...await imp(root, 'src/data/abilities.js'), ...await imp(root, 'src/data/checks/abilities.js') }, HR: { ...await imp(root, 'src/data/hunt-roles.js'), ...await imp(root, 'src/data/checks/hunt-roles.js') }, ITEMS: (await imp(root, 'src/data/items.js')).ITEMS,
     XP: await imp(root, 'src/core/xp.js'), CX: (await imp(root, 'src/data/core-model.js')).COMBAT_XP,
-    shipped: { FISTS: await imp(ROOT, 'src/data/fists.js'), ITEMS: (await imp(ROOT, 'src/data/items.js')).ITEMS, AD: await imp(ROOT, 'src/data/abilities.js'),
-      HR: await imp(ROOT, 'src/data/hunt-roles.js'), SK: await imp(ROOT, 'src/data/skills.js') } };
+    shipped: { FISTS: await imp(ROOT, 'src/data/fists.js'), ITEMS: (await imp(ROOT, 'src/data/items.js')).ITEMS, AD: { ...await imp(ROOT, 'src/data/abilities.js'), ...await imp(ROOT, 'src/data/checks/abilities.js') },
+      HR: { ...await imp(ROOT, 'src/data/hunt-roles.js'), ...await imp(ROOT, 'src/data/checks/hunt-roles.js') }, SK: await imp(ROOT, 'src/data/skills.js') } };
 }
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const home = plant([LIVE], TREES);

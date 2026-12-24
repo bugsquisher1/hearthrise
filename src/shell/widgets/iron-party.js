@@ -5,6 +5,7 @@
 // only the seat's markup, its face and the press that shows another of the player's own heroes.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
+import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { attr, cls, text, prop, style } from '../../render/paint.js';
 import { short, shortTime } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
@@ -92,13 +93,13 @@ export function patchIronMember(el, m, ctx, selfSeat) {
 
 /* ── PARTY SETTINGS (owner 2026-12-23: "lets move this to it's own control somewhere not tied to the Party expanded version"): a press in the head of
    the cards, whole or short, and a small panel beside them ── */
-const SETTINGS = 'manage', EDGE = 8;   // px kept from the page's edges and the hunt's plate
+const SETTINGS = 'manage', READY = 'hunt-ready', EDGE = 8;   // px kept from the page's edges and the hunt's plate
 
 export const settingsKeyHtml = () => '<button type="button" class="hp-set-go" data-hs-act="' + SETTINGS + '" aria-expanded="false" aria-haspopup="dialog" hidden>' + t('hud.ir_party_settings') + '</button>';
 
-/** The panel: `choices` (who tanks, when the party returns), then `facts`, and under a line of their own the ways out (`acts`), then what a press answered. */
+/** The panel: `choices` (who tanks, when the party returns), then `facts`, the press to Hunt Preparation, and under a line of their own the ways out (`acts`), then what a press answered. */
 export const settingsHtml = ({ choices, facts, acts, said }) => '<div class="hp-manage ik-panel" role="dialog" aria-label="' + t('hud.ir_party_settings') + '"><h3 class="hp-set-title">' + t('hud.ir_party_settings') + '</h3>'
-  + choices + facts + '<div class="hp-out">' + acts + '</div>' + said + '</div>';
+  + choices + facts + '<button type="button" class="hh-tool is-link hp-ready" data-hs-act="' + READY + '">' + SHELL_WINDOWS.find((w) => w.id === READY).label + '</button><div class="hp-out">' + acts + '</div>' + said + '</div>';
 
 /** The press stands for a party alone; the panel goes with the party (its Leave Party or Disband Party was just answered). */
 export function patchSettings(el, inParty) {
@@ -124,6 +125,7 @@ function toggleSettings(ctx, el, go) {
 /** A press on a card: another of the player's own heroes is shown, an open Inventory going with the player to it. Or Party Settings. True when it was one of them. */
 export function actHero(ctx, action, btn, ev, el) {
   if (action === SETTINGS) { toggleSettings(ctx, el, btn); return true; }
+  if (action === READY) { closeLayer(el, SETTINGS); ctx.wm.open(READY); return true; }
   if (action !== 'hero') return false;
   const face = btn.querySelector('.hp-portrait');
   if (!face.hasAttribute('data-app')) return true;

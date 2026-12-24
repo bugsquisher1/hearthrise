@@ -93,6 +93,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/boss-iron.js': 'src/shell/windows/boss-door.js imports the new interface\'s Call Out and Boss Hall by URL on the first ground with a boss while the switch is on',
   'src/shell/windows/plan-share.js': 'src/shell/windows/plan-share-door.js imports Share plan by URL on the window\'s first open (lane/qa12-fixes)',
   'src/shell/widgets/iron-loadouts.js': 'src/shell/widgets/iron-bar.js imports the action bar\'s Loadout menu by URL the first time the menu opens',
+  'src/shell/windows/hunt-ready.js': 'src/shell/renderers.js imports Hunt Preparation by URL on the window\'s first open',
   'src/shell/windows/hunts-iron.js': 'src/shell/windows/hunts.js imports the new interface\'s Hunts window by URL on its first open while the switch is on',
   'src/shell/widgets/iron-hud.js': 'src/shell/widgets/iron-door.js imports the new interface\'s HUD by URL before the game is mounted, only with ?ui=iron on',
   'src/shell/windows/character/iron.js': 'src/shell/windows/character/index.js imports the new interface\'s Character window by URL on its first open while the switch is on',

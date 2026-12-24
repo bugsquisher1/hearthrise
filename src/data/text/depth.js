@@ -88,18 +88,14 @@ export const DEPTH_TEXT = Object.freeze({
   bestiary_of: 'Bestiary, {name}',
 
   /* THE PREPARATION TAB */
-  low_stamina: 'Lowest Stamina',
-  stamina_left: 'Hunting time left today',
   needs: 'Needs Attention',
   supplies: 'Supplies',
   ammo_runes: 'Ammo · Runes',
-  auto_buys: 'Auto-Buy',
   weak_food: '{food} restores {heal} of {hp} HP. Use {want}.',
   when_out: 'Replacement',
   nothing: 'Nothing bought',
   price: 'Price',
   gp: '{price} gp',
-  each: 'each',
   carried: 'Carried',
   stored: 'From Storage',
   as_used: 'Bought from the store as it is used.',

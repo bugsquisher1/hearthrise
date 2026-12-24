@@ -24,7 +24,7 @@
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, staminaOf, huntOf, goldFloorOf, huntBagOf } from '../session/hunt-sections.js';
-import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
+import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, lootRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName, bringable } from '../session/party-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
@@ -283,7 +283,7 @@ function tallyElsewhere(cs, hunt) {
  * `take` (QA pass 7): the food or drink the bar names that the hero carries none of while the ACCOUNT's Storage holds it, [{ item, qty }]
  * (the server's `bank`), so the line says where it is and Before you go offers to move it into this hero's bag (ONE hr_bank_move a stack,
  * the server's own Storage door). `carriedOnly` leaves the store out of every line, None where a kind is
- * bought and never carried (the new Hunts page lists the store's buys apart: storeBuysOf). A hunt packs only the bag (hunt-list.js packFor): Storage is a place the player moves goods from.
+ * bought and never carried (Hunt Preparation says the store's price on the supply itself: supplyCells). A hunt packs only the bag (hunt-list.js packFor): Storage is a place the player moves goods from.
  */
 export function supplyWords(s, cs, carried, carriedOnly = false) {
   const out = [];
@@ -338,25 +338,6 @@ export function supplyWords(s, cs, carried, carriedOnly = false) {
   }
   if (!kinds.has('food') && !kinds.has('drink')) out.push({ id: 'none', text: t('prep.go_no_food_drink'), short: false });
   return { lines: out, paysStore };
-}
-
-/**
- * WHAT THE STORE SELLS THE HUNT ONCE THE CARRIED STOCK IS OUT, on ground `hunt`, from the setup in use: [{ kind: 'food'|'drink'|'rune'|'ammo', label, name,
- * price }], one row an item, `price` in words at the server's rule for that ground ("3 to 5"), `each` what one price buys. [] when no slot buys. Pure
- * over the sections.
- */
-export function storeBuysOf(cs, hunt) {
-  const set = settingsOf(cs);
-  if (!set) return [];
-  const s = onGround(set, cs, hunt), carried = carriedOf(cs) || [], out = [], said = new Set();
-  const add = (kind, label, st, each) => { if (st && !said.has(st.name)) { said.add(st.name); out.push({ kind, label, id: st.id, name: st.name, price: st.to > st.price ? whole(st.price) + '–' + whole(st.to) : whole(st.price), each }); } };
-  for (const sl of s.slots) { const p = slotSupply(sl, s, carried); if (p && p.store) add(p.kind, KIND_WORDS[p.kind], p.store, p.kind === 'rune' ? A_CAST : ''); }
-  if (s.role && shootsItem(s.role, { slot: 'ammo', reqSkill: 'ranged' })) {
-    /** @type {any} */
-    const worn = equipmentOf(cs);
-    for (const { store: st } of shotPlan(s, worn && worn.ammo || null, carried, skillsOf(cs)).steps) if (st) add('ammo', t('hunting.ammo'), { ...st, to: dearest(s, st.id) }, t('prep.per_shots', { n: sheafOfStore(st) }));
-  }
-  return out;
 }
 
 /**
@@ -444,7 +425,7 @@ export function beforeLines(cs, o) {
      a full bag ends that hero's hunt): this hero's spaces, and each own hero the press sends (`o.going`, go-ask.js goingOwn) whose bag stands at
      the near-full line (hunt-sessions.js BAG_NEAR_FULL_PM), short from there; Enter asks once about the same bags (go-ask.js) */
   for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {
-    const room = bagRoomOf(h);
+    const room = lootRoomOf(h);
     if (!room || (h !== cs && !room.near)) continue;
     const vars = { name: nameOf(h) || '', used: whole(room.used), cap: whole(room.cap) };
     out.push({ id: h === cs ? 'bag' : 'bag:' + h.slot, text: h === cs ? t('prep.ready_bag', vars) : t('prep.go_bag_of', vars), short: room.near });

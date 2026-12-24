@@ -5,6 +5,29 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.48 — 2026-12-25 (New Weapons)
+
+**Three new weapons.** Each has its own abilities, Talents, look and starting gear, and a new hero can begin with any of them. Monsters drop them too.
+- **Chain Scythe:** pulls monsters in and cuts them down up close. Far Hook pulls you to the enemy and stuns it for a second.
+- **Javelin and Shield:** throws from medium range and is hard to kill.
+- **Grimoire:** curses monsters from the back row with Poison runes.
+
+**A new Hunt Preparation.** Each hero stands in a row with its weapon, food, drink, ammo and other choices under its name. Press a choice to change it, then start the hunt from the same window.
+
+**Hunt loot goes to Storage when a bag is full.** A hunt ends for a full bag only when Storage is full too. After a party is wiped out on Bold, its heroes go back to Steady.
+
+**Crossbows need both hands.** A shield worn with a crossbow goes back to the hero's bag.
+
+**Smoother fights.** 168 attacks, falls and walks are redrawn, and swings land when their damage does.
+
+**Early goods stay useful.** Later drinks, Tempering Salts, Tool Hafts and the second tier of each workstation now use Turnips, Bronze Bars and Normal Planks for part of their materials.
+
+**A full bag no longer stops a purchase.** Shop and Buy Back items go to Storage when the bag has no room.
+
+**Smaller fixes.**
+- Four capes, the Watchknight Belt and the Cauldron Lid have new pictures that show what they are.
+- A long item card stays on the screen on short windows.
+
 ## v0.3.47 — 2026-12-24 (Workstations)
 
 **Workstations are open.** Jobs no longer cost gold. Recipes from trade Level 21 need a better Kitchen, Forge, Workshop or Library, and if you're already Level 21 in that trade you get it free. Jobs already running aren't affected.

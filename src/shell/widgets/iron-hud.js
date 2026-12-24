@@ -1,5 +1,6 @@
 // src/shell/widgets/iron-hud.js — THE NEW HUD'S PIECES IN ONE FILE (?ui=iron), fetched by ./iron-door.js and by nothing else.
 export { ironBarHtml, patchIronBar, actIronBar, closePop, dropAt } from './iron-bar.js';
+export { loadoutName } from './iron-slots.js';
 import './iron-embers.js';
 export { barSays } from './iron-coach.js';
 export { patchStaminaRow } from './iron-stamina.js';

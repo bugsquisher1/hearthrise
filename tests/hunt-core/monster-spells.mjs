@@ -36,16 +36,16 @@ const V = (root) => sourceQuery(root);
 async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V(root));
-  M.MS = await imp('src/data/monster-spells.js');
+  M.MS = { ...await imp('src/data/monster-spells.js'), ...await imp('src/data/checks/monster-spells.js') };
   M.spells = await imp('src/core/hunt/monster-spells.js');
   M.marks = await imp('src/core/hunt/marks.js');
   M.shapes = await imp('src/core/hunt/shapes.js');
   M.EL = await imp('src/core/elements.js');
-  M.DEL = await imp('src/data/elements.js');
+  M.DEL = { ...await imp('src/data/elements.js'), ...await imp('src/data/checks/elements.js') };
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
   M.tiers = await imp('src/core/hunt/dial.js');
-  M.AD = await imp('src/data/abilities.js');
-  M.ST = await imp('src/data/statuses.js');
+  M.AD = { ...await imp('src/data/abilities.js'), ...await imp('src/data/checks/abilities.js') };
+  M.ST = { ...await imp('src/data/statuses.js'), ...await imp('src/data/checks/statuses.js') };
   M.memberMod = await imp('src/core/member.js');
   M.monLevelOf = (await imp('src/data/monsters.js')).monsterLevelOf;
   return M;
@@ -661,7 +661,7 @@ const mutants = [
   { name: 'the cooldown runs from the landing', case: 'telegraph-then-land', edits: [[S, '  u.cast = null;\n  restart(u, inst);\n', '  u.cast = null;\n  u.spellCds = Object.assign({}, u.spellCds || {}, { [id]: sp.cdMs });\n  restart(u, inst);\n']] },
   { name: 'the hit has no roll range (always its top)', case: 'rows-and-formulas', edits: [['src/data/monster-spells.js', 'export const SPELL_ROLL = Object.freeze({ lowPm: 500 });', 'export const SPELL_ROLL = Object.freeze({ lowPm: 1000 });']] },
   { name: 'the windup is skipped', case: 'telegraph-then-land', edits: [[S, '  const ms = slowedWindup(u, sp.windupMs, inst);', '  const ms = 100;']] },
-  { name: 'a fair warning of a flat 1.2 s', case: 'rows-and-formulas', edits: [['src/data/monster-spells.js', '  return FAIR_WARNING.baseMs + FAIR_WARNING.perRadiusMs * (r - 1);', '  return FAIR_WARNING.baseMs;']] },
+  { name: 'a fair warning of a flat 1.2 s', case: 'rows-and-formulas', edits: [['src/data/checks/monster-spells.js', '  return FAIR_WARNING.baseMs + FAIR_WARNING.perRadiusMs * (r - 1);', '  return FAIR_WARNING.baseMs;']] },
   { name: "the screen's mark lands on its own clock", case: 'telegraph-then-land', edits: [['src/core/hunt/marks.js', 'landsAtMs: ev.atMs + ev.ms };', 'landsAtMs: ev.atMs + 2000 };']] },
   { name: "the screen's mark keeps the walls", case: 'shapes', edits: [['src/core/hunt/marks.js', '  return { caster: ev.u, spell: ev.spell, tiles: tilesOf(s, grid),', '  return { caster: ev.u, spell: ev.spell, tiles: tilesOf(s),']] },
   { name: 'a ring covers its caster', case: 'shapes', edits: [['src/core/hunt/shapes.js', "    case 'ring': return d >= 1 && d <= s.r;", "    case 'ring': return d <= s.r;"]] },

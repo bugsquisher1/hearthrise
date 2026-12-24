@@ -159,7 +159,7 @@ const cases = {
     /* (Mend is gone, each weapon its own recovery, owner 2026-12-23: a share of max HP, or of the damage it does) */
     /* (the later half of a pair, `pair`, is judged by its own cases: tests/hunt-core/late-abilities.mjs) */
     const rec = Object.values(A.ABILITIES).filter((r) => r.type === 'recovery' && !r.pair);
-    if (A.ABILITIES.mend || rec.length !== 8 || rec.some((r) => r.takes !== 'mend' || !(r.healHpPm || r.leechPm || r.shieldPm || (M.ST.STATUSES[r.selfStatus] || {}).drinksPm))) return 'the recovery abilities: ' + JSON.stringify(rec.map((r) => r.id));
+    if (A.ABILITIES.mend || rec.length !== 9 || rec.some((r) => r.takes !== 'mend' || !(r.healHpPm || r.leechPm || r.shieldPm || (M.ST.STATUSES[r.selfStatus] || {}).drinksPm || (M.ST.STATUSES[r.selfStatus] || {}).feedsPm))) return 'the recovery abilities: ' + JSON.stringify(rec.map((r) => r.id));
     return null;
   },
   'power-strike-beats-a-swing': async (M) => {

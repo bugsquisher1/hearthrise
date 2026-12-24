@@ -44,6 +44,9 @@ import { BELLSTONE_CLIPS } from './bellstone-clips.mjs';
 import { withFacings9 } from './clip-facings-2026-12-09.mjs';
 import { WARDROBE_CLIPS } from './wardrobe-looks.mjs';
 import { SKIN_CLIPS } from './skin-looks.mjs';
+import { dropSpecks } from './strike-lays.mjs';
+import { holdLegs } from './idle-legs.mjs';
+import { withRedraws } from './clip-picks-2026-12-24.mjs';
 import { zoneClips } from './zone-picks-2026-12-14.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
@@ -94,9 +97,10 @@ function place(img, fw, fh, dx, dy) {
 const shift = (img, dy) => { const out = createImage(img.width, img.height); blit(out, img, 0, 0, img.width, img.height, 0, dy); return out; };
 
 /** The colour treatment a native body's shipped clips took (port-pixellab.mjs unit --ramps/--lift, as its notes say). */
-function treatmentOf(sc) {
+function treatmentOf(sc, own) {
   if (sc.material !== 'native') return (im) => im;
   const m = /Snapped to the ([a-z, ]+) ramps/.exec(sc.notes || '');
+  if (!m && own) return (im) => snapTo(im, own);   // a re-poured body: a new roll takes the colours its own sheet has
   if (!m) throw new Error(sc.id + ': a native body whose notes name no ramps');
   const colours = m[1].split(', ').flatMap((n) => { if (!RAMPS[n]) throw new Error(sc.id + ': no ramp ' + n); return RAMPS[n]; });
   const lift = Number((/lifted (\d+) ramp step/.exec(sc.notes || '') || [, 0])[1]);
@@ -109,6 +113,13 @@ function treatmentOf(sc) {
     const here = into.filter((q) => !q.at || q.at.includes(d));
     return here.length ? liftBody(s, Math.max(...here.map((q) => q.steps)), Object.fromEntries(here.map((q) => [q.a, q.b]))) : liftBody(s, lift);
   };
+}
+
+/** The opaque colours of a sheet, as #rrggbb. */
+function coloursOf(im) {
+  const out = new Set();
+  for (let i = 0; i < im.data.length; i += 4) if (im.data[i + 3] >= ALPHA_CUT) out.add('#' + [0, 1, 2].map((k) => im.data[i + k].toString(16).padStart(2, '0')).join(''));
+  return [...out].sort();
 }
 
 /** Every row of a sprite's sheet, by clip and facing: { idle: { s: [img…] }, … }. */
@@ -133,21 +144,22 @@ export function importSprite(row, sc0, sheet0) {
   const cls = CLASSES[sc.class];
   if (!cls || !cls.frame) throw new Error(row.id + ': ' + sc.class + ' is not a unit class');
   const [fw, fh] = cls.frame, ay = sc.anchor_px[1], ground = cls.contact === 'unit';
-  const tint = treatmentOf(sc);
+  const tint = treatmentOf(sc, row.own ? coloursOf(sheet0) : null);
   const rows = rowsOf(sc, sheet0, fw, fh);
   const report = [];
   for (const [name, clip] of Object.entries(row.clips)) {
     const made = {};
     const laid = (src, d) => {
-      const raw = framesIn(src.dir).map((im) => tint(im, d));
+      const raw = framesIn(src.dir).map((im) => tint(src.tidy ? dropSpecks(im, src.tidy) : im, d));
       const order = src.lay || raw.map((_, i) => i);
       if (order.some((i) => !raw[i])) throw new Error(`${row.id} ${name}/${d}: lay ${order} reaches past the ${raw.length} frames of ${src.dir}`);
       const still = src.still ? tint(load(src.still), d) : raw[0];
       return { frames: order.map((i) => raw[i]), still };
     };
     const target = (d) => { const idle = rows.idle && rows.idle[d]; if (!idle) throw new Error(`${row.id}: no idle ${d} to lay ${name} on`); return idle[0]; };
-    const put = (frames, still, d) => {
-      const reg = register(still, target(d));
+    const put = (frames, still, d, stands) => {
+      /* a new standing picture has nothing older to register on: its canvas is the frame, its feet go on the anchor row */
+      const reg = stands ? { dx: 0, dy: ay - lowest(still), score: 0 } : register(still, target(d));
       let lost = 0;
       let out = frames.map((f) => { const p = place(f, fw, fh, reg.dx, reg.dy); lost += p.lost; return p.img; });
       if (name === 'death') {
@@ -165,7 +177,7 @@ export function importSprite(row, sc0, sheet0) {
       const src = clip.dirs[d];
       if (!src || src.mirror) continue;
       const { frames, still } = laid(src, d);
-      made[d] = put(frames, still, d);
+      made[d] = put(frames, still, d, src.stands);
     }
     for (const d of FACINGS) {
       const src = clip.dirs[d];
@@ -184,7 +196,7 @@ export function importSprite(row, sc0, sheet0) {
       if (at >= 0) sc.anims.splice(at, 0, a); else sc.anims.push(a);
     }
     a.fps = clip.fps;
-    a.loop = false;
+    a.loop = !!clip.loop;
     if (clip.hit !== undefined) a.hit = clip.hit;
     a.dirs = Object.fromEntries(FACINGS.filter((d) => rows[name][d]).map((d) => [d, rows[name][d].length]));
   }
@@ -204,6 +216,7 @@ export function importSprite(row, sc0, sheet0) {
     rows[a.name][d].forEach((f, i) => blit(sheet, f, 0, 0, fw, fh, i * fw, r * fh));
     r++;
   }
+  if (row.clips.idle && sc.class === 'character') holdLegs(sheet, sc);   // a hero breathes from the waist up (idle-legs.mjs), a redrawn idle too
   /* provenance: the clips this tool wrote and where from, beside the generation record */
   sc.pixellab = Object.assign({}, sc.pixellab, { clips: Object.fromEntries(Object.entries(row.clips).map(([name, clip]) => [name,
     Object.fromEntries(FACINGS.filter((d) => clip.dirs[d]).map((d) => [d, clip.dirs[d].mirror ? 'mirror of ' + clip.dirs[d].mirror : clip.dirs[d].dir + (clip.dirs[d].lay ? ' lay ' + clip.dirs[d].lay.join(' ') : '')]))])) });
@@ -216,7 +229,7 @@ function run(argv) {
   const check = argv.includes('--check');
   const only = argv.includes('--id') ? argv[argv.indexOf('--id') + 1] : null;
   let stale = 0, done = 0;
-  for (const row of withFacings9(HUNT_CLIPS.concat(WARDROBE_CLIPS, SKIN_CLIPS, BARROW_CLIPS, CATACOMB_CLIPS, zoneClips(), BELLSTONE_CLIPS))) {
+  for (const row of withRedraws(withFacings9(HUNT_CLIPS.concat(WARDROBE_CLIPS, SKIN_CLIPS, BARROW_CLIPS, CATACOMB_CLIPS, zoneClips(), BELLSTONE_CLIPS)))) {
     if (only && row.id !== only) continue;
     const dir = join(ROOT, ART_DIR, row.set), jp = join(dir, row.id + '.json');
     const sc0 = JSON.parse(readFileSync(jp, 'utf8'));

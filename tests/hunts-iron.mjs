@@ -55,12 +55,12 @@
 //         the Loot tab's Rares and Signatures stand a quarter likelier on that ground (played 2026-12-23: he was found on one tab alone, the odds any day's)
 //   HU-22 a Start that puts better gear on the party's heroes first says whom and how many pieces: they come out of another hero's bag (awkward moments B5)
 //   HU-11 on Preparation a hero's Food and Drink each say what one restores, on the cell and in its tooltip (owner 2026-12-22): the engine's own number for
-//         the picked ground and the hero's Level, so it is the action bar's in the hunt (H149: +96 here, +74 there); HU-20 reads the same on Automatic Purchases
+//         the picked ground and the hero's Level, so it is the action bar's in the hunt (H149: +96 here, +74 there)
 //   HU-28 the leader in training and another own hero at a job, in three languages: both reasons stand by name right over Start Hunt, whole and in view, each
 //         with the press that ends it; Set as Next Hunt works meanwhile and says what has to end first, sending one plan and starting nothing; Stop Training sends one leave, Stop Job one end, and with both gone Start is on (owner 2026-12-23: "no indication
 //         on the screen why i can't start the hunt?"); in today's look too
 //   HU-29 the scroll bar (owner 2026-12-23: "i didnt even notice the scroll bar"): no sheet of the new look draws its own, it stands out from its slot and the page, dark
-//         and paper, and is 10 px wide; at 1366x641 (a browser on a small laptop) what a hero does after the hunt is in view on Preparation with no scroll, and the arrow lies on the page's cut edge
+//         and paper, and is 10 px wide; at 1366x641 (a browser on a small laptop) the arrow lies on the page's cut edge
 //   HU-30 two at jobs hold the party's hunt: Start Without 2 Heroes, named over it, takes those two out of the party by their own Leave (no job ended) and starts the
 //         hunt for the rest, one press; whole in three languages and in today's look (four-hero review 2026-12-24: it was ten presses)
 //   HU-31 the party's two lines in Completion Settings (owner 2026-12-24: one of four hunted on alone, "shouldn't there be a setting for him to leave also"): both named,
@@ -77,7 +77,7 @@
 // ci-step: in-page-71 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-// mutant-anchors: src/shell/windows/hunt-iron-acts.js src/shell/windows/hunt-strip.js src/shell/windows/hunts-depth.js
+// mutant-anchors: src/shell/windows/hunt-ready.js src/shell/windows/hunt-ready-hero.js src/shell/windows/hunt-iron-acts.js src/shell/windows/hunt-strip.js src/shell/windows/hunts-depth.js
 // mutant-anchors: src/shell/windows/hunt-iron-page.js src/shell/windows/hunt-after-pane.js src/styles/iron.css src/styles/hunts-iron.css src/shell/stop-jobs.js src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs';
@@ -95,8 +95,12 @@ import { CONSUMABLES } from '../src/data/consumables.js';
 import { charXpForLevel } from '../src/core/xp.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-const W = '[data-hs-win="hunts"] ', TABS = ['overview', 'creatures', 'loot', 'prepare'];
+const W = '[data-hs-win="hunts"] ', TABS = ['overview', 'creatures', 'loot'];
+/* Hunt Preparation, a page of this window (tests/hunt-ready.mjs plays it): from the press beside the tabs, drawn once its columns are */
+const R = W + '.rdy ';
+const ready = async (page) => { if (!(await page.$(R + '.hp-cell'))) await page.click(W + '[data-hs-act="to-ready"]'); return wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 8000); };
 const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 2560, height: 1440 }];
+const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.click(R + '[data-hs-act="ready-hunts"]'); return wait(page, (w) => { const e = document.querySelector(w + '.hw-hunts'); return !!e && e.getClientRects().length > 0; }, W, 8000); };
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
@@ -583,26 +587,26 @@ async function checks(overrides, shots, opts) {
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-20 CONTROL: the window did not open');
       else {
         const read = () => page.evaluate((w) => ({ needs: [...document.querySelectorAll(w + '.hp-need')].map((e) => e.children[0].textContent + ': ' + e.children[1].textContent), said: [...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).join(' '),
-          gives: [...document.querySelectorAll(w + '.hp-row:first-child .hp-gives')].map((e) => e.textContent), store: document.querySelector(w + '.hi-store').textContent,
-          stamina: [...document.querySelectorAll(w + '.hi-seat-st')].map((e) => (e.getClientRects().length ? e.lastElementChild.textContent : '-')) }), W);
-        await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+          gives: [...document.querySelectorAll(w + '.rdy-sups > :first-child .hp-cell:is([data-k="food"], [data-k="drink"]) .hp-gives')].map((e) => e.textContent) }), R);
+        const stamina = await page.evaluate((w) => [...document.querySelectorAll(w + '.hi-seat-st')].map((e) => (e.getClientRects().length ? e.lastElementChild.textContent : '-')), W);
+        await ready(page);
         await page.waitForTimeout(300);
         await shot(page, 'hunts-iron-dry');
-        const goes = await page.$$eval(W + '.hw-go-name', (l) => l.map((e) => e.textContent));
+        const goes = await page.$$eval(R + '.rdy-loads > :first-child option', (l) => l.map((e) => e.textContent));
         if (goes[0] !== 'Loadout 1') fails.push('HU-23 Preparation names its loadouts ' + JSON.stringify(goes));
         const from = s.calls.length, was = await read();
-        await page.click(W + '.hw-hunt-enter');
+        await page.click(R + '.hw-hunt-enter');
         await page.waitForTimeout(500);
         const asked = await read(), early = acts(s, from).filter((x) => /start/.test(x));
         s.answer = Object.assign({}, s.answer, { 'hr-accrue': (body) => Object.assign({ ok: true, accrued: true }, s.next(), body.verb === 'company_wear' ? { heroes: [{ slot: 0, wore: { weapon: 'iron_sword', head: 'iron_helmet' } }] } : {}) });
-        await page.click(W + '.hw-hunt-enter');
-        const went = await wait(page, (w) => !document.querySelector(w + '.hw-hunts') || /party|heading|gathering/i.test([...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).join(' ')), W, 6000);
+        await page.click(R + '.hw-hunt-enter');
+        const went = await wait(page, (w) => !document.querySelector(w + '.rdy') || /party|heading|gathering/i.test([...document.querySelectorAll(w + '.hh-intent-msg')].map((e) => e.textContent).join(' ')), W, 6000);
         if (!['Food: None', 'Drink: None'].every((x) => was.needs.includes(x)) || was.needs.filter((x) => /300 gp Gold Reserve\. The hunt ends when supplies run out/.test(x)).length !== 1) fails.push('HU-20 Needs Attention reads ' + JSON.stringify(was.needs));
-        if (was.gives.length !== 2 || !was.gives.every((x) => /^\+\d+ [HM]P$/.test(x) && was.store.includes('(' + x + ')'))) fails.push('HU-20 a purchase restores another amount than the hero\'s cell says: ' + JSON.stringify([was.gives, was.store]));
+        if (was.gives.join() !== 'Add,Add') fails.push('HU-20 a food and a drink that ran out offer ' + JSON.stringify(was.gives));
         if (early.length || !/\S ran out of stamina\. .*300 gp Gold Reserve\. The hunt ends /.test(asked.said) || /Press again/.test(asked.said)) fails.push('HU-20 Start Hunt with no Stamina, nothing to eat and no gold ' + JSON.stringify([early, asked.said]));
         if (!went) fails.push('HU-20 the second press does not go');
-        if (was.stamina.length !== 4 || was.stamina[0] === '-' || was.stamina[3] !== '-') fails.push('HU-21 Stamina under the map reads ' + JSON.stringify(was.stamina));
-        await page.keyboard.press('Escape');   // a notice waits under a window as large as Hunts
+        if (stamina.length !== 4 || stamina[0] === '-' || stamina[3] !== '-') fails.push('HU-21 Stamina under the map reads ' + JSON.stringify(stamina));
+        for (let i = 0; i < 2; i++) await page.keyboard.press('Escape');   // a notice waits under a window as large as Hunts, and Hunt Preparation is its page
         await wait(page, () => [...document.querySelectorAll('.hw-alert')].some((e) => /Equipped/i.test(e.innerText)), null, 6000);
         await shot(page, 'hunts-iron-dressed');
         const told = await page.evaluate(() => [...document.querySelectorAll('.hw-alert')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
@@ -611,16 +615,16 @@ async function checks(overrides, shots, opts) {
       await done('HU-20', it);
     }
     if (runs('HU-24')) await Promise.all([['ranged', null], ['shield', null], ['ranged', 'pt-BR'], ['ranged', 'pl-PL'], ['ranged', 'today']].map(async ([worn, lang]) => {
-      const at = 'HU-24 ' + (lang || 'en') + ', ' + worn + ' worn: ', old = lang === 'today', row = old ? '.hw-before-line' : '.hp-need';
+      const at = 'HU-24 ' + (lang || 'en') + ', ' + worn + ' worn: ', old = lang === 'today', row = old ? '.hw-before-line' : '.rdy .hp-need';
       const setBar = (b) => { const slots = b.p_opts.slots; it.s.env.hunt_settings.slots = Array.from({ length: 20 }, (_, i) => (slots[i] ? { usable: true, ...slots[i] } : { empty: true })); return { ok: true }; };
       const o = { worn, lang: old ? null : lang, answer: { hr_action_set_options: setBar } }, it = old ? await open({ viewport: SIZES[0], mutateEnv: account(o) }) : await show(SIZES[0], o), { page, s } = it;
       if (old) { it.ok = it.up && await openWin(page, 'h', 'hunts'); s.answer = Object.assign({}, s.answer, o.answer); }
       const picked = it.ok && await pick(page, 'bellstone_cut');
       if (!picked) { fails.push(at + 'CONTROL: the window did not open'); await it.ctx.close(); return; }
-      if (!old) await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+      if (!old) await ready(page);
       const stands = (n) => wait(page, ([q, k]) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length && e.querySelector('[data-hs-act="before-bar"][data-item=""]')).length === k, [W + row, n], 6000);
       if (worn === 'ranged') await stands(1); else await page.waitForTimeout(600);
-      const read = () => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => { const b = e.querySelector('[data-hs-act="before-bar"]'), r = b && b.getBoundingClientRect(), p = b && b.closest('.hw-hd-page, .hs-win-body').getBoundingClientRect(); return { says: e.innerText.replace(/\s+/g, ' ').trim(), press: b ? b.innerText : '', cut: !!b && (b.scrollWidth > b.clientWidth + 1 || r.right > p.right + 1) }; }).filter((x) => /Wrong weapon|arma errado|rodzaj broni/i.test(x.says)), W + row);
+      const read = () => page.evaluate((q) => [...document.querySelectorAll(q)].filter((e) => e.getClientRects().length).map((e) => { const b = e.querySelector('[data-hs-act="before-bar"]'), r = b && b.getBoundingClientRect(), p = b && b.closest('.rdy-page, .hw-hd-page, .hs-win-body').getBoundingClientRect(); return { says: e.innerText.replace(/\s+/g, ' ').trim(), press: b ? b.innerText : '', cut: !!b && (b.scrollWidth > b.clientWidth + 1 || r.right > p.right + 1) }; }).filter((x) => /Wrong weapon|arma errado|rodzaj broni/i.test(x.says)), W + row);
       const was = await read(), want = { 'pt-BR': 'Pôr Habilidades', 'pl-PL': 'Dodaj zdolności' }[lang] || 'Add Abilities', from = s.calls.length;
       if (old) await page.evaluate((q) => { const e = document.querySelector(q); if (e) e.scrollIntoView({ block: 'center' }); }, W + row);
       await shot(page, 'hunts-iron-locked-bar-' + (lang || 'en') + '-' + worn);
@@ -716,26 +720,27 @@ async function checks(overrides, shots, opts) {
         if (runs('HU-9')) {
           const tips = [await tip('.hw-hunt[data-hunt="bellstone_cut"]'), await tip('[data-risk="steady"]')], bold = await tip('[data-risk="bold"]'), up = (pm) => '+' + (pm - 1000) / 10 + '%';
           if (!new RegExp('Rare Loot Chance\\s+\\' + up(RISKS.bold.findPm)).test(bold) || /Rare Loot Chance/.test(tips[1])) fails.push('HU-9 Bold\'s tooltip leaves out what it gives (H90): ' + JSON.stringify(bold));
-          await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
-          tips.push(await tip('.hp-cell'));
-          await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');
+          await ready(page);
+          tips.push(await tip('.rdy .hp-cell'));
+          await back(page);
           if (tips.some((x) => !x) || new Set(tips).size < 3) fails.push('HU-9 the tooltips read ' + JSON.stringify(tips));
         }
         if (runs('HU-11')) {
-          await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
           const gives = {};
           for (const ground of ['bellstone_cut', 'mosslight_glade']) for (const [k, unit] of [['food', 'HP'], ['drink', 'MP']]) {
+            await back(page);
             await pick(page, ground);
+            await ready(page);
             await page.waitForTimeout(300);
-            const says = await page.evaluate((s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.textContent : ''; }, W + '.hp-cell[data-k="' + k + '"] .hp-gives');
-            const full = (await tip('.hp-cell[data-k="' + k + '"]')).replace(/\s+/g, ' '), n = (new RegExp('^\\+(\\d+) ' + unit + '$').exec(says) || [])[1];
+            const says = await page.evaluate((s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.textContent : ''; }, R + '.hp-cell[data-k="' + k + '"] .hp-gives');
+            const full = (await tip('.rdy .hp-cell[data-k="' + k + '"]')).replace(/\s+/g, ' '), n = (new RegExp('^\\+(\\d+) ' + unit + '$').exec(says) || [])[1];
             if (!n || !new RegExp('Restores ' + n + ' ' + unit, 'i').test(full)) fails.push('HU-11 the ' + k + ' reads ' + JSON.stringify([says, full]));
             /* the party's Level 28 against the ground's: the same bite is another number on each, and each is the engine's */
             const base = [...it.s.env.hunt_settings.store.map((x) => x.amount), ...Object.values(CONSUMABLES).map((c) => c.amount)].filter((x) => x > 0);
             gives[k] = (gives[k] || base).filter((x) => supplyOn({ world: { risk: 'steady' }, ground: { id: ground } }, { heroLv: 28 }, k === 'food' ? 'hp' : 'mana', x) === Number(n));
             if (!gives[k].length) fails.push('HU-11 the ' + k + ' on ' + ground + ' is not what the hunt gives there: ' + says);
           }
-          await page.click(W + '[data-hs-act="hd-tab"][data-tab="overview"]');
+          await back(page);
         }
         await pick(page, 'bellstone_cut');
         await page.waitForTimeout(400);
@@ -881,8 +886,8 @@ async function checks(overrides, shots, opts) {
         if (worn.join() !== 'iron_helm') fails.push('HU-10 a Fine Iron Helm obtained reads ' + JSON.stringify(worn));
         if (had.join() !== 'bones' || !tabs.some((x) => /^1\/\d+$/.test(x))) fails.push('HU-10 the items obtained read ' + JSON.stringify([had, tabs]));
       } else if (kills.length || met.length || tabs.some((x) => x.includes('/'))) fails.push('HU-10 with no answer the tabs say ' + JSON.stringify([kills, met, tabs]));
-      await tab('prepare');
-      const cost = await words('.hp-cost');
+      await ready(page);
+      const cost = await words('.rdy .rdy-cost');
       if (!/1,240 gp\/h$/.test(cost[0] || '')) fails.push('HU-10 the supply cost reads ' + JSON.stringify(cost));
       await done('HU-10', it);
     }));
@@ -890,18 +895,18 @@ async function checks(overrides, shots, opts) {
       const it = await show({ width: 1366, height: 641 }, { bars: true, after: true }), { page } = it;
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-29 CONTROL: the window did not open');
       else {
-        await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+        await page.click(W + '[data-hs-act="hd-tab"][data-tab="loot"]');
         await page.waitForTimeout(400);
         const r = await page.evaluate((w) => {
-          const page = document.querySelector(w + '.hw-hd-page'), box = page.getBoundingClientRect(), sel = page.querySelector('.hw-after-pick').getBoundingClientRect(), arrow = document.querySelector(w + '.hf-more').getBoundingClientRect();
+          const page = document.querySelector(w + '.hw-hd-page'), box = page.getBoundingClientRect(), arrow = document.querySelector(w + '.hf-more').getBoundingClientRect();
           const lum = (c) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
           const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); }, root = getComputedStyle(document.documentElement), k = (n) => root.getPropertyValue(n).trim();
           const thumb = getComputedStyle(page, '::-webkit-scrollbar-thumb').backgroundColor, own = getComputedStyle(page), bed = getComputedStyle(page, '::-webkit-scrollbar-track').backgroundColor;
-          return { over: page.scrollHeight > page.clientHeight + 2, bar: page.offsetWidth - page.clientWidth, after: sel.height > 0 && sel.top >= box.top && sel.bottom <= box.bottom + 1, edge: Math.abs(arrow.top - box.bottom), wide: arrow.width >= box.width - 1,
+          return { over: page.scrollHeight > page.clientHeight + 2, bar: page.offsetWidth - page.clientWidth, edge: Math.abs(arrow.top - box.bottom), wide: arrow.width >= box.width - 1,
             ours: own.scrollbarWidth === 'auto' && own.scrollbarColor === 'auto', slot: ratio(thumb, bed), dark: ratio(thumb, k('--k-body')), paper: ratio(k('--m-ink-2'), k('--m-paper-3')) };
         }, W);
         await shot(page, 'hunts-iron-scroll-bar');
-        if (!r.over || !r.ours || r.bar !== 10 || !r.after || r.edge > 1 || !r.wide || r.slot < 6 || r.dark < 4.5 || r.paper < 3) fails.push('HU-29 the scroll bar on Preparation ' + JSON.stringify(r));
+        if (!r.over || !r.ours || r.bar !== 10 || r.edge > 1 || !r.wide || r.slot < 6 || r.dark < 4.5 || r.paper < 3) fails.push('HU-29 the scroll bar on the Loot page ' + JSON.stringify(r));
       }
       await done('HU-29', it);
     }
@@ -909,18 +914,18 @@ async function checks(overrides, shots, opts) {
       const it = await show({ width: 1366, height: 768 }, { bars: true, after: true, falls: true }), { page, s } = it;
       if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-31 CONTROL: the window did not open');
       else {
-        await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+        await ready(page);
         await page.waitForTimeout(400);
-        const read = () => page.evaluate((w) => [...document.querySelectorAll(w + '.hw-after-party')].filter((e) => e.getClientRects().length).map((e) => {
+        const read = () => page.evaluate((w) => [...document.querySelectorAll(w + '.rdy .hw-after-party')].filter((e) => e.getClientRects().length).map((e) => {
           const b = [...e.querySelectorAll('button')], cut = [...e.children].some((x) => x.scrollWidth > x.clientWidth + 1) || Math.abs(b[0].getBoundingClientRect().top - b[1].getBoundingClientRect().top) > 1;
           return e.firstElementChild.textContent + ':' + b.map((x) => x.textContent + (x.getAttribute('aria-pressed') === 'true' ? '+' : '') + (x.disabled ? 'x' : '')).join('|') + (cut ? ' CUT' : '');
         }), W);
         const rows = await read(), from = s.calls.length;
-        await page.evaluate((w) => document.querySelector(w + '.hw-after-party').scrollIntoView({ block: 'center' }), W);
+        await page.evaluate((w) => document.querySelector(w + '.rdy .hw-after-party').scrollIntoView({ block: 'center' }), W);
         await shot(page, 'hunts-iron-party-lines');
         const want = ['When Stamina or Supplies Run Out:Keep Hunting+|Everyone Returns', 'When a Hero Dies or a Bag Fills:Keep Hunting+|Everyone Returns'];
         if (JSON.stringify(rows) !== JSON.stringify(want)) fails.push('HU-31 Completion Settings reads ' + JSON.stringify(rows));
-        await page.click(W + '[data-hs-act="after-down"][data-value="off"]').catch(() => {});
+        await page.click(R + '[data-hs-act="after-down"][data-value="off"]').catch(() => {});
         await page.waitForTimeout(500);
         const sent = s.calls.slice(from).filter((c) => /_together_set$/.test(c.name));
         if (sent.length !== 1 || sent[0].name !== 'hr_party_fall_together_set' || !sent[0].body || sent[0].body.p_on !== true) fails.push('HU-31 Everyone Returns sent ' + JSON.stringify(sent));
@@ -931,14 +936,14 @@ async function checks(overrides, shots, opts) {
       const it = await show(SIZES[0], { dry: true }), { page } = it;
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-32 CONTROL: the window did not open');
       else {
-        await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+        await ready(page);
         await wait(page, (w) => [...document.querySelectorAll(w + '.hp-need')].some((e) => e.getClientRects().length), W, 6000);
         /* the line of a hero with food in Storage and food off the bar, on a copy the page does not repaint */
         const r = await page.evaluate((w) => {
-          const li = document.querySelector(w + '.hp-need').cloneNode(true), [who, says, does] = li.children;
+          const li = document.querySelector(w + '.rdy .hp-need').cloneNode(true), [who, says, does] = li.children;
           who.textContent = 'Aldric · Food'; says.textContent = 'Not on the Action Bar: Cooked Shark ×2,000';
           does.innerHTML = ['Withdraw 43 Cooked Shrimp', 'Withdraw 19 Cooked Lobster', 'Add to Action Bar'].map((x) => '<button type="button" class="hh-tool is-link hw-before-take">' + x + '</button>').join('');
-          document.querySelector(w + '.hp-needs .hi-lines').append(li);
+          document.querySelector(w + '.rdy-sups .hi-lines').append(li);
           const b = says.getBoundingClientRect(), box = li.getBoundingClientRect();
           return { words: Math.round(b.width), lines: Math.round(b.height / parseFloat(getComputedStyle(says).lineHeight)), out: [...does.children].filter((x) => { const q = x.getBoundingClientRect(); return q.top < b.bottom - 1 || q.right > box.right + 1 || q.bottom > box.bottom + 1; }).length };
         }, W);
@@ -948,10 +953,11 @@ async function checks(overrides, shots, opts) {
     }
     if (runs('HU-33')) {
       const it = await show(SIZES[0], { bars: true, each: (e) => { e.blessings = { tiers: [{ tier: 1, permille: 500, price: 0, held: false }], permille: 0, free_until: 30 }; } }), { page } = it, up = (id) => wait(page, (k) => !!document.querySelector('[data-hs-win="' + k + '"]:not(.is-leaving)'), id, 8000);
-      const cell = async (k) => { await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]'); await page.waitForTimeout(300); await page.click(W + '.hp-row:first-child .hp-cell[data-k="' + k + '"]', { timeout: 4000 }).catch((e) => fails.push('HU-33 ' + k + ': ' + e.message.split('\n')[0])); };
+      const cell = async (k) => { await ready(page); await page.waitForTimeout(300); await page.click(W + '.rdy-sups > :first-child .hp-cell[data-k="' + k + '"]', { timeout: 4000 }).catch((e) => fails.push('HU-33 ' + k + ': ' + e.message.split('\n')[0])); };
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-33 CONTROL: the window did not open');
       else {
         await cell('food');
+        await page.click('.hw-menu [data-hs-act="rule"]', { timeout: 4000 }).catch((e) => fails.push('HU-33 ' + e.message.split('\n')[0]));
         const opened = await up('configure-action') && await wait(page, () => /Food and Drink/i.test((document.querySelector('[data-hs-win="configure-action"] [aria-selected="true"]') || {}).textContent || ''), null, 8000);
         await shot(page, 'hunts-iron-food-pressed');
         if (!opened) fails.push('HU-33 a press on the Food opens ' + await page.evaluate(() => [...document.querySelectorAll('[data-hs-win]')].map((e) => e.getAttribute('data-hs-win') + ' ' + ((e.querySelector('[aria-selected="true"]') || {}).textContent || '')).join()));
@@ -987,13 +993,13 @@ async function checks(overrides, shots, opts) {
       await done('HU-34', it);
     }
     if (runs('HU-35')) {
-      const it = await show(SIZES[0], { bars: true, each: (e, slot) => { heldParty({ all: true })(e, slot); e.inventory = Object.assign({}, e.inventory, { cooked_trout: 40 }); } }), { page, s } = it, all = W + '.hp-all';
+      const it = await show(SIZES[0], { bars: true, each: (e, slot) => { heldParty({ all: true })(e, slot); e.inventory = Object.assign({}, e.inventory, { cooked_trout: 40 }); } }), { page, s } = it, all = R + '.hp-all';
       if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-35 CONTROL: the window did not open');
       else {
-        await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+        await ready(page);
         await wait(page, (q) => { const b = document.querySelector(q); return !!b && b.getClientRects().length > 0; }, all, 8000);
         await shot(page, 'hunts-iron-add-to-all');
-        const lines = await page.evaluate((w) => [...document.querySelectorAll(w + '.hp-need [data-hs-act="before-bar"][data-item]')].filter((b) => b.getAttribute('data-item')).length, W), from = s.calls.length;
+        const lines = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy .hp-need [data-hs-act="before-bar"][data-item]')].filter((b) => b.getAttribute('data-item')).length, W), from = s.calls.length;
         const went = () => s.calls.slice(from).filter((c) => c.name === 'hr_action_set_options').map((c) => c.body.p_slot + ' ' + (c.body.p_opts.slots || []).some((x) => x && x.action.id === 'cooked_trout'));
         await page.click(all, { timeout: 4000 }).catch((e) => fails.push('HU-35 ' + e.message.split('\n')[0]));
         for (let i = 0; i < 80 && went().length < lines; i++) await page.waitForTimeout(100);
@@ -1114,12 +1120,11 @@ const MUTANTS = [
   ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],
   ['HU-29 the scroll bar is lost in the page', 'src/styles/iron.css', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-bronze);', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-groove);'],
   ['HU-29 a window draws its own bar', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { overflow-x: hidden;', '.is-iron .hw-hd-page { scrollbar-width: thin; overflow-x: hidden;'],
-  ['HU-29 what a hero does after the hunt waits under the scroll', 'src/shell/windows/hunt-iron-page.js', "pane('prepare', prepHtml(afterHtml())", "pane('prepare', prepHtml() + afterHtml()"],
-  ['HU-32 the presses stand beside the words', 'src/styles/hunts-iron.css', 'grid-area: 3 / 1 / auto / span 2; display: flex;', 'display: flex;'],
-  ['HU-33 a cell answers no press', 'src/shell/windows/hunt-iron-acts.js', "else if (action === 'prep-cell') pressCell(ctx, viewed, el);", "else if (action === 'prep-cell') return;"],
+  ['HU-32 the presses stand beside the words', 'src/styles/hunts-iron.css', '.hp-need { display: flex; flex-wrap: wrap;', '.hp-need { display: flex;'],
+  ['HU-33 a cell answers no press', 'src/shell/windows/hunt-ready.js', "'prep-cell': (ctx, o) => { if (o.ev.type === 'click')", "'prep-cell': (ctx, o) => { if (false)"],
   ['HU-34 a card answers no press', 'src/shell/windows/hunt-strip.js', 'class="hi-seat ik-panel" data-hs-act="seat"', 'class="hi-seat ik-panel"'],
   ['HU-34 the leader can remove itself', 'src/shell/windows/hunt-iron-acts.js', '&& at.me !== p.me &&', '&&'],
-  ['HU-35 the press serves the first hero alone', 'src/shell/windows/hunt-iron-acts.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };", "return r || { ok: false, error: 'network' };"],
+  ['HU-35 the press serves the first hero alone', 'src/shell/windows/hunt-ready.js', "if (!r || !r.ok) return r || { ok: false, error: 'network' };", "return r || { ok: false, error: 'network' };"],
   ['HU-36 the bar takes a press again', 'src/shell/windows/hunts-depth.js', 'tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };', 'pick: () => {}, tip: (d) => depthTip(f, d, tipLine(previewWords(f))) };'],
   ['HU-36 it says nothing of the next hunt', 'src/shell/windows/hunts-depth.js', "f.live && visited ? '' : t('depth.starts', { n: at0 })", "''"],
   ['HU-33 the food opens the tab last used', 'src/shell/windows/hunt-iron-prep.js', "openSlot(to, Number(at), k === 'shot' ? 'spells' : 'food');", "openSlot(to, 19, 'spells');"],
@@ -1143,16 +1148,15 @@ const MUTANTS = [
   ['HU-9 Bold\'s tooltip says only what it costs', 'src/shell/windows/hunt-facts.js', "more('depth.rare', r.findPm)", "''"],
   ['HU-9 a tooltip keeps the page its element was built in', 'src/shell/windows/depth-bits.js', 'const on = () => { const h = html(); if (h) showHtml(el.ownerDocument,', 'const doc = el.ownerDocument, on = () => { const h = html(); if (h) showHtml(doc,'],
   ['HU-20 a hunt that ends at once is not asked about', 'src/shell/go-ask.js', "saidFirst(ask, dry, 'dry', hunt);", "saidFirst(ask, '', 'dry', hunt);"],
-  ['HU-23 a loadout has the server\'s name in Preparation', 'src/shell/windows/hunt-iron-prep.js', 'name: loadoutName(p.name) }', 'name: p.name }'],
+  ['HU-23 a loadout has the server\'s name in Preparation', 'src/shell/windows/hunt-ready-hero.js', 'text(o, loadoutName(p.name) +', 'text(o, p.name +'],
   ['HU-22 the pieces a Start puts on go unsaid', 'src/session/carry-on-intents.js', "account._emit('dressed', worn);", ''],
   ['pure: HU-22 a hero with nothing new is named too', 'src/shell/party-end-lines.js', '.filter((h) => h.wore.length && account.character(h.slot));', '.filter((h) => account.character(h.slot));'],
-  ['HU-24 the line has no press', 'src/shell/windows/hunt-iron-prep.js', 'bar: l.bar, moves: l.moves, slot', 'bar: l.bar, slot'],
+  ['HU-24 the line has no press', 'src/shell/windows/hunt-ready-hero.js', 'bar: l.bar, moves: l.moves, slot', 'bar: l.bar, slot'],
   ['HU-24 the press puts nothing on the bar', 'src/shell/windows/hunts.js', ': addWeaponMoves(to))', ': Promise.resolve({ ok: true }))'],
   ['HU-20 the food that is out is not named', 'src/shell/windows/hunt-iron-prep.js', "COLS.filter(([k]) => UNIT[k] && cells[k]", "COLS.filter(([k]) => false && cells[k]"],
   ['HU-22 the Outgrown heading and the fold share a key', 'src/shell/windows/hunt-fold.js', "hunt: '~pastfold'", "hunt: '~past'"],
   ['HU-22 a region runs into its pay', 'src/shell/windows/hunts-iron.js', "cls(li, 'is-afar', !!own && own !== region);", ''],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],
-  ['HU-20 Automatic Purchases says the flat number', 'src/shell/windows/hunt-iron-prep.js', 'n = UNIT[b.kind] ? amountFor(h, b.id, b.kind, v.r.hunt) : 0', 'n = UNIT[b.kind] ? amountOf(settingsOf(h), b.id) : 0'],
   ['HU-11 a food says its flat number, not the ground\'s', 'src/shell/windows/hunt-iron-prep.js', 'return n > 0 && lv ? restoresOn(', 'return false ? restoresOn('],
   ['HU-11 a food says nothing of what it restores', 'src/shell/windows/hunt-iron-prep.js', "n > 0 && UNIT[kind] ?", 'false ?'],
   ['pure: HU-6 a Seal is as likely at every Depth', 'src/shell/loot-odds.js', 'depthRarePm(hunt, s) / 1000 * wholePullPay(g, s, heroes(n))', '1'],

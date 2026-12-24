@@ -549,7 +549,7 @@ async function planRules(base) {
   { const HI = await imp('src/shell/windows/hunts-iron.js'), PG = await imp('src/shell/windows/hunt-iron-prep.js'), HL = await imp('src/shell/windows/hunt-loot.js'), HF = await imp('src/shell/windows/hunt-facts.js');
     const { regionOf } = await imp('src/shell/windows/hunt-chart.js');
     const { gearOf, materialsOf, raresOf } = await imp('src/shell/hunt-ground-facts.js');
-    const { storeBuysOf } = await imp('src/shell/hunt-go.js');
+    const { supplyCells } = await imp('src/shell/hunt-go.js');
     const { RISKS, HOLDER } = await imp('src/data/danger.js');
     const all = huntRows(), at = (level) => sess({ level: { level, xp: 1000, into: 0, need: 100 } }), bad = (what, v) => fails.push('AW-27H ' + what + ' ' + JSON.stringify(v));
     /* the window calls the loaded half by name (hunts.js `page` and IRON.body): a name it does not hold throws on every repaint */
@@ -622,11 +622,11 @@ async function planRules(base) {
     if (press('1') !== una || press('0') !== cyrus || press(null) !== cyrus) bad('a press on a hero\'s line acts for another', [press('1') === una, press(null) === cyrus]);
     const worn = { weapon: 'practice_bow' }, gear = gearOf('millrace_sewer', worn).map((x) => x.id), rest = [...materialsOf('millrace_sewer', worn), ...raresOf('millrace_sewer', worn)].map((x) => x.id);
     if (!gear.length || gear.some((id) => rest.includes(id))) bad('Equipment is empty or doubles another list', gear);
-    /* the store's rows are apart: the hero's own line says None where nothing is carried, and the buy stands once in the list */
+    /* the store's price is apart: the hero's own line says None where nothing is carried, and the buy is the supply's own */
     const buyer = sess({ hunt_settings: { preset: 0, presets: [], slots: [slot('consume', 'salted_shrimp', null)], store: STORE } });
     const { beforeLines: BL } = await imp('src/shell/hunt-go.js');
-    const own = (BL(buyer, { carriedOnly: true }) || []).find((l) => /: None$/.test(l.text)), buys = storeBuysOf(buyer, null);
-    if (!own || buys.length !== 1 || !/^\d/.test(buys[0].price)) bad('the store\'s buy reads', [own, buys]);
+    const own = (BL(buyer, { carriedOnly: true }) || []).find((l) => /: None$/.test(l.text)), { food } = supplyCells(buyer, null);
+    if (!own || !food || food.own || !food.store || food.store.id !== 'salted_shrimp' || !/^\d/.test(food.store.price)) bad('the store\'s buy reads', [own, food]);
   }
   const { pickWords } = await imp('src/session/tally-sections.js');
   const picked = [['iron_boots', 'Iron Boots'], ['iron_helmet', 'an Iron Helm']].map(([item]) => pickWords({ pick: 'piece', item, qty: 1 }, (id) => ({ iron_boots: 'Iron Boots', iron_helmet: 'Iron Helm' }[id]))).join('|');

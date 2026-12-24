@@ -911,6 +911,8 @@
     "node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate": "in-page-74",
     "node tests/pictures-back.mjs": "in-page-74",
     "node tools/mutant-gate.mjs node tests/pictures-back.mjs --mutate": "in-page-74",
+    "node tests/hunt-ready.mjs": "in-page-71",
+    "node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate": "in-page-71",
     "node tests/hunts-iron.mjs": "in-page-71",
     "node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate": "in-page-71",
     "node tests/loadouts-iron.mjs": "in-page-76",

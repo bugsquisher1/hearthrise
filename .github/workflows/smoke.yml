@@ -5198,6 +5198,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-ready.mjs
+      - name: Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-ready.mjs
+          node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
       # tests/hunts-iron.mjs
       - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
         if: ${{ !cancelled() }}

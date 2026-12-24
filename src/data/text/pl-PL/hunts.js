@@ -62,6 +62,7 @@ export const HUNTS = {
   tab_creatures: 'Stworzenia',
   tab_loot: 'Łupy',
   tab_prepare: 'Przygotowanie',
+  tab_boss: 'Boss',
   head_gear: 'Sprzęt',
   head_materials: 'Materiały',
   loot_more: '+{count} więcej',

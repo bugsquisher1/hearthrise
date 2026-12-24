@@ -967,7 +967,7 @@ async function rules(M) {
     const hear = (e) => { const d = e.detail; if (d && d.ev && d.ev.type === 'level' && M.cueSoundOf(d) === 'levelup') levelCues.push(d.ev.level); };
     const run = async (off) => {
       const clock = { t: C0 };
-      const cs = session(M, clock, [lv(7, S0, 4), lv(8, S0 + 1000, 5)]);
+      const cs = session(M, clock, [lv(7, S0, 4), lv(8, S0 + 1000, 5), lv(9, S0 + 6000, 6)]);
       await cs.load();
       if (off) cs.setResidue('combatText', M.F.withFloat(cs, 'level', 'regular', false));
       const v = viewer(M, cs);
@@ -977,7 +977,13 @@ async function rules(M) {
       await cs.load();
       const up = levelFloats(v.at(at(S0 + 1100)));
       const later = levelFloats(v.at(at(S0 + 1200)));
-      return { mount, up, later, cuesAtMount };
+      /* another hero viewed meanwhile: a Level gained off screen plays nothing on the way back */
+      const cuesOn = levelCues.length;
+      clock.t = C0 + 6000;
+      await cs.load();
+      const back = [...levelFloats(v.at(at(S0 + 6100))), ...levelFloats(v.at(at(S0 + 6200)))];
+      const cuesBack = levelCues.splice(cuesOn);
+      return { mount, up, later, cuesAtMount, back, cuesBack, level: cs.read('level').level };
     };
     const page = new EventTarget();
     const had = globalThis.dispatchEvent;
@@ -990,6 +996,8 @@ async function rules(M) {
     } finally { if (had) globalThis.dispatchEvent = had; else delete globalThis.dispatchEvent; }
     ok('SC-12', on.mount.length === 0 && on.up.length === 1 && on.up[0].text === 'Level 5' && on.later.length === 1 && off.up.length === 0,
       'the Level rose 4 -> 5 on the server: mount ' + JSON.stringify(on.mount) + ', after ' + JSON.stringify(on.up) + ', a frame later ' + on.later.length + ', toggle off ' + JSON.stringify(off.up));
+    ok('SC-12', on.level === 6 && on.back.every((x) => x.text !== 'Level 6') && on.cuesBack.length === 0,
+      'a Level gained while another hero was viewed played on the way back (Level ' + on.level + '): ' + JSON.stringify(on.back) + ', chimes ' + JSON.stringify(on.cuesBack));
     ok('SC-12', on.cuesAtMount === 0 && off.cuesAtMount === 0 && JSON.stringify(onCues) === '[5]' && JSON.stringify(offCues) === '[5]',
       'the Level rise rings the level-up chime once (toggle on and off), never on a mount: on ' + JSON.stringify(onCues) + ', off ' + JSON.stringify(offCues) + ', at mount ' + on.cuesAtMount + '/' + off.cuesAtMount);
   }

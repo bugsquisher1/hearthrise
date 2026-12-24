@@ -69,7 +69,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05), then each weapon's own moves among them (1933, 2026-12-23), then
    the late abilities (1830, the same day): the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/1964-late-abilities-metrics.sql';
+const METRICS_MIGRATION = 'supabase/migrations/1984-late-abilities-metrics.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
    by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
@@ -82,7 +82,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
    and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
-const BAR_MIGRATION = 'supabase/migrations/1970-javelin-bar.sql';   // the Off-Tank's six slots (2026-12-23)
+const BAR_MIGRATION = 'supabase/migrations/1990-javelin-bar.sql';   // the Off-Tank's six slots (2026-12-23)
 
 async function load(root) {
   const M = await loadCore(root);

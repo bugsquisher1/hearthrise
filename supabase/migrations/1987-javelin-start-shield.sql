@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1967-javelin-start-shield.sql — A HERO WHO STARTS WITH THE JAVELIN WEARS THE PRACTICE SHIELD TOO
+-- supabase/migrations/1987-javelin-start-shield.sql — A HERO WHO STARTS WITH THE JAVELIN WEARS THE PRACTICE SHIELD TOO
 --
--- STATUS: supabase/migration-notes/1967-javelin-start-shield.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, so after 1965-javelin-kit-lines, whose
+-- STATUS: supabase/migration-notes/1987-javelin-start-shield.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, so after 1985-javelin-kit-lines, whose
 --   practice line for the Practice Shield names the javelin set in `sets`.
 -- WHY: every new hero owns one of each practice item. The Javelin and Shield is one weapon type, and its shield is the tank's practice
 --   shield, so the picked set wears its own lines and the ones it shares. Nothing else of hr_create_character__as moves.
@@ -16,7 +16,7 @@ begin
   if to_regprocedure('public.hr_create_character__as(integer,text)') is null then
     raise exception 'PRECONDITION: hr_create_character__as is absent'; end if;
   if not exists (select 1 from public.hr_start_kit_lines where kit = 'practice' and item_id = 'practice_shield' and worn and 'javelin' = any(sets)) then
-    raise exception 'PRECONDITION: the Practice Shield''s line does not name the javelin set (1965-javelin-kit-lines)'; end if;
+    raise exception 'PRECONDITION: the Practice Shield''s line does not name the javelin set (1985-javelin-kit-lines)'; end if;
 end $mig$;
 
 -- ── §1 THE CREATION, A SHARED PIECE WORN ───────────────────────────────────
@@ -27,7 +27,7 @@ declare
     $a$where l.kit = 'practice' and l.set_id = v_set and l.worn;$a$,
     $a$where l.kit = 'practice' and not (l.set_id = v_set and l.worn);$a$];
   c_repl constant text[] := array[
-    $b$where l.kit = 'practice' and l.worn and (l.set_id = v_set or v_set = any(coalesce(l.sets, '{}'::text[])));  -- JAVELIN-START (1967): a set also wears a piece another set's line shares with it$b$,
+    $b$where l.kit = 'practice' and l.worn and (l.set_id = v_set or v_set = any(coalesce(l.sets, '{}'::text[])));  -- JAVELIN-START (1987): a set also wears a piece another set's line shares with it$b$,
     $b$where l.kit = 'practice' and not (l.worn and (l.set_id = v_set or v_set = any(coalesce(l.sets, '{}'::text[]))));$b$];
   v_def text; v_n int;
 begin

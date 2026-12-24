@@ -56,7 +56,7 @@ begin
   foreach v_t in array array['hr_talent_config', 'hr_talent_roads', 'hr_talent_disciplines'] loop
     execute format('alter table public.%I enable row level security', v_t);
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
-    execute format('comment on table public.%I is %L', v_t, '1965-javelin-roads-catalogue.generated.sql: the Talent catalogue (src/data/roads.js through tools/gen-roads.mjs).');
+    execute format('comment on table public.%I is %L', v_t, '1985-javelin-roads-catalogue.generated.sql: the Talent catalogue (src/data/roads.js through tools/gen-roads.mjs).');
   end loop;
 end $mig$;
 

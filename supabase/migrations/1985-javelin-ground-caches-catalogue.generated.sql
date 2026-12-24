@@ -71,11 +71,11 @@ begin
     execute format('revoke all on table public.%I from public, anon, authenticated, service_role', t);
   end loop;
 end $mig$;
-comment on table public.hr_cache_terms is '1965-javelin-ground-caches-catalogue.generated.sql: the offers an opened cache shows, one in how many offers a Trait piece, the day fuse, the most one press opens. Generated; no client read.';
-comment on table public.hr_cache_grounds is '1965-javelin-ground-caches-catalogue.generated.sql: each ground''s cache, what opening it costs and what its coin offer pays. Generated; no client read.';
-comment on table public.hr_cache_rows is '1965-javelin-ground-caches-catalogue.generated.sql: the gear, parts and bench goods a cache may offer; keys, the role keys that wear a gear row. Generated; no client read.';
-comment on table public.hr_cache_traits is '1965-javelin-ground-caches-catalogue.generated.sql: the rank 1 Trait pieces a cache may offer. Generated; no client read.';
-comment on table public.hr_cache_plans is '1965-javelin-ground-caches-catalogue.generated.sql: the order each loot plan takes a cache''s offers in. Generated; no client read.';
+comment on table public.hr_cache_terms is '1985-javelin-ground-caches-catalogue.generated.sql: the offers an opened cache shows, one in how many offers a Trait piece, the day fuse, the most one press opens. Generated; no client read.';
+comment on table public.hr_cache_grounds is '1985-javelin-ground-caches-catalogue.generated.sql: each ground''s cache, what opening it costs and what its coin offer pays. Generated; no client read.';
+comment on table public.hr_cache_rows is '1985-javelin-ground-caches-catalogue.generated.sql: the gear, parts and bench goods a cache may offer; keys, the role keys that wear a gear row. Generated; no client read.';
+comment on table public.hr_cache_traits is '1985-javelin-ground-caches-catalogue.generated.sql: the rank 1 Trait pieces a cache may offer. Generated; no client read.';
+comment on table public.hr_cache_plans is '1985-javelin-ground-caches-catalogue.generated.sql: the order each loot plan takes a cache''s offers in. Generated; no client read.';
 
 -- ── §2 THE ROWS (rewritten whole) ────────────────────────────────────────────
 insert into public.hr_cache_terms (id, offers, trait_one_in, day_max, press_max) values (true, 3, 15, 200, 25)

@@ -12,7 +12,7 @@
 //             the engine's rule): the bolts go on at the seed horizon with as many as it had arrows left, it shoots on, and its arrows come
 //             home. In a full hunt bag the arrows' own line becomes the bolts', and the settle does not
 //             fail on its line fuse; a hero on the free Bronze Arrows gets a free Bronze Bolt and shoots on
-//   CB-ARM    ★ the server tells a crossbow from a bow by its weapon type, never by the hands it fills (1960-crossbow-shield-off.sql): both fill
+//   CB-ARM    ★ the server tells a crossbow from a bow by its weapon type, never by the hands it fills (1980-crossbow-shield-off.sql): both fill
 //             two, and every ranged weapon answers what src/data/hunt-roles.js shotArmOf does, on the chain's end
 //   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears 'bow'), another bow does: the server and the client agree
 //
@@ -21,7 +21,7 @@
 // ci-step: in-page-9 | A crossbow fires bolts only - the rule in both paths, and the bolts for heroes already out hunting
 // ci-run: node tests/crossbow-bolts.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/crossbow-bolts.mjs --mutate
-// mutant-anchors: supabase/migrations/1956-crossbow-bolts-only.sql supabase/migrations/1960-crossbow-shield-off.sql
+// mutant-anchors: supabase/migrations/1956-crossbow-bolts-only.sql supabase/migrations/1980-crossbow-shield-off.sql
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';

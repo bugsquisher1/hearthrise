@@ -4,6 +4,7 @@
 //
 //   node tools/qa/fastforward/ready.mjs --port 8787        the game at http://127.0.0.1:8787/play.html?ui=iron, the door at http://127.0.0.1:8788
 //   ... --level 40 --hours 10                              the heroes' Level, and the hours of their last hunt
+//   ... --party scythe,javelin,grimoire,healer            the ways the four fight (the first leads); tank,healer,ranger,club when left out
 //
 // It is tools/qa/fastforward/serve.mjs beside this process, then one player at its real screens: signs up, makes the first hero, recruits the other three (one of
 // each way), wears what the jump gave them, hunts and comes home. The jump, the gold and the Storage goods are FAKED (serve.mjs /boost and /sql); the Rares, the
@@ -21,6 +22,8 @@ import { ITEMS } from '../../../src/data/items.js';
 
 const opt = (n, d) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : d);
 const port = Number(opt('--port', 8787)), level = Number(opt('--level', 40)), hours = Number(opt('--hours', 10));
+const WAYS = opt('--party', 'tank,healer,ranger,club').split(',');
+if (WAYS.length !== 4) { console.error('NOT READY: --party takes four ways, got ' + WAYS.length); process.exit(1); }
 const ACCOUNT = 'ready', LEAD = 'Aldric', MATES = ['Maela', 'Corin', 'Brannoc'], GOLD = 3000000;
 /* Storage: what the trades take and make, a few hundred of each (an id this build does not have is left out) */
 const STORED = { oak_log: 600, willow_log: 400, maple_log: 300, iron_ore: 500, coal: 500, mithril_ore: 200, iron_bar: 200, steel_bar: 200, mithril_bar: 80,
@@ -51,16 +54,17 @@ try {
   const boost = async (name, way, to) => { const r = await s.door('boost', { name, way, level: to, gold: GOLD, food: 400 }); if (!r.ok) throw new Error(r.error); return r; };
 
   at = 'sign up'; await s.ensureSignedIn();
-  at = 'make the first hero'; await s.createHero(LEAD, 'tank'); await wait(2000);
-  at = 'recruit the other three'; await boost(LEAD, 'tank', 5); await back();
+  at = 'make the first hero'; await s.createHero(LEAD, WAYS[0]); await wait(2000);
+  at = 'recruit the other three'; await boost(LEAD, WAYS[0], 5); await back();
   await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-hs-open', 'recruit'); document.querySelector('.hs-shell').append(b); b.click(); });
   await page.waitForSelector('[data-hs-win="recruit"] .rc-name input');
   const names = await page.$$('[data-hs-win="recruit"] .rc-name input');
   for (const [i, n] of names.entries()) await n.fill(MATES[i]);
+  for (const [i] of names.entries()) await page.click(`[data-hs-act="recruit-way"][data-i="${i}"][data-set="${WAYS[i + 1]}"]`);
   await page.click(act('recruit', 'recruit-send'));
   for (let i = 0; (await s.sql('select 1 from public.character_names where name = any($1)', [MATES])).length < 3; i++) { if (i > 40) throw new Error('three recruits never came'); await wait(500); }
   at = 'jump them to Level ' + level;
-  for (const [name, way] of [[LEAD, 'tank'], [MATES[0], 'healer'], [MATES[1], 'ranger'], [MATES[2], 'club']]) await boost(name, way, level);
+  for (const [name, way] of [LEAD, ...MATES].map((n, i) => [n, WAYS[i]])) await boost(name, way, level);
   const uid = (await s.sql('select user_id from public.character_names where name = $1', [LEAD]))[0].user_id;
   for (const [id, n] of Object.entries(STORED)) if (ITEMS[id]) await s.sql('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, $3) on conflict do nothing', [uid, id, n]);
   /* the purse is faked, so its one offer (Extra Hunting Time, src/shell/time-offer-card.js) is answered Not Now here */

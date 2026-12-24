@@ -897,11 +897,11 @@ const MUTATIONS = [
     file: 'goals', from: "    ops.push({ kind: 'stat', key: goalKey(type), period: '',",
     to: "    ops.push({ kind: 'daily', key: goalKey(type), period: utcDayKey(nowMs)," },
   { name: 'M2 combat: the updateQuest handler is removed',
-    file: 'member', from: "    updateQuest(type, amt, meta) {\n      goals.quest(type, amt == null ? 1 : amt);\n      bestiary.record(type, amt == null ? 1 : amt, meta);\n    },\n  };",
+    file: 'member', from: "    updateQuest(type, amt, meta) {\n      goals.quest(type, amt == null ? 1 : amt);\n      bestiary.record(type, amt == null ? 1 : amt, meta);\n      bossWins.record(type, amt == null ? 1 : amt, meta);\n    },\n  };",
     to: "  };" },
   { name: 'M11 combat: the BESTIARY listener is removed (goals stay correct, per-monster vanishes)',
-    file: 'member', from: "      bestiary.record(type, amt == null ? 1 : amt, meta);\n    },\n  };",
-    to: "    },\n  };" },
+    file: 'member', from: "      bestiary.record(type, amt == null ? 1 : amt, meta);\n      bossWins.record",
+    to: "      bossWins.record" },
   /* The text that FOLLOWS each goalProgressOps push is its own comment (the
      modal-goal emit that sat there was cut 2026-10-22). */
   /* Re-anchored lane S1: the combat delta is accrueHunt's memberDelta. */

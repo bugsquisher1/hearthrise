@@ -9,8 +9,7 @@
 --
 -- hr_hunt_condition_metrics  ⟦metrics⟧ full replace from src/data/condition-metrics.js (`node tests/hunt-core/conditions.mjs --print`, pinned
 --   equal by its sql-rows): enemy_hiding, enemy_in_shell, enemy_healing and party_poisoned are new, each a yes/no test. The first three aim a
---   slot and never hold it back, so a stop rule may not use them (slot_only); every other row is what 1984 wrote, but `last_move` also takes the Chain Scythe's
---   ten moves, which 1984's list leaves out.
+--   slot and never hold it back, so a stop rule may not use them (slot_only); every other row is what 1984 wrote.
 -- No function body, grant, table or player row moves. EXPLOIT SURFACE: none new, a condition only decides when a hero casts, and each is checked
 -- by the existing hr_hunt_cond_check.
 -- REVERSIBILITY: re-apply the metric block of 1984-late-abilities-metrics.sql; a bar that saved one of the four then reads that slot empty.

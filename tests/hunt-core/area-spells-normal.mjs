@@ -61,7 +61,7 @@ const cases = { wickstead: castsOn('wickstead'), warrens: strikesOn('warrens') }
 const MON = 'src/data/monsters.js';
 const mutants = [
   /* the rows still list the spells, but the engine never starts one */
-  { name: 'the engine never starts a spell', case: 'warrens', edits: [['src/core/hunt/monster-spells.js', '      if (begin(inst, sc, u, id, spellOn(mrow, id))) break;', '      if (false && begin(inst, sc, u, id, spellOn(mrow, id))) break;']] },
+  { name: 'the engine never starts a spell', case: 'warrens', edits: [['src/core/hunt/monster-spells.js', '      if (!begin(inst, sc, u, id, sp)) continue;', '      if (true || !begin(inst, sc, u, id, sp)) continue;']] },
   /* and the data: a ground whose regulars cast no group spell */
   { name: 'the Turncoat throws no Smoke Pot', case: 'wickstead', edits: [[MON, "    spells: ['smoke_pot'],\n", '']] },
 ];

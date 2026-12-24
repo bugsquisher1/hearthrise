@@ -15,7 +15,7 @@ export const LINK = {
   done_tamsin_pays_for_tasks_a_day_so: 'A Tamsin paga {perDay} tarefas por dia, então esta será paga {left}.',
   after_the_reset_in: 'depois do reinício, em {left}',
   done_make_room_in_your_bag_for_what: 'Abra espaço na bolsa para o que a Tamsin vai dar.',
-  done_tamsin_pays_when_you_are_back_in: 'Recompensa ao voltar à cidade',
+  done_tamsin_pays_when_you_are_back_in: 'Recompensa ao Voltar à Cidade',
   done_visit_tamsin_to_be_paid: 'Visite a Tamsin para receber.',
   an_item: '{item}',
   a_item: '{item}',

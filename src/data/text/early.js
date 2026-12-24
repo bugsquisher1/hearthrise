@@ -188,7 +188,7 @@ export const EARLY_TEXT = Object.freeze({
   gs_talents: 'Open Talents. The number on the button shows the Talent Points ready to spend.',
   gs_tree: 'Each Level from Level {level} to Level {to} grants a Talent Point. Spend points to unlock talents and make abilities stronger.',
   gs_on: 'Next',
-  gs_auto: 'Turn on Auto-Allocate Points and choose a Road. It spends your points on that Road first, then on the other Roads, now and at every new Level. Resets are free until Level {level}.',
+  gs_auto: 'Turn on Auto-Allocate Points and choose a Road. Available points and points from new Levels go to that Road first, then to the other Roads. Resets are free until Level {level}.',
   gs_tasks: 'Open Tasks, then press Task Board.',
   gs_tank: 'Challenge forces nearby enemies to attack {name} instead of the rest of the party. Press {name} in the Party list to see it on the Action Bar.',
   gs_bars: 'Press {name} in the Party list to set that hero\'s Action Bar and Combat Rules.',

@@ -18,7 +18,7 @@ export const LINK_TEXT = Object.freeze({
   after_the_reset_in: 'after the reset in {left}',
   done_make_room_in_your_bag_for_what: 'Make room in your bag for what Tamsin gives you.',
   /* a done task while hunting: the status, never a sentence about the player (iron play-test P1-4); the HUD drops the "Done. " */
-  done_tamsin_pays_when_you_are_back_in: 'Reward on return to town',
+  done_tamsin_pays_when_you_are_back_in: 'Reward on Return to Town',
   done_visit_tamsin_to_be_paid: 'Visit Tamsin to be paid.',
   an_item: 'an {item}',
   a_item: 'a {item}',

@@ -985,12 +985,18 @@ const ARMS = {
       const spent = (KIT_FACES[r.kind] || []).map(rate).filter((x) => x > 0);
       const per = rate(r.face) || (spent.length ? Math.min(...spent) : 0);
       /* lane/job-input-ratio: a material lands one catalogue unit of what its consumer spends (Catch Shrimp 146, Mine Rune Essence 50) */
-      const unit = CAT.named.flatMap((nm) => nm.inputs.filter((i) => i.face === r.face).map((i) => (RECIPES.find((x) => x.id === nm.id) || { inputs: {} }).inputs[r.face] / i.n)).find((x) => x > 0);
+      /* a recipe that takes a share of it as the first band's good (KINDS `early`, 09 4.23) stood for a whole set of it: a drink its own hour's count, a bar or a plank both faces' */
+      const hourOf = (x) => Math.max(1, Math.round((STORE_KIT.refRestore * KINDS[x.kind].split) / CONSUMABLES[x.face].amount));
+      const setOf = (x, face) => (!x.early ? x.inputs[face] : KINDS[x.kind].line === 'meal' ? hourOf(x) : Object.values(x.inputs).reduce((a, n) => a + n, 0));
+      const unit = CAT.named.flatMap((nm) => nm.inputs.filter((i) => i.face === r.face).map((i) => setOf(RECIPES.find((x) => x.id === nm.id) || { inputs: {} }, r.face) / i.n)).find((x) => x > 0);
       const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount))
         : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : unit || 1;
       const s = rows.find((x) => x.recipe === r.id);
-      if (r.out !== want || !s || s.out !== want) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
-      if (k.line === 'meal' && Object.values(r.inputs).some((n) => n !== r.out)) p.push(r.id + ' spends ' + js(r.inputs) + ' for ' + r.out + ': a cook is one raw good for one');
+      /* a drink of two crops lands its hour's count to the nearest small lots (09 4.23, src/core/trades.js smallLots): within a fortieth of it */
+      const lands = k.line === 'meal' && r.early ? Math.abs(r.out / want - 1) <= 1 / 40 : r.out === want;
+      if (!lands || !s || s.out !== r.out) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
+      /* the early share's own goods are tests/kit-recipes.mjs KR-EARLY's and catalogue-coherence C21's: here its own crop is the set less that share */
+      if (k.line === 'meal' && Object.entries(r.inputs).some(([id, n]) => id !== r.early && (r.early ? Math.abs(n / (r.out * (1 - k.early.share)) - 1) > 1 / 20 : n !== r.out))) p.push(r.id + ' spends ' + js(r.inputs) + ' for ' + r.out + ': a cook is one raw good for one');
       if (k.line === 'charge' && per > 0) {
         /* (2b) a charge: one set's fee a shot under the store's shot (its use price over the sheaf) at the band's step */
         const basic = BASIC_SUPPLIES.find((b) => b.partner === r.face);

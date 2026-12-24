@@ -149,7 +149,7 @@ function useOf(o) {
 }
 
 /* THE WORKSTATIONS AND THE TOOL (1502-work-benches.sql §4 hr_work_view, the answer's `work`): null while the benches are dark. Every price is
-   the server's and is priced again by hr_bench_buy. */
+   the server's and is priced again by hr_bench_buy_shown. */
 function benchesOf(w) {
   if (!isObj(w)) return null;
   const tool = isObj(w.tool) ? { lifeMs: count(w.tool.life_ms), price: count(w.tool.price), wearsFrom: count(w.tool.wears_from) } : null;

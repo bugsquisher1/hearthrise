@@ -8,22 +8,6 @@
   "Two branches merge here by themselves (.gitattributes merge=union). If the merged list is not",
   "what the merged migrations build, the check says which object, and --write settles it."
  ],
- "generated": "2026-12-24",
- "digest": "1286c353d3b7eab71bc22770e037b38e998c3f51b92792428ea5f3ef8a0f7354",
- "digest": "f958e1c5aacad25b873645b5bf6d1fc9b62aa03613462dd06a6955b6261e0bfd",
- "counts": {
-  "relations": 515,
-  "functions": 1484,
-  "policies": 127,
-  "indexes": 753,
-  "triggers": 187,
-  "constraints": 2416,
-  "columns": 3093,
-  "constraints": 2415,
-  "columns": 3092,
-  "rls": 467,
-  "event_triggers": 1
- },
  "known_production_delta": null,
  "inventory": {
   "relations": [
@@ -641,6 +625,7 @@
    "hr_base_colors_problem(p_colors jsonb)",
    "hr_base_regions()",
    "hr_bench_buy(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_idem uuid)",
+   "hr_bench_buy_shown(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_goods jsonb, p_idem uuid)",
    "hr_bench_gift()",
    "hr_bench_makes(p_user uuid, p_slot integer, p_bench text)",
    "hr_bench_run_view(p_user uuid, p_slot integer)",

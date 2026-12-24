@@ -168,6 +168,8 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/abilities.js#RETIRED_MOVES', why: 'the last numbers of a move no weapon casts: its Talents and an old report word themselves from them, the engine reads none' },
   { at: 'src/core/hunt/abilities.js#effect', why: 'a percent to permille conversion (x10) for the mark' }, { at: 'src/core/hunt/abilities.js#regenMana', why: 'unit conversions of the mana regen (its number is regen.mana)' },
   { at: 'src/core/elements.js#elementPermille', why: 'a percent to permille conversion (x10)' }, { at: 'src/core/action-rules.js#*', why: 'hunt end checks in ms and the death share\'s unit (its number is level.death-loss)' },
+  { at: 'src/core/trades.js#smallLots', why: 'float epsilon of the nearest-lots compare (09-crafting 4.23)' },
+  { at: 'src/data/trades.js#EARLY_LOT_MOST', why: 'the largest smallest order of a two-crop drink: how finely an amount can be typed, no pay, price or pace reads it (09-crafting 4.23, KR-EARLY)' },
   { at: 'src/core/upgrade-pick.js#EPS', why: 'float epsilon of the better-piece compare (lane/c-company, D-2)' },
   { at: 'src/core/upgrade-pick.js#resistsLost', why: 'a permille to whole percent points conversion (/10) of the engine\'s capped resist profile, for the "Needs you" words' },
   { at: 'src/core/upgrade-pick.js#companyWearLines', why: 'a size cap on one press\'s wear list (at most 48 lines): a request bound, not a balance number' },

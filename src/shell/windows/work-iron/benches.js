@@ -2,7 +2,7 @@
 // src/shell/windows/work-iron/benches.js — THE WORKSTATIONS (1502-work-benches.sql; the owner's approved Work screen, 2026-12-22): one bench a
 // making trade (Kitchen, Forge, Workshop, Library), bought tier by tier for the whole account, each tier faster than the one before. The panel
 // lies over the board: every tier of every bench drawn, owned ones lit, the next one with the server's price and its Buy, the rest with the
-// Level that opens them. A Buy asks first; the yes sends ONE hr_bench_buy of that tier at the shown price (trade-intents.js buyBench).
+// Level that opens them. A Buy asks first; the yes sends ONE hr_bench_buy_shown of that tier at the shown price and materials (trade-intents.js buyBench).
 // While the benches are dark (the jobs read carries no `work`) every bench stands at its first tier with no price and no Buy.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/bench.js';
@@ -136,10 +136,15 @@ export function actTiers(ctx, st, view, action, el, repaint) {
   }
   if (action === 'confirm-no' && view.ask && view.ask.kind === 'tier') { view.ask = null; repaint(); return true; }
   if (action === 'confirm-yes' && view.ask && view.ask.kind === 'tier') {
-    const a = view.ask;
+    const a = view.ask, next = (benchOf(st, a.trade) || {}).next;   // the question's materials are drawn from it
     view.ask = null;
+    if (!next || next.tier !== a.tier) { repaint(); return true; }
     /* bought: the jobs read carries the benches, so it is asked again at once and the new tier lights as soon as it answers */
-    runIntent(sc, repaint, () => buyBench(ctx.account, st.cs, a.trade, a.tier, a.price), t('bench.tier_buying'),
+    runIntent(sc, repaint, async () => {
+      const r = await buyBench(ctx.account, st.cs, a.trade, a.tier, a.price, next.goods);
+      if (!r.ok) askAgain(st.cs);   // a refusal was made on an old list
+      return r;
+    }, t('bench.tier_buying'),
       () => { askAgain(st.cs); return t('bench.tier_bought', { tier: t('bench.tier_' + a.tier), bench: t('bench.bench_' + a.trade) }); }, st.cs);
     return true;
   }

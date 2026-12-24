@@ -181,6 +181,7 @@ const quote = (/** @type {string} */ s) => '\'' + s.replace(/'/g, '\\\'') + '\''
 const imp = (/** @type {string} */ p) => import(pathToFileURL(join(ROOT, p)).href);
 const { OPENING_MOVES } = await imp('src/data/danger.js'), { TRAITS } = await imp('src/data/traits.js'), { GROUND_PACKS } = await imp('src/data/grounds/index.js'), { OPEN_GROUNDS } = await imp('src/data/hunt-grounds.js');
 const argv = process.argv.slice(2), ids = (argv[0] || '').split(',').filter((g) => g && !g.startsWith('--'));
+if (argv[1] && !argv[1].startsWith('--')) { console.error('open-ground: put commas between the grounds, no spaces (' + ids.concat(argv[1]).join(',') + ')'); process.exit(2); }
 if (!ids.length) die('usage: node tools/open-ground.mjs <ground>[,<ground>] [--from <NNNN>] [--pay <in.json>]', 2);
 for (const g of ids) {
   if (!OPENINGS[g]) die(g + ' has no opening written (OPENINGS): it is open already, or its cache has no name yet');

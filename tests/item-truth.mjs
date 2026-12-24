@@ -194,7 +194,7 @@ const MUTANTS = [
   { name: 'the scale reads no ammo again', rule: 'IT-1', edits: [[A, '+ (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);', '+ mightSteps(source);']] },
   { name: 'the card says the old bane', rule: 'IT-2', edits: [['src/core/upgrade-pick.js', 'export const banePctOf = (mult) => heldMorePct(Math.round((mult - 1) * 1000));', 'export const banePctOf = (mult) => Math.round((mult - 1) * 100);']] },
   { name: 'bane adds nothing', rule: 'IT-2', edits: [[A, 'held(stepsOf(int(c.banePm || 1000) / 1000))', '0']] },
-  { name: 'the page says the old weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'const more = (pct) => (scale ? heldMorePct(pct * 10) : pct);', 'const more = (pct) => pct;']] },
+  { name: 'the page says three times the weakness', rule: 'IT-3', edits: [['src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage)', 'damagePct: 3 * pctOf(WEAKNESS_BONUS.damage)']] },
   { name: 'the Hall reads no Trait or Temper again', rule: 'IT-4', edits: [[D, '  if (by) { const at', '  if (false) { const at']] },
   { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
   { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(level) / refHealth(scaleRow(g).refLevel))', '1']] },

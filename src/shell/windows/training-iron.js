@@ -28,6 +28,7 @@ import { still } from './town-iron/strip.js';
 import { along, paintStick, HIGH } from './training-iron/stick.js';
 import { itemsHtml, useTip } from './training-iron/items.js';
 import { aheadHtml, hoursPart, stopsHtml } from './training-iron/results.js';
+import { whileOpen } from '../while-open.js';
 
 /* the stick, in art px: the left column's width at two screen px each */
 const STICK = 388;   // CSS px wide, of whole art px
@@ -40,8 +41,7 @@ function build(root, ctx, sc) {
     + '<div class="tr-side"><div class="tr-c"><div data-part="stops"></div><div data-part="ahead"></div></div><div class="tr-wing" data-part="hours"></div></div></div>'
     + '<div class="tr-foot"><p class="tr-said" role="status" aria-live="polite"></p><div class="tr-facts"></div><div class="tr-acts"></div></div>';
   /* Escape shuts the open list and only that, wherever the focus is: heard before the page's own (review T111; ./market/iron.js) */
-  const win = ctx.doc.defaultView, onKey = (/** @type {KeyboardEvent} */ e) => {
-    if (!root.isConnected) { win.removeEventListener('keydown', onKey, true); return; }
+  whileOpen(root, ctx.doc.defaultView, 'keydown', (/** @type {KeyboardEvent} */ e) => {
     const view = viewOf(sc);
     const shut = e.key === 'Escape' && view.open && root.getClientRects().length;
     if (!shut) return;
@@ -49,8 +49,7 @@ function build(root, ctx, sc) {
     e.stopPropagation();
     view.open = null;
     ctx.refresh('training');
-  };
-  win.addEventListener('keydown', onKey, true);
+  });
   /* a press anywhere else shuts the open list */
   root.addEventListener('click', (e) => {
     const view = viewOf(sc);

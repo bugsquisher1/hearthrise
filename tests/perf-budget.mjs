@@ -513,7 +513,8 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   const di = CanvasRenderingContext2D.prototype.drawImage;
   CanvasRenderingContext2D.prototype.drawImage = function (...r) { blits.n++; return di.apply(this, r); };
   const still = (clock) => ({ hero: { x: 20, y: 18, anim: 'idle', dir: 'e' }, units: [{ id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t: clock });
-  a.sync(still(t)); a.sync(still(t));
+  /* it came to rest out of frames that all differed: held within a few (canvas-backend.js UNREAD_FRAMES; world-core.mjs W5 counts them) */
+  for (let i = 0; i < 10; i++) a.sync(still(t));
   const k0 = a.snapshot().kept; blits.n = 0;
   for (let i = 0; i < 100; i++) a.sync(still(t));
   const k1 = a.snapshot().kept;

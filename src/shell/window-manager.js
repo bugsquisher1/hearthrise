@@ -238,11 +238,20 @@ export function createWindowManager(o) {
     pages.delete(id);   // a host takes its page with it
   }
 
+  /* ONE PRESS, ONE PAINT: a listener draws the whole HUD round the windows, so a window that takes another's place is told once, when both are
+     done (told per window, every press on an open window's neighbour painted it all twice, 2026-12-24). */
+  let held = 0, owed = false;
   function emit() {
+    if (held) { owed = true; return; }
     for (const fn of listeners) fn({ open: open.slice() });
   }
+  function once(fn) {
+    held++;
+    try { return fn(); } finally { if (!--held && owed) { owed = false; emit(); } }
+  }
 
-  function openWindow(id) {
+  const openWindow = (id) => once(() => openNow(id));
+  function openNow(id) {
     if (!rows.has(id)) return false;
     const by = opener && opener !== id && live().includes(opener) ? opener : null;
     /* a page of the window the press was in: its host shows it, raised */
@@ -332,7 +341,8 @@ export function createWindowManager(o) {
 
   /* THE PLAYER SHUTS A WINDOW (Esc, its X, its key again): one at a time, the windows it took the place of come back, as a stacked dock
      would still show them under it (critic audit 2026-12-21: Character, Hunts, Esc left no window and a second Esc opened Settings). */
-  function dismiss(id) {
+  const dismiss = (id) => once(() => dismissNow(id));
+  function dismissNow(id) {
     if (o.mayShut && live().includes(id) && !o.mayShut(id)) return false;   // unsaved changes: the window asks, and stays
     const host = hostOf(id) || id, was = live().includes(host) ? tookPlace.get(host) : null;
     if (!close(id)) return false;

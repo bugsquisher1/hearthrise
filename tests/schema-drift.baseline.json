@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-24",
- "digest": "b80d19143d194e41856732e92f940ec4cb883e0fd2bcf72e201575eda53e04ed",
+ "digest": "1379b4c5e44fb225c29cc103fef9d1df82be7a3c0745652303ad3cf381d39443",
  "counts": {
   "relations": 515,
-  "functions": 1480,
+  "functions": 1481,
   "policies": 127,
   "indexes": 753,
   "triggers": 187,
@@ -635,6 +635,7 @@
    "hr_base_colors_problem(p_colors jsonb)",
    "hr_base_regions()",
    "hr_bench_buy(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_idem uuid)",
+   "hr_bench_buy_shown(p_slot integer, p_trade text, p_tier integer, p_price bigint, p_goods jsonb, p_idem uuid)",
    "hr_bench_gift()",
    "hr_bench_makes(p_user uuid, p_slot integer, p_bench text)",
    "hr_bench_run_view(p_user uuid, p_slot integer)",

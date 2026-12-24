@@ -1615,6 +1615,11 @@
         "bytes": 1803339,
         "on": "2026-12-24",
         "why": "a drink, a Tempering Salts and a Tool Haft take a share of their material as the first band's good (09-crafting 4.23): the share on three kinds, the rule that reads it and its check, 0.8 KB"
+      },
+      {
+        "bytes": 1803982,
+        "on": "2026-12-24",
+        "why": "early goods in small lots (09-crafting 4.23): src/core/trades.js cuts a two-crop drink's set into equal lots of 20 or fewer, so an exact order is never refused"
       }
     ]
   }

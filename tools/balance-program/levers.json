@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "7b8535c5c5739314",
+ "authored": "8517c8f11b186c70",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 973,
-  "typed": 43185,
+  "bindings": 975,
+  "typed": 43187,
   "files": 397,
   "lever": 345,
-  "notLever": 628,
+  "notLever": 630,
   "unclaimed": 0
  },
  "problems": [],
@@ -12039,7 +12039,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 106,
+    "mentionCount": 107,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16407,7 +16407,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 106,
+    "mentionCount": 107,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -20500,6 +20500,14 @@
   {
    "at": "src/core/action-rules.js#*",
    "why": "hunt end checks in ms and the death share's unit (its number is level.death-loss)"
+  },
+  {
+   "at": "src/core/trades.js#smallLots",
+   "why": "float epsilon of the nearest-lots compare (09-crafting 4.23)"
+  },
+  {
+   "at": "src/data/trades.js#EARLY_LOT_MOST",
+   "why": "the largest smallest order of a two-crop drink: how finely an amount can be typed, no pay, price or pace reads it (09-crafting 4.23, KR-EARLY)"
   },
   {
    "at": "src/core/upgrade-pick.js#EPS",

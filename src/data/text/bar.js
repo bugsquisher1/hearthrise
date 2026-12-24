@@ -122,7 +122,7 @@ export const BAR_TEXT = Object.freeze({
   effect_patch_slows: 'Enemies on it deal {pct}% less damage',
   effect_deepens: 'Each hit by this hero adds a stack of {status}, up to {n}',
   effect_spreads: 'Copies this hero\'s curses on the target to enemies within {n} tiles',
-  effect_drinks: 'Restores {pct}% of the damage dealt by curses as health for {secs}s',
+  effect_drinks: 'For {secs}s, this hero heals for {pct}% of the damage its curses deal',
   effect_status_for_bares: 'Causes {status} for {secs}s: enemy resistances have no effect',
   effect_status_for_burst: 'If the target dies within {secs}s, enemies within {n} tiles take {pct}% of its max HP',
   effect_cleanse: 'Removes harmful effects',

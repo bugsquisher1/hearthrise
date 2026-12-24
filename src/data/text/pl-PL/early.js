@@ -176,7 +176,7 @@ export const EARLY = {
   gs_close_talents: 'Zamknij Talenty, aby przejść dalej.',
   gs_close_tally: 'Zamknij Zlecenia Tamsin, aby przejść dalej.',
   gs_talents: 'Otwórz Talenty. Liczba na przycisku to punkty talentów do wydania.',
-  gs_tree: 'Każdy Poziom od Poziomu {level} do Poziomu {to} daje punkt talentu. Wydawaj punkty, aby odblokować talenty i wzmocnić umiejętności.',
+  gs_tree: 'Każdy Poziom od {level} do {to} daje punkt talentu. Wydawaj punkty, aby odblokować talenty i wzmocnić umiejętności.',
   gs_on: 'Dalej',
   gs_auto: 'Włącz Automatyczny przydział punktów i wybierz Drogę. Punkty są wydawane na tej Drodze, teraz i na każdym nowym Poziomie. Resety są darmowe do Poziomu {level}.',
   gs_tasks: 'Otwórz Zadania i kliknij Tablicę zleceń.',

@@ -545,10 +545,16 @@ const CUT_LINES_MANY = Object.freeze({
   heavy: '{a} weighted heavy so they hit harder. They are harder to aim',
   fine: CUT_LINES.fine,
 });
+/* ...and a book is written, not balanced or weighted (a fresh reader, 2026-12-23) */
+const CUT_LINES_BOOK = Object.freeze({
+  ...CUT_LINES,
+  true: '{a} written in a small, careful hand, so its curses rarely miss. They hit a little lighter',
+  heavy: '{a} written in thick, heavy ink, so its curses hit harder. They miss more often',
+});
 /* "A bronze helm", and a name in the plural with none ("Leather boots", never "A leather boots": plurals.js aName). Fine names its piece bare
    ("Steel platelegs made with care"), so a pair reads as well as a helm */
 for (const [id, c] of Object.entries(CUT_OF)) {
   if (Object.prototype.hasOwnProperty.call(ITEM_DESC, id)) throw new Error('cut ' + id + ' already has its own line');
-  if (ITEMS[c.base]) ITEM_DESC[id] = (namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
+  if (ITEMS[c.base]) ITEM_DESC[id] = (ITEMS[c.base].discipline === 'grimoire' ? CUT_LINES_BOOK : namedMany(ITEMS[c.base].n) ? CUT_LINES_MANY : CUT_LINES)[c.cut].replace('{a}', aName(ITEMS[c.base].n))
     .replace('{n}', bare(ITEMS[c.base].n)).replace('{one}', /hatchets$/i.test(ITEMS[c.base].n) ? 'ones' : /s$/i.test(ITEMS[c.base].n) ? 'pair' : 'one');
 }

@@ -208,7 +208,7 @@ export const BOOK = Object.freeze({
   feeds_level: 'Zdrowie, punkty talentów i dostęp do lepszego wyposażenia',
   trains_melee: 'Obrażenia zadane mieczem, toporkami, młotem lub maczugą',
   feeds_melee: 'Celność wręcz i Maksymalny Cios',
-  trains_ranged: 'Obrażenia zadane z łuku, kuszy lub oszczepu',
+  trains_ranged: 'Obrażenia zadane łukiem, kuszą lub oszczepem',
   feeds_ranged: 'Celność dystansowa i Maksymalny Cios',
   trains_magic: 'Mana wydana na czary',
   feeds_magic: 'Celność czarów i Maksymalny Cios',

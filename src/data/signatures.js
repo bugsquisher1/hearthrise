@@ -362,7 +362,7 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'interrupt', of: 'stagger', do: 'shield', pm: 100 }] }),
   ledgehide_breeches: sig({ id: 'ledgehide_breeches', n: 47, name: 'Ledgehide Breeches', slot: 'pants', move: 'parry',
     home: { kind: 'monster', id: 'ledge_wyvern' }, best: { seat: 'melee_dps', ground: 'wyvern_roost' },
-    tip: 'Parry also guards an ally: it can answer a monster next to you winding up a blow at another hero. Shield Brace or Hold Ground: heals you for 8% of max health',
+    tip: 'Parry also guards allies: it can counter an attack that a monster next to you is winding up against another hero. Shield Brace or Hold Ground: heals you for 8% of max health',
     reacts: [{ on: 'windup', within: 1, do: 'cast', move: 'parry' }, { on: 'cast', of: 'shield_brace', do: 'heal', to: 'self', pm: 80 }] }),
   troll_pickers_hooks: sig({ id: 'troll_pickers_hooks', n: 48, name: 'Troll Picker\'s Hooks', slot: 'weapon', weapon: 'axe', move: 'gash',
     home: { kind: 'monster', id: 'troll_picker' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
@@ -386,7 +386,7 @@ export const SIGNATURES = Object.freeze({
   /* Sallow Moss: a wreath of bog cotton off Old Sallow, who grew out of the drowned (base duskweave_helmet) */
   sallows_wreath: sig({ id: 'sallows_wreath', n: 51, name: 'Sallow\'s Wreath', slot: 'helmet', move: 'green_sickness',
     home: { kind: 'monster', id: 'old_sallow' }, best: { seat: 'healer', ground: 'sallow_moss' },
-    tip: 'Green Sickness, Nettle Field or Turn the Page: every hero of your party heals 3.5% of max health',
+    tip: 'Green Sickness, Nettle Field or Turn the Page: every hero in your party heals for 3.5% of max health',
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'heal', to: 'party', pm: 35 }, { on: 'cast', of: 'turn_the_page', do: 'heal', to: 'party', pm: 35 }] }),
   /* the Cobalt Delvings: Gaffer Nibb's idol, the one the kobolds dig for (base cobalt_necklace) */
   kobold_idol: sig({ id: 'kobold_idol', n: 52, name: 'Kobold Idol', slot: 'necklace', move: 'flame_strike',

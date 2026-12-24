@@ -46,7 +46,7 @@ export const PREP = {
   go_no_weapon: 'Arma: nenhuma',
   ready_no_weapon: 'Arma: nenhuma',
   fights_tank: 'Requer uma espada e um escudo',
-  fights_melee_dps: 'Requer espada, machadinhas, martelo ou clava (sem escudo)',
+  fights_melee_dps: 'Requer espada, machadinhas, martelo, clava ou foice (sem escudo)',
   fights_ranger: 'Requer um arco ou uma besta',
   fights_skirmisher: 'Requer um dardo',
   fights_mage: 'Requer uma varinha ou um tomo',

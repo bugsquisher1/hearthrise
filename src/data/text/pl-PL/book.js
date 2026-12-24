@@ -206,7 +206,7 @@ export const BOOK = Object.freeze({
   total_xp: 'Łączne XP',
   trains_level: 'Zabijanie stworzeń',
   feeds_level: 'Zdrowie, punkty talentów i dostęp do lepszego wyposażenia',
-  trains_melee: 'Obrażenia zadane mieczem, toporkami, młotem lub maczugą',
+  trains_melee: 'Obrażenia zadane mieczem, toporkami, młotem, maczugą lub kosą',
   feeds_melee: 'Celność wręcz i Maksymalny Cios',
   trains_ranged: 'Obrażenia zadane łukiem, kuszą lub oszczepem',
   feeds_ranged: 'Celność dystansowa i Maksymalny Cios',

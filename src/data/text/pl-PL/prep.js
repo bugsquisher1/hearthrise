@@ -46,7 +46,7 @@ export const PREP = {
   go_no_weapon: 'Broń: brak',
   ready_no_weapon: 'Broń: brak',
   fights_tank: 'Wymaga miecza i tarczy',
-  fights_melee_dps: 'Wymaga miecza, toporków, młota albo maczugi (bez tarczy)',
+  fights_melee_dps: 'Wymaga miecza, toporków, młota, maczugi albo kosy (bez tarczy)',
   fights_ranger: 'Wymaga łuku albo kuszy',
   fights_skirmisher: 'Wymaga oszczepu',
   fights_mage: 'Wymaga różdżki lub grymuaru',

@@ -218,7 +218,7 @@ export const BOOK_TEXT = Object.freeze({
   total_xp: 'Total XP',
   trains_level: 'Killing creatures',
   feeds_level: 'Health, talent points and access to better equipment',
-  trains_melee: 'Damage with swords, hatchets, hammers and clubs',
+  trains_melee: 'Damage with swords, hatchets, hammers, clubs and scythes',
   feeds_melee: 'Melee accuracy and Maximum Hit',
   trains_ranged: 'Damage with bows, crossbows and javelins',
   feeds_ranged: 'Ranged accuracy and Maximum Hit',

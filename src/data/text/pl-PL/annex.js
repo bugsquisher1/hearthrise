@@ -306,7 +306,7 @@ export const ANNEX = {
   ld_arm_grimoire: 'Grymuar',
   ld_arm_casts: 'Różdżka lub grymuar',
   ld_arm_restoration: 'Kostur',
-  ld_arm_melee: 'Miecz, topory, młot lub maczuga',
+  ld_arm_melee: 'Miecz, topory, młot, maczuga lub kosa',
   ld_arm_other: 'inna broń',
   ld_level: 'Poziom {n}',
   ld_normal: 'Normalne',

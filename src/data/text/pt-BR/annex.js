@@ -306,7 +306,7 @@ export const ANNEX = {
   ld_arm_grimoire: 'Tomo',
   ld_arm_casts: 'Varinha ou Tomo',
   ld_arm_restoration: 'Cajado',
-  ld_arm_melee: 'Espada, Machados, Martelo ou Clava',
+  ld_arm_melee: 'Espada, Machados, Martelo, Clava ou Foice',
   ld_arm_other: 'outra arma',
   ld_level: 'Nível {n}',
   ld_normal: 'Normal',

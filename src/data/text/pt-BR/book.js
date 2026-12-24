@@ -206,7 +206,7 @@ export const BOOK = Object.freeze({
   total_xp: 'XP Total',
   trains_level: 'Matar criaturas',
   feeds_level: 'Vida, pontos de talento e acesso a equipamento melhor',
-  trains_melee: 'Dano com espadas, machadinhas, martelos e clavas',
+  trains_melee: 'Dano com espadas, machadinhas, martelos, clavas e foices',
   feeds_melee: 'Precisão corpo a corpo e Golpe Máximo',
   trains_ranged: 'Dano com arcos, bestas e dardos',
   feeds_ranged: 'Precisão à distância e Golpe Máximo',

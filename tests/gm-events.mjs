@@ -20,7 +20,7 @@
 //   GE-CAP     were two ever on at once, a kill pays +25% and no more
 //   GE-VIEW    the envelope carries the names, the line and the decorations to every account; a cancelled event is not listed; one just over is, as `over`
 //   GE-SAY     System says a start, its line, a moved end and an end, each once, whichever minute the announcer misses; a cancelled event is never named
-//   GE-LOG     each change is in the Game Master's log; the thirty-first change of a day is refused, a stop never is
+//   GE-LOG     each change is in the Game Master's log; the thirty-first change of a day is refused, a stop never is; past 120 reads a minute none is let in or logged
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ci-step: db-replay-11 | The Events page - Game Master only, the cap, one at a time, and no change moves XP already paid
@@ -136,6 +136,8 @@ const ARMS = {
     for (const [name, uid, o] of who.concat([['a visitor', null, { role: 'anon' }]])) for (const [what, r] of [['the event', await make(db, sent, { uid, ...o })], ['the moved end', await end(db, first.event.id, sent.from + 90 * MIN, { idem: kEnd, uid, ...o })]])
       if (o.role === 'anon' ? !r || r.code !== '42501' : js(r) !== REFUSED) bad.push(name + ' sending a copy of ' + what + ' was answered ' + js(r).slice(0, 200));
     const again = await make(db, sent);
+    const other = await end(db, id, null, { idem: kEnd });   // a key that answered for one event, sent for another
+    if (!other || other.ok !== false || other.error !== 'bad_idem') bad.push('a used key sent for another event was answered ' + js(other).slice(0, 200));
     if (!again || again.ok !== true || again.event.id !== first.event.id) bad.push('the Game Master\'s own repeat was answered ' + js(again).slice(0, 200));
     if (js(await q(db, 'select * from public.hr_gm_events order by id')) !== after) bad.push('a copied request changed an event');
     await db.query('update public.hr_gm_events set ends_at = starts_at where event_id = $1', [first.event.id]);
@@ -333,6 +335,12 @@ const ARMS = {
     if (!m || m.error !== 'day_limit') bad.push('the thirty-second was answered ' + js(m));
     if (!s || s.ok !== true) bad.push('a stop past the day\'s bound was answered ' + js(s));
     if ((await one(db, `select count(*)::int from public.maintenance_alerts where ref like 'gm-day-cap:%:event:%' and severity = 'critical'`)) !== 1) bad.push('the bound raised no alert, or more than one');
+    /* past the minute's bound a read is refused and is no row: the log can't be grown without end */
+    await db.query('delete from public.hr_rate_counters');
+    const rows0 = await one(db, 'select count(*)::int from public.hr_gm_log');
+    let last = null; for (let i = 0; i < 135; i++) last = await list(db);
+    const grew = (await one(db, 'select count(*)::int from public.hr_gm_log')) - rows0;
+    if (!last || last.error !== 'rate_limited' || grew !== 120) bad.push('135 reads in a minute wrote ' + grew + ' rows, the last answered ' + js(last).slice(0, 120));
     return bad;
   },
 };
@@ -355,6 +363,7 @@ const MUTANTS = [
   ['GE-CAP', 'two at once add up', FN.xp, 'least(min(w.hi), 1000 + sum(w.pm - 1000))', '(1000 + sum(w.pm - 1000))'],
   ['GE-VIEW', 'the names are not sent', FN.view, "'names', x.names,", "'names', null,"], ['GE-VIEW', 'a cancelled event is listed', FN.view, 'g.ends_at > g.starts_at and', ''],
   ['GE-SAY', 'a start is said every minute', FN.say, 'if v_ins = 1 and v_on then', 'if v_on then'], ['GE-SAY', 'a moved end is never said', FN.say, 'r.told_end <> r.ends_at', 'false'],
+  ['GE-LOG', 'a read past the bound is let in', FN.list, "'gm:read', 120", "'gm:read', 100000"], ['GE-DOOR', 'a used key ends another event', FN.end, "if v_no->>'ok' = 'true' and v_no->'event'->>'id' is distinct from p_event then", 'if false then'],
   ['GE-LOG', 'no bound on a day', FN.day, '< c_day then return false', '< 1000000 then return false'],
 ];
 

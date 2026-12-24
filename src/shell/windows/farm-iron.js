@@ -191,9 +191,9 @@ function plotPanel(ctx, st, sc, p) {
   return { top: { crop: p.crop, stage: stageOf(st, p), wet: !p.ready && !p.waterable }, pan, foot: actsHtml(plotPresses(st, sc, p, i, held, price), back()) };
 }
 
-/* the seeds an empty plot can take, then the next few that ask for more Farming or better soil */
+/* the seeds an empty plot can take, then the next few that ask for more Farming or better soil; a retired crop still grows and is never sown (farm-body.js patchSow) */
 function seedList(st) {
-  const tier = new Set(unlockedCrops(st.land.plotLevel)), all = Object.keys(CROPS).map((id) => {
+  const tier = new Set(unlockedCrops(st.land.plotLevel)), all = Object.keys(CROPS).filter((id) => !('retired' in CROPS[id])).map((id) => {
     const why = st.farming === null ? t('farm.why_reading') : st.farming < CROPS[id].req ? t('estate.needs_farming_full', { level: CROPS[id].req }) : !tier.has(id) ? t('estate.needs_soil', { level: requiredPlotLevel(id) }) : '';
     return { id, why, held: st.seeds.get(CROPS[id].seed) || 0 };
   });

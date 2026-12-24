@@ -47,6 +47,7 @@ import { loadoutRack } from '../town-iron/loadout-rack.js';
 import { hideTip, showHtml } from '../item-tip.js';
 import { basicPress, draftDirty, dropDraft, gearOf, patchDraftTarget, pickSetup, readPicked, saveDraft as saveCopy } from './builder.js';
 import { awayOf, changesOf, differs, freeTip, gearHtml, gearOfLoadout, gearTip, onHands, patchBar, readBar, slotTip } from './loadout-bar.js';
+import { openChoice } from '../../company-chores.js';
 import { firstFree, keepPick, midHuntUse, useSetup, sendName } from './setups.js';
 
 const STANDS = ACTION_SET_LIMITS.presets;
@@ -87,6 +88,8 @@ const lookFor = (s, x) => {
 };
 /* the loadout in use, its own gear on: after a swap in a hunt the bar alone is its (setups.js midHuntUse) */
 const isWorn = (x) => x.inUse && !!x.row && x.row.wearing !== false;
+/* the gear drawn is what the hero wears or goes back to: New Loadout's, and the one in use, in town. Another loadout's is changed once it is equipped */
+const wears = (s) => !s.hunting && (s.form || (!!s.on && isWorn(s.on)));
 const asking = (sc, s) => (sc.leave && s.dirty ? 'leave' : s.on && sc.arming === s.on.preset ? 'delete' : sc.armingEquipped && s.on ? 'overwrite' : '');
 
 /* ── THE BOARDS ── */
@@ -249,7 +252,7 @@ export function patchLoadouts(host, ctx, sc, repaint) {
     sc.unnamed = s.form ? t('annex.ld_n', { n: s.next }) : '';   // what a loadout saved with no name is called (setups.js saveNew)
     const field = q('.ld-head .hw-preset-name');
     if (field) prop(field, 'disabled', sc.pending);
-    markup(q('.ld-gear'), gearHtml(ctx, s.gear, s.changes, s.away));
+    markup(q('.ld-gear'), gearHtml(ctx, s.gear, s.changes, s.away, wears(s)));
     const bar = readBar(s.cs, sc.draft, s.view);
     patchBar(q('.ld-bar'), ctx, bar, sc.drag, sc.pending || !sc.draft);
     cls(q('.ld-barwrap'), 'is-named-long', bar.groups[bar.groups.length - 1].id === 'group_support_attack');
@@ -329,7 +332,15 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
     if (html) showHtml(ctx.doc, on, 'ld|' + key + '|' + sc.picked + '|' + (sc.draft ? draftKey(sc.draft) : '') + '|' + s.hunting, html);
     return false;
   }
-  if (action === 'ld-tip') return click;
+  /* a press on its gear opens that slot in the Inventory (2026-12-24: it answered none) */
+  if (action === 'ld-tip') {
+    const slot = /^gear\.(.+)$/.exec(el.getAttribute('data-tip') || ''), key = ev.type === 'keydown' && (ev.key === 'Enter' || ev.key === ' ');
+    if (!slot || !(click || key) || !wears(readOf(ctx, sc, repaint))) return click;
+    if (key) ev.preventDefault();
+    hideTip(ctx.doc, true);
+    openChoice(ctx, { place: { slot: slot[1] } }, null);
+    return true;
+  }
   if (action === 'ld-name') {
     const k = nameKey(ev);
     if (!k) return false;

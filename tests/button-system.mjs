@@ -104,13 +104,11 @@ export const CONTROLS = Object.freeze({
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
-  // Preparation's grid (hunt-iron-prep.js): a hero's food, drink, ammo or rune is that square with its count under it, pressed whole to change it
-  'hp-cell': 'row',
   'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
   // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
   'cfa-ab': 'row', 'cfa-row': 'row',
-  // Preparation's grid of the new interface (hunt-iron-prep.js): what a hero carries, a row of the list of gear
-  'hp-cell': 'row',
+  // the new Hunts window: a hero's card under the map, a supply in Preparation's table (2026-12-24)
+  'hi-seat': 'row', 'hp-cell': 'row',
   /* the Depth Guide of the new interface (depth-guide.js): its book's tabs */
   'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card

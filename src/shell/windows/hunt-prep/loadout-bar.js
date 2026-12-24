@@ -84,10 +84,11 @@ export function awayOf(cs, gear, changed, nameAt) {
 
 const nameOfGear = (g) => (g.piece ? pieceName(g.piece) : itemName(g.id));
 const slotLabel = (slot) => EQUIP_SLOT_META[slot].label;
-export function gearHtml(ctx, gear, changed, away) {
+export function gearHtml(ctx, gear, changed, away, press = false) {
+  const role = press ? 'button' : 'img';   // the hero's own gear: a press opens its slot in the Inventory
   return GEAR.map((slot) => {
-    const g = gear[slot], tip = ' data-hs-act="ld-tip" data-tip="gear.' + slot + '" tabindex="0" role="img"';
-    if (!g) return IK.sock({ eq: true, sil: slot, cls: changed.includes(slot) ? 'is-new' : '', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'gear.' + slot, role: 'img', 'aria-label': t('annex.ld_no_gear', { slot: slotLabel(slot) }) } });
+    const g = gear[slot], tip = ' data-hs-act="ld-tip" data-tip="gear.' + slot + '" tabindex="0" role="' + role + '"';
+    if (!g) return IK.sock({ eq: true, sil: slot, cls: changed.includes(slot) ? 'is-new' : '', attrs: { 'data-hs-act': 'ld-tip', 'data-tip': 'gear.' + slot, role, tabindex: press ? 0 : null, 'aria-label': t('annex.ld_no_gear', { slot: slotLabel(slot) }) } });
     return '<div class="ik-sock is-eq' + gem(g.piece, g.id) + (changed.includes(slot) ? ' is-new' : '') + (g.gone || away[slot] ? ' is-gone' : '') + '"' + tip + ' aria-label="' + esc(slotLabel(slot) + ', ' + nameOfGear(g)) + '">' + itemIconHtml(ctx.glyphs, g.piece || g.id) + '</div>';
   }).join('');
 }

@@ -128,7 +128,7 @@ export default definePack({
     /* BRILL'S CROSSBOW (the designer, 2026-12-13; one-hunt-ladder.md section 4): a named iron crossbow with Bane: Undead (+40%, core-model.js
        MAX_BANE_MULT, the Bramble Blade's grammar), the bow's answer at the Ford, as the Bramble Blade is the sword's on the Glade's vines. Its
        stats are the crossbow's at iron (tools/gen-gear.mjs); never a Trait base (a named piece) */
-    brills_crossbow: { n: 'Brill\'s Crossbow', icon: '🏹', v: 130, type: 'weapon', slot: 'weapon', weaponType: 'ranged', tier: 2, rarity: 'uncommon',
+    brills_crossbow: { n: 'Brill\'s Crossbow', icon: '🏹', v: 130, type: 'weapon', slot: 'weapon', weaponType: 'ranged', discipline: 'crossbow', twoHanded: true, tier: 2, rarity: 'uncommon',
       reqSkill: 'level', reqLv: 10, step: 1, bane: { class: 'undead', mult: 1.4 }, effects: ['bane'] },
   },
   itemText: {

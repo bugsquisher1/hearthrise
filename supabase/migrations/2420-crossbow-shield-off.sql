@@ -24,7 +24,7 @@ begin
     raise exception 'PRECONDITION: hr_hunt_weapons names no crossbow: apply 1931-weapon-abilities-hunt-sessions-catalogue first'; end if;
   -- the body is 1956's or, on a second apply, this file's own: a later file's change to it is never undone here
   if to_regprocedure('public.hr_shot_arm(text)') is null or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_shot_arm(text)'))
-       not in ('dc197b673146236d37eac9131efe58e1', '43422e01335e7b4437b5373ed3c5a6af') then
+       not in ('dc197b673146236d37eac9131efe58e1', 'b77287f5b13c15d1cc3f9f87d300fe26') then
     raise exception 'PIN: hr_shot_arm is neither 1956-crossbow-bolts-only''s body nor this file''s own: re-derive it'; end if;
 end $pre$;
 

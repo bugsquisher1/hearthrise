@@ -11,7 +11,7 @@ import { WEST } from '../data/world/town/plan.js';
 import { createSeeThrough } from './core/see-through.js';
 
 const NONE = Object.freeze([]);
-const ROWS = SEASONS.map((s) => ({ ...s, from: Date.parse(s.from), until: Date.parse(s.until) }));
+const ROWS = SEASONS.map((s) => ({ set: s.set, from: Date.parse(s.from), until: Date.parse(s.until), props: /** @type {[string, number, number][]} */ (/** @type {unknown} */ (s.props)) }));
 
 /** The row standing at `now` (ms), or null. */
 export const seasonAt = (now) => ROWS.find((s) => now >= s.from && now < s.until) || null;

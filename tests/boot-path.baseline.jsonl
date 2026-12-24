@@ -452,3 +452,4 @@
 {"id":"00550d97","on":"2026-12-23","move":{"town":{"gzipBytes":119}},"why":"A Got It on Next Steps is remembered for the account and a hall work comes last: the repeating house tip (tens of bytes, the set stood 1 byte under)"}
 {"id":"0990493e","on":"2026-12-23","move":{"town":{"gzipBytes":223}},"why":"Quickthorn Maze and Greenfire Smelter open (S-241b): their ten Slayer titles, two caches and Hunts rows, with their Portuguese and Polish"}
 {"id":"20669e4b","on":"2026-12-23","move":{"town":{"gzipBytes":103}},"why":"Chat, whispers and a hero's live frames join again after a tab slept (supabase-bootstrap.js, on the sign-in path: it must be on the client before any topic joins)"}
+{"id":"4230ad67","on":"2026-12-24","move":{"town":{"gzipBytes":520}},"why":"the Christmas tree by the Hearth (src/world/town-season.js, src/data/world/season.js): two small modules the town reads each frame; loading them on need split the bundle and cost more"}

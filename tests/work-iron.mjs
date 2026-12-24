@@ -151,7 +151,7 @@ async function checks(overrides, shots, opts) {
       await shot(page, 'work-iron-' + viewport.width);
       if (!r || r.tools.join() !== '1,1,5,1,12,24,1,1,1' || r.picked !== 'cooking' || r.job !== 'meal_b0') fails.push('WK-1 the rack or the pick' + at + ' reads ' + JSON.stringify(r));
       else if (!r.start || !r.convSeen || r.over || r.amount !== '438' || r.out !== '438 Cooked Shrimp' || r.name !== 'Cooked Shrimp' || r.takes !== '3h 39m' || !new RegExp('^13,1\\d\\d Cooking ' + THEN + '$').test(r.xp) || r.cost !== null
-        || r.lit !== 'Max' || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, 9h of work left/.test(r.tool) || r.day !== '8h' || !/^Resets In /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
+        || r.lit !== 'Max' || r.supply !== 'Enough for 4h 8m of party hunting, based on recent hunts.' || !/Kitchen Knife, breaks after 9h of work/.test(r.tool) || r.day !== '8h' || !/^Resets In /.test(r.resets)) fails.push('WK-1 the board' + at + ' reads ' + JSON.stringify(r));
       if (r && r.small.length) fails.push('WK-1 text under 12 px' + at + ': ' + r.small.slice(0, 3).join(' | '));
       if (errors.length) fails.push('WK-1 console errors' + at + ': ' + errors.slice(0, 2).join(' | '));
       if (runs('WK-2') && r && r.job === 'meal_b0') {
@@ -208,7 +208,7 @@ async function checks(overrides, shots, opts) {
         await click(page, '[data-hs-act="wjob"][data-id="bar_b0"]', 300);
         /* the crafted hammer: 15 h of life, 13 worn, so 2 h left (the Shop tool's 12 h would read it as spent; economy thread's review) */
         const hammer = await page.$eval(W + '.wk-board [data-f="tool"] > b', (b) => b.textContent);
-        if (hammer !== 'Smithing Hammer, 2h of work left') fails.push('WK-3 the crafted tool' + at + ' reads ' + JSON.stringify(hammer));
+        if (hammer !== 'Smithing Hammer, breaks after 2h of work') fails.push('WK-3 the crafted tool' + at + ' reads ' + JSON.stringify(hammer));
         /* Bronze Bars: 7 is all the ore allows; the board says so with no short block; Turnip Juice lacks every turnip */
         await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300);
         await click(page, '[data-hs-act="wjob"][data-id="meal_b1"]', 400);
@@ -417,7 +417,16 @@ async function checks(overrides, shots, opts) {
         if (gate !== 'Next Unlock Steel Bars Requires Sturdy Forge') fails.push('WK-4 a recipe that waits for its workstation reads ' + JSON.stringify(gate));
         await click(page, '.wk-tool[data-trade="fishing"]', 500);
         const safe = await page.evaluate((w) => [w + '.wk-in.is-tool small', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).textContent).join('|'), W);
-        if (safe !== 'No wear until hero Level 15|Fishing Rod, no wear until hero Level 15') fails.push('WK-4 a new company\'s rod reads ' + JSON.stringify(safe));
+        if (safe !== 'Unbreakable until hero Level 15|Fishing Rod, unbreakable until hero Level 15') fails.push('WK-4 a new company\'s rod reads ' + JSON.stringify(safe));
+        /* what happens from that Level on, on hover: the board's tool, the workstation's line, and an order's Tool row */
+        await click(page, '.wk-tool[data-trade="cooking"]', 500);
+        const row = await page.evaluate((w) => { const e = document.querySelector(w + '.wk-order [data-f="tool"]').lastElementChild; return [e.textContent, e.title, (document.querySelector(w + '.wk-bn-next') || {}).title].join('|'); }, W);
+        const later = 'From hero Level 15, this tool breaks after 12h of work. The next job then takes a new one from Storage or buys one for about 4,850 gp.';
+        if (row !== 'Kitchen Knife, unbreakable until hero Level 15|' + later + '|') fails.push('WK-4 a new company\'s Tool row reads ' + JSON.stringify(row));
+        await click(page, '.wk-tool[data-trade="fishing"]', 500);
+        const tips = await page.evaluate((w) => [w + '.wk-in.is-tool [title]', w + '.wk-bn-next'].map((q) => (document.querySelector(q) || {}).title).join('|'), W);
+        const made = later.replace('12h', '15h');   // the rod in hand is a crafted one
+        if (tips !== made + '|' + made) fails.push('WK-4 a new company\'s rod says on hover ' + JSON.stringify(tips));
         await shot(page, 'work-iron-tool-new');
         await shot(page, 'work-iron-tier-bought');
       } else if (tiers.some((t) => /!|gp/.test(t)) || tiers.length !== 4) fails.push('WK-4 dark benches offer a tier: ' + tiers.join('|'));
@@ -780,6 +789,7 @@ const MUTANTS = [
     ['WK-3 a short job hides its time', 'src/shell/windows/work-iron/order.js', ": pv ? leftSpan(pv.ms) : f.asking", ": f.asking"],
     ['WK-3 a short job previews one lot, not the amount', 'src/shell/windows/work-iron/order.js', "Math.ceil(ea.needs[id] * pv.times)", "ea.needs[id]"],
     ['WK-3 a short job loses the press to its maker', 'src/shell/windows/work-iron/order.js', "maker = shortNow ? makerOf(st, r, need) : null", "maker = null"],
+    ['WK-4 nothing says what wear does', 'src/shell/windows/work-bench.js', "if (!tool || !tool.lifeMs || tool.price === null) return null;", "return null;"],
     ['WK-4 Buy sends without asking', 'src/shell/windows/work-iron/benches.js', "view.ask = { kind: 'tier', trade, tier, price };\n    sc.msg = '';\n    repaint();\n    return true;", "view.ask = { kind: 'tier', trade, tier, price }; return actTiers(ctx, st, view, 'confirm-yes', el, repaint);"],
     /* a dark bench has no price to show: while hr_flags work_benches is off the server sends no work view, so benchOf has no next tier at all */
     ['WK-4 a recipe past its workstation names the Level already reached', 'src/shell/windows/work-iron/body.js', "['band_locked', 'bench_locked'].includes(lead.quote.error)", "lead.quote.error === 'band_locked'"],

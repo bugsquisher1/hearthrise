@@ -40,6 +40,7 @@ import { workBlockOf, timeRuleOf } from '../../../session/time-sections.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { perTryOf, hourGoodsOf, startedSaid, lastLineOf, offWords, fetchHeld } from '../work-jobs.js';
 import { TOOL_ITEMS, benchArt } from './benches.js';
+import { toolTip } from '../work-bench.js';
 import { partyUse, kitHead, yieldOf, matsFor } from './supplies.js';
 import { jobThenOf } from '../../../session/job-then-sections.js';
 import { trainingOf as trainingQuotesOf, quoteFor } from '../../../session/training-sections.js';
@@ -227,7 +228,8 @@ function toolInHtml(g, st, trade, lenMs) {
   const life = tr && tr.lifeMs ? tr.lifeMs : w && w.tool ? w.tool.lifeMs : null, left = tr && life ? Math.max(0, life - tr.wornMs) : null;
   const safe = w && w.tool ? w.tool.wearsFrom : null;   // a new company's tools do not wear yet
   const line = safe ? t('bench.tool_safe', { level: whole(safe) }) : left === null ? '' : Number.isFinite(lenMs) && left < lenMs ? t('bench.tool_wears') : t('bench.tool_lasts', { time: span(left) });
-  return '<div class="wk-in is-tool" data-item="' + esc(item) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + esc(line) + '</small></div>';
+  const tip = toolTip(w, trade);
+  return '<div class="wk-in is-tool" data-item="' + esc(item) + '"><span class="ik-sock wk-sock">' + itemIconHtml(g, item) + '</span><b>' + esc(itemNameFor(item, 1)) + '</b><small>' + (tip ? '<span class="wk-tool-tip" title="' + esc(tip) + '">' + esc(line) + '</span>' : esc(line)) + '</small></div>';
 }
 
 /* how long the goods keep the party hunting: the company's real use an hour when the read carries it, else the catalogue's one-hero estimate */
@@ -367,7 +369,7 @@ export function patchBoard(board, ctx, st, view, r, v) {
   const sup = f.ok ? supplyOf(st, r, f.made) : null, bid = st.shop && st.shop.bids ? st.shop.bids.get(r.face) : null;
   /* the supply's hours are said once, by the line over the cover bar (town review: a Party Hunting Supply row said 157h 34m again) */
   set('worth', f.ok && bid > 0 ? gold(bid * f.made) : '');
-  set('tool', f.ok ? toolWords(st, r, f) : '');
+  set('tool', f.ok ? toolWords(st, r, f) : '', toolTip(st.list.work, r.trade));
   set('cost', f.ok && f.gold > 0 ? gold(f.gold) : '');
   const buys = f.ok && f.ruleMs > 0 ? boughtWords(cs, f.ruleMs) : null;
   set('bought', buys ? buys.words : '', buys ? buys.tip : null);

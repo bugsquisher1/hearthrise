@@ -2161,7 +2161,7 @@ const MUTANTS = [
   ['plans: AW-32 Dispatch loot at the yard says in town (post-140 C7)', 'src/shell/loot-dispatch.js', "  if (h && !h.ended) return busyWords(cs, t('shell.dispatch_loot_works_in_town'));", "  if (h && !h.ended) return 'Loot rules can be applied only in town';"],
   ['plans: AW-32 Storage at the yard says in town (post-140 C7)', 'src/shell/storage-model.js', "  return busyWords(cs, t('bag.storage_away'), 'training.busy_storage');", "  return t('bag.storage_away');"],
   ['plans: AW-106 training counts as hunting', 'src/session/party-sections.js', '  if (!trainingPhrase(huntId)) return', '  if (true) return'],
-  ['plans: AW-106 a hero at the yard is ready to hunt', 'src/shell/command-model.js', "doing.kind === 'hunting' || doing.kind === 'training'", "doing.kind === 'hunting'"],
+  ['plans: AW-106 a hero at the yard is ready to hunt', 'src/shell/command-model.js', "out = hunting || doing.kind === 'training'", 'out = hunting'],
   ['plans: AW-106 the hero list drops a hero that trains', 'src/session/roster-read.js', "['hunting', 'training', 'busy']", "['hunting', 'busy']"],
   ['plans: AW-106 a friend at the yard reads hunting', 'src/shell/windows/friends.js', "d && d.kind === 'hunting' ? trainingPhrase(d.hunt) : null", 'null'],
   ['plans: AW-106 a clan member at the yard reads hunting', 'src/shell/windows/clan.js', "d && d.kind === 'hunting' ? trainingPhrase(d.hunt) : null", 'null'],

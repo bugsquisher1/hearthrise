@@ -12,6 +12,10 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - **Javelin and Shield:** throws from medium range and is hard to kill.
 - **Grimoire:** curses monsters from the back row with Poison runes.
 
+**A new Hunt Preparation.** Each hero stands in a row with its weapon, food, drink, ammo and other choices under its name. Press a choice to change it, then start the hunt from the same window.
+
+**Hunt loot goes to Storage when a bag is full.** A hunt ends for a full bag only when Storage is full too. After a party is wiped out on Bold, its heroes go back to Steady.
+
 **Crossbows need both hands.** A shield worn with a crossbow goes back to the hero's bag.
 
 **Smoother fights.** 168 attacks, falls and walks are redrawn, and swings land when their damage does.

@@ -369,8 +369,8 @@ async function run(base) {
     const card = (h, end) => { const cs = hero({ [first.hunt]: 40 }, h), was = cs.read; cs.slot = 0; cs.read = (k) => (k === 'hunt' && h ? { ...was(k), session: { end_reason: end } } : was(k));
       const g = BT.townStepsOf(cs).steps.find((s) => s.id === 'ground'); return g ? g.place.hunt : null; };
     ok('G11', card(first.hunt, 'left') === a.fresh.hunt && card(first.hunt, 'outgrown') === null && card(null) === null, 'the end card points at ' + JSON.stringify([card(first.hunt, 'left'), card(first.hunt, 'outgrown'), card(null)]));
-    const IR = await import(pathToFileURL(join(base, 'src/shell/windows/hunts-iron.js')).href), lines = IR.ledgerLines(rows, 'none', 21, a, new Set(), false).lines;
-    ok('G11', JSON.stringify(lines.filter((l) => l.group === 'rec').map((l) => l.hunt)) === JSON.stringify([a.fresh.hunt, a.row.hunt]), 'the list leads with ' + lines.map((l) => l.hunt));
+    const IR = await import(pathToFileURL(join(base, 'src/shell/windows/hunts-iron.js')).href), lines = IR.ledgerLines(rows, 21, a), marks = lines.filter((l) => !l.head);
+    ok('G11', marks.filter((l) => l.rec).map((l) => l.hunt).sort().join() === [a.fresh.hunt, a.row.hunt].sort().join() && marks.map((l) => l.hunt).join() === rows.map((r) => r.hunt).join(), 'the list, in Level order, marks ' + JSON.stringify(lines.map((l) => [l.hunt, l.rec])));
   }
   /* the party's Levels: each seat's, this hero's own at the server's Level (hunt-list.js adviceLevels, which the summary's Next ground reads too) */
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,
@@ -729,7 +729,7 @@ const MUTANTS = [
   ['Hunts opens past the new ground', 'src/shell/hunt-list.js', '  if (rec && rec.fresh && !(last && (last.endReason === null || last.endReason === \'died\'))) return rec.fresh;\n', ''],
   ['the end card leaves the new ground out', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'null'],
   ['an outgrown ground\'s next is not the server\'s', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'advice.fresh'],
-  ['the list leaves the new ground out of its lead', 'src/shell/windows/hunts-iron.js', '[rec.fresh, rec.row].filter(Boolean)', '[rec.row]'],
+  ['the list leaves the new ground unmarked', 'src/shell/windows/hunts-iron.js', '[rec.fresh, rec.row].filter(Boolean).map', '[rec.row].map'],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
   ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",
     "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],

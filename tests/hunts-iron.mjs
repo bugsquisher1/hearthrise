@@ -39,7 +39,8 @@
 //         numbers, before what it costs (H90)
 //   HU-10 the account's kills and items obtained, and the recorded supply cost, as the server says them; with no answer, no such words
 //   HU-20 no food, no drink and gold under the Gold Reserve: Needs Attention says each once for the party, and Start Hunt asks first, for that hunt ends at once
-//   HU-22 a high hero's list: the press under the Outgrown grounds shows them, says Hide and puts them away; a ground of another region keeps its pay clear of its name (H166, H167)
+//   HU-41 the list is every open ground of every region from the easiest up, none behind a press, on every tab: the recommended one marked in its place with an easier and
+//         a harder ground in view beside it, one heading over the grounds above the party (a player, 2026-12-24: "keep ascending by level"; it went from Level 50 to 157)
 //   HU-25 a member home while another player's heroes hunt on: the Risk the server tells of that hunt is lit with its Death Risk, and on Bold the press asks once
 //         before it goes, in both interfaces; with none told, no Risk is lit and no Death Risk said (2026-12-23)
 //   HU-40 at 1440x900 the whole map stands in its box with no ground's name cut in the list, in three languages (played through 2026-12-24); on a window
@@ -88,7 +89,8 @@ import { FIXTURE, wait, openWin, pageRun, plain, mutate } from './_alpha-windows
 import { tradeJobsFixture } from './_client-harness.mjs';
 import { inHunt } from './_social-scenes.mjs';
 import { DANGER_GROUNDS, DEPTHS, RISKS } from '../src/data/danger.js';
-import { HUNT_CHART } from '../src/data/hunt-chart.js';
+import { HUNT_CHART, chartPinOf } from '../src/data/hunt-chart.js';
+import { huntRows } from '../src/shell/hunt-list.js';
 import { depthAt } from '../src/core/bands.js';
 import { supplyOn } from '../src/core/hunt/amount.js';
 import { CONSUMABLES } from '../src/data/consumables.js';
@@ -104,7 +106,7 @@ const back = async (page) => { if (await page.$(R + '.hp-cell')) await page.clic
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', home = null, theirs = null, after = false, falls = false, both = false } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', best = 'lime_kilns', home = null, theirs = null, after = false, falls = false, both = false } = {}) => (e) => {
   if (after) Object.assign(e, { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: null, last: null }, company: { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 } });
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
@@ -128,7 +130,7 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
     e.world_boss = { hunt: 'mill_pond', min_level: 13, live: true, rehearsal: false, starts: at(-6), ends: at(60), next: at(500), pool: { size: 12000, left: 6480, fell: false }, points: 2400, due: 1, buff_until: null,
       marks: [2000, 6000, 12000].map((points, i) => ({ mark: i + 1, points, claimed: false })) };
   }
-  if (paid) e.gold_estimate = { level, grounds: { lime_kilns: { pay: 1000 } } };   // the server's pay there recommends it
+  if (paid) e.gold_estimate = { level, grounds: { [best]: { pay: 1000 } } };   // the server's pay there recommends it
   if (paid) e.hunt_bests.grounds = Object.fromEntries(Object.keys(DANGER_GROUNDS).map((h) => [h, { party: { xp_h: paid, balance_h: 9100, supply_h: 1240, deep: 0 } }]));
   if (worn) {   // a tank's bar, and the weapon type `worn` in hand
     e.equipment = Object.assign({}, e.equipment, { weapon: worn === 'ranged' ? 'practice_bow' : 'iron_sword' });
@@ -693,22 +695,27 @@ async function checks(overrides, shots, opts) {
       if (sent.join() !== 'hr_hunt_party_leave 1,hr_hunt_party_leave 2,hr_hunt_party_start 0 mosslight_glade') fails.push(at + 'the press sent ' + JSON.stringify(sent));
       await done('HU-30', it);
     }));
-    if (runs('HU-22')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
-      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 108, paid: 600864 }), { page } = it;
-      const read = () => page.evaluate((w) => { const all = (s) => [...document.querySelectorAll(w + '.hw-hunt-list ' + s)], go = document.querySelector(w + '.hw-fold-go'), box = (e) => e.getBoundingClientRect();
-        return { heads: all('.hw-hunt-head').map((e) => e.textContent), past: all('.hw-hunt[data-group="past"]').length, says: go ? go.textContent : '',
-          over: all('.hw-hunt').filter((li) => { const r = document.createRange(); r.selectNodeContents(li.querySelector('.hw-hunt-lv')); const a = box(r), b = box(li.querySelector('.hw-hunt-pay')); return b.width > 0 && a.right > b.left && a.bottom > b.top + 2 && b.bottom > a.top + 2; }).map((e) => e.textContent) }; }, W);
-      const press = async (sel) => { await page.click(W + sel); await page.waitForTimeout(400); return read(); };
-      if (!it.ok) fails.push('HU-22 CONTROL: the window did not open' + size);
+    if (runs('HU-41')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
+      const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 38, paid: 600864, best: 'greenfire_smelter', bars: true }), { page } = it, road = huntRows();
+      const read = () => page.evaluate((w) => { const list = document.querySelector(w + '.hw-hunt-list'), rows = [...list.children], box = (e) => e.getBoundingClientRect(), room = box(list);
+        const whole = (e) => box(e).top >= room.top - 1 && box(e).bottom <= room.bottom + 1, at = rows.findIndex((e) => e.classList.contains('is-picked'));
+        return { order: rows.map((e) => e.dataset.hunt || e.textContent), pick: rows[at].dataset.hunt, near: [rows.slice(0, at).reverse(), rows.slice(at), rows.slice(at + 1)].map((l) => l.find((e) => e.dataset.hunt)).map((e) => !!e && whole(e)), press: list.querySelectorAll('button').length,
+          rec: rows.filter((e) => /^Recommended/.test((e.querySelector('.hw-hunt-tag:not([hidden])') || e.lastChild).textContent)).map((e) => e.dataset.hunt),
+          over: rows.filter((e) => e.dataset.hunt).filter((li) => { const r = document.createRange(); r.selectNodeContents(li.querySelector('.hw-hunt-lv')); const a = box(r), b = box(li.querySelector('.hw-hunt-pay')); return b.width > 0 && a.right > b.left; }).map((e) => e.textContent) }; }, W);
+      if (!it.ok) fails.push('HU-41 CONTROL: the window did not open' + size);
       else {
-        await page.click(W + '.hmap-tab[data-region="greenhaven"]');
+        await page.waitForTimeout(400);
+        const want = road.flatMap((r, i) => (r.band[0] > 38 && road[i - 1].band[0] <= 38 ? ['Above Your Level', r.hunt] : [r.hunt])), open = await read();
+        await shot(page, 'hunts-iron-road-' + viewport.width);
+        await page.click(W + '.hmap-tab[data-region="barrow_march"]');
         await page.waitForTimeout(500);
-        const shut = await read(), open = await press('.hw-fold-go'), again = await press('.hw-fold-go'), outgrown = (r) => r.heads.filter((x) => x === 'Outgrown').length;
-        await shot(page, 'hunts-iron-outgrown-' + viewport.width);
-        if (!/^Show Outgrown Grounds \(\d\)$/.test(shut.says) || outgrown(open) !== 1 || !(open.past > 1) || open.says !== 'Hide Outgrown Grounds' || again.says !== shut.says || again.past !== shut.past) fails.push('HU-22 the outgrown grounds' + size + ' ' + JSON.stringify([shut, open, again]));
-        if (shut.heads[0] !== 'Recommended' || shut.over.length) fails.push('HU-22 a ground\'s region lies over its pay' + size + ' ' + JSON.stringify(shut));
+        const next = await read();
+        if (open.order.join() !== want.join() || next.order.join() !== want.join() || open.press) fails.push('HU-41 the list is not every open ground in Level order' + size + ' ' + JSON.stringify([open.order, next.order, open.press]));
+        if (open.pick !== 'greenfire_smelter' || open.rec.join() !== 'greenfire_smelter' || open.near.includes(false)) fails.push('HU-41 the recommended ground is not marked in its place, an easier and a harder one beside it' + size + ' ' + JSON.stringify(open));
+        if (chartPinOf(next.pick).chart.region !== 'barrow_march' || !next.near[1]) fails.push('HU-41 a region\'s tab leaves its ground out of view' + size + ' ' + JSON.stringify(next));
+        if (open.over.length) fails.push('HU-41 a ground\'s Levels lie over its pay' + size + ' ' + JSON.stringify(open.over));
       }
-      await done('HU-22', it);
+      await done('HU-41', it);
     }));
     if (runs('HU-3', 'HU-4', 'HU-9', 'HU-11')) {
       const it = await show(SIZES[0], {}), { page } = it, perf = async () => page.evaluate((w) => { const e = document.querySelector(w + '.hd-perf'); return e.innerText.replace(/\s+/g, ' '); }, W);
@@ -1158,8 +1165,8 @@ const MUTANTS = [
   ['HU-24 the line has no press', 'src/shell/windows/hunt-ready-hero.js', 'bar: l.bar, moves: l.moves, slot', 'bar: l.bar, slot'],
   ['HU-24 the press puts nothing on the bar', 'src/shell/windows/hunts.js', ': addWeaponMoves(to))', ': Promise.resolve({ ok: true }))'],
   ['HU-20 the food that is out is not named', 'src/shell/windows/hunt-iron-prep.js', "COLS.filter(([k]) => UNIT[k] && cells[k]", "COLS.filter(([k]) => false && cells[k]"],
-  ['HU-22 the Outgrown heading and the fold share a key', 'src/shell/windows/hunt-fold.js', "hunt: '~pastfold'", "hunt: '~past'"],
-  ['HU-22 a region runs into its pay', 'src/shell/windows/hunts-iron.js', "cls(li, 'is-afar', !!own && own !== region);", ''],
+  ['HU-41 the list holds one region', 'src/shell/windows/hunts-iron.js', 'ledgerLines(list, low, rec), {', 'ledgerLines(inRegion(list, chartRegionOf(sc)), low, rec), {'],
+  ['HU-41 the recommended ground opens at the list\'s edge', 'src/shell/windows/hunts.js', 'if (iron && at) { const all', 'if (false) { const all'],
   ['HU-21 a friend\'s card says Stamina and no number', 'src/shell/windows/hunt-strip.js', "prop(st, 'hidden', !known && !busy);", ''],
   ['HU-11 a food says its flat number, not the ground\'s', 'src/shell/windows/hunt-iron-prep.js', 'return n > 0 && lv ? restoresOn(', 'return false ? restoresOn('],
   ['HU-11 a food says nothing of what it restores', 'src/shell/windows/hunt-iron-prep.js', "n > 0 && UNIT[kind] ?", 'false ?'],

@@ -167,8 +167,6 @@ export const HUNTS = {
   party_others: 'Para levar seus outros heróis, abra Heróis.',
   far_more: { one: 'Mais {count} área a partir do Nível {level}', other: 'Mais {count} áreas a partir do Nível {level}' },
   far_hide: { one: 'Esconder {count} área a partir do Nível {level}', other: 'Esconder {count} áreas a partir do Nível {level}' },
-  past_more: 'Mostrar Áreas Superadas ({count})',
-  past_hide: 'Esconder Áreas Superadas',
   plan_here: 'Definir como Próxima',
   plan_is: '✓ Próxima Caçada',
   plan_tip: 'Define a próxima caçada. Pressione Continuar para começar.',

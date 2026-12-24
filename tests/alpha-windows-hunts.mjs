@@ -100,13 +100,12 @@ async function huntsPure(imp) {
   const { residentsOf, scarceSetOf, raresOf, wornWeightOf, bigPullOf } = await imp('src/shell/hunt-ground-facts.js');
   const { MONSTERS } = await imp('src/data/monsters.js');
   const { huntRows, fitWords, bestLine, bestWords } = await imp('src/shell/hunt-list.js');
-  /* AW-25F THE LIST'S ORDER (hunts.js foldRows): at Level 40 the hero's own grounds come first and every outgrown one after them; a ground over 10 Levels above
-     folds, 10 above does not, and one the hero keeps (the plan's) never does, while an outgrown one it holds a record on stays last; with no Level nothing folds */
+  /* AW-25F THE LIST'S ORDER (hunts.js foldRows): every ground from the easiest up, the outgrown in their place (2026-12-24); at Level 40 a ground over 10 Levels above
+     folds, 10 above does not, and one the hero keeps (the plan's) never does; with no Level nothing folds */
   {
     const { foldRows } = await imp('src/shell/windows/hunts.js'), all = huntRows(), at = foldRows(all, 40, new Set(['krells_hold', 'mill_cellar']), new Set(['mosslight_glade']));
-    const lo = (l) => l.map((r) => r.band[0]), own = at.near.filter((r) => r.hunt !== 'krells_hold' && r.hunt !== 'mosslight_glade');
-    if (!own.length || own.some((r) => r.band[1] < 40 || r.band[0] > 50) || at.far.some((r) => r.band[0] <= 50) || !at.far.length || at.past.some((r) => r.band[1] >= 40) || !at.past.length
-      || !at.near.some((r) => r.hunt === 'krells_hold') || !at.near.some((r) => r.hunt === 'mosslight_glade') || !at.past.some((r) => r.hunt === 'mill_cellar') || at.near.length + at.far.length + at.past.length !== all.length) fails.push('AW-25F at Level 40 the list folds as ' + JSON.stringify([lo(at.near), lo(at.far), lo(at.past)]));
+    const want = all.filter((r) => r.band[0] <= 50 || r.hunt === 'krells_hold').map((r) => r.hunt), got = at.near.map((r) => r.hunt);
+    if (got.join() !== want.join() || got[0] !== 'mill_cellar' || !at.far.length || at.near.length + at.far.length !== all.length) fails.push('AW-25F at Level 40 the list reads ' + JSON.stringify([got, at.far.map((r) => r.hunt)]));
     const ten = { hunt: 'x', band: [50, 60] }, eleven = { hunt: 'y', band: [51, 60] }, edge = foldRows([ten, eleven], 40), blank = foldRows(all, null);
     if (edge.near[0] !== ten || edge.far[0] !== eleven || blank.near.length !== all.length) fails.push('AW-25F the fold\'s edge is not 10 Levels, or it folds with no Level known');
   }

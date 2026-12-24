@@ -193,7 +193,7 @@ function carriedWords(lines) {
  *  forgets an Enter the player pressed in an earlier one (its close is spent or moot), and a confirm asked in one (QA pass 9 F1). */
 export function renderHunts(shown) {
   const ctx = leadCtx(shown);
-  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.pastOpen = false; sc.linked = sc.pick; dropAsk(sc); }
+  if (ctx && ctx.character) { const sc = scratchOf(ctx.character); sc.closeOnHunt = false; sc.shown = null; sc.opened = true; sc.farOpen = false; sc.linked = sc.pick; dropAsk(sc); }
   /* the new interface builds its own window into this shell (hunts-iron.js), or says it is on its way */
   if (ctx && uiIron(ctx.doc)) return '<div class="hw-hunts is-iron"></div>';
   return '<div class="hw-hunts">'
@@ -300,11 +300,10 @@ renderHunts.patch = function patchHunts(body, shown) {
   const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
     ...Object.keys(bests ? bests.grounds : {}), ...list.filter((r) => heldOn(tally, r.hunt).length).map((r) => r.hunt)]);
   if (iron) {
-    IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead: trains ? '' : rejoin && !rejoinOff(rejoin) ? t('hunts.party_at', { ground: huntName(rejoin) }) : lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt,
-      stay: new Set([sc.pick, sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt]) });
+    IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead: trains ? '' : rejoin && !rejoinOff(rejoin) ? t('hunts.party_at', { ground: huntName(rejoin) }) : lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt });
   } else {
-    const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
-    rows(root.querySelector('.hw-hunt-list'), [...near, ...past, ...(far.length ? [FOLD, ...far] : [])], {
+    const { near, far } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
+    rows(root.querySelector('.hw-hunt-list'), [...near, ...(far.length ? [FOLD, ...far] : [])], {
       key: (r) => r.hunt,
       build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
       patch: (li, r) => {
@@ -337,7 +336,13 @@ renderHunts.patch = function patchHunts(body, shown) {
     });
   }
   /* The line the window opens on stands in view: it can be the last on the list (openingPick). */
-  if (sc.shown !== sc.pick) { sc.shown = sc.pick; revealInWindow(root.querySelector('.hw-hunt[data-hunt="' + sc.pick + '"]')); }
+  if (sc.shown !== sc.pick) {
+    sc.shown = sc.pick;
+    const at = root.querySelector('.hw-hunt[data-hunt="' + sc.pick + '"]');
+    /* ...with the grounds on both sides of it, the easier and the harder; a line pressed in the list never moves (its press marks it shown) */
+    revealInWindow(at);
+    if (iron && at) { const all = [...at.parentElement.querySelectorAll('.hw-hunt')], i = all.indexOf(at); for (const li of [all[i + 1], all[i - 1], at]) if (li) revealInWindow(li); }
+  }
   const r = list.find((x) => x.hunt === sc.pick) || null;
   cls(root, 'is-paged', sc.paged && !!r);
   const det = root.querySelector('.hw-hunt-detail');
@@ -457,6 +462,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
     /* Another ground's page opens at its top, not where the last one was scrolled to. */
     const page = body.querySelector('.hw-hd-page');
     if (sc.pick !== hunt && page && page.scrollTop) page.scrollTop = 0;
+    if (iron && el.classList.contains('hw-hunt')) sc.shown = hunt;
     sc.pick = hunt; sc.auto = false; sc.msg = ''; sc.paged = true; sc.chartRegion = null; repage();
     return true;
   }
@@ -464,11 +470,11 @@ renderHunts.act = function actHunts(shown, body, action, ev, el, repaint = () =>
   if (action === 'chart-region') {
     sc.chartRegion = el.getAttribute('data-region');
     const to = IRON.body && IRON.body.regionPick(cs, huntRows(), sc.chartRegion);
-    if (to) { sc.pick = to; sc.auto = false; sc.msg = ''; sc.pastOpen = false; }
+    if (to) { sc.pick = to; sc.auto = false; sc.msg = ''; }
     repage();
     return true;
   }
-  if (action === 'far' || action === 'past') { const k = action === 'far' ? 'farOpen' : 'pastOpen'; sc[k] = !sc[k]; repaint(); return true; }
+  if (action === 'far') { sc.farOpen = !sc.farOpen; repaint(); return true; }
   if (action === 'hd-tab') { sc.tab = el.getAttribute('data-tab'); repaint(); return true; }
   if (action.startsWith('depth-')) return IRON.body.actDepth(body.querySelector('.hw-hunts'), ctx, sc, action, el, repage);
   if (action === 'back') { sc.paged = false; repage(); return true; }

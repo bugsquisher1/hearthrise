@@ -113,6 +113,7 @@ export const IRONHUD_TEXT = Object.freeze({
   cooldown_resets: 'Cooldown Resets',
   target_death: 'On Target Death',
   more_damage: '+{pct}% Damage',
+  taken: 'Damage Taken',
   taken_less: '−{pct}% for {secs}s',
   taken_less_hits: '−{pct}% for {n} Hits or {secs}s',
   next_cast: 'Next {action}',

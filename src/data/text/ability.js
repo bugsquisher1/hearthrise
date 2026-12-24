@@ -126,6 +126,7 @@ export const ABILITY_TEXT = Object.freeze({
   damage_taken: 'Enemy Damage Taken',
   taken_for: '+{pct}% for {secs}s',
   prevents: 'Prevents',
+  enemy_abilities: 'Enemy Abilities',
   next_attack: 'Next Attack, {secs}s',
   interrupts: 'Interrupts',
   wind_up: 'Wind-Up',

@@ -85,7 +85,6 @@ export const CONFIGURE = {
   to_self: 'Ten bohater',
   to_ally: 'Sojusznik z najmniejszym zdrowiem',
   to_party: 'Drużyna w promieniu {n} [pola|pól|pól]',
-  enemy_abilities: 'Zdolności wroga',
   exclusive: 'Wyklucza się z',
   replaces: 'Zastępuje',
   per_cast: '{n} na użycie',

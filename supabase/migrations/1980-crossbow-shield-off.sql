@@ -22,14 +22,18 @@ begin
     raise exception 'PRECONDITION: apply the hunt sessions catalogue, 2026-10-25-hunt-presets.sql and 1071 first'; end if;
   if not exists (select 1 from public.hr_hunt_weapons where weapon_type = 'crossbow') then
     raise exception 'PRECONDITION: hr_hunt_weapons names no crossbow: apply 1931-weapon-abilities-hunt-sessions-catalogue first'; end if;
+  -- the body is 1956's or, on a second apply, this file's own: a later file's change to it is never undone here
+  if to_regprocedure('public.hr_shot_arm(text)') is null or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_shot_arm(text)'))
+       not in ('dc197b673146236d37eac9131efe58e1', '43422e01335e7b4437b5373ed3c5a6af') then
+    raise exception 'PIN: hr_shot_arm is neither 1956-crossbow-bolts-only''s body nor this file''s own: re-derive it'; end if;
 end $pre$;
 
 create or replace function public.hr_shot_arm(p_item text)
 returns text language sql stable set search_path = public, pg_catalog as $fn$
   -- 1980-crossbow-shield-off.sql: src/data/hunt-roles.js shotArmOf, one rule: the crossbow is a weapon type of its own (hr_hunt_weapons,
-  -- 1931-weapon-abilities), a 'ranged' one is a bow; anything else, a javelin with it, looses no shot of its own. Never read from the hands a
+  -- 1931-weapon-abilities), a 'ranged' one ('bow' in the older catalogues) is a bow; anything else, a javelin with it, looses no shot of its own. Never read from the hands a
   -- weapon fills: both fill two.
-  select case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' end
+  select case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' when 'bow' then 'bow' end
     from public.hr_hunt_weapons w
    where w.item_id = p_item
 $fn$;

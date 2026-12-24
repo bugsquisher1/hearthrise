@@ -85,7 +85,6 @@ export const CONFIGURE = {
   to_self: 'O Próprio Herói',
   to_ally: 'Aliado com Menos Vida',
   to_party: 'Grupo a até {n} Casas',
-  enemy_abilities: 'Habilidades Inimigas',
   exclusive: 'Incompatível com',
   replaces: 'Substitui',
   per_cast: '{n} por uso',

@@ -106,6 +106,7 @@ export const ABILITY = {
   damage_taken: 'Dano Sofrido pelo Inimigo',
   taken_for: '+{pct}% por {secs} s',
   prevents: 'Impede',
+  enemy_abilities: 'Habilidades Inimigas',
   next_attack: 'Próximo Ataque, {secs} s',
   interrupts: 'Interrompe',
   wind_up: 'Preparação de Golpe',

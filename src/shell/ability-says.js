@@ -78,7 +78,7 @@ export function statusRows(r, tier) {
       + (s.slowPm ? row('ability.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', sub) : s.dealtPm < 0 ? row('ability.enemy_damage', MINUS + -heldMorePct(s.dealtPm) + '%', sub) : s.takenPm ? row('ability.damage_taken', '+' + heldMorePct(s.takenPm) + '%', sub) : '')
       + (s.armorPm < 0 ? IK.row(t('ironhud.enemy_armor'), MINUS + -s.armorPm / 10 + '%', sub) : '') + (s.tick && !s.heals ? IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(s, tier) }), sub) : '')
       + (s.deepens ? IK.row(t('ironhud.stacks'), t('ironhud.stacks_per_hit', { n: s.maxStacks }), sub) : '') + (s.pierces ? IK.row(t('ironhud.ignores_armor'), t('ironhud.yes'), sub) : '')
-      + (s.silence ? row('ability.prevents', t('configure.enemy_abilities'), sub) : '');
+      + (s.silence ? row('ability.prevents', t('ability.enemy_abilities'), sub) : '');
   return (r.element ? row('ability.damage_type', elementName(r.element)) : '')
     + (r.target === 'mark' ? row('ability.damage_taken', t('ability.taken_for', { pct: heldMorePct(r.bonusPct * 10), secs: secs(r.durMs) })) : '') + left
     + (r.interrupts === true ? row('ability.interrupts', t('ability.wind_up')) : '')

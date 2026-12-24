@@ -69,7 +69,7 @@ const KEYLESS = Object.freeze({
   hr_guide_quote: 'the party guide\'s quote: no write but its rate counter, the press prices again',
   hr_gm_reports: READ, hr_gm_event_list: READ, hr_gm_notice_list: READ, hr_gm_bug_digest: READ,
   hr_account_export: 'the caller\'s own data, read: its one write is its export log line (three a day), and a lost answer costs one of the three, never value',
-  hr_death_facts: READ, hr_hunt_log: READ, hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_whispers_with: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
+  hr_death_facts: READ, hr_death_replay: READ, hr_hunt_log: READ, hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_whispers_with: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo',
   /* the start read (1183-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write

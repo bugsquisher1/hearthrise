@@ -1387,6 +1387,8 @@ const CLIENT_CALLABLE = new Map([
   ['hr_load', ['authenticated']],
   /* WHY A HERO DIED (2200-death-why.sql): a read of the caller's own hunt, on the hunt gate. */
   ['hr_death_facts', ['authenticated']],
+  /* ...AND THE HALF MINUTE BEFORE IT (2560-death-replay.sql): the same read, the same gate. */
+  ['hr_death_replay', ['authenticated']],
   /* THE GAME MASTER (2027-03-13-gm-tools.sql): each refuses everyone without the row only a migration writes. */
   ['hr_gm_online', ['authenticated']],
   ['hr_gm_hero', ['authenticated']],

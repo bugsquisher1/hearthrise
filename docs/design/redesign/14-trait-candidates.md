@@ -609,23 +609,133 @@ Note: A trade, for a staff built for damage.
 Added 2026-12-24 (the owner agreed the eight on 2026-12-23): each needs one build. A Trait that waits on a party member or an ability has a size of its own
 (src/data/gear-steps.js traitSizes) and a 7% limit of its own beside the 7.2% every other Trait shares.
 
+## Earrings
+
+**101. Smoke Sight** · Pyre Field
++1.5 / 2.5 / 3.5% ranged damage vs targets below 50% health
+Best for: Ranger
+Note: Half of every fight on the Ash Wolves is under half health.
+
+## Necklace
+
+**102. Ash Collar** · Pyre Field
+−1.5 / 2.5 / 3.5% damage taken while the party's total health is below 75%
+Best for: Tank
+Note: The first tank necklace.
+
+## Boots
+
+**103. Fresh Ash** · The Ash Gardens
++1.5 / 2.5 / 3.5% spell damage vs targets above 70% health
+Best for: Mage
+Note: The first mage boots.
+
+## Ring
+
+**104. Watering Round** · The Ash Gardens
++1.5 / 2.5 / 3.5% healing while 2+ party members are below 70% health
+Best for: Healer
+Note: The first healer ring on an open ground.
+
+## Cape
+
+**105. Spent Liquor** · The Tanyards
++1.5 / 2.5 / 3.5% spell damage below 50% mana
+Best for: Mage
+Note: The first mage cape. Tanners call the used-up soak spent liquor.
+
+## Belt
+
+**106. Stitched Hide** · The Tanyards
++1.5 / 2.5 / 3.5% healing on your tank below 65% health
+Best for: Healer
+
+## Shield
+
+**107. Bricked Up** · Lime Kilns
+−1.5 / 2.5 / 3.5% damage taken while your target is above 60% health
+Best for: Tank
+Note: The other shields wait for a hurt party.
+
+## Belt
+
+**108. Chalk Line** · Lime Kilns
++1.5 / 2.5 / 3.5% damage while your tank is below 70% health
+Best for: Ranger
+Note: The first ranger belt.
+
+## Ring
+
+**109. Going Under** · Sallow Moss
++1.5 / 2.5 / 3.5% spell damage vs targets below 40% health
+Best for: Mage
+Note: The first mage ring.
+
+## Boots
+
+**110. Throw Line** · Sallow Moss
++1.5 / 2.5 / 3.5% healing on targets below 65% health
+Best for: Healer
+Note: The first boots that raise healing.
+
+## Legs
+
+**111. Green Wood** · Charwood
++1.5 / 2.5 / 3.5% spell damage vs targets above 60% health
+Best for: Mage
+Note: The first mage legs.
+
+## Belt
+
+**112. Cord Cutter** · Charwood
++1.5 / 2.5 / 3.5% damage vs targets below 40% health
+Best for: Melee damage
+
+## Cape
+
+**113. Timbered Back** · Cobalt Delvings
+−1.5 / 2.5 / 3.5% damage taken while any party member is below 70% health
+Best for: Tank
+
+## Shield
+
+**114. Thin Seam** · Cobalt Delvings
++1.5 / 2.5 / 3.5% spell damage vs targets below 50% health
+Best for: Mage
+Note: The first for a wand's spellbook.
+
+## Earrings
+
+**115. Night Work** · Gallowgate
++1.5 / 2.5 / 3.5% damage while any party member is below 70% health
+Best for: Mage
+
+## Necklace
+
+**116. Cut the Rope** · Gallowgate
++1.5 / 2.5 / 3.5% healing on targets below 65% health
+Best for: Healer
+
+101 to 116 added 2026-12-24 (the designer): the eight grounds from Level 70 that held two Traits hold four, one a seat for the seats each left out.
+No new condition. Each holds on 14 to 58% of its seat's blows, hits taken or heals at home (20 minutes, Steady, the ground's own Level). 93 to 100 are feat/traits-eight's.
+
 ## Similar pairs (pick one, or keep both and they won't stack)
 
 - #2 Soft Scale / #3 Ram's Head
-- #8 Barred Door / #33 Banded Oath / #53 Hangman's Knot / #69 Stand Between
+- #8 Barred Door / #33 Banded Oath / #53 Hangman's Knot / #69 Stand Between / #113 Timbered Back
 - #9 Tarred Through / #18 Floodmark
-- #10 First Rank / #32 Early Start / #45 Long Draw / #61 Scatter the Pack / #73 First Blast
-- #11 Pyre Tender / #26 Long Rite / #48 Kiln Watch
+- #10 First Rank / #32 Early Start / #45 Long Draw / #61 Scatter the Pack / #73 First Blast / #103 Fresh Ash / #107 Bricked Up / #111 Green Wood
+- #11 Pyre Tender / #26 Long Rite / #48 Kiln Watch / #104 Watering Round
 - #12 Empty Wagon / #65 High and Dry
 - #13 Slack Water / #19 Ledge Footing
-- #14 Goaded / #39 Bolting Team / #50 Drowned Oath / #63 Sluice Rush / #66 Hue and Cry
-- #15 Keeper's Carry / #38 Stair Bearer / #51 Candle Stub / #62 Briar Salve / #74 Field Dressing
-- #16 Full Wick / #24 Banked Coals / #35 Full Cellar / #68 Low Lamp
+- #14 Goaded / #39 Bolting Team / #50 Drowned Oath / #63 Sluice Rush / #66 Hue and Cry / #115 Night Work
+- #15 Keeper's Carry / #38 Stair Bearer / #51 Candle Stub / #62 Briar Salve / #74 Field Dressing / #106 Stitched Hide / #110 Throw Line / #116 Cut the Rope
+- #16 Full Wick / #24 Banked Coals / #35 Full Cellar / #68 Low Lamp / #105 Spent Liquor
 - #25 Numbed / #40 Sour Vault
 - #27 Captain's Due / #28 Raised Colors
 - #30 Lime Pit / #71 Spore Dust
-- #34 Lookout's Promise / #59 Held Stair / #72 Covering Shot
-- #52 Seam Sense / #58 Rat Catcher / #64 Down the Drain
+- #34 Lookout's Promise / #59 Held Stair / #72 Covering Shot / #108 Chalk Line
+- #52 Seam Sense / #58 Rat Catcher / #64 Down the Drain / #101 Smoke Sight / #109 Going Under / #112 Cord Cutter / #114 Thin Seam
 
 ## Drops by ground
 

@@ -1887,7 +1887,7 @@ const MUTANTS = [
   { arm: 'TJ-AFFORD', name: 'a purse that dropped since the read keeps the old row on screen', fn: 'public.hr_trade_job_begin(integer,text,integer,bigint,bigint,uuid)',
     find: "case when v_a->>'error' = 'insufficient_gold' then public.hr_trade_fresh_quote(", repl: 'case when false then public.hr_trade_fresh_quote(' },
   { arm: 'TJ-AFFORD', name: 'the time of the row is the whole day\'s, not the count\'s', fn: 'public.hr_trade_quotes_of(uuid,integer,text)',
-    find: 'false, 0, pc.n, m.n::int, 1000000000000)', repl: 'false, 0, pc.n, n.n::int, 1000000000000)' },
+    find: ', pc.n, m.n::int, 1000000000000)', repl: ', pc.n, n.n::int, 1000000000000)' },
   /* THE AMOUNT (1128-job-amount.sql) */
   { arm: 'TJ-AMOUNT', name: 'the count read answers the whole row whatever is picked', fn: 'public.hr_trade_job_count_quote(integer,text,integer)',
     find: "or p_count >= (v_row->'quote'->>'count')::int then", repl: 'or true then' },

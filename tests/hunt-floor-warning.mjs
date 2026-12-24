@@ -150,11 +150,12 @@ async function run(base) {
   ok('G8', four15.row.hunt === 'wickstead' && four20.row.hunt === past && three19.row.hunt === 'mosslight_glade' && (await advice(60, 4)).row.band[0] >= 45,
     'QA\'s companies are sent to ' + JSON.stringify([four15, four20, three19].map((a) => a.row.hunt)) + ', a Level 60 four to ' + (await advice(60, 4)).row.hunt);
   /* ...never DOWN a ground it has outgrown (lane/ladder-10-30, C-11): a four of 20 past Wickstead's band, the Sewer paying NEXT_BAND_PM of it and the Glade
-     under, was sent back to the Sewer, whose band (to 19) it has outgrown too. Planted pays: the road names no ground whose band's top is under the company */
-  const downPays = { wickstead: 1000, millrace_sewer: 900, mosslight_glade: 700, meadowbrook_thicket: 600 };
-  const down = HL.recommendation([20, 20, 20, 20], rows, downPays);
-  ok('G8', down.said && down.row.band[1] >= 20 || down.row.hunt === HL.bestPaid(rows.filter((r) => Object.hasOwn(downPays, r.hunt)), downPays).hunt,
-    'a four of 20 past Wickstead is sent down to ' + down.row.hunt + ' (band to ' + down.row.band[1] + ')');
+     under, was sent back to the Sewer, whose band (to 19) it has outgrown too. Planted pays: the road names no ground whose band's top is under the company.
+     (2026-12-23) the bands of 2026-12-22 leave one pair of that shape: a four of 32 past Quickthorn Maze (18 to 27), Mosslight Glade under it (16 to 31) */
+  const downPays = { quickthorn_maze: 1000, mosslight_glade: 900, wickstead: 700, meadowbrook_thicket: 600 };
+  const down = HL.recommendation([32, 32, 32, 32], rows, downPays);
+  ok('G8', down.said && down.row.band[1] >= 32 || down.row.hunt === HL.bestPaid(rows.filter((r) => Object.hasOwn(downPays, r.hunt)), downPays).hunt,
+    'a four of 32 past Quickthorn Maze is sent down to ' + down.row.hunt + ' (band to ' + down.row.band[1] + ')');
   /* THE FIRST THREE STEPS (owner 2026-12-22): the Sewer from 5, the Thicket from 8, Wickstead from 12, and a four is sent up at each door */
   const ladder = await Promise.all([5, 7, 8, 9, 11, 12, 13].map(async (l) => (await advice(l, 4)).row.hunt));
   ok('G8', ladder.join() === 'millrace_sewer,millrace_sewer,meadowbrook_thicket,meadowbrook_thicket,meadowbrook_thicket,wickstead,wickstead', 'a four at 5, 7, 8, 9, 11, 12 and 13 is sent to ' + ladder.join());
@@ -180,8 +181,10 @@ async function run(base) {
   const faraway = [{ hunt: 'muster_barrows', band: [55, 75] }];
   ok('G8', STEP.gearStep(faraway, 49, 'hasks_ford') === null && STEP.gearStep(faraway, 50, 'hasks_ford') === faraway[0] && STEP.gearStep(faraway, 4, 'mill_cellar') === null, 'better gear is named more than five Levels up, or in the first Levels');
   ok('G8', !goal(20, null, true).some((l) => /^Open Hunts/.test(l)), 'a company with no advice is told ' + JSON.stringify(goal(20, null, true)));
-  const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised) => (STEP.cardFor(risk, { charLevel: 5, inParty, advised }) || {}).text;
+  const risk = STEP.HUNT_TUTORIAL.find((r) => r.id === 'risk_pick'), riskSays = (inParty, advised, charLevel = 5) => (STEP.cardFor(risk, { charLevel, inParty, advised }) || {}).text;
   ok('G8', riskSays(true, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.' && riskSays(false, 'millrace_sewer') === 'Open Hunts, pick The Sewer and choose a Risk.', 'the Risk card sends a four at 5 to ' + riskSays(true, 'millrace_sewer') + ' and a hero alone to ' + riskSays(false, 'millrace_sewer'));
+  /* at 9 two grounds hold the hero (2026-12-22's bands): a party's card names the one the list recommends it, a hero alone the lower */
+  ok('G8', riskSays(true, 'meadowbrook_thicket', 9) === 'Open Hunts, pick Meadowbrook Thicket and choose a Risk.' && riskSays(false, 'meadowbrook_thicket', 9) === 'Open Hunts, pick The Sewer and choose a Risk.', 'the Risk card at 9 sends a four to ' + riskSays(true, 'meadowbrook_thicket', 9) + ' and a hero alone to ' + riskSays(false, 'meadowbrook_thicket', 9));
   /* G5 (first principle, played 11-04): the window opens on the harder ground this hero last hunted and came home from; never on one that killed it, and never on one below the advice. */
   const rec22 = { row: rows.find((r) => r.hunt === 'mosslight_glade') };
   const open = (last) => HL.openingPick(rec22, rows, last).hunt;

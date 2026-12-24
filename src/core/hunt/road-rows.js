@@ -123,7 +123,7 @@ export function roadHeal(u, c) {
   if (r.healLow && !c.shell && c.to && under(c.to, LINES.mend)) bp += r.healLow;
   return Math.max(0, BP + bp) / BP;
 }
-/** A mana cost, a food's or a drink's restore, a Recovery ability's leech and the hero's maximum Health: their multipliers. */
+/** A mana cost, a food's or a drink's restore and the hero's maximum Health: their multipliers. */
 export const roadShare = (u, k) => (BP + u.roads[k]) / BP;
 
 /** WRITE HERO UNIT `u`'S TALENTS at a boundary (syncParty): `r`, its record of partyRoads, or null; `maxHp`, its maximum Health

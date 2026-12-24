@@ -3864,6 +3864,24 @@ const DB_ARMS = {
     });
     if (seen3.closed && seen3.viewed && canon(seen3.closed) !== canon(seen3.viewed)) problems.push(`leave on empty: browser closed vs viewed wrote different rows ${firstDiff(canon(seen3.closed), canon(seen3.viewed))}`);
 
+    /* (3b) A BAR SAVED UNDER A SHARED ABILITY'S OLD NAME (1997-runes-out-renamed.sql): a sword's Flame Strike slot is played as Kindled Edge, and
+       that is the spell the engine says ran dry. The hunt ends as (3)'s does; a spell the slot never was is still refused. */
+    for (const forged of [false, true]) await inTx(db, async () => {
+      await pinNow(FROM);
+      const old = { type: 'ability', id: 'flame_strike', own: [CHALKED], onEmpty: 'leave' }, h = await hunter(db, M, { ...mage({ ...old, id: 'kindled_edge' }, { [CHALKED]: CARRIED, bronze_sword: 1 }, [{ item: CHALKED, qty: CARRIED }]),
+        beforeEnter: () => admin(db, UID, { equip: { weapon: 'bronze_sword', shield: null, ammo: null } }) });
+      await db.query("update public.player_action_sets set slots = replace(slots::text, 'kindled_edge', 'flame_strike')::jsonb where user_id = $1", [UID]);
+      if (forged) {
+        await pinNow(h.from + 30000);
+        const x = await settleTo(db, M, h.from + 30000, { tamper: (p) => { p.members[0].hunt.ended = { reason: 'runes_out', at: p.members[0].hunt.to, ability: 'fireball' }; } });
+        if (!x.res || x.res.error !== 'end_not_proven') problems.push(`(3b) Fireball proved a Flame Strike slot dry: ${JSON.stringify(x.res).slice(0, 200)}`);
+      } else if (await settle('closed', h)) {
+        const s = await snapshot(db, h.sid);
+        if (s.session.end_reason !== 'runes_out') problems.push(`(3b) a Flame Strike slot played as Kindled Edge ended ${s.session.end_reason}, want runes_out`);
+        if ((await ownSpent(h.sid, CHALKED)) !== CARRIED) problems.push(`(3b) it ended with ${CARRIED - (await ownSpent(h.sid, CHALKED))} ${CHALKED} unspent`);
+      }
+    });
+
     /* (4) NO TICKED RUNE PACKED: the view says runes_out before the first settle, and the engine leaves at once, the Scored untouched. */
     await inTx(db, async () => {
       await pinNow(FROM);
@@ -7541,6 +7559,8 @@ const DB_MUTANTS = [
   /* RUNE SUPPLY PER SLOT (2027-03-24-rune-supply.sql): each server rule goes red on its own defect; the engine's are tests/hunt-core/abilities.mjs's. */
   { arm: 'RUNE-SUPPLY', name: '[rune supply] a slot naming no shop rune buys nothing when its runes run out (the old stop)', fn: 'public.hr_hunt_rune_supply(jsonb)',
     find: "if v_on = 'store' and v_store is null then", replace: "if false then" },
+  { arm: 'RUNE-SUPPLY', name: '[rune supply] a slot under a shared ability\'s old name is never proved dry', fn: SS,
+    find: "coalesce(z.takes, z.ability_id) = coalesce(a.takes, a.ability_id)", replace: 'false' },
   { arm: 'RUNE-SUPPLY', name: '[rune supply] the settle refuses a true runes_out', fn: SS,
     find: "when 'runes_out' then exists", replace: "when 'runes_out' then false and exists" },
   { arm: 'RUNE-SUPPLY', name: '[rune supply] a forged runes_out is proved with the slot\'s ticked runes still in the bag', fn: SS,

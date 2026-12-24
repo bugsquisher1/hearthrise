@@ -159,6 +159,11 @@ export const BENCH_TEXT = Object.freeze({
   then_train: 'Trains {skill}',
   then_rest: 'Rests in town',
   train_waited: 'Training did not start after the last job.',
+  /* THE ORDER'S TWO WARNINGS: job time daily buying pays for (rule_ms) and Storage without the slots the start asks for */
+  time_bought: 'Extra Job Time',
+  time_bought_for: '{time} for {gold}',
+  time_bought_from: '{time}, from {gold}',
+  slots_short: 'Storage Slots: {n} needed, {free} free',
   /* PARTY SUPPLIES (work-iron/supplies.js): what the party uses an hour, what is owned, how long it lasts and what a hunting day still needs */
   kit: 'Party Supplies',
   kit_note: 'Supplies for {hours} of hunting, based on the last 7 days.',

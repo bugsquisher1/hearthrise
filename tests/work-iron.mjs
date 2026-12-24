@@ -35,6 +35,9 @@
 //   WK-15 PARTY SUPPLIES (economy audit 2026-12-24): what the party used an hour, a store drink counted as the crafted one it stands in for; what is owned (bag and Storage),
 //         how long it lasts, what a hunting day still needs; what is short and can be made first. Set Order asks the server for that amount, held to its max, sends no Start,
 //         and Start then sends the server's order; a job the server refuses offers View Job and says why; stocked rows have no press; the empty panel says so. Whole in three languages and on half a screen
+//   WK-16 THE ORDER SAYS BEFORE START what the server would do: job time that daily buying pays for (rule_ms) as whole blocks at the server's price, gone when the amount fits
+//         the time left; Storage short of slots for the goods and materials, which holds Start off with the reason only when the server must refuse it (kinds kept for Market listings
+//         may cover it, and `depot` says how many, not which). Both whole in three languages at 1366x768 and on half a screen
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -563,6 +566,43 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('WK-16')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [{ width: 1366, height: 768 }, 'pt-BR'], [NARROW[0], 'pl-PL'], [NARROW[1], 'pl-PL'], [{ width: 1366, height: 641 }]]) {
+      const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : ''), left = 2 * HOUR;
+      const rule = (o) => Object.assign(o, { rule_ms: Math.max(0, o.amount * 30000 - left) });
+      const { ctx, page, s, up, errors } = await open({ viewport, shippedFonts: true, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, mutateEnv: (e) => {
+        account(e);
+        rule(e.trade_jobs.recipes[0].order);
+        e.bank = { shrimp: 10, copper_ore: 5 };
+        e.depot = { used: 2, reserved: 1, cap: 3 };
+        e.time_blocks = { work: { available: true, block_ms: 2 * HOUR, price: 1200, bought: 0, per_day: 4, cap_ms: 10 * HOUR, left_ms: left, reserve: 5000, auto: { up_to: 2, bought: 0 } } };
+      } });
+      s.answer = { hr_trade_order_quote: (b) => ({ ok: true, at: s.env.now, recipe: b.p_recipe, order: rule(order(b.p_amount, b.p_amount, 1, 438, { shrimp: b.p_amount }, s.env.now, 30)) }) };
+      if (!up || !(await openWork(page))) { fails.push('WK-16 the Work window did not open' + at); await ctx.close(); continue; }
+      await page.waitForTimeout(300);
+      const facts = () => page.$eval(W + '.wk-board', (b) => { const f = (k) => { const r = b.querySelector('.wk-order [data-f="' + k + '"]'); return r.hidden ? null : r.textContent; }, st = b.querySelector('.wk-start'), y = b.querySelector('.wk-why');
+        return { bought: f('bought'), tip: b.querySelector('.wk-order [data-f="bought"]').lastElementChild.title, start: !st.disabled, why: y.hidden ? null : y.textContent }; });
+      const r = await facts(), bad = await page.evaluate(WORDS_AT, W);
+      await shot(page, 'work-iron-warnings-' + viewport.width + 'x' + viewport.height + (lang ? '-' + lang : ''));
+      if (bad.length) fails.push('WK-16 the order' + at + ': ' + bad.slice(0, 4).join(' | '));
+      /* one new kind, no slot free, one kept for a listing: it may be the cooked shrimp's, so Start stays on */
+      if (!r.bought || !r.why || !r.start || (!lang && (r.bought !== 'Extra Job Time2h for 1,200 gp' || r.why !== 'Storage Slots: 1 needed, 0 free' || !/6,200 gp/.test(r.tip)))) fails.push('WK-16 the order' + at + ' reads ' + JSON.stringify(r));
+      if (!lang && viewport.height === 768) {
+        await click(page, '[data-hs-act="wamt"][data-n="100"]', 400);
+        const small = await facts();
+        if (small.bought !== null) fails.push('WK-16 an order inside the time left still buys: ' + JSON.stringify(small));
+        s.env.depot = { used: 3, reserved: 0, cap: 3 }; await pushEnvelope(page, s);
+        await page.waitForTimeout(400);
+        const full = await facts();
+        await shot(page, 'work-iron-warnings-full');
+        if (full.start || full.why !== 'Storage Slots: 1 needed, 0 free') fails.push('WK-16 a Storage the server must refuse reads ' + JSON.stringify(full));
+        s.env.depot = { used: 3, reserved: 0, cap: 4 }; await pushEnvelope(page, s);
+        await page.waitForTimeout(400);
+        const room = await facts();
+        if (!room.start || room.why !== null) fails.push('WK-16 a Storage with room reads ' + JSON.stringify(room));
+      }
+      if (errors.length) fails.push('WK-16 console' + at + ': ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
     if (runs('WK-6')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => account(e, { orders: false }) });
       if (!up || !(await openWork(page))) fails.push('WK-6 the Work window did not open'); else {
@@ -626,6 +666,9 @@ const MUTANTS = [
     ['WK-7 the running job forgets what comes after', 'src/shell/windows/work-iron/order.js', "jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')", "t('bench.then_rest')"],
     ['WK-14 the order has no way to stop the job that holds it', 'src/shell/windows/work-iron/order.js', "prop(row, 'hidden', !job || asking);", "prop(row, 'hidden', true);"],
     ['WK-14 a stop leaves the order for the stopped job', 'src/shell/windows/work-iron/order.js', "view.trade = r.trade; view.pick = r.id;", "view.trade = 'cooking'; view.pick = 'meal_b0';"],
+    ['WK-16 bought job time goes unsaid', 'src/shell/windows/work-iron/order.js', "f.ok && f.ruleMs > 0 ?", "false ?"],
+    ['WK-16 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
+    ['WK-16 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
     ['WK-15 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],
     ['WK-15 View Job opens the trade\'s open job', 'src/shell/windows/work-iron/body.js', " || r.id === view.pick || (job", " || (job"],
     ['WK-15 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "  n /= y;\n", ""],

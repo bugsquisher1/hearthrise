@@ -349,6 +349,8 @@
   :root[data-ui="iron"] .wk-conv { gap: calc(4 * var(--m-ap)); padding-inline: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .wk-st-name { max-width: 128px; white-space: normal; text-align: center; }
   :root[data-ui="iron"] .wk-goes { display: none; }
+  /* job time that will cost gold takes the Shop's price's place, or it stands under Start */
+  :root[data-ui="iron"] .wk-order.is-buying [data-f="worth"] { display: none; }
   :root[data-ui="iron"] :is(.wk-bench, .wk-house) { grid-template-columns: 118px minmax(0, 1fr); }
   :root[data-ui="iron"] .wk-tc > small { white-space: normal; }
   :root[data-ui="iron"] .wk-cw-name.is-long { letter-spacing: -.03em; }

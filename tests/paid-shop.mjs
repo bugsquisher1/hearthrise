@@ -314,13 +314,22 @@ const ARMS = {
     /* one that was here buys before the door opens */
     const early = await checkout(db, A, 'game', 1499), paid = paidEvent(early.order, { live: true });
     await send(db, paid.body);
+    await db.query('alter table auth.users add column if not exists created_at timestamptz default now()');   // the platform's own column, which the replay's stand-in leaves out
+    /* WHO PLAYS FREE IS ONE DATE: unset, the door does not open; an account made at it or after it buys the game */
+    const refused = async (sql) => { await db.exec('savepoint f'); let bad = false; try { await db.query(sql); } catch { bad = true; } await db.exec('rollback to savepoint f'); return bad; };
+    no(!await refused('select public.hr_shop_open_door()'), 'the door opened with no date for who plays free');
+    no(!await refused("update public.hr_shop_rule set free_before = '2026-12-20'"), 'a date that shuts out the first testers was taken');
+    await db.query("update public.hr_shop_rule set free_before = '2027-01-25'");
+    await db.query("update auth.users set created_at = '2027-01-24'");
+    await db.query("insert into auth.users (id, created_at) values ($1, '2027-01-25')", [C]);
     await db.query('select public.hr_shop_open_door()');
+    no(await one(db, 'select count(*)::int from public.hr_shop_entry where user_id = $1', [C]) !== 0, 'an account made on the date plays free');
     await send(db, refundEvent(paid.payment, 1499, { live: true }));
     await db.exec('savepoint t'); let back = false;
     try { await db.query("select public.hr_shop_set_mode('test')"); } catch { back = true; }
     await db.exec('rollback to savepoint t');
     no(!back, 'test mode behind an open door would lock out everyone who paid');
-    no(await one(db, 'select count(*)::int from auth.users u where not exists (select 1 from public.hr_shop_entry e where e.user_id = u.id)') !== 0, 'an account that was here is asked to buy');
+    no(await one(db, 'select count(*)::int from auth.users u where u.id <> $1 and not exists (select 1 from public.hr_shop_entry e where e.user_id = u.id)', [C]) !== 0, 'an account that was here is asked to buy');
     const go = (uid, rpc) => as(db, uid, 'select public.hr_access_check()::text', [], { path: '/rest/v1/rpc/' + rpc });
     no((await go(A, 'hr_load'))?.thrown || (await state(db, A)).must_buy, 'a tester is locked out');
     await db.query('insert into auth.users (id) values ($1)', [B]);
@@ -451,8 +460,10 @@ const MUTANTS = [
   ['pretend money buys on an open shop', 'hr_shop_open_to', ["= 'accounts')", "<> '')"], 'PS-OFF'],
   ['an upgrade counts without its base', 'hr_shop_recompute', ['and s.from_tier = v_tier', 'and s.from_tier >= v_tier'], 'PS-UPGRADE'],
   ['started days survive a refund', 'hr_shop_recompute', ['when v_short > 0 and premium_until > now()', 'when false'], 'PS-REFUND'],
-  ['pretend purchases survive going live', 'hr_shop_recompute', ['and s.mode = v_mode', ''], 'PS-LIVE'],
-  ['the door asks everyone', 'hr_shop_open_door', ["insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from auth.users u\n    on conflict (user_id) do update set reason = 'tester';", 'perform 1;'], 'PS-DOOR'],
+  ['pretend purchases survive going live', 'hr_shop_recompute', ["and s.mode = v_mode and s.kind = 'tier' and s.from_tier", "and s.kind = 'tier' and s.from_tier"], 'PS-LIVE'],
+  ['the door asks everyone', 'hr_shop_open_door', ["insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from auth.users u\n", "insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from (select * from auth.users where false) u\n"], 'PS-DOOR'],
+  ['every account plays free', 'hr_shop_open_door', ['or u.created_at < v_before', 'or true'], 'PS-DOOR'],
+  ['the door opens with no date', 'hr_shop_open_door', ['if v_before is null', 'if false'], 'PS-DOOR'],
   ['used days come back', 'hr_shop_recompute', ['least(v_short, v_left)', 'v_short'], 'PS-USED'],
   ['one that bought early is locked out by its refund', 'hr_shop_open_door', ["do update set reason = 'tester'", 'do nothing'], 'PS-DOOR'],
   ['a refund without its tax is a part', 'hr_shop_event', ['or (v_n >= v_o.cents', 'or (false'], 'PS-BANK'],

@@ -17,7 +17,12 @@ export async function openShop(db, shop) {
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   await db.query("select public.hr_shop_set_mode('live')");
   await db.query("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'paid_shop'");
-  if (shop === 'door') await db.query('select public.hr_shop_open_door()');
+  if (shop === 'door') {   // whoever is here now plays free
+    await db.query('alter table auth.users add column if not exists created_at timestamptz default now()');   // the platform's own column, which the replay's stand-in leaves out
+    await db.query('update auth.users set created_at = null');
+    await db.query('update public.hr_shop_rule set free_before = now()');
+    await db.query('select public.hr_shop_open_door()');
+  }
 }
 
 /** The routes: answers true when the request was the shop's. `rest(name, body, bearer)` is the world's own PostgREST. */

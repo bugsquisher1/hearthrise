@@ -20,8 +20,8 @@
 --   hr_shop_premium_start(slot, idem)                    client. Starts 30 banked days. Answers the envelope.
 --   hr_shop_show(slot, what, on, idem)                   client. A hero wears the founder title, or stands on the Founders' Stone.
 --   hr_shop_stone()                                      client read. The names their owners put on the Founders' Stone.
---   Owner only, for the day the shop opens: hr_shop_set_mode(mode), hr_shop_open_door() (lets every account that exists in free, then asks
---   new ones to buy), hr_shop_attention() (payments a person has to look at: paid twice, sold out, an upgrade whose base was refunded).
+--   Owner only, for the day the shop opens: hr_shop_set_mode(mode), hr_shop_open_door() (lets the accounts made before
+--   hr_shop_rule.free_before in free, then asks the others to buy; refuses while that date is unset), hr_shop_attention() (payments a person has to look at: paid twice, sold out, an upgrade whose base was refunded).
 --
 -- ── WHAT AN ACCOUNT OWNS IS COMPUTED, NEVER ADDED ─────────────────────────────
 --   hr_shop_recompute(user) reads the account's PAID orders of the current mode and rewrites account_shop whole. A pack counts from
@@ -76,6 +76,9 @@ create table if not exists public.hr_shop_rule (
   only_row     boolean     primary key default true check (only_row),
   mode         text        not null default 'test' check (mode in ('test', 'live')),
   packs_end_at timestamptz,
+  -- THE ONE DATE THAT SAYS WHO PLAYS FREE: accounts made before it. Unset until the owner names it (the itch.io beta's first moment); never before
+  -- the day this was written, so nobody who tested by then can be shut out:  update public.hr_shop_rule set free_before = '<date>';
+  free_before  timestamptz check (free_before >= '2026-12-24T06:00:00Z'),
   terms        text        not null default 'draft-1' check (terms ~ '^[a-z0-9.-]{1,32}$')
 );
 insert into public.hr_shop_rule (only_row) values (true) on conflict (only_row) do nothing;
@@ -675,14 +678,16 @@ end $fn$;
 
 create or replace function public.hr_shop_open_door()
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_n int;
+declare v_n int; v_before timestamptz := (select r.free_before from public.hr_shop_rule r);
 begin
-  -- EVERY ACCOUNT THAT EXISTS NOW IS LET IN FREE, in the same transaction that starts asking new ones to buy the game.
+  -- THE ACCOUNTS MADE BEFORE hr_shop_rule.free_before ARE LET IN FREE, in the same transaction that starts asking the others to buy the game.
   if (select r.mode from public.hr_shop_rule r) <> 'live' or not exists (select 1 from public.hr_feature_switches f where f.switch_id = 'paid_shop' and f.scope = 'everyone') then
     raise exception 'hr_shop_open_door: open the shop to everyone in live mode first, or new players could not buy the game'; end if;
+  if v_before is null then raise exception 'hr_shop_open_door: set hr_shop_rule.free_before first: accounts made before it play free'; end if;
   if public.hr_flag_on('paid_door') then return 0; end if;
   lock table auth.users in share row exclusive mode;
   insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from auth.users u
+    where u.created_at is null or u.created_at < v_before   -- a date the account never had cannot shut it out
     on conflict (user_id) do update set reason = 'tester';   -- one that bought early was here too: a refund must not shut it out
   get diagnostics v_n = row_count;
   update public.hr_flags set enabled = true where key = 'paid_door';

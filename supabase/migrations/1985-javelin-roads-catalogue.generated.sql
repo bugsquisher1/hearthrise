@@ -7,8 +7,8 @@
 -- WHAT (owner approved 2026-12-23): the rows the Talent verbs check every build against, so the server never trusts a client's Road, Talent
 -- or point count.
 --   hr_talent_config       1 row: live true (THE SWITCH: false projects nothing and every verb refuses talents_closed)
---   hr_talent_roads        30 Roads, three a weapon type
---   hr_talent_disciplines  14 role keys
+--   hr_talent_roads        33 Roads, three a weapon type
+--   hr_talent_disciplines  15 role keys
 -- ORDER: the sequence in its name; before the file that reads it. The old map's tables stay until that file drops them, so nothing is broken in
 -- between. Idempotent: tables made if missing and their rows rewritten whole, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. Catalogue tables, RLS on, no policy, no grant to any client role.
@@ -90,15 +90,18 @@ insert into public.hr_talent_roads (id, weapon, ord, c1, c2, picks, hearth, firs
   ('long_throw', 'javelin', 19, array['heavy_spear', 'first_spear']::text[], array['strong_finish', 'clear_field']::text[], array[0, 0], array['crit', 'health', 'guard']::text[], true),
   ('pinned_down', 'javelin', 20, array['long_barb', 'quick_throw']::text[], array['weak_knees', 'falling_spears']::text[], array[0, 0], array['crit', 'guard', 'mana']::text[], false),
   ('rear_guard', 'javelin', 21, array['broad_rim', 'firm_ground']::text[], array['shared_cover', 'caught_breath']::text[], array[0, 0], array['guard', 'health', 'healing']::text[], false),
-  ('hearthkeeper', 'restoration', 22, array['close_call', 'kept_embers']::text[], array['warm_hands', 'running_water']::text[], array[0, 0], array['healing', 'mana', 'health']::text[], true),
-  ('reckoning', 'restoration', 23, array['heavy_staff', 'kindled_anger']::text[], array['last_word', 'first_word']::text[], array[0, 0], array['crit', 'healing', 'mana']::text[], false),
-  ('withering', 'restoration', 24, array['heavy_limbs', 'thin_blood']::text[], array['creeping_rot', 'dull_claws']::text[], array[0, 0], array['mana', 'healing', 'crit']::text[], false),
-  ('wildfire', 'destruction', 25, array['spreading_flame', 'white_heat']::text[], array['burn_out', 'flashpoint']::text[], array[0, 0], array['crit', 'mana', 'health']::text[], true),
-  ('deep_frost', 'destruction', 26, array['numb_hands', 'brittle_frost']::text[], array['black_ice', 'long_winter']::text[], array[0, 1], array['mana', 'crit', 'health']::text[], false),
-  ('still_water', 'destruction', 27, array['thick_barrier', 'glass_calm']::text[], array['clear_mind', 'even_flow']::text[], array[0, 1], array['mana', 'health', 'crit']::text[], false),
-  ('spreading_ink', 'grimoire', 28, array['heavy_ink', 'loose_leaves']::text[], array['margin_notes', 'quick_reader']::text[], array[0, 0], array['crit', 'mana', 'health']::text[], true),
-  ('broken_seals', 'grimoire', 29, array['plain_reading', 'long_curse']::text[], array['final_chapter', 'opening_line']::text[], array[0, 0], array['crit', 'health', 'mana']::text[], false),
-  ('red_ledger', 'grimoire', 30, array['interest_owed', 'fine_quill']::text[], array['shared_page', 'hard_cover']::text[], array[0, 1], array['health', 'mana', 'healing']::text[], false);
+  ('harvest', 'scythe', 22, array['long_blade', 'wide_swath']::text[], array['in_the_thick', 'back_swing']::text[], array[1, 0], array['crit', 'guard', 'health']::text[], true),
+  ('short_chain', 'scythe', 23, array['quick_reel', 'rough_landing']::text[], array['heavy_links', 'tired_arms']::text[], array[0, 0], array['crit', 'health', 'mana']::text[], false),
+  ('full_barn', 'scythe', 24, array['good_season', 'strong_back']::text[], array['shared_table', 'even_load']::text[], array[0, 1], array['health', 'guard', 'healing']::text[], false),
+  ('hearthkeeper', 'restoration', 25, array['close_call', 'kept_embers']::text[], array['warm_hands', 'running_water']::text[], array[0, 0], array['healing', 'mana', 'health']::text[], true),
+  ('reckoning', 'restoration', 26, array['heavy_staff', 'kindled_anger']::text[], array['last_word', 'first_word']::text[], array[0, 0], array['crit', 'healing', 'mana']::text[], false),
+  ('withering', 'restoration', 27, array['heavy_limbs', 'thin_blood']::text[], array['creeping_rot', 'dull_claws']::text[], array[0, 0], array['mana', 'healing', 'crit']::text[], false),
+  ('wildfire', 'destruction', 28, array['spreading_flame', 'white_heat']::text[], array['burn_out', 'flashpoint']::text[], array[0, 0], array['crit', 'mana', 'health']::text[], true),
+  ('deep_frost', 'destruction', 29, array['numb_hands', 'brittle_frost']::text[], array['black_ice', 'long_winter']::text[], array[0, 1], array['mana', 'crit', 'health']::text[], false),
+  ('still_water', 'destruction', 30, array['thick_barrier', 'glass_calm']::text[], array['clear_mind', 'even_flow']::text[], array[0, 1], array['mana', 'health', 'crit']::text[], false),
+  ('spreading_ink', 'grimoire', 31, array['heavy_ink', 'loose_leaves']::text[], array['margin_notes', 'quick_reader']::text[], array[0, 0], array['crit', 'mana', 'health']::text[], true),
+  ('broken_seals', 'grimoire', 32, array['plain_reading', 'long_curse']::text[], array['final_chapter', 'opening_line']::text[], array[0, 0], array['crit', 'health', 'mana']::text[], false),
+  ('red_ledger', 'grimoire', 33, array['interest_owed', 'fine_quill']::text[], array['shared_page', 'hard_cover']::text[], array[0, 1], array['health', 'mana', 'healing']::text[], false);
 insert into public.hr_talent_disciplines (role_key, discipline) values
   ('shield', 'shield'),
   ('sword', 'sword'),
@@ -113,13 +116,14 @@ insert into public.hr_talent_disciplines (role_key, discipline) values
   ('javelin', 'javelin'),
   ('staff', 'restoration'),
   ('wand', 'destruction'),
+  ('scythe', 'scythe'),
   ('grimoire', 'grimoire');
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED ───────────────────────────────────
 do $chk$
 begin
-  if (select count(*) from public.hr_talent_roads) <> 30 or (select count(*) from public.hr_talent_config) <> 1
-     or (select count(*) from public.hr_talent_disciplines) <> 14 then
+  if (select count(*) from public.hr_talent_roads) <> 33 or (select count(*) from public.hr_talent_config) <> 1
+     or (select count(*) from public.hr_talent_disciplines) <> 15 then
     raise exception 'VERIFY(a): the catalogue''s counts are not the generator''s'; end if;
   -- three Roads a weapon type, one of them offered first, and every weapon type a hero can hold has them
   if exists (select 1 from public.hr_talent_roads group by weapon having count(*) <> 3 or count(*) filter (where first_offer) <> 1)

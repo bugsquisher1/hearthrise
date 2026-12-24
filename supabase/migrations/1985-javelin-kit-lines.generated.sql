@@ -5,10 +5,10 @@
 --   src/data/items.js (each practice item's one equip slot). Any hand edit here is reverted by the next generation and FAILS
 --   `node tools/gen-catalogues.mjs --check`, a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
---   catalogue digest: ec52f40073ac51260cdee7d195d701247283e9f3909eeb5caeaecf3e2da73613
---   17 lines · sets: club, dual_axes, grimoire, healer, javelin, mage, ranger, tank · default set: tank · loads: ranger bronze_arrows
---   hero kit by set, and a practice piece another set wears too: bronze_arrows ranger, bronze_bolts ranger, coarse_whetstone club/dual_axes/tank, practice_shield javelin
---   hr_start_body digest: a87108a5d46b98b1586d50b65e348356b1a49aa4524d1a0c6876dfe00e391695 · club bronze_platebody, dual_axes bronze_platebody, grimoire apprentice_body, healer apprentice_body, javelin leather_body, mage apprentice_body, ranger leather_body, tank bronze_platebody
+--   catalogue digest: 73c80d562b7b90942c7770b35c3b38a226150f6ae700e17706cf0d6139db261c
+--   18 lines · sets: club, dual_axes, grimoire, healer, javelin, mage, ranger, scythe, tank · default set: tank · loads: ranger bronze_arrows
+--   hero kit by set, and a practice piece another set wears too: bronze_arrows ranger, bronze_bolts ranger, coarse_whetstone club/dual_axes/scythe/tank, practice_shield javelin
+--   hr_start_body digest: 145656bf55d9c286f69d05bceb06e77355fa702f2a14794567a561581bec7a67 · club bronze_platebody, dual_axes bronze_platebody, grimoire apprentice_body, healer apprentice_body, javelin leather_body, mage apprentice_body, ranger leather_body, scythe bronze_platebody, tank bronze_platebody
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
@@ -54,7 +54,7 @@ insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, wo
   ('turnip_seed','account',8,null,null,false,false,null,null),
   ('bronze_arrows','hero',50,null,null,false,false,null,array['ranger']::text[]),
   ('bronze_bolts','hero',50,null,null,false,false,null,array['ranger']::text[]),
-  ('coarse_whetstone','hero',10,null,null,false,false,null,array['club','dual_axes','tank']::text[]),
+  ('coarse_whetstone','hero',10,null,null,false,false,null,array['club','dual_axes','scythe','tank']::text[]),
   ('cooked_shrimp','hero',150,null,null,false,false,null,null),
   ('practice_sword','practice',1,'tank','weapon',true,true,null,null),
   ('practice_shield','practice',1,'tank','shield',true,true,null,array['javelin']::text[]),
@@ -66,7 +66,8 @@ insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, wo
   ('practice_wand','practice',1,'mage','weapon',true,false,null,null),
   ('practice_spellbook','practice',1,'mage','shield',true,false,null,null),
   ('practice_bow','practice',1,'ranger','weapon',true,false,'bronze_arrows',null),
-  ('practice_crossbow','practice',1,'ranger','weapon',false,false,null,null);
+  ('practice_crossbow','practice',1,'ranger','weapon',false,false,null,null),
+  ('practice_scythe','practice',1,'scythe','weapon',true,false,null,null);
 
 create table if not exists public.hr_start_body (
   set_id     text not null primary key check (set_id ~ '^[a-z][a-z0-9_]{0,31}$'),
@@ -85,6 +86,7 @@ insert into public.hr_start_body (set_id, item_id, equip_slot) values
   ('javelin','leather_body','body'),
   ('mage','apprentice_body','body'),
   ('ranger','leather_body','body'),
+  ('scythe','bronze_platebody','body'),
   ('tank','bronze_platebody','body');
 
 -- ── Grants: the server's alone (revoke before nothing is granted) ─────────
@@ -95,8 +97,8 @@ revoke all on public.hr_start_body from public, anon, authenticated;
 do $$
 declare v_bad text;
 begin
-  if (select count(*) from public.hr_start_kit_lines) <> 17 then
-    raise exception 'hr_start_kit_lines holds % lines, the generator emitted 17', (select count(*) from public.hr_start_kit_lines);
+  if (select count(*) from public.hr_start_kit_lines) <> 18 then
+    raise exception 'hr_start_kit_lines holds % lines, the generator emitted 18', (select count(*) from public.hr_start_kit_lines);
   end if;
   select string_agg(l.item_id, ', ') into v_bad from public.hr_start_kit_lines l
    where not exists (select 1 from public.hr_items i where i.item_id = l.item_id)
@@ -137,10 +139,10 @@ begin
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
   end if;
   -- the body each set wears: one row a practice set, a known item legal in that slot, a slot the set's practice items leave free
-  if (select count(*) from public.hr_start_body) <> 8
+  if (select count(*) from public.hr_start_body) <> 9
      or exists (select 1 from (select distinct set_id from public.hr_start_kit_lines where kit = 'practice') s
                  where not exists (select 1 from public.hr_start_body b where b.set_id = s.set_id)) then
-    raise exception 'hr_start_body holds % rows, the generator emitted 8, or a set wears no body', (select count(*) from public.hr_start_body);
+    raise exception 'hr_start_body holds % rows, the generator emitted 9, or a set wears no body', (select count(*) from public.hr_start_body);
   end if;
   select string_agg(b.set_id || ':' || b.item_id, ', ') into v_bad from public.hr_start_body b
    where not exists (select 1 from public.hr_item_slots s where s.item_id = b.item_id and s.equip_slot = b.equip_slot)
@@ -149,5 +151,5 @@ begin
   if has_table_privilege('anon', 'public.hr_start_body', 'select') or has_table_privilege('authenticated', 'public.hr_start_body', 'select,insert,update,delete') then
     raise exception 'hr_start_body is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — 17 lines, digest ec52f40073ac51260cdee7d195d701247283e9f3909eeb5caeaecf3e2da73613; hr_start_body OK — 8 rows, digest a87108a5d46b98b1586d50b65e348356b1a49aa4524d1a0c6876dfe00e391695';
+  raise notice 'hr_start_kit_lines OK — 18 lines, digest 73c80d562b7b90942c7770b35c3b38a226150f6ae700e17706cf0d6139db261c; hr_start_body OK — 9 rows, digest 145656bf55d9c286f69d05bceb06e77355fa702f2a14794567a561581bec7a67';
 end $$;

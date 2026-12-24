@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/1990-javelin-bar.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1982-late-abilities-hunt-sessions-catalogue (the javelin's abilities) and 1933.
--- WHAT: hr_hunt_role_rules, ⟦role-rules⟧ full replace: the skirmisher's six slots, and the grimoire's six after the wand's in the mage's. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
+-- WHAT: hr_hunt_role_rules, ⟦role-rules⟧ full replace: the skirmisher's six slots, the grimoire's six after the wand's in the mage's, and the chain scythe's five after the axes' in the Melee set. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
 -- NO PLAYER ROW MOVES. A hero with no bar of its own reads these as defaults. REVERSIBLE: re-apply 1933's block. EDGE: either.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 -- ════════════════════════════════════════════════════════════════════════
@@ -39,6 +39,11 @@ insert into public.hr_hunt_role_rules (role, ord, slot) values
   ('melee_dps', 4, '{"id":"d_harrow","action":{"type":"ability","id":"harrow"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
   ('melee_dps', 5, '{"id":"d_rend","action":{"type":"ability","id":"rend","store":"plain_rupture_rune"},"conditions":[],"join":"and"}'::jsonb),
   ('melee_dps', 6, '{"id":"d_parry","action":{"type":"ability","id":"parry"},"conditions":[{"metric":"target_winding_up","op":"eq","value":true}],"join":"and"}'::jsonb),
+  ('melee_dps', 7, '{"id":"d_long_cut","action":{"type":"ability","id":"long_cut"},"conditions":[],"join":"and"}'::jsonb),
+  ('melee_dps', 8, '{"id":"d_full_circle","action":{"type":"ability","id":"full_circle"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":2}],"join":"and"}'::jsonb),
+  ('melee_dps', 9, '{"id":"d_shackle","action":{"type":"ability","id":"shackle"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'::jsonb),
+  ('melee_dps', 10, '{"id":"d_gather_in","action":{"type":"ability","id":"gather_in"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'::jsonb),
+  ('melee_dps', 11, '{"id":"d_reap","action":{"type":"ability","id":"reap"},"conditions":[{"metric":"in_fight","op":"eq","value":true}],"join":"and"}'::jsonb),
   ('ranger', 0, '{"id":"d_hunters_mark","action":{"type":"ability","id":"hunters_mark"},"conditions":[],"join":"and"}'::jsonb),
   ('ranger', 1, '{"id":"d_precision_shot","action":{"type":"ability","id":"precision_shot"},"conditions":[],"join":"and"}'::jsonb),
   ('ranger', 2, '{"id":"d_raking_shot","action":{"type":"ability","id":"raking_shot"},"conditions":[{"metric":"enemies_in_aoe","op":"gte","value":3}],"join":"and"}'::jsonb),
@@ -66,7 +71,7 @@ begin
     v := public.hr_hunt_slot_check(r.slot);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'VERIFY: the % default slot % is refused: %', r.role, r.ord, v; end if;
   end loop;
-  if (select count(*) from public.hr_hunt_role_rules) <> 38 or (select count(distinct role) from public.hr_hunt_role_rules) <> 6 then
+  if (select count(*) from public.hr_hunt_role_rules) <> 43 or (select count(distinct role) from public.hr_hunt_role_rules) <> 6 then
     raise exception 'VERIFY: % default slots of % roles', (select count(*) from public.hr_hunt_role_rules), (select count(distinct role) from public.hr_hunt_role_rules); end if;
   select string_agg(distinct w.weapon_type, ', ') into t from public.hr_hunt_weapon_roles w
    where w.discipline is not null

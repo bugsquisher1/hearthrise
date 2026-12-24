@@ -85,7 +85,7 @@ const hidden = (c, g) => (BigInt(c.permission_overwrites?.find((o) => o.id === g
 const guess = (c) => (c.type === CATEGORY ? 0 : /huntera/i.test(`${c.name} ${c.topic || ''}`) ? 3 : /guild|clan/i.test(c.name) ? 2 : /hunt/i.test(c.name) ? 1 : 0);
 
 function show(w) {
-  const row = (c, pad) => console.log(`${pad}${c.id}  ${(TYPE[c.type] || c.type).padEnd(8)} ${c.name}${hidden(c, w.guild) ? '  [private]' : ''}${guess(c) ? `  <- Huntera? ${'*'.repeat(guess(c))}` : ''}${c.topic ? `  (${c.topic.slice(0, 80)})` : ''}`);
+  const row = (c, pad) => console.log(`${pad}${c.id}  ${(TYPE[c.type] || `type ${c.type}`).padEnd(8)} ${c.name}${hidden(c, w.guild) ? '  [private]' : ''}${guess(c) ? `  <- Huntera? ${'*'.repeat(guess(c))}` : ''}${c.topic ? `  (${c.topic.slice(0, 80)})` : ''}`);
   for (const c of sorted(w.channels.filter((x) => !x.parent_id && x.type !== CATEGORY))) row(c, '');
   for (const cat of sorted(w.channels.filter((x) => x.type === CATEGORY))) { row(cat, ''); for (const c of sorted(w.channels.filter((x) => x.parent_id === cat.id))) row(c, '    '); }
 }
@@ -152,7 +152,7 @@ async function plan() {
   for (const [key, x] of want) {
     const c = at.get(key), pad = x.cat ? '    ' : '';
     if (c) console.log(`${pad}keep   ${c.name === x.name ? x.name : `${c.name} -> ${x.name}`}${x.staff && !hidden(c, w.guild) ? '  BECOMES PRIVATE' : ''}`);
-    else if (x.optional) continue;
+    else if (x.optional && !(want.has(key) && [...want].some(([k, y]) => y.cat === key && at.has(k)))) continue;
     else console.log(`${pad}${x.community && !w.community ? 'later ' : 'new   '} ${x.name}${x.community && !w.community ? '  (needs Community)' : ''}`);
   }
   // What posts into the channels already there, by looking at who sent the latest messages. Never the Huntera channel.
@@ -185,7 +185,7 @@ async function apply() {
   const news = g.features.includes('NEWS'), ids = {};
   for (const [key, x] of want) {
     const c = at.get(key);
-    if (!c && (x.optional || (x.community && !w.community))) continue;
+    if (!c && ((x.optional && ![...want].some(([k, y]) => y.cat === key && at.has(k))) || (x.community && !w.community))) continue;
     const parent = x.cat ? ids[x.cat] : null, type = x.news && news ? NEWS : x.type;
     const perms = overwrites(x, c?.permission_overwrites, w, roles);
     if (!c) {
@@ -208,7 +208,7 @@ async function apply() {
   }
   // Our categories in order, then our channels in order inside each. Nobody else's channel is named here.
   const order = [];
-  CATEGORIES.forEach((cat, i) => { order.push({ id: ids[cat.key], position: i }); cat.channels.filter((c) => ids[c.key]).forEach((c, j) => order.push({ id: ids[c.key], position: j })); });
+  CATEGORIES.filter((cat) => ids[cat.key]).forEach((cat, i) => { order.push({ id: ids[cat.key], position: i }); cat.channels.filter((c) => ids[c.key]).forEach((c, j) => order.push({ id: ids[c.key], position: j })); });
   await send('PATCH', `/guilds/${g.id}/channels`, order);
 
   for (const [key, posts] of Object.entries(POSTS)) {

@@ -29,6 +29,7 @@ export const CATEGORIES = [
     { key: 'general', name: 'general', topic: 'Anything Hearthrise. Or not Hearthrise.' },
     { key: 'find-a-party', name: 'find-a-party', topic: 'Looking for people to hunt with. Say your Level, your weapon and when you play.' },
     { key: 'screenshots', name: 'screenshots', topic: 'Drops, builds, wipes, weird stuff.' },
+    { key: 'hall-of-fame', name: 'hall-of-fame', optional: true, readOnly: true, topic: 'Firsts, records and things worth bragging about.' },
     { key: 'bot-commands', name: 'bot-commands', topic: 'Look up heroes, items and hunting grounds without filling up general.' },
   ] },
   { key: 'feedback', name: 'Help and Feedback', channels: [
@@ -55,6 +56,13 @@ export const CATEGORIES = [
     { key: 'mod-log', name: 'mod-log', topic: 'Messages the word filter stopped.' },
     { key: 'game-reports', name: 'game-reports', optional: true, topic: 'Reports sent from inside the game.' },
     { key: 'game-alerts', name: 'game-alerts', optional: true, topic: 'Automatic server alerts.' },
+  ] },
+  // Channels from before that players no longer need. Hidden, with every message still in them.
+  { key: 'archive', name: 'Archive', staff: true, optional: true, channels: [
+    { key: 'clan-recruitment', name: 'clan-recruitment', optional: true },
+    { key: 'clan-leaders', name: 'clan-leaders', optional: true },
+    { key: 'old-bug-reports', name: 'old-bug-reports', optional: true },
+    { key: 'old-suggestions', name: 'old-suggestions', optional: true },
   ] },
 ];
 // Twitch, later: a "Streamer" role and #streams under Havora, once the game's stream feature exists.

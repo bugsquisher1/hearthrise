@@ -15,7 +15,7 @@ const S = {
   guild: { id: '1', name: 'Hearthrise', owner_id: '7', features: [], verification_level: 0, premium_tier: 0, mfa_level: 0, default_message_notifications: 0, icon: null,
     roles: [{ id: '1', name: '@everyone', position: 0 }, { id: '50', name: 'Hearthrise', position: 9, managed: true, tags: { bot_id: '8' } }] },
   channels: [ch('101', 'Text Channels', 4), ch('102', 'general', 0, '101'), ch('103', 'huntera-guild', 0, '101', { permission_overwrites: [{ id: '1', type: 0, allow: '0', deny: '1024' }] }),
-    ch('104', 'changelog', 0, '101'), ch('105', 'bug-reports', 0, '101'), ch('106', 'General', 2)],
+    ch('104', 'changelog', 0, '101'), ch('105', 'bug-reports', 0, '101'), ch('106', 'General', 2), ch('107', 'server-hub', 20), ch('108', 'clan-recruitment', 0, '101')],
   messages: { 104: [{ id: '500', type: 0, webhook_id: '9', author: { id: '9', username: 'Changelog' }, content: 'x', timestamp: '2026-12-24T00:00:00Z' }] }, rules: [], emojis: [], onboarding: null,
 };
 const wrote = []; let limited = false;
@@ -65,12 +65,13 @@ let r = await run('read'); assert.equal(r.code, 0, r.out); assert.match(r.out, /
 map({ place: {} }); r = await run('apply', '--map', mapFile); assert.equal(r.code, 1); assert.match(r.out, /Huntera/);
 map({ huntera: '103' }); r = await run('apply', '--map', mapFile); assert.match(r.out, /place these/);
 map({ huntera: '103', place: { 103: 'general' }, leave: ['101'] }); r = await run('apply', '--map', mapFile); assert.match(r.out, /stay as they are/);
-map({ huntera: '103', place: { 102: 'general', 104: 'patch-notes', 105: 'game-reports', 106: 'hearthside' }, leave: ['101'] });
+map({ huntera: '103', place: { 102: 'general', 104: 'patch-notes', 105: 'game-reports', 106: 'hearthside', 108: 'clan-recruitment' }, leave: ['101', '107'] });
 r = await run('plan', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.match(r.out, /BECOMES PRIVATE/); assert.match(r.out, /webhook Changelog/); assert.equal(wrote.length, 0, 'something was written before apply');
 r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 const backup = /backup (.+)/.exec(r.out)[1].trim();
 assert.equal(S.channels.find((c) => c.id === '104').name, 'patch-notes'); assert(!byName('help')); assert(!S.messages[byName('welcome').id][0].content.includes('stuck'));
 assert.notEqual(BigInt(byName('staff-chat').permission_overwrites.find((o) => o.id === '1').deny) & 1024n, 0n);
+assert.equal(byName('clan-recruitment').parent_id, byName('Archive').id);
 S.guild.features = ['COMMUNITY', 'NEWS'];
 r = await run('apply', '--map', mapFile, '--onboarding', '--icon'); assert.equal(r.code, 0, r.out);
 assert(byName('help')); assert.equal(byName('patch-notes').type, 5); assert.equal(S.messages[byName('welcome').id].length, 1); assert(S.messages[byName('welcome').id][0].content.includes('stuck'));

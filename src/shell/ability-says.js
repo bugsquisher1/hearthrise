@@ -13,7 +13,7 @@ import '../data/text/late/ironhud.js';
 import { ABILITIES, alonePmOf } from '../data/abilities.js';
 import { dec } from '../data/lang.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
-import { STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
+import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
 import { heldLessPct, heldMorePct } from '../core/hunt/amount.js';
 import { MINUS } from '../render/format.js';
 import { IK } from '../render/iron-kit.js';
@@ -28,17 +28,39 @@ const row = (k, v, o) => IK.row(t(k), v, o);
 
 /** The numbers ability `id`'s line may name, off its own row (and its status's). */
 export function abilityNumbers(id) {
-  const r = ABILITIES[id], self = STATUSES[r.selfStatus], left = self || STATUSES[r.status] || STATUSES[r.patch], out = {};
+  const r = ABILITIES[id], self = STATUSES[r.selfStatus || r.allyStatus], left = self || STATUSES[r.status] || STATUSES[r.patch], lay = left && left.lays ? STATUSES[left.lays] : null, out = {};
   if (Number.isInteger(r.healHpPm)) out.hp = dec(r.healHpPm / 10);
   if (r.fx && r.fx.hotMs) out.over = secs(r.fx.hotMs);
-  if (self && self.takenPm) out.cut = -heldMorePct(self.takenPm);
+  if (self && self.takenPm) out[self.takenPm < 0 ? 'cut' : 'worse'] = Math.abs(heldMorePct(self.takenPm));
+  if (self) selfNumbers(self, out);
   if (left) out.secs = secs(left.durationMs);
   if (left && left.armorPm) out.armor = -left.armorPm / 10;
+  if (left && left.dealtPm) out.weaker = -heldMorePct(left.dealtPm);
+  if (lay && lay.slowPm) out.weaker = heldLessPct(lay.slowPm);
+  if (left && left.deepens) out.stacks = left.maxStacks;
+  if (left && left.linkPm) out.share = left.linkPm / 10;
+  if (left && left.burstPm) { out.burst = left.burstPm / 10; out.tiles = BURST_TILES; }
   if (r.maxHits) out.max = r.maxHits;
   if (r.few) out.few = r.few.n;
   if (r.leechPm) out.leech = r.leechPm / 10;
-  if (r.vsStatus) out.more = (r.vsStatus.pm - 1000) / 10;
+  if (r.vsStatus) { out.more = (r.vsStatus.pm - 1000) / 10; out.window = secs(STATUSES[r.vsStatus.status].durationMs); }
+  if (r.low) { out.more = (r.low.pm - 1000) / 10; out.low = r.low.pct; }
+  if (r.selfStacks) out.hits = r.selfStacks;
+  if (r.costHpPm) out.pay = r.costHpPm / 10;
+  if (r.spreads) out.tiles = r.spreads;
+  if (r.drags) out.pulls = r.drags;
+  if (r.reach) out.reach = r.reach;
+  if (r.hastens) out.sooner = secs(r.hastens.ms);
+  if (r.turnsMs) { out.hold = secs(r.turnsMs); out.turns = r.turns; }
   return out;
+}
+/* what the status a cast leaves on its own hero is worth: a faster attack, a stronger next cast, health or a shield off each enemy hit, a slower enemy */
+function selfNumbers(s, out) {
+  if (s.quickPm) out.faster = s.quickPm / 10;
+  if (s.castPm) { out.up = s.castPm / 10; out.cap = (s.castPm * s.maxStacks) / 10; }
+  if (s.drinksPm) out.drink = s.drinksPm / 10;
+  if (s.feedsPm || s.shellsPm) { out.each = dec((s.feedsPm || s.shellsPm) / 10); out.swing = SWING_MAX; }
+  if (s.stallsMs) out.delay = secs(s.stallsMs);
 }
 export const abilitySays = (id) => t('ability.does_' + id, abilityNumbers(id));
 export const abilityHint = (id) => (hasText('ability.hint_' + id) ? t('ability.hint_' + id) : '');

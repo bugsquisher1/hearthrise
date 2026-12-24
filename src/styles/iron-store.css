@@ -5,13 +5,13 @@
    ════════════════════════════════════════════════════════════════════════ */
 
 :root[data-ui="iron"] .hs-win[data-hs-win="store"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-:root[data-ui="iron"] .st { flex: 0 1 auto; display: flex; flex-direction: column; height: 640px; min-height: 0; color: var(--k-ink); font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .st { position: relative; flex: 0 1 auto; display: flex; flex-direction: column; height: 640px; min-height: 0; color: var(--k-ink); font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .st :is(p, h3) { margin: 0; }
 :root[data-ui="iron"] .st canvas { display: block; image-rendering: pixelated; }
 :root[data-ui="iron"] .st .ik-row { font-size: var(--t-small); line-height: 1.5; }
 :root[data-ui="iron"] .st .ik-row.is-long > b { min-width: 0; white-space: normal; text-align: right; text-wrap: balance; }
 :root[data-ui="iron"] .st-page { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; }
-:root[data-ui="iron"] .st-said { flex: none; min-height: 20px; padding-top: 4px; text-align: right; color: var(--k-label); }
+:root[data-ui="iron"] .st-said { position: absolute; right: 0; top: 6px; max-width: 45%; text-align: right; color: var(--k-label); }
 :root[data-ui="iron"] .st-none { margin: auto; padding: 24px; color: var(--k-label); }
 
 /* the two columns of the packs and the looks */
@@ -21,14 +21,14 @@
 
 /* ── THE LADDER: no boxes, one rail, each rung lit by its own fire ── */
 :root[data-ui="iron"] .st-ladder { display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
-:root[data-ui="iron"] .st .st-rung { position: relative; display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; align-items: end; gap: 4px; width: 100%; min-height: 0; margin: 0; padding: 12px 10px 10px 0; border: 0; border-bottom: 1px solid var(--k-rule-dark); background: none; box-shadow: none; color: var(--k-label); font: inherit; text-align: left; cursor: pointer; }
-:root[data-ui="iron"] .st-flame { width: 80px; height: 64px; }
+:root[data-ui="iron"] .st .st-rung { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: end; gap: 6px; width: 100%; min-height: 0; margin: 0; padding: 8px 4px 8px 0; border: 0; border-bottom: 1px solid var(--k-rule-dark); background: none; box-shadow: none; color: var(--k-label); font: inherit; text-align: left; cursor: pointer; }
+:root[data-ui="iron"] .st-flame { width: 72px; height: 64px; }
 :root[data-ui="iron"] .st-rung:not(.is-on) .st-flame { filter: saturate(.6) brightness(.7); }
 :root[data-ui="iron"] .st-rn { align-self: center; font: 700 var(--t-body)/1.2 var(--f-display); color: inherit; }
 :root[data-ui="iron"] .st-rn > small { display: block; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count); }
-:root[data-ui="iron"] .st-rung > b { align-self: center; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
-:root[data-ui="iron"] .st-rung > .st-is { font-weight: 500; color: var(--k-count); }
-:root[data-ui="iron"] .st-rung > .st-is.is-owned { color: var(--k-gain); }
+:root[data-ui="iron"] .st-rn > b { display: block; margin-top: 3px; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .st-rn > .st-is { font-weight: 500; color: var(--k-count); }
+:root[data-ui="iron"] .st-rn > .st-is.is-owned { color: var(--k-gain); }
 :root[data-ui="iron"] .st .st-rung:hover { color: var(--k-btn-hover); }
 :root[data-ui="iron"] .st .st-rung.is-on { color: var(--k-btn-sel); background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-1) 26%, transparent), transparent 82%); }
 :root[data-ui="iron"] .st .st-rung.is-on::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--m-ap); background: var(--k-ember-3); }
@@ -55,7 +55,9 @@
 :root[data-ui="iron"] .st-foot { flex: none; min-height: 44px; }
 :root[data-ui="iron"] .st-acts { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 8px; }
 :root[data-ui="iron"] .st-acts > :is(.hw-primary, .hh-tool) { flex: 0 1 auto; min-width: 150px; }
-:root[data-ui="iron"] .st-ask { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--k-bronze-dd); }
+:root[data-ui="iron"] .st-ask { margin-top: 12px; }
+:root[data-ui="iron"] .st-side:has(.st-ask) > .st-facts { display: none; }   /* the question takes the facts' place, whole: nothing it states is cut */
+:root[data-ui="iron"] .st-looks .st-ask { margin-top: 8px; }
 :root[data-ui="iron"] .st-ask-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
 :root[data-ui="iron"] .st-looks .st-ask-rows { grid-template-columns: 1fr; }
 :root[data-ui="iron"] .st-test > * { color: var(--k-ember-3); }
@@ -69,10 +71,10 @@
 :root[data-ui="iron"] .st-go { text-decoration: none; text-align: center; }
 
 /* ── THE CASE OF LOOKS ── */
-:root[data-ui="iron"] .st-case { align-content: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); min-height: 0; overflow: hidden auto; background: color-mix(in srgb, var(--k-void) 70%, transparent); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
-:root[data-ui="iron"] .st .st-hung { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; margin: 0; padding: 6px 4px 10px; border: 0; background: none; box-shadow: none; color: var(--k-label); font: 500 var(--t-micro)/1.2 var(--f-ui); cursor: pointer; }
-:root[data-ui="iron"] .st-hung > canvas { width: calc(60 * var(--m-ap)); height: calc(54 * var(--m-ap)); }
-:root[data-ui="iron"] .st-hung > span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+:root[data-ui="iron"] .st-case { align-content: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); padding-top: 6px; grid-auto-rows: max-content; min-height: 0; overflow: hidden auto; background: color-mix(in srgb, var(--k-void) 70%, transparent); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .st .st-hung { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; margin: 0; padding: 2px 4px 4px; border: 0; background: none; box-shadow: none; color: var(--k-label); font: 500 var(--t-micro)/1.2 var(--f-ui); cursor: pointer; }
+:root[data-ui="iron"] .st-hung > canvas { flex: none; margin-top: -28px; width: calc(60 * var(--m-ap)); height: calc(54 * var(--m-ap)); }
+:root[data-ui="iron"] .st-hung > span { flex: none; overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
 :root[data-ui="iron"] .st-hung > b { margin-top: 2px; font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .st-hung > .is-owned { color: var(--k-gain); }
 :root[data-ui="iron"] .st .st-hung:hover { color: var(--k-btn-hover); }
@@ -87,7 +89,11 @@
 :root[data-ui="iron"] .st .st-turn { position: absolute; left: 6px; top: 6px; margin: 0; }
 
 /* ── PREMIUM ── */
-:root[data-ui="iron"] .st-page-two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; padding-top: 10px; }
+:root[data-ui="iron"] .st-band { flex: none; display: flex; justify-content: center; background: var(--k-void); }
+:root[data-ui="iron"] .st-band > .st-stage { box-shadow: none; }
+:root[data-ui="iron"] .st-page-two { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 28px; padding-top: 12px; }
+:root[data-ui="iron"] .st-page-two .st-ask-rows { grid-template-columns: 1fr; }
+:root[data-ui="iron"] .st-page-two .st-acts > :is(.hw-primary, .hh-tool) { min-width: 0; }
 
 /* ── THE FOUNDERS' STONE: a slab with the names cut in it ── */
 :root[data-ui="iron"] .st-slab { flex: 1; min-height: 0; margin: 10px 60px 4px; padding: 26px 34px; overflow: hidden auto; background: linear-gradient(var(--k-mk-shade-2), var(--k-mk-shade-0)); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 var(--m-ap) 0 var(--k-mk-slab-2), inset 0 calc(-3 * var(--m-ap)) 0 var(--k-mk-front-lo); }
@@ -108,7 +114,11 @@
 /* a low window (1366 x 768): the stage gives up its sky, the fitting room its height */
 @media (max-height: 800px) {
   :root[data-ui="iron"] .st { height: 560px; }
-  :root[data-ui="iron"] .st-stage { height: calc(112 * var(--m-ap)); overflow: hidden; }
+  :root[data-ui="iron"] .st-stage { height: calc(92 * var(--m-ap)); overflow: hidden; }
+  :root[data-ui="iron"] .st-packs .st-facts .ik-row { line-height: 1.3; }
+  :root[data-ui="iron"] .st-looks .st-side { overflow: hidden auto; }
+  :root[data-ui="iron"] .st-looks .st-facts { flex: none; overflow: visible; }
+  :root[data-ui="iron"] .st-looks .st-foot { position: sticky; bottom: 0; background: var(--k-body); }
   :root[data-ui="iron"] .st-scene { position: absolute; left: 0; bottom: 0; height: calc(146 * var(--m-ap)); }
   :root[data-ui="iron"] .st .st-rung { padding-block: 4px; }
 }

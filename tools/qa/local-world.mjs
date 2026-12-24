@@ -639,7 +639,7 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
 }
 
 /**
- * @param {{shop?: 'test'|'door'|null, port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean, tokenTtlS?: number}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
+ * @param {{shop?: 'open'|'door'|null, port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean, tokenTtlS?: number}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
  *   on skip); liveFiles: re-read client files on every request (serve), else each is read once; site: the folder the client's files are
  *   served from (the Pages artifact, `node tools/build-site.mjs`), default the repository. The engine and the chain are always the repository's.
  *   liveCalendar: the live events armed as the chain arms them, on the wall clock (serve and smoke: the calendar production plays); default
@@ -955,7 +955,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
   await page.fill('input[name=email]', email);
   await page.fill('input[name=password]', PASSWORD);
   await page.click('.auth-submit');
-  await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]');
+  await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice], [data-unpaid-notice]');
   let n = 0;
   return {
     page, errors, offsite, email,
@@ -1003,7 +1003,7 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       await page.click('.hw-hunt-enter');
       await page.waitForSelector('[data-hs-act="leave"]');
     },
-    async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice]'); },
+    async reload() { await page.reload({ waitUntil: 'load' }); await page.waitForSelector('.char-row, .hs-launchers, [data-closed-notice], [data-unpaid-notice]'); },
     close: async () => { driver.contexts.delete(ctx); await ctx.close(); },
   };
 }
@@ -1294,7 +1294,7 @@ if (isMain(import.meta.url)) {
     const code = await smoke({ shots: opt('--shots') ? resolvePath(opt('--shots')) : null, viewport: { width: w, height: h }, touch: args.includes('--touch'), site: opt('--site') });
     process.exit(code);
   } else if (cmd === 'serve') {
-    const world = await openWorld({ port: Number(opt('--port') || 8787), tickMs: args.includes('--no-tick') ? false : 10000, liveFiles: true, site: opt('--site'), liveCalendar: true, shop: args.includes('--shop') ? 'test' : args.includes('--paid-door') ? 'door' : null });
+    const world = await openWorld({ port: Number(opt('--port') || 8787), tickMs: args.includes('--no-tick') ? false : 10000, liveFiles: true, site: opt('--site'), liveCalendar: true, shop: args.includes('--shop') ? 'open' : args.includes('--paid-door') ? 'door' : null });
     console.log('local-world: open ' + world.url + '   (Ctrl-C ends the world; nothing is kept)');
   } else if (cmd === 'skip' || cmd === 'wait') {
     const days = args.includes('--days') ? Number(opt('--days')) : null;

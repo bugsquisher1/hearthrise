@@ -21,3 +21,5 @@
 :root[data-ui="iron"] .buy-pick:has(> :checked) { color: var(--k-btn-sel); }
 :root[data-ui="iron"] .buy-row > dt { color: var(--k-label); }
 :root[data-ui="iron"] .buy-row > dd { color: var(--k-value); }
+.buy-agree a { color: var(--gold); }
+:root[data-ui="iron"] .buy-agree a { color: var(--k-btn-hover); }

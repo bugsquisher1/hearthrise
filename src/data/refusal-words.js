@@ -103,9 +103,32 @@ const CACHE_WORDS = Object.freeze({
   insufficient_gold: 'Not enough gold',
 });
 
+/* The Store (2141-paid-shop.sql; src/session/paid-shop.js): what real money buys. Every one of these charges nothing. */
+const STORE_WORDS = Object.freeze({
+  shop_closed: 'The Store is closed. You weren\'t charged.',
+  not_configured: 'The Store is closed. You weren\'t charged.',
+  payment_page: 'The payment page didn\'t open. You weren\'t charged.',
+  network: 'Couldn\'t connect. You weren\'t charged.',
+  terms_needed: 'Accept the Terms of Service first',
+  quote_changed: 'The price changed. Check it again.',
+  owned: 'Already owned',
+  sold_out: 'Sold Out',
+  ended: 'No Longer Sold',
+  not_on_sale: 'Not on Sale',
+  bad_item: 'Not on Sale',
+  dispute_open: 'A payment on this account is disputed. Purchases are closed until it ends.',
+  too_many_orders: 'Daily purchase limit reached',
+  premium_free_now: 'Premium is free for everyone during the beta',
+  no_premium_days: 'No unstarted Premium',
+  not_a_founder: 'Requires a Founder Pack',
+});
+
 /* A code that reads better for the verb the engine refused (its answer echoes `verb`): verb -> code -> line, checked
    before REFUSAL_WORDS. Gear is changed in town (equip.js refuses an equip while the hero's hunt is open). */
 export const REFUSAL_VERB_WORDS = Object.freeze({
+  shop_checkout: STORE_WORDS,
+  shop_premium_start: STORE_WORDS,
+  shop_show: STORE_WORDS,
   /* opening a Rare, and Auto Open (1510-rare-open.sql; src/session/rare-open.js) */
   piece_open: RARE_OPEN_WORDS,
   piece_auto_open: RARE_OPEN_WORDS,

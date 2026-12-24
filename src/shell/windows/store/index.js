@@ -6,7 +6,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/store.js';
 import '../../../data/text/late/annex.js';
-import { NAME_COLOR_FROM_TIER, PREMIUM_START_DAYS, SHOP_PREMIUM, SHOP_TIERS, usd } from '../../../data/paid-shop.js';
+import { NAME_COLOR_FROM_TIER, PREMIUM_START_DAYS, SHOP_LOOKS, SHOP_PREMIUM, SHOP_TIERS, usd } from '../../../data/paid-shop.js';
+import { OUTFITS } from '../../../data/hunt-outfits.js';
 import { STAMINA_MAX_MS } from '../../../data/hunt-sessions.js';
 import { storeOf } from '../../../session/paid-shop.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -17,7 +18,7 @@ import { t } from '../../../render/player-text.js';
 import { refusalWords, runIntent, sayOff } from '../../intent-words.js';
 import { TURN } from '../wardrobe.js';
 import { days, nameOf, offerOf, sellHtml, termsRows } from './parts.js';
-import { packsHtml, patchPacks } from './packs.js';
+import { packsHtml, patchPacks, stage, stageHtml } from './packs.js';
 import { looksHtml, patchLooks, pickedOf } from './looks.js';
 
 const TABS = Object.freeze(['packs', 'looks', 'premium', 'stone', 'log']);
@@ -31,10 +32,18 @@ const startable = (p) => (p.days >= 2 * PREMIUM_START_DAYS ? PREMIUM_START_DAYS 
 function premiumHtml(store, sc) {
   const shop = store.shop, p = shop.premium, hours = (ms) => t('store.hours', { n: ms / 3600000 }), offer = offerOf(shop, BLOCK.id), n = startable(p);
   const status = p.free_now ? t('store.free_now') : p.until ? t('store.active_until', { date: localDay(Date.parse(p.until)) }) : t('store.not_active');
-  return '<div class="st-page-two"><div>' + IK.sec(t('store.premium')) + IK.row(t('store.status'), status, { tone: p.until || p.free_now ? 'gain' : '' }) + IK.row(t('store.unstarted'), days(p.days))
-    + (n > 0 && !p.free_now ? '<div class="st-acts">' + IK.btn(t('store.start', { count: n, n: whole(n) }), { act: 'st-start', primary: true, off: sc.pending }) + '</div>' : '')
-    + IK.sec(t('store.includes')) + IK.row(t('store.stamina'), hours(STAMINA_MAX_MS.premium)) + IK.row(t('store.store_looks'), t('store.all_looks')) + IK.row(t('store.analyzer'), t('store.analyzer_v')) + IK.row(t('store.used_by'), t('store.every_hero')) + '</div>'
-    + (offer ? '<div>' + IK.sec(nameOf(BLOCK.id)) + IK.row(t('store.price'), usd(offer.cents), { tone: 'gold' }) + termsRows() + '<div class="st-foot">' + sellHtml(store, sc, BLOCK.id, t('store.buy', { price: usd(offer.cents) })) + '</div></div>' : '') + '</div>';
+  return '<div class="st-page-two"><div>' + IK.sec(t('store.premium')) + IK.row(t('store.status'), status, { tone: p.until || p.free_now ? 'gain' : '', cls: 'is-long' }) + IK.row(t('store.unstarted'), days(p.days))
+    + (n > 0 && !p.free_now ? '<div class="st-acts">' + IK.btn(t('store.start', { count: n, n: whole(n) }), { act: 'st-start', primary: true, off: sc.pending }) + '</div>' : '') + '</div>'
+    + '<div>' + IK.sec(t('store.includes')) + IK.row(t('store.stamina'), hours(STAMINA_MAX_MS.premium)) + IK.row(t('store.store_looks'), t('store.all_looks')) + IK.row(t('store.analyzer'), t('store.analyzer_v')) + IK.row(t('store.used_by'), t('store.every_hero')) + '</div>'
+    + (offer ? '<div>' + IK.sec(nameOf(BLOCK.id)) + (asking(store, sc) ? '' : IK.row(t('store.price'), usd(offer.cents), { tone: 'gold' }) + termsRows()) + '<div class="st-foot">' + sellHtml(store, sc, BLOCK.id, t('store.buy', { price: usd(offer.cents) })) + '</div></div>' : '') + '</div>';
+}
+/* the looks an active Premium lets every hero wear, round the hearth */
+const SHOWN = SHOP_LOOKS.map((l) => OUTFITS[l.look]);
+const asking = (store, sc) => (sc.ask && sc.ask.id === BLOCK.id) || (store.waiting && store.waiting.product === BLOCK.id);
+function patchPremium(page, ctx, store, sc, again) {
+  markup(page, '<div class="st-band">' + stageHtml('') + '</div><div class="st-under"></div>');
+  markup(page.querySelector('.st-under'), premiumHtml(store, sc));
+  stage(page, ctx, sc, SHOP_TIERS.length, SHOWN, again);
 }
 
 /* ── THE FOUNDERS' STONE: the names their owners put there, cut under each pack, the highest first ── */
@@ -74,7 +83,7 @@ renderStore.patch = function patchStore(body, ctx) {
   if (!shop) markup(page, '<p class="st-none">' + esc(store.error ? refusalWords(store.error) : t('store.loading')) + '</p>');
   else if (sc.tab === 'packs') { markup(page, packsHtml()); patchPacks(page, ctx, store, sc, again); }
   else if (sc.tab === 'looks') { markup(page, looksHtml()); patchLooks(page, ctx, store, sc, again); }
-  else if (sc.tab === 'premium') markup(page, premiumHtml(store, sc));
+  else if (sc.tab === 'premium') patchPremium(page, ctx, store, sc, again);
   else if (sc.tab === 'stone') {
     if (sc.stoneAt !== shop.version) { sc.stoneAt = shop.version; store.stone().then((names) => { sc.stone = names || sc.stone || []; again(); }); }
     markup(page, stoneHtml(sc));

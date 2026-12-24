@@ -47,7 +47,7 @@ export function sellHtml(store, sc, id, press, o = /** @type {{ off?: string }} 
   if (!offer || offer.why) return '';
   if (!sc.ask || sc.ask.id !== id || sc.ask.cents !== offer.cents) return '<div class="st-acts">' + IK.btn(press, { act: 'st-buy', primary: true, off: !!o.off || sc.pending || !shop.open, attrs: { 'data-id': id, 'data-off-why': o.off || '' } }) + '</div>';
   const label = esc(t('store.agree', { terms: '\u0001' })).replace('\u0001', termsLink());
-  return '<div class="st-ask" role="alertdialog" aria-label="' + esc(t('store.confirm')) + '"><div class="st-ask-rows">' + IK.row(t('store.item'), nameOf(id)) + IK.row(t('store.price'), usd(offer.cents), { tone: 'gold' }) + testRow(shop) + '</div>'
+  return '<div class="st-ask" role="alertdialog" aria-label="' + esc(t('store.confirm')) + '"><div class="st-ask-rows">' + IK.row(t('store.item'), nameOf(id)) + IK.row(t('store.price'), usd(offer.cents), { tone: 'gold' }) + termsRows() + testRow(shop) + '</div>'
     + '<div class="st-agree"><label class="st-mark"><input type="checkbox" data-hs-act="st-agree"' + (sc.agree ? ' checked' : '') + (sc.pending ? ' disabled' : '') + '><i aria-hidden="true"></i></label><span>' + label + '</span></div>'
     + '<div class="st-acts">' + IK.btn(t('controls.cancel'), { act: 'st-back', off: sc.pending }) + IK.btn(t('store.to_payment'), { act: 'st-pay', primary: true, off: sc.pending || !sc.agree, attrs: { 'data-id': id } }) + '</div></div>';
 }

@@ -4,8 +4,8 @@
 // The shipped Edge functions run (supabase/functions/shop-checkout/checkout.js, shop-webhook/relay.js); only the payment company is made up. A checkout asks
 // "it" for a page and gets one on this machine that says what is bought and offers Pay; Pay signs the message a real payment sends (./pretend-pay.mjs) and
 // posts it through the shipped relay to the database, which is the one place anything is granted. No key, no account and no network of a real payment company.
-//   shop: 'test'   the Store is open for everyone, in the server's test mode
-//   shop: 'door'   the same in live mode, and the game is paid: an account made after this must buy it to get in
+//   shop: 'open'   the Store is open for everyone, as it would be on the day it opens
+//   shop: 'door'   the same, and the game is paid: an account made after this must buy it to get in
 // ════════════════════════════════════════════════════════════════════════
 import { paidEvent, pretendVault, refundEvent, sign } from './pretend-pay.mjs';
 
@@ -13,11 +13,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 /** Open the Store in `db` (a local world's own database). */
 export async function openShop(db, shop) {
-  await db.exec(pretendVault(false));
   await db.exec(pretendVault(true));
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
+  await db.query("select public.hr_shop_set_mode('live')");
   await db.query("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'paid_shop'");
-  if (shop === 'door') { await db.query("select public.hr_shop_set_mode('live')"); await db.query('select public.hr_shop_open_door()'); }
+  if (shop === 'door') await db.query('select public.hr_shop_open_door()');
 }
 
 /** The routes: answers true when the request was the shop's. `rest(name, body, bearer)` is the world's own PostgREST. */
@@ -38,11 +38,10 @@ export async function createShop({ db, rest, origin }) {
   }
   const o = { url: origin, key: 'local-world-publishable', fetch: fetchFor };
   const tell = async (body) => (await relay(new Request(origin + '/functions/v1/shop-webhook', { method: 'POST', headers: { 'stripe-signature': sign(body) }, body }), o)).status;
-  const live = async () => (await db.query('select mode from public.hr_shop_rule')).rows[0].mode === 'live';
   return {
     paid,
     /** Give the last payment back, as the payment company would say it. */
-    async refund() { const p = paid.pop(); return tell(refundEvent(p.payment, p.cents, { live: await live() })); },
+    async refund() { const p = paid.pop(); return tell(refundEvent(p.payment, p.cents, { live: true })); },
     async route(req, res, url, readBody, send) {
       if (url.pathname === '/functions/v1/shop-checkout') {
         const out = await checkout({ auth: String(req.headers.authorization || ''), body: JSON.parse(await readBody(req)) }, { ...o, payKey: (m) => 'sk_' + m + '_pretend' });
@@ -54,7 +53,7 @@ export async function createShop({ db, rest, origin }) {
       const [, , id, act] = url.pathname.split('/'), order = orders.get(id);
       if (!order) { send(res, 404, 'No such order', 'text/plain'); return true; }
       if (act === 'pay') {
-        const { body, payment } = paidEvent(order, { live: await live(), tax: Math.round(order.cents * 0.07) });
+        const { body, payment } = paidEvent(order, { live: true, tax: Math.round(order.cents * 0.07) });
         const status = await tell(body);
         if (status === 200) paid.push({ payment, cents: order.cents });
         send(res, 200, '<!doctype html><meta charset="utf-8"><title>Pretend payment</title><p id="done">' + (status === 200 ? 'Paid. Close this tab.' : 'Refused: ' + status) + '</p>', 'text/html; charset=utf-8');

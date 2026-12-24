@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "21290a480dda2807",
+ "authored": "72c8a8db5d0185ff",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -119,7 +119,7 @@
  "census": {
   "bindings": 978,
   "typed": 43819,
-  "files": 400,
+  "files": 407,
   "lever": 348,
   "notLever": 630,
   "unclaimed": 0
@@ -1239,13 +1239,13 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 50,
+     "line": 49,
      "text": "basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 52,
+     "line": 51,
      "text": "basic: Object.freeze({ mana: 1, magicXpMult: 1600 }) }),",
      "binding": "HUNT_ROLES"
     }
@@ -2338,7 +2338,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 149,
+     "line": 142,
      "text": "export const ABILITY_LANES = Object.freeze({ offense: 2000, support: 2000, heal: 1000 });",
      "binding": "ABILITY_LANES"
     }
@@ -2582,37 +2582,37 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 43,
+     "line": 42,
      "text": "tank: Object.freeze({ label: 'Tank', melee: true, range: 1, tank: true, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 44,
+     "line": 43,
      "text": "melee_dps: Object.freeze({ label: 'Melee DPS', melee: true, range: 1, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 45,
+     "line": 44,
      "text": "ranger: Object.freeze({ label: 'Ranged DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 48,
+     "line": 47,
      "text": "skirmisher: Object.freeze({ label: 'Off-Tank', melee: false, range: 4, tank: false, leads: true, speed: 3200, peel: 0 }),",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 49,
+     "line": 48,
      "text": "mage: Object.freeze({ label: 'Magic DPS', melee: false, range: 7, tank: false, speed: 3200, peel: 0,",
      "binding": "HUNT_ROLES"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 51,
+     "line": 50,
      "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,",
      "binding": "HUNT_ROLES"
     }
@@ -3078,7 +3078,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 185,
+     "line": 176,
      "text": "areaSide: 3,",
      "binding": "ABILITY_RULES"
     }
@@ -3166,7 +3166,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 187,
+     "line": 178,
      "text": "hitLowPm: 500,",
      "binding": "ABILITY_RULES"
     }
@@ -3310,7 +3310,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 361,
+     "line": 352,
      "text": "bonusPct: 20, durMs: 8000 }),",
      "binding": "ABILITIES"
     },
@@ -3791,7 +3791,7 @@
     },
     {
      "file": "src/data/abilities.js",
-     "line": 189,
+     "line": 180,
      "text": "pushMaxMs: 4000,",
      "binding": "ABILITY_RULES"
     }
@@ -5464,7 +5464,7 @@
    "sites": [
     {
      "file": "src/data/monster-spells.js",
-     "line": 63,
+     "line": 62,
      "text": "export const SHIELD_BRACE = Object.freeze({ markedPm: 300 });",
      "binding": "SHIELD_BRACE"
     }
@@ -5696,7 +5696,7 @@
    "sites": [
     {
      "file": "src/data/monster-classes.js",
-     "line": 63,
+     "line": 60,
      "text": "export const MONSTER_CLASSES = Object.freeze({",
      "binding": "MONSTER_CLASSES"
     }
@@ -6458,7 +6458,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 180,
+     "line": 171,
      "text": "manaRegenPctPerMin: 25,",
      "binding": "ABILITY_RULES"
     }
@@ -7590,7 +7590,7 @@
     }
    ],
    "definition": "every row carries hp, atk, aim, evasion, def, level. Rostered rows are the formula's (two named exceptions: the Rat King's attack 6 where the formula says 8, Hask's Lookout 88 where it says 113); hand rows are typed",
-   "range": "TIER_BANDS (monster-classes.js) bound the hand rows by art tier (auditRoster)",
+   "range": "TIER_BANDS (monster-audit.js) bound the hand rows by art tier (auditRoster)",
    "touches": "every fight on every ground",
    "outcomes": [
     "dps",
@@ -7826,7 +7826,7 @@
    "sites": [
     {
      "file": "src/data/monster-spells.js",
-     "line": 118,
+     "line": 110,
      "text": "export const MONSTER_SPELLS = {",
      "binding": "MONSTER_SPELLS"
     }
@@ -7926,13 +7926,13 @@
    "sites": [
     {
      "file": "src/data/monster-spells.js",
-     "line": 58,
+     "line": 57,
      "text": "export const FAIR_WARNING = Object.freeze({ baseMs: 1200, perRadiusMs: 400 });",
      "binding": "FAIR_WARNING"
     },
     {
      "file": "src/data/monster-spells.js",
-     "line": 60,
+     "line": 59,
      "text": "export const SPELL_ROLL = Object.freeze({ lowPm: 500 });",
      "binding": "SPELL_ROLL"
     }
@@ -8565,13 +8565,13 @@
    "sites": [
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 436,
+     "line": 433,
      "text": "export const DENSITY_FULL_BOX = 8;",
      "binding": "DENSITY_FULL_BOX"
     },
     {
      "file": "src/data/hunt-grounds.js",
-     "line": 440,
+     "line": 437,
      "text": "export const DENSITY_PICK = Object.freeze({ min: 0, max: 16 });",
      "binding": "DENSITY_PICK"
     }
@@ -10598,7 +10598,7 @@
    "sites": [
     {
      "file": "src/data/monster-spells.js",
-     "line": 81,
+     "line": 80,
      "text": "export const MEND_CAP = Object.freeze({ pullPm: 300 });",
      "binding": "MEND_CAP"
     }
@@ -12596,7 +12596,7 @@
       "trophy"
      ],
      "rows": 525,
-     "distinct": 156,
+     "distinct": 157,
      "low": 0.0005,
      "high": 0.05
     }
@@ -13162,7 +13162,7 @@
    "sites": [
     {
      "file": "src/data/slot-ladders.js",
-     "line": 70,
+     "line": 69,
      "text": "export const SLOT_ITEMS = withGearStats({",
      "binding": "SLOT_ITEMS"
     },
@@ -15006,7 +15006,7 @@
    "sites": [
     {
      "file": "src/data/auras.js",
-     "line": 28,
+     "line": 26,
      "text": "open_fire: Object.freeze({ id: 'open_fire', name: 'Open Fire', key: 'party_damage', radius: 8, slice: 'build', raises: 'offense', steps: 11 }),",
      "binding": "AURAS"
     }
@@ -15783,43 +15783,43 @@
    "sites": [
     {
      "file": "src/data/imbue-rules.js",
-     "line": 53,
+     "line": 51,
      "text": "hours: 20,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 54,
+     "line": 52,
      "text": "steps: 4,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 67,
+     "line": 65,
      "text": "feeHoursPm: 0,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 58,
+     "line": 56,
      "text": "openBand: 15,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 59,
+     "line": 57,
      "text": "fullBand: 40,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 60,
+     "line": 58,
      "text": "smallPm: 500,",
      "binding": "IMBUE"
     },
     {
      "file": "src/data/imbue-rules.js",
-     "line": 88,
+     "line": 86,
      "text": "fire_edge: row({ name: 'Fire Edge', kind: 'edge', raises: 'offense', when: null, key: 'edge_fire', convert: { element: 'ember', sharePm: 100 },",
      "binding": "IMBUE_RULES"
     }
@@ -16619,25 +16619,25 @@
    "sites": [
     {
      "file": "src/data/consumables.js",
-     "line": 29,
+     "line": 28,
      "text": "instantPct: 50,",
      "binding": "CONSUMABLE_RULES"
     },
     {
      "file": "src/data/consumables.js",
-     "line": 31,
+     "line": 30,
      "text": "overTimeMs: 6000,",
      "binding": "CONSUMABLE_RULES"
     },
     {
      "file": "src/data/consumables.js",
-     "line": 40,
+     "line": 39,
      "text": "drinkBelowPct: 30,",
      "binding": "CONSUMABLE_RULES"
     },
     {
      "file": "src/data/consumables.js",
-     "line": 41,
+     "line": 40,
      "text": "foodBelowPct: 60,",
      "binding": "CONSUMABLE_RULES"
     }
@@ -17102,13 +17102,13 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 161,
+     "line": 160,
      "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
      "binding": "CHALLENGE"
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 51,
+     "line": 50,
      "text": "healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, tends: true, peel: 180,",
      "binding": "HUNT_ROLES"
     }
@@ -17191,7 +17191,7 @@
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 180,
+     "line": 179,
      "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });",
      "binding": "KITE"
     }
@@ -18433,7 +18433,7 @@
    "sites": [
     {
      "file": "src/data/work-day.js",
-     "line": 27,
+     "line": 26,
      "text": "freeMin: 480,",
      "binding": "WORK_DAY"
     }
@@ -18483,7 +18483,7 @@
    "sites": [
     {
      "file": "src/data/work-day.js",
-     "line": 29,
+     "line": 28,
      "text": "premiumExtraMin: 120,",
      "binding": "WORK_DAY"
     }
@@ -20776,19 +20776,19 @@
    "why": "a validator: its bounds are the valid range (field 3) of the lever it checks"
   },
   {
-   "at": "src/data/monster-classes.js#TIER_BANDS",
+   "at": "src/data/monster-audit.js#TIER_BANDS",
    "why": "audit bands every hand monster row must land inside (auditRoster): the valid range of mon.rows"
   },
   {
-   "at": "src/data/monster-classes.js#FORMATION_BANDS",
+   "at": "src/data/monster-audit.js#FORMATION_BANDS",
    "why": "audit bands of the formation rows: the valid range of mon.rows"
   },
   {
-   "at": "src/data/monster-classes.js#TIERS",
+   "at": "src/data/monster-audit.js#TIERS",
    "why": "the art tiers 1..6: a shape"
   },
   {
-   "at": "src/data/monster-classes.js#MIN_CLASSES_PER_TIER",
+   "at": "src/data/monster-audit.js#MIN_CLASSES_PER_TIER",
    "why": "a coverage rule of the class roster (eight classes a tier)"
   },
   {
@@ -21236,11 +21236,11 @@
    "why": "how many presets and slots the bar editor holds"
   },
   {
-   "at": "src/data/hunt-grounds.js#MAX_SEATS",
+   "at": "src/data/checks/hunt-grounds.js#MAX_SEATS",
    "why": "seats on an instance (4): a shape"
   },
   {
-   "at": "src/data/hunt-grounds.js#inRect",
+   "at": "src/data/checks/hunt-grounds.js#inRect",
    "why": "geometry"
   },
   {

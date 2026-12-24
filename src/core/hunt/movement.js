@@ -137,6 +137,15 @@ export function setGoal(inst, u, gx, gy, avoid = null) {
   u.path = plan(inst, u, gx, gy, avoid) || [];
 }
 
+/** Unit `u` set down on tile (x, y) at once, off its path and its half-taken step: a pull or a hook lands (drag.js). The caller tests the tile. */
+export function setDown(inst, u, x, y) {
+  u.x = u.fx = x; u.y = u.fy = y; u.prog = 0;
+  clearGoal(u); occupancy(inst);
+}
+
+/** May monster or hero `u` be set down on (x, y): open ground its leash allows. */
+export const landable = (inst, u, x, y) => walkable(inst.grid, x, y) && leashAllows(inst, u, x, y);
+
 export function clearGoal(u) {
   u.goal = null;
   u.path = [];

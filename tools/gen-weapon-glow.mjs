@@ -31,6 +31,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '1100-weapon-glow-catalogue.generated.sql';
@@ -77,7 +78,8 @@ export function rowsOf(d) {
   return { rows, pins, stepMax: d.stepMax, wageTop: d.wage(d.stepMax) };
 }
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const values = r.rows.map((w) => `  ('${w.tier}', ${w.ordinal}, ${w.hoursPm})`).join(',\n');
   const digest = r.rows.map((w) => w.ordinal + ':' + w.tier + ':' + w.hoursPm).join(',');
   const pinValues = r.pins.map((p) => `    (${p.L}, '${p.tier}', ${p.price}::bigint)`).join(',\n');

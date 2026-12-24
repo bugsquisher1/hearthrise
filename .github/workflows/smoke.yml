@@ -1893,6 +1893,13 @@ jobs:
         run: |
           node tests/stamina-to-work.mjs
           node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate
+      # tests/whole-list.mjs
+      - name: Whole lists - a generated list refuses to erase rows another branch added
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/whole-list.mjs
+          node tools/mutant-gate.mjs node tests/whole-list.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:

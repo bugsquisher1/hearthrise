@@ -34,6 +34,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE BENCH CUT (lane/bench-cut-assembled, 2026-11-29; 09-crafting.md 4.17): 2026-11-28-storage-chests-catalogue is APPLIED history; the
@@ -44,7 +45,8 @@ const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 
 /** The generated SQL for these rows. Throws on anything the server would have to guess about. */
-export function buildSql(H, itemIds) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_FILE); }
+function buildSqlRaw(H, itemIds) {
   const base = H.DEPOT_BASE_STACKS;
   if (!Number.isInteger(base) || base < 1 || base > 1000) throw new Error('gen-storage-chests: DEPOT_BASE_STACKS must be an integer in 1..1000');
   const rows = H.STORAGE_CHESTS;

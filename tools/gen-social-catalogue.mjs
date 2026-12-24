@@ -30,6 +30,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '1571-clan-basics-social-catalogue.generated.sql';
@@ -63,7 +64,8 @@ export function catalogueOf(D) {
 }
 
 /** The SQL for the catalogue `c`. */
-export function buildSql(c) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(c) {
   const steps = c.slow.map((s) => `(${s.rate}, ${s.gap})`).join(', ');
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE SOCIAL LAYER'S SERVER RULES  (GENERATED — DO NOT EDIT)

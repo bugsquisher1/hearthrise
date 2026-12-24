@@ -193,6 +193,8 @@
     "node tools/mutant-gate.mjs node tests/market-wanted-db.mjs --mutate": "db-replay-14",
     "node tests/stamina-to-work.mjs": "db-replay-14",
     "node tools/mutant-gate.mjs node tests/stamina-to-work.mjs --mutate": "db-replay-14",
+    "node tests/whole-list.mjs": "db-replay-14",
+    "node tools/mutant-gate.mjs node tests/whole-list.mjs --mutate": "db-replay-14",
     "node tools/mutant-gate.mjs node tests/client-boot.mjs --mutate --shard=2/3": "in-page-42",
     "node tests/boss-hall.mjs": "client-guards-4",
     "node tools/mutant-gate.mjs node tests/boss-hall.mjs --mutate": "client-guards-4",

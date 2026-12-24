@@ -28,6 +28,7 @@ import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { KEEP_GOING, validateKeepGoing } from '../src/data/keep-going.js';
 import { huntRows, TIE_PM, MOVE_ON_PM, NEXT_BAND_PM, NEAR_LEVEL_S } from '../src/shell/hunt-list.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
@@ -65,7 +66,8 @@ export function catalogueRows({ keep = KEEP_GOING, rows = huntRows(), pick = { t
 const lit = (s) => (s === null || s === undefined ? 'null' : "'" + String(s).replace(/'/g, "''") + "'");
 const int = (n) => (n === null || n === undefined ? 'null' : String(n));
 
-export function build(input) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_NAME); }
+function buildRaw(input) {
   const r = catalogueRows(input);
   const ends = r.ends.map((e) => `  (${lit(e.reason)}, ${e.follows})`).join(',\n');
   const road = r.road.map((g) => `  (${lit(g.hunt)}, ${g.ord}, ${lit(g.name)}, ${g.lo}, ${g.hi}, ${int(g.endsAt)})`).join(',\n');

@@ -29,6 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* lane loot-choices (2026-12-12): the Rare's drop hours fell 40 to 15 and its price reads its valueHours, 40 (src/data/drop-hours.js), so
@@ -108,7 +109,8 @@ export function rowsOf({ gs, dh, pv, pp }) {
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const chunk = (rows, n) => { const out = []; for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join(', ')); return out.join(',\n    '); };
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE PRICE THE STORE PAYS FOR A TRAIT PIECE  (GENERATED — DO NOT EDIT)
 --

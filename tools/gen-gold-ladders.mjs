@@ -37,6 +37,7 @@ import {
   GOLD_LADDER_OFFERS, GOLD_LADDER_UNLOCKS, BANK_STACKS_PER_RUNG,
   bankRungPrice,
 } from '../src/data/gold-ladders.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const die = makeDie('gen-gold-ladders');
@@ -100,7 +101,7 @@ const nSell = GOLD_LADDER_OFFERS.length;
 const nUnlock = GOLD_LADDER_UNLOCKS.length;
 const summary = GOLD_LADDER_UNLOCKS.map((u) => `${u.unlock_id} (${GOLD_LADDER_OFFERS.filter((r) => r.unlock_id === u.unlock_id).length})`).join(' · ');
 
-const file = `-- ════════════════════════════════════════════════════════════════════════
+const file = guardLists(`-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE GOLD-SPEND LADDER CATALOGUE  (GENERATED — DO NOT EDIT BY HAND)
 --   ${summary}  ·  digest ${DIGEST}
 --   retired: ${RETIRED_LADDERS.join(' · ')}
@@ -348,7 +349,7 @@ begin
   raise notice 'GOLD-LADDERS OK — the bank sells at tier 0, raises the bag cap and replays once; a retired '
                'worker_hire or farm_land rung is an unknown offer and costs nothing; the bag stops at ${bankMax} rungs. Zero residue.';
 end $$;
-`;
+`, basename(OUT));
 
 // ── OUTPUT MODE ──────────────────────────────────────────────────────────
 if (REPORT) {

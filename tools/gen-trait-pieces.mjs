@@ -40,6 +40,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1137 (lane/traits-live) is applied history. lane/personal-loot-live (2026-12-05) moved it to 1139: personal loot's pityBasePm moved to 341
@@ -189,7 +190,8 @@ export function rowsOf(d) {
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const chunk = (rows, n = 8) => { const out = []; for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join(', ')); return out.join(',\n  '); };
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const R = r.rules;
   const arr = (xs) => `array[${xs.map(q).join(', ')}]::text[]`;
   return `-- ════════════════════════════════════════════════════════════════════════

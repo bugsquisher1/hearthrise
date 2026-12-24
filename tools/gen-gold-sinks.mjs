@@ -29,6 +29,7 @@ import { SINK_RULES, SHOW_FLAMES, ROUND_OFFER } from '../src/data/gold-sinks.js'
 import { FLAMES } from '../src/data/hearth.js';
 import { CHAT_LIMITS } from '../src/data/chat-channels.js';
 import { TRAINING_SKILLS } from '../src/data/training.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2027-02-27-gold-sinks-catalogue.generated.sql is APPLIED history (2 free setups). 2027-03-07 re-issued the whole table (3 free, Tyler 2026-11-05);
@@ -109,7 +110,8 @@ const num = (v) => (v === undefined ? 'null' : String(v));
 const texts = (a) => (a && a.length ? `array[${a.map(lit).join(', ')}]::text[]` : `'{}'::text[]`);
 const bigs = (a) => (a && a.length ? `array[${a.join(', ')}]::bigint[]` : `'{}'::bigint[]`);
 
-export function build(rules = SINK_RULES) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_FILE); }
+function buildRaw(rules = SINK_RULES) {
   const problems = problemsOf(rules);
   if (problems.length) throw new Error('gen-gold-sinks: ' + problems.join('; '));
   const rows = Object.keys(rules).sort().map((id) => {

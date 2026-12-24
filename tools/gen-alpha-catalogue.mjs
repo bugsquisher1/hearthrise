@@ -49,6 +49,7 @@ import { CROPS } from '../src/data/gathering.js';
 import { STAMINA_REFILL, validate as validateRefill } from '../src/data/stamina-refill.js';
 import { JEWEL_PIECES, JEWEL_SHOP_PRICE, JEWEL_SHOP_SLOTS } from '../src/data/jewelry.js';
 import { isMain } from '../tests/_is-main.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE FORWARD FILE: 2026-10-25- and 2026-11-03-alpha-catalogue.generated.sql are APPLIED history, never regenerated.
@@ -188,7 +189,8 @@ const offersMd5 = (offers) => createHash('md5').update([...offers]
   .sort((a, b) => Buffer.compare(Buffer.from(a.offer), Buffer.from(b.offer)))
   .map((o) => `${o.offer}:${o.item}:${o.kind}:${o.price}`).join(',')).digest('hex');
 
-export function render(offers = supplyRows(), r = rules()) {
+export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
+function renderRaw(offers = supplyRows(), r = rules()) {
   const digest = createHash('sha256').update(JSON.stringify({ offers, refill: r.refill })).digest('hex');
   const R = r.refill;
   return `-- ════════════════════════════════════════════════════════════════════════

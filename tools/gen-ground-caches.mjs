@@ -25,6 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1437-ground-caches-catalogue is APPLIED history; 1697-capes-and-jewelry-ground-caches-catalogue (claude/project-thread-m51mlm, 2026-12-23): capes and
@@ -89,7 +90,8 @@ const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const chunk = (rows, n) => { const out = []; for (let i = 0; i < rows.length; i += n) out.push(rows.slice(i, i + n).join(', ')); return out.join(',\n  '); };
 const TABLES = ['hr_cache_terms', 'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans'];
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const { C } = r, arr = `array[${TABLES.map(q).join(', ')}]`;
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE GROUND CACHES' CATALOGUE  (GENERATED — DO NOT EDIT)

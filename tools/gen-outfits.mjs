@@ -41,6 +41,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE FORWARD FILE (hero creation 2026-12-23): 1675 carries every row again with the Grove Robe's hood, robe and boots and the Hooded Leathers' boots in their regions; 1269 stays as applied history.
@@ -86,7 +87,8 @@ export function lookRows(O) {
 }
 
 /** The generated SQL for these rows. Throws on anything the server would have to guess about. */
-export function buildSql(O, dyes, palette, factionPieces) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_FILE); }
+function buildSqlRaw(O, dyes, palette, factionPieces) {
   const problems = O.validate();
   if (problems.length) throw new Error('gen-outfits: src/data/outfits.js is invalid: ' + problems.join('; '));
   const pal = new Set(Object.values(palette.ramps).flat().map((h) => h.toLowerCase()));

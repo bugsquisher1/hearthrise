@@ -52,6 +52,8 @@
 //   IT-27 the action bar's last slot reads Ammo or Whetstone by the hero's weapon, with its picture, so does its window, and a Wand hero has none (owner 2026-12-23)
 //   IT-28 a boss's Bleed is said in words: "Bleed: 2 Stacks" under his frame, the drop and its count beside his name in the World, and a pointer on either says what it
 //         does; it goes with the Bleed and with him (owner 2026-12-23, of the World's red "x2": "is hard to see. also idk what it means")
+//   IT-32 the count on a portrait is 16 px high as DRAWN, with one digit and two, on one hero to six and on half a screen, clear of the name; and no
+//         portrait in the row is a canvas, which a browser draws as a graphics layer of its own (Tyler 2026-12-24: the count ran down the whole tab)
 //   IT-24 a browser on half the screen (955x936) and a small one (1024x768), in Polish: the heroes' row whole, the place and Heroes as pictures with their words on the
 //         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
 //   IT-31 in town the viewed hero's Work Time stands right under Stamina: two bars of one length, the time left of the day's town jobs as the server counts it, what
@@ -102,7 +104,7 @@ async function townRule({ fails, open, shot, runs }) {
     const words = ['Trening: Walka wręcz', 'Treinando Corpo a Corpo', 'Hunting in the Millrace Sewer'].map((w) => shortDoing({ kind: 'hunting', text: w })).join();
     if (words !== 'Trening,Treinando,Hunting') fails.push('IT-1 a hero is doing ' + words);
     const hero = await o.page.$eval('.it-heroes .char-tab.is-shown', (e) => ({ level: e.querySelector('.it-face > b').textContent, stam: e.querySelector('.it-stam').offsetWidth ? e.querySelector('.it-stam > b').textContent : '',
-      name: e.querySelector('.char-tab-name').textContent, face: [...e.querySelector('canvas').getContext('2d').getImageData(0, 0, e.querySelector('canvas').width, e.querySelector('canvas').height).data].some((v) => v) }));
+      name: e.querySelector('.char-tab-name').textContent, face: e.querySelector('.it-face > img').naturalWidth === 40 }));
     if (!/^\d+$/.test(hero.level) || !/\d+[hm]/.test(hero.stam) || !hero.name || !hero.face) fails.push('IT-1 the hero reads ' + JSON.stringify(hero));
     const cut = await o.page.$eval('.it-heroes .char-tab.is-shown .char-tab-name', (e) => e.textContent.trim() + ' ' + e.clientWidth + ' of ' + e.scrollWidth + (e.scrollWidth > e.clientWidth ? ' cut' : ''));
     if (!/^Bartholomew Ashgrove /.test(cut) || / cut$/.test(cut)) fails.push('IT-1 the hero\'s name is cut: ' + cut);
@@ -982,6 +984,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-16')) await keysRule(k);
     if (k.runs('IT-17')) await friendRule(k);
     if (k.runs('IT-24')) await narrowRule(k);
+    if (k.runs('IT-32')) await countRule(k);
     if (k.runs('IT-27')) await lastSlotRule(k);
     if (k.runs('IT-28')) await bleedRule(k);
     if (k.runs('IT-22')) await turnRule(k);
@@ -1131,7 +1134,55 @@ async function narrowRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* IT-32 THE COUNT ON A PORTRAIT (Tyler 2026-12-24: an orange bar down the whole tab). Its own colour is read off the picture the browser draws, since every box on the
+   page was right while it happened. The heroes past the account's one are copies of it. */
+async function countRule({ fails, open, shot }) {
+  const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { inTown(e); e.name = 'Dinah'; } });
+  const p = o.page;
+  if (!o.up || !(await wait(p, () => { const i = document.querySelector('.it-heroes .it-face > *'); return !!i && (i.localName !== 'img' || i.naturalWidth > 0); }, null, 8000))) { fails.push('IT-32 no portrait in the top bar'); await o.ctx.close(); return; }
+  await p.evaluate(() => document.fonts.ready);
+  if (await p.evaluate(() => document.querySelectorAll('.it-heroes canvas').length)) fails.push('IT-32 a portrait in the top bar is a canvas');
+  for (const size of [VIEW.viewport, NARROW[0]]) {
+    await p.setViewportSize(size);
+    await p.waitForTimeout(500);
+    for (const heroes of [1, 2, 3, 4, 5, 6]) for (const n of ['1', '12']) {
+      const at = heroes + ' heroes, ' + n + ', at ' + size.width;
+      /* the bar repaints its own heroes whenever an answer lands: staged and read again until the picture is of the staged row */
+      let got = null;
+      for (let k = 0; k < 6 && !got; k++) {
+        const stage = () => p.evaluate(([many, says]) => {
+          const list = document.querySelector('.char-unit-heroes'), own = list.querySelector('.char-tab-row');
+          [...list.children].slice(many).forEach((li) => li.remove());
+          while (list.children.length < many) list.append(own.cloneNode(true));
+          return [...list.querySelectorAll('.char-tab')].map((b) => { const g = b.querySelector('.char-badge'); if (g.textContent !== says) g.textContent = says; g.classList.add('is-on');
+            const r = g.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(b.querySelector('.char-tab-name')); return { x: r.left, y: r.top, w: r.width, h: r.height, name: t.getBoundingClientRect().left }; });
+        }, [heroes, n]);
+        await stage();
+        await p.waitForTimeout(80);
+        const was = await stage(), png = (await p.screenshot({ clip: { x: 0, y: 0, width: size.width, height: 80 } })).toString('base64'), now = await stage();
+        if (JSON.stringify(was) !== JSON.stringify(now)) continue;
+        got = await p.evaluate(async ([src, rows]) => {
+          const img = new Image(); img.src = 'data:image/png;base64,' + src; await img.decode();
+          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+          const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+          const probe = document.createElement('i'); probe.style.color = getComputedStyle(document.querySelector('.it-heroes .char-badge')).backgroundColor; document.body.append(probe);
+          const want = getComputedStyle(probe).color.match(/\d+/g).slice(0, 3).map(Number); probe.remove();
+          /* down the count's own left column, which no digit reaches */
+          return rows.map((r) => { const d = g.getImageData(Math.round(r.x) + 1, 0, 1, c.height).data; let k = 0; for (let y = 0; y < c.height; y++) if (want.every((v, i) => Math.abs(d[y * 4 + i] - v) < 3)) k++; return { drawn: k, box: r.h, clear: Math.round(r.name - r.x - r.w) }; });
+        }, [png, was]);
+      }
+      if (!got || got.length !== heroes) fails.push('IT-32 CONTROL: the row never stood still with ' + at);
+      else if (got.some((r) => r.drawn !== 16 || r.box !== 16 || r.clear < 0)) fails.push('IT-32 the count on a portrait with ' + at + ': ' + JSON.stringify(got));
+      if (heroes === 4 || heroes === 6) await shot(p, 'count-' + size.width + '-' + heroes + '-' + n);
+    }
+  }
+  if (o.errors.length) fails.push('IT-32 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 const MUTANTS = [
+  ['IT-32 a portrait is a canvas again', 'src/shell/widgets/iron-top.js', '<img alt="" aria-hidden="true" draggable="false"><b></b></span>', '<canvas></canvas><img alt=""><b></b></span>'],
+  ['IT-32 the count runs down the tab', 'src/styles/iron-top.css', 'left: 28px; height: 16px;', 'left: 28px; bottom: 0; height: auto;'],
   ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
   ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', 'CARDS_ROOM = 800,', 'CARDS_ROOM = 0,'],
   ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { display: none; }', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { opacity: 1; }'],

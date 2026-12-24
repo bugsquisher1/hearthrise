@@ -18,6 +18,7 @@ import { ironHud, drawnHud } from './iron-door.js';
 import { linkLabel, partsAt } from '../../social/chat-lines.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { gotoKey } from '../goto.js';
+import { roomLines, talksOf, whisperWords } from '../private-chat.js';
 
 /* which drops show on the ground, for the new feed's press: handed to it, so the World and the HUD keep sharing one file (SITE-10) */
 const GROUND = Object.freeze({ of: groundLootOf, next: nextGroundLoot });
@@ -38,14 +39,14 @@ export function peekLine(l, now) {
 }
 
 /* The private conversations with a line not read yet, the newest PEEK_LINES of them. */
-const waitingOf = (social) => (social && social.whispers ? social.whispers.conversations().filter((c) => c.unread).slice(-PEEK_LINES) : []);
+const waitingOf = (social) => (social && social.whispers ? talksOf(social).filter((c) => c.unread).slice(-PEEK_LINES) : []);
 
 /** The plate's lines for the account's social side: who wrote and is not read yet, then the newest of the window's tab, oldest first; `n` in all, [] with no store. Pure. */
 export function peekLines(social, n = PEEK_LINES, now = null) {
   const chat = social && social.chat;
   if (!chat || typeof chat.lines !== 'function') return [];
-  const waits = waitingOf(social).map((c) => ({ id: c.tab, who: '', body: t('shell.whisper_from', { name: c.name }), waits: true })), room = n - waits.length;
-  return (room > 0 ? chat.lines(tabOf(chat, social)).slice(-room).map((l) => peekLine(l, now)) : []).concat(waits);
+  const waits = waitingOf(social).map((c) => ({ id: c.tab, who: '', body: whisperWords(c.name), waits: true })), room = n - waits.length;
+  return (room > 0 ? roomLines(social, tabOf(chat, social)).slice(-room).map((l) => peekLine(l, now)) : []).concat(waits);
 }
 
 /** The skeleton (built once): one press, the chat glyph and two lines, or its label while there are none. */

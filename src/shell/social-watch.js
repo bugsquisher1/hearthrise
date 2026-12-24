@@ -15,6 +15,8 @@
 import { pathShows } from '../session/path-sections.js';
 import { t } from '../render/player-text.js';
 import { lateImport } from '../utils/late-import.js';
+import { DEVICE_PREF } from '../render/device-prefs.js';
+import { whisperWords } from './private-chat.js';
 
 /* the clan's reads load on need, by URL, as the alerts' Accept asks for them (widgets/alerts.js CLAN_INTENTS; SITE-10) */
 const CLAN_INTENTS = new URL('../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
@@ -59,8 +61,8 @@ export function mountSocialWatch(account, alerts) {
       if (!last) continue;
       const id = 'whisper:' + c.id + ':' + last.id, had = up.find((a) => a.kind === 'whisper' && a.peer === c.id);
       /* a line already up stands for the newest whisper too: closing it closes what it says, for good (QA pass 10) */
-      if (had) had.id = id;
-      else alerts.say(cs, { id, kind: 'whisper', session: null, peer: c.id, tab: c.tab, transient: true, text: t('shell.whisper_from', { name: c.name }) });
+      if (had) { had.id = id; had.text = whisperWords(c.name); }
+      else alerts.say(cs, { id, kind: 'whisper', session: null, peer: c.id, tab: c.tab, transient: true, text: whisperWords(c.name) });
     }
     for (const p of social.friends.incoming()) {
       if (told.has(p.id)) continue;
@@ -80,5 +82,8 @@ export function mountSocialWatch(account, alerts) {
 
   const off = social.subscribe(check);
   const offClan = typeof social.onClan === 'function' ? social.onClan(clanWord) : () => {};
-  return { destroy() { off(); offClan(); } };
+  /* Streamer Mode turned: a line already up says a name no more, or says it again */
+  const win = globalThis.window;
+  if (win) win.addEventListener(DEVICE_PREF, check);
+  return { destroy() { off(); offClan(); if (win) win.removeEventListener(DEVICE_PREF, check); } };
 }

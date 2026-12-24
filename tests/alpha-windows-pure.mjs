@@ -2053,8 +2053,8 @@ const MUTANTS = [
   /* (three fuel run mutants, Burn all's old number, a finished run read as working and a run over at once, retired with their subject:
      lane/cloud-retire-flame-skill, 2026-12-05) */
   ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);", "const DEDUPE = new Set(['ended', 'death', 'party']);"],
-  ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', '      if (had) had.id = id;\n      else alerts.say(', '      alerts.say('],
-  ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) had.id = id;', '      if (had) continue;'],
+  ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', '      if (had) { had.id = id; had.text = whisperWords(c.name); }\n      else alerts.say(', '      alerts.say('],
+  ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) { had.id = id; had.text = whisperWords(c.name); }', '      if (had) continue;'],
   ['item truth: panel: a whisper with no news toasts', 'src/shell/social-watch.js', 'const last = c.unread > 0 ?', 'const last = true ?'],
   ['item truth: panel: a friend request stays silent', 'src/shell/social-watch.js', "alerts.say(cs, { id: 'friend:' + p.id,", "if (0) alerts.say(cs, { id: 'friend:' + p.id,"],
   ['item truth: the Rare pick says No matches over the Rare pieces (FF round 3 pass G)', 'src/shell/windows/inventory/grid.js', "if (st.prefs.cat === 'rare' && !st.sc.query && rarePieces(st)) return", "if (false) return"],

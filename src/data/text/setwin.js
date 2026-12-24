@@ -73,6 +73,7 @@ export const SETWIN_TEXT = Object.freeze({
   sec_keys: 'Keys',
   sec_sign_in: 'Sign-In',
   sec_recording: 'Session Recording',
+  sec_streaming: 'Streaming',
   sec_data: 'Account Data',
 
   /* Interface */
@@ -214,6 +215,8 @@ export const SETWIN_TEXT = Object.freeze({
   row_stamp_h: 'Shows the time each message was sent.',
 
   /* Account & Privacy */
+  row_streamer: 'Streamer Mode',
+  row_streamer_h: 'Hides the account email, whispers and friend notes on this device.',
   row_out: 'Sign Out',
   row_out_h: 'Hunts, Work and Training continue while signed out.',
   row_data: 'Download Data',
@@ -352,6 +355,7 @@ export const SETWIN_TEXT = Object.freeze({
   dn_job: '{name} finished a job: {job}.',
   dn_stam: '{name}\'s stamina is full.',
   dn_whisper: 'Whisper from {name}.',
+  dn_whisper_new: 'New whisper.',
   dn_friend: '{name} is online.',
 
   /* Chat */

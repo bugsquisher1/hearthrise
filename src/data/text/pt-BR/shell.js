@@ -163,6 +163,7 @@ export const SHELL = {
   waits_on_a_lone_monster: 'Este espaço espera quando o monstro está sozinho.',
   waits_under_monsters_in_its_area: 'Este espaço espera quando há menos de {need} monstros na área.',
   whisper_from: 'Sussurro de {name}',
+  whisper_new: 'Novo sussurro',
   sent_a_friend_request: '{name} enviou um pedido de amizade',
   armor_2: 'de armadura {label}',
   accuracy: 'precisão de {style}',

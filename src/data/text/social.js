@@ -23,6 +23,8 @@ export const SOCIAL_TEXT = Object.freeze({
   no_party_messages: 'No party messages yet.',
   no_global_messages: 'No Global messages yet.',
   no_clan_messages: 'No clan messages yet.',
+  whispers: 'Whispers',
+  whispers_hidden: 'Whispers are hidden in Streamer Mode.',
   s_player: '{name}’s player',
   hunting_in: 'hunting in {hunt}',
   doing_by: '{doing} ({name})',

@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
+import { streamerOn } from '../render/streamer.js';
 import { pathShows } from '../session/path-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { leftOf, talentsOf } from '../session/talent-sections.js';
@@ -32,13 +33,13 @@ export function keyLabel(key) {
 export { glyphSvg };
 
 /**
- * Does the server offer this row to the hero on screen? A Game Master row only to the Game Master; a row tied to a section
+ * Does the server offer this row to the hero on screen? A Game Master row only to the Game Master, never in Streamer Mode; a row tied to a section
  * (src/data/shell-windows.js `section`) only while the server sends that section. The icon row, the All characters sheet
- * and a place's tap (src/app/world-pane.js) read this one answer. Pure.
+ * and a place's tap (src/app/world-pane.js) read this one answer.
  */
 export function rowOffered(r, cs) {
   if (!r) return false;
-  if (r.gm === true && !gmOf(cs)) return false;
+  if (r.gm === true && (!gmOf(cs) || streamerOn())) return false;
   if (typeof r.section === 'string') { const v = cs && typeof cs.read === 'function' ? cs.read(r.section) : null; return !!v && typeof v === 'object'; }
   return true;
 }

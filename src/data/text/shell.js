@@ -165,6 +165,7 @@ export const SHELL_TEXT = Object.freeze({
   waits_on_a_lone_monster: 'This slot waits when a monster is alone.',
   waits_under_monsters_in_its_area: 'This slot waits when fewer than {need} monsters are in its area.',
   whisper_from: 'Whisper from {name}',
+  whisper_new: 'New Whisper',
   sent_a_friend_request: '{name} sent a friend request',
   armor_2: '{label} Armor',
   accuracy: '{style} Accuracy',

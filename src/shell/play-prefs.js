@@ -10,6 +10,7 @@ import { switchOn, switchWord } from '../session/player-switch.js';
 import { attr } from '../render/paint.js';
 import { setMotion } from '../render/motion.js';
 import { DEVICE_PREF, devicePref } from '../render/device-prefs.js';
+import { streamerOn } from '../render/streamer.js';
 import { lateImport } from '../utils/late-import.js';
 import { KEY_PICK } from '../data/key-picks.js';
 import { uiIron } from '../render/ui-skin.js';
@@ -33,6 +34,7 @@ export function applyPlayPrefs(ctx) {
   if (!shown) ctx.doc.defaultView.addEventListener(DEVICE_PREF, again);
   shown = ctx;
   applyPanelAlpha(ctx.doc, ctx.character);
+  if (streamerOn() && ctx.wm && ctx.wm.isOpen('game-master')) ctx.wm.close('game-master');
   for (const [name, sw] of WORDS) { const p = switchWord(heroes, sw), v = p ? p.v : sw.initial; attr(root, name, v === sw.initial ? null : v); }
   attr(root, 'data-flash', switchOn(heroes, FLASH) ? null : 'off');
   const motion = switchWord(heroes, MOTION);

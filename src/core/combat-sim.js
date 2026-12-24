@@ -50,7 +50,7 @@ import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { stepSwing } from './hunt/world-step.js';
 import { makeEvent, trackStep } from './hunt/events.js';
 import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
-import { pullLeader } from './hunt/pull-cycle.js';
+import { pullLeader, holdPick } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
 import { accountHook } from './hunt/xp-share.js';
 import { rewardSwing } from './hunt-rewards.js';
@@ -118,16 +118,6 @@ const onPlan = (ground, members) => !!planOf(ground, (members || []).slice().sor
  */
 export const fightItems = (items, ground, members) => (items && ground && onPlan(ground, members) ? scaleItems(items, ground) : items);
 export const fightRows = (ground, members) => (ground ? swingRows(ground.id, huntPlayOf(ground.id), onPlan(ground, members)) : null);
-
-/* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat the party leader's hero names (hunt-spawn.js heroSetup `hold`,
-   the server's hunt_parties.hold_seat) as that member's unit, or null (the tanks take turns; that seat is not in
-   the hunt). The SAME call on the server's settle and the browser's live view (a peer's `hero` carries `hold`). */
-function holdPick(ms) {
-  const lead = ms.find((x) => x.hero.lead === true);
-  const seat = lead && Number.isInteger(lead.hero.hold) ? lead.hero.hold : null;
-  const m = seat === null ? null : ms.find((x) => x.seat === seat && Number.isInteger(x.unitId));
-  return m ? m.unitId : null;
-}
 
 /* A member's hero, as world-state wants it, from the member's server state. */
 function heroOf(m) {

@@ -1553,6 +1553,11 @@
         "bytes": 4243137,
         "on": "2026-12-24",
         "why": "the v0.3.41 and v0.3.42 release code joined under the new abilities, Talents and Traits: party rules, crossbow bolts and their rows (S-291), Mossback's free supplies"
+      },
+      {
+        "bytes": 4243154,
+        "on": "2026-12-24",
+        "why": "holdPick moved from combat-sim.js (over its 600 lines) to pull-cycle.js: one export and one import more"
       }
     ]
   }

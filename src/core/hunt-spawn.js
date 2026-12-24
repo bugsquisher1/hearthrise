@@ -90,7 +90,7 @@ export function heroSetup(o) {
       ...(Number.isInteger(opt.depth_limit) ? { depthLimit: opt.depth_limit } : {}) } : {}),
     lead: o.lead === true,
     /* WHO HOLDS THE PACK (Tyler 2026-10-22): the seat whose tank holds every lap, the leader's pick (only a
-       leading hero carries it; combat-sim.js holdPick); null = the tanks take turns. */
+       leading hero carries it; pull-cycle.js holdPick); null = the tanks take turns. */
     hold: o.lead === true && Number.isInteger(o.hold) && o.hold >= 0 ? o.hold : null,
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line read by the settle
        for every member (hr_hunt_instance_read `leave_together`); anything but an explicit true is off, so an

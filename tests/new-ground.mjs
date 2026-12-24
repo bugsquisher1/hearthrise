@@ -16,7 +16,7 @@
 //         a band one tier wide has 5-step depths, and 10 put the Bone Wing's fresh four at depth 4), never more than a floorTo further. R10's Muster
 //         Barrows (LOW 320.9 at Level 55, 316 its lowest seed) cuts at 305, where R10's rule (2 x ref - top) cut 480; no band without
 //         its LOW cell
-//   NG-4  --write's row edit sets the band on an existing row, adds or drops refKillsHead and refHeld, leaves every other row alone, and
+//   NG-4  --write's row edit sets the band on an existing row, adds or drops refHeld, leaves every other row alone, and
 //         refuses a ground with no row (a new ground's gear base, drop home and Trait pool are the designer's)
 //   NG-5  the print moves when a ground's monster numbers or pockets move, and not for a name, an icon or a drop; on the formula, when its
 //         anchor (DANGER_GROUNDS formulaStep, lane/monster-roles-ford-wings) moves
@@ -38,8 +38,6 @@
 //         one, never from the pay's mixed four (v0.3.12 did, and the given four stood at Depth 20 of 20 on Hask's Ford and Wickstead in its first
 //         sitting); the pay anchors stay the ref cell's and the floor's margin the mixed four's own band (`top`), so no opening step moves. A
 //         ground whose band ends under src/data/recruits.js RECRUITS.atLevel (the Mill Cellar) is the first hero's alone and keeps three reports
-//   NG-12 A HAND COIN IS A PLAYED COIN (the pay review, 2026-12-18): an open ground of gear band 5 or deeper whose pin is by hand names the first two
-//         hours it was played for (pin.firstHours), at the coin the row pays, paying the reference four 0.95 to 1.05 of the wage
 //   NG-10 THE OPENING (lane/v0312-grounds-design): tools/new-ground.mjs --open writes a staged ground's OPENING_MOVES (src/data/danger.js) onto
 //         the moved rows alone, each keeping its other band fields; a move onto no row, or of a field that is not a band field, writes nothing
 //
@@ -54,7 +52,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, coinLevelFrom, COIN_BAND, anchorOf, floorUnderRef, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE, applyOpening } from '../tools/lib/danger-band.mjs';
+import { bandFromReports, rewriteRow, packPrint, lowestSeed, BAND_KEYS, anchorOf, floorUnderRef, topFreeCandidate, TOP_FREE_ID, TOP_CAP_LINE, applyOpening } from '../tools/lib/danger-band.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -65,9 +63,6 @@ const { OPEN_HUNTS } = await imp('src/data/hunts.js');
 const { MONSTERS } = await imp('src/data/monsters.js');
 const { bandAbs } = await imp('src/core/bands.js');
 const { SUSTAIN } = await imp('src/data/sustain.js');
-const { wage, levelStep } = await imp('src/core/wage.js');
-/* the coin level a pin was cut with (lane/scale-early-grounds): the row's refLevel wage, the cells played at the row's level */
-const coinOf = (row) => ({ wage: wage(levelStep(row.refLevel)), played: Number.isInteger(row.coinPm) ? row.coinPm : PAY.coinPm, payCoinPm: PAY.coinPm });
 const PINS = JSON.parse(readFileSync(join(ROOT, 'tests', 'danger-band-pins.json'), 'utf8')).grounds;
 const json = (rel) => JSON.parse(readFileSync(join(ROOT, rel), 'utf8'));
 const R10 = 'tools/balance-program/redesign/r10/';
@@ -93,11 +88,9 @@ for (const [g, pin] of Object.entries(PINS)) {
   ok(row, 'NG-1 a pin for ' + g + ' with no DANGER_GROUNDS row');
   if (!row) continue;
   /* a formula ground's refStep is its chosen anchor: the tool keeps it and pins the MID four's hold as refHeld (lane/depth-reading-fix) */
-  /* a pin cut with the ground's coin level (it carries coinPm) is read back with it, as tools/new-ground.mjs read it */
   /* read with its absolute band as the tool cut it, so a verdict the absolute checks set (a sustain share out of its band) reads back too */
   const ev = evidenceOf(g, pin);
-  const c = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, pin.hand ? null : absOf(g, { refLevel: ev.ref.levels[0] }), { anchorStep: anchorOf(row),
-    coin: pin.coinPm !== undefined ? coinOf(row) : null });
+  const c = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, pin.hand ? null : absOf(g, { refLevel: ev.ref.levels[0] }), { anchorStep: anchorOf(row) });
   /* a hand reference under the measured floor: the floor stands at the grain's first step under it (danger-band.mjs floorUnderRef) */
   if (pin.hand) c.band.floorStep = floorUnderRef(c.band.floorStep, row.refStep, BAND_RULE);
   const keys = pin.hand ? ['floorStep'] : BAND_KEYS;
@@ -107,33 +100,6 @@ for (const [g, pin] of Object.entries(PINS)) {
 /* ...and only there: a floor under its reference is the measured one, one at or over it lands exactly one grain under, never lower */
 for (const [m, ref, want] of [[100, 85, 80], [85, 85, 80], [80, 85, 80], [75, 85, 75], [520, 610, 520], [5, 5, 0], [100, 90, 85], [0, 40, 0]])
   ok(floorUnderRef(m, ref, BAND_RULE) === want, 'NG-1 a floor measured at ' + m + ' under a reference of ' + ref + ' reads ' + floorUnderRef(m, ref, BAND_RULE) + ', want ' + want);
-/* NG-12: a hand pin's coin is the coin its first hours were played at, and they paid the wage (the pay review, 2026-12-18: the Tanyards' coin
-   ten times over passed every guard, because a hand pin's coin was read by nothing). Every open ground of gear band 5 or deeper carries one */
-const coinProblems = (rows, pins, open) => Object.entries(pins).flatMap(([g, pin]) => {
-  const row = rows[g], h = pin.firstHours, out = [];
-  if (!row || !pin.hand || !open.has(g) || !(row.gearLevel >= 5 * GEAR_STEPS.tierSteps)) return out;
-  if (!h) return ['NG-12 ' + g + ' has its coin by hand and no first hours played at it'];
-  /* THE JUNK CUT'S FOLD (lane/hunt-drops-2, 2026-12-20): the Commons' sale left the drop tables and joined the kill's coin, so a coin
-     played at `from` with those drops pays `to` without them. The pin's junkCut note names both; the fold is the played coin plus at
-     most 2%, read from the note, never a free pass for any other coin. */
-  const fold = /coinPm (\d+) -> (\d+)/.exec(typeof pin.junkCut === 'string' ? pin.junkCut : '');
-  const folded = fold && +fold[1] === h.coinPm && +fold[2] === row.coinPm && row.coinPm > h.coinPm && row.coinPm <= h.coinPm * 1.02;
-  if (h.coinPm !== row.coinPm && !folded) out.push('NG-12 ' + g + ' pays coinPm ' + row.coinPm + ', its first hours were played at ' + h.coinPm);
-  if (!(h.wagePm >= 950 && h.wagePm <= 1050)) out.push('NG-12 ' + g + ' paid its four ' + h.wagePm + ' permille of the wage in its first hours (want 950 to 1050)');
-  return out;
-});
-const OPEN_IDS = new Set(OPEN_HUNTS.map((h) => h.id));
-for (const p of coinProblems(DANGER_GROUNDS, PINS, OPEN_IDS)) ok(false, p);
-{
-  const T = 'the_tanyards', rows = (coinPm) => ({ ...DANGER_GROUNDS, [T]: { ...DANGER_GROUNDS[T], coinPm } });
-  const { firstHours, ...bare } = PINS[T];
-  ok(coinProblems(rows(48000), PINS, OPEN_IDS).length === 1, 'NG-12 the coin ten times over passed');
-  ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: bare }, OPEN_IDS).length === 1, 'NG-12 a hand coin nobody played passed');
-  ok(coinProblems(DANGER_GROUNDS, { ...PINS, [T]: { ...bare, firstHours: { ...firstHours, wagePm: 1480 } } }, OPEN_IDS).length === 1, 'NG-12 first hours over the wage passed');
-  ok(coinProblems(rows(firstHours.coinPm + 30), { ...PINS, [T]: { ...PINS[T], junkCut: 'coinPm ' + (firstHours.coinPm - 50) + ' -> ' + (firstHours.coinPm + 30) } }, OPEN_IDS).length === 1, 'NG-12 a fold from a coin nobody played passed');
-  ok(coinProblems(rows(Math.round(firstHours.coinPm * 1.05)), { ...PINS, [T]: { ...PINS[T], junkCut: 'coinPm ' + firstHours.coinPm + ' -> ' + Math.round(firstHours.coinPm * 1.05) } }, OPEN_IDS).length === 1, 'NG-12 a fold past 2% passed');
-  ok(coinProblems(rows(firstHours.coinPm + 50), PINS, OPEN_IDS).length === 1, 'NG-12 a coin off its fold passed');
-}
 /* NG-2 */
 const r10 = (g, refCell) => cut({ ref: json(R10 + g + '-' + refCell + '.json'), top: json(R10 + g + '-top.json'), floor: json(R10 + g + '-floor.json') });
 ok(r10('krells_hold', 'check').verdict === 'STAGED', 'NG-2 krells_hold (Steady died 4 of 4) is not STAGED');
@@ -162,19 +128,18 @@ ok(threw, 'NG-3 a band was cut with no LOW cell');
 const src = readFileSync(join(ROOT, 'src', 'data', 'danger.js'), 'utf8');
 const lineOf = (text, g) => text.split('\n').find((l) => new RegExp('^  ' + g + ': [\\w.]+\\(\\{ refStep').test(l));
 ok(lineOf(src, 'muster_barrows') && lineOf(src, 'hasks_ford'), 'NG-4 the DANGER_GROUNDS rows are not one line each in the refStep, floorStep, topStep order (tools/lib/danger-band.mjs rewriteRow)');
-const a = rewriteRow(src, 'muster_barrows', { refStep: 600, floorStep: 490, topStep: 720, refKillsHead: 130 });
-ok(a && /refStep: 600, floorStep: 490, topStep: 720, refKillsHead: 130, (?:fadeSteps: \d+, topLevel: \d+, )?(?:formulaStep: \d+, )?gearLevel: tierLevel\(3\)/.test(lineOf(a, 'muster_barrows')), 'NG-4 muster row not rewritten: ' + (a && lineOf(a, 'muster_barrows')));
+const a = rewriteRow(src, 'muster_barrows', { refStep: 600, floorStep: 490, topStep: 720 });
+ok(a && /refStep: 600, floorStep: 490, topStep: 720, (?:fadeSteps: \d+, topLevel: \d+, )?(?:formulaStep: \d+, )?gearLevel: tierLevel\(3\)/.test(lineOf(a, 'muster_barrows')), 'NG-4 muster row not rewritten: ' + (a && lineOf(a, 'muster_barrows')));
 ok(a && lineOf(a, 'hasks_ford') === lineOf(src, 'hasks_ford'), 'NG-4 another row moved');
 const b = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710 });
-/* (the row's other fields stay where they stood: the Ford's rowsKillsHead, lane/monster-roles-ford-wings, follows the band) */
-ok(b && /topStep: 710, /.test(lineOf(b, 'hasks_ford')) && !/refKillsHead/.test(lineOf(b, 'hasks_ford')) && /gearLevel: tierLevel\(2\)/.test(lineOf(b, 'hasks_ford')), 'NG-4 refKillsHead not dropped: ' + (b && lineOf(b, 'hasks_ford')));
+ok(b && /topStep: 710, /.test(lineOf(b, 'hasks_ford')) && !/refHeld/.test(lineOf(b, 'hasks_ford')) && /gearLevel: tierLevel\(2\)/.test(lineOf(b, 'hasks_ford')), 'NG-4 refHeld not dropped: ' + (b && lineOf(b, 'hasks_ford')));
 ok(rewriteRow(src, 'hasks_ford', DANGER_GROUNDS.hasks_ford) === src, 'NG-4 the same band is not a no-op');
 ok(rewriteRow(src, 'muster_barrows', DANGER_GROUNDS.muster_barrows) === src, 'NG-4 the same band with its refHeld is not a no-op');
 ok(rewriteRow(src, 'nowhere_field', { refStep: 1, floorStep: 0, topStep: 2 }) === null, 'NG-4 a ground with no row was written');
 /* NG-10 THE OPENING (lane/v0312-grounds-design, new-ground --open): a staged ground's OPENING_MOVES land on the moved rows alone, each row
    keeping every band field it carries; a move onto a ground with no row, or of a key that is not a band field, writes nothing */
-/* no staged ground may be left with a move (the Saltings' is the only one, 2026-12-23): then a planted move on the same field plays the rule */
-const OPENINGS = Object.keys(OPENING_MOVES).length ? OPENING_MOVES : { planted_ground: { pyre_field: { refKillsHead: DANGER_GROUNDS.pyre_field.refKillsHead + 1 } } };
+/* no staged ground may be left with a move (none has one since the pay left the rows, 2026-12-24): then a planted move on the same field plays the rule */
+const OPENINGS = Object.keys(OPENING_MOVES).length ? OPENING_MOVES : { planted_ground: { pyre_field: { topStep: DANGER_GROUNDS.pyre_field.topStep + 5 } } };
 for (const [sg, moves] of Object.entries(OPENINGS)) {
   const o = applyOpening(src, DANGER_GROUNDS, moves);
   ok(o != null, 'NG-10 ' + sg + '\'s opening wrote nothing');
@@ -186,18 +151,18 @@ for (const [sg, moves] of Object.entries(OPENINGS)) {
     ok(BAND_KEYS.every((k) => (want[k] === undefined ? !new RegExp('\\b' + k + ': ').test(line) : new RegExp('\\b' + k + ': ' + want[k] + ',').test(line))), 'NG-10 ' + sg + ' opens ' + g + ' as ' + line.slice(0, 140));
   }
 }
-ok(applyOpening(src, DANGER_GROUNDS, { nowhere_field: { refKillsHead: 1 } }) === null, 'NG-10 a move onto a ground with no row was written');
+ok(applyOpening(src, DANGER_GROUNDS, { nowhere_field: { topStep: 1 } }) === null, 'NG-10 a move onto a ground with no row was written');
 ok(applyOpening(src, DANGER_GROUNDS, { pyre_field: { gearLevel: 1 } }) === null, 'NG-10 a move of a field that is not a band field was written');
-/* refHeld (lane/depth-reading-fix): added after refKillsHead when the band carries it, dropped when it does not, nothing else moved */
-const h = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refKillsHead: 235, refHeld: 600 });
-ok(h && /topStep: 710, refKillsHead: 235, refHeld: 600, (?:rowsKillsHead: \d+, )?(?:fadeSteps: \d+, topLevel: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));
-const h2 = h && rewriteRow(h, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refKillsHead: 235 });
-ok(h2 && /topStep: 710, refKillsHead: 235, (?:rowsKillsHead: \d+, )?(?:fadeSteps: \d+, topLevel: \d+, )?gearLevel/.test(lineOf(h2, 'hasks_ford')) && lineOf(h2, 'muster_barrows') === lineOf(src, 'muster_barrows'), 'NG-4 refHeld not dropped, or another row moved: ' + (h2 && lineOf(h2, 'hasks_ford')));
-/* a band field past the row's own fields (lane/regen-throw: the Cellar's coinPm after its rowsKillsHead and hpPm was written a second time,
-   and the old one, the later key, won): every band field is written once, at the head, and the row's own fields stay */
-const split = '  split_field: ground({ refStep: 60, floorStep: 0, topStep: 125, refKillsHead: 340, rowsKillsHead: 135, hpPm: 400, coinPm: 114400, gearLevel: tierLevel(0) }),\n';
-const sp = lineOf(rewriteRow(split, 'split_field', { refStep: 120, floorStep: 85, topStep: 170, refKillsHead: 250, coinPm: 95400 }) || '', 'split_field');
-ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, refKillsHead: 250, coinPm: 95400, rowsKillsHead: 135, hpPm: 400, gearLevel: tierLevel(0) }),', 'NG-4 a band field past the row\'s own fields was not written once: ' + sp);
+/* refHeld (lane/depth-reading-fix): added after the steps when the band carries it, dropped when it does not, nothing else moved */
+const h = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refHeld: 600 });
+ok(h && /topStep: 710, refHeld: 600, (?:fadeSteps: \d+, topLevel: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));
+const h2 = h && rewriteRow(h, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710 });
+ok(h2 && /topStep: 710, (?:fadeSteps: \d+, topLevel: \d+, )?gearLevel/.test(lineOf(h2, 'hasks_ford')) && lineOf(h2, 'muster_barrows') === lineOf(src, 'muster_barrows'), 'NG-4 refHeld not dropped, or another row moved: ' + (h2 && lineOf(h2, 'hasks_ford')));
+/* a band field past the row's own fields (it was written a second time, and the old one, the later key, won): every band field is written once, at the
+   head, and the row's own fields stay */
+const split = '  split_field: ground({ refStep: 60, floorStep: 0, topStep: 125, hpPm: 400, refHeld: 70, gearLevel: tierLevel(0) }),\n';
+const sp = lineOf(rewriteRow(split, 'split_field', { refStep: 120, floorStep: 85, topStep: 170, refHeld: 130 }) || '', 'split_field');
+ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, refHeld: 130, hpPm: 400, gearLevel: tierLevel(0) }),', 'NG-4 a band field past the row\'s own fields was not written once: ' + sp);
 /* NG-7 (lane/depth-reading-fix, 12-targets 3.1a): a formula ground's cut keeps its chosen refStep, caps the top at it + gapMax and pins the
    MID four's hold as refHeld; a rows ground's cut carries no refHeld (its refStep is that hold) */
 {
@@ -224,18 +189,9 @@ ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, re
   const out = bandFromReports(over, PAY, DEPTHS, BAND_RULE, null, { anchorStep: 590 });
   ok(out.verdict === 'REVIEW' && out.notes.some((x) => /depth reading has no middle point/.test(x)), 'NG-7 a hold outside the band was not a note: ' + out.verdict + ' ' + out.notes.join(' | '));
 }
-/* NG-8 (lane/scale-early-grounds) THE GROUND'S COIN LEVEL: the reference hour (coin and loot at the store's price) inside EL-PAY's band
-   leaves the row on PAY.coinPm; outside it the one coin multiple that puts it on the wage, linear in coin and not in loot; a cut played at
-   a ground's own level reads it back. And the floor never goes under step 0 */
+/* NG-8 THE FLOOR NEVER GOES UNDER STEP 0. (What a ground pays is no part of its cut: tests/ground-rates.mjs) */
 {
-  const ev = evidenceOf('muster_barrows', PINS.muster_barrows), c0 = ev.ref.cells['base:steady'];
-  const withGold = (coin, income) => ({ ...c0, gold: { ...c0.gold, coinPerHeroH: { mean: coin }, incomePerHeroH: { mean: income } } });
-  const W = 10000, P = PAY.coinPm;
-  ok(coinLevelFrom(withGold(9000, W), { wage: W, played: P, payCoinPm: P }).coinPm === null, 'NG-8 an hour on the wage moved the coin level');
-  const low = coinLevelFrom(withGold(500, 1000), { wage: W, played: P, payCoinPm: P });
-  ok(low.coinPm === Math.round((P * (W - 500)) / 500 / 100) * 100, 'NG-8 an hour at 0.1 of the wage cuts ' + low.coinPm + ', want the multiple that pays the wage');
-  ok(coinLevelFrom(withGold(9500, W * COIN_BAND[1]), { wage: W, played: 120000, payCoinPm: P }).coinPm === 120000, 'NG-8 a ground played at its own level and on the wage lost it');
-  ok(coinLevelFrom(withGold(500, 1000), null) === null, 'NG-8 a cut with no wage read a coin level');
+  const ev = evidenceOf('muster_barrows', PINS.muster_barrows);
   const atZero = { ...ev, floor: { ...ev.floor, cells: { ...ev.floor.cells, 'base:steady': { ...ev.floor.cells['base:steady'], held: { mean: 1, perSeed: [0, 1, 2] } } } } };
   ok(cut(atZero).band.floorStep === 0, 'NG-8 a fresh four at the scale\'s bottom cut a floor under step 0: ' + cut(atZero).band.floorStep);
 }
@@ -317,7 +273,7 @@ for (const [g, pin] of Object.entries(PINS)) {
     const four = bandFromReports(ev, PAY, DEPTHS, BAND_RULE, null, a).band, mixed = bandFromReports({ ref: ev.ref, top: ev.top, floor: ev.floor }, PAY, DEPTHS, BAND_RULE, null, a).band;
     ok(four.refHeld === at(ev.held) && mixed.refHeld === at(ev.ref) && four.refHeld > mixed.refHeld, 'NG-11 the Ford\'s middle does not read its held cell: ' + four.refHeld + ' (held ' + at(ev.held) + '), the mixed four\'s ' + mixed.refHeld);
     ok(four.topStep === Math.min(at(ev.deep), four.refStep + PAY.gapMax) && four.topStep > mixed.topStep, 'NG-11 the Ford\'s top does not read its deep cell: ' + four.topStep + ' (deep ' + at(ev.deep) + '), the mixed four\'s ' + mixed.topStep);
-    ok(['refStep', 'floorStep', 'refKillsHead', 'coinPm'].every((k) => four[k] === mixed[k]), 'NG-11 the depth four moved a pay anchor or the floor: ' + JSON.stringify(four) + ' against ' + JSON.stringify(mixed));
+    ok(['refStep', 'floorStep'].every((k) => four[k] === mixed[k]), 'NG-11 the depth four moved a pay anchor or the floor: ' + JSON.stringify(four) + ' against ' + JSON.stringify(mixed));
   } else ok(false, 'NG-11 the Ford\'s pin has no held and deep cells');
 }
 

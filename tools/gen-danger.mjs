@@ -26,8 +26,7 @@
 //
 // REFUSES (throws, nothing written): a stance list not ordered safest first with each death settling to the same or a safer stance and
 // fall_pm < clean_pm; a last line (lastPm) anywhere but under the fall line of a stance that fights past it; a party pay (PAY.partyPay) outside 1 to under 2; a default stance that is no stance; a ground row that is no open hunting ground (its hunt id = its ground id; not the Tower, a yard, a hall or a call);
-// a reference step outside 0..stepMax; a non-whole pay step in ppm; an hours lever that is not a positive whole number; a rowsKillsHead
-// (the kill rate a ground's coin and drop rows were written at, src/core/hunt/danger.js rowsKeptOf) that is no whole kill rate; a formulaStep (where a
+// a reference step outside 0..stepMax; a non-whole pay step in ppm; an hours lever that is not a positive whole number; a formulaStep (where a
 // formula ground's reference monsters stand, danger.js formulaStepOf) off the scale.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Danger scale — the server freezes the stance and bounds the climb, both paths (7 mutants)"):
@@ -147,10 +146,6 @@ export function rowsOf({ data, core, model, grounds, tuning, wage, boss, monster
     const rk = DANGER_GROUNDS[id].refKillsHead;
     /* (an event room's may be under it: its row carries how much more a kill may pay, kill_xp_pm, and hr_danger_bound multiplies its ceiling by it) */
     if (rk !== undefined && !(Number.isInteger(rk) && rk >= (event ? 1 : PAY.refKillsHead))) throw new Error('gen-danger: ' + id + ' refKillsHead ' + rk + ' is under the scale\'s ' + PAY.refKillsHead + ' (the server\'s ceiling a kill)');
-    /* ROWS KEPT IN THEIR HOURS (lane/monster-roles-ford-wings; src/core/hunt/danger.js rowsKeptOf): the kill rate a ground's coin and drop
-       rows were written at is a whole number of kills a head an hour; the coin ceiling below reads the dial it scales, so it follows */
-    const ck = DANGER_GROUNDS[id].rowsKillsHead;
-    if (ck !== undefined && !(Number.isInteger(ck) && ck >= 1)) throw new Error('gen-danger: ' + id + ' rowsKillsHead ' + ck + ' is no whole kill rate a head an hour');
     /* THE FORMULA'S ANCHOR (lane/monster-roles-ford-wings; src/core/hunt/danger.js formulaStepOf): where a formula ground's reference
        monsters stand, a step inside the scale; the share and coin ceilings below read the dial that sizes the pull from it */
     const fs = DANGER_GROUNDS[id].formulaStep;
@@ -473,7 +468,6 @@ async function selftest() {
   tryRows('a band whose floor is over its reference', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, floorStep: d.DANGER_GROUNDS.muster_barrows.refStep + 1 } } }));
   tryRows('a band past the scale', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, topStep: d.DANGER.stepMax + 1 } } }));
   tryRows('a ground split over fewer kills than the ceiling', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, hasks_ford: { ...d.DANGER_GROUNDS.hasks_ford, refKillsHead: d.PAY.refKillsHead - 1 } } }));
-  tryRows('a ground whose rows are written at no whole kill rate', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, hasks_ford: { ...d.DANGER_GROUNDS.hasks_ford, rowsKillsHead: 0.5 } } }));
   tryRows('a formula anchor past the scale', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, hasks_ford: { ...d.DANGER_GROUNDS.hasks_ford, formulaStep: d.DANGER.stepMax + 1 } } }));
   tryRows('an event room split over no kills', (d) => ({ EVENT_GROUNDS: { mill_pond: { ...d.EVENT_GROUNDS.mill_pond, refKillsHead: 0 } } }));
   tryRows('an event room that is no world boss\'s', (d) => ({ EVENT_GROUNDS: { ...d.EVENT_GROUNDS, nowhere: { ...d.EVENT_GROUNDS.mill_pond } } }));

@@ -47,9 +47,8 @@
 //           (1 + payStepLoot) more of the kill's table (the pull's share paid back), never under PAY.floor of it below the reference; a
 //           kill's drop rolls read it (a row's chance x dropPm / 1000, a certainty untouched, never past one roll a kill); off the scale none.
 //           Read on every scale ground, each on its monster formula: its loot follows the pull it fights (lane/monster-roles-ford-wings).
-//   rowskept (lane/monster-roles-ford-wings) ROWS KEPT IN THEIR HOURS: a ground whose rows were written at another kill rate
-//           (DANGER_GROUNDS rowsKillsHead) pays each kill that rate over its reference kills of its row's coin and of its drop table, at
-//           every step and party size; a ground with none pays its as-built share and the table as written.
+//   coinlevel A KILL PAYS ITS ROW'S COIN AT THE GROUND'S OWN COIN LEVEL (src/data/ground-rates.js) and its drop table as written at the reference, at every
+//           step and party size, and nothing else stands between them.
 //   underfloor (designer, lane/qa11-design2) UNDER THE FLOOR A KILL'S COIN AND DROPS NEVER PASS THE FLOOR'S, at its own depth ratio (12-targets 21).
 //   ledger  (lane/ledger-l1-l3, 19-power-ledger.md L1) THE LEDGER'S CLAMP: the slice caps at Levels 10, 30, 60, 200 and 400
 //           (src/core/power-ledger.js on src/data/power-ledger.js), no ramp on what a hero finds, gains-only and signed slices, one key,
@@ -807,8 +806,7 @@ const CASES = {
       }
     }
     /* coin: a ground with a reference step (the fixture's pockets under Muster's id), far under it, pays the pull's share x the floor */
-    /* (Muster's id: its rows are written at its own kill rate, no rowsKillsHead; the case rowskept reads a ground that keeps another's) */
-    const gm = groundRow({ id: 'muster_barrows' });
+        const gm = groundRow({ id: 'muster_barrows' });
     const d = M.danger.dangerDial(gm, 0), d1 = M.danger.dangerDial(gm, ref);   // (a step under the floor pays the floor's share: the case underfloor)
     const share = (x) => coinShareOf(M, gm, MR, x.step);
     /* ...at its own coin level (lane/scale-early-grounds: DANGER_GROUNDS coinPm, danger.js coinLevelOf; PAY.coinPm on a ground with none) */
@@ -922,19 +920,14 @@ const CASES = {
     if (peer.skillGapPm !== behind.skillGapPm) return 'the browser\'s peer fights at a skill gap of ' + peer.skillGapPm + ', the server\'s ' + behind.skillGapPm;
     return null;
   },
-  /* (lane/monster-roles-ford-wings) ROWS KEPT IN THEIR HOURS: a ground whose rows were written at another kill rate (DANGER_GROUNDS
-     rowsKillsHead: Hask's Ford's, on its hand rows, which the tier path still plays) pays every kill rowsKillsHead / its reference kills of
-     its row's coin and of its drop table, at every step and party size, so its hour's coin and loot stand where its rows were written; a
-     ground with none pays exactly the as-built share and the table as written (x 1) */
-  rowskept(M) {
+  /* A GROUND PAYS ITS ROWS AT ITS OWN COIN LEVEL (src/data/ground-rates.js) and its drop table as written at the reference, at every step and party size,
+     and nothing else stands between them */
+  coinlevel(M) {
     const { DANGER, DANGER_GROUNDS, PAY } = M.dangerData;
     const COIN = (1 + M.wageData.WAGE.payStepCoin) * (1 + DANGER.powerStep) - 1;
-    let kept = 0;
     for (const [gid, row] of Object.entries(DANGER_GROUNDS)) {
       const g = M.grounds.HUNT_GROUNDS[gid];
       if (!g) return 'CONTROL: scale ground ' + gid + ' has no ground row';
-      const want = Number.isInteger(row.rowsKillsHead) ? row.rowsKillsHead / (Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead) : 1;
-      if (want !== 1) kept++;
       for (const s of [0, row.floorStep, row.refStep, row.topStep]) {
         /* at the ground's own coin level (lane/scale-early-grounds: DANGER_GROUNDS coinPm, danger.js coinLevelOf), else PAY.coinPm */
         /* the coin ratio at the gap: the wage's at and over the reference, PAY.coinBelow under it to PAY.coinFloor (lane/a29-econ) */
@@ -943,16 +936,15 @@ const CASES = {
         const base = coinShareOf(M, g, row, s) * ratio * (Number.isInteger(row.coinPm) ? row.coinPm : PAY.coinPm);
         for (const h of [1, 4]) {
           const got = M.danger.dangerDial(g, s, h).coinPm / (base * M.danger.wholePullPay(g, s, h));   // (a small company's whole monsters: the case small)
-          if (Math.abs(got - want) > 1e-9) return gid + ' at step ' + s + ' (' + h + ' heroes) pays a kill x' + got + ' of its row\'s coin, its rows are kept at x' + want;
+          if (Math.abs(got - 1) > 1e-9) return gid + ' at step ' + s + ' (' + h + ' heroes) pays a kill x' + got + ' of its row\'s coin at its level';
         }
         /* its drop table at the reference step, for a lone hero and a four: the table as written, x the same ratio */
         for (const h of [1, 4]) {
           const dropAt = M.danger.dangerDial(g, row.refStep, h).dropPm / (1000 * M.danger.wholePullPay(g, row.refStep, h));
-          if (Math.abs(dropAt - want) > 1e-9) return gid + ' at its reference step (' + h + ' heroes) drops x' + dropAt + ' of its table, its rows are kept at x' + want;
+          if (Math.abs(dropAt - 1) > 1e-9) return gid + ' at its reference step (' + h + ' heroes) drops x' + dropAt + ' of its table';
         }
       }
     }
-    if (!kept) return 'CONTROL: no scale ground keeps rows written at another kill rate';
     return null;
   },
   /* (designer, lane/qa11-design2) UNDER THE FLOOR A KILL'S COIN NEVER PAYS OVER THE FLOOR'S: the pull thins under Depth 1 (a lone hero on Careful at
@@ -1012,9 +1004,7 @@ const CASES = {
       const g = M.grounds.HUNT_GROUNDS[gid];
       if (!g) return 'CONTROL: scale ground ' + gid + ' has no ground row';
       const d = (s) => M.danger.dangerDial(g, s);
-      /* (a ground whose rows were written at another kill rate drops that ratio more of them at every step: the case rowskept) */
-      const kept = Number.isInteger(row.rowsKillsHead) ? row.rowsKillsHead / (Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead) : 1;
-      if (Math.abs(d(row.refStep).dropPm / kept - 1000) > 1e-9) return gid + ': the reference step drops ' + d(row.refStep).dropPm + ' permille of the table, not the table x' + kept;
+      if (Math.abs(d(row.refStep).dropPm - 1000) > 1e-9) return gid + ': the reference step drops ' + d(row.refStep).dropPm + ' permille of the table';
       /* an hour's loot: dropPm x the pull's size (a pull's length grows by the step's health, paid back in the ratio) */
       const hour = (s) => d(s).dropPm * d(s).pull[0];
       const want = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep);
@@ -1264,21 +1254,17 @@ const MUTANTS = [
   { name: 'the snapshot reads the skill, not its Level on the line', case: 'skill', edits: [['src/core/member.js', 'const skillGapPm = skillLv === null ? 0 : skillLv - 1000 * level;', 'const skillGapPm = 0;']] },
   { name: 'the unit never carries the skill part', case: 'skill', edits: [['src/core/combat-sim.js', " u.skillGapPm = pipeOf(snap, 'skillGapPm');", '']] },
   { name: 'the browser\'s peer fights on its line', case: 'skill', edits: [['src/core/member.js', '      skillGapPm: snap.skillGapPm || 0,\n', '']] },
-  { name: 'loot does not follow depth', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);', 'const dropPmAt = (ground) => 1000 * rowsKeptOf(ground);']] },
-  /* (lane/monster-roles-ford-wings) a ground's rows written at another kill rate are not kept in their hours, or kept upside down */
-  { name: 'coin is never kept at the kill rate it was written for', case: 'rowskept', edits: [['src/core/hunt/danger.js', '  dial.coinPm *= rowsKeptOf(ground);\n', '']] },
-  { name: 'the drop table is never kept at the kill rate it was written for', case: 'rowskept', edits: [['src/core/hunt/danger.js', ' * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);', ' * depthRatio(ground, s, LOOT_STEP);']] },
+  { name: 'loot does not follow depth', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP);', 'const dropPmAt = (ground) => 1000;']] },
   { name: 'a kill under the floor pays the thin pull\'s coin', case: 'underfloor', edits: [['src/core/hunt/danger.js', 'const row = groundRow(ground), at = paidOn(ground, s);', 'const row = groundRow(ground), at = s;']] },
   { name: 'a formula ground\'s coin follows the as-built pull', case: 'coin', edits: [['src/core/hunt/danger.js', "if (!row || row.monsters !== 'formula' || !Number.isInteger(row.refLevel)) return n0 / pullAt(n0, at);", 'return n0 / pullAt(n0, at);']] },
   { name: 'the one-boss room shares its coin out', case: 'coin', edits: [['src/core/hunt/danger.js', '(row.onePull ? 1 : pullAt(four, ref) / pullAt(four, at))', '(pullAt(four, ref) / pullAt(four, at))']] },
-  { name: 'coin leaves the level it was measured at', case: 'rowskept', edits: [['src/core/hunt/danger.js', 'return (n0 / pullAt(n0, ref)) * (row.onePull', 'return (row.onePull']] },
+  { name: 'coin leaves the level it was measured at', case: 'coinlevel', edits: [['src/core/hunt/danger.js', 'return (n0 / pullAt(n0, ref)) * (row.onePull', 'return (row.onePull']] },
   { name: 'a kill under the floor drops the thin pull\'s table', case: 'underfloor', edits: [['src/core/hunt/danger.js', '/ pullAt(n, paidOn(ground, s))) * depthRatio', '/ pullAt(n, s)) * depthRatio']] },
-  { name: 'the floor\'s share reads the reference\'s pull', case: 'rowskept', edits: [['src/core/hunt/danger.js', 'return row ? Math.max(s, row.floorStep) : s;', 'return row ? Math.max(s, row.refStep) : s;']] },
-  { name: 'rows are kept upside down', case: 'rowskept', edits: [['src/core/hunt/danger.js', 'row.rowsKillsHead / refKillsOf(ground)', 'refKillsOf(ground) / row.rowsKillsHead']] },
+  { name: 'the floor\'s share reads the reference\'s pull', case: 'coinlevel', edits: [['src/core/hunt/danger.js', 'return row ? Math.max(s, row.floorStep) : s;', 'return row ? Math.max(s, row.refStep) : s;']] },
   /* (lane/monster-roles-ford-wings) a formula ground's loot reads the as-built pull, not the one it fights */
   { name: 'a formula ground\'s loot follows the as-built pull', case: 'loot', edits: [['src/core/hunt/danger.js', '  dial.dropPm = dropPmAt(ground, s, nf) * wholePullPay(ground, refOf(ground), heroes);\n', '']] },
   { name: 'loot pays the step a pull, not an hour', case: 'loot', edits: [['src/core/hunt/danger.js', 'const LOOT_STEP = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep) - 1;', 'const LOOT_STEP = PAY.payStepLoot;']] },
-  { name: 'a bigger pull drops more of the table', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);', 'const dropPmAt = (ground, s) => 1000 * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);']] },
+  { name: 'a bigger pull drops more of the table', case: 'loot', edits: [['src/core/hunt/danger.js', 'const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP);', 'const dropPmAt = (ground, s) => 1000 * depthRatio(ground, s, LOOT_STEP);']] },
   { name: 'the kill\'s rolls never read the depth', case: 'loot', edits: [['src/core/hunt-rewards.js', 'rollDropTable(row.drops, { depthPm, dropMult:', 'rollDropTable(row.drops, { dropMult:']] },
   { name: 'depth scales a certainty', case: 'loot', edits: [['src/core/drops.js', '  if (row.ch >= 1) return Math.min(1, row.ch);\n', '']] },
   /* lane/moves-pass-1: the holder's line */
@@ -1351,6 +1337,7 @@ const MUTANTS = [
   { name: 'depth does not pay', case: 'pay', edits: [['src/core/hunt/danger.js', '  return levelShareAt(level, refKillsOf(ground)) * depthRatio(ground, step, PAY.payStepXp, level) * deepRate(ground, step);', '  return levelShareAt(level, refKillsOf(ground));']] },
   { name: 'coin does not follow the step', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * PAY.coinPm };']] },
   /* lane/econ-levers: one coin ratio a step, and the floor on coin too */
+  { name: 'a ground\'s own coin level is never read', case: 'coinlevel', edits: [['src/core/hunt/danger.js', 'if (lvl !== PAY.coinPm) dial', 'if (lvl === PAY.coinPm) dial']] },
   { name: 'coin climbs at the XP ratio again', case: 'scale', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * depthRatio(ground, s, PAY.payStepXp) * PAY.coinPm };']] },
   { name: 'under the reference coin falls at the wage ratio again (the audit R-05 rule)', case: 'floor', edits: [['src/core/hunt/danger.js', 'coinPm: coinShareAt(ground, s, n0) * coinDepthRatio(ground, s) * PAY.coinPm };', 'coinPm: coinShareAt(ground, s, n0) * depthRatio(ground, s, COIN_STEP) * PAY.coinPm };']] },
   /* lane/ledger-l10: coin paid a step a PULL, so a deeper hour pays about nothing more (+38 held steps: gold +59 +- 63 a hero-hour) */

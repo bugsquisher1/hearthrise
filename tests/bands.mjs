@@ -93,7 +93,7 @@ if (process.argv.includes('--mutate')) {
   ['tests/bands.mjs', 'Muster\'s floor cut two tiers back', [['src/data/danger.js', 'refStep: 610, floorStep: 520, topStep: 730, refHeld: 650,', 'refStep: 610, floorStep: 450, topStep: 730, refHeld: 650,']]],
   /* the Sewer's reference four holds 65 on its 60 (lane/front-seat: a hold of 64.x cuts refStep 60; lane/refhero-recut: the Mill Cellar's
      four now holds its own refStep, so it carries none) */
-  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 51, floorStep: 0, topStep: 135, refHeld: 55, coinPm: 5900,', 'refStep: 51, floorStep: 0, topStep: 135, coinPm: 5900,']]],
+  ['tests/bands.mjs', 'a formula ground with no measured hold', [['src/data/danger.js', 'refStep: 51, floorStep: 0, topStep: 135, refHeld: 55,', 'refStep: 51, floorStep: 0, topStep: 135,']]],
   /* (lane/scale-grounds-2) 27 K-6: the strong company leaves in its own base, so the Glade's top (Level 31 in iron) falls under the Warrens' floor */
   ['tests/bands.mjs', 'the strong company never wears the tier ahead (the handover)', [['src/data/bands.js', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 1 });', 'BAND_ABS = Object.freeze({ freshTiersBack: 1, topTiersAhead: 0 });']]],
   /* (lane/monster-roles-ford-wings) a middle at the pay's grain, not its hold's: after the scale-grounds re-cut the Flooded Wing holds on its
@@ -101,8 +101,8 @@ if (process.argv.includes('--mutate')) {
      (lane/refhero-recut) on the clock's REF_HERO the Bone Wing holds its refStep and the Flooded Wing carries one again (475 for a hold of 474;
      lane/front-seat: 475 for a hold of 476.7 on refStep 480; lane/designer-bd9: 476.2, its top 500 measured free; lane/movement-dials re-cut
      the Flooded Wing to hold on its anchor (refStep 470, no refHeld) and Carter's Rest to carry one (155 on refStep 160), so the plant drops
-     Carter's Rest's: lane/release-batch-1206; 727e6fd083 re-cut its row to refKillsHead 122, coinPm 4120, the anchor re-pointed) */
-  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 250, refKillsHead: 122, refHeld: 205, coinPm: 4120,', 'topStep: 250, refKillsHead: 122, coinPm: 4120,']]],
+     Carter's Rest's: lane/release-batch-1206) */
+  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 250, refHeld: 205,', 'topStep: 250,']]],
   ['tests/bands.mjs', 'depth floors, not half up', [['src/core/bands.js', '(DEPTHS - 1) + span * den) / (2 * span * den));', '(DEPTHS - 1)) / (2 * span * den));']]],
   ['tests/bands.mjs', 'the top wears the base', [['src/core/bands.js', 'Math.min(g.gearLevel + T * BAND_ABS.topTiersAhead, wearableTierLevel(top))', 'g.gearLevel']]],
   /* lane/scale-early-grounds: the strong four wears what its top Level can wear, at the Level its hunt still plays */

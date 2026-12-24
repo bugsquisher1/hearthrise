@@ -26,7 +26,7 @@
 // THE DEPTH FOUR (the designer, lane/v0313-depth, 2026-12-15; src/data/danger.js DEPTH_FOUR): the reading's middle and its top are where the four
 // the game hands every account holds (a shield tank, a bow, a mage, a healer), so two more cells play it: `held` (MID at the refLevel, the
 // middle) and `deep` (BIS at the top Level, the top). The floor (LOW at the entry, its margin one depth of the mixed four's own band, `top`) and
-// the pay (`ref`: refStep, refKillsHead, coinPm) stay on the mixed four the hours table is read on. A ground whose band ends under
+// the pay's reference (`ref`: refStep) stay on the mixed four the hours table is read on. A ground whose band ends under
 // src/data/recruits.js RECRUITS.atLevel is hunted by the first hero alone (the Mill Cellar): it plays the three mixed cells only. v0.3.12 cut all four from the mixed four, which holds 40 to 60 steps shallower than a four with a shield: the given four stood at
 // Depth 20 of 20 on Hask's Ford and Wickstead in its first sitting at the entry Level (12-targets C-10 asks 1 to 3 days at the top Level).
 // THE CLIMB IS MEASURED FREE (lane/designer-bd9, 12-targets 8.10): on a ground with a row every cell plays a scratch copy whose climb
@@ -135,12 +135,7 @@ const abs = DANGER_GROUNDS[G] ? { band: bandAbs(G), prevTopPm: prevTops.length ?
 /* a ground on the monster formula keeps its refStep (the monsters' and the pay's anchor, chosen by hand) and pins the MID four's hold as
    refHeld, the depth reading's middle point (tools/lib/danger-band.mjs, lane/depth-reading-fix) */
 const anchorStep = anchorOf(DANGER_GROUNDS[G]);
-/* the ground's coin level (tools/lib/danger-band.mjs coinLevelFrom): the reference hour against the wage at the row's refLevel, the cells
-   played at the row's own level (else PAY.coinPm) */
-const { wage, levelStep } = await imp('src/core/wage.js');
-const coin = DANGER_GROUNDS[G] && Number.isInteger(DANGER_GROUNDS[G].refLevel)
-  ? { wage: wage(levelStep(DANGER_GROUNDS[G].refLevel)), played: Number.isInteger(DANGER_GROUNDS[G].coinPm) ? DANGER_GROUNDS[G].coinPm : PAY.coinPm, payCoinPm: PAY.coinPm } : null;
-const cut = bandFromReports(reports, PAY, DEPTHS, BAND_RULE, abs, { anchorStep, coin });
+const cut = bandFromReports(reports, PAY, DEPTHS, BAND_RULE, abs, { anchorStep });
 const { _lowDepth, ...band } = cut.band;
 const print = packPrint(ground, MONSTERS, monstersOn, DANGER_GROUNDS[G] && DANGER_GROUNDS[G].monsters, DANGER_GROUNDS[G] && DANGER_GROUNDS[G].formulaStep);
 const row = DANGER_GROUNDS[G];
@@ -152,10 +147,9 @@ if (reports.deep) {
   console.log('  DEEP Level ' + cut.cells.deep.L + ': held ' + cut.cells.deep.held + ' (the depth four BIS: the top)');
 }
 console.log('  LOW  Level ' + cut.cells.floor.L + ': held ' + cut.cells.floor.held + ', lowest seed ' + cut.cells.floor.lowest + ' (depth ' + _lowDepth + ' of ' + DEPTHS + ')');
-console.log('  band refStep ' + band.refStep + (anchorStep === null ? '' : ' (the formula\'s anchor, kept)') + '  floorStep ' + band.floorStep + '  topStep ' + band.topStep + (band.refKillsHead ? '  refKillsHead ' + band.refKillsHead : '  refKillsHead (PAY.refKillsHead ' + PAY.refKillsHead + ')')
-  + (band.refHeld !== undefined ? '  refHeld ' + band.refHeld + ' (the reference four\'s hold, the depth reading\'s middle)' : '')
-  + (band.coinPm !== undefined ? '  coinPm ' + band.coinPm + ' (the ground\'s coin level)' : ''));
-if (row) console.log('  today  refStep ' + row.refStep + '  floorStep ' + row.floorStep + '  topStep ' + row.topStep + '  refKillsHead ' + (row.refKillsHead || '-') + '  refHeld ' + (row.refHeld === undefined ? '-' : row.refHeld));
+console.log('  band refStep ' + band.refStep + (anchorStep === null ? '' : ' (the formula\'s anchor, kept)') + '  floorStep ' + band.floorStep + '  topStep ' + band.topStep
+  + (band.refHeld !== undefined ? '  refHeld ' + band.refHeld + ' (the reference four\'s hold, the depth reading\'s middle)' : ''));
+if (row) console.log('  today  refStep ' + row.refStep + '  floorStep ' + row.floorStep + '  topStep ' + row.topStep + '  refHeld ' + (row.refHeld === undefined ? '-' : row.refHeld));
 for (const n of cut.notes) console.log('  note: ' + n);
 for (const n of cut.info) console.log('  info: ' + n);
 console.log('  print of the rows measured: ' + print);
@@ -167,7 +161,7 @@ if (!row) {
   console.log('\nNo DANGER_GROUNDS row for ' + G + ' yet. Paste this into src/data/danger.js (the gear base, drop home and Trait pool are yours),');
   console.log('then run again with --write so the pin records the print:\n');
   console.log('  ' + G + ': ground({ refStep: ' + band.refStep + ', floorStep: ' + band.floorStep + ', topStep: ' + band.topStep + ', '
-    + (band.refKillsHead ? 'refKillsHead: ' + band.refKillsHead + ', ' : '') + 'gearLevel: tierLevel(<tier>), ladderTier: <tier> /* or named */, traits: traitPool(\'' + G + '\'), '
+    + 'gearLevel: tierLevel(<tier>), ladderTier: <tier> /* or named */, traits: traitPool(\'' + G + '\'), '
     + 'entryLevel: ' + (levels.entry || '<its hunt\'s band floor>') + ' }),');
   process.exit(1);
 }
@@ -180,4 +174,4 @@ const pins = existsSync(PINS) ? readJson(PINS) : { _why: '', grounds: {} };
 pins.grounds[G] = { ...band, print, verdict: cut.verdict, levels, measured: new Date().toISOString().slice(0, 10), evidence: arg('ref') ? [arg('ref'), arg('top-report'), arg('floor'), ...(reports.deep ? [arg('held'), arg('deep')] : [])]
   : ['ref', 'top', 'floor', ...(reports.deep ? ['held', 'deep'] : [])].map((c) => 'tools/balance-program/redesign/grounds/' + G + '-' + c + '.json') };
 writeFileSync(PINS, JSON.stringify(pins, null, 1) + '\n');
-console.log('\nwrote the band to src/data/danger.js and the pin to tests/danger-band-pins.json. Review the diff; the server catalogue: node tools/gen-danger.mjs');
+console.log('\nwrote the band to src/data/danger.js and the pin to tests/danger-band-pins.json. Its pay is owed: node tools/ground-rates.mjs --write --grounds ' + G + '. Review the diff; the server catalogue: node tools/gen-danger.mjs');

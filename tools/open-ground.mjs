@@ -287,6 +287,7 @@ for (const gen of ['store-prices', 'trades']) node('tools/gen-' + gen + '.mjs', 
 for (const a of [['tests/lang-pack.mjs', '--write'], ['tests/module-preload.mjs', '--write'], ['tests/restore-census.mjs', '--write'], ['tools/balance-program/levers.mjs', '--write']]) node(...a);
 
 console.log('open-ground: ' + ids.join(', ') + ' opened on this tree, ' + (ids.length + FILES.length) + ' files staged (' + from + ' to ' + (from + ids.length + FILES.length - 1) + '). Still owed:\n'
+  + '  its pay        node tools/ground-rates.mjs --write --grounds ' + ids.join(',') + ' (what a kill pays, solved from played hunts), before its pay rows\n'
   + '  its pay rows   node tools/balance-program/redesign/ground-pay.mjs --measure <out.json> --grounds ' + ids.join(',') + ', then this again with --pay <out.json>\n'
   + '  the edge size  node tests/edge-bundle.mjs --raise "<why>"\n'
   + '  far under it   node tools/balance-program/redesign/far-gold-lines.mjs ' + ids.join(' ') + ', its rows into src/shell/hunt-list.js LOSES_GOLD_UNDER (qa11-words QW-GOLD)\n'

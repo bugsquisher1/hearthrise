@@ -106,7 +106,7 @@ const CASES = {
     for (const p of [...M.PACKS, ...bases]) {
       if (!Object.prototype.hasOwnProperty.call(M.D.DANGER_GROUNDS, p.id)) continue;
       const g = M.grounds.HUNT_GROUNDS[p.id];
-      const kph = M.DR.rowsKillsHour(g), shares = M.DR.killShares(g);
+      const kph = M.DR.killsHeadHour(g), shares = M.DR.killShares(g);
       for (const [mid, mon] of Object.entries(p.monsters || {})) {
         for (const r of mon.drops || []) {
           if (r.ch >= 1) continue;
@@ -618,7 +618,7 @@ const MUTANTS = [
   { name: 'kills shares off the reference pull', case: 'DF-1', edits: [['src/core/drop-rate.js', 'const size = dangerDial(ground, row.refStep).pull[0];', 'const size = 3;']] },
   /* (lane/monster-roles-ford-wings) a row's chance read at the scale's kill rate, not the one its rows are written at (the Ford's 235: the
      tier path plays them as written) */
-  { name: 'chances derived at the scale\'s kills, not the rows\'', case: 'DF-1', edits: [['src/core/drop-rate.js', '  return Number.isInteger(row.rowsKillsHead) ? row.rowsKillsHead : refKillsOf(ground);', '  return refKillsOf(ground);']] },
+  { name: 'chances derived at the scale\'s kills, not the ground\'s own', case: 'DF-1', edits: [['src/core/drop-rate.js', '  return ground && rowOf(ground.id) ? refKillsOf(ground) : null;', '  return ground && rowOf(ground.id) ? 120 : null;']] },
   { name: 'depth 1 finds Rares at half the stated pace again', case: 'DF-3', edits: [['src/core/drop-rate.js', 'depthPmAt(depthOf(groundId, step)) : 1000;', '(1000 * depthPmAt(depthOf(groundId, step))) / depthPmAt(DEPTHS) : 1000;']] },
   /* (lane/hunt-drops) the authored hours are depth 1's */
   { name: 'depth adds nothing to the Rare odds', case: 'DF-3', edits: [['src/core/drop-rate.js', 'depthPmAt(depthOf(groundId, step)) : 1000;', '1000 : 1000;']] },

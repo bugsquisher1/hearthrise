@@ -156,7 +156,7 @@ export function problems(d) {
   for (const [g, row] of Object.entries(d.danger)) {
     const pin = d.pins[g], at = 'CC-2 ' + g + ': ';
     if (!pin) { reds.push(at + 'no measured pin: node tools/new-ground.mjs ' + g + ' --entry L --top L --write'); continue; }
-    if (!sameBand(row, pin) && !pin.hand) reds.push(at + 'band ' + [row.floorStep, row.refStep, row.topStep, row.refKillsHead].join('/') + ' is not the measured ' + [pin.floorStep, pin.refStep, pin.topStep, pin.refKillsHead].join('/') + ' (re-measure, or the pin says why by hand)');
+    if (!sameBand(row, pin) && !pin.hand) reds.push(at + 'band ' + [row.floorStep, row.refStep, row.topStep].join('/') + ' is not the measured ' + [pin.floorStep, pin.refStep, pin.topStep].join('/') + ' (re-measure, or the pin says why by hand)');
     if (pin.hand && !sameBand(row, pin)) reds.push(at + 'band differs from its hand pin: re-pin with the reason');
     if (d.prints[g] !== undefined && pin.print !== d.prints[g]) reds.push(at + 'its pockets or monster rows changed since its band was measured (print ' + pin.print + ' -> ' + d.prints[g] + '): node tools/new-ground.mjs ' + g + ' --entry ' + ((pin.levels && pin.levels.entry) || 'L') + ' --top ' + ((pin.levels && pin.levels.top) || 'L') + ' --write');
   }
@@ -234,6 +234,12 @@ export function problems(d) {
 
 /* THE MUTANTS: each plants one defect on a copy and must be caught by the tag it names. */
 const first = (d) => Object.keys(d.danger)[0];
+/* a sound opening move to spoil: a waiting ground's own, or one planted on the tree as it stands (no ground has had one since pay left the rows, 2026-12-24) */
+const moving = (d) => {
+  let sg = Object.keys(d.opening)[0];
+  if (!sg) { sg = d.staged.find((g) => d.danger[g]); const open = Object.keys(d.danger).find((g) => !d.staged.includes(g)); d.opening = { [sg]: { [open]: { topStep: d.danger[open].topStep + 5 } } }; }
+  return { sg, og: Object.keys(d.opening[sg])[0] };
+};
 const sample = (d, live) => {
   d.talents.live = live;
   d.signatures = { live, rows: Object.fromEntries(d.moves.map((m) => ['sig_' + m, { move: m, home: { kind: 'ground', id: first(d) } }])
@@ -284,10 +290,10 @@ export const MUTANTS = [
   ['CC-8 live Traits, one moving to a ground that never drops its slot', (d) => { d.traitsLive = true; const id = Object.keys(d.traits).find((x) => d.traits[x].movesTo && !d.ladders.includes(d.traits[x].slot)); const to = d.traits[id].movesTo; d.dropSlots[to] = d.dropSlots[to].filter((s) => s !== d.traits[id].slot); }],
   ['CC-9 a Trait waiting on a ground that is open', (d) => { const id = Object.keys(d.traits).find((x) => d.traits[x].movesTo); d.traits[id].movesTo = Object.keys(d.danger).find((g) => !d.staged.includes(g) && g !== d.traits[id].source); }],
   ['CC-9 a Trait moving to no scale ground', (d) => { d.traits[Object.keys(d.traits)[0]].movesTo = 'nowhere_field'; }],
-  ['CC-9 an opening move left after its ground opened', (d) => { d.staged = d.staged.filter((g) => !d.opening[g]); }],
-  ['CC-9 an opening move onto a staged ground', (d) => { const sg = Object.keys(d.opening)[0]; d.opening[sg] = { [d.staged.find((g) => d.danger[g] && g !== sg)]: { refKillsHead: 999 } }; }],
-  ['CC-9 an opening move off the band numbers', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0]; d.opening[sg][og] = { gearLevel: 1 }; }],
-  ['CC-9 an opening move that moves nothing', (d) => { const sg = Object.keys(d.opening)[0], og = Object.keys(d.opening[sg])[0], k = Object.keys(d.opening[sg][og])[0]; d.opening[sg][og][k] = d.danger[og][k]; }],
+  ['CC-9 an opening move left after its ground opened', (d) => { const { sg } = moving(d); d.staged = d.staged.filter((g) => g !== sg); }],
+  ['CC-9 an opening move onto a staged ground', (d) => { const { sg } = moving(d); d.opening[sg] = { [d.staged.find((g) => d.danger[g] && g !== sg)]: { topStep: 999 } }; }],
+  ['CC-9 an opening move off the band numbers', (d) => { const { sg, og } = moving(d); d.opening[sg][og] = { gearLevel: 1 }; }],
+  ['CC-9 an opening move that moves nothing', (d) => { const { sg, og } = moving(d); d.opening[sg][og] = { topStep: d.danger[og].topStep }; }],
   ['CC-10 the map names a file that is gone', (d) => { d.mapped.push('src/data/gone.js'); }],
 ];
 

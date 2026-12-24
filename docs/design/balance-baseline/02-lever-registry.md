@@ -33,24 +33,24 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 37 | 15 | 9 | 4 | 9 | 5 | 22 | 26 |
 | Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
-| Monster XP and loot values | 28 | 15 | 0 | 6 | 7 | 2 | 18 | 20 |
+| Monster XP and loot values | 28 | 16 | 0 | 6 | 6 | 2 | 18 | 20 |
 | Equipment stats and progression | 32 | 12 | 5 | 12 | 3 | 0 | 19 | 23 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
 | Consumable costs and effectiveness | 10 | 4 | 4 | 2 | 0 | 1 | 1 | 3 |
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 60 | 46 | 2 | 12 | 0 | 0 | 53 | 47 |
-| **All** | **286** | 157 | 30 | 70 | 29 | 25 | 157 | 177 |
+| **All** | **286** | 158 | 30 | 70 | 28 | 25 | 157 | 177 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 977 (in 399 files, 43810 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 977 (in 400 files, 43814 typed numbers) |
 | Claimed by a lever | 348 |
 | Claimed by a not-a-lever reason | 629 |
 | Unclaimed | 0 |
-| Exceptions, intentional and accidental | 20 and 9 |
+| Exceptions, intentional and accidental | 19 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |
 <!-- END GENERATED:CENSUS -->
 
@@ -111,9 +111,8 @@ Each row below is a flag on a lever, with its evidence label. The sources are th
 | redundant | `mon.rows` A monster row's stats (formula rows and hand rows) | 118 of 190 rows bypass the formula for no design reason. Which of them a live hunt still fields is a HYPOTHESIS (53-review-world counts 103 unused) | 44 X-HAND-ROWS, CONFIRMED |
 | redundant | `mon.spell-warning` A monster spell's warning and roll | SPELL_ROLL.lowPm 500 is the hero spell's hitLowPm 500 written again | 44 X-ROLL-TWINS, CONFIRMED |
 | redundant | `spawn.respawn` Pack respawn time | Written on the hunt row and on the ground row. The engine reads the ground's | CONFIRMED (pull-cycle.js reads inst.ground.respawnMs only) |
-| redundant | `danger.ref-step` A ground's reference step, band and kill rate | A per-ground number that stands in for one absolute step unit (LR-1: no per-ground dial). It retires when grounds carry absolute bands | 02 package 3 cost. JUDGMENT |
+| redundant | `danger.ref-step` A ground's reference step and band | A per-ground number that stands in for one absolute step unit (LR-1: no per-ground dial). It retires when grounds carry absolute bands | 02 package 3 cost. JUDGMENT |
 | redundant | `danger.formula-step` Where a formula ground's reference monsters stand | A second per-ground step beside refStep (LR-1: no per-ground dial). It retires with absolute steps | 27 stage 6. JUDGMENT |
-| redundant | `danger.rows-kept` The kill rate a ground's coin and drop rows were written at | A per-ground number for coin until coin is written in hours (LR-1) | 27 stage 9. JUDGMENT |
 | redundant | `mf.ref` The reference company a formula ground is anchored on | A measured table by Level that stands in for the reference company's damage in steps. It retires when hero power is counted in steps (04 section 1, wave 3) | JUDGMENT |
 | redundant | `reward.xp-floor-fit` Early-ground XP fit | Falls away with the ground-fit fix (a kill reward that follows kills an hour) | 44 E-X04, CONFIRMED |
 | redundant | `reward.ground-xp-fit` Per-ground XP fit | Outputs of the missing kill-rate term, hand-fitted (re-fitted 11-08, 11-11, 11-19). Knobs.json lists it under notKnobs | 44 E-X01, CONFIRMED |
@@ -271,6 +270,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.fade-past-band` An outgrown ground fades past its band | Monster XP and loot values | no fight reads it: tools/balance-program/redesign/ground-pay.mjs plays the outgrown Levels |
 | not-in-runs | `danger.formula-step` Where a formula ground's reference monsters stand | Monster HP, damage, armor, resistances and behavior | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
 | not-in-runs | `danger.friend-pay` Heroes of two or more accounts at a kill earn a little more Level XP | Monster XP and loot values | the balance runs play own fours, which never read it |
+| not-in-runs | `danger.ground-rates` What every hunting ground pays, by one rule | Monster XP and loot values | solved by tools/ground-rates.mjs --write, which plays every ground |
 | not-in-runs | `danger.holder-line` The holding tank's line | Monster HP, damage, armor, resistances and behavior | played by spell-run.mjs (plan P) on the real engine |
 | not-in-runs | `danger.loot-step` Loot follows depth | Monster XP and loot values | played by the V1 probe (candidate loot-depth-off pairs it away) |
 | not-in-runs | `danger.open-gap` A start ground pays from its opening step | Monster XP and loot values | played by tests/early-pace.mjs on the new player's life (tools/balance-sim/life.mjs) |
@@ -284,8 +284,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `danger.power-step` Danger power step | Monster HP, damage, armor, resistances and behavior | the V1 probe plays it (a patch of this line moves its held step). No matrix run plans a stance |
 | not-in-runs | `danger.pull` Danger pull growth | Spawn pacing and encounter composition | played by the V1 probe only |
 | not-in-runs | `danger.readiness` Pulls on readiness | Spawn pacing and encounter composition | played by the V1 probe only |
-| not-in-runs | `danger.ref-step` A ground's reference step, band and kill rate | Monster XP and loot values | played by the V1 probe only |
-| not-in-runs | `danger.rows-kept` The kill rate a ground's coin and drop rows were written at | Monster XP and loot values | played by the V1 probe only (tools/balance-program/redesign/tuning/roles) |
+| not-in-runs | `danger.ref-step` A ground's reference step and band | Monster XP and loot values | played by the V1 probe only |
 | not-in-runs | `danger.under-entry` The power step under a ground's entry Level | Monster HP, damage, armor, resistances and behavior | played by held-four on under-entry cells (tests/far-ground.mjs) |
 | not-in-runs | `danger.wounds` A fall back keeps the wounds | Regeneration | played by every scale cell that falls back. The matrix reads it through the engine, never as a knob |
 | not-in-runs | `econ.training` Training yard pay and fee | Economy sources and sinks | the matrix plays hunts, not the yard |

@@ -120,10 +120,10 @@ export default definePack({
       weaponResist: ['sword'],
       /* THE SWARM (src/data/monster-roles.js; the Danger scale only): each goes for the hero the fewest are on, the front first */
       role: 'swarm',
-      drops: [{ id: 'bones', everyHours: 0.01722, ch: 0.456, band: 'common' }, { id: 'bone_chips', everyHours: 0.02153, ch: 0.365, band: 'common' }, { id: 'pike_band', everyHours: 0.1077, ch: 0.0729, band: 'uncommon' },
-        { id: 'steel_boots', everyHours: 1.077, ch: 0.00729, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 1.077, ch: 0.00729, band: 'scarce' }, { id: 'scholar_boots', everyHours: 1.077, ch: 0.00729, band: 'scarce' },
-        { id: 'steel_helm', everyHours: 1.077, ch: 0.00729, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.077, ch: 0.00729, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.077, ch: 0.00729, band: 'scarce' },
-        { id: 'willow_crossbow', everyHours: 1.435, ch: 0.00547, band: 'scarce' }, { id: 'warband_bulwark', everyHours: 15, ch: 0.000524, band: 'rare' }],
+      drops: [{ id: 'bones', everyHours: 0.01722, ch: 0.715, band: 'common' }, { id: 'bone_chips', everyHours: 0.02153, ch: 0.572, band: 'common' }, { id: 'pike_band', everyHours: 0.1077, ch: 0.114, band: 'uncommon' },
+        { id: 'steel_boots', everyHours: 1.077, ch: 0.0114, band: 'scarce' }, { id: 'boarhide_boots', everyHours: 1.077, ch: 0.0114, band: 'scarce' }, { id: 'scholar_boots', everyHours: 1.077, ch: 0.0114, band: 'scarce' },
+        { id: 'steel_helm', everyHours: 1.077, ch: 0.0114, band: 'scarce' }, { id: 'boarhide_helmet', everyHours: 1.077, ch: 0.0114, band: 'scarce' }, { id: 'scholar_helmet', everyHours: 1.077, ch: 0.0114, band: 'scarce' },
+        { id: 'willow_crossbow', everyHours: 1.435, ch: 0.00858, band: 'scarce' }, { id: 'warband_bulwark', everyHours: 15, ch: 0.000821, band: 'rare' }],
       hp: 67, atk: 28, aim: 57, evasion: 19, def: 2, xp: 450, gp: [10, 29], formula: true },
     fordsunk: {
       name: 'Fordsunk', icon: '🌊', tier: 4, level: 50, cls: 'undead', family: 'Undead', speed: 2400,
@@ -132,9 +132,9 @@ export default definePack({
       weaponResist: ['ranged'],
       /* THE BRUTE (monster-roles.js; the scale only): slow and heavy, it goes for the nearest hero in the front row */
       role: 'brute',
-      drops: [{ id: 'bones', everyHours: 0.0364, ch: 0.51, band: 'common' }, { id: 'grave_dust', everyHours: 0.113, ch: 0.164, band: 'common' }, { id: 'ford_weed', everyHours: 0.2273, ch: 0.0817, band: 'uncommon' },
-        { id: 'steel_platelegs', everyHours: 0.58, ch: 0.032, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 0.58, ch: 0.032, band: 'scarce' }, { id: 'scholar_pants', everyHours: 0.58, ch: 0.032, band: 'scarce' },
-        { id: 'steel_hatchets', everyHours: 0.7, ch: 0.0265, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.0364, ch: 0.799, band: 'common' }, { id: 'grave_dust', everyHours: 0.113, ch: 0.257, band: 'common' }, { id: 'ford_weed', everyHours: 0.2273, ch: 0.128, band: 'uncommon' },
+        { id: 'steel_platelegs', everyHours: 0.58, ch: 0.0502, band: 'scarce' }, { id: 'boarhide_pants', everyHours: 0.58, ch: 0.0502, band: 'scarce' }, { id: 'scholar_pants', everyHours: 0.58, ch: 0.0502, band: 'scarce' },
+        { id: 'steel_hatchets', everyHours: 0.7, ch: 0.0416, band: 'scarce' }],
       hp: 112, atk: 29, aim: 51, evasion: 33, def: 12, xp: 863, gp: [16, 50], formula: true },
     ledger_wight: {
       name: 'Ledger Wight', icon: '🪦', tier: 4, level: 51, cls: 'undead', family: 'Undead', speed: 3200,
@@ -146,9 +146,9 @@ export default definePack({
          party (the role's wind-up). The first Caster on an open ground (20-v030 C2) */
       role: 'caster',
       /* bodies 0.6 h, was 0.56: at the 40-52 floor they came every 0.71 h, under the Scarce band (drop-tables gear-pace) */
-      drops: [{ id: 'bones', everyHours: 0.0545, ch: 0.468, band: 'common' }, { id: 'grave_dust', everyHours: 0.091, ch: 0.281, band: 'common' }, { id: 'ledger_leaf', everyHours: 0.341, ch: 0.0749, band: 'uncommon' },
-        { id: 'steel_platebody', everyHours: 0.6, ch: 0.0426, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.6, ch: 0.0426, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.6, ch: 0.0426, band: 'scarce' },
-        { id: 'willow_grimoire', everyHours: 0.85, ch: 0.03, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.0545, ch: 0.734, band: 'common' }, { id: 'grave_dust', everyHours: 0.091, ch: 0.44, band: 'common' }, { id: 'ledger_leaf', everyHours: 0.341, ch: 0.117, band: 'uncommon' },
+        { id: 'steel_platebody', everyHours: 0.6, ch: 0.0667, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.6, ch: 0.0667, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.6, ch: 0.0667, band: 'scarce' },
+        { id: 'willow_grimoire', everyHours: 0.85, ch: 0.0471, band: 'scarce' }],
       hp: 71, atk: 40, aim: 83, evasion: 22, def: 2, xp: 601, gp: [10, 32], formula: true },
     bannerman: {
       name: 'Bannerman', icon: '🚩', tier: 4, level: 56, cls: 'undead', family: 'Undead', speed: 3000,
@@ -158,10 +158,10 @@ export default definePack({
       /* THE WARDER (monster-roles.js; the scale only): the colors are still up, and the dead around him rally to them (the role's mend on
          his own pack). Kill him first. The first Warder with a body (20-v030 C2) */
       role: 'warder',
-      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.273, ch: 0.249, band: 'common' }, { id: 'toll_token', everyHours: 0.818, ch: 0.0832, band: 'uncommon' },
-        { id: 'coppercap_shield', everyHours: 1.4, ch: 0.0486, band: 'scarce' },
-        { id: 'steel_gauntlets', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'scholar_gloves', everyHours: 19.5, ch: 0.00349, band: 'rare' },
-        { id: 'steel_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'boarhide_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }, { id: 'scholar_belt', everyHours: 19.5, ch: 0.00349, band: 'rare' }],
+      drops: [{ id: 'big_bones', ch: 1, band: 'common' }, { id: 'grave_dust', everyHours: 0.273, ch: 0.391, band: 'common' }, { id: 'toll_token', everyHours: 0.818, ch: 0.13, band: 'uncommon' },
+        { id: 'coppercap_shield', everyHours: 1.4, ch: 0.0762, band: 'scarce' },
+        { id: 'steel_gauntlets', everyHours: 19.5, ch: 0.00547, band: 'rare' }, { id: 'boarhide_gloves', everyHours: 19.5, ch: 0.00547, band: 'rare' }, { id: 'scholar_gloves', everyHours: 19.5, ch: 0.00547, band: 'rare' },
+        { id: 'steel_belt', everyHours: 19.5, ch: 0.00547, band: 'rare' }, { id: 'boarhide_belt', everyHours: 19.5, ch: 0.00547, band: 'rare' }, { id: 'scholar_belt', everyHours: 19.5, ch: 0.00547, band: 'rare' }],
       hp: 166, atk: 39, aim: 74, evasion: 38, def: 18, xp: 1399, gp: [24, 74], formula: true },
   },
   /* THE XP FIT (balance-sheet.js GROUND_XP_FIT). The sheet asks the median lone way at the band middle (53) for 0.90-1.10 of the

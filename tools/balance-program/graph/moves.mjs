@@ -198,7 +198,7 @@ export const LEVER_MOVES = Object.freeze({
   'danger.party-pay': [['+kill.xp', 'two or more living heroes at a kill are each paid its own Level share / the heroes x partyPay (danger.js partyPayOf, read by xp-share.js depthSplit)']],
   'danger.friend-pay': [['+kill.xp', 'a kill with living heroes of two or more accounts adds friendPay to partyPay (danger.js partyPayOf); own fours never read it']],
   /* (lane/monster-roles-ford-wings) the two bridges a formula ground can name beside its band */
-  'danger.rows-kept': [['+kill.coin', 'a scale kill\'s coin x rowsKillsHead / the ground\'s reference kills (danger.js rowsKeptOf, on dangerDial coinPm)'], ['+drop.chance', 'and its drop table the same ratio (dropPmAt); the tier path keeps the rows as written']],
+  'danger.ground-rates': [['+kill.coin', 'each ground\'s coin level is solved so its hour pays the rule\'s share of the wage (danger.js coinLevelOf, on dangerDial coinPm)'], ['+kill.xp', 'and its kill rate, which the hours table is split over (danger.js refKillsOf)']],
   'event.world-boss-room': [['+mon.hp', 'hpPm raises Mossback\'s health over the boss role\'s (monster-formula.js)'], ['+mon.atk', 'bossBlowPm the same, his blows']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
   'econ.store-kit': [['+shop.price', 'every store row\'s price is store-kit.js storePrice: its share of the wage at the row\'s step over the reference hour\'s use, floored by the crafted partner']],

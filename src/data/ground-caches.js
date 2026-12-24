@@ -89,8 +89,8 @@ export const cacheGroundOf = (item) => { const g = typeof item === 'string' && i
 /** The wage step a ground's cache is priced at: its entry Level. */
 export const cacheStepOf = (ground) => DANGER_GROUNDS[ground].entryLevel;
 
-/* the kills a head an hour the ground's rows are written at (src/core/drop-rate.js rowsKillsHour reads the same row) */
-const killsOf = (d) => [d.rowsKillsHead, d.refKillsHead, PAY.refKillsHead].find((n) => Number(n) > 0);
+/* the kills a head an hour the ground's rows are written at (src/core/drop-rate.js killsHeadHour reads the same row) */
+const killsOf = (d) => [d.refKillsHead, PAY.refKillsHead].find((n) => Number(n) > 0);
 
 /** ground id -> its one cache drop row (frozen). */
 export const CACHE_DROPS = Object.freeze(Object.fromEntries(Object.keys(GROUND_CACHES).map((g) => [g, Object.freeze([Object.freeze({

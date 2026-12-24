@@ -98,7 +98,6 @@ function basePull(ground) {
  *   dropPm a kill's own drop table, permille of each row's chance (drops.js effectiveDropChance, never past one roll a kill): the pull's share
  *          over the reference pull's x the depth ratio at LOOT_STEP (lane/foundations-block, 04 section 7 payStepLoot), so at the reference
  *          step the table plays as written and an HOUR a step deeper drops PAY.payStepLoot more of it, as coin pays payStepCoin more.
- *          coinPm and dropPm both carry rowsKeptOf: a ground whose rows were written at another kill rate keeps their hour
  */
 export function dangerDial(ground, step, heroes = REF_HEROES) {
   const s = stepOn(ground, step);
@@ -113,7 +112,6 @@ export function dangerDial(ground, step, heroes = REF_HEROES) {
   const lvl = coinLevelOf(ground);
   if (lvl !== PAY.coinPm) dial.coinPm = (dial.coinPm * lvl) / PAY.coinPm;
   dial.dropPm = dropPmAt(ground, s, n0);
-  dial.coinPm *= rowsKeptOf(ground);
   return formulaPull(ground, s, heroes, dial);
 }
 /* A KILL'S COIN SHARE OF ITS PULL (systems audit, 2026-12-23): a pull of any size pays one pull's coin, so an hour's coin moves with the depth ratio
@@ -211,19 +209,10 @@ export const coinLevelRatio = (ground, step, level) => coinDepthRatio(ground, st
    COIN_STEP, so an hour a step deeper drops PAY.payStepLoot more of the kill's own table. */
 const LOOT_STEP = (1 + PAY.payStepLoot) * (1 + DANGER.powerStep) - 1;
 /* A KILL'S DROP TABLE, permille: the pull's share over the reference pull's (`n` the pull's size at step 0, as built or a formula ground's
-   sized to its party) x the depth ratio at LOOT_STEP, so an hour's loot is the depth ratio at any pull size, x rowsKeptOf */
-const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP) * rowsKeptOf(ground);
+   sized to its party) x the depth ratio at LOOT_STEP, so an hour's loot is the depth ratio at any pull size */
+const dropPmAt = (ground, s, n) => ((1000 * pullAt(n, refOf(ground))) / pullAt(n, paidOn(ground, s))) * depthRatio(ground, s, LOOT_STEP);
 /* UNDER THE FLOOR a kill's coin and drops keep the floor's share (12-targets 21): the pull thins down there, the pay floors do not */
 const paidOn = (ground, s) => { const row = groundRow(ground); return row ? Math.max(s, row.floorStep) : s; };
-/* A GROUND'S ROWS KEPT IN THEIR HOURS (lane/monster-roles-ford-wings, 2026-11-23): a kill pays its row's coin roll and rolls its row's drop
-   chances, so a ground's coin and loot an hour are its kills an hour times its rows. A ground whose rows were written for another kill rate
-   (DANGER_GROUNDS rowsKillsHead: Hask's Ford's on its hand rows, before its monsters played the formula) pays each kill on the scale that
-   rate over its reference kills, of its coin (coinPm) and of its drop table (dropPm), so the hour stands where its rows put it. The rows
-   themselves stay at their own rate because the tier path (a plan with no stance, 1056-danger-scale.sql) still plays them: its drops
-   (tools/gen-drop-hours.mjs over src/core/drop-rate.js rowsKillsHour) and its coin are the rows'. Absent: x1. The server's coin ceiling a
-   kill (hr_danger_grounds.coin_pm_max, tools/gen-danger.mjs) reads this dial, so it follows. Retires with coin written in hours
-   (27-formula-overhaul.md stage 9). */
-const rowsKeptOf = (ground) => { const row = groundRow(ground); return row && Number.isInteger(row.rowsKillsHead) ? row.rowsKillsHead / refKillsOf(ground) : 1; };
 
 /* A RATIO TO A WHOLE STEP by squaring: multiplications only, each exactly rounded on every JS engine, so a browser's live view and the
    edge's settle reach the same last bit (tests/hunt-scene-live.mjs LV-33). One home: src/data/wage.js powSquare. */
@@ -345,10 +334,10 @@ export const refKillsOf = (ground) => {
   const row = groundRow(ground);
   return row && Number.isInteger(row.refKillsHead) ? row.refKillsHead : PAY.refKillsHead;
 };
-/* THE GROUND'S COIN LEVEL (lane/scale-early-grounds; a bridge like refKillsHead, until 27 stage 9 writes coin in hours): a scale kill's coin
-   is its row's roll x this / 1000 (dangerDial coinPm). The row's own `coinPm` (DANGER_GROUNDS, measured by tools/new-ground.mjs: the one
-   multiple that puts the reference company's hour, coin and loot at the store's price, on the wage at its refLevel, src/data/wage.js), else
-   PAY.coinPm. The old grounds' rows were typed for the old economy (a Level 3 hero's coin row is 1 gold, the wage's hour 13,035), so on the
+/* THE GROUND'S COIN LEVEL (lane/scale-early-grounds): a scale kill's coin
+   is its row's roll x this / 1000 (dangerDial coinPm). The row's own `coinPm` (src/data/ground-rates.js, solved from played
+   hunts by tools/ground-rates.mjs: the one multiple that puts an hour there, coin and loot at the store's price, on the one share of the wage every
+   ground pays), else PAY.coinPm. The old grounds' rows were typed for the old economy (a Level 3 hero's coin row is 1 gold, the wage's hour 13,035), so on the
    scale their kit, sized in wage hours, would cost four times what the hunt paid. The server's coin ceiling a kill reads the same dial
    (tools/gen-danger.mjs coin_pm_max). */
 const coinLevelOf = (ground) => {

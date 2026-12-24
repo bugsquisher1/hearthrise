@@ -16,8 +16,7 @@
 //                the designer, 2026-11-23; 29-tuning-pass.md, NG-3): under the amount pipeline a band is about one tier wide (27 K-6), so
 //                a depth is 5 own steps, not 20, and floorUnder's 10 put a fresh four at depth 4. The margin is min(floorUnder, one depth
 //                of the band it cuts), one depth = (topStep - lowest seed) / (depths - 2), so the lowest fresh seed sits at depth 2
-//   refKillsHead the MID four's kills a head an hour at its held reference, to the nearest 5; omitted (PAY.refKillsHead reads) when
-//                not over PAY.refKillsHead, the server's one ceiling a kill
+// What a kill there pays is no part of the band: tools/ground-rates.mjs solves it (src/data/ground-rates.js).
 // A GROUND ON THE MONSTER FORMULA (lane/depth-reading-fix, 2026-11-23; 12-targets 3.1a, 29-tuning-pass 3.5): its refStep anchors every
 // monster and the pay, so it is chosen, never measured (moved, the monsters move with it and the four holds the same distance over it).
 // Given that anchor (`anchorStep`), the cut keeps it as refStep, caps the top at anchor + PAY.gapMax (the pay stops there), and the MID
@@ -76,21 +75,6 @@ export const floorOf = (F, rule, topStep, depths) => Math.max(0, Math.floor((low
     floor at or over the reference stands at the last rule.floorTo step under it; a floor already under it is the measured one, untouched. */
 export const floorUnderRef = (floorStep, refStep, rule) => (floorStep < refStep ? floorStep : Math.max(0, (Math.ceil(refStep / rule.floorTo) - 1) * rule.floorTo));
 
-/* THE GROUND'S COIN LEVEL (lane/scale-early-grounds; src/core/hunt/danger.js coinLevelOf, a bridge until 27 stage 9 writes coin in hours):
-   the reference company's hour, coin and loot at the store's price (the wage's own definition, src/data/wage.js; EL-PAY), read against the
-   wage at the ground's refLevel. In band (COIN_BAND) the row carries none and PAY.coinPm stands; out of it the one coin multiple that puts
-   the hour on the wage, to the nearest COIN_TO: coin a kill is linear in the level and loot is not, so
-     coinPm = the level the cell played x (wage - loot) / coin */
-export const COIN_BAND = Object.freeze([0.95, 1.05]);
-const COIN_TO = 100;
-export function coinLevelFrom(R, coin) {
-  const g = R && R.gold, c = g && g.coinPerHeroH && g.coinPerHeroH.mean, inc = g && g.incomePerHeroH && g.incomePerHeroH.mean;
-  if (!coin || !(c > 0) || !Number.isFinite(inc) || !(coin.wage > 0) || !(coin.played > 0)) return null;
-  const ratio = inc / coin.wage;
-  if (ratio >= COIN_BAND[0] && ratio <= COIN_BAND[1]) return { ratio, coinPm: coin.played === coin.payCoinPm ? null : coin.played };
-  return { ratio, coinPm: Math.max(COIN_TO, round((coin.played * (coin.wage - (inc - c))) / c, COIN_TO)) };
-}
-
 /** The refStep a cut keeps for a DANGER_GROUNDS row (above): a formula ground's, unless its formulaStep anchors the monsters apart from
     it. Null: the cut measures refStep from the MID four's hold. */
 export const anchorOf = (row) => (row && row.monsters === 'formula' && !Number.isInteger(row.formulaStep) ? row.refStep : null);
@@ -99,12 +83,12 @@ export const anchorOf = (row) => (row && row.monsters === 'formula' && !Number.i
  * The band from three reports: `ref` (MID kits, middle Level), `top` (BIS kits, top Level), `floor` (LOW kits, entry Level), all on the mixed
  * four, and two played on danger.js DEPTH_FOUR, the four the game hands every account (lane/v0313-depth, 12-targets 35): `held` (MID kits,
  * middle Level) and `deep` (BIS kits, top Level). Where they are given the depth reading's middle (refHeld) is `held`'s hold and the top
- * (topStep) is `deep`'s; `ref` keeps the pay anchors (refStep, refKillsHead, coinPm) and the floor keeps its margin on the mixed four's own
+ * (topStep) is `deep`'s; `ref` keeps the pay anchors (refStep) and the floor keeps its margin on the mixed four's own
  * band (`top`), so the depth four moves no opening step. Without them (a ground hunted alone: the Mill Cellar) the three cut it all.
  * `pay` is danger.js PAY, `depths` danger.js DEPTHS, `rule` danger.js BAND_RULE. `anchorStep`: a formula ground's chosen refStep (above),
- * kept. refHeld: the MID four's hold at the band's grain where it is not refStep. `coin`: the ground's coin read (coinLevelFrom). Returns { band, verdict, notes, info, cells }.
+ * kept. refHeld: the MID four's hold at the band's grain where it is not refStep. Returns { band, verdict, notes, info, cells }.
  */
-export function bandFromReports({ ref, top, floor, held: heldReport = null, deep = null }, pay, depths, rule, abs = null, { anchorStep = null, coin = null } = {}) {
+export function bandFromReports({ ref, top, floor, held: heldReport = null, deep = null }, pay, depths, rule, abs = null, { anchorStep = null } = {}) {
   if (!floor) throw new Error('bandFromReports: no LOW cell (the floor is where a fresh company at the entry Level holds, 12-targets 3.1)');
   if (!rule || ![rule.floorUnder, rule.floorTo, rule.refTo, rule.topTo].every((x) => Number.isInteger(x) && x >= 0) || !(rule.floorTo > 0 && rule.refTo > 0 && rule.topTo > 0)) throw new Error('bandFromReports: no band rule (src/data/danger.js BAND_RULE)');
   if (anchorStep !== null && !Number.isInteger(anchorStep)) throw new Error('bandFromReports: the anchor ' + anchorStep + ' is not a whole step');
@@ -115,13 +99,8 @@ export function bandFromReports({ ref, top, floor, held: heldReport = null, deep
   /* the floor's margin is one depth of the MIXED four's band (its own top), as it was cut before the depth four: the fresh company it stands
      under is the mixed four's LOW cell, so a deeper top read on another four does not move where a first hunt opens */
   const floorStep = floorOf(F, rule, Math.min(round(T.held.mean, rule.topTo), refStep + pay.gapMax), depths);
-  const kills = round(R.killsPerH / 4, 5);
-  const cl = coinLevelFrom(R, coin);
-  const band = { refStep, floorStep, topStep, ...(kills > pay.refKillsHead ? { refKillsHead: kills } : {}), ...(heldAt === refStep ? {} : { refHeld: heldAt }),
-    ...(cl && cl.coinPm !== null ? { coinPm: cl.coinPm } : {}) };
+  const band = { refStep, floorStep, topStep, ...(heldAt === refStep ? {} : { refHeld: heldAt }) };
   const notes = [], info = [];
-  if (cl) info.push('the reference hour pays ' + cl.ratio.toFixed(2) + ' of the wage at its refLevel (coin and loot at the store\'s price; EL-PAY ' + COIN_BAND.join(' to ')
-    + '): ' + (cl.coinPm === null ? 'PAY.coinPm stands' : 'coin level ' + cl.coinPm + (coin.played === cl.coinPm ? ' (as played)' : ' (played at ' + coin.played + ': re-run to read it back)')));
   const deaths = [['MID', R], ['BIS', T], ['LOW', F], ...(heldReport ? [['depth four MID', H]] : []), ...(deep ? [['depth four BIS', D]] : [])].filter(([, c]) => c.deaths > 0);
   for (const [k, c] of deaths) notes.push('C-3: the ' + k + ' four died ' + c.deaths + ' times at Level ' + c.L + ' (Steady must not die)');
   if (!(floorStep < refStep && refStep < topStep)) notes.push('the band is not floor < ref < top (' + floorStep + ' / ' + refStep + ' / ' + topStep + '): the LOW four holds at or over the MID four, so the Level band reads too narrow');
@@ -190,15 +169,15 @@ export function packPrint(ground, monsters, monstersOn, switchOf = null, formula
 }
 
 /** The band fields a DANGER_GROUNDS row carries, compared with a pin's. */
-export const BAND_KEYS = Object.freeze(['refStep', 'floorStep', 'topStep', 'refKillsHead', 'refHeld', 'coinPm']);
+export const BAND_KEYS = Object.freeze(['refStep', 'floorStep', 'topStep', 'refHeld']);
 export const sameBand = (row, pin) => BAND_KEYS.every((k) => (row[k] === undefined ? null : row[k]) === (pin[k] === undefined ? null : pin[k]));
 
 /**
  * Rewrite the band numbers on an EXISTING DANGER_GROUNDS row in danger.js's source text (the row is one line:
- * `  <id>: <wrapper>({ refStep: N, floorStep: N, topStep: N, [refKillsHead: N, ][refHeld: N, ]...`, the wrapper `ground` or
+ * `  <id>: <wrapper>({ refStep: N, floorStep: N, topStep: N, [refHeld: N, ]...`, the wrapper `ground` or
  * `Object.freeze`, whichever the file uses today). The optional fields are added or dropped as the band carries them. Every band field
  * on the row is taken out wherever it stands and the band is written once, in BAND_KEYS order, after the head: a row whose own fields sit
- * between its band fields (the Mill Cellar's rowsKillsHead and hpPm before its coinPm, lane/levers-1208) was given a second coinPm, and
+ * between its band fields was once given a second copy, and
  * the later key, the old one, won. Returns the new text, or null when the row is not there (a new ground's row is a design decision: its
  * gear base, drop home and Trait pool are written by hand).
  */
@@ -207,9 +186,7 @@ export function rewriteRow(src, id, band) {
   const re = new RegExp('^(  ' + id + ': [\\w.]+\\(\\{ )(refStep: \\d+, .*)$', 'm');
   if (!re.test(src)) return null;
   return src.replace(re, (_, head, rest) => head + 'refStep: ' + band.refStep + ', floorStep: ' + band.floorStep + ', topStep: ' + band.topStep + ', '
-    + (band.refKillsHead !== undefined ? 'refKillsHead: ' + band.refKillsHead + ', ' : '')
     + (band.refHeld !== undefined ? 'refHeld: ' + band.refHeld + ', ' : '')
-    + (band.coinPm !== undefined ? 'coinPm: ' + band.coinPm + ', ' : '')
     + rest.replace(BAND_FIELD, ''));
 }
 

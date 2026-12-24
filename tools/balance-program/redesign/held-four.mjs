@@ -61,7 +61,7 @@ function pool(root, jobs, n) {
  * A cell: { id, ground, L, styles, risk, start?, hours, seeds, gear?, maxIl?, windowMs? }. maxIl: no seat wears a piece over that item Level (a ground
  * inside one gear tier measured in its own kit, 29-tuning-pass.md 7.5, as v1-climb.mjs --max-il). windowMs: the settle's cut (cell.mjs windowOf;
  * absent, 10 s alone and 30 s in a party), so a guard plays one hunt viewed and closed. personalLoot: every seat rolls its own drops of its own
- * way (cell.mjs personalLoot; 12-targets 33), the hour a player is paid; absent, the party's one roll. startBar: every seat plays the bar a new hero is given
+ * way (cell.mjs personalLoot; 12-targets 33), the hour a player is paid; absent, the party's one roll. learnedBySeat: each seat's learned Talents (cell.mjs). startBar: every seat plays the bar a new hero is given
  * (start-kit.js START_BAR and its way's own moves, no rune spell) and holds no Talents: what QA pass 12 found heroes on, where the played bar is a veteran's. Throws on any worker error (a harness fault, never a verdict).
  */
 export async function playCells(root, cells, { workers = Math.max(1, Math.min(8, cpus().length - 1)) } = {}) {
@@ -78,7 +78,7 @@ export async function playCells(root, cells, { workers = Math.max(1, Math.min(8,
        against Level L's table exactly; a Level 3 four on the Mill Cellar would otherwise be outgrown within the hour */
     const cell = { ...b.cell, options: { risk: c.risk, danger: start }, hours: c.hours, seeds: 1, ...(c.holdLevel ? { holdLevel: true } : {}),
       ...(Number.isInteger(c.windowMs) ? { windowMs: c.windowMs } : {}), ...(c.startBar ? { startBar: true, talentsBySeat: c.styles.map(() => null) } : {}),
-      ...(c.personalLoot === true ? { personalLoot: true } : {}) };
+      ...(c.personalLoot === true ? { personalLoot: true } : {}), ...(Array.isArray(c.learnedBySeat) ? { learnedBySeat: c.learnedBySeat } : {}) };
     for (let s = 0; s < c.seeds; s++) jobs.push({ key: `${c.id}#${s}`, job: { ...cell, id: `HELD:${c.id}#${s}`, seedBase: 1000 + (c.seedBase || 0) + s } });
   }
   const { out, errors } = await pool(root, jobs, workers);

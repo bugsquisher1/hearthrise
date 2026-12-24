@@ -7,8 +7,6 @@
    "floorStep": 520,
    "topStep": 730,
    "refHeld": 650,
-   "coinPm": 8300,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 7700 -> 9900 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "hand": "2026-12-24 (pay with the new Talents, docs/design/economy-audit-2026-12-24.md): coinPm 9900 -> 8300, by hand. With Talents the depth four earned 1.20x v0.3.43's gold at Level 60 on Steady and the mixed four 1.78x; at 8300 1.02x and 1.51x (8 seeds x 5 h). The mixed four without Talents: 0.999 of the wage at 7900 played, 1.04 at 8300 computed. Steps, hold and Level XP stand",
    "print": "06453719f7056c77",
    "verdict": "OPEN",
@@ -30,9 +28,7 @@
    "refStep": 590,
    "floorStep": 555,
    "topStep": 710,
-   "refKillsHead": 150,
    "refHeld": 670,
-   "coinPm": 7500,
    "print": "385e265606cb6549",
    "verdict": "OPEN",
    "levels": {
@@ -54,9 +50,7 @@
    "refStep": 500,
    "floorStep": 405,
    "topStep": 585,
-   "refKillsHead": 180,
    "refHeld": 530,
-   "coinPm": 4200,
    "print": "add23be43d8ea656",
    "verdict": "OPEN",
    "levels": {
@@ -78,9 +72,7 @@
    "refStep": 470,
    "floorStep": 385,
    "topStep": 555,
-   "refKillsHead": 145,
    "refHeld": 515,
-   "coinPm": 3800,
    "print": "d47fe2de68d076f9",
    "verdict": "OPEN",
    "levels": {
@@ -102,9 +94,6 @@
    "refStep": 120,
    "floorStep": 75,
    "topStep": 170,
-   "refKillsHead": 120,
-   "coinPm": 121220,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 113000 -> 120000 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "hand": "lane/cellar-pace 2026-12-19: Tyler ruled the first hunt 3 to 5 minutes; refKillsHead 250 -> 120 ends the Cellar in 2.9 to 5.0 min over the six start sets (local world). The band steps stand as measured. 2026-12-23: hpPm 380 -> 390, since a full four kills faster with each weapon type's own abilities (C7 2.6x the hours, 2.49x now) and the first hero alone does not: Level 5 at 0.083 h (EP-1's most is 0.085)",
    "print": "fc1c09eab1dc8185",
    "verdict": "OPEN",
@@ -118,17 +107,13 @@
     "tools/balance-program/redesign/grounds/mill_cellar-ref.json",
     "tools/balance-program/redesign/grounds/mill_cellar-top.json",
     "tools/balance-program/redesign/grounds/mill_cellar-floor.json"
-   ],
-   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 120000 -> 121220, the sale of the Commons that left its drop tables; the band steps stand as measured"
+   ]
   },
   "meadowbrook_thicket": {
    "refStep": 110,
    "floorStep": 65,
    "topStep": 210,
-   "refKillsHead": 125,
    "refHeld": 155,
-   "coinPm": 30500,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 38800 -> 41100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "31bf3e2c4298cc1c",
    "verdict": "OPEN",
    "levels": {
@@ -144,16 +129,13 @@
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-held.json",
     "tools/balance-program/redesign/grounds/meadowbrook_thicket-deep.json"
    ],
-   "hand": "the designer 2026-12-22 (the second step, 8 to 14): the band as measured but refKillsHead, which stays 125 (120 measured); coinPm 41100 -> 31500, since the monsters' coin rows rise with the floor (gen-ground-stats): the hour's gold 1.10x to 1.11x of before, under Wickstead's at 12 to 14. entrySteps 16 (2026-12-23): at 8 and 9 the Sewer paid a four 6 to 17% more Level XP and 15 to 30% more gold at the hold (4 seeds x 2 h, with and without a Mage), after the party order fix; now the Thicket's hold reads 1.32 and 1.28 of the hours table to the Sewer's 1.19 and 1.25. From 10 up nothing moves",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 31500 -> 30500, by hand, at the new Levels. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   "hand": "the designer 2026-12-22 (the second step, 8 to 14): the band as measured but refKillsHead, which stays 125 (120 measured); coinPm 41100 -> 31500, since the monsters' coin rows rise with the floor (gen-ground-stats): the hour's gold 1.10x to 1.11x of before, under Wickstead's at 12 to 14. entrySteps 16 (2026-12-23): at 8 and 9 the Sewer paid a four 6 to 17% more Level XP and 15 to 30% more gold at the hold (4 seeds x 2 h, with and without a Mage), after the party order fix; now the Thicket's hold reads 1.32 and 1.28 of the hours table to the Sewer's 1.19 and 1.25. From 10 up nothing moves"
   },
   "mosslight_glade": {
    "refStep": 60,
    "floorStep": 10,
    "topStep": 160,
-   "refKillsHead": 151,
    "refHeld": 120,
-   "coinPm": 8300,
    "print": "22c7c96340711dcf",
    "verdict": "OPEN",
    "levels": {
@@ -169,17 +151,13 @@
     "tools/balance-program/redesign/grounds/mosslight_glade-held.json",
     "tools/balance-program/redesign/grounds/mosslight_glade-deep.json"
    ],
-   "hand": "the designer 2026-12-17 (lane/levels-19-31, audit finding 2): coinPm 9300, not the measured 7900. The four back at its hold made 521 permille net at 19 where Wickstead's band top made 640 (ground-pay.mjs, given bar, mid kit), so moving on cut its gold by a fifth. Band steps as measured. 2026-12-23 (the join with release 1): refKillsHead 140 -> 151, by hand, since each weapon type has its own abilities and the C7 four read 1.24x the hours (1.15x now) 2026-12-23 (each weapon type its own abilities, joined with release 1): measured again on the rows as they now stand, OPEN: refStep 70, floorStep 10, topStep 160, refKillsHead 145, refHeld 120, coinPm 7400. The row's own steps, kill rate and coin stay as set by hand above; pay is set again on this join. 2026-12-24 (the new Talents, the heavier plate beside a shield): floor 0 -> 10 and refHeld 105 -> 120, as its evidence cuts them.",
-   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 9300 -> 9310, the sale of the Commons that left its drop tables; the band steps stand as measured",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 9310 -> 8300, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   "hand": "the designer 2026-12-17 (lane/levels-19-31, audit finding 2): coinPm 9300, not the measured 7900. The four back at its hold made 521 permille net at 19 where Wickstead's band top made 640 (ground-pay.mjs, given bar, mid kit), so moving on cut its gold by a fifth. Band steps as measured. 2026-12-23 (the join with release 1): refKillsHead 140 -> 151, by hand, since each weapon type has its own abilities and the C7 four read 1.24x the hours (1.15x now) 2026-12-23 (each weapon type its own abilities, joined with release 1): measured again on the rows as they now stand, OPEN: refStep 70, floorStep 10, topStep 160, refKillsHead 145, refHeld 120, coinPm 7400. The row's own steps, kill rate and coin stay as set by hand above; pay is set again on this join. 2026-12-24 (the new Talents, the heavier plate beside a shield): floor 0 -> 10 and refHeld 105 -> 120, as its evidence cuts them."
   },
   "coppercap_warrens": {
    "refStep": 80,
    "floorStep": 25,
    "topStep": 190,
    "refHeld": 140,
-   "coinPm": 3150,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3900 -> 4100 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "f1f434304c6ceaf6",
    "verdict": "OPEN",
    "levels": {
@@ -195,9 +173,6 @@
     "tools/balance-program/redesign/grounds/coppercap_warrens-held.json",
     "tools/balance-program/redesign/grounds/coppercap_warrens-deep.json"
    ],
-   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 4100 -> 4150, the sale of the Commons that left its drop tables; the band steps stand as measured",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 4150 -> 3650, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured.",
-   "refKillsHead": 125,
    "hand": "2026-12-24 (the new Talents, the heavier plate beside a shield): refKillsHead 120 (the default) -> 125, by hand: the C7 four at Level 41 read 1.20x the hours, 1.16x now (3 seeds x 2 h). The steps and coinPm stand. coinPm 3650 -> 3150: the abilities clear it faster, and a company passing Level 40 sat on 1.02 days of pay with nothing to buy (econ-levers EL-STAGE, at most 1; at 3500, pay averaged over 3 dice sets). Green at 3150, measured on the same 3 sets."
   },
   "the_slake": {
@@ -205,8 +180,6 @@
    "floorStep": 45,
    "topStep": 165,
    "refHeld": 135,
-   "coinPm": 5420,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 4900 -> 5600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "fd5f34ef46e65df6",
    "verdict": "OPEN",
    "levels": {
@@ -221,17 +194,13 @@
     "tools/balance-program/redesign/grounds/the_slake-floor.json",
     "tools/balance-program/redesign/grounds/the_slake-held.json",
     "tools/balance-program/redesign/grounds/the_slake-deep.json"
-   ],
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 5600 -> 5420, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   ]
   },
   "pyre_field": {
    "refStep": 50,
    "floorStep": 0,
    "topStep": 145,
-   "refKillsHead": 156,
    "refHeld": 95,
-   "coinPm": 3100,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 2900 -> 3200 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "print": "13fb7306dd123d43",
    "verdict": "OPEN",
    "levels": {
@@ -247,17 +216,13 @@
     "tools/balance-program/redesign/grounds/pyre_field-held.json",
     "tools/balance-program/redesign/grounds/pyre_field-deep.json"
    ],
-   "hand": "systems audit 2026-12-22: refKillsHead 140 -> 150, by hand. Ammo, banes and Traits now count in a hit on an open ground, so the C7 four at Level 80 holds deeper and read 1.23x the hours table (3 seeds x 2 h; band 1.2). The steps and coinPm stand. 2026-12-24 (the new Talents, the heavier plate beside a shield): refKillsHead 150 -> 156, by hand: the C7 four at Level 80 read 1.21x the hours, 1.16x now.",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 3200 -> 3100, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   "hand": "systems audit 2026-12-22: refKillsHead 140 -> 150, by hand. Ammo, banes and Traits now count in a hit on an open ground, so the C7 four at Level 80 holds deeper and read 1.23x the hours table (3 seeds x 2 h; band 1.2). The steps and coinPm stand. 2026-12-24 (the new Talents, the heavier plate beside a shield): refKillsHead 150 -> 156, by hand: the C7 four at Level 80 read 1.21x the hours, 1.16x now."
   },
   "krells_hold": {
    "refStep": 40,
    "floorStep": 0,
    "topStep": 160,
-   "refKillsHead": 146,
    "refHeld": 115,
-   "coinPm": 3650,
-   "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 3100 -> 3600 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
    "hand": "the six grounds' opening 2026-12-17: the Tanyards put ember gear in reach at 97, and C7 read Krell's Hold 1.23x the hours table (1.08x before; 12 seeds). refKillsHead 120 -> 126 puts it at 1.16x at 97 and 1.04x at 107 (6 seeds x 2 h); coinPm 3600 -> 3780 with rowsKillsHead 120 keeps a kill's coin. The band steps stand as measured. Measured again 2026-12-18 with the reference hero regenerated (evasion up 1 to 3 points): reads the same floor, and a higher middle and top (115, 180: its four wears the Tanyards' and the Kilns' ember now); the row takes the middle, 100 to 115, and keeps its top 160, so no live pay rises systems audit 2026-12-22: refKillsHead 126 -> 137, by hand. Ammo, banes and Traits now count in a hit on an open ground, so the C7 four at Level 97 holds deeper and read 1.25x the hours table (3 seeds x 2 h; band 1.2). The steps and coinPm stand. 2026-12-23 (the join with release 1): refKillsHead 137 -> 146, by hand, since each weapon type has its own abilities and the C7 four read 1.22x the hours (1.15x now)",
    "print": "5328ed4a63d55163",
    "verdict": "OPEN",
@@ -273,16 +238,13 @@
     "tools/balance-program/redesign/grounds/krells_hold-floor.json",
     "tools/balance-program/redesign/grounds/krells_hold-held.json",
     "tools/balance-program/redesign/grounds/krells_hold-deep.json"
-   ],
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 3780 -> 3650, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   ]
   },
   "wickstead": {
    "refStep": 72,
    "floorStep": 30,
    "topStep": 190,
-   "refKillsHead": 155,
    "refHeld": 120,
-   "coinPm": 12700,
    "hand": "the designer 2026-12-22 (the third step, 12 to 18): refStep 72, not the measured 80, and coinPm 16100 (the coin rows rose with the floor), so moving up from the Thicket at 12 to 14 never loses gold (1.02x to 1.08x) or Level XP (1.04x); floor, top and hold as measured. 2026-12-23: refKillsHead 140 -> 143, since each weapon type has its own abilities and its Counter on the starting bar and the C7 four read 1.21x the hours (3 seeds x 2 h; 1.20 before). 2026-12-23 (the join with release 1): refKillsHead 143 -> 155, by hand, since each weapon type has its own abilities and the C7 four read 1.25x the hours (1.15x now)",
    "print": "170d8c1739b96546",
    "verdict": "OPEN",
@@ -298,17 +260,13 @@
     "tools/balance-program/redesign/grounds/wickstead-floor.json",
     "tools/balance-program/redesign/grounds/wickstead-held.json",
     "tools/balance-program/redesign/grounds/wickstead-deep.json"
-   ],
-   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 15700 -> 15850, the sale of the Commons that left its drop tables; the band steps stand as measured",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 16100 -> 12700, by hand, at the new Levels. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   ]
   },
   "carters_rest": {
    "refStep": 155,
    "floorStep": 25,
    "topStep": 250,
-   "refKillsHead": 122,
    "refHeld": 205,
-   "coinPm": 4120,
    "print": "ddcaabb95b97356c",
    "verdict": "OPEN",
    "levels": {
@@ -330,9 +288,7 @@
    "refStep": 70,
    "floorStep": 0,
    "topStep": 175,
-   "refKillsHead": 135,
    "refHeld": 100,
-   "coinPm": 2600,
    "print": "e0b1f3a4304c6432",
    "verdict": "OPEN",
    "levels": {
@@ -355,7 +311,6 @@
    "floorStep": 0,
    "topStep": 135,
    "refHeld": 55,
-   "coinPm": 5900,
    "print": "6e03b31c1d2e4dea",
    "verdict": "OPEN",
    "levels": {
@@ -372,17 +327,13 @@
     "tools/balance-program/redesign/grounds/millrace_sewer-deep.json"
    ],
    "hand": "the designer 2026-12-22 (owner: the Sewer first, for the Rat King): Levels 5 to 9, refLevel 12 -> 7. refStep 51 keeps the four's Level XP and gold an hour near where they were at 7 to 9; no entrySteps of its own since 2026-12-23: at 10 the eight pace careers took 2.30x as long on Level 6 as on Level 5, without them 2.17x (level-curve C6 allows 2.2x), and reach Level 10 at 2.04 h against 2.02 h; the Rat King's fight 98 to 102 s, was 95 to 100. The top stays the mixed four's 135 (the depth four tops out at 90), so no four is capped under its own hold. fadeSteps 55 -> 10 (2026-12-23): 55 was cut for a band that topped at 19; from a top of 9 a twelve-hour night started at Level 7 paid 0.61 of v0.3.38's Level XP and 0.44 of its gold, at 10 0.92 and 0.91, and the Thicket still pays 1.08 of the Sewer's night (tests/ground-advice.mjs GA-NIGHT). fadeSteps 10 -> 6 (2026-12-23): on the gold by Depth engine a twelve-hour hunt from Level 7 paid 0.86 to 0.94 of v0.3.38's Level XP at 10, 0.94 to 1.04 at 6 (starter and best-geared fours, with and without a Mage); no deaths; nothing moves at Levels 5 to 9",
-   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 7500 -> 7540, the sale of the Commons that left its drop tables; the band steps stand as measured",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 7540 -> 5900, by hand, at the new Levels, on the engine whose ranged heroes keep out of the ring (12-targets section 42: the four now holds the Sewer's top step). A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured.",
    "batsKeepTarget": "2026-12-23 (owner, \"just the bats\"): Culvert Bats keep the hero they are on (e969b01e18). Measured there: the Sewer's Level XP -5% to +2%, no deaths, so the band stands and only its print moves"
   },
   "wyvern_roost": {
    "refStep": 80,
    "floorStep": 0,
    "topStep": 185,
-   "refKillsHead": 150,
    "refHeld": 100,
-   "coinPm": 2550,
    "print": "9f748da1481b6d3e",
    "verdict": "OPEN",
    "levels": {
@@ -404,9 +355,7 @@
    "refStep": 85,
    "floorStep": 80,
    "topStep": 190,
-   "refKillsHead": 126,
    "refHeld": 175,
-   "coinPm": 12000,
    "print": "dd36421399087c38",
    "verdict": "OPEN",
    "levels": {
@@ -429,7 +378,6 @@
    "floorStep": 650,
    "topStep": 775,
    "refHeld": 735,
-   "coinPm": 18500,
    "print": "57e9015d6e0a034c",
    "verdict": "OPEN",
    "levels": {
@@ -451,9 +399,7 @@
    "refStep": 90,
    "floorStep": 60,
    "topStep": 205,
-   "refKillsHead": 156,
    "refHeld": 145,
-   "coinPm": 5200,
    "print": "82b905e5ce11c12e",
    "verdict": "OPEN",
    "levels": {
@@ -476,7 +422,6 @@
    "floorStep": 95,
    "topStep": 215,
    "refHeld": 180,
-   "coinPm": 5220,
    "print": "3435f10f31dea689",
    "verdict": "OPEN",
    "levels": {
@@ -492,22 +437,13 @@
     "tools/balance-program/redesign/grounds/the_tanyards-held.json",
     "tools/balance-program/redesign/grounds/the_tanyards-deep.json"
    ],
-   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 4780 kept by hand, not the measured 3700: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): measured again, floor 90 -> 95 and refHeld 165 -> 180; coinPm 4780 -> 5220, the mixed four's first 2 h from the floor pay the wage (6 seeds).",
-   "firstHours": {
-    "level": 100,
-    "hours": 2,
-    "seeds": 6,
-    "coinPm": 5220,
-    "wagePm": 960
-   }
+   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 4780 kept by hand, not the measured 3700: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): measured again, floor 90 -> 95 and refHeld 165 -> 180; coinPm 4780 -> 5220, the mixed four's first 2 h from the floor pay the wage (6 seeds)."
   },
   "lime_kilns": {
    "refStep": 130,
    "floorStep": 75,
    "topStep": 205,
-   "refKillsHead": 131,
    "refHeld": 145,
-   "coinPm": 4100,
    "print": "d1d20f2227be5763",
    "verdict": "OPEN",
    "levels": {
@@ -523,22 +459,13 @@
     "tools/balance-program/redesign/grounds/lime_kilns-held.json",
     "tools/balance-program/redesign/grounds/lime_kilns-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4400 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4400 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. Measured again 2026-12-18 with the reference hero regenerated (evasion up 1 to 3 points): reads the same floor, top and coin (10 seeds a cell). 2026-12-23 (the join with release 1): refKillsHead 120 -> 131, by hand, since each weapon type has its own abilities and the C7 four read 1.25x the hours (1.14x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 4400 -> 4100: the weapon types' own abilities clear it faster, and the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24: fadeSteps 20 -> 5, since no open ground covers the Levels after its band: net gold at 113 to 114 went 15,499 to 19,283 an hour and at 115 to 117 9,176 to 13,674 (17 random parties, same dice). Back to 20 when one opens there.",
-   "firstHours": {
-    "level": 108,
-    "hours": 2,
-    "seeds": 6,
-    "coinPm": 4100,
-    "wagePm": 1045
-   }
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4400 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4400 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. Measured again 2026-12-18 with the reference hero regenerated (evasion up 1 to 3 points): reads the same floor, top and coin (10 seeds a cell). 2026-12-23 (the join with release 1): refKillsHead 120 -> 131, by hand, since each weapon type has its own abilities and the C7 four read 1.25x the hours (1.14x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 4400 -> 4100: the weapon types' own abilities clear it faster, and the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24: fadeSteps 20 -> 5, since no open ground covers the Levels after its band: net gold at 113 to 114 went 15,499 to 19,283 an hour and at 115 to 117 9,176 to 13,674 (17 random parties, same dice). Back to 20 when one opens there."
   },
   "sallow_moss": {
    "refStep": 120,
    "floorStep": 65,
    "topStep": 205,
-   "refKillsHead": 137,
    "refHeld": 145,
-   "coinPm": 3450,
    "print": "380986fc515b40c3",
    "verdict": "OPEN",
    "levels": {
@@ -554,21 +481,13 @@
     "tools/balance-program/redesign/grounds/sallow_moss-held.json",
     "tools/balance-program/redesign/grounds/sallow_moss-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3700 by hand, not the measured 5100: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3700 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. 2026-12-23 (the join with release 1): refKillsHead 125 -> 137, by hand, since each weapon type has its own abilities and the C7 four read 1.26x the hours (1.15x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 3700 -> 3450, for the same reason: the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24: fadeSteps 20 -> 5, since no open ground covers the Levels after its band: net gold at 128 to 130 went 16,968 to 21,238 an hour and at 131 to 135 12,918 to 20,828 (22 random parties, same dice). Back to 20 when one opens there.",
-   "firstHours": {
-    "level": 123,
-    "hours": 2,
-    "seeds": 6,
-    "coinPm": 3450,
-    "wagePm": 1047
-   }
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3700 by hand, not the measured 5100: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3700 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. 2026-12-23 (the join with release 1): refKillsHead 125 -> 137, by hand, since each weapon type has its own abilities and the C7 four read 1.26x the hours (1.15x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 3700 -> 3450, for the same reason: the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24: fadeSteps 20 -> 5, since no open ground covers the Levels after its band: net gold at 128 to 130 went 16,968 to 21,238 an hour and at 131 to 135 12,918 to 20,828 (22 random parties, same dice). Back to 20 when one opens there."
   },
   "cobalt_delvings": {
    "refStep": 150,
    "floorStep": 105,
    "topStep": 240,
    "refHeld": 180,
-   "coinPm": 3750,
    "print": "a81a74b0aaf50bc9",
    "verdict": "OPEN",
    "levels": {
@@ -584,22 +503,13 @@
     "tools/balance-program/redesign/grounds/cobalt_delvings-held.json",
     "tools/balance-program/redesign/grounds/cobalt_delvings-deep.json"
    ],
-   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 3260 kept by hand, not the measured 3000: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 3260 -> 3750, the mixed four's first 2 h from the floor pay the wage (6 seeds).",
-   "firstHours": {
-    "level": 142,
-    "hours": 2,
-    "seeds": 6,
-    "coinPm": 3750,
-    "wagePm": 987
-   }
+   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 3260 kept by hand, not the measured 3000: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 3260 -> 3750, the mixed four's first 2 h from the floor pay the wage (6 seeds)."
   },
   "gallowgate": {
    "refStep": 90,
    "floorStep": 55,
    "topStep": 160,
-   "refKillsHead": 142,
    "refHeld": 130,
-   "coinPm": 2800,
    "print": "b1c405ee61a99505",
    "verdict": "OPEN",
    "levels": {
@@ -615,24 +525,13 @@
     "tools/balance-program/redesign/grounds/gallowgate-held.json",
     "tools/balance-program/redesign/grounds/gallowgate-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2850 by hand, not the measured 4600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2850 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured systems audit 2026-12-22: refKillsHead 135 -> 142, by hand. Ammo, banes and Traits now count in a hit on an open ground, so the C7 four at Level 162 holds deeper and read 1.21x the hours table (3 seeds x 2 h; band 1.2). The steps and coinPm stand. 2026-12-23 (each weapon type its own abilities, joined with release 1): measured again on the rows as they now stand, OPEN: refStep 100, floorStep 55, topStep 160, refKillsHead 130, refHeld 120, coinPm 2500. The row's own steps, kill rate and coin stay as set by hand above; pay is set again on this join. 2026-12-24 (the new Talents, the heavier plate beside a shield): measured again, floor 40 -> 55 and refHeld 120 -> 130; coinPm 2990 -> 2800, the mixed four's first 2 h from the floor pay the wage (6 seeds).",
-   "firstHours": {
-    "level": 162,
-    "hours": 2,
-    "seeds": 6,
-    "coinPm": 2800,
-    "wagePm": 1033
-   },
-   "junkCut": "lane/hunt-drops-2 2026-12-20: coinPm 2850 -> 2870, the sale of the Commons that left its drop tables; the band steps stand as measured",
-   "coinByDepth": "coin-by-depth 2026-12-23: coinPm 2870 -> 2990, by hand. A kill's coin follows the pull the four fights, so it no longer falls at a Depth step (src/core/hunt/danger.js coinShareAt). Cut on 12 cells a ground (three Levels, a four with and without a Mage, the floor's first hour and two hours at the hold): the mean hour stays where it was, or rises to the wage from under it. The band steps stand as measured."
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 2850 by hand, not the measured 4600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 2850 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured systems audit 2026-12-22: refKillsHead 135 -> 142, by hand. Ammo, banes and Traits now count in a hit on an open ground, so the C7 four at Level 162 holds deeper and read 1.21x the hours table (3 seeds x 2 h; band 1.2). The steps and coinPm stand. 2026-12-23 (each weapon type its own abilities, joined with release 1): measured again on the rows as they now stand, OPEN: refStep 100, floorStep 55, topStep 160, refKillsHead 130, refHeld 120, coinPm 2500. The row's own steps, kill rate and coin stay as set by hand above; pay is set again on this join. 2026-12-24 (the new Talents, the heavier plate beside a shield): measured again, floor 40 -> 55 and refHeld 120 -> 130; coinPm 2990 -> 2800, the mixed four's first 2 h from the floor pay the wage (6 seeds)."
   },
   "charwood": {
    "refStep": 90,
    "floorStep": 50,
    "topStep": 150,
-   "refKillsHead": 125,
    "refHeld": 75,
-   "coinPm": 3030,
    "print": "343ac84687e56909",
    "verdict": "OPEN",
    "levels": {
@@ -648,21 +547,13 @@
     "tools/balance-program/redesign/grounds/charwood-held.json",
     "tools/balance-program/redesign/grounds/charwood-deep.json"
    ],
-   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 2330 kept by hand, not the measured 1300: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 2330 -> 2800, the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24 (the review: the four with a shield earned 0.87 of the wage): coinPm 2800 -> 3030, the most the first hours allow; topStep 145 -> 150, where the mixed four in its best kit holds (148; a top never caps a four under its own hold, as the Sewer's).",
-   "firstHours": {
-    "level": 142,
-    "hours": 2,
-    "seeds": 6,
-    "coinPm": 3030,
-    "wagePm": 1035
-   }
+   "hand": "2026-12-23 (the weapon abilities, 27 D): every step, hold and kill rate stand as measured. coinPm 2330 kept by hand, not the measured 1300: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays (its first 2 h from the floor). 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 2330 -> 2800, the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24 (the review: the four with a shield earned 0.87 of the wage): coinPm 2800 -> 3030, the most the first hours allow; topStep 145 -> 150, where the mixed four in its best kit holds (148; a top never caps a four under its own hold, as the Sewer's)."
   },
   "the_icehouse": {
    "refStep": 160,
    "floorStep": 125,
    "topStep": 255,
    "refHeld": 205,
-   "coinPm": 8500,
    "print": "5116e6ee52452d03",
    "verdict": "OPEN",
    "levels": {
@@ -684,9 +575,7 @@
    "refStep": 80,
    "floorStep": 20,
    "topStep": 135,
-   "refKillsHead": 155,
    "refHeld": 125,
-   "coinPm": 3000,
    "print": "a42f0ff9911cf6be",
    "verdict": "OPEN",
    "levels": {
@@ -709,7 +598,6 @@
    "floorStep": 150,
    "topStep": 285,
    "refHeld": 255,
-   "coinPm": 17500,
    "print": "ed1a07f392250ca4",
    "verdict": "OPEN",
    "levels": {
@@ -731,9 +619,7 @@
    "refStep": 145,
    "floorStep": 130,
    "topStep": 265,
-   "refKillsHead": 129,
    "refHeld": 205,
-   "coinPm": 9000,
    "print": "c1c837451c1f1f8b",
    "verdict": "OPEN",
    "levels": {

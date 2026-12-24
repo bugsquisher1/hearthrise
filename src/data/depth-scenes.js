@@ -37,4 +37,5 @@ export const DEPTH_LIGHT = Object.freeze({
   sallow_moss: Object.freeze([0x7a9a4a, 0xc8f07a]),
   charwood: Object.freeze([0xb8542a, 0xff7a34]),
   cobalt_delvings: Object.freeze([0x3a74c0, 0x6ac0ff]),
+  hobbs_fell: Object.freeze([0xb0702a, 0xffa03a]),
 });

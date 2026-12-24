@@ -53,7 +53,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    that stops growing before rank III (gear-steps.js traitSizes `top`) is carried, and charged for, no higher: hr_carry_tops. */
 /* 2501-fuller-grounds-carry-over-catalogue (claude/project-thread-49qmae, 2026-12-24): the file before it is staged and this forward file carries it whole:
    the sixteen can be carried, each paid in its own ground's parts. */
-export const OUT_NAME = '2501-fuller-grounds-carry-over-catalogue.generated.sql';
+export const OUT_NAME = '2507-open-hobbs-fell-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot

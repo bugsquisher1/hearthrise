@@ -358,7 +358,8 @@ const CASES = {
         onHearthfind: (f) => { items[k]['find:' + f.id] = (items[k]['find:' + f.id] || 0) + 1; } });
       const ms = ['a', 'b'].map((k, i) => member(M, k, { seat: i, maxHp: 4000, hp: 4000, maxHit: 400, fx: fx(k) }));
       for (const m of ms) m.hero = { ...m.hero, risk: 'steady', danger: M.D.DANGER_GROUNDS.muster_barrows.refStep };
-      const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('df5', 3, d, i), monsters: M.MONSTERS, ground, grid, hearthfind: HF };
+      /* seed 4 since 2026-12-24: Muster's two new cells (a necklace always rolls) left seed 3's forgotten round with no repeat to show */
+      const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('df5', 4, d, i), monsters: M.MONSTERS, ground, grid, hearthfind: HF };
       const edges = [T0, ...cuts, T0 + SPAN];
       let w = null, next = T0, tr = roll ? { luckPm: { a: 0, b: 300 }, pity: {}, found: [], hours: { rare: 0.01, very_rare: 0.04 }, seen: { a: { n: 0, last: [] }, b: { n: 0, last: [] } } } : null;
       const events = [];

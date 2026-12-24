@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 977,
-  "typed": 43810,
+  "typed": 43910,
   "files": 399,
   "lever": 348,
   "notLever": 629,
@@ -1050,7 +1050,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1657,
+      "rows": 1658,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -9750,7 +9750,7 @@
     {
      "file": "src/data/danger.js",
      "line": 444,
-     "text": "carters_rest: ground({ refStep: 155, floorStep: 25, topStep: 250, refKillsHead: 122, refHeld: 205, coinPm: 4120, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
+     "text": "carters_rest: ground({ refStep: 140, floorStep: 60, topStep: 230, refKillsHead: 140, refHeld: 195, coinPm: 3600, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -9762,7 +9762,7 @@
     {
      "file": "src/data/danger.js",
      "line": 446,
-     "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 150, refHeld: 100, coinPm: 2550, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
+     "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 150, refHeld: 100, coinPm: 1950, fadeSteps: 5, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 130, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -13698,7 +13698,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1657,
+      "rows": 1658,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -13706,7 +13706,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1657,
+      "rows": 1658,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -13799,7 +13799,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1657,
+      "rows": 1658,
       "carrying": 1264,
       "distinct": 36,
       "low": 1,
@@ -13807,7 +13807,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1657,
+      "rows": 1658,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -14094,13 +14094,13 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 127,
+     "line": 129,
      "text": "rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 128,
+     "line": 130,
      "text": "ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),",
      "binding": "GEAR_STEPS"
     }
@@ -14181,19 +14181,19 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 122,
+     "line": 124,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 129,
+     "line": 131,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 130,
+     "line": 132,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
@@ -14205,13 +14205,13 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 121,
+     "line": 123,
      "text": "traitRoll: Object.freeze({ slotFirst: true, cellMax: 2, soloCellMax: 5, seatsMin: 2, baseFit: 'seat' }),",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 131,
+     "line": 133,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -14824,7 +14824,7 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 137,
+     "line": 139,
      "text": "rankFrom: Object.freeze([1, 40, 85]),",
      "binding": "GEAR_STEPS"
     }
@@ -15897,7 +15897,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 162,
+     "line": 164,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 650, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     },
@@ -16898,7 +16898,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1657,
+      "rows": 1658,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -16906,7 +16906,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1657,
+      "rows": 1658,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,

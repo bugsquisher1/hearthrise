@@ -111,4 +111,9 @@ export const FIELDNOTES_TEXT = Object.freeze({
   note_turncoat_smelter: 'Taught the goblins to melt copper, because they paid better than Wickstead did. He doesn’t ask who buys the bars.',
   note_crucible: 'A pot of melted copper that learned to walk on its three legs. It never learned to stop spilling.',
   note_the_old_furnace: 'The first furnace the goblins built. They never let the fire go out, so it was still lit when it walked off.',
+  note_ogre_bucker: 'Cuts the logs to length, more or less. He can’t count, so he cuts until somebody stops him.',
+  note_pitch_pine: 'Tapped for pitch until it had had enough. It got up, shook off the bucket and walked.',
+  note_camp_boar: 'It belongs to the ogres, but nobody has told it so. It roots through the grain stores every night.',
+  note_ogre_hurler: 'Stands on top of the log stack and throws the stack at you. Sooner or later he runs out of stack.',
+  note_foreman_hobb: 'Krell pays him in salt, and he pays his crew in promises. The saw is his, and nobody borrows it.',
 });

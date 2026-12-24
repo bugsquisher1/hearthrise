@@ -110,7 +110,7 @@ export const TRAITS = Object.freeze({
   /* shield */
   last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', size: 'rarely', source: 'bellstone_cut', seat: 'tank',
     when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
-  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', movesTo: 'hobbs_fell', seat: 'tank',
+  bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'hobbs_fell', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
   barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'coppercap_warrens', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_80'), tip: '−{pct}% damage taken while 2+ party members are below 80% health' }),
@@ -174,7 +174,7 @@ export const TRAITS = Object.freeze({
     when: on('sickness'), tip: '+{pct}% damage vs Sick targets' }),
   dunns_warning: T({ n: 31, name: 'Dunn\'s Warning', slot: 'necklace', raises: 'heal', key: 'forewarn', source: 'catacomb_bone_wing', seat: 'healer',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% healing while an enemy is casting' }),
-  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'the_slake', movesTo: 'hobbs_fell', seat: 'melee_dps',
+  early_start: T({ n: 32, name: 'Early Start', slot: 'necklace', raises: 'offense', key: 'fresh', source: 'hobbs_fell', seat: 'melee_dps',
     when: W('target_hp_pct', 'gt', 70), tip: '+{pct}% damage vs targets above 70% health' }),
   /* ring */
   banded_oath: T({ n: 33, name: 'Banded Oath', slot: 'ring', raises: 'defense', key: 'party_hurt', size: 'synergyParty', scope: 'party', source: 'bellstone_cut', seat: 'tank',

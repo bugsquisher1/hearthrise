@@ -71,7 +71,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    the pity step a kill on Wickstead and the Mill Cellar follows their new kill rates, so a Rare still takes the same hours. */
 /* 2500-fuller-grounds-trait-pieces-catalogue (claude/project-thread-49qmae, 2026-12-24): the file before it is staged and this forward file carries it whole:
    sixteen Traits join the pools of the eight grounds from Level 70 that held two. */
-export const OUT_NAME = '2500-fuller-grounds-trait-pieces-catalogue.generated.sql';
+export const OUT_NAME = '2506-open-hobbs-fell-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);

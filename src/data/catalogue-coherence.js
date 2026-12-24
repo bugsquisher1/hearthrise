@@ -269,7 +269,6 @@ export const UNREACHABLE = Object.freeze({
     'owing_tag', 'leech_jaw', 'lime_mortar', 'carters_hook', 'candle_snuffer', 'live_leech',
     /* HOBB'S FELL, staged until its art lands (the designer, 2026-12-14): five imbuement items and Hobb's Crosscut (the Warlord's
        Necklace stays `later`: no body drops a jewel, tests/jewelry-sources.mjs JS1, lane/v0312-grounds-design) */
-    'buckers_wedge', 'pitch_knot', 'camp_boar_tusk', 'hurlers_splinter', 'hobbs_salt', 'hobbs_crosscut',
     /* THE SALTINGS, staged until its art lands (the designer, 2026-12-14): five imbuement items and Ancel's Censer */
     'brine_crust', 'gull_quill', 'scald_salt', 'boilers_rake', 'ancels_ladle', 'ancels_censer',
     /* THE NAMED PIECES PAST DAWNSTEEL (28-named-pieces.md 2.7, lane/named-piece-drops): each a Rare row on its home's body, staged with it.
@@ -287,7 +286,7 @@ export const UNREACHABLE = Object.freeze({
       .flatMap((id) => landsAs(id).filter((x) => ITEMS[x])),
     /* THE CAPES AND JEWELRY OF THE TRAITS THAT WAIT (owner, 2026-12-23; slot-ladders.js TRAIT_LADDER): Hobb's Fell's necklace, Carter's Rest's
        ring, the Ox Road's earrings, Wyvern Roost's ring and cape, the Catacomb wings' necklace and earrings */
-    'warlords_torc', 'ember_ring', 'dawn_earrings', 'cobalt_ring', 'samite_cloak', 'wolfram_necklace', 'wolfram_earrings',
+    'ember_ring', 'dawn_earrings', 'cobalt_ring', 
     /* A BAND WHOSE GROUNDS ARE ALL STAGED (09-crafting.md 4.18 call 6): what only its jobs make waits for its ground's record. DERIVED like
        the pieces above, from the jobs' own bands: a good leaves the build its band's ground opens, or an open ground drops it */
     ...stagedJobGoods(),

@@ -37,7 +37,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    2026-12-24): the eight Traits of Levels 32 to 50 are in their grounds' caches, so it stands after 1938 (a cache offers only what a hunt can drop). */
 /* 2502-fuller-grounds-ground-caches-catalogue (claude/project-thread-49qmae, 2026-12-24): the file before it is staged and this forward file carries it whole:
    the sixteen are in their grounds' caches, so it stands after 2500. */
-export const OUT_NAME = '2502-fuller-grounds-ground-caches-catalogue.generated.sql';
+export const OUT_NAME = '2509-open-hobbs-fell-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

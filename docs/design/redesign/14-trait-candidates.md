@@ -50,7 +50,7 @@ Note: Doesn't stack with another copy in the party.
 Best for: Tank
 Note: The tank holding the Challenge falls back at 15% on Steady, so it sits under 40% often. Re-measure once the holder line lands. Rarely triggers for other seats on Steady.
 
-**7. Bailey Stand** · Krell's Hold
+**7. Bailey Stand** · Hobb's Fell
 −1.5 / 2.5 / 3.5% damage taken vs bosses
 Best for: Tank
 Note: Could become a must-have for boss tanks.
@@ -187,7 +187,7 @@ Note: Sickness counts as poisoned, so a Healer keeps it nearly always on.
 Best for: Healer
 Note: Works on its home (the Bone Wall's Bone Slide, the Night Carter's Lime Sack). Does nothing where enemies don't cast, so it's dead on Muster Barrows and Hask's Ford until a Caster body exists there.
 
-**32. Early Start** · The Slake
+**32. Early Start** · Hobb's Fell
 +1.5 / 2.5 / 3.5% damage above 90% health
 Best for: Melee, Ranger
 Note: Rangers rarely get hit, so it may be always on. Needs testing.

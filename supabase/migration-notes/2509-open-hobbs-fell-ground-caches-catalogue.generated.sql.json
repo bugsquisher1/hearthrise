@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (hobbs_fell opened, tools/open-ground.mjs): the whole ground caches catalogue with its rows. Apply in number order, after the hr-accrue deploy that carries the opening. EDGE-ORDER: after. To close it again: delete from public.hr_hunts where hunt_id = 'hobbs_fell'. Never apply an older list again: it drops the new goods from players' bags."
+}

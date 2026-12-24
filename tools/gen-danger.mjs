@@ -63,7 +63,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1937-weapon-abilities-danger-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1928 is STAGED before it and this forward file carries it whole: the kill
    bounds of Wickstead (refKillsHead 140 -> 143) and the Mill Cellar (120 -> 124), since each weapon type's own abilities kill faster. EDGE: before the engine. */
 /* 2300-muster-coin-danger-catalogue (claude/pay-muster-and-gaps, 2026-12-24): 1937 is APPLIED (v0.3.44); the most a kill at Muster Barrows pays (coinPm 9900 -> 8300). */
-export const OUT_NAME = '2300-muster-coin-danger-catalogue.generated.sql';
+export const OUT_NAME = '2504-open-hobbs-fell-danger-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -14,6 +14,8 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { gemOf, pieceGem } from '../inventory/iron-item.js';
 import { hasRoom, heroesOf, heroName, isOut } from './state.js';
+import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/details.js';
 
 /** Read the list anew. */
 export function readSales(ctx, sc, repaint) {

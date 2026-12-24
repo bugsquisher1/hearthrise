@@ -11,6 +11,8 @@ import { text, cls } from '../../../render/paint.js';
 import { t } from '../../../render/player-text.js';
 import { heroAt, heroName, nameIt, resolve } from './state.js';
 import { holdWhy } from './moves.js';
+import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/details.js';
 
 const TYPE = 'application/x-hearthrise-all-heroes';
 const ZONES = '.ah-hero, .ah-store, .ah-rares';

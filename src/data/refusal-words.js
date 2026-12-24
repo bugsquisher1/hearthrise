@@ -289,6 +289,19 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     hunt_open: 'Both heroes must be in town, so nothing moved.',
     bag_full: 'The other hero\'s bag is full, so nothing moved.',
   }),
+  /* Several stacks at once, all or none (1991-item-give-many.sql). */
+  item_give_many: Object.freeze({
+    hunt_open: 'Both heroes must be in town, so nothing moved.',
+    bag_full: 'The other hero\'s bag is full, so nothing moved.',
+    item_locked: 'A locked item blocked the move. Nothing moved.',
+    too_many_items: 'Too many stacks selected',
+  }),
+  /* Bought back from the Shop at the price it paid (1992-store-buyback.sql). */
+  store_buyback: Object.freeze({
+    hunt_open: 'Items can\'t be bought back during a hunt.',
+    buyback_gone: 'This sale can no longer be bought back.',
+    bag_full: 'Inventory Full',
+  }),
   /* The First target on one ground (2027-04-22-target-kind.sql hr_hunt_target_kind_set). */
   hunt_target_kind_set: Object.freeze({
     bad_hunt: 'No monsters to pick here',

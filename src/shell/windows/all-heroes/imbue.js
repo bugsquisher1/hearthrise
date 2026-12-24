@@ -25,6 +25,8 @@ import { purseShort, needGoldWords, runIntent } from '../../intent-words.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { hasRoom, heroesOf, heroName, isOut } from './state.js';
 import { emptySlotHtml, slotLabel } from './cells.js';
+import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/details.js';
 
 const KINDS = Object.keys(IMBUE_SLOTS), SLOTS = [...new Set(Object.values(IMBUE_SLOTS))];
 const FX = Object.freeze({ offense: 'allheroes.fx_edge', defense: 'allheroes.fx_ward', heal: 'allheroes.fx_leech', mana: 'allheroes.fx_leech' });

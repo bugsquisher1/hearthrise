@@ -13,6 +13,8 @@ import { t } from '../../../render/player-text.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { gemOf, pieceGem } from '../inventory/iron-item.js';
+import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/details.js';
 
 /** A filled square. x: { key, id, qty?, piece?, locked?, eq?, need? (the Level its hero is short of) } */
 export function cellHtml(glyphs, x) {

@@ -13,6 +13,7 @@ import { unopenedOf } from '../../../session/piece-sections.js';
 import { shortName } from '../storage-iron/model.js';
 import { cellHtml } from './cells.js';
 import { raresView, storeView } from './state.js';
+import '../../../data/text/late/allheroes.js';
 
 export function shelfHtml() {
   return '<div class="ah-shelf"><section class="ah-store ik-panel" data-drop="store"><p class="ah-bh"><b>' + esc(t('allheroes.storage')) + '</b><span class="ah-used"></span></p><div class="ah-chests"></div>'

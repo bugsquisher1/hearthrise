@@ -209,6 +209,7 @@ export const BAG = {
   iv_rule_coin: 'Otwórz, weź złoto',
   iv_level: 'Poziom',
   iv_sort_value: 'Sortuj wg wartości',
+  iv_heroes: 'Wszyscy bohaterowie',
   iv_sell_junk: 'Sprzedaj śmieci',
   iv_more: 'Więcej',
   iv_hunt_loot: 'Łup z polowania',

@@ -7,7 +7,6 @@
 
 export const ALLHEROES_TEXT = Object.freeze({
   title: 'All Heroes',
-  open_tip: 'Every hero\'s Inventory on one screen.',
   /* the row across the top */
   imbuements: 'Imbuements',
   search: 'Search all heroes and Storage',
@@ -23,7 +22,6 @@ export const ALLHEROES_TEXT = Object.freeze({
   sort_effect: 'Effect',
   select: 'Select',
   done: 'Done',
-  gold: 'Gold: {gold}',
   /* a hero's column */
   level_role: 'Level {level} {role}',
   level: 'Level {level}',
@@ -134,7 +132,6 @@ export const ALLHEROES_TEXT = Object.freeze({
   imbued: '{name} applied to {hero}.',
   /* Carry Over */
   carry_none: 'No matching items on heroes or in Storage.',
-  carry_after: 'After the Hunt',
   carry_storage: 'Storage',
   carry_bag: '{hero}\'s Inventory',
 });

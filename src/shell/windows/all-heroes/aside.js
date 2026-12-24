@@ -31,6 +31,7 @@ import { fitsHtml, imbueAside, imbueRows } from './imbue.js';
 import { carryAside } from './carry.js';
 import { salesHtml } from './buyback.js';
 import { marketOff, priceOf, salePlan, sellOff } from './sell.js';
+import '../../../data/text/late/allheroes.js';
 
 const btn = (label, act, off, attrs = {}, primary = false) => IK.btn(label, { act, primary: primary && !off, off: !!off, attrs: Object.assign({ 'data-off-why': off || null, title: off || null }, attrs) });
 const VERDICT = Object.freeze({ best: 'best', upgrade: 'upgrade', tradeoff: 'tradeoff', downgrade: 'downgrade', build: 'build', cannot: 'cannot', worn: 'worn', same: 'same' });
@@ -133,7 +134,7 @@ function manyHtml(ctx, sc, xs) {
     + (stacks.length ? btn(t(locked === stacks.length ? 'allheroes.unlock_all' : 'allheroes.lock_all'), 'ah-lock', busy) : '') + btn(t('allheroes.clear'), 'ah-clear', '') + '</div></div>';
 }
 
-const hintHtml = (sc) => '<h3 class="ah-h">' + esc(t(sc.tab === 'imbue' ? 'allheroes.imbuements' : 'allheroes.hint_head')) + '</h3>' + (sc.tab === 'imbue' ? ['imbue_pick'] : ['hint_pick', 'hint_drag', 'hint_many']).map((k) => '<p class="ah-hint">' + esc(t('allheroes.' + k)) + '</p>').join('');
+const hintHtml = (sc) => '<h3 class="ah-h">' + esc(t(sc.tab === 'imbue' ? 'allheroes.imbuements' : 'allheroes.hint_head')) + '</h3>' + (sc.tab === 'imbue' ? [t('allheroes.imbue_pick')] : [t('allheroes.hint_pick'), t('allheroes.hint_drag'), t('allheroes.hint_many')]).map((s) => '<p class="ah-hint">' + esc(s) + '</p>').join('');
 
 export function patchAside(el, ctx, sc, picked) {
   const x = sc.pick ? resolve(ctx, sc.pick) : null;

@@ -19,6 +19,7 @@ import { refusalWords, runIntent } from '../../intent-words.js';
 import { pieceGem } from '../inventory/iron-item.js';
 import { carryOffWhy, carryRows, traitHtml } from '../inventory/carry.js';
 import { heroesOf, heroName, isOut } from './state.js';
+import '../../../data/text/late/allheroes.js';
 
 const STATE = Object.freeze({ '': 0, gold: 1, parts: 2 });
 /** Every item Rare `p` may be carried onto: [{ cs, base, quote, state, key }], the ready ones first; `waits`: an answer is still owed. */

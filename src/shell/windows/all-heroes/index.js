@@ -65,7 +65,7 @@ renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
   cls(root, 'is-imbue', im);
   attr(root, 'data-heroes', String(heroes.length));
   for (const b of root.querySelectorAll('.ah-top .ik-tab')) { const on = b.getAttribute('data-tab') === sc.tab; cls(b, 'is-on', on); attr(b, 'aria-selected', String(on)); }
-  const q = root.querySelector('.ah-top input'), wide = body.clientWidth >= 1500, hint = t(im ? 'allheroes.search_imbue' + (wide ? '' : '_short') : wide ? 'allheroes.search' : 'allheroes.search_short');
+  const q = root.querySelector('.ah-top input'), wide = body.clientWidth >= 1500, hint = t(im ? (wide ? 'allheroes.search_imbue' : 'allheroes.search_imbue_short') : wide ? 'allheroes.search' : 'allheroes.search_short');
   sc.narrow = !wide;
   if (ctx.doc.activeElement !== q) prop(q, 'value', sc.query);
   attr(q, 'placeholder', hint);
@@ -119,7 +119,7 @@ function lockPress(ctx, sc, xs, repaint) {
   const list = xs.filter((x) => !x.piece && x.kind !== 'w'), on = !list.every((x) => x.locked), by = new Map();
   for (const x of list.filter((y) => y.locked !== on)) { const cs = x.cs || ctx.character; by.set(cs, (by.get(cs) || []).concat(x.id)); }
   if (!by.size) return;
-  runIntent(sc, repaint, async () => { let r = { ok: false, error: 'bad_intent' }; for (const [cs, ids] of by) { r = await lockItems(ctx.account, cs, ids, on); if (!r.ok) return r; } return r; }, t('allheroes.moving'), () => t(on ? 'allheroes.locked' : 'allheroes.unlocked'), ctx.character);
+  runIntent(sc, repaint, async () => { let r = /** @type {any} */ ({ ok: false, error: 'bad_intent' }); for (const [cs, ids] of by) { r = await lockItems(ctx.account, cs, ids, on); if (!r.ok) return r; } return r; }, t('allheroes.moving'), () => t(on ? 'allheroes.locked' : 'allheroes.unlocked'), ctx.character);
 }
 
 function placeFrom(ctx, to) {

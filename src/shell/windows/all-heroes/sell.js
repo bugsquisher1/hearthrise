@@ -14,6 +14,8 @@ import { runIntent } from '../../intent-words.js';
 import { offerForSale, tradingShut } from '../market-door.js';
 import { readSales } from './buyback.js';
 import { hasRoom, heroesOf, isOut, lockedBy } from './state.js';
+import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/details.js';
 
 const FAIL = Object.freeze({ ok: false, error: 'bad_intent' });
 /** The hero that sells `x`: the one that holds it, else one in town with room, the viewed first. */
@@ -89,7 +91,7 @@ export function sellAll(ctx, sc, xs, repaint) {
   let paid = 0;
   sc.view = null; sc.undo = null;
   runIntent(sc, repaint, async () => {
-    let r = FAIL;
+    let r = /** @type {any} */ (FAIL);
     for (const p of plan.plans) {
       r = await p.cs.edgeIntent('vendor_sell_many', { lines: p.lines });
       if (!r || !r.ok) return r || FAIL;

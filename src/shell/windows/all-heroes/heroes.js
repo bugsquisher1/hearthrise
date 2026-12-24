@@ -21,6 +21,7 @@ import { gearLockWhy, rowNeed } from '../../gear-gate.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { cellHtml, emptySlotHtml, spaces, slotLabel } from './cells.js';
 import { WORN_ORDER, atYard, bagView, heroName, isOut } from './state.js';
+import '../../../data/text/late/allheroes.js';
 
 const FACE = 22;   // the head's square, in art px (drawn at x2)
 const IMBUED = Object.freeze([...new Set(Object.values(IMBUE_SLOTS))]);

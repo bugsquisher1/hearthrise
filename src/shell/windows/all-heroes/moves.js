@@ -26,6 +26,9 @@ import { runIntent } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { putOn } from '../inventory/piece-acts.js';
 import { atYard, hasRoom, heroName, isOut, nameIt } from './state.js';
+import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/details.js';
+import '../../../data/text/late/chests.js';
 
 const FAIL = Object.freeze({ ok: false, error: 'bad_intent' });
 const outWhy = (cs) => t(atYard(cs) ? 'allheroes.held_yard' : 'allheroes.held_hunt');

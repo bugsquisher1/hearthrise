@@ -105,7 +105,7 @@ export function giveItem(account, cs, item, qty, to) {
  * @returns {Promise<{ok:true, count:number}|{ok:false, error:string, verb:string, item?:string}>}
  */
 export function giveMany(account, cs, lines, to) {
-  const verb = 'item_give_many', bad = { ok: false, error: 'bad_intent', verb };
+  const verb = 'item_give_many', bad = /** @type {{ok:false, error:string, verb:string}} */ ({ ok: false, error: 'bad_intent', verb });
   if (!Array.isArray(lines) || !idList(lines.map((l) => l && l.item)) || !lines.every((l) => Number.isSafeInteger(l.qty) && l.qty >= 1 && l.qty <= 1000000)
     || !to || to === cs || !Number.isInteger(to.slot) || (cs && to.slot === cs.slot)) return Promise.resolve(bad);
   return ask(account, cs, verb,

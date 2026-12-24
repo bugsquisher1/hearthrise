@@ -53,7 +53,7 @@
 // ============================================================
 
 import { METRICS, OPERATORS, MAX_CONDITIONS, MAX_STOP_RULES, MAX_IGNORED, STOP_HOLD_MS, ACTION_TYPES, ATTACK_KINDS, VALUE_IDS } from '../../data/condition-metrics.js';
-import { ABILITIES, suggestedTrigger, areaSpec, isMove } from '../../data/abilities.js';
+import { ABILITIES, suggestedTrigger, areaSpec, isMove, pairOf, pairedWith } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES, ownVersionOf } from '../../data/consumables.js';
 import { SUPPLIES } from '../../data/supplies.js';
 import { ITEMS } from '../../data/items.js';
@@ -396,7 +396,14 @@ export function placeBar(stored, role, allowed, level = 1) {
   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still holds its lane (no
      defaults stand in for it) but never fires; a store food whose own version it names only `buys` (consumables.js ownVersionOf). */
   const buys = (s) => s.action.type === 'consume' && ownVersionOf(s.action.id) !== ownVersionOf(s.action.id, list);
-  list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
+  /* ONE OF A PAIR (abilities.js `pair`, owner 2026-12-23: "so they can only choose one at a time"): the first of the two on the bar plays and a slot
+     naming the other holds its place and never fires. Read here, so a bar no screen would write plays one of them as well */
+  const paired = Object.create(null);
+  const second = (s) => {
+    const p = s.action.type === 'ability' ? pairOf(s.action.id) : null;
+    return p !== null && (paired[p] || (paired[p] = s.action.id)) !== s.action.id;
+  };
+  list.forEach((s, at) => { if (keep(s) && s.enabled !== false && !second(s)) out.push({ rule: s.id, slot: buys(s) ? { ...s, buys: true } : s, at }); });
   out.push(DEFAULT_ATTACK_ROW);
   return { rows: out, fresh };
 }
@@ -682,7 +689,9 @@ export function holds(cx, c) {
   if (m.value === 'count') return compare(c.op, int(v), c.value);
   if (m.value === 'bool') return compare(c.op, v === true, c.value === true);
   if (m.value === 'effect') return c.op === 'has_effect' ? v.includes(c.value) : !v.includes(c.value);
-  if (m.value === 'move') return isMove(v, c.value) === (c.op === 'eq');
+  /* (a move the hero's own row took over from is that row, abilities.js isMove; and either of a pair answers for the other, so a rule written
+     before a swap holds after it) */
+  if (m.value === 'move') return (isMove(v, c.value) || (typeof v === 'string' && pairedWith(v) === c.value)) === (c.op === 'eq');
   return false;
 }
 

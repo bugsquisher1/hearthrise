@@ -51,10 +51,12 @@ function statusRows(r, tier) {
   if (!s) return r.target === 'taunt' ? row('configure.applies', t('configure.taunt')) : '';
   if (s.parry) return row('configure.prevents', t('configure.next_attack', { secs: secs(s.durationMs) }));
   return row('configure.applies', s.durationMs ? t('configure.applies_for', { status: s.name, secs: secs(s.durationMs) }) : s.name)
-    + (s.slowPm ? row('configure.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', { sub: true }) : s.takenPm ? row('configure.damage_taken', '+' + heldMorePct(s.takenPm) + '%', { sub: true }) : '')
-    + (s.armorPm < 0 ? row('ironhud.enemy_armor', MINUS + -s.armorPm / 10 + '%', { sub: true }) : '') + (s.tick && !s.heals ? row('ironhud.per_second', t('ironhud.of_basic', { pct: tickPct(s, tier) }), { sub: true }) : '');
+    + (s.slowPm ? row('configure.enemy_damage', MINUS + heldLessPct(slowAt(s, slowScaleAt(s, tier))) + '%', { sub: true }) : s.dealtPm < 0 ? row('configure.enemy_damage', MINUS + -heldMorePct(s.dealtPm) + '%', { sub: true }) : s.takenPm ? row('configure.damage_taken', '+' + heldMorePct(s.takenPm) + '%', { sub: true }) : '')
+    + (s.armorPm < 0 ? row('ironhud.enemy_armor', MINUS + -s.armorPm / 10 + '%', { sub: true }) : '') + (s.tick && !s.heals ? row('ironhud.per_second', t('ironhud.of_basic', { pct: tickPct(s, tier) }), { sub: true }) : '')
+    + (s.deepens ? row('ironhud.stacks', t('ironhud.stacks_per_hit', { n: s.maxStacks }), { sub: true }) : '')
+    + (s.pierces ? row('ironhud.ignores_armor', t('ironhud.yes'), { sub: true }) : '') + (s.silence ? row('configure.prevents', t('configure.enemy_abilities'), { sub: true }) : '');
 }
-/** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or '') }. */
+/** An ability's rows. `a`: the action as it would cast (the pick's own runes); `c`: the server's { bag, store, skills, set }; `p`: { pick, alone, shares (the ability it shares a cooldown with, or ''), rival (the other of its pair, or ''), replaces (does a Save take that one off the bar?) }. */
 function abilityRows(a, c, p) {
   const k = castOf(a, c);
   if (!k) return '';
@@ -77,6 +79,7 @@ function abilityRows(a, c, p) {
     + (fam && !p.pick ? row('ironhud.rune', RUNE_FAMILIES[fam].label) : '')
     + (fits && r.unlock && !short ? row('configure.unlocked', t('configure.at_level', { skill, level: r.unlock })) : '')
     + (party ? row('ironhud.party_only', t('ironhud.yes'), p.alone ? { tone: 'loss' } : {}) : '')
+    + (p.rival ? row(p.replaces ? 'configure.replaces' : 'configure.exclusive', p.rival, p.replaces ? { tone: 'gold' } : {}) : '')
     + (p.shares ? row('ironhud.shared_cooldown', p.shares, { tone: 'gold' }) : '');
 }
 
@@ -119,7 +122,7 @@ export function factsHtml(q, r, pick) {
   if (r.kind === 'spells') {
     const a = ABILITIES[id];
     return { name: r.name, sub: t('ironhud.ability', { skill: skillName(abilitySkill(a)) }), glow: GLOWS[a.element] || GLOWS[a.status] || (a.lane === 'heal' ? 'leaf' : shells(a) ? 'frost' : ''),
-      html: abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '' }) };
+      html: abilityRows(q.actionOf(r), q.facts, { pick, alone: q.alone, shares: pick ? q.shares : '', ...q.rivalOf(id) }) };
   }
   if (r.kind === 'ammo') return { name: Object.hasOwn(ATTACK_KINDS, id) ? t('configure.equipped_ammo') : r.name, sub: t('ironhud.ammo_used'), glow: '', html: ammoRows(r, q.facts) };
   return { name: r.name, sub: t(r.kind === 'food' ? 'hud.food' : 'hud.drink'), glow: r.kind === 'drink' ? 'frost' : '', html: supplyRows(r, q.picked, q.share(r.kind), r.kind === 'food' ? q.vitals.hpMax : q.vitals.manaMax) };

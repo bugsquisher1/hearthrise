@@ -17,6 +17,7 @@
 import { BAR_SLOTS } from '../data/hunt-hud.js';
 import { CONSUMABLES } from '../data/consumables.js';
 import { attackItem } from '../core/hunt/conditions.js';
+import { pairedWith } from '../data/abilities.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { kindOf } from './bag-model.js';
 import { startConditions, moveOffWeapon } from './bar-draft.js';
@@ -99,9 +100,12 @@ async function assignMoves(cs, ids) {
   const skills = skillsOf(cs);
   const todo = (Array.isArray(ids) ? ids : []).filter((id, i, all) => all.indexOf(id) === i && !held.has(id) && moveReady(id, s.discipline, skills));
   if (!todo.length) return { ok: true };
+  /* one of a pair the bar already plays the other of is the player's choice (Hunt prep), never added beside it (abilities.js `pair`) */
+  const add = todo.filter((id, i) => !held.has(pairedWith(id)) && !todo.slice(0, i).includes(pairedWith(id)));
+  if (!add.length) return { ok: false, error: 'bar_full' };
   const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);
-  if (free.length < todo.length) return { ok: false, error: 'bar_full' };
-  todo.forEach((id, k) => { wire[free[k]] = moveSlot(id, s.discipline); });
+  if (free.length < add.length) return { ok: false, error: 'bar_full' };
+  add.forEach((id, k) => { wire[free[k]] = moveSlot(id, s.discipline); });
   return cs.setHuntOptions(s.preset, { slots: wire });
 }
 

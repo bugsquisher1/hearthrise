@@ -25,6 +25,7 @@
 // ============================================================
 
 import { SIGNATURES } from '../../data/signatures.js';
+import { movesNamed } from '../../data/abilities.js';
 import { cheb } from './grid.js';
 import { isHero, isAlly } from './sides.js';
 import { slotsFor } from './conditions.js';
@@ -46,11 +47,13 @@ function wearersOf(inst) {
 /* does a living hero of `w`'s side other than `w` wear Signature `id` */
 const partnerIn = (inst, w, id) => inst.world.units.some((o) => o !== w && o.alive === true && isHero(o) && isAlly(w, o) && o.signature === id);
 
-/* is ability `id` on hero `w`'s bar and on its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
+/* is ability `id`, or the one its weapon holds in its place (abilities.js movesNamed: Held Breath for Spring Tide), on hero `w`'s bar and on
+   its cooldown now (inst.atMs, the sub-step's clock: talent-rows.js) */
 function recharging(inst, w, id) {
   const h = inst.heroes && inst.heroes[w.id];
-  if (!slotsFor(h, 'ability').some((r) => r.slot.action.id === id)) return false;
-  return own(w.cds, id) && w.cds[id] > int(inst.atMs);
+  const names = movesNamed(id);
+  if (!slotsFor(h, 'ability').some((r) => names.includes(r.slot.action.id))) return false;
+  return names.some((n) => own(w.cds, n) && w.cds[n] > int(inst.atMs));
 }
 
 /**

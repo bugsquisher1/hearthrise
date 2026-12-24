@@ -165,7 +165,7 @@ const mutants = [
   { name: 'the ruling drifts to 6 stacks', case: 'bleed-max-5',
     edits: [['src/data/statuses.js', 'durationMs: 6000, maxStacks: 5,', 'durationMs: 6000, maxStacks: 6,']] },
   { name: 'bleed deals ember', case: 'bleed-is-physical',
-    edits: [['src/data/statuses.js', "damageType: 'physical',", "damageType: 'ember',"]] },
+    edits: [['src/data/statuses.js', "    damageType: 'physical',\n", "    damageType: 'ember',\n"]] },
   { name: 'stacks are not persisted', case: 'stack-survives-a-cut',
     edits: [['src/core/hunt/status.js', "unit: Object.freeze([['statuses', 'json']])", 'unit: Object.freeze([])']] },
   { name: 'the unit book counts a bleed tick twice (lane/a-hp-zero)', case: 'born-book-counts-a-tick-once',

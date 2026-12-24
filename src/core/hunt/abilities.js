@@ -45,17 +45,17 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf, isMove, pairedWith } from '../../data/abilities.js';
 import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
 import { SURGE_MULT_PM } from '../../data/jewelry.js';
 import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
-import { landHit, PIPE_TOP } from './damage.js';
+import { landHit, PIPE_TOP, AGAIN } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
 import { roadShare } from './road-rows.js';
-import { challengeable, challengeFrom, holderTank } from './targeting.js';
+import { challengeable, challengeFrom, holderTank, shedFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
 import { applyStatus, statusRow, stretchStatus, spendCastPm } from './status.js';
@@ -163,7 +163,10 @@ function targetFor(inst, hero, h, row, sc, cx) {
        also be under the one this cast lands (firstUsable: it needs the version's numbers), and a recast refunds
        what is left of it (shieldRefund). A stance (`selfStatus`, Stand Fast) is also taken at full Health while a monster winds up a
        blow that covers the hero: that blow is what the stance is for. */
-    case 'self': return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
+    /* A WAGER (`costHpPm`, Red Wager): never while one stands, and only with twice its price in Health to spare */
+    /* A STANCE THAT HELPS AT FULL HEALTH (a raised next cast, a quick hand or thorns: Grudge, Dug In, Bristle, the wager): never while one stands */
+    case 'self': if (row.selfStatus && readies(statusRow(row.selfStatus))) return !holds(hero, row.selfStatus) && !(row.costHpPm && int(hero.hp) <= 2 * priceHp(hero, row)) ? hero : null;
+      return pct(hero) < 100 || (row.selfStatus && castsCovering(inst, [hero]).length > 0) ? hero : null;
     case 'ally': {
       /* An ally heal takes a wounded ally; an ally SHIELD (Protective Ward) a wounded one holding no shield (or, with a refunding ward,
          Lasting Ward, one holding this caster's own shell chipped under what the cast lands: recastable). Its reach is the hero's and the
@@ -177,6 +180,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
     /* A party HEAL fires while any hero is hurt (it heals those in its radius). A party SHIELD (Shelter) needs a living, wounded hero
        within its radius, the caster too, holding no shell: a party already shelled waits, so no shell is cast for nothing. */
     case 'party': {
+      /* (a status alone, Held Breath: in a fight, never while the caster holds it) */
+      if (row.allyStatus && !heals(row) && !shells(row)) return mons.length > 0 && !holds(hero, row.allyStatus) ? hero : null;
       if (!shells(row)) return allies(inst, hero).some((a) => pct(a) < 100) ? hero : null;
       const r2 = row.radius * row.radius;
       return allies(inst, hero).some((a) => pct(a) < 100 && !(int(a.shield) > 0) && (a === hero || dist2(a, hero) <= r2)) ? hero : null;
@@ -313,7 +318,8 @@ export function gateOf(hero, h, row, atMs) {
   if (!row || !row.active) return 'inactive';
   const skip = ACTION_SET_SKIPS[h.actionSet] || ACTION_SET_SKIPS.hunt;
   if ((skip.rune && row.rune) || (skip.area && AREA_TARGETS.includes(row.target))) return 'action_set';
-  if (readyAt(hero.cds, row.id) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';
+  /* (ONE OF A PAIR waits out the other's clock too: a bar changed in a hunt puts Hailfall in Fireball's place, never beside it) */
+  if (readyAt(hero.cds, row.id) > atMs || readyAt(hero.cds, pairedWith(row.id)) > atMs || clockOf(hero, row, atMs) === null) return 'cooldown';
   if (readyAt(hero.lanes, row.lane) > atMs) return 'lane';
   /* (lane/signatures-batch-4) a cast its worn Signature pays another way waits on no mana (signature-costs.js castCostOf) */
   if (int(hero.mana) < row.mana && !paysWithoutMana(hero, row, row.mana, atMs)) return 'mana';
@@ -476,6 +482,12 @@ function situationPm(inst, u, row, m) {
   return pm;
 }
 
+/* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns;
+
+/* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
+const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
+
 /* A SPELL'S LEECH (abilities.js `leechPm`, Reave): leechPm permille of the HP one of its hits took comes back to the caster, cut on a
    Withered caster (heal-cut.js) and capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
    comes from already was. Draws nothing. A wiki formula: back = floor(hpTaken x leechPm / 1000). */
@@ -535,6 +547,8 @@ function effect(inst, u, row, t, sc, v) {
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
     if (row.leechPm) leechBack(u, row, r.dmg, sc);
+    /* (ready again once this monster falls: `again`, Press On; damage.js landHit reads it, its lane still waits) */
+    if (row.again) u.cds = Object.assign({}, u.cds || {}, r.killed || r.felled ? { [row.id]: sc.atMs } : { [AGAIN + row.id]: m.id });
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
   };
@@ -570,6 +584,8 @@ function effect(inst, u, row, t, sc, v) {
   /* (a hero that reacts to its own cast keeps the heals it lands, [hero, the heal's amount] in order: heal-rules.js landHeal writes them,
      a reaction's heal 'again' reads them, lane/signatures-batch-5: Brewer's Apron) */
   if (tally) cast.healed = tally.healed;
+  /* a status on a hero (`selfStatus`, `allyStatus`), at the caster's own blow and the version's rune tier (what thorns land by) */
+  const lay = (id, a) => applyStatus(inst, a, statusRow(id), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1 }, sc);
   switch (row.target) {
     case 'taunt': challengeFrom(inst, sc, u); break;
     case 'mark':
@@ -593,8 +609,9 @@ function effect(inst, u, row, t, sc, v) {
       const reached = Number.isInteger(row.maxHits) ? hit.slice(0, row.maxHits) : hit;
       /* how many it covers, on each of its blows (a worn Trait's enemies_in_aoe, src/core/hunt/trait-rules.js) */
       hitTag.area = reached.length;
+      /* (a shape that lands only its status strikes nothing: Hush) */
       for (const m of reached) {
-        strike(m);
+        if (landsBlow(row)) strike(m);
         afflict(m);
       }
       for (const m of reached) answer(m);
@@ -609,14 +626,18 @@ function effect(inst, u, row, t, sc, v) {
     case 'self':
       to = u;
       /* (a stance beside its heal: `selfStatus`, Stand Fast) */
-      if (row.selfStatus) applyStatus(inst, u, statusRow(row.selfStatus), { u: u.id, maxHit: 1, runeTier: 1 }, sc);
+      if (row.selfStatus) for (let i = 0; i < (row.selfStacks || 1); i++) lay(row.selfStatus, u);
       if (heals(row)) { healOne(u, u, amount().heal, sc, sg, row, piped, cast); break; }
-      offerShield(sc, u, u, amount().shield);
+      /* (the monsters on it turn away once its stance stands, so none picks it again: `sheds`, Slip Away) */
+      if (row.sheds) shedFrom(inst, sc, u);
+      if (shells(row)) offerShield(sc, u, u, amount().shield);
       break;
     /* AN ALLY row lands on its target, and with more targets (fx.extra, Twin Ward) on the next the row's own rule takes; a shell with pieces
        through heal-rules.js landShell (its per-target output, a heal of it) */
     case 'ally':
       if (heals(row)) { for (const o of allyTargets(inst, u, row, t)) healOne(u, o, amount(o).heal, sc, sg, row, piped, cast); break; }
+      /* (a ward that also lays a status: `allyStatus`, Thorn Ward) */
+      if (row.allyStatus) for (const o of allyTargets(inst, u, row, t)) lay(row.allyStatus, o);
       if (fx) { for (const o of allyTargets(inst, u, row, t)) landShell(u, o, amount(o).shield, sc, row, cast); break; }
       to = t;
       offerShield(sc, u, t, amount().shield);
@@ -629,6 +650,8 @@ function effect(inst, u, row, t, sc, v) {
         if (!(a === u || dist2(a, u) <= row.radius * row.radius)) continue;
         to = a;
         if (heals(row)) { healOne(u, a, amount().heal, sc, sg, row, piped, cast); continue; }
+        if (row.allyStatus) lay(row.allyStatus, a);
+        if (!shells(row)) continue;
         if (fx) { landShell(u, a, amount().shield, sc, row, cast); continue; }
         offerShield(sc, u, a, amount().shield);
       }
@@ -686,6 +709,8 @@ export function fire(inst, u, pick, sc) {
     if (cost.hp > 0) u.hp = int(u.hp) - cost.hp;
     u.cds = Object.assign({}, u.cds || {}, cost.writes);
   }
+  /* (a wager's price in Health: `costHpPm`, Red Wager; the pick already kept twice it) */
+  if (row.costHpPm) u.hp = Math.max(1, int(u.hp) - priceHp(u, row));
   const refund = shieldRefund(u, row, paid, pm, inst);
   /* (a refunding ward recast on an ally holding this caster's own shell, Lasting Ward: the same refund, wardRefund) */
   const wardBack = wardRefund(u, row, paid, pm, inst, pick.target);

@@ -63,7 +63,7 @@ export function checks(o = {}) {
   const five = { weapon: 'steel_sword', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', gloves: 'steel_gauntlets' };
   const broke = V.verdictFor(V.itemOf('mithril_helm'), hero(0, five)), crit = broke.changes.find((c) => c.key === 'critB');
   must('ID-1', broke.verdict === 'tradeoff' && crit && crit.delta < -0.02, 'a piece that breaks the set reads ' + broke.verdict + ' ' + JSON.stringify(broke.changes));
-  const hands = [['oak_crossbow', { weapon: 'longbow' }, 'downgrade', true], ['iron_sword', { weapon: 'stone_maul' }, 'tradeoff', true], ['iron_sword', { weapon: 'bronze_sword' }, 'upgrade', false], ['maple_bow', { weapon: 'longbow' }, 'upgrade', false]];
+  const hands = [['oak_crossbow', { weapon: 'longbow' }, 'downgrade', false], ['iron_sword', { weapon: 'stone_maul' }, 'tradeoff', true], ['iron_sword', { weapon: 'bronze_sword' }, 'upgrade', false], ['maple_bow', { weapon: 'longbow' }, 'upgrade', false]];
   for (const [id, eq, v, freed] of hands) { const r = V.verdictFor(V.itemOf(id), hero(0, eq)); must('ID-1', r.verdict === v && r.freed === freed, id + ' over ' + eq.weapon + ' reads ' + r.verdict + ', off-hand ' + (r.freed ? 'empty' : 'as it was')); }
   /* a Catacombs helmet's Damage and Healing is a number of every role: the plain helm a tier up gives it away, so it is no plain Upgrade (gear check 2026-12-23 G18) */
   const cap = V.verdictFor(V.itemOf('rune_helm'), hero(0, Object.assign({}, melee, { helmet: 'cranemans_helm' }), 85)), might = cap.changes.find((c) => c.key === 'mightPm');

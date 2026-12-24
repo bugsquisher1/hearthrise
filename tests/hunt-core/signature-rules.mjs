@@ -744,6 +744,11 @@ const cases = {
     if (w.eff(w.a) !== -40) return 'the cut did not come back with the next Spring Tide: ' + w.eff(w.a);
     w.g.alive = false;
     if (w.eff(w.a) !== 0) return 'the Chain held on after its wearer fell: ' + w.eff(w.a);
+    /* Held Breath stands in Spring Tide's place and its recharge counts the same */
+    const held = play(['greater_mend', 'held_breath']);
+    if (held.eff(held.a) !== 0) return 'the cut held before Held Breath was cast: ' + held.eff(held.a);
+    held.g.cds = { held_breath: 5100 };
+    if (held.eff(held.a) !== -40) return 'with Held Breath recharging a far ally takes ' + held.eff(held.a) + ' (want -40)';
     return null;
   },
   'near-fall-ready': (M) => {
@@ -810,7 +815,7 @@ const cases = {
   'ice-stokes-fire': (M) => {
     /* #24 Stoker's Ring (reshaped, lane/designer-sig-batch4: the echo on a chilled target read 0.2 pace steps, its moment rare): an Ice rune
        spell's cast Stokes its caster, and its next Fire rune spell casts 45% stronger and spends it; a Fire spell's own cast Stokes nothing */
-    const play = (worn, first) => {
+    const play = (worn, first, next = 'fireball') => {
       const u = H(M, 1, 10, 3, 'mage', { mana: 9000, maxMana: 9000, maxHit: 60 });
       const m = E(M, 10, 0, 12, 3, 2, { hp: 90000, maxHp: 90000 }), n = E(M, 11, 0, 12, 4, 2, { hp: 90000, maxHp: 90000 });
       const inst = fight(M, [u, m, n]);
@@ -820,10 +825,10 @@ const cases = {
       const sc = sc2(M, 65);
       M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
       const stoked = stacksOf(u, 'stoked').length, onMonster = stacksOf(m, 'stoked').length;
-      inst.heroes = { 1: entry(M, ['fireball'], 8) }; u.cds = {}; u.lanes = {};
+      inst.heroes = { 1: entry(M, [next], 8) }; u.cds = {}; u.lanes = {};
       M.abilities.castAbilities(inst, sc); M.RX.drainReactions(inst, sc);
       const cast = (id) => sc.events.filter((e) => e.type === 'cast' && e.ability === id);
-      return { stoked, onMonster, spent: stacksOf(u, 'stoked').length, first: cast(first).length, power: cast('fireball').map((e) => e.power) };
+      return { stoked, onMonster, spent: stacksOf(u, 'stoked').length, first: cast(first).length, power: cast(next).slice(next === first ? 1 : 0).map((e) => e.power) };
     };
     const w = play(true, 'frost_lance'), p = play(false, 'frost_lance'), f = play(true, 'fireball');
     if (w.first !== 1 || p.first !== 1 || w.power.length !== 1 || p.power.length !== 1 || !(p.power[0] > 0)) return 'CONTROL: the casts ' + JSON.stringify([w, p]);
@@ -831,6 +836,10 @@ const cases = {
     if (w.power[0] !== Math.floor((p.power[0] * 1450) / 1000)) return 'the next Fireball cast at ' + w.power[0] + ' (want 45% over ' + p.power[0] + ')';
     if (w.spent) return 'Stoked was not spent on the Fireball';
     if (f.stoked) return 'a Fireball (a Fire rune spell) Stoked its caster';
+    /* the late halves of the Wand's pairs change rune: Hailfall (Ice) answers to Fireball's name and Ember Dart (Fire) to Frost Lance's */
+    const dart = play(true, 'hailfall', 'ember_dart'), bare = play(false, 'hailfall', 'ember_dart'), ice = play(true, 'hailfall', 'hailfall'), iceBare = play(false, 'hailfall', 'hailfall');
+    if (dart.stoked !== 1 || dart.power[0] !== Math.floor((bare.power[0] * 1450) / 1000) || dart.spent) return 'an Ember Dart after a Hailfall cast at ' + dart.power[0] + ' (want 45% over ' + bare.power[0] + '), Stoked ' + dart.stoked + ' then ' + dart.spent;
+    if (ice.power[0] !== iceBare.power[0] || !ice.spent) return 'a Hailfall (an Ice rune spell) spent its own Stoked: ' + ice.power[0] + ' over ' + iceBare.power[0];
     return null;
   },
   'rune-save': (M) => {
@@ -2015,15 +2024,17 @@ const mutants = [
   { name: 'the Pavise guards only the tank', case: 'taunt-party-guard', edits: [[SG, "{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded'", "{ on: 'taunt', do: 'boon', to: 'self', status: 'guarded'"]] },
   { name: 'a taunt names no monsters', case: 'taunt-armor-break', edits: [[TG, "queueOn(inst, k, 'taunt', { n: took.length, list: took })", "queueOn(inst, k, 'taunt', { n: took.length })"]] },
   { name: 'an ally near its line queues nothing', case: 'near-fall-ready', edits: [[DM, "queueOn(inst, h, 'near_fall', { t: target });", ';']] },
-  { name: 'the Chain holds with Spring Tide ready', case: 'recharge-party-guard', edits: [[SA, "  return own(w.cds, id) && w.cds[id] > int(inst.atMs);", '  return true;']] },
-  { name: 'the Chain works with Spring Tide off the bar', case: 'recharge-party-guard', edits: [[SA, "  if (!slotsFor(h, 'ability').some((r) => r.slot.action.id === id)) return false;\n", '']] },
+  { name: 'the Chain holds with Spring Tide ready', case: 'recharge-party-guard', edits: [[SA, "  return names.some((n) => own(w.cds, n) && w.cds[n] > int(inst.atMs));", '  return true;']] },
+  { name: 'the Chain works with Spring Tide off the bar', case: 'recharge-party-guard', edits: [[SA, "  if (!slotsFor(h, 'ability').some((r) => names.includes(r.slot.action.id))) return false;\n", '']] },
+  { name: 'the Chain works with Spring Tide alone, not the ability in its place', case: 'recharge-party-guard', edits: [[SA, 'const names = movesNamed(id);', 'const names = [id];']] },
   { name: 'the Chain covers only its wearer', case: 'recharge-party-guard', edits: [[SA, "a.to === 'party' || w === unit", 'w === unit']] },
   { name: 'the Chain at 8%', case: 'recharge-party-guard', edits: [[SG, "aura: { takenPm: -40, to: 'party', after: 'spring_tide' }", "aura: { takenPm: -80, to: 'party', after: 'spring_tide' }"]] },
   { name: 'a self boon lands on the cast\'s monster', case: 'cast-steeped', edits: [[SG, "do: 'boon', to: 'self', status: 'steeped' }", "do: 'boon', status: 'steeped' }"]] },
   { name: 'the Waders heal 3%', case: 'kill-heal-any', edits: [[SG, "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 40 }]", "reacts: [{ on: 'kill', do: 'heal', to: 'self', pm: 30 }]"]] },
   { name: 'family is never read', case: 'ice-stokes-fire', edits: [[RQ, '(row.family === undefined || familyOf(ctx.ability) === row.family)', 'true']] },
   /* (lane/designer-sig-batch4) the Ring at the 60% that read 15.6 pace steps on Pyre Field, over the band (45% read 12.5) */
-  { name: 'the Stoker\'s Ring at 60%', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])", "castPm: 600,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])"]] },
+  { name: 'the Stoker\'s Ring at 60%', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castElement: 'ember'", "castPm: 600,\n    castElement: 'ember'"]] },
+  { name: 'the Stoker\'s Ring reads a spell\'s name', case: 'ice-stokes-fire', edits: [[STD, "castPm: 450,\n    castElement: 'ember'", "castPm: 450,\n    castOf: Object.freeze(['fireball', 'flame_strike', 'flame_volley'])"]] },
   { name: 'the Stoker\'s Ring Stokes on a Fire spell', case: 'ice-stokes-fire', edits: [[SG, "{ on: 'cast', family: 'ice', do: 'boon', to: 'self', status: 'stoked' }", "{ on: 'cast', do: 'boon', to: 'self', status: 'stoked' }"]] },
   { name: 'a saved rune is paid anyway', case: 'rune-save', edits: [[AB, '  if (save && save.drop) pick = Object.assign({}, pick, { lines: pick.lines.slice(1), saved: pick.lines[0].id });\n', '']] },
   /* (lane/designer-sig-batch4: the Candle saves every Ice rune spell, so no shipped row reads the count; the count's mutant "the Candle's

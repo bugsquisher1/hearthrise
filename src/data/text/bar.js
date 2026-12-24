@@ -92,6 +92,7 @@ export const BAR_TEXT = Object.freeze({
   effect_blow_enemy_hits_el: 'Target: {hits} × {pct}% of basic attack damage as {element}',
   /* a heal or a shell reads the same; a weapon's own recovery heals a share of your max HP (abilities.js healPm, shieldPm, healHpPm) */
   effect_heal_blow: 'Heals for {pct}% of basic attack damage',
+  effect_heal_blow_over: 'Heals for {pct}% of basic attack damage over {secs}s',
   effect_heal_hp: 'Heals {pct}% of your max HP',
   effect_shield_blow: 'Shield: {pct}% of basic attack damage',
   /* what a status does to the monster it lands on, from its row (statuses.js durationMs, slowPm, takenPm) */
@@ -107,13 +108,26 @@ export const BAR_TEXT = Object.freeze({
   effect_few: '+{pct}% damage with {n} or fewer enemies in combat',
   effect_vs_status: '+{pct}% damage to enemies with {status}',
   effect_opens: '+{pct}% damage to this target until you hit another',
+  effect_again: 'Cooldown resets when the target dies',
   effect_leech: 'Heals for {pct}% of damage dealt',
   effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs}s',
   effect_guard: 'Damage taken reduced by {pct}% for {secs}s',
+  effect_guard_hits: 'Next {n} hits taken deal {pct}% less damage, for up to {secs}s',
+  effect_next: 'Next {action} within {secs}s: +{pct}% damage',
+  effect_cost_health: 'Costs {pct}% of max health',
+  effect_gathers: 'Each hit taken increases its damage by {pct}%, up to {max}%',
+  effect_thorns: 'Attackers take {pct}% of basic attack damage per hit for {secs}s',
+  effect_quick: 'Basic attacks {pct}% faster for {secs}s',
+  effect_exposed: 'Hero takes {pct}% more damage for {secs}s',
+  effect_patch_slows: 'Enemies on it deal {pct}% less damage',
+  effect_deepens: 'Each hit by this hero adds a stack of {status}, up to {n}',
   effect_cleanse: 'Removes harmful effects',
   effect_status_for_armor: 'Causes {status} for {secs}s: enemy armor −{pct}%',
   effect_status_for_ticks: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second',
   effect_patch: '{status} for {secs}s: {pct}% of basic attack damage per second',
+  effect_status_for_pierces: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second, ignores armor',
+  effect_status_for_silence: 'Causes {status} for {secs}s: enemy can\'t use abilities',
+  effect_shed: 'Enemies attack other heroes for {secs}s',
   /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
@@ -181,6 +195,8 @@ export const BAR_TEXT = Object.freeze({
   heal_warning_eat: 'Eat earlier',
   heal_warning_heal: 'Heal earlier',
   blocked_by: 'Never fires. {action} in slot {slot} always goes first.',
+  /* two abilities of one pair (abilities.js `pair`): a bar plays the first */
+  pair_blocked: 'Never fires. Exclusive with {action} in slot {slot}.',
   shared_cooldown: 'Shares a cooldown with {action} in slot {slot}.',
   holding: 'All monsters are already attacking this hero. Challenge has no effect.',
   /* A spell that casts only in a party (abilities.js `party`, the tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only"):

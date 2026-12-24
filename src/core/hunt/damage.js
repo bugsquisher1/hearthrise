@@ -51,7 +51,7 @@ import { reaches } from './shooters.js';
 import { splashOn, roleMaxHit, rowOf as standsIn } from './monster-roles.js';
 import { monsterArmorPm } from './monster-formula.js';
 import { elementOnHeroOf } from '../../data/elements.js';
-import { applyStatus, statusRow, spendFlag, spendOnce } from './status.js';
+import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
 import { roadDealt, roadTaken } from './road-rows.js';
@@ -131,6 +131,8 @@ const armourVs = (inst, target, source) => (target.armour
 /* A monster's element permille `el` for a hit tagged `ability`: a weakness (over 1000) at the tag's `weakPm` share, else `el` itself. */
 const weakShare = (el, ability) => (el > 1000 && ability && Number.isInteger(ability.weakPm) ? 1000 + Math.floor(((el - 1000) * ability.weakPm) / 1000) : el);
 
+/* A TICK THAT GOES THROUGH ARMOR (statuses.js `pierces`, the bow's Barbed Arrow): the monster's defence and its role's armor are not read */
+const pierces = (ability) => !!ability && ability.pierces === true;
 /* A MONSTER'S DEFENCE AGAINST A BLOW (combat.js defenceReduction), moved by its statuses' armorPm (status-effects.js: Armor Break -250
    keeps three quarters): floor(reduction x (1000 + armorPm) / 1000), never under 0. Unmoved, the reduction itself. */
 function defenceKept(inst, target) {
@@ -171,10 +173,10 @@ export function hurt(inst, target, amount, source, element, ability, rng) {
   let n = Math.max(0, Math.floor(amount));
   /* A HIT THAT LANDS PART OF A WEAKNESS (`weakPm`, abilities.js: the fist line's strikes, half): the monster's bonus over 1000 at that
      share, a resistance in full (a wiki formula: weak = 1000 + floor((el - 1000) x weakPm / 1000) when el > 1000). */
-  if (isMonster(target)) n = Math.floor((n * weakShare(el, ability)) / 1000) - defenceKept(inst, target);
+  if (isMonster(target)) n = Math.floor((n * weakShare(el, ability)) / 1000) - (pierces(ability) ? 0 : defenceKept(inst, target));
   /* A FORMULA MONSTER'S ARMOR (monster-formula.js monsterArmorPm, its role's armor): a share of the blow, moved by the same statuses'
      armorPm as its defence (Armor Break -250 keeps three quarters); 0 on a hand row */
-  const arm = isMonster(target) ? armorKept(inst, target) : 0;
+  const arm = isMonster(target) && !pierces(ability) ? armorKept(inst, target) : 0;
   if (arm > 0 && n > 0) n = Math.floor((n * (1000 - arm)) / 1000);
   if (ability && Number.isInteger(ability.mult)) n = Math.floor((n * ability.mult) / 1000);
   /* A CALLED BOSS BEHIND HIS ADDS takes his guard's share of every blow (boss-phases.js); any other monster all of it. */
@@ -224,7 +226,7 @@ function pipedBlow(inst, target, mean, source, element, ability, el, rng) {
   if (isMonster(target)) mult = (mult * guardPmOf(inst, target)) / 1000;
   /* a formula monster's role armor (monsterArmorPm, Armor Break moving it: armorKept) is a share of the blow on the scale too: the monster
      formula wrote its health net of it, so secondsToKill holds and an answer that strips it is a real gain in kill time */
-  const arm = isMonster(target) ? armorKept(inst, target) : 0;
+  const arm = isMonster(target) && !pierces(ability) ? armorKept(inst, target) : 0;
   if (arm > 0) mult = (mult * (1000 - arm)) / 1000;
   mult = (mult * stanceOf(source).dealt * stanceOf(target).taken) / 1000000;
   return { source, target, mean: Math.max(0, mean), mult, el: isMonster(target) ? weakShare(el, ability) : el, ward: !!element && element !== 'physical', element: element || null, weaponPm: typePm(inst, source, target),
@@ -244,6 +246,9 @@ function landOn(inst, target, source, n, exact) {
   /* `over`: what the blow had past the HP it took (an overkill, reactions.js carry) */
   return { dmg, absorbed, killed: target.hp <= 0, ...(felled ? { felled } : {}), over: Math.max(0, n - absorbed - dmg) };
 }
+
+/** The key, among a hero's cooldowns, of the monster its cast of an `again` row struck last (abilities.js, Press On): this and the row's id. */
+export const AGAIN = '~again:';
 
 /**
  * Land a blow and tell the client: the one place a `dmg` / `kill` event
@@ -312,8 +317,10 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   if (r.dmg > 0) roomHurt(inst, sc, target, source);
   if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));
   /* (lane/signatures-batch-5) A ONE-BLOW CUT ON THE TARGET (statuses.js `once` on the taken side, Braced: Teamster's Mitts) held for this
-     blow, shell or not, and is spent now; a tick is no blow */
-  if (isHero(target) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) spendOnce(target, sc, 'takenPm');
+     blow, shell or not, and is spent now; a tick is no blow. A GRUDGE (`gathers`) counts the same blow */
+  if (isHero(target) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) { spendOnce(target, sc, 'takenPm'); gather(target, sc); }
+  /* A WOUND THIS HERO LAID deepens on each of its blows (statuses.js `deepens`) */
+  if (isMonster(target) && u !== null && isHero(source) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) deepen(target, u, sc);
   /* A SHIELD THAT BROKE (it held before this blow and is spent now): `shield_break` names the hero who cast it (`by`) and the blow's
      dealer (`u`), so the bar's triggers and the report read one event (abilities.js offerShield writes every shield). */
   if (shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0)) {
@@ -327,6 +334,15 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
+  /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */
+  if (r.killed || r.felled) for (const h of inst.world.units) if (h.cds && isHero(h)) for (const k in h.cds) if (k.startsWith(AGAIN) && h.cds[k] === target.id) { h.cds = Object.assign({}, h.cds, { [k.slice(AGAIN.length)]: sc.atMs }); delete h.cds[k]; }
+  /* THORNS (statuses.js `thorns`, Bristle and Thorn Ward): what struck the hero takes each one's hit from the hero who cast it, after the blow, shell or not */
+  if (isHero(target) && target.alive === true && source && isMonster(source) && !(ability && ability.dot) && Array.isArray(target.statuses) && target.statuses.length) {
+    for (const th of thornsOf(target)) {
+      const by = inst.world.units.find((x) => x.id === th.by) || target;
+      if (source.alive === true) landHit(inst, sc, by, source, stepsOn(inst) ? th.amount : Math.max(1, Math.floor(th.amount)), th.type, { id: th.id, dot: true });
+    }
+  }
   /* THE GUARD'S SHARE (landOn `guard`, Bodyguard): what it took off this blow lands on the guard as it is, after it */
   if (reactorsOf(inst).length) noteMoments(inst, source, target, before, r, ability, crit, shieldBy !== undefined && r.absorbed > 0 && !(target.shield > 0) ? shieldBy : null, shieldBy);
   /* (the save's fall back: the pull breaks off now, on the scale, in a fight: fall-save.js fallBackNow) */
@@ -386,8 +402,13 @@ function focusBack(u, t) {
 /* A CRIT is gear (critB + the set bonus + a crit buff, combat.js playerCombatRolls
    critChance): rolled only on a landed hero blow and only when the chance is
    above zero, so a hero with no crit draws no extra number. */
-/* A unit that swings waits the one basic-attack interval for its next, slowed by a Chill on it as it swings (slowed). */
-export function restart(u, inst) { u.swingLeftMs = slowed(u, COMBAT_BALANCE.tickMs, inst); }
+/* A unit that swings waits the one basic-attack interval for its next, slowed by a Chill on it as it swings (slowed), and shorter while it is quick
+   (statuses.js quickPm, Dug In): ceil(ms x 1000 / (1000 + quickPm) / stepMs) x stepMs. */
+export function restart(u, inst) { u.swingLeftMs = slowed(u, quickened(u, COMBAT_BALANCE.tickMs), inst); }
+function quickened(u, ms) {
+  const pm = effectPm(u, 'quickPm');
+  return pm > 0 ? Math.ceil((ms * 1000) / ((1000 + pm) * HUNT_TUNING.stepMs)) * HUNT_TUNING.stepMs : ms;
+}
 
 /* (a monster's swing, its only caller: on the Danger scale its ROLE's share of the blow, monster-roles.js roleMaxHit; the row's off it) */
 function swing(inst, sc, u, t, accuracy, maxHit, critChance) {

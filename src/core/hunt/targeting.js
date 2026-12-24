@@ -33,6 +33,7 @@ import { sideOf, isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
 import { reaimOf } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
+import { hasEffect } from './status-effects.js';
 
 /* holdMs: ms a Challenged monster stays on its challenger (no other Challenge takes it meanwhile).
    The Challenge's cooldown is the ability's own clock (abilities.js `cds`). leaderLast: the leader's last target (TG-04).
@@ -175,7 +176,7 @@ export function retarget(inst, m, id, sc) {
 export function peel(inst, sc, hero) {
   const row = roleOf(hero);
   const k = leaderOf(inst);
-  if (!row || !row.peel || !k || k === hero) return null;
+  if (!row || !row.peel || !k || k === hero || hasEffect(hero, 'unseen')) return null;
   const free = engaged(inst, hero).filter((m) => m.target === k.id && m.queued && !(m.holdMs > 0) && cheb(m, k) > 1);
   if (!free.length || sc.rng.int(1, 1000) > row.peel) return null;
   retarget(inst, free[0], hero.id, sc);
@@ -270,6 +271,25 @@ export function challengeFrom(inst, sc, k) {
   if (took.length) sc.emit(makeEvent('challenge', sc.atMs, { u: k.id }));
   if (took.length) queueOn(inst, k, 'taunt', { n: took.length, list: took });
   return took.length;
+}
+
+/**
+ * SLIP AWAY'S EFFECT (abilities.js `sheds`): every engaged monster on hero `u` that no Challenge holds and Hold Fast does not keep turns on whom it
+ * would take without `u` (its role's reach, else the holding tank, else the nearest hero standing). Alone, nothing turns. Answers how many turned.
+ */
+export function shedFrom(inst, sc, u) {
+  const others = livingHeroesOf(inst).filter((h) => h !== u && isAlly(u, h));
+  if (!others.length || lockedOn(u)) return 0;
+  const tank = holderTank(inst);
+  let n = 0;
+  for (const m of engaged(inst, u)) {
+    if (m.target !== u.id || m.holdMs > 0) continue;
+    const near = tank && tank !== u ? tank : others.reduce((a, b) => (dist2(b, m) < dist2(a, m) ? b : a));
+    const id = aimOf(inst, m, near.id);
+    if (id === null || id === u.id) continue;
+    retarget(inst, m, id, sc); m.queued = false; n++;
+  }
+  return n;
 }
 
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots

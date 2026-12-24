@@ -156,7 +156,7 @@ export const GEAR_STATS = f({
   "duskweave_pants": f({ iL: 120, defB: 27, atkB: -22, rangeAtkB: -17, magicAtkB: 52, magicStrB: 10 }),
   "duskwood_bow": f({ iL: 120, rangeAtkB: 61, rangeStrB: 49 }),
   "duskwood_codex": f({ iL: 120, defB: 16, magicAtkB: 19, magicStrB: 26 }),
-  "duskwood_crossbow": f({ iL: 120, rangeAtkB: 59, rangeStrB: 51 }),
+  "duskwood_crossbow": f({ iL: 120, rangeAtkB: 59, rangeStrB: 50 }),
   "duskwood_staff": f({ iL: 120, magicAtkB: 49, magicStrB: 67 }),
   "duskwood_wand": f({ iL: 120, magicAtkB: 57, magicStrB: 61 }),
   "eelskin_belt": f({ iL: 160, defB: 30, rangeAtkB: 27, magicAtkB: -8, critB: 0.051 }),
@@ -413,7 +413,7 @@ export const CUT_STEPS =
   " 8 10 12 14 16 1 2 3 6 9 12 15 17 20 1 3 7 12 19 25 30 36 41 1 2 5 9 13 18 21 25 29 1 1 2 4 6 8 10 12 13 1 1 2 3 5 6 8 9" +
   " 10 1 1 2 4 6 8 10 12 13 1 1 2 3 5 7 9 10 12 1 2 4 7 12 15 18 22 25 1 1 3 5 8 11 13 15 17 1 1 1 2 4 5 6 7 8 1 1 1 2 3 4 " +
   "5 5 6 1 1 1 2 4 5 6 7 8 3 5 8 11 14 17 20 23 4 7 10 14 18 22 25 29 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 " +
-  "14 17 20 23 4 7 11 16 20 24 28 32 3 5 8 11 14 17 20 23";
+  "14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32";
 // Each cut base's Fine piece (gear-cuts.js fineStatsOf): the fields it moves by place, and by how much, in the same order.
 export const FINE_STEPS =
   "01 01 02 01 02 01 01 01 01 01 02 02 03 04 03 03 03 03 01 02 02 02 03 03 02 03 02 01 01 01 01 01 01 01 01 01 01 01 01 01 " +
@@ -425,4 +425,4 @@ export const FINE_STEPS =
   "51 01 51 01 61 51 51 51 51 51 51 01 51 01,51 51 01,51 01 51 51 11,21 11,21 11,22 12,22 11,21 12,21 11,21 12,21 22 22 12," +
   "23 11,22 11,23 11,22 11,23 11,22 31 31,41 31,41 32,42 32,41 32,41 31,42 31,41 61 51,61 51,62 52,62 51,61 51,62 52,62 51," +
   "62 51,61 51,61 51,61 52,62 51,62 52,62 51,61 52,61 11,21 11,21 11,22 12,21 11,22 12,21 11,22 12,21 31,41 31,41 31,41 32," +
-  "41 31,41 31,41 32,41 32,42";
+  "41 31,41 31,42 32,41 32,42";

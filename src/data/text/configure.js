@@ -107,6 +107,10 @@ export const CONFIGURE_TEXT = Object.freeze({
   damage_taken: 'Enemy Damage Taken',
   taken_for: '+{pct}% for {secs}s',
   prevents: 'Prevents',
+  enemy_abilities: 'Enemy Abilities',
+  /* an ability that competes with another (abilities.js `pair`): the other's name, and the one a Save takes off the bar */
+  exclusive: 'Exclusive With',
+  replaces: 'Replaces',
   next_attack: 'Next Attack, {secs}s',
   interrupts: 'Interrupts',
   wind_up: 'Wind-Up',

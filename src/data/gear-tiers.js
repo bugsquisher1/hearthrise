@@ -181,7 +181,7 @@ const SHIPPED_FAMILIES = [
     ids:   ['stone_maul', 'iron_warhammer', 'steel_warhammer', 'mithril_warhammer', 'rune_warhammer', 'ember_warhammer', 'dawn_warhammer'],
   },
   {
-    /* A BOW FILLS BOTH HANDS (Tyler 2026-10-23, SHIELDS: a bow can't carry a shield; a crossbow and a shield can). */
+    /* A BOW FILLS BOTH HANDS, and so does a crossbow (the owner, 2026-12-23: only the sword and shield, and the javelin and shield to come, wear one). */
     key: 'bow', label: 'Bow', weaponType: 'ranged', skill: 'crafting', mat: 'plank', twoHanded: true,
     vmul: 105, lvOff: 5, planks: 3, thread: 2,
     names: ['Shortbow', 'Longbow', 'Willow Longbow', 'Maple Bow', 'Yew Bow', 'Runewood Bow', 'Duskwood Bow'],
@@ -224,7 +224,7 @@ const SHIPPED_FAMILIES = [
     ids:   [null, 'iron_hatchets', 'steel_hatchets', 'mithril_hatchets', 'rune_hatchets', 'ember_hatchets', 'dawn_hatchets'],
   },
   {
-    key: 'crossbow', label: 'Crossbow', weaponType: 'ranged', skill: 'crafting', mat: 'plank',   // wood-named, as the bow line is
+    key: 'crossbow', label: 'Crossbow', weaponType: 'ranged', discipline: 'crossbow', twoHanded: true, skill: 'crafting', mat: 'plank',   // wood-named, as the bow line is
     vmul: 100,
     /* tiers 5 to 7 as the hatchets' (Captain Hask at 5, beside his Yew Bow) */
     names: [null, 'Oak Crossbow', 'Willow Crossbow', 'Maple Crossbow', 'Yew Crossbow', 'Runewood Crossbow', 'Duskwood Crossbow'],

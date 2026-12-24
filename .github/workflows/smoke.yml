@@ -2501,6 +2501,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/page-mutant-shards.mjs
+      # tests/pair-picks.mjs
+      - name: One of a pair on the Action Bar - what a pick saves and what no screen adds
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/pair-picks.mjs
+          node tools/mutant-gate.mjs node tests/pair-picks.mjs --mutate
       # tests/party-one-unit-pure.mjs
       - name: A party reads as one unit (the top bar's frame, the town formation, one end line, the party's summary rows)
         if: ${{ !cancelled() }}

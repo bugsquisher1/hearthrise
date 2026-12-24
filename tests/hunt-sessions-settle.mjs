@@ -3118,8 +3118,7 @@ const DB_ARMS = {
     const CASES = [
       [SWORD, { weapon: 'practice_bow' }], [SWORD, { shield: 'practice_shield' }], [SWORD, { body: 'apprentice_body' }], [SWORD, { body: null }],
       [SWORD, { ammo: 'bronze_arrows' }], [SWORD, { helmet: 'bronze_helm' }], [SWORD, { weapon: 'iron_sword' }], [SWORD, { weapon: 'practice_sword' }],
-      [{ weapon: 'practice_crossbow', shield: 'practice_shield' }, { weapon: 'practice_bow', shield: null }],
-      [{ weapon: 'practice_crossbow', shield: 'practice_shield' }, { weapon: 'practice_bow' }],
+      [{ weapon: 'practice_crossbow' }, { weapon: 'practice_bow' }], [{ weapon: 'practice_crossbow' }, { shield: 'practice_shield' }],
       [{ weapon: 'practice_sword', shield: 'practice_shield' }, { shield: 'bronze_rimmed_shield' }],
       [{ weapon: 'practice_sword', shield: 'practice_shield' }, { weapon: 'practice_hatchets', shield: null }],
       [{ weapon: 'practice_sword', shield: 'practice_shield' }, { shield: 'practice_spellbook' }],
@@ -3151,7 +3150,7 @@ const DB_ARMS = {
      bronze helm) worn in the helmet slot, an iron helm pressed over it: at the landing the Rare goes back to the account's free pieces, its
      base never reaches the bag (hr_apply's PIECE-VERBS rule, 1072) and no unit is made. A plain bronze helm over it is the same swap
      (1716-plain-over-rare.sql: the press compared names and answered no_change).
-     (3) THE RULES READ THE PIECES ON THEIR WAY: a crossbow hero's two-handed bow on its way takes no shield after it (two_handed), so no
+     (3) THE RULES READ THE PIECES ON THEIR WAY: a two-handed weapon on its way takes no shield after it (two_handed), so no
      landing order can leave a two-handed weapon with an off-hand. */
   'HUNT-EQUIP-SEC': async (db, M) => {
     const problems = [];

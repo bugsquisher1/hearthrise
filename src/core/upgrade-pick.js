@@ -23,7 +23,7 @@ import { castsOf, spellRow, mends, SPELL_SWITCH } from '../data/monster-spells.j
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { armourWeights, maxHpFor, maxManaFor } from './vitals.js';
 import { armourValues } from './mitigation.js';
-import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
+import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem, shotArmOf } from '../data/hunt-roles.js';
 import { GEAR_STEPS, TRAITS, fixedTraitsOf } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
 
@@ -407,9 +407,9 @@ export function pickUpgrades(o) {
     chosen, prefer: chosen || (o && PREFER.has(o.prefer) ? o.prefer : null) };
   const ops = {}, picks = [], choices = [];
   /* THE QUIVER (playtest 2026-12-06): the highest rung the weapon looses and the hero meets (bag-model.js shotToLoad's rule) */
-  const role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null, rq = (id) => num(ITEMS[id].reqLv);
-  const shot = [...left.keys()].filter((id) => shootsItem(role, ITEMS[id]) && meets(ITEMS[id], ctx.skills, ctx.level)).reduce((a, id) => (!a || rq(id) > rq(a) ? id : a), null);
-  if (shot && !(shootsItem(role, ITEMS[worn.ammo]) && rq(worn.ammo) >= rq(shot))) {
+  const role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null, arm = shotArmOf(ITEMS[worn.weapon]), rq = (id) => num(ITEMS[id].reqLv);
+  const shot = [...left.keys()].filter((id) => shootsItem(role, ITEMS[id], arm) && meets(ITEMS[id], ctx.skills, ctx.level)).reduce((a, id) => (!a || rq(id) > rq(a) ? id : a), null);
+  if (shot && !(shootsItem(role, ITEMS[worn.ammo], arm) && rq(worn.ammo) >= rq(shot))) {
     picks.push({ slot: 'ammo', id: shot, replaces: worn.ammo || null, before: numbersOf(worn, ctx.level, true, ctx.skills), after: numbersOf({ ...worn, ammo: shot }, ctx.level, true, ctx.skills) });
     ops.ammo = worn.ammo = shot;
   }

@@ -1513,6 +1513,16 @@
         "bytes": 4259182,
         "on": "2026-12-24",
         "why": "v0.3.42: free supplies in the world boss's room (S-270), a party told before a Bold start and its Risk (1911, 1912), a death or a full bag as the leader chose (1913), and save rounds that run a page's look-ahead"
+      },
+      {
+        "bytes": 4259526,
+        "on": "2026-12-24",
+        "why": "v0.3.42: Equip Upgrades dresses each hero in its role's armor weight (upgrade-pick.js)"
+      },
+      {
+        "bytes": 4264589,
+        "on": "2026-12-24",
+        "why": "v0.3.42: crossbows fire bolts only: the rule, six bolts and their rows (S-291)"
       }
     ]
   }

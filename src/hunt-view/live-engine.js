@@ -179,7 +179,7 @@ export function slotTesterOf(world, grid, member, items, atMs) {
   const u = world && Array.isArray(world.units) ? world.units.find((x) => x.id === member.unitId) : null;
   const inst = { world, grid };
   if (!u || !u.alive || !engaged(inst, u).length) return null;
-  const h = { hs: member.hs, range: member.hero.range, ammo: member.hero.ammo, items };
+  const h = { hs: member.hs, range: member.hero.range, ammo: member.hero.ammo, arm: member.hero.arm || null, items };
   const target = world.units.find((x) => x.id === u.target) || null;
   return (slot) => {
     const t = testSlot(inst, u, h, slot, atMs);

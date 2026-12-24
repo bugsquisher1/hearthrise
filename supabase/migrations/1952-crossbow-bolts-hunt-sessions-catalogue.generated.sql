@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 92d0a9fe97f3b46794825a37e80bdd691596402e72e810b0acdccf215566e197
---   62 supplies, 236 hunts (named + training), 46 limits, 23 end reasons,
---   1426 vendor values, 48 store supplies paid per use, 5 target modes,
+--   digest: 93c2c5203e061988e00c7417f82a8476f3a85e49c6a50c5d08cda707fafe99ff
+--   68 supplies, 236 hunts (named + training), 46 limits, 23 end reasons,
+--   1426 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 24 abilities, 10 action-set options, 37 hunt grounds
 --
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
@@ -749,6 +749,7 @@ delete from public.hr_hunt_supplies;
 insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type) values
   ('bear_steak', 'heal', true, 210, null),
   ('bronze_arrows', 'ammo', true, 0, null),
+  ('bronze_bolts', 'ammo', true, 0, null),
   ('carrot_juice', 'mana', false, 0, null),
   ('carved_earth_rune', 'ammo', true, 0, null),
   ('carved_fire_rune', 'ammo', true, 0, null),
@@ -774,9 +775,11 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('cooked_trout', 'heal', true, 168, null),
   ('dawn_whetstone', 'ammo', false, 0, null),
   ('dawnpoint_arrows', 'ammo', true, 0, null),
+  ('dawnpoint_bolts', 'ammo', true, 0, null),
   ('ember_whetstone', 'ammo', false, 0, null),
   ('emberfruit_cordial', 'mana', false, 0, null),
   ('emberhead_arrows', 'ammo', true, 0, null),
+  ('emberhead_bolts', 'ammo', true, 0, null),
   ('etched_earth_rune', 'ammo', true, 0, null),
   ('etched_fire_rune', 'ammo', true, 0, null),
   ('etched_ice_rune', 'ammo', true, 0, null),
@@ -794,10 +797,12 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('iron_bolts', 'ammo', true, 0, null),
   ('iron_whetstone', 'ammo', false, 0, null),
   ('mithril_arrows', 'ammo', true, 0, null),
+  ('mithril_bolts', 'ammo', true, 0, null),
   ('mithril_whetstone', 'ammo', false, 0, null),
   ('pumpkin_cider', 'mana', false, 0, null),
   ('roast_wolf', 'heal', true, 120, null),
   ('rune_arrows', 'ammo', true, 0, null),
+  ('rune_bolts', 'ammo', true, 0, null),
   ('rune_whetstone', 'ammo', false, 0, null),
   ('scored_earth_rune', 'ammo', true, 0, null),
   ('scored_fire_rune', 'ammo', true, 0, null),
@@ -806,6 +811,7 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('scored_rupture_rune', 'ammo', true, 0, null),
   ('scored_water_rune', 'ammo', true, 0, null),
   ('steel_arrows', 'ammo', true, 0, null),
+  ('steel_bolts', 'ammo', true, 0, null),
   ('steel_whetstone', 'ammo', false, 0, null),
   ('tomato_juice', 'mana', false, 0, null),
   ('turnip_juice', 'mana', false, 0, null);
@@ -818,8 +824,10 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_carved_rupture_rune', 'ammo', 'carved_rupture_rune', 0, 0, 8, 2),
   ('plain_carved_water_rune', 'ammo', 'carved_water_rune', 0, 0, 8, 2),
   ('plain_dawnpoint_arrows', 'ammo', 'dawnpoint_arrows', 0, 0, 6, 2),
+  ('plain_dawnpoint_bolts', 'ammo', 'dawnpoint_bolts', 0, 0, 6, 2),
   ('plain_earth_rune', 'ammo', 'chalked_earth_rune', 0, 0, 1, 2),
   ('plain_emberhead_arrows', 'ammo', 'emberhead_arrows', 0, 0, 5, 2),
+  ('plain_emberhead_bolts', 'ammo', 'emberhead_bolts', 0, 0, 5, 2),
   ('plain_etched_earth_rune', 'ammo', 'etched_earth_rune', 0, 0, 5, 2),
   ('plain_etched_fire_rune', 'ammo', 'etched_fire_rune', 0, 0, 5, 2),
   ('plain_etched_ice_rune', 'ammo', 'etched_ice_rune', 0, 0, 5, 2),
@@ -837,8 +845,10 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_iron_arrows', 'ammo', 'iron_arrows', 0, 0, 1, 4),
   ('plain_iron_bolts', 'ammo', 'iron_bolts', 0, 0, 1, 3),
   ('plain_mithril_arrows', 'ammo', 'mithril_arrows', 0, 0, 2, 2),
+  ('plain_mithril_bolts', 'ammo', 'mithril_bolts', 0, 0, 2, 2),
   ('plain_poison_rune', 'ammo', 'chalked_poison_rune', 0, 0, 1, 2),
   ('plain_rune_arrows', 'ammo', 'rune_arrows', 0, 0, 3, 2),
+  ('plain_rune_bolts', 'ammo', 'rune_bolts', 0, 0, 3, 2),
   ('plain_rupture_rune', 'ammo', 'chalked_rupture_rune', 0, 0, 1, 2),
   ('plain_scored_earth_rune', 'ammo', 'scored_earth_rune', 0, 0, 3, 2),
   ('plain_scored_fire_rune', 'ammo', 'scored_fire_rune', 0, 0, 3, 2),
@@ -847,6 +857,7 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_scored_rupture_rune', 'ammo', 'scored_rupture_rune', 0, 0, 3, 2),
   ('plain_scored_water_rune', 'ammo', 'scored_water_rune', 0, 0, 3, 2),
   ('plain_steel_arrows', 'ammo', 'steel_arrows', 0, 0, 1, 2),
+  ('plain_steel_bolts', 'ammo', 'steel_bolts', 0, 0, 1, 2),
   ('plain_water_rune', 'ammo', 'chalked_water_rune', 0, 0, 1, 2),
   ('salted_lobster', 'heal', 'cooked_lobster', 216, 0, 15, 1),
   ('salted_shark', 'heal', 'cooked_shark', 396, 0, 44, 1),
@@ -863,14 +874,20 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
 delete from public.hr_hunt_action_ids;
 insert into public.hr_hunt_action_ids (type, id) values
   ('attack_with_item', 'bronze_arrows'),
+  ('attack_with_item', 'bronze_bolts'),
   ('attack_with_item', 'dawnpoint_arrows'),
+  ('attack_with_item', 'dawnpoint_bolts'),
   ('attack_with_item', 'emberhead_arrows'),
+  ('attack_with_item', 'emberhead_bolts'),
   ('attack_with_item', 'iron_arrows'),
   ('attack_with_item', 'iron_bolts'),
   ('attack_with_item', 'loaded'),
   ('attack_with_item', 'mithril_arrows'),
+  ('attack_with_item', 'mithril_bolts'),
   ('attack_with_item', 'rune_arrows'),
+  ('attack_with_item', 'rune_bolts'),
   ('attack_with_item', 'steel_arrows'),
+  ('attack_with_item', 'steel_bolts'),
   ('consume', 'bear_steak'),
   ('consume', 'carrot_juice'),
   ('consume', 'cooked_frostfin'),
@@ -3623,17 +3640,17 @@ insert into public.hr_boss_halls (hall_id, hunt_id, monster_id, key_item, limit_
 do $$
 declare v_role text; v_t text;
 begin
-  if (select count(*) from public.hr_hunt_action_ids) <> 37
+  if (select count(*) from public.hr_hunt_action_ids) <> 43
      or exists (select 1 from public.hr_hunt_action_ids where type = 'attack_with_item' and (id like '%\_rune' or id like '%\_whetstone'))
      or exists (select 1 from public.hr_hunt_action_ids a where not (a.type = 'attack_with_item' and a.id = 'loaded')
                  and not exists (select 1 from public.hr_items i where i.item_id = a.id)
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
-     or (select count(*) from public.hr_hunt_supplies) <> 62
+     or (select count(*) from public.hr_hunt_supplies) <> 68
      or (select count(*) from public.hr_hunt_travel) <> 236
      or (select count(*) from public.hr_hunt_limits) <> 46
      or (select count(*) from public.hr_hunt_end_reasons) <> 23
      or (select count(*) from public.hr_hunt_vendor_value) <> 1426
-     or (select count(*) from public.hr_hunt_basic_supplies) <> 48
+     or (select count(*) from public.hr_hunt_basic_supplies) <> 53
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
      or exists (select 1 from public.hr_hunt_basic_supplies where kind <> 'ammo' and sheaf <> 1)

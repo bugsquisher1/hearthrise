@@ -24,7 +24,7 @@ export const HOW_TO_PLAY = {
   'Hatchets or Club': 'Machadinhas ou Clava',
   'Hits hardest, up close': 'Bate mais forte, de perto',
   'Shoots from range': 'Atira de longe',
-  'Free Bronze Arrows': 'Flechas de Bronze Grátis',
+  'Free Bronze Arrows and Bolts': 'Flechas e Virotes de Bronze Grátis',
   'Wand and Spellbook': 'Varinha e Grimório',
   'Casts spells': 'Conjura feitiços',
   'Uses mana and drinks': 'Usa mana e bebidas',

@@ -9,15 +9,15 @@ Branch: `claude/rares-multi-select`. It ships after v0.3.41.
 
 ## Still to join
 - The abilities, Talents and Traits stack (it holds djrvqr and the stronger tank armor), once its changes are read again.
-- `fix/role-armor-weight` and `lane/crossbow-bolts`. Regenerate 1952 on the joined code, or it undoes 1931. In 1956, `hr_shot_arm` reads `hr_hunt_weapons.weapon_type` and maps `ranged` to `bow`.
-- After the last join, regenerate the catalogues (gen-alpha-catalogue, gen-store-prices, gen-hunt-sessions) as the last files.
+- Joined: `fix/role-armor-weight` d66a93e49e and `lane/crossbow-bolts` 78846e10d4 (S-291). Regenerate 1952 after the abilities join, or it undoes 1931. Test `hr_shot_arm` on the joined table.
+- After the last join, regenerate the catalogues again (gen-alpha-catalogue, gen-store-prices, gen-hunt-sessions) as the last files.
 
 ## Server files: the order, and what must not happen
 1. 1803, 1804, 1813, 1911, 1912, 1913. 1913 is the old 1823: it must follow 1911.
 2. 1924 to 1930. 1929 locks live tables: a quiet minute. If it rolls back on a deadlock, run it again.
 3. 1931 to 1949 and the hr-accrue deploy IN ONE GO, at a quiet minute. 1931 changes the world shape, so running hunts do not settle (Leave included) until the new engine is up. Nothing is lost.
    1931 and 1946 hold locks on live tables as well.
-4. 1950 to 1956, 1960 to 1962, then 1970 and 1971. Shared supplies wants a quiet minute and `tests/hunt-restock-race.mjs` green first.
+4. 1950 to 1956, BEFORE the engine deploy (or crossbow heroes stop shooting), and 1956 once more right before it. 1952, 1953 and 1955 carry the rune prices; regenerate them after the last join. Then 1970 and 1971. Shared supplies wants a quiet minute and `tests/hunt-restock-race.mjs` green first.
 - `2027-02-25-character-wipe.sql` is NEVER applied. It clears every hero on every account. The edit to it is for its own test only.
 - 1075, 1681, 1795 and `1304-beta-close` stay out, as before.
 

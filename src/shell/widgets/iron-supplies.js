@@ -111,7 +111,7 @@ function stockOf(sl, kind, set, count, worn) {
 }
 
 /**
- * The rules of one kind and the one used next: { kind, of (the last slot's: lastSlotOf), rules: [{ slot, sl, id, n, price, sheaf, some, on }], next (a rule, or null), low,
+ * The rules of one kind and the one used next: { kind, of (the last slot's: lastSlotOf), arm (the weapon that shoots it, or null), rules: [{ slot, sl, id, n, price, sheaf, some, on }], next (a rule, or null), low,
  * backed, dry (a shooter with nothing it can fire: ammo-plan.js noShot) }. `at` are the kind's slots (bar-groups.js), `count(sl, id)` what is carried. Ammunition's next is the shot no condition rules
  * (ammo-plan.js), which a shooter's worn ammunition is with no slot at all. Pure over the server's sections.
  */
@@ -133,7 +133,7 @@ export function supplyPlan(kind, at, set, { count, worn = null, bag = null, skil
   }
   const low = !!next && !set.free && next.price === null && next.n !== null && next.n <= (next.hone ? LOW_HONE : LOW);
   const backed = low && (next.stored === true || rules.some((r) => r !== next && r.slot !== next.slot && r.on && r.some && (r.price !== null || r.n > LOW)));
-  return { kind, of: kind === 'ammo' ? lastSlotOf(set.role) : null, rules, next, low, backed, dry: kind === 'ammo' && noShot(set, worn, bag, skills) };
+  return { kind, of: kind === 'ammo' ? lastSlotOf(set.role) : null, arm: (kind === 'ammo' && set.arm) || null, rules, next, low, backed, dry: kind === 'ammo' && noShot(set, worn, bag, skills) };
 }
 
 /* ── the sockets ── */

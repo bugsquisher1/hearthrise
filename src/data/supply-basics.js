@@ -151,6 +151,11 @@ export const BASIC_SUPPLIES = Object.freeze([
   shot('plain_rune_arrows', 'Plain Rune Arrows', 'rune_arrows'),
   shot('plain_emberhead_arrows', 'Plain Emberhead Arrows', 'emberhead_arrows'),
   shot('plain_dawnpoint_arrows', 'Plain Dawnpoint Arrows', 'dawnpoint_arrows'),
+  shot('plain_steel_bolts', 'Plain Steel Bolts', 'steel_bolts'),
+  shot('plain_mithril_bolts', 'Plain Mithril Bolts', 'mithril_bolts'),
+  shot('plain_rune_bolts', 'Plain Rune Bolts', 'rune_bolts'),
+  shot('plain_emberhead_bolts', 'Plain Emberhead Bolts', 'emberhead_bolts'),
+  shot('plain_dawnpoint_bolts', 'Plain Dawnpoint Bolts', 'dawnpoint_bolts'),
   /* THE STORE RUNES: one a family a tier, each the store's version of the crafted rune it partners. A cast on one lands that tier's
      version at BASIC_EFFECT_SHARE and needs that tier's level in the spell's skill (src/core/hunt/abilities.js runeFor), bought per
      cast only when the spell's slot names it. Priced STORE_RUNE_PRICE above. */
@@ -187,7 +192,7 @@ const FREE_RUNG = 'the free tier-1 rung, ammoPerShot 0, never spent';
 const HONE = 'a whetstone raises melee\'s ceiling, never its swing';
 
 /* THE FREE RUNG (12-targets 23.6): never made, sold, spent or bought back; its source is HERO_KIT (supplies-catalogue S3) */
-export const FREE_RUNGS = Object.freeze(['bronze_arrows']);
+export const FREE_RUNGS = Object.freeze(['bronze_arrows', 'bronze_bolts']);
 export const NO_STORE_PARTNER = Object.freeze(Object.assign(Object.create(null), {
   cooked_pikeperch: BY_SLOT, cooked_goldgill: BY_SLOT, cooked_frostfin: BY_SLOT, cooked_moonfish: BY_SLOT,
   roast_wolf: BY_SLOT, bear_steak: BY_SLOT,
@@ -304,6 +309,11 @@ export const SUPPLY_SHOP_OFFERS = Object.freeze([
   sellSupply('rune_arrows', 'ammo', 'plain_rune_arrows'),
   sellSupply('emberhead_arrows', 'ammo', 'plain_emberhead_arrows'),
   sellSupply('dawnpoint_arrows', 'ammo', 'plain_dawnpoint_arrows'),
+  sellSupply('steel_bolts', 'ammo', 'plain_steel_bolts'),
+  sellSupply('mithril_bolts', 'ammo', 'plain_mithril_bolts'),
+  sellSupply('rune_bolts', 'ammo', 'plain_rune_bolts'),
+  sellSupply('emberhead_bolts', 'ammo', 'plain_emberhead_bolts'),
+  sellSupply('dawnpoint_bolts', 'ammo', 'plain_dawnpoint_bolts'),
   /* every store rune's crafted partner, so the shop's bid for a crafted rune is capped at half the store's list like an arrow's
      (lane/econ-levers: the store's rune ladder is derived, and the cap keeps it above the bid, tests/craft-wages.mjs W-RUNE) */
   ...BASIC_SUPPLIES.filter((b) => b.kind === 'ammo' && /_rune$/.test(b.id)).map((b) => sellSupply(b.partner, 'ammo', b.id)),

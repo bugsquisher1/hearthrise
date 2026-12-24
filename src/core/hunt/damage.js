@@ -566,8 +566,8 @@ function pickShot(inst, u, h, t, sc) {
         return (Number(u.mana) || 0) >= mana ? { ammo: null, price: undefined, size: 1, aim: t, mana, magicXpMult: row.basic.magicXpMult } : { why: 'mana' };
       }
       const shoots = !!h && u.role === 'ranger';
-      /* Loaded ammo the worn weapon cannot shoot (hunt-roles.js shootsItem: a whetstone on a bow) is no shot. */
-      const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo));
+      /* Loaded ammo the worn weapon cannot shoot (hunt-roles.js shootsItem: a whetstone on a bow, arrows on a crossbow) is no shot. */
+      const fits = !!h && !!h.ammo && shootsItem(u.role, itemRow(h, h.ammo), h.arm);
       /* A bow or crossbow with nothing it can loose loaded has no shot: no swing (the lane waits, no_stock). */
       if (shoots && !fits) return { why: 'no_stock' };
       /* The worn ammo's own shot, else its store partner; neither: the next row. */
@@ -582,7 +582,7 @@ function pickShot(inst, u, h, t, sc) {
     if (row.melee || row.basic || !h) return null;
     /* AN ITEM THE WORN WEAPON CANNOT SHOOT IS NO SHOT (Andy 2026-10-23): the slot is passed over and the next
        one fires. A bow loosed Copper Whetstones (Melee ammo), one a shot, from a slot ahead of its arrows. */
-    if (!shootsItem(u.role, itemRow(h, id))) return null;
+    if (!shootsItem(u.role, itemRow(h, id), h.arm)) return null;
     const l = shotLine(h, id);
     if (!l.id || l.why) return { why: shotWait(l) };
     const size = footprintOf(slot, h);

@@ -157,7 +157,7 @@
 //   HUNT-EQUIP-SEC what the hunt's swap rules protect, measured on it (Security review of S-83): a whole plate set pressed 8 s and 2 s before
 //              a death the seeds showed still dies there and comes home whole, both doors (CONTROL: the plate worn from that instant lives);
 //              a worn Rare replaced in a hunt, by another helm or by a plain one of its own base, goes back to the free pieces and its base never
-//              reaches the bag; a two-handed bow on its way takes no shield after it. Mutants: lands at the press, the rules blind to the pieces
+//              reaches the bag; a two-handed weapon on its way takes no shield after it; a bow never becomes a crossbow. Mutants: lands at the press, the rules blind to the pieces
 //              on their way, the plain one read as already worn, the Rare's base to the bag, the Rare left worn.
 //   HUNT-EQUIP-RARE a Rare and a Signature put on in a hunt (Tyler 2026-12-21; 1490-hunt-equip-pieces.sql), the browser closed and the hunt
 //              viewed: held at the press, the engine's input holds neither before the seed horizon and both from it; worn at the landing, no copy
@@ -3189,8 +3189,9 @@ const DB_ARMS = {
      bronze helm) worn in the helmet slot, an iron helm pressed over it: at the landing the Rare goes back to the account's free pieces, its
      base never reaches the bag (hr_apply's PIECE-VERBS rule, 1072) and no unit is made. A plain bronze helm over it is the same swap
      (1716-plain-over-rare.sql: the press compared names and answered no_change).
-     (3) THE RULES READ THE PIECES ON THEIR WAY: a crossbow hero's two-handed bow on its way takes no shield after it (two_handed), so no
-     landing order can leave a two-handed weapon with an off-hand. */
+     (3) THE RULES READ THE PIECES ON THEIR WAY: a two-handed weapon on its way takes no shield after it (two_handed), so no landing order can
+     leave one with an off-hand. A bow for a crossbow was the catalogue's one such swap; each fires its own ammo now (1956-crossbow-bolts-only.sql),
+     so it is refused, and the two hands are a wand's, planted here. */
   'HUNT-EQUIP-SEC': async (db, M) => {
     const problems = [];
     const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
@@ -3299,20 +3300,21 @@ const DB_ARMS = {
       if (!land || land.piece !== pid || land.was !== 'bronze_helm') problems.push(`${rare}: the landing's journal does not name the Rare it took off (${JSON.stringify(land)})`);
     });
 
-    /* (3) THE PIECES ON THEIR WAY: a two-handed bow on its way, then a shield */
+    /* (3) THE PIECES ON THEIR WAY: a two-handed wand (planted) on its way, then a shield; and a bow for a crossbow, refused */
     await inTx(db, async () => {
       await pinNow(FROM);
-      const h = await hunter(db, M, { ...STRONG, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, practice_bow: 1, practice_shield: 1 }, beforeEnter: async () => {
+      const h = await hunter(db, M, { ...STRONG, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, apprentice_wand: 1, practice_shield: 1 }, beforeEnter: async () => {
         await db.query('delete from public.player_equipment where user_id = $1 and slot = 0', [UID]);
-        for (const [k, v] of Object.entries({ weapon: 'practice_crossbow', body: 'bronze_platebody' })) {
+        await db.query("update public.hr_items set two_handed = true where item_id = 'apprentice_wand'");
+        for (const [k, v] of Object.entries({ weapon: 'practice_wand', body: 'bronze_platebody' })) {
           await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [UID, k, v]);
         }
       } });
       await pinNow(h.from + 12000);
-      const bow = await press({ weapon: 'practice_bow' });
-      if (!bow || bow.ok !== true) { problems.push(`on their way: CONTROL: a bow for the crossbow answered ${JSON.stringify(bow && bow.error)}`); return; }
+      const wand = await press({ weapon: 'apprentice_wand' });
+      if (!wand || wand.ok !== true) { problems.push(`on their way: CONTROL: a wand for the wand answered ${JSON.stringify(wand && wand.error)}`); return; }
       const shield = await press({ shield: 'practice_shield' });
-      if (!shield || shield.error !== 'two_handed') problems.push(`on their way: a shield after a two-handed bow on its way answered ${JSON.stringify(shield && (shield.error || shield.ok))}`);
+      if (!shield || shield.error !== 'two_handed') problems.push(`on their way: a shield after a two-handed wand on its way answered ${JSON.stringify(shield && (shield.error || shield.ok))}`);
     });
     return problems;
   },

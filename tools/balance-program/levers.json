@@ -975,16 +975,16 @@
      },
      {
       "table": "src/data/slot-ladders.js SLOT_ITEMS",
-      "rows": 43,
-      "carrying": 6,
+      "rows": 49,
+      "carrying": 12,
       "distinct": 6,
       "low": 1,
       "high": 88
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
-      "carrying": 45,
+      "rows": 1546,
+      "carrying": 51,
       "distinct": 7,
       "low": 1,
       "high": 88
@@ -11522,7 +11522,7 @@
     },
     {
      "file": "src/core/member.js",
-     "line": 61,
+     "line": 62,
      "text": "const RELIC_MULT_MAX = 1.25;",
      "binding": "RELIC_MULT_MAX"
     }
@@ -11915,7 +11915,7 @@
     ],
     "today": {
      "table": "src/data/slot-ladders.js SLOT_ITEMS",
-     "rows": 43,
+     "rows": 49,
      "carrying": 27,
      "distinct": 14,
      "low": 1,
@@ -12167,7 +12167,7 @@
      "tests/balance-calibration.mjs",
      "tests/book-iron.mjs"
     ],
-    "mentionCount": 80,
+    "mentionCount": 81,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12236,7 +12236,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 68,
+    "mentionCount": 69,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12369,7 +12369,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 151,
+    "mentionCount": 152,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12384,7 +12384,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 15,
       "distinct": 4,
       "low": 1,
@@ -12392,7 +12392,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12467,7 +12467,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 151,
+    "mentionCount": 152,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12485,15 +12485,15 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
-      "carrying": 1147,
+      "rows": 1546,
+      "carrying": 1153,
       "distinct": 36,
       "low": 1,
       "high": 150
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -15298,7 +15298,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 151,
+    "mentionCount": 152,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15316,7 +15316,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15324,7 +15324,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1540,
+      "rows": 1546,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -15358,13 +15358,13 @@
    "sites": [
     {
      "file": "src/data/supplies.js",
-     "line": 156,
+     "line": 158,
      "text": "export const BAG_TARGET_HOURS = 3;",
      "binding": "BAG_TARGET_HOURS"
     },
     {
      "file": "src/data/supplies.js",
-     "line": 164,
+     "line": 166,
      "text": "const BASE_BAG_GUIDES = Object.freeze({",
      "binding": "BASE_BAG_GUIDES"
     }
@@ -21557,8 +21557,10 @@
     "axe",
     "dawn_whetstone",
     "dawnpoint_arrows",
+    "dawnpoint_bolts",
     "ember_whetstone",
     "emberhead_arrows",
+    "emberhead_bolts",
     "fitLevel",
     "hammer",
     "heavy",
@@ -21569,20 +21571,23 @@
     "magic",
     "medium",
     "mithril_arrows",
+    "mithril_bolts",
     "mithril_whetstone",
     "neutral",
     "pressurePm",
     "ranged",
     "rollSpreadPm",
     "rune_arrows",
+    "rune_bolts",
     "rune_whetstone",
     "steel_arrows",
+    "steel_bolts",
     "steel_whetstone",
     "sword",
     "wardSteps",
     "weapon"
    ],
-   "typed": 30,
+   "typed": 35,
    "bindings": 1
   },
   "src/data/balance-sheet.js#STAT_FORMULA": {

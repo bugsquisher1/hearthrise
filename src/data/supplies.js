@@ -70,6 +70,8 @@ export const SUPPLY_ROWS = Object.freeze([
   [A, 'bronze_arrows', true], [A, 'iron_arrows', true], [A, 'iron_bolts', true],
   [A, 'steel_arrows', true], [A, 'mithril_arrows', true], [A, 'rune_arrows', true],
   [A, 'emberhead_arrows', true], [A, 'dawnpoint_arrows', true],
+  [A, 'bronze_bolts', true], [A, 'steel_bolts', true], [A, 'mithril_bolts', true], [A, 'rune_bolts', true],
+  [A, 'emberhead_bolts', true], [A, 'dawnpoint_bolts', true],
   /* every rune of every family and tier (src/data/runes.js isRune: derived, never a hand list) */
   ...Object.keys(ITEMS).filter((id) => isRuneItem(ITEMS[id])).sort().map((id) => [A, id, true]),
   [A, 'coarse_whetstone', false], [A, 'iron_whetstone', false],

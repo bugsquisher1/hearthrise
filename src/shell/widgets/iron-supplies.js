@@ -181,7 +181,7 @@ export function patchSupply(b, ctx, p, left, waits) {
 }
 
 /* "38", "Unlimited" or a shop price */
-const stockWords = (r) => (r.price !== null ? (r.sheaf > 1 ? t('ironhud.price_shots', { price: gold(r.price), n: r.sheaf }) : t('ironhud.price_each', { price: gold(r.price) })) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n));
+export const stockWords = (r) => (r.price !== null ? (r.sheaf > 1 ? t('ironhud.price_shots', { price: gold(r.price), n: r.sheaf }) : t('ironhud.price_each', { price: gold(r.price) })) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n));
 
 /* What the socket is doing, first in its tooltip. */
 function stateRows(p, { left, unmet }) {

@@ -249,7 +249,6 @@ env:
 # a dependency it did not know it had is a red build with no failing
 # assertion in it, and that is the class this whole slice is about.
 jobs:
-
   # ── release-proven ── A COMMIT IS PROVED ONCE, AND MAIN DOES NOT PROVE IT AGAIN (lane/ci-speed, 2026-11-18).
   # main is only pushed to a commit its release run already proved green. Re-running the matrix there held the
   # runner slots for 30 min to 2 h (44029348045: 229 job-min, 31 min; 43715000064: 2 h) while Pages and the next
@@ -458,6 +457,271 @@ jobs:
           node tools/mutant-gate.mjs node tests/lineup-v4.mjs --mutate --reuse-world
       # ── END SELF-REGISTERED GUARDS ──
 
+  # ── in-page-13 ── THE SOCIAL HALF OF in-page-2, SPLIT OUT 2026-10-24.
+  # release/v0.2.38 (run 40043808165) CANCELLED in-page-2 at its 36-min limit
+  # in Town presence: the diff touched tests/_client-harness.mjs, so the gate
+  # ran every --mutate it loads. MEASURED there: Windows 376 + Services 25 +
+  # House 27 + Farm 93 + Tally 164 + Instant press 25 + Character 529 + Party
+  # 513 + Chat 264 + Town (~230, cut at 119) = ~2,250 s, ~39 min with setup.
+  # Party UI, Chat and Town presence moved here byte for byte: ~1,010 s, ~18
+  # min with setup (50% of 36); in-page-2 keeps ~1,240 s, ~22 min (61%).
+  # 2026-10-24 lane/a-mobile-p1 adds Phone touch: ~75 s plain + ~205 s --mutate
+  # on Tyler's PC (each mutant runs only its rule's pages), ~7 min at CI's pace:
+  # ~25 min (69% of 36) when every --mutate here runs.
+  # 2026-11-18 (lane/ci-speed): Chat and social moved to in-page-45. Here: Party UI 10.8 + Town criers 0.1 + Town presence 8.4 + setup 0.9
+  # = 20.2 min (44144849725, full sweep); x2 = 41.
+  # 2026-12-20: timeout 41 -> 80, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
+  in-page-13:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 112
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Party UI (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-ui.mjs
+          node tools/mutant-gate.mjs node tests/party-ui.mjs --mutate
+
+      - name: Town criers and the tips switch
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/town-criers.mjs
+          node tools/mutant-gate.mjs node tests/town-criers.mjs --mutate
+
+      - name: Town presence (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/town-walk.mjs
+          node tools/mutant-gate.mjs node tests/town-walk.mjs --mutate
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-13
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ── in-page-19 ── PRESET NAMES (2026-10-26 re-shard; its alpha-windows shard 6/6 left for the time-balanced
+  # 15 on 2026-11-15, lane a-133-ci-time). MEASURED on nightly 43608955464 (job 132552464018, every mutant run):
+  # plain + --mutate 21/21 = 8.7 min (15:59:54 -> 16:08:37), + setup 0.6 = 9.3; x2 = 19, 30 so the apt stall
+  # (9.3 + 12.2 = 21.5) keeps 28% slack.
+  # + THE TOP BAR (lane/b-bar-and-chronicle, 2026-11-16). Measured on Tyler's PC only: plain 1.0 min, --mutate
+  # 15/15 (each mutant stops at its first red section) 5.7 min; at CI's ~1.5x that is ~10, so 9.3 + 1.5 + 10 = 20.8,
+  # x2 = 42. The first nightly measures it; re-budget from that run.
+  # 2026-11-18 (lane/ci-speed): timeout 42 -> 50: the full sweep measured 24.6 min, x2.
+  # 2026-12-20: timeout 50 -> 94, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
+  in-page-19:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 106
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # The hunt-bar preset names (moved from in-page-10 on the 2026-10-26 re-shard).
+      - name: Preset names (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/preset-names.mjs
+          node tools/mutant-gate.mjs node tests/preset-names.mjs --mutate
+
+      - name: Top bar (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/top-bar.mjs
+          node tools/mutant-gate.mjs node tests/top-bar.mjs --mutate
+
+      - name: First objective clear of Chat (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-objective.mjs
+          node tools/mutant-gate.mjs node tests/first-objective.mjs --mutate
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-19
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
+  # Firefox: "the page is slowing down", "the analyser seems to have slowed
+  # down"). tests/perf-budget.mjs plays the real client over the edge's own
+  # engine on The Sewer, a party of two at density 8, for 4 minutes in Chromium
+  # 1440x900 (a hero switch, an alert storm, the analyzer and combat log open, a
+  # hidden tab, the tank's death) and holds fps, long frames, heap and DOM
+  # growth, one repaint per answer and the analyzer clock to budgets taken from
+  # the measured numbers; PB-PIX proves a kept World mask paints the pixels a
+  # re-draw does. Its own job: a real-time scenario cannot share a runner's
+  # CPU with another browser suite without measuring that suite instead.
+  # Firefox is measured (not gated) by .github/workflows/perf-measure.yml.
+  # MEASURED locally 2026-10-21: install ~2 min, the run ~4.7 min, --mutate (7
+  # mutants: five real-time scenarios of 2-4 min, two PB-PIX) ~16 min when the
+  # gate runs it: ~23 min. Budget = x2 = 46.
+  # 2026-11-18 (lane/ci-speed): timeout 40 -> 38: the full sweep measured 17.8 min, x2, with 20 min for the install's own deadlines.
+  # 2026-12-23: the new interface's Market, Shop, Storage, Talents, Hearth Chest and Heroes stay here. Timeout 38 -> 60.
+  in-page-22:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-22|') }}
+    timeout-minutes: 102
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Hunt screen mutants, shard 11 of 13 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-iron.mjs
+      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boss-iron.mjs
+          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
+      # tests/chest-iron.mjs
+      - name: Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/chest-iron.mjs
+          node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate
+      # tests/heroes-iron.mjs
+      - name: Heroes under the new interface - rows whole in view, one page a hero, rename asks once
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/heroes-iron.mjs
+          node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
+      # tests/iron-market.mjs
+      - name: The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/iron-market.mjs
+          node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
+      # tests/shop-iron.mjs
+      - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shop-iron.mjs
+          node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
+      # tests/storage-iron.mjs
+      - name: Storage under the new interface - chests hold their own items, one move a press, purchases ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/storage-iron.mjs
+          node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-22
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  in-page-73:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-73|') }}
+    timeout-minutes: 97
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/leftovers-iron.mjs
+      - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/leftovers-iron.mjs
+          node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
+      # tests/small-iron.mjs
+      - name: The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/small-iron.mjs
+          node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
+      # tests/social-iron.mjs
+      - name: Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/social-iron.mjs
+          node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-73
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # ── db-replay-2 ── THE SECOND HALF OF db-replay, SPLIT OUT 2026-09-20. Same
   # inputs (an applied migration chain), same reason for the split as
   # utc-midnight-replay: the family had outgrown one job's budget with no
@@ -656,21 +920,20 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  # ── in-page-19 ── PRESET NAMES (2026-10-26 re-shard; its alpha-windows shard 6/6 left for the time-balanced
-  # 15 on 2026-11-15, lane a-133-ci-time). MEASURED on nightly 43608955464 (job 132552464018, every mutant run):
-  # plain + --mutate 21/21 = 8.7 min (15:59:54 -> 16:08:37), + setup 0.6 = 9.3; x2 = 19, 30 so the apt stall
-  # (9.3 + 12.2 = 21.5) keeps 28% slack.
-  # + THE TOP BAR (lane/b-bar-and-chronicle, 2026-11-16). Measured on Tyler's PC only: plain 1.0 min, --mutate
-  # 15/15 (each mutant stops at its first red section) 5.7 min; at CI's ~1.5x that is ~10, so 9.3 + 1.5 + 10 = 20.8,
-  # x2 = 42. The first nightly measures it; re-budget from that run.
-  # 2026-11-18 (lane/ci-speed): timeout 42 -> 50: the full sweep measured 24.6 min, x2.
-  # 2026-12-20: timeout 50 -> 94, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
-  in-page-19:
+  # ── in-page-41..43 ── CLIENT BOOT --mutate, A THIRD EACH, SPLIT OUT OF in-page 2026-11-17 (lane/fix136-boot-shards).
+  # release/v0.2.136 (run 44172169809) cancelled in-page at its 80 with client boot --mutate still catching (96 of 98
+  # caught, none escaped, 64.2 min of mutants after a 2.2 min clean control); run 44144849725 took 60.2 + 2.0. --shard=K/3
+  # is every third mutant from the Kth (round robin; the B-19 reload mutants, ~1.5 min each, fall in all three). Per
+  # shard on 44172169809's times: 22.1 / 21.2 / 20.9 min of mutants + the clean control 2.2 (it runs in every shard) +
+  # setup 0.9 = 25.2 at most; x2 = 51.
+  # 2026-11-18 (lane/ci-speed): timeout 51 -> 46: the full sweep measured 23 min, x2.
+  # 2026-12-20: timeout 46 -> 75, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
+  in-page-41:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-41|') }}
     timeout-minutes: 94
 
     steps:
@@ -685,30 +948,112 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      # The hunt-bar preset names (moved from in-page-10 on the 2026-10-26 re-shard).
-      - name: Preset names (play.html)
+      - name: Client boot --mutate, shard 1 of 3
         if: ${{ !cancelled() }}
-        run: |
-          node tests/preset-names.mjs
-          node tools/mutant-gate.mjs node tests/preset-names.mjs --mutate
-
-      - name: Top bar (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/top-bar.mjs
-          node tools/mutant-gate.mjs node tests/top-bar.mjs --mutate
-
-      - name: First objective clear of Chat (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/first-objective.mjs
-          node tools/mutant-gate.mjs node tests/first-objective.mjs --mutate
+        run: node tools/mutant-gate.mjs node tests/client-boot.mjs --mutate --shard=1/3
 
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-failure-in-page-19
+          name: smoke-failure-in-page-41
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ── in-page-10 / 11 / 12 ── THE ALPHA WINDOWS, SPLIT OUT 2026-10-22. in-page
+  # was CANCELLED at its 36-min timeout on runs 39822946872 and 39833140559 with
+  # the Alpha windows step still in its --mutate; in-page alone then measured
+  # ~19 min (39850392139). One job for the windows was CANCELLED at 44 min too:
+  # MEASURED (39850392139) every mutant re-runs the whole check suite, ~63 s
+  # each, 45 mutants = ~47 min. So the --mutate was sharded in two (--shard=K/2).
+  # lane b-hunts-detail (2026-10-22) added the Hunts window's AW-25..AW-29 and
+  # the town ticker (AW-24) its own: 77 mutants, 62 of them page-judged (the 14
+  # `ticker:` ones are pure, seconds each), and each run ~20 s longer (three more
+  # page contexts; 87 s a run on Tyler's PC). Two shards would be ~31 x ~85 s =
+  # ~44 min; three (--shard=K/3, every 3rd mutant) are ~21 page mutants = ~30 min,
+  # plus install, the clean control and one ~4 min neighbour step = ~37 min per
+  # job. Budget stays 60.
+  # RE-SHARDED 2026-10-26 (lane/i-v0249): run 40280101746's in-page-10 hit its 60
+  # min with 0 failures (shard 1/3 then preset-names --mutate ran out of time);
+  # shards 2/3 and 3/3 MEASURED 49.8 and 54.9 min there (103 mutants, ~85 of them
+  # page-judged at ~2 min each on a runner). Six shards (--shard=K/6: in-page-10,
+  # 11, 12, 17, 18, 19) are ~14 page mutants = ~28 min + ~1 min install; budget
+  # stays 60 (x2). preset-names and its --mutate move to in-page-19.
+  # RE-SHARDED 2026-11-15 (lane a-133-ci-time): release/v0.2.132 (run 43714997994, every mutant run
+  # because main already held the commit) CANCELLED in-page-11 (shard 2/6, 51 of 54 caught) and in-page-19
+  # (6/6 done in 53.5 min, then preset-names) at 60 with nothing escaped; nightly 43608955464 cancelled
+  # in-page-10 at 60 the same way. MEASURED there, every shard: setup 0.6 + clean control 3.9-4.2 +
+  # mutants 39-55 min (323 mutants, 16,725 s measured: 145 page mutants at 30-246 s, the rest pure, under
+  # a second). Round-robin booked equal counts, not equal minutes. Now 15 shards, BALANCED BY MEASURED TIME
+  # (planShards over tests/alpha-windows.mutant-times.json, as hunt-screen): ~19.5 min booked each, so a
+  # shard job is 0.6 + 4.1 + 19.5 = ~24.2 min (x2 = 48) and in-page-10, which also runs the plain guard
+  # (4.1), ~28.3 (x2 = 57); in-page-11 adds hunt-scene-live (0.4, nightly 43608955464); all stay 60. `alpha-windows --shard-plan` (client-guards) fails when a shard
+  # is booked over 22 min: add a shard then. preset-names keeps in-page-19 alone.
+  # RE-MEASURED 2026-11-17 (lane/fix135-ci-budget): release/v0.2.135 added 20 mutants (5 page, 15 pure) and the
+  # 320 already measured ran 17% slower on run 44066147612 (every mutant run: 329 min against 281 booked; its
+  # shard steps took 20-30 min while booked at ~19). The times file is re-measured from that run: 340 mutants,
+  # 339 min, 22.6 a shard over 15 (red). Now 17 shards (16: in-page-37, 17: in-page-38), ~19.9 min booked each,
+  # so a shard job is 0.6 + 4.1 + 19.9 = ~24.6 (x2 = 49) and in-page-10 ~28.7 (x2 = 57); all stay 60.
+  # 2026-11-18 (lane/ci-speed): timeout 60 -> 58: the full sweep measured 28.9 min, x2.
+  # 2026-11-18 (set/v0.2.138): the UI lanes added 10 mutants, not measured yet and so booked at the slowest measured (286 s):
+  # 17 shards were booked ~22.7 min, over the 22. Now 18 (18: in-page-49). Re-measure the times file from the next full sweep.
+  # 2026-11-19 (lane/c-alpha-trim-141): the times file re-booked from GitHub runs 44366545745 + 44402194704 (tools/mutant-times.mjs
+  # --replace; the longer of the two; 386 of 403 timed there, 16 pure ones timed locally at 1-2 s): 437 min booked. 27 -> 23 shards
+  # (in-page-56..59 dropped), ~19.0 min booked each: 3.0 under the 22 cap (14%), so a run 7% slower than booked (44366545745 against
+  # the old file) still fits. A job is 0.6 + 4.1 + 19.0 = ~23.7 (x2 = 47 of 50); in-page-10 ~27.8 (x2 = 56 of 58).
+  # SPLIT 2026-11-19 (arch audit item 7, lane/c-split-alpha-windows): the one 6,343-line guard is seven, one a window family
+  # (tests/_alpha-windows.mjs: their harness, and which guard holds which window's rules). MEASURED, the monolith on run
+  # 44508243045 (release/v0.2.141, every mutant proved): 23 jobs of 20.0-31.5 min, 617 job-min; each shard's clean control
+  # was every rule (341-396 s) and a page mutant walked every rule before its own (6-387 s); 437 min of mutants booked.
+  # The split, every one of its 413 mutants proved on Tyler's PC, each by the rule that caught it before (that PC ran the
+  # monolith's shards 1, 6 and 7 at x0.92 of the seconds GitHub booked for them): 68.1 min booked (~74 on a runner), a
+  # family's clean control 1-84 s. Shards are planned at <= 15 min booked (the --shard-plan cap stays 22, room for new
+  # mutants): inventory 2, frame 2, hunts 1, return 1, work 1, storage 1, packed into in-page-10/11/12/17 (~17-27 min on a
+  # runner, ~90 job-min a full sweep, each timeout x2); tests/alpha-windows-pure.mjs runs in client-guards (no browser,
+  # 2.5 min). Re-book each times file from the first nightly: tools/mutant-times.mjs <guard> --run <id> --replace --write.
+  # 2026-12-20: timeout 54 -> 82, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
+  in-page-10:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 93
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # tests/alpha-windows-inventory.mjs plain, then --mutate shard 1 of 2: 26 mutants, 9.0 min booked.
+      - name: Alpha windows — Inventory, shard 1 of 2 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/alpha-windows-inventory.mjs
+          node tools/mutant-gate.mjs node tests/alpha-windows-inventory.mjs --mutate --shard=1/2
+
+      # tests/alpha-windows-frame.mjs plain, then --mutate shard 1 of 2: 20 mutants, 9.9 min booked.
+      - name: Alpha windows — Window frame, shard 1 of 2 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/alpha-windows-frame.mjs
+          node tools/mutant-gate.mjs node tests/alpha-windows-frame.mjs --mutate --shard=1/2
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-10
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -765,6 +1110,136 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-failure-in-page-24
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ── in-page-2 ── THE SECOND BROWSER FAMILY, SPLIT OUT 2026-10-20. in-page was
+  # CANCELLED at its 34-min timeout on runs 39364441644, 39373063699 and
+  # 39374685521 (35.3 min each) with no failing assertion: the windows steps
+  # (2026-10-17/18) had grown the family past one job. This half takes the
+  # window-by-window page guards byte for byte; in-page keeps the node suite,
+  # client boot and the Alpha windows. Each job pays its own Chromium install
+  # (24-26 s measured).
+  #
+  # MEASURED from the same steps' own times: fast runner (39364497698) Hunt
+  # screen 392 + Windows 75 + Services 22 + Character 217 + Party 144 + Chat 55
+  # + Town 41 = 946 s; slow runner (39374685521 / 39373063699) ~1,080 s.
+  # ~17.3 min fast with setup; budget = fast x2 = 35, rounded up to 36.
+  # 2026-10-21: Hunt screen moved to in-page-3 (below); this half measured
+  # (39584226867) Windows 114 + Services 26 + Character 378 + Party 148 + Chat 64
+  # + Town 53 = 783 s, ~14 min with setup; budget stays 36.
+  # 2026-10-24: Party UI, Chat and social and Town presence moved to in-page-13
+  # (see there); this half ~1,240 s with every --mutate run, ~22 min (61%).
+  # 2026-10-26 (v0.2.49, run 40301377956): cancelled at 36:16, 0 failures — 12.5 min
+  # of apt stall + Windows 6.1 + Farm 2.7 + Tally 9.8 + Character cut at 4.2. Lane
+  # a-ci-budget moved Tally and Character to in-page-20. MEASURED, every --mutate here
+  # run: Windows 6.8 (40314818369) + Services 0.4 + House 0.7 + Instant press 0.4
+  # (nightly 40196078710) + Say why 0.5 (40314818369) + Farm 2.7 (40301377956) + setup
+  # 0.9 = 12.4 min; x2 = 25, 28 so the apt stall (12.4 + 12.5 = 24.9) keeps 11% slack.
+  # 2026-11-05 (lane t-v097-reds): CANCELLED at 28 on every run from nightly 42065774032 on, 0 failures,
+  # in a loop: a nightly that does not prove this job green sends the next run to the full sweep, which
+  # no longer fit. MEASURED full sweep (42096671527): setup 0.8 + Windows 18.5 (window-camera --mutate
+  # 17.3: 24 mutants, each re-running every page, 37-52 s apiece) + Services 3.8 + Say why 0.5 + House
+  # 0.7 + Farm 3.1 + Instant press 4.2 (nightly 41867104263) = 31.6 min. Each window-camera mutant now
+  # runs only the pages its rule reads (pagesOf). MEASURED on Tyler's PC under a second browser suite:
+  # window-camera 115 s (CI: 67) + --mutate 423 s, 24/24 caught = 9.0 min, about 5.2 at CI's pace.
+  # Full sweep 22.1 min at the local figure; x2 = 44. With the apt stall: 34.6 (79%).
+  # 2026-11-18 (lane/ci-speed): timeout 44 -> 62: the full sweep measured 31 min, x2.
+  in-page-2:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 91
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Windows, camera and right-click (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/window-camera.mjs
+          node tools/mutant-gate.mjs node tests/window-camera.mjs --mutate
+
+      - name: Services window (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/services-window.mjs
+          node tools/mutant-gate.mjs node tests/services-window.mjs --mutate
+
+      - name: Danger client - Risk pick and depth on the band
+        if: ${{ !cancelled() }}
+        run: node tests/danger-client.mjs
+      - name: Gear steps - slot weights, the tier, five hidden Traits (33 mutants)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gear-steps.mjs
+          node tools/mutant-gate.mjs node tests/gear-steps.mjs --mutate
+      - name: Gear stats - derived by one formula, the scale view (12 mutants)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-gear.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-gear.mjs --selftest
+          node tests/gear-stats.mjs
+          node tools/mutant-gate.mjs node tests/gear-stats.mjs --mutate
+      - name: Content coherence - grounds, Traits, moves and Signatures have their homes (29 mutants)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/content-coherence.mjs
+          node tools/mutant-gate.mjs node tests/content-coherence.mjs --mutate
+          node tests/new-ground.mjs
+          node tests/bands.mjs
+          node tools/mutant-gate.mjs node tests/bands.mjs --mutate
+          node tests/sustain.mjs
+          node tests/content-checklist.mjs
+      - name: Say why - every refused or disabled action says why (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/say-why.mjs
+          node tools/mutant-gate.mjs node tests/say-why.mjs --mutate
+
+      - name: House window (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/house-window.mjs
+          node tools/mutant-gate.mjs node tests/house-window.mjs --mutate
+
+      - name: Training window (play.html)
+        if: ${{ !cancelled() }}
+        run: node tests/training-window.mjs
+
+      - name: Farm window (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/world-art/farm-house-art.mjs --check
+          node tests/farm-window.mjs
+          node tools/mutant-gate.mjs node tests/farm-window.mjs --mutate
+
+      - name: Instant press and the live overlay (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/instant-press.mjs
+          node tools/mutant-gate.mjs node tests/instant-press.mjs --mutate
+
+      # A failing run is far easier to diagnose with the page state attached.
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-2
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -1048,65 +1523,18 @@ jobs:
           node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=1/2
       # ── END SELF-REGISTERED GUARDS ──
 
-  # ── in-page-10 / 11 / 12 ── THE ALPHA WINDOWS, SPLIT OUT 2026-10-22. in-page
-  # was CANCELLED at its 36-min timeout on runs 39822946872 and 39833140559 with
-  # the Alpha windows step still in its --mutate; in-page alone then measured
-  # ~19 min (39850392139). One job for the windows was CANCELLED at 44 min too:
-  # MEASURED (39850392139) every mutant re-runs the whole check suite, ~63 s
-  # each, 45 mutants = ~47 min. So the --mutate was sharded in two (--shard=K/2).
-  # lane b-hunts-detail (2026-10-22) added the Hunts window's AW-25..AW-29 and
-  # the town ticker (AW-24) its own: 77 mutants, 62 of them page-judged (the 14
-  # `ticker:` ones are pure, seconds each), and each run ~20 s longer (three more
-  # page contexts; 87 s a run on Tyler's PC). Two shards would be ~31 x ~85 s =
-  # ~44 min; three (--shard=K/3, every 3rd mutant) are ~21 page mutants = ~30 min,
-  # plus install, the clean control and one ~4 min neighbour step = ~37 min per
-  # job. Budget stays 60.
-  # RE-SHARDED 2026-10-26 (lane/i-v0249): run 40280101746's in-page-10 hit its 60
-  # min with 0 failures (shard 1/3 then preset-names --mutate ran out of time);
-  # shards 2/3 and 3/3 MEASURED 49.8 and 54.9 min there (103 mutants, ~85 of them
-  # page-judged at ~2 min each on a runner). Six shards (--shard=K/6: in-page-10,
-  # 11, 12, 17, 18, 19) are ~14 page mutants = ~28 min + ~1 min install; budget
-  # stays 60 (x2). preset-names and its --mutate move to in-page-19.
-  # RE-SHARDED 2026-11-15 (lane a-133-ci-time): release/v0.2.132 (run 43714997994, every mutant run
-  # because main already held the commit) CANCELLED in-page-11 (shard 2/6, 51 of 54 caught) and in-page-19
-  # (6/6 done in 53.5 min, then preset-names) at 60 with nothing escaped; nightly 43608955464 cancelled
-  # in-page-10 at 60 the same way. MEASURED there, every shard: setup 0.6 + clean control 3.9-4.2 +
-  # mutants 39-55 min (323 mutants, 16,725 s measured: 145 page mutants at 30-246 s, the rest pure, under
-  # a second). Round-robin booked equal counts, not equal minutes. Now 15 shards, BALANCED BY MEASURED TIME
-  # (planShards over tests/alpha-windows.mutant-times.json, as hunt-screen): ~19.5 min booked each, so a
-  # shard job is 0.6 + 4.1 + 19.5 = ~24.2 min (x2 = 48) and in-page-10, which also runs the plain guard
-  # (4.1), ~28.3 (x2 = 57); in-page-11 adds hunt-scene-live (0.4, nightly 43608955464); all stay 60. `alpha-windows --shard-plan` (client-guards) fails when a shard
-  # is booked over 22 min: add a shard then. preset-names keeps in-page-19 alone.
-  # RE-MEASURED 2026-11-17 (lane/fix135-ci-budget): release/v0.2.135 added 20 mutants (5 page, 15 pure) and the
-  # 320 already measured ran 17% slower on run 44066147612 (every mutant run: 329 min against 281 booked; its
-  # shard steps took 20-30 min while booked at ~19). The times file is re-measured from that run: 340 mutants,
-  # 339 min, 22.6 a shard over 15 (red). Now 17 shards (16: in-page-37, 17: in-page-38), ~19.9 min booked each,
-  # so a shard job is 0.6 + 4.1 + 19.9 = ~24.6 (x2 = 49) and in-page-10 ~28.7 (x2 = 57); all stay 60.
-  # 2026-11-18 (lane/ci-speed): timeout 60 -> 58: the full sweep measured 28.9 min, x2.
-  # 2026-11-18 (set/v0.2.138): the UI lanes added 10 mutants, not measured yet and so booked at the slowest measured (286 s):
-  # 17 shards were booked ~22.7 min, over the 22. Now 18 (18: in-page-49). Re-measure the times file from the next full sweep.
-  # 2026-11-19 (lane/c-alpha-trim-141): the times file re-booked from GitHub runs 44366545745 + 44402194704 (tools/mutant-times.mjs
-  # --replace; the longer of the two; 386 of 403 timed there, 16 pure ones timed locally at 1-2 s): 437 min booked. 27 -> 23 shards
-  # (in-page-56..59 dropped), ~19.0 min booked each: 3.0 under the 22 cap (14%), so a run 7% slower than booked (44366545745 against
-  # the old file) still fits. A job is 0.6 + 4.1 + 19.0 = ~23.7 (x2 = 47 of 50); in-page-10 ~27.8 (x2 = 56 of 58).
-  # SPLIT 2026-11-19 (arch audit item 7, lane/c-split-alpha-windows): the one 6,343-line guard is seven, one a window family
-  # (tests/_alpha-windows.mjs: their harness, and which guard holds which window's rules). MEASURED, the monolith on run
-  # 44508243045 (release/v0.2.141, every mutant proved): 23 jobs of 20.0-31.5 min, 617 job-min; each shard's clean control
-  # was every rule (341-396 s) and a page mutant walked every rule before its own (6-387 s); 437 min of mutants booked.
-  # The split, every one of its 413 mutants proved on Tyler's PC, each by the rule that caught it before (that PC ran the
-  # monolith's shards 1, 6 and 7 at x0.92 of the seconds GitHub booked for them): 68.1 min booked (~74 on a runner), a
-  # family's clean control 1-84 s. Shards are planned at <= 15 min booked (the --shard-plan cap stays 22, room for new
-  # mutants): inventory 2, frame 2, hunts 1, return 1, work 1, storage 1, packed into in-page-10/11/12/17 (~17-27 min on a
-  # runner, ~90 job-min a full sweep, each timeout x2); tests/alpha-windows-pure.mjs runs in client-guards (no browser,
-  # 2.5 min). Re-book each times file from the first nightly: tools/mutant-times.mjs <guard> --run <id> --replace --write.
-  # 2026-12-20: timeout 54 -> 82, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
-  in-page-10:
+  # in-page-44: Auth lock and Live events, split out of in-page-23 (lane/ci-speed, 2026-11-18). The full sweep 44144849725 ran
+  # in-page-23 for 39.9 min (Call out 29.6 once lane c-boss-call-b grew its mutants) and the nightly 44139839256 had Auth lock
+  # at 11.5: 51.5 min of steps in one job. Here: Auth lock 11.5 + Live events 7.5 + setup 1.3 = 20.3 min; x2 = 41.
+  # 2026-12-04 (lane/inpage-timeouts): Window doors registered itself here and the job was CANCELLED at its 41 on every push of next from
+  # 47240334179 on (its mutants walked every door before their own: 30.8 min for 27 of 32). It moved to in-page-59: the two steps above again.
+  in-page-44:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 82
+    timeout-minutes: 83
 
     steps:
       - uses: actions/checkout@v4
@@ -1120,25 +1548,23 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      # tests/alpha-windows-inventory.mjs plain, then --mutate shard 1 of 2: 26 mutants, 9.0 min booked.
-      - name: Alpha windows — Inventory, shard 1 of 2 (play.html)
+      - name: Auth lock (play.html)
         if: ${{ !cancelled() }}
         run: |
-          node tests/alpha-windows-inventory.mjs
-          node tools/mutant-gate.mjs node tests/alpha-windows-inventory.mjs --mutate --shard=1/2
+          node tests/auth-lock.mjs
+          node tools/mutant-gate.mjs node tests/auth-lock.mjs --mutate
 
-      # tests/alpha-windows-frame.mjs plain, then --mutate shard 1 of 2: 20 mutants, 9.9 min booked.
-      - name: Alpha windows — Window frame, shard 1 of 2 (play.html)
+      - name: Live events window (play.html)
         if: ${{ !cancelled() }}
         run: |
-          node tests/alpha-windows-frame.mjs
-          node tools/mutant-gate.mjs node tests/alpha-windows-frame.mjs --mutate --shard=1/2
+          node tests/live-events-window.mjs
+          node tools/mutant-gate.mjs node tests/live-events-window.mjs --mutate
 
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-failure-in-page-10
+          name: smoke-failure-in-page-44
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -1182,26 +1608,15 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  # ── in-page-13 ── THE SOCIAL HALF OF in-page-2, SPLIT OUT 2026-10-24.
-  # release/v0.2.38 (run 40043808165) CANCELLED in-page-2 at its 36-min limit
-  # in Town presence: the diff touched tests/_client-harness.mjs, so the gate
-  # ran every --mutate it loads. MEASURED there: Windows 376 + Services 25 +
-  # House 27 + Farm 93 + Tally 164 + Instant press 25 + Character 529 + Party
-  # 513 + Chat 264 + Town (~230, cut at 119) = ~2,250 s, ~39 min with setup.
-  # Party UI, Chat and Town presence moved here byte for byte: ~1,010 s, ~18
-  # min with setup (50% of 36); in-page-2 keeps ~1,240 s, ~22 min (61%).
-  # 2026-10-24 lane/a-mobile-p1 adds Phone touch: ~75 s plain + ~205 s --mutate
-  # on Tyler's PC (each mutant runs only its rule's pages), ~7 min at CI's pace:
-  # ~25 min (69% of 36) when every --mutate here runs.
-  # 2026-11-18 (lane/ci-speed): Chat and social moved to in-page-45. Here: Party UI 10.8 + Town criers 0.1 + Town presence 8.4 + setup 0.9
-  # = 20.2 min (44144849725, full sweep); x2 = 41.
-  # 2026-12-20: timeout 41 -> 80, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
-  in-page-13:
+  # ── in-page-43 ── client boot --mutate, shard 3 of 3 (see in-page-41): 20.9 + 2.2 + 0.9 = 24.0; x2 = 48, 51 like its siblings.
+  # 2026-11-18 (lane/ci-speed): timeout 51 -> 46: the full sweep measured 23 min, x2.
+  # 2026-12-20: timeout 46 -> 73, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
+  in-page-43:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-43|') }}
     timeout-minutes: 80
 
     steps:
@@ -1216,29 +1631,15 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      - name: Party UI (play.html)
+      - name: Client boot --mutate, shard 3 of 3
         if: ${{ !cancelled() }}
-        run: |
-          node tests/party-ui.mjs
-          node tools/mutant-gate.mjs node tests/party-ui.mjs --mutate
-
-      - name: Town criers and the tips switch
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/town-criers.mjs
-          node tools/mutant-gate.mjs node tests/town-criers.mjs --mutate
-
-      - name: Town presence (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/town-walk.mjs
-          node tools/mutant-gate.mjs node tests/town-walk.mjs --mutate
+        run: node tools/mutant-gate.mjs node tests/client-boot.mjs --mutate --shard=3/3
 
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-failure-in-page-13
+          name: smoke-failure-in-page-43
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -1497,7 +1898,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-42|') }}
-    timeout-minutes: 76
+    timeout-minutes: 77
 
     steps:
       - uses: actions/checkout@v4
@@ -1520,87 +1921,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-failure-in-page-42
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  # ── in-page-41..43 ── CLIENT BOOT --mutate, A THIRD EACH, SPLIT OUT OF in-page 2026-11-17 (lane/fix136-boot-shards).
-  # release/v0.2.136 (run 44172169809) cancelled in-page at its 80 with client boot --mutate still catching (96 of 98
-  # caught, none escaped, 64.2 min of mutants after a 2.2 min clean control); run 44144849725 took 60.2 + 2.0. --shard=K/3
-  # is every third mutant from the Kth (round robin; the B-19 reload mutants, ~1.5 min each, fall in all three). Per
-  # shard on 44172169809's times: 22.1 / 21.2 / 20.9 min of mutants + the clean control 2.2 (it runs in every shard) +
-  # setup 0.9 = 25.2 at most; x2 = 51.
-  # 2026-11-18 (lane/ci-speed): timeout 51 -> 46: the full sweep measured 23 min, x2.
-  # 2026-12-20: timeout 46 -> 75, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
-  in-page-41:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-41|') }}
-    timeout-minutes: 75
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Client boot --mutate, shard 1 of 3
-        if: ${{ !cancelled() }}
-        run: node tools/mutant-gate.mjs node tests/client-boot.mjs --mutate --shard=1/3
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-41
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  # ── in-page-43 ── client boot --mutate, shard 3 of 3 (see in-page-41): 20.9 + 2.2 + 0.9 = 24.0; x2 = 48, 51 like its siblings.
-  # 2026-11-18 (lane/ci-speed): timeout 51 -> 46: the full sweep measured 23 min, x2.
-  # 2026-12-20: timeout 46 -> 73, twice its slowest of four runs on slow machines (50569681238 to 50599159568).
-  in-page-43:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-43|') }}
-    timeout-minutes: 73
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Client boot --mutate, shard 3 of 3
-        if: ${{ !cancelled() }}
-        run: node tools/mutant-gate.mjs node tests/client-boot.mjs --mutate --shard=3/3
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-43
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -3523,6 +3843,120 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  # ── in-page-25 ── ROLL OF HONOR, MONSTER FACTS AND CHARACTER, SPLIT OUT OF in-page-20
+  # 2026-11-12 (lane a-ci-inpage-20, see the note there). MEASURED: setup 0.85 (42854941317) +
+  # Roll of Honor 1.8 + Monster facts 2.2 (both 43127106448, job 130881871616, full sweep) +
+  # Character 18.3 (nightly 42494622081, 11-08, full sweep; 16.8 on 42854941317, 11-10; tonight's
+  # run was cut at 8 of 28 character-window mutants, 35 s each, 6.5 min in) = 23.2 min; x2 = 47.
+  # With the 12.5-min apt stall: 35.7 (76%). A new job name has no nightly proof, so this runs
+  # its full sweep on every push until a nightly proves it green: 23.2 fits. 2026-11-17: Faction and Tower
+  # (added since) moved to in-page-39; with Wiki this is ~27.8 min (59%), 40.3 (86%) with the stall.
+  # 2026-11-18 (lane/ci-speed): timeout 47 -> 55: the full sweep measured 27.3 min, x2.
+  # 2026-11-28 (lane/ci-inpage-shard): 50.8 of 55 on run 46138211972, 42.3 of it character-window --mutate (47 mutants at ~52 s).
+  # Its two shards run in in-page-55 and -56 (tests/page-mutant-shards.mjs books them); this keeps setup 0.7 + Roll of Honor
+  # 2.5 + Monster facts 1.3 + Wiki 2.9 + the gate's plan 1.6 + Character plain 1.0 = about 10 min. The timeout stays (CI-SHAPE-12 order).
+  # 2026-12-05 (lane/full-sweep-budget): + Trade jobs 253 s and Worn imbuements ~229 s from db-replay-17 (its slowest runner, 47485177151
+  # and 47486391292), the first of them building the chain cold (~3 min): 10 + 3.0 + 4.2 + 3.8 = 21.0 min; x2 = 42, under 55.
+  in-page-25:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 67
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Shared test database
+        uses: ./.github/actions/db-cache
+
+      - name: Roll of Honor window (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/honor-window.mjs
+          node tools/mutant-gate.mjs node tests/honor-window.mjs --mutate
+
+      - name: Monster facts page (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/monster-facts.mjs
+          node tools/mutant-gate.mjs node tests/monster-facts.mjs --mutate
+
+      - name: Wiki window (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/wiki-window.mjs
+          node tools/mutant-gate.mjs node tests/wiki-window.mjs --mutate
+
+      - name: Outfit catalogue and the character sheet core
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-outfits.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-outfits.mjs --selftest
+          node tests/character-sheet-core.mjs
+          node tools/mutant-gate.mjs node tests/character-sheet-core.mjs --mutate
+
+      # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/character-window.mjs
+      - name: Character window (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/character-window.mjs
+      # tests/imbue-apply.mjs
+      - name: Imbue live - the Inventory's Imbue press plays apply from the bag and Storage, the hunt viewed and closed, the switch on (1136)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/imbue-apply.mjs
+          node tools/mutant-gate.mjs node tests/imbue-apply.mjs --mutate
+      # tests/temper-pane.mjs
+      - name: Temper pane - the Shop's Services Temper section plays a rank and a re-seat, hides while dark, the hunt viewed and closed
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/temper-pane.mjs
+          node tools/mutant-gate.mjs node tests/temper-pane.mjs --mutate
+      # tests/trade-jobs.mjs
+      - name: Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/trade-jobs.mjs
+          node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
+      # tests/wardrobe-shop.mjs
+      - name: Shop wardrobe tab and the looks' weapon versions (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/wardrobe-shop.mjs
+          node tools/mutant-gate.mjs node tests/wardrobe-shop.mjs --mutate
+      # tests/worn-imbues-db.mjs
+      - name: Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/worn-imbues-db.mjs
+          node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-25
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # db-replay-12 (its leaderboard half is db-replay-18 since 2026-12-17): the two proofs that PLANT INTO THE WORKING TREE (tests/mutation-safety.mjs restores and hash-verifies),
   # so they share a job with nothing else that reads those files (2026-11-13, lane/a-audit-guards). Measured locally:
   # leaderboard-server-source --mutate 852 s (14 mutants, each a cold full-chain replay) + live-settlement --mutate 263 s
@@ -3826,45 +4260,13 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  # ── in-page-2 ── THE SECOND BROWSER FAMILY, SPLIT OUT 2026-10-20. in-page was
-  # CANCELLED at its 34-min timeout on runs 39364441644, 39373063699 and
-  # 39374685521 (35.3 min each) with no failing assertion: the windows steps
-  # (2026-10-17/18) had grown the family past one job. This half takes the
-  # window-by-window page guards byte for byte; in-page keeps the node suite,
-  # client boot and the Alpha windows. Each job pays its own Chromium install
-  # (24-26 s measured).
-  #
-  # MEASURED from the same steps' own times: fast runner (39364497698) Hunt
-  # screen 392 + Windows 75 + Services 22 + Character 217 + Party 144 + Chat 55
-  # + Town 41 = 946 s; slow runner (39374685521 / 39373063699) ~1,080 s.
-  # ~17.3 min fast with setup; budget = fast x2 = 35, rounded up to 36.
-  # 2026-10-21: Hunt screen moved to in-page-3 (below); this half measured
-  # (39584226867) Windows 114 + Services 26 + Character 378 + Party 148 + Chat 64
-  # + Town 53 = 783 s, ~14 min with setup; budget stays 36.
-  # 2026-10-24: Party UI, Chat and social and Town presence moved to in-page-13
-  # (see there); this half ~1,240 s with every --mutate run, ~22 min (61%).
-  # 2026-10-26 (v0.2.49, run 40301377956): cancelled at 36:16, 0 failures — 12.5 min
-  # of apt stall + Windows 6.1 + Farm 2.7 + Tally 9.8 + Character cut at 4.2. Lane
-  # a-ci-budget moved Tally and Character to in-page-20. MEASURED, every --mutate here
-  # run: Windows 6.8 (40314818369) + Services 0.4 + House 0.7 + Instant press 0.4
-  # (nightly 40196078710) + Say why 0.5 (40314818369) + Farm 2.7 (40301377956) + setup
-  # 0.9 = 12.4 min; x2 = 25, 28 so the apt stall (12.4 + 12.5 = 24.9) keeps 11% slack.
-  # 2026-11-05 (lane t-v097-reds): CANCELLED at 28 on every run from nightly 42065774032 on, 0 failures,
-  # in a loop: a nightly that does not prove this job green sends the next run to the full sweep, which
-  # no longer fit. MEASURED full sweep (42096671527): setup 0.8 + Windows 18.5 (window-camera --mutate
-  # 17.3: 24 mutants, each re-running every page, 37-52 s apiece) + Services 3.8 + Say why 0.5 + House
-  # 0.7 + Farm 3.1 + Instant press 4.2 (nightly 41867104263) = 31.6 min. Each window-camera mutant now
-  # runs only the pages its rule reads (pagesOf). MEASURED on Tyler's PC under a second browser suite:
-  # window-camera 115 s (CI: 67) + --mutate 423 s, 24/24 caught = 9.0 min, about 5.2 at CI's pace.
-  # Full sweep 22.1 min at the local figure; x2 = 44. With the apt stall: 34.6 (79%).
-  # 2026-11-18 (lane/ci-speed): timeout 44 -> 62: the full sweep measured 31 min, x2.
-  in-page-2:
+  in-page-75:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 62
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-75|') }}
+    timeout-minutes: 63
 
     steps:
       - uses: actions/checkout@v4
@@ -3878,78 +4280,32 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      - name: Windows, camera and right-click (play.html)
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/action-iron.mjs
+      - name: Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
         if: ${{ !cancelled() }}
         run: |
-          node tests/window-camera.mjs
-          node tools/mutant-gate.mjs node tests/window-camera.mjs --mutate
+          node tests/action-iron.mjs
+          node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
+      # tests/tower-iron.mjs
+      - name: Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tower-iron.mjs
+          node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
+      # tests/work-iron.mjs
+      - name: Work under the new interface - the rack, one order by amount a press, benches ask first
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/work-iron.mjs
+          node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
-      - name: Services window (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/services-window.mjs
-          node tools/mutant-gate.mjs node tests/services-window.mjs --mutate
-
-      - name: Danger client - Risk pick and depth on the band
-        if: ${{ !cancelled() }}
-        run: node tests/danger-client.mjs
-      - name: Gear steps - slot weights, the tier, five hidden Traits (33 mutants)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/gear-steps.mjs
-          node tools/mutant-gate.mjs node tests/gear-steps.mjs --mutate
-      - name: Gear stats - derived by one formula, the scale view (12 mutants)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/gen-gear.mjs --check
-          node tools/mutant-gate.mjs node tools/gen-gear.mjs --selftest
-          node tests/gear-stats.mjs
-          node tools/mutant-gate.mjs node tests/gear-stats.mjs --mutate
-      - name: Content coherence - grounds, Traits, moves and Signatures have their homes (29 mutants)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/content-coherence.mjs
-          node tools/mutant-gate.mjs node tests/content-coherence.mjs --mutate
-          node tests/new-ground.mjs
-          node tests/bands.mjs
-          node tools/mutant-gate.mjs node tests/bands.mjs --mutate
-          node tests/sustain.mjs
-          node tests/content-checklist.mjs
-      - name: Say why - every refused or disabled action says why (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/say-why.mjs
-          node tools/mutant-gate.mjs node tests/say-why.mjs --mutate
-
-      - name: House window (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/house-window.mjs
-          node tools/mutant-gate.mjs node tests/house-window.mjs --mutate
-
-      - name: Training window (play.html)
-        if: ${{ !cancelled() }}
-        run: node tests/training-window.mjs
-
-      - name: Farm window (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/world-art/farm-house-art.mjs --check
-          node tests/farm-window.mjs
-          node tools/mutant-gate.mjs node tests/farm-window.mjs --mutate
-
-      - name: Instant press and the live overlay (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/instant-press.mjs
-          node tools/mutant-gate.mjs node tests/instant-press.mjs --mutate
-
-      # A failing run is far easier to diagnose with the page state attached.
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-failure-in-page-2
+          name: smoke-failure-in-page-75
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -4601,7 +4957,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-70|') }}
-    timeout-minutes: 60
+    timeout-minutes: 62
 
     steps:
       - uses: actions/checkout@v4
@@ -4641,156 +4997,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: smoke-failure-in-page-70
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  in-page-71:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-71|') }}
-    timeout-minutes: 60
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/hunts-iron.mjs
-      - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/hunts-iron.mjs
-          node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-      # tests/loadouts-iron.mjs
-      - name: Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/loadouts-iron.mjs
-          node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
-      # tests/settings-iron.mjs
-      - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/settings-iron.mjs
-          node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-71
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  in-page-72:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-72|') }}
-    timeout-minutes: 60
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/book-iron.mjs
-      - name: The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/book-iron.mjs
-          node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate
-      # tests/character-iron.mjs
-      - name: Character under the new interface - every tab fits, the server's numbers, one ask a press
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/character-iron.mjs
-          node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-72
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
-  in-page-73:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-73|') }}
-    timeout-minutes: 60
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/leftovers-iron.mjs
-      - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/leftovers-iron.mjs
-          node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
-      # tests/small-iron.mjs
-      - name: The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/small-iron.mjs
-          node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
-      # tests/social-iron.mjs
-      - name: Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/social-iron.mjs
-          node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-73
           path: |
             tests/**/*.png
             tests/**/*.log
@@ -4879,12 +5085,14 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  in-page-75:
+  # in-page-71, -76, -77: Hunts, Loadouts and Settings under the new interface, one job each (2026-12-24). In one job they took 47 min of the
+  # 73-min release run 51576909623 and 58 of the full sweep 51590994229: the job the whole run waited for.
+  in-page-71:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-75|') }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-71|') }}
     timeout-minutes: 60
 
     steps:
@@ -4900,59 +5108,31 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/action-iron.mjs
-      - name: Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
+      # tests/hunts-iron.mjs
+      - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
         if: ${{ !cancelled() }}
         run: |
-          node tests/action-iron.mjs
-          node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
-      # tests/tower-iron.mjs
-      - name: Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/tower-iron.mjs
-          node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
-      # tests/work-iron.mjs
-      - name: Work under the new interface - the rack, one order by amount a press, benches ask first
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/work-iron.mjs
-          node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
+          node tests/hunts-iron.mjs
+          node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-failure-in-page-75
+          name: smoke-failure-in-page-71
           path: |
             tests/**/*.png
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
 
-  # ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
-  # Firefox: "the page is slowing down", "the analyser seems to have slowed
-  # down"). tests/perf-budget.mjs plays the real client over the edge's own
-  # engine on The Sewer, a party of two at density 8, for 4 minutes in Chromium
-  # 1440x900 (a hero switch, an alert storm, the analyzer and combat log open, a
-  # hidden tab, the tank's death) and holds fps, long frames, heap and DOM
-  # growth, one repaint per answer and the analyzer clock to budgets taken from
-  # the measured numbers; PB-PIX proves a kept World mask paints the pixels a
-  # re-draw does. Its own job: a real-time scenario cannot share a runner's
-  # CPU with another browser suite without measuring that suite instead.
-  # Firefox is measured (not gated) by .github/workflows/perf-measure.yml.
-  # MEASURED locally 2026-10-21: install ~2 min, the run ~4.7 min, --mutate (7
-  # mutants: five real-time scenarios of 2-4 min, two PB-PIX) ~16 min when the
-  # gate runs it: ~23 min. Budget = x2 = 46.
-  # 2026-11-18 (lane/ci-speed): timeout 40 -> 38: the full sweep measured 17.8 min, x2, with 20 min for the install's own deadlines.
-  # 2026-12-23: the new interface's Market, Shop, Storage, Talents, Hearth Chest and Heroes stay here. Timeout 38 -> 60.
-  in-page-22:
+  in-page-76:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-22|') }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-76|') }}
     timeout-minutes: 60
 
     steps:
@@ -4967,60 +5147,140 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      - name: Hunt screen mutants, shard 11 of 13 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/boss-iron.mjs
-      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+      # tests/loadouts-iron.mjs
+      - name: Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
         if: ${{ !cancelled() }}
         run: |
-          node tests/boss-iron.mjs
-          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
-      # tests/chest-iron.mjs
-      - name: Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/chest-iron.mjs
-          node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate
-      # tests/heroes-iron.mjs
-      - name: Heroes under the new interface - rows whole in view, one page a hero, rename asks once
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/heroes-iron.mjs
-          node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
-      # tests/iron-market.mjs
-      - name: The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/iron-market.mjs
-          node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
-      # tests/shop-iron.mjs
-      - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/shop-iron.mjs
-          node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
-      # tests/storage-iron.mjs
-      - name: Storage under the new interface - chests hold their own items, one move a press, purchases ask first
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/storage-iron.mjs
-          node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
+          node tests/loadouts-iron.mjs
+          node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-failure-in-page-22
+          name: smoke-failure-in-page-76
           path: |
             tests/**/*.png
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+  in-page-77:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-77|') }}
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/settings-iron.mjs
+      - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/settings-iron.mjs
+          node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-77
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  in-page-72:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-72|') }}
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/book-iron.mjs
+      - name: The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/book-iron.mjs
+          node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate
+      # tests/character-iron.mjs
+      - name: Character under the new interface - every tab fits, the server's numbers, one ask a press
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/character-iron.mjs
+          node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-72
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # in-page-64: the Talents window's mutants (tests/talents-iron.mjs --mutate). Here: setup 0.7 + the clean control 2 + 20 mutants 15 = 18 min; x2 = 36.
+  in-page-64:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-64|') }}
+    timeout-minutes: 59
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/talents-iron.mjs
+      - name: The Talents window, mutants (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-57: the Phone touch mutants, shard 2 of 2 (lane/ci-inpage-shard, 2026-11-28; tests/phone-touch.mjs --shard, 1/2 beside the
   # plain run in in-page-40). Here: setup 0.7 + the gate 1.4 + the scope 0.75 + its own clean control 5.8 (the whole rule set) + 78
@@ -5121,26 +5381,46 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # ── in-page-25 ── ROLL OF HONOR, MONSTER FACTS AND CHARACTER, SPLIT OUT OF in-page-20
-  # 2026-11-12 (lane a-ci-inpage-20, see the note there). MEASURED: setup 0.85 (42854941317) +
-  # Roll of Honor 1.8 + Monster facts 2.2 (both 43127106448, job 130881871616, full sweep) +
-  # Character 18.3 (nightly 42494622081, 11-08, full sweep; 16.8 on 42854941317, 11-10; tonight's
-  # run was cut at 8 of 28 character-window mutants, 35 s each, 6.5 min in) = 23.2 min; x2 = 47.
-  # With the 12.5-min apt stall: 35.7 (76%). A new job name has no nightly proof, so this runs
-  # its full sweep on every push until a nightly proves it green: 23.2 fits. 2026-11-17: Faction and Tower
-  # (added since) moved to in-page-39; with Wiki this is ~27.8 min (59%), 40.3 (86%) with the stall.
-  # 2026-11-18 (lane/ci-speed): timeout 47 -> 55: the full sweep measured 27.3 min, x2.
-  # 2026-11-28 (lane/ci-inpage-shard): 50.8 of 55 on run 46138211972, 42.3 of it character-window --mutate (47 mutants at ~52 s).
-  # Its two shards run in in-page-55 and -56 (tests/page-mutant-shards.mjs books them); this keeps setup 0.7 + Roll of Honor
-  # 2.5 + Monster facts 1.3 + Wiki 2.9 + the gate's plan 1.6 + Character plain 1.0 = about 10 min. The timeout stays (CI-SHAPE-12 order).
-  # 2026-12-05 (lane/full-sweep-budget): + Trade jobs 253 s and Worn imbuements ~229 s from db-replay-17 (its slowest runner, 47485177151
-  # and 47486391292), the first of them building the chain cold (~3 min): 10 + 3.0 + 4.2 + 3.8 = 21.0 min; x2 = 42, under 55.
-  in-page-25:
+  # in-page-53: the Call out window's mutants, shard 3 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
+  # mutants each play the whole rule set, 67 s a mutant at the slowest (45939361593: 54 min for 48). Here: setup 1.0 + the gate 1.2 + 16
+  # mutants 18.0 = 20.2 min; x2 = 41. Registered by the guard's own header.
+  in-page-53:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-53|') }}
+    timeout-minutes: 56
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-call-window.mjs
+      - name: Call out window, mutants shard 3 of 3 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=3/3
+      # ── END SELF-REGISTERED GUARDS ──
+
+  # in-page-51: the Call out window's mutants, shard 1 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
+  # mutants each play the whole rule set, 67 s a mutant at the slowest (45939361593: 54 min for 48). Here: setup 1.0 + the gate 1.2 + 16
+  # mutants 18.0 = 20.2 min; x2 = 41. Registered by the guard's own header.
+  in-page-51:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-51|') }}
     timeout-minutes: 55
 
     steps:
@@ -5155,85 +5435,13 @@ jobs:
       - name: Install Playwright + Chromium
         uses: ./.github/actions/playwright-chromium
 
-      - name: Shared test database
-        uses: ./.github/actions/db-cache
-
-      - name: Roll of Honor window (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/honor-window.mjs
-          node tools/mutant-gate.mjs node tests/honor-window.mjs --mutate
-
-      - name: Monster facts page (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/monster-facts.mjs
-          node tools/mutant-gate.mjs node tests/monster-facts.mjs --mutate
-
-      - name: Wiki window (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/wiki-window.mjs
-          node tools/mutant-gate.mjs node tests/wiki-window.mjs --mutate
-
-      - name: Outfit catalogue and the character sheet core
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/gen-outfits.mjs --check
-          node tools/mutant-gate.mjs node tools/gen-outfits.mjs --selftest
-          node tests/character-sheet-core.mjs
-          node tools/mutant-gate.mjs node tests/character-sheet-core.mjs --mutate
-
-      # A failing run is far easier to diagnose with the page state attached.
-
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/character-window.mjs
-      - name: Character window (play.html)
+      # tests/boss-call-window.mjs
+      - name: Call out window, mutants shard 1 of 3 (play.html)
         if: ${{ !cancelled() }}
         run: |
-          node tests/character-window.mjs
-      # tests/imbue-apply.mjs
-      - name: Imbue live - the Inventory's Imbue press plays apply from the bag and Storage, the hunt viewed and closed, the switch on (1136)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/imbue-apply.mjs
-          node tools/mutant-gate.mjs node tests/imbue-apply.mjs --mutate
-      # tests/temper-pane.mjs
-      - name: Temper pane - the Shop's Services Temper section plays a rank and a re-seat, hides while dark, the hunt viewed and closed
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/temper-pane.mjs
-          node tools/mutant-gate.mjs node tests/temper-pane.mjs --mutate
-      # tests/trade-jobs.mjs
-      - name: Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/trade-jobs.mjs
-          node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
-      # tests/wardrobe-shop.mjs
-      - name: Shop wardrobe tab and the looks' weapon versions (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/wardrobe-shop.mjs
-          node tools/mutant-gate.mjs node tests/wardrobe-shop.mjs --mutate
-      # tests/worn-imbues-db.mjs
-      - name: Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/worn-imbues-db.mjs
-          node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate
+          node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=1/3
       # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-25
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
   # ── perf ── THE HUNT PAGE'S FRAME, HEAP AND DOM BUDGET (2026-10-21, Andy in
   # Firefox: "the page is slowing down", "the analyser seems to have slowed
@@ -5507,6 +5715,105 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
+  # ── in-page-21 ── TELEMETRY, REPORT A PROBLEM, DEATH POPUP, SPLIT OUT OF in-page
+  # 2026-10-26 (lane a-ci-budget). release/v0.2.50 (run 40314818369) CANCELLED in-page
+  # at 36:33 with 0 failures: 12.2 min of apt stall (23.9 MB at 32.8 kB/s) + node suite
+  # 6.4 + client boot 6.7 + Observability 9.0 + Death popup cut at 0.7. MEASURED on the
+  # nightly full sweep (40196078710, every --mutate): Observability 9.4 (--mutate 9.1;
+  # it DECLARES play.html, so any real play.html change runs it) + Report a problem 1.4
+  # + Death popup 4.1 + setup 0.9 = 15.7 min; x2 = 32. With the apt stall: 27.9 (87%).
+  # 2026-11-01: HUD in reach joins it, about 14 min with every mutant on a loaded PC: 29.7 min; x2 = 60.
+  # 2026-11-18 (lane/ci-speed): Death popup and HUD in reach moved to in-page-46. Here: Observability 16.6 + Report a problem 1.7 +
+  # setup 1.0 = 19.3 min (nightly 43931474595); x2 = 39.
+  # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 40 on every push of next from 47079818052 (or before), inside Confirm press:
+  # four guards had registered themselves here past that budget. Confirm press and Question rows moved to in-page-58, Field contrast and
+  # Window focus to in-page-59; this is its own two steps again (Observability 17.0 + Report a problem 1.6 + setup 0.6 on 47277923590 =
+  # 19.2 min).
+  in-page-21:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 52
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Observability (Sentry + PostHog)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/observability.mjs
+          node tools/mutant-gate.mjs node tests/observability.mjs --mutate
+
+      - name: Report a problem (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/report-problem.mjs
+          node tools/mutant-gate.mjs node tests/report-problem.mjs --mutate
+
+      # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/account-privacy-client.mjs
+      - name: Account privacy client (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/account-privacy-client.mjs
+          node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-21
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # in-page-56: the Character window's mutants, shard 2 of 2 (lane/ci-inpage-shard, 2026-11-28; see in-page-55). Here: setup 0.7 + the
+  # gate 1.6 + the scope 0.85 + its own clean control 0.9 + 23 mutants 19.9 = 24.1 min; x2 = 48, 51 as its twin. Registered by the
+  # guard's own header.
+  in-page-56:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-56|') }}
+    timeout-minutes: 51
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/character-window.mjs
+      - name: Character window, mutants shard 2 of 2 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=2/2
+      # ── END SELF-REGISTERED GUARDS ──
+
   # in-page-55: the Character window's mutants, shard 1 of 2 (lane/ci-inpage-shard, 2026-11-28; tests/character-window.mjs --shard). The 47
   # mutants each boot the page, 47-62 s a mutant (46138211972: 40.5 min for 47, in-page-25 at 50.8 of 55). Here: setup 0.7 + the gate 1.6 +
   # the scope 0.85 + its own clean control 0.9 + 24 mutants 20.8 = 25.0 min; x2 = 51 (tests/page-mutant-shards.mjs books it). Registered
@@ -5539,15 +5846,12 @@ jobs:
           node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=1/2
       # ── END SELF-REGISTERED GUARDS ──
 
-  # in-page-56: the Character window's mutants, shard 2 of 2 (lane/ci-inpage-shard, 2026-11-28; see in-page-55). Here: setup 0.7 + the
-  # gate 1.6 + the scope 0.85 + its own clean control 0.9 + 23 mutants 19.9 = 24.1 min; x2 = 48, 51 as its twin. Registered by the
-  # guard's own header.
-  in-page-56:
+  in-page-59:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-56|') }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 51
 
     steps:
@@ -5563,12 +5867,75 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/character-window.mjs
-      - name: Character window, mutants shard 2 of 2 (play.html)
+      # tests/field-contrast.mjs
+      - name: Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
         if: ${{ !cancelled() }}
         run: |
-          node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=2/2
+          node tests/field-contrast.mjs
+          node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
+      # tests/window-doors.mjs
+      - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs, the Crier's bar and Configure action load on their first open, on the tab their press asked for, and a lost file is asked for again; the items' flavour lines come once the town is up
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/window-doors.mjs
+          node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
+      # tests/window-focus.mjs
+      - name: A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/window-focus.mjs
+          node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
+
+  # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): hunts 1/1, return 1/1. 18.9 min here,
+  # ~21.5 on a runner (x1.09 + 1 setup); timeout x2 = 43.
+  # 2026-12-04 (lane/inpage-timeouts4): CANCELLED at its 43 on the full sweep 47348407743 (hunts 13.5 + return 29.1: its 55 mutants 30-46 s
+  # each, walking every block before their own). Each page mutant now runs the blocks of its recorded and named rules (tests/_alpha-windows.mjs
+  # rulesOf), the mutants re-timed. Measured locally: setup and the gate 1.7 + hunts 1.2 + 6.0 + return 0.7 + 6.2 = 15.8 min; x2 = 32, under 43.
+  in-page-12:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 50
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # tests/alpha-windows-hunts.mjs plain, then --mutate shard 1 of 1: 73 mutants, 7.1 min booked (see in-page-10).
+      - name: Alpha windows — Hunts and Hunt prep, shard 1 of 1 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/alpha-windows-hunts.mjs
+          node tools/mutant-gate.mjs node tests/alpha-windows-hunts.mjs --mutate --shard=1/1
+
+      # tests/alpha-windows-return.mjs plain, then --mutate shard 1 of 1: 40 mutants, 8.9 min booked (see in-page-10).
+      - name: Alpha windows — The way home, shard 1 of 1 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/alpha-windows-return.mjs
+          node tools/mutant-gate.mjs node tests/alpha-windows-return.mjs --mutate --shard=1/1
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure-in-page-12
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
   # economy-selftests-3: the account steps of economy-selftests, split out 2026-11-18 (lane/ci-speed). economy-selftests ran
   # 44.6 min on the nightly 43931474595 and on the diff-scoped release 44021995226 (plain runs, not proofs, fill it), the longest
@@ -6061,14 +6428,17 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  # in-page-64: the Talents window's mutants (tests/talents-iron.mjs --mutate). Here: setup 0.7 + the clean control 2 + 20 mutants 15 = 18 min; x2 = 36.
-  in-page-64:
+  # in-page-58: Confirm press and Question rows, out of in-page-21 (lane/inpage-timeouts, 2026-12-04; see in-page-59). Measured locally:
+  # setup and the gate's plan 2.5 + Confirm press 9.7 (plain 1.2, control 1.3, 50 mutants 7.2, each over its own rule's blocks; 37 min
+  # projected before, from 47277923590's 31 in 18.4) + Question rows 3.5 (plain 0.35; its proof booked at 9 mutants x a plain run, its
+  # control being RED at 75a44d8c14: QR-START [phone]) = 15.7 min; x2 = 31, with 20 min for the install's own deadlines 36.
+  in-page-58:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-64|') }}
-    timeout-minutes: 46
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 47
 
     steps:
       - uses: actions/checkout@v4
@@ -6083,11 +6453,18 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/talents-iron.mjs
-      - name: The Talents window, mutants (play.html)
+      # tests/confirm-press.mjs
+      - name: Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
         if: ${{ !cancelled() }}
         run: |
-          node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
+          node tests/confirm-press.mjs
+          node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
+      # tests/question-rows.mjs
+      - name: A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/question-rows.mjs
+          node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-13: the last steps of db-replay-5, from "World tick — each channel arms alone" on, split out 2026-11-18 (lane/ci-speed). db-replay-5 took up to 35.9 min
@@ -6889,56 +7266,6 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): hunts 1/1, return 1/1. 18.9 min here,
-  # ~21.5 on a runner (x1.09 + 1 setup); timeout x2 = 43.
-  # 2026-12-04 (lane/inpage-timeouts4): CANCELLED at its 43 on the full sweep 47348407743 (hunts 13.5 + return 29.1: its 55 mutants 30-46 s
-  # each, walking every block before their own). Each page mutant now runs the blocks of its recorded and named rules (tests/_alpha-windows.mjs
-  # rulesOf), the mutants re-timed. Measured locally: setup and the gate 1.7 + hunts 1.2 + 6.0 + return 0.7 + 6.2 = 15.8 min; x2 = 32, under 43.
-  in-page-12:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 43
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # tests/alpha-windows-hunts.mjs plain, then --mutate shard 1 of 1: 73 mutants, 7.1 min booked (see in-page-10).
-      - name: Alpha windows — Hunts and Hunt prep, shard 1 of 1 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/alpha-windows-hunts.mjs
-          node tools/mutant-gate.mjs node tests/alpha-windows-hunts.mjs --mutate --shard=1/1
-
-      # tests/alpha-windows-return.mjs plain, then --mutate shard 1 of 1: 40 mutants, 8.9 min booked (see in-page-10).
-      - name: Alpha windows — The way home, shard 1 of 1 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/alpha-windows-return.mjs
-          node tools/mutant-gate.mjs node tests/alpha-windows-return.mjs --mutate --shard=1/1
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-12
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
-
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 42: the full sweep measured 21 min, x2.
   in-page-16:
     runs-on: ubuntu-latest
@@ -7294,6 +7621,37 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
+  # in-page-52: the Call out window's mutants, shard 2 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
+  # mutants each play the whole rule set, 67 s a mutant at the slowest (45939361593: 54 min for 48). Here: setup 1.0 + the gate 1.2 + 16
+  # mutants 18.0 = 20.2 min; x2 = 41. Registered by the guard's own header.
+  in-page-52:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-52|') }}
+    timeout-minutes: 42
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-call-window.mjs
+      - name: Call out window, mutants shard 2 of 3 (play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=2/3
+      # ── END SELF-REGISTERED GUARDS ──
+
   # ── in-page-4 … in-page-9 ── HUNT SCREEN MUTANTS, SHARDS 2-7 of 10 (see the
   # note above in-page-3). Budget: ~20 min a job x2 = 40.
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 41: the full sweep measured 20.5 min, x2.
@@ -7446,54 +7804,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=13/13
-
-  # in-page-44: Auth lock and Live events, split out of in-page-23 (lane/ci-speed, 2026-11-18). The full sweep 44144849725 ran
-  # in-page-23 for 39.9 min (Call out 29.6 once lane c-boss-call-b grew its mutants) and the nightly 44139839256 had Auth lock
-  # at 11.5: 51.5 min of steps in one job. Here: Auth lock 11.5 + Live events 7.5 + setup 1.3 = 20.3 min; x2 = 41.
-  # 2026-12-04 (lane/inpage-timeouts): Window doors registered itself here and the job was CANCELLED at its 41 on every push of next from
-  # 47240334179 on (its mutants walked every door before their own: 30.8 min for 27 of 32). It moved to in-page-59: the two steps above again.
-  in-page-44:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 41
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Auth lock (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/auth-lock.mjs
-          node tools/mutant-gate.mjs node tests/auth-lock.mjs --mutate
-
-      - name: Live events window (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/live-events-window.mjs
-          node tools/mutant-gate.mjs node tests/live-events-window.mjs --mutate
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-44
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
   # ── db-replay ── DOES THE REPO STILL REBUILD THE DATABASE, AND DOES IT MATCH
   # WHAT PRODUCTION RUNS? The rebuild/drift/ledger/apply-execution half of the
@@ -7697,15 +8007,12 @@ jobs:
       - name: Every guard above has ended
         wait-all:
 
-  # in-page-51: the Call out window's mutants, shard 1 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
-  # mutants each play the whole rule set, 67 s a mutant at the slowest (45939361593: 54 min for 48). Here: setup 1.0 + the gate 1.2 + 16
-  # mutants 18.0 = 20.2 min; x2 = 41. Registered by the guard's own header.
-  in-page-51:
+  in-page-68:
     runs-on: ubuntu-latest
     needs: release-proven
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-51|') }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-68|') }}
     timeout-minutes: 41
 
     steps:
@@ -7721,142 +8028,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/boss-call-window.mjs
-      - name: Call out window, mutants shard 1 of 3 (play.html)
+      # tests/chat-social.mjs
+      - name: Chat and social, mutants shard 2 of 3 (play.html)
         if: ${{ !cancelled() }}
         run: |
-          node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=1/3
+          node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=2/3
       # ── END SELF-REGISTERED GUARDS ──
-
-  # in-page-52: the Call out window's mutants, shard 2 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
-  # mutants each play the whole rule set, 67 s a mutant at the slowest (45939361593: 54 min for 48). Here: setup 1.0 + the gate 1.2 + 16
-  # mutants 18.0 = 20.2 min; x2 = 41. Registered by the guard's own header.
-  in-page-52:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-52|') }}
-    timeout-minutes: 41
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/boss-call-window.mjs
-      - name: Call out window, mutants shard 2 of 3 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=2/3
-      # ── END SELF-REGISTERED GUARDS ──
-
-  # in-page-53: the Call out window's mutants, shard 3 of 3 (lane/ci-reds-1127, 2026-11-27; tests/boss-call-window.mjs --shard). The 48
-  # mutants each play the whole rule set, 67 s a mutant at the slowest (45939361593: 54 min for 48). Here: setup 1.0 + the gate 1.2 + 16
-  # mutants 18.0 = 20.2 min; x2 = 41. Registered by the guard's own header.
-  in-page-53:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-53|') }}
-    timeout-minutes: 41
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/boss-call-window.mjs
-      - name: Call out window, mutants shard 3 of 3 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=3/3
-      # ── END SELF-REGISTERED GUARDS ──
-
-  # ── in-page-21 ── TELEMETRY, REPORT A PROBLEM, DEATH POPUP, SPLIT OUT OF in-page
-  # 2026-10-26 (lane a-ci-budget). release/v0.2.50 (run 40314818369) CANCELLED in-page
-  # at 36:33 with 0 failures: 12.2 min of apt stall (23.9 MB at 32.8 kB/s) + node suite
-  # 6.4 + client boot 6.7 + Observability 9.0 + Death popup cut at 0.7. MEASURED on the
-  # nightly full sweep (40196078710, every --mutate): Observability 9.4 (--mutate 9.1;
-  # it DECLARES play.html, so any real play.html change runs it) + Report a problem 1.4
-  # + Death popup 4.1 + setup 0.9 = 15.7 min; x2 = 32. With the apt stall: 27.9 (87%).
-  # 2026-11-01: HUD in reach joins it, about 14 min with every mutant on a loaded PC: 29.7 min; x2 = 60.
-  # 2026-11-18 (lane/ci-speed): Death popup and HUD in reach moved to in-page-46. Here: Observability 16.6 + Report a problem 1.7 +
-  # setup 1.0 = 19.3 min (nightly 43931474595); x2 = 39.
-  # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 40 on every push of next from 47079818052 (or before), inside Confirm press:
-  # four guards had registered themselves here past that budget. Confirm press and Question rows moved to in-page-58, Field contrast and
-  # Window focus to in-page-59; this is its own two steps again (Observability 17.0 + Report a problem 1.6 + setup 0.6 on 47277923590 =
-  # 19.2 min).
-  in-page-21:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 40
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Observability (Sentry + PostHog)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/observability.mjs
-          node tools/mutant-gate.mjs node tests/observability.mjs --mutate
-
-      - name: Report a problem (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/report-problem.mjs
-          node tools/mutant-gate.mjs node tests/report-problem.mjs --mutate
-
-      # A failing run is far easier to diagnose with the page state attached.
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/account-privacy-client.mjs
-      - name: Account privacy client (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/account-privacy-client.mjs
-          node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure-in-page-21
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
   # in-page-54: HUD in reach --mutate, shard 2 of 2 (lane/ci-reds-1127, 2026-11-27; see in-page-46). On 45948810667's mutant times: setup
   # 1.1 + the gate 1.2 + the clean control 4.3 + 13 mutants 13.4 = 20.0 min; x2 = 40. Registered by the guard's own header.
@@ -7976,34 +8153,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=1/3
-      # ── END SELF-REGISTERED GUARDS ──
-
-  in-page-68:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-68|') }}
-    timeout-minutes: 40
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/chat-social.mjs
-      - name: Chat and social, mutants shard 2 of 3 (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=2/3
       # ── END SELF-REGISTERED GUARDS ──
 
   in-page-69:
@@ -8236,6 +8385,99 @@ jobs:
           node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=1/2
       # ── END SELF-REGISTERED GUARDS ──
 
+  # ── in-page ── THE PLAYER'S-EYE HALF: everything that needs a real Chromium.
+  # The 1,150-test headless suite, the Hunt card's rendered copy and the visual
+  # QA gate. This is the LONG POLE of the matrix by design — it is the only
+  # family that pays for `playwright install --with-deps` (~2 min) and it runs
+  # a browser for ~13 min — and every other family finishes inside it, so the
+  # wall clock of the whole workflow is this job plus queueing.
+  #
+  # MEASURED 2026-09-05 on the dev machine: run-smoke ~12.8 min. A shared
+  # runner is slower, and checkout + setup-node + npm install + the browser
+  # download add ~3 min. Budget = measured x2 (see the note above `jobs:`).
+  #
+  # The two browser mutation proofs merged in from main on 2026-09-07 —
+  # raid-card-copy --selftest (9.0 s) and icon-boot-order --selftest (22.4 s,
+  # and it is the one that runs the CPU-load control) — add 31.4 s between them.
+  # Half a minute on a ~15 min family: budget stays 30. b569 adds
+  # reachability --mutate (~111 s locally): ~16.9 min x2 -> 34.
+  # SPLIT 2026-10-20 (in-page-2 below took the window steps after three
+  # cancels at 35.3 min). This half MEASURED: fast runner (39364497698)
+  # install 26 + node suite 236 + client boot 67 + Alpha windows 721 = 1,050 s,
+  # ~18 min with setup; slow runner (39374685521) ~1,320 s, ~22.5 min.
+  # Budget = fast x2 = 36.
+  # 2026-10-26 (v0.2.50, run 40314818369): cancelled at 36:33 with 0 failures — a
+  # 12.2-min apt stall in the install, then death-popup --mutate re-run only because a
+  # play.html preload href holds "millrace_sewer" (the gate judged play.html whole-file).
+  # Lane a-ci-budget: the gate judges play.html by the LINES a diff really changes
+  # (`?v=` taken out), and Observability / Report a problem / Death popup moved to
+  # in-page-21. MEASURED, nightly full sweep (40196078710, every --mutate): setup 0.9 +
+  # node suite 6.7 + client boot 6.6 (--mutate 6.3) = 14.2 min; x2 = 28, 30 so the apt
+  # stall (14.2 + 12.2 = 26.4) keeps 12% slack.
+  # RE-MEASURED 2026-11-01, run 41332990107 (client boot --mutate now 35 mutants, B-17 and B-18 in): setup 0.6 + node suite
+  # 5.0 + client boot 17.2 = 22.8 min green; a slower runner hit the old 30 on main's v0.2.80 run (41327721118, cancelled).
+  # x2 = 46, 50 for the apt stall's room.
+  # RE-MEASURED 2026-11-03, run 41688819367 (cancelled at 50, no red): setup 7 (apt stall) + node suite 9 + client boot --mutate about 48 (61 mutants; B-19's reload mutants cost 25 of it) = about 64 when the harness moved. 80: only a diff that touches client-boot pays this.
+  # 2026-11-17 (lane/fix136-boot-shards): client boot --mutate (98 mutants) took 62 min on run 44144849725 and was still
+  # catching when run 44172169809 cancelled this job at 80, so its mutants moved to in-page-41..43 (--shard=K/3, see
+  # there). Here: setup 0.8 + node suite 10.0 + _chrome and client boot plain 2.0 = 12.8 min (run 44172169809); x2 = 26,
+  # 30 for the apt stall.
+  # 2026-11-18 (lane/ci-speed): timeout 30 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
+  in-page:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    env:
+      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 38
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      - name: Shared test database
+        uses: ./.github/actions/db-cache
+
+      - name: Smoke suite (node guards)
+        run: node tests/run-smoke.mjs
+
+      - name: Client boot (play.html, index.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/_chrome.mjs
+          node tools/mutant-gate.mjs node tests/_chrome.mjs --selftest
+          node tools/mutant-gate.mjs node tests/client-boot.mjs --selftest
+          node tests/client-boot.mjs
+
+      # A failing run is far easier to diagnose with the page state attached.
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/return-load.mjs
+      - name: Return load - the worker keeps the versioned files (sw.js, play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/return-load.mjs
+      # ── END SELF-REGISTERED GUARDS ──
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-failure
+          path: |
+            tests/**/*.png
+            tests/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7
+
   # artisan-selftest-2: hunt-live --mutate, shard 2 of 2 (see artisan-selftest's header). About 15 min + setup; x2 = 32.
   # 2026-11-27 (lane/ci-job-budgets): shard 2 of 4 (see artisan-selftest's header), timeout 32 -> 37. CANCELLED at its own 32 on
   # 45885226247, 45897216951 and 45919097452, nothing red; green at 31.2 of 32 on 45931376842. Here: setup 0.4 + the gate's first
@@ -8281,86 +8523,6 @@ jobs:
         run: node tools/mutant-gate.mjs node tests/hunt-live.mjs --mutate --shard=4/4
       - name: Every guard above has ended
         wait-all:
-  in-page-59:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 37
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/field-contrast.mjs
-      - name: Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/field-contrast.mjs
-          node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
-      # tests/window-doors.mjs
-      - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs, the Crier's bar and Configure action load on their first open, on the tab their press asked for, and a lost file is asked for again; the items' flavour lines come once the town is up
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/window-doors.mjs
-          node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
-      # tests/window-focus.mjs
-      - name: A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/window-focus.mjs
-          node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
-  # in-page-58: Confirm press and Question rows, out of in-page-21 (lane/inpage-timeouts, 2026-12-04; see in-page-59). Measured locally:
-  # setup and the gate's plan 2.5 + Confirm press 9.7 (plain 1.2, control 1.3, 50 mutants 7.2, each over its own rule's blocks; 37 min
-  # projected before, from 47277923590's 31 in 18.4) + Question rows 3.5 (plain 0.35; its proof booked at 9 mutants x a plain run, its
-  # control being RED at 75a44d8c14: QR-START [phone]) = 15.7 min; x2 = 31, with 20 min for the install's own deadlines 36.
-  in-page-58:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 36
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/confirm-press.mjs
-      - name: Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/confirm-press.mjs
-          node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
-      # tests/question-rows.mjs
-      - name: A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/question-rows.mjs
-          node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
-
   # ── settle-properties ── PROPERTY TESTS OVER THE HUNT SETTLE (lane/b-settle-properties, 2026-11-18; fast-check, MIT,
   # a dev dependency only). The hunt core's sibling, in its own job: economy-selftests measured 25.9 min, and this guard's
   # full sweep (the nightly's ten-times run plus its proof) would make that the longest job of the matrix, while here it
@@ -8483,99 +8645,6 @@ jobs:
         run: |
           node tools/mutant-gate.mjs node tests/tower-window.mjs --mutate --shard=2/2
       # ── END SELF-REGISTERED GUARDS ──
-
-  # ── in-page ── THE PLAYER'S-EYE HALF: everything that needs a real Chromium.
-  # The 1,150-test headless suite, the Hunt card's rendered copy and the visual
-  # QA gate. This is the LONG POLE of the matrix by design — it is the only
-  # family that pays for `playwright install --with-deps` (~2 min) and it runs
-  # a browser for ~13 min — and every other family finishes inside it, so the
-  # wall clock of the whole workflow is this job plus queueing.
-  #
-  # MEASURED 2026-09-05 on the dev machine: run-smoke ~12.8 min. A shared
-  # runner is slower, and checkout + setup-node + npm install + the browser
-  # download add ~3 min. Budget = measured x2 (see the note above `jobs:`).
-  #
-  # The two browser mutation proofs merged in from main on 2026-09-07 —
-  # raid-card-copy --selftest (9.0 s) and icon-boot-order --selftest (22.4 s,
-  # and it is the one that runs the CPU-load control) — add 31.4 s between them.
-  # Half a minute on a ~15 min family: budget stays 30. b569 adds
-  # reachability --mutate (~111 s locally): ~16.9 min x2 -> 34.
-  # SPLIT 2026-10-20 (in-page-2 below took the window steps after three
-  # cancels at 35.3 min). This half MEASURED: fast runner (39364497698)
-  # install 26 + node suite 236 + client boot 67 + Alpha windows 721 = 1,050 s,
-  # ~18 min with setup; slow runner (39374685521) ~1,320 s, ~22.5 min.
-  # Budget = fast x2 = 36.
-  # 2026-10-26 (v0.2.50, run 40314818369): cancelled at 36:33 with 0 failures — a
-  # 12.2-min apt stall in the install, then death-popup --mutate re-run only because a
-  # play.html preload href holds "millrace_sewer" (the gate judged play.html whole-file).
-  # Lane a-ci-budget: the gate judges play.html by the LINES a diff really changes
-  # (`?v=` taken out), and Observability / Report a problem / Death popup moved to
-  # in-page-21. MEASURED, nightly full sweep (40196078710, every --mutate): setup 0.9 +
-  # node suite 6.7 + client boot 6.6 (--mutate 6.3) = 14.2 min; x2 = 28, 30 so the apt
-  # stall (14.2 + 12.2 = 26.4) keeps 12% slack.
-  # RE-MEASURED 2026-11-01, run 41332990107 (client boot --mutate now 35 mutants, B-17 and B-18 in): setup 0.6 + node suite
-  # 5.0 + client boot 17.2 = 22.8 min green; a slower runner hit the old 30 on main's v0.2.80 run (41327721118, cancelled).
-  # x2 = 46, 50 for the apt stall's room.
-  # RE-MEASURED 2026-11-03, run 41688819367 (cancelled at 50, no red): setup 7 (apt stall) + node suite 9 + client boot --mutate about 48 (61 mutants; B-19's reload mutants cost 25 of it) = about 64 when the harness moved. 80: only a diff that touches client-boot pays this.
-  # 2026-11-17 (lane/fix136-boot-shards): client boot --mutate (98 mutants) took 62 min on run 44144849725 and was still
-  # catching when run 44172169809 cancelled this job at 80, so its mutants moved to in-page-41..43 (--shard=K/3, see
-  # there). Here: setup 0.8 + node suite 10.0 + _chrome and client boot plain 2.0 = 12.8 min (run 44172169809); x2 = 26,
-  # 30 for the apt stall.
-  # 2026-11-18 (lane/ci-speed): timeout 30 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
-  in-page:
-    runs-on: ubuntu-latest
-    needs: release-proven
-    env:
-      HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
-    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 34
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Playwright + Chromium
-        uses: ./.github/actions/playwright-chromium
-
-      - name: Shared test database
-        uses: ./.github/actions/db-cache
-
-      - name: Smoke suite (node guards)
-        run: node tests/run-smoke.mjs
-
-      - name: Client boot (play.html, index.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/_chrome.mjs
-          node tools/mutant-gate.mjs node tests/_chrome.mjs --selftest
-          node tools/mutant-gate.mjs node tests/client-boot.mjs --selftest
-          node tests/client-boot.mjs
-
-      # A failing run is far easier to diagnose with the page state attached.
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/return-load.mjs
-      - name: Return load - the worker keeps the versioned files (sw.js, play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/return-load.mjs
-      # ── END SELF-REGISTERED GUARDS ──
-
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: smoke-failure
-          path: |
-            tests/**/*.png
-            tests/**/*.log
-          if-no-files-found: ignore
-          retention-days: 7
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
   # 2026-12-04 (lane/inpage-timeouts2): CANCELLED at its 34 on 47336044489 once Return load's mutants registered here; they moved to
@@ -9312,7 +9381,7 @@ jobs:
     env:
       HR_OWN_SWEEP: ${{ needs.release-proven.outputs.sweep }}
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
-    timeout-minutes: 25
+    timeout-minutes: 26
 
     steps:
       - uses: actions/checkout@v4
@@ -9553,7 +9622,7 @@ jobs:
   # passed). tools/release-proven.mjs --gate judges each job by its if: a push job may be skipped only on a proven commit,
   # a sweep-only job runs on the sweep, and a job whose if: it does not know is red.
   gate:
-    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, db-replay-2, in-page-19, in-page-24, client-guards-7, client-guards-2, in-page-40, in-page-10, db-replay-18, in-page-13, db-replay-10, db-replay-14, in-page-42, in-page-41, in-page-43, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, db-replay-12, artisan-selftest, db-replay-16, in-page-2, db-replay-8, economy-selftests, in-page-70, in-page-71, in-page-72, in-page-73, in-page-74, in-page-75, in-page-22, in-page-57, in-page-3, in-page-25, perf, db-replay-15, db-replay-11, in-page-55, in-page-56, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-64, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-12, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-4, in-page-5, in-page-26, in-page-50, in-page-44, db-replay, in-page-51, in-page-52, in-page-53, in-page-21, in-page-54, pg17-lt, in-page-67, in-page-68, in-page-69, db-replay-3, in-page-61, artisan-selftest-2, in-page-59, in-page-58, settle-properties, in-page-17, in-page-62, in-page, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
+    needs: [release-proven, client-guards-8, client-guards-9, client-guards-10, client-guards-6, in-page-13, in-page-19, in-page-22, in-page-73, db-replay-2, in-page-41, in-page-10, in-page-24, in-page-2, client-guards-7, client-guards-2, in-page-40, in-page-44, db-replay-18, in-page-43, db-replay-10, db-replay-14, in-page-42, client-guards-4, economy-selftests-2, in-page-11, client-guards, client-guards-3, in-page-46, in-page-6, economy-selftests-4, in-page-7, in-page-25, db-replay-12, artisan-selftest, db-replay-16, in-page-75, db-replay-8, economy-selftests, in-page-70, in-page-74, in-page-71, in-page-76, in-page-77, in-page-72, in-page-64, in-page-57, in-page-3, in-page-53, in-page-51, perf, db-replay-15, db-replay-11, in-page-21, in-page-56, in-page-55, in-page-59, in-page-12, economy-selftests-3, in-page-9, in-page-8, client-guards-5, in-page-58, db-replay-13, in-page-20, in-page-47, in-page-48, db-replay-4, in-page-39, utc-midnight-replay, utc-midnight-replay-2, economy-selftests-6, economy-selftests-7, economy-selftests-8, db-replay-6, in-page-16, perf-2, perf-3, perf-4, perf-5, in-page-14, db-replay-7, in-page-52, in-page-4, in-page-5, in-page-26, in-page-50, db-replay, in-page-68, in-page-54, pg17-lt, in-page-67, in-page-69, db-replay-3, in-page-61, in-page, artisan-selftest-2, settle-properties, in-page-17, in-page-62, in-page-15, db-replay-5, db-replay-17, db-replay-9, in-page-23, in-page-45, economy-selftests-5, in-page-60, pg17-load, in-page-63, pg17, edge]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10

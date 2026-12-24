@@ -240,7 +240,7 @@ Not final: four of the five sample parts come from grounds that aren't open yet,
 - Rings: Banded Signet (Smithing 15), Seam Jasper Band (Smithing 30).
 - Earrings: Fang Studs (Smithing 15).
 - Necklace: Wolfbone Necklace (Smithing 15).
-- Cape: Warband Bulwark (Crafting 30).
+- Cape: Warband Cloak (Crafting 30).
 - Cloaks: Graypelt Cloak (Level 8, 6 Wolf Pelts), Houndskin Cloak (Level 22).
 - Setting a gem (Road Carnelian or Seam Jasper) gives a piece a chance at a perk.
 

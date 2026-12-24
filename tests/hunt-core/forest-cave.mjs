@@ -632,7 +632,7 @@ for (const mu of mutants) R.ok(cases[mu.case], 'mutant "' + mu.name + '" names n
 const whys = await judgeMutants(named, async (mu) => {
   const p = plant(mu.edits);
   try { return await cases[mu.case](await load(p.root)); } finally { p.done(); }
-});
+}, { per: 6 });
 named.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));
 if (!R.fails.length) console.log('  ' + Object.keys(cases).length + ' cases, ' + mutants.length + ' mutants caught');
 R.finish();

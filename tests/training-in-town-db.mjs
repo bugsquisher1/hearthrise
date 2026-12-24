@@ -75,6 +75,9 @@ async function world(db, M) {
   await db.query("update public.hr_feature_switches set scope = 'accounts', accounts = array[$1::uuid] where switch_id in ('burning_tower', 'unmarked_catacombs')", [UID]);
   await db.query('insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 3) on conflict do nothing', [UID, 'steel_boots']);
   await put(db, 1, 'iron_sword', 1);
+  /* an imbuement this Level 40 hero may wear: the shipped ones start at a higher Level */
+  await db.query("update public.hr_imbue_rules set band = 40 where imbue_id = 'brute_edge'");
+  await put(db, 0, await one(db, "select item_id from public.hr_imbue_rules where imbue_id = 'brute_edge'"), 1);
   const [key] = await q(db, "select key_id, item_id from public.hr_chest_keys where item_id is not null order by key_id = 'deepkey' desc, key_id limit 1");
   await put(db, 0, key.item_id, 1);
   for (const [slot, name] of [[0, 'Aldwen'], [1, 'Berrick']]) await db.query('insert into public.character_names (user_id, slot, name, canonical) values ($1, $2, $3, lower($3)) on conflict (user_id, slot) do update set name = excluded.name, canonical = excluded.canonical', [UID, slot, name]);
@@ -107,6 +110,15 @@ const show = async (db, sink) => {
   const quote = await one(db, 'select public.hr_town_sink_quote($1::uuid, (select m.map_id from public.hr_town_maps m where m.main), $2)', [UID, sink]);
   return as(db, 'select public.hr_town_show(0, $1, $2, $3::uuid)', [quote.offers[0], quote.price, idem()]);
 };
+/** An imbuement held (the world gives one) onto the worn weapon, at the server's own fee. */
+const imbue = async (db) => as(db, "select public.hr_imbue_apply(0, 'weapon', 'brute_edge', $1::bigint, $2::uuid)",
+  [await one(db, "select public.hr_imbue_fee(band) from public.hr_imbue_rules where imbue_id = 'brute_edge'"), idem()]);
+/** A Scroll of Wrongful Death handed to the hero and used: its XP is the scroll's own, once. */
+const SCROLL = Object.freeze({ level: 700, melee: 500 });
+const scroll = async (db) => {
+  const id = await one(db, "insert into public.hr_death_scrolls (user_id, slot, event_id, died_at, hunt_id, xp) values ($1::uuid, 0, -1, now(), 'mill_cellar', $2::jsonb) returning id", [UID, js(SCROLL)]);
+  return as(db, 'select public.hr_scroll_use(0, $1::bigint)', [id]);
+};
 /** [verb, how it is asked]: each is pressed in a savepoint of its own. `soft`: it answers no refusal of its own, so what it leaves behind is the check. */
 const VERBS = [
   ['hr_bank_move_many', (db) => as(db, `select public.hr_bank_move_many(0, '[{"item": "cooked_shrimp", "dir": "deposit"}]', $1::uuid)`, [idem()])],
@@ -116,7 +128,7 @@ const VERBS = [
   ['hr_item_give to it', (db) => as(db, "select public.hr_item_give(1, 0, 'iron_sword', 1, $1::uuid)", [idem()])],
   ['hr_item_give_many', (db) => as(db, `select public.hr_item_give_many(0, 1, '[{"item": "iron_sword", "qty": 1}]', $1::uuid)`, [idem()])],
   ['hr_store_buyback', (db) => as(db, "select public.hr_store_buyback(0, 1, 'iron_sword', $1::uuid)", [idem()])],
-  ['hr_imbue_apply', (db) => as(db, "select public.hr_imbue_apply(0, 'weapon', 'brute_edge', 1, $1::uuid)", [idem()])],
+  ['hr_imbue_apply', (db) => imbue(db)],
   ['hr_piece_wear', (db, w) => as(db, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [w.piece, idem()])],
   ['hr_chest_open', (db, w) => as(db, 'select public.hr_chest_open(0, (select min(chest_id) from public.hr_chests), $1, 1, 0, $2::uuid)', [w.key.key_id, idem()])],
   ['hr_loot_dispatch', (db) => as(db, 'select public.hr_loot_dispatch(0, $1::uuid)', [idem()])],
@@ -133,8 +145,7 @@ const VERBS = [
   ['hr_hearth_burn', (db) => as(db, "select public.hr_hearth_burn(0, 'den_knot', $1::uuid)", [idem()])],
   ['hr_town_show, a powder', (db) => show(db, 'powder')],
   ['hr_town_show, a round', (db) => show(db, 'round')],
-  ['hr_scroll_use', async (db) => { const id = await one(db, `insert into public.hr_death_scrolls (user_id, slot, event_id, died_at, hunt_id, xp) values ($1::uuid, 0, -1, now(), 'mill_cellar', '{"level": 700}') returning id`, [UID]);
-    return as(db, 'select public.hr_scroll_use(0, $1::bigint)', [id]); }],
+  ['hr_scroll_use', (db) => scroll(db)],
   ['hr_company_wear_apply', (db) => as(db, `select public.hr_company_wear_apply($1::uuid, array[0, 1], '[{"slot": 0, "equip_slot": "weapon", "item": "iron_sword"}]', $2::uuid)`, [UID, idem()]),
     { hunt: (r) => js(r).includes('"why":"busy"') || js(r).includes('"why": "busy"') }],
   ['hr_companion_equip', (db) => as(db, 'select public.hr_companion_equip(0, null, true)')],
@@ -227,8 +238,8 @@ async function settle(db, M, door, sid, to, between) {
   }
   throw new Error('harness: the session never reached its hour');
 }
-/* one change after every settle, in turn; each must land */
-const change = (db, w) => {
+/* one change after every settle, in turn; each must land. `own`: the gold the buys cost and the XP the scroll holds, theirs and not the training's */
+const change = (db, w, own) => {
   const need = async (what, p) => { const r = await p; if (!r || r.ok !== true) throw new Error(`${what} between settles answered ${js(r).slice(0, 220)}`); };
   const wear = (gear) => as(db, 'select public.hr_company_wear_apply($1::uuid, array[0], $2::jsonb, $3::uuid)', [UID, js(Object.entries(gear).map(([k, item]) => ({ slot: 0, equip_slot: k, item }))), idem()])
     .then((r) => (r.heroes && r.heroes[0] && r.heroes[0].wore ? r : { ...r, ok: false, envelopes: null }));
@@ -242,8 +253,19 @@ const change = (db, w) => {
     () => need('a gift', as(db, "select public.hr_item_give(0, 1, 'bronze_platebody', 1, $1::uuid)", [idem()])),
     () => need('the gift back', as(db, "select public.hr_item_give(1, 0, 'bronze_platebody', 1, $1::uuid)", [idem()])),
   ];
-  return (n) => steps[n % steps.length]();
+  /* once each, first: a show has a day's cap and a queue, a scroll is used up, an imbuement costs its fee and a Talent is learned */
+  const buy = (what, press) => async () => { const g = await purse(db); await need(what, press()); own.gold += g - await purse(db); };
+  const once = [
+    buy('a powder on the Great Hearth', () => show(db, 'powder')), buy('a round at the Tavern', () => show(db, 'round')),
+    async () => { await need('the scroll', scroll(db)); own.xp += SCROLL.melee; own.level += SCROLL.level; },
+    buy('an imbuement', () => imbue(db)),
+    buy('a Talent', async () => as(db, "select public.hr_talent_learn(0, $1, '{}'::jsonb, '{}'::jsonb, (select favored[1] from public.hr_talent_config where id), $2::uuid)",
+      [await one(db, 'select d.discipline from public.hr_talent_disciplines d where d.role_key = public.hr_hunt_weapon_of($1::uuid, 0)', [UID]), idem()])),
+  ];
+  const run = (n) => (n < once.length ? once[n]() : steps[(n - once.length) % steps.length]());
+  return Object.assign(run, { count: once.length + steps.length });
 };
+const MINUTES = 16;   // one closed settle a minute, so every change above gets its turn
 async function payArm(db, M) {
   const bad = [];
   for (const door of ['closed', 'viewed']) {
@@ -254,16 +276,19 @@ async function payArm(db, M) {
         const sid = await startYard(db, { hours: 2 });
         await moveClock(db, sid, A - HOUR + 8 * 60000, A);
         const g0 = await purse(db), xp0 = Number(await one(db, "select xp from public.player_skills where user_id = $1 and slot = 0 and skill_id = 'melee'", [UID]));
-        const n = await settle(db, M, door, sid, A + 12 * 60000, busy ? change(db, w) : null);
+        const levelXp = async () => Number(await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [UID])), lv0 = await levelXp();
+        const own = { gold: 0, xp: 0, level: 0 }, act = busy ? change(db, w, own) : null;
+        const n = await settle(db, M, door, sid, A + MINUTES * 60000, act);
+        if (busy && n < act.count) bad.push(`HARNESS: ${door}: only ${n} settles, so not every change was made`);
+        if (busy && !(own.gold > 0 && own.xp > 0)) bad.push(`HARNESS: ${door}: no buy or no scroll landed: ${js(own)}`);
         const s = (await q(db, 'select settled_to, ended_at, end_reason, hours_limit from public.hunt_sessions where id = $1', [sid]))[0];
-        return { n, said: js({ xp: Number(await one(db, "select xp from public.player_skills where user_id = $1 and slot = 0 and skill_id = 'melee'", [UID])) - xp0, paid: g0 - await purse(db),
+        return { n, said: js({ xp: Number(await one(db, "select xp from public.player_skills where user_id = $1 and slot = 0 and skill_id = 'melee'", [UID])) - xp0 - own.xp, level: await levelXp() - lv0 - own.level, paid: g0 - await purse(db) - own.gold,
           to: new Date(s.settled_to).getTime() - A, end: s.end_reason, hours: s.hours_limit,
           other: await one(db, "select jsonb_object_agg(skill_id, xp) from public.player_skills where user_id = $1 and slot = 0 and skill_id <> 'melee'", [UID]) }) };
       });
     }
-    if (got[true].n < 9) bad.push(`HARNESS: ${door}: only ${got[true].n} settles, so not every change was made`);
     if (got[true].said !== got[false].said) bad.push(`TT-PAY ${door}: with changes ${got[true].said}, left alone ${got[false].said}`);
-    if (JSON.parse(got[false].said).xp !== 12 * 600) bad.push(`TT-PAY ${door}: twelve minutes left alone paid ${got[false].said}`);
+    if (JSON.parse(got[false].said).xp !== MINUTES * 600) bad.push(`TT-PAY ${door}: ${MINUTES} minutes left alone paid ${got[false].said}`);
   }
   return bad;
 }

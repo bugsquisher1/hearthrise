@@ -3,7 +3,7 @@
 --
 -- STATUS: supabase/migration-notes/2730-training-in-town.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. §2 pins the 31 bodies it edits.
--- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-360.
+-- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-372.
 -- splices: public.hr_bank_move_many(integer,jsonb,uuid)
 -- splices: public.hr_piece_store(integer,uuid[],boolean)
 -- splices: public.hr_storage_chest_put(integer,text,text[],uuid[])

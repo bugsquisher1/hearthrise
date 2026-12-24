@@ -121,6 +121,7 @@ function readClientConfig() {
    different config.toml text, a different functions/ listing, or a different
    SECTION PARSER, so the mutation is applied to the real caller rather than to
    a re-implementation of it. Production callers pass nothing. */
+// A folder whose name starts with `_` is shared code, not a function: Supabase never deploys one.
 function functionsUnderTest(over = {}) {
   const toml = over.toml ?? fs.readFileSync(path.join(ROOT, 'supabase', 'config.toml'), 'utf8');
   const declared = new Map();
@@ -128,7 +129,7 @@ function functionsUnderTest(over = {}) {
     for (const [n, v] of over.parseSections(toml)) declared.set(n, v);
     const d0 = path.join(ROOT, 'supabase', 'functions');
     return { declared, onDisk: over.onDisk ?? (fs.existsSync(d0)
-      ? fs.readdirSync(d0, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+      ? fs.readdirSync(d0, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_')).map((e) => e.name)
       : []) };
   }
   // Split on section headers rather than a lookahead: JavaScript has no \Z, and
@@ -144,7 +145,7 @@ function functionsUnderTest(over = {}) {
   }
   const dir = path.join(ROOT, 'supabase', 'functions');
   const onDisk = over.onDisk ?? (fs.existsSync(dir)
-    ? fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+    ? fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('_')).map((e) => e.name)
     : []);
   return { declared, onDisk };
 }

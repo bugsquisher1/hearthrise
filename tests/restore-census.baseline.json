@@ -1369,6 +1369,59 @@
    "replay": 224,
    "note": "Generated from src/data/*.js by tools/gen-catalogues.mjs; content guarded by --check as a smoke preflight. 344 rows on 2026-08-15, 508 now. Rebuilt from repo, never restored."
   },
+  "hr_ai_budget": {
+   "class": "operator_tunable",
+   "replay": 1,
+   "wiped_at_cutover": false,
+   "note": "The most every Claude API feature together may spend in a UTC month, in micro-dollars (2180-claude-spend.sql). Lost, every call is refused (cap_total) until the file or a backup puts it back; the game does not change.",
+   "live_value": {
+    "measured": "2026-12-24",
+    "value": [
+     {
+      "one": true,
+      "month_cap": 10000000
+     }
+    ],
+    "_source": "NOT APPLIED YET (2180 is staged): the file's own seed, 2026-12-24. Re-measure with tests/restore-census.mjs --live-sql after the apply."
+   }
+  },
+  "hr_ai_calls": {
+   "class": "operational",
+   "wiped_at_cutover": false,
+   "note": "One row a Claude API call: feature, model, tokens, cost, a short code (2180-claude-spend.sql). No player, account or text. Lost, this month's spending counts from zero again, which the Console's own limit still bounds."
+  },
+  "hr_ai_features": {
+   "class": "operator_tunable",
+   "replay": 2,
+   "wiped_at_cutover": false,
+   "note": "Each Claude API feature's switch and its daily and monthly caps (2180-claude-spend.sql). A rebuild brings every feature back OFF at its first caps. Lost, every call is refused; the game does not change.",
+   "live_value": {
+    "measured": "2026-12-24",
+    "value": [
+     {
+      "feature": "bug_digest",
+      "enabled": false,
+      "day_cap": 100000,
+      "month_cap": 1000000,
+      "day_calls": 6
+     },
+     {
+      "feature": "death_why",
+      "enabled": false,
+      "day_cap": 500000,
+      "month_cap": 5000000,
+      "day_calls": 2000
+     }
+    ],
+    "_source": "NOT APPLIED YET (2180 is staged): the file's own seed, 2026-12-24. Re-measure with tests/restore-census.mjs --live-sql after the apply."
+   }
+  },
+  "hr_ai_models": {
+   "class": "seeded",
+   "replay": 1,
+   "wiped_at_cutover": false,
+   "note": "The price of each Claude model a feature may ask, read from the price page by the file that names it (2180-claude-spend.sql). Empty, no model has a price and every call is refused. Rebuilt from the repo."
+  },
   "hr_ban_marks": {
    "class": "restore_only",
    "wiped_at_cutover": false,

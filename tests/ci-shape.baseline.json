@@ -1081,6 +1081,8 @@
     "node tools/mutant-gate.mjs node tests/account-privacy.mjs --mutate": "db-replay-4",
     "node tests/charge-sheaf-db.mjs": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/charge-sheaf-db.mjs --mutate": "db-replay-4",
+    "node tests/claude-spend.mjs": "db-replay-4",
+    "node tools/mutant-gate.mjs node tests/claude-spend.mjs --mutate": "db-replay-4",
     "node tests/level-curve.mjs --shard=3/3 --keep-world": "db-replay-4",
     "node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=3/3 --reuse-world": "db-replay-4",
     "node tests/talent-test.mjs": "db-replay-4",

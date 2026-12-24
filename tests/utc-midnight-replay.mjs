@@ -117,12 +117,12 @@
 // ci-run: node tests/utc-midnight-replay.mjs --day
 // ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 1 of 4 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=1/4
-// ci-step: utc-midnight-replay-3 | UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 2 of 4 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=2/4
-// ci-step: utc-midnight-replay-4 | UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 3 of 4 and proof 1 of 2 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=3/4
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=1/2
-// ci-step: utc-midnight-replay-5 | UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
+// ci-step: utc-midnight-replay-2 | UTC midnight replay, the night's clock times 4 of 4 and proof 2 of 2 - the chain applies at every second of the day
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --night --shard=4/4
 // ci-run: node tools/mutant-gate.mjs node tests/utc-midnight-replay.mjs --selftest --shard=2/2
 // ════════════════════════════════════════════════════════════════════════

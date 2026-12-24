@@ -15,9 +15,9 @@
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-25 | Character window (play.html)
 // ci-run: node tests/character-window.mjs
-// ci-step: in-page-55 | Character window, mutants shard 1 of 2 (play.html)
+// ci-step: in-page-40 | Character window, mutants shard 1 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=1/2
-// ci-step: in-page-56 | Character window, mutants shard 2 of 2 (play.html)
+// ci-step: in-page-57 | Character window, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=2/2
 //
 // mutant-anchors: src/shell/widgets/vitals-hub.js src/shell/windows/character/sheet.js src/shell/windows/character/index.js src/shell/windows/character/outfit.js src/shell/windows/character/outfit-looks.js src/shell/windows/character/titles.js src/session/character-sections.js src/shell/windows/skills.js src/styles/character.css src/data/item-uses.js src/data/skill-unlocks.js supabase/functions/hr-accrue/character-sheet.js src/core/progression.js

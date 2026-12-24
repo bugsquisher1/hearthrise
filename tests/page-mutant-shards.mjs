@@ -13,8 +13,11 @@
 //   PMS-2  every suite that deals with tests/_mutant-shard.mjs has a measured row below (so PMS-1 and PMS-5 read it), and
 //          each row's suite deals its own MUTANTS literal with mutantShard (the list and the rule this check counts)
 //   PMS-3  this check itself runs exactly once
-//   PMS-4  a job that holds a shard runs only that suite (its plain run and its shards), so its booking is its whole time
+//   PMS-4  a job that holds a shard runs only suites with a measured row (their plain runs and their shards), so its booking is its whole time
 //   PMS-5  a job that holds a shard is booked at most 75% of its timeout-minutes
+//
+// SIDE BY SIDE (2026-12-24, tools/lib/side-by-side.mjs). Such a job works SLOTS steps at once, each step's commands one after another, and
+// each step takes CROWD times its row (measured beside others): the longest step, or all of them over the slots, whichever is more.
 //
 // THE BOOKING. SETUP_S (checkout, node, Chromium from the cache: 39-42 s; the gate's plan at the job's first gated
 // command: 81-95 s on a 2,331-2,484-file diff from main) plus, per command, the suite's measured row: a plain run is
@@ -36,6 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { parseWorkflow, WORKFLOW } from './run-ci-local.mjs';
 import { splitMutants, parseMutants } from '../tools/lib/mutant-scope.mjs';
 import { SHARD_FLAG, shardOf } from './_mutant-shard.mjs';
+import { slottedJobs } from '../tools/lib/side-by-side.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SELF = 'tests/page-mutant-shards.mjs';
@@ -43,6 +47,9 @@ const HELPER = '_mutant-shard.mjs';
 const GATE = 'node tools/mutant-gate.mjs ';
 const SETUP_S = 150;
 const BUDGET_SHARE = 0.75;
+/* tools/ci-slot.sh's slots, and how much longer a page suite takes beside two others on a 4-core runner (speed-trial 51528387135). */
+const SLOTS = 3;
+const CROWD = 1.4;
 /* The measured rows. character-window: in-page-25 on 46138211972 (plain 11:12:51-11:13:52, the scope read 51 s, control 54 s,
    47 mutants in 40.5 min). phone-touch: in-page-40 on 46132371081 (plain 09:51:33-09:57:23, scope 45 s, control 350 s, 156
    mutants in 20.2 min). hud-reachable: in-page-46 and in-page-54 on 47277923590 (plain 06:00:54-06:07:38, the scope read 40 s,
@@ -104,7 +111,7 @@ function commandsOf(jobs, suites) {
  * The verdict on parsed jobs: { problems: [{ rule, message }], rows }. Pure. `names` maps a guard to its mutant names,
  * `pick` is the dealing rule and `dealt` the suites that deal with the helper (each planted wrong below).
  */
-function planOf(jobs, { suites = SUITES, names, pick = shardOf, dealt, sources }) {
+function planOf(jobs, { suites = SUITES, names, pick = shardOf, dealt, sources, slotted }) {
   const problems = [];
   const fail = (rule, message) => problems.push({ rule, message });
   const cmds = commandsOf(jobs, suites);
@@ -141,18 +148,19 @@ function planOf(jobs, { suites = SUITES, names, pick = shardOf, dealt, sources }
   for (const j of jobs) {
     const mine = cmds.filter((c) => c.job === j.name && c.kind === 'mutate' && c.sh);
     if (!mine.length) continue;
-    const owners = new Set(mine.map((c) => c.guard));
-    const ours = cmds.filter((c) => c.job === j.name && owners.has(c.guard));
+    const ours = cmds.filter((c) => c.job === j.name && c.kind !== 'plan');
     const others = j.steps.filter((s) => !/^Install /.test(s.name || '')).flatMap((s) => s.run).filter((cmd) => !ours.some((c) => c.cmd === cmd));
-    if (owners.size > 1 || others.length) {
-      fail('PMS-4', `${j.name} runs ${others.length ? `${others.length} other command(s) beside its shard (${others[0]})` : `the shards of ${[...owners].join(' and ')}`}: `
-        + 'its booking would not be its time. Give the shard a job of its own (a new in-page job, then node tests/ci-shape.mjs --write)');
+    if (others.length) {
+      fail('PMS-4', `${j.name} runs ${others.length} other command(s) beside its shard (${others[0]}): its booking would not be its time. `
+        + `Give that command another job, or its suite a measured row in ${SELF} SUITES`);
     }
-    let s = SETUP_S;
-    for (const c of ours) {
+    const secs = (c) => {
       const su = suites.find((x) => x.guard === c.guard);
-      s += c.kind === 'plain' ? su.PLAIN_S : su.START_S + su.CONTROL_S + pick(names.get(c.guard), c.sh).length * su.MUTANT_S;
-    }
+      return c.kind === 'plain' ? su.PLAIN_S : su.START_S + su.CONTROL_S + pick(names.get(c.guard), c.sh).length * su.MUTANT_S;
+    };
+    const perStep = j.steps.map((st) => ours.filter((c) => st.run.includes(c.cmd)).reduce((n, c) => n + secs(c), 0)).filter(Boolean);
+    const all = perStep.reduce((n, x) => n + x, 0);
+    const s = SETUP_S + (slotted.has(j.name) && perStep.length > 1 ? CROWD * Math.max(...perStep, all / SLOTS) : all);
     const booked = s / 60;
     const share = Number.isFinite(j.timeoutMinutes) ? booked / j.timeoutMinutes : Infinity;
     rows.push({ job: j.name, holds: ours.map((c) => `${c.guard.replace(/^tests\/|\.mjs$/g, '')} ${c.kind === 'plain' ? 'plain' : c.sh ? `${c.sh.k}/${c.sh.n}` : 'all'}`).join(' + '), booked, timeout: j.timeoutMinutes, share });
@@ -168,16 +176,18 @@ let bad = 0;
 const ok = (label, cond) => { console.log(`  ${cond ? 'ok   ' : 'FAIL '} ${label}`); if (!cond) bad++; };
 
 console.log('\nPAGE MUTANT SHARDS (smoke.yml)\n');
-let jobs; const names = new Map(); const sources = new Map(); let dealt;
+let jobs; let slotted; const names = new Map(); const sources = new Map(); let dealt;
 try {
-  jobs = parseWorkflow(readFileSync(WORKFLOW, 'utf8'));
+  const text = readFileSync(WORKFLOW, 'utf8').replace(/\r\n/g, '\n');
+  jobs = parseWorkflow(text);
+  slotted = slottedJobs(text);
   for (const su of SUITES) {
     sources.set(su.guard, readFileSync(join(ROOT, su.guard), 'utf8'));
     names.set(su.guard, mutantNames(su.guard, sources.get(su.guard)));
   }
   dealt = dealers();
 } catch (e) { console.error(`  HARNESS: ${e.message}`); process.exit(2); }
-const real = planOf(jobs, { names, dealt, sources });
+const real = planOf(jobs, { names, dealt, sources, slotted });
 for (const r of real.rows) {
   console.log(`  ..    ${r.job.padEnd(12)} ${r.holds.padEnd(44)} ${r.booked.toFixed(1).padStart(5)} of ${r.timeout} min (${Math.round(r.share * 100)}%)`);
 }
@@ -186,7 +196,7 @@ const byRule = (rule) => real.problems.filter((p) => p.rule === rule);
 ok(`every mutant runs in exactly one shard (${SUITES.map((s) => `${s.guard.replace(/^tests\//, '')} ${names.get(s.guard).length}`).join(', ')})`, !byRule('PMS-1').length);
 ok(`every suite that deals with tests/${HELPER} has a measured row (${dealt.length})`, !byRule('PMS-2').length);
 ok('this check runs once', !byRule('PMS-3').length);
-ok('every shard\'s job runs that suite alone', !byRule('PMS-4').length);
+ok('every shard\'s job runs measured suites alone', !byRule('PMS-4').length);
 ok(`every shard's job is booked within ${BUDGET_SHARE * 100}% of its timeout`, !byRule('PMS-5').length);
 for (const p of real.problems) console.error(`        ${p.rule}: ${p.message}`);
 
@@ -195,7 +205,7 @@ const copy = () => JSON.parse(JSON.stringify(jobs));
 const runsOf = (js, guard, kind) => commandsOf(js, SUITES).filter((c) => c.guard === guard && c.kind === kind);
 const stepOf = (js, cmd) => js.flatMap((j) => j.steps).find((s) => s.run.includes(cmd));
 const drop = (js, cmd) => { const s = stepOf(js, cmd); s.run = s.run.filter((x) => x !== cmd); return js; };
-const judge = (js, o = {}) => planOf(js, { names, dealt, sources, ...o });
+const judge = (js, o = {}) => planOf(js, { names, dealt, sources, slotted, ...o });
 const planted = [];
 for (const { guard } of SUITES) {
   const g = guard.replace(/^tests\//, '');
@@ -225,10 +235,7 @@ for (const { guard } of SUITES) {
 }
 const [first] = SUITES;
 planted.push(
-  ['the shards of two suites in one job', 'PMS-4', () => {
-    const js = copy(); const a = runsOf(js, first.guard, 'mutate')[0]; const b = runsOf(js, SUITES[1].guard, 'mutate')[0];
-    drop(js, b.cmd); stepOf(js, a.cmd).run.push(b.cmd); return judge(js);
-  }],
+  ['a side-by-side job booked as one that runs its steps in turn', 'PMS-5', () => judge(copy(), { slotted: new Set() })],
   ['a dealing rule that drops the last mutant', 'PMS-1', () => judge(copy(), { pick: (l, sh) => shardOf(l, sh).filter((x) => x !== l[l.length - 1]) })],
   ['a dealing rule that gives the first mutant to every shard', 'PMS-1', () => judge(copy(), { pick: (l, sh) => [...new Set([l[0], ...shardOf(l, sh)])] })],
   ['a suite that deals with the helper but has no measured row', 'PMS-2', () => judge(copy(), { dealt: [...dealt, 'tests/zz-planted.mjs'] })],

@@ -10,11 +10,11 @@
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-23 | Roads window - the Talents map zooms Country Road Node, previews a route with its cost and spends only from the server's state
 // ci-run: node tests/roads-window.mjs
-// ci-step: in-page-64 | Roads window, mutants shard 1 of 3 (play.html)
+// ci-step: in-page-41 | Roads window, mutants shard 1 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=1/3
-// ci-step: in-page-65 | Roads window, mutants shard 2 of 3 (play.html)
+// ci-step: in-page-42 | Roads window, mutants shard 2 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=2/3
-// ci-step: in-page-66 | Roads window, mutants shard 3 of 3 (play.html)
+// ci-step: in-page-43 | Roads window, mutants shard 3 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate --shard=3/3
 //
 // mutant-anchors: src/shell/launcher.js src/shell/windows/character/index.js src/shell/windows/character/talents-door.js src/shell/windows/character/talents.js src/shell/windows/talents/index.js src/shell/windows/talents/card.js src/shell/windows/talents/map.js src/shell/windows/talents/camera.js src/session/talent-sections.js src/shell/windows/talents/road-plan.js src/shell/windows/talents/find.js src/core/talent-route.js src/styles/roads.css src/session/company-sections.js

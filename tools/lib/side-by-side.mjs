@@ -55,10 +55,23 @@ function writeJob(lines) {
   if (last >= 0) {
     const s = out[last];
     let end = s.length;
-    while (end > 0 && (!s[end - 1].trim() || /^ {6}# (?!──)/.test(s[end - 1]))) end--;
+    while (end > 0 && (!s[end - 1].trim() || /^ {2}#|^ {6}# (?!──)/.test(s[end - 1]))) end--;
     out[last] = [...s.slice(0, end), ...WAIT_STEP, ...s.slice(end)];
   }
   return [...head, ...lead, ...out.flat()];
+}
+
+/** The ids of the jobs that run side by side. */
+export function slottedJobs(text) {
+  const out = new Set(); let id = null; let block = [];
+  const close = () => { if (id && isSlotted(block)) out.add(id); };
+  for (const l of text.split('\n')) {
+    const m = /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(l);
+    if (m) { close(); id = m[1]; block = []; }
+    block.push(l);
+  }
+  close();
+  return out;
 }
 
 /** The text without a background or wait line: what a region is placed in, and what sideBySide writes over. */

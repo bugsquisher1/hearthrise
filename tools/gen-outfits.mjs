@@ -35,7 +35,7 @@
 //  engine lacks is drawn; Save is ONE hr_outfit_set; the death log is the
 //  server's; the trade skills hold no combat skill and each unlock names
 //  its kind. The window's own run is registered by tests/character-window.mjs's header (the region
-//  below), its two mutant shards in in-page-55 and in-page-56.
+//  below), its two mutant shards in in-page-40 and in-page-57.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';

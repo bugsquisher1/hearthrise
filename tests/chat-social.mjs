@@ -16,9 +16,9 @@
 // ci-run: node tests/chat-social.mjs
 // ci-step: in-page-67 | Chat and social, mutants shard 1 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=1/3
-// ci-step: in-page-68 | Chat and social, mutants shard 2 of 3 (play.html)
+// ci-step: in-page-67 | Chat and social, mutants shard 2 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=2/3
-// ci-step: in-page-69 | Chat and social, mutants shard 3 of 3 (play.html)
+// ci-step: in-page-67 | Chat and social, mutants shard 3 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/chat-social.mjs --mutate --shard=3/3
 //
 // mutant-anchors: src/social/ src/shell/window-drag.js src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/shell/windows/clan.js src/data/social-menu.js src/shell/windows/chat-iron.js src/styles/iron-chat.css

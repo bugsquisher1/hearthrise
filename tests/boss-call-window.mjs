@@ -4,18 +4,18 @@
 //
 //   node tests/boss-call-window.mjs            the rules
 //   node tests/boss-call-window.mjs --mutate   every planted defect must turn a rule RED
-//   node tests/boss-call-window.mjs --mutate --shard=K/N   every Nth mutant from the Kth (smoke.yml's in-page-51, -52, -53)
+//   node tests/boss-call-window.mjs --mutate --shard=K/N   every Nth mutant from the Kth (smoke.yml's in-page-41, -42, -43)
 //
 // THREE SHARDS (lane/ci-reds-1127): the 48 mutants each play the whole rule set, 55-68 s a mutant on a runner, so --mutate alone ran
 // 44-55 min of in-page-23's 66 and the Roads window behind it was cancelled (45939361593). A shard is 16 mutants, about 18 min.
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
 // ci-step: in-page-23 | Call out window (play.html)
 // ci-run: node tests/boss-call-window.mjs
-// ci-step: in-page-51 | Call out window, mutants shard 1 of 3 (play.html)
+// ci-step: in-page-41 | Call out window, mutants shard 1 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=1/3
-// ci-step: in-page-52 | Call out window, mutants shard 2 of 3 (play.html)
+// ci-step: in-page-42 | Call out window, mutants shard 2 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=2/3
-// ci-step: in-page-53 | Call out window, mutants shard 3 of 3 (play.html)
+// ci-step: in-page-43 | Call out window, mutants shard 3 of 3 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/boss-call-window.mjs --mutate --shard=3/3
 //
 // mutant-anchors: src/shell/windows/boss-call-pane.js src/session/boss-quote.js src/hunt-view/summary-model.js src/hunt-view/boss-loss.js src/shell/widgets/boss-bar.js src/shell/windows/hunts.js src/data/boss-calls.js

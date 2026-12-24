@@ -147,7 +147,13 @@ const TIMED = / UTC$/;
 export const partsAt = (l, now) => (l.reads && Number.isFinite(now) ? l.reads(now) : l.parts || []);
 
 /* The server's line of a found Rare, Very Rare or Signature (1511-rare-sealed.sql v_body): `finds` on its line names the finder. */
-const FOUND = /^found a (?:Rare|Very Rare|Signature)\b/;
+const FOUND = /^found a (Rare|Very Rare|Signature)\b/;
+/* ...and of a found item (its `find` says which, as a piece's says its rarity: src/session/find-hold.js) */
+const FOUND_ITEM = /^found \[\[item:([a-z0-9_]{1,64})\]\] in /;
+function findIn(body) {
+  const piece = FOUND.exec(body), item = piece ? null : FOUND_ITEM.exec(body);
+  return piece ? { rarity: piece[1].toLowerCase().replace(' ', '_') } : item ? { item: item[1] } : null;
+}
 /* How far the finder's own alert and the server's line of one find may stand apart (piece-words.js PIECE_NEWS_MS: an alert is told that long). */
 const FIND_MS = 10 * 60 * 1000;
 
@@ -196,7 +202,7 @@ export function lineOf(row, o = {}) {
      is one too: with no Local channel it is written to System (1041-social-clans.sql hr_chat_zone_of), and no player can write System. */
   if (!whisper && row.channel === 'system') {
     const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
-    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null),
+    return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null), ...(fromId && findIn(body) ? { find: findIn(body) } : null),
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
       toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
   }

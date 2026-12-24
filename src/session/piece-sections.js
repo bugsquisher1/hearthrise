@@ -14,7 +14,7 @@
 //   piecesFoundIn(cs, sid, since)  the pieces this hero found in hunt session `sid` since then (the return card's line)
 //   unopenedOf(cs)            the account's unopened Rares, oldest first. The server says only { id, rarity, foundBy, session, atMs } of one
 //                             (1511-rare-sealed.sql), so it is never among `pieces`: nothing that weighs, wears or sells a piece can meet it
-//   findsIn(cs, sids)         how many pieces of each rarity the hunt sessions `sids` found, opened or not ({ very_rare: 1 }), or null for none
+//   findsIn(cs, sids)         the pieces the hunt sessions `sids` found, opened or not, [{ id, rarity }], or null for none
 //   foundNowOf(cs)            the pieces the answer this record came from says just landed for this hero (hunt_settle.found), as the
 //                             section holds them; [] for any other answer
 // A PIECE is { id, base, slot, rarity, traits: [{ id, rank }], signature, il, ground, depth, foundBy, session, atMs, worn: { slot,
@@ -130,18 +130,17 @@ export function piecesFoundIn(cs, sid, since) {
   return sec.pieces.filter((p) => p.session === sid && p.foundBy === cs.slot && (since === undefined || p.atMs > since));
 }
 
-/* each list's counts, by the sessions asked for: the scene and the loot feed read them every frame */
-const COUNTED = new WeakMap();
-/** How many pieces of each rarity the hunt sessions `sids` found, opened or not, or null for none. The same object while the list is the same. */
+/* each list's finds, by the sessions asked for: the scene reads them every frame */
+const FOUND_BY = new WeakMap();
+/** The pieces the hunt sessions `sids` found, opened or not, as [{ id, rarity }], or null for none. The same object while the list is the same. */
 export function findsIn(cs, sids) {
   const raw = sectionOf(cs);
   if (!isObj(raw) || !Array.isArray(raw.pieces) || !sids.length) return null;
-  const key = sids.join(), had = COUNTED.get(raw.pieces) || new Map();
+  const key = sids.join(), had = FOUND_BY.get(raw.pieces) || new Map();
   if (had.has(key)) return had.get(key);
-  const n = {};
-  for (const r of raw.pieces) if (isObj(r) && RARITIES.has(r.rarity) && sids.includes(r.session)) n[r.rarity] = (n[r.rarity] || 0) + 1;
-  const out = Object.keys(n).length ? Object.freeze(n) : null;
-  COUNTED.set(raw.pieces, had.set(key, out));
+  const n = raw.pieces.filter((r) => isObj(r) && RARITIES.has(r.rarity) && sids.includes(r.session)).map((r) => ({ id: r.id, rarity: r.rarity }));
+  const out = n.length ? Object.freeze(n) : null;
+  FOUND_BY.set(raw.pieces, had.set(key, out));
   return out;
 }
 

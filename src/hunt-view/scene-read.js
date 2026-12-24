@@ -32,11 +32,11 @@ const openHeroes = (cs, peers) => {
   return !cs || all.includes(cs) ? all : all.concat(cs);
 };
 
-/* the open hunt sessions of this party's own heroes: a Trait piece is the account's, found by one of them in its own session */
-function sessionsOf(cs, peers) {
-  const own = huntOf(cs), party = partyMembershipOf(cs);
-  const mates = party ? openHeroes(cs, peers).filter((o) => o !== cs && (partyMembershipOf(o) || {}).id === party.id).map(huntOf) : [];
-  return [own, ...mates].filter((h) => h && !h.ended && typeof h.sessionId === 'string').map((h) => h.sessionId);
+/* this party's own heroes in an open hunt: a Trait piece is the account's, found by one of them in its own session */
+function findersOf(cs, peers) {
+  const party = partyMembershipOf(cs);
+  const mates = party ? openHeroes(cs, peers).filter((o) => o !== cs && (partyMembershipOf(o) || {}).id === party.id) : [];
+  return [cs, ...mates].filter((o) => { const h = huntOf(o); return h && !h.ended && typeof h.sessionId === 'string'; });
 }
 
 /**
@@ -48,7 +48,7 @@ export function readHunt(cs, peers) {
   const h = huntOf(cs);
   const p = partyOf(cs);
   const people = partyPeopleOf(cs);
-  const live = livesOf(cs);
+  const live = livesOf(cs), finders = findersOf(cs, peers);
   const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
   const viewed = h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null);
   /* Show Text From (src/data/play-switches.js TEXT_FROM): with Viewed Hero Only, a number shows when it is on the viewed hero or by it */
@@ -69,7 +69,7 @@ export function readHunt(cs, peers) {
     huntFromMs: h ? h.huntFromMs : null,
     self: selfMemberOf(p),
     loot: lootCountsOf(cs), coins: coinsCountOf(cs), pays: !h || sessionModeOfHunt(h.huntId).coin,   // what the party has found, as the last save counts it, and whether kills here pay coin (loot-fall.js)
-    seals: findsIn(cs, sessionsOf(cs, peers)),   // ...and its Trait pieces by rarity, each a seal that falls
+    finders, seals: findsIn(cs, finders.map((o) => huntOf(o).sessionId)),   // ...and its own heroes' Trait pieces, each a seal that falls
     groundLoot: groundLootOf(cs),   // which drops show (ground-loot.js), beside the hero's `level` below
     /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
     look: heroSprite(cs),

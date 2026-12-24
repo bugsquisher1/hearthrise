@@ -7,15 +7,15 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-24",
- "digest": "739827ec8f1a5fbea6e355826a664abb40e4f92d52150d4ea9769e3275b26dc1",
+ "digest": "cdf8e327cf57b77b82f1c3ac82383dfb1e6413e47294bcb8e28c75682b8a4236",
  "counts": {
   "relations": 472,
-  "functions": 1350,
+  "functions": 1351,
   "policies": 127,
   "indexes": 697,
   "triggers": 174,
-  "constraints": 2273,
-  "columns": 2888,
+  "constraints": 2274,
+  "columns": 2889,
   "rls": 434,
   "event_triggers": 1
  },
@@ -1469,6 +1469,7 @@
    "hr_setups_of(p_user uuid, p_slot integer)",
    "hr_shard_of(p_user uuid)",
    "hr_shop_view(p_user uuid, p_slot integer)",
+   "hr_shot_arm(p_item text)",
    "hr_signup_gate(event jsonb)",
    "hr_signup_log_keep()",
    "hr_signup_log_prune(p_limit integer)",

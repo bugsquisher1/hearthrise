@@ -238,7 +238,7 @@ function starterWorn(M) {
   }
   sets.push({ weapon: M.kit.START_EQUIPMENT.weapon });
   return sets.map((worn) => {
-    const ammo = Object.keys(M.kit.START_INVENTORY).find((id) => M.roles.shootsItem(M.roles.roleForWeapon(M.roles.wornRoleKey(worn, M.ITEMS), null), M.ITEMS[id]));
+    const ammo = Object.keys(M.kit.START_INVENTORY).find((id) => M.roles.shootsItem(M.roles.roleForWeapon(M.roles.wornRoleKey(worn, M.ITEMS), null), M.ITEMS[id], M.roles.shotArmOf(M.ITEMS[worn.weapon])));
     return Object.assign(worn, ammo ? { ammo } : {});
   });
 }

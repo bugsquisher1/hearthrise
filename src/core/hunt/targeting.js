@@ -274,12 +274,12 @@ export function challengeFrom(inst, sc, k) {
 }
 
 /**
- * SLIP AWAY'S EFFECT (abilities.js `sheds`): every engaged monster on hero `u` that no Challenge holds and Hold Fast does not keep turns on whom it
+ * SLIP AWAY'S EFFECT (abilities.js `sheds`): every engaged monster on hero `u` that no Challenge holds turns on whom it
  * would take without `u` (its role's reach, else the holding tank, else the nearest hero standing). Alone, nothing turns. Answers how many turned.
  */
 export function shedFrom(inst, sc, u) {
   const others = livingHeroesOf(inst).filter((h) => h !== u && isAlly(u, h));
-  if (!others.length || lockedOn(u)) return 0;
+  if (!others.length) return 0;
   const tank = holderTank(inst);
   let n = 0;
   for (const m of engaged(inst, u)) {
@@ -295,7 +295,7 @@ export function shedFrom(inst, sc, u) {
 /** Is monster `m` loose on an ally of hero `u` that is no tank, held by nothing (abilities.js `turnsMs`: what Pinning Throw takes first)? */
 export function looseOnAlly(inst, u, m) {
   const on = m.holdMs > 0 || m.target === u.id ? null : unitById(inst, m.target);
-  return !!on && on.alive === true && isAlly(u, on) && !isTank(on) && !lockedOn(on);
+  return !!on && on.alive === true && isAlly(u, on) && !isTank(on);
 }
 
 /** PINNING THROW'S EFFECT (abilities.js `turnsMs`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`. */

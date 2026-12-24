@@ -145,7 +145,6 @@ export const ENTRY_TEXT = Object.freeze({
   enter: 'Enter Hearthrise',
   entering_short: 'Entering…',
   back: 'Back',
-  level_1_ability: 'Level 1 Ability',
   mana: 'Mana',
   rune: 'Rune',
   cooldown: 'Cooldown',

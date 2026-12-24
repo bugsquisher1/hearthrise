@@ -85,7 +85,7 @@
 //   IGNORE-AIMS  a food or heal slot ignoring every monster still fires (the same
 //              hunt as no ignore list); an attack ignoring them never does.
 //   SPELL-CONTENT  Bind Wounds heals only the hurt, Protective Ward shields an ally,
-//              Green Sickness marks with one stack, a Greater Mend aimed at
+//              Pestilence marks with one stack, a Greater Mend aimed at
 //              yourself heals its caster; one span == cut windows.
 //   WORLD-BOUND  a four-hero party's world stays inside world_max_bytes on the
 //              compact form; world-state refuses one past it.
@@ -968,8 +968,8 @@ const ENGINE_ARMS = {
   'ECON-1': async (M) => {
     const problems = [];
     /* THE MANA IT SPENDS (lane/c-spell-rule, 2026-11-21): the harness hero is a hammer, whose default bar was Power Strike and Cleave from
-       Level 1. Cleave merged into Turning Blow (Tyler 32-2), and on its new slot's rule (2 or more beside) the fresh hammer spent half the
-       mana and never drank, so this scenario proved nothing about the drinks. Its bar here is its default one with Turning Blow on any one
+       Level 1. Cleave merged into Sweeping Blow (Tyler 32-2), and on its new slot's rule (2 or more beside) the fresh hammer spent half the
+       mana and never drank, so this scenario proved nothing about the drinks. Its bar here is its default one with Sweeping Blow on any one
        beside it, Cleave's old rule: the same mana a fresh melee hero spent, so the coins still have drinks to pay for. */
     const defaults = M.SPAWN.heroSetup({ weaponType: 'hammer', options: {}, bar: [], partyRoles: ['melee_dps'] }).slots.map((r) => r.slot);
     const bar = defaults.map((s) => (s.action.type === 'ability' && s.action.id === 'turning_cut' ? { ...s, conditions: [] } : s));
@@ -1582,8 +1582,8 @@ const ENGINE_ARMS = {
   },
 
   /* THE SPELL CONTENT, BOTH PATHS (lane b-spell-content; roadmap p21-p23), at spiders that hurt. A Ranger whose bar
-     holds only an unconditioned Mend beside a Healer with Protective Ward and Green Sickness: Mend casts only on missing HP (each cast
-     heals its caster for something), every Ward lands a shield on the Ranger, Green Sickness marks what it hits with
+     holds only an unconditioned Mend beside a Healer with Protective Ward and Pestilence: Mend casts only on missing HP (each cast
+     heals its caster for something), every Ward lands a shield on the Ranger, Pestilence marks what it hits with
      one stack. A Healer alone with a Greater Mend aimed at YOURSELF heals itself with every cast. One span = the cut
      windows, for both. */
   'SPELL-CONTENT': async (M) => {
@@ -1621,7 +1621,7 @@ const ENGINE_ARMS = {
     const warded = ev.filter((e) => e.type === 'shield' && e.u === healer && e.t === ranger && e.amount > 0);
     if (!wards.length || warded.length !== wards.length) problems.push(`${wards.length} Protective Wards landed ${warded.length} shields on the Ranger`);
     const marks = ev.filter((e) => e.type === 'status_on' && e.status === 'sickness');
-    if (!casts(ev, 'green_sickness').length || !marks.length || marks.some((e) => e.stacks !== 1)) problems.push(`Green Sickness left ${marks.length} marks, stacks ${canon([...new Set(marks.map((e) => e.stacks))])}`);
+    if (!casts(ev, 'green_sickness').length || !marks.length || marks.some((e) => e.stacks !== 1)) problems.push(`Pestilence left ${marks.length} marks, stacks ${canon([...new Set(marks.map((e) => e.stacks))])}`);
     const solo = both('solo', () => [memberIn(M, 'h', { role: 'healer', level: 8, bag: runes(),
       bar: [slot('greater_mend', [{ metric: 'ally_hp_pct', op: 'lt', value: 90, subject: 'self' }])] })], null);
     const se = evs(solo);
@@ -7102,7 +7102,7 @@ const MUTANTS = [
     from: "  if (subject === 'self') return cx.u.alive ? cx.u : null;\n", to: '' },
   { arm: 'SPELL-CONTENT', name: '[spell-content] Protective Ward shields nothing', file: 'src/core/hunt/abilities.js',
     from: '      offerShield(sc, u, t, amount().shield);\n', to: '      offerShield(sc, u, t, 0);\n' },
-  { arm: 'SPELL-CONTENT', name: '[spell-content] Green Sickness marks nothing', file: 'src/core/hunt/abilities.js',
+  { arm: 'SPELL-CONTENT', name: '[spell-content] Pestilence marks nothing', file: 'src/core/hunt/abilities.js',
     from: '    if (!row.status) return;', to: "    if (!row.status || row.target === 'area') return;" },
   { arm: 'BUFF', name: 'the hunt never re-measures the buff queue (a buff never pays)', file: 'src/core/combat-sim.js',
     from: "      if (typeof m.buffsAt === 'function') m.buffsAt(atMs);\n", to: '' },
@@ -7947,10 +7947,10 @@ const SQL_MUTANTS = [
   { file: '2027-05-15-analyzer-cover-coins.sql', name: '[analyzer coins] the coins leave out the loot sold to pay the store', find: '  v_coins := v_coins + v_cover;\n', replace: '' },
   { file: '2027-05-15-analyzer-cover-coins.sql', name: '[analyzer coins] the loot value prices the units sold to pay the store', find: ' - floor(coalesce((v_covered->>l.key)::numeric, 0))', replace: '' },
   /* lane b-spell-content (2026-10-23): the old rune ladder's cut journals every holding it takes, and the slot vocabulary
-     offers Green Sickness's mark. */
+     offers Pestilence's mark. */
   { file: '2027-01-13-rune-ladder-cut.sql', name: '[spell-content] a worn old rune is cut unjournalled', find: "  select user_id, slot, 'admin', 'item_cut', p_item, -1,\n         jsonb_build_object('from', 'equipment', 'equip_slot', equip_slot, 'why', 'rune ladder cut 2026-10-23')\n    from d;",
     replace: "  select user_id, slot, 'admin', 'item_cut', p_item, -1,\n         jsonb_build_object('from', 'equipment', 'equip_slot', equip_slot, 'why', 'rune ladder cut 2026-10-23')\n    from d where false;" },
-  { file: '2027-01-13-spell-content.sql', name: '[spell-content] a condition cannot name Green Sickness\'s mark', find: "array['bleed', 'sickness']::text[])", replace: "array['bleed']::text[])" },
+  { file: '2027-01-13-spell-content.sql', name: '[spell-content] a condition cannot name Pestilence\'s mark', find: "array['bleed', 'sickness']::text[])", replace: "array['bleed']::text[])" },
   { file: '2027-01-13-spell-content.sql', name: '[spell-content] a heal cannot be aimed at yourself', find: "0, 100, array['lowest', 'self', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']::text[], false, '{}'::text[]),\n  ('ally_mana_pct'",
     replace: "0, 100, array['lowest', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']::text[], false, '{}'::text[]),\n  ('ally_mana_pct'" },
   /* LEAVE TOGETHER: the file's own §4 refuses each. */

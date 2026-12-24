@@ -1,34 +1,36 @@
 # ============================================================
-# .github/workflows/keep-supabase-warm.yml — ONCE A DAY, THE DATABASE ANSWERS A READ, OR THIS GOES RED.
+# .github/workflows/keep-supabase-warm.yml — EVERY HOUR: THE SITE, THE SIGN-IN SERVER AND THE DATABASE ANSWER, OR DISCORD HEARS IT.
 #
-# A read through the REST API with the publishable key, so the project shows activity every day and a project that stopped
-# answering is a red run, not a silence. It reads the project URL and the publishable key from src/net/supabase-bootstrap.js
-# (the anon key the site ships, CLAUDE.md §2): no secret, nothing to configure.
+# THE GAP THIS FILLS (bad-day check, 2026-12-24). The database's own watch posts to Discord within minutes when the game is broken
+# (2027-02-22-alert-relay.sql), but it runs inside the database: when the database is the thing that is down, nothing speaks. This
+# asks from outside, three doors: the page players open, the sign-in server's health page (the one the sign-in screen reads,
+# src/app/iron/servers.js) and one database read (public.hr_chat_history_floor(), a stable read of one config row anon may run).
+# A door is down only when it failed TRIES times in a row, so one dropped request pages nobody. Down: one Discord line, and a RED run.
 #
-# WHY IT CHANGED (lane/release-safety, 2026-12-17, audit finding 8). It read both from secrets that were never set, said
-# "skipping" and exited 0: four months of green runs that did nothing, and the view it pinged (lb_total_level) was dropped on
-# 2026-08-13, so it would have gone red the day the secrets were set. It now calls public.hr_chat_history_floor(), a stable read
-# of one config row that anon may run (2026-11-19-chat-stream-safe.sql), and fails on anything but 200.
-# tools/lib/nightly-health.mjs names a scheduled workflow that skips itself green, goes red or stops running, every session.
+# A BACKSTOP, NOT THE ALARM. GitHub starts scheduled runs late, sometimes by hours when its runners are busy (12-18 to 12-23: this
+# file's daily run began 4 to 9 h after its time). An uptime monitor that asks every minute or five is the alarm (runbook, section A).
 #
-# To test it by hand: Actions tab → Keep Supabase Warm → Run workflow.
+# It reads the project URL and the publishable key from src/net/supabase-bootstrap.js (the key the site ships, CLAUDE.md §2). The
+# one secret, DISCORD_ALERT_WEBHOOK, is edge-quota-watch's; without it the run still goes red. Until 2026-12-17 this file read secrets
+# that were never set and skipped green for four months; tools/lib/nightly-health.mjs names a scheduled workflow that does that.
+# Proof: tests/outage-watch.mjs plays the step below with each door shut. By hand: Actions, Keep Supabase Warm, Run workflow.
 # ============================================================
 name: Keep Supabase Warm
 
 on:
   schedule:
-    # Daily at 11:00 UTC (avoids the 03:00 UTC trim-job window)
-    - cron: '0 11 * * *'
+    # Hourly, off the busy top of the hour
+    - cron: '23 * * * *'
   workflow_dispatch: {}  # also runnable manually from the Actions UI
 
-# Least privilege: read one file of this repository, then call one URL. No write-capable token in a scheduled job.
+# Least privilege: read one file of this repository, then call three URLs. No write-capable token in a scheduled job.
 permissions:
   contents: read
 
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +38,11 @@ jobs:
           sparse-checkout: src/net/supabase-bootstrap.js
           sparse-checkout-cone-mode: false
 
-      - name: The database answers a read
+      - name: The site, the sign-in server and the database answer
+        env:
+          DISCORD_ALERT_WEBHOOK: ${{ secrets.DISCORD_ALERT_WEBHOOK }}
+          TRIES: '3'
+          WAIT_S: '30'
         run: |
           set -u
           URL=$(grep -oE "https://[a-z0-9]+\.supabase\.co" src/net/supabase-bootstrap.js | head -1)
@@ -45,11 +51,31 @@ jobs:
             echo "::error title=No project to ping::src/net/supabase-bootstrap.js holds no project URL or publishable key"
             exit 1
           fi
-          STATUS=$(curl -s -o answer.txt -w "%{http_code}" --max-time 30 -X POST \
-            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' \
-            "$URL/rest/v1/rpc/hr_chat_history_floor")
-          echo "status $STATUS: $(head -c 120 answer.txt)"
-          if [ "$STATUS" != "200" ]; then
-            echo "::error title=Supabase did not answer::hr_chat_history_floor answered $STATUS"
-            exit 1
+          ask() {  # the door's status code; 000 when nothing answered
+            case "$1" in
+              site)     curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://hearthrise.net/play.html" ;;
+              sign-in)  curl -s -o /dev/null -w '%{http_code}' --max-time 20 -H "apikey: $KEY" "$URL/auth/v1/health" ;;
+              database) curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST -H "apikey: $KEY" \
+                          -H 'Content-Type: application/json' -d '{}' "$URL/rest/v1/rpc/hr_chat_history_floor" ;;
+            esac
+          }
+          DOWN=""
+          for door in site sign-in database; do
+            code=""
+            for try in $(seq 1 "$TRIES"); do
+              code=$(ask "$door") || true
+              echo "$door: ${code:-000} (try $try of $TRIES)"
+              if [ "$code" = "200" ]; then break; fi
+              if [ "$try" -lt "$TRIES" ]; then sleep "$WAIT_S"; fi
+            done
+            if [ "$code" != "200" ]; then DOWN="${DOWN:+$DOWN, }$door (${code:-000})"; fi
+          done
+          if [ -z "$DOWN" ]; then echo "all three answer"; exit 0; fi
+          if [ -n "$DISCORD_ALERT_WEBHOOK" ]; then
+            curl -s -o /dev/null --max-time 20 -X POST "$DISCORD_ALERT_WEBHOOK" -H 'Content-Type: application/json' \
+              -d "$(jq -nc --arg c "🔴 **Hearthrise is not answering:** $DOWN. What to do: docs/design/restore-runbook.md, section A." '{content:$c}')" || true
+          else
+            echo "::warning::DISCORD_ALERT_WEBHOOK is not set: only this red run says it"
           fi
+          echo "::error title=Hearthrise is not answering::$DOWN"
+          exit 1

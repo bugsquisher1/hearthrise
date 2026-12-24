@@ -6,11 +6,11 @@
   "schema change was intended — the diff of this file is the review surface.",
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
- "generated": "2026-12-23",
- "digest": "765c78dffb59dcae47f3cff1f645a1664eaf66773a7ab8319847d604d514198a",
+ "generated": "2026-12-24",
+ "digest": "06ae81fa629ff3c300eaf28c081e443a72c013ed1395fca3cb9e80cca83c26ab",
  "counts": {
   "relations": 475,
-  "functions": 1336,
+  "functions": 1337,
   "policies": 127,
   "indexes": 700,
   "triggers": 174,
@@ -1127,6 +1127,7 @@
    "hr_hunt_stop_rules_check(p_rules jsonb)",
    "hr_hunt_stop_valid(p_stop jsonb)",
    "hr_hunt_storage_draw(p_uid uuid, p_slot integer, p_bag jsonb, p_hours integer)",
+   "hr_hunt_supplies_home(p_session uuid)",
    "hr_hunt_supply_of(p_user uuid, p_slot integer, p_preset integer)",
    "hr_hunt_swap(p_session uuid, p_at timestamp with time zone)",
    "hr_hunt_talents_hold(p_user uuid, p_slot integer)",

@@ -27,9 +27,12 @@
 -- ── WHAT CROSSES TO ANOTHER PLAYER ───────────────────────────────────────────
 -- Nothing. Every move is one account's own, by its own hero, journalled by the doors it already had (bank_deposit, depot_restock).
 -- EXPLOIT SURFACE: no verb, argument, grant, table or column; no client value is read. COST: an open hunt reads the account's Storage once a
---   settle more; the bar is read only when Storage gained a supply this hunt has no line of.
+--   settle more; the bar is read only in the minutes after Storage's row of a supply this hunt has no line of was touched (about 4 ms a settle).
+-- KNOWN: food already in Storage when a hunt left without it (its bar changed since, or Storage was busy at the start) waits for the next touch
+--   or the next start. A hunt told to end when its own food runs out (on_empty 'end', which no screen sets) can end on food it picked up.
 -- EDGE-ORDER: either (the engine reads the bag and the hunt bag the server hands it). CLIENT: either.
--- REVERSIBLE: restate hr_hunt_depot_restock from 1176 and drop hr_hunt_supplies_home. Moved goods stay in Storage, one Withdraw away.
+-- REVERSIBLE: restate hr_hunt_depot_restock from 1176 and drop hr_hunt_supplies_home. Moved goods stay in Storage, one Withdraw away. The
+--   function's comment is 1971's ran-once mark: drop it and a later 1971 sweeps the bags again.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 THE PIN: the body as this file was written over it, or this file's own (a second apply) ──
@@ -56,7 +59,8 @@ as $fn$
 -- TRANSACTION (the close's and the carry's hunt_return rows, stamped now() by the journal's default), moved on to the account's Storage by hr_bank_move_stack (one bank_deposit row a
 -- kind). Never more than the bag still holds. Left in the bag: ammo and runes, a locked kind, a
 -- new kind Storage has no room for, a Storage row held right now, and everything when the Storage key is busy (TRIED,
--- never waited for). Answers the kinds moved.
+-- never waited for). Answers the kinds moved. ONE CALL A
+-- SESSION AND TRANSACTION (hr_hunt_apply_instance's): a second would move as many again of a stack the hero kept in the bag.
 declare
   v_s    public.hunt_sessions%rowtype;
   v_r    record;
@@ -134,9 +138,12 @@ begin
   if exists (select 1 from public.hr_training_grounds t where t.hunt_id = v_s.hunt_id) then return 0; end if;
   -- (1) THE COMMON SETTLE: no line this hunt has spent from has any of its item in the account's Storage (its at most bag_lines lines,
   --     each against Storage's primary key): nothing to do, nothing locked, nothing written.
-  --     Nor has Storage gained, since this hunt left, a supply it holds no line of (one read of the account's Storage).
+  --     Nor has Storage gained, since this hunt left, a supply it holds no line of (one read of the account's Storage). Only a row touched
+  --     since five minutes before the last settle counts (the instance still says it here: hr_hunt_apply_instance moves it on after this
+  --     call), so a kind the bar does not name costs the bar's read for minutes, not for the rest of the hunt; a busy key is retried in them.
   v_new := array(select a.item_id from public.account_bank a join public.hr_hunt_supplies q on q.item_id = a.item_id
                   where a.user_id = v_s.user_id and a.qty > 0 and a.updated_at > v_s.entered_at
+                    and a.updated_at > coalesce((select i.settled_to from public.hunt_instances i where i.id = v_s.instance_id), v_s.entered_at) - interval '5 minutes'
                     and not exists (select 1 from public.hunt_bag b where b.session_id = p_session and b.item_id = a.item_id)
                     and not exists (select 1 from public.hunt_bag_pending p where p.session_id = p_session and p.item_id = a.item_id));
   if cardinality(v_new) = 0 and not exists (select 1 from public.hunt_bag b

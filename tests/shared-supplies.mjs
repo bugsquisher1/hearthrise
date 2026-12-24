@@ -11,7 +11,8 @@
 //   SS-KEEP   what stays in the bag: a locked kind, arrows and runes, the stack the hunt never packed, a new kind with Storage full
 //   SS-FRESH  ★ BOTH PATHS: a hunt that left with no food; at minute 4 a job lands 60 in Storage: the hunt takes them, eats
 //             them and buys none from minute 8 on (CONTROL, nothing lands: it buys to the end). Food the bar doesn't name is never taken; at bag_lines none is
-//   SS-ONCE   1971: unlocked food and drink of every hero go to Storage, the locked, the ammo and the runes stay, a second apply moves nothing
+//             A Storage row untouched for ten minutes doesn't have the bar read again (Security F3, the cost of a settle)
+//   SS-ONCE   1971 (and another account's hero picking up food meanwhile doesn't stop it): unlocked food and drink of every hero go to Storage, the locked, the ammo and the runes stay, a second apply moves nothing
 //
 //   node tests/shared-supplies.mjs            the guard
 //   node tests/shared-supplies.mjs --mutate   planted SQL bodies must each turn their own arm red
@@ -116,7 +117,7 @@ function keepRed({ mixed: m, full: f }) {
 
 const LANDS = 4 * MIN, SPAN = 14 * MIN, FRESH = 60;
 async function freshReading(db, M, { both = true } = {}) {
-  const play = (step, land, fill = false) => H.inTx(db, async () => {
+  const play = (step, land, fill = false, old = false) => H.inTx(db, async () => {
     const clock = clockOf(db);
     await clock(T0);
     const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: {}, bag: [], gold: 100000 });
@@ -128,13 +129,14 @@ async function freshReading(db, M, { both = true } = {}) {
       const r = await H.settleTo(db, M, t, { clock });
       if (r.skipped === 'no_hunt') throw harness('SS-FRESH: the hunt ended early');
       if (at8 === null && t >= h.from + 8 * MIN) at8 = Number((await ate(db, h.sid)).shop);
-      if (land && !landed && t >= h.from + LANDS) { landed = true; await put(db, 'storage', FOOD, FRESH); await put(db, 'storage', OTHER, FRESH); }
+      if (land && !landed && t >= h.from + (old ? 11 * MIN : LANDS)) { landed = true; await put(db, 'storage', FOOD, FRESH); await put(db, 'storage', OTHER, FRESH);
+        if (old) await db.query('update public.account_bank set updated_at = $2 where user_id = $1', [U, new Date(t - 10 * MIN).toISOString()]); }
     }
     const end = await ate(db, h.sid);
     return { ate: end, late: Number(end.shop) - at8, storage: await storeOf(db), lines: await one(db, `select coalesce(jsonb_object_agg(item_id, qty_left), '{}') from public.hunt_bag where session_id = $1 and item_id in ($2, $3)`, [h.sid, FOOD, OTHER]),
       pend: Number(await one(db, 'select coalesce(sum(qty), 0) from public.hunt_bag_pending where session_id = $1', [h.sid])) };
   });
-  const out = { control: await play(PATHS.closed, false), full: await play(PATHS.closed, true, true).catch((e) => ({ refused: String(e && e.message || e).slice(0, 160), storage: {} })) };
+  const out = { control: await play(PATHS.closed, false), full: await play(PATHS.closed, true, true).catch((e) => ({ refused: String(e && e.message || e).slice(0, 160), storage: {} })), old: await play(PATHS.closed, true, false, true) };
   for (const [p, step] of Object.entries(PATHS)) if (both || p === 'closed') out[p] = await play(step, true);
   return out;
 }
@@ -150,7 +152,8 @@ function freshRed(x) {
     if (Number(r.storage[OTHER]) !== FRESH) out.push(`SS-FRESH ${p}: food the bar doesn't name was taken (${r.storage[OTHER] || 0} of ${FRESH} left)`);
   }
   if (x.full.refused) out.push(`SS-FRESH a hunt with no line free had its settle refused: ${x.full.refused}`);
-  else if (Number(x.full.storage[FOOD]) !== FRESH) out.push(`SS-FRESH a hunt with no line free took ${FRESH - Number(x.full.storage[FOOD] || 0)}`);
+  if (Number(x.old.storage[FOOD]) !== FRESH) out.push(`SS-FRESH a row no one touched for ten minutes had the bar read for it (${x.old.storage[FOOD] || 0} of ${FRESH} left): that read is paid at every settle of the hunt`);
+  if (!x.full.refused && Number(x.full.storage[FOOD]) !== FRESH) out.push(`SS-FRESH a hunt with no line free took ${FRESH - Number(x.full.storage[FOOD] || 0)}`);
   return out;
 }
 
@@ -165,7 +168,21 @@ async function onceReading(db) {
     for (const [s, i, q] of [[0, FOOD, 30], [0, DRINK, 20], [0, SHOT, 40], [1, FOOD, 12], [1, 'carved_fire_rune', 9]]) await put(db, 'bag', i, q, s);
     await db.query('insert into public.player_item_rules (user_id, slot, item_id, locked) values ($1, 0, $2, true)', [U, DRINK]);
     await db.query(`comment on function ${HOME} is 'not yet'`);
+    /* players are on: another account's hero picks up food while the move runs (it stays there, and the move goes through) */
+    const B = H.UIDS[1];
+    await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [B]);
+    await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'shared-supplies') on conflict do nothing`, [B]);
+    await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [B]);
+    await one(db, 'select public.hr_create_character(0)');
+    await asU(db);
+    await db.query('delete from public.player_inventory where user_id = $1', [B]);
+    await db.query(`create function public.zz_ss_other() returns trigger language plpgsql as $f$ begin
+      if new.user_id = '${U}' then insert into public.player_inventory (user_id, slot, item_id, qty) values ('${B}', 0, '${FOOD}', 3) on conflict do nothing; end if; return null; end $f$`);
+    await db.query('create trigger zz_ss_other after insert on public.account_bank for each row execute function public.zz_ss_other()');
     await db.query(ONCE);
+    await db.query('drop trigger zz_ss_other on public.account_bank');
+    const other = Number(await one(db, 'select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1', [B]));
+    if (other !== 3) throw harness('SS-ONCE: the other account holds ' + other + ', want the 3 it picked up during the move');
     const first = { a: await bagOf(db, 0), b: await bagOf(db, 1), storage: await storeOf(db) };
     await put(db, 'bag', FOOD, 5, 1);
     await db.query(ONCE);
@@ -202,6 +219,7 @@ const MUTANTS = [
   ['the whole stack goes, not what the hunt brought home', HOME, 'v_n := least(v_r.qty, ', 'v_n := greatest(v_r.qty, ', 'SS-KEEP', 'keep'],
   ['a hunt never opens a line it left without', REST, '  if cardinality(v_new) > 0 then\n', '  if false then\n', 'SS-FRESH', 'fresh'],
   ['a hunt with no line free opens one', REST, 'coalesce(public.hr_hunt_limit(\'bag_lines\'), 0) - count(*) filter (where x.hunt)', '99', 'SS-FRESH', 'fresh'],
+  ['the bar is read for the rest of the hunt after one touch', REST, "interval '5 minutes'", "interval '10 hours'", 'SS-FRESH', 'fresh'],
   ['a hunt takes supplies its bar doesn\'t name', REST, 'from public.hr_hunt_restock_items(v_s.user_id, v_s.slot, v_held) i\n', 'from (select u as item_id, 60::bigint as per_hour from unnest(v_new) u) i\n', 'SS-FRESH', 'fresh'],
 ];
 async function mutate() {

@@ -647,7 +647,7 @@ const cases = {
     const B = tutKit(M, null, 'practice_bow', null);
     const bow = (more) => tutAt(M, B, 1, { ammo: null, ...(more || {}) });
     const town = bow({ visited: new Set(['mill_cellar']), read: new Set(['styles', 'tamsins_rats']) }), said = M.tut.cardFor(M.tut.currentCard(town), town);
-    if (said.id !== 'load_shot' || !said.text.includes('press Bronze Arrows, then Put on the bar.') || !said.hooks.some((h) => h.includes('data-item="bronze_arrows"'))) return 'a bow with nothing loaded in town reads ' + JSON.stringify(said);
+    if (said.id !== 'load_shot' || !said.text.includes('press Bronze Arrows, then Add to Action Bar.') || !said.hooks.some((h) => h.includes('data-item="bronze_arrows"'))) return 'a bow with nothing loaded in town reads ' + JSON.stringify(said);
     /* and before the first kill that would never come */
     if (id(bow({ huntId: 'mill_cellar', visited: new Set(['mill_cellar']), read: new Set(['styles']) })) !== 'load_shot_hunt') return 'a bow with nothing loaded in a hunt is on ' + id(bow({ huntId: 'mill_cellar', visited: new Set(['mill_cellar']) }));
     const S = { read: new Set(['styles', 'tamsins_rats']) };
@@ -1667,14 +1667,14 @@ const cases = {
       const said = c && M.tut.cardFor(c, co(seated));
       if (seated.length === 4) { if (c && c.id === 'party_own') return 'the whole company seated, Hunt together is still up'; break; }
       if (!said || said.id !== 'party_own') return 'with ' + seated.join(', ') + ' seated the card is ' + (said && said.id) + ', not Hunt together';
-      /* two or more out: one Bring all (lane/ux-party-moment); one out: that hero's own Bring */
+      /* two or more out: one Bring All (lane/ux-party-moment); one out: that hero's own Bring */
       const next = / press Bring (\w+)\.$/.exec(said.text);
       const out = ['Tess', 'Lark', 'Bren'].filter((n) => !seated.includes(n));
-      if (!next || (out.length > 1 ? next[1] !== 'all' : next[1] !== out[0])) return 'Hunt together names ' + JSON.stringify(said.text) + ' with ' + seated.join(', ') + ' seated';
+      if (!next || (out.length > 1 ? next[1] !== 'All' : next[1] !== out[0])) return 'Hunt together names ' + JSON.stringify(said.text) + ' with ' + seated.join(', ') + ' seated';
       invites.push(next[1]);
       seated = out.length > 1 && seated.length === 1 ? [...seated, out[0], out[1]] : [...seated, out[0]];
     }
-    if (invites.join() !== 'all,Bren') return 'the invites named ' + invites.join(', ');
+    if (invites.join() !== 'All,Bren') return 'the invites named ' + invites.join(', ');
     /* A POINT SPENT FOR THE HERO IS NEVER HELD OVER TOWN (02-architecture 8b.1 finding 5, played: back from the Cellar with three recruits the
        only card up was "Spent as suggested"): in town Hunt together shows. ONE WORD FOR AN AUTO-SPENT POINT (designer re-read 2026-12-11: the
        Talent card and the Talent line said the same thing): the line (talent-news.js) says it, so no Talent card comes in the hunt either */

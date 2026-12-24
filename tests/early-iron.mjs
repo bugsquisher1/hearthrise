@@ -1179,7 +1179,7 @@ const MUTANTS = [
   ['EI-18 Hunt Again sends four heroes with nothing to eat', 'src/shell/go-ask.js', ".filter((h) => h.cs);", ".filter((h) => !ironPage() && h.cs);"],
   ['EI-8 Hunt Again forgets the party on its way', 'src/shell/windows/hunt-summary-iron.js', "if (!own && partyComing(ctx, cs, cur, route)) return t('summary.rp_coming');", ''],
   ['EI-8 Hunt Again is on with no Stamina', 'src/shell/windows/hunt-summary-iron.js', "? t('summary.rp_tired') : '';", "? '' : '';"],
-  ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most);", "prop(q('.rp-bag'), 'hidden', true);"],
+  ['EI-8 a nearly full bag goes unsaid', 'src/shell/windows/report-foot.js', "prop(q('.rp-bag'), 'hidden', !most || !says);", "prop(q('.rp-bag'), 'hidden', true);"],
   ['EI-9 why Equip is off lies over a hero\'s name', 'src/styles/report.css', '.is-inked ~ .rr-msg { left: auto; right: 0;', '.is-inked ~ .rr-msg { left: 0; right: auto; margin-top: 14px;'],
   ['EI-9 the press lies on the tabs', 'src/styles/report.css', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(78 *', '.rr-presses { position: absolute; left: 0; right: 0; top: calc(81 *'],
   ['EI-9 a Downgrade is the lit press', 'src/shell/windows/report-stage.js', "cls(wear, 'is-primary', can && (", "cls(wear, 'is-primary', can || ("],
@@ -1188,7 +1188,7 @@ const MUTANTS = [
   ['EI-24 the hunt is left for what it lets on', 'src/shell/windows/report-gear.js', "g.now.length || g.coming.length ? {", 'false ? {'],
   ['EI-24 the way out stands under the pointer at once', 'src/shell/windows/report-gear.js', 'g.now.length || g.coming.length', 'g.now.length'],
   ['EI-24 the way out asks nothing', 'src/shell/windows/report-gear.js', "slots: g.town, lower: g.lower }", "slots: g.town, lower: '' }"],
-  ['EI-24 its question is taken down at once', 'src/shell/windows/hunt-summary.js', '(bless|spare|regear):', '(bless|spare):'],
+  ['EI-24 its question is taken down at once', 'src/shell/windows/hunt-summary.js', '(bless|spare|room|regear):', '(bless|spare|room):'],
   ['EI-24 the way home is not told', 'src/shell/windows/report-gear.js', 'if (mine) sc.msg = out.msg;', ''],
   ['EI-8 the question moves the presses', 'src/shell/windows/report-foot.js', "style(spare, 'min-width', spare.offsetWidth + 'px');", ''],
 ];

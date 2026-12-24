@@ -1139,7 +1139,7 @@ export function memberInput(m, inst, perks) {
     /* THE PARTY'S ONE RULE (1093-party-rule.sql): All come home, the party leader's line (hr_hunt_instance_read `leave_together`,
        one value a party). A read without it (an older server) is off. */
     _leaveTogether: m.leave_together === true,
-    /* ...and its answer for a death or a full bag (1823-party-fall-together.sql); a server without the key sends nobody home for one */
+    /* ...and its answer for a death or a full bag (1913-party-fall-together.sql); a server without the key sends nobody home for one */
     _fallTogether: m.fall_together === true,
     /* A LIVE EVENT (2027-03-22-live-events.sql hr_live_xp_windows, through hr_hunt_instance_read `live_xp`): this member's own Level XP
        windows [[fromMs, toMs, pm], ...] over the span, already switched per account, summed and capped by the server; none, null. */

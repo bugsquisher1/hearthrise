@@ -10,7 +10,7 @@
 // who picks it. The company card's line (../carry-on.js) writes the same line for
 // every hero of the account, under the same words.
 //
-// A SECOND LINE of the same shape (1823-party-fall-together.sql; owner 2026-12-23, one of four hunted on alone all night): what a death or a full bag
+// A SECOND LINE of the same shape (1913-party-fall-together.sql; owner 2026-12-23, one of four hunted on alone all night): what a death or a full bag
 // does, which the first never answers. Unsaid, the others keep hunting. LINES holds the two; each has its own presses, words and intent.
 //
 // The switch shows the SERVER's value (party-sections.js partyMembershipOf

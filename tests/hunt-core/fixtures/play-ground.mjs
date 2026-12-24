@@ -167,7 +167,7 @@ export async function loadPlay(root) {
       typeof opts.signature === 'function' ? opts.signature : null, typeof opts.standing === 'function' ? opts.standing : null));
     /* opts.prizeLeft: a keyed hall's daily prize as the server's read says it (hr_hunt_instance_read `prize_left`): true for every hero, or
        (role, seat) -> whether that hero has today's still to take. Absent: nobody has (the engine rolls only on an explicit true). */
-    /* opts.fallTogether: Everyone Returns at a death or a full bag (1823-party-fall-together.sql), for every hero */
+    /* opts.fallTogether: Everyone Returns at a death or a full bag (1913-party-fall-together.sql), for every hero */
     if (opts.fallTogether === true) for (const m of members) { const at = m.heroAt; m.heroAt = (lv) => ({ ...at(lv), fallTogether: true }); m.hero = { ...m.hero, fallTogether: true }; }
     if (opts.prizeLeft !== undefined) members.forEach((m, i) => { m.prizeLeft = typeof opts.prizeLeft === 'function' ? opts.prizeLeft(roles[i], i) === true : opts.prizeLeft === true; });
     /* opts.prizeFirst: whether that roll is the hero's first on the boss, ever (`prize_first`): true for everyone, or (role, seat) -> boolean */

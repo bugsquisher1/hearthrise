@@ -72,7 +72,7 @@
 //              an unticked one hunts on; an own end keeps its reason; two ticked heroes end
 //              once each; the same however the windows are cut; a read with no box is off. A Leave is
 //              never a trigger (lane/leave-one-hero, LEAVES_ALONE): the ticked rest hunt the whole span.
-//   PARTY-FALL-RULE  WHEN A HERO DIES OR FILLS ITS BAG (1823-party-fall-together.sql), the engine alone; PARTY-FALL the same through the
+//   PARTY-FALL-RULE  WHEN A HERO DIES OR FILLS ITS BAG (1913-party-fall-together.sql), the engine alone; PARTY-FALL the same through the
 //               chain, both paths, and who each ended hunt names.
 //   PARTY-LEAVE-DEATH  a death sends no partner home, ticked or not, nor a ticked hero walking in at its instant; nor does a
 //              leave at the death's boundary (LEAVES_ALONE).
@@ -1165,7 +1165,7 @@ const ENGINE_ARMS = {
     return problems;
   },
 
-  /* WHEN A HERO DIES OR FILLS ITS BAG (1823-party-fall-together.sql; owner 2026-12-23, one of four hunted on alone all night): the party's second
+  /* WHEN A HERO DIES OR FILLS ITS BAG (1913-party-fall-together.sql; owner 2026-12-23, one of four hunted on alone all night): the party's second
      line, each hero's fallTogether. A death sends the ticked home `party_member_died` at its boundary, a full bag `party_member_left`, an unticked
      hero hunts on, and the first line (leaveTogether) answers neither. The same ends however the windows are cut. A hero whose own end falls on the
      death's boundary keeps its own reason (the swing that kills never names the others: only the boundary knows who else is done). A Leave still
@@ -5965,7 +5965,7 @@ const DB_ARMS = {
     }
     return problems;
   }),
-  /* PARTY-FALL (1823-party-fall-together.sql) through the replayed chain, BOTH PATHS writing the same rows: the leader said Everyone Returns for a
+  /* PARTY-FALL (1913-party-fall-together.sql) through the replayed chain, BOTH PATHS writing the same rows: the leader said Everyone Returns for a
      death or a full bag, and its first line keeps the others hunting. (a) the leader dies: seats 1 and 2 end `party_member_died` with it, and each
      ended hunt names it with why; (b) seat 2's bag fills: seats 0 and 1 end `party_member_left` with it; (c) unsaid: they hunt on, and the seat that
      hunted longest still names the first to go. */
@@ -7306,7 +7306,7 @@ const MUTANTS = [
     from: "export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);", to: "export const ENDS_ALONE = Object.freeze(['bag_full']);" },
   { arm: 'PARTY-LEAVE-DIED', name: '[party rule] a death sends the party home under All come home', file: 'src/data/hunt-sessions.js',
     from: "export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);", to: "export const ENDS_ALONE = Object.freeze(['bag_full']);" },
-  /* WHEN A HERO DIES OR FILLS ITS BAG (1823-party-fall-together.sql): each half of the second line goes red on its own defect */
+  /* WHEN A HERO DIES OR FILLS ITS BAG (1913-party-fall-together.sql): each half of the second line goes red on its own defect */
   { arm: 'PARTY-FALL-RULE', name: '[fall together] a death goes by the stamina line', file: 'src/core/combat-sim.js',
     from: "ENDS_ALONE.includes(why) ? 'fallTogether' : 'leaveTogether'", to: "'leaveTogether'" },
   { arm: 'PARTY-FALL-RULE', name: '[fall together] the swing that kills names the others before their own ends are read', file: 'src/core/combat-sim.js',
@@ -7516,7 +7516,7 @@ const AF = 'public.hr_hunt_after_freeze()';
 const AT = 'public.hr_hunt_after_start(uuid)';
 const AW = 'public.hr_hunt_after_sweep(integer)';
 const DB_MUTANTS = [
-  /* THE SECOND LINE (1823-party-fall-together.sql) */
+  /* THE SECOND LINE (1913-party-fall-together.sql) */
   { arm: 'PARTY-FALL', name: '[fall together] an unsaid line brings everyone back', fn: 'public.hr_party_fall_together_of(uuid,integer,uuid)',
     find: 'and p.closed_at is null), false)', replace: 'and p.closed_at is null), true)' },
   { arm: 'PARTY-FALL', name: '[fall together] an ended hunt names nobody', fn: 'public.hr_hunt_view(uuid)',

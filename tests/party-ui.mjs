@@ -1665,7 +1665,7 @@ async function pureRules(M, base) {
     return want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, '', 'the next hunt');
   });
 
-  /* PR-8b WHEN A HERO DIES OR A BAG FILLS (1823-party-fall-together.sql; owner 2026-12-23: one of four hunted on alone all night): the second line under the
+  /* PR-8b WHEN A HERO DIES OR A BAG FILLS (1913-party-fall-together.sql; owner 2026-12-23: one of four hunted on alone all night): the second line under the
      first, its own pick, its own intent. The answer carries every own seat's envelope, so nothing is asked for again; the first line never moves with it. */
   await t('PR-8b', async () => {
     const srv = fakeServer(), base = srv.rpc, SET = 'hr_party_fall_together_set';
@@ -2427,7 +2427,7 @@ async function pureRules(M, base) {
       const account = { viewed: 0, character: (n) => (n === 0 ? viewed : null) };
       const got = ['stamina', 'bag_full', 'died'].map((r) => M.PEL.onCard(home(r), account));
       if (got.join() !== 'soon,,') return 'with All come home the card is said to tell ' + JSON.stringify(got) + ' (stamina, a full bag, a death)';
-      /* ...and under Everyone Returns for a death or a full bag (1823) each is as soon; a run's knock-out never is */
+      /* ...and under Everyone Returns for a death or a full bag (1913) each is as soon; a run's knock-out never is */
       const down = (hunt, reason) => { const over = sec(1, { session_id: 's1', hunt_id: hunt, ended: true, session: { end_reason: reason, ended_at: '2026-10-17T12:30:00Z' } }, true), on = sec(0, { session_id: 's0', hunt_id: hunt, ended: false }, true);
         return M.PEL.onCard(over, { viewed: 0, character: (n) => (n === 0 ? on : null) }); };
       const both = [down('meadowbrook_thicket', 'bag_full'), down('meadowbrook_thicket', 'died'), down('the_burning_tower', 'died')];
@@ -3550,7 +3550,7 @@ const PURE_MUTANTS = [
   ['the hunt bar takes all home on The rest hunt on', 'src/session/party-home.js', ' || p.leaveTogether === false', ''],
   ['the hunt bar takes own heroes out of a friend\'s party', 'src/session/party-home.js', '  return p.seats.every((s) => mine.has(s.seat)) ?', '  return true ?'],
   ['the party board never draws the own-heroes Leave', 'src/shell/widgets/party-panel.js', '  patchLeaveOwn(el, covered ? { show: false, n: own.n } : own, sc);\n', ''],
-  /* PR-8b THE SECOND LINE (1823-party-fall-together.sql) */
+  /* PR-8b THE SECOND LINE (1913-party-fall-together.sql) */
   ['a press on the second line sets the first', 'src/shell/widgets/party-leave.js', "tip: 'party.down_tip', set: setFallTogether", "tip: 'party.down_tip', set: setLeaveTogether"],
   ['the second line shows the first one\'s pick', 'src/shell/widgets/party-leave.js', "fall: Object.freeze({ of: 'fall'", "fall: Object.freeze({ of: 'together'"],
   ['a server without the second line shows it as Keep Hunting', 'src/session/party-sections.js', "typeof p.fall_together === 'boolean' ? p.fall_together : null", 'p.fall_together === true'],
@@ -3593,7 +3593,7 @@ const PURE_MUTANTS = [
   /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
   ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Your party returned to town. {member}’s bag is full.',\n", ''],
   ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', "ENDS_ALONE.includes(h.endReason) ? p.fallTogether === true && !runRulesOf(h.huntId) : p.leaveTogether === true", 'p.leaveTogether === true'],
-  ['a knock-out in the Tower is said to bring the climb home (1823)', 'src/shell/party-end-lines.js', 'p.fallTogether === true && !runRulesOf(h.huntId)', 'p.fallTogether === true'],
+  ['a knock-out in the Tower is said to bring the climb home (1913)', 'src/shell/party-end-lines.js', 'p.fallTogether === true && !runRulesOf(h.huntId)', 'p.fallTogether === true'],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
   ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', '|| cameHomeWords(reason, by, why, hero);', '|| cameHomeWords(reason, by, null, hero);'],
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],

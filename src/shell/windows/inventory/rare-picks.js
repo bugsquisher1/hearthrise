@@ -63,6 +63,11 @@ export function pickWords(stacks, pieces) {
   return [stacks ? t(stacks === 1 ? 'bag.stacks_one' : 'satchel.stacks', { n: stacks }) : '', pieces.length ? t('bag.rares_n', { count: pieces.length }) : ''].filter(Boolean).join(', ');
 }
 
+async function putRares(st, part, chest) {
+  if (chest) return (await chestVerbs()).putInChest(st.account, st.cs, chest, { pieces: part.map((p) => p.id) });
+  return storePieces(st.account, st.cs, part, true);
+}
+
 /** Stacks first: they are refused whole when Storage is full, and then nothing has moved. Answers { ok, count, stacks, pieces }. */
 export async function putAway(st, ids, pieces, chest) {
   let count = 0;
@@ -73,7 +78,7 @@ export async function putAway(st, ids, pieces, chest) {
   }
   for (let i = 0; i < pieces.length; i += PUT_MAX) {
     const part = pieces.slice(i, i + PUT_MAX);
-    const r = chest ? await (await chestVerbs()).putInChest(st.account, st.cs, chest, { pieces: part.map((p) => p.id) }) : await storePieces(st.account, st.cs, part, true);
+    const r = await putRares(st, part, chest);
     if (!r.ok) return r;
   }
   return { ok: true, count, pieces };

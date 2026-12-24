@@ -261,7 +261,7 @@ export function endedSessionOf(cs) {
     by: typeof s.end_by === 'string' && s.end_by.trim() ? s.end_by.trim().slice(0, 40) : null,
     /* What ended that member (hr_hunt_view `end_by_why`), or null. */
     why: typeof s.end_by_why === 'string' ? s.end_by_why : null,
-    /* WHO ELSE HAD GONE HOME BY THEN (1823-party-fall-together.sql hr_hunt_view `party_ends`): [name, why, ms hunted, when], in order; none from an older server */
+    /* WHO ELSE HAD GONE HOME BY THEN (1913-party-fall-together.sql hr_hunt_view `party_ends`): [name, why, ms hunted, when], in order; none from an older server */
     ends: Array.isArray(s.party_ends) ? s.party_ends.filter(isObj).map((e) => [e.name, e.why, e.ms, e.at]) : [],
     /* A LEAVE ITS PARTY'S LEADER MADE (1124-removed-by.sql): that leader's hero, the hunt section's `removed_by`, else null. */
     removedBy: typeof h.removed_by === 'string' && h.removed_by.trim() ? h.removed_by.trim().slice(0, 40) : null,

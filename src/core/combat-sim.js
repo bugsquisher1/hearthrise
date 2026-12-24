@@ -225,7 +225,7 @@ function die(m, f, out, share) {
 /* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a trigger, so two
    ticked heroes never send each other home in a loop; nor is a Leave (LEAVES_ALONE: only that hero goes, a boss room too), nor any end of a member the
    leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked). A death or a full bag (ENDS_ALONE; lane/bag-full-party) asks the
-   leader's second line (hero.fallTogether, 1823-party-fall-together.sql); in a boss room every end is everyone's (one fight), on the Burning Tower and in
+   leader's second line (hero.fallTogether, 1913-party-fall-together.sql); in a boss room every end is everyone's (one fight), on the Burning Tower and in
    the Catacombs a knock-out stays the hero's own. It reaches each OTHER member standing in the world, or walking in and arriving by `at` (it ends on
    arrival, before it joins), whose rule says All come home, that has not died and has no end of its own at this instant (`own`), once (the first trigger
    names the reason). The flagged member ends at its next boundary through END_ORDER. */

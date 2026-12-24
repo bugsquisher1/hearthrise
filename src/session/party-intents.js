@@ -385,7 +385,7 @@ export async function setLeaveTogether(account, cs, on) {
 }
 
 /**
- * WHEN A HERO DIES OR FILLS ITS BAG (1823-party-fall-together.sql): this hero's answer (true: everyone returns; false: the others keep hunting), its
+ * WHEN A HERO DIES OR FILLS ITS BAG (1913-party-fall-together.sql): this hero's answer (true: everyone returns; false: the others keep hunting), its
  * party's while it leads. Its own line beside the one above; the answer carries every own seat's envelope, so none is asked for again.
  */
 export async function setFallTogether(account, cs, on) {

@@ -1,7 +1,7 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1823-party-fall-together.sql — WHEN A HERO DIES OR FILLS A BAG, THE PARTY HUNTS ON OR RETURNS, AS ITS LEADER CHOSE
+-- supabase/migrations/1913-party-fall-together.sql — WHEN A HERO DIES OR FILLS A BAG, THE PARTY HUNTS ON OR RETURNS, AS ITS LEADER CHOSE
 --
--- STATUS: supabase/migration-notes/1823-party-fall-together.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1913-party-fall-together.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name. After 1706-party-invite-cancel.sql (the party view's last body), 1532 and 1130-lever-sweep.sql.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-267.
 --
@@ -26,13 +26,13 @@
 alter table public.player_state add column if not exists party_fall_together boolean;
 alter table public.player_state add column if not exists party_fall_together_was boolean;
 alter table public.player_state add column if not exists party_fall_together_from timestamptz;
-comment on column public.player_state.party_fall_together is '1823-party-fall-together.sql: the party this hero leads, when a hero dies or fills its bag: true everyone returns, false or null the rest hunt on. Written only by hr_party_fall_together_put.';
-comment on column public.player_state.party_fall_together_was is '1823-party-fall-together.sql: the answer a settle plays for a window starting before party_fall_together_from.';
-comment on column public.player_state.party_fall_together_from is '1823-party-fall-together.sql: the party''s seed horizon at the leader''s last press while it hunted; null when nothing is held.';
+comment on column public.player_state.party_fall_together is '1913-party-fall-together.sql: the party this hero leads, when a hero dies or fills its bag: true everyone returns, false or null the rest hunt on. Written only by hr_party_fall_together_put.';
+comment on column public.player_state.party_fall_together_was is '1913-party-fall-together.sql: the answer a settle plays for a window starting before party_fall_together_from.';
+comment on column public.player_state.party_fall_together_from is '1913-party-fall-together.sql: the party''s seed horizon at the leader''s last press while it hunted; null when nothing is held.';
 
 create or replace function public.hr_party_fall_together_pick(p_user uuid, p_slot int, p_party uuid)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
--- FALL-TOGETHER (1823-party-fall-together.sql): the leader's PICK, what the party view shows (unsaid: the rest hunt on; a boss room: all return).
+-- FALL-TOGETHER (1913-party-fall-together.sql): the leader's PICK, what the party view shows (unsaid: the rest hunt on; a boss room: all return).
 #variable_conflict use_column
 begin
   return (select hr_q.v from (
@@ -49,7 +49,7 @@ $fn$;
 
 create or replace function public.hr_party_fall_together_of(p_user uuid, p_slot int, p_party uuid)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
--- FALL-TOGETHER (1823-party-fall-together.sql): the line A SETTLE plays when a companion dies or fills its bag: the leader's pick (unsaid: the rest hunt on), or, for a
+-- FALL-TOGETHER (1913-party-fall-together.sql): the line A SETTLE plays when a companion dies or fills its bag: the leader's pick (unsaid: the rest hunt on), or, for a
 -- window starting before the seed horizon of the leader's last press, the line before it. A BOSS ROOM IS ONE FIGHT: while one is open, all return.
 #variable_conflict use_column
 begin
@@ -71,7 +71,7 @@ $fn$;
 
 create or replace function public.hr_party_fall_together_put(p_user uuid, p_slot int, p_on boolean)
 returns void language plpgsql set search_path = public, pg_catalog as $fn$
--- FALL-TOGETHER (1823-party-fall-together.sql): THE ONE WRITER of player_state.party_fall_together, held as hr_party_leave_together_put holds its line
+-- FALL-TOGETHER (1913-party-fall-together.sql): THE ONE WRITER of player_state.party_fall_together, held as hr_party_leave_together_put holds its line
 -- (1130-lever-sweep.sql, Security C-2): the pick at once; a settle plays the line before it until the latest seed horizon of the party's open
 -- sessions, so no press can answer a death the browser has already drawn from its seeds.
 declare v_ps public.player_state%rowtype; v_pid uuid; v_until timestamptz; v_at timestamptz;
@@ -103,7 +103,7 @@ declare
   c_verb constant text := 'party_fall_together';
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_envs jsonb;
 begin
-  -- FALL-TOGETHER (1823-party-fall-together.sql): the caller's OWN hero's answer; no argument names anyone else.
+  -- FALL-TOGETHER (1913-party-fall-together.sql): the caller's OWN hero's answer; no argument names anyone else.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -137,7 +137,7 @@ end $mig$;
 grant execute on function public.hr_party_fall_together_set(integer, boolean, uuid) to authenticated;
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_party_fall_together_set', 'p_slot integer, p_on boolean, p_idem uuid', 'authenticated',
-   'added 1823-party-fall-together.sql: the caller''s own hero''s answer for a companion''s death or full bag, its party''s while it leads; the party bucket')
+   'added 1913-party-fall-together.sql: the caller''s own hero''s answer for a companion''s death or full bag, its party''s while it leads; the party bucket')
 on conflict do nothing;
 
 -- the other seats re-read when the leader's answer moves (1093's nudge)
@@ -168,18 +168,18 @@ begin
        $o$                 'leave_together', public.hr_party_leave_together_of(h.user_id, h.slot, v_i.id),
 $o$,
        $n$                 'leave_together', public.hr_party_leave_together_of(h.user_id, h.slot, v_i.id),
-                 -- FALL-TOGETHER (1823-party-fall-together.sql): the same leader's answer for a companion's death or full bag.
+                 -- FALL-TOGETHER (1913-party-fall-together.sql): the same leader's answer for a companion's death or full bag.
                  'fall_together', public.hr_party_fall_together_of(h.user_id, h.slot, v_i.id),
 $n$),
       ('public.hr_hunt_party_view(uuid,integer)',
        $o$    'leave_together', public.hr_party_leave_together_pick(p_user, p_slot, v_pid));$o$,
        $n$    'leave_together', public.hr_party_leave_together_pick(p_user, p_slot, v_pid),
-    -- FALL-TOGETHER (1823-party-fall-together.sql): the leader's pick for a death or a full bag (true: everyone returns; unsaid: false).
+    -- FALL-TOGETHER (1913-party-fall-together.sql): the leader's pick for a death or a full bag (true: everyone returns; unsaid: false).
     'fall_together', public.hr_party_fall_together_pick(p_user, p_slot, v_pid));$n$),
       ('public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
        $o$      when 'party_member_died' then public.hr_party_leave_together_of(p_user, p_slot, v_s.instance_id)
 $o$,
-       $n$      -- FALL-TOGETHER (1823-party-fall-together.sql): a companion's death goes by the leader's answer for a death or a full bag; any other end by either
+       $n$      -- FALL-TOGETHER (1913-party-fall-together.sql): a companion's death goes by the leader's answer for a death or a full bag; any other end by either
       -- answer (a full bag sends the rest home as party_member_left).
       when 'party_member_died' then public.hr_party_fall_together_of(p_user, p_slot, v_s.instance_id)
 $n$),
@@ -192,7 +192,7 @@ $n$),
       ('public.hr_hunt_view(uuid)',
        $o$    -- DANGER-FALLS (1057-danger-falls.sql): the stance and step an ended hunt on the Danger scale stood at (1056's end stamp); off it, no key
 $o$,
-       $n$    -- FALL-TOGETHER (1823-party-fall-together.sql): an ended hunt in company names the other heroes of the same hunt that had left by then, in order: who, why (an
+       $n$    -- FALL-TOGETHER (1913-party-fall-together.sql): an ended hunt in company names the other heroes of the same hunt that had left by then, in order: who, why (an
     -- end reason), when, and how long after its own hunt began. What a party's view shows of a companion's end while the party hunts on.
     || case when s.ended_at is null then '{}'::jsonb else coalesce((
          select jsonb_build_object('party_ends', jsonb_agg(jsonb_build_object('name', public.hr_character_name(e.user_id, e.slot), 'why', e.end_reason,

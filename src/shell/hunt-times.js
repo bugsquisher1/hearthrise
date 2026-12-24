@@ -3,7 +3,7 @@
 //
 // Owner, 2026-12-23: "happy gilmore died, and somehow shoota kept hunting by himself?" One hero of four had died, two bags had filled, and no report said
 // so. An own hero's row is its own card's; a companion's comes from the card of a hero that was still out when it went home (`ends`, the server's
-// party_ends: 1823-party-fall-together.sql). A party that went home as one has nothing to tell, unless one hero's end brought the others back.
+// party_ends: 1913-party-fall-together.sql). A party that went home as one has nothing to tell, unless one hero's end brought the others back.
 //
 //   timesOf({ cur, party, out })  [[name, "1h 53m · Died"]] in the order they went home, those still out last; [] with nothing to tell (pure)
 //   wentFirst(card, cards)  this hero's own end { why, ms } where the others hunted on or went home for it, else null (pure)

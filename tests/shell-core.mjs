@@ -1558,7 +1558,7 @@ async function runTests(mods) {
     const LINE = PT.t('away.next_party'), LEFT = { left: 2 * H };   // two hours of stamina left when the party came home
     /* the switch by its own label and pick, word for word (the v0.2.141 read: "Leave if anyone leaves" named no box on screen) */
     ok(LINE.includes(PT.t('away.line_falls')) && LINE.includes(PT.t('away.line_hunt_on')), 'the line names the switch as the party board labels it: ' + LINE);
-    /* the second line's ends (1823: a death or a full bag, Everyone Returns chosen for them) name no switch: a tip never undoes a choice just made */
+    /* the second line's ends (1913: a death or a full bag, Everyone Returns chosen for them) name no switch: a tip never undoes a choice just made */
     for (const o of [{ endReason: 'party_member_died' }, { endReason: 'party_member_left', endWhy: 'bag_full' }]) {
       const a = AH.afterHuntOf(idleSince(END + 8000), Object.assign({ ended: true, endedAtMs: END, huntId: 'meadowbrook_thicket' }, o), END + MIN, null);
       ok(!!a && a.kind === 'waited' && a.next === null, JSON.stringify(o) + ' reads ' + JSON.stringify(a));

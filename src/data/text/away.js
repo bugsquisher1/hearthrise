@@ -298,7 +298,7 @@ export const AWAY_TEXT = Object.freeze({
      what the rule answers, the two ends a company meets every day (game designer, lane/d-tower-dials 2026-12-11: "If one comes home" read as
      if a Leave sent all home, and "runs out" said of a hero reads as one running off); party.rule_tip names the rest */
   line_falls: 'When Stamina or Supplies Run Out',
-  /* the party's second line, for the two ends that are one hero's own (1823-party-fall-together.sql, hunt-sessions.js ENDS_ALONE) */
+  /* the party's second line, for the two ends that are one hero's own (1913-party-fall-together.sql, hunt-sessions.js ENDS_ALONE) */
   line_down: 'When a Hero Dies or a Bag Fills',
   line_hunt_on: 'Keep Hunting',
   line_all_home: 'Everyone Returns',

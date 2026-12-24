@@ -239,7 +239,7 @@ const setRow = (label, html, o = '') => '<div class="so-row' + o + '"><span>' + 
 const choiceHtml = (mine, off, picks) => (mine ? '<span class="so-seg">' + picks.map((o) => IK.btn(o.label, { act: o.act, sel: o.on, off, attrs: o.seat === undefined ? {} : { 'data-seat': o.seat } })).join('') + '</span>'
   : '<b>' + esc((picks.find((o) => o.on) || { label: '' }).label) + '</b>');
 
-/* `short`: the Settings tab, which has room for the ground too; beside the guides the two choices take its line (1823), and Hunts names it */
+/* `short`: the Settings tab, which has room for the ground too; beside the guides the two choices take its line (1913), and Hunts names it */
 function settingsHtml(c, sc, card, short) {
   const r = c.r, rule = ruleView(r), hold = r.hold, off = sc.pending, who = rule.leader || '';
   let h = IK.sec(t('crew.settings'));

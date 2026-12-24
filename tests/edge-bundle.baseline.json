@@ -1508,6 +1508,11 @@
         "bytes": 4254189,
         "on": "2026-12-23",
         "why": "the store runes' price ladder by grade (supply-basics.js STORE_RUNE_FLOOR, lane/rune-prices) and what v0.3.41 left at the ceiling"
+      },
+      {
+        "bytes": 4259182,
+        "on": "2026-12-24",
+        "why": "v0.3.42: free supplies in the world boss's room (S-270), a party told before a Bold start and its Risk (1911, 1912), a death or a full bag as the leader chose (1913), and save rounds that run a page's look-ahead"
       }
     ]
   }

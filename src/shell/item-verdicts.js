@@ -23,7 +23,7 @@ import { ITEMS } from '../data/items.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { expandItemSlot } from '../data/gathering.js';
 import { ABILITIES, disciplineAbilities } from '../data/abilities.js';
-import { shootsItem, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
+import { shootsItem, shotArmOf, disciplineOf, wornRoleKey } from '../data/hunt-roles.js';
 import { armorSetBonus } from '../core/combat.js';
 import { armourWeights, maxHpFor, maxManaFor } from '../core/vitals.js';
 import { baneIndex, baneMultFor, MONSTER_CLASSES as BANE_CLASSES } from '../core/bane.js';
@@ -175,7 +175,7 @@ export function verdictFor(item, hero) {
   row.need = unmetOf(item.id, hero);
   if (!slot || row.need) return row;
   if (slot === 'ammo') {
-    const it = ITEMS[item.id], fits = (hero.role && shootsItem(hero.role, it)) || (honeOf({ ammo: item.id }, ITEMS) === item.id && (hero.role === 'tank' || hero.role === 'melee_dps'));
+    const it = ITEMS[item.id], fits = (hero.role && shootsItem(hero.role, it, shotArmOf(ITEMS[hero.eq.weapon]))) || (honeOf({ ammo: item.id }, ITEMS) === item.id && (hero.role === 'tank' || hero.role === 'melee_dps'));
     row.ammo = !fits;
     if (!fits || hero.eq.ammo === item.id) { if (fits) row.verdict = 'worn'; return row; }
     row.changes = [{ key: 'damage', delta: round(ammoDamage(item.id) - ammoDamage(hero.eq.ammo)), main: true }].filter((c) => c.delta);

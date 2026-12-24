@@ -3,6 +3,7 @@
 //
 // Hunting review 2026-12-23 H48: under Details stood the old card's sentences, "Safe" and "Never under 25% health" (one hero's) over "The party fell
 // back 5 times, last when Barrow Pikeman took Una to 4% health" (the party's). Each fact is a row now, and says whose it is by where it stands:
+//   TIME IN HUNT        a row a hero, how long and what ended it, when they did not go home as one (../hunt-times.js)
 //   LOWEST HEALTH       a row a hero, with what struck it   ·   DEPTH  the Risk, where the hunt stood, the deepest and the last Retreat
 //   XP GAINED           a row a hero   ·   HEALING SOURCES  the party's   ·   SUPPLY CONSUMPTION  the party's, what ran out and the cost an hour
 //   ABILITY USAGE       the hero picked on the stage: what fired, its share, and what never did with the reason
@@ -26,6 +27,7 @@ import { sanitizeSummaries } from '../../hunt-view/summary-model.js';
 import { summariesOf } from '../../hunt-view/summary-recorder.js';
 import { firedByFood, healthPct, usedName } from '../hunt-report.js';
 import { abilityName, itemName, monsterName, skillName } from '../widgets/bits.js';
+import { timesOf, stillOut } from '../hunt-times.js';
 import { depthOf, longestOf, partsOf } from './report-cards.js';
 
 const LOW_PCT = 25;
@@ -98,12 +100,13 @@ function usageRows(card, prev) {
 
 /**
  * The sections of one report: `cur` the card told, `party` [{ slot, name, card }] its heroes with theirs, `hero` the slot picked, `prev` that hero's report
- * of the hunt before on this ground, `d` the hunt's Depth facts. [{ id, title, of, rows: [[label, value, tone, hover]] }], an empty one left out. Pure.
+ * of the hunt before on this ground, `d` the hunt's Depth facts, `out` the names of own heroes it left hunting. [{ id, title, of, rows: [[label, value, tone, hover]] }], an empty one left out. Pure.
  */
-export function detailsOf({ cur, party, hero, prev, d }) {
+export function detailsOf({ cur, party, hero, prev, d, out = [] }) {
   const who = party.find((x) => x.slot === hero) || party[0], xp = party.filter((x) => fin(x.card.xp));
   const heal = ((d && d.heal) || []).map(([src, pm]) => [usedName(src), healthPct(pm) + '%']);
   return [
+    { id: 'times', title: t('summary.times_head'), rows: timesOf({ cur, party, out }) },
     { id: 'low', title: t('early.rd_low'), rows: healthRows(party) },
     { id: 'depth', title: t('glossary.word_depth'), rows: depthRows(cur, d) },
     { id: 'xp', title: t('summary.ir_fig_xp'), rows: party.length > 1 ? xp.map((x) => [x.name, t('summary.ir_xp', { amount: whole(x.card.xp) })]) : [] },
@@ -128,7 +131,7 @@ export function patchDetails(root, ctx, { cur, cards, heroes, hero }) {
   if (!host) more.appendChild(host = element(ctx.doc, '<div class="rp-more"></div>'));
   prop(host, 'hidden', !cur);
   const party = cur ? heroes.filter((o) => cards.has(o.slot)).map((o) => ({ slot: o.slot, name: nameOf(o) || '', card: cards.get(o.slot), cs: o })) : [], who = party.find((x) => x.slot === hero) || party[0];
-  const list = cur ? detailsOf({ cur, party, hero, prev: who ? prevOf(who.cs, who.card) : null, d: depthOf(cur, cards) }) : [];
+  const list = cur ? detailsOf({ cur, party, hero, prev: who ? prevOf(who.cs, who.card) : null, d: depthOf(cur, cards), out: stillOut(ctx.peers(), cur, party.map((x) => x.cs)) }) : [];
   prop(more, 'hidden', !!cur && !list.length);
   rows(host, list, { key: (s) => s.id, build: (s) => element(ctx.doc, '<section class="rp-grp" data-sec="' + s.id + '"><h4 class="ik-sec"><span></span><b class="rp-tot"></b></h4><div class="rp-rows"></div></section>'),
     patch: (el, s) => {

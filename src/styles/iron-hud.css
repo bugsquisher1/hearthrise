@@ -303,6 +303,11 @@
 :root[data-ui="iron"] .hp-party .hh-panel-body { padding: 0; font: 500 var(--t-small)/1.25 var(--f-ui); }
 :root[data-ui="iron"] .hp-members { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
 :root[data-ui="iron"] .hp-m.is-card { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; align-items: start; padding: 2px 8px 4px 4px; background-color: transparent; }
+/* a room too short for every card (hud-room.js fitCards): closer together, then a low mana bar */
+:root[data-ui="iron"] .is-snug .hp-members { gap: 2px; }
+:root[data-ui="iron"] .is-snug .hp-m.is-card { padding-block: 1px 2px; }
+:root[data-ui="iron"] .is-low .hp-m .hp-main { gap: 1px; }
+:root[data-ui="iron"] .is-low .hp-m .hh-gauge.is-mana { height: 4px; padding-block: 1px; }
 :root[data-ui="iron"] .hp-m.is-own { cursor: pointer; }
 :root[data-ui="iron"] .hp-m.is-own:hover { filter: brightness(1.15); }
 :root[data-ui="iron"] .hp-m.is-self { border-image-source: url('../../assets/ui/iron/kit/panel-sel.png'); }
@@ -367,6 +372,7 @@
 :root[data-ui="iron"] .hp-manage > .hp-out { order: 2; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--k-groove); }
 :root[data-ui="iron"] .hp-manage .hp-acts { margin: 0; gap: 8px; }
 :root[data-ui="iron"] .hp-manage .hp-acts > .hh-tool { flex: 1 1 0; }
+:root[data-ui="iron"] .hp-manage > .hp-fall { margin-top: 10px; }
 :root[data-ui="iron"] .hp-manage > .hp-leave-own { order: 3; margin-top: 8px; }
 :root[data-ui="iron"] .hp-manage > .hp-leave-own[hidden] { display: none; }
 :root[data-ui="iron"] .hp-manage > .hp-msg { order: 4; }
@@ -690,7 +696,7 @@
 :root[data-ui="iron"][data-hud-slim] .hi-dock-g .hs-launch-menu { max-height: calc(100vh - 330px); }
 :root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer { visibility: hidden; }   /* an open menu reaches up to the town's tip */
 :root[data-ui="iron"][data-hud-slim] .hi-feed { width: 290px; }
-:root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > li:nth-last-child(n+4) { display: none; }
+:root[data-ui="iron"]:is([data-hud-slim="low"], [data-hud-slim]:has(.is-short > .hi-feed)) .hi-feed-l.is-loot > .hi-feed-i:nth-last-child(n+4) { display: none; }
 :root[data-ui="iron"][data-hud-slim="low"] .hi-feed-l.is-combat { height: 102px; }
 /* Settings, Flashing Effects off: a Level gained rises on the medallion instead of bursting */
 :root[data-ui="iron"][data-flash="off"] .is-levelup .hi-hearth { background-position-y: -368px; animation: hi-soft 2s ease-out 1 both; }
@@ -710,7 +716,7 @@
   :root[data-ui="iron"] .hi-feed-l.is-loot > li.is-one > span > small { display: none; }
   :root[data-ui="iron"] .hi-feed-l.is-loot > li > :first-child { height: 22px; }
   /* five lines, so a long name has room for its second row and the newest is never cut */
-  :root[data-ui="iron"] .hi-feed-l.is-loot > li:nth-last-child(n+6), :root[data-ui="iron"] .is-short > .hi-feed .hi-feed-l.is-loot > li:nth-last-child(n+4) { display: none; }
+  :root[data-ui="iron"] .hi-feed-l.is-loot > li:nth-last-child(n+6), :root[data-ui="iron"] .is-short > .hi-feed .hi-feed-l.is-loot > .hi-feed-i:nth-last-child(n+4) { display: none; }
   :root[data-ui="iron"] .hi-feed .ik-tab { padding-inline: 8px; }
   :root[data-ui="iron"] .hi-feed-ground { gap: 6px; }
   :root[data-ui="iron"] .hi-feed-ground > .hh-tool { padding-inline: 5px; font-size: var(--t-micro); letter-spacing: 0; }   /* "Show Loot, Valuables" on one line beside the bar (H69) */

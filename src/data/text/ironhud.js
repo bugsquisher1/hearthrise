@@ -140,6 +140,8 @@ export const IRONHUD_TEXT = Object.freeze({
   bleed_does: 'Each stack deals Physical damage every second for {s}.',
   bleed_max: 'Maximum Stacks',
   fits_ammo: 'Bow or Crossbow',
+  fits_bow: 'Bow',
+  fits_crossbow: 'Crossbow',
   fits_whetstone: 'Melee Weapon',
   no_ammo: 'No other ammo in the Inventory.',
   no_whetstone: 'No other whetstones in the Inventory.',

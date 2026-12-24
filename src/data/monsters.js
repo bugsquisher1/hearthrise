@@ -836,7 +836,7 @@ export const MONSTERS = {
       { id: 'verdigris_cake', everyHours: 36.4, ch: 0.0105, band: 'rare' }, { id: 'coppercaps_cauldron', everyHours: 325, ch: 0.00118, band: 'trophy' }] },
 
   /* ══ THE CALLED BOSSES (src/data/boss-calls.js): a stronger copy. HE PAYS ONLY HIS DROPS, ON A WIN (Tyler 2026-11-14): xp 0, gp [0, 0], his ground table plus one call-only piece; his adds pay nothing (tests/boss-call.mjs). Measured on tools/balance-sim/boss-call-table.mjs. Aim and evasion read the to-hit ratio (src/data/to-hit.js). Art: monster-art.js HUNT_ART_ALIAS. ══ */
-  rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 16, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true, // farmed from about Level 10 (Tyler 2026-12-20; boss-call-table.mjs)
+  rat_king_called: { name: 'Rat King', icon: '👑', tier: 1, level: 16, shownLevel: 10, cls: 'vermin', family: 'Vermin', formation: true, called: true, boss: true, // farmed from about Level 10 (Tyler 2026-12-20; boss-call-table.mjs)
     elements: { ember: 25, frost: -15, poison: 50 },
     spells: ['tail_lash', 'squeal'],
     hp: 1450, atk: 26, aim: 33, evasion: 8, def: 4, xp: 0, gp: [0, 0], speed: 2800,
@@ -844,7 +844,7 @@ export const MONSTERS = {
     drops: [{ id: 'kingstooth', ch: .01, band: 'rare' }],
     phases: { addsPm: 500, enragePm: 250, enrageAtkPm: 1600 } },
   /* HIS ADDS (hunt-grounds.js `adds`, boss-phases.js): the ground's own Drain Rat, called too, so a wave pays nothing (only his win drops). No boss: a slot's "target is a boss" tells them apart. */
-  drain_rat_called: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 14, cls: 'vermin', family: 'Vermin', formation: true, called: true, add: true,
+  drain_rat_called: { name: 'Drain Rat', icon: '🐀', tier: 1, level: 14, shownLevel: 5, cls: 'vermin', family: 'Vermin', formation: true, called: true, add: true,
     hp: 200, atk: 42, aim: 18, evasion: 6, def: 0, xp: 0, gp: [0, 0], speed: 3400, drops: [] },
   chief_coppercap_called: { name: 'Chief Coppercap', icon: '👑', tier: 3, level: 52, cls: 'humanoid', family: 'Humanoid', formation: true, called: true, boss: true,
     elements: { frost: 25, poison: -15 },

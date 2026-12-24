@@ -21,6 +21,7 @@
 //     one task per ground + monster
 //   · the SERVER counts kills inside the hunt settle, watched or browser closed,
 //     for every hero in the instance; never the client
+//   · a boss beaten through Call Out counts, his adds don't (1943-tally-called-wins.sql)
 //   · paid in the settle that brings the hero back to town (or when the hero
 //     visits her in town): gold into the account purse, the pick into the bag
 //   · at most TALLY_RULES.paidPerDay paid per hero per server (UTC) day; one

@@ -23,7 +23,7 @@ export const EARLY_TEXT = Object.freeze({
   way_healer: 'Staff',
   does_healer: 'Restores the party\'s health. Uses mana and runes.',
   way_ranger: 'Bow and Crossbow',
-  does_ranger: 'Deals damage from range. Bronze Arrows are free.',
+  does_ranger: 'Deals damage from range. Bronze Arrows and Bolts are free.',
   way_mage: 'Wand and Spellbook',
   does_mage: 'Deals fire and frost damage from range. Uses mana and runes.',
   way_club: 'Club',
@@ -125,6 +125,7 @@ export const EARLY_TEXT = Object.freeze({
   wb_leave: 'Leave Hunt',
   wb_leave_ask: 'Leave the hunt and return to town?',
   wb_leaving: 'Leaving the hunt…',
+  wb_regear: 'Equip and Go Back In',
   wb_town: 'Return to Town',
   hunt_supplies: 'Hunt Supplies',
 

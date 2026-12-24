@@ -82,6 +82,8 @@ export function askStands(sc, key) {
 
 /** Is some ask still asked, its words still on the line? */
 export const askUp = (sc) => !!sc.asked && askStands(sc, sc.asked.key);
+/** ...one of the asks whose keys begin with `lead` (Rejoin's, whose key holds the Risk it named: a Risk that rose since is asked again)? */
+export const askUpOf = (sc, lead) => askUp(sc) && sc.asked.key.startsWith(lead);
 
 /** Forget the ask; its words leave the line with it (a newer line stays). */
 export function dropAsk(sc) {

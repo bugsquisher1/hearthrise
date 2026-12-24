@@ -50,6 +50,12 @@ const keyOf = (g) => (g ? g.id + ':' + (g.piece ? g.piece.id : '') : '');
 export const differs = (gear, now) => GEAR.some((slot) => keyOf(gear[slot]) !== keyOf(now[slot]));
 /* a slot saved with the plain item keeps a Rare of that name on: the server compares the names there (1074-setup-pieces.sql hr_hunt_preset_apply) */
 const isOn = (g, now) => keyOf(g) === keyOf(now) || (!!g && !!now && !g.piece && !g.gone && g.id === now.id);
+/** A saved loadout's gear with its two rings on the hands they go on: a ring fits either, so the pair is read the other way round when that leaves
+    more hands as they are. The server puts them on by the same rule (1813-setup-ring-hands.sql hr_hunt_preset_apply). */
+export function onHands(gear, now) {
+  const turned = { ...gear, ring1: gear.ring2, ring2: gear.ring1 }, same = (g) => ['ring1', 'ring2'].filter((slot) => isOn(g[slot], now[slot])).length;
+  return same(turned) > same(gear) ? turned : gear;
+}
 /** The sockets that Equip Loadout would change, by slot: one the loadout leaves empty is taken off too. */
 export const changesOf = (gear, now) => GEAR.filter((slot) => !isOn(gear[slot], now[slot]));
 

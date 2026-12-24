@@ -50,7 +50,7 @@ export const PAGE_TABS = Object.freeze(['overview', 'creatures', 'loot', 'prepar
 const SOCKET_SPRITE = Object.freeze({ scale: 1, dir: PORTRAIT_DIR });
 const h4 = (k, c = '') => IK.sec(t(k), { cls: c, attrs: { role: 'heading', 'aria-level': 4 } });
 
-/** The page's skeleton, an event on this ground first: under the depths it stood below the page's edge (seen 2026-12-23, 1440x900). `v`: { foot, doors }: the foot's own presses and the boss doors, hunts.js's. */
+/** The page's skeleton, an event on this ground first: under the depths it stood below the page's edge (seen 2026-12-23, 1440x900). `v`: { foot, event }: the foot's own presses and the event, hunts.js's. A boss's page puts itself in (./boss-iron.js). */
 export function ironPageHtml(v) {
   const pane = (k, inner) => '<div class="hw-hd-pane" data-pane="' + k + '" role="tabpanel" aria-label="' + esc(t('hunts.tab_' + k)) + '">' + inner + '</div>';
   return '<header class="hi-head"><h3 class="hw-hd-name"></h3><p class="hi-crowned" tabindex="0" hidden></p></header>'
@@ -67,8 +67,7 @@ export function ironPageHtml(v) {
       + '<dl class="hf-rows"></dl></section>'
       + afterHtml()
       + '<section class="hw-hd-party" aria-label="' + esc(t('hunts.head_party')) + '">' + h4('hunts.head_party') + '<p class="hw-hd-party-why"></p>'
-      + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>'
-      + v.doors)
+      + '<div class="hw-hd-party-do"><button type="button" class="hh-tool hw-invite-here" data-hs-act="party-invite"></button><span class="hw-bring"></span></div><p class="hw-bring-none"></p></section>')
     + '</div><div class="hw-hd-more" aria-hidden="true"></div>' + v.foot;
 }
 
@@ -76,7 +75,7 @@ export function ironPageHtml(v) {
 export const homeWords = (det, asked) => text(det.querySelector('[data-hs-act="party-home"]'), t(asked ? 'hunts.return_town_ask' : 'hunts.return_town'));
 
 /** The press of a hero whose party hunts on here without it: a way back in for one that fell or left, a way in for one that never went. */
-export const backWords = (party, asked) => t(asked ? 'hunts.rejoin_anyway' : rejoinWord(party) === 'hunts.join' ? 'hunts.join' : 'hunts.rejoin_party');
+export const backWords = (party, asked) => t(rejoinWord(party) === 'hunts.join' ? (asked ? 'controls.enter_anyway' : 'hunts.join') : asked ? 'hunts.rejoin_anyway' : 'hunts.rejoin_party');
 
 const LOW_PX = 450, FIGHT_PX = 580;
 /* a tab opens at its top, also when the arrow's glide (hunt-facts.js pageOn) was still under way on the last one: the step the browser had already

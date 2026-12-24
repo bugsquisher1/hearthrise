@@ -74,7 +74,7 @@ export function practiceLineup(read, slot, draft) {
     const session = { ...s, hunt_from_ms: at, settled_to_ms: at, next_swing_at_ms: at, swing_index: 0, bag: practiceBag(s, m.state && m.state.equipment), carry: {}, cover: {},
       gold_floor: 0, stamina_ms: null, hours_limit: null, leave_at_ms: null, change_at_ms: null, carry_at_ms: null, enabled: true,
       options: { ...(s.options || {}), stop_rules: [], risk: read.risk, danger: read.step } };
-    const mi = memberInput({ ...m, session, live_xp: null, unit_id: null, leave_together: false,
+    const mi = memberInput({ ...m, session, live_xp: null, unit_id: null, leave_together: false, fall_together: false,
       state: { ...m.state, buffs: [], talents: talents && { ...talents, auto: false, ...(mine && draft ? withDraft(talents, draft) : {}) } },
       worn_imbues: Array.isArray(m.worn_imbues) ? m.worn_imbues.map((w) => ({ ...w, msLeft: HOUR_MS })) : null }, inst, m.perks && m.perks.ok === true ? m.perks : null);
     mi.hp = Number.MAX_SAFE_INTEGER;

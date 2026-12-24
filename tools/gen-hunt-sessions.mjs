@@ -482,8 +482,9 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* 1931-weapon-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23: "no weapons share skills anymore"):
    1793 is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
-   (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
-export const OUT_NAME = '1931-weapon-abilities-hunt-sessions-catalogue.generated.sql';
+   (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. Carried whole by the
+   crossbow bolts' own file, which applies after it. */
+export const OUT_NAME = '1952-crossbow-bolts-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

@@ -119,7 +119,7 @@ export const COACH = {
   next_tamsins_rats: 'Weź zlecenie Tamsin',
   next_enter: 'Wejdź: {ground}',
   next_enter_party: 'Wejdź z drużyną: {ground}',
-  next_load_shot: 'Załaduj strzały',
+  next_load_shot: 'Załaduj amunicję',
   next_tamsin_owes: 'Odbierz zapłatę u Tamsin',
   next_talent_point: 'Wydaj punkty talentów',
   next_stamina_low: 'Kup dodatkowy czas polowania',

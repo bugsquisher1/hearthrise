@@ -302,6 +302,9 @@ export async function loadGear(root) {
     return out;
   }
 
+  /* the free shot of the weapon: a crossbow fires bolts only (Tyler 2026-12-23); a tree before that rule has no Bronze Bolts and shoots arrows */
+  const freeShotOf = (weapon) => (/crossbow/.test(weapon) && ITEMS.bronze_bolts ? 'bronze_bolts' : 'bronze_arrows');
+
   /**
    * The worn set of `style` at Level `L`. opts: { tierOffset, only, heavyShield, line (another armour line),
    * armourSlots (default all six; the reachable ones are filled), noArmour, ammo (an item for the ammo slot),
@@ -317,7 +320,7 @@ export async function loadGear(root) {
       const set = { weapon: practiceFor(S.weapon) };
       if (S.offhand === 'shield') set.shield = ITEMS.practice_shield ? 'practice_shield' : null;
       else if (S.offhand === 'spellbook') set.shield = practiceFor('spellbook');
-      if (S.role === 'ranger') set.ammo = opts.ammo || 'bronze_arrows';
+      if (S.role === 'ranger') set.ammo = opts.ammo || freeShotOf(S.weapon);
       for (const k of Object.keys(set)) if (!set[k] || (k !== 'ammo' && !starters.has(set[k]))) delete set[k];
       const own = set.weapon ? Object.keys(STARTER_SETS).find((s) => STARTER_SETS[s].includes(set.weapon)) : null;
       /* (`noArmour`: the practice weapons alone, an unready hero, tests/hunt-core/first-week-bands.mjs risk-ladder) */
@@ -352,7 +355,7 @@ export async function loadGear(root) {
         if (id) set[slot] = id;
       }
     }
-    if (S.role === 'ranger') set.ammo = opts.ammo || 'bronze_arrows';
+    if (S.role === 'ranger') set.ammo = opts.ammo || freeShotOf(S.weapon);
     else if (opts.ammo) set.ammo = opts.ammo;
     /* `accessories` (played.mjs, the played profile: recorded heroes wear them, the ladder kit never did): two rings, earrings, a necklace
        and a cloak, each the gettable piece at the Level with the most of the style's own attack numbers (then steadiness, then tier; the

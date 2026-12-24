@@ -29,6 +29,8 @@
 //         its own bar; in a hunt it is what the hunt plays
 //   LD-16 a hero whose Action Bar is all for another weapon type is not Ready: its row in Party Readiness is Add Abilities, whole beside a name of twenty
 //         letters, its tooltip says why; the press sends one intent for that hero that fills empty slots alone, and the row reads Ready
+//   LD-17 a ring fits either hand (gear review G16): the worn pair saved the other way round is nothing to change and nothing missing, a shared ring stays
+//         on, and only the ring that is new is marked, put on, or said to be missing (1813-setup-ring-hands.sql puts them on by the same rule)
 //   LD-10 a tile opens Configure Action on the whole window, never beside the loadout, and Back returns to it; the bar's copy keeps what was changed before;
 //         an empty tile opens it on what its group holds, whatever was used last; and the window keeps Loadouts' size, empty, picked or full of tests
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -456,6 +458,33 @@ async function away(open, shot, fails) {
   await close(r, fails, 'LD-14');
 }
 
+/* A RING FITS EITHER HAND: the hero wears copper and jasper; Packs, in use, and Boss Nights were saved with the pair turned (Boss Nights as
+   it is worn, the second time), Long Shots with jasper and a signet */
+async function rings(open, fails) {
+  const hands = (bag) => (e) => {
+    L.kits()(e);
+    Object.assign(e.equipment, { ring1: 'copper_ring', ring2: 'seam_jasper_band' });
+    if (bag) e.inventory.banded_signet = 1;
+    e.hunt_presets.forEach((p, i) => Object.assign(p.gear, i === 2 ? { ring1: 'seam_jasper_band', ring2: 'banded_signet' } : i === 1 && !bag ? { ring1: 'copper_ring', ring2: 'seam_jasper_band' } : { ring1: 'seam_jasper_band', ring2: 'copper_ring' }));
+  };
+  const read = (page) => page.evaluate((w) => { const all = (q) => [...document.querySelectorAll(w + '.ld-gear > ' + q)].map((e) => e.getAttribute('data-tip')).filter((t) => /ring/.test(t)).join(), b = document.querySelector(w + '[data-hs-act="apply"]');
+    return { note: (document.querySelector(w + '.ld-note') || {}).textContent || '', fresh: all('.is-new'), gone: all('.is-gone'), rings: [...document.querySelectorAll(w + '.ld-gear > [data-tip^="gear.ring"]')].map((e) => e.getAttribute('aria-label')).join('|'), off: !b || b.disabled }; }, W);
+  for (const bag of [true, false]) {
+    const r = await window1(open, hands(bag), SIZES[0]), at = 'LD-17 ' + (bag ? '' : 'with no signet in the bag ');
+    if (!r.ok) { fails.push(at + 'Loadouts did not open'); await r.ctx.close(); continue; }
+    const { page, s } = r, used = await read(page);
+    if (/Unsaved/.test(used.note) || used.fresh || used.gone) fails.push(at + 'the loadout in use, its rings turned, reads ' + JSON.stringify(used));
+    await stand(page, 2); await page.waitForTimeout(400);
+    const pair = await read(page);
+    if (pair.fresh || pair.gone || pair.off) fails.push(at + 'the worn pair saved ' + (bag ? 'the other way round' : 'as it is worn') + ' reads ' + JSON.stringify(pair));
+    await stand(page, 3); await page.waitForTimeout(400);
+    const one = await read(page);
+    if (one.fresh !== 'gear.ring1' || !/Banded Signet.*Seam Jasper Band/.test(one.rings) || one.gone !== (bag ? '' : 'gear.ring1') || one.off === bag) fails.push(at + 'one shared ring on the other hand reads ' + JSON.stringify(one));
+    if (bag) { s.calls.length = 0; await act(page, 'apply'); await page.waitForTimeout(400); if (sent(s, 'hr_hunt_preset_apply').length !== 1) fails.push(at + 'Equip Loadout sent ' + JSON.stringify(wrote(s))); }
+    await close(r, fails, 'LD-17');
+  }
+}
+
 /* A LOADOUT KEEPS WHAT WAS SAVED IN IT (1794-setup-keeps-gear.sql): the one in use, its hero wearing something else, draws its own gear, marks what is
    not saved and can put its own back on or take the change; nothing under New Loadout or in Help says that it follows */
 const UNSAVED = { en: ['Unsaved Gear', 'Gear Saved At the start and end of each hunt Other Weapon Types On Overwrite only'], 'pt-BR': ['Equipamento Não Salvo', 'No início e no fim de cada caçada'], 'pl-PL': ['Niezapisany ekwipunek', 'Na początku i na końcu polowania'] };
@@ -585,6 +614,7 @@ async function checks(overrides, shots, opts) {
     if (runs('LD-15')) await keeps(open, shot, fails);
     if (runs('LD-16')) await locked(open, shot, fails);
     if (runs('LD-17')) await trimmed(open, fails);
+    if (runs('LD-17')) await rings(open, fails);
   });
 }
 const MUTANTS = [
@@ -627,7 +657,7 @@ const MUTANTS = [
   ['LD-14 a Rare in Storage is marked', DIR + 'loadout-bar.js', ': p.escrow ? t(', ': p.stored || p.escrow ? t('],
   ['LD-14 the hero who wears it is not named', DIR + 'setups.js', '.then((r) => heldBy(r, ctx))', ''],
   ['LD-14 the missing piece is not read from the answer', 'src/session/refusal.js', "b.error === 'missing_item' && typeof b.item", 'false && typeof b.item'],
-  ['LD-15 the loadout in use draws what is worn, not what it saved', DIR + 'loadouts.js', '!on.row || (mine && hunting), gear', '!on.row || mine, gear'],
+  ['LD-15 the loadout in use draws what is worn, not what it saved', DIR + 'loadouts.js', '!on.row || (mine && hunting), worn =', '!on.row || mine, worn ='],
   ['LD-15 Overwrite is not offered on it', DIR + 'loadouts.js', "(isWorn(x) && !s.unsaved && !sold ? '' :", "(isWorn(x) && !sold ? '' :"],
   ['LD-15 Equip Loadout is lit over the player\'s own change', DIR + 'loadouts.js', "{ act: 'apply', primary: !worn && !s.reading && !lacks, off:", "{ act: 'apply', primary: !s.reading && !lacks, off:"],
   ['LD-15 a sold weapon is said as a fault of the one in use', DIR + 'loadouts.js', ": requires && !worn ? [requires, ' is-bad']", ": requires ? [requires, ' is-bad']"],
@@ -636,7 +666,9 @@ const MUTANTS = [
   ['LD-15 its own bar is read once and never again', DIR + 'builder.js', "at = inUse ? draftKey(draftFrom(live)) : '';", "at = '';"],
   ['LD-15 a hunt with another weapon type says nothing of it', DIR + 'loadouts.js', 'unsaved = mine && (hunting ? other : differs(gear, worn))', 'unsaved = mine && !hunting && differs(gear, worn)'],
   ['LD-15 Equip Loadout is offered and changes nothing', DIR + 'loadout-bar.js', '|| (!!g && !!now && !g.piece && !g.gone && g.id === now.id)', ''],
-  ['LD-15 in a hunt it draws the set at home', DIR + 'loadouts.js', '!on.row || (mine && hunting), gear', '!on.row, gear'],
+  ['LD-15 in a hunt it draws the set at home', DIR + 'loadouts.js', '!on.row || (mine && hunting), worn =', '!on.row, worn ='],
+  ['LD-17 a ring is looked for on the hand it was saved on', DIR + 'loadout-bar.js', 'return same(turned) > same(gear) ? turned : gear;', 'return gear;'],
+  ['LD-17 the pair is always turned', DIR + 'loadout-bar.js', 'return same(turned) > same(gear) ? turned : gear;', 'return turned;'],
   ['LD-16 a bar of another weapon type offers no press', DIR + 'loadouts.js', "bar = !!c && c.id === 'bar';", 'bar = false;'],
   ['LD-16 Add Abilities does nothing', DIR + 'loadouts.js', "if (to) runIntent(sc, repaint, () => addWeaponMoves(to)", "if (to) runIntent(sc, repaint, async () => ({ ok: true })"],
   ['LD-16 the hero reads Ready', 'src/shell/readiness.js', 'bar = s && barLine(cs, s);', 'bar = null;'],

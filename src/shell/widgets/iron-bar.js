@@ -28,7 +28,7 @@ import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
 import { USE_LINES } from '../../data/hunt-hud.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
-import { huntOf, huntBagOf, staminaOf, settingsOf, analyzerOf } from '../../session/hunt-sections.js';
+import { huntOf, huntBagOf, staminaOf, analyzerOf } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { switchOn } from '../../session/player-switch.js';
@@ -37,7 +37,7 @@ import { foldOpen, setFold } from '../hud-folds.js';
 import { roleName } from '../role-name.js';
 import { slotWhy } from '../slot-waits.js';
 import { castOf } from '../cast-facts.js';
-import { serverBar, sendBar, answerWithin } from '../bar-draft.js';
+import { serverBar, sendBar, answerWithin, settingsInHunt } from '../bar-draft.js';
 import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
 import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
@@ -154,7 +154,7 @@ function patchGroups(el, n, two) {
  * Patch everything the bar draws. `b`: action-bar.js's own reading of the bar: { slots, conflicts, facts (slot-waits.js), casts, now }.
  */
 export function patchIronBar(el, ctx, b) {
-  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsOf(cs), role = set ? set.role : null;
+  const cs = ctx.character, bar = el.querySelector('.hi-bar'), set = settingsInHunt(cs), role = set ? set.role : null;
   const v = vitalsNow(cs, heroVitalsOf(cs));   // display only (../hud-predict.js)
   const h = huntOf(cs), hero = h && !h.ended ? h.hero : null, pct = foldOpen(cs, 'hb.pct');
   const two = foldOpen(cs, 'hb.second'), ctl = foldOpen(cs, 'hb.controls');
@@ -215,7 +215,7 @@ export function patchIronBar(el, ctx, b) {
   if (layerOpen(el, 'supplies')) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
-    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, bag: b.facts.bag }, SAYS.get(el));
+    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
   patchControlsRail(el, cs, set);
@@ -295,7 +295,7 @@ function tipFor(el, action, hit) {
   if (action === 'slot') return hit.classList.contains('is-empty') ? () => tipOfEmpty(el, hit) : () => tipOfSlot(el, i);
   if (action === 'hi-supply') {
     const k = hit.getAttribute('data-kind');
-    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of, p.dry); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
+    return () => { const n = NOW.get(el), p = n.supplies[k]; if (k === 'ammo' && !p.next && !p.rules.length) return emptySocketTip(p.of, p.dry, p.arm); return supplyTipHtml(n.ctx, p, restores(n), { left: k === 'ammo' ? 0 : n.left, unmet: unmetSupply(n, k) }); };
   }
   if (action === 'hi-item' || (action === 'hi-rule' && ['edit', 'pick'].includes(hit.getAttribute('data-x')))) return tipOfItem(el, hit.closest('[data-kind]'));
   if (action === 'hi-medal') return () => tipOfMedal(el);

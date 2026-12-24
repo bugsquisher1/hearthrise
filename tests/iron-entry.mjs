@@ -63,6 +63,7 @@ async function pure(base) {
       if (casts.some((a, i) => a.universal && casts.slice(i).some((b) => !b.universal))) fails.push('IE-KIT ' + set + ' lists an every-weapon ability before its own');
     }
     is('IE-KIT', C.firstGear('ranger').includes('bronze_arrows'), true, 'the Bow\'s arrows');
+    is('IE-KIT', C.firstGear('ranger').includes('bronze_bolts'), true, 'the Crossbow\'s bolts');
     is('IE-KIT', Object.fromEntries(C.firstSupplies()), { ...K.HERO_KIT, ...K.ACCOUNT_KIT }, 'the first hero\'s supplies');
   }
 
@@ -117,7 +118,7 @@ async function pure(base) {
 const MUTANTS = [
   ['IE-OWNER a rewritten tagline', 'src/data/text/entry.js', "tagline: 'Every adventure begins at the hearth.'", "tagline: 'Every adventure starts at the hearth.'"],
   ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
-  ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows'] : []", '[]'],
+  ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : []", '[]'],
   ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
   ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],
   ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],

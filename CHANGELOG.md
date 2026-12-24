@@ -5,6 +5,10 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.42 — 2026-12-24 (A Christmas Tree in Havora)
+
+**A Christmas tree stands in Hearth Square.** It is on the left side of the Hearth, with presents under it, through January 1.
+
 ## v0.3.41 — 2026-12-23 (Two New Hunting Grounds)
 
 **Quickthorn Maze, Levels 18 to 27.** A new hunting ground beside Mosslight Glade. Sister Marl fed this hedge maze the ashes of the dead. Now the hedges walk, and the visitors never left. Iron armor of all three weights drops here, with iron hatchets and oak wands. Two named finds drop only here: Sir Yew's Sword, which deals 40% more damage to Humans, and the Rose Wreath, a cloth helmet with a healing Trait. Rares from the maze can carry five new Traits: First Bloom, Evergreen, Deadheading, High Hedge and Hard Frost.

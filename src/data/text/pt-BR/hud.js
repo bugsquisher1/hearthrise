@@ -181,6 +181,7 @@ export const HUD = {
   ir_next: 'Próximo Nível: {time}',
   ir_duration: 'Duração da Sessão',
   ir_runs_out: 'Quando o Vigor ou os Suprimentos Acabarem',
+  ir_goes_down: 'Quando um Herói Morrer ou a Bolsa Encher',
   ir_set_by: 'Definido por {name}',
   ir_remove_ask: 'Remover?',
   ir_disband: 'Desfazer Grupo',

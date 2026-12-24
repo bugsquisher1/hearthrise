@@ -13,7 +13,7 @@ export const WORLD_BOSS = {
   loot: 'Złoto i łupy',
   loot_none: 'Brak',
   supplies: 'Zapasy',
-  supplies_full: 'Pełna cena',
+  supplies_free: 'Za darmo',
   rewards: 'Nagrody',
   expire: 'Nagrody przepadną za',
   no_rewards: 'Brak w wydarzeniach testowych',

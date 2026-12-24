@@ -107,7 +107,8 @@ async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
   return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
-    TP: await imp('src/session/town-poll.js'), L: await imp('src/data/lang.js') };
+    TP: await imp('src/session/town-poll.js'), TH: await imp('src/shell/widgets/tally-hud.js'), BAR: await imp('src/shell/widgets/hunt-topbar.js'),
+    IT: await imp('src/shell/widgets/iron-tasks.js'), L: await imp('src/data/lang.js') };
 }
 /** A character the readers read (the page's `open(sections)`: the fixture with these sections over it). */
 const characterOf = (sections) => { const e = Object.assign(clone(BASE_ENV), clone(sections)); return { slot: 0, status: 'ready', read: (k) => e[k], load: async () => {} }; };
@@ -296,6 +297,21 @@ async function pure(base) {
     if (!answer || !answer.ok || !/^Board's full of work/.test(said)) fails.push('TW-24 once the first task went with the Cellar she says ' + JSON.stringify(said));
   }
 
+  { // TW-28 (Tyler 2026-12-23): in the Call Out room of a task's boss each fight won counts for it, so the hunt bar, the Tally and the new UI's strip say so there; a
+    //       task on another monster of his ground, or on another ground, does not count in the room
+    const held = [{ place: 1, task: 'sewer_rat_king', hunt: 'millrace_sewer', monster: 'rat_king', kills: 2, target: 5, keep: false, done: false, done_at: null, wait: null },
+      { place: 2, task: 'warrens_goblin_diggers', hunt: 'coppercap_warrens', monster: 'goblin_digger', kills: 3, target: 30, keep: false, done: false, done_at: null, wait: null }];
+    const [king, digger] = held.map((h) => M.TS.parseTally(Object.assign(clone(TALLY), { held: [h] })).held[0]);
+    const inHunt = (rows, huntId) => characterOf({ tally: Object.assign(clone(TALLY), { held: rows }), hunt: Object.assign(clone(BASE_ENV.hunt), { hunt_id: huntId, ended: null }) });
+    const counts = ['millrace_sewer', 'millrace_sewer_called', 'coppercap_warrens_called', 'mill_cellar'].map((h) => [M.TS.countsIn(king, h), M.TS.countsIn(digger, h)]);
+    if (JSON.stringify(counts) !== '[[true,false],[true,false],[false,false],[false,false]]') fails.push('TW-28 what counts where reads ' + JSON.stringify(counts));
+    const bar = M.BAR.taskLine(inHunt(held, 'millrace_sewer_called'), 'millrace_sewer_called');
+    if (bar !== 'The Rat King 2 of 5') fails.push('TW-28 the bar of his room reads ' + JSON.stringify(bar));
+    if (M.TH.tallyInBar([king], { huntId: 'millrace_sewer_called', ended: null }) !== true || M.TH.tallyInBar([digger], { huntId: 'coppercap_warrens_called', ended: null }) !== false) fails.push('TW-28 the Tally says the bar\'s task again, or hides one the room does not count');
+    const strip = [[held[0], 'millrace_sewer_called'], [held[1], 'coppercap_warrens_called']].map(([row, h]) => /hk-strip"[^>]*><i style="width:(\d+)%/.exec(M.IT.tasksIconHtml({ character: inHunt([row], h) })));
+    if (!strip[0] || strip[0][1] !== '40' || strip[1]) fails.push('TW-28 the new UI\'s strip reads ' + JSON.stringify(strip.map((x) => x && x[1])));
+  }
+
   { // TW-7 FAIL SAFE: with no tally section nothing is read, so nothing is drawn or taken, and she says nothing
     const none = M.TS.tallyOf(characterOf({ tally: null }));
     if (none !== null) fails.push('TW-7 tallies were invented: ' + JSON.stringify(none));
@@ -315,7 +331,7 @@ const MUTANTS = [
   ['a CSS content draws a separator again', 'src/styles/windows.css', '.hw-hunt-sep { font-weight: 400; color: var(--ink-3); }', ".hw-hunt-sep { font-weight: 400; color: var(--ink-3); }\n.hw-hunt-fit:not(:empty)::before { content: ' · '; }"],
   /* TW-1, TW-6, TW-3: the marks, the HUD line, Take's body */
   ['the marks cut a stroke ahead of the count', 'src/shell/windows/tally.js', "Math.floor((kills / target) * marks)", "Math.ceil((kills / target) * marks)"],
-  ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', "return label + ' ' + h.kills + '/' + h.target;", "return label + ' ' + (h.kills + 1) + '/' + h.target;"],
+  ['the HUD shows one more kill than the server', 'src/session/tally-sections.js', ": t('link.tally')) + ' ' + h.kills + '/' + h.target;", ": t('link.tally')) + ' ' + (h.kills + 1) + '/' + h.target;"],
   ['take carries a count', 'src/session/tally-intents.js', "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_idem: newIdem() }", "{ p_slot: cs.slot, p_task: task, p_weight: weight == null ? null : weight, p_count: 1, p_idem: newIdem() }"],
   /* TW-13 a first visit (fresh-account play 11-13) */
   ['the weight that suits is said twice', 'src/shell/windows/tally.js', "  if (!tally.weight) return suggest ? '' : t('tally.no_weight');", "  if (!tally.weight) return suggest ? suggest.words : t('tally.no_weight');"],
@@ -338,10 +354,13 @@ const MUTANTS = [
   ['every page asks in the reset\'s first second', 'src/session/town-poll.js', '% DAY_SPREAD_MS) return false;', '* 0) return false;'],
   ['a hero in a hunt is read again at the reset', 'src/session/town-poll.js', '  if (h && !h.ended) return false;\n', ''],
   ['an ended day is read four times a second', 'src/session/town-poll.js', 'now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)', 'now - a.at < 0'],
+  /* TW-28: the Call Out room */
+  ['a called fight reads as counting for nothing', 'src/session/tally-sections.js', '(!!call && call.from === x.hunt && call.of === x.monster)', 'false'],
+  ['every task on his ground counts in his room', 'src/session/tally-sections.js', ' && call.of === x.monster', ''],
   /* TW-7: fail safe */
   ['the reader invents a tally', 'src/session/tally-sections.js', "  if (!isObj(raw)) return null;\n  const had", "  if (!isObj(raw)) raw = { held: [], paid_today: 0, per_day: 3, held_max: 3, order: [] };\n  const had"],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/tally-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-17, TW-7)' })
+  green: 'the tally\'s pure rules hold (TW-9, TW-18, TW-1, TW-6, TW-3, TW-14, TW-13, TW-15, TW-21, TW-23, TW-24, TW-28, TW-17, TW-7)' })
   .then((code) => process.exit(code));

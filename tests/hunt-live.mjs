@@ -2568,7 +2568,7 @@ const MUTANTS = [
     "  if (c && c.source === 'own') return leftOf(hs, want) > 0 ? { id: want, source: 'own', price: 0 } : { why: 'none' };",
     "  if (c && c.source === 'own' && !(leftOf(hs, want) > 0) && shopShotFor(hs, want)) return { id: shopShotFor(hs, want).id, source: 'store', price: shopShotFor(hs, want).price };\n  if (c && c.source === 'own') return leftOf(hs, want) > 0 ? { id: want, source: 'own', price: 0 } : { why: 'none' };", /^LV-\$/],
   ['a bow shoots the whetstone an attack slot names (LV-RANGER, Andy 10-23)', 'src/core/hunt/damage.js',
-    '    if (!shootsItem(u.role, itemRow(h, id))) return null;\n', '', /^LV-RANGER/, [['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]]],
+    '    if (!shootsItem(u.role, itemRow(h, id), h.arm)) return null;\n', '', /^LV-RANGER/, [['src/core/hunt/conditions.js', 'SHOOTERS.some((r) => shootsItem(r, ITEMS[id]))', "!!ITEMS[id] && ITEMS[id].reqSkill !== 'magic'"]]],
   ['a shot ability reads only the worn ammo (LV-RANGER, Andy 10-23)', 'src/core/hunt/abilities.js',
     "    const id = slot.action.id === 'loaded' ? h.ammo : slot.action.id;", '    const id = h.ammo;', /^LV-RANGER/],
   ['the browser keeps every combat seed since the hunt began (LV-G)', 'src/hunt-view/live-engine.js',
@@ -2583,7 +2583,7 @@ const MUTANTS = [
   ['the pull leader is back to role order (LV-PULL, bug #61)', 'src/core/hunt/pull-cycle.js', '  return holderTank(inst).id;\n', '  return byRole;\n', /^LV-PULL/],
   /* a peer's Level or skill gained mid-hunt (LV-PULL viewed, lane/d-flat-party-xp): the commit names the peers' keys, the browser judges them */
   ['the commit names no peer keys (LV-PULL)', 'supabase/functions/hr-accrue/hunt-settle.js',
-    'seeds: liveSeeds(inst, out.worldSwingTo), ...(peers ? { peers } : {}) };', 'seeds: liveSeeds(inst, out.worldSwingTo) };', /^LV-PULL: .*viewed/],
+    'seeds: liveSeeds(inst, out.worldSwingTo, swingsPast(out.settledTo, nowMs)), ...(peers ? { peers } : {}) };', 'seeds: liveSeeds(inst, out.worldSwingTo, swingsPast(out.settledTo, nowMs)) };', /^LV-PULL: .*viewed/],
   ["the browser never judges a commit's peer keys (LV-PULL)", 'src/hunt-view/live-engine.js',
     'if (Object.hasOwn(st.peers, k) && st.peers[k] !== v) return true;', 'if (false) return true;', /^LV-PULL: .*viewed/],
   ["a peer's key is its setup alone (LV-PULL)", 'src/core/member.js',

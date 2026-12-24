@@ -310,6 +310,7 @@
 :root[data-ui="iron"] .rp-purse[hidden] { display: none; }
 :root[data-ui="iron"] .rp-purse b { margin-left: 4px; font-weight: 700; color: var(--k-value); }
 :root[data-ui="iron"] .rp-purse .is-out b { color: var(--k-loss); }
+:root[data-ui="iron"] .rp-purse > .rp-unfit { flex: 1 0 100%; }   /* a return's piece the hunt keeps off: its own line under the figures */
 
 /* a new party's next step (report-foot.js), in the facts' place */
 :root[data-ui="iron"] .hsum-foot > .rp-guide { justify-self: end; padding-left: calc(3 * var(--m-ap)); border-left: 3px solid var(--k-ember-2); font: 500 var(--t-small)/1.25 var(--f-ui); color: var(--k-label); }

@@ -145,8 +145,11 @@ export const ITEM_TEXT = Object.freeze({
   keep_only: 'Shop won\'t buy it',
   ammo_rune: 'Used by spells',
   ammo_whetstone: 'Ammo slot: sharpens a melee weapon, wears out every {swings} swings',
-  ammo_shot: 'Bow or crossbow ammo. Each shot uses one.',
-  ammo_endless: 'Bow or crossbow ammo that never runs out',
+  /* a crossbow fires bolts only, a bow arrows only (items.js firedBy) */
+  ammo_shot_bow: 'Bow ammo. Each shot uses one.',
+  ammo_shot_crossbow: 'Crossbow ammo. Each shot uses one.',
+  ammo_endless_bow: 'Bow ammo that never runs out',
+  ammo_endless_crossbow: 'Crossbow ammo that never runs out',
 
   /* A requirement, against the server's number, in the genre's label (audit 2026-11-18 A18: "Requires Level 12", the Tower's door and a
      bench row's own words). */
@@ -181,6 +184,12 @@ export const ITEM_TEXT = Object.freeze({
   one_emberhead_arrows: 'Emberhead Arrow',
   one_dawnpoint_arrows: 'Dawnpoint Arrow',
   one_iron_bolts: 'Iron Bolt',
+  one_bronze_bolts: 'Bronze Bolt',
+  one_steel_bolts: 'Steel Bolt',
+  one_mithril_bolts: 'Mithril Bolt',
+  one_rune_bolts: 'Rune Bolt',
+  one_emberhead_bolts: 'Emberhead Bolt',
+  one_dawnpoint_bolts: 'Dawnpoint Bolt',
   one_plain_iron_arrows: 'Plain Iron Arrow',
   one_plain_barbed_arrows: 'Plain Barbed Arrow',
   one_plain_steel_arrows: 'Plain Steel Arrow',
@@ -189,4 +198,9 @@ export const ITEM_TEXT = Object.freeze({
   one_plain_emberhead_arrows: 'Plain Emberhead Arrow',
   one_plain_dawnpoint_arrows: 'Plain Dawnpoint Arrow',
   one_plain_iron_bolts: 'Plain Iron Bolt',
+  one_plain_steel_bolts: 'Plain Steel Bolt',
+  one_plain_mithril_bolts: 'Plain Mithril Bolt',
+  one_plain_rune_bolts: 'Plain Rune Bolt',
+  one_plain_emberhead_bolts: 'Plain Emberhead Bolt',
+  one_plain_dawnpoint_bolts: 'Plain Dawnpoint Bolt',
 });

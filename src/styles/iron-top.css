@@ -100,7 +100,7 @@
 :root[data-ui="iron"] .hs-launchers:has(> .it-go) > .hk-tasks-go { width: 50px; min-height: 44px; margin: -4px 0; }
 :root[data-ui="iron"] .hs-launchers > .it-go { margin: -4px 0; }
 :root[data-ui="iron"] .hs-launchers:has(> .it-go) > .hs-purse { gap: 7px; margin: -4px 0; padding: 0 9px 0 11px; box-shadow: -1px 0 0 var(--k-void), -2px 0 0 var(--k-vdiv); }
-:root[data-ui="iron"] .hs-launchers:has(> .it-go) > .hs-purse > b { font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-gold); }
+:root[data-ui="iron"] .hs-launchers:has(> .it-go) > .hs-purse > .hs-purse-n { font: 700 var(--t-body)/1 var(--f-ui); color: var(--k-gold); }
 :root[data-ui="iron"] .hs-launchers:has(> .it-go) .hs-coin { width: 24px; height: 24px; background: url('../../assets/ui/iron/hud/top-coin.png') center / 24px 24px no-repeat; box-shadow: none; image-rendering: pixelated; }
 
 /* ── in a hunt: small, see-through, beside the Hunt Analyzer; Heroes is its icon alone, the way to a hero outside the party ── */
@@ -108,7 +108,7 @@
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers:has(> .it-go) { height: 34px; border: 0; border-image: none; background: color-mix(in srgb, var(--k-void) 66%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--k-hair) 45%, transparent); }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > :is(.hk-tasks-go, .it-go, .hs-purse) { min-height: 34px; margin: 0; }
 :root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go { padding: 0 8px; }
-:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go > span { display: none; }
+:root[data-ui="iron"] .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .hs-launchers > .it-go > .it-go-w { display: none; }
 /* ...and under 1280 px, where there is no room beside it and the purse lay over the hunting ground's name, in the corner over it (../shell/shell-hud.js markSlim) */
 :root[data-ui="iron"]:not([data-hud-slim]) .app.is-game:has(#panel-world[data-scene="hunt"] .hs-widget.is-analyzer:not(.is-moved, .is-quiet, .is-under-dock, .is-beside)) .hs-widget.is-launchers:has(.it-go) { right: 398px; }
 @media (max-height: 899px) {

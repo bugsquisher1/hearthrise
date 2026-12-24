@@ -183,7 +183,7 @@ async function bossRoom(spec, variants) {
       const unitSeat = {}, taken = party.map(() => 0), el = party.map(() => 0), died = party.map(() => 0);
       play.run(room.hunt, L, roles, { ground: room.ground, spanMs: room.limitMs + 30000, windowMs: 30000, secret: secretOf(seed), equipment: (role, i) => kits[i],
         bar: (role, seat) => (spec.bar === 'door' ? [...(DOOR[party[seat]] || []), ...guideBar(75)] : guideBar()), leaveTogether: true,
-        bag: (role, i) => (kits[i].ammo === 'bronze_arrows' ? { bronze_arrows: { loaded: 1 } } : {}),
+        bag: (role, i) => (/^bronze_(arrows|bolts)$/.test(kits[i].ammo) ? { [kits[i].ammo]: { loaded: 1 } } : {}),
         ...(plus ? { start: (role, i) => ({ skills: Object.fromEntries(COMBAT.map((sk) => [sk, XP.skillXpForLevel(sk, L + ((plus[i] || {})[sk] || 0))])) }) } : {}),
         onWindow: (o) => {
           for (const p of o.members) {

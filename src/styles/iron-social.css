@@ -144,6 +144,9 @@
 :root[data-ui="iron"] .so-low { flex: 1; display: grid; grid-template-columns: 336px 1fr; column-gap: 24px; min-height: 0; padding-top: 6px; }
 :root[data-ui="iron"] .so-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 34px; color: var(--k-label); white-space: nowrap; }
 :root[data-ui="iron"] .so-row.is-head { height: 24px; }
+/* beside the guides there is room for two choices and no more: each label close over its presses */
+:root[data-ui="iron"] .so-party:not([data-short]) .so-row.is-head { align-items: flex-start; height: 18px; line-height: 16px; }
+:root[data-ui="iron"] .so-party:not([data-short]) .so-row.is-pick { height: 28px; }
 :root[data-ui="iron"] .so-row b { color: var(--k-value); }
 :root[data-ui="iron"] .so-sent .so-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :root[data-ui="iron"] .so-sent .so-row:has(b.is-long) { gap: 4px; }
@@ -152,6 +155,7 @@
 :root[data-ui="iron"] .so-seg { display: flex; gap: 4px; align-items: center; }
 :root[data-ui="iron"] .so-warn { color: var(--k-loss); }
 :root[data-ui="iron"] .so-gd { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; height: 50px; }
+:root[data-ui="iron"] .so-party:not([data-short]) .so-gd { height: 46px; }
 :root[data-ui="iron"] .so-gd-t { display: grid; }
 :root[data-ui="iron"] .so-gd-t > b { font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-value); }
 :root[data-ui="iron"] .so-gd-t > small { font: 500 var(--t-micro)/1.08 var(--f-ui); color: var(--k-tab-n); }   /* a long bonus takes a second line: in Polish it pushed the price out of its press */
@@ -180,6 +184,8 @@
 :root[data-ui="iron"] .so-l-names { margin: 0 0 4px; font: 500 var(--t-micro)/1.24 var(--f-ui); }
 :root[data-ui="iron"] .so-l-names > span { white-space: nowrap; }
 :root[data-ui="iron"] .so-l-f { box-sizing: border-box; display: block; width: 44px; height: 44px; margin-bottom: 2px; padding: 6px; background: var(--k-body); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-groove); }
+:root[data-ui="iron"] .so-letter.is-full > hr { margin: 4px 0; }
+:root[data-ui="iron"] .so-letter.is-full .so-l-faces { display: none; }
 :root[data-ui="iron"] .so-l-bar { padding-top: 6px; font: 700 var(--t-small)/1.12 var(--f-ui); color: var(--k-map-wax); }
 :root[data-ui="iron"] .so-l-acts { display: flex; gap: 8px; margin-top: auto; }
 
@@ -390,6 +396,15 @@
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter::after { top: 160px; height: auto; bottom: 0; background-position: 0 100%; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter > h3 { margin: 0 0 4px; font-size: var(--t-lead); line-height: 1.3; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter > hr { margin: 4px 0; }
+/* its rows closer: the first one under the seal, not on it, and a hunt under way's own two whole (review 2026-12-23) */
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter:not(.is-told) > h3 { margin-bottom: 12px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-l-r { line-height: 19px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter.is-told > hr { margin: 2px 0; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter.is-told .so-l-f { width: 36px; height: 36px; margin-inline: auto; padding: 2px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter.is-told .so-l-faces { margin: 2px 0; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter.is-apart .so-l-faces { display: none; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter.is-full .so-l-r { line-height: 18px; }
+:root[data-ui="iron"] .so-party[data-short="hunt"] .so-letter .so-l-names { margin-bottom: 2px; line-height: 15px; }
 :root[data-ui="iron"] .so-party[data-short="hunt"] .so-hot::after { display: none; }
 :root[data-ui="iron"] .so[data-short="hunt"] .so-stand { height: 118px; }
 :root[data-ui="iron"] .so[data-short="hunt"] .so-stand > .ik-pedestal { display: none; }

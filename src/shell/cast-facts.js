@@ -34,7 +34,7 @@ const STORE_PM = Math.round(BASIC_EFFECT_SHARE * 1000);
 const qtyOf = (bag, id) => (bag || []).reduce((n, l) => (l && l.id === id ? n + (Number(l.qty) || 0) : n), 0);
 /* May the store supply now (action-rules.js storeAllowed)? With no settings read (a catalogue list), the default: yes. */
 const storeOn = (set) => !set || set.supplySource === 'store' || set.onEmpty === 'switch';
-const priced = (r) => !!r && Number.isInteger(r.price) && r.price > 0;
+const priced = (r) => !!r && Number.isInteger(r.price) && r.price >= 0;   // 0 in a room whose supplies are free (bar-draft.js settingsInHunt)
 
 /**
  * THE CAST `a` (an ability slot's action, its `store` the store rune it names) MAKES FOR THIS HERO:
@@ -138,7 +138,7 @@ function stockOf(a, c, worn) {
   }
   const id = Object.prototype.hasOwnProperty.call(ATTACK_KINDS, a.id) ? worn : a.id;
   /* the hero's weapon (the server's role) must shoot it; with no settings read, some weapon must */
-  if (!id || !(c.set ? shootsItem(c.set.role, ITEMS[id]) : Object.keys(HUNT_ROLES).some((r) => shootsItem(r, ITEMS[id])))) return null;
+  if (!id || !(c.set ? shootsItem(c.set.role, ITEMS[id], c.set.arm) : Object.keys(HUNT_ROLES).some((r) => shootsItem(r, ITEMS[id])))) return null;
   const have = qtyOf(c.bag, id);
   if (have > 0) return { name: itemName(id), source: ammoPerShot(ITEMS[id]) === 0 ? 'free' : 'own', have, shot: true };
   const r = storeOn(c.set) ? rows.find((x) => x.partner === id) : null;

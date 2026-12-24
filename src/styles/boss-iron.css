@@ -1,0 +1,113 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/boss-iron.css — CALL OUT AND BOSS HALL IN THE NEW HUNTS WINDOW (?ui=iron; the owner-approved prototype, 2026-12-23,
+   art/ui-concepts/2026-12-23/boss-fights). Drawn by src/shell/windows/boss-iron.js; ./boss-door.js links it with that page. Everything the page
+   shares with the rest of the window (its sections, sockets, rows, the Risk's plates and strip) keeps hunts-iron.css's own look.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* THE TWO PAGES OF PREPARATION, plates of the panel's metal under the tabs: the picked one lit over an ember */
+:root[data-ui="iron"] .is-iron .bf-switch:not([hidden]) { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(2 * var(--m-ap)); margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-side { position: relative; display: flex; justify-content: center; align-items: center; gap: calc(3 * var(--m-ap)); min-width: 0; min-height: 0; height: calc(18 * var(--m-ap)); margin: 0; padding: 0; border-width: calc(4 * var(--m-ap));
+  border-image: url('../../assets/ui/iron/kit/panel.png') 4 fill / calc(4 * var(--m-ap)) stretch; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .05em; text-transform: none; color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .bf-side:hover { filter: brightness(1.18); }
+:root[data-ui="iron"] .is-iron .bf-side[aria-pressed="true"] { border-image-source: url('../../assets/ui/iron/kit/panel-sel.png'); color: var(--k-tab-on); }
+:root[data-ui="iron"] .is-iron .bf-side[aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 0 calc(-2 * var(--m-ap)); height: var(--m-ap); background: var(--k-ember-3); }
+:root[data-ui="iron"] .is-iron .bf-side > img { width: 32px; height: 28px; margin: calc(-4 * var(--m-ap)) 0; object-fit: none; object-position: 50% 0; image-rendering: pixelated; }
+
+/* THE BOSS'S PAGE IN PLACE OF THE HUNT'S, with its own foot; a refusal and Stop Jobs are the window's and stay */
+:root[data-ui="iron"] .is-iron .hw-hunt-detail.is-boss [data-pane="prepare"] > :not(.bf-page),
+:root[data-ui="iron"] .is-iron .hw-hunt-detail.is-boss .hw-hd-foot > :not(.hh-intent-msg, .bf-foot, [data-hs-act="stop-jobs"]) { display: none; }
+:root[data-ui="iron"] .is-iron .bf-room { overflow: hidden; background: var(--k-void); }
+:root[data-ui="iron"] .is-iron .bf-room > canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+:root[data-ui="iron"] .is-iron .bf-name { display: flex; justify-content: space-between; align-items: baseline; gap: calc(4 * var(--m-ap)); margin: calc(3 * var(--m-ap)) var(--m-ap) calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-name > h4 { margin: 0; font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .bf-name > span { flex: none; font: 500 var(--t-small)/1.2 var(--f-ui); color: var(--k-loss); font-variant-numeric: lining-nums; }
+
+/* what the boss does: a column a health mark, each under a bar that stands there */
+:root[data-ui="iron"] .is-iron .bf-marks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 calc(6 * var(--m-ap)); margin: 0 var(--m-ap) calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-hp { display: block; height: calc(4 * var(--m-ap)); padding: var(--m-ap); background: linear-gradient(var(--k-hp-1) 50%, var(--k-hp-0) 50%) var(--m-ap) 50% / calc((100% - 2 * var(--m-ap)) * var(--at)) calc(2 * var(--m-ap)) no-repeat, var(--k-void); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .is-iron .bf-mark[data-k="rage"] > .bf-hp { background-image: linear-gradient(var(--k-ember-3) 50%, var(--k-ember-2) 50%); }
+:root[data-ui="iron"] .is-iron .bf-mark > span { display: block; margin-top: 1px; font: 700 var(--t-micro)/1.3 var(--f-label); letter-spacing: .05em; color: var(--k-meta); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .is-iron .bf-mark > b { display: block; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .bf-mark > b.is-sub { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .bf-mark[data-k="rage"] > b:not(.is-sub) { color: var(--k-ember-3); }
+
+/* the three figures, as Spawns shows its own; the hall's take the room their words need */
+:root[data-ui="iron"] .is-iron .bf-figs:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 calc(2 * var(--m-ap)); text-align: center; }
+:root[data-ui="iron"] .is-iron .bf-figs:has(.bf-key:not([hidden])) { grid-template-columns: repeat(3, auto); }
+:root[data-ui="iron"] .is-iron .bf-fig { display: grid; justify-content: center; align-content: start; column-gap: calc(3 * var(--m-ap)); font: 500 var(--t-micro)/1.25 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .bf-fig + .bf-fig { border-left: 1px solid var(--k-rule-dark); }
+:root[data-ui="iron"] .is-iron .bf-fig > :is(.bf-l, small) { padding-inline: var(--m-ap); text-wrap: balance; }
+:root[data-ui="iron"] .is-iron .bf-fig > b { font: 700 var(--t-lead)/1.15 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .bf-fig > small { font: inherit; color: var(--k-meta); }
+:root[data-ui="iron"] .is-iron .bf-fig[data-tone="warn"] > small { color: var(--k-warn); }
+:root[data-ui="iron"] .is-iron .bf-key:not([hidden]) { grid-area: 1 / 1 / span 3; align-self: center; width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-key:not([hidden]) ~ * { grid-column: 2; }
+:root[data-ui="iron"] .is-iron .bf-key .hh-icon { display: block; width: 100%; height: 100%; }
+:root[data-ui="iron"] .is-iron .bf-key.is-none { filter: grayscale(1) brightness(.5); }
+
+/* how many fights: a groove with gold up to the pick and a hollow bronze thumb on it */
+:root[data-ui="iron"] .is-iron .bf-slide:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: calc(3 * var(--m-ap)); align-items: center; margin: 0 0 calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .hs-win .bf-page > .bf-slide > .hh-tool { min-width: calc(14 * var(--m-ap)); min-height: 0; margin: 0; padding: 0; line-height: 1.15; touch-action: manipulation; }
+:root[data-ui="iron"] .hs-win .bf-page > .bf-slide > .hh-tool[data-step="max"] { padding-inline: calc(3 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-slide > input { -webkit-appearance: none; appearance: none; width: 100%; height: calc(13 * var(--m-ap)); margin: 0; cursor: pointer; background: linear-gradient(var(--k-title) 50%, var(--k-bronze) 50%) calc(2 * var(--m-ap)) 50% / calc((100% - 4 * var(--m-ap)) * var(--f, 1)) calc(2 * var(--m-ap)) no-repeat,
+  linear-gradient(var(--k-void) 0 0) 50% / calc(100% - 2 * var(--m-ap)) calc(4 * var(--m-ap)) no-repeat, linear-gradient(var(--k-rule-dark) 0 0) 50% / 100% calc(6 * var(--m-ap)) no-repeat; }
+:root[data-ui="iron"] .is-iron .bf-slide > input::-webkit-slider-runnable-track { height: 100%; background: none; }
+:root[data-ui="iron"] .is-iron .bf-slide > input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: calc(6 * var(--m-ap)); height: calc(11 * var(--m-ap)); margin-top: var(--m-ap); border: 0; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-bronze); }
+:root[data-ui="iron"] .is-iron .bf-slide > input::-moz-range-thumb { width: calc(6 * var(--m-ap)); height: calc(11 * var(--m-ap)); border: 0; border-radius: 0; background: var(--k-void); box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-bronze); }
+:root[data-ui="iron"] .is-iron .bf-slide > input:is(:hover, :focus-visible):not(:disabled)::-webkit-slider-thumb { box-shadow: inset 0 0 0 var(--m-ap) var(--k-void), inset 0 0 0 calc(2 * var(--m-ap)) var(--k-title); }
+:root[data-ui="iron"] .is-iron .bf-slide > input:focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
+:root[data-ui="iron"] .is-iron .bf-slide > input:disabled { cursor: default; opacity: .6; }
+
+/* the wins still owed, a hero each */
+:root[data-ui="iron"] .is-iron .bf-wins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) calc(4 * var(--m-ap)); margin: 0 0 calc(4 * var(--m-ap)); padding: 0; list-style: none; }
+:root[data-ui="iron"] .is-iron .bf-wins > li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); align-items: center; }
+:root[data-ui="iron"] .is-iron .bf-wins b { display: block; font: 700 var(--t-micro)/1.15 var(--f-ui); color: var(--k-value); overflow-wrap: anywhere; }
+:root[data-ui="iron"] .is-iron .bf-wins div > span { font: 700 var(--t-small)/1.15 var(--f-ui); color: var(--k-warn); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+:root[data-ui="iron"] .is-iron .bf-wins [data-tone="ok"] div > span { color: var(--k-gain); }
+:root[data-ui="iron"] .is-iron .bf-won { grid-column: 1 / -1; height: calc(3 * var(--m-ap)); background: linear-gradient(var(--k-bronze) 0 0) 0 50% / var(--at) var(--m-ap) no-repeat, var(--k-void); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+
+/* a line of air over each part of the page */
+:root[data-ui="iron"] .is-iron .bf-page > section:not(:empty, [hidden]) { margin-top: calc(6 * var(--m-ap)); }
+
+/* the drops: the Loot tab's own cells, and the hall's sixteen pieces under a short word each: two rows of weapons, two of armor */
+:root[data-ui="iron"] .is-iron .bf-page .hl-item small > i { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); }
+:root[data-ui="iron"] .is-iron .bf-prizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(3 * var(--m-ap)) 0; margin: 0; padding: 0; list-style: none; }
+:root[data-ui="iron"] .is-iron .bf-prize { display: grid; justify-items: center; }
+:root[data-ui="iron"] .is-iron .bf-prize .ik-sock { background-image: url('../../assets/ui/iron/kit/sock-0.png'); }
+:root[data-ui="iron"] .is-iron .bf-prize .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-prize > small { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); text-align: center; }
+:root[data-ui="iron"] .is-iron :is(.bf-mark, .bf-fig, .bf-prize):focus-visible { outline: 1px solid var(--k-btn-sel); outline-offset: 1px; }
+
+:root[data-ui="iron"] .is-iron .bf-advice > .ik-row { padding-block: 0; font-size: var(--t-small); line-height: 1.4; }
+
+/* THE FOOT: the room's Risk, then one press with what it takes, or why it is off, beside it */
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .bf-foot:not([hidden]) { display: block; flex: 1 0 100%; min-width: 0; max-width: 100%; }
+:root[data-ui="iron"] .is-iron .hf-pen.is-room:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root[data-ui="iron"] .is-iron .bf-do { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin-top: calc(4 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .bf-do > .bf-go { flex: 1 1 0; width: auto; margin: 0; }
+:root[data-ui="iron"]:not(:lang(en)) .is-iron .bf-do > .bf-go { padding-inline: var(--m-ap); font-size: var(--t-small); letter-spacing: 0; }
+:root[data-ui="iron"] .is-iron .bf-do > .bf-no { flex: none; margin: 0; }
+:root[data-ui="iron"] .is-iron .bf-cost:not([hidden]) { flex: none; min-width: 118px; max-width: 150px; text-align: center; font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); font-variant-numeric: lining-nums tabular-nums; }
+:root[data-ui="iron"] .is-iron .bf-cost > b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .bf-cost.is-why:not([hidden]) { width: 150px; }
+:root[data-ui="iron"] .is-iron .bf-cost.is-why > b { font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-warn); text-wrap: balance; }
+:root[data-ui="iron"] .is-iron .bf-ask { margin: calc(3 * var(--m-ap)) 0 calc(-1 * var(--m-ap)); font: 600 var(--t-small)/1.3 var(--f-ui); text-align: center; text-wrap: balance; color: var(--k-value); }
+:root[data-ui="iron"] .is-iron .bf-ask:empty { display: none; }
+
+/* A SHORT WINDOW (1366 x 768): the first of the drops stands over the Risk */
+@media (max-height: 899px) {
+  :root[data-ui="iron"] .is-iron .bf-switch:not([hidden]) { margin-bottom: calc(2 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .bf-name { margin-block: var(--m-ap) 0; }
+  :root[data-ui="iron"] .is-iron .bf-marks { margin-bottom: var(--m-ap); }
+  :root[data-ui="iron"] .is-iron .bf-hp { height: calc(3 * var(--m-ap)); background-size: calc((100% - 2 * var(--m-ap)) * var(--at)) var(--m-ap), auto; }
+  :root[data-ui="iron"] .is-iron .bf-mark > :is(span, b, b.is-sub) { line-height: 1.12; }
+  :root[data-ui="iron"] .is-iron .bf-figs:not([hidden]) { margin-bottom: 0; }
+  :root[data-ui="iron"] .is-iron .bf-fig, :root[data-ui="iron"] .is-iron .bf-fig > b { line-height: 1.06; }
+  :root[data-ui="iron"] .is-iron .bf-slide:not([hidden]) { margin-bottom: 0; }
+  :root[data-ui="iron"] .is-iron .bf-page > section:not(:empty, [hidden]) { margin-top: calc(2 * var(--m-ap)); }
+}
+/* A LARGE ONE: every hero and eight pieces to a line */
+@media (min-width: 2300px) and (min-height: 1200px) {
+  :root[data-ui="iron"] .is-iron .bf-wins { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  :root[data-ui="iron"] .is-iron .bf-prizes { grid-template-columns: repeat(8, auto); justify-content: space-between; }
+}

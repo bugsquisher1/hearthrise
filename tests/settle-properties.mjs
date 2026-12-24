@@ -749,7 +749,7 @@ const ENGINE_MUTANTS = [
   { name: 'a certain end (a death, gold out, a rule) is stamped at the window end, not the hero\'s next swing', file: 'src/core/combat-sim.js',
     from: '    const when = (m) => (at === null ? m.hs.nextSwingAtMs : at);', to: '    const when = (m) => (at === null ? toMs : at);' },
   { name: 'the store sells past the purse (and the floor)', file: 'src/core/action-rules.js',
-    from: '  return Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
+    from: '  return hs.free === true || Math.max(0, int(hs.purse, 0)) + coverValue(hs) - floorOf(hs) >= price;', to: '  return true;' },
   /* KNOWN-F1 planted back: a survivor's unset settings read the party the read handed in (an ended partner counts until the
      next settle drops it), not the party standing in the world at the boundary */
   { name: 'KNOWN-F1: the party defaults read every member the read handed in, not the party standing', file: 'src/core/combat-sim.js',

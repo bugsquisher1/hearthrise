@@ -104,7 +104,7 @@ export function patchRares(v, pane, on) {
       const asking = !held && pieceAskStep(sc.rareAsk, l) === 'go';
       /* THE ASK IS DRAWN ON ITS ROW (Browse's own Buy asks the same way): the question and what it leaves, in place of where it was found */
       text(li.querySelector('.hw-mk-rfound'), asking ? askWords(l, purse) : lines.found);
-      const w = buyWords(l, { held, asking, purse });
+      const w = buyWords(l, { held: held && !sc.pending, asking, purse });
       const buy = li.querySelector('[data-hs-act="mr-buy"]');
       prop(buy, 'hidden', l.mine);
       text(buy, w.label);

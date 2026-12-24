@@ -147,7 +147,7 @@ async function roomArm(db, M) {
 
 /* ── TC-ENGINE ────────────────────────────────────────────────────────────── */
 function climbOf(M, o) {
-  return M.P.run(M.TD.TOWER_RULES.hunt, o.level, o.roles || ['tank'], { ground: M.G.TOWER_GROUNDS[M.TD.TOWER_RULES.hunt], sessionMode: o.mode || 'tower',
+  return M.P.run(M.TD.TOWER_RULES.hunt, o.level, o.roles || ['tank'], { ground: M.G.TOWER_GROUNDS[M.TD.TOWER_RULES.hunt], sessionMode: o.mode || 'tower', ...(o.fall ? { fallTogether: true } : {}),
     tower: { floor: o.floor || 1 }, spanMs: o.spanMs || SPAN, windowMs: o.windowMs || 10000, dropEnded: true, ...(o.onWindow ? { onWindow: o.onWindow } : {}) });
 }
 async function engineArm(db, M) {
@@ -162,6 +162,10 @@ async function engineArm(db, M) {
   if (floors.length < 10) bad.push(`TC-ENGINE CONTROL: a Level 10 tank cleared ${floors.length} floors (want a landing)`);
   if (floors.some((f, i) => f !== i + 1)) bad.push(`TC-ENGINE the floors cleared are not 1, 2, 3, ... from the server's floor: ${floors.slice(0, 20)}`);
   if (!r.ended.some((e) => / died$/.test(e))) bad.push(`TC-ENGINE the climb ended ${JSON.stringify(r.ended)}, not died`);
+  /* A KNOCK-OUT IS THE HERO'S OWN, under Everyone Returns too (1913-party-fall-together.sql: the party's line never ends a climb) */
+  const two = climbOf(M, { level: [20, 1], roles: ['tank', 'melee_dps'], fall: true, spanMs: 1200000 });
+  if (!two.ended.some((e) => /melee_dps died$/.test(e))) bad.push(`TC-ENGINE CONTROL: the weak climber was not knocked out first: ${JSON.stringify(two.ended)}`);
+  if (two.ended.some((e) => /party_member/.test(e))) bad.push(`TC-ENGINE a knock-out ended the others' climb under Everyone Returns: ${JSON.stringify(two.ended)}`);
   if (r.totals.coin || Object.keys(r.items).length) bad.push(`TC-ENGINE the Tower paid coin ${r.totals.coin} or items ${JSON.stringify(r.items)}`);
   for (const p of deltas) {
     const d = p.delta, h = p.hunt;
@@ -718,6 +722,8 @@ export const HARNESS = Object.freeze({ boot, load, climber, drive, rows, UID, SP
 /* ── THE MUTANTS ──────────────────────────────────────────────────────────── */
 const MUTANTS = [
   { name: 'the stair does not move the floor', arm: 'engine', want: /^TC-ENGINE/, file: 'src/core/hunt/tower.js', from: '  w.towerFloor += 1;', to: '' },
+  { name: 'a knock-out ends the party\'s climb under Everyone Returns', arm: 'engine', want: /^TC-ENGINE a knock-out/, file: 'src/core/combat-sim.js',
+    from: '  if (tw) for (const m of members) m.hero = Object.assign({}, m.hero, { fallTogether: false });\n', to: '' },
   { name: 'the Tower pays coin', arm: 'engine', want: /^TC-ENGINE/, file: 'src/core/hunt-rewards.js',
     from: "  const row = !pay || (pay.coin && pay.drops) ? row0 : { ...row0, ...(pay.coin ? {} : { gp: null }), ...(pay.drops ? {} : { drops: [] }) };",
     to: "  const row = !pay || (pay.coin && pay.drops) ? row0 : { ...row0, gp: [5, 9], ...(pay.drops ? {} : { drops: [] }) };" },

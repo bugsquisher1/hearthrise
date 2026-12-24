@@ -267,7 +267,7 @@ renderConfigureAction.patch = function patchConfigureAction(body, ctx) {
   text(root.querySelector('.ca-note'), say.note ? (say.stop ? '. ' : ' ') + say.note : '');
   text(root.querySelector('.ca-ready'), d.action.id && !d.conditions.length && d.action.type !== 'attack_with_item' ? ' ' + t('hunting.whenever_it_is_ready') : '');
   root.querySelectorAll('.ca-cond').forEach((row, i) => patchCond(row, d.conditions[i], i, s, ctx.doc, set && set.discipline));
-  text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs)));
+  text(root.querySelector('.ca-weapon'), weaponWarning(d.action, set.discipline, set.role, skillsOf(cs), set.arm));
   /* The heal warning: the hero's hunt (running, else the last one), its biggest blow for any party size (2026-11-08), the server's max HP. */
   const h = huntOf(cs), p = partyOf(cs);
   const blow = h && h.huntId ? biggestBlowOn(h.huntId) : null;

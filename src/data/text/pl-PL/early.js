@@ -19,7 +19,7 @@ export const EARLY = {
   way_healer: 'Kostur',
   does_healer: 'Przywraca zdrowie drużynie. Zużywa manę i runy.',
   way_ranger: 'Łuk i kusza',
-  does_ranger: 'Zadaje obrażenia z dystansu. Brązowe Strzały są darmowe.',
+  does_ranger: 'Zadaje obrażenia z dystansu. Brązowe Strzały i Bełty są darmowe.',
   way_mage: 'Różdżka i księga zaklęć',
   does_mage: 'Zadaje z dystansu obrażenia od ognia i mrozu. Zużywa manę i runy.',
   way_club: 'Maczuga',
@@ -114,6 +114,7 @@ export const EARLY = {
   wb_leave: 'Opuść polowanie',
   wb_leave_ask: 'Opuścić polowanie i wrócić do miasta?',
   wb_leaving: 'Opuszczanie polowania…',
+  wb_regear: 'Załóż i wróć na polowanie',
   wb_town: 'Wróć do miasta',
   hunt_supplies: 'Zapasy na polowanie',
 

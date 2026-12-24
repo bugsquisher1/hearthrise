@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (quickthorn_maze and greenfire_smelter opened, tools/open-ground.mjs): the whole ground caches catalogue with their rows. Apply in number order, EDGE-ORDER: before. Undo: the file it replaces, applied again."
+  "note": "APPLIED 2026-12-24 by the Coordinator (applied by ship-release v0.3.41 (run 51477267802 green on 3718378b48), 2026-12-24T03:50Z; engine a7248c65cac6 deployed after it). Was: STAGED, NOT APPLIED (quickthorn_maze and greenfire_smelter opened, tools/open-ground.mjs): the whole ground caches catalogue with their rows. Apply in number order, EDGE-ORDER: before. Undo: the file it replaces, applied again."
 }

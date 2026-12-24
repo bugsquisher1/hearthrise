@@ -4430,6 +4430,12 @@ jobs:
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/boss-iron.mjs
+      - name: Call Out and Boss Hall under the new interface - fit at three sizes, one Risk at a time, the server's own numbers, a question before a risky fight
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boss-iron.mjs
+          node tools/mutant-gate.mjs node tests/boss-iron.mjs --mutate
       # tests/chest-iron.mjs
       - name: Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
         if: ${{ !cancelled() }}
@@ -5137,6 +5143,12 @@ jobs:
         run: |
           node tests/chest-signatures-db.mjs
           node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
+      # tests/crossbow-bolts.mjs
+      - name: A crossbow fires bolts only - the rule in both paths, and the bolts for heroes already out hunting
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/crossbow-bolts.mjs
+          node tools/mutant-gate.mjs node tests/crossbow-bolts.mjs --mutate
       # tests/early-pace.mjs
       - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
         if: ${{ !cancelled() }}
@@ -5161,6 +5173,12 @@ jobs:
         run: |
           node tests/party-storage-draw.mjs
           node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
+      # tests/shared-supplies.mjs
+      - name: Shared supplies - a hunt's leftovers go to Storage and a running hunt picks up food it left without, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shared-supplies.mjs
+          node tools/mutant-gate.mjs node tests/shared-supplies.mjs --mutate
       # tests/signature-drop.mjs
       - name: Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
@@ -8595,7 +8613,7 @@ jobs:
           node tests/market-race.mjs
           node tools/mutant-gate.mjs node tests/market-race.mjs --mutate
       # tests/party-close-race.mjs
-      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing (PostgreSQL 17)
+      - name: Party closing race - an invite, a Leave and an accept that wait behind a party closing, a join behind a hunt ending (PostgreSQL 17)
         if: ${{ !cancelled() }}
         run: |
           node tests/party-close-race.mjs

@@ -6,17 +6,17 @@
   "bnumTotal": 104,
   "files": {
     "src/data/text/pl-PL/data/catalogue-coherence.js": {
-      "total": 1808,
+      "total": 1814,
       "comment": 1,
-      "code": 1806,
-      "ratio": 0.0005537098560354374,
+      "code": 1812,
+      "ratio": 0.0005518763796909492,
       "bnum": 0
     },
     "src/data/text/pt-BR/data/catalogue-coherence.js": {
-      "total": 1808,
+      "total": 1814,
       "comment": 1,
-      "code": 1806,
-      "ratio": 0.0005537098560354374,
+      "code": 1812,
+      "ratio": 0.0005518763796909492,
       "bnum": 0
     },
     "src/data/hunt-tutorial.js": {
@@ -27,30 +27,30 @@
       "bnum": 0
     },
     "src/data/text/pl-PL/data/item-descriptions.js": {
-      "total": 1315,
+      "total": 1321,
       "comment": 1,
-      "code": 1313,
-      "ratio": 0.0007616146230007616,
+      "code": 1319,
+      "ratio": 0.000758150113722517,
       "bnum": 0
     },
     "src/data/text/pt-BR/data/item-descriptions.js": {
-      "total": 1315,
+      "total": 1321,
       "comment": 1,
-      "code": 1313,
-      "ratio": 0.0007616146230007616,
+      "code": 1319,
+      "ratio": 0.000758150113722517,
       "bnum": 0
     },
     "src/data/refusal-words.js": {
-      "total": 1056,
-      "comment": 152,
-      "code": 893,
+      "total": 1059,
+      "comment": 153,
+      "code": 895,
       "ratio": 0.1702127659574468,
       "bnum": 0
     },
     "src/world/render/canvas-backend.js": {
-      "total": 1004,
-      "comment": 124,
-      "code": 846,
+      "total": 1009,
+      "comment": 127,
+      "code": 848,
       "ratio": 0.14657210401891252,
       "bnum": 0
     },
@@ -62,8 +62,8 @@
       "bnum": 2
     },
     "src/data/items.js": {
-      "total": 935,
-      "comment": 485,
+      "total": 936,
+      "comment": 486,
       "code": 371,
       "ratio": 1.2777777777777777,
       "bnum": 19
@@ -83,31 +83,31 @@
       "bnum": 0
     },
     "src/world/core/compose.js": {
-      "total": 760,
-      "comment": 203,
+      "total": 761,
+      "comment": 204,
       "code": 531,
       "ratio": 0.3822975517890772,
       "bnum": 0
     },
     "src/data/text/pl-PL/data/more-words.js": {
-      "total": 746,
+      "total": 751,
       "comment": 1,
-      "code": 744,
-      "ratio": 0.0013440860215053765,
+      "code": 749,
+      "ratio": 0.0013351134846461949,
       "bnum": 0
     },
     "src/data/text/pt-BR/data/more-words.js": {
-      "total": 736,
+      "total": 741,
       "comment": 1,
-      "code": 734,
-      "ratio": 0.0013623978201634877,
+      "code": 739,
+      "ratio": 0.0013531799729364006,
       "bnum": 0
     },
     "src/world/world-boot.js": {
-      "total": 715,
-      "comment": 152,
-      "code": 538,
-      "ratio": 0.2825278810408922,
+      "total": 721,
+      "comment": 153,
+      "code": 543,
+      "ratio": 0.281767955801105,
       "bnum": 0
     },
     "src/data/abilities.js": {

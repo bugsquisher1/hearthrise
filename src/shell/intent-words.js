@@ -291,7 +291,7 @@ export function sayOff(sc, repaint, words) {
 /* AN ANSWER IS NEWS, NOT A FACT (QA 2026-11-04: "Put on 3 pieces." and "You stopped mining the Copper Rock." still stood when
    the window was reopened hours later). The line leaves on its own unless something newer has replaced it. */
 export const ANSWER_STANDS_MS = ASK_STANDS_MS;
-function answerAges(sc, repaint) {
+export function answerAges(sc, repaint) {
   const said = sc.msg;
   if (!said) return;
   /* a number in the browser; under node (the pure tests) a handle that must not hold the process open */

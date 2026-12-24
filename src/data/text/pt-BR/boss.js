@@ -13,7 +13,7 @@ export const WORLD_BOSS = {
   loot: 'Ouro e Espólios',
   loot_none: 'Nenhum',
   supplies: 'Suprimentos',
-  supplies_full: 'Preço cheio',
+  supplies_free: 'Grátis',
   rewards: 'Recompensas',
   expire: 'Recompensas Expiram em',
   no_rewards: 'Nenhuma em eventos de teste',

@@ -62,8 +62,7 @@ import { huntOf, settingsOf } from '../session/hunt-sections.js';
 import { huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
-import { noticeWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf, noticeLine, partyEndFold, runsOn, boldPickLine, dressedLine } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotAlert } from './hunt-go.js';
@@ -96,11 +95,11 @@ export { runOutOf };
 
 /* The lines a new hunt retires once its session is open (the last hunt's end, death and low supply). */
 const RETIRE = new Set(['ended', 'trained', 'death', 'low']);
-/* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina), not something that
-   happened: ids `low:<session>:…` and `lowstam:<session>:…`. Each is the envelope's (CLAUDE.md §6): its words are this read's, it
+/* THE LIVE LINES say what the record says NOW of the open hunt (a bar supply at zero, a friend's low stamina, a leader's
+   Bold), not something that happened: ids `low:<session>:…`, `lowstam:<session>:…` and `boldpick:<session>`. Each is the envelope's (CLAUDE.md §6): its words are this read's, it
    goes when the server stops saying it, and its id is forgotten then, so the server saying it again is news again (a friend refills,
    then runs low once more). Full-game audit F7, 2026-11-15: a stamina line stood eleven hours after the server stopped saying it. */
-const LIVE = /^(?:low|lowstam):/;
+const LIVE = /^(?:low|lowstam|boldpick):/;
 /* THE HOOK, COUNTED (designer 2026-11-10: "Your hero keeps hunting after you close the game"). Three funnel steps this centre is the one to see,
    sent as the coach's are (observability.js trackOnce: once per scope in a page load, a no-op where nothing sends). Numbers and ids only: a slot,
    a ground id, an item id, a Level, minutes. Never a name. Nothing reads them back.
@@ -131,7 +130,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
     text: t('shell.invites_to_their_party', { from: i.from, name: who(cs) }) }));
   /* What another player's move did to this hero, once per notice the server wrote. */
   for (const n of noticesOf(cs) || []) {
-    const w = warned(n), said = noticeWords(n, { name: w ? w.names : who(cs), ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null });   // a pick over own heroes: one line (party-end-lines.js warnedOf)
+    const w = warned(n), said = noticeLine(n, w ? w.names : who(cs), w && w.heroes ? w.heroes : [cs]);   // a pick over own heroes: one line (party-end-lines.js warnedOf)
     if (!said) continue;
     const line = { id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said, party: w ? w.party : undefined, seat: w ? w.seat : undefined };
     /* stepped out for a friend: the line's press opens the pair's Hunts on its leader, so they go hunting again (party-end-lines.js steppedOutOf) */

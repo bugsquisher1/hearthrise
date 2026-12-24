@@ -7,7 +7,7 @@
 //
 //   carryOnPlan(account, cs, slots)          hr_carry_on_plan: what one press would do now, the SERVER's plan for each hero (a read:
 //                                            nothing moves). `slots`: null = the whole account, or the heroes the press is for.
-//   carryOn(account, cs, gold, slots, jobs, wear)  hr_carry_on: THE PRESS (1051-company-start.sql: THE ONE START). `gold` is the plan's Blessings gold the player was shown: the
+//   carryOn(account, cs, gold, slots, jobs, wear, shown)  hr_carry_on: THE PRESS (1051-company-start.sql: THE ONE START). `gold` is the plan's Blessings gold the player was shown: the
 //                                            server refuses quote_changed rather than charge another sum (and its new plan comes
 //                                            back). `jobs`: the heroes the plan says will stop a town job, settled first through
 //                                            the engine so the stretch they earned is paid (party-intents.js settleTownActivity,
@@ -77,6 +77,7 @@ function heroOf(h) {
     job: typeof h.job === 'string' && CODE.test(h.job) ? h.job : null,
     after: typeof h.after === 'string' && CODE.test(h.after) ? h.after : null,
     risk: STANCE_IDS.includes(h.risk) ? h.risk : null,
+    running: h.running === true,   // it joins a friend's hunt already under way, on `risk` (1912-party-told-before-bold.sql)
     joins: typeof h.joins === 'string' && h.joins.trim() ? h.joins.trim().slice(0, 40) : null,
     /* the press's answer: the task Tamsin's board gave on entry; a pending seat */
     task: typeof h.task === 'string' && CODE.test(h.task) ? h.task : null,
@@ -158,19 +159,25 @@ export async function wearForStart(account, cs, heroes) {
 }
 
 /** THE ONE PRESS. `gold`: the plan's Blessings gold the player was shown. `jobs`: the heroes whose town job the hunt stops. `wear`: the
-    heroes to dress first (companyWear, the server's pick); its answer rides the press's as `wore` (a refusal there never stops the press). */
-export async function carryOn(account, cs, gold, slots, jobs, wear) {
+    heroes to dress first (companyWear, the server's pick); its answer rides the press's as `wore` (a refusal there never stops the press). `shown`: the plan
+    on screen, whose Risks the server holds the press to (risksOf). */
+export async function carryOn(account, cs, gold, slots, jobs, wear, shown) {
   const scope = scopeOf(slots);
   if (!usable(account, cs) || scope === undefined || whole(gold) === null) return { ok: false, error: 'bad_intent', verb: VERB, plan: null };
   for (const o of Array.isArray(jobs) ? jobs : []) await settleTownActivity(o);
   const dressed = Array.isArray(wear) && wear.length ? await companyWear(account, cs, wear) : null;
-  const r = await press(account, cs, gold, scope);
+  const r = await press(account, cs, gold, scope, shown);
   return dressed && dressed.ok ? Object.assign(r, { wore: dressed.heroes }) : r;
 }
 
-function press(account, cs, gold, scope) {
+/* The Risk the plan on screen showed for each hero that goes in on a friend's, { slot: risk }: the server refuses the press when one plays another now
+   (`risk_changed`, with the plan as it stands). Null with no plan shown. */
+const risksOf = (plan) => (plan && Array.isArray(plan.heroes) ? Object.fromEntries(plan.heroes.filter((h) => h.state === 'go' && h.risk).map((h) => [h.slot, h.risk])) : null);
+
+function press(account, cs, gold, scope, shown) {
   return askVia(cs, VERB, async () => {
-    const ans = await account.server.rpc('hr_carry_on', { p_slots: scope, p_gold: gold, p_idem: newIdem() });
+    const risks = risksOf(shown);
+    const ans = await account.server.rpc('hr_carry_on', { p_slots: scope, p_gold: gold, p_idem: newIdem(), ...(risks && { p_risks: risks }) });
     const b = ans && isObj(ans.body) ? ans.body : null;
     if (!(ans && ans.ok && b && b.ok === true)) {
       await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)

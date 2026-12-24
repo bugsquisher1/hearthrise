@@ -550,7 +550,7 @@ const mutants = [
   { name: 'a conversion that changes nothing takes no room', case: 'imbue', edits: [['src/core/imbue.js', '    else if (on && holdsOn(r, ctx)) {',
     "    else if (on && r.convert && ctx && typeof ctx.convert === 'function') continue;\n    else if (on && holdsOn(r, ctx)) {"]] },
   { name: 'the leech never reaches the blow', case: 'leech', edits: [['src/core/hunt/damage.js', '&& r.dmg > 0 ? leechOn(source, target, r.dmg) : null;', '&& r.dmg > 0 ? null : null;']] },
-  { name: 'a status tick leeches', case: 'leech', edits: [['src/core/hunt/damage.js', 'source.imbues && !(ability && ability.dot) && r.dmg > 0 ?', 'source.imbues && r.dmg > 0 ?']] },
+  { name: 'a status tick leeches', case: 'leech', edits: [['src/core/hunt/damage.js', 'source.imbues && plain && r.dmg > 0 ?', 'source.imbues && r.dmg > 0 ?']] },
   { name: 'the leech heals with no event', case: 'leech', edits: [['src/core/hunt/damage.js', "  if (lee && lee.hp) sc.emit(makeEvent('heal', sc.atMs, { u, t: u, amount: lee.hp, ability: lee.id }));\n", '']] },
   { name: 'a Mana Leech\'s mana rides no event', case: 'leech', edits: [['src/core/hunt/damage.js', '...(lee && lee.mana ? { back: lee.mana } : {}), ', '']] },
   { name: 'the carry is never kept on the unit', case: 'leech', edits: [['src/core/hunt/imbue-leech.js', '  u.leechMilli = pay.carry;\n', '']] },

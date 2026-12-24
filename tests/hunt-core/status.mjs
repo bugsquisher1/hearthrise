@@ -151,11 +151,11 @@ const cases = {
 
 const mutants = [
   { name: 'reapply refreshes only the new stack', case: 'reapply-refreshes-all',
-    edits: [['src/core/hunt/status.js', '    for (const st of list) if (mine(st)) st.left = row.durationMs;\n', '']] },
+    edits: [['src/core/hunt/status.js', '    for (const st of list) if (mine(st)) { st.left = st.lg ? Math.max(st.left, runs) : runs; if (lg) st.lg = 1; }\n', '']] },
   { name: 'a sixth stack lands', case: 'bleed-max-5',
     edits: [['src/core/hunt/status.js', 'if (before < row.maxStacks) list.push(fresh());', 'if (before <= row.maxStacks) list.push(fresh());']] },
   { name: 'the tick at expiry is lost', case: 'bleed-6s',
-    edits: [['src/core/hunt/status.js', 'if (st.next > 0 || st.left < 0) continue;', 'if (st.next > 0 || st.left <= 0) continue;']] },
+    edits: [['src/core/hunt/status.js', 'if (!(cut > 0) && (st.next > 0 || st.left < 0)) continue;', 'if (!(cut > 0) && (st.next > 0 || st.left <= 0)) continue;']] },
   { name: 'the rune tier does not scale', case: 'scales-with-melee-and-tier',
     edits: [['src/core/hunt/status.js', ' * row.tierPermille[tier - 1]) / 1000));', ' * 1000) / 1000));']] },
   { name: '[tank runes] a slowing tier list is never checked', case: 'statuses-valid',

@@ -249,6 +249,6 @@ const mutants = [
   { name: 'a Trait shield counts as a cast one', case: 'ward-lands', edits: [[S + 'shields.js', 'int(t.shield) > 0 && t.shieldBy !== null;', 'int(t.shield) > 0;']] },
   { name: 'the fired shot is free', case: 'repeat', edits: [[S + 'damage.js', '  const paid = payBasic(inst, u, { ammo: pick.ammo }, sc);\n  if (!paid) return;\n  countOff', '  const paid = true;\n  countOff']] },
   { name: 'a mark and a haul both pay', case: 'pair-haul', edits: [[S + 'trait-rules.js', ' && !(m.markPm > 0 && m.markUntil > cx.bar.atMs) : null, w);', ' : null, w);']] },
-  { name: 'a fallen hero still holds the row', case: 'pair-haul', edits: [[S + 'trait-rules.js', 'h !== cx.u && isHero(h) && h.alive === true &&', 'h !== cx.u && isHero(h) &&']] },
+  { name: 'a fallen hero still holds the row', case: 'pair-haul', edits: [[S + 'trait-rules.js', 'isHero(h) && h.alive === true && isAlly(h, cx.u)', 'isHero(h) && isAlly(h, cx.u)']] },
 ];
 await suiteH4('trait-acts', cases, process.argv.includes('--no-mutants') ? [] : mutants);

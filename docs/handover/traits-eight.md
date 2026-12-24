@@ -37,6 +37,9 @@ Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody
   and add that case to tests/hunt-core/trait-acts.mjs `pair-haul`.
 - Spare Bolt's reroll rule names `crossbow` and `ranged`; a new shooting weapon type needs its name there too (src/data/group-sinks.js).
 
+- The join is done on the local branch `test/traits-with-weapons` (hunts only: its generated catalogues are not rebuilt). Take from it: the pull's `hauled` line, the case `pull-hauls` and its mutant in
+  `tests/hunt-core/trait-acts.mjs`, `skirmisher` (the Javelin's seat) in the `users` of Shoulder to Shoulder and Lingering Wounds, and `tools/balance-program/trait-hunts.mjs`.
+
 ## What the first runs say (15 minutes, a Level 60 to 70 four, not a balance test)
 
 - Haul In is nearly silent without the scythe: a tank cast Challenge twice in 15 minutes on Muster Barrows and never on the Slake, because the pack already follows it.

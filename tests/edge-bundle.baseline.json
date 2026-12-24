@@ -1568,6 +1568,11 @@
         "bytes": 4243761,
         "on": "2026-12-24",
         "why": "the Light Harness Vow lowers the maximum Health it costs (road-rows.js syncRoads, 152 bytes)"
+      },
+      {
+        "bytes": 4260608,
+        "on": "2026-12-24",
+        "why": "the eight new Traits: their acts in the fight (shields, a spare shot, the outer ring), their triggers and catalogue rows"
       }
     ]
   }

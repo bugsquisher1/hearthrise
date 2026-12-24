@@ -45,7 +45,7 @@ export function targetOf(place) {
   if (place.kind === 'hunt') return place.hunt ? { win: 'hunts', tab: place.hunt, find: null } : null;
   /* a creature's facts (factsTarget below reads this one row) */
   if (place.kind === 'monster') return place.id ? { win: 'monster', tab: place.id, find: null } : null;
-  if (place.kind === 'farm' || place.kind === 'house') return { win: place.kind, tab: null, find: null };
+  if (place.kind === 'farm' || place.kind === 'house') return { win: place.kind, tab: place.tab || null, find: null };
   /* a weapon glow is bought on the Character window's Outfit tab (windows/character/glow.js); the Key Ring in the bag (inventory/key-ring.js) */
   if (place.kind === 'look') return { win: 'character', tab: 'outfit', find: null };
   if (place.kind === 'bag') return { win: 'inventory', tab: null, find: null };

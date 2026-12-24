@@ -350,6 +350,13 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    /* a hero with no Work Time left never reads Available (played 2026-12-24: four "Available" cards over 0m, every job refused) */
+    if (runs('WK-1')) for (const [left, want] of [[0, 'Work Time 0m'], [HOUR, 'Available']]) {
+      const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { account(e); e.trade_jobs.job = null; e.work_day = { ...e.work_day, today_ms: 10 * HOUR - left, left_ms: left }; } });
+      const said = up && (await openWork(page)) ? await page.$eval(W + '.wk-cw-job', (e) => e.textContent + (e.scrollWidth > e.clientWidth + 1 ? ' cut' : '')) : 'no Work window';
+      if (said !== want) fails.push('WK-1 a hero with ' + left / HOUR + ' h of Work Time left reads ' + JSON.stringify(said));
+      await ctx.close();
+    }
     if (runs('WK-4')) for (const lit of [true, false]) {
       const { ctx, page, s, up, errors } = await open({ viewport: lit ? { width: 1366, height: 768 } : { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => {
         account(e, { lit });
@@ -705,6 +712,7 @@ async function checks(overrides, shots, opts) {
 
 const L = ':root[data-ui="iron"] ';
 const MUTANTS = [
+  ['WK-1 a hero with no Work Time left reads Available', 'src/shell/windows/work-iron/body.js', "daySpent(h, now) ? t('ironhud.work_time') + ' 0m' : t('bench.crew_free')", "t('bench.crew_free')"],
   ['WK-17 a job\'s link opens Work on whatever stood there', 'src/shell/windows/work-iron/body.js', 'view.trade = found.trade; view.pick = found.id;', ''],
     ['WK-12 a small laptop\'s hunt opens on an order nobody can start', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'false'],
     ['WK-12 every laptop\'s hunt loses the order', 'src/shell/windows/work-iron/after.js', "!!root.closest('.is-squat')", 'true'],

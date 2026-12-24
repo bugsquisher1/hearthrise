@@ -133,6 +133,13 @@ async function townRule({ fails, open, shot, runs }) {
     /* standing in town, its Stamina counts on by itself (hunting review 2026-12-23 H141: three minutes behind the plate over the action bar) */
     await o.page.$eval('.it-heroes .char-tab.is-shown .it-stam > b', (e) => { e.textContent = 'old'; });
     if (!(await wait(o.page, () => document.querySelector('.it-heroes .char-tab.is-shown .it-stam > b').textContent !== 'old', null, 8000))) fails.push('IT-1 the Stamina in the top bar stands still while nothing else changes');
+    /* the Town menu open at 1366x768: the town's tip leaves, it lay over Shop, the menu's first entry (played 2026-12-24); shut, the tip is back */
+    const tip = (press) => o.page.evaluate(async (go) => { let row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>');
+      if (go) { document.querySelector('.hi-dock-g [data-hs-group]').click(); await new Promise((r) => setTimeout(r, 300)); row = document.querySelector('.hs-launchers'); if (!row.querySelector(':scope > .hs-pointer')) row.insertAdjacentHTML('beforeend', '<p class="hs-pointer" data-try><b>Next Steps</b></p>'); }
+      row.classList.remove('is-coach-waiting'); row.closest('.hs-widget')?.classList.remove('is-coach-waiting');
+      const said = !!document.querySelector('.hi-dock-g .is-menu') + ' ' + getComputedStyle(row.querySelector(':scope > .hs-pointer')).visibility; row.querySelectorAll('[data-try]').forEach((e) => e.remove()); return said; }, press);
+    const tips = [await tip(false), await tip(true), await tip(true)].join(', ');
+    if (tips !== 'false visible, true hidden, false visible') fails.push('IT-1 the town\'s tip with the Town menu shut, open, shut: ' + tips);
     const b = await boxes(o.page, { heroes: '.it-heroes', place: '.char-place', right: '.hs-launchers' });
     for (const k of Object.keys(b)) if (!inside(b[k], 1366)) fails.push('IT-1 ' + k + ' is off the screen: ' + JSON.stringify(b[k]));
     if (over(b.heroes, b.place) || over(b.place, b.right)) fails.push('IT-1 two pieces overlap: ' + JSON.stringify(b));
@@ -1430,6 +1437,7 @@ const MUTANTS = [
   ['IT-1 a hero not open here says what it does and is cut', 'src/styles/iron-top.css', ', :root[data-ui="iron"] .is-unopened .char-tab-doing:not(.it-level)', ''],
   ['IT-11 the tip\'s More stands in the middle of the card', 'src/styles/iron.css', ' > .hs-coach-more { padding-inline: 0; text-align: left; text-decoration: underline; }', ' > .hs-coach-more { color: var(--k-count); }'],
   ['IT-23 the menu stays beside the bar on half a screen (T159)', 'src/shell/shell-hud.js', 'host.innerWidth < SLIM_UNDER_PX', 'host.innerWidth < 300'],
+  ['IT-1 the town\'s tip lies over the open Town menu', 'src/styles/iron-hud.css', ':root[data-ui="iron"]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer', ':root[data-ui="iron"][data-hud-slim]:has(.hi-dock-g .is-menu) .hs-launchers > .hs-pointer'],
   ['IT-23 the menu\'s words leave on half a screen (T158)', 'src/styles/iron-hud.css', '.hi-dock-g .hs-launch-word { display: block; font', '.hi-dock-g .hs-launch-word { font'],
   ['IT-23 the players online stay under Stamina (T159)', 'src/data/hud-widgets.js', 'slim: 254', 'slim: 200'],
   ['IT-23 Whetstone runs under the bar\'s corner on half a screen', 'src/styles/iron-hud.css', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { transform: translateX(-6px); }', '[data-hud-slim] .hi-gp.is-equipped > .hi-gh { letter-spacing: .07em; }'],

@@ -387,7 +387,7 @@ function patchPage(det, ctx, sc, v) {
       split: !!split, bring: free, away: partiedHeroes(cs, ctx.peers()), others: openOthers(cs, ctx.peers()), full: !!party && party.full,
     } : null,
   });
-  const working = partyJobBlock(cs, ctx.peers()), yard = yardHold(cs);   // its boss before its tabs: the new page is measured with its rows in
+  const working = partyJobBlock(cs, ctx.peers()), yard = yardHold(cs, r.hunt);   // its boss before its tabs: the new page is measured with its rows in
   patchBoss(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || !!working, other: !!other, tab: sc.tab, out: !!out, job: working, yard });
   if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, other: other ? other.name : null, pending: sc.pending }));
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
@@ -407,7 +407,7 @@ function patchPage(det, ctx, sc, v) {
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   prop(det.querySelector('[data-hs-act="enter-alone"]'), 'hidden', !(armed && ask.bring));   // the lit press brings the rest (go-ask.js)
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too) and the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */
-  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', (sc.pending && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && !(move && b === enter) && b.getAttribute('data-hs-act') !== 'party-home'));
+  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', (sc.pending && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && !(move && b === enter) && !['party-home', yard ? 'plan-here' : ''].includes(b.getAttribute('data-hs-act'))));
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out.
      ...and a ground this hero or a seat has outgrown (blind playthrough 2026-11-19, P1: a Level 5 leader's Enter with party stayed on for the
      Cellar and the refusal blamed the friend), by the server's Levels */

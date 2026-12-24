@@ -60,7 +60,9 @@
 // reads and what every request asks, which no settle calls, so passes 1 and 2 never saw them. With 150 players online the town
 // read was the largest single statement, and most of it was planning. hr_admitted is here after all: every RPC asks it, the
 // town read once a walker. It is VOLATILE and stays so; its text is verbatim. hr_town_bodies_at is not: one plan
-// for a hero and for a whole town is a bad plan for both, so 2221-town-bodies-read.sql restates it by hand.
+// for a hero and for a whole town is a bad plan for both, so 2221-town-bodies-read.sql restates it by hand. hr_town_look stays SQL
+// (a look is read once a minute a hero, and tests/town-walk.mjs plants its mutant in the file that wrote it). A guard that applies
+// one of these functions' older files again puts the SQL bodies back first (tests/_plan-cache.mjs).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Settle budget — calls a watched 4-hero settle may make; the plan-cache files change no byte"):
 //  WHAT ONE WATCHED SETTLE MAY CALL (lane/c-settle-cost-2, 2026-10-30): tools/settle-cost.mjs's viewed door
@@ -155,7 +157,7 @@ export const FILE3 = '2220-town-plan-cache.generated.sql';
 const OUT3 = join(ROOT, 'supabase', 'migrations', FILE3);
 export const FNS3 = [
   'hr_admitted', 'hr_hearth_fire_size', 'hr_hearthrise_next', 'hr_market_eligible', 'hr_name_fold', 'hr_town_doing', 'hr_town_extras',
-  'hr_town_held', 'hr_town_live', 'hr_town_live_of', 'hr_town_look', 'hr_town_me', 'hr_town_shows_of', 'hr_town_station_for',
+  'hr_town_held', 'hr_town_live', 'hr_town_live_of', 'hr_town_me', 'hr_town_shows_of', 'hr_town_station_for',
   'hr_town_work_kind', 'hr_town_works_goal', 'hr_town_works_stage', 'hr_town_works_stages',
 ];
 const MAPS = `select x from (select map_id from public.hr_town_maps union select unnest(array[null, 'nope'])) t(x)`;

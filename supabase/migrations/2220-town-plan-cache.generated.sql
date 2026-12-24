@@ -1,8 +1,8 @@
 -- 2220-town-plan-cache.generated.sql (claude/project-thread-on6529, 2026-12-24): THE TOWN'S READS KEEP THEIR PLANS  (GENERATED - DO NOT EDIT)
 --
 --   Written by tools/gen-plan-cache.mjs --pass=3 from the replayed chain. Any hand edit FAILS `node tools/gen-plan-cache.mjs --check`.
---   digest: 45e7dec0653ea2ddcae4cb519fff77d1ecc9565b81c8bf4c73200e660e8abe32
---   18 functions.
+--   digest: 610983bfcba32ea8e1406bb638688bcb556f3312c9c6a4110700a8e14728dd51
+--   17 functions.
 --
 -- STATUS: supabase/migration-notes/2220-town-plan-cache.generated.sql.json. ORDER: this name's sequence. One transaction, no begin/commit; §2 is its self-check.
 --
@@ -39,7 +39,6 @@ begin
     ('public.hr_town_held(text)', 'aaf3b41bd7177d2e61d5dd13a8a3e409', 'a8cd575060e7adfb5b791df8e5fe46d2'),
     ('public.hr_town_live(uuid,integer)', 'b05fd4212cb2edf7be74cb9661e031d6', '7056353838360457d11e2ba8a2069705'),
     ('public.hr_town_live_of(text,timestamp with time zone,boolean)', '74954dbbdb3c2a5990d6a1868f608e22', 'd9110ece8e74ba4d2b35aa0467425af2'),
-    ('public.hr_town_look(uuid,integer)', '82e5ab55bbc03aacddc82b78eb27e686', '2db6da687086d2a4a3a5b1901380b4ba'),
     ('public.hr_town_me(uuid,integer)', '851bb1f92a05dedcaabba8dcddfc7f4a', '73084f76da308700aba0f9da88b24ca0'),
     ('public.hr_town_shows_of(text)', 'aaf8c5732256d4c11946e740934d1e67', '65563d5dc817501caa64187a7d3e988c'),
     ('public.hr_town_station_for(text,text,text)', 'c56ec80038c13be486aa91d236c02db3', '62ab6c9d2ed2433c5a905ceb7b75bcdf'),
@@ -316,41 +315,6 @@ begin
 end
 $plc$;
 
-create or replace function public.hr_town_look(p_user uuid, p_slot integer)
- returns jsonb
- language plpgsql
- stable
- security definer
- parallel unsafe
- cost 100
- set search_path = public, pg_catalog
-as $plc$
--- PLAN-CACHE (2220-town-plan-cache.generated.sql): the SQL body below, verbatim, planned once per backend.
-#variable_conflict use_column
-begin
-  return (select hr_q.v from (
-
-  select jsonb_build_object(
-           'name', left(public.hr_character_name(p_user, p_slot), 24),
-           'level', public.hr_level_of(p_user, p_slot),
-           'role', public.hr_role_view(p_user, p_slot)->>'id',
-           -- THE TITLE the hero wears (a catalogue's words, hr_title_of), null when none
-           'title', left(public.hr_title_of(p_user, p_slot), 40),
-           -- THE OUTFIT the character chose (player_outfits, written only by hr_outfit_set), null when none or no longer owned
-           'outfit', (select case when po.outfit_id is not null and po.outfit_id = any (public.hr_outfit_owned(p_user, p_slot))
-                                  then jsonb_build_object('id', po.outfit_id, 'colors', coalesce(po.colors, '{}'::jsonb)) end
-                        from public.player_outfits po where po.user_id = p_user and po.slot = p_slot),
-           -- THE HERO'S OWN COLORS, across every outfit (player_outfits.base_colors), null when none were chosen
-           'colors', (select nullif(po.base_colors, '{}'::jsonb) from public.player_outfits po where po.user_id = p_user and po.slot = p_slot),
-           -- WEAPON-GLOW-SEEN (1104-weapon-glow-seen.sql): the glow tier the hero shows, null when none
-           'glow', (select g.tier from public.hero_weapon_glow_pick g where g.user_id = p_user and g.slot = p_slot),
-           -- MOUNTS-SEEN (1570-mounts-seen.sql): the mount the hero rides while it walks, null when none or while the switch is off
-           'mount', case when public.hr_feature_on('mounts', p_user)
-                         then (select m.mount from public.hero_mount_pick m where m.user_id = p_user and m.slot = p_slot) end)
-  ) as hr_q(v) limit 1);
-end
-$plc$;
-
 create or replace function public.hr_town_me(p_user uuid, p_slot integer)
  returns jsonb
  language plpgsql
@@ -534,7 +498,6 @@ begin
     ('public.hr_town_held(text)', 'a8cd575060e7adfb5b791df8e5fe46d2', 's', false, false, 'u', '["search_path=public, pg_catalog"]', true),
     ('public.hr_town_live(uuid,integer)', '7056353838360457d11e2ba8a2069705', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
     ('public.hr_town_live_of(text,timestamp with time zone,boolean)', 'd9110ece8e74ba4d2b35aa0467425af2', 's', false, false, 'u', '["search_path=public, pg_catalog"]', false),
-    ('public.hr_town_look(uuid,integer)', '2db6da687086d2a4a3a5b1901380b4ba', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
     ('public.hr_town_me(uuid,integer)', '73084f76da308700aba0f9da88b24ca0', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
     ('public.hr_town_shows_of(text)', '65563d5dc817501caa64187a7d3e988c', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
     ('public.hr_town_station_for(text,text,text)', '62ab6c9d2ed2433c5a905ceb7b75bcdf', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
@@ -806,39 +769,6 @@ $sqlpre$$pre$;
     if v_n <> 0 then raise exception '2220 §2(b): hr_town_live_of answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
     v_total := v_total + 1;
 
-    execute $pre$create or replace function pg_temp.hrpc_hr_town_look(p_user uuid, p_slot integer)
- returns jsonb
- language sql
- stable
- security definer
- parallel unsafe
- cost 100
- set search_path = public, pg_catalog
-as $sqlpre$
-  select jsonb_build_object(
-           'name', left(public.hr_character_name(p_user, p_slot), 24),
-           'level', public.hr_level_of(p_user, p_slot),
-           'role', public.hr_role_view(p_user, p_slot)->>'id',
-           -- THE TITLE the hero wears (a catalogue's words, hr_title_of), null when none
-           'title', left(public.hr_title_of(p_user, p_slot), 40),
-           -- THE OUTFIT the character chose (player_outfits, written only by hr_outfit_set), null when none or no longer owned
-           'outfit', (select case when po.outfit_id is not null and po.outfit_id = any (public.hr_outfit_owned(p_user, p_slot))
-                                  then jsonb_build_object('id', po.outfit_id, 'colors', coalesce(po.colors, '{}'::jsonb)) end
-                        from public.player_outfits po where po.user_id = p_user and po.slot = p_slot),
-           -- THE HERO'S OWN COLORS, across every outfit (player_outfits.base_colors), null when none were chosen
-           'colors', (select nullif(po.base_colors, '{}'::jsonb) from public.player_outfits po where po.user_id = p_user and po.slot = p_slot),
-           -- WEAPON-GLOW-SEEN (1104-weapon-glow-seen.sql): the glow tier the hero shows, null when none
-           'glow', (select g.tier from public.hero_weapon_glow_pick g where g.user_id = p_user and g.slot = p_slot),
-           -- MOUNTS-SEEN (1570-mounts-seen.sql): the mount the hero rides while it walks, null when none or while the switch is off
-           'mount', case when public.hr_feature_on('mounts', p_user)
-                         then (select m.mount from public.hero_mount_pick m where m.user_id = p_user and m.slot = p_slot) end)
-$sqlpre$$pre$;
-    execute $probe$select count(*)::int as n, min(concat_ws(' / ', coalesce(w.a1::text, 'null'), coalesce(w.a2::text, 'null'))) as example
-            from (select user_id, slot from public.player_state union all select '00000000-0000-0000-0000-000000000000'::uuid, 0) w(a1, a2)
-           where public.hr_town_look(w.a1, w.a2)::text is distinct from pg_temp.hrpc_hr_town_look(w.a1, w.a2)::text$probe$ into v_n, v_ex;
-    if v_n <> 0 then raise exception '2220 §2(b): hr_town_look answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
-    v_total := v_total + 1;
-
     execute $pre$create or replace function pg_temp.hrpc_hr_town_me(p_user uuid, p_slot integer)
  returns jsonb
  language sql
@@ -991,7 +921,7 @@ $sqlpre$$pre$;
     if v_n <> 0 then raise exception '2220 §2(b): hr_town_works_stages answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
     v_total := v_total + 1;
 
-    if v_total <> 18 then raise exception '2220 §2(b)-harness: % of 18 functions probed', v_total; end if;
+    if v_total <> 17 then raise exception '2220 §2(b)-harness: % of 17 functions probed', v_total; end if;
     raise exception '2220 §2: ok' using errcode = 'P0001';
   exception when sqlstate 'P0001' then
     if sqlerrm <> '2220 §2: ok' then raise; end if;

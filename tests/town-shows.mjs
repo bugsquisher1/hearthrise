@@ -49,6 +49,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { sqlHelpers, plannedHelpers } from './_plan-cache.mjs';
 import { leftAs } from './_left.mjs';
 import { ownHeroSlots, asOldLadder } from './_slots.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
@@ -449,8 +450,10 @@ const ARMS = {
     await db.exec('savepoint again');
     try {
       /* gold-given's own self-check makes a second hero unpaid: re-applied on the ladder it was written against (tests/_slots.mjs) */
+      await sqlHelpers(db);
       for (const [file, fn] of PINNED_LATER) await db.exec(ownBody(MIG(file), fn));
       await asOldLadder((sql) => db.exec(sql), async () => { for (const f of CHAIN) await db.exec(PARTS[f] ? PARTS[f].map((fn) => ownBody(plantIn(f), fn)).join(String.fromCharCode(10)) : plantIn(f)); });
+      await plannedHelpers(db);
     } catch (e) {
       out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180));
       await db.exec('rollback to savepoint again');

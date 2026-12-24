@@ -471,7 +471,7 @@ async function hiders(db) {
 /* TS-8: THE TOWN READ KEEPS ITS PLANS. The replay's PostgreSQL keeps a SQL function's plan, production's 17 does not, so the shape is what is held:
    what a read reaches is plpgsql. The few SQL bodies left are not asked on an ordinary read. */
 const PLANNED_EACH_CALL = {
-  hr_title_of: 'a look, once a minute a hero', hr_town_lock: 'no table: one lock, only where a body is placed', hr_town_release: 'a hunter leaving town',
+  hr_town_look: 'once a minute a hero', hr_title_of: 'in the look', hr_town_lock: 'no table: one lock, only where a body is placed', hr_town_release: 'a hunter leaving town',
   hr_town_back_at: 'a hunt that ended', hr_town_visit_hold: 'a visit begun', hr_town_visit_span: 'a hearth errand',
 };
 async function plans(db) {

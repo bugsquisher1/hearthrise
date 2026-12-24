@@ -114,19 +114,19 @@ language sql immutable set search_path = public, pg_catalog as $fn$
    where (l.kind = 'trait' and l.item_id is not null) or (l.kind = 'trade' and l.intent in ('market_buy', 'market_sold', 'market_list')) or (l.kind = 'admin' and l.intent like 'item\_%' and l.item_id is not null)
 $fn$;
 
-create or replace function public.hr_gm_items(p_user uuid, p_what text, p_before bigint)
+create or replace function public.hr_gm_items(p_target uuid, p_what text, p_before bigint)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare c_page constant int := 30; v_uid uuid := auth.uid(); v_no jsonb; v_rows jsonb;
 begin
-  v_no := public.hr_gm_open(v_uid, 'items', p_user, null, null, null);
+  v_no := public.hr_gm_open(v_uid, 'items', p_target, null, null, null);
   if v_no is not null then return v_no; end if;
   if not public.hr_rate_ok(v_uid, 'gm:read', 120, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
-  if not exists (select 1 from public.player_state p where p.user_id = p_user) then
+  if not exists (select 1 from public.player_state p where p.user_id = p_target) then
     return public.hr_gm_close(v_uid, 'items', null, null, null, null, jsonb_build_object('ok', false, 'error', 'no_player')); end if;
   -- whole ledger rows a page, so a sale of many is never cut in two
   with rows as (
     select l.* from public.player_ledger l
-     where l.user_id = p_user and l.at > now() - interval '90 days' and (p_before is null or l.id < p_before)
+     where l.user_id = p_target and l.at > now() - interval '90 days' and (p_before is null or l.id < p_before)
        and case coalesce(p_what, 'all')
              when 'sold' then l.kind = 'shop' and (l.intent like 'vendor\_sell\_many:%' or l.intent like 'piece\_sell:%')
              when 'broken' then l.kind = 'equip' and l.intent like 'piece\_break:%'
@@ -138,7 +138,7 @@ begin
                      'returned', (select jsonb_build_object('id', r.id, 'at', r.at, 'undone', r.undone_at is not null, 'undo', r.undone_at is null and r.at > now() - interval '24 hours')
                                     from public.hr_gm_returns r where r.user_id = l.user_id and r.ledger_id = l.id and r.item_id = x.item)) order by x.gold desc, x.item), '[]'::jsonb)
               from public.hr_gm_item_lines(l::public.player_ledger) x)) order by l.id desc), '[]'::jsonb) into v_rows from rows l;
-  return public.hr_gm_close(v_uid, 'items', p_user, null, null, null, jsonb_build_object('ok', true, 'more', jsonb_array_length(v_rows) > c_page,
+  return public.hr_gm_close(v_uid, 'items', p_target, null, null, null, jsonb_build_object('ok', true, 'more', jsonb_array_length(v_rows) > c_page,
     'rows', case when jsonb_array_length(v_rows) > c_page then v_rows - c_page else v_rows end));
 end $fn$;
 
@@ -151,23 +151,23 @@ returns boolean language sql stable security definer set search_path = public, p
       join public.hr_gm_accounts a on a.user_id = g.id where t.id = p_user)
 $fn$;
 
-create or replace function public.hr_gm_return(p_user uuid, p_row bigint, p_item text, p_reason text, p_check boolean, p_idem uuid)
+create or replace function public.hr_gm_return(p_target uuid, p_row bigint, p_item text, p_reason text, p_check boolean, p_idem uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare
   c_day constant int := 5; c_verb constant text := 'item_return';
   v_uid uuid := auth.uid(); v_no jsonb; v_reason text := public.hr_gm_reason(p_reason); v_err text; v_more jsonb := '{}'::jsonb;
   l public.player_ledger%rowtype; x record; r public.hr_gm_returns%rowtype; v_hunt public.hunt_sessions%rowtype; v_purse bigint; v_from bigint; v_bag bigint; k record; v_found record; v_id bigint;
 begin
-  v_no := public.hr_gm_open(v_uid, case when p_check then 'item_check' else c_verb end, p_user, null, p_reason, case when p_check then null else p_idem end);
+  v_no := public.hr_gm_open(v_uid, case when p_check then 'item_check' else c_verb end, p_target, null, p_reason, case when p_check then null else p_idem end);
   -- a key that already answered for another row returns nothing: it may not read as a yes
   if v_no->>'ok' = 'true' and (v_no->>'row', v_no->>'item') is distinct from (p_row::text, p_item) then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
   if v_no is not null then return v_no; end if;
   if not coalesce(p_check, false) and p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
   if not public.hr_rate_ok(v_uid, 'gm:act', 60, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
-  select * into l from public.player_ledger g where g.user_id = p_user and g.id = p_row and g.at > now() - interval '90 days';
+  select * into l from public.player_ledger g where g.user_id = p_target and g.id = p_row and g.at > now() - interval '90 days';
   if l.id is not null then select * into x from public.hr_gm_item_lines(l) y where y.item = p_item and y.how in ('sold', 'broken'); end if;
   if l.id is null or x.item is null then v_err := 'no_record';
-  elsif public.hr_gm_own_account(p_user) then v_err := 'own_account';
+  elsif public.hr_gm_own_account(p_target) then v_err := 'own_account';
   elsif not coalesce(p_check, false) and v_reason is null then v_err := 'needs_reason';
   elsif not exists (select 1 from public.hr_items i where i.item_id = p_item) then v_err := 'item_retired';
   elsif x.how = 'broken' and (jsonb_typeof(x.parts) is distinct from 'object' or exists (select 1 from jsonb_each_text(x.parts) e where e.value !~ '^[1-9][0-9]{0,5}$')) then v_err := 'no_record';
@@ -179,68 +179,68 @@ begin
   end if;
   if v_err is null then
     -- the hero first, whose bag the parts went into, then Storage, then the pieces, then the purse
-    if x.how = 'broken' then v_hunt := public.hr_hunt_lock(p_user, l.slot); end if;
-    perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0));
-    select * into r from public.hr_gm_returns g where g.user_id = p_user and g.ledger_id = l.id and g.item_id = p_item for update;
+    if x.how = 'broken' then v_hunt := public.hr_hunt_lock(p_target, l.slot); end if;
+    perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_target::text, 0));
+    select * into r from public.hr_gm_returns g where g.user_id = p_target and g.ledger_id = l.id and g.item_id = p_item for update;
     if r.id is not null and (r.undone_at is null or r.times >= 2) then v_err := 'already_returned';
     elsif x.piece is not null and exists (select 1 from public.trait_pieces t where t.id = x.piece) then v_err := 'already_returned';
     end if;
   end if;
   if v_err is null and x.how = 'broken' then
     for k in select e.key as part, e.value::bigint as n from jsonb_each_text(x.parts) e order by 1 loop
-      select coalesce((select b.qty from public.account_bank b where b.user_id = p_user and b.item_id = k.part for update), 0) into v_from;
+      select coalesce((select b.qty from public.account_bank b where b.user_id = p_target and b.item_id = k.part for update), 0) into v_from;
       -- a hunting hero's bag is the hunt's: only Storage is counted then
-      select case when v_hunt.id is null then coalesce((select b.qty from public.player_inventory b where b.user_id = p_user and b.slot = l.slot and b.item_id = k.part for update), 0) else 0 end into v_bag;
+      select case when v_hunt.id is null then coalesce((select b.qty from public.player_inventory b where b.user_id = p_target and b.slot = l.slot and b.item_id = k.part for update), 0) else 0 end into v_bag;
       if v_from + v_bag < k.n then v_err := 'parts_gone'; v_more := jsonb_build_object('item', k.part, 'need', k.n, 'have', v_from + v_bag); exit; end if;
     end loop;
   end if;
   if v_err is null then
-    v_purse := public.hr_purse_lock(p_user);
+    v_purse := public.hr_purse_lock(p_target);
     if coalesce(v_purse, 0) < x.gold then v_err := 'gold_gone'; v_more := jsonb_build_object('need', x.gold, 'have', coalesce(v_purse, 0)); end if;
   end if;
   if v_err is not null then
-    return public.hr_gm_close(v_uid, case when p_check then 'item_check' else c_verb end, p_user, l.slot, v_reason, case when p_check then null else p_idem end, jsonb_build_object('ok', false, 'error', v_err) || v_more); end if;
+    return public.hr_gm_close(v_uid, case when p_check then 'item_check' else c_verb end, p_target, l.slot, v_reason, case when p_check then null else p_idem end, jsonb_build_object('ok', false, 'error', v_err) || v_more); end if;
   v_more := jsonb_build_object('ok', true, 'row', l.id, 'item', p_item, 'qty', x.qty, 'gold', x.gold, 'parts', x.parts);
-  if p_check then return public.hr_gm_close(v_uid, 'item_check', p_user, l.slot, v_reason, null, v_more || jsonb_build_object('check', true)); end if;
+  if p_check then return public.hr_gm_close(v_uid, 'item_check', p_target, l.slot, v_reason, null, v_more || jsonb_build_object('check', true)); end if;
 
   -- THE GOLD OR THE PARTS OUT, THEN THE ITEM IN. Each of them, or none: a surprise from here on raises, and nothing of this call stands.
   if x.gold > 0 then
-    v_purse := public.hr_purse_move(p_user, -x.gold, 0);
+    v_purse := public.hr_purse_move(p_target, -x.gold, 0);
     if v_purse is null then raise exception '2073: the purse moved under its lock'; end if;
   end if;
   if x.how = 'broken' then
     for k in select e.key as part, e.value::bigint as n from jsonb_each_text(x.parts) e order by 1 loop
-      select coalesce((select b.qty from public.account_bank b where b.user_id = p_user and b.item_id = k.part), 0) into v_from;
-      perform public.hr_gm_storage_take(p_user, k.part, least(v_from, k.n));
+      select coalesce((select b.qty from public.account_bank b where b.user_id = p_target and b.item_id = k.part), 0) into v_from;
+      perform public.hr_gm_storage_take(p_target, k.part, least(v_from, k.n));
       if v_from < k.n then
-        delete from public.player_inventory b where b.user_id = p_user and b.slot = l.slot and b.item_id = k.part and b.qty = k.n - v_from;
+        delete from public.player_inventory b where b.user_id = p_target and b.slot = l.slot and b.item_id = k.part and b.qty = k.n - v_from;
         if not found then
-          update public.player_inventory b set qty = b.qty - (k.n - v_from) where b.user_id = p_user and b.slot = l.slot and b.item_id = k.part and b.qty > k.n - v_from;
+          update public.player_inventory b set qty = b.qty - (k.n - v_from) where b.user_id = p_target and b.slot = l.slot and b.item_id = k.part and b.qty > k.n - v_from;
           if not found then raise exception '2073: the bag moved under its lock'; end if;
         end if;
-        update public.player_state s set version = s.version + 1 where s.user_id = p_user and s.slot = l.slot;
+        update public.player_state s set version = s.version + 1 where s.user_id = p_target and s.slot = l.slot;
       end if;
       insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, gold_in, xp_in, qty_in, gems_in, meta)
-        values (p_user, l.slot, 'admin', 'item_parts:' || l.id, k.part, -k.n, 0, 0, 0, 0, 0, jsonb_build_object('reason', 'gm_return', 'row', l.id, 'storage', least(v_from, k.n), 'bag', k.n - least(v_from, k.n)));
+        values (p_target, l.slot, 'admin', 'item_parts:' || l.id, k.part, -k.n, 0, 0, 0, 0, 0, jsonb_build_object('reason', 'gm_return', 'row', l.id, 'storage', least(v_from, k.n), 'bag', k.n - least(v_from, k.n)));
     end loop;
   end if;
   if x.piece is not null then
     -- the same piece: its own id, and where it was found if the journal still holds it
     select t.meta->>'step' as step, t.meta->>'kill' as kill into v_found from public.player_ledger t
-     where t.user_id = p_user and t.kind = 'trait' and t.item_id = p_item and t.meta->>'piece' = x.piece::text order by t.at limit 1;
+     where t.user_id = p_target and t.kind = 'trait' and t.item_id = p_item and t.meta->>'piece' = x.piece::text order by t.at limit 1;
     insert into public.trait_pieces (id, user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms, stored)
-      values (x.piece, p_user, coalesce((l.meta->>'found_by')::int, l.slot), p_item, l.meta->>'slot', (l.meta->>'il')::int, x.rarity, x.traits, l.meta->>'signature', l.meta->>'ground',
+      values (x.piece, p_target, coalesce((l.meta->>'found_by')::int, l.slot), p_item, l.meta->>'slot', (l.meta->>'il')::int, x.rarity, x.traits, l.meta->>'signature', l.meta->>'ground',
               coalesce(v_found.step::int, 0), greatest(1, (l.meta->>'depth')::int), gen_random_uuid(), coalesce(v_found.kill::int, 0), greatest(1, (l.meta->>'at_ms')::bigint), true);
   else
-    insert into public.account_bank as b (user_id, item_id, qty, updated_at) values (p_user, p_item, x.qty, now())
+    insert into public.account_bank as b (user_id, item_id, qty, updated_at) values (p_target, p_item, x.qty, now())
       on conflict (user_id, item_id) do update set qty = b.qty + excluded.qty, updated_at = now();
   end if;
-  insert into public.hr_gm_returns as g (user_id, slot, ledger_id, item_id, qty, piece, gold, parts) values (p_user, l.slot, l.id, p_item, x.qty, x.piece, x.gold, coalesce(x.parts, '{}'::jsonb))
+  insert into public.hr_gm_returns as g (user_id, slot, ledger_id, item_id, qty, piece, gold, parts) values (p_target, l.slot, l.id, p_item, x.qty, x.piece, x.gold, coalesce(x.parts, '{}'::jsonb))
     on conflict (user_id, ledger_id, item_id) do update set times = g.times + 1, at = clock_timestamp(), undone_at = null, seen_at = null returning g.id into v_id;
   insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, gold_in, xp_in, qty_in, gems_in, meta)
-    values (p_user, l.slot, 'admin', 'item_return:' || l.id || ':' || left(p_item, 40), p_item, x.qty, -x.gold, 0, 0, x.qty, 0,
+    values (p_target, l.slot, 'admin', 'item_return:' || l.id || ':' || left(p_item, 40), p_item, x.qty, -x.gold, 0, 0, x.qty, 0,
             jsonb_build_object('reason', 'gm_return', 'row', l.id, 'return', v_id, 'returned', 'storage', 'sold_at', l.at) || case when x.piece is not null then jsonb_build_object('piece', x.piece, 'rarity', x.rarity, 'traits', x.traits) else '{}'::jsonb end);
-  return public.hr_gm_close(v_uid, c_verb, p_user, l.slot, v_reason, p_idem, v_more || jsonb_build_object('id', v_id));
+  return public.hr_gm_close(v_uid, c_verb, p_target, l.slot, v_reason, p_idem, v_more || jsonb_build_object('id', v_id));
 end $fn$;
 
 -- So many of one item out of an account's Storage, under the caller's Storage lock.
@@ -326,8 +326,8 @@ begin
 end $grants$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_gm_items', 'hr_gm_return', 'hr_gm_return_undo', 'hr_return_seen');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
-  ('hr_gm_items', 'p_user uuid, p_what text, p_before bigint', 'authenticated', 'added 2073-gm-return.sql: one account''s sold, broken down, found and traded items; refuses anyone but an unlocked GM account; journalled'),
-  ('hr_gm_return', 'p_user uuid, p_row bigint, p_item text, p_reason text, p_check boolean, p_idem uuid', 'authenticated',
+  ('hr_gm_items', 'p_target uuid, p_what text, p_before bigint', 'authenticated', 'added 2073-gm-return.sql: one account''s sold, broken down, found and traded items; refuses anyone but an unlocked GM account; journalled'),
+  ('hr_gm_return', 'p_target uuid, p_row bigint, p_item text, p_reason text, p_check boolean, p_idem uuid', 'authenticated',
    'added 2073-gm-return.sql: ITEMS and MONEY - one line of a player''s own ledger undone, once, its gold or parts taken back; refuses anyone but an unlocked GM account with a new code; five a day; never to the GM''s own accounts'),
   ('hr_gm_return_undo', 'p_id bigint, p_reason text, p_idem uuid', 'authenticated', 'added 2073-gm-return.sql: ITEMS and MONEY - a return undone within a day while unused; refuses anyone but an unlocked GM account with a new code'),
   ('hr_return_seen', 'p_slot integer, p_id bigint', 'authenticated', 'added 2073-gm-return.sql: the caller closes the line about its own returned item; moves no value; answers the envelope');

@@ -753,4 +753,5 @@ export const MORE_WORDS = {
   'An old war banner lined with Mossback\'s fur, cut short to free the sword arm': 'Stary sztandar wojenny podbity futrem Mossbacka, o krótkim kroju, który nie krępuje ramienia z mieczem',
   'An old war banner lined with Mossback\'s fur, slit at the side to clear a quiver': 'Stary sztandar wojenny podbity futrem Mossbacka, z rozcięciem z boku na kołczan',
   'An old war banner lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Stary sztandar wojenny podbity futrem Mossbacka, z obrębkiem z mchu, który pachnie deszczem',
+  'the Keen-Eyed': 'Sokole Oko',
 };

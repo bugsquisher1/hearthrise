@@ -21,6 +21,13 @@
 //   gmNoticeEnd(account, id)                  cancel it, say the server is back, or take an announcement down
 //   gmBugDigest(account)                      the summaries of bug reports, and what they cost (2181-bug-digest.sql)
 //   gmBugDigestRun / gmBugDigestSet(.., on)   ask for one now, or turn the daily one on or off
+//   gmRecord(account, before, all)            the journal, fifty rows a page, and the day's use of each power (2072-gm-record.sql)
+//   gmAccount(account, target)                one account and its heroes
+//   gmItems(account, target, what, before)    what it sold, broke down, found and traded (2073-gm-return.sql)
+//   gmReturnCheck / gmReturn(account, …)      judge giving one of them back and move nothing, or give it back
+//   gmReturnUndo(account, id, reason)         take a returned item out again while it is unused
+//   gmSwitches / gmSwitch(account, key, on…)  the features that can be turned off, and turning one (2074-gm-switches.sql)
+//   gmFinds / gmFindStart / gmFindEnd         Find the Game Master's rounds (2075-gm-find.sql)
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
@@ -53,6 +60,22 @@ export const gmEvents = (account) => event(account, 'gm_event_list', () => accou
 export const gmEventCheck = (account, e) => event(account, 'gm_event_check', () => account.server.rpc('hr_gm_event_make', eventArgs(e, true)));
 export const gmEventMake = (account, e) => event(account, 'gm_event_make', () => account.server.rpc('hr_gm_event_make', eventArgs(e, false)));
 export const gmEventEnd = (account, id, ends) => event(account, 'gm_event_end', () => account.server.rpc('hr_gm_event_end', { p_event: id, p_ends: ends, p_idem: key() }));
+
+/* The Record, the Players page, Return Item, the Switches and Find the Game Master: an answer's own numbers stay beside a refusal's code. */
+const rpcOf = (account, verb, name, args) => { const said = /** @type {any} */ ({}); return ask(account, verb, async () => { const a = await account.server.rpc(name, args); said.body = a && a.body; return a; })
+  .then((r) => (r.ok || !said.body || typeof said.body !== 'object' ? r : { ...said.body, ...r })); };
+export const gmRecord = (account, before, all) => rpcOf(account, 'gm_record', 'hr_gm_record', { p_before: before || null, p_all: all === true });
+export const gmAccount = (account, target) => rpcOf(account, 'gm_account', 'hr_gm_account', { p_target: target });
+export const gmItems = (account, target, what, before) => rpcOf(account, 'gm_items', 'hr_gm_items', { p_target: target, p_what: what, p_before: before || null });
+const returnArgs = (target, row, item, reason, check) => ({ p_target: target, p_row: row, p_item: item, p_reason: reason, p_check: check, p_idem: check ? null : key() });
+export const gmReturnCheck = (account, target, row, item) => rpcOf(account, 'gm_item_check', 'hr_gm_return', returnArgs(target, row, item, null, true));
+export const gmReturn = (account, target, row, item, reason) => rpcOf(account, 'gm_item_return', 'hr_gm_return', returnArgs(target, row, item, reason, false));
+export const gmReturnUndo = (account, id, reason) => rpcOf(account, 'gm_item_undo', 'hr_gm_return_undo', { p_id: id, p_reason: reason, p_idem: key() });
+export const gmSwitches = (account) => rpcOf(account, 'gm_switches', 'hr_gm_switches', {});
+export const gmSwitch = (account, name, on, reason) => rpcOf(account, 'gm_switch', 'hr_gm_switch', { p_key: name, p_on: on, p_reason: reason, p_idem: key() });
+export const gmFinds = (account) => rpcOf(account, 'gm_finds', 'hr_gm_find_state', {});
+export const gmFindStart = (account, slot) => rpcOf(account, 'gm_find_start', 'hr_gm_find_start', { p_slot: slot, p_idem: key() });
+export const gmFindEnd = (account, id) => rpcOf(account, 'gm_find_end', 'hr_gm_find_end', { p_id: id, p_idem: key() });
 
 /* What the game and Discord are told (2071-gm-notices.sql), by the Announce page (game-master-announce.js). */
 const noticeArgs = (n, check) => ({ p_kind: n.kind, p_words: n.words, p_starts: n.starts, p_minutes: n.minutes, p_game: n.game, p_discord: n.discord, p_check: check, p_idem: check ? null : key() });

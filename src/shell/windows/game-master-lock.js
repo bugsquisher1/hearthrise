@@ -7,7 +7,7 @@
 //   patchLock(host, ctx, again)   draws the lock; answers the element the pages are built in, or null while locked
 //   actLock(…)                    every press whose name begins `gl-`
 //   unlocked(account)             whether the pages may be pressed
-//   ACCESS                        the Access page: the authenticators, and Shut Off All Tools
+//   ACCESS                        the Record page's part: the authenticators, and Shut Off All Tools
 // A PAGE HALF FILLED IN OUTLIVES THE FIFTEEN MINUTES: it is hidden, and stands again after the next code. Lock Now takes it away.
 // A RISKY TOOL ASKS HERE for its new code (codeFrom) while its own press waits.
 // ════════════════════════════════════════════════════════════════════════
@@ -143,7 +143,8 @@ function patchAccess(root, ctx) {
   if (st.ask) { text($('.gl-sure-words'), st.ask.words); text($('[data-hs-act="gl-yes"]'), st.ask.yes); }
   for (const b of root.querySelectorAll('button[data-hs-act^="gl-"]')) prop(b, 'disabled', st.pending);
 }
-export const ACCESS = Object.freeze({ id: 'access', label: 'gmtools.tab_access', acts: 'gl-', html: () => '', patch: patchAccess, act: null });
+/** The authenticators and Shut Off All Tools: drawn inside the Record page (game-master-record.js). */
+export const ACCESS = Object.freeze({ patch: patchAccess });
 
 const said = (st, r, ctx, done) => { st.said = r.ok ? done : lockRefusal(r, ctx.character); return r.ok; };
 const nameFor = (st) => { const taken = new Set((st.devices || []).map((d) => d.name)); let n = 1; while (taken.has(t('gmtools.device', { n }))) n++; return t('gmtools.device', { n }); };

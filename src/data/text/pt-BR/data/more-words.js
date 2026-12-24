@@ -743,4 +743,5 @@ export const MORE_WORDS = {
   'An old war banner lined with Mossback\'s fur, cut short to free the sword arm': 'Um velho estandarte de guerra forrado com o pelo de Costas-de-musgo, com corte curto para deixar livre o braço da espada',
   'An old war banner lined with Mossback\'s fur, slit at the side to clear a quiver': 'Um velho estandarte de guerra forrado com o pelo de Costas-de-musgo, com uma fenda na lateral para dar espaço à aljava',
   'An old war banner lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Um velho estandarte de guerra forrado com o pelo de Costas-de-musgo, com uma barra de musgo que cheira a chuva',
+  'the Keen-Eyed': 'Olhos de Águia',
 };

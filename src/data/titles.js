@@ -56,3 +56,6 @@ export const TITLES = Object.freeze({
     monsters: Object.freeze(['chief_coppercap_called']), label: 'Wins in Chief Coppercap\'s Hall', noun: 'win in Chief Coppercap\'s Hall',
   }),
 });
+
+/** What the first three to find the Game Master earn (2075-gm-find.sql's row): no kill or price gives it. */
+export const FINDERS_TITLE = 'the Keen-Eyed';

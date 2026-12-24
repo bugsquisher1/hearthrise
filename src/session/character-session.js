@@ -359,6 +359,8 @@ export class CharacterSession {
   lockItem(item, locked) { const a = this._closed ? null : lockAsk(this.slot, item, locked); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   setLootRule(item, rule) { const a = this._closed ? null : lootRuleAsk(this.slot, item, rule); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
   savePreset(preset, name) { const a = this._closed ? null : presetSaveAsk(this.slot, preset, name); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
+  /** Close the line about an item the Game Master gave back (2073-gm-return.sql). */
+  returnSeen(id) { return this._closed ? badIntent() : this._ask('return_seen', () => this._server.rpc('hr_return_seen', { p_slot: this.slot, p_id: id })); }
   applyPreset(preset) { const a = this._closed ? null : presetApplyAsk(this.slot, preset); return a ? this._ask(a.verb, () => a.send(this._server)) : badIntent(); }
 
   /* ── The party (S1 hr_hunt_party_*; the invite, start and restart verbs are this lane's asks, CONFLICTS.md

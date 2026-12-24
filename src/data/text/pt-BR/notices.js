@@ -10,5 +10,12 @@ export const NOTICES = {
   canceled: 'Desligamento Cancelado',
   online: 'Servidor no Ar',
   notice: 'Aviso',
+  returned: 'Item Devolvido pelo Mestre do Jogo',
+  return_undone: 'Devolução de Item Cancelada',
+  item: 'Item',
+  placed: 'Colocado Em',
+  storage: 'Depósito',
+  gold_taken: 'Ouro Retirado',
+  gold_back: 'Ouro Devolvido',
   close: 'Fechar',
 };

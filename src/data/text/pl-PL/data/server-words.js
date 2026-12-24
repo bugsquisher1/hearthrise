@@ -96,4 +96,6 @@ export const SERVER_WORDS = {
   '{name} claimed leadership of the clan. {old} was away for {days} days.': '{name} przejmuje przywództwo klanu. Gracza {old} nie było przez {days} dni.',
   '{name} claimed leadership of the clan.': '{name} przejmuje przywództwo klanu.',
   'Preset #': 'Zestaw #',
+  '{hero} found the Game Master ({n}/3).': '{hero}: Mistrz Gry znaleziony ({n}/3).',
+  'Find the Game Master ended.': 'Znajdź Mistrza Gry: koniec.',
 };

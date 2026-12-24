@@ -15,7 +15,7 @@ import { t } from '../../render/player-text.js';
 import { lengthWords, localWhen, timeLeft } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { DISCORD_TEXTS, NOTICE_MINUTES, READY_NOTICES, SHUTDOWN_MINUTES } from '../../data/gm-notices.js';
-import { gmNoticeCheck, gmNoticeEnd, gmNoticeMove, gmNoticeSend, gmNotices } from '../../session/gm-intents.js';
+import { gmNoticeCheck, gmNoticeEnd, gmNoticeMove, gmNoticeSend, gmNotices, gmSay } from '../../session/gm-intents.js';
 import { noticeOf } from '../../session/notice-sections.js';
 import { noticeRow, patchNotice } from '../notice-bar.js';
 import { lazySheet } from '../lazy-sheet.js';
@@ -60,6 +60,7 @@ const skeleton = () => '<section class="gm-part">' + head('gmtools.an_up') + '<u
   + '<div class="gn-seen-post"><h4 class="ge-label">' + esc(t('gmtools.an_text')) + '</h4><p class="gn-post-text"></p></div>'
   + '<div class="gm-row">' + button('gn-send', 'gmtools.an_send', ' is-primary') + '</div></div></section>'
   + '<p class="ge-said gn-said" role="status" aria-live="polite"></p>'
+  + '<section class="gm-part">' + head('gmtools.an_line') + '<div class="gm-row"><input class="hh-num gm-field gn-line" type="text" maxlength="240" aria-label="' + esc(t('gmtools.an_line')) + '" placeholder="' + esc(t('gmtools.an_line_hint')) + '">' + button('gn-say', 'gmtools.an_say') + '</div></section>'
   + '<section class="gm-part">' + head('gmtools.an_past') + '<ul class="ge-past gn-past"></ul><p class="hh-empty ge-past-none gn-past-none">' + esc(t('gmtools.an_past_none')) + '</p></section>';
 
 /* ── What a row of the lists says ── */
@@ -141,7 +142,7 @@ export function patchAnnounce(root, ctx) {
       patch: (d, [c, l]) => { text(d.firstChild, t(l)); text(d.lastChild, n.words[c]); } });
     text($('.gn-post-text'), postRead(n.post, Date.now()));
   }
-  for (const b of ['gn-yes', 'gn-preview', 'gn-send']) prop($('[data-hs-act="' + b + '"]'), 'disabled', st.pending);
+  for (const b of ['gn-yes', 'gn-preview', 'gn-send', 'gn-say']) prop($('[data-hs-act="' + b + '"]'), 'disabled', st.pending);
   text($('.gn-said'), st.said);
 }
 
@@ -212,6 +213,12 @@ export function actAnnounce(ctx, root, action, ev, btn) {
       await read(ctx, s, root);
       if (!s.said) s.said = t('gmtools.an_sent');
     },
+    /* one line in everyone's chat, stamped Game Master by the server */
+    'gn-say': async (s) => {
+      const box = $('.gn-line'), r = await gmSay(ctx.account, box.value);
+      if (!r.ok) { refused(ctx, s, r); return; }
+      box.value = ''; s.said = t('gmtools.an_said');
+    },
     'gn-yes': async (s) => {
       const a = s.ask, starts = a && a.move ? msOf($('.gn-new-start').value) : null;
       if (!a) return;
@@ -227,4 +234,4 @@ export function actAnnounce(ctx, root, action, ev, btn) {
   return false;
 }
 
-export const ANNOUNCE = Object.freeze({ id: 'announce', label: 'gmtools.tab_announce', acts: 'gn-', html: () => '', patch: patchAnnounce, act: actAnnounce });
+export const ANNOUNCE = Object.freeze({ id: 'announce', label: 'gmtools.tab_announce', acts: Object.freeze(['gn-']), patch: patchAnnounce, act: actAnnounce });

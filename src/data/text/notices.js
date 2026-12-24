@@ -15,5 +15,12 @@ export const NOTICES_TEXT = Object.freeze({
   canceled: 'Shutdown Canceled',
   online: 'Server Online',
   notice: 'Announcement',
+  returned: 'Item Returned by the Game Master',
+  return_undone: 'Item Return Canceled',
+  item: 'Item',
+  placed: 'Placed In',
+  storage: 'Storage',
+  gold_taken: 'Gold Taken Back',
+  gold_back: 'Gold Returned',
   close: 'Close',
 });

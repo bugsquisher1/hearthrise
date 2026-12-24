@@ -48,6 +48,9 @@ export const TOWN_LINES = Object.freeze({
   'Havora server shutdown canceled': 'Server shutdown canceled.',
   'Havora server online': 'The server is back online.',
   'Havora announcement: {said}': 'Announcement: {said}',
+  /* Find the Game Master (2075-gm-find.sql) */
+  'Havora {hero} found the Game Master ({n} of 3)': '{hero} found the Game Master ({n}/3).',
+  'Havora find the game master is over': 'Find the Game Master ended.',
   /* an event a Game Master made (2060-gm-events.sql hr_gm_events_announce), its name and its line the server's: last, so each line above is read first */
   'Havora {event}: +{pct}% Level XP until {when}': '{event}: +{pct}% Level XP. Ends in {left}.',
   'Havora {event}: +{pct}% Rare Drop Chance in {hunt} until {when}': '{event}: +{pct}% Rare Drop Chance in {hunt}. Ends in {left}.',

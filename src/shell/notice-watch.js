@@ -5,6 +5,7 @@
 // One in town asks nothing for a long while, so System's line, which the server pushes to everyone, is the word to read again, a few seconds
 // apart from everyone else's. The bar (notice-bar.js), its words and its sheet load the first time there is something to show.
 // A closed one stays closed until it changes, or a shutdown comes to its next mark (an hour, a quarter, five minutes, one): then it is said again.
+// An item the Game Master gave back is said until its owner closes it, on any device: the server keeps that (hr_return_seen).
 // Nothing here gates or stops anything: a shutdown is the server's.
 // ════════════════════════════════════════════════════════════════════════
 import { noticesOf } from '../session/notice-sections.js';
@@ -21,10 +22,10 @@ const SPREAD_MS = 8000;
 /** What a closed notice is remembered by: the same until it changes, or its shutdown comes to a nearer mark. Pure. */
 export const closedKey = (n, nowMs) => {
   const left = (n.startsMs - nowMs) / 60000;
-  return [n.id, n.state, n.changedMs, n.kind === 'shutdown' && n.state === 'on' ? (left <= 0 ? 'now' : MARKS.filter((m) => left <= m).pop() || 'far') : ''].join(':');
+  return [n.kind + n.id, n.state, n.changedMs, n.kind === 'shutdown' && n.state === 'on' ? (left <= 0 ? 'now' : MARKS.filter((m) => left <= m).pop() || 'far') : ''].join(':');
 };
 /** Is this one still to be shown at `nowMs`? The server's view leaves them out too; between two answers the page does. Pure. */
-export const stillUp = (n, nowMs) => (n.state === 'on' ? n.kind === 'shutdown' || nowMs < n.untilMs : nowMs < n.changedMs + 600000);
+export const stillUp = (n, nowMs) => (n.kind === 'returned' ? true : n.state === 'on' ? n.kind === 'shutdown' || nowMs < n.untilMs : nowMs < n.changedMs + 600000);
 
 /** @returns {{ destroy(): void }} */
 export function mountNoticeWatch(win, account) {
@@ -40,7 +41,7 @@ export function mountNoticeWatch(win, account) {
     asking = true;
     Promise.all([lateImport(BAR_URL), sheet()]).then(([m]) => {
       if (gone) return;
-      bar = m.createNoticeBar(win.document, (n) => { const c = viewed(); closed.add(closedKey(n, c ? c.serverNow() : Date.now())); paint(); });
+      bar = m.createNoticeBar(win.document, (n) => { const c = viewed(); closed.add(closedKey(n, c ? c.serverNow() : Date.now())); if (c && n.kind === 'returned') Promise.resolve(c.returnSeen(n.id)).catch(() => {}); paint(); });
       paint();
     }, () => { asking = false; });
   }

@@ -95,7 +95,7 @@ declare
   v_uid uuid := auth.uid(); v_no jsonb; v_rows jsonb;
 begin
   -- GM-RECORD (2072-gm-record.sql): RESTATED WHOLE from 1425-working-heroes.sql's image (WORKING-HEROES: an idle hero's open trade job, as its stage
-  -- and the good it makes). Each hero also says its Depth, since when, and when its account joined.
+  -- and the good it makes). Each hero also says its Depth, since when, its look (what the town draws), and when its account joined.
   v_no := public.hr_gm_open(v_uid, 'online', null, null, null, null);
   if v_no is not null then return v_no; end if;
   if not public.hr_rate_ok(v_uid, 'gm:read', 120, interval '1 minute') then
@@ -104,6 +104,7 @@ begin
     select public.hr_character_name(ps.user_id, ps.slot) as name, jsonb_build_object(
              'id', ps.user_id, 'slot', ps.slot, 'name', public.hr_character_name(ps.user_id, ps.slot),
              'level', public.hr_char_level(ps.level_xp),
+             'look', (select jsonb_build_object('outfit', k->'outfit'->>'id', 'role', k->>'role', 'colors', k->'colors') from public.hr_town_look(ps.user_id, ps.slot) k),
              'hunt', h.hunt_id, 'leaving', h.leave_at is not null, 'depth', case when h.id is not null then i.danger end,
              'job', case when h.id is null and ps.active_kind <> 'idle' then ps.active_kind
                          when h.id is null and tj.id is not null then case when tk.stage = 'gather' then 'gather' else 'artisan' end end,
@@ -128,23 +129,23 @@ begin
     'joined_today', (select count(*) from public.profiles u where u.created_at > now() - interval '24 hours' and exists (select 1 from public.player_state p where p.user_id = u.id))));
 end $fn$;
 
-create or replace function public.hr_gm_account(p_user uuid)
+create or replace function public.hr_gm_account(p_target uuid)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare v_uid uuid := auth.uid(); v_no jsonb; v_joined timestamptz;
 begin
-  v_no := public.hr_gm_open(v_uid, 'account', p_user, null, null, null);
+  v_no := public.hr_gm_open(v_uid, 'account', p_target, null, null, null);
   if v_no is not null then return v_no; end if;
   if not public.hr_rate_ok(v_uid, 'gm:read', 120, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
-  select u.created_at into v_joined from public.profiles u where u.id = p_user;
-  if p_user is null or (v_joined is null and not exists (select 1 from public.player_state p where p.user_id = p_user)) then
+  select u.created_at into v_joined from public.profiles u where u.id = p_target;
+  if p_target is null or (v_joined is null and not exists (select 1 from public.player_state p where p.user_id = p_target)) then
     return public.hr_gm_close(v_uid, 'account', null, null, null, null, jsonb_build_object('ok', false, 'error', 'no_player')); end if;
-  return public.hr_gm_close(v_uid, 'account', p_user, null, null, null, jsonb_build_object('ok', true, 'now', clock_timestamp(), 'account', jsonb_build_object(
-    'id', p_user, 'joined', v_joined, 'seen', (select max(p.last_seen_at) from public.player_state p where p.user_id = p_user),
-    'online', exists (select 1 from public.character_presence c where c.user_id = p_user and c.seen_at > now() - interval '75 seconds'),
-    'gold', public.hr_purse_of(p_user), 'gm', public.hr_gm_walled(p_user), 'banned', exists (select 1 from public.hr_bans b where b.user_id = p_user),
-    'muted_until', public.hr_chat_muted_until(p_user),
-    'bugs', (select count(*) from public.bug_reports b where b.user_id = p_user and not coalesce(b.resolved, false)),
-    'reports', (select count(*) from public.hr_player_reports r where r.target_user = p_user), 'reports_open', (select count(*) from public.hr_player_reports r where r.target_user = p_user and r.status = 'open'),
+  return public.hr_gm_close(v_uid, 'account', p_target, null, null, null, jsonb_build_object('ok', true, 'now', clock_timestamp(), 'account', jsonb_build_object(
+    'id', p_target, 'joined', v_joined, 'seen', (select max(p.last_seen_at) from public.player_state p where p.user_id = p_target),
+    'online', exists (select 1 from public.character_presence c where c.user_id = p_target and c.seen_at > now() - interval '75 seconds'),
+    'gold', public.hr_purse_of(p_target), 'gm', public.hr_gm_walled(p_target), 'banned', exists (select 1 from public.hr_bans b where b.user_id = p_target),
+    'muted_until', public.hr_chat_muted_until(p_target),
+    'bugs', (select count(*) from public.bug_reports b where b.user_id = p_target and not coalesce(b.resolved, false)),
+    'reports', (select count(*) from public.hr_player_reports r where r.target_user = p_target), 'reports_open', (select count(*) from public.hr_player_reports r where r.target_user = p_target and r.status = 'open'),
     'heroes', (select coalesce(jsonb_agg(jsonb_build_object('slot', ps.slot, 'name', public.hr_character_name(ps.user_id, ps.slot), 'level', public.hr_char_level(ps.level_xp),
         'role', (select s.sheet->>'role' from public.hr_character_sheets s where s.user_id = ps.user_id and s.slot = ps.slot),
         'hunt', h.hunt_id, 'leaving', h.leave_at is not null, 'depth', case when h.id is not null then i.danger end,
@@ -159,7 +160,7 @@ begin
       left join public.character_presence cp on cp.user_id = ps.user_id and cp.slot = ps.slot
       left join public.trade_jobs tj on tj.user_id = ps.user_id and tj.slot = ps.slot and tj.settled_at is null and tj.ends_at > now()
       left join public.hr_trade_kinds tk on tk.kind = tj.kind
-     where ps.user_id = p_user))));
+     where ps.user_id = p_target))));
 end $fn$;
 
 do $grants$
@@ -180,7 +181,7 @@ end $grants$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_gm_record', 'hr_gm_account');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_gm_record', 'p_before bigint, p_all boolean', 'authenticated', 'added 2072-gm-record.sql: the Game Master''s own journal, fifty rows a page; refuses anyone but an unlocked GM account'),
-  ('hr_gm_account', 'p_user uuid', 'authenticated', 'added 2072-gm-record.sql: one account and its heroes, no email, address or message; refuses anyone but an unlocked GM account; journalled');
+  ('hr_gm_account', 'p_target uuid', 'authenticated', 'added 2072-gm-record.sql: one account and its heroes, no email, address or message; refuses anyone but an unlocked GM account; journalled');
 insert into public.hr_gm_wall_allow (rpc, why) values ('hr_gm_record', 'the powers'), ('hr_gm_account', 'the powers')
 on conflict (rpc) do update set why = excluded.why;
 

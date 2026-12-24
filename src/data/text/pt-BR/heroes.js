@@ -1,5 +1,8 @@
 // src/data/text/pt-BR/heroes.js — src/data/text/heroes.js in Brazilian Portuguese, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.json.
 export const HEROES = {
+  inspect_found: 'Mestre do Jogo Encontrado',
+  inspect_found_n: '{n}/3',
+  inspect_won: 'Título Conquistado',
   create_preview: 'Herói',
   strip_ally_town: 'Na cidade',
   inspect_hp: 'Vida máxima',

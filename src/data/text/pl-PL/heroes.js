@@ -1,5 +1,8 @@
 // src/data/text/pl-PL/heroes.js — src/data/text/heroes.js in Polish, row for row (tests/lang-pack.mjs). Words: tools/lang/glossary.pl.json.
 export const HEROES = {
+  inspect_found: 'Znaleziono Mistrza Gry',
+  inspect_found_n: '{n}/3',
+  inspect_won: 'Zdobyty Tytuł',
   create_preview: 'Bohater',
   strip_ally_town: 'W mieście',
   inspect_hp: 'Maks. zdrowie',

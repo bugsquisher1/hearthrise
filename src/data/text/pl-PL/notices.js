@@ -10,5 +10,12 @@ export const NOTICES = {
   canceled: 'Wyłączenie Odwołane',
   online: 'Serwer Działa',
   notice: 'Ogłoszenie',
+  returned: 'Przedmiot Zwrócony przez Mistrza Gry',
+  return_undone: 'Zwrot Przedmiotu Anulowany',
+  item: 'Przedmiot',
+  placed: 'Umieszczono W',
+  storage: 'Magazyn',
+  gold_taken: 'Odebrane Złoto',
+  gold_back: 'Zwrócone Złoto',
   close: 'Zamknij',
 };

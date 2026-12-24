@@ -157,7 +157,7 @@
 :root[data-ui="iron"] .wk-cover > i.is-miss { background: repeating-linear-gradient(135deg, var(--k-void) 0 3px, color-mix(in srgb, var(--k-loss) 40%, var(--k-void)) 3px 6px); }
 :root[data-ui="iron"] .wk-supply { display: flex; align-items: center; gap: calc(5 * var(--m-ap)); font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; color: var(--k-ink); }
 :root[data-ui="iron"] .wk-supply.is-short .wk-supply-w { color: var(--k-loss); }
-:root[data-ui="iron"] .wk-supply-w[title] { border-bottom: 1px dotted var(--k-label); cursor: help; }
+:root[data-ui="iron"] :is(.wk-supply-w, .wk-facts [data-f="tool"] > b, .wk-tool-tip)[title] { border-bottom: 1px dotted var(--k-label); cursor: help; }
 :root[data-ui="iron"] .wk-go { margin-left: auto; }
 :root[data-ui="iron"] .wk .wk-go > button { margin: 0; }
 :root[data-ui="iron"] .wk-facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: calc(.5 * var(--m-ap)); }

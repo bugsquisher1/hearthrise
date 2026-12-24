@@ -11,6 +11,11 @@
         "bytes": 19972,
         "on": "2026-11-18",
         "why": "first pin (lane/b-edge-trim, arch audit item 4): hr-accrue after the crew-settle cut and the engine-only map index, 3,142,985 -> 3,044,181 bytes; bug-report-bridge as it stands"
+      },
+      {
+        "bytes": 20836,
+        "on": "2026-12-24",
+        "why": "the post to Discord moved to relay.js, which retries one rate limit and names the report whose screenshot did not arrive"
       }
     ],
     "hr-accrue": [

@@ -82,7 +82,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
    and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8), and the Mage's two
    70% mana gates out (the decision audit, 2026-12-22), and each weapon type's own moves (2026-12-23). */
-const BAR_MIGRATION = 'supabase/migrations/1933-weapon-abilities-bar.sql';
+const BAR_MIGRATION = 'supabase/migrations/1970-javelin-bar.sql';   // the Off-Tank's six slots (2026-12-23)
 
 async function load(root) {
   const M = await loadCore(root);

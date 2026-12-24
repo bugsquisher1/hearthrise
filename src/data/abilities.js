@@ -400,7 +400,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 8,
     target: 'enemy', hitPm: 560, base: [5, 9], status: 'chill', turnsMs: 4000 }),
   ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 6000, mana: 6, target: 'line', len: 3,
-    maxHits: 2, hitPm: 780, base: [7, 13], status: 'bleed' }),
+    maxHits: 2, hitPm: 780, base: [7, 13], status: 'bleed', trigger: [] }),
   ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 9000, mana: 10, unlock: 5,
     target: 'area', hitPm: 420, base: [3, 6] }),
   ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy',

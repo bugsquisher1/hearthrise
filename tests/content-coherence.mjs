@@ -100,7 +100,7 @@ export async function real() {
     /* CC-9: the grounds not open yet (src/data/hunts.js staged) and the band numbers they move on open grounds the day they open */
     staged: Object.keys(HUNT_INDEX).filter((g) => HUNT_INDEX[g] && HUNT_INDEX[g].staged === true).sort(), opening: plain(OPENING_MOVES || {}), bandKeys: [...BAND_KEYS],
     /* `takes`: a node or a Signature may still name the shared move a live row took over from (abilities.js) */
-    moves: Object.values(ABILITIES).filter((a) => a.active).map((a) => a.id), takes: Object.fromEntries(Object.values(ABILITIES).filter((a) => a.active && a.takes).map((a) => [a.id, a.takes])), art: [...ABILITY_ART],
+    moves: Object.values(ABILITIES).filter((a) => a.active).map((a) => a.id), pair: Object.fromEntries(Object.values(ABILITIES).filter((a) => a.active && a.pair).map((a) => [a.id, a.pair])), takes: Object.fromEntries(Object.values(ABILITIES).filter((a) => a.active && a.takes).map((a) => [a.id, a.takes])), art: [...ABILITY_ART],
     families: Object.entries(RUNE_FAMILIES).filter(([, f]) => !f.hidden).map(([id]) => id),
     weaponTypes: [...DISCIPLINE_IDS],
     talents: { live: !!roads.ROAD_RULES.live, roads: plain(roads.ROADS.map((r) => ({ id: r.id, weapon: r.weapon }))) },
@@ -209,7 +209,8 @@ export function problems(d) {
     const rows = Object.values(d.signatures.rows);
     /* (a Signature works with a move it names, or one its rules listen to by name: the Brewer's Apron and both of the Staff's party heals) */
     const hears = (s, m) => s.move === m || (s.move && s.move === was(m)) || (s.reacts || []).some((r) => r.of === m);
-    for (const m of d.moves) if (!rows.some((s) => hears(s, m))) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
+    /* (the later half of a pair answers to every name its early one does: src/data/abilities.js isMove) */
+    for (const m of d.moves) if (!rows.some((s) => hears(s, m) || ((d.pair || {})[m] && hears(s, d.pair[m])))) owe('signatures', d.signatures.live, 'move ' + m + ': no Signature');
     for (const f of d.families) if (!rows.some((s) => s.family === f)) owe('signatures', d.signatures.live, 'rune family ' + f + ': no Signature');
   }
   /* CC-6 */

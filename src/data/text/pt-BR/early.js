@@ -12,6 +12,7 @@ export const EARLY = {
   rc_offtank: 'Segundo Tanque',
   rc_healer: 'Curandeiro',
   rc_ranger: 'Patrulheiro',
+  rc_offtank: 'Segundo Tanque',
   rc_mage: 'Mago',
   rc_melee: 'Corpo a Corpo',
   rc_damage: 'Dano',

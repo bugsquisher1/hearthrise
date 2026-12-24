@@ -779,7 +779,7 @@ function canShoot(f) {
 }
 const heroesOn = (f) => (Array.isArray(f.roster) ? f.roster.filter((h) => h && Number.isInteger(h.slot)) : null);
 /* The party's seats whose role a lesson can name (the server's seats: { name, role }), in seat order */
-const SEAT_ROLES = Object.freeze(['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+const SEAT_ROLES = Object.freeze(['tank', 'melee_dps', 'ranger', 'skirmisher', 'mage', 'healer']);
 const sewerSeats = (f) => (Array.isArray(f.partySeats) ? f.partySeats.filter((s) => s && s.name && SEAT_ROLES.includes(s.role)) : []);
 /* The account's other heroes playing and outside this hero's party (the roster's names against the server's seat names), or null while
    either is unknown. A HUNTING HERO IS ONE OF THEM (QA pass 16 B: the recruits gathered on a recruit's tab and left the first hero, out
@@ -1176,7 +1176,7 @@ const slotOf = (f, test) => (Array.isArray(f.slots) ? f.slots.findIndex((s) => o
 export const wasteAt = (amount, pct, max) => amount - Math.round((max * (100 - pct)) / 100);
 /* The armor weight a role's first card calls right: src/data/hunt-roles.js WEIGHT_FOR_ROLE (moved there with the upgrade pick, src/core/upgrade-pick.js). */
 export { WEIGHT_FOR_ROLE };
-export const ROLE_WORDS = Object.freeze({ tank: 'a shield tank', melee_dps: 'a Melee hero', ranger: 'a Ranger', mage: 'a Mage', healer: 'a Healer' });
+export const ROLE_WORDS = Object.freeze({ tank: 'a shield tank', melee_dps: 'a Melee hero', ranger: 'a Ranger', skirmisher: 'an Off-Tank', mage: 'a Mage', healer: 'a Healer' });
 /* THE CARDS STATED FROM THE FACTS (Tyler 2026-11-16: a coach card is a short title and ONE line that names the press, tests/copy-lint.mjs coach-card).
    A builder fills its coach.js row from the facts (the slot, the item, the rune), rings what it names, and answers null when it cannot be stated truly. */
 const SAY = Object.freeze({

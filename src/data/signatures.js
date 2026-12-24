@@ -249,8 +249,9 @@ export const SIGNATURES = Object.freeze({
   /* ── BATCH 3 (lane/signatures-batch-3) ── */
   bannermans_pavise: sig({ id: 'bannermans_pavise', n: 1, name: 'Bannerman\'s Pavise', slot: 'shield', move: 'challenge',
     home: { kind: 'monster', id: 'bannerman' }, best: { seat: 'tank', ground: 'muster_barrows' },
-    tip: 'Challenge: your party takes 12.5% less damage for 3s',
-    reacts: [{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 }] }),
+    tip: 'Challenge or Pinning Throw: your party takes 12.5% less damage for 3s',
+    reacts: [{ on: 'taunt', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 },
+      { on: 'hit', of: 'pinning_throw', do: 'boon', to: 'party', status: 'guarded', pw: 1250, ms: 3000 }] }),
   lock_keepers_chain: sig({ id: 'lock_keepers_chain', n: 19, name: 'Lock-Keeper\'s Chain', slot: 'necklace', move: 'spring_tide',
     home: { kind: 'chest', id: 'gold' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'Party members take 4% less damage while Spring Tide or Held Breath recharges',
@@ -296,8 +297,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'ally_hit', belowPm: 300, do: 'heal', to: 'target', pm: 30, clockMs: 20000, per: 'target' }] }),
   teamsters_mitts: sig({ id: 'teamsters_mitts', n: 33, name: 'Teamster\'s Mitts', slot: 'gloves', move: 'power_strike',
     home: { kind: 'monster', id: 'dead_teamster' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
-    tip: 'Power Strike, Shield Bash, Lunge, Press On or Crack Plate: the next attack on you deals half damage',
-    reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }] }),
+    tip: 'Power Strike, Shield Bash, Lunge, Press On, Crack Plate or Finishing Throw: the next attack on you deals half damage',
+    reacts: [{ on: 'cast', of: 'power_strike', do: 'boon', to: 'self', status: 'braced' }, { on: 'cast', of: 'finishing_throw', do: 'boon', to: 'self', status: 'braced' }] }),
   drowned_signet: sig({ id: 'drowned_signet', n: 38, name: 'Drowned Signet', slot: 'ring',
     home: { kind: 'monster', id: 'captain_hask' }, best: { seat: 'ranger', ground: 'muster_barrows' },
     /* (2026-12-23: a boss's last quarter is about five moments an hour on Muster and read 0.1% party XP, so any target starts it, at half) */
@@ -361,8 +362,8 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'interrupt', of: 'stagger', do: 'shield', pm: 100 }] }),
   ledgehide_breeches: sig({ id: 'ledgehide_breeches', n: 47, name: 'Ledgehide Breeches', slot: 'pants', move: 'parry',
     home: { kind: 'monster', id: 'ledge_wyvern' }, best: { seat: 'melee_dps', ground: 'wyvern_roost' },
-    tip: 'Parry also guards an ally: it can answer a monster next to you winding up a blow at another hero',
-    reacts: [{ on: 'windup', within: 1, do: 'cast', move: 'parry' }] }),
+    tip: 'Parry also guards an ally: it can answer a monster next to you winding up a blow at another hero. Shield Brace or Hold Ground: gain a shield for 8% of max health',
+    reacts: [{ on: 'windup', within: 1, do: 'cast', move: 'parry' }, { on: 'cast', of: 'shield_brace', do: 'shield', pm: 80 }] }),
   troll_pickers_hooks: sig({ id: 'troll_pickers_hooks', n: 48, name: 'Troll Picker\'s Hooks', slot: 'weapon', weapon: 'axe', move: 'gash',
     home: { kind: 'monster', id: 'troll_picker' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'Gash hits 3 or more: your next Rend deals 40% more damage',
@@ -372,7 +373,7 @@ export const SIGNATURES = Object.freeze({
   /* the Tanyards: Mother Brannock's strop, the leather she hones the flesher's knives on (base dragonhide_belt) */
   fleshers_strop: sig({ id: 'fleshers_strop', n: 49, name: 'Flesher\'s Strop', slot: 'belt', move: 'precision_shot',
     home: { kind: 'monster', id: 'mother_brannock' }, best: { seat: 'ranger', ground: 'the_tanyards' },
-    tip: 'Precision Shot, Barbed Arrow or Siege Bolt: hits again for 70% of its damage',
+    tip: 'Precision Shot, Barbed Arrow, Siege Bolt, Impale or Barbed Spear: hits again for 70% of its damage',
     reacts: [{ on: 'hit', of: 'precision_shot', do: 'echo', pm: 700, ms: 500 }] }),
   /* the Lime Kilns: the Burnmaster's tally of the dead he burned for lime (base ember_necklace). Quicklime and water: a Fireball on a
      chilled monster cracks it */

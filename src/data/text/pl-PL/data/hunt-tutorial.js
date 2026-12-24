@@ -52,6 +52,7 @@ export const HUNT_TUTORIAL = {
   Help: 'Pomoc',
   'a shield tank': 'tank z tarczą',
   'a Melee hero': 'bohater do walki wręcz',
+  'an Off-Tank': 'drugi tank',
   'a Ranger': 'Strzelec',
   'a Mage': 'Mag',
   'a Healer': 'Uzdrowiciel',

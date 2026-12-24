@@ -2582,7 +2582,7 @@ const MUTANTS = [
   ['the pull leader is back to role order (LV-PULL, bug #61)', 'src/core/hunt/pull-cycle.js', '  return holderTank(inst).id;\n', '  return byRole;\n', /^LV-PULL/],
   /* a peer's Level or skill gained mid-hunt (LV-PULL viewed, lane/d-flat-party-xp): the commit names the peers' keys, the browser judges them */
   ['the commit names no peer keys (LV-PULL)', 'supabase/functions/hr-accrue/hunt-settle.js',
-    'seeds: liveSeeds(inst, out.worldSwingTo), ...(peers ? { peers } : {}) };', 'seeds: liveSeeds(inst, out.worldSwingTo) };', /^LV-PULL: .*viewed/],
+    'seeds: liveSeeds(inst, out.worldSwingTo, swingsPast(out.settledTo, nowMs)), ...(peers ? { peers } : {}) };', 'seeds: liveSeeds(inst, out.worldSwingTo, swingsPast(out.settledTo, nowMs)) };', /^LV-PULL: .*viewed/],
   ["the browser never judges a commit's peer keys (LV-PULL)", 'src/hunt-view/live-engine.js',
     'if (Object.hasOwn(st.peers, k) && st.peers[k] !== v) return true;', 'if (false) return true;', /^LV-PULL: .*viewed/],
   ["a peer's key is its setup alone (LV-PULL)", 'src/core/member.js',

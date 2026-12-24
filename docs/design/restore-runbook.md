@@ -61,6 +61,8 @@ node tools/deploy-edge.local.mjs --pack <the live engine's hash>        # dry ru
 node tools/step-back.local.mjs keep --release vX.Y.Z --from <live main> --to <release sha> --go
 ```
 
+`--release` is the version as `vX.Y.Z`: `ship-release --try-back` reads the copy before the first server file and refuses without one of that name.
+
 Then the server files, the engine and the site, as always. `back --try` afterwards runs the way back, checks it and rolls it back: about a second in
 which saves wait, and nothing changes. It is the proof that the way back fits the live game.
 
@@ -69,14 +71,29 @@ which saves wait, and nothing changes. It is the proof that the way back fits th
 1. Tell the players (A2, `deploy`).
 2. If the save rounds are on (A5), turn them off: `select public.hr_tick_rounds(0, 0);`
 3. `node tools/step-back.local.mjs back --go`. One transaction. It refuses whole, and changes nothing, if anything would not read back as kept. A refusal
-   for a lock wait is safe to run again a minute later.
+   for a lock wait, or for passing its limit of 30 seconds, is safe to run again a minute later. **After a network error, run `status` first**: it may
+   have finished. A `back_at` that is not null means it did, so go to step 4.
 4. At once: `node tools/rollback.local.mjs edge --go`. Until the old engine is up, hunts wait and lose nothing.
 5. `node tools/rollback.local.mjs client --go`. **Never** `functions --go` here: the step back has put every function back.
 6. Reload, open a hero, look at its Talents, start a hunt, reload again.
 
 *What players keep:* all play since the release: Levels, gold, items, trades, heroes. *What does not come back:* choices only the new game has (its Talents,
 saved builds and settings), which are set aside in `hr_stepback."lost:<table>"`, not deleted; an item only the new game has becomes its old twin, one for
-one, and one listed on the Market goes to Storage; a Rare keeps a new Trait that does nothing in the old game; each open hunt starts its current fight again.
+one, one listed on the Market goes to Storage, and a job still making one makes the twin; an ability saved on the action bar that the old game lacks
+leaves its slot empty; a Rare keeps a new Trait that does nothing in the old game; each open hunt starts its current fight again.
+
+*Rehearsed on the real files* (2026-12-24, local copies only: PostgreSQL 17, the replayed chain of `2ead1fb0e6`, 40 heroes in the database, 24 of them
+hunting on the old engine, then every server file of the big update but the character wipe, then play on the new engine and planted new-game rows: Talents,
+saved builds, bolts in every place a hero holds them, then the step back and the old engine again):
+
+| Tip of `claude/rares-multi-select` | Definitions and game data | Heroes | Play after it, on the old engine |
+|---|---|---|---|
+| `a53fedb79a` | as kept, on a database with no heroes | none | not played |
+| `4b42c6f0ab` | as kept | 24/24 old Talents, 12/12 builds, gold, XP and item totals equal, 40/40 load | hunts settle, 0 refusals |
+| `eac8922b20` | as kept | the same, 40/40 load, and an open Steel Bolts job settles into Steel Arrows | 50 of 50 hunts settle, 0 refusals |
+
+About 1.1 s each time. One difference stays: `hero_talent_log_verb_check` comes back `NOT VALID`, because the log keeps rows with the new game's verbs.
+Never run on the live game, and `--try` there is still the proof that it fits.
 
 The release can go out again later: `drop --go`, `keep` again, then its files. Once a release has stood for a few days, `drop --go` deletes the copy.
 

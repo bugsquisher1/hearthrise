@@ -79,7 +79,7 @@ const DEFS = `
   union all
   select 'view', c.oid::regclass::text, pg_get_viewdef(c.oid), null from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname in ${SCHEMAS} and c.relkind in ('v', 'm')`;
 
-const HEAD = `set local search_path = pg_catalog;\nset local lock_timeout = '5s';\nset local check_function_bodies = false;\nset local client_min_messages = warning;\n`;
+const HEAD = `set local search_path = pg_catalog;\nset local lock_timeout = '5s';\nset local statement_timeout = '30s';\nset local check_function_bodies = false;\nset local client_min_messages = warning;\n`;
 
 /**
  * The keep: one script, one transaction, taken right before the release's first file. Refuses when a kept copy is already there. Pure.
@@ -166,6 +166,11 @@ export const RELEASE_STEPS = Object.freeze({
     update public.hunt_equip_pending e set item_id = t.old_id from sb_twin t where e.item_id = t.new_id;
     update public.hunt_bag_pending e set item_id = t.old_id from sb_twin t where e.item_id = t.new_id;
     update public.player_hunt_presets p set gear = jsonb_set(p.gear, '{ammo}', to_jsonb(t.old_id)) from sb_twin t where p.gear->>'ammo' = t.new_id;
+    -- a job still being worked makes the twin: its recipe and what it puts in Storage; its kind and its terms stay, so it settles as it began
+    update public.trade_jobs j set face = t.old_id,
+           recipe = case when exists (select 1 from public.hr_trade_recipes o where o.recipe = j.recipe) then j.recipe else regexp_replace(j.recipe, '^bolt_', 'arrow_') end
+      from sb_twin t where j.face = t.new_id and j.settled_at is null;
+    get diagnostics v_n = row_count; v_said := v_said || jsonb_build_object('open_jobs_making_the_old_twin', v_n);
     -- goods for sale come home to Storage as the twin: a posted listing cannot change its item
     for r in select l.id, l.user_id, t.old_id, l.qty from public.market_listings l join sb_twin t on t.new_id = l.item_id loop
       insert into public.account_bank as b (user_id, item_id, qty, updated_at) values (r.user_id, r.old_id, r.qty, now()) on conflict (user_id, item_id) do update set qty = b.qty + excluded.qty;

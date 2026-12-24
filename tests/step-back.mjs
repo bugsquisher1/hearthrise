@@ -37,9 +37,11 @@ revoke all on function public.hr_sb_read(text) from public, anon;
 grant execute on function public.hr_sb_read(text) to authenticated;
 create function public.hr_sb_gone() returns trigger language plpgsql as $f$ begin return new; end $f$;
 create trigger sb_old after insert on public.hr_sb_row for each row execute function public.hr_sb_gone();
+insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_arrows","name":"Planted Arrows"}')).* from public.hr_items i where i.item_id = 'steel_arrows';
+insert into public.hr_trade_recipes select (jsonb_populate_record(r, '{"recipe":"arrow_b9","face":"planted_arrows","name":"Fletch Planted Arrows"}')).* from public.hr_trade_recipes r where r.recipe = 'arrow_b2';
 insert into auth.users (id) values ('${U}') on conflict do nothing;
 insert into public.player_state (user_id, slot) values ('${U}', 0) on conflict do nothing;
-insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'iron_arrows', 40), ('${U}', 0, 'steel_arrows', 3);`;
+insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'iron_arrows', 40), ('${U}', 0, 'planted_arrows', 3);`;
 export const RELEASE = `
 drop trigger sb_old on public.hr_sb_row;
 drop function public.hr_sb_gone();
@@ -54,7 +56,8 @@ alter table public.hr_sb_row drop constraint hr_sb_row_kind_check;
 alter table public.hr_sb_row drop column was, add column takes text;
 update public.hr_sb_row set kind = 'z', takes = 'q';
 insert into public.hr_sb_row (id, kind) values ('three', 'z');
-insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"steel_bolts","name":"Steel Bolts"}')).* from public.hr_items i where i.item_id = 'steel_arrows' on conflict do nothing;
+insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"planted_bolts","name":"Planted Bolts"}')).* from public.hr_items i where i.item_id = 'planted_arrows';
+insert into public.hr_trade_recipes select (jsonb_populate_record(r, '{"recipe":"bolt_b9","kind":"bolt","face":"planted_bolts","name":"Fletch Planted Bolts"}')).* from public.hr_trade_recipes r where r.recipe = 'arrow_b9';
 create function public.hr_sb_tell() returns trigger language plpgsql as $f$ begin return new; end $f$;
 create trigger sb_new after insert on public.hr_sb_row for each row execute function public.hr_sb_tell();
 alter table public.player_state add column sb_pick int;`;
@@ -62,8 +65,10 @@ alter table public.player_state add column sb_pick int;`;
 const PLAY = `
 update public.player_state set sb_pick = 4, level_xp = level_xp + 5000 where user_id = '${U}';
 update public.player_inventory set qty = qty + 9 where user_id = '${U}' and item_id = 'iron_arrows';
-insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'steel_bolts', 11);
-insert into public.account_bank (user_id, item_id, qty) values ('${U}', 'steel_bolts', 6);`;
+insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'planted_bolts', 11);
+insert into public.account_bank (user_id, item_id, qty) values ('${U}', 'planted_bolts', 6);
+insert into public.trade_jobs (user_id, slot, idem, recipe, kind, trade, face, band, rung, level, count, fee, inputs, took, seed, started_at, ends_at)
+  select '${U}', 0, gen_random_uuid(), r.recipe, r.kind, r.trade, r.face, r.band, r.rung, 40, 1, 0, r.inputs, '{}', 7, now() - interval '9 hours', now() - interval '1 hour' from public.hr_trade_recipes r where r.recipe = 'bolt_b9';`;
 
 const SHAPE = `select string_agg(x, E'\\n' order by x) as shape from (
   select 'col ' || table_name || '.' || column_name || ' ' || data_type || ' ' || is_nullable || ' ' || coalesce(column_default, '') as x from information_schema.columns where table_schema = 'public'
@@ -101,7 +106,15 @@ export async function rehearse(db, k = {}) {
     if (p.x !== xp.x) bad.push(`the hero's Level XP moved: ${xp.x} -> ${p.x}`);
     if (!(p.v > xp.v)) bad.push('the hero\'s version did not rise: an open page keeps the new game\'s state');
     const bag = (await db.query(`select item_id || ' ' || qty as s from public.player_inventory where user_id = '${U}' and item_id ~ 'arrows|bolts' union all select 'storage ' || item_id || ' ' || qty from public.account_bank where user_id = '${U}' order by 1`)).rows.map((r) => r.s).join(', ');
-    if (bag !== 'iron_arrows 49, steel_arrows 14, storage steel_arrows 6') bad.push(`the hero's shots: ${bag}`);
+    if (bag !== 'iron_arrows 49, planted_arrows 14, storage planted_arrows 6') bad.push(`the hero's shots: ${bag}`);
+    /* a job of the new item, open through the step back, settles into its old twin */
+    const job = await one(`select recipe, kind, face, "out" as out from public.trade_jobs where user_id = '${U}'`);
+    const end = (await one(`select public.hr_trade_job_close('${U}', 0, now(), false) as r`)).r;
+    const made = await one(`select coalesce((select sum(qty) from public.account_bank where user_id = '${U}' and item_id = 'planted_arrows'), 0)::int + coalesce((select sum(qty) from public.company_stock where user_id = '${U}' and item_id = 'planted_arrows'), 0)::int as arrows,
+      (select count(*) from public.account_bank b where b.user_id = '${U}' and not exists (select 1 from public.hr_items i where i.item_id = b.item_id))::int as unknown`);
+    if (job.recipe !== 'arrow_b9' || job.face !== 'planted_arrows' || job.kind !== 'bolt' || made.arrows !== 6 + job.out || made.unknown) bad.push(`the open job: ${JSON.stringify({ job, made, end }).slice(0, 400)}`);
+    const wait = (await one('show statement_timeout')).statement_timeout;
+    if (wait !== '30s') bad.push(`every save would wait ${wait} for a step back that hangs, not 30s`);
     const lost = await one(`select (select count(*) from ${KEEP_SCHEMA}."lost:player_state")::int as p, (select count(*) from ${KEEP_SCHEMA}."lost:hr_sb_roads")::int as r`).catch((e) => ({ why: e.message }));
     if (lost.p !== 1 || lost.r !== 1) bad.push(`what the release added was not set aside: ${JSON.stringify(lost)}`);
     const again = await db.exec(`savepoint s`).then(() => db.exec(backSql(k))).then(() => 'ran', () => 'refused');

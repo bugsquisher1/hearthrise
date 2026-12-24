@@ -80,7 +80,7 @@ const script = stepScript(readFileSync(join(ROOT, FILE), 'utf8'));
 if (process.argv.includes('--mutate')) {
   const MUTANTS = [
     ['a shut door passes', 'if [ "$code" != "200" ]; then DOWN=', 'if [ "$code" = "never" ]; then DOWN='],
-    ['the run stays green', 'echo "::error title=Hearthrise is not answering::$DOWN"\nexit 1', 'exit 0'],
+    ['the run stays green', 'echo "::error title=Hearthrise is not answering::$DOWN"', 'exit 0'],
     ['one failure pages', 'for try in $(seq 1 "$TRIES"); do', 'for try in 1; do'],
     ['the database is never asked', 'for door in site sign-in database; do', 'for door in site sign-in; do'],
     ['nothing is posted', 'if [ -n "$DISCORD_ALERT_WEBHOOK" ]; then', 'if false; then'],

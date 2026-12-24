@@ -509,7 +509,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const nextClock = await page.evaluate(() => { const el = document.querySelector('.ha-analyzer [data-clock="next"]'); return el && el.textContent; });
         if (!/^01:(2\d|30):\d\d$/.test(String(nextClock))) fails.push('HS-4 Next level in shows "' + nextClock + '"; the server sent a Level eta of ' + FIXTURE.hunt_analyzer.hero.level.eta_h + ' h');
         /* Idle: display ticks with nothing new write nothing but the running session clocks. */
-        const [idle, locales] = await page.evaluate(async () => {
+        const [idle, locales, measured, ticked, kept] = await page.evaluate(async () => {
           const paint = await import('/src/render/paint.js?v=0.1.0');
           const before = paint.writes();
           /* ...and format their numbers through format.js's one formatter: toLocaleString builds a new Intl.NumberFormat
@@ -517,10 +517,20 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           const own = Number.prototype.toLocaleString;
           let n = 0;
           Number.prototype.toLocaleString = function (...a) { n++; return own.apply(this, a); };
+          /* ...nor measure the analyzer's rows again (each read lays the whole page out), and a clock is rewritten in its own text node: a node
+             swapped is weighed by every :has() rule of the page (2026-12-24) */
+          const box = document.querySelector('.ha-analyzer .ha-scroll'), run = document.querySelector('.ha-analyzer [data-clock="session"]'), node = run.firstChild, said = run.textContent;
+          const real = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollHeight').get;
+          let reads = 0;
+          Object.defineProperty(box, 'scrollHeight', { configurable: true, get() { reads++; return real.call(this); } });
           await new Promise((ok) => setTimeout(ok, 1100));
+          delete box.scrollHeight;
           Number.prototype.toLocaleString = own;
-          return [paint.writes() - before, n];
+          return [paint.writes() - before, n, reads, run.textContent !== said, run.firstChild === node];
         });
+        if (measured > 2) fails.push('HS-2 idle display ticks measured the analyzer\'s rows ' + measured + ' times: a layout of the whole page a tick');
+        if (!ticked) fails.push('HS-2 harness: the session clock never ticked');
+        else if (!kept) fails.push('HS-2 a ticking clock swaps its text node: every :has() rule of the page is weighed again a tick');
         if (idle > 6) fails.push('HS-2 idle display ticks wrote ' + idle + ' DOM changes; only the session clocks may move');
         if (locales) fails.push('HS-2 idle display ticks made ' + locales + ' toLocaleString call(s): a number format built per number (src/render/format.js keeps one)');
         /* A new envelope: the hero is hurt, the kills rise. The same nodes carry the new numbers. */
@@ -2271,6 +2281,8 @@ const MUTANTS = [
   /* playtest v0.2.127: the Effects door opens Settings, but not on Effects (HS-12) */
   ['the Effects door opens Settings on its first page (HS-12)', 'src/shell/windows/settings.js', "if (want && SETTING_CATEGORIES.some((c) => c.id === want))", 'if (false)'],
   ['the shell rebuilds a component on every paint', 'src/shell/shell.js', 'if (render.patch) render.patch(el, ctx);', 'if (render.patch) { el.innerHTML = render(ctx); render.patch(el, ctx); }'],
+  ['the analyzer measures its rows every tick (HS-2)', 'src/shell/widgets/analyzer.js', 'if (now && SNAPPED.get(box) === now) return;', ''],
+  ['a clock swaps its text node (HS-2)', 'src/render/paint.js', 'if (s && n && n.nodeType === 3 && !n.nextSibling) n.data = s; else el.textContent = s;', 'el.textContent = s;'],
   ['keyed rows rebuild every row (HS-2: a new envelope patches the party row it drew)', 'src/render/paint.js', 'let el = held.get(k) || (kept && kept.get(k));', 'let el = null;'],
   ['a setting shows before the server confirms', 'src/shell/widgets/settings-intent.js', [["  attr(root, 'data-pending', true);\n", "  attr(root, 'data-pending', true);\n  root.__want = el;\n"],
     ["else if (key === 'stance') attr(el, 'aria-pressed', String(v === el.getAttribute('data-val')));", "else if (key === 'stance') attr(el, 'aria-pressed', String(pending ? root.__want === el : v === el.getAttribute('data-val')));"]]],

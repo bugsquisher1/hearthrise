@@ -90,7 +90,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT } = mods;
+  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -500,6 +500,27 @@ async function runTests(mods) {
     const off = harness(WM, { windows: SW, width: 1920 });
     off.wm.open('talents'); off.wm.open('character');
     eq(off.wm.openIds(), ['talents', 'character'], 'with the switch off Talents and Character stay open as today');
+  });
+  t('W46 one press is one paint (2026-12-24: a window that took another\'s place painted the whole HUD twice)', () => {
+    const { wm, events } = harness(WM, { windows: SW, width: 2560, stack: false });
+    wm.open('character');
+    const at = events.length;
+    wm.open('skills-trade');
+    eq([events.length - at, events[events.length - 1].open], [1, ['skills-trade']], 'a window taking another\'s place is told once, when both are done');
+    wm.dismiss('skills-trade');
+    eq([events.length - at, events[events.length - 1].open], [2, ['character']], 'a window shut, and the one it replaced back, is told once');
+  });
+  t('H-FOLD the fold width is read off the page once (2026-12-24: a style read a widget, in the middle of each paint)', () => {
+    let reads = 0;
+    const doc = { documentElement: { hasAttribute: () => false, getAttribute: () => null, setAttribute() {}, removeAttribute() {}, dataset: {} } };
+    const host = { document: doc, innerWidth: 1100, innerHeight: 800, getComputedStyle: () => { reads++; return { getPropertyValue: () => '1280px' }; } };
+    const hud = SH.createShellHud({ host, opts: { character: null }, wm: { isOpen: () => false }, phoneMq: { matches: false } });
+    const folded = () => hud.rows().map((r) => hud.layoutOf(r.id).folded === true);
+    ok(folded().includes(true), 'no widget starts folded under the fold width');
+    folded();
+    eq(reads, 1, 'style reads for two passes over the widgets');
+    host.innerWidth = 1500;
+    ok(!hud.layoutOf('analyzer').folded, 'a wider window opens the analyzer again');
   });
   t('W31 one window at a time (Tyler 2026-12-20: "opening windows is cluttering"): a new window takes the place of the open one, a beside pair stays, Chat and pop-ups are never closed, Back returns', () => {
     const { wm } = harness(WM, { windows: SW, width: 2560, stack: false });
@@ -2409,6 +2430,7 @@ async function load(base) {
     WM: await import(u(WM_FILE)),
     WS: await import(u('src/shell/window-sizes.js')),
     HUD: await import(u(HUD_FILE)),
+    SH: await import(u('src/shell/shell-hud.js')),
     CS: await import(u('src/session/residue.js')),
     AR: await import(u('src/shell/away-recap.js')),
     AL: await import(u('src/shell/alerts.js')),
@@ -2501,6 +2523,8 @@ const MUTANTS = [
   { test: 'W45', file: WM_FILE, from: "const isOver = (id) => (iron() ? sizeClass(id) === 'l' : rows.get(id).over === true);", to: "const isOver = (id) => rows.get(id).over === true || (iron() && sizeClass(id) === 'l');" },
   { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
+  { test: 'W46', file: WM_FILE, from: 'if (held) { owed = true; return; }', to: '' },
+  { test: 'H-FOLD', file: 'src/shell/shell-hud.js', from: 'foldBelow = foldBelow || parseFloat', to: 'foldBelow = parseFloat' },
   { test: 'W31', file: WM_FILE, from: '    if (!stack() && !isPhone() && turns(id) && !starting && !rows.get(id).startsOpen) {', to: '    if (false) {' },
   { test: 'W31', file: WM_FILE, from: "      const partner = others.filter((x) => besides(id, x) || roomBeside(id, x)).pop();", to: "      const partner = null;" },
   { test: 'W31', file: WM_FILE, from: "      const others = open.filter((x) => x !== id && turns(x) && !leaving.has(x) && !rows.get(x).startsOpen);", to: "      const others = open.filter((x) => x !== id && !leaving.has(x));" },

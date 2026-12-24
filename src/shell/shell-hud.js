@@ -59,6 +59,10 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     const back = uiIron(host.document) && !!outOf(opts.account, opts.character);
     return id === 'hunt-topbar' && (back || !summaryDone(opts.character, h.sessionId)) && !wm.isOpen('hunt-summary');
   };
+  /* the desktop's default folds below the fold width (tokens.css --hud-fold-below); the phone keeps its own. Read once: hud.js layoutOf asks a
+     widget at a time in the middle of a paint, and each read styled the whole page again (2026-12-24). */
+  let foldBelow = 0;
+  const foldWidth = () => (foldBelow = foldBelow || parseFloat(host.getComputedStyle(host.document.documentElement).getPropertyValue('--hud-fold-below')) || 0);
   return createHud({
     widgets: HUD_WIDGETS,
     sizeClass: () => (phoneMq.matches ? 'phone' : 'desktop'),
@@ -67,7 +71,6 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     store: residueStore(opts.character),
     inHunt: huntUp,
     alone: () => heroIsAlone(opts.character, opts.account),
-    /* the desktop's default folds below the fold width (tokens.css --hud-fold-below); the phone keeps its own */
-    narrow: () => host.innerWidth < (parseFloat(host.getComputedStyle(host.document.documentElement).getPropertyValue('--hud-fold-below')) || 0),
+    narrow: () => host.innerWidth < foldWidth(),
   });
 }

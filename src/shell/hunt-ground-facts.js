@@ -82,8 +82,15 @@ function metOn(g) {
   const row = DANGER_GROUNDS[g.id], n = row ? dangerDial(g, row.floorStep).pull[0] : 0;
   return new Set(g.pockets.flatMap((p, i) => (row ? pullRows(g, i, n) : p.spawns)).map((s) => s.monster));
 }
-/* Each of those creatures' share of the ground, { id: share }: its kills at the reference depth, else its spawn points as built. */
+/* Each of those creatures' share of the ground, { id: share }: its kills at the reference depth, else its spawn points as built. Worked out once
+   a ground (its rows never change in a page): asked per monster, the Wiki and the Character window stood still for a second as they first
+   opened (2026-12-24). */
+const SHARES = new WeakMap();
 function sharesOf(g) {
+  if (!SHARES.has(g)) SHARES.set(g, Object.freeze(countShares(g)));
+  return SHARES.get(g);
+}
+function countShares(g) {
   const met = metOn(g), kills = killShares(g);
   if (kills) return Object.fromEntries(Object.entries(kills).filter(([id]) => met.has(id)));
   const n = {}, spawns = g.pockets.flatMap((p) => p.spawns);

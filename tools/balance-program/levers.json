@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "3187cb64453e4ca0",
+ "authored": "6d8262631a71cb79",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 957,
-  "typed": 43026,
-  "files": 390,
+  "bindings": 964,
+  "typed": 43221,
+  "files": 391,
   "lever": 346,
-  "notLever": 611,
+  "notLever": 618,
   "unclaimed": 0
  },
  "problems": [],
@@ -2045,6 +2045,7 @@
      }
     ],
     "mentions": [
+     "tests/boss-iron.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
@@ -2052,7 +2053,7 @@
      "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6395,7 +6396,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 136,
+    "mentionCount": 137,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6781,7 +6782,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8147,11 +8148,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8216,11 +8217,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8845,11 +8846,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9972,11 +9973,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10041,11 +10042,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10109,11 +10110,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10352,11 +10353,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10416,11 +10417,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10483,11 +10484,11 @@
      "tests/alpha-windows-work.mjs",
      "tests/balance-calibration.mjs",
      "tests/balance-guard.mjs",
+     "tests/boss-call-db.mjs",
      "tests/boss-call.mjs",
-     "tests/boss-hall.mjs",
-     "tests/cadence-recovery-floor.mjs"
+     "tests/boss-hall.mjs"
     ],
-    "mentionCount": 38,
+    "mentionCount": 39,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10955,7 +10956,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11025,7 +11026,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11139,7 +11140,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11258,7 +11259,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 135,
+    "mentionCount": 136,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11607,15 +11608,15 @@
     "asserts": [],
     "mentions": [
      "tests/_social-scenes.mjs",
+     "tests/_told-party.mjs",
      "tests/account-gold.mjs",
      "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/alpha-windows-return.mjs",
-     "tests/area-spells-server.mjs"
+     "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 100,
+    "mentionCount": 102,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12369,7 +12370,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 152,
+    "mentionCount": 153,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12467,7 +12468,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 152,
+    "mentionCount": 153,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14808,7 +14809,7 @@
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 289,
+     "line": 294,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "SHOP_ARMORY"
     }
@@ -14853,7 +14854,7 @@
      "tests/craft-wages.mjs",
      "tests/econ-levers.mjs"
     ],
-    "mentionCount": 29,
+    "mentionCount": 30,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15298,7 +15299,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 152,
+    "mentionCount": 153,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15708,15 +15709,15 @@
     "asserts": [],
     "mentions": [
      "tests/_social-scenes.mjs",
+     "tests/_told-party.mjs",
      "tests/account-gold.mjs",
      "tests/account-privacy.mjs",
      "tests/alpha-server.mjs",
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
-     "tests/alpha-windows-return.mjs",
-     "tests/area-spells-server.mjs"
+     "tests/alpha-windows-return.mjs"
     ],
-    "mentionCount": 100,
+    "mentionCount": 102,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17746,6 +17747,7 @@
      }
     ],
     "mentions": [
+     "tests/boss-iron.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
@@ -17753,7 +17755,7 @@
      "tests/services-window.mjs",
      "tests/town-criers.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18631,7 +18633,7 @@
    "sites": [
     {
      "file": "src/data/tally-tasks.js",
-     "line": 109,
+     "line": 110,
      "text": "export const TALLY_TASKS = Object.freeze([",
      "binding": "TALLY_TASKS"
     }
@@ -19299,6 +19301,10 @@
   {
    "at": "src/data/settings-iron.js#PLAN",
    "why": "the Settings window's small fight (?ui=iron): where the pieces stand in one drawing"
+  },
+  {
+   "at": "src/data/boss-rooms.js#*",
+   "why": "the three boss rooms' picture (?ui=iron): sizes, lights and where figures stand, drawing only; HALL_ADVICE repeats BOSS_HALLS bars in words, held to them by tests/boss-iron.mjs"
   },
   {
    "at": "src/data/tower-shaft-art.js#*",

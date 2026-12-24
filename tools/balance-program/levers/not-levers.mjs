@@ -71,6 +71,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/panel-alpha.js#*', why: 'panel alpha' }, { at: 'src/data/combat-text.js#*', why: 'combat log length' }, { at: 'src/data/outfits.js#*', why: 'cosmetic outfits and dyes' },
   { at: 'src/data/tower-art.js#*', why: 'Tower art' }, { at: 'src/data/book-habitat.js#*', why: 'the Bestiary\'s ground sketches (?ui=iron): prop positions on one picture, drawing only' },
   { at: 'src/data/settings-iron.js#PLAN', why: 'the Settings window\'s small fight (?ui=iron): where the pieces stand in one drawing' },
+  { at: 'src/data/boss-rooms.js#*', why: 'the three boss rooms\' picture (?ui=iron): sizes, lights and where figures stand, drawing only; HALL_ADVICE repeats BOSS_HALLS bars in words, held to them by tests/boss-iron.mjs' },
   { at: 'src/data/tower-shaft-art.js#*', why: 'the Tower window\'s shaft and Keepers (?ui=iron): picture sizes and seats, drawing only' },
   { at: 'src/data/key-picks.js#keysOf', why: 'the longest saved line of the player\'s own keys' }, { at: 'src/data/play-switches.js#share', why: 'a sound volume slider\'s step, percent' },
   { at: 'src/core/chest-odds.js#SURE', why: 'one, in millionths: a certain chance' },

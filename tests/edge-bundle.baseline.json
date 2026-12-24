@@ -1615,6 +1615,11 @@
         "bytes": 1797082,
         "on": "2026-12-24",
         "why": "cut locked in (5441 bytes)"
+      },
+      {
+        "bytes": 1875498,
+        "on": "2026-12-24",
+        "why": "v0.3.49's join: the new weapons' moves and statuses (v0.3.48, 62331 bytes of it), the nine imbuements' rules and counts, and the eight Traits that act (16085 bytes)"
       }
     ]
   }

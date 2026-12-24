@@ -512,9 +512,9 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by the V1 probe'),
     ev: 'MEASURED (live heroes, 2026-12-24)' }),
   L('danger.under-entry', 'monster-stats', 'global', 'The power step under a ground\'s entry Level', {
-    at: [at(DZ, 'underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });')],
+    at: [at(DZ, 'underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });')],
     def: 'one-sided, 0 at or over the entry: a hero under its ground\'s entryLevel whose gear and skill (the middle of the two) are more than underKitFree Levels short of a starting company\'s (src/core/bands.js entryReadyPm) reads underKitSteps power steps against it for each Level past them, at most underEntrySteps a Level under the entry, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount)',
-    range: 'STATED 40 past 5 free, at most 14 a Level under (owner 2026-12-22, gear and skill and never the Level alone; 14 a Level was the whole rule from 2026-12-01). underKitSteps 40 or more: 28 breaks FG-2 at Level 30; 0 turns it off and breaks FG-1',
+    range: 'STATED 46 past 5 free (40 until a skill level was worth 2 steps, 2026-12-24: a lone hero\'s Defense paid a Level 30 at Muster Barrows 0.89 of its own ground), at most 14 a Level under (owner 2026-12-22, gear and skill and never the Level alone; 14 a Level was the whole rule from 2026-12-01). underKitSteps 46 or more: 40 breaks FG-1 and FG-2 at Level 30, 28 breaks FG-2 at Level 30; 0 turns it off and breaks FG-1',
     touches: 'only a hero under its ground\'s entry Level; every band cut on a fresh, reference or strong company is unchanged to the bit', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
     tests: [['tests/hunt-core/amount.mjs', 'under: gear and skill decide it, the free Levels, the ceiling, every stance'], ['tests/far-ground.mjs', 'FG-1 to FG-4: a far ground never pays a hero more than its own']], testReads: ['POWER'],
     perturb: NP('not-in-runs', 'played by held-four on under-entry cells (tests/far-ground.mjs)'),

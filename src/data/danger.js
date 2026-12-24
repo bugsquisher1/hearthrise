@@ -159,17 +159,18 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       rating step (the old chain's stat cliff is gone: a tier back read -7 own steps at 500, a tier ahead +15 at 1000), so at 500
 //                       a tier back moved Hask's Ford 0.8 of a depth. At 750 a tier each way moves 1.1 to 1.7 depths on both open grounds (r2-750,
 //                       6 seeds x 10 h, paired); at 1000 a tier back read -26 on Muster (2.8 depths, the band's edge)
-//   underKitSteps 40, underKitFree 5  UNDER THE GROUND'S ENTRY LEVEL A HERO IS MEASURED BY ITS GEAR AND SKILL (owner 2026-12-22: "we shouldn't be giving
+//   underKitSteps 46, underKitFree 5  UNDER THE GROUND'S ENTRY LEVEL A HERO IS MEASURED BY ITS GEAR AND SKILL (owner 2026-12-22: "we shouldn't be giving
 //                       people DR because their level is lower"; 12-targets 38). A company starting on a ground brings its fresh kit's item Level and its
 //                       entry Level's skill (src/core/bands.js entryReadyPm: the middle of the two). A hero under the entry whose own middle is up to
 //                       underKitFree Levels short of that loses nothing; each Level past them adds underKitSteps power steps against it, on its blows,
 //                       its heals and its shields on every stance, and on Bold on the blows it takes (src/core/hunt/amount.js). 28 left a Level 30 at
-//                       Muster Barrows on Careful 0.56 and 0.68 of an at-Level hero's kills against FG-2's 0.55; 40 reads 0.51 and 0.48
+//                       Muster Barrows on Careful 0.56 and 0.68 of an at-Level hero's kills against FG-2's 0.55; 40 read 0.51 and 0.48,
+//                       and 0.61 and 0.58 once a skill level was worth 2 steps (a lone hero trains Defense past the usual); 46 holds every row under
 //   underEntrySteps 14  THE MOST THAT CAN COST, a Level under the entry (it was the whole rule, on Level alone, from lane/far-above-danger 2026-12-01 to
 //                       2026-12-22), so no hero is weaker than it was. ONE-SIDED: at or over the entry both are 0, so every band cut on a fresh,
 //                       reference or strong company is unchanged to the bit. Why there is a rule at all: a Level is one 0.35% step and a monster's blow
 //                       is a share of the hero's own health, so with none a Level 44 took twice its own ground's gold from Krell's Hold (12-targets 11)
-export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });
+export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 46, underKitFree: 5 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits, a tier's item Level (chests.js reads it), an item's fixed Traits */
 export { GEAR_STEPS, CARRY, TRAITS, tierLevel, fixedTraitsOf, traitSizeOf } from './gear-steps.js';
 

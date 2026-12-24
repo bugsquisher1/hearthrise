@@ -216,7 +216,7 @@ export const DEPTH_TEXT = Object.freeze({
   retreating: 'Retreating',
   retreating_1: 'If a hero\'s health drops below the retreat threshold, your party leaves the fight and retreats, usually 2–3 Depths. The next {n} fights do not count toward advancing.',
   returning: 'Returning to a Hunting Ground',
-  returning_1: 'The next hunt here starts a few Depths shallower than the last one ended. If a hero died or left early, the same party starts a few Depths shallower than where everyone was last together. A party with a hero who has never hunted here starts at Depth 1.',
+  returning_1: 'The same party starts a few Depths shallower than where all its heroes were last together. A party with a hero who has never hunted here starts at Depth 1.',
   resulting: 'Resulting Depth',
   from: 'From',
   to_retreat: 'Retreat',

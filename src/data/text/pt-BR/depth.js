@@ -193,7 +193,7 @@ export const DEPTH = Object.freeze({
   retreating: 'Recuo',
   retreating_1: 'Se a vida de um herói ficar abaixo do limite de recuo, o grupo sai da luta e recua, em geral 2–3 Profundidades. As próximas {n} lutas não contam para avançar.',
   returning: 'Retorno a uma Área de Caça',
-  returning_1: 'A próxima caçada aqui começa algumas Profundidades antes de onde a última terminou. Se um herói morreu ou saiu antes, o mesmo grupo começa algumas Profundidades antes de onde todos estiveram juntos pela última vez. Um grupo com um herói que nunca caçou aqui começa na Profundidade 1.',
+  returning_1: 'Se você voltar com o mesmo grupo, a caçada começa algumas Profundidades antes da última em que todos os heróis do grupo estavam presentes. Um grupo com um herói que nunca caçou aqui começa na Profundidade 1.',
   resulting: 'Profundidade Resultante',
   from: 'De',
   to_retreat: 'Recuo',

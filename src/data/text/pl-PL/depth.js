@@ -193,7 +193,7 @@ export const DEPTH = Object.freeze({
   retreating: 'Odwrót',
   retreating_1: 'Gdy zdrowie bohatera spadnie poniżej progu odwrotu, drużyna przerywa walkę i cofa się, zwykle o 2–3 Głębie. Następne {n} walk nie liczy się do zejścia głębiej.',
   returning: 'Powrót na łowisko',
-  returning_1: 'Następne polowanie zacznie się tu kilka Głębi płycej, niż skończyło się ostatnie. Jeśli bohater zginął lub odszedł wcześniej, ta sama drużyna zaczyna kilka Głębi płycej, niż wszyscy byli ostatnio razem. Drużyna z bohaterem, który nigdy tu nie polował, zaczyna na Głębi 1.',
+  returning_1: 'Ta sama drużyna zaczyna kilka Głębi płycej, niż była ostatnio w pełnym składzie. Drużyna z bohaterem, który nigdy tu nie polował, zaczyna na Głębi 1.',
   resulting: 'Głębia po zmianie',
   from: 'Z',
   to_retreat: 'Odwrót',

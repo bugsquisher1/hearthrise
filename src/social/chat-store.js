@@ -31,6 +31,7 @@ import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
 import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel } from './chat-lines.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
 import { askVia } from '../session/intent-ledger.js';
+import { reconnectDelay } from '../session/frame-channel.js';
 import { uiIron } from '../render/ui-skin.js';
 
 /* the new interface tells a find one way, whoever says it: the server or the hero's own notice */
@@ -58,6 +59,7 @@ export class ChatStore {
     this._blocked = o.blocked || (() => false);
     this._later = o.later || ((fn, ms) => setTimeout(fn, ms));
     this._catch = { soon: false, busy: false, again: false };
+    this._owed = false; this._misses = 0; this._oweDue = false;   // a refresh whose read failed, how many reads in a row did, and its next try armed (_oweSoon)
     this._dead = false;
     this._lines = new Map(CHAT_TABS.map((t) => [t.id, []]));
     this._ids = new Set();
@@ -148,10 +150,9 @@ export class ChatStore {
     if (key !== this._key) return false;
     this.loading = false;
     const b = ans.body;
-    if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) { this._changed(); return false; }
-    this.party = typeof b.party === 'string' ? b.party : null;
-    this.clan = typeof b.clan === 'string' ? b.clan : null;
-    this.trade = b.trade === 'trade';
+    if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) { this._owed = ans.closed !== true; this._oweSoon(); this._changed(); return false; }
+    this._owed = false; this._misses = 0;
+    this._channels(b);
     for (const tab of SERVER_TABS) {
       /* the server's window replaces the server's lines; the client's own stay: the System tab's alerts, a townsperson's line (tell) */
       const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);
@@ -163,6 +164,30 @@ export class ChatStore {
     this._listen();
     this._changed();
     return true;
+  }
+
+  /* The channels the server names for this hero, from either read of them. A tab whose channel is another one now drops the old one's
+     lines. True when one moved. */
+  _channels(b) {
+    const was = { party: this.party, clan: this.clan }, traded = this.trade;
+    this.party = typeof b.party === 'string' ? b.party : null;
+    this.clan = typeof b.clan === 'string' ? b.clan : null;
+    this.trade = b.trade === 'trade';
+    const moved = ['party', 'clan'].filter((tab) => this[tab] !== was[tab]);
+    for (const tab of moved) {
+      const keep = this.lines(tab).filter((l) => l.npc === true);
+      for (const l of this.lines(tab)) if (!keep.includes(l)) this._ids.delete(l.id);
+      this._lines.set(tab, keep); this._unread.delete(tab);
+    }
+    return moved.length > 0 || traded !== this.trade;
+  }
+
+  /* A REFRESH WHOSE READ FAILED IS OWED: the hero's key is already held, so nothing else would ask again, and its Party and Clan tabs would
+     be missing (or the last hero's) until a reload. The catch-up asks, on a wait that grows with each miss; a join's own may come first. */
+  _oweSoon() {
+    if (!this._owed || this._oweDue || this._dead) return;
+    this._oweDue = true;
+    this._later(() => { this._oweDue = false; if (this._owed) this._catchUp(); }, reconnectDelay(++this._misses));
   }
 
   /* THE TOPICS: Global and System joined ONCE (a re-read on a switch or a party change is the history, so they are never left and joined
@@ -182,7 +207,7 @@ export class ChatStore {
   }
 
   /* A topic (re)joined: re-read the history once the joins of a burst have landed (CHAT_LIMITS.catchUpMs) and ADD
-     the lines the socket missed, as the news they are (unread off screen). One read at a time; a join while one is
+     the lines the socket missed, as the news they are (unread off screen), with the channels it names. One read at a time; a join while one is
      out asks for one more. Never re-joins. */
   _catchUpSoon() {
     if (this._catch.soon) return;
@@ -202,13 +227,16 @@ export class ChatStore {
       const ans = await this._account.server.rpc('hr_chat_recent', { p_slot: cs.slot });
       const b = ans && ans.body;
       if (key === this._key && ans.ok && b && b.ok === true && Array.isArray(b.lines)) {
-        let any = false;
-        for (const row of b.lines) if (this._take(row, true)) any = true;
+        const first = this._owed;   // the refresh this hero never got: its lines are history, not news
+        this._owed = false; this._misses = 0;
+        let any = this._channels(b);
+        this._listen();
+        for (const row of b.lines) if (this._take(row, !first)) any = true;
         if (any) { for (const tab of SERVER_TABS) this.lines(tab).sort((x, y) => x.at - y.at); this._changed(); }
       }
     } catch (e) { /* the next join asks again */ } finally {
       c.busy = false;
-      if (c.again) { c.again = false; this._catchUp(); }
+      if (c.again) { c.again = false; this._catchUp(); } else this._oweSoon();
     }
   }
 

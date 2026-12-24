@@ -42,6 +42,8 @@
 //         returned (a line older than the server's floor leaves the window), and a
 //         body renders as the server sent it (a masked word stays stars; the
 //         client never filters, restores or re-words a line)
+//   CL-5  A FAILED FIRST READ IS ASKED AGAIN: at sign-in and after a hero switch the tabs and lines come with the next read that lands (its own
+//         retry, on a growing wait, or a join's catch-up), as history and not as news
 //   UN-1  UNREAD: a pushed line on a tab not on screen counts; on screen it does
 //         not; a window that stopped painting is not on screen
 //   WH-1  A WHISPER opens its conversation with an unread count; sending is ONE
@@ -707,6 +709,42 @@ async function pureRules(M) {
     offSale();
   }
   await rejoins(M, fail);
+  // CL-5: a first read that fails (a blip at sign-in, a hero switch) once left the Party and Clan tabs missing until a reload
+  {
+    const due = [];
+    let down = true;
+    const mine = (o) => ({ ok: true, party: null, clan: null, lines: [], ...o });
+    let said = mine({ party: PARTY, clan: CLAN, trade: 'trade', lines: [row({ body: 'old' }), row({ body: 'party old', channel: PARTY })] });
+    const { acct, calls, cs } = fakeAccount({});
+    const rpc = acct.server.rpc;
+    acct.server.rpc = async (name, args) => (name !== 'hr_chat_recent' ? rpc(name, args) : (calls.push({ name, args }), down ? { ok: false, status: 0, error: 'network' } : { ok: true, body: said }));
+    const watch = [];
+    acct.subscribe = (fn) => { watch.push(fn); return () => {}; };
+    const rt = fakeRealtime();
+    const soc = new M.store.SocialSession({ account: acct, realtime: rt, timers: { setTimer: () => 1, clearTimer: () => {}, later: (fn, ms) => due.push({ fn, ms }) } });
+    const chat = soc.chat, reads = () => calls.filter((c) => c.name === 'hr_chat_recent').length;
+    const run = async () => { const wait = Math.max(0, ...due.map((d) => d.ms)); for (const d of due.splice(0)) d.fn(); for (let i = 0; i < 5; i++) await tick(); return wait; };
+    soc.start(); for (let i = 0; i < 5; i++) await tick();
+    const waits = [await run(), await run(), await run(), await run()];
+    if (reads() !== 5 || !(waits[3] > 3 * waits[0])) fail('CL-5 with the server down the chat asked ' + reads() + ' times over waits of ' + waits.join() + ' ms (want one a try, each wait longer)');
+    down = false;
+    await run();
+    if (!chat.shows('party') || !chat.shows('clan') || !chat.shows('trade') || chat.lines('global').length !== 1 || chat.lines('party').length !== 1)
+      fail('CL-5 after a first read that failed the retry left the tabs party ' + chat.shows('party') + ', clan ' + chat.shows('clan') + ', trade ' + chat.shows('trade') + ', with ' + chat.lines('global').length + ' + ' + chat.lines('party').length + ' lines');
+    if (rt.listening() !== ['global', 'system', PARTY, CLAN].join()) fail('CL-5 the retry left the live topics ' + rt.listening());
+    if (chat.unread('global') || chat.unread('party')) fail('CL-5 the history that came late counts as news');
+    const n = reads();
+    if (due.length || (await run(), reads() !== n)) fail('CL-5 a read that landed is asked again');
+    /* a hero switch whose read fails: the last hero's Party tab and its lines go with the read that lands */
+    down = true; said = mine({ clan: CLAN });
+    acct.viewed = 1; acct.character = () => ({ ...cs, slot: 1 });
+    for (const fn of watch) fn('viewed');
+    for (let i = 0; i < 5; i++) await tick();
+    down = false;
+    rt.joinChat(); await run();
+    if (chat.shows('party') || chat.lines('party').length || !chat.shows('clan')) fail('CL-5 after a hero switch whose read failed the last hero\'s Party tab stayed (' + chat.lines('party').length + ' lines)');
+    soc.destroy();
+  }
   // RC-1: A RECONNECT CATCHES UP. Every (re)join re-reads the history once per burst and ADDS what the socket
   //       missed, keeping what is shown; a whisper inbox (re)join does the same with hr_whispers_recent
   // BL-2: a pushed PUBLIC line from a player this account blocked is not shown (the server filters reads and pushes
@@ -1120,7 +1158,7 @@ async function pureRules(M) {
     const asked = { ok: true, friends: [], incoming: [{ id: OTHER, name: 'Bramble', slot: 0 }], outgoing: [], blocks: [] };
     const before = { ok: true, friends: [], incoming: [], outgoing: [], blocks: [] };
     let hold = null;
-    const { acct, calls } = fakeAccount({ hr_social_state: () => asked, hr_social_poll: () => (hold ? hold.then(() => before) : before) });
+    const { acct, calls } = fakeAccount({ hr_chat_recent: { ok: true, party: null, clan: null, lines: [] }, hr_social_state: () => asked, hr_social_poll: () => (hold ? hold.then(() => before) : before) });
     acct.characters = () => [];
     const rt = fakeRealtime();
     let poll = null;
@@ -2540,8 +2578,11 @@ const PURE_MUTANTS = [
   ['[RJ-1] a topic that keeps closing never waits longer', 'src/social/realtime.js', 'delay(++tries)', 'delay(1)'],
   ['a reconnect never catches up', 'src/social/chat-store.js', '    this._caught = () => this._catchUpSoon();\n', '    this._caught = () => {};\n'],
   ['every join reads the history', 'src/social/chat-store.js', '    if (this._catch.soon) return;\n', ''],
-  ['the catch-up replaces what is shown', 'src/social/chat-store.js', "        for (const row of b.lines) if (this._take(row, true)) any = true;\n        if (any) { for (const tab of SERVER_TABS)",
-    "        for (const tab of SERVER_TABS) { for (const l of this.lines(tab)) this._ids.delete(l.id); this._lines.set(tab, []); }\n        for (const row of b.lines) if (this._take(row, true)) any = true;\n        if (any) { for (const tab of SERVER_TABS)"],
+  ['the catch-up replaces what is shown', 'src/social/chat-store.js', "        for (const row of b.lines) if (this._take(row, !first)) any = true;\n        if (any) { for (const tab of SERVER_TABS)",
+    "        for (const tab of SERVER_TABS) { for (const l of this.lines(tab)) this._ids.delete(l.id); this._lines.set(tab, []); }\n        for (const row of b.lines) if (this._take(row, !first)) any = true;\n        if (any) { for (const tab of SERVER_TABS)"],
+  ['[CL-5] a first read that failed is never asked again', 'src/social/chat-store.js', '    this._later(() => { this._oweDue = false; if (this._owed) this._catchUp(); }, reconnectDelay(++this._misses));\n', ''],
+  ['[CL-5] a catch-up takes the lines and not the channels', 'src/social/chat-store.js', 'let any = this._channels(b);', 'let any = false;'],
+  ['[CL-5] history that came late is news', 'src/social/chat-store.js', 'this._take(row, !first)', 'this._take(row, true)'],
   ['a whisper rejoin never catches up', 'src/social/whispers.js', '    const caught = () => this._catchUp();\n', '    const caught = () => {};\n'],
   ['a blocked player\'s public line is shown', 'src/social/chat-store.js', '    if (live && l.fromId && this._blocked(l.fromId)) return false;\n', ''],
   ['a failed online ask keeps the last count', 'src/social/players-online.js', 'const n = r ? r.n : null, lines = r ? r.by : null;', 'const n = r ? r.n : this.count, lines = r ? r.by : this.by;'],

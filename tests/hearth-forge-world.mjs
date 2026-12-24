@@ -75,7 +75,13 @@ async function main() {
     await page.click(act(INV, 'mold-unseal'));
     const opened = await has(page, INV + ' .hm', /0 \/ /);
     await shot(page, 'mold-open');
-    const finds = async (q) => { await page.fill(INV + ' .hw-q', q); await page.waitForTimeout(500); return page.locator(INV + ' .hw-pocket:visible').count(); };
+    const finds = async (q, some = true) => {   // the count once the list has answered the search, on a slow machine too
+      await page.fill(INV + ' .hw-q', q);
+      const n = () => page.locator(INV + ' .hw-pocket:visible').count();
+      await page.waitForTimeout(300);
+      for (let i = 0; i < 40 && (await n() > 0) !== some; i++) await page.waitForTimeout(200);
+      return n();
+    };
     await sql('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 5) on conflict (user_id, slot, item_id) do update set qty = 5', [uid, SPARE]);
     const before = await stock();
     await page.click(act(INV, 'mold-add'));
@@ -125,7 +131,7 @@ async function main() {
     await open(page, 'inventory');
     await page.waitForTimeout(1200);
     await shot(page, 'bag-forged');
-    const typed = await finds('beast'), none = await finds('zzz'); await finds('');
+    const typed = await finds('beast'), none = await finds('zzz', false); await finds('');
     await page.click(INV + ' .hw-pocket[data-item="' + SPARE + '"]');
     const type = await has(page, INV + ' .iv-item', /Part Type/);
     await page.keyboard.press('Escape');

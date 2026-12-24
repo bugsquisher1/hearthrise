@@ -13,6 +13,7 @@
 import '../../data/text/late/ironhud.js';
 import '../../data/text/late/details.js';
 import { ITEMS } from '../../data/items.js';
+import { BASIC_INDEX, BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { ammoPerShot, honeOf } from '../../core/ammo.js';
 import { equipmentOf, skillsOf } from '../../session/item-sections.js';
@@ -46,18 +47,25 @@ export function carriedFor(role, bag, worn, skills, arm = null) {
 export const equipHtml = () => IK.win('<div class="hi-rules"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p>',
   { title: lastSlotName('ammo'), cls: 'hi-supwin is-equip', cells: [{ kind: 'close', act: 'hi-sup-close', label: t('controls.close') }], attrs: { role: 'dialog' } });   // named by patchEquip
 
+/** What one of `id` gives: { str, acc, crit, per (how many a shot spends) }, or null for no ammunition. A Shop shot has no item row: it is its crafted
+    partner's basic version (supply-basics.js BASIC_EFFECT_SHARE), so a rule bought from the Shop is read from there. Pure. */
+export function shotOf(id) {
+  const plain = Object.hasOwn(ITEMS, id) ? null : BASIC_INDEX[id], it = ITEMS[plain ? plain.partner : id], share = plain ? BASIC_EFFECT_SHARE : 1;
+  return it ? { str: strOf(it) * share, acc: (Number(it.rangeAtkB) || 0) * share, crit: plain ? 0 : Number(it.critB) || 0, per: ammoPerShot(it) } : null;
+}
+
 /* how fast it is spent, in words */
 function spentWords(id) {
-  const per = ammoPerShot(ITEMS[id]);
+  const { per } = shotOf(id);
   return per === 0 ? t('ironhud.never_spent') : per < 1 ? t('ironhud.per_swings', { n: Math.round(1 / per) }) : t('ironhud.per_shot');
 }
-const givesHtml = (id) => '<span class="hi-gives">' + (ITEMS[id] ? '<b>' + t('ironhud.gives', { n: strOf(ITEMS[id]), what: t('ironhud.damage') }) + '</b><small>' + spentWords(id) + '</small>' : '') + '</span>';
+const givesHtml = (id) => '<span class="hi-gives">' + (shotOf(id) ? '<b>' + t('ironhud.gives', { n: dec(shotOf(id).str), what: t('ironhud.damage') }) + '</b><small>' + spentWords(id) + '</small>' : '') + '</span>';
 
-/** The tooltip of an item for the slot. `n`: how many are carried. */
-export function equipTipHtml(ctx, id, n) {
-  const it = ITEMS[id], atk = Number(it.rangeAtkB) || 0;
-  return IK.tip({ name: itemName(id), sub: ammoKindName(id) }, IK.row(t('ironhud.damage'), '+' + strOf(it)) + (atk ? IK.row(t('ironhud.accuracy'), '+' + atk) : '') + (it.critB ? IK.row(t('ironhud.crit'), '+' + dec((it.critB * 100).toFixed(1).replace(/\.0$/, '')) + '%') : '')
-    + IK.row(t('ironhud.spent'), spentWords(id)) + needRow(ctx.character, id), IK.row(t('hud.ir_carried'), whole(n)));
+/** The tooltip of an item for the slot. `n`: how many are carried; `shop`: what the Shop asks for it, in words, for one bought there. */
+export function equipTipHtml(ctx, id, n, shop = '') {
+  const s = shotOf(id);
+  return IK.tip({ name: itemName(id), sub: ammoKindName(id) }, (s ? IK.row(t('ironhud.damage'), '+' + dec(s.str)) + (s.acc ? IK.row(t('ironhud.accuracy'), '+' + dec(s.acc)) : '') + (s.crit ? IK.row(t('ironhud.crit'), '+' + dec((s.crit * 100).toFixed(1).replace(/\.0$/, '')) + '%') : '')
+    + IK.row(t('ironhud.spent'), spentWords(id)) : '') + needRow(ctx.character, id), IK.row(t(shop ? 'ironhud.shop_price' : 'hud.ir_carried'), shop || whole(n)));
 }
 
 /** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'; `arm`: the weapon that shoots ('bow' or 'crossbow'), named alone; `dry`: the hero's weapon has nothing it can fire (the red !). */

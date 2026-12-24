@@ -28,9 +28,11 @@
 // alerts (src/shell/alerts.js: rare drops, knock-outs, low supplies, ended hunts).
 // ════════════════════════════════════════════════════════════════════════
 import { CHAT_TABS, CHAT_LIMITS } from '../data/chat-channels.js';
-import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel } from './chat-lines.js';
+import { lineOf, systemLine, findParts, tabOfChannel, bodyOf, linkLabel, clockOf } from './chat-lines.js';
 import { partyMembershipOf, partyPeopleOf } from '../session/party-sections.js';
+import { FIND_HOLD, createFindQueue, findKeyOf } from '../session/find-hold.js';
 import { askVia } from '../session/intent-ledger.js';
+import { reconnectDelay } from '../session/frame-channel.js';
 import { uiIron } from '../render/ui-skin.js';
 
 /* the new interface tells a find one way, whoever says it: the server or the hero's own notice */
@@ -49,6 +51,7 @@ export class ChatStore {
    * @param {() => number} [o.now]
    * @param {(id: string) => boolean} [o.blocked]  has this account blocked that player (the BlockStore)?
    * @param {(fn: Function, ms: number) => any} [o.later]  the catch-up's coalescing timer
+   * @param {{ now?: () => number, later?: (fn: () => void, ms: number) => any }} [o.finds]  the clock its held finds wait on (find-hold.js)
    * @param {{ wrap: (fn: Function) => Function }} [o.gate]  whether a join needs its catch-up (social-session.js JoinGate)
    */
   constructor(o) {
@@ -58,9 +61,11 @@ export class ChatStore {
     this._blocked = o.blocked || (() => false);
     this._later = o.later || ((fn, ms) => setTimeout(fn, ms));
     this._catch = { soon: false, busy: false, again: false };
+    this._owed = false; this._misses = 0; this._oweDue = false;   // a refresh whose read failed, how many reads in a row did, and its next try armed (_oweSoon)
     this._dead = false;
     this._lines = new Map(CHAT_TABS.map((t) => [t.id, []]));
     this._ids = new Set();
+    this._finds = createFindQueue(o.finds);   // the server's lines of finds still to fall in the World (find-hold.js)
     this._unread = new Map();
     this._listeners = new Set();
     this._leavePublic = null; this._leaveInbox = null; this._inbox = false;   // Global and System, joined once; the inbox's line listener
@@ -148,10 +153,9 @@ export class ChatStore {
     if (key !== this._key) return false;
     this.loading = false;
     const b = ans.body;
-    if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) { this._changed(); return false; }
-    this.party = typeof b.party === 'string' ? b.party : null;
-    this.clan = typeof b.clan === 'string' ? b.clan : null;
-    this.trade = b.trade === 'trade';
+    if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.lines)) { this._owed = ans.closed !== true; this._oweSoon(); this._changed(); return false; }
+    this._owed = false; this._misses = 0;
+    this._channels(b);
     for (const tab of SERVER_TABS) {
       /* the server's window replaces the server's lines; the client's own stay: the System tab's alerts, a townsperson's line (tell) */
       const keep = this.lines(tab).filter((l) => (tab === 'system' && l.system) || l.npc === true);
@@ -163,6 +167,30 @@ export class ChatStore {
     this._listen();
     this._changed();
     return true;
+  }
+
+  /* The channels the server names for this hero, from either read of them. A tab whose channel is another one now drops the old one's
+     lines. True when one moved. */
+  _channels(b) {
+    const was = { party: this.party, clan: this.clan }, traded = this.trade;
+    this.party = typeof b.party === 'string' ? b.party : null;
+    this.clan = typeof b.clan === 'string' ? b.clan : null;
+    this.trade = b.trade === 'trade';
+    const moved = ['party', 'clan'].filter((tab) => this[tab] !== was[tab]);
+    for (const tab of moved) {
+      const keep = this.lines(tab).filter((l) => l.npc === true);
+      for (const l of this.lines(tab)) if (!keep.includes(l)) this._ids.delete(l.id);
+      this._lines.set(tab, keep); this._unread.delete(tab);
+    }
+    return moved.length > 0 || traded !== this.trade;
+  }
+
+  /* A REFRESH WHOSE READ FAILED IS OWED: the hero's key is already held, so nothing else would ask again, and its Party and Clan tabs would
+     be missing (or the last hero's) until a reload. The catch-up asks, on a wait that grows with each miss; a join's own may come first. */
+  _oweSoon() {
+    if (!this._owed || this._oweDue || this._dead) return;
+    this._oweDue = true;
+    this._later(() => { this._oweDue = false; if (this._owed) this._catchUp(); }, reconnectDelay(++this._misses));
   }
 
   /* THE TOPICS: Global and System joined ONCE (a re-read on a switch or a party change is the history, so they are never left and joined
@@ -182,7 +210,7 @@ export class ChatStore {
   }
 
   /* A topic (re)joined: re-read the history once the joins of a burst have landed (CHAT_LIMITS.catchUpMs) and ADD
-     the lines the socket missed, as the news they are (unread off screen). One read at a time; a join while one is
+     the lines the socket missed, as the news they are (unread off screen), with the channels it names. One read at a time; a join while one is
      out asks for one more. Never re-joins. */
   _catchUpSoon() {
     if (this._catch.soon) return;
@@ -202,13 +230,16 @@ export class ChatStore {
       const ans = await this._account.server.rpc('hr_chat_recent', { p_slot: cs.slot });
       const b = ans && ans.body;
       if (key === this._key && ans.ok && b && b.ok === true && Array.isArray(b.lines)) {
-        let any = false;
-        for (const row of b.lines) if (this._take(row, true)) any = true;
+        const first = this._owed;   // the refresh this hero never got: its lines are history, not news
+        this._owed = false; this._misses = 0;
+        let any = this._channels(b);
+        this._listen();
+        for (const row of b.lines) if (this._take(row, !first)) any = true;
         if (any) { for (const tab of SERVER_TABS) this.lines(tab).sort((x, y) => x.at - y.at); this._changed(); }
       }
     } catch (e) { /* the next join asks again */ } finally {
       c.busy = false;
-      if (c.again) { c.again = false; this._catchUp(); }
+      if (c.again) { c.again = false; this._catchUp(); } else this._oweSoon();
     }
   }
 
@@ -223,8 +254,21 @@ export class ChatStore {
     if (live && l.fromId && this._blocked(l.fromId)) return false;
     const tab = tabOfChannel(l.channel, this.party, this.clan);
     if (!tab) return false;
+    if ('find' in l && l.find && this._unfallen(tab, l, live)) return false;
     this._push(tab, l, live);
     return true;
+  }
+
+  /* The server's line of this account's own find waits for it to fall where the player is watching that hunt, then stands at that moment. */
+  _unfallen(tab, l, live) {
+    const cs = l.fromId === this._account.userId ? this._account.character(l.slot) : null;
+    if (!cs || this._serverNow() - l.at > FIND_HOLD.MAX_MS) return false;
+    return this._finds.hold(l.id, cs, () => findKeyOf(cs, l.find, l.at), () => {
+      if (this._dead || this._ids.has(l.id)) return;
+      const at = this._serverNow();
+      this._push(tab, Object.assign(l, { at, time: clockOf(at) }), live);
+      this._changed();
+    });
   }
 
   _rename(l) {
@@ -310,6 +354,13 @@ export class ChatStore {
 
   setDraft(text) { this.draft = { text: String(text || '').slice(0, CHAT_LIMITS.bodyMax), links: this.draft.links, rev: this.draft.rev }; }
 
+  /** The line `sent` went. What the player wrote while the server answered stays: the letters after it, or a line that is no longer it. */
+  spent(sent, links) {
+    const { text, links: held, rev } = this.draft, line = String(sent || ''), after = text.startsWith(line);
+    const rest = after ? text.slice(line.length).trimStart() : line.startsWith(text) ? '' : text;
+    this.draft = { text: rest, links: !rest ? [] : after ? held.slice((links || []).length) : held, rev: rev + 1 };
+  }
+
   /**
    * Send the draft to a tab's channel. Resolves { ok } or { ok:false, error }.
    * The line is shown from the server's answer (its name, level and role are the server's).
@@ -332,7 +383,7 @@ export class ChatStore {
       /* Global's slow mode (31-1) says how long this account waits, in the server's whole seconds */
       return { ok: false, error, waitS: b && Number.isSafeInteger(b.wait_s) ? b.wait_s : null };
     }
-    this.draft = { text: '', links: [], rev: this.draft.rev + 1 };
+    this.spent(text, links);
     if (this._take(b.line, false)) this._changed();
     return { ok: true };
   }
@@ -354,7 +405,7 @@ export class ChatStore {
       return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused', verb: 'crier',
         n: int(b && b.n), max: int(b && b.max), need: int(b && b.need), level: int(b && b.level), perDay: int(b && b.per_day), waitS: int(b && b.wait_s), price: int(b && b.price) };
     }
-    this.draft = { text: '', links: [], rev: this.draft.rev + 1 };
+    this.spent(text, links);
     if (b.line && this._take(b.line, false)) this._changed();
     if (typeof cs.load === 'function') await cs.load();
     return { ok: true, price: int(b.price) ?? price, n: int(b.n), perDay: int(b.per_day) };
@@ -372,6 +423,7 @@ export class ChatStore {
 
   destroy() {
     this._dead = true;
+    this._finds.clear();
     if (this._leavePublic) this._leavePublic();
     if (this._leaveInbox) this._leaveInbox();
     if (this._offChar) this._offChar();

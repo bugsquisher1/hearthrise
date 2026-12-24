@@ -21,6 +21,7 @@ import { huntOf, staminaOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { noticesOf } from '../session/party-sections.js';
 import { piecesOf } from '../session/piece-sections.js';
+import { createFindQueue } from '../session/find-hold.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { devicePref } from '../render/device-prefs.js';
 import { playSound } from '../render/sound.js';
@@ -81,10 +82,14 @@ function tell(n) {
   } catch (e) { /* a browser that shows them only from a service worker: none */ }
 }
 
+/* A find still to fall in the hunt this page is drawing (beside another window, say) is told as it falls (src/session/find-hold.js). */
+const FINDS = createFindQueue();
+const unfallen = (n) => n.id.startsWith('piece:') && FINDS.hold(n.id, W.ctx.peers().find((cs) => cs.slot === n.slot), n.id.slice(6), () => { if (W) tell(n); });
+
 function judge(now) {
   const was = W.snaps.get(now.slot);
   W.snaps.set(now.slot, now);
-  if (was) for (const n of newsBetween(was, now)) tell(n);
+  if (was) for (const n of newsBetween(was, now)) if (!unfallen(n)) tell(n);
 }
 
 async function readAll() {

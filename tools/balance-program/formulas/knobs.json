@@ -73,9 +73,9 @@
    "label": "Weakness bonus",
    "group": "Player combat",
    "formula": "C-WEAKNESS",
-   "what": "The damage multiple of a weapon a monster is weak to (WEAKNESS_BONUS.damage). Basic blows only today",
+   "what": "The damage multiple of a weapon a monster is weak to (WEAKNESS_BONUS.damage), on a hero's every hit",
    "value": [
-    1.2
+    1.25
    ],
    "sites": [
     {

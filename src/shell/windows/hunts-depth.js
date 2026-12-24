@@ -137,7 +137,7 @@ function patchSection(box, ctx, sc, hunt, f) {
   cls(box, 'is-back', visited);
   /* a first visit reads what Depth is, a return where the last hunt ended and the next opens; in a hunt the readings say it all */
   prop(box.querySelector('.hd-intro'), 'hidden', f.live && visited);
-  text(box.querySelector('.hd-intro'), visited ? t('depth.returns', { last: f.last, start: f.start }) : t('depth.intro', { of: DEPTHS }));
+  text(box.querySelector('.hd-intro'), visited ? t('depth.returns', { last: f.last, start: f.start }) : t(f.of > DEPTHS ? 'depth.intro_bold' : 'depth.intro', { of: DEPTHS }));
   /* another Depth is read, never set: the line says where the hunt really starts */
   const aside = f.live && visited ? t('depth.stays_now', { at: ofDepths(at0, f.of) }) : t('depth.stays_start', { at: ofDepths(at0, f.of) });
   const say = (d) => {

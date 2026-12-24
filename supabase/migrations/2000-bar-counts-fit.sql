@@ -25,7 +25,7 @@ $o$;
           from jsonb_array_elements(v_d->'conditions') with ordinality c(v, i)
           cross join (select ('{"cross_cut": 3, "fireball": 9, "firepot": 9, "flame_volley": 9, "frost_slam": 8, "gash": 8, "green_sickness": 9, "harrow": 8, "hoarfrost": 9, "lunge": 2, "raking_shot": 4, "red_harvest": 8, "skewer": 3, "turning_cut": 8}'::jsonb ->> (v_d->'action'->>'id'))::int as top) z)); end if;
 $n$;
-  v_def text := replace(pg_get_functiondef(c_fn), chr(13), ''); v_md5 text; v_n int;
+  v_def text := replace(pg_get_functiondef('public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)'::regprocedure), chr(13), ''); v_md5 text; v_n int;
 begin
   if strpos(v_def, c_mark) > 0 then return; end if;
   v_md5 := md5(regexp_replace(v_def, '[[:space:]]+', ' ', 'g'));

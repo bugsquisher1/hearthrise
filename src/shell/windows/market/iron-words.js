@@ -51,5 +51,5 @@ export const MARKET_IRON_WORDS = Object.freeze({
 });
 
 /** Is the new interface drawn? */
-export const ironOn = () => typeof document !== 'undefined' && uiIron(document);
+const ironOn = () => typeof document !== 'undefined' && uiIron(document);
 export const mw = (key, vars) => t((ironOn() && MARKET_IRON_WORDS[key]) || key, vars);

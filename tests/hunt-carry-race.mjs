@@ -47,7 +47,7 @@
 //  Carry-in (2027-02-21-hunt-carry-in.sql) on real backends: two presses at once, a press against the settle that
 //  spends the line or ends the hunt, a Leave, a Storage move, a party settle, the storm. The book after every race:
 //  backpack + Storage + hunt bag + on their way + eaten = what the hero began with (1129-carry-horizon.sql: a carry waits on a pending line
-//  until its seed horizon). --mutate plants 5 defects in hr_hunt_restock and its landing, and one in the settle's restock from Storage.
+//  until its seed horizon). --mutate plants 5 defects in hr_hunt_restock and its landing, one in the settle's restock from Storage and one in what goes home.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -183,6 +183,13 @@ async function audit(w, sid, start, label, uid = UID) {
   return num;
 }
 const ok = (r) => r && r.ok === true;
+/* SUPPLIES HOME (1970-supplies-home-to-storage.sql): the food and drink an ended hunt brings back goes on to Storage, one bank_deposit row an item. So what
+   the hunt packed and drew and did not eat stands there, by the journal; `put`: units the race itself deposited, `drawn`: units it topped up from Storage. */
+async function wentHome(w, n, label, { put = 0, drawn = 0 } = {}) {
+  const rows = -Number((await row(w.db, "select coalesce(sum(qty), 0)::bigint n from public.player_ledger where user_id = $1 and intent = 'bank_deposit' and item_id = $2", [UID, SHRIMP])).n);
+  const home = n.packed + drawn - n.eaten;
+  if (rows - put !== home || n.bank !== put - drawn + home) w.problems.push(`${label}: SUPPLIES HOME: Storage holds ${n.bank} and the journal sent ${rows - put} there, want ${home} home (packed ${n.packed}, drawn ${drawn}, eaten ${n.eaten}) beside the ${put} put in`);
+}
 
 /* ── THE RACES ── */
 const RACES = {
@@ -240,7 +247,8 @@ const RACES = {
     }
     const n = await audit(w, w.h.sid, 100, 'R8');
     const s = await row(w.db, 'select end_reason r from public.hunt_sessions where id = $1', [w.h.sid]);
-    if (s.r !== 'left' || n.left_ !== 0 || n.held + n.eaten !== 100) w.problems.push(`R8: the hunt ended ${s.r} with ${JSON.stringify(n)}`);
+    if (s.r !== 'left' || n.left_ !== 0 || n.pending !== 0) w.problems.push(`R8: the hunt ended ${s.r} with ${JSON.stringify(n)}`);
+    await wentHome(w, n, 'R8');
     w.notes.push(`carry left ${a.left}; hunt ended ${s.r}; book ${JSON.stringify(n)}`);
     return w;
   },
@@ -337,10 +345,10 @@ const RACES = {
     if (n.left_ !== 0 || n.pending !== 0) w.problems.push(`R11: ${n.left_ + n.pending} units still in an ended hunt`);
     /* STORAGE-RESTOCK (1176-hunt-restock-storage.sql): the settle now tops the spent line up from the account's Storage, so the deposits
        land there and the settles' top-ups (one journalled depot_restock pair each, the depot side -n) take some into the hunt: Storage is
-       what the answers put in less what that journal took out, never what the answers alone say (the Security review of S-81) */
+       what the answers put in less what that journal took out, never what the answers alone say (the Security review of S-81), and what came home */
     const restocked = -Number((await row(w.db, `select coalesce(sum(qty), 0)::bigint n from public.player_ledger
       where user_id = $1 and intent = 'depot_restock' and meta->>'side' = 'depot' and item_id = $2`, [UID, SHRIMP])).n);
-    if (n.bank !== moved - restocked) w.problems.push(`R11: Storage holds ${n.bank}, the answers say ${moved} in and the restock journal ${restocked} out`);
+    await wentHome(w, n, 'R11', { put: moved, drawn: restocked });
     if (!(n.eaten > 0)) w.problems.push('R11: CONTROL: nothing was eaten, so no settle raced a press over stock');
     if (!(landed.size > 10)) w.problems.push(`R11: CONTROL: only ${landed.size} presses landed`);
     w.notes.push(`${ROUNDS} rounds: ${landed.size} presses landed (${late} on a replay of a refused key), refused ${JSON.stringify(refused)}, Storage ${moved}; book ${JSON.stringify(n)}`);
@@ -404,7 +412,8 @@ async function pressAndEnd(M, first, label) {
   if (s.r !== 'stamina') w.problems.push(`${label}: CONTROL: the window ended ${s.r}, not stamina`);
   if (first === 'press' ? !ok(a) : (!a || a.error !== 'no_hunt')) w.problems.push(`${label}: the press answered ${JSON.stringify(a).slice(0, 240)}`);
   const n = await audit(w, w.h.sid, 100, label);
-  if (n.left_ !== 0 || n.held !== 100 - n.eaten) w.problems.push(`${label}: the ended hunt left ${JSON.stringify(n)}`);
+  if (n.left_ !== 0 || n.pending !== 0) w.problems.push(`${label}: the ended hunt left ${JSON.stringify(n)}`);
+  await wentHome(w, n, label);
   if (first === 'press' && (n.loaded !== 0 || n.pending !== 0 || n.packed !== 25)) w.problems.push(`${label}: the press landed but the hunt did not bring its 25 home off the pending line ${JSON.stringify(n)}`);
   if (first !== 'press' && n.loaded !== 0) w.problems.push(`${label}: a refused press loaded ${n.loaded}`);
   w.notes.push(`press: ${ok(a) ? 'landed, ' + a.left + ' left' : a && a.error}; hunt ended ${s.r}; book ${JSON.stringify(n)}`);
@@ -452,6 +461,7 @@ const MUTANTS = [
   /* STORAGE-RESTOCK (1176-hunt-restock-storage.sql; the Security review of S-81): the storm's settles top the line up from the Storage its
      deposits fill; a top-up whose Storage debit is never journalled (the depot side written as 0) leaves Storage short of what the
      answers and the journal say */
+  { name: 'an ended hunt keeps its supplies in the bag', plant: patchIn('public.hr_hunt_supplies_home(uuid)', 'exit when not v_key;', 'exit;'), races: ['R7a', 'R8'], want: /SUPPLIES HOME/ },
   { name: 'the settle\'s restock journals no Storage debit', plant: patchIn('public.hr_hunt_depot_restock(uuid)', 'v_r.item_id, -v_n,', 'v_r.item_id, 0,'),
     races: ['R11'], want: /Storage holds/ },
 ];

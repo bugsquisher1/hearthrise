@@ -30,11 +30,14 @@ export function catchingUp(ans) {
 /**
  * The session's view of `server` (src/session/server.js link): rpc / accrue as the link's, with the one catch-up retry.
  * @param {object} server
- * @param {{ hunting: () => boolean, catchUp: () => Promise<any> }} o   is a hunt open; the hunter's own settle
+ * @param {{ hunting: () => boolean, catchUp: () => Promise<any>, before?: (verb: string) => (Promise<any> | null) }} o   is a hunt open; the hunter's own
+ *   settle; what a keyed ask waits for before it goes out (spend-save.js), null for nothing
  */
 export function catchUpLink(server, o) {
   if (!server || typeof server !== 'object') return server;
-  const once = async (ask, again) => {
+  const once = async (verb, ask, again) => {
+    const wait = o.before ? o.before(verb) : null;
+    if (wait) await wait;
     const ans = await ask();
     if (!catchingUp(ans) || !o.hunting()) return ans;
     try { await o.catchUp(); } catch (e) { /* the retry's own answer says what the server holds */ }
@@ -43,12 +46,12 @@ export function catchUpLink(server, o) {
   /* the link's own members are read-only (server.js freezes it): the view defines its two, inherits the rest */
   return Object.create(server, {
     rpc: { value: (name, args, opt) => (args && typeof args.p_idem === 'string'
-      ? once(() => server.rpc(name, args, opt), () => server.rpc(name, { ...args, p_idem: newIdem() }, opt))
+      ? once(name, () => server.rpc(name, args, opt), () => server.rpc(name, { ...args, p_idem: newIdem() }, opt))
       : server.rpc(name, args, opt)) },
     accrue: { value: (body) => (body && typeof body.intentId === 'string'
       /* A market gesture keeps its one key (market-intents.js): settle_first took no claim on it, and an answer lost after
          this retry must replay when the player presses again, not buy twice under a key the window never saw. */
-      ? once(() => server.accrue(body), () => { if (/^market_/.test(String(body.verb))) return server.accrue(body); const next = { ...body, intentId: newIdem() }; return server.accrue(next); })
+      ? once(String(body.verb), () => server.accrue(body), () => { if (/^market_/.test(String(body.verb))) return server.accrue(body); const next = { ...body, intentId: newIdem() }; return server.accrue(next); })
       : server.accrue(body)) },
   });
 }

@@ -978,10 +978,11 @@ async function staminaBuy(open, fails, done) {
   const full = await wait(a.page, () => document.querySelector('.hb-buy-go').disabled && /^Stamina full$/.test(document.querySelector('.hb-buy-why').textContent), null, 6000);
   if (!full) fails.push('PH-9 [' + tag + '] after the server said the bar is full the panel still offers a block: ' + JSON.stringify(await panelOf(a.page)));
   await done(a, tag);
+  /* The time left reads "3h 12m", "14h" on the hour and "1d" in the day's first minute (red at 10:00 UTC, run 51560036644). */
   /* Cannot be bought: Buy off with the server's words, the "+" still there; a free hero is told what premium adds, a premium hero its day
      (fit bar D7), the beta's with no end */
   for (const [label, prep, words, premium] of [
-    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^Daily stamina purchase limit reached\. Resets in (?:\d+h )?\d+m\.$/, /^Premium: \+2h stamina cap$/],
+    ['today\'s blocks bought', freeHero(25000, { available: false, why: 'block_limit', block_ms: H2, n: 2, bought: 2, per_day: 2 }), /^Daily stamina purchase limit reached\. Resets in (?:1d|\d+h(?: \d+m)?|\d+m)\.$/, /^Premium: \+2h stamina cap$/],
     ['not enough gold, a premium hero', (env) => { freeHero(100, QUOTE)(env); env.premium = { active: true }; }, /^Not enough gold$/, /^Premium: 12h hunting day$/]]) {
     const o = await open(vp, HUNT, prep);
     if (!o.up) { fails.push('PH-9 [' + label + '] the hunt did not mount'); await o.ctx.close(); continue; }
@@ -2345,7 +2346,7 @@ const KEYS_SHOWN = () => {
   const on = (e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none';
   return {
     chips: Array.from(document.querySelectorAll('kbd, .hs-key, .hs-launch-key')).filter(on).map((e) => e.textContent.trim()),
-    tips: Array.from(document.querySelectorAll('.hs-launch, .hs-keytip')).filter((e) => getComputedStyle(e, '::before').display !== 'none').map((e) => e.getAttribute('data-tip')),
+    tips: Array.from(document.querySelectorAll('.hs-launch')).filter((e) => getComputedStyle(e, '::before').display !== 'none').map((e) => e.getAttribute('data-tip')),
     help: Array.from(document.querySelectorAll('.hs-win-help')).map((e) => e.textContent).filter((x) => /Shortcut:/.test(x)),
     helpKeys: document.querySelectorAll('.hs-help-keys').length,
   };
@@ -3482,11 +3483,12 @@ const MUTANTS = [
   ['PH-7 the phone stance folds away', 'src/styles/hunt.css', '  .hb-pl-row.is-stance { grid-area: stance; min-height: 0; }', '  .hb-pl-row.is-stance { display: none; }'],
   ['PH-7 the stamina + takes no press', 'src/styles/hunt.css', '.hb-stam-buy { position: relative; width: 36px;', '.hb-stam-buy { pointer-events: none; position: relative; width: 36px;'],
   ['PH-7 the phone ring carries the desktop words', 'src/styles/hunt.css', '  .hb-lv-k, .hb-xp-k { display: none; }', '  .hb-lv-k, .hb-xp-k { }'],
-  ['PH-8 the slot icons stay x1 on a desktop', 'src/styles/hunt.css', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 4px, var(--icon-step)); height: round(down, 100% - 4px, var(--icon-step)); }', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: 32px; height: 32px; }'],
+  ['PH-8 the slot icons stay x1 on a desktop', 'src/styles/hunt.css', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: round(down, 100% - 3.9px, var(--icon-step)); height: round(down, 100% - 3.9px, var(--icon-step)); }', '.hb-slot .hh-icon, .hb-socket-ico .hh-icon { width: 32px; height: 32px; }'],
   ['PH-8 the ring is the pixel medallion again', 'src/styles/hunt.css', '.hb-medal { grid-area: medal; align-self: start; position: relative; width: 120px; height: 120px; }', '.hb-medal { grid-area: medal; align-self: start; position: relative; width: 120px; height: 120px; background: url(../../assets/ui/bar-medal.png) center / 100% 100% no-repeat; }'],
   ['PH-8 the ring words run onto the ring', 'src/styles/hunt.css', 'justify-content: center; gap: 1px; line-height: 1;', 'justify-content: center; gap: 12px; line-height: 1;'],
   ['PH-8 the stance folds away on a desktop', 'src/styles/hunt.css', '.hb-stance { display: flex; width: 100%; }', '.hb-stance { display: none; width: 100%; }'],
   ['PH-9 the block sends a price of its own', 'src/shell/widgets/stamina-buy.js', "cs.buyTime('hunt', q.price)", "cs.buyTime('hunt', q.price + 1)"],
+  ['PH-9 the daily limit says no time left', 'src/shell/intent-words.js', "line.replace('{reset}', () => dayLeft(nowMs))", "line.replace('{reset}', '')"],
   ['PH-9 a premium hero is told what premium adds, not its day', 'src/shell/premium-words.js', "  if (!p.active) return t('hud.stam_premium',", "  if (true) return t('hud.stam_premium',"],
   ['PH-9 the premium note hidden again', 'src/shell/widgets/stamina-buy.js', "cls(box.querySelector('.hb-buy-premium'), 'is-on', !!prem);", "cls(box.querySelector('.hb-buy-premium'), 'is-on', false);"],
   ['PH-9 a refused refill loses its words', 'src/shell/widgets/stamina-buy.js', "s.msg = r.ok ? t('hud.stam_done') : refusalWords(r.error);", "s.msg = r.ok ? t('hud.stam_done') : '';"],
@@ -3510,7 +3512,7 @@ const MUTANTS = [
   ['PH-13 the icon\'s tooltip stays on a tapped sheet', 'src/styles/shell.css', '  .hs-win-head .hs-key, .hs-launch::before { display: none; }\n', '  .hs-win-head .hs-key { display: none; }\n'],
   ['PH-14 a held icon says nothing', 'src/shell/launcher-names.js', 'swallow = true; show(icon); }', 'swallow = true; }'],
   ['PH-14 letting go of a held icon opens it', 'src/shell/launcher-names.js', "function onClick(e) { if (swallow && ", "function onClick(e) { if (false && "],
-  ['PH-14 the key chips stay on touch', 'src/styles/shell.css', ':root.is-touch .hs-win-head .hs-key, :root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }', ':root.is-touch :is(.hs-launch, .hs-keytip)::before { display: none; }'],
+  ['PH-14 the key chips stay on touch', 'src/styles/shell.css', ':root.is-touch .hs-win-head .hs-key, :root.is-touch .hs-launch::before { display: none; }', ':root.is-touch .hs-launch::before { display: none; }'],
   ['PH-14 a grey button says nothing', 'src/shell/off-why.js', "if (words) show(b, words); else hide();", "hide();"],
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
   ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : st.away ? t('tally.board_hunting') : takeWhyOf(tally, st.away, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, st.away, suggest);"],
@@ -3610,7 +3612,7 @@ const MUTANTS = [
   ['PH-34 the phone list rests part-way into a line', 'src/styles/windows.css', '  .hw-hunt-list { flex: 1 1 auto; scroll-snap-type: y mandatory; }', '  .hw-hunt-list { flex: 1 1 auto; }'],
   ['PH-34 the phone lines keep the desktop\'s height', 'src/styles/windows.css', '  .hw-hunt-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.15; }\n', ''],
   ['PH-35 the foot of the bag runs under the fold of a phone', 'src/styles/windows.css', '  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }\n', ''],
-  ['PH-41 a phone with a hover shows a key under every window in the Town sheet', 'src/styles/shell.css', '  .hs-launch-key, .hs-keytip::before { display: none; }\n', ''],
+  ['PH-41 a phone with a hover shows a key under every window in the Town sheet', 'src/styles/shell.css', '  .hs-launch-key { display: none; }\n', ''],
   ['PH-41 Settings lists the Controls page on a phone', 'src/shell/settings-model.js', "  if (row.type === 'hotkey' && keylessOn(ctx)) return false;\n", ''],
   ['PH-41 a phone\'s help line names its shortcut','src/shell/window-head.js', 'headHtml(row, ctx.glyphs, keylessOn(ctx))', "headHtml(row, ctx.glyphs, ctx.doc.documentElement.classList.contains('is-touch'))"],
   ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],

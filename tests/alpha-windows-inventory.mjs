@@ -95,6 +95,7 @@
 //         mana)", re-read when an envelope takes a piece off); a worn plate helmet's tooltip names its weight and its
 //         share; PURE: every armor row's tooltip line, vitals.js adding that same share, and Tamsin's card (as written
 //         and as the coach says it) and the Help note saying all three weights (`armor words:` mutants judge these).
+//   AW-142 THE KEY RING GIVES A KEY BACK (audit 2026-12-24): the key pressed goes to Storage whole, one intent, its answer on screen, in both looks
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Alpha windows shard plans — every mutant in exactly one shard, every shard in budget"):
 //  ALPHA-WINDOWS SHARD PLANS (2026-11-15, lane a-133-ci-time: release/v0.2.132 run 43714997994
@@ -231,6 +232,7 @@ async function selectRules(base) {
   sc = fresh();
   for (const id of ['a', 'b']) sc.sel.add(id);
   if (S.settleSelection(sc, { ok: false, error: 'item_locked', verb: 'bank_move_many', item: 'b' }) || has(sc) !== 'a,b') fails.push('AW-77 a refused bulk press leaves ' + has(sc) + ' (want a,b kept)');
+  if (S.settleSelection(sc, { ok: true, count: 1, stopped: { ok: false } }) || has(sc) !== 'a,b') fails.push('AW-77 a bulk press stopped half way leaves ' + has(sc) + ' (want a,b kept)');
   if (!S.settleSelection(sc, { ok: true, count: 2 }) || has(sc) !== '') fails.push('AW-77 an ok bulk press keeps ' + has(sc));
   /* ...and the bag's Deposit and Lock ARE one ask each (storage-intents.js), never a stack at a time */
   const acts = readFileSync(join(base, 'src/shell/windows/inventory/actions.js'), 'utf8');
@@ -320,6 +322,24 @@ async function pure() {
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
+    if (runs('AW-142')) { // AW-142 the Key Ring gives a key back: the one pressed goes to Storage whole, in both looks; nothing is sent from a hunt
+      for (const iron of [false, true]) {
+        const at = iron ? ' (computer)' : ' (phone)', W = '[data-hs-win="inventory"] ', PUT = W + '[data-hs-act="ring-store"]';
+        const { ctx, page, errors, up, s } = await open({ before: iron ? (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')) : undefined,
+          mutateEnv: (e) => { e.hunt = null; e.key_ring = { unlocked: true, offer: null, keys: [{ item: 'tower_key_bronze', qty: 2 }, { item: 'tower_key_silver', qty: 3 }] }; } });
+        s.onCall = (name, b) => { if (name === 'hr_key_ring_store') s.env.key_ring.keys = s.env.key_ring.keys.filter((k) => k.item !== b.p_item); };
+        if (!up || !(await openWin(page, 'b', 'inventory'))) { fails.push('AW-142 the Inventory did not open' + at); await ctx.close(); continue; }
+        await page.click(W + '.hw-tab[data-tab="ring"]');
+        await page.click(W + '.hw-ring [data-item="tower_key_silver"]');
+        await page.click(PUT, { timeout: 3000 }).catch(() => null);
+        const gone = await wait(page, (q) => !document.querySelector(q), W + '.hw-ring [data-item="tower_key_silver"]', 5000);
+        const calls = s.calls.filter((c) => c.name === 'hr_key_ring_store').map((c) => [c.body.p_item, c.body.p_qty]);
+        if (JSON.stringify(calls) !== '[["tower_key_silver",3]]' || !gone) fails.push('AW-142 Deposit on the pressed key sent ' + JSON.stringify(calls) + (gone ? '' : ' and the key stayed on the ring') + at);
+        if (!(await wait(page, (q) => [...document.querySelectorAll(q)].some((n) => n.textContent === 'Deposited 1 stack' && n.getClientRects().length > 0), W + '.hh-intent-msg', 3000))) fails.push('AW-142 the deposit has no answer on screen' + at);
+        if (errors.length) fails.push('AW-142 page errors' + at + ': ' + errors.join(' | '));
+        await ctx.close();
+      }
+    }
     if (runs('AW-141')) { // AW-141 the iron Inventory in a hunt keeps the worn set and three bag rows (first, behind runs(): no other mutant walks it)
       const RARE = '44444444-4444-4444-8444-444444444444';
       for (const viewport of [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { width: 1366, height: 641 }]) {   // 641: the page of a small laptop, where six rows no longer fit
@@ -1204,6 +1224,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['AW-142 the Key Ring has no way back', 'src/shell/windows/inventory/key-ring.js', "!ring.unlocked || !ring.keys.length", 'true'],
+  ['AW-142 the first key goes, whichever was pressed', 'src/shell/windows/inventory/key-ring.js', "k.id === st.sc.ringKey", 'false'],
   /* AW-141 the iron Inventory in a hunt (play-test 2026-12-21 P0-2, P1-3) */
   ['AW-141 the window keeps its six rows whatever the room (P0-2)', 'src/shell/windows/inventory/iron.js', "  const want = need > Math.min(cap, roomOverBar(frame, need - extraOf(root))) + 1 ? 'short' : 'full';", "  const want = 'full';"],
   /* the bag's view holds one height since the approved window, so the list's own height no longer sizes it: its place over the bag does (P1-3) */
@@ -1241,7 +1263,7 @@ const MUTANTS = [
   ['select: a refused bulk press clears the selection', 'src/shell/windows/inventory/selection.js', '  if (went) clearSelection(sc);', '  clearSelection(sc);'],
   ['select: Ctrl+A also selects the page\'s text', 'src/shell/windows/inventory/actions.js', "  if (mods.ctrl && k.toLowerCase() === 'a') { ev.preventDefault(); selectKey(sc, k, mods, orderOf(st)); if (sc.sel.size) sc.piece = null; repaint(); return true; }\n", ''],
   ['select: the line reads 0 selected with nothing selected', 'src/shell/windows/inventory/selection.js', "  if (!n) return '';\n", ''],
-  ['select: Deposit puts stacks away one at a time again', 'src/shell/windows/inventory/actions.js', "  bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),\n    pieces.length ? (r) => t('bag.put_away_all', { what: pickWords(r.count, r.pieces) }) + (r.stopped ? '. ' + refusalText(r.stopped, st.cs) : '') : 'bag.put_away');",
+  ['select: Deposit puts stacks away one at a time again', 'src/shell/windows/inventory/actions.js', "  bulk(st, repaint, () => putAway(st, ids, pieces, depositChest()), t('bag.putting_away'),\n    pieces.length ? (r) => putWords(r, st.cs) : 'bag.put_away');",
     "  bulk(st, repaint, () => ids.reduce((p, id) => p.then(() => st.cs.moveStorage(id, st.qty.get(id), 'deposit')), Promise.resolve({ ok: true })), t('bag.putting_away'), 'bag.put_away');"],
   ['AW-62 the bag gives way to one row beside the doll', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 1 1 auto; min-height: 96px; overflow-y: auto;', '[data-hs-win="inventory"] .hw-inv-side > .hw-inv-scroll { flex: 0 1 52px; min-height: 0; overflow-y: auto;'],
   ['armor words: her window stops naming the weights', 'src/shell/windows/tally.js', "WEIGHT_ORDER.map(weightSentence).join(' ')", "''"],

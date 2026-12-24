@@ -484,6 +484,10 @@ async function checks(overrides, shots, opts) {
         /* Sell: asked with the Rares named, nothing sent before the yes; the second refused, so the first is said as sold and the square is still picked */
         await go(page, cell(1), ctrl); await page.keyboard.press('Delete'); await page.waitForTimeout(300);
         want(await see(), { ask: 'Sell 2 Rares? | Sell for 2,000 gp' }, 'the sale\'s question');
+        /* a Signature and a Very Rare beside a Rare are named, not counted as Rares (playtest 2026-12-24) */
+        const named = await page.evaluate(async () => { const m = await import(performance.getEntriesByType('resource').map((r) => r.name).find((u) => u.includes('/inventory/rare-picks.js'))), p = (o) => Object.assign({ base: 'iron_belt', slot: 'belt', rarity: 'rare', traits: [], sell: 1 }, o);
+          return m.pickWords(1, [p({}), p({ rarity: 'signature', signature: 'cairn_belt' }), p({ rarity: 'very_rare' }), p({})]); });
+        if (named !== '1 stack, 1 Signature, 1 Very Rare, 2 Rares') fails.push('IY-11 a sale of four finds and a stack names ' + JSON.stringify(named));
         if (shots) await shot(page, 'steady-rares-sale');
         if (sent(s, 'hr_piece_sell').length) fails.push('IY-11 a Rare was sold before the yes');
         await go(page, B + '[data-hs-act="confirm-yes"]'); await page.waitForTimeout(600);
@@ -616,6 +620,7 @@ const MUTANTS = [
   ['IY-11 Deposit leaves the Rares in the bag', 'src/shell/windows/inventory/rare-picks.js', 'if (!r.ok || !pieces.length) return r;', 'return r;'],
   ['IY-11 a Deposit stopped half way says nothing of what went in', 'src/shell/windows/inventory/rare-picks.js', 'return count || put.length ? { ok: true, count, pieces: put, stopped: r } : r;', 'return r;'],
   ['IY-11 the sale does not name the Rares', 'src/shell/windows/inventory/state.js', 'else if (picked.list.length) lines', 'else if (false) lines'],
+  ['IY-11 a Signature is sold as a Rare', 'src/shell/windows/inventory/rare-picks.js', "p.rarity === 'signature' || p.signature ? 'signature' : ", ''],
   ['IY-11 a sale stopped half way says nothing of what it sold', 'src/shell/windows/inventory/rare-picks.js', 'return sold ? { ok: true, paid, stopped: r } : r;', 'return r;'],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],

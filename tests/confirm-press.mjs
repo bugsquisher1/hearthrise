@@ -107,6 +107,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js',
   /* the reroll's ask (1368-trait-reroll.sql) and the party guide's (1369-party-guide.sql), each on its window's scratch */
   'src/shell/windows/inventory/reroll.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/party-guide.js': 'src/shell/windows/party.js',
+  /* the end card's Go Alone asks on the end card's own scratch (goAlone's `sc`) */
+  'src/shell/windows/hunt-alone.js': 'src/shell/windows/hunt-summary.js',
   /* a ground cache's ask (1438-ground-caches.sql), on the Inventory's scratch */
   'src/shell/windows/inventory/cache.js': 'src/shell/windows/inventory/state.js',
   /* a Rare's Give asks once (1267-piece-give.sql), armed on the Inventory's own scratch (st.sc.givePiece, held in state.js) */
@@ -963,7 +965,7 @@ const MUTANTS = [
   ['CP-AGE a drawn question never ages', 'src/shell/armed-ask.js', 'else if (old(up.at, now)) { sc[k] = rest[k]; seen.delete(k); ended = true; }', ''],
   ['CP-AGE a purchase in flight ages', 'src/shell/armed-ask.js', '    if (sc.pending) continue;\n', ''],
   ['CP-BLESS the end card\'s Bless goes unasked', 'src/shell/windows/hunt-summary.js', 'if (ask && !askStands(sc, ask.key)) { armAsk(', 'if (false) { armAsk('],
-  ['CP-BLESS its question reads as Hunt again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) ?', 'askUp(sc) ?'],
+  ['CP-BLESS its question reads as Hunt again\'s', 'src/shell/windows/hunt-summary.js', 'askUp(sc) && !blessAsked(sc) && !aloneUp ?', 'askUp(sc) && !aloneUp ?'],
   ['CP-ROOM the call says no death before its press', 'src/shell/windows/boss-call-pane.js', "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: call.hunt, sc, party: v.party, now: true, off: v.pending });"],
   ['CP-ROOM the call\'s confirm says no death', 'src/shell/windows/boss-call-pane.js', "r.lines.join('\\n')", "''"],
   ['CP-ROOM the hall says no death before its press', 'src/shell/windows/boss-hall-pane.js', "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: v.now, off: v.pending });", "  const r = patchRisk(box, ctx, { room: hall.hunt, sc, party: v.party, now: true, off: v.pending });"],

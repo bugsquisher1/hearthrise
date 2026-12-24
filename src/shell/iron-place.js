@@ -87,6 +87,11 @@ export function slideBar(doc, hud, gap) {
   const v = (by || 0) + 'px';
   if (bar.style.getPropertyValue('--ht-dx') !== v) bar.style.setProperty('--ht-dx', v);
   bar.classList.toggle('is-tight', by === null);
+  /* ...and the ground's name plate over it, in every hunt: at 1440x900 beside the Hunt Analyzer, Tasks lay over its right end (playtest 2026-12-24) */
+  const plate = /** @type {HTMLElement|null} */ (bar.querySelector('.ht-ground'));
+  if (!plate || !plate.offsetWidth) return;
+  const off = (barSlide({ left: at.left + (at.width - plate.offsetWidth) / 2, width: plate.offsetWidth }, box(cornersOf(doc)[0]), box(hud.querySelector('[data-hs-widget="party"]')), gap) || 0) + 'px';
+  if (bar.style.getPropertyValue('--ht-px') !== off) bar.style.setProperty('--ht-px', off);
 }
 
 /** The target's frame hung under the hunt's bar (iron-target.js), while it shows: the part a window clears when it has the room. */

@@ -5,6 +5,37 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.45 — 2026-12-24 (Holiday Fixes)
+
+**Loot is told when it falls.** The alert, the sound, the chat line and the Loot feed for a find now come at the moment the monster drops it on your screen.
+
+**Havora runs more smoothly.** The snow and the town cost much less to draw, so walking around is smoother.
+
+**Gold spent in town no longer ends another hero's hunt.** Your heroes share one purse. Before a purchase, the game now saves your other heroes' hunts first.
+
+**Sell All Junk keeps Magic Essence and four boss pieces.** They count as Materials now, because imbuements use them.
+
+**Hunts.**
+- A hero at full Health starts a hunt at the full Health its Talents give.
+- Light Harness now costs its 15% Health. It gave its bonus without the cost.
+- An ability is cast as soon as the hero has the mana it really costs.
+- Go Alone checks that the hunt can start before the hero leaves its party.
+- The Hunt Report shows a hero's job and what a climb paid.
+- Free Bronze Arrows and Bolts come with every new hero.
+
+**Party and friends.**
+- The Party window shows every invitation, not only the first two.
+- Accepting a friend request with a full friends list keeps the request.
+
+**Inventory, Market and Talents.**
+- A chest key on the Key Ring can go to Storage, so another hero can use it.
+- A deposit that stops halfway says what went in and why it stopped.
+- The question before a sale names Signatures, Very Rares and Rares apart.
+- Next Reset shows the price you will pay.
+- A look bought on one hero shows as owned on all your heroes.
+
+**Phones and tablets.** Many small layout fixes, most of them for iPhone and iPad.
+
 ## v0.3.44 — 2026-12-24 (Christmas Update)
 
 **Every weapon type has its own abilities.** Swords, shields with a one-handed weapon, hammers, axes, bows, crossbows, wands and staves now each have their own set, with a recovery ability for every type but wands. An action bar saved earlier keeps its slots. An ability your weapon no longer has is replaced by the one that took its place. Every ability now says in a sentence or two what it does.

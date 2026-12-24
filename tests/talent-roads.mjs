@@ -20,6 +20,8 @@
 //   TR-PRESS    a hero played through its presses: every refusal by name with nothing written, every price of the approved table (new points, a
 //               switched pick, a build used before, the first three new ones, a reset under 40, the first after, the next two of a day), the purse
 //               moved by exactly the price, a retry never paid twice, the 32 saved builds, another account's hero out of reach
+//   TR-HEALTH   a hero's maximum Health in town (hr_vitals_of, 2260-town-health-talents.sql) is the one the engine gives it alone in a hunt: every
+//               Road to its Vow, both picks, every rank of Health to 400, auto-spend on a weapon type it never learned, a weapon with no Roads
 //   TR-REFUND   the old map's points came back: a hero that had spent some holds none, keeps auto-spend where it had it, and its journal says so
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -28,6 +30,8 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { ROAD_RULES, ROADS, HEARTH, FAVORED, roadsOf } from '../src/data/roads.js';
 import { pointsAt, bothAt, cleanBuild, buildOn, buildProblems, autoSpend, spentRoad, spentHearth } from '../src/core/roads.js';
+import { partyRoads, roadGrants, talentHp } from '../src/core/hunt/road-rows.js';
+import * as VIT from '../src/core/vitals.js';
 
 const FILE = '1946-talent-roads.sql';
 const WEAPONS = [...new Set(ROADS.map((r) => r.weapon))];
@@ -81,6 +85,45 @@ async function walks(db) {
   return bad;
 }
 
+async function health(db) {
+  const bad = [];
+  await db.query('begin');
+  try {
+    await db.query('update public.hr_talent_config set live = true where id');
+    await hero(db, H, 60, 0);
+    const worn = (await db.query("select count(*) filter (where i.armour_weight = 'heavy')::int n from public.player_equipment e join public.hr_items i on i.item_id = e.item_id where e.user_id = $1", [H])).rows[0].n;
+    const base = VIT.maxHpFor(60, worn), hand = await one(db, 'select public.hr_hunt_weapon_of($1, 0)', [H]);
+    /* the discipline a build stands on is the test's to choose: the weapon in hand reads as each in turn */
+    const holds = (w) => db.query("insert into public.hr_talent_disciplines (role_key, discipline) values ($1, $2) on conflict (role_key) do update set discipline = excluded.discipline", [hand, w]);
+    const ask = async (name, all) => {
+      const w = all.hand;
+      await db.query('delete from public.hero_talents where user_id = $1', [H]);
+      await db.query('update public.player_state set talent_auto = $2 where user_id = $1 and slot = 0', [H, all.auto === true]);
+      await db.query('insert into public.hero_talents (user_id, slot, weapons, hearth) values ($1, 0, $2::jsonb, $3::jsonb)', [H, JSON.stringify(all.weapons), JSON.stringify(all.hearth)]);
+      const s = (await one(db, 'select public.hr_state_of($1, 0)', [H])), r = partyRoads([roadGrants({ roads: buildOn(all, w) }, 60)])[0];
+      const want = talentHp(base, r.hp);
+      if (s.state.max_hp !== want || s.state.hp !== want || (s.vitals.hp_bp || 0) !== r.hp) bad.push(`TR-HEALTH ${name}: town says ${s.state.hp} / ${s.state.max_hp} (${s.vitals.hp_bp}), the hunt ${want} (${r.hp})`);
+      return r.hp;
+    };
+    let moved = 0;
+    for (const r of ROADS) {
+      await holds(r.weapon);
+      for (const n of [3, 7, 8, 11, 12]) for (const p of [0, 1]) {
+        const at = (both) => ({ hand: r.weapon, weapons: { [r.weapon]: { steps: { [r.id]: n }, picks: { ...(n >= 4 ? { [r.id + '.c1']: r.c1[p].id } : {}), ...(n >= 8 ? { [r.id + '.c2']: r.c2[p].id } : {}) }, both, bonus: {} } }, hearth: { health: 4 } });
+        if (await ask(`${r.id} at step ${n}, pick ${p}`, at([])) !== 600) moved++;
+        if (n === 12) await ask(`${r.id}, both picks`, at([r.id + '.c1', r.id + '.c2']));
+      }
+      await ask(`auto-spend on ${r.weapon}, never learned`, { hand: r.weapon, auto: true, weapons: {}, hearth: {} });
+    }
+    /* Thick Oak twice and Thick Skull at steps 8, 11 and 12; Light Harness at 12 with either pick */
+    if (moved !== 11) bad.push(`TR-HEALTH CONTROL: ${moved} Road builds move Health, not 11`);
+    for (let n = 1; n <= 400; n++) await ask(`Health at ${n}`, { hand: ROADS[0].weapon, weapons: {}, hearth: { health: n } });
+    await holds('fist');
+    await ask('a weapon type with no Roads', { hand: 'fist', weapons: {}, hearth: { health: 10 } });
+  } finally { await db.query('rollback'); }
+  return bad.slice(0, 6);
+}
+
 async function judged(db) {
   const rnd = dice(1810), pick = (l) => l[Math.floor(rnd() * l.length)], LEVELS = [1, 7, 19, 20, 60, 100, 200, 420], asks = [];
   for (let i = 0; i < 2400; i++) {
@@ -122,7 +165,7 @@ async function judged(db) {
   return bad.slice(0, 5);
 }
 
-const U = '000000c1-0000-4000-a000-00001810a001', V = '000000c1-0000-4000-a000-00001810a002';
+const H = '000000c1-0000-4000-a000-00001810a003', U = '000000c1-0000-4000-a000-00001810a001', V = '000000c1-0000-4000-a000-00001810a002';
 /* a signed-in account with a hero of Level `level`, no Premium, `gold` in its purse */
 async function hero(db, uid, level, gold) {
   await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [uid]);
@@ -428,7 +471,7 @@ async function refund() {
   return bad;
 }
 
-const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-JUDGE': judged, 'TR-PRESS': presses, 'TR-SWITCH': switches };
+const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-HEALTH': health, 'TR-JUDGE': judged, 'TR-PRESS': presses, 'TR-SWITCH': switches };
 const MUTANTS = [
   { name: 'a Road Point too few past Level 200', want: 'TR-POINTS', fn: 'hr_talent_road_points(integer)', find: '(v_l - 200) / 50', put: '(v_l - 201) / 50' },
   { name: 'the build it puts on is saved again', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: 'v_lost := array_remove(v_lost, b.weapon);', put: 'null;' },
@@ -436,6 +479,9 @@ const MUTANTS = [
   { name: 'auto-spend takes the Vow', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: 'v_n >= c.steps - 1;', put: 'v_n >= c.steps;' },
   { name: 'auto-spend changes a pick by hand', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: "case when r.id = m.id then r.picks[1] else 0 end", put: '0' },
   { name: 'the first offered Road is not the first', want: 'TR-WALK', fn: 'hr_talent_follow(text,jsonb)', find: 'r.first_offer desc, r.ord', put: 'r.ord desc' },
+  { name: 'town Health leaves the Talents out', want: 'TR-HEALTH', fn: 'hr_vitals_of(uuid,integer)', find: '(10000 + b.bp)', put: '10000' },
+  { name: 'a Bonus Rank of Health is worth a whole one', want: 'TR-HEALTH', fn: 'hr_talent_hp_bp(uuid,integer,integer)', find: 'h.bp * 5.0 * (r.n - c.hearth_max) / (r.n - c.hearth_max + 4)', put: 'h.bp * (r.n - c.hearth_max)' },
+  { name: 'auto-spend on a new weapon type is not read', want: 'TR-HEALTH', fn: 'hr_talent_hp_bp(uuid,integer,integer)', find: 's := public.hr_talent_now(p_user, p_slot);', put: "s := jsonb_build_object('weapons', '{}'::jsonb, 'hearth', v_h);" },
   { name: 'a second Road past seven at any Level', want: 'TR-JUDGE', fn: 'hr_talent_problem(jsonb,jsonb,integer,jsonb,jsonb)', find: '(v_far = 2 and p_level < c.second_road_level)', put: 'false' },
   { name: 'the points are never counted', want: 'TR-JUDGE', fn: 'hr_talent_problem(jsonb,jsonb,integer,jsonb,jsonb)', find: 'public.hr_talent_spent(p_build) > public.hr_talent_road_points(p_level)', put: 'false' },
   { name: 'a Bonus Rank before the nine ranks', want: 'TR-JUDGE', fn: 'hr_talent_build_of(text,jsonb)', find: '(v_b > 0 and v_n < c.steps - 1)', put: 'false' },

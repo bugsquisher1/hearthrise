@@ -90,7 +90,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL } = mods;
+  const { WM, WS, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT, SH, CL, WO } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -522,6 +522,16 @@ async function runTests(mods) {
     eq([early.easing, late.easing, other.easing], ['steps(40)', 'steps(40)', undefined], 'one running at the start, one that starts, and only that one');
     off();
     eq(Object.keys(heard), [], 'the shell let go listens no more');
+  });
+  t('L2 a closed window\'s page-wide listener goes as the next is built, with no event heard (2026-12-24: each closed Wiki stayed in memory)', () => {
+    const on = new Set(), said = [], target = { addEventListener: (_k, fn) => on.add(fn), removeEventListener: (_k, fn) => on.delete(fn) }, a = { isConnected: true }, b = { isConnected: true };
+    WO.whileOpen(a, target, 'keydown', () => said.push('a'));
+    WO.whileOpen(b, target, 'keydown', () => said.push('b'));
+    for (const fn of on) fn({});
+    eq([on.size, said], [2, ['a', 'b']], 'two open windows both hear');
+    a.isConnected = b.isConnected = false;
+    WO.whileOpen({ isConnected: true }, target, 'keydown', () => said.push('c'));
+    eq(on.size, 1, 'listeners left with two windows closed and one open');
   });
   t('H-FOLD the fold width is read off the page once (2026-12-24: a style read a widget, in the middle of each paint)', () => {
     let reads = 0;
@@ -2443,6 +2453,7 @@ async function load(base) {
     WM: await import(u(WM_FILE)),
     WS: await import(u('src/shell/window-sizes.js')),
     HUD: await import(u(HUD_FILE)),
+    WO: await import(u('src/shell/while-open.js')),
     CL: await import(u('src/shell/calm-loops.js')),
     SH: await import(u('src/shell/shell-hud.js')),
     CS: await import(u('src/session/residue.js')),
@@ -2538,6 +2549,7 @@ const MUTANTS = [
   { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
   { test: 'W46', file: WM_FILE, from: 'if (held) { owed = true; return; }', to: '' },
+  { test: 'L2', file: 'src/shell/while-open.js', from: 'if (!h.root.isConnected) h.off();', to: '' },
   { test: 'L1', file: 'src/shell/calm-loops.js', from: 'if (n) a.effect', to: 'if (false) a.effect' },
   { test: 'L1', file: 'src/shell/calm-loops.js', from: ' t.duration < SLOW_MS ||', to: '' },
   { test: 'H-FOLD', file: 'src/shell/shell-hud.js', from: 'foldBelow = foldBelow || parseFloat', to: 'foldBelow = parseFloat' },

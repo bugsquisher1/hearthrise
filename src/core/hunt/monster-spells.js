@@ -195,8 +195,9 @@ function begin(inst, sc, u, id, sp) {
 function land(inst, sc, u, sp) {
   const s = castShape(u);
   const id = u.cast.s;
-  const row = swingRow(u, atTier(rowOf(inst, u.kind), inst.tier));   // the instance's row, as a swing reads it (damage.js)
-  const maxHit = hasCounter(sp) ? attackHit(inst, monsterMaxHit(row)) : monsterMaxHit(row);
+  const plainRow = atTier(rowOf(inst, u.kind), inst.tier), row = swingRow(u, plainRow);   // the instance's row, as a swing reads it (damage.js)
+  /* (an attack with a Counter is as strong at the end of a fight as at its start: his enrage raises his swings, never the blow a party has learned) */
+  const maxHit = hasCounter(sp) ? attackHit(inst, monsterMaxHit(plainRow)) : monsterMaxHit(row);
   /* (an attack that only lays a status lands no hit: its number is its tick's) */
   const lands = sp.hitPm > 0;
   const [lo, top] = lands ? spellHit(maxHit, sp) : [0, 0];

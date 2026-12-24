@@ -73,10 +73,11 @@ export const FOE_ATTACKS = Object.freeze({
 
 /* THE SAME ATTACKS IN HIS CALLED ROOM (src/data/boss-calls.js): a called boss is a stronger copy, `of` the ground's, and uses that boss's attacks in
    place of the spells on his row, so what a party worked out on the ground is what the room asks. `rows` holds only the numbers that differ there: a
-   share of HIS blow, which is far bigger than the ground boss's. */
+   share of HIS blow, which is far bigger than the ground boss's, and a shorter ambush (he can't be hit while it lasts, and a called fight is timed).
+   THE RULE THEY KEEP: a party that wins today still wins with none of the Counters, more slowly. Stopping them is a faster, surer win. */
 export const CALL_ATTACKS = Object.freeze({
   rat_king_called: Object.freeze({ of: 'rat_king', rows: Object.freeze({
-    drain_ambush: Object.freeze({ hitPm: 1300 }), sewer_fever: Object.freeze({ tickPm: 110 }), crushing_lash: Object.freeze({ hitPm: 1800 }) }) }),
+    drain_ambush: Object.freeze({ hitPm: 1000, windupMs: 4000 }), sewer_fever: Object.freeze({ tickPm: 100 }), crushing_lash: Object.freeze({ hitPm: 1500 }) }) }),
 });
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -107,6 +108,14 @@ export function validate(monsters, abilities, statuses) {
       if (!own(FOE_ATTACK_SPELLS, a.id)) out.push(kind + ' names attack ' + a.id + ', which no row holds');
       if ((a.risk === undefined) === (a.kills === undefined)) out.push(a.id + ' is taught by a risk or by kills, one of them');
       if (typeof a.does !== 'string' || !a.does) out.push(a.id + ' needs its effect line (does)');
+    }
+  }
+  for (const [kind, c] of Object.entries(CALL_ATTACKS)) {
+    if (!own(monsters, kind) || monsters[kind].called !== true) out.push(kind + ' is no called monster');
+    const of = own(FOE_ATTACKS, c.of) ? FOE_ATTACKS[c.of].map((a) => a.id) : [];
+    if (!of.length || Object.keys(c.rows).sort().join() !== of.slice().sort().join()) out.push(kind + ' does not give each attack of ' + c.of + ' its number');
+    for (const [id, r] of Object.entries(c.rows)) for (const [k, v] of Object.entries(r)) {
+      if (!own(FOE_ATTACK_SPELLS, id) || !(FOE_ATTACK_SPELLS[id][k] > 0) || !(Number.isInteger(v) && v > 0)) out.push(kind + ': ' + id + '.' + k + ' is no number that attack has');
     }
   }
   for (const [id, r] of Object.entries(FOE_ATTACK_SPELLS)) {

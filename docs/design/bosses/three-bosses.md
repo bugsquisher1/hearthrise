@@ -2,79 +2,82 @@
 
 Each asks a different thing of a party. All three use today's rooms and art.
 
-How to read a number: "1,300 of 1,000" means 1.3 times the boss's biggest normal hit. Armor and Levels still lower it.
-Test fights: `tests/hunt-core/fixtures/play-ground.mjs` with Level-fitting gear, 6 to 10 fights a row, Steady unless said.
-"Today" has no attacks. "Starting bars" has them, with the bars a new hero gets. "Counters set" adds one slot a hero, with its condition.
+Numbers are a share of the boss's biggest normal hit, before armor and Levels: 1,000 is that hit, 1,500 is one and a half times.
+Test fights: the engine itself, Level-fitting gear, Steady unless said, 6 to 30 fights a row. 20 of 20 still only proves "over 85%".
+"Today" has none of the attacks. "Nothing set up" has them, with a new hero's Action Bar. "Counters set" adds one slot a hero, with its condition.
 
 ## 1. The Rat King, Millrace Sewer (Level 5 to 19): learn the signs
 
-Ground: 1,202 Health, biggest hit 17. Called: 1,450 Health, biggest hit 140 at Level 16. Heroes at Level 12 have 260 to 332 Health.
+Ground: 1,202 Health, biggest hit 17. Called: 1,450 Health, biggest hit 140. Heroes at Level 12 have 260 to 332 Health.
 
 | Attack | Sign | If it lands | Counter | Ground | Called |
 |---|---|---|---|---|---|
-| Drain Ambush | He vanishes for 8 seconds and can't be hit | A bite on a hero in the back row | Hunter's Mark (Bow) | 5,500, every 25 s | 1,300 |
-| Sewer Fever | 1.2 seconds, green | Poison on the whole party until it runs out | Clear Spring (Staff) | 340 a tick, every 25 s | 110 a tick |
-| Tail Lash | 2 seconds, in front | A crushing blow in front | Stand Fast (Sword and Shield), which takes three quarters off | 10,000, every 14 s | 1,800 |
+| Drain Ambush | He can't be hit for 8 seconds (called: 4) | A bite on a hero in the back row | Hunter's Mark (Bow) | 5,500 | 1,000 |
+| Sewer Fever | 1.2 seconds | Poison on the whole party | Clear Spring (Staff) | 340 a tick | 100 a tick |
+| Tail Lash | 2 seconds | A crushing blow in front | Stand Fast (Sword and Shield) takes three quarters off, for everyone it reaches | 10,000 | 1,500 |
 
-Why the called shares are lower: his called hit is eight times the ground one.
+Ambush and Fever come every 25 seconds, Tail Lash every 14. The called shares are lower because his called hit is eight times the ground one.
 
-**What it asks:** put the right ability behind the right sign. **No tank:** Tail Lash can't be stopped, so healing carries it.
+**What it asks:** put the right ability behind the right sign.
 
-| Called fight | Today | Starting bars | Counters set |
+| Called fight | Today | Nothing set up | Counters set |
 |---|---|---|---|
-| Level 12: Sword and Shield, Staff, Bow, Hammer | 8 of 10, 72 s | 8 of 10, 94 s | 10 of 10, 72 s |
-| Level 12, same party on Careful | 1 of 10 | not run | 9 of 10 |
-| Level 16: Sword and Shield, Staff, Bow, Wand | 10 of 10, 77 s | 7 of 10, 88 s | 10 of 10, 75 s |
-| Level 16: Sword and Shield, Staff, Hammer, Wand (no Bow) | 10 of 10, 70 s | 8 of 10, 95 s | 8 of 10, 95 s |
-| Level 19: Staff, Bow, Hammer, Wand (no tank) | 5 of 10, 42 s | 3 of 10, 53 s | 9 of 10, 46 s |
-| Level 16: the same no-tank four on Bold | 7 of 10 | 5 of 10 | 10 of 10 |
-| Level 16: Sword and Shield, Staff (two heroes) | 10 of 10, 205 s | not run | 1 of 10 |
-| Level 24: Sword and Shield, Hammer, Bold | 6 of 6, 120 s | not run | 6 of 6, 167 s |
-| Level 30: Hammer alone, Bold | 6 of 6, 123 s | not run | 6 of 6, 178 s |
+| Level 9: Sword and Shield, Staff, Bow, Hammer | 1 of 20 | 14 of 20, 118 s | 16 of 20, 108 s |
+| Level 12, same party | 24 of 30, 73 s | 15 of 16, 81 s | 16 of 16, 73 s |
+| Level 12, same party, Careful | 2 of 20 | 15 of 20 | 19 of 20 |
+| Level 16: Sword and Shield, Staff, Bow, Wand | 30 of 30, 77 s | 20 of 20, 87 s | 20 of 20, 76 s |
+| Level 16: Sword and Shield, Staff, Hammer, Wand (no Bow) | 29 of 30, 70 s | 20 of 20, 81 s | 20 of 20, 80 s |
+| Level 16: Sword and Shield, Hammer, Axes, Wand (no Staff, no Bow) | 12 of 20, 58 s | 19 of 20, 69 s | 19 of 20, 68 s |
+| Level 16: Staff, Bow, Hammer, Wand on Bold (no tank) | 17 of 20, 48 s | 18 of 20, 58 s | 20 of 20, 49 s |
+| Level 19: the same no-tank four | 12 of 20, 43 s | 14 of 20, 51 s | 19 of 20, 47 s |
+| Level 16: Sword and Shield, Staff (two heroes) | 10 of 10, 205 s | 10 of 10, 238 s | not run |
+| Level 22: Sword and Shield, Hammer on Bold (two heroes) | 8 of 8, 127 s | 10 of 10, 141 s | 10 of 10, 141 s |
+| Level 22: Bow, Staff on Bold (two heroes) | 0 of 8 | 1 of 8 at slightly lower numbers | 1 of 8 at slightly lower numbers |
+| Level 30: Hammer alone on Bold | 7 of 10, 120 s | 9 of 10, 139 s | has no Counter here |
 
-**The cost, said plainly:** a pair that wins today at Level 16 stops winning until it is stronger. That is the biggest loss in this table.
+**The other side of it:** his attacks take the place of Squeal and his old Tail Lash, which hit harder in total. So a party too weak for him today wins more, at Level 9 above all. That opens Kingstooth a few Levels early. If the owner wants the called fight harder, raise the three called numbers together: at 1,600, 150 and 2,400, a full set still won 16 of 16 at Level 12, nothing set up won 8 of 16, and two heroes won none.
 
-## 2. Chief Coppercap, Coppercap Warrens (Level 32 to 50): bring the answer, and keep it ready
+## 2. Chief Coppercap, Coppercap Warrens (Level 32 to 50): bring the right weapons
 
-Ground: 3,149 Health, biggest hit 48. Called: 6,000 Health, biggest hit 440 at Level 52. Heroes at Level 50 have 640 to 819 Health.
+Ground: 3,149 Health, biggest hit 48. Called: 6,000 Health, biggest hit 440. Heroes at Level 50 have 640 to 819 Health.
 
 | Attack | Sign | If it lands | Counter | Called |
 |---|---|---|---|---|
-| Slag Crust | 1.2 seconds | He takes 45% less damage for 8 seconds | Crack Plate (Hammer) | every 25 s |
+| Slag Crust | 1.2 seconds | He takes about 40% less damage for a few seconds | Crack Plate (Hammer) | every 25 s |
 | Polished Cauldron | He lifts his lid | Ice spells are thrown back at the party for 8 seconds | Fireball (Wand) | every 25 s |
 | Slag Pour | 4 seconds, the longest | Fire on every hero, 396 each | Siege Bolt (Crossbow) | 900, every 25 s |
 
-**What it asks:** Siege Bolt is on a 10 second wait. A Crossbow that fires it as soon as it can may have none left when the pour starts. The lesson is to hold it with the condition "target is winding up".
+**What it asks:** a different party from the Rat King's. The Bow that solved him stops nothing here, and an Ice Wand hurts its own side.
 
-| Called fight, Level 50 (Crust and Pour only) | Today | Counters set |
-|---|---|---|
-| Sword and Shield, Staff, Crossbow, Hammer | 4 of 6, 104 s | 6 of 6, 114 s |
-| Sword and Shield, Staff, Bow, Hammer (no Crossbow) | 4 of 6, 98 s | 4 of 6, 103 s |
-| Sword and Shield, Staff, Bow, Wand (neither) | 2 of 6, 99 s | 1 of 6, 93 s |
-| Staff, Crossbow, Hammer, Wand on Bold (no tank) | 3 of 6 | 5 of 6 |
-| Sword and Shield, Staff on Bold (two heroes) | 6 of 6, 271 s | 3 of 6, 270 s |
+| Called fight, Level 50 (Crust and Pour only) | Today | Nothing set up | Counters set |
+|---|---|---|---|
+| Sword and Shield, Staff, Crossbow, Hammer | 4 of 6, 104 s | 6 of 6, 115 s | 6 of 6, 114 s, no Pour landed |
+| Sword and Shield, Staff, Bow, Wand (neither Counter) | 2 of 6, 99 s | 6 of 6, 116 s | it has none |
+| Staff, Crossbow, Hammer, Wand on Bold (no tank) | 3 of 6, 85 s | 5 of 6, 105 s | 6 of 6, 108 s |
+| Sword and Shield, Staff on Bold (two heroes) | 6 of 6, 271 s | 6 of 6, 296 s | it has none |
 
-Polished Cauldron needs new code (throwing a spell back) and has not been run.
+These numbers are still too soft: every row wins, set up or not. Raise Slag Pour until a missing Crossbow is felt, and stop where the first column would be lost.
+
+Still open for him: a condition that aims Siege Bolt at a charging enemy ("target is winding up" also fires at small wind-ups; on the ground it caught one charge in five). Fireball waits for two enemies on a starting bar, so it needs the same.
 
 ## 3. Lord Krell, his Hall (Level 85 to 110): plan the whole fight
 
-18,267 Health, biggest hit 556, half as much again when enraged under a quarter. Heroes at Level 108 have 1,220 to 1,561 Health. One daily prize, opened with a Hall Key, as today. **These numbers are worked out from the formulas, not fought.** Nobody is near this Level yet, so he is last.
+18,267 Health, biggest hit 556, and 971 when enraged under a quarter. Heroes at Level 108 have 1,220 to 1,561 Health. One daily prize, opened with a Hall Key, as today. **These numbers come from the formulas, not from fights.** Nobody was near this Level at the last count, so he comes last.
 
 | Attack | Sign | If it lands | Counter | First number |
 |---|---|---|---|---|
-| To Me! (new) | 2 seconds, from three quarters Health down | Two Grave Guards join him, and he takes a fifth less while one stands | Reap (Chain Scythe), which drags them into the party's area abilities | every 40 s |
-| Raise the Colors (new) | 1.2 seconds | He hits 30% harder for 12 seconds | Unwrite (Grimoire) | every 30 s |
-| Hall Fire (his today, with a longer sign) | 4 seconds | Fire on every hero, about 610 each | Siege Bolt (Crossbow) | 1,100, every 25 s |
+| To Me! (new) | 2 seconds, only above half Health and only while he stands alone | Two Grave Guards join him, and he takes a fifth less while one stands | Reap (Chain Scythe) cuts the call off. It never moves Krell | every 40 s |
+| Raise the Colors (new) | 1.2 seconds | His swings hit 30% harder for 12 seconds | Unwrite (Grimoire) takes it off | every 30 s |
+| Hall Fire (his today, with a longer sign) | 4 seconds | Fire on every hero, about 610 each | Siege Bolt (Crossbow) | 1,100, every 25 s, no longer twice as often when enraged |
 
-**What it asks:** three attacks that make each other worse. Hall Fire under Raise the Colors is about 795, over half the Health of a Bow or a Staff. So a party that can stop only one should stop the Colors.
-Captain Hask still walks in at half Health, and Rake the Coals stays an ordinary spell. Reap never moves Hask, as ruled.
+**What it asks:** cover two halves with one plan. Above half Health the fight is about keeping him alone. At half, Captain Hask and two Grave Guards come whatever the party does, as today, and the Colors matter most in the last quarter, when he is enraged. Rake the Coals stays an ordinary spell.
 
-**No Grimoire or Chain Scythe?** Kill the two men with area abilities, and keep Circle of Renewal ready for a Hall Fire under the Colors.
+**No Chain Scythe, Grimoire or Crossbow?** Area abilities clear the two Guards. Circle of Renewal belongs right after Hall Fire. The party's tank should keep Iron Wall for the last quarter.
 
 ## What each needs built
 
-| Boss | Rows | New code |
+| Boss | Data | New code |
 |---|---|---|
 | Rat King | done | done |
-| Coppercap | two attacks, called numbers | throwing an element back |
-| Krell | three attacks | an attack that calls monsters in, a status that raises his damage |
+| Coppercap | two attacks and the called numbers | throwing Ice back, one aiming condition |
+| Krell | three attacks | an attack that calls monsters in and that Reap can cut off, a status that raises his swings, one aiming condition |

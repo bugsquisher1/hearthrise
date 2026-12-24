@@ -21,14 +21,13 @@ import { moldParts, partsToAdd } from '../../../core/hearth-mold.js';
 import { imbuePartUses } from '../../../data/imbue-rules.js';
 import { HUNT_INDEX } from '../../../data/hunts.js';
 import { bagOf, bankOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { moldsOf } from '../../../session/piece-sections.js';
 import { openRare } from '../../../session/rare-open.js';
 import { givePiece, sellPiece } from '../../../session/piece-intents.js';
 import { emptyMold, fillMold } from '../../../session/hearth-forge.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { MOLD_ART } from './mold-door.js';
 import { fitsWords, ownWords, pileName } from '../../mold-words.js';
@@ -55,8 +54,8 @@ const pileHtml = (ctx, p, held) => { const from = p.kind === 'named' ? ROW.get(p
   + '<span class="hm-count">' + esc(t('forge.count', { have: whole(p.have), need: whole(p.need) })) + '</span><i class="hm-bar"><i style="width:' + Math.floor((p.have / p.need) * 100) + '%"></i></i></li>'; };
 
 function pressesHtml(st, m, held) {
-  const h = huntOf(st.cs), out = !!h && !h.ended, off = out || st.sc.pending, act = (words, act, o = /** @type {{off?: boolean, primary?: boolean, attrs?: any}} */ ({})) => IK.btn(words, { act, off: off || !!o.off, primary: !!o.primary, attrs: { 'data-mold': m.id, ...(o.attrs || {}) } });
-  const why = out ? '<p class="hm-why">' + esc(busyWords(st.cs, t('forge.mold'))) + '</p>' : m.escrow ? '<p class="hm-why">' + esc(t('forge.listed')) + '</p>' : '';
+  const out = outHunting(st.cs), off = out || st.sc.pending, act = (words, act, o = /** @type {{off?: boolean, primary?: boolean, attrs?: any}} */ ({})) => IK.btn(words, { act, off: off || !!o.off, primary: !!o.primary, attrs: { 'data-mold': m.id, ...(o.attrs || {}) } });
+  const why = out ? '<p class="hm-why">' + esc(t('forge.mold')) + '</p>' : m.escrow ? '<p class="hm-why">' + esc(t('forge.listed')) + '</p>' : '';
   if (m.unopened) return why + '<div class="hm-do">' + act(t('forge.open'), 'mold-unseal', { primary: true }) + '</div>';
   if (m.escrow) return why;
   const { add, spare } = addsOf(m.mold, held), n = sum(add), left = n ? [] : Object.keys(spare), any = inMold(m) > 0, full = m.mold.piles.every((p) => p.have >= p.need), asking = askStands(st.sc, askKey(m, 'spare'));

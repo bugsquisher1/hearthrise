@@ -21,7 +21,7 @@ import { pieceSeats, wields } from '../piece-suits.js';
 import { text, cls, prop, attr } from '../../render/paint.js';
 import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight, dressWeight } from '../upgrade-plan.js';
-import { gearLockWhy, huntGear, huntPlan, GEAR_HUNT_WORDS } from '../gear-gate.js';
+import { huntGear, huntPlan } from '../gear-gate.js';
 import { t } from '../../render/player-text.js';
 import { huntEquip } from '../../session/hunt-equip-intents.js';
 import { whyLine } from './why-line.js';
@@ -67,9 +67,7 @@ export function upgradeLineHtml() {
 /**
  * Show the line (only when `on` and the plan puts something on or leaves a tie for the player), its words and the
  * button's state. A tie alone shows its words with the button off (nothing to put on; upgradeWords says why).
- * `o.locked`: the server holds the hero's session open (the button is off, the line says why: the words, gear-gate.js gearLockWhy, a hunt's
- * or the yard's; `true` reads as the hunt's); `o.msg`: the last
- * press's own words; `o.choose` (?ui=iron): with only choices left the button is Choose Upgrade and opens their pieces, never off with its reason in a tooltip.
+ * `o.msg`: the last press's own words; `o.choose` (?ui=iron): with only choices left the button is Choose Upgrade and opens their pieces, never off with its reason in a tooltip.
  */
 export function patchUpgradeLine(root, plan, on, pending, o) {
   const opt = o || {};
@@ -79,11 +77,9 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
   text(line.querySelector('.hw-upgrade-q'), show ? upgradeWords(plan) : '');
   const b = line.querySelector('button'), pick = !!opt.choose && show && !plan.picks.length;
   if (opt.choose) { text(b, t(pick ? 'bag.choose_upgrade' : 'widgets.equip_upgrades')); attr(b, 'data-hs-act', pick ? 'choose-upgrade' : 'equip-upgrades'); }
-  prop(b, 'disabled', !!pending || (!plan.picks.length && !pick) || !show || !!opt.locked);
+  prop(b, 'disabled', !!pending || (!plan.picks.length && !pick) || !show);
   attr(b, 'title', show ? upgradeWords(plan, Infinity, Infinity) : null);
-  const lockWhy = typeof opt.locked === 'string' ? opt.locked : GEAR_HUNT_WORDS.upgrades;
-  attr(b, 'data-off-why', show && opt.locked ? lockWhy : null);
-  whyLine(line.querySelector('.hw-upgrade-why'), show ? opt.msg || (opt.locked ? lockWhy : '') : '', !!opt.msg);
+  whyLine(line.querySelector('.hw-upgrade-why'), show ? opt.msg || '' : '', !!opt.msg);
 }
 
 /**
@@ -97,8 +93,6 @@ export function equipUpgrades(cs, sc, repaint, plan, account) {
   const wear = Array.isArray(plan.wear) ? plan.wear : [];
   if ((!slots.length && !wear.length) || sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
   sc.msgAt = 'upgrade';
-  const locked = gearLockWhy(cs, 'upgrades');
-  if (locked) { sc.msg = locked; repaint(); return Promise.resolve({ ok: false, error: 'hunt_open' }); }
   sc.wearing = { slots: slots.concat(wear.map((w) => w.slot)), items: slots.map((s) => plan.ops[s]).filter((v) => typeof v === 'string') };
   const n = slots.length + wear.length;
   /* in a hunt ONE hr_hunt_equip (the plan is already cut to the hunt's rules: upgradeOf); the pieces go on at the seed horizon */

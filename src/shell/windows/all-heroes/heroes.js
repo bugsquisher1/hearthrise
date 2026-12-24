@@ -17,10 +17,11 @@ import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { summaryOf } from '../../command-model.js';
 import { roleName } from '../../role-name.js';
 import { paintHead } from '../../hero-face.js';
-import { gearLockWhy, rowNeed } from '../../gear-gate.js';
+import { rowNeed } from '../../gear-gate.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { cellHtml, emptySlotHtml, spaces, slotLabel } from './cells.js';
-import { WORN_ORDER, atYard, bagView, heroName, isOut } from './state.js';
+import { WORN_ORDER, bagView, heroName } from './state.js';
+import { outHunting } from '../../training-words.js';
 import '../../../data/text/late/allheroes.js';
 
 const FACE = 22;   // the head's square, in art px (drawn at x2)
@@ -52,8 +53,8 @@ const wornHtml = (ctx, sc, cs) => {
 };
 /* Equip Upgrades stands at the end of the worn set, in the places left over there */
 function upHtml(sc, cs) {
-  const plan = upgradesFor(cs), n = plan ? plan.picks.length : 0, lock = gearLockWhy(cs, 'upgrades');
-  return !n ? '' : IK.btn(t(sc.narrow ? 'allheroes.equip_all_short' : 'allheroes.equip_all_n', { n: whole(n) }), { act: 'ah-upgrades', cls: 'ah-up', off: !!(sc.pending || lock), attrs: { 'data-slot': cs.slot, 'data-off-why': lock || null } });
+  const plan = upgradesFor(cs), n = plan ? plan.picks.length : 0;
+  return !n ? '' : IK.btn(t(sc.narrow ? 'allheroes.equip_all_short' : 'allheroes.equip_all_n', { n: whole(n) }), { act: 'ah-upgrades', cls: 'ah-up', off: !!sc.pending, attrs: { 'data-slot': cs.slot } });
 }
 /* the Imbuements tab shows, in place of the worn set, what each slot that takes one holds: its item, the imbuement in words and the hunting left */
 function imbHtml(ctx, cs) {
@@ -63,7 +64,7 @@ function imbHtml(ctx, cs) {
 }
 
 export function patchHero(el, ctx, sc, cs) {
-  const sum = summaryOf(cs, null), lv = levelOf(cs), out = isOut(cs), im = sc.tab === 'imbue', role = roleOf(cs), slot = String(cs.slot);
+  const sum = summaryOf(cs, null), lv = levelOf(cs), out = outHunting(cs), im = sc.tab === 'imbue', role = roleOf(cs), slot = String(cs.slot);
   attr(el, 'data-slot', slot);
   attr(el, 'aria-label', heroName(cs));
   cls(el, 'is-out', out);
@@ -83,7 +84,7 @@ export function patchHero(el, ctx, sc, cs) {
   const bag = bagView(cs, sc), rules = rulesOf(cs), free = bag.cap ? bag.cap - bag.used : null, tight = free !== null && free < FULL_AT, used = el.querySelector('.ah-bh span');
   text(used, bag.cap ? t(free <= 0 ? 'allheroes.full' : 'allheroes.used', { used: whole(bag.used), cap: whole(bag.cap) }) : '');
   cls(used, 'is-full', tight);
-  text(el.querySelector('.ah-held'), out ? t(atYard(cs) ? 'allheroes.held_yard' : 'allheroes.held_hunt') : '');
+  text(el.querySelector('.ah-held'), out ? t('allheroes.held_hunt') : '');
   const all = sc.tab === 'all' && !sc.query;
   markup(el.querySelector('.ah-bag > .ik-grid'), bag.list.map((r) => cellHtml(ctx.glyphs, { key: 'b:' + slot + ':' + r.id, id: r.id, qty: r.qty, locked: !!rules && rules.locked.has(r.id), need: rowNeed(cs, r.id) ? ITEMS[r.id].reqLv : '' })).join('') + (all ? spaces(free || 0) : ''));
   text(el.querySelector('.ah-none'), bag.list.length ? '' : t(bag.used ? 'allheroes.no_match' : 'allheroes.bag_empty'));

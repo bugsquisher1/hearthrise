@@ -39,17 +39,15 @@ export function endedWords(last) {
   return t('training.ended_' + reason, { hours });
 }
 
-/**
- * THE YARD IS THE REASON, NOT A HUNT (post-140 audit C7: while a hero trained, Equip upgrades said "Leave the hunt to put these on.", the
- * chest's Use "Not available while hunting", Dispatch loot "works in town"). A training session IS a hunt session on a training ground
- * (src/data/training.js), and the server refuses every town-only press during it as it does in a hunt (hr_hunt_lock's open session: equip,
- * the chest, Storage, Dispatch loot, another hunt's Enter), so the control stays off; what it says is the training, whose press is Stop.
- * `huntWords` while the hero's open session is a hunt (or none), the training row `key` (its values `o`) while it trains. Pure over the server's `hunt`.
- */
-export function busyWords(cs, huntWords, key = 'training.busy', o = undefined) {
+/** IS THIS HERO AWAY FROM TOWN, on a hunt, a climb or in a boss room? One at the Training Yard is in town and does there what any hero in town does (Tyler
+    2026-12-24; the server's hr_hunt_away, 2730-training-in-town.sql), so every town press asks this, never whether a session is open. Pure over the server's `hunt`. */
+export function outHunting(cs) {
   const h = huntOf(cs);
-  return h && !h.ended && trainedBy(h.huntId) ? t(key, o) : huntWords;
+  return !!h && !h.ended && !trainedBy(h.huntId);
 }
+
+/** Why another job, climb or Catacombs run can't start while a session is open: the training while the hero trains (its press is Stop), `huntWords` on a hunt. Pure. */
+export const busyWords = (cs, huntWords) => (trainsNow(cs) ? t('training.busy') : huntWords);
 
 /** Does this hero train now, as the server's open session says? Pure. */
 export function trainsNow(cs) {

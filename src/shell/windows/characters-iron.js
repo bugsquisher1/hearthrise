@@ -26,7 +26,6 @@ import { openJobOf } from '../../session/trade-sections.js';
 import '../../data/text/late/roster.js';
 import { lazySheet } from '../lazy-sheet.js';
 import { paintFace } from '../face-socket.js';
-import { trainsNow } from '../training-words.js';
 import { roleName } from '../role-name.js';
 import { glyphSvg } from '../widgets/bits.js';
 import { ironMarks } from '../widgets/hunt-topbar.js';
@@ -301,7 +300,7 @@ export function patchHeroesIron(root, ctx, sc, sums, inviteOf) {
   const q = renameOf(cs), price = !q ? '' : q.moderated || q.free ? t('roster.price_free') : gold(q.price);
   /* in a hunt the tab says when a rename opens, and has no field to fill */
   const later = !!q && !q.moderated && !q.available && q.why === 'hunt_open', pane = root.querySelector('[data-pane="rename"]');
-  setRow(root, 'available', later ? t(trainsNow(cs) ? 'roster.after_training' : 'roster.after_hunt') : '');
+  setRow(root, 'available', later ? t('roster.after_hunt') : '');
   setRow(root, 'price', price);
   setRow(root, 'next', q && q.free ? gold(q.fullPrice) : '');
   setRow(root, 'limit', q && q.moderated ? '' : t('roster.row_limit_v'));

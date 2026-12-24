@@ -12,7 +12,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readSinks, throwPowder, standRound } from '../../../session/town-intents.js';
 import { goldOf } from '../../../session/item-sections.js';
-import { huntOf, serverNowOf } from '../../../session/hunt-sections.js';
+import { serverNowOf } from '../../../session/hunt-sections.js';
 import { SHOW_FLAMES, SINK_RULES } from '../../../data/gold-sinks.js';
 import { TOWN_NAME } from '../../../data/world/town/plan.js';
 import { ITEMS } from '../../../data/items.js';
@@ -23,7 +23,7 @@ import { whole, gold, dayLeft, hoursMinutes } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { runIntent, refusalText, refusalWords, paysFirst, payWord } from '../../intent-words.js';
 import { holdAsks } from '../../armed-ask.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { WORKS_TAB, worksHtml, patchWorks, actWorks, readWorksDue, worksScratch, reopenWorks } from './works.js';
 import { fireHtml, patchFire } from '../../hearth-fire.js';
 import { t } from '../../../render/player-text.js';
@@ -64,8 +64,7 @@ const needWords = (short) => (short ? t('town.need_more', { short: gold(short) }
 /** Why a show's buy is off before the press (QA pass 11 B: Throw and Stand a round stayed on while hunting, then refused): a hero out (the server's
     open session: hr_town_show answers `hunting`), said in that refusal's own words, then what the purse is short of. Pure. */
 export function showBlock(cs, verb, price) {
-  const h = huntOf(cs);
-  if (h && !h.ended) return busyWords(cs, refusalWords('hunting', verb));
+  if (outHunting(cs)) return refusalWords('hunting', verb);
   return needWords(shortOf(price, goldOf(cs)));
 }
 

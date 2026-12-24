@@ -306,7 +306,7 @@ const MUTANTS = [
   { name: 'the answer\'s envelope is dropped', edits: [['src/session/temper-intents.js', 'await cs.load(isObj(b.envelope) ? b.envelope : null);', 'void 0;']], want: /^TP-1/, test: press },
   { name: 'salts short go unsaid', edits: [['src/shell/windows/temper-pane.js', "kind === 'rank' && held < q.kits ?", 'false ?']], want: /^TP-1/, test: press },
   { name: 'the quote loses its kit', edits: [['src/session/item-sections.js', "kitsOwed: !kit || q.kits_owed !== false", 'kitsOwed: true']], want: /^TP-1/, test: press },
-  { name: 'the pane offers Temper mid-hunt', edits: [['src/shell/windows/temper-pane.js', 'const hunting = !!h && !h.ended;', 'const hunting = false;']], want: /^TP-3/, test: press },
+  { name: 'the pane offers Temper mid-hunt', edits: [['src/shell/windows/temper-pane.js', 'const hunting = outHunting(cs);', 'const hunting = false;']], want: /^TP-3/, test: press },
   { name: 'a refusal loses the verb\'s words', edits: [['src/session/temper-intents.js', 'return Object.assign(refusalOf(ans || {}), { verb });', 'return refusalOf(ans || {});']], want: /^TP-0|^TP-3/, test: press },
 ];
 

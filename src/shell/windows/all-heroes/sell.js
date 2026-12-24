@@ -13,7 +13,8 @@ import { sellPlan, storeSpent } from '../../bag-model.js';
 import { runIntent } from '../../intent-words.js';
 import { offerForSale, tradingShut } from '../market-door.js';
 import { readSales } from './buyback.js';
-import { hasRoom, heroesOf, isOut, lockedBy } from './state.js';
+import { hasRoom, heroesOf, lockedBy } from './state.js';
+import { outHunting } from '../../training-words.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 
@@ -23,7 +24,7 @@ export function sellerOf(ctx, x) {
   if (x.cs) return x.cs;
   const all = heroesOf(ctx).sort((a, b) => Number(b === ctx.character) - Number(a === ctx.character));
   if (x.piece && !x.piece.stored) return ctx.character;
-  return all.find((cs) => !isOut(cs) && (x.piece || hasRoom(cs, x.id))) || null;
+  return all.find((cs) => !outHunting(cs) && (x.piece || hasRoom(cs, x.id))) || null;
 }
 /** What the Shop pays for one of it, or null: no price known. A stack's price is the same for every hero that was told one. */
 export function priceOf(ctx, x) {

@@ -26,7 +26,7 @@ import { kindOf, statLines, namedFuelOf, isRemains, cookOf } from '../../bag-mod
 import { pieceName, standingWord } from '../../piece-words.js';
 import { itemName, skillName } from '../../widgets/bits.js';
 import { EQUIP_SLOT_META } from '../../../data/gathering.js';
-import { gearLocked, huntGear, huntBase, huntOps, huntPendingSlots, huntSwapRefusal } from '../../gear-gate.js';
+import { huntGear, huntBase, huntOps, huntPendingSlots, huntSwapRefusal } from '../../gear-gate.js';
 import { rowsFor } from '../../item-verdicts.js';
 import { statName, statText } from '../../stat-names.js';
 import { roleName } from '../../role-name.js';
@@ -132,8 +132,7 @@ export const roleWords = (r) => (r.role ? t('details.role_to', { role: roleName(
 const HOLDS = Object.freeze({ hunt_role: 'details.why_role', two_handed: 'details.why_role', hunt_weapon_type: 'details.why_weapon', hunt_ammo: 'details.why_ammo', hunt_take_off: null });
 export function huntHold(row, id, piece) {
   const { cs } = row.hero;
-  if (!gearLocked(cs)) return null;
-  if (!huntGear(cs)) return { why: t('details.why_training'), town: false };
+  if (!huntGear(cs)) return null;
   const base = huntBase(cs), r = huntSwapRefusal(base, id ? huntOps(row.slot, id, base, piece ? piece.id : null) : { [row.slot]: null }, huntPendingSlots(cs));
   if (!r || r.error === 'no_change') return null;
   if (r.error === 'equip_pending') return { why: t('details.why_pending'), town: false };

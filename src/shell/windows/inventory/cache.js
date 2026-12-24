@@ -21,7 +21,7 @@ import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { gold, whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { refusalWords, purseShort, needGoldWords } from '../../intent-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { itemName, itemNameFor } from '../../widgets/bits.js';
@@ -30,7 +30,6 @@ import { traitSeat } from '../../../render/source-names.js';
 import { CACHE } from '../../../data/ground-caches.js';
 import { imbueJobLine } from '../../imbue-words.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { askCaches, cachesOf, openCache, pickOffer } from '../../../session/ground-caches.js';
 import { lootFor, lootForWords } from '../../loot-for.js';
 
@@ -47,8 +46,7 @@ export function cacheLineHtml() {
 /** WHY OPEN IS OFF, in words, or '' when it may go: `c` the held answer (cachesOf). Pure. */
 export function cacheOffWhy(st, c, item) {
   /* the server refuses an open while the hero's hunt is open (1438 hunt_open): the press is off from the first look, on the server's hunt section */
-  const h = huntOf(st.cs);
-  if (h && !h.ended) return busyWords(st.cs, refusalWords('hunt_open', VERB));
+  if (outHunting(st.cs)) return refusalWords('hunt_open', VERB);
   if (c.loading) return t('sinks.asking');
   if (c.off || !c.q) return refusalWords(c.why, VERB);
   if (!c.q.caches[item]) return refusalWords('no_cache', VERB);

@@ -75,13 +75,8 @@ export const TRAINING_TEXT = Object.freeze({
   /* Why Start is off, said before the press; the same words answer the server's refusal. */
   closed: 'Training Yard closed',
   hunting: 'Not available while hunting',
-  /* WHILE A HERO TRAINS, a town-only control is off for the training, never for "the hunt" (src/shell/training-words.js busyWords, post-140
-     audit C7): the server refuses it during any open session, and the press that frees it is Stop. */
+  /* WHILE A HERO TRAINS, starting a job, a climb or a Catacombs run waits for Stop (src/shell/training-words.js busyWords). Every other town press works. */
   busy: 'Not available while training',
-  busy_gear: 'Stop training to change gear',
-  busy_upgrades: 'Stop training to equip',
-  /* Storage and the bag's Deposit at the yard (src/shell/storage-model.js storeAwayWords): "Storage is in town" read as if the hero had left it */
-  busy_storage: 'Stop training to use Storage',
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
   busy_hunts: '{doing} {at}. Stop training to pick a hunt.',
   /* why a hunt can't start while heroes train, and the press beside it (../../shell/stop-jobs.js; Mossback's Enter says the first too) */

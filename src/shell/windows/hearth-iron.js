@@ -16,7 +16,7 @@ import { flameOf } from '../../session/flame-sections.js';
 import { fireOf } from '../../session/live-event-sections.js';
 import { nameOf } from '../../session/item-sections.js';
 import { levelOf } from '../../session/character-sections.js';
-import { huntOf, serverNowOf } from '../../session/hunt-sections.js';
+import { serverNowOf } from '../../session/hunt-sections.js';
 import { IK } from '../../render/iron-kit.js';
 import { cls, markup } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
@@ -30,6 +30,7 @@ import { showHtml, hideTip } from './item-tip.js';
 import { buildFrame, paintScene, keepingFocus, saidHtml, actsHtml, iconHtml } from './town-iron/frame.js';
 import * as FORGE from './hearth-forge.js';
 import { drawFirebox, gaugeAt, throwIn, sparks } from './town-iron/firebox.js';
+import { outHunting } from '../training-words.js';
 
 const AP = 4;
 /* permille to a percent at the tenth, in the language's own decimal mark (../hearth-model.js tenth) */
@@ -38,7 +39,6 @@ const plus = (pm) => t('annex.pct', { pct: pctOf(pm) });
 const under = () => t('annex.under', { n: dec(0.1) });
 const HOUR_MS = 3600000;
 const span = (ms) => { const h = Math.floor(ms / HOUR_MS); return h >= 24 ? t('estate.span_dh', { d: Math.floor(h / 24), h: h % 24 }) : t('estate.span_hm', { h, m: Math.floor(ms / 60000) % 60 }); };
-const isOut = (cs) => { const h = huntOf(cs); return !!h && !h.ended; };
 
 /** What pressing Burn would do: the stacks one after another, as the press sends them, by the server's own arithmetic. { units, height } in milli-points. Pure. */
 export function burnOf(flame, stacks, band, top) {
@@ -66,7 +66,7 @@ function readOf(ctx, sc) {
   /* the one picked, else the one that would feed the fire most */
   const pick = m.remains.find((r) => r.id === sc.pick) || m.remains.reduce((a, r) => (!a || worth(r) > worth(a) ? r : a), null), holds = pick ? holdersOf(heroes, pick.id) : [];
   const plan = pick && top !== null && flame.room === roomMpts(flame.level) ? burnOf(flame, holds.map((h) => h.qty), flame.fuel[pick.id], top) : null;
-  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(isOut), busy: sc.pending ? sc.doing || 'set' : '', counting: false,
+  return { cs, flame, m, pick, holds, plan, full: m.full || (!!plan && plan.units === 0), out: heroes.some(outHunting), busy: sc.pending ? sc.doing || 'set' : '', counting: false,
     said: { burn: sc.pending || sc.doing === 'set' ? '' : sc.msg, set: sc.pending || sc.doing !== 'set' ? '' : sc.msg } };
 }
 

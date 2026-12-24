@@ -18,9 +18,8 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { piecesOf } from '../../../session/piece-sections.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { breakParts } from '../../../core/break-down.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { storeSpent } from '../../bag-model.js';
 import { imbueOfItem, imbueSlotOf } from '../../imbue-words.js';
@@ -41,7 +40,6 @@ import { itemOf, ringsOf } from '../../item-verdicts.js';
 
 /** The heroes of friends the server says a Rare may be given to. */
 export const friendSeats = (st, p) => { const is = friendsOf(st.account); return p && p.give ? p.give.to.filter((x) => is(x.user)) : []; };
-const out = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
 const nameIn = (sub) => (sub.piece ? pieceName(sub.piece) : itemName(sub.id));
 /** The hero of several this item does most for: the Recommended one, or for ammunition the first whose weapon uses it. */
 export const bestOf = (rows) => rows.find((r) => r.verdict === 'best') || (rows[0] && rows[0].slot === 'ammo' && rows.find((r) => r.verdict === 'upgrade')) || null;
@@ -74,7 +72,7 @@ export function actsHtml(st, ctx, sub, o) {
   } else if (rows.length) {
     /* a Rare is the account's, so any hero may put it on; a stack is in one hero's bag, so it is given first */
     if (other && sub.piece) equipPress(other, 'it-equip', true);
-    else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : out(other.hero.cs) ? off(t('details.give'), busyWords(other.hero.cs, t('details.why_hunting', { hero: other.hero.name }), 'details.why_hero_training', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
+    else if (other) btn(first, t('details.give_to', { hero: other.hero.name }), 'm-give', st.away ? off(t('details.give'), town) : outHunting(other.hero.cs) ? off(t('details.give'), t('details.why_hunting', { hero: other.hero.name })) : '', { 'data-to': other.hero.slot }, true);
     /* no finger free: a press for each ring worn, named, so a third never takes off the one just put on */
     const rings = mine && !mine.need ? ringsOf(itemOf(sub.piece || sub.id), mine.hero) : [], lead = mine === best || (!best && mine && mine.verdict !== 'downgrade' && mine.verdict !== 'same');
     if (rings.length) rings.forEach((x, i) => equipPress(Object.assign({}, mine, { slot: x.slot }), 'it-equip', lead && !i, x.worn));
@@ -192,8 +190,8 @@ function askHtml(st, sub, o) {
     row(t('details.hero'), ask.hero); row(t('details.used_one'), '1');
   } else if (ask.kind === 'give') {
     q = t('details.give');
-    foot = giveTargets(st).map((g) => IK.btn(g.name, { act: 'm-give', off: pending || out(g.cs), attrs: { 'data-to': g.cs.slot, 'data-off-why': out(g.cs) ? busyWords(g.cs, t('details.why_hunting', { hero: g.name }), 'details.why_hero_training', { hero: g.name }) : null } })).join('') + no;
-    for (const g of giveTargets(st)) if (out(g.cs)) row(g.name, busyWords(g.cs, t('details.why_hunting', { hero: g.name }), 'details.why_hero_training', { hero: g.name }));
+    foot = giveTargets(st).map((g) => IK.btn(g.name, { act: 'm-give', off: pending || outHunting(g.cs), attrs: { 'data-to': g.cs.slot, 'data-off-why': outHunting(g.cs) ? t('details.why_hunting', { hero: g.name }) : null } })).join('') + no;
+    for (const g of giveTargets(st)) if (outHunting(g.cs)) row(g.name, t('details.why_hunting', { hero: g.name }));
   } else if (ask.kind === 'rule') {
     const now = (st.rules && st.rules.loot[sub.id]) || 'keep', bids = st.shop ? st.shop.bids : null;
     q = t('bag.iv_rule');

@@ -79,7 +79,6 @@ export const SHELL = {
   ready_to_hunt: 'Może iść na polowanie',
   actions_for: 'Akcje: {title}',
   failed_try_again: 'Nie wykonano czynności. Spróbuj ponownie.',
-  leave_the_hunt_to_equip: 'Opuść polowanie, aby to założyć',
   requires: 'Wymaga: {name} {need}{have}',
   now: ', teraz {have}',
   is_away: 'jest z dala od gry',

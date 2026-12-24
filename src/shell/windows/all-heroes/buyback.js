@@ -14,7 +14,8 @@ import { needGoldWords, purseShort, refusalWords, runIntent } from '../../intent
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { pieceName } from '../../piece-words.js';
 import { gemOf, pieceGem } from '../inventory/iron-item.js';
-import { hasRoom, heroesOf, heroName, isOut, storeTakes } from './state.js';
+import { hasRoom, heroesOf, heroName, storeTakes } from './state.js';
+import { outHunting } from '../../training-words.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 
@@ -28,7 +29,7 @@ const open = (sc) => (sc.sales || []).filter((r) => r.leftMs > Date.now() - sc.s
 const nameOf = (r) => (r.piece ? pieceName(r.piece) : itemName(r.item)) + (r.qty > 1 ? ' ×' + whole(r.qty) : '');
 
 function takerOf(ctx, r) {
-  const all = heroesOf(ctx).sort((a, b) => Number(b.slot === r.slot) - Number(a.slot === r.slot)).filter((cs) => !isOut(cs));
+  const all = heroesOf(ctx).sort((a, b) => Number(b.slot === r.slot) - Number(a.slot === r.slot)).filter((cs) => !outHunting(cs));
   return { town: all.length > 0, cs: all.find((cs) => r.piece || hasRoom(cs, r.item)) || all.find((cs) => storeTakes(cs, r.item)) || null };
 }
 function offOf(ctx, r) {

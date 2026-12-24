@@ -5,7 +5,7 @@ import { barKind, barIndexOf, barKeyLabel } from '../../bar-assign.js';
 import { t } from '../../../render/player-text.js';
 import { tw } from './iron-words.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { eatBlock, loadsAmmo } from './state.js';
 import { choicesFor, planBlock } from '../../loot-dispatch.js';
@@ -15,7 +15,6 @@ import { storeWords } from '../../intent-words.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { tradingShut } from '../market-door.js';
 import { cacheGroundOf } from '../../../data/ground-caches.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { nameOf } from '../../../session/item-sections.js';
 
 /** The new interface's own menu (?ui=iron): iron-menu.js puts its drawing here when it loads with the Inventory, item-acts.js the press it answers first.
@@ -77,7 +76,6 @@ export function menuHtml(ctx, st, id) {
   return h;
 }
 
-const away = (cs) => { const hu = huntOf(cs); return !!(hu && !hu.ended); };
 
 /** The account's other heroes this stack can go to: [{ cs, name }], in slot order. */
 export function giveTargets(st) {
@@ -89,9 +87,9 @@ export function giveTargets(st) {
 /* "Give to <hero>": one entry a hero of the account, off with its reason while either is out hunting (1456 hr_item_give;
    the server refuses the same). The whole stack goes; the UI overhaul may add a count later. */
 function giveHtml(st, item) {
-  const mine = away(st.cs);
+  const mine = outHunting(st.cs);
   return giveTargets(st).map((g) => {
-    const why = mine ? t('bag.give_in_town') : away(g.cs) ? busyWords(g.cs, t('bag.piece_suit_hunting', { name: g.name }), 'bag.piece_suit_training', { name: g.name }) : '';
+    const why = mine ? t('bag.give_in_town') : outHunting(g.cs) ? t('bag.piece_suit_hunting', { name: g.name }) : '';
     return item('m-give', t('bag.piece_give_to', { name: g.name }), !why, ' data-to="' + g.cs.slot + '"', why);
   }).join('');
 }

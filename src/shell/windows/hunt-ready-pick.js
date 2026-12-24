@@ -18,7 +18,7 @@ import { SHELL_WINDOWS } from '../../data/shell-windows.js';
 import { bagOf, bankOf, carriedOf, equipmentOf, nameOf, skillsOf } from '../../session/item-sections.js';
 import { huntOf, settingsOf } from '../../session/hunt-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
-import { gearLocked } from '../gear-gate.js';
+import { outHunting } from '../training-words.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { ammoOffers, shotOf, wearAmmo } from '../widgets/iron-equip.js';
 import { offersOf } from '../widgets/iron-supplies.js';
@@ -41,7 +41,7 @@ function swapSupply(h, at, id) {
 
 /** The ammunition hero `h` could use instead of `now` (an id, or null), the strongest first: [{ id, shown, from, n, store, better }]. Pure over the sections. */
 export function shotsFor(h, now) {
-  const set = settingsOf(h), worn = (equipmentOf(h) || { ammo: null }).ammo || null, hunting = gearLocked(h);
+  const set = settingsOf(h), worn = (equipmentOf(h) || { ammo: null }).ammo || null, hunting = outHunting(h);
   if (!set) return [];
   const onBar = new Set(set.slots.filter((s) => !s.empty && s.action.type === 'attack_with_item').map((s) => s.action.id)), str = (id) => (id && shotOf(id) ? shotOf(id).str : 0);
   const { list } = ammoOffers({ role: set.role, arm: set.arm, bag: bagOf(h), bank: bankOf(h), worn, skills: skillsOf(h), set, hunting, onBar });

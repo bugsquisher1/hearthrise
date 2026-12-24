@@ -15,7 +15,7 @@
 import { bagTakes, nameOf } from '../session/item-sections.js';
 import { huntEquip } from '../session/hunt-equip-intents.js';
 import { gearPicksOf } from './next-buy.js';
-import { gearLockWhy, huntGear, huntPlan } from './gear-gate.js';
+import { huntGear, huntPlan } from './gear-gate.js';
 import { runIntent } from './intent-words.js';
 import { itemName } from './widgets/bits.js';
 import { upgradeOf, wearInput, wearPlan } from './widgets/upgrade-line.js';
@@ -48,7 +48,7 @@ export function outfitPlan(heroes, purse) {
 }
 
 /** The account's heroes as outfitPlan reads them, the viewed one first. A hero whose sections are not read yet is left out, never guessed. */
-export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) => o && o !== cs)).filter((h) => h && !gearLockWhy(h))
+export const outfitHeroes = (cs, peers) => [cs].concat((peers || []).filter((o) => o && o !== cs)).filter(Boolean)
   .map((h) => ({ slot: h.slot, name: nameOf(h) || '', picks: gearPicksOf(h, upgradeOf(h)) }));
 
 /** The row's words: whose gear it is, and what the purse keeps. */

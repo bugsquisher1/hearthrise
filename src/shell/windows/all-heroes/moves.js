@@ -26,13 +26,14 @@ import { itemOf, heroFacts, slotFor } from '../../item-verdicts.js';
 import { runIntent } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { putOn } from '../inventory/piece-acts.js';
-import { atYard, hasRoom, heroName, isOut, nameIt } from './state.js';
+import { hasRoom, heroName, nameIt } from './state.js';
+import { outHunting } from '../../training-words.js';
 import '../../../data/text/late/allheroes.js';
 import '../../../data/text/late/details.js';
 import '../../../data/text/late/chests.js';
 
 const FAIL = Object.freeze({ ok: false, error: 'bad_intent' });
-const outWhy = (cs) => t(atYard(cs) ? 'allheroes.held_yard' : 'allheroes.held_hunt');
+const outWhy = () => t('allheroes.held_hunt');
 
 /** The slot `x` goes in on hero `cs` (of two rings the empty one, then the weaker), or null. */
 export function slotOn(cs, x) {
@@ -46,21 +47,21 @@ export function holdWhy(ctx, x, place) {
     const slot = place.wear || slotOn(to, x);
     if (!slot || !(ITEMS[x.id] || {}).slot) return t('allheroes.why_worn_only');
     if (x.kind === 'w' && x.cs === to) return t('allheroes.why_same');
-    if (x.cs && x.cs !== to && isOut(x.cs)) return outWhy(x.cs);
+    if (x.cs && x.cs !== to && outHunting(x.cs)) return outWhy();
     /* a hunt lets on only what is in the hero's own bag, or a Rare in hand */
-    if (isOut(to) && (atYard(to) || x.kind === 's' || (x.piece && x.piece.stored) || (x.cs && x.cs !== to))) return outWhy(to);
+    if (outHunting(to) && (x.kind === 's' || (x.piece && x.piece.stored) || (x.cs && x.cs !== to))) return outWhy();
     return wearBlock(to, x.id, slot, x.piece ? x.piece.id : null);
   }
-  if (x.cs && isOut(x.cs)) return outWhy(x.cs);
+  if (x.cs && outHunting(x.cs)) return outWhy();
   if (place.rares) return x.piece && (x.piece.stored || x.kind === 'w') ? '' : t('allheroes.why_worn_only');
   if (to) {
     if (x.kind === 'p') return holdWhy(ctx, x, { cs: to, wear: null });   // a Rare lies in no bag: over a hero it goes on
-    if (isOut(to)) return outWhy(to);
+    if (outHunting(to)) return outWhy();
     if (x.kind === 'b' && x.cs === to) return t('allheroes.why_same');
     if (x.piece) return x.cs === to ? '' : holdWhy(ctx, x, { cs: to, wear: null });
     return hasRoom(to, x.id) ? '' : t('allheroes.why_full');
   }
-  if (isOut(ctx.character) && !x.cs) return outWhy(ctx.character);
+  if (outHunting(ctx.character) && !x.cs) return outWhy();
   if (x.kind === 's' || (x.piece && x.piece.stored)) {
     const store = chestStoreOf(ctx.character), at = x.piece ? x.piece.chest || 'starter_chest' : store && store.chestOf(x.id);
     return !place.store || at === place.store ? t('allheroes.why_same') : '';

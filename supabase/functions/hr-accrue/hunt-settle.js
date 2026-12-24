@@ -499,6 +499,10 @@ export async function huntOpenOf(exec, user, slot) {
   }
 }
 
+/** Does this envelope's hero train? A training session is a hunt session, and its hero stands in town (Tyler 2026-12-24; 2730-training-in-town.sql):
+    the town verbs (equip, eat) ask huntOpenOf only of a hero this answers false for. An envelope with no `training` section: false, refused as before. */
+export const trainsIn = (env) => !!(env && env.training && env.training.run);
+
 const num = (v) => (v === null || v === undefined || v === '') ? null : Number(v);
 
 /**

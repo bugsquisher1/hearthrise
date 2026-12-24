@@ -263,7 +263,7 @@ const MUTANTS = [
   ['ST-4 a short name can be sent', 'src/shell/windows/storage-iron.js', "'disabled', !!why);", "'disabled', false);"],
   ['ST-5 the deposit buttons forget the open chest', 'src/shell/windows/inventory/store-row.js', "'deposit', depositChest())", "'deposit')"],
   ['ST-1 Upgrade Bag stays with Storage shut', 'src/shell/windows/inventory/store-row.js', 'b = beside ?', 'b = on ?'],
-  ['ST-1 Deposit Materials goes with Storage', 'src/shell/windows/inventory/store-row.js', "const on = st.loaded && !(h && !h.ended), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage')", "const on = st.loaded && !(h && !h.ended) && !!ctx.wm && ctx.wm.openIds().includes('storage'), beside = on"],
+  ['ST-1 Deposit Materials goes with Storage', 'src/shell/windows/inventory/store-row.js', "const on = st.loaded && !outHunting(st.cs), beside = on && !!ctx.wm && ctx.wm.openIds().includes('storage')", "const on = st.loaded && !outHunting(st.cs) && !!ctx.wm && ctx.wm.openIds().includes('storage'), beside = on"],
   ['ST-7 a press on the bag opens Item Details beside Storage', 'src/shell/windows/inventory/item-acts.js', 'if (st.door && actAtStore(', 'if (false && actAtStore('],
   ['ST-7 a deposit forgets the open chest', 'src/shell/windows/storage.js', "dir === 'deposit' ? countedChest() : null)", 'null)'],
   ['ST-7 a right-click opens Item Details over the bag', 'src/shell/windows/inventory/item-facts.js', 'if (st.door && sc.look !== id) return null;', ''],

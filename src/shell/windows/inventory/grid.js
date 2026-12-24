@@ -39,9 +39,9 @@ import { ringTabHtml, ringPaneHtml, patchRing } from './key-ring.js';
 import { buryLine, jobLinkOf, namedBlock, cookTarget } from './bury.js';
 import { gotoKey } from '../../goto.js';
 import { upgradeLineHtml, patchUpgradeLine } from '../../widgets/upgrade-line.js';
-import { wearBlock, gearLockWhy, withNeed } from '../../gear-gate.js';
+import { wearBlock, withNeed } from '../../gear-gate.js';
 import { whyLine } from '../../widgets/why-line.js';
-import { storeAwayWords } from '../../storage-model.js';
+import { storeOffWhy } from '../../storage-model.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
 import { t } from '../../../render/player-text.js';
@@ -52,6 +52,7 @@ import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
 import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
 import { scrollPressHtml, scrollPanelHtml, patchScrolls } from './scroll-door.js';
+import { outHunting } from '../../training-words.js';
 
 /* The This hunt row's choices: the three plans, then the pickup filter (loot-dispatch.js). */
 const optionsOf = (group) => lootChoices().filter((c) => !group || c[2] === group).map(([v, w]) => '<option value="' + v + '">' + esc(w) + '</option>').join('');
@@ -274,7 +275,7 @@ export function patchTools(root, st, ctx) {
   const cur = onBag && sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   const pick = root.querySelector('.hw-pick');
   if (!pick.classList.contains('iv-item')) patchPick(root, pick, st, ctx, cur);   // ?ui=iron: iron-item.js fills it
-  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { choose: ironOn(), locked: gearLockWhy(st.cs, 'upgrades'), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
+  patchUpgradeLine(root, st.upgrade, onBag, sc.pending, { choose: ironOn(), msg: sc.msgAt === 'upgrade' ? sc.msg : '' });
   const line = buryLine(st.cs);
   const bl = root.querySelector('.hw-burying');
   /* ?ui=iron: the hero strip says the job and the Work window stops it; a line over the grid for hours was in the way (Tyler 2026-12-22) */
@@ -290,7 +291,7 @@ export function patchTools(root, st, ctx) {
   const selIds = selectedIds(sc, st.items), rares = pickedRares(st);
   cls(root.querySelector('.hw-bulk'), 'is-on', onBag && selIds.length + rares.cells > 0);
   /* Deposit is in town (the server refuses a bank move in any open session): off with Storage's own sentence beside the count (QA pass 11 B) */
-  const inTown = huntOf(st.cs), depWhy = inTown && !inTown.ended ? storeAwayWords(st.cs) : '';
+  const depWhy = storeOffWhy(st.cs);
   text(root.querySelector('.hw-selcount'), [selectionWords(selIds, st.items, st.shop ? st.shop.bids : null, rares), depWhy].filter(Boolean).join(' · '));
   prop(root.querySelector('[data-hs-act="sell-sel"]'), 'disabled', sc.pending || !st.shop);
   const dep = root.querySelector('[data-hs-act="deposit-sel"]');
@@ -310,7 +311,7 @@ export function patchTools(root, st, ctx) {
   const unplanned = dWhy === t('shop.dispatch_none_set');
   /* ?ui=iron (play-test 2026-12-21 P2-15: "only works in town" in a hunt, then no press at all in town): a town press, so a hunt shows none and
      town always shows it, off with its reason ("No loot plans set") until a stack has a plan */
-  const iron = !!root.querySelector('.hw-stand'), h = iron ? huntOf(st.cs) : null, gone = iron ? !!(h && !h.ended) : unplanned;
+  const iron = !!root.querySelector('.hw-stand'), gone = iron ? outHunting(st.cs) : unplanned;
   prop(db, 'hidden', !onBag || gone);
   attr(db, 'title', dWhy || tw('satchel.deposits_every_stack_planned_deposit'));
   prop(db, 'disabled', sc.pending || !!dWhy);
@@ -354,7 +355,7 @@ export function patchTools(root, st, ctx) {
 function patchHuntPane(root, st, ctx) {
   const pane = root.querySelector('[data-pane="hunt"]');
   /* ?ui=iron in town: the LOOT RULES page, the last hunt's finds and every other item a rule is set on (iron.js) */
-  const h = huntOf(st.cs), rules = !!root.querySelector('.iv-page') && !(h && !h.ended), got = huntLoot(st.cs) || [];
+  const rules = !!root.querySelector('.iv-page') && !outHunting(st.cs), got = huntLoot(st.cs) || [];
   const loot = !rules || !st.rules ? got : got.concat(Object.keys(st.rules.loot).filter((id) => st.rules.loot[id] !== 'keep' && !got.some((l) => l.item === id)).sort().map((item) => ({ item, count: 0 })));
   const bids = st.shop ? st.shop.bids : null;
   let worth = 0, priced = true;

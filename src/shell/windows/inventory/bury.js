@@ -17,10 +17,9 @@ import { itemName } from '../../widgets/bits.js';
 import { cookOf, namedFuelOf } from '../../bag-model.js';
 import { targetOf } from '../../goto.js';
 import { heldOf } from '../../../session/item-sections.js';
-import { huntOf } from '../../../session/hunt-sections.js';
 import { townActivityWords } from '../../../session/party-sections.js';
 import { burnNamedFuel } from '../../../session/hearth-intents.js';
-import { busyWords } from '../../training-words.js';
+import { outHunting } from '../../training-words.js';
 import { openJobOf } from '../../../session/trade-sections.js';
 import { serverNowOf } from '../../../session/hunt-sections.js';
 
@@ -41,8 +40,7 @@ export function stopBury(cs, sc, send) {
 export function namedBlock(cs, id) {
   const f = namedFuelOf(id);
   if (!f) return '';
-  const h = huntOf(cs);
-  if (h && !h.ended) return busyWords(cs, t('satchel.great_hearth_is_in_town'));
+  if (outHunting(cs)) return t('satchel.great_hearth_is_in_town');
   if (!(heldOf(cs)[id] > 0)) return t('satchel.no_in_bag', { item: itemName(id) });
   /* (no Inner Flame Level is asked: the old skill's gate retired, 1155-retire-old-flame-regen.sql) */
   return '';

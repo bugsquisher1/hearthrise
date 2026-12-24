@@ -629,7 +629,7 @@ export async function runAll() {
 const MUTANTS = [
   { name: 'an equip mid-hunt is taken (live v0.2.33, Andy a23)', arm: /^E10: an equip with a hunt open/,
     file: 'supabase/functions/hr-accrue/equip.js',
-    from: "  if (st && st.active_kind === 'combat' && await huntOpenOf(exec, user, slot)) {", to: '  if (false) {' },
+    from: "  if (st && st.active_kind === 'combat' && !trainsIn(env) && await huntOpenOf(exec, user, slot)) {", to: '  if (false) {' },
   /* 2026-11-13 (lane/a-audit-guards): the verb's own shape gates, each named by the arm that claims it. */
   { name: 'an item is worn in a slot it does not fit', arm: /^E3: /,
     file: 'supabase/functions/hr-accrue/equip.js',

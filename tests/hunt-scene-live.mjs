@@ -2033,7 +2033,7 @@ async function nodeRules(M) {
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
     }, { hunt: 'mosslight_glade', fps: 10, ...opt });
-    ok('LV-62', frames > 500 && [...steps].some((x) => x < 50), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    ok('LV-62', frames > 500 && steps.has(50) && steps.has(14) && reformed.length > 0, `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()}, ${reformed.length} pack(s) re-formed (want 50, then 14, under the 34 a pull shrinks at, and a pack re-formed)`);
     ok('LV-62', !back || reformed.some((at) => at > back && at - back <= 17000), `${tag}, CONTROL: the pack was re-formed at ${reformed.map((at) => at - LIVE_H.T0)} ms, not in the first save after the look came back (${back - LIVE_H.T0})`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
     console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);

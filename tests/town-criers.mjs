@@ -195,7 +195,7 @@ async function pureRules(M) {
     else {
       const line = crier.lines.find((x) => l.id.startsWith('crier:' + crier.id + ':' + x.id + ':'));
       const words = l.parts.map((p) => p.text).join('');
-      if (!line || !words.startsWith(t('criers.say_' + line.id))) fail('TC-2 the words are not the text home\'s row: ' + JSON.stringify(words));
+      if (!line || !words.startsWith(t('criers.say_' + line.id, SH.NUMBERS))) fail('TC-2 the words are not the text home\'s row: ' + JSON.stringify(words));
       const link = l.parts.find((p) => p.goto);
       const want = line && SH.crierTarget(crier, line, null);
       if (!link || !want || link.goto.win !== want.win || link.text !== t('criers.go_' + line.id)) fail('TC-2 the line carries no link to the stand\'s window: ' + JSON.stringify(link));

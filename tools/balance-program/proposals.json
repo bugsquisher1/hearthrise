@@ -184,26 +184,6 @@
    "ruling": "RULED 2026-11-21 (the sitting S-5, option B)"
   },
   {
-   "id": "GR-14",
-   "doc": [
-    "G-14",
-    "G-12",
-    "R6"
-   ],
-   "title": "Weapon weakness",
-   "modelled": true,
-   "recommended": true,
-   "label": "MEASURED",
-   "layer": "formula, content row",
-   "patch": "patches/combat-5.json",
-   "shipsWith": [],
-   "after": [
-    "R6 floor"
-   ],
-   "before": [],
-   "note": "Axes on the edged side and physical strikes read weapon weakness (combat-1 with combat-4). Rend's raised share is not in the patch (sized by need, 52 section 10.5)"
-  },
-  {
    "id": "GR-22",
    "doc": [
     "G-22"
@@ -540,6 +520,19 @@
    "ruling": "New",
    "modelled": false,
    "reason": "one roll rule: not written as a patch"
+  },
+  {
+   "id": "GR-14",
+   "doc": [
+    "G-14",
+    "G-12",
+    "R6"
+   ],
+   "title": "Weapon weakness",
+   "section": "Combat",
+   "ruling": "BUILT another way (S-266, 5ed41c7ecb, 2026-12-23: weapon types that count)",
+   "modelled": false,
+   "reason": "the game has it: a hero's every hit, an ability's too, is worth 25% more from the weapon type a monster is weak to and 20% less from one it resists (damage.js typePm). Its patch (combat-5) would pay the weakness twice, and set the axes on the sword's side when they now have monsters of their own"
   },
   {
    "id": "GR-15",

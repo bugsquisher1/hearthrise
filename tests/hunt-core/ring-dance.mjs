@@ -13,7 +13,9 @@
 //   hall-viewed    the fixture hall (tests/boss-hall-fixture.mjs: the named add comes from the north into a ring the plain adds half fill,
 //                  the four set to take him first, as boss-hall.mjs HL-NAMED plays it) in 10 s settles (the live view's cut): the named add
 //                  never trades, no pair trades, and he reaches his ring and casts his own spell
-//   hall-closed    the same fight in 10-minute settles (the browser closed): the same, and every unit's steps, every blow and every kill are
+//                  Played twice: at the roles' own Distances, and with the healer at 5, a player's own setting since the default came in to 3
+//                  (2026-12-23). At the default the hero half's plant plays clean; at 5 the named add trades two tiles 15 steps running
+//   hall-closed    the same fights in 10-minute settles (the browser closed): the same, and every unit's steps, every blow and every kill are
 //                  the watched fight's (one engine)
 //   every-ground   every hunt ground at density 8 (a full box), a crowded four (two Melee heroes chasing) and a mixed four, 30 min each in
 //                  10-minute settles at the ground's top Level: no pair trades anywhere (the old engine: 8 pairs in 3 of these 34 runs).
@@ -106,7 +108,7 @@ const blowsOf = (events) => events.filter((e) => BLOWS.has(e.type) || e.type ===
 
 /* THE FIXTURE HALL, as boss-hall.mjs HL-NAMED plays it: its rows planted into every instance the engine and the settle read, the boss soft
    on the hit and slow to fall, the four set to take the named add first. */
-async function hallFight(root, P, windowMs) {
+async function hallFight(root, P, windowMs, healerAt) {
   const V = sourceQuery(root);
   const u = (p) => pathToFileURL(join(root, p)).href;
   const [{ pocket }, { BOSS_HALL_RULES }, plain, engine] = await Promise.all([import(u('src/data/grounds/shape.js')), import(u('src/data/boss-halls.js')),
@@ -117,7 +119,7 @@ async function hallFight(root, P, windowMs) {
     const kit = { weapon: 'steel_warhammer', helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots' };
     const shielded = { ...kit, weapon: 'steel_sword', shield: 'coppercap_shield' };
     return played(P, ROOM, 70, ['tank', 'healer', 'melee_dps', 'mage'], { ground: hallGround(pocket), spanMs: BOSS_HALL_RULES.limitMs + 2 * 60000, windowMs,
-      leaveTogether: true, prizeLeft: true, options: () => ({ target_kind: NAMED }),
+      leaveTogether: true, prizeLeft: true, options: (role) => ({ target_kind: NAMED, ...(healerAt && role === 'healer' ? { distance: healerAt } : {}) }),
       equipment: (role) => (role === 'tank' ? shielded : role === 'mage' ? { weapon: 'oak_wand' } : role === 'healer' ? { weapon: 'oak_staff' } : kit) });
   } finally { for (const m of insts) for (const id of Object.keys(ROWS)) delete m[id]; }
 }
@@ -135,11 +137,15 @@ function hallVerdict(h, cut) {
 }
 
 const memo = new Map();
+/* the healer's Distance: its role's own (null), then a player's own 5 */
+const HEALER_AT = Object.freeze([null, 5]);
 async function hall(root) {
   const k = 'hall ' + root;
   if (!memo.has(k)) {
     const P = await loadPlay(root);
-    memo.set(k, { viewed: await hallFight(root, P, CUTS.viewed), closed: await hallFight(root, P, CUTS.closed) });
+    const fights = [];
+    for (const at of HEALER_AT) fights.push({ at: at ? ', the healer at ' + at : '', viewed: await hallFight(root, P, CUTS.viewed, at), closed: await hallFight(root, P, CUTS.closed, at) });
+    memo.set(k, fights);
   }
   return memo.get(k);
 }
@@ -166,15 +172,17 @@ async function sweep(root) {
 }
 
 const cases = {
-  'hall-viewed': async (root) => hallVerdict((await hall(root)).viewed, 'the hunt watched (10 s settles)'),
+  'hall-viewed': async (root) => (await hall(root)).map((h) => hallVerdict(h.viewed, 'the hunt watched (10 s settles)' + h.at)).find(Boolean) || null,
   'hall-closed': async (root) => {
-    const h = await hall(root);
-    const w = hallVerdict(h.closed, 'the browser closed (10 min settles)');
-    if (w) return w;
-    const va = movesOf(h.viewed.track).split('\n'), cl = movesOf(h.closed.track).split('\n');
-    const at = va.findIndex((l, i) => l !== cl[i]);
-    if (at >= 0 || va.length !== cl.length) return 'the watched and the closed fight walk different steps: ' + String(va[at]).slice(0, 160) + ' against ' + String(cl[at]).slice(0, 160);
-    return blowsOf(h.viewed.events) === blowsOf(h.closed.events) ? null : 'the watched and the closed fight land different blows or kills';
+    for (const h of await hall(root)) {
+      const w = hallVerdict(h.closed, 'the browser closed (10 min settles)' + h.at);
+      if (w) return w;
+      const va = movesOf(h.viewed.track).split('\n'), cl = movesOf(h.closed.track).split('\n');
+      const at = va.findIndex((l, i) => l !== cl[i]);
+      if (at >= 0 || va.length !== cl.length) return 'the watched and the closed fight walk different steps' + h.at + ': ' + String(va[at]).slice(0, 160) + ' against ' + String(cl[at]).slice(0, 160);
+      if (blowsOf(h.viewed.events) !== blowsOf(h.closed.events)) return 'the watched and the closed fight land different blows or kills' + h.at;
+    }
+    return null;
   },
   'every-ground': async (root) => {
     const runs = await sweep(root);

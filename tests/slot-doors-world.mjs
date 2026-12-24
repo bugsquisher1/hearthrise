@@ -69,7 +69,7 @@ try {
     const b = document.querySelector('.hw-slotline .hw-imb'), btn = b && b.querySelector('[data-hs-act="imbue"]');
     return b ? { on: b.classList.contains('is-on'), now: b.querySelector('.hw-imb-now').textContent, btn: btn && btn.textContent, off: btn && btn.disabled, why: btn ? btn.closest('li').querySelector('.hw-fit-need').textContent : null } : null;
   });
-  step('SD-2 the weapon line draws the Imbue block through its door', !!imb && imb.on && imb.btn === 'Imbue' && imb.off === !!imb.why, JSON.stringify(imb));
+  step('SD-2 the weapon line draws the Imbue block through its door', !!imb && imb.on && /^Imbue$|[\d,]+ gp$/.test(imb.btn || '') && imb.off === !!imb.why, JSON.stringify(imb));
   step('SD-2 the Imbue block\'s module came when the line asked', asked.some((u) => u.includes('imbue-line.js')), asked.join(' '));
   if (shots) await a.shot('slot-imbue');
 

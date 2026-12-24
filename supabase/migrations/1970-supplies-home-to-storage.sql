@@ -142,7 +142,7 @@ begin
   --     since five minutes before the last settle counts (the instance still says it here: hr_hunt_apply_instance moves it on after this
   --     call), so a kind the bar does not name costs the bar's read for minutes, not for the rest of the hunt; a busy key is retried in them.
   v_new := array(select a.item_id from public.account_bank a join public.hr_hunt_supplies q on q.item_id = a.item_id
-                  where a.user_id = v_s.user_id and a.qty > 0 and a.updated_at > v_s.entered_at
+                  where a.user_id = v_s.user_id and a.qty > 0 and a.updated_at >= v_s.entered_at   -- a ground swap brings its carry home as the new hunt opens: one time
                     and a.updated_at > coalesce((select i.settled_to from public.hunt_instances i where i.id = v_s.instance_id), v_s.entered_at) - interval '5 minutes'
                     and not exists (select 1 from public.hunt_bag b where b.session_id = p_session and b.item_id = a.item_id)
                     and not exists (select 1 from public.hunt_bag_pending p where p.session_id = p_session and p.item_id = a.item_id));

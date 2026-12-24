@@ -82,8 +82,8 @@ export const traitSlot = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS
 export const traitSeat = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) && TRAITS[id].best ? TRAITS[id].best.seat || null : null);
 
 /** What a Trait's rule raises, or null for an id no Trait has: { raises: 'offense' | 'defense' | 'heal', move (only that kind of move, or null),
-    key (Traits of one key never stack), party (one copy counts for the whole party) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
-export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key, party: TRAITS[id].scope === 'party' } : null);
+    key (Traits of one key never stack), party (one copy counts for the whole party), users (the only seats it helps, or null) }: Item Details reads which heroes a Trait helps (src/shell/item-verdicts.js). */
+export const traitUse = (id) => (typeof id === 'string' && Object.hasOwn(TRAITS, id) ? { raises: TRAITS[id].raises, move: TRAITS[id].move || null, key: TRAITS[id].key, party: TRAITS[id].scope === 'party', users: TRAITS[id].users || null } : null);
 
 /** Each rank's percent over the Traits `ids`, as their tips show it, in order (the Book's table of ranks): "1.5", or "1.5–4" where they differ in size. */
 /* (an act's amount is no percent of damage: traits.js `does`) */

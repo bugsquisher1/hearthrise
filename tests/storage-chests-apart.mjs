@@ -16,9 +16,11 @@
 //        same press again changes nothing. During a hunt a stack and a Rare both refuse (1627-rare-storage-town.sql).
 //   CH-5 A RARE OUT OF STORAGE is in no chest: withdrawn, worn or listed.
 //   CH-6 NAMES: by the hero-name rule, told in the section to its account alone, and the chest's own name back.
+//   CH-7 THE JOURNAL (2122-bank-journal.sql): a press of many stacks writes ONE row, whose items are what moved and whose qty is their sum; a
+//        refused press writes none; a move of one stack writes its own row, the item named.
 // TRUE CONCURRENCY is argued, not run (PGlite is one backend): every writer of a chest holds the account's Storage key (CH-4 reads the order).
 //
-// mutant-anchors: supabase/migrations/1540-storage-chests-apart.sql supabase/migrations/1627-rare-storage-town.sql
+// mutant-anchors: supabase/migrations/1540-storage-chests-apart.sql supabase/migrations/1627-rare-storage-town.sql supabase/migrations/2122-bank-journal.sql
 // ci-step: db-replay-17 | Storage chests apart - each chest holds its own kinds inside its size, a move keeps every count, a name is its account's alone (1540)
 // ci-run: node tests/storage-chests-apart.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-chests-apart.mjs --mutate
@@ -113,17 +115,32 @@ async function theCase(boot) {
   const full = await move(db, e, 4, 'deposit', START), none = await move(db, e, 4, 'deposit', C3);
   if (!full || full.error !== 'chest_full' || full.chest !== START) bad('CH-3 a full chest answered ' + short(full));
   if (!none || none.error !== 'unknown_chest') bad('CH-3 a chest not built answered ' + short(none));
+  /* CH-7: what a press wrote in the journal */
+  const mark = () => one(db, 'select coalesce(max(id), 0)::text from public.player_ledger where user_id = $1', [S]);
+  const wrote = (id) => rows(db, "select kind || ' ' || intent as what, item_id as item, qty::text as qty, meta from public.player_ledger where user_id = $1 and id > $2 order by id", [S, id]);
+  const l0 = await mark();
   const lost = await many(db, [{ item: e, dir: 'deposit', chest: C1 }, { item: f, dir: 'deposit', chest: C3 }]);
   if (!lost || lost.error !== 'unknown_chest' || lost.item_id !== f) bad('CH-3 a bulk press with a chest not built answered ' + short(lost));
   const odd = await many(db, [{ item: d, dir: 'withdraw', chest: C1 }]);
   if (!odd || odd.error !== 'bad_items') bad('CH-3 a withdraw that names a chest answered ' + short(odd));
   if (await counts(db) !== before) bad('CH-3 a refused press moved something');
+  if ((await wrote(l0)).length) bad('CH-7 a refused press wrote ' + JSON.stringify(await wrote(l0)).slice(0, 200));
   await fill(db, S, kinds.slice(BASE - 1));                                         // the starter's place, then C1 up to its size
+  const carried = Object.fromEntries((await rows(db, 'select item_id i, qty::int q from public.player_inventory where user_id = $1 and slot = 0 and item_id = any ($2::text[])', [S, [e, f, b]])).map((r) => [r.i, r.q]));
+  const l1 = await mark();
   const spill = await many(db, [{ item: e, dir: 'deposit', chest: C2 }, { item: f, dir: 'deposit', chest: START }, { item: b, dir: 'deposit', chest: C2 }]);
   if (!spill || spill.ok !== true || await chestOf(db, e) !== C2 || await chestOf(db, f) === START || await chestOf(db, b) !== C1) {
     bad('CH-3 a bulk press: ' + short(spill) + ', in ' + [await chestOf(db, e), await chestOf(db, f), await chestOf(db, b)]); }
   const n = await sizes(db);
   if (n[START] > BASE || n[C1] > SIZE[C1] || n[C2] > SIZE[C2]) bad('CH-3 a chest is past its size: ' + JSON.stringify(n));
+
+  const [row, ...rest] = await wrote(l1), units = Object.values(carried).reduce((x, y) => x + y, 0), sorted = (o) => JSON.stringify(Object.entries(o || {}).sort());
+  if (!row || rest.length || row.what !== 'bank bank_deposit' || row.item !== null || Number(row.qty) !== -units || sorted(row.meta.items) !== sorted(carried) || row.meta.stacks !== 3 || row.meta.depot !== 'account') {
+    bad('CH-7 a press of three stacks wrote ' + (row ? 1 + rest.length : 0) + ' rows, the first ' + JSON.stringify(row || null).slice(0, 200) + ', want one of ' + JSON.stringify(carried)); }
+  const l2 = await mark();
+  await move(db, e, 2, 'withdraw'); await move(db, e, 2, 'deposit', C2);
+  const singles = (await wrote(l2)).map((r) => [r.what, r.item, r.qty, r.meta.qty].join());
+  if (JSON.stringify(singles) !== JSON.stringify([['bank bank_withdraw', e, 2, 2].join(), ['bank bank_deposit', e, -2, 2].join()])) bad('CH-7 two moves of one stack wrote ' + JSON.stringify(singles));
 
   /* CH-4 */
   const inC2 = [d, e], was = await counts(db);
@@ -209,6 +226,9 @@ const MUTANTS = [
   { name: 'a full chest takes one more', fn: MOVE, find: 'if v_room < 1 then', repl: 'if false then', want: /^CH-3 a full/ },
   { name: 'a bulk press fills a chest past its size', fn: MANY, find: 'if v_place and v_room > 0 then', repl: 'if v_place then', want: /^CH-3 a bulk press:/ },
   { name: 'a bulk press takes a chest not built', fn: MANY, find: 'if v_room is null then', repl: 'if false then', want: /^CH-3 a bulk press with/ },
+  { name: 'a press writes a row a stack', fn: 'public.hr_bank_move_stack(uuid,integer,text,bigint,text,integer)', find: "= 'on' then return null; end if;", repl: "= 'never' then return null; end if;", want: /^CH-7 a press of three/ },
+  { name: 'a press writes no row', fn: MANY, find: "where d.items <> '{}'::jsonb", repl: 'where false', want: /^CH-7 a press of three/ },
+  { name: 'a press forgets a stack', fn: MANY, find: 'then v_in := v_in || jsonb_build_object(v_item, v_qty);', repl: 'then v_in := jsonb_build_object(v_item, v_qty);', want: /^CH-7 a press of three/ },
   { name: 'a move ignores the size', fn: PUT, find: 'if v_in > 0 and v_in > v_room then', repl: 'if false then', want: /^CH-4 two stacks/ },
   { name: 'a move takes a worn Rare', fn: PUT, find: 'if v_why is not null then', repl: 'if false then', want: /^CH-4 a worn|^THREW .*trait_pieces_stored_free/ },
   { name: 'a move asks no owner', fn: PUT, find: 'where user_id = v_uid and id = any (v_pieces) order by id for update', repl: 'where id = any (v_pieces) order by id for update', want: /^CH-4 another account's Rare/ },
@@ -255,7 +275,7 @@ async function main() {
   problems.push(...await theCase(() => bootReplay()));
   await closeReplays();
   for (const p of problems) console.log('  ✗ ' + p);
-  console.log(problems.length ? 'storage-chests-apart: ' + problems.length + ' problem(s)' : '✓ storage-chests-apart: each chest holds its own kinds inside its size, a move keeps every count, nothing moves during a hunt, and a name is its account\'s alone');
+  console.log(problems.length ? 'storage-chests-apart: ' + problems.length + ' problem(s)' : '✓ storage-chests-apart: each chest holds its own kinds inside its size, a move keeps every count, a press writes one journal row, nothing moves during a hunt, and a name is its account\'s alone');
   process.exitCode = problems.length ? 1 : 0;
 }
 if (isMain(import.meta.url)) await main();

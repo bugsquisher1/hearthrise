@@ -7,7 +7,7 @@
 import '../../../data/text/late/character.js';
 import { IK } from '../../../render/iron-kit.js';
 import { roleName } from '../../role-name.js';
-import { characterSheetOf, heroVitalsOf, wornTitleOf } from '../../../session/character-sections.js';
+import { characterSheetOf, heroVitalsOf, levelOf, wornTitleOf } from '../../../session/character-sections.js';
 import { nameOf, equipmentOf, temperStepsOf } from '../../../session/item-sections.js';
 import { staminaOf, analyzerOf } from '../../../session/hunt-sections.js';
 import { wornPiecesOf } from '../../../session/piece-sections.js';
@@ -21,6 +21,7 @@ import { wornItemLevel } from '../inventory/iron-sums.js';
 import { lightWords, statusCard } from '../../status-words.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { bestiaryOf } from '../hunt-log.js';
+import { signedShare } from '../../skill-worth.js';
 import { bonus, draw, fact, gem, nicheHtml, percent, span } from './iron-parts.js';
 import { QUILL } from './iron-rename.js';
 import { bonusOf, combatFacts, milestones, records, skillFacts, wornTraitLines, xpBonuses } from './iron-facts.js';
@@ -121,6 +122,8 @@ function skillsHtml(cs, book) {
   return skillFacts(cs).map((s) => {
     const rows = [[t('character.level'), whole(s.level)]];
     if (s.left !== null) rows.push([t('character.progress'), Math.floor(s.frac * 100) + '%'], [t('character.skill_need', { level: whole(s.level + 1) }), whole(s.left)]);
+    /* on a hunt: the skill expected of this Level, and what being over or under it (with the +skill worn) does */
+    if (s.worth) rows.push([t('character.skill_expected', { level: whole(levelOf(cs).level) }), whole(s.worth.expected)], s.worth.taken === undefined ? [t('character.skill_dealt'), signedShare(s.worth.dealt)] : [t('character.skill_taken'), signedShare(s.worth.taken)]);
     return '<div class="ic-skill" data-ic-tip="' + book.add('skill:' + s.id, { name: s.name, sub: t('character.skill_kind'), rows })['data-ic-tip'] + '"><i data-skill="' + s.id + '" aria-hidden="true"></i><span>' + esc(s.name) + '</span><b>' + whole(s.level) + '</b>'
       + IK.bar('xp', s.frac, '') + '</div>';
   }).join('');

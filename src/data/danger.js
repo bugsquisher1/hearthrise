@@ -149,11 +149,12 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       against +21 a tier ahead), and every company meets that gap on arrival (a ground drops the tier above the last
 //                       one's), so at 1000 the step into a new ground read three tiers of depth lost. C-2 asks one gear tier to move the hold
 //                       1 to 3 depths either way; evidence in tools/balance-program/redesign/econ/.
-//   weightSkillPm 250  THE SKILL PART (lane/foundations-block, 2026-11-23; 04 sections 1 and 4, 26 rank 2): a hero's skill for its style counts
-//                       in Levels (src/data/bands.js SKILL_LINE read backwards: the Level the reference career reaches that skill), and a skill
-//                       ahead of or behind its own Level's line moves the power step by weightSkillPm / 1000 steps a Level (member.js heroSnapshot
-//                       skillGapPm). On the line it is 0, so the reference company and every band measured on it are unchanged. STARTING VALUE:
-//                       a quarter, 04's three-way mean with Level and gear (JUDGMENT); evidence tools/balance-program/redesign/foundations
+//   weightSkillPm 2000, skillFullLevels 10, weightSkillPastPm 250  A COMBAT SKILL IS WORTH A GEAR TIER (owner 2026-12-24: "As strong as a gear
+//                       tier"). A skill level over or under the usual one for the weapon worn at that Level (src/data/bands.js
+//                       USUAL_SKILL) is weightSkillPm / 1000 steps, so ten are 20 steps, +7.2% on every blow and heal, as one tier of gear is. Past
+//                       skillFullLevels either way each is weightSkillPastPm / 1000: training never stands in for gear. The weapon's skill moves the
+//                       offense rating and the Defense skill the defense rating (it read the weapon's skill until then). +Skill on worn gear (the Tower's
+//                       weapons, special-attributes.js) counts whole on top, outside the ten. src/core/bands.js skillPartPm
 //   weightGearBelowPm 750  THE TUNING PASS (lane/tuning-pass, 2026-11-23; 29-tuning-pass.md, C-2): under the amount pipeline a gear step is a
 //                       rating step (the old chain's stat cliff is gone: a tier back read -7 own steps at 500, a tier ahead +15 at 1000), so at 500
 //                       a tier back moved Hask's Ford 0.8 of a depth. At 750 a tier each way moves 1.1 to 1.7 depths on both open grounds (r2-750,
@@ -168,7 +169,7 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       2026-12-22), so no hero is weaker than it was. ONE-SIDED: at or over the entry both are 0, so every band cut on a fresh,
 //                       reference or strong company is unchanged to the bit. Why there is a rule at all: a Level is one 0.35% step and a monster's blow
 //                       is a share of the hero's own health, so with none a Level 44 took twice its own ground's gold from Krell's Hold (12-targets 11)
-export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });
+export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 2000, skillFullLevels: 10, weightSkillPastPm: 250, underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits, a tier's item Level (chests.js reads it), an item's fixed Traits */
 export { GEAR_STEPS, CARRY, TRAITS, tierLevel, fixedTraitsOf, traitSizeOf } from './gear-steps.js';
 
@@ -276,7 +277,7 @@ export const DANGER_GROUNDS = Object.freeze({
      as played), 6 seeds x 10 h, no Steady death: Bone 420 / 520 / 580, coinPm 4000 (LOW 437.6, MID 519.1, BIS 582.1); Flooded 440 / 480 / 515,
      coinPm 3300 (451.1, 481.5, 517.4). The reference hour pays 1.00 and 1.01 of wage(175) and 0.97x and 1.04x the hours. A whole kit one
      tier back at 175 moves 16.2 and 9.3 steps, 2 depths each (C-2) */
-  muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 8300, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),
+  muster_barrows: ground({ refStep: 610, floorStep: 520, topStep: 730, refHeld: 650, coinPm: 9900, fadeSteps: 30, topLevel: 75, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'), entryLevel: 55, refLevel: 60, bossXpPm: 7600, restXpPm: 900, monsters: 'formula' }),
   /* refKillsHead 146, coinPm 7137 (lane/party-pay; 12-targets 31): C7 under PAY.partyPay; coinPm keeps the coin hour (rowsKeptOf) */
   /* RE-CUT 40-52 (the designer, 2026-12-13; one-hunt-ladder.md section 2: grounds every 5-10 Levels, the Ford opens 5 sooner): new-ground.mjs
      --entry 40 --top 52 (OPEN, no Steady death). refKillsHead 141, not the measured 135: C7 (tests/level-curve.mjs) read the hammer four at the
@@ -437,7 +438,7 @@ export const DANGER_GROUNDS = Object.freeze({
   the_tanyards: ground({ refStep: 150, floorStep: 95, topStep: 215, refHeld: 180, coinPm: 5220, fadeSteps: 20, topLevel: 104, entrySteps: 3, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('the_tanyards'), entryLevel: 95, refLevel: 100, monsters: 'formula' }),
   /* THE LIME KILNS (the designer, 2026-12-15): the second Emberforged ground, 104-112, between the Tanyards and Carter's Rest. Band, kill
      rate and coin level by tools/new-ground.mjs on the Steady four */
-  lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refKillsHead: 131, refHeld: 145, coinPm: 4100, fadeSteps: 5, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),
+  lime_kilns: ground({ refStep: 130, floorStep: 75, topStep: 205, refKillsHead: 131, refHeld: 145, coinPm: 4100, fadeSteps: 20, topLevel: 112, formulaStep: 70, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('lime_kilns'), entryLevel: 104, refLevel: 108, monsters: 'formula' }),
   /* THE MORROW HILLS ON THE SCALE (lane/scale-grounds-sweep step 3; 12-targets 8.3): Carter's Rest on Emberforged (100), the Ox Road on Dawnsteel
      (120, its reference its middle), Wyvern Roost on Cobalt (140, Levels 128-150), each the highest tier at or under its refLevel; the same anchor
      and the same measuring as the third batch (new-ground.mjs --hold-level); their own bodies carry roles (each pack's header words) */
@@ -446,7 +447,7 @@ export const DANGER_GROUNDS = Object.freeze({
   wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 150, refHeld: 100, coinPm: 2550, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),
   /* SALLOW MOSS (the designer, 2026-12-15): the second Dawnsteel ground, 118-127, between the Ox Road and Wyvern Roost. Band, kill rate and
      coin level by tools/new-ground.mjs on the Steady four */
-  sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 137, refHeld: 145, coinPm: 3450, fadeSteps: 5, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),
+  sallow_moss: ground({ refStep: 120, floorStep: 65, topStep: 205, refKillsHead: 137, refHeld: 145, coinPm: 3450, fadeSteps: 20, topLevel: 127, formulaStep: 70, gearLevel: tierLevel(6), ladderTier: 7, traits: traitPool('sallow_moss'), entryLevel: 118, refLevel: 123, monsters: 'formula' }),
   /* COBALT DELVINGS (the designer, 2026-12-15): the second cobalt ground, 136-148, between Wyvern Roost and the Flooded Wing. Band, kill
      rate and coin level by tools/new-ground.mjs on the Steady four */
   cobalt_delvings: ground({ refStep: 150, floorStep: 105, topStep: 240, refHeld: 180, coinPm: 3750, fadeSteps: 20, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('cobalt_delvings'), entryLevel: 136, refLevel: 142, monsters: 'formula' }),

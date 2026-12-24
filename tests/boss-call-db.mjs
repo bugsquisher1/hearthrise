@@ -6,7 +6,7 @@
 //   node tests/boss-call-db.mjs            the guard
 //   node tests/boss-call-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/1912-party-told-before-bold.sql supabase/migrations/1943-tally-called-wins.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-03-12-boss-call.sql supabase/migrations/2027-03-22-live-events.sql supabase/migrations/2027-04-05-call-out-alone.sql supabase/migrations/2027-04-24-boss-call-series.sql supabase/migrations/1912-party-told-before-bold.sql supabase/migrations/1943-tally-called-wins.sql supabase/migrations/2130-party-start-rules.sql
 //
 // TYLER'S RULING, 2026-11-14 ("BOSS CALL = option B with your adjustments"): a slider to fight the called boss N times in a row, on the one engine; each fight
 // costs stamina plus a small gold fee; no daily cap (stamina is the limit); pays only his drops, only on a win. This guard plays it on both doors.
@@ -23,6 +23,7 @@
 //   BD-ALONE   a hero in no party calls a series: the first fight's fee and stamina, one shop row, ONE seat on an instance of its own, the series on its session;
 //              a replay charges once; a hero already hunting, or already in the room, is refused uncharged
 //   BD-CHARGE  every seat pays the first fight, its own stamina and its own fee, one ledger row each; a replayed key charges once
+//   BD-TOWN    (2130-party-start-rules.sql) a party calls him out from town: while one of its heroes is still in a hunt, or one whose seat is gone still in the room, the call is party_hunting, uncharged
 //   BD-PURSE   a purse that can't pay (the caller's, a member's) refuses and names it; one that moved after the quote rolls every seat back out; the door shuts
 //   BD-SHORT   a hero with less than a fight's stamina (the caller, a member) is refused by name, uncharged
 //   BD-NOCAP   there is no daily cap: a day of calls behind it, the quote is still open and counts nothing
@@ -332,6 +333,33 @@ async function verbArms(db, M) {
   if (bRows.length !== 1 || bRows[0].kind !== 'shop' || bRows[0].intent !== 'boss_call:rat_king:fight' || Number(bRows[0].gold) !== -FEE || bRows[0].meta.fight !== 1) bad.push('BD-CHARGE the member\'s ledger reads ' + JSON.stringify(bRows));
   const again = await call(db, a, 4, FEE, key);
   if (await purse(db, a) !== 100000 - FEE || await purse(db, b) !== 100000 - FEE || await pool(db, b) !== bPool - STAM || (await calls(db, a)).length !== 1 || (await calls(db, b)).length !== 1) bad.push('BD-CHARGE a replay charged again: ' + JSON.stringify({ ...again, boss_call: null }));
+  /* BD-TOWN (2130-party-start-rules.sql): a party calls him out from town: with one hero home and the other still in the room the call is party_hunting, and nothing moves */
+  {
+    await db.query(`select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.instance_id = $1 and h.user_id = $2 and h.ended_at is null`, [pid, b]);
+    await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0`, [b]);
+    const at = async () => JSON.stringify([await purse(db, a), await purse(db, b), await pool(db, a), await pool(db, b), (await calls(db, a)).length, (await calls(db, b)).length,
+      await q(db, 'select user_id, call_fights, call_fight, fight_from from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid])]);
+    const was = await at();
+    v = await pressTold(db, () => call(db, a, 2, FEE));
+    if (v.error !== 'party_hunting' || await at() !== was) bad.push('BD-TOWN a call from a hunt answered ' + JSON.stringify({ ...v, boss_call: null }).slice(0, 160) + ' and left ' + await at() + ', want ' + was);
+  }
+  /* ...and while a hero whose seat is gone is still on its way out of the room: the call waits for it, and its hunting time is its own */
+  {
+    const [e, f] = [UIDS[30], UIDS[31]];
+    await bare(db, M, e); await bare(db, M, f);
+    await db.query('select public.hr_party_open($1::uuid, 0)', [e]);
+    const p2 = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [e]);
+    await db.query('select public.hr_party_seat_into($1::uuid, $2::uuid, 0)', [p2, f]);
+    v = await pressTold(db, () => call(db, e, 2, FEE));
+    if (v.ok !== true || await openIn(db, p2) !== 2) bad.push('BD-TOWN HARNESS: a pair\'s call answered ' + JSON.stringify({ ...v, boss_call: null }).slice(0, 160));
+    await db.query(`select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.instance_id = $1 and h.user_id = $2 and h.ended_at is null`, [p2, e]);
+    await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0`, [e]);
+    const out = await as(db, e, 'select public.hr_hunt_party_kick(0, $1, $2::uuid)', [await one(db, 'select seat from public.hunt_party_members where party_id = $1 and user_id = $2', [p2, f]), idem()]);
+    const at = async () => JSON.stringify([await purse(db, e), await purse(db, f), await pool(db, e), await pool(db, f), (await calls(db, e)).length, (await calls(db, f)).length, await openIn(db, p2)]);
+    const was = await at();
+    v = await pressTold(db, () => call(db, e, 2, FEE));
+    if (!out || out.leaving !== true || v.error !== 'party_hunting' || await at() !== was) bad.push('BD-TOWN a call with a seatless hero still in the room answered ' + JSON.stringify({ ...v, boss_call: null }).slice(0, 160) + ' and left ' + await at() + ', want ' + was);
+  }
   /* BD-DOOR: a member can't walk in behind them */
   v = await as(db, a, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid)`, [KING.hunt, idem()]);
   if (v.ok === true) bad.push('BD-DOOR a second enter walked in');
@@ -1030,6 +1058,8 @@ const MUTANTS = [
   { name: 'every session shows a fight key', fn: FN.view, find: "case when t.fight is null then '{}'::jsonb else", repl: "case when false then '{}'::jsonb else", arm: 'forged', want: /BD-RECORD/ },
   { name: 'a normal hunt may carry a record', fn: 'public.hr_boss_fight_ok(jsonb,text)', find: "if not exists (select 1 from public.hr_boss_calls c where c.hunt_id = p_hunt) then return false; end if;", repl: '', arm: 'forged', want: /BD-RECORD/ },
   { name: 'every door opens the room', fn: FN.admit, find: "and current_setting('hr.boss_call', true) is distinct from p_hunt then", repl: 'and false then', arm: 'verb', want: /BD-DOOR/ },
+  { name: 'a party in the room calls again', fn: FN.verb, find: 'elsif exists (select 1 from public.hunt_sessions h where h.instance_id = v_party and h.ended_at is null)\n       or exists (', repl: 'elsif false and exists (', arm: 'verb', want: /BD-TOWN a call from a hunt/ },
+  { name: 'a call asks the seats alone', fn: FN.verb, find: 'exists (select 1 from public.hunt_sessions h where h.instance_id = v_party and h.ended_at is null)\n       or exists (', repl: 'exists (', arm: 'verb', want: /BD-TOWN a call with a seatless hero/ },
   { name: 'a stale price is taken', fn: FN.verb, find: "if (v_q->>'price')::bigint <> p_price then", repl: 'if false then', arm: 'verb', want: /BD-WORDS/ },
   { name: 'the verb charges the client\'s number', fn: FN.verb, find: "(case when p_price > 0 then jsonb_build_object('gold', -p_price) else '{}'::jsonb end)",
     repl: "(case when p_price > 0 then jsonb_build_object('gold', -least(p_price, 1)) else '{}'::jsonb end)", arm: 'verb', want: /BD-ALONE|BD-CHARGE/ },

@@ -4,8 +4,10 @@
 // src/data/bands.js says what an absolute step is and why the band is a formula; this is the arithmetic, in whole thousandths of a Level
 // (permille, "Pm") so the browser, the edge and the Lab read the same number to the last digit:
 //   skillLevelPm(skill, value)   the Level the reference career reaches skill `value` at (the skill clock read backwards), thousandths
-//   ratingPm({ levelPm, gearPm, skillLevelPm })
-//                                04 section 1's rating: L + wGear x (gear - L) + wSkill x (skillLevel - L), thousandths, rounded once
+//   usualSkillPm(kind, level, shield)   the usual 'weapon' or 'defense' skill at a Level, thousandths (src/data/bands.js USUAL_SKILL)
+//   skillPartPm(value, usualPm, plus)   a skill's part of a rating: what it is over or under the usual one, and worn +skill whole
+//   ratingPm({ levelPm, gearPm, skillPm })
+//                                04 section 1's rating: L + wGear x (gear - L) + the skill part, thousandths, rounded once
 //   bandAbs(groundId)            { floorPm, refPm, topPm }: the band's three companies as ratings (null off the scale, or a ground whose
 //                                hunt has no Level band)
 //   companyKits(row, top)        the item Level each company wears (fresh, strong; own: a band inside its own gear tier, 29 section 7.5)
@@ -21,7 +23,7 @@
 // ============================================================
 
 import { DANGER_GROUNDS, DEPTHS, POWER, GEAR_STEPS } from '../data/danger.js';
-import { BAND_ABS } from '../data/bands.js';
+import { BAND_ABS, USUAL_SKILL } from '../data/bands.js';
 import { SKILL_CURVE, COMBAT_XP_SKILLS, levelHoursOf } from '../data/core-model.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { HUNT_GROUNDS } from '../data/hunt-grounds.js';
@@ -54,12 +56,23 @@ export function skillLevelPm(skill, value, pacePm = SKILL_CURVE.pacePm) {
   return 1000 * L + Math.round((1000 * (want - hoursTo(L))) / levelHoursOf(L));
 }
 
-/** 04 section 1's rating in thousandths of a Level: the Level, plus the gear part's gap to it at the one-sided gear weight, plus the skill
-    Level's gap to it at the skill weight (src/data/danger.js POWER, the engine's power-step weights). A part left out sits on the Level. */
-export function ratingPm({ levelPm, gearPm = levelPm, skillLevelPm: sk = levelPm }) {
-  const gGap = gearPm - levelPm, sGap = sk - levelPm;
+/** The usual skill (thousandths) of a hero of `level`: `kind` 'weapon' (the skill its weapon uses) or 'defense', `shield` whether it holds one. */
+export const usualSkillPm = (kind, level, shield) => level * USUAL_SKILL[kind][shield ? 'shield' : 'none'];
+
+/** A SKILL'S PART OF A RATING, thousandths of a Level: skill `value` against the usual `usualPm`, the first POWER.skillFullLevels either way at
+    weightSkillPm and the rest at weightSkillPastPm, plus the worn +skill `plus`, always whole. 0 at the usual skill with none worn. */
+export function skillPartPm(value, usualPm, plus = 0) {
+  const gap = 1000 * value - usualPm, far = Math.abs(gap), full = Math.min(far, 1000 * POWER.skillFullLevels);
+  const part = div(full * POWER.weightSkillPm + (far - full) * POWER.weightSkillPastPm, 1000);
+  return (gap < 0 ? -part : part) + plus * POWER.weightSkillPm;
+}
+
+/** 04 section 1's rating in thousandths of a Level: the Level, plus the gear part's gap to it at the one-sided gear weight (src/data/danger.js
+    POWER, the engine's power-step weights), plus the skill part (skillPartPm). A part left out sits on the Level. */
+export function ratingPm({ levelPm, gearPm = levelPm, skillPm = 0 }) {
+  const gGap = gearPm - levelPm;
   const wG = gGap < 0 ? POWER.weightGearBelowPm : POWER.weightGearPm;
-  return levelPm + div(gGap * wG + sGap * POWER.weightSkillPm, 1000);
+  return levelPm + div(gGap * wG, 1000) + skillPm;
 }
 
 /** THE BAND'S TOP LEVEL (lane/scale-early-grounds): its hunt's top, or, on a ground whose hunt ends at a Level (hunt-grounds.js endsAtLevel:

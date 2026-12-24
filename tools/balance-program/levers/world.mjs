@@ -495,14 +495,22 @@ export const WORLD = [
     ev: 'MEASURED (lane/econ-levers 2026-11-22, v1-climb.mjs Muster Barrows, Steady at Level 60 from a held start, 6 seeds x 12 h, held read from hour 6, paired against the tree: tools/balance-program/redesign/econ/gear-*-L60.json): a tier back -13.2 (se 3.5), a tier ahead +20.3 (se 5.3); at 1000 R9 read -65.2 / +20.8' }),
   /* THE FOUNDATIONS (lane/foundations-block, 26-architecture-pass.md ranks 2, 3 and 6): the skill part, loot by depth, the band in absolute
      steps. Played by the V1 probe (tools/balance-program/redesign/foundations/run.mjs); no matrix run plans a stance. */
-  L('danger.power-skill', 'monster-stats', 'global', 'The power step on skill', {
-    at: [at(DZ, 'weightSkillPm: 250, underEntrySteps')],
-    def: 'on the scale a hero\'s skill for its style, read as the Level the reference career reaches it (src/data/bands.js SKILL_LINE backwards), over its own Level counts weightSkillPm / 1000 steps a Level, every rating (member.js heroSnapshot skillGapPm; src/core/hunt/amount.js offensePm and defensePm); 0 on the career line',
-    range: '0 to 1000 permille (04 section 1: Level, skill and gear weights sum to one once the blow is the step contest). STATED 250, a quarter',
-    touches: 'how far a style switcher or a trained hero holds from its Level\'s reference; nothing for a hero on its line, so no band measured on the Lab\'s career lines moves', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
-    tests: [['tests/hunt-core/danger.mjs', 'skill: 20 Levels of skill behind moves a blow both ways by the weight, on the scale only']], testReads: ['POWER'],
-    perturb: NP('not-in-runs', 'played by the V1 probe (the skill cell, --skill-delta; candidate skill-weight-off pairs the weight away)'),
-    ev: 'MEASURED (lane/foundations-block, tools/balance-program/redesign/foundations: the reference four 10 skill under its line, paired against the tree and against skill-weight-off)' }),
+  L('danger.power-skill', 'monster-stats', 'global', 'What a combat skill is worth', {
+    at: [at(DZ, 'weightSkillPm: 2000,'), at(DZ, 'skillFullLevels: 10,'), at(DZ, 'weightSkillPastPm: 250,')],
+    def: 'on the scale each level of a combat skill over or under the usual one (danger.usual-skill) counts weightSkillPm / 1000 steps for the first skillFullLevels, weightSkillPastPm / 1000 past them; + skill on worn gear counts weightSkillPm whole on top (src/core/bands.js skillPartPm). The weapon\'s skill moves blows and heals, Defense the blows taken (member.js heroSnapshot skillOffPm, skillDefPm; src/core/hunt/amount.js offensePm and defensePm)',
+    range: 'weightSkillPm x skillFullLevels about one gear tier (20 steps): the owner\'s pick, 2026-12-24 ("As strong as a gear tier"). weightSkillPastPm well under weightSkillPm, so training never stands in for gear',
+    touches: 'how far a trained hero or a style switcher holds from its Level\'s reference, a Tower weapon\'s + skill, and what a paid night of training is worth (tests/combat-training.mjs CT-WORTH); nothing for a hero at its usual skill', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [['tests/hunt-core/danger.mjs', 'skill: the weapon skill moves the blows dealt and Defense the blows taken, ten levels whole, on the scale only'], ['tests/bands.mjs', 'BD-3: the skill part, and ten levels against a gear tier']], testReads: ['POWER'],
+    perturb: NP('not-in-runs', 'played by the V1 probe (the skill cell, --skill-delta)'),
+    ev: 'STATED by the owner; the first build of the rule MEASURED over 450 played hunts on six grounds (2026-12-24)' }),
+  L('danger.usual-skill', 'monster-stats', 'global', 'The usual skill for a Level', {
+    at: [at('src/data/bands.js', 'weapon: Object.freeze({ shield: 750, none: 1000 }),'), at('src/data/bands.js', 'defense: Object.freeze({ shield: 1000, none: 350 }),')],
+    def: 'the skill a hero of a Level is expected to have, permille of its Level, by whether it holds a shield: at it the rating\'s skill part is 0 (src/core/bands.js usualSkillPm)',
+    range: 'READ off live heroes (2026-12-24: every sword and shield 1 to 11 levels of Melee behind its Level, every other weapon within a few of it). Re-read when a training rate moves; not a power dial',
+    touches: 'which heroes read as ahead or behind; every blow dealt and taken on the scale by the same few steps', out: [...KILL, ...SURVIVE], f: ['C-TIER'],
+    tests: [['tests/bands.mjs', 'BD-3: the usual skill, with and without a shield']], testReads: ['USUAL_SKILL'],
+    perturb: NP('not-in-runs', 'played by the V1 probe'),
+    ev: 'MEASURED (live heroes, 2026-12-24)' }),
   L('danger.under-entry', 'monster-stats', 'global', 'The power step under a ground\'s entry Level', {
     at: [at(DZ, 'underEntrySteps: 14, underKitSteps: 40, underKitFree: 5 });')],
     def: 'one-sided, 0 at or over the entry: a hero under its ground\'s entryLevel whose gear and skill (the middle of the two) are more than underKitFree Levels short of a starting company\'s (src/core/bands.js entryReadyPm) reads underKitSteps power steps against it for each Level past them, at most underEntrySteps a Level under the entry, on its blows, heals and shields on every stance and on Bold on the blows it takes (src/core/hunt/amount.js blowAmount, healAmount)',

@@ -103,6 +103,8 @@ export const DETAILS = {
   damage_healing: 'Obrażenia i leczenie',
   damage_reduction: 'Redukcja obrażeń',
   strength_tip: 'Zwiększa obrażenia tylko przeciw wyzwanym bossom.',
+  plus_dealt: '{pct} obrażeń i leczenia na łowiskach za każdy poziom umiejętności.',
+  plus_taken: '{pct} otrzymywanych obrażeń na łowiskach za każdy poziom umiejętności.',
   equip_on: 'Załóż na postać {hero}',
   replace: 'Zastąp: {item}',
   sell_one: 'Sprzedaj jeden',

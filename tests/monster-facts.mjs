@@ -370,7 +370,7 @@ const MUTANTS = [
   ['the depth\'s Health is left out', 'src/shell/ground-fight.js', 'dial = row ? dangerDial(g, a.step, a.size) : null;', 'dial = row ? { ...dangerDial(g, a.step, a.size), hpPm: 1100 } : null;'],
   ['a weakness says a part of what a hit gains', 'src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct', 'damagePct: 7, accuracyPct'],
   ['the ground\'s own drops are left off the page', 'src/shell/monster-facts.js', '((rowsOn(g)[id] || row).drops || [])', '(row.drops || [])'],
-  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt], wornRarity })', '({ step: depthAt(cs, hunt), size, findMult: finds[hunt], wornRarity })'],
+  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, defense, findMult: finds[hunt], wornRarity })', '({ step: depthAt(cs, hunt), size, defense, findMult: finds[hunt], wornRarity })'],
   ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods),', '      chance: effectiveDropChance(d, mods) * 0.55,'],
   ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/ground-fight.js', 'dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share', 'share'],
   ['a boss says who should hunt him again', 'src/shell/windows/monster.js', '<small class="mf-home-how"></small></li>', '<small class="mf-home-how"></small><small class="mf-home-party">Recommended: 2+ players</small></li>'],

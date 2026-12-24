@@ -156,7 +156,7 @@ const RULES = {
       let low = danger, high = danger;
       const kitOf = (role) => M.P.kitFor(level, role, true);
       const pages = {};
-      const page = (k, step, role = 'melee_dps') => pages[k + step + role] || (pages[k + step + role] = M.MF.monsterFactsOf(k, hunt, kitOf(role), () => ({ step, level, size: 4 })));
+      const page = (k, step, role = 'melee_dps') => pages[k + step + role] || (pages[k + step + role] = M.MF.monsterFactsOf(k, hunt, kitOf(role), () => ({ step, level, size: 4, defense: level })));   // (the played heroes carry every combat skill at their Level)
       const steps = () => { const out = []; for (let s = low; s <= high; s++) out.push(s); return out; };
       M.P.run(hunt, level, FOUR, { ...COMMON, spanMs: 1200000, plan: { risk: 'steady', danger }, equipment: kitOf,
         onWindow: (out) => {
@@ -198,6 +198,7 @@ const MUTANTS = [
   { name: 'the Hall reads no Trait or Temper again', rule: 'IT-4', edits: [[D, '  if (by) { const at', '  if (false) { const at']] },
   { name: 'the page reads the catalogue\'s Health', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'return { hp: Math.max(1, fights.hp || 1), maxHit: topHit(g, fights, a),', 'return { hp: MONSTERS[id].hp, maxHit: topHit(g, fights, a),']] },
   { name: 'Max Hit forgets the hero\'s Level', rule: 'IT-5', edits: [['src/shell/ground-fight.js', '(refHealth(level) / refHealth(scaleRow(g).refLevel))', '1']] },
+  { name: 'Max Hit forgets the hero\'s Defense skill', rule: 'IT-5', edits: [['src/shell/ground-fight.js', 'const defensePart = (a) => (a.defense === null', 'const defensePart = (a) => (true']] },
 ];
 
 const R = makeReport('item-truth');

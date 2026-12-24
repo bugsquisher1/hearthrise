@@ -102,12 +102,12 @@ export function refRatingPm(ground) {
   return r;
 }
 
-/* the skill Level a unit's skill part says (member.js heroSnapshot skillGapPm over its Level), thousandths */
+/* the skill Level a hero under a ground's entry is measured by (underEntrySteps; member.js heroSnapshot skillGapPm over its Level), thousandths */
 const skillPmOf = (u) => 1000 * lvOf(u) + (Number.isInteger(u.skillGapPm) ? u.skillGapPm : 0);
-/** A hero's OFFENSE rating: its Level, its gear part and its skill part (src/core/bands.js ratingPm), thousandths of a Level. */
-export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm), skillLevelPm: skillPmOf(u) });
-/** A hero's DEFENSE rating against a plain blow (its armor) or an elemental one (`ward`), thousandths of a Level. */
-export const defensePm = (u, ward) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(ward ? u.wardPm : u.armorGearPm), skillLevelPm: skillPmOf(u) });
+/** A hero's OFFENSE rating: its Level, its gear part and its weapon skill's part (src/core/bands.js ratingPm), thousandths of a Level. */
+export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm), skillPm: int(u.skillOffPm) });
+/** A hero's DEFENSE rating against a plain blow (its armor) or an elemental one (`ward`), with its Defense skill's part, thousandths of a Level. */
+export const defensePm = (u, ward) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(ward ? u.wardPm : u.armorGearPm), skillPm: int(u.skillDefPm) });
 
 /* ── exact ratios ── */
 const RATIO = new Map();

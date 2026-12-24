@@ -74,6 +74,8 @@ export const ACCEPTED = Object.freeze([
     why: 'which finds of a ground come next (2320-rare-rounds.sql): the trigger notes only a Rare a hunt found (its WHEN: session_id is not null), and neither a Chest\'s Signature nor a returned piece carries a session' },
   { col: 'hr_flags.enabled', verbs: ['hr_gm_switch'],
     why: 'the Game Master\'s Switches (2074-gm-switches.sql): only a flag on hr_gm_switch_list moves, and no flag of money, of the running hunts or of the envelope is on it (2074 §4, tests/gm-switches.mjs)' },
+  { col: 'party_guides.*', verbs: ['hr_guide_hire'], side: 'apply',
+    why: 'the guide a party has hired (1369-party-guide.sql, 2123-guide-hire.sql): read once, by hr_guide_freeze as a hunt session begins, and frozen on that session (hunt_guides), which is all a settle reads of it. A hire is refused party_hunting while the party hunts, and no running window reads it' },
   { col: 'player_state.version', why: 'the hero\'s concurrency token: a settle reads it to key its CAS and its intent; a bump moves no fight' },
   { col: 'player_ledger.*', why: 'the journal: a settle reads only rows stamped with its own session (hr.hunt_session), which no client verb writes; a client row is another session\'s or none' },
   { col: 'account_wallet.*', why: 'OPEN (13-security-list.md S-58 R1, raised by lane/sec-fix-c): the account purse, read as the window\'s store budget. Every economy verb of every hero of the account moves it, so it cannot wait for town; a purse drained mid-window ends a store-fed hunt gold_out (a safe end) from the window start, before a death the seeds showed. For the Security review to rule (hold the purse a settle reads to the horizon, or accept)' },

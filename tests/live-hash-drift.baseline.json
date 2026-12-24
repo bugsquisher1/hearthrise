@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-24",
- "replay_ms": 4805,
+ "replay_ms": 10806,
  "counts": {
-  "tracked_names": 1594,
-  "entries": 1377
+  "tracked_names": 1598,
+  "entries": 1381
  },
  "functions": [
   {
@@ -466,14 +466,14 @@
     "2026-08-11-clan-membership-authority.sql"
    ],
    "live": {
-    "md5": "55c1e6352e897f84ef3284805e8937eb",
-    "norm_len": 1161,
+    "md5": "444a25356db5b77d62b6a08994aaef94",
+    "norm_len": 1344,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "55c1e6352e897f84ef3284805e8937eb",
-    "norm_len": 1161,
+    "md5": "444a25356db5b77d62b6a08994aaef94",
+    "norm_len": 1344,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -578,17 +578,18 @@
     "restate"
    ],
    "touched_by": [
-    "2026-08-11-clan-membership-authority.sql"
+    "2026-08-11-clan-membership-authority.sql",
+    "2125-small-rules.sql"
    ],
    "live": {
-    "md5": "2620e7ca8618e4d558d2b607e3ddcea0",
-    "norm_len": 1857,
+    "md5": "d0de07d0c7d3ba4371794870e129db01",
+    "norm_len": 1874,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2620e7ca8618e4d558d2b607e3ddcea0",
-    "norm_len": 1857,
+    "md5": "d0de07d0c7d3ba4371794870e129db01",
+    "norm_len": 1874,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -1743,8 +1744,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "044d90b8ad21589828dec7e38a7056f7",
-    "norm_len": 754,
+    "md5": "d559db7937842a134ba43efdd2f49b0f",
+    "norm_len": 957,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -1753,8 +1754,7 @@
     "norm_len": 957,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_apply(p_user uuid, p_slot integer, p_version bigint, p_intent_id uuid, p_delta jsonb)",
@@ -2097,17 +2097,18 @@
     "1121-press-key-first.sql",
     "1129-press-keys-hold.sql",
     "1540-storage-chests-apart.sql",
-    "2027-04-13-bank-move-many.sql"
+    "2027-04-13-bank-move-many.sql",
+    "2122-bank-journal.sql"
    ],
    "live": {
-    "md5": "822718e4a033d99f5efba1098194330a",
-    "norm_len": 8913,
+    "md5": "84902c49abcae6d6d490f5309f34c6c8",
+    "norm_len": 9953,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "822718e4a033d99f5efba1098194330a",
-    "norm_len": 8913,
+    "md5": "84902c49abcae6d6d490f5309f34c6c8",
+    "norm_len": 9953,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -2121,17 +2122,18 @@
    ],
    "touched_by": [
     "2027-04-13-bank-move-many.sql",
-    "2027-04-27-tower-chest.sql"
+    "2027-04-27-tower-chest.sql",
+    "2122-bank-journal.sql"
    ],
    "live": {
-    "md5": "3ad648b1b268eb3e7916b4167efad3cf",
-    "norm_len": 4112,
+    "md5": "49eb7ffdd79aa62bf829ec999286dd2c",
+    "norm_len": 4323,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3ad648b1b268eb3e7916b4167efad3cf",
-    "norm_len": 4112,
+    "md5": "49eb7ffdd79aa62bf829ec999286dd2c",
+    "norm_len": 4323,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -2598,20 +2600,22 @@
    "sig": "hr_block_set(p_target text, p_on boolean)",
    "name": "hr_block_set",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "2026-10-25-social.sql"
+    "2026-10-25-social.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "7a97684270ce8b9e5ea22d22a8900be3",
-    "norm_len": 1502,
+    "md5": "3e8a40202588d1235476ae794589e1f7",
+    "norm_len": 1890,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "7a97684270ce8b9e5ea22d22a8900be3",
-    "norm_len": 1502,
+    "md5": "3e8a40202588d1235476ae794589e1f7",
+    "norm_len": 1890,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -2653,17 +2657,18 @@
     "2027-03-12-boss-call.sql",
     "2027-03-22-live-events.sql",
     "2027-04-05-call-out-alone.sql",
-    "2027-04-24-boss-call-series.sql"
+    "2027-04-24-boss-call-series.sql",
+    "2130-party-start-rules.sql"
    ],
    "live": {
-    "md5": "d63e16651bf4d3210e8e9a51ddfd5ff6",
-    "norm_len": 8888,
+    "md5": "2de6100046b1b658c45d1b65eeaede92",
+    "norm_len": 9505,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d63e16651bf4d3210e8e9a51ddfd5ff6",
-    "norm_len": 8888,
+    "md5": "2de6100046b1b658c45d1b65eeaede92",
+    "norm_len": 9505,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -2899,17 +2904,18 @@
     "1130-hall-every-seat-here.sql",
     "1912-party-told-before-bold.sql",
     "2027-04-20-boss-hall.sql",
-    "2027-04-24-hall-key-any-seat.sql"
+    "2027-04-24-hall-key-any-seat.sql",
+    "2130-party-start-rules.sql"
    ],
    "live": {
-    "md5": "e60c8b7bdf0e107435fa7cefa4b08e2b",
-    "norm_len": 9347,
+    "md5": "530591d066ee2603153f980874a84211",
+    "norm_len": 9753,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e60c8b7bdf0e107435fa7cefa4b08e2b",
-    "norm_len": 9347,
+    "md5": "530591d066ee2603153f980874a84211",
+    "norm_len": 9753,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -3459,20 +3465,22 @@
    "sig": "hr_cache_open_many(p_slot integer, p_item text, p_fee bigint, p_idem uuid)",
    "name": "hr_cache_open_many",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1438-ground-caches.sql"
+    "1438-ground-caches.sql",
+    "2120-cache-room.sql"
    ],
    "live": {
-    "md5": "61289e45965dcc968b601e8631c048dd",
-    "norm_len": 5836,
+    "md5": "54a725534a7d087220b0bfdaa8d133b7",
+    "norm_len": 7519,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "61289e45965dcc968b601e8631c048dd",
-    "norm_len": 5836,
+    "md5": "54a725534a7d087220b0bfdaa8d133b7",
+    "norm_len": 7519,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -3870,20 +3878,22 @@
    "sig": "hr_carry_on_friend_stays(p_uid uuid, p_party uuid, p_user uuid, p_slot integer, p_joined timestamp with time zone, p_hunt text, p_risk text)",
    "name": "hr_carry_on_friend_stays",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1588-carry-on-with-friends.sql"
+    "1588-carry-on-with-friends.sql",
+    "2130-party-start-rules.sql"
    ],
    "live": {
-    "md5": "2922d065fcc930141ba6e19d866ecde5",
-    "norm_len": 1140,
+    "md5": "89603bca6e829d0fd97c4e84b1c90822",
+    "norm_len": 1345,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2922d065fcc930141ba6e19d866ecde5",
-    "norm_len": 1140,
+    "md5": "89603bca6e829d0fd97c4e84b1c90822",
+    "norm_len": 1345,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -4603,17 +4613,18 @@
    ],
    "touched_by": [
     "1340-chat-clean-invisible.sql",
-    "2026-10-25-chat-channels.sql"
+    "2026-10-25-chat-channels.sql",
+    "2121-text-cost.sql"
    ],
    "live": {
-    "md5": "60fa76265d13dc182b4eef4f5fb72c96",
-    "norm_len": 2145,
+    "md5": "6a689ed1d26db26f6b070d2b9d916c18",
+    "norm_len": 2326,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "60fa76265d13dc182b4eef4f5fb72c96",
-    "norm_len": 2145,
+    "md5": "6a689ed1d26db26f6b070d2b9d916c18",
+    "norm_len": 2326,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -5503,17 +5514,18 @@
    "touched_by": [
     "1041-social-clans.sql",
     "1121-press-key-first.sql",
-    "1129-clan-review-d.sql"
+    "1129-clan-review-d.sql",
+    "2121-text-cost.sql"
    ],
    "live": {
-    "md5": "65de3edbba904852ffd39c98b34d7d14",
-    "norm_len": 5647,
+    "md5": "7c5aea03f6dd8e99d548cdd94d6f2bed",
+    "norm_len": 5658,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "65de3edbba904852ffd39c98b34d7d14",
-    "norm_len": 5647,
+    "md5": "7c5aea03f6dd8e99d548cdd94d6f2bed",
+    "norm_len": 5658,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -5529,17 +5541,18 @@
    "touched_by": [
     "1041-social-clans.sql",
     "1129-clan-review-d.sql",
-    "1684-invites-closed.sql"
+    "1684-invites-closed.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "04d503a5af393dfcd04971edc34f928e",
-    "norm_len": 4330,
+    "md5": "078fd4cae940ada1ffc4a1cf1b0a4714",
+    "norm_len": 4568,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "04d503a5af393dfcd04971edc34f928e",
-    "norm_len": 4330,
+    "md5": "078fd4cae940ada1ffc4a1cf1b0a4714",
+    "norm_len": 4568,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -5644,17 +5657,18 @@
     "restate"
    ],
    "touched_by": [
-    "1129-clan-review-d.sql"
+    "1129-clan-review-d.sql",
+    "2121-text-cost.sql"
    ],
    "live": {
-    "md5": "5aa58c55a432bc639e81b2b6276eb095",
-    "norm_len": 1364,
+    "md5": "5a2df86922dffd83f098f459cab42a8a",
+    "norm_len": 1375,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5aa58c55a432bc639e81b2b6276eb095",
-    "norm_len": 1364,
+    "md5": "5a2df86922dffd83f098f459cab42a8a",
+    "norm_len": 1375,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -5921,17 +5935,18 @@
    "touched_by": [
     "1041-social-clans.sql",
     "1572-clan-basics.sql",
-    "1586-friend-main-hero.sql"
+    "1586-friend-main-hero.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "f4e448126ef66804f264745ab79268fa",
-    "norm_len": 4370,
+    "md5": "d7afb1581ac02cb0f11c63d321133fa6",
+    "norm_len": 4423,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f4e448126ef66804f264745ab79268fa",
-    "norm_len": 4370,
+    "md5": "d7afb1581ac02cb0f11c63d321133fa6",
+    "norm_len": 4423,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -6226,8 +6241,8 @@
     "2161-friend-seat-kept.sql"
    ],
    "live": {
-    "md5": "c911b9edf8a77771ae10a611d4249a0c",
-    "norm_len": 1744,
+    "md5": "0aa7db0a01b87264ce6bf509ef6434a9",
+    "norm_len": 2233,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -6236,8 +6251,7 @@
     "norm_len": 2233,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2161-friend-seat-kept.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2161-friend-seat-kept.sql."
+   "agree": true
   },
   {
    "sig": "hr_company_view(p_user uuid, p_slot integer)",
@@ -9402,8 +9416,8 @@
     "2160-friend-request-kept.sql"
    ],
    "live": {
-    "md5": "f1792d70cb6240b6390e58f4ba620944",
-    "norm_len": 1545,
+    "md5": "796f872f10687f88a152441927e6f57d",
+    "norm_len": 1691,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -9412,8 +9426,7 @@
     "norm_len": 1691,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2160-friend-request-kept.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2160-friend-request-kept.sql."
+   "agree": true
   },
   {
    "sig": "hr_friend_heroes(p_target text)",
@@ -9529,20 +9542,22 @@
    "sig": "hr_friend_remove(p_target text)",
    "name": "hr_friend_remove",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "2026-10-25-social.sql"
+    "2026-10-25-social.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "714391ffe3f87c159ba990ce975a7ecc",
-    "norm_len": 960,
+    "md5": "821610a1d51974a0c3eff44346792a7c",
+    "norm_len": 1053,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "714391ffe3f87c159ba990ce975a7ecc",
-    "norm_len": 960,
+    "md5": "821610a1d51974a0c3eff44346792a7c",
+    "norm_len": 1053,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -9551,20 +9566,22 @@
    "sig": "hr_friend_request(p_target text)",
    "name": "hr_friend_request",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "2026-10-25-social.sql"
+    "2026-10-25-social.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "b8cda3b2fe38a9ae76e16081db2fb7c0",
-    "norm_len": 1956,
+    "md5": "6a0f379a42bbd8f7d50071a6f95fdf52",
+    "norm_len": 2379,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b8cda3b2fe38a9ae76e16081db2fb7c0",
-    "norm_len": 1956,
+    "md5": "6a0f379a42bbd8f7d50071a6f95fdf52",
+    "norm_len": 2379,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -9947,17 +9964,18 @@
     "restate"
    ],
    "touched_by": [
-    "2027-03-13-gm-tools.sql"
+    "2027-03-13-gm-tools.sql",
+    "2121-text-cost.sql"
    ],
    "live": {
-    "md5": "4ac0e95696ab14e6d806ae8a365e42b7",
-    "norm_len": 279,
+    "md5": "a68c39091f0fe170ac949df297524241",
+    "norm_len": 397,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4ac0e95696ab14e6d806ae8a365e42b7",
-    "norm_len": 279,
+    "md5": "a68c39091f0fe170ac949df297524241",
+    "norm_len": 397,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -10488,20 +10506,22 @@
    "sig": "hr_ground_presence(p_slot integer, p_hunt text)",
    "name": "hr_ground_presence",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1045-ground-presence.sql"
+    "1045-ground-presence.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "63b8b94192407e1e4c2d55b66c68ad69",
-    "norm_len": 3344,
+    "md5": "8cd0a32d61dae2ac6c0965289237efe7",
+    "norm_len": 3738,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "63b8b94192407e1e4c2d55b66c68ad69",
-    "norm_len": 3344,
+    "md5": "8cd0a32d61dae2ac6c0965289237efe7",
+    "norm_len": 3738,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -10604,17 +10624,18 @@
     "restate"
    ],
    "touched_by": [
-    "1369-party-guide.sql"
+    "1369-party-guide.sql",
+    "2123-guide-hire.sql"
    ],
    "live": {
-    "md5": "e9cfb4f0a919eae15d502cb722d10c1b",
-    "norm_len": 1590,
+    "md5": "85707d7bd0c961a2ba599f1816f75e27",
+    "norm_len": 2449,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e9cfb4f0a919eae15d502cb722d10c1b",
-    "norm_len": 1590,
+    "md5": "85707d7bd0c961a2ba599f1816f75e27",
+    "norm_len": 2449,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -10627,17 +10648,18 @@
     "restate"
    ],
    "touched_by": [
-    "1369-party-guide.sql"
+    "1369-party-guide.sql",
+    "2123-guide-hire.sql"
    ],
    "live": {
-    "md5": "d0540f16c69e91e37c4e3f574fdd7b35",
-    "norm_len": 6210,
+    "md5": "065972ab1cad6c34e1163298df86103f",
+    "norm_len": 6785,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d0540f16c69e91e37c4e3f574fdd7b35",
-    "norm_len": 6210,
+    "md5": "065972ab1cad6c34e1163298df86103f",
+    "norm_len": 6785,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -11139,8 +11161,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "5c8f080ab90fd4b6b86f8db34d2be297",
-    "norm_len": 612,
+    "md5": "b923e78c7446441d6f008ae94d2db089",
+    "norm_len": 816,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -11149,8 +11171,7 @@
     "norm_len": 816,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_hearth_fire_view(p_user uuid, p_slot integer)",
@@ -11304,8 +11325,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "aff24d21c149dbcd3ec12d3a1978ccc5",
-    "norm_len": 526,
+    "md5": "3f49d3e900c3da5c4a6f0592766d404b",
+    "norm_len": 693,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -11314,8 +11335,7 @@
     "norm_len": 693,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_hearthrise_pm(p_event text, p_starts timestamp with time zone)",
@@ -11352,8 +11372,8 @@
     "2163-hearth-fire-late-saves.sql"
    ],
    "live": {
-    "md5": "e4ee00517bcc82260c2e604488f59f72",
-    "norm_len": 1019,
+    "md5": "0be5c5720a69a284c99f083c6083be22",
+    "norm_len": 1185,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -11362,8 +11382,7 @@
     "norm_len": 1185,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2163-hearth-fire-late-saves.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2163-hearth-fire-late-saves.sql."
+   "agree": true
   },
   {
    "sig": "hr_hero_chance(p_ch double precision, p_n integer, p_luck integer)",
@@ -12135,20 +12154,22 @@
    "sig": "hr_hunt_analyzer_of(p_user uuid, p_slot integer, p_session uuid)",
    "name": "hr_hunt_analyzer_of",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "2026-10-23-hunt-analyzer-v2.sql"
+    "2026-10-23-hunt-analyzer-v2.sql",
+    "2127-party-totals.sql"
    ],
    "live": {
-    "md5": "b8086020c77896106a5bdad565f5f971",
-    "norm_len": 2455,
+    "md5": "fed0ec985b67971597e393c59fcd54ed",
+    "norm_len": 2657,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b8086020c77896106a5bdad565f5f971",
-    "norm_len": 2455,
+    "md5": "fed0ec985b67971597e393c59fcd54ed",
+    "norm_len": 2657,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -12523,17 +12544,18 @@
     "2026-10-21-hunt-sessions.sql",
     "2026-10-23-hunt-party.sql",
     "2026-10-31-live-horizon.sql",
-    "2027-05-20-yard-stop.sql"
+    "2027-05-20-yard-stop.sql",
+    "2125-small-rules.sql"
    ],
    "live": {
-    "md5": "1d76ff0ee777b048a2f65bbf05f36f8c",
-    "norm_len": 2972,
+    "md5": "31ae8451a94d73f16229f29079557ff8",
+    "norm_len": 3275,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1d76ff0ee777b048a2f65bbf05f36f8c",
-    "norm_len": 2972,
+    "md5": "31ae8451a94d73f16229f29079557ff8",
+    "norm_len": 3275,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -14054,17 +14076,18 @@
    "touched_by": [
     "2026-10-23-hunt-party.sql",
     "2026-10-25-action-conditions.sql",
-    "2026-10-27-core-bodies.sql"
+    "2026-10-27-core-bodies.sql",
+    "2130-party-start-rules.sql"
    ],
    "live": {
-    "md5": "a998b6d8cbe5baadfeef341957ef1e61",
-    "norm_len": 1714,
+    "md5": "b48857e644a6ef4868b2e5fafafea4d9",
+    "norm_len": 2213,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a998b6d8cbe5baadfeef341957ef1e61",
-    "norm_len": 1714,
+    "md5": "b48857e644a6ef4868b2e5fafafea4d9",
+    "norm_len": 2213,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -14279,17 +14302,18 @@
     "2026-10-29-party-security.sql",
     "2026-10-31-live-horizon.sql",
     "2027-02-18-party-truth.sql",
-    "2027-05-11-party-alone.sql"
+    "2027-05-11-party-alone.sql",
+    "2125-small-rules.sql"
    ],
    "live": {
-    "md5": "39a1d62c4ad28b8414e6df3ba5cbbdf7",
-    "norm_len": 3812,
+    "md5": "db39b5a69ad197635a263ea4431baf2f",
+    "norm_len": 4008,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "39a1d62c4ad28b8414e6df3ba5cbbdf7",
-    "norm_len": 3812,
+    "md5": "db39b5a69ad197635a263ea4431baf2f",
+    "norm_len": 4008,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -14364,17 +14388,18 @@
     "2026-10-28-party-flow.sql",
     "2026-10-30-town-activity-yields.sql",
     "2026-12-07-party-finder.sql",
-    "2027-01-19-play-cap.sql"
+    "2027-01-19-play-cap.sql",
+    "2130-party-start-rules.sql"
    ],
    "live": {
-    "md5": "1c390e9b9cf0e96a07b0a5a60cee84ed",
-    "norm_len": 12492,
+    "md5": "3aa4df5a03936f7737553449db890b6d",
+    "norm_len": 13639,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1c390e9b9cf0e96a07b0a5a60cee84ed",
-    "norm_len": 12492,
+    "md5": "3aa4df5a03936f7737553449db890b6d",
+    "norm_len": 13639,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -14494,8 +14519,8 @@
     "2000-bar-counts-fit.sql"
    ],
    "live": {
-    "md5": "3fb23b44a1b2a092180d9257ed6cda3f",
-    "norm_len": 5748,
+    "md5": "2e09fcb8a8a496d67ae977c4628d6310",
+    "norm_len": 6646,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -14504,8 +14529,7 @@
     "norm_len": 6646,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2000-bar-counts-fit.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2000-bar-counts-fit.sql."
+   "agree": true
   },
   {
    "sig": "hr_hunt_point(p_user uuid, p_slot integer, p_hunt text)",
@@ -15264,17 +15288,18 @@
     "2026-10-23-hunt-world-state.sql",
     "2026-10-25-settle-hooks.sql",
     "2026-10-27-core-bodies.sql",
-    "2027-01-25-town-defaults.sql"
+    "2027-01-25-town-defaults.sql",
+    "2127-party-totals.sql"
    ],
    "live": {
-    "md5": "aefb9e843e5485328fec48d4d10df8fd",
-    "norm_len": 4879,
+    "md5": "0730c5b3a9e2f122ef3529c366360045",
+    "norm_len": 5030,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "aefb9e843e5485328fec48d4d10df8fd",
-    "norm_len": 4879,
+    "md5": "0730c5b3a9e2f122ef3529c366360045",
+    "norm_len": 5030,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -15463,8 +15488,8 @@
     "2027-05-28-cellar-outgrown.sql"
    ],
    "live": {
-    "md5": "76987201da846704a5ce6ca635aa4ee0",
-    "norm_len": 28958,
+    "md5": "99e72518af2812b15ef5e33897b5e001",
+    "norm_len": 29317,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -15473,8 +15498,7 @@
     "norm_len": 29317,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 1997-runes-out-renamed.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1997-runes-out-renamed.sql."
+   "agree": true
   },
   {
    "sig": "hr_hunt_setup_hold()",
@@ -15977,17 +16001,18 @@
     "2027-03-12-boss-call.sql",
     "2027-03-16-ended-hunt-tier.sql",
     "2027-03-22-live-events.sql",
-    "2027-04-24-boss-call-series.sql"
+    "2027-04-24-boss-call-series.sql",
+    "2127-party-totals.sql"
    ],
    "live": {
-    "md5": "d31e976b90ff74484189c22d27fb6c1d",
-    "norm_len": 7762,
+    "md5": "5b212486ca3671382a07843e299bcfd1",
+    "norm_len": 7876,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d31e976b90ff74484189c22d27fb6c1d",
-    "norm_len": 7762,
+    "md5": "5b212486ca3671382a07843e299bcfd1",
+    "norm_len": 7876,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -18584,17 +18609,18 @@
     "1550-market-trait-filter.sql",
     "1804-market-word-push.sql",
     "2027-01-12-market-account.sql",
-    "2027-02-13-market-eligibility.sql"
+    "2027-02-13-market-eligibility.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "c28642c000eaf2fd41262ef0f5ab0b58",
-    "norm_len": 6956,
+    "md5": "dba7359763c32c4bedcbb9792c568060",
+    "norm_len": 6990,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c28642c000eaf2fd41262ef0f5ab0b58",
-    "norm_len": 6956,
+    "md5": "dba7359763c32c4bedcbb9792c568060",
+    "norm_len": 6990,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19584,8 +19610,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "064de327049897f43117867be2caa55a",
-    "norm_len": 941,
+    "md5": "a14b9436b1cd4e45038a9bb34e8379a6",
+    "norm_len": 1145,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -19594,8 +19620,7 @@
     "norm_len": 1145,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_name_guard()",
@@ -19819,17 +19844,18 @@
    "touched_by": [
     "1092-market-reserved.sql",
     "1121-press-key-first.sql",
-    "1129-press-keys-hold.sql"
+    "1129-press-keys-hold.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "191e5238efea3dffe0751cc554707712",
-    "norm_len": 4234,
+    "md5": "e445f386aa97e99693c9e7cb09aa4503",
+    "norm_len": 4637,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "191e5238efea3dffe0751cc554707712",
-    "norm_len": 4234,
+    "md5": "e445f386aa97e99693c9e7cb09aa4503",
+    "norm_len": 4637,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19842,17 +19868,18 @@
     "restate"
    ],
    "touched_by": [
-    "1092-market-reserved.sql"
+    "1092-market-reserved.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "c9056d723088b88e1af45a2b5088d7d6",
-    "norm_len": 2040,
+    "md5": "8d78cfe64332c191bb65b1b7858e3292",
+    "norm_len": 2074,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c9056d723088b88e1af45a2b5088d7d6",
-    "norm_len": 2040,
+    "md5": "8d78cfe64332c191bb65b1b7858e3292",
+    "norm_len": 2074,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19977,6 +20004,29 @@
    "replay": {
     "md5": "d35c8ca069025477d6a29f3aaf50cb21",
     "norm_len": 804,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_own_press_due(p_user uuid, p_slot integer, p_seated timestamp with time zone)",
+   "name": "hr_own_press_due",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "2130-party-start-rules.sql"
+   ],
+   "live": {
+    "md5": "61deb6f3c849fbcb7f03205abb364d21",
+    "norm_len": 1216,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "61deb6f3c849fbcb7f03205abb364d21",
+    "norm_len": 1216,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -21397,8 +21447,8 @@
     "2161-friend-seat-kept.sql"
    ],
    "live": {
-    "md5": "b3a7409344739f54cbf09623ca5aba81",
-    "norm_len": 4054,
+    "md5": "380182f6e860c2a1787585d9253b62b5",
+    "norm_len": 4402,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -21407,8 +21457,7 @@
     "norm_len": 4402,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2161-friend-seat-kept.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2161-friend-seat-kept.sql."
+   "agree": true
   },
   {
    "sig": "hr_party_seat_ready(p_party uuid, p_user uuid, p_slot integer, p_hunt text, p_leader uuid, p_joined timestamp with time zone)",
@@ -24210,20 +24259,22 @@
    "sig": "hr_setup_name(p_name text)",
    "name": "hr_setup_name",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "2026-11-15-preset-names.sql"
+    "2026-11-15-preset-names.sql",
+    "2121-text-cost.sql"
    ],
    "live": {
-    "md5": "e1bf63306cc33be312666e3c3e97c434",
-    "norm_len": 460,
+    "md5": "245bc097098748ca76a1b218796b4eb9",
+    "norm_len": 471,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "e1bf63306cc33be312666e3c3e97c434",
-    "norm_len": 460,
+    "md5": "245bc097098748ca76a1b218796b4eb9",
+    "norm_len": 471,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -24854,6 +24905,28 @@
    "agree": true
   },
   {
+   "sig": "hr_social_named(p_viewer uuid, p_target text, OUT target_user uuid, OUT hero_slot integer, OUT named_only boolean)",
+   "name": "hr_social_named",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2124-who-is-shown.sql"
+   ],
+   "live": {
+    "md5": "e4b696297d48f93df2a613986ca08f75",
+    "norm_len": 1294,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "e4b696297d48f93df2a613986ca08f75",
+    "norm_len": 1294,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
    "sig": "hr_social_nudge(p_user uuid, p_other uuid)",
    "name": "hr_social_nudge",
    "tracked_by": [
@@ -24946,6 +25019,28 @@
    "replay": {
     "md5": "f62ada6db4e4094f6bc0d9981afc25bf",
     "norm_len": 338,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_social_person_to(p_viewer uuid, p_user uuid, p_slot integer, p_named_only boolean)",
+   "name": "hr_social_person_to",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2124-who-is-shown.sql"
+   ],
+   "live": {
+    "md5": "e1cf7dade46ee469f073bf960f77d645",
+    "norm_len": 1688,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "e1cf7dade46ee469f073bf960f77d645",
+    "norm_len": 1688,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -25061,17 +25156,18 @@
     "1586-friend-main-hero.sql",
     "1650-friend-marks.sql",
     "2026-10-25-social.sql",
-    "2027-01-17-social-pass.sql"
+    "2027-01-17-social-pass.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "578d60032327ba0690f18168c0f16d71",
-    "norm_len": 3673,
+    "md5": "41f5fe24e04736fc47383096356be60f",
+    "norm_len": 3747,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "578d60032327ba0690f18168c0f16d71",
-    "norm_len": 3673,
+    "md5": "41f5fe24e04736fc47383096356be60f",
+    "norm_len": 3747,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -25806,8 +25902,8 @@
     "1998-saved-builds-once.sql"
    ],
    "live": {
-    "md5": "71fad1756bc99c1063a1e56f824ec52b",
-    "norm_len": 6731,
+    "md5": "288efa0a982c336962c10e87df0b3664",
+    "norm_len": 7518,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -25816,8 +25912,7 @@
     "norm_len": 7518,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 1998-saved-builds-once.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 1998-saved-builds-once.sql."
+   "agree": true
   },
   {
    "sig": "hr_talent_builds(p_slot integer)",
@@ -26026,14 +26121,18 @@
    "touched_by": [
     "2260-town-health-talents.sql"
    ],
-   "live": null,
+   "live": {
+    "md5": "895c1968c61490baedd6a0dcad29f6c9",
+    "norm_len": 2717,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
    "replay": {
     "md5": "895c1968c61490baedd6a0dcad29f6c9",
     "norm_len": 2717,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2260-town-health-talents.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2260-town-health-talents.sql."
+   "agree": true
   },
   {
    "sig": "hr_talent_keep(p_user uuid, p_slot integer, p_s jsonb, p_weapon text, p_name text, p_except integer, p_write boolean)",
@@ -28891,8 +28990,8 @@
     "2221-town-bodies-read.sql"
    ],
    "live": {
-    "md5": "bf64f7d1eb9da0e9260e2ddb6174ce0c",
-    "norm_len": 2857,
+    "md5": "a0ce7eb6ec6af50b81568977331864e2",
+    "norm_len": 3277,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -28901,8 +29000,7 @@
     "norm_len": 3277,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2221-town-bodies-read.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2221-town-bodies-read.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_body_hid()",
@@ -28963,8 +29061,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "544ee65f798e590638bc6038bbaad4fe",
-    "norm_len": 582,
+    "md5": "d8e41c4902edab5e6ff9b95ade75c7fd",
+    "norm_len": 749,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -28973,8 +29071,7 @@
     "norm_len": 749,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_errand()",
@@ -29014,8 +29111,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "0d5db7b76cff5d464f4c77d0044b2269",
-    "norm_len": 600,
+    "md5": "21228f76e697137f26005634270eb25e",
+    "norm_len": 804,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29024,8 +29121,7 @@
     "norm_len": 804,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_go(p_slot integer, p_station text)",
@@ -29064,8 +29160,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "5b8e868a76b4a142f9bb52a51f64f7b6",
-    "norm_len": 1139,
+    "md5": "64caad9c23fa64642097125cea4ffe76",
+    "norm_len": 1306,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29074,8 +29170,7 @@
     "norm_len": 1306,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_here(p_slots integer[], p_map text, p_away boolean)",
@@ -29138,8 +29233,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "0eba50d393481d3e7b6ae9c32c4f8b9a",
-    "norm_len": 879,
+    "md5": "b542818af1f950b98b2f7caab3227214",
+    "norm_len": 1083,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29148,8 +29243,7 @@
     "norm_len": 1083,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_live_of(p_kind text, p_seen timestamp with time zone, p_hunting boolean)",
@@ -29162,8 +29256,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "171e3e7060e704d78fd4ab94207e7095",
-    "norm_len": 354,
+    "md5": "e1983d8b35bf2e8b29865ff9a8c6abff",
+    "norm_len": 558,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29172,8 +29266,7 @@
     "norm_len": 558,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_lock(p_map text)",
@@ -29259,8 +29352,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "9e3ffb52a478e6e37fded5fdffbafdbc",
-    "norm_len": 689,
+    "md5": "9f6b9dc318ebb7e1c1e5892a5f77a2c3",
+    "norm_len": 893,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29269,8 +29362,7 @@
     "norm_len": 893,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_merge_party(p_user uuid, p_map text)",
@@ -29688,8 +29780,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "4c45955b31af7216c5072ba92d57bb14",
-    "norm_len": 780,
+    "md5": "b69ba88e2bfa80f2dfd73e20084252e9",
+    "norm_len": 984,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29698,8 +29790,7 @@
     "norm_len": 984,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_sink_price(p_user uuid, p_sink text, p_bought integer)",
@@ -29797,8 +29888,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "1768152bb5d23488014488973f677f6d",
-    "norm_len": 744,
+    "md5": "5c65282d139ed816d8e7612600084d17",
+    "norm_len": 948,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29807,8 +29898,7 @@
     "norm_len": 948,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_view(p_slot integer, p_map text, p_cx integer, p_cy integer, p_cursor bigint, p_pcx integer, p_pcy integer)",
@@ -29822,17 +29912,18 @@
     "1653-hidden-hero-doors.sql",
     "2027-01-28-town-stands.sql",
     "2027-01-31-inner-flame.sql",
-    "2027-02-27-gold-sinks-seams.sql"
+    "2027-02-27-gold-sinks-seams.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "4cec44352aae104857506e7bb23fbb65",
-    "norm_len": 9489,
+    "md5": "9f1973520e1d26d8df3f031f3a9e0171",
+    "norm_len": 10055,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4cec44352aae104857506e7bb23fbb65",
-    "norm_len": 9489,
+    "md5": "9f1973520e1d26d8df3f031f3a9e0171",
+    "norm_len": 10055,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -29925,8 +30016,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "da076a9923cc58f73d01f0c71517771f",
-    "norm_len": 248,
+    "md5": "43717964e1d040f3daf40b333bb2b33a",
+    "norm_len": 452,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -29935,8 +30026,7 @@
     "norm_len": 452,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_works_fault(p_min bigint, p_per_day bigint, p_left bigint, p_given bigint, p_amount bigint)",
@@ -30019,8 +30109,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "0659a7f30173044f0d6248f99910798a",
-    "norm_len": 706,
+    "md5": "13623b13518f9690a12a03633395f6ec",
+    "norm_len": 910,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -30029,8 +30119,7 @@
     "norm_len": 910,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_works_lead(p_user uuid, p_by bigint[])",
@@ -30134,8 +30223,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "9e6ae7644447e8c9bd8a1a0500e458ea",
-    "norm_len": 281,
+    "md5": "a0f139f731c502e57f697d7ac7354142",
+    "norm_len": 485,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -30144,8 +30233,7 @@
     "norm_len": 485,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_works_stages(p_at bigint[], p_goal bigint)",
@@ -30159,8 +30247,8 @@
     "2220-town-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "f0037e423e4c7bc4d51cad48e104682d",
-    "norm_len": 537,
+    "md5": "5a567024a910ede42efc6b14bedcb970",
+    "norm_len": 741,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -30169,8 +30257,7 @@
     "norm_len": 741,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2220-town-plan-cache.generated.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2220-town-plan-cache.generated.sql."
+   "agree": true
   },
   {
    "sig": "hr_town_works_view(p_slot integer)",
@@ -32421,17 +32508,18 @@
     "1129-clan-review-d.sql",
     "2026-08-08-unique-names.sql",
     "2026-10-11-name-moderation.sql",
-    "2027-03-13-gm-tools.sql"
+    "2027-03-13-gm-tools.sql",
+    "2121-text-cost.sql"
    ],
    "live": {
-    "md5": "f392c8826129639179ffcb245673642d",
-    "norm_len": 1843,
+    "md5": "b656d22765bc7b09587165b84a059049",
+    "norm_len": 2054,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f392c8826129639179ffcb245673642d",
-    "norm_len": 1843,
+    "md5": "b656d22765bc7b09587165b84a059049",
+    "norm_len": 2054,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -32475,8 +32563,8 @@
     "2260-town-health-talents.sql"
    ],
    "live": {
-    "md5": "40861c40a98157210a89ebe00a61e8b5",
-    "norm_len": 1028,
+    "md5": "712e11b1fb5de7624823a66026626b69",
+    "norm_len": 1412,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
@@ -32485,8 +32573,7 @@
     "norm_len": 1412,
     "source": "computed-from-replay"
    },
-   "agree": false,
-   "why": "STAGED for the v0.3.45 release by 2260-town-health-talents.sql (production is on the live version until the release applies them together). Live is the current body, replay is the staged body from 2260-town-health-talents.sql."
+   "agree": true
   },
   {
    "sig": "hr_wage(p_step integer)",
@@ -32808,6 +32895,28 @@
    "agree": true
   },
   {
+   "sig": "hr_whisper_row_to(p_viewer uuid, w chat_whispers)",
+   "name": "hr_whisper_row_to",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "2124-who-is-shown.sql"
+   ],
+   "live": {
+    "md5": "cf37d9ac08efd540a5900e0536993ce9",
+    "norm_len": 1079,
+    "measured": "2026-12-24",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "cf37d9ac08efd540a5900e0536993ce9",
+    "norm_len": 1079,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
    "sig": "hr_whisper_send(p_slot integer, p_target text, p_body text, p_idem uuid)",
    "name": "hr_whisper_send",
    "tracked_by": [
@@ -32821,17 +32930,18 @@
     "2026-10-25-social.sql",
     "2026-10-27-core-bodies.sql",
     "2027-01-17-social-pass.sql",
-    "2027-03-13-gm-tools.sql"
+    "2027-03-13-gm-tools.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "8dbd5c487c2637f50e0bc5046afb9bc3",
-    "norm_len": 4060,
+    "md5": "b85a578a5d77d05e47880554a4aab3f9",
+    "norm_len": 4266,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8dbd5c487c2637f50e0bc5046afb9bc3",
-    "norm_len": 4060,
+    "md5": "b85a578a5d77d05e47880554a4aab3f9",
+    "norm_len": 4266,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -32870,17 +32980,18 @@
    "touched_by": [
     "1797-private-messages-kept.sql",
     "2026-10-25-social.sql",
-    "2026-11-19-chat-stream-safe.sql"
+    "2026-11-19-chat-stream-safe.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "80fe59f3605a4d1aab04ebc5beb7ca48",
-    "norm_len": 3021,
+    "md5": "253f103f8f93162245c961e10c41fb76",
+    "norm_len": 3031,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "80fe59f3605a4d1aab04ebc5beb7ca48",
-    "norm_len": 3021,
+    "md5": "253f103f8f93162245c961e10c41fb76",
+    "norm_len": 3031,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -32893,17 +33004,18 @@
     "restate"
    ],
    "touched_by": [
-    "1797-private-messages-kept.sql"
+    "1797-private-messages-kept.sql",
+    "2124-who-is-shown.sql"
    ],
    "live": {
-    "md5": "9534df94fd7a1781a9b22d86682bfac2",
-    "norm_len": 2337,
+    "md5": "e1f4f413cb88c149b4b6deb525190fa9",
+    "norm_len": 2642,
     "measured": "2026-12-24",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9534df94fd7a1781a9b22d86682bfac2",
-    "norm_len": 2337,
+    "md5": "e1f4f413cb88c149b4b6deb525190fa9",
+    "norm_len": 2642,
     "source": "computed-from-replay"
    },
    "agree": true

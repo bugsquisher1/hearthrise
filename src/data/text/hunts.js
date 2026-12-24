@@ -277,6 +277,8 @@ export const HUNTS_TEXT = Object.freeze({
   stay_town: '{names} stays in town',
   stay_town_many: '{names} stay in town',
   wait: 'Wait',
+  /* a boss's room has no Join: the way in for a hero that fell in a party's hunt (2130-party-start-rules.sql) */
+  stay_room: 'To enter a boss room after a death, {names} must leave the party and rejoin it.',
   party_left: '{names} stayed in town and kept a spot in the party.',
   setting_off: 'Setting off for {ground}…',
   on_way: 'Heading to {ground}',

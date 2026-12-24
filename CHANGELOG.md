@@ -5,6 +5,36 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.47 — 2026-12-24 (Workstations)
+
+**Workstations are open.** Jobs no longer cost gold. Recipes from trade Level 21 need a better Kitchen, Forge, Workshop or Library, and if you're already Level 21 in that trade you get it free. Jobs already running aren't affected.
+
+**Tools wear out.** From hero Level 15, each trade's tool wears out after 12 hours of work. The next job replaces it with one from Storage, or buys one for about 5,000 gold.
+
+**Party Supplies.** Party Supplies in Work shows what your heroes use an hour, how long your stock lasts, and sets up the job that makes more.
+
+**Rerolls cost the same every time.** The price of a reroll depends on the item's Level and its Trait's rank, and no longer rises with each reroll. A Very Rare can be rerolled too, one Trait at a time.
+
+**A full bag sends more to Storage.** Harvests, Tower and Catacombs chests and Market purchases go to Storage when the bag has no room. They are refused only when Storage is full too.
+
+**Training is no longer called hunting.** The Heroes window counts heroes in training apart from heroes on a hunt, and the other screens say Training too.
+
+**Smoother hunts.** Hunts with four heroes draw faster, most of all on slower computers.
+
+**A new logo.** Hearthrise has a new mark: an H with a lit hearth inside.
+
+**Hunting grounds.**
+- Muster Barrows pays 16% less gold a kill. It paid more than its Level should.
+- Lime Kilns and Sallow Moss keep paying well for longer as heroes outgrow them.
+
+**Smaller fixes.**
+- Welcome Back and other popups no longer jump up and down while they are open.
+- The Warband Bulwark is now the Warband Cloak and the Sergeant's Sash is the Sergeant's Cape. Both have a new picture that shows a cape.
+- In Hunts, pressing a hero's card, Food, Drink, Runes, Ammo or Blessing opens the place where you change it.
+- Risk on the hunt bar opens Hunts, and Stop Job stands where a job keeps a hero from training or climbing.
+- An empty equipment slot leads to gear that fits it.
+- A hero with no Work Time left no longer reads Available.
+
 ## v0.3.46 — 2026-12-24 (All Heroes)
 
 **All Heroes' Inventory on one screen.** All Heroes, in the Inventory, shows every hero's bag, worn gear and your Storage together. You can move items between them there.

@@ -1,28 +1,6 @@
-// ============================================================
-// src/core/hunt/foe-attacks.js — THE ATTACKS WITH A COUNTER, IN THE FIGHT (src/data/foe-attacks.js holds the rows and says what each field is)
-//
-// monster-spells.js runs an attack as it runs any spell: its cooldown, its first cast's wait, its wind-up and its landing. This file holds
-// what only an attack does:
-//   placed        what its cast carries: the Counter (`counter`), the hero a strike is aimed at (`t`), and `hide` while it can't be hit
-//   ready         may it start now: its health line (`belowPm`)
-//   takeTurn      one `turns` attack at a time in a fight: a start puts ATTACKS.gateMs on every other one's wait, whoever holds it
-//   struckBy      whom a strike lands on: the hero it was aimed at (`aim: 'front'`: the tank), or (`aim: 'back'`) one who is not a tank, drawn as it lands
-//   attackHit     the biggest blow its damage is a share of: the caster's, less where the Risk softens attacks (danger.js RISKS attackPm: Careful)
-//   layAttack     the status its landing leaves, on every hero it reached or on its caster
-//   bracedAgainst does hero h brace it: it holds its Counter's own status (Stand Fast's), so every hero the blow reaches takes the share
-//   counterLands  a hero's cast reached a monster: the Counter ends the attack it is winding up, or takes its status off
-//   counterLifts  a hero's cast reached the party: the Counter takes the party's status off, every hero's at once
-//   answers       would this cast stop an attack now? Then its cooldown does not hold it back: a Counter is always ready for its own attack
-//   noEffect      the wrong ability met an attack (Stagger at its wind-up, a Parry under its blow): it changes nothing, and says so
-// Every one is a `counter` event (events.js), so the fight, the log and the Hunt Report read one line.
-//
-// NOTHING NEW IS PERSISTED: a wind-up is the caster's `cast`, a wait its `spellCds`, a state a row of `statuses`, all on the world already, so a
-// viewed hunt and a closed one play the same attack and a settle cut never repeats or loses one.
-//
-// DICE: one `sc.rng.int` for a strike at the back row, as it lands. Nothing else draws.
-//
-// PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
-// ============================================================
+// src/core/hunt/foe-attacks.js — THE ATTACKS WITH A COUNTER, IN THE FIGHT (rows: src/data/foe-attacks.js; each function's part:
+// docs/design/bosses/attack-code.md). monster-spells.js runs an attack as any spell; this holds what only an attack does. Nothing new is
+// persisted. DICE: one `sc.rng.int` for a strike at the back row, as it lands. PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 
 import { ATTACKS } from '../../data/foe-attacks.js';
 import { ABILITIES } from '../../data/abilities.js';

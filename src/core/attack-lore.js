@@ -1,18 +1,6 @@
-// ════════════════════════════════════════════════════════════════════════
-// src/core/attack-lore.js — WHAT A PLAYER HAS LEARNED OF A CREATURE'S ATTACKS (owner 2026-12-23; the attacks: src/data/foe-attacks.js)
-//
-// A BOSS teaches one attack a Risk: "you learn the bosses secret for beating it one time in easy, one time in steady and one time in bold". A
-// win is his fall in a hunt on that Risk, at any Depth, counted for every hero of the party (countKill's own rule), each its own row of
-// player_progress: `ev:boss_win:<risk>:<boss>`, kind 'stat', for good. A REGULAR MONSTER teaches its one attack at its kill count, off the
-// kill counter the settle already keeps (goals.js bestiaryKey).
-//
-// THE WHOLE ACCOUNT LEARNS. The server's read (hr_boss_lore) gives an account's wins, a hero's most and never a sum: a party's one win is a row
-// on each of its heroes. A regular monster's kills are likewise the hero's with the most. Nothing here pays anything: it is what the Bestiary
-// may name, and a Counter works whether or not it is learned.
-//
-// Pure: no DOM, no clock, no rng. The counter is fed by the kill (hunt-rewards.js). The page that names what is learned is not built: it asks each attack's `risk` or `kills`
-// (foe-attacks.js) against these rows.
-// ════════════════════════════════════════════════════════════════════════
+// src/core/attack-lore.js — WHAT A PLAYER HAS LEARNED OF A CREATURE'S ATTACKS: a boss's fall on a Risk counts once for every hero of the
+// party, `ev:boss_win:<risk>:<boss>` (docs/design/bosses/attack-code.md). It pays nothing. Pure: no DOM, no clock, no rng.
+
 import { attacksOf } from '../data/foe-attacks.js';
 import { castsOf } from '../data/monster-spells.js';
 import { RISKS } from '../data/danger.js';

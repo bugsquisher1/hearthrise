@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, loadCore, plant, makeReport, hero, mon, world, instOf, judgeMutants, inMutantBatch } from './fixtures/h1.js';
 import { supplySession } from './fixtures/h4.js';
+import { attackProblems } from './fixtures/foe-attack-rules.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
@@ -83,7 +84,7 @@ const cond = (metric) => ({ metric, op: 'eq', value: true });
 const cases = {
   rows: (M) => {
     const { FOE_ATTACKS, FOE_ATTACK_SPELLS } = M.FA;
-    const bad = M.MS.validate(M.MONSTERS).concat(M.FA.validate(M.MONSTERS, M.AD.ABILITIES, M.ST.STATUSES));
+    const bad = M.MS.validate(M.MONSTERS).concat(attackProblems(M.FA, M.MONSTERS, M.AD.ABILITIES, M.ST.STATUSES));
     if (bad.length) return bad.join('; ');
     const t = sewer(M);
     for (const [kind, list] of Object.entries(FOE_ATTACKS)) {

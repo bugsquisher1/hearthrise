@@ -10,7 +10,7 @@
 - **Revenue is what Crowns are spent on.** Every Crown a payer sells ends in a sink a gold-rich player chose. So Crowns need sinks a rich player wants every week: Premium time, looks and mounts, and tools that never break.
 - **Premium is the cheapest hours in the game.** Its hours would cost 20 hours of wage an account-day in bought blocks. That gives a Crown its gold value.
 - **Pay-to-win, straight.** Nothing is sold per hour. Per day, money turned into gold buys up to 60% more hunting. Ranked boards read inside Level bands, so that buys pace and never a rank.
-- **The business model (ruled 2026-11-22).** A one-time Early Access price of $15 with 30 days of Premium in the box.
+- **The business model (ruled 2026-11-22).** A one-time Early Access price of $15 with 30 days of Premium in the box. Who plays free (Tyler, 2026-12-24: "yes pretty much only these folks"): only accounts made before the itch.io beta starts; everyone later buys the game (`hr_shop_rule.free_before`, `2141-paid-shop.sql`).
 - **Money, roughly.** Free to play, middle case, after Valve and servers: about $1,100 a month at 1,000 accounts and $11,000 at 10,000. A one-time price earns about three times that per active account, on fewer accounts.
 
 ## 1. What sells in games like this

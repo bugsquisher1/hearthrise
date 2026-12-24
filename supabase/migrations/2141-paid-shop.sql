@@ -713,11 +713,11 @@ AS $function$
      and not exists (select 1 from public.hr_bans b where b.user_id = p_user)
      and not exists (select 1 from public.hr_account_deletions d where d.user_id = p_user)
      -- PAID-SHOP (2141-paid-shop.sql): while the door asks for the game, an account that neither owns it nor was here before it was sold
-     -- waits outside. The door is off until the owner opens it; a missing flag is off.
+     -- waits outside. The closed game's own list lets nobody past it (Tyler, 2026-12-24: only accounts made before the itch.io beta play
+     -- free); a Game Master account, which cannot play, still works. The door is off until the owner opens it; a missing flag is off.
      and (not coalesce((select f.enabled from public.hr_flags f where f.key = 'paid_door'), false)
           or exists (select 1 from public.hr_shop_entry e where e.user_id = p_user)
-          or exists (select 1 from public.hr_gm_accounts g where g.user_id = p_user)
-          or exists (select 1 from public.hr_access_allowlist a where a.user_id = p_user))
+          or exists (select 1 from public.hr_gm_accounts g where g.user_id = p_user))
      and (coalesce((select not f.enabled from public.hr_flags f where f.key = 'closed_mode'), false)
           or exists (select 1 from public.hr_access_allowlist a where a.user_id = p_user));
 $function$;

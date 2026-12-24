@@ -324,6 +324,8 @@ const ARMS = {
     await db.query("insert into auth.users (id, created_at) values ($1, '2027-01-25')", [C]);
     await db.query('select public.hr_shop_open_door()');
     no(await one(db, 'select count(*)::int from public.hr_shop_entry where user_id = $1', [C]) !== 0, 'an account made on the date plays free');
+    await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'PS-DOOR')", [C]);
+    no(await one(db, 'select public.hr_admitted($1)', [C]) !== false, 'the closed game\'s list lets an account in without the game');
     await send(db, refundEvent(paid.payment, 1499, { live: true }));
     await db.exec('savepoint t'); let back = false;
     try { await db.query("select public.hr_shop_set_mode('test')"); } catch { back = true; }
@@ -472,6 +474,7 @@ const MUTANTS = [
   ['a look given back stays on', 'hr_shop_recompute', ['if cardinality(v_lost) > 0', 'if false'], 'PS-BANK'],
   ['an open checkout holds a place', 'hr_shop_offers', ["and s.status in ('paid', 'disputed')", "and s.status in ('paid', 'disputed', 'open')"], 'PS-CAP'],
   ['Crowns buy a look twice', 'hr_crown_store_buy', ['or public.hr_shop_keeps(v_uid, v_o.look)', ''], 'PS-CROWNS'],
+  ['the closed game\'s list is a way in', 'hr_admitted', ['or exists (select 1 from public.hr_gm_accounts g where g.user_id = p_user)', 'or exists (select 1 from public.hr_access_allowlist a where a.user_id = p_user)'], 'PS-DOOR'],
   ['the door asks nobody', 'hr_admitted', ["where f.key = 'paid_door'), false)", "where f.key = 'no_door'), false)"], 'PS-DOOR'],
 ];
 

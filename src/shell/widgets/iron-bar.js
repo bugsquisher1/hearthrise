@@ -40,7 +40,7 @@ import { castOf } from '../cast-facts.js';
 import { serverBar, sendBar, answerWithin, settingsInHunt } from '../bar-draft.js';
 import { actionName } from '../action-facts.js';
 import { refusalWords } from '../intent-words.js';
-import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, belowOf, PER_ROW } from '../bar-groups.js';
+import { BAR_SUPPLIES, barGroups, groupCells, groupOffers, hiddenCount, mayMove, withPriority, belowOf, PER_ROW } from '../bar-groups.js';
 import { foodStockOf } from './vitals-hub.js';
 import { nameEditorHtml } from '../inline-name.js';
 import { targetButtonsHtml, stanceButtonsHtml, distanceHtml, goldReserveHtml, effectsDoorHtml, followOf } from './settings-intent.js';
@@ -49,11 +49,11 @@ import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
-import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
+import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml, stockWords } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
-import { effectsHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
+import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -86,7 +86,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
-    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');
+    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsRowHtml() + effectsDoorHtml(), '', 'is-wide');
   const supplies = groupHtml('supplies', wellHtml(['food', 'drink']), 'supplies', t('ironhud.supplies'));
   const equipped = groupHtml('equipped', wellHtml(CHARMS ? ['ammo', 'charm'] : ['ammo']), 'equipped');   // its heading names the slot by the hero's weapon (patchLastSlot)
   const rows = (side) => groupHtml(side, '<div class="hi-rows"></div>', 'abilities is-' + side);
@@ -145,7 +145,7 @@ function patchGroups(el, n, two) {
   n.plan.groups.forEach((g, k) => {
     const gp = el.querySelector('.hi-gp.is-' + 'lr'[k]), rows = gp.querySelector('.hi-rows'), label = t('ironhud.group_' + g.id);
     text(gp.querySelector('.hi-gh'), label);
-    const cells = groupCells(g.at, n.plan.free, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
+    const cells = groupCells(g.at, n.plan.next, two, n.offers[k]), key = g.id + ':' + cells.map((c) => (c.plus ? '+' : c.later ? c.later.id + '@' : c.empty ? '-' : '') + c.slot).join();
     if (PLAN.get(rows) !== key) { rows.innerHTML = rowsHtml(cells, PER_ROW, label); PLAN.set(rows, key); }
   });
   for (const li of el.querySelectorAll('.hi-rows .hb-slot:not(.is-empty)')) patchCell(li, n.ctx, n.view(Number(li.getAttribute('data-slot'))));
@@ -285,7 +285,7 @@ function tipOfItem(el, row) {
     const rule = () => (k === 'ammo' ? NOW.get(el).supplies : draftPlans(NOW.get(el)))[k].rules.find((r) => r.slot === Number(of));
     const r = rule();
     if (!r || !r.id) return null;
-    return k === 'ammo' ? () => equipTipHtml(n.ctx, r.id, carried(r.id)) : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
+    return k === 'ammo' ? () => { const x = rule() || r; return equipTipHtml(n.ctx, x.id || r.id, carried(x.id || r.id), x.price === null ? '' : stockWords(x)); } : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
   }
   if (k === 'ammo') return () => equipTipHtml(n.ctx, id, carried(id));
   const c = CONSUMABLES[id], sold = c && c.source === 'store' ? n.set.store.find((x) => x.id === id) : null;
@@ -435,8 +435,16 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
   }
 }
 
-/** May slot `from` be dropped on slot `to`? Only inside its own group: the groups' cooldowns never wait on each other. */
-export const mayDrop = (el, from, hit) => { const n = NOW.get(el); return !!n && mayMove(n.plan, hit.closest('.hi-gp.is-r') ? 1 : 0, from, Number(hit.getAttribute('data-slot'))); };
+/**
+ * What dropping slot `from` on the cell `hit` can do, or null when it is no place for it: { slot (the ability there, null for an empty cell), says (the press that
+ * gives it the priority of that ability, or the last), plan (the bar with it, from the server's) }. Both groups, one order (../bar-groups.js withPriority).
+ */
+export function dropAt(el, from, hit) {
+  const n = NOW.get(el), slot = hit.classList.contains('is-empty') ? null : Number(hit.getAttribute('data-slot'));
+  if (!n || !hit.closest('.hi-rows') || !mayMove(n.plan, from, slot)) return null;
+  const to = slot === null ? n.plan.rank.size : n.plan.rank.get(slot);
+  return { slot, says: t('ironhud.set_priority', { n: to }), plan: (bar) => withPriority(bar, from, to) };
+}
 
 /** The iron bar's own presses. True when the event was one of them. `drop(ev, hit)` is action-bar.js's drop. */
 export function actIronBar(ctx, el, action, ev, hit, { repaint, openOn, drop }) {

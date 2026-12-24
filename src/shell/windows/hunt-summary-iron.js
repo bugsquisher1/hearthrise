@@ -144,7 +144,7 @@ export function growLeft(cols) {
  *  The older one read (`sc.pick`) stands while the window does, and as it comes back from the window that took its place. @returns {Element} `root` */
 export function openedAfresh(ctx, sc, root) {
   if (sc.drawn !== root) {
-    if (ironOn(ctx) && !ctx.wm.cameBack('hunt-summary')) sc.pick = null;
+    if (!ctx.wm.cameBack('hunt-summary')) sc.pick = null;
     sc.drawn = root;
   }
   return root;

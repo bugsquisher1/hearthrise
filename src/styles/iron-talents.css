@@ -77,6 +77,14 @@
 :root[data-ui="iron"] .itl-stop.is-cur::before { content: ''; position: absolute; inset: 0; outline: 2px solid var(--k-tl-cur); outline-offset: -1px; }
 :root[data-ui="iron"] .itl-stop:focus-visible { outline: 2px solid var(--k-tl-cur); }
 
+/* the + that spends a point: a gold stud on the corner of what it raises, its cross in whole art pixels */
+:root[data-ui="iron"] .itl-add { --itl-k: linear-gradient(var(--k-void), var(--k-void)); position: absolute; z-index: 4; box-sizing: border-box; width: 26px; height: 26px; padding: 0; border: 2px solid var(--k-void); cursor: pointer;
+  background: var(--itl-k) 50% 50% / 12px 4px no-repeat, var(--itl-k) 50% 50% / 4px 12px no-repeat, linear-gradient(var(--k-tl-cur) 2px, var(--k-tl-open) 2px, var(--k-tl-open) calc(100% - 2px), var(--k-bronze-d) calc(100% - 2px)); }
+:root[data-ui="iron"] .itl-add::after { content: ''; position: absolute; inset: -7px; }
+:root[data-ui="iron"] .itl-add:hover { filter: brightness(1.15); }
+:root[data-ui="iron"] .itl-add:active { filter: brightness(.85); }
+:root[data-ui="iron"] .itl-add:focus-visible { outline: 2px solid var(--k-tl-cur); outline-offset: 1px; }
+
 /* the words on the stone */
 :root[data-ui="iron"] .itl-label { position: absolute; pointer-events: none; font: 700 var(--t-micro)/1.1 var(--f-label); letter-spacing: .03em; color: var(--k-tab-n); text-shadow: 0 1px 0 var(--k-void), 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }
 :root[data-ui="iron"] .itl-label small { display: block; font: 500 var(--t-micro)/1.1 var(--f-ui); letter-spacing: 0; font-variant-numeric: lining-nums; color: var(--k-meta); }
@@ -134,6 +142,7 @@
 :root[data-ui="iron"] .itl-act { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: 36px; margin: 5px 0 6px; }
 :root[data-ui="iron"] .itl-why { flex: 1; min-width: 0; font-size: var(--t-micro); line-height: 1.15; color: var(--k-count); }
 :root[data-ui="iron"] .itl-why > b { color: var(--k-value); }
+:root[data-ui="iron"] .itl-why > span { display: block; color: var(--k-tl-open); font-variant-numeric: lining-nums; }
 :root[data-ui="iron"] .itl-none { color: var(--k-count); }
 
 :root[data-ui="iron"] .itl .itl-option.is-sel .itl-option-head > b { color: var(--k-title); }

@@ -6,6 +6,7 @@ export const ENTRY = {
   welcome_back: 'Boas-vindas de Volta',
   create_account: 'Criar Conta',
   email: 'E-mail',
+  email_hidden: 'Oculto pelo Modo Streamer',
   password: 'Senha',
   password_rule: 'Pelo menos {count} caracteres',
   confirm_password: 'Confirmar Senha',

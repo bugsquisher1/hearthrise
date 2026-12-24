@@ -77,6 +77,8 @@ const earlySheet = lazySheet(new URL('../styles/early.css', import.meta.url).hre
 /* the death card is the same window with the switch off, which asks for no sheet of the early game's */
 const renderDeath = windowDoor('death', new URL('./windows/death.js', import.meta.url).href + stamp, (m) => m.renderDeath, () => Promise.all([summarySheet(), uiIron(globalThis.document) ? earlySheet() : null]));
 const renderRecruit = windowDoor('recruit', new URL('./windows/recruit.js', import.meta.url).href + stamp, (m) => m.renderRecruit, earlySheet);
+const heroesSheet = lazySheet(new URL('../styles/all-heroes.css', import.meta.url).href + stamp, 'all-heroes');
+const renderAllHeroes = windowDoor('all-heroes', new URL('./windows/all-heroes/index.js', import.meta.url).href + stamp, (m) => m.renderAllHeroes, heroesSheet);
 const renderCache = windowDoor('cache', new URL('./windows/cache.js', import.meta.url).href + stamp, (m) => m.renderCache, earlySheet);
 const renderHuntPrep = windowDoor('hunt-prep', new URL('./windows/hunt-prep.js', import.meta.url).href + stamp, (m) => m.renderHuntPrep);
 const renderInventory = windowDoor('inventory', new URL('./windows/inventory/index.js', import.meta.url).href + stamp, (m) => m.renderInventory);
@@ -114,6 +116,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   'hunt-prep': renderHuntPrep,
   'hunt-party': renderParty,
   recruit: renderRecruit,
+  'all-heroes': renderAllHeroes,
   cache: renderCache,
   characters: renderCharacters,
   'hunt-summary': renderHuntSummary,

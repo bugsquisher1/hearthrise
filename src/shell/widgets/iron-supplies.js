@@ -181,7 +181,7 @@ export function patchSupply(b, ctx, p, left, waits) {
 }
 
 /* "38", "Unlimited" or a shop price */
-const stockWords = (r) => (r.price !== null ? (r.sheaf > 1 ? t('ironhud.price_shots', { price: gold(r.price), n: r.sheaf }) : t('ironhud.price_each', { price: gold(r.price) })) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n));
+export const stockWords = (r) => (r.price !== null ? (r.sheaf > 1 ? t('ironhud.price_shots', { price: gold(r.price), n: r.sheaf }) : t('ironhud.price_each', { price: gold(r.price) })) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n));
 
 /* What the socket is doing, first in its tooltip. */
 function stateRows(p, { left, unmet }) {
@@ -235,9 +235,9 @@ export function ruleHtml(ctx, p, r, i, gives) {
   const when = now !== null ? '<span>' + t('ironhud.is_below', { what: STAT_NAME[p.kind] || t('hud.hp') }) + '</span>' + press('less', r.slot, t('ironhud.lower'), '−', atLeast(now) ? ' disabled' : '') + '<b>' + now + '%</b>' + press('more', r.slot, t('ironhud.higher'), '+', atMost(now) ? ' disabled' : '')
     : '<span>' + esc(r.sl.conditions.length ? r.sl.conditions.map(whenWords).join(' ' + t(r.sl.join === 'or' ? 'ironhud.or' : 'ironhud.and').toLowerCase() + ' ') : t(p.kind === 'ammo' ? 'ironhud.every_shot' : 'ironhud.when_ready')) + '</span>';
   return '<li class="hi-rule' + (r.on ? '' : ' is-off') + (r.some ? '' : ' is-out') + '" data-rule="' + r.slot + '" data-kind="' + p.kind + '" data-hs-act="hi-item"><span class="hi-order">' + press('up', r.slot, t('ironhud.earlier'), '', i ? '' : ' disabled') + press('down', r.slot, t('ironhud.later'), '', i < p.rules.length - 1 ? '' : ' disabled') + '</span>'
-    + '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span>'
-    + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<b>' + esc(named) + '</b><small>' + t(!r.on ? 'ironhud.off' : !r.some ? 'ironhud.none_left' : uses ? 'ironhud.used_first' : 'ironhud.backup') + '</small>')
-    + gives + '<span class="hi-when">' + when + '</span>'
+    /* picture, name and effect are one press: the picture alone did nothing (owner 2026-12-24) */
+    + press('edit', r.slot, named + ': ' + t('ironhud.configure'), '<span class="hi-r-ico">' + (r.id ? itemIconHtml(ctx.glyphs, r.id) : '') + '</span><span class="hi-r-name"><b>' + esc(named) + '</b><small>' + t(!r.on ? 'ironhud.off' : !r.some ? 'ironhud.none_left' : uses ? 'ironhud.used_first' : 'ironhud.backup') + '</small></span>' + gives)
+    + '<span class="hi-when">' + when + '</span>'
     + '<span class="hi-stock"><b>' + (r.price !== null ? gold(r.price) : r.n === null ? t('ironhud.unlimited_v') : whole(r.n)) + '</b><small>' + (r.price !== null ? (r.sheaf > 1 ? t('ironhud.shop_shots', { n: r.sheaf }) : t('ironhud.shop_each')) : t('hud.ir_carried')) + '</small></span>'
     + press('toggle', r.slot, t('ironhud.automation'), '', ' role="switch" aria-checked="' + r.on + '"') + press('remove', r.slot, t('ironhud.remove'), '×') + '</li>';
 }

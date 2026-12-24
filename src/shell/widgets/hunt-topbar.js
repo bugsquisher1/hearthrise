@@ -114,6 +114,8 @@ function patchIron(el, cs, h, train) {
   const fell = !train && h && !h.ended ? fellOf(cs, h.huntId) : null, fb = el.querySelector('.ht-fell');
   text(fb, fell ? fell.count : '');
   attr(fb.parentElement, 'title', fell ? fell.why : null);
+  const name = el.querySelector('.ht-name');
+  cls(name.parentElement, 'is-long', name.textContent.length > 20);   // on a laptop it starts at the plate's left, clear of the gold (iron-hud.css, town review T169)
   const mark = el.querySelector('.ht-mark'), depth = el.querySelector('.ht-depth');
   text(mark, m.risk);
   attr(mark, 'title', m.after ? t('hud.risk_after') : tipOf('depth'));

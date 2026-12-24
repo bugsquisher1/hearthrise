@@ -14,7 +14,7 @@
 //               why it is shut (the trade Level, the band's depth record, the day used, the materials). Start sends exactly that quote.
 // Buttons are off while a press is in flight, while a job runs, and wherever the quote is a refusal; the server re-checks all of it.
 // ════════════════════════════════════════════════════════════════════════
-import { tradeJobsOf, placesOf } from '../../session/trade-sections.js';
+import { tradeJobsOf, placesOf, tradeLevelOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { jobListOf, askJobQuotes, askAgain, pickCount, rowQuoteOf, startGold } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
@@ -32,7 +32,7 @@ import { withNeed } from '../gear-gate.js';
 import { spansHtml, patchSpans, spanCount } from './work-spans.js';
 import { catsCue } from './work-cats-cue.js';
 import { benchHtml, fitHtml, patchBench } from './work-bench.js';
-import { shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords, imbueJobLine } from '../job-words.js';
+import { rowLevelWords, shutWords, shortOf, holderOf, feeShort, startJobBlock, jobHoldWords, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords, imbueJobLine } from '../job-words.js';
 import { whole, gold, hoursWords, listWords, SEP_PART } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -406,7 +406,7 @@ function patchRow(cs, li, r, sc, v) {
   cls(li, 'is-on', !!v.job && v.job.recipe === r.id);
   /* the trade and the Level that opens the job: "Cooking 1" once it is met, "Needs Cooking 11" in bold while it is short */
   const lvShort = !!q && q.error === 'rung_locked', lv = li.querySelector('.hw-work-lv');
-  text(lv, lvShort ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
+  text(lv, rowLevelWords(r.trade, r.rLevel, tradeLevelOf(cs, r.trade), lvShort));
   cls(lv, 'is-short', lvShort);
   patchBench(li, cs, s, sc, !!v.job, v.glyphs);
 }
@@ -538,6 +538,16 @@ export function holdTyped(ctx, el, sc) {
   if (w && Number.isFinite(n) && n !== rowQuoteOf(ctx.character, w).count) { sc.held = id; sc.msg = t('work.job_starting'); }
 }
 
+/** The press on a stack another hero holds: that hero's own deposit, on their session; then this hero's record is read, so its quotes are asked on the new Storage. */
+export function fetchHeld(ctx, cs, sc, el, repaint) {
+  const from = ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
+  if (from && item) runIntent(sc, repaint, async () => {
+    const r = await moveStorageMany(ctx.account, from, [item], 'deposit');
+    if (r && r.ok) { await cs.resync(); askAgain(cs); }
+    return r;
+  }, t('work.job_fetching'), () => t('work.job_fetched'), cs);
+}
+
 /** A press in the pane (the window routes its `tjob-*` clicks here); true when handled. */
 export function actJobsPane(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
@@ -572,17 +582,7 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
     repaint();
     return true;
   }
-  if (action === 'tjob-fetch') {
-    /* the holder's own deposit, on its own session; then this hero's record is read, so its quotes are asked on the new Storage */
-    const from = ctx.peers().find((o) => String(o.slot) === el.getAttribute('data-slot')), item = el.getAttribute('data-item');
-    if (!from || !item) return true;
-    runIntent(sc, repaint, async () => {
-      const r = await moveStorageMany(ctx.account, from, [item], 'deposit');
-      if (r && r.ok) { await cs.resync(); askAgain(cs); }
-      return r;
-    }, t('work.job_fetching'), () => t('work.job_fetched'), cs);
-    return true;
-  }
+  if (action === 'tjob-fetch') { fetchHeld(ctx, cs, sc, el, repaint); return true; }
   if (action === 'tjob-collect') {
     if (!s.job) return true;
     sc.ended = s.job.id;

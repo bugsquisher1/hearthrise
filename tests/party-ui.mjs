@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js src/shell/tally-asks.js src/session/tally-party.js src/shell/windows/hunt-detail.js
+// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/shell/windows/hunt-after-pane.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js src/shell/tally-asks.js src/session/tally-party.js src/shell/windows/hunt-detail.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -125,7 +125,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { register } from 'node:module';
 import { ROOT, UID, serve, SDK_STUB, waitWin, openFar } from './_client-harness.mjs';
-import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { harnessFail, judge, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 import { pressAccount } from './_bar.mjs';
@@ -174,6 +174,7 @@ async function load(base, gen = 0) {
     ROLES: await import(u('src/data/hunt-roles.js')),
     PI: await import(u('src/session/party-intents.js')),
     PP: await import(u('src/shell/widgets/party-panel.js')),
+    HAP: await import(u('src/shell/windows/hunt-after-pane.js')),
     SI: await import(u('src/shell/widgets/settings-intent.js')),
     WA: await import(u('src/shell/widgets/alerts.js')),
     TA: await import(u('src/shell/tally-asks.js')),
@@ -522,7 +523,7 @@ async function pureRules(M, base) {
   });
 
   /* AL-RUN (qa-mid-1211 c: four knocked-out heroes off screen each showed an off "Hunt summary" and no reason). A run's end line (the Tower's,
-     the Catacombs': alerts.js gives it no session to restart) is that hero's Hunt summary, on, alone or in a party, and its press opens it;
+     the Catacombs': alerts.js gives it no session to restart) is that hero's Hunt Summary, on, alone or in a party, and its press opens it;
      a hunt's own end line for a lone hero is still Start again. Off only while a press is in flight. */
   await t('AL-RUN', async () => {
     const X = '11111111-0000-4000-8000-0000000000b7', SID = '22222222-0000-4000-8000-0000000000b7';
@@ -544,7 +545,7 @@ async function pureRules(M, base) {
     const party = () => [at(0, X), at(1, X)], alone = () => [at(0, null), at(1, null)];
     const got = [door(party(), run), door(alone(), run), door(alone(), own), door(party(), Object.assign({}, run, { pending: true })),
       await press(party(), run), await press(alone(), run)];
-    const want = ['Hunt summary', 'Hunt summary', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
+    const want = ['Hunt Summary', 'Hunt Summary', 'Start again', 'Sending… (off)', '1:hunt-summary | 00', '1:hunt-summary | 00'];
     return JSON.stringify(got) === JSON.stringify(want) || 'a run\'s end line reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
@@ -621,7 +622,7 @@ async function pureRules(M, base) {
     const one = shown.find((a) => (a.keys || []).length === 2), why = M.IW.refusalWords('tally_full');
     if (shown.length !== 2 || !one) return 'one take\'s cards and another take\'s should be 2 lines, got ' + JSON.stringify(shown.map((a) => a.text));
     const n = one.text.split(why).length - 1;
-    return (one.text.includes('Alma') && one.text.includes('Cole can\'t take it yet. ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
+    return (one.text.includes('Alma') && one.text.includes('Cole can\'t accept it yet. ' + why) && n === 1) || 'the merged line said ' + JSON.stringify(one.text);
   });
 
   /* AL-TALLY-WEIGHT (QA mid 12-11; game-designer 2026-12-11, 1203-tally-own-take.sql): three recruits who never met Tamsin had no armor weight,
@@ -647,7 +648,7 @@ async function pureRules(M, base) {
     const one = shown.length === 1 ? shown[0] : null;
     if (!one) return 'one take\'s cards should be one line, got ' + JSON.stringify(shown.map((a) => a.text));
     const said = (name) => one.text.split(name).length - 1;
-    if (said('Brask') !== 1 || said('Tobin') !== 1 || said('Mirela') !== 1 || said('Wren') !== 2 || !one.text.includes('Wren can\'t take it yet. ' + why)
+    if (said('Brask') !== 1 || said('Tobin') !== 1 || said('Mirela') !== 1 || said('Wren') !== 2 || !one.text.includes('Wren can\'t accept it yet. ' + why)
         || said(why) !== 1 || one.text.includes(M.IW.refusalWords('weight_needed'))) return 'the line said ' + JSON.stringify(one.text) + ' (want the full tally\'s reason for Wren alone, and no weight)';
     const both = lineOf([hero(5, 'Vale', 'tally_full'), hero(6, 'Wren', 'tally_full')]).shown[0];
     if (!both || both.text.split('Wren').length - 1 !== 1 || !both.text.endsWith('(' + why + ')')) return 'a reason for every hero listed said ' + JSON.stringify(both && both.text);
@@ -741,8 +742,8 @@ async function pureRules(M, base) {
   });
 
   /* AL-TALLY-OWN (game-designer 2026-12-11, 1203-tally-own-take.sql): one of the player's own heroes took the task, and these heroes could not
-     take it yet. That is no card but a STANDING TAKE: the line says when it lands ("Corwen took the Rat King. It goes to Mirela and Brask on
-     the next hunt.", "... It goes to Tobin when there is room."), ONE line for the heroes it waits for in the same words, with No thanks only:
+     take it yet. That is no card but a STANDING TAKE: the line says when it lands ("Corwen took the Rat King. Mirela and Brask on
+     the next hunt.", "... Tobin will get it when a task slot is free."), ONE line for the heroes it waits for in the same words, with No thanks only:
      no Take (the server lands it by itself, so a press of the line sends nothing) and no "Auto-accept the party leader's choices" box. Its No
      thanks answers each hero's row. Another account's card for the same task stays its own line, with its Take and its box. */
   await t('AL-TALLY-OWN', async () => {
@@ -761,7 +762,7 @@ async function pureRules(M, base) {
     const full = shown.find((a) => a.text === M.PT.t('tally.own_full', { who: 'Corwen', task, heroes: 'Tobin' }));
     const card = shown.find((a) => a.slot === 4);
     if (shown.length !== 3 || !wait || !full || !card) return 'want a waiting line for Mirela and Brask, a full one for Tobin and Ada\'s card, got ' + JSON.stringify(shown.map((a) => a.text));
-    if (!wait.text.endsWith('. It goes to Mirela and Brask on the next hunt.') || !full.text.endsWith('. It goes to Tobin when there is room.') || !wait.text.startsWith('Corwen took '))
+    if (!wait.text.endsWith('. Mirela and Brask will get it on the next hunt.') || !full.text.endsWith('. Tobin will get it when a task slot is free.') || !wait.text.startsWith('Corwen accepted '))
       return 'the standing takes read ' + JSON.stringify([wait.text, full.text]);
     if (wait.button !== '' || full.button !== '' || card.button !== 'Take') return 'the Take reads ' + JSON.stringify([wait.button, full.button, card.button]) + ' (want none on a standing take, Take on the card)';
     if (M.WA.followBox(ctx, wait).shown || M.WA.followBox(ctx, full).shown || !M.WA.followBox(ctx, card).shown) return 'the auto-accept box stands on a standing take, or not on the card';
@@ -1176,7 +1177,7 @@ async function pureRules(M, base) {
   });
 
   /* UI-FRIEND (1238-party-join-with.sql; the owner's "group up with my friends"; played on set/v0.3.10: from Level 5 a company is a full
-     four, so the friend's Invite read "Party full" and the Join "Already in a party"). Eddie's account (UID) holds a full company of four. */
+     four, so the friend's Invite read "Party Full" and the Join "Already in a party"). Eddie's account (UID) holds a full company of four. */
   await t('UI-FRIEND', async () => {
     const F = '000000c0-0000-4000-8000-00000000f00d';
     const seat = (n, name, weapon, hunting = false) => ({ seat: n, unit: null, hunting, name, level: 8, weapon, hp: 200, hp_max: 200, away: false });
@@ -1247,7 +1248,7 @@ async function pureRules(M, base) {
     const got = [W.fullWords(acct, hero(3, false)), W.fullWords(acct, hero(4, false)), W.fullWords(acct, hero(4, true)), W.fullWords(acct, hero(4, false, FRIEND)),
       W.invitedWords(acct, hero(4, false), 'Mira', false), W.invitedWords(acct, hero(2, false), 'Mira', false)];
     const want = ['', 'Party full. When a friend joins, your newest heroes leave the party to make room.', 'The party is hunting. Invite after it returns to town.', 'Party full',
-      'Invite sent to Mira. H3 and H2 step out to make room when they join.', 'Invite sent to Mira.'];
+      'Invite sent to Mira. H3 and H2 will leave the party when Mira joins.', 'Invite sent to Mira.'];
     return JSON.stringify(got) === JSON.stringify(want) || 'the Party window reads ' + JSON.stringify(got);
   });
 
@@ -1654,7 +1655,7 @@ async function pureRules(M, base) {
     if (pending !== true) return pending;
     section = andyParty({ hunting: true, self: 1, hold: 3, frem: 500 });
     andySeed(M, engine, { runs: 0, hold: 20, holdNext: 20, frem: 500 });
-    const weak = want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, 'Fremulon has much less HP than Eddie.', 'a weak pick');
+    const weak = want(panelShown(M, dom, ctx), 'Eddie:Guards the party|Hank:|Apollo:|Fremulon:Holds every lap', 'Fremulon', FREM, 'Fremulon has much less health than Eddie.', 'a weak pick');
     if (weak !== true) return weak;
     section = andyParty({ hunting: false, self: 1, hold: 3 });
     const town = want(panelShown(M, dom, ctx), 'Eddie:|Hank:|Apollo:|Fremulon:', '', FREM, '', 'in town');
@@ -1708,6 +1709,40 @@ async function pureRules(M, base) {
     delete srv.env[0].party.fall_together;
     await cs.load();
     return lines(dom, ctx).startsWith('-/') ? true : 'a section with no second line reads ' + lines(dom, ctx);
+  });
+
+  /* PR-8c THE SAME TWO LINES WHERE A HUNT IS PLANNED (Tyler 2026-12-24: one of four hunted on after a death and two full bags, "shouldn't there be a setting
+     for him to leave also"): Hunts, Preparation, Completion Settings (windows/hunt-after-pane.js). A press on any own hero's page is its own leader's; another
+     account's leader is asked nothing; and one hero's new answer makes an older read of the party other than it, so every own hero is read again. */
+  await t('PR-8c', async () => {
+    const srv = fakeServer(), base = srv.rpc;
+    const says = (self, over = {}) => Object.assign(andyParty({ hunting: false, self }), { leave_together: false, fall_together: false }, over);
+    srv.env[0].party = says(0); srv.env[1].party = says(3);
+    srv.rpc = async (name, args) => {
+      if (!/_together_set$/.test(name)) return base(name, args);
+      srv.calls.push([name, args]);
+      for (const e of Object.values(srv.env)) { e.party[name.includes('fall') ? 'fall_together' : 'leave_together'] = args.p_on; e.version = ++srv.version; }
+      return { ok: true, status: 200, body: { ok: true, envelopes: clone(srv.env) } };
+    };
+    const acc = account(M, srv), lead = (await acc.open(0)).session, other = (await acc.open(1)).session;
+    const press = async (cs, act, value) => {
+      srv.calls.length = 0;
+      let sent = null;
+      const took = M.HAP.actAfter({ account: acc, character: cs }, act, { type: 'click' }, { getAttribute: (k) => (k === 'data-value' ? value : null) }, (fn) => { sent = fn(); });
+      await sent;
+      return took + ' ' + srv.calls.filter((c) => /_together_set$/.test(c[0])).map((c) => c[0] + ':' + c[1].p_slot + ':' + c[1].p_on).join();
+    };
+    const mark = M.PS.partyMarkOf(lead).key, down = await press(other, 'after-down', 'off');
+    if (down !== 'true hr_party_fall_together_set:0:true') return 'Everyone Returns on a member\'s page sent ' + down;
+    if (![lead, other].every((c) => M.PS.partyMembershipOf(c).fallTogether === true && M.PS.partyMembershipOf(c).leaveTogether === false)) return 'after it the heroes do not both read Everyone Returns, on that line alone';
+    if (M.PS.partyMarkOf(lead).key === mark) return 'the new answer is no news to this account\'s other heroes';
+    const falls = await press(lead, 'after-falls', 'off'), same = await press(lead, 'after-down', 'off');
+    if (falls !== 'true hr_party_leave_together_set:0:true' || same !== 'true ') return 'the other line sent ' + falls + ', a press on what the server holds ' + same;
+    /* the leader is another account's: its answer is read, never sent */
+    srv.env[1].party = says(3, { id: '99999999-9999-4999-8999-999999999999' });
+    await other.load();
+    const theirs = await press(other, 'after-down', 'off');
+    return M.HAP.ownLeadOf(acc, other) === null && theirs === 'true ' ? true : 'a press under another account\'s leader sent ' + theirs;
   });
 
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "Out of stamina or supplies", the leader's line, the same on
@@ -1871,7 +1906,7 @@ async function pureRules(M, base) {
     /* the words for a death and a stamina end, and "the rest" when another seat still hunts */
     /* A RUN KILLS NOBODY (QA pass 11: the party line still said Died for a climb): a seat's fall there, through the section, its panel row and the rest's
        line, and the own hero's; a hunt's death beside it keeps Died, and a seat that left a climb still left */
-    for (const [hunt, word, home] of [['the_burning_tower', 'Knocked out', 'knocked out'], ['unmarked_bone_wing', 'Carried up', 'carried up'], ['mill_cellar', 'Died', null]]) {
+    for (const [hunt, word, home] of [['the_burning_tower', 'Knocked out', 'knocked out'], ['unmarked_bone_wing', 'Carried Up', 'carried up'], ['mill_cellar', 'Died', null]]) {
       const seats = (why) => [{ seat: 0, name: 'Alma', hunting: true, unit: 1 }, { seat: 1, name: 'Beryl', hunting: false, unit: null, ended: { why, at: AT } }];
       const sec = (self, why = 'died') => ({ read: (k) => (k === 'party' ? { id: '00000000-0000-4000-8000-000000000001', hunt, max: 4, leader_seat: 0, self_seat: self, leave_together: false, members: seats(why) } : undefined) });
       const p = M.PS.partyMembershipOf(sec(0)), row = p.seats.find((x) => x.seat === 1);
@@ -1882,7 +1917,7 @@ async function pureRules(M, base) {
       const left = M.PP.stateWords(M.PS.partyMembershipOf(sec(0, 'left')).seats.find((x) => x.seat === 1));
       if (left !== 'Left the hunt') return 'a seat that left ' + hunt + ' reads ' + left;
     }
-    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Out of gold to spend' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold Reserve Reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
       /* a full bag sends only that hero home (lane/bag-full-party): the rest read why, under either rule */
       || M.PL.seatEndWords('bag_full') !== 'Bag full') {
       return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out', 'bag_full'].map(M.PL.seatEndWords));
@@ -2165,10 +2200,10 @@ async function pureRules(M, base) {
   /* AL-QA11 (QA pass 11). ONE END, ONE LINE, AND A DOOR THAT IS THERE. An own hero's end that brings its party home ("Party came home · Torr Holt
      spat out" over "Torr Holt: spat out of the Burning Tower", an ordinary death and a leave the same way) is the party's line alone, whichever
      record says it first; the hero alone, an older end and a kind the others do not show are its own line. Its button, "See the hunt" over four
-     heroes in town, is the Hunt summary while that hero's hunt is over and "See the hunt" while one is open. */
+     heroes in town, is the Hunt Summary while that hero's hunt is over and "See the hunt" while one is open. */
   await t('AL-QA11', async () => {
     const AT = '2026-12-02T19:28:00.5+00:00', OLD = '2026-12-02T18:00:00+00:00';
-    const run = async ({ ground, mine, theirs, first, at = AT, off = null, next = false, folded = false }) => {
+    const run = async ({ ground, mine, theirs, first, at = AT, off = null, next = false, folded = false, climbs = false }) => {
       const srv = fakeServer();
       srv.env[1] = Object.assign(clone(srv.env[0]), { name: 'Mira' });
       srv.env[1].party.self_seat = 1;
@@ -2179,11 +2214,11 @@ async function pureRules(M, base) {
       await acc.open(2);
       acc.view(2);
       if (off) M.AL.setAlertShown(cs[0], off, false);
-      for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
+      if (!climbs) for (const e of [srv.env[0], srv.env[1]]) e.party.members = e.party.members.map((m) => Object.assign({}, m, { hunting: false, unit: null }));
       const live = [clone(srv.env[0].hunt), clone(srv.env[1].hunt)];
       const end = (env, sid, o) => { env.hunt = Object.assign({}, env.hunt, { session_id: sid, hunt_id: ground, ended: true, session: Object.assign({}, env.hunt.session, { phase: 'ended' }, o) }); };
       end(srv.env[1], '5d1c0f2e-0000-4000-8000-0000000000c1', { end_reason: mine, ended_at: AT });
-      end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
+      if (!climbs) end(srv.env[0], '5d1c0f2e-0000-4000-8000-0000000000c0', theirs ? { end_reason: theirs, end_by: 'Mira', end_by_why: mine, ended_at: at } : { end_reason: 'left', ended_at: at });
       await cs[first].load(); await cs[1 - first].load(); await cs[first].load();
       if (next) for (const i of [0, 1]) { srv.env[i].hunt = Object.assign({}, live[i], { session_id: '5d1c0f2e-0000-4000-8000-0000000000d' + i, ended: false }); await cs[i].load(); }
       return (folded ? M.WA.shownAlerts({ character: cs[0], peers: () => cs, wm: {}, alerts: { list: () => centre.list() } }) : centre.list()).filter((a) => a.kind === 'ended' || a.kind === 'death' || a.kind === 'party').map((a) => a.text).sort().join(' / ');
@@ -2204,6 +2239,9 @@ async function pureRules(M, base) {
       const all = await run({ ground: RUN, mine: 'died', theirs: 'died', first, folded: true });
       if (!/^Your party|^The party|^Party/.test(all) || all.includes(' / ')) return 'a party that fell together reads ' + JSON.stringify(all);
       if (shut !== 'Mira was knocked out in the Burning Tower and lost no XP.') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
+      /* one fell while the other climbs on (playtest loop 14: "Party ended: knocked out" with two still climbing): its own line, no party's */
+      const one = await run({ ground: RUN, mine: 'died', first, folded: true, climbs: true });
+      if (!/Mira was knocked out/.test(one) || /Party ended|party came home/i.test(one)) return 'a fall while the party climbs reads ' + JSON.stringify(one);
     }
     /* the door */
     const door = async (hunt) => {
@@ -2812,7 +2850,7 @@ async function fallenPage(browser, base, vp, shots) {
     druid.hunt = alone;
     if (!(await openBoth(page, base))) return ['UI-FALLEN [' + tag + '] CONTROL: two characters did not open'];
     const read = () => page.evaluate(() => Array.from(document.querySelectorAll('.hp-fell')).map((li) => Array.from(li.children).filter((c) => !c.matches('.hp-fell-msg')).map((c) => c.textContent).join(' / ') + (li.getClientRects().length ? '' : ' (unseen)')).join());
-    const want = /^Druid died \/ Killed by Sump Slime \/ .*Hunting alone in .+ \/ Rejoin party$/;
+    const want = /^Druid died \/ Killed by Sump Slime \/ .*Hunting Alone in .+ \/ Rejoin Party$/;
     await page.waitForTimeout(400);
     await shot('fallen-folded');
     /* a phone's party panel starts folded: its red edge says a fallen hero is in it, and one press shows him */
@@ -2837,7 +2875,7 @@ async function fallenPage(browser, base, vp, shots) {
       await shot('fallen-ask');
       await page.click('.hp-fell [data-hs-act="fallen-back"]');
       await page.waitForTimeout(900);
-      if (!s.calls.some((c) => c.name === 'hr_hunt_party_invite_own' && c.body.p_slot === 0 && c.body.p_other_slot === 1)) fails.push('UI-FALLEN [' + tag + '] Rejoin party did not plan him in: ' + JSON.stringify(s.calls.slice(-4).map((c) => c.name)));
+      if (!s.calls.some((c) => c.name === 'hr_hunt_party_invite_own' && c.body.p_slot === 0 && c.body.p_other_slot === 1)) fails.push('UI-FALLEN [' + tag + '] Rejoin Party did not plan him in: ' + JSON.stringify(s.calls.slice(-4).map((c) => c.name)));
     }
     /* the moment itself, off screen: his hunt ends in a death */
     const DEAD = '5d1c0f2e-0000-4000-8000-0000000000f3';
@@ -2846,14 +2884,17 @@ async function fallenPage(browser, base, vp, shots) {
     await pushEnvelope(page, s, 1);
     await page.waitForTimeout(500);
     const line = await page.evaluate(() => { const li = document.querySelector('.hw-alert[data-kind="death"]'); return li ? li.querySelector('.hw-alert-text').textContent + ' / ' + li.querySelector('.hw-alert-do').textContent : null; });
-    if (!/^Druid was killed by Sump Slime in The Sewer\. Back in town\. \/ Rejoin party$/.test(line || '')) fails.push('UI-FALLEN [' + tag + '] the death off screen reads ' + JSON.stringify(line));
+    if (!/^Druid was killed by Sump Slime in The Sewer\. Back in town\. \/ Rejoin Party$/.test(line || '')) fails.push('UI-FALLEN [' + tag + '] the death off screen reads ' + JSON.stringify(line));
     await shot('fallen-line');
   } catch (e) { fails.push(harnessFail('UI-FALLEN [' + tag + ']', e)); } finally { await ctx.close(); }
   return fails;
 }
 
-async function pageRules(overrides, shots) {
+/* `stopAtFirst`: a mutant's run ends at its first red line (tests/_mutant-verdict.mjs), where it used to play every block after it: 48 s a
+   mutant, 40 of in-page-13's 56 minutes (run 51508163379). */
+async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
   const fails = [];
+  if (stopAtFirst) stopAtFirstRed(fails);
   const { server, port } = await serve(overrides);
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
@@ -2884,7 +2925,7 @@ async function pageRules(overrides, shots) {
       if (!t1 || t1.name !== 'Druid' || t1.doing !== 'Idle in Havora' || !t1.on) fails.push('UI-1 [' + tag + '] tab 1 reads ' + JSON.stringify(t1));
       /* UI-BADGE [page]: the number's hover is the waiting line's own words and where a click goes, never a bare "1 alert" */
       const hover = await page.evaluate(() => { const b = document.querySelector('.char-tab[data-slot="0"] .char-badge'); return b && { title: b.getAttribute('title'), app: b.getAttribute('data-app'), slot: b.getAttribute('data-slot') }; });
-      if (!hover || hover.app !== 'alert' || hover.slot !== '0' || !hover.title || /^\d+ alerts?$/.test(hover.title) || !hover.title.endsWith('\nClick the number to see the newest one'))
+      if (!hover || hover.app !== 'alert' || hover.slot !== '0' || !hover.title || /^\d+ alerts?$/.test(hover.title) || !hover.title.endsWith('\nLeft-click the number to see the newest alert.'))
         fails.push('UI-BADGE [' + tag + '] tab 0\'s number reads ' + JSON.stringify(hover));
       /* ...and a click on Druid's number (an invite: Join sends) marks the invite's line on screen and sends nothing */
       const badgeAt = s.calls.length;
@@ -3066,12 +3107,12 @@ async function pageRules(overrides, shots) {
         }
         const go = W + '.hw-hunt-detail [data-hs-act="enter"]';
         const label = await page.evaluate((q) => document.querySelector(q).textContent, go);
-        if (label !== 'Enter with party') fails.push('UI-3 [' + tag + '] the leader’s button reads ' + JSON.stringify(label));
+        if (label !== 'Enter with Party') fails.push('UI-3 [' + tag + '] the leader’s button reads ' + JSON.stringify(label));
         await shot('hunts-leader');
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
         const before = sent(s, 'hr_hunt_party_start').length;
         await page.click(go);
-        if (!(await page.evaluate((q) => document.querySelector(q).disabled, go))) fails.push('UI-3 [' + tag + '] Enter with party stayed on while the intent was in flight');
+        if (!(await page.evaluate((q) => document.querySelector(q).disabled, go))) fails.push('UI-3 [' + tag + '] Enter with Party stayed on while the intent was in flight');
         await page.waitForTimeout(700);
         /* a slow runner is still gathering at 700 ms: the answer is what the arm reads */
         await page.waitForFunction((q) => !/^Gathering/.test((document.querySelector(q) || {}).textContent || 'Gathering'), W + '.hh-intent-msg', { timeout: 8000 }).catch(() => {});
@@ -3095,7 +3136,7 @@ async function pageRules(overrides, shots) {
           await wait(page, (q) => !/^Notifying/.test(document.querySelector(q + '.hh-intent-msg').textContent), W, 6000).catch(() => {});
           await page.waitForTimeout(100);
           const read = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-          if (read[0] !== want || read[1] !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length < warns + 1 || sent(s, 'hr_hunt_party_start').length !== starts)
+          if (read[0] !== want || read[1] !== 'Enter with Party' || sent(s, 'hr_hunt_party_warn').length < warns + 1 || sent(s, 'hr_hunt_party_start').length !== starts)
             fails.push('UI-TRUTH [' + tag + '] a warning that did not land (' + JSON.stringify(reply) + ') reads ' + JSON.stringify(read) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - starts));
           s.warnReplies.length = 0;
           await page.waitForTimeout(650);
@@ -3122,7 +3163,7 @@ async function pageRules(overrides, shots) {
         await page.click(go);
         await page.waitForTimeout(500);
         const toldAgain = await page.evaluate((q) => [document.querySelector(q + '.hh-intent-msg').textContent, document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent], W);
-        if (unasked !== 'Enter with party' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
+        if (unasked !== 'Enter with Party' || sent(s, 'hr_hunt_party_warn').length !== warned0 + 3 || sent(s, 'hr_hunt_party_start').length !== started0
           || !/\(death risk\): Mira \(3\), Oren \(3\)\. Party notified\./.test(toldAgain[0]) || toldAgain[1] !== 'Enter Anyway') fails.push('UI-TRUTH [' + tag + '] a Risk changed after asking: the button read ' + JSON.stringify(unasked)
           + ', warns ' + (sent(s, 'hr_hunt_party_warn').length - warned0) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - started0) + ', then ' + JSON.stringify(toldAgain));
         s.startReplies.push({ ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'away' }] });
@@ -3134,7 +3175,7 @@ async function pageRules(overrides, shots) {
         mira.level = hadLevel;
         await pushEnvelope(page, s, 0);
         /* UI-ASK (QA pass 9 F1, P1, played: a Level 10 leader alone in its party, the Pyre Field, Bold; "Press again to go", Hunts closed and opened, the
-           ground picked again: no note, the button read "Enter with party", one press walked in and the hero died, 2 of 2). While armed the button reads Enter
+           ground picked again: no note, the button read "Enter with Party", one press walked in and the hero died, 2 of 2). While armed the button reads Enter
            anyway; a warning that left the screen was never given, so the next press asks again and starts nothing. */
         const all = s.env[0].party.members;
         s.env[0].party.members = all.filter((m) => m.seat === s.env[0].party.self_seat);
@@ -3146,7 +3187,7 @@ async function pageRules(overrides, shots) {
         await openFar(page);
         await page.click(HARD);
         await page.waitForTimeout(150);
-        if ((await ask()) !== 'Enter with party|' || !/Levels under/.test(await page.evaluate((q) => document.querySelector(q + '.hw-hunt-warn').textContent, W))) fails.push('UI-ASK [' + tag + '] CONTROL: a leader alone far under the floor reads ' + JSON.stringify(await ask()));
+        if ((await ask()) !== 'Enter with Party|' || !/Levels under/.test(await page.evaluate((q) => document.querySelector(q + '.hw-hunt-warn').textContent, W))) fails.push('UI-ASK [' + tag + '] CONTROL: a leader alone far under the floor reads ' + JSON.stringify(await ask()));
         for (const how of ['the first time', 'a close and a reopen', 'another ground and back', 'the same ground picked again']) {
           if (how === 'a close and a reopen') {
             await page.click('[data-hs-win="hunts"] [data-hs-close="hunts"]');
@@ -3156,7 +3197,7 @@ async function pageRules(overrides, shots) {
           } else if (how === 'the same ground picked again') await page.click(HARD);
           else if (how === 'another ground and back') { await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name'); await page.click(HARD); }
           await page.waitForTimeout(150);
-          if (how !== 'the first time' && (await ask()) !== 'Enter with party|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
+          if (how !== 'the first time' && (await ask()) !== 'Enter with Party|') fails.push('UI-ASK [' + tag + '] after ' + how + ' the page reads ' + JSON.stringify(await ask()));
           await page.click(go);
           await page.waitForTimeout(250);
           if ((await ask()) !== 'Enter Anyway|Press again to go.') fails.push('UI-ASK [' + tag + '] ' + how + ', armed, the page reads ' + JSON.stringify(await ask()));
@@ -3183,13 +3224,13 @@ async function pageRules(overrides, shots) {
           return [document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent, document.querySelector(q + '.hh-intent-msg').textContent, wait && !wait.hidden ? wait.textContent : '-'].join('|');
         }, W);
         const s0 = sent(s, 'hr_hunt_party_start').length;
-        if ((await page3()) !== 'Enter with party||-') fails.push('UI-AWAY [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await page3()));
+        if ((await page3()) !== 'Enter with Party||-') fails.push('UI-AWAY [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await page3()));
         await page.click(go);
         await page.waitForTimeout(250);
         if ((await page3()) !== 'Go without Mira|Mira is away.|Wait' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] the first press reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
         await page.click(W + '[data-hs-act="ask-wait"]').catch(() => fails.push('UI-AWAY [' + tag + '] Wait is not on screen'));
         await page.waitForTimeout(250);
-        if ((await page3()) !== 'Enter with party||-' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] Wait reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
+        if ((await page3()) !== 'Enter with Party||-' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] Wait reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
         await page.click(go);
         await page.waitForTimeout(250);
         s.startReplies.push({ ok: true, entered: 1, left: [{ seat: 1, name: 'Mira', error: 'away' }] });
@@ -3272,7 +3313,7 @@ async function pageRules(overrides, shots) {
         await page.click(P + '[data-hs-act="invite-name"]');
         await wait(page, (q) => /in a party/.test((document.querySelector(q + '.hh-intent-msg') || {}).textContent || ''), P, 3000);
         const said = await page.evaluate((q) => (document.querySelector(q + '.hh-intent-msg') || {}).textContent || '', P);
-        if (said !== 'Tyler is already in a party. Switch to them and press Leave party.') fails.push('UI-18 [' + tag + '] an invite refused already_in_party reads ' + JSON.stringify(said));
+        if (said !== 'Tyler is already in a party. Switch to them and press Leave Party.') fails.push('UI-18 [' + tag + '] an invite refused already_in_party reads ' + JSON.stringify(said));
         await page.click(P + '.hw-tab[data-tab="invites"]');
         await shot('party-invites');
         const acc1 = sent(s, 'hr_hunt_party_join_with').length;
@@ -3291,9 +3332,9 @@ async function pageRules(overrides, shots) {
           if (!b || !b.off || b.text !== 'Enter') fails.push('UI-3 [' + tag + '] a member’s Enter reads ' + JSON.stringify(b));
           s.env[1].party = Object.assign(clone(s.env[0].party), { self_seat: 1, leader_seat: 0 });
           await pushEnvelope(page, s, 1);
-          await wait(page, () => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return !!e && e.textContent === 'Enter with party'; }, null, 3000);
+          await wait(page, () => { const e = document.querySelector('[data-hs-win="hunts"] .hw-hunt-detail [data-hs-act="enter"]'); return !!e && e.textContent === 'Enter with Party'; }, null, 3000);
           const own = await enterOf();
-          if (!own || own.text !== 'Enter with party') fails.push('UI-3 [' + tag + '] a member under the account’s own leader reads ' + JSON.stringify(own) + ', want the leader’s Enter with party');
+          if (!own || own.text !== 'Enter with Party') fails.push('UI-3 [' + tag + '] a member under the account’s own leader reads ' + JSON.stringify(own) + ', want the leader’s Enter with Party');
         } else fails.push('UI-3 [' + tag + '] H did not open the Hunts window for character 1');
         /* UI-9 (Tyler live v0.2.53, "the party screen is not working"): IN TOWN, in a party of two, the Party window
            opens on Your party: both seats by name with the leader's crown, the member's next step, and a Leave party
@@ -3345,10 +3386,12 @@ async function pageRules(overrides, shots) {
           if (!off || l.length !== 1 || l[0].body.p_slot !== 1) fails.push('UI-9 [' + tag + '] Leave party sent ' + JSON.stringify(l.map((c) => c.body)) + (off ? '' : ', on while in flight'));
         } else fails.push('UI-9 [' + tag + '] Y did not open the Party window for character 1 in town');
       } else fails.push('UI-3 [' + tag + '] the Party window did not open for character 1');
-      } catch (e) { fails.push(harnessFail('[' + tag + '] a page step', e)); }
+      } catch (e) { if (e === FIRST_RED) throw e; fails.push(harnessFail('[' + tag + '] a page step', e)); }
       if (errors.length) fails.push('UI-4 [' + tag + '] console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
+  } catch (e) {
+    if (e !== FIRST_RED) throw e;
   } finally {
     await browser.close();
     server.close();
@@ -3358,6 +3401,7 @@ async function pageRules(overrides, shots) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['a fall while the party climbs says the party ended', 'src/shell/alerts.js', '...(partyStillHunts(cs) ? null : partyEndFold(cs, h)),', '...partyEndFold(cs, h),'],
   ['an invitation another account sent has a Cancel (UI-ASK-CANCEL)', 'src/shell/windows/party-roster.js', 'p.asked.filter((i) => i.can)', 'p.asked'],
   ['the press names no invitation (UI-ASK-CANCEL)', 'src/shell/windows/party-roster.js', "attr(li.querySelector('button'), 'data-invite', i.id); ", ''],
   ['a canceled invitation stands until a reload (UI-ASK-CANCEL)', 'src/session/party-intents.js', "p_invite: String(invite), p_idem: newIdem() }), peers)", "p_invite: String(invite), p_idem: newIdem() }), [])"],
@@ -3425,7 +3469,7 @@ const PURE_MUTANTS = [
   ['a full party says nothing before the invite (UI-FULL)', 'src/shell/windows/party.js', "  if (!room.full) return '';\n", "  return '';\n"],
   ['the sent invite names no one who steps out (UI-FULL)', 'src/shell/windows/party.js', 'const room = bare ? [] : friendRoomOf(account, cs).names;', 'const room = [];'],
   ['a refused Join whose invite is gone says nothing (AL-JOIN-SAID)', 'src/shell/widgets/alerts.js', 'up === false ? why && withNote(a.text, why) : ', ''],
-  ['a full company reads Party full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? t('shell.party_full') : room.hunting ?", "return true ? t('shell.party_full') : room.hunting ?"],
+  ['a full company reads Party Full on a friend\'s Invite (UI-FRIEND)', 'src/shell/menu-providers.js', "return !room.steppable ? t('shell.party_full') : room.hunting ?", "return true ? t('shell.party_full') : room.hunting ?"],
   ['a full company out hunting offers the Invite (UI-FRIEND)', 'src/shell/menu-providers.js', ": room.hunting ? t('party.invite_hunting') : null;", ': null;'],
   ['the leader steps out for a friend (UI-FRIEND)', 'src/session/party-sections.js', "s.seat !== p.me && s.seat !== p.leader) own.push(s);", "s.seat !== p.me) own.push(s);"],
   ['the oldest seats step out first (UI-FRIEND)', 'src/session/party-sections.js', "own.sort((a, b) => b.seat - a.seat);", "own.sort((a, b) => a.seat - b.seat);"],
@@ -3448,7 +3492,7 @@ const PURE_MUTANTS = [
   ['a lone hero\'s Start again opens the summary (AL-PARTY)', 'src/shell/widgets/alerts.js', "a.action === 'restart' ? !!partyMembershipOf(", "a.action === 'restart' ? !partyMembershipOf("],
   /* AL-RUN (qa-mid-1211 c) */
   ['a run\'s end line has no door (AL-RUN)', 'src/shell/widgets/alerts.js', "  if (a.action === 'restart' && !a.session) return true;\n", ''],
-  ['a run\'s Hunt summary stands off (AL-RUN)', 'src/shell/widgets/alerts.js', 'off: !!a.pending || !!a.held, hidden:', "off: !!a.pending || !!a.held || (a.action === 'restart' && !a.session), hidden:"],
+  ['a run\'s Hunt Summary stands off (AL-RUN)', 'src/shell/widgets/alerts.js', 'off: !!a.pending || !!a.held, hidden:', "off: !!a.pending || !!a.held || (a.action === 'restart' && !a.session), hidden:"],
   /* AL-QA12 (QA pass 12) */
   ['a room\'s end is a line a hero (AL-QA12)', 'src/shell/party-end-lines.js', '|| (roomOfHunt(h.huntId) &&', '|| (false &&'],
   ['every ground\'s shared end is one line (AL-QA12)', 'src/shell/party-end-lines.js', '(roomOfHunt(h.huntId) && h.endReason', '(h.endReason'],
@@ -3554,6 +3598,9 @@ const PURE_MUTANTS = [
   ['a press on the second line sets the first', 'src/shell/widgets/party-leave.js', "tip: 'party.down_tip', set: setFallTogether", "tip: 'party.down_tip', set: setLeaveTogether"],
   ['the second line shows the first one\'s pick', 'src/shell/widgets/party-leave.js', "fall: Object.freeze({ of: 'fall'", "fall: Object.freeze({ of: 'together'"],
   ['a server without the second line shows it as Keep Hunting', 'src/session/party-sections.js', "typeof p.fall_together === 'boolean' ? p.fall_together : null", 'p.fall_together === true'],
+  /* PR-8c THE TWO LINES IN COMPLETION SETTINGS */
+  ['Completion Settings sends the party\'s line as the hero on screen (PR-8c)', 'src/shell/windows/hunt-after-pane.js', 'send(() => line.set(ctx.account, lead, home))', 'send(() => line.set(ctx.account, ctx.character, home))'],
+  ['a new answer for a death leaves the other heroes\' reads as they were (PR-8c)', 'src/session/party-sections.js', 'p.leaveTogether, p.fallTogether, p.invited, p.seats.map', 'p.leaveTogether, p.invited, p.seats.map'],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],
@@ -3647,7 +3694,7 @@ const PAGE_MUTANTS = [
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
   ['the button never says Enter Anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', 'armed ? askedPressWords(ask) : ', ''],
   /* QA pass 15 B: a seat away is asked about first, Go without her / Wait, and the answer says who stayed */
-  ['a seat that is away is never asked about: Enter with party goes unasked (UI-AWAY)', 'src/shell/go-ask.js', '  if (!away.length) return ask;\n', '  return ask;\n'],
+  ['a seat that is away is never asked about: Enter with Party goes unasked (UI-AWAY)', 'src/shell/go-ask.js', '  if (!away.length) return ask;\n', '  return ask;\n'],
   ['the button reads Enter Anyway over a seat it leaves in town (UI-AWAY)', 'src/shell/go-ask.js', 'ask && Array.isArray(ask.without) && ask.without.length ?', 'false ?'],
   ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
   ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],
@@ -3735,7 +3782,7 @@ async function main() {
   for (const [name, file, from, to] of onlyPure ? [] : picked(PAGE_MUTANTS)) {
     const text = await readFile(join(ROOT, file), 'utf8');
     if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
-    console.log(report(name, await judge(() => pageRules({ [file]: text.replace(from, to) }, null)), counts));
+    console.log(report(name, await judge(() => pageRules({ [file]: text.replace(from, to) }, null, { stopAtFirst: true })), counts));
   }
   const n = picked(PURE_MUTANTS).length + (onlyPure ? 0 : picked(PAGE_MUTANTS).length);
   console.log(exitOf(counts) ? 'party-ui --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'party-ui --mutate: ' + n + '/' + n + ' mutants caught, each by a named rule');

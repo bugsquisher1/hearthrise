@@ -409,7 +409,7 @@ export function doorsRed(d) {
   if (!d.refused || d.refused.ok === true || d.refusedMoved) out.push('SF1-DOORS a refused start answered ' + JSON.stringify(d.refused) + (d.refusedMoved ? ' and moved Storage' : ''));
   const again = evenShares(d.againIns, 20878)[0] || 0;
   if (!d.again || d.again.ok !== true || (d.againBag.turnip_juice || 0) !== again) {
-    out.push(`SF1-DOORS Hunt again carries ${JSON.stringify(d.againBag)} (answered ${JSON.stringify(d.again && d.again.error)}), want its share ${again} juice`);
+    out.push(`SF1-DOORS Hunt Again carries ${JSON.stringify(d.againBag)} (answered ${JSON.stringify(d.again && d.again.error)}), want its share ${again} juice`);
   }
   /* the card: Storage (hero 0's worth + 7) short of both heroes' claims is SPLIT evenly between them (1197), not hero 0's worth and the 7 left */
   const card = (d.plan && d.plan.heroes) || [];
@@ -613,7 +613,7 @@ async function guard() {
   for (const r of red) console.error('✗ ' + r);
   if (!red.length) {
     console.log(`✓ storage first: SF1-RULE (kit ${KIT} an hour, measured, dry, lane), SF1-DOORS (Enter carried ${x.doors.bag.turnip_juice} juice + `
-      + `${x.doors.bag.cooked_shrimp} food, refused, Hunt again, Carry on), SF1-SHARE (${x.share.stock} juice for four, split evenly), SF1-KEY, SF1-BOTH (viewed and closed); `
+      + `${x.doors.bag.cooked_shrimp} food, refused, Hunt Again, Carry on), SF1-SHARE (${x.share.stock} juice for four, split evenly), SF1-KEY, SF1-BOTH (viewed and closed); `
       + `SF2-SPLIT (${y.split.length} cases), SF2-PARTY (146 juice: Brannoc ${pp.share[0]}, Ysolde ${pp.share[1]}, Pellam 0, either seat first), `
       + `SF2-CARRY (150 shrimp split evenly), SF2-BOTH (Ysolde drank ${pp.viewed.uses[1].turnip_juice} of her own viewed, ${pp.closed.uses[1].turnip_juice} closed, no store juice)`);
   }

@@ -38,6 +38,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { sqlHelpers, plannedHelpers } from './_plan-cache.mjs';
 import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
@@ -862,7 +863,8 @@ const ARMS = {
     /* ONLY THE WORKS' OWN CLIENT MODULES READ IT: no price, gate or number a player can act on */
     /* (src/app/game-modules.js is the generated list of every module's path, tests/module-preload.mjs --write: it names the file, it reads nothing; src/app/word-tables.js, tests/lang-pack.mjs --write, names the tables whose words a language replaces) */
     // The Market window reads the Weighhouse's Works only to show the building closed or open (a gate the Works itself raises, like sites.js); it reads no price, XP or drop (v0.2.135, Coordinator).
-    const CLIENT_READERS = new Set(['src/app/game-modules.js', 'src/app/word-tables.js', 'src/world/town-works.js', 'src/world/world-boot.js', 'src/session/town-presence.js', 'src/session/town-intents.js', 'src/shell/sink-words.js', /* the new interface's Havora (?ui=iron) draws the same tab from the same answer */ 'src/shell/windows/havora-iron.js', 'src/shell/windows/havora/works.js', 'src/shell/windows/havora/index.js', 'src/data/town-works.js', 'src/data/world/sink-taps.js', 'src/data/honor-roll.js', 'src/data/refusal-words.js', 'src/data/world/town/sites.js']);
+    // spend-save.js names the give among the presses that take gold, so open hunts are saved before it (v0.3.45); it reads no total, stage or price.
+    const CLIENT_READERS = new Set(['src/session/spend-save.js', 'src/app/game-modules.js', 'src/app/word-tables.js', 'src/world/town-works.js', 'src/world/world-boot.js', 'src/session/town-presence.js', 'src/session/town-intents.js', 'src/shell/sink-words.js', /* the new interface's Havora (?ui=iron) draws the same tab from the same answer */ 'src/shell/windows/havora-iron.js', 'src/shell/windows/havora/works.js', 'src/shell/windows/havora/index.js', 'src/data/town-works.js', 'src/data/world/sink-taps.js', 'src/data/honor-roll.js', 'src/data/refusal-words.js', 'src/data/world/town/sites.js']);
     const client = X.clientFiles.concat(mutant && mutant.plant === 'clientFile' ? [['src/shell/windows/shop.js', 'const discount = town.extras();']] : []);
     for (const [rel, text] of client) if (/\.extras\(\)|data\/town-works\.js|readWorks|hr_town_works/.test(text) && !CLIENT_READERS.has(rel)) out.push(rel + ' reads the Works');
     if (client.length < 50) out.push('the scan of the client read ' + client.length + ' files');
@@ -883,8 +885,10 @@ const ARMS = {
     const before = await inventory();
     /* SIZED pins its own view, and REMEMBERS splices it: the view goes back to SIZED's text first and is spliced again after, as a replay does */
     const own = MIG(SIZED), at = own.indexOf('create or replace function public.hr_town_works_view(');
+    await sqlHelpers(db);
     await db.exec(own.slice(at, own.indexOf('$fn$;', at) + 5));
     for (const f of [CATALOGUE, SIZED, REMEMBERS]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
+    await plannedHelpers(db);
     if ((await inventory()) !== before) out.push('a second apply moved a body');
     if ((await total(db)) !== 1000) out.push('a second apply lost the total: ' + (await total(db)));
     if (Number(await one(db, 'select gold from public.town_works_gifts where user_id = $1', [A])) !== 1000) out.push('a second apply lost the gifts');
@@ -896,9 +900,9 @@ const ARMS = {
     const R = (o) => X.IW.refusalText({ ok: false, verb: 'town_works', project: P, ...o }, null);
     const want = [
       [{ error: 'works_limit', perDay: 25000 }, 'You\'ve given all 25,000 gp you can today. Resets in {left}.'],
-      [{ error: 'works_over', left: 4200 }, 'You can give 4,200 gp more today.'],
+      [{ error: 'works_over', left: 4200 }, 'Remaining Daily Limit: 4,200 gp'],
       [{ error: 'works_short', left: 800 }, 'The Weighhouse Hall needs only 800 gp more'],
-      [{ error: 'works_small', min: 100 }, 'Minimum gift: 100 gp'],
+      [{ error: 'works_small', min: 100 }, 'Minimum Donation: 100 gp'],
       [{ error: 'works_done' }, 'The Weighhouse Hall is finished, and there\'s nothing else to build.'],
     ];
     for (const [r, words] of want) if (leftAs(R(r)) !== words) out.push(`${r.error} reads "${R(r)}"`);
@@ -920,35 +924,35 @@ const ARMS = {
     for (const id of ['hearth', 'round', 'works']) if (!html.includes('data-tab="' + id + '"')) out.push('the window has no ' + id + ' tab');
     if (!html.includes('data-pane="works"')) out.push('the window has no Works pane');
     if (!html.includes('data-amount="1000"') || !html.includes('data-amount="5000"')) { if (X.WK.WORKS_TAB.shown) out.push('the Give buttons are missing'); }
-    if (X.WK.giveWords(1000) !== 'Give 1,000 gp') out.push('the gift\'s button reads ' + X.WK.giveWords(1000));
+    if (X.WK.giveWords(1000) !== 'Donate 1,000 gp') out.push('the gift\'s button reads ' + X.WK.giveWords(1000));
     /* THE DAY'S LINE AND THE ANSWER STAND IN THE WINDOW'S FOOT: at 1366 x 768 the window ends under the buttons, so a refusal drawn in the flow was off screen (played 2026-11-05).
        The patch itself, on the elements it reads: the walk measures them in a browser */
     if (/hv-works-today|hv-works-msg/.test(X.WK.worksHtml())) out.push('the pane draws its own day\'s line or answer, in the flow');
     const footed = await footOf(X, await as(db, A, 'select public.hr_town_works_view(0)'));
-    if (footed.day !== 'Remaining Today: ' + (CAP).toLocaleString('en-US') + ' gp') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
-    if (footed.said !== 'Minimum gift: 100 gp') out.push('the foot\'s answer reads ' + JSON.stringify(footed.said));
+    if (footed.day !== 'Remaining Daily Limit: ' + (CAP).toLocaleString('en-US') + ' gp') out.push('the foot\'s day line reads ' + JSON.stringify(footed.day));
+    if (footed.said !== 'Minimum Donation: 100 gp') out.push('the foot\'s answer reads ' + JSON.stringify(footed.said));
     /* A GIFT THE PURSE CAN'T PAY IS OFF BEFORE THE PRESS, AND SAYS WHY (v0.2.97 gate: a 500 gp purse saw "Give 1,000 gp", "Give 5,000 gp" and "Give the 25,000 gp left
        today" live, and "Not enough gold." only after the press). The purse is the envelope's; the room is the server's; the last button gives the smaller. */
     const room = await as(db, A, 'select public.hr_town_works_view(0)');
     const poor = await giftsOf(X, room, 500);
     if (poor.gifts.some((g) => !g.off) || poor.gifts.map((g) => g.why).join('|') !== 'Need 500 gp more|Need 4,500 gp more') out.push('with 500 gp the gifts read ' + JSON.stringify(poor.gifts));
     /* the last button says the purse itself; a line more pushed the custom gift under a 1366x768 window's foot (chat-social CW-HAVORA measures it) */
-    if (poor.max.words !== 'Give all 500 gp' || poor.max.off || poor.max.hidden || poor.cap !== '500' || poor.why) out.push('with 500 gp the last button and its line read ' + JSON.stringify(poor));
+    if (poor.max.words !== 'Donate All 500 gp' || poor.max.off || poor.max.hidden || poor.cap !== '500' || poor.why) out.push('with 500 gp the last button and its line read ' + JSON.stringify(poor));
     /* where the last button gives what the project still needs, the purse under a gift says it on the line */
     const near = await giftsOf(X, { ...room, left: 800, max_gift: 800 }, 900);
-    if (near.gifts[0].off !== true || near.max.words !== 'Give the 800 gp it still needs' || near.why !== 'Max gift: 900 gp') out.push('near the finish with 900 gp the window reads ' + JSON.stringify(near));
+    if (near.gifts[0].off !== true || near.max.words !== 'Donate 800 gp to Complete' || near.why !== 'Maximum Donation: 900 gp') out.push('near the finish with 900 gp the window reads ' + JSON.stringify(near));
     /* QA pass 2: a gift over the server's room today ("Give 5,000 gp" with 2,000 left) is off with its reason, never a live plate the RPC refuses */
     const capped = await giftsOf(X, { ...room, left_today: 2000, max_gift: 2000 }, CAP + 5000);
-    if (capped.gifts.map((g) => g.off + ':' + g.why).join('|') !== 'false:null|true:Max today: 2,000 gp' || capped.why !== 'Max today: 2,000 gp') out.push('over the day\'s room the gifts read ' + JSON.stringify(capped.gifts));
+    if (capped.gifts.map((g) => g.off + ':' + g.why).join('|') !== 'false:null|true:Remaining Daily Limit: 2,000 gp' || capped.why !== 'Remaining Daily Limit: 2,000 gp') out.push('over the day\'s room the gifts read ' + JSON.stringify(capped.gifts));
     if (poor.first) out.push('one press gave the whole purse away');
     if (poor.sent.join() !== '500') out.push('with 500 gp the last button sent ' + JSON.stringify(poor.sent));
     const flush = await giftsOf(X, room, CAP + 5000);
-    if (flush.gifts.some((g) => g.off || g.why) || flush.max.words !== 'Give the ' + CAP.toLocaleString('en-US') + ' gp left today' || flush.why || flush.sent.join() !== String(CAP)) out.push('with the day and more the window reads ' + JSON.stringify(flush));
+    if (flush.gifts.some((g) => g.off || g.why) || flush.max.words !== 'Donate Remaining Limit: ' + CAP.toLocaleString('en-US') + ' gp' || flush.why || flush.sent.join() !== String(CAP)) out.push('with the day and more the window reads ' + JSON.stringify(flush));
     const unsaid = await giftsOf(X, room, null);
-    if (unsaid.gifts.some((g) => g.off) || unsaid.max.words !== 'Give the ' + (CAP).toLocaleString('en-US') + ' gp left today' || unsaid.why) out.push('with no purse stated the window judges for the server: ' + JSON.stringify(unsaid));
+    if (unsaid.gifts.some((g) => g.off) || unsaid.max.words !== 'Donate Remaining Limit: ' + CAP.toLocaleString('en-US') + ' gp' || unsaid.why) out.push('with no purse stated the window judges for the server: ' + JSON.stringify(unsaid));
     const empty = await giftsOf(X, room, 0), crumbs = await giftsOf(X, room, 50);
     if (empty.gifts.some((g) => !g.off) || !empty.max.hidden || !empty.typed || empty.why !== 'Not enough gold' || empty.sent.length) out.push('an empty purse reads ' + JSON.stringify(empty));
-    if (!crumbs.max.hidden || !crumbs.typed || crumbs.why !== 'Minimum Gift: 100 gp (Gold: 50 gp)') out.push('a purse under the smallest gift reads ' + JSON.stringify(crumbs));
+    if (!crumbs.max.hidden || !crumbs.typed || crumbs.why !== 'Minimum Donation: 100 gp (Available Gold: 50 gp)') out.push('a purse under the smallest gift reads ' + JSON.stringify(crumbs));
     /* THE SERVER'S ANSWER, read field by field */
     await give(db, A, 0, 2000);
     const view = await as(db, A, 'select public.hr_town_works_view(0)');
@@ -958,17 +962,17 @@ const ARMS = {
     if (w && X.TI.parseWorks({ ...view, stage_at: ['x'] }) !== null) out.push('a broken stage list parsed');
     const row = X.TWD.TOWN_WORKS.weighhouse;
     if (w) {
-      if (X.WK.maxWords(w) !== 'Give the ' + (CAP - 2000).toLocaleString('en-US') + ' gp left today') out.push('the last button reads ' + X.WK.maxWords(w));
+      if (X.WK.maxWords(w) !== 'Donate Remaining Limit: ' + (CAP - 2000).toLocaleString('en-US') + ' gp') out.push('the last button reads ' + X.WK.maxWords(w));
       if (X.WK.stageWords(w, row) !== `Staked out: 2,000 of ${gp(GOAL)} gp`) out.push('the stage line reads ' + X.WK.stageWords(w, row));
       if (X.WK.nextWords(w, row) !== `${gp(ST[1] - 2000)} gp more and it has its footings.`) out.push('the next line reads ' + X.WK.nextWords(w, row));
-      if (X.WK.todayWords(w) !== 'Remaining Today: ' + (CAP - 2000).toLocaleString('en-US') + ' gp') out.push('today\'s line reads ' + X.WK.todayWords(w));
-      if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp given') out.push('own line reads ' + X.WK.meWords(w));
+      if (X.WK.todayWords(w) !== 'Remaining Daily Limit: ' + (CAP - 2000).toLocaleString('en-US') + ' gp') out.push('today\'s line reads ' + X.WK.todayWords(w));
+      if (X.WK.meWords(w) !== 'Rank: 1st, 2,000 gp donated') out.push('own line reads ' + X.WK.meWords(w));
       const near = { ...w, left: 800, maxGift: 800 };
-      if (X.WK.maxWords(near) !== 'Give the 800 gp it still needs') out.push('near the finish the last button reads ' + X.WK.maxWords(near));
+      if (X.WK.maxWords(near) !== 'Donate 800 gp to Complete') out.push('near the finish the last button reads ' + X.WK.maxWords(near));
       if (X.WK.todayWords({ ...w, maxGift: 0, perDay: 25000 }, Date.UTC(2027, 2, 4, 19, 48)) !== 'Daily gift limit reached (25,000 gp). Resets in 4h 12m.') out.push('a spent day reads ' + X.WK.todayWords({ ...w, maxGift: 0 }));
       if (X.WK.nextWords({ ...w, stage: 4 }, row) !== '') out.push('the finish still asks for more');
-      if (X.WK.meWords({ ...w, gold: 0 }) !== 'Given: None') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
-      if (X.WK.meWords({ ...w, place: null }) !== 'Given: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));
+      if (X.WK.meWords({ ...w, gold: 0 }) !== 'Donated: None') out.push('no gift reads ' + X.WK.meWords({ ...w, gold: 0 }));
+      if (X.WK.meWords({ ...w, place: null }) !== 'Donated: 2,000 gp') out.push('a hidden account reads ' + X.WK.meWords({ ...w, place: null }));
       /* QA pass 4: the give's answer goes on screen at once (the old totals stood ~2 s after "Gave 75,000"), the view's own max_gift rule */
       const after = X.WK.worksAfterGift(w, { ok: true, project: w.project, amount: 3000, total: 5000, goal: GOAL, stage: 0, givenToday: 5000, leftToday: CAP - 5000 });
       if (after.total !== 5000 || after.givenToday !== 5000 || after.leftToday !== CAP - 5000 || after.maxGift !== Math.min(CAP - 5000, GOAL - 5000) || after.gold !== 5000) out.push('the give\'s answer applies as ' + JSON.stringify(after));

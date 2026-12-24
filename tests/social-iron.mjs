@@ -229,6 +229,16 @@ async function partyRules(open, fails, shot) {
     if (j.length !== 1 || j[0][1].p_invite !== S.id(70)) fails.push('SO-2 Join Party sent ' + JSON.stringify(j));
   }
   await v.done();
+  /* the tab counts them all, so all are there to answer (three invitations, two drawn) */
+  const m = await up(open, fails, 'SO-2', 'hunt-party', (e) => { S.invited(e); e.party_invites.push({ id: S.id(72), hunt: 'mill_cellar', from: 'Vesper', share: 1, can: [0], bar: null }); });
+  if (m.ok) {
+    await m.click('[data-tab="invites"]');
+    await shot(m.page, 'social-iron-three-letters');
+    await m.click('.so-letter:nth-of-type(3) [data-hs-act="accept"]');
+    const j = m.srv.sent(/join_with/), seen = await m.page.$eval(w('hunt-party') + '.so-letters', (l) => { const a = l.getBoundingClientRect(), b = l.lastElementChild.getBoundingClientRect(); return [l.children.length, b.left >= a.left - 1 && b.right <= a.right + 1 && b.bottom <= a.bottom + 1]; });
+    if (j.length !== 1 || j[0][1].p_invite !== S.id(72) || seen.join() !== '3,true') fails.push('SO-2 the third invitation: Join sent ' + JSON.stringify(j) + ', drawn whole ' + JSON.stringify(seen));
+  }
+  await m.done();
   await boldLetter(open, fails, shot);
 }
 
@@ -524,7 +534,7 @@ async function leadRule(base) {
     if (lead === 2) continue;
     const s = { lead: all[lead], heroes: all, hunt: null }, [iron, live] = [true, false].map((x) => O.groupedLine(s, { ok: false, seated: true }, 'Not enough gold.', x));
     if (!iron || iron.text !== 'Not enough gold. Party formed.' || iron.action !== 'hunts' || iron.button !== 'Open Hunts' || iron.go !== lead) fails.push('SO-10 the party stands in town and the notice is ' + JSON.stringify(iron));
-    if (!live || live.action || live.button || !/Enter with party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
+    if (!live || live.action || live.button || !/Enter with Party/.test(live.text)) fails.push('SO-10 with the switch off the notice changed: ' + JSON.stringify(live));
   }
   return fails;
 }

@@ -13,10 +13,10 @@ import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { nameOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
-import { sellPiece, breakPiece, givePiece, storePieces } from '../../../session/piece-intents.js';
+import { sellPiece, breakPiece, givePiece } from '../../../session/piece-intents.js';
 import { lateImport } from '../../../utils/late-import.js';
 import { breakParts } from '../../../core/break-down.js';
-import { runIntent } from '../../intent-words.js';
+import { runIntent, refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
 import { isRareOnly } from '../../hunt-ground-facts.js';
 import { isSuperRare, handsDropped, equipOps } from '../../bag-model.js';
@@ -25,7 +25,7 @@ import { isWorn } from './item-facts.js';
 import { itemOf, heroFacts, slotFor, verdictFor } from '../../item-verdicts.js';
 import { depositChest } from '../../open-chest.js';
 import { clearSelection, pressSelect } from './selection.js';
-import { orderOf, rareKey } from './rare-picks.js';
+import { orderOf, rareKey, sellPicked, breakAll, putAway } from './rare-picks.js';
 import { stateOf, confirmFor, primaryOf } from './state.js';
 import { itemDoors } from './actions.js';
 import { putOn } from './piece-acts.js';
@@ -34,7 +34,7 @@ import { MENU } from './menu.js';
 import { pieceSlotOf } from './doll.js';
 import { hideTip } from '../item-tip.js';
 import { offerForSale } from '../market-door.js';
-import { subjectOf, afterIt, huntHold } from './item-facts.js';
+import { subjectOf, afterIt, huntHold, HANDED } from './item-facts.js';
 import { friendSeats } from './item-presses.js';
 import { tw } from './iron-words.js';
 import { actAtStore } from './store-side.js';
@@ -87,7 +87,7 @@ export function actItem(ctx, action, ev, el, repaint) {
   if (action === 'it-close') { open(sc, {}); repaint(); return true; }
   const sub = subjectOf(st);
   if (!sub || el.disabled) return false;
-  if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub); sc.ask = null; } return false; }
+  if (action !== 'primary' && !action.startsWith('it-')) { if (/^(deposit-one|m-give)$/.test(action)) { afterIt(st, sub, action === 'm-give' ? HANDED : null); sc.ask = null; } return false; }
   if (sc.pending) return true;
   const D = itemDoors, send = (fn, busy, done, at) => speak(st, repaint, fn, busy, done, at);
   switch (action) {
@@ -95,7 +95,7 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-wide': sc.wide = !sc.wide; repaint(); return true;
     case 'it-rest': sc.itMore = sc.itMore === sub.key ? null : sub.key; repaint(); return true;
     case 'it-below': toFoot(el); return true;
-    case 'it-equip': putOnHero(st, sub, heroAt(st, el.getAttribute('data-hero')), repaint); return true;
+    case 'it-equip': putOnHero(st, sub, heroAt(st, el.getAttribute('data-hero')), repaint, false, el.getAttribute('data-slot')); return true;
     case 'it-unequip': D.wear(st, repaint, sub.slot, null, 'item'); return true;
     case 'it-slot': Object.assign(sc, { slot: el.getAttribute('data-slot'), msg: '', msgAt: null }); repaint(); return true;
     case 'it-market': offerForSale(ctx, sub.piece ? sub.piece.id : sub.id, sub.piece ? 'pieces' : 'bag'); return true;
@@ -109,7 +109,7 @@ export function actItem(ctx, action, ev, el, repaint) {
     case 'it-sell': sell(st, sub, repaint); return true;
     case 'it-ask': ask(st, sub, el); repaint(); return true;
     case 'it-no': sc.ask = null; repaint(); return true;
-    case 'it-yes': sayYes(st, sub, repaint, send); return true;
+    case 'it-yes': sayYes(st, sub, repaint, send, Number(el.getAttribute('data-all')) || 0); return true;
     case 'it-rule': sc.ask = null; D.doRule(st, sub.id, el.getAttribute('data-rule'), repaint); return true;
     default: return false;
   }
@@ -148,9 +148,12 @@ function primary(st, sub, repaint) {
 }
 
 /* the menu's Equip of a weapon that takes the other hand's piece off asks in the window at once, as the window's own Equip does (town review T105) */
-MENU.act = (ctx, action, repaint) => {
+MENU.act = (ctx, action, repaint, el) => {
   const st = stateOf(ctx), { sc } = st, id = sc.menu && sc.menu.id;
-  if (action !== 'm-equip' || !id || sc.pending || !emptiesHand(st, id)) return false;
+  if (action !== 'm-equip' || !id || sc.pending) return false;
+  const ring = el && el.getAttribute('data-slot');   // which of two rings it replaces (iron-menu.js)
+  if (ring) { sc.menu = null; itemDoors.wear(st, repaint, ring, id, 'pick:' + id); return true; }
+  if (!emptiesHand(st, id)) return false;
   open(sc, { cursor: id, look: id });
   const sub = subjectOf(st);
   if (sub) putOnHero(st, sub, st.cs, repaint); else repaint();
@@ -163,9 +166,9 @@ function emptiesHand(st, id) {
   return !!slot && !!handsDropped(slot, equipOps(slot, id, st.eq), st.eq);
 }
 
-/** Put it on hero `cs`: ONE intent, into the slot the comparison read (item-verdicts.js slotFor: the weaker of two rings), after a yes when the other hand empties. */
-function putOnHero(st, sub, cs, repaint, sure = false) {
-  const { sc } = st, me = heroFacts(cs), row = me && verdictFor(itemOf(sub.piece || sub.id), me);
+/** Put it on hero `cs`: ONE intent, into slot `at`, else the one the comparison read (item-verdicts.js slotFor), after a yes when the other hand empties. */
+function putOnHero(st, sub, cs, repaint, sure = false, at = null) {
+  const { sc } = st, me = heroFacts(cs), row = me && verdictFor(itemOf(sub.piece || sub.id), me, at);
   if (!row || !row.slot || row.need || huntHold(row, sub.id, sub.piece)) return;
   const mine = cs === st.cs, off = handsDropped(row.slot, equipOps(row.slot, sub.id, me.eq), me.eq), hero = nameOf(cs) || '';
   if (off && !sure && !huntGear(cs)) { sc.ask = { kind: 'hands', key: sub.key, to: cs.slot, hero, off: itemName(off) }; repaint(); return; }
@@ -182,11 +185,12 @@ function putOnHero(st, sub, cs, repaint, sure = false) {
   speak(st, repaint, async () => { try { return await putOn(st.account, cs, sub.piece, row.slot); } finally { sc.wearing = null; } }, t('bag.equipping'), done, 'item');
 }
 
+/* a cell of identical Rares goes whole, as a stack does */
 function depositRare(st, sub, send) {
   const p = sub.piece, h = huntOf(st.cs), chest = depositChest();
   if (!p || (h && !h.ended)) return;
   afterIt(st, sub);
-  send(chest ? async () => (await chestVerbs()).putInChest(st.account, st.cs, chest, { pieces: [p.id] }) : () => storePieces(st.account, st.cs, [p], true), t('bag.store_putting'), null, null);
+  send(() => putAway(st, [], sub.same, chest), t('bag.store_putting'), null, null);
 }
 
 /* ── selling ── */
@@ -208,7 +212,7 @@ function ask(st, sub, el) {
 }
 
 /* the yes: the question's own act, on the item it was asked about; a sale whose total moved asks again */
-function sayYes(st, sub, repaint, send) {
+function sayYes(st, sub, repaint, send, all = 0) {
   const { sc } = st, a = sc.ask, p = sub.piece;
   if (!a || a.key !== sub.key) { sc.ask = null; repaint(); return; }
   if (a.kind === 'hands') { putOnHero(st, sub, heroAt(st, a.to), repaint, true); return; }
@@ -222,15 +226,19 @@ function sayYes(st, sub, repaint, send) {
   if (a.kind === 'outfit') { afterIt(st, sub); itemDoors.unlock(st, sub.id, repaint); return; }
   if (!p) { repaint(); return; }
   if (a.kind === 'sell' && p.sell !== a.total) { sell(st, sub, repaint); return; }
-  if (a.kind === 'sell') { afterIt(st, sub); send(() => sellPiece(st.account, st.cs, p), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(p.sell) }), null); return; }
+  /* one of several: a copy goes, so the window stays on the cell. `all`: as many as the press said, the cell's own Rare last. What a refusal cut short is said after what was done */
+  const many = sub.same.length > 1, one = sub.same[0], cut = (r, words) => words + (r && r.stopped ? ' ' + refusalText(r.stopped, st.cs) : '');
+  if ((all || !many) && a.kind !== 'friend') afterIt(st, sub);
+  if (a.kind === 'sell' && all) { send(() => sellPicked(st, [], sub.same.slice(0, all)), t('bag.selling'), (r) => cut(r, t('bag.piece_sold', { gold: gold(r.paid) })), null); return; }
+  if (a.kind === 'sell') { send(() => sellPiece(st.account, st.cs, one), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(one.sell) }), null); return; }
   if (a.kind === 'break') {
-    const parts = breakParts(p) || [];
-    afterIt(st, sub);
-    send(() => breakPiece(st.account, st.cs, p), t('bag.breaking'), () => t('bag.broke', { parts: parts.map((x) => t('bag.break_part', { count: x.qty, name: itemName(x.id) })).join(', ') }), null);
+    const parts = breakParts(p) || [], got = (n) => t('bag.broke', { parts: parts.map((x) => t('bag.break_part', { count: x.qty * n, name: itemName(x.id) })).join(', ') });
+    if (all) send(() => breakAll(st, sub.same.slice(0, all)), t('bag.breaking'), (r) => cut(r, got(r.n)), null);
+    else send(() => breakPiece(st.account, st.cs, one), t('bag.breaking'), () => got(1), null);
     return;
   }
   const seat = a.kind === 'friend' ? friendSeats(st, p).find((x) => x.user + ':' + x.slot === a.to) : null;
   if (!seat) { repaint(); return; }
-  afterIt(st, sub);
+  afterIt(st, sub, HANDED);
   send(() => givePiece(st.account, st.cs, p, seat), t('bag.giving'), () => tw('bag.piece_given_to', { name: seat.name }), null);
 }

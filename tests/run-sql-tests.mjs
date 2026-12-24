@@ -730,6 +730,8 @@ const ALSO_LINTED = [
   /* A WATCHED HUNT'S LOOK-AHEAD (claude/project-thread-m4q94d, 2026-12-22): link 31 of HR_GRANT_HYGIENE_CHAIN, the server-only row and the
      engine's two doors: their revokes. */
   '1618-hunt-look-ahead.sql',
+  /* WHY A HERO DIED (claude/why-did-we-die-179810266415807, 2026-12-24): one client read, its revokes. */
+  '2200-death-why.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1371,6 +1373,8 @@ const code = new Map([...sources].map(([f, sql]) => [f, stripComments(sql)]));
 // weakening the anon rule for everybody.)
 const CLIENT_CALLABLE = new Map([
   ['hr_load', ['authenticated']],
+  /* WHY A HERO DIED (2200-death-why.sql): a read of the caller's own hunt, on the hunt gate. */
+  ['hr_death_facts', ['authenticated']],
   /* THE GAME MASTER (2027-03-13-gm-tools.sql): each refuses everyone without the row only a migration writes. */
   ['hr_gm_online', ['authenticated']],
   ['hr_gm_hero', ['authenticated']],

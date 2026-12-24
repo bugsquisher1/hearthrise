@@ -24,6 +24,8 @@
 //              away / receipt and none of the deleted-outright names; an
 //              instance window is byte-identical under every presence- and
 //              away-era input.
+//   VERB-SAVE  a purchase during a hunt that another door saves between the verb's read and its settle commits at the version and on
+//              the character that settle read (it was refused version_conflict, "Your hero changed").
 //   SEED       HMAC-SHA256 keyed by the instance secret, distinct per swing /
 //              domain / instance / secret, FNV-collision-proof; an unseeded
 //              instance swing is refused.
@@ -637,6 +639,38 @@ function rareRollRules(M) {
 }
 
 const ENGINE_ARMS = {
+  'VERB-SAVE': async (M) => {
+    const problems = [];
+    const u = (f) => import(pathToFileURL(join(M.root, FN, f)).href);
+    const { runShopBuy } = await u('shop-buy.js'), { GOLD_OFFERS } = await u('catalogue.js'), { settleBeforeMutate } = await u('settle-first.js');
+    const offer = Object.keys(GOLD_OFFERS)[0], sid = '33333333-3333-4333-8333-333333333333';
+    /* the database as the statements see it; `saved`: the world tick saves the hunt as the verb asks for the open session (version 11, 90 gold less) */
+    const world = (saved) => {
+      const w = { version: 10, gold: 1e9, applied: [], settledTo: Date.now() - 1000 };
+      const state = () => ({ ok: true, version: w.version, state: { active_kind: 'combat', active_id: 'x', gold: w.gold, accrued_to: new Date().toISOString(), hp: 10 }, inventory: {}, now: new Date().toISOString() });
+      w.state = state;
+      w.exec = async (sql, a) => {
+        if (sql === M.HS.HUNT_OPEN_SQL) { if (saved) { w.version = 11; w.gold = 1e9 - 90; } return [{ session: sid }]; }
+        if (sql === M.HS.HUNT_READ_SQL) return [{ allowed: true, now: new Date().toISOString(), perks: {}, inst: { open: true, instance: { id: 'i', hunt: 'h', settled_to_ms: w.settledTo, enabled: true, world_shape: null, session_mode: 'hunt' },
+          members: [{ user: UID, slot: 0, session: { id: sid }, state: { ok: true, version: w.version } }] } }];
+        if (/hr_apply\(/.test(sql)) { w.applied.push(Number(a[2])); return [{ res: Number(a[2]) === w.version ? { ...state(), version: w.version + 1 } : { ok: false, error: 'version_conflict' } }]; }
+        if (/hr_state_of/.test(sql)) return [{ allowed: true, state: state(), cap_ms: 36e6, now: new Date().toISOString() }];
+        if (/hr_press_decided/.test(sql)) return [{ said: null }];
+        return [{}];
+      };
+      return w;
+    };
+    for (const saved of [false, true]) {
+      const w = world(saved), what = saved ? 'saved between the reads' : 'CONTROL, nothing between';
+      const r = await runShopBuy({ exec: w.exec, user: UID, slot: 0, intentId: '22222222-2222-4222-8222-222222222222', offer, qty: 1, shown: GOLD_OFFERS[offer].gold });
+      if (r.status !== 200 || w.applied.join() !== String(saved ? 11 : 10)) problems.push(`a purchase during a hunt (${what}) answered ${r.status} ${r.body && r.body.error}, committed at ${w.applied.join()} with the row at ${w.version}`);
+    }
+    /* version and character move together: a fresh version over the old character would pass the stale-read check it exists for */
+    const w = world(true), before = w.state();
+    const s = await settleBeforeMutate({ exec: w.exec, user: UID, slot: 0, verb: 'shop_buy', env: before, nowMs: Date.now(), capMs: 36e6 });
+    if (!s.proceed || s.version !== 11 || !s.env.state || s.env.version !== 11 || s.env.state.gold !== 1e9 - 90) problems.push(`the verb goes on at version ${s.version} with the character of version ${s.env && s.env.version}`);
+    return problems;
+  },
   'TICK-2': async (M) => {
     const problems = [];
     const dir = join(M.root, FN);
@@ -3879,6 +3913,24 @@ const DB_ARMS = {
     });
     if (seen3.closed && seen3.viewed && canon(seen3.closed) !== canon(seen3.viewed)) problems.push(`leave on empty: browser closed vs viewed wrote different rows ${firstDiff(canon(seen3.closed), canon(seen3.viewed))}`);
 
+    /* (3b) A BAR SAVED UNDER A SHARED ABILITY'S OLD NAME (1997-runes-out-renamed.sql): a sword's Flame Strike slot is played as Kindled Edge, and
+       that is the spell the engine says ran dry. The hunt ends as (3)'s does; a spell the slot never was is still refused. */
+    for (const forged of [false, true]) await inTx(db, async () => {
+      await pinNow(FROM);
+      const old = { type: 'ability', id: 'flame_strike', own: [CHALKED], onEmpty: 'leave' }, h = await hunter(db, M, { ...mage({ ...old, id: 'kindled_edge' }, { [CHALKED]: CARRIED, bronze_sword: 1 }, [{ item: CHALKED, qty: CARRIED }]),
+        beforeEnter: () => admin(db, UID, { equip: { weapon: 'bronze_sword', shield: null, ammo: null } }) });
+      await db.query("update public.player_action_sets set slots = replace(slots::text, 'kindled_edge', 'flame_strike')::jsonb where user_id = $1", [UID]);
+      if (forged) {
+        await pinNow(h.from + 30000);
+        const x = await settleTo(db, M, h.from + 30000, { tamper: (p) => { p.members[0].hunt.ended = { reason: 'runes_out', at: p.members[0].hunt.to, ability: 'fireball' }; } });
+        if (!x.res || x.res.error !== 'end_not_proven') problems.push(`(3b) Fireball proved a Flame Strike slot dry: ${JSON.stringify(x.res).slice(0, 200)}`);
+      } else if (await settle('closed', h)) {
+        const s = await snapshot(db, h.sid);
+        if (s.session.end_reason !== 'runes_out') problems.push(`(3b) a Flame Strike slot played as Kindled Edge ended ${s.session.end_reason}, want runes_out`);
+        if ((await ownSpent(h.sid, CHALKED)) !== CARRIED) problems.push(`(3b) it ended with ${CARRIED - (await ownSpent(h.sid, CHALKED))} ${CHALKED} unspent`);
+      }
+    });
+
     /* (4) NO TICKED RUNE PACKED: the view says runes_out before the first settle, and the engine leaves at once, the Scored untouched. */
     await inTx(db, async () => {
       await pinNow(FROM);
@@ -4119,7 +4171,7 @@ const DB_ARMS = {
      bag_full ended any lit hunt. The count now adds the kinds this window's walk burned for the session (hr.flame_burned): the engine counts
      a pickup the fire takes as it counts every pickup (member.js THE BAG'S ROOM).
      (a) HONEST, BOTH PATHS (the browser closed, the hunt viewed): weak skeletons drop Bones (spared for trade, it lands) and Bone Chips (the
-         fire's); the bag holds Bones and all but one space in kinds the ground never drops, no Bone Chips; the stoke rule Keep full. The first
+         fire's); the bag holds Bones and all but one space in kinds the ground never drops, no Bone Chips; the stoke rule Keep Full. The first
          Bone Chips take the engine's last space and the walk burns them to zero: the hunt ends bag_full, every window lands, the bag one
          under its cap in the database (the fire holds the last kind).
      (b) FORGED, SF-1's lit half: an empty bag, stoke Off (nothing burns), a commit tampered to end bag_full: end_not_proven, the hunt open. */
@@ -4951,7 +5003,8 @@ const DB_ARMS = {
   }),
   TALLY: async (db, M) => inTx(db, async () => {
     const problems = [];
-    const { sid, from } = await hunter(db, M, { ...STRONG });
+    /* it enters hurt, so it eats: a hero in town stands at its whole Health, its Talents' share in it (2260-town-health-talents.sql) */
+    const { sid, from } = await hunter(db, M, { ...STRONG, hp: 100 });
     await run(db, M, from, ticksOf(90000, SPAN_MS));
     const t = await one(db, `select to_jsonb(t) from public.hunt_session_tally t where session_id = $1`, [sid]);
     const l = await one(db, `select jsonb_build_object(
@@ -4999,7 +5052,7 @@ const DB_ARMS = {
   REPORT: async (db, M) => {
     const problems = [];
     const DYING = { ...DOOMED, hp: 60 };
-    for (const [who, fx] of [['the dying hero', DYING], ['the eating hero', STRONG]]) {
+    for (const [who, fx] of [['the dying hero', DYING], ['the eating hero', { ...STRONG, hp: 100 }]]) {
       const { a, b } = await compareRuns(db, M, fx, ticksOf(90000, SPAN_MS), attendedCuts);
       const ra = a[0].tally && a[0].tally.report, rb = b[0].tally && b[0].tally.report;
       if (!ra || !Object.keys(ra).length) { problems.push(`${who}: CONTROL: no report was written (${JSON.stringify(a[0].tally).slice(0, 200)})`); continue; }
@@ -7067,6 +7120,10 @@ const MUTANTS = [
     from: 'export const HUNT_SETTLE_SPAN_MS = 3 * 60000;', to: 'export const HUNT_SETTLE_SPAN_MS = 15 * 60000;' },
   { arm: 'SPAN', name: '[tick-span] the engine budget leaves no room for one slice under the edge CPU', file: join(FN, 'hunt-settle.js'),
     from: 'export const HUNT_ENGINE_BUDGET_MS = 800;', to: 'export const HUNT_ENGINE_BUDGET_MS = 1600;' },
+  { arm: 'VERB-SAVE', name: 'a verb commits at the version it read before its own settle', file: join(FN, 'set-activity.js'),
+    from: 'version: b?.version ?? env.version, env: b,', to: 'version: env.version, env: b,' },
+  { arm: 'VERB-SAVE', name: 'a verb prices the character it read before its own settle', file: join(FN, 'settle-first.js'),
+    from: 'env: collect.env || env,', to: "env: (collect.outcome === 'paid' && collect.env) || env," },
   { arm: 'TICK-2', name: '[C2 away ctx] the instance span runs with ctx.away again', file: join(FN, 'accrue-hunt.js'),
     from: '    { toMs, tickMs, seed, ground: inp.ground,', to: '    { away: true, toMs, tickMs, seed, ground: inp.ground,' },
   { arm: 'TICK-2', name: '[C2 absence watermark] the window starts at a presence watermark', file: join(FN, 'accrue-hunt.js'),
@@ -7558,6 +7615,8 @@ const DB_MUTANTS = [
   /* RUNE SUPPLY PER SLOT (2027-03-24-rune-supply.sql): each server rule goes red on its own defect; the engine's are tests/hunt-core/abilities.mjs's. */
   { arm: 'RUNE-SUPPLY', name: '[rune supply] a slot naming no shop rune buys nothing when its runes run out (the old stop)', fn: 'public.hr_hunt_rune_supply(jsonb)',
     find: "if v_on = 'store' and v_store is null then", replace: "if false then" },
+  { arm: 'RUNE-SUPPLY', name: '[rune supply] a slot under a shared ability\'s old name is never proved dry', fn: SS,
+    find: "coalesce(z.takes, z.ability_id) = coalesce(a.takes, a.ability_id)", replace: 'false' },
   { arm: 'RUNE-SUPPLY', name: '[rune supply] the settle refuses a true runes_out', fn: SS,
     find: "when 'runes_out' then exists", replace: "when 'runes_out' then false and exists" },
   { arm: 'RUNE-SUPPLY', name: '[rune supply] a forged runes_out is proved with the slot\'s ticked runes still in the bag', fn: SS,

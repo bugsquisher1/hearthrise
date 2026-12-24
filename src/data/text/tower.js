@@ -25,12 +25,12 @@ export const TOWER_TEXT = Object.freeze({
   stat_xp: 'Kill XP',
   /* of what (audit 2026-11-18 A5: a bare "37.5%" never said): a kill pays this share of what the same kill pays on a hunt */
   xp_pct: '{pct}% of hunting',
-  stat_death: 'Death penalty',
+  stat_death: 'Death Penalty',
   stat_uses: 'Uses',
   uses_value: 'Stamina, supplies',
-  stat_time: 'Time limit',
+  stat_time: 'Time Limit',
   time_value: '{floor}m per floor',
-  stat_party: 'Party start',
+  stat_party: 'Party Starting Floor',
 
   /* THE TOWER DRAWN (src/shell/tower-stage.js): a landing's metal, the picked start, the next key's landing. */
   metal_bronze: 'Bronze',
@@ -79,7 +79,7 @@ export const TOWER_TEXT = Object.freeze({
   opens_left: 'Opens left',
   /* a family's keys on every hero and in Storage against the account's limit (hr_chest_family_held), beside a key slot's own "Held: 1",
      this hero's (qa-late-1211 b: "Held: 1" beside "Keys held 4 / 120" named no scope) */
-  held_head: 'Keys held (all heroes)',
+  held_head: 'Keys Held (All Heroes)',
   of: '{count} / {max}',
   stoke_head: 'Stoke',
   stoke_none: 'None',
@@ -90,12 +90,12 @@ export const TOWER_TEXT = Object.freeze({
   stoke_short: 'Not enough Cinders',
   chance_head: 'Chance',
   /* a key slot's base weapon chance (QA gate 2026-11-17: a bare "16%" said nothing) */
-  weapon_chance: 'Weapon chance: {pct}',
+  weapon_chance: 'Weapon Chance: {pct}',
   warm_head: 'Hearth\'s Warmth',
   times: 'x{times}',
   own: 'Equipped type ({family}): {pct}',
   inside: 'Contents: {list}',
-  skill_plus: 'Weapon bonus: +{plus} combat skill',
+  skill_plus: 'Weapon Bonus: +{plus} Combat Skill',
   /* the Trait the key's weapon of the hero's equipped type always carries (lane/d-tower-chests: traits.js fixedOn), on the key's tip */
   own_trait: '{family} Trait: {trait}',
   plus: '+{plus}',
@@ -118,9 +118,9 @@ export const TOWER_TEXT = Object.freeze({
   end_keys_head: 'Keys earned',
   end_key_floors: 'Floors {from} to {to}',
   end_new_best: 'New Best',
-  end_old_best: 'Old best',
+  end_old_best: 'Previous Best',
   end_start: 'Start',
   again_off: 'Open the Burning Tower and press Enter on the Climb tab.',
-  end_open: 'Open chest',
+  end_open: 'Open Chest',
   climb_again: 'Climb Again',
 });

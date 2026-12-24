@@ -22,7 +22,8 @@ import { eatBlock, loadsAmmo } from './state.js';
 import { namedBlock } from './bury.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { giveTargets, MENU } from './menu.js';
-import { heroRows, huntHold, skillWord } from './item-facts.js';
+import { heroRows, huntHold, skillWord, wornName } from './item-facts.js';
+import { heroFacts, itemOf, ringsOf } from '../../item-verdicts.js';
 
 const out = (cs) => { const h = huntOf(cs); return !!(h && !h.ended); };
 
@@ -46,7 +47,10 @@ export function ironMenuHtml(ctx, st, id) {
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
   /* beside an open Storage a press on the bag deposits: the count and Item Details are here, and nothing is selected (store-side.js) */
   if (st.door) h += item('m-put', t('controls.deposit')) + (st.qty.get(id) > 1 ? item('m-some', t('chests.some_in')) : '') + item('m-look', t('details.title'));
-  if ((k === 'gear' && !isCopy(st, id)) || loadsAmmo(st, id)) h += item('m-equip', t('controls.equip'), wearWhy(st, id, wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : t('bag.no_slot', { item: itemName(id) }))));
+  /* no finger free: which ring it goes over, as Item Details asks */
+  const me = k === 'gear' ? heroFacts(st.cs) : null, rings = me ? ringsOf(itemOf(id), me) : [];
+  if (rings.length) for (const x of rings) h += item('m-equip', t('details.replace', { item: wornName(x.worn) }), wearWhy(st, id, wearBlock(st.cs, id, x.slot)), ' data-slot="' + x.slot + '"');
+  else if ((k === 'gear' && !isCopy(st, id)) || loadsAmmo(st, id)) h += item('m-equip', t('controls.equip'), wearWhy(st, id, wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : t('bag.no_slot', { item: itemName(id) }))));
   if (k === 'food') h += item('m-eat', t('bag.eat'), eatBlock(st.cs, id) ? t('details.why_full') : '');
   if (namedFuelOf(id)) h += item('m-hearth', t('details.burn'), away ? town : namedBlock(st.cs, id));
   if (bundleOutfitOf(id)) h += item('m-use', t('details.unlock_outfit'), bundleUseBlock(st.cs, id) ? t('details.why_owned') : '');

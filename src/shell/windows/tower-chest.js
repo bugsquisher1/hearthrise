@@ -113,6 +113,9 @@ export function useAllCount(tw, k) {
 /** Why Use is off now, said above it, or '' when the server is to judge; `opened`: the last press's answer stands here. Pure over the server's record. */
 export function useBlock(cs, tw, k, opened = false) {
   const c = tw && tw.chest;
+  /* this hero holds none at all, and other heroes do: said, never "Last key used" (playtest loop 14: 3 still held; the families' count is every hero's) */
+  const others = c && !(c.keys || []).some((x) => x.heldAll > 0) && Array.isArray(c.families) ? c.families.reduce((n, f) => n + (f.held || 0), 0) : 0;
+  if (c && (!k || k.heldAll < 1) && others > 0) return t('tower.off_others', { count: whole(others) });
   if (!c || !k || k.heldAll < 1) return t(opened ? 'tower.off_last_key' : 'tower.off_no_key');
   const h = huntOf(cs);
   if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));

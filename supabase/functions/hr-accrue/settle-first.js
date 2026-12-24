@@ -91,7 +91,7 @@ export async function settleBeforeMutate(o) {
   }
   return {
     proceed: true,
-    env: (collect.outcome === 'paid' && collect.env) ? collect.env : env,
+    env: collect.env || env,
     version: gate.version ?? env.version,
     collected: collect.receipt || null,
     reason: collect.reason || null,

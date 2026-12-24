@@ -226,15 +226,15 @@ function findPiece(o) {
   for (const slot of open) {
     const worn = eq[slot] ? ITEMS[eq[slot]] : null, jewel = !ARMOUR_SLOTS.includes(slot);
     const pool = jewel ? jewels().get(slot) : piecesFor(slot, w).filter((id) => weightFits(worn, ITEMS[id], o.chosen));
-    const found = pool.filter((id) => fitsLevel(ITEMS[id], level))
-      .map((id) => ({ id, it: ITEMS[id], where: wherePlaces(id)[0] || null })).filter((x) => x.where && x.where.place);
-    const now = found.filter((x) => meets(x.it, o.skills, level)).sort((a, b) => (b.it.tier || 0) - (a.it.tier || 0) || (b.it.reqLv || 0) - (a.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
-    const later = found.filter((x) => !meets(x.it, o.skills, level)).sort((a, b) => (a.it.reqLv || 0) - (b.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
-    const p = now[0] || later[0];
+    const found = pool.filter((id) => fitsLevel(ITEMS[id], level)).map((id) => ({ id, it: ITEMS[id], now: meets(ITEMS[id], o.skills, level), where: null }));
+    const now = found.filter((x) => x.now).sort((a, b) => (b.it.tier || 0) - (a.it.tier || 0) || (b.it.reqLv || 0) - (a.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
+    const later = found.filter((x) => !x.now).sort((a, b) => (a.it.reqLv || 0) - (b.it.reqLv || 0) || (a.id < b.id ? -1 : 1));
+    /* best first, and only down to the first one with a place: a drop's words read every ground's table, 15 ms for a shelf of them on each second the report stood open (12-23) */
+    const p = now.concat(later).find((x) => { x.where = wherePlaces(x.id)[0] || null; return !!x.where && !!x.where.place; });
     if (!p) continue;
     const label = ((EQUIP_SLOT_META[slot] || {}).label || slot).replace(/ \d$/, '').toLowerCase();
     const kind = jewel ? label : t('summary.find_kind', { weight: t('summary.weight_' + w), slot: label });
-    return { kind: 'find', title: t(now[0] ? 'summary.find_gear' : 'summary.find_gear_at', { item: itemName(p.id), what: kind, level: p.it.reqLv || 1 }),
+    return { kind: 'find', title: t(p.now ? 'summary.find_gear' : 'summary.find_gear_at', { item: itemName(p.id), what: kind, level: p.it.reqLv || 1 }),
       words: p.where.words, icon: p.id, place: p.where.place };
   }
   return null;

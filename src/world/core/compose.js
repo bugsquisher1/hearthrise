@@ -426,7 +426,7 @@ function standingOf(map, book, tables, T) {
  * @param {object} map       compileMap() output
  * @param {object} book      createBook()
  * @param {{hero: {x:number,y:number}|null, name?: string, title?: string|null, roofAlpha?: object, seeThrough?: Record<string, number>|null, t?: number,
- *          units?: object[], props?: object[], snow?: Int16Array, bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
+ *          units?: object[], props?: object[], bubbles?: object[], glowPhase?: 0|1, mark?: {x:number,y:number}|null, objectSwap?: Object<string, string>|null,
  *          stillIdle?: boolean, ambientHide?: Object<string, boolean>|null, bumpSeed?: number, marks?: {kind: string, tiles?: number[][], x?: number, y?: number, fill: number, alpha: number}[],
  *          lifeTint?: object|null, ambientPlay?: Object<string, {anim: string, age: number}>|null}} state
  *                           hero in tile coords (fractional while moving); t = ms clock for idle clips; stillIdle: idle clips hold frame 0;
@@ -469,9 +469,6 @@ export function composeFrame(map, book, state, view, tables, T) {
     }
     return d;
   }
-
-  const snow = state.snow;   // the season's snow (src/world/town-snow.js): flat, under all other ground art; `life` keeps it out of every tap (hitsUnder)
-  if (snow) for (let i = 0; i < snow.length; i += 3) if (near(snow[i] * T, snow[i + 1] * T, T, T)) place('season_snow', snow[i], snow[i + 1], { kind: 'life', i: snow[i + 2] });
 
   // Rock: a face where you can stand south of it; otherwise a raised void top
   // with a capstone on every edge that meets the floor. A painted ground draws its own.
@@ -730,7 +727,7 @@ export function composeFrame(map, book, state, view, tables, T) {
       blend: s.blend === 'add' ? 'add' : 'over', angle: Number.isFinite(e.angle) ? e.angle : 0, alpha });
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
-  return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, vignette: map.outdoor, points },
+  return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, points },
     plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
     drops: drops.sort((a, b) => Number(a.item.startsWith('seal:')) - Number(b.item.startsWith('seal:'))),   // a seal is painted last: it is the find
     atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true }) : null };

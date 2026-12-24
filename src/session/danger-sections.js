@@ -6,6 +6,9 @@
 //                         sent none. `risk` is the plan's stance (null: none, the tier path); `playing.from` the stance the open hunt froze,
 //                         `playing.risk` the stance it stands at now (a death settles it one notch safer). `limit` the plan's Depth Limit and
 //                         `playing.limit` the one the open hunt froze; `deepest` the deepest step ever held on a ground, `deaths` its last death.
+//                         `party` { hunt: { open, held } }, in a party only: the step the whole party opens at there, and the step it last held
+//                         with every seat there where that decides it, else null (1995-full-party-start.sql)
+//   nextOpen(d, hunt)     { open, held } of the next hunt there with every seat, the server's; null outside a party
 //   riskOn(cs, hunt)      the Risk this hero plays on a scale ground (the server's plan; no pick = the default); null off the scale or with no section
 //   onScale(hunt)         the ground plays the scale (src/data/danger.js DANGER_GROUNDS); everywhere else the tier path is unchanged
 //   depthOf(hunt, step)   { depth, of }: the step as "Depth N of 20" on the ground's band (src/core/bands.js depthAt: cut evenly in absolute steps, 12-targets.md 3.1), never the raw step (Tyler 2026-11-22: "is it going
@@ -99,6 +102,12 @@ export function riskOn(cs, hunt) {
   return d ? d.risk || DEFAULT_RISK : null;
 }
 
+/** Where the whole party opens on `hunt` the next time: { open, held }, or null outside a party, on a ground the hero never held a step on and while every
+    seat hunts there. */
+export function nextOpen(d, hunt) {
+  return d && Object.hasOwn(d.party, hunt) ? d.party[hunt] : null;
+}
+
 /** The same read over a raw section object. */
 export function parseDanger(raw) {
   if (!isObj(raw)) return null;
@@ -108,11 +117,13 @@ export function parseDanger(raw) {
   const deaths = Object.fromEntries(Object.entries(isObj(raw.deaths) ? raw.deaths : {}).filter(([k, v]) => ID.test(k) && Array.isArray(v) && step(v[0]) !== null && step(v[1]) !== null)
     .map(([k, v]) => [k, Object.freeze({ step: v[0], at: v[1] })]));
   const limit = (v) => (depthLimitOk(v) ? v : DEPTH_LIMIT.start);
+  const party = {};
+  if (isObj(raw.party)) for (const [k, v] of Object.entries(raw.party)) if (ID.test(k) && isObj(v) && step(v.open) !== null) party[k] = Object.freeze({ open: v.open, held: step(v.held) });
   const p = raw.playing;
   const playing = isObj(p) && ID.test(String(p.hunt)) && stance(p.from) && step(p.step) !== null
     ? Object.freeze({ hunt: p.hunt, from: p.from, risk: stance(p.risk) || p.from, start: step(p.start), step: p.step, cool: step(p.cool) || 0, limit: limit(p.limit) })
     : null;
-  const out = Object.freeze({ risk: stance(raw.risk), limit: limit(raw.limit), held: steps(raw.held), deepest: steps(raw.deepest), deaths: Object.freeze(deaths), playing });
+  const out = Object.freeze({ risk: stance(raw.risk), limit: limit(raw.limit), held: steps(raw.held), deepest: steps(raw.deepest), deaths: Object.freeze(deaths), party: Object.freeze(party), playing });
   SEEN.set(raw, out);
   return out;
 }

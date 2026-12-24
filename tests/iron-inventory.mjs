@@ -22,6 +22,8 @@
 //         piece, through the chest verbs piece-acts.js imports on need (off the town's load, tools/build-site.mjs SITE-10); none open, ONE hr_piece_store
 //   II-10 an empty equipment slot shows what goes there: every slot has its own drawn silhouette (the two rings share one), on the icons' 32 px grid
 //         and light enough to read in its socket; a ring has a hole. A hover on one shows the slot's name, on the new screen only
+//   II-11 stacks and Rares deposited together and the Rares refused: the answer says what moved and why the rest didn't, and nothing that moved reads as refused
+//   II-12 a key's Deposit: ONE hr_key_ring_store for the whole count, Storage's own words when it is full, and nothing sent while the hero hunts
 // Exit: 0 green · 1 a check failed · 2 harness error.
 // ci-step: client-guards | Iron inventory - its tabs, its sums, its docks and its words
 // ci-run: node tests/iron-inventory.mjs
@@ -45,6 +47,8 @@ import * as Acts from '../src/shell/windows/inventory/piece-acts.js';
 import { t } from '../src/render/player-text.js';
 import { styleWords } from '../src/shell/bag-model.js';
 import * as OpenChest from '../src/shell/open-chest.js';
+import * as Picks from '../src/shell/windows/inventory/rare-picks.js';
+import * as Ring from '../src/shell/windows/inventory/key-ring.js';
 import { decodePNG } from '../tools/world-art/png.mjs';
 
 const ids = Object.keys(ITEMS), junk = ids.filter((id) => kindOf(id) === 'junk');
@@ -206,6 +210,43 @@ export async function chestChecks(o = {}) {
   return bad;
 }
 
+/** II-11 (async too): stacks and Rares deposited together, the Rares refused. `o.putAway`, `o.putWords`: a planted defect. */
+export async function halfChecks(o = {}) {
+  const bad = [], must = (ok, say) => { if (!ok) bad.push('II-11 ' + say); }, rare = (n) => ({ id: '22222222-2222-4222-8222-' + String(n).padStart(12, '0') });
+  const run = async (stacks, rares, no) => {
+    const account = { server: { rpc: async (name, args) => (name === 'hr_bank_move_many' ? { ok: true, body: { ok: true, count: args.p_items.length } } : { ok: true, body: no() ? { ok: false, error: 'hunt_open' } : { ok: true } }) } };
+    return (o.putAway || Picks.putAway)({ account, cs: { slot: 0, status: 'ready', read: () => null, load: async () => {}, resync: async () => {} } }, stacks, rares, null);
+  };
+  const said = (r) => (o.putWords || Picks.putWords)(r, null), two = ['wolf_pelt', 'coal'], many = Array.from({ length: 201 }, (_, i) => rare(i));
+  const half = await run(two, [rare(1)], () => true);
+  must(half.ok === true && half.count === 2 && !half.pieces.length && !!half.stopped, 'two stacks in and the Rare refused answered ' + JSON.stringify(half));
+  if (half.ok) must(said(half).startsWith('Deposited 2 stacks') && said(half).length > 'Deposited 2 stacks · '.length, 'a deposit that stopped half way reads ' + JSON.stringify(said(half)));
+  let n = 0;
+  const part = await run([], many, () => ++n > 1);
+  must(part.ok === true && part.pieces.length === 200 && !!part.stopped, 'the second 200 Rares refused answered ' + JSON.stringify([part.ok, part.pieces && part.pieces.length]));
+  const none = await run([], [rare(1)], () => true), all = await run(two, [rare(1)], () => false);
+  must(none.ok === false && none.error === 'hunt_open', 'a deposit that moved nothing answered ' + JSON.stringify(none));
+  must(all.ok === true && !all.stopped && said(all) === 'Deposited 2 stacks, 1 Rare', 'a whole deposit reads ' + JSON.stringify(all.ok ? said(all) : all));
+  return bad;
+}
+
+/** II-12 (async too): the Key Ring's Deposit. `o.deposit`: a planted defect. */
+export async function ringChecks(o = {}) {
+  const bad = [], must = (ok, say) => { if (!ok) bad.push('II-12 ' + say); };
+  const press = async (body, hunt) => {
+    const calls = [], sc = { pending: false, msg: '' }, env = { key_ring: { unlocked: true, offer: null, keys: [{ item: 'tower_key_bronze', qty: 2 }] }, hunt };
+    const cs = { slot: 1, status: 'ready', read: (k) => env[k] ?? null, load: async () => {}, resync: async () => {} };
+    await (o.deposit || Ring.depositRingKey)({ sc, cs, account: { server: { rpc: async (name, a) => { calls.push([name, a.p_slot, a.p_item, a.p_qty]); return { ok: true, body }; } } } }, () => {});
+    return { calls, msg: sc.msg };
+  };
+  const ok = await press({ ok: true }, null), full = await press({ ok: false, error: 'bank_full' }, null);
+  must(same(ok.calls, [['hr_key_ring_store', 1, 'tower_key_bronze', 2]]) && ok.msg === 'Deposited 1 stack', 'a key\'s Deposit sent ' + JSON.stringify(ok));
+  const out = await press({ ok: true }, { session_id: 'h1', ended: false });
+  must(!out.calls.length, 'a key was sent to Storage from a hunt');
+  must(full.msg === 'Storage full', 'a full Storage reads ' + JSON.stringify(full.msg));
+  return bad;
+}
+
 async function selftest() {
   let n = 0;
   const say = (ok, words) => { if (!ok) n += 1; console.log((ok ? '  ok    ' : '  FAIL  ') + words); };
@@ -244,6 +285,11 @@ async function selftest() {
   say(red({ styleWords: () => 'Style: a Ranger, bar updated' }, 'II-8'), 'II-8: the old Equip notice is red');
   say((await chestChecks({ noteOpenChest: () => {} })).length > 0, 'II-9: a Deposit that forgets the open chest is red');
   say((await chestChecks({ actPiece: (st, a, el, r, send, tell) => Acts.actPiece(st, a, el, r, (run, ...w) => send(async () => ({ ok: true }), ...w), tell) })).length > 0, 'II-9: a Deposit that never reaches the chest verbs is red');
+  say(!(await ringChecks()).length, 'II-12: the tree is green');
+  say((await ringChecks({ deposit: async () => {} })).length > 0, 'II-12: a Deposit that sends nothing is red');
+  say(!(await halfChecks()).length, 'II-11: the tree is green');
+  say((await halfChecks({ putAway: async (...a) => { const r = await Picks.putAway(...a); return r.stopped || r; } })).length > 0, 'II-11: a refusal said alone over stacks that moved is red');
+  say((await halfChecks({ putWords: (r) => Picks.putWords({ ...r, stopped: null }) })).length > 0, 'II-11: a refusal nobody hears of is red');
   const kit = (name) => readFileSync(new URL(name, KIT));
   say(slotChecks({ file: (n2) => kit(n2 === 'sil-belt.png' ? 'sil-gloves.png' : n2) }).some((b) => b.includes('look the same')), 'II-10: two slots with one picture are red');
   say(slotChecks({ dim: 0.35 }).some((b) => b.includes('too dark')), 'II-10: a silhouette as dark as its socket is red');
@@ -256,7 +302,7 @@ async function selftest() {
 try {
   if (process.argv.includes('--selftest')) process.exitCode = await selftest();
   else {
-    const bad = checks().concat(slotChecks(), await chestChecks());
+    const bad = checks().concat(slotChecks(), await chestChecks(), await halfChecks(), await ringChecks());
     for (const b of bad) console.log('  ✗ ' + b);
     console.log(bad.length ? `iron-inventory: ${bad.length} problem(s)` : '✓ iron-inventory: every item has one tab, the junk sale spares locks and gear, the worn set adds up, the docks clear the HUD, and Storage keeps its bag');
     process.exitCode = bad.length ? 1 : 0;

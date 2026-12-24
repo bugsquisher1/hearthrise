@@ -12,7 +12,7 @@
 // On ok the hero is taken from the answer's envelope (rule 11); a refusal re-reads once (A20).
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { newIdem } from './catch-up.js';
 
 const KINDS = new Set(['hunt', 'work']);
@@ -51,6 +51,9 @@ export function setTimeRule(account, cs, kind, upTo) {
     choices, or 0 for Not now. */
 export function answerTimeOffer(account, cs, upTo, kind = null) {
   if (!ready(account, cs) || !blocks(upTo) || !(kind === null || OFFER_KIND.test(kind))) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return askVia(cs, 'time_offer', () => press(cs, () => account.server.rpc('hr_time_offer_answer',
-    { p_slot: cs.slot, p_up_to: upTo, p_idem: newIdem(), p_kind: kind })));
+  return askVia(cs, 'time_offer', async () => {
+    const r = await press(cs, () => account.server.rpc('hr_time_offer_answer', { p_slot: cs.slot, p_up_to: upTo, p_idem: newIdem(), p_kind: kind }));
+    if (r.ok) await rereadOthers(account, cs);   // it answers for every hero
+    return r;
+  });
 }

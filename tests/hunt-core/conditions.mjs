@@ -522,6 +522,11 @@ const cases = {
       if (!row || row.slot.action.id !== M.AD.moveOf(d, 'mend')) return 'a Staff\'s saved Clear Spring plays ' + (row ? row.slot.action.id : 'nothing') + ' on ' + d;
       if (M.cond.slotProblem(row.slot)) return 'a Staff\'s saved Clear Spring reads as a refused slot on ' + d;
     }
+    /* a count the weapon's own smaller area can hardly meet is read as its suggested one (the review 2026-12-24: a bow's Raking Shot at 3, on a crossbow);
+       one it can meet stands, and so does a count saved on the move itself */
+    const at = (d, id, op, n) => { const s = M.cond.heroSlots([ab(id, [c('enemies_in_aoe', op, n)])], 'ranger', (x) => M.AD.moveOf(d, x))[0].slot; return s.action.id + ' ' + s.conditions[0].op + s.conditions[0].value; };
+    const counts = [['crossbow', 'raking_shot', 'gte', 3], ['sword', 'turning_cut', 'gte', 6], ['dual_axe', 'turning_cut', 'gte', 5], ['crossbow', 'raking_shot', 'lt', 3], ['crossbow', 'skewer', 'gte', 3], ['ranged', 'raking_shot', 'gte', 3]].map((x) => at(...x)).join();
+    if (counts !== 'skewer gte2,cross_cut gte2,harrow gte5,skewer lt3,skewer gte3,raking_shot gte3') return 'a saved monster count on another weapon\'s own move reads ' + counts;
     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
     const got = ids(saved);
     return got.some((id) => M.AD.ABILITIES[id])
@@ -1312,6 +1317,11 @@ const cases = {
       const got = tag === 'action-ids' ? insertRows(acts, 'hr_hunt_action_ids') : between(from[tag] || sql, tag);
       if (got !== want) return 'the migration\'s ' + tag + ' block is stale (node tests/hunt-core/conditions.mjs --print)';
     }
+    /* THE COUNTS a swapped move reads (slotAs): the server's sizes are the engine's, one for every area move that took over from another */
+    let fit; try { fit = readFileSync(join(M.root, 'supabase/migrations/2000-bar-counts-fit.sql'), 'utf8'); } catch { return '2000-bar-counts-fit.sql is missing'; }
+    const tops = Object.fromEntries(Object.values(M.AD.ABILITIES).map((a) => [a.id, M.cond.areaTopOf({ action: { type: 'ability', id: a.id } }, null)]).filter(([, n]) => n > 1).sort(([a], [b]) => (a < b ? -1 : 1)));
+    const sizes = (/'(\{"cross_cut"[^']*)'::jsonb/.exec(fit) || [])[1];
+    if (sizes !== JSON.stringify(tops).replace(/:/g, ': ').replace(/,/g, ', ') || !fit.includes("to_jsonb(" + M.AD.ABILITY_RULES.areaMin + ")")) return 'the server\'s area sizes are not the engine\'s: ' + sizes + ' against ' + JSON.stringify(tops);
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
     /* the chain end's bar rule (1181-prep-bar-one-rule.sql hr_hunt_place_bar, read by the view and the preset read; one ⟦starter-bar⟧ block) */
     const sb = [...roles.matchAll(/-- ⟦starter-bar⟧\n\s*v_def := v_def \|\| '([^\n]*)'::jsonb;\n\s*-- ⟦\/starter-bar⟧/g)].pop();
@@ -1434,6 +1444,9 @@ const mutants = [
     edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
   { name: 'a Staff\'s saved Clear Spring keeps its runes on a weapon whose recovery spends none, and plays nothing there', case: 'saved-bar-untouched',
     edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
+  { name: 'a crossbow\'s Skewer keeps the bow\'s 3 monsters', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' && c.value > top ?"]] },
+  { name: 'a count the axes\' own ring can meet is lowered too', case: 'saved-bar-untouched', edits: [['src/core/hunt/conditions.js', "c.op === 'gte' && c.value >= top ?", "c.op === 'gte' ?"]] },
+  { name: 'the server\'s bar reads the crossbow\'s count by another size', case: 'sql-rows', edits: [['supabase/migrations/2000-bar-counts-fit.sql', '"skewer": 3', '"skewer": 4']] },
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

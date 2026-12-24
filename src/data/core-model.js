@@ -283,7 +283,7 @@ export const ARMOUR_MITIGATION = Object.freeze({
                                ATTACKER (MONSTERS[*].level): 200 = 0.2 x level
      blockMult                 a blow a shield-holding hero turns aside pays this
                                many times the Defense XP
-   Magic is mana spent x 1.5 x the ability's multiplier (hunt-xp.js). Combat XP is
+   Magic is written mana x 1.5 x the ability's multiplier (hunt-xp.js). Combat XP is
    not scaled by the pacing dial (pacing.js PACE_EXEMPT_SKILLS): the curve was
    fitted to these numbers as paid. */
 export const COMBAT_XP = Object.freeze({

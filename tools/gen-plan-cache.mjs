@@ -9,7 +9,7 @@
 //   node tools/gen-plan-cache.mjs          (re)write the files (pass 1, then pass 2: see PASS 2 below)
 //   node tools/gen-plan-cache.mjs --check  exit 1 if a file is not what it would write
 //   node tools/gen-plan-cache.mjs --selftest  four hand edits per file must each read stale (+ clean/CRLF controls)
-//   ... --pass=1|2                         one pass only
+//   ... --pass=1|2|3                       one pass only
 //
 // WHAT IT DOES TO EACH FUNCTION IN `FNS`: nothing but its language. A `LANGUAGE sql` function with a `SET` clause is
 // never inlined, and PostgreSQL 17 (production) parses, rewrites and plans its body again for EVERY statement
@@ -55,6 +55,14 @@
 // A set-returning body becomes `return query <body>` (rows compared as a multiset: a SQL function's row order is no
 // contract). Still left, each for a guard that cannot move here: hr_hunt_member_read, hr_shop_view (full-chain
 // mutants patch them in their own files, see above). Volatile SQL (hr_admitted, an RLS predicate) is not this class.
+//
+// PASS 3 (claude/project-thread-on6529, 2026-12-24) WRITES supabase/migrations/2220-town-plan-cache.generated.sql: the town's
+// reads and what every request asks, which no settle calls, so passes 1 and 2 never saw them. With 150 players online the town
+// read was the largest single statement, and most of it was planning. hr_admitted is here after all: every RPC asks it, the
+// town read once a walker. It is VOLATILE and stays so; its text is verbatim. hr_town_bodies_at is not: one plan
+// for a hero and for a whole town is a bad plan for both, so 2221-town-bodies-read.sql restates it by hand. hr_town_look stays SQL
+// (a look is read once a minute a hero, and tests/town-walk.mjs plants its mutant in the file that wrote it). A guard that applies
+// one of these functions' older files again puts the SQL bodies back first (tests/_plan-cache.mjs).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Settle budget — calls a watched 4-hero settle may make; the plan-cache files change no byte"):
 //  WHAT ONE WATCHED SETTLE MAY CALL (lane/c-settle-cost-2, 2026-10-30): tools/settle-cost.mjs's viewed door
@@ -104,6 +112,7 @@ const SETS = {
            union select unnest(array[null, '', 'nope', 'melee', 'ranger', 'mage', 'healer', 'tank', 'accrue:probe'])) t(x)`,
   'timestamp with time zone': `select x from unnest(array[now(), now() - interval '1 day', now() + interval '1 day', null]::timestamptz[]) x`,
   'text[]': `select x::text[] from unnest(array[null, '{}', '{melee}', '{ranger}', '{mage,healer}', '{melee,ranger,mage,healer}', '{healer,healer}']) x`,
+  boolean: `select x from unnest(array[true, false, null]) x`,
   hunt_sessions: `select h from public.hunt_sessions h order by h.entered_at desc limit 100`,
 };
 
@@ -141,6 +150,36 @@ const PROBE2 = {
     `select x from unnest(array[null, 'tally_pay:1', 'tallyXpay:1', 'supply_buy', 'vendor_cover', 'loot_sell', 'stamina_refill:1', 'stamina_refillX1',
              'blessing_buy:2', 'hero_rename:3', 'storage_chest:4', 'farm_plant', 'vendor_sell', 'vendor_sell_many', 'create_character', 'x']) x`,
     `select x from unnest(array[null, ${ZERO}]) x`],
+};
+
+/* PASS 3: the file, its functions (sorted) and the probe sets SETS cannot draw. */
+export const FILE3 = '2220-town-plan-cache.generated.sql';
+const OUT3 = join(ROOT, 'supabase', 'migrations', FILE3);
+export const FNS3 = [
+  'hr_admitted', 'hr_hearth_fire_size', 'hr_hearthrise_next', 'hr_name_fold', 'hr_town_doing', 'hr_town_extras',
+  'hr_town_held', 'hr_town_live', 'hr_town_live_of', 'hr_town_me', 'hr_town_shows_of', 'hr_town_station_for',
+  'hr_town_work_kind', 'hr_town_works_goal', 'hr_town_works_stage', 'hr_town_works_stages',
+];
+const MAPS = `select x from (select map_id from public.hr_town_maps union select unnest(array[null, 'nope'])) t(x)`;
+const KINDS = `select x from (select distinct kind from public.hr_activities union select unnest(array[null, 'idle', 'trade', 'combat', 'nope'])) t(x)`;
+const LADDERS = `select x from (select stage_at from public.hr_town_works union select unnest(array[null, '{}'::bigint[]::text, '{0}', '{0,10}', '{0,7,100}', '{0,0}'])::bigint[]) t(x)`;
+/* Amounts, given and asked for, never the players' own: two such arguments are every pair, and a pair a player squared is minutes on live. */
+const AMOUNTS = `select x from unnest(array[null, -5, 0, 1, 7, 49, 50, 99, 100, 101, 5000, 200000000]::bigint[]) x`;
+const PROBE3 = {
+  hr_hearth_fire_size: [AMOUNTS, AMOUNTS, `select x from unnest(array[null, -1, 0, 1, 2, 5, 1000]::int[]) x`],
+  hr_admitted: [`select x from (select id from auth.users union select user_id from public.player_state union select user_id from public.hr_bans
+           union select user_id from public.hr_account_deletions union select unnest(array[null, ${ZERO}])) t(x)`],
+  hr_name_fold: [`select x from (select name from public.character_names union select display_name from public.profiles
+           union select unnest(array[null, '', 'Aldric', 'АВС', 'aaaa', 'B0b 4 Prez!', 'Ünïcode', 'a b-c_d'])) t(x)`],
+  hr_town_extras: [MAPS],
+  hr_town_held: [MAPS],
+  hr_town_live_of: [KINDS],
+  hr_town_shows_of: [MAPS],
+  hr_town_station_for: [MAPS, KINDS, `select x from (select activity_id from public.hr_activities where kind <> 'combat' union select unnest(array[null, 'nope'])) t(x)`],
+  hr_town_work_kind: [KINDS],
+  hr_town_works_goal: [`select x from (select project_id from public.hr_town_works union select unnest(array[null, 'nope'])) t(x)`],
+  hr_town_works_stage: [LADDERS, AMOUNTS],
+  hr_town_works_stages: [LADDERS, AMOUNTS],
 };
 
 const md5 = (s) => createHash('md5').update(s.replace(/\r/g, ''), 'utf8').digest('hex');
@@ -232,7 +271,7 @@ function probeSql(f) {
     compared as a sorted array of row texts. Counts the inputs on which the two images answer differently. */
 function probeSql2(f) {
   const types = f.argtypes;
-  const own = PROBE2[f.proname] || [];
+  const own = PROBE2[f.proname] || PROBE3[f.proname] || [];
   const from = []; const args = [];
   let i = 0;
   if (types[0] === 'uuid' && types[1] === 'integer' && !own.length) { from.push(`(${SETS.who}) w(a1, a2)`); args.push('w.a1', 'w.a2'); i = 2; }
@@ -251,13 +290,14 @@ function probeSql2(f) {
 }
 
 /** Read each pre-image from `db` (a replay of the chain up to the file before this one). Pass 1 (`FNS`) takes STABLE
-    scalar SQL functions only; pass 2 (`FNS2`, `{ pass: 2 }`) STABLE or IMMUTABLE ones, scalar or set-returning. */
+    scalar SQL functions only; pass 2 (`FNS2`, `{ pass: 2 }`) STABLE or IMMUTABLE ones, scalar or set-returning; pass 3 (`FNS3`)
+    the same and hr_admitted, the one VOLATILE body. */
 export async function readPreImages(db, { pass = 1 } = {}) {
   const out = [];
   /* every type and function name printed schema-qualified (public.hunt_sessions, public.hr_x(..)): the file never
      leans on the search_path it is applied under */
   await db.exec('set search_path = pg_catalog');
-  for (const name of pass === 2 ? FNS2 : FNS) {
+  for (const name of [null, FNS, FNS2, FNS3][pass]) {
     const r = await db.query(`select p.proname, pg_get_function_arguments(p.oid) args, p.oid::regprocedure::text sig,
         pg_get_function_result(p.oid) result, l.lanname, p.provolatile, p.prosecdef, p.proisstrict, p.proleakproof, p.proparallel,
         p.procost, p.prorows, p.proretset, p.proconfig, p.prosrc, p.proargtypes::regtype[]::text[] argtypes, t.typtype
@@ -265,22 +305,45 @@ export async function readPreImages(db, { pass = 1 } = {}) {
        where n.nspname = 'public' and p.proname = $1`, [name]);
     if (r.rows.length !== 1) throw new Error(`${name}: ${r.rows.length} overloads in public (expected exactly one)`);
     const f = r.rows[0];
-    const shape = pass === 2
-      ? f.lanname === 'sql' && (f.provolatile === 's' || f.provolatile === 'i')
+    const shape = pass >= 2
+      ? f.lanname === 'sql' && (f.provolatile === 's' || f.provolatile === 'i' || (pass === 3 && name === 'hr_admitted'))
         && (f.proretset ? f.typtype === 'p' && /^TABLE\(/.test(f.result) : f.typtype !== 'c' && f.typtype !== 'p')
       : f.lanname === 'sql' && !f.proretset && f.provolatile === 's' && f.typtype !== 'c' && f.typtype !== 'p';
     if (!shape) {
-      throw new Error(`${name}: not a ${pass === 2 ? 'stable/immutable SQL function (scalar, or RETURNS TABLE)' : 'stable scalar SQL function'}`
+      throw new Error(`${name}: not a ${pass >= 2 ? 'stable/immutable SQL function (scalar, or RETURNS TABLE)' : 'stable scalar SQL function'}`
         + ` (${f.lanname}, retset ${f.proretset}, vol ${f.provolatile}, typtype ${f.typtype})`);
     }
     f.argtypes = (Array.isArray(f.argtypes) ? f.argtypes : String(f.argtypes).replace(/^\{|\}$/g, '').split(',')).map((x) => x.replace(/^"|"$/g, '').replace(/^public\./, ''));
     f.pre_md5 = md5(f.prosrc);
-    f.plbody = pass === 2 ? (f.proretset ? plpgsqlSetBody(f.prosrc) : plpgsqlBody(f.prosrc, FILE2)) : plpgsqlBody(f.prosrc);
+    const own = [null, FILE, FILE2, FILE3][pass];
+    f.plbody = f.proretset ? plpgsqlSetBody(f.prosrc, own) : plpgsqlBody(f.prosrc, own);
     f.post_md5 = md5(f.plbody);
     out.push(f);
   }
   await db.exec('reset search_path');
   return out;
+}
+
+/** §0 of every pass's file: each function is its pre-image or the file's own post-image. */
+function pinSql(fns) {
+  return `-- ── §0 PRECONDITIONS AND PINS — FAIL CLOSED ────────────────────────────────
+-- Each function is its measured pre-image (this tool read it) or this file's own post-image (a second apply).
+do $pin$
+declare r record; v_md5 text; v_lang text;
+begin
+  for r in select * from (values
+${fns.map((f) => `    ('public.${f.sig.replace(/^public[.]/, '')}', '${f.pre_md5}', '${f.post_md5}')`).join(',\n')}
+  ) as t(sig, pre, post) loop
+    if to_regprocedure(r.sig) is null then raise exception 'PRECONDITION: % is absent', r.sig; end if;
+    select md5(replace(p.prosrc, chr(13), '')), l.lanname into v_md5, v_lang
+      from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = to_regprocedure(r.sig);
+    if not ((v_lang = 'sql' and v_md5 = r.pre) or (v_lang = 'plpgsql' and v_md5 = r.post)) then
+      raise exception 'PIN: % is neither its pre-image (sql %) nor this file''s post-image (plpgsql %): % % - another file moved it; re-run tools/gen-plan-cache.mjs',
+        r.sig, r.pre, r.post, v_lang, v_md5;
+    end if;
+  end loop;
+end $pin$;
+`;
 }
 
 /** The migration text. */
@@ -338,32 +401,15 @@ export function buildSql(fns) {
 --   2027-02-10-settle-reads.sql. EDGE: none for this file. No begin/commit.
 -- ════════════════════════════════════════════════════════════════════════
 `);
-  L.push(`-- ── §0 PRECONDITIONS AND PINS — FAIL CLOSED ────────────────────────────────
--- Each function is its measured pre-image (this tool read it) or this file's own post-image (a second apply).
-do $pin$
-declare r record; v_md5 text; v_lang text;
-begin
-  for r in select * from (values
-${fns.map((f) => `    ('public.${f.sig.replace(/^public[.]/, '')}', '${f.pre_md5}', '${f.post_md5}')`).join(',\n')}
-  ) as t(sig, pre, post) loop
-    if to_regprocedure(r.sig) is null then raise exception 'PRECONDITION: % is absent', r.sig; end if;
-    select md5(replace(p.prosrc, chr(13), '')), l.lanname into v_md5, v_lang
-      from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = to_regprocedure(r.sig);
-    if not ((v_lang = 'sql' and v_md5 = r.pre) or (v_lang = 'plpgsql' and v_md5 = r.post)) then
-      raise exception 'PIN: % is neither its pre-image (sql %) nor this file''s post-image (plpgsql %): % % - another file moved it; re-run tools/gen-plan-cache.mjs',
-        r.sig, r.pre, r.post, v_lang, v_md5;
-    end if;
-  end loop;
-end $pin$;
-`);
+  L.push(pinSql(fns));
   return L.join('\n') + bodySql(fns, 1);
 }
 
 /** §1 and §2 of a pass's file: the bodies, then the executed self-check (pass 2 also pins a set-returning shape and
     probes with probeSql2). Pass 1's text is exactly what it always was (its file is APPLIED: --check holds it). */
 function bodySql(fns, pass) {
-  const tag = pass === 2 ? 'plan-cache-2' : 'plan-cache';
-  const probe = pass === 2 ? probeSql2 : probeSql;
+  const tag = [null, 'plan-cache', 'plan-cache-2', '2220'][pass];
+  const probe = pass >= 2 ? probeSql2 : probeSql;
   const L = [''];
   L.push(`-- ── §1 THE SAME BODIES, PLANNED ONCE PER BACKEND ─────────────────────────────`);
   for (const f of fns) L.push(createSql(f, 'plpgsql', f.plbody) + ';\n');
@@ -372,17 +418,17 @@ function bodySql(fns, pass) {
 -- Fails on the pre-image (every function still sql) and on any body, property or answer that moved.
 do $check$
 declare
-  c_probe constant uuid := '${pass === 2 ? '000000d6-0000-4000-a000-00005e77c0df' : '000000d6-0000-4000-a000-00005e77c0de'}';
+  c_probe constant uuid := '000000d6-0000-4000-a000-00005e77c0${[null, 'de', 'df', 'e0'][pass]}';
   r record; v jsonb; v_n int; v_ex text; v_total int := 0;
 begin
-  -- (a) THE SHAPE: plpgsql, the pinned body, every kept property${pass === 2 ? ' (a set-returning one stays set-returning)' : ''}.
+  -- (a) THE SHAPE: plpgsql, the pinned body, every kept property${pass >= 2 ? ' (a set-returning one stays set-returning)' : ''}.
   for r in select * from (values
-${fns.map((f) => `    ('public.${f.sig.replace(/^public[.]/, '')}', '${f.post_md5}', '${f.provolatile}', ${f.prosecdef}, ${f.proisstrict}, '${f.proparallel}', ${f.proconfig ? `'${JSON.stringify(f.proconfig).replace(/'/g, "''")}'` : 'null'}${pass === 2 ? `, ${f.proretset}` : ''})`).join(',\n')}
-  ) as t(sig, post, vol, secdef, isstrict, par, cfg${pass === 2 ? ', retset' : ''}) loop
+${fns.map((f) => `    ('public.${f.sig.replace(/^public[.]/, '')}', '${f.post_md5}', '${f.provolatile}', ${f.prosecdef}, ${f.proisstrict}, '${f.proparallel}', ${f.proconfig ? `'${JSON.stringify(f.proconfig).replace(/'/g, "''")}'` : 'null'}${pass >= 2 ? `, ${f.proretset}` : ''})`).join(',\n')}
+  ) as t(sig, post, vol, secdef, isstrict, par, cfg${pass >= 2 ? ', retset' : ''}) loop
     if not exists (select 1 from pg_proc p join pg_language l on l.oid = p.prolang
                     where p.oid = to_regprocedure(r.sig) and l.lanname = 'plpgsql' and md5(replace(p.prosrc, chr(13), '')) = r.post
                       and p.provolatile = r.vol and p.prosecdef = r.secdef and p.proisstrict = r.isstrict and p.proparallel = r.par
-                      and coalesce(to_jsonb(p.proconfig)::text, 'null') = coalesce(r.cfg::jsonb::text, 'null')${pass === 2 ? ' and p.proretset = r.retset' : ''}) then
+                      and coalesce(to_jsonb(p.proconfig)::text, 'null') = coalesce(r.cfg::jsonb::text, 'null')${pass >= 2 ? ' and p.proretset = r.retset' : ''}) then
       raise exception '${tag} §2(a): % is not this file''s plpgsql image with its properties kept', r.sig;
     end if;
   end loop;
@@ -480,31 +526,45 @@ export function buildSql2(fns) {
 -- ORDER: after 2027-02-11-db-retention.sql (the chain end). EDGE: none. No begin/commit.
 -- ════════════════════════════════════════════════════════════════════════
 `);
-  L.push(`-- ── §0 PRECONDITIONS AND PINS — FAIL CLOSED ────────────────────────────────
--- Each function is its measured pre-image (this tool read it) or this file's own post-image (a second apply).
-do $pin$
-declare r record; v_md5 text; v_lang text;
-begin
-  for r in select * from (values
-${fns.map((f) => `    ('public.${f.sig.replace(/^public[.]/, '')}', '${f.pre_md5}', '${f.post_md5}')`).join(',\n')}
-  ) as t(sig, pre, post) loop
-    if to_regprocedure(r.sig) is null then raise exception 'PRECONDITION: % is absent', r.sig; end if;
-    select md5(replace(p.prosrc, chr(13), '')), l.lanname into v_md5, v_lang
-      from pg_proc p join pg_language l on l.oid = p.prolang where p.oid = to_regprocedure(r.sig);
-    if not ((v_lang = 'sql' and v_md5 = r.pre) or (v_lang = 'plpgsql' and v_md5 = r.post)) then
-      raise exception 'PIN: % is neither its pre-image (sql %) nor this file''s post-image (plpgsql %): % % - another file moved it; re-run tools/gen-plan-cache.mjs',
-        r.sig, r.pre, r.post, v_lang, v_md5;
-    end if;
-  end loop;
-end $pin$;
-`);
+  L.push(pinSql(fns));
   return L.join('\n') + bodySql(fns, 2);
+}
+
+/** Pass 3's migration text (FILE3): its own header, then the pins and bodySql. */
+export function buildSql3(fns) {
+  const digest = createHash('sha256').update(fns.map((f) => f.proname + ':' + f.pre_md5).join('\n')).digest('hex');
+  return [`-- 2220-town-plan-cache.generated.sql (claude/project-thread-on6529, 2026-12-24): THE TOWN'S READS KEEP THEIR PLANS  (GENERATED - DO NOT EDIT)
+--
+--   Written by tools/gen-plan-cache.mjs --pass=3 from the replayed chain. Any hand edit FAILS \`node tools/gen-plan-cache.mjs --check\`.
+--   digest: ${digest}
+--   ${fns.length} functions.
+--
+-- STATUS: supabase/migration-notes/${FILE3}.json. ORDER: this name's sequence. One transaction, no begin/commit; §2 is its self-check.
+--
+-- WHY. PostgreSQL 17 plans a LANGUAGE sql body with a SET clause again on every call (2027-02-10-settle-plan-cache.generated.sql,
+--   2027-02-11-settle-plan-cache-2.generated.sql: the settle's helpers). The town's were never in a settle, so they kept that cost. With 150 players
+--   online on a local copy hr_town_view was the largest single statement of the database, and most of it was planning. The numbers are in the note.
+-- THE CONTRACT. Each function keeps its name, arguments, return type, volatility, SECURITY DEFINER, STRICT, PARALLEL, COST, ROWS and SET clauses
+--   (owner and grants are kept by CREATE OR REPLACE). Only its LANGUAGE moves, sql to plpgsql, around the SQL pre-image VERBATIM:
+--        scalar:          return (select hr_q.v from ( <pre-image> ) as hr_q(v) limit 1);
+--        set-returning:   return query <pre-image>;
+--   Every function here has a SET clause, so none was ever inlined: no call site loses an inlining, hr_admitted's policies included.
+-- §2, EXECUTED: every function is plpgsql with exactly the pinned body and kept properties, and answers exactly what its SQL pre-image answers,
+--   as text (a set-returning one: its rows as a sorted multiset), over inputs drawn from the database the file is applied to. The pre-images run
+--   as pg_temp copies and roll back with the probe.
+-- CONCURRENCY / IDEMPOTENCY. No row moves. CREATE OR REPLACE holds each function for the instant it swaps. A second apply finds every post-image.
+-- WHAT A PLAYER SEES. The same answers, sooner.   MONEY SURFACE: none.   COST: a cached plan a backend.
+-- SECURITY SURFACE. None added: who may call each, whose rights it runs with and its search_path are kept.
+-- UNDO. Each pre-image is in §2 verbatim: restate it under its own name. No data.
+-- GUARDS: tools/gen-plan-cache.mjs --check, tests/town-stands.mjs, this self-check.
+`, pinSql(fns)].join('\n') + bodySql(fns, 3);
 }
 
 /* Each pass: its file, its pre-images (the chain replayed up to the file before it) and its text. */
 const PASSES = [
   { file: FILE, out: OUT, pass: 1, build: buildSql },
   { file: FILE2, out: OUT2, pass: 2, build: buildSql2 },
+  { file: FILE3, out: OUT3, pass: 3, build: buildSql3 },
 ];
 
 /* THE CHECK'S VERDICT, one pure function so --selftest grades the code --check runs. */

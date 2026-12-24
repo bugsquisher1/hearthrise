@@ -28,7 +28,7 @@ import { refusalText } from '../../intent-words.js';
 import { notListableWords } from '../../market-words.js';
 import { marketBuy, marketCancel } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
-import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample, soldWords } from '../../market-model.js';
+import { MARKET_SORTS, BUY_CHIPS, planBuy, mostAffordable, browseRows, searchIds, rowWords, noneWords, ageWords, goldWords, priceSample, soldWords, twinKeys } from '../../market-model.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { viewOf, setView, readItem, rereadAll, searchSoon, holdGesture, dropGesture, cancelKey, cancelAsks, cancelWord } from './state.js';
 import { raresHtml, raresFindHtml, patchRares, actRares, RARES_KIND } from './rares.js';
@@ -202,7 +202,7 @@ function patchLine(root, ctx, page) {
   prop(root.querySelector('.hw-mk-sales-h'), 'hidden', !recent.length);
   const now = Date.now();
   rows(root.querySelector('.hw-mk-sales'), recent, {
-    key: (r) => String(r.at) + ':' + r.qty,
+    key: twinKeys((r) => String(r.at) + ':' + r.qty),
     build: () => element(ctx.doc, '<li class="hw-mk-sale"></li>'),
     patch: (li, r) => text(li, t('market.at_each', { qty: whole(Number(r.qty)), each: whole(Number(r.each)), at: ageWords(Date.parse(r.at), now) })),
   });

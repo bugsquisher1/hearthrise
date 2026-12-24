@@ -2,10 +2,9 @@
 // src/world/core/hunt-light.js — A HUNTING GROUND'S LIGHT AS HARD PIXELS (display only; rows: src/data/world/hunt-light.js).
 //
 // PURE. The canvas backend asks three things:
-//   lightOf(map)            the ground's row, or null (no row: the map's light kind, the outdoor vignette)
+//   lightOf(map)            the ground's row, or null (no row: the map's light kind, dark corners)
 //   rimSpans(w, h, cx, cy, rim)  the palette-banded vignette as row spans [x, y, w, n] in mask px, densest band last
 //   veilDensity(X, Y, W, H, veil)  how many of 16 px of --world-void cover world art px (X, Y) past a W x H px map
-//   rockRuns(map, materials)  the deep rock (wall cells with no floor beside them) the light's pools stop at
 // Nothing here reads a server value; every client draws the same ground.
 // ════════════════════════════════════════════════════════════════════════
 import { HUNT_LIGHT, EDGE_VEIL } from '../../data/world/hunt-light.js';
@@ -62,29 +61,3 @@ export function veilDensity(X, Y, W, H, T, veil = EDGE_VEIL) {
   const q = Math.min(1, d / (veil.tiles * T));
   return Math.min(veil.cap, Math.round(veil.cap * q * q));   // slow at the edge (the first tile carries the ground on), solid at the end
 }
-
-/**
- * The deep rock of compiled `map`: runs [x, y, w] (tiles) of wall cells (materials[ground].wall) with no open cell within
- * one tile. The light's pools are cut there, so a torch never rings the black above a wall.
- */
-export function rockRuns(map, materials) {
-  const out = [], w = map.w, h = map.h;
-  const open = (x, y) => x >= 0 && y >= 0 && x < w && y < h && map.mask[y * w + x] === 0;
-  const deep = (x, y) => {
-    const m = materials[map.ground[y * w + x]];
-    if (!m || !m.wall) return false;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (open(x + dx, y + dy)) return false;
-    return true;
-  };
-  for (let y = 0; y < h; y++) {
-    let x0 = -1;
-    for (let x = 0; x <= w; x++) {
-      const on = x < w && deep(x, y);
-      if (on && x0 < 0) x0 = x;
-      if (!on && x0 >= 0) { out.push([x0, y, x - x0]); x0 = -1; }
-    }
-  }
-  return out;
-}
-
-

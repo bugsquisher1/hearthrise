@@ -14,7 +14,7 @@
 // and batch to a heap budget; tests/hunt-core/pool.mjs proves the round trip (HB-4, with planted copies of this file) and the budget.
 // ════════════════════════════════════════════════════════════════════════
 import { writeSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 
 export const MUTANT_BATCH = 20;
 
@@ -39,6 +39,17 @@ const BATCH_ARG = '--mutant-batch=';
 const ANSWER = 'MUTANT-ANSWER ';
 export const inMutantBatch = (argv = process.argv) => argv.some((a) => a.startsWith(BATCH_ARG));
 
+/* BATCHES AT ONCE (2026-12-24): a batch keeps one core busy, and a job whose only guard is one of these left a runner's other three idle.
+   Such a job says how many run together (HR_MUTANT_BATCHES, client-guards-7); anywhere else, a developer's PC included, it is one. */
+export const batchesAtOnce = (env = process.env) => (/^[1-4]$/.test(env.HR_MUTANT_BATCHES || '') ? Number(env.HR_MUTANT_BATCHES) : 1);
+const runBatch = (args) => new Promise((done) => {
+  const out = { stdout: '', stderr: '', status: null };
+  const p = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  for (const k of ['stdout', 'stderr']) { p[k].setEncoding('utf8'); p[k].on('data', (d) => { out[k] += d; }); }
+  p.on('error', (e) => done({ ...out, stderr: String(e.message) }));
+  p.on('close', (code) => done({ ...out, status: code }));
+});
+
 /** `judge(mu)` → its answer for every mutant, in their order. Never returns in a batch child. */
 export async function judgeMutants(mutants, judge, { per = MUTANT_BATCH, argv = process.argv } = {}) {
   const mine = argv.find((a) => a.startsWith(BATCH_ARG));
@@ -53,15 +64,17 @@ export async function judgeMutants(mutants, judge, { per = MUTANT_BATCH, argv = 
     process.exit(0);
   }
   const whys = new Array(mutants.length);
-  for (let a = 0; a < mutants.length; a += per) {
-    const b = Math.min(a + per, mutants.length);
-    const r = spawnSync(process.execPath, [...process.execArgv, argv[1], ...argv.slice(2), BATCH_ARG + a + ':' + b], { encoding: 'utf8', maxBuffer: 1e8 });
-    for (const l of String(r.stdout || '').split('\n')) {
+  const batches = [];
+  for (let a = 0; a < mutants.length; a += per) batches.push([a, Math.min(a + per, mutants.length)]);
+  const one = async ([a, b]) => {
+    const r = await runBatch([...process.execArgv, argv[1], ...argv.slice(2), BATCH_ARG + a + ':' + b]);
+    for (const l of r.stdout.split('\n')) {
       if (!l.startsWith(ANSWER)) continue;
       try { const [i, why] = JSON.parse(l.slice(ANSWER.length)); if (Number.isInteger(i) && i >= a && i < b) whys[i] = why; } catch { /* a torn line: that mutant stays unanswered */ }
     }
-    const said = String(r.stderr || r.stdout || '').trim().split('\n').slice(-2).join(' | ').slice(0, 240);
+    const said = (r.stderr || r.stdout).trim().split('\n').slice(-2).join(' | ').slice(0, 240);
     for (let i = a; i < b; i++) if (whys[i] === undefined) whys[i] = 'HARNESS: mutants ' + a + '..' + (b - 1) + ' ran in a process that exited ' + r.status + ' with no answer for this one: ' + said;
-  }
+  };
+  await Promise.all(Array.from({ length: batchesAtOnce() }, async () => { while (batches.length) await one(batches.shift()); }));
   return whys;
 }

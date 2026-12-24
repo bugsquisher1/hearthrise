@@ -2054,7 +2054,7 @@ end $$;
    hr_start_inventory and hr_start_equipment stay what they were (the whole kit a no-pick first hero holds, read by the sell and
    market rules as "a kit item"); the generator proves the two views agree. */
 const { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET } = await imp('src/data/start-kit.js');
-const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '1951-crossbow-bolts-kit-lines.generated.sql');
+const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '1999-free-ammo-kit-lines.generated.sql');
 const kitLines = [];
 for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   for (const id of Object.keys(rows).sort()) {
@@ -2084,7 +2084,9 @@ for (const set of Object.keys(STARTER_SETS).sort()) {
      (hunt-roles.js roleForWeapon, ROLE_SKILL below: arrows to the bow, whetstones to the sword, axes and club, a rune to a
      caster). Written as `sets` on the hero line (null: every set, as food is); hr_create_character__as (1097-start-body.sql) pays a hero
      kit line only to a set it names. An ammo line no set spends is a kit item nobody uses, and fails here. The account kit (a seed, a
-     raw fish) is no weapon's and goes to the first hero whatever it fights with. */
+     raw fish) is no weapon's and goes to the first hero whatever it fights with.
+     THE FREE RUNG GOES TO EVERY HERO (the review, 2026-12-24): each is given the Practice Bow and Crossbow, and nothing sells, makes or drops their free
+     ammo, so a hero who first picked a sword and tried the bow stood in its hunt and never shot. */
   const { wornRoleKey, roleForWeapon } = await imp('src/data/hunt-roles.js');
   const ROLE_SKILL = { tank: 'melee', melee_dps: 'melee', ranger: 'ranged', mage: 'magic', healer: 'magic' };   // as tests/_role-wear.mjs, which start-kits.mjs holds the kit to
   const skillOf = {};
@@ -2094,7 +2096,8 @@ for (const set of Object.keys(STARTER_SETS).sort()) {
     if (!ROLE_SKILL[role]) die(`STARTER_SETS.${set} plays the role "${role}", which ROLE_SKILL gives no combat skill`);
     skillOf[set] = ROLE_SKILL[role];
   }
-  for (const l of kitLines.filter((x) => x.kit === 'hero' && (legalSlots.get(x.item_id) || new Set()).has('ammo'))) {
+  const { FREE_RUNGS } = await imp('src/data/supply-basics.js');
+  for (const l of kitLines.filter((x) => x.kit === 'hero' && !FREE_RUNGS.includes(x.item_id) && (legalSlots.get(x.item_id) || new Set()).has('ammo'))) {
     l.sets = Object.keys(STARTER_SETS).sort().filter((set) => ITEMS[l.item_id].reqSkill === skillOf[set]);
     if (!l.sets.length) die(`HERO_KIT.${l.item_id} is ammo no starter set's weapon spends (${ITEMS[l.item_id].reqSkill}): a kit carries only what its weapon spends`);
   }
@@ -2186,7 +2189,7 @@ const sqlKitLines = `-- ══════════════════�
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
 --   kit 'hero'      once a slot (account_kits 'hero:<slot>'), into that slot's first hero's bag; a line with \`sets\` only to a hero who
---                   picked one of them (ammo goes only to the sets whose weapon spends it, lane/qa13-orphans: no arrows for a Club)
+--                   picked one of them (a whetstone only to the sets whose weapon it hones; the free arrows and bolts to every hero, which holds the practice bow and crossbow)
 --   kit 'practice'  to every hero: the picked set's worn rows in their equip slot, every other practice row in the bag
 -- A pick is a set_id of these rows; default_set marks the set a hero made with no pick wears. Server-only: no client grant.
 -- \`loads\` (lane/recruits-ammo-talents, 2026-11-23), on a set's worn weapon line: the kit shot that weapon looses (hunt-roles.js

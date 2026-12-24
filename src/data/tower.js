@@ -72,7 +72,7 @@ export const TOWER_RULES = Object.freeze({
      floor's Level, at a gap of the floor's depth. Flipping it moves every room: re-measure the Tower (tests/tower-climb.mjs) */
   monsters: 'rows',
   minLevel: 10,
-  /* STARTING VALUES, MEASURED (the header): one Level a floor, and 1.6 Danger steps a floor (x1.0056 HP and blow a floor, x1.058 a band) */
+  /* STARTING VALUES, MEASURED (the header): one Level a floor, and 2.3 Danger steps a floor (`depthPm`) */
   steps: Object.freeze({ levelPm: 1000, depthPm: 2300 }),
   /* a Tower hour pays about half a hunting hour of Level XP at the reference rate (Tyler 2026-11-14: "the level xp isn't all that great") */
   pay: Object.freeze({ payPm: 500, refKillsHead: 300 }),

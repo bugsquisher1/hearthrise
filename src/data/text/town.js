@@ -17,16 +17,16 @@ export const TOWN_TEXT = Object.freeze({
     fell: '{name} was carried up',
     end_carried: 'Carried up, no XP lost',
     /* the same fall on its party's lines and panel (summary-model.js runFallWords) */
-    seat_carried: 'Carried up',
+    seat_carried: 'Carried Up',
     alert_carried: '{name} was carried up from the Catacombs and lost no XP.',
     /* the same for the others it brought home (party-end-lines.js cameHomeLine) */
     alert_home: 'Your party returned to town. {member} was carried up from the Catacombs and lost no XP.',
-    end_rooms: 'Rooms cleared: {rooms}',
+    end_rooms: 'Rooms Cleared: {rooms}',
   }),
   clan: Object.freeze({
     /* the alerts (src/shell/social-watch.js, 1127-clan-nudge.sql) */
-    invite_alert: '{by} invited you to {name}',
-    removed_alert: '{by} removed you from {name}',
+    invite_alert: '{by} invited you to {name}.',
+    removed_alert: '{by} removed you from {name}.',
     /* 1572-clan-basics.sql: a request to join, its yes, and a leader who stopped playing */
     request_alert: '{by} asked to join {name}',
     requests_alert: Object.freeze({ one: '1 request to join {name}', other: '{count} requests to join {name}' }),
@@ -71,7 +71,7 @@ export const TOWN_TEXT = Object.freeze({
     not_bought_by_the_shop_own_use_only: 'not bought by the shop, own use only',
     starting_kit: 'starting kit',
     gifts_and_trophies: 'gifts and trophies',
-    premium_rewards: 'premium rewards',
+    premium_rewards: 'Premium rewards',
     these_cant_be_sold_to_other_players: 'These can\'t be sold to other players{whynot}',
     not_tradeable: 'not tradeable',
     stacks_here_cant_be_sold_to_other: Object.freeze({ one: 'Not Tradeable: {kept} Stack', other: 'Not Tradeable: {kept} Stacks' }),
@@ -83,13 +83,13 @@ export const TOWN_TEXT = Object.freeze({
     storage_full_for_unsold_items_build: 'Storage has no room for unsold items. Build {name}.',
     the: 'the {name}',
     another_chest: 'another chest',
-    max_listings: 'Max listings: {limit}',
+    max_listings: 'Max Listings: {limit}',
     daily_limit_listings_resets_at: 'You\'ve made all {limit} listings for today. Resets in {left}.',
     listing_fee_gold: 'Listing fee: {need} gp',
     need_gold_have: 'Need {need} gp, have {have}',
     there_arent_that_many_left_at_that: 'There aren\'t that many left at that price.',
     only_are_left_at_that_price: Object.freeze({ one: 'Only {available} is left at that price.', other: 'Only {available} are left at that price.' }),
-    bag_full_send_it_to_storage: 'Your bag is full. Send it to Storage.',
+    bag_full_send_it_to_storage: 'Your bag is full. Send the item to Storage.',
     each_word: ' each',
     /* another player's Wanted in the bag's and Storage's tips and on Dispatch's line (src/shell/market-demand.js) */
     want_tip_k: 'Wanted',
@@ -110,14 +110,14 @@ export const TOWN_TEXT = Object.freeze({
   }),
   tally: Object.freeze({
     follow: 'Auto-Accept Leader\'s Tasks',
-    ask: '{who} took {task}. Take it too?',
+    ask: '{who} accepted {task}. Accept it too?',
     ask_someone: 'A party member',
     /* the cards of several own heroes for ONE take as one line (src/shell/tally-asks.js tallyAskText): {heroes} their names; Take answers each */
-    ask_heroes: '{who} took {task}. Should {heroes} take it too?',
+    ask_heroes: '{who} accepted {task}. Accept it for {heroes} too?',
     /* why a hero can't take it yet, said once, naming the heroes it holds back: {why} in the refusal's own words */
-    ask_why_heroes: '{heroes} can\'t take it yet. {why}',
-    own_wait: '{who} took {task}. It goes to {heroes} on the next hunt.',
-    own_full: '{who} took {task}. It goes to {heroes} when there is room.',
+    ask_why_heroes: '{heroes} can\'t accept it yet. {why}',
+    own_wait: '{who} accepted {task}. {heroes} will get it on the next hunt.',
+    own_full: '{who} accepted {task}. {heroes} will get it when a task slot is free.',
     /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
     paid_heroes: 'Tamsin paid {gold} to {count} heroes.',
     /* the same with the day's sealed caches among it: {caches} is caches_n, how many of the heroes got one */
@@ -150,8 +150,10 @@ export const TOWN_TEXT = Object.freeze({
     key_family: '{name} Keys',
     /* Why Use is off (the screen's own knowledge of the server's numbers; the server still judges). */
     off_no_key: 'Key not owned',
+    before_idle: '{name}: {qty} {item}, not in use',
     /* ...and right after the press that used it, under its loot */
     off_last_key: 'Last key used',
+    off_others: 'Key not owned. Keys on other heroes: {count}.',
     off_week: 'Weekly limit reached ({max})',
     /* The weapon families, as a label names them (gear-tiers.js WEAPON_FAMILIES keys; the crush family is "Hammer", Tyler 10-24). */
     family_sword: 'Sword',
@@ -168,7 +170,7 @@ export const TOWN_TEXT = Object.freeze({
     bar_keeper_tip: 'Keeper: {key}',
     /* a climb's end lines (src/shell/tower-words.js climbEnd) */
     end_best: '{floor} (+{plus})',
-    end_cleared: 'Floors cleared',
+    end_cleared: 'Floors Cleared',
     end_climbed: '{from} to {to}',
     end_spat: 'Knocked out',
     /* what stopped a climb (playtest loop 10): the floor's monsters beside the hero */
@@ -176,11 +178,11 @@ export const TOWN_TEXT = Object.freeze({
     end_ended: 'Ended',
     end_time: 'Floor time limit',
     end_member_out: 'Party member knocked out',
-    end_xp: 'XP lost',
+    end_xp: 'XP Lost',
     end_withheld: 'Key limit reached',
     end_not_dropped: '{count} not dropped',
     /* the gold a first climb past a landing paid (1375-tower-first-gold.sql) */
-    end_first: 'First-clear reward',
+    end_first: 'First-Clear Reward',
     gold: '{gold} gp',
     /* the climb's place on the board (the section's last.board): "Rank: #12 (+3)", "Passed: <the best-placed hero it passed>" */
     end_rank_up: '{rank} (+{plus})',

@@ -323,7 +323,7 @@ export function patchIron(root, ctx, sc, tab) {
   patchField(root, IK.btn(t('social.invite'), { act: 'so-name', off: sc.pending }), fullWords(ctx.account, cs, t('crew.room_made')));
   const foot = (own, idle) => draw($('.so-foot'), footHtml(sc, own, idle));
   if (at === 'invites') {
-    draw($('.so-letters'), inv.length ? inv.slice(0, 2).map((i) => letterHtml(ctx, cs, c, i, sc)).join('') : '<p class="so-none">' + esc(t('crew.no_invitations')) + '</p>');
+    draw($('.so-letters'), inv.length ? inv.map((i) => letterHtml(ctx, cs, c, i, sc)).join('') : '<p class="so-none">' + esc(t('crew.no_invitations')) + '</p>');
     draw($('.so-sent'), IK.sec(t('crew.sent_invitations')) + (asked.length ? asked.map((n) => { const press = cancelPress(c, n, sc, t('controls.cancel')); return press ? setRow('<b class="' + longName(n, 12).trim() + '">' + esc(n) + '</b>', press) : IK.row(n, t('crew.awaiting'), { sub: true }); }).join('') : '<p class="so-none">' + esc(t('crew.none_sent')) + '</p>'));
     foot('');
     settle(root, ctx, at);

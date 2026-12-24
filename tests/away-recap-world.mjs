@@ -247,7 +247,7 @@ try {
     const q = await enter('gatherer');
     const line = await cardOf(q, 30000);
     await q.shot('ar1-working');
-    step('AR-1 eight hours into a job are told', !!line && /Away 8h \d+m/.test(line) && /Tessel Catch Shrimp\. Done in 1h \d+m\./.test(line) && /All heroes are busy\./.test(line) && !/hunt/i.test(line), line);
+    step('AR-1 eight hours into a job are told', !!line && /Away 8h \d+m/.test(line) && /Tessel Catch Shrimp\. Time Remaining: 1h \d+m\b/.test(line) && /All heroes are busy\./.test(line) && !/hunt/i.test(line), line);
     await q.close();
   }
 
@@ -436,15 +436,15 @@ try {
       own: document.querySelector('[data-hs-win="away"] .haway-hero [data-hs-act="away-go"]')?.textContent || null }));
     await q.shot('ar10-card');
     /* Tyler 27-1 (2026-11-20, src/shell/carry-on.js): Carry on is the card's ONE gold press for the account; the hero's block keeps Hunt again */
-    step('AR-9 one card: what ended first, the hero\'s row, can it hunt now, Carry on its one press, Hunt again the hero\'s own under Details, nothing beside it',
+    step('AR-9 one card: what ended first, the hero\'s row, can it hunt now, Carry on its one press, Hunt Again the hero\'s own under Details, nothing beside it',
       /* the row's gold is what the purse kept (audit 2026-11-18 A6) */
       !!line && /^Away 14h \d+m Cardy ran out of stamina\. /.test(line) && /Cardy In town\. Reached Level \d+.*[\d,]+ gp/.test(line) && /stamina to hunt for |Out of stamina\. Full again/.test(line)
       && !!beside.hero && /^Cardy Meadowbrook Thicket/.test(beside.hero) && /Out of stamina/.test(beside.hero)
-      && !beside.summary && !beside.lines && JSON.stringify(beside.gold) === '["Carry on"]' && beside.own === 'Hunt again', JSON.stringify({ line, beside }));
+      && !beside.summary && !beside.lines && JSON.stringify(beside.gold) === '["Carry on"]' && beside.own === 'Hunt Again', JSON.stringify({ line, beside }));
     await q.page.click('[data-hs-win="away"] [data-hs-act="away-go"]');
     const went = await q.page.waitForFunction(() => !document.querySelector('[data-hs-win="away"]') && !!document.querySelector('[data-hs-act="leave"]'), null, { timeout: 30000 }).then(() => true, () => false);
     const open1 = (await world.db.query("select count(*)::int as n from public.hunt_sessions where ended_at is null and hunt_id = 'meadowbrook_thicket'")).rows[0].n;
-    step('AR-9 Hunt again: the server starts the hunt, the card goes', went && open1 >= 1, JSON.stringify({ went, open1 }));
+    step('AR-9 Hunt Again: the server starts the hunt, the card goes', went && open1 >= 1, JSON.stringify({ went, open1 }));
     await q.close();
   }
   if (want('AR-10')) { // AR-10 THE YARD TOOK OVER (full-game audit 2026-11-18 A2): a hunt that dies with the page closed and goes on to the yard keeps its card
@@ -489,8 +489,8 @@ try {
     step('AR-10 the card tells the hunt the yard took over: its Levels, the death and its Blessings, then the yard',
       /* the row says where the hero is now (the yard, never the ground the hunt ended on), the fee apart from the hunt's gold, and the
          death under Details with its Level XP; the Blessing the death used up is asked for again */
-      !!line && /Yardley Training Melee\. Still going\./.test(line) && !/Coppercap Warrens\. Still going/.test(line) && /Training cost [\d,]+ gp\./.test(line)
-      && /Yardley was killed by .+ in Coppercap Warrens · You lost [\d,]+ Level XP/.test(line) && /Yardley has no Blessing/.test(line), line);
+      !!line && /Yardley Training Melee\./.test(line) && !/Coppercap Warrens\. Still going/.test(line) && /Training cost [\d,]+ gp\./.test(line)
+      && /Yardley was killed by .+ in Coppercap Warrens · [\d,]+ Level XP lost/.test(line) && /Yardley has no Blessing/.test(line), line);
     await q.close();
   }
   if (want('AR-11')) { // AR-11 the Cellar outgrown with the page closed
@@ -529,7 +529,7 @@ try {
       .then((h) => h.jsonValue(), () => null);
     /* a fresh account's lone hero at Level 5 has recruits waiting (Tyler RD-Q6 a, 1052/1053; back-in-town.js `party`): the summary's foot
        leads with Recruit your party, and the next ground stays as its own row, "Next Hunting Ground" */
-    step('AR-11 the summary names the Level and the next ground, leads with Recruit your party, and offers no Hunt again',
+    step('AR-11 the summary names the Level and the next ground, leads with Recruit your party, and offers no Hunt Again',
       !!summary && /You've outgrown this hunting ground\./.test(summary) && /Next Hunting Ground/.test(summary) && /Meadowbrook Thicket/.test(summary)
       && await q.page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'), b = w.querySelector('[data-hs-act="again"]'), go = w.querySelector('[data-hs-act="next-ground"]');
         return (!b || b.hidden || b.disabled) && !!go && !go.hidden && go.classList.contains('is-primary') && go.textContent === 'Recruit Party'

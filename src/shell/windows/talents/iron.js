@@ -96,7 +96,7 @@ export function patchBody(host, ctx) {
   /* a question nobody pressed for takes the keys, so Escape shuts it and not the window under it */
   if (asked) over.querySelector('[aria-pressed="true"], button').focus({ preventScroll: true });
   /* the panel's lines would show through at the edges of one that stands over it */
-  cls(root, 'is-under', (sc.pop === 'saved' || sc.pop === 'commit') && !!over.firstChild);
+  cls(root, 'is-under', ['saved', 'commit', 'vow'].includes(sc.pop) && !!over.firstChild);
   fit(root, sc, v);
   if (!artReady()) loadArt(ctx.doc).then(() => { if (host.isConnected) patchBody(host, ctx); }, () => {});
 }
@@ -123,10 +123,15 @@ function fit(root, sc, v) {
 }
 
 // ── THE PRESSES ─────────────────────────────────────────────────────────
+/* a lit word opens its card for the keyboard too: a Tab stop that opened nothing said nothing (the review, 2026-12-24) */
+const POINTS = Object.freeze(['mouseover', 'mouseout', 'focusin', 'focusout']);
+/* the windows whose open card the keyboard asked for: a focus that leaves takes that one away, never the pointer's */
+const KEYED = new WeakSet();
 function onPointer(ctx, root, ev) {
   const near = (n) => (n && n.closest ? n.closest('[data-ic-tip]') : null), el = near(ev.target);
-  if (!el) return;
-  if (ev.type === 'mouseout') { if (near(ev.relatedTarget) !== el) hideTip(ctx.doc); return; }
+  if (!el || (ev.type === 'focusin' && !ev.target.matches(':focus-visible')) || (ev.type === 'focusout' && !KEYED.has(root))) return;
+  if (ev.type === 'focusin') KEYED.add(root); else KEYED.delete(root);
+  if (ev.type === 'mouseout' || ev.type === 'focusout') { if (near(ev.relatedTarget) !== el) hideTip(ctx.doc); return; }
   const card = bookOf(root).get(el.getAttribute('data-ic-tip'));
   if (card) { const html = cardHtml(card); showHtml(ctx.doc, el, html, () => html); }
 }
@@ -157,11 +162,11 @@ function onKey(ctx, root, sc, ev, repaint, v, act) {
 export function actBody(ctx, host, action, ev, el) {
   const root = host.querySelector('.itl'), cs = ctx.character;
   if (!root) return false;
-  if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }
+  if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }
   const sc = scratchOf(cs), v = viewOf(cs, sc), repaint = () => { if (host.isConnected) patchBody(host, ctx); };
   if (!v) return false;
   const field = () => { const at = /** @type {HTMLInputElement | null} */ (root.querySelector('.itl-name input')); return at ? at.value : ''; };
-  const act = (name, on) => actTalents(ctx, sc, v, name, on, repaint, { field, learned: (s, after, p) => sendPulse(ctx, s, after, p) });
+  const act = (name, on) => actTalents(ctx, sc, v, name, on, repaint, { field, board: true, learned: (s, after, p) => sendPulse(ctx, s, after, p) });
   if (ev.type === 'keydown') return onKey(ctx, root, sc, ev, repaint, v, act);
   if (ev.type !== 'click' || action === 'tl-name') return false;
   hideTip(ctx.doc);

@@ -172,6 +172,26 @@ export async function rules(base) {
     return true;
   });
 
+  /* A READ THE SERVER REFUSED IS ASKED AGAIN BY A PRESS on the same setup, in both looks; a paint alone never asks twice (rate_limited would loop) */
+  await t('PD-10', async () => {
+    const L = await imp('src/shell/windows/hunt-prep/loadouts.js'), S = await imp('src/shell/windows/hunt-prep/setups.js');
+    const el = { getAttribute: (k) => (k === 'data-preset' ? '1' : null), closest: () => null, contains: () => false };
+    const doc = { documentElement: { getAttribute: () => 'iron', classList: { contains: () => false } }, querySelector: () => null, getElementById: () => null };
+    for (const look of ['today', 'iron']) {
+      const h = hero(); let reads = 0;
+      h.env.hunt_presets = [{ preset: 0, name: 'Mill', gear: {} }, { preset: 1, name: 'Sewer', gear: {} }]; h.env.setup_slots = { count: 4, max: 4 };
+      const ctx = { doc, character: h, peers: () => [h], account: { server: { rpc: async () => { reads++; return reads === 1 ? { ok: false, error: 'network' } : { ok: true, body: { ...clone(h.env.hunt_settings), ok: true } }; } } } };
+      const sc = { pending: false, msg: '', picked: 1, read: null, draft: null, draftFor: null, arming: null, armingEquipped: false };
+      const paint = () => B.readPicked(ctx, sc, () => {}).reading;
+      const press = () => (look === 'iron' ? L.actLoadouts({ querySelector: () => null, contains: () => false }, ctx, sc, 'pick', { type: 'click' }, el, paint) : S.actSetups(ctx, {}, sc, paint, 'pick', { type: 'click' }, el));
+      paint(); await tick(); await tick();
+      if (paint() !== 'refused' || paint() !== 'refused' || reads !== 1) return look + ': HARNESS: the first read is ' + paint() + ' after ' + reads + ' read(s)';
+      press(); await tick(); await tick();
+      if (reads !== 2 || paint() !== null || !sc.draft) return look + ': a press on the loadout whose read was refused asked ' + (reads - 1) + ' more time(s) and shows ' + paint();
+    }
+    return true;
+  });
+
   await t('PD-3', async () => {
     const h = hero({ skills: { melee: { xp: 0, level: 20 }, magic: { xp: 0, level: 1 } }, inventory: { cooked_shrimp: 12, turnip_juice: 4 } });
     const view = H.settingsOf(h);
@@ -373,7 +393,7 @@ const MUTANTS = [
   M('a line for several moves keeps only its first seen', 'src/shell/alerts.js', '    const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);', '    const ids = [c.id];'),
   M('a shown spell is not kept for the next page', 'src/shell/alerts.js', "seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });", 'seen: Array.isArray(stored) ? stored : [] });'),
   M('the line stays once the move is on the bar', 'src/shell/alerts.js', '      if (stale || seenEnd || added ||', '      if (stale || seenEnd ||'),
-  M('Add writes over the first slot', 'src/shell/bar-assign.js', "  const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);", "  const free = wire.map((w, i) => i);"),
+  M('Add writes over the first slot', 'src/shell/bar-assign.js', 'bar[room.slot] = moveSlot', 'bar[0] = moveSlot'),
   M('a bar with one ability that fires reads as another weapon\'s', 'src/shell/bar-draft.js', 'typed.every((id) => moveOffWeapon', 'typed.some((id) => moveOffWeapon'),
   M('Mend hides a bar of another weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'),
   M('a slot switched Off asks for its weapon', 'src/shell/bar-draft.js', "sl.enabled !== false && sl.action.type === 'ability')", "sl.action.type === 'ability')"),

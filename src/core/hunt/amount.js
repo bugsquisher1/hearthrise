@@ -338,9 +338,10 @@ export function healAmount(inst, u, mean, c) {
 
 /** A TYPED MANA COST as a share of the reference (D-6): the row's cost is its share of the mana of the ground's Level, read at the hero's
     Level. Off the pipeline, or at the ground's Level, it is the row's own. `full`: the cost before a talent's saving, so the saving is still at
-    least 1 mana once both are rounded at the hero's Level (a cost never falls under 1). */
-export function manaOn(inst, u, n, full) {
-  const k = u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;
+    least 1 mana once both are rounded at the hero's Level (a cost never falls under 1). `plain`: the cost with no Talent's share, what the
+    cast trains Magic on (abilities.js fire). */
+export function manaOn(inst, u, n, full, plain) {
+  const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;
   if (!(n > 0) || !stepsOn(inst)) return n > 0 && k !== 1 ? Math.max(1, Math.round(n * k)) : n;
   const L0 = refLevelOf(inst.ground);
   const at = (m) => Math.max(1, Math.round((m * k * refMana(lvOf(u))) / refMana(L0)));

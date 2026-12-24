@@ -260,13 +260,15 @@ export function heldStep(ctx) {
 
 export const heldCard = (ctx) => { const c = serverCard(ctx), hud = c && ironHud(ctx.doc); return hud ? hud.stepCard(ctx, c) : c; };   // ?ui=iron: as it stands over the windows open (./iron-steps.js)
 /* The server's card, worked out once a display tick: the ring, the icon row, the hunt bar and an open window each ask for it in one pass, and it
-   reads the whole hero (2026-12-24: a quarter of a phone's tick). Asked again at once when the server's answer or the shell's facts change. */
+   reads the whole hero (2026-12-24: a quarter of a phone's tick). Asked again at once when the server's answer, the hunt, the Level or the shell's facts change. */
 const CARD_MS = 200, CARDS = new WeakMap();
 function cardNow(ctx, cs, sh) {
-  const at = typeof ctx.now === 'function' ? ctx.now() : null, had = cs && at !== null ? CARDS.get(cs) : null;
-  if (had && had.sh === sh && had.record === cs.record && at >= had.at && at - had.at < CARD_MS) return had.card;
+  const at = cs && cs.record && typeof ctx.now === 'function' ? ctx.now() : null;
+  if (at === null) return pointerCardOf(cs, sh);
+  const had = CARDS.get(cs), hunt = cs.read('hunt'), state = cs.read('state');
+  if (had && had.sh === sh && had.record === cs.record && had.hunt === hunt && had.state === state && at >= had.at && at - had.at < CARD_MS) return had.card;
   const card = pointerCardOf(cs, sh);
-  if (cs && cs.record && at !== null) CARDS.set(cs, { sh, record: cs.record, at, card });
+  CARDS.set(cs, { sh, record: cs.record, hunt, state, at, card });
   return card;
 }
 function serverCard(ctx) {

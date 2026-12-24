@@ -2562,7 +2562,7 @@ const mutants = [
   { name: 'nothing to aim at after the guide (no what-next line)', case: 'tutorial-launcher-card',
     edits: [['src/session/tutorial-sections.js', '  if (card) return cardFor(card, f);\n', '  return card && cardFor(card, f);\n']] },
   { name: 'the launcher shows only the first card', case: 'tutorial-launcher-card',
-    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, pointerCardOf(cs, sh), (past)',
+    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, cardNow(ctx, cs, sh), (past)',
       "card = pastRested(ctx, pointerCardOf(cs, sh) && { id: 'to_the_cellar', title: 'a', text: 'b' }, (past)"]] },
   { name: 'the pointer is drawn over an open window', case: 'tutorial-launcher-card',
     edits: [['src/shell/launcher-coach.js', 'coachCovered(ctx.wm)', 'ctx.wm.row(ctx.wm.openIds()[0] || "") && ctx.wm.row(ctx.wm.openIds()[0]).modal']] },
@@ -2881,7 +2881,7 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "export const AUTO_KINDS = Object.freeze(['kills', 'level', 'pull']);", "export const AUTO_KINDS = Object.freeze(['kills', 'level', 'pull', 'unlock']);"]] },
   /* lane 2: the shell's facts, Got it, read on sight, the hooks' order */
   { name: 'the shell passes the coach no facts (the twelve cards stay hidden)', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, pointerCardOf(cs, sh), (past)', 'card = pastRested(ctx, pointerCardOf(cs, undefined), (past)']] },
+    edits: [['src/shell/launcher-coach.js', 'card = pastRested(ctx, cardNow(ctx, cs, sh), (past)', 'card = pastRested(ctx, pointerCardOf(cs, undefined), (past)']] },
   { name: 'the coach counts the bag, not what Sell all loot sells', case: 'tutorial-shell-facts',
     edits: [['src/shell/launcher-coach.js', 'lootSale(bag, rulesOf(cs), shop, upgradeNeeds(homeOf(cs), chestsOf(cs))).lines.length', 'bag.length']] },
   { name: 'Got it records nothing', case: 'tutorial-shell-facts',

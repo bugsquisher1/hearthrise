@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (audit/sql, 2026-12-24): the Hearth fire's minute fold reads the journal up to 10 seconds ago, so the fuel of a save still open at that instant is counted by the next minute instead of never (hr_hearthrise_tick spliced, md5 pinned). SECURITY READ before the apply: the fire's fuel sizes the Hearthrise hour's Level XP (pre-EA list, number for the Coordinator to give). ORDER: any time after 1971. EDGE: none. CLIENT: either."
+}

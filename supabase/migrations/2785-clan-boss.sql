@@ -511,8 +511,8 @@ begin
   return jsonb_build_object('ok', true, 'home', v_home, 'done', v_done);
 end $fn$;
 
--- ── §3 THE BODIES OTHER FILES OWN, each spliced once at one exact line, over an exact image this file was written against (two for hr_danger_freeze and
--- hr_hunt_instance_read: before and after v0.3.46's 1995 and 1913) ──
+-- ── §3 THE BODIES OTHER FILES OWN, each spliced once at one exact line, over an exact image this file was written against (two for hr_danger_freeze:
+-- before and after v0.3.46's 1995; hr_hunt_instance_read as v0.3.48's 2580 left it) ──
 do $mig$
 declare v_r record; v_def text; v_n int;
 begin
@@ -547,7 +547,7 @@ begin
     end if;
     -- (4d) STORAGE-RESTOCK (1176-hunt-restock-storage.sql): THE SETTLE'S RESTOCK,$n$),
     -- (d) WHAT THE CLAN HAS BROKEN, for the engine and the live view
-    ('public.hr_hunt_instance_read(uuid,integer)', '5cd6c8654a984aeaa08d73a443f66da6 d7547ec074742a9aa73a279570062a37',
+    ('public.hr_hunt_instance_read(uuid,integer)', '13b40db2ec16fa87acfbff2f81263bf3',
      $o$      'tower_floor', public.hr_tower_floor_of(v_i.id),$o$,
      $n$      'tower_floor', public.hr_tower_floor_of(v_i.id),
       -- CLAN-BOSS (2785-clan-boss.sql): the attacks this clan has Broken, null on every other ground: the engine leaves them out.

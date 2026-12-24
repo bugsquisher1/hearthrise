@@ -1,0 +1,148 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/widgets/iron-effects.js — WHAT STANDS ON THE VIEWED HERO, BESIDE THE LEVEL (?ui=iron; owner 2026-12-23: "an optional way to turn on status
+// effects on the character we're viewing", "by the action bar", "buff on the left, negative effect on the right", "hover should tell what the buff /
+// negative effect is and source"). Off until the player ticks Status Effects in Settings, HUD Panels; one hero's own, as the panels are.
+//
+//   effectCells(fx, o)    the cells of one hero, { good, bad }: each { key, id, kind, state, icon, left, share, n, x }
+//                         state  'on' (at work, its time or its shield left), 'wait' (a Signature on its cooldown), 'ready' (one that can work now)
+//   tellEffect(x, n)      what an effect does, in the player's words, off its own row
+//   effectsHtml · patchEffects(el, ctx, hero) · effectTip(el, hit)
+// A worn Signature with a cooldown keeps its place next to the Level whether it works or waits, so nothing moves as it triggers. Five a side, then a
+// count. Display only: every span is the live prediction's, read at the instant on screen (src/hunt-view/effect-ledger.js).
+// ════════════════════════════════════════════════════════════════════════
+import { STATUSES, harmful } from '../../data/statuses.js';
+import { SIGNATURES } from '../../data/signatures.js';
+import { ABILITIES, heals } from '../../data/abilities.js';
+import { MONSTERS } from '../../data/monsters.js';
+import { ABILITY_ART, ABILITY_DIR, PIXEL_DIR } from '../../data/item-art.js';
+import { STATUS_FX } from '../../data/play-switches.js';
+import { clockOf } from '../../hunt-view/effect-ledger.js';
+import { liveHeroOf, partyOf } from '../../session/hunt-sections.js';
+import { attr, cls, element, prop, rows, style, text } from '../../render/paint.js';
+import { listWords, short, whole } from '../../render/format.js';
+import { sourceName } from '../../render/source-names.js';
+import { dec } from '../../data/lang.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { glyphSvg } from './bits.js';
+import { IK } from '../../render/iron-kit.js';
+import { t } from '../../render/player-text.js';
+import '../../data/text/late/ironhud.js';
+
+export const EFFECTS_SHOWN = 5;
+const FLARE_MS = 700;
+const DRAWN = new WeakMap();   // the bar widget -> what its last patch read: { cells, unit, names }
+const ORDER = Object.keys(STATUSES);
+/* the picture of an effect whose source draws none, by what it does */
+const GLYPH = Object.freeze({ shield: 'uiShield', heals: 'uiHeart', bad: 'uiWarn', good: 'uiSpark' });
+
+const isBad = (x) => x.kind === 'status' && harmful(STATUSES[x.id]);
+const nameOf = (x) => (x.kind === 'shield' ? t('ironhud.shield') : x.kind === 'status' ? STATUSES[x.id].name : SIGNATURES[x.id].name);
+function iconOf(x) {
+  const s = x.src;
+  if (s && s.k === 'signature') return PIXEL_DIR + s.id + '.png';
+  return s && s.k === 'ability' && ABILITY_ART.includes(s.id) ? ABILITY_DIR + s.id + '.png' : null;
+}
+
+/** The cells of hero `unit`. `fx`: live-engine.js effects(unit, at); `at` the server instant shown; `shield` the points it has left now, or null. */
+export function effectCells(fx, { unit, at, shield = null }) {
+  const good = [], bad = [];
+  const list = fx ? fx.list : [], worn = fx && SIGNATURES[fx.signature] ? fx.signature : null;
+  const mine = (x) => worn !== null && x.by === unit && !!x.src && x.src.k === 'signature' && x.src.id === worn;
+  /* one cell an effect: the newest of its spans */
+  const at1 = new Map();
+  for (const x of list) if (x.kind !== 'clock') at1.set(x.kind + ':' + x.id, x);
+  for (const x of at1.values()) {
+    const left = x.to === Infinity ? null : x.to - at;
+    const n = x.kind === 'shield' ? (shield > 0 ? Math.min(shield, x.amt || shield) : x.amt) : left;
+    (isBad(x) ? bad : good).push({ key: mine(x) ? 'worn' : x.kind + ':' + x.id, id: x.id, kind: x.kind, state: 'on', icon: iconOf(x), left, share: left === null || !(x.ms > 0) ? null : Math.max(0, Math.min(1, left / x.ms)),
+      n, x, fresh: !x.again && at - x.from < FLARE_MS });
+  }
+  const clock = worn ? clockOf(SIGNATURES[worn]) : null;
+  if (clock && !good.concat(bad).some((c) => c.key === 'worn')) {
+    const w = list.findLast((x) => x.kind === 'clock');
+    const x = { kind: 'clock', id: worn, src: { k: 'signature', id: worn }, by: unit };
+    good.push({ key: 'worn', id: worn, kind: 'clock', state: w ? 'wait' : 'ready', icon: iconOf(x), left: w ? w.to - at : null, share: null, n: w ? w.to - at : null, x, fresh: false });
+  }
+  const rank = (c) => (c.key === 'worn' ? -2 : c.kind === 'shield' ? -1 : ORDER.indexOf(c.id));
+  const sorted = (l) => l.sort((a, b) => rank(a) - rank(b));
+  return { good: sorted(good), bad: sorted(bad) };
+}
+
+/** What effect `x` does, as one sentence; `n` a shield's points left. */
+export function tellEffect(x, n) {
+  if (x.kind === 'shield') return t('ironhud.fx_shield', { n: whole(n) });
+  if (x.kind === 'clock') return SIGNATURES[x.id].tip + '.';
+  if (x.kind === 'free') return t('ironhud.fx_free');
+  const r = STATUSES[x.id], pm = Number.isInteger(x.pw) ? x.pw : 1000, pct = (v) => dec(Math.round(Math.abs(v) * pm / 1000) / 10);
+  if (r.castPm) return t(r.castOf.every((m) => heals(ABILITIES[m])) ? 'ironhud.fx_next_heal' : 'ironhud.fx_next', { moves: listWords(r.castOf.map(sourceName), 3, 'or'), n: pct(r.castPm) });
+  if (r.heals) return x.amt ? t('ironhud.fx_heals', { n: whole(x.amt) }) : t('ironhud.fx_heals_some');
+  if (r.tick) return t('ironhud.fx_hurts');
+  if (r.takenPm) return t(r.once ? 'ironhud.fx_next_hit' : r.takenPm < 0 ? 'ironhud.fx_takes_less' : 'ironhud.fx_takes_more', { n: pct(r.takenPm) });
+  if (r.dealtPm) return t(r.dealtPm > 0 ? 'ironhud.fx_deals_more' : 'ironhud.fx_deals_less', { n: pct(r.dealtPm) });
+  if (r.healCutPm) return t('ironhud.fx_heal_cut', { n: pct(r.healCutPm.hero) });
+  if (r.slowPm) return t('ironhud.fx_slow', { n: pct(r.slowPm) });
+  return r.armorPm ? t('ironhud.fx_armor', { n: pct(r.armorPm) }) : '';
+}
+
+const secs = (ms) => { const s = Math.max(1, Math.ceil(ms / 1000)); return s < 60 ? t('ironhud.secs', { n: s }) : t('ironhud.fx_mins', { n: Math.ceil(s / 60) }); };
+const badge = (c) => (c.n === null ? '' : c.kind === 'shield' ? short(c.n) : c.state === 'wait' && c.n < 60000 ? String(Math.max(1, Math.ceil(c.n / 1000))) : secs(c.n));
+
+/* the source's own name: an item, an ability, a creature */
+const sourceWords = (s) => (s.k === 'signature' ? SIGNATURES[s.id].name : s.k === 'monster' ? (MONSTERS[s.id] || { name: sourceName(s.id) }).name : sourceName(s.id));
+
+/** One cell's tooltip. `names`: hero unit -> its name; `unit` the hero viewed. */
+export function effectTipHtml(c, names, unit) {
+  const { x } = c, waits = c.kind === 'clock', does = tellEffect(x, c.n), p = does ? '<p class="hi-fx-does">' + esc(does) + '</p>' : '';
+  const sub = waits ? t('item.rarity_signature') : t(isBad(x) ? 'ironhud.fx_bad' : 'ironhud.fx_good');
+  const from = waits ? '' : (x.src ? IK.row(t('ironhud.fx_source'), sourceWords(x.src)) : '') + (x.by !== unit && names.get(x.by) ? IK.row(t('ironhud.fx_from'), names.get(x.by)) : '');
+  const time = c.left === null ? (waits ? IK.row(t('ironhud.status'), t('ironhud.st_ready'), { tone: 'gain' }) : '')
+    : (waits ? IK.row(t('ironhud.status'), t('ironhud.st_cool'), { tone: 'gold' }) : '') + IK.row(t('ironhud.remaining'), secs(c.left), { tone: 'gold' });
+  return IK.tip({ icon: c.icon, name: nameOf(x), sub }, p + from + time);
+}
+
+/* the cells past the fifth, by name */
+const moreTipHtml = (list, side) => IK.tip({ name: t(side === 'bad' ? 'ironhud.fx_all_bad' : 'ironhud.fx_all_good') }, list.map((c) => IK.row(nameOf(c.x), c.n === null ? t('ironhud.st_ready') : c.kind === 'shield' ? whole(c.n) : secs(c.n))).join(''));
+
+export const effectsHtml = () => ['good', 'bad'].map((s) => '<div class="hi-fx is-' + s + '" role="group" data-side="' + s + '" aria-label="' + t(s === 'bad' ? 'ironhud.fx_all_bad' : 'ironhud.fx_all_good') + '" hidden></div>').join('');
+
+const cellHtml = (c) => '<span class="hi-fx-c" tabindex="0" role="img" data-hs-act="hi-fx" data-x="' + esc(c.key) + '"><i class="hi-fx-i"></i><u aria-hidden="true"><i></i></u><b aria-hidden="true"></b></span>';
+function patchFx(el, c, ctx) {
+  const pic = el.firstChild, want = c.more ? '' : c.icon || (c.kind === 'shield' ? GLYPH.shield : isBad(c.x) ? GLYPH.bad : STATUSES[c.id] && STATUSES[c.id].heals ? GLYPH.heals : GLYPH.good);
+  if (pic.getAttribute('data-pic') !== want) { attr(pic, 'data-pic', want); pic.innerHTML = !want ? '' : c.icon ? '<img src="' + esc(want) + '" alt="" width="32" height="32" decoding="async">' : glyphSvg(ctx.glyphs, want); }
+  for (const k of ['on', 'wait', 'ready', 'more']) cls(el, 'is-' + k, c.state === k);
+  cls(el, 'is-fresh', c.fresh === true);
+  const words = c.more ? '+' + c.more : badge(c);
+  text(el.lastChild, words);
+  prop(el.children[1], 'hidden', c.share === null || c.share === undefined);
+  if (c.share !== null && c.share !== undefined) style(el.children[1].firstChild, 'width', Math.round(c.share * 100) + '%');
+  attr(el, 'aria-label', c.more ? words : nameOf(c.x) + (words ? ', ' + words : ''));
+}
+
+/** Draw the viewed hero's effects over the bar: none with the setting off, in town, or with no fight being played. */
+export function patchEffects(el, ctx, hero) {
+  const cs = ctx.character, on = !!hero && ((cs.record && cs.record.residue) || {})[STATUS_FX.field] === true, tl = cs.timeline;
+  const at = on && tl ? tl.serverNowAt(cs.now()) - tl.delayMs() : null;
+  const fx = at !== null && cs.live && typeof cs.live.effects === 'function' ? cs.live.effects(hero.unit, at) : null;
+  const seen = fx && fx.list.some((x) => x.kind === 'shield') ? liveHeroOf(cs, hero.unit) : null;
+  const cells = effectCells(fx, { unit: hero ? hero.unit : null, at, shield: seen ? seen.shield : null });
+  const party = fx ? partyOf(cs) : null;
+  DRAWN.set(el, { cells, unit: hero ? hero.unit : null, names: new Map((party ? party.members : []).map((m) => [m.unit, m.name])) });
+  for (const host of el.querySelectorAll('.hi-fx')) {
+    const all = cells[host.getAttribute('data-side')], over = all.length - EFFECTS_SHOWN;
+    const list = over > 0 ? all.slice(0, EFFECTS_SHOWN).concat(/** @type {any} */ ({ key: 'more', state: 'more', more: over, share: null })) : all;
+    prop(host, 'hidden', !list.length);
+    rows(host, list, { key: (c) => c.key, build: (c) => element(ctx.doc, cellHtml(c)), patch: (e, c) => patchFx(e, c, ctx) });
+  }
+}
+
+/** The tooltip under the pointer, read again at each patch; the last one it said once its effect is gone. */
+export function effectTip(el, hit) {
+  const side = hit.closest('.hi-fx').getAttribute('data-side'), key = hit.getAttribute('data-x');
+  let last = null;
+  return () => {
+    const d = DRAWN.get(el), all = d ? d.cells[side] : [], c = all.find((x) => x.key === key);
+    if (key === 'more' && all.length > EFFECTS_SHOWN) last = moreTipHtml(all.slice(EFFECTS_SHOWN), side);
+    else if (c) last = effectTipHtml(c, d.names, d.unit);
+    return last;
+  };
+}

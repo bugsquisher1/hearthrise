@@ -97,7 +97,7 @@ export const IRONHUD = {
   of_dealt: '{pct}% zadanych obrażeń',
   few: 'Najwyżej {n} [wróg|wrogów|wrogów]',
   versus: 'Wrogowie z efektem {status}',
-  same_target: 'Do zmiany celu',
+  same_target: 'Główny cel',
   more_damage: '+{pct}% obrażeń',
   taken: 'Otrzymane obrażenia',
   taken_less: '−{pct}% przez {secs} s',

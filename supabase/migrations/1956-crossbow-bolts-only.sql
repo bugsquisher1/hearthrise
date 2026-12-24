@@ -17,7 +17,7 @@
 --                                  mid-hunt, so the swap would leave the hero with nothing to fire.
 -- THE HEROES (§3), once:
 --   a hero who fights with a crossbow and wears arrows wears the same rung's bolts instead, and the arrows of that kind in its bag become as
---     many bolts (every paid arrow in the bag when it has no bow but the Practice Bow every hero is given: none in its bag or hand, no Rare one free on the account). Storage is not touched: it may feed another hero's bow.
+--     many bolts (every paid arrow in the bag when it has no bow but the Practice Bow every hero is given: none in its bag, its hand or in Storage, no Rare one free on the account). Storage is not touched: it may feed another hero's bow.
 --   in a hunt the bolts go on at once, from its last save on, and what it needs in its hunt bag with them: the engine that follows plays all the time
 --     the hunt still owes, and would play it with nothing to fire. (A player's own change waits for the seed horizon so that no death already
 --     shown can be dodged; nobody presses this one.) As many bolts as that bag has arrows left, the worn one among them, ONCE A HERO; those arrows come home with
@@ -419,6 +419,8 @@ begin
                       and v.item_id <> 'practice_bow')   -- every hero is given one, and its free arrows are never touched below
     -- a Rare or Signature bow is no bag row (trait_pieces, the account's own), and a hero may still wear its bow while a crossbow is on the way
     or exists (select 1 from public.trait_pieces t where t.user_id = p_user and t.worn_slot is null and public.hr_shot_arm(t.base) = 'bow')
+    -- a plain bow put away in Storage still fires them (the second read, 2026-12-24): this keeps arrows, and a wrong change could not be undone
+    or exists (select 1 from public.account_bank b where b.user_id = p_user and b.qty > 0 and public.hr_shot_arm(b.item_id) = 'bow' and b.item_id <> 'practice_bow')
     or exists (select 1 from public.player_equipment e where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'weapon'
                 and public.hr_shot_arm(e.item_id) = 'bow' and e.item_id <> 'practice_bow');
   -- arrows of that kind still on their way into the hunt bag go back to the bag first, and change with it: they would land as an eleventh line

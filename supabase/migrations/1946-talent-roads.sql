@@ -58,12 +58,12 @@ begin
     raise exception 'PRECONDITION: apply 1130-lever-sweep.sql, 1366-talents-in-hunt.sql, 1473-talent-reset-free.sql and 1565-talent-test.sql first'; end if;
   for r in select * from (values
       ('public.hr_create_character__as(integer,text)', '462900251b843ff4c0cefca9858c04f1', 'd59d6cf9a844b275822db5c20548cce7'),
-      ('public.hr_talent_reset(integer,bigint,uuid)', 'b09e5c694c6f57474ec8045cea6b4d43', '92362713d5c3ab4a7f4f58b35261efe5'),
-      ('public.hr_talent_spent(jsonb)', '9c550a3f4ce3a7ba67d36c16801bdef0', '2cacd43cbab13d9898b1d6faa9aaeaa1'),
-      ('public.hr_talent_standing()', '1adbeb68ade033f47075f328d950a9be', '34159107df57162789ff224c15294a7e'),
-      ('public.hr_talent_test_read(uuid,integer,jsonb)', 'c2487f16d2f0a686740266674d2d5686', '2002aba0316ddc1c8db4293d2d39bfe0'),
-      ('public.hr_talents_live_of(uuid,integer)', '94916d0e97c23f6d7c2b14c517a09398', '7a287efd2814245301467a3941325bbc'),
-      ('public.hr_talents_view(uuid,integer)', '178ec683fc7d727834007fda0da3cca6', '222f4037e7b2517bd6f672cde225d130')
+      ('public.hr_talent_reset(integer,bigint,uuid)', 'b09e5c694c6f57474ec8045cea6b4d43', 'b4c8319bac91d6e9d8f43ee035464280'),
+      ('public.hr_talent_spent(jsonb)', '9c550a3f4ce3a7ba67d36c16801bdef0', '7d155df754c8b85634d0148ba57633b8'),
+      ('public.hr_talent_standing()', '1adbeb68ade033f47075f328d950a9be', '9c954a1a671303145bbc31eb6684875b'),
+      ('public.hr_talent_test_read(uuid,integer,jsonb)', 'c2487f16d2f0a686740266674d2d5686', 'a17e82d867db56c84df67479ce0427a9'),
+      ('public.hr_talents_live_of(uuid,integer)', '94916d0e97c23f6d7c2b14c517a09398', '4e2439b1dc56dce804108574dc5cb38e'),
+      ('public.hr_talents_view(uuid,integer)', '178ec683fc7d727834007fda0da3cca6', '348c49d5b3574a0731f3a3998d4a25c8')
       ) x(sig, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null or v_md5 not in (r.pre, r.post) then

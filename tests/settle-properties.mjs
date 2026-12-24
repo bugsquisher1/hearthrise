@@ -611,6 +611,7 @@ export async function dbCase(db, H, M, sc, tally) {
                     select user_id, item_id, qty n from public.player_inventory where user_id = any($1::uuid[])
                     union all select s.user_id, b.item_id, b.qty_left from public.hunt_bag b join public.hunt_sessions s on s.id = b.session_id
                      where s.user_id = any($1::uuid[])) x group by 1) y),
+        'bank', (select jsonb_object_agg(user_id || '|' || item_id, qty) from public.account_bank where user_id = any($1::uuid[])),
         'neg', (select jsonb_build_object(
                     'wallet', (select count(*) from public.account_wallet where user_id = any($1::uuid[]) and gold < 0),
                     'inv', (select count(*) from public.player_inventory where user_id = any($1::uuid[]) and qty < 0),
@@ -625,7 +626,7 @@ export async function dbCase(db, H, M, sc, tally) {
       const b1 = await books();
       for (const [k, n] of Object.entries(b1.neg)) if (Number(n)) problems.push(`DB-LEDGER ${label}: ${n} negative ${k} row(s)`);
       const rows = await ledgerSince(b0.hwm);
-      const gold = {}, items = {}, unread = new Set();
+      const gold = {}, items = {}, bank = {}, unread = new Set();
       for (const r of rows) {
         gold[r.user_id] = (gold[r.user_id] || 0) + Number(r.gold || 0);
         const m = r.meta || {};
@@ -633,6 +634,9 @@ export async function dbCase(db, H, M, sc, tally) {
            names one item on the bag or backpack side by its signed quantity (the bag home at the end: bag -n, backpack +n) */
         if (r.kind === 'combat' && r.intent === 'accrue') addTo(items, Object.fromEntries(Object.entries((m.delta && m.delta.i) || {}).map(([id, n]) => [r.user_id + '|' + id, n])));
         else if (r.kind === 'hunt' && r.intent === 'supply_own') addTo(items, Object.fromEntries(Object.entries(m.items || {}).map(([id, n]) => [r.user_id + '|' + id, n])), -1);
+        /* the food and drink a hunt's end sends on to Storage (1970-supplies-home-to-storage.sql): out of the backpack by the row's signed quantity, and
+           Storage gains as much */
+        else if (r.kind === 'bank' && r.intent === 'bank_deposit') { addTo(items, { [r.user_id + '|' + r.item_id]: Number(r.qty) }); addTo(bank, { [r.user_id + '|' + r.item_id]: -Number(r.qty) }); }
         else if (r.item_id && (m.side === 'bag' || m.side === 'inventory')) addTo(items, { [r.user_id + '|' + r.item_id]: Number(r.qty || 0) });
         else if (r.item_id || (r.qty && r.intent !== 'supply_buy')) unread.add(r.kind + ':' + r.intent + (m.side ? ':' + m.side : ''));
       }
@@ -645,6 +649,10 @@ export async function dbCase(db, H, M, sc, tally) {
       for (const u of users) {
         const moved = Number((b1.wallet || {})[u] || 0) - Number((b0.wallet || {})[u] || 0);
         if (moved !== (gold[u] || 0)) problems.push(`DB-LEDGER ${label}: the wallet of seat ${users.indexOf(u)} moved ${moved}, its ledger says ${gold[u] || 0}`);
+      }
+      for (const [k, n] of Object.entries(bank)) {
+        const got = Number((b1.bank || {})[k] || 0) - Number((b0.bank || {})[k] || 0);
+        if (got !== n) problems.push(`DB-LEDGER ${label}: Storage gained ${got} ${k.split('|')[1]}, its deposits say ${n}`);
       }
       const keys = new Set([...Object.keys(b0.items || {}), ...Object.keys(b1.items || {}), ...Object.keys(items)]);
       for (const k of keys) {

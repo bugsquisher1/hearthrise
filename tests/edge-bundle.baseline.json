@@ -1570,9 +1570,14 @@
         "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
       },
       {
-        "bytes": 1799687,
+        "bytes": 4243761,
         "on": "2026-12-24",
-        "why": "cut locked in (2443922 bytes)"
+        "why": "the Light Harness Vow lowers the maximum Health it costs (road-rows.js syncRoads, 152 bytes)"
+      },
+      {
+        "bytes": 1799766,
+        "on": "2026-12-24",
+        "why": "cut locked in (2443995 bytes)"
       }
     ]
   }

@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { verdict } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = '.github/workflows/keep-supabase-warm.yml';
@@ -88,8 +89,8 @@ if (process.argv.includes('--mutate')) {
   let bad = 0;
   for (const [name, from, to] of MUTANTS) {
     if (!script.includes(from)) { console.error('✗ ' + name + ': its line is gone from ' + FILE); bad++; continue; }
-    const red = judge(script.replace(from, to));
-    if (red.length) console.log('  ✓ caught: ' + name + ' (' + red[0].slice(0, 60).split('\n')[0] + ')'); else { console.error('✗ SURVIVED: ' + name); bad++; }
+    const v = verdict(judge(script.replace(from, to)));
+    if (v.kind === 'caught') console.log('  ✓ caught: ' + name + ' (' + v.line.slice(0, 60).split('\n')[0] + ')'); else { console.error('✗ ' + (v.kind === 'escaped' ? 'SURVIVED' : 'HARNESS') + ': ' + name + (v.why ? ' (' + v.why + ')' : '')); bad++; }
   }
   process.exit(bad ? 1 : 0);
 }

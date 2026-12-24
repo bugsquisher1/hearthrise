@@ -1,6 +1,6 @@
 // tests/hunt-core/seat-order.mjs — NO SEAT ORDER IS PUNISHED (the outside combat review, 2026-12-23, section 3.4). Run by run-all.mjs.
 //
-// Two hunts where the order of the same four mattered, played on the real settle (fixtures/play-ground.mjs):
+// Two hunts where the order of the same four mattered, each at the roles' own Distances and with the back row farther out, played on the real settle (fixtures/play-ground.mjs):
 //   the Glade, Level 22      a healer between the other two behind the tank, the order the game seats a hammer hero and the three recruits in,
 //                            stopped to shoot where a wall hid the tank; Greater Mend waited half the fight and the party earned a quarter less
 //                            Level XP (src/core/hunt/roles.js leaderInReach; the tiles are roles.mjs no-ground-hides-the-leader-from-the-healer's)
@@ -25,7 +25,8 @@ const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hu
 const CUTS = Object.freeze({ watched: 10000, closed: 600000 });
 /* (each hunt's found order first or second, so a mutant fails early) */
 /* (the back row at the Distances it was found on, a player's own setting since the defaults came in to 3 and 4 on 2026-12-23: at those the ring
-   is rarely in the way, so the mutant is planted on these, and the floor is closer: 985 with the way round, 960 without) */
+   is rarely in the way, so the mutant is planted on these, and the floor is closer: 985 with the way round, 960 without. The Glade the same:
+   from 3 the plants move neither floor; from 5 the orders play 953 and 896, and 840 and 491 when it never asks) */
 const FAR = Object.freeze({ healer: 5, mage: 6 });
 const HUNTS = Object.freeze([
   { ground: 'mosslight_glade', level: 22, fromStep: 100, spanMs: 20 * 60000, xpFloorPm: 930, mendFloorPm: 850, orders: [
@@ -37,6 +38,10 @@ const HUNTS = Object.freeze([
   ] },
   { ground: 'millrace_sewer', level: 7, fromStep: 135, spanMs: 30 * 60000, xpFloorPm: 970, mendFloorPm: 0, far: true, orders: [
     ['tank', 'mage', 'healer', 'ranger'], ['tank', 'healer', 'ranger', 'mage'], ['tank', 'ranger', 'healer', 'mage'],
+  ] },
+  { ground: 'mosslight_glade', level: 22, fromStep: 100, spanMs: 20 * 60000, xpFloorPm: 930, mendFloorPm: 850, far: true, orders: [
+    ['tank', 'melee_dps', 'healer', 'ranger'], ['tank', 'healer', 'melee_dps', 'ranger'], ['tank', 'ranger', 'healer', 'melee_dps'],
+    ['tank', 'melee_dps', 'ranger', 'healer'], ['tank', 'healer', 'ranger', 'melee_dps'], ['tank', 'ranger', 'melee_dps', 'healer'],
   ] },
 ]);
 
@@ -67,7 +72,7 @@ function judge(P, hunt, say) {
   if (say) console.log('    ' + seen.map((s) => s.name.replace('tank/', '') + ' ' + s.xp + ' XP, ' + s.mends + ' mends').join(' | '));
   return null;
 }
-const [GLADE, , SEWER] = HUNTS;
+const [, , SEWER, GLADE] = HUNTS;
 
 const R = 'src/core/hunt/roles.js';
 const MUTANTS = [

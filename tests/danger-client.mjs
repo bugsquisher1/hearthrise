@@ -16,6 +16,8 @@
 //   DC-15 a leader home while its own heroes hunt on: the saved Risk says "(from next hunt)" and the pick reads the party's hunt now
 //   DC-16 the leader's one press: another ground is Move party here, another Risk on the hunted ground is Restart on Bold, off while
 //        another account's seat hunts; the press sends one Leave per own hero out and reads them home (newcomer audit 2026-12-11 #3)
+//   DC-18 a full party's next start is the server's: the page reads where everyone last hunted together and the Depth they start at, and a
+//        hero alone, a hunt under way and a section with no party keep the hero's own last Depth (1995-full-party-start.sql)
 //   DC-9 a plan with no Risk shows the server's default (Steady) pressed with its line, never "Pick a Risk"; the server's own stance wins
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Danger client - Risk pick and depth on the band"):
@@ -244,6 +246,25 @@ const companyOf = (foreign) => {
   }
   check('DC-17', /about two to four times/.test(HUNTS_TEXT.depth_how_pays) && !bad.length, 'the Depth line says what a kill pays: ' + JSON.stringify(bad));
   check('DC-17', /hw-hd-depth-how/.test(readFileSync(new URL('../src/shell/windows/hunt-detail.js', import.meta.url), 'utf8')), 'the ground\'s page holds Depth Rules');
+}
+
+/* DC-18: the hero's own last hunt fell to step 560 after another left at 700. The server says the four start at 680, under 700. Four Depths, all apart. */
+{
+  const { nextOpen } = await import('../src/session/danger-sections.js'), { depthFacts, returnWords } = await import('../src/shell/windows/depth-bits.js');
+  const D = (step) => depthOf(M, step).depth, four = { level: 30, party: { me: 0, seats: [0, 1, 2, 3].map((seat) => ({ seat, level: 30 })) }, bests: null };
+  const read = (danger, v = four) => { const f = depthFacts(csOf(danger), M, v); return { last: f.last, start: f.start, whole: f.whole, says: f.last === null ? '' : returnWords(f) }; };
+  const base = { risk: 'bold', held: { [M]: 560 }, playing: null }, own = (f) => f.last === D(560) && f.whole === false && f.says.startsWith('Your last hunt ended at Depth ' + D(560) + '.');
+  check('DC-18', new Set([540, 560, 680, 700].map(D)).size === 4, 'CONTROL: the four steps are four Depths');
+  const lost = read({ ...base, party: { [M]: { open: 680, held: 700 } } });
+  check('DC-18', lost.last === D(700) && lost.start === D(680) && lost.whole && lost.says === 'Your full party last hunted together at Depth ' + D(700) + '. It will return at Depth ' + D(680) + ' and advance automatically.', 'a hero left early, the four read ' + JSON.stringify(lost));
+  const lowest = read({ ...base, party: { [M]: { open: 540 } } });
+  check('DC-18', own(lowest) && lowest.start === D(540), 'where the lowest hero decides, the page reads its own last Depth and the server\'s start: ' + JSON.stringify(lowest));
+  const alone = read(base, { level: 30, party: null, bests: null });
+  check('DC-18', own(alone) && nextOpen(parseDanger(base), M) === null, 'a hero alone reads its own: ' + JSON.stringify(alone));
+  const out = read({ ...base, playing: { hunt: M, from: 'bold', risk: 'bold', start: 540, step: 560, cool: 0 }, party: { [M]: { open: 680, held: 700 } } });
+  check('DC-18', out.last === D(560) && out.whole === false, 'a hunt under way reads where it stands: ' + JSON.stringify(out));
+  const junk = parseDanger({ ...base, party: { [M]: { open: -1, held: 5 }, 'Bad Id': { open: 3 }, mill_pond: 7 } });
+  check('DC-18', Object.keys(junk.party).length === 0, 'a party entry that is no step is dropped');
 }
 
 console.log(fails ? 'danger-client: ' + fails + ' RED' : 'danger-client: all green');

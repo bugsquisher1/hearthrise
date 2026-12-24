@@ -67,7 +67,7 @@ export function patchCompare(root, ctx, sc, v) {
   const a = analyzerOf(cs), rates = a && a.hero.rated ? a.hero.perHour : null, ms = sessionClockMs(a, serverNowOf(cs)), at = (h, step) => { const d = depthOf(h, step); return d ? d.depth : null; };
   const now = at(on.hunt, on.step), began = at(on.hunt, on.start), next = depthFacts(cs, hunt, v), { best } = modeBest(v.bests && v.bests.grounds[hunt], party.seats.length > 1);
   /* the hunt they are on, begun again with everyone: the server's step where a hero left it early, else a margin under where it stands */
-  const whole = nextOpen(dangerOf(cs), on.hunt), again0 = whole && whole.held !== null ? at(on.hunt, whole.open) : startOf(on.hunt, on.step);
+  const back = nextOpen(dangerOf(cs), on.hunt), again0 = back && back.held !== null ? at(on.hunt, back.open) : startOf(on.hunt, on.step);
   const depth = (n) => (Number.isInteger(n) ? ofDepths(n) : '–'), death = (r) => (r === 'bold' ? [t('depth.possible'), '', 'loss'] : [t('depth.risk_none'), '', '']);
   const rate = (n, say, under) => (Number.isFinite(n) ? [say(n), t(under), ''] : [t(under === 'depth.this_hunt' ? 'depth.measuring' : 'depth.no_record'), '', 'none']);
   const table = [

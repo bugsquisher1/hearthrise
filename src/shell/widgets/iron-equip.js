@@ -5,27 +5,35 @@
 //
 //   Equipped     the ammunition or whetstone worn in the ammo slot
 //   Rules        a shooter's ammunition on the bar's own slots, in the order it is used (iron-supplies.js ruleHtml)
-//   Available    everything carried that this hero's weapon can use, the weakest first. In town a press equips it (ONE `equip` intent); in a hunt
-//                the slot itself is fixed (gear-gate.js), so a shooter's press puts the ammunition on the bar and a whetstone waits for town
+//   Available    what one press puts in use, the strongest first (Tyler 2026-12-24: "i want to switch what i want to use to something better, but
+//                there is no option here"): what the hero carries, what the account's Storage holds (the press takes it out and equips it), and
+//                the Shop's ammunition, paid per shot, where it beats a shot that is free (the press puts it on the bar). In a hunt the slot itself is fixed (gear-gate.js), so a
+//                shooter's press puts the ammunition on the bar, and Storage and a whetstone wait for town
+//   Not Owned    the best the hero can use and the next its skill opens, each with the job that makes it and the Market
 //
-// One it is under the skill for says what it needs where its press would stand. Display and intents only: the server judges both presses.
+// THE ONE PRESSED IS THE ONE USED: the bar's ammunition is used before what is worn (conditions.js attackOrder), so a press also takes the place of
+// the bar's own pick (bar-assign.js pickShot); a slot with a condition stays the player's. One it is under the skill for says what it needs where its
+// press would stand. Display and intents only: the server judges every press.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/ironhud.js';
 import '../../data/text/late/details.js';
 import { ITEMS } from '../../data/items.js';
-import { BASIC_INDEX, BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
+import { BASIC_INDEX, BASIC_EFFECT_SHARE, sheafOfStore } from '../../data/supply-basics.js';
 import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { ammoPerShot, honeOf } from '../../core/ammo.js';
-import { equipmentOf, skillsOf } from '../../session/item-sections.js';
+import { bankOf, equipmentOf, skillsOf } from '../../session/item-sections.js';
 import { IK } from '../../render/iron-kit.js';
-import { whole } from '../../render/format.js';
+import { gold, whole } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { attr, text } from '../../render/paint.js';
 import { dec } from '../../data/lang.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { gearLocked, wearBlock } from '../gear-gate.js';
-import { needOf, shortOf } from '../item-lore.js';
-import { assignToBar } from '../bar-assign.js';
+import { needOf, shortOf, wherePlaces } from '../item-lore.js';
+import { pickShot } from '../bar-assign.js';
+import { serverBar, storeOf } from '../bar-draft.js';
+import { linkHtml, targetOf } from '../goto.js';
+import { settingsOf } from '../../session/hunt-sections.js';
 import { itemIconHtml, itemName } from './bits.js';
 import { statusRow, line } from './iron-waits.js';
 import { ammoKindName, lastSlotName, needRow, patchBody, ruleHtml, ruleSec } from './iron-supplies.js';
@@ -42,6 +50,37 @@ export function fitsSlot(role, id, arm = null) {
 export function carriedFor(role, bag, worn, skills, arm = null) {
   return (bag || []).filter((r) => r.qty > 0 && r.id !== worn && fitsSlot(role, r.id, arm)).map((r) => ({ id: r.id, n: r.qty, short: shortOf(r.id, skills, null) }))
     .sort((a, b) => strOf(ITEMS[a.id]) - strOf(ITEMS[b.id]) || (a.id < b.id ? -1 : 1));
+}
+
+/* the ids the ammo slot takes, whoever wears it */
+const LADDER = Object.freeze(Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'ammo'));
+/* How many one press takes out of Storage: about ten minutes of a hero's shots, or of a whetstone's wear. A start and a running hunt draw the rest
+   from Storage by themselves (1176-hunt-restock-storage.sql), so what stays there is every hero's. */
+const TAKE_SHOTS = 500;
+export const takeOf = (id, n) => Math.min(n, Math.max(1, Math.ceil(TAKE_SHOTS * (ammoPerShot(ITEMS[id]) || 1))));
+
+/**
+ * What the window offers beside what is worn: { list, get }. `list` ("Available"), the strongest first and one above the hero's skill last:
+ * [{ id, from: 'bag' | 'storage' | 'shop', n, short, store (the Shop's row, for 'shop') }]. `get` ("Not Owned"): the best the hero can use and the
+ * next its skill opens, when the account holds none: [{ id, short }]. `n`: { role, arm, bag, bank, worn, skills, set (hunt_settings), hunting, onBar
+ * (the ids its rules name) }. Pure over the server's sections.
+ */
+export function ammoOffers(n) {
+  const qty = (rows, id) => ((rows || []).find((r) => r.id === id) || { qty: 0 }).qty, storeOn = !!n.set && (n.set.supplySource === 'store' || n.set.onEmpty === 'switch');
+  const list = carriedFor(n.role, n.bag, n.worn, n.skills, n.arm).map((r) => ({ ...r, from: 'bag', store: null })), get = [];
+  /* a shot that is never spent (Bronze) and hits as hard is not worth the Shop's gold */
+  const free = Math.max(0, ...list.concat(n.worn ? [{ id: n.worn, short: null }] : []).filter((r) => !r.short && fitsSlot(n.role, r.id, n.arm) && ammoPerShot(ITEMS[r.id]) === 0).map((r) => shotOf(r.id).str));
+  for (const id of LADDER) {
+    if (!fitsSlot(n.role, id, n.arm) || qty(n.bag, id) > 0) continue;
+    const short = shortOf(id, n.skills, null), stored = qty(n.bank, id);
+    if (stored > 0) list.push({ id, n: stored, short, from: 'storage', store: null });
+    const store = storeOn && !short && !n.onBar.has(id) && (n.hunting || !stored) ? storeOf({ type: 'attack_with_item', id }, n.set.store) : null;
+    if (store && shotOf(store.id).str > free) list.push({ id, n: 0, short: null, from: 'shop', store });
+    if (!stored && ammoPerShot(ITEMS[id]) > 0) get.push({ id, short });
+  }
+  const str = (r) => shotOf(r.store ? r.store.id : r.id).str, up = (a, b) => str(a) - str(b);
+  const best = get.filter((r) => !r.short).sort(up).pop(), next = get.filter((r) => r.short).sort(up)[0];
+  return { list: list.sort((a, b) => Number(!!a.short) - Number(!!b.short) || up(b, a)), get: [best, next].filter((r) => !!r) };
 }
 
 export const equipHtml = () => IK.win('<div class="hi-rules"></div><p class="hi-sup-msg" role="status" aria-live="polite"></p>',
@@ -61,42 +100,73 @@ function spentWords(id) {
 }
 const givesHtml = (id) => '<span class="hi-gives">' + (shotOf(id) ? '<b>' + t('ironhud.gives', { n: dec(shotOf(id).str), what: t('ironhud.damage') }) + '</b><small>' + spentWords(id) + '</small>' : '') + '</span>';
 
-/** The tooltip of an item for the slot. `n`: how many are carried; `shop`: what the Shop asks for it, in words, for one bought there. */
-export function equipTipHtml(ctx, id, n, shop = '') {
+/** The tooltip of an item for the slot. `n`: how many are carried, or in Storage (`stored`); `shop`: what the Shop asks for it, in words, for one bought there. */
+export function equipTipHtml(ctx, id, n, shop = '', stored = false) {
   const s = shotOf(id);
   return IK.tip({ name: itemName(id), sub: ammoKindName(id) }, (s ? IK.row(t('ironhud.damage'), '+' + dec(s.str)) + (s.acc ? IK.row(t('ironhud.accuracy'), '+' + dec(s.acc)) : '') + (s.crit ? IK.row(t('ironhud.crit'), '+' + dec((s.crit * 100).toFixed(1).replace(/\.0$/, '')) + '%') : '')
-    + IK.row(t('ironhud.spent'), spentWords(id)) : '') + needRow(ctx.character, id), IK.row(t(shop ? 'ironhud.shop_price' : 'hud.ir_carried'), shop || whole(n)));
+    + IK.row(t('ironhud.spent'), spentWords(id)) : '') + needRow(ctx.character, id), IK.row(t(shop ? 'ironhud.shop_price' : stored ? 'bag.store_in_storage' : 'hud.ir_carried'), shop || whole(n)));
 }
 
 /** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'; `arm`: the weapon that shoots ('bow' or 'crossbow'), named alone; `dry`: the hero's weapon has nothing it can fire (the red !). */
 export const emptySocketTip = (of, dry = false, arm = null) => IK.tip({ name: lastSlotName(of), sub: t('ironhud.none') }, (dry ? statusRow(t('ironhud.st_miss'), 'loss') + line(t('hud.ammo_none_title')) : '') + IK.row(t('ironhud.used_with'), t('ironhud.fits_' + (arm || of))), IK.row(t('ironhud.click'), t('ironhud.change_' + of)));
 
 /**
- * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, arm (the weapon's kind), bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.
+ * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, arm (the weapon's kind), set (its hunt settings), bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.
  */
 export function patchEquip(pane, ctx, n, msg) {
   const cs = ctx.character, p = n.plan, worn = /** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo || null, qty = (id) => ((n.bag || []).find((r) => r.id === id) || { qty: 0 }).qty;
   const hunting = gearLocked(cs), shoots = shootsItem(n.role, { slot: 'ammo', reqSkill: 'ranged' }), onBar = new Set(p.rules.map((r) => r.sl.action.id));
-  const line = (id, count, under, end) => '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, id) + '</span><span class="hi-r-edit"><b>' + esc(itemName(id)) + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span>'
-    + givesHtml(id) + '<span class="hi-stock"><b>' + whole(count) + '</b><small>' + t('hud.ir_carried') + '</small></span><span class="hi-eq-end">' + end + '</span></li>';
-  const press = (id) => (hunting && !shoots ? '<small class="hi-eq-need">' + esc(t('details.why_town')) + '</small>' : hunting && onBar.has(id) ? '' : IK.btn(t(hunting ? 'ironhud.use' : 'ironhud.equip'), { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': id, 'aria-label': t(hunting ? 'ironhud.use' : 'ironhud.equip') + ': ' + itemName(id) } }));
-  const list = carriedFor(n.role, n.bag, worn, skillsOf(cs), n.arm), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
+  const row = (id, from, under, stock, end) => '<li class="hi-rule" data-hs-act="hi-item" data-kind="ammo" data-id="' + esc(id) + '" data-from="' + from + '"><span class="hi-r-ico">' + itemIconHtml(ctx.glyphs, id) + '</span><span class="hi-r-edit"><b>' + esc(itemName(id)) + '</b>' + (under ? '<small>' + under + '</small>' : '') + '</span>'
+    + givesHtml(id) + (stock ? '<span class="hi-stock"><b>' + stock[0] + '</b><small>' + stock[1] + '</small></span>' : '') + '<span class="hi-eq-end">' + end + '</span></li>';
+  const need = (id) => '<small class="hi-eq-need">' + esc(needOf(id, skillsOf(cs), null).brief) + '</small>', town = '<small class="hi-eq-need">' + esc(t('details.why_town')) + '</small>';
+  const press = (r) => { const go = t(hunting || r.store ? 'ironhud.use' : 'ironhud.equip');
+    return hunting && (!shoots || r.from === 'storage') ? town : hunting && onBar.has(r.id) ? '' : IK.btn(go, { act: 'hi-rule', attrs: { 'data-x': 'wear', 'data-id': r.id, 'data-from': r.from, 'aria-label': go + ': ' + itemName(r.store ? r.store.id : r.id) } }); };
+  const offer = (r) => { const sheaf = r.store ? sheafOfStore(r.store) : 1;
+    return row(r.store ? r.store.id : r.id, r.from, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.store ? [gold(r.store.price), sheaf > 1 ? t('ironhud.shop_shots', { n: sheaf }) : t('ironhud.shop_each')] : [whole(r.n), t(r.from === 'storage' ? 'bag.store_in_storage' : 'hud.ir_carried')], r.short ? need(r.id) : press(r)); };
+  /* where to get one: the job that makes it, then the Market on it */
+  const ways = (id) => wherePlaces(id).map((p) => linkHtml(p.words, targetOf(p.place))).concat(linkHtml(t('panes.market'), { ...targetOf({ kind: 'market' }), find: id })).join('');
+  const { list, get } = ammoOffers({ role: n.role, arm: n.arm, bag: n.bag, bank: bankOf(cs), worn, skills: skillsOf(cs), set: n.set, hunting, onBar }), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
   const uses = !!worn && !!p.next && p.next.id === worn;
-  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + line(worn, qty(worn), !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', '') + '</ol>' : none(t('ironhud.none')))
+  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried')], '') + '</ol>' : none(t('ironhud.none')))
     + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
-    + IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq">' + list.map((r) => line(r.id, r.n, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.short ? '<small class="hi-eq-need">' + esc(needOf(r.id, skillsOf(cs), null).brief) + '</small>' : press(r.id))).join('') + '</ol>'
-      : none(t('ironhud.no_' + p.of)));
+    + (list.length || !get.length ? IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq">' + list.map(offer).join('') + '</ol>' : none(t('ironhud.no_' + p.of))) : '')
+    + (get.length ? IK.sec(t('ironhud.not_owned')) + '<ol class="is-eq is-get">' + get.map((r) => row(r.id, 'none', '', null, r.short ? need(r.id) : ways(r.id))).join('') + '</ol>' : '');
   attr(pane, 'aria-label', lastSlotName(p.of));
   text(pane.querySelector('.ik-plate'), lastSlotName(p.of));
   patchBody(pane, ctx, html, msg);
 }
 
-/** The press on an available item: worn in town, on the bar in a hunt. The session's answer, or { ok: false, words } when the server's own sections already refuse it. */
+/* The bar with `id` as its ammunition, sent when that changes it. `add`: put it on a bar that names none (one worn needs no slot). */
+async function useOnBar(cs, id, add) {
+  const bar = serverBar(cs);
+  if (!bar) return { ok: false, error: 'no_bar' };
+  const next = pickShot(bar, id, add);
+  if (next === null) return { ok: false, error: 'bar_full' };
+  if (next === bar) return { ok: true };
+  return cs.setHuntOptions(settingsOf(cs).preset, { slots: next });
+}
+
+/**
+ * The press on an available item, `from` where it stands ('bag', 'storage' or 'shop'): worn in town (out of Storage first), on the bar in a hunt or
+ * when the Shop sells it by the shot, and in place of the bar's own pick. The session's answer, or { ok: false, words } when the server's own sections
+ * already refuse it.
+ */
 /* (iron-bar.js actSupplies says a refusal on the window's own line) */
-export async function wearAmmo(cs, id) {
-  if (gearLocked(cs) && !shootsItem('ranger', ITEMS[id])) return { ok: false, words: t('details.why_town') };
-  if (gearLocked(cs)) return assignToBar(cs, id);
+export async function wearAmmo(cs, id, from = 'bag') {
+  const shot = shootsItem('ranger', ITEMS[id]), out = gearLocked(cs);
+  if (out && (!shot || from === 'storage')) return { ok: false, words: t('details.why_town') };
+  if (out || from === 'shop') return useOnBar(cs, id, true);
   const why = wearBlock(cs, id, 'ammo');
   if (why) return { ok: false, words: why };
-  return cs.edgeIntent('equip', { equip: { ammo: id } });
+  if (from === 'storage') {
+    const held = (bankOf(cs) || []).find((r) => r.id === id);
+    const took = await cs.moveStorage(id, takeOf(id, held ? held.qty : 1), 'withdraw');
+    if (!took || !took.ok) return took;
+  }
+  if (/** @type {{ ammo?: string }} */ (equipmentOf(cs) || {}).ammo !== id) {
+    const worn = await cs.edgeIntent('equip', { equip: { ammo: id } });
+    if (!worn || !worn.ok || !shot) return worn;
+  }
+  if (!shot) return { ok: true };
+  return useOnBar(cs, id, false);
 }

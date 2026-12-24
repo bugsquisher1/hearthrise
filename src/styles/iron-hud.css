@@ -156,6 +156,9 @@
 :root[data-ui="iron"] .hi-gives > b { font: 700 var(--t-small)/1.12 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-gain); }
 :root[data-ui="iron"] .hi-gives > small { font: 500 var(--t-micro)/1.1 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; color: var(--k-count); }
 :root[data-ui="iron"] .is-equip .is-eq > .hi-rule { grid-template-columns: 40px minmax(0, 1fr) 126px 70px 130px; }
+:root[data-ui="iron"] .is-equip .is-get > .hi-rule { grid-template-columns: 40px minmax(0, 1fr) 126px 206px; }
+:root[data-ui="iron"] .is-get .hi-eq-end { flex-direction: column; align-items: flex-end; gap: 5px; }
+:root[data-ui="iron"] .is-get .hs-goto { font: 600 var(--t-micro)/1.2 var(--f-ui); color: var(--k-btn-hover); }
 :root[data-ui="iron"] .is-equip .is-eq .hi-r-edit { cursor: default; }
 :root[data-ui="iron"] .is-equip ol:not(.is-eq) > .hi-rule { grid-template-columns: 16px 40px minmax(0, 1fr) 126px 90px 70px 42px 18px; }
 :root[data-ui="iron"] .hi-eq-end { display: flex; justify-content: flex-end; text-align: right; }

@@ -26,7 +26,8 @@ import { ABILITY_LANES } from '../../data/abilities.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../../data/consumables.js';
 import { ATTACK_KINDS } from '../../data/condition-metrics.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
-import { USE_LINES } from '../../data/hunt-hud.js';
+import { USE_LINES, BAR_ANSWER_MS } from '../../data/hunt-hud.js';
+import { sheafOfStore } from '../../data/supply-basics.js';
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { huntOf, huntBagOf, staminaOf, analyzerOf } from '../../session/hunt-sections.js';
 import { bankOf, equipmentOf, skillsOf, nameOf } from '../../session/item-sections.js';
@@ -217,7 +218,7 @@ export function patchIronBar(el, ctx, b) {
   if (layerOpen(el, 'supplies')) {
     const win = el.querySelector('.hi-supwin.is-open');
     if (!set || (win.classList.contains('is-equip') && !lastSlotOf(role))) closeLayer(el, 'supplies');
-    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, bag: b.facts.bag }, SAYS.get(el));
+    else if (win.classList.contains('is-equip')) patchEquip(win, ctx, { plan: supplies.ammo, role, arm: set.arm, set, bag: b.facts.bag }, SAYS.get(el));
     else patchSupplies(win, ctx, draftPlans(n), restores(n), SAYS.get(el));
   }
   patchEffects(el, ctx, hero);
@@ -287,7 +288,10 @@ function tipOfItem(el, row) {
     if (!r || !r.id) return null;
     return k === 'ammo' ? () => { const x = rule() || r; return equipTipHtml(n.ctx, x.id || r.id, carried(x.id || r.id), x.price === null ? '' : stockWords(x)); } : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
   }
-  if (k === 'ammo') return () => equipTipHtml(n.ctx, id, carried(id));
+  if (k === 'ammo') {
+    const from = row.getAttribute('data-from'), sold = from === 'shop' ? n.set.store.find((x) => x.id === id) : null, stored = from === 'storage';
+    return () => equipTipHtml(n.ctx, id, stored ? ((bankOf(n.ctx.character) || []).find((r) => r.id === id) || { qty: 0 }).qty : carried(id), sold ? stockWords({ price: sold.price, sheaf: sheafOfStore(sold), n: null }) : '', stored);
+  }
   const c = CONSUMABLES[id], sold = c && c.source === 'store' ? n.set.store.find((x) => x.id === id) : null;
   return () => foodTipHtml(n.ctx, { kind: k, id, n: carried(id), price: sold ? sold.price : null }, restores(NOW.get(el)));
 }
@@ -393,7 +397,10 @@ function openSupplies(ctx, el, hit, repaint) {
   const place = () => { if (typeof ctx.place === 'function') ctx.place(); };   // a tip that stands where the window opens waits for it (hud-room.js dockTownCoach)
   /* the bar's own sockets keep it open: a press on another kind is still a press in Supplies */
   let back = () => {};
-  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { back(); closePop(el); dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
+  /* a link in it (goto.js, which the shell follows after this): the window it opens takes its place */
+  const went = (e) => { if (e.target.closest('[data-hs-goto]')) closeLayer(el, 'supplies'); };
+  win.addEventListener('click', went);
+  openLayer(el, 'supplies', win, { doc: ctx.doc, keeps: (n) => !!n.closest && !!n.closest('.hi-sup'), onClose: () => { win.removeEventListener('click', went); back(); closePop(el); dropDraft(cs); place(); }, mayClose: () => asked(cs, el) });
   repaint();
   standClear(el, win);
   back = standAlone(win);
@@ -423,7 +430,7 @@ function actSupplies(ctx, el, hit, { repaint, openOn }) {
   } else if (x === 'wear') {
     SAYS.set(el, t('bag.equipping'));
     repaint();
-    answerWithin(() => wearAmmo(cs, hit.getAttribute('data-id'))).then(say);
+    answerWithin(() => wearAmmo(cs, hit.getAttribute('data-id'), hit.getAttribute('data-from')), 3 * BAR_ANSWER_MS).then(say);   // up to three asks: out of Storage, on, the bar
   } else if (x === 'edit') { if (leave(ctx, el)) openOn(ctx, slot); }
   else if (win.classList.contains('is-equip')) {   // an ammunition rule changes at once, as Equip does
     const bar = serverBar(cs), next = bar && withPress(bar, x, slot, NOW.get(el).plan.supplies.ammo);

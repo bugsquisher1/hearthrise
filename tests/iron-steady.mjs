@@ -651,7 +651,7 @@ const MUTANTS = [
   ['IY-12 a held fire stands still', 'src/shell/widgets/iron-embers.js', 'if (at === f.at) continue;', 'continue;'],
   ['IY-8 Supplies lies under Chat', 'src/styles/iron-hud.css', '> .hs-hud:has(.hi-supwin.is-open, .hi-menu.is-open', '> .hs-hud:has(.hi-menu.is-open'],
   ['IY-8 Supplies opens behind the window that is open', 'src/shell/widgets/iron-bar.js', '  back = standAlone(win);\n', ''],
-  ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'onClose: () => { back(); closePop(el);', 'onClose: () => { closePop(el);'],
+  ['IY-8 the window put by never comes back', 'src/shell/widgets/iron-bar.js', 'went); back(); closePop(el);', 'went); closePop(el);'],
   ['IY-9 the X and Escape answer nothing', 'src/shell/widgets/iron-bar.js', `  win.querySelector('[data-hs-act="hi-sup-save"]').focus({ preventScroll: true });\n`, ''],
 ];
 

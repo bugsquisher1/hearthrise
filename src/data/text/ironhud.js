@@ -130,6 +130,7 @@ export const IRONHUD_TEXT = Object.freeze({
   not_met: 'Not Met',
   worn: 'Equipped',
   fits_slot: 'Available',
+  not_owned: 'Not Owned',
   ammo_rules: 'Ammo Rules',
   on_bar: 'On Action Bar',
   equip: 'Equip',

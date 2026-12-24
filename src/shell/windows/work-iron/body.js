@@ -136,7 +136,7 @@ function patchCrew(root, ctx, view, picked) {
 }
 
 /* A job's line in the list: its goods, their name, and one short line: what they are for, why the job is shut, or that it works */
-const jobHtml = (doc, g, r) => element(doc, '<li class="wk-job-li"><button type="button" role="option" class="wk-job" data-hs-act="wjob" data-id="' + esc(r.id) + '" data-hs-find="job:' + esc(r.id) + '">'
+const jobHtml = (doc, g, r) => element(doc, '<li class="wk-job-li"><button type="button" role="option" class="wk-job" data-hs-act="wjob" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '">'
   + '<span class="ik-sock wk-job-ic">' + itemIconHtml(g, r.face) + '</span><span class="wk-job-w"><b class="wk-job-name"></b><small class="wk-job-line"></small></span></button></li>');
 
 /* THE NEXT JOB THE TRADE OPENS: the quotes' own lead (a Level or a hunting ground's record), else, while the quotes refuse every row for another
@@ -234,6 +234,10 @@ export function patchIron(root, ctx, st0) {
   askJobQuotes(ctx.account, cs, root.getAttribute('data-asked') !== String(cs.slot), () => ctx.refresh('skills-trade'));
   attr(root, 'data-asked', String(cs.slot));
   patchCrew(root, ctx, view, cs);
+  /* a link's job (goto.js: "Made with Woodcrafting 31") is the trade and the job shown, once; seekRow takes the wish when its row is drawn */
+  const find = ctx.wm && typeof ctx.wm.wantsFind === 'function' ? ctx.wm.wantsFind('skills-trade') : null, found = find ? st.list.rows.find((r) => r.id === find) : null;
+  if (found && view.found !== find) { view.trade = found.trade; view.pick = found.id; view.tiers = false; }
+  if (found || !find) view.found = find;
   const trade = tradeOf(st, view), job = st.jobs && st.jobs.job;
   /* THE RACK: each trade's Level, the picked one lit, the one the hero works marked */
   for (const b of root.querySelectorAll('.wk-tool')) {
@@ -245,9 +249,9 @@ export function patchIron(root, ctx, st0) {
   attr(root, 'data-trade', trade);
   attr(root, 'data-cat', workCategoryOf(trade));
   /* THE JOBS: this trade's rows in the server's order, every one it quotes (shut ones say why) */
-  /* the trade's jobs a hero can take (open, or short of an ingredient) and the next one its Level or a hunting ground opens, greyed */
+  /* the trade's jobs a hero can take (open, or short of an ingredient) and the next one its Level or a hunting ground opens, greyed; one a link asked for stands with them, shut or not */
   const all = st.list.rows.filter((r) => r.trade === trade), lead = leadOf(st, trade), lv = st.jobs && st.jobs.trades[trade] ? st.jobs.trades[trade].level : 0;
-  const shown = all.filter((r) => r === lead || (job && job.recipe === r.id) || (r.rLevel <= lv && !(r.quote && r.quote.error === 'band_locked')));
+  const shown = all.filter((r) => r === lead || (job && job.recipe === r.id) || r.id === view.pick || (r.rLevel <= lv && !(r.quote && r.quote.error === 'band_locked')));
   const pick = pickOf(st, view, shown);
   text(root.querySelector('.wk-jobs-h'), t('bench.trade_jobs', { trade: TRADES[trade].name }));
   rows(root.querySelector('.wk-jobs'), shown, { key: (r) => r.id, build: (r) => jobHtml(doc, ctx.glyphs, r), patch: (li, r) => {

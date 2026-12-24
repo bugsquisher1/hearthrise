@@ -123,6 +123,7 @@ export const IRONHUD = {
   not_met: 'Não Atendido',
   worn: 'Equipado',
   fits_slot: 'Disponível',
+  not_owned: 'Não Obtida',
   ammo_rules: 'Regras de Munição',
   on_bar: 'Na Barra de Ação',
   equip: 'Equipar',

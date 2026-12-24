@@ -39,7 +39,7 @@ Tyler plays and streams on that PC. Anything longer than a minute or two goes to
 - **A cloud thread can also run them itself:** `npm ci`, then `HR_CHROME=/opt/pw-browsers/chromium node tests/<name>.mjs`, one page test at a time.
 - **Still on the PC:** applies, deploys, the play gate, and anything that needs its token.
 - **The account runs about 40 machines at once.** A release goes first, so look before a wide run: `gh run list --limit 10`. Never cancel another thread's run, and never start a bare `smoke.yml` on your branch: that is the full sweep.
-- **A new guard** registers itself with its `// ci-step:` header and `node tests/ci-shape.mjs --write`. Most jobs run three guards side by side, each in its own copy of the tree (`tools/ci-slot.sh`), so a guard may plant faults in files but may not rely on a fixed port, a fixed path outside the tree, or what another guard left behind.
+- **A new guard** registers itself with its `// ci-step:` header and `node tests/ci-shape.mjs --write`. The plain and database jobs run three guards side by side, each in its own copy of the tree (`tools/ci-slot.sh`), so a guard may plant faults in files but may not rely on a fixed port, a fixed path outside the tree, or what another guard left behind.
 
 ---
 

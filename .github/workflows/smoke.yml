@@ -659,9 +659,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 94
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -678,26 +675,21 @@ jobs:
       # The hunt-bar preset names (moved from in-page-10 on the 2026-10-26 re-shard).
       - name: Preset names (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/preset-names.mjs
           node tools/mutant-gate.mjs node tests/preset-names.mjs --mutate
 
       - name: Top bar (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/top-bar.mjs
           node tools/mutant-gate.mjs node tests/top-bar.mjs --mutate
 
       - name: First objective clear of Chat (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/first-objective.mjs
           node tools/mutant-gate.mjs node tests/first-objective.mjs --mutate
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -723,9 +715,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 92
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -744,7 +733,6 @@ jobs:
 
       - name: Town stands — every body on its server stand
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-town-stations.mjs --check
           node tools/mutant-gate.mjs node tools/gen-town-stations.mjs --selftest
@@ -753,12 +741,9 @@ jobs:
 
       - name: Death popup (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/death-popup.mjs
           node tools/mutant-gate.mjs node tests/death-popup.mjs --mutate
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -1100,9 +1085,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 82
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -1119,7 +1101,6 @@ jobs:
       # tests/alpha-windows-inventory.mjs plain, then --mutate shard 1 of 2: 26 mutants, 9.0 min booked.
       - name: Alpha windows — Inventory, shard 1 of 2 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/alpha-windows-inventory.mjs
           node tools/mutant-gate.mjs node tests/alpha-windows-inventory.mjs --mutate --shard=1/2
@@ -1127,12 +1108,9 @@ jobs:
       # tests/alpha-windows-frame.mjs plain, then --mutate shard 1 of 2: 20 mutants, 9.9 min booked.
       - name: Alpha windows — Window frame, shard 1 of 2 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/alpha-windows-frame.mjs
           node tools/mutant-gate.mjs node tests/alpha-windows-frame.mjs --mutate --shard=1/2
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -1199,9 +1177,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 80
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -1217,26 +1192,21 @@ jobs:
 
       - name: Party UI (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/party-ui.mjs
           node tools/mutant-gate.mjs node tests/party-ui.mjs --mutate
 
       - name: Town criers and the tips switch
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/town-criers.mjs
           node tools/mutant-gate.mjs node tests/town-criers.mjs --mutate
 
       - name: Town presence (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/town-walk.mjs
           node tools/mutant-gate.mjs node tests/town-walk.mjs --mutate
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -1934,9 +1904,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 70
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -1953,17 +1920,13 @@ jobs:
       # tests/alpha-windows-inventory.mjs --mutate shard 2 of 2: 23 mutants, 9.0 min booked (see in-page-10).
       - name: Alpha windows — Inventory mutants, shard 2 of 2 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: node tools/mutant-gate.mjs node tests/alpha-windows-inventory.mjs --mutate --shard=2/2
 
       - name: Alpha windows — Window frame mutants, shard 2 of 2 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/alpha-windows-frame.mjs --mutate --shard=2/2
           node tests/hunt-scene-live.mjs
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -3228,9 +3191,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 69
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -3249,7 +3209,6 @@ jobs:
 
       - name: Hunt screen mutants, shard 4 of 13 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=4/13
 
@@ -3257,14 +3216,12 @@ jobs:
       # tests/break-down.mjs
       - name: Break down - a free Rare becomes its home ground's parts, once, never worth more than its sale (1408)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/break-down.mjs
           node tools/mutant-gate.mjs node tests/break-down.mjs --mutate
       # tests/carry-over-db.mjs
       - name: Carry-over - the carry played, every refusal, the key, both paths (1144), the rank it grows to (1379)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-carry-over.mjs --check
           node tools/mutant-gate.mjs node tools/gen-carry-over.mjs --selftest
@@ -3273,14 +3230,12 @@ jobs:
       # tests/flame-settle-db.mjs
       - name: Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/flame-settle-db.mjs
           node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
       # tests/ground-caches-db.mjs
       - name: Ground caches - opened, picked, opened by plan, every refusal (1438)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-ground-caches.mjs --check
           node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
@@ -3289,7 +3244,6 @@ jobs:
       # tests/party-guide-db.mjs
       - name: The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1369)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-group-sinks.mjs --check
           node tools/mutant-gate.mjs node tools/gen-group-sinks.mjs --selftest
@@ -3298,7 +3252,6 @@ jobs:
       # tests/piece-verbs-db.mjs
       - name: Trait piece verbs - the wear, the equip doors that never copy a piece, the store sale, both paths (1072)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-piece-value.mjs --check
           node tools/mutant-gate.mjs node tools/gen-piece-value.mjs --selftest
@@ -3307,13 +3260,10 @@ jobs:
       # tests/trait-reroll-db.mjs
       - name: The Trait reroll - paid, picked, kept, every refusal, both paths (1368)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/trait-reroll-db.mjs
           node tools/mutant-gate.mjs node tests/trait-reroll-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -3433,9 +3383,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 68
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -3454,7 +3401,6 @@ jobs:
 
       - name: Hunt screen mutants, shard 5 of 13 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=5/13
 
@@ -3462,41 +3408,34 @@ jobs:
       # tests/frame-delta.mjs
       - name: Frame deltas - only what moved, the client's record whole, viewed, tick and closed (1076)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/frame-delta.mjs
           node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate
       # tests/frame-glance.mjs
       - name: Frame glances - an off-screen hero's strip is the server's, at a glance's cost; viewed, tick and closed (1181)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/frame-glance.mjs
           node tools/mutant-gate.mjs node tests/frame-glance.mjs --mutate
       # tests/personal-loot-db.mjs
       - name: Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/personal-loot-db.mjs
           node tools/mutant-gate.mjs node tests/personal-loot-db.mjs --mutate
       # tests/player-offers.mjs
       - name: Trade between players - an offer is a listing only the named player sees and takes, on the book's own rules
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/player-offers.mjs
           node tools/mutant-gate.mjs node tests/player-offers.mjs --mutate
       # tests/recruits.mjs
       - name: The recruit press, one hero first then three recruits in one press at Level 5, once an account (1053-recruits.sql)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/recruits.mjs
           node tools/mutant-gate.mjs node tests/recruits.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -3843,9 +3782,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 62
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -3861,31 +3797,26 @@ jobs:
 
       - name: Windows, camera and right-click (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/window-camera.mjs
           node tools/mutant-gate.mjs node tests/window-camera.mjs --mutate
 
       - name: Services window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/services-window.mjs
           node tools/mutant-gate.mjs node tests/services-window.mjs --mutate
 
       - name: Danger client - Risk pick and depth on the band
         if: ${{ !cancelled() }}
-        background: true
         run: node tests/danger-client.mjs
       - name: Gear steps - slot weights, the tier, five hidden Traits (33 mutants)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/gear-steps.mjs
           node tools/mutant-gate.mjs node tests/gear-steps.mjs --mutate
       - name: Gear stats - derived by one formula, the scale view (12 mutants)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-gear.mjs --check
           node tools/mutant-gate.mjs node tools/gen-gear.mjs --selftest
@@ -3893,7 +3824,6 @@ jobs:
           node tools/mutant-gate.mjs node tests/gear-stats.mjs --mutate
       - name: Content coherence - grounds, Traits, moves and Signatures have their homes (29 mutants)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/content-coherence.mjs
           node tools/mutant-gate.mjs node tests/content-coherence.mjs --mutate
@@ -3904,26 +3834,22 @@ jobs:
           node tests/content-checklist.mjs
       - name: Say why - every refused or disabled action says why (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/say-why.mjs
           node tools/mutant-gate.mjs node tests/say-why.mjs --mutate
 
       - name: House window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/house-window.mjs
           node tools/mutant-gate.mjs node tests/house-window.mjs --mutate
 
       - name: Training window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: node tests/training-window.mjs
 
       - name: Farm window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/world-art/farm-house-art.mjs --check
           node tests/farm-window.mjs
@@ -3931,12 +3857,9 @@ jobs:
 
       - name: Instant press and the live overlay (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/instant-press.mjs
           node tools/mutant-gate.mjs node tests/instant-press.mjs --mutate
-      - name: Every guard above has ended
-        wait-all:
 
       # A failing run is far easier to diagnose with the page state attached.
       - name: Upload failure artifacts
@@ -4590,9 +4513,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-70|') }}
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -4610,27 +4530,22 @@ jobs:
       # tests/early-iron.mjs
       - name: The early game under the new interface - recruits, Caches, the death card, Welcome Back, the first Hunt Report
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/early-iron.mjs
           node tools/mutant-gate.mjs node tests/early-iron.mjs --mutate
       # tests/town-iron.mjs
       - name: Farm, House and Havora under the new interface - drawn and in view, gold asks first, one purchase a press
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/town-iron.mjs
           node tools/mutant-gate.mjs node tests/town-iron.mjs --mutate
       # tests/training-iron.mjs
       - name: Training under the new interface - the press in view, the limits sent as shown, items ask first
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/training-iron.mjs
           node tools/mutant-gate.mjs node tests/training-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -4648,9 +4563,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-71|') }}
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -4668,27 +4580,22 @@ jobs:
       # tests/hunts-iron.mjs
       - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/hunts-iron.mjs
           node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
       # tests/loadouts-iron.mjs
       - name: Loadouts, the new interface's Hunt Preparation - whole at every size, one intent a press, nothing lost unasked
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/loadouts-iron.mjs
           node tools/mutant-gate.mjs node tests/loadouts-iron.mjs --mutate
       # tests/settings-iron.mjs
       - name: Settings under the new interface - every setting has a home and does what it says, presets, restore and undo
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/settings-iron.mjs
           node tools/mutant-gate.mjs node tests/settings-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -4706,9 +4613,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-72|') }}
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -4726,20 +4630,16 @@ jobs:
       # tests/book-iron.mjs
       - name: The Book under the new interface - every page draws, real kills only, drops by item, bookmarks, View in Hunts
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/book-iron.mjs
           node tools/mutant-gate.mjs node tests/book-iron.mjs --mutate
       # tests/character-iron.mjs
       - name: Character under the new interface - every tab fits, the server's numbers, one ask a press
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/character-iron.mjs
           node tools/mutant-gate.mjs node tests/character-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -4757,9 +4657,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-73|') }}
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -4777,27 +4674,22 @@ jobs:
       # tests/leftovers-iron.mjs
       - name: The last windows under the new interface - drawn and in view, one intent a press, the server's own numbers
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/leftovers-iron.mjs
           node tools/mutant-gate.mjs node tests/leftovers-iron.mjs --mutate
       # tests/small-iron.mjs
       - name: The small windows under the new interface - whole at both sizes, one intent a press, the server's own answers
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/small-iron.mjs
           node tools/mutant-gate.mjs node tests/small-iron.mjs --mutate
       # tests/social-iron.mjs
       - name: Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/social-iron.mjs
           node tools/mutant-gate.mjs node tests/social-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -4815,9 +4707,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-74|') }}
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -4835,62 +4724,52 @@ jobs:
       # tests/hero-names-iron.mjs
       - name: Hero names and hunt supplies under the new interface - whole names, the carried food in the Food tab
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/hero-names-iron.mjs
           node tools/mutant-gate.mjs node tests/hero-names-iron.mjs --mutate
       # tests/interface-size.mjs
       - name: Interface Size - offered where it fits, drawn by one game, whole art px, no word cut at 140%
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/interface-size.mjs
           node tools/mutant-gate.mjs node tests/interface-size.mjs --mutate
       # tests/iron-centre.mjs
       - name: The new interface opens windows centred - each window at two screen sizes, and dragged past every edge
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/iron-centre.mjs
           node tools/mutant-gate.mjs node tests/iron-centre.mjs --mutate
       # tests/iron-item-look.mjs
       - name: An item under the new interface - its comparison, its menu and its hover card read whole and alike
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/iron-item-look.mjs
           node tools/mutant-gate.mjs node tests/iron-item-look.mjs --mutate
       # tests/iron-languages.mjs
       - name: The new interface in Portuguese and Polish - no word cut off, none over its neighbor
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/iron-languages.mjs
           node tools/mutant-gate.mjs node tests/iron-languages.mjs --mutate
       # tests/iron-steady.mjs
       - name: The new interface holds still - Configure Action's size, the report's cache Open, the bag's pages and its notices
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/iron-steady.mjs
           node tools/mutant-gate.mjs node tests/iron-steady.mjs --mutate
       # tests/iron-top.mjs
       - name: The top bar and the see-through Analyzer under the new interface
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/iron-top.mjs
           node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
       # tests/pictures-back.mjs
       - name: Pictures after a dropped connection - a picture or frame asked for offline comes back with the line, no broken mark, no endless asking
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/pictures-back.mjs
           node tools/mutant-gate.mjs node tests/pictures-back.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -4908,9 +4787,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-75|') }}
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -4928,27 +4804,22 @@ jobs:
       # tests/action-iron.mjs
       - name: Configure Action in the new interface - whole at every size, one intent a press, nothing lost unasked
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/action-iron.mjs
           node tools/mutant-gate.mjs node tests/action-iron.mjs --mutate
       # tests/tower-iron.mjs
       - name: Burning Tower under the new interface - who holds the start back, the press in view, one start a press, Leave asks first
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/tower-iron.mjs
           node tools/mutant-gate.mjs node tests/tower-iron.mjs --mutate
       # tests/work-iron.mjs
       - name: Work under the new interface - the rack, one order by amount a press, benches ask first
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/work-iron.mjs
           node tools/mutant-gate.mjs node tests/work-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -4982,9 +4853,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-22|') }}
     timeout-minutes: 60
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -5000,7 +4868,6 @@ jobs:
 
       - name: Hunt screen mutants, shard 11 of 13 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=11/13
 
@@ -5008,48 +4875,40 @@ jobs:
       # tests/chest-iron.mjs
       - name: Hearth Chest under the new interface - Open in view, one press one open, no boost the Cinders do not cover
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/chest-iron.mjs
           node tools/mutant-gate.mjs node tests/chest-iron.mjs --mutate
       # tests/heroes-iron.mjs
       - name: Heroes under the new interface - rows whole in view, one page a hero, rename asks once
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/heroes-iron.mjs
           node tools/mutant-gate.mjs node tests/heroes-iron.mjs --mutate
       # tests/iron-market.mjs
       - name: The Weighhouse under the new interface - every tab whole in view, one buy a listing, Traits asked by id, honest sums
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/iron-market.mjs
           node tools/mutant-gate.mjs node tests/iron-market.mjs --mutate
       # tests/shop-iron.mjs
       - name: Shop under the new interface - pieces in view, one purchase a press, sales and services ask first
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/shop-iron.mjs
           node tools/mutant-gate.mjs node tests/shop-iron.mjs --mutate
       # tests/storage-iron.mjs
       - name: Storage under the new interface - chests hold their own items, one move a press, purchases ask first
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/storage-iron.mjs
           node tools/mutant-gate.mjs node tests/storage-iron.mjs --mutate
       # tests/talents-iron.mjs
       - name: Talents under the new interface - the server's numbers, one ask a press, today's window with the switch off
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/talents-iron.mjs
           node tools/mutant-gate.mjs node tests/talents-iron.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -5176,9 +5035,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 55
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -5197,28 +5053,24 @@ jobs:
 
       - name: Roll of Honor window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/honor-window.mjs
           node tools/mutant-gate.mjs node tests/honor-window.mjs --mutate
 
       - name: Monster facts page (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/monster-facts.mjs
           node tools/mutant-gate.mjs node tests/monster-facts.mjs --mutate
 
       - name: Wiki window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/wiki-window.mjs
           node tools/mutant-gate.mjs node tests/wiki-window.mjs --mutate
 
       - name: Outfit catalogue and the character sheet core
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-outfits.mjs --check
           node tools/mutant-gate.mjs node tools/gen-outfits.mjs --selftest
@@ -5231,47 +5083,39 @@ jobs:
       # tests/character-window.mjs
       - name: Character window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/character-window.mjs
       # tests/imbue-apply.mjs
       - name: Imbue live - the Inventory's Imbue press plays apply from the bag and Storage, the hunt viewed and closed, the switch on (1136)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/imbue-apply.mjs
           node tools/mutant-gate.mjs node tests/imbue-apply.mjs --mutate
       # tests/temper-pane.mjs
       - name: Temper pane - the Shop's Services Temper section plays a rank and a re-seat, hides while dark, the hunt viewed and closed
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/temper-pane.mjs
           node tools/mutant-gate.mjs node tests/temper-pane.mjs --mutate
       # tests/trade-jobs.mjs
       - name: Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/trade-jobs.mjs
           node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
       # tests/wardrobe-shop.mjs
       - name: Shop wardrobe tab and the looks' weapon versions (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/wardrobe-shop.mjs
           node tools/mutant-gate.mjs node tests/wardrobe-shop.mjs --mutate
       # tests/worn-imbues-db.mjs
       - name: Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/worn-imbues-db.mjs
           node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -5758,9 +5602,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 48
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -5779,7 +5620,6 @@ jobs:
 
       - name: Hunt screen mutants, shard 7 of 13 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=7/13
 
@@ -5787,42 +5627,36 @@ jobs:
       # tests/chest-signatures-db.mjs
       - name: Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1163)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/chest-signatures-db.mjs
           node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
       # tests/early-pace.mjs
       - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/early-pace.mjs
           node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
       # tests/hunt-restock-storage.mjs
       - name: Hunt restock from Storage - a hunt eats Storage before the store at the start and every settle, both paths
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/hunt-restock-storage.mjs
           node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate
       # tests/party-pay.mjs
       - name: Party pay (C-6) - the coin under a ground's reference depth
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/party-pay.mjs
           node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate
       # tests/party-storage-draw.mjs
       - name: Party storage draw - each hero draws its own even share of Storage and its town bar counts it, both paths
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/party-storage-draw.mjs
           node tools/mutant-gate.mjs node tests/party-storage-draw.mjs --mutate
       # tests/signature-drop.mjs
       - name: Signatures drop - the 29, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/gen-signature-drops.mjs --check
           node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
@@ -5830,27 +5664,22 @@ jobs:
       # tests/signature-drops-db.mjs
       - name: Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1157)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/signature-drops-db.mjs
           node tools/mutant-gate.mjs node tests/signature-drops-db.mjs --mutate
       # tests/start-food.mjs
       - name: Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/start-food.mjs
           node tools/mutant-gate.mjs node tests/start-food.mjs --mutate
       # tests/storage-first.mjs
       - name: Storage first - every start takes the hunt's worth of the bar's own food and drink from Storage, both paths
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/storage-first.mjs
           node tools/mutant-gate.mjs node tests/storage-first.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -5873,9 +5702,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 48
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -5894,7 +5720,6 @@ jobs:
 
       - name: Hunt screen mutants, shard 6 of 13 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=6/13
 
@@ -5902,27 +5727,22 @@ jobs:
       # tests/job-took-from.mjs
       - name: Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/job-took-from.mjs
           node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
       # tests/stamina-runs-out.mjs
       - name: Stamina runs out - a hunt uses the whole pool, viewed and closed, and the server keeps none back
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/stamina-runs-out.mjs
           node tools/mutant-gate.mjs node tests/stamina-runs-out.mjs --mutate
       # tests/work-blocks.mjs
       - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/work-blocks.mjs
           node tools/mutant-gate.mjs node tests/work-blocks.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -6605,9 +6425,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 45
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -6623,25 +6440,20 @@ jobs:
 
       - name: Faction window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/faction-window.mjs
           node tools/mutant-gate.mjs node tests/faction-window.mjs --mutate
 
       - name: Tower window art
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/world-art/tower-window-art.mjs --check
 
       - name: Catacombs tab (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/catacombs-window.mjs
           node tools/mutant-gate.mjs node tests/catacombs-window.mjs --mutate
-      - name: Every guard above has ended
-        wait-all:
 
       # A failing run is far easier to diagnose with the page state attached.
       - name: Upload failure artifacts
@@ -6977,9 +6789,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 43
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -6996,7 +6805,6 @@ jobs:
       # tests/alpha-windows-hunts.mjs plain, then --mutate shard 1 of 1: 73 mutants, 7.1 min booked (see in-page-10).
       - name: Alpha windows — Hunts and Hunt prep, shard 1 of 1 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/alpha-windows-hunts.mjs
           node tools/mutant-gate.mjs node tests/alpha-windows-hunts.mjs --mutate --shard=1/1
@@ -7004,12 +6812,9 @@ jobs:
       # tests/alpha-windows-return.mjs plain, then --mutate shard 1 of 1: 40 mutants, 8.9 min booked (see in-page-10).
       - name: Alpha windows — The way home, shard 1 of 1 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/alpha-windows-return.mjs
           node tools/mutant-gate.mjs node tests/alpha-windows-return.mjs --mutate --shard=1/1
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -7204,9 +7009,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && !contains(needs.release-proven.outputs.idle, '|in-page-14|') }}
     timeout-minutes: 42
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -7222,16 +7024,12 @@ jobs:
 
       - name: Hunt screen mutants, shard 8 of 13 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=8/13
 
       - name: Alpha windows — Work window mutants, shard 2 of 2 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: node tools/mutant-gate.mjs node tests/alpha-windows-work.mjs --mutate --shard=2/2
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -7454,9 +7252,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 41
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -7472,18 +7267,14 @@ jobs:
 
       - name: Hunt screen mutants, shard 12 of 13 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=12/13
 
       - name: Display scale (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/device-px.mjs
           node tools/mutant-gate.mjs node tests/device-px.mjs --mutate
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -7532,9 +7323,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 41
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -7550,19 +7338,15 @@ jobs:
 
       - name: Auth lock (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/auth-lock.mjs
           node tools/mutant-gate.mjs node tests/auth-lock.mjs --mutate
 
       - name: Live events window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/live-events-window.mjs
           node tools/mutant-gate.mjs node tests/live-events-window.mjs --mutate
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -7874,9 +7658,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 40
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -7892,14 +7673,12 @@ jobs:
 
       - name: Observability (Sentry + PostHog)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/observability.mjs
           node tools/mutant-gate.mjs node tests/observability.mjs --mutate
 
       - name: Report a problem (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/report-problem.mjs
           node tools/mutant-gate.mjs node tests/report-problem.mjs --mutate
@@ -7910,13 +7689,10 @@ jobs:
       # tests/account-privacy-client.mjs
       - name: Account privacy client (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/account-privacy-client.mjs
           node tools/mutant-gate.mjs node tests/account-privacy-client.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -8342,9 +8118,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 37
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -8362,27 +8135,22 @@ jobs:
       # tests/field-contrast.mjs
       - name: Every input, textarea and select in the game reads at 4.5 to 1 over its ground (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/field-contrast.mjs
           node tools/mutant-gate.mjs node tests/field-contrast.mjs --mutate
       # tests/window-doors.mjs
       - name: The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs, the Crier's bar and Configure action load on their first open, on the tab their press asked for, and a lost file is asked for again; the items' flavour lines come once the town is up
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/window-doors.mjs
           node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
       # tests/window-focus.mjs
       - name: A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/window-focus.mjs
           node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
   # in-page-58: Confirm press and Question rows, out of in-page-21 (lane/inpage-timeouts, 2026-12-04; see in-page-59). Measured locally:
   # setup and the gate's plan 2.5 + Confirm press 9.7 (plain 1.2, control 1.3, 50 mutants 7.2, each over its own rule's blocks; 37 min
@@ -8393,9 +8161,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 36
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -8413,20 +8178,16 @@ jobs:
       # tests/confirm-press.mjs
       - name: Every way into a hunt asks by one rule, a confirm ends with its window and its price, a double-click answers nothing
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/confirm-press.mjs
           node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
       # tests/question-rows.mjs
       - name: A question, its answer and a job's start move no row under the hand, and Enter clears Tamsin's board off the hunt
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/question-rows.mjs
           node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
   # ── settle-properties ── PROPERTY TESTS OVER THE HUNT SETTLE (lane/b-settle-properties, 2026-11-18; fast-check, MIT,
   # a dev dependency only). The hunt core's sibling, in its own job: economy-selftests measured 25.9 min, and this guard's
@@ -8479,9 +8240,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 35
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -8498,7 +8256,6 @@ jobs:
       # tests/alpha-windows-work.mjs plain, then --mutate shard 1 of 2 (shard 2 runs in in-page-14).
       - name: Alpha windows — Work window, shard 1 of 2 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/alpha-windows-work.mjs
           node tools/mutant-gate.mjs node tests/alpha-windows-work.mjs --mutate --shard=1/2
@@ -8506,12 +8263,9 @@ jobs:
       # tests/alpha-windows-storage.mjs plain, then --mutate shard 1 of 1: 16 mutants, 6.6 min booked (see in-page-10).
       - name: Alpha windows — Storage, shard 1 of 1 (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/alpha-windows-storage.mjs
           node tools/mutant-gate.mjs node tests/alpha-windows-storage.mjs --mutate --shard=1/1
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -8595,9 +8349,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 34
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -8615,12 +8366,10 @@ jobs:
         uses: ./.github/actions/db-cache
 
       - name: Smoke suite (node guards)
-        background: true
         run: node tests/run-smoke.mjs
 
       - name: Client boot (play.html, index.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/_chrome.mjs
           node tools/mutant-gate.mjs node tests/_chrome.mjs --selftest
@@ -8633,12 +8382,9 @@ jobs:
       # tests/return-load.mjs
       - name: Return load - the worker keeps the versioned files (sw.js, play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/return-load.mjs
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -9128,9 +8874,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 30
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -9146,14 +8889,12 @@ jobs:
 
       - name: Test fonts - the page guards draw GitHub's fallback on every machine
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/test-fonts.mjs
           node tools/mutant-gate.mjs node tests/test-fonts.mjs --selftest
 
       - name: Keyed hall window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/boss-hall-window.mjs
           node tools/mutant-gate.mjs node tests/boss-hall-window.mjs --mutate
@@ -9162,18 +8903,14 @@ jobs:
       # tests/boss-call-window.mjs
       - name: Call out window (play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/boss-call-window.mjs
       # tests/roads-window.mjs
       - name: Roads window - the Talents map zooms Country Road Node, previews a route with its cost and spends only from the server's state
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/roads-window.mjs
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()
@@ -9267,9 +9004,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 29
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -9287,26 +9021,21 @@ jobs:
       # tests/fight-explains.mjs
       - name: The fight screen explains itself
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/fight-explains.mjs
           node tools/mutant-gate.mjs node tests/fight-explains.mjs --mutate
       # tests/phone-first-day.mjs
       - name: A phone's first day - the return card, the recruits, the hero list and the Tower key read whole
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/phone-first-day.mjs
           node tools/mutant-gate.mjs node tests/phone-first-day.mjs --mutate
       # tests/return-load.mjs
       - name: Return load mutants (sw.js, play.html)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tools/mutant-gate.mjs node tests/return-load.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
   # pg17-load: THE REAL-CONCURRENCY GATE, NIGHTLY ONLY (lane/c-ops-gates, 2026-11-19; server audit
   # tools/qa/audit-2026-11-19-server/findings.md row 8: "lock orders never ran on two backends", the rig last ran 11-02).
@@ -9379,9 +9108,6 @@ jobs:
     needs: release-proven
     if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
     timeout-minutes: 25
-    defaults:
-      run:
-        shell: bash tools/ci-slot.sh {0} 2
 
     steps:
       - uses: actions/checkout@v4
@@ -9399,39 +9125,32 @@ jobs:
       # tests/hero-colors-world.mjs
       - name: A hero's colors, played (play.html, two accounts on the replayed chain)
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/hero-colors-world.mjs
       # tests/iron-entry-world.mjs
       - name: The new first screens, played - sign up, a wrong password, a first hero, a returning player
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/iron-entry-world.mjs
       # tests/market-pieces-window.mjs
       - name: Rares on the Weighhouse - listed from the bag, found from another account, bought after one ask, named in the books
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/market-pieces-window.mjs
           node tools/mutant-gate.mjs node tests/market-pieces-window.mjs --mutate
       # tests/market-wanted-window.mjs
       - name: Wanted on the Weighhouse - post, fill at once, rest, cancel, sell into a bid, the demand tags and Dispatch's line
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/market-wanted-window.mjs
           node tools/mutant-gate.mjs node tests/market-wanted-window.mjs --mutate
       # tests/window-rules.mjs
       - name: Window rules - every window opened, read and pressed, on a desktop and a phone
         if: ${{ !cancelled() }}
-        background: true
         run: |
           node tests/window-rules.mjs
           node tools/mutant-gate.mjs node tests/window-rules.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
-      - name: Every guard above has ended
-        wait-all:
 
       - name: Upload failure artifacts
         if: failure()

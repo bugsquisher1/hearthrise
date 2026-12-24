@@ -3,8 +3,7 @@
 #
 # WHY (2026-12-24). A GitHub runner has 4 cores and a guard keeps about one busy, so a job that ran its guards one after another left
 # three idle: the sweep was 2,800 machine-minutes on 40 machines. The guard steps of such a job carry `background: true`; GitHub starts
-# up to 10 of them at once, and this lets N of them work at a time (default 3; 2 where they are page guards, whose Chromium takes a
-# second core: three of those ran at 0.46 of their pace, 51528387135), each in a copy of the checkout of its own.
+# up to 10 of them at once, and this lets N of them work at a time (default 3), each in a copy of the checkout of its own.
 #
 # A COPY EACH. Many guards plant a fault in a file of the tree and put it back. The step gets its own mount namespace with an overlay on
 # the checkout: it reads the same files at the same path, and what it writes is its alone, so no guard can read another's plant. It

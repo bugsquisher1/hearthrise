@@ -1,8 +1,10 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/lib/side-by-side.mjs — THE JOBS OF smoke.yml THAT RUN THEIR GUARDS SEVERAL AT A TIME (2026-12-24).
 //
-// A runner has 4 cores and a guard keeps about one of them busy, a page guard with its Chromium two. A job says it runs side by side
-// with these lines, and a page job says two at a time (`{0} 2`; three is what the rest run):
+// A runner has 4 cores and a plain or database guard keeps about one of them busy: three at a time took client-guards from 47 minutes
+// to 15 with every guard at its own pace. A page guard is not one of them: its Chromium starts the game from 1,400 files and fills the
+// machine by itself (three at once ran at 0.46 of their pace, 51528387135), so the page jobs stay one at a time.
+// A job says it runs side by side with these lines:
 //
 //     defaults:
 //       run:
@@ -18,16 +20,15 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const SLOT_SHELL = 'bash tools/ci-slot.sh {0}';
-const AT_ONCE = /^ {8}shell: bash tools\/ci-slot\.sh \{0\}(?: [2-4])?$/;
 export const WAIT_STEP = ['      - name: Every guard above has ended', '        wait-all:'];
 export const BACKGROUND = '        background: true';
 const PLAIN_SHELL = '        shell: bash';
-const DEFAULTS = ['    defaults:', '      run:'];
+const DEFAULTS = ['    defaults:', '      run:', `        shell: ${SLOT_SHELL}`];
 const SETUP = /tests\/pglite-template\.mjs/;
 const GUARD = /(?:^|\s)(?:node (?:tests|tools)\/|bash [\w./-]+\.sh)/;
 
 /** Does this job's block (its lines) run side by side? */
-export const isSlotted = (lines) => lines.some((l, i) => l === DEFAULTS[0] && lines[i + 1] === DEFAULTS[1] && AT_ONCE.test(lines[i + 2] || ''));
+export const isSlotted = (lines) => lines.some((l, i) => l === DEFAULTS[0] && lines[i + 1] === DEFAULTS[1] && lines[i + 2] === DEFAULTS[2]);
 
 const code = (step) => step.filter((l) => !/^\s*#/.test(l));
 const runs = (step) => code(step).some((l) => /^(?: {8}|      - )run:/.test(l));

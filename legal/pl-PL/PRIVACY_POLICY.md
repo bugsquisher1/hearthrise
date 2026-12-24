@@ -34,7 +34,7 @@ Jeśli mieszkasz w Europejskim Obszarze Gospodarczym, jesteśmy administratorem 
 
 **Co widzą inni gracze.** Imię, tytuł, poziom, strój, założony sprzęt (z jego Cechami i Hartem), maksymalne zdrowie i manę oraz poziomy umiejętności bojowych twojej postaci (gdy ktoś ją ogląda), miejsce postaci we wspólnym świecie, to, czy jesteś online (znajomi), twoje wiadomości na czacie i miejsce w rankingach. Wiadomości prywatne trafiają tylko do gracza, do którego je wysyłasz, ale są przechowywane tam, gdzie nasz zespół ma techniczny dostęp, i możemy je czytać, gdy badamy nadużycia lub oszustwa.
 
-**Co pokazuje nasz bot na Discordzie.** Bot na naszym serwerze Discord może pokazać każdemu, kto tam jest, imię, tytuł, poziom, rolę, umiejętności, strój, założony sprzęt, najgłębsze polowanie i miejsce w rankingach twojej postaci. Publikuje też ważne chwile z imieniem postaci: bardzo rzadkie łupy i miejsce ich zdobycia, zabitych bossów, rekordy głębokości i kolejne progi poziomu. Nigdy nie pokazuje twojego adresu e-mail ani identyfikatora konta. Aby z tego zrezygnować, wyłącz **Pokazuj na Discordzie** w Ustawieniach, w części Czat i społeczność. Opublikowana wiadomość zostaje na Discordzie.
+**Co pokazuje nasz bot na Discordzie.** Nic, dopóki nie włączysz opcji **Pokazuj na Discordzie** w Ustawieniach, w części Czat i społeczność. Gdy jest włączona, bot na naszym serwerze Discord może pokazać każdemu, kto tam jest, imię, tytuł, poziom, rolę, umiejętności, strój, założony sprzęt, najgłębsze polowanie i miejsce w rankingach twojej postaci. Publikuje też ważne chwile z imieniem postaci: bardzo rzadkie łupy i miejsce ich zdobycia, zabitych bossów, rekordy głębokości i kolejne progi poziomu. Nigdy nie pokazuje twojego adresu e-mail ani identyfikatora konta. Możesz ją wyłączyć w każdej chwili. Opublikowana wiadomość zostaje na Discordzie.
 
 **Łączenie konta Discord.** Jest dobrowolne. Jeśli połączysz konto, przechowujemy jego identyfikator Discord razem z twoim kontem i używamy go tylko do nadawania ci ról na naszym serwerze. Inni gracze nie widzą w grze tego połączenia. Odłączysz je w tym samym miejscu albo poleceniem /unlink na Discordzie.
 
@@ -86,7 +86,7 @@ Te usługi pracują dla nas. Supabase, PostHog, Sentry i GitHub Pages widzą tw�
 * **PostHog** (Stany Zjednoczone) otrzymuje zdarzenia analityczne i nagrania sesji.
 * **Sentry** (Stany Zjednoczone) otrzymuje zgłoszenia błędów.
 * **GitHub Pages** dostarcza pliki gry do twojej przeglądarki.
-* **Discord** otrzymuje zgłoszenia problemów (na kanale dla naszego zespołu). Serwer naszej społeczności też jest na Discordzie i obowiązują tam zasady Discorda. Nasz bot pokazuje tam postacie i ważne chwile (sekcja 2) oraz nadaje role połączonym kontom.
+* **Discord** otrzymuje zgłoszenia problemów (na kanale dla naszego zespołu). Serwer naszej społeczności też jest na Discordzie i obowiązują tam zasady Discorda. Nasz bot pokazuje tam postacie i ważne chwile graczy, którzy to włączyli (sekcja 2) oraz nadaje role połączonym kontom.
 
 Możemy udostępnić dane, jeśli wymaga tego prawo albo aby chronić bezpieczeństwo graczy lub innych osób.
 

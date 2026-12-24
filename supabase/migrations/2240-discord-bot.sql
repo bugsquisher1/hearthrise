@@ -16,16 +16,17 @@
 --            (outfit, role, colors: the bot draws it), and its deepest hunt { hunt, deep }
 --   board    the ten highest Levels, and the five best in the Tower and the Catacomb: name, level, role, score, and the first three's looks
 -- NEVER: an account id, an email, a slot, gold, the bag or Storage, where a hero hunts, when it was last online, the account's other heroes.
--- WHO HAS NO PAGE (hr_bot_shown, the one rule every post asks too): a hero that hides (presence_quiet, 1652's rule), an account that turned
---   Show in Discord off, a banned account, a Game Master's account, a hero kept off the leaderboards, a hero whose name the game hides. Each reads `no_hero`, as a name nobody has
+-- WHO HAS NO PAGE (hr_bot_shown, the one rule every post asks too): an account that has not turned Show in Discord on, a hero that hides (presence_quiet,
+--   1652's rule), a banned account, a Game Master's account, a hero kept off the leaderboards, a hero whose name the game hides. Each reads `no_hero`, as a name nobody has
 --   does, so the answer never tells which.
 -- LINKED (2242): hr_discord_link holds the Discord id a player linked; the section says only that there is one.
--- SHOW IN DISCORD: account_contact.discord, on until the player turns it off (Settings, Social). hr_discord_show_set sets it, the section
---   `presence` says it. A player who only wants to be left out of Discord need not hide from the game.
+-- SHOW IN DISCORD: account_contact.discord_since, empty until the player turns it on (Settings, Chat & Social; Tyler 2026-12-24: "Hidden until turned
+--   on"). It holds when, so nothing from before is ever posted. hr_discord_show_set sets it, the section `presence` says it. hr_bot_may is the same rule
+--   without the pick: what a linked account earns (2242) needs the link alone, which is the player's own choice too.
 --
 -- WRITES: the bot's one rate counter (600 calls a minute, all of Discord together). A wrong key is refused before it, by one row read and one hash.
 -- EDGE: hr-accrue does not move. CLIENT: either order; the setting shows once the section carries `discord`.
--- REVERSIBLE: re-run 1682's hr_presence_view; drop hr_discord_link and its data-map row, hr_discord_show_set and its baseline row, hr_bot_shown and account_contact.discord; drop function public.hr_bot_ask(text, text, text); drop table public.hr_bot_key; delete its hr_client_rpc_baseline row.
+-- REVERSIBLE: re-run 1682's hr_presence_view; drop hr_discord_link and its data-map row, hr_discord_show_set and its baseline row, hr_bot_shown, hr_bot_may and account_contact.discord_since; drop function public.hr_bot_ask(text, text, text); drop table public.hr_bot_key; delete its hr_client_rpc_baseline row.
 -- SHUT OFF AT ONCE: delete from public.hr_bot_key;
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -37,7 +38,7 @@ begin
     if to_regprocedure(v_sig) is null then raise exception 'PRECONDITION: % is missing', v_sig; end if;
   end loop;
   v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_presence_view(uuid,integer)'));
-  if v_md5 is null or v_md5 not in ('93e0e011551404839c34ed4d21c3973c', 'f50917e6ce8858b9cf4c288c1439c66d') then
+  if v_md5 is null or v_md5 not in ('93e0e011551404839c34ed4d21c3973c', '1e033e5bd667a6b202c3f759f3b2cb27') then
     raise exception 'PIN: hr_presence_view is not the body this file restates (md5 %): another file moved it; re-derive', v_md5; end if;
 end $mig$;
 
@@ -53,8 +54,8 @@ comment on table public.hr_bot_key is
   '2240-discord-bot.sql: the sha256 of the Discord bot''s own key, one row, written by tools/discord-bot.local.mjs. No row: hr_bot_ask refuses everyone.';
 
 -- ── §2 WHO IS SHOWN IN DISCORD ────────────────────────────────────────────────
-alter table public.account_contact add column if not exists discord boolean not null default true;
-comment on column public.account_contact.discord is '2240-discord-bot.sql: may the Discord bot name this account''s heroes. On until the player turns it off.';
+alter table public.account_contact add column if not exists discord_since timestamptz;
+comment on column public.account_contact.discord_since is '2240-discord-bot.sql: since when the Discord bot may name this account''s heroes. Empty: it may not.';
 
 -- the account's Discord id, set by its own one-time code (2242-discord-link.sql). Here because the section below says whether there is one
 create table if not exists public.hr_discord_link (
@@ -70,15 +71,21 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('hr_discord_link', 'user_id', 'fk', 'own', '{}', '{}', 'The Discord account the player linked, and the server roles it earned.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
-create or replace function public.hr_bot_shown(p_user uuid, p_slot int)
+create or replace function public.hr_bot_may(p_user uuid, p_slot int)
 returns boolean language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 begin
   return coalesce(public.hr_admitted(p_user), false)
      and exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot and not ps.presence_quiet)
-     and not exists (select 1 from public.account_contact c where c.user_id = p_user and not c.discord)
      and not public.hr_name_blocked(public.hr_character_name(p_user, p_slot))   -- the game's own board says "Name hidden"
      and not exists (select 1 from public.hr_gm_accounts g where g.user_id = p_user)
      and not exists (select 1 from public.hr_lb_hidden h where h.user_id = p_user and (h.slot is null or h.slot = p_slot));
+end $fn$;
+revoke all on function public.hr_bot_may(uuid, int) from public, anon, authenticated, service_role;
+
+create or replace function public.hr_bot_shown(p_user uuid, p_slot int)
+returns boolean language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+begin
+  return exists (select 1 from public.account_contact c where c.user_id = p_user and c.discord_since is not null) and public.hr_bot_may(p_user, p_slot);
 end $fn$;
 revoke all on function public.hr_bot_shown(uuid, int) from public, anon, authenticated, service_role;
 
@@ -95,9 +102,9 @@ begin
     return jsonb_build_object('ok', false, 'error', 'no_character'); end if;
   if not public.hr_rate_ok(v_uid, 'contact:set', 6, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   insert into public.account_contact (user_id) values (v_uid) on conflict (user_id) do nothing;
-  select c.discord into v_was from public.account_contact c where c.user_id = v_uid for update;
+  select c.discord_since is not null into v_was from public.account_contact c where c.user_id = v_uid for update;
   if v_was is distinct from p_on then
-    update public.account_contact set discord = p_on, updated_at = now() where user_id = v_uid;
+    update public.account_contact set discord_since = case when p_on then now() end, updated_at = now() where user_id = v_uid;
     insert into public.player_ledger (user_id, slot, kind, intent, meta) values (v_uid, p_slot, 'presence', 'discord_show:' || p_on::text, jsonb_build_object('op', 'discord', 'from', v_was, 'to', p_on));
   end if;
   return jsonb_build_object('ok', true, 'discord', p_on, 'changed', v_was is distinct from p_on, 'envelope', public.hr_state_of(v_uid, p_slot));
@@ -111,10 +118,10 @@ begin
   -- GROUND-PRESENCE (1045-ground-presence.sql): quiet only when every hero of the account is. plpgsql, not sql: PostgreSQL 17 plans a
   -- SET-clause SQL body again on every call, and hr_state_of reads this section every envelope (tests/settle-budget.mjs SB-3).
   -- CONTACT-PICKS (1682-contact-picks.sql): and the account's two picks; no row is everyone. One statement, the pick's one row joined by its key.
-  -- DISCORD-SHOWN (2240-discord-bot.sql): and whether the Discord bot may name its heroes; no row is yes; and whether a Discord account is linked (never which).
+  -- DISCORD-SHOWN (2240-discord-bot.sql): and whether the Discord bot may name its heroes; no row is no; and whether a Discord account is linked (never which).
   return (select jsonb_build_object('quiet', coalesce(bool_and(coalesce(ps.presence_quiet, false)), false),
                                     'whispers', coalesce(min(c.whispers), 'everyone'), 'invites', coalesce(min(c.invites), 'everyone'),
-                                    'discord', coalesce(bool_and(c.discord), true),
+                                    'discord', coalesce(bool_or(c.discord_since is not null), false),
                                     'discord_linked', exists (select 1 from public.hr_discord_link l where l.user_id = p_user))
             from public.player_state ps left join public.account_contact c on c.user_id = ps.user_id where ps.user_id = p_user);
 end $fn$;
@@ -217,6 +224,11 @@ begin
     insert into public.character_names (user_id, slot, name, canonical) values (c_u, 0, 'Bot Probe 2240', public.hr_canon_display_name('Bot Probe 2240'))
       on conflict (user_id, slot) do update set name = excluded.name, canonical = excluded.canonical;
     perform set_config('request.jwt.claim.sub', '', true);
+    if public.hr_bot_ask('probe', 'hero', 'bot probe 2240')->>'error' is distinct from 'no_hero' then raise exception '2240 §4: a player who never turned Show in Discord on is shown'; end if;
+    perform set_config('request.jwt.claim.sub', c_u::text, true);
+    v := public.hr_discord_show_set(0, true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    if v->>'ok' is distinct from 'true' or v->'envelope'->'presence'->'discord' is distinct from 'true'::jsonb then raise exception '2240 §4: the setting turned on reads %', v; end if;
     v := public.hr_bot_ask('probe', 'hero', 'bot probe 2240');
     if v->>'ok' is distinct from 'true' or v->>'name' is distinct from 'Bot Probe 2240' then raise exception '2240 §4: the hero read %', v; end if;
     if (select string_agg(k, ',' order by k) from jsonb_object_keys(v) k) <> 'best,gear,level,look,name,ok,role,skills,title' or position(c_u::text in v::text) > 0 then
@@ -226,7 +238,7 @@ begin
     perform set_config('request.jwt.claim.sub', '', true);
     if v->>'ok' is distinct from 'true' or v->'envelope'->'presence'->'discord' is distinct from 'false'::jsonb then raise exception '2240 §4: the setting read back %', v; end if;
     if public.hr_bot_ask('probe', 'hero', 'bot probe 2240')->>'error' is distinct from 'no_hero' then raise exception '2240 §4: a player who turned Show in Discord off is shown'; end if;
-    update public.account_contact set discord = true where user_id = c_u;
+    update public.account_contact set discord_since = now() where user_id = c_u;
     update public.player_state set presence_quiet = true where user_id = c_u;
     if public.hr_bot_ask('probe', 'hero', 'bot probe 2240') is distinct from public.hr_bot_ask('probe', 'hero', 'nobody at all') then
       raise exception '2240 §4: a hero that hides reads apart from a name nobody has'; end if;

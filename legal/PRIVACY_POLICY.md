@@ -36,7 +36,7 @@ If you are in the European Economic Area, we are the data controller for the inf
 
 **What other players can see.** Your character's name, title, level, outfit, worn equipment (with its Traits and Temper), maximum health and mana, and combat skill levels (when someone inspects you), where your character is in the shared world, whether you are online (your friends), the chat lines you post, and your place on the leaderboards. Whispers go only to the player you send them to, but they are stored where our team can technically reach them, and we may read them to look into abuse or cheating.
 
-**What our Discord bot shows.** The bot in our Discord server can show anyone there your character's name, title, level, role, skills, outfit, worn equipment, deepest hunt and place on the leaderboards. It also posts big moments with the character's name: very rare finds and where they dropped, boss kills, depth records and level milestones. It never shows your email address or account ID. To stay out of it, turn off **Show in Discord** in Settings, under Chat & Social. A message already posted stays in Discord.
+**What our Discord bot shows.** Nothing, until you turn on **Show in Discord** in Settings, under Chat & Social. Once it is on, the bot in our Discord server can show anyone there your character's name, title, level, role, skills, outfit, worn equipment, deepest hunt and place on the leaderboards. It also posts big moments with the character's name: very rare finds and where they dropped, boss kills, depth records and level milestones. It never shows your email address or account ID. You can turn it off again at any time. A message already posted stays in Discord.
 
 **Linking your Discord account.** This is optional. If you link one, we store its Discord ID with your account and use it only to give you roles in our server. Other players in the game do not see the link. Unlink it in the same place, or with /unlink in Discord.
 
@@ -98,7 +98,7 @@ These services work for us. Supabase, PostHog, Sentry and GitHub Pages each see 
 * **PostHog** (United States) receives analytics events and session recordings.
 * **Sentry** (United States) receives error reports.
 * **GitHub Pages** serves the game's files to your browser.
-* **Discord** receives problem reports (in a channel for our team). Our community server is also on Discord, under Discord's own policies. Our bot there shows characters and big moments (section 2), and gives roles to accounts that were linked.
+* **Discord** receives problem reports (in a channel for our team). Our community server is also on Discord, under Discord's own policies. Our bot there shows the characters and big moments of players who turned that on (section 2), and gives roles to accounts that were linked.
 
 We may share information if the law requires it, or to protect the safety of players or the public.
 

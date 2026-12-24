@@ -259,6 +259,11 @@ async function chainRules(patches, upTo = null) {
   await db.query('insert into public.account_wallet (user_id, gold) values ($1, 7654321) on conflict (user_id) do update set gold = excluded.gold', [A]);
   await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, 'weapon', 'iron_sword') on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [A]);
 
+  const never = sorted(await ask('hero', 'firstbot'));
+  if (never !== sorted(await ask('hero', 'nobody at all'))) fail('DB-HIDDEN a player who never turned Show in Discord on reads ' + never);
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [A]);
+  if (((await as('authenticated', 'select public.hr_discord_show_set(0, true)')) || {}).discord !== true) fail('DB-HIDDEN Show in Discord did not turn on');
+  await db.query("select set_config('request.jwt.claim.sub', '', false)");
   const hero = await ask('hero', 'firstbot');
   if (js(Object.keys(hero).sort()) !== js(['best', 'gear', 'level', 'look', 'name', 'ok', 'role', 'skills', 'title']) || !(hero.gear || []).some((g) => g.item === 'iron_sword')) fail('DB-FIELDS the hero reads ' + js(hero));
   if ((hero.gear || []).some((g) => js(Object.keys(g).sort()) !== js(['item', 'rarity', 'signature', 'slot', 'traits']))) fail('DB-FIELDS a worn piece carries more than its list');
@@ -266,7 +271,7 @@ async function chainRules(patches, upTo = null) {
   const nobody = sorted(await ask('hero', 'nobody at all'));
   if (nobody !== js({ error: 'no_hero', ok: false })) fail('DB-HIDDEN a name nobody has reads ' + nobody);
   for (const [why, on, off, untriggered, called] of [['a hero that hides', 'update public.player_state set presence_quiet = true where user_id = $1', 'update public.player_state set presence_quiet = false where user_id = $1'],
-    ['an account that turned Show in Discord off', 'insert into public.account_contact (user_id, discord) values ($1, false)', null],
+    ['an account that turned Show in Discord off', 'update public.account_contact set discord_since = null where user_id = $1', null],
     ['a hero kept off the leaderboards', "insert into public.hr_lb_hidden (user_id, slot, reason, note) values ($1, 0, 'name', 'probe')", null],
     ['a hero whose name the game hides', "update public.character_names set name = 'Fuckbot', canonical = public.hr_canon_display_name('Fuckbot') where user_id = $1 and slot = 0", null, 'the name was given before the word was refused', 'Fuckbot'],
     ['a banned account', "insert into public.hr_bans (user_id) values ($1)", null],
@@ -338,6 +343,11 @@ async function feedRules(db, { one, as, fail }) {
   if (kinds(await take()) !== '[]') fail('DB-FEED a told moment came again');
   await again();
 
+  await db.query("update public.account_contact set discord_since = now() + interval '1 hour' where user_id = $1", [A]);
+  await find('very_rare', false); await tick();
+  if (kinds(await take()) !== '[]') fail('DB-FEED a find from before the player turned Show in Discord on was told');
+  await db.exec('delete from public.hr_world_notices');
+  await db.query("update public.account_contact set discord_since = now() - interval '1 day' where user_id = $1", [A]);
   await find('rare', false); const sealed = await find('very_rare', true); await tick();
   if (kinds(await take()) !== '[]') fail('DB-FEED a sealed find or a plain Rare was told');
   await lay('update public.trait_pieces set unopened = false where id = $1 returning id', [sealed]); await tick(); await tick();
@@ -417,6 +427,9 @@ async function linkRules(db, { one, as, fail }) {
   const got = await roles();
   if (!got || js([...got.add].sort()) !== js(['boss_slayer', 'level_' + tier, 'record_holder', 'signature_finder'].sort()) || got.drop.length || js(got).includes(A)) fail(`DB-ROLES at Level ${level} the player is owed ${js(got)}`);
   await take([{ id: D, roles: got.add }]);
+  await db.query('update public.account_contact set discord_since = null where user_id = $1', [A]);
+  if (await roles()) fail('DB-ROLES a linked player who is not shown in Discord loses the roles');
+  await db.query('update public.account_contact set discord_since = now() where user_id = $1', [A]);
   if (await roles()) fail('DB-ROLES a member with every role is still owed one');
   await db.query('update public.player_state set presence_quiet = true where user_id = $1', [A]);
   const hid = await roles();
@@ -476,11 +489,12 @@ const CHAIN = [
   ['DB-HIDDEN', 'coalesce(public.hr_admitted(p_user), false)', 'true'],
   ['DB-HIDDEN', 'not public.hr_name_blocked(public.hr_character_name(p_user, p_slot))', 'true'],
   ['DB-HIDDEN', 'g.user_id = p_user', 'false'],
-  ['DB-HIDDEN', 'c.user_id = p_user and not c.discord', 'false'],
+  ['DB-HIDDEN', 'where c.user_id = p_user and c.discord_since is not null)', ')'],
   ['DB-HIDDEN', '(h.slot is null or h.slot = p_slot)', 'false'],
 ];
 
 const FEEDS = [
+  ['DB-FEED', ' and c.discord_since <= w.created_at', ''],
   ['DB-FEED', "s.id and s.on_since is not null)\n     or not exists", "s.id)\n     or not exists"],
   ['DB-FEED', "perform public.hr_bot_records(false);", ''],
   ['DB-FEED', "case when r.unopened then 'waits' else 'due' end", "'due'"],
@@ -493,11 +507,12 @@ const FEEDS = [
   ['DB-FEED', "r.data - 'by' - 'piece'", 'r.data'],
 ];
 const LINKS = [
+  ['DB-ROLES', 'and public.hr_bot_may(ps.user_id, ps.slot)', 'and public.hr_bot_shown(ps.user_id, ps.slot)'],
   ['DB-LINK', "    and c.expires_at > now() returning", '    returning'],
   ['DB-LINK', "'discord_link', 5, interval '10 minutes'", "'discord_link', 5000, interval '10 minutes'"],
   ['DB-LINK', "where user_id = p_user or discord_id = p_discord returning", 'where user_id = p_user returning'],
   ['DB-ROLES', "if not found and cardinality(r.roles) > 0 then", 'if false then'],
-  ['DB-ROLES', "and public.hr_bot_shown(ps.user_id, ps.slot);", ';'],
+  ['DB-ROLES', "and public.hr_bot_may(ps.user_id, ps.slot);", ';'],
   ['DB-ROLES', "if cardinality(old.roles) > 0 then", 'if false then'],
   ['DB-ROLES', "if cardinality(r.roles) = 0 then delete", 'if false then delete'],
 ];

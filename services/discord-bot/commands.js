@@ -29,7 +29,7 @@ export const COMMANDS = [
   { name: 'hero', description: 'Look up a hero', options: NAME("The hero's name", false) },
   { name: 'item', description: 'What an item does and where to get it', options: NAME('Start typing an item', true) },
   { name: 'ground', description: 'What lives in a hunting ground and what it drops', options: NAME('Start typing a hunting ground', true) },
-  { name: 'link', description: 'Link your game account and earn roles here', options: [{ type: 3, name: 'code', description: 'The code from Settings, Social in the game', required: true, max_length: 40 }] },
+  { name: 'link', description: 'Link your game account and earn roles here', options: [{ type: 3, name: 'code', description: 'The code from Settings, Chat & Social in the game', required: true, max_length: 40 }] },
   { name: 'unlink', description: 'Unlink your game account' },
 ].map((c) => ({ type: 1, ...c }));
 
@@ -89,7 +89,7 @@ function events(r, book, now) {
 const SKILLS = [['melee', 'Melee'], ['ranged', 'Ranged'], ['magic', 'Magic'], ['defense', 'Defense']];
 const CARD = 'hero.png';
 async function hero(r, { book, art }) {
-  if (!r.ok) return r.error === 'no_hero' ? quietly("Can't find a hero by that name. Check the spelling?") : DOWN;
+  if (!r.ok) return r.error === 'no_hero' ? quietly("Can't find that hero here. Check the spelling, or they haven't turned on Show in Discord (Settings, Chat & Social).") : DOWN;
   const gear = (r.gear || []).map((g) => {
     const name = (g.signature && book.names[g.signature]) || book.names[g.item];
     if (!name) return null;
@@ -127,8 +127,8 @@ function ground(row) {
 
 async function link(deps, user, code) {
   const r = (await deps.link(user, code)) || { ok: false };
-  if (r.ok) return quietly(code === null ? (r.changed ? 'Unlinked. Your roles come off in a minute.' : "You weren't linked.") : "Linked. Whatever you've earned shows up in a minute or two.");
-  if (r.error === 'bad_code') return quietly("That code didn't work. They last ten minutes and only work once. Get a new one in the game: Settings, then Social.");
+  if (r.ok) return quietly(code === null ? (r.changed ? 'Unlinked. Your roles come off in a minute.' : "You weren't linked.") : "Linked. Whatever you've earned shows up in a minute or two. Want your big finds posted here too? Turn on Show in Discord in the same place.");
+  if (r.error === 'bad_code') return quietly("That code didn't work. They last ten minutes and only work once. Get a new one in the game: Settings, then Chat & Social.");
   if (r.error === 'rate_limited') return quietly('Too many tries. Give it ten minutes.');
   return DOWN;
 }

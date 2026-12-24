@@ -33,7 +33,7 @@ export const SOCIAL_SETTINGS = Object.freeze([
     category: 'chat_social',
     label: 'Show in Discord',
     help: 'Lets the Discord bot show your heroes and post their biggest finds, kills and records.',
-    type: 'toggle', default: true, scope: 'server', intent: 'discord_show',
+    type: 'toggle', default: false, scope: 'server', intent: 'discord_show',
     shown: discordShown, visibleWhen: (ctx) => discordShown(ctx) !== null,
   }),
   Object.freeze({

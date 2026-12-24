@@ -170,6 +170,7 @@ begin
   v_max := st.notice_id;
   for r in select w.id, w.user_id, w.slot, w.hunt_id, p.id as piece, p.base, p.rarity, p.signature, p.traits, p.unopened
              from public.hr_world_notices w join public.hunt_session_events e on e.id = w.event_id
+             join public.account_contact c on c.user_id = w.user_id and c.discord_since <= w.created_at   -- nothing from before the player turned it on
              join public.trait_pieces p on p.id = case when e.data->>'piece' ~ '^[0-9a-f-]{36}$' then (e.data->>'piece')::uuid end
             where w.id > st.notice_id - 200 and w.status = 'posted' and w.created_at >= st.on_since and p.rarity in ('very_rare', 'signature') order by w.id loop
     perform public.hr_bot_feed_add('find', 'find:' || r.piece, r.user_id, r.slot,
@@ -313,6 +314,9 @@ begin
     perform set_config('request.jwt.claim.sub', '', true);
     v := public.hr_bot_feed_switch(true);
     delete from public.hr_bot_feed;
+    perform public.hr_bot_feed_add('level', '2241 probe 0', c_u, 0, '{}'::jsonb);
+    if exists (select 1 from public.hr_bot_feed) then raise exception '2241 §7: a player who never turned Show in Discord on was filed'; end if;
+    insert into public.account_contact (user_id, discord_since) values (c_u, now()) on conflict (user_id) do update set discord_since = now();
     for v_n in 1..7 loop perform public.hr_bot_feed_add('level', '2241 probe ' || v_n, c_u, 0, jsonb_build_object('level', v_n * 10)); end loop;
     perform public.hr_bot_feed_add('level', '2241 probe 1', c_u, 0, '{}'::jsonb);
     if (select count(*) from public.hr_bot_feed) <> 7 then raise exception '2241 §7: a moment was filed twice'; end if;

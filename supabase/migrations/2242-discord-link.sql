@@ -12,9 +12,9 @@
 --   account the roles and nothing else: a link opens no door into the game, reads nothing out, and the player can end it.
 --   GUESSING: 32^8 codes, at most 5 tries in ten minutes a Discord account and 60 a minute in all, against codes that live ten minutes.
 -- ONE TO ONE. A new link on either side ends the old one.
--- WHAT A LINK EARNS (hr_discord_roles_of, read from the account's shown heroes; hr_bot_shown): the highest of Level 10, 25, 50 and 75; Boss Slayer (five
+-- WHAT A LINK EARNS (hr_discord_roles_of, read from the heroes hr_bot_may lets through): the highest of Level 10, 25, 50 and 75; Boss Slayer (five
 --   different bosses beaten); Signature Finder (one found and opened); Record Holder (holds a ground's, the Tower's or the Catacombs' record now).
---   A hero that hides counts for nothing, so a player who turns Show in Discord off loses the roles as well.
+--   The link is the player's own choice, so Show in Discord need not be on. A hero that hides counts for nothing.
 -- HOW A ROLE MOVES. hr_bot_roles_take, asked by the bot on the feed's call, hands out who is owed a change and takes back what was done. A link that ends
 --   (unlinked, replaced, the account deleted) leaves the Discord id alone in hr_discord_strip until its roles are off, at most 30 days.
 -- NO DISCORD ID IS EVER SHOWN IN THE GAME (the player's own data download holds its own, 1322's rule), and no game account id reaches the bot.
@@ -146,7 +146,7 @@ create or replace function public.hr_discord_roles_of(p_user uuid)
 returns text[] language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
 declare v_slots int[]; v_level int; v_out text[] := '{}';
 begin
-  select array_agg(ps.slot), max(public.hr_level_of(ps.user_id, ps.slot)) into v_slots, v_level from public.player_state ps where ps.user_id = p_user and public.hr_bot_shown(ps.user_id, ps.slot);
+  select array_agg(ps.slot), max(public.hr_level_of(ps.user_id, ps.slot)) into v_slots, v_level from public.player_state ps where ps.user_id = p_user and public.hr_bot_may(ps.user_id, ps.slot);
   if v_slots is null then return v_out; end if;
   if v_level >= 10 then v_out := v_out || ('level_' || case when v_level >= 75 then 75 when v_level >= 50 then 50 when v_level >= 25 then 25 else 10 end); end if;
   if (select count(distinct b.monster_id) from public.hr_bot_boss b join public.player_progress p on p.user_id = p_user and p.slot = any (v_slots) and p.kind = 'stat' and p.period_key = '' and p.value > 0

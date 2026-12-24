@@ -60,7 +60,7 @@ export const leftOf = (tl) => { const l = pointsLeft(tl, tl.hand); return l.road
 /** Every point spent, on every weapon type and in the Hearth: what a reset gives back. */
 export const spentAll = (tl) => Object.keys(tl.weapons).filter(isWeapon).reduce((n, w) => n + spentRoad(buildOf(tl, w)), spentHearth(buildOf(tl, null)));
 
-/** What wearing saved build `b` costs now, as the server prices it (1946 hr_talent_use_quote): free when the hero has worn it before, under the
+/** What wearing saved build `b` costs now, as the server prices it (1946 hr_talent_use_quote): free when the server says it is finished (`used`), under the
     free Levels, and for the first few of each weapon type, else a reset; null when no reset is offered today. */
 export function useQuote(tl, b) {
   if (b.used) return { price: 0, free: 'used' };
@@ -70,10 +70,10 @@ export function useQuote(tl, b) {
 /** How many new builds of `weapon` are still free. */
 export const newLeft = (tl, weapon) => Math.max(0, ROAD_RULES.newBuildsFree - count(tl.made[weapon], 0));
 
-/** The saved builds, each { id, name, weapon, used, active, build }. */
+/** The saved builds, each { id, name, weapon, used (free to go back to now), learned (worn before), unspent (points it would leave), active, build }. */
 export function buildsFrom(list) {
   if (!Array.isArray(list)) return [];
-  return list.filter((b) => isObj(b) && Number.isInteger(b.id) && isWeapon(b.weapon)).map((b) => ({ id: b.id, name: typeof b.name === 'string' && b.name ? b.name : null, weapon: b.weapon, used: b.used === true, active: b.active === true,
+  return list.filter((b) => isObj(b) && Number.isInteger(b.id) && isWeapon(b.weapon)).map((b) => ({ id: b.id, name: typeof b.name === 'string' && b.name ? b.name : null, weapon: b.weapon, used: b.used === true, learned: b.learned === true, unspent: count(b.unspent, 0), active: b.active === true,
     build: cleanBuild({ ...(isObj(b.build) ? b.build : {}), weapon: b.weapon, hearth: b.hearth }) }));
 }
 

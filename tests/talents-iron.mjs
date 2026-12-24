@@ -348,6 +348,22 @@ async function checks(overrides, shots, opts) {
         if (own.p_id !== null || own.p_weapon !== 'sword' || own.p_build !== null || own.p_hearth !== null) fails.push('TI-5 Save Current Build sent ' + JSON.stringify(own).slice(0, 300));
       }
       await ctx.close();
+      /* a build the hero has outgrown says its price and why, before the press; a finished one and a new one do not */
+      const far = [kept({ id: 1, active: true }), kept({ id: 2, name: 'Old Oak', used: false, learned: true, unspent: 14 }), kept({ id: 3, name: 'Long Night', learned: true, unspent: 3 })];
+      const p = await start({ mutateEnv: hero(56, talentsAt(56, 'sword', [MID], { active: 1, builds: 3, made: { sword: 3 }, reset: { available: true, price: 5000, free: null, paid_today: 0, level: 56 } })), answer: { hr_talent_builds: () => ({ ok: true, builds: structuredClone(far) }) } });
+      if (!p.up || !(await opened(p.page))) fails.push('TI-5 CONTROL: the window did not open at Level 56');
+      else {
+        await press(p.page, pop('saved'), 900);
+        const line = (n) => said(p.page, '.itl-pop [data-build="' + n + '"]'), old = await line(2), fine = await line(3);
+        await press(p.page, act('tl-build', '[data-build="2"]'));
+        const why = await said(p.page, '.itl-pop');
+        await shot(p.page, 'talents-iron-outgrown');
+        if (!/5,000/.test(old) || !/14 Points Unspent/i.test(old) || !/costs the same as a Talent Reset/.test(why)) fails.push('TI-5 an outgrown build reads ' + old + ' | ' + why.slice(0, 400));
+        if (!/Free/.test(fine) || /Unspent/i.test(fine)) fails.push('TI-5 a finished build reads ' + fine);
+        await press(p.page, act('tl-build', '[data-build="3"]'));
+        if (/costs the same/.test(await said(p.page, '.itl-pop'))) fails.push('TI-5 a finished build says it costs a Reset');
+      }
+      await p.ctx.close();
       /* a list the server won't give says why, never that there is none */
       const r = await start({ mutateEnv: hero(22, { ...AT22, active: 1, builds: 2 }), answer: { hr_talent_builds: () => ({ ok: false, error: 'rate_limited' }) } });
       if (!r.up || !(await opened(r.page))) fails.push('TI-5 CONTROL: the window did not open for the refused list');
@@ -430,6 +446,7 @@ const MUTANTS = [
   ['TI-5 the planner learns as it plans', DIR + 'presses.js', 'onward(sc, p); repaint(); return; }', 'onward(sc, p); repaint(); }'],
   ['TI-5 the learned build is saved as a planned one', DIR + 'presses.js', 'saveBuild(who, cs, { weapon: v.weapon })', 'saveBuild(who, cs, { weapon: v.weapon, build: v.own })'],
   ['TI-5 a build past the hero\'s Level can be used', DIR + 'pops.js', "needs > v.now ? 'level' : ", ''],
+  ['TI-5 an outgrown build does not say why it costs', DIR + 'pops.js', 'if (at && !at.active && behind(at, s))', 'if (false)'],
   ['TI-5 a list that can\'t be read says nothing', DIR + 'pops.js', "sc.buildsWhy || t('roads.saved_loading')", "t('roads.saved_loading')"],
   ['TI-6 the arrows do nothing', DIR + 'iron.js', 'const to = toward(sc, v, ...ARROWS[ev.key]);', 'const to = null;'],
   ['TI-6 Escape closes the window under the panel', DIR + 'iron.js', 'if (!sc.pop && !sc.plan) return false;', 'return false;'],

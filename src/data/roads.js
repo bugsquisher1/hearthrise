@@ -42,8 +42,10 @@ export const ROAD_RULES = Object.freeze({
   bothFrom: 300,
   bothEvery: 100,
   bothMax: 5,
-  /* a hero pays to MAKE a build, never to go back to one: this many new builds a weapon type are free, then each costs a reset */
+  /* a hero pays to MAKE a build, not to go back to a finished one: this many new builds a weapon type are free, then each costs a reset. One the hero
+     has outgrown is still free to go back to while it leaves at most `returnUnspent` points unspent, about ten Levels up to Level 60 and 45 after; further behind it is a new one */
   newBuildsFree: 3,
+  returnUnspent: 10,
   savedBuildsMax: 32,
 });
 

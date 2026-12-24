@@ -84,6 +84,10 @@ export const TRAINING_TEXT = Object.freeze({
   busy_storage: 'Stop training to use Storage',
   /* the Hunts window's lead line while the hero trains: {doing} "Training Melee", {at} "at the Training Yard" (trainingPhrase) */
   busy_hunts: '{doing} {at}. Stop training to pick a hunt.',
+  /* why a hunt can't start while heroes train, and the press beside it (../../shell/stop-jobs.js; Mossback's Enter says the first too) */
+  hold: Object.freeze({ one: '{list} is training. Stop the training first.', other: '{list} are training. Stop their training first.' }),
+  press_stop: 'Stop Training',
+  stop_tip: 'The hour already paid for is not refunded.',
   /* it trains alone, so the line is the way out, in the presses' own names (beta audit 2026-12-18: every company of four read only that it was off) */
   in_party: 'Unavailable while in a party.',
   short_gold: 'Not enough gold (need {fee}, have {purse})',

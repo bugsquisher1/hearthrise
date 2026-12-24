@@ -52,6 +52,9 @@
 //   HU-22 a Start that puts better gear on the party's heroes first says whom and how many pieces: they come out of another hero's bag (awkward moments B5)
 //   HU-11 on Preparation a hero's Food and Drink each say what one restores, on the cell and in its tooltip (owner 2026-12-22): the engine's own number for
 //         the picked ground and the hero's Level, so it is the action bar's in the hunt (H149: +96 here, +74 there); HU-20 reads the same on Automatic Purchases
+//   HU-28 the leader in training and another own hero at a job, in three languages: both reasons stand by name right over Start Hunt, whole and in view, each
+//         with the press that ends it; Stop Training sends one leave, Stop Job one end, and with both gone Start is on (owner 2026-12-23: "no indication
+//         on the screen why i can't start the hunt?"); in today's look too
 //   HU-29 the scroll bar (owner 2026-12-23: "i didnt even notice the scroll bar"): no sheet of the new look draws its own, it stands out from its slot and the page, dark
 //         and paper, and is 10 px wide; at 1366x641 (a browser on a small laptop) what a hero does after the hunt is in view on Preparation with no scroll, and the arrow lies on the page's cut edge
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
@@ -60,13 +63,14 @@
 // ci-step: in-page-71 | Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
 // ci-run: node tests/hunts-iron.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
-// mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js src/shell/window-fit.js
+// mutant-anchors: src/shell/windows/hunt-iron-page.js src/styles/iron.css src/styles/hunts-iron.css src/shell/stop-jobs.js src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { FIXTURE, wait, openWin, pageRun, plain, mutate } from './_alpha-windows.mjs';
+import { tradeJobsFixture } from './_client-harness.mjs';
 import { inHunt } from './_social-scenes.mjs';
 import { DANGER_GROUNDS, DEPTHS, RISKS } from '../src/data/danger.js';
 import { HUNT_CHART } from '../src/data/hunt-chart.js';
@@ -116,6 +120,17 @@ const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Al
   delete e.party.members[3].stamina_ms;
   e.hunt_settings.presets[0].name = 'Preset 1';   // the server's name for a loadout nobody has named (HU-23)
   e.company = { wear_upgrades: true, if_one_falls: 'all_home', heroes: 1 };   // a Start dresses the party first (HU-22)
+};
+/* the leader trains at the yard and Brannoc, the account's second hero, chops wood; `on` says which still stands */
+const heldParty = (on) => (e, slot) => {
+  Object.assign(e, { hero_slots: [0, 1], account: { ...e.account, max_concurrent: 4 }, name: ['Aldric', 'Brannoc'][slot] || 'Hero ' + slot });
+  e.party = Object.assign({}, e.party, { self_seat: slot });
+  if (slot === 0 && on.train) {
+    const id = '00000000-0000-4000-a000-0000000000b0', hunt = 'training_yard_melee';
+    e.hunt = Object.assign(JSON.parse(JSON.stringify(FIXTURE.hunt)), { session_id: id, hunt_id: hunt, ended: false, session: { id, hunt, phase: 'hunting' } });
+  }
+  e.trade_jobs = tradeJobsFixture(e.now);
+  e.trade_jobs.job = slot === 1 && on.job ? { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false } : null;
 };
 const iron = (pg) => pg.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron'));
 const pick = async (page, hunt) => {
@@ -208,7 +223,7 @@ const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.arg
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, bars: !!o.bars, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o) });
+      const at = await open({ viewport, bars: !!o.bars, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o), each: o.each });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
       const ok = at.up && await openWin(at.page, 'h', 'hunts') && await drawn(at.page);
       return Object.assign(at, { ok });
@@ -533,6 +548,34 @@ async function checks(overrides, shots, opts) {
       if (sent.length !== 1 || ids[0] !== 'power_strike' || ids[1] !== 'hunters_mark' || ids[2] !== 'flame_strike' || !ids.includes('precision_shot') || left.length) fails.push(at + 'Add Abilities ' + JSON.stringify([sent.length, ids, left]));
       await done('HU-24', it);
     }));
+    if (runs('HU-28')) await Promise.all([['en', SIZES[0]], ['en', SIZES[1]], ['pt-BR', SIZES[0]], ['pl-PL', SIZES[0]], ['today', SIZES[0]]].map(async ([lang, viewport]) => {
+      const at = 'HU-28 ' + lang + ' at ' + viewport.width + ': ', old = lang === 'today', on = { train: true, job: true }, each = heldParty(on);
+      const it = old ? await open({ viewport, mutateEnv: account({}), each }) : await show(viewport, { lang: lang === 'en' ? null : lang, each }), { page, s } = it;
+      if (old) it.ok = it.up && await openWin(page, 'h', 'hunts');
+      s.onCall = (name) => { if (name === 'hr_hunt_leave') on.train = false; if (name === 'hr_trade_job_end') on.job = false; };
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) { fails.push(at + 'CONTROL: the window did not open'); await it.ctx.close(); return; }
+      await wait(page, (w) => [...document.querySelectorAll(w + '.hw-enter-holds > div')].filter((e) => e.getClientRects().length).length === 2, W, 6000);
+      const read = () => page.evaluate((w) => {
+        const foot = document.querySelector(w + '.hw-hd-foot'), go = foot.querySelector('.hw-hunt-enter'), win = foot.closest('.hs-win').getBoundingClientRect(), g = go.getBoundingClientRect(), rows = [...foot.querySelectorAll('.hw-enter-holds > div')].filter((e) => e.getClientRects().length);
+        const last = rows.length ? rows[rows.length - 1].getBoundingClientRect() : null;
+        const over = (e) => { const b = e.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.top < win.top || b.bottom > win.bottom || b.right > win.right + 1 || e.scrollWidth > e.clientWidth + 1 || !(e === hit || e.contains(hit)); };
+        return { off: go.disabled, gap: last && Math.round(g.top - last.bottom), beside: last && Math.round(g.left - last.right), rows: rows.map((e) => { const b = e.querySelector('button'); return { says: e.querySelector('p').innerText.trim(), press: b.hidden ? '' : b.innerText.trim(), cut: [...e.children].filter((x) => x.getClientRects().length).some(over) }; }) };
+      }, W);
+      const was = await read(), from = s.calls.length;
+      await shot(page, 'hunts-iron-held-' + lang + '-' + viewport.width);
+      if (!was.off || was.rows.length !== 2 || !was.rows[0].says.includes('Aldric') || !was.rows[1].says.includes('Brannoc') || was.rows.some((x) => !x.press || x.cut) || !(was.gap >= 0 && was.gap <= 24)) fails.push(at + 'why Start is off reads ' + JSON.stringify(was));
+      else {
+        const press = (act) => page.click(W + '.hw-enter-holds [data-hs-act="' + act + '"]', { timeout: 4000 }), stands = (n) => wait(page, ([w, k]) => [...document.querySelectorAll(w + '.hw-enter-holds > div')].filter((e) => e.getClientRects().length).length === k, [W, n], 8000);
+        await press('stop-training');
+        const one = await stands(1), left = await read();
+        if (!one || !left.off || !left.rows[0].says.includes('Brannoc')) fails.push(at + 'after Stop Training the page reads ' + JSON.stringify(left));
+        await press('stop-jobs');
+        const none = await stands(0), free = await read(), sent = s.calls.slice(from).filter((c) => /^hr_(hunt_leave|trade_job_end)$/.test(c.name)).map((c) => c.name + ' ' + c.body.p_slot);
+        if (!none || free.off) fails.push(at + 'with both ended Start is still off ' + JSON.stringify(free));
+        if (sent.join() !== 'hr_hunt_leave 0,hr_trade_job_end 1') fails.push(at + 'the presses sent ' + JSON.stringify(sent));
+      }
+      await done('HU-28', it);
+    }));
     if (runs('HU-22')) await Promise.all([SIZES[0], { width: 1911, height: 936 }].map(async (viewport) => {
       const size = ' at ' + viewport.width + 'x' + viewport.height, it = await show(viewport, { level: 108, paid: 600864 }), { page } = it;
       const read = () => page.evaluate((w) => { const all = (s) => [...document.querySelectorAll(w + '.hw-hunt-list ' + s)], go = document.querySelector(w + '.hw-fold-go'), box = (e) => e.getBoundingClientRect();
@@ -806,6 +849,9 @@ async function planted(over) {
 }
 
 const MUTANTS = [
+  ['HU-28 a leader in training is told nothing', 'src/shell/stop-jobs.js', "line(first, v.only || yard,", "line(first, v.only,"],
+  ['HU-28 the job waits behind the training', 'src/shell/stop-jobs.js', "line(second, v.only ? '' : v.job,", "line(second, v.only || v.yard ? '' : v.job,"],
+  ['HU-28 the reason stands away from Start', 'src/styles/hunts-iron.css', '.hw-hd-foot > .hw-enter-holds { order: 1;', '.hw-hd-foot > .hw-enter-holds { order: -1;'],
   ['HU-27 the map keeps a small laptop\'s page narrow', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 0;'],
   ['HU-27 a 1366x768 screen loses its map', 'src/shell/window-fit.js', 'const SQUAT_PX = 700;', 'const SQUAT_PX = 800;'],
   ['HU-27 the page keeps one column', 'src/styles/hunts-iron.css', '[data-pane="overview"] > * { grid-column: 2; }', '[data-pane="overview"] > * { grid-column: 1 / 3; }'],

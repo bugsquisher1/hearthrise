@@ -429,7 +429,10 @@
 :root[data-ui="iron"] .is-iron .hw-hd-foot { flex: none; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: calc(2 * var(--m-ap)) calc(3 * var(--m-ap)); margin: auto 0 0; padding: calc(4 * var(--m-ap)) 0 0; border: 0; background: none; box-shadow: none; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > p { flex: 1 0 100%; margin: 0; font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--k-value); white-space: pre-line; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > p:empty { display: none; }
-:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-enter-why { color: var(--k-warn); }
+/* why Start Hunt is off, right over it (owner 2026-12-23: over the Hunting Risk nobody read it as the reason) */
+:root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-enter-holds { order: 1; gap: calc(2 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-enter-why { font: 600 var(--t-small)/1.35 var(--f-ui); color: var(--k-warn); }
+:root[data-ui="iron"] .is-iron .hw-enter-holds button { margin: 0; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > button { margin: 0; }
 :root[data-ui="iron"] .is-iron .hw-hd-foot > .hw-hunt-enter { order: 1; flex: 1 1 0; width: auto; }
 :root[data-ui="iron"] .is-iron .hw-hunt-enter::after { content: none; }

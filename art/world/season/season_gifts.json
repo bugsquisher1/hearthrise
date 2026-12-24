@@ -1,0 +1,31 @@
+{
+  "id": "season_gifts",
+  "class": "gifts",
+  "style": "s1",
+  "drawn": "tools/world-art/season-art.mjs",
+  "material": "native",
+  "source": "season_gifts.png",
+  "frame": [
+    66,
+    34
+  ],
+  "anchor_px": [
+    33,
+    33
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "The presents in front of the square's Christmas tree. Decoration only: nothing opens."
+}

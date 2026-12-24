@@ -1,0 +1,42 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/world/town-season.js — THE SEASON'S DECORATION IN TOWN (display only; the rows: src/data/world/season.js).
+//
+// world-boot.js calls frame() every town frame. Outside a row's dates it answers nothing and its art is never fetched. Inside them the art is
+// asked for once and the row is drawn from the frame after it lands (never as a stub box; art that fails to load draws nothing).
+// The tree hides a hero walking behind it as a building does, so it fades as one does (core/see-through.js), for your hero only.
+// PURE: no DOM, no window, no clock of its own (the caller passes `now`).
+// ════════════════════════════════════════════════════════════════════════
+import { SEASONS } from '../data/world/season.js';
+import { WEST } from '../data/world/town/plan.js';
+import { createSeeThrough } from './core/see-through.js';
+
+const NONE = Object.freeze([]);
+const ROWS = SEASONS.map((s) => ({ set: s.set, from: Date.parse(s.from), until: Date.parse(s.until), props: /** @type {[string, number, number][]} */ (/** @type {unknown} */ (s.props)) }));
+
+/** The row standing at `now` (ms), or null. */
+export const seasonAt = (now) => ROWS.find((s) => now >= s.from && now < s.until) || null;
+
+/** @param {{sprites: object, landed: (set: string) => boolean}} o  the atlas book's sprites; landed: is a set in (asked for when it is not) */
+export function createTownSeason(o) {
+  const fade = createSeeThrough();
+  let of = null, over = null, last = 0;
+  /* what the see-through reads of a map: the first prop's box and front row */
+  function coverOf(map, row) {
+    if (over && of === row) return over;
+    const [id, x, y] = row.props[0], s = o.sprites[id], T = map.T;
+    const box = { x: (x + WEST) * T + (s.footprint[0] * T) / 2 - s.anchor[0], y: (y + 1) * T - 1 - s.anchor[1], w: s.frame[0], h: s.frame[1] };
+    of = row;
+    over = { T, covers: [{ i: 0, box, row: y }] };
+    return over;
+  }
+  return {
+    /** The props to draw this frame: [{ id, x, y, anim, alpha? }]. */
+    frame(map, hero, now) {
+      const row = seasonAt(now);
+      if (!row || !o.landed(row.set)) return NONE;
+      const a = fade.step(coverOf(map, row), hero, Math.max(0, Math.min(100, now - last)));
+      last = now;
+      return row.props.map(([id, x, y], i) => ({ id, x: x + WEST, y, anim: 'idle', alpha: i === 0 && a ? a[0] : undefined }));
+    },
+  };
+}

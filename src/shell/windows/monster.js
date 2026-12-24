@@ -120,7 +120,7 @@ renderMonster.patch = function patchMonster(body, ctx) {
     sc.id = want; sc.from = from; sc.facts = null;
   }
   /* the numbers are this hero's own (its worn set, Level, depth and party, the server's): a change of any reads them again */
-  const worn = equipmentOf(cs) || null, wornRarity = wornRarityOf(cs), party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, defense = ((skillLevelsOf(cs) || {}).defense || {}).level || null, finds = findsOn(cs);
+  const worn = equipmentOf(cs) || null, wornRarity = wornRarityOf(cs), party = partyMembershipOf(cs), size = party ? party.seats.length : 1, level = (levelOf(cs) || {}).level || null, skills = skillLevelsOf(cs), defense = skills && skills.defense ? skills.defense.level : null, finds = findsOn(cs);
   const atOf = (hunt) => ({ step: depthAt(cs, hunt), level, size, defense, findMult: finds[hunt], wornRarity });
   /* the field guide is never a blank page: with nothing picked it opens on the first creature of its index */
   const book = body.querySelector('.mf-book');

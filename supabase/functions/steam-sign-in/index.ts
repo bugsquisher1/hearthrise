@@ -23,7 +23,7 @@ Deno.serve(createSteamDoor({
   env: (name: string) => Deno.env.get(name),
   fetch,
   db: {
-    door: (ip: string, app: string) => ask((tx) => tx`select public.hr_steam_door(${ip}, ${app}) as r`),
+    door: (ip: string, app: string, op: string) => ask((tx) => tx`select public.hr_steam_door(${ip}, ${app}, ${op}) as r`),
     decide: (op: string, steamId: string, ticketHash: string, ip: string, userId: string | null, vac: boolean, app: string) =>
       ask((tx) => tx`select public.hr_steam_sign_in(${op}, ${steamId}, ${ticketHash}, ${ip}, ${userId}::uuid, ${vac}::boolean, ${app}) as r`),
   },

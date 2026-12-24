@@ -117,7 +117,7 @@ async function scenario(db, wipeSql, demo = false, mWipeSql = SRC.mWipe) {
 
   /* THE STEAM DEMO'S ACCOUNTS: D plays the demo, E bought the game since, N is an ordinary player in D's party. */
   async function demoArms() {
-    const D = uid(11), E = uid(12), N = uid(13), KEPT = [D, E], bad = [];
+    const D = uid(11), E = uid(12), N = uid(13), P = uid(14), KEPT = [D, E, P], bad = [];
     const goes = new Set(listOf('wipe', wipeSql)), shared = new Set(listOf('shared', wipeSql));
     const cols = (await db.query(`select c.relname t, bool_or(a.attname = 'user_id') u from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
       where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and c.relname = any ($1) group by 1`, [[...goes]])).rows;
@@ -126,13 +126,13 @@ async function scenario(db, wipeSql, demo = false, mWipeSql = SRC.mWipe) {
     const lost = [...shared].filter((t) => /^(player_|account_(?!play_net)|company_|hero_t[ae][ml]|trait_|character_names|hunt_sessions)/.test(t) && t !== 'hero_tally_asks');
     arm('CW-DEMO-LISTS', !unruled.length && !lost.length, `${ruled.size} wiped tables with no user_id are ruled on, and ${shared.size} shared ones hold no hero's own`, js({ unruled, lost }));
 
-    for (const [i, u] of [D, E, N].entries()) { await allow(u); await hero(u, 0, ['Halden', 'Ottilie', 'Brisco'][i]); }
+    for (const [i, u] of [D, E, N, P].entries()) { await allow(u); await hero(u, 0, ['Halden', 'Ottilie', 'Brisco', 'Merrin'][i]); }
     await hero(D, 1, 'Wickham');
-    await db.query("insert into public.steam_links (steam_id, user_id, made_by_demo, game_at) values ('76561198000000011', $1, true, null), ('76561198000000012', $2, true, now()), ('76561198000000013', $3, false, now())", [D, E, N]);
+    await db.query("insert into public.steam_links (steam_id, user_id, made_by_demo, game_at) values ('76561198000000011', $1, true, null), ('76561198000000012', $2, true, now()), ('76561198000000013', $3, false, now()), ('76561198000000014', $4, true, null)", [D, E, N, P]);
     await db.query("insert into public.player_progress (user_id, slot, kind, key, value, period_key) values ($1, 0, 'flag', 'character_slot:1', 1, '') on conflict do nothing", [D]);
     const item = (await db.query('select m.item_id, m.floor_each::text f from public.hr_market_items m where m.listable and m.floor_each > 1 and m.ceiling_each < 1000000000 and m.item_id not in (select item_id from public.hr_item_slots) order by 1 limit 1')).rows[0];
     const chest = await one('select min(chest_id) from public.hr_storage_chests');
-    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(19), stamina_ms = 28800000, stamina_at = now() where user_id = any ($1) and slot = 0', [[D, E, N]]);
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level(19), stamina_ms = 28800000, stamina_at = now() where user_id = any ($1) and slot = 0', [[D, E, N, P]]);
     for (const u of [D, E, N]) {
       await db.query('update public.account_wallet set gold = 4321 where user_id = $1', [u]);
       await db.query('insert into public.account_storage_chests (user_id, chest_id, built_slot) values ($1, $2, 0)', [u, chest]);
@@ -164,11 +164,27 @@ async function scenario(db, wipeSql, demo = false, mWipeSql = SRC.mWipe) {
     if (!/Steam demo account/.test(rMarket || '')) bad.push('the market wipe took a demo account\'s listing: ' + rMarket);
     await db.query('delete from public.market_listings where user_id = $1', [E]);
     if (rMarket) await must('market-wipe', mWipeSql);
+    /* refused until it was announced, which is what holds the kept accounts from trade */
+    const rSaid = await apply(wipeSql);
+    if (!/wipe_announced is not ON/.test(rSaid || '')) bad.push('the wipe ran without being announced: ' + rSaid);
+    if (rSaid === null) { arm('CW-DEMO', false, '', bad.join('; ')); return; }
+    await db.query("update public.hr_flags set enabled = true where key = 'wipe_announced'");
     const rHunt = await apply(wipeSql);
     if (!/demo account is hunting/.test(rHunt || '')) bad.push('the wipe ran over a demo account\'s hunt: ' + rHunt);
     if (rHunt === null) { arm('CW-DEMO', false, '', bad.join('; ')); return; }
     await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where user_id = $1 and ended_at is null", [E]);
     await db.query('update public.player_state set active_kind = \'idle\', active_id = null where user_id = $1', [E]);
+
+    /* P is owed: every mark of the world boss, with a full Storage, and a clan withdrawal waiting; N is owed the same marks and gets none */
+    const boss = await one('select max(hours)::bigint * (select hour_points from public.hr_world_boss_rule where id) * 1000 from public.hr_world_boss_marks');
+    await db.query("insert into public.hr_world_boss_windows (window_start, ends, rehearsal, everyone, size, scale_pm, actives) values (now() - interval '1 hour', now() + interval '1 hour', false, true, 1000000, 1000, 1)");
+    for (const u of [P, N]) await db.query('insert into public.hr_world_boss_shares (window_start, user_id, milli) values (now() - interval \'1 hour\', $1, $2)', [u, boss]);
+    await db.query('insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i order by i.item_id limit public.hr_storage_room_cap($1)', [P]);
+    const trophy = await one('select trophy_item from public.hr_world_boss_rule where id'), cloak = await one('select public.hr_world_boss_cloak_for($1)', [P]);
+    if (!trophy || !cloak || await one('select public.hr_storage_room_fits($1, $2)', [P, trophy])) throw Object.assign(new Error('P is owed no cloak, or its Storage has room'), { harness: true });
+    const clan = await one("insert into public.clans (name, created_by, treasury) values ('Wipe Hall', $1, 900) returning id", [P]);
+    await db.query("insert into public.clan_withdrawals (clan_id, user_id, amount, ready_at) values ($1, $2, 600, now() + interval '1 day'), ($1, $2, 500, now())", [clan, P]);
+    const purse = Number(await one('select public.hr_purse_of($1)', [P]));
 
     /* what each account holds on every table that goes, read as text, before and after */
     /* the rule from the file on disk, so a mutant that moves a table off it is seen */
@@ -190,6 +206,12 @@ async function scenario(db, wipeSql, demo = false, mWipeSql = SRC.mWipe) {
     const gone = Object.keys(await read(N));
     if (gone.length) bad.push('an ordinary account kept ' + gone.join(', '));
     for (const t of apart) if (await one('select to_regclass($1) is not null', ['public.' + t]) && await one(`select count(*)::int from public.${t}`)) bad.push('shared rows stayed in ' + t);
+    const got = (await db.query('select item_id from public.account_bank where item_id = any ($1) and user_id = any ($2) order by 1', [[trophy, cloak], [P, N]])).rows.map((x) => x.item_id);
+    if (js(got) !== js([trophy, cloak].sort())) bad.push('the world boss marks paid ' + js(got));
+    if (!(await one('select buff_until > now() and trophy_at is not null from public.hr_world_boss_accounts where user_id = $1', [P]))) bad.push('the marks\' buff or trophy stamp is missing');
+    const paid = Number(await one('select public.hr_purse_of($1)', [P])) - purse, told = Number(await one("select coalesce(sum(gold), 0) from public.player_ledger where user_id = $1 and intent like 'clan_withdraw:%'", [P]));
+    if (paid !== 900 || told !== 900) bad.push('the waiting withdrawals paid ' + paid + ' and journalled ' + told + ', the treasury held 900');
+    if (await one("select enabled from public.hr_flags where key = 'wipe_announced'")) bad.push('the kept accounts are still held from trade');
     const names = (await db.query('select id, display_name from public.profiles where id = any ($1) and display_name is not null', [[D, N]])).rows.map((x) => x.id);
     if (names.length !== 1 || names[0] !== D) bad.push('profile names kept: ' + js(names));
     const ranked = (await db.query('select distinct user_id from public.leaderboard_ranked')).rows.map((x) => x.user_id);
@@ -531,6 +553,11 @@ const MUTANTS = [
   { id: 'demo_triggers_fire', arm: 'CW-DEMO', why: 'an old row is stamped, paid or refused as a new one', edits: [["execute format('alter table public.%I disable trigger %I', t, v_bad); end loop;", 'null; end loop;']] },
   { id: 'demo_triggers_left_off', arm: 'CW-DEMO', why: 'the kept tables come out with their guards off', edits: [["execute format('alter table public.%I enable trigger %I', t, v_bad); end loop;", 'null; end loop;']] },
   { id: 'demo_hunt_cut', arm: 'CW-DEMO', why: 'the wipe runs over a demo account\'s open hunt', edits: [["where user_id = any (v_demo) and ended_at is null) then", 'where false) then']] },
+  { id: 'demo_not_announced', arm: 'CW-DEMO', why: 'the wipe runs with the kept accounts free to trade until it', edits: [["  if cardinality(v_demo) > 0 and not coalesce((select enabled from public.hr_flags where key = 'wipe_announced'), false) then", '  if false then']] },
+  { id: 'demo_hold_stays', arm: 'CW-DEMO', why: 'the kept accounts never trade again', edits: [["  update public.hr_flags set enabled = false where key = 'wipe_announced' and enabled;\n", '']] },
+  { id: 'demo_marks_unpaid', arm: 'CW-DEMO', why: 'a kept account\'s world boss marks go with the window', edits: [['and d.marks is not null\n', 'and false\n']] },
+  { id: 'demo_withdrawal_unpaid', arm: 'CW-DEMO', why: 'a withdrawal still waiting goes with the clan', edits: [['w.settled_at is null and w.cancelled_at is null order by', 'false order by']] },
+  { id: 'demo_treasury_overdrawn', arm: 'CW-DEMO', why: 'two waiting withdrawals pay more than the clan holds', edits: [['select least(v_owed.amount, c.treasury) into v_n', 'select v_owed.amount into v_n']] },
   { id: 'demo_listing_lost', file: 'mWipe', arm: 'CW-DEMO', why: 'the market wipe takes a demo account\'s only copy of its goods', edits: [['where s.made_by_demo\'', 'where false\'']] },
 ];
 

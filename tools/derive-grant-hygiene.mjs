@@ -646,7 +646,7 @@ export const PATCHES = [
     --
     -- moves no value: it reads two switches and counts a knock by salted network
     -- hash. The address is hashed, never kept.
-    'hr_steam_door(text,text)',
+    'hr_steam_door(text,text,text)',
     -- NOT self-validating, and the one entry here that can say who a caller IS:
     -- p_steam is trusted as Steam's own answer and p_user (link only) as the
     -- auth server's. While the switch is off it refuses everything and writes

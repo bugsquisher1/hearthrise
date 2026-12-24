@@ -1627,6 +1627,11 @@
         "bytes": 9808,
         "on": "2026-12-24",
         "why": "cut locked in (8360 bytes)"
+      },
+      {
+        "bytes": 9831,
+        "on": "2026-12-24",
+        "why": "steam-sign-in: the door tells the database what is asked, so the status question is counted apart from sign-ins"
       }
     ]
   }

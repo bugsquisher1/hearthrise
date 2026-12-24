@@ -69,6 +69,8 @@
 :root[data-ui="iron"] .id-body .id-forgot { margin: calc(-1.5 * var(--m-ap)) 0 calc(5 * var(--m-ap)); }
 :root[data-ui="iron"] .id-body .id-wide { display: block; width: 100%; box-sizing: border-box; height: calc(17 * var(--m-ap)); text-align: center; }
 :root[data-ui="iron"] .id-body .id-main { height: calc(19 * var(--m-ap)); font-size: var(--t-body); }
+/* the free demo's app: Steam is the only way in (steam-door.js) */
+:root[data-ui="iron"] [data-steam-only] .id-body > :not(form, .id-foot), :root[data-ui="iron"] [data-steam-only] .id-body > form > :not(.auth-message, [data-steam]) { display: none; }
 :root[data-ui="iron"] .id-or { display: flex; align-items: center; gap: calc(6 * var(--m-ap)); margin: calc(6 * var(--m-ap)) 0 calc(4 * var(--m-ap)); font-size: var(--t-small); color: var(--k-label); }
 :root[data-ui="iron"] .id-or::before, :root[data-ui="iron"] .id-or::after { content: ''; flex: 1; height: 1px; background: var(--k-bronze-dd); }
 :root[data-ui="iron"] .id-body > .id-agree { margin: calc(5 * var(--m-ap)) 0 0; text-align: center; }

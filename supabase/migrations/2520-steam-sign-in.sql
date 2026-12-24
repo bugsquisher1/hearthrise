@@ -20,15 +20,15 @@
 --   steam_sign_ins (id, at, app, op, result, steam_id, user_id, net, vac, ticket)  NEW, APPEND-ONLY for 180 days. One row a verified ticket the
 --       server decided on. `ticket` is the SHA-256 of the ticket (never the ticket), UNIQUE: a ticket is spent by its first decision,
 --       whatever that was. `net` is the salted network hash (hr_play_net_hash), never an address. RLS on, no client privilege.
---   steam_door_rate (bucket pk, minute, n)  NEW. The unauthenticated door's counter: `net:<hash>` (20 a minute) and `all` (300 a minute,
---       under Steam's 100,000 calls a day for anything short of a day-long flood). Rows over an hour old are swept by the door itself.
+--   steam_door_rate (bucket pk, minute, n)  NEW. The unauthenticated door's counter: `net:<hash>` (20 sign-ins a minute), `ask:net:<hash>`
+--       (20 questions a minute, which never ask Steam) and `all` (3,000 sign-ins a minute; Steam's own limit is 100,000 calls a day a key). Rows over an hour old are swept by the door itself.
 --   hr_feature_switches 'steam_sign_in'  NEW ROW, scope off. off: nothing is asked of Steam and nothing is written. accounts / testers:
 --       those accounts may link and sign in, nobody may create. everyone: open.
 --   hr_flags 'steam_demo'  NEW ROW, off. The demo's own switch, asked ON TOP of steam_sign_in, never instead. The Game Master's Switches page
 --       closes it on any day (2521-steam-demo.sql lists it there).
 --   p_app ('game' | 'demo') is which app's ticket Steam verified: the function asks Steam about that app's own App ID, so a client that
 --       names the wrong one brings a ticket Steam refuses.
---   hr_steam_door(p_ip, p_app) -> jsonb   engine only. Before Steam is asked: { ok } | { ok:false, error: off | rate_limited }.
+--   hr_steam_door(p_ip, p_app, p_op) -> jsonb   engine only. Before Steam is asked: { ok } | { ok:false, error: off | rate_limited }.
 --   hr_steam_sign_in(p_op, p_steam, p_ticket, p_ip, p_user, p_vac, p_app) -> jsonb   engine only, AFTER Steam has verified the ticket. p_steam is
 --       Steam's answer, never the client's word. p_op:
 --         sign-in  the linked account, or `unlinked` (a second account is never made silently)
@@ -156,30 +156,33 @@ insert into public.hr_feature_switches (switch_id, scope, note) values
 insert into public.hr_flags (key, enabled) values ('steam_demo', false) on conflict (key) do nothing;
 
 -- ── §2 THE DOOR: the switch, then the rate, before Steam is asked anything ──
-create or replace function public.hr_steam_door(p_ip text, p_app text)
+create or replace function public.hr_steam_door(p_ip text, p_app text, p_op text)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
-  c_net constant int := 20;
-  c_all constant int := 300;
+  c_net constant int := 20;      -- a network's, for the question and for the sign-ins apart
+  c_all constant int := 3000;    -- everybody's sign-ins: far over a busy launch, since each one asks Steam
+  v_ask constant text := case when p_op = 'status' then 'ask:' else '' end;
   v_min timestamptz := date_trunc('minute', now());
   v_n   int;
 begin
   -- STEAM-DOOR (2520-steam-sign-in.sql). Off writes nothing.
-  if p_app is null or p_app not in ('game', 'demo') then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
+  if p_app is null or p_app not in ('game', 'demo') or p_op is null then return jsonb_build_object('ok', false, 'error', 'bad_request'); end if;
   if not exists (select 1 from public.hr_feature_switches f where f.switch_id = 'steam_sign_in' and f.scope <> 'off')
   then return jsonb_build_object('ok', false, 'error', 'off'); end if;
   if p_app = 'demo' and not public.hr_flag_on('steam_demo') then
     return jsonb_build_object('ok', false, 'error', 'demo_closed'); end if;
   -- a network first, so one that is over never uses up everybody's
   insert into public.steam_door_rate as r (bucket, minute, n)
-  values ('net:' || coalesce(encode(public.hr_play_net_hash(p_ip), 'hex'), 'unknown'), v_min, 1)
+  values (v_ask || 'net:' || coalesce(encode(public.hr_play_net_hash(p_ip), 'hex'), 'unknown'), v_min, 1)
   on conflict (bucket) do update set n = case when r.minute = excluded.minute then r.n + 1 else 1 end, minute = excluded.minute
   returning n into v_n;
   if v_n > c_net then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  if v_n = 1 then delete from public.steam_door_rate where minute < v_min - interval '1 hour'; end if;
+  -- 'status' asks Steam nothing and signs nobody in, so it is held by network alone and never uses up everybody's sign-ins
+  if p_op = 'status' then return jsonb_build_object('ok', true); end if;
   insert into public.steam_door_rate as r (bucket, minute, n) values ('all', v_min, 1)
   on conflict (bucket) do update set n = case when r.minute = excluded.minute then r.n + 1 else 1 end, minute = excluded.minute
   returning n into v_n;
-  if v_n = 1 then delete from public.steam_door_rate where minute < v_min - interval '1 hour'; end if;
   if v_n > c_all then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   return jsonb_build_object('ok', true);
 end $fn$;
@@ -272,15 +275,15 @@ begin
 end $fn$;
 
 revoke all on function public.hr_steam_sign_ins_frozen() from public, anon, authenticated, service_role, hr_engine;
-revoke all on function public.hr_steam_door(text, text) from public, anon, authenticated, service_role, hr_engine;
+revoke all on function public.hr_steam_door(text, text, text) from public, anon, authenticated, service_role, hr_engine;
 revoke all on function public.hr_steam_sign_in(text, text, text, text, uuid, boolean, text) from public, anon, authenticated, service_role, hr_engine;
 do $mig$
 begin
   if exists (select 1 from pg_roles where rolname = 'hr_tick') then
-    revoke all on function public.hr_steam_sign_ins_frozen(), public.hr_steam_door(text, text),
+    revoke all on function public.hr_steam_sign_ins_frozen(), public.hr_steam_door(text, text, text),
       public.hr_steam_sign_in(text, text, text, text, uuid, boolean, text) from hr_tick; end if;
 end $mig$;
-grant execute on function public.hr_steam_door(text, text) to hr_engine;
+grant execute on function public.hr_steam_door(text, text, text) to hr_engine;
 grant execute on function public.hr_steam_sign_in(text, text, text, text, uuid, boolean, text) to hr_engine;
 
 -- THE DETECTOR, LINK 33: tools/derive-grant-hygiene.mjs extracts 2180-claude-spend.sql's body (link 32) and INSERTS the two doors at the
@@ -335,7 +338,7 @@ declare
     --
     -- moves no value: it reads two switches and counts a knock by salted network
     -- hash. The address is hashed, never kept.
-    'hr_steam_door(text,text)',
+    'hr_steam_door(text,text,text)',
     -- NOT self-validating, and the one entry here that can say who a caller IS:
     -- p_steam is trusted as Steam's own answer and p_user (link only) as the
     -- auth server's. While the switch is off it refuses everything and writes
@@ -1323,7 +1326,7 @@ declare
   v     jsonb; v_sig text; v_tab text; v_role text; v_user uuid; v_off boolean;
   t     text[] := array(select encode(sha256(convert_to('2520 probe ' || i, 'utf8')), 'hex') from generate_series(1, 6) i);
 begin
-  foreach v_sig in array array['public.hr_steam_door(text,text)', 'public.hr_steam_sign_in(text,text,text,text,uuid,boolean,text)'] loop
+  foreach v_sig in array array['public.hr_steam_door(text,text,text)', 'public.hr_steam_sign_in(text,text,text,text,uuid,boolean,text)'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role'] loop
       if has_function_privilege(v_role, v_sig, 'execute') then raise exception '2520 §4(a): % can execute %', v_role, v_sig; end if;
     end loop;
@@ -1350,7 +1353,7 @@ begin
 
   begin
     update public.hr_feature_switches set scope = 'off' where switch_id = 'steam_sign_in';
-    if public.hr_steam_door('192.0.2.1', 'game')->>'error' is distinct from 'off'
+    if public.hr_steam_door('192.0.2.1', 'game', 'sign-in')->>'error' is distinct from 'off'
        or public.hr_steam_sign_in('create', c_s, t[1], '192.0.2.1', null, false, 'game')->>'error' is distinct from 'off'
        or exists (select 1 from public.steam_sign_ins where ticket = any (t)) or exists (select 1 from public.steam_links where steam_id = c_s) then
       raise exception '2520 §4(b): the closed door let something through'; end if;
@@ -1375,7 +1378,7 @@ begin
     -- (d) THE DEMO: shut by its own switch; the full game's sign-in is kept on the link.
     update public.hr_flags set enabled = false where key = 'steam_demo';
     if public.hr_steam_sign_in('sign-in', c_s, t[6], '192.0.2.1', null, false, 'demo')->>'error' is distinct from 'demo_closed'
-       or public.hr_steam_door('192.0.2.1', 'demo')->>'error' is distinct from 'demo_closed' then
+       or public.hr_steam_door('192.0.2.1', 'demo', 'sign-in')->>'error' is distinct from 'demo_closed' then
       raise exception '2520 §4(d): the demo came in with its switch off'; end if;
     if not exists (select 1 from public.steam_links where steam_id = c_s and not made_by_demo and game_at is not null) then
       raise exception '2520 §4(d): the full game''s sign-in is not on the link'; end if;

@@ -313,6 +313,7 @@ export const GMTOOLS = {
   sw_k_town_crier: 'Pregoeiros',
   sw_k_work_benches: 'Bancadas de Trabalho',
   sw_k_steam_demo: 'Demo na Steam',
+  sw_k_wipe_announced: 'Reset anunciado',
   fi_title: 'Encontre o Mestre do Jogo',
   fi_prize: 'Prêmio',
   fi_title_row: 'Título',

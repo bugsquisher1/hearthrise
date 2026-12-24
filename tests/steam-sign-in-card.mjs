@@ -6,7 +6,7 @@
 //   node tests/steam-sign-in-card.mjs            the guard (every arm)
 //   node tests/steam-sign-in-card.mjs --mutate   the proof: each planted break, served in place of the file, turns its arm red
 //
-// mutant-anchors: src/app/steam-door.js src/app/game-half.js
+// mutant-anchors: src/app/steam-door.js src/app/game-half.js src/app/boot.js
 // mutant-writes-tree: no — a mutant is served in place of the file (tests/_client-harness.mjs serve), never written to the tree
 // ci-step: in-page-63 | Steam sign-in card - the email form is untouched while the server says off, and a Steam account never makes an account by itself
 // ci-run: node tests/steam-sign-in-card.mjs
@@ -22,7 +22,9 @@
 //   SC-LINK     or the player signs in by email there: linked with that session before the game opens; a refusal is read before it does
 //   SC-SAYS     a refusal is the client's own words for the code, never the server's text, and the button works again; no ticket, no question
 //   SC-DEMO     the free demo's app: every question says so and the press works the same; closed, the card says the demo has ended and offers no
-//               Steam press; the full game's app hearing the same answer is the browser's card
+//               Steam press; the full game's app hearing the same answer is the browser's card.
+//               Steam is its only way in: from the first paint no email field, sign-up or reset is on the screen, open, closed, not answering or
+//               with Steam not running, and no line sends the player to one
 //   SC-SCREENS  only the sign-in screen has the button: create, forgot and a password-reset link have none, and it is back on the way back
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
@@ -232,17 +234,51 @@ const ARMS = {
     if (await r.page.evaluate(() => !!document.querySelector('[data-steam]'))) no('the password-reset screen has a Steam button');
     await r.close();
   },
-  async 'SC-DEMO'(open, no) {
+  async 'SC-DEMO'(open, say) {
+    let wrong = 0;
+    const no = (m) => { wrong++; say(m); };
     const w = await open({ bridge: { available: true, demo: true }, steam: { status: OPEN, 'sign-in': SESSION } });
     if (!(await w.button('sign-in'))) { no('no Steam press in the demo'); return; }
     await w.press();
     if (!(await w.booted(STEAM_TOKEN))) no('the demo\'s sign-in did not open the game');
     if (w.asks.length !== 2 || w.asks.some((x) => x.body.app !== 'demo')) no('the demo asked ' + JSON.stringify(w.asks.map((x) => x.body)));
     await w.close();
+    /* what of the email form can be seen or pressed */
+    const mail = (p) => p.evaluate((q) => Array.from(document.querySelectorAll(q + ' input, ' + q + ' button[type="submit"], [data-auth-go], [data-id-go]')).filter((el) => el.checkVisibility()).map((el) => el.name || el.textContent.trim()), w.K.whole);
+    const shown = (p) => p.evaluate((q) => document.querySelector(q).innerText, w.K.whole);
+    for (const [what, bridge, steam, words, op] of [
+      ['Steam not running', { available: false, demo: true }, {}, STEAM_TEXT.demo_no_steam, null],
+      ['the server silent', { available: true, demo: true }, { status: 'down' }, STEAM_TEXT.demo_failed, 'sign-in'],
+      ['sign-in off', { available: true, demo: true }, { status: { ok: false, error: 'off' } }, STEAM_TEXT.demo_off, 'sign-in'],
+      ['too many', { available: true, demo: true }, { status: { ok: false, error: 'rate_limited' } }, STEAM_TEXT.says_rate_limited, 'sign-in'],
+      ['open', { available: true, demo: true }, { status: OPEN, 'sign-in': { ok: false, error: 'failed' } }, STEAM_TEXT.sign_in, 'sign-in']]) {
+      const d = await open({ bridge, steam });
+      if (!(await d.until(async () => (await shown(d.page)).includes(words)))) no(what + ', the demo reads ' + JSON.stringify(await shown(d.page)));
+      const seen = await mail(d.page);
+      if (seen.length) no(what + ', the demo shows ' + JSON.stringify(seen));
+      const has = await d.page.evaluate((b) => { const el = document.querySelector(b); return el && el.checkVisibility() ? el.dataset.steam : null; }, BUTTON);
+      if (has !== op) no(what + ', the press is ' + has);
+      if (op) {
+        await d.press();
+        if (!(await d.until(async () => (await d.button(op)) && (await shown(d.page)).includes(steam['sign-in'] ? STEAM_TEXT.demo_failed : STEAM_TEXT.demo_off)))) no(what + ', the press reads ' + JSON.stringify(await shown(d.page)));
+      }
+      if (/e-?mail/i.test((await shown(d.page)).replace(/privacy.*/is, ''))) no(what + ', the demo speaks of email');
+      if (d.errors.length) no(what + ': ' + d.errors[0]);
+      await d.close();
+      if (wrong) return;   // one is enough: each wrong card waits out its time
+    }
+    const u = await open({ bridge: { available: true, demo: true }, steam: { status: OPEN, 'sign-in': { ok: false, error: 'unlinked' }, create: { ...SESSION, created: true } } });
+    if (await u.button('sign-in')) await u.press();
+    if (!(await u.button('create'))) no('the demo offers an unknown Steam account no account');
+    if (!(await shown(u.page)).includes(STEAM_TEXT.agree) || (await mail(u.page)).length || (await shown(u.page)).includes(STEAM_TEXT.unlinked)) no('the demo\'s new account reads ' + JSON.stringify(await shown(u.page)));
+    await u.press();
+    if (!(await u.booted(STEAM_TOKEN))) no('the demo\'s new account did not open the game');
+    await u.close();
     const closed = { ok: false, error: 'demo_closed' };
     const c = await open({ bridge: { available: true, demo: true }, steam: { status: closed } });
     if (!(await c.until(async () => (await c.words()).includes(REFUSAL_WORDS.demo_closed)))) no('the closed demo reads ' + JSON.stringify(await c.words()));
     if (await c.page.$('[data-steam="sign-in"], [data-steam="create"]')) no('the closed demo still offers a Steam sign-in');
+    if ((await mail(c.page)).length) no('the closed demo shows the email form');
     if (c.errors.length) no(c.errors[0]);
     await c.close();
     const g = await open({ bridge: { available: true }, steam: { status: closed } });
@@ -255,9 +291,9 @@ const ARMS = {
 
 const DOOR = 'src/app/steam-door.js';
 const MUTANTS = [
-  ['SC-BROWSER', 'the door loads with Steam not running', 'src/app/game-half.js', 'return steam && steam.available ?', 'return steam ?'],
-  ['SC-DARK', 'the server is not asked if it is open', DOOR, 'if (status.ok !== true && !closed) return false;', ''],
-  ['SC-DARK', 'any truthy answer is open', DOOR, 'status.ok !== true', '!status.ok'],
+  ['SC-BROWSER', 'the door loads with Steam not running', 'src/app/game-half.js', 'return steam && (steam.available || steam.demo) ?', 'return steam ?'],
+  ['SC-DARK', 'the server is not asked if it is open', DOOR, 'if (status.ok !== true && !demo) return false;', ''],
+  ['SC-DARK', 'any truthy answer is open', DOOR, 'if (status.ok !== true && !demo)', 'if (!status.ok && !demo)'],
   ['SC-DARK', 'the question carries a ticket', DOOR, "ask({ op: 'status' })", "withTicket('status')"],
   ['SC-STEAM', 'the client says who it is', DOOR, 'return ask({ op, ticket }, token);', 'return ask({ op, ticket, name: o.steam.personaName }, token);'],
   ['SC-STEAM', 'the session is not taken', DOOR, 'await auth.refresh(); if (auth.userId()) { goOn(); return; }', 'return;'],
@@ -271,6 +307,10 @@ const MUTANTS = [
   ['SC-SAYS', 'no ticket asks anyway', DOOR, "catch (e) { return { ok: false, error: 'refused' }; }", "catch (e) { ticket = ''; }"],
   ['SC-DEMO', 'the demo does not say it is one', DOOR, "demo ? { ...body, app: 'demo' } : body", 'body'],
   ['SC-DEMO', 'a closed demo says nothing', DOOR, "demo && status.error === 'demo_closed'", 'false'],
+  ['SC-DEMO', 'the demo offers the email form', 'src/app/boot.js', '!!win.hrSteam?.demo);', 'false);'],
+  ['SC-DEMO', 'the demo without Steam says nothing', 'src/app/game-half.js', '(steam.available || steam.demo)', 'steam.available'],
+  ['SC-DEMO', 'the demo sends the player to an email form', DOOR, 'says = demo ? demoWordFor : wordFor', 'says = (e) => (e === \'demo_closed\' ? demoWordFor(e) : wordFor(e))'],
+  ['SC-DEMO', 'an unknown Steam account is told to sign in by email in the demo', DOOR, 'else if (demo && unlinked)', 'else if (false)'],
   ['SC-SCREENS', 'every screen has the button', DOOR, "form: '[data-id-screen=\"sign-in\"] form'", "form: '[data-id-screen] form'"],
   ['SC-SCREENS', 'the button is lost on the way back', DOOR, 'on.drawn = draw;', ''],
 ];

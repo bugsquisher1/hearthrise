@@ -59,6 +59,8 @@
 }
 .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; }
 .auth-crest { display: block; width: 360px; height: 360px; image-rendering: pixelated; }
+/* the free demo's app: Steam is the only way in (steam-door.js) */
+[data-steam-only] .auth-card[data-auth] > :not(.auth-title, .auth-message, [data-steam]) { display: none; }
 .auth-card.is-sent .auth-field, .auth-card.is-sent .auth-submit { display: none; }
 /* Sent: the answer says it all. The lead and the password's rule are words about a form that has gone (phone panel v0.2.83). */
 .auth-card.is-sent .auth-lead { display: none; }

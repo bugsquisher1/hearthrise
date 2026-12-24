@@ -73,7 +73,7 @@ async function sha256Hex(text) {
 /**
  * @param {object} o
  * @param {(name: string) => string | undefined} o.env   read per request: STEAM_WEB_API_KEY, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEYS
- * @param {{ door(ip: string, app: string): Promise<any>, decide(op: string, steamId: string, ticketHash: string, ip: string, userId: string | null, vac: boolean, app: string): Promise<any> }} o.db
+ * @param {{ door(ip: string, app: string, op: string): Promise<any>, decide(op: string, steamId: string, ticketHash: string, ip: string, userId: string | null, vac: boolean, app: string): Promise<any> }} o.db
  * @param {typeof fetch} o.fetch
  * @param {string} [o.steamApi]  a test's stand-in for Steam; production never passes one
  * @param {(app: string) => number} [o.appIdOf]     a test's App IDs; production never passes one
@@ -94,7 +94,7 @@ export function createSteamDoor(o) {
     if (app !== 'game' && app !== 'demo') return { error: 'bad_request' };
     const appId = appIdOf(app);
     const ip = addressOf(req);
-    const door = await o.db.door(ip, app);
+    const door = await o.db.door(ip, app, op);
     if (!door || door.ok !== true) return { error: (door && door.error) || 'failed' };
 
     const key = (o.env('STEAM_WEB_API_KEY') || '').trim();

@@ -27,7 +27,7 @@
 // A DEAD SESSION (a refused refresh, or a sign-out in another tab) closes every character and lands on sign-in with one plain line;
 // nothing is retried in the background.
 //
-// A LOGIN THE AUTH SERVER COULD NOT RENEW (audit 2026-12-17 client #1: no network at boot drew the sign-in form over a good login):
+// A LOGIN THE AUTH SERVER COULD NOT RENEW (no network at boot drew the sign-in form over a good login):
 // auth.unreachable() keeps it, so the page shows Reconnecting, asks again (retry.js: backed off, at once when back online, or when
 // supabase-js renews it itself, onChange 'refreshed') and goes on to the game with no password. A refused login is over: the sign-in
 // form. One still renewing after RECONNECT_SHOW_MS shows the same screen while it waits.
@@ -180,10 +180,10 @@ function startApp(win, site) {
 
   function showAuth(mode) {
     if (held) { ready.then(() => showAuth(mode)); return; }
-    clear();
-    obs.screen('auth');
-    if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // nobody is signed in: a press on this screen is the next player's
+    clear(); obs.screen('auth');
+    if (win.HearthriseLanguage) win.HearthriseLanguage.mine('');   // a press on this screen is the next player's
     const d = rootFor(door(), () => showAuth(mode));
+    root.toggleAttribute('data-steam-only', !!win.hrSteam?.demo);
     const on = { signedIn: () => startAccount(false) }, steam = (box) => { if (win.hrSteam) gameHalf.then(() => G.openSteamDoor({ win, box, on, auth, client })).catch(() => {}); };
     if (d) { d.auth(root, { auth, mode, site, on }); steam(root); return; }
     const box = root.appendChild(Object.assign(doc.createElement('main'), { className: 'auth' }));

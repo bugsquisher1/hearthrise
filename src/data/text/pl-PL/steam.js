@@ -22,4 +22,9 @@ export const STEAM = {
   says_sign_in_again: 'Zaloguj się ponownie e-mailem, aby połączyć konto Steam.',
   says_rate_limited: 'Za dużo prób. Spróbuj ponownie za minutę.',
   says_failed: 'Logowanie przez Steam nie powiodło się. Spróbuj ponownie albo zaloguj się e-mailem.',
+  demo_no_steam: 'Steam nie jest uruchomiony. Uruchom demo przez Steam.',
+  demo_off: 'Demo nie jest jeszcze dostępne.',
+  demo_not_configured: 'Demo nie jest jeszcze dostępne.',
+  demo_steam_down: 'Steam nie odpowiada. Spróbuj ponownie.',
+  demo_failed: 'Logowanie przez Steam nie powiodło się. Spróbuj ponownie.',
 };

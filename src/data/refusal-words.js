@@ -883,6 +883,8 @@ export const REFUSAL_WORDS = Object.freeze({
   demo_over: 'The demo ends at Level 20. Demo heroes carry over to the full game.',
   demo_closed: 'The Hearthrise demo has ended. Demo heroes are saved for the full game.',
   demo_no_trade: 'Trading requires the full game',
+  demo_no_gift: 'Giving and receiving Rares requires the full game',   // either side (hr_piece_give)
+  wipe_hold: 'Trading and gifts are closed for this account until the wipe is done',   // hr_trade_held: a kept account, once a wipe is announced
   unknown_hunt: 'Unknown hunt',
   hunt_unknown: 'Unknown hunt',   // hr_hunt_records (1643)
   unknown_preset: 'That setup is gone. Pick another.',

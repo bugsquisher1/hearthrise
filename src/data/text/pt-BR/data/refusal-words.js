@@ -449,6 +449,8 @@ export const REFUSAL_WORDS = {
   'The demo ends at Level 20. Demo heroes carry over to the full game.': 'A demo termina no Nível 20. Os heróis da demo continuam no jogo completo.',
   'The Hearthrise demo has ended. Demo heroes are saved for the full game.': 'A demo de Hearthrise terminou. Os heróis da demo estão guardados para o jogo completo.',
   'Trading requires the full game': 'Trocas exigem o jogo completo',
+  'Giving and receiving Rares requires the full game': 'Dar e receber Raros exige o jogo completo',
+  'Trading and gifts are closed for this account until the wipe is done': 'Trocas e presentes estão bloqueados nesta conta até o fim do reset',
   'Four heroes are already playing on this account. Stop one first.': 'Quatro heróis já estão jogando nesta conta. Pare um primeiro.',
   'Unknown hunt': 'Caçada desconhecida',
   'That setup is gone. Pick another.': 'Essa montagem não existe mais. Escolha outra.',

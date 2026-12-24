@@ -69,5 +69,5 @@ const STEAM_DOOR = new URL('./steam-door.js', import.meta.url).href + new URL(im
 export const openSteamDoor = (o) => {
   const steam = steamShell(o.win);
   if (steam) trackOnce('desktop_shell', { steam: steam.available, demo: steam.demo }, 'desktop_shell');
-  return steam && steam.available ? lateImport(STEAM_DOOR).then((m) => m.openSteamDoor({ ...o, steam })) : Promise.resolve(false);
+  return steam && (steam.available || steam.demo) ? lateImport(STEAM_DOOR).then((m) => m.openSteamDoor({ ...o, steam })) : Promise.resolve(false);
 };

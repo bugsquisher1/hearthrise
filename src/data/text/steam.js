@@ -1,5 +1,6 @@
 // src/data/text/steam.js — SIGNING IN WITH STEAM, IN THE DESKTOP APP (src/app/steam-door.js). Read by t('steam.<key>'); it joins with that file
-// (./late/steam.js), so no browser carries it. says_<code> is the line for each refusal the server names (supabase/functions/steam-sign-in/door.js).
+// (./late/steam.js), so no browser carries it. says_<code> is the line for each refusal the server names (supabase/functions/steam-sign-in/door.js);
+// demo_<code> stands in for it in the free demo, where there is no email form.
 export const STEAM_TEXT = Object.freeze({
   sign_in: 'Sign In with Steam',
   create: 'Create Account with Steam',
@@ -23,4 +24,9 @@ export const STEAM_TEXT = Object.freeze({
   says_sign_in_again: 'Sign in by email again to link Steam.',
   says_rate_limited: 'Too many attempts. Try again in a minute.',
   says_failed: 'Steam sign-in failed. Try again, or sign in by email.',
+  demo_no_steam: 'Steam is not running. Start the demo from Steam.',
+  demo_off: 'The demo is not open yet.',
+  demo_not_configured: 'The demo is not open yet.',
+  demo_steam_down: 'Steam did not answer. Try again.',
+  demo_failed: 'Steam sign-in failed. Try again.',
 });

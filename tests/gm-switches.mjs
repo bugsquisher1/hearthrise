@@ -8,7 +8,7 @@
 //
 //   GS-DOOR   ★ everyone but the unlocked Game Master is refused by both calls, no flag moves, and no request role writes a flag or the list
 //   GS-MOVE   off with a spent code, on with a new one only; the feature's own verb answers not_open while it is off; a used key moves nothing else
-//   GS-LIST   ★ a flag off the list, one that is not ready, a missing one: refused. The list is these eight, and every one is read by a verb of its own
+//   GS-LIST   ★ a flag off the list, one that is not ready, a missing one: refused. The list is these nine, and every one is read by a verb of its own
 //   GS-DAY    the forty-first change of a day turns nothing on, and an off still goes through
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -23,13 +23,13 @@ const move = (db, k, on, o = {}) => call(db, 'hr_gm_switch', [['text', k], ['boo
 const list = (db, o = {}) => call(db, 'hr_gm_switches', [], o);
 const flags = async (db) => (await db.query('select key, enabled from public.hr_flags order by key')).rows;
 const on = (db, k) => one(db, 'select enabled from public.hr_flags where key = $1', [k]);
-const KEYS = ['trait_reroll', 'piece_break', 'carry_over', 'ground_caches', 'party_guide', 'town_crier', 'work_benches', 'steam_demo'];
+const KEYS = ['trait_reroll', 'piece_break', 'carry_over', 'ground_caches', 'party_guide', 'town_crier', 'work_benches', 'steam_demo', 'wipe_announced'];
 const setup = async (db) => { await db.query('insert into public.player_state (user_id, slot) values ($1, 0)', [P]); await db.query('update public.hr_flags set enabled = true where key = any ($1)', [KEYS.slice(0, 6)]); await db.query("update public.hr_flags set enabled = false where key = 'work_benches'"); };
 
 const ARMS = {
   'GS-DOOR': async (db) => {
     const l = await list(db);
-    if (!l.ok || l.switches.length !== 8) return ['CONTROL: the Game Master was answered ' + js(l)];
+    if (!l.ok || l.switches.length !== KEYS.length) return ['CONTROL: the Game Master was answered ' + js(l)];
     const bad = await strangers(db, [['list', (o) => list(db, o)], ['off', (o) => move(db, 'trait_reroll', false, o)], ['on', (o) => move(db, 'work_benches', true, o)]], () => flags(db));
     bad.push(...await reach(db, '^hr_gm_switch', '^hr_gm_switch', ['hr_gm_switches', 'hr_gm_switch']));
     for (const role of ['anon', 'authenticated', 'service_role']) if (await one(db, "select has_table_privilege($1, 'public.hr_flags', 'insert,update,delete,truncate')", [role])) bad.push(role + ' writes a flag');

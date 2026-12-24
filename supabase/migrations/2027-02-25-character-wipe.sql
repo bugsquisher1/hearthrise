@@ -7,7 +7,7 @@
 -- daily backup taken before it. EDGE: no deploy. CLIENT: no change has to land first (below).
 --
 -- ── THE PROCEDURE, IN THIS ORDER ─────────────────────────────────────────────
---   0. closed_mode ON (it is), and a pre-wipe backup exists (dashboard: Database, Backups).
+--   0. the Wipe Announced switch on since the day it was announced (below), closed_mode ON (it is), and a pre-wipe backup exists (dashboard: Database, Backups).
 --   1. 2027-02-14-market-off.sql            list and buy answer market_closed.
 --   2. 2027-02-20-market-wipe.sql           the market's three tables empty, the expiry sweep unscheduled.
 --   3. THIS FILE                            refuses unless 0-2 hold.
@@ -37,6 +37,10 @@
 --     back as they were (no trigger runs on them, every key is checked). A NEW TABLE with a user_id is kept for them unless it is on
 --     c_shared: what belongs to a group or to the moment (clans, parties, chat, presence, the town's gifts, the tick's rows), which goes
 --     for them too. Refused while one of them hunts, or has goods or gold on the Market: neither can be put back whole.
+--     WHAT THEY ARE OWED IS PAID FIRST (§1): world boss marks reached and not taken, to Storage, full or not; and a clan withdrawal still
+--     waiting, to the purse, as far as the clan's treasury holds it. What a member gave a clan is the clan's, and goes with it.
+--     ANNOUNCE IT FIRST: hr_flags 'wipe_announced' (2521-steam-demo.sql, the Game Master's Switches page) holds those accounts from trade and
+--     gifts from the day the wipe is announced. This file refuses while one of them exists and the switch is off, and turns it off at the end.
 --   MUST ALREADY BE EMPTY (c_market): market_listings is the escrow, so its own file empties it first; this file refuses otherwise.
 --   NAMES NO PLAYER (c_no_player): catalogues, config, baselines, operator logs. Counted before and after.
 --   ALSO: every row of leaderboard_ranked (a refresh), private frames in realtime.messages (no page can read them back).
@@ -358,6 +362,7 @@ declare
   v_demo    uuid[] := '{}';   -- the accounts the Steam demo made
   v_aside   text[] := '{}';   -- the tables whose rows of theirs are set aside
   v_wait    text[];
+  v_owed    record;           -- what one of them is paid before the tables go
   v_cols    text;
   v_where   text;
   v_want    text;
@@ -418,6 +423,8 @@ begin
   -- THE STEAM DEMO'S ACCOUNTS (header). The game is closed, so none is made from here on.
   if to_regclass('public.steam_links') is not null then
     execute 'select coalesce(array_agg(user_id), ''{}'') from public.steam_links where made_by_demo' into v_demo; end if;
+  if cardinality(v_demo) > 0 and not coalesce((select enabled from public.hr_flags where key = 'wipe_announced'), false) then
+    raise exception 'PRECONDITION: wipe_announced is not ON: the Steam demo''s accounts keep what they own, so they are held from trade from the day a wipe is announced'; end if;
 
   -- ── §1 THE SNAPSHOT AND THE WIPE ───────────────────────────────────────────
   set local lock_timeout = '10s';
@@ -449,6 +456,46 @@ begin
         execute format('select count(*) from public.%I where user_id = any ($1)', t) into v_n using v_demo;
         if v_n > 0 then raise exception 'PRECONDITION: public.% holds % row(s) of a Steam demo account: wait until they are settled or returned', t, v_n; end if;
       end if;
+    end loop;
+    -- PAID FIRST: what one of them has earned that sits on a table that goes for everyone. The marks are hr_world_boss_claim's own rule, but a
+    -- full Storage does not stop them here: there is no later press.
+    if to_regclass('public.hr_world_boss_shares') is not null then
+      for v_owed in
+        select h.user_id, h.window_start, h.milli, min(ps.slot) as slot, d.marks, d.days, d.trophy, d.cloak, r.trophy_item
+          from public.hr_world_boss_shares h
+          join public.player_state ps on ps.user_id = h.user_id
+          join public.hr_world_boss_rule r on r.id
+         cross join lateral (select array_agg(m.mark order by m.mark) as marks, coalesce(sum(m.buff_days), 0)::int as days, bool_or(m.trophy) as trophy, bool_or(m.cloak) as cloak
+                               from public.hr_world_boss_marks m where h.milli >= m.hours::bigint * r.hour_points * 1000 and m.mark <> all (h.claimed)) d
+         where h.user_id = any (v_demo) and h.window_start = public.hr_world_boss_claim_window() and d.marks is not null
+         group by h.user_id, h.window_start, h.milli, d.marks, d.days, d.trophy, d.cloak, r.trophy_item order by h.user_id
+      loop
+        insert into public.hr_world_boss_accounts (user_id) values (v_owed.user_id) on conflict (user_id) do nothing;
+        for t in select i.item from (values (1, case when v_owed.trophy and exists (select 1 from public.hr_world_boss_accounts a where a.user_id = v_owed.user_id and a.trophy_at is null) then v_owed.trophy_item end),
+                                            (2, case when v_owed.cloak then public.hr_world_boss_cloak_for(v_owed.user_id) end)) i(n, item) where i.item is not null order by i.n loop
+          insert into public.account_bank as b (user_id, item_id, qty) values (v_owed.user_id, t, 1)
+            on conflict (user_id, item_id) do update set qty = b.qty + 1, updated_at = now();
+          insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, gold_in, xp_in, qty_in, gems_in, meta)
+            values (v_owed.user_id, v_owed.slot, 'shop', 'world_boss_claim', t, 1, 0, 0, 0, 1, 0,
+                    jsonb_build_object('reason', 'world_boss_claim', 'to', 'storage', 'window', v_owed.window_start, 'marks', to_jsonb(v_owed.marks), 'milli', v_owed.milli, 'via', c_key));
+        end loop;
+        update public.hr_world_boss_accounts a
+           set trophy_at = case when v_owed.trophy then coalesce(a.trophy_at, now()) else a.trophy_at end,
+               buff_from = case when v_owed.days > 0 and (a.buff_until is null or a.buff_until <= now()) then now() else a.buff_from end,
+               buff_until = case when v_owed.days > 0 then greatest(now(), coalesce(a.buff_until, now())) + make_interval(days => v_owed.days) else a.buff_until end
+         where a.user_id = v_owed.user_id;
+        update public.hr_world_boss_shares s set claimed = s.claimed || v_owed.marks where s.window_start = v_owed.window_start and s.user_id = v_owed.user_id;
+      end loop;
+    end if;
+    for v_owed in select w.id, w.user_id, w.clan_id, w.amount, (select min(ps.slot) from public.player_state ps where ps.user_id = w.user_id) as slot
+                    from public.clan_withdrawals w where w.user_id = any (v_demo) and w.settled_at is null and w.cancelled_at is null order by w.requested_at, w.id loop
+      select least(v_owed.amount, c.treasury) into v_n from public.clans c where c.id = v_owed.clan_id for update;
+      if v_owed.slot is null or coalesce(v_n, 0) <= 0 then continue; end if;
+      update public.clans set treasury = treasury - v_n where id = v_owed.clan_id;
+      update public.clan_withdrawals set settled_at = now() where id = v_owed.id;
+      insert into public.player_ledger (user_id, slot, kind, intent, gold, purse, meta)
+        values (v_owed.user_id, v_owed.slot, 'clan', 'clan_withdraw:' || v_owed.id::text, v_n, public.hr_purse_move(v_owed.user_id, v_n, 0),
+                jsonb_build_object('clan_id', v_owed.clan_id, 'transfer', true, 'via', c_key));
     end loop;
     foreach t in array v_present loop
       v_where := case
@@ -524,6 +571,8 @@ begin
       raise notice 'character wipe: realtime.messages kept (no privilege here); its frames age out in an hour';
     end;
   end if;
+  -- The wipe is done: the kept accounts trade again.
+  update public.hr_flags set enabled = false where key = 'wipe_announced' and enabled;
   -- The boards read the wiped tables through a materialized view.
   refresh materialized view public.leaderboard_ranked;
   update public.leaderboard_meta set refreshed_at = now() where id = 1;

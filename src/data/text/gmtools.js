@@ -319,6 +319,7 @@ export const GMTOOLS_TEXT = Object.freeze({
   sw_k_town_crier: 'Town Criers',
   sw_k_work_benches: 'Workbenches',
   sw_k_steam_demo: 'Steam Demo',
+  sw_k_wipe_announced: 'Wipe Announced',
   fi_title: 'Find the Game Master',
   fi_prize: 'Prize',
   fi_title_row: 'Title',

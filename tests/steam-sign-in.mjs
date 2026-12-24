@@ -34,7 +34,8 @@
 //   SI-SOME     switch on for named accounts: they link and sign in, others are `off`, nobody creates
 //   SI-DOWN     Steam erroring, limiting us, hanging up or talking nonsense is `steam_down`; refusing our key is `not_configured`; the auth
 //               server refusing the token is `failed`; nobody is signed in and no ticket is spent by Steam's trouble
-//   SI-RATE     twenty knocks a minute from one network, then `rate_limited` before Steam is asked; another network still gets in
+//   SI-RATE     twenty sign-ins a minute from one network, then `rate_limited` before Steam is asked; another network still gets in. The question
+//               (status) is counted apart, a network's own: any number of networks asking it leaves the sign-ins of everybody else alone
 //   SI-QUIET    nothing the function logs or answers holds the key, a ticket, a Steam ID or an address
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
@@ -56,7 +57,7 @@ import { bootReplay, closeReplays, ROOT } from './schema-replay.mjs';
 const FN = 'supabase/functions/steam-sign-in/';
 const FILES = [FN + 'door.js', FN + 'steam-web.js', FN + 'session.js', 'src/data/steam-sign-in.js'];
 const VERB = 'public.hr_steam_sign_in(text,text,text,text,uuid,boolean,text)';
-const DOOR = 'public.hr_steam_door(text,text)';
+const DOOR = 'public.hr_steam_door(text,text,text)';
 const { STEAM_TEXT } = await import(pathToFileURL(join(ROOT, 'src/data/text/steam.js')).href);
 const DEMO = 999991;
 const APP = 999990;                         // not a real app: the placeholder id is refused by design
@@ -164,7 +165,7 @@ function world(db, steam, auth, make) {
   };
   w.post = async (body, o = {}) => {
     const door = make({ env: (n) => w.env[n], fetch, steamApi: steam.url, appIdOf: w.appIdOf, log: (l) => w.said.push(l), db: {
-      door: (ip, app) => asEngine('select public.hr_steam_door($1, $2) as r', [ip, app]),
+      door: (ip, app, op) => asEngine('select public.hr_steam_door($1, $2, $3) as r', [ip, app, op]),
       decide: (op, sid, hash, ip, uid, vac, app) => asEngine('select public.hr_steam_sign_in($1, $2, $3, $4, $5::uuid, $6::boolean, $7) as r', [op, sid, hash, ip, uid, vac, app]) } });
     if (!o.keepRate) await db.query('delete from public.steam_door_rate');
     const res = await door(new Request('http://127.0.0.1/functions/v1/steam-sign-in', { method: o.method || 'POST',
@@ -419,17 +420,29 @@ const ARMS = {
     if ((await w.go('sign-in', S1)).error !== 'failed') no('no auth server at all was not a refusal');
   },
   async 'SI-RATE'(w, no) {
+    const knock = (op, ip) => w.post(op === 'status' ? { op } : { op, ticket: w.steam.ticket(S1) }, { keepRate: true, ...(ip ? { ip } : {}) });
+    const limited = (r) => r.error === 'rate_limited';
     await w.db.query('delete from public.steam_door_rate');
-    let got = 0;
-    for (let i = 0; i < 25; i++) { const r = await w.post({ op: 'status' }, { keepRate: true }); if (r.ok) got++; else if (r.error !== 'rate_limited' || r.status !== 429) no('knock ' + i + ' answered ' + r.error); }
-    if (got !== 20) no(got + ' of 25 knocks from one network got in');   // now() is the arm's own transaction's, so it is all one minute
-    const r = await w.post({ op: 'sign-in', ticket: w.steam.ticket(S1) }, { keepRate: true });
-    if (r.error !== 'rate_limited' || w.steam.asked.length) no('past the limit answered ' + (r.error || 'a session') + ' and asked Steam ' + w.steam.asked.length);
-    if (!(await w.post({ op: 'status' }, { keepRate: true, ip: '198.51.100.77' })).ok) no('another network was shut out too');
-    await w.db.query("update public.steam_door_rate set n = 300 where bucket = 'all'");
-    if ((await w.post({ op: 'status' }, { keepRate: true, ip: '198.51.100.78' })).error !== 'rate_limited') no('the whole door has no limit');
+    for (const op of ['status', 'sign-in']) {
+      let got = 0;
+      for (let i = 0; i < 25; i++) { const r = await knock(op); if (!limited(r)) got++; else if (r.status !== 429) no(op + ' ' + i + ' answered ' + r.status); }
+      if (got !== 20) no(got + ' of 25 times ' + op + ' from one network got in');   // now() is the arm's own transaction's, so it is all one minute
+    }
+    const asked = w.steam.asked.length;
+    if (!limited(await knock('sign-in')) || w.steam.asked.length !== asked) no('past the limit Steam was asked again');
+    if (limited(await knock('sign-in', '198.51.100.77'))) no('another network was shut out too');
+    /* everybody's: the question never counts to it, and a busy launch stays far under it */
+    const all = () => w.db.query("select n from public.steam_door_rate where bucket = 'all'").then((r) => (r.rows[0] || { n: 0 }).n);
+    const before = await all();
+    for (let i = 0; i < 40; i++) await knock('status', '203.0.113.' + i);
+    if (await all() !== before) no('asking if Steam is open used up the sign-ins');
+    await w.db.query("update public.steam_door_rate set n = 2000 where bucket = 'all'");
+    if (limited(await knock('sign-in', '198.51.100.79'))) no('two thousand sign-ins a minute shut the door');
+    await w.db.query("update public.steam_door_rate set n = 3000 where bucket = 'all'");
+    if (!limited(await knock('sign-in', '198.51.100.78'))) no('the whole door has no limit');
+    if (limited(await knock('status', '198.51.100.78'))) no('a full door will not say if it is open');
     await w.db.query("update public.steam_door_rate set minute = minute - interval '1 minute'");
-    if (!(await w.post({ op: 'status' }, { keepRate: true })).ok) no('the next minute does not start afresh');
+    if (limited(await knock('sign-in'))) no('the next minute does not start afresh');
   },
   async 'SI-QUIET'(w, no) {
     await w.go('create', S1);
@@ -473,7 +486,7 @@ const js = (file, from, to) => ({ file: FN + file, from, to });
 const MUTANTS = [
   ['SI-OFF', 'the door ignores the switch', { sql: inBody(DOOR, " and f.scope <> 'off'", '') }],
   ['SI-OFF', 'the decision ignores the switch', { sql: inBody(VERB, "if coalesce(v_scope, 'off') = 'off' then", 'if false then') }],
-  ['SI-OFF', 'Steam is asked before the door', { js: js('door.js', 'const door = await o.db.door(ip, app);', "await askSteam({ fetch: o.fetch, base: o.steamApi, key: 'x', appId: 1, identity: '', timeoutMs: 1000 }, body.ticket || 'ab'); const door = await o.db.door(ip, app);") }],
+  ['SI-OFF', 'Steam is asked before the door', { js: js('door.js', 'const door = await o.db.door(ip, app, op);', "await askSteam({ fetch: o.fetch, base: o.steamApi, key: 'x', appId: 1, identity: '', timeoutMs: 1000 }, body.ticket || 'ab'); const door = await o.db.door(ip, app);") }],
   ['SI-SETUP', 'a missing key goes on', { js: js('door.js', '!key || ', '') }],
   ['SI-SETUP', 'an unset App ID goes on', { js: js('door.js', 'isUnsetAppId(appId) || ', '') }],
   ['SI-ASK', 'the key travels in the URL', { js: js('steam-web.js', 'const url = new URL(path, o.base);', "const url = new URL(path, o.base); url.searchParams.set('key', o.key);") }],
@@ -514,6 +527,9 @@ const MUTANTS = [
   ['SI-DOWN', 'the session is not checked', { js: js('door.js', "return session ? { ok: true, created: d.created === true, ...session } : { error: 'failed' };", 'return { ok: true, ...session };') }],
   ['SI-RATE', 'no limit a network', { sql: inBody(DOOR, 'if v_n > c_net then', 'if false then') }],
   ['SI-RATE', 'no limit in all', { sql: inBody(DOOR, 'if v_n > c_all then', 'if false then') }],
+  ['SI-RATE', 'the question is counted with the sign-ins', { sql: inBody(DOOR, "case when p_op = 'status' then 'ask:' else '' end", "''") }],
+  ['SI-RATE', 'the question uses up everybody\'s sign-ins', { sql: inBody(DOOR, "if p_op = 'status' then return jsonb_build_object('ok', true); end if;", '') }],
+  ['SI-RATE', 'the door does not say what is asked', { js: js('door.js', 'o.db.door(ip, app, op)', "o.db.door(ip, app, 'sign-in')") }],
   ['SI-QUIET', 'a refusal logs the ticket', { js: js('door.js', 'if (!steam.ok) return { error: steam.error };', 'if (!steam.ok) { log(body.ticket); return { error: steam.error }; }') }],
 ];
 

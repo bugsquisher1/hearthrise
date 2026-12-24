@@ -28,8 +28,11 @@ The Privacy Policy also needs one line that signing in with Steam stores the pla
 
 This is a promise, and the wipe keeps it: `2027-02-25-character-wipe.sql` leaves every account with `steam_links.made_by_demo` its heroes, names,
 gold, items, house, journal and finished hunts, whether or not it has bought the game. Its clan, party and chat lines go with everyone's. The
-wipe refuses to run while a demo account is hunting or has goods on the Market (CW-DEMO in `tests/char-wipe.mjs`). That file runs
+wipe pays them first what they have earned and not taken, and refuses to run while a demo account is hunting or has goods on the Market (CW-DEMO in `tests/char-wipe.mjs`). That file runs
 once a database, so on one it has already wiped the next wipe is a new file with a new key: copy it from this one.
+
+The day a wipe is announced, turn on Wipe Announced on the Game Master's Switches page: accounts the demo made neither trade nor exchange Rares until
+the wipe is done. The wipe file refuses to run without it, and turns it off.
 
 ## Switching it on
 

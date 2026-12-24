@@ -334,6 +334,8 @@ async function presses(db) {
     await yes('back to the twin, finished', () => DO.use(fiftyB, 0), 0, 'used');
     const copy = (await yes('whole at 56 under one more name', () => DO.save(hand, null, null, 'Copy'), 0)).id;
     await yes('away from the copy', () => DO.use(whole, 0), 0, 'used');
+    /* the Road auto-spend follows is no Talent: a copy that differs in it alone is still a copy */
+    await db.query("update public.hero_talent_builds set build = build || jsonb_build_object('follow', $3::text) where user_id = $1 and id = $2", [U, copy, r2.id]);
     await yes('the copy while it is whole', () => DO.use(copy, 0), 0, 'used');
     await yes('away from the copy again', () => DO.use(whole, 0), 0, 'used');
     await level(58);
@@ -409,6 +411,7 @@ const MUTANTS = [
   { name: 'a build is judged finished at the Level it was saved', want: 'TR-PRESS', fn: 'hr_talent_use_free(boolean,boolean,jsonb,jsonb,integer)', find: '<= (select c.return_unspent', put: '<= 1000 + (select c.return_unspent' },
   { name: 'a build worn unfinished keeps its free return', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "set used = public.hr_talent_unspent(x.build, x.hearth, (s->>'level')::int, true) = 0 and not", put: 'set used = true and not' },
   { name: 'every copy of a build has a free return of its own', want: 'TR-PRESS', fn: 'hr_talent_copied(uuid,integer,integer,text,jsonb,jsonb)', find: 'select exists (', put: 'select false and exists (' },
+  { name: 'a copy that follows another Road is a build of its own', want: 'TR-PRESS', fn: 'hr_talent_copied(uuid,integer,integer,text,jsonb,jsonb)', find: "b.build - 'follow' @> p_build - 'follow'", put: 'b.build @> p_build' },
   { name: 'a copy that is whole costs to go back to', want: 'TR-PRESS', fn: 'hr_talent_use_free(boolean,boolean,jsonb,jsonb,integer)', find: 'select (p_learned and', put: 'select (false and' },
   { name: 'another pick writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', /* the pick is asked both ways round, so the fault is both gone */ find: "v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both') and (p_name is null or b.name is null or b.name = p_name)\n     and (b.id = (p_s->>'active')::int\n          or (b.learned and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')", put: "(p_name is null or b.name is null or b.name = p_name)\n     and (b.id = (p_s->>'active')::int\n          or (b.learned" },
   { name: 'another name writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: '(p_name is null or b.name is null or b.name = p_name)', put: 'true' },

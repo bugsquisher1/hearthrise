@@ -451,7 +451,7 @@ create or replace function public.hr_talent_copied(p_user uuid, p_slot integer, 
 returns boolean language sql stable set search_path = public, pg_catalog as $fn$
   -- TALENT-ROADS (1946): another saved build that keeps a free return holds these same Talents. One build under many names has one free return, not one a name
   select exists (select 1 from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot and b.id is distinct from p_id and b.weapon = p_weapon and b.used
-                    and b.build @> p_build and b.build <@ p_build and b.hearth @> p_hearth and b.hearth <@ p_hearth);
+                    and b.build - 'follow' @> p_build - 'follow' and b.build - 'follow' <@ p_build - 'follow' and b.hearth @> p_hearth and b.hearth <@ p_hearth);
 $fn$;
 
 create or replace function public.hr_talent_keep(p_user uuid, p_slot integer, p_s jsonb, p_weapon text, p_name text, p_except integer, p_write boolean)

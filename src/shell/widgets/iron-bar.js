@@ -53,7 +53,7 @@ import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patch
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
-import { effectsHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
+import { effectsHtml, effectsRowHtml, patchEffects, effectTip, flipEffects } from './iron-effects.js';
 import { hudSheet } from './iron-hud-sheet.js';
 
 /* THE CHARM SOCKET waits for the game's first charm (coordinator 2026-12-22): true draws it beside the ammunition again (gl-charm.png is its picture). */
@@ -86,7 +86,7 @@ export function ironBarHtml(ctx, { prepDoor }) {
   const railR = popHtml('preset', t('ironhud.loadout'), '<span class="hb-set" data-coach-hook="preset">' + nameEditorHtml('set-rename', '', t('ironhud.loadout_name')) + '</span>' + prepDoor)
     + popHtml('move', t('hud.movement'), '<button type="button" class="hh-seg hb-chase" data-opt="chase" data-hs-act="opt" data-tip-for="chase" aria-pressed="false">' + t('widgets.chase') + '</button>'
       + '<span class="hb-dist" data-hs-act="tip" data-tip-for="distance"><span class="hb-label">' + t('widgets.distance') + '</span>' + distanceHtml() + '</span>', 'distance')
-    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsDoorHtml(), '', 'is-wide');
+    + popHtml('more', t('ironhud.combat_more'), firstTargetHtml() + goldReserveHtml(t('ironhud.gold_reserve')) + effectsRowHtml() + effectsDoorHtml(), '', 'is-wide');
   const supplies = groupHtml('supplies', wellHtml(['food', 'drink']), 'supplies', t('ironhud.supplies'));
   const equipped = groupHtml('equipped', wellHtml(CHARMS ? ['ammo', 'charm'] : ['ammo']), 'equipped');   // its heading names the slot by the hero's weapon (patchLastSlot)
   const rows = (side) => groupHtml(side, '<div class="hi-rows"></div>', 'abilities is-' + side);

@@ -315,7 +315,7 @@ async function pure(base) {
     S.slots[5] = { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and', usable: false, why: 'store_off', count: null };
     S.slots[7] = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [], join: 'and', usable: false, count: 3 };
     const want = [
-      [0, 'mana', /^Needs 6 mana \(2 available\)$/, false],
+      [0, 'mana', /^Requires 6 mana \(2 available\)$/, false],
       [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
       [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
       [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],
@@ -368,14 +368,14 @@ async function pure(base) {
     const card = (bests, hunt) => { const w = M.HL.bestWords(bests, hunt); return { line: M.HL.bestLine(bests, hunt), page: w ? [w] : [] }; };
     const b0 = M.HS.huntBestsOf(characterOf(env));
     const a = card(b0, 'mill_cellar');
-    if (a.line !== 'Best 12,400 Level XP/h' || (a.page || []).join('|') !== 'Best: 12,400 Level XP/h, balance 3,100 gp/h') fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
+    if (a.line !== 'Best 12,400 Level XP/h' || (a.page || []).join('|') !== 'Best: 12,400 Level XP/h, 3,100 gp Profit/h') fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
     const none = card(b0, 'meadowbrook_thicket');
     if (none.line !== '' || none.page.length) fails.push('HS-24 a ground with no best says something: ' + JSON.stringify(none));
     /* The next envelope REPLACES the bests (one line, one kind of hunt: the server's best of its two records). Its record is LOWER than the
        one it replaces (the line shows the higher of a ground's records since one kind of hunt, so a merged stale 12,400 would win and show) */
     env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 9800, balance_h: -450 } } } };
     const b = card(M.HS.huntBestsOf(characterOf(env)), 'mill_cellar');
-    if (b.line !== 'Best 9,800 Level XP/h' || (b.page || []).join('|') !== 'Best: 9,800 Level XP/h, balance \u2212450 gp/h') fails.push('HS-24 the picker is not replaced by the next envelope: ' + JSON.stringify(b));
+    if (b.line !== 'Best 9,800 Level XP/h' || (b.page || []).join('|') !== 'Best: 9,800 Level XP/h, \u2212450 gp Profit/h') fails.push('HS-24 the picker is not replaced by the next envelope: ' + JSON.stringify(b));
   }
 
   /* HS-25 THE HUNT SUMMARY: the hunt's balance and the server's balance per hour to everyone; raw XP per hour only to premium;
@@ -491,7 +491,7 @@ async function pure(base) {
     /* The hovered row against the pick, and the sentence for the pick. */
     const trout = food.find((r) => r.id === 'salted_trout'), lobster = food.find((r) => r.id === 'salted_lobster');
     const cmp = { lines: trout && lobster ? M.AT.compareLines(lobster.row, trout.row) : null, lead: M.AT.sentenceOf({ type: 'consume', id: 'salted_trout' }) };
-    if (JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gp a use', '2.5× the gold per HP']) || cmp.lead.verb !== 'Eat' || cmp.lead.item !== 'Salted Trout') fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
+    if (JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP per use', '+140 gp per use', '2.5× the gold per HP']) || cmp.lead.verb !== 'Eat' || cmp.lead.item !== 'Salted Trout') fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
     /* A food slot starts at HP below 50% (Eat at is gone); the player moves it. */
     const start = M.BD.startConditions({ type: 'consume', id: 'salted_trout' });
     if (start.length !== 1 || start[0].metric !== 'self_hp_pct') fails.push('HS-8 a new food slot does not start with its HP condition');

@@ -1970,7 +1970,7 @@ async function leaveWords(page, s, ctx, tag, fails) {
   if (!(await onBar())) fails.push('PH-16 [' + tag + '] the leave\'s words are not on screen');
   if (!(await wait(page, () => /Slow connection/.test((document.querySelector('.conn-line') || {}).textContent || ''), null, 8000))) fails.push('PH-16 [' + tag + '] an ask out for 8s does not say the connection is slow');
   await ctx.setOffline(true);
-  if (!(await wait(page, () => /No connection/.test(document.querySelector('.ht-leaving').textContent), null, 3000))) fails.push('PH-16 [' + tag + '] with the connection gone the leave reads: ' + await line());
+  if (!(await wait(page, () => /^Connection lost/.test(document.querySelector('.ht-leaving').textContent), null, 3000))) fails.push('PH-16 [' + tag + '] with the connection gone the leave reads: ' + await line());
   await ctx.setOffline(false);
 }
 
@@ -2291,7 +2291,7 @@ async function thumbDoor(page, tag, fails) {
   if (!(await wait(page, () => document.querySelector('.hero-confirm'), null, 5000))) { fails.push('PH-52 [' + tag + '] CONTROL: no hero creation'); return; }
   await page.click('.hero-pick');
   const says = await page.evaluate(() => { const l = document.querySelector('.hero-no-colors'); return l.getClientRects().length ? l.textContent : ''; });
-  if (!/weapon/.test(says)) fails.push('PH-52 [' + tag + '] Pick colors before a weapon says ' + JSON.stringify(says));
+  if (!/weapon/.test(says)) fails.push('PH-52 [' + tag + '] Pick Colors before a weapon says ' + JSON.stringify(says));
   await page.click('.hero-pick');
   await page.click('.hero-way');
   await page.click('.hero-pick');
@@ -2903,7 +2903,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         const d = await o.page.evaluate(() => { const shown = (q) => Array.from(document.querySelectorAll(q)).filter((e) => e.getClientRects().length).length;
           return { phoneOnly: shown('.hw-phone-only') + shown('.hw-char-invite') + shown('.char-tool-short'), tools: shown('.char-tool'), chip: shown('.hs-win-head .hs-key'), left: window.__r('.hs-launchers').width }; });
         if (d.phoneOnly) fails.push('PH-11 [1440x900] the phone\'s routes show on a desktop');
-        if (d.tools !== 1) fails.push('PH-11 [1440x900] the desktop strip has ' + d.tools + ' words, not its one (All characters: Character list and Sign out are the Menu\'s)');
+        if (d.tools !== 1) fails.push('PH-11 [1440x900] the desktop strip has ' + d.tools + ' words, not its one (All characters: Character list and Sign Out are the Menu\'s)');
         if (d.chip < 1) fails.push('PH-11 [1440x900] the desktop lost a window\'s key chip');
       } else fails.push('PH-11 [1440x900] the town did not mount');
       await done(o, '1440x900');
@@ -3491,7 +3491,7 @@ const MUTANTS = [
   ['PH-10 the phone card hangs at the hunt bar\'s left end, over the hero', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer { left: auto; right: 0; }\n', ''],
   ['PH-10 the camera frames the fight under the card', 'src/shell/shell.js', 'widgets.push({ anchor: side(card), rect: rel(card) });', ';'],
   ['PH-11 the tabs squash to a sliver', 'src/styles/app.css', '  @container char-strip (max-width: 150px) { .char-tabs { display: none; } }\n', '  .char-tab { min-width: 0; width: 12px; padding: 0; }\n'],
-  ['PH-11 an account word stands in the strip again', 'src/app/character-strip.js', "<span class=\"char-badge char-all-badge\"></span></button></span>';", "<span class=\"char-badge char-all-badge\"></span></button><button type=\"button\" class=\"char-tool\" data-app=\"sign-out\">Sign out</button></span>';"],
+  ['PH-11 an account word stands in the strip again', 'src/app/character-strip.js', "<span class=\"char-badge char-all-badge\"></span></button></span>';", "<span class=\"char-badge char-all-badge\"></span></button><button type=\"button\" class=\"char-tool\" data-app=\"sign-out\">Sign Out</button></span>';"],
   ['PH-11 the sheet names no icons', 'src/shell/windows/characters.js', '    + iconListHtml(ctx)\n', ''],
   ['PH-11 the sheet names only the row\'s own icons, none of a group\'s', 'src/shell/windows/characters.js', "  + iconNames(ctx, iconRows(ctx)) + '</ul></div>';", "  + iconNames(ctx, iconRows(ctx).filter((r) => !r.group)) + '</ul></div>';"],
   ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', iron: 'account.sign_out', glyph: 'uiDoor' }),\n", ''],
@@ -3640,7 +3640,7 @@ const MUTANTS = [
   /* PH-51, the lane's Details rule over the set's column: the bar over open Details keeps its clock and its three presses */
   ['PH-51 the hunt bar gives its clock up while Details shows', 'src/styles/hunt.css', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock) { display: none; }', '  .ht-bar.is-last > :is(.ht-ground, .ht-clock), .app:has(.hs-widget.is-analyzer:not(.is-folded)) .ht-bar > .ht-clock { display: none; }'],
   ['PH-52 the colors are 16 px again', 'src/styles/app.css', '.hero-dye { width: 100%; height: 32px; }', '.hero-dye { width: 16px; height: 16px; }'],
-  ['PH-52 Pick colors before a weapon is an empty page', 'src/app/hero-create.js', "(set ? '' : t('heroes.colors_pick_first'))", "''"],
+  ['PH-52 Pick Colors before a weapon is an empty page', 'src/app/hero-create.js', "(set ? '' : t('heroes.colors_pick_first'))", "''"],
   ['PH-52 the next unlock shares the XP\'s line', 'src/styles/windows.css', '  .hw-trades .hw-skill-next { grid-column: 1 / -1; white-space: normal; }\n', ''],
   ['PH-52 Set as next hunt takes a row of its own', 'src/styles/windows.css', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 1 40px;', '  .hw-hd-foot .hw-plan-here { order: 1; flex: 1 0 100%;'],
   ['PH-52 the connection\'s line lies on the hunt bar', 'src/styles/app.css', '  body:has(.ht-bar .hh-intent-msg:not(:empty)) > .conn-line { top: 132px; }\n', ''],

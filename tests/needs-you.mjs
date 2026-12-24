@@ -120,7 +120,7 @@ const ARMS = {
     if (say.cannot_start !== 'Dorn\'s bag is full.') out.push('the cannot start row reads ' + JSON.stringify(say.cannot_start));
     /* a full bag's press opens the Inventory, a full Storage's the Storage window: Hunt prep empties neither */
     const full = (why) => { const r = X.N.needsRowsOf({ peers: () => peers, plan: { heroes: [{ slot: 3, state: 'no', why, name: 'Dorn' }] }, wearOn: false }).find((x) => x.kind === 'cannot_start'); return r && [r.text, r.label, r.go, r.slot].join('|'); };
-    if (full('bag_full') !== 'Dorn\'s bag is full.|Empty bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
+    if (full('bag_full') !== 'Dorn\'s bag is full.|Empty Bag|bag|3') out.push('a full bag reads ' + full('bag_full'));
     if (full('storage_full') !== 'Storage is full, so Dorn can\'t deposit.|Open Storage|storage|3') out.push('a full Storage reads ' + full('storage_full'));
     if (say.death !== 'Wren died and lost 4,200 Level XP. No Blessing was active.') out.push('the death row reads ' + JSON.stringify(say.death));
     if (off.shown.some((r) => /[;—–]/.test(r.text))) out.push('a row has a semicolon or a dash');
@@ -244,7 +244,7 @@ ARMS['NY-REGEAR'] = async (X) => {
     const got = r ? { text: r.text, note: r.note || '', go: r.go, label: r.label, slots: r.slots || [r.slot], also: r.also ? r.also.go + ' ' + r.also.slots.join() : '' } : null;
     if (JSON.stringify(got) !== JSON.stringify(want)) out.push(what + ' reads ' + JSON.stringify(got));
   };
-  const one = '1 hero is hunting with better gear in the bag.', two = '2 heroes are hunting with better gear in their bags.', stay = { go: 'equip_hunt', label: 'Equip upgrades' }, leave = 'Equip upgrades and go back in';
+  const one = '1 hero is hunting with better gear in the bag.', two = '2 heroes are hunting with better gear in their bags.', stay = { go: 'equip_hunt', label: 'Equip upgrades' }, leave = 'Equip Upgrades and Hunt';
   const plate = (slot, hunt = 'mill_cellar') => outOn(slot, hunt, { equipment: {}, inventory: Object.assign({}, FIXTURE.inventory, { bronze_platebody: 1 }) });
   is('a hero out hunting', gearRow([plate(2)]), { text: one, note: '', ...stay, slots: [2], also: '' });
   if (gearRow([plate(2, room)])) out.push('a boss room offers the press');
@@ -397,7 +397,7 @@ ARMS['NY-TOP'] = async (X) => {
   const mTop = DANGER_GROUNDS[LAST].topStep;
   const mt = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: { [LAST]: mTop },
     playing: { hunt: LAST, from: 'steady', risk: 'steady', start: 0, step: mTop, cool: 0 } } })], plan: null, wearOn: true }).find((r) => r.kind === 'outgrown');
-  if (!mt || mt.text !== 'Tess reached the deepest Depth.' || mt.label !== '' || mt.hunt !== null) out.push('the Ash Gardens held at its top reads ' + JSON.stringify(mt));
+  if (!mt || mt.text !== 'Tess reached the maximum Depth.' || mt.label !== '' || mt.hunt !== null) out.push('the Ash Gardens held at its top reads ' + JSON.stringify(mt));
   const none = X.N.needsRowsOf({ peers: () => [hero(0, 'Tess', 'stamina', { danger: { risk: 'steady', held: {}, playing: null } })], plan: null, wearOn: true });
   if (none.some((r) => r.kind === 'outgrown')) out.push('a hero with nothing held was told it outgrew a ground');
   return out;

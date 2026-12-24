@@ -9,13 +9,13 @@ export const WORK_TEXT = Object.freeze({
   /* The Havora window's Works tab (src/shell/windows/havora/works.js): the gift buttons and why one is off. {gold} a formatted amount. */
   cats_more: 'More categories',
   cats_back: 'Earlier categories',
-  works_give: 'Give {gold}',
-  works_typed: 'Give',
-  works_still_needs: 'Still needs {gold}',
-  works_max_today: 'Max today: {gold}',
-  works_give_all: 'Give all {gold}',
-  works_give_needed: 'Give the {gold} it still needs',
-  works_give_left_today: 'Give the {gold} left today',
+  works_give: 'Donate {gold}',
+  works_typed: 'Donate',
+  works_still_needs: 'Gold Needed: {gold}',
+  works_max_today: 'Remaining Daily Limit: {gold}',
+  works_give_all: 'Donate All {gold}',
+  works_give_needed: 'Donate {gold} to Complete',
+  works_give_left_today: 'Donate Remaining Limit: {gold}',
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
   company_trades: 'Trade Levels are account-wide.',
@@ -32,31 +32,31 @@ export const WORK_TEXT = Object.freeze({
      "10 h of 10 h" the old words read as a contradiction) */
   block_day_ending: 'The day ends before {hours} more could be used. Resets in {left}.',
   block_buy: 'Buy +{hours} for {price}',
-  block_buy_off: 'Buy job time',
-  block_confirm_label: 'Confirm the job time purchase',
-  block_ask: 'Buy {hours} more job time today for {price}?',
+  block_buy_off: 'Buy Work Time',
+  block_confirm_label: 'Buy Work Time',
+  block_ask: 'Buy {hours} more Work Time today for {price}?',
   block_yes: 'Buy for {price}',
-  block_buying: 'Buying job time…',
-  block_done: 'Job time added',
-  rule_label: 'Blocks to buy daily',
+  block_buying: 'Buying Work Time…',
+  block_done: 'Work Time added',
+  rule_label: 'Daily Work Time Purchases',
   rule_off: 'Off',
   rule_bought: 'Bought today: {n}',
   /* {need} the block's price and the reserve, {reserve} the gold the rule always leaves in the purse; both the server's */
   rule_needs: 'Buys only when the purse holds {need} or more, keeping {reserve} in reserve',
   rule_short: 'Not enough gold to buy. Needs {need} in the purse, so {reserve} is always left',
   rule_setting: 'Saving…',
-  rule_on: 'Buys up to {n} a day',
-  rule_off_done: 'Daily buying off',
+  rule_on: 'Up to {n} per Day',
+  rule_off_done: 'Daily Work Time purchases off',
   /* A skill ledger's unlock line (src/shell/windows/skills.js unlockLine, the Character sheet's combat skills too): the first thing
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
-  skill_next: 'Lv {level}: {name}',
+  skill_next: 'Lv. {level}: {name}',
   skill_more: '+{count} more',
   /* a trade's next job in full, with the work it takes (Tyler 2026-12-20, the fast start: say how far the next recipe is, in hours of work) */
-  skill_next_work: '{name} opens at Level {level}, about {time} of work away.',
+  skill_next_work: '{name} unlocks at Level {level}, about {time} of work away.',
   /* a trade's next job that waits on a ground, not a Level: its name and the Jobs row's own words (skills.js tradeNextLine, QA pass 14) */
   skill_next_gate: '{name} · {gate}',
   /* A job's row (src/shell/windows/work-jobs.js): the trade Level that opens it, named, so it never reads as the hero's own Level (play pass 11-28) */
-  row_level: 'Needs {skill} {level}',
+  row_level: 'Requires {skill} {level}',
   /* THE JOBS LIST (lane/k1-job-slice, 1073-k1-job-slice.sql; src/shell/windows/work-jobs.js): one recipe worked for a whole work day,
      every number the server's quote. The running job's line, its two presses, a row's quote and why a row is shut. */
   jobs_head: 'Jobs',
@@ -66,8 +66,8 @@ export const WORK_TEXT = Object.freeze({
   job_due: '{name}: done',
   /* past the end on this screen's clock, not yet on the server's: Collect waits for the server's word (audit 2026-12-07 part 2) */
   job_finishing: '{name}: finishing',
-  job_wait_left: 'It\'s not done yet. {left} left.',
-  job_wait_server: 'It\'s finishing. Collect in a moment.',
+  job_wait_left: 'The job isn\'t finished. {left} remaining.',
+  job_wait_server: 'The job is finishing. Collect in a moment.',
   job_none: 'No job running',
   job_collect: 'Collect',
   job_stop: 'Stop',
@@ -82,9 +82,9 @@ export const WORK_TEXT = Object.freeze({
   job_span_day: 'All day',
   job_start: 'Start',
   /* a job row's tries to start, the whole quote until one is picked (QA pass 15: Smelt took every Copper Ore) */
-  job_amount: 'Amount',
+  job_amount: 'Quantity',
   /* ...and what it counts, under the box (QA pass 16 A: "143" beside "Makes about 20,878" had no unit): a kit's batches, any other row's times */
-  job_amount_batches: 'Amount in batches',
+  job_amount_batches: 'Quantity in Batches',
   job_unit_batches: 'Batches',
   job_unit_times: 'Times',
   /* a kit that uses nothing (Pull Turnips): its batch, the Amount's unit */
@@ -108,23 +108,23 @@ export const WORK_TEXT = Object.freeze({
   pick_time_free: '{time}, free',
   pick_time_fee: '{time} for {fee}',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
-  job_quote_rule: 'That includes the job time you buy each day.',
+  job_quote_rule: 'Includes the Work Time bought each day.',
   /* the time left fits no try of this job (1109 work_cap need_ms) */
-  job_time_short: 'Needs {need} of job time ({left} left)',
+  job_time_short: 'Requires {need} of Work Time ({left} left)',
   job_needs: 'Requires {trade} {level}',
   job_needs_have: 'Requires {trade} {level}, now {have}',
   /* a band opens with a depth record on a ground of that band or deeper: the first of those grounds, or none of them open in this build */
   job_band_at: 'Hunt {ground} first',
-  job_band: 'No ground open for it yet',
-  job_short: 'Not enough materials',
+  job_band: 'Not Available Yet',
+  job_short: 'Missing Materials',
   job_short_of: 'Needs {need} {item}, have {have}',
-  job_held_by: '{name} holds {qty}',
+  job_held_by: '{name}: {qty}',
   job_fetch: 'Move to Storage',
   job_fetching: 'Moving…',
   job_fetched: 'Moved to Storage',
   job_short_item: 'Not enough {item}',
-  job_fee: 'Costs {fee}',
-  job_fee_short: 'Costs {fee} ({short} short)',
+  job_fee: 'Cost: {fee}',
+  job_fee_short: 'Cost: {fee} ({short} short)',
   /* over the rows while this hero's job runs: why every Start is off (QA pass 10) */
   jobs_one: 'Stop the current job first.',
   job_day_used: 'No job time left today',
@@ -242,7 +242,7 @@ export const WORK_TEXT = Object.freeze({
   /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
   why_head: 'Job Value',
   why_cost: 'Cost per 100',
-  why_cost_free: 'Job Time Only',
+  why_cost_free: 'Work Time Only',
   why_shop: 'Shop Price per 100',
   why_bid: 'Shop Pays per 100',
   why_feeds: 'Used In',

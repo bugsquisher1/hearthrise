@@ -138,18 +138,18 @@ export function check(o) {
   if (!sp) out.push('GC-5 no Sell spare gear row');
   else {
     if (JSON.stringify(sp.lines) !== JSON.stringify([{ item: 'bronze_helm', qty: 2 }])) out.push('GC-5 the spare row sells ' + JSON.stringify(sp.lines) + ', not the outgrown helm alone (the boots are the Sell row\'s)');
-    if (sp.title !== 'Sell 2 spare pieces for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
+    if (sp.title !== 'Sell 2 Spare Pieces for 20 gp') out.push('GC-5 the spare row reads "' + sp.title + '"');
   }
   if (!sell || !sell.lines.some((l) => l.item === 'bronze_boots')) out.push('GC-5 the Sell row lost the stack its plan marks');
   const two = o.company([{ slot: 0, name: 'Hollis', town: steps }, { slot: 1, name: 'Mirela', town: steps }]);
   const fold = two.steps.find((s) => s.id === 'spare');
-  if (!fold || fold.count !== 4 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 4 spare pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
+  if (!fold || fold.count !== 4 || !Array.isArray(fold.per) || fold.per.length !== 2 || fold.title !== 'Sell 4 Spare Pieces for 40 gp') out.push('GC-5 the company does not fold Sell spare gear into one row: ' + JSON.stringify(fold && [fold.count, fold.title]));
   /* THE TIES ARE ON THE CARD (blind replay 2026-12-15: "Equip 1 better piece" beside an empty helmet slot and five pieces in the bag): a slot Equip
      upgrades leaves to the player is a Choose row naming the pieces, opening the bag, never the gold press; the company folds it by hero */
   const tie = { ops: {}, picks: [], choices: [{ slot: 'helmet', ids: ['bronze_helm', 'bronze_helm_reinforced'] }, { slot: 'boots', ids: ['bronze_boots', 'leather_boots'] }] };
   const tied = o.town({ plan: tie, bag, rules, bids, blessings: null, purse: 0, did: new Map(), spare });
   const ch = tied.steps.find((s) => s.id === 'choose');
-  if (!ch || ch.count !== 2 || ch.title !== 'Choose 2 pieces' || !/^Helmet: Bronze Helm or Reinforced Bronze Helm · /.test(ch.words) || (ch.place || {}).kind !== 'bag' || tied.primary === 'choose') {
+  if (!ch || ch.count !== 2 || ch.title !== 'Choose 2 Pieces' || !/^Helmet: Bronze Helm or Reinforced Bronze Helm · /.test(ch.words) || (ch.place || {}).kind !== 'bag' || tied.primary === 'choose') {
     out.push('GC-5 the tied slots read ' + JSON.stringify(ch && [ch.count, ch.title, ch.words, ch.place, tied.primary]));
   }
   if (steps.steps.some((s) => s.id === 'choose')) out.push('GC-5 (CONTROL) a plan with no tie has a Choose row');
@@ -268,7 +268,7 @@ const MUTANTS = [
   ['GC-4', 'a cut read as no use (sidegrades unread)', (o) => { o.judge = (i, id) => { const j = judgePiece(i, id); return j && j.verdict === 'sidegrade' ? null : j; }; }],
   ['GC-4', 'the trade read backwards', (o) => { o.judge = (i, id) => { const j = judgePiece(i, id); return j && j.verdict === 'sidegrade' ? { ...j, up: j.down, down: j.up } : j; }; }],
   ['GC-5', 'no spare row', (o) => { o.town = (x) => townSteps({ ...x, spare: null }); }],
-  ['GC-5', 'the spare row names the Sell row\'s stack too', (o) => { o.town = (x) => { const r = townSteps({ ...x, spare: null }); return { ...r, steps: [...r.steps, { id: 'spare', count: x.spare.lines.length, lines: x.spare.lines, title: 'Sell 2 spare pieces for 28 gp', done: false }] }; }; }],
+  ['GC-5', 'the spare row names the Sell row\'s stack too', (o) => { o.town = (x) => { const r = townSteps({ ...x, spare: null }); return { ...r, steps: [...r.steps, { id: 'spare', count: x.spare.lines.length, lines: x.spare.lines, title: 'Sell 2 Spare Pieces for 28 gp', done: false }] }; }; }],
   ['GC-5', 'the company leaves the spare row to the viewed hero', (o) => { o.company = (list) => companyTown(list.map((h, i) => (i ? { ...h, town: { ...h.town, steps: h.town.steps.filter((s) => s.id !== 'spare') } } : h))); }],
   ['GC-5', 'the tied slots stay off the card', (o) => { o.town = (x) => { const r = townSteps(x); return { ...r, steps: r.steps.filter((s) => s.id !== 'choose') }; }; }],
   ['GC-5', 'a find\'s words name no hero', (o) => { o.words = (f) => lootForWords(f).replace(/ for \w+/, ''); }],

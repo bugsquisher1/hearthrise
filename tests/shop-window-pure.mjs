@@ -371,7 +371,7 @@ async function pure(base) {
       home: { tier: 0, tiers: [{ offer: 'property.house', tier: 1, name: 'House', need: 0, gold: 26000, items: {}, owned: false }], rooms: [] }, hall_works: { owned: 0, count: 5, open: false, next: null } })[k] }));
     const at = (gold) => { const p = four(gold); return buyOf(p[0], { ops: {}, wear: [] }, p) || {}; };
     const rich = at(400000), vast = at(40000000);
-    if (rich.kind !== 'outfit' || rich.title !== 'Next buy: Party Upgrades (72,000 gp)' || !rich.place || rich.place.kind !== 'shop') fails.push('SH-13 the card names ' + JSON.stringify(rich));
+    if (rich.kind !== 'outfit' || rich.title !== 'Next Purchase: Party Upgrades (72,000 gp)' || !rich.place || rich.place.kind !== 'shop') fails.push('SH-13 the card names ' + JSON.stringify(rich));
     if (vast.kind === 'outfit') fails.push('SH-13 small change holds the line at 40,000,000 gp: ' + JSON.stringify(vast));
   }
 
@@ -452,7 +452,7 @@ const MUTANTS = [
   ['the question asks the whole stack', 'src/shell/windows/shop.js', "sellPlan(items, [el.getAttribute('data-item')], saleTerms(rules, shop))", "sellPlan(items, [el.getAttribute('data-item')], { ...saleTerms(rules, shop), store: null })"],
   ['the yes sends a question the day no longer holds', 'src/shell/windows/shop.js', "saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null, shop ? shop.store : null)", "saleMoved(sc.confirm, bagOf(cs) || [], shop ? shop.bids : null, null)"],
   ['the bag\'s question hides what the day cut', 'src/shell/windows/inventory/state.js', "  if (!c.empty && p.short.length) lines.push(storeWords(day));\n", ''],
-  ['the bag\'s menu leaves Sell now on', 'src/shell/windows/inventory/menu.js', "storeSpent(st.shop, id) ? storeWords(st.shop.store) : ''", "''"],
+  ['the bag\'s menu leaves Sell Now on', 'src/shell/windows/inventory/menu.js', "storeSpent(st.shop, id) ? storeWords(st.shop.store) : ''", "''"],
   ['the reader drops the store\'s day', 'src/session/item-sections.js', 'return { offers, bids, store: storeOf(cs, isObj(s.store) ? s.store.goods : null) };', 'return { offers, bids, store: null };'],
   /* SH-4 */
   ['offer_locked reads the fallback', 'src/shell/intent-words.js', "  if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');\n", ''],

@@ -411,9 +411,9 @@ async function checks(overrides) {
         return { room: M.huntAgainOf({ hunt: 'millrace_sewer_called', preset: 0, hoursLimit: null, bag: [] }), ground: M.huntAgainOf({ hunt: 'millrace_sewer', preset: 0, hoursLimit: null, bag: [] }),
           felled: M.endWords('boss_felled'), time: M.endWords('boss_time') };
       });
-      if (r.room !== null) fails.push('BW-5 Hunt again has something to send from a called room');
-      if (!r.ground) fails.push('BW-5 Hunt again is gone from a normal hunt');
-      if (r.felled === 'Hunt ended' || r.time === 'Hunt ended') fails.push('BW-5 an end has no words: ' + JSON.stringify(r));
+      if (r.room !== null) fails.push('BW-5 Hunt Again has something to send from a called room');
+      if (!r.ground) fails.push('BW-5 Hunt Again is gone from a normal hunt');
+      if (r.felled === 'Hunt Ended' || r.time === 'Hunt Ended') fails.push('BW-5 an end has no words: ' + JSON.stringify(r));
       await ctx.close();
     }
     /* BW-6, BW-7: the modules as this page serves them. */

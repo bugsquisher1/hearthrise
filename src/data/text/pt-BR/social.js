@@ -58,7 +58,7 @@ export const SOCIAL = {
   lv: 'Nv {level},',
   and: '{x} e {names}',
   the_party_is_hunting_in: 'Caçando: {hunt}',
-  party_hunting: 'Grupo caçando',
+  party_hunting: 'Grupo Caçando',
   leader_pick_a_hunt_then_enter_with: 'Caçada: Não Escolhida',
   party_of_one_invite_a_player_or_pick_a: 'Heróis: 1 · Caçada: Não Escolhida',
   waiting_for_to_pick_a_hunt: 'Escolha da Caçada: Aguardando {name}',

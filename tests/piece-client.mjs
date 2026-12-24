@@ -425,7 +425,7 @@ async function pure(base) {
     if (tie.choices.map((c) => c.slot).join() !== 'weapon') out.push('PC-11b (CONTROL) the fixture leaves no weapon choice: ' + JSON.stringify(tie.choices));
     const marked = Object.keys(worn).map((s) => fake({ 'data-slot': s }));
     const paint = (upgrade) => { DL.patchDoll({ querySelectorAll: () => marked }, { cs: csOf({ pieces: { pieces: [] }, equipment: worn }), eq: worn, sc: {}, upgrade }, { glyphs: {} });
-      return marked.map((b) => [b.classList.contains('is-choice'), /Gear choice waiting/.test(b.at['aria-label']), /Gear choice waiting/.test(b.at.title)].join()).join('|'); };
+      return marked.map((b) => [b.classList.contains('is-choice'), /Gear Choice Available/.test(b.at['aria-label']), /Gear Choice Available/.test(b.at.title)].join()).join('|'); };
     const on = paint(tie), off = paint({ choices: [] });
     if (on !== 'true,true,true|false,false,false') out.push('PC-11b a waiting weapon choice marks the doll ' + on);
     if (off !== 'false,false,false|false,false,false') out.push('PC-11b the mark stays after the choice: ' + off);

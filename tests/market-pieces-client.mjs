@@ -159,13 +159,13 @@ async function pure(base) {
     const none = sheet(0);
     ok('MPC-3', none.why === 'Set Price' && none.press === 'List', 'no price does not stop the press: ' + JSON.stringify(none));
     const low = sheet(18000);
-    ok('MPC-3', low.why === 'Minimum price: 18,886' && low.terms === '', 'under the store\'s price does not say the floor: ' + JSON.stringify(low));
+    ok('MPC-3', low.why === 'Minimum Price: 18,886' && low.terms === '', 'under the store\'s price does not say the floor: ' + JSON.stringify(low));
     const high = sheet(8_000_000, { ceiling: 7_554_500 });
-    ok('MPC-3', high.why === 'Maximum price: 7,554,500', 'over the server\'s ceiling does not say it: ' + JSON.stringify(high));
+    ok('MPC-3', high.why === 'Maximum Price: 7,554,500', 'over the server\'s ceiling does not say it: ' + JSON.stringify(high));
     ok('MPC-3', sheet(8_000_000).why === '', 'the sheet guesses a ceiling the server has not said: ' + JSON.stringify(sheet(8_000_000)));
     const good = sheet(30000);
     ok('MPC-3', good.why === '' && good.fee === 300 && good.press === 'List for 30,000'
-      && good.terms === 'Listing fee: 300 gp, kept if unsold\nCut: 4% per sale\nNet: 28,800\nListed: 7 days, unsold back to Rares',
+      && good.terms === 'Listing Fee: 300 gp, not refunded if unsold\nMarket Cut: 4% per sale\nNet Proceeds: 28,800\nListed: 7 days, unsold back to Rares',
     'a price in the band does not read its fee, cut, net and days: ' + JSON.stringify(good));
     const poor = sheet(30000, { purse: 299 });
     ok('MPC-3', poor.why === 'Listing fee: 300 gp', 'a fee the purse cannot pay does not stop the press: ' + JSON.stringify(poor));
@@ -199,11 +199,11 @@ async function pure(base) {
     const plain = R.buyWords(l, { held: false, asking: false, purse: 100000 });
     ok('MPC-4', plain.label === 'Buy' && plain.off === false, 'a row a purse covers does not read Buy: ' + JSON.stringify(plain));
     const short = R.buyWords(l, { held: false, asking: false, purse: 5200 });
-    ok('MPC-4', short.off === true && short.label === 'Need 24,800 gp more' && short.why === short.label, 'a short purse does not turn Buy off saying what is missing: ' + JSON.stringify(short));
+    ok('MPC-4', short.off === true && short.label === 'Need 24,800 gp More' && short.why === short.label, 'a short purse does not turn Buy off saying what is missing: ' + JSON.stringify(short));
     const asked = R.buyWords(l, { held: false, asking: true, purse: 100000 });
     ok('MPC-4', asked.label === 'Confirm: 30,000 gp' && asked.off === false, 'an asked Buy does not say its price: ' + JSON.stringify(asked));
     const held = R.buyWords(l, { held: true, asking: false, purse: 5200 });
-    ok('MPC-4', held.label === 'Try again' && held.off === false, 'a lost answer does not read Try again: ' + JSON.stringify(held));
+    ok('MPC-4', held.label === 'Try Again' && held.off === false, 'a lost answer does not read Try Again: ' + JSON.stringify(held));
     ok('MPC-4', P.pieceAskStep(null, l) === 'ask' && P.pieceAskStep({ listing: LIST, ask: 30000 }, l) === 'go'
       && P.pieceAskStep({ listing: LIST, ask: 29000 }, l) === 'ask' && P.pieceAskStep({ listing: BODY, ask: 30000 }, l) === 'ask',
     'the ask does not stand only for the same listing at the same price');

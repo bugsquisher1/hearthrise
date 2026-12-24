@@ -40,7 +40,7 @@ try {
   // RW-1 one empty slot, and no other
   await p.page.waitForSelector('.char-row');
   const first = await p.page.evaluate(() => Array.from(document.querySelectorAll('.char-row')).map((li) => li.querySelector('.char-pick').getAttribute('data-slot') + ':' + li.textContent.replace(/\s+/g, ' ').trim()));
-  step('RW-1 a new account sees one slot to make a hero in', first.length === 1 && /^0:.*Create hero$/.test(first[0]), JSON.stringify(first));
+  step('RW-1 a new account sees one slot to make a hero in', first.length === 1 && /^0:.*Create Hero$/.test(first[0]), JSON.stringify(first));
   await p.shot('first-screen');
   await p.createHero('Recra');
   const uid = (await sql('select id from auth.users where email = $1', [p.email]))[0].id;
@@ -66,7 +66,7 @@ try {
   const pane = await p.page.evaluate(() => { const el = document.querySelector('[data-hs-win="characters"] .hw-recruits');
     return { facts: Array.from(el.querySelectorAll('.hw-recruits-facts:not([hidden]) dd')).map((d) => d.textContent), lead: el.querySelector('.hw-recruits-lead').textContent, jobs: Array.from(el.querySelectorAll('.hw-recruit-way')).map((b) => b.selectedOptions[0].textContent.trim()),
       press: el.querySelector('[data-hs-act="recruit-go"]').textContent, off: el.querySelector('[data-hs-act="recruit-go"]').disabled }; });
-  step('RW-3 three recruits, a shield, a healer and a bow, the press on', pane.jobs.join() === 'Sword and Shield,Staff,Bow and Crossbow' && pane.press === 'Recruit 3 heroes' && !pane.off
+  step('RW-3 three recruits, a shield, a healer and a bow, the press on', pane.jobs.join() === 'Sword and Shield,Staff,Bow and Crossbow' && pane.press === 'Recruit 3 Heroes' && !pane.off
     /* ready, the offer is two rows, count and Level, and the line that says what it waits for is empty (iron play-test 2026-12-21 P1-4) */
     && pane.facts.join() === '3,5' && pane.lead === '', JSON.stringify(pane));
   await p.shot('recruit-pane');

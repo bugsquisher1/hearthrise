@@ -24,19 +24,19 @@ export const HUNTS_TEXT = Object.freeze({
   /* "Bring your heroes" empty because this account's other heroes sit in a party this one is not in (audit 2026-11-15 F23):
      who, whose party, and the way out. {names} is a list ("Corwen, Ilsa and Maren"); {count} how many it names. Labels (Tyler 2026-11-14). */
   party_others_in: {
-    one: '{names} is in {leader}\'s party. Switch to that hero and press Leave party.',
-    other: '{names} are in {leader}\'s party. Switch to each one and press Leave party.',
+    one: '{names} is in {leader}\'s party. Switch to that hero and press Leave Party.',
+    other: '{names} are in {leader}\'s party. Switch to each one and press Leave Party.',
   },
   party_others_in_a: {
-    one: '{names} is in another party. Switch to that hero and press Leave party.',
-    other: '{names} are in another party. Switch to each one and press Leave party.',
+    one: '{names} is in another party. Switch to that hero and press Leave Party.',
+    other: '{names} are in another party. Switch to each one and press Leave Party.',
   },
   /* A ground where a hero alone spends more on food than the hunt pays (supplies.js healerWanted, measured): said under the ground's
      name to a party with no Healer. A warning, never a gate. {monster} is the ground's hardest hitter. The party_size shape. */
   wants_healer: 'Recommended: Healer ({monster} hits too hard for food)',
 
   /* How crowded a ground is. {size} is a count or pack_range. */
-  pack_range: '{min} to {max}',
+  pack_range: '{min}–{max}',
   packs: { one: '{count} pack of {size}, respawn {secs}s', other: '{count} packs of {size}, respawn {secs}s' },
   packs_boss: { one: '{count} pack of {size} + boss, respawn {secs}s', other: '{count} packs of {size} + boss, respawn {secs}s' },
 
@@ -80,10 +80,10 @@ export const HUNTS_TEXT = Object.freeze({
 
   levels_range: 'Levels {lo}–{hi}',
   tag_right_level: 'Recommended',
-  tag_next_step: 'Better gear',
+  tag_next_step: 'Better Gear',
 
   /* This hero's bests. */
-  best_rate: '{xp} Level XP/h, balance {gold}/h',
+  best_rate: '{xp} Level XP/h, {gold} Profit/h',
   best: 'Best: {rate}',
   best_line: 'Best {xp} Level XP/h',
   /* what the ground pays the company at today's Level, in the record's place on the list (hunt-list.js bestLine) */
@@ -135,7 +135,7 @@ export const HUNTS_TEXT = Object.freeze({
      and waited for it to start */
   plan_saved: 'Next hunt: {ground}. Press Continue to start it.',
   ir_plan_saved: 'Next hunt: {ground}. Start it with "Continue" in the Hunt Report.',
-  plan_undone: 'Next hunt: same as last',
+  plan_undone: 'Next Hunt: Same as Last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before Entering',
   head_party: 'Party',
@@ -165,23 +165,23 @@ export const HUNTS_TEXT = Object.freeze({
   bold_floor: 'Bold: a death can drop a hero below Level {level}: {who}',
   bold_floor_you: 'Bold: a death can drop the hero below Level {level}',
   lead_follower: 'Your party leader picks the hunt.',
-  lead_party: 'Pick a hunt, then press Enter with party.',
+  lead_party: 'Pick a hunt, then press Enter with Party.',
   /* @sentence: the first line a new player reads in the window; it teaches the loop */
   lead_solo: 'Pick a hunt, then press Enter.',
   off_follower: '{leader} leads the party and picks the hunt.',
   /* the leader home while its party hunts on (QA pass 10 F13): no other ground starts till every seat is in */
   off_party_out: 'Your party is still hunting {ground}.',
   /* THE LEADER MOVES THE PARTY (src/shell/party-move.js, newcomer audit 2026-12-11): one press brings every own hero home, then the party goes */
-  move_here: 'Move party here',
+  move_here: 'Move Party Here',
   move_risk: 'Restart on {stance}',
   move_off: '{names} still hunting {ground}',
   moving: 'Party returning to town…',
-  party_home: 'Bring party home',
+  party_home: 'Return to Town',
   party_home_done: 'Party returned to town',
   /* A ground whose hunt ends at a Level (hunt-grounds.js endsAtLevel), reached by this hero or a seat (hunt-list.js seatsOutgrown): Enter is off,
      the door would refuse it. {level} the exit Level, {who} "Wren, Level 5" per seat. */
-  off_outgrown: 'You outgrew this ground at Level {level}. Pick a harder one.',
-  off_outgrown_party: 'This ground ends at Level {level}, and {who} outgrew it.',
+  off_outgrown: 'You\'ve outgrown this hunting ground. Maximum Level: {level}.',
+  off_outgrown_party: '{who} outgrew this hunting ground. Maximum Level: {level}.',
   /* ...and the server's own seat refusal of it (hr_hunt_party_start not_ready, a seat's `outgrown`), after the hero's name: "Wren has outgrown Mill Cellar" */
   seat_outgrown: 'has outgrown {ground}',
   seat_outgrown_that: 'that ground',
@@ -194,12 +194,12 @@ export const HUNTS_TEXT = Object.freeze({
   party_others: 'To bring your other heroes, open Heroes.',
   party_bring: 'Bring {name}',
   /* every hero of this account in town and in no party, in one press (hunt-detail.js, party-intents.js bringOwnHeroes) */
-  party_bring_all: 'Bring all',
+  party_bring_all: 'Bring All',
   bringing_all: 'Adding Heroes…',
   joined_all: '{names} joined the party',
   go_on_now: 'Active',
   risk_next: 'Applies to your next hunt.',
-  go_puts_on: 'Enter equips {setup} first',
+  go_puts_on: 'Entering equips {setup} first',
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */
   head_stance: 'Risk',
   stance_careful: 'Careful',

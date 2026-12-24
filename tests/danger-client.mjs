@@ -82,7 +82,7 @@ check('DC-4', !no.ok && no.error === 'not_leader' && loaded === 'resync', 'a ref
 // DC-5
 const mark = depthMark(csOf({ risk: 'bold', held: {}, playing: { hunt: M, from: 'bold', risk: 'steady', start: 460, step: band.topStep, cool: 0 } }), M);
 const steadyMark = depthMark(csOf({ risk: 'steady', held: {}, playing: { hunt: M, from: 'steady', risk: 'steady', start: 460, step: band.topStep, cool: 0 } }), M);
-check('DC-5', mark === 'Risk Steady after a death · Depth 20 of 20' && steadyMark === 'Risk Steady · Depth 20 of 20' && !/710/.test(mark), 'the top bar reads the Risk now, why it is not the one picked, and the depth: "' + mark + '" and "' + steadyMark + '"');
+check('DC-5', mark === 'Risk: Steady after a death · Depth 20 of 20' && steadyMark === 'Risk: Steady · Depth 20 of 20' && !/710/.test(mark), 'the top bar reads the Risk now, why it is not the one picked, and the depth: "' + mark + '" and "' + steadyMark + '"');
 check('DC-5', depthMark(csOf({ risk: 'steady', held: {}, playing: null }), M) === '' && depthMark(csOf(undefined), M) === '', 'nothing without a scale hunt');
 
 // DC-6
@@ -241,7 +241,7 @@ const companyOf = (foreign) => {
   const party = { isLeader: true, seats: [{}, {}, {}, {}] };
   const restart = moveOf({ party, follower: false, out, hunt: M, risk: 'bold' });
   const there = moveOf({ party, follower: false, out, hunt: 'meadowbrook_thicket', risk: null });
-  check('DC-16', restart && restart.words === 'Restart on Bold' && restart.off === '' && there && there.words === 'Move party here' && there.off === ''
+  check('DC-16', restart && restart.words === 'Restart on Bold' && restart.off === '' && there && there.words === 'Move Party Here' && there.off === ''
     && moveOf({ party, follower: false, out, hunt: M, risk: 'steady' }) === null && moveOf({ party, follower: true, out, hunt: 'meadowbrook_thicket' }) === null,
     'the leader\'s press reads ' + JSON.stringify([restart, there]));
   const r = await bringPartyHome(acct, lead, { pause: async () => {}, tries: 3 });

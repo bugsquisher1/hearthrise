@@ -144,12 +144,12 @@ async function checks(overrides, shots, opts) {
     /* ── MPW-SELL: from the bag's Rare to the Weighhouse's Sell, one listing ── */
     await openWin(a, 'b', 'inventory');
     await a.click('[data-hs-act="piece-open"][data-piece="' + HELM + '"]');
-    const offered = await wait(a, (id) => { const b = document.querySelector('[data-hs-act="market-piece"][data-piece="' + id + '"]'); return !!b && !b.disabled && /List on market/.test(b.textContent); }, HELM, 5000);
-    if (!offered) fails.push('MPW-SELL a free Rare\'s row in the bag offers no List on market');
+    const offered = await wait(a, (id) => { const b = document.querySelector('[data-hs-act="market-piece"][data-piece="' + id + '"]'); return !!b && !b.disabled && /List on Market/.test(b.textContent); }, HELM, 5000);
+    if (!offered) fails.push('MPW-SELL a free Rare\'s row in the bag offers no List on Market');
     else {
       await a.click('[data-hs-act="market-piece"][data-piece="' + HELM + '"]');
       const onIt = await wait(a, (w) => { const n = document.querySelector(w + '.hw-mk-pcols:not([hidden]) .hw-mk-sheet.is-on .hw-mk-name'); return !!n && /Rare Steel Helm/.test(n.textContent); }, W, 8000);
-      if (!onIt) fails.push('MPW-SELL List on market did not open Sell on that Rare');
+      if (!onIt) fails.push('MPW-SELL List on Market did not open Sell on that Rare');
     }
     if (!fails.length) {
       const list = await textOf(a, W + '.hw-mk-plist');
@@ -166,7 +166,7 @@ async function checks(overrides, shots, opts) {
       await a.click(W + '[data-hs-act="ms-from"][data-from="pieces"]');
       await a.click('.hw-mk-plist [data-piece="' + HELM + '"]');
       await a.fill('#hw-mk-pask', '30000');
-      const terms = await wait(a, () => /Listing fee: 300 gp/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent) && /Net: 28,800/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent), null, 3000);
+      const terms = await wait(a, () => /Listing Fee: 300 gp/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent) && /Net Proceeds: 28,800/.test(document.querySelector('.hw-mk-pfoot .hw-mk-terms').textContent), null, 3000);
       const want = await a.evaluate((w) => [...document.querySelectorAll(w + '.hw-mk-pcols [data-f^="want"]')].map((e) => (e.hidden ? '' : e.textContent)).join(' '), W);
       if (want !== 'Wanted 26,000 gp') fails.push('MPW-SELL the sheet does not show the Wanted that would take the Rare: ' + JSON.stringify(want));
       if (!terms) fails.push('MPW-SELL the sheet does not say the fee and the net before the press: ' + JSON.stringify(await textOf(a, '.hw-mk-pfoot .hw-mk-terms')));
@@ -253,7 +253,7 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
-  ['MPW-SELL the bag\'s List on market goes nowhere', 'src/shell/windows/inventory/actions.js', "if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces');", 'void el;'],
+  ['MPW-SELL the bag\'s List on Market goes nowhere', 'src/shell/windows/inventory/actions.js', "if (!el.disabled) offerForSale(ctx, el.getAttribute('data-piece'), 'pieces');", 'void el;'],
   ['MPW-SELL the reason a stack can\'t be sold is lost', 'src/shell/windows/market/sell.js', "attr(pane.querySelector('.hw-mk-kept'), 'title', shown.length", "attr(pane.querySelector('.hw-mk-kept'), 'title', uiIron(ctx.doc) ? pane.querySelector('.hw-mk-kept').textContent : shown.length"],
   ['MPW-SELL the sheet leaves out another player\'s Wanted', 'src/shell/windows/market/sell-pieces.js', "'hidden', best === null)", "'hidden', true)"],
   ['MPW-SELL a listed piece is still offered', 'src/shell/windows/market/sell-pieces.js', 'const free = sec ? freePiecesOf(cs) : [];', 'const free = sec ? sec.pieces.filter((p) => !p.worn) : [];'],

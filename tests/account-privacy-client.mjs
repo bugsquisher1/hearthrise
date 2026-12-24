@@ -249,7 +249,7 @@ async function checks(overrides) {
       const card = await pg.evaluate(() => document.querySelector('[data-account-leaving]').textContent);
       const day = new Date(PURGE).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
       if (!card.includes(day)) fails.push('APC-5 the way back does not give the server\'s date (' + day + '): ' + card.slice(0, 160));
-      if (!(await pg.evaluate(() => !!document.querySelector('[data-account-leaving] [data-app="sign-out"]')))) fails.push('APC-5 the way back has no Sign out');
+      if (!(await pg.evaluate(() => !!document.querySelector('[data-account-leaving] [data-app="sign-out"]')))) fails.push('APC-5 the way back has no Sign Out');
       await shot(pg, 'leaving-desktop');
     }
     const asks = io.asked.filter((a) => a.name === 'hr_account_delete_request');

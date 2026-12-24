@@ -81,7 +81,7 @@ try {
   const want = TN.townStepsOf(projected(s0), new Map(), []);
   const sale = want.steps.find((x) => x.id === 'sell');
   const card = await rowOf('sell');
-  step('EC-1 the end card reads "Sell junk for N gp", one press', !!card && /^Sell junk for [\d,]+ gp$/.test(card.title) && card.press && card.verb === 'Sell', JSON.stringify(card));
+  step('EC-1 the end card reads "Sell Junk for N gp", one press', !!card && /^Sell Junk for [\d,]+ gp$/.test(card.title) && card.press && card.verb === 'Sell', JSON.stringify(card));
   /* a one-hero account at Level 5 is offered its recruits (Tyler RD-Q6 a, 1053-recruits.sql): the foot's gold press is Recruit your party,
      the next ground the second press (tests/recruits-world.mjs plays it) */
   step('EC-1 ...the outgrown card\'s gold press stays the foot\'s (the Sell row its own press)', JSON.stringify(await goldOf()) === '["next-ground:"]' && want.primary === 'party', JSON.stringify({ gold: await goldOf(), primary: want.primary }));
@@ -91,7 +91,7 @@ try {
   // EC-2 the press pays N and only N, and the page then shows the server's purse and bag
   const before = await wallet();
   const bagBefore = await serverBag();
-  const n = num(card && card.title.replace(/^Sell junk for /, ''));
+  const n = num(card && card.title.replace(/^Sell Junk for /, ''));
   await p.page.click('[data-hs-win="hunt-summary"] [data-hs-act="town"][data-step="sell"]');
   await p.page.waitForSelector('[data-hs-win="hunt-summary"] .hsum-step[data-step="sell"].is-done', { timeout: 30000 });
   await p.page.waitForTimeout(600);
@@ -104,7 +104,7 @@ try {
 
   // EC-3 Always sell these: the plan Sell on each, then Done
   const always = await rowOf('always');
-  step('EC-3 "Always sell these" is offered for what was just sold', !!always && always.title === 'Always sell these' && always.press && always.verb === 'Always sell'
+  step('EC-3 "Always Sell These" is offered for what was just sold', !!always && always.title === 'Always Sell These' && always.press && always.verb === 'Always sell'
     && always.words === 'Set Sell on ' + (sale ? sale.words : ''), JSON.stringify(always));
   await toTown();
   await p.shot('end-card-sold');

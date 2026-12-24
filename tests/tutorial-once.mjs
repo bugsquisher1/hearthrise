@@ -217,7 +217,7 @@ export async function rules(base) {
       { slot: 2, name: 'Wrenna', open: true, hunting: false, joins: null }, { slot: 3, name: 'Corvin', open: true, hunting: false, joins: null }];
     const at = (joins, names) => ({ charLevel: 7, self: 1, huntId: null, read: new Set(), roster: roster(joins), partyNames: names, inParty: names.length >= 2 });
     const card = T.currentCard(at(null, []), party), said = card ? T.cardFor(card, at(null, [])) : null;
-    if (!said || !/Bring all/.test(said.text) || !(said.hooks || []).includes('[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="0"]')) fails.push('TO-9 a recruit\'s Hunt together, the first hero out hunting, reads ' + JSON.stringify(said));
+    if (!said || !/Bring All/.test(said.text) || !(said.hooks || []).includes('[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="0"]')) fails.push('TO-9 a recruit\'s Hunt together, the first hero out hunting, reads ' + JSON.stringify(said));
     const later = T.currentCard(at(1, ['Tilda', 'Wrenna']), party), laterSaid = later ? T.cardFor(later, at(1, ['Tilda', 'Wrenna'])) : null;
     if (!laterSaid || !/Corvin/.test(laterSaid.text)) fails.push('TO-9 with the first hero planned in, the card reads ' + JSON.stringify(laterSaid) + ', want Corvin');
     if (T.currentCard(at(1, ['Tilda', 'Wrenna', 'Corvin']), party)) fails.push('TO-9 every hero gathered, the card still asks');
@@ -557,7 +557,7 @@ export async function rules(base) {
   /* TO-18 (owner 2026-12-23, on "Next gear at Level 8: Graypelt Cloak (Meadowbrook Thicket)": "this is a bad next step"): every line of Next Steps is a press the player can
      make now, with the way to it on the card, over every Level, in town and in a hunt; nothing to press, no card */
   {
-    const WAIT = /\bNext\b|Better gear|Find a party|goal:|at Level \d|Level \d+\+?$|within/;
+    const WAIT = /\bNext\b|Better [Gg]ear|Find a party|goal:|at Level \d|Level \d+\+?$|within/;
     const HI = await imp('src/data/hunts.js'), seen = new Set();
     const base18 = { defenseXp: 90, land: { planted: 0, ready: { turnip: 3 } }, gold: 0, home: { next: { name: 'House', gold: 5000, items: [] } }, bag: {}, visited: new Set(), staminaMs: 9e6, refill: null, tally: { held: 0 }, recruits: null, huntId: null, busy: false };
     for (let L = 1; L <= 100; L++) for (const advised of [null, 'mill_cellar', 'millrace_sewer', 'wickstead', 'mosslight_glade']) for (const over of [{}, { huntId: 'millrace_sewer' }, { busy: true }, { defenseXp: 0 }, { gold: 9000000 }, { tally: { held: 1 } }, { recruits: { ready: true, count: 3 } }]) {

@@ -539,8 +539,8 @@ async function checks(overrides, shots, opts) {
           Object.assign(s.env.inventory, { kingstooth: 1, cauldron_lid: 1 });
           await pushEnvelope(page, s);
           await page.mouse.move(2, 2);
-          for (const [id, stat, delta, name] of [['kingstooth', 'Damage to Vermin monsters+7%', '+7% Damage to Vermin monsters', 'compare-kingstooth'],
-            ['cauldron_lid', 'Fire damage taken−6.5%', '−6.5% Fire damage taken', 'compare-cauldron-lid']]) {
+          for (const [id, stat, delta, name] of [['kingstooth', 'Damage to Vermin Monsters+7%', '+7% Damage to Vermin Monsters', 'compare-kingstooth'],
+            ['cauldron_lid', 'Fire Damage Taken−6.5%', '−6.5% Fire Damage Taken', 'compare-cauldron-lid']]) {
             const read = await page.evaluate((x) => {
               const p = document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item="' + x + '"]');
               if (!p) return null;
@@ -761,7 +761,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(150);
         const said = await page.evaluate(() => ({ note: document.querySelector('[data-hs-win="inventory"] .hw-loot-note').textContent,
           keeping: /starts keeping/.test(document.querySelector('[data-hs-win="inventory"]').textContent) }));
-        if (lockSaid !== 'Loading locks…' || said.note !== 'Loading loot rules…' || said.keeping) fails.push('AW-9 before bag_rules loads the bag says ' + JSON.stringify({ lockSaid, ...said }));
+        if (lockSaid !== 'Checking locks…' || said.note !== 'Loading loot rules…' || said.keeping) fails.push('AW-9 before bag_rules loads the bag says ' + JSON.stringify({ lockSaid, ...said }));
       } else fails.push('AW-9 the screen did not mount');
       await ctx.close();
     }
@@ -786,7 +786,7 @@ async function checks(overrides, shots, opts) {
         release();
         await wait(page, () => document.querySelector('[data-hs-win="inventory"] .hw-find-from').textContent === 'All your characters');
         v = await seen();
-        if (JSON.stringify(v.rows) !== JSON.stringify(['In storage, shared, ×4', 'Druid, in the bag, ×2'])) fails.push('AW-75 the server\'s answer reads ' + JSON.stringify(v));
+        if (JSON.stringify(v.rows) !== JSON.stringify(['In Shared Storage, ×4', 'Druid, in the bag, ×2'])) fails.push('AW-75 the server\'s answer reads ' + JSON.stringify(v));
         s.findRefuse = 'search_down';
         await page.fill('[data-hs-win="inventory"] .hw-q', 'tail');
         await page.waitForTimeout(700);
@@ -823,11 +823,11 @@ async function checks(overrides, shots, opts) {
             rules: Array.from(document.querySelectorAll('.hw-menu [data-hs-act="m-rule"]')).map((b) => [b.getAttribute('data-rule'), b.textContent, b.getAttribute('aria-pressed'), b.disabled]) }));
         };
         const m = await menuOf('wolf_pelt');
-        const want = [['keep', 'Keep', 'true', false], ['deposit', 'Deposit', 'false', false], ['sell', 'Sell', 'false', false], ['ignore', 'Don\'t pick up', 'false', false]];
+        const want = [['keep', 'Keep', 'true', false], ['deposit', 'Deposit', 'false', false], ['sell', 'Sell', 'false', false], ['ignore', 'Don\'t Pick Up', 'false', false]];
         if (JSON.stringify(m.rules) !== JSON.stringify(want) || !m.subs.includes('Loot Rule') || !m.subs.includes('On pickup')) fails.push('AW-32 the item menu offers ' + JSON.stringify(m));
         /* AW-32b NO WORD TWICE (UI audit 2026-11-18: the menu listed "Sell" twice, the sale now and the loot plan): every entry reads apart */
         const twice = m.labels.filter((w, i) => m.labels.indexOf(w) !== i);
-        if (twice.length || !m.labels.includes('Sell now')) fails.push('AW-32b the item menu repeats ' + JSON.stringify(twice) + ' in ' + JSON.stringify(m.labels));
+        if (twice.length || !m.labels.includes('Sell Now')) fails.push('AW-32b the item menu repeats ' + JSON.stringify(twice) + ' in ' + JSON.stringify(m.labels));
         if (shots) await shot(page, 'dispatch-1440x900-item-menu');
         s.onCall = (name, body) => {
           if (name === 'hr_loot_rule_set') { s.env.bag_rules.loot[body.p_item] = body.p_rule; }
@@ -1028,7 +1028,7 @@ async function checks(overrides, shots, opts) {
         await page.click('.hw-pocket[data-item="shortbow"]');
         await page.waitForTimeout(150);
         const bow = await read();
-        if (!bow.equip || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a bow for the worn sword reads ' + JSON.stringify(bow));
+        if (!bow.equip || bow.why !== 'Only another sword can be equipped during a hunt.') fails.push('AW-21 mid-hunt a bow for the worn sword reads ' + JSON.stringify(bow));
         await page.click('.hw-pocket[data-item="iron_helm"]');
         await page.waitForTimeout(150);
         const helm = await read();
@@ -1054,7 +1054,7 @@ async function checks(overrides, shots, opts) {
           return page.evaluate((x) => { const li = document.querySelector('.hw-piece-fits [data-piece="' + x + '"]'); return li ? { off: li.querySelector('[data-hs-act="wear-piece"]').disabled, why: li.querySelector('.hw-fit-need').textContent, store: li.querySelector('[data-hs-act="store-piece"]').getAttribute('data-off-why') } : null; }, id); };
         const bow = await row('weapon', P2), helm = await row('helmet', P1);
         await shot(page, 'inventory-hunt-rare');
-        if (!bow || !bow.off || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a Rare bow for the worn sword reads ' + JSON.stringify(bow));
+        if (!bow || !bow.off || bow.why !== 'Only another sword can be equipped during a hunt.') fails.push('AW-21 mid-hunt a Rare bow for the worn sword reads ' + JSON.stringify(bow));
         if (!helm || helm.off || helm.why) fails.push('AW-21 mid-hunt a Rare helm reads ' + JSON.stringify(helm));
         if (!helm || helm.store !== 'Storage can only be used in town.') fails.push('AW-21 mid-hunt a Rare\'s Deposit reads ' + JSON.stringify(helm));   // 1627-rare-storage-town.sql
         await page.click('.hw-piece-fits [data-hs-act="wear-piece"][data-piece="' + P1 + '"]');
@@ -1077,7 +1077,7 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(150);
         const r = await page.evaluate(() => { const q = (x) => document.querySelector('[data-hs-win="inventory"] ' + x), b = q('.hw-doll .hw-slot[data-slot="boots"]');
           return { icon: b.querySelector('.hw-ico').innerHTML !== '', empty: b.classList.contains('is-empty'), busy: b.getAttribute('aria-busy'), worn: b.getAttribute('data-item'), why: q('.hw-slot-why').textContent }; });
-        if (!r.icon || r.empty || r.busy !== 'true' || r.worn || r.why !== 'Going on: Bronze Boots') fails.push('AW-21 boots on their way in a hunt read ' + JSON.stringify(r));
+        if (!r.icon || r.empty || r.busy !== 'true' || r.worn || r.why !== 'Equipping: Bronze Boots') fails.push('AW-21 boots on their way in a hunt read ' + JSON.stringify(r));
       } else fails.push('AW-21 the hunting character (a piece on its way) did not mount');
       if (errors.length) fails.push('AW-21 on-its-way console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

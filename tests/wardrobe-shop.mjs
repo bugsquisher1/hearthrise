@@ -199,13 +199,13 @@ async function checks(overrides) {
     await page.waitForTimeout(150);
     p = await pane(page);
     const short = price(SHOW) - 500;
-    if (!p.keepOff || !new RegExp('Need ' + short + ' more Crowns').test(p.crowns)) fails.push('WS-4 a short balance leaves Keep ' + JSON.stringify({ off: p.keepOff, crowns: p.crowns }));
+    if (!p.keepOff || !new RegExp('Need ' + short + ' More Crowns').test(p.crowns)) fails.push('WS-4 a short balance leaves Keep ' + JSON.stringify({ off: p.keepOff, crowns: p.crowns }));
     p = await pane(page);
     if ((p.tiles.find((x) => x.look === STAFF) || {}).word !== 'For: Staff heroes') fails.push('WS-4 a kept look this weapon cannot wear reads ' + JSON.stringify(p.tiles.find((x) => x.look === STAFF)));
     await page.click(`[data-hs-act="wd-pick"][data-look="${STAFF}"]`);
     await page.waitForTimeout(150);
     p = await pane(page);
-    if (p.keepShown || !/Kept for every hero/.test(p.text)) fails.push('WS-4 a kept look offers Keep again or does not say it is kept: ' + JSON.stringify({ keep: p.keepShown }));
+    if (p.keepShown || !/Owned by All Heroes/.test(p.text)) fails.push('WS-4 a kept look offers Keep again or does not say it is kept: ' + JSON.stringify({ keep: p.keepShown }));
     await page.click(`[data-hs-act="wd-pick"][data-look="${MELEE}"]`);
     await page.waitForTimeout(150);
     await page.click('[data-hs-win="shop"] [data-hs-act="wd-keep"]');
@@ -217,7 +217,7 @@ async function checks(overrides) {
     await push(page, s);
     await wait(page, () => true, null, 100);
     p = await pane(page);
-    if ((p.tiles.find((x) => x.look === MELEE) || {}).word !== 'Kept') fails.push('WS-4 a look the account keeps reads ' + JSON.stringify(p.tiles.find((x) => x.look === MELEE)));
+    if ((p.tiles.find((x) => x.look === MELEE) || {}).word !== 'Owned') fails.push('WS-4 a look the account keeps reads ' + JSON.stringify(p.tiles.find((x) => x.look === MELEE)));
     if (errors.length) fails.push('WS-1 console errors: ' + errors.slice(0, 3).join(' | '));
     await ctx.close();
     return fails;

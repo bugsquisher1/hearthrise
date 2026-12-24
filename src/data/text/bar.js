@@ -23,7 +23,7 @@ export const BAR_TEXT = Object.freeze({
   tip_setup_line: 'Saved bar and fight settings. Press to rename.',
   tip_prep: 'Hunt prep',
   tip_prep_line: 'Build, save and switch setups',
-  tip_more: 'More fight settings',
+  tip_more: 'More Fight Settings',
   tip_more_line: 'Gold Reserve and effects',
   tip_target_line: 'Which monster to attack first',
   tip_chase_melee: 'Chase on: the hero walks up to its target.',
@@ -44,7 +44,7 @@ export const BAR_TEXT = Object.freeze({
   tip_first_line: 'This creature is attacked first, ahead of the Target order. Saved for each hunting ground.',
   tip_gold_line: 'Supply purchases stop when gold falls to this amount, and the hunt ends when supplies run out. Maximum {gold} gp.',
   /* the select is off until the server sends this hero's picks (say-why SW-2) */
-  first_target_unknown: 'Still connecting…',
+  first_target_unknown: 'Connecting…',
 
   /* What the worn weapon can shoot or cast. */
   shot_waits: '{need}. Your next ammo fires until then.',
@@ -146,8 +146,8 @@ export const BAR_TEXT = Object.freeze({
   cost_price: '1 {item} ({price} g)',
   /* A STORE CHARGE IS A SHEAF (src/data/supply-basics.js CHARGE_SHEAF; QA pass 11 A9: "1 Plain Fire Rune" a cast, where 24 casts took 12): one
      rune or arrow bought is {n} casts or shots, as the server takes it. Your own is one each (the _have lines). */
-  cost_price_casts: '1 {item} per {n} casts ({price} g)',
-  cost_price_shots: '{price} g per {n} shots of {item}',
+  cost_price_casts: '1 {item} per {n} casts ({price} gp)',
+  cost_price_shots: '{price} gp per {n} shots of {item}',
   cost_have: '1 {item}, {n} left',
   cost_none: '1 {item}, none left',
   cost_shot_have: '1 shot of {item}, {n} left',
@@ -163,9 +163,9 @@ export const BAR_TEXT = Object.freeze({
   runes_buy: 'Buy from the rune shop',
   runes_leave: 'Leave the hunt',
   runes_shop_only: 'Buys a shop rune every {n} casts',
-  shop_rune: '{name}, {price} g per {n} casts, {out}',
-  shop_rune_plain: '{name}, {price} g per {n} casts',
-  shop_rune_short: '{name}, {price} g per {n} casts, needs {needs}',
+  shop_rune: '{name}, {price} gp per {n} casts, {out}',
+  shop_rune_plain: '{name}, {price} gp per {n} casts',
+  shop_rune_short: '{name}, {price} gp per {n} casts, requires {needs}',
   /* What one cast lands for this hero (cast-facts.js outputWords). */
   out_blow: '{pct}% of basic attack damage',
   out_heal_blow: 'heals for {pct}% of basic attack damage',
@@ -187,12 +187,12 @@ export const BAR_TEXT = Object.freeze({
      the card, the tooltip, the greyed slot while the hero hunts alone, and Configure action's line for a hero with no party (Tyler
      2026-11-09: "Make that callout clear to the player"). */
   party_only: 'Party only',
-  party_only_alone: 'Only works in a party. Alone it does nothing.',
+  party_only_alone: 'Works only in a party.',
 
   /* Why a slot cannot fire now. */
-  waiting: { one: 'You have {n} in your backpack. Press to carry it in.', other: 'You have {n} in your backpack. Press to carry them in.' },
-  waiting_item: { one: 'You have {n} {item} in your backpack. Press to carry it in.', other: 'You have {n} {item} in your backpack. Press to carry them in.' },
-  unknown_ability: 'Unknown ability',
+  waiting: { one: '{n} in the Inventory. Press to bring it on the hunt.', other: '{n} in the Inventory. Press to bring them on the hunt.' },
+  waiting_item: { one: '{item} ×{n} in the Inventory. Press to bring it on the hunt.', other: '{item} ×{n} in the Inventory. Press to bring them on the hunt.' },
+  unknown_ability: 'Unknown Ability',
   gone_ability: '{ability} is no longer in the game. Pick another ability for this slot.',
   inactive: '{ability} is not available yet.',
   no_weapon_any: 'No weapon equipped',
@@ -202,14 +202,14 @@ export const BAR_TEXT = Object.freeze({
   rune_needs_an: 'You have no {rune}. Pick the store rune for this slot.',
   rune_needs_a_packed: 'No {rune} in this hunt. {waiting}',
   rune_needs_an_packed: 'No {rune} in this hunt. {waiting}',
-  rune_leaves: 'You\'re out of runes for this spell, so you\'ll leave the hunt when it casts.',
+  rune_leaves: 'Out of runes for this spell. The hunt ends when it is next cast.',
   rune_leaves_packed: 'None of the runes you picked are in this hunt. {waiting}',
   no_shot: 'You have no ammo. Put arrows or bolts on the bar.',
   rune_level: 'You can\'t cast {runes} yet. Carry a lower tier.',
-  store_level: 'The store rune is too high for you. Pick a lower one.',
+  store_level: 'The store rune requires a higher skill level. Choose a rune with a lower requirement.',
   store_level_named: '{name} requires {needs}. Pick a lower rune.',
   server_refused: 'Can\'t use now',
-  mana_short: 'Needs {mana} mana ({have} available)',
+  mana_short: 'Requires {mana} mana ({have} available)',
   none_in_hunt: 'None in this hunt. {waiting}',
   none_left: 'You\'re out of {item}. Your next food or drink slot takes over.',
   /* in town with a later slot of its kind (action-facts.js none_town): no alarm, a new hero's own juice waits there */
@@ -220,7 +220,7 @@ export const BAR_TEXT = Object.freeze({
   food_weak: '{food} is too weak here. Use {want}.',
   food_weak_hp: '{food} heals only {heal} of your {hp} HP. Use {want}.',
   out_store_off: 'Out of stock. Leave Hunt is on for this slot.',
-  out_no_store: 'You\'re out, and the store doesn\'t sell it.',
+  out_no_store: 'None left in the bag. The store does not sell this item.',
 
   /* Configure action's table (src/shell/action-table.js): its columns and runs, a row's cells, the slot's sentence, a
      row against the picked one, what a big heal wastes, where a row's uses come from. */
@@ -259,17 +259,17 @@ export const BAR_TEXT = Object.freeze({
   no_food: 'No food or drink yet',
   cell_store: 'store',
   cell_free: 'Free',
-  cell_none: 'none',
+  cell_none: 'None',
   verb_cast: 'Cast',
   verb_shoot: 'Shoot with',
   verb_drink: 'Drink',
   verb_eat: 'Eat',
   the_loaded_ammo: 'the equipped ammo',
   note_loaded: 'when no other ammo on your bar can fire.',
-  note_shot: 'Your own first, then the store.',
-  cmp_hp_use: '{diff} HP a use',
-  cmp_mana_use: '{diff} mana a use',
-  cmp_gold_use: '{diff} gp a use',
+  note_shot: 'Carried ammo is used first, then store ammo.',
+  cmp_hp_use: '{diff} HP per use',
+  cmp_mana_use: '{diff} mana per use',
+  cmp_gold_use: '{diff} gp per use',
   cmp_gold_per_hp: '{ratio}× the gold per HP',
   cmp_gold_per_mana: '{ratio}× the gold per mana',
   waste_hp: 'At {pct}% health you\'re missing only {missing} HP, so {lost} of the {amount} it heals is wasted.',

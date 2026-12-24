@@ -36,24 +36,24 @@ export const PARTY_TEXT = Object.freeze({
   lead_unpin: 'Reset Leader',
   lead_pinned: 'The party has a new leader',
   /* the leader handed the lead to another seat, a friend's included (1207-party-lead-give.sql) */
-  lead_given: 'Lead handed over',
-  lead_unpinned: 'The hero in front leads again',
+  lead_given: 'Party leadership transferred.',
+  lead_unpinned: 'The front hero is the party leader again.',
   /* An invite by name refused `already_in_party`: the server says it of the hero invited, never of the one inviting
      (hr_party_seat_own; audit 2026-11-15 F16 read "You are already in a party" to a hero in none). A label (Tyler 2026-11-14). */
   /* An own hero invited while one of the two hunts (1051 hr_party_seat_own `pending`): no party yet, it forms at the next Start (QA pass 2) */
   joins_later: '{name} joins when you start the next hunt. One of you is hunting now.',
-  invitee_partied: '{name} is already in a party. Switch to them and press Leave party.',
+  invitee_partied: '{name} is already in a party. Switch to them and press Leave Party.',
   /* A FRIEND'S JOIN (1238-party-join-with.sql): the invited hero out hunting is named, with the way on; a full company's invite says who
      makes room for the friend's share (display only: the server steps out the newest seats at the Join). */
   join_hunting: '{name} is still out hunting. Try Join again in a moment.',
-  join_coming_home: 'Coming home to join…',
+  join_coming_home: 'Returning to town to join…',
   /* an Invite pressed from a hunt: the hero came home for it (party-home.js homeThenInvite); still walking home when the page stopped
      reading, the server invites when it is home (1268-leave-then.sql) */
   invite_from_hunt: 'You left the hunt and invited {name}.',
-  invite_coming_home: 'Coming home to invite {name}…',
+  invite_coming_home: 'Returning to town to invite {name}…',
   room_hunt: 'Pick a hunt',
-  invite_room: 'Invite sent to {name}. {room} step out to make room when they join.',
-  invite_room_one: 'Invite sent to {name}. {room} steps out to make room when they join.',
+  invite_room: 'Invite sent to {name}. {room} will leave the party when {name} joins.',
+  invite_room_one: 'Invite sent to {name}. {room} will leave the party when {name} joins.',
   /* the Party window of a full party whose own heroes can make room, before an invite goes out */
   invite_full: 'Party full. When a friend joins, your newest heroes leave the party to make room.',
   invite_hunting: 'Party out hunting',
@@ -91,20 +91,20 @@ export const PARTY_TEXT = Object.freeze({
   split_healer: '{name} heals the whole party.',
   split_risk: '{name} will lead, so everyone will hunt with the same Risk as {name}: {risk}.',
   split_bold: '{name} will lead, so everyone hunts at Bold Risk, where heroes can die.',
-  split_go: 'Invite all',
+  split_go: 'Invite All',
   /* the top bar's Invite all (character-strip.js): what it does, its press under way, and the second press a Bold leader asks for */
   invite_all_title: 'Invite every hero on the account',
   invite_all_going: 'Inviting…',
-  invite_all_again: 'Press “Invite all” again to go.',
+  invite_all_again: 'Press Invite All again to confirm.',
   split_going: 'Returning to town to form the party. The hunt starts afterward.',
   split_done: '{names} are now hunting {ground} as one party.',
-  split_home: 'They are together in town now. Open Hunts and choose "Enter with party" to send them out.',
+  split_home: 'All heroes are in town. Open Hunts and press Enter with Party.',
   split_formed: 'Party formed.',
   open_hunts: 'Open Hunts',
   seat_stamina: 'Out of stamina',
   seat_supplies: 'Out of supplies',
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */
-  seat_gold: 'Out of gold to spend',
+  seat_gold: 'Gold Reserve Reached',
   seat_home: 'Back in town',
   /* a full bag is that hero's own end, never the party's (lane/bag-full-party): "Wren: Bag full · The rest hunt on" */
   seat_bag: 'Bag full',

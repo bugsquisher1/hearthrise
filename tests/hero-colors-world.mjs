@@ -164,7 +164,7 @@ try {
   const price = Number(rule.price_base) + Number(rule.price_per_level) * level;
   const btn = () => page.evaluate(() => { const b = document.querySelector('[data-hs-act="of-colors"]'); return { on: b.classList.contains('is-on'), off: b.disabled, words: b.textContent }; });
   const b0 = await btn();
-  step('CW-5 the button is the server\'s price', b0.on && !b0.off && b0.words === 'Save colors: ' + price.toLocaleString('en-US') + ' gp', JSON.stringify(b0));
+  step('CW-5 the button is the server\'s price', b0.on && !b0.off && b0.words === 'Save Colors — ' + price.toLocaleString('en-US') + ' gp', JSON.stringify(b0));
   await page.click('[data-hs-act="of-colors"]');
   await page.waitForFunction(() => /Saved/.test(document.querySelector('.hw-cs-outfit .hh-intent-msg').textContent), null, { timeout: 15000 });
   step('CW-5 it charged exactly the price, once', await purse() === 500000 - price, await purse());
@@ -224,7 +224,7 @@ try {
   step('CW-8 a stale price says so and charges nothing', await purse() === was8, await purse());
   await page.waitForTimeout(600);
   const b8 = await btn();
-  step('CW-8 the button shows the new price', b8.words === 'Save colors: ' + (price + 500).toLocaleString('en-US') + ' gp', JSON.stringify(b8));
+  step('CW-8 the button shows the new price', b8.words === 'Save Colors — ' + (price + 500).toLocaleString('en-US') + ' gp', JSON.stringify(b8));
   await sql(`update public.hr_sink_rules set price_base = price_base - 500 where sink_id = 'hero_colors'`);
   await page.waitForTimeout(100);
 

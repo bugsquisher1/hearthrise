@@ -50,7 +50,7 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* @sentence: a refusal must say that nothing was deleted, and what to do. A hero already walking home counts as home. */
   refused_hunt_open: 'A hero is still hunting. Nothing was deleted. Bring every hero back first.',
   /* @sentence: a refusal must say that nothing was deleted. */
-  refused_other: 'Request failed. Nothing was deleted.',
+  refused_other: 'The account could not be deleted. Nothing changed.',
 
   /* The screen an account set to be deleted signs in to. {date} the server's, in the player's own calendar. */
   leaving_title: 'Account Pending Deletion',
@@ -66,9 +66,9 @@ export const ACCOUNT_TEXT = Object.freeze({
   /* A refused Keep. */
   /* @sentence: the account is still waiting, which the player must know. */
   keep_network: 'Connection failed. The account is still pending deletion. Try again.',
-  keep_account_gone: 'This account has already been deleted',
+  keep_account_gone: 'This account has already been deleted.',
   keep_rate_limited: 'Too many attempts. Wait a minute.',
-  keep_other: 'Request failed. The account is still pending deletion. Try again.',
+  keep_other: 'The account could not be restored and is still pending deletion. Try again.',
   /* @sentence: past the 7 days the purge has begun and nothing can stop it. */
   keep_purge_started: 'The recovery period has ended. Deletion has begun.',
 });

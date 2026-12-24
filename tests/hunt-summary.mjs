@@ -260,7 +260,7 @@ async function runTests(M) {
     eq([free.ms, free.kills, free.xp, free.gold, free.loot, free.supplies], [60000, 7, 70, 30, [['rat_tail', 4]], [['wheat_bread', 'own', 3]]], 'the free character reads the session tally (XP = its Level key, not the skills)');
   });
 
-  await t('S5 Hunt again is the ended hunt\'s own settings', () => {
+  await t('S5 Hunt Again is the ended hunt\'s own settings', () => {
     const s = MD.buildSummary(ended(), null, []);
     eq(MD.huntAgainOf(s), { hunt: 'mill_cellar', preset: 1, hours: 2,
       bag: [{ item: 'wheat_bread', qty: 20 }, { item: 'goldenroot_tea', qty: 10, essential: true }] }, 'same ground, set, limits, bag');
@@ -377,12 +377,12 @@ async function runTests(M) {
     const word = (p) => W.t(MD.againWord(p, MD.againRoute(p, 'millrace_sewer')));
     eq(word(party(true, true)), 'Rejoin', 'a seat home from its party\'s running hunt');
     eq(word(party(false, true)), 'Join', 'a seat new to the party, its party out');
-    eq(word(null), 'Hunt again', 'a hero alone');
+    eq(word(null), 'Hunt Again', 'a hero alone');
     eq(MD.againWord(party(true, false), MD.againRoute(party(true, false), 'millrace_sewer')), 'controls.hunt_again', 'a member with nobody out (its press is off: the leader picks)');
     ok(readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8').includes('t(againWord(partyMembershipOf(cs), route))'), 'the card\'s press does not read its word from againWord');
   });
 
-  await t('A1 Hunt again sends ONE hr_hunt_enter with the same settings', async () => {
+  await t('A1 Hunt Again sends ONE hr_hunt_enter with the same settings', async () => {
     const calls = [];
     const cs = sessionOn(calls, () => endedEnv(8));
     const args = MD.huntAgainOf(MD.buildSummary(ended(), null, []));
@@ -750,7 +750,7 @@ async function runTests(M) {
   await t('T1 the steps come from the server\'s sections, in order, each with its real count and value', () => {
     const r = steps();
     eq(r.steps.map((s) => s.id), ['equip', 'sell', 'deposit', 'bless'], 'the four steps, in the order a player does them');
-    eq(r.steps.map((s) => s.title), ['Equip Upgrades (2)', 'Sell 2 stacks for 246 gp', 'Deposit 1 stack worth 21 gp', 'Bless I, II and III'], 'the titles carry the count and the value');
+    eq(r.steps.map((s) => s.title), ['Equip Upgrades (2)', 'Sell 2 Stacks for 246 gp', 'Deposit 1 Stack Worth 21 gp', 'Bless I, II and III'], 'the titles carry the count and the value');
     eq(r.steps.map((s) => s.verb), ['Equip', 'Sell', 'Deposit', 'Bless'], 'the presses are the glossary\'s words');
     const sell = r.steps[1];
     /* the LOOT PLAN's rule, Dispatch loot's own (Coordinator 2026-11-11): never a locked stack (Sticky Core), the kit (Shrimp) or a stack with no bid (Bones) */
@@ -764,12 +764,12 @@ async function runTests(M) {
     eq(r.steps[2].words, 'Marked Deposit: Wolf Pelt, frees 1 bag space', 'Deposit says what it frees');
     /* a locked stack is never moved by a plan (the server's Dispatch loot skips it too): locked, the Wolf Pelt leaves no Deposit step */
     eq(steps({ rules: { locked: new Set(['sticky_core', 'wolf_pelt']), loot: rules.loot } }).steps.map((s) => s.id), ['equip', 'sell', 'bless'], 'a locked Deposit stack is not a step');
-    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'Free below Level 30'], 'Bless names the tiers not on');
+    eq([r.steps[3].tiers, r.steps[3].words], [[1, 2, 3], 'Free Until Level 30'], 'Bless names the tiers not on');
     /* ONE LINE ON WHAT A BLESSING DOES (L03, retention R6), from the server's tier rows: each tier's permille counts the ones under it, so the top
        tier's is the cut with all of them on */
     const said = { tiers: [{ tier: 1, price: 0, held: false, permille: 250 }, { tier: 2, price: 0, held: false, permille: 500 }, { tier: 3, price: 0, held: false, permille: 750 }], freeUntil: 30 };
     /* ...as the row's hover, the price its one fact (critic iron-play P1-4: three sentences under one row) */
-    eq([steps({ blessings: said }).steps[3].words, steps({ blessings: said }).steps[3].tip], ['Free below Level 30', 'A Blessing cuts the XP a death costs by 75%. One death uses it up.'], 'Bless says what a Blessing does');
+    eq([steps({ blessings: said }).steps[3].words, steps({ blessings: said }).steps[3].tip], ['Free Until Level 30', 'A Blessing reduces the XP and skill progress lost on death by 75%. It is consumed on death.'], 'Bless says what a Blessing does');
     eq(steps({ blessings: { ...said, tiers: said.tiers.map((x) => ({ ...x, price: 1000, held: x.tier === 1 })) }, purse: 5000 }).steps[3].words,
       'Cost 2,000 gp', '...and what the ones not on cost');
     /* ONE BLESSING (lane/level-costs, 2026-11-22): its row reads as a state, "Not blessed", never "Bless I" */
@@ -782,7 +782,7 @@ async function runTests(M) {
     const many = Array.from({ length: 70 }, (_, i) => ({ id: 'stack_' + i, qty: 1 }));
     const r70 = steps({ bag: many, rules: { locked: new Set(), loot: Object.fromEntries(many.map((x) => [x.id, 'sell'])) }, bids: new Map(many.map((x) => [x.id, 3])) });
     const s70 = r70.steps.find((s) => s.id === 'sell');
-    eq([s70.count, s70.lines.length, s70.title], [64, 64, 'Sell 64 stacks for 192 gp'], 'one sale\'s worth of lines');
+    eq([s70.count, s70.lines.length, s70.title], [64, 64, 'Sell 64 Stacks for 192 gp'], 'one sale\'s worth of lines');
     /* Bless only while the purse covers the next tier (the server prices each); a purse not read reads as enough */
     const dear = { tiers: [{ tier: 1, price: 500, held: true }, { tier: 2, price: 900, held: false }, { tier: 3, price: 1400, held: false }], freeUntil: null };
     eq(steps({ blessings: dear, purse: 100 }).steps.map((s) => s.id), ['equip', 'sell', 'deposit'], 'short of the next Blessing, no Bless step');
@@ -805,22 +805,22 @@ async function runTests(M) {
     eq(steps({ plan: null, bag: null, rules: null, bids: null, blessings: null, purse: null }).steps, [], 'sections not read yet list nothing');
   });
 
-  await t('T2 the first open step is the one gold press, else Hunt again', () => {
+  await t('T2 the first open step is the one gold press, else Hunt Again', () => {
     eq(steps().primary, 'equip', 'Equip first');
     eq(steps({ plan: { ops: {}, picks: [] } }).primary, 'sell', 'with nothing to wear, Sell');
-    const did = new Map([['equip', 'Equip Upgrades (2)'], ['sell', 'Sell 2 stacks for 246 gp']]);
+    const did = new Map([['equip', 'Equip Upgrades (2)'], ['sell', 'Sell 2 Stacks for 246 gp']]);
     const r = steps({ plan: { ops: {}, picks: [] }, bag: bag.filter((x) => x.id !== 'rat_tail' && x.id !== 'sticky_core'), rules: { locked: new Set(), loot: { wolf_pelt: 'deposit' } }, did });
     eq([r.steps.map((s) => s.id + (s.done ? ':done' : '')), r.primary], [['equip:done', 'sell:done', 'deposit', 'materials', 'bless'], 'deposit'], 'past the done rows, the first open step');
   });
 
   await t('T3 a pressed step with nothing left reads Done with the title it was pressed with, and stays', () => {
-    const did = new Map([['sell', 'Sell 2 stacks for 246 gp']]);
+    const did = new Map([['sell', 'Sell 2 Stacks for 246 gp']]);
     const sold = steps({ bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'iron_ore'), did });
     const row = sold.steps.find((s) => s.id === 'sell');
-    eq([row.done, row.title, row.words], [true, 'Sell 2 stacks for 246 gp', ''], 'Done, saying what it did');
+    eq([row.done, row.title, row.words], [true, 'Sell 2 Stacks for 246 gp', ''], 'Done, saying what it did');
     /* pressed, but a refusal left stacks behind: open again with what is left */
     const left = steps({ bag: bag.filter((r) => r.id !== 'rat_tail'), did }).steps.find((s) => s.id === 'sell');
-    eq([left.done, left.title], [false, 'Sell 1 stack for 60 gp'], 'what is left stays a press');
+    eq([left.done, left.title], [false, 'Sell 1 Stack for 60 gp'], 'what is left stays a press');
   });
 
   await t('T4 Deposit is ONE hr_bank_move_many naming the plan\'s stacks, all or nothing', async () => {
@@ -860,7 +860,7 @@ async function runTests(M) {
     const price = SB.armoryPrice('iron_warhammer');
     eq(price, 21000, 'the armory\'s price: 1.5 h of wage at item Level 20, as a list price');
     const nb = at();
-    eq(nb && [nb.kind, nb.title, nb.icon, nb.place], ['weapon', 'Next buy: Iron Warhammer (21,000 gp, Level 10)', 'iron_warhammer', { kind: 'shop', item: 'iron_warhammer' }],
+    eq(nb && [nb.kind, nb.title, nb.icon, nb.place], ['weapon', 'Next Purchase: Iron Warhammer (21,000 gp, Level 10)', 'iron_warhammer', { kind: 'shop', item: 'iron_warhammer' }],
       'a Level 7 club saves for the hammer it wears at 10, its own family');
     ok(/vs Practice Club$/.test(nb.words), 'it says what it beats: ' + nb.words);
     /* power before comfort: a cheaper bag rung the purse also covers waits behind it */
@@ -870,11 +870,11 @@ async function runTests(M) {
     eq(short && [short.kind, short.short, short.words.endsWith('Need 6,000 gp more.')], ['weapon', 6000, true], 'short of it: the Shop\'s goal line, with how much more');
     /* at 10 it is gearBuy's plain buy (the armory alone on the shelf here: a cheaper jewel the Level now wears goes first, the cheapest rule) */
     const arms = { offers: offers.filter((o) => SB.SHOP_ARMORY.items.includes(o.item)), bids: new Map() };
-    eq(at({ level: 10, shop: arms, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } }).title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 it is a plain buy');
+    eq(at({ level: 10, shop: arms, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } }).title, 'Next Purchase: Iron Warhammer (21,000 gp)', 'at 10 it is a plain buy');
     /* critics 2026-12-13 C1-F7 / C2-F14: at Level 10 with 83,220 gold the whole Shop named a 390 gp ring over the covered Iron Warhammer (+16 damage):
        the weapon the purse covers comes first. C2-F19: one already in the bag is never the buy again */
     const ten = at({ level: 10, purse: 83220, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
-    eq(ten && ten.title, 'Next buy: Iron Warhammer (21,000 gp)', 'at 10 with the whole Shop, the covered weapon before a ring');
+    eq(ten && ten.title, 'Next Purchase: Iron Warhammer (21,000 gp)', 'at 10 with the whole Shop, the covered weapon before a ring');
     const held = at({ bag: [{ id: 'iron_warhammer', qty: 1 }] });
     eq(held && held.icon !== 'iron_warhammer', true, 'a hammer already in the bag is never the next buy: ' + (held && held.title));
     eq(at({ level: 5 }) && at({ level: 5 }).kind !== 'weapon', true, 'never more than three Levels ahead');
@@ -936,7 +936,7 @@ async function runTests(M) {
       return TN.townStepsOf(cs, new Map());
     };
     const has = (r) => r.steps.some((s) => s.id === 'work');
-    eq([has(await home('stamina', 0, 'idle')), (await home('stamina', 0, 'idle')).primary], [true, 'work'], 'out of stamina and idle: Work, never Hunt again');
+    eq([has(await home('stamina', 0, 'idle')), (await home('stamina', 0, 'idle')).primary], [true, 'work'], 'out of stamina and idle: Work, never Hunt Again');
     eq([has(await home('stamina', 5 * 3600000, 'idle')), has(await home('stamina', 0, 'gather')), has(await home('heals_out', 0, 'idle'))], [false, false, false],
       'rested again, already at a job, or another end: no such row');
   });
@@ -975,14 +975,14 @@ async function runTests(M) {
     const buy = (over, level = 15, purse = 60000, bag = []) => NB.nextBuy({ purse, equipment: { ...worn, ...over }, prefer: 'heavy', chosen: 'heavy', shop: { offers, bids: new Map() },
       skills: { melee: { level: 15, xp: 0 }, defense: { level: 15, xp: 0 } }, level, bag, bank: [], dummy: null, home: null });
     const say = (r) => r && [r.kind, r.title, r.words, r.place && r.place.item];
-    eq(say(buy({})), ['perk', 'Next buy: Ring with a perk (14,000 gp)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'two Level 10 rings on');
-    eq(say(buy({}, 12)), ['perk', 'Next buy: Ring with a perk (14,000 gp, Level 15)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'three Levels before, a goal');
+    eq(say(buy({})), ['perk', 'Next Purchase: Ring with a perk (14,000 gp)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'two Level 10 rings on');
+    eq(say(buy({}, 12)), ['perk', 'Next Purchase: Ring with a perk (14,000 gp, Level 15)', 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through)', 'bellows_ring'], 'three Levels before, a goal');
     eq(buy({}, 11), null, 'four Levels before, nothing yet');
     eq((say(buy({}, 15, 9000)) || [])[2], 'Bellows Ring (Surge), Flint Ring (Keen) or Sickle Ring (Follow-through). Need 5,000 gp more.', 'a short purse saves for it');
     eq((say(buy({ ring1: 'flint_ring' })) || [])[2], 'Bellows Ring (Surge) or Sickle Ring (Follow-through)', 'one worn: the same perk twice is no choice');
     eq((say(buy({ ring1: 'flint_ring', ring2: 'bellows_ring' })) || [])[2], 'Anvil Studs (Steady) or Lantern Drops (Focus)', 'both rings on: the earrings');
     eq(buy({ ring1: 'flint_ring', ring2: 'bellows_ring', earrings: 'lantern_drops' }), null, 'all on: nothing, no perk is traded for another');
-    eq(say(buy({}, 15, 60000, [{ id: 'sickle_ring', qty: 1 }]))[1], 'Next buy: Earrings with a perk (14,000 gp)', 'a ring in the bag is worn first, never bought twice');
+    eq(say(buy({}, 15, 60000, [{ id: 'sickle_ring', qty: 1 }]))[1], 'Next Purchase: Earrings with a perk (14,000 gp)', 'a ring in the bag is worn first, never bought twice');
     for (const id of JP.JOURNEYMAN_PIECES) {
       const r = SBUY.resolveOffer('supply.' + id);
       ok(r.ok && r.offer.gold === SB.armoryPrice(id) && r.offer.gold === 14000, id + ' is sold at the armory\'s price: ' + JSON.stringify(r).slice(0, 160));
@@ -1016,7 +1016,7 @@ async function runTests(M) {
 
     /* THE HOUR: Level 7, the critic's 21,590. The armory weapon now, and the House it saves for next (the deed is the only rung past the purse) */
     const hour = goals({ purse: 21590, skills: { melee: { level: 7, xp: 0 }, defense: { level: 5, xp: 0 } }, level: 7, home: { tier: 0, tiers: tiers(0), rooms: [] } });
-    eq(see(hour), [['weapon', 'Next buy: Iron Warhammer (21,000 gp, Level 10)', null], ['save', 'Saving for: House (' + deed('homestead').toLocaleString('en-US') + ' gp)', deed('homestead') - 21590]],
+    eq(see(hour), [['weapon', 'Next Purchase: Iron Warhammer (21,000 gp, Level 10)', null], ['save', 'Saving for: House (' + deed('homestead').toLocaleString('en-US') + ' gp)', deed('homestead') - 21590]],
       'the hour: the weapon, then the House');
     ok(deed('homestead') - 21590 < 30000 / 2, 'the House is under half an hour of a four\'s pay past the weapon: ' + (deed('homestead') - 21590));
 
@@ -1026,25 +1026,25 @@ async function runTests(M) {
     const glow15 = { owned: [], shown: null, count: 2, level: 15, available: true, why: null, next: { tier: 'ember', price: W.wagePrice(HW.WEAPON_GLOW.gold[0].hoursPm, 15) } };
     const day2 = { purse: 341023, equipment: geared, skills: sk15, level: 15, home: { tier: 1, tiers: tiers(1), rooms: [room('garden', 0, 1), room('cellar', 0, 1)] },
       bagGrow: { next: { offer: 'bag.r2', gold: 4000, adds: 20 } }, dummy: { hasHome: true, nextPrice: 150000, busy: null }, glow: glow15 };
-    /* power before a look (playtest loop 2026-12-20: "Saving for: Weapon glow (2,010,600 gp)" at Level 17 with 315,000 gold): the hero's next weapon
+    /* power before a look (playtest loop 2026-12-20: "Saving for: Weapon Glow (2,010,600 gp)" at Level 17 with 315,000 gold): the hero's next weapon
        and the ground that drops it stand in the look's place; a hero who wears the last weapon of its family saves for the look */
     const last = { ...geared, weapon: 'wolfram_warhammer' };
     const unbanded = { offers: offers.filter((x) => !/^banded_/.test(x.item)), bids: new Map() };
     const nx = goals({ ...day2, shop: unbanded });
     eq(nx.map((g) => g.kind), ['room', 'next'], 'day two: a room rung, then the next weapon');
-    eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
+    eq([nx[1].title, nx[1].place.kind, /^Dropped by /.test(nx[1].words)], ['Next Weapon: Steel Warhammer (Level 30)', 'hunt', true], 'the weapon, its Level and the ground that drops it: ' + JSON.stringify(nx[1]));
     eq(goals({ ...day2, shop: unbanded, bag: [{ id: 'steel_warhammer', qty: 1 }] }).some((g) => g.icon === 'steel_warhammer'), false, 'a weapon the bag holds is never the next one');
     /* the Shop's armor step before the later weapon (playtest loop 10): the body of the hero's own weight, with its price and the Shop's row */
     const na = goals({ ...day2, prefer: 'heavy', chosen: 'heavy' }).find((g) => g.kind === 'next');
-    eq([na.title, na.words, na.place], ['Next armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
+    eq([na.title, na.words, na.place], ['Next Armor: Banded Platebody (Level 20)', 'Shop Price: ' + SB.armoryPrice('banded_platebody').toLocaleString('en-US') + ' gp', { kind: 'shop', item: 'banded_platebody' }], 'the armor step');
     const two = goals({ ...day2, shop: unbanded, equipment: last });
     eq(two.map((g) => g.kind), ['room', 'save'], 'day two: a room rung, then what it saves for');
-    eq(two[0].title, 'Next buy: Cellar upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
-    eq(two[1].title, 'Saving for: Weapon glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
+    eq(two[0].title, 'Next Purchase: Cellar Upgrade (' + rung('cellar', 0).toLocaleString('en-US') + ' gp)', 'the cheapest rung worth a twentieth of the purse, never the 4,000 bag rung or the 13,000 Garden');
+    eq(two[1].title, 'Saving for: Weapon Glow (' + glow15.next.price.toLocaleString('en-US') + ' gp)', 'the deed, the dummy and the rooms covered: the glow, a look, is the next goal');
     eq(targetOf(two[1].place), { win: 'character', tab: 'outfit', find: null }, 'Show opens the Outfit tab, where the glow is bought');
     /* with half the purse, the Farmstead it cannot reach yet is the goal, and how much more it needs */
     const half = goals({ ...day2, purse: 170000 });
-    eq(see(half).map((r) => r.slice(0, 2)), [['room', 'Next buy: Garden upgrade (' + rung('garden', 0).toLocaleString('en-US') + ' gp)'], ['save', 'Saving for: Farmstead (' + deed('farmstead').toLocaleString('en-US') + ' gp)']],
+    eq(see(half).map((r) => r.slice(0, 2)), [['room', 'Next Purchase: Garden Upgrade (' + rung('garden', 0).toLocaleString('en-US') + ' gp)'], ['save', 'Saving for: Farmstead (' + deed('farmstead').toLocaleString('en-US') + ' gp)']],
       'a day-one purse: the Garden (worth a twentieth of it) now, the Farmstead next');
     eq(half[1].short, deed('farmstead') - 170000, 'with what it still needs');
     ok(half[1].short / 30000 <= 6, 'the Farmstead is at most six hours of a four\'s pay away: ' + (half[1].short / 30000).toFixed(1) + ' h');
@@ -1057,7 +1057,7 @@ async function runTests(M) {
     const geared40 = { ...geared, ring1: 'seam_jasper_band', ring2: 'seam_jasper_band', ...Object.fromEntries(['helmet', 'body', 'pants', 'boots', 'gloves', 'belt'].map((s) => [s, 'boarhide_' + s])) };
     const geared40last = { ...geared40, weapon: 'wolfram_warhammer' };
     const wk = goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works });
-    eq(see(wk), [['work', 'Next buy: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],
+    eq(see(wk), [['work', 'Next Purchase: Hall work (' + works.next.price.toLocaleString('en-US') + ' gp)', null], ['save', 'Saving for: Weapon Glow (' + glow40.next.price.toLocaleString('en-US') + ' gp)', glow40.next.price - 900000]],
       'week two: a work now, the glow next');
     eq(goals({ purse: 900000, equipment: geared40last, skills: sk40, level: 40, home: { tier: 3, tiers: tiers(3), rooms: [] }, glow: glow40, works: { ...works, open: false } }).map((g) => g.kind),
       ['glow'], 'a hall not yet complete offers no work: the glow alone, the nearest with what it needs (no second row)');
@@ -1066,7 +1066,7 @@ async function runTests(M) {
     const ring = { unlocked: false, offer: { offer: 'key_ring', gold: GL.KEY_RING_GOLD }, keys: [] };
     eq(goals({ purse: 30000, equipment: geared, skills: sk15, level: 15, ring }).map((g) => g.kind), [], 'no key in the bag: no ring');
     const rg = goals({ purse: 30000, equipment: geared, skills: sk15, level: 15, ring, bag: [{ id: 'tower_key_bronze', qty: 1 }] })[0];
-    eq(rg && [rg.kind, rg.title, targetOf(rg.place)], ['ring', 'Next buy: Key Ring (' + GL.KEY_RING_GOLD.toLocaleString('en-US') + ' gp)', { win: 'inventory', tab: null, find: null }], 'a key in the bag: the ring');
+    eq(rg && [rg.kind, rg.title, targetOf(rg.place)], ['ring', 'Next Purchase: Key Ring (' + GL.KEY_RING_GOLD.toLocaleString('en-US') + ' gp)', { win: 'inventory', tab: null, find: null }], 'a key in the bag: the ring');
     /* (a room's words carry the server's rung name, "Cellar — Root Cellar", the House catalogue's own: not this line's words) */
     /* (2026-12-19, plain words: two facts under a goal are two sentences, never strung on a dot; the title stays a label) */
     const said = [hour, two, wk].flat().flatMap((g) => [/\.$/.test(g.title) ? g.title : '', g.kind !== 'room' && /;|—| · /.test(g.words) ? g.words : '', /;|—| · /.test(g.title) ? g.title : '']).filter(Boolean);
@@ -1084,7 +1084,7 @@ async function runTests(M) {
     const c = sessionOn([], env);
     ok(await c.load(), 'the envelope applied');
     const fromCs = NB.shopGoalsOf(c, null);
-    ok(fromCs.some((g) => /Weapon glow \(2,051,100 gp\)/.test(g.title)), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
+    ok(fromCs.some((g) => /Weapon Glow \(2,051,100 gp\)/.test(g.title)), 'the session\'s glow quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
     /* a piece put on in a hunt left the bag and is on its way (hunt_equip): never the buy again */
     const bare = async (coming) => {
       const x = sessionOn([], () => { const e = env(); e.equipment = { ...geared, weapon: 'practice_club' }; e.shop = { offers, bids: {} }; if (coming) e.hunt_equip = { pending: coming }; return e; });
@@ -1127,18 +1127,18 @@ async function runTests(M) {
     ok(gear && (gear.kind === 'gear' || gear.kind === 'weapon') && gear.gold * 20 < 600000, 'no hall_works section: small-change gear leads, ' + JSON.stringify(gear && [gear.kind, gear.title]));
     /* day two, 600,000 gold, no House: the House leads the card */
     const d2 = buy();
-    eq(d2 && [d2.kind, d2.title], ['deed', 'Next buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'day two: the House, over small-change gear');
+    eq(d2 && [d2.kind, d2.title], ['deed', 'Next Purchase: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'day two: the House, over small-change gear');
     /* a purse short of the House: power leads, the House is no buy yet */
     const poor = buy({ purse: houseGold - 1 });
     ok(poor && poor.kind !== 'deed', 'short of the House: never the House, ' + JSON.stringify(poor && poor.title));
     /* the Shop: the House is the buy, so no second House row */
     eq(goals().filter((g) => /House/.test(g.title)).length, 1, 'the Shop names the House once');
-    eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
+    eq(goals().filter((g) => /House/.test(g.title)).map((g) => g.title), ['Ready to Buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'the House as the buy reads ready too');
     /* critic 2026-12-13 C1-F13: the House it saved for stays named once the purse covers it, as ready, with where, until it is bought */
     const hg = goals({ purse: houseGold }).find((g) => /House/.test(g.title));
-    eq(hg && [hg.title, hg.words.startsWith('Sold in the House')], ['Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
+    eq(hg && [hg.title, hg.words.startsWith('Sold in the House')], ['Ready to Buy: House (' + houseGold.toLocaleString('en-US') + ' gp)', true], 'the covered House reads ready: ' + JSON.stringify(hg));
     const beside = goals({ purse: houseGold, level: 10, skills: { melee: { level: 10, xp: 0 }, defense: { level: 8, xp: 0 } } });
-    eq(beside.map((g) => g.title).slice(0, 2), ['Next buy: Iron Warhammer (21,000 gp)', 'Ready to buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
+    eq(beside.map((g) => g.title).slice(0, 2), ['Next Purchase: Iron Warhammer (21,000 gp)', 'Ready to Buy: House (' + houseGold.toLocaleString('en-US') + ' gp)'], 'beside a weapon the House reads ready');
     /* the House owned, the works open: gear leads the card again (a work never stands over power), and the Shop names the work beside it */
     const owned = { home: { tier: 1, tiers: tiers(1), rooms: [] }, works: open, purse: workGold + 1000 };
     const after = buy(owned);
@@ -1163,12 +1163,12 @@ async function runTests(M) {
     const shield = buy();
     /* the Ironbound Shield's guard over the Practice Shield's, the catalogue's (the formula's at iron's item Level 20 since 12-targets 8.3) */
     const IT_ = (await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href)).ITEMS, GUARD = '+' + (IT_.ironbound_shield.defB - IT_.practice_shield.defB) + ' Defense vs Practice Shield';
-    eq(shield && [shield.kind, shield.title, shield.words, shield.icon, shield.place], ['gear', 'Next buy: Ironbound Shield (200 gp)', GUARD, 'ironbound_shield',
+    eq(shield && [shield.kind, shield.title, shield.words, shield.icon, shield.place], ['gear', 'Next Purchase: Ironbound Shield (200 gp)', GUARD, 'ironbound_shield',
       { kind: 'shop', item: 'ironbound_shield' }], 'a Shop piece better than the worn one, its price and what it adds');
     /* a bare slot first, though dearer; a piece worse than the worn one, another style's, or past the purse is never named */
     /* at Level 12, where the Bronze Belt is one tier behind (23.8: past that a bare slot is a find) */
     const bare = buy({ equipment: noBelt, level: 12, shop: shop(['ironbound_shield', 200], ['bronze_belt', 250]) });
-    eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Heavy Armor, +12 Health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
+    eq(bare && [bare.title, bare.words], ['Next Purchase: Bronze Belt (250 gp)', '+2 Heavy Armor, +12 Health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
     /* A TANK'S SHIELD BEHIND ITS LEVEL IS A FIND (12-targets 22.9; QA pass 13: Practice Shield to Level 38, no shield ever suggested): the best it may wear and where
        it drops; none past the worn one's tier */
     const kept = { ...tank, shield: 'coppercap_shield' }, off = buy({ shop: shop() });
@@ -1190,8 +1190,8 @@ async function runTests(M) {
     const noGloves = { ...dressed, shield: 'coppercap_shield' }; delete noGloves.gloves;
     const gloves = shop(['leather_gloves', 160]);
     /* at Level 12, where the tier-1 pair is one tier behind (23.8) */
-    eq(buy({ equipment: noGloves, level: 12, shop: gloves }).title, 'Next buy: Leather Gloves (160 gp)', 'a heavy hero\'s bare gloves slot is sold the medium pair (a bare slot takes any weight)');
-    eq(buy({ equipment: noGloves, level: 12, shop: gloves, prefer: 'medium', chosen: 'medium' }).title, 'Next buy: Leather Gloves (160 gp)', 'a medium hero is sold them too');
+    eq(buy({ equipment: noGloves, level: 12, shop: gloves }).title, 'Next Purchase: Leather Gloves (160 gp)', 'a heavy hero\'s bare gloves slot is sold the medium pair (a bare slot takes any weight)');
+    eq(buy({ equipment: noGloves, level: 12, shop: gloves, prefer: 'medium', chosen: 'medium' }).title, 'Next Purchase: Leather Gloves (160 gp)', 'a medium hero is sold them too');
     const isFind = (find, kind) => { const fit = find && ITEMS[find.icon];
       return [find && find.kind, find && new RegExp('^Next upgrade: .+ \\(' + kind + '\\)$').test(find.title), fit && fit.slot, fit && fit.armourClass, fit && fit.reqLv <= 31, find && find.words, find && find.place]; };
     const want = (find, slot) => ['find', true, slot, 'plate', true, (wherePlaces(find && find.icon)[0] || {}).words, (wherePlaces(find && find.icon)[0] || {}).place];
@@ -1204,13 +1204,13 @@ async function runTests(M) {
     /* the Shop's Bronze Belt moves a worn Leather Belt to the chosen weight, and the line says what the move gives up beside what it adds; a worn
        Studded Leather Belt (tier 2) is never moved to it (a lower tier) */
     const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, level: 12, shop: shop(['bronze_belt', 220]) });
-    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Heavy Armor, +12 Health, −1 Medium Armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
+    eq(move && [move.kind, move.title, move.words], ['gear', 'Next Purchase: Bronze Belt (220 gp)', '+2 Heavy Armor, +12 Health, −1 Medium Armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
     eq(buy({ equipment: { ...dressed, belt: 'studded_belt' }, shop: shop(['bronze_belt', 220]) }).kind, 'find', 'never a lower tier');
     eq(buy({ equipment: { ...dressed, shield: 'coppercap_shield' }, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
     /* the dummy's next skill, a house to hold it, nobody on it */
     const dummy = { needs: null, hasHome: true, owned: ['melee'], ladder: [100000, 250000], nextPrice: 250000, busy: null };
     const dm = buy({ shop: null, purse: 300000, dummy });
-    eq(dm && [dm.kind, dm.title, dm.words, dm.place], ['dummy', 'Next buy: House dummy skill (250,000 gp)', 'Train at home, no hourly fee', { kind: 'house' }], 'the dummy\'s next unlock');
+    eq(dm && [dm.kind, dm.title, dm.words, dm.place], ['dummy', 'Next Purchase: House Dummy Skill (250,000 gp)', 'Train at home, no hourly fee', { kind: 'house' }], 'the dummy\'s next unlock');
     const bare0 = { shop: null, purse: 300000, equipment: { ...tank, shield: 'coppercap_shield' } };
     eq([buy({ ...bare0, dummy: { ...dummy, hasHome: false } }), buy({ ...bare0, dummy: { ...dummy, busy: 'Ilsa' } }), buy({ ...bare0, dummy: { ...dummy, nextPrice: null } })],
       [null, null, null], 'no house, someone on it, or every skill unlocked: nothing');
@@ -1218,7 +1218,7 @@ async function runTests(M) {
     const room = (r, name, gold, need, opens) => ({ room: r, name, level: 1, rungs: 5, opens: opens || 1, rungName: null, next: { offer: 'home.' + r, name: name + ' II', rung: 2, need: need || 1, item: null, gold, items: [{ id: 'oak_log', qty: 20 }] } });
     const home = { tier: 1, tiers: [], rooms: [room('forge', 'Forge', 9000), room('cellar', 'Cellar', 6000), room('garden', 'Garden', 4000, 2)] };
     const rm = buy({ shop: null, purse: 10000, home, bag: [{ id: 'oak_log', qty: 5 }], bank: [{ id: 'oak_log', qty: 15 }] });
-    eq(rm && [rm.kind, rm.title, rm.words, rm.place], ['room', 'Next buy: Cellar upgrade (6,000 gp)', 'Next: Cellar II', { kind: 'house' }], 'the cheapest rung the house is ready for (the Garden waits on the next tier)');
+    eq(rm && [rm.kind, rm.title, rm.words, rm.place], ['room', 'Next Purchase: Cellar Upgrade (6,000 gp)', 'Next: Cellar II', { kind: 'house' }], 'the cheapest rung the house is ready for (the Garden waits on the next tier)');
     eq(buy({ shop: null, purse: 10000, home, bag: [{ id: 'oak_log', qty: 5 }], bank: [], equipment: { ...tank, shield: 'coppercap_shield' } }), null, 'short of the logs: nothing');
     /* the order (the designer's, board 2026-11-15 F8/F12): gear, then a room rung, then the dummy; no purse read, nothing. (The smith's old
        Tempering shelf left with its rungs, lane/tp-im-steps: Temper on steps' shelf comes with its tab, HANDOFFS 2026-11-26 TP and IM) */
@@ -1234,7 +1234,7 @@ async function runTests(M) {
     /* on the card: one row, last, Show opens where it is bought, and it is never the gold press */
     const none = { ops: {}, picks: [], choices: [] };
     const solo = steps({ plan: none, bag: bag.filter((r) => r.id !== 'rat_tail' && r.id !== 'sticky_core'), rules: { locked: new Set(), loot: {} }, blessings: null, buy: shield });
-    eq([solo.steps.filter((s) => s.id !== 'materials').map((s) => [s.id, s.title, s.words, s.verb, s.icon]), solo.primary], [[['buy', 'Next buy: Ironbound Shield (200 gp)', GUARD, 'Show', 'ironbound_shield']], 'again'],
+    eq([solo.steps.filter((s) => s.id !== 'materials').map((s) => [s.id, s.title, s.words, s.verb, s.icon]), solo.primary], [[['buy', 'Next Purchase: Ironbound Shield (200 gp)', GUARD, 'Show', 'ironbound_shield']], 'again'],
       'with the bag sorted the card still names the buy, and Hunt again stays the press');
     const all = steps({ buy: shield });
     eq([all.steps.map((s) => s.id), all.primary], [['equip', 'sell', 'deposit', 'bless', 'buy'], 'equip'], 'after the other steps, never ahead of them');
@@ -1253,7 +1253,7 @@ async function runTests(M) {
     const noEar = { ...tank }; delete noEar.earrings;
     const sk40 = { defense: { level: 40, xp: 0 }, melee: { level: 40, xp: 0 } };
     const e40 = buy({ equipment: noEar, skills: sk40, level: 40, shop: shop(['fang_studs', 195]) });
-    eq(e40 && [e40.kind, e40.title], ['gear', 'Next buy: Fang Studs (195 gp)'], 'Level 40: the Fang Studs are one tier behind, still the buy');
+    eq(e40 && [e40.kind, e40.title], ['gear', 'Next Purchase: Fang Studs (195 gp)'], 'Level 40: the Fang Studs are one tier behind, still the buy');
     const f40 = buy({ equipment: noEar, skills: sk40, level: 40, purse: 150, shop: shop(['fang_studs', 195]) });
     eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Anvil Studs (earrings)', { kind: 'shop', item: 'anvil_studs' }], 'a bare earrings slot is read as armor is');
   });
@@ -1312,15 +1312,15 @@ async function runTests(M) {
     eq(ground(await home('mill_cellar', 9, later, 'millrace_sewer')), ['Next Hunting Ground', 'Meadowbrook Thicket · ' + bandOf('meadowbrook_thicket'), 'Show', 'uiMap', { kind: 'hunt', hunt: 'meadowbrook_thicket' }],
       'a party of four at 8 and 9: the Thicket, for the seats\' Levels');
     /* AN OUTGROWN CELLAR (hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the reason names the Level, Hunt
-       again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt again */
+       again has nothing to send (the server refuses it), and once the chores are done the card's press is the next ground, never Hunt Again */
     eq(MD.endWords('outgrown', false, null, 'Tyler', null, 'mill_cellar'), 'You\'ve outgrown this hunting ground.', 'an outgrown Cellar says so as a sentence (owner 2026-12-22); its Level stays in Maximum Level');
-    eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt again');
-    ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt again');
+    eq(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'outgrown' }), null, 'an outgrown Cellar has a Hunt Again');
+    ok(MD.huntAgainOf({ hunt: 'mill_cellar', preset: 0, bag: [], reason: 'stamina' }) !== null, 'CONTROL: a Cellar that ran out of stamina lost its Hunt Again');
     const bare = (outgrown) => TN.townSteps({ plan: null, bag: [], rules: null, bids: null, blessings: null, purse: 0, did: new Map(), buy: null, free: false, outgrown,
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } }).primary;
-    eq([bare(true), bare(false)], ['ground', 'again'], 'with no chore left, an outgrown card presses the next ground and any other Hunt again');
+    eq([bare(true), bare(false)], ['ground', 'again'], 'with no chore left, an outgrown card presses the next ground and any other Hunt Again');
     /* audit 2026-11-19 L2 (played, 1440x900): the Cellar's Level 5 end opened on a greyed Hunt again while the chores' gold row and the Next
-       ground row lay under the sticky foot. Hunt again can't go, so the next ground is the press ahead of every chore, which keeps its own */
+       ground row lay under the sticky foot. Hunt Again can't go, so the next ground is the press ahead of every chore, which keeps its own */
     const chores = (outgrown) => TN.townSteps({ plan, bag, rules, bids, blessings, purse: 100, did: new Map(), buy: null, free: false, outgrown,
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] } });
     const out5 = chores(true);
@@ -1334,7 +1334,7 @@ async function runTests(M) {
       ground: { row: { hunt: 'meadowbrook_thicket', name: 'Meadowbrook Thicket', band: [8, 14] }, levels: [5] }, party: o });
     const p3 = partyCard({ name: 'Brenna', ground: 'Mill Cellar', count: 3, level: 5, first: true });
     eq([p3.primary, p3.steps[0].title, p3.steps[0].words, p3.steps[0].verb, p3.steps[0].glyph, p3.steps[0].place, p3.steps.find((s) => s.id === 'ground').title],
-      ['party', '3 recruits ready', 'Recruit Starting Level: 5', 'Recruit Party', 'navProfile',
+      ['party', '3 Heroes Available', 'Recruit Starting Level: 5', 'Recruit Party', 'navProfile',
         { kind: 'recruits' }, 'Next Hunting Ground'],
       'the first Level 5 with the recruits ready: Recruit your party, then the Next Hunting Ground, its press Go (never "Hunt on at", owner 2026-12-22)');
     eq(partyCard({ name: 'Brenna', ground: 'Meadowbrook Thicket', count: 3, level: 8, first: false }).steps[0].words,
@@ -1371,23 +1371,23 @@ async function runTests(M) {
   const jsteps = (over) => TN.townSteps(Object.assign({ plan: null, bag: jbag, rules: jrules(), bids: jbids, blessings: null, purse: 100, did: new Map(), needs: new Set(['venom_sac']) }, over || {}));
   const row = (r, id) => r.steps.find((s) => s.id === id) || null;
 
-  await t('T7 SELL JUNK: the junk no plan holds sells with the plan\'s Sell stacks, ONE sale at the shop\'s bids, and an all-junk sale says "Sell junk for N"', async () => {
+  await t('T7 SELL JUNK: the junk no plan holds sells with the plan\'s Sell stacks, ONE sale at the shop\'s bids, and an all-junk sale says "Sell Junk for N"', async () => {
     const { kindOf, lootSale } = await import(pathToFileURL(join(M.ROOT, 'src/shell/bag-model.js')).href);
     const r = jsteps();
     const sell = row(r, 'sell');
     /* 31 Rat Tail at 6 and 5 Goblin Ear at 3: never the Material (Iron Ore), the locked junk (Bat Wing), the planned Deposit (Troll Hide), the Hall Key,
        the gear, or the junk the House's next step names (Venom Sac) */
-    eq(sell && [sell.title, sell.words, sell.lines, sell.fresh, sell.verb], ['Sell junk for 201 gp', 'Rat Tail and Goblin Ear', [{ item: 'rat_tail', qty: 31 }, { item: 'goblin_ear', qty: 5 }],
+    eq(sell && [sell.title, sell.words, sell.lines, sell.fresh, sell.verb], ['Sell Junk for 201 gp', 'Rat Tail and Goblin Ear', [{ item: 'rat_tail', qty: 31 }, { item: 'goblin_ear', qty: 5 }],
       ['rat_tail', 'goblin_ear'], 'Sell'], 'the junk, its value at the shop\'s bids, and what no plan holds yet');
     eq([r.primary, row(r, 'deposit').lines], ['sell', [{ item: 'troll_hide', qty: 1 }]], 'Sell is the gold press, and the planned Deposit stays the Deposit\'s');
     /* A KEY IS NEVER JUNK: the Hall Key opens Krell's Hold; the Shop's Sell all junk reads the same kind (one function, never two rules) */
     ok(kindOf('hall_key') !== 'junk', 'the Hall Key files as junk: ' + kindOf('hall_key'));
-    ok(!lootSale(jbag, jrules(), { bids: jbids }, null).lines.some((l) => l.item === 'hall_key'), 'the Shop\'s Sell all junk sells the Hall Key');
+    ok(!lootSale(jbag, jrules(), { bids: jbids }, null).lines.some((l) => l.item === 'hall_key'), 'the Shop\'s Sell All junk sells the Hall Key');
     /* a plan's gear beside the junk: the stack count, the plain names; all the junk planned: "Sell junk", and whose rule it is */
     const mixed = row(jsteps({ rules: jrules({ leather_gloves: 'sell' }) }), 'sell');
-    eq([mixed.title, mixed.words, mixed.fresh], ['Sell 3 stacks for 221 gp', 'Rat Tail, Goblin Ear and Leather Gloves', ['rat_tail', 'goblin_ear']], 'gear marked Sell beside the junk');
+    eq([mixed.title, mixed.words, mixed.fresh], ['Sell 3 Stacks for 221 gp', 'Rat Tail, Goblin Ear and Leather Gloves', ['rat_tail', 'goblin_ear']], 'gear marked Sell beside the junk');
     const marked = row(jsteps({ rules: jrules({ rat_tail: 'sell', goblin_ear: 'sell' }) }), 'sell');
-    eq([marked.title, marked.words, marked.fresh], ['Sell junk for 201 gp', 'Marked Sell: Rat Tail and Goblin Ear', []], 'the junk the plan holds: the plan\'s words, nothing fresh');
+    eq([marked.title, marked.words, marked.fresh], ['Sell Junk for 201 gp', 'Marked Sell: Rat Tail and Goblin Ear', []], 'the junk the plan holds: the plan\'s words, nothing fresh');
     /* no junk before the server's plans are read (a locked stack is theirs to say), and no Sell step at all then */
     eq(row(jsteps({ rules: null }), 'sell'), null, 'plans not read: no sale');
     /* a House that wants none of it: the Venom Sac sells too */
@@ -1397,16 +1397,16 @@ async function runTests(M) {
   await t('T8 ALWAYS SELL THESE: after the sale, the junk it sold with no plan is one press that sets the plan Sell on each, done when the server\'s plan says so', async () => {
     const sold = ['rat_tail', 'goblin_ear'];
     const after = jbag.filter((r) => !sold.includes(r.id));
-    const did = new Map([['sell', 'Sell junk for 201 gp']]);
+    const did = new Map([['sell', 'Sell Junk for 201 gp']]);
     const r = jsteps({ bag: after, did, sold });
     eq([r.steps.map((s) => s.id + (s.done ? ':done' : '')).slice(0, 2), r.primary], [['sell:done', 'always'], 'always'], 'right after the sale, the next gold press');
     const a = row(r, 'always');
-    eq([a.title, a.words, a.verb, a.items, a.icon], ['Always sell these', 'Set Sell on Rat Tail and Goblin Ear', 'Always sell', sold, 'rat_tail'], 'the offer names what was just sold');
+    eq([a.title, a.words, a.verb, a.items, a.icon], ['Always Sell These', 'Set Sell on Rat Tail and Goblin Ear', 'Always Sell', sold, 'rat_tail'], 'the offer names what was just sold');
     /* the plan is the server's: Sell on one, the other still offered; on both, the row is gone (or Done, once pressed on this card) */
     eq(row(jsteps({ bag: after, did, sold, rules: jrules({ rat_tail: 'sell' }) }), 'always').items, ['goblin_ear'], 'what the plan does not hold yet');
     eq(row(jsteps({ bag: after, did, sold, rules: jrules({ rat_tail: 'sell', goblin_ear: 'sell' }) }), 'always'), null, 'every one planned: no offer');
-    const pressed = row(jsteps({ bag: after, did: new Map([...did, ['always', 'Always sell these']]), sold, rules: jrules({ rat_tail: 'sell', goblin_ear: 'sell' }) }), 'always');
-    eq(pressed && [pressed.done, pressed.title], [true, 'Always sell these'], 'pressed on this card: Done');
+    const pressed = row(jsteps({ bag: after, did: new Map([...did, ['always', 'Always Sell These']]), sold, rules: jrules({ rat_tail: 'sell', goblin_ear: 'sell' }) }), 'always');
+    eq(pressed && [pressed.done, pressed.title], [true, 'Always Sell These'], 'pressed on this card: Done');
     /* no plans read: no offer; the kit is never offered (the server refuses a Sell plan on it, hr_loot_plan_refusal start_kit) */
     eq(row(jsteps({ bag: after, did, sold, rules: null }), 'always'), null, 'plans not read: no offer');
     eq(row(jsteps({ bag: after, did, sold: ['shrimp'] }), 'always'), null, 'the starting kit is never offered');
@@ -1425,7 +1425,7 @@ async function runTests(M) {
     eq(await TN.alwaysSell(fake, sold), { set: 1, ok: false, error: 'item_not_sellable' }, 'a refusal stands, with what was set');
 
     /* PLAYED ON A SESSION (the server's sections in, the server's answers out): a hunt ends with junk in the bag, Sell junk is ONE vendor_sell_many,
-       the purse and the bag are then the server's; Always sell these sets the plans, the re-read says Sell, and the next hunt's junk is the plan's sale */
+       the purse and the bag are then the server's; Always Sell These sets the plans, the re-read says Sell, and the next hunt's junk is the plan's sale */
     const srv = { v: 20, gold: 1200, inv: { rat_tail: 31, goblin_ear: 5, iron_ore: 12 }, loot: {}, bids: { rat_tail: 6, goblin_ear: 3, iron_ore: 5 } };
     const env = () => {
       const e = endedEnv(srv.v);
@@ -1458,13 +1458,13 @@ async function runTests(M) {
     const IS = await import(pathToFileURL(join(M.ROOT, 'src/session/item-sections.js')).href);
     const home = TN.townStepsOf(cs, new Map(), []);
     const s = row(home, 'sell');
-    eq(s && [s.title, s.lines, s.fresh, home.primary], ['Sell junk for 201 gp', [{ item: 'rat_tail', qty: 31 }, { item: 'goblin_ear', qty: 5 }], ['rat_tail', 'goblin_ear'], 'sell'], 'the card offers the junk at the server\'s bids');
+    eq(s && [s.title, s.lines, s.fresh, home.primary], ['Sell Junk for 201 gp', [{ item: 'rat_tail', qty: 31 }, { item: 'goblin_ear', qty: 5 }], ['rat_tail', 'goblin_ear'], 'sell'], 'the card offers the junk at the server\'s bids');
     const sale = await cs.edgeIntent('vendor_sell_many', { lines: s.lines });
     eq([sale.ok, sale.paid], [true, 201], 'ONE sale, paid what the server says');
     eq([IS.goldOf(cs), IS.bagOf(cs)], [srv.gold, Object.entries(srv.inv).map(([id, qty]) => ({ id, qty }))], 'the purse and the bag are the server\'s');
     const did2 = new Map([['sell', s.title]]);
     const offer = row(TN.townStepsOf(cs, did2, s.fresh), 'always');
-    eq(offer && offer.items, ['rat_tail', 'goblin_ear'], 'Always sell these, for what was just sold');
+    eq(offer && offer.items, ['rat_tail', 'goblin_ear'], 'Always Sell These, for what was just sold');
     const set = await TN.alwaysSell(cs, offer.items);
     eq([set.ok, set.set, seen.filter((n) => n === 'hr_loot_rule_set').length], [true, 2, 2], 'the plans went, one ask an item');
     eq(IS.rulesOf(cs).loot, { rat_tail: 'sell', goblin_ear: 'sell' }, 'the plan on screen is the server\'s re-read');
@@ -1473,7 +1473,7 @@ async function runTests(M) {
     srv.inv.rat_tail = 9; srv.v++;
     ok(await cs.load(), 'the next return applied');
     const next = row(TN.townStepsOf(cs, new Map(), []), 'sell');
-    eq(next && [next.title, next.words, next.fresh], ['Sell junk for 54 gp', 'Marked Sell: Rat Tail', []], 'the next sale is the plan\'s');
+    eq(next && [next.title, next.words, next.fresh], ['Sell Junk for 54 gp', 'Marked Sell: Rat Tail', []], 'the next sale is the plan\'s');
   });
 
   await t('T9 NEXT BUY WALKS THE WHOLE SHELF: each shelf\'s next rung, the cheapest the purse covers, else the nearest with what it needs', async () => {
@@ -1488,13 +1488,13 @@ async function runTests(M) {
     const room = (r, name, opens) => ({ room: r, name, level: 0, rungs: 5, opens, rungName: null, next: null });
     const deedHome = (owned) => ({ tier: owned ? 1 : 0, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned, gold: 400, items: [] }],
       rooms: [room('kitchen', 'Kitchen', 1), room('garden', 'Garden', 1), room('forge', 'Forge', 2)] });
-    eq(see(shelf({ home: deedHome(false) })), ['deed', 'Next buy: House (400 gp)', 'Opens Kitchen and Garden', { kind: 'house' }], 'the House\'s next property rung, and the rooms it opens');
+    eq(see(shelf({ home: deedHome(false) })), ['deed', 'Next Purchase: House (400 gp)', 'Unlocks Kitchen and Garden', { kind: 'house' }], 'the House\'s next property rung, and the rooms it opens');
     const grow = { cap: 40, rung: 0, max: 10, next: { offer: 'bag.r1', gold: 1000, adds: 10 } };
     const bagRow = shelf({ bagGrow: grow });
-    eq(see(bagRow), ['bag', 'Next buy: Bag space (1,000 gp)', '+10 bag spaces', { kind: 'storage' }], 'the bag\'s next rung');
+    eq(see(bagRow), ['bag', 'Next Purchase: Bag Slots (1,000 gp)', '+10 Bag Slots', { kind: 'storage' }], 'the bag\'s next rung');
     eq(targetOf(bagRow.place), { win: 'storage', tab: null, find: null }, 'Show opens Storage, where the bag grows');
     const chests = { used: 90, cap: 100, chests: [], next: { chest: 'millrace_crate', name: 'Millrace Crate', stacks: 20, tier: 0, built: false, gold: 1500, items: [{ id: 'normal_log', qty: 40 }], canBuild: true } };
-    eq(see(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }] })), ['chest', 'Next buy: Millrace Crate (1,500 gp)', '+20 Storage spaces', { kind: 'house' }], 'the next Storage chest, its logs in hand');
+    eq(see(shelf({ chests, bag: [{ id: 'normal_log', qty: 40 }] })), ['chest', 'Next Purchase: Millrace Crate (1,500 gp)', '+20 Storage Slots', { kind: 'house' }], 'the next Storage chest, its logs in hand');
     eq([shelf({ chests }), shelf({ chests: { ...chests, next: { ...chests.next, canBuild: false } }, bag: [{ id: 'normal_log', qty: 40 }] })], [null, null], 'short of logs, or the property tier not reached: nothing');
     /* THE CHEAPEST THE PURSE COVERS, across every shelf: a dearer bag rung loses to a cheaper deed */
     const all = { home: deedHome(false), bagGrow: grow, dummy: { hasHome: true, nextPrice: 100000, busy: null } };
@@ -1511,12 +1511,12 @@ async function runTests(M) {
     eq(shelf({ ...rich, full: true, bagGrow: { ...grow, next: null } }).kind, 'dummy', 'no rung left: the shelf as before');
     /* NONE COVERED: the nearest, and what it still needs (the purse's shortfall at the server's price) */
     eq(shelf({ slot: { slotId: 1, cost: 400000 } }), null, 'no hero slot is ever a next buy: all four are the account\'s from the start');
-    eq(shelf({ ...all, purse: 300 }).words, 'Opens Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
+    eq(shelf({ ...all, purse: 300 }).words, 'Unlocks Kitchen and Garden. Need 100 gp more.', 'short of all of them: the nearest');
     /* (no tool shelf since the bench cut: no tool item and no gathering skill is left in src/data) */
     /* A REFILL, when the caller gives the server's quote (only after a hunt that ran out of stamina, nextBuyOf) */
     /* a bought hunting block (1058-hunting-blocks.sql): item-sections.js huntBlockOf's shape */
     const refill = { available: true, why: null, price: 1600, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
-    eq(see(shelf({ refill })), ['refill', 'Next buy: Hunting block (1,600 gp)', '+2h of stamina', { kind: 'services' }], 'a hunting block, its hours the server\'s');
+    eq(see(shelf({ refill })), ['refill', 'Next Purchase: Hunting block (1,600 gp)', '+2h of stamina', { kind: 'services' }], 'a hunting block, its hours the server\'s');
     eq(targetOf({ kind: 'services' }), { win: 'shop', tab: 'services', find: null }, 'Show opens the Shop\'s Services');
     eq(shelf({ refill: { ...refill, available: false, price: null } }), null, 'none to buy: nothing');
     /* POWER FIRST: a Shop piece Equip upgrades would put on stays ahead of the whole shelf (the designer's order) */
@@ -1526,10 +1526,10 @@ async function runTests(M) {
     const noGloves = { ...tank }; delete noGloves.gloves;
     const short = { tier: 0, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: false, gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] }], rooms: [room('garden', 'Garden', 1)] };
     eq(shelf({ equipment: noGloves }).kind, 'find', 'nothing to buy: the find');
-    eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: House (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
+    eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next Purchase: House (400 gp)', 'Requires Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
     eq(shelf({ equipment: noGloves, home: short, bagGrow: grow }).kind, 'bag', 'what can be bought now stands first');
     eq(shelf({ equipment: noGloves, home: short, purse: 300 }).kind, 'find', 'a deed past the purse: the find');
-    eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30. Need 100 gp more.', 'and with no find, the nearest, all it needs');
+    eq(shelf({ home: short, purse: 300 }).words, 'Requires Copper Ore 20 and Normal Log 30. Need 100 gp more.', 'and with no find, the nearest, all it needs');
     eq([shelf({ equipment: noGloves, refill }).kind, shelf({ refill }).kind], ['find', 'refill'], 'a refill behind a find');
     eq(shelf({ ...all, equipment: bare, shop: { offers: [{ offer: 'shop.iron_belt', item: 'iron_belt', kind: 'gear', price: 200 }], bids: new Map() } }).kind, 'gear', 'gear first');
     const said = [shelf(all), bagRow, shelf({ refill })].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
@@ -1567,9 +1567,9 @@ async function runTests(M) {
     const see = (g) => g.map((x) => [x.kind, x.title, x.words, targetOf(x.place)]);
     const dummy = { hasHome: true, nextPrice: 150000, busy: null };
     const block = { available: true, why: null, price: 53616, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
-    eq(see(goals({ dummy, block })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
+    eq(see(goals({ dummy, block })), [['dummy', 'Next Purchase: House Dummy Skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
       ['block', 'Hunting block (53,616 gp)', '+2h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
-    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee. Need 100,000 gp more.', { win: 'house', tab: null, find: null }]],
+    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next Purchase: House Dummy Skill (150,000 gp)', 'Train at home, no hourly fee. Need 100,000 gp more.', { win: 'house', tab: null, find: null }]],
       'a purse short of both: the nearest goal with what it needs, and no block');
     eq(goals({ dummy, block: { ...block, available: false, why: 'block_limit' } }).map((x) => x.kind), ['dummy'], 'no block the server will not sell now, whatever price it carries');
     /* never a find (a drop is not bought): the bare gloves slot names nothing gold buys here, so the line is the deed it waits on */
@@ -1612,8 +1612,8 @@ async function runTests(M) {
     /* (the words read with their kept spaces as plain ones: each hero's count stays whole on its line, below) */
     const plain = (s) => String(s).replace(/ /g, ' ');
     /* Brannoc 31 Rat Tail at 6 and 5 Goblin Ear at 3 (201), Wren 10 Rat Tail and 3 Bat Wing at 4 (72): 273, all junk, each named with its stacks */
-    eq(sell && [sell.title, plain(sell.words), sell.count, sell.per.map((p) => p.slot)], ['Sell junk for 273 gp', 'Brannoc 2 stacks · Wren 2 stacks', 4, [0, 2]], 'the company\'s sale');
-    eq(dep && [dep.title, plain(dep.words), dep.per.map((p) => [p.slot, p.step.lines])], ['Deposit 2 stacks worth 27 gp', 'Brannoc 1 stack · Wren 1 stack', [[0, [{ item: 'troll_hide', qty: 1 }]], [2, [{ item: 'troll_hide', qty: 2 }]]]], 'the company\'s Deposit');
+    eq(sell && [sell.title, plain(sell.words), sell.count, sell.per.map((p) => p.slot)], ['Sell Junk for 273 gp', 'Brannoc 2 stacks · Wren 2 stacks', 4, [0, 2]], 'the company\'s sale');
+    eq(dep && [dep.title, plain(dep.words), dep.per.map((p) => [p.slot, p.step.lines])], ['Deposit 2 Stacks Worth 27 gp', 'Brannoc 1 stack · Wren 1 stack', [[0, [{ item: 'troll_hide', qty: 1 }]], [2, [{ item: 'troll_hide', qty: 2 }]]]], 'the company\'s Deposit');
     /* EACH HERO'S COUNT IN ITS UNIT (qa-late-1211 c: "Sell junk for 7,803 gp · Hollis 18 · Wren 16" beside a Level column read as Levels):
        Equip in pieces, Sell and Deposit in stacks, Always sell in items, one and many; and a wrap never parts a hero from its count (the
        2026-12-11 render: "Mirela" at a line's end, "6 pieces" on the next): no plain space inside a hero's part, the line breaks after a dot */
@@ -1630,9 +1630,9 @@ async function runTests(M) {
     eq(row(CC.companyTown([{ slot: 0, name: 'Brannoc', town: brannoc }, { slot: 1, name: 'Hollis', town: hollis }]), 'sell').words, 'Rat Tail and Goblin Ear', 'a row only the viewed hero has');
     eq(CC.companyTown([{ slot: 0, name: 'Brannoc', town: brannoc }]), brannoc, 'a hero alone keeps its own card');
     /* DONE STAYS for the company: pressed on this card and nothing left in any bag */
-    const did = new Map([['sell', 'Sell junk for 273 gp']]);
+    const did = new Map([['sell', 'Sell Junk for 273 gp']]);
     const after = CC.companyTown([{ slot: 0, name: 'Brannoc', town: jsteps({ bag: [], did }) }, { slot: 2, name: 'Wren', town: jsteps({ bag: [], did }) }]);
-    eq(row(after, 'sell') && [row(after, 'sell').done, row(after, 'sell').title], [true, 'Sell junk for 273 gp'], 'the company\'s row reads Done');
+    eq(row(after, 'sell') && [row(after, 'sell').done, row(after, 'sell').title], [true, 'Sell Junk for 273 gp'], 'the company\'s row reads Done');
     /* THE CREW: the account's other open heroes seated in the same party, home (a hero still hunting is not), slot order; none outside a party */
     const PID = '00000000-0000-4000-8000-00000000b002';
     const seat = (slot, hunting, party = PID) => ({ slot, read: (k) => (k === 'party' ? { id: party, self_seat: slot, members: [0, 1, 2, 3].map((s) => ({ seat: s, name: 'H' + s })) }
@@ -1784,9 +1784,9 @@ async function runTests(M) {
     eq(['left', 'party_member_left', 'died'].map((x) => WS.endReasonOf(wb(HOME), SID, x)).concat(WS.endReasonOf(wb(null), SID, 'party_member_left')), ['event_over', 'event_over', 'died', 'party_member_left'], 'whose end it was');
     eq(W.resultOf(gone.card()).figs.map((f) => [f.key, f.value]).slice(-1), [['points', '+420']], 'its figure on the summary');
     /* his room has one door, his panel's, so the card offers no Hunt again that only refuses */
-    eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt again');
+    eq([M.MD.huntAgainOf(gone.card()), !!M.MD.huntAgainOf(Object.assign({}, gone.card(), { hunt: 'mill_cellar' }))], [null, true], 'Hunt Again');
     /* ...and why it is off: while he is here, where the way in is; after his event, that it ended */
-    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from the World Boss panel', 'Event ended'], 'why Hunt again is off');
+    eq([true, false].map((live) => W.againOffWords(gone.card(), { read: (k) => (k === 'world_boss' ? { live, min_level: 13, marks: [], points: 420 } : null) })), ['Enter from the World Boss panel', 'Event ended'], 'why Hunt Again is off');
     /* THE RETURN CARD (played 2026-12-23: 11 h 37 min against him said only what the supplies cost): what ended the hunts, said once for a four of
        whom one has gone on to train, and the account's points with whether a reward waits */
     const AP = await import(u('src/shell/away-party.js'));

@@ -3082,7 +3082,7 @@ async function rules(M) {
       if (r.order[r.order.length - 1] !== 'auth') return 'a ' + what + ' leave held the sign-out: ' + r.order.join(' | ');
     }
     /* an answer that never comes is waited for ONE bounded wait (no hero is open here, so it is the only timer this sign-out
-       sets): long enough for a healthy answer, short enough that Sign out still feels like a press */
+       sets): long enough for a healthy answer, short enough that Sign Out still feels like a press */
     const due = [];
     const h = rig(() => new Promise(() => {}), { setTimer: (fn, ms) => { due.push({ fn, ms }); return due.length; }, clearTimer: () => {} });
     const out = h.acc.signOut();

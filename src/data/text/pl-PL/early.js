@@ -11,7 +11,6 @@ export const EARLY = {
   rc_offtank: 'Drugi tank',
   rc_healer: 'Uzdrowiciel',
   rc_ranger: 'Łowca',
-  rc_offtank: 'Drugi tank',
   rc_mage: 'Mag',
   rc_melee: 'Walka wręcz',
   rc_damage: 'Obrażenia',

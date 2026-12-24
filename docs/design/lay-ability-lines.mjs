@@ -1,6 +1,9 @@
-// after the merge: node lay-ability-lines.mjs <repo> : writes docs/design/new-ability-lines.json into the three ability.js files
+// after the merge: node docs/design/lay-ability-lines.mjs : writes new-ability-lines.mjs into the three src/data/text ability.js files (does_, hint_)
 import fs from 'node:fs';
-const R=process.argv[2],J=JSON.parse(fs.readFileSync(R+'/docs/design/new-ability-lines.json','utf8'));
-['','pt-BR/','pl-PL/'].forEach((d,i)=>{const p=R+'/src/data/text/'+d+'ability.js';let s=fs.readFileSync(p,'utf8');const nl=s.includes('\r\n')?'\r\n':'\n';const at=s.lastIndexOf('}');
-const rows=Object.entries(J).filter(([k])=>!s.includes('  does_'+k+':')).map(([k,v])=>"  does_"+k+": '"+v[i].replace(/'/g,"\\'")+"',").join(nl);
-fs.writeFileSync(p,s.slice(0,at)+rows+nl+s.slice(at));});
+import { EN, PT, PL } from './new-ability-lines.mjs';
+const q = (s) => "'" + s.replace(/'/g, "\\'") + "'";
+for (const [d, rows] of [['', EN], ['pt-BR/', PT], ['pl-PL/', PL]]) {
+  const p = 'src/data/text/' + d + 'ability.js', s = fs.readFileSync(p, 'utf8'), nl = s.includes('\r\n') ? '\r\n' : '\n', at = s.lastIndexOf('}');
+  const out = Object.entries(rows).filter(([k]) => !s.includes('  does_' + k + ':')).flatMap(([k, [does, hint]]) => ['  does_' + k + ': ' + q(does) + ','].concat(hint ? ['  hint_' + k + ': ' + q(hint) + ','] : []));
+  fs.writeFileSync(p, s.slice(0, at) + out.join(nl) + nl + s.slice(at));
+}

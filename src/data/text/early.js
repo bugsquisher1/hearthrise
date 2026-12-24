@@ -14,7 +14,6 @@ export const EARLY_TEXT = Object.freeze({
   rc_offtank: 'Off-Tank',
   rc_healer: 'Healer',
   rc_ranger: 'Ranger',
-  rc_offtank: 'Off-Tank',
   rc_mage: 'Mage',
   rc_melee: 'Melee',
   rc_damage: 'Damage',

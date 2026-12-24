@@ -106,7 +106,6 @@ export const IRONHUD = {
   cooldown_resets: 'Zerowanie czasu odnowienia',
   target_death: 'Śmierć celu',
   more_damage: '+{pct}% obrażeń',
-  taken: 'Otrzymywane obrażenia',
   taken_less: '−{pct}% przez {secs} s',
   taken_less_hits: '−{pct}% przez {n} [trafienie|trafienia|trafień] lub {secs} s',
   next_cast: 'Następne: {action}',

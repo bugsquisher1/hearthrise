@@ -267,6 +267,18 @@ Verified by `node tools/gen-gear.mjs` (the table above is its output, rounded) a
 | 26 | `kindling_wand` | Kindling Wand | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
 | 27 | `firstfell_hatchets` | Firstfell Hatchets | weapon, 120 | Hearth Chest, Platinum Key | (b) | Worrier III |
 | 28 | `flue_watch_crossbow` | Flue-Watch Crossbow | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
+| 29 | `eelwater_javelin` | Eelwater Javelin | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker II |
+| 30 | `ratcatchers_grimoire` | Ratcatcher's Grimoire | weapon, 20 | Hearth Chest, Bronze Key | (b) | Ram's Head II |
+| 31 | `thatchers_scythe` | Thatcher's Scythe | weapon, 20 | Hearth Chest, Bronze Key | (b) | File Breaker II |
+| 32 | `fordmark_javelin` | Fordmark Javelin | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
+| 33 | `well_wardens_grimoire` | Well-Warden's Grimoire | weapon, 60 | Hearth Chest, Silver Key | (b) | Ram's Head II |
+| 34 | `weir_scythe` | Weir Scythe | weapon, 60 | Hearth Chest, Silver Key | (b) | File Breaker II |
+| 35 | `last_bearer_javelin` | Last-Bearer Javelin | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
+| 36 | `death_roll_grimoire` | Death-Roll Grimoire | weapon, 100 | Hearth Chest, Gold Key | (b) | Ram's Head III |
+| 37 | `churchyard_scythe` | Churchyard Scythe | weapon, 100 | Hearth Chest, Gold Key | (b) | File Breaker III |
+| 38 | `plumb_line_javelin` | Plumb-Line Javelin | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
+| 39 | `sootbound_grimoire` | Sootbound Grimoire | weapon, 120 | Hearth Chest, Platinum Key | (b) | Ram's Head III |
+| 40 | `first_harvest_scythe` | First-Harvest Scythe | weapon, 120 | Hearth Chest, Platinum Key | (b) | File Breaker III |
 
 **The walk-through** (a new hero, only the steps before each one and the real data; every name grepped in `src/data`):
 

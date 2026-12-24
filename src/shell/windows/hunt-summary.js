@@ -26,6 +26,7 @@ import { runIntent, refusalWords } from '../intent-words.js';
 import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared, reserveEnd } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { WORLD_BOSS } from '../../data/world-boss.js';
+import { CLAN_BOSS } from '../../data/clan-boss.js';
 import { worldBossOf } from '../../session/world-boss.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
@@ -76,6 +77,7 @@ const blessAsked = (sc) => !!sc.asked && /^(bless|spare|room):|^leave$/.test(sc.
 /* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
 export const againOffWords = (cur, cs) => {
   if (cur.hunt === WORLD_BOSS.hunt) return (worldBossOf(cs) || {}).live ? refusalWords('world_boss_only') : t('boss.over');
+  if (cur.hunt === CLAN_BOSS.hunt) return refusalWords('clan_boss_only');
   const run = runRulesOf(cur.hunt);   // a run starts only at its own door, the Tower window's tabs
   if (run) return run.family === 'catacomb' ? t('catacomb.again_off') : t('tower.again_off');
   const room = roomOfHunt(cur.hunt);

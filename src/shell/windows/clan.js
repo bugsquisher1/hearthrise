@@ -25,6 +25,7 @@ import { skillName } from '../widgets/bits.js';
 import { CLAN_RULES } from '../../data/clans.js';
 import { CHAT_LIMITS } from '../../data/chat-channels.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
+import { actBoss, hasBoss, patchBoss } from './clan-boss-pane.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 
 /* THE NEW INTERFACE'S CLAN (?ui=iron, ./clan-iron.js) */
@@ -88,7 +89,7 @@ export function renderClan(ctx) {
     + '<div class="hcl-lead"><h3 class="hs-sub">' + esc(t('clan.absent_head')) + '</h3><dl class="hcl-facts"><dt class="hcl-away-l">' + esc(t('clan.absent_for'))
     + '</dt><dd class="hcl-away"></dd><dt class="hcl-wait-l"></dt><dd class="hcl-wait"></dd></dl>'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="claim"></button></div>'
-    + '<h3 class="hs-sub">' + esc(t('clan.roster_head')) + '</h3><ul class="hcl-list is-roster"></ul><p class="hh-empty hcl-alone">' + esc(t('clan.only_you')) + '</p>'
+    + '<div class="hcl-boss"></div><h3 class="hs-sub">' + esc(t('clan.roster_head')) + '</h3><ul class="hcl-list is-roster"></ul><p class="hh-empty hcl-alone">' + esc(t('clan.only_you')) + '</p>'
     + '<div class="hcl-admin"><h3 class="hs-sub hcl-req-head">' + esc(t('clan.requests_head')) + '</h3><ul class="hcl-list is-requests"></ul><h3 class="hs-sub">' + esc(t('clan.invite_head')) + '</h3>'
     + '<div class="hcl-line"><input type="text" class="hcl-field hcl-who" data-hs-act="who" maxlength="40" autocomplete="off" aria-label="' + esc(t('clan.invite_hint'))
     + '" placeholder="' + esc(t('clan.invite_hint')) + '"><button type="button" class="hh-tool" data-hs-act="invite">' + esc(t('clan.invite_go')) + '</button></div>'
@@ -205,6 +206,9 @@ function patchMine(body, ctx, st, r) {
   const lead = r.role === 'leader';
   const admin = lead || r.role === 'officer';
   patchAbsent(body, st, r);
+  /* the Clan Boss, over the members (his four presses: ./clan-boss-pane.js) */
+  if (hasBoss(ctx.character)) patchBoss(body.querySelector('.hcl-boss'), ctx, st, askStands(st, 'boss-call') ? t('controls.sure') : '');
+  else if (body.querySelector('.hcl-boss').firstChild) body.querySelector('.hcl-boss').textContent = '';
   rows(body.querySelector('.hcl-list.is-requests'), admin ? r.requests : [], {
     key: (p) => p.id,
     build: (p) => element(ctx.doc, '<li class="hcl-row"><b class="hcl-who-name"></b><small class="hcl-sub"></small><span class="hcl-acts">'
@@ -309,6 +313,8 @@ renderClan.act = function actClan(ctx, body, action, ev, el) {
     if (ev.type === 'keydown' && ev.key === 'Enter') { if (action === 'q') search(); else ask(); return true; }
     return false;
   }
+  const wait = (key, words, _verb, go) => { if (asksFirst(st, { key, words })) renderClan.patch(body, ctx); else go(); return true; };
+  if (actBoss(ctx, action, ev, el, wait, (p, done) => settle(ctx, body, st, p, done), st.pending)) return true;
   if (ev.type !== 'click') return false;
   const id = el.getAttribute('data-id');
   const r = st.roster;

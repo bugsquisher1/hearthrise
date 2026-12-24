@@ -772,6 +772,8 @@ export const MORE_WORDS = {
   'Mother Brannock kept the best hides and the money in here': 'Matka Brannock trzymała tu najlepsze skóry i pieniądze',
   'The Mill Pond': 'Młyński Staw',
   'World boss': 'Boss świata',
+  'The Great Drain': 'Wielki Odpływ',
+  'Clan boss': 'Boss klanu',
   'Swipe': 'Cios łapą',
   'Slam': 'Miażdżące uderzenie',
   'Mossback\'s Claw': 'Pazur Mossbacka',

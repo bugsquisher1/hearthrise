@@ -57,6 +57,8 @@ export const WORLD_BOSS_HUNTS = freeze([freeze({
   id: WORLD_BOSS.hunt, region: 'greenhaven', name: 'The Mill Pond', theme: 'World boss',
   worldBoss: true, band: freeze([WORLD_BOSS.minLevel, 200]), spawns: freeze([freeze({ monster: WORLD_BOSS.monster, w: 1 })]),
   family: 'Mammal', art: WORLD_BOSS.monster, travelS: 0, pull: 1, respawnMs: 15000 }), ...CLAN_BOSS_HUNTS]);
+/** Is `hunt` an event's room: one door of its own, and a hunt the event can send home. */
+export const isEventRoom = (hunt) => WORLD_BOSS_HUNTS.some((h) => h.id === hunt);
 
 /* HIS ROWS (monsters.js folds them in). On the formula (monster-formula.js) his health, blows and aim are the boss role's at the room's refLevel; the
    typed ones are the same row off the scale. No coin and no drops: the marks are the reward. `worldBoss` keeps him out of the Bestiary. His

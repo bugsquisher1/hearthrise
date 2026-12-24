@@ -17,7 +17,7 @@
 --   ACCOUNT's own row. No settle writes a shared row. Eight hours count, then the hunt is sent home.
 -- THE TICK (a minute): adds the rows up; marks an attack Broken once it is countered often enough (hr_hunt_instance_read then hands it to the engine for
 --   every party of that clan); marks the fall, lays out the Spoils; sends home who is done; after 24 hours resolves the claims.
--- THE SPOILS: two pieces for every three members who fought two hours. Each claims one; a server roll of 1 to 100 decides, plus 20 for each roll lost
+-- THE SPOILS: two pieces for every three members who fought two hours or were fighting him as he fell. Each claims one; a server roll of 1 to 100 decides, plus 20 for each roll lost
 --   since the account last won. Who claimed nothing is entered for its best upgrade; a piece nobody claimed goes to a member who has none.
 -- THE CACHES (hr_clan_boss_collect): one sealed ground cache for each two hours fought, win or lose.
 --
@@ -122,6 +122,7 @@ create table if not exists public.hr_clan_boss_fighters (
   fight_ms  bigint not null default 0 check (fight_ms >= 0),
   countered jsonb not null default '{}',
   caches    int not null default 0 check (caches >= 0),
+  may_claim boolean not null default false,  -- set as he falls: reward_hours fought, or fighting him then, so a clan that is quick locks nobody out
   joined_at timestamptz not null default now(),
   last_at   timestamptz not null default now(),
   primary key (fight_id, user_id),
@@ -274,7 +275,7 @@ declare r public.hr_clan_boss_rule%rowtype; v_lv int[]; v_n int; v_i int; v_c re
 begin
   -- CLAN-BOSS (2285-clan-boss.sql)
   select * into r from public.hr_clan_boss_rule q where q.id;
-  select array_agg(h.level order by gen_random_uuid()) into v_lv from public.hr_clan_boss_fighters h where h.fight_id = p_fight and h.fight_ms >= r.reward_hours * 3600000::bigint;
+  select array_agg(h.level order by gen_random_uuid()) into v_lv from public.hr_clan_boss_fighters h where h.fight_id = p_fight and h.may_claim;
   v_n := coalesce(cardinality(v_lv), 0) * r.spoils_of / r.spoils_per;
   for v_i in 1..v_n loop
     v_s := null;
@@ -326,7 +327,7 @@ begin
   select * into f from public.hr_clan_boss_fights q where q.id = p_fight;
   insert into public.hr_clan_boss_claims (fight_id, user_id, n, auto)
     select p_fight, q.user_id, q.n, true from (select x.user_id, public.hr_clan_boss_fit(p_fight, x.user_id) as n from public.hr_clan_boss_fighters x
-      where x.fight_id = p_fight and x.fight_ms >= r.reward_hours * 3600000::bigint
+      where x.fight_id = p_fight and x.may_claim
         and not exists (select 1 from public.hr_clan_boss_claims c where c.fight_id = p_fight and c.user_id = x.user_id)) q where q.n is not null;
   update public.hr_clan_boss_claims c set roll = public.hr_clan_boss_die(r.roll_max),
          bonus = coalesce((select l.bonus from public.hr_clan_boss_luck l where l.user_id = c.user_id), 0) where c.fight_id = p_fight and c.roll is null;
@@ -335,7 +336,7 @@ begin
     select c.user_id, c.roll + c.bonus into v_w, v_roll from public.hr_clan_boss_claims c where c.fight_id = p_fight and c.n = s.n
      order by c.roll + c.bonus desc, c.roll desc, c.at, c.user_id limit 1;
     if v_w is null then
-      select x.user_id into v_w from public.hr_clan_boss_fighters x where x.fight_id = p_fight and x.fight_ms >= r.reward_hours * 3600000::bigint
+      select x.user_id into v_w from public.hr_clan_boss_fighters x where x.fight_id = p_fight and x.may_claim
          and not exists (select 1 from public.hr_clan_boss_spoils o where o.fight_id = p_fight and o.winner = x.user_id) order by gen_random_uuid() limit 1;
     end if;
     continue when v_w is null;
@@ -409,6 +410,8 @@ begin
     select coalesce(jsonb_agg(jsonb_build_object('u', x.user_id, 'name', public.hr_social_name(x.user_id), 'level', x.level, 'heroes', x.heroes, 'ms', x.fight_ms,
              'points', x.milli / 1000) order by x.milli desc, x.joined_at), '[]'::jsonb) into v_board from public.hr_clan_boss_fighters x where x.fight_id = f.id;
     if f.size > 0 and v_sum >= f.size then
+      update public.hr_clan_boss_fighters x set may_claim = true where x.fight_id = f.id and (x.fight_ms >= r.reward_hours * 3600000::bigint
+        or (x.milli > 0 and exists (select 1 from public.hunt_sessions hs where hs.user_id = x.user_id and hs.hunt_id = r.hunt_id and hs.ended_at is null and hs.leave_at is null)));
       v_n := public.hr_clan_boss_lay(f.id);
       update public.hr_clan_boss_fights q set dealt = v_sum, counts = v_counts, broken = f.broken, board = v_board, fell_at = least(now(), q.ends),
              claims_end = case when v_n > 0 then now() + make_interval(hours => r.claim_hours) end, closed_at = case when v_n = 0 then now() end where q.id = f.id;
@@ -614,7 +617,7 @@ begin
   select * into f from public.hr_clan_boss_fights q where q.id = x.fight_id for share;
   if f.id is null or f.fell_at is null or f.closed_at is not null or f.claims_end <= now() then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'clan_boss_no_claims')); end if;
-  if x.fight_ms < r.reward_hours * 3600000::bigint then
+  if not x.may_claim then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'clan_boss_short', 'need', r.reward_hours)); end if;
   if p_piece is null then
     delete from public.hr_clan_boss_claims c where c.fight_id = f.id and c.user_id = v_uid;
@@ -676,7 +679,7 @@ begin
       'spoils', (select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('n', s.n, 'base', s.base, 'slot', s.slot, 'il', s.item_level, 'rarity', s.rarity, 'traits', s.traits, 'signature', s.signature_id,
           'winner', s.winner_name, 'roll', s.won_roll, 'claims', (select jsonb_agg(public.hr_social_name(c.user_id) order by c.at) from public.hr_clan_boss_claims c where c.fight_id = f.id and c.n = s.n))) order by s.n), '[]'::jsonb)
           from public.hr_clan_boss_spoils s where s.fight_id = f.id)) end,
-    'mine', case when v_mine then jsonb_build_object('ms', x.fight_ms, 'points', x.milli / 1000, 'heroes', x.heroes, 'may_claim', f.fell_at is not null and f.closed_at is null and f.claims_end > now() and x.fight_ms >= r.reward_hours * 3600000::bigint,
+    'mine', case when v_mine then jsonb_build_object('ms', x.fight_ms, 'points', x.milli / 1000, 'heroes', x.heroes, 'may_claim', f.fell_at is not null and f.closed_at is null and f.claims_end > now() and x.may_claim,
       'piece', (select c.n from public.hr_clan_boss_claims c where c.fight_id = f.id and c.user_id = p_user)) end,
     'owed', (select jsonb_build_object('item', public.hr_clan_boss_cache(q.level), 'qty', q.fight_ms / (r.reward_hours * 3600000::bigint) - q.caches) from public.hr_clan_boss_fighters q
               where q.user_id = p_user and q.fight_ms / (r.reward_hours * 3600000::bigint) > q.caches order by q.week limit 1),
@@ -726,7 +729,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 -- (e) THE CREDIT: falls, time and countered attacks land on the account's row; no more than the cooldown allows; nothing past the eighth hour; an
 --     impossible count of falls is refused; every other clan's hunt is untouched
 -- (f) THE TICK: an attack breaks once and the engine's read names it; the fall lays 2 pieces for 3 fighters, once, and sends the hunts home
--- (g) THE CLAIMS: a member under two hours may not; the higher total wins the piece, who claimed nothing still rolls or takes what is left, the
+-- (g) THE CLAIMS: a member who may not is refused, one a minute into the fight as he falls may; the higher total wins the piece, who claimed nothing still rolls or takes what is left, the
 --     loser's luck grows by 20 and the winners' is 0, a second resolve moves nothing
 -- (h) THE CACHES: one for each two hours, once; a full Storage takes nothing
 do $chk$
@@ -815,7 +818,8 @@ begin
       raise exception 'clan-boss §6(f): Broken reads %', public.hr_clan_boss_broken(c_u[2]); end if;
     if not exists (select 1 from public.hr_world_boss_hunts where user_id = c_u[1] and home_at is not null) or exists (select 1 from public.hr_world_boss_hunts where user_id = c_u[2]) then
       raise exception 'clan-boss §6(f): the eighth hour did not send its hunt home, or another''s went'; end if;
-    update public.hr_clan_boss_fighters set fight_ms = 2 * 3600000 where user_id in (c_u[2], c_u[3]);
+    update public.hr_clan_boss_fighters set fight_ms = 2 * 3600000 where user_id = c_u[2];
+    update public.hr_clan_boss_fighters set fight_ms = 60000, milli = 1000 where user_id = c_u[3];   -- a minute in, and still fighting him as he falls
     update public.hr_clan_boss_fights set size = 1 where id = f.id;
     perform public.hr_clan_boss_tick(); perform public.hr_clan_boss_tick();
     select * into f from public.hr_clan_boss_fights where id = f.id;
@@ -828,9 +832,9 @@ begin
     for v_i in 1..3 loop
       perform set_config('request.jwt.claim.sub', c_u[v_i]::text, true), set_config('request.jwt.claims', jsonb_build_object('sub', c_u[v_i], 'role', 'authenticated')::text, true);
       if v_i = 1 then
-        update public.hr_clan_boss_fighters set fight_ms = 60000 where user_id = c_u[1];
-        if public.hr_clan_boss_claim(0, 1, gen_random_uuid())->>'error' is distinct from 'clan_boss_short' then raise exception 'clan-boss §6(g): a minute''s fight claimed'; end if;
-        update public.hr_clan_boss_fighters set fight_ms = r.cap_hours * 3600000::bigint where user_id = c_u[1];
+        update public.hr_clan_boss_fighters set may_claim = false where user_id = c_u[1];
+        if public.hr_clan_boss_claim(0, 1, gen_random_uuid())->>'error' is distinct from 'clan_boss_short' then raise exception 'clan-boss §6(g): a member who may not claimed'; end if;
+        update public.hr_clan_boss_fighters set may_claim = true where user_id = c_u[1];
         if public.hr_clan_boss_claim(0, 9, gen_random_uuid())->>'error' is distinct from 'clan_boss_no_piece' then raise exception 'clan-boss §6(g): a piece that is not there was claimed'; end if;
       end if;
       v := public.hr_clan_boss_claim(0, 1, gen_random_uuid());

@@ -4,6 +4,7 @@
 export const ART = {
   'Porão do Moinho': 'o',
   'O Lago do Moinho': 'o',
+  'O Grande Bueiro': 'o',
   'Beira do Espinheiro': 'a',
   'Toca dos Goblins': 'a',
   'Acampamento da Serra': 'o',

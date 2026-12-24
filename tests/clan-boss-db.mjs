@@ -179,8 +179,15 @@ async function fightArm(boot) {
   if ((await viewOf(db, A)).fight.attacks.find((a) => a.id === FIRST).counter === null) bad.push('CB-BROKEN a broken attack\'s Counter is still hidden');
 
   /* CB-FALL */
-  await db.query('update public.hr_clan_boss_fighters set fight_ms = $1', [4.5 * HOUR]);
+  await db.query('update public.hr_clan_boss_fighters set fight_ms = case when user_id = $1 then $2::bigint else $3::bigint end', [A, 4.5 * HOUR, HOUR]);
   await db.query('update public.hr_clan_boss_fights set size = dealt + 1');
+  /* one hour is no claim for a member already home as he falls; it is one for a member still in his room */
+  await db.query('begin');
+  await db.query('update public.hunt_sessions set leave_at = now() where user_id = $1 and ended_at is null', [B]);
+  await tick(db);
+  const early = await q(db, 'select user_id from public.hr_clan_boss_fighters where may_claim');
+  await db.query('rollback');
+  if (!same(early.map((x) => x.user_id), [A])) bad.push('CB-FALL a member an hour in and already home may claim, or the other may not: ' + JSON.stringify(early));
   await tick(db); await tick(db);
   const f = await fight();
   if (!f.fell_at || await lines(db, 'fell in the Great Drain%') !== 1) return [...bad, 'CB-FALL he lost all his Health and stands, or fell ' + await lines(db, 'fell in the Great Drain%') + ' times'];
@@ -251,8 +258,10 @@ const MUTANTS = [
   { name: 'a settle forgets the points before it', arm: 'fight', fn: CREDIT, find: 'set milli = h.milli + ', repl: 'set milli = ', want: /CB-/ },
   { name: 'the eighth hour is not the last', arm: 'fight', fn: CREDIT, find: 'least(v_ms, r.cap_hours * 3600000::bigint - x.fight_ms)', repl: 'v_ms', want: /CB-HOURS past/ },
   { name: 'the engine is not told what is broken', arm: 'fight', fn: F('hr_clan_boss_broken', 'uuid'), find: "e.value->'id' order by", repl: "'\"none\"'::jsonb order by", want: /CB-BROKEN/ },
-  { name: 'an attack breaks every minute', arm: 'fight', fn: TICK, find: "or f.broken @> jsonb_build_array(jsonb_build_object('id', a.attack_id))", repl: '', want: /CB-BROKEN one break/ },
-  { name: 'he falls again every minute', arm: 'fight', fn: TICK, find: 'fell_at = least(now(), q.ends)', repl: 'fell_at = null', want: /CB-FALL/ },
+  { name: 'an attack breaks every minute', arm: 'fight', fn: TICK, find: "or f.broken @> jsonb_build_array(jsonb_build_object('id', a.attack_id))", repl: '', want: /CB-BROKEN one break|more than one row/ },
+  { name: 'he falls again every minute', arm: 'fight', fn: TICK, find: 'fell_at = least(now(), q.ends)', repl: 'fell_at = null', want: /CB-FALL|hr_clan_boss_spoils_pkey/ },
+  { name: 'only two hours make a claim', arm: 'fight', fn: TICK, find: 'or (x.milli > 0 and', repl: 'or (x.milli < 0 and', want: /CB-FALL|CB-SPOILS/ },
+  { name: 'who left early claims too', arm: 'fight', fn: TICK, find: 'or (x.milli > 0 and', repl: 'or (x.milli > 0 or', want: /CB-FALL a member an hour/ },
   { name: 'a lost roll leaves no bonus', arm: 'fight', fn: F('hr_clan_boss_resolve', 'uuid'), find: 'set bonus = l.bonus + excluded.bonus', repl: 'set bonus = 0', also: { find: 'select c.user_id, r.luck_each', repl: 'select c.user_id, 0' }, want: /CB-SPOILS the bonuses/ },
   { name: 'the caches are paid on every press', arm: 'fight', fn: F('hr_clan_boss_collect', 'integer,uuid'), find: 'set caches = q.caches + v_due', repl: 'set caches = q.caches', want: /CB-CACHE/ },
 ];

@@ -58,6 +58,7 @@ import { BOOK } from './book.js';
 import { FIELDNOTES } from './fieldnotes.js';
 import { MARKET } from './market.js';
 import { WORLD_BOSS } from './boss.js';
+import { CLAN_BOSS_TEXT } from './clanboss.js';
 import { WIDGETS } from './widgets.js';
 import { PANES } from './panes.js';
 import { TOWN } from './town.js';
@@ -175,6 +176,7 @@ const SURFACES = {
   fieldnotes: FIELDNOTES,
   market: MARKET,
   boss: WORLD_BOSS,
+  clanboss: CLAN_BOSS_TEXT,
   widgets: WIDGETS,
   panes: PANES,
   town: TOWN,

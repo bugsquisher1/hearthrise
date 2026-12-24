@@ -24,7 +24,7 @@ import { townActivityWords, huntName } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
 import { trainingOf as trainingHuntOf } from '../data/training.js';
-import { WORLD_BOSS } from '../data/world-boss.js';
+import { isEventRoom } from '../data/world-boss.js';
 import { jobRecipes } from '../core/trades.js';
 import { skillName } from './widgets/bits.js';
 
@@ -133,7 +133,7 @@ export function thenValue(cs) {
 /** The running session's own plan, or '' when none runs or the server has not said (played on v0.3.40: the yard said "When stamina runs out ..."). Pure. */
 export function thenWords(cs) {
   const a = huntAfterOf(cs);
-  return a && a.now ? planWords(a.now.choice, a.now.skill, jobAfter(cs, a), (huntOf(cs) || {}).huntId === WORLD_BOSS.hunt) : '';
+  return a && a.now ? planWords(a.now.choice, a.now.skill, jobAfter(cs, a), isEventRoom((huntOf(cs) || {}).huntId)) : '';
 }
 
 /* Why a town job did not start again, by the server's word; any other refusal reads as `done_work_no`. */

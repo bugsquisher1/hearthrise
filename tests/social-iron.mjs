@@ -24,6 +24,8 @@
 //   SO-9  a friend asked into a full party: who makes room reads whole on its own seat, and the foot's line stands beside its presses, none cut
 //   SO-10 the party's leader is this account's hero, on screen or not: Choose Hunting Ground stands and nobody is awaited; a friend's hero leads: the wait
 //         and no press; and the party a refused Start left in town offers Hunts on its leader (town review T81, T83)
+//   SO-13 the Clan Boss's tab (src/shell/windows/clan-boss-pane.js), in both looks: no section, no tab; the Call asks first and only for who may; Send Party, a claim,
+//         a withdrawal and Collect Reward send ONE intent each, with the piece pressed; a member out of fight time reads why the press is off; an unlearned Counter reads Unknown
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-73 | Party, Friends, Clan and Leaderboards under the new interface - drawn and in view, removals and gold ask first
@@ -115,7 +117,8 @@ const LOOK = (q) => {
 };
 async function looks(open, shot, fails) {
   const camp = S.party(), VIEWS = [['hunt-party', camp, {}, ['[data-tab="more"]', '[data-tab="invites"]']], ['hunt-party', S.invited, {}, ['[data-tab="invites"]']], ['friends', S.party(), {}, ['[data-tab="requests"]', '[data-tab="blocked"]']],
-    ['clan', S.alone, {}, ['[data-tab="requests"]', '[data-tab="sent"]']], ['clan', rich, { hr_clan_roster: S.clanless }, ['[data-tab="found"]']], ['honor', S.alone, {}, ['[data-board="gold_given"]', '[data-board="trade:mining"]']]];
+    ['clan', S.alone, {}, ['[data-tab="requests"]', '[data-tab="sent"]']], ['clan', rich, { hr_clan_roster: S.clanless }, ['[data-tab="found"]']], ['honor', S.alone, {}, ['[data-board="gold_given"]', '[data-board="trade:mining"]']],
+    ['clan', S.clanBoss('idle'), {}, ['[data-tab="boss"]']], ['clan', S.clanBoss('live'), {}, ['[data-tab="boss"]']], ['clan', S.clanBoss('fell'), {}, ['[data-tab="boss"]']]];
   /* town at each size, then a hunt at the two smallest: the window starts under the hunt's plate, 86 px shorter. Two pages at a time (each is a
      browser context of its own), so the sizes cost half the wait */
   const jobs = [...[...SIZES, ...BETWEEN].map((v) => [v, false]), [SMALL, true], [BETWEEN[1], true]].flatMap(([viewport, hunt]) => VIEWS.map((view, i) => ({ viewport, hunt, view, i })))
@@ -254,6 +257,62 @@ async function clanRules(open, fails) {
     await n.asks(async () => { await n.act('cl-found'); await n.page.waitForTimeout(400); }, /Found Ash Company for 100,000 gp\?/, /^hr_clan_found/, (b) => JSON.stringify(b).includes('Ash Company') && JSON.stringify(b).includes('100000'));
   }
   await n.done();
+}
+
+const RPC_OK = Object.fromEntries(['call', 'enter', 'claim', 'collect'].map((v) => ['hr_clan_boss_' + v, v === 'collect' ? { ok: true, paid: { item: 'cache_hasks_ford', qty: 1 } } : { ok: true }]));
+async function bossRules(open, fails, shot) {
+  const at = async (stand, o = {}, more = {}) => {
+    const r = await up(open, fails, 'SO-13', 'clan', S.clanBoss(stand, more), { rpc: RPC_OK, ...o });
+    if (r.ok && o.iron !== false) await r.click('[data-tab="boss"]');
+    return r;
+  };
+  const one = async (r, press, re, want, what) => {
+    const n = r.srv.sent(re).length;
+    await press();
+    await r.page.waitForTimeout(400);
+    const b = r.srv.sent(re).slice(n);
+    if (b.length !== 1 || !want(b[0][1])) fails.push('SO-13 ' + what + ' sent ' + JSON.stringify(b));
+  };
+  const plain = await up(open, fails, 'SO-13', 'clan', S.alone);
+  if (plain.ok && await plain.has('[data-tab="boss"]')) fails.push('SO-13 the tab stands with no section from the server');
+  await plain.done();
+
+  const c = await at('idle');
+  if (c.ok) await c.asks(() => c.act('cb-call'), /Call the Rat King\?/, /^hr_clan_boss_call$/, (b) => b.p_slot === 0 && !!b.p_idem);
+  await c.done();
+  const m = await at('idle', {}, { can_call: false });
+  if (m.ok && await m.has('[data-hs-act="cb-call"]')) fails.push('SO-13 a member who may not call has the press');
+  await m.done();
+
+  const l = await at('live', {}, { min_level: 1 });
+  if (l.ok) {
+    const page = await l.words('.so-cb');
+    for (const re of [/Broken by Wren/, /310 \/ 500/, /Tail Lash Counter: Unknown/, /Heroes Fighting 12/, /41%/]) if (!re.test(page)) fails.push('SO-13 the fight reads ' + JSON.stringify(page) + ', no ' + re);
+    await shot(l.page, 'social-iron-clan-boss-send');
+    await one(l, () => l.act('cb-enter'), /^hr_clan_boss_enter$/, (b) => b.p_slot === 0 && !!b.p_idem, 'Send');
+  }
+  await l.done();
+  const spent = await at('live', {}, { min_level: 1, mine: { ms: 8 * 3600000, points: 1, heroes: 1, may_claim: false, piece: null } });
+  if (spent.ok && (!/No fight time left this week/.test(await spent.words('.so-foot')) || !await spent.has('[data-hs-act="cb-enter"]:disabled'))) fails.push('SO-13 a member out of fight time reads ' + JSON.stringify(await spent.words('.so-foot')));
+  await spent.done();
+
+  const f = await at('fell');
+  if (f.ok) {
+    await one(f, () => f.act('cb-claim', '[data-n="2"]'), /^hr_clan_boss_claim$/, (b) => b.p_piece === 2, 'Claim');
+    await one(f, () => f.act('cb-claim', '[data-n="none"]'), /^hr_clan_boss_claim$/, (b) => 'p_piece' in b && b.p_piece === null, 'Withdraw');
+    await one(f, () => f.act('cb-collect'), /^hr_clan_boss_collect$/, () => true, 'Collect Reward');
+    if (!/Sent to Storage: Hask's Toll Chest ×1/.test(await f.words('.so-foot'))) fails.push('SO-13 Collect Reward says ' + JSON.stringify(await f.words('.so-foot')));
+  }
+  await f.done();
+  /* today's window (phones): the same facts and presses over the members */
+  const o = await at('fell', { iron: false });
+  if (o.ok) {
+    const page = await o.words('.hcl-boss');
+    if (!/Barrow Knight's Blade/.test(page) || !/Claims Close In/.test(page)) fails.push('SO-13 today\'s window reads ' + JSON.stringify(page));
+    await one(o, () => o.act('cb-claim', '[data-n="2"]'), /^hr_clan_boss_claim$/, (b) => b.p_piece === 2, 'a claim in today\'s window');
+    await shot(o.page, 'social-today-clan-boss');
+  }
+  await o.done();
 }
 
 async function honorRules(open, fails) {
@@ -500,6 +559,7 @@ async function checks(overrides, shots, opts) {
     if (runs('SO-2')) all.push(() => partyRules(open, fails, shot));
     if (runs('SO-3')) all.push(() => friendRules(open, fails));
     if (runs('SO-4')) all.push(() => clanRules(open, fails));
+    if (runs('SO-13')) all.push(() => bossRules(open, fails, shot));
     if (runs('SO-5')) all.push(() => honorRules(open, fails));
     if (runs('SO-6')) all.push(() => switchOff(open, fails));
     if (runs('SO-7')) all.push(() => kept(open, fails));
@@ -524,6 +584,10 @@ const MUTANTS = [
   ['SO-3 a friend who trains hunts in the Training Yard', 'src/shell/windows/friends-iron.js', "return byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'return byWords(d, '],
   ['SO-3 the facts of a friend who trains say Hunting', 'src/shell/windows/friends-iron.js', "hunting ? byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'hunting ? byWords(d, '],
   ['SO-4 a member who trains hunts in the Training Yard', 'src/shell/windows/clan-iron.js', "return (trainingPhrase(d.hunt) || {}).doing || ", 'return '],
+  ['SO-13 the tab stands without a section', 'src/shell/windows/clan-boss-pane.js', 'return !!b && (b.clan || !!b.owed);', 'return true;'],
+  ['SO-13 a withdrawal claims the piece again', 'src/shell/windows/clan-boss-pane.js', "s.press === 'claim' ? s.n : 'none' } }) : '')", "s.n } }) : '')"],
+  ['SO-13 a member out of fight time is sent', 'src/shell/windows/clan-boss-pane.js', "if (b.mine && b.mine.ms >= b.capMs) return refusalWords('clan_boss_hours');", ''],
+  ['SO-13 every member may call', 'src/shell/windows/clan-boss-pane.js', "m.call = b.canCall ? { off: false } : null;", 'm.call = { off: false };'],
   ['SO-4 a full clan can be joined', 'src/shell/windows/clan-iron.js', "if (isFull(c)) return no + IK.btn(t('clan.full'), { off: true });", ''],
   ['SO-5 the wrong board is read', 'src/shell/windows/honor-iron.js', "pick(el.getAttribute('data-board'));", "pick('skill:magic');"],
   ['SO-6 the new windows are drawn for everyone', 'src/shell/windows/social-iron/door.js', 'on: (doc) => uiIron(doc),', 'on: () => true,'],

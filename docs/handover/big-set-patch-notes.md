@@ -47,3 +47,32 @@ Goes into CHANGELOG.md under the set's version when it ships. Every line needs o
 **Faster Inventory.** Selecting items no longer lags.
 
 **Open hunts start again.** A hunt that was running during the update starts once more at the Depth it began on. XP and loot from before the update are kept.
+
+---
+
+# The Discord post for the big set, a draft
+
+Tyler, 2026-12-24: "you gotta stop using AI voice in the discord lol". Short, casual, "I", no bold headlines, Discord timestamps for any time.
+
+Big one today. v0.3.44 is live.
+
+Every weapon type has its own abilities now, crossbows included. Talents are completely redone too, so you get all your points back to spend again. If you had Auto-Allocate on, it already picked for you, go check what it did.
+
+Crossbows only fire bolts now. If your hero was using arrows in one, I swapped them for bolts, so you shouldn't have to do anything. Arrows in Storage stay arrows.
+
+Your heroes also share food and drink through Storage, so no more passing trout around.
+
+Some other stuff:
+- Bold can go down to Depth 25 if you set a Depth Limit. You will probably die.
+- Rares, Very Rares and Signatures have better stats
+- imbuements are free to put on and twice as strong
+- tanks in heavy armor are tankier
+- 8 new Traits
+- you can finally select a bunch of Rares at once and sell or deposit them
+- Sell Spare Gear works again
+- beating the Rat King through Call Out counts for Tamsin's task
+- buying extra hunting hours and the stronger Shop runes costs a bit more
+
+If you were out hunting when it went live, that hunt started over from its first Depth. You kept your XP and loot.
+
+Refresh the page to get it. If something looks broken, tell me here.

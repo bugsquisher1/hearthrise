@@ -3,6 +3,9 @@
 // POST A RELEASE NOTE TO THE DISCORD CHANGELOG CHANNEL.
 //
 //   node tools/post-changelog.mjs <message-file> [--dry-run]
+//   node tools/post-changelog.mjs <message-file> --edit <message id> [--dry-run]     put these words in a post it made before
+//
+// A post prints its message id: keep it, a webhook can only edit a post whose id is known.
 //
 // The webhook URL lives at ~/.hearthrise/changelog-webhook and MUST NOT be
 // committed — the repo's secret guard fails the build on a webhook URL in
@@ -21,10 +24,16 @@ const DISCORD_CONTENT_LIMIT = 2000;
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
-const msgPath = args.find((a) => !a.startsWith('--'));
+const editAt = args.indexOf('--edit');
+const editId = editAt >= 0 ? args[editAt + 1] : null;
+if (editAt >= 0 && !/^\d{15,22}$/.test(editId || '')) {
+  console.error('REFUSED: --edit needs the message id (the last number of its link).');
+  process.exit(1);
+}
+const msgPath = args.find((a) => !a.startsWith('--') && a !== editId);
 
 if (!msgPath) {
-  console.error('usage: node tools/post-changelog.mjs <message-file> [--dry-run]');
+  console.error('usage: node tools/post-changelog.mjs <message-file> [--edit <message id>] [--dry-run]');
   process.exit(1);
 }
 
@@ -56,15 +65,16 @@ if (!fs.existsSync(hookPath)) {
 }
 const webhook = fs.readFileSync(hookPath, 'utf8').trim();
 
-const res = await fetch(webhook, {
-  method: 'POST',
+const res = await fetch(editId ? `${webhook}/messages/${editId}` : `${webhook}?wait=true`, {
+  method: editId ? 'PATCH' : 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ content }),
 });
 
 // Never echo the response body verbatim — a Discord error can quote the URL.
 if (res.ok) {
-  console.log(`\nPOSTED — HTTP ${res.status}`);
+  const id = editId || (await res.json().catch(() => ({}))).id;
+  console.log(`\n${editId ? 'EDITED' : 'POSTED'} — HTTP ${res.status}, message id ${id || 'unknown'}`);
 } else {
   console.error(`\nFAILED — HTTP ${res.status} ${res.statusText}`);
   process.exit(1);

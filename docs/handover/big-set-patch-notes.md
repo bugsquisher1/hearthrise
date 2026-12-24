@@ -74,4 +74,6 @@ Also:
 
 If you were out hunting, that hunt started over from its first Depth. You kept the XP and loot.
 
+Christmas stuff is up too: there's a tree by the Hearth, it snowed in town, and you get 25% extra Level XP from <t:1798178400:f> to <t:1798869600:f>.
+
 Refresh to get it. If something looks broken, tell me here.

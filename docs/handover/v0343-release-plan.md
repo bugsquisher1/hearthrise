@@ -72,9 +72,9 @@ To undo: the step back, the old engine right after it, then the old site. With t
   (checked 2026-12-24 with `deploy-edge.local.mjs --keep-live`). To put it back: `rollback.local.mjs edge --to <that hash> --go`.
 - The old site is main at `2ead1fb0e66925447a21be4a6aff0ebf4fafd660` (v0.3.43): `rollback.local.mjs client --to <that commit> --go`.
 - 1946 waits until the keep tool is named here and the rehearsal has passed on the final commit.
-- NOTHING goes live before Tyler's own yes, given in the thread that asks.
+- Tyler's yes: 2026-12-24 07:15 UTC. Ask the coordinator right before the first server file, in case Tyler answered about 1930's price.
 
-### The night, in order (only after Tyler's own yes; tool on claude/project-thread-7wtm4v, `tools/step-back.local.mjs`, restore-runbook.md A3)
+### The night, in order (Tyler, 2026-12-24 07:15 UTC: "Push the big update as soon as possible"; tool on claude/project-thread-7wtm4v, `tools/step-back.local.mjs`, restore-runbook.md A3)
 
 1. `node tools/deploy-edge.local.mjs --pack a7248c65cac6680c6dcd4c0211fcba7dcf8a878bbf77ce34d7f6246a4324aa64` (a dry run: the old engine is kept).
 2. No called or keyed boss fight is running.
@@ -83,6 +83,7 @@ To undo: the step back, the old engine right after it, then the old site. With t
 5. `node tools/step-back.local.mjs back --try`: the way back runs on live, is checked and rolled back. Saves wait about a second.
    REFUSED: STOP. The site does not go out; tell the coordinator.
 6. The site.
+   Steps 4 to 6 are one command: `node tools/ship-release.local.mjs X.Y.Z --try-back --go` (it stops before the site if step 5 is refused).
 7. About 10 minutes after the engine: 1956 a second time.
 
 To undo: `step-back.local.mjs back --go`, then at once `rollback.local.mjs edge --go`, then `rollback.local.mjs client --go`.

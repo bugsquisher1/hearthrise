@@ -153,6 +153,7 @@ function gate(walks) {
       for (const [k, x] of v.rows) if (valueSentence(x)) hit(size, v.view, 'value-sentence', JSON.stringify(k + '   ' + x));
       v.lines.forEach((l) => told.add(l));
       if (aside) continue;
+      if (only) console.log(`${size} ${v.view}: ${v.score} (${v.words} words, ${v.numbers} numbers, ${v.presses} presses), the baseline is ${(base[size] || {})[v.view] ?? 'not set'}`);
       if (argv.includes('--write')) (base[size] ??= {})[v.view] = v.score;
       else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
     }

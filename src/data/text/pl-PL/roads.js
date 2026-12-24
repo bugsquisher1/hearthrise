@@ -136,7 +136,6 @@ export const ROADS = {
   weapon_restoration: 'Kostur',
   weapon_destruction: 'Różdżka',
   points_n: '{count} [punkt|punkty|punktów]',
-  no_points: 'Brak punktów',
   map_label: 'Mapa talentów',
   tab_talent: 'Wybrany talent',
   tab_bonuses: 'Aktywne premie',

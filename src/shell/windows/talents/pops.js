@@ -101,7 +101,7 @@ function commitPop(v, sc) {
 
 function weaponsPop(v) {
   return { title: t('roads.weapon_types'), wide: true, acts: [], parts: WEAPONS.map((w) => { const n = spentRoad(buildOf(v.tl, w));
-    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : t('roads.no_points'), on: !v.isHearth && w === v.weapon }; }) };
+    return { p: 'choice', act: 'tl-view', attrs: { 'data-view': w }, icon: ['weapon', w], name: weaponName(w), small: w === v.tl.hand ? t('roads.equipped') : n ? t('roads.points_n', { count: n }) : '', on: !v.isHearth && w === v.weapon }; }) };
 }
 
 export function popOf(v, sc, now) {

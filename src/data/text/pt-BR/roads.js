@@ -136,7 +136,6 @@ export const ROADS = {
   weapon_restoration: 'Cajado',
   weapon_destruction: 'Varinha',
   points_n: { one: '{count} Ponto', other: '{count} Pontos' },
-  no_points: 'Sem Pontos',
   map_label: 'Mapa de Talentos',
   tab_talent: 'Talento',
   tab_bonuses: 'Bônus Ativos',

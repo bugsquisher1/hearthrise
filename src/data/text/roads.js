@@ -144,7 +144,6 @@ export const ROADS_TEXT = Object.freeze({
   weapon_restoration: 'Staff',
   weapon_destruction: 'Wand',
   points_n: Object.freeze({ one: '{count} Point', other: '{count} Points' }),
-  no_points: 'No Points',
   map_label: 'Talent Map',
   tab_talent: 'Talent',
   tab_bonuses: 'Active Bonuses',

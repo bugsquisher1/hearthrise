@@ -44,11 +44,12 @@ end $mig$;
 
 revoke all on function public.hr_create_character__as(integer, text) from public, anon, authenticated;
 
--- ── §4 SELF-CHECK (CLAUDE.md §4): properties asserted by EXECUTING, on two probe accounts, rolled back ─────────
+-- ── §4 SELF-CHECK (CLAUDE.md §4): properties asserted by EXECUTING, on three probe accounts, rolled back ─────────
 do $check$
 declare
   c_a   uuid := gen_random_uuid();
   c_b   uuid := gen_random_uuid();
+  c_c   uuid := gen_random_uuid();
   v     jsonb;
   v_uid uuid;
   v_set text;
@@ -58,11 +59,11 @@ declare
   v_bad text;
 begin
   begin
-    insert into auth.users (id) values (c_a), (c_b) on conflict (id) do nothing;
-    insert into public.profiles (id) values (c_a), (c_b) on conflict do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_a, 'javelin-start §4 probe'), (c_b, 'javelin-start §4 probe') on conflict (user_id) do nothing;
+    insert into auth.users (id) values (c_a), (c_b), (c_c) on conflict (id) do nothing;
+    insert into public.profiles (id) values (c_a), (c_b), (c_c) on conflict do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_a, 'javelin-start §4 probe'), (c_b, 'javelin-start §4 probe'), (c_c, 'javelin-start §4 probe') on conflict (user_id) do nothing;
     for v_set in select distinct set_id from public.hr_start_kit_lines where kit = 'practice' order by 1 loop
-      v_uid := case when v_n < 4 then c_a else c_b end; v_at := v_n % 4;
+      v_uid := case when v_n < 4 then c_a when v_n < 8 then c_b else c_c end; v_at := v_n % 4;
       perform set_config('request.jwt.claim.sub', v_uid::text, true);
       v := public.hr_create_character__as(v_at, v_set);
       if coalesce(v->>'created', '') <> 'true' then raise exception 'VERIFY(a): the % hero answered %', v_set, v; end if;
@@ -92,7 +93,7 @@ begin
     null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
-  if exists (select 1 from auth.users where id in (c_a, c_b)) or exists (select 1 from public.player_state where user_id in (c_a, c_b)) then
+  if exists (select 1 from auth.users where id in (c_a, c_b, c_c)) or exists (select 1 from public.player_state where user_id in (c_a, c_b, c_c)) then
     raise exception 'VERIFY(d): §4 LEAKED a probe row'; end if;
   if has_function_privilege('anon', 'public.hr_create_character__as(integer,text)', 'execute')
      or has_function_privilege('authenticated', 'public.hr_create_character__as(integer,text)', 'execute') then

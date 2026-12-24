@@ -149,7 +149,7 @@ export const DANGER = {
   'Thin Ice': 'Cienki Lód',
   '+{pct}% damage vs targets with 2+ Bleed stacks': '+{pct}% obrażeń zadawanych celom z co najmniej 2 ładunkami Krwawienia',
   '+{pct}% damage vs targets with Armor Break': '+{pct}% obrażeń zadawanych celom z Rozbitym Pancerzem',
-  'Party: +{pct}% damage while Shielded': 'Drużyna: +{pct}% obrażeń z aktywną tarczą',
+  'Party: +{pct}% damage while Shielded': 'Drużyna: +{pct}% obrażeń przy aktywnej tarczy',
   '+{pct}% damage while attacked by 6+ enemies': '+{pct}% obrażeń pod atakiem co najmniej 6 wrogów',
   '+{pct}% damage while protected by your own shield spell': '+{pct}% obrażeń pod ochroną własnego zaklęcia tarczy',
   '+{pct}% damage vs burning targets': '+{pct}% obrażeń zadawanych płonącym celom',

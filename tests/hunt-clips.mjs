@@ -21,6 +21,8 @@
 //         the blow's own instant, winds up only while the blow is queued, and ends with its frames; a blow a rebase drops
 //         takes its wind-up with it; a status tick and a heal on a friend move nobody, a follow-through swings nobody; a
 //         fall starts at its kill, never before, and lies as its corpse in a facing the fall has.
+//   HC-9  A MONSTER'S SPECIAL BLOW WINDS UP (hunt-motion.js SKILL_MOTION.monster): longer than its plain swing, its blow frame on the event.
+//   HC-10 A BOW SHOOTS THE WAY IT IS DRAWN (STANCE aim): the looks whose north and south shots lose the bow aim east or west.
 //   HC-8  AN ABILITY'S OWN CLIP (clip-hook.js H8): the scythe's pull and spin play a look's `reap` and `circle` where it has them.
 //   HC-7  THE KNIGHT STRIKES WITH THE SWORD (Tyler 2026-12-20: "the animation attacks with the shield more than the sword in some angles"):
 //         its south-east and south-west swings are the a1 r1 sword thrusts (the r2 rolls punched out the shield arm and flung the shield),
@@ -171,6 +173,19 @@ async function rules(M) {
       'a skill winds up longer than a basic swing, from its first frame: ' + JSON.stringify(start && [start.anim, start.frame, lead]));
     ok('HC-5', onBlow && onBlow.anim === 'attack' && onBlow.frame === katk.hit, 'the skill\'s blow frame shows on its event: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
   }
+  { // HC-9 (2026-12-24): a monster's spell or special blow winds up longer than its plain swing, its blow frame still on the event
+    const T = S0 + 2000, seq = M.MO.SKILL_MOTION.monster, ratk = M.book.sprite('rat').anims.attack;
+    const start = (ability) => unit(fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 101, t: 1, amount: 9, ability, element: null }]).at(T - (ratk.hit * 1000) / ratk.fps - 60), 101);
+    const special = start('web_spit'), basic = start('basic');
+    ok('HC-9', seq && seq.indexOf(ratk.hit) > ratk.hit && special && special.anim === 'attack' && basic && basic.anim !== 'attack',
+      'a monster\'s special blow must be winding up while a plain one still stands: ' + JSON.stringify([special && special.anim, basic && basic.anim]));
+  }
+  { // HC-10 (2026-12-24): the bows that loose cleanly east and west only (hunt-motion.js STANCE) aim there, and the art has both facings
+    for (const id of ['outfit_bellfounder_bow', 'outfit_pyre_sworn_bow', 'outfit_frost_reaver_bow']) {
+      const st = M.MO.STANCE[id], atk = M.book.sprite(id).anims.attack;
+      ok('HC-10', st && st.aim.join() === 'e,w' && st.aim.every((d) => atk.dirs[d] && st.muzzle[d]), id + ' must aim east or west, from facings its shot is drawn in: ' + JSON.stringify(st));
+    }
+  }
   { // HC-6 (H6, lane/combat-anim-art): a sprite with a drawn skill clip plays it on a skill blow, its blow frame on the event; a basic blow swings
     const T = S0 + 2000, sk = M.book.sprite('outfit_berserker').anims.skill;
     const b = (ability) => fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability, element: null }], { outfit: 'berserker', role: 'melee_dps' });
@@ -249,6 +264,8 @@ const MUTANTS = [
   ['a queued pull winds up as a plain blow (HC-8)', 'src/hunt-view/clip-hook.js', 'push({ t: ev.t, at, seq: seqOf(u, ev), clip: clipFor(ev) });', 'push({ t: ev.t, at, seq: seqOf(u, ev) });'],
   ['a look without the clip is asked for it (HC-8)', 'src/hunt-view/clip-hook.js', 'clip && clipOf(id, clip) ? clip', 'clip ? clip'],
   ['a skill swings as a basic blow (HC-5)', 'src/hunt-view/clip-hook.js', "(isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null)", 'null'],
+  ['a monster\'s spell swings as a plain blow (HC-9)', 'src/data/hunt-motion.js', '  monster: Object.freeze([0, 1, 1, 2, 2, 2, 3, 4, 5]),', ''],
+  ['a drawn bow aims north again (HC-10)', 'src/data/hunt-motion.js', "['bellfounder', 'pyre_sworn', 'frost_reaver']", "['bellfounder', 'frost_reaver']"],
   ['a skill lands its blow at the end of its order (HC-5)', 'src/hunt-view/clip-hook.js', 'const k = seq ? seq.indexOf(hit) : -1;', 'const k = seq ? seq.length - 1 : -1;'],
   ['a status tick flinches (HC-3)', 'src/hunt-view/clip-hook.js', '&& ev.amount > 0 && !ev.dot ? ev.t : null;', '&& ev.amount > 0 ? ev.t : null;'],
   ['a cast on a friend swings (HC-3)', 'src/hunt-view/clip-hook.js', "if (ev.type === 'cast') return foes(ev.u, ev.t) ? ev.u : null;", "if (ev.type === 'cast') return ev.u;"],

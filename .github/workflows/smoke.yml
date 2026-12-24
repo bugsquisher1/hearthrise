@@ -3360,6 +3360,13 @@ jobs:
         background: true
         run: |
           node tests/stale-chunk-reload.mjs
+      # tests/strike-lays.mjs
+      - name: Strike lays - every swing lands on its blow, no flinch draws a burst, every beast falls
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/strike-lays.mjs
+          node tools/mutant-gate.mjs node tests/strike-lays.mjs --selftest
       # tests/tally-first-task-fits.mjs
       - name: A tally task fits the kills its ground gives before it ends itself
         if: ${{ !cancelled() }}

@@ -758,7 +758,7 @@ jobs:
 
   # client-guards-7: the live hunt scene alone, out of client-guards-5 (2026-12-17, v0.3.17): on a full sweep its planted defects were still running
   # after 27.4 min when that job met its 48 (50102768812). 51 min on the sweep 51508163379.
-  # Its own processes run three at a time (HR_MUTANT_BATCHES, tests/_mutant-batch.mjs).
+  # Its own processes run three at a time (HR_MUTANT_BATCHES, tests/_mutant-batch.mjs): 130 of 130 caught in 25 min on 4 cores, 2026-12-24.
   client-guards-7:
     runs-on: ubuntu-latest
     needs: release-proven

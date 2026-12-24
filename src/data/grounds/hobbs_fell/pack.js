@@ -100,7 +100,7 @@ export default definePack({
          is gone). The tusks off their snouts, and the camp's grain they root out of the stores */
       role: 'stalker',
       drops: [{ id: 'bones', everyHours: 0.04, ch: 0.833, band: 'common' }, { id: 'wheat', everyHours: 0.11, ch: 0.303, band: 'common' }, { id: 'camp_boar_tusk', everyHours: 0.25, ch: 0.133, band: 'uncommon' },
-        { id: 'mithril_javelin', everyHours: 5.74, ch: 0.0058, band: 'rare' }],
+        { id: 'mithril_javelin', everyHours: 5.74, ch: 0.00581, band: 'rare' }],
       hp: 97, atk: 38, aim: 73, evasion: 26, def: 3, xp: 744, gp: [14, 43], formula: true },
     ogre_hurler: {
       name: 'Ogre Hurler', icon: '🪵', tier: 4, level: 68, cls: 'humanoid', family: 'Humanoid', speed: 3400,

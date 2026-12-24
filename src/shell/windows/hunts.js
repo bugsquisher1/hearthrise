@@ -436,8 +436,8 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   /* THE LIST BY KEY (keys-2): Up and Down, Home and End pick a ground as a press does; Enter on the line presses the page's Enter.
      Every other key is the control's own or the shell's. */
   if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);
-  /* When the hunt ends: the one select on the page (its change, not a click). */
-  if (action === 'after' || action === 'after-wear' || action === 'after-keep') {
+  /* Completion Settings: the page's one select (its change, not a click) and the switches under it (hunt-after-pane.js). */
+  if (action === 'after' || action.startsWith('after-')) {
     const sc0 = scratchOf(shown.character);
     const again = () => renderHunts.patch(body, shown);
     return actAfter(shown, action, ev, el, (send) => runIntent(sc0, again, send, t('away.saving'), () => '', shown.character));

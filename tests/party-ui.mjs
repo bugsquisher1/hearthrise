@@ -7,7 +7,7 @@
 //   node tests/party-ui.mjs --mutate       every planted defect must turn a rule RED
 //   node tests/party-ui.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js src/shell/tally-asks.js src/session/tally-party.js src/shell/windows/hunt-detail.js
+// mutant-anchors: src/shell/party-end-lines.js src/shell/windows/party-roster.js src/shell/context-menu.js src/session/residue.js src/hunt-view/live-engine.js src/shell/widgets/party-leave.js src/shell/windows/hunt-after-pane.js src/hunt-view/summary-model.js src/shell/widgets/party-panel.js src/shell/widgets/party-hold.js src/data/refusal-words.js src/shell/alerts.js src/shell/hunt-list.js src/session/party-sections.js src/session/character-session.js src/shell/windows/party.js src/app/character-strip.js src/shell/widgets/alerts.js src/session/party-intents.js src/shell/intent-words.js src/shell/windows/hunts.js src/shell/armed-ask.js src/shell/windows/inventory/bury.js src/styles/hunt.css src/shell/go-ask.js src/shell/widgets/settings-intent.js src/session/town-poll.js src/data/alerts.js src/shell/tally-asks.js src/session/tally-party.js src/shell/windows/hunt-detail.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The fixture is tests/fixtures/party-envelope.json (S1's `party` shape plus this lane's asks).
@@ -174,6 +174,7 @@ async function load(base, gen = 0) {
     ROLES: await import(u('src/data/hunt-roles.js')),
     PI: await import(u('src/session/party-intents.js')),
     PP: await import(u('src/shell/widgets/party-panel.js')),
+    HAP: await import(u('src/shell/windows/hunt-after-pane.js')),
     SI: await import(u('src/shell/widgets/settings-intent.js')),
     WA: await import(u('src/shell/widgets/alerts.js')),
     TA: await import(u('src/shell/tally-asks.js')),
@@ -1708,6 +1709,40 @@ async function pureRules(M, base) {
     delete srv.env[0].party.fall_together;
     await cs.load();
     return lines(dom, ctx).startsWith('-/') ? true : 'a section with no second line reads ' + lines(dom, ctx);
+  });
+
+  /* PR-8c THE SAME TWO LINES WHERE A HUNT IS PLANNED (Tyler 2026-12-24: one of four hunted on after a death and two full bags, "shouldn't there be a setting
+     for him to leave also"): Hunts, Preparation, Completion Settings (windows/hunt-after-pane.js). A press on any own hero's page is its own leader's; another
+     account's leader is asked nothing; and one hero's new answer makes an older read of the party other than it, so every own hero is read again. */
+  await t('PR-8c', async () => {
+    const srv = fakeServer(), base = srv.rpc;
+    const says = (self, over = {}) => Object.assign(andyParty({ hunting: false, self }), { leave_together: false, fall_together: false }, over);
+    srv.env[0].party = says(0); srv.env[1].party = says(3);
+    srv.rpc = async (name, args) => {
+      if (!/_together_set$/.test(name)) return base(name, args);
+      srv.calls.push([name, args]);
+      for (const e of Object.values(srv.env)) { e.party[name.includes('fall') ? 'fall_together' : 'leave_together'] = args.p_on; e.version = ++srv.version; }
+      return { ok: true, status: 200, body: { ok: true, envelopes: clone(srv.env) } };
+    };
+    const acc = account(M, srv), lead = (await acc.open(0)).session, other = (await acc.open(1)).session;
+    const press = async (cs, act, value) => {
+      srv.calls.length = 0;
+      let sent = null;
+      const took = M.HAP.actAfter({ account: acc, character: cs }, act, { type: 'click' }, { getAttribute: (k) => (k === 'data-value' ? value : null) }, (fn) => { sent = fn(); });
+      await sent;
+      return took + ' ' + srv.calls.filter((c) => /_together_set$/.test(c[0])).map((c) => c[0] + ':' + c[1].p_slot + ':' + c[1].p_on).join();
+    };
+    const mark = M.PS.partyMarkOf(lead).key, down = await press(other, 'after-down', 'off');
+    if (down !== 'true hr_party_fall_together_set:0:true') return 'Everyone Returns on a member\'s page sent ' + down;
+    if (![lead, other].every((c) => M.PS.partyMembershipOf(c).fallTogether === true && M.PS.partyMembershipOf(c).leaveTogether === false)) return 'after it the heroes do not both read Everyone Returns, on that line alone';
+    if (M.PS.partyMarkOf(lead).key === mark) return 'the new answer is no news to this account\'s other heroes';
+    const falls = await press(lead, 'after-falls', 'off'), same = await press(lead, 'after-down', 'off');
+    if (falls !== 'true hr_party_leave_together_set:0:true' || same !== 'true ') return 'the other line sent ' + falls + ', a press on what the server holds ' + same;
+    /* the leader is another account's: its answer is read, never sent */
+    srv.env[1].party = says(3, { id: '99999999-9999-4999-8999-999999999999' });
+    await other.load();
+    const theirs = await press(other, 'after-down', 'off');
+    return M.HAP.ownLeadOf(acc, other) === null && theirs === 'true ' ? true : 'a press under another account\'s leader sent ' + theirs;
   });
 
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql; audit 2026-11-29 R-03): "Out of stamina or supplies", the leader's line, the same on
@@ -3554,6 +3589,9 @@ const PURE_MUTANTS = [
   ['a press on the second line sets the first', 'src/shell/widgets/party-leave.js', "tip: 'party.down_tip', set: setFallTogether", "tip: 'party.down_tip', set: setLeaveTogether"],
   ['the second line shows the first one\'s pick', 'src/shell/widgets/party-leave.js', "fall: Object.freeze({ of: 'fall'", "fall: Object.freeze({ of: 'together'"],
   ['a server without the second line shows it as Keep Hunting', 'src/session/party-sections.js', "typeof p.fall_together === 'boolean' ? p.fall_together : null", 'p.fall_together === true'],
+  /* PR-8c THE TWO LINES IN COMPLETION SETTINGS */
+  ['Completion Settings sends the party\'s line as the hero on screen (PR-8c)', 'src/shell/windows/hunt-after-pane.js', 'send(() => line.set(ctx.account, lead, home))', 'send(() => line.set(ctx.account, ctx.character, home))'],
+  ['a new answer for a death leaves the other heroes\' reads as they were (PR-8c)', 'src/session/party-sections.js', 'p.leaveTogether, p.fallTogether, p.invited, p.seats.map', 'p.leaveTogether, p.invited, p.seats.map'],
   /* PR-8 THE PARTY'S ONE RULE (1093-party-rule.sql) */
   ['a seat that does not lead may press the rule', 'src/shell/widgets/party-leave.js', '  if (!v.show || !v.isLeader || want === v.together || sc.pending) return true;', '  if (!v.show || want === v.together || sc.pending) return true;'],
   ['the switch stays on while in flight', 'src/shell/widgets/party-leave.js', '  const off = !v.show || !v.isLeader || pending;', '  const off = !v.show || !v.isLeader;'],

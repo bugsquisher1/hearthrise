@@ -13,6 +13,10 @@
 // KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): the company's other switch, off by default, the server's (companyPlanOf keepOn), set by
 // the same ONE hr_company_line_set. Shown on a road ground's page only (`v.road`: the Hunts window); the Tower and the Catacombs never keep
 // going. It stands under the select because it runs first: what "When the hunt ends" says is what a hero does when it cannot go back out.
+// THE PARTY'S TWO LINES (Tyler 2026-12-24: one hero of four hunted on alone after a death and two full bags, "shouldn't there be a setting for him to
+// leave also": there was, behind the Party panel's gear): When Stamina or Supplies Run Out, and When a Hero Dies or a Bag Fills
+// (widgets/party-leave.js, 1093 and 1913), on a road ground's page in a party, where the hunt is planned. The leader's answers, the server's, open during a
+// hunt too; a leader of this account answers from any of its heroes' pages, another account's is read with its name.
 // This module draws and sends; it holds no state.
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
@@ -22,11 +26,31 @@ import { afterChoices, afterPick, thenWords } from '../hunt-after.js';
 import { setHuntAfter } from '../../session/hunt-after-intents.js';
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setCompanyLine } from '../../session/carry-on-intents.js';
+import { partyMembershipOf } from '../../session/party-sections.js';
+import { setLeaveTogether, setFallTogether } from '../../session/party-intents.js';
+
+/* The party's two lines: the press, the section's field, its name, its name to a hero whose leader another account plays, its tooltip and its intent. */
+const PARTY_LINES = Object.freeze([
+  Object.freeze({ act: 'after-falls', of: 'leaveTogether', label: 'away.line_falls', read: 'party.rule_read', tip: 'party.rule_tip', set: setLeaveTogether }),
+  Object.freeze({ act: 'after-down', of: 'fallTogether', label: 'away.line_down', read: 'party.down_read', tip: 'party.down_tip', set: setFallTogether }),
+]);
+
+/** This account's hero that leads the party of `cs` (`cs` itself, or another of its heroes), or null: no party, or another account's leader. Pure. */
+export function ownLeadOf(account, cs) {
+  const p = partyMembershipOf(cs);
+  if (!p) return null;
+  if (p.isLeader) return cs;
+  const all = account && typeof account.characters === 'function' ? account.characters() : [];
+  return all.find((o) => { const q = o !== cs && o.status !== 'closed' ? partyMembershipOf(o) : null; return !!q && q.id === p.id && q.isLeader; }) || null;
+}
 
 export function afterHtml() {
   return '<section class="hw-after" aria-label="' + esc(t('away.when_ends')) + '"><h4 class="hw-hd-h">' + esc(t('away.when_ends')) + '</h4>'
     + '<select class="hh-select hw-after-pick" data-hs-act="after" aria-label="' + esc(t('away.when_ends')) + '"></select>'
     + '<p class="hw-after-note"></p>'
+    + PARTY_LINES.map((l) => '<div class="hw-after-party" data-line="' + l.act + '" role="group" hidden><span class="hw-after-wear-name"></span>'
+      + [['on', 'away.line_hunt_on'], ['off', 'away.line_all_home']].map(([v, k]) => '<button type="button" class="hh-seg" data-hs-act="' + l.act + '" data-value="' + v + '" aria-pressed="false">' + esc(t(k)) + '</button>').join('')
+      + '</div>').join('')
     + '<div class="hw-after-wear" hidden><span class="hw-after-wear-name" title="' + esc(t('away.line_wear_tip')) + '">' + esc(t('away.line_wear')) + '</span>'
     + ['on', 'off'].map((v) => '<button type="button" class="hh-seg" data-hs-act="after-wear" data-value="' + v + '" aria-pressed="false">' + esc(t('away.line_' + v)) + '</button>').join('')
     + '</div>'
@@ -42,6 +66,19 @@ function patchLine(row, act, on, off) {
     cls(b, 'is-on', is);
     attr(b, 'aria-pressed', is ? 'true' : 'false');
     prop(b, 'disabled', !!off);
+  }
+}
+
+/* The party's two lines, as the server holds them: hidden with no party, off a road page, or where the server has not said. */
+function patchParty(sec, ctx, v) {
+  const p = v.road ? partyMembershipOf(ctx.character) : null, lead = p && ownLeadOf(ctx.account, ctx.character);
+  for (const l of PARTY_LINES) {
+    const row = sec.querySelector('[data-line="' + l.act + '"]'), home = p ? p[l.of] : null, words = lead || !p || !p.leaderName ? t(l.label) : t(l.read, { name: p.leaderName });
+    prop(row, 'hidden', home === null);
+    text(row.querySelector('.hw-after-wear-name'), words);
+    attr(row, 'aria-label', words);
+    attr(row, 'title', t(l.tip));
+    patchLine(row, l.act, home === null ? null : !home, v.off || !lead);
   }
 }
 
@@ -62,6 +99,7 @@ export function patchAfter(det, ctx, v) {
   if (pick.value !== c.picked) pick.value = c.picked;
   prop(pick, 'disabled', !!v.off || !!v.now);
   text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
+  patchParty(sec, ctx, v);
   /* the company's Wear upgrades, as the server holds it; shown once the section has come, off while a press is out */
   const co = companyPlanOf(ctx.character), wear = sec.querySelector('.hw-after-wear:not(.hw-after-keep)'), keep = sec.querySelector('.hw-after-keep');
   prop(wear, 'hidden', !co);
@@ -71,11 +109,17 @@ export function patchAfter(det, ctx, v) {
   patchLine(keep, 'after-keep', co ? co.keepOn : null, v.off);
 }
 
-/** The controls' presses: the choice the data lists, sent as it is; Wear upgrades and Keep going, ONE line each for the company. `send(fn)`
+/** The controls' presses: the choice the data lists, sent as it is; the party's two lines, sent for its leader; Wear upgrades and Keep going, ONE line each for the company. `send(fn)`
     runs it as the window's one intent. */
 export function actAfter(ctx, action, ev, el, send) {
   if (action === 'after-wear' || action === 'after-keep') {
     if (ev.type === 'click') send(() => setCompanyLine(ctx.account, ctx.character, action === 'after-keep' ? 'keep_going' : 'wear_upgrades', el.getAttribute('data-value')));
+    return true;
+  }
+  const line = PARTY_LINES.find((l) => l.act === action);
+  if (line) {
+    const lead = ownLeadOf(ctx.account, ctx.character), home = el.getAttribute('data-value') === 'off', p = partyMembershipOf(ctx.character);
+    if (ev.type === 'click' && lead && p && p[line.of] !== home) send(() => line.set(ctx.account, lead, home));
     return true;
   }
   if (action !== 'after') return false;

@@ -55,7 +55,7 @@ const pileHtml = (ctx, p, held) => { const from = p.kind === 'named' ? ROW.get(p
   + '<span class="hm-count">' + esc(t('forge.count', { have: whole(p.have), need: whole(p.need) })) + '</span><i class="hm-bar"><i style="width:' + Math.floor((p.have / p.need) * 100) + '%"></i></i></li>'; };
 
 function pressesHtml(st, m, held) {
-  const h = huntOf(st.cs), out = !!h && !h.ended, off = out || st.sc.pending, act = (words, act, o = {}) => IK.btn(words, { act, off: off || !!o.off, primary: !!o.primary, attrs: { 'data-mold': m.id, ...(o.attrs || {}) } });
+  const h = huntOf(st.cs), out = !!h && !h.ended, off = out || st.sc.pending, act = (words, act, o = /** @type {{off?: boolean, primary?: boolean, attrs?: any}} */ ({})) => IK.btn(words, { act, off: off || !!o.off, primary: !!o.primary, attrs: { 'data-mold': m.id, ...(o.attrs || {}) } });
   const why = out ? '<p class="hm-why">' + esc(busyWords(st.cs, t('forge.mold'))) + '</p>' : m.escrow ? '<p class="hm-why">' + esc(t('forge.listed')) + '</p>' : '';
   if (m.unopened) return why + '<div class="hm-do">' + act(t('forge.open'), 'mold-unseal', { primary: true }) + '</div>';
   if (m.escrow) return why;

@@ -36,7 +36,7 @@ const pairs = (list) => list.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc
 /**
  * The tooltip's HTML for one item.
  * @param {string} id
- * @param {{qty?:number, bid?:number|null, worn?:string|null, free?:boolean, locked?:boolean, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:any, wornPiece?:any, equipment?:object|null, bar?:string[]|null,
+ * @param {{qty?:number, bid?:number|null, worn?:string|null, free?:boolean, locked?:boolean, partType?:any, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:any, wornPiece?:any, equipment?:object|null, bar?:string[]|null,
  *   temper?:{itemLevel?:number, rank:number, seated?:boolean}|null, imbue?:{name:string, msLeft:number}|null, want?:{each:number}|null, rows?:[string, string][]}} o
  *   rows: the window's own facts, label and value (the Storage chest it is in)
  *   want: another player's best Wanted for it ({ each }: src/shell/market-demand.js), said with the shop's price in the value line

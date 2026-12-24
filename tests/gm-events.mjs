@@ -8,7 +8,7 @@
 //
 // Every call runs as PostgREST runs it: the subject, the request path, `set role authenticated` (or anon).
 //   GE-DOOR    ★ an ordinary player, a player whose token claims to be staff, one with no session and anon: refused by each of the three calls,
-//              whatever they send, nothing written; every helper, the table and its sequence are closed to every request role and to the engine
+//              whatever they send, nothing written, a copy of the Game Master's own request with its key too; every helper, the table and its sequence are closed to every request role and to the engine
 //   GE-RULES   +10% to +25% and never more; an hour to fourteen days; never in the past, never past ninety days; two at once refused, an end that
 //              meets a start allowed; a name in English always; no marker, no blocked word; a check writes nothing; a lost answer's repeat makes no second
 //   GE-APART   a catalogue file whose event would run into one of the page's fails whole, one beside it lands; the page can't run into the catalogue;
@@ -127,6 +127,18 @@ const ARMS = {
     for (const [what, r] of [['the list', await list(db, { uid: null, role: 'anon' })], ['an event', await make(db, { from: to, to: to + HOUR }, { uid: null, role: 'anon' })], ['a stop', await end(db, id, null, { uid: null, role: 'anon' })]])
       if (!r || r.code !== '42501') bad.push('anon asking for ' + what + ' was answered ' + js(r).slice(0, 200));
     if (js(await q(db, 'select * from public.hr_gm_events order by id')) !== row0) bad.push('a stranger moved an event');
+    /* A COPIED REQUEST: what the Game Master's own page sent, to the letter and with its key, sent again by a player, a visitor and nobody. Its answer is
+       never handed out, and it does nothing a second time; the Game Master's own repeat reads the first answer. */
+    const k = key(), sent = { from: to + 2 * HOUR, to: to + 4 * HOUR, idem: k }, first = await make(db, sent);
+    if (!first || first.ok !== true) bad.push('CONTROL: the Game Master could not make the event to copy: ' + js(first));
+    const kEnd = key(), stopped = await end(db, first.event.id, sent.from + 90 * MIN, { idem: kEnd }), after = js(await q(db, 'select * from public.hr_gm_events order by id'));
+    if (!stopped || stopped.ok !== true) bad.push('CONTROL: the Game Master could not move the end to copy: ' + js(stopped));
+    for (const [name, uid, o] of who.concat([['a visitor', null, { role: 'anon' }]])) for (const [what, r] of [['the event', await make(db, sent, { uid, ...o })], ['the moved end', await end(db, first.event.id, sent.from + 90 * MIN, { idem: kEnd, uid, ...o })]])
+      if (o.role === 'anon' ? !r || r.code !== '42501' : js(r) !== REFUSED) bad.push(name + ' sending a copy of ' + what + ' was answered ' + js(r).slice(0, 200));
+    const again = await make(db, sent);
+    if (!again || again.ok !== true || again.event.id !== first.event.id) bad.push('the Game Master\'s own repeat was answered ' + js(again).slice(0, 200));
+    if (js(await q(db, 'select * from public.hr_gm_events order by id')) !== after) bad.push('a copied request changed an event');
+    await db.query('update public.hr_gm_events set ends_at = starts_at where event_id = $1', [first.event.id]);
     /* every function of the page but its three calls, for every role a request or the engine runs as */
     const open = await q(db, `select r.rolname, p.proname from pg_proc p cross join pg_roles r where p.pronamespace = 'public'::regnamespace and r.rolname in ('anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick')
       and (p.proname like 'hr\\_gm\\_event%' or p.proname = 'hr_live_events_gm_clash') and has_function_privilege(r.rolname, p.oid, 'execute') order by 1, 2`);

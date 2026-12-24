@@ -75,6 +75,10 @@ export const CLIENT_RPCS = Object.freeze({
   /* 1326-player-reports.sql: the reports list, Close with a note, and the forced rename (1275) through the GM's door, each journalled. */
   hr_gm_reports: 'the reports players filed, open ones or all, with the line the server copied',
   hr_gm_report_close: 'close a report with a note; refused on a report the GM is part of',
+  /* 2060-gm-events.sql: the Events page (src/shell/windows/game-master-events.js), each through the GM's door. */
+  hr_gm_event_list: 'the events set on the page, coming and past, and the built-in ones',
+  hr_gm_event_make: 'check (writes nothing) or schedule one event: a type, a size the server clamps, a start and an end, its names and lines, its decorations and a key; the server\'s clock and clash rule judge it',
+  hr_gm_event_end: 'stop an event or move its end, never into what the server has paid or shown: an id, an end or none, and a key',
   hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
   hr_report_player: 'report another player: a slot, the other player\'s id and hero slot, a reason id, a chat or whisper line id, an optional note and a key; never a line\'s text (src/social/player-report.js sendReport)',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',

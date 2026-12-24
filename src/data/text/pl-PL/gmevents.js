@@ -35,7 +35,6 @@ export const GMEVENTS = {
   decor_snow: 'Śnieg',
   preview: 'Podgląd',
   preview_title: 'Widok gracza',
-  preview_now: 'Teraz',
   preview_soon: 'Przed startem',
   preview_on: 'Baner wydarzenia',
   preview_tip: 'Podpowiedź banera',

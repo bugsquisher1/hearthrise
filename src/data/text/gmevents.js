@@ -41,7 +41,6 @@ export const GMEVENTS_TEXT = Object.freeze({
   decor_snow: 'Snow',
   preview: 'Preview',
   preview_title: 'Player View',
-  preview_now: 'Now',
   preview_soon: 'Before Start',
   preview_on: 'Event Banner',
   preview_tip: 'Banner Tooltip',

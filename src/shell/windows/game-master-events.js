@@ -18,23 +18,21 @@ import { lateImport } from '../../utils/late-import.js';
 import { fill } from '../../data/lang.js';
 import { HUNT_INDEX, OPEN_HUNTS } from '../../data/hunts.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
-import { EVENT_KINDS, EVENT_SIZES, READY_EVENTS, SAID } from '../../data/gm-events.js';
+import { EVENT_KINDS, EVENT_LANGS, EVENT_SIZES, READY_EVENTS, SAID } from '../../data/gm-events.js';
 import { gmEventCheck, gmEventEnd, gmEventMake, gmEvents } from '../../session/gm-intents.js';
 import { refusalText } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 
-const LANGS = Object.freeze([['en', 'gmevents.lang_en'], ['pt-BR', 'gmevents.lang_pt'], ['pl-PL', 'gmevents.lang_pl']]);
+const LABELS = ['gmevents.lang_en', 'gmevents.lang_pt', 'gmevents.lang_pl'];   // the row's words, in the order of EVENT_LANGS
+const LANGS = EVENT_LANGS.map(([code, pack], i) => [code, LABELS[i], pack]);
 const HOUR = 3600000;
-const PACKS = { 'pt-BR': new URL('../../data/text/pt-BR/pack.js', import.meta.url).href, 'pl-PL': new URL('../../data/text/pl-PL/pack.js', import.meta.url).href };
 
 const STATES = new WeakMap();
 /* Per account, as the window's own state. A preview and an end being typed stay until the window is left; a question ages as every one does (armed-ask.js). */
 const stateOf = (ctx) => {
-  if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { tab: 'players', list: null, pending: false, begun: false, ask: null, edit: null, preview: null, said: '' }, { ask: null }, { edit: null, preview: null }));
+  if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { list: null, pending: false, begun: false, ask: null, edit: null, preview: null, said: '' }, { ask: null }, { edit: null, preview: null }));
   return STATES.get(ctx.account);
 };
-/** Whether the window shows its Events page. */
-export const eventsOpen = (ctx) => stateOf(ctx).tab === 'events';
 
 const zone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { return ''; } };
 /* An instant as a datetime-local box writes it, in this computer's zone. */
@@ -126,8 +124,8 @@ export function previewOf(e, code, src, nowMs) {
   return { code, name, chip: put(said.chip), soon: put(said.soon), on: put(said.on), chat: [put(said.chat)].concat(vars.said ? [put(SAID.line)] : []) };
 }
 async function views(e) {
-  const now = Date.now(), packs = await Promise.all(['pt-BR', 'pl-PL'].map((c) => lateImport(PACKS[c])));
-  return [previewOf(e, 'en', null, now)].concat(['pt-BR', 'pl-PL'].map((c, i) => previewOf(e, c, packs[i].PACK.src, now)));
+  const now = Date.now(), packs = await Promise.all(LANGS.map(([, , pack]) => (pack ? lateImport(pack) : null)));
+  return LANGS.map(([code], i) => previewOf(e, code, packs[i] && packs[i].PACK.src, now));
 }
 const row = (label, v) => '<div class="ge-row"><dt>' + esc(t(label)) + '</dt><dd>' + esc(v) + '</dd></div>';
 const viewHtml = (v) => '<dl class="ge-view"><h5 class="ge-label">' + esc(t((LANGS.find(([c]) => c === v.code) || LANGS[0])[1])) + '</h5>' + row('gmevents.name', v.name) + row('gmevents.preview_on', v.chip)
@@ -256,8 +254,3 @@ export function actEvents(ctx, root, action, ev, btn) {
   if (go) run(root, ctx, go);
   return false;
 }
-
-/** The window's own tab strip: [Players][Events]. */
-export const TABS_HTML = () => '<div class="hw-tabs" role="tablist">' + ['players', 'events'].map((k) => '<button type="button" role="tab" class="hw-tab" data-hs-act="gm-tab" data-tab="' + k + '" aria-selected="false">'
-  + esc(t('gmevents.tab_' + k)) + '</button>').join('') + '</div>';
-export function pickTab(ctx, tab) { stateOf(ctx).tab = tab === 'events' ? 'events' : 'players'; }

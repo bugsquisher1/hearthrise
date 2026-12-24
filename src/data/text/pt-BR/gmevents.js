@@ -35,7 +35,6 @@ export const GMEVENTS = {
   decor_snow: 'Neve',
   preview: 'Prévia',
   preview_title: 'Visão do Jogador',
-  preview_now: 'Agora',
   preview_soon: 'Antes do Início',
   preview_on: 'Faixa do Evento',
   preview_tip: 'Dica da Faixa',

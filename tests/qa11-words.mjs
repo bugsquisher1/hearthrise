@@ -152,9 +152,9 @@ async function pure(base) {
     const food = (o, hunt) => (HG.beforeLines(cs(Object.assign({ hunt_settings: { preset: 0, presets: [], slots: [slot], store }, state: { gold: 5000 }, inventory: {}, equipment: { weapon: 'practice_sword' } }, o)), { hunt }) || []).find((l) => l.id === 'food') || {};
     const g = DANGER_GROUNDS.krells_hold, use = (step) => SB.storeUsePrice('salted_shrimp', W.depthStep('krells_hold', step));
     const open = food({ danger: { risk: 'steady', held: {}, playing: null } }, 'krells_hold').text;
-    if (!(use(g.topStep) > use(g.floorStep)) || open !== 'Food: Salted Shrimp (' + use(g.floorStep) + ' to ' + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground not yet held prices the food ' + JSON.stringify(open));
+    if (!(use(g.topStep) > use(g.floorStep)) || open !== 'Food: Salted Shrimp (' + use(g.floorStep) + '–' + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground not yet held prices the food ' + JSON.stringify(open));
     const deep = food({ danger: { risk: 'steady', held: { krells_hold: g.topStep }, playing: null } }, 'krells_hold').text, from = use(g.topStep - DANGER.startMargin);
-    if (deep !== 'Food: Salted Shrimp (' + (from < use(g.topStep) ? from + ' to ' : '') + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground held at its top prices the food ' + JSON.stringify(deep));
+    if (deep !== 'Food: Salted Shrimp (' + (from < use(g.topStep) ? from + '–' : '') + use(g.topStep) + ' gp)') fails.push('QW-PRICE a ground held at its top prices the food ' + JSON.stringify(deep));
     if (food({}, null).text !== 'Food: Salted Shrimp (4 gp)') fails.push('QW-PRICE with no ground picked the food reads ' + JSON.stringify(food({}, null).text));
   }
 

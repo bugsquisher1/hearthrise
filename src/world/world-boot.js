@@ -159,6 +159,7 @@ function createEnvReader(homeNow, town) {
  * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {() => void} [opts.onScene]  the page turns with the World's picture (scene-turn.js): called as a new scene's first frame is about to be drawn
  * @param {(mark: {unit: number, n: number, left: number, top: number, width: number, height: number}|null) => void} [opts.onMark]  the Bleed mark under the pointer, null as it goes
+ * @param {object|null} [opts.held]  a switch of the hero on screen: the town view the last one's World stood on (its runtime's viewNow)
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
@@ -364,9 +365,10 @@ export async function bootWorld(panel, opts) {
       if (me && at && at[0] === me.x && at[1] === me.y && (me.x !== me.at[0] || me.y !== me.at[1])) walkStand = null;
       if (me && at && me.work && (at[0] !== me.at[0] || at[1] !== me.at[1])) walkStand = null;   // at work, off its stand: back to it
       const mapSprites = (artOf(map.id) || { tables }).tables.sprites;
-      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow, heroMount: () => heroMount(character), front: () => uiIron(doc) },
+      walk = createWalkScene(map, Object.assign({ at, sprites: mapSprites, openClasses: OPEN_CLASSES, maps: ROW_OF, heroSprite: () => worn.hero(heroSprite(character)), heroDye: () => heroDye(character), heroGlow: () => heroGlow(character) || devGlow, heroMount: () => heroMount(character), held: held && leftView && leftView.map === map.id ? leftView : null, front: () => uiIron(doc) },
         /* the townsfolk at their work (town-folk.js, display only), then the sandbox's signs */
         folkExtras(map, mapSprites), sandboxExtras(map, mapSprites)));
+      if (walkPlaced) leftView = null;   // the first town this hero is shown in, never one it comes back to
       if (keys.size) walk.drive(keyVector(), now);   // keys still held across a scene change keep walking
     }
     /* THE SERVER MOVED ITS STAND (an activity, a hunt's end, a counter): it walks there, display only (town-stands) */
@@ -471,7 +473,7 @@ export async function bootWorld(panel, opts) {
     return sc;
   }
 
-  let heroNow = null;
+  let heroNow = null, leftView = opts.held || null;   // leftView: the view the hero shown before this one left (camera.js heldAt)
   /* THE QA CAMERA (lane/hunt-polish 12-06): on a local world only (127.0.0.1 or localhost, with ?qa-camera in the URL),
      win.__hrQaFrame([x, y]) frames that tile and win.__hrQaFrame(null) lets go. A player's page never has it. */
   let qaAt = null;
@@ -493,6 +495,7 @@ export async function bootWorld(panel, opts) {
       cast = huntState(G, sc, map, name, now);
       if (!cast) return;   // a live catch-up still running in slices: the last frame stays on screen
       walk = null; lastWalk = null; keys.clear(); forgetPos(G);   // back in town: on the stand the server gives it
+      leftView = null;
       if (town) town.show(null);
     } else {
       hunt = null; huntMap = null; lastHunt = null; endLive();
@@ -676,6 +679,8 @@ export async function bootWorld(panel, opts) {
     step: () => step(0),
     stats: () => Object.assign({ running, frames, scene: scene && scene.map, kind: scene && scene.kind, hunt: lastHunt, walk: walkStats() }, backend.snapshot()),
     screenOf: (x, y) => backend.screenOf(x, y),
+    /** The town view on screen, for the hero picked next (opts.held), or null in a hunt or at home. */
+    viewNow: () => (scene && scene.kind === 'town' ? backend.viewNow() : null),
     /** The client point over the viewed hero as it is drawn, or null before the first frame. */
     heroAt: () => (heroNow ? backend.screenOf(heroNow.x, heroNow.y) : null),
     /**

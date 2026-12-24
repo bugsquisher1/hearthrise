@@ -6,12 +6,12 @@
 // 1,600. Every number here comes from the function the engine itself calls, at the depth this hero's next hunt opens around:
 //   rowsOn(ground), fightersOn(ground)   the rows its loot reads and the rows its fight reads (play-rows.js huntPlayOf, swingRows)
 //   depthAt(cs, hunt)                    the step: the running hunt's, else the hero's best there, else the ground's opening step
-//   fightOf(ground, id, at)              { hp, maxHit, xp, gold } at `at` = { step, level, size, equipment, wornRarity }
+//   fightOf(ground, id, at)              { hp, maxHit, xp, gold } at `at` = { step, level, size, equipment, wornRarity, defense: its Defense level }
 //   dropMods(ground, monster, at)        the roller's own modifiers (drops.js effectiveDropChance): the depth's, each hero's part of a kill, and a
 //                                        ground weekend's (`at.findMult`, live-events-view.js findsOn: a Rare row's and a Signature's alone)
 //   damageTypesOn(ground, ids)          what the monsters `ids` hit with there: ['physical', ...elements of their spells]
 //   heroHitOf(ground, type, hero)       { rating, ground, hit }: a plain hit's average, before crits, supplies, Traits and talents
-//   monsterHitOf(ground, id, hero)      { base, rating, ground, hit }: a monster's Max Hit on a hero of that Level and armor
+//   monsterHitOf(ground, id, hero)      { base, rating, ground, hit }: a monster's Max Hit on a hero of that Level, armor and Defense
 //   signaturesOn(ground, monster, at)    the Signatures it carries here: [{ id, name, base, chance }] (signature-roll.js)
 // tests/item-truth.mjs plays real hunts and holds these numbers to what landed.
 //
@@ -24,13 +24,15 @@ import { MONSTER_ROLES } from '../data/monster-roles.js';
 import { DANGER_GROUNDS, openStepOf } from '../data/danger.js';
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { castsOf, spellOn } from '../data/monster-spells.js';
-import { monsterMaxHit, weaknessInfo } from '../core/combat.js';
+import { monsterMaxHit, weaknessInfo, equipmentStats, skillPlusOf } from '../core/combat.js';
 import { atTier } from '../core/hunt/dial.js';
 import { huntPlayOf, swingRows } from '../core/hunt/play-rows.js';
 import { dangerDial, levelShareXp, partyPayOf, coinLevelRatio, wholePullPay, killWeight, REF_HEROES } from '../core/hunt/danger.js';
 import { refHealth, refRatingPm, offensePm, defensePm, defenseGearPm, topBpOf, ratioAt } from '../core/hunt/amount.js';
 import { homesOn, killChance } from '../core/signature-chance.js';
 import { SIGNATURES } from '../data/signatures.js';
+import { usualSkillPm, skillPartPm } from '../core/bands.js';
+import { holdsShield } from '../core/vitals.js';
 import { dangerOf, onScale } from '../session/danger-sections.js';
 
 const scaleRow = (g) => (g && onScale(g.id) ? DANGER_GROUNDS[g.id] : null);
@@ -54,7 +56,7 @@ function readAt(g, at) {
   const row = scaleRow(g), a = at || {};
   const size = Number.isInteger(a.size) && a.size > 0 ? a.size : REF_HEROES;
   return { step: Number.isInteger(a.step) ? a.step : row ? openStepOf(row) : null, size, share: Number.isInteger(a.share) && a.share > 0 ? a.share : size,
-    level: Number.isInteger(a.level) && a.level > 0 ? a.level : row ? row.refLevel : 1, equipment: a.equipment || null, wornRarity: a.wornRarity || null, findMult: a.findMult > 1 ? a.findMult : 1 };
+    level: Number.isInteger(a.level) && a.level > 0 ? a.level : row ? row.refLevel : 1, equipment: a.equipment || null, wornRarity: a.wornRarity || null, defense: Number.isInteger(a.defense) && a.defense > 0 ? a.defense : null, findMult: a.findMult > 1 ? a.findMult : 1 };
 }
 
 /** The roller's modifiers for a kill of `monster` on `g`: its own drop bonus, the depth's share and the heroes who roll it. */
@@ -76,21 +78,21 @@ export function damageTypesOn(g, ids) {
   const rows = fightersOn(g), hit = new Set();
   for (const id of ids) {
     const row = rows[id] || MONSTERS[id];
-    for (const c of castsOf(row)) { const s = spellOn(row, c); if (s && s.hitPm > 0 && s.shape !== 'mend' && s.element) hit.add(s.element); }
+    for (const c of castsOf(row)) { const s = spellOn(row, c); if (s && (s.hitPm > 0 || s.tickPm > 0) && s.shape !== 'mend' && s.element) hit.add(s.element); }
   }
   return [PHYSICAL, ...ELEMENTS.filter((e) => e !== PHYSICAL && hit.has(e))];
 }
 
 /** A PLAIN HIT'S MEAN is half its top (damage.js roll: (maxHit + 1) / 2 on a top of 1000). */
 const MEAN = 1001 / 2000;
-/** The average plain hit of a hero { heroLv, gearPm, skillGapPm } with a `type` weapon on scale ground `g` (amount.js blowAmount with nothing
+/** The average plain hit of a hero { heroLv, gearPm, skillOffPm } with a `type` weapon on scale ground `g` (amount.js blowAmount with nothing
     else on it), and both Ratings it reads. */
 export function heroHitOf(g, type, hero) {
   const rating = offensePm(hero) / 1000, ground = refRatingPm(g) / 1000;
   return { rating, ground, share: (MEAN * topBpOf({ blowBp: AMOUNT.blowTopBp[type] })) / 10000,
     hit: refHealth(scaleRow(g).refLevel) * ((MEAN * topBpOf({ blowBp: AMOUNT.blowTopBp[type] })) / 10000) * ratioAt(rating - ground) };
 }
-/** The most monster `id`'s plain hit takes from a hero { heroLv, armorGearPm } on scale ground `g` at its opening depth, its base damage (its row's
+/** The most monster `id`'s plain hit takes from a hero { heroLv, armorGearPm, skillDefPm } on scale ground `g` at its opening depth, its base damage (its row's
     own top on that ground) and both Ratings. */
 export function monsterHitOf(g, id, hero) {
   const row = atTier(fightersOn(g)[id] || MONSTERS[id], dangerDial(g, openStepOf(scaleRow(g)), REF_HEROES));
@@ -107,10 +109,11 @@ const baseHit = (row) => {
 const HIT_SHARE = (AMOUNT.pressurePm * (1000 + AMOUNT.rollSpreadPm)) / 2000000;
 const landed = (g, row, level, gap) => baseHit(row) * HIT_SHARE * (refHealth(level) / refHealth(scaleRow(g).refLevel)) * ratioAt(gap);
 
-/* The most one plain hit of `row` takes from a hero of `level` in `equipment` (nothing known worn: gear that fits the ground), before its Traits,
-   statuses and shields: the amount pipeline's blow (amount.js blowAmount) at the top of its roll. */
+/* The most one plain hit of `row` takes from a hero of `level` in `equipment` (nothing known worn: gear that fits the ground) with its Defense skill
+   (not known: the usual one, core/bands.js), before its Traits, statuses and shields: the amount pipeline's blow (amount.js blowAmount) at the top of its roll. */
+const defensePart = (a) => (a.defense === null ? 0 : skillPartPm(a.defense, usualSkillPm('defense', a.level, holdsShield(a.equipment, ITEMS)), skillPlusOf(equipmentStats(a.equipment, ITEMS), 'defense')));
 function topHit(g, row, a) {
-  const worn = a.equipment ? { heroLv: a.level, armorGearPm: defenseGearPm(a.equipment, ITEMS, null, a.wornRarity || null).armorPm } : null;
+  const worn = a.equipment ? { heroLv: a.level, armorGearPm: defenseGearPm(a.equipment, ITEMS, null, a.wornRarity || null).armorPm, skillDefPm: defensePart(a) } : null;
   const gap = worn ? (refRatingPm(g) - defensePm(worn, false)) / 1000 : 0;
   return Math.max(1, Math.round(landed(g, row, a.level, gap)));
 }

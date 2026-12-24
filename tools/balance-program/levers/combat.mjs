@@ -695,7 +695,7 @@ export const COMBAT = [
     flags: [flag('ineffective', 'The bestiary prints a resistance the fight does not apply', '44 S-X01, CONFIRMED')],
     ev: 'CONFIRMED (44)' }),
   L('resist.storm-necrotic', 'resistances', 'exception-intentional', 'Storm mana burn and Necrotic heal cut', {
-    at: [at('src/data/elements.js', 'manaBurnPm: 500'), at('src/data/statuses.js', 'healCutPm: Object.freeze({ hero: 300')],
+    at: [at('src/data/elements.js', 'manaBurnPm: 500'), at('src/data/statuses.js', "healCutPm: Object.freeze({ hero: 300, monster: 500 }), guard: 'necrotic'")],
     def: 'Storm burns mana for half the HP it took; Necrotic lands Withered (a hero heals 30% less, a monster 50%)',
     range: 'permille 0..1000',
     touches: 'nothing until NECROTIC_STORM.live is true', out: [], f: ['C-RESIST-HERO', 'C-HEAL-CUT'],

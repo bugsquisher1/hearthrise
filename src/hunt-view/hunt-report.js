@@ -24,6 +24,7 @@
 //   changedSlot(cur, prev) the change line's facts: the first bar slot of `cur` whose rule the last hunt on this ground did not play,
 //                         with its share now and then (when the old hunt had one for the same thing), or null
 // ════════════════════════════════════════════════════════════════════════
+import { FOE_ATTACK_SPELLS } from '../data/foe-attacks.js';
 import { riskWord } from '../core/hunt/report.js';
 import { NEVER_TRUE, WAIT_REASONS, BLOCKING_REASONS, HUNT_REPORT } from '../data/hunt-report.js';
 import { onScale, depthOf, STANCE_IDS } from '../session/danger-sections.js';
@@ -79,7 +80,10 @@ function ledgerFacts(rep, hunt, heldDepth = null, heldStep = null) {
   const sup = [...at.entries()].filter(([d, x]) => x[1] > 0 && (d === heldDepth || x[1] >= HUNT_REPORT.supMinMs))
     .sort((a, b) => Number(b[0] === heldDepth) - Number(a[0] === heldDepth) || b[1][1] - a[1][1] || a[0] - b[0]).slice(0, HUNT_REPORT.supShown)
     .sort((a, b) => a[0] - b[0]).map(([depth, [g, ms]]) => [depth, Math.round((g * 3600000) / ms)]);
-  return { heal, took, sup };
+  /* THE ATTACKS WITH A COUNTER the hunt met (src/data/foe-attacks.js), in the ground's Bestiary order: [attack, landed, countered] */
+  const met = (rep && rep.attacks) || {}, beat = (rep && rep.countered) || {};
+  const attacks = Object.keys(FOE_ATTACK_SPELLS).filter((id) => met[id] > 0 || beat[id] > 0).map((id) => [id, Math.max(0, (met[id] || 0) - (beat[id] || 0)), beat[id] || 0]);
+  return { heal, took, sup, ...(attacks.length ? { attacks } : {}) };
 }
 
 /* The reason a rule that never fired waited: a BLOCKING reason first (BLOCKING_REASONS, in its order), since it is reached only once the

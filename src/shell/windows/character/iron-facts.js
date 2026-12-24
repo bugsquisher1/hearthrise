@@ -27,6 +27,7 @@ import { serverNowOf } from '../../faction-words.js';
 import { itemTraits, nameOf } from '../../../render/source-names.js';
 import { traitSentence } from '../../../render/trait-lines.js';
 import { pieceName } from '../../piece-words.js';
+import { skillWorth } from '../../skill-worth.js';
 import { itemName } from '../../widgets/bits.js';
 import { t } from '../../../render/player-text.js';
 import { EQUIP_SLOTS } from '../../../data/gathering.js';
@@ -42,12 +43,13 @@ export function combatFacts(cs) {
   return { ...s.combat, physicalPct: pct(sent.physical_pct), elementalPct: pct(sent.elemental_pct) };
 }
 
-/** The four combat skills in the sheet's order: [{ id, name, level, frac, left }]; `left` null once mastered. */
+/** The four combat skills in the sheet's order: [{ id, name, level, frac, left, worth }]; `left` null once mastered, `worth` what it does for this
+    hero on a hunt (skill-worth.js), null for a skill its weapon does not use. */
 export function skillFacts(cs) {
-  const lv = skillLevelsOf(cs) || {};
+  const lv = skillLevelsOf(cs) || {}, me = levelOf(cs), equipment = equipmentOf(cs);
   return ['melee', 'ranged', 'magic', 'defense'].filter((id) => lv[id]).map((id) => {
     const s = lv[id];
-    return { id, name: SKILLS_DEF[id].name, level: s.level, frac: s.need > 0 ? s.into / s.need : 1, left: s.need > 0 ? s.need - s.into : null };
+    return { id, name: SKILLS_DEF[id].name, level: s.level, frac: s.need > 0 ? s.into / s.need : 1, left: s.need > 0 ? s.need - s.into : null, worth: me && equipment ? skillWorth(id, s.level, { level: me.level, equipment }) : null };
   });
 }
 
@@ -100,7 +102,7 @@ export function wornTraitLines(cs) {
     if (rule) out.push({ slot, item, piece, id: 'signature', name: '', text: rule, tone: 'signature', from });
     for (const tr of piece ? piece.traits || [] : itemTraits(item) || []) {
       const text = traitSentence(tr.id, tr.rank);
-      if (text) out.push({ slot, item, piece, id: tr.id, name: nameOf(tr.id) || '', text, tone: piece && piece.rarity === 'very_rare' ? 'very_rare' : 'rare', from });
+      if (text) out.push({ slot, item, piece, id: tr.id, name: nameOf(tr.id) || '', text, tone: piece && (piece.rarity === 'very_rare' || piece.rarity === 'hearthforged') ? piece.rarity : 'rare', from });
     }
   }
   return out;

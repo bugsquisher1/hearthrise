@@ -37,6 +37,7 @@ import { sharedView, setSharedView } from '../../../session/shared-view.js';
 import { holdAsks, askStands } from '../../armed-ask.js';
 import { uiIron } from '../../../render/ui-skin.js';
 import { groupOf, inGroup } from './iron-kinds.js';
+import { partTypeOf } from './mold-door.js';
 import { ironOn } from './iron-words.js';
 import { catShown } from '../kind-row.js';
 import { storeWords } from '../../intent-words.js';
@@ -105,7 +106,7 @@ export function stateOf(ctx) {
   const seen = stored || Object.fromEntries(list.map((r) => [r.id, [r.qty, 0]]));
   /* the new interface's five tabs (?ui=iron, iron-kinds.js): the remembered kind opens its group */
   const group = uiIron(ctx.doc) ? groupOf(prefs.cat) : null;
-  const shown = view(group ? list.filter((r) => inGroup(r.id, group)) : list, { cat: group ? 'all' : prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen });
+  const shown = view(group ? list.filter((r) => inGroup(r.id, group)) : list, { cat: group ? 'all' : prefs.cat, query: sc.query, sort: prefs.sort, bids: shop ? shop.bids : null, seen, also: partTypeOf });
   const rules = rulesOf(cs), eq = equipmentOf(cs) || {}, upgrade = upgradeOf(cs);
   /* what no bulk press takes: this hero's upgrades and what another hero of the company has a use for (loot-for.js wantedOf, as Sell spare
      gear; blind player 2026-12-22: Select outgrown took two mates' upgrades) */

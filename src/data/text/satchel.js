@@ -12,7 +12,7 @@ export const SATCHEL_TEXT = Object.freeze({
   dispatching_loot: 'Applying loot rules…',
   does_not_go_in_that_slot: '{item} does not go in that slot.',
   melee_accuracy: 'Melee Accuracy',
-  melee_damage: 'Melee damage (Halls, Tower, Catacombs)',
+  melee_damage: 'Melee Damage (Summoned Bosses)',
   defense: 'Defense',
   ranged: 'Ranged',
   magic: 'Magic',

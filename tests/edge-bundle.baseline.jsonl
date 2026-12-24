@@ -327,4 +327,8 @@
 {"id":"22a3b2d8","on":"2026-12-24","fn":"hr-accrue","bytes":-55749,"why":"cut locked in (55749 bytes)"}
 {"id":"081d6df3","on":"2026-12-24","fn":"hr-accrue","bytes":6776,"why":"v0.3.48 joins the three new weapons (53 abilities, their pull, hook, curse and spin rules) after their row checks left the upload: 6,776 bytes over the ceiling v0.3.47 lowered; Supabase's own limit is 5 MB"}
 {"id":"027875f7","on":"2026-12-24","fn":"hr-accrue","bytes":-6769,"why":"cut locked in (6769 bytes)"}
+{"id":"657af18e","on":"2026-12-24","fn":"hr-accrue","bytes":36761,"why":"the later bosses' attacks, their Counters and conditions, the clan's Rat King fight and the imbuements beside the joined Traits; row checks stay out of the upload; Supabase's own limit is 5 MB"}
 {"id":"61d410fa","on":"2026-12-24","fn":"hr-accrue","bytes":4,"why":"v0.3.48 puts the Iron Javelin's drop on the Brook Bear in Mosslight Glade, whose row is longer by four bytes than the one the weapons trim measured"}
+{"id":"7d343684","on":"2026-12-24","fn":"hr-accrue","bytes":2283,"why":"v0.3.49's combat math: the halls' and Tower's armor, the usual skill for a Level and the shield targeting fix"}
+{"id":"86540a26","on":"2026-12-24","fn":"hr-accrue","bytes":4520,"why":"Hearth Molds: the mold roll and the part list the settle checks (src/core/mold-roll.js, src/core/hearth-mold.js), 4.4 KB"}
+{"id":"9d430edb","on":"2026-12-24","fn":"hr-accrue","bytes":127,"why":"the shield rule in its own file (boss-guard.js) and the softer Hask row, with the Hearth Mold's find joined"}

@@ -100,11 +100,12 @@ export function skillsOf(cs) {
  * The skill ledgers' one source. A bar is never worked out here from `xp`: this build's copy of the skill curves
  * (src/core/xp.js) can be a release away from the server's, the class lane/c-level-from-server closed for the Level.
  * A cell that is not whole is left out, so its skill draws nothing rather than a number of the browser's own.
+ * @returns {Object<string, {xp: number, level: number, into: number, need: number}> | null}
  */
 export function skillLevelsOf(cs) {
   const sk = read(cs, 'skill_levels');
   if (!isObj(sk)) return null;
-  const out = {};
+  const out = /** @type {Object<string, {xp: number, level: number, into: number, need: number}>} */ ({});
   for (const [id, r] of Object.entries(sk)) {
     if (!/^[a-z_]{1,32}$/.test(id) || !isObj(r)) continue;
     const xp = count(r.xp), into = count(r.into), need = count(r.need);

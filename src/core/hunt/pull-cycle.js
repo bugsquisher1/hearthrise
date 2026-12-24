@@ -144,14 +144,17 @@ export function spawnPack(inst, p, sc) {
  * home (leash.js isAdd: a reset sends them away), each on a hero who isn't holding him, in seat order round again (none: the
  * holder). A pick with no dice, so every cut of the windows spawns the same.
  */
-export function spawnAdds(inst, p, sc) {
+export const spawnAdds = (inst, p, sc) => callIn(inst, p, inst.ground.pockets[p].adds || [], sc);
+
+/** The rows `list` stand up in pocket `p` as adds (above): a boss's line, or an attack that calls (src/data/foe-attacks.js `calls`). */
+export function callIn(inst, p, list, sc) {
   const w = inst.world;
   /* (the adds stand on the ground's side: they take its foes, sides.js; in a hunt the living heroes) */
   const standing = w.units.filter((h) => h.alive && sideOf(h) !== SIDE.ground).sort((a, b) => a.id - b.id);
   const off = standing.filter((h) => h.id !== w.packs[p].holder && !(HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank));
   const on = off.length ? off : standing;
   occupancy(inst);
-  (inst.ground.pockets[p].adds || []).forEach((s, i) => {
+  list.forEach((s, i) => {
     const u = placeRow(inst, p, s, sc, true);
     if (u && on.length) { u.target = on[i % on.length].id; staleIndex(inst); }
   });

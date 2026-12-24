@@ -337,6 +337,23 @@ const cases = {
     M.targeting.chooseTargets(inst, sc2(M, 1));
     return d.target === 4 ? null : 'beside its mark it switched to ' + d.target + ' (as strong, only nearer)';
   },
+  /* A SHIELDED BOSS STANDS BEHIND HIS ADDS: a tank beside both takes the add, on whichever tile it stopped, and so does whoever follows
+     it. Krell's Hall, 2026-12-24: Hask one tile round the tank tied with Krell and was never hit, and those fights were the ones lost. */
+  'adds-before-the-boss-they-shield': (M) => {
+    for (const [x, y] of [[12, 3], [12, 4], [10, 4]]) {
+      const k = H(M, 1, 11, 3, 'tank');
+      const boss = E(M, 2, 0, 11, 2, 1, { kind: 'lord_krell', hp: 900, maxHp: 900, home: [11, 2] });
+      const add = E(M, 3, 0, x, y, 1, { kind: 'hall_hask', hp: 90, maxHp: 90, home: null });
+      const rat = E(M, 4, 0, 10, 4, 1, { hp: 9, maxHp: 9, home: [10, 4] });
+      const inst = fight(M, [k, boss, add, rat], { leader: 1 });
+      inst.ground = { ...inst.ground, pockets: inst.ground.pockets.map((p) => ({ ...p, adds: [{ monster: 'hall_hask', x: 0, y: 0 }] })) };
+      if (M.targeting.basicTarget(inst, k).id === 2) return 'the add at ' + x + ',' + y + ' was left standing for the boss it shields';
+      if (M.targeting.pickTargets(inst, k)[0].id === 2) return 'pickTargets puts the boss before the add at ' + x + ',' + y;
+      add.alive = false;
+      if (M.targeting.basicTarget(inst, k).id !== 2) return 'with no add standing the boss is the nearest, and the tank took ' + M.targeting.basicTarget(inst, k).id;
+    }
+    return null;
+  },
 };
 
 const mutants = [
@@ -388,7 +405,11 @@ const mutants = [
   { name: 'the holder never rotates', case: 'one-holder-a-lap', edits: [[T, 'return tanks[runs % tanks.length];', 'return tanks[0];']] },
   { name: 'an overflow goes to whichever tank comes first by id', case: 'one-holder-a-lap',
     edits: [['src/core/hunt/abilities.js', '  return k ? [k, ...heroes.filter((u) => u !== k)] : heroes;', '  return heroes;']] },
-  { name: 'ties fall to id (live v0.2.22)', case: 'mode-ties-fall-to-nearest', edits: [[T, 'cmp(a, b) || dist2(a, unit) - dist2(b, unit) || a.id - b.id', 'cmp(a, b) || a.id - b.id']] },
+  { name: 'ties fall to id (live v0.2.22)', case: 'mode-ties-fall-to-nearest', edits: [[T, 'cmp(a, b) || farOf(inst, unit, a) - farOf(inst, unit, b) || a.id - b.id', 'cmp(a, b) || a.id - b.id']] },
+  { name: 'a shielded boss ties with his adds (Krell, 2026-12-24: Hask ignored in one fight in four)', case: 'adds-before-the-boss-they-shield',
+    edits: [[T, 'isMonster(m) && guardPmOf(inst, m) < 1000 ?', 'false ?']] },
+  { name: 'a boss stands behind his adds after they fall', case: 'adds-before-the-boss-they-shield',
+    edits: [[T, 'isMonster(m) && guardPmOf(inst, m) < 1000 ?', "m.kind === 'lord_krell' ?"]] },
   { name: 'a melee hits whatever stands beside it (live v0.2.22)', case: 'melee-takes-its-mark', edits: [[T, 'const b = marks ? null : basicTarget(inst, u);', 'const b = basicTarget(inst, u);']] },
   { name: 'a melee drops the target it stands beside', case: 'melee-takes-its-mark', edits: [[T, '(inRange(inst, u, cur) || enRoute) && !outranked', 'enRoute && !outranked']] },
 ];

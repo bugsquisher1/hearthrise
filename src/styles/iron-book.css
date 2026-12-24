@@ -96,6 +96,7 @@
 :root[data-ui="iron"] .bk-plate.r-uncommon::after { background: var(--rar-uncommon); }
 :root[data-ui="iron"] .bk-plate.r-epic::after { background: var(--rar-epic); }
 :root[data-ui="iron"] .bk-plate.r-legendary::after { background: var(--rar-legendary); }
+:root[data-ui="iron"] .bk-plate.r-legendary::after { background: var(--rar-legendary); }
 :root[data-ui="iron"] .bk.is-short .bk-pages .bk-plate:not(.is-big) { width: calc(18 * var(--m-ap)); height: calc(18 * var(--m-ap)); box-shadow: none; }
 :root[data-ui="iron"] .bk-loot { min-height: calc(23 * var(--m-ap)); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: calc(4 * var(--m-ap)); }
 :root[data-ui="iron"] .is-short .bk-loot { min-height: calc(19 * var(--m-ap)); }

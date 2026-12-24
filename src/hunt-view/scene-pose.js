@@ -2,6 +2,7 @@
    The scene (scene.js) asks them each frame; nothing here holds or writes anything. */
 import { groundOfHunt } from '../data/hunt-grounds.js';
 import { ENGAGED_MS } from '../data/hunt-motion.js';
+import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
 
 /* The ground's first start tile, standing (the hero before its first window). */
 export function entranceOf(huntId) {
@@ -53,4 +54,13 @@ export function guardPose(guard, o) {
     anim = 'guard'; frame = was && now >= was.at ? Math.min(gn - 1, Math.floor(((now - was.at) * fps) / 1000)) : gn - 1;
   } else if (Number.isInteger(guard[dir]) && guard[dir] < o.frames('attack', dir)) { anim = 'attack'; frame = guard[dir]; }
   return anim ? { anim, frame } : null;
+}
+
+  /* THE FIGHT the camera frames (core/camera.js fightLook): every standing monster and party member near the viewed hero, drawn where it stands */
+export function fightOf(hero, units, isHero) {
+  const near = hero ? units.filter((d) => !d.under && Math.max(Math.abs(d.x - hero.x), Math.abs(d.y - hero.y)) <= FIGHT_RADIUS_TILES) : [];
+  const fight = near.flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y })));   // a party member counts twice: the camera keeps its own party in view first
+  /* ...and its monsters alone, whose middle the camera keeps in view however far the viewed hero stands back (core/camera.js fightFit) */
+  const spots = (list) => list.map((d) => ({ x: d.x, y: d.y })), foes = spots(near.filter((d) => !isHero(d.unit))), mates = spots(near.filter((d) => isHero(d.unit)));   // the party beside it: camera.js partyLift
+  return { fight, foes, mates };
 }

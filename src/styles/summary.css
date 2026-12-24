@@ -117,6 +117,7 @@
 .hsum-rare { align-items: flex-start; padding: 4px 0; }
 .hsum-rare .hsum-name small, .haway-pieces .haway-best-name small, .haway-find em { color: var(--rar-rare); }
 .hsum-rare.is-very_rare .hsum-name small, .haway-best.is-very_rare .haway-best-name small, .haway-find.is-very_rare em { color: var(--rar-epic); }
+.hsum-rare.is-hearthforged .hsum-name small, .haway-best.is-hearthforged .haway-best-name small, .haway-find.is-hearthforged em { color: var(--rar-legendary); }
 .hsum-rare.is-signature .hsum-name small, .haway-best.is-signature .haway-best-name small, .haway-find.is-signature em { color: var(--rar-unique); }
 .hsum-rare .hsum-name b { white-space: normal; line-height: 1.2; }
 .hsum-traits { font-size: var(--t-small); font-weight: 500; line-height: 1.25; color: var(--ink); }

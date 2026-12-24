@@ -144,7 +144,7 @@ function numsOf(f, r, now = null) {
 export const goldWords = (v) => (v < 0 ? '−' : '+') + gold(Math.abs(v));
 
 /* A Trait piece outranks any plain item: the higher rarity, then the more Trait ranks (piece-sections.js RARITIES) */
-const RARITY_RANK = Object.freeze({ rare: 1, very_rare: 2, signature: 3 });
+const RARITY_RANK = Object.freeze({ rare: 1, very_rare: 2, hearthforged: 3, signature: 4 });
 const pieceWorth = (p) => (RARITY_RANK[p.rarity] || 0) * 1000 + (p.traits || []).reduce((n, tr) => n + tr.rank, 0);
 
 /* What a hero can do with a plain find, best first (../loot-for.js lootFor's verdicts), and a valuable that sells high (the bag's Valuables:

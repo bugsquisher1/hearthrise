@@ -57,15 +57,15 @@ const EDGES = new WeakMap();
 const EDGE_SLACK_MS = 1000;
 const EDGE_WAIT_MAX_MS = 60000;
 
-const usable = (account, cs) => !!account && !!account.server && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot);
+export const usable = (account, cs) => !!account && !!account.server && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot);
 
 /* One press; `peers`: the other heroes here whose state it moved (the party's), read again after it. `onWait`: the seconds a friend told of Bold gets
-   first (party-intents.js toldFirst). */
-function press(account, cs, verb, rpc, peers, before, onWait) {
+   first (party-intents.js toldFirst); `args`: what the verb takes beside the hero. */
+export function press(account, cs, verb, rpc, peers, before, onWait, args) {
   if (!usable(account, cs)) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, verb, async () => {
     if (before) await before();
-    const ans = await toldFirst(() => account.server.rpc(rpc, { p_slot: cs.slot, p_idem: globalThis.crypto.randomUUID() }), onWait);
+    const ans = await toldFirst(() => account.server.rpc(rpc, { p_slot: cs.slot, ...args, p_idem: globalThis.crypto.randomUUID() }), onWait);
     const body = ans && isObj(ans.body) ? ans.body : {};
     if (!(ans && ans.ok && body.ok === true)) {
       await afterRefusal(cs, ans);

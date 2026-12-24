@@ -137,7 +137,7 @@ async function checks(overrides, shots, opts) {
         const cards = { helm: await of(B + '.hw-pocket[data-item="iron_helm"]', 'helm'), worn: await of(B + '.hw-doll [data-slot="boots"]', 'worn'), staff: await of(B + '.hw-pocket[data-item="apprentice_staff"]', 'staff') };
         for (const [k, c] of Object.entries(cards)) {
           if (!c) { fails.push('IL-5 CONTROL: no card on ' + k + at); continue; }
-          if (/Loot Plan|On Pickup|It adds|This piece|Halls, Tower/.test(c.words)) fails.push('IL-5 the card says today\'s words on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
+          if (/Loot Plan|On Pickup|It adds|This piece|Halls, Tower|Summoned Bosses/.test(c.words)) fails.push('IL-5 the card says today\'s words on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
           if (/Full Set of|Damage per Hit|Enemy Hit Chance/.test(c.words)) fails.push('IL-5 the card keeps today\'s lines on its weight on ' + k + at + ': ' + c.words.replace(/\n/g, ' · '));
           if (c.heads.length || /^Equipped$/m.test(c.words)) fails.push('IL-5 a heading with nothing under it on ' + k + at + ': ' + c.heads.join());
         }

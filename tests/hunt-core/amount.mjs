@@ -43,6 +43,7 @@ async function load(root) {
   M.dangerData = await imp('src/data/danger.js');
   M.bands = await imp('src/core/bands.js');
   M.hunts = await imp('src/data/hunts.js');
+  M.grounds = await imp('src/data/hunt-grounds.js');
   M.gearPart = (await imp('src/core/hunt/danger.js')).gearPartPm;
   M.ITEMS = (await imp('src/data/items.js')).ITEMS;
   M.refCo = await imp('src/core/reference-company.js');
@@ -299,6 +300,29 @@ const cases = {
 
 /* THE CUTS AND THE CAPES ON THE SCALE (owner 2026-12-22): Reinforced and Heavy cost accuracy and gave nothing back, Fitted and True the reverse,
    and every cape took off the same 1.7%. Each cut now moves its own rating, and a cape takes off what its card says. */
+/* THE TOWER, THE CATACOMBS AND A KEYED HALL FIGHT ON THE HUNTING GROUNDS' DAMAGE (Tyler 2026-12-24), read at the hero's own Level: no Danger step stands
+   there, so a hero at its own Level's rating lands its weapon's share and takes the row's number, and a rating over its Level moves both. Until then a
+   gear part, a ward and Armor Break did nothing in these rooms. A called boss's room keeps the old chain. */
+cases['own-level-rooms'] = (M) => {
+  const A = M.amount, roll = 1000 - M.amountData.rollSpreadPm, P = M.amountData.pressurePm;
+  for (const id of ['the_burning_tower', 'unmarked_flooded_wing', 'unmarked_bone_wing', 'krells_hold_hall']) {
+    const ground = M.grounds.groundOfHunt(id);
+    if (!ground) return 'CONTROL: no ground ' + id;
+    const inst = { world: { risk: '', units: [] }, ground, monsters: M.MONSTERS, tier: null };
+    if (!A.stepsOn(inst)) return id + ' plays the old chain';
+    for (const L of [20, 85]) {
+      const at = (g) => heroAt(L, g);
+      const hit = (u) => A.blowAmount(inst, { source: u, target: rat, mean: 500000, el: 1000, rng: LOW }), took = (u) => A.blowAmount(inst, { source: rat, target: u, mean: 1000, el: 1000, rng: LOW });
+      const want = Math.round(500 * (740 / 10000) * A.refHealth(L) * (roll / 1000)), own = Math.round(P * (roll / 1000));
+      if (hit(at(1000 * L)) !== want) return id + ': a Level ' + L + ' hero in its own gear lands ' + hit(at(1000 * L)) + ', want ' + want;
+      if (took(at(1000 * L)) !== own) return id + ': it takes ' + took(at(1000 * L)) + ' of a blow of 1000, want ' + own;
+      if (!(hit(at(1000 * L - 15000)) < want && took(at(1000 * L - 15000)) > own)) return id + ': gear 15 Levels under changes no blow at Level ' + L;
+    }
+    const u = { ...heroAt(20, 20000), hp: 100, maxHp: 1000 };
+    if (A.supplyOn(inst, u, 'hp', 90) !== 90 || A.manaOn(inst, u, 12) !== 12) return id + ': a food or a mana cost is no longer the item\'s own number';
+  }
+  return A.stepsOn({ world: { risk: '', units: [] }, ground: M.grounds.groundOfHunt('millrace_sewer_called') }) ? 'a called boss\'s room left the old chain' : null;
+};
 cases['cuts-and-capes'] = (M) => {
   const A = M.amount, C = M.amountData.cutSteps, W = M.dangerData.GEAR_STEPS.slotPm, I = M.ITEMS;
   const both = (kit) => A.defenseGearPm(kit, I), part = (kit) => M.gearPart(kit, I);
@@ -547,6 +571,8 @@ const mutants = [
   { name: 'the scale reads the old chain\'s table', case: 'refco', edits: [['src/core/hunt/monster-formula.js', "refCompany(g.refLevel, Number.isInteger(g.refStep) ? 'steps' : null)", 'refCompany(g.refLevel, null)']] },
   { name: 'the pipeline reference grows like the table', case: 'refco', edits: [['src/core/reference-company.js', '    const dpsHead = share * refHealth(L);', '    const dpsHead = tableDps(L);']] },
   { name: 'the pipeline reference takes the armor chain\'s share', case: 'refco', edits: [['src/core/reference-company.js', '      takePm: AMOUNT.pressurePm,', '      takePm: R.takePm + 1,']] },
+  { name: 'the Tower and the Catacombs back on the old chain', case: 'own-level-rooms', edits: [[A, 'ground.tower === true || typeof ground.hall', 'typeof ground.hall']] },
+  { name: 'a keyed hall back on the old chain', case: 'own-level-rooms', edits: [[A, "ground.tower === true || typeof ground.hall === 'string'", 'ground.tower === true']] },
   { name: 'the gap never reaches the blow', case: 'slope', edits: [[A, '  const steps = gap + cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(', '  const steps = cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(']] },
   { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
   { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/core/hunt/danger.js', "it.cut === 'heavy' ? AMOUNT.cutSteps.weapon", "it.cut === 'heavy' ? 0"]] },
@@ -555,7 +581,7 @@ const mutants = [
   { name: 'the settle never puts the worn bonus on the unit', case: 'might-paths', edits: [['src/core/combat-sim.js', '  if (snap.mightPm) u.mightPm = snap.mightPm;', '  if (false) u.mightPm = snap.mightPm;']] },
   { name: 'the worn bonus never reaches a blow', case: 'might', edits: [[A, ' + mightSteps(source);', ';']] },
   { name: 'the worn bonus never reaches a heal', case: 'might', edits: [[A, "c)) + mightSteps(u);", 'c));']] },
-  { name: 'the worn bonus does nothing in the Tower and the Catacombs', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
+  { name: 'the worn bonus does nothing against a called boss', case: 'might', edits: [[A, " + (channel === 'defense' ? 0 : mightSteps(u));", ';']] },
   { name: 'the worn bonus guards its wearer', case: 'might', edits: [[A, "(channel === 'defense' ? 0 : mightSteps(u))", 'mightSteps(u)']] },
   { name: 'the peer drops the worn bonus', case: 'might', edits: [['src/core/member.js', ' ...(snap.mightPm ? { mightPm: snap.mightPm } : {}),', '']] },
   { name: 'armor and ward swapped', case: 'slope', edits: [[A, 'gearPm: int(ward ? u.wardPm : u.armorGearPm)', 'gearPm: int(ward ? u.armorGearPm : u.wardPm)']] },
@@ -565,7 +591,7 @@ const mutants = [
   { name: 'the split is a share of the item Level', case: 'slope', edits: [['src/core/hunt/amount.js', '    armorPm += w * (il + (split ? (tank && split.shieldArmorSteps) || split.armorSteps : 0) + cut);', '    armorPm += Math.floor((w * il * (split ? 1000 + 17 * split.armorSteps : 1000)) / 1000);']] },
   { name: 'the reference health read at the hero\'s Level for a blow at a monster', case: 'reference', edits: [[A, '(topBpOf(source) / 10000) * refHealth(L0);', '(topBpOf(source) / 10000) * refHealth(lvOf(source));']] },
   { name: 'pressure never read', case: 'reference', edits: [[A, 'base = c.mean * (AMOUNT.pressurePm / 1000) *', 'base = c.mean *']] },
-  { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(L) / refHealth(L0));', ';']] },
+  { name: 'a monster\'s blow at a hero read on the ground\'s Level alone', case: 'scale', edits: [[A, ' * (refHealth(Lh) / refHealth(L0));', ';']] },
   { name: 'a heal read on the ground\'s Level', case: 'scale', edits: [[A, ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) *', ': (mean / 1000) * (topBpOf(u) / 10000) * refHealth(refLevelOf(inst.ground))) *']] },
   { name: 'nearest is the lower step', case: 'exact', edits: [[A, '  const n = mult * mult <= ratioOf(lo) * ratioOf(hi) ? lo : hi;', '  const n = lo;']] },
   { name: 'no conditional ceiling', case: 'conditional', edits: [[A, 'const held = (n) => (n > CAP ? CAP : n);', 'const held = (n) => n;']] },

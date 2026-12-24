@@ -101,7 +101,7 @@ export function itemIconHtml(glyphs, item, fallback) {
   const std = standingOf(item);
   /* a Signature piece draws its own icon (every Signature has one under PIXEL_DIR, item-art.js ITEM_ART_AHEAD); it has no ITEMS row, and
      read as a plain id it fell to the chest glyph (lane/sig-flame visual gate: the Barrow Knight's Blade in the Rares strip) */
-  const src = ITEMS[id] || Object.hasOwn(SIGNATURES, id) ? PIXEL_DIR + id + '.png' : hasSupplyArt(id) ? SUPPLY_DIR + id + '.png' : null;
+  const src = ITEMS[id] || Object.hasOwn(SIGNATURES, id) || id === 'hearth_mold' ? PIXEL_DIR + id + '.png' : hasSupplyArt(id) ? SUPPLY_DIR + id + '.png' : null;
   const glyph = () => glyphSvg(glyphs, fallback || (DRINK_ITEMS[id] ? 'uiPotion' : 'uiChest'));
   if (std) return '<span class="hh-icon hh-std is-' + std + (src ? '' : ' is-glyph') + '" data-std="' + std + '">'
     + (src ? '<img class="hh-std-art" src="' + esc(src) + '" alt="" width="32" height="32" decoding="async">' : glyph()) + '</span>';

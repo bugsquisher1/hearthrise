@@ -169,8 +169,9 @@ export const GOAL_EVENTS = Object.freeze([
                     it has to break" this file was written to avoid. NO
                     AUTHORED GOAL DECLARES A `target`; tests/goal-counters.mjs
                     asserts that, so the day one does, this decision is
-                    re-opened by name rather than by a wrong counter. */
-export const UNCOUNTED_EVENTS = Object.freeze(['kill_monster']);
+                    re-opened by name rather than by a wrong counter.
+     boss_win     — a boss beaten on a Risk (hunt-rewards.js), read by src/core/attack-lore.js for the Bestiary alone. No goal asks for it. */
+export const UNCOUNTED_EVENTS = Object.freeze(['kill_monster', 'boss_win']);
 
 /* The key namespace. `ev:` mirrors the `recipe:` / `room:` / `plot:`
    convention 2026-08-16-artisan-progress-model.sql landed, so a reader of

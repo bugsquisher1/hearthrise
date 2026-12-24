@@ -1686,6 +1686,10 @@ const cases = {
     const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
     const P = await loadPlay(M.root);
     const four = ['tank', 'ranger', 'mage', 'healer'];
+    /* (the Bold four hold the usual skill for their Level and hands, data/bands.js USUAL_SKILL: at every skill on their Level the three with no
+       shield would stand twenty-odd steps of Defense over it (owner 2026-12-24), and nobody dies) */
+    const { skillXpForLevel } = await import(pathToFileURL(join(M.root, 'src/core/xp.js')).href), { usualSkillPm } = await import(pathToFileURL(join(M.root, 'src/core/bands.js')).href);
+    const usual = (role, i, L) => { const main = { tank: 'melee', ranger: 'ranged' }[role] || 'magic', at = (k, kind) => skillXpForLevel(k, Math.round(usualSkillPm(kind, L, role === 'tank') / 1000)); return { skills: { melee: 0, ranged: 0, magic: 0, [main]: at(main, 'weapon'), defense: at('defense', 'defense') } }; };
     const SIG = ['cairn_belt', 'lurchers_collar', 'the_wood_book', 'brewers_apron'];
     /* batch 2's on the same four: the Saber's Blunted on a Flame Strike's target, the Longbow's cuts, the Wand's bursts, the Hat's reflected blows */
     const SIG2 = ['charred_sabre', 'provosts_longbow', 'hall_fire_wand', 'drovers_hat'];
@@ -1710,6 +1714,7 @@ const cases = {
          span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
          lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
       const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: '-4611686018427387904', options: () => ({ ...(risk === 'bold' ? {} : { stance: 'balanced' }), risk: risk || 'steady', danger: risk === 'bold' ? 880 : 570 }),
+        ...(risk === 'bold' ? { start: usual } : {}),
         /* (Steady plays Balanced, the stance this seed's lows were found on: a tank's default is Defensive since 2026-12-22 and nobody sinks under the Key's line) */
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),

@@ -25,6 +25,8 @@ export const BATTLE = {
   dies: '{b} morre.',
   defeats: '{a} derrota {b}.',
   boss_falls: 'Chefe derrotado: {name}.',
+  countered: 'Neutralizado',
+  no_effect: 'Sem Efeito',
   dropped: '{b} deixou cair {x}.',
   task_done_collect_from_tamsin_in_town: 'Tarefa concluída: {x}. Pegue sua recompensa com a Tamsin na cidade.',
   the_killing_blow: 'O golpe fatal',

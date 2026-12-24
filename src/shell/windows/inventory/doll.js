@@ -179,7 +179,7 @@ function goingWords(cs, way) {
 }
 
 /* a standing and the kit's gem for it (iron-item.js pieceGem) */
-const GEMS = Object.freeze([['rare', 'r-rare'], ['very_rare', 'r-epic'], ['signature', 'r-unique']]);
+const GEMS = Object.freeze([['rare', 'r-rare'], ['very_rare', 'r-epic'], ['hearthforged', 'r-legendary'], ['signature', 'r-unique']]);
 
 /** Patch the worn slots from the server's `equipment`. A slot with a choice Equip upgrades leaves to the player (upgrade-plan.js `choices`) carries a
     small mark and says so: the line under the bag names the pieces, the mark says where they go. */
@@ -345,8 +345,8 @@ const timesOf = (n, p) => (n.get(p.id) > 1 ? ' ×' + n.get(p.id) : '');
     server refuses it (1144-carry-over.sql hr_carry_piece_refusal 'signature'), so the row offers no press it would refuse. Pure. */
 export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);
 
-/** Does piece `p` offer Reroll? A Rare or a Very Rare with a Trait (2031-flat-rerolls.sql: the server judges the press). Pure. */
-export const rerolls = (p) => !!p && (p.rarity === 'rare' || p.rarity === 'very_rare') && p.traits.length > 0;
+/** Does piece `p` offer Reroll? A Rare, a Very Rare or a Hearthforged with a Trait (2031-flat-rerolls.sql: the server judges the press). Pure. */
+export const rerolls = (p) => !!p && (p.rarity === 'rare' || p.rarity === 'very_rare' || p.rarity === 'hearthforged') && p.traits.length > 0;
 
 /** Break down's press on piece `p` (1408-break-down.sql): what it says, the parts named once asked with whom the piece suits (`name`) or what the
     store pays, and why it is off (`away`: this hero is hunting, whose bag the hunt holds). null for a piece that never breaks (a Signature, a Trait with no home parts). Pure. */

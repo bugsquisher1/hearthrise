@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/crew.js';
 import '../../data/text/late/clan.js';
+import '../../data/text/late/clanboss.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, text } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';
@@ -22,12 +23,13 @@ import { answerAsk, askJoin, claim, decline, found, foundCheck, foundFault, invi
 import { dropAsk } from '../armed-ask.js';
 import { entriesFor, markPlayer, playerTargetOf } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
+import { actBoss, hasBoss, patchBossIron } from './clan-boss-pane.js';
 import { needGoldWords, purseShort, refusalWords } from '../intent-words.js';
 import { skillName } from '../widgets/bits.js';
 import { ask, attrsHtml, cardsOf, clearField, draw, footAct, footHtml, frameHtml, hoverAct, inTown, isShort, patchField, settle, tabsHtml, typed } from './social-iron/parts.js';
 
 const BODY = '<div class="so-cl"><div class="so-cl-side"><div class="so-wall"><i class="so-cloth" aria-hidden="true"></i><canvas class="so-tag" width="160" height="60" aria-hidden="true"></canvas>'
-  + '<i class="so-torch" aria-hidden="true"></i><i class="so-torch is-far" aria-hidden="true"></i></div><b class="so-cl-n"></b><div class="so-cl-facts"></div></div><div class="so-cl-list"></div></div>';
+  + '<i class="so-torch" aria-hidden="true"></i><i class="so-torch is-far" aria-hidden="true"></i></div><b class="so-cl-n"></b><div class="so-cl-facts"></div></div><div class="so-cl-list"></div></div><div class="so-cl so-cb"></div>';
 /* the name field by what the window is for: an officer invites a player, a hero in no clan searches */
 const FIELDS = Object.freeze({
   admin: () => ({ act: 'cl-who', label: t('crew.player_name'), max: 40 }),
@@ -142,12 +144,21 @@ function sideOf(root, tag, name, facts) {
   draw(root.querySelector('.so-cl-facts'), facts);
 }
 
+/* THE CLAN BOSS'S TAB (./clan-boss-pane.js), there while the server sends its section: beside Members, and in no clan while caches are still owed */
+const chatBtn = (ctx) => { const chat = ctx.account.social && ctx.account.social.chat; return chat && chat.shows('clan') ? IK.btn(t('crew.cl_chat'), { act: 'cl-chat' }) : ''; };
+function patchBossTab(root, ctx, st, chat) {
+  patchField(root, '');
+  patchBossIron(root.querySelector('.so-cb'), ctx, st, (own, idle) => draw(root.querySelector('.so-foot'), footHtml(st, own, idle)), chat);
+  settle(root, ctx, 'boss');
+}
+
 function patchMine(root, ctx, st, r, admin) {
   const $ = (q) => root.querySelector(q), c = r.clan, card = cardsOf(root), short = isShort(root, ctx);
-  const tabs = [['members', t('clan.roster_head')]];
+  const tabs = [['members', t('clan.roster_head')], ...(hasBoss(ctx.character) ? [['boss', t('clanboss.tab')]] : [])];
   if (admin) { if (c.policy === 'invite' || r.requests.length) tabs.push(['requests', t('clan.requests_head'), r.requests.length]); tabs.push(['sent', t('crew.sent_invitations'), r.invited.length]); }
   const tab = tabs.some(([id]) => id === st.tab) ? st.tab : 'members';
   draw($('.so-tabs'), tabsHtml(tabs, tab, 'cl-tab'));
+  if (tab === 'boss') { patchBossTab(root, ctx, st, chatBtn(ctx)); return; }
   if (admin) patchField(root, IK.btn(t('clan.invite_go'), { act: 'cl-invite', off: st.pending }));
   const l = r.leadership, days = (n) => t('clan.absent_days', { count: n });
   const claimCard = l && l.officerDays !== null && l.memberDays !== null ? attrsHtml(card('claim', { name: t('clan.claim'), lines: [t('crew.cl_claim_tip')],
@@ -171,8 +182,9 @@ function patchMine(root, ctx, st, r, admin) {
 /* the tab a player in no clan stands on: the one picked, else Browse, or Found while there is no clan to browse and no invitation (played 2026-12-24: the first look was an empty list) */
 export const noneTab = (st, r) => (['find', 'invites', 'found'].includes(st.tab) ? st.tab : Array.isArray(st.list) && !clansOf(st, r).length && !st.query && !r.invites.length ? 'found' : 'find');
 function patchNone(root, ctx, st, r) {
-  const $ = (q) => root.querySelector(q), card = cardsOf(root), tab = noneTab(st, r);
-  draw($('.so-tabs'), tabsHtml([['find', t('crew.cl_browse')], ['invites', t('crew.invitations'), r.invites.length], ['found', t('crew.cl_found')]], tab, 'cl-tab'));
+  const $ = (q) => root.querySelector(q), card = cardsOf(root), boss = hasBoss(ctx.character), tab = boss && st.tab === 'boss' ? 'boss' : noneTab(st, r);
+  draw($('.so-tabs'), tabsHtml([['find', t('crew.cl_browse')], ['invites', t('crew.invitations'), r.invites.length], ['found', t('crew.cl_found')], ...(boss ? [['boss', t('clanboss.tab')]] : [])], tab, 'cl-tab'));
+  if (tab === 'boss') { patchBossTab(root, ctx, st, ''); return; }
   patchField(root, IK.btn(t('clan.search_go'), { act: 'cl-search', off: st.pending }));
   if (tab === 'found') {
     draw($('.so-cl-list'), foundHtml(ctx, st, r));
@@ -206,7 +218,7 @@ function clanActs(c, st, r, tab, card) {
 
 /** `run(promise, words)`: ./clan.js's own settle: the window waits, reads the roster again, then says the answer. */
 export function actIron(ctx, root, st, action, ev, el, repaint, run) {
-  if (hoverAct(ctx, root, ev, el)) return true;
+  if (action !== 'cb-piece' && hoverAct(ctx, root, ev, el)) return true;
   const r = st.roster, account = ctx.account, id = el.getAttribute('data-id');
   if (!r) return false;
   const tell = (words) => { st.msg = words; repaint(); return true; };
@@ -221,6 +233,8 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
     if (action === 'cl-q-key') search(); else asks();
     return true;
   }
+  const wait = (key, words, verb, go) => { ask(st, key, words, verb, go); repaint(); return true; };
+  if (actBoss(ctx, action, ev, el, wait, run, st.pending)) return true;
   if (action === 'cl-form') {
     if (ev.type !== 'input') return false;
     const key = el.getAttribute('name'), v = key === 'tag' ? el.value.replace(/[^A-Za-z0-9]/g, '') : el.value;
@@ -248,7 +262,6 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run) {
   if (action === 'cl-invite') { asks(); return true; }
   if (action === 'cl-decline') { run(decline(account, id), t('crew.cl_invite_no')); return true; }
   if (action === 'cl-found') { foundPress(ctx, st, r, tell, repaint, run); return true; }
-  const wait = (key, words, verb, go) => { ask(st, key, words, verb, go); repaint(); return true; };
   if (r.clan) return mineAct(ctx, st, r, action, id, el, wait, run);
   const c = r.invites.concat(clansOf(st, r)).find((x) => x.id === id);
   if (!c) return false;

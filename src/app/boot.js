@@ -335,7 +335,7 @@ function startApp(win, site) {
     await showCharacters(null, resume ? account.lastOpen() : null, resume);
   }
 
-  /* `was`: what this tab had open before a reload ({ slots, viewed }; a new tab's, what this device played last, `device`): once the roster is read,
+  /* `was`: what this tab had open before a reload ({ slots, viewed }; a new tab: what this device last played, `device`): once the roster is read,
      those heroes reopen and the shown one is shown, with no list drawn; if the shown one does not load, or a device's comes with a hero to name, the list.
      `returning`: a held session with no tab or device record (R-24 ruled 2026-11-29): an account with exactly ONE hero plays it,
      no press; several heroes, a hero still to be named, none, or one the server will not load, the list. */

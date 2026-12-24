@@ -92,7 +92,9 @@ function expected(id, hunt) {
   const perTier = COMBAT_BALANCE.monsterDamageScaleByTier[row.tier] || COMBAT_BALANCE.monsterAttackDamageScale;
   const most = Math.max(1, Math.floor(fights.atk * perTier)), role = MONSTER_ROLES[fights.role];
   const blow = role && role.maxHitPm ? Math.max(1, Math.floor((most * role.maxHitPm) / 1000)) : most;
-  const gap = (refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm }, false)) / 1000;
+  /* the Defense skill's part: against 35% of the Level (this hero holds no shield), 2 a level for the first ten and a quarter past them */
+  const over = 1000 * BASE_ENV.skill_levels.defense.level - 350 * level, skillDefPm = 2 * Math.min(over, 10000) + Math.floor(Math.max(0, over - 10000) / 4);
+  const gap = (refRatingPm(ground) - defensePm({ heroLv: level, armorGearPm: defenseGearPm(BASE_ENV.equipment, ITEMS).armorPm, skillDefPm }, false)) / 1000;
   const top = ((blow + 1) / 2) * (AMOUNT.pressurePm / 1000) * (refHealth(level) / refHealth(scale.refLevel)) * ratioAt(gap) * ((1000 + AMOUNT.rollSpreadPm) / 1000);
   const gp = row.gp.map((n) => Math.floor(((n * dial.coinPm) / 1000) * coinLevelRatio(ground, step, level)));
   const els = ELEMENTS.filter((e) => row.elements && row.elements[e]).map((e) => t(row.elements[e] > 0 ? 'monster.el_less' : 'monster.el_more',
@@ -370,7 +372,7 @@ const MUTANTS = [
   ['the depth\'s Health is left out', 'src/shell/ground-fight.js', 'dial = row ? dangerDial(g, a.step, a.size) : null;', 'dial = row ? { ...dangerDial(g, a.step, a.size), hpPm: 1100 } : null;'],
   ['a weakness says a part of what a hit gains', 'src/shell/monster-facts.js', 'damagePct: pctOf(WEAKNESS_BONUS.damage), accuracyPct', 'damagePct: 7, accuracyPct'],
   ['the ground\'s own drops are left off the page', 'src/shell/monster-facts.js', '((rowsOn(g)[id] || row).drops || [])', '(row.drops || [])'],
-  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, findMult: finds[hunt], wornRarity })', '({ step: depthAt(cs, hunt), size, findMult: finds[hunt], wornRarity })'],
+  ['the page forgets the hero\'s Level', 'src/shell/windows/monster.js', '({ step: depthAt(cs, hunt), level, size, defense, findMult: finds[hunt], wornRarity })', '({ step: depthAt(cs, hunt), size, defense, findMult: finds[hunt], wornRarity })'],
   ['a drop\'s chance is cut to a lone hero\'s old share', 'src/shell/monster-facts.js', '      chance: effectiveDropChance(d, mods),', '      chance: effectiveDropChance(d, mods) * 0.55,'],
   ['a drop\'s chance forgets the monster\'s own drop bonus', 'src/shell/ground-fight.js', 'dropMult: weaknessInfo(MONSTERS[monster], null).dropMult, share', 'share'],
   ['a boss says who should hunt him again', 'src/shell/windows/monster.js', '<small class="mf-home-how"></small></li>', '<small class="mf-home-how"></small><small class="mf-home-party">Recommended: 2+ players</small></li>'],

@@ -41,15 +41,20 @@ import { SHAPE_KINDS } from './shape-kinds.js';
 import { GROUND_PACKS } from './grounds/index.js';
 import { foldRows } from './grounds/shape.js';
 import { WORLD_BOSS_SPELLS } from './world-boss.js';
+import { FOE_ATTACK_SPELLS } from './foe-attacks.js';
 
 /* The shapes a monster may cast (a 'square' is an aimed footprint, a hero's); every one but 'group' and 'mend' is MARKED. A 'mend'
-   is no shapes.js shape: it lands on one packmate, never on ground. */
-export const SPELL_SHAPES = Object.freeze(['group', 'ring', 'blast', 'cone', 'line', 'mend']);
+   is no shapes.js shape: it lands on one packmate, never on ground; nor are an attack's 'strike' (one hero) and 'self' (its caster), the two
+   shapes only an attack with a Counter has (src/data/foe-attacks.js). */
+export const SPELL_SHAPES = Object.freeze(['group', 'ring', 'blast', 'cone', 'line', 'mend', 'strike', 'self']);
 /** Is `row` a mend (it heals a packmate and strikes nobody)? Every reader that prices a monster's blows (pull-cycle.js
     biggestBlowOn) passes over one. */
 export const mends = (row) => !!row && row.shape === 'mend';
+/** Is `row` an attack with a Counter: the one ability that stops it (src/data/foe-attacks.js)? */
+export const hasCounter = (row) => !!row && typeof row.counter === 'string';
+export const UNPLACED = Object.freeze(['mend', 'strike', 'self']);
 /** Is `row` a marked spell (its tiles filled before it lands, stepped off by a free ranged hero)? */
-export const marked = (row) => !!row && row.shape !== 'group' && !mends(row);
+export const marked = (row) => !!row && row.shape !== 'group' && !UNPLACED.includes(row.shape);
 
 /* THE FAIR WARNING (the design's rule: a free hero can always step off a mark): the least windup is baseMs for a
    radius-1 mark (from its middle a hero walks 2 tiles off, 0.63 s at 3.2 tiles a second) and perRadiusMs more for each
@@ -87,6 +92,10 @@ export const SPELL_BOUNDS = Object.freeze({
   cdMs: Object.freeze([2000, 120000]),
   hitPm: Object.freeze([100, 4000]),
 });
+/* ...AND AN ATTACK WITH A COUNTER'S (src/data/foe-attacks.js): it may hit harder, and hide for longer, because one ability stops it. */
+export const ATTACK_BOUNDS = Object.freeze({ ...SPELL_BOUNDS, windupMs: Object.freeze([FAIR_WARNING.baseMs, 8000]), hitPm: Object.freeze([100, 12000]) });
+/** The bounds row `row` is held to. */
+export const boundsOf = (row) => (hasCounter(row) ? ATTACK_BOUNDS : SPELL_BOUNDS);
 
 /** WHAT A SPELL HITS FOR (a wiki formula): with M the caster's own biggest normal hit at the hunt's tier
     (src/core/combat.js monsterMaxHit of its tier row, an enraged boss's raised one),
@@ -137,6 +146,8 @@ export const MONSTER_SPELLS = {
 /* GROUND PACKS (lane/b-pack-fields): a pack's own spell rows (its `spells`) join this table, a copy each, as its monsters join
    MONSTERS. An id already taken is refused: a pack adds. Still the one table every reader and validate see. */
 Object.assign(MONSTER_SPELLS, foldRows('spell', MONSTER_SPELLS, GROUND_PACKS, (p) => Object.fromEntries(Object.entries(p.spells || {}).map(([k, v]) => [k, { ...v }]))));
+/* THE ATTACKS WITH A COUNTER (src/data/foe-attacks.js), the same: their rows are that file's, their caster the monster it lists. */
+for (const [k, v] of Object.entries(FOE_ATTACK_SPELLS)) MONSTER_SPELLS[k] = { ...v };
 /* THE WORLD BOSS'S (src/data/world-boss.js), the same. */
 for (const [k, v] of Object.entries(WORLD_BOSS_SPELLS)) MONSTER_SPELLS[k] = { ...v };
 
@@ -167,7 +178,7 @@ export const SPELL_SWITCH = { live: true };
 /** The spell ids monster row `m` casts NOW: its list while the switch is on, none while it is off. The engine's one read. */
 export const castsOf = (m) => (SPELL_SWITCH.live === true ? spellsOf(m).concat(derivedSpellsOf(m)) : []);
 
-/** The shape spec a row casts ({ shape, r }, { shape, len } or { shape } for a group spell). */
+/** The shape spec a row casts ({ shape, r }, { shape, len } or { shape } for one that reads neither). */
 export const specOf = (row) => {
   const p = SHAPE_KINDS[row.shape] && SHAPE_KINDS[row.shape].param;
   return p ? { shape: row.shape, [p]: row[p] } : { shape: row.shape };

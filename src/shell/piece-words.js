@@ -45,7 +45,7 @@ export const reportWord = (doc = typeof document === 'undefined' ? null : docume
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V']);
 /* the rarities a piece stands as, each read as its item.rarity_ row */
-const STANDING = Object.freeze(['rare', 'very_rare', 'signature']);
+const STANDING = Object.freeze(['rare', 'very_rare', 'hearthforged', 'signature', 'mold']);
 /* the section's finds a frame carries (an unviewed hero's) are news while they are this fresh on the server's clock; older ones are the
    return card's line (away.js) */
 export const PIECE_NEWS_MS = 10 * 60 * 1000;
@@ -55,7 +55,7 @@ export const isBigFind = (p) => { const std = standingOf(p); return std === 'ver
 /* the class a piece's row wears for its standing's ink (summary.css) */
 export const standingClass = (p) => 'is-' + standingOf(p);
 
-export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : itemName(p ? p.base : ''));
+export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature) ? SIGNATURES[p.signature].name : p && p.rarity === 'mold' ? t('item.hearth_mold') : itemName(p ? p.base : ''));
 export function standingWord(p) {
   const std = typeof p === 'string' ? standingOf(p) : p && STANDING.includes(p.rarity) ? p.rarity : null;
   return std ? t('item.rarity_' + std) : '';
@@ -79,7 +79,7 @@ export const ruleWords = (p) => (p && p.signature && own(SIGNATURES, p.signature
 const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
 const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));
 export function foundWords(p) {
-  return p ? [levelWords(p), whereWords(p)].filter(Boolean).join(' · ') : '';
+  return p ? [levelWords(p), whereWords(p), p.forgedBy ? t('item.forged_by') + ': ' + p.forgedBy : ''].filter(Boolean).join(' · ') : '';
 }
 /** Where a piece was found alone, no Level: "Muster Barrows, depth 3" ('' with none). A row that says the Level elsewhere reads this. */
 export function whereWords(p) {

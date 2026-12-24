@@ -21,8 +21,14 @@ export function bossHuntOf(cs, session) {
   return { points: l.points, sentHome: typeof l.home === 'string', total: Number(s.points) || 0, due: Number(s.due) || 0 };
 }
 
+/* the Clan Boss's room (2785-clan-boss.sql) sends a hunt home by the same path, and its section says so the same way */
+function clanHuntOf(cs, session) {
+  const s = cs && typeof cs.read === 'function' ? cs.read('clan_boss') : null, l = isObj(s) ? s.last : null;
+  return isObj(l) && typeof l.session === 'string' && l.session === session ? { sentHome: typeof l.home === 'string' } : null;
+}
+
 /** Pure. @param {any} cs @param {string|null} session @param {string|null} why */
 export function endReasonOf(cs, session, why) {
-  const b = why === 'left' || why === 'party_member_left' ? bossHuntOf(cs, session) : null;
+  const b = why === 'left' || why === 'party_member_left' ? bossHuntOf(cs, session) || clanHuntOf(cs, session) : null;
   return b && b.sentHome ? EVENT_OVER : why;
 }

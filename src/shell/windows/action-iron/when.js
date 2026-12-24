@@ -7,7 +7,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/configure.js';
 import '../../../data/text/late/ironhud.js';
-import { MAX_CONDITIONS, METRICS, VALUE_IDS } from '../../../data/condition-metrics.js';
+import { MAX_CONDITIONS, METRICS, VALUE_IDS, offeredMetrics } from '../../../data/condition-metrics.js';
 import { HUNT_ROLES } from '../../../data/hunt-roles.js';
 import { STATUSES } from '../../../data/statuses.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -74,7 +74,7 @@ function lineHtml(c, i, bad, hit) {
   const who = subject ? select('subject', i, subject.map((k) => [k, whoName(m, k)]), c.subject || subject[0], t('configure.whose'), 'is-who') : '';
   const [lo, hi] = m.range || [0, 0];
   return '<li class="cfa-line' + (num && subject ? ' is-five' : '') + (bad ? ' is-bad' : '') + '" data-cond="' + i + '"><span class="cfa-glue">' + (i ? esc(t('ironhud.and')) : '') + '</span>'
-    + select('metric', i, METRICS.map((x) => [x.id, t('configure.test_' + x.id)]), m.id, t('configure.test', { n: i + 1 }), 'is-test')
+    + select('metric', i, offeredMetrics().map((x) => [x.id, t('configure.test_' + x.id)]), m.id, t('configure.test', { n: i + 1 }), 'is-test')
     + (m.subjectAfter ? '' : who)
     + (m.value === 'bool' ? '' : select('op', i, m.ops.map((o) => [o, opName(m, o)]), c.op, t('configure.compared'), 'is-op'))
     + (num ? press('dec', i, '−', t('configure.less'), Number(c.value) <= lo, 'cfa-step') + '<label class="cfa-val"><input type="text" inputmode="numeric" data-hs-act="cfg-f" data-f="value" data-i="' + i + '" data-focus="value.' + i + '" aria-label="' + esc(t('configure.value')) + '" value="' + esc(c.value) + '">'

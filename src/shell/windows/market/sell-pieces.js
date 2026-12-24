@@ -16,7 +16,7 @@ import { whole } from '../../../render/format.js';
 import { itemIconHtml } from '../../widgets/bits.js';
 import { goldOf } from '../../../session/item-sections.js';
 import { withNeed } from '../../gear-gate.js';
-import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
+import { piecesOf, freePiecesOf, freeMoldsOf } from '../../../session/piece-sections.js';
 import { marketPieceList } from '../../../session/market-intents.js';
 import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { refusalText } from '../../intent-words.js';
@@ -48,6 +48,8 @@ export function sellPiecesHtml() {
     + '</section></div>';
 }
 
+/** The free pieces and the empty molds: each one listing of one. */
+export const freeToSell = (cs) => freePiecesOf(cs).concat(freeMoldsOf(cs));
 const whole0 = (raw) => { const n = Math.floor(Number(raw)); return Number.isSafeInteger(n) && n > 0 ? n : 0; };
 const heroesOf = (ctx, cs) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [cs]);
 
@@ -74,7 +76,7 @@ function patchSheet(pane, v, p) {
   cls(pane.querySelector('.hw-mk-pcols .hw-mk-pickone'), 'is-on', !p);
   if (!p) return;
   readLow(ctx, cs, sc, p);
-  readWants(ctx, cs, sc, p.id, freePiecesOf(cs));
+  readWants(ctx, cs, sc, p.id, freeToSell(cs));
   const ico = sheet.querySelector('.hw-mk-ico');
   if (ico.getAttribute('data-piece') !== p.id) { attr(ico, 'data-piece', p.id); ico.innerHTML = itemIconHtml(ctx.glyphs, p); }
   const suit = pieceSuits(heroesOf(ctx, cs), p, cs);
@@ -120,7 +122,7 @@ export function patchSellPieces(v, pane) {
   const { cs, sc, ctx } = v;
   const f = sc.sell;
   const sec = piecesOf(cs);
-  const free = sec ? freePiecesOf(cs) : [];
+  const free = sec ? freeToSell(cs) : [];
   if (f.piece && !free.some((p) => p.id === f.piece) && !(sc.gesture && sc.gesture.kind === 'plist')) f.piece = null;
   rows(pane.querySelector('.hw-mk-plist'), free, {
     key: (p) => p.id,
@@ -146,7 +148,7 @@ export function patchSellPieces(v, pane) {
 async function runList(o) {
   const { ctx, cs, sc, repaint } = o;
   const f = sc.sell;
-  const p = freePiecesOf(cs).find((x) => x.id === f.piece) || null;
+  const p = freeToSell(cs).find((x) => x.id === f.piece) || null;
   const g = sc.gesture && sc.gesture.kind === 'plist' && sc.gesture.piece === f.piece ? sc.gesture
     : p ? holdGesture(sc, { kind: 'plist', piece: p.id, ask: whole0(f.pask), key: marketKey(), name: pieceTitle(p) }) : null;
   if (!g) return;
@@ -181,7 +183,7 @@ export function actSellPieces(o, action, ev, el) {
   const f = sc.sell;
   if (action === 'mp-pick') {
     const id = el.getAttribute('data-piece');
-    const p = freePiecesOf(cs).find((x) => x.id === id) || null;
+    const p = freeToSell(cs).find((x) => x.id === id) || null;
     if (ev.type === 'mouseover') { if (p) showTip(ctx.doc, el, p.base, { piece: p, ground: heroGroundOf(cs) }); return false; }
     if (ev.type === 'mouseout') { if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc); return false; }
     if (ev.type !== 'click') return false;
@@ -196,7 +198,7 @@ export function actSellPieces(o, action, ev, el) {
   if (action === 'mp-ask' && ev.type === 'input') { f.pask = el.value.slice(0, 12); f.msg = ''; sc.msg = ''; repaint(); return false; }
   if (ev.type !== 'click') return false;
   if (action === 'mp-chip') {
-    const p = freePiecesOf(cs).find((x) => x.id === f.piece) || null;
+    const p = freeToSell(cs).find((x) => x.id === f.piece) || null;
     const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null).find((x) => x.chip === el.getAttribute('data-chip'));
     if (c) { f.pask = String(c.ask); repaint(); }
     return true;

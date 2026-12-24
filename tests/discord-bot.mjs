@@ -239,9 +239,9 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
 }
 
 const A = '0000000a-0000-4000-a000-000000002240';
-async function chainRules(patches, upTo = null) {
+async function chainRules(patches, last) {
   const { bootReplay } = await import('./schema-replay.mjs');
-  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo } : {});
+  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo: last } : {});
   const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] || {})[0];
   const as = async (role, sql, p) => { await db.exec('set role ' + role); try { return await one(sql, p); } catch (e) { return { raised: e.message }; } finally { await db.exec('reset role'); } };
   const ask = (what, name = null, key = 'the key') => as('anon', 'select public.hr_bot_ask($1, $2, $3)', [key, what, name]);

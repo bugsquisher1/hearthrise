@@ -1,8 +1,8 @@
 -- 2220-town-plan-cache.generated.sql (claude/project-thread-on6529, 2026-12-24): THE TOWN'S READS KEEP THEIR PLANS  (GENERATED - DO NOT EDIT)
 --
 --   Written by tools/gen-plan-cache.mjs --pass=3 from the replayed chain. Any hand edit FAILS `node tools/gen-plan-cache.mjs --check`.
---   digest: 610983bfcba32ea8e1406bb638688bcb556f3312c9c6a4110700a8e14728dd51
---   17 functions.
+--   digest: 504b3bc0b20dcb1f61d13129ea1a5bf6e0e27f9a33a01256e3379877356b7185
+--   16 functions.
 --
 -- STATUS: supabase/migration-notes/2220-town-plan-cache.generated.sql.json. ORDER: this name's sequence. One transaction, no begin/commit; §2 is its self-check.
 --
@@ -18,7 +18,7 @@
 --   as text (a set-returning one: its rows as a sorted multiset), over inputs drawn from the database the file is applied to. The pre-images run
 --   as pg_temp copies and roll back with the probe.
 -- CONCURRENCY / IDEMPOTENCY. No row moves. CREATE OR REPLACE holds each function for the instant it swaps. A second apply finds every post-image.
--- WHAT A PLAYER SEES. The same answers, sooner.   MONEY SURFACE: none (hr_market_eligible's text is verbatim).   COST: a cached plan a backend.
+-- WHAT A PLAYER SEES. The same answers, sooner.   MONEY SURFACE: none.   COST: a cached plan a backend.
 -- SECURITY SURFACE. None added: who may call each, whose rights it runs with and its search_path are kept.
 -- UNDO. Each pre-image is in §2 verbatim: restate it under its own name. No data.
 -- GUARDS: tools/gen-plan-cache.mjs --check, tests/town-stands.mjs, this self-check.
@@ -32,7 +32,6 @@ begin
     ('public.hr_admitted(uuid)', 'dc45d302dd4a8a6fdc8efa6baa933929', '167ac3fff71a9ec551a137d178a6f1c4'),
     ('public.hr_hearth_fire_size(bigint,bigint,integer)', 'e094fef13fedf392b79e3260552dc494', '86708618f7101f12ae44e571f485d24f'),
     ('public.hr_hearthrise_next(timestamp with time zone)', '0723ede7c99a7ff62ae795f99246ffb6', '63d97f4ede6d62114a82fa21640d8aa9'),
-    ('public.hr_market_eligible(uuid)', 'cba0337f134dd5cecf915941713c5d19', '9b724a426fb637d8dc057f97b4e80246'),
     ('public.hr_name_fold(text)', '09e06f0c3576217e2f1a0752441e1ae7', '3232288ce91a87f26cd3491e50d4d733'),
     ('public.hr_town_doing(uuid,integer)', '533fed04355063436f92edf75548f9cc', 'fbe1402354e69dd48beb58197b31593e'),
     ('public.hr_town_extras(text)', 'eab081845387cf6b9cb91a307f4bace5', '38c283500e45bb156aa09413432b05a0'),
@@ -127,30 +126,6 @@ begin
    order by w.starts, e.event_id
    limit 1
   ;
-end
-$plc$;
-
-create or replace function public.hr_market_eligible(p_user uuid)
- returns boolean
- language plpgsql
- stable
- security definer
- parallel unsafe
- cost 100
- set search_path = public, pg_catalog
-as $plc$
--- PLAN-CACHE (2220-town-plan-cache.generated.sql): the SQL body below, verbatim, planned once per backend.
-#variable_conflict use_column
-begin
-  return (select hr_q.v from (
-
-  select exists (select 1 from public.player_state ps cross join public.hr_market_config c
-                  where ps.user_id = p_user and public.hr_char_level(ps.level_xp) >= c.min_level)
-      -- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): the maker's door reads the company's making trades (a trade with a refine or make kind) on 09's table
-      or exists (select 1 from public.company_trade_xp x cross join public.hr_market_config c
-                  where x.user_id = p_user and public.hr_trade_level(x.xp) >= c.min_skill_level
-                    and exists (select 1 from public.hr_trade_kinds k where k.trade = x.trade_id and k.stage <> 'gather'))
-  ) as hr_q(v) limit 1);
 end
 $plc$;
 
@@ -491,7 +466,6 @@ begin
     ('public.hr_admitted(uuid)', '167ac3fff71a9ec551a137d178a6f1c4', 'v', false, false, 'u', '["search_path=public, pg_catalog"]', false),
     ('public.hr_hearth_fire_size(bigint,bigint,integer)', '86708618f7101f12ae44e571f485d24f', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
     ('public.hr_hearthrise_next(timestamp with time zone)', '63d97f4ede6d62114a82fa21640d8aa9', 's', true, false, 'u', '["search_path=public, pg_catalog"]', true),
-    ('public.hr_market_eligible(uuid)', '9b724a426fb637d8dc057f97b4e80246', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
     ('public.hr_name_fold(text)', '3232288ce91a87f26cd3491e50d4d733', 'i', false, false, 's', '["search_path=pg_catalog"]', false),
     ('public.hr_town_doing(uuid,integer)', 'fbe1402354e69dd48beb58197b31593e', 's', true, false, 'u', '["search_path=public, pg_catalog"]', true),
     ('public.hr_town_extras(text)', '38c283500e45bb156aa09413432b05a0', 's', true, false, 'u', '["search_path=public, pg_catalog"]', false),
@@ -594,29 +568,6 @@ $sqlpre$$pre$;
             from (select x from unnest(array[now(), now() - interval '1 day', now() + interval '1 day', null]::timestamptz[]) x) p0(x)
            where (select coalesce(array_agg(r::text order by r::text), '{}') from public.hr_hearthrise_next(p0.x) r) is distinct from (select coalesce(array_agg(r::text order by r::text), '{}') from pg_temp.hrpc_hr_hearthrise_next(p0.x) r)$probe$ into v_n, v_ex;
     if v_n <> 0 then raise exception '2220 §2(b): hr_hearthrise_next answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
-    v_total := v_total + 1;
-
-    execute $pre$create or replace function pg_temp.hrpc_hr_market_eligible(p_user uuid)
- returns boolean
- language sql
- stable
- security definer
- parallel unsafe
- cost 100
- set search_path = public, pg_catalog
-as $sqlpre$
-  select exists (select 1 from public.player_state ps cross join public.hr_market_config c
-                  where ps.user_id = p_user and public.hr_char_level(ps.level_xp) >= c.min_level)
-      -- ONE-TOWN-WORK-CUT (1079-one-town-work-cut.sql): the maker's door reads the company's making trades (a trade with a refine or make kind) on 09's table
-      or exists (select 1 from public.company_trade_xp x cross join public.hr_market_config c
-                  where x.user_id = p_user and public.hr_trade_level(x.xp) >= c.min_skill_level
-                    and exists (select 1 from public.hr_trade_kinds k where k.trade = x.trade_id and k.stage <> 'gather'))
-$sqlpre$$pre$;
-    execute $probe$select count(*)::int as n, min(concat_ws(' / ', coalesce(p0.x::text, 'null'))) as example
-            from (select x from (select user_id from public.player_state union select id from (select id from public.hunt_sessions order by entered_at desc limit 200) s
-           union select '00000000-0000-0000-0000-000000000000'::uuid) t(x)) p0(x)
-           where public.hr_market_eligible(p0.x)::text is distinct from pg_temp.hrpc_hr_market_eligible(p0.x)::text$probe$ into v_n, v_ex;
-    if v_n <> 0 then raise exception '2220 §2(b): hr_market_eligible answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
     v_total := v_total + 1;
 
     execute $pre$create or replace function pg_temp.hrpc_hr_name_fold(p_text text)
@@ -921,7 +872,7 @@ $sqlpre$$pre$;
     if v_n <> 0 then raise exception '2220 §2(b): hr_town_works_stages answers differently from its SQL pre-image on % input(s), e.g. (%)', v_n, v_ex; end if;
     v_total := v_total + 1;
 
-    if v_total <> 17 then raise exception '2220 §2(b)-harness: % of 17 functions probed', v_total; end if;
+    if v_total <> 16 then raise exception '2220 §2(b)-harness: % of 16 functions probed', v_total; end if;
     raise exception '2220 §2: ok' using errcode = 'P0001';
   exception when sqlstate 'P0001' then
     if sqlerrm <> '2220 §2: ok' then raise; end if;

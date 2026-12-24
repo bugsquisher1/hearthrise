@@ -156,7 +156,7 @@ const PROBE2 = {
 export const FILE3 = '2220-town-plan-cache.generated.sql';
 const OUT3 = join(ROOT, 'supabase', 'migrations', FILE3);
 export const FNS3 = [
-  'hr_admitted', 'hr_hearth_fire_size', 'hr_hearthrise_next', 'hr_market_eligible', 'hr_name_fold', 'hr_town_doing', 'hr_town_extras',
+  'hr_admitted', 'hr_hearth_fire_size', 'hr_hearthrise_next', 'hr_name_fold', 'hr_town_doing', 'hr_town_extras',
   'hr_town_held', 'hr_town_live', 'hr_town_live_of', 'hr_town_me', 'hr_town_shows_of', 'hr_town_station_for',
   'hr_town_work_kind', 'hr_town_works_goal', 'hr_town_works_stage', 'hr_town_works_stages',
 ];
@@ -550,7 +550,7 @@ export function buildSql3(fns) {
 --   as text (a set-returning one: its rows as a sorted multiset), over inputs drawn from the database the file is applied to. The pre-images run
 --   as pg_temp copies and roll back with the probe.
 -- CONCURRENCY / IDEMPOTENCY. No row moves. CREATE OR REPLACE holds each function for the instant it swaps. A second apply finds every post-image.
--- WHAT A PLAYER SEES. The same answers, sooner.   MONEY SURFACE: none (hr_market_eligible's text is verbatim).   COST: a cached plan a backend.
+-- WHAT A PLAYER SEES. The same answers, sooner.   MONEY SURFACE: none.   COST: a cached plan a backend.
 -- SECURITY SURFACE. None added: who may call each, whose rights it runs with and its search_path are kept.
 -- UNDO. Each pre-image is in §2 verbatim: restate it under its own name. No data.
 -- GUARDS: tools/gen-plan-cache.mjs --check, tests/town-stands.mjs, this self-check.

@@ -340,7 +340,7 @@ export const TRAITS = Object.freeze({
     when: W('self_mana_pct', 'lt', 50), tip: '+{pct}% spell damage below 50% mana' }),
   stitched_hide: T({ n: 106, name: 'Stitched Hide', slot: 'belt', raises: 'heal', key: 'rescue', source: 'the_tanyards', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 65, 'tank'), tip: '+{pct}% healing on your tank below 65% health' }),
-  bricked_up: T({ n: 107, name: 'Bricked Up', slot: 'shield', raises: 'defense', key: 'fresh', source: 'lime_kilns', seat: 'tank',
+  walled_in: T({ n: 107, name: 'Walled In', slot: 'shield', raises: 'defense', key: 'fresh', source: 'lime_kilns', seat: 'tank',
     when: W('target_hp_pct', 'gt', 60), tip: '−{pct}% damage taken while your target is above 60% health' }),
   chalk_line: T({ n: 108, name: 'Chalk Line', slot: 'belt', raises: 'offense', key: 'cover', source: 'lime_kilns', seat: 'ranger',
     when: W('ally_hp_pct', 'lt', 70, 'tank'), tip: '+{pct}% damage while your tank is below 70% health' }),
@@ -350,7 +350,7 @@ export const TRAITS = Object.freeze({
     when: W('ally_hp_pct', 'lt', 65, 'lowest'), tip: '+{pct}% healing on targets below 65% health' }),
   green_wood: T({ n: 111, name: 'Green Wood', slot: 'pants', raises: 'offense', move: 'spell', key: 'fresh', source: 'charwood', seat: 'mage',
     when: W('target_hp_pct', 'gt', 60), tip: '+{pct}% spell damage vs targets above 60% health' }),
-  cord_cutter: T({ n: 112, name: 'Cord Cutter', slot: 'belt', raises: 'offense', key: 'execute', source: 'charwood', seat: 'melee_dps',
+  splitting_wedge: T({ n: 112, name: 'Splitting Wedge', slot: 'belt', raises: 'offense', key: 'execute', source: 'charwood', seat: 'melee_dps',
     when: W('target_hp_pct', 'lt', 40), tip: '+{pct}% damage vs targets below 40% health' }),
   timbered_back: T({ n: 113, name: 'Timbered Back', slot: 'cape', raises: 'defense', key: 'party_hurt', source: 'cobalt_delvings', seat: 'tank',
     when: W('allies_below', 'gte', 1, 'under_70'), tip: '−{pct}% damage taken while any party member is below 70% health' }),
@@ -358,7 +358,7 @@ export const TRAITS = Object.freeze({
     when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% spell damage vs targets below 50% health' }),
   night_work: T({ n: 115, name: 'Night Work', slot: 'earrings', raises: 'offense', key: 'rally', source: 'gallowgate', seat: 'mage',
     when: W('allies_below', 'gte', 1, 'under_70'), tip: '+{pct}% damage while any party member is below 70% health' }),
-  cut_the_rope: T({ n: 116, name: 'Cut the Rope', slot: 'necklace', raises: 'heal', key: 'rescue', source: 'gallowgate', seat: 'healer',
+  cut_down: T({ n: 116, name: 'Cut Down', slot: 'necklace', raises: 'heal', key: 'rescue', source: 'gallowgate', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 65, 'lowest'), tip: '+{pct}% healing on targets below 65% health' }),
 });
 

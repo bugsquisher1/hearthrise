@@ -652,7 +652,7 @@ Best for: Healer
 
 ## Shield
 
-**107. Bricked Up** · Lime Kilns
+**107. Walled In** · Lime Kilns
 −1.5 / 2.5 / 3.5% damage taken while your target is above 60% health
 Best for: Tank
 Note: The other shields wait for a hurt party.
@@ -687,7 +687,7 @@ Note: The first mage legs.
 
 ## Belt
 
-**112. Cord Cutter** · Charwood
+**112. Splitting Wedge** · Charwood
 +1.5 / 2.5 / 3.5% damage vs targets below 40% health
 Best for: Melee damage
 
@@ -712,7 +712,7 @@ Best for: Mage
 
 ## Necklace
 
-**116. Cut the Rope** · Gallowgate
+**116. Cut Down** · Gallowgate
 +1.5 / 2.5 / 3.5% healing on targets below 65% health
 Best for: Healer
 
@@ -724,18 +724,18 @@ No new condition. Each holds on 14 to 58% of its seat's blows, hits taken or hea
 - #2 Soft Scale / #3 Ram's Head
 - #8 Barred Door / #33 Banded Oath / #53 Hangman's Knot / #69 Stand Between / #113 Timbered Back
 - #9 Tarred Through / #18 Floodmark
-- #10 First Rank / #32 Early Start / #45 Long Draw / #61 Scatter the Pack / #73 First Blast / #103 Fresh Ash / #107 Bricked Up / #111 Green Wood
+- #10 First Rank / #32 Early Start / #45 Long Draw / #61 Scatter the Pack / #73 First Blast / #103 Fresh Ash / #107 Walled In / #111 Green Wood
 - #11 Pyre Tender / #26 Long Rite / #48 Kiln Watch / #104 Watering Round
 - #12 Empty Wagon / #65 High and Dry
 - #13 Slack Water / #19 Ledge Footing
 - #14 Goaded / #39 Bolting Team / #50 Drowned Oath / #63 Sluice Rush / #66 Hue and Cry / #115 Night Work
-- #15 Keeper's Carry / #38 Stair Bearer / #51 Candle Stub / #62 Briar Salve / #74 Field Dressing / #106 Stitched Hide / #110 Throw Line / #116 Cut the Rope
+- #15 Keeper's Carry / #38 Stair Bearer / #51 Candle Stub / #62 Briar Salve / #74 Field Dressing / #106 Stitched Hide / #110 Throw Line / #116 Cut Down
 - #16 Full Wick / #24 Banked Coals / #35 Full Cellar / #68 Low Lamp / #105 Spent Liquor
 - #25 Numbed / #40 Sour Vault
 - #27 Captain's Due / #28 Raised Colors
 - #30 Lime Pit / #71 Spore Dust
 - #34 Lookout's Promise / #59 Held Stair / #72 Covering Shot / #108 Chalk Line
-- #52 Seam Sense / #58 Rat Catcher / #64 Down the Drain / #101 Smoke Sight / #109 Going Under / #112 Cord Cutter / #114 Thin Seam
+- #52 Seam Sense / #58 Rat Catcher / #64 Down the Drain / #101 Smoke Sight / #109 Going Under / #112 Splitting Wedge / #114 Thin Seam
 
 ## Drops by ground
 

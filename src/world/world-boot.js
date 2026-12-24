@@ -269,6 +269,7 @@ export async function bootWorld(panel, opts) {
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
   const seeThrough = createSeeThrough(), season = createTownSeason({ sprites: book.sprites, landed: worn.landed });
+  let opened = false;   // the first view is on screen: the season's sheet is asked for behind it (landing earlier would start the frame loop on frames that cannot show)
   const follow = createPartyFollow({ apart: () => uiIron(doc) });
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
@@ -388,7 +389,7 @@ export async function bootWorld(panel, opts) {
       const crops = farmCropProps(farmFieldOf(character));
       if (crops.length) f.props = (f.props || []).concat(crops);
       /* THE SEASON'S DECORATION (town-season.js): the Christmas tree by the Hearth, between its dates */
-      const tree = season.frame(map, f.hero, now);
+      const tree = opened ? season.frame(map, f.hero, now) : [];
       if (tree.length) f.props = (f.props || []).concat(tree);
       /* A ROUND'S FIREWORKS over Hearth Square (town-shows.js), from the server's answer */
       const round = showsView.frame(town.round(), now);
@@ -657,6 +658,7 @@ export async function bootWorld(panel, opts) {
     backend.setZoom(zoom.zoomOf(sc.kind));
     return { id: sc.map, cast: walkState(view(), mapOf(sc.map), Date.now()) };
   });
+  opened = true;
   stage.querySelectorAll('.world-status').forEach((el) => el.remove());
   if (needs.has(first) && sheets.ready(needs.get(first))) hunts.soon();   // the scene's own sheets go first: a town opened on its view has them behind it (view-sheets.js whole)
 

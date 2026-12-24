@@ -136,6 +136,7 @@ import { pathToFileURL } from 'node:url';
 import { ROOT, UID, serve, SDK_STUB, waitWin } from './_client-harness.mjs';
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
 import { SHEET_HOLD_MS } from '../src/world/view-sheets.js';
+import { seasonAt } from '../src/world/town-season.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
@@ -576,7 +577,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         return c.events && c.events.frame && c.status ? 'ok' : 'topic ' + t + ' has no frame handler or status callback'; }, UID);
       if (pushed !== 'ok') fails.push('B-3 ' + pushed);
       await page.waitForTimeout(300);
-      const got = [...sheets].sort().join(), want = TOWN_SHEETS.sets.join();
+      const now = seasonAt(Date.now());   // the season's one small sheet comes behind the first view, in its dates only
+      const got = [...sheets].filter((s) => !(now && s === now.set)).sort().join(), want = TOWN_SHEETS.sets.join();
       if (got !== want || TOWN_SHEETS.sets.length >= TOWN_SHEETS.all.length) fails.push('B-3 in the Common the World downloaded the sheets ' + got + ' (it draws from ' + want + ' of ' + TOWN_SHEETS.all.length + ')');
       const twice = [...asks].filter(([, n]) => n > 1).map(([s, n]) => s + ' x' + n);
       if (twice.length) fails.push('B-14 a sheet asked for before Play was fetched again by the World: ' + twice.join(', '));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // tests/hearth-molds-db.mjs — THE HEARTH MOLD ON THE REPLAYED CHAIN: FOUND ON BOTH PATHS, FILLED, FORGED, AND THE THIRD TRAIT EVERYWHERE
-//   (2672-hearth-molds.sql, 2460's catalogue, docs/design/hearthforged.md; claude/project-thread-lzs1uo, 2026-12-24; CLAUDE.md §1, §4 both paths, §6).
+//   (2672-hearth-molds.sql, 2670's catalogue, docs/design/hearthforged.md; claude/project-thread-lzs1uo, 2026-12-24; CLAUDE.md §1, §4 both paths, §6).
 //
 //   node tests/hearth-molds-db.mjs            the guard
 //   node tests/hearth-molds-db.mjs --mutate   the proof: each planted SQL or edge defect turns its case red
@@ -41,7 +41,7 @@ import * as DH from '../src/data/drop-hours.js';
 import * as PARTY from '../src/data/party.js';
 import { FLAME } from '../src/data/inner-flame.js';
 import { DANGER_GROUNDS } from '../src/data/danger.js';
-import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
+import { HUNT_GROUNDS, OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const MUSTER = 'muster_barrows', ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0), WINDOWS = 4, HOURS = 0.02;
 const GEAR = Object.freeze({ helmet: 'steel_helm', body: 'steel_platebody', pants: 'steel_platelegs', boots: 'steel_boots', weapon: 'steel_sword', shield: 'coppercap_shield' });
@@ -123,6 +123,12 @@ async function found(boot, more = []) {
     if (JSON.stringify(a) !== JSON.stringify(b)) problems.push('HM-2 the doors stored different molds: ' + brief(a) + ' / ' + brief(b));
     if (JSON.stringify(rares) !== JSON.stringify(await foundRows(off.db, 'rare'))) problems.push('HM-2 the Rares moved with the mold\'s switch');
     if (rares.length < 3) problems.push('HM-2 CONTROL: ' + rares.length + ' Rares beside the molds');
+    /* A GROUND THE SERVER LANDS NO MOLD ON: the switch is on, the read says no, so the engine rolls none and the hunt is saved */
+    const shut = await door(async () => { const x = await withRares(boot)(); await x.db.query('delete from public.hr_mold_grounds where hunt_id = $1', [MUSTER]); return x; }, 'fire', true, edge.root);
+    if (shut.refusals || (await foundRows(shut.db, 'mold')).length || JSON.stringify(await foundRows(shut.db, 'rare')) !== JSON.stringify(rares)) problems.push('HM-2 a ground with no mold row: ' + shut.refusals + ' window(s) refused, ' + (await foundRows(shut.db, 'mold')).length + ' molds');
+    const told = (await closed.db.query("select g.hunt_id, public.hr_mold_drops_on(g.hunt_id) as on from public.hr_hunt_grounds g")).rows.filter((x) => x.on).map((x) => x.hunt_id);
+    if (told.length < 20 || ['krells_hall', 'the_burning_tower', 'carters_rest', 'hobbs_fell', 'the_saltings', 'wyvern_roost', 'ox_road', 'unmarked_bone_wing', 'unmarked_flooded_wing'].some((x) => told.includes(x) && !Object.hasOwn(OPEN_GROUNDS, x)))
+      problems.push('HM-2 the engine is told to roll on ' + brief(told));
     const pity = (d) => d.query("select user_id::text, misses::text from public.hero_pity where rarity = 'mold' order by 1").then((x) => JSON.stringify(x.rows.map((y) => y.misses)));
     if (await pity(closed.db) !== await pity(viewed.db)) problems.push('HM-2 the doors stored different pity');
     const bad = await closed.db.query(`select p.id, m.* from public.trait_pieces p left join public.hearth_molds m on m.piece_id = p.id left join public.hr_mold_parts n on n.item_id = m.named
@@ -265,10 +271,44 @@ async function forging(boot) {
   const t2 = await pick(db, a, p, f2.offer[0]), name = await one(db, 'select public.hr_character_name($1, 0)', [a]);
   if (!t2 || t2.ok !== true || row(t2, p).rarity !== 'hearthforged' || row(t2, p).traits.length !== 3 || row(t2, p).forged_by !== name) return [...problems, 'HM-4 the second pick left ' + brief(t2 && (t2.error || row(t2, p)))];
   await refused(db, a, problems, 'HM-4', [['no_offer', () => pick(db, a, p, f2.offer[1])]]);
+  /* WHO FORGED IT, as another account reads it: the name as it is now, none for a hero kept off the lists, none once that hero is gone; the maker always reads its own */
+  const signed = async (uid) => (await one(db, 'select public.hr_mold_facts(p) from public.trait_pieces p where p.id = $1', [p])).forged_by ?? null;
+  const own = async (uid) => { await db.query('update public.trait_pieces set user_id = $2 where id = $1', [p, uid]); return signed(uid); };
+  if (await own(b) !== name) problems.push('HM-4 the maker\'s name reads ' + brief(await own(b)) + ' for its new owner');
+  await db.query('update public.player_state set presence_quiet = true where user_id = $1 and slot = 0', [a]);
+  if (await own(b) !== null) problems.push('HM-4 the maker is hidden and its item names it: ' + brief(await own(b)));
+  if (await own(a) !== name) problems.push('HM-4 the maker is hidden and its own item is unsigned');
+  await db.query('update public.player_state set presence_quiet = false where user_id = $1 and slot = 0', [a]);
+  await db.query("insert into public.character_names (user_id, slot, name, canonical) values ($1, 0, 'Renamed Smith', 'renamedsmith') on conflict (user_id, slot) do update set name = excluded.name, canonical = excluded.canonical", [a]);
+  if (await own(b) !== 'Renamed Smith') problems.push('HM-4 the maker\'s name does not follow its rename: ' + brief(await own(b)));
+  await db.query('update public.hearth_forgings set slot = 5 where piece_id = $1', [p]);
+  if (await own(b) !== null) problems.push('HM-4 the maker is gone and its item names ' + brief(await own(b)));
+  await db.query('update public.hearth_forgings set slot = 0 where piece_id = $1', [p]);
+  if (await own(a) !== 'Renamed Smith') problems.push('HM-4 CONTROL: the item did not come back');
   const said = (await db.query("select body from public.chat_messages where from_id = $1 and body like 'forged%'", [a])).rows;
   if (said.length !== 1 || said[0].body !== 'forged a Hearthforged [[hearthforged:steel_platebody]] at the Great Hearth.') problems.push('HM-4 the System line is ' + brief(said));
   const led = (await db.query("select kind, gold::int as g, meta->>'reason' as r from public.player_ledger where user_id = $1 and (intent like 'hearth_forge:%' or intent like 'forge_pick:%') order by id", [a])).rows;
   if (JSON.stringify(led) !== JSON.stringify([{ kind: 'shop', g: -fee, r: 'hearth_forge' }, { kind: 'equip', g: 0, r: 'forge_pick' }, { kind: 'shop', g: -fee2, r: 'hearth_forge' }, { kind: 'equip', g: 0, r: 'forge_pick' }])) problems.push('HM-4 the journal holds ' + brief(led));
+  /* A REROLL LEFT OPEN BEFORE THE FORGING: still open after, for the Trait it was drawn for; never the Trait the Hearth added, and the added one stays */
+  {
+    await db.query('delete from public.hr_rate_counters');   // the day's presses so far are this file's, not a player's
+    const q = await piece(db, a, { rarity: 'rare' }), cost = async () => (await client(db, a, 'select public.hr_reroll_quote(0, $1::uuid)', [q])), quote = await cost();
+    const fee0 = Number(((quote.reroll || quote.quote || quote).traits || [])[0].fee), rr = await client(db, a, 'select public.hr_trait_reroll(0, $1::uuid, $2::bigint, $3::uuid)', [q, fee0, idem()]);
+    const open = rr && rr.reroll && rr.reroll.offer;
+    if (!open || !open.length) problems.push('HM-4 CONTROL: the reroll answered ' + brief(rr && (rr.error || rr.reroll)));
+    else {
+      const mq = await mold(db, a, { parts: FULL() }), fr = await forge(db, a, mq, q, forgeFee({ itemLevel: 60, rarity: 'rare', traits: [{ rank: 2 }] }));
+      /* the Hearth draws the very Trait the reroll shows */
+      await db.query('update public.hearth_forgings set offer = $2::text[] where piece_id = $1', [q, [open[0], open[1] || open[0]]]);
+      const held1 = await client(db, a, 'select public.hr_reroll_pick(0, $1::uuid, $2, $3::uuid)', [q, open[0], idem()]);
+      if (!fr || fr.ok !== true || held1.error !== 'piece_escrowed') problems.push('HM-4 a held item\'s open reroll answered ' + brief(held1 && (held1.error || held1.ok)));
+      const pk = await pick(db, a, q, open[0]), twice = await client(db, a, 'select public.hr_reroll_pick(0, $1::uuid, $2, $3::uuid)', [q, open[0], idem()]);
+      const now = async () => one(db, 'select traits from public.trait_pieces where id = $1', [q]);
+      if (!pk || pk.ok !== true || twice.error !== 'not_offered' || JSON.stringify(await now()) !== JSON.stringify([{ id: 'first_rank', rank: 2 }, { id: open[0], rank: 2 }])) problems.push('HM-4 the open reroll put the Hearth\'s Trait on twice: ' + brief([twice.error, await now()]));
+      const keep = await client(db, a, 'select public.hr_reroll_pick(0, $1::uuid, null, $2::uuid)', [q, idem()]);
+      if (!keep || keep.ok !== true || (await now()).length !== 2 || (await now())[1].id !== open[0]) problems.push('HM-4 closing the open reroll left ' + brief([keep && keep.error, await now()]));
+    }
+  }
   /* THE POOL, every slot: beside any two Traits a Very Rare may hold, what is offered never shares a key or a barred pair with either */
   const wrong = (await db.query(`with t as (select x.* from public.hr_piece_traits x where exists (select 1 from public.hr_piece_grounds g where g.hunt_id = x.source)),
       pairs as (select x.slot, x.trait_id as a, y.trait_id as b from t x join t y on y.slot = x.slot and y.trait_id > x.trait_id and y.key <> x.key cross join public.hr_piece_rules r
@@ -351,8 +391,10 @@ const MUTANTS = [
   { name: 'a mold for any Level', fn: F.forge, find: 'if v_p.item_level > v_top then', repl: 'if false then', want: /^HM-4 mold_too_low/, test: forging },
   { name: 'a Trait never offered', fn: F.pick, find: 'not (p_trait = any (v_f.offer))', repl: 'false', want: /^HM-4 held: not_offered/, test: forging },
   { name: 'a Trait beside its own key', fn: F.pool, find: 'or k.key = t.key', repl: '', want: /^HM-4 the pool/, test: forging },
-  { name: 'the maker is forgotten', fn: F.facts, find: "jsonb_build_object('forged_by', v_f.maker)", repl: "'{}'::jsonb", want: /^HM-4 the second pick/, test: forging },
+  { name: 'a hidden maker is named', fn: F.facts, find: 'and public.hr_hero_shows_to(p_piece.user_id, v_f.user_id, v_f.slot)', repl: '', want: /^HM-4 the maker is hidden and its item/, test: forging },
+  { name: 'the maker is forgotten', fn: F.facts, find: "jsonb_build_object('forged_by', public.hr_character_name(v_f.user_id, v_f.slot))", repl: "'{}'::jsonb", want: /^HM-4 the second pick/, test: forging },
   { name: 'the settle writes no recipe', fn: F.land, find: 'insert into public.hearth_molds (piece_id, band, main, second, named) values (v_id, v_r.band, v_r.main, v_r.second, v_r.named);', repl: '', want: /^HM-2 a mold breaks/, test: found },
+  { name: 'the engine is told to roll on any ground', fn: 'public.hr_mold_drops_on(text)', find: 'and exists (', repl: 'and true or exists (', want: /^HM-2 a ground with no mold row/, test: found },
   { name: 'a kill makes a Rare and a mold', edits: [['src/core/hunt-rewards.js', 'if (!had.has(key) && rollMoldFor(', 'if (rollMoldFor(']], want: /^HM-2/, test: found },
   /* two locks: the switch, and a read that says no room. Both picked */
   { name: 'the engine rolls with the switch off', edits: [['supabase/functions/hr-accrue/hunt-settle.js', 'if (!inst || inst.hearth_molds !== true) return null;', 'if (!inst) return null;'],

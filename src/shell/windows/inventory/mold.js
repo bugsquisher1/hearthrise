@@ -60,8 +60,8 @@ function pressesHtml(st, m, held) {
   if (m.unopened) return why + '<div class="hm-do">' + act(t('forge.open'), 'mold-unseal', { primary: true }) + '</div>';
   if (m.escrow) return why;
   const { add, spare } = addsOf(m.mold, held), n = sum(add), left = n ? [] : Object.keys(spare), any = inMold(m) > 0, full = m.mold.piles.every((p) => p.have >= p.need), asking = askStands(st.sc, askKey(m, 'spare'));
-  return why + '<div class="hm-do">' + (left.length && !full ? '<div class="hm-spare">' + IK.row(t('forge.spare'), left.map((id) => itemName(id) + ' ×' + whole(spare[id])).join(', ')) + '</div>' : '') + (full ? '<b class="hm-ready">' + esc(t('forge.full')) + '</b>' : left.length ? '' : act(n ? t('forge.add', { n: whole(n) }) : t('forge.add_none'), 'mold-add', { primary: n > 0, off: !n }))
-    + (left.length && !full ? act(asking ? t('controls.sure') : t('forge.add', { n: whole(sum(spare)) }), 'mold-spare', { primary: asking }) : '')
+  return why + '<div class="hm-do">' + (left.length && !full ? '<div class="hm-spare">' + IK.row(t('forge.spare'), left.map((id) => itemName(id) + ' ×' + whole(spare[id])).join(', ')) + '</div>' : '') + (full ? '<b class="hm-ready">' + esc(t('forge.full')) + '</b>' : left.length ? '' : act(n ? t('forge.add', { count: n, n: whole(n) }) : t('forge.add_none'), 'mold-add', { primary: n > 0, off: !n }))
+    + (left.length && !full ? act(asking ? t('controls.sure') : t('forge.add', { count: sum(spare), n: whole(sum(spare)) }), 'mold-spare', { primary: asking }) : '')
     + (any ? act(t('forge.take'), 'mold-take') : (m.sell === null ? '' : act(askStands(st.sc, askKey(m, 'sell')) ? t('controls.sure') : t('forge.sell', { gold: gold(m.sell) }), 'mold-sell'))
       + (m.give ? m.give.to.map((g, i) => act(t('forge.give', { name: g.name }), 'mold-give', { attrs: { 'data-to': i } })).join('') : '')) + '</div>';
 }

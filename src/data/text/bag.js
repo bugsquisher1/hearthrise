@@ -74,7 +74,7 @@ export const BAG_TEXT = Object.freeze({
   very_rares_n: { one: '{count} Very Rare', other: '{count} Very Rares' },
   mold_sealed: 'Hearth Mold, sealed',
   mold_filled: 'Hearth Mold, {pct}% full',
-  hearthforged_n: '{count} Hearthforged',
+  hearthforged_n: { one: '{count} Hearthforged', other: '{count} Hearthforged' },
   signatures_n: { one: '{count} Signature', other: '{count} Signatures' },
   stacks_one: '{n} stack',
   rares_unpriced: { one: '{count} selected Rare can\'t be sold to the Shop.', other: '{count} selected Rares can\'t be sold to the Shop.' },

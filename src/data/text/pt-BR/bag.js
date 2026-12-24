@@ -55,7 +55,7 @@ export const BAG = {
   very_rares_n: { one: '{count} Muito Raro', other: '{count} Muito Raros' },
   mold_sealed: 'Molde da Fogueira, lacrado',
   mold_filled: 'Molde da Fogueira, {pct}% cheio',
-  hearthforged_n: '{count} do tipo Forjado na Fogueira',
+  hearthforged_n: { one: '{count} Forjado na Fogueira', other: '{count} Forjados na Fogueira' },
   signatures_n: { one: '{count} Exclusivo', other: '{count} Exclusivos' },
   stacks_one: '{n} pilha',
   rares_unpriced: { one: '{count} Raro selecionado não pode ser vendido à loja.', other: '{count} Raros selecionados não podem ser vendidos à loja.' },

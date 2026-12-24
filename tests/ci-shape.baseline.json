@@ -1449,6 +1449,8 @@
     "node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate": "pg17",
     "node tests/carry-on-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/carry-on-race.mjs --mutate": "pg17",
+    "node tests/hearth-forge-race.mjs": "pg17",
+    "node tools/mutant-gate.mjs node tests/hearth-forge-race.mjs --mutate": "pg17",
     "node tests/hunt-equip-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/hunt-equip-race.mjs --mutate": "pg17",
     "node tests/hunt-restock-race.mjs": "pg17",

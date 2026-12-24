@@ -23,7 +23,7 @@
 --                                                               server's (what was shown is compared, quote_changed). The mold is spent, the item is held
 --                                                               (escrow 'forge') and two Traits are drawn and kept, so a closed browser changes nothing.
 --   hr_forge_pick(p_slot, p_piece, p_trait, p_idem)             THE FREE PRESS: one of the two, at the rank of the item's best Trait. A Rare is then a Very Rare,
---                                                               a Very Rare is Hearthforged and keeps its maker's name. Works with the switch off.
+--                                                               a Very Rare is Hearthforged and says who forged it. Works with the switch off.
 --   Refusals, noted under the verb, nothing written: not_signed_in, not_open, bad_slot, bad_idem, intent_mismatch, rate_limited, no_character, hunt_open,
 --     unknown_mold, piece_sealed, piece_escrowed, mold_empty, bad_parts, mold_not_full, mold_too_low {top}, unknown_piece, signature, piece_worn, piece_stored,
 --     no_trait, fixed_trait, no_other_trait, quote_changed {fee}, no_offer, not_offered, hr_apply's own (insufficient_gold, bag_full).
@@ -98,7 +98,6 @@ create table if not exists public.hearth_forgings (
   rank        int  not null check (rank >= 1),
   offer       text[] check (cardinality(offer) between 1 and 8),
   fee         bigint not null check (fee >= 1),
-  maker       text not null check (length(maker) between 1 and 40),
   at          timestamptz not null default now()
 );
 create index if not exists hearth_forgings_user_idx on public.hearth_forgings (user_id);
@@ -281,6 +280,14 @@ returns bigint language sql stable set search_path = public, pg_catalog as $fn$
     from public.hr_mold_rules r where r.id;
 $fn$;
 
+create or replace function public.hr_mold_drops_on(p_hunt text)
+returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+  -- whether a hunt on p_hunt rolls molds: the switch, and a ground hr_mold_land can land one on. Anywhere else (a hall, the Tower, a ground whose rows are not in the
+  -- catalogue yet) the engine is told no, so a roll the server would refuse, with the whole settle, is never made
+  select public.hr_flag_on('hearth_molds') and exists (select 1 from public.hr_hunt_grounds hg join public.hr_mold_grounds m on m.hunt_id = hg.ground_id
+           join public.hr_piece_grounds g on g.hunt_id = hg.ground_id where hg.hunt_id = p_hunt and g.gear_level is not null);
+$fn$;
+
 create or replace function public.hr_mold_facts(p_piece public.trait_pieces)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_f public.hearth_forgings%rowtype; v_fee bigint;
@@ -289,7 +296,11 @@ begin
   if p_piece.rarity = 'mold' then return jsonb_build_object('mold', public.hr_mold_recipe(p_piece.id)); end if;
   if p_piece.escrow = 'forge' or p_piece.rarity = 'hearthforged' then select * into v_f from public.hearth_forgings f where f.piece_id = p_piece.id; end if;
   if p_piece.escrow = 'forge' then return jsonb_build_object('forge', jsonb_build_object('offer', to_jsonb(v_f.offer), 'rank', v_f.rank)); end if;
-  if p_piece.rarity = 'hearthforged' then return jsonb_build_object('forged_by', v_f.maker); end if;
+  -- the maker's name as it is now, never a stored one; none for a hero kept off the lists that this owner is not told of (1653's rule), nor for one that is gone
+  if p_piece.rarity = 'hearthforged' then
+    return case when exists (select 1 from public.player_state ps where ps.user_id = v_f.user_id and ps.slot = v_f.slot)
+                     and public.hr_hero_shows_to(p_piece.user_id, v_f.user_id, v_f.slot)
+                then jsonb_build_object('forged_by', public.hr_character_name(v_f.user_id, v_f.slot)) else '{}'::jsonb end; end if;
   if p_piece.rarity not in ('rare', 'very_rare') or not public.hr_flag_on('hearth_molds') then return '{}'::jsonb; end if;
   v_fee := public.hr_forge_fee(p_piece.rarity, p_piece.item_level, p_piece.traits);
   return case when v_fee is null then '{}'::jsonb else jsonb_build_object('forge_fee', v_fee) end;
@@ -444,10 +455,10 @@ begin
   v_rank := (select max((t.value->>'rank')::int) from jsonb_array_elements(v_p.traits) t);
   select version into v_ver from public.player_state where user_id = v_uid and slot = p_slot;
   begin
-    insert into public.hearth_forgings as f (piece_id, user_id, slot, mold_id, from_rarity, rank, offer, fee, maker, at)
-      values (v_p.id, v_uid, p_slot, v_o.id, v_p.rarity, v_rank, v_offer, v_fee, public.hr_character_name(v_uid, p_slot), now())
+    insert into public.hearth_forgings as f (piece_id, user_id, slot, mold_id, from_rarity, rank, offer, fee, at)
+      values (v_p.id, v_uid, p_slot, v_o.id, v_p.rarity, v_rank, v_offer, v_fee, now())
       on conflict (piece_id) do update set user_id = excluded.user_id, slot = excluded.slot, mold_id = excluded.mold_id, from_rarity = excluded.from_rarity,
-        rank = excluded.rank, offer = excluded.offer, fee = excluded.fee, maker = excluded.maker, at = excluded.at;
+        rank = excluded.rank, offer = excluded.offer, fee = excluded.fee, at = excluded.at;
     update public.hearth_molds set forged_at = now() where piece_id = v_o.id;
     delete from public.trait_pieces where id = v_o.id;
     update public.trait_pieces set escrow = 'forge' where id = v_p.id;
@@ -488,7 +499,7 @@ begin
     update public.trait_pieces set traits = v_traits, rarity = v_to, escrow = null where id = v_p.id;
     v_a := public.hr_apply(v_uid, p_slot, v_ver, p_idem, jsonb_build_object('journal', jsonb_build_object('kind', 'equip', 'intent', v_verb,
              'meta', jsonb_build_object('reason', c_verb, 'piece', v_p.id, 'base', v_p.base, 'from', v_p.rarity, 'to', v_to, 'traits', v_traits,
-                                        'offer', to_jsonb(v_f.offer), 'maker', v_f.maker))));
+                                        'offer', to_jsonb(v_f.offer)))));
     if coalesce(v_a->>'ok', 'false') <> 'true' then raise exception using errcode = 'HRM02', message = 'forge_pick: hr_apply refused'; end if;
     if coalesce(v_a->>'replayed', 'false') = 'true' then raise exception using errcode = 'HRM03', message = 'forge_pick: replayed'; end if;
   exception
@@ -510,7 +521,7 @@ declare f text;
 begin
   foreach f in array array['hr_mold_read(uuid,integer)', 'hr_mold_draw(text)', 'hr_mold_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamptz,timestamptz)',
     'hr_mold_piles(public.hearth_molds)', 'hr_mold_room(public.hearth_molds,text)', 'hr_mold_recipe(uuid)', 'hr_forge_pool(public.trait_pieces)',
-    'hr_forge_fee(text,integer,jsonb)', 'hr_mold_facts(public.trait_pieces)', 'hr_mold_gate(text,text,integer,uuid,boolean)', 'hr_mold_refusal(public.trait_pieces)'] loop
+    'hr_forge_fee(text,integer,jsonb)', 'hr_mold_drops_on(text)', 'hr_mold_facts(public.trait_pieces)', 'hr_mold_gate(text,text,integer,uuid,boolean)', 'hr_mold_refusal(public.trait_pieces)'] loop
     execute 'revoke all on function public.' || f || ' from public, anon, authenticated, service_role';
   end loop;
   foreach f in array array['hr_mold_fill(integer,uuid,jsonb,uuid)', 'hr_mold_empty(integer,uuid,uuid)', 'hr_forge(integer,uuid,uuid,bigint,uuid)',
@@ -526,7 +537,7 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
   ('hr_forge', 'p_slot integer, p_mold uuid, p_piece uuid, p_fee bigint, p_idem uuid', 'authenticated', '2672-hearth-molds.sql: MONEY - burns the server''s fee and one full mold, holds the item and draws its Traits once; refuses quote_changed; dark (hearth_molds)'),
   ('hr_forge_pick', 'p_slot integer, p_piece uuid, p_trait text, p_idem uuid', 'authenticated', '2672-hearth-molds.sql: ITEMS - one of the drawn Traits onto the held item, which climbs one rarity; no gold');
 
--- ── §7 THE SPLICES: nine live functions, each pinned, each old line found exactly once ──
+-- ── §7 THE SPLICES: ten live functions, each pinned, each old line found exactly once ──
 -- What each gains and nothing else: (1) the hunt's read says whether molds drop and what each hero's roll reads; (2) the settle lands them; (3) the pieces section shows
 -- them; (4) a Hearthforged item's Traits reroll one at a time; (5) the Market's browser finds both standings and shows a listed mold's recipe, (6) as its seller sees it;
 -- (7) a mold is given as a Rare is, (8) and sold, never with parts in it; (9) a mold found is told in System.
@@ -534,11 +545,12 @@ do $mig$
 declare
   c_mark constant text := 'HEARTH-MOLDS (2672-hearth-molds.sql)';
   v_edits jsonb := jsonb_build_array(
-    jsonb_build_object('f', 'hr_hunt_instance_read(uuid,integer)', 'md5', 'fe2a0cc8c6278866f8e4971ced09fa73', 'e', jsonb_build_array(
+    jsonb_build_object('f', 'hr_hunt_instance_read(uuid,integer)', 'md5', 'fe2a0cc8c6278866f8e4971ced09fa73', 'or', '57a679af446aae98db62b5d0525f1aae' /* after 2580-hunt-loot-to-storage.sql */, 'e', jsonb_build_array(
       jsonb_build_array($o$      'signature_drops', public.hr_flag_on('signatures'),$o$,
 $n$      'signature_drops', public.hr_flag_on('signatures'),
-      -- HEARTH-MOLDS (2672-hearth-molds.sql): whether this window's kills roll Hearth Molds (the switch hearth_molds; hunt-settle.js moldDropsOf).
-      'hearth_molds', public.hr_flag_on('hearth_molds'),$n$),
+      -- HEARTH-MOLDS (2672-hearth-molds.sql): whether this window's kills roll Hearth Molds (the switch hearth_molds, on a ground that lands them;
+      -- hunt-settle.js moldDropsOf).
+      'hearth_molds', public.hr_mold_drops_on(v_i.hunt_id),$n$),
       jsonb_build_array($o$                 'drops', public.hr_trait_drops_of(h.user_id, h.slot),$o$,
 $n$                 'drops', public.hr_trait_drops_of(h.user_id, h.slot),
                  'mold', public.hr_mold_read(h.user_id, h.slot),$n$))),
@@ -614,7 +626,7 @@ begin
     if v_oid is null then raise exception 'PIN: % is missing', v_f->>'f'; end if;
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = v_oid);
     continue when position(c_mark in v_src) > 0;
-    if md5(v_src) is distinct from v_f->>'md5' then raise exception 'PIN: % is not the image this file splices (md5 %): another file moved it; re-derive', v_f->>'f', md5(v_src); end if;
+    if md5(v_src) is distinct from v_f->>'md5' and md5(v_src) is distinct from v_f->>'or' then raise exception 'PIN: % is not the image this file splices (md5 %): another file moved it; re-derive', v_f->>'f', md5(v_src); end if;
     v_def := replace(pg_get_functiondef(v_oid), chr(13), '');
     for v_e in select e.value from jsonb_array_elements(v_f->'e') e loop
       v_n := (length(v_def) - length(replace(v_def, v_e->>0, ''))) / length(v_e->>0);
@@ -651,6 +663,9 @@ begin
     if public.hr_mold_read(v_u, 0) is not null or public.hr_mold_fill(0, v_i, '{"x": 1}', gen_random_uuid())->>'error' is distinct from 'not_open'
        or public.hr_forge(0, v_i, v_i, 1, gen_random_uuid())->>'error' is distinct from 'not_open' then raise exception 'VERIFY(a): off, a read or a press answered'; end if;
     update public.hr_flags set enabled = true where key = 'hearth_molds';
+    if not public.hr_mold_drops_on(v_hunt) or exists (select 1 from public.hr_hunt_grounds h where public.hr_mold_drops_on(h.hunt_id)
+         and not exists (select 1 from public.hr_mold_grounds g join public.hr_piece_grounds p on p.hunt_id = g.hunt_id where g.hunt_id = h.ground_id)) then
+      raise exception 'VERIFY(a): the engine is told to roll where no mold lands'; end if;
     if public.hr_mold_read(v_u, 0) is distinct from '{"pity": 0, "room": true}'::jsonb then raise exception 'VERIFY(a): the roller reads %', public.hr_mold_read(v_u, 0); end if;
 
     perform set_config('hr.danger_window', '{"hi": 0}', true);
@@ -723,7 +738,7 @@ begin
       v := public.hr_forge_pick(0, v_p, v_t[2], gen_random_uuid());
       select * into v_row from public.trait_pieces where id = v_p;
       if coalesce(v->>'ok', '') <> 'true' or v_row.rarity <> 'hearthforged' or v_row.escrow is not null or v_row.traits->2 is distinct from jsonb_build_object('id', v_t[2], 'rank', 2)
-         or public.hr_mold_facts(v_row)->>'forged_by' is distinct from public.hr_character_name(v_u, 0) then raise exception 'VERIFY(d): the item reads % after %', to_jsonb(v_row), left(v::text, 200); end if;
+         or public.hr_mold_facts(v_row)->>'forged_by' is distinct from public.hr_character_name(v_u, 0) or public.hr_character_name(v_u, 0) is null then raise exception 'VERIFY(d): the item reads % after %', to_jsonb(v_row), left(v::text, 200); end if;
       if public.hr_forge_pick(0, v_p, v_t[1], gen_random_uuid())->>'error' is distinct from 'no_offer' then raise exception 'VERIFY(d): the other Trait was taken too'; end if;
     else
       raise notice 'hearth-molds: the drawn recipe names a part with no easy partner; (c) and (d) are tests/hearth-molds-db.mjs''s';

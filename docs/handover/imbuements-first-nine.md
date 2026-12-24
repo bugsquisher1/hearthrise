@@ -20,6 +20,10 @@ Rules and numbers: `src/data/imbue-rules.js`. Server: migrations 2750 to 2755. O
 1. 2750, 2751, 2753, 2754, 2755, then the hr-accrue deploy, then the live baseline (`node tests/live-hash-drift.mjs --live --write`, Coordinator only), then the site. 2755 must be in before the engine: an older report check refuses the key `imb`.
    `edge-payload` and `live-hash-drift` are red on this branch until those steps are done, and must be green before the push.
    Shipped together with the eight Traits: 2750 to 2755, the deploy, 2756 to 2759, the baseline, the site.
+   **ONCE EACH, IN THIS ORDER.** 2750, 2751, 2753, 2754, 2756, 2757, 2758 and 2759 each hold a whole list and remove the rows they do not name (2750 also takes a removed item out of bags and Storage).
+   So 2750 to 2759 must NEVER be applied again once 2800 to 2812 (the Level 40 to 60 stretch) are live, and 2550, 2621, 2622, 2625, 2626, 2030 and 2390 never again once these are.
+   The boss fights (`claude/project-thread-p1evku`, 2450 to 2456) hold the items and hunt session lists too, WITHOUT the new weapons' last files, these imbuements or these Traits. Whichever goes second
+   must first be merged onto the other, regenerated, and numbered above it: as they stand, 2450 and 2451 must not be applied after 2621.
 2. The report's `imb` counts are thousandths; the client rounds once. (Rounded a window at a time, a watched and a closed hunt told two totals.)
 3. The four catalogue files (2750 to 2754) are generated: run their generators again after the last merge.
 

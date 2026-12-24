@@ -95,7 +95,7 @@ export default definePack({
          showed at the gate, the tier-6 boots and the Emberforged sword off the gate rack. */
       drops: [{ id: 'bones', everyHours: 0.0513, ch: 0.5, band: 'common' }, { id: 'wheat', everyHours: 0.0855, ch: 0.3, band: 'common' }, { id: 'farmhands_tag', everyHours: 0.3205, ch: 0.08, band: 'uncommon' },
         { id: 'rune_boots', everyHours: 1.28, ch: 0.02, band: 'scarce' }, { id: 'wyvernhide_boots', everyHours: 1.28, ch: 0.02, band: 'scarce' }, { id: 'sorcerer_boots', everyHours: 1.28, ch: 0.02, band: 'scarce' },
-        { id: 'rune_sword', everyHours: 1.28, ch: 0.02, band: 'scarce' },
+        { id: 'rune_sword', everyHours: 1.28, ch: 0.02, band: 'scarce' }, { id: 'rune_scythe', everyHours: 1.28, ch: 0.02, band: 'scarce' },
         /* the Emberforged Hatchets left the Pyre Field's Provosts with its one base (lane/scale-grounds-2): the ember ground's farmhands carry them */
         { id: 'rune_hatchets', everyHours: 17, ch: 0.00151, band: 'rare' }],
       hp: 125, atk: 86, aim: 88, evasion: 33, def: 3, xp: 1045, gp: [18, 56], formula: true },
@@ -299,16 +299,16 @@ export default definePack({
         /* HIS DAILY PRIZE (Tyler 2026-11-14: "a daily kill"; the designer's spec, PRIORITY_BOARD "The Barrow March hand play, ruled" 3 and 4; built
            by lane/c-krell-daily and lane/c-krell-uniques). A hall's boss pays his rows ONCE A DAY PER HERO, each hero's own roll, never the
            party's shared one (boss-halls.js; src/core/drops.js rollPrize; the server's day table player_boss_loot_day). Every row is a SLICE
-           of that one roll: a standard tier 7 piece 40%, each of the 16 as likely (0.4 / 16 a row, 2.5%), then his two unique pieces,
+           of that one roll: a standard tier 7 piece 40%, each of the 17 as likely (0.4 / 17 a row, about 2.4%), then his two unique pieces,
            the Tollgate 3% and the Banded Legguards 3% (special-attributes.js `source.pm`, read from there), and 54% nothing. A hero who
-           kills him every day sees about 2.8 standard pieces a week and a given one about every 40 days, each unique about every 33 days
+           kills him every day sees about 2.8 standard pieces a week and a given one about every 43 days, each unique about every 33 days
            and one of the two about every 17; trade shortens it. A hero who took it today can still fight: the kill's XP and coin are
            everyone's, every time.
            A HERO'S FIRST WIN ALWAYS PAYS A PIECE (the QA audit's F21, 2026-11-15: "I beat the last boss and got 174 gold"): the rows marked
-           `first` (the 16 standard pieces) share the empty 54% of a hero's first roll ever, 94% / 16 a row (about 5.9%), and the two unique
+           `first` (the 17 standard pieces) share the empty 54% of a hero's first roll ever, 94% / 17 a row (about 5.5%), and the two unique
            pieces keep their 3% (drops.js prizeSlices; the server says which roll is the first, player_boss_loot_day.first). */
-        drops: [...['dawn_sword', 'dawn_warhammer', 'duskwood_bow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_hatchets', 'duskwood_crossbow', 'dawn_javelin', 'duskwood_grimoire',
-          'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet'].map((id) => ({ id, ch: 0.4 / 16, band: 'rare', first: true })),
+        drops: [...['dawn_sword', 'dawn_warhammer', 'duskwood_bow', 'duskwood_staff', 'duskwood_wand', 'duskwood_codex', 'dawn_hatchets', 'duskwood_crossbow', 'dawn_javelin', 'dawn_scythe', 'duskwood_grimoire',
+          'dawn_platebody', 'dawnhide_body', 'duskweave_body', 'dawn_helm', 'dawnhide_helmet', 'duskweave_helmet'].map((id) => ({ id, ch: 0.4 / 17, band: 'rare', first: true })),
           ...UNIQUES.map((id) => ({ id, ch: SPECIAL_SAMPLE[id].source.pm / 1000, band: 'rare' }))],
         /* HIS OWN LINE (18,000 HP, atk 247, to-hit 0.95), played only with the hall's formula switch off (src/core/hunt/hall-formula.js): fitted four
            times on boss-call-table.mjs --hall (2026-11-14), last on THE DOOR'S BAR, what the door's hints alone build (BARS.door: default moves and

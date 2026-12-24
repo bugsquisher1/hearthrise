@@ -25,7 +25,7 @@ import { STATUSES } from '../../data/statuses.js';
 import { COMBAT_BALANCE } from '../combat.js';
 import { grantsOf, standingBuild } from '../roads.js';
 import { sideOf } from './sides.js';
-import { effectPm, isBare } from './status-effects.js';
+import { effectPm, isBare, wasPulled } from './status-effects.js';
 import { targetedFoesOf } from './unit-index.js';
 
 const BP = 10000;
@@ -93,6 +93,7 @@ const HOLDS = {
   slowed: (inst, u, t) => effectPm(t, 'slowPm') > 0,
   affliction: (inst, u, t, tag) => !!tag && own(STATUSES, tag.id) && STATUSES[tag.id].affliction === true,
   cursed: (inst, u, t) => isBare(t),
+  pulled: (inst, u, t) => wasPulled(t),
   resisting: (inst, u, t, tag, c) => (Number.isInteger(c.el) && c.el < 1000) || (Number.isInteger(c.weaponPm) && c.weaponPm < 1000),
   finisher: (inst, u, t, tag) => !!tag && own(ABILITIES, tag.id) && !!ABILITIES[tag.id].low,
   crowd: (inst, u) => targetedFoesOf(inst, sideOf(u)).length >= LINES.crowd,

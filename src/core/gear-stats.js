@@ -42,7 +42,7 @@ export function profileKeyOf(row) {
     const t = row.weaponType;
     if (t === 'sword') return 'sword';
     if (t === 'hammer') return 'warhammer';
-    if (t === 'axe') return 'hatchets';
+    if (t === 'axe') return row.discipline === 'scythe' ? 'scythe' : 'hatchets';
     if (t === 'fists') return 'fists';
     if (t === 'ranged') return row.discipline === 'crossbow' || row.discipline === 'javelin' ? row.discipline : 'bow';
     if (t === 'magic') return row.discipline === 'restoration' ? 'staff' : row.discipline === 'grimoire' ? 'grimoire' : 'wand';

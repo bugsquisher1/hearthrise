@@ -226,6 +226,7 @@ export const ITEMS={
   practice_javelin:{n:'Practice Javelin',icon:'🔱',v:1,type:'weapon',slot:'weapon',weaponType:'ranged',discipline:'javelin',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_wand:{n:'Practice Wand',icon:'🪄',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_spellbook:{n:'Practice Spellbook',icon:'📕',v:1,type:'offhand',slot:'shield',offhand:'spellbook',discipline:'destruction',tier:1,rarity:'common',reqSkill:'level',reqLv:1},
+  practice_scythe:{n:'Practice Scythe',icon:'⛓️',v:1,type:'weapon',slot:'weapon',weaponType:'axe',discipline:'scythe',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_grimoire:{n:'Practice Grimoire',icon:'📓',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'grimoire',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   practice_staff:{n:'Practice Staff',icon:'🔮',v:1,type:'weapon',slot:'weapon',weaponType:'magic',discipline:'restoration',twoHanded:true,tier:1,rarity:'common',reqSkill:'level',reqLv:1},
   /* Klappa's Klub (Tyler 2026-11-03, the tribute to Andy; style-gear.js holds the reforge): the club hero's rung between the Practice Club and the

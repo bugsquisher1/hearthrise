@@ -393,6 +393,7 @@ export const ITEM_DESC = {
   'practice_crossbow': 'Use it to fight as a ranger and shoot from a distance. It\'s a small crossbow that\'s easy to hold steady',
   'practice_wand': 'Hold it with the Practice Spellbook and you\'re a mage, casting spells from a distance. It\'s plain birch',
   'practice_spellbook': 'Carry it next to a wand. It has the first spells every mage learns',
+  'practice_scythe': 'Hold it in both hands to pull monsters off their feet and cut them down up close. It\'s a hay scythe tied to a well chain',
   'practice_grimoire': 'Hold it in both hands to curse monsters from the back row. It\'s a school copybook, and the handwriting is terrible',
   'practice_staff': 'Use it to fight as a healer and keep your party alive. It\'s a straight hazel staff',
   'klappas_club': 'A Practice Club banded in bronze and set with rat teeth. Klappa broke every club in the drill yard finding this one',

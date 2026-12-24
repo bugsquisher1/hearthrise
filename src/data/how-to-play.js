@@ -61,6 +61,7 @@ export const STARTER_PICKS = Object.freeze([
      fuel spells only: src/data/hunt-roles.js SHOT_SKILL). Their own disciplines (src/data/abilities.js): two axes bleed, the club crushes. */
   pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', null),
   pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Recommended' }),
+  pick('scythe', 'Scythe', 'Pulls monsters in and cuts them down up close', null),
   pick('javelin', 'Javelin and Shield', 'Throws from medium range, hard to kill', null),
   pick('ranger', 'Bow and Crossbow', 'Shoots from range', 'Free Bronze Arrows and Bolts'),
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
@@ -84,6 +85,8 @@ export const HOW_YOU_FIGHT = Object.freeze([
      family Hammer; the starter item is still a Club, so the item's name wins here until the item is renamed. */
   style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or Club',
     'Hits hardest, up close', null),
+  style('pull', 'melee_dps', ['practice_scythe'], 'Scythe',
+    'Pulls monsters in and cuts them down up close', null),
   style('throw', 'skirmisher', ['practice_javelin', 'practice_shield'], 'Javelin and Shield',
     'Throws from medium range, hard to kill', null),
   style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or Crossbow',

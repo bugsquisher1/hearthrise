@@ -101,6 +101,7 @@ export const GEAR_STATS = f({
   "cobalt_platebody": f({ iL: 140, defB: 143, rangeAtkB: -36, magicAtkB: -72 }),
   "cobalt_platelegs": f({ iL: 140, defB: 101, rangeAtkB: -25, magicAtkB: -51 }),
   "cobalt_ring": f({ iL: 140, atkB: 11, strB: 11, rangeAtkB: 11, rangeStrB: 11, magicAtkB: 11, magicStrB: 11 }),
+  "cobalt_scythe": f({ iL: 140, atkB: 59, strB: 94 }),
   "cobalt_shield": f({ iL: 140, defB: 23 }),
   "cobalt_sword": f({ iL: 140, atkB: 67, strB: 56 }),
   "cobalt_warhammer": f({ iL: 140, atkB: 51, strB: 108 }),
@@ -122,6 +123,7 @@ export const GEAR_STATS = f({
   "dawn_platebody": f({ iL: 120, defB: 123, rangeAtkB: -31, magicAtkB: -61 }),
   "dawn_platelegs": f({ iL: 120, defB: 87, rangeAtkB: -22, magicAtkB: -43 }),
   "dawn_ring": f({ iL: 120, atkB: 10, strB: 10, rangeAtkB: 10, rangeStrB: 10, magicAtkB: 10, magicStrB: 10 }),
+  "dawn_scythe": f({ iL: 120, atkB: 51, strB: 80 }),
   "dawn_shield": f({ iL: 120, defB: 20 }),
   "dawn_sword": f({ iL: 120, atkB: 57, strB: 48 }),
   "dawn_warhammer": f({ iL: 120, atkB: 44, strB: 93 }),
@@ -179,6 +181,7 @@ export const GEAR_STATS = f({
   "ember_platebody": f({ iL: 100, defB: 102, rangeAtkB: -26, magicAtkB: -51 }),
   "ember_platelegs": f({ iL: 100, defB: 72, rangeAtkB: -18, magicAtkB: -36 }),
   "ember_ring": f({ iL: 100, atkB: 8, strB: 8, rangeAtkB: 8, rangeStrB: 8, magicAtkB: 8, magicStrB: 8 }),
+  "ember_scythe": f({ iL: 100, atkB: 42, strB: 67 }),
   "ember_sword": f({ iL: 100, atkB: 48, strB: 40 }),
   "ember_tower_shield": f({ iL: 100, defB: 17 }),
   "ember_warhammer": f({ iL: 100, atkB: 36, strB: 77 }),
@@ -200,6 +203,7 @@ export const GEAR_STATS = f({
   "iron_javelin": f({ iL: 20, rangeAtkB: 10, rangeStrB: 8 }),
   "iron_platebody": f({ iL: 20, defB: 14, rangeAtkB: -4, magicAtkB: -7 }),
   "iron_platelegs": f({ iL: 20, defB: 10, rangeAtkB: -3, magicAtkB: -5 }),
+  "iron_scythe": f({ iL: 20, atkB: 9, strB: 14 }),
   "iron_sword": f({ iL: 20, atkB: 10, strB: 8 }),
   "iron_warhammer": f({ iL: 20, atkB: 8, strB: 16 }),
   "ironbound_shield": f({ iL: 20, defB: 6 }),
@@ -242,6 +246,7 @@ export const GEAR_STATS = f({
   "mithril_javelin": f({ iL: 60, rangeAtkB: 27, rangeStrB: 22 }),
   "mithril_platebody": f({ iL: 60, defB: 51, rangeAtkB: -13, magicAtkB: -25 }),
   "mithril_platelegs": f({ iL: 60, defB: 36, rangeAtkB: -9, magicAtkB: -18 }),
+  "mithril_scythe": f({ iL: 60, atkB: 24, strB: 38 }),
   "mithril_sword": f({ iL: 60, atkB: 27, strB: 22 }),
   "mithril_warhammer": f({ iL: 60, atkB: 20, strB: 43 }),
   "mossback_cloak_defense_1": f({ iL: 0 }),
@@ -271,6 +276,7 @@ export const GEAR_STATS = f({
   "practice_grimoire": f({ iL: 1, magicAtkB: 5, magicStrB: 5 }),
   "practice_hatchets": f({ iL: 1, atkB: 4, strB: 4 }),
   "practice_javelin": f({ iL: 1, rangeAtkB: 4, rangeStrB: 3 }),
+  "practice_scythe": f({ iL: 1, atkB: 4, strB: 6 }),
   "practice_shield": f({ iL: 1, defB: 3 }),
   "practice_spellbook": f({ iL: 1, defB: 1, magicAtkB: 1, magicStrB: 2 }),
   "practice_staff": f({ iL: 1, magicAtkB: 3, magicStrB: 5 }),
@@ -295,6 +301,7 @@ export const GEAR_STATS = f({
   "rune_javelin": f({ iL: 80, rangeAtkB: 37, rangeStrB: 31 }),
   "rune_platebody": f({ iL: 80, defB: 78, rangeAtkB: -19, magicAtkB: -39 }),
   "rune_platelegs": f({ iL: 80, defB: 55, rangeAtkB: -14, magicAtkB: -27 }),
+  "rune_scythe": f({ iL: 80, atkB: 33, strB: 52 }),
   "rune_sword": f({ iL: 80, atkB: 37, strB: 31 }),
   "rune_warhammer": f({ iL: 80, atkB: 29, strB: 61 }),
   "runebound_shield": f({ iL: 80, defB: 14 }),
@@ -354,6 +361,7 @@ export const GEAR_STATS = f({
   "steel_javelin": f({ iL: 40, rangeAtkB: 18, rangeStrB: 15 }),
   "steel_platebody": f({ iL: 40, defB: 30, rangeAtkB: -7, magicAtkB: -15 }),
   "steel_platelegs": f({ iL: 40, defB: 21, rangeAtkB: -5, magicAtkB: -10 }),
+  "steel_scythe": f({ iL: 40, atkB: 16, strB: 25 }),
   "steel_sword": f({ iL: 40, atkB: 18, strB: 15 }),
   "steel_warhammer": f({ iL: 40, atkB: 14, strB: 29 }),
   "steelgrate": f({ iL: 40, defB: 11, atkB: -7, rangeAtkB: -7, magicAtkB: -7 }),
@@ -405,6 +413,7 @@ export const GEAR_STATS = f({
   "wolfram_platebody": f({ iL: 160, defB: 164, rangeAtkB: -41, magicAtkB: -82 }),
   "wolfram_platelegs": f({ iL: 160, defB: 116, rangeAtkB: -29, magicAtkB: -58 }),
   "wolfram_ring": f({ iL: 160, atkB: 13, strB: 13, rangeAtkB: 13, rangeStrB: 13, magicAtkB: 13, magicStrB: 13 }),
+  "wolfram_scythe": f({ iL: 160, atkB: 67, strB: 107 }),
   "wolfram_shield": f({ iL: 160, defB: 27 }),
   "wolfram_sword": f({ iL: 160, atkB: 76, strB: 64 }),
   "wolfram_warhammer": f({ iL: 160, atkB: 58, strB: 124 }),
@@ -431,7 +440,7 @@ export const CUT_STEPS =
   " 8 10 12 14 16 1 2 3 6 9 12 15 17 20 1 3 7 12 19 25 30 36 41 1 2 5 9 13 18 21 25 29 1 1 2 4 6 8 10 12 13 1 1 2 3 5 6 8 9" +
   " 10 1 1 2 4 6 8 10 12 13 1 1 2 3 5 7 9 10 12 1 2 4 7 12 15 18 22 25 1 1 3 5 8 11 13 15 17 1 1 1 2 4 5 6 7 8 1 1 1 2 3 4 " +
   "5 5 6 1 1 1 2 4 5 6 7 8 3 5 8 11 14 17 20 23 4 7 10 14 18 22 25 29 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 " +
-  "14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 14 17 20 23 4 7 11 16 20 24 28 32";
+  "14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32";
 // Each cut base's Fine piece (gear-cuts.js fineStatsOf): the fields it moves by place, and by how much, in the same order.
 export const FINE_STEPS =
   "01 01 02 01 02 01 01 01 01 01 02 02 03 04 03 03 03 03 01 02 02 02 03 03 02 03 02 01 01 01 01 01 01 01 01 01 01 01 01 01 " +
@@ -443,5 +452,5 @@ export const FINE_STEPS =
   "51 01 51 01 61 51 51 51 51 51 51 01 51 01,51 51 01,51 01 51 51 11,21 11,21 11,22 12,22 11,21 12,21 11,21 12,21 22 22 12," +
   "23 11,22 11,23 11,22 11,23 11,22 31 31,41 31,41 32,42 32,41 32,41 31,42 31,41 61 51,61 51,62 52,62 51,61 51,62 52,62 51," +
   "62 51,61 51,61 51,61 52,62 51,62 52,62 51,61 52,61 11,21 11,21 11,22 12,21 11,22 12,21 11,22 12,21 31,41 31,41 31,41 32," +
-  "41 31,41 31,42 32,41 32,42 31,41 31,41 31,42 32,42 31,41 32,41 31,41 32,41 51,61 51,62 52,62 52,62 51,61 52,62 52,61 52," +
-  "62";
+  "41 31,41 31,42 32,41 32,42 31,41 31,41 31,42 32,42 31,41 32,41 31,41 32,41 11,22 11,22 11,22 12,23 11,22 11,22 11,22 12," +
+  "22 51,61 51,62 52,62 52,62 51,61 52,62 52,61 52,62";

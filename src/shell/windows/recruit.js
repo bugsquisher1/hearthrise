@@ -28,7 +28,7 @@ import '../../data/text/late/roster.js';
 const WAYS = Object.freeze({
   tank: Object.freeze({ role: 'tank', word: 'tank' }), healer: Object.freeze({ role: 'healer', word: 'healer' }), ranger: Object.freeze({ role: 'ranger', word: 'ranger' }),
   javelin: Object.freeze({ role: 'skirmisher', word: 'offtank' }),
-  mage: Object.freeze({ role: 'mage', word: 'mage' }), grimoire: Object.freeze({ role: 'mage', word: 'mage' }), club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }),
+  mage: Object.freeze({ role: 'mage', word: 'mage' }), grimoire: Object.freeze({ role: 'mage', word: 'mage' }), club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }), scythe: Object.freeze({ role: 'melee_dps', word: 'melee' }),
 });
 const SETS = Object.freeze(Object.keys(WAYS));
 /** The role's word a starting weapon sets, and the figure it is drawn with (the Hunt Report's outlines too: report-next.js). */

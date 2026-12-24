@@ -105,6 +105,7 @@ export const HIT_FX = Object.freeze({
     barbed_arrow: 'fx_crossbow_bolt_impact', arrowfall: 'fx_crossbow_bolt_impact', rime_volley: 'fx_frost_lance_shatter', ember_dart: 'fx_fire_rune_burst', hailfall: 'fx_frost_lance_shatter', ember_bed: 'fx_flame_volley_puff',
     pinning_throw: 'fx_crossbow_bolt_impact', impale: 'fx_crossbow_bolt_impact', spear_volley: 'fx_crossbow_bolt_impact', hunters_resolve: 'fx_crossbow_bolt_impact',
     finishing_throw: 'fx_power_strike', barbed_spear: 'fx_x_slash',
+    reap: 'fx_x_slash', long_cut: 'fx_x_slash', far_hook: 'fx_power_strike', full_circle: 'fx_x_slash', harvest_ring: 'fx_x_slash',
     slow_rot: 'fx_natures_wrath', turn_the_page: 'fx_natures_wrath', kindling_page: 'fx_fire_rune_burst',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),

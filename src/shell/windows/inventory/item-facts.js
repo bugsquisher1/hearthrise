@@ -80,7 +80,7 @@ export function settleNext(st) {
 
 /* ── what it is ── */
 const WEAPON = (it) => (it.weaponType === 'magic' ? (it.discipline === 'grimoire' ? 'grimoire' : it.discipline !== 'restoration' ? 'wand' : it.twoHanded ? 'staff' : 'censer')
-  : it.weaponType === 'ranged' ? (it.discipline === 'crossbow' || it.discipline === 'javelin' ? it.discipline : 'ranged') : it.weaponType);
+  : it.weaponType === 'ranged' ? (it.discipline === 'crossbow' || it.discipline === 'javelin' ? it.discipline : 'ranged') : it.discipline === 'scythe' ? 'scythe' : it.weaponType);
 export function typeWords(id, piece) {
   const it = ITEMS[id];
   if (!it) return kindWords(id, piece);

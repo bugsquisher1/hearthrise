@@ -301,11 +301,13 @@ export function looseOnAlly(inst, u, m) {
   return !!on && on.alive === true && isAlly(u, on) && !isTank(on);
 }
 
-/** PINNING THROW'S EFFECT (abilities.js `turnsMs`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`. */
-export function turnFrom(inst, sc, u, m, ms) {
-  if (!m.alive || !looseOnAlly(inst, u, m)) return;
-  retarget(inst, m, u.id, sc);
-  m.queued = false; m.holdMs = ms;
+/** PINNING THROW'S EFFECT (abilities.js `turnsMs`, `turns`): the monster it hit, loose on an ally that is no tank, turns on `u` and is held `ms`;
+    so do the nearest loose ones within TURN_TILES of it, up to `n` in all. */
+const TURN_TILES = 3;
+export function turnFrom(inst, sc, u, m, ms, n) {
+  const loose = (o) => o.alive && looseOnAlly(inst, u, o);
+  const more = engaged(inst, u).filter((o) => o !== m && loose(o) && cheb(o, m) <= TURN_TILES).sort((a, b) => cheb(a, m) - cheb(b, m) || a.id - b.id);
+  for (const o of [...(loose(m) ? [m] : []), ...more].slice(0, n || 1)) { retarget(inst, o, u.id, sc); o.queued = false; o.holdMs = ms; }
 }
 
 /* Is any engaged monster on hero `u` (it holds them: a tank's hold, a peeled healer)? A SHOOTER on it is not held: it shoots

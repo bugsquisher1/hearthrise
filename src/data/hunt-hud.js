@@ -48,6 +48,7 @@ export const WEAPON_WORDS = Object.freeze({
   javelin: 'Javelin',
   staff: 'Staff',
   wand: 'Wand',
+  scythe: 'Scythe',
   grimoire: 'Grimoire',
   sword: 'Sword',
   hammer: 'Hammer',

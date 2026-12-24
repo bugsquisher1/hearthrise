@@ -70,6 +70,8 @@ export const EFFECTS = Object.freeze({
   bleeding: eff('self', 1, { when: 'bleeding' }), slowed: eff('self', 1, { when: 'slowed' }), finisher: eff('self', 1, { when: 'finisher' }),
   /* the Grimoire's: its own Afflictions' damage, a monster it has Unwritten, a blow the monster's armor against it would cut, and how strong a copied curse lands */
   affliction: eff('self', 1, { when: 'affliction' }), cursed: eff('self', 1, { when: 'cursed' }), resisting: eff('self', 1, { when: 'resisting' }), spread: eff('self', 1), crowd: eff('self', 1, { when: 'crowd' }),
+  /* the Chain Scythe's: a monster just pulled (status-effects.js wasPulled) */
+  pulled: eff('self', 1, { when: 'pulled' }),
   /* on the abilities of a type: how long a Control ability's effect lasts, how much a Protection ability's guard takes off, and the share of that
      guard the ally with the lowest Health gets too (road-rows.js moveMods) */
   control: eff('self', 1), guard: eff('self', 1), cover: eff('self', 1),
@@ -191,6 +193,19 @@ export const ROADS = Object.freeze([
     [opt('broad_rim', 'Broad Rim', [fx('guard', 2500)]), opt('firm_ground', 'Firm Ground', [fx('packTaken', -800)])],
     [opt('shared_cover', 'Shared Cover', [fx('cover', 3000)]), opt('caught_breath', 'Caught Breath', [fx('healIn', 1500)])],
     vow('covering_arm', 'Covering Arm', [fx('cover', 5000)], [fx('dealt', -500)]), [0, 0], ['guard', 'health', 'healing']),
+  /* ── Chain Scythe ── */
+  road('harvest', 'scythe', 'Harvest', 'Area Damage', [fx('type', 200, 'area')],
+    [opt('long_blade', 'Long Blade', [fx('type', 2000, 'primary')]), opt('wide_swath', 'Wide Swath', [fx('type', 1600, 'area')])],
+    [opt('in_the_thick', 'In the Thick', [fx('crowd', 600)]), opt('back_swing', 'Back Swing', [fx('basic', 700)])],
+    vow('bare_field', 'Bare Field', [fx('type', 3000, 'area')], [fx('type', -1500, 'primary')]), [1, 0], ['crit', 'guard', 'health']),
+  road('short_chain', 'scythe', 'Short Chain', 'Control', [fx('pulled', 60)],
+    [opt('quick_reel', 'Quick Reel', [fx('counter', -2000)]), opt('rough_landing', 'Rough Landing', [fx('pulled', 800)])],
+    [opt('heavy_links', 'Heavy Links', [fx('control', 2000)]), opt('tired_arms', 'Tired Arms', [fx('foeDealt', -200)])],
+    vow('no_slack', 'No Slack', [fx('pulled', 1000)], [fx('mana', 2000)]), [0, 0], ['crit', 'health', 'mana']),
+  road('full_barn', 'scythe', 'Full Barn', 'Party Healing', [fx('recov', 200)],
+    [opt('good_season', 'Good Season', [fx('recov', 2500)]), opt('strong_back', 'Strong Back', [fx('hp', 1000)])],
+    [opt('shared_table', 'Shared Table', [fx('allyHealIn', 1200)]), opt('even_load', 'Even Load', [fx('packTaken', -800)])],
+    vow('last_load', 'Last Load', [fx('recov', 3500)], [fx('dealt', -500)]), [0, 1], ['health', 'guard', 'healing']),
   /* ── Staff ── */
   road('hearthkeeper', 'restoration', 'Hearthkeeper', 'Healing', [fx('heal', 150)],
     [opt('close_call', 'Close Call', [fx('healLow', 1500)]), opt('kept_embers', 'Kept Embers', [fx('mana', -1500)])],
@@ -252,7 +267,7 @@ export const FAVORED = Object.freeze([
 ]);
 
 /** THE ROAD A NEW HERO of each weapon type is first offered. */
-export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw',
+export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw', scythe: 'harvest',
   restoration: 'hearthkeeper', destruction: 'wildfire', grimoire: 'spreading_ink' });
 
 const BY_ID = new Map(ROADS.map((r) => [r.id, r]));

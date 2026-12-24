@@ -51,7 +51,7 @@ const LOOK = Object.freeze({
 });
 /* emblems.png, one 32 px tile after another; `cut_`: the weapon alone, for a Talent's plate */
 const EMBLEMS = Object.freeze(['crit', 'health', 'guard', 'healing', 'mana', 'provisions', 'swarm', 'brutes', 'hunters', 'warhammer', 'staff', 'cut_warhammer', 'cut_staff', 'blade', 'ember_blade', 'bow']);
-const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', javelin: 'impale', restoration: 'staff', destruction: 'fireball', grimoire: 'slow_rot' });
+const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', javelin: 'impale', scythe: 'reap', restoration: 'staff', destruction: 'fireball', grimoire: 'slow_rot' });
 
 /* where each piece lies on the sheet: [x, y, w, h] */
 const PIECES = Object.freeze({

@@ -106,7 +106,7 @@ export default definePack({
       /* the glass: throws split logs down off the stacks and goes down fast once reached. The maple bows, the legs and bodies, the odd crossbow and warhammer */
       role: 'shooter',
       drops: [{ id: 'big_bones', everyHours: 0.08, ch: 0.5, band: 'common' }, { id: 'maple_log', everyHours: 0.13, ch: 0.308, band: 'common' }, { id: 'hurlers_splinter', everyHours: 0.4, ch: 0.1, band: 'uncommon' },
-        { id: 'maple_bow', everyHours: 2, ch: 0.02, band: 'scarce' },
+        { id: 'maple_bow', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'mithril_scythe', everyHours: 1.33, ch: 0.03, band: 'scarce' },
         { id: 'mithril_platelegs', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'snakeskin_pants', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'warlock_pants', everyHours: 2, ch: 0.02, band: 'scarce' },
         { id: 'mithril_platebody', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'snakeskin_body', everyHours: 2, ch: 0.02, band: 'scarce' }, { id: 'warlock_body', everyHours: 2, ch: 0.02, band: 'scarce' },
         { id: 'maple_crossbow', everyHours: 25.9, ch: 0.00154, band: 'rare' }, { id: 'mithril_warhammer', everyHours: 25.9, ch: 0.00154, band: 'rare' }],

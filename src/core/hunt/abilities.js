@@ -80,6 +80,7 @@ import { sideOf, isAlly, isHero } from './sides.js';
 import { healTaken } from './heal-cut.js';
 import { offerShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
+import { bringIn, dragTo, pullable, takeReadied } from './drag.js';
 
 export const PERSISTED = Object.freeze({
   unit: Object.freeze([['mana', 'int'], ['maxMana', 'int'], ['manaMilli', 'int'], ['regenPm', 'int'], ['lanes', 'json'], ['cds', 'json'],
@@ -120,7 +121,7 @@ const byPreference = (hero) => (a, b) => ((b.id === hero.target) - (a.id === her
    so here a self-shield only needs a wound, an ally heal the ally its conditions
    named (else the lowest wounded one in reach) and an area its best aim. A monster
    the slot IGNORES is never its target or aim. */
-function targetFor(inst, hero, h, row, sc, cx) {
+export function targetFor(inst, hero, h, row, sc, cx) {
   const mons = engaged(inst, hero);
   const near = mons.filter((m) => inReach(inst, hero, h.range, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero));
   const pct = (u) => (int(u.maxHp) > 0 ? (int(u.hp) * 100) / int(u.maxHp) : 100);
@@ -142,7 +143,12 @@ function targetFor(inst, hero, h, row, sc, cx) {
     case 'enemy': {
       /* (Turn the Page: only a monster that holds an Affliction of the caster's, so a cast never copies nothing) */
       if (row.spreads) { const b = cx && cx.aim && cx.aim.alive ? { aim: cx.aim } : spreadAim(inst, hero, h.range, row, cx && cx.slot); return b ? b.aim : null; }
-      const fresh = landsBlow(row) || !row.status ? near : near.filter((m) => !holds(m, row.status));
+      /* A PULL (`drags`, drag.js): what it may take, first in its order; one that also strikes what stands beside the hero (`close`) falls through */
+      if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); if (p.length) return p[0]; if (!row.close) return null; }
+      /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
+      const at = row.reach ? mons.filter((m) => inReach(inst, hero, row.reach, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero)) : near;
+      if (row.links) return mons.some((m) => holds(m, row.status)) ? null : at.find((m) => secondOf(inst, hero, row, m)) || null;
+      const fresh = landsBlow(row) || !row.status ? at : at.filter((m) => !holds(m, row.status));
       /* (lane/signatures-batch-5) A REACTION'S MONSTER (castNow `foe`, `cx.guard`: Ledgehide Breeches' Parry at a monster winding up at an
          ally): the cast takes that monster, while it is in reach and fresh, else castNow casts nothing */
       if (cx && cx.guard && fresh.includes(cx.guard)) return cx.guard;
@@ -194,6 +200,9 @@ function targetFor(inst, hero, h, row, sc, cx) {
     default: return null;
   }
 }
+
+/* THE SECOND MONSTER A CHAIN TAKES (`links`, Shackle): within that many tiles of the first, the healthiest */
+const secondOf = (inst, hero, row, t) => engaged(inst, hero).filter((m) => m !== t && m.alive && cheb(m, t) <= row.links).sort((a, b) => (int(b.hp) - int(a.hp)) || (a.id - b.id))[0] || null;
 
 /* A REFUNDING WARD'S RECAST (fx.refund, Lasting Ward): a wounded ally in reach holding this caster's own shell, chipped under what a cast
    lands, may take the ward again; fire refunds the shell's rest as mana (shieldRefund) */
@@ -489,7 +498,7 @@ function situationPm(inst, u, row, m) {
 }
 
 /* A status that readies its hero's own next hits, or hurts what hits it, worth laying at full Health */
-const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns;
+const readies = (r) => !!r.castPm || !!r.quickPm || !!r.thorns || !!r.feedsPm || !!r.shellsPm || !!r.stallsMs;
 
 /* What a wager costs its caster, whole HP (abilities.js `costHpPm`) */
 const priceHp = (u, row) => Math.floor((int(u.maxHp) * row.costHpPm) / 1000);
@@ -601,11 +610,28 @@ function effect(inst, u, row, t, sc, v) {
       break;
     /* (one target that lands only its status, Parry: no blow, no kill, no weapon XP) */
     case 'enemy':
+      /* A PULL: up to `drags` monsters, each hit and set down beside the hero; a readied Tangle holds each one's next swing */
+      if (row.drags) {
+        const pulls = pullable(inst, u, row, null);
+        if (pulls.length) {
+          const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = row.counter ? takeReadied(u, 'stallsMs', sc) : null;
+          hitTag.area = got.length;
+          for (const m of got) {
+            strike(m);
+            if (m.alive !== true) continue;
+            dragTo(inst, u, m, sc);
+            if (held) m.swingLeftMs = Math.max(0, int(m.swingLeftMs)) + held.stallsMs;
+            answer(m);
+          }
+          break;
+        }
+      }
       for (let i = 0; i < (row.hits || 1); i++) {
         if (landsBlow(row)) strike(t);
         afflict(t);
       }
-      if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs);
+      if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs, row.turns);
+      if (row.links) { const o = secondOf(inst, u, row, t); if (o) afflict(o); }
       if (row.spreads) copyAfflictions(inst, t, engaged(inst, u).filter((o) => o !== t && o.alive && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= row.spreads).sort((a, b) => a.id - b.id), u.id, sc, row.spreadPm);
       answer(t);
       break;
@@ -623,6 +649,9 @@ function effect(inst, u, row, t, sc, v) {
         afflict(m);
       }
       for (const m of reached) answer(m);
+      /* THE SCYTHE'S SWING: what it was readied with (drag.js bringIn), and time off its pull for each monster it hit (`hastens`) */
+      if (row.target === 'ring') bringIn(u, allies(inst, u), reached.length, sc);
+      if (row.hastens && readyAt(u.cds, row.hastens.move) > sc.atMs) u.cds = Object.assign({}, u.cds, { [row.hastens.move]: Math.max(sc.atMs, readyAt(u.cds, row.hastens.move) - row.hastens.ms * reached.length) });
       /* A PATCH THE ROW ITSELF LEAVES (`patch`, Firepot): its tick a share of the caster's blow at the version's rune tier */
       if (row.patch) applyStatus(inst, u, statusRow(row.patch), { u: u.id, maxHit: Number.isInteger(blow) && blow > 0 ? blow : 1, runeTier: (v && v.version) || 1, at: row.target === 'ring' ? [u.x, u.y] : [t.x, t.y] }, sc);
       /* A PATCH LEFT BEHIND (fx.ground, Cold Ground): a ground status held by the caster on the shape's middle (the hero's tile for a ring) */

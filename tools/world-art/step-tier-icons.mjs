@@ -97,8 +97,8 @@ const ADDED = new Set([...GEAR_LADDERS.flatMap((l) => l.ids.slice(7)), ...STEP_T
   ...STEP_MATERIALS.map((m) => m.id + '_shield')].filter((id) => id && ITEMS[id]));
 /* a piece the Art Director replaced with a PixelLab pick (import-item-icons-2026-12-05.mjs) is no longer drawn here */
 for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6, ...ITEM_PICK_IDS_D15]) ADDED.delete(id);
-/* the javelins and grimoires are drawn by hand, each tier its own: a re-dye would color the shaft or the pages with the metal */
-for (const id of [...ADDED]) if (['javelin', 'grimoire'].includes(ITEMS[id].discipline)) ADDED.delete(id);
+/* the javelins, scythes and grimoires are drawn by hand, each tier its own: a re-dye would color the shaft or the pages with the metal */
+for (const id of [...ADDED]) if (['javelin', 'scythe', 'grimoire'].includes(ITEMS[id].discipline)) ADDED.delete(id);
 /** id -> () => the icon, for every piece the lane adds. Throws on a piece with no source or a word with no ramp. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.entries(ITEMS).filter(([id]) => ADDED.has(id)).map(([id, it]) => {
   const s = sourceOf(id, it);

@@ -61,6 +61,7 @@ import { baneMultFor, classOfMonster } from '../bane.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
+import { linkOf } from './drag.js';
 import { healTaken } from './heal-cut.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
@@ -336,6 +337,7 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   }
   if (r.felled) focusBack(source, target);
   if ((r.killed || r.felled) && isMonster(target)) burstOf(inst, sc, target);
+  if (r.dmg > 0 && isMonster(target) && !(ability && ability.link)) crossLink(inst, sc, source, target, r.dmg);
   if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */
   if (r.killed || r.felled) for (const h of inst.world.units) if (h.cds && isHero(h)) for (const k in h.cds) if (k.startsWith(AGAIN) && h.cds[k] === target.id) { h.cds = Object.assign({}, h.cds, { [k.slice(AGAIN.length)]: sc.atMs }); delete h.cds[k]; }
@@ -364,6 +366,13 @@ function burstOf(inst, sc, dead) {
   for (const m of inst.world.units.filter((o) => o !== dead && o.alive === true && isMonster(o) && Number.isInteger(o.target) && cheb(o, dead) <= BURST_TILES).sort((a, b) => a.id - b.id)) {
     if (m.alive === true) landHit(inst, sc, by, m, n, null, { id: st.s, dot: true, exact: true });
   }
+}
+
+/* SHACKLE (statuses.js `linkPm`): a share of what one chained monster just lost lands on the other, from the hero that chained them. An exact amount that sets
+   off no reaction and never crosses back. */
+function crossLink(inst, sc, source, m, took) {
+  const l = linkOf(inst, m), n = l ? Math.floor((took * l.pm) / 1000) : 0;
+  if (n > 0) landHit(inst, sc, inst.world.units.find((x) => x.id === l.by) || source, l.to, n, null, { id: 'shackled', dot: true, exact: true, link: true });
 }
 
 /* BLOOD LEDGER (statuses.js `drinksPm`): hero `u` heals a share of what one of its own Afflictions just ticked for */

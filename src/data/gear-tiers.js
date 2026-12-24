@@ -238,6 +238,14 @@ const SHIPPED_FAMILIES = [
     names: [null, 'Iron Javelin', 'Steel Javelin', 'Mithril Javelin', 'Rune Javelin', 'Emberforged Javelin', 'Dawnsteel Javelin'],
     ids:   [null, 'iron_javelin', 'steel_javelin', 'mithril_javelin', 'rune_javelin', 'ember_javelin', 'dawn_javelin'],
   },
+  /* THE CHAIN SCYTHE (owner 2026-12-23: "a melee weapon that has a skill that pulls in archers/ranged enemies"). A scythe on a chain, in both hands.
+     Its weaponType is the axe's (a blade a monster is weak to or resists as it is to one); its `discipline` gives it its own moves. */
+  {
+    key: 'scythe', label: 'Scythe', weaponType: 'axe', discipline: 'scythe', twoHanded: true, skill: 'smithing', mat: 'bar',
+    vmul: 105,
+    names: [null, 'Iron Scythe', 'Steel Scythe', 'Mithril Scythe', 'Rune Scythe', 'Emberforged Scythe', 'Dawnsteel Scythe'],
+    ids:   [null, 'iron_scythe', 'steel_scythe', 'mithril_scythe', 'rune_scythe', 'ember_scythe', 'dawn_scythe'],
+  },
   /* THE GRIMOIRE (owner 2026-12-23: back row, Magic, curses enemies). A book held in both hands, so no spellbook rides beside it; its boards are
      wood, so it is named for the wood as the staff is. */
   {

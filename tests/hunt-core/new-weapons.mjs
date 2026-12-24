@@ -1,8 +1,16 @@
-// tests/hunt-core/new-weapons.mjs — THE JAVELIN AND SHIELD, AND THE GRIMOIRE, IN THE FIGHT (owner's yes 2026-12-23; src/data/abilities.js
-// disciplines javelin and grimoire). Run by run-all.mjs.
+// tests/hunt-core/new-weapons.mjs — THE JAVELIN AND SHIELD, THE GRIMOIRE AND THE CHAIN SCYTHE IN THE FIGHT (src/data/abilities.js
+// disciplines javelin, grimoire and scythe). Run by run-all.mjs.
 //
 //   one-of-a-pair     a bar that names both of a late pair plays the first alone, in either order
-//   pinning-throw     the monster it hits is slowed and turns on the thrower, off the ally it was on
+//   pinning-throw     the monster it hits is slowed and turns on the thrower, off the ally it was on, and one more loose one near it; a third never does
+//   reap-pulls        three monsters land beside the hero, the ones that shoot first, each on a tile of its own and marked as pulled; never a Brute, a
+//                     boss, one behind a wall, or one past its reach, and with none of those left it is not cast
+//   far-hook          pulls one; with nothing to pull it strikes the one beside the hero where it stands
+//   full-circle       hits what was just pulled 1.6 times as hard, for 6 s
+//   shackle           chains two, the second the healthiest near; a fifth of what one loses the other loses, once, from the hero that chained them
+//   gather-in         the next swing heals every hero 2.5% of its Health for each monster hit, at most five, once; Last Sheaf shields them instead
+//   tangle            the next Reap makes each monster it pulls wait 2 s longer for its swing, once
+//   harvest-ring      a second off Reap for each monster hit
 //   impale-line       two in a line, never a third, both bleeding
 //   resolve-feeds     Hunter's Resolve gives back half of what it deals, never past full Health
 //   finishing-throw   harder on a monster under 35% of its Health than on a whole one
@@ -21,7 +29,8 @@ import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
 const of = (M, p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
 const OWN = Object.freeze({ javelin: ['pinning_throw', 'impale', 'spear_volley', 'hunters_resolve', 'shield_brace', 'finishing_throw', 'barbed_spear', 'hold_ground'],
-  grimoire: ['ink_lash', 'unwrite', 'slow_rot', 'turn_the_page', 'blood_ledger', 'last_page', 'kindling_page'] });
+  grimoire: ['ink_lash', 'unwrite', 'slow_rot', 'turn_the_page', 'blood_ledger', 'last_page', 'kindling_page'],
+  scythe: ['reap', 'long_cut', 'full_circle', 'shackle', 'gather_in', 'far_hook', 'harvest_ring', 'tangle', 'last_sheaf'] });
 const BIG = Object.freeze({ hp: 50000, maxHp: 50000 });
 const slot = (id, over) => ({ action: { type: 'ability', id }, conditions: [], join: 'and', ...over });
 const runes = (M) => supplySession(M, { bag: { chalked_fire_rune: { loaded: 50 }, chalked_poison_rune: { loaded: 50 } } });
@@ -39,7 +48,8 @@ const facing = (M, mons, over) => {
 const cases = {
   'one-of-a-pair': (M) => {
     const plays = (role, bar) => M.spawn.heroSetup({ weaponType: role, options: {}, bar, partyRoles: [] }).slots.map((r) => r.slot.action.id);
-    for (const [w, late, early] of [['javelin', 'barbed_spear', 'impale'], ['javelin', 'hold_ground', 'shield_brace'], ['grimoire', 'kindling_page', 'slow_rot']]) {
+    for (const [w, late, early] of [['javelin', 'barbed_spear', 'impale'], ['javelin', 'hold_ground', 'shield_brace'], ['grimoire', 'kindling_page', 'slow_rot'],
+      ['scythe', 'far_hook', 'long_cut'], ['scythe', 'harvest_ring', 'full_circle'], ['scythe', 'tangle', 'shackle'], ['scythe', 'last_sheaf', 'gather_in']]) {
       if (M.AD.pairOf(late) !== early || M.AD.pairedWith(early) !== late) return late + ' and ' + early + ' do not name each other';
       const a = plays(w, [slot(early), slot(late)]), b = plays(w, [slot(late), slot(early)]);
       if (!a.includes(early) || a.includes(late)) return early + ' before ' + late + ' plays ' + a;
@@ -55,7 +65,82 @@ const cases = {
     sc.rng = { int: (lo, hi) => hi, chance: () => true };
     M.abilities.fire(inst, j, { row: M.AD.ABILITIES.pinning_throw, target: m, lines: [] }, sc);
     if (m.target !== 1) return 'the pinned monster is still on hero ' + m.target;
+    /* three loose on the mage, the first hit: the nearest of the others turns too, the last stays; one already held never turns */
+    const q = [mon(M, 11, 0, 14, 4, { ...BIG, target: 2 }), mon(M, 12, 0, 16, 4, { ...BIG, target: 2 }), mon(M, 13, 0, 15, 4, { ...BIG, target: 2 })];
+    w.units = [j, k, ...q]; M.abilities.fire(inst, j, { row: M.AD.ABILITIES.pinning_throw, target: q[0], lines: [] }, sc);
+    if (q.map((o) => o.target).join() !== '1,2,1') return 'three loose monsters ended on heroes ' + q.map((o) => o.target).join() + ', want 1,2,1';
     return holds(m, 'chill') ? null : 'the pinned monster is not slowed';
+  },
+  'reap-pulls': (M) => {
+    const S = { role: 'melee_dps' }, near = (x) => x.mons.map((m) => (Math.max(Math.abs(m.x - x.h.x), Math.abs(m.y - x.h.y)) <= 1 ? 1 : 0)).join('');
+    const at = (mons) => { const x = facing(M, mons, S); x.inst.monsters = { swarm: { role: 'swarm' }, shooter: { role: 'shooter' }, caster: { role: 'caster' }, brute: { role: 'brute' }, boss: { role: 'swarm', boss: true } };
+      x.inst.ground = { ...x.inst.ground, tower: true }; x.sc.rng = { int: (lo, hi) => hi, chance: () => true }; return x; };
+    const aim = (x) => M.abilities.targetFor(x.inst, x.h, x.inst.heroes[1], M.AD.ABILITIES.reap, x.sc, null);
+    const x = at([{ x: 14, y: 3, kind: 'swarm' }, { x: 17, y: 3, kind: 'swarm' }, { x: 15, y: 1, kind: 'shooter' }, { x: 15, y: 5, kind: 'caster' }, { x: 16, y: 4, kind: 'brute' }]);
+    const t = aim(x); if (t !== x.mons[2] && t !== x.mons[3]) return 'it aims at a ' + (t && t.kind) + ' first, not at one that shoots';
+    x.cast('reap', x.mons.indexOf(t));
+    if (near(x) !== '01110') return 'it brought in ' + near(x) + ', want the shooter, the caster and the farther of the swarm (01110)';
+    if (new Set(x.w.units.map((u) => u.x + ',' + u.y)).size !== x.w.units.length) return 'two units share a tile after a pull';
+    if (x.mons.map((m) => +holds(m, 'pulled')).join('') !== '01110') return 'the marks are ' + x.mons.map((m) => +holds(m, 'pulled')).join('');
+    if (x.sc.trackSteps.length !== 3) return x.sc.trackSteps.length + ' steps on the track, want one for each pull';
+    const row = at([{ x: 15, y: 3, kind: 'shooter' }, { x: 16, y: 3, kind: 'shooter' }]); row.cast('reap', 1);
+    if (near(row) !== '11' || row.mons[0].x + ',' + row.mons[0].y === row.mons[1].x + ',' + row.mons[1].y) return 'two in a row were not each set on a tile of their own';
+    for (const [why, m] of [['a Brute', { x: 15, y: 3, kind: 'brute' }], ['a boss', { x: 15, y: 3, kind: 'boss' }],
+      ['one 7 tiles away', { x: 18, y: 6, kind: 'swarm' }], ['one behind a wall', { x: 8, y: 1, kind: 'shooter' }], ['one beside the hero', { x: 13, y: 3, kind: 'swarm' }],
+      ['one that is not in the fight', { x: 15, y: 3, kind: 'swarm', target: null }]]) if (aim(at([m]))) return 'it takes ' + why;
+    return null;
+  },
+  'far-hook': (M) => {
+    const x = facing(M, [{ x: 13, y: 3 }, { x: 16, y: 3 }], { role: 'melee_dps' }); x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
+    const aim = () => M.abilities.targetFor(x.inst, x.h, { ...x.inst.heroes[1], range: 1 }, M.AD.ABILITIES.far_hook, x.sc, null);
+    if (aim() !== x.mons[1]) return 'with one four tiles away it does not take it';
+    x.cast('far_hook', 1); if (x.mons[1].x > 13 || !holds(x.mons[1], 'pulled')) return 'the one four tiles away was not pulled';
+    if (!aim()) return 'with both beside the hero it is not cast';
+    const hp = x.mons[0].hp, was = [x.mons[0].x, x.mons[0].y].join(); x.cast('far_hook', 0);
+    return x.mons[0].hp < hp && [x.mons[0].x, x.mons[0].y].join() === was ? null : 'the one beside the hero was not struck where it stood';
+  },
+  'full-circle': (M) => {
+    const hit = (mark, wait = 0) => { const x = facing(M, [{ x: 13, y: 3 }], { role: 'melee_dps', maxHit: 1000 }); x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
+      if (mark) M.status.applyStatus(x.inst, x.mons[0], M.status.statusRow('pulled'), { u: 1, maxHit: 1, runeTier: 1 }, x.sc);
+      x.run(wait); x.cast('full_circle'); return BIG.hp - x.mons[0].hp; };
+    const plain = hit(false), pulled = hit(true), late = hit(true, 6100);
+    return pulled > plain * 1.55 && pulled < plain * 1.65 && late === plain ? null : 'it deals ' + plain + ' plain, ' + pulled + ' pulled and ' + late + ' six seconds later';
+  },
+  'shackle': (M) => {
+    const x = facing(M, [{ x: 13, y: 3 }, { x: 14, y: 3, hp: 20000 }, { x: 14, y: 4 }, { x: 18, y: 3 }], { role: 'melee_dps' });
+    x.cast('shackle');
+    if (x.mons.map((m) => +holds(m, 'shackled')).join('') !== '1010') return 'it chained ' + x.mons.map((m) => +holds(m, 'shackled')).join('') + ', want 1010';
+    const other = hero(M, 2, 13, 4, { ...BIG, role: 'mage' }); x.w.units.push(other);
+    const was = x.mons.map((m) => m.hp), n = x.sc.events.length;
+    M.damage.landHit(x.inst, x.sc, other, x.mons[0], 1000, null, { id: 't', exact: true });
+    const lost = x.mons.map((m, i) => was[i] - m.hp).join();
+    if (lost !== '1000,0,200,0') return 'a blow of 1000 on one end cost them ' + lost + ', want 1000,0,200,0';
+    const d = x.sc.events.slice(n).filter((e) => e.type === 'dmg' && e.t === x.mons[2].id);
+    if (d.length !== 1 || d[0].u !== 1) return 'the shared damage is credited to ' + d.map((e) => e.u);
+    const y = facing(M, [{ x: 13, y: 3 }, { x: 18, y: 3 }], { role: 'melee_dps' });
+    return M.abilities.targetFor(y.inst, y.h, y.inst.heroes[1], M.AD.ABILITIES.shackle, y.sc, null) === null ? null : 'it is cast with no second monster near';
+  },
+  'gather-in': (M) => {
+    const swing = (ready, n) => {
+      const x = facing(M, Array.from({ length: n }, (_, i) => ({ x: 11 + (i % 3), y: 2 + 2 * Math.floor(i / 3) })), { role: 'melee_dps', hp: 1000, maxHp: 10000 });
+      const ally = hero(M, 2, 17, 5, { hp: 500, maxHp: 1000, role: 'mage' }); x.w.units.push(ally);
+      x.sc.rng = { int: (lo, hi) => hi, chance: () => true }; x.cast(ready); if (!holds(x.h, ready)) return 'not ready';
+      x.cast('full_circle'); const one = [x.h.hp, ally.hp, x.h.shield || 0, ally.shield || 0].join(); x.cast('full_circle');
+      return one + (holds(x.h, ready) || x.h.hp + ',' + ally.hp !== one.split(',').slice(0, 2).join() ? ' and again' : '');
+    };
+    const got = [swing('gather_in', 2), swing('gather_in', 6), swing('last_sheaf', 2)].join(' | ');
+    return got === '1500,550,0,0 | 2250,625,0,0 | 1000,500,600,60' ? null : 'two hit, six hit and a shield on two gave ' + got;
+  },
+  'tangle': (M) => {
+    const x = facing(M, [{ x: 15, y: 3, swingLeftMs: 500 }], { role: 'melee_dps' }); x.sc.rng = { int: (lo, hi) => hi, chance: () => true };
+    x.cast('tangle'); x.cast('far_hook'); if (x.mons[0].swingLeftMs !== 500 || !holds(x.h, 'tangle')) return 'Far Hook spent it';
+    x.mons[0].x = x.mons[0].fx = 16; x.cast('reap');
+    return x.mons[0].swingLeftMs === 2500 && !holds(x.h, 'tangle') ? null : 'a pulled monster with 500 ms to its swing has ' + x.mons[0].swingLeftMs + ', want 2500';
+  },
+  'harvest-ring': (M) => {
+    const x = facing(M, [{ x: 13, y: 3 }, { x: 13, y: 4 }, { x: 11, y: 3 }], { role: 'melee_dps' }); x.sc.atMs = 1000; x.h.cds = { reap: 9000 };
+    x.cast('harvest_ring');
+    return x.h.cds.reap === 6000 ? null : 'three hit left Reap ready at ' + x.h.cds.reap + ', want 6000';
   },
   'impale-line': (M) => {
     const x = facing(M, [{ x: 13, y: 3 }, { x: 14, y: 3 }, { x: 15, y: 3 }], { role: 'skirmisher' });
@@ -145,23 +230,25 @@ const cases = {
     const own = (id, over) => slot(id, { conditions: M.AD.suggestedTrigger(M.AD.ABILITIES[id]), ...over });
     const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x));
     const sig = (r) => canon({ t: r.totals, x: r.heroXp, m: r.members });
-    /* two fours, since a bar plays one of each pair; the self-kept ones on no condition, so ten minutes always bring them */
+    const cast = new Set(), scythe = (late) => [own('reap'), ...OWN.scythe.filter((id) => id !== 'reap' && !!M.AD.ABILITIES[id].pair === late).map((id) => own(id))];
+    /* two fours, since a bar plays one of each pair, and a third with two scythes, one on each half of its pairs; the self-kept ones on no condition, so ten minutes always bring them */
     const always = (id) => own(id, ['shield_brace', 'hold_ground', 'blood_ledger', 'hunters_resolve'].includes(id) ? { conditions: [], whenBelowPct: 100 } : {});
-    for (const drop of [['barbed_spear', 'hold_ground', 'kindling_page'], ['impale', 'shield_brace', 'slow_rot']]) {
-      const jav = OWN.javelin.filter((id) => !drop.includes(id)), gri = OWN.grimoire.filter((id) => !drop.includes(id));
+    for (const drop of [['barbed_spear', 'hold_ground', 'kindling_page'], ['impale', 'shield_brace', 'slow_rot'], null]) {
+      const jav = OWN.javelin.filter((id) => !drop || !drop.includes(id)), gri = OWN.grimoire.filter((id) => !drop || !drop.includes(id));
       const moves = [jav.map(always), [own('crack_plate')], gri.map(always), [own('greater_mend'), own('circle_of_renewal')]];
-      const hands = { 0: { weapon: 'steel_javelin', shield: 'coppercap_shield' }, 1: { weapon: 'steel_warhammer' }, 2: { weapon: 'maple_grimoire', shield: null } };
-      const go = (windowMs, seen) => P.run(ground, 62, ['skirmisher', 'melee_dps', 'mage', 'healer'], { spanMs: 600000, windowMs, secret: '-4611686018427387904',
+      if (!drop) { moves[0] = scythe(false); moves[1] = scythe(true); moves[2] = [own('fireball')]; }
+      const hands = !drop ? { 0: { weapon: 'steel_scythe' }, 1: { weapon: 'steel_scythe' } } : { 0: { weapon: 'steel_javelin', shield: 'coppercap_shield' }, 1: { weapon: 'steel_warhammer' }, 2: { weapon: 'maple_grimoire', shield: null } };
+      const go = (windowMs, seen) => P.run(ground, 62, [drop ? 'skirmisher' : 'melee_dps', 'melee_dps', 'mage', 'healer'], { spanMs: 600000, windowMs, secret: '-4611686018427387904',
         bag: () => Object.fromEntries(['fire', 'ice', 'water', 'rupture', 'earth', 'poison'].map((r) => ['chalked_' + r + '_rune', { loaded: 900 }])),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(hands[i] || {}) }),
         bar: (role, i) => [...P.refBar(ground), ...moves[i]], onWindow: (out) => { for (const e of out.events || []) seen.push(e); } });
       const shut = [], seen = [], closed = go(600000, shut), viewed = go(100000, seen);
       if (sig(closed) !== sig(viewed)) return 'settled in 10-minute and 100-second windows it played two hunts';
       if (canon(shut) !== canon(seen)) return 'the closed and the viewed windows told two stories (' + shut.length + ' and ' + seen.length + ' events)';
-      const none = [...jav, ...gri].filter((id) => !shut.some((e) => e.type === 'cast' && e.ability === id));
-      if (none.length) return 'never cast on the real settle: ' + none.join(', ');
+      for (const e of shut) if (e.type === 'cast') cast.add(e.ability);
     }
-    return null;
+    const none = Object.values(OWN).flat().filter((id) => !cast.has(id));
+    return none.length ? 'never cast on the real settle: ' + none.join(', ') : null;
   },
 };
 
@@ -175,6 +262,17 @@ const mutants = [
   { name: 'the ledger feeds nothing', case: 'blood-ledger', edits: [['src/core/hunt/damage.js', 'drinkBack(source, ability.id, r.dmg, sc);', ';']] },
   { name: 'the last page reaches the whole field', case: 'last-page', edits: [['src/core/hunt/damage.js', 'cheb(o, dead) <= BURST_TILES', 'true']] },
   { name: 'the last page is blank', case: 'last-page', edits: [['src/core/hunt/damage.js', 'burstOf(inst, sc, target);', ';']] },
+  { name: 'the second loose monster stays', case: 'pinning-throw', edits: [['src/data/abilities.js', 'turns: 2 }),', 'turns: 1 }),']] },
+  { name: 'Reap takes a Brute', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', ' && !is(inst, m, HEAVY)', '']] },
+  { name: 'Reap takes a boss', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', '!isBoss(inst, m) && ', '']] },
+  { name: 'Reap pulls through a wall', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', ' && los(inst.grid, u, m))', ')']] },
+  { name: 'pulled monsters pile on one tile', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', "(mon.get(k) && mon.get(k) !== m) || ", '']] },
+  { name: 'Far Hook needs something to pull', case: 'far-hook', edits: [['src/data/abilities.js', 'drags: 1, close: true,', 'drags: 1,']] },
+  { name: 'the pull leaves no mark', case: 'reap-pulls', edits: [['src/core/hunt/drag.js', "applyStatus(inst, m, statusRow('pulled')", "0 && applyStatus(inst, m, statusRow('pulled')"]] },
+  { name: 'the chain echoes back and forth', case: 'shackle', edits: [['src/core/hunt/damage.js', ' && !(ability && ability.link)', ' && !(ability && ability.link && r.dmg < 100)']] },
+  { name: 'the swing heals without end', case: 'gather-in', edits: [['src/core/hunt/drag.js', '  u.statuses = u.statuses.filter((s) => s !== st);', '']] },
+  { name: 'any pull spends Tangle', case: 'tangle', edits: [['src/core/hunt/abilities.js', 'row.counter ? takeReadied', 'true ? takeReadied']] },
+  { name: 'Harvest Ring gives one second in all', case: 'harvest-ring', edits: [['src/core/hunt/abilities.js', 'row.hastens.ms * reached.length', 'row.hastens.ms']] },
   { name: 'Impale stops at one', case: 'impale-line', edits: [['src/data/abilities.js', "maxHits: 2, hitPm: ", "maxHits: 1, hitPm: "]] },
 ];
 

@@ -89,6 +89,7 @@ export const TRAITS = Object.freeze({
       orchard_keepers_crossbow: 2, drovers_crossbow: 2, lychgate_crossbow: 3, flue_watch_crossbow: 3,
       fowling_bow: 2, ferrymans_bow: 2, vigil_bow: 3, steeplejacks_bow: 3,
       eelwater_javelin: 2, fordmark_javelin: 2, last_bearer_javelin: 3, plumb_line_javelin: 3,
+      thatchers_scythe: 2, weir_scythe: 2, churchyard_scythe: 3, first_harvest_scythe: 3,
       lamplighters_wand: 2, chandlers_wand: 2, sextons_wand: 3, kindling_wand: 3 }) }),
   soft_scale: T({ n: 2, name: 'Soft Scale', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'mosslight_glade', seat: 'ranger',
     when: W('target_weak', 'eq', true), tip: '+{pct}% damage vs targets weak to your attack' }),

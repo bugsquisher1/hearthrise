@@ -94,7 +94,8 @@ export default definePack({
       /* the heavy: a bull clipped out of boxwood. The bodies */
       role: 'brute',
       drops: [{ id: 'magic_essence', everyHours: 0.1905, ch: 0.7, band: 'common' }, { id: 'boxwood_horn', everyHours: 0.95, ch: 0.14, band: 'uncommon' },
-        { id: 'iron_platebody', everyHours: 3.99, ch: 0.0334, band: 'scarce' }, { id: 'studded_body', everyHours: 3.99, ch: 0.0334, band: 'scarce' }, { id: 'adept_body', everyHours: 3.99, ch: 0.0334, band: 'scarce' }],
+        { id: 'iron_platebody', everyHours: 3.99, ch: 0.0334, band: 'scarce' }, { id: 'studded_body', everyHours: 3.99, ch: 0.0334, band: 'scarce' }, { id: 'adept_body', everyHours: 3.99, ch: 0.0334, band: 'scarce' },
+        { id: 'iron_scythe', everyHours: 2.66, ch: 0.05, band: 'scarce' }],
       hp: 57, atk: 13, aim: 38, evasion: 19, def: 6, xp: 259, gp: [8, 26], formula: true },
     sir_yew: {
       name: 'Sir Yew', icon: '🌲', tier: 3, level: 28, cls: 'plant', family: 'Plant', speed: 3000,

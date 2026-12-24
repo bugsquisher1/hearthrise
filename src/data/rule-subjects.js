@@ -121,7 +121,8 @@ export const ROLE_RULES = Object.freeze({
      holds Lunge and Cross Cut, a club or hammer Crack Plate and Turning Blow, two axes Harrow and Rend (its one strike at one target, on its
      Plain Rupture Rune, own runes first). The rest are the player's picks (Kindled Edge, Reprisal, Dig In, Red Harvest, Stagger, Gash), each
      starting on its own condition (abilities.js `trigger`, or the area rule). */
-  melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend'), slot('parry')]),
+  melee_dps: Object.freeze([slot('lunge'), slot('crack_plate'), slot('cross_cut'), slot('turning_cut'), slot('harrow'), slot('rend'), slot('parry'),
+    slot('long_cut'), slot('full_circle'), slot('shackle'), slot('gather_in'), slot('reap')]),   // the chain scythe's own five
   /* (the bow's four, then the crossbow's three: its own list since 2026-12-23) */
   ranger: Object.freeze([slot('hunters_mark'), slot('precision_shot'), slot('raking_shot', RAKING_WHEN), slot('flame_volley'),
     slot('siege_bolt'), slot('skewer'), slot('firepot')]),

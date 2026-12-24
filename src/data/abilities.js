@@ -89,7 +89,13 @@
 //     low: { pct, pm } the hits land pm permille on a monster under pct% health (Finishing Throw)
 //     spreads: tiles; the caster's own Afflictions on the target (statuses.js `affliction`) land on every engaged monster that near it too, at the
 //             strength they have there, their time starting again (Turn the Page)
-//     turnsMs a monster hit while it is on an ally that is no tank turns on the caster, held so long (Pinning Throw)
+//     turnsMs a monster hit while it is on an ally that is no tank turns on the caster, held so long (Pinning Throw); `turns`: how many in all, the
+//             nearest loose ones beside it with it (targeting.js turnFrom)
+//     reach: tiles; the farthest this row of a melee weapon reaches, with a clear line, in place of the weapon's one
+//     drags: how many monsters the cast hits and sets down beside the caster (src/core/hunt/drag.js: whom, and where); within `reach`. Nothing to
+//             pull: it is not cast, or with `close: true` it strikes one in reach where it stands (Far Hook)
+//     links: tiles; its status lands on the target and on the healthiest monster that near it (Shackle)
+//     hastens: { move, ms } each monster the shape hits takes that much off that move's cooldown (Harvest Ring)
 //     few: { n, pm } the hits land pm permille while at most n monsters are in the fight (Cross Cut)
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
 //     opens: pm more of everything the hero lands on this row's target, until the hero strikes another first (Lunge; amount.js openPmOn)
@@ -154,6 +160,7 @@ export const DISCIPLINES = Object.freeze({
   ranged: Object.freeze({ skill: 'ranged' }), // a bow
   crossbow: Object.freeze({ skill: 'ranged' }), // a crossbow, its own list since 2026-12-23
   javelin: Object.freeze({ skill: 'ranged' }), // a javelin and a shield: thrown, never used up
+  scythe: Object.freeze({ skill: 'melee' }), // a scythe on a chain, in both hands: pulls monsters to the hero
   grimoire: Object.freeze({ skill: 'magic' }), // a book in both hands: curses and Afflictions, a Mage
   destruction: Object.freeze({ skill: 'magic' }), // a wand (and its spellbook): the Mage
   restoration: Object.freeze({ skill: 'magic' }), // a staff: the Healer
@@ -397,11 +404,11 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'dug_in', n: 'Dug In', type: 'recovery', pair: 'take_cover', disciplines: ['crossbow'], lane: 'support', cdMs: 20000, mana: 15, unlock: 60,
     target: 'self', selfStatus: 'dug_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the javelin and shield: the off-tank (owner 2026-12-23: "medium range and damage, high survival, off-tank"). ── PINNING THROW, ITS COUNTER,
-     slows a monster and turns one that is on an ally, not on a tank, onto the thrower. IMPALE goes through two in a line; VOLLEY OF SPEARS falls on a
+     slows a monster and turns two that are on an ally, not on a tank, onto the thrower. IMPALE goes through two in a line; VOLLEY OF SPEARS falls on a
      small group; HUNTER'S RESOLVE heals the thrower for half of what it takes; SHIELD BRACE is a short strong guard; FINISHING THROW lands hard on
      what is nearly down. No throw spends anything: the javelin comes back. */
   ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 10000, mana: 8,
-    target: 'enemy', hitPm: 480, base: [5, 9], status: 'chill', turnsMs: 4000 }),
+    target: 'enemy', hitPm: 480, base: [5, 9], status: 'chill', turnsMs: 4000, turns: 2 }),
   ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 6, target: 'line', len: 3,
     maxHits: 2, hitPm: 660, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 11000, mana: 10, unlock: 5,
@@ -417,6 +424,29 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hitPm: 620, status: 'spear_barb' }),
   ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
+  /* ── the chain scythe: a melee weapon that brings the fight to it (owner 2026-12-24: "a melee weapon that has a skill that pulls in archers/ranged
+     enemies"). ── REAP, ITS COUNTER, drags up to three monsters to the hero, those that shoot and cast first; LONG CUT reaches three tiles; FULL
+     CIRCLE hits all that stand close, harder what was just pulled; SHACKLE chains two, and what one takes the other shares; GATHER IN makes the
+     next swing heal the party. */
+  ab({ id: 'reap', n: 'Reap', type: 'control', counter: true, disciplines: ['scythe'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy', reach: 6, drags: 3,
+    hitPm: 350, base: [3, 5], trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'long_cut', n: 'Long Cut', type: 'primary', takes: 'power_strike', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, target: 'enemy', reach: 3,
+    hitPm: 800, base: [7, 13] }),
+  ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
+    maxHits: 8, hitPm: 500, base: [3, 6], vsStatus: { status: 'pulled', pm: 1600 } }),
+  ab({ id: 'shackle', n: 'Shackle', type: 'control', disciplines: ['scythe'], lane: 'offense', cdMs: 14000, mana: 10, unlock: 12, target: 'enemy', reach: 3, links: 4,
+    status: 'shackled', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'gather_in', n: 'Gather In', type: 'recovery', takes: 'mend', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, target: 'self',
+    selfStatus: 'gather_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  /* THE CHAIN SCYTHE'S LATE FOUR, each the later half of a pair */
+  ab({ id: 'far_hook', n: 'Far Hook', type: 'primary', pair: 'long_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 7000, mana: 6, unlock: 25, target: 'enemy', reach: 5,
+    drags: 1, close: true, hitPm: 600 }),
+  ab({ id: 'harvest_ring', n: 'Harvest Ring', type: 'area', pair: 'full_circle', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 35, target: 'ring',
+    maxHits: 8, hitPm: 450, hastens: { move: 'reap', ms: 1000 } }),
+  ab({ id: 'tangle', n: 'Tangle', type: 'control', pair: 'shackle', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 50, target: 'self',
+    selfStatus: 'tangle', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
+  ab({ id: 'last_sheaf', n: 'Last Sheaf', type: 'recovery', pair: 'gather_in', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 60, target: 'self',
+    selfStatus: 'last_sheaf', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
      away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
      death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
@@ -742,6 +772,12 @@ export function validate(rows = ABILITIES) {
     if (r.low !== undefined && !(r.low && permille(r.low.pct, 1, 99) && permille(r.low.pm, 1001, 3000) && landsBlow(r))) bad('low is { pct: 1..99 of the target\'s health, pm: 1001..3000 } on a row that lands blows');
     if (r.turnsMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.turnsMs) && r.turnsMs > 0 && r.turnsMs % step === 0 && landsBlow(r))) bad('turnsMs is whole sub-steps on a row that hits one monster');
     if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, 3) && landsBlow(r))) bad('spreads is 1..3 tiles on a row that hits one monster');
+    if (r.turns !== undefined && !(r.turnsMs && permille(r.turns, 2, 3))) bad('turns is 2..3 monsters beside turnsMs');
+    if (r.reach !== undefined && !(r.target === 'enemy' && permille(r.reach, 2, 7))) bad('reach is 2..7 tiles on a row that takes one monster');
+    if (r.drags !== undefined && !(r.reach && permille(r.drags, 1, 4) && landsBlow(r))) bad('drags is 1..4 monsters on a row with a reach that lands blows');
+    if (r.close !== undefined && !(r.close === true && r.drags)) bad('close is true on a row that drags');
+    if (r.links !== undefined && !(r.target === 'enemy' && permille(r.links, 1, 6) && STATUSES[r.status] && STATUSES[r.status].linkPm)) bad('links is 1..6 tiles on a row whose status chains (linkPm)');
+    if (r.hastens !== undefined && !(r.hastens && rows[r.hastens.move] && Number.isInteger(r.hastens.ms) && r.hastens.ms > 0 && r.hastens.ms % step === 0 && AREA_TARGETS.includes(r.target))) bad('hastens is { move, ms } on a shape');
     if (r.opens !== undefined && !(permille(r.opens, 1, 1000) && landsBlow(r))) bad('opens is a whole permille 1..1000 on a row that lands blows');
     if (r.selfStatus !== undefined && !(r.target === 'self' && Object.prototype.hasOwnProperty.call(STATUSES, r.selfStatus))) bad('selfStatus is a statuses.js id on a self row');
     if (r.allyStatus !== undefined && !(['ally', 'party'].includes(r.target) && Object.prototype.hasOwnProperty.call(STATUSES, r.allyStatus))) bad('allyStatus is a statuses.js id on an ally or a party row');

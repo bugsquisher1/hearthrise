@@ -91,6 +91,8 @@ export const ROLE_KEYS = Object.freeze({
   javelin: key(['skirmisher'], 'javelin'),
   staff: key(['healer'], 'restoration'),
   wand: key(['mage'], 'destruction'),
+  /* a scythe on a chain, in both hands: Melee damage on its own list, of pulls and wide swings */
+  scythe: key(['melee_dps'], 'scythe'),
   /* a book in both hands: a Mage on its own list, of curses and Afflictions */
   grimoire: key(['mage'], 'grimoire'),
   /* wraps: the fist line (src/data/fists.js), a Melee seat on its own list; only while the sample is live */
@@ -110,7 +112,7 @@ const RANGED_KEYS = Object.freeze(['crossbow', 'javelin']);
 const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff', grimoire: 'grimoire' });
 
 /** The WEAPON_ROLES key an equipped weapon item plays: a magic weapon by its discipline
- *  (wand / staff), a ranged one of the crossbow's discipline 'crossbow', any other by its weaponType; 'neutral' for no weapon. Every magic weapon
+ *  (wand / staff), a ranged one of the crossbow's discipline 'crossbow', an axe of the scythe's 'scythe', any other by its weaponType; 'neutral' for no weapon. Every magic weapon
  *  names its discipline (roadmap p23, m03: the Demoncaller staff and the Banishing Censer heal, the
  *  Whispering Codex and the Voidmaw Scepter strike; tests/hunt-core/roles.mjs holds it); one
  *  that named none would fall to the Mage. */
@@ -118,6 +120,7 @@ export function roleWeaponOf(item) {
   if (!item) return 'neutral';
   if (item.weaponType === 'magic') return MAGIC_ROLE_WEAPON[item.discipline] || 'wand';
   if (item.weaponType === 'ranged' && RANGED_KEYS.includes(item.discipline)) return item.discipline;
+  if (item.weaponType === 'axe' && item.discipline === 'scythe') return 'scythe';
   return item.weaponType || 'neutral';
 }
 

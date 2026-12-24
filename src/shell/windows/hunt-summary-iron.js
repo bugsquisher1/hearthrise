@@ -137,7 +137,8 @@ export function growLeft(cols) {
   if (px('--hs-least') !== least) frame.style.setProperty('--hs-least', least + 'px');
   if (cols.style.minHeight === v) return;
   cols.style.minHeight = v;
-  if (room === whole && frame.style.maxHeight) frame.style.maxHeight = '';   // held above the action bar until now: the shell fits it again as it grows
+  /* held above the action bar until now, it takes the room under the hunt's bar and no more: with no cap at all it was drawn over that bar until the shell's next pass */
+  if (room === whole && frame.style.maxHeight) frame.style.maxHeight = px('--hs-most') ? whole + 'px' : '';
 }
 
 /** OPENED AFRESH THE REPORT STARTS ON THE NEWEST HUNT (review 2026-12-23 H92: an older hunt read once was the report of every hunt that ended after it).

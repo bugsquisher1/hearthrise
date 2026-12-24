@@ -16,7 +16,7 @@
 //         server's own total for that count, never a product made here; on Steady with nothing wrong one press sends that count and the quoted price
 //   BI-4  on Bold, and with a hero under the boss's Level, the first press asks and sends nothing; Cancel takes the question away; the second sends one call
 //   BI-5  the wins still owed: each hero's own count, no slider, the press off with what it takes beside it, and nothing sent
-//   BI-6  Boss Hall: the key, the day's loot and the chance, sixteen pieces; the press always asks, then sends one entry; with no key it is off and says so
+//   BI-6  Boss Hall: the key, the day's loot and the chance, nineteen pieces; the press always asks, then sends one entry; with no key it is off and says so
 //   BI-7  what the page says of a fight is the rules' own: the hall's advice, "twice as often", what no Blessing costs, a short word for every piece in the
 //         three languages, a room for every boss, his own page's Level, an add's name counted in Polish
 //   BI-8  over a hunt nothing can be sent from it, and it says where it can
@@ -234,7 +234,7 @@ async function checks(overrides, shots, opts) {
       const it = await show('BI-6', SIZES[0], KRELL), { page, s } = it;
       if (it.ok) {
         const is = { figs: await read(page, '.bf-figs'), pieces: await page.$$eval(W + '.bf-prize', (l) => l.length), cost: await read(page, '.bf-cost') };
-        if (is.figs !== 'Hall Key 2 1 Used to Enter Party Loot 4/4 Available Today Equipment Chance 46% First Win: 100%' || is.pieces !== 16 || is.cost !== '1 Hall Key Win or Lose') fails.push('BI-6 the hall reads ' + JSON.stringify(is));
+        if (is.figs !== 'Hall Key 2 1 Used to Enter Party Loot 4/4 Available Today Equipment Chance 46% First Win: 100%' || is.pieces !== 19 || is.cost !== '1 Hall Key Win or Lose') fails.push('BI-6 the hall reads ' + JSON.stringify(is));
         await press(page, '.bf-go'); await page.waitForTimeout(400);
         if (!/uses 1 Hall Key, win or lose/.test(await read(page, '.bf-ask') || '') || sent(s, 'hr_boss_hall_enter').length) fails.push('BI-6 the key is spent unasked: ' + JSON.stringify([await read(page, '.bf-ask'), sent(s, 'hr_boss_hall_enter')]));
         await press(page, '.bf-go'); await page.waitForTimeout(400);

@@ -812,6 +812,8 @@ export const UNREAD_PATCHERS = {
     why: 'the same loop as 1705, over eleven bodies; its four new functions are plain create or replace' },
   '1929-depth-limit.sql': { patches: ['hr_danger_freeze', 'hr_danger_prove', 'hr_danger_end_stamp', 'hr_danger_view', 'hr_hunt_instance_read', 'hr_hunt_report_ok', 'hr_hunt_report_add', 'hr_store_step'],
     why: 'the same loop as 1705, over the eight bodies its list names, each md5-pinned; its other functions are plain create or replace' },
+  '2392-early-goods-orders.sql': { patches: ['hr_hunt_after_trade_start'],
+    why: 'one body read by a signature constant (c_fn) and written back with one comment line and its lines added before c_was; hr_bench_buy_shown is a plain create or replace' },
 };
 
 /**

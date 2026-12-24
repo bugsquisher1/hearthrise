@@ -81,7 +81,6 @@ export const COACH = {
   home_job: '{verb} {n} {item} enquanto o Vigor volta.',
   home_job_first: '{verb} {n} {item} para a primeira casa.',
   home_buy: 'Abra a Casa e compre: {deed}.',
-  purse_goal: 'Compre uma escritura de Casa.',
   goal_armor: 'Compre luvas ou um cinto na Loja para treinar Defesa',
   goal_top_up: 'Pressione + ao lado do Vigor para comprar {hours} h por {gold}',
   goal_step_up: 'Abra Caçadas e escolha {ground} para conseguir equipamentos melhores',

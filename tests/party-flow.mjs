@@ -53,6 +53,8 @@
 //   PF-ROLE     (2027-02-18-party-truth.sql, blind panel 2026-11-01) a seat's weapon is what it wears NOW, in the view,
 //               with no re-forming; the frozen column is gone; a swap nudges the seat-mate's open client
 //   PF-CROSS    two friends' crossing invites: a party of one gives way to a Join, its invites with it; company refuses
+//   PF-FRIEND-SEAT (2161-friend-seat-kept.sql) an own hero seated with a friend stays there: hunting, an own invite is refused as in town; planned
+//               first and seated with the friend after, the next Start leaves it; an own party still gives it up
 //   PF-NOTICE   a decline, a leave, a removal, a Disband and a lost seat each reach the other account, by name; none to
 //               the actor's own account; an hour and 16 rows at most; no client reads the table
 //   PF-WARN     the leader's warning: leader only, catalogue grounds only, names the seats under the floor and tells them;
@@ -1062,6 +1064,36 @@ const ARMS = {
     return p;
   },
 
+  'PF-FRIEND-SEAT': async (db) => {
+    const p = [];
+    const { hunt } = await world(db);
+    const plan = () => one(db, 'select party_with from public.hero_plans where user_id = $1 and slot = 0', [A]);
+    const home = (uid, slot) => db.query("select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.slot = $2 and h.ended_at is null", [uid, slot])
+      .then(() => db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = $2", [uid, slot]));
+    /* A's first hero sits in B's party and hunts with it; A's second invites it */
+    await invite(db, B, 'Flow A'); await accept(db, A);
+    const pb = await partyOf(db, B);
+    const s = await start(db, B, hunt);
+    if (err(s) !== 'ok' || await partyOf(db, A) !== pb) throw new Error('HARNESS: the friend\'s Start: ' + JSON.stringify(s).slice(0, 200));
+    const out = await own(db, A, 1, 0);
+    if (err(out) !== 'already_in_party' || await plan() != null) p.push('an own invite to a hero hunting in a friend\'s party answered ' + JSON.stringify([err(out), out.pending, await plan()]));
+    /* the plan came first: the hero hunts alone, is planned beside A/1, comes home and joins the friend */
+    await home(A, 0); await home(B, 0); await leave(db, A); await db.query('delete from public.hr_rate_counters');
+    await db.query('update public.hero_plans set party_with = null where user_id = $1', [A]);
+    const e = await as(db, A, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [hunt, '[]', idem()]);
+    const q = await own(db, A, 1, 0);
+    if (err(e) !== 'ok' || err(q) !== 'ok' || q.pending !== true || await plan() !== 1) throw new Error('HARNESS: the plan: ' + JSON.stringify([err(e), q, await plan()]).slice(0, 300));
+    await home(A, 0);
+    await invite(db, B, 'Flow A');
+    const j = await accept(db, A), pj = await partyOf(db, B);
+    if (err(j) !== 'ok' || await partyOf(db, A) !== pj) throw new Error('HARNESS: the Join: ' + JSON.stringify(j).slice(0, 200));
+    const go = await as(db, A, 'select public.hr_hunt_party_start(1, $1, $2::uuid)', [hunt, idem()]);
+    if (err(go) !== 'ok') p.push('the other own hero\'s Start answered ' + JSON.stringify(go).slice(0, 200));
+    if (await partyOf(db, A) !== pj) p.push('the Start took the hero out of the friend\'s party');
+    if (await plan() != null) p.push('the older plan stands after the hero joined the friend');
+    return p;
+  },
+
   /* THE SILENCES: a refusal, a removal, a closed party, a leaver and a lost seat each reach the other account, once, by name. */
   'PF-NOTICE': async (db) => {
     const p = [];
@@ -1682,6 +1714,11 @@ const MUTANTS = [
     find: '      v_pid := public.hr_party_open(p_uid, p_slot);\n    end if;\n    select * into v_p',
     repl: "      return jsonb_build_object('ok', false, 'error', 'no_party');\n    end if;\n    select * into v_p" },
   /* 1707-party-closed-while-waiting.sql splices hr_party_seat_own, hr_party_invite_core and hr_hunt_party_leave last: their mutants plant in the live body */
+  /* 2161-friend-seat-kept.sql: the bug by each of its two ways */
+  { arm: 'PF-FRIEND-SEAT', fn: 'hr_party_seat_own', why: 'a hunting hero is planned out of a friend\'s party',
+    find: '  if v_tp is not null and exists (select 1 from public.hunt_party_members m', repl: '  if false and exists (select 1 from public.hunt_party_members m' },
+  { arm: 'PF-FRIEND-SEAT', fn: 'hr_company_seat_pending', why: 'a Start takes a planned hero out of a friend\'s party',
+    find: 'm.party_id = v_own and m.user_id <> p_uid', repl: 'm.party_id = v_own and false' },
   { arm: 'PF-OWN', fn: 'hr_party_seat_own', why: 'an own character is not seated',
     find: '  perform public.hr_party_seat_into(v_pid, p_user, p_other);', repl: '  perform 1;' },
   /* Every refusal of hr_hunt_enter_for is hr_hunt_enter_check's since 2026-12-05-hunt-setup-per-ground.sql;

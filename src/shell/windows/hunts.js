@@ -391,7 +391,7 @@ function patchPage(det, ctx, sc, v) {
   });
   const working = partyJobBlock(cs, ctx.peers()), yard = yardHold(cs, r.hunt);   // its boss before its tabs: the new page is measured with its rows in
   patchBoss(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || !!working, other: !!other, tab: sc.tab, out: !!out, job: working, yard });
-  if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, other: other ? other.name : null, pending: sc.pending }));
+  if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, size, other: other ? other.name : null, pending: sc.pending }));
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */

@@ -595,7 +595,7 @@ async function forceCloseWindow(o) {
  * @param o.pointerSurvives  true ⇒ settle, false/absent ⇒ a switch's collect
  * @returns { outcome: 'paid'|'nothing'|'refused', version, error?, detail?,
  *            receipt?, env? } — `env` is the post-collect `hr_state_of`
- *            envelope when the collect PAID, so a caller that computes an
+ *            envelope when the collect PAID or a hunt settle found nothing due, so a caller that computes an
  *            ABSOLUTE from state (eat's hp) computes it after the settle.
  */
 export async function collectCurrentWindow(o) {
@@ -623,7 +623,9 @@ export async function collectCurrentWindow(o) {
     /* A deploy in flight (hunt-settle.js OWED_WINDOW_REASONS: another world shape, a session mode this engine lacks) owes a
        window it could not settle: the verb waits for it rather than mutate ahead of it. Any other `nothing` owes nothing. */
     if ((v.outcome === 'nothing' && !OWED_WINDOW_REASONS.includes(v.reason)) || v.outcome === 'none') {
-      return { outcome: 'nothing', version: env.version, reason: v.reason || 'nothing_accrued' };
+      /* THE CHARACTER THAT SETTLE READ, version and envelope together: another door may have saved the hunt since the verb's own read. */
+      const b = v.body && v.body.state ? v.body : null;
+      return { outcome: 'nothing', version: b?.version ?? env.version, env: b, reason: v.reason || 'nothing_accrued' };
     }
     return { outcome: 'refused', version: null, error: v.reason || 'hunt_settle_refused',
       detail: (v.body && v.body.detail) || null };

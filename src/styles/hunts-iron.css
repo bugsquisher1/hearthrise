@@ -175,7 +175,7 @@
 /* every section head on the page is the kit's: small caps in bronze over a rule that fades out */
 :root[data-ui="iron"] .is-iron .hw-hunt-detail .hw-hd-h { display: flex; align-items: center; gap: calc(4 * var(--m-ap)); margin: calc(6 * var(--m-ap)) 0 calc(1.5 * var(--m-ap)); font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .06em; text-transform: none; color: var(--k-head); }
 :root[data-ui="iron"] .is-iron .hw-hunt-detail .hw-hd-h::after { content: ''; position: static; flex: 1; width: auto; height: 1px; opacity: 1; background: linear-gradient(90deg, var(--k-bronze-dd), transparent); }
-:root[data-ui="iron"] .is-iron .hw-hd-pane :is(section, .hp-cost) + section > .ik-sec, :root[data-ui="iron"] .is-iron .hf-blk > .ik-sec { margin-top: calc(6 * var(--m-ap)); }
+:root[data-ui="iron"] .is-iron .hw-hd-pane :is(section, .hp-cost) + section > .ik-sec { margin-top: calc(6 * var(--m-ap)); }
 
 /* Overview: the theme, what is on, then label and value rows */
 :root[data-ui="iron"] .is-iron .hw-hd-theme { margin: 0; font: italic 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-tab-n); }
@@ -532,7 +532,7 @@
   :root[data-ui="iron"] .is-iron .hd-perf-best b { font-size: var(--t-body); }
   :root[data-ui="iron"] .is-iron .hw-hunt-name { font-size: var(--t-small); letter-spacing: 0; }
   :root[data-ui="iron"] .is-iron .hf-row { padding-block: 0; font-size: var(--t-small); }
-  :root[data-ui="iron"] .is-iron .hw-hd-pane :is(section, .hp-cost) + section > .ik-sec, :root[data-ui="iron"] .is-iron .hf-blk > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
+  :root[data-ui="iron"] .is-iron .hw-hd-pane :is(section, .hp-cost) + section > .ik-sec { margin-top: calc(4 * var(--m-ap)); }
   :root[data-ui="iron"] .hmap-legend { padding-top: calc(2 * var(--m-ap)); }
   /* a hero's card: the name over the face, Level and Stamina beside it, and the plate's rail carries the first and last line */
   :root[data-ui="iron"] .is-iron .hi-party { gap: calc(2 * var(--m-ap)); margin-top: calc(2 * var(--m-ap)); }

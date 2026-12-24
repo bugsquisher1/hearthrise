@@ -277,6 +277,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     not_due: 'Not done yet',
   }),
   bank_move: Object.freeze({ bank_full: 'Storage full' }),
+  key_ring_store: Object.freeze({ bank_full: 'Storage full' }),
   /* Many stacks in one press (2027-04-13-bank-move-many.sql): all of them went, or none did. */
   bank_move_many: Object.freeze({
     hunt_open: 'Storage is in town, so nothing moved.',

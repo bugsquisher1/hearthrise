@@ -115,7 +115,7 @@
 :root[data-ui="iron"] .hz .hw-recruits-guide li::marker { color: var(--k-bronze-d); }
 :root[data-ui="iron"] .hz .hw-recruits-do { position: static; background: none; }
 /* everyone has joined: the block is its one line of news, and the foot gives it the room */
-:root[data-ui="iron"] .hz .hw-recruits.is-done :is(.hw-ledger-head, .hw-recruits-more, .hs-more) { display: none; }
+:root[data-ui="iron"] .hz .hw-recruits.is-done :is(.hw-ledger-head, .hs-more) { display: none; }
 :root[data-ui="iron"] .hz .hw-recruits-msg:not(:empty) { position: static; margin: 0; padding: 0; border: 0; background: none; font: 600 var(--t-small)/1.3 var(--f-ui); color: var(--k-gain); }
 :root[data-ui="iron"] .hz-scroll:has(.hw-recruits.is-done:not([hidden]) .hw-recruits-msg:not(:empty)) + .hz-foot { display: none; }
 

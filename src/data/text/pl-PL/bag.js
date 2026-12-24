@@ -52,6 +52,8 @@ export const BAG = {
   put_away: 'Odłożono {count} [stos|stosy|stosów]',
   put_away_all: 'Odłożono: {what}',
   rares_n: '{count} [rzadki przedmiot|rzadkie przedmioty|rzadkich przedmiotów]',
+  very_rares_n: '{count} [bardzo rzadki przedmiot|bardzo rzadkie przedmioty|bardzo rzadkich przedmiotów]',
+  signatures_n: '{count} [unikatowy przedmiot|unikatowe przedmioty|unikatowych przedmiotów]',
   stacks_one: '{n} stos',
   rares_unpriced: 'Sklep nie kupuje: {count} [rzadki przedmiot|rzadkie przedmioty|rzadkich przedmiotów].',
   storage_away: 'Wróć do miasta, aby użyć Magazynu.',

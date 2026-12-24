@@ -49,7 +49,7 @@ import { staminaRowHtml, workRowHtml, patchWorkRow } from './iron-stamina.js';
 import { medalHtml, patchMedal } from './iron-medal.js';
 import { rowsHtml, patchCell, slotState, coolOf, slotTipHtml, loadoutName } from './iron-slots.js';
 import { emptyTipHtml, unmetOf } from './iron-waits.js';
-import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml } from './iron-supplies.js';
+import { supplyPlan, supplyHtml, patchSupply, supplyTipHtml, suppliesHtml, patchSupplies, fillOffers, lastSlotOf, WINDOW_KINDS, foodTipHtml, stockWords } from './iron-supplies.js';
 import { startDraft, dropDraft, draftSet, editDraft, saveDraft, mayClose, withPress, withSupply, setOn } from './iron-draft.js';
 import { equipHtml, patchEquip, equipTipHtml, emptySocketTip, wearAmmo } from './iron-equip.js';
 import { openLayer, closeLayer, layerOpen, standOver, standClear, standAlone, showIronTip, hideIronTip, patchIronTip, onHover } from './iron-layers.js';
@@ -285,7 +285,7 @@ function tipOfItem(el, row) {
     const rule = () => (k === 'ammo' ? NOW.get(el).supplies : draftPlans(NOW.get(el)))[k].rules.find((r) => r.slot === Number(of));
     const r = rule();
     if (!r || !r.id) return null;
-    return k === 'ammo' ? () => equipTipHtml(n.ctx, r.id, carried(r.id)) : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
+    return k === 'ammo' ? () => { const x = rule() || r; return equipTipHtml(n.ctx, x.id || r.id, carried(x.id || r.id), x.price === null ? '' : stockWords(x)); } : () => { const x = rule() || r; return foodTipHtml(n.ctx, { kind: k, id: x.id, n: x.n, price: x.price }, restores(NOW.get(el)), x.sl); };
   }
   if (k === 'ammo') return () => equipTipHtml(n.ctx, id, carried(id));
   const c = CONSUMABLES[id], sold = c && c.source === 'store' ? n.set.store.find((x) => x.id === id) : null;

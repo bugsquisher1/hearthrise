@@ -52,6 +52,8 @@ export const BAG = {
   put_away: { one: '{count} pilha depositada', other: '{count} pilhas depositadas' },
   put_away_all: 'Depositado: {what}',
   rares_n: { one: '{count} Raro', other: '{count} Raros' },
+  very_rares_n: { one: '{count} Muito Raro', other: '{count} Muito Raros' },
+  signatures_n: { one: '{count} Exclusivo', other: '{count} Exclusivos' },
   stacks_one: '{n} pilha',
   rares_unpriced: { one: '{count} Raro selecionado não pode ser vendido à loja.', other: '{count} Raros selecionados não podem ser vendidos à loja.' },
   storage_away: 'Volte à cidade para usar o Depósito.',

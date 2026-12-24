@@ -43,6 +43,8 @@
 //   RC-18 a Burning Tower climb says its floors, its first-clear reward and its keys, never a loss
 //   RC-19 THE STAMINA ENDED THE HUNT AND THE SERVER SENT THE PARTY TO WORK (1795, played 2026-12-23: "In town." and "3 of 4 heroes have stamina to
 //         hunt." over four heroes at work): the row says the job and its time left, everyone is busy, and no press starts a hunt; one who found no job is the press's
+//   RC-20 THE HUNT REPORT TELLS THE OTHER HEROES AS THE CARD DOES: a climb with its reward, a job with its time left, never "In town."
+//   RC-21 THE NEW CARD'S TABLE HIDES NO REWARD: a climb, a training session and a job keep their sentence, a plain hunt is the table's alone
 //
 //   node tests/return-card.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -56,6 +58,8 @@ import { shownAlerts } from '../src/shell/widgets/alerts.js';
 import { t } from '../src/render/player-text.js';
 import { talentWatch } from '../src/shell/talent-news.js';
 import { renderAway, leadOf, oneSpanOf, awayBlockOf } from '../src/shell/windows/away.js';
+import { rowsShown } from '../src/shell/windows/away-iron.js';
+import { othersOf } from '../src/shell/windows/report-side.js';
 import { cookNextOf, cookLink } from '../src/shell/cook-next.js';
 import { supplyWords } from '../src/shell/hunt-go.js';
 import { settingsOf } from '../src/session/hunt-sections.js';
@@ -439,6 +443,14 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   check('RC-18', nums[0] === 'Floors cleared: 1 to 69. First-clear reward: 81,400 gp. Keys earned: Bronze Key x3.', 'the climb in its own numbers (' + nums[0] + ')');
   check('RC-18', nums[1] === 'Reached Level 29. Floors cleared: 1 to 69. Keys earned: Bronze Key x3.', 'a Level it gained, and no reward it was not paid (' + nums[1] + ')');
   check('RC-18', resultsOf(list, own).total === null, 'no party total, which leaves the reward out');
+  const away = list.map((a) => ({ ...a, kind: 'away' })), ctxOf = (peers) => ({ alerts: { list: () => away }, peers: () => peers });
+  const others = othersOf(ctxOf(cs), [1]).map((r) => r.said).join();
+  check('RC-20', others === nums[0], 'the Hunt Report tells another hero\'s climb in its own numbers (' + others + ')');
+  const doc = (ui) => ({ doc: { documentElement: { getAttribute: () => ui } } });
+  const mixed = [line(0, 'Hale', {}), line(1, 'Yeva', {}, { session: sid(1) }), line(2, 'Sabe', { train: { skill: 'melee', xp: 900 } }), Object.assign(line(3, 'Orla', { job: 'Mine Copper Ore', left: H }), { work: 'job' })];
+  const kept = (ui, l) => rowsShown(doc(ui), l, heroesOf(l, () => null, (a) => (a.slot === 1 ? cs[1] : null))).map((r) => r.slot).join();
+  check('RC-21', kept('iron', mixed) === '1,2,3' && kept('iron', mixed.slice(0, 2)) === '1' && kept('iron', mixed.slice(0, 1)) === '', 'the climb, the training session and the job keep their lines beside the table, the hunt none (' + kept('iron', mixed) + ')');
+  check('RC-21', kept(null, mixed) === '0,1,2,3' && kept('iron', mixed.slice(3)) === '3', 'CONTROL: the old look, and a card with no table, draw every hero');
   const older = [climber(0, { session: sid(5) }), climber(1, { session: sid(6) })], hunts = (a) => older[a.slot];
   check('RC-18', heroesOf(list, () => null, hunts)[0].nums === 'Supplies cost 784 gp more than the loot paid.' && resultsOf(list, hunts).total.gold === -1568, 'CONTROL: a hunt after an older climb says its gold');
 }
@@ -454,6 +466,8 @@ const ruled = (level) => talentsAt(level, 'destruction', level > 1 ? [autoBuild(
   const all = [0, 1, 2, 3].map((n) => sent(n)), own = (a) => all[a.slot], ended = () => ({ ended: true, training: false });
   const rows = heroesOf(list, ended, own).map((r) => r.said + ' | ' + r.nums);
   check('RC-19', rows.every((r) => r === 'Mine Copper Ore. Time Remaining: 3h 9m | Earned 1,000 gp.'), 'each hero\'s row says its job and what the hunt earned (' + rows[0] + ')');
+  const worked = othersOf({ alerts: { list: () => list.map((a) => ({ ...a, kind: 'away' })) }, peers: () => all }, [1, 2, 3]).map((r) => r.said).join();
+  check('RC-20', worked === 'Mine Copper Ore. Time Remaining: 3h 9m. Earned 1,000 gp.', 'the Hunt Report says another hero\'s job (' + worked + ')');
   const next = nextOf(list, own);
   check('RC-19', freeLineOf(list, own) === null && !!next && next.text === 'All heroes are busy.', 'nobody is free to hunt (' + JSON.stringify(next) + ')');
   const at = (cs) => { const b = awayBlockOf(cs, list[cs.slot]); return b.go + ':' + b.label + ':' + b.summary + ':' + (b.rest !== null); };

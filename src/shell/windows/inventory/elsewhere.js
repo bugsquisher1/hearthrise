@@ -35,7 +35,7 @@ export function traitHits(cs, heroes, q, worn = false) {
     .map((p) => ({ id: p.id, base: p.base, name: pieceName(p), where: traitWords(p) + ', ' + (p.worn ? who(p.worn.slot) + ', ' + t('satchel.worn') : t('satchel.piece_free')) }));
 }
 
-const WHERE = Object.freeze({ bag: t('satchel.in_the_bag'), worn: 'worn' });
+const WHERE = Object.freeze({ bag: t('satchel.in_the_bag'), worn: t('satchel.worn').toLowerCase() });
 /* THE SERVER KNOWS THE ENGLISH NAMES: in another language the items whose name reads like the search are found here, and it is asked for the
    words their ids share ("espada": sword), at most ASKS of them; the rows of any other item are dropped. */
 const ASKS = 5;

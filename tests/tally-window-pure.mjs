@@ -105,7 +105,7 @@ function cssWords(base) {
 /** The modules the rules read, from `base` (the repository, or a temp copy of src with a mutant planted). */
 async function modulesOf(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  return { TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
+  return { LINKS: [['en', (await imp('src/data/text/link.js')).LINK_TEXT], ['pt-BR', (await imp('src/data/text/pt-BR/link.js')).LINK], ['pl-PL', (await imp('src/data/text/pl-PL/link.js')).LINK]], TS: await imp('src/session/tally-sections.js'), TI: await imp('src/session/tally-intents.js'), TW: await imp('src/shell/windows/tally.js'),
     HS: await imp('src/session/hunt-sections.js'), IS: await imp('src/session/item-sections.js'), PT: await imp('src/render/player-text.js'),
     TP: await imp('src/session/town-poll.js'), TH: await imp('src/shell/widgets/tally-hud.js'), BAR: await imp('src/shell/widgets/hunt-topbar.js'),
     IT: await imp('src/shell/widgets/iron-tasks.js'), L: await imp('src/data/lang.js') };
@@ -260,7 +260,11 @@ async function pure(base) {
     if (spent[0] !== 'You can take 1 more paid task today.' || !/^All three paid tasks taken today/.test(spent[1]) || spent[2] !== spent[0] || spent[3] !== '') fails.push('TW-21 today\'s last pay reads ' + JSON.stringify(spent));
     const done = capped.held.find((h) => h.done);
     const hud = M.TS.waitWords(capped, done, false, Date.parse('2025-10-17T16:00:00Z'));
-    if (hud !== 'Done. Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
+    if (hud !== 'Tamsin pays for 3 tasks a day, so this one\'s paid after the reset in 2h.') fails.push('TW-21 the HUD reads ' + JSON.stringify(hud));
+    /* the HUD's row says done itself, so the line under it never opens with that word again, in any of the three languages */
+    for (const [lang, link] of M.LINKS) for (const [k, line] of Object.entries(link)) {
+      if (/^done_/.test(k) && /^(Done|Concluída|Gotowe)\./.test(line)) fails.push('TW-6 the line under a done row says it twice (' + lang + '): ' + JSON.stringify(line));
+    }
     const far = [M.TW.farAbove({ bandMin: 85 }, 7), M.TW.farAbove({ bandMin: 16 }, 7), M.TW.farAbove({ bandMin: 85 }, null), M.TW.farAbove({ bandMin: null }, 7)];
     const farRow = M.TW.rowLevelParts({ task: 'cellar_giant_rats', bandMin: 85 }, { level: 7 }).join(' · ');
     if (JSON.stringify(far) !== '[true,false,false,false]' || farRow !== 'Level 85, about 3m · Far Above Level') fails.push('TW-21 far above reads ' + JSON.stringify([far, farRow]));

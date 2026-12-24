@@ -285,12 +285,12 @@ export function patchSide(root, ctx, { cur, cards, heroes, kept, told, side, new
 }
 
 /* THE HEROES THE HUNT DOES NOT NAME, from their own away lines (Welcome Back): [{ slot, name, said }] */
-function othersOf(ctx, slots) {
+export function othersOf(ctx, slots) {
   const list = awayLinesOf(ctx).filter((a) => !slots.includes(a.slot)), hero = (a) => ctx.peers().find((p) => p.slot === a.slot) || null;
   /* a hero that fell and stands in town: who killed it, the server's death row */
   const slain = (a) => { const o = hero(a), h = o && huntOf(o), row = h && h.ended && h.endReason === 'died' ? (deathLogOf(o) || []).find((r) => r.session === h.sessionId) : null; return row && row.monster ? t('early.wb_slain', { monster: monsterName(row.monster) }) : ''; };
   const fell = new Map(list.map((a) => [a.slot, a.work ? '' : slain(a)]));
-  return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).join(' ') }));
+  return heroesOf(list, (a) => { const o = hero(a); return o && !a.work ? awayNowOf(o, a) : null; }, hero).map((h) => ({ slot: h.slot, name: h.name, said: [fell.get(h.slot) || h.said, h.nums].filter(Boolean).map((x, i, l) => (i < l.length - 1 && /[^.!?…]$/.test(x) ? x + '.' : x)).join(' ') }));   // a time left ends in no period of its own
 }
 
 /** A stack's name: "Rare Seal", "Very Rare Seal ×2". */

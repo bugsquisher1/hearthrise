@@ -11,6 +11,16 @@
         "bytes": 19972,
         "on": "2026-11-18",
         "why": "first pin (lane/b-edge-trim, arch audit item 4): hr-accrue after the crew-settle cut and the engine-only map index, 3,142,985 -> 3,044,181 bytes; bug-report-bridge as it stands"
+      },
+      {
+        "bytes": 13805,
+        "on": "2026-12-24",
+        "why": "cut locked in (6167 bytes)"
+      },
+      {
+        "bytes": 14101,
+        "on": "2026-12-24",
+        "why": "v0.3.45's join: the review's small faults, the code audit's fixes and Talent Health in the engine; the audit's longer bridge answers"
       }
     ],
     "hr-accrue": [
@@ -1565,9 +1575,14 @@
         "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
       },
       {
-        "bytes": 4243761,
+        "bytes": 1799687,
         "on": "2026-12-24",
-        "why": "the Light Harness Vow lowers the maximum Health it costs (road-rows.js syncRoads, 152 bytes)"
+        "why": "cut locked in (2443922 bytes)"
+      },
+      {
+        "bytes": 1800334,
+        "on": "2026-12-24",
+        "why": "v0.3.45's join: the review's small faults, the code audit's fixes and Talent Health in the engine; the audit's longer bridge answers"
       }
     ]
   }

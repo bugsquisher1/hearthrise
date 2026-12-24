@@ -23,7 +23,7 @@
 //         growing one does not, however its clock reads); Harvest sends ONE
 //         hr_farm_harvest_replant for plot 1 and the line words the answer
 //   FW-4  WATER: the waterable plot's Water sends ONE hr_farm_water for plot 0
-//   FW-5  REFUSAL IN PLAIN WORDS: a refused plant (plot_cap) reads "no room"
+//   FW-5  REFUSAL IN PLAIN WORDS: a refused plant (plot_cap) reads "no room", and the line leaves when its time is up
 //   FW-6  FAIL SAFE: with no farm_land section no plot is drawn and the window
 //         says the field loads from the server
 //   FW-7  ONE FIELD FOR EVERY HERO (2026-12-14-shared-farm.sql): the window says the
@@ -67,6 +67,7 @@ import { join } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { CROPS } from '../src/data/gathering.js';
+import { ANSWER_STANDS_MS } from '../src/shell/intent-words.js';
 import { judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
 import { bootAnswer } from './_boot-answer.mjs';
 
@@ -273,10 +274,14 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!opened) fails.push('FW-5 the window did not open');
       else {
         await press(page, W + '.hw-plot[data-plot="2"] .hw-soil', 'FW-5');
+        /* the time an answer stands, shortened: every other timer of the page keeps its own */
+        await page.evaluate((ms) => { const real = window.setTimeout; window.setTimeout = (fn, n, ...a) => real(fn, n === ms ? 1500 : n, ...a); }, ANSWER_STANDS_MS);
         await press(page, W + '.hw-seeds li[data-crop="turnip"] button', 'FW-5');
         await idle(page);
         const line = await txt(page, W + '.hh-intent-msg');
         if (!/No room/.test(line || '')) fails.push('FW-5 a refused plant reads ' + JSON.stringify(line));
+        const left = await page.waitForFunction((q) => !document.querySelector(q).textContent, W + '.hh-intent-msg', { timeout: 6000 }).then(() => true, () => false);
+        if (!left) fails.push('FW-5 the refusal still stands after its time: ' + JSON.stringify(await txt(page, W + '.hh-intent-msg')));
       }
       await ctx.close();
     }
@@ -545,6 +550,7 @@ const MUTANTS = [
   ['the reader invents a field', 'src/session/farm-sections.js', "  const raw = read(cs, 'farm_land');\n", "  const raw = read(cs, 'farm_land') || { cap: 2, plot_level: 1, plots: [] };\n"],
   ['plant names another plot', 'src/session/farm-intents.js', 'p_plot_idx: plot, p_crop: crop', 'p_plot_idx: plot + 1, p_crop: crop'],
   ['a plot\'s words stand at its left edge (v0.2.141 gate)', 'src/styles/windows.css', '.hw-plot-say { display: flex; flex-direction: column; align-items: center; text-align: center;', '.hw-plot-say { display: flex; flex-direction: column;'],
+  ['a Farm refusal never leaves', 'src/shell/windows/farm-body.js', 'repaint(); answerAges(sc, repaint); }', 'repaint(); }'],
   ['a refusal reads as a generic line', 'src/data/text/farm.js', "  refused_plot_cap: 'No room for another plot',\n", ''],
   ['the window never says the land is shared', 'src/shell/windows/farm-body.js', "    + moreHtml('<p class=\"hs-note hw-farm-shared\">' + esc(t('farm.shared')) + '</p>')\n", ''],
   ['a plot never says who planted it', 'src/shell/windows/farm-body.js', "text(li.querySelector('.hw-plot-by'), !p ? '' :", "text(li.querySelector('.hw-plot-by'), true ? '' :"],

@@ -54,7 +54,7 @@ import { envelopeOf } from './time-intents.js';
 import { pageAway, backHello } from './page-away.js';
 import { heldGlance, takeGlance, whenCurrent } from './glance.js';
 import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
-import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
+import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js'; import { holdFinds } from './find-hold.js';
 import { observeSessions, announceSession } from './session-observers.js';
 import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
 import { ITEM, lockAsk, lootRuleAsk, presetSaveAsk, presetApplyAsk, shownRisk } from './bag-asks.js';
@@ -92,9 +92,9 @@ export class CharacterSession {
     this.uid = o.uid;
     /** The account's hooks (AccountSession._open; null alone): a shared table moved, a setup changed mid-hunt, the newest purse and Storage.
         @type {((kind: string, from: number) => void) | null} */ this.onShared = null;
-    /** @type {((from: number) => void) | null} */ this.onSetup = null;
+    /** @type {((from: number) => void) | null} */ this.onSetup = null; /** @type {((verb: string) => Promise<any> | null) | null} */ this.onSpend = null;
     /** @type {(() => any) | null} */ this.accountPurse = null; /** @type {(() => any) | null} */ this.accountStorage = null;
-    this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello() });   // catch-up.js
+    this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello(), before: (verb) => (this.onSpend ? this.onSpend(verb) : null) });   // catch-up.js, spend-save.js
     /** The account's asks in flight (intent-ledger.js): the server link's, shared by every character. */
     this.intents = o.intents || (o.server && o.server.intents) || createIntentLedger();
     this._channel = o.channel || null;
@@ -103,7 +103,7 @@ export class CharacterSession {
     this._record = null;
     this._status = 'idle';
     this._listeners = new Set();
-    this._leave = null; this._attempt = 0; this._retry = null;
+    this._leave = null; this._attempt = 0; this._retry = null; this._lost = false;
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
@@ -238,7 +238,7 @@ export class CharacterSession {
     const sid = h0 && typeof h0.session_id === 'string' && h0.ended !== true ? h0.session_id : null;
     if (sid !== null && sid !== this._huntSid) { this.liveLink.off(); this.timeline.clear(); }
     if (sid !== null) this._huntSid = sid;
-    this._liveFrom(body, asked);
+    this._liveFrom(body, asked); body = holdFinds(this, body);   // a rare drop plays as it falls (find-hold.js)
     /* ONE POSITION SOURCE: while a prediction exists (even one out of seeds) or a view JOINS (a hero switch, live-link.js
        join), the server's window never writes the same units (its steps are the past, played over the prediction's:
        two sources bouncing one hero). Only its SERVER-ONLY events (a party's rare roll) come from it. */
@@ -263,7 +263,7 @@ export class CharacterSession {
   }
 
   /* THE LIVE VIEW (src/session/live-link.js): reads every answer while a hunt is open. */
-  _liveFrom(body, asked) { if (this._huntOpen() && this._viewed) this.liveLink.from(body, asked); else this.liveLink.off(); }
+  _liveFrom(body, asked) { if (this._huntOpen() && this._viewed) this.liveLink.from(body, asked); else if (this._viewed) this.liveLink.over(); else this.liveLink.off(); }
 
   /** The frame loop's step: run the live engine to the server's clock now (the viewed character). */
   liveAdvance(clientNow) { return this.liveLink.advance(clientNow); }
@@ -552,9 +552,9 @@ export class CharacterSession {
     if (this._closed) return;
     if (joinedFor(this, st)) return;   // a join the account waits on (page-away.js back): its one read is this hero's catch-up
     if (st === 'SUBSCRIBED') this._rebase();   // a join: the server's last frame on the topic may be one this tab never saw
-    if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }   // hunting: the armed re-read restates
+    if (st === 'SUBSCRIBED') { const lost = this._lost; this._lost = false; this._attempt = 0; if (!this._huntOpen()) this.hello(); else if (lost && !this._viewed) this.resync(); return; }   // hunting: a viewed hero's armed re-read restates; an unviewed one arms none, so a join after a loss reads it once (its hunt may have ended in the gap)
     if (st === 'OFFLINE' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
-      if (st !== 'OFFLINE') this._dropChannel();   // OFFLINE is the whole socket: this same topic joins again with it (channel-for.js)
+      this._lost = true; if (st !== 'OFFLINE') this._dropChannel();   // OFFLINE is the whole socket: this same topic joins again with it (channel-for.js)
       /* THE PUSH IS GONE: a re-read the frames deferred goes out at once (a frame may be lost); a flapping channel asks once */
       if (this._fed && this._huntOpen()) { this._fed = false; this._poll.arm(this._pace.waitMs()); }
       if (st === 'OFFLINE' || this._retry) return;

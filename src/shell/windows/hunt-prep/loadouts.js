@@ -350,7 +350,7 @@ export function actLoadouts(host, ctx, sc, action, ev, el, repaint) {
     case 'pick': {
       const preset = Number(el.getAttribute('data-preset'));
       sc.arming = null; sc.armingEquipped = false;
-      if (preset === sc.picked && !s.form) { settle(sc); repaint(); } else go({ to: 'pick', preset });
+      if (preset === sc.picked && !s.form) { pickSetup(sc, preset); settle(sc); repaint(); } else go({ to: 'pick', preset });
       return true;
     }
     case 'new':

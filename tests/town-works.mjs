@@ -38,6 +38,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { sqlHelpers, plannedHelpers } from './_plan-cache.mjs';
 import { leftAs } from './_left.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { plantFuelRuns } from './_fuel-runs.mjs';
@@ -862,7 +863,8 @@ const ARMS = {
     /* ONLY THE WORKS' OWN CLIENT MODULES READ IT: no price, gate or number a player can act on */
     /* (src/app/game-modules.js is the generated list of every module's path, tests/module-preload.mjs --write: it names the file, it reads nothing; src/app/word-tables.js, tests/lang-pack.mjs --write, names the tables whose words a language replaces) */
     // The Market window reads the Weighhouse's Works only to show the building closed or open (a gate the Works itself raises, like sites.js); it reads no price, XP or drop (v0.2.135, Coordinator).
-    const CLIENT_READERS = new Set(['src/app/game-modules.js', 'src/app/word-tables.js', 'src/world/town-works.js', 'src/world/world-boot.js', 'src/session/town-presence.js', 'src/session/town-intents.js', 'src/shell/sink-words.js', /* the new interface's Havora (?ui=iron) draws the same tab from the same answer */ 'src/shell/windows/havora-iron.js', 'src/shell/windows/havora/works.js', 'src/shell/windows/havora/index.js', 'src/data/town-works.js', 'src/data/world/sink-taps.js', 'src/data/honor-roll.js', 'src/data/refusal-words.js', 'src/data/world/town/sites.js']);
+    // spend-save.js names the give among the presses that take gold, so open hunts are saved before it (v0.3.45); it reads no total, stage or price.
+    const CLIENT_READERS = new Set(['src/session/spend-save.js', 'src/app/game-modules.js', 'src/app/word-tables.js', 'src/world/town-works.js', 'src/world/world-boot.js', 'src/session/town-presence.js', 'src/session/town-intents.js', 'src/shell/sink-words.js', /* the new interface's Havora (?ui=iron) draws the same tab from the same answer */ 'src/shell/windows/havora-iron.js', 'src/shell/windows/havora/works.js', 'src/shell/windows/havora/index.js', 'src/data/town-works.js', 'src/data/world/sink-taps.js', 'src/data/honor-roll.js', 'src/data/refusal-words.js', 'src/data/world/town/sites.js']);
     const client = X.clientFiles.concat(mutant && mutant.plant === 'clientFile' ? [['src/shell/windows/shop.js', 'const discount = town.extras();']] : []);
     for (const [rel, text] of client) if (/\.extras\(\)|data\/town-works\.js|readWorks|hr_town_works/.test(text) && !CLIENT_READERS.has(rel)) out.push(rel + ' reads the Works');
     if (client.length < 50) out.push('the scan of the client read ' + client.length + ' files');
@@ -883,8 +885,10 @@ const ARMS = {
     const before = await inventory();
     /* SIZED pins its own view, and REMEMBERS splices it: the view goes back to SIZED's text first and is spliced again after, as a replay does */
     const own = MIG(SIZED), at = own.indexOf('create or replace function public.hr_town_works_view(');
+    await sqlHelpers(db);
     await db.exec(own.slice(at, own.indexOf('$fn$;', at) + 5));
     for (const f of [CATALOGUE, SIZED, REMEMBERS]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
+    await plannedHelpers(db);
     if ((await inventory()) !== before) out.push('a second apply moved a body');
     if ((await total(db)) !== 1000) out.push('a second apply lost the total: ' + (await total(db)));
     if (Number(await one(db, 'select gold from public.town_works_gifts where user_id = $1', [A])) !== 1000) out.push('a second apply lost the gifts');

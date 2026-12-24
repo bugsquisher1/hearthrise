@@ -213,7 +213,6 @@
 .haway-carry-list { margin: 0 0 4px; padding: 0; list-style: none; }
 .haway-carry-line { margin: 0 0 4px; font-size: var(--t-small); line-height: 1.25; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-carry-line.is-no { color: var(--ink-2); }
-.haway-carry-msg { display: none; }
 /* NEEDS YOU (../shell/needs-you.js): at most three decisions, each its line and its one press */
 .haway-needs { margin: 0 2px 8px; }
 .haway-needs-list { margin: 0; padding: 0; list-style: none; }

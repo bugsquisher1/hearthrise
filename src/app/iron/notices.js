@@ -10,6 +10,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { readServed } from '../../session/server.js';
 import { IK } from '../../render/iron-kit.js';
 import { t } from '../../render/player-text.js';
+import { whenLocale } from '../../data/lang.js';
 import { node, WAIT } from './parts.js';
 import '../../data/text/late/entry.js';
 
@@ -28,7 +29,7 @@ export function notesOf(text) {
 }
 
 /* a day as this player writes one; the file's date has no hour, so it is read as noon */
-const dayOf = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+const dayOf = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString(whenLocale(), { year: 'numeric', month: 'long', day: 'numeric' });
 function notesHtml(n) {
   if (!n) return '<p>' + esc(t('entry.notes_lost')) + '</p>';
   return '<p class="id-release"><b>' + esc(n.title || 'v' + n.version) + '</b><span>v' + esc(n.version) + ', ' + esc(dayOf(n.date)) + '</span></p>'

@@ -9,6 +9,7 @@ export const DEPTH = Object.freeze({
   deep: 'Największa Głębia',
   start: 'Początkowa Głębia',
   intro: 'Każde łowisko ma {of} Głębi. Drużyna sama schodzi głębiej, gdy walki idą dobrze, i wycofuje się, gdy wróg ma przewagę. Głębsze polowania to silniejsi wrogowie i większe nagrody.',
+  intro_bold: 'Każde łowisko ma {of} Głębi, a przy Śmiałym Ryzyku można zejść jeszcze niżej. Drużyna sama schodzi głębiej, gdy walki idą dobrze, i wycofuje się, gdy wróg ma przewagę. Głębsze polowania to silniejsi wrogowie i większe nagrody.',
   returns: 'Ostatnie polowanie skończyło się na Głębi {last}. Drużyna wróci na Głębię {start} i będzie sama schodzić głębiej.',
   select: 'Wybierz Głębię, aby zobaczyć jej trudność i nagrody.',
   returns_whole: 'Cała drużyna ostatnio polowała razem na Głębi {last}. Wróci na Głębię {start} i będzie sama schodzić głębiej.',

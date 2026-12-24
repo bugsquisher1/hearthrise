@@ -934,6 +934,25 @@ async function check(M) {
     };
     const four = huntAt([{ x: hs.hero.x + 1, y: hs.hero.y }]), alone = huntAt([]);
     ok('W5', four === '2,1,1,2' && alone === '2,2,2,2', 'a hunt on a 1366x641 page before the medallion, with it, with it hidden, and after a pick of the top step: a party x' + four + ', want 2,1,1,2; a hero alone x' + alone + ', want 2,2,2,2');
+    /* W5 A PANE CLOSED INSIDE A ZOOM CUT'S FADE (a hero switched, a hunt over): the cut's own timer finds no canvas and does nothing. */
+    {
+      let now = 0;
+      const due = [], big = Object.assign({}, win, { innerWidth: 1920, innerHeight: 1080, performance: { now: () => now } });
+      const b = M.canvasM.createCanvasBackend({ win: big, doc, book, images, tables, css: tone }), n = canvases.length, box = () => ({ left: 0, top: 0, width: 1920, height: 1080 }), cls = new Set();
+      b.mount({ appendChild() {}, getBoundingClientRect: box });
+      Object.assign(canvases[n], { getBoundingClientRect: box, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c) } });
+      b.setMap(cellar); b.setInset({ left: 320, right: 280, top: 60, bottom: 116 });
+      const m = { x: hs.hero.x + 7, y: hs.hero.y }, frame = (fight) => { const st = { hero: hs.hero, mates: [m], foes: [], fight, t: now }; let k = 0; while (!b.ready(st) && k < 10000) k++; b.sync(st); };
+      frame([]);
+      big.setTimeout = (fn) => due.push(fn);
+      for (let i = 0; i < 100 && !cls.size; i++) { now += 100; frame([m, m]); }
+      const cut = cls.has('is-zoom-cut') && due.length > 0;
+      b.destroy();
+      let threw = null;
+      try { for (const fn of due.splice(0)) fn(); } catch (e) { threw = String(e); }
+      ok('W5', cut, 'CONTROL: no zoom cut was under way when the pane closed');
+      ok('W5', threw === null, 'a pane closed inside a zoom cut threw as the fade ran out: ' + threw);
+    }
     /* W5 A KITING PARTY IN THE REAL BACKEND (Tyler 2026-12-23; C15 has the rule): the tank stands still for a minute at 1920x1080 while a shooter steps out and back every 7 s.
        The World takes no step closer between two pulls, the tank's place on screen never jumps, and 25 s with the fight close brings the close-up back. */
     {
@@ -1654,7 +1673,7 @@ const MUTANTS = [
   ['W5', 'a scene\'s sheets made in one task again', 'src/world/scene-sets.js', [['export function sceneSetsSliced(map, row, book, tables, o) {\n', 'export function sceneSetsSliced(map, row, book, tables, o) {\n  return Promise.resolve(sceneSets(map, row, book, tables));\n']]],
   ['W5', 'a map\'s chunk bins made in one task again', 'src/world/render/ground-chunks.js', [['    prepare(m, art, sl) { return sl ? binsSliced(m, art, sl) : binsFor(m, art); },', '    prepare(m, art, sl) { return binsFor(m, art); },']]],
   ['W5', 'a chunk baked past its deadline (one long task)', 'src/world/render/ground-chunks.js', [['    const spent = () => timed && ++n % CHECK_EVERY === 0 && now() >= until;', '    const spent = () => false;']]],
-  ['W5', 'a resumed chunk skips the tile it stopped at', 'src/world/render/ground-chunks.js', [['    for (const t = own.tiles; j.i < t.length; j.i += 5) {\n      if (spent()) return false;', '    for (const t = own.tiles; j.i < t.length; j.i += 5) {\n      if (spent()) { j.i += 5; return false; }']]],
+  ['W5', 'a resumed chunk skips the tile it stopped at', 'src/world/render/ground-chunks.js', [['      for (const t = own.tiles; j.i < t.length; j.i += 5) {\n        if (spent()) return false;', '      for (const t = own.tiles; j.i < t.length; j.i += 5) {\n        if (spent()) { j.i += 5; return false; }']]],
   ['W6', 'a frame places every object of the map again', 'src/world/core/compose.js', [['    if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;\n', '']]],
   ['W6', 'the cull drops art that reaches into the view from its west edge', 'src/world/core/compose.js', [['if (!near(b[4 * i], b[4 * i + 1], b[4 * i + 2], b[4 * i + 3])) continue;', 'if (!near(b[4 * i], b[4 * i + 1], 0, b[4 * i + 3])) continue;']]],
   ['W5', 'the World closes in between two pulls and out again in each', 'src/world/render/canvas-backend.js', [['const ZOOM_IN_HOLD_MS = 20000;', 'const ZOOM_IN_HOLD_MS = 1500;']]],

@@ -14,7 +14,8 @@
 //   heal     the hero's heal or shell (amount.js healAmount)
 // A TRADE (`trade`) is two rows on one `when`: offense + tradeSteps, defense (or heal, `trade: 'heal'`) - traitSteps (a cost: never clamped).
 // THE KEY RULE (04 guard 3): of a hero's Traits of one key only the larger counts (by steps; a tie, the party-wide one, then the lower
-// number), across the gear and synergy slices too, so two halves of one rule never make an always-on number. A PARTY Trait (scope 'party') gives every living hero of the wearer's
+// number), across the gear and synergy slices too, so two halves of one rule never make an always-on number. A hero's own Trait and its
+// party-wide one of a key are both kept: the allies still get the second, and on the wearer the larger counts. A PARTY Trait (scope 'party') gives every living hero of the wearer's
 // side its row while the wearer stands, counted once a party by the ledger's party rule (an ally's whole, outside its own cap).
 // THE CONDITION is the bar's own (src/core/hunt/conditions.js holds, the evaluator a slot reads), read for the hero that gains the row at
 // the blow's or the heal's instant, except where the bar reads its slot's own move and aim, which a Trait reads from the blow itself:
@@ -55,11 +56,11 @@ const PER_PIECE = Math.max(...Object.values(GEAR_STEPS.traitsByRarity));
 const roomOf = (slot) => (own(GEAR_STEPS.traitSlots, slot) ? GEAR_STEPS.traitSlots[slot].length * PER_PIECE : 0);
 const isParty = (id) => TRAITS[id].scope === 'party';
 const stepsOf = (w) => traitSizeOf(TRAITS[w.id]).steps[w.rank - 1];
-/* the key rule's order: the larger, then the party-wide one, then the lower number */
-const better = (a, b) => (stepsOf(a) !== stepsOf(b) ? stepsOf(a) > stepsOf(b) : isParty(a.id) !== isParty(b.id) ? isParty(a.id) : TRAITS[a.id].n < TRAITS[b.id].n);
+/* the key rule's order among Traits of one scope: the larger, then the lower number */
+const better = (a, b) => (stepsOf(a) !== stepsOf(b) ? stepsOf(a) > stepsOf(b) : TRAITS[a.id].n < TRAITS[b.id].n);
 
 /** THE TRAITS A HERO WEARS, AS THE ENGINE PLAYS THEM, from the server's list [{ id, rank }]: an unknown id, a rank outside 1 to 3 and a
-    Trait past what its slot's pieces hold are dropped, then the key rule keeps one Trait a key. Frozen [{ id, rank }] by number, or null. */
+    Trait past what its slot's pieces hold are dropped, then the key rule keeps one Trait a key, a party-wide one beside the hero's own. Frozen [{ id, rank }] by number, or null. */
 export function wornTraitsOf(list) {
   if (!Array.isArray(list) || !list.length) return null;
   const perSlot = new Map(), byKey = new Map();
@@ -69,8 +70,8 @@ export function wornTraitsOf(list) {
     const t = TRAITS[id], n = perSlot.get(t.slot) || 0;
     if (n >= roomOf(t.slot)) continue;
     perSlot.set(t.slot, n + 1);
-    const was = byKey.get(t.key), w = { id, rank };
-    if (!was || better(w, was)) byKey.set(t.key, w);
+    const k = t.key + (isParty(id) ? ' party' : ''), was = byKey.get(k), w = { id, rank };
+    if (!was || better(w, was)) byKey.set(k, w);
   }
   const out = [...byKey.values()].sort((a, b) => TRAITS[a.id].n - TRAITS[b.id].n).map((w) => Object.freeze(w));
   return out.length ? Object.freeze(out) : null;

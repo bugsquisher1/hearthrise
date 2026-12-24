@@ -354,6 +354,7 @@ export function sellStack(sc, id, source, o) {
     return;
   }
   sc.sell.pick = id;
+  sc.sell.emptied = null;
   sc.sell.qty = o && Number.isSafeInteger(o.qty) ? String(o.qty) : '';
   sc.sell.ask = o && Number.isSafeInteger(o.each) ? String(o.each) : '';
   sc.sell.filled = o && Number.isSafeInteger(o.each) ? id : null;

@@ -80,8 +80,8 @@ export function patchReport(host, ctx, { social, r, f }, again) {
   if (!open) { markup(at('.sm-rp-end'), endHtml(r, blocked)); return; }
   for (const input of root.querySelectorAll('[name="sm-rp-reason"]')) { prop(input, 'checked', input.value === f.reason); prop(input, 'disabled', busy); }
   const note = at('.sm-rp-note'), box = at('.sm-rp-block-on'), go = at('[data-hs-act="report-send"]');
-  /* another player's report starts with an empty note */
-  if (root.getAttribute('data-of') !== f.key) { attr(root, 'data-of', f.key); note.value = ''; box.checked = false; }
+  /* a new report starts with an empty note */
+  if (root.getAttribute('data-of') !== String(f.n)) { attr(root, 'data-of', f.n); note.value = ''; box.checked = false; }
   prop(note, 'readOnly', busy);
   text(at('.sm-note'), t('annex.of_max', { n: note.value.length, most: REPORT_NOTE_MAX }));
   attr(at('.sm-rp-block'), 'hidden', blocked ? '' : null);

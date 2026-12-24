@@ -85,15 +85,20 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
      no imbuement row names (Briar Burr, Rat Incisor) is Junk and sells (lane/tp-im-steps), unless Carry over spends it (Coffin Nail, a
      Catacombs part: hr_carry_parts, lane/playtest-fixes, fast-forward playtest 2026-12-06: Sell All junk sold them). Briar Burr and Rat
      Incisor are carry parts since lane loot-choices (2026-12-12, 1230: the early grounds' uncommon drops pay a carry), so the loose pair is
-     two parts neither an imbuement nor Carry over names (Grayjaw Whisker, Knotted Tails) */
-  const wards = ['pike_ferrule', 'urn_shard'], loose = ['grayjaw_whisker', 'knotted_tails'];
+     two parts neither an imbuement, Carry over nor KEPT_PARTS names (Bucker's Wedge, Camp Boar Tusk) */
+  const wards = ['pike_ferrule', 'urn_shard'], loose = ['buckers_wedge', 'camp_boar_tusk'];
   ok('V6', loose.every((id) => !B.carrySpends(id)), 'harness: a loose part is a carry part now (' + loose.filter((id) => B.carrySpends(id)).join(',') + '): pick another');
   ok('V6', ITM.ITEMS.coffin_nail && ITM.ITEMS.coffin_nail.part === true && !B.plannedUse('coffin_nail') && B.kindOf('coffin_nail') === 'material', 'a part Carry over spends files under ' + B.kindOf('coffin_nail') + ', not material');
   ok('V6', wards.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'material'), 'an imbuement\'s part files under ' + wards.map((id) => B.kindOf(id)).join(',') + ', not material');
   ok('V6', loose.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'junk'), 'a part no imbuement names files under ' + loose.map((id) => B.kindOf(id)).join(',') + ', not junk');
   const planned = Object.keys(ITM.ITEMS).filter((id) => B.plannedUse(id));
   ok('V6', planned.length >= 2 && planned.every((id) => B.isSpentMaterial(id)), 'a planned part no job spends (put the plannedUse mutant back): ' + planned.filter((id) => !B.isSpentMaterial(id)).join(','));
-  ok('V6', B.lootToSell(wards.concat(['rat_tail']).map((id) => ({ id, qty: 3 }))).join() === 'rat_tail', 'Sell All junk takes ' + B.lootToSell(wards.concat(['rat_tail']).map((id) => ({ id, qty: 3 }))).join());
+  /* the drops kept for recipes not built yet: no bulk sale takes one, and none stays listed once a real row spends it */
+  const kept = B.KEPT_PARTS.map((id) => ({ id, qty: 3 }));
+  ok('V6', kept.length >= 1 && B.lootToSell(kept.concat([{ id: 'rat_tail', qty: 3 }])).join() === 'rat_tail', 'Sell all junk takes a kept part: ' + B.lootToSell(kept).join());
+  const built = B.KEPT_PARTS.filter((id) => !ITM.ITEMS[id] || B.isSpentMaterial(id) || B.plannedUse(id));
+  ok('V6', built.length === 0, 'KEPT_PARTS still lists a part with its own use now, or no item at all; take it off: ' + built.join(','));
+  ok('V6', B.lootToSell(wards.concat(['rat_tail']).map((id) => ({ id, qty: 3 }))).join() === 'rat_tail', 'Sell all junk takes ' + B.lootToSell(wards.concat(['rat_tail']).map((id) => ({ id, qty: 3 }))).join());
   const drops = new Set(Object.values(MON.MONSTERS).flatMap((m) => ((m && m.drops) || []).map((d) => d && d.id).filter(Boolean)));
   const wrong = [...drops].filter((id) => B.kindOf(id) === 'junk' && (B.isSpentMaterial(id) || B.plannedUse(id)));
   ok('V6', wrong.length === 0, 'Junk that a recipe, the House or a Temper rank spends: ' + wrong.join(','));
@@ -209,11 +214,11 @@ const MUTANTS = [
   { test: 'V1', file: BAG, from: "if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';", to: "if (it.raw || it.tag === 'crafting-mat') return 'material';" },
   { test: 'V1', file: BAG, from: "  if (RARE_RUNGS.has(it.rarity)) return 'rare';\n", to: '' },
   { test: 'V6', file: BAG, from: "  if (it.type === 'trophy' || it.type === 'cache' || RARE_TAGS.has(it.tag)) return 'rare';   // a cache (1438) is opened or sold by its own plan\n", to: '' },
-  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isRareItem(id) ? 'rare' : 'junk';" },
-  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return 'material';" },
+  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isRareItem(id) ? 'rare' : 'junk';" },
+  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return 'material';" },
   /* `|| plannedUse` dropped from the drop line is not planted: every imbuement row's part is its own Artificing job's input (src/core/trades.js
      jobRecipes, `face = j.part`), so that mutant is equivalent; V6 pins the equivalence instead (every planned part is a spent input) */
-  { test: 'V7', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : 'junk';" },
+  { test: 'V7', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : 'junk';" },
   { test: 'V8', file: STORE, from: "if (kindOf(r.id) !== 'material' || (locked && locked.has(r.id))) continue;", to: "if (kindOf(r.id) !== 'material') continue;" },
   { test: 'V8', file: STORE, from: '    else if (room > 0) { ids.push(r.id); room--; } else left++;', to: '    else ids.push(r.id);' },
   { test: 'V8', file: STORE, from: '    if (held.has(r.id)) ids.push(r.id);\n', to: '' },

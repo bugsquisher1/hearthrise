@@ -89,7 +89,6 @@ export const COACH = {
   home_job: '{verb} {n}: {item}, gdy odnawia się wigor.',
   home_job_first: '{verb} {n}: {item}, na pierwszy dom.',
   home_buy: 'Otwórz Dom i kup: {deed}.',
-  purse_goal: 'Kup akt Domu.',
   goal_armor: 'Kup w Sklepie rękawice albo pas, żeby trenować Obronę',
   goal_recruits: 'Otwórz okno Bohaterowie i zrekrutuj {count} [bohatera|bohaterów|bohaterów]',
   goal_top_up: 'Kliknij + przy wigorze, aby kupić {hours} h za {gold}',

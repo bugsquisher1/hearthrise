@@ -614,7 +614,7 @@ export function createCanvasBackend(o) {
     if (reduceMotion()) { cut(); return; }
     zoomCut = true;
     canvas.classList.add('is-zoom-cut');
-    win.setTimeout(() => { cut(); canvas.classList.remove('is-zoom-cut'); zoomCut = false; }, ZOOM_FADE_MS);
+    win.setTimeout(() => { cut(); if (canvas) canvas.classList.remove('is-zoom-cut'); zoomCut = false; }, ZOOM_FADE_MS);   // no canvas: the pane closed inside the fade
   }
   /** The [cx, cy] chunks on the map under `view` grown by `pad` art px on every side. */
   function chunksOf(view, pad) {
@@ -641,6 +641,13 @@ export function createCanvasBackend(o) {
     s.add(decals);
     s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
     return s.end();
+  }
+
+  /* The season's snow lies in the ground's chunks (ground-chunks.js): when it comes or goes they are baked again, and the ground with them. */
+  function snowfall(state) {
+    if (!ground.snowOn(state.snow || null, (i) => book.frame('season_snow', 'idle', 's', i))) return false;
+    repaint(); floorGood = false;
+    return true;
   }
 
   /* Does this frame draw anything the canvas does not already show? Everything a paint reads: the list (walked whole),
@@ -771,6 +778,7 @@ export function createCanvasBackend(o) {
   function draw(state) {
     const t0 = win.performance.now();
     if (dirty) measure();
+    snowfall(state);
     const fv = viewOf(state, t0);
     lastCam = fv.cam;
     const { view, plan } = fv;
@@ -893,6 +901,7 @@ export function createCanvasBackend(o) {
         if (dirty) measure();
         autoZoom(state, win.performance.now(), true);
       }
+      if (map && canvas && snowfall(state)) hold = true;   // baked a slice a frame, the picture before it standing meanwhile
       if ((!hold && !ground.stale()) || !map || !canvas) return true;
       if (dirty) measure();
       const t0 = win.performance.now();

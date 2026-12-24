@@ -66,6 +66,13 @@ export function moveStorageMany(account, cs, items, dir, chest) {
     (body) => ({ ok: true, count: Number.isSafeInteger(body.count) ? body.count : items.length }));
 }
 
+/** `qty` of the chest key `item` off `cs`'s Key Ring into the account's Storage (hr_key_ring_store), where any hero can take it. */
+export function storeRingKey(account, cs, item, qty) {
+  const verb = 'key_ring_store';
+  if (typeof item !== 'string' || !ITEM.test(item) || !Number.isSafeInteger(qty) || qty < 1 || qty > 1000000) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
+  return askStorage(account, cs, verb, () => account.server.rpc('hr_key_ring_store', { p_slot: cs.slot, p_item: item, p_qty: qty, p_idem: newIdem() }), () => cs.resync(), () => ({ ok: true, count: 1 }));
+}
+
 /**
  * Lock (or unlock) many items of `cs` so no bulk sale, listing or deposit takes them; the server keeps the locks.
  * @param {string[]} items the item ids

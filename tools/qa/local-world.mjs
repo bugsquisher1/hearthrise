@@ -28,6 +28,7 @@
 //   openWorld({ tokenTtlS: 120 })                        // sign-ins run out after that many seconds (production: an hour) and a push topic is closed when its token does
 //   openWorld({ dayTurns: true })                        // waits TURN THE DAY at each UTC midnight they cross (world.turnDay below): a long bot run's day caps reset
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
+//   play({ engine: 'webkit', device: devices['iPhone 15 landscape'] }) is another browser engine on a device of Playwright's list (tools/qa/safari-walk.mjs).
 //   play({ locale: 'pt-BR' }) is a browser set to that language: the page opens in it (src/platform/language.js).
 //   await p.createHero('Marlow');  await p.enterHunt('mill_cellar');  await world.skip(30);  await world.wait(480);  await world.wait(480, { away: true });
 //   await world.days(1);  world.now();                   // a day skip (0 < n <= 31, fractions too); the server's clock, ms (tests/day-skip-world.mjs)
@@ -860,6 +861,8 @@ export async function openWorld(o = {}) {
       if (driver.browser) await driver.browser.close().catch(() => {});
       for (const b of driver.scaled.values()) await (await b).close().catch(() => {});
       driver.scaled.clear();
+      for (const b of driver.engines.values()) await b.then((x) => x.close()).catch(() => {});
+      driver.engines.clear();
       push.close();
       server.closeAllConnections();
       await new Promise((r) => server.close(r));
@@ -895,13 +898,18 @@ export async function openWorld(o = {}) {
 }
 
 // ── THE DRIVER ───────────────────────────────────────────────────────────
-const driver = { browser: null, scaled: new Map(), contexts: new Set() };
+const driver = { browser: null, scaled: new Map(), engines: new Map(), contexts: new Set() };
 async function browserOf() {
   if (driver.browser && driver.browser.isConnected()) return driver.browser;
   const { chromium } = await import('playwright');
   const { launchOptions } = await import(pathToFileURL(join(ROOT, 'tests/_chrome.mjs')).href);
   driver.browser = await chromium.launch(launchOptions({ headless: true }));
   return driver.browser;
+}
+/* ANOTHER ENGINE (play({ engine: 'webkit' }), tools/qa/safari-walk.mjs): Playwright's own build of it, installed by `npx playwright install webkit`. */
+function engineOf(engine) {
+  if (!driver.engines.has(engine)) driver.engines.set(engine, import('playwright').then((pw) => pw[engine].launch({ headless: true })));
+  return driver.engines.get(engine);
 }
 /* A DISPLAY SCALE AS WINDOWS SETS ONE (125 %, 150 %): Chromium's own device scale (--force-device-scale-factor, the page
    the window's size), never DevTools' deviceScaleFactor. Measured 2026-11-16: the emulation lays a 6 px border out at 7 CSS px
@@ -917,14 +925,15 @@ function scaledBrowserOf(scale, viewport) {
   return driver.scaled.get(key);
 }
 
-async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1, locale = 'en-US' } = {}) {
+async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1, locale = 'en-US', engine = 'chromium', device = null } = {}) {
   if (!/^[a-z0-9_-]{1,40}$/i.test(String(account || ''))) throw new Error('local-world: play({ account }) wants a plain name');
   /* scale: the display's devicePixelRatio (Windows laptops run 125-150 %: viewport 1536x864 at scale 1.25 is a 1920x1080
      panel); a touch screen keeps the emulation, which its viewport and touch need */
   const dpr = Number(scale) > 0 ? Number(scale) : 1;
   const real = dpr !== 1 && !touch;
-  const browser = real ? await scaledBrowserOf(dpr, viewport) : await browserOf();
-  const ctx = await browser.newContext(real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch, locale });
+  const browser = engine !== 'chromium' ? await engineOf(engine) : real ? await scaledBrowserOf(dpr, viewport) : await browserOf();
+  /* device: one of Playwright's own descriptors (a phone's or a tablet's size, scale, touch and browser name), in place of the three above */
+  const ctx = await browser.newContext(device ? { viewport: device.viewport, deviceScaleFactor: device.deviceScaleFactor, hasTouch: device.hasTouch, isMobile: device.isMobile, userAgent: device.userAgent, locale } : real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch, locale });
   driver.contexts.add(ctx);
   const errors = [], offsite = [];
   const local = new URL(world.origin).host;

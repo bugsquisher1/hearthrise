@@ -360,7 +360,8 @@ export function mountCharacterStrip(host, o) {
     }
     fitKey = key();
   }
-  const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => { clearLaunchers(); if (!ironHud(doc)) fitDoing(); }) : null;
+  /* a frame after the size moved: fitting inside the callback moves the strip again (a ResizeObserver loop as a phone's Chat opened) */
+  const fitRoom = win.ResizeObserver ? new win.ResizeObserver(() => win.requestAnimationFrame(() => { clearLaunchers(); if (!ironHud(doc)) fitDoing(); })) : null;
   if (fitRoom) for (const e of [host, ...beside]) fitRoom.observe(e);
 
   const counts = win.setInterval ? win.setInterval(() => { if (!doc.hidden && host.offsetWidth && ironHud(doc)) patch(); }, STAMINA_TICK_MS) : 0;

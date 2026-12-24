@@ -7,7 +7,6 @@
 //   returnOf(ctx)      { ms, list } while the hero on screen has an away line of a hunt its report can tell, else null: a training session and a
 //                      climb have a report too, and so has a hunt that ended itself before the player left (H177: a new player's first break opened the
 //                      old card). With the switch off, or for a job, the return card stands (windows/away.js)
-//   othersOf(ctx, slots, slainWords)  the away rows of the heroes the report's hunt does not name: [{ slot, name, said }]
 //   leaveNow(ctx)      Leave Hunt, the hunt bar's own: the account's whole party when more than one of it is out
 // windows/away.js `follow` opens the report and reads the lines once it is closed.
 // Every number is the server's. No DOM but leaveNow's press.

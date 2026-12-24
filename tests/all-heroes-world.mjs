@@ -224,11 +224,11 @@ try {
     await page.locator(W + '.ah-seals').click(); await page.waitForTimeout(1200);
     await a.shot('seal');
     step('AH-14 a Seal opens the Hunt Report on it', await page.locator('.hs-win[data-hs-win="hunt-summary"]').isVisible(), await page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((w) => w.dataset.hsWin).join(' ')));
-    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape'); await page.locator('.hs-win[data-hs-win="hunt-summary"]').waitFor({ state: 'detached' });
   });
 
   await part('hunt', async () => {
-    for (const w of ['hunt-summary', 'all-heroes']) { const x = page.locator('.hs-win[data-hs-win="' + w + '"] [data-hs-close]').first(); if (await x.isVisible()) await x.click(); }   // a Seal puts the Hunt Report in its place
+    const own = page.locator(W + '[data-hs-close]').first(); if (await own.isVisible()) await own.click();
     await page.click('[data-hs-open="hunts"]');
     await page.click('.hw-hunt[data-hunt="hasks_ford"]');
     await page.click('.hw-hunt-enter');

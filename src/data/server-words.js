@@ -37,6 +37,8 @@ export const TOWN_LINES = Object.freeze({
   'Havora Hearthrise: +{pct}% Level XP until {when}': 'Hearthrise: +{pct}% Level XP. Ends in {left}.',
   'Havora Mossback is at the Mill Pond until {when}': 'Mossback is at the Mill Pond. Leaves in {left}.',
   'Havora Hearthrise over. Next: {when}': 'Hearthrise ended. Starts again in {left}.',
+  'Havora Christmas Event: +{pct}% Level XP until {when}': 'Christmas Event: +{pct}% Level XP. Ends in {left}.',
+  'Havora Christmas Event over': 'Christmas Event ended.',
   'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook. Returns in {left}.',
   'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend: +{pct}% Rare Drop Chance. Ends in {left}.',
   'Havora {ground} Weekend over': '{ground} Weekend ended.',
@@ -45,6 +47,7 @@ export const PAST_LINES = Object.freeze({
   'Havora Hearthrise: +{pct}% Level XP until {when}': 'Hearthrise started: +{pct}% Level XP.',
   'Havora Mossback is at the Mill Pond until {when}': 'Mossback came to the Mill Pond.',
   'Havora Hearthrise over. Next: {when}': 'Hearthrise ended.',
+  'Havora Christmas Event: +{pct}% Level XP until {when}': 'Christmas Event started: +{pct}% Level XP.',
   'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook.',
   'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend started: +{pct}% Rare Drop Chance.',
 });

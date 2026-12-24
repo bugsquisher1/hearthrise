@@ -1563,6 +1563,11 @@
         "bytes": 4243609,
         "on": "2026-12-24",
         "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
+      },
+      {
+        "bytes": 4244499,
+        "on": "2026-12-24",
+        "why": "audit fixes in the hunt engine: Light Harness lowers maximum Health (road-rows.js), a whole hero enters at its Talents' maximum (combat-sim.js), the mana gate reads the cost paid (abilities.js), and their comments"
       }
     ]
   }

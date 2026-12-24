@@ -113,7 +113,10 @@ function measure(monsterId) {
   if (!m) return null;
   /* Level 90 with Melee and Defense at it (core rebuild: no Attack/Strength/Hitpoints). */
   const skills = { melee: skillXpForLevel('melee', LEVEL), defense: skillXpForLevel('defense', LEVEL) };
-  const eq = equipmentStats(EQUIPMENT, KIT);
+  /* NO WEAPON TYPE, ON PURPOSE: the hours are ruled for a weapon the boss neither fears nor resists. Since 2026-12-23 a type counts on every
+     hit both ways and the dragon resists Swords, so this pike's own type read 92 kills an hour (229 h) and a Bow, its weakness, 165 (128 h):
+     both inside the ruling's 100 to 400, and neither is the rate the odds are cut from. */
+  const eq = { ...equipmentStats(EQUIPMENT, KIT), weaponType: 'neutral' };
   /* The hunt engine's ONE interval (accrual.js accrueHunt): gear and style no
      longer move a hunt's swing (Tyler 2026-10-14, MDR §2). */
   const tickMs = COMBAT_BALANCE.tickMs;

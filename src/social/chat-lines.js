@@ -141,6 +141,8 @@ export function bodyOf(text, links) {
   return out;
 }
 
+/* the server's line of what a Game Master announced (2071-gm-notices.sql): it tells the page to read the notice itself (notice-watch.js) */
+const ANNOUNCED = /^(?:server (?:shutdown|online)|announcement: )/;
 /* a town notice that names a time (server-words.js TOWN_LINES): what it says changes as that time comes nearer */
 const TIMED = / UTC$/;
 /** A line's parts at `now`, the server's clock: a notice with a time still to come says how long is left, so it is read again at each draw. */
@@ -198,7 +200,7 @@ export function lineOf(row, o = {}) {
     const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
     return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null),
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
-      toId: null, toName: null, system: true, ...(!fromId && (TIMED.test(body) || LANG() !== 'en') ? { reads } : null) };   // in another language an event's name may come after its line
+      toId: null, toName: null, system: true, ...(!fromId && ANNOUNCED.test(body) ? { announced: body.startsWith('server shutdown: ') ? 'shutdown' : 'change' } : null), ...(!fromId && (TIMED.test(body) || LANG() !== 'en') ? { reads } : null) };   // in another language an event's name may come after its line
   }
   /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
   if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {

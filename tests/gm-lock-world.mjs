@@ -89,7 +89,8 @@ async function main() {
 
     /* LW-4 + LW-5: another browser, the password alone */
     const two = await world.play({ account: 'warden', viewport: { width: 922, height: 423 }, touch: true });
-    await two.page.waitForSelector('.hs-launchers', { timeout: 30000 }).catch(() => {});
+    await two.page.waitForSelector('.char-row, .hs-launchers');
+    if (await two.page.$('[data-app="play"][data-slot="0"]')) { await two.page.click('[data-app="play"][data-slot="0"]'); await two.page.waitForSelector('.hs-launchers'); }
     await openWindow(two.page, { tap: true });
     const shut = await seen(two.page, '.gl-code-page') && !(await isOpen(two.page));
     await shot(two.page, 'lock-phone');

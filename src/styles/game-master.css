@@ -6,12 +6,11 @@
 .gl-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0 0 6px; color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .gl-door, .gl-fresh { width: min(100%, 420px); margin: 12px auto; }
 .gl-title { margin: 0 0 12px; color: var(--ink); text-align: center; }
-/* six wells drawn under one box, a digit to each: the box is six cells of 1ch and their gaps */
+/* six wells drawn under one box, a digit to each: the box is six cells of 44px, each a digit of 1ch and its gap */
 .gm .gl-code {
-  --cell: 44px;
-  display: block; box-sizing: border-box; width: calc(var(--cell) * 6); height: 52px; margin: 12px auto 14px; padding: 0 0 0 calc((var(--cell) - 1ch) / 2); overflow: hidden; border: 0; border-radius: 0; outline: 0;
-  background: repeating-linear-gradient(90deg, transparent 0 3px, var(--bg-0) 3px calc(var(--cell) - 3px), transparent calc(var(--cell) - 3px) var(--cell));
-  color: var(--ink); font: 700 26px/52px monospace; letter-spacing: calc(var(--cell) - 1ch);
+  display: block; box-sizing: border-box; width: 264px; height: 52px; margin: 12px auto 14px; padding: 0 0 0 calc((44px - 1ch) / 2); overflow: hidden; border: 0; border-radius: 0; outline: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 3px, var(--bg-0) 3px 41px, transparent 41px 44px);
+  color: var(--ink); font-family: var(--f-ui); font-size: var(--t-num); font-weight: 700; line-height: 52px; font-variant-numeric: lining-nums tabular-nums; letter-spacing: calc(44px - 1ch);
 }
 .gm .gl-code:focus-visible { box-shadow: 0 2px 0 var(--gold-2); }
 .gl-full { display: block; width: 100%; margin-top: 12px; }
@@ -23,7 +22,7 @@
 .gl-setup { max-width: 420px; }
 .gl-qr { display: block; margin: 10px auto; padding: 8px; background: var(--world-light-day); image-rendering: pixelated; }
 .gm .ik-row.gl-key { white-space: normal; }
-.gl-key b { min-width: 0; text-align: right; overflow-wrap: anywhere; font-family: monospace; user-select: all; }
+.gl-key b { min-width: 0; text-align: right; overflow-wrap: anywhere; letter-spacing: .06em; user-select: all; }
 .gl-devices { margin: 4px 0; padding: 0; list-style: none; }
 .gl-device { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .gl-device span { flex: 1; color: var(--ink-2); font-size: var(--t-small); }
@@ -32,3 +31,10 @@ html:not([data-ui]) .gm .ik-row { display: flex; justify-content: space-between;
 html:not([data-ui]) .gm .ik-row > span { color: var(--ink-3); }
 html:not([data-ui]) .gm .ik-row > b { color: var(--ink); text-align: right; }
 html:not([data-ui]) .gm .ik-sec { margin: 0 0 6px; color: var(--ink); font-weight: 700; }
+/* Announce (game-master-announce.js): the Discord post's box, and what both places will read */
+.gn-post-field { align-items: flex-start; }
+.gm .gn-post { flex: 1 1 260px; min-height: 84px; resize: vertical; font-family: var(--f-ui); line-height: 1.4; }
+.gn-seen { margin: 10px 0; padding: 10px 12px; background: var(--bg-0); }
+.gn-bar { margin: 6px 0 8px; padding: 0; list-style: none; }
+.gn-bar .nb-close { visibility: hidden; }
+.gn-post-text { margin: 6px 0 10px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }

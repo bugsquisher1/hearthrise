@@ -15,6 +15,10 @@
 //   gmEvents(account)                         the live events: scheduled, past and built in (2060-gm-events.sql)
 //   gmEventCheck / gmEventMake(account, e)    judge an event and write nothing, or schedule it
 //   gmEventEnd(account, id, ends)             end one early or cancel it (ends null), or move its end
+//   gmNotices(account)                        what was announced, and whether Discord is set up (2071-gm-notices.sql)
+//   gmNoticeCheck / gmNoticeSend(account, n)  judge an announcement and write nothing, or tell the game and Discord
+//   gmNoticeMove(account, id, starts, min)    another time for a planned shutdown
+//   gmNoticeEnd(account, id)                  cancel it, say the server is back, or take an announcement down
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
@@ -44,6 +48,14 @@ export const gmEvents = (account) => event(account, 'gm_event_list', () => accou
 export const gmEventCheck = (account, e) => event(account, 'gm_event_check', () => account.server.rpc('hr_gm_event_make', eventArgs(e, true)));
 export const gmEventMake = (account, e) => event(account, 'gm_event_make', () => account.server.rpc('hr_gm_event_make', eventArgs(e, false)));
 export const gmEventEnd = (account, id, ends) => event(account, 'gm_event_end', () => account.server.rpc('hr_gm_event_end', { p_event: id, p_ends: ends, p_idem: key() }));
+
+/* What the game and Discord are told (2071-gm-notices.sql), by the Announce page (game-master-announce.js). */
+const noticeArgs = (n, check) => ({ p_kind: n.kind, p_words: n.words, p_starts: n.starts, p_minutes: n.minutes, p_game: n.game, p_discord: n.discord, p_check: check, p_idem: check ? null : key() });
+export const gmNotices = (account) => event(account, 'gm_notice_list', () => account.server.rpc('hr_gm_notice_list', {}));
+export const gmNoticeCheck = (account, n) => event(account, 'gm_notice_check', () => account.server.rpc('hr_gm_notice_send', noticeArgs(n, true)));
+export const gmNoticeSend = (account, n) => event(account, 'gm_notice_send', () => account.server.rpc('hr_gm_notice_send', noticeArgs(n, false)));
+export const gmNoticeMove = (account, id, starts, minutes) => event(account, 'gm_notice_move', () => account.server.rpc('hr_gm_notice_move', { p_id: id, p_starts: starts, p_minutes: minutes, p_idem: key() }));
+export const gmNoticeEnd = (account, id) => event(account, 'gm_notice_end', () => account.server.rpc('hr_gm_notice_end', { p_id: id, p_idem: key() }));
 
 /** The stop: a read through the engine, so no envelope lands on the hero this session views. */
 export async function gmStop(account, cs, target, slot, reason) {

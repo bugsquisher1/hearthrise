@@ -30,6 +30,8 @@ function wordsIn(w, max) {
   if (mine && learned.get(en) !== mine && (learned.has(en) || say(en) === en)) { learned.set(en, mine); addPack({ src: { [en]: mine } }); }
   return en;
 }
+/** A Game Master's words in the page's language, the English where it has none; '' for none. */
+export const ownWords = (w, max) => say(wordsIn(w, max));
 /** An event's words: its catalogue row's, or a Game Master's event's (WORDS.made_*) around its own name; null for one this client has none for. */
 export function eventWordsOf(e) {
   if (e.name) return { ...(e.dial === 'findPm' ? WORDS.made_finds : WORDS.made_xp), name: say(e.name) };

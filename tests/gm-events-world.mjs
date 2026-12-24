@@ -16,6 +16,7 @@ import { join, resolve as resolvePath } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { openWorld } from '../tools/qa/local-world.mjs';
 import { gmSql } from '../tools/gm-allow.mjs';
+import { newCode, throughLock } from './_gm-window.mjs';
 import { pressBar, menuLines, groupOf } from './_bar.mjs';
 
 const args = process.argv.slice(2), shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
@@ -25,10 +26,10 @@ const shot = async (page, name) => { if (!shots) return; mkdirSync(shots, { recu
 const WIN = '[data-hs-win="game-master"]', act = (a) => WIN + ' [data-hs-act="' + a + '"]';
 const said = (page, re) => page.waitForFunction(([w, src]) => new RegExp(src).test((document.querySelector(w + ' .ge-said') || {}).textContent || ''), [WIN, re.source], { timeout: 20000 }).then(() => true, () => false);
 const words = (page, q) => page.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText || e.textContent), q);
-async function openEvents(page, o) {
+async function openEvents(world, page, id, o) {
   for (let i = 0; i < 30 && !(await menuLines(page, groupOf('game-master'), o).catch(() => [])).includes('game-master'); i++) await page.waitForTimeout(700);
   await pressBar(page, 'game-master', o);
-  await page.waitForSelector(WIN + ' .gm-part');
+  await throughLock(world, { page, id });
   await page.click(WIN + ' [data-hs-act="gm-tab"][data-tab="events"]');
   await page.waitForSelector(WIN + ' .ge-form');
 }
@@ -52,7 +53,7 @@ async function main() {
     const previewed = () => gm.page.waitForSelector(WIN + ' .ge-preview:not([hidden])', { timeout: 20000 }).catch(async () => { throw new Error('no preview: ' + JSON.stringify([await words(gm.page, WIN + ' .ge-said'), gm.errors.slice(-3)])); });
     const count = async () => (await sql('select count(*)::int as n from public.hr_gm_events'))[0].n;
 
-    await openEvents(gm.page);
+    await openEvents(world, gm.page, gmId);
     await gm.page.waitForFunction((w) => document.querySelector(w + ' .ge-none.is-on') && /No events/.test(document.querySelector(w + ' .ge-none').textContent), WIN);
     await shot(gm.page, 'events-empty');
     step('EW-1 the page opens with its form and its zone; a player\'s page asked for none of it', (await words(gm.page, WIN + ' .ge-zone'))[0].length > 12 && !asked.length, { asked, zone: await words(gm.page, WIN + ' .ge-zone') });
@@ -73,7 +74,7 @@ async function main() {
     /* EW-3: tomorrow's, then one over it */
     await gm.page.click(act('ge-preview'));
     await previewed();
-    await gm.page.click(act('ge-schedule'));
+    await gm.page.click(act('ge-schedule')); await newCode(world, { page: gm.page, id: gmId });
     const done = await said(gm.page, /Event scheduled/), listed = await words(gm.page, WIN + ' .ge-event');
     await gm.page.click(act('ge-preview'));
     const clash = await said(gm.page, /Overlaps Downtime Bonus/);
@@ -91,7 +92,7 @@ async function main() {
     await gm.page.check(WIN + ' .ge-now'); await gm.page.check(WIN + ' .ge-snow');
     await gm.page.click(act('ge-preview'));
     await previewed();
-    await gm.page.click(act('ge-schedule'));
+    await gm.page.click(act('ge-schedule')); await newCode(world, { page: gm.page, id: gmId });
     const now = await said(gm.page, /Event scheduled/);
     await gm.page.waitForTimeout(105000);   // the start is the next whole minute 40 seconds away: only the clock brings it
     await db.query('select public.hr_live_events_announce(now())');
@@ -113,7 +114,7 @@ async function main() {
     await gm.page.fill(WIN + ' .ge-new-end', box.replace(/T\d\d:/, 'T13:'));
     await gm.page.evaluate((w) => document.querySelector(w + ' .ge-ask').scrollIntoView({ block: 'center' }), WIN);
     await shot(gm.page, 'events-change-end');
-    await gm.page.click(act('ge-yes'));
+    await gm.page.click(act('ge-yes')); await newCode(world, { page: gm.page, id: gmId });
     const moved = await said(gm.page, /End time changed/);
     await gm.page.click(act('ge-stop'));
     const ask = (await words(gm.page, WIN + ' .ge-ask-words'))[0];
@@ -132,7 +133,7 @@ async function main() {
     const ph = await world.play({ account: 'warden', viewport: { width: 922, height: 423 }, touch: true });
     await ph.page.waitForSelector('.char-row, .hs-launchers');
     if (await ph.page.$('[data-app="play"][data-slot="0"]')) { await ph.page.click('[data-app="play"][data-slot="0"]'); await ph.page.waitForSelector('.hs-launchers'); }
-    await openEvents(ph.page, { tap: true });
+    await openEvents(world, ph.page, gmId, { tap: true });
     await ph.page.waitForTimeout(700);
     await shot(ph.page, 'events-phone');
     const reach = await ph.page.evaluate((w) => { const s = document.querySelector(w + ' .ge-past'); s.scrollIntoView({ block: 'end' }); const r = s.getBoundingClientRect(), b = document.querySelector(w); return { bottom: r.bottom, h: innerHeight, wide: b.scrollWidth <= b.clientWidth + 1 }; }, WIN);

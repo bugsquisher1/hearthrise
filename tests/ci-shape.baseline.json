@@ -352,6 +352,8 @@
     "node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest": "client-guards",
     "node tests/gm-events-page.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/gm-events-page.mjs --mutate": "client-guards",
+    "node tests/gm-notices-page.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/gm-notices-page.mjs --mutate": "client-guards",
     "node tools/gen-gold-estimate.mjs --check": "client-guards",
     "node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest": "client-guards",
     "node tests/gold-estimate.mjs": "client-guards",

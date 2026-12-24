@@ -77,6 +77,10 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_report_close: 'close a report with a note; refused on a report the GM is part of',
   /* 2060-gm-events.sql: the Events page (src/shell/windows/game-master-events.js), each through the GM's door. */
   hr_gm_event_list: 'the events set on the page, coming and past, and the built-in ones',
+  hr_gm_notice_list: 'nothing: what was announced, answered to an unlocked Game Master alone',
+  hr_gm_notice_send: 'check (writes nothing) or say one notice: its kind, words, start and length, which places, the Discord text and a key; the server\'s clock, word check and ping rule judge it',
+  hr_gm_notice_move: 'a planned shutdown\'s id, its new start and length, a key',
+  hr_gm_notice_end: 'a notice\'s id and a key',
   hr_gm_event_make: 'check (writes nothing) or schedule one event: a type, a size the server clamps, a start and an end, its names and lines, its decorations and a key; the server\'s clock and clash rule judge it',
   hr_gm_event_end: 'stop an event or move its end, never into what the server has paid or shown: an id, an end or none, and a key',
   hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',

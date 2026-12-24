@@ -36,6 +36,7 @@ import { ITEM } from './item.js';
 import { LOG } from './log.js';
 import { GMEVENTS } from './gmevents.js';
 import { GMTOOLS } from './gmtools.js';
+import { NOTICES } from './notices.js';
 import { MODERATION } from './moderation.js';
 import { MONSTER } from './monster.js';
 import { PARTY } from './party.js';
@@ -157,6 +158,7 @@ const SURFACES = {
   log: LOG,
   gmevents: GMEVENTS,
   gmtools: GMTOOLS,
+  notices: NOTICES,
   moderation: MODERATION,
   monster: MONSTER,
   party: PARTY,

@@ -324,7 +324,7 @@ function startApp(win, site) {
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
     watchers = [{ destroy: offLine }, G.mountPicturesBack(doc), mountPressAck(doc, account.intents), G.mountSoundWatch(win, account), mountConnectionLine(doc, undefined, { words: (s) => lostWords(s, online(), site.last()), ask: (s) => (s === 'lost' && online() ? site.get(false) : null) }), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
-      G.mountOfferWatch(account, alerts), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
+      G.mountOfferWatch(account, alerts), G.mountSplitWatch(account, alerts), G.mountTownCriers(win, account), G.mountNoticeWatch(win, account), G.mountIronWatch(win, account, alerts)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines
     /* arrived by a friend's link: one ask once signed in (GR-72), from the game half (friend-link.js is one of its modules: the Friends

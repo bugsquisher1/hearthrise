@@ -123,7 +123,7 @@ on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 -- A text as Discord will show it. {time}: the reader's own date and time, and how long until then. {length}: "20 minutes", "1 hour 30 minutes".
 create or replace function public.hr_gm_notice_post_text(p_text text, p_starts timestamptz, p_minutes int)
 returns text language sql immutable set search_path = pg_catalog as $fn$
-  select replace(replace(p_text, '{time}', format('<t:%s:F> (<t:%s:R>)', floor(extract(epoch from p_starts))::bigint, floor(extract(epoch from p_starts))::bigint)), '{length}',
+  select replace(replace(p_text, '{time}', format('<t:%s:f> (<t:%s:R>)', floor(extract(epoch from p_starts))::bigint, floor(extract(epoch from p_starts))::bigint)), '{length}',
     btrim(case when p_minutes >= 60 then (p_minutes / 60)::text || case when p_minutes / 60 = 1 then ' hour ' else ' hours ' end else '' end
        || case when p_minutes % 60 > 0 then (p_minutes % 60)::text || case when p_minutes % 60 = 1 then ' minute' else ' minutes' end else '' end))
 $fn$;
@@ -435,7 +435,7 @@ begin
     v := public.hr_gm_notice_end(v_id, gen_random_uuid());
     if v->'notice'->>'state' is distinct from 'canceled' then raise exception '2071 §7(c): a cancel was answered %', v; end if;
     -- (d)
-    if public.hr_gm_notice_post_text('Down {time} for {length}.', to_timestamp(1800000000), 90) <> 'Down <t:1800000000:F> (<t:1800000000:R>) for 1 hour 30 minutes.' then raise exception '2071 §7(d): the post reads %', public.hr_gm_notice_post_text('Down {time} for {length}.', to_timestamp(1800000000), 90); end if;
+    if public.hr_gm_notice_post_text('Down {time} for {length}.', to_timestamp(1800000000), 90) <> 'Down <t:1800000000:f> (<t:1800000000:R>) for 1 hour 30 minutes.' then raise exception '2071 §7(d): the post reads %', public.hr_gm_notice_post_text('Down {time} for {length}.', to_timestamp(1800000000), 90); end if;
     if exists (select 1 from public.hr_gm_notice_posts p join public.hr_gm_notices n on n.id = p.notice_id where n.discord is null) then raise exception '2071 §7(d): a notice not for Discord was posted'; end if;
     raise exception using errcode = 'HRM71', message = '2071 §7 complete - rolling back';
   exception when sqlstate 'HRM71' then null;

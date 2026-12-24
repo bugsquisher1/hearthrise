@@ -42,6 +42,12 @@ export const TOWN_LINES = Object.freeze({
   'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook. Returns in {left}.',
   'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend: +{pct}% Rare Drop Chance. Ends in {left}.',
   'Havora {ground} Weekend over': '{ground} Weekend ended.',
+  /* a planned shutdown and an announcement (2071-gm-notices.sql) */
+  'Havora server shutdown: {when}': 'Server shutdown in {left}.',
+  'Havora server shutdown moved: {when}': 'Server shutdown moved. It starts in {left}.',
+  'Havora server shutdown canceled': 'Server shutdown canceled.',
+  'Havora server online': 'The server is back online.',
+  'Havora announcement: {said}': 'Announcement: {said}',
   /* an event a Game Master made (2060-gm-events.sql hr_gm_events_announce), its name and its line the server's: last, so each line above is read first */
   'Havora {event}: +{pct}% Level XP until {when}': '{event}: +{pct}% Level XP. Ends in {left}.',
   'Havora {event}: +{pct}% Rare Drop Chance in {hunt} until {when}': '{event}: +{pct}% Rare Drop Chance in {hunt}. Ends in {left}.',
@@ -55,6 +61,8 @@ export const PAST_LINES = Object.freeze({
   'Havora Christmas Event: +{pct}% Level XP until {when}': 'Christmas Event started: +{pct}% Level XP.',
   'Havora Mossback went back up the brook. Next: {when}': 'Mossback went back up the brook.',
   'Havora {ground} Weekend: +{pct}% Rare Drop Chance until {when}': '{ground} Weekend started: +{pct}% Rare Drop Chance.',
+  'Havora server shutdown: {when}': 'Server shutdown announced.',
+  'Havora server shutdown moved: {when}': 'Server shutdown moved.',
   'Havora {event}: +{pct}% Level XP until {when}': '{event} started: +{pct}% Level XP.',
   'Havora {event}: +{pct}% Rare Drop Chance in {hunt} until {when}': '{event} started: +{pct}% Rare Drop Chance in {hunt}.',
 });

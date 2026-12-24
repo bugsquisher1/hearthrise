@@ -2321,6 +2321,12 @@ jobs:
         run: |
           node tests/gm-events-page.mjs
           node tools/mutant-gate.mjs node tests/gm-events-page.mjs --mutate
+      # tests/gm-notices-page.mjs
+      - name: Announce - its asks, the countdown, a closed notice, System's lines in three languages, and no player's page loads the page
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-notices-page.mjs
+          node tools/mutant-gate.mjs node tests/gm-notices-page.mjs --mutate
       # tests/gold-estimate.mjs
       - name: Gold an hour - the Hunts window shows records and never an estimate, the report and the return card what the hunt earned
         if: ${{ !cancelled() }}

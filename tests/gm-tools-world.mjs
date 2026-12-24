@@ -16,6 +16,7 @@
 //   GW-9  The same window at 922x423 opens as a sheet and every part of it can be reached
 //   GW-10 no console errors beyond the refusals this walk asks for; nothing left the machine
 // ════════════════════════════════════════════════════════════════════════
+import { newCode, throughLock } from './_gm-window.mjs';
 import { join, resolve as resolvePath } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { openWorld } from '../tools/qa/local-world.mjs';
@@ -69,22 +70,21 @@ async function main() {
     await gm.page.waitForSelector('.hs-launchers [data-hs-group="' + groupOf('game-master') + '"]', { timeout: 30000 });
     for (let i = 0; i < 30 && !(await menuLines(gm.page, groupOf('game-master'))).includes('game-master'); i++) await gm.page.waitForTimeout(1000);
     await pressBar(gm.page, 'game-master');
-    await gm.page.waitForSelector(WIN + ' .gm-part');
+    await throughLock(world, { page: gm.page, id: gmId });
     await shot(gm.page, 'gm-window');
     const noIcon = !(await menuLines(p.page, groupOf('game-master'))).includes('game-master') && !(await p.page.$('[data-hs-open="game-master"]'));
     const preloaded = WINDOW_CODE.test(await p.page.evaluate(() => [...document.querySelectorAll('link[rel=modulepreload]')].map((l) => l.href).join(' ')));
     step('GW-1 the GM has the icon and the window; a player has neither, and its page asked for none of the window', noIcon && !preloaded && !asked.player.length && asked.gm.length >= 2, JSON.stringify({ noIcon, preloaded, asked }));
 
     /* GW-2: the player on a real job. */
-    await p.page.click('[data-hs-open="skills-trade"]');
-    await p.page.waitForSelector('[data-hs-win="skills-trade"]');
-    const skill = await p.page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] [data-hs-act="open-skill"]').getAttribute('data-skill'));
-    await p.page.click('[data-hs-win="skills-trade"] [data-hs-act="open-skill"][data-skill="' + skill + '"]');
-    const row = await p.page.evaluate(() => { const b = document.querySelector('[data-hs-act="work-go"]:not([disabled])'); return b && b.getAttribute('data-id'); });
-    if (!row) throw Object.assign(new Error('no job a fresh hero can start in ' + skill), { harness: true });
-    await p.page.click('[data-hs-act="work-go"][data-id="' + row + '"]');
-    await p.page.waitForFunction((id) => document.querySelector('[data-hs-act="work-stop"][data-id="' + id + '"]'), row);
-    await p.page.click('[data-hs-open="skills-trade"]');
+    /* the Work window's Jobs board, by its key (tests/away-recap-world.mjs startWork) */
+    const row = 'fish_b0';
+    await p.showEveryWindow(); await p.page.keyboard.press('g');
+    await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-cat[data-jobs~="' + row + '"]');
+    await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-line[data-id="' + row + '"] .hw-jpick');
+    await p.page.click('.hw-job[data-id="' + row + '"] [data-hs-act="work-go"]:not([disabled])');
+    await p.page.waitForSelector('.hw-jobs-now.is-on');
+    await p.page.keyboard.press('g');
     await gm.page.click(WIN + ' [data-hs-act="gm-online"]');
     await gm.page.waitForSelector(WIN + ' .gm-pick');
     const listed = await gm.page.evaluate((w) => [...document.querySelectorAll(w + ' .gm-pick')].map((b) => b.textContent), WIN);
@@ -202,6 +202,7 @@ async function main() {
     await gm.page.waitForSelector(WIN + ' .gm-confirm:not([hidden])');
     await shot(gm.page, 'gm-confirm-ban');
     await gm.page.click(WIN + ' [data-hs-act="gm-yes"]');
+    await newCode(world, { page: gm.page, id: gmId });
     await saidIs(gm.page, /banned/);
     await p.reload().catch(() => {});
     const noticed = await p.page.waitForSelector('[data-banned-notice]', { timeout: 30000 }).then(() => true, () => false);
@@ -223,7 +224,7 @@ async function main() {
     let opened = false;
     for (let i = 0; i < 15 && !opened; i++) opened = (await menuLines(ph.page, groupOf('game-master'), { tap: true }).catch(() => [])).includes('game-master') || (await ph.page.waitForTimeout(1000), false);
     if (opened) opened = await pressBar(ph.page, 'game-master', { tap: true }).then(() => true, () => false);
-    await ph.page.waitForSelector(WIN + ' .gm-part', { timeout: 15000 }).catch(() => { opened = false; });
+    await throughLock(world, { page: ph.page, id: gmId }).catch(() => { opened = false; });
     await ph.page.waitForTimeout(600);   // the sheet's slide
     await shot(ph.page, 'gm-sheet-922x423');
     const reach = await ph.page.evaluate((w) => { const s = document.querySelector(w); if (!s) return null; const parts = [...s.querySelectorAll('.gm-part')]; return { parts: parts.length, wide: s.getBoundingClientRect().width <= innerWidth, heads: parts.map((x) => x.querySelector('.hs-sub').textContent) }; }, WIN);

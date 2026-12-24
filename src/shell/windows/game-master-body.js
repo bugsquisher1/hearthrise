@@ -8,7 +8,8 @@
 // until the server answers. A stop, a mute and a ban ask once more, naming the target. Refusals read through refusalText, never a code.
 // THE LOCK stands before all of it (game-master-lock.js, 2070-gm-lock.sql): no page is built until this session is unlocked, and what a page drew is
 // taken away when it locks.
-// THE PAGES of the window are the rows of PAGES below, one tab each: Players here, the live events in game-master-events.js. A new page is a
+// THE PAGES of the window are the rows of PAGES below, one tab each: Players here, the live events in game-master-events.js, notices to
+// the game and Discord in game-master-announce.js. A new page is a
 // module of its own (its patch, its act, an action prefix no other page has) and a row. It holds no rule: each of its calls opens with the
 // server's own door (hr_gm_open, 2027-03-13-gm-tools.sql), which refuses every account but a Game Master's and journals what it lets in.
 // One component, shown as a window on a desktop and a sheet on a phone (CLAUDE.md §1). The words of Reports and Rename:
@@ -25,12 +26,14 @@ import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline
 import { holdAsks } from '../armed-ask.js';
 import { reasonLabel } from '../../data/report-reasons.js';
 import { actEvents, patchEvents } from './game-master-events.js';
+import { ANNOUNCE } from './game-master-announce.js';
 import { ACCESS, actLock, patchLock, unlocked } from './game-master-lock.js';
 
 const MUTE_MINUTES = Object.freeze([[15, t('panes.t_15_minutes')], [60, t('panes.t_1_hour')], [1440, t('panes.t_1_day')], [10080, t('panes.t_1_week')]]);
 const PAGES = Object.freeze([
   { id: 'players', label: 'gmevents.tab_players', acts: 'gm-', html: () => SKELETON, patch: (root, ctx) => patchPlayers(root, ctx), act: null },
   { id: 'events', label: 'gmevents.tab_events', acts: 'ge-', html: () => '', patch: patchEvents, act: actEvents },
+  ANNOUNCE,
   ACCESS,
 ]);
 const OPEN = new WeakMap();   // an account -> the page its window shows

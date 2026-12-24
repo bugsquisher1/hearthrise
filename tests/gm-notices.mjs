@@ -128,6 +128,7 @@ const ARMS = {
     await no('a link in the game\'s words', { ...note, words: { en: 'See [[item:gold]] now.' } }, 'bad_marks');
     const seen = await send(db, { ...note, check: true });
     if (!seen.ok || await count(db) !== 0) bad.push('a check wrote a notice, or was answered ' + js(seen));
+    if (bad.length) return bad;
     const k = key(), first = await send(db, { at, idem: k }), again = await send(db, { at, idem: k });
     if (!first || first.ok !== true || !again || again.ok !== true || await count(db) !== 1) bad.push('a repeat of one key was answered ' + js(again) + ' and there are ' + await count(db) + ' notices');
     await no('a second shutdown', { at: at + HOUR }, 'shutdown_up');
@@ -154,7 +155,7 @@ const ARMS = {
     }
     if ((await sent(db)).length) bad.push('a refused text was sent');
     const c = await send(db, { at, min: 90, post: POST, check: true }), s = await send(db, { at, min: 90, post: POST }), out = await sent(db, 'POST'), sec = at / 1000;
-    const want = 'Taking the server down <t:' + sec + ':F> (<t:' + sec + ':R>) for about 1 hour 30 minutes. Go get a snack.';
+    const want = 'Taking the server down <t:' + sec + ':f> (<t:' + sec + ':R>) for about 1 hour 30 minutes. Go get a snack.';
     if (!s.ok || out.length !== 1 || out[0].body.content !== want) bad.push('Discord was sent ' + js(out) + ' for ' + js(s));
     if (c.post !== want) bad.push('the check showed ' + js(c.post));
     if (out[0] && js(out[0].body.allowed_mentions) !== '{"parse":[]}') bad.push('the post may ping: ' + js(out[0].body));
@@ -220,7 +221,7 @@ const ARMS = {
     if (p.length !== 1 || (await sent(db)).length !== 1) bad.push('a post Discord took was sent again');
     await move(db, s.notice.id, at + HOUR, 45);
     p = await sent(db, 'POST');
-    if (p.length !== 2 || !p[1].body.content.startsWith('New time. ') || !p[1].body.content.includes('<t:' + (at + HOUR) / 1000 + ':F>') || !p[1].body.content.includes('45 minutes')) bad.push('a move posted ' + js(p[1]));
+    if (p.length !== 2 || !p[1].body.content.startsWith('New time. ') || !p[1].body.content.includes('<t:' + (at + HOUR) / 1000 + ':f>') || !p[1].body.content.includes('45 minutes')) bad.push('a move posted ' + js(p[1]));
     if ((await sent(db, 'DELETE')).length) bad.push('the old post was deleted before the new one was up');
     await answer(db, p[1].id, 200, '{"id":"444"}'); await relay(db); await relay(db);
     let d = await sent(db, 'DELETE');

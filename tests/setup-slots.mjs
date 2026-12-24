@@ -350,11 +350,13 @@ const closeHunt = async (db, uid, sid) => {
   await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0`, [uid]);
 };
 
-/* What an account's hero holds of each item, wherever it is: the bag, the worn set, and what is on its way in a hunt. */
+/* What an account's hero holds of each item, wherever it is: the bag, the worn set, what is on its way in a hunt, and what an open hunt packed (hr_hunt packs
+   the kit's free shots, 1999: 50 arrows and 50 bolts left the bag at the door and read as lost). */
 const SUPPLIES = Object.freeze(['cooked_shrimp', 'shrimp', 'coarse_whetstone']);
 const unitsOf = (db, uid) => one(db, `select coalesce(jsonb_object_agg(item_id, n), '{}'::jsonb) from (select item_id, sum(n) as n from (
     select item_id, qty as n from public.player_inventory where user_id = $1 and slot = 0
     union all select item_id, 1 from public.player_equipment where user_id = $1 and slot = 0
+    union all select b.item_id, b.qty_left from public.hunt_bag b join public.hunt_sessions s on s.id = b.session_id and s.ended_at is null where b.user_id = $1 and b.slot = 0
     union all select item_id, 1 from public.hunt_equip_pending where user_id = $1 and slot = 0) u group by item_id having sum(n) > 0) v`, [uid]);
 
 /* GEAR CHANGED MID-HUNT, THEN A DEATH, through `door`: a Level 20 hero on a deadly ground with ten shrimp, on Bold, falls about five minutes in.
@@ -368,13 +370,13 @@ async function swapThenDie(db, door) {
   const eat = { action: { type: 'consume', id: 'cooked_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' };
   const hunt = async (helmAt) => {
     await pinNow(FROM);
-    await db.query("select setval('public.hr_test_uuid_seq', 3000, false)");   /* the dice, whichever arms ran first */
+    await db.query("select setval('public.hr_test_uuid_seq', 8000, false)");   /* the dice, whichever arms ran first: a roll that falls at 402 s from a full start and a short one alike (2260) */
     const h = await H.hunter(db, M, { deadly: true, level: 20, fromMs: FROM, gold: 0, keepKit: true, inv: { cooked_shrimp: 10, [BOOTS]: 1, [HELM]: 1 }, bag: [{ item: 'cooked_shrimp', qty: 10 }],
       options: { stance: 'balanced', supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat] },
       beforeEnter: async () => { await clearRate(db, uid); const r = await saveSetup(db, uid, 0, 'Tank'); if (!r || r.ok !== true) throw harnessError('saving Tank answered ' + JSON.stringify(r)); } });
     const units = await unitsOf(db, uid);
     let r, mid = null;
-    for (let t = 10000; t <= 420000; t += 10000) {   /* (to seven minutes: a tank's starting bar holds Stand Fast since 2026-12-23, so it falls at about five) */
+    for (let t = 10000; t <= 480000; t += 10000) {   /* (to eight minutes: a tank's starting bar holds Stand Fast since 2026-12-23, so it falls at about seven) */
       await pinNow(h.from + t);
       const res = await M.HS.settleHunt({ exec, user: uid, slot: 0, grounds: H.groundsOf(M), atMs: h.from + t, ...(door.project ? { mode: door.mode, bucket: null, project: true, live: true } : { mode: door.mode, session: h.sid }) });
       if (!res || (res.outcome !== 'paid' && !['no_hunt', 'below_min_span'].includes(res.reason))) out.push(door.name + ': the settle at +' + t + ' answered ' + JSON.stringify(res).slice(0, 160));

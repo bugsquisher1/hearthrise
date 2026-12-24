@@ -4,7 +4,7 @@
 //   clanBossOf(cs)                 the `clan_boss` section, bounded, or null while the server sends none (clan_boss off for this account)
 //   callClanBoss(account, cs)      ONE hr_clan_boss_call: the clan's fight of the week, by its leader or an officer
 //   enterClanBoss(account, cs)     ONE hr_clan_boss_enter: this hero, or its whole party in town, into his room
-//   claimPiece(account, cs, n)     ONE hr_clan_boss_claim: piece `n` of the Spoils, or null to withdraw
+//   claimSpoil(account, cs, n)     ONE hr_clan_boss_claim: piece `n` of the Spoils, or null to withdraw
 //   collectCaches(account, cs)     ONE hr_clan_boss_collect: every cache the fight time earned and not taken, to Storage
 //   followFight(cs)                the section read again while its page stands open, at most once a minute
 //
@@ -51,7 +51,7 @@ export function enterClanBoss(account, cs) {
   const peers = usable(account, cs) ? partyPeersOf(account, cs) : [];
   return press(account, cs, 'clan_boss_enter', 'hr_clan_boss_enter', () => peers, async () => { for (const o of peers) await settleTownActivity(o); });
 }
-export const claimPiece = (account, cs, n) => press(account, cs, 'clan_boss_claim', 'hr_clan_boss_claim', () => [], null, { p_piece: n });
+export const claimSpoil = (account, cs, n) => press(account, cs, 'clan_boss_claim', 'hr_clan_boss_claim', () => [], null, { p_piece: n });
 export const collectCaches = (account, cs) => press(account, cs, 'clan_boss_collect', 'hr_clan_boss_collect', () => mine(account));
 
 /* THE FIGHT MOVES WITHOUT THIS HERO: other members' parties empty his Health and claim his Spoils, and a hero in town gets no answers. While the page

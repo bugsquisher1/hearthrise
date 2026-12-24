@@ -76,8 +76,7 @@ const blessAsked = (sc) => !!sc.asked && /^(bless|spare|room):|^leave$/.test(sc.
 
 /* Why Hunt again has nothing to send: a room's one door (a call's fee, a hall's key, the World Boss panel), or an old hunt that kept no settings. */
 export const againOffWords = (cur, cs) => {
-  if (cur.hunt === WORLD_BOSS.hunt) return (worldBossOf(cs) || {}).live ? refusalWords('world_boss_only') : t('boss.over');
-  if (cur.hunt === CLAN_BOSS.hunt) return refusalWords('clan_boss_only');
+  if (cur.hunt === WORLD_BOSS.hunt || cur.hunt === CLAN_BOSS.hunt) return cur.hunt === CLAN_BOSS.hunt ? refusalWords('clan_boss_only') : (worldBossOf(cs) || {}).live ? refusalWords('world_boss_only') : t('boss.over');
   const run = runRulesOf(cur.hunt);   // a run starts only at its own door, the Tower window's tabs
   if (run) return run.family === 'catacomb' ? t('catacomb.again_off') : t('tower.again_off');
   const room = roomOfHunt(cur.hunt);

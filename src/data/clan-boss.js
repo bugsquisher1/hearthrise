@@ -48,7 +48,7 @@ export const CLAN_BOSS_GROUNDS = freeze({
   }),
 });
 export const CLAN_BOSS_HUNTS = freeze([freeze({
-  id: CLAN_BOSS.hunt, region: 'greenhaven', name: 'The Great Drain', theme: 'Clan boss',
+  id: CLAN_BOSS.hunt, region: 'greenhaven', name: 'The Great Drain', theme: 'Clan Boss',
   worldBoss: true, band: freeze([CLAN_BOSS.minLevel, 200]), spawns: freeze([freeze({ monster: CLAN_BOSS.monster, w: 1 })]),
   family: 'Vermin', art: 'rat_king', travelS: 0, pull: 1, respawnMs: 15000 })]);
 
@@ -58,7 +58,7 @@ export const CLAN_BOSS_HUNTS = freeze([freeze({
 const quiet = freeze({ formation: true, worldBoss: true, gp: freeze([0, 0]), drops: freeze([]) });
 export const CLAN_BOSS_MONSTERS = freeze({
   rat_king_clan: freeze({ name: 'Rat King', icon: '👑', tier: 3, level: 41, cls: 'vermin', family: 'Vermin', ...quiet, boss: true, role: 'brute',
-    elements: freeze({ ember: 25, frost: -15, poison: 50 }), spells: freeze([]),
+    elements: freeze({ ember: 25, frost: -15, poison: 50 }),
     gp: freeze([90, 110]), hp: 6000, atk: 60, aim: 60, evasion: 30, def: 10, xp: 1000, speed: 2800,
     phases: freeze({ addsPm: 500, enragePm: 250, enrageAtkPm: 1400, guardPm: 1000 }) }),
   drain_rat_clan: freeze({ name: 'Drain Rat', icon: '🐀', tier: 2, level: 41, cls: 'vermin', family: 'Vermin', ...quiet, add: true, role: 'stalker',

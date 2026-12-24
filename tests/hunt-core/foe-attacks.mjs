@@ -14,6 +14,7 @@
 //   lore          a win on each Risk is counted (src/core/attack-lore.js), never by a boss on another list
 //   switch        off (ATTACK_SWITCH, as it ships) no creature has an attack, no called room changes and no condition about one is offered
 //   called        the called Rat King uses the ground's three in place of his row's spells, at the called numbers, and his adds are as written
+//   broken        an attack Broken by a clan is gone from the clan Rat King's row in that fight alone, and nothing else of him changes
 //   even          an attack is as strong from an enraged boss as from a fresh one; a plain spell is not
 //   hush          a Silenced monster still starts its attack, and starts no plain spell
 //   report        the hunt report counts what the party met and what its Counter met, each once, the same however the windows are cut
@@ -378,6 +379,16 @@ cases.switch = (M) => {
   return on[0].includes('drain_ambush') && on[1] === 'enemy_hiding,enemy_in_shell,enemy_healing,party_poisoned' ? null : 'CONTROL: on, they are ' + JSON.stringify(on);
 };
 
+cases.broken = (M) => {
+  const play = M.rows.huntPlayOf('great_drain'), rowsOf = (list) => M.rows.swingRows('great_drain', play, true, list), king = (list) => rowsOf(list).rat_king_clan;
+  const all = M.MS.castsOf(king(undefined));
+  if (all.length !== 3) return 'the clan Rat King starts with ' + all;
+  if (rowsOf([]) !== rowsOf(undefined)) return 'a fight with nothing Broken plays other rows';
+  if (M.MS.castsOf(king([all[1]])).join() !== [all[0], all[2]].join()) return 'one Broken attack leaves ' + M.MS.castsOf(king([all[1]]));
+  if (M.MS.castsOf(king(all)).length) return 'every attack Broken still leaves ' + M.MS.castsOf(king(all));
+  if (['hp', 'atk', 'def', 'xp'].some((k) => king(all)[k] !== king(undefined)[k])) return 'a break changed more than his attacks';
+  return M.MS.castsOf(king(undefined)).length === 3 ? null : 'a break in one clan\'s fight reached another\'s';
+};
 cases.called = (M) => {
   const t = M.rows.huntPlayOf('millrace_sewer_called').monsters, king = t && t.rat_king_called, own = M.MONSTERS.rat_king_called;
   if (!king) return 'the called room plays no table of its own';
@@ -496,6 +507,7 @@ const mutants = [
   { name: 'a boss beaten is not written', case: 'play', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '  for (const op of bossWinOps(s.bossWins)) progress.push(op);\n', '']] },
   { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'export const attacksOf = (kind) => (ATTACK_SWITCH.live === true && ', 'export const attacksOf = (kind) => (']] },
   { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || ATTACK_SWITCH.live === true', 'true']] },
+  { name: 'a Broken attack is still used', case: 'broken', edits: [['src/core/hunt/play-rows.js', '!broken.includes(id)', 'true']] },
   { name: 'the called Rat King keeps his old spells', case: 'called', edits: [['src/core/hunt/play-rows.js', ' || callTable(groundId)', '']] },
   { name: 'the called numbers are the ground ones', case: 'called', edits: [['src/data/foe-attacks.js', '...FOE_ATTACK_SPELLS[id], ...c.rows[id]', '...FOE_ATTACK_SPELLS[id]']] },
   { name: 'enrage raises an attack', case: 'even', edits: [[S, 'attackHit(inst, monsterMaxHit(plainRow))', 'attackHit(inst, monsterMaxHit(row))']] },

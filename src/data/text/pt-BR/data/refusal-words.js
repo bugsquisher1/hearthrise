@@ -211,7 +211,7 @@ export const REFUSAL_WORDS = {
   'Enter from the Clan window': 'Entre pela janela Clã',
   'Clan Boss not active': 'Chefe do Clã indisponível',
   'The Rat King has not been called': 'O Rei dos Ratos não foi chamado',
-  'Clan leader or Officer only': 'Só o líder do clã ou um oficial',
+  'Clan Leader or Officer only': 'Só o líder do clã ou um oficial',
   'The clan is already fighting the Rat King': 'O clã já está lutando contra o Rei dos Ratos',
   'Already called this week': 'Já chamado nesta semana',
   'Level too low for the Clan Boss': 'Nível baixo demais para o Chefe do Clã',

@@ -763,7 +763,7 @@ export const MORE_WORDS = {
   'The Mill Pond': 'O Lago do Moinho',
   'World boss': 'Chefe mundial',
   'The Great Drain': 'O Grande Bueiro',
-  'Clan boss': 'Chefe do clã',
+  'Clan Boss': 'Chefe do Clã',
   'Swipe': 'Patada',
   'Slam': 'Pancada',
   'Mossback\'s Claw': 'Garra de Costas-de-musgo',

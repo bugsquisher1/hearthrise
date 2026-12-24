@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/crew.js';
 import '../../data/text/late/clan.js';
+import '../../data/text/late/clanboss.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr, text } from '../../render/paint.js';
 import { gold, whole } from '../../render/format.js';

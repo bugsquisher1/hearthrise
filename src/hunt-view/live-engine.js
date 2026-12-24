@@ -234,8 +234,7 @@ export function createLiveEngine(o) {
     /* A LIVE EVENT and A TAVERN ROUND (hunt_live.instance.live_xp, .round_bonus): each member's windows by key, the server's own */
     const [lx, rb] = [live.instance.live_xp, live.instance.round_bonus].map((w) => (w && typeof w === 'object' ? w : null));
     const s = {
-      broken: Array.isArray(live.instance.broken_attacks) ? live.instance.broken_attacks.map(String) : null,   // the clan boss's Broken attacks, the server's own
-      towerFloor, sessionMode: typeof where.ground.mode === 'string' ? where.ground.mode : undefined,
+      towerFloor, sessionMode: typeof where.ground.mode === 'string' ? where.ground.mode : undefined, broken: Array.isArray(live.instance.broken_attacks) ? live.instance.broken_attacks.map(String) : null,   // a clan boss's Broken attacks
       instance: String(live.instance.id),
       world, next: Number(live.instance.next_swing_at_ms), where, sides, items: fight,
       /* A restarted instance's fresh world counts on from its stored swing (combat-sim.js worldSwing):

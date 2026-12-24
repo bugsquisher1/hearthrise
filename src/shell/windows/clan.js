@@ -118,6 +118,9 @@ async function load(ctx, body, st, timed = false, own = false) {
   try { r = await readRoster(ctx.account); } finally { st.loading = false; }
   /* the window's own read found this account in another clan, or in none: the last press's words were about the old one */
   if (own && r.ok && st.roster && (r.clan && r.clan.id) !== (st.roster.clan && st.roster.clan.id)) st.msg = '';
+  /* the hero's Clan Boss section reads the clan and the rank, and a clan's verbs name the account, not a hero: read it again when either moved */
+  const moved = r.ok && !!st.roster && ((r.clan && r.clan.id) !== (st.roster.clan && st.roster.clan.id) || r.role !== st.roster.role);
+  if (moved && ctx.character.read('clan_boss')) ctx.character.load().catch(() => false);
   st.roster = r.ok ? r : st.roster;
   if (!r.ok) st.msg = refusalWords(r.error, 'clan');
   if (r.ok && !r.clan && (!timed || st.list === null)) {

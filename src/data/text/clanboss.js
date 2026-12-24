@@ -47,7 +47,7 @@ export const CLAN_BOSS_TEXT = Object.freeze({
   your_claim: 'Claimed Piece',
   none: 'None',
   roll_bonus: 'Roll Bonus',
-  roll_tip: 'Members who claim the same piece roll 1–{max}. Each lost roll adds +{each} to the next. Winning a piece resets the bonus.',
+  roll_tip: 'Members who claim the same piece roll 1–{max}. Each lost roll adds +{each} to the next, until a win resets the bonus.',
   claim: 'Claim',
   withdraw: 'Withdraw',
   short: 'Requires {time} of fight time',

@@ -131,6 +131,19 @@ async function doorArm(boot) {
   v = await enter(db, A, k);
   if (v.replayed !== true || await num(db, 'select size from public.hr_clan_boss_fights') !== c.hoursEach * c.pointsPartyHour) bad.push('CB-DOOR the same key again answered ' + short(v) + ', his Health ' + await num(db, 'select size from public.hr_clan_boss_fights'));
 
+  /* A CLAN DISBANDED AND FOUNDED AGAIN is not a second fight that week, and what its fall left is still its members' */
+  await db.query('begin');
+  await db.query('delete from public.clans where id = $1', [clan]);
+  await db.query('delete from public.clan_members where user_id in ($1, $2, $3)', [A, B, C]);
+  await clanOf(db, A);
+  if ((await call(db, A)).ok !== true) bad.push('CB-REFOUND the new clan\'s Call was refused');
+  await refuse('a member of a disbanded clan, in its new one', enter(db, A), 'clan_boss_other_clan');
+  await db.query('update public.hr_clan_boss_fighters set fight_ms = $1, milli = 5000', [2 * HOUR]);
+  await db.query('update public.hr_clan_boss_fights set size = 1 where clan_id is null');
+  await tick(db);
+  if (await num(db, 'select count(*) from public.hr_clan_boss_fights where clan_id is null and fell_at is not null') !== 1 || await num(db, 'select count(*) from public.hr_clan_boss_fighters where may_claim') !== 1) bad.push('CB-REFOUND a disbanded clan\'s fight was lost');
+  await db.query('rollback');
+
   await scope(db, 'off');
   await closed('closed under a hunt');
   await tick(db);
@@ -253,6 +266,7 @@ const MUTANTS = [
   { name: 'every door opens his room', arm: 'door', fn: F('hr_hunt_admit', 'uuid,integer,text'), find: "if current_setting('hr.clan_boss', true) is distinct from p_hunt then", repl: 'if false then', want: /CB-DOOR the ordinary door/ },
   { name: 'a refused four stays in', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'and public.hr_level_of(h.user_id, h.slot) < r.min_level', repl: 'and h.slot = p_slot and public.hr_level_of(h.user_id, h.slot) < r.min_level', want: /CB-DOOR a four with one under/ },
   { name: 'a member joins after the Call', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'm.joined_at > f.starts', repl: 'false', want: /CB-DOOR a member who joined/ },
+  { name: 'a new clan is a second fight', arm: 'door', fn: F('hr_clan_boss_enter', 'integer,uuid'), find: 'x.user_id is not null and x.fight_id <> f.id', repl: 'false', want: /CB-DOOR a member of a disbanded clan/ },
   { name: 'a fall pays by a flat rate', arm: 'door', fn: F('hr_clan_boss_points', 'integer,integer'), find: 'p_step - public.hr_clan_boss_called(p_level)', repl: '0', want: /CB-DATA a fall/ },
   { name: 'a closed switch leaves heroes in his room', arm: 'door', fn: TICK, find: 'perform public.hr_hunt_leave_pending(s.user_id, s.slot);', repl: 'null;', want: /CB-OFF a four stayed/ },
   { name: 'a settle forgets the points before it', arm: 'fight', fn: CREDIT, find: 'set milli = h.milli + ', repl: 'set milli = ', want: /CB-/ },

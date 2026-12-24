@@ -64,8 +64,10 @@ function groundDropsOn(groundId, base) {
 /* On the Danger scale on a formula ground (monster-formula.js) every monster on its role's derived row (rewards read play.monsters: a
    derived row keeps its drops, coin and XP); anywhere else the play's own (null: the catalogue). */
 export function swingRows(groundId, play, onScale, broken) {
-  const rows = onScale && formulaOn(groundId) ? formulaTable(groundId, play.monsters || MONSTERS) : play.monsters;
-  return Array.isArray(broken) && broken.length ? withoutBroken(rows, broken) : rows;
+  return Array.isArray(broken) && broken.length ? withoutBroken(ownRows(groundId, play, onScale), broken) : ownRows(groundId, play, onScale);
+}
+function ownRows(groundId, play, onScale) {
+  return onScale && formulaOn(groundId) ? formulaTable(groundId, play.monsters || MONSTERS) : play.monsters;
 }
 
 /* THE CLAN BOSS WITH HIS BROKEN ATTACKS LEFT OUT (src/data/clan-boss.js; `broken`: the attack ids the server read for this clan's fight): one he

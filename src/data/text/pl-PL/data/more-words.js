@@ -773,7 +773,7 @@ export const MORE_WORDS = {
   'The Mill Pond': 'Młyński Staw',
   'World boss': 'Boss świata',
   'The Great Drain': 'Wielki Odpływ',
-  'Clan boss': 'Boss klanu',
+  'Clan Boss': 'Boss klanu',
   'Swipe': 'Cios łapą',
   'Slam': 'Miażdżące uderzenie',
   'Mossback\'s Claw': 'Pazur Mossbacka',

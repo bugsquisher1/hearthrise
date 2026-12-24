@@ -821,7 +821,7 @@ export const REFUSAL_WORDS = Object.freeze({
   clan_boss_only: 'Enter from the Clan window',
   clan_boss_closed: 'Clan Boss not active',
   clan_boss_none: 'The Rat King has not been called',
-  clan_boss_rank: 'Clan leader or Officer only',
+  clan_boss_rank: 'Clan Leader or Officer only',
   clan_boss_open: 'The clan is already fighting the Rat King',
   clan_boss_called: 'Already called this week',
   clan_boss_level: 'Level too low for the Clan Boss',

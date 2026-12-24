@@ -10,6 +10,7 @@
 // fought), and after his fall the Spoils with the claims on them. Every number is the server's; the window decides nothing.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/boss.js';
+import '../../data/text/late/clan.js';
 import '../../data/text/late/clanboss.js';
 import { IK } from '../../render/iron-kit.js';
 import { attr } from '../../render/paint.js';
@@ -21,7 +22,7 @@ import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { ABILITY_DIR } from '../../data/item-art.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
-import { callClanBoss, claimPiece, clanBossOf, collectCaches, enterClanBoss, followFight } from '../../session/clan-boss.js';
+import { callClanBoss, claimSpoil, clanBossOf, collectCaches, enterClanBoss, followFight } from '../../session/clan-boss.js';
 import { settleBossEdge } from '../../session/world-boss.js';
 import { refusalWords } from '../intent-words.js';
 import { levelWords, pieceName, standingWord, traitWords } from '../piece-words.js';
@@ -41,6 +42,7 @@ export function hasBoss(cs) {
 /** A piece of the Spoils in the shape piece-words.js reads. */
 const pieceOf = (s) => ({ id: String(s.n), base: s.base, slot: s.slot || '', rarity: s.rarity, traits: s.traits, signature: s.signature, il: s.il });
 
+const pressWords = (s) => (s.press === 'claim' ? t('clanboss.claim') : t('clanboss.withdraw'));
 const claimTip = () => t('clanboss.claim_tip', { time: hoursTime(CLAN_BOSS.rewardHours * 3600000) });
 
 /** Why this hero can't be sent now, or ''. The server decides again. */
@@ -119,7 +121,7 @@ function spoilHtml(ctx, s, off) {
   const p = s.piece, sub = [standingWord(p), levelWords(p)].filter(Boolean).join(' · '), says = s.won ? s.won.filter(Boolean).join(' · ') : s.claims.length ? s.claims.join(', ') : t('clanboss.no_claims');
   return '<div class="so-sp' + (s.mine ? ' is-mine' : '') + '" data-hs-act="cb-piece" data-n="' + s.n + '">' + IK.sock({ icon: srcOf(ctx, p.base), rarity: TIER[p.rarity], v: 0 }) + '<div><b class="is-' + p.rarity + '">' + esc(pieceName(p)) + '</b><small>' + esc(sub) + '</small></div>'
     + '<span title="' + esc(s.won ? '' : t('clanboss.claimed_by')) + '">' + esc(says) + '</span><span class="so-sp-a">'
-    + (s.press ? IK.btn(t('clanboss.' + s.press), { act: 'cb-claim', off, attrs: { 'data-n': s.press === 'claim' ? s.n : 'none' } }) : '') + '</span></div>';
+    + (s.press ? IK.btn(pressWords(s), { act: 'cb-claim', off, attrs: { 'data-n': s.press === 'claim' ? s.n : 'none' } }) : '') + '</span></div>';
 }
 const rewardHtml = (ctx, [label, says, item, rarity, tip]) => '<div class="so-at is-pay"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + IK.sock({ icon: srcOf(ctx, item), rarity, v: 0 }) + '<div><b>' + esc(label) + '</b><small>' + esc(says) + '</small></div></div>';
 const rewardRow = (c) => IK.sec(t('clanboss.your_reward')) + IK.row(itemName(c.item), '×' + whole(c.qty), { tone: 'gold' });
@@ -157,7 +159,7 @@ export function patchBoss(host, ctx, st, callWords) {
   const off = st.pending;
   draw(host, head(monsterName(CLAN_BOSS.of)) + dl([...(m.health ? [[t('clanboss.health'), m.health.words]] : []), ...m.facts, ...m.rewards])
     + (m.spoils ? head(t('clanboss.spoils')) + listOf(m.spoils.map((s) => line(pieceName(s.piece), [standingWord(s.piece), traitWords(s.piece), s.won ? s.won.filter(Boolean).join(' · ') : s.claims.join(', ') || t('clanboss.no_claims')].filter(Boolean).join(' · '),
-      s.press ? tool(t('clanboss.' + s.press), 'cb-claim', off, ' data-n="' + (s.press === 'claim' ? s.n : 'none') + '"') : ''))) + (m.claims.length ? dl(m.claims) : '')
+      s.press ? tool(pressWords(s), 'cb-claim', off, ' data-n="' + (s.press === 'claim' ? s.n : 'none') + '"') : ''))) + (m.claims.length ? dl(m.claims) : '')
       : m.attacks.length ? head(t('clanboss.attacks')) + listOf(m.attacks.map((a) => line(a.name, a.says + ' · ' + a.words))) : '')
     + (m.members.length ? head(t('clanboss.damage')) + listOf(m.members.map((x) => line(x.name, x.level + ' · ' + x.time + ' · ' + x.part))) : '')
     + (m.collect ? dl([[itemName(m.collect.item), '×' + whole(m.collect.qty)]]) : '') + (m.send && m.send.why ? '<p class="hcl-explain">' + esc(m.send.why) + '</p>' : '')
@@ -180,7 +182,7 @@ export function actBoss(ctx, action, ev, el, wait, run, pending) {
   if (pending || !b) return true;
   if (action === 'cb-call') return wait('boss-call', t('clanboss.call_ask'), t('clanboss.call_yes'), () => run(callClanBoss(account, cs), ''));
   if (action === 'cb-enter') run(enterClanBoss(account, cs), '');
-  else if (action === 'cb-claim') { const n = Number(el.getAttribute('data-n')); run(claimPiece(account, cs, Number.isInteger(n) && n > 0 ? n : null), ''); }
+  else if (action === 'cb-claim') { const n = Number(el.getAttribute('data-n')); run(claimSpoil(account, cs, Number.isInteger(n) && n > 0 ? n : null), ''); }
   else if (action === 'cb-collect') run(collectCaches(account, cs), (r) => (r && r.paid ? t('clanboss.got', { item: itemName(r.paid.item), n: whole(r.paid.qty) }) : ''));
   else return false;
   return true;

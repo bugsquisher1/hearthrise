@@ -18,7 +18,7 @@ export function attackProblems({ FOE_ATTACKS, FOE_ATTACK_SPELLS, CALL_ATTACKS },
     }
   }
   for (const [kind, c] of Object.entries(CALL_ATTACKS)) {
-    if (!own(monsters, kind) || monsters[kind].called !== true) out.push(kind + ' is no called monster');
+    if (!own(monsters, kind) || (monsters[kind].called !== true && monsters[kind].worldBoss !== true)) out.push(kind + ' is no called monster');
     const of = own(FOE_ATTACKS, c.of) ? FOE_ATTACKS[c.of].map((a) => a.id) : [];
     if (!of.length || Object.keys(c.rows).sort().join() !== of.slice().sort().join()) out.push(kind + ' does not give each attack of ' + c.of + ' its number');
     for (const [id, r] of Object.entries(c.rows)) for (const [k, v] of Object.entries(r)) {

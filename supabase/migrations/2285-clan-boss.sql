@@ -95,7 +95,7 @@ create table if not exists public.hr_clan_boss_attacks (
 );
 create table if not exists public.hr_clan_boss_fights (
   id         uuid primary key default gen_random_uuid(),
-  clan_id    uuid not null references public.clans (id) on delete cascade,
+  clan_id    uuid references public.clans (id) on delete set null,   -- null: the clan is gone. Its fight stays, or a clan left and founded again would fight twice a week
   week       timestamptz not null,
   starts     timestamptz not null default now(),
   ends       timestamptz not null check (ends > starts),
@@ -169,7 +169,7 @@ begin
 end $mig$;
 comment on table public.hr_clan_boss_rule is '2285-clan-boss.sql: the clan boss''s numbers (src/data/clan-boss.js, danger.js EVENT_GROUNDS). One row. Names no player.';
 comment on table public.hr_clan_boss_attacks is '2285-clan-boss.sql: his attacks, each one''s Counter and how often a full party''s share must counter it to Break it (src/data/clan-boss.js, foe-attacks.js). Names no player.';
-comment on table public.hr_clan_boss_fights is '2285-clan-boss.sql: one clan''s fight of one week: his Health, what is Broken, when he fell and when the claims end. The clan''s; goes with it.';
+comment on table public.hr_clan_boss_fights is '2285-clan-boss.sql: one clan''s fight of one week: his Health, what is Broken, when he fell and when the claims end. It outlives the clan, for its members'' one fight a week and their Spoils.';
 comment on table public.hr_clan_boss_fighters is '2285-clan-boss.sql: what one account put in to one fight (thousandths of a point), its time, its countered attacks and the caches it took.';
 comment on table public.hr_clan_boss_spoils is '2285-clan-boss.sql: the pieces a fall left, and who won each.';
 comment on table public.hr_clan_boss_claims is '2285-clan-boss.sql: the one piece an account claimed of a fight, and its roll.';
@@ -196,7 +196,12 @@ insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, w
   ('hr_clan_boss_fighters', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.'),
   ('hr_clan_boss_claims', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.'),
   ('hr_clan_boss_luck', 'user_id', 'fk', 'own', '{}', '{}', 'Theirs. Goes with the account by its foreign key.'),
-  ('hr_clan_boss_spoils', 'winner', 'fk', 'own', '{}', '{}', 'The piece they won. The clan''s row stays without the id; the foreign key empties it.')
+  ('hr_clan_boss_spoils', 'winner', 'clear', 'own', '{winner_name}', '{}', 'The piece they won. The clan''s row stays without the id or the name.'),
+  ('hr_clan_boss_fights', 'id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hr_clan_boss_fights', 'clan_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hr_clan_boss_fighters', 'fight_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hr_clan_boss_claims', 'fight_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hr_clan_boss_spoils', 'fight_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
 -- ── §2 THE HELPERS (internal) ────────────────────────────────────────────────
@@ -228,6 +233,14 @@ returns jsonb language sql stable security definer set search_path = public, pg_
     select f.broken from public.hr_clan_boss_fighters x join public.hr_clan_boss_fights f on f.id = x.fight_id where x.user_id = p_user order by x.week desc limit 1) q
    cross join lateral jsonb_array_elements(q.broken) e
 $fn$;
+
+/* A line in the clan's chat; none once the clan is gone. */
+create or replace function public.hr_clan_boss_say(p_clan uuid, p_from text, p_body text)
+returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
+begin
+  -- CLAN-BOSS (2285-clan-boss.sql)
+  if p_clan is not null then perform public.hr_clan_notice(p_clan, p_from, p_body); end if;
+end $fn$;
 
 /* ONE SETTLE'S CREDIT, called by hr_hunt_apply_instance for his room only, after every member landed. A party's falls and countered attacks are on each of
    its heroes' reports alike, so the account takes its heroes' most, never their sum. Past the fall, the end or the eighth hour nothing counts. */
@@ -349,7 +362,7 @@ begin
               'rarity', s.rarity, 'traits', s.traits, 'signature', s.signature_id, 'roll', v_roll)));
     v_name := public.hr_social_name(v_w);
     update public.hr_clan_boss_spoils q set winner = v_w, winner_name = v_name, won_roll = v_roll where q.fight_id = p_fight and q.n = s.n;
-    perform public.hr_clan_notice(f.clan_id, v_name, 'won ' || coalesce((select i.name from public.hr_items i where i.item_id = s.base), 'a piece') || ' from the Rat King'
+    perform public.hr_clan_boss_say(f.clan_id, v_name, 'won ' || coalesce((select i.name from public.hr_items i where i.item_id = s.base), 'a piece') || ' from the Rat King'
       || case when v_roll is null then '.' else ' with a roll of ' || v_roll || '.' end);
   end loop;
   -- the luck: every fighter who rolled and won nothing, and every winner
@@ -384,6 +397,8 @@ begin
       on conflict (user_id, session_id) do update set home_at = coalesce(x.home_at, excluded.home_at), last_at = now();
     v_home := v_home + 1;
   end loop;
+  -- the names on a fight nobody is shown any more (the section's 14 days) go, so a deleted account's name does not stay on it
+  update public.hr_clan_boss_fights q set board = '[]'::jsonb, broken = '[]'::jsonb where q.closed_at < now() - interval '14 days' and (q.board <> '[]'::jsonb or q.broken <> '[]'::jsonb);
   -- (2) THE FIGHTS
   for f in select q.* from public.hr_clan_boss_fights q where q.closed_at is null order by q.id for update loop
     if f.fell_at is not null then
@@ -404,7 +419,7 @@ begin
       select public.hr_social_name(x.user_id) into v_by from public.hr_clan_boss_fighters x where x.fight_id = f.id
        order by coalesce((x.countered->>a.attack_id)::bigint, 0) desc, x.user_id limit 1;
       f.broken := f.broken || jsonb_build_array(jsonb_build_object('id', a.attack_id, 'by', v_by, 'at', now()));
-      perform public.hr_clan_notice(f.clan_id, v_by, 'broke the Rat King''s ' || case a.attack_id when 'drain_ambush' then 'Drain Ambush' when 'sewer_fever' then 'Sewer Fever' else 'Tail Lash' end
+      perform public.hr_clan_boss_say(f.clan_id, v_by, 'broke the Rat King''s ' || case a.attack_id when 'drain_ambush' then 'Drain Ambush' when 'sewer_fever' then 'Sewer Fever' else 'Tail Lash' end
         || '. He cannot use it against the clan again this week.');
     end loop;
     select coalesce(jsonb_agg(jsonb_build_object('u', x.user_id, 'name', public.hr_social_name(x.user_id), 'level', x.level, 'heroes', x.heroes, 'ms', x.fight_ms,
@@ -415,7 +430,7 @@ begin
       v_n := public.hr_clan_boss_lay(f.id);
       update public.hr_clan_boss_fights q set dealt = v_sum, counts = v_counts, broken = f.broken, board = v_board, fell_at = least(now(), q.ends),
              claims_end = case when v_n > 0 then now() + make_interval(hours => r.claim_hours) end, closed_at = case when v_n = 0 then now() end where q.id = f.id;
-      perform public.hr_clan_notice(f.clan_id, 'Rat King', 'fell in the Great Drain. '
+      perform public.hr_clan_boss_say(f.clan_id, 'Rat King', 'fell in the Great Drain. '
         || case when v_n = 0 then 'Collect your caches.' when v_n = 1 then '1 piece can be claimed for ' || r.claim_hours || ' hours.' else v_n || ' pieces can be claimed for ' || r.claim_hours || ' hours.' end);
       v_done := v_done + 1;
       continue;
@@ -423,10 +438,10 @@ begin
     v_left := case when f.size = 0 then 100 else ceil(100.0 * (f.size - v_sum) / f.size) end;
     -- a closed hunt's last settle lands a few minutes after the end
     if f.ends < now() - interval '15 minutes' then
-      perform public.hr_clan_notice(f.clan_id, 'Rat King', 'left the Great Drain with ' || v_left || '% Health.');
+      perform public.hr_clan_boss_say(f.clan_id, 'Rat King', 'left the Great Drain with ' || v_left || '% Health.');
       f.closed_at := now(); v_done := v_done + 1;
     elsif not f.told and f.ends - make_interval(hours => r.join_close_hours + 12) <= now() then
-      perform public.hr_clan_notice(f.clan_id, 'Rat King', 'has ' || v_left || '% Health. Members who have not fought can join for 12 more hours.');
+      perform public.hr_clan_boss_say(f.clan_id, 'Rat King', 'has ' || v_left || '% Health. Members who have not fought can join for 12 more hours.');
       f.told := true;
     end if;
     update public.hr_clan_boss_fights q set dealt = v_sum, counts = v_counts, broken = f.broken, board = v_board, told = f.told, closed_at = f.closed_at
@@ -496,7 +511,6 @@ begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then return public.hr_note_rejection(p_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
   if p_idem is null then return public.hr_note_rejection(p_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
-  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   perform pg_advisory_xact_lock(hashtextextended('hr:clan_boss:' || v_uid::text, 0));
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, p_verb);
   if v_r is not null then
@@ -522,6 +536,7 @@ returns jsonb language plpgsql security definer set search_path = public, pg_cat
 declare c_verb constant text := 'clan_boss_call'; v_uid uuid := auth.uid(); v_r jsonb; r public.hr_clan_boss_rule%rowtype; m public.clan_members%rowtype; v_id uuid; v_no text;
 begin
   -- CLAN-BOSS (2285-clan-boss.sql §4): one fight a clan a week, by its leader or an officer.
+  if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
   select * into r from public.hr_clan_boss_rule q where q.id;
@@ -546,6 +561,7 @@ declare
   v_r jsonb; v_no jsonb; v_party uuid; v_who text; v_lv int; v_n int; v_was int;
 begin
   -- CLAN-BOSS (2285-clan-boss.sql §4): THE DOOR. Contract and refusals: this file's header.
+  if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
   select * into r from public.hr_clan_boss_rule q where q.id;
@@ -610,6 +626,7 @@ returns jsonb language plpgsql security definer set search_path = public, pg_cat
 declare c_verb constant text := 'clan_boss_claim'; v_uid uuid := auth.uid(); v_r jsonb; r public.hr_clan_boss_rule%rowtype; f public.hr_clan_boss_fights%rowtype; x public.hr_clan_boss_fighters%rowtype;
 begin
   -- CLAN-BOSS (2285-clan-boss.sql §4): one piece an account, changed or withdrawn until the claims end.
+  if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
   select * into r from public.hr_clan_boss_rule q where q.id;
@@ -634,6 +651,7 @@ returns jsonb language plpgsql security definer set search_path = public, pg_cat
 declare c_verb constant text := 'clan_boss_collect'; v_uid uuid := auth.uid(); v_r jsonb; r public.hr_clan_boss_rule%rowtype; x public.hr_clan_boss_fighters%rowtype; v_due int; v_item text;
 begin
   -- CLAN-BOSS (2285-clan-boss.sql §4): the sealed caches the oldest fight still owes, into Storage, all or none.
+  if auth.uid() is not null and not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   v_r := public.hr_clan_boss_begin(c_verb, p_slot, p_idem);
   if v_r is not null then return v_r; end if;
   select * into r from public.hr_clan_boss_rule q where q.id;

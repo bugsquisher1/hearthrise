@@ -29,7 +29,7 @@ export const ANNEX = {
   keep_full: 'Trzymaj pełny',
   luck_at: 'Szczęście do +{pct}%',
   burns_out: 'Ogień gaśnie',
-  auto_tip: 'Spala Szczątki, gdy tylko wypadną, aż do tego progu. Szczątki z toreb i Magazynu są spalane tylko tutaj.',
+  auto_tip: 'Spala Szczątki, gdy tylko wypadną, aż ogień osiągnie ten próg. Szczątki, które są już w torbach lub Magazynie, trzeba spalić ręcznie.',
   auto_drops: 'Spalane od razu',
   auto_hand: 'Tylko ręcznie',
   sell: 'Sprzedawaj resztę',

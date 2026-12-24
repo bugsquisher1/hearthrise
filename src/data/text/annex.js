@@ -37,7 +37,7 @@ export const ANNEX_TEXT = Object.freeze({
   keep_full: 'Keep Full',
   luck_at: 'Luck up to +{pct}%',
   burns_out: 'Fire burns out',
-  auto_tip: 'Burns Remains as they drop, up to this mark. Remains already in bags or Storage are burned only here.',
+  auto_tip: 'Burns Remains as they drop until the fire reaches this mark. Remains already in bags or Storage must be burned by hand.',
   auto_drops: 'Burned on Drop',
   auto_hand: 'Burned by Hand Only',
   sell: 'Sell the Rest',

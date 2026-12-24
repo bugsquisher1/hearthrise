@@ -29,7 +29,7 @@ export const ANNEX = {
   keep_full: 'Manter Cheio',
   luck_at: 'Sorte até +{pct}%',
   burns_out: 'O fogo se apaga',
-  auto_tip: 'Queima os Restos assim que caem, até esta marca. Os Restos que já estão nas bolsas ou no Depósito só são queimados aqui.',
+  auto_tip: 'Queima os Restos assim que caem, até o fogo chegar a esta marca. Os Restos que já estão nas bolsas ou no Depósito precisam ser queimados à mão.',
   auto_drops: 'Queimados ao Cair',
   auto_hand: 'Queimados Só à Mão',
   sell: 'Vender o Resto',

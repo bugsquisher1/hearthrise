@@ -869,7 +869,7 @@ async function turnRule({ fails, open, shot }) {
 async function smallRule({ fails, open, shot }) {
   for (const [where, env] of [['in town', WORKDAY(5400000, 36000000)], ['in a hunt', FOUR]]) {
     /* a tank: the bar's last slot carries its longest heading, Whetstone */
-    const o = await open({ viewport: { width: 1280, height: 720 }, before: iron, shippedFonts: true, mutateEnv: (e) => { env(e); e.hunt_settings.role = 'tank'; } });
+    const o = await open({ viewport: { width: 1280, height: 720 }, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => { env(e); e.hunt_settings.role = 'tank'; } });
     if (!o.up || !(await wait(o.page, () => !!document.querySelector('.hi-bar .hb-slot') && !!document.querySelector('.hi-dock'), null, 8000))) { fails.push('IT-23 no action bar ' + where); await o.ctx.close(); continue; }
     await o.page.evaluate(() => document.fonts.ready);
     await o.page.waitForTimeout(900);
@@ -1034,7 +1034,7 @@ async function workTimeRule({ fails, open, shot }) {
 
 /* ...and the longest name there is, on a laptop in Portuguese, clear of the gold too (town review T169) */
 async function longNameRule({ fails, open, shot }) {
-  const o = await open({ ...VIEW, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pt-BR@1')); }, mutateEnv: (e) => { FOUR(e); e.hunt.hunt_id = e.party.hunt = 'coppercap_warrens_called'; } }), p = o.page;
+  const o = await open({ ...VIEW, oneHero: true, shippedFonts: true, before: async (pg) => { await iron(pg); await pg.addInitScript(() => localStorage.setItem('hr.lang', 'pt-BR@1')); }, mutateEnv: (e) => { FOUR(e); e.hunt.hunt_id = e.party.hunt = 'coppercap_warrens_called'; } }), p = o.page;
   if (!o.up || !(await wait(p, () => document.querySelectorAll('.hp-party .hp-m').length === 4 && /Testa-de-Cobre/.test(document.querySelector('.ht-name')?.textContent || ''), null, 8000))) { fails.push('IT-29 no hunt with the longest name: ' + (await p.evaluate(() => document.querySelector('.ht-name')?.textContent).catch(() => ''))); await o.ctx.close(); return; }
   await p.evaluate(() => document.fonts.ready);
   for (const [width, height] of [[1366, 768], [1366, 641], [1280, 720]]) {

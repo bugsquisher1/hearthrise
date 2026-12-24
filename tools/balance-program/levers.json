@@ -886,7 +886,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1682,
+      "rows": 1683,
       "carrying": 51,
       "distinct": 7,
       "low": 1,
@@ -8500,7 +8500,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, coinPm: 18500, fadeSteps: 32, topLevel: 70, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
+     "text": "hobbs_fell: ground({ refStep: 700, floorStep: 650, topStep: 775, refHeld: 735, coinPm: 18500, fadeSteps: 32, topLevel: 69, formulaStep: 590, gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('hobbs_fell'), entryLevel: 62, refLevel: 67, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8555,7 +8555,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "carters_rest: ground({ refStep: 155, floorStep: 25, topStep: 250, refKillsHead: 122, refHeld: 205, coinPm: 4120, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
+     "text": "carters_rest: ground({ refStep: 140, floorStep: 60, topStep: 230, refKillsHead: 140, refHeld: 195, coinPm: 3600, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8565,7 +8565,7 @@
     },
     {
      "file": "src/data/danger.js",
-     "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 150, refHeld: 100, coinPm: 2550, fadeSteps: 3, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 128, refLevel: 140, monsters: 'formula' }),",
+     "text": "wyvern_roost: ground({ refStep: 80, floorStep: 0, topStep: 185, refKillsHead: 150, refHeld: 100, coinPm: 1950, fadeSteps: 5, topLevel: 150, formulaStep: 70, gearLevel: tierLevel(7), ladderTier: 8, traits: traitPool('wyvern_roost'), entryLevel: 130, refLevel: 140, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -11100,7 +11100,7 @@
       "uncommon"
      ],
      "rows": 369,
-     "distinct": 161,
+     "distinct": 160,
      "low": 0.0556,
      "high": 1
     }
@@ -12279,7 +12279,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1682,
+      "rows": 1683,
       "carrying": 19,
       "distinct": 4,
       "low": 1,
@@ -12287,7 +12287,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1682,
+      "rows": 1683,
       "carrying": 3,
       "distinct": 1,
       "low": 1,
@@ -12369,7 +12369,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1682,
+      "rows": 1683,
       "carrying": 1264,
       "distinct": 36,
       "low": 1,
@@ -12377,7 +12377,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1682,
+      "rows": 1683,
       "carrying": 726,
       "distinct": 106,
       "low": -1,
@@ -15258,7 +15258,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1682,
+      "rows": 1683,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -15266,7 +15266,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 1682,
+      "rows": 1683,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,

@@ -332,3 +332,4 @@
 {"id":"7d343684","on":"2026-12-24","fn":"hr-accrue","bytes":2283,"why":"v0.3.49's combat math: the halls' and Tower's armor, the usual skill for a Level and the shield targeting fix"}
 {"id":"86540a26","on":"2026-12-24","fn":"hr-accrue","bytes":4520,"why":"Hearth Molds: the mold roll and the part list the settle checks (src/core/mold-roll.js, src/core/hearth-mold.js), 4.4 KB"}
 {"id":"9d430edb","on":"2026-12-24","fn":"hr-accrue","bytes":127,"why":"the shield rule in its own file (boss-guard.js) and the softer Hask row, with the Hearth Mold's find joined"}
+{"id":"8d41274c","on":"2026-12-24","fn":"hr-accrue","bytes":4846,"why":"Hobb's Fell opens and eighteen Traits: one ground's pack, its monsters and rooms, and the Trait rows the engine rolls and plays"}

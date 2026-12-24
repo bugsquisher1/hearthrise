@@ -57,6 +57,7 @@ const STEP_LORE = Object.freeze({
   cerecloth: 'Cerecloth is the waxed linen the Keepers wrap the dead in',
 });
 const stepWordOf = (it, mat) => (it.armourClass === 'leather' ? mat.words.leather[0] : it.armourClass === 'cloth' || it.slot === 'cape' ? mat.words.cloth[0]
+  : it.discipline === 'javelin' ? mat.id   // a javelin is named for its metal head
   : it.weaponType === 'ranged' || it.weaponType === 'magic' || it.offhand === 'spellbook' ? mat.words.wood[0] : mat.id);
 const STEP_DESC = Object.fromEntries(Object.entries({ ...GEAR_ITEMS, ...SHIELD_ITEMS, ...SLOT_ITEMS }).filter(([, it]) => it && Number.isInteger(it.step) && STEP_MATERIALS.some((m) => m.step === it.step)).map(([id, it]) => {
   const mat = STEP_MATERIALS.find((m) => m.step === it.step), word = mat ? stepWordOf(it, mat) : null;
@@ -384,10 +385,11 @@ export const ITEM_DESC = {
   'oak_log': 'A sturdy oak log, sawn into planks or burned for fuel',
   'oak_plank': 'A solid oak plank, dependable timber for crafted goods',
   'practice_sword': 'Use it with the Practice Shield and you\'re the tank, keeping the monsters on you. It\'s a blunt sword from the drill yard',
-  'practice_shield': 'Use it with a one-handed sword and you\'re the tank. It\'s ash boards, all scratched up from the drill yard',
+  'practice_shield': 'Hold it beside a one-handed sword or a javelin. It\'s ash boards, all scratched up from the drill yard',
   'practice_hatchets': 'Two light axes, one for each hand. Hold them and you fight up close as a damage dealer',
   'practice_club': 'Swing it with both hands to deal damage up close. It\'s a heavy ash club with no edge at all',
   'practice_bow': 'Use it to fight as a ranger and shoot from a distance. It\'s strung light for beginners',
+  'practice_javelin': 'Hold it beside a shield to throw from a few steps away and take the hits a tank would. It\'s an ash pole with a burnt point',
   'practice_crossbow': 'Use it to fight as a ranger and shoot from a distance. It\'s a small crossbow that\'s easy to hold steady',
   'practice_wand': 'Hold it with the Practice Spellbook and you\'re a mage, casting spells from a distance. It\'s plain birch',
   'practice_spellbook': 'Carry it next to a wand. It has the first spells every mage learns',

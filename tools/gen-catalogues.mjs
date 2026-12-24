@@ -1821,16 +1821,18 @@ end $$;
 const { defaultSettings } = await imp('src/core/hunt/roles.js');
 const { HUNT_ROLES: ROLE_ROWS } = await imp('src/data/hunt-roles.js');
 const { PARTY } = await imp('src/data/party.js');
-const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '1826-closer-role-defaults.generated.sql');
+const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '1968-javelin-role-defaults.generated.sql');
 const ROLE_IDS = Object.keys(ROLE_ROWS).sort();
 const optsOf = (d) => ({ chase: d.chase, distance: d.dist, stance: d.stance, target_mode: d.tmode });
 /* THE SERVER'S RULE (hr_hunt_role_default, 2027-01-25-town-defaults.sql), stated once more here so it can be proved. */
-const variantOf = (party) => (party.length <= 1 ? 'solo' : party.some((r) => ROLE_ROWS[r].melee) ? 'party' : 'party_nomelee');
+/* A FRONT: a melee seat, or one that leads without being one (the Off-Tank). The row's `melee` flag says it, the key the server's rule reads. */
+const frontOf = (r) => ROLE_ROWS[r].melee === true || ROLE_ROWS[r].leads === true;
+const variantOf = (party) => (party.length <= 1 ? 'solo' : party.some(frontOf) ? 'party' : 'party_nomelee');
 const roleDefaults = {};
 for (const role of ROLE_IDS) {
-  const row = { melee: ROLE_ROWS[role].melee === true, solo: optsOf(defaultSettings(role, [role])) };
-  const melee = ROLE_IDS.find((r) => ROLE_ROWS[r].melee);
-  const other = ROLE_IDS.find((r) => !ROLE_ROWS[r].melee);
+  const row = { melee: frontOf(role), solo: optsOf(defaultSettings(role, [role])) };
+  const melee = ROLE_IDS.find(frontOf);
+  const other = ROLE_IDS.find((r) => !frontOf(r));
   if (!melee || !other) die('role defaults: the roles need a Melee and a non-Melee one');
   row.party = optsOf(defaultSettings(role, [role, melee]));
   if (!row.melee) row.party_nomelee = optsOf(defaultSettings(role, [role, other]));
@@ -2059,7 +2061,7 @@ end $$;
    hr_start_inventory and hr_start_equipment stay what they were (the whole kit a no-pick first hero holds, read by the sell and
    market rules as "a kit item"); the generator proves the two views agree. */
 const { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET } = await imp('src/data/start-kit.js');
-const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '1951-crossbow-bolts-kit-lines.generated.sql');
+const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '1965-javelin-kit-lines.generated.sql');
 const kitLines = [];
 for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   for (const id of Object.keys(rows).sort()) {
@@ -2069,12 +2071,21 @@ for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   }
 }
 if (!STARTER_SETS[DEFAULT_SET]) die(`DEFAULT_SET "${DEFAULT_SET}" is no STARTER_SETS row`);
-for (const set of Object.keys(STARTER_SETS).sort()) {
+/* (the default set first: a piece it shares is its own line) */
+for (const set of [DEFAULT_SET, ...Object.keys(STARTER_SETS).sort().filter((s) => s !== DEFAULT_SET)]) {
   if (!/^[a-z][a-z0-9_]{0,31}$/.test(set)) die(`STARTER_SETS row "${set}" is no set id`);
   const taken = new Set();
   for (const id of STARTER_SETS[set]) {
     if (!ITEMS[id]) die(`STARTER_SETS.${set} names "${id}", which is not in src/data/items.js`);
-    if (kitLines.some((l) => l.item_id === id)) die(`"${id}" is in two kit rows: a starting item belongs to one`);
+    /* A SHARED PIECE (the Practice Shield, the tank's and the Off-Tank's): every hero owns one of each practice item, so a second set that wears it
+       is written on its one line (`sets`), never as a second line. */
+    const first = kitLines.find((l) => l.item_id === id);
+    if (first) {
+      if (first.kit !== 'practice' || !first.worn || taken.has(first.equip_slot)) die(`"${id}" is in two kit rows: a starting item belongs to one, or is worn by both sets`);
+      first.sets = [...(first.sets || []), set];
+      taken.add(first.equip_slot);
+      continue;
+    }
     const slots = [...(legalSlots.get(id) || [])];
     if (slots.length !== 1) die(`STARTER_SETS.${set} names "${id}", which fits ${slots.length} equip slots: a practice item fits one`);
     const worn = !taken.has(slots[0]);
@@ -2083,6 +2094,8 @@ for (const set of Object.keys(STARTER_SETS).sort()) {
   }
   if (!taken.has('weapon')) die(`STARTER_SETS.${set} puts nothing in hand: every way to fight has a weapon`);
 }
+/** The practice lines a hero who picked `set` wears: its own, and the ones it shares. */
+const wornOf = (set) => kitLines.filter((l) => l.kit === 'practice' && l.worn && (l.set_id === set || (l.sets || []).includes(set)));
 {
   /* THE KIT CARRIES ONLY WHAT ITS WEAPON SPENDS (QA pass 13, lane/qa13-orphans: a Club hero's kit held 50 Bronze Arrows). A hero kit
      line that is ammo goes only to the sets whose worn weapon spends it: its reqSkill is the combat skill of the role that weapon plays
@@ -2090,22 +2103,23 @@ for (const set of Object.keys(STARTER_SETS).sort()) {
      caster). Written as `sets` on the hero line (null: every set, as food is); hr_create_character__as (1097-start-body.sql) pays a hero
      kit line only to a set it names. An ammo line no set spends is a kit item nobody uses, and fails here. The account kit (a seed, a
      raw fish) is no weapon's and goes to the first hero whatever it fights with. */
-  const { wornRoleKey, roleForWeapon } = await imp('src/data/hunt-roles.js');
-  const ROLE_SKILL = { tank: 'melee', melee_dps: 'melee', ranger: 'ranged', mage: 'magic', healer: 'magic' };   // as tests/_role-wear.mjs, which start-kits.mjs holds the kit to
-  const skillOf = {};
+  const { wornRoleKey, roleForWeapon, shotArmOf } = await imp('src/data/hunt-roles.js');
+  const ROLE_SKILL = { tank: 'melee', melee_dps: 'melee', ranger: 'ranged', skirmisher: 'ranged', mage: 'magic', healer: 'magic' };   // as tests/_role-wear.mjs, which start-kits.mjs holds the kit to
+  const skillOf = {}, throws = new Set();   // `throws`: a javelin's set, Ranged with nothing to load
   for (const set of Object.keys(STARTER_SETS)) {
-    const gear = Object.fromEntries(kitLines.filter((l) => l.set_id === set && l.worn).map((l) => [l.equip_slot, l.item_id]));
+    const gear = Object.fromEntries(wornOf(set).map((l) => [l.equip_slot, l.item_id]));
     const role = roleForWeapon(wornRoleKey(gear, ITEMS));
     if (!ROLE_SKILL[role]) die(`STARTER_SETS.${set} plays the role "${role}", which ROLE_SKILL gives no combat skill`);
     skillOf[set] = ROLE_SKILL[role];
+    if (ROLE_SKILL[role] === 'ranged' && !shotArmOf(ITEMS[gear.weapon])) throws.add(set);
   }
   for (const l of kitLines.filter((x) => x.kit === 'hero' && (legalSlots.get(x.item_id) || new Set()).has('ammo'))) {
-    l.sets = Object.keys(STARTER_SETS).sort().filter((set) => ITEMS[l.item_id].reqSkill === skillOf[set]);
+    l.sets = Object.keys(STARTER_SETS).sort().filter((set) => ITEMS[l.item_id].reqSkill === skillOf[set] && !throws.has(set));
     if (!l.sets.length) die(`HERO_KIT.${l.item_id} is ammo no starter set's weapon spends (${ITEMS[l.item_id].reqSkill}): a kit carries only what its weapon spends`);
   }
 }
 /** Does a hero who picked `set` get kit line `l` (account and practice lines are judged elsewhere). */
-const kitFor = (l, set) => !l.sets || l.sets.includes(set);
+const kitFor = (l, set) => l.kit !== 'hero' || !l.sets || l.sets.includes(set);
 {
   /* THE SHOT A SET LOADS (lane/recruits-ammo-talents, 2026-11-23; the first-hour walk: a bow recruit fought its whole first party hunt
      with "none loaded (no attacks)", its 50 Bronze Arrows in the bag). A bow never goes on empty (src/shell/bag-model.js equipOps, the
@@ -2116,7 +2130,7 @@ const kitFor = (l, set) => !l.sets || l.sets.includes(set);
   if (Object.keys(START_SKILL_XP).length) die('START_SKILL_XP is no longer empty: the shot a set loads must read the new hero\'s skill levels');
   const { wornRoleKey, roleForWeapon, shootsItem, shotArmOf } = await imp('src/data/hunt-roles.js');
   for (const set of Object.keys(STARTER_SETS).sort()) {
-    const lines = kitLines.filter((l) => l.set_id === set && l.worn);
+    const lines = wornOf(set);
     const gear = Object.fromEntries(lines.map((l) => [l.equip_slot, l.item_id]));
     const role = roleForWeapon(wornRoleKey(gear, ITEMS)), arm = shotArmOf(ITEMS[gear.weapon]);
     /* only a shot this set's kit is paid (kitFor): the account's, and the hero lines that name it */
@@ -2167,7 +2181,7 @@ const bodyLines = [];
     if (!ITEMS[id]) die(`START_BODY.${set} names "${id}", which is not in src/data/items.js`);
     const slots = [...(legalSlots.get(id) || [])];
     if (slots.length !== 1 || slots[0] !== 'body') die(`START_BODY.${set} names "${id}", which is no body piece (it fits ${slots.join(', ') || 'nothing'})`);
-    const worn = kitLines.filter((l) => l.set_id === set && l.worn);
+    const worn = wornOf(set);
     if (worn.some((l) => l.equip_slot === 'body')) die(`START_BODY.${set}: the set already wears a practice item in the body slot`);
     const weight = WEIGHT_FOR_ROLE[roleForWeapon(wornRoleKey(Object.fromEntries(worn.map((l) => [l.equip_slot, l.item_id])), ITEMS))];
     const ladder = GEAR_LADDERS.find((l) => l.key.endsWith(':body') && ARMOUR_WEIGHT[l.key.split(':')[0]] === weight);
@@ -2185,14 +2199,15 @@ const sqlKitLines = `-- ══════════════════�
 --
 --   catalogue digest: ${KIT_LINES_DIGEST}
 --   ${kitLines.length} lines · sets: ${SET_IDS.join(', ')} · default set: ${DEFAULT_SET} · loads: ${kitLines.filter((l) => l.loads).map((l) => l.set_id + ' ' + l.loads).join(', ') || 'none'}
---   hero kit by set: ${kitLines.filter((l) => l.sets).map((l) => l.item_id + ' ' + l.sets.join('/')).join(', ') || 'none'}
+--   hero kit by set, and a practice piece another set wears too: ${kitLines.filter((l) => l.sets).map((l) => l.item_id + ' ' + l.sets.join('/')).join(', ') || 'none'}
 --   hr_start_body digest: ${START_BODY_DIGEST} · ${bodyLines.map((l) => l.set_id + ' ' + l.item_id).join(', ')}
 --
 -- WHAT THIS IS FOR (lane/c-first-hour FB-5, CE-10). hr_create_character__as (1038-start-kits.sql) reads it:
 --   kit 'account'   once an account (account_kits 'account'), into its first hero's bag
 --   kit 'hero'      once a slot (account_kits 'hero:<slot>'), into that slot's first hero's bag; a line with \`sets\` only to a hero who
 --                   picked one of them (ammo goes only to the sets whose weapon spends it, lane/qa13-orphans: no arrows for a Club)
---   kit 'practice'  to every hero: the picked set's worn rows in their equip slot, every other practice row in the bag
+--   kit 'practice'  to every hero: the picked set's worn rows in their equip slot, every other practice row in the bag; a line with
+--                   \`sets\` is worn by those sets too (the Practice Shield: the tank's, and the javelin's)
 -- A pick is a set_id of these rows; default_set marks the set a hero made with no pick wears. Server-only: no client grant.
 -- \`loads\` (lane/recruits-ammo-talents, 2026-11-23), on a set's worn weapon line: the kit shot that weapon looses (hunt-roles.js
 --   shootsItem, the highest requirement a new hero meets). hr_create_character__as moves ONE of it from the bag to the ammo slot, as an
@@ -2221,7 +2236,7 @@ alter table public.hr_start_kit_lines add constraint hr_start_kit_lines_loads_ck
 alter table public.hr_start_kit_lines add column if not exists sets text[];
 alter table public.hr_start_kit_lines drop constraint if exists hr_start_kit_lines_sets_ck;
 alter table public.hr_start_kit_lines add constraint hr_start_kit_lines_sets_ck
-  check (sets is null or (kit = 'hero' and cardinality(sets) > 0));
+  check (sets is null or (cardinality(sets) > 0 and (kit = 'hero' or (kit = 'practice' and worn and not set_id = any(sets)))));
 alter table public.hr_start_kit_lines enable row level security;
 comment on table public.hr_start_kit_lines is '1037-first-hour-kit-lines.generated.sql: the starting kit by part (account once, hero once a slot, practice weapons to every hero with the picked set worn, and the kit shot a set''s worn weapon loads), generated from src/data/start-kit.js. Read by hr_create_character__as. Server-only.';
 
@@ -2275,12 +2290,17 @@ begin
   if (select count(*) from public.hr_start_kit_lines where loads is not null) <> ${kitLines.filter((l) => l.loads).length} then
     raise exception 'hr_start_kit_lines: % sets load a shot, the generator emitted ${kitLines.filter((l) => l.loads).length}', (select count(*) from public.hr_start_kit_lines where loads is not null);
   end if;
-  -- a hero line's sets are practice sets, and the lines that name sets are the generator's
+  -- no set wears two items in one slot, a shared piece counted
+  select string_agg(x.s || ':' || x.equip_slot, ', ') into v_bad from (
+    select s.s, l.equip_slot from public.hr_start_kit_lines l cross join lateral unnest(array[l.set_id] || coalesce(l.sets, '{}'::text[])) s(s)
+     where l.kit = 'practice' and l.worn group by 1, 2 having count(*) > 1) x;
+  if v_bad is not null then raise exception 'hr_start_kit_lines: a set wears two items in one slot: %', v_bad; end if;
+  -- a line's sets are practice sets, and the lines that name sets are the generator's
   select string_agg(l.item_id || ':' || x.s, ', ') into v_bad from public.hr_start_kit_lines l cross join lateral unnest(l.sets) x(s)
    where not exists (select 1 from public.hr_start_kit_lines p where p.kit = 'practice' and p.set_id = x.s);
-  if v_bad is not null then raise exception 'hr_start_kit_lines: a hero line names a set that is no practice set: %', v_bad; end if;
+  if v_bad is not null then raise exception 'hr_start_kit_lines: a line names a set that is no practice set: %', v_bad; end if;
   if (select count(*) from public.hr_start_kit_lines where sets is not null) <> ${kitLines.filter((l) => l.sets).length} then
-    raise exception 'hr_start_kit_lines: % hero lines name sets, the generator emitted ${kitLines.filter((l) => l.sets).length}', (select count(*) from public.hr_start_kit_lines where sets is not null);
+    raise exception 'hr_start_kit_lines: % lines name sets, the generator emitted ${kitLines.filter((l) => l.sets).length}', (select count(*) from public.hr_start_kit_lines where sets is not null);
   end if;
   if has_table_privilege('anon', 'public.hr_start_kit_lines', 'select') or has_table_privilege('authenticated', 'public.hr_start_kit_lines', 'select,insert,update,delete') then
     raise exception 'hr_start_kit_lines is readable or writable by a client role';
@@ -2413,7 +2433,7 @@ end $$;
    role. Every role a weapon key plays (hr_hunt_weapon_roles) has a row, proved by the file's own self-check. */
 const { WEIGHT_FOR_ROLE: ROLE_WEIGHT_MAP } = await imp('src/data/hunt-roles.js');
 const { TALLY_RULES: ROLE_WEIGHT_RULES } = await imp('src/data/tally-tasks.js');
-const OUT_ROLE_WEIGHTS = join(ROOT, 'supabase', 'migrations', '1202-tally-role-weights.generated.sql');
+const OUT_ROLE_WEIGHTS = join(ROOT, 'supabase', 'migrations', '1966-javelin-role-weights.generated.sql');
 const roleWeights = Object.keys(ROLE_WEIGHT_MAP).sort().map((role) => ({ role, weight: ROLE_WEIGHT_MAP[role] }));
 for (const r of roleWeights) {
   if (!/^[a-z][a-z0-9_]{0,31}$/.test(r.role)) die(`WEIGHT_FOR_ROLE names the role "${r.role}", which is no role id`);
@@ -2441,7 +2461,7 @@ create table if not exists public.hr_role_weights (
   weight text not null check (weight in ('heavy', 'medium', 'light'))
 );
 alter table public.hr_role_weights enable row level security;
-comment on table public.hr_role_weights is '1202-tally-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
+comment on table public.hr_role_weights is '1966-javelin-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
 
 delete from public.hr_role_weights;
 insert into public.hr_role_weights (role, weight) values

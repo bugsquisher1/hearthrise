@@ -11,7 +11,6 @@ export const HUNT_TUTORIAL = {
   'Bless Before Bold': 'Pobłogosław przed Śmiałym',
   'Press Leave Hunt to return to town. Sell loot, collect pay and gear up.': 'Kliknij Opuść polowanie, aby wrócić do miasta. Sprzedaj łupy, odbierz zapłatę i załóż lepszy sprzęt.',
   'Take Tamsin\'s Task': 'Weź zlecenie Tamsin',
-  'Load Arrows': 'Załaduj strzały',
   'Collect from Tamsin': 'Odbierz zapłatę u Tamsin',
   'Spend Talent Points': 'Wydaj punkty talentów',
   'Buy Extra Hunting Time': 'Kup dodatkowy czas polowania',

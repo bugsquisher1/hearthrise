@@ -53,7 +53,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Their weapon families join hr_chest_weapon_families; no key, chance or price moves. ORDER: after 1551. */
 /* 1664-tower-keys-chest-catalogue (claude/project-thread-zgagy4, 2026-12-23): 1581 is staged before it and this forward file carries it whole.
    hr_chest_keys: from_landing 80 -> 70 on the Silver keys and 140 -> 130 on the Platinum ones, both families; no chance, price or haul moves. */
-export const OUT_NAME = '1664-tower-keys-chest-catalogue.generated.sql';
+export const OUT_NAME = '1965-javelin-chest-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /** The catalogue's rows, or a throw naming every problem. Pure. */

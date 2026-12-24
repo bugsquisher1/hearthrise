@@ -33,7 +33,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    Floodmark is the tank's and Tarred Through the ranger's, so the Millrace Sewer's cache offers each on the gear that hero wears. */
 /* 1935-weapon-abilities-ground-caches-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1925 is STAGED
    before it and this forward file carries it whole. A crossbow row's key is the crossbow's own (1931), so it is an upgrade for a hero who fights with one. */
-export const OUT_NAME = '1935-weapon-abilities-ground-caches-catalogue.generated.sql';
+export const OUT_NAME = '1965-javelin-ground-caches-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const NAME = /^[a-z0-9_]{1,64}$/;
 

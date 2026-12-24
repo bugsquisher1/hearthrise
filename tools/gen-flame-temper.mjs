@@ -44,7 +44,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    carries it whole. hr_item_levels gains the five at item Level 25; 1578's two item Levels a rank come with it. */
 /* 1927-free-imbue-flame-temper-catalogue (claude/project-thread-djrvqr, 2026-12-23): 1594 is APPLIED history and this forward file carries it whole.
    Applying an imbuement costs nothing (IMBUE.feeHoursPm 0, owner 2026-12-23), so the lever's check takes 0; no other row moves. */
-export const OUT_NAME = '1927-free-imbue-flame-temper-catalogue.generated.sql';
+export const OUT_NAME = '1965-javelin-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

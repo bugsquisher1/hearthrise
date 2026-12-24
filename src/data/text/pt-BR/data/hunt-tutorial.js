@@ -10,7 +10,6 @@ export const HUNT_TUTORIAL = {
   'Choose a Risk': 'Escolha um Risco',
   'Bless Before Bold': 'Abençoe os Heróis Antes do Risco Ousado',
   'Take Tamsin\'s Task': 'Aceite a Tarefa da Tamsin',
-  'Load Arrows': 'Ponha Flechas na Barra de Ação',
   'Collect from Tamsin': 'Receba da Tamsin',
   'Spend Talent Points': 'Gaste os Pontos de Talento',
   'Buy Extra Hunting Time': 'Compre Tempo Extra de Caça',

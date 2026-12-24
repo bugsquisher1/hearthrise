@@ -312,6 +312,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
+  /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
+  'src/session/buyback-intents.js': { rule: 1 },
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
   'src/session/piece-intents.js': { rule: 2 },
   'src/session/storage-chests.js': { rule: 1 },
@@ -434,6 +436,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/hall-works-intents.js', 'buyHallWork', 'hr_hall_work_buy', [0, 1000]],
   ['src/session/preset-intents.js', 'renameSetup', 'hr_hunt_preset_rename', [0, 'Mill run']],
   ['src/session/title-intents.js', 'buyTitle', 'hr_title_buy', ['ratcatcher', 1500]],
+  ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '12', item: 'bones' }]],
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
   ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],

@@ -112,10 +112,10 @@ export function huntSwapRefusal(base, ops, pending = [], pieces = [], items = IT
   const of = (id) => (id ? items[id] || null : null);
   /* (1) the weapon's type (hr_hunt_weapons.weapon_type: roleWeaponOf), (2) the role key (the shield arm), (3) two hands, (4) max HP and mana */
   const wk0 = roleWeaponOf(of(b.weapon)), wk1 = roleWeaponOf(of(after.weapon));
-  if (wk1 !== wk0) return { error: 'hunt_weapon_type', wears: wk0, item_id: after.weapon || null };
   /* a bow never becomes a crossbow in a hunt: its ammo cannot change there, and each fires its own (hunt-roles.js shotArmOf, hr_shot_arm) */
-  const arm0 = shotArmOf(of(b.weapon));
-  if (shotArmOf(of(after.weapon)) !== arm0) return { error: 'hunt_weapon_type', wears: arm0, item_id: after.weapon || null };
+  const arm0 = shotArmOf(of(b.weapon)), arm1 = shotArmOf(of(after.weapon));
+  if (arm0 && arm1 && arm1 !== arm0) return { error: 'hunt_weapon_type', wears: arm0, item_id: after.weapon || null };
+  if (wk1 !== wk0) return { error: 'hunt_weapon_type', wears: wk0, item_id: after.weapon || null };
   const rk0 = roleKeyOf(of(b.weapon), of(b.shield)), rk1 = roleKeyOf(of(after.weapon), of(after.shield));
   if (rk1 !== rk0) return { error: 'hunt_role', wears: rk0, would: rk1 };
   if (of(after.weapon) && of(after.weapon).twoHanded === true && after.shield) return { error: 'two_handed', equip_slot: 'shield' };

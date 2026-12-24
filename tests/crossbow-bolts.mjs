@@ -213,7 +213,7 @@ async function mutate() {
   want('the bolts go on at the press, inside the swings already shown', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, 'v_at := public.hr_hunt_lever_at(p_user, p_slot);', 'v_at := v_s.settled_to;') })), 'CB-SWAP');
   want('no bolts land beside the worn one', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, '    if v_left is not null then\n', '    if false then\n') })), 'CB-SWAP');
   want('a full hunt bag is given an eleventh line', swapRed(await swapReading(db, M, { paths: one1, sql: textSwap(S, "'bag_lines'), 0) then", "'bag_lines'), 0) + 9 then") })), 'CB-SWAP');
-  const undo = await sqlSwap(db, 'public.hr_hunt_equip(integer,jsonb,uuid)', 'if v_wk1 = v_wk0 and public.hr_shot_arm(', 'if false and public.hr_shot_arm(');
+  const undo = await sqlSwap(db, 'public.hr_hunt_equip(integer,jsonb,uuid)', 'if public.hr_shot_arm(v_after', 'if false and public.hr_shot_arm(v_after');
   try { want('a bow becomes a crossbow in a hunt', equipRed(await equipReading(db, M)), 'CB-EQUIP'); } finally { await undo(); }
   if (misses.length) { console.error('crossbow-bolts --mutate: MISSED ' + misses.length); return 1; }
   console.log('✓ crossbow-bolts: every mutant caught');

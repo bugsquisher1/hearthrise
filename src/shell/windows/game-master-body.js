@@ -6,9 +6,13 @@
 // everyone, and what this account's own walled hero may be given. A report this account is part of offers nothing (the server refuses
 // it too). Every number and name is the server's answer; a press is one ask, and its buttons stay off
 // until the server answers. A stop, a mute and a ban ask once more, naming the target. Refusals read through refusalText, never a code.
+// THE PAGES of the window are the rows of PAGES below, one tab each: Players here, the live events in game-master-events.js. A new page is a
+// module of its own (its patch, its act, an action prefix no other page has) and a row. It holds no rule: each of its calls opens with the
+// server's own door (hr_gm_open, 2027-03-13-gm-tools.sql), which refuses every account but a Game Master's and journals what it lets in.
 // One component, shown as a window on a desktop and a sheet on a phone (CLAUDE.md §1). The words of Reports and Rename:
 // src/data/text/moderation.js.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/gmevents.js';
 import { attr, cls, element, prop, rows, text } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -17,8 +21,16 @@ import { refusalText } from '../intent-words.js';
 import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline, gmRename, gmReportClose, gmReports, gmSay, gmStop, gmUnban, gmUnmute } from '../../session/gm-intents.js';
 import { holdAsks } from '../armed-ask.js';
 import { reasonLabel } from '../../data/report-reasons.js';
+import { actEvents, patchEvents } from './game-master-events.js';
 
 const MUTE_MINUTES = Object.freeze([[15, t('panes.t_15_minutes')], [60, t('panes.t_1_hour')], [1440, t('panes.t_1_day')], [10080, t('panes.t_1_week')]]);
+const PAGES = Object.freeze([
+  { id: 'players', label: 'gmevents.tab_players', acts: 'gm-', html: () => SKELETON, patch: (root, ctx) => patchPlayers(root, ctx), act: null },
+  { id: 'events', label: 'gmevents.tab_events', acts: 'ge-', html: () => '', patch: patchEvents, act: actEvents },
+]);
+const OPEN = new WeakMap();   // an account -> the page its window shows
+const pageOf = (ctx) => OPEN.get(ctx.account) || PAGES[0].id;
+
 const STATES = new WeakMap();
 /* Per account, not per open: closing the window keeps who was being looked at. */
 const stateOf = (ctx) => { if (!STATES.has(ctx.account)) STATES.set(ctx.account, holdAsks('game-master', { heroes: null, hero: null, reports: null, open: 0, report: null, pending: false, confirm: null, said: '' }, { confirm: null })); return STATES.get(ctx.account); };
@@ -111,9 +123,19 @@ function patchReports(root, ctx, st) {
 }
 
 export function patchBody(el, ctx) {
-  const root = el.querySelector('[data-gm-root]');
-  if (!root) return;
-  if (!root.firstChild) root.innerHTML = SKELETON;
+  const top = el.querySelector('[data-gm-root]');
+  if (!top) return;
+  if (!top.firstChild) {
+    top.innerHTML = '<div class="hw-tabs" role="tablist">' + PAGES.map((p) => '<button type="button" role="tab" class="hw-tab" data-hs-act="gm-tab" data-tab="' + p.id + '" aria-selected="false">' + esc(t(p.label)) + '</button>').join('') + '</div>'
+      + PAGES.map((p) => '<div class="gm-' + p.id + '" hidden>' + p.html() + '</div>').join('');
+  }
+  const open = pageOf(ctx);
+  for (const b of top.querySelectorAll('[data-hs-act="gm-tab"]')) attr(b, 'aria-selected', b.getAttribute('data-tab') === open ? 'true' : 'false');
+  for (const p of PAGES) attr(top.querySelector('.gm-' + p.id), 'hidden', p.id === open ? null : '');
+  PAGES.find((p) => p.id === open).patch(top.querySelector('.gm-' + open), ctx);
+}
+
+function patchPlayers(root, ctx) {
   const st = stateOf(ctx);
   patchReports(root, ctx, st);
   rows(root.querySelector('.gm-list'), st.heroes || [], {
@@ -200,7 +222,10 @@ const whole = (input) => { const n = Number(input.value); return Number.isSafeIn
 
 /** One press. `btn` is the pressed control. */
 export function actBody(ctx, el, action, ev, btn) {
+  const page = PAGES.find((p) => action.startsWith(p.acts));
+  if (page && page.act) return page.act(ctx, el.querySelector('.gm-' + page.id), action, ev, btn);
   if (ev.type !== 'click') return false;
+  if (action === 'gm-tab') { const to = PAGES.find((p) => p.id === btn.getAttribute('data-tab')); if (to) OPEN.set(ctx.account, to.id); patchBody(el, ctx); return false; }
   const st = stateOf(ctx);
   const root = el.querySelector('[data-gm-root]');
   const cs = ctx.character, account = ctx.account;

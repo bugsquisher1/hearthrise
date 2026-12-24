@@ -14,7 +14,6 @@ import '../../../data/text/late/character.js';
 import { SKILLS_DEF } from '../../../data/skills.js';
 import { MATERIAL_TIERS } from '../../../data/gear-tiers.js';
 import { ROAD_RULES } from '../../../data/roads.js';
-import { LIVE_EVENTS } from '../../../data/live-events.js';
 import { signatureRuleOf } from '../../item-lore.js';
 import { huntRows } from '../../hunt-list.js';
 import { nextTalent, talentsOf } from '../../../session/talent-sections.js';
@@ -23,7 +22,7 @@ import { buffsOf, skillLevelsOf, equipmentOf } from '../../../session/item-secti
 import { wornPiecesOf } from '../../../session/piece-sections.js';
 import { huntBestsOf } from '../../../session/hunt-sections.js';
 import { huntName } from '../../../session/party-sections.js';
-import { liveEventsOf } from '../../../session/live-event-sections.js';
+import { eventWordsOf, liveEventsOf } from '../../../session/live-event-sections.js';
 import { serverNowOf } from '../../faction-words.js';
 import { itemTraits, nameOf } from '../../../render/source-names.js';
 import { traitSentence } from '../../../render/trait-lines.js';
@@ -68,8 +67,8 @@ export function xpBonuses(cs) {
   if (x.combat) out.push({ id: 'combat', kind: 'combat', name: t('character.combat_skills'), f: x.combat, tip: t('character.tip_combat'), lasts: fight === null ? '' : 'left', ms: fight });
   for (const e of liveEventsOf(cs) || []) {
     if (e.dial !== 'xpPm' || !(e.pm > 1000) || !(e.startsMs <= now && now < e.endsMs) || !e.scope.includes('world')) continue;
-    const row = Object.hasOwn(LIVE_EVENTS, e.id) ? LIVE_EVENTS[e.id] : null;
-    if (row) out.push({ id: 'event:' + e.id, kind: 'level', name: row.words.name, f: (e.pm - 1000) / 1000, tip: t('character.tip_event'), lasts: 'ends', ms: e.endsMs - now });
+    const w = eventWordsOf(e);
+    if (w) out.push({ id: 'event:' + e.id, kind: 'level', name: w.name, f: (e.pm - 1000) / 1000, tip: t('character.tip_event'), lasts: 'ends', ms: e.endsMs - now });
   }
   return out;
 }

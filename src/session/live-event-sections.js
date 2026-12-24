@@ -8,18 +8,48 @@
 // and the scope are the server's rows, bounded and nothing more. What a dial does is the server's (the settle). A world boss's row has
 // no dial (it opens his room and moves no number). The Hearthrise's pm is its lit size, or before it lights the size the fire would
 // light at now (`lit` says which).
+// AN EVENT A GAME MASTER MADE (2060-gm-events.sql, an id `gm_<n>`) carries its own name and an optional line in the languages it was given: they
+// join the page's language here, so every sentence around them, and System's lines in chat, read them in it.
 // ════════════════════════════════════════════════════════════════════════
 
-import { LIVE_EVENTS } from '../data/live-events.js';
+import { LIVE_EVENTS, WORDS } from '../data/live-events.js';
+import { LANG, addPack, say } from '../data/lang.js';
+import { serverNowOf } from './hunt-sections.js';
 
 /* More rows than any week holds: a malformed section can't make the plate a wall. */
-const MAX_ROWS = 12;
+const MAX_ROWS = 32;
 const DIALS = new Set(['xpPm', 'findPm']);
 const id = (v) => (typeof v === 'string' && /^[a-z0-9_]{1,64}$/.test(v) ? v : null);
 const at = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(ms) ? ms : null; };
 
+/* A Game Master's words, { en, 'pt-BR', 'pl-PL' }: the English, with its translation put in the page's language. One the language already has stands. */
+const text = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : '');
+const learned = new Map();
+function wordsIn(w, max) {
+  const en = w && typeof w === 'object' ? text(w.en, max) : '', mine = en && LANG() !== 'en' ? text(w[LANG()], max) : '';
+  if (mine && learned.get(en) !== mine && (learned.has(en) || say(en) === en)) { learned.set(en, mine); addPack({ src: { [en]: mine } }); }
+  return en;
+}
+/** An event's words: its catalogue row's, or a Game Master's event's (WORDS.made_*) around its own name; null for one this client has none for. */
+export function eventWordsOf(e) {
+  if (e.name) return { ...(e.dial === 'findPm' ? WORDS.made_finds : WORDS.made_xp), name: say(e.name) };
+  const row = Object.hasOwn(LIVE_EVENTS, e.id) ? LIVE_EVENTS[e.id] : null;
+  return row && row.type === e.type ? row.words : null;
+}
+
+const decorSeen = new WeakMap();
+/** The town decorations of the events on now, by the server's clock (['tree', 'snow']), or null for none. Read each frame, worked out once a section. */
+export function decorOf(cs) {
+  const s = cs && typeof cs.read === 'function' ? cs.read('live_events') : null;
+  if (!Array.isArray(s)) return null;
+  if (!decorSeen.has(s)) decorSeen.set(s, (liveEventsOf(cs) || []).filter((e) => e.decor.length));
+  const with_ = decorSeen.get(s), now = with_.length ? serverNowOf(cs) : null;
+  const on = now === null ? null : with_.find((e) => now >= e.startsMs && now < e.endsMs);
+  return on ? on.decor : null;
+}
+
 /**
- * The events the server lists for this hero: [{ id, type, dial, pm, scope, startsMs, endsMs, live, sized, lit, boss }], or null when the server
+ * The events the server lists for this hero: [{ id, type, dial, pm, scope, startsMs, endsMs, live, sized, lit, boss, name, decor }], or null when the server
  * sent none (every switch off, or nothing within the week). A row that is not well formed is left out, never guessed at.
  */
 export function liveEventsOf(cs) {
@@ -31,9 +61,14 @@ export function liveEventsOf(cs) {
     const startsMs = at(e.starts), endsMs = at(e.ends);
     const dial = e.dial === null && id(e.boss) ? null : DIALS.has(e.dial) ? e.dial : undefined;
     if (!id(e.id) || !id(e.type) || dial === undefined || !Number.isSafeInteger(e.pm) || e.pm < 0 || startsMs === null || endsMs === null || endsMs <= startsMs) continue;
+    /* the server's words of a page event are taken even once it is over (`over`): its lines in chat still name it */
+    const made = e.id.startsWith('gm_'), name = made ? wordsIn(e.names, 60) : '';
+    if (made) wordsIn(e.said, 200);
+    if (made && (!name || e.over === true)) continue;
     const scope = Array.isArray(e.scope) ? e.scope.filter((x) => id(x)).slice(0, 32) : [];
     out.push({ id: e.id, type: e.type, dial, pm: e.pm, scope, startsMs, endsMs, live: e.live === true,
-      sized: e.sized === 'fire' ? 'fire' : null, lit: e.lit === true, boss: dial === null ? e.boss : null });
+      sized: e.sized === 'fire' ? 'fire' : null, lit: e.lit === true, boss: dial === null ? e.boss : null,
+      name, decor: made && Array.isArray(e.decor) ? e.decor.filter((d) => d === 'tree' || d === 'snow') : [] });
   }
   return out.length ? joined(out) : null;
 }

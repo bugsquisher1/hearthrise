@@ -29,7 +29,7 @@ import { HUNT_INDEX } from '../data/hunts.js';
 import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { t } from '../data/player-text.js';
-import { say, whenLocale } from '../data/lang.js';
+import { LANG, say, whenLocale } from '../data/lang.js';
 import { CLAN_LINES, HERO_LINES, NOTICE_NAMES, TOWN_LINES, findBody, noticeLine } from '../data/server-words.js';
 import { inLang, timeLeft } from '../render/format.js';
 
@@ -198,7 +198,7 @@ export function lineOf(row, o = {}) {
     const reads = (now) => partsOf(noticeLine(TOWN_LINES, name + ' ' + body, { at, now, left: timeLeft }), true);
     return { id: row.id, channel: row.channel, at, time: clockOf(at, o.tz), fromId, name, level: null, role: null, ...(fromId && FOUND.test(body) ? { finds: name } : null),
       slot: int(row.from_slot, 0, 32), parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)] : reads(at),
-      toId: null, toName: null, system: true, ...(!fromId && TIMED.test(body) ? { reads } : null) };
+      toId: null, toName: null, system: true, ...(!fromId && (TIMED.test(body) || LANG() !== 'en') ? { reads } : null) };   // in another language an event's name may come after its line
   }
   /* The server's line in a clan's chat (1572-clan-basics.sql hr_clan_notice): a player's line there always names its sender, so none is the mark. */
   if (!whisper && !fromId && typeof row.channel === 'string' && row.channel.startsWith('clan:')) {

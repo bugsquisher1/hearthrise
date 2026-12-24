@@ -97,7 +97,7 @@ import { IMBUE_JOBS as data_job_faces_IMBUE_JOBS } from '../data/job-faces.js';
 import { JOB_WHYS as data_job_whys_JOB_WHYS } from '../data/job-whys.js';
 import { JOURNEYMAN_DESC as data_journeyman_pieces_JOURNEYMAN_DESC, JOURNEYMAN_ITEMS as data_journeyman_pieces_JOURNEYMAN_ITEMS } from '../data/journeyman-pieces.js';
 import { LIB2_DESC as data_library2_items_LIB2_DESC, LIB2_ITEMS as data_library2_items_LIB2_ITEMS } from '../data/library2-items.js';
-import { LIVE_EVENTS as data_live_events_LIVE_EVENTS } from '../data/live-events.js';
+import { LIVE_EVENTS as data_live_events_LIVE_EVENTS, WORDS as data_live_events_WORDS } from '../data/live-events.js';
 import { LOOT_GROUPS as data_loot_bands_LOOT_GROUPS } from '../data/loot-bands.js';
 import { MONSTER_CLASSES as data_monster_classes_MONSTER_CLASSES } from '../data/monster-classes.js';
 import { MONSTER_ROLES as data_monster_roles_MONSTER_ROLES } from '../data/monster-roles.js';
@@ -265,7 +265,7 @@ export const WORD_TABLES = [
   data_job_whys_JOB_WHYS,
   data_journeyman_pieces_JOURNEYMAN_DESC, data_journeyman_pieces_JOURNEYMAN_ITEMS,
   data_library2_items_LIB2_DESC, data_library2_items_LIB2_ITEMS,
-  data_live_events_LIVE_EVENTS,
+  data_live_events_LIVE_EVENTS, data_live_events_WORDS,
   data_loot_bands_LOOT_GROUPS,
   data_monster_classes_MONSTER_CLASSES,
   data_monster_roles_MONSTER_ROLES,

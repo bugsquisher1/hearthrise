@@ -246,6 +246,8 @@ declare
     'hr_scaled_hunt_rule', 'hr_scaled_grounds', 'hr_scaled_kill_bounds',
     /* the live events' catalogues (2027-03-22-live-events-catalogue.generated.sql): the types and the schedule */
     'hr_live_event_types', 'hr_live_events',
+    /* the events a Game Master made (2060-gm-events.sql): no account id, and never deleted */
+    'hr_gm_events',
     /* combat training's catalogues (2027-04-16-combat-training-hunt-sessions-catalogue.generated.sql): the rules and the grounds */
     'hr_training_rules', 'hr_training_grounds',
     /* the training items' catalogue (2027-04-23-training-gear-hunt-sessions-catalogue.generated.sql): skill, hours, bound, price */

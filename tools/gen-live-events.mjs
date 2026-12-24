@@ -99,6 +99,7 @@ export function catalogueOf(D) {
     const e = D.E[id], at = 'gen-live-events: event ' + id;
     const t = D.T[e.type];
     if (!ID.test(id) || !t) throw new Error(at + ': an id not [a-z0-9_] or no such type ' + e.type);
+    if (id.startsWith('gm_')) throw new Error(at + ': gm_ ids are the Events page\'s own (2060-gm-events.sql)');
     /* THE SIZE: a number in the type's range; or 'fire', an XP row the server sizes from the Hearthrise's fire at the lighting (it
        stores the type's floor); or nothing at all on a type with no dial, whose row must name its boss. */
     let pm, sizedBy = null, boss = null;
@@ -472,6 +473,7 @@ async function selftest() {
   expectThrow('an anchor that is no Friday 12:00 UTC', { ...D, anchor: '2027-01-02T12:00:00Z' });
   expectThrow('until before first', ev('hearthrise', { until: '2026-01-01T00:00:00Z' }));
   expectThrow('a scope naming no ground', ev('hearthrise', { scope: ['nowhere'] }));
+  expectThrow('an id of the Events page\'s (2060-gm-events.sql)', { ...D, E: Object.fromEntries(Object.entries(D.E).map(([k, v]) => [k === 'hearthrise' ? 'gm_7' : k, v])) });
   expectThrow('an event of no type', ev('hearthrise', { type: 'lucky_weekend' }));
   expectThrow('words with a semicolon', ev('hearthrise', { words: { ...D.E.hearthrise.words, end: 'Hearthrise over; next one soon.' } }));
   expectThrow('a System line past the chat\'s length', ev('hearthrise', { words: { ...D.E.hearthrise.words, start: 'x'.repeat(230) + ' {end}' } }));

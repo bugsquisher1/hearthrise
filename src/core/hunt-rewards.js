@@ -62,6 +62,7 @@ import { resolveHearthfind } from './hearthfind.js';
 import { magicXpFor } from './hunt/xp-share.js';
 import { splitEven, itemOwner, rareRoll } from './party-split.js';
 import { rollKillFor } from './trait-roll.js';
+import { rollMoldFor } from './mold-roll.js';
 import { signatureSwing, signatureSeats, rollSignatures } from './signature-roll.js';
 import { coinLevelRatio, dangerOn } from './hunt/danger.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
@@ -180,6 +181,7 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;
   /* A KEYED HALL'S BOSS (ctx.prize, combat-sim.js from the room): his rows are the hall's DAILY PRIZE, each hero's own roll (payPrize),
      never the shared table. Every other kill, his adds' included, rolls as it always did, draw for draw. */
+  const before = ctx.traitDrops ? ctx.traitDrops.found.length : 0;
   if (ctx.prize === kind) payPrize(present, ids, row, ctx, atMs);
   else {
     payDrops(present, ids, lead, row, ctx, world, atMs, monId);
@@ -193,7 +195,18 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
       by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id)); });
     }
   }
-  if (sig) rollSignatures(sig, monId, atMs, whole, finds);
+  const named = sig ? rollSignatures(sig, monId, atMs, whole, finds) : [];
+  /* THE HEARTH MOLD (src/core/mold-roll.js; only when the server hands the window one): the same heroes, each on its own `m:<unit>` stream. One
+     find a hero a kill, as a Signature: a hero whose kill already made a Rare or a Signature rolls none, and owes nothing for it. The find is a
+     world event, so the monster that held it bursts into embers as it falls */
+  if (ctx.moldDrops && ctx.prize !== kind && (!pay || pay.drops)) {
+    const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;
+    const had = new Set([...(ctx.traitDrops ? ctx.traitDrops.found.slice(before) : []), ...named].map((f) => f.key));
+    by.forEach((id) => {
+      const key = present[ids.indexOf(id)].key;
+      if (!had.has(key) && rollMoldFor(ctx.moldDrops, key, id, by.length, atMs, monId, whole) && typeof ctx.emit === 'function') ctx.emit(makeEvent('mold_found', atMs, { u: id, t: monId }));
+    });
+  }
   /* (a world boss's poachers count for nothing: the hunt's kills are his falls, the server's points, world-boss.js) */
   if (!(row0.worldBoss && row0.add)) for (const m of present) countKill(m, kind, !pay || pay.bestiary);
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero

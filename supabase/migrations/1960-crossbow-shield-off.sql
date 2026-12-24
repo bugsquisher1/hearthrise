@@ -9,6 +9,9 @@
 -- refused (hr_apply `two_handed`), so the shield comes off as Unequip takes it off (1072-piece-verbs.sql): a plain one is one unit back in
 -- that hero's own bag, a Rare one is the account's free piece again and never a bag unit. One ledger row each, no gold and no item made.
 -- A saved loadout holding the pair keeps its crossbow and lets the shield go, or its Equip would be refused for good.
+-- AND A CROSSBOW IS KNOWN BY ITS TYPE: hr_shot_arm as 1956-crossbow-bolts-only.sql ships it tells the two shots apart by hands (one: a crossbow, two:
+-- a bow), so a two-handed crossbow would read as a bow and fire no bolt. It reads hr_hunt_weapons.weapon_type from here on, before 1961 gives
+-- a crossbow its second hand.
 -- A spellbook in the off-hand counts as well: anything in the off-hand comes off. A second apply finds nothing to do.
 -- ROLLBACK: none needed: the player puts the shield on again beside a sword.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -20,6 +23,17 @@ begin
   if not exists (select 1 from public.hr_hunt_weapons where weapon_type = 'crossbow') then
     raise exception 'PRECONDITION: hr_hunt_weapons names no crossbow: apply 1931-weapon-abilities-hunt-sessions-catalogue first'; end if;
 end $pre$;
+
+create or replace function public.hr_shot_arm(p_item text)
+returns text language sql stable set search_path = public, pg_catalog as $fn$
+  -- 1960-crossbow-shield-off.sql: src/data/hunt-roles.js shotArmOf, one rule: the crossbow is a weapon type of its own (hr_hunt_weapons,
+  -- 1931-weapon-abilities), a 'ranged' one is a bow; anything else, a javelin with it, looses no shot of its own. Never read from the hands a
+  -- weapon fills: both fill two.
+  select case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' end
+    from public.hr_hunt_weapons w
+   where w.item_id = p_item
+$fn$;
+revoke execute on function public.hr_shot_arm(text) from public, anon, authenticated, service_role;
 
 create or replace function public.hr_crossbow_shield_off()
 returns jsonb language plpgsql set search_path = public, pg_catalog as $$
@@ -63,6 +77,10 @@ begin
   if exists (select 1 from public.player_equipment o join public.player_equipment w on w.user_id = o.user_id and w.slot = o.slot and w.equip_slot = 'weapon'
                join public.hr_hunt_weapons h on h.item_id = w.item_id and h.weapon_type = 'crossbow' where o.equip_slot = 'shield') then
     raise exception 'crossbow-shield-off §4: a hero still wears a crossbow beside an off-hand'; end if;
+  -- (0) the shot goes by the weapon's type
+  if public.hr_shot_arm('practice_bow') is distinct from 'bow' or public.hr_shot_arm('practice_crossbow') is distinct from 'crossbow' or public.hr_shot_arm('practice_sword') is not null
+     or exists (select 1 from public.hr_hunt_weapons w where w.weapon_type in ('ranged', 'crossbow') and public.hr_shot_arm(w.item_id) is distinct from case when w.weapon_type = 'crossbow' then 'crossbow' else 'bow' end) then
+    raise exception 'crossbow-shield-off §4(0): hr_shot_arm does not go by the weapon type'; end if;
   select min(item_id) into v_xbow from public.hr_hunt_weapons where weapon_type = 'crossbow';
   select min(item_id) into v_sword from public.hr_hunt_weapons where weapon_type = 'sword';
   select min(item_id) into v_shield from public.hr_hunt_shields;

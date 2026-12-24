@@ -9,7 +9,7 @@
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- WHAT
---   hr_shot_arm(item) -> text      NEW, internal: the weapon's shot: 'bow' or 'crossbow' by its weapon type (1931-weapon-abilities), else null.
+--   hr_shot_arm(item) -> text      NEW, internal: the weapon's shot: 'bow' (ranged, two-handed), 'crossbow' (ranged, one hand), else null.
 --                                  hunt-roles.js shotArmOf, one rule.
 --   hr_hunt_ammo_use               each shot's `arm` (items.js firedBy), and the six new bolts.
 --   hr_hunt_restock_items          a hunt tops up a shot only for the weapon that looses it.
@@ -54,12 +54,12 @@ end $mig$;
 -- ── §1 THE RULE ──────────────────────────────────────────────────────────────
 create or replace function public.hr_shot_arm(p_item text)
 returns text language sql stable set search_path = public, pg_catalog as $fn$
-  -- CROSSBOW-BOLTS (1956-crossbow-bolts-only.sql): src/data/hunt-roles.js shotArmOf, one rule: the crossbow is a weapon type of its own
-  -- (hr_hunt_weapons, 1931-weapon-abilities), every other ranged weapon a bow; anything else looses no shot of its own. Never read from the hands
-  -- a weapon fills: a crossbow fills two from 1961-crossbow-two-hands on.
-  select case w.weapon_type when 'crossbow' then 'crossbow' when 'ranged' then 'bow' end
-    from public.hr_hunt_weapons w
-   where w.item_id = p_item
+  -- CROSSBOW-BOLTS (1956-crossbow-bolts-only.sql): src/data/hunt-roles.js shotArmOf, one rule: a two-handed ranged weapon is a bow, a one-handed
+  -- one a crossbow; anything else looses no shot of its own. hr_hunt_weapons calls a crossbow 'ranged' today and 'crossbow' once the weapon
+  -- abilities join (1931-): both read the same here.
+  select case when i.two_handed then 'bow' else 'crossbow' end
+    from public.hr_hunt_weapons w join public.hr_items i on i.item_id = w.item_id
+   where w.item_id = p_item and w.weapon_type in ('ranged', 'crossbow')
 $fn$;
 revoke execute on function public.hr_shot_arm(text) from public, anon, authenticated, service_role;
 
@@ -316,7 +316,7 @@ begin
   v_wk1 := coalesce((select w.weapon_type from public.hr_hunt_weapons w where w.item_id = v_after->>'weapon'), 'neutral');
   -- CROSSBOW-BOLTS (1956-crossbow-bolts-only.sql): the ammo cannot change in a hunt, and a crossbow looses bolts only, a bow arrows only: so one
   -- never becomes the other in a hunt. `wears` says which it is.
-  if v_wk1 = v_wk0 and public.hr_shot_arm(v_after->>'weapon') is distinct from public.hr_shot_arm(v_base->>'weapon') then
+  if public.hr_shot_arm(v_after->>'weapon') <> public.hr_shot_arm(v_base->>'weapon') then   -- both shoot, and not the same shot
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_weapon_type',
                                                      'wears', public.hr_shot_arm(v_base->>'weapon'), 'item_id', v_after->>'weapon')); end if;
   if v_wk1 is distinct from v_wk0 then

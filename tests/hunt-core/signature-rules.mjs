@@ -144,7 +144,6 @@ async function load(root) {
   M.AD = await imp('src/data/abilities.js');
   M.ST = await imp('src/data/statuses.js');
   M.AM = await imp('src/core/hunt/amount.js');
-  M.RR = await imp('src/core/hunt/road-rows.js');
   M.DG = await imp('src/data/danger.js');
   M.RO = await imp('src/data/hunt-roles.js');
   M.RS = await imp('src/data/rule-subjects.js');
@@ -1437,41 +1436,6 @@ const cases = {
     if (!sw || sw.paidHp !== 20 || sw.mana !== 0 || sw.xpMana !== 17) return 'the Hood\'s Storm cast trains on ' + JSON.stringify(sw) + ' (want 20 less its mana back, 17)';
     return null;
   },
-  'talents-train-the-same': (M) => {
-    /* A TALENT'S SHARE OF MANA COSTS IS NO DIFFERENT (2026-12-24): a cheaper or dearer cast, a shell's refund, a Ledger Ring's free fourth and the basic
-       swing all train what the same hero with no Talent trains; a reaction's free cast still trains nothing */
-    const run = (mana, ring) => {
-      const u = H(M, 1, 10, 3, 'mage', { mana: 90000, maxMana: 90000, maxHit: 60, hp: 900, maxHp: 1000 }), m = E(M, 10, 0, 14, 3, 1, { hp: 9e8, maxHp: 9e8 });
-      const inst = fight(M, [u, m]);
-      /* (on the Danger scale, far over the ground's Level: a swing's 1 mana has room for a Talent's share) */
-      Object.assign(u, { heroLv: 300, blowBp: 740 });
-      inst.world.risk = 'steady';
-      inst.ground = Object.assign({}, inst.ground, { id: 'muster_barrows', entryLevel: undefined });
-      inst.heroes = { 1: entry(M, ['frost_lance'], 8) };
-      u.target = 10;
-      if (mana) u.roads = M.RR.partyRoads([{ self: { mana }, types: null, roles: null, rolesBp: 0, allies: {}, foes: 0 }])[0];
-      if (ring) wear(M, u, 'ledger_ring');
-      const sc = sc2(M, 96);
-      for (let i = 0; i < 8; i++) { u.cds = Object.fromEntries(Object.entries(u.cds || {}).filter(([k]) => k.startsWith('~'))); u.lanes = {}; M.abilities.castAbilities(inst, sc); }
-      const shell = M.AD.ABILITIES.arcane_barrier;
-      for (let i = 0; i < 2; i++) { M.abilities.fire(inst, u, { row: shell, target: u, lines: [], version: 1, mana: M.AM.manaOn(inst, u, shell.mana), train: M.AM.manaOn(inst, u, shell.mana, undefined, true), pm: 1000 }, sc); u.shield = Math.floor(u.shield / 2); }
-      M.abilities.fire(inst, u, { row: M.AD.ABILITIES.frost_lance, target: m, lines: [], version: 1, mana: 0, train: 0, free: true, pm: 1000 }, sc);
-      for (let i = 0; i < 60; i++) { sc.atMs = i * 100; M.damage.resolveAttacks(inst, sc); }
-      let xp = 0;
-      M.REW.rewardSwing(new Map([[1, { fx: { addXp: (skill, n) => { if (skill === 'magic') xp += n; } } }]]), sc.events.filter((e) => e.type === 'cast' || e.type === 'shot'), inst.world, {});
-      const casts = sc.events.filter((e) => e.type === 'cast'), shots = sc.events.filter((e) => e.type === 'shot' && e.mana > 0);
-      return { xp, paid: casts.reduce((a, e) => a + e.mana, 0), n: casts.length + ',' + shots.length, back: casts.some((e) => e.refund > 0), free: casts[casts.length - 1].xpMana, shots: shots.length };
-    };
-    const plain = run(0), ring = run(0, true);
-    if (!(plain.xp > 0) || !plain.back || !(plain.shots > 1)) return 'CONTROL: the plain mage ' + JSON.stringify(plain);
-    for (const [mana, what] of [[-5000, 'half the mana costs'], [2500, 'a quarter more']]) {
-      const got = run(mana), worn = run(mana, true);
-      if (got.paid === plain.paid || got.n !== plain.n) return 'CONTROL: ' + what + ' pays ' + JSON.stringify([got, plain]);
-      if (got.xp !== plain.xp || worn.xp !== ring.xp) return what + ' trains ' + got.xp + ' (' + worn.xp + ' with the Ledger Ring), not ' + plain.xp + ' (' + ring.xp + ')';
-      if (got.free > 0) return 'a free cast trains on ' + got.free;
-    }
-    return null;
-  },
   'interrupt-shield': (M) => {
     /* #8 Stable Troll's Maul (the `interrupt` moment): a Stagger that ends its target's wind-up shields the wearer 10% of its max health for
        each wind-up it ended; a Stagger at a target winding up nothing, or a plain hammer's, shields nothing; a moment of two (Wide Stagger's
@@ -2149,10 +2113,7 @@ const mutants = [
   { name: 'a save leaves the pull on', case: 'fall-save', edits: [[DM, '  if (saved) fallBackNow(inst, sc);\n', '']] },
   { name: 'a hero left at 1 HP reads as a death', case: 'fall-save', edits: [[DZ, '(u.hp > 0 ? Math.max(1, Math.floor((u.hp * 1000) / u.maxHp)) : 0)', 'Math.floor((Math.max(0, u.hp) * 1000) / u.maxHp)']] },
   /* ── batch 5 (lane/signatures-batch-5): each row's case, each engine piece's mutant ── */
-  { name: 'a free cast trains on what it paid', case: 'magic-xp-written', edits: [[AB, '  const plain = paid !== full ?', '  const plain = false ?']] },
-  { name: 'a mana Talent cuts what a cast trains', case: 'talents-train-the-same', edits: [[AB, 'const full = Number.isInteger(pick.train) ? pick.train :', 'const full = Number.isInteger(pick.train) ? written :']] },
-  { name: 'a mana Talent cuts what a caster\'s swing trains', case: 'talents-train-the-same', edits: [[DM, 'xpMana: full !== mana ? full : undefined', 'xpMana: undefined']] },
-  { name: 'a Talent\'s shell refunds no training', case: 'talents-train-the-same', edits: [[AB, 'full - shieldRefund(u, row, full, pm, inst)', 'full']] },
+  { name: 'a free cast trains on what it paid', case: 'magic-xp-written', edits: [[AB, '  const plain = paid !== written ?', '  const plain = false ?']] },
   { name: 'the reward credits the mana paid', case: 'magic-xp-written', edits: [[REW, '        const basis = Number.isInteger(ev.xpMana) ? ev.xpMana : ev.mana;', '        const basis = ev.mana;']] },
   { name: 'a free Storm cast trains on its whole written mana', case: 'magic-xp-written', edits: [[AB, '    if (plain !== undefined) xpMana = plain - Math.min(', '    if (false) xpMana = plain - Math.min(']] },
   { name: 'a cast counts no wind-up it ended', case: 'interrupt-shield', edits: [[AB, '    if (winding && !m.cast) ended++;\n', '']] },

@@ -300,7 +300,7 @@ const mutants = [
   { name: 'a hero\'s own cut with no limit', case: 'cuts-and-their-limits', edits: [[C, 'Math.max(-LIMITS[k], bp)', 'bp']] },
   { name: 'a hero shields itself with its party cut', case: 'the-party-shares', edits: [[RR, 'if (!x || j === i) return;', 'if (!x) return;']] },
   { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: heldMult(int(c.guardedPm))', 'party: 1']] },
-  { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = !plain && u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
+  { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, '.filter((a) => a.counter)', '']] },
   { name: 'a Vow never costs its Health', case: 'counters-and-health', edits: [[RR, 'r.hp < 0 ? top : Math.max(u.maxHp, top)', 'Math.max(u.maxHp, top)']] },
   { name: 'the older chain reads no Talent', case: 'the-older-chain-lands-them', edits: [[DM, 'const k = roadsOff(inst, source, target, cc);', 'const k = 1;']] },

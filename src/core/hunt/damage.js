@@ -503,7 +503,7 @@ export function resolveAttacks(inst, sc) {
        paid from it: hunt-rewards.js), never a free default swing every 2 s. */
     if (shot.rule !== DEFAULT_ATTACK_ROW.rule || shot.pick.mana > 0) {
       sc.emit(makeEvent('shot', sc.atMs, { u: u.id, t: aim.id, item: shot.pick.ammo || '', rule: shot.rule, rule_label: shot.label, pass: shot.mask, hits: hits.length,
-        ...(shot.pick.mana > 0 ? { mana: shot.pick.mana, magicXpMult: shot.pick.magicXpMult, ...(shot.pick.xpMana !== undefined ? { xpMana: shot.pick.xpMana } : {}) } : {}) }));
+        ...(shot.pick.mana > 0 ? { mana: shot.pick.mana, magicXpMult: shot.pick.magicXpMult } : {}) }));
     }
     restart(u);
     let landed = false;
@@ -573,9 +573,7 @@ function pickShot(inst, u, h, t, sc) {
          role's mana a swing; with too little it waits (`mana`) while the pool regenerates. */
       if (row.basic) {
         const mana = manaOn(inst, u, row.basic.mana);
-        /* (a Talent's share of the cost never moves what it trains: abilities.js fire) */
-        const full = u.roads && u.roads.mana ? manaOn(inst, u, row.basic.mana, undefined, true) : mana;
-        return (Number(u.mana) || 0) >= mana ? { ammo: null, price: undefined, size: 1, aim: t, mana, xpMana: full !== mana ? full : undefined, magicXpMult: row.basic.magicXpMult } : { why: 'mana' };
+        return (Number(u.mana) || 0) >= mana ? { ammo: null, price: undefined, size: 1, aim: t, mana, magicXpMult: row.basic.magicXpMult } : { why: 'mana' };
       }
       const shoots = !!h && u.role === 'ranger';
       /* Loaded ammo the worn weapon cannot shoot (hunt-roles.js shootsItem: a whetstone on a bow, arrows on a crossbow) is no shot. */

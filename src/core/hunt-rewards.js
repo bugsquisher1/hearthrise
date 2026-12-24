@@ -382,7 +382,7 @@ export function rewardSwing(members, events, world, ctx) {
       /* A caster's basic (damage.js: a `shot` that spent mana, Tyler 10-15 K3): Magic XP for that mana, the same rule. */
       case 'shot': {
         const m = members.get(ev.u);
-        /* (a cast a worn Signature or a Talent made cheaper or dearer trains on its written mana, `xpMana`: abilities.js fire) */
+        /* (a cast a worn Signature paid another way trains on its written mana, `xpMana`: abilities.js fire, lane/signatures-batch-5) */
         const basis = Number.isInteger(ev.xpMana) ? ev.xpMana : ev.mana;
         const n = m && basis > 0 && ev.magicXpMult > 0 ? magicXpFor(basis, ev.magicXpMult / 1000) : 0;
         if (n > 0) call(m.fx, 'addXp', 'magic', share(n));

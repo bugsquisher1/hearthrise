@@ -52,7 +52,6 @@ import { shopOf, bagOf, bankOf, goldOf, equipmentOf, skillsOf, bagExpandOf, hunt
 import { weaponGlowOf } from '../session/weapon-glow-sections.js';
 import { hallWorksOf } from '../session/hall-works-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { tallyOf } from '../session/tally-sections.js';
 import { settingsOf, huntOf } from '../session/hunt-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
@@ -351,7 +350,7 @@ export const worthIt = (purse) => (r) => r.gold * SMALL_CHANGE >= purse;
  *           chests?: object|null, bagGrow?: object|null, full?: boolean, refill?: object|null, pieces?: object|null, finds?: boolean,
  *           glow?: object|null, works?: object|null, ring?: object|null }} o
  *        `equipment`: the worn set with the bag's own Equip upgrades already on (so a piece the bag holds is never bought);
- *        `chosen`: the weight picked at Tamsin's and `prefer`: preferredWeight's, as upgradePlan reads them; `chests`: home-sections.js chestsOf;
+ *        `chosen`: dressWeight's and `prefer`: preferredWeight's, as upgradePlan reads them; `chests`: home-sections.js chestsOf;
  *        `bagGrow`: item-sections.js bagExpandOf; `full`: a full bag ended the last hunt; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces
  *        worn (piece-sections.js wornPiecesOf), so the Shop never names a plain piece over a Rare the steps keep; `finds: false` skips step 4
  *        (the Shop's goal line names only what gold buys, shopGoals); `glow`: weaponGlowOf, `works`: hallWorksOf, `ring`: keyRingOf (the late shelf)
@@ -400,8 +399,8 @@ function inputsOf(cs, plan) {
      Iron Warhammer" while it was on its way onto the hero) */
   const eq = Object.assign({}, equipmentOf(cs) || {});
   for (const p of huntEquipOf(cs)) { if (p.item === null) delete eq[p.slot]; else eq[p.slot] = p.item; }
-  const lv = levelOf(cs), tally = tallyOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
-  const chosen = dressWeight(tally ? tally.weight : null, eq);
+  const lv = levelOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
+  const chosen = dressWeight(eq);
   return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen, prefer: preferredWeight(chosen, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),

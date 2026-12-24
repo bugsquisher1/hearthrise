@@ -53,8 +53,8 @@
 //   the weapon       only for a better one of the SAME FAMILY in the same grip, which sets the
 //                    same style and role (designer ruling 2026-11-03; blind panel: a sword
 //                    hero wore the Practice Sword for 19 hunted hours over eight Iron Swords)
-//   a tank           is dressed in heavy, whatever weight Tamsin pays it in (upgrade-pick.js dressWeight, 2026-12-23): for a tank
-//                    "the chosen weight" below is heavy
+//   a role           is dressed in its own weight (upgrade-pick.js dressWeight; Tyler 2026-12-23), whatever weight Tamsin pays in:
+//                    "the chosen weight" and "chosen at Tamsin's" below read as the role's
 // WHAT IT NEVER DOES (the decisions, 2026-10-22):
 //   · never changes the style: never another weapon family, never a weapon into empty
 //     hands, never a piece into an empty off-hand, never the ammo: the hands set the style

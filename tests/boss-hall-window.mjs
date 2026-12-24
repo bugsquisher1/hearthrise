@@ -322,12 +322,12 @@ async function checks(overrides) {
        the hall's pick is named the hall's, never the ground's bare Risk under Enter */
     if (pn.one.riskLabel !== 'Hall risk' || pn.one.riskGroup !== 'Hall risk') fails.push('BH-9 the hall\'s Risk pick is named ' + JSON.stringify([pn.one.riskLabel, pn.one.riskGroup]));
     const kp = r.krellTable.page;
-    if (kp.ahead.tableHead !== 'Loot table: 16 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
-    if (kp.behind.tableHead !== 'Loot table: 16 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));
+    if (kp.ahead.tableHead !== 'Loot table: 19 pieces, one roll a day' || kp.ahead.table.join('|') !== r.krellTable.first.join('|')) fails.push('BH-7 Krell\'s page, the first win ahead, lists ' + JSON.stringify([kp.ahead.tableHead, kp.ahead.table]));
+    if (kp.behind.tableHead !== 'Loot table: 19 pieces, one roll a day' || kp.behind.table.join('|') !== r.krellTable.plain.join('|')) fails.push('BH-7 Krell\'s page, the first win behind, lists ' + JSON.stringify([kp.behind.tableHead, kp.behind.table]));
     if (kp.fixture.tableHead !== null || kp.fixture.table.length) fails.push('BH-7 a hall whose boss has no prize row shows a table: ' + JSON.stringify([kp.fixture.tableHead, kp.fixture.table]));
     const kt = r.krellTable;
-    if (kt.plain.length !== 16 || kt.plain[0] !== 'Dawnsteel Sword: 2.9%' || kt.plain[14] !== 'Krell\'s Tollgate: 3%' || kt.plain[15] !== 'Banded Legguards: 3%') fails.push('BH-7 Krell\'s prize table reads ' + JSON.stringify(kt.plain));
-    if (kt.first.length !== 16 || kt.first[0] !== 'Dawnsteel Sword: 2.9%, first win 6.7%' || kt.first[14] !== 'Krell\'s Tollgate: 3%' || kt.first[15] !== 'Banded Legguards: 3%') fails.push('BH-7 with the first win ahead Krell\'s prize table reads ' + JSON.stringify(kt.first));
+    if (kt.plain.length !== 19 || kt.plain[0] !== 'Dawnsteel Sword: 2.4%' || kt.plain[17] !== 'Krell\'s Tollgate: 3%' || kt.plain[18] !== 'Banded Legguards: 3%') fails.push('BH-7 Krell\'s prize table reads ' + JSON.stringify(kt.plain));
+    if (kt.first.length !== 19 || kt.first[0] !== 'Dawnsteel Sword: 2.4%, first win 5.5%' || kt.first[17] !== 'Krell\'s Tollgate: 3%' || kt.first[18] !== 'Banded Legguards: 3%') fails.push('BH-7 with the first win ahead Krell\'s prize table reads ' + JSON.stringify(kt.first));
     for (const [k, x] of Object.entries(d)) if (!Array.isArray(x) && /[{}]/.test(Object.values(x).join(' '))) fails.push('BH-5 ' + k + ' left a slot unfilled: ' + JSON.stringify(x));
     for (const e of errors) fails.push('BH page error: ' + e.slice(0, 160));
     await ctx.close();

@@ -8,7 +8,7 @@
 export const FORGE_TEXT = Object.freeze({
   recipe: 'Recipe',
   fits: 'Fits',
-  fits_to: 'Item Level {n} or lower',
+  fits_to: 'Base Item Level {n} or lower',
   fits_any: 'Any Item Level',
   type_vermin: 'Vermin Parts',
   type_beast: 'Beast Parts',
@@ -67,7 +67,7 @@ export const FORGE_TEXT = Object.freeze({
   err_too_many: 'Too Many Parts',
   err_unknown_mold: 'Mold Not Found',
   err_mold_not_full: 'Mold Not Full',
-  err_mold_too_low: 'Item Level Too High for This Mold',
+  err_mold_too_low: 'Base Item Level Too High for This Mold',
   err_mold_holds_parts: 'Take the Parts Back First',
   err_quote_changed: 'The Fee Changed',
   err_piece_escrowed: 'Item in Use',

@@ -2,7 +2,7 @@
 export const FORGE = Object.freeze({
   recipe: 'Receita',
   fits: 'Serve para',
-  fits_to: 'Nível de Item {n} ou menor',
+  fits_to: 'Nível de Item Base {n} ou menor',
   fits_any: 'Qualquer Nível de Item',
   type_vermin: 'Partes de Praga',
   type_beast: 'Partes de Fera',
@@ -61,7 +61,7 @@ export const FORGE = Object.freeze({
   err_too_many: 'Partes Demais',
   err_unknown_mold: 'Molde Não Encontrado',
   err_mold_not_full: 'Molde Incompleto',
-  err_mold_too_low: 'Nível de Item Alto Demais para Este Molde',
+  err_mold_too_low: 'Nível de Item Base Alto Demais para Este Molde',
   err_mold_holds_parts: 'Retire as Partes Primeiro',
   err_quote_changed: 'A Taxa Mudou',
   err_piece_escrowed: 'Item em Uso',

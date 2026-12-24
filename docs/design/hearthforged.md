@@ -126,11 +126,13 @@ The forging fee is the gold Tyler approved for adding a Trait: 4 rerolls for a V
 - **Market.** Every party would want parts by the hundred, so the cheapest part of each type gets a floor price. Imbuements use about a fifth of all parts made, so there is plenty spare.
 - **Death Steel, Void Chitin, Abyssal Pearl.** The mold replaces them as the rare find. Leave them as they are.
 
-## Open for Tyler
+## Decided at the build (2026-12-24; Tyler can reverse any of them)
 
-1. The gold fee stays? (Recommended: yes.)
-2. A Rare climbs one step a mold, or molds work on Very Rares only? (Recommended: one step.)
-3. The burst on an ordinary kill first, or the glowing fight from the start? (Recommended: the burst first.)
+1. The gold fee stays: four rerolls' price for a Very Rare, two for a Rare (80,000 gp at item Level 20, rank I, Very Rare).
+2. A Rare climbs one step a mold.
+3. The ember burst on an ordinary kill, no special fight.
+4. A mold drops about every 90 hero-hours at Depth 1.
+5. The Market doesn't say who forged an item until it is bought.
 
 ## Build order
 

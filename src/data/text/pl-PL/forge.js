@@ -2,7 +2,7 @@
 export const FORGE = Object.freeze({
   recipe: 'Składniki',
   fits: 'Pasuje do',
-  fits_to: 'Poziom przedmiotu {n} lub niższy',
+  fits_to: 'Bazowy poziom przedmiotu {n} lub niższy',
   fits_any: 'Dowolny poziom przedmiotu',
   type_vermin: 'Części szkodników',
   type_beast: 'Części bestii',
@@ -61,7 +61,7 @@ export const FORGE = Object.freeze({
   err_too_many: 'Za dużo części',
   err_unknown_mold: 'Nie znaleziono formy',
   err_mold_not_full: 'Forma niepełna',
-  err_mold_too_low: 'Zbyt wysoki poziom przedmiotu dla tej formy',
+  err_mold_too_low: 'Zbyt wysoki bazowy poziom przedmiotu dla tej formy',
   err_mold_holds_parts: 'Najpierw wyjmij części',
   err_quote_changed: 'Opłata się zmieniła',
   err_piece_escrowed: 'Przedmiot w użyciu',

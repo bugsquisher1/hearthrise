@@ -1075,7 +1075,7 @@ async function checks(overrides, shots, opts) {
         for (const x of s.env.trade_jobs.recipes) if (x.quote.work) x.quote.work = { tools: 0, made: 0, tool_gold: 0, gold: 0 };
         s.env.trade_jobs.work.tool.wears_from = 15;
         await pushEnvelope(page, s);
-        const fresh = await wait(page, (w) => { const e = document.querySelector(w + ' .hw-job-tool'); return !!e && e.textContent === 'Kitchen Knife, no wear until hero Level 15'; }, W, 8000);
+        const fresh = await wait(page, (w) => { const e = document.querySelector(w + ' .hw-job-tool'); return !!e && e.textContent === 'Kitchen Knife, unbreakable until hero Level 15'; }, W, 8000);
         if (!fresh) say('a new company\'s tool reads ' + JSON.stringify((await card()).tool));
         s.env.trade_jobs.work.tool.wears_from = null;
         /* dark, the server sends no `work`: the fee as before, and neither line */

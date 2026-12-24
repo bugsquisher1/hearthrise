@@ -13,6 +13,7 @@ import { gold, whole } from '../../../render/format.js';
 import { cls, markup } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { levelOf } from '../../../session/character-sections.js';
+import { heroTitle } from '../../hero-title.js';
 import { bagOf } from '../../../session/item-sections.js';
 import { homeOf, chestsOf } from '../../../session/home-sections.js';
 import { sellPiece } from '../../../session/piece-intents.js';
@@ -67,7 +68,7 @@ function restHtml(ctx, st, sc, sales) {
   const shown = ctx.doc.defaultView && ctx.doc.defaultView.innerHeight < 900 ? 3 : 5;   // a short screen lists fewer, so nothing below them scrolls away
   const each = spare.lines.slice(0, shown).map((l) => '<div class="sp-line"><span class="ik-sock v0"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, l.item) + '</span></span><b>' + esc(itemName(l.item)) + (l.qty > 1 ? ' ×' + whole(l.qty) : '') + '</b><span class="ik-gold">' + gold(stackPlan(st, l.item, l.qty).total) + '</span></div>').join('');
   const more = spare.lines.length - shown, end = dayLeftWords(st.cs);
-  const pan = IK.sec(t('stall.sec_spare')) + (each || IK.row(t('stall.sec_spare'), t('stall.none'))) + (more > 0 ? '<p class="sp-note">' + esc(t('stall.more_pieces', { count: more })) + '</p>' : '')
+  const pan = IK.sec(heroTitle(ctx, t('stall.sec_spare'))) + (each || IK.row(t('stall.sec_spare'), t('stall.none'))) + (more > 0 ? '<p class="sp-note">' + esc(t('stall.more_pieces', { count: more })) + '</p>' : '')
     + IK.row(t('stall.never_sold'), t('stall.never_sold_list'));
   /* the sale's press and its answer stand under the list, not in it: on a low screen the list scrolled it away (1366x641) */
   const acts = saidHtml(sc.msg) + '<div class="sp-acts">' + IK.btn(spare.lines.length ? t('stall.sell_spare', { price: gold(spare.total) }) : t('stall.sell_spare_none'), { act: 'sell-spare', primary: spare.lines.length > 0, off: sc.pending || !spare.lines.length, cls: 'is-wide' })

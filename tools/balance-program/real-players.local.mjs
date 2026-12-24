@@ -122,7 +122,9 @@ export const READS = Object.freeze({
   equips: `select l.user_id::text u, op->>'item' item, op->>'slot' slot, count(*) n from player_ledger l, jsonb_array_elements(l.meta->'ops') op
     where l.kind = 'equip' and jsonb_typeof(l.meta->'ops') = 'array' group by 1, 2, 3`,
   bank_moves: `select l.user_id::text u, split_part(l.intent, ':', 1) verb, l.item_id item, sum(abs(l.qty)) qty, count(*) n
-    from player_ledger l where l.kind in ('bank', 'trade') and l.item_id is not null group by 1, 2, 3`,
+    from player_ledger l where l.kind in ('bank', 'trade') and l.item_id is not null group by 1, 2, 3
+    union all select l.user_id::text, l.intent, e.key, sum(e.value::numeric), count(*) from player_ledger l, jsonb_each_text(l.meta->'items') e
+    where l.kind = 'bank' and l.intent in ('bank_deposit', 'bank_withdraw') and l.item_id is null and jsonb_typeof(l.meta->'items') = 'object' group by 1, 2, 3`,   /* a press of many stacks (2122) */
   dispatch: `select l.user_id::text u, e.key item, sum(e.value::numeric) qty from player_ledger l, jsonb_each_text(l.meta->'items') e
     where l.kind = 'bank' and l.intent like 'loot_dispatch%' and jsonb_typeof(l.meta->'items') = 'object' group by 1, 2`,
   rules: `select user_id::text u, item_id item, loot_rule, locked, restock, count(*) heroes from player_item_rules group by 1, 2, 3, 4, 5`,

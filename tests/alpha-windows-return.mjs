@@ -807,7 +807,8 @@ async function checks(overrides, shots, opts) {
         if (topped.now !== 0) fails.push('AW-67 the Shop\'s tab opened scrolled down by ' + topped.now);
         /* The card's figure is what the bag would fetch, never a purse (Tyler 10-23: one purse per account). */
         await openWin(page, 'o', 'characters');
-        await page.waitForTimeout(250);
+        /* the figure lands with the hero's own read; one that never lands is still red below */
+        await page.waitForFunction(() => (document.querySelector('.hw-char .hw-char-bag') || {}).textContent, null, { timeout: 5000 }).catch(() => {});
         const bagWords = await page.evaluate(() => (document.querySelector('.hw-char .hw-char-bag') || {}).textContent);
         if (!/^Inventory Value /.test(bagWords || '')) fails.push('AW-67 the All characters card reads ' + JSON.stringify(bagWords));
         /* AW-71 THE SAME CARD KEEPS ITS BOX AND ITS WORDS FOLLOW THE SERVER (door panel 2026-11-04: "You have 19 left" over a bar reading 6, for the whole hunt). */

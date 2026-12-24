@@ -15,9 +15,11 @@
 // number is the server's: the quotes read (job-quotes.js), the trade_jobs and work_day sections, the shop's bids. Nothing here prices, counts
 // or gates; the server re-checks every press.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/ironhud.js';
 import '../../../data/text/late/bench.js';
 import { text, cls, attr, prop, rows, element, style, markup } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
+import { toolTip } from '../work-bench.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -25,7 +27,7 @@ import { TRADES, WORK_BENCHES } from '../../../data/trades.js';
 import { ITEMS } from '../../../data/items.js';
 import { DRINK_ITEMS } from '../../../data/drinks.js';
 import { workCategoryOf } from '../../../data/work-categories.js';
-import { tradeJobsOf, workDayOf, workDayLeftAt, openJobOf } from '../../../session/trade-sections.js';
+import { tradeJobsOf, workDayOf, workDayLeftAt, daySpent, openJobOf } from '../../../session/trade-sections.js';
 import { serverNowOf, huntOf } from '../../../session/hunt-sections.js';
 import { trainingOf } from '../../../data/training.js';
 import { jobListOf, askJobQuotes } from '../../../session/job-quotes.js';
@@ -125,10 +127,10 @@ function patchCrew(root, ctx, view, picked) {
     const h = x.h, job = openJobOf(h), hunt = huntOf(h), left = job && !job.due ? Math.max(0, job.endsAt - now) : null;
     crewName(b, nameOf(h) || '');
     text(b.querySelector('.wk-cw-left'), left !== null ? span(Math.ceil(left / 60000) * 60000) : '');   // rounded up: the last minute reads 1m
-    const words = job ? (job.due ? t('bench.crew_done') : goodsName(job.face, job.name)) : hunt && !hunt.ended ? t(trainingOf(hunt.huntId) ? 'bench.crew_training' : 'bench.crew_hunting') : t('bench.crew_free');
+    const words = job ? (job.due ? t('bench.crew_done') : goodsName(job.face, job.name)) : hunt && !hunt.ended ? t(trainingOf(hunt.huntId) ? 'bench.crew_training' : 'bench.crew_hunting') : daySpent(h, now) ? t('ironhud.work_time') + ' 0m' : t('bench.crew_free');
     const jw = b.querySelector('.wk-cw-job');
     text(jw, words);
-    cls(jw, 'is-free', !job && !(hunt && !hunt.ended));
+    cls(jw, 'is-free', !job && !(hunt && !hunt.ended) && !daySpent(h, now));
     const frac = job ? (job.due ? 1 : Math.min(1, Math.max(0, (now - job.startedAt) / Math.max(1, job.endsAt - job.startedAt)))) : 0;
     style(b.querySelector('.ik-bar > i'), 'width', (frac * 100).toFixed(2) + '%');
     attr(b, 'aria-pressed', String(h === picked));
@@ -226,6 +228,7 @@ function patchBench(root, ctx, st, view, trade) {
     markup(box.querySelector('.wk-bn-next'), item && w && w.tool && w.tool.wearsFrom ? esc(t('work.tool_new', { name: itemNameFor(item, 1), level: whole(w.tool.wearsFrom) }))
       : item && tr && life ? esc(t('bench.tool_left', { name: itemNameFor(item, 1), time: span(Math.max(0, life - tr.wornMs)) })) : '');
   }
+  attr(box.querySelector('.wk-bn-next'), 'title', b ? null : toolTip(st.list.work, trade));
   prop(box.querySelector('.wk-steps'), 'hidden', !b);
 }
 

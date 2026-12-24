@@ -20,6 +20,7 @@
 //   B1  BAG CONSERVATION: across pack, settle, restock, change and leave, the bag
 //       side of the journal equals the bag per (session, item), every pair
 //       cancels, and inventory + consumed = what the character started with
+//       (and a change to a hunt with no ground is refused no_ground, 2125-small-rules.sql)
 //   S1  ONE OPEN SESSION: a second enter is `hunt_open`, the partial unique index
 //       refuses a second open row, and the pointer guard refuses any other writer
 //   F1  FORGED INPUT REFUSED: a qty above stock, a client time in the bag, a
@@ -227,6 +228,10 @@ const ARMS = {
     await db.query(`update public.hunt_sessions set settled_to = now(), next_swing_at = now() where id = $1`, [sid]);
     const r = await call(db, 'hr_hunt_restock', [0, 'cooked_shrimp', 5, idem()]);
     if (!r || r.ok !== true) return red.push(`B1: restock answered ${JSON.stringify(r)}`);
+    /* A HUNT ON A GROUND ALONE (2125-small-rules.sql): one the travel table lists with no ground is refused as the enter refuses it, and the hunt goes on */
+    const bare = await one(db, `select t.hunt_id from public.hr_hunt_travel t where not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = t.hunt_id) order by 1 limit 1`);
+    const none = bare ? await call(db, 'hr_hunt_change', [0, bare, idem()]) : null;
+    if (!none || none.error !== 'no_ground') red.push(`B1: a change to ${bare}, a hunt with no ground, answered ${JSON.stringify(none)}`);
     const c = await call(db, 'hr_hunt_change', [0, 'goblin_warren', idem()]);
     if (!c || c.ok !== true) return red.push(`B1: change answered ${JSON.stringify(c)}`);
     const l = await call(db, 'hr_hunt_leave', [0, idem()]);
@@ -605,6 +610,8 @@ const BODY_MUTANTS = [
      2026-12-05-hunt-setup-per-ground.sql every refusal of that body is ONE predicate,
      hr_hunt_enter_check, asked under its locks: the entry mutants plant into the
      predicate; the arms still enter through hr_hunt_enter. */
+  { name: 'a hunt with no ground is changed to', arm: 'B1', fn: 'hr_hunt_change',
+    from: '  if not exists (select 1 from public.hr_hunt_grounds g where g.hunt_id = p_hunt) then', to: '  if false then' },
   { name: 'enter ignores an already-open session', arm: 'S1', fn: 'hr_hunt_enter_check',
     from: '  if v_sid is not null then\n    return jsonb_build_object(\'ok\', false, \'error\', \'hunt_open\', \'session\', v_sid, \'hunt\', v_shunt); end if;',
     to: '' },

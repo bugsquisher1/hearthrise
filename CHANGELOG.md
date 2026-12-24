@@ -5,6 +5,74 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.47 — 2026-12-24 (Workstations)
+
+**Workstations are open.** Jobs no longer cost gold. Recipes from trade Level 21 need a better Kitchen, Forge, Workshop or Library, and if you're already Level 21 in that trade you get it free. Jobs already running aren't affected.
+
+**Tools wear out.** From hero Level 15, each trade's tool wears out after 12 hours of work. The next job replaces it with one from Storage, or buys one for about 5,000 gold.
+
+**Party Supplies.** Party Supplies in Work shows what your heroes use an hour, how long your stock lasts, and sets up the job that makes more.
+
+**Rerolls cost the same every time.** The price of a reroll depends on the item's Level and its Trait's rank, and no longer rises with each reroll. A Very Rare can be rerolled too, one Trait at a time.
+
+**A full bag sends more to Storage.** Harvests, Tower and Catacombs chests and Market purchases go to Storage when the bag has no room. They are refused only when Storage is full too.
+
+**Training is no longer called hunting.** The Heroes window counts heroes in training apart from heroes on a hunt, and the other screens say Training too.
+
+**Smoother hunts.** Hunts with four heroes draw faster, most of all on slower computers.
+
+**A new logo.** Hearthrise has a new mark: an H with a lit hearth inside.
+
+**Hunting grounds.**
+- Muster Barrows pays 16% less gold a kill. It paid more than its Level should.
+- Lime Kilns and Sallow Moss keep paying well for longer as heroes outgrow them.
+
+**Smaller fixes.**
+- Welcome Back and other popups no longer jump up and down while they are open.
+- The Warband Bulwark is now the Warband Cloak and the Sergeant's Sash is the Sergeant's Cape. Both have a new picture that shows a cape.
+- In Hunts, pressing a hero's card, Food, Drink, Runes, Ammo or Blessing opens the place where you change it.
+- Risk on the hunt bar opens Hunts, and Stop Job stands where a job keeps a hero from training or climbing.
+- An empty equipment slot leads to gear that fits it.
+- A hero with no Work Time left no longer reads Available.
+
+## v0.3.46 — 2026-12-24 (All Heroes)
+
+**All Heroes' Inventory on one screen.** All Heroes, in the Inventory, shows every hero's bag, worn gear and your Storage together. You can move items between them there.
+
+**Buy back what you sold.** The All Heroes screen lists your last ten sales of the past hour. A hero in town can buy each one back at the price you sold it for.
+
+**A full party starts deeper.** When the same heroes start a hunt together again, they start a few Depths before the one they last reached together there. A hero who died early no longer sends the whole party back to the first Depths.
+
+**Why did we die?** After a death, the Hunt Report has a new button that says what went wrong and what to try next.
+
+**Fewer repeats.** On each hunting ground, Rares and the gear in caches now bring you the finds you have not had there yet before one comes up again. The chance to find a Rare is the same.
+
+**Better light.** Every hunting ground has its own light, fires light up the floor around them, and the town goes through day, evening and night every two hours.
+
+**Better ammo in one press.** The Ammo window shows better ammo from Storage and the Shop, and one press puts it to use. It also leads you to the Market or to the job that makes it.
+
+**Hunts.**
+- The Hunts window also recommends grounds a hero has never tried, if they pay nearly as much as the usual recommendation.
+- The party's rules for the end of a hunt, when supplies run out or after a death or a full bag, are now in Completion Settings too.
+- Abilities under Offense and Support share one order. Drag any ability to change when it is used.
+- In the food, drink and ammo windows, press a row to change it.
+- Work Time counts down while a job runs.
+
+**Talents.** Learn a rank right on the Road or attribute you picked. A choice between two Talents shows both side by side.
+
+**Magic trains on a spell's normal mana cost.** Talents that lower the cost no longer slow Magic down. Fire Focus trains Magic more slowly than before, because its extra mana cost no longer counts.
+
+**Tally rewards go to Storage when a bag is full.** If Storage is full too, the reward waits until there is room.
+
+**Streamer Mode.** A new switch under Account & Privacy hides your email, whispers and friend notes while you stream.
+
+**Smaller fixes.**
+- Opening a menu or picking another hero no longer moves the camera in town.
+- Every copy of the same Rare can be sold, broken down or deposited at once.
+- A third ring asks which of the two worn rings it replaces.
+- Jewelry bought in the Shop goes to the hero on screen.
+- Many texts are shorter and clearer, in English, Portuguese and Polish.
+
 ## v0.3.45 — 2026-12-24 (Holiday Fixes)
 
 **Loot is told when it falls.** The alert, the sound, the chat line and the Loot feed for a find now come at the moment the monster drops it on your screen.
@@ -33,8 +101,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - The question before a sale names Signatures, Very Rares and Rares apart.
 - Next Reset shows the price you will pay.
 - A look bought on one hero shows as owned on all your heroes.
-
-**Phones and tablets.** Many small layout fixes, most of them for iPhone and iPad.
 
 ## v0.3.44 — 2026-12-24 (Christmas Update)
 

@@ -175,7 +175,7 @@ const MUTANTS = [
   ['on with the purse short', CW, 'if (purseShort(st.cs, c.q.caches[item].fee)) return needGoldWords(c.q.caches[item].fee);', ''],
   ['the open plans on every item', LD, '(c) => !c[3] || !!cacheGroundOf(id)', '(c) => true'],
   ['a gear offer names no hero', CW, "const forWho = o.kind === 'gear' && heroes && heroes.length ? lootForWords(lootFor(heroes, o.item)) : '';", "const forWho = '';"],
-  ['on during a hunt', CW, 'if (h && !h.ended) return refusalWords(\'hunt_open\', VERB);', ''],
+  ['on during a hunt', CW, 'if (h && !h.ended) return busyWords(st.cs, refusalWords(\'hunt_open\', VERB));', ''],
   ['the panel closes under its own words', SD, " || (sc.msgAt === 'cache' && (sc.pending || !!sc.msg))", ''],
   ['a cache\'s tooltip never names opening', IL, "  if (cacheGroundOf(id)) out.push(t('item.cache_open', { count: CACHE.offers }));\n", ''],
   ['Dispatch never opens', LD, 'const o = await (await cacheVerbs()).openPlanned(account, cs);', 'const o = { refused: null, opened: [] };'],

@@ -19,6 +19,7 @@ import { serverNowOf } from '../session/hunt-sections.js';
 import { needOf, needWords } from './item-lore.js';
 import { skillName } from './widgets/bits.js';
 import { listWords, whole, gold, dayLeft } from '../render/format.js';
+import { trainingOf as trainedBy } from '../data/training.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { marketRefusal } from './market-words.js';
 import { setupFullWords, setupGearWords } from './setup-words.js';
@@ -140,7 +141,7 @@ const SEAT_WORDS = Object.freeze({
 export function seatsWhy(r) {
   const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];
   /* an outgrown seat names the ground it outgrew (blind playthrough 2026-11-19, P1: the leader's own `outgrown` read "Wren is not ready") */
-  return listWords(seats.map((x) => x.name + ' ' + (x.error === 'hunt_open' && x.hunt && HUNT_INDEX[x.hunt]
+  return listWords(seats.map((x) => x.name + ' ' + (x.error === 'hunt_open' && trainedBy(x.hunt) ? t('shell.is_still_training') : x.error === 'hunt_open' && x.hunt && HUNT_INDEX[x.hunt]
     ? t('shell.is_still_hunting_in', { name: HUNT_INDEX[x.hunt].name }) : x.error === 'outgrown'
       ? t('hunts.seat_outgrown', { ground: x.hunt && HUNT_INDEX[x.hunt] ? HUNT_INDEX[x.hunt].name : t('hunts.seat_outgrown_that') }) : SEAT_WORDS[x.error] || t('shell.is_not_ready'))), Infinity);
 }

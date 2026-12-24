@@ -59,6 +59,7 @@ export const HEROES_TEXT = Object.freeze({
   rename_quote: 'Rename at Level {level}: {price}',
   rename_quote_free: 'The first rename is free. Later renames cost {price} at Level {level}.',
   rename_hunting: '{name} is hunting. Rename after the hunt.',
+  rename_training: '{name} is training. Rename after training ends.',
   rename_today: '{name} was already renamed today. You get 1 rename a day.',
   rename_cant: '{name} can\'t be renamed right now.',
   rename_short: 'You have {gold}.',

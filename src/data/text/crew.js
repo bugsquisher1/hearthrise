@@ -18,6 +18,7 @@ export const CREW_TEXT = Object.freeze({
   player_leader: 'Player, Party Leader',
   /* A HERO'S STATE */
   st_hunting: 'Hunting',
+  st_training: 'Training',
   st_eating: 'Eating',
   st_drinking: 'Drinking',
   st_away: 'Away',

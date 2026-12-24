@@ -38,6 +38,7 @@ export const HEROES = {
   rename_quote: 'Zmiana imienia na Poziomie {level}: {price}',
   rename_quote_free: 'Pierwsza zmiana imienia jest darmowa. Kolejna kosztuje {price} na Poziomie {level}.',
   rename_hunting: '{name} poluje. Zmień imię po polowaniu.',
+  rename_training: '{name} trenuje. Zmień imię po treningu.',
   rename_today: '{name}: imię było już dziś zmieniane. Możesz je zmienić 1 raz dziennie.',
   rename_cant: '{name}: teraz nie można zmienić imienia.',
   rename_price: 'Zmień imię — {price}',

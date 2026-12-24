@@ -30,6 +30,7 @@ import { plusOf } from '../iron-stats.js';
 import { itemIconHtml, itemName } from '../widgets/bits.js';
 import { wherePlaces } from '../item-lore.js';
 import { placesParts, patchParts } from '../goto.js';
+import { busyWords } from '../training-words.js';
 import { runIntent, purseShort, needGoldWords, sayOff } from '../intent-words.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
 import { moreHtml, showMore } from '../more.js';
@@ -75,7 +76,7 @@ export function temperPaneOf(cs) {
     const verb = kind === 'seat' ? 'temper_seat' : 'temper_rank';
     const why = kind === 'locked' || kind === 'full' ? ''
       : kind === 'owed' ? REFUSAL_VERB_WORDS.temper_rank.kits_owed
-        : hunting ? REFUSAL_VERB_WORDS[verb].hunt_open
+        : hunting ? busyWords(cs, REFUSAL_VERB_WORDS[verb].hunt_open)
           : kind === 'rank' && held < q.kits ? t('shop.temper_kits_short', { more: whole(q.kits - held), kit: itemName(kit) }) : '';
     /* the piece's rarity and its rank both stand over its tier, as Item Details adds them up */
     const base = r.itemLevel + plusOf(item, pieces[slot]);

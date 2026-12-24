@@ -31,6 +31,9 @@
 // is gone: it started no run for v0.3.9 and v0.3.10, which went live with no release run at all. The gate job turns 97 results into
 // the one check a ruleset on main can require. pages.yml deploys only what --deploy accepts. And a run that is not a release waits
 // here, before its matrix takes the runners, while a release run is in flight (bounded by WAIT_MAX_MS, then it runs in full).
+// A FEATURE BRANCH'S OWN RUN DOES NOT WAIT AND DOES NOT TAKE THE LINE (2026-12-24): started by hand while a release run is in flight, it
+// plays only the tests its branch touches, in this job (--touched: guards-for --run), and every other job is skipped. The gate works
+// out for itself that the run may (release-proof.mjs mayNarrow), and no reader takes a run by hand on a feature branch as proof.
 // mutant-anchors: none — the selftest plants into planted run lists, fake GitHub answers and copies of the rule objects, never a file
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Release preflight, release-proven and the nightly line - their own proofs"):
@@ -48,7 +51,7 @@ import { REAL, decide as decideCommand, decideMode, ownSweep, planOf } from './m
 import { idleJobs, makePin, pinnedIo, readPin } from './lib/idle-jobs.mjs';
 import { PROOF_RULES, PREVIOUS_RULES, provedBy, readProved, githubReader, currentRuns, readNightly, previousRelease, FRESH_RUNS } from './lib/ci-history.mjs';
 import {
-  GATE_JOB, PROOF_JOB, JOB_IFS, jobClass, expected, gateVerdict, deployVerdict, planDocsOnly, releasesInFlight, yields,
+  GATE_JOB, PROOF_JOB, JOB_IFS, jobClass, expected, gateVerdict, deployVerdict, planDocsOnly, releasesInFlight, yields, mayNarrow,
   servedBy, isDocs, isNote, filesBetween, testFixBase, sleepSync, EMERGENCY_MIN, RECORD_CHECKS,
 } from './lib/release-proof.mjs';
 
@@ -79,8 +82,8 @@ export function decide(env, read = readProved, { asked = whyNotAsked } = {}) {
 
 /**
  * The whole first job: decide (a main push its release proved), then a push of prose and notes over a proven commit, then the wait for the
- * release runs in flight. `o`: { get, read, served, sleep, now, waitMax, log, docs, inFlight, mayYield }, each injectable; the last
- * three are the selftest's knobs. Never throws: a read that fails runs everything now.
+ * release runs in flight. `o`: { get, read, served, sleep, now, waitMax, log, docs, inFlight, mayYield, narrow }, each injectable; the last
+ * four are the selftest's knobs. Never throws: a read that fails runs everything now.
  */
 export function plan(env, o = {}) {
   const { get, served = () => false, sleep = sleepSync, now = Date.now, waitMax = WAIT_MAX_MS, log = () => {} } = o;
@@ -88,6 +91,7 @@ export function plan(env, o = {}) {
   const docs = o.docs || planDocsOnly;
   const inFlight = o.inFlight || releasesInFlight;
   const mayYield = o.mayYield || yields;
+  const narrow = o.narrow || mayNarrow;
   if (env.GITHUB_ACTIONS !== 'true') return { proven: false, why: 'not a GitHub Actions run: every job runs' };
   let d = decide(env, read);
   if (d.proven) return d;
@@ -105,6 +109,7 @@ export function plan(env, o = {}) {
     catch (e) { return { proven: false, why: `${d.why}; the release runs in flight could not be read (${String(e.message || e).slice(0, 120)}), so it waits no longer` }; }
     const waited = Math.round((now() - start) / 60000);
     if (!runs.length) return { ...d, why: waited ? `${d.why} (after ${waited} min behind release runs)` : d.why };
+    if (!waited && narrow(env)) return { proven: true, touched: true, why: `release run(s) ${runs.map((r) => r.id).join(', ')} in flight: this run plays only the tests its branch touches, in this one job, and every other job is skipped. It is NO RECORD: for the wide check start it again after the release, or ask for the full sweep (rehearse_range=full), which waits` };
     if (now() - start >= waitMax) return { proven: false, why: `${d.why}; release run(s) ${runs.map((r) => r.id).join(', ')} still going after ${waited} min, so it runs in full now` };
     log(`release-proven: release run(s) ${runs.map((r) => `${r.id} (${r.branch}, ${r.status})`).join(', ')} in flight; this run waits before it takes the runners (${waited} min so far)`);
     sleep(POLL_MS);
@@ -238,7 +243,8 @@ function deployChecks(rules) {
 const GATE_YML = ['name: smoke', 'jobs:', `  ${PROOF_JOB}:`, `    if: ${JOB_IFS.proof}`, '  tests:', '    needs: release-proven', `    if: ${JOB_IFS.push}`,
   '  load:', '    needs: release-proven', `    if: ${JOB_IFS.sweep}`, `  ${GATE_JOB}:`, `    if: ${JOB_IFS.gate}`, ''].join('\n');
 const N = (proof, tests, load, proven) => ({ [PROOF_JOB]: { result: proof, outputs: proven ? { proven } : {} }, tests: { result: tests, outputs: {} }, load: { result: load, outputs: {} } });
-/* [label, needs, event, ok?, text] */
+const TOUCHED = (proof = 'success', rest = 'skipped', proven = 'true') => { const n = N(proof, rest, rest, proven); n[PROOF_JOB].outputs.touched = 'true'; return n; };
+/* [label, needs, event, ok?, text, the gate's own mayNarrow] */
 const GATES = [
   ['a push run with every job green is green', N('success', 'success', 'skipped', 'false'), 'push', true],
   ['a proven push (every job skipped) is green', N('success', 'skipped', 'skipped', 'true'), 'push', true],
@@ -254,10 +260,16 @@ const GATES = [
   ['a job in needs that smoke.yml does not run is red', { ...N('success', 'success', 'skipped', 'false'), ghost: { result: 'success' } }, 'push', false],
   ['a job with an if: the gate does not know is red', N('success', 'success', 'skipped', 'false'), 'push', false, GATE_YML.replace(`    if: ${JOB_IFS.push}`, "    if: ${{ always() && github.ref == 'refs/heads/main' }}")],
   ['no needs at all is red', null, 'push', false],
+  ['a feature branch\'s run by hand, cut to its touched tests behind a release, is green', TOUCHED(), 'workflow_dispatch', true, null, true],
+  ['the same run is red when the gate finds it may not be cut', TOUCHED(), 'workflow_dispatch', false, null, false],
+  ['a push cut to its touched tests is red', TOUCHED(), 'push', false, null, false],
+  ['a cut run whose tests went red is red', TOUCHED('failure'), 'workflow_dispatch', false, null, true],
+  ['a cut run that skipped nothing is red', TOUCHED('success', 'success', 'false'), 'workflow_dispatch', false, null, true],
+  ['a feature branch\'s run by hand that says proven with no word of its touched tests is red', N('success', 'skipped', 'skipped', 'true'), 'workflow_dispatch', false, null, true],
 ];
 function gateChecks(k) {
-  return GATES.map(([label, needs, event, ok, text]) => {
-    const v = gateVerdict({ needs, text: text || GATE_YML, event }, k);
+  return GATES.map(([label, needs, event, ok, text, narrow]) => {
+    const v = gateVerdict({ needs, text: text || GATE_YML, event, narrow }, k);
     return [v.ok === ok, `${label}${v.ok === ok ? '' : ` (got ${v.ok}: ${v.problems.join('; ')})`}`];
   });
 }
@@ -283,6 +295,11 @@ function planChecks(o = {}) {
   out.push(() => [go({ GITHUB_SHA: C.Bx, GITHUB_REF: 'refs/heads/next' }, [RED_X]).proven === false, 'prose over a commit nothing proved runs every job']);
   out.push(() => { const rel = go({ GITHUB_SHA: C.Cd, GITHUB_REF: 'refs/heads/release/v0.3.16' }, [GREEN_A, live(30, 'release/v0.3.17')]); return [rel.proven === false && rel.sleeps === 0, 'a release run never waits for another release run']; });
   out.push(() => { const night = go({ GITHUB_SHA: C.Cd, GITHUB_EVENT_NAME: 'schedule' }, [GREEN_A, live(31)], { onSleep: (runs, n) => { if (n === 3) runs.splice(1, 1); } }); return [night.proven === false && night.sleeps === 3, 'the nightly waits while a release run is in flight, then runs in full']; });
+  const hand = (ref, more = {}, runs = [live(36)]) => go({ GITHUB_SHA: C.Cd, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: `refs/heads/${ref}`, ...more }, runs, { onSleep: (rs, n) => { if (n === 2) rs.splice(0); } });
+  out.push(() => { const r = hand('feat/x'); return [r.touched === true && r.proven === true && r.sleeps === 0 && /NO RECORD/.test(r.why), 'a feature branch started by hand behind a release plays its touched tests at once, and says it is no record']; });
+  out.push(() => { const r = hand('feat/x', {}, []); return [!r.touched && r.proven === false && r.sleeps === 0, 'with no release in flight it runs every job, as before']; });
+  out.push(() => { const r = hand('feat/x', { HR_MUTANT_GATE_RANGE: 'full' }); return [!r.touched && r.proven === false && r.sleeps === 2, 'a full sweep asked for by name waits for the release and then runs every job']; });
+  out.push(() => [['main', 'next', 'set/v0.3.46'].every((b) => { const r = hand(b); return !r.touched && r.proven === false && r.sleeps === 2; }), 'a dispatch on main, next or a set waits and runs every job']);
   out.push(() => { const relDispatch = go({ GITHUB_SHA: C.Cd, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/heads/release/v0.3.16' }, [live(32, 'release/v0.3.17')]); return [relDispatch.sleeps === 0, 'a dispatch on release/** (a missing run started by hand) does not wait']; });
   out.push(() => { const mainWait = go({ GITHUB_SHA: C.T }, [RED_X, live(33)], { onSleep: (runs, n) => { if (n === 2) { runs.splice(1, 1); runs.push(R({ id: 34, head_sha: C.T, head_branch: 'release/v0.3.12' })); } } }); return [mainWait.proven === true && mainWait.sleeps === 2, 'a main push waits for its release run and then skips on its proof']; });
   out.push(() => { const forever = go({ GITHUB_SHA: C.Cd, GITHUB_EVENT_NAME: 'schedule' }, [live(35)]); return [forever.proven === false && forever.sleeps * POLL_MS >= WAIT_MAX_MS && forever.sleeps * POLL_MS <= WAIT_MAX_MS + POLL_MS, 'the wait ends at WAIT_MAX_MS and the run goes on in full']; });
@@ -347,6 +364,7 @@ function selftest() {
     ['the gate does not hold needs to smoke.yml\'s jobs', { ...G, exact: false }],
     ['the gate judges an unknown if: as a push job', { ...G, jobClass: (i, n) => jobClass(i, n) || 'push' }],
     ['the gate takes release-proven\'s word on any event', { ...G, provenAnyEvent: true }],
+    ['the gate takes release-proven\'s word that a run may be cut to its touched tests', { ...G, confirmNarrow: false }],
   ];
   for (const [label, k] of gateMutants) caught(label, allOk(gateChecks(k)));
   const deployMutants = [
@@ -373,6 +391,10 @@ function selftest() {
     ['prose over a commit nothing proved skips', { docs: (o) => planDocsOnly({ ...o, base: { list: '/actions/workflows/smoke.yml/runs?per_page=30', rules: PREVIOUS_RULES.filter(([n]) => n !== 'finished green') } }) }],
     ['a failed read of the runs in flight is waited on', { inFlight: (o) => { try { return releasesInFlight(o); } catch { return [{ id: 0, branch: '?', status: 'unread' }]; } } }],
     ['the wait has no end', { waitMax: Infinity }],
+    ['a feature branch\'s run waits and then takes every machine', { narrow: () => false }],
+    ['any run behind a release is cut to its touched tests', { narrow: () => true }],
+    ['a full sweep asked for by name is cut', { narrow: (env) => mayNarrow({ ...env, HR_MUTANT_GATE_RANGE: '' }) }],
+    ['a dispatch on main or a set is cut', { narrow: (env) => mayNarrow({ ...env, GITHUB_REF: 'refs/heads/x' }) }],
     ['a main push does not look again for its proof after the wait', { read: () => null }],
   ];
   for (const [label, o] of planMutants) caught(label, allOk(planChecks(o)));
@@ -411,6 +433,16 @@ function recordChecks(impl) {
     [go([]).code === 0 && go([]).ran === all, 'every record check runs, and all green is green'],
     ...RECORD_CHECKS.map((f) => [go([f]).code === 1 && go([f]).ran === all, `${f} red is red, and the others still run`]),
   ];
+}
+
+/** The tests this branch touches, on this machine: the history a one-commit checkout lacks, then guards-for --run against the range's base,
+    or its own nearest. None of this run's switches reach the tests: they are read as on a lane's own machine. */
+function touchedTests(env) {
+  const go = (cmd, args, o = {}) => spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit', ...o }).status ?? 1;
+  if (go('git', ['fetch', '-q', '--unshallow', 'origin', '+refs/heads/*:refs/remotes/origin/*'])) return 1;
+  const base = /^([0-9a-f]{40})\.\.[0-9a-f]{40}$/.exec(env.HR_MUTANT_GATE_RANGE || '')?.[1];
+  const clean = Object.fromEntries(Object.entries(env).filter(([k]) => !/^HR_(GATE_TOKEN|MUTANT_GATE_RANGE|RELEASE_PROOFS|SITE_UI|OWN_SWEEP)$/.test(k)));
+  return go(process.execPath, ['tools/guards-for.local.mjs', '--run', '--jobs', '3', ...(base ? ['--base', base] : [])], { env: clean });
 }
 
 /* ── the jobs ── */
@@ -456,8 +488,9 @@ function gate(env) {
   let needs = null;
   try { needs = JSON.parse(env.NEEDS || ''); } catch { /* judged below as no needs */ }
   const text = workflowText();
-  const v = gateVerdict({ needs, text, event: env.GITHUB_EVENT_NAME, confirm: (pin) => idleAt({ ...env, HR_OWN_SWEEP: needs?.[PROOF_JOB]?.outputs?.sweep }, pin, text), owes: () => ownSweep(env) });
+  const v = gateVerdict({ needs, text, event: env.GITHUB_EVENT_NAME, narrow: mayNarrow(env), confirm: (pin) => idleAt({ ...env, HR_OWN_SWEEP: needs?.[PROOF_JOB]?.outputs?.sweep }, pin, text), owes: () => ownSweep(env) });
   const n = needs && typeof needs === 'object' ? Object.keys(needs).length : 0;
+  if (v.ok && needs[PROOF_JOB].outputs?.touched === 'true') { const say = 'gate: GREEN on the tests this branch touches, and on no other: a release run was in flight. This run is no record'; console.log(`::notice title=gate::${say}`); out(env, say); return 0; }
   if (v.ok) { console.log(`gate: GREEN, ${n} job(s) ended as smoke.yml says they must on a ${env.GITHUB_EVENT_NAME} run`); out(env, `gate: GREEN (${n} jobs)`); return 0; }
   for (const p of v.problems) console.log(`::error title=gate::${p}`);
   console.log(`gate: RED, ${v.problems.length} problem(s)`);
@@ -481,6 +514,7 @@ async function main(argv) {
   if (argv.includes('--gate')) return gate(env);
   if (argv.includes('--deploy')) return deploy(env);
   if (argv.includes('--records')) return records();
+  if (argv.includes('--touched')) return touchedTests(env);
   const d = env.GITHUB_ACTIONS === 'true'
     ? plan(env, { get: githubReader(env), served: await served(), log: (l) => console.log(l) })
     : plan(env);
@@ -488,7 +522,7 @@ async function main(argv) {
   const own = d.proven ? { sweep: 'false', line: '' } : sweepNow(env);
   const idle = d.proven ? { list: '', pin: '', lines: [] } : idleNow({ ...env, HR_OWN_SWEEP: own.sweep }, workflowText());
   for (const l of [...idle.lines, own.line].filter(Boolean)) console.log(`release-proven: ${l}`);
-  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\nidle=${idle.list}\nidle_pin=${idle.pin}\nsweep=${own.sweep}\n`);
+  if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `proven=${d.proven ? 'true' : 'false'}\nrecords=${d.records ? 'true' : 'false'}\ntouched=${d.touched ? 'true' : 'false'}\nidle=${idle.list}\nidle_pin=${idle.pin}\nsweep=${own.sweep}\n`);
   out(env, [`release-proven: ${d.why}`, ...idle.lines.slice(0, 1), ...(own.sweep === 'false' ? [] : [own.line])].join('\n\n'));
   return 0;
 }

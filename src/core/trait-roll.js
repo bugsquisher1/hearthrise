@@ -25,6 +25,8 @@
 //   1. the SLOT, uniformly over the ground's rollable cells: a Trait slot the ground drops a piece of (drop-rate.js traitSlotsDropped,
 //      slotFirst; a cape or jewelry slot always counts, a Trait being the one way it drops) that holds a Trait whose home is the ground; a
 //      Very Rare only over cells with an allowed pair
+//      A RARE'S CELL IS ONE THE ACCOUNT HAS NOT SEEN THERE LATELY (owner, 2026-12-24, 12 Rares of two items; unseenOf): the ground's other cells
+//      come up before one comes again. The draw is even over what is left, so any one find is each cell as often as before: only the order moves
 //   2. the first Trait, uniformly from that cell (at most GEAR_STEPS.traitRoll.cellMax a cell: content-coherence / gear-steps hold it)
 //   3. a Very Rare's second: uniformly over the slot's allowed partners (veryRarePairs)
 //   4. each Trait's rank: the top rank open at the depth (rankDepths, held to the ground's maxRank), landing at topRankPm x (1 + luck), at
@@ -135,12 +137,25 @@ export function rankRoll(depth, maxRank, luckPm, rng) {
 
 const pick = (list, rng) => list[Math.min(list.length - 1, Math.floor(rng.next() * list.length))];
 
+/** The last Rares of a ground an account's memory names (hr_rare_seen keeps as many): more than any ground has cells. */
+export const SEEN_KEPT = 12;
+
+/** WHAT IS LEFT OF A GROUND'S ROUND: `units` (its cells, or a one-cell ground's Traits) less the ones the account's last Rares there were.
+    `seen` is { n: the Rares it has found there, last: their Trait ids, the oldest first }. A round is every unit once; the last find of one
+    round opens the next, so no find is the one before it. The rule treats every unit alike, so each find is still each unit as often. */
+export function unseenOf(units, seen, unitOf) {
+  if (!seen || !(seen.n > 0) || units.length < 2) return units;
+  const out = new Set(seen.last.slice(-(1 + ((seen.n - 1) % (units.length - 1)))).map(unitOf));
+  const left = units.filter((u) => !out.has(u));
+  return left.length ? left : units;
+}
+
 /* the piece a hit makes: slot, then Traits, then ranks, then the base (the header's steps 1 to 5) */
-function makePiece(rarity, ground, step, depth, luckPm, rng, cells, slots, bases, worn, fit, company) {
+function makePiece(rarity, ground, step, depth, luckPm, rng, cells, slots, bases, worn, fit, company, seen = null) {
   const row = DANGER_GROUNDS[ground.id];
   const banned = GEAR_STEPS.veryRareBanned;
-  const slot = pick(slots, rng);
-  const first = pick(cells[slot], rng);
+  const slot = pick(unseenOf(slots, seen, (id) => (own(TRAITS, id) ? TRAITS[id].slot : null)), rng);
+  const first = pick(slots.length > 1 ? cells[slot] : unseenOf(cells[slot], seen, (id) => id), rng);
   const ids = [first];
   if (rarity === 'very_rare') {
     const partners = veryRarePairs(TRAITS, banned, ground.id, slot).filter((pr) => pr.includes(first)).map((pr) => (pr[0] === first ? pr[1] : pr[0]));
@@ -171,7 +186,7 @@ function basesOf(ground) {
  * no pity by the dial itself, and a miss owes what it owes with no event, so pity stays
  * under the server's step a kill (hr_trait_pieces_land pity_over). Pushes a piece
  * onto tr.found and answers it, or null. Pity is held in tr.pity[key][rarity] (the server's carry, hero_pity: read in, written back after
- * the window), in PITY_UNIT parts of the finds owed (src/data/party.js).
+ * the window; `seen` the same by account, unseenOf: the heroes of one account share one object), in PITY_UNIT parts of the finds owed (src/data/party.js).
  */
 export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn, company, whole = 1, event = 1) {
   if (!tr || !(n >= 1)) return null;
@@ -187,8 +202,11 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn, company, wh
     const hit = rng.next() < (on ? pityChance(p, owed) * pityLift(event) : Math.min(1, p) * event);
     pity[rarity] = on ? pityAfter(owed, p, hit) : 0;
     if (!hit) continue;
-    const piece = makePiece(rarity, tr.ground, tr.step, tr.depth, luck, rng, tr.cells, tr.slots[rarity], tr.bases, worn, tr.baseFit, company);
+    /* a Rare's alone: a Very Rare is too scarce to repeat, and is no part of the round */
+    const seen = rarity === 'rare' && tr.seen && own(tr.seen, key) ? tr.seen[key] : null;
+    const piece = makePiece(rarity, tr.ground, tr.step, tr.depth, luck, rng, tr.cells, tr.slots[rarity], tr.bases, worn, tr.baseFit, company, seen);
     if (!piece) return null;
+    if (seen) { seen.n += 1; seen.last = [...seen.last, piece.traits[0].id].slice(-SEEN_KEPT); }
     const out = { key, unit, ...piece, ...(Number.isInteger(kill) ? { kill } : {}), ...(Number.isFinite(atMs) ? { atMs } : {}) };
     tr.found.push(out);
     return out;
@@ -219,7 +237,7 @@ export function traitSwing(drops, ground, step, streamOf, tables) {
   return {
     cells: t.cells, slots: t.slots, bases: t.bases,
     ground, step, depth: t.depth, rarePm: t.rarePm, kills: t.kills,
-    hours: drops.hours || null, rolls: Array.isArray(drops.rolls) ? drops.rolls : DROP_HOURS.rolls, pityOn: drops.pityOn || GEAR_STEPS.pity, baseFit: drops.baseFit || GEAR_STEPS.traitRoll.baseFit, luckPm: drops.luckPm || {}, pity: drops.pity || (drops.pity = {}), found: drops.found || (drops.found = []),
+    hours: drops.hours || null, rolls: Array.isArray(drops.rolls) ? drops.rolls : DROP_HOURS.rolls, pityOn: drops.pityOn || GEAR_STEPS.pity, baseFit: drops.baseFit || GEAR_STEPS.traitRoll.baseFit, luckPm: drops.luckPm || {}, seen: drops.seen || null, pity: drops.pity || (drops.pity = {}), found: drops.found || (drops.found = []),
     rngOf: (unit) => { if (!streams.has(unit)) streams.set(unit, streamOf(unit)); return streams.get(unit); },
   };
 }

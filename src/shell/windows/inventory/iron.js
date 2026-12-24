@@ -22,6 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/early.js';
 import { IK } from '../../../render/iron-kit.js';
+import { asks, COMPUTER_QUERY } from '../../../render/ui-skin.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -61,6 +62,8 @@ import { roomOver } from '../../iron-place.js';
 /** The bag's sockets a row, and the rows in view (iron-inventory.css draws the same two). */
 export const COLS = 8;
 const FOLDED_BELOW = 600;
+/** The width All Heroes needs for its columns (all-heroes.css). */
+const HEROES_FROM = 1240;
 const ROWS = Object.freeze({ full: 6, short: 4 });
 
 const CLOSE = (act, extra = '') => '<button type="button" class="ik-cell is-close" data-hs-act="' + act + '"' + extra + ' aria-label="' + t('controls.close') + '" title="' + t('controls.close') + '"></button>';
@@ -86,7 +89,7 @@ export function ironHtml(g) {
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
     + page('hunt', t('bag.iv_hunt_loot')) + page('ring', t('bag.ring_tab')) + moreHtml()
     + IK.search({ placeholder: t('satchel.search_items'), label: t('satchel.search_items'), attrs: { 'data-hs-act': 'search', class: 'hw-q' } })
-    + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + selBarHtml() + '</div>'
+    + IK.btn(t('bag.iv_sort_value'), { act: 'sort-value', attrs: { 'aria-pressed': 'false' } }) + IK.btn(t('bag.iv_heroes'), { act: 'all-heroes', cls: 'iv-heroes' }) + selBarHtml() + '</div>'
     + storeRowHtml() + carryHtml() + itemHtml();
 }
 
@@ -185,6 +188,9 @@ function paintBag(root, st, ctx, overWords) {
   /* Reroll pressed in Item Details goes with the item: the Inventory closed and opened again shows neither */
   if (sc.reroll && sc.reroll.item && !subjectOf(st)) Object.assign(sc, { reroll: null, slot: null });
   /* beside Storage on a small World the window folds to the bag alone (../../../data/shell-windows.js besideWidth) */
+  /* All Heroes is a mouse's screen: its button stands where a computer's window has the room */
+  const view = ctx.doc.defaultView;
+  cls(root, 'has-heroes', !!view && view.innerWidth >= HEROES_FROM && asks(view, COMPUTER_QUERY));
   cls(root, 'is-folded', !!ctx.wm && ctx.wm.sizeOf('inventory') !== null && ctx.wm.sizeOf('inventory').w < FOLDED_BELOW);
   patchTabs(root, st, ctx, rare);
   patchDoll(root, st, ctx);

@@ -34,6 +34,8 @@ export const SOCIAL = {
   no_party_messages: 'Brak wiadomości drużyny.',
   no_global_messages: 'Brak wiadomości na kanale globalnym.',
   no_clan_messages: 'Brak wiadomości klanu.',
+  whispers: 'Szepty',
+  whispers_hidden: 'Szepty są ukryte w trybie streamera.',
   s_player: 'Gracz, który prowadzi bohatera {name}',
   hunting_in: 'poluje {hunt:w}',
   doing_by: '{doing} ({name})',

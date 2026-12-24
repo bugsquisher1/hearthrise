@@ -12,8 +12,9 @@
 // damage for a Mage, a ranged move for a Ranger, one of a key already worn at that rank for nobody (src/data/traits.js: one key never stacks).
 //   heroFacts(cs)                     the hero as this file reads one, or null while the server has not said
 //   slotFor(item, hero)               the slot it goes in: an empty one of a pair first, then the one with the lower Item Level
+//   ringsOf(item, hero)               a third ring: [{ slot, worn }], each ring it could replace, the one slotFor picks first; [] with a finger free
 //   changesOf(item, hero, slot)       [{ key, delta, main }], the role's own numbers first
-//   verdictFor(item, hero)            one row          verdictsFor(item, heroes)   every row, `best` picked
+//   verdictFor(item, hero, at)        one row, in slot `at` or slotFor's          verdictsFor(item, heroes)   every row, `best` picked
 //   rowsFor(x, heroes, worn)          the same over the account's own sessions     bestHero(x, heroes, viewed)   the one it is Recommended for, or null
 // ONE ANSWER EVERYWHERE (review 2026-12-23 H76): Item Details, the Hunt Report, Storage's Equip Rare and the Market all read these rows.
 // `item`: { id, il, traits: [{ id, rank }], signature, piece (a Rare's own id, or null), worn: { hero slot, equip slot } | null }: itemOf makes one.
@@ -81,6 +82,15 @@ export function slotFor(item, hero) {
   const all = slotsOf(item.id);
   if (item.worn && item.worn.hero === hero.slot) return item.worn.slot;
   return all.find((k) => !hero.eq[k]) || all.slice().sort((a, b) => wornIn(hero, a).il - wornIn(hero, b).il)[0] || null;
+}
+
+/** The pieces of a full pair `item` could take the place of, for the player to pick from (a third ring went over the one just put on, played
+    2026-12-24: the one with the lower Item Level). Never a copy of itself, and two of one kind are one choice. */
+export function ringsOf(item, hero) {
+  const all = slotsOf(item.id), first = slotFor(item, hero);
+  if (all.length < 2 || item.worn || !all.every((k) => hero.eq[k])) return [];
+  const list = [first].concat(all.filter((k) => k !== first)).map((slot) => ({ slot, worn: wornIn(hero, slot) })), plain = (x) => (x.worn.piece ? null : x.worn.id);
+  return list.filter((x, i) => plain(x) === null || ((item.piece || plain(x) !== item.id) && list.findIndex((y) => plain(y) === plain(x)) === i));
 }
 
 /* the worn set once `item` is on in `slot`, two hands and all (bag-model.js equipOps) */
@@ -173,8 +183,8 @@ export function unmetOf(id, hero) {
     ground's fight reads any more (gear check 2026-12-23: Iron Arrows over Mithril read as an Upgrade and hit 2.8% softer). None loaded, or the free rung: 0. */
 export const ammoDamage = (id) => (id ? round(ratioAt(ammoStepsOf(id)) - 1) : 0);
 
-export function verdictFor(item, hero) {
-  const slot = slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
+export function verdictFor(item, hero, at = null) {
+  const slot = at || slotFor(item, hero), worn = slot ? wornIn(hero, slot) : null;
   const row = { hero, slot, worn, off: null, freed: false, changes: [], gain: [], lost: [], levels: 0, score: 0, verdict: 'cannot', need: null, ammo: false, copy: false, role: hero.role };
   if (item.worn && item.worn.hero === hero.slot) { row.verdict = 'worn'; return row; }
   row.need = unmetOf(item.id, hero);

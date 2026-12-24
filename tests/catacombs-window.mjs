@@ -214,7 +214,7 @@ const notLabels = (page) => page.evaluate(() => {
   const w = document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"]');
   return Array.from(w.querySelectorAll('*')).filter((e) => e.getClientRects().length && [...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()))
     /* the yard's hourly price is a message every door shares (away.train_cost), so it reads as sentences */
-    .map((e) => e.textContent.trim()).filter((l) => !/^Costs \d+ gp an hour, for up to \d+ hours\. If you run out of gold, your hero waits in town\.$/.test(l) && (/\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l)));
+    .map((e) => e.textContent.trim()).filter((l) => !/^Training costs \d+ gp\/h for up to \d+h\. If you run out of gold, your hero waits in town\.$/.test(l) && (/\.$/.test(l) || /\byour?\b/i.test(l) || /\. [A-Z]/.test(l)));
 });
 
 const ARMS = ['CT-1', 'CT-2', 'CT-3', 'CT-4', 'CT-5', 'CT-6', 'CT-7', 'CT-8'];
@@ -284,23 +284,23 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (!v || v.before.length < 3 || !v.beforeWhole) fails.push('CT-2 Before entering is cut or missing: ' + JSON.stringify(v && [v.before, v.beforeWhole]));
       /* WHEN THE HUNT ENDS at the door (the designer, 2026-11-18: a descent's end runs the one plan): the server's pick and the yard's fee,
          on the foot under Before entering, over Enter */
-      if (!v || !v.after || !v.after.shown || v.after.value !== 'train:melee' || v.after.note !== 'Costs 122 gp an hour, for up to 12 hours. If you run out of gold, your hero waits in town.'
+      if (!v || !v.after || !v.after.shown || v.after.value !== 'train:melee' || v.after.note !== 'Training costs 122 gp/h for up to 12h. If you run out of gold, your hero waits in town.'
         || !v.after.overEnter || v.after.off) fails.push('CT-2 When the hunt ends at the Catacombs\' door reads ' + JSON.stringify(v && v.after));
       /* the Bone Wing's doors: the entrance, then 10, 20, 30, 40 (two past the deepest 23), each with the BONE key its rows give, the last
          descent's start (door 10) picked, the first door past the deepest the next key, only the wing's checkpoints pressable */
       const DOORS = ['0|Room 1 Entrance||on|', '10|Room 10 Bronze Bone Key|Start 11|on|bone_key_bronze.png', '20|Room 20 Bronze Bone Key||on|bone_key_bronze.png',
-        '30|Room 30 Bronze Bone Key|Next key|off|bone_key_bronze.png', '40|Room 40 Silver Bone Key||off|bone_key_silver.png'];
+        '30|Room 30 Bronze Bone Key|Next Key|off|bone_key_bronze.png', '40|Room 40 Silver Bone Key||off|bone_key_silver.png'];
       if (!v || v.doors.join(' / ') !== DOORS.join(' / ')) fails.push('CT-2 the Bone Wing\'s doors read ' + JSON.stringify(v && v.doors));
       if (!v || v.starts.join() !== 'Room 1,Room 11*,Room 21' || v.go !== 'on' || v.why) fails.push('CT-2 the Start Room and Enter read ' + JSON.stringify(v && [v.starts, v.go, v.why]));
       /* the column: the boards, each family's week, the keys held, the last descent, the party, the rules */
       if (!v || v.best !== '23' || v.ranks.join() !== 'Rank #7,Party Rank #1,000+') fails.push('CT-2 Deepest Room and the boards read ' + JSON.stringify(v && [v.best, v.ranks]));
-      if (!v || v.fams.join(' || ') !== 'Catacomb Keys | Opens left 4 / 6 | Keys held (all heroes) 5 / 120 || Tower Keys | Opens left 5 / 6 | Keys held (all heroes) 0 / 30')
+      if (!v || v.fams.join(' || ') !== 'Catacomb Keys | Opens left 4 / 6 | Keys Held (All Heroes) 5 / 120 || Tower Keys | Opens left 5 / 6 | Keys Held (All Heroes) 0 / 30')
         fails.push('CT-2 the key families read ' + JSON.stringify(v && v.fams));
-      if (!v || v.keys.join(' || ') !== 'Bronze Bone Key x3 Open chest || Gold Bone Key x1 Armor coming soon Open chest') fails.push('CT-2 the keys held read ' + JSON.stringify(v && v.keys));
-      if (!v || v.last.join(' | ') !== 'Wing: Bone Wing | Rooms cleared: 11 to 23 | Keys earned: Bronze Bone Key x1 | Key limit reached: 1 not dropped | Rank: #7')
+      if (!v || v.keys.join(' || ') !== 'Bronze Bone Key x3 Open Chest || Gold Bone Key x1 Armor Coming Soon Open Chest') fails.push('CT-2 the keys held read ' + JSON.stringify(v && v.keys));
+      if (!v || v.last.join(' | ') !== 'Wing: Bone Wing | Rooms Cleared: 11 to 23 | Keys Earned: Bronze Bone Key x1 | Key Limit Reached: Not Dropped: 1 | Rank: #7')
         fails.push('CT-2 the last descent reads ' + JSON.stringify(v && v.last));
       if (!v || v.party.join() !== 'Bram: Room 19') fails.push('CT-2 the party reads ' + JSON.stringify(v && v.party));
-      if (!v || v.rules.join(' | ') !== 'Kill XP: 37.5% of hunting | Death penalty: None | Uses: Stamina, supplies | Time limit: 3m per room | Vault door time limit: 10m')
+      if (!v || v.rules.join(' | ') !== 'Kill XP: 37.5% of hunting | Death Penalty: None | Uses: Stamina, supplies | Time Limit: 3m per room | Vault Door Time Limit: 10m')
         fails.push('CT-2 the rules read ' + JSON.stringify(v && v.rules));
       if (!v || v.story) fails.push('CT-2 the Tower\'s Story link shows on the Catacombs tab');
       const bad = await notLabels(page);
@@ -414,9 +414,9 @@ async function checks(overrides, shots, { arm = null } = {}) {
       });
       let c = onChest ? await chestView() : null;
       /* the Catacomb family picked, its keys only, the Gold key picked: armor coming soon, on its slot and on Use */
-      if (!c || c.fams.join() !== 'Catacomb Keys*,Tower Keys' || c.picks.join(' | ') !== 'Bronze Waterlogged Key Armor chance: 16% | Silver Waterlogged Key Armor chance: 16% | Bronze Bone Key Armor chance: 16% | Silver Bone Key Armor chance: 16% | Gold Bone Key Armor coming soon*')
+      if (!c || c.fams.join() !== 'Catacomb Keys*,Tower Keys' || c.picks.join(' | ') !== 'Bronze Waterlogged Key Armor Chance: 16% | Silver Waterlogged Key Armor Chance: 16% | Bronze Bone Key Armor Chance: 16% | Silver Bone Key Armor Chance: 16% | Gold Bone Key Armor Coming Soon*')
         fails.push('CT-4 the chest on a Catacomb key reads ' + JSON.stringify(c && [c.fams, c.picks]));
-      if (!c || c.use !== 'off' || c.why !== 'Armor coming soon') fails.push('CT-4 Use on a key with no armor yet reads ' + JSON.stringify(c && [c.use, c.why]));
+      if (!c || c.use !== 'off' || c.why !== 'Armor Coming Soon') fails.push('CT-4 Use on a key with no armor yet reads ' + JSON.stringify(c && [c.use, c.why]));
       const n0 = verbs(s).length;
       await page.click('[data-hs-win="tower"] .tc-use', { force: true }).catch(() => {});
       await page.waitForTimeout(200);
@@ -425,7 +425,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       await page.click('[data-hs-win="tower"] .tc-pick[data-key="bone_bronze"]');
       await wait(page, () => document.querySelector('[data-hs-win="tower"] .tc-pick[data-key="bone_bronze"]')?.getAttribute('aria-checked') === 'true');
       c = await chestView();
-      if (!c || c.use !== 'on' || !/^Helmets: 70%/.test(c.tip) || /Equipped type/.test(c.tip)) fails.push('CT-4 the Bronze Bone Key reads ' + JSON.stringify(c && [c.use, c.tip]));
+      if (!c || c.use !== 'on' || !/^Helmet Chance: 70%/.test(c.tip) || /Equipped type/.test(c.tip)) fails.push('CT-4 the Bronze Bone Key reads ' + JSON.stringify(c && [c.use, c.tip]));
       await page.click('[data-hs-win="tower"] .tc-use');
       await wait(page, () => !document.querySelector('[data-hs-win="tower"] .tt-result').hidden);
       const sent = verbs(s).slice(n0);
@@ -666,7 +666,7 @@ const MUTANTS = [
   ['CT-2 the band says The Burning Tower on the Catacombs tab', 'src/shell/windows/tower.js', "return cs && scratchOf(cs).tab === 'catacomb' && offered(cs, 'catacomb') ? t('catacomb.title') : null;", 'return null;'],
   ['CT-6 a Rank beside a wing never descended', 'src/shell/windows/tower-catacombs.js', "prop(el, 'hidden', !f || !ranked);", "prop(el, 'hidden', !f);"],
   ['CT-6 the empty wing says the long label', 'src/data/text/catacomb.js', "wing_none: 'Deepest: —',", "wing_none: 'Deepest Room: None',"],
-  ['CT-6 a long key name runs under Open chest on the phone', 'src/styles/tower.css', '  .tk-key-open { flex-basis: 100%; padding-left: calc(var(--icon-1) + 8px); }\n', ''],
+  ['CT-6 a long key name runs under Open Chest on the phone', 'src/styles/tower.css', '  .tk-key-open { flex-basis: 100%; padding-left: calc(var(--icon-1) + 8px); }\n', ''],
   ['CT-6 Deepest Room says None for a wing never descended', 'src/data/text/tower.js', "  best_none: '—',", "  best_none: 'None',"],
   ['CT-5 the hunt bar says nothing in the Catacombs','src/shell/widgets/tower-bar.js', '  if (!w) return null;', '  return null;'],
   ['CT-8 a control keeps the browser\'s own face', 'src/styles/app.css', ':where(button, input, select, textarea) { font-family: inherit; font-size: 100%; }\n', ''],
@@ -675,9 +675,9 @@ const MUTANTS = [
   ['CT-8 the vault doors scroll with the column', 'src/styles/tower.css', '.tk-doors-box { position: sticky; top: 0; }\n', ''],
   ['CT-7 a descent watched draws the town','src/world/hunt-maps.js', 'export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);', 'export const HUNT_MAP_INDEX = huntMapIndex(WORLD_MAPS, HUNT_INDEX);'],
   ['CT-7 the staged hunting ground routes to its map', 'src/world/hunt-maps.js', '{ hunts: Object.freeze(m.hunts.filter((h) => runRulesOf(h))) }', '{ hunts: m.hunts }'],
-  ['CT-5 a descent\'s card keeps its greyed Hunt again and no door (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "    const descent = !climb && !cur.live && !!run && run.family === 'catacomb' && !!catacombOf(cs);", '    const descent = false;'],
+  ['CT-5 a descent\'s card keeps its greyed Hunt Again and no door (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "    const descent = !climb && !cur.live && !!run && run.family === 'catacomb' && !!catacombOf(cs);", '    const descent = false;'],
   /* a descent's Hunt again is now hidden by its door's branch (QA pass 15 B): this plants the offer there, where the player would see it */
-  ['CT-5 Hunt again offered on a descent','src/shell/windows/hunt-summary.js', "    } else if (descent) {\n      prop(go, 'hidden', true);", "    } else if (descent) {\n      prop(go, 'hidden', false);"],
+  ['CT-5 Hunt Again offered on a descent','src/shell/windows/hunt-summary.js', "    } else if (descent) {\n      prop(go, 'hidden', true);", "    } else if (descent) {\n      prop(go, 'hidden', false);"],
 ];
 
 async function main() {

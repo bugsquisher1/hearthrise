@@ -125,7 +125,7 @@ async function main() {
     const screenText = await p.text();
     /* what a new account's screen shows: rowsShown over its owned slots, all empty (one row since RD-Q6 a; it was every owned slot) */
     const shownFresh = rowsShown(fresh.map((slot) => ({ slot, exists: false }))).length;
-    step('WW-5 the reload with the old "hero 0" record: the characters screen a new account sees, its first slot empty, nothing of Marlow, nothing said about it', record === 1 && shownFresh >= 1 && rows.length === shownFresh && rows.every((r) => /Create hero/.test(r)) && !/Marlow/.test(screenText) && !SAYS_WHAT_HAPPENED.test(screenText), JSON.stringify({ record, rows, screenText: screenText.slice(0, 300) }));
+    step('WW-5 the reload with the old "hero 0" record: the characters screen a new account sees, its first slot empty, nothing of Marlow, nothing said about it', record === 1 && shownFresh >= 1 && rows.length === shownFresh && rows.every((r) => /Create Hero/.test(r)) && !/Marlow/.test(screenText) && !SAYS_WHAT_HAPPENED.test(screenText), JSON.stringify({ record, rows, screenText: screenText.slice(0, 300) }));
 
     /* WW-3: the 10 s tick and every job */
     const answers = [];

@@ -68,11 +68,13 @@ export function fitsOf(heroes, id) {
 }
 
 /** Whose Inventory a purchase of `id` goes to unless the player says otherwise: the viewed hero while it has a use for it or nobody has, else
-    the hero it helps most. Pure. */
+    the hero it helps most. A ring, necklace, earrings or cape stays with the viewed hero whenever it can wear one: what a perk is worth is no number the
+    verdict reads, so a perk ring over a better plain one went to another hero's Inventory (a player's report, 2026-12-24). Pure. */
+const WORN_ON = Object.freeze(['ring1', 'ring2', 'necklace', 'earrings', 'cape']);
 export function buyerOf(fits, viewed) {
   const use = (f) => f.verdict === 'best' || f.verdict === 'up';
   const mine = fits.find((f) => f.cs === viewed);
-  if (!mine || use(mine)) return viewed;
+  if (!mine || use(mine) || (WORN_ON.includes(mine.slot) && mine.verdict !== 'no' && mine.verdict !== 'worn')) return viewed;
   const best = fits.find((f) => f.verdict === 'best') || fits.find(use);
   return best ? best.cs : viewed;
 }

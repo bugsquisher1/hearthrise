@@ -222,7 +222,7 @@ export const BOOK_TEXT = Object.freeze({
   feeds_melee: 'Melee accuracy and Maximum Hit',
   trains_ranged: 'Damage with bows, crossbows and javelins',
   feeds_ranged: 'Ranged accuracy and Maximum Hit',
-  trains_magic: 'Mana spent on spells',
+  trains_magic: 'Normal mana cost of spells cast',
   feeds_magic: 'Spell accuracy and Maximum Hit',
   trains_defense: 'Hits taken in armor, counted double for a shield block',
   feeds_defense: 'Chance to avoid hits',

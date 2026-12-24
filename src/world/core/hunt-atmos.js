@@ -7,7 +7,7 @@
 // backend's tests read exactly what the canvas paints. Three layers, by where they sit in the light:
 //   floor  the water's shimmer and the drips' splash: on the ground, under every actor, lit by the light mask
 //   air    dust and pollen: over the actors, under the light (dust in a torch's pool shows, dark air hides it)
-//   glow   the torches' breathing halos and the rats' eyes: after the light, their own light
+//   glow   the rats' eyes: after the light, their own light
 // Nothing here reads a server value, spends or gates a step; every client draws the same ground. Every piece turns on
 // ATMOS_BEAT_MS, so a frame where several move is one paint. `still` (the viewer's Idle animations off) draws none of it.
 // ════════════════════════════════════════════════════════════════════════
@@ -64,15 +64,11 @@ export function atmosOf(map, T, rows = HUNT_ATMOS) {
         if (motes.length >= want) break;
       }
     }
-    const halos = r.flicker ? lights.filter((l) => r.flicker.tints.includes(l.tint)).map((l, k) => Object.assign({ p: hash3(l.x, l.y, k) }, l)) : [];
-    air = { row: r, still, drips, glints, motes, halos };
+    air = { row: r, still, drips, glints, motes };
   }
   kept.set(map, { T, rows, air });
   return air;
 }
-
-/* One row's half-width of an ellipse (rx, ry) dy rows from its middle, or -1 past it. */
-const halfAt = (rx, ry, dy) => (ry > 0 && Math.abs(dy) <= ry ? Math.floor(rx * Math.sqrt(1 - (dy * dy) / (ry * ry))) : -1);
 
 /**
  * The air in view at clock `t` (ms): { floor, air, glow } lists of rects in art px.
@@ -110,20 +106,6 @@ export function atmosDraws(map, t, view, T, o = {}) {
     const k = (beat + p.p) % 24;
     const x = p.x + (((beat + p.p) >> 2) & 1), y = p.y - rise * k;
     if (near(x, y)) out.air.push({ x, y, w: 1, h: 1, tone, n: 16 });
-  }
-  /* a torch's halo breathes between two radii, on its own hashed beat */
-  for (const l of a.halos) {
-    if (!near(l.x - T, l.y - T, 2 * T, 2 * T)) continue;
-    const big = (hash3(beat, l.p, 9) & 3) !== 0, cx = Math.round(l.x), cy = Math.round(l.y - T / 4);
-    /* a soft breath round the flame, a little above the light's middle (the flame sits on the torch's top): three stacked rings, each a
-       faint solid wash on the glow layer (canvas-backend.js pixels `soft`), brightest at the flame */
-    for (const [share, n] of [[big ? 0.36 : 0.3, 2], [big ? 0.25 : 0.21, 2], [big ? 0.14 : 0.12, 3]]) {
-      const rx = Math.round(T * share), ry = Math.round(rx * 0.85);
-      for (let dy = -ry; dy <= ry; dy++) {
-        const w = halfAt(rx, ry, dy);
-        if (w >= 0) out.glow.push({ x: cx - w, y: cy + dy, w: 2 * w + 1, h: 1, tone: 'atmos-flame', n });
-      }
-    }
   }
   /* eyes in the dark: open `open` beats in `every`, from each spot's own place */
   const open = a.row.glints ? a.row.glints.open : 0, every = a.row.glints ? a.row.glints.every : 1;

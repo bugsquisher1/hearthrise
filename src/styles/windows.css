@@ -713,6 +713,11 @@
 .hw-after-wear[hidden] { display: none; }
 .hw-after-wear-name { min-width: 96px; font-size: var(--t-small); color: var(--ink-2); }
 .hw-after-wear .hh-seg { min-height: 32px; }
+/* the party's two lines: a long name over its two presses, each half the row */
+.hw-after-party { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 0; margin: 8px 0 0; }
+.hw-after-party[hidden] { display: none; }
+.hw-after-party .hw-after-wear-name { grid-column: 1 / -1; }
+.hw-after-party .hh-seg { min-height: 32px; }
 /* With a party: the way to one, from the ground that wants one. */
 .hw-hd-party[hidden] { display: none; }
 .hw-hd-party-why { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
@@ -777,6 +782,8 @@
 .hw-enter-holds:not([hidden]) { flex: 1 0 100%; display: grid; gap: 4px; }
 .hw-enter-holds > div:not([hidden]) { display: flex; align-items: center; gap: 4px 10px; }
 .hw-enter-holds button { flex: none; }
+.hw-enter-holds > .is-two:not([hidden]) { flex-wrap: wrap; }
+.hw-enter-holds > .is-two > p { flex: 1 0 100%; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }

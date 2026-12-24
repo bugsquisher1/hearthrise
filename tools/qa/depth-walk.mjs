@@ -309,7 +309,7 @@ async function main() {
         } catch (e) { red(tag + ': could not start: ' + String(e.message).split('\n')[0]); if (shots) await p.shot('stuck-' + g + '-' + d); await leaveAll(); continue; }
         const o0 = await openRow();
         const start = o0[0] && o0[0].danger;
-        if (o0.length !== 4) red(`${tag}: ${o0.length} of 4 heroes hunt`);
+        if (o0.length !== 4) red(`${tag}: ${o0.length} of 4 Heroes hunt`);
         if (start !== at.mid) red(`${tag}: opened at step ${start}, want ${at.mid}`);
         const seen = [];
         for (let m = 0; m < minutes; m += 2) { await skip(2, tag); const r = (await openRow())[0]; if (r) seen.push(stepOf(r)); }

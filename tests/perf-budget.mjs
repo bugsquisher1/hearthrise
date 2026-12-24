@@ -119,6 +119,8 @@ const BUDGET = Object.freeze({
   townRecalcPerS: 40,      // ...and style recalcs a second: measured 0.3-19; a write a frame is 60
   leakNodesPerAct: 60,     // PB-LEAK: DOM nodes left after a forced GC per hero switch or bag open (the live page's own small growth apart from it)
   leakListenersPerAct: 2,  // ...and listeners
+  leakHeldNodes: 3200,     // ...and all the page holds in a hunt with two heroes seen: measured 2230-2470 in both interfaces; 4490 with each hero's
+                           // first screen kept whole by the scene it opened (scene.js `o`, 12-23)
   huntAsksPerMin: 9,       // PB-REQ, a hunt in view (party of two, a switch and a storm in it): measured 7.5; v0.2.79 10.5
   townAsksPerMin: 20,      // ...and the still town after it: measured 16.2-17.5 (a read every 6 s, a parked hero's keepalive, the poll)
   pollPerMin: 3,           // hr_social_poll, one request every 30 s (two in a 30 s bucket at a window's edge)
@@ -188,7 +190,7 @@ const MUTANTS = [
   ['the World reads its tokens off the live style on every draw (4.7 s of a 4-minute phone profile at 4x CPU)', 'src/world/world-boot.js',
     '  const css = (name) => { let v = tokens.get(name);', '  const css = (name) => { tokens.clear(); let v = tokens.get(name);', /^tokens/, 'scenario', 2],
   ["the light layer kept although the hero's lamp moved",'src/world/render/canvas-backend.js',
-    "for (const p of points) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + tone('light-' + p.tint);", "for (const p of points) sig += '|' + p.r;", /^PB-PIX/, 'pix'],
+    "for (const p of L.pools) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + p.tint + ',' + p.k;", "for (const p of L.pools) sig += '|' + p.r;", /^PB-PIX/, 'pix'],
   ['a still picture painted every frame (old-laptop player 10-31: 37% of a fast core, 99% at 4x CPU, the picture changing in 1% of samples)', 'src/world/render/canvas-backend.js',
     'const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);', /^PB-IDLE/, 'pix'],
   ['a frame held although the ground under it changed (its turn left out of the frame)', 'src/world/render/canvas-backend.js',
@@ -238,8 +240,10 @@ const MUTANTS = [
   ['ONE ask from a hidden tab, 5 s past the grace (a timer armed on the way out): the budget is 0, so a lone ask is red', 'src/session/page-away.js',
     '    cs._dropChannel();\n    return null;', '    cs._dropChannel();\n    if (cs._viewed) setTimeout(() => cs.hello(), 5000);\n    return null;', /^hidden: the page asked the server 1 time/, 'scenario', 2, 40000],
   ['each bar watches the timeline with its ctx (old-laptop player 10-31: ~1,080 nodes and 35 listeners a hop, never freed)', 'src/shell/widgets/action-bar.js',
-    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const out = { at: new Map(), struck: new Map() };\n  const tl = cs && cs.timeline;\n  const clock = ctx.now;   // the clock alone, never the ctx\n',
-    '  if (ctx.__casts) return ctx.__casts;\n  const out = { at: new Map(), struck: new Map() };\n  ctx.__casts = out;\n  const tl = cs && cs.timeline;\n  const clock = () => ctx.now();\n', /^leak/, 'leak'],
+    '  const w = cs ? CASTS.get(cs) : null;\n  if (w) return w;\n  const out = { at: new Map(), struck: new Map() };\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : performance.now(); });',
+    '  if (ctx.__casts) return ctx.__casts;\n  const out = { at: new Map(), struck: new Map() };\n  ctx.__casts = out;\n  const tl = cs && cs.timeline;\n  if (tl && typeof tl.subscribe === \'function\') tl.subscribe((ev) => {\n    const h = huntOf(cs);\n    if (h && ev) noteCast(out, ev, h.hero.unit, () => { const c = typeof tl.clientAt === \'function\' ? tl.clientAt(ev.atMs) : null; return Number.isFinite(c) ? c : ctx.now(); });', /^leak/, 'leak'],
+  ['a hero\'s live scene keeps the pane that opened it (12-23: two whole screens held, 4,490 nodes for 2,250)', 'src/hunt-view/scene.js',
+    'roster(readNow())', 'roster(o.read())', /^leak: the page holds/, 'leak'],
   ['a window\'s loader keeps the last screen that asked for it, its file long here (12-23: ~1,050 nodes and 42 listeners held after a hero switch)', 'src/shell/body-loader.js',
     '      if (door.body || (failed', '      if (then) told = then;\n      if (door.body || (failed', /^leak/, 'leak'],
 ];
@@ -303,7 +307,7 @@ const INIT = `(() => {
     const q = (s) => { const e = document.querySelector(s); return e ? e.textContent : null; };
     P.samples.push([Date.now(), performance.now(), q('.ha-analyzer [data-clock="session"]'), q('.ha-analyzer [data-sec="totals"] [data-stat="kills"]'), q('.ht-clock'), (document.querySelector('[data-live]') || { dataset: {} }).dataset.live || null]);
   }, 250);
-  setInterval(() => P.stopped || P.dom.push([performance.now(), document.getElementsByTagName('*').length, P.added, document.querySelectorAll('.hc-line').length]), 2000);
+  setInterval(() => P.stopped || P.dom.push([performance.now(), document.getElementsByTagName('*').length, P.added, document.querySelectorAll('.hc-log.is-combat .hc-line').length]), 2000);
 })();`;
 
 /* ── the scripted server ── */
@@ -682,6 +686,10 @@ async function leakRule(extra) {
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Performance.enable');
     const count = async () => {
+      /* The page remembers the control pressed last (window-focus.js HAND, press-ack.js first, item-tip.js), and in the new interface a hero is switched by a
+         portrait that goes with its screen. A press on a button of no screen first, so what is counted is what a player's next press would not free. */
+      await page.evaluate(() => { const b = document.body.appendChild(document.createElement('button'));
+        for (const type of ['pointerdown', 'pointerup', 'click']) b.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: 1, clientY: 1 })); b.remove(); });
       for (let i = 0; i < 3; i++) { await cdp.send('HeapProfiler.collectGarbage'); await page.waitForTimeout(150); }
       const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
       return { nodes: m.Nodes, listeners: m.JSEventListeners };
@@ -708,6 +716,7 @@ async function leakRule(extra) {
     for (let i = 0; i < 10; i++) await hop(i % 2 ? 0 : 1);
     const c2 = await count();
     per('hero switch in a hunt', c1, c2, 10);
+    if (!(c2.nodes <= BUDGET.leakHeldNodes)) fails.push(`leak: the page holds ${c2.nodes} DOM nodes in a hunt with two heroes seen (budget ${BUDGET.leakHeldNodes}: an old screen is kept)`);
     if (errors.length) fails.push('leak: page errors: ' + errors.slice(0, 3).join(' | '));
     return fails;
   } finally { srv.close(); await browser.close(); server.close(); }

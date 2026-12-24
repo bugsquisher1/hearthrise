@@ -5,7 +5,7 @@ export const MODERATION = {
   list_refresh: 'Atualizar',
   rename_yes: 'Renomear {name}',
   sending: 'Enviando…',
-  send: 'Enviar relatório',
+  send: 'Enviar Denúncia',
   who: 'Denunciar {name}',
   who_none: 'Denunciar um jogador',
   about_whisper: 'Sobre este sussurro',

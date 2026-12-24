@@ -78,6 +78,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_gm_rename: 'take back one hero\'s name (or the account\'s), with a reason; 50 a day',
   hr_report_player: 'report another player: a slot, the other player\'s id and hero slot, a reason id, a chat or whisper line id, an optional note and a key; never a line\'s text (src/social/player-report.js sendReport)',
   hr_create_hero: 'make the hero in an owned slot with its name, four dye indices and the starter set picked, all or nothing (AccountSession.create)',
+  hr_death_facts: 'a read: what a death in one of this account\'s own hunts was made of, for the hunt report\'s button; a session id; writes nothing (src/shell/why-died.js, 2200)',
   hr_hunt_log: 'a read: this account\'s kills a monster and items obtained a ground, for the Hunts window; writes nothing (src/session/hunt-records.js, 1647)',
   hr_hunt_records: 'a read: this hero\'s newest hunts on one ground, for the Depth Guide\'s Recent Hunts; writes nothing (src/session/hunt-records.js, 1643)',
   hr_account_coach: 'the account\'s tutorial cards read and taught: card ids added as a bounded union, never a whole list to replace (src/session/account-coach.js)',
@@ -102,7 +103,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_job_then_set: 'the combat skill the hero trains when a town job finishes by itself, or null for off: the slot, a skill id the server checks against its training grounds, with a fresh key; no price, count or job is sent and no value moves (job-then-intents.js setJobThen; the start is hr_job_then_start on the server, 1687-job-then-train.sql)',
   hr_hunt_after_set: 'what the hero does when a hunt ends on its own: the slot, a choice id the data lists and, for training, a skill id, with a fresh key; no price, count or job is sent and no value moves (hunt-after-intents.js setHuntAfter)',
   /* Tyler's first playtest (10-18): going hunting and the home storage, both live, reviewed server verbs. */
-  hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt again card)',
+  hr_hunt_enter: 'go hunting with names and counts of own supplies; band, stamina and stock are the server’s (CharacterSession.enterHunt; CharacterSession.huntAgain, the Hunt Again card)',
   hr_bank_move: 'move a stack between the bag and the home storage, value-neutral (CharacterSession.moveStorage)',
   /* The UX flow audit 2026-11-11 (2027-04-13-bank-move-many.sql): ids and a direction, WHOLE stacks at the server’s own count, all or nothing. */
   /* CARRY ON (1024-carry-on.sql, Tyler RULED 27-1): the plan is a read; the press names slots, the gold figure the player was shown and a key */
@@ -124,6 +125,10 @@ export const CLIENT_RPCS = Object.freeze({
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   hr_key_ring_store: 'move a count of one chest key off this hero\'s Key Ring into the home storage, value-neutral (storage-intents.js storeRingKey)',
   hr_item_give: 'give a count of one bag stack to another hero of the same account, value-neutral, never across accounts (storage-intents.js giveItem; 1456-item-give.sql)',
+  hr_item_give_many: 'give counts of several bag stacks to another hero of the same account in one call, all or none, value-neutral (give-many.js; 1991-item-give-many.sql)',
+  /* Tyler 2026-12-23 "yes as long as it's not much work" (1992-store-buyback.sql): a sale's id and an item; count and price are the server's journal's. */
+  hr_buyback_view: 'read-only: the account\'s own sales to the store in the last hour, not bought back (buyback-intents.js askSales)',
+  hr_store_buyback: 'buy one of those lines back whole, once, at exactly the price the store paid; refuses buyback_gone (buyback-intents.js buyBack)',
   /* Tyler 2026-11-02 "Yes, add a press" (2027-02-21-hunt-carry-in.sql): an item id and a count; catalogue, stock and the open hunt are the server’s. */
   hr_hunt_restock: 'carry a hunt supply from this hero\'s bag into its running hunt, value-neutral, one key moves once (carry-intents.js carryIntoHunt)',
   hr_hunt_equip: 'a hunting hero puts on pieces from its own bag (slot -> item id), armor freely and the weapon only for one of its type; value-neutral, goes on at the seed horizon, one key moves once (hunt-equip.js huntEquip; 1175-hunt-equip.sql)',
@@ -283,7 +288,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hearth_burn: 'burn ONE named fuel from the bag in the Great Hearth by its catalogue id and a fresh key; never an amount, an XP figure or a colour (hearth-intents.js burnNamedFuel)',
   /* THE COMPANY FLAME (1063-flame-temper.sql, 1130-lever-sweep.sql; src/session/flame-intents.js, the Hearth panel): the server prices, rooms and journals every unit */
   hr_flame_burn: 'burn up to a count of one Remains from the bag onto the account fire by its catalogue id and a fresh key; never a height, a worth or a luck (flame-intents.js burnRemains)',
-  hr_flame_stoke_set: 'set the stoke rule (Keep full, Keep 2/3, Off) the server clamps to its catalogue; refused while a hero hunts (flame-intents.js setStoke)',
+  hr_flame_stoke_set: 'set the stoke rule (Keep Full, Keep 2/3, Off) the server clamps to its catalogue; refused while a hero hunts (flame-intents.js setStoke)',
   hr_tally_drop: 'give up a held kill task by id; its count is lost (tally-intents.js dropTask)',
   hr_tally_set: 'keep a task, the armour weight she picks for or her slot order, ids only (tally-intents.js setTally)',
   hr_tally_collect: 'in town, be paid for done kill tasks; the server decides what is due, its gold and her pick (tally-intents.js collectTally)',

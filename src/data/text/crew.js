@@ -87,7 +87,7 @@ export const CREW_TEXT = Object.freeze({
   applies: 'Applies To',
   applies_v: 'Every hero in the party',
   duration: 'Duration',
-  this_hunt: 'This hunt',
+  this_hunt: 'This Hunt',
   next_rare_hunt: 'Next Hunt with Rare Drops',
   paid_by: 'Paid By',
   paid_by_v: 'The player who buys the share',

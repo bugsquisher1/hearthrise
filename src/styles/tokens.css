@@ -330,11 +330,49 @@ body[data-theme="hearthlight"] {
   --world-light-pyre:    #e6ccb0;
   --world-light-thicket: #dfe8d4;
   --world-light-slake:   #d4dbe0;
-  /* point lights, added (colour x strength, as the stills lit them) */
-  --world-light-torch:   #ffa857;
-  --world-light-brazier: #ff9947;
-  --world-light-hearth:  #8c5529;
-  --world-light-hero:    #928567;
+  /* every other ground's, and the town's evening and night (core/town-hour.js) */
+  --world-light-ash: #d4d0d8;
+  --world-light-bellstone: #d6dae6;
+  --world-light-tower: #be9882;
+  --world-light-charwood: #f0d8cc;
+  --world-light-cobalt: #b0bce0;
+  --world-light-gallowgate: #d4dae8;
+  --world-light-smelter: #c8baa2;
+  --world-light-ford: #e0e8e4;
+  --world-light-hold: #d4d6ea;
+  --world-light-kilns: #d0d0c8;
+  --world-light-mosslight: #c4d4c8;
+  --world-light-barrows: #d4d8e8;
+  --world-light-maze: #eedcbc;
+  --world-light-moss: #e8e4c8;
+  --world-light-icehouse: #c8d8f0;
+  --world-light-tanyards: #decaac;
+  --world-light-wickstead: #f6ead2;
+  --world-light-evening: #ceb2b0;
+  --world-light-night: #7682ac;
+  /* a ground's haze (hunt-light.js `haze`), laid on its floor under every actor */
+  --world-haze-ash: #787480;
+  --world-haze-charwood: #785c50;
+  --world-haze-gallowgate: #606878;
+  --world-haze-moss: #8c8c6e;
+  /* what a light adds to the picture at its middle (src/data/world/pool-light.js): the map's lights, then an effect's */
+  --world-light-torch: #9e6129;
+  --world-light-brazier: #a86629;
+  --world-light-hearth: #9e6129;
+  --world-light-ember: #80401a;
+  --world-light-candle: #735229;
+  --world-light-greenfire: #387a29;
+  --world-light-bluecap: #1a4d6b;
+  --world-light-hero: #4d4538;
+  --world-light-window: #805926;
+  --world-light-fire: #80471a;
+  --world-light-frost: #1f4266;
+  --world-light-poison: #24571a;
+  --world-light-arcane: #423369;
+  --world-light-holy: #5c522e;
+  /* a lit window's glass: its upper half, its lower half */
+  --world-pane-top: #ffc468;
+  --world-pane-foot: #e29646;
   --world-plate-self:    #e3c77e;
   --world-plate-line:    #080709;
   /* the hunt (src/world/hunt-scene.js): foe and bystander names, HP bars, the
@@ -394,7 +432,6 @@ body[data-theme="hearthlight"] {
   --world-atmos-drip:    #8a9aa8;
   --world-atmos-mote:    #c9bfa0;
   --world-atmos-pollen:  #e6dcbc;
-  --world-atmos-flame:   #f2a03a;
   --world-atmos-glint:   #c23a2a;
   --world-chip-ember:    #ffd36a;
   --world-chip-frost:    #a8e4ff;

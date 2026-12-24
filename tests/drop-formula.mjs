@@ -360,12 +360,12 @@ const CASES = {
       for (const m of ms) m.hero = { ...m.hero, risk: 'steady', danger: M.D.DANGER_GROUNDS.muster_barrows.refStep };
       const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('df5', 3, d, i), monsters: M.MONSTERS, ground, grid, hearthfind: HF };
       const edges = [T0, ...cuts, T0 + SPAN];
-      let w = null, next = T0, tr = roll ? { luckPm: { a: 0, b: 300 }, pity: {}, found: [], hours: { rare: 0.01, very_rare: 0.04 } } : null;
+      let w = null, next = T0, tr = roll ? { luckPm: { a: 0, b: 300 }, pity: {}, found: [], hours: { rare: 0.01, very_rare: 0.04 }, seen: { a: { n: 0, last: [] }, b: { n: 0, last: [] } } } : null;
       const events = [];
       for (let i = 1; i < edges.length; i++) {
         w = w ? M.worldstate.decode(JSON.parse(JSON.stringify(M.worldstate.encode(w)))) : null;
         /* the server's carry: pity read back from the window and written into the next (forget: a server that drops it) */
-        if (tr) tr = { ...tr, pity: forget ? {} : JSON.parse(JSON.stringify(tr.pity)) };
+        if (tr) tr = { ...tr, pity: forget ? {} : JSON.parse(JSON.stringify(tr.pity)), seen: JSON.parse(JSON.stringify(tr.seen)) };
         const r = M.cs.simulateHuntInstance({ world: w, nextSwingAtMs: next, members: ms }, { ...ctx, toMs: edges[i], ...(tr ? { traitDrops: tr } : {}) });
         w = r.world; next = r.nextSwingAtMs; events.push(...r.events);
         if (!w) break;
@@ -381,6 +381,10 @@ const CASES = {
     if (new Set(one.found.map((p) => p.key)).size < 2) return 'CONTROL: only one hero found anything';
     if (!one.rest.includes('"find:')) return 'CONTROL: no Hearthfind landed, so nothing drew on the kill\'s stream after the roll';
     const f = JSON.stringify(one.found);
+    /* the ground's round (trait-roll.js unseenOf) is the server's carry too: no hero's Rare is in the slot of its last one, a swing or a window later */
+    const rares = ['a', 'b'].map((k) => one.found.filter((p) => p.key === k && p.rarity === 'rare').map((p) => p.slot));
+    if (Math.max(...rares.map((r) => r.length)) < 4) return 'CONTROL: ' + JSON.stringify(rares) + ' Rares, too few to repeat';
+    if (rares.some((r) => r.some((x, i) => i > 0 && x === r[i - 1]))) return 'a Rare came in the slot of the hero\'s last one: ' + JSON.stringify(rares);
     if (JSON.stringify(tens.found) !== f) return 'the pieces moved with 10 s windows';
     if (JSON.stringify(odd.found) !== f) return 'the pieces moved with odd cuts';
     if (JSON.stringify(forgot.found) === f) return 'pity dropped at every window found the same pieces: the carry is never read';
@@ -640,6 +644,7 @@ const MUTANTS = [
   { name: 'the base from any slot\'s pieces, off the ground\'s item Level', case: 'DF-4', edits: [['src/core/drop-rate.js', '    if (it.iL === gearLevel) (at[s] || (at[s] = new Set())).add(r.id);\n', '']] },
   { name: 'the piece forgets its step', case: 'DF-4', edits: [['src/core/trait-roll.js', 'traits, ground: ground.id, step, depth,', 'traits, ground: ground.id, step: 0, depth,']] },
   { name: 'the kill that made it is not named', case: 'DF-5', edits: [['src/core/hunt-rewards.js', 'ctx.traitDrops.rngOf(id), atMs, monId, m.worn, company, whole, finds(id))', 'ctx.traitDrops.rngOf(id), atMs, undefined, m.worn, company, whole, finds(id))']] },
+  { name: 'the round kept on the swing, not carried', case: 'DF-5', edits: [['src/core/trait-roll.js', 'seen: drops.seen || null,', 'seen: structuredClone(drops.seen || null),']] },
   { name: 'pity kept on the swing, not carried', case: 'DF-5', edits: [['src/core/trait-roll.js', 'pity: drops.pity || (drops.pity = {}),', 'pity: {},']] },
   { name: 'a server file hands the settle a roll', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', 'export const traitDrops = null;\nexport const SEED_DOMAIN =']] },
   { name: 'another module names the roller', case: 'DF-6', edits: [['src/core/action-rules.js', 'export const SEED_DOMAIN =', "export const ROLLER = './trait-roll.js';\nexport const SEED_DOMAIN ="]] },
@@ -658,7 +663,7 @@ const MUTANTS = [
   { name: 'a Very Rare fitted to its first Trait alone', case: 'DF-4', edits: [['src/core/trait-roll.js', '  return ids.find((id) => usesAll(ids, traits[id].best.seat, traits)) || ids[0];', '  return ids[0];']] },
   { name: 'a pair no seat can use', case: 'DF-4', edits: [['src/data/gear-steps.js', "'damped_down+long_draw', ", '']] },
   { name: 'the roller rolls every rarity it has hours for', case: 'DF-6', edits: [['src/core/trait-roll.js', '  for (const rarity of tr.rolls) {', "  for (const rarity of ['very_rare', 'rare']) {"]] },
-  { name: 'the edge hands the roll its own rarities', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/hunt-settle.js', '  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)) };', "  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)), rolls: ['very_rare', 'rare'] };"]] },
+  { name: 'the edge hands the roll its own rarities', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/hunt-settle.js', ' found: [], start: JSON.parse(JSON.stringify(pity)) };', " found: [], start: JSON.parse(JSON.stringify(pity)), rolls: ['very_rare', 'rare'] };"]] },
   { name: 'a rarity that does not roll banks pity', case: 'DF-6', edits: [['src/core/trait-roll.js', '    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;', "    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;\n    if (rarity === 'rare' && pity.very_rare > 0) pity.very_rare += 1;"]] },
 ];
 

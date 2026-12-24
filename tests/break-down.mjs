@@ -181,7 +181,7 @@ async function guard({ mutate, words } = {}) {
   /* BD-5 */
   const row = { id: '11111111-1111-4111-8111-000000000001', rarity: 'rare', traits: T };
   const w = words.breakWords;
-  if (w(row, false, null).text !== 'Break down' || !/^The shop pays .+ gp\. Break it down for 4 [A-Z].* instead\?$/.test(w({ ...row, sell: 6465 }, true, null).text) || !/^This suits Sol\. Break it down for 4 [A-Z]/.test(w(row, true, null, 'Sol').text)) out.push('BD-5 the press reads ' + JSON.stringify([w(row, false, null), w(row, true, null)]));
+  if (w(row, false, null).text !== 'Break Down' || !/^The shop pays .+ gp\. Break it down for 4 [A-Z].* instead\?$/.test(w({ ...row, sell: 6465 }, true, null).text) || !/^This suits Sol\. Break it down for 4 [A-Z]/.test(w(row, true, null, 'Sol').text)) out.push('BD-5 the press reads ' + JSON.stringify([w(row, false, null), w(row, true, null)]));
   if (w(row, true, 'Out hunting').off !== 'Out hunting') out.push('BD-5 the press stays on in a hunt');
   if (w({ ...row, rarity: 'signature' }, false, null) !== null) out.push('BD-5 a Signature offers Break down');
   return out;

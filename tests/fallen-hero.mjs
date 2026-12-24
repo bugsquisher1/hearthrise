@@ -82,7 +82,7 @@ function world(o = {}) {
 const RULES = {
   'FH-WORDS': async (M) => {
     const a = world(), line = M.F.deathLine(a.tyler, 'Tyler', { huntId: SEWER, sessionId: sid(1) }, true);
-    if (line.text !== 'Tyler was killed by Sump Slime in The Sewer. Back in town.' || line.button !== 'Rejoin party') return JSON.stringify(line);
+    if (line.text !== 'Tyler was killed by Sump Slime in The Sewer. Back in town.' || line.button !== 'Rejoin Party') return JSON.stringify(line);
     /* the new UI's death card says "was slain by": its Chat line too (hunting review H100) */
     const was = globalThis.document;
     /** @type {any} */ (globalThis).document = { documentElement: { getAttribute: () => 'iron' } };
@@ -93,7 +93,7 @@ const RULES = {
     const row = M.F.fallenOf(a.account, a.tyler)[0] || {};
     if (row.how !== 'Killed by Sump Slime' || row.why !== 'Out of Cooked Shrimp') return 'the panel says ' + JSON.stringify([row.how, row.why]);
     const solo = M.F.nowWords(world({ solo: true }).tyler);
-    return /^Hunting alone in /.test(solo) || 'hunting alone reads ' + solo;
+    return /^Hunting Alone in /.test(solo) || 'hunting alone reads ' + solo;
   },
   'FH-LIST': async (M) => {
     const names = (w, c) => M.F.fallenOf(w.account, c).map((x) => x.name + (x.back ? '' : ' (full)')).join();

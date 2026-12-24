@@ -13,7 +13,7 @@
 // Every number is the server's (tally-sections.js tallyOf); nothing here gates or counts. Fetched by ./iron-door.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/tasks.js';
-import { tallyOf, resetWords, countsIn, heldOn } from '../../session/tally-sections.js';
+import { tallyOf, resetWords, countsIn, heldOn, storedWords } from '../../session/tally-sections.js';
 import { tallyTask } from '../../data/tally-tasks.js';
 import { headPathFor } from '../../data/monster-art.js';
 import { EQUIP_SLOT_META } from '../../data/gathering.js';
@@ -33,7 +33,7 @@ import { targetOf } from '../goto.js';
 import { runIntent } from '../intent-words.js';
 import { taskKills } from '../hud-predict.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
-import { itemIconHtml, itemName, glyphSvg } from './bits.js';
+import { itemIconHtml, itemName, itemNameFor, glyphSvg } from './bits.js';
 
 /** The suggested actions on show before Show More; and how few when the list has no room for the hunting tasks under them. */
 export const SUGGESTED = 4;
@@ -204,7 +204,8 @@ function roomFor(el, box, doc) {
   const world = el.parentElement.getBoundingClientRect(), dock = doc.querySelector('.hi-dock'), an = doc.querySelector('.hs-widget.is-analyzer .hi-analyzer');
   const card = an ? null : doc.querySelector('.hs-launchers > .hs-pointer:not(.is-min)');
   const from = an ? an.getBoundingClientRect().bottom + 8 : world.top + 12;
-  style(box, 'max-height', Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px');
+  /* --hs-room (hud-room.js): pushed aside by a window it ends above the open Chat */
+  style(box, 'max-height', 'min(' + Math.max(150, Math.round((dock ? dock.getBoundingClientRect().top : world.bottom) - from - 44 - (card ? card.offsetHeight + 20 : 0))) + 'px, var(--hs-room, 100vh))');
 }
 
 /** Patch the list in place. */
@@ -227,7 +228,8 @@ export function patchIronTasks(el, ctx) {
   const bonus = bonusOf(tally, paid);
   rows(groups('paid').querySelector('ul'), paid, { key: (r) => r.claim, build: make, patch: (li, r) => {
     const task = tallyTask(r.task);
-    patchRow(li, { icon: faceHtml(task && task.monster), title: t('tasks.defeated', { name: nameOfTask(r.task) }), end: t(r === bonus ? 'tasks.bonus' : 'tasks.claimed'), tip: r === bonus ? t('tasks.bonus_tip') : null,
+    patchRow(li, { icon: faceHtml(task && task.monster), title: t('tasks.defeated', { name: nameOfTask(r.task) }), end: t(r === bonus ? 'tasks.bonus' : r.stored.length ? 'tasks.stored' : 'tasks.claimed'),
+      tip: [r === bonus ? t('tasks.bonus_tip') : '', r.stored.length ? t('tasks.stored_tip', { items: storedWords(r, itemNameFor).join(', ') }) : ''].filter(Boolean).join('\n') || null,
       words: [gold(r.gold), (r.qty > 1 ? r.qty + ' ' : '') + itemName(r.item), r.cache ? itemName(r.cache) : ''].filter(Boolean).join(', ') });
     cls(li, 'is-fresh', view.fresh.has(r.claim));
   } });
@@ -264,7 +266,7 @@ export function patchIronTasks(el, ctx) {
   prop(box.querySelector('footer'), 'hidden', ask && !cache);
   /* THE HUNTING TASKS STAY IN VIEW: on a short screen fewer suggestions stand over them, measured once for each room and content */
   const most = view.all || todo.length <= SUGGESTED + 1 ? todo.length : SUGGESTED, body = box.querySelector('.hk-tasks-body');
-  const key = [view.all, box.style.maxHeight, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
+  const key = [view.all, box.style.maxHeight, el.style.cssText, paid.length, tally.held.length, ...todo.map((r) => r.id + r.title + r.words)].join('|');
   if (sc.fitKey === key) suggest(sc.fit);
   else {
     let n = most;

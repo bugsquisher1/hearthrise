@@ -359,15 +359,15 @@ async function checks(overrides, shots) {
         else {
           await page.click('[data-hs-act="of-dye"][data-dye="7"]');
           const colors = () => page.evaluate(() => { const b = document.querySelector('[data-hs-act="of-colors"]'); return { words: b.textContent, off: b.disabled, why: b.getAttribute('data-off-why'), line: document.querySelector('.hw-of-why').textContent }; });
-          await wait(page, () => /Save colors: 1,550 gp/.test(document.querySelector('[data-hs-act="of-colors"]').textContent), null, 4000);
+          await wait(page, () => /Save Colors — 1,550 gp/.test(document.querySelector('[data-hs-act="of-colors"]').textContent), null, 4000);
           const rich = await colors();
-          if (rich.words !== 'Save colors: 1,550 gp' || rich.off || rich.line) fails.push('CW-4b with 5,200 gp Save colors reads ' + JSON.stringify(rich));
+          if (rich.words !== 'Save Colors — 1,550 gp' || rich.off || rich.line) fails.push('CW-4b with 5,200 gp Save colors reads ' + JSON.stringify(rich));
           const was = s.env.state;
           s.env.state = Object.assign({}, was, { gold: 400, gold_v: 3 });
           await push(page, s);
           await wait(page, () => document.querySelector('[data-hs-act="of-colors"]').disabled, null, 4000);
           const poor = await colors();
-          if (!poor.off || poor.line !== 'Need 1,150 gp more' || poor.why !== 'Need 1,150 gp more' || poor.words !== 'Save colors: 1,550 gp') fails.push('CW-4b with 400 gp Save colors reads ' + JSON.stringify(poor));
+          if (!poor.off || poor.line !== 'Need 1,150 gp more' || poor.why !== 'Need 1,150 gp more' || poor.words !== 'Save Colors — 1,550 gp') fails.push('CW-4b with 400 gp Save colors reads ' + JSON.stringify(poor));
           await page.evaluate(() => document.querySelector('[data-hs-act="of-colors"]').click());
           await page.waitForTimeout(300);
           if (s.calls.some((c) => c.name === 'hr_hero_colors_set')) fails.push('CW-4b a press on a 400 gp purse went to the server');
@@ -397,7 +397,7 @@ async function checks(overrides, shots) {
         const trade = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="skills-trade"] .hw-skills .hw-skill')).map((li) => li.textContent + '|' + (li.querySelector('.hw-skill-next').getAttribute('title') || '')));
         if (trade.some((t) => /^\s*(Melee|Defense|Inner Flame|Magic|Ranged)/.test(t))) fails.push('CW-6 the Work window lists a combat skill');
         const wc = trade.find((t) => /^\s*Smithing/.test(t)) || '';
-        if (!/\|.*Smelt Iron Bar.* opens at Level 11, about .+ of work away/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
+        if (!/\|.*Smelt Iron Bar.* unlocks at Level 11, about .+ of work away/.test(wc)) fails.push('CW-6 the Smithing unlock does not name its job: ' + JSON.stringify(wc));
       }
       if (errors.length) fails.push('CW-1 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -543,7 +543,7 @@ async function checks(overrides, shots) {
         await claim(claimable);
         await page.waitForTimeout(900);
         const said = await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-cs-titles .hh-intent-msg').textContent);
-        if (said !== `${c.name} takes ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't skip kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));
+        if (said !== `${c.name} requires ${c.kills.toLocaleString('en-US')} ${c.noun}. Marlow has ${(c.kills - 1).toLocaleString('en-US')}. Gold can't replace kills.`) fails.push('CW-9 the refusal says ' + JSON.stringify(said));
       } else fails.push('CW-9 the character did not open');
       if (errors.length) fails.push('CW-9 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -633,7 +633,7 @@ async function checks(overrides, shots) {
             if (s.bar < s.of * 0.4) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' bar is ' + s.bar + ' px of a ' + s.of + ' px entry');
             if (s.lines > 1) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' unlock runs ' + s.lines + ' lines');
             /* ONE thing on the line, by name only: "Lv 15: Scored Earth Rune" (its kind and the rest are the tooltip) */
-            if (s.one && !/^(Recovery \+[\d.]+%\. )?Lv \d+: [^,()]+$/.test(s.one)) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' unlock line reads ' + JSON.stringify(s.one));
+            if (s.one && !/^(Recovery \+[\d.]+%\. )?Lv\. \d+: [^,()]+$/.test(s.one)) fails.push('CW-10 at ' + tag + ' the ' + s.name + ' unlock line reads ' + JSON.stringify(s.one));
           }
           if (r.skills.length < 4) fails.push('CW-10 at ' + tag + ' CONTROL: ' + r.skills.length + ' combat skills drawn');
           if (r.wrapped.length) fails.push('CW-10 at ' + tag + ' these values wrap: ' + r.wrapped.join(', '));

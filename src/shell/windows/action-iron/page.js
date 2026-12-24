@@ -31,6 +31,7 @@ import { statusCard } from '../../status-words.js';
 import { spendable } from '../../widgets/vitals-hub.js';
 import { rowIn, tableOf } from '../../action-table.js';
 import { draftOf, editBar, editSet, hosted, keepInHost, moveSlot, openOther, rivalSlot } from '../../bar-draft.js';
+import { abilitySlots, roomAtEnd } from '../../bar-groups.js';
 import { carryFor } from '../../carry-in.js';
 import { startSupply, withSupply } from '../../rune-supply.js';
 import { setupState } from '../../slot-waits.js';
@@ -208,6 +209,16 @@ function dragGauge(ctx, cs, s, i, ev, el, repaint) {
   to(ev);
 }
 
+/* A new ability goes under every one already on the bar. Its + opens such a slot; on a bar whose last slots are full the only gap can stand before some of
+   them, and it closes first. A slot emptied by Clear Slot keeps its place for the next pick (v.kept). */
+function goUnder(cs, v, s, action) {
+  const bar = hosted(cs), now = editBar(cs), last = now && abilitySlots(now).pop();
+  if (tabOf(action) !== 'spells' || !bar || now[s.open] || v.kept === s.open || !(last > s.open)) return;
+  const room = roomAtEnd(now);
+  room.bar.forEach((w, i) => { if (w !== now[i]) bar.write(i, w); });
+  openOther(cs, room.slot, 'spells');
+}
+
 /** A press, a key or a pointer: true or false when it is answered here, undefined for what today's window answers (a pick, a tab, a condition, Save). */
 export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   const cs = ctx.character, s = draftOf(cs);
@@ -242,7 +253,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
   if (x === 'slot') {
     const i = Number(hit.getAttribute('data-slot')), grp = hit.getAttribute('data-grp');
     v.grp = grp;
-    if (i !== s.open) { openOther(cs, i, ['food', 'drink'].includes(grp) ? 'food' : grp === 'ammo' ? 'ammo' : 'spells'); v.tab = null; v.hover = null; }
+    if (i !== s.open) { v.kept = null; openOther(cs, i, ['food', 'drink'].includes(grp) ? 'food' : grp === 'ammo' ? 'ammo' : 'spells'); v.tab = null; v.hover = null; }
     repaint();
     return true;
   }
@@ -254,10 +265,11 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     const held = (editBar(cs) || []).findIndex((w) => w && keyOf(w.action) === keyOf(a)), i = held < 0 ? freeFor(cs, (editSet(cs) || {}).role, a) : held;
     /* the same list, which stays where it was pressed: another slot's would start at its top, under a pointer that never moved */
     if (i !== null) { openOther(cs, i, tabOf(a)); v.tab = null; v.hover = null; v.seen = tabOf(a) + '|' + i + '|'; }
-    if (held < 0) return undefined;
+    if (held < 0) { goUnder(cs, v, s, a); return undefined; }
     repaint();
     return true;
   }
+  if (x === 'pick') { goUnder(cs, v, s, { type: hit.getAttribute('data-type'), id: hit.getAttribute('data-id') }); return undefined; }
   const bar = hosted(cs);
   if (x === 'cancel' && bar && bar.drop) bar.drop();
   /* emptied in the copy, under the list it stood in, and still the slot that is open */
@@ -267,6 +279,7 @@ export function actAction(host, ctx, v, lastTab, action, ev, hit, repaint) {
     v.hover = null;
     v.focus = x;
     bar.write(s.open, null);
+    v.kept = s.open;
     openOther(cs, s.open, p.kind);
     repaint();
     return true;

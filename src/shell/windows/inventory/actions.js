@@ -346,7 +346,7 @@ function openMenu(ctx, body, st, id, at, repaint) {
   sc.menu = { id };
   /* The bag's own menu: its repaint closes only this one, never a menu another surface opened (float-menu.js). */
   sc.menuOwner = {
-    onAct: (action, e, b) => (MENU.act && MENU.act(ctx, action, repaint)) || actInventory(ctx, body, action, e, b, repaint),
+    onAct: (action, e, b) => (MENU.act && MENU.act(ctx, action, repaint, b)) || actInventory(ctx, body, action, e, b, repaint),
     onClose: () => { if (sc.menu) { sc.menu = null; repaint(); } },
     alive: () => body.isConnected,
   };
@@ -539,6 +539,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type === 'change' && action === 'rule') { doRule(st, el.getAttribute('data-item'), el.value, repaint); return false; }
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;
+  if (action === 'all-heroes') { hideTip(ctx.doc); ctx.show('all-heroes'); return true; }
   if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {

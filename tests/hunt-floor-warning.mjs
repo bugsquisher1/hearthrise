@@ -25,6 +25,7 @@
 //       summary's Next ground never less pay; the coach names the same grounds the list tags, one name an answer
 //   G2  no ground keeps a hall, pocket or Level for a party or a hero alone (forParty, soloFrom refused by the data); a party is read by its seats' levels;
 //       every ground reads "Up to N players can hunt here together." (the size the server allows)
+//   G11 A GROUND NEVER HUNTED that is as good a trip goes before the usual pick, once (freshGround, FRESH_PM); the road's own pick never moves
 //   G4  the Warrens keeps no Level for a hero alone (its soloFrom 45 retired)
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt floor warning - mutation proof"):
@@ -175,7 +176,7 @@ async function run(base) {
     const a = await advice(lv, size), name = (h) => rows.find((r) => r.hunt === h).name, step = stepOf(a, lv), lines = goal(lv, a.row.hunt, size > 1, [a.row.hunt]);
     const now = step && step.band[0] <= lv, hunts = lines.filter((l) => /^Open Hunts and start /.test(l));
     ok('G8', hunts.join() === 'Open Hunts and start ' + (now ? name(step.hunt) + ' for better equipment' : name(a.row.hunt)), size + ' at ' + lv + ': the coach says ' + JSON.stringify(hunts) + ', the list tags ' + (step && step.hunt) + ' and recommends ' + a.row.hunt);
-    ok('G8', !lines.some((l) => /Better gear|Next Hunting Ground|Find a party/.test(l)), size + ' at ' + lv + ' is told what only waiting brings: ' + JSON.stringify(lines));
+    ok('G8', !lines.some((l) => /Better [Gg]ear|Next Hunting Ground|Find a party/.test(l)), size + ' at ' + lv + ' is told what only waiting brings: ' + JSON.stringify(lines));
   }
   ok('G8', goal(14, 'wickstead', false, ['wickstead'])[0] === 'Open Hunts and start Wickstead' && goal(17, 'wickstead', true, ['wickstead'])[0] === 'Open Hunts and start Mosslight Glade for better equipment',
     'QA\'s Level 14 and 17 read ' + JSON.stringify([goal(14, 'wickstead', false, ['wickstead']), goal(17, 'wickstead', true, ['wickstead'])]));
@@ -212,8 +213,8 @@ async function run(base) {
   const tagged = async (lv, size = 1) => { const pays = await paysFor(base, { level: lv, size }), rec = HL.recommendation(Array(size).fill(lv), baseRows, pays), step = STEP.gearStep(baseRows, lv, rec.row.hunt);
     return baseRows.filter((r) => HL.adviceTag(r, rec, step)).map((r) => r.hunt + ':' + HL.adviceTag(r, rec, step)).join(); };
   ok('G6', await tagged(1) === 'mill_cellar:Recommended', 'Level 1 reads ' + await tagged(1));
-  ok('G6', await tagged(12) === 'wickstead:Recommended,mosslight_glade:Better gear', 'Level 12 reads ' + await tagged(12));
-  ok('G6', await tagged(17) === 'wickstead:Recommended,mosslight_glade:Better gear', 'Level 17 reads ' + await tagged(17));
+  ok('G6', await tagged(12) === 'wickstead:Recommended,mosslight_glade:Better Gear', 'Level 12 reads ' + await tagged(12));
+  ok('G6', await tagged(17) === 'wickstead:Recommended,mosslight_glade:Better Gear', 'Level 17 reads ' + await tagged(17));
   /* G6 A PARTY READS THE LEVEL TAG, NEVER A PARTY CLAIM (lane/d-party-pace, the full-game sweep's A1: "Recommended for the party" sat on the Mill Cellar) */
   const parties = [await tagged(1, 4), await tagged(11, 4), await tagged(17, 4)];
   ok('G6', parties[0] === 'mill_cellar:Recommended' && !/party/i.test(parties.join()), 'four friends read ' + parties.join(' | '));
@@ -284,7 +285,7 @@ async function run(base) {
   /* The Hunts window is the list (hunts.js) and the picked ground's page (hunt-detail.js, master-detail 2026-10-22). */
   const win = read('src/shell/windows/hunts.js') + read('src/shell/windows/hunt-detail.js');
   /* G9 AN OUTGROWN GROUND IS NEVER OFFERED (blind playthrough 2026-11-19, P1, played: a Level 5 leader with a Level 1 friend saw the Mill Cellar
-     "Outgrown · Recommended" with Enter with party on, and the refusal said "Wren is not ready"; the door refuses the leader `outgrown`). By the
+     "Outgrown · Recommended" with Enter with Party on, and the refusal said "Wren is not ready"; the door refuses the leader `outgrown`). By the
      server's Levels: the advice skips a ground the top Level has outgrown, Enter is off saying who outgrew it, and the server's seat refusal is said
      as outgrown, naming the hero and the ground. A floor is still only a warning (W2): this is the door's exit, not the floor. */
   {
@@ -296,9 +297,9 @@ async function run(base) {
     const has = typeof HL.seatsOutgrown === 'function' && typeof HL.outgrownWords === 'function';
     ok('G9', has, 'hunt-list.js reads no seat that has outgrown a ground (seatsOutgrown, outgrownWords)');
     const grown = has ? HL.seatsOutgrown(cellar, duo, 5) : [];
-    if (has) ok('G9', grown.map((s) => s.name).join() === 'Wren' && HL.outgrownWords(cellar, grown, duo) === 'This ground ends at Level 5, and Wren (5) outgrew it.',
+    if (has) ok('G9', grown.map((s) => s.name).join() === 'Wren' && HL.outgrownWords(cellar, grown, duo) === 'Wren (5) outgrew this hunting ground. Maximum Level: 5.',
       'Enter\'s off line reads ' + JSON.stringify(HL.outgrownWords(cellar, grown, duo)));
-    if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You outgrew this ground at Level 5. Pick a harder one.' && HL.seatsOutgrown(cellar, null, 4).length === 0
+    if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You\'ve outgrown this hunting ground. Maximum Level: 5.' && HL.seatsOutgrown(cellar, null, 4).length === 0
       && HL.seatsOutgrown(rows.find((r) => r.hunt === 'meadowbrook_thicket'), duo, 5).length === 0, 'alone, or a ground with no exit, reads wrong');
     /* ...the leader's Move party here too (party-move.js, newcomer audit 2026-12-11 #3): its line holds the outgrown seat as Enter's does */
     ok('G9', win.includes('const only = first || (hunts && !move ? \'\' : outgrownWords(r, grown, party));') && win.includes('if (only || trains || job) prop(enter, \'disabled\', true);'),
@@ -324,6 +325,48 @@ async function run(base) {
       'a Level 4 hero five minutes from Level 5 is advised ' + JSON.stringify(near && near.row && near.row.hunt) + ', the ground that ends its hunt at 5');
     ok('G10', HL.adviceLevel({ level: 4, into: 90, need: 100 }, { xp: 60 }) === 5 && HL.adviceLevel({ level: 4, into: 0, need: 100 }, { xp: 60 }) === 4
       && HL.adviceLevel({ level: 4, into: 99, need: 100 }, null) === 4, 'adviceLevel reads the ten minutes wrong');
+  }
+  /* G11 A GROUND NEVER HUNTED THAT IS AS GOOD A TRIP (mock players 2026-12-24: every four walked one road and none was ever sent to the Glade, the Smelter or
+     the Icehouse): it goes before the usual pick until this hero has hunted it once, in its band for every seat, for FRESH_PM of the pick's pay or more;
+     the usual pick itself never moves (the server's Keep going walks it), and with no record sent nothing is named */
+  {
+    const L4 = [21, 21, 21, 21], pays = await paysFor(base, { level: 21, size: 4 }), usual = HL.recommendation(L4, rows, pays).row, got = (...a) => (HL.freshGround(...a) || {}).hunt || null;
+    const road = new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket', 'wickstead', 'quickthorn_maze']);
+    ok('G11', usual.hunt === 'quickthorn_maze' && got(L4, rows, pays, usual, road) === 'mosslight_glade', 'a four at 21 off the Maze is sent to ' + got(L4, rows, pays, usual, road));
+    ok('G11', got(L4, rows, pays, usual, new Set([...road, 'mosslight_glade'])) === null, 'a ground hunted once is still named');
+    ok('G11', got(L4, rows, pays, usual, new Set(['wickstead'])) === null, 'a usual pick never hunted is passed over for another new ground');
+    ok('G11', got(L4, rows, pays, usual, null) === null, 'a ground is named with no record from the server');
+    ok('G11', got(L4, rows, { ...pays, mosslight_glade: Math.floor(pays[usual.hunt] * 0.84) }, usual, road) === null, 'a ground at 84% of the pay is named');
+    ok('G11', got([21, 21, 21, 15], rows, pays, usual, road) === null && got([21, 21, 21, 32], rows, pays, usual, road) === null, 'a ground outside one seat\'s Level is named');
+    /* every Level: whatever is named holds the company and pays its share */
+    const bad = [], named = new Set();
+    for (const size of [1, 4]) for (let lv = 5; lv <= 75; lv++) {
+      const p = await paysFor(base, { level: lv, size, role: size === 1 ? 'ranger' : null }), rec = HL.recommendation(Array(size).fill(lv), rows, p);
+      if (!rec.said) continue;
+      const f = HL.freshGround(Array(size).fill(lv), rows, p, rec.row, new Set([rec.row.hunt]));
+      if (f && size === 4) named.add(f.hunt);
+      if (f && (f.hunt === rec.row.hunt || lv < f.band[0] || lv > f.band[1] || p[f.hunt] < p[rec.row.hunt] * 0.85)) bad.push(size + ' at ' + lv + ': ' + f.hunt);
+    }
+    ok('G11', !bad.length && ['mosslight_glade', 'greenfire_smelter', 'the_icehouse'].every((g) => named.has(g)), 'named wrong: ' + bad.join() + '; ever named to a four: ' + [...named].join());
+    /* the hero as the server sends it, and every screen's answer */
+    const est = await sectionFor(base, { level: 21 }), first = HL.recommendation([21], rows, Object.fromEntries(Object.entries(est.grounds).map(([h, g]) => [h, g.pay]))).row;
+    const hero = (held, hunt = null) => ({ read: (k) => ({ level: { xp: 9e5, level: 21, into: 0, need: 9e9 }, gold_estimate: est, danger: held && { risk: null, held, deepest: {}, playing: null },
+      hunt: hunt && { session_id: 's1', hunt_id: hunt, ended: true, session: { end_reason: 'left' } } })[k] });
+    const a = HL.adviceOf(hero({ [first.hunt]: 40 })), seen = HL.adviceOf(hero({ [first.hunt]: 40 }, a.fresh && a.fresh.hunt));
+    ok('G11', !!a.fresh && a.row.hunt === first.hunt && HL.advisedHunt(hero({ [first.hunt]: 40 })) === a.fresh.hunt, 'the hero is advised ' + JSON.stringify([a.row.hunt, a.fresh && a.fresh.hunt]));
+    ok('G11', !seen.fresh || seen.fresh.hunt !== a.fresh.hunt, 'the ground its latest hunt was on still reads as never hunted');
+    ok('G11', HL.adviceOf(hero(null)).fresh === null && HL.advisedHunt(hero(null)) === first.hunt, 'with no danger section a new ground is named');
+    const at = (endReason) => HL.openingPick(a, rows, { huntId: first.hunt, endReason }, null, 21).hunt;
+    ok('G11', at('left') === a.fresh.hunt && at(null) === first.hunt, 'Hunts opens on ' + at('left') + ' after a hunt, ' + at(null) + ' in one');
+    ok('G11', HL.adviceTag(a.fresh, a, null) === 'Not Yet Hunted' && HL.adviceTag(a.row, a, null) === 'Recommended', 'the tags read ' + [HL.adviceTag(a.fresh, a, null), HL.adviceTag(a.row, a, null)]);
+    ok('G11', JSON.stringify(HL.nextGroundFrom(first.hunt, a, rows)) === JSON.stringify(HL.nextGroundFrom(first.hunt, { ...a, fresh: null }, rows)), 'the road\'s next ground moved, which the server\'s Keep going walks');
+    /* the end card's Next Hunting Ground names it, never off an outgrown ground (Keep going walks the road), and a hero with no hunt draws its card */
+    const BT = await import(pathToFileURL(join(base, 'src/shell/back-in-town.js')).href);
+    const card = (h, end) => { const cs = hero({ [first.hunt]: 40 }, h), was = cs.read; cs.slot = 0; cs.read = (k) => (k === 'hunt' && h ? { ...was(k), session: { end_reason: end } } : was(k));
+      const g = BT.townStepsOf(cs).steps.find((s) => s.id === 'ground'); return g ? g.place.hunt : null; };
+    ok('G11', card(first.hunt, 'left') === a.fresh.hunt && card(first.hunt, 'outgrown') === null && card(null) === null, 'the end card points at ' + JSON.stringify([card(first.hunt, 'left'), card(first.hunt, 'outgrown'), card(null)]));
+    const IR = await import(pathToFileURL(join(base, 'src/shell/windows/hunts-iron.js')).href), lines = IR.ledgerLines(rows, 'none', 21, a, new Set(), false).lines;
+    ok('G11', JSON.stringify(lines.filter((l) => l.group === 'rec').map((l) => l.hunt)) === JSON.stringify([a.fresh.hunt, a.row.hunt]), 'the list leads with ' + lines.map((l) => l.hunt));
   }
   /* the party's Levels: each seat's, this hero's own at the server's Level (hunt-list.js adviceLevels, which the summary's Next ground reads too) */
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,
@@ -360,7 +403,7 @@ async function run(base) {
     ok('W2', win.includes('own: page ? going.length : 0') && win.includes('own: uiIron(ctx.doc) ? sends.length : 0') && win.includes('sends = goingOwn(ctx.peers(), cs, lead, rejoining);'), 'the page and its press do not both say how many of this account\'s heroes go');
   }
   /* a leader who changes the Risk after asking has told nobody of the new one: every Risk is its own ask, the same one the same (12-targets 12), and the end
-     card's Hunt again (goAskOf) reads the server's the same way */
+     card's Hunt Again (goAskOf) reads the server's the same way */
   {
     const perRisk = (risk) => asks({ party: lead([{ seat: 1, name: 'Tobin', level: 5 }]), risk }).key;
     const keys = ['bold', 'steady', 'careful', null].map(perRisk);
@@ -368,7 +411,7 @@ async function run(base) {
     const card = (risk) => HW.goAskOf({ read: (k) => (k === 'danger' ? { risk, held: {}, playing: null } : k === 'level' ? { xp: 0, level: 10, into: 0, need: 100 } : undefined) },
       'mosslight_glade', { party: lead([{ seat: 1, name: 'Tobin', level: 5 }]) });
     ok('W2', !!card('bold') && card('bold').tell === true && card('bold').key !== card('steady').key && card('bold').key === card('bold').key,
-      'the end card\'s Hunt again asks ' + JSON.stringify([card('bold'), card('steady')]));
+      'the end card\'s Hunt Again asks ' + JSON.stringify([card('bold'), card('steady')]));
   }
   ok('W2', asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }) }) === null && asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }), rejoining: true }) !== null, 'a member\'s Enter (the leader\'s) or its Rejoin asks wrong');
   ok('W2', /:alone$/.test((asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] }) || {}).key || '') && asks({ level: 20, free: [{ slot: 1, name: 'Kett' }], rejoining: true }) === null, 'a hero leaving its own in town is asked ' + JSON.stringify(asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] })));
@@ -434,7 +477,7 @@ async function run(base) {
     ok('W2', sc.msg === 'newer' && sc.asked === null, 'dropping an ask took a newer line with it');
   }
   /* AN ASK THAT TELLS THE PARTY STANDS ONLY ONCE IT WAS TOLD (armed-ask.js armTold): a refused or a lost telling arms nothing, its own line stays, and the next
-     press asks again; and every press that tells the party answers through it (the sweep: Enter and the end card's Hunt again; Set as next hunt tells nobody),
+     press asks again; and every press that tells the party answers through it (the sweep: Enter and the end card's Hunt Again; Set as next hunt tells nobody),
      the boss panels' press (room-risk.js warnFirst, BR-1) by opening its drawn confirm only once the party was told (confirm-press CP-ROOM plays it) */
   {
     const told1 = { msg: 'Under Level 16 · Party warned', asked: null }, no = { msg: 'Your party wasn\'t warned. Too many changes at once. Try again in a minute.', asked: null }, lost = { msg: 'x', asked: null };
@@ -448,7 +491,7 @@ async function run(base) {
         + (s8.match(/=> warnPartyGround\(ctx\.account, ctx\.character, room\), t\('hunts\.telling'\), \(\) => t\('hunts\.room_warned'\), ctx\.character\)\s*\.then\(\(r\) => \{ if \(r && r\.ok\) \{ toldDrawn\(sc, ctx\.character, \(\) => !!sc\.warned \|\| !!sc\.out, \(\) => dropPartyPick\(ctx\.account, ctx\.character\)\); open\(\); \} else repaint\(\); \}\);/g) || []).length,
         f + ' tells the party and arms its ask whatever the answer, or never takes it back');
     }
-    ok('W2', tells === 3, 'CONTROL: ' + tells + ' presses tell the party, want Enter, Hunt again and a boss panel');
+    ok('W2', tells === 3, 'CONTROL: ' + tells + ' presses tell the party, want Enter, Hunt Again and a boss panel');
     /* WHAT IT TOLD ENDS WITH IT (1115-far-pick-taken-back.sql): the ask over by any way out, for TOLD_BACK_MS, takes it back, once; never while it stands, over a press
        in flight, over a refused telling, or over a newer telling of the same leader's from any window */
     const S = AA.TOLD_BACK_MS, T0 = 1e6;
@@ -507,7 +550,7 @@ async function run(base) {
     'hr_hunt_enter_for / hr_hunt_enter do not answer below_range');
 
   /* W6 A BAG NEARLY FULL IS ASKED ABOUT (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked and the last
-     space ended the day). Every Enter, Hunt again and Carry on names this account's going heroes whose bag stands at the near-full line, with their
+     space ended the day). Every Enter, Hunt Again and Carry on names this account's going heroes whose bag stands at the near-full line, with their
      spaces, once: a leader's Start reads every own hero seated in its party, any other press the hero alone. The hero's checklist says it too. */
   {
     const IS = await import(pathToFileURL(join(base, 'src/session/item-sections.js')).href + '?t=' + Math.random());
@@ -537,9 +580,9 @@ async function run(base) {
     const k98 = (asks({ level: 20, full: [{ name: 'Wren', used: 98, cap: 100 }] }) || {}).key, k97 = (asks({ level: 20, full: [{ name: 'Wren', used: 97, cap: 100 }] }) || {}).key;
     ok('W6', !!k98 && !!k97 && k98 !== k97, 'a bag that filled further is not asked afresh');
     const card = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 40, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { heroes: p });
-    ok('W6', !!card && /Wren's bag is at 97 of 100\./.test(card.words), 'the end card\'s Hunt again for the party is not asked about its bags: ' + JSON.stringify(card));
+    ok('W6', !!card && /Wren's bag is at 97 of 100\./.test(card.words), 'the end card\'s Hunt Again for the party is not asked about its bags: ' + JSON.stringify(card));
     const group = HW.groupAskOf([{ slot: 2, name: 'Wren', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: room }]);
-    ok('W6', !!group && /^Wren's bag is at 97 of 100\. Press again to go\.$/.test(group.words), 'Carry on and Hunt again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
+    ok('W6', !!group && /^Wren's bag is at 97 of 100\. Press again to go\.$/.test(group.words), 'Carry on and Hunt Again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
     /* a bag already full: its hero stays home (1205-full-bag-stays-home.sql), so no way in asks to press again over it (blind player 2026-12-22) */
     const brim = hero(3, 'Tamsyn', 100, names), brimRoom = IS.bagRoomOf(brim);
     ok('W6', brimRoom.near === true && HW.fullBagsOf([four[1], brim]).map((b) => b.name).join() === 'Hollis'
@@ -556,7 +599,7 @@ async function run(base) {
       && bagLines(four[2]) === '!Bag: 97 / 100 Slots', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
     ok('W6', read('src/shell/windows/hunts.js').includes('const going = goingOwn(ctx.peers(), cs, party, ') && read('src/shell/windows/hunts.js').includes('other: other ? other.name : null, going });'), 'the Hunts page does not hand Before you go the heroes Enter sends');
     for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(sends\)/g) || []).length === 2 && (read(f).match(/sends = goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
-    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt again does not hand its going heroes\' bags');
+    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes = goingOwn(ctx.peers(), cs, party, rejoining);') && read('src/shell/windows/hunt-summary.js').includes('goAskOf(cs, hunt, { party, rejoining, heroes, '), 'the end card\'s Hunt Again does not hand its going heroes\' bags');
     /* W7 A HERO TAKEN OUT OF ITS TRAINING IS ASKED ABOUT (played 2026-12-23): every press that starts the party names it first, once; a hero that hunts,
        or whose training is over, is never named */
     const out = (h, id, ended) => Object.assign({}, h, { read: (k) => (k === 'hunt' ? { hunt_id: id, session_id: '00000000-0000-4000-8000-00000000b002', ended: !!ended } : h.read(k)) });
@@ -565,7 +608,7 @@ async function run(base) {
     const one = asks({ level: 20, yard }), floor = asks({ yard }), card7 = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 20, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { yard });
     ok('W7', !!one && one.tell === false && one.words === 'Hollis: Stops training. Press again to go.' && asks({ level: 20, yard: '' }) === null, 'Enter over a training companion asks ' + JSON.stringify(one));
     ok('W7', !!floor && floor.key !== (asks({}) || {}).key && floor.words.startsWith('Hollis: Stops training. '), 'the floor\'s ask loses the training: ' + JSON.stringify(floor));
-    ok('W7', !!card7 && card7.words === 'Hollis: Stops training. Press again to go.', 'the end card\'s Hunt again over a training companion asks ' + JSON.stringify(card7));
+    ok('W7', !!card7 && card7.words === 'Hollis: Stops training. Press again to go.', 'the end card\'s Hunt Again over a training companion asks ' + JSON.stringify(card7));
     ok('W7', (read('src/shell/windows/hunts.js').match(/yard: yardWords\(sends\)/g) || []).length === 2 && read('src/shell/windows/hunt-summary.js').includes('yard: yardWords(heroes)'), 'Hunts\' page, its press and the end card do not all hand the ask who trains');
     /* the new interface's press already reads Enter Anyway, so its line adds nothing after the words (hunting review H151) */
     const had = globalThis.document;
@@ -684,6 +727,16 @@ const MUTANTS = [
   ['the coach says better gear with no advice', 'src/data/hunt-tutorial.js', 'if (!advised || !Number.isInteger(level)', 'if (!Number.isInteger(level)'],
   ['the coach names another ground than the list recommends', 'src/data/hunt-tutorial.js', 'to = better ? step.hunt : facts.advised;', "to = better ? step.hunt : 'millrace_sewer';"],
   ['the Risk card names a ground the list does not recommend the party', 'src/data/hunt-tutorial.js', '(f.inParty ? Number(b.id === f.advised) - Number(a.id === f.advised) : 0) || ', ''],
+  /* G11: a ground never hunted */
+  ['a new ground is named for any pay', 'src/shell/hunt-list.js', 'export const FRESH_PM = 850;', 'export const FRESH_PM = 0;'],
+  ['a new ground is named over a Level', 'src/shell/hunt-list.js', 'r.band[0] <= lo && top <= r.band[1] && Object.hasOwn(pays, r.hunt)', 'Object.hasOwn(pays, r.hunt)'],
+  ['a ground hunted before is named again', 'src/shell/hunt-list.js', 'rows.filter((r) => !hunted.has(r.hunt) && r.band[0]', 'rows.filter((r) => r.hunt !== usual.hunt && r.band[0]'],
+  ['the ground just hunted still reads as new', 'src/shell/hunt-list.js', ', ...(h ? [h.huntId] : [])]) : null;', ']) : null;'],
+  ['the new ground moves the road itself', 'src/shell/hunt-list.js', 'return { ...rec, levels, pays, fresh:', 'return { ...rec, row: freshGround(levels, rows, pays, rec.row, hunted) || rec.row, levels, pays, fresh:'],
+  ['Hunts opens past the new ground', 'src/shell/hunt-list.js', '  if (rec && rec.fresh && !(last && last.endReason === null)) return rec.fresh;\n', ''],
+  ['the end card leaves the new ground out', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'null'],
+  ['an outgrown ground\'s next is not the server\'s', 'src/shell/back-in-town.js', "(h.endReason === 'outgrown' ? null : advice.fresh)", 'advice.fresh'],
+  ['the list leaves the new ground out of its lead', 'src/shell/windows/hunts-iron.js', '[rec.fresh, rec.row].filter(Boolean)', '[rec.row]'],
   /* G6 (lane/d-party-pace): the party claim on the Level tag again, where a four earns 60% under solo */
   ['a party\'s advice claims the ground for the party again (A1)', 'src/shell/hunt-list.js', "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return t('hunts.tag_right_level');",
     "export function adviceTag(r, rec, step) {\n  if (rec && rec.said && rec.row.hunt === r.hunt) return rec.pays || rec.said ? 'Recommended for the party' : t('hunts.tag_right_level');"],

@@ -57,7 +57,7 @@ const JOBS = {
   gold: JOB('gold', IDLE_IF('gold'), STEP('Gold proofs', GOLD)),
   look: JOB('look', IDLE_IF('look'), STEP('Look proofs', LOOK)),
   night: JOB('night', IDLE_IF('night'), STEP('Control', NIGHT, `${NIGHT} --mutate`)),
-  load: JOB('load', "${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}", STEP('Load', 'node tests/load.mjs')),
+  load: JOB('load', "${{ !cancelled() && needs.release-proven.outputs.proven != 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || needs.release-proven.outputs.sweep == 'true') }}", STEP('Load', 'node tests/load.mjs')),
 };
 const SMALL = (over = {}) => HEAD + Object.values({ ...JOBS, ...over }).join('\n') + TAIL;
 const TEXT = SMALL();
@@ -318,7 +318,7 @@ const MUTANTS = [
   ['OWN-SWEPT', 'a sweep nobody judged will do', GT, 'readNightly(asOf(ask, first), sweepJudged, (r)', 'readNightly(asOf(ask, first), null, (r)'],
   ['OWN-WHO', 'next is a release', GT, "env.GITHUB_EVENT_NAME === 'push' && /^release\\//.test(env.GITHUB_REF_NAME || '');", "env.GITHUB_EVENT_NAME === 'push';"],
   ['OWN-WHO', 'a dispatch is a push', GT, "=== 'protected' && env.GITHUB_EVENT_NAME === 'push' &&", "=== 'protected' &&"],
-  ['OWN-GREEN', 'a sweep-only job may be skipped on it', RP, "|| sweep ? ['success']", "|| sweep ? ['success', 'skipped']"],
+  ['OWN-GREEN', 'a sweep-only job may be skipped on it', RP, "|| sweep) ? ['success']", "|| sweep) ? ['success', 'skipped']"],
   ['OWN-TOLD', 'the gate takes the first job\'s word', RP, 'confirmSweep: true', 'confirmSweep: false'],
   ['OWN-TOLD', 'a sweep on any event will do', RP, "if (sweep && (event !== 'push' || proven || idle.size))", 'if (false)'],
   ['OWN-BLIND', 'an answer nobody has is no', RV, "return { sweep: '', line: `whether", "return { sweep: 'false', line: `whether"],

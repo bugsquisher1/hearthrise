@@ -1176,14 +1176,20 @@ const wholeOr0 = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
     afresh for every proposal, so a degraded retry rolls from the window's start again. Never a client value: the read is the server's. */
 export function traitDropsOf(inst, members) {
   if (!inst || inst.trait_drops !== true) return null;
-  const luckPm = {}, pity = {};
+  const luckPm = {}, pity = {}, seen = {}, accounts = {};
   for (const m of members) {
     const d = m._drops || {};
+    /* WHAT THE ACCOUNT FOUND ON THIS GROUND LATELY (2320-rare-rounds.sql hr_rare_seen_of), one object for all its heroes here: a find by one
+       is seen by the next. A server without the file sends none, and the roll is as it was */
+    if (d.seen && typeof d.seen === 'object') {
+      const who = m.key.slice(0, m.key.lastIndexOf(':'));
+      seen[m.key] = accounts[who] || (accounts[who] = { n: wholeOr0(d.seen.n), last: Array.isArray(d.seen.last) ? d.seen.last.filter((x) => typeof x === 'string') : [] });
+    }
     luckPm[m.key] = wholeOr0(d.luck_pm);
     const p = d.pity && typeof d.pity === 'object' ? d.pity : {};
     pity[m.key] = Object.fromEntries(RARITIES.map((r) => [r, wholeOr0(p[r])]));
   }
-  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)) };
+  return { luckPm, pity, ...(Object.keys(seen).length ? { seen } : {}), found: [], start: JSON.parse(JSON.stringify(pity)) };
 }
 
 /** ONE MEMBER'S `traits` FOR THE COMMIT (hr_trait_pieces_land re-proves every field): the pieces its kills made, in the server's words, and

@@ -244,7 +244,6 @@ export const ROADS = {
   learn: 'Aprender Talento',
   take_vow: 'Fazer Juramento',
   bonus_rank: 'Grau Extra',
-  next_talent: 'Próximo Talento',
   switch: 'Trocar Talento',
   learn_both: 'Aprender os Dois',
   learn_both_talents: 'Aprender os Dois Talentos',

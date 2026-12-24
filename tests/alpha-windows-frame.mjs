@@ -68,7 +68,7 @@ const TOWN_ROW = (await import(pathToFileURL(join(ROOT, 'src/data/world/maps/tow
 const TOWN = { w: TOWN_ROW.rows[0].length, h: TOWN_ROW.rows.length, hatch: [TOWN_ROW.exits[0].x, TOWN_ROW.exits[0].y] };
 const LEVEL_36_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(36);
 /* AW-93: a trim pass over a window whose content and size have not moved writes nothing (window id): the page's own window-fit module
-   (its ?v= is the boot module's), one pass to settle, then two watched (perf-budget PB-QUIET, v0.2.142: a trimmed Hunt summary undid and
+   (its ?v= is the boot module's), one pass to settle, then two watched (perf-budget PB-QUIET, v0.2.142: a trimmed Hunt Summary undid and
    re-made the same trim on every repaint in a still town). { trims, writes }; writes -1 when the module or the window is not there. */
 const STILL_TRIM = async (id) => {
   const boot = document.querySelector('script[type="module"][src*="src/app/boot.js"]');
@@ -102,7 +102,7 @@ const FREED_ROOM = async (id) => {
   return { was, card: small, after: r.offsetHeight };
 };
 /* AW-93: the room a region gave up to end on a whole row comes back once it is scrolled, where no row moves for it (played at 844x390, 2026-12-23: the
-   Hunt summary was read over 80 px of nothing). Each trimmed region of the window (id): scrolled to its end at once it stays as it was fitted,
+   Hunt Summary was read over 80 px of nothing). Each trimmed region of the window (id): scrolled to its end at once it stays as it was fitted,
    and scrolled 40 px from its rest it stands as tall as its box, its first row where the scroll put it: [{ fitted, end, slid, open, box, frame }]. */
 const SCROLLED_ROOM = async (id) => {
   const frame = document.querySelector('.hs-win[data-hs-win="' + id + '"]'), out = [];
@@ -232,7 +232,7 @@ async function checks(overrides, shots, opts) {
           /* the fixture hero is Level 7: the Cellar's hunt ends at 5 (hunt-grounds.js endsAtLevel) and its door refuses it, so Enter is off and
              says so (blind playthrough 2026-11-19, P1; tests/hunt-floor-warning.mjs G9 holds the rule); the hero goes on to the Thicket */
           const cellarOff = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunts"]'); return { off: w.querySelector('.hw-hunt-enter').disabled, why: w.querySelector('.hw-enter-why').textContent }; });
-          if (!cellarOff.off || cellarOff.why !== 'You outgrew this ground at Level 5. Pick a harder one.') fails.push('AW-14 a Level 7 hero\'s Cellar Enter reads ' + JSON.stringify(cellarOff));
+          if (!cellarOff.off || cellarOff.why !== 'You\'ve outgrown this hunting ground. Maximum Level: 5.') fails.push('AW-14 a Level 7 hero\'s Cellar Enter reads ' + JSON.stringify(cellarOff));
           await page.click('[data-hs-win="hunts"] .hw-hunt[data-hunt="millrace_sewer"]');
           await page.waitForTimeout(300);
           await page.click('[data-hs-win="hunts"] .hw-hunt-detail .hw-hunt-enter');
@@ -266,14 +266,14 @@ async function checks(overrides, shots, opts) {
         }
         const ledger = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="skills-trade"] .hw-skills .hw-skill')).map((li) => li.textContent.trim()));
         const smith = ledger.find((t) => /^Smithing/.test(t)) || '';
-        if (!/^Smithing\s*5/.test(smith) || !/Lv 11: Smelt Iron Bar/.test(smith) || /and 1 more/.test(smith)) fails.push('AW-17 the Smithing trade line reads ' + JSON.stringify(smith));
+        if (!/^Smithing\s*5/.test(smith) || !/Lv\. 11: Smelt Iron Bar/.test(smith) || /and 1 more/.test(smith)) fails.push('AW-17 the Smithing trade line reads ' + JSON.stringify(smith));
         if (ledger.some((t) => /^(Melee|Defense|Inner Flame|Magic|Ranged)/.test(t))) fails.push('AW-17 the Work window lists a combat skill: ' + JSON.stringify(ledger));
       }
       if (errors.length) fails.push('AW-13 console errors in town: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
 
-    { // AW-61 NOTHING CLIPS: every window's title and a Shop name, in a wide fallback font (GitHub's Linux runner has one); a member's Hunt again is off and says why
+    { // AW-61 NOTHING CLIPS: every window's title and a Shop name, in a wide fallback font (GitHub's Linux runner has one); a member's Hunt Again is off and says why
       /* ONE HERO ON THE ACCOUNT (lane/a-strip-all-heroes): the stub answers every slot with this same hero, so slot 1 was a second
          "Tyler" that never showed; the strip now lists a hero not open beside the shown one, and two tabs share the top bar. The
          job's rule is about one tab's room. */
@@ -335,12 +335,12 @@ async function checks(overrides, shots, opts) {
         };
         await shopNames(page, '1365');
         /* AW-62 A RARE IS NEVER JUNK (audit 2026-11-18 A16, replacing "the confirmation names the rare finds in the sale"): the bag's 3 Alpha Fangs,
-           the away card's Best find, are not in Sell all junk at all; its confirmation sells the Junk alone */
+           the away card's Best find, are not in Sell All junk at all; its confirmation sells the Junk alone */
         await page.click('[data-hs-win="shop"] .hw-tab[data-tab="sell"]');
         await wait(page, () => document.querySelector('[data-hs-act="sell-loot"]:not([disabled])'), null, 3000);
         await page.click('[data-hs-act="sell-loot"]');
         const saleNote = await page.evaluate(() => { const c = document.querySelector('[data-pane="sell"] .hw-confirm'); return c ? c.querySelector('.hw-confirm-q').textContent + ' | ' + c.querySelector('.hw-confirm-note').textContent : ''; });
-        if (!saleNote || /Alpha Fang|rare finds/i.test(saleNote)) fails.push('AW-62 Sell all junk asks: ' + JSON.stringify(saleNote));
+        if (!saleNote || /Alpha Fang|rare finds/i.test(saleNote)) fails.push('AW-62 Sell All junk asks: ' + JSON.stringify(saleNote));
         await page.click('[data-hs-win="shop"] [data-hs-act="confirm-no"]');
         /* ...so a Rare reaches a sale only on its own row, and that confirmation still names it before the press (the Shop's note, item-lore.js
            rareSaleWords; set/v0.2.140: with A16 the junk sale above stopped carrying the Fangs, and nothing read the Shop's rare words) */
@@ -426,7 +426,7 @@ async function checks(overrides, shots, opts) {
         else {
           await page.waitForTimeout(300);
           const seen = await page.evaluate(() => { const w = document.querySelector('[data-hs-win="hunt-summary"]'); const b = w.querySelector('[data-hs-act="again"]'); return { off: b.disabled, why: w.querySelector('.hh-intent-msg').textContent, reason: w.querySelector('.hsum-reason').textContent }; });
-          if (!seen.off || seen.why !== 'Your party leader picks the hunt.') fails.push('AW-61 a member\'s Hunt again reads ' + JSON.stringify(seen));
+          if (!seen.off || seen.why !== 'Your party leader picks the hunt.') fails.push('AW-61 a member\'s Hunt Again reads ' + JSON.stringify(seen));
           if (!/Your party returned to town\. Bramwell ran out of stamina\./.test(seen.reason)) fails.push('AW-61 the member\'s end card reads ' + seen.reason);
           /* the leader's own press is the party's Start, never a lone Enter */
           s.env.party = Object.assign({}, s.env.party, { self_seat: 0, leader_seat: 0 });
@@ -436,7 +436,7 @@ async function checks(overrides, shots, opts) {
           await page.click('[data-hs-win="hunt-summary"] [data-hs-act="again"]');
           await page.waitForTimeout(400);
           const names = s.calls.slice(mark).map((c) => c.name);
-          if (!names.includes('hr_hunt_party_start') || names.includes('hr_hunt_enter')) fails.push('AW-61 the leader\'s Hunt again sent ' + names.join(','));
+          if (!names.includes('hr_hunt_party_start') || names.includes('hr_hunt_enter')) fails.push('AW-61 the leader\'s Hunt Again sent ' + names.join(','));
           s.env.party = Object.assign({}, s.env.party, { self_seat: 1, leader_seat: 0 });
           await pushEnvelope(page, s);
           await page.waitForTimeout(300);

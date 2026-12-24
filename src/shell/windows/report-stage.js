@@ -25,7 +25,7 @@ import { piecesOf, pieceById, unopenedOf, wornPieceOf } from '../../session/piec
 import { storePieces } from '../../session/piece-intents.js';
 import { openRare, setAutoOpen } from '../../session/rare-open.js';
 import { huntName } from '../../session/party-sections.js';
-import { moveStorageMany } from '../../session/storage-intents.js';
+import { moveStorageMany, giveItem } from '../../session/storage-intents.js';
 import { expandItemSlot } from '../../data/gathering.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { statLines } from '../bag-model.js';
@@ -78,7 +78,7 @@ const STAGES = new WeakMap(), DRAWN = new WeakSet();   // DRAWN: the open window
 const stageOf = (ctx) => {
   const key = ctx.account || ctx.character;
   let s = STAGES.get(key);
-  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
+  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, given: new Map(), lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
   return s;
 };
 const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
@@ -512,6 +512,12 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     if (!it || !from.length || st.pending) return true;
     runIntent(foot, repaint, async () => { let r = { ok: false, error: 'bad_intent' }; for (const o of from) { r = /** @type {any} */ (await moveStorageMany(ctx.account, o, [it], 'deposit')); if (!r.ok) return r; } return r; },
       t('summary.depositing'), () => t('bag.store_put_rare', { item: itemName(it) }), cs);
+    return true;
+  }
+  if (action === 'rare-give') {
+    /* one of the piece, into its hero's bag; the shelf then counts it there, and Equip is next */
+    const g = st.give, it = st.loot;
+    if (g && it && !st.pending) runIntent(foot, repaint, async () => { const r = await giveItem(ctx.account, g.from, it, 1, g.hero); if (r.ok) st.given.set(it, [...(st.given.get(it) || []), g.hero.slot]); return r; }, t('bag.giving'), () => t('bag.iv_given_to', { name: nameOf(g.hero) || '' }), g.from);
     return true;
   }
   if (action === 'rare-don') {

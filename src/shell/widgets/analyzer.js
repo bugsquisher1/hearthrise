@@ -45,6 +45,8 @@ import { trainingNowOf } from '../training-now.js';
 import { skillLevelsOf } from '../../session/item-sections.js';
 import { skillBarHtml, patchSkillProgress } from '../skill-bar.js';
 import { t } from '../../render/player-text.js';
+import { barIndexOf } from '../bar-assign.js';
+import { CONSUMABLES } from '../../data/consumables.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
 import { heroNow, partyNow } from '../hud-predict.js';
 import { foldOpen, setFold } from '../hud-folds.js';
@@ -199,18 +201,27 @@ function patchList(ul, items, key, fill, ctx) {
     each own line the hero has eaten from, its count left in the hunt bag at the rate this hunt used it, item -> ms. Every input is the
     server's (the analyzer's own counts and hunt time, the bag's `left`); the division is display only, an "about", and the next envelope
     replaces it. Only once the server rates the hunt (`rated`, its 10 min window), so a first bite is no forecast. Pure. */
+/* a forecast waits for this many eaten (playtest loop 15: "lasts about 89 h" from one shrimp, then 30 h, 27 h, 39 h) */
+export const LASTS_MIN_USED = 10;
 export function ownSuppliesLast(hero, bag, sessionMs) {
   const out = new Map();
   if (!hero || !hero.rated || !(sessionMs > 0) || !Array.isArray(bag) || !Array.isArray(hero.supplies)) return out;
   const held = new Map(bag.map((l) => [l.id, l.qty]));
   for (const x of hero.supplies) {
-    if (x.source !== 'own' || !(x.count > 0) || !held.has(x.item)) continue;
+    if (x.source !== 'own' || !(x.count >= LASTS_MIN_USED) || !held.has(x.item)) continue;
     out.set(x.item, Math.floor((held.get(x.item) * sessionMs) / x.count));
   }
   return out;
 }
 
-function patchView(root, v, ctx, premium, lasts = new Map()) {
+/** OWN FOOD AND DRINK THE BAR NEVER NAMES, in the hunt bag (playtest loop 15: a healer knocked out with 439 Cooked Shrimp never eaten, and the Supplies
+    list empty): [{ item, source: 'idle', count }], said under the supplies used. Pure over the server's sections. */
+export function idleSupplies(cs, bag) {
+  return (Array.isArray(bag) ? bag : []).filter((l) => l.qty > 0 && CONSUMABLES[l.id] && CONSUMABLES[l.id].source !== 'store'
+    && (CONSUMABLES[l.id].kind === 'food' || CONSUMABLES[l.id].kind === 'drink') && barIndexOf(cs, l.id) < 0).map((l) => ({ item: l.id, source: 'idle', count: l.qty }));
+}
+
+function patchView(root, v, ctx, premium, lasts = new Map(), idle = []) {
   const iron = root.classList.contains('hi-analyzer');   // ?ui=iron: its own words (iron-analyzer.js)
   for (const s of SECTIONS) {
     const sec = root.querySelector('[data-sec="' + s.id + '"]');
@@ -244,11 +255,11 @@ function patchView(root, v, ctx, premium, lasts = new Map()) {
       }, ctx);
     } else if (s.list === 'supplies') {
       /* what the store was paid in all, its own row when the lines can't each say theirs (hunt-sections.js suppliesOf) */
-      const lines = v.storePaid === null || v.storePaid === undefined ? v.supplies : v.supplies.concat({ item: null, source: 'paid', count: null, gold: v.storePaid });
+      const lines = (v.storePaid === null || v.storePaid === undefined ? v.supplies : v.supplies.concat({ item: null, source: 'paid', count: null, gold: v.storePaid })).concat(idle);
       patchList(sec.querySelector('.ha-list'), lines, (it) => it.item + ':' + it.source, (li, it) => {
-        text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + (iron ? '' : ' ' + t(it.source === 'own' ? 'hud.an_own' : 'hud.an_store')));
+        text(li.querySelector('.ha-name'), it.source === 'paid' ? t('hud.an_store_paid') : itemName(it.item) + (iron || it.source === 'idle' ? '' : ' ' + t(it.source === 'own' ? 'hud.an_own' : 'hud.an_store')));
         text(li.querySelector('.ha-count'), it.source === 'paid' ? '' : '×' + whole(it.count));
-        text(li.querySelector('.ha-val'), it.source === 'own' ? t(iron ? 'hud.ir_carried' : 'hud.an_from_bag') : orBlank(it.gold));
+        text(li.querySelector('.ha-val'), it.source === 'own' ? t(iron ? 'hud.ir_carried' : 'hud.an_from_bag') : it.source === 'idle' ? t('hud.an_idle') : orBlank(it.gold));
         text(li.querySelector('.ha-eta'), it.source === 'own' && lasts.has(it.item) ? iron ? t('hud.ir_left', { time: shortTime(lasts.get(it.item)) }) : t('hud.an_lasts', { time: hoursWords(lasts.get(it.item)) }) : '');
       }, ctx);
     } else if (s.list === 'loot') {
@@ -342,7 +353,8 @@ function patchNumbers(el, ctx) {
   const view = scope === 'party' ? partyNow(ctx.character, a.party) : heroNow(ctx.character, a.hero);
   patchHero(panel, view, premium, sessionMs);
   patchFolds(panel, ctx.character);
-  patchView(panel, view, ctx, premium, scope === 'hero' && !a.ended ? ownSuppliesLast(a.hero, huntBagOf(ctx.character), a.sessionMs) : undefined);
+  patchView(panel, view, ctx, premium, scope === 'hero' && !a.ended ? ownSuppliesLast(a.hero, huntBagOf(ctx.character), a.sessionMs) : undefined,
+    scope === 'hero' && !a.ended ? idleSupplies(ctx.character, huntBagOf(ctx.character)) : []);
 }
 
 renderAnalyzer.act = function actAnalyzer(ctx, el, action, ev, btn) {

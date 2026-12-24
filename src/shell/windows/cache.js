@@ -192,7 +192,9 @@ renderCache.patch = function patchCache(body, shell) {
   });
   prop(root.querySelector('.cb-inside'), 'hidden', !sealed);
   const coin = sealed && c.q && c.q.caches[v.item] ? c.q.caches[v.item].coin : null;
-  if (sealed) paintFacts(root.querySelector('.cb-inside dl'), ctx.doc, insideOf(ground).concat(coin ? [{ label: t('early.cb_gold'), value: gold(coin), tone: 'gold' }] : []));
+  /* the server looks at the hero who opens it first (2321-cache-steer-once.sql): with several, the row says which */
+  const favors = heroes.length > 1 && nameOf(cs), gear = t('early.cb_gear');
+  if (sealed) paintFacts(root.querySelector('.cb-inside dl'), ctx.doc, insideOf(ground).map((r) => (favors && r.label === gear ? { label: gear, value: t('early.cb_favors', { name: favors }) } : r)).concat(coin ? [{ label: t('early.cb_gold'), value: gold(coin), tone: 'gold' }] : []));
   /* the foot: the last press's answer, else why Open is off, else that a closed cache waits */
   const off = sealed ? cacheOffWhy({ cs }, c, v.item) : '', purse = goldOf(cs), short = sealed && v.fee !== null && purse !== null && purse < v.fee ? v.fee - purse : 0;
   const msg = root.querySelector('.cb-msg');

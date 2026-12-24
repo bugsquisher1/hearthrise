@@ -17,6 +17,8 @@ import { CHAT_ALPHA, CHAT_TIMES } from '../../data/panel-alpha.js';
 import { ALL_TAB } from '../../social/chat-store.js';
 import { findsOnce } from '../../social/chat-lines.js';
 import { isWhisperTab } from '../../social/whispers.js';
+import { HIDDEN_TAB, roomLines, shownTab, talksOf } from '../private-chat.js';
+import { streamerOn } from '../../render/streamer.js';
 import { CHAT_FILTER, CHAT_SIZE } from '../../data/play-switches.js';
 import { cleaned } from '../../render/clean-words.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue, switchWord } from '../../session/player-switch.js';
@@ -38,7 +40,7 @@ const SAYS = Object.freeze(ROWS.filter((r) => r.send).map((r) => r.id));
 const COMBAT = CHAT_TABS.find((r) => r.id === 'combat');
 const labelOf = (id) => (id === ALL_TAB ? t('chatbox.all') : id === 'trade' ? t('chatbox.trade') : (CHAT_TABS.find((r) => r.id === id) || { label: '' }).label);
 /* A room's name on screen: a channel's label, or who a private conversation is with. */
-const roomName = (social, room) => (isWhisperTab(room) ? social.whispers.nameOf(room) || '' : labelOf(room));
+const roomName = (social, room) => (room === HIDDEN_TAB ? t('social.whispers') : isWhisperTab(room) ? social.whispers.nameOf(room) || '' : labelOf(room));
 
 /** Trade's own slow mode, said under the field (`wait` whole seconds). */
 export const tradeBusy = (wait) => t('chatbox.trade_busy', { wait });
@@ -68,17 +70,17 @@ export function ironChatTabs(social, st) {
   const out = [{ id: ALL_TAB, label: labelOf(ALL_TAB), unread: 0 }];
   for (const r of ROWS) if (social.chat.shows(r.id)) out.push({ id: r.id, label: labelOf(r.id), unread: social.chat.unread(r.id) });
   if (st.log) out.push({ id: COMBAT.id, label: COMBAT.label, unread: 0, closes: true });
-  for (const c of social.whispers.conversations()) out.push({ id: c.tab, label: c.name, unread: c.unread, whisper: true });
+  for (const c of talksOf(social)) out.push({ id: c.tab, label: c.name, unread: c.unread, whisper: true, closes: c.tab !== HIDDEN_TAB });
   return out;
 }
 
 /** The tab read now (a press elsewhere may want one; else the one on screen, the last one read, All), and the room the field speaks to. */
 export function ironChatTab(tabs, social, st) {
-  const has = (id) => tabs.some((x) => x.id === id), want = social.wanted;
+  const has = (id) => tabs.some((x) => x.id === id), want = social.wanted && shownTab(social.wanted);
   social.wanted = null;
   const tab = want && has(want) ? want : has(st.tab) ? st.tab : has(social.chatTab) ? social.chatTab : ALL_TAB;
   if (tab !== st.read) { st.read = tab; if (isWhisperTab(tab) || SAYS.includes(tab)) st.say = tab; }
-  if (!st.say || !has(st.say)) st.say = 'global';
+  if (!st.say || !has(st.say) || (st.say === HIDDEN_TAB && tab !== HIDDEN_TAB)) st.say = 'global';
   return tab;
 }
 
@@ -87,10 +89,10 @@ const ROOM = new WeakMap();
 /** The lines of `tab`, oldest first; All's are every room's by the server's time, the newest ALL_LINES of them. */
 export function ironChatLines(social, tab) {
   if (isWhisperTab(tab)) return social.whispers.lines(tab);
-  if (tab !== ALL_TAB) return findsOnce(social.chat.lines(tab));
+  if (tab !== ALL_TAB) return findsOnce(roomLines(social, tab));
   const all = [], add = (room, lines) => { for (const l of lines) { ROOM.set(l, room); all.push(l); } };
-  for (const r of ROWS) if (social.chat.shows(r.id)) add(r.id, social.chat.lines(r.id));
-  for (const c of social.whispers.conversations()) add('whisper', social.whispers.lines(c.tab));
+  for (const r of ROWS) if (social.chat.shows(r.id)) add(r.id, roomLines(social, r.id));
+  if (!streamerOn()) for (const c of social.whispers.conversations()) add('whisper', social.whispers.lines(c.tab));
   return findsOnce(all.sort((a, b) => a.at - b.at)).slice(-ALL_LINES);
 }
 
@@ -125,7 +127,7 @@ export function patchIronTab(b, tt) {
 }
 
 /** The field's words: who it speaks to. */
-export const sayWords = (social, room) => t('chatbox.send_to', { room: roomName(social, room) });
+export const sayWords = (social, room) => (room === HIDDEN_TAB ? t('social.whispers_hidden') : t('chatbox.send_to', { room: roomName(social, room) }));
 
 /* The larger size for a World of `wd` {width, height}: most of a page of talk, never half the screen's width. Pure. */
 export const largerSize = (wd) => ({ w: Math.round(Math.max(520, Math.min(720, wd.width * 0.4))), h: Math.round(Math.max(330, wd.height * 0.5)) });
@@ -157,7 +159,7 @@ export function patchIronChat(body, ctx, social, st) {
     attr(set.querySelector('.hk-times'), 'aria-checked', String(times));
   }
   /* on All a private line said now is on screen too, so it is read; one that waited since before the sign-in stands days up the log, and keeps its mark until its tab is opened */
-  if (st.tab === ALL_TAB) for (const c of social.whispers.conversations()) if (c.unread && !c.waited) social.whispers.read(c.tab);
+  if (st.tab === ALL_TAB && !streamerOn()) for (const c of social.whispers.conversations()) if (c.unread && !c.waited) social.whispers.read(c.tab);
   if (st.shown !== st.tab) { st.shown = st.tab; tabInView(body.querySelector('.hc-tabs')); }
 }
 

@@ -267,8 +267,9 @@ function actIron(ctx, body, action, el, sc, repaint) {
     sc.confirm = null; sc.msg = ''; sc.partyMsg = '';
     if (sc.tab !== 'rename') sc.shut = true;
     body.querySelector('.hw-rename-in').value = '';
-  } else if (action === 'hero-sheet') {
-    if (sc.pick === ctx.character.slot || !ctx.goTo) ctx.show('character'); else ctx.goTo(sc.pick, 'character');
+  } else if (action === 'hero-sheet' || action === 'hero-open') {
+    const slot = action === 'hero-open' ? Number(el.getAttribute('data-slot')) : sc.pick, win = el.getAttribute('data-win') || 'character';
+    if (slot === ctx.character.slot || !ctx.goTo) ctx.show(win); else ctx.goTo(slot, win);
     return true;
   } else if (action === 'alerts-read') readAll(ctx, sc.pick);
   else return false;

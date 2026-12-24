@@ -56,10 +56,15 @@ async function run(base) {
   const b = { tiers: [1] };
   ok('PG-7', SV.blessAllWhy(b, 0, { msg: 'Blessed', pending: false }, false) === '', 'one Blessing reads Blessed twice');
   ok('PG-7', SV.blessAllWhy(b, 0, { msg: '', pending: false }, false) === 'Blessed', 'with no answer line the all line says nothing');
+  /* PG-LV (playtest loop 20): an open job's row reads the trade's own Level, not the one that opens the job */
+  ok('PG-LV', JW.rowLevelWords('woodcutting', 1, 8, false) === 'Woodcutting 8', 'an open job reads ' + JSON.stringify(JW.rowLevelWords('woodcutting', 1, 8, false)));
+  ok('PG-LV', JW.rowLevelWords('cooking', 11, 3, true) === 'Requires Cooking 11', 'a short job reads ' + JSON.stringify(JW.rowLevelWords('cooking', 11, 3, true)));
+  ok('PG-LV', read('src/shell/windows/work-jobs.js').includes('rowLevelWords(r.trade, r.rLevel, tradeLevelOf(cs, r.trade), lvShort)'), 'the Work window does not read the trade\'s Level');
   return red;
 }
 
 const MUTANTS = [
+  ['an open job reads its opening Level again', 'src/shell/job-words.js', "(Number.isSafeInteger(have) ? have : need)", 'need'],
   ['the ask leaves out who is not covered', 'src/shell/widgets/stamina-buy.js', '  return skip ? ask + \' \' + skip : ask;', '  return ask;'],
   ['the Services line forgets who', 'src/shell/windows/services.js', "text(root.querySelector('.hw-stam-who'), q && q.available ? staminaWhoWords(q) : '');", ''],
   ['a party of one reads One block', 'src/shell/widgets/stamina-buy.js', "q.party ? 'hud.stam_quote_one'", "false ? 'hud.stam_quote_one'"],

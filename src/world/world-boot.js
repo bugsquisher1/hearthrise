@@ -45,6 +45,7 @@ import { createSceneTurn } from './scene-turn.js';
 import { loadManifests, loadAtlasManifest, createSceneImages, loadAtlasSet, baseTables } from './atlas.js';
 import { sceneSetsSliced } from './scene-sets.js';
 import { createTownSeason } from './town-season.js';
+import { townHour } from './core/town-hour.js';
 import { createWornSets } from './worn-sets.js';
 import { entrySetsOf } from '../data/world/atlas-sets.js';
 import { prewarmedSets, stopPrewarm } from './prewarm.js';
@@ -59,7 +60,7 @@ import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
 import { noteFinds } from '../session/find-hold.js';
-import { huntOf } from '../session/hunt-sections.js';
+import { huntOf, serverNowOf } from '../session/hunt-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { createWalkScene } from './walk-scene.js';
@@ -99,6 +100,8 @@ const WALK_KEYS = Object.freeze({
    keyBelongsToField). Presses: the shell's windows sit inside the stage, so the World
    acts only on a press whose target IS its canvas, never one on a window or widget. */
 const LONG_PRESS_MS = 500;
+/* made out here: a live scene outlives the pane that opened it (live-scene.js), and an arrow made in the pane keeps the whole pane, shell and all */
+const fallsOn = (doc) => () => uiIron(doc);
 const onWorld = (e) => !!(e && e.target && e.target.classList && e.target.classList.contains('world-canvas'));
 
 /** The fight as the view holds it, for a fight with no live `hunt` section (no swing beats arrive). */
@@ -299,7 +302,7 @@ export async function bootWorld(panel, opts) {
   function liveState(sc) {
     const tl = character.timeline;
     const session = (huntOf(character) || {}).sessionId || null; // one scene per session: unit ids restart (timeline.js T10)
-    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: () => uiIron(doc) });
+    const scene = liveSceneOf(character, { key: sc.map + '|' + session, book, wear: worn.ready, peers: opts.peers, falls: fallsOn(doc) });
     const now = character.now();
     /* the live view's engine runs to now first (src/session/live-link.js) */
     if (typeof character.liveAdvance === 'function') character.liveAdvance(now);
@@ -379,6 +382,7 @@ export async function bootWorld(panel, opts) {
     f.units = worn.keep(f.units);
     worn.ride(f.hero);
     f.units.forEach(worn.ride);
+    if (map.kind === 'town') f.hour = townHour(serverNowOf(character));   // the sky every player in town stands under (core/town-hour.js)
     if (held && map.kind === 'town') {
       Object.assign(f, hearthState(map, f, now));
       /* THE HEARTH CHEST stands on the ledge only while the server sends the Burning Tower's section (src/data/world/town/sites.js AMBIENT) */

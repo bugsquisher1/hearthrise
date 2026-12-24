@@ -16,7 +16,7 @@ export const MORE_WORDS = {
   'Train Melee to earn a place.': 'Trenuj Walkę wręcz, aby trafić do rankingu.',
   'No Ranged entries yet': 'Brak wpisów: Strzelectwo',
   'Train Ranged to earn a place.': 'Trenuj Strzelectwo, aby trafić do rankingu.',
-  'Mana spent on spells': 'Mana wydana na czary',
+  'Normal mana cost of spells cast': 'Zwykły koszt many rzuconych czarów',
   'No Magic entries yet': 'Brak wpisów: Magia',
   'Train Magic to earn a place.': 'Trenuj Magię, aby trafić do rankingu.',
   'Hits taken in armor, counted double for a shield block': 'Ciosy przyjęte w pancerzu, liczone podwójnie przy bloku tarczą',

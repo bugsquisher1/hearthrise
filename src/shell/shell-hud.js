@@ -59,6 +59,9 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     const back = uiIron(host.document) && !!outOf(opts.account, opts.character);
     return id === 'hunt-topbar' && (back || !summaryDone(opts.character, h.sessionId)) && !wm.isOpen('hunt-summary');
   };
+  /* read once it has landed: asked inside a pass that writes, it restyled the whole page each time (4 ms, four times as a hunt ended) */
+  let foldBelow = 0;
+  const foldWidth = () => foldBelow || (foldBelow = parseFloat(host.getComputedStyle(host.document.documentElement).getPropertyValue('--hud-fold-below')) || 0);
   return createHud({
     widgets: HUD_WIDGETS,
     sizeClass: () => (phoneMq.matches ? 'phone' : 'desktop'),
@@ -68,6 +71,6 @@ export function createShellHud({ host, opts, wm, phoneMq }) {
     inHunt: huntUp,
     alone: () => heroIsAlone(opts.character, opts.account),
     /* the desktop's default folds below the fold width (tokens.css --hud-fold-below); the phone keeps its own */
-    narrow: () => host.innerWidth < (parseFloat(host.getComputedStyle(host.document.documentElement).getPropertyValue('--hud-fold-below')) || 0),
+    narrow: () => host.innerWidth < foldWidth(),
   });
 }

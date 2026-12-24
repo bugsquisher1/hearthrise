@@ -10,12 +10,12 @@
 
 export const HEARTH_TEXT = Object.freeze({
   /* the one line that says what the window is for */
-  lead: 'Burn monster Remains here to raise your luck. More luck means more rare drops.',
+  lead: 'Burn monster Remains here to raise Rare Drop Chance.',
   /* the head: the server's luck as the rare-drop bonus it gives; the fire against the room, what hunting uses, the Hearth Level */
-  luck: 'Luck +{pct}% rare drops',
-  fire: 'The fire holds {now} of {room}.',
+  luck: 'Luck: +{pct}% Rare Drop Chance',
+  fire: 'Fire: {now} / {room}',
   fire_meter: 'Fire',
-  burns: 'Each hunting hero uses {n} an hour.',
+  burns: 'Fire Used per Hunting Hero: {n}/h',
   title_level: 'Hearth Level {level}. Fire capacity rises with Level.',
   full: 'Fire is full',
 
@@ -30,14 +30,14 @@ export const HEARTH_TEXT = Object.freeze({
 
   /* the auto-burn rule (the plan's stoke rule): how full a hunt's spare Remains keep the fire */
   stoke_label: 'Auto-Burn',
-  keep_full: 'Keep full',
+  keep_full: 'Keep Full',
   keep_two_thirds: 'Keep 2/3',
   keep_off: 'Off',
   stoke_note: 'Burns spare Remains while you hunt. Bones are saved for runes, so if you want to burn them, do it here.',
   stoke_setting: 'Setting…',
   stoke_set: 'Auto-Burn: {rule}',
   /* the stoke rule's "Sell the rest" (1250-flame-sell-rest.sql): the Remains the fire does not take are sold while you hunt */
-  sell_rest: 'Sell the rest',
+  sell_rest: 'Sell the Rest',
   sell_rest_on: 'Sell the rest: On',
   sell_rest_off: 'Sell the rest: Off',
 });

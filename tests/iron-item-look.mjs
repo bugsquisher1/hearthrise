@@ -33,6 +33,7 @@
 //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
 //   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
 //         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
+//   IL-22 an item given to another hero shuts the window: the next item's Equip never stands where Give was (new-player review 2026-12-23)
 //   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list, its press free to use and naming no price (0 since 2026-12-23); with none held there is no Imbue.
 //         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
@@ -267,6 +268,25 @@ async function checks(overrides, shots, opts) {
         else if (r.why.filter((x) => /Give to a Hero/.test(x)).length !== 1) fails.push('IL-6 why it cannot be given stands twice: ' + r.why.join(' | '));
       }
       await two.ctx.close();
+    }
+    if (runs('IL-22')) {
+      const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: town, names: { 1: 'Mira', 2: 'Wren', 3: 'Bram' }, each: (e, slot) => { e.equipment = { weapon: 'bronze_sword', helmet: slot ? null : 'iron_helm' }; } });
+      if (!up || !(await openBag(page))) fails.push('IL-22 CONTROL: the Inventory did not open');
+      else {
+        await go(page, B + '.hw-pocket[data-item="iron_helm"]');
+        const give = B + '.it-first [data-hs-act="m-give"]:not([disabled])';
+        if (!(await page.$(give))) fails.push('IL-22 CONTROL: no hero to give the helmet to');
+        else {
+          s.answer = Object.assign({}, s.answer, { hr_item_give: () => { s.env.inventory = Object.fromEntries(Object.entries(s.env.inventory).filter(([k]) => k !== 'iron_helm')); return { ok: true, qty: 1 }; } });
+          await page.click(give);
+          if (!(await wait(page, (b) => !document.querySelector(b + '.hw-pocket[data-item="iron_helm"]'), B, 6000))) fails.push('IL-22 CONTROL: the helmet stayed in the bag');
+          await page.waitForTimeout(500);
+          await shot(page, 'item-given');
+          const on = await page.evaluate((b) => { const e = document.querySelector(b + '.iv-item.is-on'); return e ? e.innerText.replace(/\n/g, ' · ').slice(0, 90) : ''; }, B);
+          if (on) fails.push('IL-22 after Give the window stands on ' + on);
+        }
+      }
+      await ctx.close();
     }
     if (runs('IL-12')) {
       const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, shippedFonts: true, mutateEnv: (e) => { bag(e); e.pieces.pieces[0].base = 'iron_helm'; e.pieces.pieces.push({ ...e.pieces.pieces[0], id: RARE.replaceAll('4', '5'), base: 'shortbow', slot: 'weapon' }); } });
@@ -510,6 +530,7 @@ async function checks(overrides, shots, opts) {
 
 const SHEET = 'src/styles/iron-inventory.css', INV = 'src/shell/windows/inventory/';
 const MUTANTS = [
+  ['IL-22 Give picks the next item', INV + 'item-acts.js', "action === 'm-give' ? HANDED : null", 'null'],
   ['IL-21 a worn piece offers no Imbue', INV + 'item-presses.js', 'if (imbuesFor(st.cs, sub.slot)) btn(', 'if (false) btn('],
   ['IL-21 Imbue shows with none held', INV + 'item-presses.js', 'return !!id && imbueSlotOf(id) === slot; });', 'return false; }) || !!imbueSectionOf(cs);'],
   ['IL-21 Work\'s sheet takes the names of every list', 'src/styles/work.css', '.hw-job-fit-name { display: block;', '.hw-fit-name { display: block;'],

@@ -256,7 +256,6 @@ export const ROADS_TEXT = Object.freeze({
   learn: 'Learn Talent',
   take_vow: 'Take Vow',
   bonus_rank: 'Bonus Rank',
-  next_talent: 'Next Talent',
   switch: 'Switch Talent',
   learn_both: 'Learn Both',
   learn_both_talents: 'Learn Both Talents',

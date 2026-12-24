@@ -1,0 +1,212 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/all-heroes/index.js — ALL HEROES, THE FULL SCREEN INVENTORY (?ui=iron; owner-approved 2026-12-23, for v0.3.44).
+//
+// Every hero of the account side by side with its worn set and its bag, Storage and the Rares under them, and one panel for the item open. Loot is
+// dragged from hero to hero, compared across all of them, imbued, carried over and sold here. On computers only: the Inventory opens it.
+//   heroes.js  a hero's column      shelf.js  Storage and Rares      aside.js  the panel      imbue.js  the Imbuements tab
+//   moves.js   what a move sends, and Undo      drag.js  the drag     carry.js, sell.js  those two pages
+// The grids are redrawn only when their own markup changed (cells.js), and never while something is dragged.
+// ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/allheroes.js';
+import '../../../data/text/late/chests.js';
+import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
+import { gold } from '../../../render/format.js';
+import { t } from '../../../render/player-text.js';
+import { IK } from '../../../render/iron-kit.js';
+import { goldOf } from '../../../session/item-sections.js';
+import { breakPiece, givePiece } from '../../../session/piece-intents.js';
+import { lockItems } from '../../../session/storage-intents.js';
+import { breakParts } from '../../../core/break-down.js';
+import { equipUpgrades } from '../../widgets/upgrade-line.js';
+import { runIntent } from '../../intent-words.js';
+import { itemName } from '../../widgets/bits.js';
+import { nameWithTraits } from '../../piece-words.js';
+import { showTip, hideTip } from '../item-tip.js';
+import { pressRareSquare } from '../../rare-square.js';
+import { IRON_CATS } from '../inventory/iron-kinds.js';
+import { SORTS, heroAt, heroesOf, heroName, pickedOf, resolve, scratchOf } from './state.js';
+import { heroHtml, patchHero, upgradesFor } from './heroes.js';
+import { patchShelf, shelfHtml } from './shelf.js';
+import { amountOf, patchAside } from './aside.js';
+import { markCells } from './cells.js';
+import { SORTS_IM, imbueNow, imbuesHtml, patchImbues } from './imbue.js';
+import { askAll, carryNow } from './carry.js';
+import { move, undoLast } from './moves.js';
+import { dropAt, endDrag, overDrag, startDrag } from './drag.js';
+import { listIt, sellAll, sellOne } from './sell.js';
+import { buyNow, readSales } from './buyback.js';
+
+const TABS = Object.freeze([...IRON_CATS, ['imbue', null]]);
+const SORT_WORD = Object.freeze({ type: 'allheroes.sort_type', value: 'allheroes.sort_value', name: 'allheroes.sort_name', count: 'allheroes.sort_count', slot: 'allheroes.sort_slot', effect: 'allheroes.sort_effect' });
+
+export function renderAllHeroes() {
+  return '<div class="ah" data-hs-act="ah-root"><header class="ah-top">' + IK.tabs(TABS.map(([id, label]) => IK.tab(label || t('allheroes.imbuements'), { act: 'ah-tab', attrs: { 'data-tab': id } })).join(''))
+    + IK.search({ placeholder: t('allheroes.search'), label: t('allheroes.search'), attrs: { 'data-hs-act': 'ah-search' } }) + IK.btn('', { act: 'ah-sort', cls: 'ah-sort' }) + IK.btn(t('allheroes.select'), { act: 'ah-many', attrs: { 'aria-pressed': 'false' } })
+    + '<p class="ah-msg" role="status" aria-live="polite"></p>' + IK.btn(t('allheroes.undo'), { act: 'ah-undo', cls: 'ah-undo' }) + '<b class="ah-gold"></b></header>'
+    + '<div class="ah-main"><div class="ah-left"><div class="ah-cols"></div>' + shelfHtml() + imbuesHtml() + '</div><aside class="ah-aside ik-panel"></aside></div></div>';
+}
+renderAllHeroes.title = () => t('allheroes.title');
+
+/* a hero this page has not opened yet (a new tab opens only what stood before) is opened with the screen, once a slot */
+const ASKED = new WeakMap();
+function openAll(ctx) {
+  const a = ctx.account;
+  if (!a || typeof a.notOpen !== 'function') return;
+  if (!ASKED.has(a)) ASKED.set(a, new Set());
+  for (const r of a.notOpen()) if (!ASKED.get(a).has(r.slot)) { ASKED.get(a).add(r.slot); a.open(r.slot).then((x) => { if (!x || !x.ok) return; ASKED.get(a).delete(r.slot); ctx.refresh('all-heroes'); }, () => {}); }
+}
+
+renderAllHeroes.patch = function patchAllHeroes(body, ctx) {
+  const root = body.querySelector('.ah');
+  if (!root) return;
+  openAll(ctx);
+  if (!root.hasAttribute('data-sales')) { root.setAttribute('data-sales', ''); readSales(ctx, scratchOf(ctx), () => ctx.refresh('all-heroes')); }
+  const sc = scratchOf(ctx), im = sc.tab === 'imbue', heroes = heroesOf(ctx);
+  cls(root, 'is-imbue', im);
+  attr(root, 'data-heroes', String(heroes.length));
+  for (const b of root.querySelectorAll('.ah-top .ik-tab')) { const on = b.getAttribute('data-tab') === sc.tab; cls(b, 'is-on', on); attr(b, 'aria-selected', String(on)); }
+  const q = root.querySelector('.ah-top input'), wide = body.clientWidth >= 1500, hint = t(im ? (wide ? 'allheroes.search_imbue' : 'allheroes.search_imbue_short') : wide ? 'allheroes.search' : 'allheroes.search_short');
+  sc.narrow = !wide;
+  if (ctx.doc.activeElement !== q) prop(q, 'value', sc.query);
+  attr(q, 'placeholder', hint);
+  text(root.querySelector('.ah-sort'), t('allheroes.sort', { sort: t(SORT_WORD[im ? sc.imSort : sc.sort]) }));
+  const many = root.querySelector('[data-hs-act="ah-many"]');
+  prop(many, 'hidden', im);
+  text(many, t(sc.many ? 'allheroes.done' : 'allheroes.select'));
+  attr(many, 'aria-pressed', String(sc.many));
+  cls(many, 'is-sel', sc.many);
+  text(root.querySelector('.ah-msg'), sc.msg || '');
+  attr(root.querySelector('.ah-msg'), 'title', sc.msg || null);
+  prop(root.querySelector('.ah-undo'), 'hidden', !sc.undo || sc.pending);
+  const purse = goldOf(ctx.character);
+  text(root.querySelector('.ah-gold'), purse === null ? '' : gold(purse));
+  prop(root.querySelector('.ah-shelf'), 'hidden', im);
+  prop(root.querySelector('.ah-ims'), 'hidden', !im);
+  const picked = pickedOf(ctx, sc);
+  /* the drag's own square stays in the page until it is let go */
+  if (!sc.drag) {
+    rows(root.querySelector('.ah-cols'), heroes, { key: (cs) => String(cs.slot), build: () => element(ctx.doc, heroHtml()), patch: (el, cs) => patchHero(el, ctx, sc, cs) });
+    if (im) patchImbues(root.querySelector('.ah-ims'), ctx, sc); else patchShelf(root.querySelector('.ah-shelf'), ctx, sc);
+  }
+  if (sc.view === 'carry') { const x = resolve(ctx, sc.pick); if (x && x.piece) askAll(ctx, x.piece, false, () => ctx.refresh('all-heroes')); }
+  patchAside(root.querySelector('.ah-aside'), ctx, sc, picked);
+  markCells(root, (k) => (sc.many || sc.sel.size > 1 ? sc.sel.has(k) : sc.pick === k));
+};
+
+renderAllHeroes.events = Object.freeze(['input', 'keydown', 'contextmenu', 'dragstart', 'dragover', 'drop', 'dragend', 'mouseover', 'mouseout']);
+
+/* a press on a square: open it, or with Ctrl, Shift or Select on, pick it with the others. Shift picks everything between in the same grid */
+function pressCell(root, sc, ev, el) {
+  const key = el.getAttribute('data-key');
+  sc.view = null; sc.ask = null; sc.amount = null; sc.typed = null;
+  if (ev.shiftKey && sc.anchor) {
+    const all = [...el.parentElement.querySelectorAll('[data-key]')].map((b) => b.getAttribute('data-key')), a = all.indexOf(sc.anchor), b = all.indexOf(key);
+    if (a >= 0) { for (const k of all.slice(Math.min(a, b), Math.max(a, b) + 1)) sc.sel.add(k); return; }
+  }
+  sc.anchor = key;
+  if (sc.many || ev.ctrlKey || ev.metaKey || ev.shiftKey) {
+    if (!sc.many && !sc.sel.size && sc.pick && sc.pick !== key) sc.sel.add(sc.pick);
+    if (sc.sel.has(key)) sc.sel.delete(key); else sc.sel.add(key);
+    sc.pick = key;
+    return;
+  }
+  sc.sel.clear();
+  sc.pick = sc.pick === key ? null : key;
+}
+
+function lockPress(ctx, sc, xs, repaint) {
+  /* a lock is the hero's own rule; Storage's stacks take the viewed hero's */
+  const list = xs.filter((x) => !x.piece && x.kind !== 'w'), on = !list.every((x) => x.locked), by = new Map();
+  for (const x of list.filter((y) => y.locked !== on)) { const cs = x.cs || ctx.character; by.set(cs, (by.get(cs) || []).concat(x.id)); }
+  if (!by.size) return;
+  runIntent(sc, repaint, async () => { let r = /** @type {any} */ ({ ok: false, error: 'bad_intent' }); for (const [cs, ids] of by) { r = await lockItems(ctx.account, cs, ids, on); if (!r.ok) return r; } return r; }, t('allheroes.moving'), () => t(on ? 'allheroes.locked' : 'allheroes.unlocked'), ctx.character);
+}
+
+function placeFrom(ctx, to) {
+  return to === 'store' ? { store: null } : to === 'rares' ? { rares: true } : { cs: heroAt(ctx, to) };
+}
+
+/* the presses of the panel, on the one item open or the several picked */
+function pressAside(ctx, sc, action, el, repaint) {
+  const several = sc.many || sc.sel.size > 1, xs = several ? pickedOf(ctx, sc) : [resolve(ctx, sc.pick)].filter(Boolean), x = xs[0];
+  if (action === 'ah-back') { sc.view = null; sc.ask = null; return repaint(); }
+  if (action === 'ah-clear') { sc.sel.clear(); sc.pick = null; return repaint(); }
+  if (!x || sc.pending) return undefined;
+  const n = several ? null : amountOf(sc, x), cs = el.hasAttribute('data-slot') ? heroAt(ctx, el.getAttribute('data-slot')) : null;
+  switch (action) {
+    case 'ah-view':
+      sc.view = el.getAttribute('data-view'); sc.ask = null; sc.carryTo = null;
+      if (sc.view === 'carry') askAll(ctx, x.piece, true, repaint);
+      return repaint();
+    case 'ah-less': sc.amount = Math.max(1, n - 1); sc.typed = null; return repaint();
+    case 'ah-more': sc.amount = Math.min(x.qty, n + 1); sc.typed = null; return repaint();
+    case 'ah-all': sc.amount = null; sc.typed = null; return repaint();
+    case 'ah-move': return move(ctx, sc, xs, placeFrom(ctx, el.getAttribute('data-to')), repaint, n);
+    case 'ah-equip': return cs && move(ctx, sc, [x], { cs, wear: el.getAttribute('data-eq') || null }, repaint);
+    case 'ah-unequip': return move(ctx, sc, [x], x.piece ? { rares: true } : { cs: x.cs }, repaint);
+    case 'ah-lock': return lockPress(ctx, sc, xs, repaint);
+    case 'ah-rule': return cs && runIntent(sc, repaint, () => cs.setLootRule(x.id, el.getAttribute('data-rule')), t('allheroes.moving'), () => t('allheroes.rule_saved'), cs);
+    case 'ah-sell': return several ? sellAll(ctx, sc, xs, repaint) : sellOne(ctx, sc, x, n, repaint);
+    case 'ah-market': return listIt(ctx, x);
+    case 'ah-carry-pick': sc.carryTo = el.getAttribute('data-key'); sc.ask = null; return repaint();
+    case 'ah-carry-go': return carryNow(ctx, sc, x, el.getAttribute('data-key'), repaint);
+    case 'ah-break': {
+      const parts = breakParts(x.piece) || [];
+      sc.view = null; sc.undo = null;
+      return runIntent(sc, repaint, () => breakPiece(ctx.account, ctx.character, x.piece), t('bag.breaking'), () => t('bag.broke', { parts: parts.map((p) => t('bag.break_part', { count: p.qty, name: itemName(p.id) })).join(', ') }), ctx.character);
+    }
+    case 'ah-friend': {
+      const to = (x.piece.give ? x.piece.give.to : []).find((f) => f.user + ':' + f.slot === el.getAttribute('data-to'));
+      if (!to) return undefined;
+      sc.view = null; sc.undo = null;
+      return runIntent(sc, repaint, () => givePiece(ctx.account, ctx.character, x.piece, to), t('bag.giving'), () => t('allheroes.moved', { item: nameWithTraits(x.piece), place: to.name || '' }), ctx.character);
+    }
+    default: return undefined;
+  }
+}
+
+renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
+  const root = body.querySelector('.ah'), sc = scratchOf(ctx), repaint = () => { if (body.isConnected) renderAllHeroes.patch(body, ctx); }, type = ev.type;
+  if (!root) return false;
+  if (type === 'dragstart') { hideTip(ctx.doc); if (action === 'ah-cell') startDrag(ctx, root, sc, ev, el.getAttribute('data-key')); return false; }
+  if (type === 'dragover') return overDrag(ctx, root, sc, ev);
+  if (type === 'dragend') { endDrag(root, sc); repaint(); return false; }
+  if (type === 'drop') { if (!sc.drag) return false; const d = dropAt(ctx, root, sc, ev); if (d) move(ctx, sc, d.xs, d.place, repaint); else repaint(); return true; }
+  if (type === 'mouseover' || type === 'mouseout') {
+    if (action !== 'ah-cell' || sc.drag) return false;
+    const x = type === 'mouseover' ? resolve(ctx, el.getAttribute('data-key')) : null;
+    if (x && x.piece) attr(el, 'title', nameWithTraits(x.piece)); else if (x) showTip(ctx.doc, el, x.id, { cs: x.cs || ctx.character });
+    else if (!el.contains(ev.relatedTarget)) hideTip(ctx.doc);
+    return false;
+  }
+  if (type === 'input') {
+    if (action === 'ah-search') { sc.query = el.value.slice(0, 40); repaint(); }
+    else if (action === 'ah-amount') { const n = parseInt(el.value.replace(/\D/g, ''), 10); sc.typed = el.value.replace(/\D/g, ''); sc.amount = Number.isInteger(n) ? Math.max(1, n) : null; repaint(); }
+    return false;
+  }
+  if (type === 'contextmenu') { if (action !== 'ah-cell') return false; hideTip(ctx.doc); sc.sel.clear(); sc.many = false; sc.pick = el.getAttribute('data-key'); sc.view = null; repaint(); return true; }
+  if (type === 'keydown') {
+    if ((ev.key === 'Enter' || ev.key === ' ') && action === 'ah-carry-pick') { pressAside(ctx, sc, action, el, repaint); return true; }
+    return false;
+  }
+  if (type !== 'click') return false;
+  if (el.disabled || el.getAttribute('aria-disabled') === 'true') return true;
+  switch (action) {
+    case 'ah-root': return false;
+    case 'ah-cell': hideTip(ctx.doc); pressCell(root, sc, ev, el); repaint(); return true;
+    case 'ah-tab': Object.assign(sc, { tab: el.getAttribute('data-tab'), query: '', view: null, ask: null }); prop(root.querySelector('.ah-top input'), 'value', ''); repaint(); return true;
+    case 'ah-search': case 'ah-amount': return false;
+    case 'ah-sort': { const im = sc.tab === 'imbue', list = im ? SORTS_IM : SORTS, k = im ? 'imSort' : 'sort'; sc[k] = list[(list.indexOf(sc[k]) + 1) % list.length]; repaint(); return true; }
+    case 'ah-many': sc.many = !sc.many; sc.sel.clear(); sc.view = null; if (sc.many && sc.pick) sc.sel.add(sc.pick); repaint(); return true;
+    case 'ah-buyback': buyNow(ctx, sc, el.getAttribute('data-sale'), el.getAttribute('data-item'), repaint); return true;
+    case 'ah-undo': undoLast(ctx, sc, repaint); return true;
+    case 'ah-chest': sc.chest = el.getAttribute('data-chest') || null; repaint(); return true;
+    case 'ah-seals': pressRareSquare(ctx); return true;
+    case 'ah-im-slot': sc.imSlot = el.getAttribute('data-slot'); repaint(); return true;
+    case 'ah-im-owned': sc.imOwned = !sc.imOwned; repaint(); return true;
+    case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
+    case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }
+    case 'ah-upgrades': { const cs = heroAt(ctx, el.getAttribute('data-slot')), plan = cs && upgradesFor(cs); if (plan) { sc.undo = null; equipUpgrades(cs, sc, repaint, plan, ctx.account).then((r) => { if (r.ok) { sc.msg = t('allheroes.upgraded', { hero: heroName(cs) }); repaint(); } }); } return true; }
+    default: pressAside(ctx, sc, action, el, repaint); return true;
+  }
+};

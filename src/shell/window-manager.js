@@ -449,7 +449,7 @@ export function createWindowManager(o) {
     return false;
   }
 
-  const modalWide = (id) => (iron() && rows.get(id).ironWidth) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || rows.get(id).width;   // as drawn: the iron Hunt Report is wider than its row
+  const modalWide = (id) => (rows.get(id).full && Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE)) || (iron() && rows.get(id).ironWidth) || (sizeClass(id) && ironWidth(sizeClass(id), world().width)) || rows.get(id).width;   // as drawn: the iron Hunt Report is wider than its row
   /* A moved modal's spot, held wholly inside the World (its width, and its height `h` when the host measured it). */
   function modalAt(id, f) {
     const w = world();

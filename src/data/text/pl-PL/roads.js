@@ -244,7 +244,6 @@ export const ROADS = {
   learn: 'Poznaj talent',
   take_vow: 'Złóż Przysięgę',
   bonus_rank: 'Dodatkowa ranga',
-  next_talent: 'Następny talent',
   switch: 'Zmień talent',
   learn_both: 'Poznaj oba',
   learn_both_talents: 'Poznaj oba talenty',

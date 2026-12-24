@@ -154,7 +154,7 @@ if (BASE) {
 /* ── ONE TREE, TIMED ─────────────────────────────────────────────────── */
 const P = await loadPlay(ENGINE_ROOT);
 console.log('engine-profile: ' + SETTLES + ' settles of ' + WINDOW / 1000 + ' s a scenario, seed pinned, warm-up ' + WARM + ' settles on another seed. Node ' + process.version + '.');
-console.log('  scenario    | heroes | settles | sim s | kills/settle | settle ms med / p95 / max | ms per sim s med / p95 | ended');
+console.log('  scenario    | Heroes | settles | sim s | kills/settle | settle ms med / p95 / max | ms per sim s med / p95 | ended');
 for (const name of pick) {
   const sc = SCENARIOS[name];
   if (WARM > 0) playScenario(P, sc, WARM, WINDOW, WARM_SEED);
@@ -163,11 +163,11 @@ for (const name of pick) {
   const wall = performance.now() - t0, cpu = cpuMs() - c0;
   const ms = rows.map((r) => r.ms), per = rows.map((r) => r.ms / (r.simMs / 1000)), kills = rows.map((r) => r.kills);
   const simS = rows.reduce((a, r) => a + r.simMs, 0) / 1000;
-  const row = { heroes: sc.roles.length, settles: rows.length, simS, killsMed: q(kills, 0.5),
+  const row = { Heroes: sc.roles.length, settles: rows.length, simS, killsMed: q(kills, 0.5),
     msMed: q(ms, 0.5), msP95: q(ms, 0.95), msMax: Math.max(...ms), perMed: q(per, 0.5), perP95: q(per, 0.95),
     engineMsTotal: ms.reduce((a, b) => a + b, 0), wallMs: wall, cpuMs: cpu, kills: kills.reduce((a, b) => a + b, 0), per, ended, falls };
   report.scenarios[name] = row;
-  console.log('  ' + name.padEnd(11) + ' | ' + String(row.heroes).padStart(6) + ' | ' + String(row.settles).padStart(7) + ' | ' + String(Math.round(simS)).padStart(5)
+  console.log('  ' + name.padEnd(11) + ' | ' + String(row.Heroes).padStart(6) + ' | ' + String(row.settles).padStart(7) + ' | ' + String(Math.round(simS)).padStart(5)
     + ' | ' + String(row.killsMed).padStart(12) + ' | ' + (f1(row.msMed) + ' / ' + f1(row.msP95) + ' / ' + f1(row.msMax)).padStart(25)
     + ' | ' + (f2(row.perMed) + ' / ' + f2(row.perP95)).padStart(22) + ' | ' + (ended.length ? ended.join(', ') : 'open') + (falls ? ' (' + falls + ' deaths)' : ''));
 }

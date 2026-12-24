@@ -298,7 +298,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
           to: document.querySelector('.hw-fx-swap-to').textContent, from: document.querySelector('.hw-fx-swap-from').textContent };
       });
       let x = await state();
-      if (x.line !== 'Next swap: in 3 days' || x.swap !== 'off' || x.finish !== 'none') fails.push('FW-4 inside the cooldown the swap reads ' + JSON.stringify(x));
+      if (x.line !== 'Next Swap: in 3 days' || x.swap !== 'off' || x.finish !== 'none') fails.push('FW-4 inside the cooldown the swap reads ' + JSON.stringify(x));
       await page.click('[data-hs-act="fx-swap"]', { force: true }).catch(() => {});
       await page.waitForTimeout(300);
       if (verbs(s).length) fails.push('FW-4 a Swap inside the cooldown sent ' + verbs(s).map((c) => c.name));
@@ -311,7 +311,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         return state();
       };
       x = await again({ faction: 'first_flame', readyAt: Date.now() - H });
-      if (x.line !== 'Next swap: ready' || x.swap !== 'on' || x.press !== 'Swap to the Last Ember') fails.push('FW-4 past the cooldown the swap reads ' + JSON.stringify(x));
+      if (x.line !== 'Next Swap: Ready' || x.swap !== 'on' || x.press !== 'Swap to the Last Ember') fails.push('FW-4 past the cooldown the swap reads ' + JSON.stringify(x));
       /* SWAP ASKS FIRST (QA 2026-11-19 #4): the press sends nothing and says the cost and the lock after it; Back takes it back; Confirm sends ONE */
       await press(page, '[data-hs-act="fx-swap"]', 'FW-4');
       await page.waitForTimeout(200);
@@ -337,14 +337,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await press(page, '[data-hs-act="fx-cancel"]', 'FW-4');
       await page.waitForTimeout(200);
       x = await state();
-      if (verbs(s).length || x.ask !== 'Cancel the swap? | You lose the 5h 50m of swap time you\'ve earned.' || x.cancel !== 'none' || x.finish !== 'none') fails.push('FW-4 Cancel swap asks ' + JSON.stringify(x) + ', sent ' + verbs(s).map((c) => c.name));
+      if (verbs(s).length || x.ask !== 'Cancel the swap? | You lose the 5h 50m of swap time you\'ve earned.' || x.cancel !== 'none' || x.finish !== 'none') fails.push('FW-4 Cancel Swap asks ' + JSON.stringify(x) + ', sent ' + verbs(s).map((c) => c.name));
       await press(page, '.hw-cs-faction [data-hs-act="fx-confirm"]', 'FW-4');
       await page.waitForTimeout(500);
       sent = verbs(s);
       if (sent.length !== 1 || sent[0].name !== 'hr_faction_swap_cancel' || Object.keys(sent[0].body).sort().join(',') !== 'p_idem,p_slot') fails.push('FW-4 the cancel\'s Confirm sent ' + JSON.stringify(sent));
       s.calls.length = 0;
       x = await again({ faction: 'first_flame', swap: { to: 'last_ember', started_at: iso(Date.now() - DAY), ms: 10 * H, need_ms: 10 * H } });
-      if (x.line !== 'Swap: ready to finish' || x.finish !== 'on') fails.push('FW-4 a swap with its time reads ' + JSON.stringify(x));
+      if (x.line !== 'Swap: Ready to Finish' || x.finish !== 'on') fails.push('FW-4 a swap with its time reads ' + JSON.stringify(x));
       await press(page, '[data-hs-act="fx-finish"]', 'FW-4');
       await page.waitForTimeout(500);
       sent = verbs(s);

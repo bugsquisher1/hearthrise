@@ -88,11 +88,11 @@ export const FARM_TEXT = Object.freeze({
   /* Tend the field (supabase/migrations/1017-tend-the-field.sql): the server's bill, then one press. */
   tend_head: 'Pending Work',
   tend_pick: 'Crop',
-  tend_pick_own: 'Same as Before',
+  tend_pick_own: 'Previous Crop',
   /* a field never planted has no crop of its own to go back in (src/shell/windows/farm-tend.js ownCrop; QA pass 15) */
   tend_pick_none: 'Select Crop',
   tend_go: 'Tend Field',
-  tend_go_gold: 'Tend Field for {gold}',
+  tend_go_gold: 'Tend Field — {gold}',
   tier_none: 'Top Tier Reached',
   tier_needs: 'Farming {level}',
   tier_row_needs: 'Requires',

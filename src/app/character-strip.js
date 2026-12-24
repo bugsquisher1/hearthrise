@@ -354,6 +354,9 @@ export function mountCharacterStrip(host, o) {
         if (step === 'is-glyphs') cls(host, 'is-names', false);
         cls(host, step, true);
       }
+      /* more heroes than the row holds: the one on screen is panned into view */
+      const on = list.querySelector('.char-tab.is-shown');
+      if (on) list.scrollLeft += Math.min(0, on.getBoundingClientRect().left - list.getBoundingClientRect().left) + Math.max(0, on.getBoundingClientRect().right - list.getBoundingClientRect().right);
     }
     fitKey = key();
   }

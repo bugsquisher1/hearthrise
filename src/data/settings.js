@@ -265,6 +265,12 @@ const HELP_ROWS = [...HELP_NOTES.map((n) => row({ id: 'help.' + n.id, category: 
 
 /* ── Account: a copy of the account's data, and deleting it (src/shell/windows/account.js, 1322-account-privacy.sql). Both open the one window. ── */
 const ACCOUNT_ROWS = [row({
+  /* STREAMER MODE (owner 2026-12-24, src/render/streamer.js): this device's, so it holds at the sign-in too */
+  id: 'account.streamer', category: 'account', label: 'Streamer Mode',
+  help: 'Hides the account email, whispers and friend notes on this device.',
+  type: 'toggle', scope: 'device', default: false,
+  bind: Object.freeze({ store: 'device', id: 'streamer' }),
+}), row({
   id: 'account.data', category: 'account', label: 'Download Data',
   help: 'Download all account data as one file.',
   type: 'action', open: 'account',

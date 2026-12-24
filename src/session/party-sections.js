@@ -144,7 +144,7 @@ export function partyMarkOf(cs) {
   if (!p) return { at, id: null, key: '', sits: [], me: null };
   const seat = (s) => s.seat + ':' + s.name;
   return { at, id: p.id, sits: p.seats.map(seat), me: seat(p.seats.find((s) => s.seat === p.me)),
-    key: JSON.stringify([p.hunt, p.leader, p.holdSeat, p.leaveTogether, p.invited, p.seats.map((s) => [s.seat, s.name, s.weapon, s.role, s.hunting])]) };
+    key: JSON.stringify([p.hunt, p.leader, p.holdSeat, p.leaveTogether, p.fallTogether, p.invited, p.seats.map((s) => [s.seat, s.name, s.weapon, s.role, s.hunting])]) };
 }
 
 /**

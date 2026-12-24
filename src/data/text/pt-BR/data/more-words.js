@@ -16,7 +16,7 @@ export const MORE_WORDS = {
   'Train Melee to earn a place.': 'Treine Corpo a Corpo para ganhar um lugar.',
   'No Ranged entries yet': 'Nenhum registro de Pontaria ainda',
   'Train Ranged to earn a place.': 'Treine Pontaria para ganhar um lugar.',
-  'Mana spent on spells': 'Mana gasta em magias',
+  'Normal mana cost of spells cast': 'Custo normal de mana das magias lançadas',
   'No Magic entries yet': 'Nenhum registro de Magia ainda',
   'Train Magic to earn a place.': 'Treine Magia para ganhar um lugar.',
   'Hits taken in armor, counted double for a shield block': 'Golpes sofridos usando armadura, contados em dobro ao bloquear com escudo',

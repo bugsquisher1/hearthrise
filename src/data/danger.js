@@ -69,7 +69,9 @@ import { tierLevel, traitPool, maxRankAt } from './gear-steps.js';
 //                      basics (src/data/store-kit.js); their evidence is there and in tools/balance-program/redesign/econ/
 // THE START (02 package 3: "a hunt starts at a step the company has held before"; V1's "above" cell: a weaker company started at a stronger
 // one's step lost heroes in its first minutes): a hunt opens DANGER.startMargin steps under the LOWEST step any of its heroes last held on
-// that ground (hunt_density.danger_held, written as each hunt ends), the floorStep for a hero who never held one. STATED 20, the probe's
+// that ground (hunt_density.danger_held, written as each hunt ends), the floorStep for a hero who never held one. THE SAME PARTY, every hero of it, opens as far
+// under the step it last stood at with everyone there, when that is deeper: a hero lost at Depth 16 no longer costs the four the Depths the other three fell
+// after it (owner 2026-12-24; 1995-full-party-start.sql hr_danger_whole). STATED 20, the probe's
 // --start-from margin (the doubling climb finds 20 steps in five clean pulls).
 // THE GROUNDS (wave 1 only): a step is a step of the ground's OWN rows (step 0 = as built), so the same step is not the same strength on two
 // grounds until the bands are re-cut in one unit (02 package 3, cost; wave 2). The scale opens only on a ground with a measured reference

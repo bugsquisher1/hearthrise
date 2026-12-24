@@ -21,6 +21,7 @@ import { pairedWith } from '../data/abilities.js';
 import { settingsOf, wireSlot } from '../session/hunt-sections.js';
 import { kindOf } from './bag-model.js';
 import { startConditions, moveOffWeapon } from './bar-draft.js';
+import { roomAtEnd } from './bar-groups.js';
 import { basicMoves, moveReady, moveSlot } from './basic-setup.js';
 import { skillsOf } from '../session/item-sections.js';
 
@@ -86,7 +87,7 @@ export function putOnBar(bar, id, at) {
 
 /**
  * PUT NEW MOVES ON THE BAR (the new spell prompt's Add to bar, spell-news.js): each move `ids` names that the server's bar
- * does not hold yet goes in the next empty slot, written as the basic setup writes it (basic-setup.js moveSlot: its role
+ * does not hold yet goes in an empty slot under every ability already there, written as the basic setup writes it (basic-setup.js moveSlot: its role
  * rule set's trigger and Plain store rune). ONE intent, the whole bar restated, like assignToBar. Nothing to add answers
  * ok with no intent; fewer empty slots than moves answers { ok:false, error:'bar_full' } and sends nothing (the caller
  * opens Hunt prep instead).
@@ -105,8 +106,9 @@ async function assignMoves(cs, ids) {
   if (!add.length) return { ok: false, error: 'bar_full' };
   const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);
   if (free.length < add.length) return { ok: false, error: 'bar_full' };
-  add.forEach((id, k) => { wire[free[k]] = moveSlot(id, s.discipline); });
-  return cs.setHuntOptions(s.preset, { slots: wire });
+  let bar = wire;
+  for (const id of add) { const room = roomAtEnd(bar); bar = room.bar.slice(); bar[room.slot] = moveSlot(id, s.discipline); }
+  return cs.setHuntOptions(s.preset, { slots: bar });
 }
 
 /**

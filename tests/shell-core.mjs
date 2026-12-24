@@ -2549,7 +2549,7 @@ const MUTANTS = [
   { test: 'W45', file: 'src/data/shell-windows.js', from: "id: 'talents', size: 'l',", to: "id: 'talents', size: 'm'," },
   { test: 'W18', file: WM_FILE, from: ' && !leaving.has(d) && !isOver(d))', to: ' && !leaving.has(d))' },
   { test: 'W46', file: WM_FILE, from: 'if (held) { owed = true; return; }', to: '' },
-  { test: 'L2', file: 'src/shell/while-open.js', from: 'if (!h.root.isConnected) h.off();', to: '' },
+  { test: 'L2', file: 'src/shell/while-open.js', from: 'if (!h.root.isConnected) h.off();', to: '{ }' },
   { test: 'L1', file: 'src/shell/calm-loops.js', from: 'if (n) a.effect', to: 'if (false) a.effect' },
   { test: 'L1', file: 'src/shell/calm-loops.js', from: ' t.duration < SLOW_MS ||', to: '' },
   { test: 'H-FOLD', file: 'src/shell/shell-hud.js', from: 'foldBelow = foldBelow || parseFloat', to: 'foldBelow = parseFloat' },

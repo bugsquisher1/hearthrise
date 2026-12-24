@@ -22,9 +22,8 @@
 // IN A PARTY (PARTY_SPEC.md §1.5, Tyler 10-19) the ground is chosen HERE, at
 // Start: the leader's Enter reads "Enter with party" and is ONE
 // hr_hunt_party_start naming the picked hunt; everyone walks in together, each
-// with their own saved setup, or nobody, and the answer names who was not
-// ready. A member's Enter stays off ("the leader starts the hunt"). The party
-// size is the server's seat count.
+// with their own saved setup, or nobody, and the answer names who was not ready.
+// A member's Enter stays off ("the leader starts the hunt"). The party size is the server's seat count.
 //
 // THE RISK is chosen with the hunt, before Enter (company-pane.js: Careful, Steady or Bold on the picked ground's page, ONE
 // hr_hunt_risk_set each, the page changing only from the envelope the answer carries). IN A PARTY THE LEADER CHOOSES (Tyler

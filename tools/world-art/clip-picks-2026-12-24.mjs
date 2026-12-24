@@ -1,7 +1,11 @@
 // tools/world-art/clip-picks-2026-12-24.mjs — the redraws the animation audit asked for (Tyler's yes 2026-12-24; art/world-src/gen-2026-12-24-redraws/plan.mjs).
 // One v3 roll a facing from the shipped still, read frame by frame. Each lay puts the blow on place 3 (clip-hook.js CLIP_RULES.hitFrame) and leaves out
 // every frame that drew a flash of its own. A flinch goes out and comes back; a fall ends on the frame that lies.
-// [set, sprite id, clip, { facing: lay (raw frame indices in play order), or [roll, lay] for a retry }]. They replace the shipped facing.
+// [set, sprite id, clip, { facing: lay (raw frame indices in play order), or [roll, lay, { from, tidy }] for a retry }]. They replace the shipped facing.
+// `from` reads another clip's folder of the same sprite; `tidy` is the largest loose speck left out when it is not TIDY_PX.
+const REST_STILL = { s: 7, e: 7, n: 7, w: 7, se: 7, sw: 7, ne: 5, nw: 5 };   // the bow look's standing picture: this frame of its rest roll
+const BOW = 'outfit_mosslight_stalker_bow';
+const rest = (faces, stands = false) => Object.fromEntries(Object.entries(faces).map(([f, lay]) => [f, [1, lay, { from: 'rest', still: REST_STILL[f], stands }]]));
 const TABLE = [
   ['heroes', 'outfit_dawnward', 'attack', { ne: '012678', se: '012458', sw: '012678', nw: [2, '012678'], e: [1, '012378'] }],
   ['wardrobe5', 'outfit_barrow_king', 'attack', { n: '023678' }],
@@ -40,6 +44,12 @@ const TABLE = [
   ['delvefolk', 'kobold_delver', 'attack', { nw: '011568' }],
   ['warren', 'hobgoblin_foreman', 'attack', { n: '023780' }],
   ['bellstone', 'pit_drowned', 'attack', { w: '023678' }],
+  // the bow look stood, walked, flinched and fell with a staff: its rest roll lowers the drawn bow, so the shot is that roll played backwards
+  ['wardrobe8', BOW, 'idle', rest({ s: '7877', e: '7876', n: '7876', w: '7876', se: '7876', sw: '7876', ne: '5655', nw: '5678' }, true)],
+  ['wardrobe8', BOW, 'walk', { s: [3, '124578', { tidy: 24 }], e: '124578', n: '124578', w: '124578', se: '124578', sw: '124578', ne: '124578', nw: '124578' }],
+  ['wardrobe8', BOW, 'hit', { s: [1, '04567', { tidy: 30 }], n: [1, '05567', { tidy: 30 }], w: '02345', se: '02347', sw: '02346', ne: '02347', nw: '02345', ...rest({ e: '75567' }) }],
+  ['wardrobe8', BOW, 'attack', rest({ s: '781018', e: '853028', n: '842018', w: '853018', se: '853028', sw: '852038', ne: '654035', nw: '843018' })],
+  ['wardrobe8', BOW, 'death', { s: '024568', e: '024568', n: '024568', w: '024568' }],
   ['glade', 'glade_poacher', 'attack', { s: '023568' }],
   ['kilnfolk', 'the_burnmaster', 'attack', { nw: [3, '023578'] }],
   ['hunt', 'rat_king', 'attack', { nw: [3, '012678'] }],
@@ -56,10 +66,13 @@ export function withRedraws(rows) {
     if (!row) rows.push(row = { set, id, clips: {}, own: true });
     const c = row.clips[clip] || { fps: FPS[clip] }, dirs = { ...c.dirs };
     for (const [f, pick] of Object.entries(faces)) {
-      const [roll, lay] = Array.isArray(pick) ? pick : [1, pick];
-      dirs[f] = { dir: `${GEN}${id}/${clip === 'idle' && id === 'outfit_mosslight_stalker_bow' ? 'rest' : clip}/${f}/r${roll}`, lay: [...lay].map(Number), tidy: TIDY_PX };
+      const [roll, lay, { from = clip, tidy = TIDY_PX, still, stands } = {}] = Array.isArray(pick) ? pick : [1, pick];
+      const dir = `${GEN}${id}/${from}/${f}/r${roll}`;
+      dirs[f] = { dir, lay: [...lay].map(Number), tidy, ...(still === undefined ? {} : { still: `${dir}/${still}.png`, stands }) };
     }
     row.clips[clip] = { ...c, dirs, ...(clip === 'idle' || clip === 'walk' ? { loop: true } : {}) };
+    // a new standing picture is laid first and is what the sprite's other clips are registered on
+    if (clip === 'idle') row.clips = { idle: row.clips.idle, ...row.clips };
   }
   return rows;
 }

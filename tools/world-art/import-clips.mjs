@@ -45,6 +45,7 @@ import { withFacings9 } from './clip-facings-2026-12-09.mjs';
 import { WARDROBE_CLIPS } from './wardrobe-looks.mjs';
 import { SKIN_CLIPS } from './skin-looks.mjs';
 import { dropSpecks } from './strike-lays.mjs';
+import { holdLegs } from './idle-legs.mjs';
 import { withRedraws } from './clip-picks-2026-12-24.mjs';
 import { zoneClips } from './zone-picks-2026-12-14.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
@@ -156,8 +157,9 @@ export function importSprite(row, sc0, sheet0) {
       return { frames: order.map((i) => raw[i]), still };
     };
     const target = (d) => { const idle = rows.idle && rows.idle[d]; if (!idle) throw new Error(`${row.id}: no idle ${d} to lay ${name} on`); return idle[0]; };
-    const put = (frames, still, d) => {
-      const reg = register(still, target(d));
+    const put = (frames, still, d, stands) => {
+      /* a new standing picture has nothing older to register on: its canvas is the frame, its feet go on the anchor row */
+      const reg = stands ? { dx: 0, dy: ay - lowest(still), score: 0 } : register(still, target(d));
       let lost = 0;
       let out = frames.map((f) => { const p = place(f, fw, fh, reg.dx, reg.dy); lost += p.lost; return p.img; });
       if (name === 'death') {
@@ -175,7 +177,7 @@ export function importSprite(row, sc0, sheet0) {
       const src = clip.dirs[d];
       if (!src || src.mirror) continue;
       const { frames, still } = laid(src, d);
-      made[d] = put(frames, still, d);
+      made[d] = put(frames, still, d, src.stands);
     }
     for (const d of FACINGS) {
       const src = clip.dirs[d];
@@ -214,6 +216,7 @@ export function importSprite(row, sc0, sheet0) {
     rows[a.name][d].forEach((f, i) => blit(sheet, f, 0, 0, fw, fh, i * fw, r * fh));
     r++;
   }
+  if (row.clips.idle && sc.class === 'character') holdLegs(sheet, sc);   // a hero breathes from the waist up (idle-legs.mjs), a redrawn idle too
   /* provenance: the clips this tool wrote and where from, beside the generation record */
   sc.pixellab = Object.assign({}, sc.pixellab, { clips: Object.fromEntries(Object.entries(row.clips).map(([name, clip]) => [name,
     Object.fromEntries(FACINGS.filter((d) => clip.dirs[d]).map((d) => [d, clip.dirs[d].mirror ? 'mirror of ' + clip.dirs[d].mirror : clip.dirs[d].dir + (clip.dirs[d].lay ? ' lay ' + clip.dirs[d].lay.join(' ') : '')]))])) });

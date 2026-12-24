@@ -57,6 +57,7 @@ export const WEAPON_MASKS = Object.freeze({
       sw: [BOX(14, 40, 32, 54), CUT(26, 49, 34, 60)],
       ne: [BOX(38, 40, 54, 48)],
       nw: null,
+      'attack.nw.1': [BOX(42, 4, 52, 25)], 'attack.nw.2': [BOX(40, 14, 58, 27)], ...Object.fromEntries([3, 4, 5].map((k) => ['attack.nw.' + k, [BOX(10, 24, 27, 42), CUT(23, 34, 34, 52)]])),
     },
   },
   druid: {
@@ -134,12 +135,12 @@ export const WEAPON_MASKS = Object.freeze({
       n: [BOX(39, 45, 47, 53)],
       w: [BOX(17, 42, 28, 53)],
       se: [BOX(40, 46, 50, 54)],
-      /* the se swing (gen-2026-12-11 pm2, laid 0 1 3 4 6 8): the mace is tucked behind the cape and shield in the stance and the cross-arm frames
-         (0, 1, 5: no pixels), raised over the head (2), chopped down low-right (3) and held low in front of the leg (4) */
-      'attack.se.0': null, 'attack.se.1': null, 'attack.se.5': null,
-      'attack.se.2': [BOX(40, 27, 45, 33), SEG(41, 33, 41.5, 37, 1)],
-      'attack.se.3': [BOX(40, 45, 47, 51)],
-      'attack.se.4': [BOX(35, 47, 40, 51)],
+      /* the redrawn swings (clip-picks-2026-12-24.mjs): the mace held out (1), over the head (2), brought down and held (3 to 5) */
+      'attack.e.1': [BOX(24, 4, 32, 17)], 'attack.e.2': [BOX(30, 4, 37, 20)], 'attack.e.3': [BOX(44, 43, 52, 55)], 'attack.e.4': [BOX(43, 38, 56, 48)], 'attack.e.5': [BOX(43, 38, 54, 46)],
+      'attack.ne.1': [BOX(40, 27, 53, 34)], 'attack.ne.2': [BOX(28, 4, 38, 20)], 'attack.ne.3': [BOX(42, 41, 54, 48)], 'attack.ne.4': [BOX(41, 41, 53, 48)], 'attack.ne.5': [BOX(41, 41, 53, 48)],
+      'attack.se.0': [BOX(40, 44, 48, 52)], 'attack.se.1': [BOX(40, 27, 54, 34)], 'attack.se.2': [BOX(28, 4, 38, 22)], 'attack.se.3': [BOX(43, 40, 54, 49)], 'attack.se.4': [BOX(41, 38, 54, 49)], 'attack.se.5': [BOX(43, 38, 54, 49)],
+      'attack.sw.1': [BOX(14, 26, 22, 36)], 'attack.sw.2': [BOX(28, 4, 46, 20)], 'attack.sw.3': [BOX(11, 34, 21, 43)], 'attack.sw.4': [BOX(11, 34, 21, 43)], 'attack.sw.5': [BOX(11, 34, 21, 43)],
+      'attack.nw.1': [BOX(23, 4, 33, 19)], 'attack.nw.2': [BOX(27, 4, 37, 19)], 'attack.nw.3': [BOX(8, 22, 20, 33)], 'attack.nw.4': [BOX(12, 31, 23, 43)], 'attack.nw.5': [BOX(16, 36, 25, 48)],
       sw: [BOX(18, 44, 27, 54)],
       ne: [BOX(40, 44, 49, 54)],
       nw: null,

@@ -231,7 +231,7 @@ export const ROADS = {
   auto: 'Automatyczny przydział punktów',
   off: 'Wył.',
   on: 'Wł.',
-  auto_tip: 'Wydaje obecne i przyszłe punkty na jedną Drogę i pasujące do niej atrybuty, także offline. Przysięgi trzeba wybrać ręcznie.',
+  auto_tip: 'Wydaje obecne i przyszłe punkty najpierw na wybraną Drogę i pasujące do niej atrybuty, potem na pozostałe Drogi, także offline. Przysięgi trzeba wybrać ręcznie.',
   follow: 'Podążaj Drogą',
   follow_road: 'Podążaj tą Drogą',
   strength: 'Mocna strona',

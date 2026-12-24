@@ -106,7 +106,7 @@ export const HELP_NOTES = Object.freeze([
     + 'You set a Risk for each ground: Careful, Steady or Bold.\nSteady is the default.\nBold goes deeper for better rewards, past Depth ' + DEPTHS + ', and it\'s the only Risk where you can die.'),
   note('talents', 'Talents',
     'Each Level from Level ' + ROAD_RULES.opensAt + ' to ' + ROAD_RULES.steadyTo + ' grants 1 Talent Point, either a Road Point or a Hearth Point. Later points come less often.\nRoad Points go to the 3 Roads of your weapon type. Hearth Points raise the 6 attributes every hero has.\n'
-    + 'Auto-Allocate spends each point along the Road you choose, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
+    + 'Auto-Allocate spends points on the Road you choose first, then on the other Roads, even while the game is closed.\nTalents can be reset in town, free until Level ' + TALENT_RESET.freeUntilLevel + '.'),
   note('weapon', 'Weapons and styles',
     'There are no classes. Your weapon sets how you fight.\nA sword and shield keep monsters on you.\nHatchets or a club hit hard up close.\nA bow or crossbow shoots from range.\nA wand and spellbook cast spells.\nA staff heals.\nTo switch, equip another weapon from your bag.'),
   note('supplies', 'Food and drink',

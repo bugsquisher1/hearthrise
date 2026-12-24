@@ -31,7 +31,7 @@ export function summaryOf(cs, alerts) {
   /* A hunting hero is not 'Ready to hunt' (QA pass 3): the server's hunt pointer says where it is. Its line above already says so
      ("Hunting in the Mill Cellar", "Training Ranged at the Training Yard"), so nothing is said under it: "On a hunt" said it twice,
      and was wrong at the yard (Tyler 2026-12-19). */
-  const hunting = doing.kind === 'hunting';
+  const out = doing.kind === 'hunting' || doing.kind === 'training';
   return {
     slot: cs.slot,
     name: nameOf(cs) || t('shell.character', { slot: cs.slot + 1 }),
@@ -39,10 +39,10 @@ export function summaryOf(cs, alerts) {
     role: roleIdOf(cs),
     vitals: vitalsOf(glance),
     doing,
-    bagValue: worth && !hunting ? worth.total : null,
+    bagValue: worth && !out ? worth.total : null,
     ready: ready.ready,
     /* nor is one at a job (four-hero review 2026-12-24: "Working: Mine Copper Ore" over "Ready to Hunt", whose hunt the job holds back) */
-    readyLine: !cs.record ? t('shell.not_read_yet') : hunting || openJobOf(cs) ? '' : ready.ready ? t('shell.ready_to_hunt') : t('heroes.ready_short', { what: ready.short.join(', ') }),
+    readyLine: !cs.record ? t('shell.not_read_yet') : out || openJobOf(cs) ? '' : ready.ready ? t('shell.ready_to_hunt') : t('heroes.ready_short', { what: ready.short.join(', ') }),
     party: partyMembershipOf(cs),
     alerts: alerts ? alerts.countFor(cs.slot) : 0,
   };

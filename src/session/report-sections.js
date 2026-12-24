@@ -62,7 +62,11 @@ function supOf(v) {
 }
 
 /* the engine counts an imbuement in thousandths (src/core/hunt/imbue-tally.js): whole units here, once, and none of what did under one */
-const wholes = (m) => Object.fromEntries(Object.entries(m).map(([k, n]) => [k, Math.floor(n / 1000)]).filter(([, n]) => n > 0));
+function wholes(/** @type {any} */ m) {
+  const out = {};
+  for (const k of Object.keys(m)) { const n = Math.floor(m[k] / 1000); if (n > 0) out[k] = n; }
+  return out;
+}
 
 /** The server's report object, typed (see the header), or null when it holds nothing. */
 export function reportFrom(raw) {

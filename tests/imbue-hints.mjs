@@ -81,7 +81,7 @@ const MUTANTS = [
   { name: 'a creature\'s page names a retired one', rule: 'IH-3', edits: [['src/shell/imbue-hints.js', 'if (imbueMade(im) && r.when && meets(', 'if (r.when && !meets(']] },
   { name: 'every imbuement says extra damage', rule: 'IH-4', edits: [['src/shell/hunt-report.js', "'report.imb_' + imbueRuleOf(im).raises", "'report.imb_offense'"]] },
   { name: 'the section drops the counts', rule: 'IH-4', edits: [['src/session/report-sections.js', 'imb: wholes(counts(raw.imb, 6)),', 'imb: null,']] },
-  { name: 'thousandths are read as whole ones', rule: 'IH-4', edits: [['src/session/report-sections.js', 'Math.floor(n / 1000)', 'n']] },
+  { name: 'thousandths are read as whole ones', rule: 'IH-4', edits: [['src/session/report-sections.js', 'Math.floor(m[k] / 1000)', 'm[k]']] },
   { name: 'the kept report drops them', rule: 'IH-4', edits: [['src/session/hunt-summaries.js', "...(Array.isArray(v.imb) ? {", "...(Array.isArray(v.none) ? {"]] },
   { name: 'the end is never told', rule: 'IH-5', edits: [['src/shell/hunt-event-alerts.js', '!(imbue && ev.u === undefined)', 'true']] },
 ];

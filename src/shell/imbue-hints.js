@@ -24,7 +24,7 @@ export function foesOf(hunt) {
   const g = Object.values(HUNT_GROUNDS).find((x) => x.hunt === hunt), all = g ? residentsOf(hunt) : [], by = new Map();
   for (const m of all) { const c = kindOf(m.id), was = by.get(c) || [c, MONSTERS[m.id].className || MONSTERS[m.id].family || '', 0]; was[2] += m.share; by.set(c, was); }
   const deals = all.length ? damageTypesOn(g, all.map((m) => m.id)) : [];
-  return { classes: [...by.values()].sort((a, b) => b[2] - a[2]), deals: deals.filter((d) => d === 'physical').concat(deals.filter((d) => d !== 'physical')) };
+  return { classes: [...by.values()].sort((a, b) => b[2] - a[2]), deals: [...deals.filter((d) => d === 'physical'), ...deals.filter((d) => d !== 'physical')] };
 }
 
 export function foesLine(hunt) {

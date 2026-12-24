@@ -117,11 +117,11 @@ export function actImbue(ctx, st, action, el, repaint) {
   if (action !== 'imbue' && action !== 'imbue-more') return false;
   const sc = st.sc, slot = sc.slot, v = imbueLineOf(st);
   const more = action === 'imbue-more', id = el.getAttribute(more ? 'data-piece' : 'data-imbue');
-  const r = v ? (more ? v.more.find((x) => x.piece === id) : v.list.find((x) => x.id === id)) : null;
-  if (!r || sc.pending || r.why || (!more && r.fee === null)) return true;
+  const piece = v && more ? v.more.find((x) => x.piece === id) : null, r = v && !more ? v.list.find((x) => x.id === id) : null, row = piece || r;
+  if (!row || sc.pending || row.why || (r && r.fee === null)) return true;
   sc.menu = null;
   sc.msgAt = 'slot';
   const done = () => { const now = (imbueSectionOf(st.cs) || { worn: {} }).worn[slot]; return now ? t('bag.imbue_done', { name: now.name, left: hoursWords(now.msLeft) }) : ''; };
-  runIntent(sc, repaint, () => (more ? extendImbue(st.account, st.cs, slot, r.piece) : applyImbue(st.account, st.cs, r.id, slot, r.fee)), t('bag.imbue_busy'), done, st.cs);
+  runIntent(sc, repaint, () => (piece ? extendImbue(st.account, st.cs, slot, piece.piece) : applyImbue(st.account, st.cs, r.id, slot, r.fee)), t('bag.imbue_busy'), done, st.cs);
   return true;
 }

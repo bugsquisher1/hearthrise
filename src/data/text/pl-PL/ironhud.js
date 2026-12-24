@@ -211,6 +211,8 @@ export const IRONHUD = {
   top_health: 'Zdrowie: {n}',
   top_mana: 'Mana: {n}',
   stamina_left: 'Pozostały wigor',
+  work_time: 'Czas pracy',
+  work_time_tip: 'Dzienny czas na pracę w mieście. Polowanie zużywa wigor.\nPozostały czas pracy: {left} z {cap}\nOdnowienie za {reset}',
   your_heroes: 'Twoi bohaterowie',
   slain: 'Nie żyje',
   now_idle: 'Brak zajęcia',

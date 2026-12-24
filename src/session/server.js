@@ -4,15 +4,14 @@
 // createServerLink({ url, publishableKey, token, fetch }) answers:
 //   rpc(name, args, o)    POST /rest/v1/rpc/<name>        (Postgres RPC); o.keepalive: the fetch outlives the page
 //   accrue(body)          POST /functions/v1/hr-accrue    (the engine's intents)
-//   report(body)          POST /functions/v1/bug-report-bridge  (a player's problem report; the bridge names the reporter)
+//   report(body)          POST /functions/v1/bug-report-bridge  (a player's problem report)
 //   intents               the account's asks in flight (intent-ledger.js): its callers track each; the link only carries it
-// Beside it, askSteamDoor: the one call a player makes before they have a token (signing in with Steam, src/app/steam-door.js).
 // Every answer is { ok, status, body, closed } and never a throw: one that never
 // came (the network, a wait past ANSWER_MS, a body cut off) is { ok:false,
 // status:0, error:'network' }; one the browser could not send is 'offline'. An
 // INTENT (a call with its key) whose answer is lost is asked about under that key
 // until the server says what it did (press-keys.js, handed in as o.press: the
-// sign-in screen sends no intent and never loads it).
+// sign-in screen never loads it).
 //
 // THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, an
 // account not on the allowlist gets HTTP 403 {"code":"hr_closed"} from every
@@ -57,8 +56,7 @@ function raisedCode(body) {
 }
 
 /**
- * The text of a file the site serves NOW (never a cache's copy), or null. No token: new-version.js reads src/build-info.js with it
- * on every screen. Never throws.
+ * The text of a file the site serves NOW, or null (new-version.js reads src/build-info.js with it). No token. Never throws.
  * @param {string} url
  * @param {typeof fetch} [doFetch]
  */
@@ -69,11 +67,7 @@ export async function readServed(url, doFetch) {
   } catch (e) { return null; }
 }
 
-/**
- * Is a server answering at `url`: any answer but its own failure (a 5xx) is yes, a refused key included; what it said is not read. No token
- * (the sign-in screen asks before anyone signs in: src/app/iron/servers.js). Never throws.
- * @param {string} url
- */
+/** Is a server answering at `url`: any answer but a 5xx is yes, a refused key included. No token (src/app/iron/servers.js). Never throws. */
 export async function readUp(url) {
   try { return (await globalThis.fetch(url, { method: 'GET', cache: 'no-store' })).status < 500; } catch (e) { return false; }
 }
@@ -97,22 +91,11 @@ export async function readLegal(path, base, doFetch) {
   } catch (e) { return null; }
 }
 
-/**
- * POST /functions/v1/steam-sign-in, with the player's token only when they have one to show. Its JSON answer, or null when none came.
- * @param {object} body
- * @param {string | null} [token]
- */
-export async function askSteamDoor(body, token) {
-  try {
-    const res = await fetch(SUPABASE_CONFIG.url + '/functions/v1/steam-sign-in?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CONFIG.publishableKey, ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(ANSWER_MS),
-    });
-    return await res.json();
-  } catch (e) { return null; }
-}
+/** steam-sign-in's JSON answer, or null. The one call made before there is a token (src/app/steam-door.js). */
+export const askSteamDoor = (body, token) => globalThis.fetch(SUPABASE_CONFIG.url + '/functions/v1/steam-sign-in?forceFunctionRegion=' + SUPABASE_CONFIG.functionRegion, {
+  method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(ANSWER_MS),
+  headers: { 'Content-Type': 'application/json', apikey: SUPABASE_CONFIG.publishableKey, ...(token && { Authorization: 'Bearer ' + token }) },
+}).then((r) => r.json()).catch(() => null);
 
 const KEEPALIVE_MAX_BYTES = 60000;
 /* A call out this long is cut off: its answer is lost, not late (a hung call held a press, or the first load, for ever). */

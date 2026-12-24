@@ -22,11 +22,11 @@ import { REFUSAL_WORDS } from '../data/refusal-words.js';
 const says = (error) => (error === 'demo_closed' ? REFUSAL_WORDS.demo_closed : t('steam.says_' + (hasText('steam.says_' + error) ? error : 'failed')));
 
 /* The sign-in form of each interface: today's (./sign-in.js) and the new one's (./iron/account-forms.js), whose Steam press stands over the
-   email fields. `form`: the sign-in form in `box`; `put`: where the presses go; `line` and `press`: this interface's own look. */
+   email fields. `form`: the sign-in form in `box`; `put`: where the presses go; `line` and `open`: this interface's own look. */
 const SKINS = Object.freeze({
-  plain: { form: 'form[data-auth="sign-in"]', put: (form, html) => form.querySelector('.auth-submit').insertAdjacentHTML('afterend', html), line: 'auth-lead', press: 'hh-tool auth-submit' },
+  plain: { form: 'form[data-auth="sign-in"]', put: (form, html) => form.querySelector('.auth-submit').insertAdjacentHTML('afterend', html), line: 'auth-lead', open: '<button type="button" class="hh-tool auth-submit"' },
   iron: { form: '[data-id-screen="sign-in"] form', put: (form, html) => form.insertAdjacentHTML('afterbegin', html + '<div class="id-or" data-steam><span>' + esc(t('steam.or_email')) + '</span></div>'),
-    line: 'id-para', press: 'hw-primary is-on id-wide' },
+    line: 'id-para', open: '<button type="button" class="hw-primary is-on id-wide"' },
 });
 const skinOf = (box) => Object.values(SKINS).find((s) => box.querySelector(s.form));
 
@@ -64,7 +64,7 @@ export async function openSteamDoor(o) {
   /* The form's own message line: one place for every word about a sign-in. */
   const say = (form, text) => { const m = form.querySelector('.auth-message'); m.textContent = text; m.classList.remove('is-good'); };
   const clear = (form) => { for (const el of form.querySelectorAll('[data-steam]')) el.remove(); };
-  const button = (skin, words, op) => '<button type="button" class="' + skin.press + '" data-steam="' + op + '">' + esc(words) + '</button>';
+  const button = (skin, words, op) => skin.open + ' data-steam="' + op + '">' + esc(words) + '</button>';
   const line = (skin, words) => '<p class="' + skin.line + '" data-steam>' + esc(words) + '</p>';
 
   async function press(op, form, b) {

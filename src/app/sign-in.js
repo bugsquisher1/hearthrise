@@ -63,7 +63,7 @@ const SCREENS = Object.freeze({
  * @param {HTMLElement} box
  * @param {object} auth          createAuth(...)
  * @param {string} mode          'sign-in' | 'create' | 'forgot' | 'set-password'
- * @param {object} on            { signedIn(): void, drawn?(mode): void } (drawn: after every screen this draws, steam-door.js)
+ * @param {object} on            { signedIn(), drawn?(mode) } (drawn: steam-door.js)
  * @param {string} [email]       what the last screen's email field held: Forgot your password after a wrong
  *                               password, or Back to sign in, never asks for it twice (door panel 2026-11-04)
  */

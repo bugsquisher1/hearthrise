@@ -267,6 +267,8 @@ declare
     'hr_live_event_types', 'hr_live_events',
     /* the Claude API's prices and caps (2180-claude-spend.sql): no account id */
     'hr_ai_models', 'hr_ai_features', 'hr_ai_budget',
+    /* the Steam demo's one rule (2521-steam-demo.sql): no account id */
+    'hr_demo_rule',
     /* the Game Master tools' catalogues (2070-gm-lock.sql, 2072-gm-record.sql, 2074-gm-switches.sql) */
     'hr_gm_risky_verbs', 'hr_gm_powers', 'hr_gm_switch_list',
     /* combat training's catalogues (2027-04-16-combat-training-hunt-sessions-catalogue.generated.sql): the rules and the grounds */

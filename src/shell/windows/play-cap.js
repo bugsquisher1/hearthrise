@@ -17,7 +17,7 @@ const STORE_PAGE = 'https://store.steampowered.com/app/' + STEAM_APP_ID + '/';
 export function renderPlayCap() {
   return '<div class="hplaycap"><section class="hdeath-card">'
     + '<p class="hplaycap-words" role="alert"></p><p class="hdeath-line hplaycap-seats"></p>'
-    + '<div class="hsum-actions hdeath-actions"><button type="button" class="hh-tool hplaycap-store" data-hs-act="play-cap-store">' + t('panes.view_on_steam') + '</button><button type="button" class="hh-tool is-primary" data-hs-act="play-cap-ok">' + t('panes.ok') + '</button></div>'
+    + '<div class="hsum-actions hdeath-actions"><button type="button" class="hh-tool is-primary" data-hs-act="play-cap-ok">' + t('panes.ok') + '</button></div>'
     + '</section></div>';
 }
 
@@ -27,7 +27,9 @@ renderPlayCap.patch = function patchPlayCap(body, ctx) {
   const seats = body.querySelector('.hplaycap-seats');
   text(seats, said.seats);
   cls(seats, 'is-on', !!said.seats);
-  body.querySelector('.hplaycap-store').hidden = !DEMO_TITLE[said.code] || isUnsetAppId(STEAM_APP_ID);
+  const store = body.querySelector('.hplaycap-store'), wants = !!DEMO_TITLE[said.code] && !isUnsetAppId(STEAM_APP_ID);
+  if (store && !wants) store.remove();
+  else if (wants && !store) body.querySelector('.hdeath-actions').insertAdjacentHTML('afterbegin', '<button type="button" class="hh-tool hplaycap-store" data-hs-act="play-cap-store">' + t('panes.view_on_steam') + '</button>');
 };
 
 renderPlayCap.title = (ctx) => DEMO_TITLE[capSaid(ctx.wm).code] || null;

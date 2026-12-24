@@ -261,7 +261,7 @@ begin
 
   -- THE GAME, BOUGHT: Steam vouched for a kept copy, so the demo's limits end for this account, for good.
   if v_err is null and p_app = 'game' then
-    update public.steam_links set game_at = now() where steam_id = p_steam and game_at is null; end if;
+    update public.steam_links set game_at = now() where user_id = v_user and game_at is null; end if;
 
   insert into public.steam_sign_ins (app, op, result, steam_id, user_id, net, vac, ticket)
   values (p_app, p_op, coalesce(v_err, case when v_created then 'created' when p_op = 'link' then 'linked' else 'signed_in' end),

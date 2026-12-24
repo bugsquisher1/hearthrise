@@ -1,0 +1,44 @@
+# The Steam demo: Terms wording and switching it on
+
+Built on `claude/project-thread-se15db`, everything off. Tyler's decisions (2026-12-24): it ends at Level 20, demo heroes carry over to the
+paid game, it is up for the fest week only.
+
+## Terms wording, for Tyler to read. NOT LIVE
+
+The live files still say every hero is erased before Steam Early Access. That line stays for everyone else until Tyler rules on itch.io beta
+heroes. It goes live with the demo, not before, in all three languages.
+
+**Terms of Service, section 9, a new last paragraph:**
+
+> **Heroes from the Steam demo are kept.** If you created your account in the free Hearthrise demo on Steam, your heroes, and everything they
+> own and have done, carry over to the paid release on Steam. Sign in to the full game with the same Steam account to continue. The demo is
+> available for a limited time. When it closes, your heroes are saved until you sign in to the full game. The erasure described above does
+> not apply to them.
+
+**Privacy Policy, section 8, a new last sentence:**
+
+> Accounts created in the free Hearthrise demo on Steam are the exception: their progress is stored after the demo closes, so it can carry
+> over to the paid release.
+
+**EULA, after both lines that say heroes are erased:**
+
+> Heroes from the free Steam demo carry over to the paid release (see the Terms of Service, section 9).
+
+The Privacy Policy also needs one line that signing in with Steam stores the player's Steam account number, and that Steam is asked to confirm it.
+
+This is a promise: after the demo opens, no wipe may touch an account whose `steam_links.made_by_demo` is true. The wipe file does not know that
+yet. It must skip those accounts before it is ever run again.
+
+## Switching it on
+
+1. Steam: the game's App ID, the demo's App ID and a publisher Web API key. Put both ids in `src/data/steam-sign-in.js` and the key in the
+   function's `STEAM_WEB_API_KEY` secret, never in the repo.
+2. Security reads S-350 and S-351.
+3. Apply 2520 (after 2180 and 2181), then 2521, and re-measure live-hash.
+4. Deploy the edge function `steam-sign-in`. `tools/deploy-edge.local.mjs` deploys `hr-accrue` only.
+5. Open the feature switch `steam_sign_in`, then the Game Master switch Steam Demo. Turning Steam Demo off closes the demo at once: a hunt under way
+   finishes and nothing new starts.
+6. `cd desktop && npm run pack:demo` builds the demo's Windows app.
+
+Where this meets the paid shop's branch (`claude/project-thread-jbl14d`): the paid door must let in an account whose `steam_links.game_at` is set and
+an open demo's accounts, and the Store must stay hidden when `window.hrSteam` is there (Steam takes payments only through its own wallet).

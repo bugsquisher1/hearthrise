@@ -852,6 +852,9 @@ async function shellGuard() {
        frozen by the server's trigger when the hunt began), handed over by hunt-settle.js proposeHuntSettle only when true; never
        hr_state_of, never a client field. */
     'personalLoot',
+    /* THE CLAN BOSS'S BROKEN ATTACKS (2455-clan-boss.sql): the instance read's `broken_attacks` (hr_clan_boss_broken: the fight row the
+       server's tick writes), handed over by hunt-settle.js brokenOf on his hunt only; never hr_state_of, never a client field. */
+    'broken',
     /* accrueHunt's world bound: HUNT_TUNING.worldMaxBytes. This key is a TEST seam that
        can only TIGHTEN it (hunt-settle.js passes o.worldMaxBytes, which production never sets). */
     'worldMaxBytes',

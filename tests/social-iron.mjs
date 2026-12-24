@@ -356,7 +356,7 @@ async function bossRules(open, fails, shot) {
   const p = await at('open', {}, { min_level: 1, mine: null });
   if (p.ok) {
     const page = await p.words('.so-cb');
-    for (const re of [/Defeated/, /Claims Open In 1d 7h/, /2 pieces for every 3 members/]) if (!re.test(page)) fails.push('SO-13 the open room reads ' + JSON.stringify(page) + ', no ' + re);
+    for (const re of [/Defeated/, /Claims Open In 1d 7h/, /2 pieces for every 3 full parties/]) if (!re.test(page)) fails.push('SO-13 the open room reads ' + JSON.stringify(page) + ', no ' + re);
     if (await p.has('[data-hs-act="cb-claim"]') || /No pieces/.test(page)) fails.push('SO-13 the open room offers a claim, or says there are no pieces');
     await one(p, () => p.act('cb-enter'), /^hr_clan_boss_enter$/, () => true, 'Send after the fall');
   }

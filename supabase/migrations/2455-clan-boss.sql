@@ -21,7 +21,7 @@
 --   later resolves the claims.
 -- AFTER THE FALL his room stays open to the end of the 72 hours, so a member who plays late earns what the others did: time still counts, points
 --   lower no bar and countered attacks do not count, and who joins then adds no Health: the clan's points after the fall pay for its place in the Spoils instead. A claim is two hours (reward_hours) and six falls of him by the member's own party (claim_falls), before the fall or after it.
--- THE SPOILS: two pieces for every three members who may claim and whose share of his Health the clan has dealt, before the fall or after it, counted and laid once, as the room closes on a fallen
+-- THE SPOILS: two pieces for every three full parties among the members who may claim, a member's first hero counting two and each further one one (a full party is five), counted and laid once, as the room closes on a fallen
 --   boss and no fighter's hunt is open in it (15 minutes after the end, an hour at most). Each claims one; a server roll of 1 to 100 decides, plus 20 for each roll lost
 --   since the account last won. Who claimed nothing is entered for its best upgrade; who withdrew has passed and is given nothing; a piece nobody claimed goes to a member who has none.
 -- THE CACHES (hr_clan_boss_collect): one sealed ground cache for each two hours and six falls of him, win or lose.
@@ -86,6 +86,8 @@ create table if not exists public.hr_clan_boss_rule (
   claim_falls      int not null check (claim_falls >= 1),
   spoils_of        int not null check (spoils_of >= 1),
   spoils_per       int not null check (spoils_per >= 1),
+  hero_first       int not null check (hero_first >= 1),
+  hero_next        int not null check (hero_next >= 0 and hero_next <= hero_first),
   claim_hours      int not null check (claim_hours >= 1),
   roll_max         int not null check (roll_max >= 1),
   luck_each        int not null check (luck_each >= 0),
@@ -189,12 +191,12 @@ comment on table public.hr_clan_boss_claims is '2455-clan-boss.sql: the one piec
 comment on table public.hr_clan_boss_luck is '2455-clan-boss.sql: what an account adds to its next roll, 20 for each one lost since it last won.';
 
 insert into public.hr_clan_boss_rule (id, switch_id, hunt_id, mode_id, monster_id, of_monster, min_level, hours, join_close_hours, hour_points, fall_points, hours_each, weigh_minutes, party_full,
-    cap_hours, reward_hours, claim_falls, spoils_of, spoils_per, claim_hours, roll_max, luck_each, signature_one_in, ref_step, ref_level, level_steps) values
-  (true, 'clan_boss', 'great_drain', 'clan_boss', 'rat_king_clan', 'rat_king', 10, 72, 24, 1000, 22, 3, 60, 4, 8, 2, 6, 2, 3, 24, 100, 20, 4, 160, 41, 1)
+    cap_hours, reward_hours, claim_falls, spoils_of, spoils_per, hero_first, hero_next, claim_hours, roll_max, luck_each, signature_one_in, ref_step, ref_level, level_steps) values
+  (true, 'clan_boss', 'great_drain', 'clan_boss', 'rat_king_clan', 'rat_king', 10, 72, 24, 1000, 22, 3, 60, 4, 8, 2, 6, 2, 3, 2, 1, 24, 100, 20, 4, 160, 41, 1)
   on conflict (id) do update set switch_id = excluded.switch_id, hunt_id = excluded.hunt_id, mode_id = excluded.mode_id, monster_id = excluded.monster_id,
     of_monster = excluded.of_monster, min_level = excluded.min_level, hours = excluded.hours, join_close_hours = excluded.join_close_hours,
     hour_points = excluded.hour_points, fall_points = excluded.fall_points, hours_each = excluded.hours_each, weigh_minutes = excluded.weigh_minutes, claim_falls = excluded.claim_falls, party_full = excluded.party_full,
-    cap_hours = excluded.cap_hours, reward_hours = excluded.reward_hours, spoils_of = excluded.spoils_of, spoils_per = excluded.spoils_per,
+    cap_hours = excluded.cap_hours, reward_hours = excluded.reward_hours, spoils_of = excluded.spoils_of, spoils_per = excluded.spoils_per, hero_first = excluded.hero_first, hero_next = excluded.hero_next,
     claim_hours = excluded.claim_hours, roll_max = excluded.roll_max, luck_each = excluded.luck_each, signature_one_in = excluded.signature_one_in,
     ref_step = excluded.ref_step, ref_level = excluded.ref_level, level_steps = excluded.level_steps;
 delete from public.hr_clan_boss_attacks;
@@ -315,23 +317,26 @@ begin
   end loop;
 end $fn$;
 
-/* THE SPOILS A FALL LEAVES, laid as the room closes: spoils_of pieces for every spoils_per claimers whose share of
-   Health the clan has dealt. Who had its whole share in the fight as he fell counts. Who came later claims and rolls as they do, and counts once the clan's points
-   past his Health, after the fall too, reach the share it would have added: a late member costs what an early one does. Each is drawn for one of them in turn, in a random
-   order: a Very Rare of the highest ground open to its Level (its first Trait and base off that ground's cache rows, its second any Trait of the slot
-   that hr_piece_rules lets stand beside it; a weapon or a shield keeps one), or, one in signature_one_in, a Signature of a ground open to it. */
+/* THE SPOILS A FALL LEAVES, laid as the room closes: spoils_of pieces for every spoils_per full parties among the claimers. A member's first hero counts hero_first,
+   each further one hero_next. A hero counts for the Health it put in before he fell (weight); one brought later, or by who came later, counts once the clan's points past
+   his Health, after the fall too, reach the Health it would have added, first heroes first: a late hero costs what an early one does, and one more never takes a
+   piece away. Each piece is drawn for one of the claimers in turn, in a random order: a Very Rare of the highest ground open to its Level (its first Trait and base off that
+   ground's cache rows, its second any Trait of the slot that hr_piece_rules lets stand beside it; a weapon or a shield keeps one), or, one in signature_one_in, a
+   Signature of a ground open to it. */
 create or replace function public.hr_clan_boss_lay(p_fight uuid, p_size bigint)
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare r public.hr_clan_boss_rule%rowtype; v_lv int[]; v_n int; v_i int; v_c record; v_s public.hr_signature_drops%rowtype; v_two text; v_rank int;
+declare r public.hr_clan_boss_rule%rowtype; v_lv int[]; v_n int; v_i int; v_c record; v_s public.hr_signature_drops%rowtype; v_two text; v_rank int; v_paid bigint; v_in record;
 begin
   -- CLAN-BOSS (2455-clan-boss.sql)
   select * into r from public.hr_clan_boss_rule q where q.id;
-  select array_agg(q.level order by gen_random_uuid()) into v_lv from (
-    select c.level, c.cost, sum(c.cost) over (order by c.cost, c.joined_at, c.user_id) as upto from (
-      select h.level, h.joined_at, h.user_id, greatest(0, h.heroes * 1000 - h.weight)::bigint * r.hours_each * r.hour_points / (1000 * r.party_full) as cost
-        from public.hr_clan_boss_fighters h where h.fight_id = p_fight and h.may_claim) c) q
-   where q.cost = 0 or q.upto <= (select sum(h.milli + h.late_milli) / 1000 from public.hr_clan_boss_fighters h where h.fight_id = p_fight) - p_size;
-  v_n := coalesce(cardinality(v_lv), 0) * r.spoils_of / r.spoils_per;
+  -- thousandths of a hero: what the points past his Health pay for, and what the claimers brought, first heroes apart
+  select greatest(0, coalesce(sum(q.milli + q.late_milli), 0)::bigint / 1000 - p_size) * 1000 * r.party_full / (r.hours_each * r.hour_points) into v_paid from public.hr_clan_boss_fighters q where q.fight_id = p_fight;
+  select coalesce(sum(least(q.weight, 1000)), 0)::bigint as one, coalesce(sum(greatest(q.weight - 1000, 0)), 0)::bigint as more,
+         coalesce(sum(greatest(0, 1000 - q.weight)), 0)::bigint as late_one, coalesce(sum(greatest(0, q.heroes * 1000 - greatest(q.weight, 1000))), 0)::bigint as late_more
+    into v_in from public.hr_clan_boss_fighters q where q.fight_id = p_fight and q.may_claim;
+  v_n := ((v_in.one + least(v_in.late_one, v_paid)) * r.hero_first + (v_in.more + least(v_in.late_more, greatest(0, v_paid - v_in.late_one))) * r.hero_next)
+         * r.spoils_of / (r.spoils_per * 1000 * (r.hero_first + r.hero_next * (r.party_full - 1)));
+  select array_agg(q.level order by gen_random_uuid()) into v_lv from public.hr_clan_boss_fighters q where q.fight_id = p_fight and q.may_claim and (q.weight > 0 or v_paid > 0);
   for v_i in 1..v_n loop
     v_s := null;
     if public.hr_clan_boss_die(r.signature_one_in) = 1 then
@@ -913,6 +918,7 @@ begin
     update public.hr_clan_boss_fights set starts = now() - interval '73 hours', ends = now() - interval '16 minutes' where id = f.id;
     perform public.hr_clan_boss_tick();
     if (select claims_end from public.hr_clan_boss_fights where id = f.id) is not null then raise exception 'clan-boss §6(f): the claims opened under a hunt still open in his room'; end if;
+    update public.hr_clan_boss_fighters set heroes = 4 where fight_id = f.id;   -- three full parties, their Health long dealt: 2 pieces
     update public.hr_clan_boss_fights set ends = now() - interval '61 minutes' where id = f.id;
     perform public.hr_clan_boss_tick(); perform public.hr_clan_boss_tick();
     select * into f from public.hr_clan_boss_fights where id = f.id;

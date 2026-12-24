@@ -44,6 +44,8 @@ export function hasBoss(cs) {
 const pieceOf = (s) => ({ id: String(s.n), base: s.base, slot: s.slot || '', rarity: s.rarity, traits: s.traits, signature: s.signature, il: s.il });
 
 const pressWords = (s) => (s.press === 'claim' ? t('clanboss.claim') : t('clanboss.withdraw'));
+/* what a member's heroes count for in the pieces: src/data/clan-boss.js spoils */
+const partyTip = () => { const { heroFirst: a, heroNext: b } = CLAN_BOSS.spoils, full = a + b * (CLAN_BOSS.partyFull - 1); return t('clanboss.party_tip', { one: whole(100 * a / full), next: whole(100 * b / full) }); };
 const claimTip = () => t('clanboss.claim_tip', { time: hoursTime(CLAN_BOSS.rewardHours * 3600000), n: whole(CLAN_BOSS.claimFalls) });
 
 /** Why this hero can't be sent now, or ''. The server decides again. */
@@ -100,7 +102,7 @@ export function bossModel(cs, peers, now) {
     }
   }
   /* what a fight pays, before it is called and while his room is open after the fall: [label, what, the picture's item, its rarity] */
-  m.rewards = stand === 'idle' || (f && f.claimsFromMs !== null) ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs), n: whole(b.claimFalls) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip() + ' ' + t('clanboss.spoils_tip')]] : [];
+  m.rewards = stand === 'idle' || (f && f.claimsFromMs !== null) ? [[t('clanboss.cache'), t('clanboss.cache_each', { time: hoursTime(b.rewardMs), n: whole(b.claimFalls) }), 'cache_millrace_sewer', null], [t('clanboss.spoils'), t('clanboss.spoils_each', { of: CLAN_BOSS.spoils.of, per: CLAN_BOSS.spoils.per }), 'steel_helm', 'epic', claimTip() + ' ' + (f && f.claimsFromMs !== null ? t('clanboss.spoils_tip') : partyTip())]] : [];
   return m;
 }
 

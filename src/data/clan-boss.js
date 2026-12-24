@@ -36,8 +36,11 @@ export const CLAN_BOSS = freeze({
   claimFalls: 6,
   /* the times each attack must be countered to be Broken, for each full party in the fight: a little over an hour each if every party counters it */
   breakEach: freeze({ drain_ambush: 150, sewer_fever: 150, crushing_lash: 250 }),
-  /* THE SPOILS: `of` pieces for every `per` members who earned a claim, rounded down. Who had not brought all of its share of Health as he fell counts once the clan's points after it reach that share (a member alone takes caches), on the table claimHours */
-  spoils: freeze({ of: 2, per: 3, claimHours: 24 }),
+  /* THE SPOILS: `of` pieces for every `per` full parties among the members who earned a claim, rounded down (a member alone takes caches), on the table claimHours.
+     A member's first hero counts heroFirst and each further one heroNext, so a full party is 5, two heroes 3 and one hero 2. Simulated clans of 4 whose members play 2
+     to 8 hours leave 2.0 pieces with full parties, 1.8 mixed and 1.1 with mostly one hero each, clans of 10 leave 6.0, 5.1 and 3.1. A hero counts for the Health it put in before he fell; one that
+     came later counts once the clan's points after the fall reach that Health */
+  spoils: freeze({ of: 2, per: 3, heroFirst: 2, heroNext: 1, claimHours: 24 }),
   /* a roll is 1 to rollMax; each lost one adds luckEach to the next, until a win */
   rollMax: 100, luckEach: 20,
   /* the pieces are Very Rare, two Traits each (a weapon or shield: one). One in this many is a Signature instead, off a ground open to that fighter */

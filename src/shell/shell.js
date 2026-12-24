@@ -40,8 +40,7 @@
 // Mounted by src/app/world-pane.js over one character's World.
 // ════════════════════════════════════════════════════════════════════════
 import { MOBILE_QUERY } from '../render/mobile-query.js'; import { uiIron, ironSeen } from '../render/ui-skin.js'; import { styleOffered } from '../render/ui-style.js';
-import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js';
-import { calmLoops } from './calm-loops.js';
+import { SHELL_WINDOWS } from '../data/shell-windows.js'; import { markup } from '../render/paint.js'; import { calmLoops } from './calm-loops.js';
 import { createWindowManager, DOCK_EDGE, DOCK_GAP } from './window-manager.js';
 import { mountClickShield } from './click-shield.js';
 import { again, windowCovered, tabShown, pressDetails, createPressHold, createQuickPress } from './top-press.js';
@@ -71,6 +70,7 @@ import { applyPlayPrefs, clearPlayPrefs } from './play-prefs.js';
 import { motionReduced } from '../render/motion.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
+import { heroKey } from './hero-keys.js';
 import { hideTipIfGone } from './windows/item-tip.js';
 import { createWindowFocus, watchHand, handHeld } from './window-focus.js';
 import { holdDrops } from './drag-types.js';
@@ -548,7 +548,7 @@ export function mountShell(root, o) {
       hud.setVisible(t.getAttribute('data-hs-wshow'), t.checked);
     }
   }
-  function onKey(e) { if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => wm.handleKey(e))) e.preventDefault(); }
+  function onKey(e) { if ((!ownsKey(e) || handHeld(e.target)) && focus.key(e, () => heroKey(e, doc) || wm.handleKey(e))) e.preventDefault(); }
   /* a press on a window raises it, and on its head drags it off the dock (./window-drag.js) */
   function onPointerDown(e) { pressWindow(e, { wm, shell, host, phoneMq, sizes, keepPlace }); }
   function onSizeClass() { wm.resize(); hud.reload(); }

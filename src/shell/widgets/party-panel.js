@@ -373,7 +373,7 @@ export function renderPartyPanel(ctx) {
     (iron ? '<button type="button" class="hi-cell" data-hs-act="expand" aria-pressed="false" aria-label="' + t('party.details') + '" title="' + t('party.details') + '" hidden></button>'
         + iron.settingsKeyHtml()
       : '<button type="button" class="hh-tool" data-hs-act="expand" aria-pressed="false" hidden>' + t('widgets.dps_and_hps') + '</button>') + foldButtonHtml(t('widgets.party')),
-    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol>' + (iron ? iron.fallenHtml() : '<ul class="hp-fallen" hidden></ul>') + '<ol class="hp-recruits" hidden></ol>'
+    '<p class="hh-empty">' + t('widgets.not_in_a_party') + '</p><ol class="hp-members"></ol>' + (iron ? iron.fallenHtml() + iron.elsewhereHtml() : '<ul class="hp-fallen" hidden></ul>') + '<ol class="hp-recruits" hidden></ol>'
     + (iron ? iron.settingsHtml({ choices, facts, acts, said }) : choices + acts + '<div class="hp-say">' + said + facts + '</div>'));
 }
 
@@ -389,6 +389,7 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   for (const m of r.members) m.killer = m.ended ? seatKiller(ctx.account, ctx.character, m) : null;
   const fallen = fallenOf(ctx.account, ctx.character);
   patchFallen(el, fallen, sc, ctx);
+  if (ironHud(ctx.doc) && el.querySelector('.hp-else')) ironHud(ctx.doc).patchElsewhere(el, ctx, fallen);
   rows(el.querySelector('.hp-members'), ironHud(ctx.doc) ? ironHud(ctx.doc).notFallen(r.members, fallen, ctx, r.selfSeat) : r.members, {
     key: (m) => m.seat,
     build: () => element(ctx.doc, memberHtml(ctx.glyphs, ironHud(ctx.doc))),

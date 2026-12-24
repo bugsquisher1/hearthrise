@@ -95,8 +95,17 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   /* THE WORDS AND THE NUMBERS AGREE (the panel 2026-11-01): 10 pelts at 35 paid 336 and 1 paid 33; a shop bid of 7 still warned at
      7, so the ask to name is 8; "Listed for 7 days" read "6 days left" a moment later. */
   ok('W2', M.netLotOf(RULES, 10, 35) === 336 && M.netLotOf(RULES, 1, 35) === 33, 'a lot pays its own cut, once: ' + M.netLotOf(RULES, 10, 35) + ', ' + M.netLotOf(RULES, 1, 35));
-  ok('W2', M.evenAskOf(RULES, 7) === 8 && M.netEachOf(RULES, M.evenAskOf(RULES, 7)) >= 7 && M.netEachOf(RULES, 7) < 7, 'the ask that matches a bid of 7: ' + M.evenAskOf(RULES, 7));
-  ok('W2', M.evenAskOf(RULES, 0) === 1, 'a bid of nothing asks 1: ' + M.evenAskOf(RULES, 0));
+  /* THE SHOP'S PRICE IS MATCHED AFTER THE CUT AND THE FEE, in both looks (audit 2026-12-24): 10 at 8 pay 76 less a fee of 1, and the Shop pays 70 */
+  const nets = (qty, ask) => M.netLotOf(RULES, qty, ask) - M.feeOf(RULES, qty, ask);
+  for (const [qty, each] of [[1, 7], [10, 7], [1, 1000], [30, 142]]) {
+    const a = M.evenListAsk(RULES, qty, each);
+    ok('W2', nets(qty, a) >= qty * each && nets(qty, a - 1) < qty * each, 'the least ask that matches the Shop for ' + qty + ' at ' + each + ': ' + a);
+    ok('W2', M.shopMatch(RULES, qty, a, each, null) === null && M.shopMatch(RULES, qty, a - 1, each, null) === a, 'the sheet warns at the hinted price, or not one under it: ' + qty + ' at ' + each);
+  }
+  ok('W2', M.evenListAsk(RULES, 1, 0) === 2, 'a bid of nothing asks what covers the fee: ' + M.evenListAsk(RULES, 1, 0));
+  const wanted = { orders: 1, qty: 10, bestEach: 1042 };
+  ok('W2', M.shopMatch(RULES, 1, 1042, 1000, wanted) === null && M.shopMatch(RULES, 1, 1042, 1000, null) !== null && M.shopMatch(RULES, 11, 1042, 1000, wanted) !== null,
+    'a Wanted that takes them all charges no fee, one that can\'t does');
   const FRESH = Date.parse('2026-10-31T10:00:00Z');
   ok('W2', /, 7 days left$/.test(M.listingWords({ qty: 1, listed: 1, each: 35, expiresAt: FRESH + 7 * 86400000 - 60000, received: 0 }, FRESH)), 'a listing made a minute ago: ' + M.listingWords({ qty: 1, listed: 1, each: 35, expiresAt: FRESH + 7 * 86400000 - 60000, received: 0 }, FRESH));
 
@@ -116,7 +125,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, SP, W, base }) {
   const say = (error, figures, verb = 'market_list') => T.refusalText({ ok: false, error, verb, figures });
   ok('W5', /^Below the shop price: 142 each$/.test(say('price_below_shop', { floor: 142 })), 'floor: ' + say('price_below_shop', { floor: 142 }));
   ok('W5', /^Above the highest price: 28,500 each$/.test(say('price_above_cap', { ceiling: 28500 })), 'ceiling: ' + say('price_above_cap', { ceiling: 28500 }));
-  ok('W5', /^Max listings: 50$/.test(say('too_many_listings', { limit: 50 })), 'listings cap');
+  ok('W5', /^Max Listings: 50$/.test(say('too_many_listings', { limit: 50 })), 'listings cap');
   ok('W5', /^Listing fee: 8 gp$/.test(say('insufficient_gold', { need: 8, have: 2 })), 'a list short of its fee');
   ok('W5', /Need 1,560 gp, have 1,200/.test(say('insufficient_gold', { need: 1560, have: 1200 }, 'market_buy')), 'a buy short of gold');
   ok('W5', /Only 2 are left at that price/.test(say('not_enough', { available: 2 }, 'market_buy')), 'not enough left');
@@ -469,6 +478,7 @@ async function pushedSales(base, ok) {
 }
 
 const MUTANTS = [
+  { test: 'W2', file: MODEL, from: 'netLotOf(rules, qty, ask) - feeOf(rules, qty, ask);\n  return left', to: 'netLotOf(rules, qty, ask);\n  return left', why: 'the shop warning leaves the listing fee out' },
   { test: 'W21', file: 'src/social/social-session.js', from: "    if (sale.purse && typeof this._account.tellPurse === 'function') this._account.tellPurse(sale.purse);\n", to: '', why: 'the gold of a sale waits for the next read' },
   { test: 'W21', file: 'src/social/social-session.js', from: 'this._account.tellPurse(sale.purse);', to: '{ this._account._purse = null; this._account.tellPurse(sale.purse); }', why: 'an older purse takes the gold back' },
   { test: 'W21', file: 'src/shell/market-watch.js', from: 'waiting.push(sale.row);', to: '', why: 'a sale is told a minute later, and never on the device that did not list it' },

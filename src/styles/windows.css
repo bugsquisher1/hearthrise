@@ -220,6 +220,7 @@
 }
 .hw-pocket:hover { background: var(--bg-2); }
 .hw-pocket:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
+.hw-ring-do { margin-top: 8px; }
 .hw-pocket.is-cur { outline: 2px solid var(--ink); outline-offset: 1px; }
 .hw-pocket[aria-selected="true"] { background: var(--gold-bg); box-shadow: inset 0 0 0 2px var(--ink); }
 .hw-pocket.is-drop, .hw-slot.is-drop { border-color: var(--gold-2); }
@@ -712,6 +713,11 @@
 .hw-after-wear[hidden] { display: none; }
 .hw-after-wear-name { min-width: 96px; font-size: var(--t-small); color: var(--ink-2); }
 .hw-after-wear .hh-seg { min-height: 32px; }
+/* the party's two lines: a long name over its two presses, each half the row */
+.hw-after-party { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 0; margin: 8px 0 0; }
+.hw-after-party[hidden] { display: none; }
+.hw-after-party .hw-after-wear-name { grid-column: 1 / -1; }
+.hw-after-party .hh-seg { min-height: 32px; }
 /* With a party: the way to one, from the ground that wants one. */
 .hw-hd-party[hidden] { display: none; }
 .hw-hd-party-why { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
@@ -776,6 +782,8 @@
 .hw-enter-holds:not([hidden]) { flex: 1 0 100%; display: grid; gap: 4px; }
 .hw-enter-holds > div:not([hidden]) { display: flex; align-items: center; gap: 4px 10px; }
 .hw-enter-holds button { flex: none; }
+.hw-enter-holds > .is-two:not([hidden]) { flex-wrap: wrap; }
+.hw-enter-holds > .is-two > p { flex: 1 0 100%; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }
@@ -1862,3 +1870,9 @@
 .hw-fx-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; width: max(32px, var(--icon-1)); height: max(32px, var(--icon-1)); color: var(--ink-3); }
 .hw-fx-mark:empty { display: none; }
 .hw-fx-mark .hh-icon { width: var(--icon-1); height: var(--icon-1); image-rendering: pixelated; }
+
+/* Safari's engine only (it alone knows hanging-punctuation): its native list may paint white over the dark ground; :not(#_) outranks every select rule. */
+@supports (hanging-punctuation: first) {
+  select:not(#_) { appearance: none; padding-right: 20px; background: linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 11px center / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--gold) 50%, transparent 50%) right 6px center / 5px 5px no-repeat, var(--bg-0); }
+}

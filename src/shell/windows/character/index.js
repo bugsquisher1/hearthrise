@@ -185,13 +185,14 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   else patchDeaths(body, ctx, sc);
 };
 
-renderCharacter.events = Object.freeze(['input', 'mouseover', 'mouseout']);
+renderCharacter.events = Object.freeze(['input', 'mouseover', 'mouseout', 'focusin', 'focusout']);
 
 renderCharacter.act = function actCharacter(ctx, body, action, ev, el) {
   const sc = scratchOf(ctx.character);
   const repaint = () => renderCharacter.patch(body, ctx);
   const fresh = body.querySelector('.ic');
   if (fresh) return !!IRON.body && !!fresh.querySelector('.ic-top') && IRON.body.actIron(ctx, fresh, sc, action, ev, el, repaint);
+  if (ev.type === 'focusin' || ev.type === 'focusout') return false;
   if (action === 'cs-sheet-retry' && ev.type === 'click') { retrySheet(sc); repaint(); return true; }
   if (action === 'cs-tab' && ev.type === 'click' && el.getAttribute('data-tab') === 'talents') { ctx.wm.open('talents'); return true; }
   if (action === 'cs-tab' && ev.type === 'click') { sc.tab = el.getAttribute('data-tab'); sc.msg = ''; leaveAsks('character'); repaint(); return true; }

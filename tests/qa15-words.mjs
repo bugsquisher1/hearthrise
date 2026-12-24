@@ -53,7 +53,7 @@ async function pure(base) {
   { // QW-SUP
     const W = await imp('src/shell/hunt-report.js');
     is('QW-SUP', [W.earnedLine({ goldH: 4812, wasteH: 0 }), W.ledgerLines({ sup: [[1, 0]] })[0], t('hud.an_supplies_cost'), t('hud.an_supplies_h')],
-      ['Coins and loot per hour: 4,812. Supplies bought per hour: 0.', 'Supplies bought per hour at Depth 1: 0', 'Supplies Bought', 'Supplies Bought/h'], 'the gold an hour of supplies');
+      ['Gold and Loot per Hour: 4,812. Supplies Purchased per Hour: 0.', 'Supplies Purchased per Hour at Depth 1: 0', 'Supply Cost', 'Supply Cost/h'], 'the gold an hour of supplies');
   }
 
   { // QW-HELP
@@ -132,7 +132,7 @@ async function pure(base) {
 const MUTANTS = [
   ['QW-RECAP a slot names its last food for every bite', 'src/shell/hunt-report.js', 'const more = own < n ? loose.filter((id) => consumeKind(id) === k) : [];', 'const more = [];'],
   ['QW-RECAP the rule\'s count stands for its food', 'src/shell/hunt-report.js', 'out.push([uses, own || n, kind, pm]);', 'out.push([uses, n, kind, pm]);'],
-  ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Supplies bought per hour at Depth {depth}: {gold}',", "ledger_sup: 'Supplies an hour at Depth {depth}: {gold}',"],
+  ['QW-SUP the depth line says Supplies', 'src/data/text/report.js', "ledger_sup: 'Supplies Purchased per Hour at Depth {depth}: {gold}',", "ledger_sup: 'Supplies an hour at Depth {depth}: {gold}',"],
   ['QW-HELP Help says a hunt stops the job', 'src/data/how-to-play.js', '\\nStop a job before you start a hunt.\\n', '\\nStarting a hunt stops the job.\\n'],
   ['QW-HELP all four slots from the start', 'src/data/how-to-play.js', "'You start with one hero.\\nAt Level '", "'All 4 hero slots are yours from the start.\\nAt Level '"],
   ['QW-STAM the day is the cap alone', 'src/shell/widgets/stamina-buy.js', ': st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);', ': st.capMs;'],

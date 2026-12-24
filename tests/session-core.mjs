@@ -28,6 +28,7 @@
 //          still lets the screen go
 //   GLANCE-4 a glance's purse and Storage reach every other hero (raise-only), the depot stays the whole answers'
 //   RES-1  the residue is an allowlist: unknown client_state fields never arrive
+//   RES-2  a setting put and handed back in the server's own key order is seen back (another device's change then shows)
 //   ISO-1  two characters never share a record, a topic, a listener or a residue write
 //   ISO-2  a frame for one character changes only that one
 //   CHAN-1 every join of a character's topic re-reads the character once (hello); a dropped
@@ -43,6 +44,7 @@
 //          new Target reaches the prediction within the live ask, not a poll later; Tyler 12-20)
 //   HUNT-4 the push is the feed: an unviewed hunter fed a frame every 10 s makes no call; a lost channel brings
 //          the re-read at once (not a whole deferral later), a flapping one asks once, a quiet one keeps its minute
+//   HUNT-5 a hero not on screen whose hunt ended while its channel was down reads it once when the channel is back
 //   ASK-1  one character sustains at most 6 engine asks a minute (the accrue budget is the ACCOUNT's 30): a
 //          frame never asks (it is the whole character) and a re-join while hunting asks nothing (the armed
 //          re-read restates it), a refusal holds the asking, in town one hello is in flight and a re-join storm
@@ -664,6 +666,25 @@ async function rules(M) {
     return (R.residueOf({ hudLayout: { desktop: { v: { opacity: 9 } } } }).hudLayout.desktop.v.opacity === 1) || 'residue not sanitized';
   });
 
+  /* RES-2: jsonb hands a map back with its keys in its own order (by length, then by letter). A put seen back that way is seen back: held as
+     unseen it hid the same setting changed on another device, and this page's next write went over it. */
+  await t('RES-2', () => {
+    const jsonb = (v) => (Array.isArray(v) ? v.map(jsonb) : v && typeof v === 'object'
+      ? Object.fromEntries(Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).map((k) => [k, jsonb(v[k])])) : v);
+    const put = { hudLayout: { desktop: { minimap: { visible: false }, log: { visible: true } } }, combatText: { status: { regular: true }, heal: { boss: false } },
+      hudFolds: { 'party.loot': true, 'bag.a': false }, winSize: { storage: [400, 400], bag: [300, 300] }, winPlace: { at: 5, to: { storage: [1, 2], chat: [3, 4] } },
+      jobsDone: { last: null, n: { woodcutting: 1, fish: 2 } }, bagSeen: { iron_sword: [1, 1], egg: [2, 1] }, storeSeen: { iron_sword: [1, 1], egg: [2, 1] },
+      huntStart: { s: 'a', lv: 3, sk: { sword: 2, axe: 1 }, fx: { watch: 3, foe: 1 } } };
+    for (const [f, v] of Object.entries(put)) {
+      const sent = { [f]: R.sanitizeResidueField(f, v) }, back = R.residueOf(jsonb(sent));
+      if (JSON.stringify(jsonb(sent)) === JSON.stringify(sent)) return 'the case no longer builds its situation: ' + f + ' is already in the server\'s order';
+      if (Object.keys(R.unconfirmedResidue(sent, back)).length) return f + ' came back whole and still counts as never seen';
+    }
+    const sent = { winSize: R.sanitizeResidueField('winSize', put.winSize) };
+    if (!R.unconfirmedResidue(sent, { winSize: { bag: [300, 300], storage: [400, 401] } }).winSize) return 'another value counts as the one that was sent';
+    return !!R.unconfirmedResidue({ x: [1, 2] }, { x: [2, 1] }).x || 'a list in another order counts as the one that was sent';
+  });
+
   await t('ISO-1', async () => {
     const srv = fakeServer({ 0: env(1, { state: { gold: 10 } }), 1: env(1, { state: { gold: 20 } }) });
     const hub = fakeHub();
@@ -1023,6 +1044,36 @@ async function rules(M) {
     if (quiet.length) return 'with the channel back and quiet the unviewed hunter read ' + quiet.length + ' time(s) in three minutes (none): ' + quiet.map((c) => c.name + '@' + (c.at - back)).join(',');
     ver++; hub.send(topic, { t: 'state', frame: ver, env: open(ver) });
     return cs.record.version === ver || 'the frame after the quiet did not bring the record to the server\'s ' + ver + ' (at ' + cs.record.version + ')';
+  });
+  /* HUNT-5: a hero NOT on screen whose hunt ended while its channel was down (the end's frame went to nobody, and no later frame comes):
+     the join after the loss reads it once. A first join reads nothing. */
+  await t('HUNT-5', async () => {
+    let ver = 5, ended = false, st = null;
+    const calls = [];
+    const body = () => env(ver, { hunt: { session_id: 'h1', hunt_id: 'mill_cellar', ended } });
+    const srv = { rpc: async (name) => { calls.push(name); return { ok: true, status: 200, body: name === 'hr_load' ? body() : { ok: true }, closed: false }; },
+      accrue: async () => { calls.push('accrue'); return { ok: true, status: 200, body: body(), closed: false }; } };
+    let clock = 0, seq = 0;
+    const armed = new Map();
+    const settle = async () => { for (let k = 0; k < 12; k++) await new Promise((r) => setImmediate(r)); };
+    const until = async (to) => { for (; clock <= to; clock += 100) for (const [id, a] of Array.from(armed)) if (a.at <= clock && armed.delete(id)) { a.fn(); await settle(); } };
+    const cs = new C.CharacterSession({ slot: 1, uid: UID, server: srv, viewed: false, now: () => clock,
+      channel: (topic, onMsg, onStatus) => { st = { onMsg, onStatus }; return () => {}; },
+      setTimer: (fn, ms) => { armed.set(++seq, { fn, at: clock + ms }); return seq; }, clearTimer: (id) => { armed.delete(id); } });
+    const reads = () => calls.filter((c) => c !== 'hr_frame_rebase').join(',');
+    await cs.load(); cs.connect();
+    calls.length = 0;
+    st.onStatus('SUBSCRIBED'); await settle();
+    if (reads()) return 'a first join read a hunting hero: ' + reads();
+    ver = 6; st.onMsg({ t: 'state', frame: 6, env: body() });
+    st.onStatus('OFFLINE'); await until(1000);   // the loss's own read: the hunt is still open
+    ended = true; ver = 7;
+    await until(8000);
+    if (cs.read('hunt').ended) return 'the case no longer builds its situation: the end was read before the join';
+    calls.length = 0;
+    st.onStatus('SUBSCRIBED'); await settle(); await until(clock + 60000);
+    if (cs.read('hunt').ended !== true) return 'a minute after the rejoin the hero still reads as hunting';
+    return reads() === 'hr_load' || 'the join after a loss read ' + (reads() || 'nothing') + ' (want one hr_load)';
   });
   /* ASK-1 (live 10-23, Andy's four-hero party: 1,906 `rate_limited` refusals in a day). hr_rate_gate's accrue
      budget, 30 a minute, is the ACCOUNT's (hr_rate_counters is keyed on user and bucket), so ONE character
@@ -1529,6 +1580,41 @@ async function rules(M) {
     return calls.slice(-2).join(',') === 'hr_item_lock,hr_load' || 'an RPC intent no longer re-reads: ' + calls.join(',');
   });
 
+  /* SPEND-1 (spend-save.js): the purse is the account's, and the server plays a hunt's unsaved stretch with the purse as it is at the
+     save. A purchase by a hero in town therefore first saves each open hunt that buys from the store, once a room and once in 15 s; a hunt on its
+     own supplies, a press that spends nothing and a slow save hold nothing. */
+  await t('SPEND-1', async () => {
+    const four = { account: { max_concurrent: 4 } }; let now = 0, hang = false; const armed = [];
+    const hunt = (sid, room) => ({ session_id: sid, hunt_id: 'mill_cellar', ended: false, instance: { id: room } });
+    const set = (src) => ({ preset: 0, supply_source: src });
+    const bySlot = { 0: env(1, four), 1: env(1, { ...four, hunt: hunt('h1', 'r1'), hunt_settings: set('store') }), 2: env(1, { ...four, hunt: hunt('h2', 'r1'), hunt_settings: set('store') }),
+      3: env(1, { ...four, hunt: hunt('h3', 'r3'), hunt_settings: set('storage') }) };
+    const srv = fakeServer(bySlot), plain = srv.accrue;
+    srv.accrue = async (b) => { const a = await plain(b); if (hang && !b.intentId) await new Promise(() => {}); return a; };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt' }, server: srv, tab: null,
+      timers: { now: () => now, setTimer: (fn, ms) => { armed.push([fn, ms]); return armed.length; }, clearTimer: () => {} } });
+    for (const s of [0, 1, 2, 3]) { const r = await acc.open(s); if (!r.ok) return 'hero ' + s + ' did not open: ' + JSON.stringify(r); }
+    await new Promise((r) => setImmediate(r));
+    const town = acc.characters().find((c) => c.slot === 0), log = () => srv.calls.filter((c) => c[0] !== 'hr_load').map((c) => (c[0] === 'accrue' ? (c[1].intentId ? c[1].verb : 'save ' + c[1].slot) : c[0])).join(',');
+    const press = async (go, at) => { now = at; srv.calls.length = 0; await go(); return log(); };
+    const buy = () => town.edgeIntent('shop_buy', { offer: 'food.bread', qty: 1, shown: 5 });
+    const first = await press(buy, 100000);
+    if (first !== 'save 1,shop_buy') return 'a purchase in town did not first save the one store-fed room: ' + first;
+    const again = await press(buy, 110000);
+    if (again !== 'shop_buy') return 'a second purchase 10 s later asked for the save again: ' + again;
+    const rpc = await press(() => town._server.rpc('hr_mount_buy', { p_slot: 0, p_idem: 'k' }), 130000);
+    if (rpc !== 'save 1,hr_mount_buy') return 'a database purchase did not first save the hunt: ' + rpc;
+    const free = await press(() => town.lockItem('iron_sword', true), 160000);
+    if (free !== 'hr_item_lock') return 'a press that spends nothing saved a hunt: ' + free;
+    hang = true; armed.length = 0; now = 200000; srv.calls.length = 0;
+    const slow = buy();
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    if (/shop_buy/.test(log())) return 'the purchase went out before the save answered: ' + log();
+    const cap = armed.find(([, ms]) => ms === 2500);
+    if (!cap) return 'nothing bounds the wait for a save: ' + JSON.stringify(armed.map((x) => x[1]));
+    cap[0](); await slow;
+    return log().endsWith('shop_buy') || 'a save that never answers held the purchase: ' + log();
+  });
   /* CATCH-1 (lane/c-tick-span): after a tick outage the server refuses a mid-hunt verb `settle_first` until the hunt is
      settled. The session runs the hunter's own settle ONCE (it catches the hunt up, hunt-settle.js) and asks the verb
      ONCE more under a NEW key — an RPC intent and an engine intent alike; a read and the settle itself pass through;
@@ -2700,6 +2786,21 @@ async function rules(M) {
     const short = Object.entries(ASKVIA_SITES).filter(([f, c]) => c.rule && (driven[f] ? driven[f].size : 0) !== (c.rpcs || c.rule));
     return !short.length || 'rule sites the rule calls do not drive: ' + short.map(([f, c]) => f + ' ' + (driven[f] ? driven[f].size : 0) + ' of ' + c.rule).join('; ');
   });
+  /* SHARED-REREAD: a press that changes what the account's heroes share re-reads the others once, so none shows the old balance or offer. */
+  await t('SHARED-REREAD', async () => {
+    for (const [file, fn, rpc, args] of ASKVIA_RULE_CALLS.filter((r) => ['keepLook', 'answerTimeOffer', 'buyWeaponGlow'].includes(r[1]))) {
+      const mod = await import(pathToFileURL(join(M.BASE, file)).href);
+      const bySlot = { 0: env(1), 1: env(1) }, srv = fakeServer(bySlot), base = srv.rpc;
+      srv.rpc = async (name, a) => (name === rpc ? (srv.calls.push([name, a]), { ok: true, status: 200, closed: false, body: { ...env(2), ok: true, envelope: env(2) } }) : base(name, a));
+      const [a, b] = [0, 1].map((slot) => new C.CharacterSession({ slot, uid: UID, server: srv, channel: fakeHub().channel, ...timers }));
+      await a.load(); await b.load();
+      bySlot[0] = bySlot[1] = env(2);
+      const r = await mod[fn](/** @type {any} */ ({ server: srv, characters: () => [a, b], character: () => a }), a, ...args);
+      if (!r || r.ok !== true || a.record.version !== 2) return 'HARNESS: ' + fn + ' answered ' + JSON.stringify(r) + ' at version ' + a.record.version;
+      if (b.record.version !== 2) return fn + ' left the account\'s other hero on the old state';
+    }
+    return true;
+  });
   /* QUIET-CARRIES (rule 11, 1045-ground-presence.sql): the account's quiet switch names the hero on screen and TAKES the envelope its
      answer carries, like a load: the Friends window's switch reads back from `presence` with no second hr_load. */
   await t('QUIET-CARRIES', async () => {
@@ -3091,7 +3192,7 @@ async function rules(M) {
       if (r.order[r.order.length - 1] !== 'auth') return 'a ' + what + ' leave held the sign-out: ' + r.order.join(' | ');
     }
     /* an answer that never comes is waited for ONE bounded wait (no hero is open here, so it is the only timer this sign-out
-       sets): long enough for a healthy answer, short enough that Sign out still feels like a press */
+       sets): long enough for a healthy answer, short enough that Sign Out still feels like a press */
     const due = [];
     const h = rig(() => new Promise(() => {}), { setTimer: (fn, ms) => { due.push({ fn, ms }); return due.length; }, clearTimer: () => {} });
     const out = h.acc.signOut();
@@ -3725,6 +3826,10 @@ const MUTANTS = [
   ['[RES-BYE] an expired token is sent with a goodbye', 'src/net/auth.js', '(!session.expires_at || session.expires_at * 1000 > now())', 'true'],
   ['[RES-BYE] a hidden page holds the stamp back in the debounce', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && ", 'if (hidden && '],
   ['[RES-HIDE] a closing page holds its write back like a hidden one', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt", "if (!heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt"],
+  ['[spend] a purchase saves no hunt first', 'src/session/account-session.js', '    cs.onSpend = (verb) => saveBeforeSpend(this._chars.values(), verb, this._timers);\n', ''],
+  ['[spend] every purchase saves again', 'src/session/spend-save.js', '< SPEND_SAVE.AGAIN_MS) continue;', '< 0) continue;'],
+  ['[spend] a hunt on its own supplies is saved too', 'src/session/spend-save.js', "    if (!s || s.supplySource !== 'store') continue;", '    if (!s) continue;'],
+  ['[spend] a save that never answers holds the purchase', 'src/session/spend-save.js', '    const t = setTimer(() => done(), SPEND_SAVE.WAIT_MS);', '    const t = 0;'],
   ['[tick-span] the catch-up retry reuses the refused key', 'src/session/catch-up.js', "() => server.rpc(name, { ...args, p_idem: newIdem() }, opt)", '() => server.rpc(name, args)'],
   ['[tick-span] the catch-up retries without settling first', 'src/session/catch-up.js', '    try { await o.catchUp(); } catch (e) { /* the retry\'s own answer says what the server holds */ }\n', ''],
   ['[tick-span] an engine intent\'s catch-up retry reuses the refused key', 'src/session/catch-up.js', 'const next = { ...body, intentId: newIdem() }; return server.accrue(next);', 'return server.accrue(body);'],
@@ -3856,7 +3961,10 @@ const MUTANTS = [
   ['[NET-DOORS] doors taken back still hold the page', 'src/session/server.js', '    door = open.length ?', '    if (open.length) door = open.length ?'],
   ['the region is not the database\'s', 'src/net/supabase-bootstrap.js', "functionRegion: 'us-west-2',", "functionRegion: 'us-east-2',"],
   ['closed game ignored', 'src/session/server.js', "return status === CLOSED_STATUS && !!body", "return false && !!body"],
-  ['a join sends no hello', 'src/session/character-session.js', "if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }", "if (st === 'SUBSCRIBED') { this._attempt = 0; return; }"],
+  ['a join sends no hello', 'src/session/character-session.js', "if (!this._huntOpen()) this.hello(); else if (lost", "if (lost"],
+  ['[HUNT-5] a join after a loss reads no hero off screen', 'src/session/character-session.js', ' else if (lost && !this._viewed) this.resync();', ''],
+  ['[HUNT-5] a first join reads a hunting hero off screen', 'src/session/character-session.js', 'else if (lost && ', 'else if ('],
+  ['[RES-2] a put is seen back only in the same key order', 'src/session/residue.js', 'sameText(back) !== sameText(v)', 'JSON.stringify(back) !== JSON.stringify(v)'],
   ['a leave inside the channel callback recurses', 'src/session/character-session.js', "    const leave = this._leave;\n    this._leave = null;\n    if (leave) { try { leave(); } catch (e) { /* already gone */ } }", "    if (this._leave) { try { this._leave(); } catch (e) { /* already gone */ } this._leave = null; }"],
   ['a dropped channel is never re-joined', 'src/session/character-session.js', "this._retry = this._setTimer(() => { this._retry = null; this.connect(); }, reconnectDelay(++this._attempt));", "this._retry = null;"],
   ['a version gap asks the engine', 'src/session/character-session.js', '    return f.env !== null && this._take(f.env, FRAME_EVENT);', '    if (f.env && this._record && f.env.version > this._record.version + 1) this.hello();\n    return f.env !== null && this._take(f.env, FRAME_EVENT);'],
@@ -3869,7 +3977,7 @@ const MUTANTS = [
   ['an open hunt is never re-read', 'src/session/character-session.js', "    this._emit(why);\n    this._armHuntPoll(why === FRAME_EVENT);", "    this._emit(why);"],
   ['a frame does not mark the record whole', 'src/session/character-session.js', 'this._record = r.record; this._wholeAt = r.record.version;', 'this._record = r.record; if (why !== FRAME_EVENT) this._wholeAt = r.record.version;'],
   /* ASK-1 (live 10-23, the accrue storm): the per-frame hello, a join's hello while hunting, the budget, one in flight, the hold */
-  ['a join while hunting asks its own hello', 'src/session/character-session.js', "{ this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }", "{ this._attempt = 0; this.hello(); return; }"],
+  ['a join while hunting asks its own hello', 'src/session/character-session.js', "if (!this._huntOpen()) this.hello(); else if (lost", "this.hello(); if (lost"],
   ['a hello is sent over the budget', 'src/session/character-session.js', "    if (this._pace.waitMs() > 0) { if (!this._huntOpen()) this._pace.owe(() => this.hello()); return Promise.resolve(false); }\n", ''],
   ['an ask spends no budget', 'src/session/ask-pacer.js', '  sent() { this._fill(); this._tokens -= 1; }', '  sent() { this._fill(); }'],
   ['an ask over the budget is dropped, never owed', 'src/session/ask-pacer.js', '    this._owed = this._set(() => { this._owed = null; fn(); }, this.waitMs());', '    void fn;'],
@@ -3887,7 +3995,7 @@ const MUTANTS = [
   ['PEERS-1 the same words re-read', 'src/session/party-peers.js', '(a.id === b.id && a.key !== b.key)', '(a.id === b.id)'],
   ['PEERS-1 two heroes go round', 'src/session/party-peers.js', '    if (!what || this._asked.get(cs.slot) === what) return;', '    if (!what) return;'],
   ['PEERS-1 the newer read is thrown away for the older', 'src/session/party-peers.js', 'a.at >= b.at || !a.id', 'a.at <= b.at || !a.id'],
-  ['PEERS-1 the party rule is no news', 'src/session/party-sections.js', 'p.holdSeat, p.leaveTogether, p.invited', 'p.holdSeat, p.invited'],
+  ['PEERS-1 the party rule is no news', 'src/session/party-sections.js', 'p.holdSeat, p.leaveTogether, p.fallTogether, p.invited', 'p.holdSeat, p.invited'],
   ['PEERS-1 another tab is told nothing', 'src/session/party-peers.js', '    if (had && had.key !== mine.key) this._tell(', '    if (false) this._tell('],
   ['PEERS-1 old party news from a tab reads the server', 'src/session/party-peers.js', 'a && a.at < m.at && a.key !== m.key', 'a && a.key !== m.key'],
   /* TOWER-1 (QA gate 2026-11-17: the board's rank and rivals stood stale) */

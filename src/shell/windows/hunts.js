@@ -69,7 +69,7 @@ import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
 import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
-import { patchHolds, yardHold, actStopJobs, actStopTraining } from '../stop-jobs.js';
+import { patchHolds, yardHold, actStopJobs, HOLD_ACTS } from '../stop-jobs.js';
 import { patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance, sayFoot } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
@@ -259,6 +259,8 @@ renderHunts.patch = function patchHunts(body, shown) {
     /* ...and Tamsin's board, however it was opened: the coach rings it before the first Enter, and it lay over the hero (QA pass 13) */
     queueMicrotask(() => { ctx.wm.close('hunts'); if (by && by !== 'hunts' && !(ctx.wm.row(by) || {}).home) ctx.wm.close(by); ctx.wm.close('tally'); if (ctx.wm.clearWay) ctx.wm.clearWay(); });
   }
+  /* ...and one over before it was seen takes its answer down (playtest loop 17: a called Rat King lost in 18 s, "party on the way" stood after) */
+  if (sc.closeOnHunt && h && h.ended && h.sessionId !== sc.pressedOn) { sc.closeOnHunt = false; sc.msg = ''; }
   const level = levelOf(cs);
   const party = partyMembershipOf(cs);
   const size = party ? party.seats.length : 1;
@@ -266,7 +268,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* This hero's personal bests, the server's (hunt_bests); null = the server sent none, the lines stay empty. */
   const bests = huntBestsOf(cs);
   /* THE ONE RECOMMENDATION (hunt-list.js): the server's levels, and the pay it sends for this company on every ground */
-  const rec = adviceOf(cs, list) || { ...recommendation([], list), levels: [] };
+  const rec = adviceOf(cs, list) || { ...recommendation([], list), levels: [], fresh: null };
   /* Until the player picks a line by hand the pick FOLLOWS the advice (lane/b-first-hour: the Cellar, picked for a
      Level 1 hero, stayed picked at Level 5 for the rest of the session while the coach sent the hero to the Thicket). */
   /* QA pass 15: a line picked by hand in an earlier opening (the Cellar at Level 1) that the company has since outgrown gives way to the advice
@@ -293,7 +295,7 @@ renderHunts.patch = function patchHunts(body, shown) {
   /* The how-to (not a running hunt) gives its room to the ground's page on the phone sheet. */
   cls(nowEl, 'is-hint', !now && !rejoin);
   /* The advice's two tags: the ground that pays most, and the one whose gear beats it. */
-  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? rec.row.hunt : null);
+  const step = gearStep(list, Math.min(...rec.levels), rec.said && rec.row ? (rec.fresh || rec.row).hunt : null);
   /* WHAT STAYS OUT OF THE FOLD: the advice and the gear step, the ground the window opened on, the plan's, where the hero or its party is or was,
      every ground it holds a record on, and a held tally's. A line pressed here never moves: the pick alone is no reason, it only stays shown */
   const plan = companyPlanOf(cs), kept = new Set([sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt,
@@ -302,7 +304,7 @@ renderHunts.patch = function patchHunts(body, shown) {
     IRON.body.patchGrounds(root, ctx, sc, { list, level, rec, tally, bests, size, lead: trains ? '' : rejoin && !rejoinOff(rejoin) ? t('hunts.party_at', { ground: huntName(rejoin) }) : lead, busy: !!now || !!rejoin || follower, current: now && !trains && !leaving ? now.huntId : null, next: plan && plan.planHunt,
       stay: new Set([sc.pick, sc.linked, plan && plan.planHunt, h && h.huntId, party && party.hunt]) });
   } else {
-    const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, step && step.hunt])), shut = !sc.farOpen;
+    const { near, far, past } = foldRows(list, level, kept, new Set([rec.row && rec.row.hunt, rec.fresh && rec.fresh.hunt, step && step.hunt])), shut = !sc.farOpen;
     rows(root.querySelector('.hw-hunt-list'), [...near, ...past, ...(far.length ? [FOLD, ...far] : [])], {
       key: (r) => r.hunt,
       build: (r) => element(ctx.doc, r === FOLD ? '<li class="hw-hunt-fold" role="presentation"><button type="button" class="hw-fold-go" data-hs-act="far"></button></li>' : lineHtml(r, ctx.glyphs)),
@@ -389,7 +391,7 @@ function patchPage(det, ctx, sc, v) {
   });
   const working = partyJobBlock(cs, ctx.peers()), yard = yardHold(cs, r.hunt);   // its boss before its tabs: the new page is measured with its rows in
   patchBoss(det, ctx, { hunt: r.hunt, party, now, pending: sc.pending || !!working, other: !!other, tab: sc.tab, out: !!out, job: working, yard });
-  if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, other: other ? other.name : null, pending: sc.pending }));
+  if (page) page.patchTabs(det, sc.tab, page.patchHeroes(det, ctx, { r, now, going, size, other: other ? other.name : null, pending: sc.pending }));
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
   patchAfter(det, v.shown || ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
@@ -436,8 +438,8 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
   /* THE LIST BY KEY (keys-2): Up and Down, Home and End pick a ground as a press does; Enter on the line presses the page's Enter.
      Every other key is the control's own or the shell's. */
   if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);
-  /* When the hunt ends: the one select on the page (its change, not a click). */
-  if (action === 'after' || action === 'after-wear' || action === 'after-keep') {
+  /* Completion Settings: the page's one select (its change, not a click) and the switches under it (hunt-after-pane.js). */
+  if (action === 'after' || action.startsWith('after-')) {
     const sc0 = scratchOf(shown.character);
     const again = () => renderHunts.patch(body, shown);
     return actAfter(shown, action, ev, el, (send) => runIntent(sc0, again, send, t('away.saving'), () => '', shown.character));
@@ -516,7 +518,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     return true;
   }
   /* An Enter the server took closes this window once its hunt section shows the hunt (patchHunts). */
-  const thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; repaint(); } }, told = toldWait(sc, repaint);   // (a friend hears of Bold first: go-ask.js)
+  const was = (huntOf(cs) || {}).sessionId, thenClose = (r) => { if (r && r.ok) { sc.closeOnHunt = true; sc.pressedOn = was; repaint(); } }, told = toldWait(sc, repaint);   // (a friend hears of Bold first: go-ask.js)
   if (actWorldBoss(ctx, action, repaint, (send, busy, done, close) => runIntent(sc, repaint, () => send(told), busy, done, cs).then(close ? thenClose : undefined))) return true;
   /* A CONFIRM OPENS IN VIEW (QA audit 2026-11-18 N3: the call-out's warning opened under the press, below the page's fold and cut by the
      Enter foot): the press brings it in view, its buttons at least (press-ack.js askToView, one rule for every window's question). */
@@ -543,7 +545,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     else if (!sc.pending) runIntent(sc, repaint, () => bringPartyHome(ctx.account, cs), t('hunts.moving'), () => t('hunts.party_home_done'), cs);
     return true;
   }
-  if (action === 'stop-training') { actStopTraining(ctx, sc, repaint); return true; }
+  if (Object.hasOwn(HOLD_ACTS, action)) { const on = sc.pick; HOLD_ACTS[action](ctx, sc, repaint, () => enterOn(on)); return true; }
   if (action === 'stop-jobs') { actStopJobs(ctx, sc, repaint, rejoinOf(partyMembershipOf(cs), null) !== sc.pick); return true; }
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }

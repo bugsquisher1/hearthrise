@@ -353,6 +353,15 @@ const DB_ARMS = {
     const h = await fold();
     if (h.added !== 30 || h.fuel !== 30 || h.again !== 0) bad.push('30 bones burned by hand fed the fire ' + JSON.stringify(h));
     await db.query('rollback to savepoint le_fold');
+    /* the minute job (2163-hearth-fire-late-saves.sql): a save that began 20 s ago may land after the job has read, so its instant is left to the next minute */
+    await db.query('delete from public.hr_hearth_fire_day');
+    await db.query("update public.hr_hearth_fire set folded_to = now() - interval '60 seconds', fuel = 0 where id");
+    const tick = await one(db, 'select public.hr_hearthrise_tick()');
+    await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, meta, at) values ($1, 0, 'combat', 'accrue', '{"flame":{"burned":{"bones":7}}}', now() - interval '20 seconds')`, [UID]);
+    const late = Number(await one(db, 'select public.hr_hearth_fire_fold(now())::text'));
+    if (!tick || tick.ok !== true || tick.lit !== 0) throw new Error('HARNESS: the minute job answered ' + JSON.stringify(tick));
+    if (late !== 7) bad.push('a save that landed as the minute job ran fed the fire ' + late + ' of its 7');
+    await db.query('rollback to savepoint le_fold');
     /* in a hunt: the settle's row, its burned Remains counted, what it kept and sold not */
     await row('combat', 'accrue', { flame: { burned: { bones: 12, big_bones: 5 }, sold: { bones: 99 } }, items: { bones: 40 } });
     const w = await fold();
@@ -690,6 +699,7 @@ const DB_MUTANTS = [
     find: "case when ev.sized_by = 'fire' then public.hr_hearthrise_pm(ev.event_id, x.starts) else ev.pm end", replace: 'ev.pm' },
   { arm: 'LE-FIRE', name: 'an unlit window pays the ceiling', fn: 'public.hr_hearthrise_pm(text,timestamp with time zone)',
     find: '(select r.floor_pm from public.hr_hearth_fire_rule r where r.id)', replace: '1250' },
+  { arm: 'LE-FOLD', name: 'the minute job reads up to now', fn: 'public.hr_hearthrise_tick()', find: "now() - interval '30 seconds'", replace: 'now()' },
   { arm: 'LE-FOLD', name: 'the fold passes over a burn by hand', fn: 'public.hr_hearth_fire_fold(timestamp with time zone)', find: "or (l.kind = 'shop' and l.intent like 'flame\\_burn:%')", replace: '' },
   { arm: 'LE-FOLD', name: 'the fold passes over what a hunt burned', fn: 'public.hr_hearth_fire_remains(text,text,jsonb)', find: "when p_kind = 'combat' and", replace: 'when false and' },
   { arm: 'LE-FOLD', name: 'the fire day cap is gone', fn: 'public.hr_hearth_fire_fold(timestamp with time zone)', find: 'v_new := least(v_cap, v_old + b.fuel);', replace: 'v_new := v_old + b.fuel;' },

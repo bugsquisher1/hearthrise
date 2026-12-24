@@ -36,7 +36,7 @@
 //                  opens the popup with its cost and says nothing about a Blessing
 //   DP-4 RELOAD IN TOWN  an ordinary end opens its summary; closed, the hunt bar leaves town. A reload
 //                  brings neither back and the Town / Home strip stands (the panel 2026-11-01, twice:
-//                  "Last hunt: Wickstead | Summary" in its place until Summary was pressed)
+//                  "Last Hunt: Wickstead | Summary" in its place until Summary was pressed)
 //   DP-5 BAR IN TOWN  a hunt bar left standing in town (a death's summary opens by no one) keeps the Town / Home
 //                  row, clear of the bar; a running hunt hides the row (Andy 2026-11-01: no way out of the house)
 //   DP-6 HERO SWITCH  a CLOSED summary, then a switch of the viewed hero: on the way back the "Last hunt" bar stays out of
@@ -48,7 +48,7 @@
 //                  (a phone: its one sheet); a summary already seen, left unclosed and the page loaded again since, does not open with them
 //   DP-8 OK STAYS ON SCREEN  at 667x375 with the longest why line the card scrolls, its answers do not (risk ruling, 2026-11-04 UTC).
 //   DP-9 THE PLATE BEHIND A WINDOW  with the popup up (a phone's sheet rule hides a RUNNING hunt's name), the bar
-//                  still reads "Last hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
+//                  still reads "Last Hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
 //   DP-10 A NEWER FIGHT  the Defeated card up (undismissed, as after a reload), the server's hunt section names a newer running session: the
 //                  card yields (QA pass 15 B: it sat over the next boss fight)
 //   DP-7 AN END ALREADY SEEN IS OVER  (party panel 2026-11-03) "Pip left the hunt, so Kell came home too", of a hero it ended off screen, stands
@@ -92,7 +92,7 @@ const ROW = { id: 777, at: '2026-10-17T12:29:58Z', hunt: 'millrace_sewer', sessi
   xp_lost: { melee: 40, level: 1200 }, saved: { level: 300 }, blessings: 2, level_from: FLOOR + 2, level_to: FLOOR + 1 };
 const WANT = {
   title: 'Tyler was killed by ' + MONSTERS.rat_king.name + ' in ' + HUNT_INDEX.millrace_sewer.name,
-  lost: 'You lost 1,200 Level XP and 40 ' + SKILLS_DEF.melee.name + ' XP.',
+  lost: '1,200 Level XP and 40 ' + SKILLS_DEF.melee.name + ' XP lost',
   level: 'You dropped from Level ' + (FLOOR + 2) + ' to Level ' + (FLOOR + 1) + '.',
   saved: '2 Blessings saved 300 Level XP and are now used up.',
   town: 'Back in town',
@@ -133,10 +133,10 @@ async function pure(base) {
   if (!/^No Blessing was active/.test(words(Object.assign({}, ROW, { saved: null })).saved)) fail(fails, 'DP-0 saved null does not say no Blessing was active');
   /* DP-0c BLESSINGS THAT FIRED READ AS FIRED (full-game audit 2026-11-18 A3: the Rat King took 8,710 Level XP after all three Blessings saved
      26,130, and the card read "No Blessings"; no press offered them again). The row's saving and count say what they saved and that they are
-     used up, and the press back to Shop → Services reads "Bless again"; a death with none held offers "Blessings". */
+     used up, and the press back to Shop → Services reads "Bless Again"; a death with none held offers "Blessings". */
   const king = words(Object.assign({}, ROW, { xp: 8710, xp_lost: { level: 8710 }, saved: { level: 26130 }, blessings: 3 }));
   if (king.saved !== '3 Blessings saved 26,130 Level XP and are now used up.' || /no Blessing/i.test(king.saved)) fail(fails, 'DP-0c three Blessings that fired read ' + JSON.stringify(king.saved));
-  if (king.bless !== 'Bless again') fail(fails, 'DP-0c the press after Blessings were used up reads ' + JSON.stringify(king.bless) + ', want "Bless again"');
+  if (king.bless !== 'Bless Again') fail(fails, 'DP-0c the press after Blessings were used up reads ' + JSON.stringify(king.bless) + ', want "Bless Again"');
   if (words(Object.assign({}, ROW, { saved: null, blessings: null })).bless !== 'Blessings') fail(fails, 'DP-0c a death with none held offers ' + JSON.stringify(words(Object.assign({}, ROW, { saved: null })).bless));
   const unpriced = words(Object.assign({}, ROW, { xp: null, xp_lost: null }));
   if (unpriced.lost !== '') fail(fails, 'DP-0 an unpriced death states a cost: ' + JSON.stringify(unpriced.lost));
@@ -310,7 +310,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           if (!r.modal || Math.abs(r.cx - r.vw / 2) > 40 || !r.inside) fails.push('DP-1 [' + tag + '] the popup is not a centred modal on screen: ' + JSON.stringify({ modal: r.modal, cx: r.cx, vw: r.vw, inside: r.inside }));
           words(r, fails, tag, 'DP-1');
           /* DP-1 A3 (audit 2026-11-18): the row's two Blessings were used up, so the press back to Shop → Services reads "Bless again" */
-          if (r.bless !== 'Bless again') fails.push('DP-1 [' + tag + '] after Blessings were used up the press reads ' + JSON.stringify(r.bless) + ', want "Bless again"');
+          if (r.bless !== 'Bless Again') fails.push('DP-1 [' + tag + '] after Blessings were used up the press reads ' + JSON.stringify(r.bless) + ', want "Bless Again"');
           if (!(r.minPx >= 12)) fails.push('DP-1 [' + tag + '] popup text at ' + r.minPx + ' px (under 12)');
           if (r.why !== WHY_IN_RANGE) fails.push('DP-1 [' + tag + '] the card never says what would have helped at the Level died at: ' + JSON.stringify(r.why));
           if (r.summary) fails.push('DP-1 [' + tag + '] the hunt summary opened over the death popup');
@@ -320,7 +320,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           /* DP-9 THE PLATE BEHIND A WINDOW (v0.2.131 gate, 922x423: an empty box with only Summary in it): over, the bar keeps its name. */
           const plate = await a.page.evaluate(() => { const g = document.querySelector('.ht-bar .ht-ground'), r = g && g.getClientRects().length ? g.getBoundingClientRect() : null;
             return { words: g ? g.textContent : null, w: r ? Math.round(r.width) : 0 }; });
-          if (!/^Last hunt: \S/.test(plate.words || '') || plate.w < 40) fails.push('DP-9 [' + tag + '] behind the popup the hunt bar names nothing: ' + JSON.stringify(plate));
+          if (!/^Last Hunt: \S/.test(plate.words || '') || plate.w < 40) fails.push('DP-9 [' + tag + '] behind the popup the hunt bar names nothing: ' + JSON.stringify(plate));
           /* DP-8 OK STAYS ON SCREEN: the smallest phone the game plays on, the longest why line (the card scrolls; its answers do not). */
           if (vp.height < 500) {
             await a.page.setViewportSize({ width: 667, height: 375 });
@@ -374,10 +374,10 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           await c.page.click(POP + ' .hdeath-more > summary');
           await c.page.click(POP + ' [data-hs-act="death-summary"]');
           if (!(await wait(c.page, () => !document.querySelector('[data-hs-win="death"]') && document.querySelector('[data-hs-win="hunt-summary"]'), null, 3000))) {
-            fails.push('DP-2 [' + tag + '] Hunt summary did not close the popup and open the hunt summary');
+            fails.push('DP-2 [' + tag + '] Hunt Summary did not close the popup and open the hunt summary');
           }
           await c.page.waitForTimeout(800);
-          if (!seenOf(s2).includes(SEEN)) fails.push('DP-2 [' + tag + '] Hunt summary did not store the dismissal');
+          if (!seenOf(s2).includes(SEEN)) fails.push('DP-2 [' + tag + '] Hunt Summary did not store the dismissal');
         }
         await c.ctx.close();
         /* DP-10 AN END CARD NEVER COVERS A NEWER FIGHT (QA pass 15 B: an undismissed Defeated card came back on every reload and sat over the next
@@ -409,7 +409,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           await d.page.waitForTimeout(300);
           if (/Enter anyway/i.test(await gold(d.page).catch(() => ''))) await press();   // what Enter asks first, it asks too
           const went = await wait(d.page, (q) => !document.querySelector(q), POP, 4000);
-          if (way !== 'Rejoin party' || !went || !d.s.calls.some((x) => x.name === 'hr_hunt_enter' && x.body.p_slot === 0 && x.body.p_hunt === ROW.hunt)) fails.push('DP-11 [' + tag + '] the gold press reads ' + JSON.stringify(way) + ', closed: ' + went + ', asked: ' + d.s.calls.slice(-5).map((x) => x.name));
+          if (way !== 'Rejoin Party' || !went || !d.s.calls.some((x) => x.name === 'hr_hunt_enter' && x.body.p_slot === 0 && x.body.p_hunt === ROW.hunt)) fails.push('DP-11 [' + tag + '] the gold press reads ' + JSON.stringify(way) + ', closed: ' + went + ', asked: ' + d.s.calls.slice(-5).map((x) => x.name));
           const s11 = scripted(true, older);
           s11.env[0].party = null;
           const f = await fresh(s11);
@@ -448,7 +448,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         }
         await e.ctx.close();
         /* DP-5 A HUNT BAR LEFT STANDING IN TOWN KEEPS THE TOWN / HOME ROW (Andy 2026-11-01: "the button's not there to go back").
-           A death's summary never opens by itself, so its bar stands in town ("Last hunt: ... Summary") until Summary is pressed and
+           A death's summary never opens by itself, so its bar stands in town ("Last Hunt: ... Summary") until Summary is pressed and
            closed; the row of Town / Home buttons shares its way out with the house and must stand under it. A running hunt hides the row. */
         const rowView = (page) => page.evaluate(() => {
           const box = (n) => { const r = n && n.getClientRects().length ? n.getBoundingClientRect() : null; return r ? { top: r.top, bottom: r.bottom } : null; };
@@ -612,7 +612,7 @@ const MUTANTS = [
   ['the card offers a ground to a hero who was in range (DP-11)', 'src/shell/death-popup.js', "g && g.gap > 0 ? t('death.change_ground')", "g ? t('death.change_ground')"],
   ['a party still hunting is no way back (DP-11)', 'src/shell/fallen.js', 'p.seats.some((s) => s.seat !== p.me && s.hunting) ? to(p) : null', 'false ? to(p) : null'],
   ['the way on opens nothing (DP-11)', 'src/shell/windows/death.js', "  if (action === 'death-way') ctx.show('hunts');\n", ''],
-  ['Rejoin party on the card walks nobody back (DP-11)', 'src/shell/windows/death.js', '{ rejoin(ctx, body); return true; }', '{ return true; }'],
+  ['Rejoin Party on the card walks nobody back (DP-11)', 'src/shell/windows/death.js', '{ rejoin(ctx, body); return true; }', '{ return true; }'],
   ['the Defeated card covers the next fight (DP-10, QA pass 15 B)', 'src/shell/death-popup.js', "h.sessionId !== showing.session && ctx.wm.isOpen('death')) {", 'h.sessionId !== showing.session && false) {'],
   ['a boss room\'s death reads the room\'s floor, not his Level (DP-0, QA audit 2026-11-18 N4)', 'src/shell/death-popup.js', 'gap: (boss && Number.isInteger(boss.level) ? boss.level : band[0]) - at };', 'gap: band[0] - at };'],
   ['OK scrolls off a phone on a long card', 'src/styles/summary.css', 'position: sticky; bottom: -10px; z-index: 1; ', ''],
@@ -631,7 +631,7 @@ const MUTANTS = [
   ['an older row is read as no Blessing', 'src/shell/death-popup.js', "    saved: row.saved === undefined ? ''\n", "    saved: row.saved === undefined ? 'You had no Blessing'\n"],
   ['the own death is a side line again', 'src/shell/alerts.js', 'own: true, log, ...deathLine', 'own: true, ...deathLine'],
   ['the projection drops the Blessing', 'src/session/character-sections.js', "      saved: !('saved' in r) ? undefined : isObj(r.saved) ? xpMap(r.saved) : null,", '      saved: undefined,'],
-  ['Hunt summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
+  ['Hunt Summary only closes', 'src/shell/windows/death.js', "  if (action === 'death-summary') ctx.show('hunt-summary');\n", ''],
   ['a reload stands a closed summary hunt bar back up in town', 'src/hunt-view/summary-recorder.js', 'const a = attach(cs); return a.closed === sessionId || closedCard(cs, sessionId);', 'const a = attach(cs); return a.closed === sessionId;'],
   ['a way home is a line beside the summary that says it (DP-7)', 'src/shell/widgets/alerts.js', '.filter((a) => !a.log)', ''],
   ['a seen end stays in the lines (DP-7)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],

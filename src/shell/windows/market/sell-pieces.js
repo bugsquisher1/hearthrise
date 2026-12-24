@@ -22,7 +22,6 @@ import { marketKey, answerLost } from '../../../session/market-gesture.js';
 import { refusalText } from '../../intent-words.js';
 import { pieceTitle } from '../../market-news.js';
 import { goldWords, feeOf } from '../../market-model.js';
-import { uiIron } from '../../../render/ui-skin.js';
 import { pieceLines, pieceSheet, pieceChips, lowestOther } from '../../market-pieces.js';
 import { pieceSuits } from '../../piece-suits.js';
 import { showTip, hideTip } from '../item-tip.js';
@@ -138,7 +137,9 @@ export function patchSellPieces(v, pane) {
   text(pane.querySelector('.hw-mk-kept'), !free.length && !keptPieces(sec) ? t('shop.pieces_none') : keptPieces(sec));
   cls(pane, 'is-paged', sc.paged && !!f.piece);
   cls(pane, 'is-bare', !free.length);
-  patchSheet(pane, v, free.find((p) => p.id === f.piece) || null);
+  /* a Rare whose listing's answer was lost may be on the Market already: its sheet stays for Try Again */
+  const held = sec && sc.gesture && sc.gesture.kind === 'plist' ? sc.gesture.piece : null;
+  patchSheet(pane, v, free.find((p) => p.id === f.piece) || (held && held === f.piece ? sec.pieces.find((p) => p.id === held) : null) || null);
 }
 
 /* ONE PRESS, ONE KEY. */
@@ -196,7 +197,7 @@ export function actSellPieces(o, action, ev, el) {
   if (ev.type !== 'click') return false;
   if (action === 'mp-chip') {
     const p = freePiecesOf(cs).find((x) => x.id === f.piece) || null;
-    const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null, uiIron(ctx.doc)).find((x) => x.chip === el.getAttribute('data-chip'));
+    const c = pieceChips(sc.rules, p, p ? lastPieceAsk(sc, p.id) : null).find((x) => x.chip === el.getAttribute('data-chip'));
     if (c) { f.pask = String(c.ask); repaint(); }
     return true;
   }

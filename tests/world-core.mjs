@@ -29,7 +29,7 @@
 //      in plain view)
 //   P  8-way A* never cuts a corner
 //   HL a ground's light (data/world/hunt-light.js): rows name hunt maps and tokens, the rim steps darker outward,
-//      the veil past a map is ragged along its edge and climbs outward to solid, pools stop at deep rock
+//      the veil past a map is ragged along its edge and climbs outward to solid (pools: tests/world-light.mjs)
 //   W  the Wang vertex grid melts lone tiles and keeps plains whole; a fill
 //      floor is laid in its cycle order
 //   G  scene routing (every ground, the Tower's included, shows the map it is fought on; the Tower's seats and slots stand on its
@@ -951,6 +951,25 @@ async function check(M) {
     };
     const four = huntAt([{ x: hs.hero.x + 1, y: hs.hero.y }]), alone = huntAt([]);
     ok('W5', four === '2,1,1,2' && alone === '2,2,2,2', 'a hunt on a 1366x641 page before the medallion, with it, with it hidden, and after a pick of the top step: a party x' + four + ', want 2,1,1,2; a hero alone x' + alone + ', want 2,2,2,2');
+    /* W5 A PANE CLOSED INSIDE A ZOOM CUT'S FADE (a hero switched, a hunt over): the cut's own timer finds no canvas and does nothing. */
+    {
+      let now = 0;
+      const due = [], big = Object.assign({}, win, { innerWidth: 1920, innerHeight: 1080, performance: { now: () => now } });
+      const b = M.canvasM.createCanvasBackend({ win: big, doc, book, images, tables, css: tone }), n = canvases.length, box = () => ({ left: 0, top: 0, width: 1920, height: 1080 }), cls = new Set();
+      b.mount({ appendChild() {}, getBoundingClientRect: box });
+      Object.assign(canvases[n], { getBoundingClientRect: box, classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c) } });
+      b.setMap(cellar); b.setInset({ left: 320, right: 280, top: 60, bottom: 116 });
+      const m = { x: hs.hero.x + 7, y: hs.hero.y }, frame = (fight) => { const st = { hero: hs.hero, mates: [m], foes: [], fight, t: now }; let k = 0; while (!b.ready(st) && k < 10000) k++; b.sync(st); };
+      frame([]);
+      big.setTimeout = (fn) => due.push(fn);
+      for (let i = 0; i < 100 && !cls.size; i++) { now += 100; frame([m, m]); }
+      const cut = cls.has('is-zoom-cut') && due.length > 0;
+      b.destroy();
+      let threw = null;
+      try { for (const fn of due.splice(0)) fn(); } catch (e) { threw = String(e); }
+      ok('W5', cut, 'CONTROL: no zoom cut was under way when the pane closed');
+      ok('W5', threw === null, 'a pane closed inside a zoom cut threw as the fade ran out: ' + threw);
+    }
     /* W5 A KITING PARTY IN THE REAL BACKEND (Tyler 2026-12-23; C15 has the rule): the tank stands still for a minute at 1920x1080 while a shooter steps out and back every 7 s.
        The World takes no step closer between two pulls, the tank's place on screen never jumps, and 25 s with the fight close brings the close-up back. */
     {
@@ -1206,7 +1225,7 @@ async function check(M) {
     ok('G6', />Training Defense at the Training Yard</.test(yard) && /data-world-go="training"/.test(yard) && !/World yet|Mill Cellar/.test(yard),
       'a yard session must say where the hero trains and open Training: ' + yard);
     const home = M.bannerM.unmappedBanner({ activeMonster: 'yard_dummy', _huntId: 'training_house_magic', playerName: 'Wren' }, town, mon) || '';
-    ok('G6', />Training Magic on the home dummy</.test(home), 'a house dummy session must say it trains at home: ' + home);
+    ok('G6', />Training Magic on the House Dummy</.test(home), 'a house dummy session must say it trains at home: ' + home);
     const ridge = M.bannerM.unmappedBanner({ activeMonster: 'wolf', _huntId: 'meadowbrook_thicket' }, town, mon) || '';
     ok('G6', /isn’t in the World yet/.test(ridge) && /data-world-go="hunt"/.test(ridge), 'a hunt with no map keeps its line: ' + ridge);
     /* G7 (lane/a-training-display): at 1440x900 the line sat 10 px off the stage's foot, under the action bar that the shell lays over
@@ -1534,13 +1553,14 @@ async function check(M) {
   /* HL A GROUND'S LIGHT (lane/camera-light 2026-12-07, src/data/world/hunt-light.js): every row names a hunt map and a
      --world-light-* token; the rim's bands step darker outward on whole px (each px its outermost band, the middle clear);
      past a map the veil is 0 inside, climbs with distance, is ragged along the edge (not one ruled line), carries the
-     first tile on and is solid by its end; a torch's pool stops at deep rock. */
+     first tile on and is solid by its end. A light's pool and the rock it stops at: tests/world-light.mjs. */
   fam('HL', () => {
     const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
     for (const [id, r] of Object.entries(HUNT_LIGHT)) {
       const row = rows[id];
       ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
       if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');
+      if (r.haze) ok('HL', new RegExp('--world-haze-' + r.haze[0] + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss) && r.haze[1] > 0 && r.haze[1] <= 0.15, id + ': haze ' + r.haze + ' has no --world-haze token, or is thick enough to hide a floor');
       if (r.rim) ok('HL', r.rim.at.length === r.rim.n.length && r.rim.at.every((a, i) => i === 0 || a > r.rim.at[i - 1]), id + ': rim bands must step outward');
       ok('HL', M.hl.lightOf(M.mapc.compileMap(row, tables)) === r, id + ': lightOf must answer its row');
     }
@@ -1562,12 +1582,6 @@ async function check(M) {
     let first = 0;
     for (let k = 1; k <= T; k++) first += d(-k, 40);
     ok('HL', first / T <= 3.2, 'veil: the first tile past the map must carry the ground on (mean ' + (first / T).toFixed(1) + ' of 16)');
-    /* the pools stop at deep rock: the Sewer's top rock row is cut, a floor cell never is */
-    const sewer = M.mapc.compileMap(rows.millrace_sewer, tables), runs = M.hl.rockRuns(sewer, M.terrain.MATERIALS);
-    const cut = new Set();
-    for (const [x, y, w] of runs) for (let i = x; i < x + w; i++) cut.add(i + ',' + y);
-    ok('HL', cut.has('0,0') && ![...cut].some((k) => { const [x, y] = k.split(',').map(Number); return sewer.mask[y * sewer.w + x] === 0; }),
-      'rock: the deep rock (0,0) must be cut and no floor cell: ' + runs.length + ' runs');
   });
 
   return fails;
@@ -1739,7 +1753,7 @@ const MUTANTS = [
   ['N', 'a boss\'s name steps up from his own bar', 'src/world/core/plates.js', [['q.unit !== p.unit && x - half', 'x - half']]],
   ['G4', 'the bleed badge floors at 11 px again', 'src/world/render/canvas-backend.js', [['const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr)), text = String(k.n)', 'const px = Math.max(Math.round(4.5 * zs), Math.round(11 * dpr)), text = String(k.n)']]],
   ['G3', 'sprites drawn over the roofs', 'src/world/render/canvas-backend.js', [
-    ['    for (const d of list.sprites) {\n      if (d.kind === \'unit\' && d.grey) blitUnit(g, d, view);\n      else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }\n    }\n', ''],
+    ['    for (const d of list.sprites) {\n      if (d.kind === \'unit\' && d.grey) blitUnit(g, d, view);\n      else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }\n      paint.panes(g, d, view, L.dusk);\n    }\n', ''],
     ['    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);', '    for (const d of list.sprites) blit(g, d, view);\n    g.globalAlpha = 1;\n    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);']]],
   ['N', 'the title is dropped from the plate', 'src/world/core/plates.js', [['const lines = p.title ? [p.text, p.title] : [p.text];', 'const lines = [p.text];']]],
   ['N', 'a two-line plate is placed as one line', 'src/world/core/plates.js', [['const tall = lines.length * px + (lines.length - 1) * PLATE_GAP;', 'const tall = px;']]],
@@ -1750,7 +1764,6 @@ const MUTANTS = [
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
   ['W5', 'a ground opens at x2 and cuts to its auto zoom later (the jumpy tower entry)', 'src/world/render/canvas-backend.js', [['        autoZoom(state, win.performance.now(), true);', '        void 0;']]],
   ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
-  ['HL', 'the pools ring the rock again (nothing cut)', 'src/world/core/hunt-light.js', [['    if (!m || !m.wall) return false;', '    return false;']]],
   ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],
   ['N', 'compose drops your own title', 'src/world/core/compose.js', [["title: state.title || null, kind: 'self'", "kind: 'self'"]]],
 ];

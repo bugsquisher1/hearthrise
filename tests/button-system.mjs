@@ -88,6 +88,8 @@ export const CONTROLS = Object.freeze({
   'bt-lb': 'row', 'bt-wing': 'choice', 'bt-tier': 'row',
   // its Hearth Chest (tower-iron/chest-view.js, iron-chest.css): a key's plate is the picked choice
   'ic-key': 'choice',
+  // All Heroes (all-heroes/imbue.js, all-heroes.css): an imbuement in the list, its name and effect in words, is a row pressed whole
+  'ah-im': 'row',
   // choices: a sunk well, lifted gold when picked (hunt.css .hh-seg is the general one)
   'hh-seg': 'choice', 'hw-cat': 'choice', 'tc-stoke': 'choice', 'tc-pick': 'choice', 'tk-wing': 'choice', 'tk-door': 'choice',
   'tk-key': 'choice', 'hv-powder': 'choice', 'tw-place': 'choice', 'hw-of-swatch': 'choice', 'hw-of-card': 'choice', 'hw-wd-tile': 'choice',
@@ -105,7 +107,7 @@ export const CONTROLS = Object.freeze({
   'dg-tab': 'tab',
   // the iron Character: a death's row, a dye's swatch and an outfit's or title's card
   /* the Talents window of the new interface (talents/iron*.js): a rank on the stone, one of two Talents, a Road or a saved build in a list, the switch of Auto-Allocate */
-  'itl-stop': 'choice', 'itl-option': 'choice', 'itl-choice': 'choice', 'itl-auto': 'choice', 'itl-back': 'row', 'itl-more': 'choice',
+  'itl-stop': 'choice', 'itl-add': 'choice', 'itl-option': 'choice', 'itl-choice': 'choice', 'itl-auto': 'choice', 'itl-back': 'row', 'itl-more': 'choice',
   'ic-death': 'row', 'ic-dye': 'choice', 'ic-card': 'choice',
   'hs-name': 'row', 'hr-who': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row', 'hw-fold-go': 'row', 'hmap-pin': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked

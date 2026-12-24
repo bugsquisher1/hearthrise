@@ -25,7 +25,7 @@ import { piecesOf, pieceById, unopenedOf, wornPieceOf } from '../../session/piec
 import { storePieces } from '../../session/piece-intents.js';
 import { openRare, setAutoOpen } from '../../session/rare-open.js';
 import { huntName } from '../../session/party-sections.js';
-import { moveStorageMany } from '../../session/storage-intents.js';
+import { moveStorageMany, giveItem } from '../../session/storage-intents.js';
 import { expandItemSlot } from '../../data/gathering.js';
 import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { statLines } from '../bag-model.js';
@@ -78,7 +78,7 @@ const STAGES = new WeakMap(), DRAWN = new WeakSet();   // DRAWN: the open window
 const stageOf = (ctx) => {
   const key = ctx.account || ctx.character;
   let s = STAGES.get(key);
-  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
+  if (!s) { s = holdAsks('hunt-summary', { pick: undefined, led: undefined, kind: null, opened: [], hold: new Set(), lay: [], from: null, broke: null, hero: null, tab: 'gear', loot: null, given: new Map(), lootLed: null, side: null, stow: [], wear: null, box: null, pending: false, msg: '', msgAt: null, asked: null }); STAGES.set(key, s); }
   return s;
 };
 const heroesOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : [ctx.character]).filter((o) => !!nameOf(o)).slice(0, 4);
@@ -144,8 +144,9 @@ export function verdictsOf(heroes, p, placed = !!p.worn) {
 }
 
 /* a piece that changes a hero's role (item-verdicts.js `build`) is a Trade-off nobody is led to (review 2026-12-23 H139: a shield no hero gains from
-   offered "Equip on Liss", the healer, "Removes Practice Staff") */
-const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build';
+   offered "Equip on Liss", the healer, "Removes Practice Staff"), and so is one that costs a hero more than it gives (playtest 2026-12-24: "Equip on
+   Maela" lit under Item Level −10, Magic Attack −4) */
+const leads = (v, k) => !!v && v.key === k && (v.row || {}).verdict !== 'build' && !((v.row || {}).score < 0);
 
 /**
  * THE HERO A NEWLY OPENED RARE STANDS ON, whose Equip the sheet offers: the one it is Recommended for, else one it is a Trade-off for (the hero on
@@ -368,6 +369,8 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
       prop(li.querySelector('.rr-res'), 'hidden', comparing); prop(li.querySelector('.rr-cmp'), 'hidden', !comparing);
       if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), most - tall); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
+  /* a short window: a hero's fourth line has the lines sit closer (report.css) */
+  cls(el.querySelector('.rr-facts'), 'is-close', comparing && !tall && [...el.querySelectorAll('.rr-facts dl')].some((d) => d.children.length + (d.nextElementSibling.hidden ? 0 : 1) >= LINES[0]));
   /* the presses under the sheet, for the hero lit on the stone */
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
   const n = wait.filter((x) => x.rarity === st.kind).length, who = heroes.find(on), v = who && verdicts.get(who.slot), loose = inked && !p.plain && !p.worn && !p.escrow && !going, can = loose && !!v && v.key !== 'no';
@@ -418,7 +421,7 @@ function patchGear(li, ctx, o, p, v, max) {
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
   const all = coming ? [] : swapFacts(o, p, row);
-  /* a low window has room for three: the Item Level gives way first, or the report grew 10 px at that hero and every square moved (EI-23) */
+  /* a low window keeps to three where it can: the Item Level gives way first (four others sit closer: report.css, EI-23) */
   if (row && row.levels && all.length > (lowOf(ctx) ? Math.min(max, LINES[0] - 1) : max)) all.shift();
   const cut = all.length > max ? max - 1 : all.length;
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));
@@ -509,6 +512,12 @@ export function actStage(ctx, el, action, target, repaint, pressed = null, sc = 
     if (!it || !from.length || st.pending) return true;
     runIntent(foot, repaint, async () => { let r = { ok: false, error: 'bad_intent' }; for (const o of from) { r = /** @type {any} */ (await moveStorageMany(ctx.account, o, [it], 'deposit')); if (!r.ok) return r; } return r; },
       t('summary.depositing'), () => t('bag.store_put_rare', { item: itemName(it) }), cs);
+    return true;
+  }
+  if (action === 'rare-give') {
+    /* one of the piece, into its hero's bag; the shelf then counts it there, and Equip is next */
+    const g = st.give, it = st.loot;
+    if (g && it && !st.pending) runIntent(foot, repaint, async () => { const r = await giveItem(ctx.account, g.from, it, 1, g.hero); if (r.ok) st.given.set(it, [...(st.given.get(it) || []), g.hero.slot]); return r; }, t('bag.giving'), () => t('bag.iv_given_to', { name: nameOf(g.hero) || '' }), g.from);
     return true;
   }
   if (action === 'rare-don') {

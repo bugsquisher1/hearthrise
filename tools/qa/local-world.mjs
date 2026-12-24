@@ -28,6 +28,7 @@
 //   openWorld({ tokenTtlS: 120 })                        // sign-ins run out after that many seconds (production: an hour) and a push topic is closed when its token does
 //   openWorld({ dayTurns: true })                        // waits TURN THE DAY at each UTC midnight they cross (world.turnDay below): a long bot run's day caps reset
 //   const p = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, touch: false, shots: 'art/review/x', scale: 1.25 });
+//   play({ engine: 'webkit', device: devices['iPhone 15 landscape'] }) is another browser engine on a device of Playwright's list (tools/qa/safari-walk.mjs).
 //   play({ locale: 'pt-BR' }) is a browser set to that language: the page opens in it (src/platform/language.js).
 //   await p.createHero('Marlow');  await p.enterHunt('mill_cellar');  await world.skip(30);  await world.wait(480);  await world.wait(480, { away: true });
 //   await world.days(1);  world.now();                   // a day skip (0 < n <= 31, fractions too); the server's clock, ms (tests/day-skip-world.mjs)
@@ -184,7 +185,7 @@ export async function moveClocks(tx, ms, how = {}) {
       where exists (select 1 from public.hunt_sessions s where s.id = t.taken_in and s.ended_at is null)`, [ms]);
   }
   /* History moves with the clock: an open session moved behind an ended one would read as the older (played 10-31: the
-     Thicket's analyzer showed the Cellar hunt that ended before it, "Hunt ended", after a skip of 25 minutes) */
+     Thicket's analyzer showed the Cellar hunt that ended before it, "Hunt Ended", after a skip of 25 minutes) */
   for (const s of (await tx.query(`select id from public.hunt_sessions where ended_at is not null`)).rows) {
     await moveRow(tx, 'hunt_sessions', s.id, ms, [...sessionClocks, 'ended_at'], []);
   }
@@ -860,6 +861,8 @@ export async function openWorld(o = {}) {
       if (driver.browser) await driver.browser.close().catch(() => {});
       for (const b of driver.scaled.values()) await (await b).close().catch(() => {});
       driver.scaled.clear();
+      for (const b of driver.engines.values()) await b.then((x) => x.close()).catch(() => {});
+      driver.engines.clear();
       push.close();
       server.closeAllConnections();
       await new Promise((r) => server.close(r));
@@ -885,7 +888,7 @@ export async function openWorld(o = {}) {
       if (lagMs < 100000) break;
       await db.query('delete from public.hunt_tick_lease');
       /* each fire stands for minutes of the hunt's time: the per-user `apply` window (240 a minute, hr_rate_ok) starts
-         afresh, or a party of one player's heroes trips it in seconds of skip and forfeits (played 10-31: two heroes of one
+         afresh, or a party of one player's Heroes trips it in seconds of skip and forfeits (played 10-31: two Heroes of one
          account in the Sewer ended "server" after six rate_limited refusals; on the 10 s tick they make ~12 a minute) */
       await db.query(`delete from public.hr_rate_counters where bucket = 'apply'`);
     }
@@ -895,13 +898,18 @@ export async function openWorld(o = {}) {
 }
 
 // ── THE DRIVER ───────────────────────────────────────────────────────────
-const driver = { browser: null, scaled: new Map(), contexts: new Set() };
+const driver = { browser: null, scaled: new Map(), engines: new Map(), contexts: new Set() };
 async function browserOf() {
   if (driver.browser && driver.browser.isConnected()) return driver.browser;
   const { chromium } = await import('playwright');
   const { launchOptions } = await import(pathToFileURL(join(ROOT, 'tests/_chrome.mjs')).href);
   driver.browser = await chromium.launch(launchOptions({ headless: true }));
   return driver.browser;
+}
+/* ANOTHER ENGINE (play({ engine: 'webkit' }), tools/qa/safari-walk.mjs): Playwright's own build of it, installed by `npx playwright install webkit`. */
+function engineOf(engine) {
+  if (!driver.engines.has(engine)) driver.engines.set(engine, import('playwright').then((pw) => pw[engine].launch({ headless: true })));
+  return driver.engines.get(engine);
 }
 /* A DISPLAY SCALE AS WINDOWS SETS ONE (125 %, 150 %): Chromium's own device scale (--force-device-scale-factor, the page
    the window's size), never DevTools' deviceScaleFactor. Measured 2026-11-16: the emulation lays a 6 px border out at 7 CSS px
@@ -917,14 +925,15 @@ function scaledBrowserOf(scale, viewport) {
   return driver.scaled.get(key);
 }
 
-async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1, locale = 'en-US' } = {}) {
+async function play(world, { account, viewport = { width: 1280, height: 720 }, touch = false, shots = null, scale = 1, locale = 'en-US', engine = 'chromium', device = null } = {}) {
   if (!/^[a-z0-9_-]{1,40}$/i.test(String(account || ''))) throw new Error('local-world: play({ account }) wants a plain name');
   /* scale: the display's devicePixelRatio (Windows laptops run 125-150 %: viewport 1536x864 at scale 1.25 is a 1920x1080
      panel); a touch screen keeps the emulation, which its viewport and touch need */
   const dpr = Number(scale) > 0 ? Number(scale) : 1;
   const real = dpr !== 1 && !touch;
-  const browser = real ? await scaledBrowserOf(dpr, viewport) : await browserOf();
-  const ctx = await browser.newContext(real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch, locale });
+  const browser = engine !== 'chromium' ? await engineOf(engine) : real ? await scaledBrowserOf(dpr, viewport) : await browserOf();
+  /* device: one of Playwright's own descriptors (a phone's or a tablet's size, scale, touch and browser name), in place of the three above */
+  const ctx = await browser.newContext(device ? { viewport: device.viewport, deviceScaleFactor: device.deviceScaleFactor, hasTouch: device.hasTouch, isMobile: device.isMobile, userAgent: device.userAgent, locale } : real ? { viewport: null, locale } : { viewport, deviceScaleFactor: dpr, hasTouch: !!touch, isMobile: !!touch, locale });
   driver.contexts.add(ctx);
   const errors = [], offsite = [];
   const local = new URL(world.origin).host;
@@ -1016,7 +1025,7 @@ async function smoke({ shots, viewport, touch, site }) {
     const flag = (await world.db.query(`select enabled from public.hr_flags where key = 'closed_mode'`)).rows[0];
     step('the local chain is open', flag && flag.enabled === false, JSON.stringify(flag));
     const p = await world.play({ account: 'smoke', viewport, touch, shots });
-    step('fresh account: created and signed in from the real screens', /Create hero/.test(await p.text()), (await p.text()).slice(0, 120));
+    step('fresh account: created and signed in from the real screens', /Create Hero/.test(await p.text()), (await p.text()).slice(0, 120));
     await p.shot('characters');
     await p.createHero('Smokey', 0, 'club', { task: true });
     const card = await p.page.waitForSelector('.hs-pointer[data-tutorial="to_the_cellar"]', { timeout: 20000 }).then(() => true, () => false);
@@ -1029,7 +1038,7 @@ async function smoke({ shots, viewport, touch, site }) {
     const open0 = await sql(`select id, hunt_id, settled_to, ended_at from public.hunt_sessions where ended_at is null`);
     step('the server holds the Mill Cellar hunt', open0 && open0.hunt_id === 'mill_cellar', JSON.stringify(open0));
     /* THE CELLAR ENDS ITS HUNT AT LEVEL 5 (src/data/hunt-grounds.js endsAtLevel; the board's 2026-11-19 complete balance look, change 1): the
-       fresh hero hunts on until it does. The end card opens by itself, says why, has no Hunt again and names the next ground, and its
+       fresh hero hunts on until it does. The end card opens by itself, says why, has no Hunt Again and names the next ground, and its
        button opens that ground in Hunts, where the second hunt goes: what a new player meets now. */
     /* (set v0.3.36) a fresh hero outgrows the Cellar in about 3 minutes (Kills 18, Level 1 -> 5), inside the first skip, so the skip that
        proves a hunting hero fights is the second hunt's, on a ground with no Level end (below) */
@@ -1048,7 +1057,7 @@ async function smoke({ shots, viewport, touch, site }) {
     const nextId = { 'Meadowbrook Thicket': 'meadowbrook_thicket', 'The Sewer': 'millrace_sewer' }[(/Next Hunting Ground (Meadowbrook Thicket|The Sewer)/.exec(summary) || [])[1]];
     /* why, in the card's own words (src/data/text/summary.js end_outgrown, summary-model.js), at the Cellar's Level */
     const why = (await import('../../src/data/text/summary.js')).SUMMARY_TEXT.end_outgrown.replace('{level}', '5');
-    step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt again',
+    step('the end card opens by itself: why, Recruit your party leads, the next ground beside it, no Hunt Again',
       ended && /Level XP/.test(summary) && summary.includes(why) && !!nextId
       && JSON.stringify(lead) === '["Recruit Party"]' && againOff,
       JSON.stringify({ againOff, lead, summary: summary.slice(0, 400) }));
@@ -1072,7 +1081,7 @@ async function smoke({ shots, viewport, touch, site }) {
     step('Go on alone: into town while a coach card waits, then Hunts on that ground', shown && (!town || town.summaryClosed),
       JSON.stringify({ town, picked: await p.page.evaluate(() => Array.from(document.querySelectorAll('.hw-hunt.is-picked')).map((li) => li.dataset.hunt).join()) }));
     /* A second hunt, on that ground, skipped further than the first one lasted: still the newest, so the analyzer reads IT (the skip moves
-       ended sessions too; without that the open hunt's entered_at fell behind the ended one's and read "Hunt ended"). */
+       ended sessions too; without that the open hunt's entered_at fell behind the ended one's and read "Hunt Ended"). */
     await p.page.click('.hw-hunt-enter');
     await p.page.waitForSelector('[data-hs-act="leave"]');
     const open1 = await sql(`select hunt_id from public.hunt_sessions where ended_at is null`);

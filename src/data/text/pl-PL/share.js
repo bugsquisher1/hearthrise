@@ -44,7 +44,7 @@ export const SHARE = {
   news_031_lead: 'Drogi są otwarte. Bohaterowie zdobywają punkty talentów, Rzadkie wypadają z Cechami, a sprzęt można hartować i nasycać.',
   news_031_talents: 'Talenty: 1 punkt na każdym Poziomie od Poziomu 2',
   news_031_traits: 'Cechy: Rzadkie wypadają z Cechą',
-  news_031_carry: 'Przenoszenie: przenieś Cechę na lepszy przedmiot',
+  news_031_carry: 'Przenoszenie Cech: przenieś Cechę na lepszy przedmiot',
   news_031_temper: 'Hart: w Sklepie, w Usługach, od Poziomu 40',
   news_031_imbue: 'Nasycenie: założona broń, napierśnik i hełm',
   news_beta_fresh: 'Przed otwartą betą wszyscy bohaterowie zostali usunięci. Konta zostały zachowane.',

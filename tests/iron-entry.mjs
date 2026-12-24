@@ -23,7 +23,7 @@
 //   IE-AWAY    a hero's gains are counted from the server's mark of the last look; a reload is no absence, and another hunt's kills are not claimed
 // Played in the real page by tests/iron-entry-world.mjs.
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { newestNotes } from '../tools/build-site.mjs';
@@ -65,7 +65,10 @@ async function pure(base) {
     }
     is('IE-KIT', C.firstGear('ranger').includes('bronze_arrows'), true, 'the Bow\'s arrows');
     is('IE-KIT', C.firstGear('ranger').includes('bronze_bolts'), true, 'the Crossbow\'s bolts');
-    is('IE-KIT', Object.fromEntries(C.firstSupplies()), { ...K.HERO_KIT, ...K.ACCOUNT_KIT }, 'the first hero\'s supplies');
+    /* the supplies are the lines the server pays that set (the newest generated kit file; hr_create_character__as) */
+    const kitFile = readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => /kit-lines\.generated\.sql$/.test(f)).sort().pop();
+    const lines = [...readFileSync(join(ROOT, 'supabase/migrations', kitFile), 'utf8').matchAll(/^ {2}\('(\w+)','(account|hero)',(\d+),[^\n]*?(?:null|array\[([^\]]*)\]::text\[\])\)[,;]$/gm)];
+    for (const set of Object.keys(K.STARTER_SETS)) is('IE-KIT', C.firstSupplies(set).map(String).sort(), lines.filter((l) => !l[4] || l[4].includes("'" + set + "'")).map((l) => l[1] + ',' + l[3]).sort(), set + '\'s supplies');
   }
 
   { // IE-SAYS
@@ -137,6 +140,7 @@ async function pure(base) {
 const MUTANTS = [
   ['IE-OWNER a rewritten tagline', 'src/data/text/entry.js', "tagline: 'Every adventure begins at the hearth.'", "tagline: 'Every adventure starts at the hearth.'"],
   ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
+  ['IE-KIT a Wand is promised whetstones', 'src/app/iron/create.js', "['tank', 'club', 'dual_axes'].includes(set)", 'true'],
   ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : []", '[]'],
   ['IE-SAYS an ability with no line', 'src/data/text/ability.js', "  does_harrow: '", "  does_harow: '"],
   ['IE-SAYS a line that claims a Chill', 'src/data/text/ability.js', 'powerful burst of fire.', 'powerful burst of fire and applies Chill.'],

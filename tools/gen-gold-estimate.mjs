@@ -45,7 +45,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE EARLY GROUND LEVELS (1642, owner 2026-12-22) are staged before it: the three grounds re-measured at their Levels and the gear-and-skill rule.
    Display and the Recommended tag only: no settle, purse or bound reads it. */
 /* 1679-coin-by-depth-estimate (systems audit, 2026-12-23, S-222): 1608 ships with v0.3.38; every open ground whose coin moved with the Depth fix. */
-export const OUT_NAME = '1944-weapon-abilities-gold-estimate.generated.sql';
+/* 1996-full-party-start (claude/party-start, 2026-12-24): 1944's rows as they stand, the opening step read from 1995's hr_danger_opens. */
+export const OUT_NAME = '1996-full-party-start-gold-estimate.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 
@@ -135,7 +136,7 @@ export function buildSql(r) {
 -- COST: per envelope, the party's seats (at most 5: a Level, a role and a set each), one pass of hr_danger_grounds and one array read a ground (a second, the own bar's,
 -- on a ground its Level is measured on and only where a hero plays a bar of its own). Every function is plpgsql: PostgreSQL 17 re-plans a SET-clause SQL body on every call
 -- (tests/settle-budget.mjs SB-3). No row written.
--- REVERSIBLE: re-apply 1060; drop hr_ground_pay and hr_ground_pay_rows.
+-- REVERSIBLE: re-apply 1944-weapon-abilities-gold-estimate.generated.sql, before anything 1995-full-party-start.sql made is dropped.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -239,11 +240,11 @@ end $fn$;
 -- ── §2 THE SECTION ───────────────────────────────────────────────────────────
 create or replace function public.hr_gold_estimate_view(p_user uuid, p_slot int)
 returns jsonb language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
-declare v_pid uuid; v_lv int; v_low int; v_n int; v_own int; v_role text; v_xp bigint; v_rate numeric; v_rest numeric; v_wage bigint; v_margin int; v_out jsonb := '{}'::jsonb; g record; p int[];
+declare v_pid uuid; v_lv int; v_low int; v_n int; v_own int; v_role text; v_xp bigint; v_rate numeric; v_rest numeric; v_wage bigint; v_out jsonb := '{}'::jsonb; g record; p int[];
 begin
   -- THE SECTION \`gold_estimate\` (${OUT_NAME}; 12-targets 22.5): what an hour of each ground pays THIS company. Its heroes: the party's seats, or this one. Its
   -- Level: the lowest. Its bar: how many heroes play a move their role's given bar (hr_hunt_role_rules) does not hold. Its depth: the step hr_danger_freeze
-  -- would open at (1105, 1117: the least over the seats of the held step less the margin, or the ground's floor). The client computes nothing.
+  -- would open at with every seat in (1995 hr_danger_opens). The client computes nothing.
   select ps.level_xp into v_xp from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot;
   if not found then return null; end if;
   v_xp := greatest(0, coalesce(v_xp, 0));
@@ -258,17 +259,12 @@ begin
     into v_n, v_low, v_own
     from (select m.user_id, m.slot, public.hr_hunt_role_of(m.user_id, m.slot) as role from public.hunt_party_members m where m.party_id = v_pid
           union select p_user, p_slot, v_role) s;
-  select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
   v_rate := (public.hr_char_xp_for_level(v_lv + 1) - public.hr_char_xp_for_level(v_lv))::numeric / (public.hr_danger_hours_for(v_lv) * 1000);
   -- the hours left in this Level: an hour that ends inside it is one rate, one that climbs past it walks the Levels (hr_level_xp_in)
   v_rest := (public.hr_char_xp_for_level(v_lv + 1) - v_xp) / (v_rate * 1000);
   v_wage := public.hr_wage(v_low);
   for g in
-    select d.hunt_id, greatest(0, coalesce(min(case when k.danger_held is null then coalesce(d.floor_step, 0) else k.danger_held - coalesce(v_margin, 0) end), 0))::int as open
-      from public.hr_danger_grounds d
-      cross join (select m.user_id, m.slot from public.hunt_party_members m where m.party_id = v_pid union select p_user, p_slot) s
-      left join public.hunt_density k on k.user_id = s.user_id and k.slot = s.slot and k.hunt_id = d.hunt_id
-     group by d.hunt_id order by d.hunt_id
+    select o.hunt_id, o.open from public.hr_danger_opens(p_user, p_slot, v_pid) o order by o.hunt_id
   loop
     p := public.hr_ground_pay(g.hunt_id, v_n, v_role, v_low, g.open, v_own);
     continue when p is null;

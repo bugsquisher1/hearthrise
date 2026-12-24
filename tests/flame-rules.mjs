@@ -124,7 +124,7 @@ async function pure(base) {
   const full = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 1000, band, () => bb);
   const two = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 667, band, () => bb);
   const off = C.walk({ height: 4000, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 0, band, () => bb);
-  if (!(full.height <= C.roomMpts(1) && full.height > C.roomMpts(1) - C.fuelWorthMpts(1, bb, bb) - 1 && full.units < 100000)) out.push('FR-7 Keep full did not stop at the room: ' + JSON.stringify(full));
+  if (!(full.height <= C.roomMpts(1) && full.height > C.roomMpts(1) - C.fuelWorthMpts(1, bb, bb) - 1 && full.units < 100000)) out.push('FR-7 Keep Full did not stop at the room: ' + JSON.stringify(full));
   if (!(two.height <= C.targetMpts(1, 667) && two.height > C.targetMpts(1, 667) - C.fuelWorthMpts(1, bb, bb) - 1 && two.units < full.units)) out.push('FR-7 Keep 2/3 did not stop at its share: ' + JSON.stringify(two));
   if (off.units !== 0 || off.height !== 4000 || Object.keys(off.burned).length) out.push('FR-7 Off burned ' + JSON.stringify(off));
   /* a drop goes on after the minutes that ended by then: the hunted minute before it decays the old height, never the new fuel */

@@ -21,8 +21,10 @@ import { huntOf, staminaOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { noticesOf } from '../session/party-sections.js';
 import { piecesOf } from '../session/piece-sections.js';
+import { createFindQueue } from '../session/find-hold.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { devicePref } from '../render/device-prefs.js';
+import { streamerOn } from '../render/streamer.js';
 import { playSound } from '../render/sound.js';
 import { t } from '../render/player-text.js';
 import { noticeLine } from './party-end-lines.js';
@@ -81,10 +83,14 @@ function tell(n) {
   } catch (e) { /* a browser that shows them only from a service worker: none */ }
 }
 
+/* A find still to fall in the hunt this page is drawing (beside another window, say) is told as it falls (src/session/find-hold.js). */
+const FINDS = createFindQueue();
+const unfallen = (n) => n.id.startsWith('piece:') && FINDS.hold(n.id, W.ctx.peers().find((cs) => cs.slot === n.slot), n.id.slice(6), () => { if (W) tell(n); });
+
 function judge(now) {
   const was = W.snaps.get(now.slot);
   W.snaps.set(now.slot, now);
-  if (was) for (const n of newsBetween(was, now)) tell(n);
+  if (was) for (const n of newsBetween(was, now)) if (!unfallen(n)) tell(n);
 }
 
 async function readAll() {
@@ -101,7 +107,7 @@ function people() {
   const social = W.ctx.account && W.ctx.account.social;
   if (!social) return;
   const unread = new Map(social.whispers.conversations().filter((c) => c.unread > 0).map((c) => [c.id, { name: c.name, last: (social.whispers.lines(c.tab).at(-1) || {}).id }]));
-  if (W.whispers) for (const [id, c] of unread) if (c.last !== undefined && (W.whispers.get(id) || {}).last !== c.last) tell({ id: 'whis:' + id + ':' + c.last, pick: 'whis', slot: null, text: t('setwin.dn_whisper', { name: c.name }) });
+  if (W.whispers) for (const [id, c] of unread) if (c.last !== undefined && (W.whispers.get(id) || {}).last !== c.last) tell({ id: 'whis:' + id + ':' + c.last, pick: 'whis', slot: null, text: streamerOn() ? t('setwin.dn_whisper_new') : t('setwin.dn_whisper', { name: c.name }) });
   W.whispers = unread;
   const on = new Map(social.friends.friends().map((f) => [f.id, f.online === true]));
   if (W.friends) for (const f of social.friends.friends()) if (f.online && W.friends.get(f.id) === false) tell({ id: 'friend:' + f.id + ':' + Date.now(), pick: 'friend', slot: null, text: t('setwin.dn_friend', { name: f.name }) });

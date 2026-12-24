@@ -883,7 +883,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           delete s.env.hunt_target_kind;
           await pushEnvelope(page, s);
           const why = await wait(page, (q) => { const e = document.querySelector(q);
-            return e && e.disabled && /^Still connecting…$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-val').textContent); }, SEL);
+            return e && e.disabled && /^Connecting…$/.test(e.closest('.hb-pl-first').querySelector('.hb-pl-val').textContent); }, SEL);
           if (!why) fails.push('HS-29 with no picks from the server the First target is not off with its reason: ' + JSON.stringify(await read()));
         }
       }
@@ -974,7 +974,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const wantLines = Object.entries(fx.xp).filter(([k]) => k !== 'level').sort((x, y) => y[1] - x[1])
           .map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), '+' + v.toLocaleString('en-US'), fx.skills[k].per_hour.toLocaleString('en-US') + '/h',
             /* …and its next level in, as the server sent it (eta_h hours; a maxed skill's 0 says nothing). */
-            fx.skills[k].eta_h > 0 ? 'next level in ' + Math.floor(fx.skills[k].eta_h) + ':' + String(Math.round(fx.skills[k].eta_h * 60) % 60).padStart(2, '0') + 'h' : '']);
+            fx.skills[k].eta_h > 0 ? 'next Level in ' + Math.floor(fx.skills[k].eta_h) + ':' + String(Math.round(fx.skills[k].eta_h * 60) % 60).padStart(2, '0') + 'h' : '']);
         const wantTotal = Object.entries(fx.xp).filter(([k]) => k !== 'level').reduce((t, [, v]) => t + v, 0).toLocaleString('en-US');
         if (JSON.stringify(training.lines) !== JSON.stringify(wantLines) || training.total !== wantTotal) {
           fails.push('HS-4 the premium Training tab shows ' + JSON.stringify(training) + '; the server sent ' + JSON.stringify({ wantLines, wantTotal }));
@@ -1050,7 +1050,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         if (!bar) fails.push('HS-10 a death ends the hunt and the top bar is gone (its Summary is the way back while the death popup holds the summary)');
         else if (!bar.death || bar.summaryWin || bar.leave || bar.details || !bar.summary) fails.push('HS-10 a hunt that is over still offers more than its summary: ' + JSON.stringify(bar));
         /* ...and names the hunt as the LAST one: the hero is in town (core-loop play 2026-10-30: "Wickstead" over Havora). */
-        else if (!/^Last hunt: \S/.test(bar.ground)) fails.push('HS-10 a hunt that is over is named as if the hero were there: ' + JSON.stringify(bar.ground));
+        else if (!/^Last Hunt: \S/.test(bar.ground)) fails.push('HS-10 a hunt that is over is named as if the hero were there: ' + JSON.stringify(bar.ground));
         s.env.hunt = hunted;
         delete s.env.death_log;
         /* HS-18 the rate that applies NOW: a hunt that is over no longer fights, so its in-fight regen is gone from the hub. */
@@ -1064,7 +1064,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         const live = await page.evaluate(() => { const n = document.querySelector('.ht-bar [data-hs-act="leave"]'); return !!n && n.getClientRects().length > 0; });
         if (!live) fails.push('HS-10 a running hunt shows no Leave hunt');
         const liveName = await page.evaluate(() => document.querySelector('.ht-bar .ht-ground').textContent);
-        if (/Last hunt/.test(liveName)) fails.push('HS-10 a running hunt is named as the last one: ' + JSON.stringify(liveName));
+        if (/Last Hunt/.test(liveName)) fails.push('HS-10 a running hunt is named as the last one: ' + JSON.stringify(liveName));
         /* HS-10b (visual gate v0.2.23 P1): the tutorial card of a hunting hero stands clear of the top bar (on the desktop in the
            left column since audit 2026-11-15 F1, hud-room.js dockCoach) and never covers it (Leave hunt is what the Cash in card points at); with a window open there is no card at all. */
         s.env.state = Object.assign({}, s.env.state, { level_xp: 0 });
@@ -1666,7 +1666,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await pushEnvelope(page, s);
         await page.waitForTimeout(300);
         const want = [
-          [0, 'mana', /^Needs 6 mana \(2 available\)$/, false],
+          [0, 'mana', /^Requires 6 mana \(2 available\)$/, false],
           [1, 'rune', /^You have no Fire rune\. Pick the store rune/, true],
           [2, 'none left', /^You're out of Cooked Trout\. Your next food or drink slot takes over\.$/, true],
           [5, 'store off', /^When this runs out, you leave the hunt\.$/, true],
@@ -1736,7 +1736,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           }, hunt);
         };
         const a = await card('mill_cellar');
-        if (!a || a.line !== 'Best 12,400 Level XP/h' || a.page.join('|') !== 'Best: 12,400 Level XP/h, balance 3,100 gp/h' || !(a.px >= 12)) {
+        if (!a || a.line !== 'Best 12,400 Level XP/h' || a.page.join('|') !== 'Best: 12,400 Level XP/h, 3,100 gp Profit/h' || !(a.px >= 12)) {
           fails.push('HS-24 the picker does not show the server’s personal bests: ' + JSON.stringify(a));
         }
         const none = await card('meadowbrook_thicket');
@@ -1745,7 +1745,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         s.env.hunt_bests = { min_ms: 600000, grounds: { mill_cellar: { party: { xp_h: 20500, balance_h: -450 } } } };
         await pushEnvelope(page, s);
         const b = await card('mill_cellar');
-        if (!b || b.line !== 'Best 20,500 Level XP/h' || b.page.join('|') !== 'Best: 20,500 Level XP/h, balance \u2212450 gp/h') {
+        if (!b || b.line !== 'Best 20,500 Level XP/h' || b.page.join('|') !== 'Best: 20,500 Level XP/h, \u2212450 gp Profit/h') {
           fails.push('HS-24 the picker is not replaced by the next envelope: ' + JSON.stringify(b));
         }
         if (errors.length) fails.push('HS-24 console errors: ' + errors.slice(0, 3).join(' | '));
@@ -2032,7 +2032,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await page.hover('.ca-run[data-run="food"] .ca-row[data-id="salted_lobster"]');
       const cmp = await page.evaluate(() => ({ vs: document.querySelector('.ca-vs').textContent, lines: Array.from(document.querySelectorAll('.ca-cmp li')).map((l) => l.textContent),
         pinned: (document.querySelector('.ca-pinned.is-on .ca-name') || {}).textContent, lead: document.querySelector('.ca-lead').textContent }));
-      if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gp a use', '2.5× the gold per HP'])
+      if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP per use', '+140 gp per use', '2.5× the gold per HP'])
         || cmp.pinned !== 'Salted Trout' || !/^Eat Salted Trout/.test(cmp.lead)) fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
       /* Scrolled, the run's heads stick UNDER the pinned pick, never behind it (Tyler 2026-12-06 "clunky when scrolling"). */
       const stick = await page.evaluate(() => { const w = document.querySelector('.ca-well'); w.scrollTop = 160;

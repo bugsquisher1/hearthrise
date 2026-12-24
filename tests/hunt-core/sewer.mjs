@@ -381,7 +381,7 @@ const cases = {
     const { TIME_BLOCKS } = await import(pathToFileURL(join(M.root, 'src/data/time-blocks.js')).href + V);
     const BLOCK = { available: true, price: blockPrice({ kind: 'hunt', level: 20, n: 1 }), blockMs: TIME_BLOCKS.hunt.blockMin * 60000 };
     const TOP_UP = 'Press + beside stamina to buy ' + BLOCK.blockMs / 3600000 + 'h for ' + BLOCK.price.toLocaleString('en-US') + ' gp';
-    const at = (charLevel, more) => M.tut.nextGoal({ charLevel, role: 'tank', skillLevel: charLevel, defenseXp: 90, land: { planted: 0, ready: {} }, inParty: false, gold: 0, slotCost: 50000, slotsOwned: 2, roster: roster(2), visited: new Set(), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null,
+    const at = (charLevel, more) => M.tut.nextGoal({ charLevel, role: 'tank', skillLevel: charLevel, defenseXp: 90, land: { planted: 0, ready: {} }, inParty: false, gold: 0, slotsOwned: 2, roster: roster(2), visited: new Set(), staminaMs: 28800000, refill: null, tally: { held: 1 }, home: null,
       /* the ground the Hunts window recommends (src/shell/hunt-list.js advisedHunt: the server's pay) */
       advised: charLevel < 5 ? 'mill_cellar' : 'wickstead', ...more });
     const THICKET = 'meadowbrook_thicket', WICK = 'wickstead', GLADE = 'mosslight_glade', WARRENS = 'coppercap_warrens', CUT = 'bellstone_cut';
@@ -1513,32 +1513,21 @@ const cases = {
     const towerSec = { hunt: 'the_burning_tower', rules: { room_size: 5, landing_every: 10, floor_limit_ms: 180000, landing_limit_ms: 600000, floor_top: 300 }, best_floor: 0, checkpoints: [0] };
     const towerOf = (sec) => tsb.tutorialFactsOf({ read: (k) => ({ state: { level_xp: M.xp.charXpForLevel(10) }, level: srvLevel(M, M.xp.charXpForLevel(10)), tower: sec })[k], slot: 0 }).towerBest;
     if (towerOf(towerSec) !== 0 || towerOf({ ...towerSec, best_floor: 23 }) !== 23 || towerOf(undefined) !== null) return 'through the envelope the Tower reads ' + JSON.stringify([towerOf(towerSec), towerOf(undefined)]);
-    /* WHAT GOLD BUYS (blind panel 11-03, 15k and "nothing says what's next"): once the purse can pay for the next hero, one read naming what exists at the server's prices, ahead of the House's own card; the House opens from it */
     const DEED = { name: 'House', gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] };
     const CHEST = { name: 'Millrace Crate', gold: 1500, items: [{ id: 'normal_log', qty: 40 }] };
-    const rich = (lv, gold, more, ...read) => ({ ...atL(lv, 'weighhouse', 'roll_of_honor', ...read), gold, slotCost: 15000, slotsOwned: 2, home: { owned: false, next: DEED }, chest: CHEST, ...more });
-    const purse = say(rich(M.tut.ROLL_LEVEL, 15000));
-    if (!purse || purse.id !== 'purse_goal' || purse.text !== 'Buy a House deed.' || !purse.gotIt || M.tut.coachWindow(purse) !== 'house') return 'with 15,000 gp the card reads ' + JSON.stringify(purse);
-    /* The hero is a saving goal now (lane/c-gold-matters): the card comes at the What next line's share of its price (a half) and says what is short, never "enough". */
-    if ((say(rich(M.tut.ROLL_LEVEL, 7499)) || {}).id === 'purse_goal') return 'the gold card came before the purse is a start on the next hero';
-    const saving = say(rich(M.tut.ROLL_LEVEL, 7500));
-    if (!saving || saving.id !== 'purse_goal' || saving.text !== 'Buy a House deed.') return 'saving for a hero the gold card reads ' + JSON.stringify(saving && saving.text);
-    if ((say(rich(M.tut.ROLL_LEVEL, 15000, {}, 'purse_goal')) || {}).id === 'purse_goal') return 'Got it does not pass the gold card';
-    if ((say(rich(M.tut.ROLL_LEVEL, 99999, { slotCost: null, slotsOwned: 5 })) || {}).id === 'purse_goal') return 'with no hero on offer the gold card still offers one';
-    if ((say(rich(M.tut.ROLL_LEVEL, 15000, { huntId: 'mosslight_glade' })) || {}).id === 'purse_goal') return 'the gold card came up in a hunt';
-    if ((say(rich(10, 15000)) || {}).id !== 'purse_goal') return 'at Level 10 with 15,000 gp the House\'s own card stands ahead of the gold card: ' + (say(rich(10, 15000)) || {}).id;
-    if ((say(rich(10, 15000, {}, 'purse_goal')) || {}).id !== 'home') return 'past the gold card at Level 10 the card is ' + (say(rich(10, 15000, {}, 'purse_goal')) || {}).id;
-    /* THE GOLD CARD FOR A CLUB HERO (walk-through 11-03; the bench cut, 2026-11-28: the Klub drops, so no club card stands ahead): a club hero
-       at Level 5 with the next hero's price meets the gold card as a sword hero does, and a second hero skips it, a read another hero has had */
-    const clubRich = { ...atClub, gold: 15000, slotCost: 15000, slotsOwned: 2, home: { owned: false, next: DEED }, chest: CHEST };
-    if ((say(R(clubRich)) || {}).id !== 'purse_goal') return 'a rich club hero at Level 5 meets ' + (say(R(clubRich)) || {}).id + ', not the gold card';
-    if ((say(R({ ...clubRich, weapon: 'practice_sword' })) || {}).id !== 'purse_goal') return 'a rich sword hero meets ' + (say(R({ ...clubRich, weapon: 'practice_sword' })) || {}).id;
-    const vetClub = { ...clubRich, roster: [{ slot: 0, level: kclub.reqLv, name: 'New', open: true, hunting: false }, { slot: 1, level: M.tut.KNOWN_LEVEL + 1, name: 'Old', open: false, hunting: false }], self: 0 };
-    if ((say(R(vetClub)) || {}).id === 'purse_goal') return 'a second hero is told what gold buys again';
+    /* A CARD THAT CAN NEVER SHOW (the gold card waited on a hero slot's price for weeks after slots went free): every fact the cards read is one the
+       session or the shell states */
+    const codeOf = (f) => readFileSync(join(M.root, f), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+    const stated = codeOf('src/session/tutorial-sections.js') + codeOf('src/shell/launcher-coach.js');
+    const asked = [...new Set([...codeOf('src/data/hunt-tutorial.js').matchAll(/\bf\.([a-zA-Z]+)/g)].map((m) => m[1]))], unstated = asked.filter((k) => !new RegExp('\\b' + k + '\\b').test(stated));
+    if (asked.length < 30 || unstated.length) return 'the cards read ' + asked.length + ' facts, and nothing states ' + (unstated.join(', ') || 'enough of them');
+    const rich = (lv, ...read) => ({ ...atL(lv, 'weighhouse', 'roll_of_honor', ...read), gold: 15000, slotsOwned: 2, home: { owned: false, next: DEED }, chest: CHEST });
+    if ((say(rich(10)) || {}).id !== 'home') return 'at Level 10 with 15,000 gp the card is ' + (say(rich(10)) || {}).id + ', not the House\'s';
     /* A CARD THAT ASKS NEVER WALLS: Hunt together (optimizer panel 11-03: "Next: Hunt together" for two days over a woodcutting alt) finishes on its Got it, and what is behind it comes */
-    const walled = { ...rich(M.tut.ROLL_LEVEL, 15000), roster: [{ slot: 0, level: 16, name: 'A', open: true, hunting: false }, { slot: 1, level: 1, name: 'Bree', open: true, hunting: false }], self: 0 };
+    const walled = { ...rich(M.tut.ROLL_LEVEL), roster: [{ slot: 0, level: 16, name: 'A', open: true, hunting: false }, { slot: 1, level: 1, name: 'Bree', open: true, hunting: false }], self: 0 };
     if ((say(walled) || {}).id !== 'party_own') return 'the Hunt together setup put up ' + (say(walled) || {}).id;
-    if ((say({ ...walled, read: new Set([...walled.read, 'party_own']) }) || {}).id !== 'purse_goal') return 'Got it does not pass Hunt together: ' + (say({ ...walled, read: new Set([...walled.read, 'party_own']) }) || {}).id;
+    const past = (say({ ...walled, read: new Set([...walled.read, 'party_own']) }) || {}).id;
+    if (past === 'party_own') return 'Got it does not pass Hunt together: ' + past;
     if (say({ ...atL(M.tut.ROLL_LEVEL, 'weighhouse'), huntId: 'mosslight_glade' }) && say({ ...atL(M.tut.ROLL_LEVEL, 'weighhouse'), huntId: 'mosslight_glade' }).id === 'roll_of_honor') return 'the Leaderboards card is up in a hunt';
     /* the Level hr_market_config opens at: a column default, or a top-level update of its one row, in any migration of the chain (the
        Weighhouse moved to Level 5 in market release 1: its migration sets it so) */
@@ -2588,8 +2577,8 @@ const mutants = [
   { name: 'the Tower card comes with the switch off', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "  tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,", '  tower_open: () => true,'],
       ['src/data/hunt-tutorial.js', '  tower_climbed: (p, f) => known(f.towerBest, (b) => b > 0),', '  tower_climbed: (p, f) => (f.towerBest || 0) > 0,']] },
-  { name: 'the gold card never comes', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "Number.isSafeInteger(f.slotCost) && f.slotCost > 0 && f.gold >= f.slotCost * SAVING_FROM : null),", "false : null),"]] },
+  { name: 'a card waits on a fact nothing states', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', "  tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined,", '  tower_open: (p, f) => f.towerBest !== null && f.towerBest !== undefined && f.slotCost !== 0,']] },
   { name: 'Hunt together walls the coach again', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when:", "'hunt_picker', { kind: 'any', of: [{ kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, when:"]] },
   /* THE WHOLE COMPANY, NOT ONE INVITE (lane/first-hour-rewrite, played 2026-11-23: done on the first invite, two recruits stood in town) */

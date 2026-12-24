@@ -29,6 +29,10 @@
 .hsum-reason { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink); line-height: 1.4; }
 .hsum-reason:empty { display: none; }
 .hsum-loss { margin: 4px 0 8px; color: var(--gold-2); font-size: var(--t-micro); white-space: pre-line; }
+/* "Why did we die?" and its answer (../shell/why-died.js) */
+.hsum-why { margin: 0 2px 10px; }
+.hsum-why > p { margin: 6px 0 0; font-size: var(--t-small); line-height: 1.45; color: var(--ink); }
+.hsum-why.is-told > p { margin-top: 0; }
 /* a Call out series: fights, wins and what the server charged, under the reason */
 .hsum-series { margin: 0 2px 8px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
 .hsum-series[hidden] { display: none; }
@@ -46,6 +50,8 @@
 .hsum-times > div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
 .hsum-times dt { font-weight: 700; color: var(--ink); }
 .hsum-times dd { margin: 0; text-align: right; color: var(--ink); }
+.hsum-party-note { margin: 6px 0 0; font-size: var(--t-small); color: var(--ink-2); }
+.hsum-party-note[hidden] { display: none; }
 .hsum-party-t { width: 100%; border-collapse: collapse; font-size: var(--t-small); font-variant-numeric: lining-nums tabular-nums; }
 .hsum-party-t th, .hsum-party-t td { padding: 3px 8px 3px 0; text-align: left; font-weight: 400; white-space: nowrap; }
 .hsum-party-t thead th { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); border-bottom: 1px solid var(--steel-sep); }
@@ -207,7 +213,6 @@
 .haway-carry-list { margin: 0 0 4px; padding: 0; list-style: none; }
 .haway-carry-line { margin: 0 0 4px; font-size: var(--t-small); line-height: 1.25; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-carry-line.is-no { color: var(--ink-2); }
-.haway-carry-msg { display: none; }
 /* NEEDS YOU (../shell/needs-you.js): at most three decisions, each its line and its one press */
 .haway-needs { margin: 0 2px 8px; }
 .haway-needs-list { margin: 0; padding: 0; list-style: none; }
@@ -248,7 +253,8 @@
   .hsum { display: block; }
   .hsum-card.is-on { display: flex; flex-direction: column; }
   .hsum-card > * { order: 3; }
-  .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason { order: 0; }
+  .hsum-card > .hsum-head, .hsum-card > .hres, .hsum-card > .hsum-reason, .hsum-card > .hsum-why { order: 0; }
+  .hsum-why > .hh-tool { min-height: 44px; }
   /* the steps come before the foot (the same list, stacked), so the first open step's gold press is the first thing under the reason */
   .hsum-card > .hsum-town { order: 1; }
   .hsum-foot { position: static; order: 1; margin: 0 0 8px; padding: 0; background: none; }

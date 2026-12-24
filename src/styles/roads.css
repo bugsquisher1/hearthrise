@@ -59,6 +59,11 @@
 .rw .is-mut { color: var(--ink-2); }
 .rw em { font-style: normal; }
 .rw-body .hs-sub { margin: 4px 0 0; }
+/* the two Talents of a choice stand side by side: one under the other, a phone showed the first alone */
+.rw-body.is-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rw-body.is-choice > :not(.rw-option) { grid-column: 1 / -1; }
+.rw-body.is-choice > .hs-sub { margin: 0; }
+.rw-body.is-choice > .rw-option { align-content: start; }
 .rw-option { gap: 2px; width: 100%; box-shadow: inset 0 0 0 1px var(--steel-sep); }
 .rw-option b { display: flex; justify-content: space-between; gap: 8px; color: var(--ink); }
 .rw-option span { display: block; }
@@ -70,6 +75,7 @@
 .rw :is(.hw-primary, .hh-tool) { margin: 0; }
 .rw-act p { color: var(--ink-2); font-size: var(--t-micro); }
 .rw-act b { color: var(--ink); }
+.rw-act p > span { display: block; color: var(--gold-2); font-variant-numeric: lining-nums; }
 .rw-acts { flex: none; display: flex; justify-content: flex-end; gap: 8px; }
 /* two presses share a narrow side: they shrink and take a second line, never the Road list's room */
 .rw .rw-acts > .hh-tool { flex: 1 1 0; min-width: 0; padding: 0 6px; font-size: var(--t-micro); letter-spacing: 0; line-height: 1.1; white-space: normal; }

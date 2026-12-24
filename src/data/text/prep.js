@@ -151,7 +151,7 @@ export const PREP_TEXT = Object.freeze({
   carry_none: 'Nothing to carry in',
   carry_line: '{have} in bag, {inHunt} in this hunt',
   carry_press: 'Carry {n}',
-  put_on_bar: 'Put on the bar',
+  put_on_bar: 'Add to Action Bar',
   putting_on_bar: 'Putting it on the bar…',
   /* A FOOD OR DRINK THE BAR NAMES, NONE CARRIED, SOME IN STORAGE (QA pass 7: a job's goods land in Storage and a hunt packs the bag):
      Before you go says where it is (src/shell/hunt-go.js supplyWords) and offers to move it into this hero's bag (one Storage move, the
@@ -160,7 +160,7 @@ export const PREP_TEXT = Object.freeze({
   plus_storage: '{n} in Storage',
   withdraw_storage: 'Withdraw {n} {item}',
   /* a store supply's price on a ground not yet entered: the ground's range (hunt-go.js onGround) */
-  price_range: '{from} to {to}',
+  price_range: '{from}–{to}',
   /* a store rune's or arrow's price buys a sheaf (supply-basics.js CHARGE_SHEAF) */
   per_casts: 'per {n} casts',
   per_shots: 'per {n} shots',
@@ -179,10 +179,10 @@ export const PREP_TEXT = Object.freeze({
   /* the store buys the food while the bag holds raw food a Cook job takes (src/shell/cook-next.js; critic audit 2026-12-11 P1-2) */
   go_cook: 'Cook {n} {item} in Work',
   go_bare_drink: 'Mana regenerates only between fights',
-  go_no_cast: 'Nothing to cast',
+  go_no_cast: 'No spells on the Action Bar',
   go_no_tamsin: 'Your Tamsin tasks don\'t count here. They count {counts}.',
   go_no_food_drink: 'Food and drink: none',
-  go_other_setup: 'Supplies: set by {setup}’s bar',
+  go_other_setup: 'Supplies: {setup}’s Action Bar',
   go_no_weapon: 'Weapon: none',
   go_no_stamina: 'Stamina: none',
   go_stamina_low: 'Stamina: {left} left',

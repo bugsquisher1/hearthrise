@@ -1,0 +1,15 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-LWVuClt -obiMl0H -pIPb2Se -vVtm13P 0EdO1Flt 0Id4r5is 0K0z2-7o 0OGgnryH 0TppiUW_ 0m-yix3D 0zBpArTb 1AE9vhaN 1RWRBMlR 1gyuBuxZ 1rVrKJSK 27jbbFuA
+2XqMu5-6 2fTi4slX 2mG8ARi2 3K0iHFZA 3OnshAqC 3uh_gDBs 4Uo_Pxub 4er0rhvn 53khlGyX 5Lyw8EJG 5U9JE6tW 5URXri5n 63hAwKuC 6J5JgY1m 6bWfSbm8 6f715oqg
+6syE-PPh 6t2-I2Nr 6xMD1ct0 7v8gSKjL 8Aiuytj5 8hCSCoaM 8r6jSesR 8zWBtGB_ 97wQ63c2 98yjjaol A5e536PS ArtzFl7M AyIKOVKT B3-4RV7O BDt9lGTn BEb1oGlv
+BVecWF_c CWeX2oHP CYAraoh1 CkevrlRb DKF9hxJW DXnMcFa7 D_5vfXB1 DbG2qaNL DimxqTYh DkADYe71 E4QExx6o E7cdjsJd En-sANUe EquJvXMA FUaT8DEC FY4vBcUn
+FZoOf78p FuAv4-Zm FxsnDouW Fz7M9PgU G84UC5d7 GTansf99 GkmikmEq GsrOelaw GuhSSfJo GwpzBxzy HjuLFnCv IPLhilsU IRChWT0m IXH4T6DG Ik2Fhk_U InA43rYV
+Jf1JAGMU JydnUNnL KRQjQCjd Kfe8bW3m Knl2133C Ky3atBgr LMicrKIk LmLJt2K9 M1ELPdBL MwlwOpAx NFZkQ0FZ NKPg0JHx OXe7ly1F PLQtBwG0 PURG2V0T PjGhT797
+PvNRQ0HQ Q-7V5IKR Q14egaEl Q7I_GJOQ Q8eqZlJ2 R8B-IYGc RdPT5znD Rd_wl-8w Ru__A5BU SJS2CWeo SdgaFUvX SnIDM7Jk SwUUC5Xj Sy1WqT8B T6_DbAbJ TAhUTBHq
+TOCD-R6l TVKYuLPi TfbSvTpB TrNlyaEp UJJyPjvF UZ4V77JV V1GQzXrX V3vBPaxf VBtwa_7I VEJXCXjW VFYoFIXw VHeVfns2 VZKEiXT1 VxHZuUnX W2x61VLP W8nS1hQL
+WeU761l8 XPi6ljwz XdRpMZmH Y2Wf8AtJ Y4o2EpbU YOR6sR5g Z2H_JHZI ZDGPAi8j ZUguzs1a ZsqscSHQ _-Q52hYJ _CXkgMp1 _OE1Yt1K _bGfCR38 _gkErfvQ _sPCbQDa
+aV9cv-8w agkMUegW bEcPFA8f bNwCFGQY bXTCocxR b_vvya1p be2mkgE5 chYf3Yg9 d9-dIvKG dpSC3qOZ eI4KjDj4 eJnHIBVS e_lAP6tt e_vEiVNF etMx9cmQ eyMqKURF
+gh2QwBHS ghjN9O2O hNyjrULs hc5O2Z4r hpTpR8y4 i3sHo13o i7v8nu4y iCCFajO4 iDb75uig iaum1NaU iiFM7V7- iwWYdYAb jRNRew4d kXZcAy0- kqpYE51a lgFmgbKV
+llSYXyDX ls_04A6M mma-irEC n93plivQ n_3WmL0y nbCbgS6d ng6Ni_Qd ntnJM1kP okZgJwk_ pGDkQju2 pn6zUTBt q4o5yjzf qLU2KpA- qq0iKQPo qxk3V9KK rNf4NGDq
+rbfQy8GJ sFReNCeM sSgksh4I sfzpnFjG tc1wyx_9 ts2_EyGq tzrRB54P uFEWUgaK uG0E5pFF uOKpnvQU uVAyJVfn uVS4OkWM uqcyJKND uyHd7yEt vGci9uBL vJ32Y3E2
+vo-3mP8a w3n-jV85 wEHe6d8O wFI0O8Ju wrJJD4k6 xJ2Yxhj4 xXd_igme x_umtL55 xgEGSt08 xkZOOqOX y0Tsj7KP zyb4K4qH

@@ -34,6 +34,7 @@ const SELF = new URL(self.location.href).pathname;
 const RELEASE_KEY = new URL('release-stamp', self.location.href).href;
 const FILL_AT_ONCE = 6;          // the fill runs behind a page the player is using
 const STORE_PATIENCE_MS = 8000;  // hung, not busy: on a busy disk the network path is slower still (it reads and writes the same disk)
+const HUNG_REST_MS = 60000;      // after one wait that long, how long the network alone answers: a load is rounds deep, and each round waited again
 
 /* ONE DEPLOY STAMPS ITS FILES OVER A FEW SECONDS. A file stamped this long before its own page's stamp came from an older deploy: a CDN
    or origin answered a new version with old bytes in the minutes around a release. The browser's own ten-minute copy of such a file
@@ -127,9 +128,10 @@ self.addEventListener('message', (event) => {
   if (keepList) event.waitUntil(keepAll(keepList).catch(() => {}));
 });
 
+let restUntil = 0;
 function inTime(asked) {
   let timer;
-  const late = new Promise((resolve) => { timer = setTimeout(resolve, STORE_PATIENCE_MS, null); });
+  const late = new Promise((resolve) => { timer = setTimeout(() => { restUntil = Date.now() + HUNG_REST_MS; resolve(null); }, STORE_PATIENCE_MS); });
   return Promise.race([asked, late]).finally(() => clearTimeout(timer));
 }
 
@@ -137,7 +139,7 @@ async function answer(event) {
   const req = event.request;
   let cache = null;
   let missing = false;   // the storage answered that it does not hold this file: the only time there is something to keep
-  try {
+  if (Date.now() >= restUntil) try {
     cache = await inTime(openCache());
     const hit = cache && await inTime(cache.match(req, { ignoreVary: true }));
     if (hit) return hit;

@@ -42,7 +42,7 @@ export const WIDGETS = {
   card_copied: 'Karta skopiowana',
   card_shared: 'Karta udostępniona',
   card_saved_to_downloads: 'Karta zapisana w pobranych',
-  card_failed: 'Nie udało się zrobić karty',
+  card_failed: 'Nie udało się utworzyć karty. Spróbuj ponownie.',
   alerts: 'Powiadomienia',
   dismiss: 'Zamknij',
   more: 'jeszcze {waits}',

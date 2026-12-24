@@ -23,6 +23,10 @@
 // some of the game half's modules cut its chunks in pieces (the hunt engine as a third entry: 25 files to the town became 31).
 // So each runtime entry is bundled with an import of the game half first (RUNTIME_AFTER): every module of the game half is
 // reached by it too, the game half's chunks stay whole, and the import is the page's own instance, already run.
+// WHAT A MODULE IMPORTS FOR ITS EFFECT RUNS FIRST (Sentry 2026-12-24: "player-text: no row sinks.guide_drillmaster" on v0.3.43). A late
+// surface's words join by `import '…/late/sinks.js'`, a bare import. esbuild carries a bare import to the ENTRY that reaches it, not to the
+// chunk its importer lands in, so a chunk that reads a word while it loads ran before the chunk that adds it, and the words were blank for
+// the session. bundleGame writes that import back on the importer's own chunk (`needs`); tools/build-site.mjs SITE-16 holds the served site to it.
 //   moduleGraph    the static and dynamic imports of any set of served modules, read by esbuild's own parser (minified
 //                  or not, comments never count): tools/build-site.mjs SITE-10 walks it.
 //
@@ -75,6 +79,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/depth-guide.js': 'src/shell/windows/hunts-depth.js imports the Depth Guide by URL the first time it opens under ?ui=iron',
   'src/shell/windows/report-stage.js': 'src/shell/windows/hunt-summary-iron.js imports the Hunt Report\'s stage by URL with the first report under the new interface',
   'src/shell/windows/recruit.js': 'src/shell/renderers.js imports Recruit Heroes by URL on the window\'s first open (?ui=iron)',
+  'src/shell/windows/all-heroes/index.js': 'src/shell/renderers.js imports All Heroes by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/cache.js': 'src/shell/renderers.js imports the Cache by URL on the window\'s first open (?ui=iron)',
   'src/shell/windows/report-parchment.js': 'src/shell/rare-square.js imports the parchment and the wax by URL when the first unopened Rare waits; the stage shares it',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',
@@ -293,6 +298,16 @@ export function cssRules(text) {
   return rows;
 }
 
+/** An import for its effect alone: `import './x.js';`. */
+const BARE_RE = /(?:^|;)[ \t]*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm;
+
+/** Whether `from` waits for `to` before it runs, by the static imports of `graph` (file -> files). Pure. */
+export function reaches(graph, from, to) {
+  const seen = new Set([from]);
+  for (const f of seen) for (const t of graph.get(f) || []) { if (t === to) return true; seen.add(t); }
+  return false;
+}
+
 /** The path from a site file's folder back to the site root ('' at the root, '../' a folder down). */
 const toRoot = (rel) => '../'.repeat(rel.split('/').length - 1);
 
@@ -307,6 +322,7 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
   const abs = (rel) => join(siteDir, ...rel.split('/'));
   const site = (p) => relative(siteDir, p).split(sep).join('/');
   const entries = [ENTRY, ...Object.keys(RUNTIME_MODULES)];
+  const needs = [];   // [module, what it imports for its effect alone], as the source has them
   const plugin = {
     name: 'hearthrise-site',
     setup(b) {
@@ -318,6 +334,7 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
       });
       b.onLoad({ filter: /\.js$/ }, (a) => {
         let text = read(site(a.path));
+        for (const m of text.matchAll(BARE_RE)) needs.push([site(a.path), posix.normalize(posix.join(posix.dirname(site(a.path)), m[1].split(/[?#]/)[0]))]);
         if (site(a.path) in RUNTIME_MODULES && !RUNTIME_BEFORE.includes(site(a.path))) {   // bundled after the game half (RUNTIME_AFTER): one line, ahead of its own imports
           const up = posix.relative(posix.dirname(site(a.path)), RUNTIME_AFTER);
           text = 'import ' + JSON.stringify(up.startsWith('.') ? up : './' + up) + ';\n' + text;
@@ -349,6 +366,17 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
     loads.set(out, o.imports.filter((x) => (x.kind === 'import-statement' || x.kind === 'dynamic-import') && !x.external).map((x) => x.path));
   }
   for (const f of files.keys()) if (!graph.has(f)) throw new Error('the bundle wrote ' + f + ' and its metafile does not name it');
+  /* each such import on its importer's own chunk, unless the chunk already waits for it. Everything that reaches a module reaches what it
+     imports, so the page was loading that chunk anyway, and no two chunks can come to wait for each other. */
+  for (const [from, to] of needs) {
+    const a = inputs.get(from), b = inputs.get(to);
+    if (!a || !b || a === b || reaches(graph, a, b)) continue;
+    if (reaches(graph, b, a)) throw new Error(from + ' needs ' + to + ' to run first, and ' + b + ' already waits for ' + a);
+    const spec = posix.relative(posix.dirname(a), b);
+    files.set(a, stampModule('import' + JSON.stringify(spec.startsWith('.') ? spec : './' + spec) + ';', version) + files.get(a));
+    graph.get(a).push(b);
+    loads.get(a).push(b);
+  }
   const signIn = new Set([ENTRY]);
   for (const f of signIn) for (const t of graph.get(f) || []) signIn.add(t);
   /* The game list is what the entry's literal import()s reach (the source's list, tests/module-preload.mjs MP-5). A chunk only a
@@ -356,7 +384,7 @@ export async function bundleGame(esbuild, siteDir, version, read = (rel) => read
   const reached = new Set([ENTRY]);
   for (const f of reached) for (const t of loads.get(f) || []) reached.add(t);
   const game = Array.from(files.keys()).filter((f) => f.startsWith(CHUNKS) && reached.has(f) && !signIn.has(f)).sort();
-  return { files, entries, signIn: Array.from(signIn), game, inputs };
+  return { files, entries, signIn: Array.from(signIn), game, inputs, needs };
 }
 
 /** src/app/game-modules.js as the bundled site serves it: the chunks behind the sign-in screen. */

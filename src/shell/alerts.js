@@ -74,7 +74,7 @@ import { askPastHunt } from '../session/past-hunt.js';
 import { jobDoneOf, titleNewsOf, renameNewsOf, notWornWatch } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
-import { pieceNewsOf, pieceNewsOver } from './piece-words.js';
+import { pieceNewsOf, pieceNewsOver } from './piece-words.js'; import { createFindQueue } from '../session/find-hold.js';
 import { piecesOf } from '../session/piece-sections.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
 import { tallyAskLines } from './tally-asks.js';
@@ -168,7 +168,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned, back, kille
   if (seatEnd) out.push({ id: seatEnd.id, kind: 'party', session: null, quiet: true, text: seatEnd.text });
   const run = h.ended && h.endReason === 'died' ? runRulesOf(h.huntId) : null;
   if (run) {
-    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log: log || runsOn(cs, home), ...partyEndFold(cs, h),
+    out.push(/** @type {any} */ ({ id: 'ended:' + h.sessionId, kind: 'ended', session: null, run: h.sessionId, quiet: viewed || told, own: true, log: log || runsOn(cs, home), ...(partyStillHunts(cs) ? null : partyEndFold(cs, h)),   // folded into "Party ended" only once no hero climbs on (playtest loop 14)
       text: run.family === 'catacomb' ? t('catacomb.alert_carried', { name: who(cs) }) : t('tower.alert_spat', { name: who(cs) }) }));
   } else if (h.ended && h.endReason === 'died') {
     if (!deathSeen(cs, h.sessionId)) out.push({ id: 'death:' + h.sessionId, kind: 'death', session: h.sessionId, quiet: told, own: true, log, ...deathLine(cs, who(cs), h, back) });   // who, to what, why and where now (fallen.js); on screen the popup says it, so the line is System chat's alone
@@ -222,7 +222,7 @@ export function createAlertCenter(account, opts) {
   const gearSeen = new Map();        // slot -> { session, ids: Set } the gear already in the open hunt's loot
   const heroUnit = new Map();        // slot -> { session, unit } the hero's unit the last read of its hunt named (display state)
   const jobSeen = new Map();         // slot -> the job this page last read running (trade-sections.js openJobOf)
-  const alerts = [];                 // newest first
+  const alerts = [], finds = createFindQueue();   // newest first; the finds still to fall in the World (find-hold.js)
   const taken = new Set();           // the ids said first and taken back for another hero's line
   const seen = new Map();            // slot -> Set of ids shown on this page
   const watching = new Map();        // slot -> [unsubscribe]
@@ -452,7 +452,8 @@ export function createAlertCenter(account, opts) {
     if (bold) now.push(bold);
     for (const c of [titleNewsOf(cs, (id) => wasSeen(cs, id)), renameNewsOf(cs, (id) => wasSeen(cs, id)), notWorn(cs)]) if (c) now.push(c);
     /* A Trait piece this hero just found (piece-words.js: the answer's hunt_settle.found, or a frame's fresh find), once a piece. */
-    now.push(...pieceNewsOf(cs, (id) => wasSeen(cs, id), who(cs), typeof cs.serverNow === 'function' ? cs.serverNow() : NaN));
+    now.push(...pieceNewsOf(cs, (id) => wasSeen(cs, id), who(cs), typeof cs.serverNow === 'function' ? cs.serverNow() : NaN)
+      .filter((c) => !c.id.startsWith('piece:') || !finds.hold(c.id, cs, c.piece.id, () => { if (watching.has(cs.slot) && fire(cs, c)) changed(); })));
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
@@ -594,6 +595,6 @@ export function createAlertCenter(account, opts) {
       /* a read that came while hidden (the viewed hero streams on for awayAfterMs) is still from before the absence: the catch-up is the one */
       for (const cs of account.characters()) if (returning.has(cs.slot) && Number.isFinite(cs.receivedAt)) heardWhenLeft.set(cs.slot, cs.receivedAt);
     },
-    destroy() { clearTimeout(cropTimer); offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
+    destroy() { finds.clear(); clearTimeout(cropTimer); offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },
   };
 }

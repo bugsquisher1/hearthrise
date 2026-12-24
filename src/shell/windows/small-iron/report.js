@@ -12,6 +12,7 @@ import { CHAT_TABS } from '../../../data/chat-channels.js';
 import { ITEMS } from '../../../data/items.js';
 import { inspectOf } from '../../../social/inspect.js';
 import { whisperTab } from '../../../social/whispers.js';
+import { streamerOn } from '../../../render/streamer.js';
 import { IK } from '../../../render/iron-kit.js';
 import { attr, cls, markup, prop, text } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -23,7 +24,9 @@ import { well, secHtml, markHtml, footHtml, closeBtn } from './parts.js';
 /** The line a report names as this page holds it: { words, tab } with the chat room's id, or null once it has scrolled out. Pure. */
 export function lineIn(social, r) {
   if (!r || !r.line) return null;
-  const whisper = r.line.kind === 'whisper', at = (l) => l.id === r.line.id;
+  const whisper = r.line.kind === 'whisper';
+  if (whisper && streamerOn()) return null;
+  const at = (l) => l.id === r.line.id;
   for (const tab of whisper ? [whisperTab(r.id)] : CHAT_TABS.map((x) => x.id)) {
     const l = (whisper ? social.whispers : social.chat).lines(tab).find(at);
     if (l) return { tab, level: l.level, words: l.parts.map((p) => (p.item ? '[' + ((ITEMS[p.item] || {}).n || p.item) + ']' : p.text)).join('') };
@@ -56,7 +59,7 @@ function seenOf(ctx, social, r, f, again) {
 }
 function whoHtml(ctx, social, r, f, again) {
   /* the line stays quoted once the form has shown it: a Block takes that player's lines out of the chat it was read from */
-  const line = f.line = lineIn(social, r) || f.line || null, seen = seenOf(ctx, social, r, f, again), level = seen ? seen.level : line ? line.level : null;
+  const line = f.line = lineIn(social, r) || (streamerOn() ? null : f.line) || null, seen = seenOf(ctx, social, r, f, again), level = seen ? seen.level : line ? line.level : null;
   return '<div class="sm-rp-head' + (seen && seen.look ? '' : ' is-bare') + '">' + (seen && seen.look ? '<i class="sm-face">' + faceHtml(lookOf({ outfit: seen.look.outfit, role: seen.role, dye: seen.look.dye })) + '</i>' : '')
     + '<div><b>' + esc(r.name) + '</b>' + (level === null ? '' : '<span>' + esc(t('heroes.strip_level', { level })) + '</span>') + '</div><em>' + esc(fromWords(r, line)) + '</em></div>'
     + (line ? well('<p>' + esc(t('annex.quote', { words: line.words })) + '</p>', 'is-quote') : '');
@@ -77,8 +80,8 @@ export function patchReport(host, ctx, { social, r, f }, again) {
   if (!open) { markup(at('.sm-rp-end'), endHtml(r, blocked)); return; }
   for (const input of root.querySelectorAll('[name="sm-rp-reason"]')) { prop(input, 'checked', input.value === f.reason); prop(input, 'disabled', busy); }
   const note = at('.sm-rp-note'), box = at('.sm-rp-block-on'), go = at('[data-hs-act="report-send"]');
-  /* another player's report starts with an empty note */
-  if (root.getAttribute('data-of') !== f.key) { attr(root, 'data-of', f.key); note.value = ''; box.checked = false; }
+  /* a new report starts with an empty note */
+  if (root.getAttribute('data-of') !== String(f.n)) { attr(root, 'data-of', f.n); note.value = ''; box.checked = false; }
   prop(note, 'readOnly', busy);
   text(at('.sm-note'), t('annex.of_max', { n: note.value.length, most: REPORT_NOTE_MAX }));
   attr(at('.sm-rp-block'), 'hidden', blocked ? '' : null);

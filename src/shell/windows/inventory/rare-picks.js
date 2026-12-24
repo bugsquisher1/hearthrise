@@ -5,6 +5,8 @@
 // the same `sel` set. A cell of identical Rares is one pick and stands for all of them, as a stack does.
 //   rareShown(st)          the free Rares the open tab shows, as the bag draws them (iron.js): { all, n, list }
 //   orderOf(st)            what a gesture ranges over, in the grid's order: the Rares' cells, then the stacks (today's look: the stacks)
+//   copiesOf(free, p)      `p` and the Rares of its cell, `p` last: a sale stopped half way leaves the cell where it stands
+//   breakAll(...)          ONE hr_piece_break a Rare, stopping at the first the server refuses
 //   pickedRares(st)        { cells, pieces }: the picked cells still in the bag, and every piece they stand for
 //   rarePlan(st)           what a sale of them comes to: { list, total, unpriced, over } (the server's prices, its sales left today)
 //   planStands(st, plan)   is every Rare of a sale still free at the price it was asked at?
@@ -13,10 +15,11 @@
 // Only the server's answer moves anything on screen, and it judges each ask again.
 // ════════════════════════════════════════════════════════════════════════
 import { t } from '../../../render/player-text.js';
+import { refusalText } from '../../intent-words.js';
 import { itemName } from '../../widgets/bits.js';
-import { pieceName, standingWord } from '../../piece-words.js';
+import { pieceName, standingWord, traitWords } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
-import { sellPiece, storePieces } from '../../../session/piece-intents.js';
+import { sellPiece, breakPiece, storePieces } from '../../../session/piece-intents.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
 import { stackPieces } from './doll.js';
 import { chestVerbs } from './piece-acts.js';
@@ -29,14 +32,19 @@ export const rareKey = (id) => RARE + id;
 
 const free = (st) => (piecesOf(st.cs) ? freePiecesOf(st.cs) : []);
 
-/** The free Rares the open tab shows (All and Gear), by name when a search is on: they stand in the bag's grid, before the stacks. */
+/** The free Rares the open tab shows (All and Gear), by name or Trait when a search is on: they stand in the bag's grid, before the stacks. */
 export function rareShown(st) {
   const { list, n } = stackPieces(free(st));
   const q = st.sc.query.trim().toLowerCase(), on = st.group === 'all' || st.group === 'gear';
-  return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base)).toLowerCase().includes(q)) : [] };
+  return { all: list.length, n, list: on ? list.filter((p) => !q || (standingWord(p) + ' ' + pieceName(p) + ' ' + itemName(p.base) + ' ' + traitWords(p)).toLowerCase().includes(q)) : [] };
 }
 
 export const orderOf = (st) => (st.group ? rareShown(st).list.map((p) => ({ id: rareKey(p.id) })).concat(st.shown) : st.shown);
+
+export function copiesOf(free, p) {
+  const l = Array.from(stackPieces(free).of.values()).find((x) => x.some((y) => y.id === p.id)) || [];
+  return l.filter((x) => x.id !== p.id).concat(p);
+}
 
 export function pickedRares(st) {
   if (!st.group || !Array.from(st.sc.sel).some((k) => k.startsWith(RARE))) return { cells: 0, pieces: [] };
@@ -57,10 +65,14 @@ export function planStands(st, plan) {
   return plan.list.length <= piecesOf(st.cs).sellLeft && plan.list.every((p) => now.get(p.id) === p.sell);
 }
 
-/** "3 stacks, 5 Rares", either alone, or one Rare by its name. */
+/* a Signature or a Very Rare is never counted as a Rare: "2 Rares" sold a Signature for 27,154 gp unseen (playtest 2026-12-24) */
+const KINDS = Object.freeze([['signature', 'bag.signatures_n'], ['very_rare', 'bag.very_rares_n'], ['rare', 'bag.rares_n']]);
+const kindOf = (p) => (p.rarity === 'signature' || p.signature ? 'signature' : p.rarity === 'very_rare' ? 'very_rare' : 'rare');
+
+/** "3 stacks, 1 Signature, 5 Rares", the best first, or one piece by its name. */
 export function pickWords(stacks, pieces) {
   if (!stacks && pieces.length === 1) return pieceName(pieces[0]);
-  return [stacks ? t(stacks === 1 ? 'bag.stacks_one' : 'satchel.stacks', { n: stacks }) : '', pieces.length ? t('bag.rares_n', { count: pieces.length }) : ''].filter(Boolean).join(', ');
+  return [stacks ? t(stacks === 1 ? 'bag.stacks_one' : 'satchel.stacks', { n: stacks }) : '', ...KINDS.map(([k, key]) => { const count = pieces.filter((p) => kindOf(p) === k).length; return count ? t(key, { count }) : ''; })].filter(Boolean).join(', ');
 }
 
 async function putRares(st, part, chest) {
@@ -68,9 +80,11 @@ async function putRares(st, part, chest) {
   return storePieces(st.account, st.cs, part, true);
 }
 
-/** Stacks first: they are refused whole when Storage is full, and then nothing has moved. Answers { ok, count, stacks, pieces }. */
+/** Stacks first: they are refused whole when Storage is full, and then nothing has moved. Answers { ok, count, pieces }, the stacks and Rares that went
+    in, with `stopped`, the refusal that ended it after something had; a refusal of the first ask is the answer. */
 export async function putAway(st, ids, pieces, chest) {
   let count = 0;
+  const put = [];
   if (ids.length) {
     const r = await moveStorageMany(st.account, st.cs, ids, 'deposit', chest);
     if (!r.ok || !pieces.length) return r;
@@ -79,10 +93,14 @@ export async function putAway(st, ids, pieces, chest) {
   for (let i = 0; i < pieces.length; i += PUT_MAX) {
     const part = pieces.slice(i, i + PUT_MAX);
     const r = await putRares(st, part, chest);
-    if (!r.ok) return r;
+    if (!r.ok) return count || put.length ? { ok: true, count, pieces: put, stopped: r } : r;
+    put.push(...part);
   }
-  return { ok: true, count, pieces };
+  return { ok: true, count, pieces: put };
 }
+
+/** The line after a deposit with Rares in it: what moved, and why the rest didn't. */
+export const putWords = (r, cs) => t('bag.put_away_all', { what: pickWords(r.count, r.pieces) }) + (r.stopped ? '. ' + refusalText(r.stopped, cs) : '');
 
 /** `lines`: the stacks' sale. Answers { ok, paid } with `stopped`, the refusal that ended it after something was sold; a refusal of the first ask is the answer. */
 export async function sellPicked(st, lines, rares) {
@@ -98,6 +116,17 @@ export async function sellPicked(st, lines, rares) {
     paid += p.sell; sold = true;
   }
   return { ok: true, paid };
+}
+
+/** Answers { ok, n: how many broke down } with `stopped`, as sellPicked does. */
+export async function breakAll(st, rares) {
+  let n = 0;
+  for (const p of rares) {
+    const r = await breakPiece(st.account, st.cs, p);
+    if (!r.ok) return n ? { ok: true, n, stopped: r } : r;
+    n++;
+  }
+  return { ok: true, n };
 }
 
 /** The selection's size as the bar counts it: stacks and Rares' cells. */

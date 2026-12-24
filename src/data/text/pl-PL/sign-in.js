@@ -27,6 +27,7 @@ export const SIGN_IN = { src: {
   'A new version is ready. Reload to update.': 'Jest nowa wersja. Odśwież, aby zaktualizować.',
   'Reload': 'Odśwież',
   'Email': 'E-mail',
+  'Hidden by Streamer Mode': 'Ukryty w trybie streamera',
   'Password': 'Hasło',
   'Type it again': 'Wpisz je jeszcze raz',
   'Creating an account means agreeing to the {x} and the {x2}.': 'Zakładając konto, akceptujesz dokumenty: {x} i {x2}.',

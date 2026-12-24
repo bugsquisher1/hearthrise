@@ -124,15 +124,15 @@ const rowOn = (id) => !has('--no-rows') && (!ONLY || ONLY.test(id));
    the fee never stops the job: the row's rate is the question here, not the fresh hero's purse. */
 const rich = (a) => q(`insert into public.account_wallet (user_id, gold) values ($1, 1000000) on conflict (user_id) do update set gold = 1000000`, [a.uid]);
 const nodes = [['woodcutting', TREES], ['mining', ROCKS], ['fishing', FISH_SPOTS]];
-const heroes = [];
-for (let i = 0; i < SAMPLES; i++) heroes.push(await account('smith' + 'abcdefgh'[i]));
+const Heroes = [];
+for (let i = 0; i < SAMPLES; i++) Heroes.push(await account('smith' + 'abcdefgh'[i]));
 const report = { commit: process.env.HR_COMMIT || null, samples: SAMPLES, hours: HOURS, gather: [], bench: [], away: [], careers: [], hunts: [] };
 
 // ── GATHER ───────────────────────────────────────────────────────────────
 for (const [skill, list] of nodes) for (const n of list) {
   if (n.req > MAX_REQ || !rowOn(n.id)) continue;
   const rows = [];
-  for (const a of heroes) {
+  for (const a of Heroes) {
     await newDay(a);
     await emptyBag(a);
     await setSkill(a, skill, n.req);
@@ -160,7 +160,7 @@ for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) for (const rec of l
   const ins = recipeInputs(rec);
   const jobs = Math.ceil((HOURS * 3600000) / pacedActionMs(rec.ms)) + 50;   // enough stock that the stock never ends the window
   const rows = [];
-  for (const a of heroes) {
+  for (const a of Heroes) {
     await newDay(a);
     await emptyBag(a);
     await setSkill(a, skill, rec.req);
@@ -193,7 +193,7 @@ for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) for (const rec of l
 
 // ── AWAY ─────────────────────────────────────────────────────────────────
 if (has('--away')) for (const [skill, id, prod, level] of [['mining', 'iron_rock', 'iron_ore', 26], ['woodcutting', 'oak_tree', 'oak_log', 15]]) {
-  const a = heroes[0];
+  const a = Heroes[0];
   for (const [label, hours, steps] of [['away, one 8 h window', 8, 1], ['active, 8 h in 10 min windows', 8, 48], ['away, 24 h', 24, 1]]) {
     await newDay(a);
     await emptyBag(a);
@@ -209,7 +209,7 @@ if (has('--away')) for (const [skill, id, prod, level] of [['mining', 'iron_rock
 
 // ── CAREERS ──────────────────────────────────────────────────────────────
 if (has('--careers')) for (const [skill, list] of nodes) {
-  const a = heroes[0];
+  const a = Heroes[0];
   await emptyBag(a);
   await setSkill(a, skill, 1);
   let hours = 0, gold = 0, xp = await xpOf(a, skill);
@@ -247,7 +247,7 @@ function kitOf(L, role) {
 }
 if (has('--hunts')) for (const [ground, L, role] of [['mill_cellar', 4, 'tank'], ['meadowbrook_thicket', 10, 'tank'], ['wickstead', 13, 'tank'], ['mosslight_glade', 24, 'tank'], ['mosslight_glade', 24, 'mage']]) {
   const rows = [];
-  for (const a of heroes) {
+  for (const a of Heroes) {
     a.token = (await a.login()).access_token;
     await newDay(a);
     await emptyBag(a);
@@ -306,7 +306,7 @@ if (has('--chains')) {
   ];
   for (const c of cycles) {
     const rows = [];
-    for (const a of heroes) {
+    for (const a of Heroes) {
       await newDay(a); await emptyBag(a);
       for (const [s, l] of Object.entries(c.skills)) await setSkill(a, s, l);
       await rich(a);
@@ -323,7 +323,7 @@ if (has('--chains')) {
   }
   /* (the whole forge, rock to Iron Hatchets to the shop, retired with the weapon recipes: lane/d-drop-homes 2026-11-18, Tyler: no bench makes a weapon) */
   /* The same Iron Bar with the Forge's first rung owned: the tax comes off and the room's speed goes on, the whole of what the 75,000 g buys. */
-  const owned = heroes[0];
+  const owned = Heroes[0];
   const offer = SHOP_OFFERS.find((o) => o.id === 'room.forge.1');
   for (const o of [SHOP_OFFERS.find((x) => x.id === 'property.homestead'), SHOP_OFFERS.find((x) => x.id === 'property.farmstead'), offer]) {
     await rich(owned);
@@ -379,7 +379,7 @@ if (has('--market')) {
   const on = readFileSync(new URL('../../supabase/migrations/2027-02-14-market-on.sql', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   await world.db.exec('begin;\n' + on + '\ncommit;');
   await q('update public.hr_market_config set min_level = 1 where only_row');
-  const [seller, buyer] = heroes;
+  const [seller, buyer] = Heroes;
   report.market = [];
   for (const id of ['copper_ore', 'iron_ore', 'iron_bar', 'oak_plank', 'steel_bar', 'cooked_herring', 'cooked_trout', 'iron_hatchets', 'bronze_axe', 'scored_earth_rune', 'bronze_arrows', 'chalked_earth_rune']) {
     const rule = (await q('select listable, why, floor_each::int as floor, ceiling_each::text as ceiling, book::int as book from public.hr_market_items where item_id = $1', [id]))[0];

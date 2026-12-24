@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (playtest 2026-12-24: 716 Health in town, 931 in the hunt; claude/project-thread-1eg5by): hr_vitals_of counts the hero's own Talents, and a Talent change in town leaves the hero whole. After 1946. EDGE-ORDER: either. No backfill: a hero in town reads short of its new maximum until its next gear or Talent change or hunt's end. Undo: hr_vitals_of from 1155, drop trigger hr_town_hp_talents, function hr_talent_hp_bp, table hr_talent_health."
+}

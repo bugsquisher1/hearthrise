@@ -23,6 +23,7 @@ export const HOUSE_TEXT = Object.freeze({
   /* A step's cost, line by line, against the bag and the Storage. */
   held_none: 'none in bag',
   held_none_anywhere: 'none in bag or Storage',
+  held_hunting: '{held}, {count} in the hunt bag',
   held_bag: '{count} in bag',
   held_storage: '{count} in Storage',
   held_both: '{bag} in bag + {storage} in Storage',
@@ -61,7 +62,7 @@ export const HOUSE_TEXT = Object.freeze({
 
   /* A room. */
   rung_named: '{rung}, {level} of {rungs}',
-  rung_first: 'Rung {level}',
+  rung_first: 'Tier {level}',
   rung_next: 'rung {rung}',
   room_not_built: 'Not Built',
   room_opens_with: 'Requires {tier}',
@@ -108,7 +109,7 @@ export const HOUSE_TEXT = Object.freeze({
   works_lead: 'Yard decorations. No stat bonuses.',
   works_count: '{owned} of {count}',
   works_next: 'Next: {name} for {price}',
-  works_all: 'Every work built',
+  works_all: 'All Works Built',
   works_day_cap: 'Daily build limit reached ({n}). Resets in {left}.',
   works_short: 'Cost: {price}. Available Gold: {purse}.',
   /* the works rule's switch (1103-works-rule-switch.sql): the server's rule, shown once the works card was answered */
@@ -124,7 +125,7 @@ export const HOUSE_TEXT = Object.freeze({
   dummy_next: 'Next Unlock: {price} gp',
   dummy_needs_home: 'Requires the {home}',
   dummy_need: 'Need {gold} more',
-  dummy_in_use: 'In use: {who}',
+  dummy_in_use: 'In Use: {who}',
   dummy_confirm: 'Unlock {skill} on the dummy for {price} gp?',
   dummy_buying: 'Unlocking…',
   dummy_bought: 'Dummy now trains {skill}',

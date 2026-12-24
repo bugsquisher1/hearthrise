@@ -75,7 +75,7 @@ export const TRAINING = {
   gear_still_open: 'Przedmiot treningowy już działa',
   gear_none_held: 'Brak w torbie i Magazynie',
   dummy_all: 'Wszystkie umiejętności odblokowane',
-  dummy_short: 'Następne ulepszenie: {price} gp (Złoto: {purse})',
+  dummy_short: 'Następne ulepszenie: {price} gp (dostępne złoto: {purse})',
   time_hours: '{count} [godzina|godziny|godzin]',
   time_minutes: '{count} [minuta|minuty|minut]',
   time_both: '{hours} {minutes}',

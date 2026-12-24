@@ -79,6 +79,7 @@ import { CONFIGURE } from './configure.js';
 import { ABILITY } from './ability.js';
 import { BENCH } from './bench.js';
 import { CHESTS } from './chests.js';
+import { ALLHEROES } from './allheroes.js';
 import { MOUNTS } from './mounts.js';
 import { ROADS } from './roads.js';
 import { HOUSE } from './house.js';
@@ -198,6 +199,7 @@ const SURFACES = {
   ability: ABILITY,
   bench: BENCH,
   chests: CHESTS,
+  allheroes: ALLHEROES,
   mounts: MOUNTS,
   roads: ROADS,
   house: HOUSE,

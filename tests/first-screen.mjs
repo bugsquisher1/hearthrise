@@ -32,7 +32,7 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
 /* FS-1 */
 {
   const menu = LAUNCHER_GROUPS.find((g) => g.id === 'menu');
-  check('FS-1', !!menu && JSON.stringify((menu.account || []).map((p) => p.app)) === '["characters","sign-out"]', 'the Menu group holds Hero list and Sign out (' + JSON.stringify(menu && menu.account) + ')');
+  check('FS-1', !!menu && JSON.stringify((menu.account || []).map((p) => p.app)) === '["characters","sign-out"]', 'the Menu group holds Hero List and Sign Out (' + JSON.stringify(menu && menu.account) + ')');
   check('FS-1', LAUNCHER_GROUPS.filter((g) => g.account).length === 1 && menu.account === MENU_ACCOUNT, 'one group holds them, the catalogue\'s one list');
   /* the row drawn with the Menu open: a fake window manager and a shell element the menu press needs */
   const h = hero();
@@ -45,8 +45,8 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
   const box = html.slice(html.indexOf('data-hs-group-box="menu"'));
   const at = (q) => box.indexOf(q);
   check('FS-1', at('class="hs-launch-menu"') > 0 && at('data-app="characters"') > at('data-hs-open="settings"') && at('data-app="sign-out"') > at('data-app="characters"'),
-    'the open Menu draws its windows, then Hero list, then Sign out');
-  check('FS-1', /role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="sign-out">[^]*?Sign out</.test(box) && /Hero list</.test(box),
+    'the open Menu draws its windows, then Hero List, then Sign Out');
+  check('FS-1', /role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="sign-out">[^]*?Sign Out</.test(box) && /Hero List</.test(box),
     'each is a menu line the arrows walk, with its words');
   const shut = renderLaunchers(Object.assign({}, ctx, { wm: { openIds: () => [], rows: () => SHELL_WINDOWS } }));
   check('FS-1', !/data-app="sign-out"/.test(shut), 'a shut Menu draws neither');
@@ -76,6 +76,10 @@ const hero = (residue = {}) => ({ slot: 0, read: (k) => (k === 'level' ? LV : nu
   check('FS-3', s.length === 1 && s[0].who === '' && s[0].body === 'The Hearth burns', 'the player\'s tab, a notice with no speaker (' + JSON.stringify(s) + ')');
   check('FS-3', JSON.stringify(peekLines(social('combat'))) === JSON.stringify(g), 'the Combat log is the window\'s: the plate reads Global');
   check('FS-3', peekLines(null).length === 0, 'no social side: no lines');
+  /* FS-3 GO (playtest loop 19): a townsperson's "take me there" on the plate is a link of its own, so a press on it opens the ground, not Chat */
+  const crier = { id: 'c1', name: 'Tamsin', parts: [{ text: 'Wolves are thick in the Thicket.' }, { text: ' ' }, { text: 'Open Meadowbrook Thicket', goto: { win: 'hunts', find: 'meadowbrook_thicket' } }] };
+  const go = peekLines({ chatTab: null, chat: { lines: () => [crier], shows: () => false } })[0];
+  check('FS-3', go.body === 'Wolves are thick in the Thicket.' && !!go.go && go.go.words === 'Open Meadowbrook Thicket' && /hunts/.test(go.go.key), 'a crier\'s link is its own press (' + JSON.stringify(go) + ')');
   const opened = [];
   const acted = renderChatPeek.act({ wm: { open: (id) => opened.push(id) } }, null, 'peek-open', { type: 'click' });
   check('FS-3', acted === true && opened.join() === 'chat', 'a press opens the window');

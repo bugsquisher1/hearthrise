@@ -356,6 +356,9 @@ async function wordsFails(root, fill = false) {
   if (!there.test(src)) out.push('the tip\'s Comes from reads: ' + src);
   if (!there.test(shortLine.where) || !shortLine.short) out.push('the House\'s short pelt line reads: ' + shortLine.where);
   const heldLine = costLines(step, 50000, [{ id: 'bear_pelt', qty: 5 }], []).lines.find((l) => l.key === 'bear_pelt');
+  /* the cache tester: what is out on the hunt is named beside a short line, never counted (the server builds from bag and Storage) */
+  const outLine = costLines({ gold: 1, items: [{ id: 'cooked_shrimp', qty: 10 }] }, 9, [], [], [{ id: 'cooked_shrimp', qty: 144 }]).lines.find((l) => l.key === 'cooked_shrimp');
+  if (!outLine || !outLine.short || !/none in bag or Storage, 144 in the hunt bag/.test(outLine.label)) out.push('a short line with 144 on the hunt reads ' + JSON.stringify(outLine && outLine.label));
   if (heldLine.where) out.push('the House tells a hero holding the pelts where to get them: ' + heldLine.where);
   if (page !== '' || F.bigPullParts(GLADE, () => null).length) out.push('the Glade\'s page still says a harder hunt summons the bear: ' + page);
   const { ITEM_DESC } = await imp('src/data/item-descriptions.js');
@@ -409,6 +412,7 @@ async function wordsFails(root, fill = false) {
 }
 const WORD_TREES = ['src/shell', 'src/render', 'src/session', 'src/utils', 'src/net', 'src/platform', 'src/app', 'src/social', 'src/world', 'src/hunt-view'];
 const WORD_MUTANTS = [
+  { name: 'the House forgets what is out on the hunt', edits: [['src/shell/windows/house.js', 'held: short && out.get(it.id) ?', 'held: false ?']] },
   { name: 'the source lists every catalogue creature again', edits: [['src/shell/hunt-ground-facts.js', "return droppedByWords(first.names, groundName(first.g))", "return 'Dropped by ' + listWords(Object.values(MONSTERS).filter((m) => (m.drops || []).some((d) => d && d.id === item)).map((m) => m.name), 99) + ' at ' + groundName(first.g)"]] },
   { name: 'the tip drops the harder hunt (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return t('hunting.only_a_harder_hunt_at_summons_the'", "return '' && t('hunting.only_a_harder_hunt_at_summons_the'"]] },
   { name: 'the tip says a party summons it again (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "return t('hunting.only_a_harder_hunt_at_summons_the'", "return 'Only a party or a harder hunt at ' + t('hunting.only_a_harder_hunt_at_summons_the'"]] },
@@ -423,7 +427,7 @@ const WORD_MUTANTS = [
   { name: 'the page lists the drops in parentheses again (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "const said = bigPullOf(hunt).map((m) => t('hunting.the', { name: m.name }));", "const said = bigPullOf(hunt).map((m) => t('hunting.the', { name: m.name }) + ' (Bear Pelt)');"]] },
   { name: 'the page\'s name is no link (the bear in the fill rows)', fill: true, edits: [...FILL_BEAR, ['src/shell/hunt-ground-facts.js', "{ words: m.name, target: link ? link(m.id) : null }", "m.name"]] },
   { name: 'the Bear Pelt\'s description says a party brings it again', edits: [['src/data/item-descriptions.js', "heavy pelt, from Mosslight Glade.", "heavy pelt, from a party or a harder hunt at Mosslight Glade."]] },
-  { name: 'the monster page says a party brings a creature again', edits: [['src/data/text/monster.js', "how_pull: 'only a harder hunt summons it',", "how_pull: 'only with a party or a harder hunt',"]] },
+  { name: 'the monster page says a party brings a creature again', edits: [['src/data/text/monster.js', "how_pull: 'summoned only on harder hunts',", "how_pull: 'only with a party or a harder hunt',"]] },
   /* lane/c-brook-bear: the ruling's own claim, and the page that has to follow it by itself */
   { name: 'the bear back in the fill rows: a hero alone on Normal meets none', edits: FILL_BEAR },
   { name: 'the page sends a hero to a party for a creature that stands there', edits: [['src/shell/hunt-ground-facts.js', '.filter((id) => !here[id]).sort()', '.filter(() => true).sort()']] },

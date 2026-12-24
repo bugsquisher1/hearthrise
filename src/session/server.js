@@ -200,7 +200,8 @@ export function createServerLink(o) {
       if (o.watch) o.watch.failed(ask);
       return { ok: false, status: 0, error: !res && unsent ? 'offline' : 'network', closed: false };
     }
-    if (o.watch) o.watch.answered(ask);
+    /* A 5xx that is no word of the database's (the server down behind its gateway, 2026-12-24) reached nobody: the line says so, as for a cut call. */
+    if (o.watch) o.watch[lostAnswer({ status: res.status, body }) ? 'failed' : 'answered'](ask);
     if (res.status < 500) keys.wake();
     const closed = isClosedAnswer(res.status, body);
     if (closed && body.code === BANNED_CODE) banned = true;

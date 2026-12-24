@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/step-back.mjs — A RELEASE THAT CHANGES TABLES IS UNDONE WHOLE, WITH NOTHING PLAYERS DID SINCE LOST.
+//
+//   node tests/step-back.mjs            the replayed chain, a keep, a planted release that does every hard thing, play, the step back
+//   node tests/step-back.mjs --mutate   the same with each part of the step back taken out: each must go red
+//
+// ci-step: db-replay-9 | Step back - a release that drops tables is undone whole, and play since it stays
+// ci-run: node tests/step-back.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/step-back.mjs --mutate
+//
+// mutant-anchors: none — --mutate takes steps out through tools/lib/step-back.mjs BACK_STEPS
+//
+// WHY (2026-12-24). tools/rollback.local.mjs puts function bodies back. A release that drops a table those bodies read could not be undone but
+// from a backup, up to a day old. tools/lib/step-back.mjs keeps what the release changes and puts it back in one transaction. The planted
+// release drops, adds and reshapes on the chain's own tables, so the comparison runs over every object the live database has.
+// ════════════════════════════════════════════════════════════════════════
+import { isMain } from './_is-main.mjs';
+import { bootReplay, closeReplays } from './schema-replay.mjs';
+import { catalogueTables, keepSql, backSql, BACK_STEPS, KEEP_SCHEMA } from '../tools/lib/step-back.mjs';
+
+const U = '00000000-0000-4000-8000-00000057e9b0';
+/* the chain's end plus what the planted release will take away */
+const BEFORE = `
+create table public.hr_sb_map (id text primary key, n int not null default 3 check (n > 0));
+alter table public.hr_sb_map enable row level security;
+create policy sb_read on public.hr_sb_map for select to authenticated using (n > 0);
+revoke all on public.hr_sb_map from anon, authenticated;
+grant select on public.hr_sb_map to authenticated;
+comment on table public.hr_sb_map is 'the old map';
+insert into public.hr_sb_map values ('a', 1), ('b', 2);
+create table public.hr_sb_row (id text primary key, was int, kind text not null default 'x' check (kind in ('x', 'y')));
+insert into public.hr_sb_row values ('one', 7, 'x'), ('two', 8, 'y');
+create index sb_was on public.hr_sb_row (was);
+create function public.hr_sb_read(p text) returns int language sql stable set search_path = public, pg_catalog as $f$ select n from public.hr_sb_map where id = p $f$;
+revoke all on function public.hr_sb_read(text) from public, anon;
+grant execute on function public.hr_sb_read(text) to authenticated;
+create function public.hr_sb_gone() returns trigger language plpgsql as $f$ begin return new; end $f$;
+create trigger sb_old after insert on public.hr_sb_row for each row execute function public.hr_sb_gone();
+insert into auth.users (id) values ('${U}') on conflict do nothing;
+insert into public.player_state (user_id, slot) values ('${U}', 0) on conflict do nothing;
+insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'iron_arrows', 40), ('${U}', 0, 'steel_arrows', 3);`;
+export const RELEASE = `
+drop trigger sb_old on public.hr_sb_row;
+drop function public.hr_sb_gone();
+drop function public.hr_sb_read(text);
+create function public.hr_sb_read(p text) returns text language sql stable as $f$ select 'new' $f$;
+drop table public.hr_sb_map;
+create table public.hr_sb_roads (id text primary key);
+insert into public.hr_sb_roads values ('r');
+create function public.hr_sb_new() returns int language sql as $f$ select 1 $f$;
+drop index public.sb_was;
+alter table public.hr_sb_row drop constraint hr_sb_row_kind_check;
+alter table public.hr_sb_row drop column was, add column takes text;
+update public.hr_sb_row set kind = 'z', takes = 'q';
+insert into public.hr_sb_row (id, kind) values ('three', 'z');
+insert into public.hr_items select (jsonb_populate_record(i, '{"item_id":"steel_bolts","name":"Steel Bolts"}')).* from public.hr_items i where i.item_id = 'steel_arrows' on conflict do nothing;
+create function public.hr_sb_tell() returns trigger language plpgsql as $f$ begin return new; end $f$;
+create trigger sb_new after insert on public.hr_sb_row for each row execute function public.hr_sb_tell();
+alter table public.player_state add column sb_pick int;`;
+/* what players do on the new game */
+const PLAY = `
+update public.player_state set sb_pick = 4, level_xp = level_xp + 5000 where user_id = '${U}';
+update public.player_inventory set qty = qty + 9 where user_id = '${U}' and item_id = 'iron_arrows';
+insert into public.player_inventory (user_id, slot, item_id, qty) values ('${U}', 0, 'steel_bolts', 11);
+insert into public.account_bank (user_id, item_id, qty) values ('${U}', 'steel_bolts', 6);`;
+
+const SHAPE = `select string_agg(x, E'\\n' order by x) as shape from (
+  select 'col ' || table_name || '.' || column_name || ' ' || data_type || ' ' || is_nullable || ' ' || coalesce(column_default, '') as x from information_schema.columns where table_schema = 'public'
+  union all select 'con ' || conrelid::regclass || ' ' || conname || ' ' || pg_get_constraintdef(oid) from pg_constraint where connamespace = 'public'::regnamespace and conrelid <> 0
+  union all select 'idx ' || indexdef from pg_indexes where schemaname = 'public'
+  union all select 'trg ' || pg_get_triggerdef(oid) from pg_trigger where not tgisinternal
+  union all select 'pol ' || tablename || policyname || roles::text || coalesce(qual, '') from pg_policies where schemaname = 'public'
+  union all select 'tab ' || oid::regclass || relrowsecurity || coalesce(relacl::text, '') || coalesce(obj_description(oid), '') from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p')
+  union all select 'fn ' || oid::regprocedure || md5(prosrc) || pg_get_function_result(oid) || (select string_agg(a.grantee::text, ',' order by a.grantee) from aclexplode(coalesce(proacl, acldefault('f', proowner))) a) from pg_proc where pronamespace = 'public'::regnamespace
+  union all select 'row ' || to_jsonb(m)::text from public.hr_sb_map m union all select 'row ' || to_jsonb(m)::text from public.hr_sb_row m
+  union all select 'item ' || item_id from public.hr_items) s`;
+
+/** One rehearsal in a transaction that is rolled back: the problems it met. */
+export async function rehearse(db, k = {}) {
+  const bad = [];
+  const one = async (sql) => (await db.query(sql)).rows[0];
+  await db.exec('begin');
+  try {
+    await db.exec(BEFORE);
+    const read = async () => { await db.exec('set local search_path = public'); return (await one(SHAPE)).shape; };   // one path, so names read alike
+    const shape = await read();
+    await db.exec(keepSql({ release: 'planted', tables: catalogueTables([RELEASE]) }));
+    await db.exec('set local search_path = public');
+    await db.exec(RELEASE);
+    await db.exec(PLAY);
+    const xp = await one(`select level_xp::text as x, version::int as v from public.player_state where user_id = '${U}'`);
+    try { await db.exec(backSql(k)); } catch (e) { return [`the step back refused: ${e.message}`]; }
+    let now;
+    try { now = await read(); } catch (e) { return [`the old map does not read: ${e.message}`]; }
+    if (now !== shape) {
+      const a = new Set(shape.split('\n')), b = new Set(now.split('\n'));
+      bad.push(`not as it stood: ${[...[...a].filter((x) => !b.has(x)).map((x) => `- ${x}`), ...[...b].filter((x) => !a.has(x)).map((x) => `+ ${x}`)].slice(0, 6).join('; ').slice(0, 600)}`);
+    }
+    const p = await one(`select level_xp::text as x, version::int as v from public.player_state where user_id = '${U}'`);
+    if (p.x !== xp.x) bad.push(`the hero's Level XP moved: ${xp.x} -> ${p.x}`);
+    if (!(p.v > xp.v)) bad.push('the hero\'s version did not rise: an open page keeps the new game\'s state');
+    const bag = (await db.query(`select item_id || ' ' || qty as s from public.player_inventory where user_id = '${U}' and item_id ~ 'arrows|bolts' union all select 'storage ' || item_id || ' ' || qty from public.account_bank where user_id = '${U}' order by 1`)).rows.map((r) => r.s).join(', ');
+    if (bag !== 'iron_arrows 49, steel_arrows 14, storage steel_arrows 6') bad.push(`the hero's shots: ${bag}`);
+    const lost = await one(`select (select count(*) from ${KEEP_SCHEMA}."lost:player_state")::int as p, (select count(*) from ${KEEP_SCHEMA}."lost:hr_sb_roads")::int as r`).catch((e) => ({ why: e.message }));
+    if (lost.p !== 1 || lost.r !== 1) bad.push(`what the release added was not set aside: ${JSON.stringify(lost)}`);
+    const again = await db.exec(`savepoint s`).then(() => db.exec(backSql(k))).then(() => 'ran', () => 'refused');
+    if (again !== 'refused') bad.push('a second step back ran');
+  } finally { await db.exec('rollback'); }
+  return bad;
+}
+
+async function main() {
+  const { db } = await bootReplay({ raw: true });
+  try {
+    const clean = await rehearse(db).catch((e) => [`threw: ${e.message}`]);
+    for (const b of clean) console.log(`  ✗ ${b}`);
+    if (clean.length || !process.argv.includes('--mutate')) { console.log(clean.length ? 'step-back: RED' : 'step-back: every table, row and function back as it stood, and the play since it kept'); return clean.length ? 1 : 0; }
+    let missed = 0;
+    /* the check itself is proved beside another part gone: alone it only watches */
+    const cases = [...Object.keys(BACK_STEPS).filter((s) => s !== 'check').map((s) => [`the step "${s}" taken out`, { [s]: false }])];
+    for (const [label, k] of cases) {
+      const r = await rehearse(db, k).catch((e) => [`threw: ${e.message}`]);
+      console.log(`  ${r.length ? 'CAUGHT' : 'MISSED'} ${label}${r.length ? ` (${r[0].slice(0, 110)})` : ''}`);
+      if (!r.length) missed++;
+    }
+    const held = await rehearse(db, { grants: false }).catch((e) => [e.message]), open = await rehearse(db, { grants: false, check: false }).catch((e) => [e.message]);
+    const bites = /refused: step back: did not come back as kept/.test(held[0] || '') && /not as it stood/.test(open[0] || '');
+    console.log(`  ${bites ? 'CAUGHT' : 'MISSED'} the check taken out: a step back that forgets a grant is taken instead of refused`);
+    if (!bites) missed++;
+    console.log(missed ? `step-back --mutate: ${missed} missed` : `step-back --mutate: ${cases.length + 1}/${cases.length + 1} caught`);
+    return missed ? 1 : 0;
+  } finally { await closeReplays(); }
+}
+if (isMain(import.meta.url)) { try { process.exitCode = await main(); } catch (e) { console.error(e); process.exitCode = 2; } }

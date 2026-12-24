@@ -761,6 +761,15 @@ async function rules(M) {
     if ([a, b, c].map((r) => r.error).join() !== 'auth_unavailable,offline,no_token') return 'the login server down, the page offline and a login that is over read ' + [a, b, c].map((r) => r.error).join();
     return seen.join() === 'asked,failed,asked,failed,asked,answered' || 'the connection\'s line is told ' + seen.join();
   });
+  /* NET-DOWN (2026-12-24, the outage walk): with the server down behind its gateway every ask is answered 503, and the page showed no word at all: only
+     a refused connection counted. Such an answer is a failed ask to the connection's line; a refusal, and an error the database itself names, are not. */
+  await t('NET-DOWN', async () => {
+    const seen = []; let next = null;
+    const watch = { asked: () => 1, failed: () => seen.push('failed'), answered: () => seen.push('answered'), hold() {} };
+    const link = S.createServerLink({ url: 'https://p', publishableKey: 'sb_publishable_test', token: () => 'jwt', watch, fetch: async () => new Response(next[1], { status: next[0] }) });
+    for (next of [[503, '{"code":"PGRST002","message":"x"}'], [502, '<html>'], [500, '{"code":"P0001","message":"x"}'], [400, '{"code":"P0001","message":"x"}'], [200, '{"ok":true}']]) await link.rpc('hr_load', {});
+    return seen.join() === 'failed,failed,answered,answered,answered' || 'the connection\'s line is told ' + seen.join();
+  });
   /* NET-DOORS (hr-accrue cors.js, THE PAGE DOORS): the engine's answer names the copies pages may ask, and the page keeps to one of them; a copy
      that is not there or loses an answer is left alone and the engine's own name asked; nothing named, every ask goes to hr-accrue. */
   await t('NET-DOORS', async () => {
@@ -3835,6 +3844,7 @@ const MUTANTS = [
   ["a sign-up the server signed in still says check your email (playtest 2026-12-01)","src/net/auth.js","if (!error && data && data.session) {","if (false) {"],
   ["the form does not say the rule","src/app/sign-in.js","\n    + '<p class=\"auth-lead\" id=\"auth-password-rule\">' + esc(AUTH_COPY.passwordRule) + '</p>',",","],
   ['the engine runs in the players\' region', 'src/session/server.js', '?forceFunctionRegion=${SUPABASE_CONFIG.functionRegion}`, body, false, heard)', '`, body, false, heard)'],
+  ['[NET-DOWN] a server down behind its gateway counts as an answer', 'src/session/server.js', "o.watch[lostAnswer({ status: res.status, body }) ? 'failed' : 'answered'](ask);", 'o.watch.answered(ask);'],
   ['[NET-LOGIN] the connection is not told of an ask with no token', 'src/session/server.js', "if (o.watch) o.watch[kept ? 'failed' : 'answered'](ask);", ''],
   ['[NET-LOGIN] a login the server cannot renew reads as signed out', 'src/session/server.js', "!kept ? 'no_token' : offline() ? 'offline' : 'auth_unavailable'", "'no_token'"],
   ['[NET-LOGIN] a login whose token ran out is not held', 'src/net/auth.js', 'const kept = () => !!uid && userOf(session) === uid;', 'const kept = () => !!held();'],

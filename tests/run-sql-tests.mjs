@@ -1394,6 +1394,9 @@ const CLIENT_CALLABLE = new Map([
   ['market_buy', ['authenticated']],
   ['hr_server_now', ['authenticated']],
   ['beta_invite_check', ['anon', 'authenticated']],
+  /* 2240-discord-bot.sql: the Discord bot has no player behind it, so its three reads (the online count, the live events, one hero's page) are
+     anon's. Refused without the bot's own key, whose sha256 is hr_bot_key's one row, then rate-limited. It writes nothing but that counter. */
+  ['hr_bot_ask', ['anon']],
   // 2026-08-11-clan-membership-authority.sql — S-CAP-1 / S-KICK. These are the
   // server-side join/kick path that `clan-write-policy-pin.sql` recorded as
   // "QUEUED, NOT DONE". All eight are player actions, all eight are gated

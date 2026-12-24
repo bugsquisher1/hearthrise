@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (claude/project-thread-2nv27f, 2026-12-24): the Discord bot's reads. NEW table hr_bot_key (one row, a sha256; no grant) and NEW hr_bot_ask (anon, refused without the bot's own key). No value moves and no body is restated. AFTER 2060 or before it, either way. EDGE: hr-accrue unmoved; services/discord-bot deploys after this file (tools/discord-bot.local.mjs). After apply: live-hash-drift --live --write and restore-census re-pin (one table)."
+}

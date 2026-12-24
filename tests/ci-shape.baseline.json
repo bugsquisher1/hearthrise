@@ -941,6 +941,8 @@
     "node tests/plot-tier-price-replay.mjs": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/plot-tier-price-replay.mjs --mutate": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/kill-daily-credit.mjs --selftest": "db-replay-11",
+    "node tests/discord-bot.mjs": "db-replay-11",
+    "node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=1/2": "in-page-55",
     "node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=2/2": "in-page-56",
     "node tests/state-of-farm-projection.mjs": "economy-selftests-3",

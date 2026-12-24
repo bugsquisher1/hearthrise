@@ -107,7 +107,10 @@ alter table public.hearth_molds enable row level security;
 alter table public.hearth_forgings enable row level security;
 revoke all on table public.hearth_molds, public.hearth_forgings from public, anon, authenticated, service_role;
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
-  ('hearth_forgings', 'user_id', 'fk', 'own', '{}', '{}', 'The items their heroes forged at the Great Hearth, with the hero''s name. Goes with the account by its foreign key.')
+  ('hearth_forgings', 'user_id', 'fk', 'own', '{}', '{}', 'The items their heroes forged at the Great Hearth, with the hero''s name. Goes with the account by its foreign key.'),
+  ('hearth_forgings', 'piece_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hearth_forgings', 'mold_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
+  ('hearth_molds', 'piece_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.')
   on conflict (tbl, col) do update set purge = excluded.purge, export = excluded.export, also = excluded.also, redact = excluded.redact, why = excluded.why;
 
 create or replace function public.hr_mold_held()
@@ -734,6 +737,7 @@ begin
      or has_function_privilege('authenticated', 'public.hr_mold_gate(text,text,integer,uuid,boolean)', 'execute')
      or has_function_privilege('anon', 'public.hr_forge(integer,uuid,uuid,bigint,uuid)', 'execute')
      or not has_function_privilege('authenticated', 'public.hr_forge(integer,uuid,uuid,bigint,uuid)', 'execute') then raise exception 'VERIFY(e): the grants are wrong'; end if;
+  if exists (select 1 from public.hr_account_unmapped()) then raise exception 'VERIFY: a uuid column no account deletion knows: %', (select jsonb_agg(to_jsonb(u)) from public.hr_account_unmapped() u); end if;
   perform public.hr_assert_grant_hygiene(true);
   raise notice 'hearth-molds: the drop, the parts, the forging and the dark presses all green';
 end $$;

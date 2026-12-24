@@ -73,6 +73,7 @@ import { heroSprite, heroDye, heroGlow, heroMount } from '../session/hero-look.j
 import { heroDyeOf } from './hero-dye.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
+import { lateImport } from '../utils/late-import.js';
 import { trainingOf } from '../session/training-sections.js';
 import { hallWorksOf } from '../session/hall-works-sections.js';
 import { createHearthView } from './hearth-burn.js';
@@ -84,6 +85,9 @@ import { monsterPourOf } from './monster-pour.js';
 import { towerOf } from '../session/tower-sections.js';
 import { CHEST_LAYERS } from '../data/world/town/sites.js';
 import { bumpSeedOf } from './core/ambient.js';
+
+/* not a literal import(): play.html's preload block names every literal one (as weapon-glow-door.js) */
+const LOOK_URL = new URL('./look-door.js', import.meta.url).href + new URL(import.meta.url).search;
 /* the town's ambient rows left out while the Tower is hidden: the Hearth Chest, its light and its smoke */
 const HIDE_CHEST = Object.freeze(Object.fromEntries(CHEST_LAYERS.map((id) => [id, true])));
 
@@ -197,6 +201,8 @@ export async function bootWorld(panel, opts) {
   const backend = createCanvasBackend({ win, doc, book, images: sheets.images, tables, css, arrived: (set) => sheets.ready([set]), dyes, pours: monsterPourOf({ doc }),
     glow: createGlowDoor({ doc, version: BUILD.cache }) }); // WEAPON GLOWS (GL-3): drawn for every hero whose shown tier the server sent; the glow's code loads on the first one in view
   const devGlow = devGlowOf(win.location.search, win.location.hostname); // the GL-1 sample's flag, ?glow=<tier> on a local host only, stands in for your hero's own when the server says none
+  /* THE LOOK EXAMPLES (look-door.js): only with ?look= in the address, and only then fetched */
+  if (/[?&]look=/.test(win.location.search || '')) lateImport(LOOK_URL).then((m) => { if (!gone) { m.openLook({ doc, search: win.location.search, backend, images: sheets.images, tables, tone: (n) => css('--world-' + n) }); if (wakeWorn) wakeWorn(); } }, () => {});
   tokensChanged = () => backend.invalidate();
   onLanded = (set) => { if (gone) return; backend.landed(set); if (!running) sync(); };
   const gridArt = createGridArt({ doc, version: BUILD.cache, tables, loadSet: loadAtlasSet });

@@ -84,6 +84,7 @@ export function createCanvasBackend(o) {
   const comp = layer(OPAQUE), floor = layer(OPAQUE), shade = layer(), lit = layer(), rim = layer();
   /* THE MASKS ARE KEPT (tests/perf-budget.mjs): full-size raster passes most frames would repeat. */
   let shadeSig = null, litSig = null, rimSig = null;
+  let look = null;   // the look examples (render/look-paint.js, only with ?look=); null: every pixel as without them
   const masks = { shadow: 0, light: 0, vignette: 0, kept: 0 };
   /* THE FRAME AND THE GROUND ARE KEPT (frame-sig.js): what is on the canvas, and what the ground layer holds. */
   const frameSig = createFrameSig(), floorSig = createFrameSig();
@@ -397,8 +398,9 @@ export function createCanvasBackend(o) {
   }
 
   function light(g, list, view, fv) {
-    const lr = lightOf(map), kind = (lr && lr.ambient) || list.lights.kind, { points } = list.lights, vignette = list.lights.vignette || !!(lr && lr.rim);
-    if (kind !== 'day' || points.length) {
+    const lr = lightOf(map), kind = (lr && lr.ambient) || list.lights.kind, { points } = list.lights, edge = look ? look.edge(map, lr) : undefined;
+    const vignette = edge !== null && (list.lights.vignette || !!(lr && lr.rim));
+    if (look && look.light(g, list, view, map, T)) { /* the look's own light is on the frame */ } else if (kind !== 'day' || points.length) {
       let sig = view.ox + ',' + view.oy + ',' + view.w + ',' + view.h + '|' + kind + ':' + tone('light-' + kind);
       for (const p of points) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + tone('light-' + p.tint);
       if (sig !== litSig) { litSig = sig; masks.light++; drawLight(points, view, kind); } else masks.kept++;
@@ -411,8 +413,8 @@ export function createCanvasBackend(o) {
          here, so it is held on a whole one and its mask outlives the walk (a gradient per frame was a full-view raster) */
       const vw = fv.open.w, vh = fv.open.h;
       const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
-      const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette') + '|' + (lr && lr.rim ? map.id + tone('void') : '');
-      if (sig !== rimSig) { rimSig = sig; masks.vignette++; if (lr && lr.rim) drawRim(view, vw, vh, cx, cy, lr.rim, 'void'); else drawRim(view, vw, vh, cx, cy, VIGNETTE_RIM, 'vignette'); } else masks.kept++;
+      const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette') + '|' + (edge ? 'look' : lr && lr.rim ? map.id + tone('void') : '');
+      if (sig !== rimSig) { rimSig = sig; masks.vignette++; if (edge) drawRim(view, vw, vh, cx, cy, edge, 'vignette'); else if (lr && lr.rim) drawRim(view, vw, vh, cx, cy, lr.rim, 'void'); else drawRim(view, vw, vh, cx, cy, VIGNETTE_RIM, 'vignette'); } else masks.kept++;
       g.drawImage(rim.c, 0, 0);
     }
   }
@@ -805,6 +807,7 @@ export function createCanvasBackend(o) {
     const { view, plan } = fv;
     const phase = glow ? glow.phase(t0) : 0; // the weapon glow's pulse (weapon-glow-door.js): phase 1 only once the glow has loaded
     const list = composeFrame(map, book, phase ? Object.assign({}, state, { glowPhase: phase }) : state, view, tables, T);
+    if (look) look.extend(list, map, state, view, T);
     ring = chunksOf(view, CHUNK / 2);   // half a chunk off screen, baked in idle time (bakeAhead); the LRU keeps two rings
     ground.fit(Math.max(CHUNK_KEEP, 2 * ring.length));
     if (!aheadId && !ground.whole(ring)) aheadId = later(bakeAhead);
@@ -831,18 +834,21 @@ export function createCanvasBackend(o) {
     g.globalCompositeOperation = 'source-over';
     groundLayer(g, list.decals, view);
     shadows(g, list, view);
+    if (look) look.under(g, list, view);
     if (list.atmos) pixels(g, list.atmos.floor, view);
     dangerMarks(g, list, view);
     targetRing(g, list, view);
     for (const d of list.sprites) {
       if (d.kind === 'unit' && d.grey) blitUnit(g, d, view);
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
+      if (look) look.sprite(g, d, view);
     }
     g.globalAlpha = 1;
     for (const d of list.raised) { g.globalAlpha = d.alpha; blit(g, d, view); }
     g.globalAlpha = 1;
     if (list.atmos) pixels(g, list.atmos.air, view);
     light(g, list, view, fv);
+    if (look) { look.air(g, list, view); look.flash(g, list, view, map, T); }
     if (list.atmos) pixels(g, list.atmos.glow, view, true);
     effects(g, list, view);
     pixels(g, (list.chips || []).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: 16 })), view);
@@ -931,6 +937,8 @@ export function createCanvasBackend(o) {
     landed(set) { ground.refill(set); repaint(); floorGood = false; },   // a failed sheet arrived (atlas.js): bake again
     /** Something no draw list names changed (a colour token): every kept layer is made again on the next sync. */
     invalidate() { repaint(); floorGood = false; shadeSig = litSig = rimSig = null; },
+    /** The look examples on, made with what this canvas draws by, or null (src/world/look-door.js). */
+    setLook(make) { if (look) look.destroy(); look = make ? make({ lightOf, ellipseRows }) : null; this.invalidate(); },
     /** The viewer's zoom (CSS px per base art px; null: the screen class's), from the next frame on. `own`: the viewer picked it, which ends the auto zoom's wide step. */
     setZoom(v, own = false) {
       const next = Number.isFinite(v) && v > 0 ? v : null, wide = own && wideStep() !== null;
@@ -1003,6 +1011,7 @@ export function createCanvasBackend(o) {
       /* every layer's pixels back at once, the atlas-sized variants above all: left to the collector they come due as one long pause */
       for (const c of [comp.c, floor.c, shade.c, lit.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
       variants.clear(); stubs.clear();
+      if (look) { look.destroy(); look = null; }
     },
   };
 }

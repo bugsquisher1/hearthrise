@@ -2680,6 +2680,12 @@ jobs:
         run: |
           node tests/work-job-ready.mjs
           node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate
+      # tests/world-look.mjs
+      - name: Look examples (?look=) - the World is unchanged with none on, names and bars never touched, counts and darkness bounded
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/world-look.mjs
+          node tools/mutant-gate.mjs node tests/world-look.mjs --selftest
       # tests/world-type.mjs
       - name: World type - names, damage and words drawn in the World's pixel type, whole scales, never under 12 px
         if: ${{ !cancelled() }}

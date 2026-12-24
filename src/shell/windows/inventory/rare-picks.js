@@ -68,9 +68,11 @@ async function putRares(st, part, chest) {
   return storePieces(st.account, st.cs, part, true);
 }
 
-/** Stacks first: they are refused whole when Storage is full, and then nothing has moved. Answers { ok, count, stacks, pieces }. */
+/** Stacks first: they are refused whole when Storage is full, and then nothing has moved. Answers { ok, count, pieces }, the stacks and Rares that went
+    in, with `stopped`, the refusal that ended it after something had; a refusal of the first ask is the answer. */
 export async function putAway(st, ids, pieces, chest) {
   let count = 0;
+  const put = [];
   if (ids.length) {
     const r = await moveStorageMany(st.account, st.cs, ids, 'deposit', chest);
     if (!r.ok || !pieces.length) return r;
@@ -79,9 +81,10 @@ export async function putAway(st, ids, pieces, chest) {
   for (let i = 0; i < pieces.length; i += PUT_MAX) {
     const part = pieces.slice(i, i + PUT_MAX);
     const r = await putRares(st, part, chest);
-    if (!r.ok) return r;
+    if (!r.ok) return count || put.length ? { ok: true, count, pieces: put, stopped: r } : r;
+    put.push(...part);
   }
-  return { ok: true, count, pieces };
+  return { ok: true, count, pieces: put };
 }
 
 /** `lines`: the stacks' sale. Answers { ok, paid } with `stopped`, the refusal that ended it after something was sold; a refusal of the first ask is the answer. */

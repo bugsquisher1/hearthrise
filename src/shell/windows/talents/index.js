@@ -135,7 +135,7 @@ export function patchBody(host, ctx) {
 /** One gesture; true when it was the window's. */
 export function actBody(ctx, host, action, ev, el) {
   const root = host.querySelector('.rw'), cs = ctx.character;
-  if (!root || ev.type === 'mouseover' || ev.type === 'mouseout') return false;
+  if (!root || ['mouseover', 'mouseout', 'focusin', 'focusout'].includes(ev.type)) return false;
   const sc = scratchOf(cs), v = viewOf(cs, sc), repaint = () => { if (host.isConnected) patchBody(host, ctx); };
   if (!v) return false;
   const field = () => { const at = /** @type {HTMLInputElement | null} */ (root.querySelector('.rw-build input')); return at ? at.value : ''; };

@@ -156,10 +156,15 @@ function slotCard(ctx, b) {
   return showTip(ctx.doc, b, id, { worn: id, skills: skillLevelsOf(cs), level: lv ? lv.level : null, equipment: equipmentOf(cs), piece: wornPieceOf(cs, slot), temper: (temperStepsOf(cs) || {})[slot] || null, imbue: (imbuesOf(cs) || {})[slot] || null });
 }
 
+/* a lit word opens its card for the keyboard too: a Tab stop that opened nothing said nothing (the review, 2026-12-24) */
+const POINTS = Object.freeze(['mouseover', 'mouseout', 'focusin', 'focusout']);
+/* the windows whose open card the keyboard asked for: a focus that leaves takes that one away, never the pointer's */
+const KEYED = new WeakSet();
 function onPointer(ctx, root, ev) {
   const near = (n) => (n && n.closest ? n.closest('[data-ic-tip], .ic-doll > .ik-sock') : null), el = near(ev.target);
-  if (!el) return;
-  if (ev.type === 'mouseout') { if (near(ev.relatedTarget) !== el) hideTip(ctx.doc); return; }
+  if (!el || (ev.type === 'focusin' && !ev.target.matches(':focus-visible')) || (ev.type === 'focusout' && !KEYED.has(root))) return;
+  if (ev.type === 'focusin') KEYED.add(root); else KEYED.delete(root);
+  if (ev.type === 'mouseout' || ev.type === 'focusout') { if (near(ev.relatedTarget) !== el) hideTip(ctx.doc); return; }
   if (!el.hasAttribute('data-ic-tip')) { slotCard(ctx, el); return; }
   const card = bookOf(root).get(el.getAttribute('data-ic-tip'));
   if (card) { const html = cardHtml(card); showHtml(ctx.doc, el, html, () => html); }
@@ -167,7 +172,7 @@ function onPointer(ctx, root, ev) {
 
 /** One gesture; true when it was the window's. */
 export function actIron(ctx, root, sc, action, ev, el, repaint) {
-  if (ev.type === 'mouseover' || ev.type === 'mouseout') { onPointer(ctx, root, ev); return false; }
+  if (POINTS.includes(ev.type)) { onPointer(ctx, root, ev); return false; }
   if (ev.type === 'click') {
     /* the root's own act (the pointer's) is nearer than the shell's reading of a press that opens a window, so it is answered here */
     const opens = action === 'ic' && ev.detail < 2 ? ev.target.closest('[data-hs-open]') : null;

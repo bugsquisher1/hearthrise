@@ -60,7 +60,7 @@ import { atRest, unitById, dirOf } from './movement.js';
 import { makeEvent } from './events.js';
 import { place, covers, SHAPE_KINDS } from './shapes.js';
 import { castShape, hiding } from './marks.js';
-import { placed, ready, takeTurn, struckBy, attackHit, layAttack, bracedAgainst, parrierOf, braced as saidBraced, noEffect } from './foe-attacks.js';
+import { placed, ready, takeTurn, struckBy, attackHit, layAttack, bracedAgainst, parrierOf, braced as saidBraced, noEffect, meets } from './foe-attacks.js';
 import { staleIndex } from './unit-index.js';
 import { landHit, restart, slowedWindup, rowOf } from './damage.js';
 import { stepsOn } from './amount.js';
@@ -124,7 +124,7 @@ function drop(inst, u, sc, why) {
     `by`'s `ability` changes nothing and says so (foe-attacks.js noEffect). Answers whether a wind-up was ended. Draws nothing. */
 export function interrupt(inst, u, sc, by, ability) {
   if (!u || !u.cast || typeof u.cast !== 'object') return false;
-  if (u.cast.counter) { if (u.cast.counter !== ability) noEffect(sc, by, u, u.cast.s, ability); return false; }
+  if (u.cast.counter) { if (!meets(ability, u.cast.counter)) noEffect(sc, by, u, u.cast.s, ability); return false; }
   drop(inst, u, sc, 'interrupted');
   return true;
 }
@@ -162,7 +162,7 @@ function castTarget(inst, u, sp) {
    MEND's is its packmate's tile, and the packmate rides on the cast as `t` (the persisted json: the world's shape does not move;
    it marks nothing, marks.js castShape). Answers whether it started. */
 function begin(inst, sc, u, id, sp) {
-  if (!Number.isInteger(u.target) || !atRest(u) || (hasCounter(sp) && !ready(u, sp))) return false;
+  if (!Number.isInteger(u.target) || !atRest(u) || (hasCounter(sp) && !ready(inst, u, sp))) return false;
   const t = castTarget(inst, u, sp);
   if (!t) return false;
   const ms = slowedWindup(u, sp.windupMs, inst);
@@ -227,7 +227,7 @@ function land(inst, sc, u, sp) {
     pk.mended = (Number.isInteger(pk.mended) ? pk.mended : 0) + got;
     sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: t.id, amount: got, spell: id }));
   }
-  if (sp.lays) layAttack(inst, sc, u, sp, struck, maxHit);
+  if (sp.lays || sp.calls) layAttack(inst, sc, u, sp, struck, maxHit);
   if (!lands) return;
   const plain = { id };
   const braced = { id, mult: 1000 - SHIELD_BRACE.markedPm };

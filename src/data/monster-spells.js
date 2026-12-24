@@ -217,8 +217,8 @@ export function validateSpell(row, id) {
     for (const p of ['r', 'len']) if (p !== SHAPE_KINDS[row.shape].param && row[p] !== undefined) out.push(at + row.shape + ' reads no ' + p);
   }
   for (const [k, [lo, hi]] of Object.entries(boundsOf(row))) {
-    /* (an attack that only lays a status lands no hit of its own) */
-    if (k === 'hitPm' && row.lays !== undefined && row.hitPm === undefined) continue;
+    /* (an attack that only lays a status, or calls others in, lands no hit of its own) */
+    if (k === 'hitPm' && (row.lays !== undefined || row.calls !== undefined) && row.hitPm === undefined) continue;
     if (!Number.isInteger(row[k]) || row[k] < lo || row[k] > hi) out.push(at + k + ' must be an integer ' + lo + '..' + hi + ', got ' + row[k]);
   }
   for (const k of ['windupMs', 'cdMs']) if (Number.isInteger(row[k]) && row[k] % HUNT_TUNING.stepMs) out.push(at + k + ' is not a whole number of ' + HUNT_TUNING.stepMs + ' ms sub-steps');

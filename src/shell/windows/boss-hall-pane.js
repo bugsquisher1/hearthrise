@@ -14,6 +14,7 @@ import { BOSS_HALL_RULES, BOSS_HALL_WORDS, hallFromGround, roomOfHunt } from '..
 import { isGuarded, BOSS_CALL_WORDS } from '../../data/boss-calls.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { MONSTERS } from '../../data/monsters.js';
+import { hastenOf } from '../../data/foe-attacks.js';
 import { spellRow } from '../../data/monster-spells.js';
 import { bagOf, nameOf, equipmentOf } from '../../session/item-sections.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
@@ -54,7 +55,7 @@ export const keyDropper = (hall) => Object.values(MONSTERS).find((m) => m && Arr
 export function hallWords(line, hall) {
   const room = roomOfHunt(hall.hunt);
   const row = room ? MONSTERS[room.monster] : null;
-  const h = row && row.phases && row.phases.hasten;
+  const h = row ? hastenOf(room.monster, row.phases) : null;
   const sp = h ? spellRow(h.spell) : null;
   const dropper = line.includes('{source}') ? keyDropper(hall) : null;
   return line.replace('{source}', dropper ? BOSS_HALL_WORDS.source.replace('{dropper}', dropper.name) : '')

@@ -1,6 +1,6 @@
 # Boss fights
 
-Status: DESIGN. The first version (the Rat King) is built on `claude/boss-fights`, switched off. Nothing here is live.
+Status: BUILT, SWITCHED OFF, all six bosses (2026-12-24, `claude/project-thread-p1evku`; the later five each wait on `ATTACK_SWITCH.waiting`). Nothing here is live.
 Detail and test fights: [three-bosses.md](three-bosses.md). Rulings this keeps: `docs/planning/PRIORITY_BOARD.md`, 2026-12-23, and
 `docs/handover/weapons-and-combat/` on `claude/project-thread-b3aj5x`. A combat designer, an economy designer and a skeptical player each
 challenged the draft on 2026-12-24; what they changed is at the end.
@@ -68,3 +68,22 @@ Then play it. Rook, Coppercap, Hask and Smolder follow one at a time. Krell come
 - The reward was first written as "60% more tries an hour". That compared against the new, slower start instead of today, and stamina is what runs out, not time.
 - Krell's three attacks were rewritten: one had no way to be stopped, and "stop the Colors first" was wrong by the numbers.
 - Not taken: "teach a Counter the first time it works" (wins on each Risk is the owner's ruling), and "cut the regular monsters' tricks" (already approved and built; they share the switch and can wait if the owner prefers).
+
+## Built 2026-12-24: the other five, and what was measured
+
+A party on starting bars, then with its Counters set. XP an hour a hero on Steady, 2 seeds, so read 3% as noise. "Missing" is a party with none of his Counters.
+
+| Boss | Attacks and Counters | Today | Starting bars | Counters set | Missing: today, then with his attacks |
+|---|---|---|---|---|---|
+| Rook, the Glade, Level 26 | Moss Dressing (Rend), Dipped Arrows (Clear Spring), The Whistle (Siege Bolt) | 58,595 | 57,915 | 59,600 | 49,017, 49,617 |
+| Coppercap, the Warrens, Level 42 | Slag Crust (Crack Plate), Polished Cauldron (Fireball or Hailfall), Slag Pour (Siege Bolt) | 120,333 | 116,133 | 121,005 | 109,924, 108,066 |
+| Hask, the Muster Barrows, Level 72 | Behind the File (Hunter's Mark), Hask's Price (Clear Spring), Officer's Cut (Parry) | 282,670 | 276,403 | 296,930 | 307,578, 288,931 |
+| Smolder, the Charwood, Level 146 | White Heat (Frost Lance or Ember Dart), Turf Slam (Stand Fast), Drawn Breath (Siege Bolt) | 665,232 | 634,756 | 656,052 | 518,308, 525,648 |
+
+**Krell, his Hall, Level 98** (6 tries a row, all won): 220 s today; 238 s with none of his Counters; with a Chain Scythe, Crossbow and Grimoire 160 s on starting bars and 148 s set.
+
+**The called Coppercap, Level 38** (12 tries a row; Slag Pour 1,050): Sword, Staff, Crossbow, Hammer won 11 today, 12 with his attacks, 12 with Counters set. Staff, Wand, Crossbow, Hammer (no tank) 7, 8 and 12. No Counters 11 and 12, 94 s then 110 s.
+At 1,200 the party with no tank fell from 7 to 1 of 8, so 1,050 is as high as it goes.
+
+**The Rat King at Levels 5 to 7** (6 seeds x 1.5 h, low gear), against today: starting bars lose 5% XP and about 5% gold on Careful, 10 to 11% XP on Steady for a four with a Bow, up to 5% without one, about 20% for two heroes. With Counters set a four on Steady earns 15 to 19% more XP. No deaths.
+Over the 2% line, so the switch-on also moves the Sewer's XP fit from 0.9 to 0.95 (written beside `ATTACK_SWITCH`). Gold is left alone: a Counter set earns it back.

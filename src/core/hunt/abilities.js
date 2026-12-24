@@ -147,6 +147,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       /* (Turn the Page: only a monster that holds an Affliction of the caster's, so a cast never copies nothing) */
       if (row.spreads) { const b = cx && cx.aim && cx.aim.alive ? { aim: cx.aim } : spreadAim(inst, hero, h.range, row, cx && cx.slot); return b ? b.aim : null; }
       /* A PULL (`drags`, drag.js): what it may take, first in its order; one that also strikes what stands beside the hero (`close`) falls through */
+      if (row.drags && cx && cx.foe && cx.foe.alive) return cx.foe;
       if (row.drags) { const p = pullable(inst, hero, row, (m) => ignores(cx && cx.slot, m)); if (p.length) return p[0]; if (!row.close) return null; }
       /* A LONG ARM (`reach`): farther than the weapon's own; a chain on two (`links`) needs a second monster near and none chained yet */
       const at = row.reach ? mons.filter((m) => inReach(inst, hero, row.reach, m) && !ignores(cx && cx.slot, m)).sort(byPreference(hero)) : near;
@@ -165,6 +166,7 @@ export function targetFor(inst, hero, h, row, sc, cx) {
       return (row.turnsMs && fresh.find((m) => looseOnAlly(inst, hero, m))) || fresh[0] || null;
     }
     case 'area': {
+      if (cx && cx.foe && cx.foe.alive) return cx.foe;
       if (cx && cx.aim && cx.aim.alive) return cx.aim;
       const b = bestAim(inst, hero, h.range, areaSpec(row).n, cx && cx.slot);
       return b && b.count >= 1 ? b.aim : null;
@@ -624,7 +626,7 @@ function effect(inst, u, row, t, sc, v) {
       /* A PULL: up to `drags` monsters, each hit and set down beside the hero; a readied Tangle holds each one's next swing */
       if (row.drags) {
         const pulls = pullable(inst, u, row, null);
-        if (pulls.length) {
+        if (pulls.includes(t)) {
           const got = [t, ...pulls.filter((m) => m !== t)].slice(0, row.drags), held = row.counter ? takeReadied(u, 'stallsMs', sc) : null;
           hitTag.area = got.length;
           for (const m of got) {

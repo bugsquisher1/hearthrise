@@ -161,7 +161,7 @@ export async function loadCellRunner(root) {
   /** Play one cell; answers its measured metrics (per hero and per party). */
   function runCell(cell) {
     /* cell.attacks: play the attacks with a Counter (their switch ships off). One worker plays them on or off, never both: a room's rows are built once */
-    if (cell.attacks) ATTACK_SWITCH.live = true;
+    if (cell.attacks) { ATTACK_SWITCH.live = true; ATTACK_SWITCH.waiting = []; }
     /* cell.tower { floor }: A RUN (the Burning Tower, a Catacomb wing; tower-curve.mjs) from that floor, in the run ground's own session mode, as the
        server runs it: an ended hero is settled no more, and the climb is ONE segment a seed (a death or a floor's time ends it, nothing re-enters).
        Every encounter (one floor's room, pull to pull) is tagged with its floor: heroes[i].towerEnc [[floor, low HP %]], and the party's
@@ -475,6 +475,18 @@ export async function loadCellRunner(root) {
             else x.cur = Math.min(x.max, x.cur + n);
           }
           winFrom = winTo;
+          /* cell.fights: each kill's fight, by the monster's kind: { n, ms (its first blow taken to its fall), took (what it dealt the party) }. A unit's
+             kind is read off the world at each window's end, so play it at a short windowMs */
+          if (cell.fights) {
+            const F = P.fightLog || (P.fightLog = {});
+            const f = (id) => F[seed + ':' + id] || (F[seed + ':' + id] = { from: null, to: null, took: 0, kind: null });
+            for (const e of out.events || []) {
+              if (e.type === 'dmg' && !unitKey[e.t]) { const x = f(e.t); if (x.from === null) x.from = e.atMs; }
+              if (e.type === 'dmg' && unitKey[e.t] && e.u !== null) f(e.u).took += e.amount || 0;
+              if (e.type === 'kill') f(e.t).to = e.atMs;
+            }
+            for (const [id, side, kind] of out.world ? JSON.parse(out.world).u : []) if (side === 'mon' && F[seed + ':' + id]) F[seed + ':' + id].kind = kind;
+          }
           if (cell.attacks) for (const e of out.events || []) {
             const a = P.attacks || (P.attacks = { met: {}, countered: {} });
             if (e.type === 'spell') a.met[e.spell] = (a.met[e.spell] || 0) + 1;
@@ -523,7 +535,7 @@ export async function loadCellRunner(root) {
           /* `startBar`: the bar a hero who never touched it plays: the start bar at its Level (src/core/store-food.js), not the ground's guide food */
           /* `slotsByRole` { role: [slot] }: a stored ability lane for that role beside the cell's consumables (the bar a
              player set: a deeper store rune, another trigger), so the role's defaults (rule-subjects.js ROLE_RULES) stand aside */
-          bar: seats ? (role, i) => (seats[i].bar ? JSON.parse(JSON.stringify(seats[i].bar)) : asPlayed ? playedBarFor(role, i) : barFor(cell.ground, cell.bar || {})) : cell.startBar ? (role, i) => JSON.parse(JSON.stringify(startBarAt(levels[i]))) : cell.bar || cell.slotsByRole
+          bar: seats ? (role, i) => (seats[i].bar ? JSON.parse(JSON.stringify(seats[i].bar)) : asPlayed ? playedBarFor(role, i) : barFor(cell.ground, cell.bar || {})) : cell.startBar ? (role, i) => JSON.parse(JSON.stringify(startBarAt(levels[i]).concat((cell.slotsByRole && cell.slotsByRole[role]) || []))) : cell.bar || cell.slotsByRole
             ? (role) => barFor(cell.ground, cell.bar || {}).concat(JSON.parse(JSON.stringify((cell.slotsByRole && cell.slotsByRole[role]) || []))) : asPlayed ? playedBarFor : undefined,
           bag: seats ? (role, i) => (seats[i].bag ? JSON.parse(JSON.stringify(seats[i].bag)) : asPlayed ? playedBagFor(role, i) : bagFor(cell.ground, cell.supply || 'store', kits[i], null)) : asPlayed ? playedBagFor : (role, i) => bagFor(cell.ground, cell.supply || 'store', kits[i], cell.bagByRole && cell.bagByRole[role]),
           buffs: engineBuffs.length ? () => buffRows(engineBuffs, span / 3600000) : undefined,
@@ -693,6 +705,7 @@ export async function loadCellRunner(root) {
         ...(P.danger ? { danger: P.danger } : {}),
         /* cell.attacks: the attacks with a Counter met and countered in the run (src/data/foe-attacks.js) */
         ...(P.attacks ? { attacks: P.attacks } : {}),
+        ...(P.fightLog ? { fights: Object.values(P.fightLog).reduce((o, x) => { if (x.kind && x.to !== null) { const k = o[x.kind] || (o[x.kind] = { n: 0, ms: 0, took: 0 }); k.n++; k.ms += x.to - x.from; k.took += x.took; } return o; }, {}) } : {}),
         /* cell.killGaps: the longest gaps between kills, [seconds, seed, the minute it ended], and the longest tail since a hunt's last kill */
         ...(cell.killGaps ? { killGaps: { top: (P.killGaps || []).map(([ms, sd, at]) => [Math.round(ms / 1000), sd, Math.round(at / 6000) / 10]), tailS: Math.round((P.killTail || 0) / 1000) } } : {}),
         /* time to kill by monster kind: [ms summed, kills timed] (seeds merge by adding) */

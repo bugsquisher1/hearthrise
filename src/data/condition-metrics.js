@@ -57,7 +57,7 @@ import { HUNT_ROLES } from './hunt-roles.js';
 import { STATUSES } from './statuses.js';
 import { ABILITIES } from './abilities.js';
 import { loc } from './lang.js';
-import { ATTACK_SWITCH } from './foe-attacks.js';
+import { ATTACK_SWITCH, attacksOn } from './foe-attacks.js';
 
 /* Three, all of which must match (Tyler's ruling, 2026-10-19 audit C2; a stop rule may still join
    "any"). The `pass` bitmask is one bit a condition. Server: 2026-10-26-bar-three-conditions.sql. */
@@ -97,7 +97,7 @@ const STACKING = Object.freeze(Object.values(/** @type {Record<string, any>} */ 
 const STACKS = Object.freeze(Object.fromEntries(STACKING.map((s) => [s.id, s.name + ' stacks'])));
 const STACK_MAX = STACKING.reduce((n, s) => Math.max(n, s.maxStacks), 1);
 /** @typedef {{ id: string, say: string, tip?: string, unit?: string | readonly string[], subjectAfter?: boolean, value: string, ops: readonly string[],
-    range?: readonly number[], subject?: Readonly<Record<string, string>>, slotOnly?: boolean, aims?: boolean, attack?: boolean }} Metric */
+    range?: readonly number[], subject?: Readonly<Record<string, string>>, slotOnly?: boolean, aims?: boolean, attack?: boolean | readonly string[] }} Metric */
 /** @type {readonly Metric[]} */
 export const METRICS = Object.freeze([
   Object.freeze({ id: 'self_hp_pct', say: 'your HP', unit: PCT, value: 'pct', ops: NUM, range: Object.freeze([0, 100]) }),
@@ -139,9 +139,16 @@ export const METRICS = Object.freeze([
      three about an enemy AIM (`aims`): the slot goes to that enemy first, whoever the hero is fighting (conditions.js foeWhere), and is
      never held back while there is none. MEASURED (Sewer, Level 8): held back, a saved Rend or Crack Plate cost its own damage, 8 to 13%
      less XP than never answering, so working the attack out was punished; aimed, 5% more. A stop rule has nothing to aim */
-  Object.freeze({ id: 'enemy_hiding', say: 'it is ready, first on a hiding enemy', tip: 'First on a hiding enemy', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
-  Object.freeze({ id: 'enemy_in_shell', say: 'it is ready, first on an enemy with a hardened shell', tip: 'First on an enemy with a hardened shell', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
-  Object.freeze({ id: 'enemy_healing', say: 'it is ready, first on an enemy healing itself', tip: 'First on an enemy healing itself', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
+  Object.freeze({ id: 'enemy_hiding', say: 'it is ready, first on a hiding enemy', tip: 'Prioritizes a hiding enemy', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
+  Object.freeze({ id: 'enemy_in_shell', say: 'it is ready, first on an enemy with a hardened shell', tip: 'Prioritizes an enemy with a hardened shell', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
+  Object.freeze({ id: 'enemy_healing', say: 'it is ready, first on an enemy healing itself', tip: 'Prioritizes an enemy healing itself', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),
+  /* (the later bosses': `attack` names whose, so each is offered once one of them uses its attacks) */
+  Object.freeze({ id: 'enemy_charging', say: 'it is ready, first on an enemy winding up a long attack', tip: 'Prioritizes an enemy winding up a long attack', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: ['chief_coppercap', 'smolder', 'lord_krell'] }),
+  Object.freeze({ id: 'enemy_aiming', say: 'it is ready, first on an enemy aiming at the most wounded hero', tip: 'Prioritizes an enemy aiming at the most wounded hero', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: ['captain_hask'] }),
+  Object.freeze({ id: 'enemy_calling', say: 'it is ready, first on an enemy calling for help', tip: 'Prioritizes an enemy calling for help', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: ['rook_poacher', 'lord_krell'] }),
+  Object.freeze({ id: 'enemy_mirror', say: 'it is ready, first on an enemy reflecting spells', tip: 'Prioritizes an enemy reflecting spells', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: ['chief_coppercap', 'smolder'] }),
+  Object.freeze({ id: 'enemy_raised', say: 'it is ready, first on an enemy with increased damage', tip: 'Prioritizes an enemy with increased damage', value: 'bool', ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: ['lord_krell'] }),
+  Object.freeze({ id: 'party_cursed', say: 'the party is cursed', tip: 'Party cursed', value: 'bool', ops: Object.freeze(['eq']), attack: ['captain_hask'] }),
   Object.freeze({ id: 'party_poisoned', say: 'the party is poisoned', tip: 'Party poisoned', value: 'bool', ops: Object.freeze(['eq']), attack: true }),
   /* the stacks of one stacking status on the hero's own target: "your target has at least 3 Bleed stacks" */
   Object.freeze({ id: 'target_stacks', say: 'your target has', tip: 'Target {who}', subjectAfter: true, value: 'count', ops: NUM,
@@ -175,8 +182,8 @@ export const MOVE_IDS = Object.freeze([...new Set(Object.values(ABILITIES).flatM
 export const NAMES_MOVE = new Set(METRICS.filter((m) => m.value === 'move').map((m) => m.id));
 export const VALUE_IDS = Object.freeze({ effect: EFFECT_IDS, move: MOVE_IDS });
 
-/** The tests a player may pick: `attack` rows wait for the attacks they read (foe-attacks.js ATTACK_SWITCH). */
-export const offeredMetrics = () => METRICS.filter((m) => !m.attack || ATTACK_SWITCH.live === true);
+/** The tests a player may pick: `attack` rows wait for the attacks they read (foe-attacks.js ATTACK_SWITCH), and for the bosses they name. */
+export const offeredMetrics = () => METRICS.filter((m) => !m.attack || (ATTACK_SWITCH.live === true && (m.attack === true || m.attack.some(attacksOn))));
 
 /** Every problem with the registry, as strings. Empty = valid. */
 export function validate() {

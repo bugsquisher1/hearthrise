@@ -161,6 +161,10 @@ export const STATUS_KEYS = Object.freeze({
   foe_poison: Object.freeze({ combine: 'strongest' }),
   hard_shell: Object.freeze({ combine: 'strongest' }),
   feed: Object.freeze({ combine: 'strongest' }),
+  mirror: Object.freeze({ combine: 'strongest' }),
+  foe_curse: Object.freeze({ combine: 'strongest' }),
+  foe_choke: Object.freeze({ combine: 'strongest' }),
+  foe_colors: Object.freeze({ combine: 'strongest' }),
 });
 
 /* The most every short effect together takes off a blow at a hero, permille (Stand Fast 15%, Guarded's key 30%, Braced half): PROVISIONAL */
@@ -355,6 +359,18 @@ export const STATUSES = Object.freeze({
   thick_skin: Object.freeze({ id: 'thick_skin', name: 'Thick Skin', key: 'hard_shell', hidden: true, counter: 'crack_plate', durationMs: 6000, maxStacks: 1, keepPm: 600 }),
   feed: Object.freeze({ id: 'feed', name: 'Feed', key: 'feed', hidden: true, counter: 'rend',
     tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, heals: true }),
+  moss_dressing: Object.freeze({ id: 'moss_dressing', name: 'Moss Dressing', key: 'feed', hidden: true, counter: 'rend',
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 8000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, heals: true }),
+  dipped_arrows: Object.freeze({ id: 'dipped_arrows', name: 'Dipped Arrows', key: 'foe_poison', hidden: true, counter: 'clear_spring',
+    tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 10000, maxStacks: 1, blowPm: 1000, tierPermille: ONE_TIER, damageType: 'poison' }),
+  slag_crust: Object.freeze({ id: 'slag_crust', name: 'Slag Crust', key: 'hard_shell', hidden: true, counter: 'crack_plate', durationMs: 8000, maxStacks: 1, keepPm: 550 }),
+  /* `mirrors`: an ability of that element does its holder nothing and comes back at its caster (src/core/hunt/foe-attacks.js thrownBack) */
+  polished_cauldron: Object.freeze({ id: 'polished_cauldron', name: 'Polished Cauldron', key: 'mirror', hidden: true, counter: 'fireball', durationMs: 8000, maxStacks: 1, mirrors: 'frost' }),
+  white_heat: Object.freeze({ id: 'white_heat', name: 'White Heat', key: 'mirror', hidden: true, counter: 'frost_lance', durationMs: 8000, maxStacks: 1, mirrors: 'ember' }),
+  hasks_price: Object.freeze({ id: 'hasks_price', name: "Hask's Price", key: 'foe_curse', hidden: true, counter: 'clear_spring', durationMs: 12000, maxStacks: 1,
+    takenPm: 200, healCutPm: Object.freeze({ hero: 500, monster: 500 }) }),
+  choking: Object.freeze({ id: 'choking', name: 'Choking', key: 'foe_choke', hidden: true, counter: 'siege_bolt', durationMs: 8000, maxStacks: 1, dealtPm: -350 }),
+  colors_raised: Object.freeze({ id: 'colors_raised', name: 'Raise the Colors', key: 'foe_colors', hidden: true, counter: 'unwrite', durationMs: 12000, maxStacks: 1, dealtPm: 300 }),
 });
 
 /** True when a row ticks (damage or heal over time; a ground patch ticks too). */
@@ -394,13 +410,13 @@ const SIGNED = Object.freeze(['takenPm', 'dealtPm', 'armorPm']);
 const SCYTHE = Object.freeze(['linkPm', 'feedsPm', 'shellsPm', 'stallsMs']);
 const TICK_FIELDS = Object.freeze(['tick', 'everyMs', 'blowPm', 'damageType', 'heals', 'lays']);
 const KNOWN = new Set(['id', 'name', 'key', 'durationMs', 'maxStacks', 'refresh', 'hidden', ...TICK_FIELDS, 'tierPermille', 'ground',
-  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled', 'keepPm', 'counter']);
+  ...SIGNED, 'slowPm', 'silence', 'parry', 'healCutPm', 'guard', 'castPm', 'castOf', 'castElement', 'once', 'countsAs', 'unseen', 'pierces', 'each', 'deepens', 'gathers', 'quickPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'affliction', ...SCYTHE, 'pulled', 'keepPm', 'mirrors', 'counter']);
 /** The effects a row carries, by name: tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, keepPm. */
 export function effectsOf(row) {
   const out = [];
   if (row.tick !== undefined) out.push('tick');
   if (row.ground !== undefined) out.push('ground');
-  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
+  for (const k of [...SIGNED, 'slowPm', 'quickPm', 'silence', 'parry', 'healCutPm', 'castPm', 'thorns', 'bares', 'burstPm', 'drinksPm', 'keepPm', 'mirrors', ...SCYTHE]) if (row[k] !== undefined) out.push(k);
   return out;
 }
 
@@ -423,7 +439,7 @@ export function validateStatus(row) {
   for (const k of ['durationMs', 'maxStacks']) posInt(k);
   onGrid('durationMs');
   const fx = effectsOf(row);
-  if (!fx.length && row.pulled !== true) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, bares, burstPm, drinksPm, linkPm, feedsPm, shellsPm or stallsMs or keepPm)');
+  if (!fx.length && row.pulled !== true) out.push(at + 'does nothing: it needs an effect (tick, ground, takenPm, dealtPm, armorPm, slowPm, quickPm, silence, parry, healCutPm, castPm, thorns, bares, burstPm, drinksPm, linkPm, feedsPm, shellsPm or stallsMs or keepPm or mirrors)');
   /* ONE SCALE A STACK: a tick's (its source's blow), a tiered slow's (its rune tier) or a guarded heal cut's (the hero's guard) */
   const scaled = [row.tick !== undefined, row.slowPm !== undefined && row.tierPermille !== undefined, row.healCutPm !== undefined].filter(Boolean).length;
   if (scaled > 1) out.push(at + 'a tick, a tiered slow and a heal cut each fix a stack\'s scale: one a row');
@@ -446,6 +462,7 @@ export function validateStatus(row) {
   if (row.deepens !== undefined && !(row.deepens === true && row.tick && !row.heals && !row.ground && row.maxStacks > 1)) out.push(at + 'deepens is true on a status that ticks its holder in stacks, or absent');
   if (row.gathers !== undefined && !(row.gathers === true && row.castPm && row.maxStacks > 1)) out.push(at + 'gathers is true on a raised next cast in stacks, or absent');
   if (row.keepPm !== undefined && (!Number.isInteger(row.keepPm) || row.keepPm < 1 || row.keepPm > 999)) out.push(at + 'keepPm must be an integer 1..999 (a shell never takes a whole blow)');
+  if (row.mirrors !== undefined && !(isElement(row.mirrors) && row.counter !== undefined)) out.push(at + 'mirrors is an element, on a status with a counter');
   if (row.counter !== undefined && !(typeof row.counter === 'string' && ID.test(row.counter))) out.push(at + 'counter is an ability id');
   /* COUNTS AS ANOTHER STATUS where a Trait asks for that one (trait-rules.js statusOn): one step, never itself */
   if (row.countsAs !== undefined && (typeof row.countsAs !== 'string' || !ID.test(row.countsAs) || row.countsAs === row.id)) out.push(at + 'countsAs names another status id');

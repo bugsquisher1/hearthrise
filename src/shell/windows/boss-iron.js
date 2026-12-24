@@ -26,6 +26,7 @@ import { HUNT_INDEX } from '../../data/hunts.js';
 import { HUNT_ROLES } from '../../data/hunt-roles.js';
 import { MONSTERS, shownLevelOf } from '../../data/monsters.js';
 import { spellOn } from '../../data/monster-spells.js';
+import { hastenOf, isAttack } from '../../data/foe-attacks.js';
 import { ABILITIES } from '../../data/abilities.js';
 import { ITEMS } from '../../data/items.js';
 import { CONSUMABLES } from '../../data/consumables.js';
@@ -33,6 +34,7 @@ import { landShares } from '../../data/gear-cuts.js';
 import { RISKS, HOLDER } from '../../data/danger.js';
 import { prizeChance, prizeSlices } from '../../core/drops.js';
 import { prizeFitOf } from '../../core/prize-fit.js';
+import { huntPlayOf } from '../../core/hunt/play-rows.js';
 import { blessingsOf, equipmentOf } from '../../session/item-sections.js';
 import { settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { hallStateOf } from '../../session/boss-quote.js';
@@ -69,13 +71,13 @@ const FIGHTS = new Map();
 export function fightOn(hunt) {
   if (FIGHTS.has(hunt)) return FIGHTS.get(hunt);
   const call = callFromGround(hunt), hall = call ? null : hallFromGround(hunt), row = call || hall, ground = call ? CALLED_GROUNDS[call.hunt] : hall ? HALL_GROUNDS[hall.hunt] : null;
-  const boss = call ? call.monster : hallBossOf(ground), m = boss ? MONSTERS[boss] : null;
+  const boss = call ? call.monster : hallBossOf(ground), m = boss ? (huntPlayOf(row.hunt).monsters || MONSTERS)[boss] : null;   // (the room's own row: his attacks with a Counter once they are on)
   if (!m || !BOSS_ROOMS[hunt]) return null;
   const adds = ground.pockets.flatMap((p) => p.adds || []).map((a) => a.monster), shown = (id) => shownLevelOf(MONSTERS[id]), p = m.phases;
   const fight = Object.freeze({ kind: call ? 'call' : 'hall', row, room: row.hunt, boss, adds, name: monsterName(boss), said: row.boss, level: shown(boss),
     waves: [...new Set(adds)].map((id) => ({ id, n: adds.filter((x) => x === id).length, level: shown(id) })),
     spells: (m.spells || []).map((id) => ({ id, ...spellOn(m, id) })), at: { adds: p.addsPm / 10, rage: p.enragePm / 10 },
-    rage: Math.round(p.enrageAtkPm / 10 - 100), guard: p.guardPm ? Math.round(100 - p.guardPm / 10) : 0, haste: p.hasten ? { id: p.hasten.spell, times: 1000 / p.hasten.cdPm } : null, drops: m.drops || [] });
+    rage: Math.round(p.enrageAtkPm / 10 - 100), guard: p.guardPm ? Math.round(100 - p.guardPm / 10) : 0, haste: hastenOf(boss, p) ? { id: p.hasten.spell, times: 1000 / p.hasten.cdPm } : null, drops: m.drops || [] });
   FIGHTS.set(hunt, fight);
   return fight;
 }
@@ -157,7 +159,7 @@ function marksHtml(F) {
 }
 const every = (ms) => t('bossfight.every', { time: secondsWords(ms / 1000) });
 const markTips = (F) => ({
-  full: () => tipCard(t('bossfight.attacks'), F.name, F.spells.map((s) => tipRow(s.n, every(s.cdMs)) + tipRow(t('bossfight.hits'), t('bossfight.shape_' + s.shape)) + tipRow(t('bossfight.damage'), t('monster.el_' + (s.element || 'physical')))).join('')),
+  full: () => tipCard(t('bossfight.attacks'), F.name, F.spells.map((s) => tipRow(s.n, every(s.cdMs)) + (isAttack(s.id) ? '' : tipRow(t('bossfight.hits'), t('bossfight.shape_' + s.shape)) + tipRow(t('bossfight.damage'), t('monster.el_' + (s.element || 'physical'))))).join('')),
   adds: () => tipCard(t('bossfight.summon_at', { pct: F.at.adds }), F.name, F.waves.map((x) => tipRow(waveName(x), t('hunting.level', { level: x.level }))).join('')
     + tipLine(t('bossfight.adds_rule') + (F.guard ? ' ' + t('bossfight.shield_rule', { boss: F.said, pct: F.guard }) : ''))),
   rage: () => tipCard(t('bossfight.enraged_at', { pct: F.at.rage }), F.name, tipRow(t('bossfight.damage'), '+' + F.rage + '%') + (F.haste ? tipRow(spellOf(F, F.haste.id).n, every(spellOf(F, F.haste.id).cdMs / F.haste.times)) : '')),

@@ -13,12 +13,20 @@ import { unitById } from './movement.js';
 import { isAlly, isEnemy, isHero, isMonster } from './sides.js';
 import { hiding, castsCovering } from './marks.js';
 import { staleIndex } from './unit-index.js';
-import { rowOf } from './damage.js';
+import { landHit, rowOf } from './damage.js';
+import { monsterMaxHit } from '../combat.js';
+import { atTier } from './dial.js';
+import { callIn } from './pull-cycle.js';
+import { isAdd } from './leash.js';
 import { RISKS } from '../../data/danger.js';
 import { dangerOn } from './danger.js';
 
+/** Is `ability` the Counter `counter` asks for: that one, or the wand's other half of its pair (abilities.js `pair`: a hero carries one of the two)? */
+export const meets = (ability, counter) => ability === counter || (!!ABILITIES[ability] && ABILITIES[ability].counter === true && !!counter && ABILITIES[ability].pair === counter);
+
 /* the ability ids that counter something, so a cast of any other asks nothing here: what a status row names, and what an attack's row does */
-const LIFTS = new Set(Object.values(STATUSES).map((s) => /** @type {any} */ (s).counter).filter(Boolean));
+const NAMED = Object.values(STATUSES).map((s) => /** @type {any} */ (s).counter).filter(Boolean);
+const LIFTS = new Set(Object.keys(ABILITIES).filter((id) => NAMED.some((c) => meets(id, c))));
 
 /* the targets of a cast that reaches the party */
 const MENDS = new Set(['ally', 'party']);
@@ -34,13 +42,16 @@ const laid = (list, s) => { const a = list.find(([, sp]) => sp.lays === s); retu
 const say = (sc, u, m, spell, ability, ok) => sc.emit(makeEvent('counter', sc.atMs, { u: u ? u.id : null, t: m, spell, ability, ok }));
 
 const isTank = (h) => !!HUNT_ROLES[h.role] && HUNT_ROLES[h.role].tank === true;
-/* Whom a strike started at hero `t` is aimed at: `t`, or (`aim: 'front'`) the party's tank while one stands, the lowest id */
-const aimedAt = (inst, u, sp, t) => (sp.aim === 'front' ? inst.world.units.find((h) => h.alive && isEnemy(u, h) && isTank(h)) || t : t);
+/* Whom a strike started at hero `t` is aimed at: `t`, or (`aim: 'front'`) the party's tank while one stands, the lowest id, or (`aim: 'weak'`)
+   the hero with the least of its Health left who is not a tank, the lowest id */
+const aimedAt = (inst, u, sp, t) => (sp.aim === 'front' ? inst.world.units.find((h) => h.alive && isEnemy(u, h) && isTank(h))
+  : sp.aim === 'weak' ? inst.world.units.filter((h) => h.alive && isEnemy(u, h) && !isTank(h)).sort((a, b) => a.hp * b.maxHp - b.hp * a.maxHp || a.id - b.id)[0] : t) || t;
 /** What attack `sp`'s cast by `u` at hero `t` carries besides a spell's (persisted with it). */
 export const placed = (inst, u, sp, t) => ({ counter: sp.counter, ...(sp.hides ? { hide: true } : {}), ...(sp.shape === 'strike' && sp.aim !== 'back' ? { t: aimedAt(inst, u, sp, t).id } : {}) });
 
 /** May caster `u` start attack `sp` now? (its wait is monster-spells.js's) */
-export const ready = (u, sp) => !(sp.belowPm > 0) || u.hp * 1000 < u.maxHp * sp.belowPm;
+export const ready = (inst, u, sp) => (!(sp.belowPm > 0) || u.hp * 1000 < u.maxHp * sp.belowPm) && (!(sp.abovePm > 0) || u.hp * 1000 > u.maxHp * sp.abovePm)
+  && (sp.alone !== true || !inst.world.units.some((m) => m.alive && m.pocket === u.pocket && isAdd(inst, m)));
 
 /** Caster `u` starts a `turns` attack: no other monster of the fight starts one for ATTACKS.gateMs. */
 export function takeTurn(inst, u) {
@@ -68,6 +79,7 @@ export function attackHit(inst, maxHit) {
 
 /** The status attack `sp` of caster `u` leaves as it lands: on its caster ('self'), or on each hero it reached. `maxHit` is u's blow now. */
 export function layAttack(inst, sc, u, sp, struck, maxHit) {
+  if (sp.calls) callIn(inst, u.pocket, Array.from({ length: sp.count }, () => ({ monster: sp.calls, x: u.x, y: u.y })), sc);
   if (!sp.lays) return;
   const row = statusRow(sp.lays);
   if (sp.shape === 'self') {
@@ -75,7 +87,21 @@ export function layAttack(inst, sc, u, sp, struck, maxHit) {
     else applyStatus(inst, u, row, { u: u.id, maxHit: 1, runeTier: 1 }, sc);
     return;
   }
-  for (const h of struck) if (h.alive) applyStatus(inst, h, row, { u: u.id, maxHit: Math.max(1, Math.floor((maxHit * sp.tickPm) / 1000)), runeTier: 1 }, sc);
+  for (const h of struck) if (h.alive) applyStatus(inst, h, row, { u: u.id, maxHit: Math.max(1, Math.floor((maxHit * (sp.tickPm || 0)) / 1000)), runeTier: 1 }, sc);
+}
+
+/**
+ * A MIRROR (statuses.js `mirrors`): hero `u`'s ability of that element does monster `m` nothing and comes back at the caster, the attack's share
+ * (`tickPm`) of m's blow. Its Counter goes through and takes the mirror off (counterLands). Draws nothing. Answers whether it was thrown back.
+ */
+export function thrownBack(inst, sc, u, m, element, ability) {
+  if (!element || !ability || ability.dot || ability.id === 'basic' || !isHero(u) || !Array.isArray(m.statuses)) return false;
+  const st = m.statuses.find((s) => s.left > 0 && STATUSES[s.s] && STATUSES[s.s].mirrors === element);
+  if (!st || meets(ability.id, STATUSES[st.s].counter)) return false;
+  const own = attacksIn(inst, m).find(([, sp]) => sp.lays === st.s);
+  say(sc, u, m.id, own ? own[0] : st.s, ability.id, false);
+  if (own) landHit(inst, sc, m, u, Math.max(1, Math.floor((attackHit(inst, monsterMaxHit(atTier(rowOf(inst, m.kind), inst.tier))) * own[1].tickPm) / 1000)), element, { id: own[0] }, false);
+  return true;
 }
 
 /** Does hero `h` brace attack `sp`: it holds the status its Counter lays on its caster (abilities.js `selfStatus`)? */
@@ -91,9 +117,9 @@ export function bracedAgainst(h, sp) {
  */
 export function answers(inst, u, row, cx) {
   if (row.counter !== true) return false;
-  const lifts = (h) => Array.isArray(h.statuses) && h.statuses.some((s) => s.left > 0 && STATUSES[s.s] && STATUSES[s.s].counter === row.id);
+  const lifts = (h) => Array.isArray(h.statuses) && h.statuses.some((s) => s.left > 0 && STATUSES[s.s] && meets(row.id, STATUSES[s.s].counter));
   const m = cx && cx.foe;
-  if (m) return m.alive === true && ((!!m.cast && m.cast.counter === row.id) || lifts(m));
+  if (m) return m.alive === true && ((!!m.cast && meets(row.id, m.cast.counter)) || lifts(m));
   if (row.selfStatus) return castsCovering(inst, [u]).some((c) => c.cast.counter === row.id) && !(u.statuses || []).some((s) => s.s === row.selfStatus && s.left > 0);
   return MENDS.has(row.target) && LIFTS.has(row.id) && inst.world.units.some((h) => h.alive && (h === u || isAlly(u, h)) && lifts(h));
 }
@@ -110,7 +136,7 @@ export const noEffect = (sc, u, m, spell, ability) => say(sc, u, m.id, spell, ab
 /* Take every status off `unit` that `ability` counters, a `status_off` each; answers the stacks it took */
 function lift(unit, ability, sc) {
   const list = Array.isArray(unit.statuses) ? unit.statuses : [];
-  const mine = list.filter((s) => STATUSES[s.s] && STATUSES[s.s].counter === ability);
+  const mine = list.filter((s) => STATUSES[s.s] && meets(ability, STATUSES[s.s].counter));
   if (!mine.length) return mine;
   unit.statuses = list.filter((s) => !mine.includes(s));
   for (const id of new Set(mine.map((s) => s.s))) sc.emit(makeEvent('status_off', sc.atMs, { t: unit.id, status: id }));
@@ -127,7 +153,7 @@ export function counterLands(inst, sc, u, m, ability) {
   if (!m || m.alive !== true) return false;
   let did = false;
   const c = m.cast;
-  if (c && c.counter === ability && !attacksIn(inst, m).some(([id, sp]) => id === c.s && sp.bracePm > 0)) {
+  if (c && meets(ability, c.counter) && !attacksIn(inst, m).some(([id, sp]) => id === c.s && sp.bracePm > 0)) {
     const hid = hiding(m);
     m.cast = null;
     if (hid) staleIndex(inst);

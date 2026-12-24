@@ -28,6 +28,7 @@ import { ROOT, loadCore, plant, makeReport, hero, mon, world, instOf, judgeMutan
 import { supplySession } from './fixtures/h4.js';
 import { attackProblems } from './fixtures/foe-attack-rules.js';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
+import { casesDone } from '../_mutant-batch.mjs';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 
 const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
@@ -37,7 +38,8 @@ async function load(root) {
   const M = await loadCore(root);
   const imp = (p) => import(pathToFileURL(join(root, p)).href + V);
   M.FA = await imp('src/data/foe-attacks.js');
-  M.FA.ATTACK_SWITCH.live = true;   // the switch ships off; every case here plays it on ('off' turns it back)
+  M.FA.ATTACK_SWITCH.live = true;   // the switch ships off; every case here plays it on, for every boss ('switch' turns it back, and holds the waiting ones off)
+  M.FA.ATTACK_SWITCH.waiting = [];
   M.DG = await imp('src/data/danger.js');
   M.MS = await imp('src/data/monster-spells.js');
   M.AD = await imp('src/data/abilities.js');
@@ -53,6 +55,9 @@ async function load(root) {
   M.status = await imp('src/core/hunt/status.js');
   M.heals = await imp('src/core/hunt/heal-rules.js');
   M.mf = await imp('src/core/hunt/monster-formula.js');
+  M.leash = await imp('src/core/hunt/leash.js');
+  M.heal = await imp('src/core/hunt/heal-cut.js');
+  M.fx = await imp('src/core/hunt/status-effects.js');
   M.units = await imp('src/core/hunt/unit-index.js');
   return M;
 }
@@ -87,13 +92,13 @@ const cases = {
     const { FOE_ATTACKS, FOE_ATTACK_SPELLS } = M.FA;
     const bad = M.MS.validate(M.MONSTERS).concat(attackProblems(M.FA, M.MONSTERS, M.AD.ABILITIES, M.ST.STATUSES));
     if (bad.length) return bad.join('; ');
-    const t = sewer(M);
+    const t = sewer(M), GROUND = GROUNDS;
     for (const [kind, list] of Object.entries(FOE_ATTACKS)) {
       if (!M.MONSTERS[kind]) return kind + ' is no monster';
-      const row = t[kind], casts = M.MS.castsOf(row);
-      for (const a of list) if (!casts.includes(a.id) || !M.MS.hasCounter(M.MS.spellOn(row, a.id))) return kind + ' does not play ' + a.id + ' in the Sewer: ' + casts;
-      const boss = M.MONSTERS[kind].boss === true;
-      if (boss ? list.map((a) => a.risk).join() !== 'careful,steady,bold' : list.length !== 1 || !(list[0].kills > 0)) return kind + ' teaches ' + JSON.stringify(list);
+      const row = kind === 'lord_krell' ? M.rows.huntPlayOf('krells_hold_hall').monsters[kind] : GROUND[kind] ? M.mf.formulaTable(GROUND[kind], M.MONSTERS)[kind] : t[kind], casts = M.MS.castsOf(row);
+      for (const a of list) if (!casts.includes(a.id) || !M.MS.hasCounter(M.MS.spellOn(row, a.id))) return kind + ' does not play ' + a.id + ' where it stands: ' + casts;
+      const boss = list.length === 3;
+      if (kind === 'lord_krell' ? list.map((a) => a.kills).join() !== '1,2,3' : boss ? list.map((a) => a.risk).join() !== 'careful,steady,bold' : list.length !== 1 || !(list[0].kills > 0)) return kind + ' teaches ' + JSON.stringify(list);
     }
     /* a crushing blow stands in for the role's own wind-up: one monster never winds up two */
     if (M.MS.castsOf(t.rat_king).includes('tail_lash') || M.MS.castsOf(t.rat_king).length !== 3) return 'the Rat King casts ' + M.MS.castsOf(t.rat_king);
@@ -373,10 +378,22 @@ cases.switch = (M) => {
   try {
     if (kinds.some((k) => M.FA.attacksOf(k).length) || M.FA.callAttacksOf('rat_king_called') !== null) return 'a creature keeps its attacks with the switch off';
     if (rat().split(',').some((id) => M.FA.isAttack(id)) || M.rows.huntPlayOf('millrace_sewer_called').monsters) return 'a hunt still plays them with the switch off';
-    if (offered() !== '' || M.CM.offeredMetrics().length !== M.CM.METRICS.length - 4) return 'the Action Bar offers ' + offered() + ' with the switch off';
+    if (offered() !== '' || M.CM.offeredMetrics().length !== M.CM.METRICS.length - M.CM.METRICS.filter((m) => m.attack).length) return 'the Action Bar offers ' + offered() + ' with the switch off';
     if (M.lore.winTeaches('rat_king', sewer(M).rat_king)) return 'a win is counted with the switch off';
   } finally { S.live = true; }
-  return on[0].includes('drain_ambush') && on[1] === 'enemy_hiding,enemy_in_shell,enemy_healing,party_poisoned' ? null : 'CONTROL: on, they are ' + JSON.stringify(on);
+  if (!on[0].includes('drain_ambush') || !on[1].startsWith('enemy_hiding,enemy_in_shell,enemy_healing,') || !on[1].endsWith(',party_poisoned')) return 'CONTROL: on, they are ' + JSON.stringify(on);
+  /* ON FOR THE FIRST BOSS ALONE: one still waiting is as he was, on his ground, in his called room and in his Hall, and no condition for him is offered */
+  const LATER = ['rook_poacher', 'chief_coppercap', 'captain_hask', 'smolder', 'lord_krell'], hall = () => M.rows.huntPlayOf('krells_hold_hall').monsters.lord_krell.spells.join();
+  const krell = hall();
+  S.waiting = LATER.slice();
+  try {
+    if (offered() !== 'enemy_hiding,enemy_in_shell,enemy_healing,party_poisoned') return 'with the later bosses waiting the Action Bar offers ' + offered();
+    if (LATER.some((k) => M.FA.attacksOf(k).length) || M.FA.callAttacksOf('chief_coppercap_called') !== null || !M.FA.attacksOf('rat_king').length) return 'a boss still waiting has his attacks, or the first lost his';
+    if (hall() !== M.MONSTERS.lord_krell.spells.join() || krell !== 'rake_the_coals,to_me,raise_the_colors,call_the_fire') return 'Krell plays ' + hall() + ' while he waits and ' + krell + ' once he is on';
+    for (const k of LATER) { S.waiting = LATER.filter((x) => x !== k); if (M.FA.attacksOf(k).length !== 3) return k + ' has no attacks once he is off the list'; }
+    S.waiting = LATER.filter((k) => k !== 'rook_poacher');
+    return offered() === 'enemy_hiding,enemy_in_shell,enemy_healing,enemy_calling,party_poisoned' ? null : 'with Rook on the Action Bar offers ' + offered();
+  } finally { S.waiting = []; }
 };
 
 cases.broken = (M) => {
@@ -400,7 +417,10 @@ cases.called = (M) => {
   }
   if (['hp', 'atk', 'def', 'xp', 'drops', 'phases'].some((k) => king[k] !== own[k])) return 'the called Rat King changed in more than his attacks';
   if (t.drain_rat_called !== M.MONSTERS.drain_rat_called) return 'his adds changed';
-  return M.rows.huntPlayOf('coppercap_warrens_called').monsters ? 'a called room whose boss has no attack changed' : null;
+  const chief = M.rows.huntPlayOf('coppercap_warrens_called').monsters.chief_coppercap_called;
+  if (M.MS.castsOf(chief).join() !== 'slag_crust,polished_cauldron,slag_pour' || M.MS.spellOn(chief, 'slag_pour').hitPm !== M.FA.CALL_ATTACKS.chief_coppercap_called.rows.slag_pour.hitPm) return 'the called Chief casts ' + M.MS.castsOf(chief);
+  M.FA.ATTACK_SWITCH.waiting = ['chief_coppercap'];
+  try { return M.rows.huntPlayOf('coppercap_warrens_called').monsters ? 'a called room whose boss waits changed' : null; } finally { M.FA.ATTACK_SWITCH.waiting = []; }
 };
 
 cases.even = (M) => {
@@ -449,6 +469,105 @@ cases.report = (M) => {
   return JSON.stringify([sent.attacks, sent.countered]) === '[{"roost":1,"venom":1},{"venom":1}]' ? null : 'the settle sends ' + JSON.stringify(sent);
 };
 
+/* ── THE LATER BOSSES' OWN RULES ── */
+/* boss `kind` on his ground's row, alone with `party`, his other attacks held off; `slots` { hero id: bar slots } */
+const GROUNDS = { rook_poacher: 'mosslight_glade', chief_coppercap: 'coppercap_warrens', captain_hask: 'muster_barrows', smolder: 'charwood', lord_krell: 'krells_hold_hall' };
+const duel = (M, kind, id, party, o = {}) => {
+  const rows = kind === 'lord_krell' ? M.rows.huntPlayOf(GROUNDS[kind]).monsters : M.mf.formulaTable(GROUNDS[kind], M.MONSTERS);
+  const boss = foe(M, 10, kind, 14, 3, { spellCds: Object.fromEntries(M.MS.castsOf(rows[kind]).filter((x) => x !== id).map((x) => [x, 1e9])), ...(o.boss || {}) });
+  const inst = fight(M, [...party, boss]);
+  inst.monsters = rows;
+  if (o.caller) inst.ground = { ...inst.ground, pockets: inst.ground.pockets.map((p, i) => (i ? p : { ...p, spawns: [{ monster: kind, x: 14, y: 3 }] })) };
+  for (const h of party) if (o.slots && o.slots[h.id]) bar(M, h, inst, o.slots[h.id], 6);
+  const sc = recorder(M, 29);
+  run(M, inst, sc, o.steps || 60, (i) => { if (o.each) o.each(i, sc, inst, boss); if (o.slots) M.abilities.castAbilities(inst, sc); });
+  return { sc, inst, boss, sp: M.FA.FOE_ATTACK_SPELLS[id] };
+};
+const met = (sc, spell) => of(sc, 'counter', (e) => e.ok === true && e.spell === spell);
+/* AN ATTACK THAT CALLS OTHERS IN: they stand beside him on heroes who aren't the tank, never a second pair while one stands, and leave on a reset; the
+   Counter in its wind-up brings none */
+cases.calls = (M) => {
+  for (const [kind, id, what] of [['rook_poacher', 'the_whistle', 'carrion_crow'], ['lord_krell', 'to_me', 'hall_grave_guard']]) {
+    const four = () => [H(M, 1, 13, 3, 'tank', { target: 10, hp: 9e6, maxHp: 9e6 }), H(M, 2, 11, 3, 'ranger', { target: 10 }), H(M, 3, 10, 4, 'healer', { target: 10 })];
+    const o = { caller: true, steps: 700 }, a = duel(M, kind, id, four(), o), came = a.inst.world.units.filter((u) => u.kind === what);
+    if (came.length !== a.sp.count || of(a.sc, 'spell').length !== 1) return id + ' called ' + came.length + ' in ' + of(a.sc, 'spell').length + ' calls while the first still stand';
+    if (came.some((u) => u.target === 1 || !u.target) || !came.every((u) => M.leash.isAdd(a.inst, u)) || M.leash.isAdd(a.inst, a.boss)) return 'what ' + id + ' called is on the tank, or is no add';
+    M.leash.resetPack(a.inst, 0, a.sc);
+    if (a.inst.world.units.some((u) => u.kind === what && u.alive)) return 'what ' + id + ' called stayed after a reset';
+    const c = duel(M, kind, id, four(), { ...o, steps: a.sp.windupMs / 100 + 5, each: (i, sc, inst, boss) => { if (i === 10) M.foe.counterLands(inst, sc, inst.world.units[1], boss, a.sp.counter); } });
+    if (met(c.sc, id).length !== 1 || c.inst.world.units.some((u) => u.kind === what)) return 'the Counter did not cut ' + id + ' off';
+  }
+  const low = duel(M, 'lord_krell', 'to_me', [H(M, 1, 13, 3, 'tank', { target: 10 })], { boss: { hp: 1900 } });
+  return of(low.sc, 'spell').length ? 'Krell calls under half his Health' : null;
+};
+/* A MIRROR: an ability of its element does nothing and comes back at the caster; a basic attack, a tick and another element land; its Counter goes
+   through and takes it off, and so does the other half of the wand's pair */
+cases.mirror = (M) => {
+  for (const [kind, id, el, other, counters] of [['chief_coppercap', 'polished_cauldron', 'frost', 'ember', ['fireball', 'hailfall']], ['smolder', 'white_heat', 'ember', 'frost', ['frost_lance', 'ember_dart']]]) {
+    const mage = H(M, 1, 11, 3, 'mage', { target: 10 }), r = duel(M, kind, id, [mage], { steps: 14 });
+    const hit = (element, ability) => { const s = recorder(M, 31), was = mage.hp, d = M.damage.landHit(r.inst, s, mage, r.boss, 200, element, ability).dmg; return [d > 0, was - mage.hp, of(s, 'counter').map((e) => e.ok).join()]; };
+    const back = hit(el, { id: 'x' });
+    if (back[0] || !(back[1] > 0) || back[2] !== 'false') return id + ' met its own element with ' + JSON.stringify(back);
+    for (const [e, a] of [[other, { id: 'x' }], [el, { id: 'basic' }], [el, { id: 'x', dot: true }]]) { const h = hit(e, a); if (!h[0] || h[1] !== 0) return id + ' threw back ' + JSON.stringify([e, a]); }
+    for (const c of counters) {
+      const s = recorder(M, 33), st = r.boss.statuses.slice(), h = hit(M.AD.ABILITIES[c].element, { id: c });
+      if (!h[0] || h[1] !== 0 || !M.foe.counterLands(r.inst, s, mage, r.boss, c) || r.boss.statuses.length || met(s, id).length !== 1) return c + ' did not break ' + id;
+      r.boss.statuses = st;
+    }
+    if (M.foe.counterLands(r.inst, recorder(M, 1), mage, r.boss, 'hoarfrost')) return 'any spell breaks ' + id;
+  }
+  return null;
+};
+/* THE CUT AT THE WEAKEST: the hero with the least of its Health left as it starts, never the tank; a Parry stops it */
+cases.weakest = (M) => {
+  const four = () => [H(M, 1, 13, 3, 'tank', { target: 10, hp: 900 }), H(M, 2, 11, 3, 'ranger', { hp: 4000 }), H(M, 3, 10, 4, 'mage', { hp: 1500, maxHp: 2000 }), H(M, 4, 9, 3, 'healer', { hp: 4200 })];
+  const a = duel(M, 'captain_hask', 'officers_cut', four(), { steps: 25 }), took = of(a.sc, 'dmg', (e) => e.ability === 'officers_cut');
+  if (took.map((e) => e.t).join() !== '3') return 'the cut landed on ' + took.map((e) => e.t);
+  const sword = four(); sword[1] = H(M, 2, 13, 4, 'melee_dps', { target: 10, hp: 4000 });
+  const b = duel(M, 'captain_hask', 'officers_cut', sword, { steps: 25, slots: { 2: [['parry', cond('enemy_aiming')]] } });
+  return met(b.sc, 'officers_cut').length === 1 && !of(b.sc, 'dmg', (e) => e.ability === 'officers_cut').length ? null : 'the Parry did not stop the cut: ' + JSON.stringify(of(b.sc, 'counter'));
+};
+/* WHAT THE REST LEAVE BEHIND: a curse halves healing and raises what is taken, the smoke lowers what is dealt, the Colors raise it, and each Counter
+   that takes one off does */
+cases.leaves = (M) => {
+  const party = () => [H(M, 1, 13, 3, 'tank', { target: 10 }), H(M, 2, 11, 3, 'ranger', { target: 10 })];
+  const a = duel(M, 'captain_hask', 'hasks_price', party(), { steps: 14 }), h = a.inst.world.units[1];
+  if (M.heal.healTaken(h, 100) !== 50 || M.fx.effectPm(h, 'takenPm') !== 200 || of(a.sc, 'dmg', (e) => e.ability === 'hasks_price').length) return 'the Price left ' + JSON.stringify(h.statuses);
+  if (!M.foe.counterLifts(a.inst, a.sc, h, 'clear_spring') || M.heal.healTaken(h, 100) !== 100) return 'the Counter did not lift the Price';
+  const b = duel(M, 'smolder', 'drawn_breath', party(), { steps: 42 });
+  if (M.fx.effectPm(b.inst.world.units[1], 'dealtPm') !== M.ST.STATUSES.choking.dealtPm || of(b.sc, 'dmg', (e) => e.ability === 'drawn_breath').length !== 2) return 'the Breath left ' + JSON.stringify(b.inst.world.units[1].statuses);
+  const c = duel(M, 'smolder', 'drawn_breath', party(), { steps: 42, slots: { 2: [['siege_bolt', cond('enemy_charging')]] }, each: (i, sc, inst) => { inst.world.units[1].weaponType = 'crossbow'; } });
+  if (of(c.sc, 'cast', (e) => e.ability === 'siege_bolt').length && (met(c.sc, 'drawn_breath').length !== 1 || c.inst.world.units[1].statuses && c.inst.world.units[1].statuses.length)) return 'the Siege Bolt did not stop the Breath';
+  const d = duel(M, 'lord_krell', 'raise_the_colors', party(), { steps: 14 });
+  if (M.fx.effectPm(d.boss, 'dealtPm') !== 300) return 'the Colors raise nothing: ' + JSON.stringify(d.boss.statuses);
+  return M.foe.counterLands(d.inst, d.sc, d.inst.world.units[1], d.boss, 'unwrite') && M.fx.effectPm(d.boss, 'dealtPm') === 0 ? null : 'Unwrite did not lower the Colors';
+};
+/* EACH LATER CONDITION finds its own attack and no other's */
+cases.signs = (M) => {
+  const t = H(M, 1, 13, 3, 'ranger', { target: 10 }), a = foe(M, 10, 'captain_hask', 14, 3), inst = fight(M, [t, a]);
+  const winding = (s) => { a.statuses = []; a.cast = { s, ms: 3000, left: 2000, kind: 'self', x: 14, y: 3, counter: M.FA.FOE_ATTACK_SPELLS[s].counter, ...(M.FA.FOE_ATTACK_SPELLS[s].hides ? { hide: true } : {}) }; };
+  const wearing = (s) => { a.cast = null; a.statuses = [{ s, src: 10, left: 1000, next: 0, scale: 1000 }]; };
+  const seen = () => ['enemy_hiding', 'enemy_in_shell', 'enemy_healing', 'enemy_charging', 'enemy_aiming', 'enemy_calling', 'enemy_mirror', 'enemy_raised'].filter((m) => {
+    const cx = { inst, u: t, h: { range: 6, hs: {} }, slot: { action: { type: 'ability', id: 'hunters_mark' }, conditions: [] }, atMs: 0 }; return M.conditions.holds(cx, cond(m)) && !!cx.foe; }).join();
+  const want = [[winding, 'the_whistle', 'enemy_calling'], [winding, 'to_me', 'enemy_calling'], [winding, 'slag_pour', 'enemy_charging'], [winding, 'drawn_breath', 'enemy_charging'], [winding, 'call_the_fire', 'enemy_charging'],
+    [winding, 'behind_the_file', 'enemy_hiding'], [winding, 'officers_cut', 'enemy_aiming'], [winding, 'turf_slam', ''], [winding, 'hasks_price', ''],
+    [wearing, 'slag_crust', 'enemy_in_shell'], [wearing, 'polished_cauldron', 'enemy_mirror'], [wearing, 'white_heat', 'enemy_mirror'], [wearing, 'colors_raised', 'enemy_raised'], [wearing, 'moss_dressing', 'enemy_healing']];
+  for (const [how, s, m] of want) { how(s); if (seen() !== m) return s + ' is read as "' + seen() + '", not "' + m + '"'; }
+  const party = (s) => { t.statuses = [{ s, src: 10, left: 1000, next: 0, scale: 1000 }]; return ['party_poisoned', 'party_cursed'].filter((m) => M.conditions.holds({ inst, u: t, h: { range: 6, hs: {} }, slot: { action: { type: 'ability', id: 'clear_spring' }, conditions: [] }, atMs: 0 }, cond(m))).join(); };
+  return party('hasks_price') === 'party_cursed' && party('dipped_arrows') === 'party_poisoned' && party('withered') === '' ? null : 'the party reads ' + [party('hasks_price'), party('dipped_arrows'), party('withered')];
+};
+
+/* THE PAGE AND THE BOSS BAR say what he does now: Krell's page lists his attacks and no spell of his they replaced, and nothing is hastened (the bar
+   counted down the Hall Fire he no longer lights); waiting, both read as they did */
+cases.page = async (M) => {
+  const W = await import(pathToFileURL(join(M.root, 'src/shell/windows/boss-iron.js')).href + V), on = W.fightOn('krells_hold');
+  if (on.spells.map((s) => s.id).join() !== 'rake_the_coals,to_me,raise_the_colors,call_the_fire' || on.haste !== null) return 'his page lists ' + on.spells.map((s) => s.id) + ', hastened ' + JSON.stringify(on.haste);
+  const ph = M.MONSTERS.lord_krell.phases;
+  M.FA.ATTACK_SWITCH.waiting = ['lord_krell'];
+  try { return M.FA.hastenOf('lord_krell', ph) === ph.hasten && ph.hasten ? null : 'waiting, nothing of his speeds up'; } finally { M.FA.ATTACK_SWITCH.waiting = []; }
+};
+
+const SEWER = ['drain_ambush', 'sewer_fever', 'crushing_lash', 'roost', 'feed', 'thick_skin', 'hook_swing', 'venom'];
 /* THE PLAY: a four on Steady in the Sewer, twenty minutes through the real settle */
 const ROLES4 = ['tank', 'ranger', 'mage', 'healer'];
 async function playCase(root) {
@@ -469,7 +588,7 @@ async function playCase(root) {
   const closed = played(1200000), viewed = played(60000);
   if (!(closed.kills > 0)) return 'CONTROL: the four killed nothing in the Sewer';
   if (closed.totals !== viewed.totals || JSON.stringify(closed.spells) !== JSON.stringify(viewed.spells) || JSON.stringify(closed.counters) !== JSON.stringify(viewed.counters)) return 'a viewed and a closed hunt met other attacks: ' + JSON.stringify([closed.spells, viewed.spells, closed.counters, viewed.counters]);
-  for (const id of Object.keys(M.FA.FOE_ATTACK_SPELLS)) if (!(closed.spells[id] > 0)) return id + ' was never met in twenty minutes: ' + JSON.stringify(closed.spells);
+  for (const id of SEWER) if (!(closed.spells[id] > 0)) return id + ' was never met in twenty minutes: ' + JSON.stringify(closed.spells);
   if (!(closed.falls > 0)) return 'CONTROL: the Rat King never fell';
   for (const p of [closed, viewed]) if (Object.keys(p.wins).length !== 4 || !Object.entries(p.wins).every(([k, n]) => k.endsWith(' ev:boss_win:steady:rat_king') && n === p.falls)) return p.falls + ' falls on Steady are the wins ' + JSON.stringify(p.wins);
   return closed.counters.roost > 0 ? null : 'the bow never countered a Roost: ' + JSON.stringify(closed.counters);
@@ -479,16 +598,16 @@ const F = 'src/core/hunt/foe-attacks.js', S = 'src/core/hunt/monster-spells.js',
 const mutants = [
   { name: 'a hiding monster is hit', case: 'hide', edits: [[D, '  if (hiding(target)) {', '  if (false && hiding(target)) {']] },
   { name: 'heroes stay on a hiding monster', case: 'hide', edits: [['src/core/hunt/unit-index.js', 'const seen = (list) => (list.some(hiding)', 'const seen = (list) => (false && list.some(hiding)']] },
-  { name: 'the bite takes the tank', case: 'hide', edits: [[F, 'isEnemy(u, h) && !isTank(h))', 'isEnemy(u, h) && isTank(h))']] },
+  { name: 'the bite takes the tank', case: 'hide', edits: [[F, 'const back = inst.world.units.filter((h) => h.alive && isEnemy(u, h) && !isTank(h))', 'const back = inst.world.units.filter((h) => h.alive && isEnemy(u, h) && isTank(h))']] },
   { name: 'a crushing swing lands on whoever the monster chases', case: 'crush', edits: [[F, "sp.aim === 'front' ?", "sp.aim === 'side' ?"]] },
-  { name: "the Mark goes to the hero's own target", case: 'hide', edits: [['src/core/hunt/abilities.js', '      if (cx && cx.foe && cx.foe.alive) return cx.foe;\n', '']] },
+  { name: "the Mark goes to the hero's own target", case: 'hide', edits: [['src/core/hunt/abilities.js', '      if (cx && cx.foe && cx.foe.alive) return cx.foe;\n      const own', '      const own']] },
   { name: 'a worn shield braces a crushing blow', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ? { id, mult: sp.bracePm } : plain) : marked(sp)', 'const tag = held ? { id, mult: sp.bracePm } : marked(sp)']] },
   { name: 'the Counter braces nothing', case: 'crush', edits: [[S, 'held = holder !== null;', 'held = false;']] },
   { name: 'the tank braces for himself alone', case: 'crush', edits: [[S, 'const tag = sp.bracePm > 0 ? (held ?', 'const tag = sp.bracePm > 0 ? (held && h === holder ?']] },
   { name: 'Careful softens no attack', case: 'careful', edits: [[S, 'hasCounter(sp) ? attackHit(inst, monsterMaxHit(plainRow)) : ', '']] },
   { name: 'every Risk softens the attacks', case: 'careful', edits: [[F, 'RISKS[inst.world.risk].attackPm : undefined', 'RISKS.careful.attackPm : undefined']] },
   { name: 'a Counter waits on its cooldown', case: 'always', edits: [['src/core/hunt/abilities.js', "gate === 'cooldown' && answers(inst, hero, row, cx);", 'false;']] },
-  { name: 'every Counter is ready for every attack', case: 'always', edits: [[F, '(!!m.cast && m.cast.counter === row.id) || lifts(m));', 'true);']] },
+  { name: 'every Counter is ready for every attack', case: 'always', edits: [[F, '(!!m.cast && meets(row.id, m.cast.counter)) || lifts(m));', 'true);']] },
   { name: 'an aim holds its slot back', case: 'always', edits: [['src/core/hunt/conditions.js', '(m.aims === true && c.value === true) || ', '']] },
   { name: 'a stop rule may aim', case: 'conditions', edits: [['src/data/condition-metrics.js', "ops: Object.freeze(['eq']), slotOnly: true, aims: true, attack: true }),\n  Object.freeze({ id: 'enemy_in_shell'", "ops: Object.freeze(['eq']), aims: true }),\n  Object.freeze({ id: 'enemy_in_shell'"]] },
   { name: 'a ready Counter is free', case: 'always', edits: [['src/core/hunt/abilities.js', 'const mana = react && react.free ? 0', 'const mana = lifted || (react && react.free) ? 0']] },
@@ -496,8 +615,8 @@ const mutants = [
   { name: 'Stagger ends an attack', case: 'only-counter', edits: [[S, '  if (u.cast.counter) {', '  if (false) {']] },
   { name: 'a Parry turns an attack', case: 'only-counter', edits: [[S, "const turned = !hasCounter(sp) || sp.counter === 'parry';", 'const turned = true;']] },
   { name: 'a shell keeps nothing', case: 'shell', edits: [[D, '  if (kept < 1000) mult = (mult * kept) / 1000;\n', ''], [D, '  if (kept < 1000) n = Math.floor((n * kept) / 1000);\n', '']] },
-  { name: 'any ability breaks a shell', case: 'shell', edits: [[F, 'STATUSES[s.s].counter === ability);', 'STATUSES[s.s].counter);'], [F, 'if (LIFTS.has(ability)) for', 'for']] },
-  { name: 'it feeds at full health', case: 'feed', edits: [[S, ' || (hasCounter(sp) && !ready(u, sp))', '']] },
+  { name: 'any ability breaks a shell', case: 'shell', edits: [[F, 'meets(ability, STATUSES[s.s].counter));', 'STATUSES[s.s].counter);'], [F, 'if (LIFTS.has(ability)) for', 'for']] },
+  { name: 'it feeds at full health', case: 'feed', edits: [[S, ' || (hasCounter(sp) && !ready(inst, u, sp))', '']] },
   { name: "a monster's own healing reads as a hero's", case: 'feed', edits: [['src/core/hunt/status.js', '...(isHero(unit) ? { ability: st.s } : { spell: st.s })', 'ability: st.s']] },
   { name: 'the Counter lifts the poison from its caster alone', case: 'poison', edits: [[F, '(h !== u && !isAlly(u, h))', 'h !== u']] },
   { name: 'a cleanse takes the poison off', case: 'poison', edits: [['src/data/statuses.js', 'hurts(row) && !row.counter;', 'hurts(row);']] },
@@ -505,14 +624,33 @@ const mutants = [
   { name: 'a boss on another list teaches', case: 'lore', edits: [['src/core/attack-lore.js', '  return list.every((a) => casts.includes(a.id));', '  return true;']] },
   { name: 'the report counts no Counter', case: 'report', edits: [['src/core/hunt/report.js', "|| (ev.type === 'counter' && ev.ok === true))", ')']] },
   { name: 'a boss beaten is not written', case: 'play', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '  for (const op of bossWinOps(s.bossWins)) progress.push(op);\n', '']] },
-  { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'export const attacksOf = (kind) => (ATTACK_SWITCH.live === true && ', 'export const attacksOf = (kind) => (']] },
-  { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || ATTACK_SWITCH.live === true', 'true']] },
+  { name: 'the switch is not read', case: 'switch', edits: [['src/data/foe-attacks.js', 'ATTACK_SWITCH.live === true && !ATTACK_SWITCH.waiting', '!ATTACK_SWITCH.waiting']] },
+  { name: 'the Action Bar offers them early', case: 'switch', edits: [['src/data/condition-metrics.js', '!m.attack || (ATTACK_SWITCH.live === true && ', '!m.attack || (true && ']] },
   { name: 'a Broken attack is still used', case: 'broken', edits: [['src/core/hunt/play-rows.js', '!broken.includes(id)', 'true']] },
   { name: 'the called Rat King keeps his old spells', case: 'called', edits: [['src/core/hunt/play-rows.js', ' || callTable(groundId)', '']] },
   { name: 'the called numbers are the ground ones', case: 'called', edits: [['src/data/foe-attacks.js', '...FOE_ATTACK_SPELLS[id], ...c.rows[id]', '...FOE_ATTACK_SPELLS[id]']] },
   { name: 'enrage raises an attack', case: 'even', edits: [[S, 'attackHit(inst, monsterMaxHit(plainRow))', 'attackHit(inst, monsterMaxHit(row))']] },
   { name: 'Hush stops an attack', case: 'hush', edits: [[S, 'if (hushed && !hasCounter(sp)) continue;', 'if (hushed) continue;']] },
-  { name: 'a condition reads out of reach', case: 'conditions', edits: [['src/core/hunt/conditions.js', ' || ignores(cx.slot, m) || !reaches(inst, u, h && h.range, m)) continue;', ' || ignores(cx.slot, m)) continue;']] },
+  { name: 'a condition reads out of reach', case: 'conditions', edits: [['src/core/hunt/conditions.js', ' || ignores(cx.slot, m) || !reaches(inst, u, range, m)) continue;', ' || ignores(cx.slot, m)) continue;']] },
+  /* THE LATER BOSSES' OWN RULES */
+  { name: 'a waiting boss uses his attacks', case: 'switch', edits: [['src/data/foe-attacks.js', ' && !ATTACK_SWITCH.waiting.includes(kind)', '']] },
+  { name: "a waiting boss's called copy uses them", case: 'called', edits: [['src/data/foe-attacks.js', 'if (!c || !attacksOn(c.of)) return null;', 'if (!c) return null;']] },
+  { name: "a waiting boss's condition is offered", case: 'switch', edits: [['src/data/condition-metrics.js', 'm.attack === true || m.attack.some(attacksOn)', 'true']] },
+  { name: 'Krell keeps his old three beside them', case: 'switch', edits: [['src/core/hunt/hall-formula.js', '.filter((id) => marked(spellRow(id)))', '']] },
+  { name: 'a call brings nobody', case: 'calls', edits: [[F, '  if (sp.calls) callIn(', '  if (false) callIn(']] },
+  { name: 'he calls again while the first stand', case: 'calls', edits: [[F, 'sp.alone !== true || ', 'true || ']] },
+  { name: 'he calls at any Health', case: 'calls', edits: [[F, '!(sp.abovePm > 0) || ', 'true || ']] },
+  { name: 'what he called stays after a reset', case: 'calls', edits: [['src/core/hunt/leash.js', ' || (p.spawns || []).some((s) => CALLERS.includes(s.monster))', '']] },
+  { name: 'a mirror throws nothing back', case: 'mirror', edits: [[D, 'if (isMonster(target) && thrownBack(', 'if (false && thrownBack(']] },
+  { name: 'a mirror throws every element back', case: 'mirror', edits: [[F, 'STATUSES[s.s].mirrors === element', 'STATUSES[s.s].mirrors']] },
+  { name: 'a mirror throws a tick back', case: 'mirror', edits: [[F, ' || ability.dot || ', ' || ']] },
+  { name: "the wand's other Counter does nothing", case: 'mirror', edits: [[F, 'ABILITIES[ability].pair === counter)', 'false)']] },
+  { name: 'the cut at the weakest takes whoever he fights', case: 'weakest', edits: [[F, "sp.aim === 'weak' ?", "sp.aim === 'side' ?"]] },
+  { name: 'the cut at the weakest takes the tank', case: 'weakest', edits: [[F, '!isTank(h)).sort((a, b) => a.hp * b.maxHp', 'true).sort((a, b) => a.hp * b.maxHp']] },
+  { name: 'a long wind-up is read as any', case: 'signs', edits: [['src/core/hunt/conditions.js', 'r.windupMs >= 3000 && !r.hides && !r.calls', 'r.windupMs > 0']] },
+  { name: "Krell's page keeps his old spells", case: 'page', edits: [['src/shell/windows/boss-iron.js', '(huntPlayOf(row.hunt).monsters || MONSTERS)[boss]', 'MONSTERS[boss]']] },
+  { name: 'the page and the bar still hasten one', case: 'page', edits: [['src/data/foe-attacks.js', 'phases.hasten && !attacksOn(kind) ?', 'phases.hasten ?']] },
+  { name: 'a curse is read as poison', case: 'signs', edits: [['src/core/hunt/conditions.js', '!!r.counter && !!r.healCutPm', '!!r.counter']] },
 ];
 
 const R = makeReport('hunt-core/foe-attacks');
@@ -526,9 +664,10 @@ if (!inMutantBatch()) for (const [cn, fn] of Object.entries({ ...cases, play: ()
   try { why = await fn(M); } catch (e) { why = 'threw ' + (e && e.stack || e); }
   R.ok(!why, cn + ': ' + why);
 }
+casesDone(R);   // by day a file stops here; its mutants are the night's
 const picked = (process.argv.includes('--no-mutate') ? [] : mutants).filter((mu) => ran(mu.case));
 const whys = await judgeMutants(picked, async (mu) => {
-  const p = plant(mu.edits, PLAY_TREES);
+  const p = plant(mu.edits, mu.case === 'page' ? [...PLAY_TREES, ...['shell', 'render', 'utils', 'session', 'net', 'hunt-view', 'social', 'world', 'app'].map((d) => 'src/' + d)] : PLAY_TREES);
   try { return cases[mu.case] ? cases[mu.case](await load(p.root)) : await playCase(p.root); } finally { p.done(); }
 });
 picked.forEach((mu, i) => R.ok(caughtBy(whys[i]), 'mutant "' + mu.name + '" was NOT caught by ' + mu.case + missWhy(whys[i])));

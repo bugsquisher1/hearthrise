@@ -160,11 +160,11 @@ function derivedRow(row, groundId, kindId) {
   const out = { ...row, hp: Math.max(1, Math.round((s.hp / m) * hpPm / 1000)), atk: r3((s.maxHit / m / scaleOf(row)) * (bossBlowPm / 1000)), level: L,
     aim: Math.max(1, Math.round(aimFor(F.REF.hit, L))), evasion: Math.max(1, Math.round(evasionFor(F.REF.heroHit, L, 1))),
     def: Math.max(0, Math.round(F.REF.defPerLevel * L)), armorPm: s.armorPm, formula: 'role' };
-  /* ITS ATTACKS WITH A COUNTER (src/data/foe-attacks.js), their numbers as written: a share of the blow derived here. A crushing blow
-     (`bracePm`) stands in for the role's own wind-up, so one monster never winds up two heavy blows */
+  /* ITS ATTACKS WITH A COUNTER (src/data/foe-attacks.js), their numbers as written: a share of the blow derived here. A boss's three, and
+     a crushing blow (`bracePm`), stand in for the role's own wind-up, so one monster never winds up two heavy blows */
   const copy = callAttacksOf(kindId);   // a stronger copy's own numbers (the clan boss)
   const attacks = copy ? copy.spells.map((id) => [id, copy.spellRows[id]]) : attacksOf(kindId).map((a) => [a.id, spellRow(a.id)]);
-  const spells = Object.fromEntries(Object.entries(s.spells).filter(([, r]) => mends(r) || !attacks.some(([, o]) => o.bracePm > 0)).concat(attacks));
+  const spells = Object.fromEntries(Object.entries(s.spells).filter(([, r]) => mends(r) || !attacks.some(([, o]) => o.bracePm > 0 || !o.turns)).concat(attacks));
   const ids = Object.keys(spells);
   /* an event room's boss keeps his other spells as written, a share of the blow derived here */
   if (g.onePull) for (const [id] of mine) if (!ids.includes(id)) ids.push(id);

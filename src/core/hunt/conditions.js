@@ -69,6 +69,7 @@ import { castsCovering, hiding } from './marks.js';
 import { elementPermille } from '../elements.js';
 import { bared } from './targeting.js';
 import { STATUSES } from '../../data/statuses.js';
+import { FOE_ATTACK_SPELLS } from '../../data/foe-attacks.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
@@ -614,10 +615,10 @@ function foeTarget(cx) {
    the nearest, then the lowest id, or null. The slot's action takes it (`cx.foe`: abilities.js targetFor), so a Counter lands on the
    monster that needs it and never on the one the hero happens to fight. A hiding monster is one of them. Never one the slot ignores. */
 function foeWhere(cx, test) {
-  const { inst, u, h } = cx;
+  const { inst, u, h } = cx, a = cx.slot && cx.slot.action, long = a && ABILITIES[a.id] && ABILITIES[a.id].reach, range = Math.max(h && h.range || 0, long || 0);
   let best = null;
   for (const m of inst.world.units) {
-    if (!m.alive || !Number.isInteger(m.target) || sideOf(m) === sideOf(u) || !test(m) || ignores(cx.slot, m) || !reaches(inst, u, h && h.range, m)) continue;
+    if (!m.alive || !Number.isInteger(m.target) || sideOf(m) === sideOf(u) || !test(m) || ignores(cx.slot, m) || !reaches(inst, u, range, m)) continue;
     if (!best || (Number(m.id === u.target) - Number(best.id === u.target) || dist2(best, u) - dist2(m, u) || best.id - m.id) > 0) best = m;
   }
   if (best) cx.foe = best;
@@ -625,6 +626,9 @@ function foeWhere(cx, test) {
 }
 /* Does unit `u` hold a live status whose row `is`? */
 const holdsRow = (u, is) => Array.isArray(u.statuses) && u.statuses.some((st) => st.left > 0 && STATUSES[st.s] && is(STATUSES[st.s]));
+
+/* Is a unit winding up an attack with a Counter whose row `is` (src/data/foe-attacks.js)? */
+const winds = (is) => (m) => isObj(m.cast) && !!m.cast.counter && !!FOE_ATTACK_SPELLS[m.cast.s] && is(FOE_ATTACK_SPELLS[m.cast.s]);
 
 const EVAL = Object.freeze({
   self_hp_pct: (cx) => share(cx.u.hp, cx.u.maxHp),
@@ -682,6 +686,12 @@ const EVAL = Object.freeze({
   enemy_hiding: (cx) => !!foeWhere(cx, hiding),
   enemy_in_shell: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => r.keepPm > 0)),
   enemy_healing: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => r.heals === true)),
+  enemy_charging: (cx) => !!foeWhere(cx, winds((r) => r.windupMs >= 3000 && !r.hides && !r.calls)),
+  enemy_aiming: (cx) => !!foeWhere(cx, winds((r) => r.aim === 'weak')),
+  enemy_calling: (cx) => !!foeWhere(cx, winds((r) => !!r.calls)),
+  enemy_mirror: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => !!r.mirrors)),
+  enemy_raised: (cx) => !!foeWhere(cx, (m) => holdsRow(m, (r) => r.dealtPm > 0)),
+  party_cursed: (cx) => alliesOf(cx.inst, cx.u).some((a) => holdsRow(a, (r) => !!r.counter && !!r.healCutPm)),
   party_poisoned: (cx) => alliesOf(cx.inst, cx.u).some((a) => holdsRow(a, (r) => r.damageType === 'poison')),
   target_stacks: (cx, c) => {
     const t = foeTarget(cx);

@@ -3,7 +3,8 @@
 //
 // A runner has 4 cores and a plain or database guard keeps about one of them busy: three at a time took client-guards from 47 minutes
 // to 15 with every guard at its own pace. A page guard is not one of them: its Chromium starts the game from 1,400 files and fills the
-// machine by itself (three at once ran at 0.46 of their pace, 51528387135), so the page jobs stay one at a time.
+// machine by itself (three at once ran at 0.46 of their pace, 51528387135, and Phone touch's clean
+// control went red, 51531845096), so the page jobs stay one at a time.
 // A job says it runs side by side with these lines:
 //
 //     defaults:

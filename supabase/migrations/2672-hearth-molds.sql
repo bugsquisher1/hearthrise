@@ -106,7 +106,7 @@ alter table public.hearth_molds enable row level security;
 alter table public.hearth_forgings enable row level security;
 revoke all on table public.hearth_molds, public.hearth_forgings from public, anon, authenticated, service_role;
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
-  ('hearth_forgings', 'user_id', 'fk', 'own', '{}', '{}', 'The items their heroes forged at the Great Hearth, with the hero''s name. Goes with the account by its foreign key.'),
+  ('hearth_forgings', 'user_id', 'fk', 'own', '{}', '{}', 'The items their heroes forged at the Great Hearth. Goes with the account by its foreign key.'),
   ('hearth_forgings', 'piece_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('hearth_forgings', 'mold_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.'),
   ('hearth_molds', 'piece_id', 'none', 'no', '{}', '{}', 'A row id. Names no account.')

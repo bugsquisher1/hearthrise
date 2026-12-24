@@ -101,9 +101,9 @@ export function imbueOff(ctx, cs, id) {
   if (!mine && !from) return busyWords(own.bags[0].cs, t('details.why_hunting', { hero: heroName(own.bags[0].cs) }), 'details.why_hero_training', { hero: heroName(own.bags[0].cs) });
   return mine || hasRoom(cs, imbueItemOf(id)) ? '' : t('allheroes.why_full');
 }
-/** Its button. One that takes another's place asks nothing: the hours left on the old one are kept (2755-imbue-nine.sql). */
+/** Its button. One that takes another's place asks nothing: the hours left on the old one are kept (2755-imbue-nine.sql); the same one again adds its hours. */
 function pressHtml(ctx, sc, cs, id, long) {
-  const s = imbueSectionOf(cs), slot = imbueSlotOf(id), off = imbueOff(ctx, cs, id), had = s && s.worn[slot], fee = s ? s.fees[id] : null;
+  const s = imbueSectionOf(cs), slot = imbueSlotOf(id), off = imbueOff(ctx, cs, id), on = s && s.worn[slot], had = !!on && on.id !== id, fee = s ? s.fees[id] : null;
   const label = long && fee > 0 ? t(had ? 'allheroes.imbue_again' : 'allheroes.imbue_do', { gold: gold(fee) }) : t(had ? 'allheroes.replace_short' : 'allheroes.imbue_short');
   return IK.btn(label, { act: 'ah-imbue', off: sc.pending || !!off, attrs: { 'data-slot': cs.slot, 'data-im': id, 'data-off-why': off || null, title: off || null } });
 }

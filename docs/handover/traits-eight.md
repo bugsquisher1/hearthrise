@@ -27,8 +27,8 @@ Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody
 ## Release
 
 1. Edge first: an engine without these rules plays a found piece as if it had no Trait.
-2. Then 2046, 2047, 2048, 2049 in that order. All four are whole catalogues; undo is the file each replaces, applied again (named in its note).
-3. Merging with feat/imbuements-first-nine: 2042 and 2048 both write the ground caches. Run `node tools/gen-ground-caches.mjs` after the merge so 2048 holds both. Same for 2049 after claude/flat-rerolls (2030).
+2. Then 2756, 2757, 2758, 2759 in that order. All four are whole catalogues; undo is the file each replaces, applied again (named in its note).
+3. Joined with the first nine imbuements on `claude/imbuements-traits-joined` (v0.3.49): one ground caches file, 2758, holds both. Server files renumbered from 2046-2049 to 2756-2759.
 
 4. Then the live baseline (`node tests/live-hash-drift.mjs --live --write`), Coordinator only. Two checks are red on this branch until these steps are done, and must be green before the push:
    `edge-payload` after step 1, `live-hash-drift` after this one.
@@ -40,7 +40,7 @@ Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody
   and add that case to tests/hunt-core/trait-acts.mjs `pair-haul`.
 - Spare Bolt's reroll rule names `crossbow` and `ranged`; a new shooting weapon type needs its name there too (src/data/group-sinks.js).
 
-- The join is done on the local branch `test/traits-with-weapons` (hunts only: its generated catalogues are not rebuilt). Take from it: the pull's `hauled` line, the case `pull-hauls` and its mutant in
+- Done on `claude/imbuements-traits-joined`: the pull's `hauled` line, the case `pull-hauls` and its mutant in
   `tests/hunt-core/trait-acts.mjs`, `skirmisher` (the Javelin's seat) in the `users` of Shoulder to Shoulder and Lingering Wounds, and `tools/balance-program/trait-hunts.mjs`.
 
 ## What the first runs say (15 minutes, a Level 60 to 70 four, not a balance test)
@@ -54,7 +54,7 @@ Owed: test hunts at Levels 97 to 200 with the new weapons (Brimful on a tank, Cr
 ## Tests
 
 Green on the PC, one at a time, exit 0, 2026-12-24: trait-acts, trait-rules, abilities, amount, conditions, status, status-effects, tower-weapons-play (all with their mutants), hunt-sessions-settle --mutate (431),
-mutant-anchors, cut-sweep, work-benches, schema-drift through 2049 with a byte-identical second apply, gear-steps, drop-formula, content-coherence, catalogue-coherence, hunt-list-traits, migration-names,
+mutant-anchors, cut-sweep, work-benches, schema-drift through 2759 with a byte-identical second apply, gear-steps, drop-formula, content-coherence, catalogue-coherence, hunt-list-traits, migration-names,
 typecheck-ratchet, plain-words, read-receipts, lang-pack, text-home, say-why, character-iron, item-details, shop-window-pure, rare-open-client, client-module-size, ci-shape, levers, edge-bundle, dead-exports.
 Looked at: the Book's Traits tab at 1366 wide. Not looked at: the phone, Portuguese and Polish in the browser.
 Owed: the whole suite on GitHub (never run on this branch; again on the tree that holds the new weapons). Above all `engine-parity`, `trait-pieces-db`, `ground-caches-db`, `carry-over-db`, `trait-reroll-db`.

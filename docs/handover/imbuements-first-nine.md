@@ -1,7 +1,7 @@
 # The first nine imbuements: hand-off
 
-Branch `feat/imbuements-first-nine`, cut from `claude/rares-multi-select`. A release of its own, after the new weapons (owner, 2026-12-24).
-Rules and numbers: `src/data/imbue-rules.js`. Server: migrations 2040 to 2045. Off switch: the flag `imbuements`.
+Built on `feat/imbuements-first-nine`; joined with the eight Traits and the new weapons on `claude/imbuements-traits-joined` for v0.3.49. Server files renumbered from 2040-2045 to 2750-2755. A release of its own, after the new weapons (owner, 2026-12-24).
+Rules and numbers: `src/data/imbue-rules.js`. Server: migrations 2750 to 2755. Off switch: the flag `imbuements`.
 
 ## What players get
 - Nine imbuements in 25 sizes: Human, Undead and Elemental Slayer, Might, Iron Ward, Fire Ward, Life Leech, Full Belly, Thrift.
@@ -17,28 +17,25 @@ Rules and numbers: `src/data/imbue-rules.js`. Server: migrations 2040 to 2045. O
 - Live on 2026-12-24: none worn, about 34 made ones in three stacks.
 
 ## Order
-1. 2040, 2041, 2042, 2043, 2044, 2045, then the hr-accrue deploy, then the live baseline (`node tests/live-hash-drift.mjs --live --write`, Coordinator only), then the site. 2045 must be in before the engine: an older report check refuses the key `imb`.
+1. 2750, 2751, 2753, 2754, 2755, then the hr-accrue deploy, then the live baseline (`node tests/live-hash-drift.mjs --live --write`, Coordinator only), then the site. 2755 must be in before the engine: an older report check refuses the key `imb`.
    `edge-payload` and `live-hash-drift` are red on this branch until those steps are done, and must be green before the push.
-   Shipped together with the eight Traits: 2040 to 2045, the deploy, 2046 to 2049, the baseline, the site.
+   Shipped together with the eight Traits: 2750 to 2755, the deploy, 2756 to 2759, the baseline, the site.
 2. The report's `imb` counts are thousandths; the client rounds once. (Rounded a window at a time, a watched and a closed hunt told two totals.)
-3. The four catalogue files (2040 to 2044) are generated: run their generators again after the last merge.
+3. The four catalogue files (2750 to 2754) are generated: run their generators again after the last merge.
 
 ## Must be settled before it ships
 - **The way back.** `tools/lib/step-back.mjs` refuses a release that adds items with no old twin. This one adds 25, so it needs a twin rule there first.
 - **Thrift** reports the shots and runes it saved, not gold.
 - `slot-doors-world` SD-3 (Carry over on a phone) and `ledger-rollup` (`hr_market_sale_tell`) are red on `claude/rares-multi-select` too, without this branch.
 
-## When `claude/full-inventory` joins
-Its Imbuements tab reads `imbueSectionOf`, `imbueEffect`, `imbueBandOf` and `applyImbue`, all unchanged. Four edits in `all-heroes/imbue.js`:
-1. Leave out an old imbuement nobody owns: `imbueMade(id) || own`.
-2. `ownedOf` also counts Fine and Master ones (`made`) and shows the unused hours (`hours`).
-3. The question before a replacement no longer warns of lost hours; the fee is 0, so no "for 0 gp" on the button.
-4. An effect name for `food` and `supply`; hours by quality, `imbueHours(quality)`.
+## All Heroes
+
+Done on the join: an old imbuement stands in its tab only while the account has some of it, Fine, Master and unused hours count, and one press replaces with no question (nothing is lost now). `tests/all-heroes-world.mjs --only imbue` plays it.
 
 ## Tests
 
 The whole suite ran on GitHub at 5d9b643d67 (run 51591216842): 68 parts green, 8 red. Fixed since, each checked on the PC: item lines that read the same (`item-flavour-coverage`),
 a dead export, the edge's size (raised by 4,712 bytes with its reason), `graph.json`, `cut-places` for `company_imbue_hours`, the room in `work-benches`, and four mutants
-(`tp-im-server`, `imbue-apply`, two in `worn-imbues-db`: a hunt's begin is now checked before the first window; the Hunt Report's `dry` came from the timeline's rows already, so 2045 no longer writes it twice).
-RED UNTIL THE RELEASE, by design: `live-hash-drift` (the baseline is the Coordinator's, after 2040-2045 are applied) and `edge-payload` (green once hr-accrue is deployed).
+(`tp-im-server`, `imbue-apply`, two in `worn-imbues-db`: a hunt's begin is now checked before the first window; the Hunt Report's `dry` came from the timeline's rows already, so 2755 no longer writes it twice).
+RED UNTIL THE RELEASE, by design: `live-hash-drift` (the baseline is the Coordinator's, after 2750-2755 are applied) and `edge-payload` (green once hr-accrue is deployed).
 Owed: a second whole run on the tree that holds the new weapons, the test hunts with the new weapons, the phone, Portuguese and Polish in the browser.

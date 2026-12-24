@@ -885,7 +885,7 @@
   "hunt_watch": "A display mark, not progress: the numbers a hero's hunt showed at its last viewed ask, the away card's baseline (1060-watched-stamp.sql). Every number in it is a copy of the hero's own rows at that instant; nothing reads it but the card. Losing every row costs one return's card its server baseline (it judges from the page's own stamp, as before) and is rewritten by the next viewed ask.",
   "hr_frame_memo": "Push bookkeeping, not progress: per hero topic, the version and section hashes of the last frame pushed (1076-frame-delta.sql), so the next frame carries only what moved. Losing every row makes each open hero's next frame whole, once; nothing a player owns or sees changes.",
   "hunt_leave_plans": "A follow-up, not progress: a Join or an Invite the server sends once the heroes a press sent home are home (1268-leave-then.sql), 30 minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Join and the invite re-check everything at the finish). Losing every row costs that one Join or Invite; the heroes are home and press it again.",
-  "cache_steered": "Which gear caches already showed each hero (2280-cache-steer-once.sql). No goods, gold or claim: a rebuild returning it EMPTY lets a cache offer the same piece once more.",
+  "cache_steered": "Which gear caches already showed each hero (2321-cache-steer-once.sql). No goods, gold or claim: a rebuild returning it EMPTY lets a cache offer the same piece once more.",
   "rare_rounds": "Which Rares an account's hunts found last on each ground (2320-rare-rounds.sql). No goods, gold or claim: a rebuild returning it EMPTY starts each ground's round again."
  },
  "tables": {
@@ -1047,7 +1047,7 @@
    "class": "operational",
    "replay": 0,
    "wiped_at_cutover": false,
-   "note": "Which gear caches already showed each hero (2280-cache-steer-once.sql). No goods, gold or claim: a rebuild returning it EMPTY lets a cache offer the same piece once more."
+   "note": "Which gear caches already showed each hero (2321-cache-steer-once.sql). No goods, gold or claim: a rebuild returning it EMPTY lets a cache offer the same piece once more."
   },
   "character_names": {
    "class": "restore_only",

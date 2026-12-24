@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/2280-cache-steer-once.sql — A CACHE LEADS A HERO TO ONE UPGRADE ONCE, NOT IN EVERY CACHE UNTIL IT IS WORN
+-- supabase/migrations/2321-cache-steer-once.sql — A CACHE LEADS A HERO TO ONE UPGRADE ONCE, NOT IN EVERY CACHE UNTIL IT IS WORN
 --   (claude/project-thread-e2i6wr, 2026-12-24; a player's report; 13-security-list.md S-140).
 --
--- STATUS: supabase/migration-notes/2280-cache-steer-once.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/2321-cache-steer-once.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name, after 1438. It restates three bodies of 1438-ground-caches.sql (hr_cache_draw, hr_cache_upgrade_for,
 --   hr_cache_open) with the lines named below and nothing else. Applied as ONE transaction by the apply tool; never begin/commit here.
 --
@@ -39,7 +39,7 @@ create table if not exists public.cache_steered (
 );
 alter table public.cache_steered enable row level security;
 revoke all on table public.cache_steered from public, anon, authenticated, service_role;
-comment on table public.cache_steered is '2280-cache-steer-once.sql: the gear caches have shown one hero, when last, and whether as an upgrade (each leads once). Server only.';
+comment on table public.cache_steered is '2321-cache-steer-once.sql: the gear caches have shown one hero, when last, and whether as an upgrade (each leads once). Server only.';
 
 -- WHAT AN ACCOUNT'S DELETION AND EXPORT DO WITH IT (1322-account-privacy.sql)
 insert into public.hr_account_data_map (tbl, col, purge, export, also, redact, why) values
@@ -59,7 +59,7 @@ begin
   select * into t from public.hr_cache_terms where id;
   if g.item_id is null or t.id is null then return null; end if;
   -- a gear row that is an upgrade for a hero of the company, the opener's own first: then the gear offer always stands, and is it. ONCE a hero and an
-  -- item (2280-cache-steer-once.sql): shown, it is written down and is no upgrade from then on, so the next cache leads to another or to the plain dice
+  -- item (2321-cache-steer-once.sql): shown, it is written down and is no upgrade from then on, so the next cache leads to another or to the plain dice
   v_key := public.hr_hunt_weapon_of(p_user, p_slot);
   select jsonb_build_object('kind', 'gear', 'item', u.item_id, 'qty', u.qty), u.hero into v_up, v_hero
     from (select c.item_id, c.qty, public.hr_cache_upgrade_for(p_user, p_slot, c.item_id, c.keys) as hero
@@ -90,7 +90,7 @@ begin
       select jsonb_build_object('kind', c.kind, 'item', c.item_id, 'qty', c.qty) into strict v_one from public.hr_cache_rows c
        where c.cache = p_item and c.kind = v_kinds[i]
        order by (c.kind <> 'gear' or v_key = any (c.keys)) desc,
-                -- 2280: of the gear the opener's role wears, what a cache has not shown the hero, then what it showed longest ago
+                -- 2321: of the gear the opener's role wears, what a cache has not shown the hero, then what it showed longest ago
                 case when c.kind = 'gear' then (select cs.at from public.cache_steered cs where cs.user_id = p_user and cs.slot = p_slot and cs.item_id = c.item_id) end nulls first,
                 (c.kind <> 'bench' or not exists (select 1 from public.hr_imbue_rules r where r.item_id = c.item_id and r.band > v_lv)) desc,
                 gen_random_uuid() limit 1;
@@ -148,7 +148,7 @@ begin
   -- THE FEE IS THE SERVER'S: what the player saw is compared and never used
   if v_fee is distinct from p_fee then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'fee', v_fee, 'quote', public.hr_cache_quote_of(v_uid, p_slot))); end if;
-  /* ALL OR NOTHING: the day's count, the draw (it writes what it led to: 2280-cache-steer-once.sql), the offer, then the cache and the fee through hr_apply. A refusal takes all of it back, the draw unnamed. */
+  /* ALL OR NOTHING: the day's count, the draw (it writes what it led to: 2321-cache-steer-once.sql), the offer, then the cache and the fee through hr_apply. A refusal takes all of it back, the draw unnamed. */
   begin
     if public.hr_cache_day_left(v_uid) < 1 then raise exception using errcode = 'HRC04', message = 'cache_open: the day is spent'; end if;
     v_offers := public.hr_cache_draw(v_uid, p_slot, p_item);

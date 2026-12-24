@@ -20,11 +20,11 @@
 //        hero of the company (hr_cache_upgrade_for); a hero who outwears every row is not (gear then only as often as any kind), and no
 //        hero is offered a piece above its Level or over a plain piece of the same item Level.
 //
-//   GC-6 ONCE EACH (2280-cache-steer-once.sql; a player was offered one pair of gloves in 11 caches of 11): a hero with one slot behind is led to
+//   GC-6 ONCE EACH (2321-cache-steer-once.sql; a player was offered one pair of gloves in 11 caches of 11): a hero with one slot behind is led to
 //        its piece by the first cache and not by the ones after, a bare hero to each upgrade once, and a cache nobody paid for is not counted. With none
 //        left, the pieces of the opener's role take turns: none comes again before the others have.
 //
-// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2280-cache-steer-once.sql
+// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2321-cache-steer-once.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
 // ci-run: node tools/gen-ground-caches.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest

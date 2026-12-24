@@ -88,7 +88,7 @@ export function createCanvasBackend(o) {
   const masks = { shadow: 0, light: 0, vignette: 0, kept: 0 };
   /* THE FRAME AND THE GROUND ARE KEPT (frame-sig.js): what is on the canvas, and what the ground layer holds. */
   const frameSig = createFrameSig(), floorSig = createFrameSig();
-  let floorGood = false, paintedAt = -Infinity;
+  let floorGood = false, floorTurn = 0, paintedAt = -Infinity;
   const kept = { painted: 0, held: 0, floorMade: 0, floorKept: 0 };
   const repaint = () => { frameSig.forget(); };
   /* a canvas the browser lost and gave back is blank: draw its mask (and so the frame) again */
@@ -634,14 +634,27 @@ export function createCanvasBackend(o) {
     if (map && !ground.bake(ring, win.performance.now() + AHEAD_MS, true)) aheadId = later(bakeAhead);
   }
 
+  /* The ground of this view against the last frame's. */
+  function floorChanged(decals, view) {
+    const s = floorSig;
+    s.begin();
+    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);
+    s.add(decals);
+    s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
+    return s.end();
+  }
+
   /* Does this frame draw anything the canvas does not already show? Everything a paint reads: the list (walked whole),
-     where it lands, and which of its sheets have arrived (a stub box gives way to its art). */
+     where it lands, and which of its sheets have arrived (a stub box gives way to its art). The ground's part is walked once, into the ground's own
+     signature, and stands in this one as the count of its changes: the decals are most of a town's list, and were held twice. */
   function frameChanged(list, fv) {
     const s = frameSig;
+    if (floorChanged(list.decals, fv.view)) floorTurn++;
     s.begin();
     s.add(W); s.add(H); s.add(z); s.add(fv.view.ox); s.add(fv.view.oy); s.add(fv.view.w); s.add(fv.view.h);
     s.add(fv.plan.dx); s.add(fv.plan.dy); s.add(fv.open.w); s.add(fv.open.h);
-    s.add(list);
+    s.add(floorTurn);
+    s.add(Object.assign({}, list, { decals: null }));
     for (const l of [list.decals, list.sprites, list.raised, list.fx]) for (const d of l) s.add(!!images[d.set]);
     if (dyes) for (const d of list.sprites) if (d.dye) s.add(dyes.has(d.id, d.dye));
     if (glow) for (const d of list.sprites) if (d.glow) s.add(glow.ready(d.id));
@@ -661,11 +674,7 @@ export function createCanvasBackend(o) {
      it. It stood for a frame: composed once into its own layer, and that layer is the ground until the camera moves or a
      decal changes. A frame's pixels are the same either way (tests/perf-budget.mjs PB-PIX). */
   function groundLayer(g, decals, view) {
-    const s = floorSig;
-    s.begin();
-    s.add(view.ox); s.add(view.oy); s.add(view.w); s.add(view.h);
-    s.add(decals);
-    s.add(page.edges.has(mapKey));   // the edge fill re-reads where the art begins once the ground is whole (edgeIn)
+    const s = floorSig;   // walked by frameChanged, this frame
     if (s.end()) { floorGood = false; groundOn(g, decals, view); return; }
     if (!floorGood) {
       sizeTo(floor.c, view.w, view.h);
@@ -969,6 +978,7 @@ export function createCanvasBackend(o) {
       /* every layer's pixels back at once, the atlas-sized variants above all: left to the collector they come due as one long pause */
       for (const c of [comp.c, floor.c, shade.c, rim.c, ...variants.values(), ...stubs.values()]) if (c) { c.width = 0; c.height = 0; }
       variants.clear(); stubs.clear(); paint.destroy();
+      frameSig.forget(); floorSig.forget();   // a page can hold a closed World a while (its canvases' listeners): not with every value of its last frame
     },
   };
 }

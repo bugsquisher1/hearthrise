@@ -25,7 +25,7 @@ export const YARD = {
   tip_yard: 'Dostępny od Poziomu {level}. Opłata rośnie z poziomem umiejętności i jest pobierana na początku każdej godziny.',
   tip_home: 'Bez opłaty godzinowej. Trenuje jednego bohatera naraz.',
   tip_home_locked: 'Odblokowywany w Domu, po jednej umiejętności. Wymaga: {home}.',
-  tip_melee: 'Dotyczy walki mieczami, maczugami i toporkami.',
+  tip_melee: 'Dotyczy walki mieczami, maczugami, toporkami i kosami.',
   tip_ranged: 'Dotyczy walki łukami, kuszami i oszczepami.',
   tip_magic: 'Dotyczy walki różdżkami, księgami zaklęć, grymuarami i kosturami.',
   tip_defense: 'Potwory częściej chybiają. Rozwija się w tempie równym {pct}% tempa innych umiejętności.',

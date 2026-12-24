@@ -118,7 +118,7 @@ export function reapFx(kind,archer,ax=32,ay=58){
   put(o,big?['.KKK.','KgDCK','KDCBK','.KKK.']:['.KKK.','KlIiK','KIihK','.KKK.'],119,21);
   return o}
 // ---------- the item icon, 32 px, drawn like the set: butt at the lower left, outline #0b0a0c
-const METAL={
+export const METAL={
   iron:{b:{spine:'H',spineDk:'F',mid:'G',edge:'4'},c:['H','4','F'],w:['e','b','d'],cap:['H','G','F']},
   steel:{b:{spine:'I',spineDk:'h',mid:'i',edge:'l'},c:['I','l','h'],w:['f','c','e'],cap:['l','I','i']},
   mithril:{b:{spine:'O',spineDk:'M',mid:'N',edge:'P'},c:['O','P','M'],w:['f','c','e'],cap:['P','O','N']},

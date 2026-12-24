@@ -28,6 +28,8 @@ export const EARLY = {
   does_mage: 'Zadaje z dystansu obrażenia od ognia i mrozu. Zużywa manę i runy.',
   way_grimoire: 'Grymuar',
   does_grimoire: 'Rzuca z dystansu klątwy na wrogów. Klątwy zadają obrażenia przez dłuższy czas.',
+  way_scythe: 'Kosa na Łańcuchu',
+  does_scythe: 'Przyciąga wrogów i zadaje obrażenia z bliska.',
   way_club: 'Maczuga',
   does_club: 'Zadaje z bliska duże obrażenia obuchowe.',
   way_dual_axes: 'Toporki',

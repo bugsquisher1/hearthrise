@@ -299,6 +299,7 @@ export const ANNEX = {
   ld_arm_ranged: 'Łuk',
   ld_arm_crossbow: 'Kusza',
   ld_arm_javelin: 'Oszczep i tarcza',
+  ld_arm_scythe: 'Kosa na Łańcuchu',
   ld_arm_shoots: 'Łuk lub kusza',
   ld_arm_destruction: 'Różdżka',
   ld_arm_grimoire: 'Grymuar',

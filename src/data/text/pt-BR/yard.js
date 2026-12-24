@@ -25,7 +25,7 @@ export const YARD = {
   tip_yard: 'Disponível a partir do Nível {level}. A taxa aumenta com o nível da habilidade e é cobrada no início de cada hora.',
   tip_home: 'Sem taxa por hora. Treina um herói por vez.',
   tip_home_locked: 'Desbloqueado na Casa, uma habilidade por vez. Requer: {home}.',
-  tip_melee: 'Usado com espadas, clavas e machadinhas.',
+  tip_melee: 'Usado com espadas, clavas, machadinhas e foices.',
   tip_ranged: 'Usado com arcos, bestas e dardos.',
   tip_magic: 'Usado com varinhas, grimórios, tomos e cajados.',
   tip_defense: 'Os monstros erram mais. Treina a {pct}% do ritmo das outras habilidades.',

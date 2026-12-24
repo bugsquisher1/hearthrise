@@ -23,7 +23,7 @@ import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, 
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
-import { BURST_TILES, STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
+import { BURST_TILES, STATUSES, SWING_MAX, slowAt, slowScaleAt } from '../data/statuses.js';
 import { HUNT_ROLES, ROLE_KEYS, shootsItem } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
@@ -194,6 +194,7 @@ function targetLine(r) {
   /* one target that lands only its status (Parry): what the status does, by its own row (bar.target_status_enemy_<status>) */
   if (r.target === 'enemy' && !landsBlow(r) && r.status) return t('bar.target_status_enemy_' + r.status);
   if (spec && spec.shape === 'line') return t('bar.target_line', { len: spec.len });
+  if (r.drags) return t('bar.target_drags');
   /* a strike that picks its mark (`prefers`): the roles it takes first, by their own names (monster-roles.js) */
   if (r.target === 'enemy' && Array.isArray(r.prefers)) return t('bar.target_prefers', { roles: r.prefers.map((id) => MONSTER_ROLES[id].name).join(', ') });
   if (spec && spec.shape === 'ring') {
@@ -223,6 +224,9 @@ export const thornPct = (st, tier) => basicPct(st.blowPm, st.tierPermille[Math.m
 
 /** The abilities a raised next cast waits for (statuses.js `castOf`), each with the other of its pair: "Harrow or Windrow". */
 export const nextCastName = (st) => listWords(st.castOf.flatMap((id) => [id, pairedWith(id)]).filter(Boolean).map(moveName), 4, 'or');
+
+/** The abilities of row `r`'s own weapon type that pass `is`, by name: "Full Circle or Harvest Ring". */
+const ownName = (r, is) => listWords(Object.values(ABILITIES).filter((a) => a.disciplines.includes(r.disciplines[0]) && is(a)).map((a) => moveName(a.id)), 4, 'or');
 
 /** What a status does to the monster it lands on, from its row, at the rune `tier` the cast spends (a slow grows with it: statuses.js
     slowAt), as the hunt lands it (amount.js, held steps): "Causes chill for 4 s: enemy deals 7% less damage". */
@@ -275,6 +279,10 @@ export function factsOf(a, ctx) {
     if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
     if (self && self.drinksPm) numbers.push(t('bar.effect_drinks', { pct: self.drinksPm / 10, secs: secs(self.durationMs) }));
     if (r.spreads) numbers.push(t('bar.effect_spreads', { n: r.spreads }));
+    if (r.drags) numbers.push(t(r.drags > 1 ? 'bar.effect_drags' : 'bar.effect_drag_one', { n: r.drags, tiles: r.reach }));
+    if (r.hastens) numbers.push(t('bar.effect_hastens', { action: moveName(r.hastens.move), secs: secs(r.hastens.ms) }));
+    if (self && (self.feedsPm || self.shellsPm)) numbers.push(t(self.feedsPm ? 'bar.effect_feeds' : 'bar.effect_shells', { action: ownName(r, (a) => a.target === 'ring'), secs: secs(self.durationMs), pct: (self.feedsPm || self.shellsPm) / 10, n: SWING_MAX }));
+    if (self && self.stallsMs) numbers.push(t('bar.effect_stalls', { action: ownName(r, (a) => a.counter && a.drags), secs: secs(self.durationMs), delay: secs(self.stallsMs) }));
     if (r.costHpPm) numbers.push(t('bar.effect_cost_health', { pct: r.costHpPm / 10 }));
     if (r.sheds) numbers.push(t('bar.effect_shed', { secs: secs(STATUSES[r.selfStatus].durationMs) }));
     if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));
@@ -290,7 +298,7 @@ export function factsOf(a, ctx) {
     /* the alone rule (abilities.js aloneHitPm): how much harder its hits land while the hero hunts alone */
     if (Number.isInteger(r.aloneHitPm)) numbers.push(t('bar.effect_alone', { pct: (alonePmOf(r, true) - 1000) / 10 }));
     const lays = r.status ? STATUSES[r.status] : null;
-    const effect = numbers.concat(lays ? [statusLine(lays, k.version)] : [], lays && lays.deepens ? [t('bar.effect_deepens', { status: lays.name, n: lays.maxStacks })] : []);
+    const effect = numbers.concat(r.links ? [t('bar.effect_links', { n: r.links, secs: secs(lays.durationMs), pct: lays.linkPm / 10 })] : lays ? [statusLine(lays, k.version)] : [], lays && lays.deepens ? [t('bar.effect_deepens', { status: lays.name, n: lays.maxStacks })] : []);
     /* (the universal self-heal needs no particular weapon) */
     return { type: targetLine(r), cost: costLine(a, ctx), cooldown: t('bar.cooldown', { secs: secs(r.cdMs) }), numbers, effect, unlock: unlockLine(r),
       requires: r.universal ? t('bar.requires_any') : t('bar.requires', { weapons: weaponsFor(r) }), alone: partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };

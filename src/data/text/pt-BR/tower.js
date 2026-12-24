@@ -20,6 +20,7 @@ export const TOWER = {
   family_sword: 'Espada',
   family_wand: 'Varinha',
   family_grimoire: 'Tomo',
+  family_scythe: 'Foice',
   family_staff: 'Cajado',
   end_start: 'Início',
   tab_climb: 'Subida',

@@ -33,7 +33,7 @@ export const YARD_TEXT = Object.freeze({
   tip_yard: 'Available from Level {level}. The fee increases with skill level and is charged at the start of each hour.',
   tip_home: 'No hourly fee. Trains one hero at a time.',
   tip_home_locked: 'Unlocked in the House, one skill at a time. Requires the {home}.',
-  tip_melee: 'Used with swords, clubs and hatchets.',
+  tip_melee: 'Used with swords, clubs, hatchets and scythes.',
   tip_ranged: 'Used with bows, crossbows and javelins.',
   tip_magic: 'Used with wands, spellbooks, grimoires and staves.',
   tip_defense: 'Monsters miss more often. Trains at {pct}% of the rate of other skills.',

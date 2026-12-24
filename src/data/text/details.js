@@ -21,6 +21,7 @@ export const DETAILS_TEXT = Object.freeze({
   weapon_staff: 'Staff',
   weapon_wand: 'Wand',
   weapon_grimoire: 'Grimoire',
+  weapon_scythe: 'Scythe',
   weapon_javelin: 'Javelin',
   weapon_censer: 'Censer',
   off_shield: 'Shield',

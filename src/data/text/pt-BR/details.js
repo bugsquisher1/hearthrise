@@ -14,6 +14,7 @@ export const DETAILS = {
   weapon_staff: 'Cajado',
   weapon_wand: 'Varinha',
   weapon_grimoire: 'Tomo',
+  weapon_scythe: 'Foice',
   weapon_javelin: 'Dardo',
   weapon_censer: 'Turíbulo',
   off_shield: 'Escudo',

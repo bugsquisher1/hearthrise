@@ -329,6 +329,7 @@ export const ANNEX_TEXT = Object.freeze({
   ld_arm_ranged: 'Bow',
   ld_arm_crossbow: 'Crossbow',
   ld_arm_javelin: 'Javelin and Shield',
+  ld_arm_scythe: 'Chain Scythe',
   ld_arm_shoots: 'Bow or Crossbow',
   ld_arm_destruction: 'Wand',
   ld_arm_grimoire: 'Grimoire',

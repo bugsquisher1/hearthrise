@@ -299,6 +299,7 @@ export const ANNEX = {
   ld_arm_ranged: 'Arco',
   ld_arm_crossbow: 'Besta',
   ld_arm_javelin: 'Dardo e Escudo',
+  ld_arm_scythe: 'Foice de Corrente',
   ld_arm_shoots: 'Arco ou Besta',
   ld_arm_destruction: 'Varinha',
   ld_arm_grimoire: 'Tomo',

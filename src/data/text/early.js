@@ -32,6 +32,8 @@ export const EARLY_TEXT = Object.freeze({
   does_mage: 'Deals fire and frost damage from range. Uses mana and runes.',
   way_grimoire: 'Grimoire',
   does_grimoire: 'Curses enemies from range. Curses keep dealing damage over time.',
+  way_scythe: 'Chain Scythe',
+  does_scythe: 'Pulls enemies in and deals damage up close.',
   way_club: 'Club',
   does_club: 'Deals heavy crushing damage at close range.',
   way_dual_axes: 'Hatchets',

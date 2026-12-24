@@ -475,6 +475,8 @@ const ARMS = {
        where not exists (select 1 from public.player_inventory pi where pi.user_id = $1 and pi.slot = 1 and pi.item_id = i.item_id)
        order by i.item_id limit greatest(0, $2 - (select count(*) from public.player_inventory where user_id = $1 and slot = 1))`, [A, cap]);
     const used = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 1', [A]));
+    /* ...and Storage full too, else the hunt's loot has room there and the hero goes (2580-hunt-loot-to-storage.sql) */
+    await db.query('insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i order by i.item_id desc limit public.hr_storage_room_cap($1)', [A]);
     if (used !== cap) return ['HARNESS: the full bag holds ' + used + ' of ' + cap + ' kinds'];
     const open = () => one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and ended_at is null', [A]);
     const held = await start(db, A, hunt);

@@ -82,12 +82,12 @@
 
 const W = (metric, op, value, subject) => Object.freeze(subject === undefined ? { metric, op, value } : { metric, op, value, subject });
 const on = (effect) => W('effect_missing', 'has_effect', effect, 'target');
-/** @param {{n: number, name: string, slot: string, raises: string, key: string, source: string, seat: string, tip: string, scope?: string,
-    move?: string, size?: string, trade?: boolean | 'heal', when: {metric: string, op: string, value: any, subject?: string}, fixedOn?: Record<string, number>,
-    startMin?: {subject: string, value: number}, movesTo?: string, does?: string, amounts?: number[], capPct?: number, users?: string[]}} row  the header's fields */
 /* an act's rule holds always (the header's `does`) */
 const ALWAYS = W('in_fight', 'eq', true);
 const A = (...list) => Object.freeze(list);
+/** @param {{n: number, name: string, slot: string, raises: string, key: string, source: string, seat: string, tip: string, scope?: string,
+    move?: string, size?: string, trade?: boolean | 'heal', when: {metric: string, op: string, value: any, subject?: string}, fixedOn?: Record<string, number>,
+    startMin?: {subject: string, value: number}, movesTo?: string, does?: string, amounts?: readonly number[], capPct?: number, users?: readonly string[]}} row  the header's fields */
 const T = ({ seat, ...o }) => Object.freeze({ scope: 'self', ...o, best: Object.freeze({ seat, ground: o.source }) });
 
 /* In the candidates doc's order (its numbers in the comments). */
@@ -339,11 +339,11 @@ export const TRAITS = Object.freeze({
   brimful: T({ n: 95, name: 'Brimful', slot: 'body', raises: 'defense', key: 'overheal', source: 'the_slake', seat: 'healer',
     does: 'overheal', amounts: A(2, 3, 4), when: ALWAYS, tip: 'Healing past full health becomes a shield of up to {pct}% max health' }),
   spare_bolt: T({ n: 96, name: 'Spare Bolt', slot: 'weapon', raises: 'offense', move: 'ranged', key: 'repeat', source: 'krells_hold', seat: 'ranger',
-    does: 'repeat', amounts: A(12, 9, 7), when: ALWAYS, tip: 'Every {pct}th basic shot that hits fires another, using its own ammo' }),
-  crust_of_ice: T({ n: 97, name: 'Crust of Ice', slot: 'gloves', raises: 'defense', key: 'crust', source: 'the_icehouse', seat: 'melee_dps',
+    does: 'repeat', amounts: A(12, 9, 7), when: ALWAYS, tip: 'After every {pct} basic shots that hit, fires an extra shot that also uses ammo' }),
+  crust_of_ice: T({ n: 97, name: 'Crust of Ice', slot: 'boots', raises: 'defense', key: 'crust', source: 'the_icehouse', seat: 'melee_dps',
     does: 'crust', amounts: A(1, 1.5, 2), capPct: 5, when: ALWAYS, tip: '{pct}% of damage dealt becomes a shield of up to 5% max health' }),
   wide_embers: T({ n: 98, name: 'Wide Embers', slot: 'gloves', raises: 'offense', move: 'area', key: 'wide', source: 'pyre_field', seat: 'mage',
-    does: 'wide', amounts: A(10, 15, 20), when: ALWAYS, tip: 'Area abilities also deal {pct}% damage 1 tile farther out' }),
+    does: 'wide', amounts: A(10, 15, 20), when: ALWAYS, tip: 'Area abilities also deal {pct}% of their damage 1 tile farther out' }),
   lingering_wounds: T({ n: 99, name: 'Lingering Wounds', slot: 'pants', raises: 'offense', key: 'linger', source: 'the_tanyards', seat: 'melee_dps',
     users: A('melee_dps', 'ranger'), does: 'linger', amounts: A(15, 20, 25), when: ALWAYS, tip: 'Bleeds, burns and poisons last {pct}% longer' }),
   reciprocity: T({ n: 100, name: 'Reciprocity', slot: 'necklace', raises: 'heal', key: 'give_back', source: 'lime_kilns', seat: 'healer',

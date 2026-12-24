@@ -630,21 +630,21 @@ Note: Never over a cast shield. The Slake's healers land group heals on heroes b
 ## Weapon
 
 **96. Spare Bolt** · Krell's Hold
-Every 12th / 9th / 7th basic shot that hits fires another, using its own ammo
+After every 12 / 9 / 7 basic shots that hit, fires an extra shot that also uses ammo
 Best for: Ranger
 Note: The fired shot counts toward nothing.
 
-## Gloves
+## Boots
 
 **97. Crust of Ice** · The Icehouse
 1 / 1.5 / 2% of damage dealt becomes a shield of up to 5% max health
 Best for: Any damage hero
-Note: Bleeds, burns and fired shots build none.
+Note: Bleeds, burns and fired shots build none. Boots, as the Icehouse drops no gloves.
 
 ## Gloves
 
 **98. Wide Embers** · Pyre Field
-Area abilities also deal 10 / 15 / 20% damage 1 tile farther out
+Area abilities also deal 10 / 15 / 20% of their damage 1 tile farther out
 Best for: Mage, any hero with an area ability
 Note: A share and not the whole hit: a full tile at 92% was worth 26 to 40% to Axes.
 

@@ -165,7 +165,8 @@ const CASES = {
        partner is banned would spend the hit on nothing. A slot where no other open Trait has another key (the capes, whose two share one; the
        necklace and the earrings, whose one is alone) has no Very Rare yet and is never drawn for one (DF-8). And every allowed pair has a
        seat that uses both: the base is that seat's kind */
-    const users = (t) => (t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
+    /* (a row that says its own seats, traits.js `users`: every row with `users` names its best seat in it, tests/gear-steps.mjs GS-4) */
+    const users = (t) => (t.users ? t.users : t.raises === 'heal' ? ['healer'] : t.move === 'ranged' ? ['ranger'] : t.move === 'spell' ? ['mage', 'healer']
       : t.when && t.when.metric === 'target_resists' ? ['mage', 'healer', 'ranger'] : t.when && t.when.metric === 'last_move' ? ['tank'] : ['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
     /* (counted over 960 test hunts, 2026-12-23) Ram's Head was sized for the melee hero, whose blows next to nothing resists (0 of 866 at home, weapon types counted) */
     for (const [id, t] of Object.entries(T)) if (!users(t).includes(t.best.seat)) return id + ' is made for the ' + t.best.seat + ', who can never use it';

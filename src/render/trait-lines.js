@@ -33,6 +33,10 @@ const WAYS = Object.freeze({
   boss: { to: 'character.c_to_boss', from: 'character.c_from_boss' },
 });
 
+/* What a Trait that does something says (traits.js `does`): its amount as it is, a count or a percent */
+const ACTS = Object.freeze({ wide: 'character.tr_act_wide', linger: 'character.tr_act_linger', give_back: 'character.tr_act_give_back', overheal: 'character.tr_act_overheal',
+  crust: 'character.tr_act_crust', repeat: 'character.tr_act_repeat' });
+
 /* The condition's words, or null for one this file has no sentence for (tests/character-iron.mjs holds every Trait to one). */
 function condition(w, tr) {
   const side = w.op === 'gt' || w.op === 'gte' ? 'above' : 'below', off = tr.raises === 'offense', way = off ? 'to' : 'from';
@@ -59,6 +63,8 @@ function condition(w, tr) {
     case 'target_is_boss': return t(WAYS.boss[way]);
     case 'target_stacks': return w.subject === 'bleed' ? t('character.c_to_bleed_stacks', { count: w.value }) : null;
     case 'attackers': return t('character.c_attackers', { count: w.value });
+    case 'front_pair': return t('character.c_front_pair');
+    case 'hauled': return t('character.c_hauled');
     case 'own_shield': return t('character.c_own_shield');
     case 'on_fire': return t('character.c_to_burning');
     case 'own_alone': return t('character.c_own_alone');
@@ -72,6 +78,7 @@ export function traitSentence(id, rank) {
   const tr = Object.hasOwn(TRAITS, id) ? TRAITS[id] : null, shown = tr ? traitSizeOf(tr).shown[rank - 1] : undefined;
   if (!tr || shown === undefined) return '';
   const w = tr.when, p = pct(shown), party = tr.scope === 'party';
+  if (tr.does) return Object.hasOwn(ACTS, tr.does) ? t(ACTS[tr.does], { p, n: dec(shown), cap: pct(tr.capPct || 0) }) : '';
   if (w.metric === 'enemies_in_aoe') return tr.move === 'area' && tr.raises === 'offense' ? t('character.tr_deal_area', { p, count: w.value }) : '';
   if (w.metric === 'target_weak' && tr.move === 'spell') return t('character.tr_deal_spell_weak', { p });
   if (tr.trade === 'heal') return t('character.tr_trade_heal', { gain: pct(GEAR_STEPS.shownPct.tradeGain[rank - 1]), p });

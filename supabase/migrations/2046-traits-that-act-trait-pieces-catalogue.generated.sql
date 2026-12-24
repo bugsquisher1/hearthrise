@@ -190,7 +190,7 @@ begin
 end $moved$;
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
-  (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'candle_stub+short_drop', 'crag_shelter+slag_skin', 'damped_down+long_draw', 'high_and_dry+short_drop', 'liquor_soak+packed_ice', 'long_burn+scorched_grip', 'pyre_tender+short_drop', 'scorched_grip+slaked_lime']::text[], 20, 32);
+  (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+haul_in', 'behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'briar_salve+lingering_wounds', 'candle_stub+short_drop', 'candle_stub+shoulder_to_shoulder', 'crag_shelter+slag_skin', 'damped_down+long_draw', 'damped_down+spare_bolt', 'empty_wagon+lingering_wounds', 'field_dressing+lingering_wounds', 'haul_in+long_burn', 'haul_in+slaked_lime', 'high_and_dry+short_drop', 'high_and_dry+shoulder_to_shoulder', 'liquor_soak+packed_ice', 'long_burn+scorched_grip', 'pyre_tender+short_drop', 'pyre_tender+shoulder_to_shoulder', 'scorched_grip+slaked_lime']::text[], 20, 32);
 delete from public.hr_piece_fixed;
 delete from public.hr_piece_traits;
 insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) values
@@ -214,7 +214,7 @@ insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) value
   ('cracked_ore', 86, 'boots', 'broken', 'coppercap_warrens', 'self'),
   ('crag_shelter', 29, 'cape', 'dry_guard', 'wyvern_roost', 'self'),
   ('crowded_ford', 88, 'shield', 'held_crowd', 'hasks_ford', 'self'),
-  ('crust_of_ice', 97, 'gloves', 'crust', 'the_icehouse', 'self'),
+  ('crust_of_ice', 97, 'boots', 'crust', 'the_icehouse', 'self'),
   ('damped_down', 55, 'weapon', 'forewarn', 'charwood', 'self'),
   ('deadheading', 77, 'gloves', 'execute', 'quickthorn_maze', 'self'),
   ('deep_roots', 44, 'pants', 'rooted', 'ash_gardens', 'self'),

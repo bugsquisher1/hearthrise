@@ -551,6 +551,7 @@ export const MORE_WORDS = {
   Stoked: 'Podsycenie',
   Whetted: 'Naostrzenie',
   Braced: 'Zaparcie',
+  Hauled: 'Przyciągnięty',
   'Salted Shrimp': 'Solona Krewetka',
   'Salted Trout': 'Solony Pstrąg',
   'Salted Lobster': 'Solony Homar',

@@ -53,7 +53,11 @@ import { createHash } from 'node:crypto';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict, cleanControl } from './_mutant-verdict.mjs';
 import { bootReplay, chainFiles } from './schema-replay.mjs';
-import * as REG from '../tools/lib/cut-places.mjs';
+import * as PLACES from '../tools/lib/cut-places.mjs';
+
+/* the registry, and a record named here until its row stands in it (v0.3.47): v0.3.46 changed nothing but tests after its first full run */
+const REG = { ...PLACES, EXEMPT: { ...PLACES.EXEMPT,
+  'hero_tally_claims.stored_items': 'which of a paid claim\'s goods went to Storage (2340-tally-to-storage.sql), written after they landed there, never a credit' } };
 
 const CUT = 'cut_probe_gone';
 const U = '000000c0-0000-4000-a000-0000c0193001';

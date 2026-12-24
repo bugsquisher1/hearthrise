@@ -10,7 +10,7 @@
 // ci-run: node tests/find-timing.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/find-timing.mjs --mutate
 //
-// mutant-anchors: src/session/find-hold.js src/shell/alerts.js src/social/chat-store.js src/social/chat-lines.js src/session/character-session.js src/hunt-view/loot-fall.js src/hunt-view/scene.js src/hunt-view/scene-read.js src/shell/widgets/iron-feed.js src/world/world-boot.js
+// mutant-anchors: src/session/find-hold.js src/shell/desk-news.js src/shell/alerts.js src/social/chat-store.js src/social/chat-lines.js src/session/character-session.js src/hunt-view/loot-fall.js src/hunt-view/scene.js src/hunt-view/scene-read.js src/shell/widgets/iron-feed.js src/world/world-boot.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // The real sessions, scene, alert centre and chat store on one clock the test turns, a frame every 50 ms as the World pane draws them.
@@ -24,6 +24,7 @@
 //   FT-6 THE LOOT FEED counts an item as it falls, shows a hunt's first read whole, and never shows more than the server's count
 //   FT-7 TWO AT ONCE: the first alert speaks at the first seal, the second at the second
 //   FT-8 the World pane notes each frame it draws
+//   FT-9 THE DESKTOP NOTIFICATION of a page beside another window waits for the fall too
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -58,8 +59,8 @@ async function onClock(run) {
 
 async function pure(base) {
   const load = (p) => import(pathToFileURL(join(base, p)).href);
-  const [C, S, A, H, F, B, L, SETS, RI, IT, LF, MO] = await Promise.all(['src/session/character-session.js', 'src/hunt-view/scene.js', 'src/shell/alerts.js', 'src/social/chat-store.js',
-    'src/session/find-hold.js', 'src/world/core/book.js', 'src/shell/widgets/iron-feed.js', 'src/data/world/atlas-sets.js', 'src/core/rare-items.js', 'src/data/items.js', 'src/hunt-view/loot-fall.js', 'src/data/monsters.js'].map(load));
+  const [C, S, A, H, F, B, L, SETS, RI, IT, LF, MO, DN] = await Promise.all(['src/session/character-session.js', 'src/hunt-view/scene.js', 'src/shell/alerts.js', 'src/social/chat-store.js',
+    'src/session/find-hold.js', 'src/world/core/book.js', 'src/shell/widgets/iron-feed.js', 'src/data/world/atlas-sets.js', 'src/core/rare-items.js', 'src/data/items.js', 'src/hunt-view/loot-fall.js', 'src/data/monsters.js', 'src/shell/desk-news.js'].map(load));
   const book = B.createBook(Object.fromEntries(SETS.ATLAS_SETS.map((s) => [s, openManifest(JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + s + '.json'), 'utf8')))])));
   const RARE = Object.keys(IT.ITEMS).find(RI.isRareItem);
   const out = [], is = (rule, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); if (a !== b) out.push(rule + ': got ' + a + ', want ' + b); };
@@ -158,6 +159,14 @@ async function pure(base) {
     { const p = await page(clock);
       await p.read(0, { pieces: [shut(1)] }); p.push(row(8, SEAL)); p.run(F.FIND_HOLD.MAX_MS - 1000); const held = told(p); p.run(1500);
       is('FT-5 a long fight holds a find for ever, or lets it go early', [held, told(p)], [[0, 0], [1, 1]]); }
+    { const p = await page(clock), desk = [];
+      let turn = null;
+      class Notification { static permission = 'granted'; constructor(title, o) { desk.push(o.body); } }
+      const win = { Notification, setInterval: (fn) => { turn = fn; return 1; }, clearInterval() {} };
+      Object.assign(globalThis, { HearthriseStorage: { get: (k) => (k === 'hr-desk-alerts' ? 'on' : null), set() {}, remove() {} } });
+      DN.applyNews({ doc: { hidden: false, hasFocus: () => false, defaultView: win, baseURI: 'http://127.0.0.1/' }, peers: () => p.heroes, account: null });
+      await p.read(0, { pieces: [shut(1)] }); if (turn) turn(); p.run(3000); const held = desk.length; p.kill(101); p.run(400);
+      is('FT-9 the desktop is told before it falls, or not as it does', [!!turn, held, desk.length], [true, 0, 1]); DN.clearNews(); }
     { const p = await page(clock);
       p.push(row(8, SEAL)); p.run(1000); const held = p.lines(); p.run(F.FIND_HOLD.GRACE_MS);
       is('FT-5 a line of a find the World never owes', [held, p.lines()], [0, 1]); }
@@ -203,6 +212,7 @@ const MUTANTS = [
   ['a find not owed is held to the limit (FT-5)', FH, 'at - since < FIND_HOLD.GRACE_MS', 'true'],
   ['the feed counts at the save (FT-6)', 'src/shell/widgets/iron-feed.js', '&& !held(itemKey(l.item), was.since, at)', ''],
   ['a hunt\'s first read is held (FT-6)', 'src/shell/widgets/iron-feed.js', 'n: first ? l.count : 0, to: first ? l.count : 0', 'n: 0, to: 0'],
+  ['the desktop is told at the save (FT-9)', 'src/shell/desk-news.js', 'if (!unfallen(n)) tell(n);', 'tell(n);'],
   ['the World notes no frame (FT-8)', 'src/world/world-boot.js', 'noteFinds(f.finds, Date.now());', ''],
 ];
 

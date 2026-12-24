@@ -36,19 +36,19 @@ export function applyImbue(account, cs, imbue, equipSlot, price) {
   if (!usable(account, cs) || typeof imbue !== 'string' || imbueSlotOf(imbue) === null || equipSlot !== imbueSlotOf(imbue) || !Number.isSafeInteger(price) || price < 0) {
     return Promise.resolve({ ok: false, error: 'bad_intent', verb: VERB });
   }
-  return ask(account, cs, VERB, 'hr_imbue_apply', () => ({ p_slot: cs.slot, p_equip_slot: equipSlot, p_imbue: imbue, p_price: price, p_idem: newIdem() }));
+  return ask(cs, VERB, () => account.server.rpc('hr_imbue_apply', { p_slot: cs.slot, p_equip_slot: equipSlot, p_imbue: imbue, p_price: price, p_idem: newIdem() }));
 }
 
 /** Add hours to what `equipSlot` wears for IMBUE.extendPieces of the boss piece `piece`; the server takes them from the bag, then Storage. */
 export function extendImbue(account, cs, equipSlot, piece) {
   if (!usable(account, cs) || !Object.values(IMBUE_SLOTS).includes(equipSlot) || !EXTEND_PIECES.includes(piece)) return Promise.resolve({ ok: false, error: 'bad_intent', verb: EXTEND });
-  return ask(account, cs, EXTEND, 'hr_imbue_extend', () => ({ p_slot: cs.slot, p_equip_slot: equipSlot, p_piece: piece, p_idem: newIdem() }));
+  return ask(cs, EXTEND, () => account.server.rpc('hr_imbue_extend', { p_slot: cs.slot, p_equip_slot: equipSlot, p_piece: piece, p_idem: newIdem() }));
 }
 
 /* one press as the server answers it: the refusal with its verb, or the hero its envelope carries */
-function ask(account, cs, verb, rpc, args) {
+function ask(cs, verb, send) {
   return askVia(cs, verb, async () => {
-    const ans = await account.server.rpc(rpc, args());
+    const ans = await send();
     const b = ans && isObj(ans.body) ? ans.body : null;
     if (!(ans && ans.ok && b && b.ok === true)) {
       await afterRefusal(cs, ans);   // the screen was behind the server: re-read once (A20)

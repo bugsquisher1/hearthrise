@@ -213,6 +213,8 @@ async function doorArm(boot) {
   v = await claim(db, C);
   if (v.error !== 'nothing_to_claim') bad.push('WB-DOOR a claim with no points answered ' + short(v));
   if (await inRoom(db, A) || await inRoom(db, C)) bad.push('WB-DOOR a refused press left ' + await inRoom(db, A) + ' and ' + await inRoom(db, C) + ' heroes in his room');
+  /* a door that let the lone hero in is told here: a hero in his room can take no invite, so WB-TOLD below would throw and lose it */
+  if (await inRoom(db, C)) return bad;
   const k = idem();
   v = await enter(db, A, 0, k);
   if (v.ok !== true || await inRoom(db, A) !== 4) bad.push('WB-DOOR a member at Level 13 is his Level: answered ' + short(v) + ' with ' + await inRoom(db, A) + ' in');

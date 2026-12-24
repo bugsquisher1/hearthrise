@@ -290,7 +290,7 @@ const MUTANTS = [
   ['RC-12 a window opened again drops the player\'s press', 'src/shell/windows/report-stage.js', '((again || fold) && st.pick === st.led)', 'again'],
   ['RC-11 the count stays as found', 'src/shell/windows/report-cache.js', '? Math.min(row.n, ', '? Math.max(row.n, '],
   ['RC-11 Open is only for the hero on screen', 'src/shell/windows/report-cache.js', " || own[0] || null;", ' || null;'],
-  ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r)).map(pieceOf)', 'raw.pieces.map(pieceOf)'],
+  ['RC-1 a sealed Rare is a piece', PS, 'raw.pieces.filter((r) => !isShut(r) && r &&', 'raw.pieces.filter((r) => r &&'],
   ['RC-1 the newest opens first', PS, 'sec.sealed.slice().reverse()', 'sec.sealed.slice()'],
   ['RC-2 the alert forgets the sealed ones', PW, 'sec.pieces.concat(sec.sealed)', 'sec.pieces'],
   ['RC-2 the alert offers its card', PW, 'hero: who }), share: null,', 'hero: who }), share: { id: p.id },'],

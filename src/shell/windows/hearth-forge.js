@@ -51,7 +51,7 @@ const offWhy = (s) => (s.out ? busyWords(s.cs, t('forge.forge')) : !s.mold ? t('
 /* an item waiting for its Trait opens the window on the Forge */
 const onForge = (cs, sc) => sc.forge ?? (piecesOf(cs)?.pieces || []).some((p) => p.forge);
 export const forging = (cs, sc) => onForge(cs, sc) && forgeOpen(cs);
-export const tabsHtml = (cs, sc) => (forgeOpen(cs) ? IK.tabs([['fire', false], ['forge', true]].map(([id, on]) => IK.tab(t('forge.' + id), { act: 'forge-tab', on: onForge(cs, sc) === on, attrs: { 'data-tab': id } })).join('')) : '');
+export const tabsHtml = (cs, sc) => (forgeOpen(cs) ? IK.tabs([['fire', false, t('forge.fire')], ['forge', true, t('forge.forge')]].map(([id, on, words]) => IK.tab(words, { act: 'forge-tab', on: onForge(cs, sc) === on, attrs: { 'data-tab': id } })).join('')) : '');
 
 const moldPic = '<img src="' + MOLD_ART + '" alt="" width="32" height="32" draggable="false">';
 const well = (html, words) => '<span class="hg-well"><span class="hg-ico">' + html + '</span><b>' + esc(words) + '</b></span>';

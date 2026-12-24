@@ -2565,7 +2565,7 @@ const PURE_MUTANTS = [
   ['[WN-3] a time next year reads as last year\'s', 'src/data/server-words.js', 'return on(year) < at ? on(year + 1) : on(year);', 'return on(year);'],
   ['a System row reads as a player line', 'src/social/chat-lines.js', "if (!whisper && row.channel === 'system') {", 'if (false) {'],
   ['WN-2 a dropped piece\'s Traits stay off its link', 'src/social/chat-lines.js', "      piece = part.piece ? part : null;\n", "      piece = null;\n"],
-  ['WN-2 a player writes a piece link', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);", "const NOTICE_ONLY = new Set(['hunt']);"],
+  ['WN-2 a player writes a piece link', 'src/social/chat-lines.js', "const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'hearthforged', 'signature', 'trait']);", "const NOTICE_ONLY = new Set(['hunt']);"],
   ['WN-2 a Trait loses its rank', 'src/social/chat-lines.js', "(rank ? ' ' + ROMAN[Number(rank)] : '')", "''"],
   ['the notice drops the hero', 'src/social/chat-lines.js', "parts: fromId ? [{ text: name + ' ' }, ...partsOf(noticeLine(HERO_LINES, body), true)]", 'parts: fromId ? partsOf(noticeLine(HERO_LINES, body), true)'],
   ['the notice data row drifts from the migration', 'src/data/chat-channels.js', "rare_drop: Object.freeze({ channel: 'system', perCharacterPerDay: 3 })", "rare_drop: Object.freeze({ channel: 'system', perCharacterPerDay: 4 })"],

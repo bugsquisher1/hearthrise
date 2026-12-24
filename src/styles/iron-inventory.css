@@ -316,7 +316,7 @@
 :root[data-ui="iron"] .iv .hm-squares:not([hidden]) { display: contents; }
 :root[data-ui="iron"] .iv .hm-square { min-width: 0; min-height: 0; margin: 0; }
 :root[data-ui="iron"] .iv .hm-square > img { inset: calc(3 * var(--m-ap)); width: calc(16 * var(--m-ap)); height: calc(16 * var(--m-ap)); }
-:root[data-ui="iron"] .iv .hm-square.is-sel { box-shadow: 0 0 0 2px var(--k-mk-brass); }
+:root[data-ui="iron"] .iv .hm-square.is-sel { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
 
 /* ── BESIDE STORAGE (store-row.js), and FOLDED TO THE BAG there on a small World: the Equipment waits until Storage closes,
    and the foot takes a line for the search ── */

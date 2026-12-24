@@ -68,13 +68,12 @@ import { levelOf } from '../../../session/character-sections.js';
 import { wornPieceOf } from '../../../session/piece-sections.js';
 import { unlockRing, pickRingKey, depositRingKey } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
-import { partTypeOf } from './mold-door.js';
 import { actPlanCopy } from './plan-copy.js';
 import { text, attr } from '../../../render/paint.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { huntEquip } from '../../../session/hunt-equip-intents.js';
-import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor, actBagDoor } from './slot-doors.js';
+import { actImbue, actCarry, keyCarry, actReroll, actGive, actCacheDoor, actBagDoor, partTypeOf } from './slot-doors.js';
 import { depositChest } from '../../open-chest.js';
 import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
@@ -117,11 +116,10 @@ function tipFor(ctx, st, li) {
 export function bagTipOpts(st, id) {
   const slot = kindOf(id) === 'gear' ? equipSlotFor(id, st.eq) : null;
   return {
-    qty: st.qty.get(id) || 0,
+    qty: st.qty.get(id) || 0, partType: partTypeOf(id),
     bid: st.shop ? (st.shop.bids.has(id) ? st.shop.bids.get(id) : null) : undefined,
     worn: slot ? (st.eq[slot] || null) : undefined,
     wornPiece: slot ? wornPieceOf(st.cs, slot) : null,
-    partType: partTypeOf(id),
     locked: !!(st.rules && st.rules.locked.has(id)),
     rule: st.rules ? (st.rules.loot[id] || 'keep') : null,
     offers: st.shop ? st.shop.offers : null,

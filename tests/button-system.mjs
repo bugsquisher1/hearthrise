@@ -72,6 +72,8 @@ export const CONTROLS = Object.freeze({
   'stg-chest': 'choice', 'stg-quill': 'head', 'ic-quill': 'head',
   // the new Farm, House and Havora (town-iron/*, iron-town.css): a plot, a room and a room's door are the scene's own marks; a powder is the picked choice; the pennants are Havora's tabs
   'ti-bed': 'choice', 'ti-room': 'choice', 'ti-door': 'choice', 'ti-pow': 'choice', 'ti-flag': 'tab', 'ti-trophy': 'row',
+  // the Great Hearth's Forge (hearth-forge.js, forge.css): the mold and the item that go in are picked choices
+  'hg-pick': 'choice',
   // the new Great Hearth (hearth-iron.js): the Remains on the hearth's step and how full Auto-burn keeps the fire are picked choices, Sell the Rest a switch
   'ti-rem': 'choice', 'ti-keep': 'choice', 'ti-check': 'choice',
   // the new Loadouts (hunt-prep/loadouts.js, iron-loadouts.css): a hero standing on the boards is the picked choice

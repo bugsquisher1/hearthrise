@@ -27,6 +27,7 @@ import { openRare } from '../../../session/rare-open.js';
 import { givePiece, sellPiece } from '../../../session/piece-intents.js';
 import { emptyMold, fillMold } from '../../../session/hearth-forge.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
+import { runIntent } from '../../intent-words.js';
 import { busyWords } from '../../training-words.js';
 import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
 import { MOLD_ART } from './mold-door.js';
@@ -72,10 +73,10 @@ export function patchMoldPanel(host, st, ctx, m) {
     + '<p class="hm-said" role="status" aria-live="polite">' + esc(st.sc.msgAt === 'mold' ? st.sc.msg : '') + '</p></div>');
 }
 
-export function actMoldPanel(st, action, el, repaint, ask) {
+export function actMoldPanel(st, action, el, repaint) {
   const sc = st.sc, m = moldsOf(st.cs).find((x) => x.id === el.getAttribute('data-mold'));
   if (!m || sc.pending || el.disabled) return true;
-  const send = (fn, busy, done) => ask(fn, busy, done, 'mold').then((r) => ownWords(sc, repaint, r));
+  const send = (fn, busy, done) => { sc.msgAt = 'mold'; return runIntent(sc, repaint, fn, busy, done, st.cs).then((r) => ownWords(sc, repaint, r)); };
   const asks = (what, words) => { const key = askKey(m, what); if (askStands(sc, key)) { dropAsk(sc); return false; } armAsk(sc, key, words, 'mold'); repaint(); return true; };
   if (action === 'mold-unseal') send(() => openRare(st.account, st.cs, m), t('forge.opening'), () => t('forge.opened'));
   else if (action === 'mold-add' || action === 'mold-spare') {

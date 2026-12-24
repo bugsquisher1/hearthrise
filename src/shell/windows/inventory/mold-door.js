@@ -51,12 +51,12 @@ export function patchMolds(root, st, ctx) {
   return shown.length;
 }
 
-export function actMold(st, action, el, repaint, send) {
+export function actMold(st, action, el, repaint) {
   const sc = st.sc;
   if (action === 'mold-open' || action === 'mold-close') {
     const id = el.getAttribute('data-mold');
     if (!sc.pending) { Object.assign(sc, { mold: action === 'mold-open' && sc.mold !== id ? id : null, moldAll: false, scroll: false, menu: null, slot: null, cache: null, piece: null, worn: null, msg: '', msgAt: null }); repaint(); }
     return true;
   }
-  return panel.body ? panel.body.actMoldPanel(st, action, el, repaint, send) : true;
+  return panel.body ? panel.body.actMoldPanel(st, action, el, repaint) : true;
 }

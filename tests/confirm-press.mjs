@@ -83,6 +83,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/market/iron-browse.js': 'src/shell/windows/market/state.js',
   'src/shell/windows/inventory/actions.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/grid.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/index.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/outfit-bundle.js': 'src/shell/windows/inventory/state.js',
+  /* a mold's panel under the bag, and the Great Hearth's Forge in both looks (2462-hearth-molds.sql) */
+  'src/shell/windows/inventory/mold.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/hearth-forge.js': 'src/shell/windows/hearth.js',
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
   /* the new interface's Heroes markup: its rename asks on the window's own scratch */
   'src/shell/windows/characters-iron.js': 'src/shell/windows/characters.js',

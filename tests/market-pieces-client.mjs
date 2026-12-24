@@ -299,7 +299,7 @@ const MUTANTS = [
   ['MPC-6 History reads a piece as a stack', 'src/shell/market-model.js', '  if (h.piece) return { line: pieceHistory(h), when };\n', ''],
   ['MPC-6 the sale notice forgets the piece', 'src/shell/market-news.js', "r.piece && n === 1 ? t('shop.news_sold_piece'", "false ? t('shop.news_sold_piece'"],
   ['MPC-7 a ring reads with its number', 'src/shell/market-pieces.js', "meta.label.replace(/\\s+\\d+$/, '')", 'meta.label'],
-  ['MPC-7 a rarity is left out', 'src/shell/market-pieces.js', '...PIECE_RARITIES.map((r) =>', '...PIECE_RARITIES.slice(0, 2).map((r) =>'],
+  ['MPC-7 a rarity is left out', 'src/shell/market-pieces.js', '...PIECE_RARITIES.filter((r) => forging', '...PIECE_RARITIES.slice(0, 2).filter((r) => forging'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/market-pieces-client.mjs', pure, mutants: MUTANTS,

@@ -6,6 +6,7 @@
 // the presses are rares.js's (mr-*) and wanted.js's (mw-p*); this file only draws them.
 // ════════════════════════════════════════════════════════════════════════
 import '../../../data/text/late/market.js';
+import '../../../data/text/late/forge.js';
 import { rows, text, attr, prop, markup, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
 import { whole } from '../../../render/format.js';

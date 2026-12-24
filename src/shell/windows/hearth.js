@@ -24,6 +24,7 @@ import '../../data/text/late/hearth.js';
 import { glossHtml } from '../../render/gloss.js';
 import { uiIron } from '../../render/ui-skin.js';
 import { bodyLoader } from '../body-loader.js';
+import { holdAsks } from '../armed-ask.js';
 import { lazySheet, sheets } from '../lazy-sheet.js';
 import { forgeOpen } from '../../session/piece-sections.js';
 
@@ -39,7 +40,7 @@ const SCRATCH = new WeakMap();
 /* Display scratch per CharacterSession: a press in flight and the last answer's words (never a number the server owns). */
 const scratchOf = (cs) => {
   let s = SCRATCH.get(cs);
-  if (!s) { s = { pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  if (!s) { s = holdAsks('hearth', { pending: false, msg: '' }); SCRATCH.set(cs, s); }
   return s;
 };
 

@@ -22,6 +22,7 @@ import { imbueSlotOf } from '../../imbue-words.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { actScroll } from './scroll-door.js';
 import { actMold } from './mold-door.js';
+export { partTypeOf } from './mold-door.js';
 
 /* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
 const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');

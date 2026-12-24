@@ -20,7 +20,7 @@ export const pileWords = (p) => pileName(p) + ' ' + countWords(p);
 export const recipeRows = (m) => m.piles.map((p) => [pileName(p), countWords(p)]);
 export function ownWords(sc, repaint, r) {
   const key = r && !r.ok && r.error ? 'err_' + r.error : '';
-  if (key && Object.hasOwn(FORGE_TEXT, key)) { sc.msg = t('forge.' + key); repaint(); answerAges(sc, repaint); }
+  if (key && Object.hasOwn(FORGE_TEXT, key)) { sc.msg = t('forge.err_' + r.error); repaint(); answerAges(sc, repaint); }
   return r;
 }
 export const fitsWords = (m) => (m.top === null ? t('forge.fits_any') : t('forge.fits_to', { n: whole(m.top) }));

@@ -2281,6 +2281,13 @@ jobs:
         run: |
           node tests/shop-to-storage.mjs
           node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest
+      # tests/steady-after-a-wipe.mjs
+      - name: Risk after a wipe - the heroes that died plan on Steady, and nobody else does
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/steady-after-a-wipe.mjs
+          node tools/mutant-gate.mjs node tests/steady-after-a-wipe.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:
@@ -2828,6 +2835,13 @@ jobs:
         background: true
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/balance-readings.mjs
+      - name: Balance readings - which kept measurements are out of date (a warning), and none without a date
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/balance-readings.mjs
+          node tools/mutant-gate.mjs node tests/balance-readings.mjs --selftest
       # tests/boot-path-heavy.mjs
       - name: Boot path - the hunt summary, the Tally, Storage and the hunting grounds' maps load on need, never with the town
         if: ${{ !cancelled() }}
@@ -3002,6 +3016,13 @@ jobs:
         run: |
           node tests/ground-dressing.mjs
           node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
+      # tests/hearth-forge-client.mjs
+      - name: Hearth Molds and the forging in the browser - the read, the parts, the four presses, off until the server confirms
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/hearth-forge-client.mjs
+          node tools/mutant-gate.mjs node tests/hearth-forge-client.mjs --mutate
       # tests/home-tiers.mjs
       - name: Home tiers - each property rung its own bigger home
         if: ${{ !cancelled() }}
@@ -3141,6 +3162,13 @@ jobs:
         run: |
           node tests/market-read-wait.mjs
           node tools/mutant-gate.mjs node tests/market-read-wait.mjs --mutate
+      # tests/merge-records.mjs
+      - name: Records merge by themselves - two branches' lines are both kept, and a security entry stands once
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/merge-records.mjs
+          node tools/mutant-gate.mjs node tests/merge-records.mjs --selftest
       # tests/mounts-draw.mjs
       - name: Town mounts - ridden in town while walking, on foot standing, at home and in every hunt
         if: ${{ !cancelled() }}
@@ -5270,6 +5298,12 @@ jobs:
         uses: ./.github/actions/playwright-chromium
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/hunt-ready.mjs
+      - name: Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-ready.mjs
+          node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
       # tests/hunts-iron.mjs
       - name: Hunts under the new interface - fits at three sizes, Bold's costs in view, records only, a comparison before a hunt ends
         if: ${{ !cancelled() }}
@@ -9096,6 +9130,15 @@ jobs:
         run: |
           node tests/farm-company.mjs
           node tools/mutant-gate.mjs node tests/farm-company.mjs --mutate
+      # tests/hearth-molds-db.mjs
+      - name: Hearth Molds - found on both paths, filled, forged, and the third Trait everywhere (2670, 2672)
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tools/gen-hearth-molds.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-hearth-molds.mjs --selftest
+          node tests/hearth-molds-db.mjs
+          node tools/mutant-gate.mjs node tests/hearth-molds-db.mjs --mutate
       # tests/hearth-storage.mjs
       - name: Hearth fuel from Storage - the race and its key, a full bag spends nothing, the depot before the purse
         if: ${{ !cancelled() }}
@@ -9719,6 +9762,12 @@ jobs:
         run: |
           node tests/carry-on-race.mjs
           node tools/mutant-gate.mjs node tests/carry-on-race.mjs --mutate
+      # tests/hearth-forge-race.mjs
+      - name: Hearth forge races - one mold pressed twice at once, one lands (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hearth-forge-race.mjs
+          node tools/mutant-gate.mjs node tests/hearth-forge-race.mjs --mutate
       # tests/hunt-equip-race.mjs
       - name: Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
         if: ${{ !cancelled() }}

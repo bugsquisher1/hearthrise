@@ -88,7 +88,7 @@ do $mig$
 declare f record; r record; v_def text; v_md5 text;
 begin
   for f in select * from (values
-    ('public.hr_bank_move_many(integer,jsonb,uuid)', '1e2719fdcb55da6352770a4d763a7db6', '8551e08bc21859b6e3fa77383d694937'),
+    ('public.hr_bank_move_many(integer,jsonb,uuid)', '6231ee945e2871669fd5e415d79509dd', '1d313335dc42f1d5ad7a004ef8e26e36'),
     ('public.hr_piece_store(integer,uuid[],boolean)', '5af822fad2d2a0cfef0dd0bdd8c3141d', 'dff527d0177cc2f041a534318378c21f'),
     ('public.hr_storage_chest_put(integer,text,text[],uuid[])', 'b57ae67c4169316ae4963aaf15cd1059', 'ef00ef11fed9b6ebfaa885a35f53a1af'),
     ('public.hr_imbue_apply(integer,text,text,bigint,uuid)', 'eaad476573de78d192782db8cfa4b673', '142beb10bc37d0e943868707360e2ec5'),
@@ -96,7 +96,7 @@ begin
     ('public.hr_hunt_preset_save(integer,integer,text,uuid)', 'afeba64b5913e2c4f1b20152c2a0e7d4', '697137ae669208fbfe7ef5349e87d9b3'),
     ('public.hr_item_give(integer,integer,text,bigint,uuid)', '184664b97f96b72e1a43f62127b1d2d6', '67221f68de8df2a3726589fce75b69ad'),
     ('public.hr_item_give_many(integer,integer,jsonb,uuid)', '07470079cae3e1d37e5b47595ed6716d', 'de16c111ff35e0825f693f75ad2d5d67'),
-    ('public.hr_store_buyback(integer,bigint,text,uuid)', '4f33497969252d0ff9f9591406402222', 'ee869eb95cc2265a378309c9e3c1e62f'),
+    ('public.hr_store_buyback(integer,bigint,text,uuid)', 'af7f187149d0c1bc6c2fdef83f0bd64c', 'a4c181b3e822a9199f466ca0c70870cb'),
     ('public.hr_piece_wear(integer,uuid,text,uuid)', '3e208c59c7baa22ff22914c3ff0f7c6e', 'd8fbfb3044d104dff2cf7e1d4622d535'),
     ('public.hr_chest_open(integer,text,text,integer,integer,uuid)', '7cb1f5d7c111d631c7143d1274bae2cd', '68536c133312186902b434106484f265'),
     ('public.hr_hunt_preset_delete(integer,integer,uuid)', '12bda834abf24f3c0c6b5bc802cb8460', 'e2a11a134b9b476c9c5999a284a73295'),

@@ -44,6 +44,7 @@ export const EVENT_FX = Object.freeze({
   challenge: row({ fx: 'fx_challenge_taunt', at: 'u', lift: FEET }),
   level: row({ fx: 'fx_level_up', at: 'u', lift: FEET, reward: true }),
   rare_drop: row({ fx: 'fx_loot_sparkle', at: 'viewed', lift: CHEST, reward: true }),
+  mold_found: row({ fx: 'fx_death_ember', at: 't', lift: 0.3, monsterOnly: true, reward: true }),   // the monster that held a Hearth Mold bursts into embers
   rare_roll: null,   // a party's roll: its rare_drop (same instant, the winner) plays the sparkle; the roll is a log line
   ended: null, death: null, slot_dry: null, pack_reset: null, pull: null, respawn: null, wipe: null, boss_phase: null,
   /* a monster's spell: its mark on the ground is drawn from marks.js (the server's tiles), not a sprite row here */

@@ -51,6 +51,7 @@ import { subjectOf } from './item-facts.js';
 import { rareShown, rareKey, pickCount } from './rare-picks.js';
 import { IRON_CATS, groupCounts } from './iron-kinds.js';
 import { rareSlotHtml, patchRareSlot } from './rare-slot.js';
+import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
 import { scrollSquareHtml, scrollPanelHtml, patchScrolls } from './scroll-door.js';
 import { huntSuppliesHtml, patchHuntSupplies, SUPPLY_ROWS } from './hunt-supplies.js';
 export { actStoreRow } from './store-row.js';
@@ -80,12 +81,13 @@ export function ironHtml(g) {
     + '<div class="iv-col">' + sumsHtml() + upgradeLineHtml() + '</div></div></section>'
     + '<section class="iv-right">' + tabs + '<div class="iv-view"><div class="iv-page" hidden>' + IK.sec('')
     + '<button type="button" class="hh-tool is-link" data-hs-act="tab" data-tab="bag">' + t('bag.iv_back') + '</button></div><div class="iv-well">'
-    + '<section class="hw-pane" data-pane="bag" data-hs-act="grid">' + huntSuppliesHtml() + '<div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml() + scrollSquareHtml()
+    + '<section class="hw-pane" data-pane="bag" data-hs-act="grid">' + huntSuppliesHtml() + '<div class="iv-cells ik-grid" style="--ik-cols:' + COLS + '">' + rareSlotHtml() + scrollSquareHtml() + moldSquaresHtml()
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul></div><p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + huntPaneHtml() + ringPaneHtml() + '</div>'
     + '<div class="iv-over iv-slot ik-panel">' + CLOSE('slot') + slotLineHtml() + '</div>'
     + '<div class="iv-over iv-cache ik-panel">' + CLOSE('item-close') + cacheLineHtml() + '</div>'
     + '<div class="iv-over iv-scroll ik-panel">' + CLOSE('scroll-close') + scrollPanelHtml() + '</div>'
+    + '<div class="iv-over iv-mold ik-panel">' + CLOSE('mold-close') + moldPanelHtml() + '</div>'
     + '<div class="iv-over iv-adv ik-panel">' + CLOSE('advanced-close') + advancedHtml() + '</div>'
     + '<div class="iv-says">' + IK.btn(t('early.cb_owed'), { act: 'cache-owed', primary: true, attrs: { hidden: true } }) + '<p class="hw-why hw-over"></p>' + bulkHtml(true) + '</div></div></section></div>'
     + '<div class="iv-foot"><i class="iv-coin" aria-hidden="true"></i><b class="hw-gold ik-gold"></b>' + IK.vdiv() + '<span class="hw-captext"></span>' + IK.vdiv()
@@ -106,7 +108,7 @@ function empties(st, filled, form, over) {
 }
 
 function patchCells(root, st, ctx, rare) {
-  const waits = (patchRareSlot(root, ctx) ? 1 : 0) + (patchScrolls(root, st, ctx) ? 1 : 0), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
+  const waits = (patchRareSlot(root, ctx) ? 1 : 0) + (patchScrolls(root, st, ctx) ? 1 : 0) + patchMolds(root, st, ctx), carried = patchHuntSupplies(root, st, ctx), form = root.getAttribute('data-form') || 'full';
   const list = rare.list.map((p) => ({ key: 'rare:' + p.id, p })).concat(st.shown.map((r) => ({ key: r.id, r })));
   const spaces = st.loaded ? empties(st, list.length + waits, form, carried) : 0;
   for (let i = 0; i < spaces; i++) list.push({ key: ' space:' + i });
@@ -206,10 +208,11 @@ function paintBag(root, st, ctx, overWords) {
   if (sc.slot && sc.slot !== was) line.scrollTop = 0;   // each slot's list opens at its best piece, not where the last one was left (hunting review H164)
   cls(root.querySelector('.iv-cache'), 'is-on', !!sc.cache);
   cls(root.querySelector('.iv-scroll'), 'is-on', sc.tab === 'bag' && !!sc.scroll);
+  cls(root.querySelector('.iv-mold'), 'is-on', sc.tab === 'bag' && !!sc.mold);
   patchItem(root, st, ctx);
   /* with no room beside the Inventory Item Details covers it: what it opened there (a slot's list, Reroll, a cache) is shown, and it comes back after */
   const pane = root.querySelector('.iv-item');
-  cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache || sc.scroll));
+  cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache || sc.scroll || sc.mold));
   patchTools(root, st, ctx);
   /* one stack picked is the panel's: the selection's own line stands from two */
   const picking = sc.tab === 'bag' && pickCount(st) > 1;

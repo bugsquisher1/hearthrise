@@ -110,6 +110,10 @@ export function equipTipHtml(ctx, id, n, shop = '', stored = false) {
 /** The tooltip of the socket with nothing in it. `of`: 'ammo' or 'whetstone'; `arm`: the weapon that shoots ('bow' or 'crossbow'), named alone; `dry`: the hero's weapon has nothing it can fire (the red !). */
 export const emptySocketTip = (of, dry = false, arm = null) => IK.tip({ name: lastSlotName(of), sub: t('ironhud.none') }, (dry ? statusRow(t('ironhud.st_miss'), 'loss') + line(t('hud.ammo_none_title')) : '') + IK.row(t('ironhud.used_with'), t('ironhud.fits_' + (arm || of))), IK.row(t('ironhud.click'), t('ironhud.change_' + of)));
 
+/** The Shop's kind a shooter fires in the worn kind's place, or null: the worn one has run out and no rule of the bar names what flies. `p`: the ammunition's
+    supplyPlan, `held` how many of the worn kind are carried. Pure. */
+export const firingFor = (p, worn, held) => (worn && !held && p.next && p.next.slot === null && p.next.price !== null && !p.next.hone && p.next.id !== worn ? p.next : null);
+
 /**
  * Patch the open window. `n`: { plan (the ammunition's supplyPlan), role, arm (the weapon's kind), set (its hunt settings), bag (what the hero carries: [{ id, qty }]) } as the bar last read it; `msg`: its answer line.
  */
@@ -130,9 +134,12 @@ export function patchEquip(pane, ctx, n, msg) {
     return row(shown, r.from, onBar.has(r.id) ? t('ironhud.on_bar') : '', r.store ? [gold(r.store.price), sheaf > 1 ? t('ironhud.shop_shots', { n: sheaf }) : t('ironhud.shop_each')] : [whole(r.n), t(r.from === 'storage' ? 'bag.store_in_storage' : 'hud.ir_carried')], end, go && { ...go, say }); };
   /* where to get one: the job that makes it, then the Market on it */
   const ways = (id) => wherePlaces(id).map((p) => linkHtml(p.words, targetOf(p.place))).concat(linkHtml(t('panes.market'), { ...targetOf({ kind: 'market' }), find: id })).join('');
-  const { list, get } = ammoOffers({ role: n.role, arm: n.arm, bag: n.bag, bank: bankOf(cs), worn, skills: skillsOf(cs), set: n.set, hunting, onBar }), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
+  const shop = firingFor(p, worn, qty(worn)), { list: offered, get } = ammoOffers({ role: n.role, arm: n.arm, bag: n.bag, bank: bankOf(cs), worn, skills: skillsOf(cs), set: n.set, hunting, onBar }), list = offered.filter((r) => !shop || !r.store || r.store.id !== shop.id), none = (w) => '<p class="hi-rule-none">' + w + '</p>';
   const uses = !!worn && !!p.next && p.next.id === worn;
-  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried')], '', list.some(goOf) ? { x: 'choose', id: worn, say: itemName(worn) + ': ' + t('ironhud.fits_slot') } : null) + '</ol>' : none(t('ironhud.none')))
+  /* THE SHOP'S ARROWS FLYING FOR A WORN KIND THAT RAN OUT (played through 2026-12-24: "Steel Arrows, 0 Carried" while Plain Steel Arrows flew): what is shot
+     stands first, with its price, and the kind it stands in for under it, None Left */
+  const flies = shop ? row(shop.id, 'shop', t('ironhud.used_first'), [gold(shop.price), shop.sheaf > 1 ? t('ironhud.shop_shots', { n: shop.sheaf }) : t('ironhud.shop_each')], '') : '';
+  const html = IK.sec(t('ironhud.worn')) + (worn ? '<ol class="is-eq">' + flies + row(worn, 'bag', !fitsSlot(n.role, worn, n.arm) ? t('ironhud.wrong_weapon') : shop ? t('ironhud.none_left') : p.rules.length ? t(uses ? 'ironhud.used_first' : 'ironhud.backup') : '', [whole(qty(worn)), t('hud.ir_carried')], '', list.some(goOf) ? { x: 'choose', id: worn, say: itemName(worn) + ': ' + t('ironhud.fits_slot') } : null) + '</ol>' : none(t('ironhud.none')))
     + (p.rules.length ? ruleSec(t('ironhud.ammo_rules'), p.rules.length) + '<ol>' + p.rules.map((r, i) => ruleHtml(ctx, p, r, i, givesHtml(r.id))).join('') + '</ol>' : '')
     + (list.length || !get.length ? IK.sec(t('ironhud.fits_slot')) + (list.length ? '<ol class="is-eq is-pick">' + list.map(offer).join('') + '</ol>' : none(t('ironhud.no_' + p.of))) : '')
     + (get.length ? IK.sec(t('ironhud.not_owned')) + '<ol class="is-eq is-get">' + get.map((r) => row(r.id, 'none', '', null, r.short ? need(r.id) : ways(r.id))).join('') + '</ol>' : '');

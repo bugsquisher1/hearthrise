@@ -31,6 +31,7 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 import { linkOf, linkUrl, setQuiet } from '../../social/friend-link.js';
+import { atOf } from '../../social/friends.js';
 
 /* THE NEW INTERFACE'S FRIENDS (?ui=iron, ./friends-iron.js) */
 const IRON = socialDoor(new URL('./friends-iron.js', import.meta.url).href + new URL(import.meta.url).search);
@@ -69,7 +70,7 @@ export function renderFriends(ctx) {
 
 /* A row names ONE hero (the server's person: the account's first hero and its slot, 1586-friend-main-hero.sql). The name, the menu's
    target and its slot are patched on every paint, so a rename or a switch of heroes shows at the next read. */
-const target = (p) => ({ kind: 'player', id: p.id, name: p.name, slot: Number.isInteger(p.slot) ? p.slot : null });
+const target = (p) => ({ kind: 'player', id: p.id, named: !p.id, name: p.name, slot: Number.isInteger(p.slot) ? p.slot : null });
 function patchPerson(el, p) {
   markPlayer(el, target(p));
   text(el.querySelector('.hf-who'), p.name);
@@ -116,9 +117,9 @@ renderFriends.patch = function patchFriends(body, ctx) {
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
   rows(body.querySelector('.hf-list.is-out'), f.outgoing(), {
-    key: (p) => p.id,
+    key: atOf,
     build: (p) => element(ctx.doc, '<li class="hf-row"><b class="hf-who"></b><small class="hf-doing">' + t('social.waiting_for_an_answer') + '</small>'
-      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(p.id) + '">' + t('controls.cancel') + '</button></span></li>'),
+      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(atOf(p)) + '">' + t('controls.cancel') + '</button></span></li>'),
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
   if (want === 'blocked') body.querySelector('.hs-blocks').previousElementSibling.previousElementSibling.scrollIntoView({ block: 'start' });

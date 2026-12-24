@@ -4,7 +4,7 @@
 // Asked by tools/gen-ground-stats.mjs --check and the tests (tests/hunt-core/elements.mjs and its neighbours), never by the game: beside
 // the classes it rode in the server engine's upload, which has a ceiling (tests/edge-bundle.mjs). Pure: no DOM, no clock.
 // ════════════════════════════════════════════════════════════════════════
-import { elementProfileProblems } from './elements.js';
+import { elementProfileProblems } from './checks/elements.js';
 import { MONSTER_CLASSES, resolveMonsterProfile, overrideAxisOf } from './monster-classes.js';
 
 /** The weapon triangle axis. NOTE: 'neutral' is deliberately absent. */

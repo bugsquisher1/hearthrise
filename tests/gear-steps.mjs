@@ -208,9 +208,9 @@ export function problems(d) {
   /* CARRY-OVER (L3): onto the same slot, a tier the same or higher, as data */
   const co = G.carryOver || {};
   if (co.slot !== 'same' || !Number.isInteger(co.tierMin) || co.tierMin < 0) out.push('GS-3 carry-over is not onto the same slot at the same tier or higher');
-  /* the piece's rarity criterion (13-market.md 2.3): a Rare one Trait, a Very Rare two, and every Trait on one slot only */
+  /* the piece's rarity criterion (13-market.md 2.3): a Rare one Trait, a Very Rare two, a Hearthforged three, and every Trait on one slot only */
   const tb = G.traitsByRarity || {};
-  if (tb.rare !== 1 || tb.very_rare !== 2 || Object.keys(tb).length !== 2) out.push('GS-3 traitsByRarity is not a Rare 1, a Very Rare 2');
+  if (tb.rare !== 1 || tb.very_rare !== 2 || tb.hearthforged !== 3 || Object.keys(tb).length !== 3) out.push('GS-3 traitsByRarity is not a Rare 1, a Very Rare 2, a Hearthforged 3');
   /* a trade: gain rising, over its cost, its net at most one rank, its gain under the conditional cap */
   const tr = G.tradeSteps || [];
   if (tr.length !== 3 || !tr.every((x, i) => Number.isInteger(x) && x > ts[i] && x - ts[i] <= ts[i] && (i === 0 || x > tr[i - 1]))) out.push('GS-3 tradeSteps is not three rising gains, each over its cost with its net at most one rank');
@@ -396,6 +396,7 @@ const MUTANTS = [
   ['GS-3 rank depths not from 1', (d) => { d.GEAR_STEPS.rankDepths = [2, 8, 15]; }],
   ['GS-3 no pity', (d) => { d.GEAR_STEPS.pity = { rare: false }; }],
   ['GS-3 a Very Rare with three Traits', (d) => { d.GEAR_STEPS.traitsByRarity.very_rare = 3; }],
+  ['GS-3 a Hearthforged with four Traits', (d) => { d.GEAR_STEPS.traitsByRarity.hearthforged = 4; }],
   ['GS-3 a trade whose net is over a rank', (d) => { d.GEAR_STEPS.tradeSteps = [7, 13, 21]; }],
   ['GS-3 a trade under its cost', (d) => { d.GEAR_STEPS.tradeSteps = [3, 13, 18]; }],
   ['GS-3 a shown percent off its steps', (d) => { d.GEAR_STEPS.shownPct.rank = [1.5, 3, 3.5]; }],

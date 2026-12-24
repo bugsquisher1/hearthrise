@@ -124,7 +124,7 @@ export const GEAR_STEPS = Object.freeze({
      tier's stats ahead of its plain base, so it is replaced a tier later, never kept for good; a Signature half a tier more. JUDGMENT, measured
      with a kit of each. `ownLevels`: an item whose row is its rarity: a Tower weapon (one Trait, the Tower's prize), a Catacombs helmet or
      boots (its own attribute), and a named item that always carries a Trait (a Rare in all but its name) */
-  rarityLevels: Object.freeze({ rare: 10, very_rare: 20, signature: 30 }),
+  rarityLevels: Object.freeze({ rare: 10, very_rare: 20, hearthforged: 20, signature: 30 }),   // forging adds a Trait, never stats
   ownLevels: Object.freeze({ tower: 20, catacombs: 10, fixedTrait: 10 }),
   traitAverageSharePm: 500,
   dominanceMaxPm: 400,
@@ -138,7 +138,7 @@ export const GEAR_STEPS = Object.freeze({
   /* CARRY-OVER (the header): only onto a base of the same slot ('same') whose tier less the old base's tier is at least tierMin */
   carryOver: Object.freeze({ slot: 'same', tierMin: 0 }),
   /* how many Traits a piece of each rarity carries (02 package 2). Two Traits on one piece never share a stacking key */
-  traitsByRarity: Object.freeze({ rare: 1, very_rare: 2 }),
+  traitsByRarity: Object.freeze({ rare: 1, very_rare: 2, hearthforged: 3 }),
   /* 04 guard 5: each rarity's roll rises after each miss so the long-run rate is the stated one (the one pity, 12-targets 8.6: src/core/
      personal-loot.js pityChance and PERSONAL_LOOT its curve; src/data/drop-hours.js the hours it holds). One switch a rarity */
   pity: Object.freeze({ rare: true, very_rare: true }),

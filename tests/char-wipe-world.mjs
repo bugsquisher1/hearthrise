@@ -54,6 +54,13 @@ async function main() {
     mkdirSync(shots, { recursive: true });
     await page.screenshot({ path: join(shots, String(++n).padStart(2, '0') + '-' + name + '.png') });
   };
+  /* Home from the hunt: the Mill Cellar ends by itself once it is cleared, so Leave is pressed only while the hero is still out. */
+  const home = async (page) => {
+    for (let i = 0; i < 20 && !(await page.$('.hsum-card .hsum-title')); i++) {
+      await page.click('[data-hs-act="leave"]', { timeout: 1000 }).catch(() => {});
+      await page.waitForTimeout(500);
+    }
+  };
   const first = (page) => page.evaluate(() => {
     const c = document.querySelector('.hs-pointer[data-coach]');
     return c ? { id: c.getAttribute('data-coach'), text: c.innerText.replace(/\s+/g, ' ').trim() } : null;
@@ -68,8 +75,8 @@ async function main() {
     await p.createHero('Marlow');
     await p.enterHunt('mill_cellar');
     const me = (await sql(`select user_id from public.player_state limit 1`)).user_id;
-    await world.skip(6);
-    for (let ask = 0; ask < 2; ask++) await page.click('[data-hs-act="leave"]');
+    await world.skip(0.7);   // short: a cleared Mill Cellar would not open again below
+    await home(page);
     await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 });
     /* Read every card the coach puts up for a while, as a player pressing Got it does. */
     for (let i = 0; i < 4; i++) { const b = await page.$('.hs-pointer .hs-coach-close'); if (b) await b.click().catch(() => {}); await page.waitForTimeout(300); }
@@ -81,7 +88,7 @@ async function main() {
     await page.click('.hw-hunt[data-hunt="mill_cellar"]');
     await page.click('.hw-hunt-enter');
     await page.waitForSelector('[data-hs-act="leave"]');
-    await world.skip(2);
+    await world.skip(0.3);   // short: the hunt stays open through the wipe
     /* A market listing and a party, through the verbs, and a second hero's slot it bought. */
     await db.query(`update public.account_wallet set gold = 90000000 where user_id = $1`, [me]);
     const item = (await sql(`select m.item_id, m.floor_each::text f from public.hr_market_items m where m.listable and m.floor_each > 1 and m.ceiling_each < 1000000000 and m.item_id not in (select item_id from public.hr_item_slots) order by m.item_id limit 1`));
@@ -146,7 +153,7 @@ async function main() {
     /* WW-6: the control is a brand-new account on its first run through the same screens */
     await db.query(`update public.hr_flags set enabled = false where key = 'closed_mode'`);
     const f = await world.play({ account: 'newcomer', viewport: { width: 1366, height: 768 } });
-    await f.createHero('Fern');
+    await f.createHero('Fern', 0, 'club', { task: true });   // with the first Tally task the game takes, as the new hero below has it
     await f.page.waitForTimeout(1500);
     const control = await first(f.page);
     const newcomerId = (await sql(`select id from auth.users where email like 'newcomer@%'`)).id;
@@ -186,7 +193,7 @@ async function main() {
     await page.waitForSelector('[data-hs-act="leave"]');
     await world.skip(8);
     const fought = await sql(`select level_xp::bigint xp, (select count(*)::int from public.player_ledger where user_id = $1 and kind = 'hunt') windows from public.player_state where user_id = $1 and slot = 0`, [me]);
-    for (let ask = 0; ask < 2; ask++) await page.click('[data-hs-act="leave"]');
+    await home(page);
     const summed = await page.waitForFunction(() => /Mill Cellar/.test(document.querySelector('.hsum-card .hsum-title')?.textContent || ''), null, { timeout: 60000 }).then(() => true, () => false);
     await shot(page, 'first-summary');
     step('WW-8 Level 1, and the real engine fights its first hunt through to a summary', levelAtStart.lv === 1 && Number(fought.xp) > Number(levelAtStart.xp) && summed, JSON.stringify({ levelAtStart, fought, summed }));

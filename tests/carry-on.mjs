@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/2341-carry-on-tally-room.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql supabase/migrations/1197-party-storage-draw.sql supabase/migrations/1912-party-told-before-bold.sql src/shell/go-ask.js
+// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/2341-carry-on-tally-room.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql supabase/migrations/1197-party-storage-draw.sql supabase/migrations/1912-party-told-before-bold.sql src/shell/go-ask.js supabase/migrations/2130-party-start-rules.sql
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -902,6 +902,7 @@ async function unsplice(db, f) {
   }
   return (await db.query("select pg_get_functiondef('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure) as d")).rows[0].d;
 }
+const ROOM_LAST = '2580-hunt-loot-to-storage.sql';
 export async function applyReplay(owners = APPLY_OWNERS) {
   const chain = (await chainFiles()).map(([f]) => f);
   const at = owners.map((f) => chain.indexOf(f));
@@ -928,7 +929,15 @@ async function applyArm(db) {
     try { const enter = await unsplice(db, SPLICED); await db.exec('drop function public.hr_carry_on(integer[],bigint,uuid,jsonb); drop function public.hr_hunt_restart(integer,uuid,uuid,text)');
       await db.exec(bodyOf('1107-start-packs-the-bag.sql', 'hr_hunt_restart'));
       await db.exec("grant execute on function public.hr_hunt_restart(integer,uuid,uuid) to authenticated; update public.hr_client_rpc_baseline set identity_args = 'p_slot integer, p_session uuid, p_idem uuid' where proname = 'hr_hunt_restart'");
-      await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for')); for (const f of files) { if (f === SPLICED) await db.exec(enter); await db.exec(layOf(f)); } }
+      await db.exec(bodyOf('1203-tally-own-take.sql', 'hr_hunt_enter_for'));
+      /* 2580-hunt-loot-to-storage.sql spliced the door's room check after 2341, which pins it: its edits come off first and it is laid again last */
+      let door = (await db.query("select replace(pg_get_functiondef('public.hr_hunt_enter_check(uuid,integer,text,jsonb,integer,integer,boolean)'::regprocedure), chr(13), '') d")).rows[0].d;
+      const part = readFileSync(join(ROOT, 'supabase', 'migrations', ROOM_LAST), 'utf8').replace(/\r\n/g, '\n').split("v_sig constant text := 'public.hr_hunt_enter_check(")[1].split('end loop;')[0];
+      for (const [, was, now] of part.matchAll(/\$was\$([\s\S]*?)\$was\$, \$now\$([\s\S]*?)\$now\$/g)) door = door.replace(now, () => was);
+      await db.exec(door);
+      /* ...and 2730 after it, on hr_hunt_enter_for as it met it */
+      for (const f of files.filter((x) => x !== SPLICED).concat(ROOM_LAST)) await db.exec(layOf(f));
+      await db.exec(enter); await db.exec(layOf(SPLICED)); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     const after = await snap();
     if (after === before) return [];
@@ -2216,6 +2225,20 @@ async function safeArm(db, M) {
     await home('died');
     r = await go(A);
     if (friend(r) !== 'bold_own') bad.push('CO-SAFE a friend who just died is walked into a Bold hunt: ' + friend(r));
+    /* ...nor after a hunt nobody dies in since, until its own player sends it (2130-party-start-rules.sql); a death on its own press keeps it in town while it is its last hunt */
+    await home();
+    await risk(A, 'steady');
+    r = await go(A);
+    if (friend(r) !== 'went') bad.push('CO-SAFE a friend who died stays out of a Steady hunt: ' + friend(r));
+    await home();
+    await risk(A, 'bold');
+    r = await go(A);
+    if (friend(r) !== 'bold_own') bad.push('CO-SAFE a friend who died, then a Steady hunt, is walked into a Bold hunt: ' + friend(r));
+    const mine = await as(db, B, "select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, $2::uuid, 'bold')", [THICKET, idem()]);
+    if (!mine || mine.ok !== true) bad.push('CO-SAFE HARNESS: the friend\'s own Join on Bold answered ' + JSON.stringify(mine && mine.error));
+    await home('died');
+    r = await go(A);
+    if (friend(r) !== 'bold_own') bad.push('CO-SAFE a friend who just died on its own Join is walked into a Bold hunt: ' + friend(r));
     await home();
     /* (4) the lead: never a stranger's, nor a blocked player's */
     await risk(A, 'steady');
@@ -2381,6 +2404,7 @@ const MUTANTS = [
     ['a removal reads as their own Leave', /^CO-SAFE a friend removed once/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', ' and x.removed_by_user is null', ''],
     ['a block is not read', /^CO-SAFE a blocked/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', 'when public.hr_social_blocked(p_uid, p_user) then', 'when false then'],
     ['a friend is walked into a hunt that can kill it', /^CO-SAFE a friend on Steady/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', 's.risk = p_risk and not s.break_off', 'false'],
+    ['a friend killed goes back after one Steady hunt', /^CO-SAFE a friend who died, then a Steady hunt/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', 'or public.hr_own_press_due(p_user, p_slot, p_joined) is not null', ''],
     ['a friend just killed goes straight back', /^CO-SAFE a friend who just died/, 'public.hr_carry_on_friend_stays(uuid,uuid,uuid,integer,timestamptz,text,text)', "= 'died')", "= 'no_such_end')"],
     ['a Carry on is not signed', /^CO-SAFE a Carry on is signed/, 'public.hr_carry_on_bring(uuid,jsonb)', 'set started_by_user = p_uid, started_by_slot = (v_f->>\'with\')::int', 'set version = version'],
     ['a Start is not signed', /^CO-SAFE a Start is signed/, 'public.hr_hunt_party_start(integer,text,uuid)', 'set started_by_user = v_uid, started_by_slot = p_slot', 'set version = version'],
@@ -2456,7 +2480,7 @@ const MUTANTS = [
   { name: 'a guest\'s open hunt is guessed', arm: 'words', want: /^CO-WORDS a guest\'s open hunt/, src: ['src/shell/go-ask.js', 'c && !p?.anyHunting ?', 'c ?'] },
   /* qa11-fixes' report: the ask read each hero's own Risk while the line read the leader's */
   { name: 'the ask reads each hero\'s own Risk', arm: 'words', want: /^CO-WORDS the ask of a Bold/, src: ['src/shell/go-ask.js',
-    'risk: leadPlays(account, slot, hunt, joins)?.risk,', 'risk: cs ? riskOn(cs, hunt) : null,'] },
+    'risk: leadPlays(account, slot, hunt, joins)?.risk }', 'risk: cs ? riskOn(cs, hunt) : null }'] },
   { name: 'the ask forgets a pending seat\'s partner', arm: 'words', want: /^CO-WORDS a pending seat/, src: ['src/shell/go-ask.js',
     'goerOf(account, h.slot, h.hunt, h.joins)', 'goerOf(account, h.slot, h.hunt)'] },
   { name: 'one ground on two Risks is one warning', arm: 'words', want: /^CO-WORDS two solo heroes/, src: ['src/shell/go-ask.js',

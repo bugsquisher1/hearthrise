@@ -99,7 +99,7 @@ function membersHtml(st, r, absent) {
     return l.length ? IK.sec(t(head)) + l.map((m) => memberHtml(m, st, r)).join('') : '';
   }).join('');
 }
-const askerHtml = (p, sub, acts) => '<div class="so-asks" data-id="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span>' + esc(sub) + '</span>' + acts + '</div>';
+const askerHtml = (p, sub, acts) => '<div class="so-asks" data-id="' + esc(p.at || p.id) + '"><b>' + esc(p.name) + '</b><span>' + esc(sub) + '</span>' + acts + '</div>';
 const clanHtml = (c, on, right) => '<div class="so-mem is-clan is-up' + (on ? ' is-on' : '') + '" data-hs-act="cl-pick" data-id="' + esc(c.id) + '" tabindex="0"><b>' + esc(c.name) + (c.tag ? '<small>' + esc(c.tag) + '</small>' : '') + '</b><span>' + ofCap(c) + '</span><span class="so-mem-a">' + esc(right) + '</span></div>';
 
 const requestWords = (c) => (c.request === 'pending' ? t('crew.cl_asked') : c.request === 'declined' ? t('clan.ask_declined') : policyWords(c));
@@ -158,18 +158,20 @@ function patchMine(root, ctx, st, r, admin) {
     + (admin ? policyRow(c.policy, st.pending, 'cl-policy') : IK.row(t('crew.cl_membership'), policyWords(c))) + (short ? '' : absent));
   draw($('.so-cl-list'), tab === 'requests' ? IK.sec(t('clan.requests_head')) + (r.requests.map((p) => askerHtml(p, p.level ? t('clan.level', { level: whole(p.level) }) : '',
     IK.btn(t('clan.accept'), { act: 'cl-yes', off: st.pending || isFull(c), attrs: { 'data-id': p.id } }) + IK.btn(t('clan.decline'), { act: 'cl-no', off: st.pending, attrs: { 'data-id': p.id } }))).join('') || none(t('crew.cl_no_requests')))
-    : tab === 'sent' ? IK.sec(t('crew.sent_invitations')) + (r.invited.map((p) => askerHtml(p, t('crew.awaiting'), IK.btn(t('crew.cl_cancel_invite'), { act: 'cl-revoke', off: st.pending, attrs: { 'data-id': p.id } }))).join('') || none(t('crew.none_sent')))
+    : tab === 'sent' ? IK.sec(t('crew.sent_invitations')) + (r.invited.map((p) => askerHtml(p, t('crew.awaiting'), IK.btn(t('crew.cl_cancel_invite'), { act: 'cl-revoke', off: st.pending, attrs: { 'data-id': p.at } }))).join('') || none(t('crew.none_sent')))
       : membersHtml(st, r, short ? absent : ''));
   const people = tab === 'requests' ? r.requests : tab === 'sent' ? r.invited : r.members;
-  root.querySelectorAll('.so-cl-list [data-id]:not(button)').forEach((el) => { const m = people.find((x) => x.id === el.getAttribute('data-id')); markPlayer(el, m ? { kind: 'player', id: m.id, name: m.name, slot: Number.isInteger(m.slot) ? m.slot : null } : null); });
+  root.querySelectorAll('.so-cl-list [data-id]:not(button)').forEach((el) => { const m = people.find((x) => (x.at || x.id) === el.getAttribute('data-id')); markPlayer(el, m ? { kind: 'player', id: m.id, named: !m.id, name: m.name, slot: Number.isInteger(m.slot) ? m.slot : null } : null); });
   const chat = ctx.account.social && ctx.account.social.chat;
   draw($('.so-foot'), footHtml(st, (l && l.canClaim ? IK.btn(t('clan.claim'), { act: 'cl-claim', off: st.pending }) : '') + IK.btn(t('clan.leave'), { act: 'cl-leave', off: st.pending })
     + (chat && chat.shows('clan') ? IK.btn(t('crew.cl_chat'), { act: 'cl-chat', primary: true }) : '')));
   settle(root, ctx, tab);
 }
 
+/* the tab a player in no clan stands on: the one picked, else Browse, or Found while there is no clan to browse and no invitation (played 2026-12-24: the first look was an empty list) */
+export const noneTab = (st, r) => (['find', 'invites', 'found'].includes(st.tab) ? st.tab : Array.isArray(st.list) && !clansOf(st, r).length && !st.query && !r.invites.length ? 'found' : 'find');
 function patchNone(root, ctx, st, r) {
-  const $ = (q) => root.querySelector(q), card = cardsOf(root), tab = ['invites', 'found'].includes(st.tab) ? st.tab : 'find';
+  const $ = (q) => root.querySelector(q), card = cardsOf(root), tab = noneTab(st, r);
   draw($('.so-tabs'), tabsHtml([['find', t('crew.cl_browse')], ['invites', t('crew.invitations'), r.invites.length], ['found', t('crew.cl_found')]], tab, 'cl-tab'));
   patchField(root, IK.btn(t('clan.search_go'), { act: 'cl-search', off: st.pending }));
   if (tab === 'found') {

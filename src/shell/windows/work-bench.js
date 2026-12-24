@@ -6,7 +6,7 @@
 //   its fitting      the one the trade's tool takes, picked here, with the time left on it or what the start takes from Storage (1693-tool-fittings.sql).
 //                    One the company has none of can't be picked. On a sheet it stands once one is owned
 //   the workstation  the tier the account owns and the next one: the trade Level that opens it, or its price and Buy. Buy opens a question with
-//                    that price; the yes sends ONE hr_bench_buy, refused if the price moved. On a sheet it stands only once the tier can be bought
+//                    that price; the yes sends ONE hr_bench_buy_shown, refused if the price or the materials moved. On a sheet it stands only once the tier can be bought
 //   its goods        what the tier takes besides gold (1676-bench-goods.sql), from Storage and the bag: required, owned and missing. On a sheet they
 //                    come with the question, so Buy opens it whatever is short, and the yes is off with the reason
 // The new interface draws its own (work-iron/); this is today's window, which phones keep.
@@ -188,7 +188,7 @@ export function actBench(ctx, action, el, sc, repaint) {
   if (action === 'tjob-bench' && next) { sc.benchAsk = askWords(trade, next); sc.msg = ''; }
   if (action !== 'tjob-bench-yes' || !next || was !== askWords(trade, next)) { repaint(); return true; }
   runIntent(sc, repaint, async () => {
-    const r = await buyBench(ctx.account, cs, trade, next.tier, next.price);
+    const r = await buyBench(ctx.account, cs, trade, next.tier, next.price, next.goods);
     askAgain(cs);   // the tier opens jobs and moves every pace; a refusal was made on an old list
     return r;
   }, t('work.bench_buying'), () => t('work.bench_bought', { name: benchName(trade, next.tier) }), cs);

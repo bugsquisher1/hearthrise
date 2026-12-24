@@ -13,7 +13,7 @@
 // ci-run: node tests/imbue.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/imbue.mjs --mutate
 //
-// mutant-anchors: src/core/imbue.js src/data/imbue-rules.js src/core/power-ledger.js src/core/hunt-spawn.js src/data/power-ledger.js src/core/hunt/imbue-leech.js
+// mutant-anchors: src/core/imbue.js src/data/imbue-rules.js src/data/checks/imbue-rules.js src/core/power-ledger.js src/core/hunt-spawn.js src/data/power-ledger.js src/core/hunt/imbue-leech.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   IM-1  THE ROWS: the first five and the early five (an early part's home is its hunt's own row), Edge on the weapon, Ward on the body, Leech on the helmet; every part from an open ground other than
@@ -52,7 +52,7 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + '?t=' + Date.now());
-  const [D, C, wage, PL, TR, TT, HU, MO] = await Promise.all([imp('src/data/imbue-rules.js'), imp('src/core/imbue.js'), imp('src/data/wage.js'),
+  const [D, C, wage, PL, TR, TT, HU, MO] = await Promise.all([(async () => ({ ...await imp('src/data/imbue-rules.js'), ...await imp('src/data/checks/imbue-rules.js') }))(), imp('src/core/imbue.js'), imp('src/data/wage.js'),
     imp('src/core/power-ledger.js'), imp('src/core/trades.js'), imp('src/data/traits.js'),
     imp('src/data/hunts.js'), imp('src/data/monsters.js')]);
   const out = [];
@@ -220,12 +220,12 @@ async function pure(base) {
 }
 
 const MUTANTS = [
-  ['in_fight passes as a condition', 'src/data/imbue-rules.js', "if (r.when && r.when.metric === 'in_fight')", 'if (false)'],
-  ['a part from its own best ground passes', 'src/data/imbue-rules.js', 'else if (home.ground === r.best.ground)', 'else if (false)'],
-  ['a staged ground\'s part passes', 'src/data/imbue-rules.js', "else if (!home.open || !OPEN_GROUNDS.has(r.best.ground))", 'else if (false)'],
-  ['a condition that matches nothing passes', 'src/data/imbue-rules.js', '!(own(METRICS, r.when.metric) && METRICS[r.when.metric](r.when.eq))', 'false'],
+  ['in_fight passes as a condition', 'src/data/checks/imbue-rules.js', "if (r.when && r.when.metric === 'in_fight')", 'if (false)'],
+  ['a part from its own best ground passes', 'src/data/checks/imbue-rules.js', 'else if (home.ground === r.best.ground)', 'else if (false)'],
+  ['a staged ground\'s part passes', 'src/data/checks/imbue-rules.js', "else if (!home.open || !OPEN_GROUNDS.has(r.best.ground))", 'else if (false)'],
+  ['a condition that matches nothing passes', 'src/data/checks/imbue-rules.js', '!(own(METRICS, r.when.metric) && METRICS[r.when.metric](r.when.eq))', 'false'],
   ['an imbuement takes a Trait key', 'src/data/imbue-rules.js', "key: 'edge_brute',", "key: 'boss',"],
-  ['a flat row passes', 'src/data/imbue-rules.js', 'if (!r.when && !r.convert && !r.leech)', 'if (false)'],
+  ['a flat row passes', 'src/data/checks/imbue-rules.js', 'if (!r.when && !r.convert && !r.leech)', 'if (false)'],
   ['quality sets no life', 'src/core/imbue.js', '(1000 + IMBUE.lifeRungPm * rung)', '(1000)'],
   ['applying costs gold again', 'src/data/imbue-rules.js', '  feeHoursPm: 0,', '  feeHoursPm: 400,'],
   ['the band is the best ground\'s', 'src/data/imbue-rules.js', 'out.set(id, { ground: p.id, band: p.hunt.band[0], open:', 'out.set(id, { ground: p.id, band: p.hunt.band[1], open:'],
@@ -267,11 +267,11 @@ const MUTANTS = [
   /* (the rule as it stood: a priced conversion that converts nothing writes no row) */
   ['a conversion that changes nothing takes no room', 'src/core/imbue.js', '    else if (on && holdsOn(r, ctx)) {',
     "    else if (on && r.convert && ctx && typeof ctx.convert === 'function') continue;\n    else if (on && holdsOn(r, ctx)) {"],
-  ['a conversion row with a condition passes', 'src/data/imbue-rules.js', 'if (r.convert && r.when)', 'if (false)'],
+  ['a conversion row with a condition passes', 'src/data/checks/imbue-rules.js', 'if (r.convert && r.when)', 'if (false)'],
   ['the consumable slice has no cap', 'src/core/power-ledger.js', 'Math.max(0, Math.min(cap, gains + room) - room)', 'Math.max(0, gains)'],
   ['the consumable slice ramps again', 'src/data/power-ledger.js', 'max: POWER_LEDGER.consumableStepsMax, ramps: false,', 'max: POWER_LEDGER.consumableStepsMax, ramps: true,'],
-  ['a conditional row with no fire size passes', 'src/data/imbue-rules.js', 'if (r.when && !(Number.isInteger(r.fire)', 'if (false && !(Number.isInteger(r.fire)'],
-  ['a fire size past one tier passes', 'src/data/imbue-rules.js', 'r.fire <= IMBUE.fireMax)', 'r.fire <= 999)'],
+  ['a conditional row with no fire size passes', 'src/data/checks/imbue-rules.js', 'if (r.when && !(Number.isInteger(r.fire)', 'if (false && !(Number.isInteger(r.fire)'],
+  ['a fire size past one tier passes', 'src/data/checks/imbue-rules.js', 'r.fire <= IMBUE.fireMax)', 'r.fire <= 999)'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/imbue.mjs', pure, mutants: MUTANTS,

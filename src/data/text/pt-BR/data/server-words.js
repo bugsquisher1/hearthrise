@@ -9,6 +9,8 @@ export const SERVER_WORDS = {
   'found a {rarity} Seal.': 'encontrou um Lacre {rarity}.',
   'found the {item} in the Hearth Chest ({key})': 'encontrou {item} no Baú da Fogueira ({key})',
   'fed the Great Hearth a {item}.': 'alimentou a Grande Fogueira com {item}.',
+  'found a Hearth Mold in {place}.': 'encontrou um Molde da Fogueira em {place}.',
+  'forged a Hearthforged {item} at the Great Hearth.': 'forjou {item} na Grande Fogueira.',
   'threw {show} on the Great Hearth.': 'jogou {show} na Grande Fogueira.',
   'stood a round at the Tavern.': 'pagou uma rodada na Taverna.',
   'and party called out {boss} and brought him down.': 'e seu grupo desafiaram {boss} e venceram.',

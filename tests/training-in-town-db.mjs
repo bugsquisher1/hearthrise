@@ -28,6 +28,7 @@ import { join } from 'node:path';
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { setGold } from './_gold.mjs';
+import { moldParts } from '../src/core/hearth-mold.js';
 import { TRAINING_GEAR } from '../src/data/training.js';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
@@ -37,6 +38,7 @@ const HOUR = 3600000, A = Date.UTC(2026, 9, 25, 12, 0, 0), PURSE = 5000000;
 const BOOSTED = 600 * TRAINING_GEAR.boostPermille / 1000;   // a minute with the training item, beside 600 XP without
 const GEAR = { helmet: 'steel_helm', body: 'steel_platebody', weapon: 'steel_sword', shield: 'coppercap_shield' };
 const BAG = { cooked_shrimp: 50, iron_sword: 2, bronze_platebody: 1, steel_helm: 1, oak_staff: 1, trout: 5, den_knot: 1 };
+const SOLD = 'leather_boots', CARRY_BASE = 'mithril_platebody';
 const REFUSED = ['hunt_open', 'hunting', 'in_hunt', 'activity_running', 'busy', 'collect_first', 'training_open'];
 const idem = () => crypto.randomUUID();
 const js = (x) => JSON.stringify(x);
@@ -54,7 +56,7 @@ const put = (db, slot, item, qty) => db.query('insert into public.player_invento
 
 /** Two Level 40 heroes of one account, dressed, with a Rare, a setup, a chest key and everything the verbs below ask for; and a friend. */
 async function world(db, M) {
-  await db.query("update public.hr_flags set enabled = true where key in ('trait_pieces', 'carry_over', 'trait_reroll', 'temper_steps', 'imbuements', 'inner_flame')");
+  await db.query("update public.hr_flags set enabled = true where key in ('trait_pieces', 'carry_over', 'trait_reroll', 'temper_steps', 'imbuements', 'inner_flame', 'hearth_molds')");
   await db.query('update public.hr_talent_config set live = true where id');
   await H.character(db, M, UID, { level: 40, inv: BAG, gold: PURSE });
   await H.character(db, M, MATE, { level: 40, inv: {}, gold: 1000 });
@@ -78,6 +80,18 @@ async function world(db, M) {
   /* an imbuement this Level 40 hero may wear: the shipped ones start at a higher Level */
   await db.query("update public.hr_imbue_rules set band = 40 where imbue_id = 'brute_edge'");
   await put(db, 0, await one(db, "select item_id from public.hr_imbue_rules where imbue_id = 'brute_edge'"), 1);
+  /* a stack sold to the shop, and what a Carry Over asks for: a better base and its home's parts */
+  await put(db, 0, SOLD, 1);
+  const ver = await one(db, 'select version from public.player_state where user_id = $1 and slot = 0', [UID]);
+  await db.query('set local role hr_engine');   // the edge's own role: anyone else asking for an account is forbidden_impersonation
+  const sold = await one(db, 'select public.hr_apply($1::uuid, 0, $2, $3::uuid, $4::jsonb)', [UID, ver, idem(),
+    js({ gold: 7, items: { [SOLD]: -1 }, journal: { kind: 'shop', intent: 'vendor_sell_many:1:0123456789abcdef', meta: { lines: { [SOLD]: [1, 7] } } } })]);
+  await db.query('reset role');
+  if (!sold || sold.ok !== true) throw new Error('the sale refused ' + js(sold).slice(0, 200));
+  await put(db, 0, CARRY_BASE, 1);
+  await db.query(`insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, (select min(c.item_id) from public.hr_carry_parts c where c.hunt_id = n.key), 10000
+    from public.trait_pieces p, public.hr_item_levels l, jsonb_each_text(public.hr_carry_need_at(p.traits, l.item_level)) n where p.id = $2::uuid and l.item_id = $3
+    on conflict (user_id, item_id) do update set qty = 10000`, [UID, piece, CARRY_BASE]);
   const [key] = await q(db, "select key_id, item_id from public.hr_chest_keys where item_id is not null order by key_id = 'deepkey' desc, key_id limit 1");
   await put(db, 0, key.item_id, 1);
   for (const [slot, name] of [[0, 'Aldwen'], [1, 'Berrick']]) await db.query('insert into public.character_names (user_id, slot, name, canonical) values ($1, $2, $3, lower($3)) on conflict (user_id, slot) do update set name = excluded.name, canonical = excluded.canonical', [UID, slot, name]);
@@ -85,7 +99,16 @@ async function world(db, M) {
   await db.query('update public.player_state set talent_auto = false where user_id = $1', [UID]);
   await db.query('delete from public.hero_talents where user_id = $1', [UID]);
   await db.query('update public.player_hunt_active set action_set = 0, gear_set = null where user_id = $1', [UID]);
-  return { piece, key };
+  /* two Hearth Molds, one with its parts and one with none (tests/hearth-molds-db.mjs plants them the same way), and a part in the bag */
+  const parts = moldParts(), NAMED = parts.find((p) => p.named && p.band === 1 && p.type === 'raider').item, part = (type) => parts.find((p) => p.type === type && p.band === 0 && p.item !== NAMED).item;
+  const mold = async (unit, inside) => {
+    const id = await one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms)
+      values ($1, 0, 'hearth_mold', 'mold', 60, 'mold', '[]', 'muster_barrows', 600, 3, gen_random_uuid(), $2, $3) returning id`, [UID, unit, Date.now()]);
+    await db.query("insert into public.hearth_molds (piece_id, band, main, second, named, parts) values ($1, 1, 'raider', 'beast', $2, $3::jsonb)", [id, NAMED, js(inside)]);
+    return id;
+  };
+  await put(db, 0, part('raider'), 1);
+  return { piece, key, mold: { part: part('raider'), bare: await mold(2, {}), full: await mold(3, { [part('raider')]: 1150, [part('beast')]: 750, [NAMED]: 100 }) } };
 }
 const startYard = async (db, stop = null) => {
   const fee = Number(await one(db, `select (public.hr_training_quote($1, 0, 'melee', 'yard')->>'price')::bigint`, [UID]));
@@ -110,6 +133,15 @@ const show = async (db, sink) => {
   const quote = await one(db, 'select public.hr_town_sink_quote($1::uuid, (select m.map_id from public.hr_town_maps m where m.main), $2)', [UID, sink]);
   return as(db, 'select public.hr_town_show(0, $1, $2, $3::uuid)', [quote.offers[0], quote.price, idem()]);
 };
+/** The world's sale bought back, by the line the shop's own list shows. */
+const buyback = async (db) => as(db, 'select public.hr_store_buyback(0, $1::bigint, $2, $3::uuid)',
+  [await one(db, "select e->>'sale' from jsonb_array_elements(public.hr_store_sales_of($1::uuid)) e where e->>'item' = $2", [UID, SOLD]), SOLD, idem()]);
+/** The world's Rare carried onto a better plain base, at the server's own quote. */
+const carry = async (db, w) => as(db, 'select public.hr_carry_over(0, $1::uuid, $2, $3::bigint, $4::uuid)',
+  [w.piece, CARRY_BASE, await one(db, "select public.hr_carry_target($1::uuid, 0, p, $3)->>'fee' from public.trait_pieces p where p.id = $2::uuid", [UID, w.piece, CARRY_BASE]), idem()]);
+/** The world's Rare forged in the full mold, at the server's own fee. */
+const forge = async (db, w) => as(db, 'select public.hr_forge(0, $1::uuid, $2::uuid, $3::bigint, $4::uuid)',
+  [w.mold.full, w.piece, await one(db, 'select public.hr_forge_fee(p.rarity, p.item_level, p.traits) from public.trait_pieces p where p.id = $1::uuid', [w.piece]), idem()]);
 /** An imbuement held (the world gives one) onto the worn weapon, at the server's own fee. */
 const imbue = async (db) => as(db, "select public.hr_imbue_apply(0, 'weapon', 'brute_edge', $1::bigint, $2::uuid)",
   [await one(db, "select public.hr_imbue_fee(band) from public.hr_imbue_rules where imbue_id = 'brute_edge'"), idem()]);
@@ -127,7 +159,7 @@ const VERBS = [
   ['hr_item_give', (db) => as(db, "select public.hr_item_give(0, 1, 'iron_sword', 1, $1::uuid)", [idem()])],
   ['hr_item_give to it', (db) => as(db, "select public.hr_item_give(1, 0, 'iron_sword', 1, $1::uuid)", [idem()])],
   ['hr_item_give_many', (db) => as(db, `select public.hr_item_give_many(0, 1, '[{"item": "iron_sword", "qty": 1}]', $1::uuid)`, [idem()])],
-  ['hr_store_buyback', (db) => as(db, "select public.hr_store_buyback(0, 1, 'iron_sword', $1::uuid)", [idem()])],
+  ['hr_store_buyback', (db) => buyback(db), { lands: true }],
   ['hr_imbue_apply', (db) => imbue(db)],
   ['hr_piece_wear', (db, w) => as(db, 'select public.hr_piece_wear(0, $1::uuid, null, $2::uuid)', [w.piece, idem()])],
   ['hr_chest_open', (db, w) => as(db, 'select public.hr_chest_open(0, (select min(chest_id) from public.hr_chests), $1, 1, 0, $2::uuid)', [w.key.key_id, idem()])],
@@ -149,7 +181,13 @@ const VERBS = [
   ['hr_company_wear_apply', (db) => as(db, `select public.hr_company_wear_apply($1::uuid, array[0, 1], '[{"slot": 0, "equip_slot": "weapon", "item": "iron_sword"}]', $2::uuid)`, [UID, idem()]),
     { hunt: (r) => js(r).includes('"why":"busy"') || js(r).includes('"why": "busy"') }],
   ['hr_companion_equip', (db) => as(db, 'select public.hr_companion_equip(0, null, true)')],
-  ['hr_carry_over', (db, w) => as(db, "select public.hr_carry_over(0, $1::uuid, 'mithril_platebody', 1, $2::uuid)", [w.piece, idem()])],
+  ['hr_carry_over', (db, w) => carry(db, w), { lands: true }],
+  ['hr_mold_fill', (db, w) => as(db, 'select public.hr_mold_fill(0, $1::uuid, $2::jsonb, $3::uuid)', [w.mold.bare, js({ [w.mold.part]: 1 }), idem()]), { lands: true }],
+  ['hr_mold_empty', (db, w) => as(db, 'select public.hr_mold_empty(0, $1::uuid, $2::uuid)', [w.mold.full, idem()]), { lands: true }],
+  ['hr_forge', (db, w) => forge(db, w), { lands: true }],
+  /* the two Traits offered are drawn, so what the pick leaves differs from one press to the next */
+  ['hr_forge_pick', async (db, w) => { const f = await forge(db, w); if (!f || f.ok !== true) return f;
+    return as(db, 'select public.hr_forge_pick(0, $1::uuid, $2, $3::uuid)', [w.piece, await one(db, 'select offer[1] from public.hearth_forgings where piece_id = $1::uuid', [w.piece]), idem()]); }, { lands: true, drawn: true }],
   ['hr_piece_break', (db, w) => as(db, 'select public.hr_piece_break(0, $1::uuid, $2::uuid)', [w.piece, idem()])],
   ['hr_trait_reroll', (db, w) => as(db, 'select public.hr_trait_reroll(0, $1::uuid, 1, $2::uuid)', [w.piece, idem()])],
   ['hr_reroll_pick', (db, w) => as(db, "select public.hr_reroll_pick(0, $1::uuid, 'first_rank', $2::uuid)", [w.piece, idem()])],
@@ -203,8 +241,9 @@ async function verbsArm(db, M) {
     for (const [at, x] of Object.entries(seen[name])) if (x.r && x.r.threw) bad.push(`TT-VERBS ${name}, ${at}: THREW ${x.r.threw}`);
     if (town.r && REFUSED.includes(town.r.error)) bad.push(`TT-VERBS ${name}: CONTROL: in town it answered ${plain(town.r)}`);
     if (plain(yard.r) !== plain(town.r)) bad.push(`TT-VERBS ${name}: at the yard ${js(yard.r).slice(0, 160)}, in town ${plain(town.r).slice(0, 160)}`);
-    if (yard.moved !== town.moved) bad.push(`TT-VERBS ${name}: the yard left the hero other than town did`);
+    if (!o.drawn && yard.moved !== town.moved) bad.push(`TT-VERBS ${name}: the yard left the hero other than town did`);
     if (town.r && town.r.ok === true) good.push(name);
+    if (o.lands && !(town.r.ok === true && yard.r.ok === true && yard.moved !== 'nothing')) bad.push(`TT-VERBS ${name}: it must succeed in town and at the yard: ${plain(town.r).slice(0, 160)} | ${plain(yard.r).slice(0, 160)}`);
     const out = typeof o.hunt === 'function' ? o.hunt(hunt.r) : o.hunt === 'bar_only' ? hunt.r && (hunt.r.bar_only === true || REFUSED.includes(hunt.r.error) || hunt.r.error === 'setup_needs_weapon') : hunt.r && REFUSED.includes(hunt.r.error);
     if (!out) bad.push(`TT-VERBS ${name}: out hunting it answered ${js(hunt.r).slice(0, 200)}`);
     if (hunt.moved !== 'nothing' && !o.plans) bad.push(`TT-VERBS ${name}: out hunting it moved something`);

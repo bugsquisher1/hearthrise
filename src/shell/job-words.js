@@ -16,11 +16,12 @@
 //   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
 //   shortfallWords(r)        why a settled job made fewer than its count, from the server's result: '2 failed', '2 not started', or ''
 //   tookWords / backWords    what a job took, and handed back, by place
+//   madeWords(cs, item, n)   the goods a job made with their Shop value
 // Pure: reads the sections and the rows; decides and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
-import { nameOf, goldOf, bagOf } from '../session/item-sections.js';
+import { nameOf, goldOf, bagOf, shopOf } from '../session/item-sections.js';
 import { startGold } from '../session/job-quotes.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
@@ -36,6 +37,13 @@ import { dropHuntsOf } from './hunt-ground-facts.js';
 import { busyWords, outHunting, trainsNow } from './training-words.js';
 
 const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
+
+/** The goods a job made, by name, with what the Shop pays for all of them: "Cooked Shrimp (41,756 gp)". The same ten hours made 20,878 Shrimp for one hero and
+    149 Logs for another, and the counts alone read as if the second did almost nothing (played through 2026-12-24). No value on a good the Shop does not buy. */
+export function madeWords(cs, item, n) {
+  const shop = shopOf(cs), bid = shop ? shop.bids.get(item) : null, name = itemNameFor(item, n);
+  return bid > 0 && n > 0 ? name + ' (' + gold(bid * n) + ')' : name;
+}
 
 /** WHY A JOB MADE FEWER THAN ITS COUNT (played 2026-11-28: 'Turnip Juice 16 for 1,808 gp' gave 14 and said nothing). The quote's count is the
     sets the job works; under 1000 yield a miss loses its set (1063 hr_trade_roll, 09 section 6), and a stop or the day's end leaves sets

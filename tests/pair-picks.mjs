@@ -101,7 +101,7 @@ async function pure(base) {
   ok('PP-6', /Damage Taken −50% for 3 Hits or 10s/.test(blade('measured_guard', 'sword')), 'Measured Guard reads ' + blade('measured_guard', 'sword'));
   ok('PP-6', /Applies Deep Wound, 10s Damage per Second \d+% of Basic Attack Stacks 1 per Hit, up to 6/.test(blade('butchers_cut', 'dual_axe')), 'Butcher’s Cut reads ' + blade('butchers_cut', 'dual_axe'));
   ok('PP-6', /Next Harrow or Windrow \+50% Damage Duration 15s Health Cost 10% of Max Health/.test(blade('red_wager', 'dual_axe')), 'Red Wager reads ' + blade('red_wager', 'dual_axe'));
-  ok('PP-6', /Next Crack Plate \+30% Damage Per Hit Taken \+30%, up to \+150% Duration 10s/.test(blade('grudge', 'club')), 'Grudge reads ' + blade('grudge', 'club'));
+  ok('PP-6', /Next Sunder Armor \+30% Damage Per Hit Taken \+30%, up to \+150% Duration 10s/.test(blade('grudge', 'club')), 'Grudge reads ' + blade('grudge', 'club'));
   ok('PP-6', /Attack Speed \+100% for 6s Damage Taken \+\d+% for 6s/.test(blade('dug_in', 'crossbow')), 'Dug In reads ' + blade('dug_in', 'crossbow'));
   ok('PP-6', /Caltrops 8s Damage per Second \d+% of Basic Attack Enemy Damage −\d+%/.test(blade('caltrops', 'crossbow')), 'Caltrops reads ' + blade('caltrops', 'crossbow'));
   ok('PP-6', /Applies Poison, 8s Damage per Second \d+% of Basic Attack/.test(blade('limepot', 'crossbow')), 'Limepot reads ' + blade('limepot', 'crossbow'));

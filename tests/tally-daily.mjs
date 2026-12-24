@@ -288,9 +288,12 @@ const ARMS = {
       if (!left || left.ok !== true) out.push(`${door}: CONTROL: the Leave answered ` + JSON.stringify(left));
       await db.query('update public.player_state set bank_cap = 1 where user_id = $1 and slot = 0', [U]);
       await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i where i.item_id <> $2 and i.kind is distinct from 'supply' order by i.item_id limit 2 on conflict do nothing", [U, pick.item]);
+      /* Storage full too, the pay's own kind in it: only then does a full bag end the hunt (2580-hunt-loot-to-storage.sql), and the pay still has its place */
+      await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, $2, 1)", [U, pick.item]);
+      await db.query("insert into public.account_bank (user_id, item_id, qty) select $1, i.item_id, 1 from public.hr_items i where i.item_id <> $2 order by i.item_id limit public.hr_storage_room_cap($1) - 1", [U, pick.item]);
       for (let m = 4; m <= 12 && !(await one(db, 'select ended_at from public.hunt_sessions where id = $1', [h.sid])); m += 2) await go(h.from + m * 60000);
       if (!(await one(db, 'select ended_at from public.hunt_sessions where id = $1', [h.sid]))) out.push(`${door}: CONTROL: the hunt did not end`);
-      const n = Number(await one(db, 'select coalesce(sum(qty), 0)::text from public.account_bank where user_id = $1 and item_id = $2', [U, pick.item]));
+      const n = Number(await one(db, 'select coalesce(sum(qty), 0)::text from public.account_bank where user_id = $1 and item_id = $2', [U, pick.item])) - 1;
       const claims = await q(db, 'select stored_items, session_id from public.hero_tally_claims where user_id = $1', [U]);
       if (n !== pick.qty || claims.length !== 1 || claims[0].session_id !== h.sid || (claims[0].stored_items || []).join() !== pick.item) out.push(`${door}: Storage holds ${n} ${pick.item} of ${pick.qty}, the claims read ${JSON.stringify(claims)}`);
       await db.query('rollback to savepoint td9');
@@ -311,7 +314,7 @@ export const MUTANTS = {
   cache_unjournalled: { arm: 'TD-4', why: 'the cache moves with no ledger row', db: [CLAIM, "      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, qty_in, meta, session_id)\n", "    end if;\n    if false then\n      insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, gold, qty_in, meta, session_id)\n"] },
   storage_doubles: { arm: 'TD-8', why: 'what went to Storage lands in the bag too', db: [CLAIM, "    if v_pick->>'item' = any (v_stored) then\n", "    if v_pick->>'item' = any (v_stored) then\n      insert into public.player_inventory (user_id, slot, item_id, qty) values (p_user, p_slot, v_pick->>'item', 1) on conflict do nothing;\n"] },
   storage_loses_cache: { arm: 'TD-8', why: 'the cache with no slot goes nowhere', db: [CLAIM, 'values (p_user, v_cache, 1, now())', 'select p_user, v_cache, 1, now() where false'] },
-  slot_forgotten: { arm: 'TD-8', why: 'a free slot is not used: both go to Storage', db: [CLAIM, 'v_stored := v_new[greatest(0, coalesce(v_cap, 0) - v_stacks) + 1 : ];', 'v_stored := v_new;'] },
+  slot_forgotten: { arm: 'TD-8', why: 'a free slot is not used: both go to Storage', db: [CLAIM, "v_stored := v_new[greatest(0, coalesce(v_cap, 0) - v_stacks - coalesce(nullif(current_setting('hr.tally_spare', true), ''), '0')::int) + 1 : ];", 'v_stored := v_new;'] },
   storage_over_room: { arm: 'TD-8', why: 'a full Storage is written past its room', db: [CLAIM, '> greatest(public.hr_storage_room_cap(p_user), public.hr_storage_room_used(p_user)) then', '> 100000 then'] },
   storage_unsaid: { arm: 'TD-8', why: 'the section never says what went to Storage', db: ['public.hr_tally_section(uuid,integer)', "case when k.stored_items is null then '{}'::jsonb", "case when true then '{}'::jsonb"] },
   settle_waits_again: { arm: 'TD-9', why: 'a hunt that ends with a full bag leaves its pay waiting', db: [CLAIM, "then v_why := 'storage_busy'; continue; end if;", "or p_session is not null then v_why := 'storage_busy'; continue; end if;"] },

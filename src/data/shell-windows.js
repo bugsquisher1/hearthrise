@@ -157,6 +157,9 @@ export const SHELL_WINDOWS = Object.freeze([
      glyph, the name, the key), so does Hunt prep under a ground's Go as, and P. Its glyph is a written plan (Tyler 2026-11-17: the
      tick it had read as a confirm, and nobody found Hunt prep behind it). It rises over the bar in town when it needs the room (Coordinator
      review 2026-11-17: at 1518x845 the dock left it 526 px and its bar's slots 11-20 ran under Close and Save; the bar it edits is this). */
+  /* HUNT PREPARATION (owner 2026-12-24, layout 1: "it's not clear who i'm viewing"): every hero of the party side by side, and the hunt's Start. A page of
+     Hunts from its Preparation press, a window of its own from the Party (src/shell/windows/hunt-ready.js). */
+  Object.freeze({ id: 'hunt-ready', size: 'l', label: 'Hunt Preparation', key: null, noShortcut: true, launcher: false, glyph: 'uiMap', width: 960, object: 'plain', rise: true, over: true, pageOf: Object.freeze(['hunts']) }),
   Object.freeze({ id: 'hunt-prep', size: 'm', label: 'Hunt prep', key: 'p', launcher: false, glyph: 'uiQuests', width: 1040, ironWidth: 800, object: 'plain', over: true, rise: true, help: 'windows.help_prep', ironHelp: 'windows.help_loadouts' }),
   /* Week plan step 16 + QoL 3: the party, and every open character on one screen (opened from the
      character strip's "All characters", so it takes no launcher icon). */

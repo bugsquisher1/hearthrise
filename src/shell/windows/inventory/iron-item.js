@@ -39,12 +39,13 @@ import { placeItem, seatItem, tellHud } from './item-place.js';
 import { bothWays, statTip } from '../../stat-names.js';
 import { subjectOf, settleNext, typeWords, skillWord, statsOf, statName, statText, effectsOf, isWorn, heroRows, roleWords } from './item-facts.js';
 import { actsHtml } from './item-presses.js';
+import { partTypeOf } from './mold-door.js';
 import { outHunting } from '../../training-words.js';
 
 /** The rarity gem's class for a socket of item `id`: its own Traits' (item-standing.js), '' for plain gear, so purple means two Traits and never a tier. */
 export const gemOf = (id) => { const s = standingOf(id); return s ? ' ' + pieceGem({ rarity: s }) : ''; };
 /** The kit's rarity class for a Rare, by its standing. */
-export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity === 'very_rare' ? 'r-epic' : 'r-rare');
+export const pieceGem = (p) => (p.rarity === 'signature' ? 'r-unique' : p.rarity === 'hearthforged' ? 'r-legendary' : p.rarity === 'very_rare' ? 'r-epic' : 'r-rare');
 
 export function itemHtml() {
   return IK.win('<div class="it-body"><div class="it-head"></div><div class="it-facts"></div><div class="it-heroes"></div><div class="it-below"></div><div class="it-acts"></div>'
@@ -103,7 +104,7 @@ const HALF_ROW = 24, HOLE = '\u0001';
 function factsHtml(st, sub, mine, rowsOf = []) {
   const { id, piece, slot } = sub, it = ITEMS[id] || {};
   if (!isWorn(id)) {
-    const rows = effectsOf(id, st.level), words = flavourOf(id);
+    const type = partTypeOf(id), rows = effectsOf(id, st.level).concat(type ? [[t('item.part_type'), type]] : []), words = flavourOf(id);
     return (rows.length ? sec(t('details.effect')) + '<div class="it-two">' + rows.map((r) => IK.row(r[0], r[1])).join('') + '</div>' : '') + (words ? '<p class="it-lore">' + esc(/[.!?]$/.test(words) ? words : words + '.') + '</p>' : '');
   }
   const own = statsOf(id), worn = !slot && mine ? mine.worn : null, was = worn ? statsOf(worn.id) : new Map(), ammo = it.slot === 'ammo';
@@ -130,7 +131,7 @@ function factsHtml(st, sub, mine, rowsOf = []) {
   const side = ammo ? '' : slot ? esc(t('details.worn_by', { hero: nameOf(st.cs) || '' }))
     : worn ? esc(t('details.versus', { item: HOLE })).replace(HOLE, () => '<b>' + esc(worn.piece ? pieceName({ base: worn.id, signature: worn.signature }) : itemName(worn.id)) + '</b>')
       : mine && mine.slot ? esc(t('details.versus_empty')) : '';
-  return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(st, id, piece, mine, rowsOf);
+  return (rows.length ? sec(t('details.attributes'), side) + '<div class="it-two">' + rows.join('') + '</div>' : '') + traitsHtml(st, id, piece, mine, rowsOf) + (piece && piece.forgedBy ? IK.row(t('item.forged_by'), piece.forgedBy) : '');
 }
 
 /* ── the heroes: one row each, or the whole table ── */

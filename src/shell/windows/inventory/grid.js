@@ -50,6 +50,7 @@ import { selectedIds, selectionWords, lockLabel } from './selection.js';
 import { pickedRares, planStands } from './rare-picks.js';
 import { planCopyHtml, patchPlanCopy } from './plan-copy.js';
 import { cacheLineHtml } from './slot-doors.js';
+import { moldSquaresHtml, moldPanelHtml, patchMolds } from './mold-door.js';
 import { scrollPressHtml, scrollPanelHtml, patchScrolls } from './scroll-door.js';
 import { outHunting } from '../../training-words.js';
 
@@ -77,7 +78,7 @@ export function toolbarHtml(g) {
 
 /** The grid column: the bag pane's pockets and the hunt pane's loot list. */
 export function gridHtml() {
-  return '<section class="hw-pane" data-pane="bag">' + scrollPressHtml() + scrollPanelHtml()
+  return '<section class="hw-pane" data-pane="bag">' + scrollPressHtml() + moldSquaresHtml() + scrollPanelHtml() + moldPanelHtml()
     + '<ul class="hw-pockets" role="listbox" aria-label="' + t('satchel.bag') + '" aria-multiselectable="true"></ul>'
     + '<p class="hh-empty hw-none"></p>' + elsewhereHtml() + '</section>'
     + huntPaneHtml() + ringPaneHtml();
@@ -394,5 +395,5 @@ function patchHuntPane(root, st, ctx) {
 
 /** The grid column for the open tab. */
 export function patchGrid(root, st, ctx) {
-  if (st.sc.tab === 'bag') { patchScrolls(root, st, ctx); patchBagPane(root, st, ctx); } else if (st.sc.tab === 'hunt') patchHuntPane(root, st, ctx);
+  if (st.sc.tab === 'bag') { patchScrolls(root, st, ctx); patchMolds(root, st, ctx); patchBagPane(root, st, ctx); } else if (st.sc.tab === 'hunt') patchHuntPane(root, st, ctx);
 }

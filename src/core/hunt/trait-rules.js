@@ -51,7 +51,7 @@ import { isHero, isAlly, isMonster } from './sides.js';
 const NONE = Object.freeze([]);
 const own = (o, k) => !!o && typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const RANKS = GEAR_STEPS.traitSteps.length;
-/* the most Traits one Trait slot's worn pieces carry: a Very Rare's on each equip slot it fills (a ring Trait fits either ring) */
+/* the most Traits one Trait slot's worn pieces carry: a Hearthforged piece's on each equip slot it fills (a ring Trait fits either ring) */
 const PER_PIECE = Math.max(...Object.values(GEAR_STEPS.traitsByRarity));
 const roomOf = (slot) => (own(GEAR_STEPS.traitSlots, slot) ? GEAR_STEPS.traitSlots[slot].length * PER_PIECE : 0);
 const isParty = (id) => TRAITS[id].scope === 'party';

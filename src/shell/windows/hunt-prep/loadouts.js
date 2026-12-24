@@ -20,7 +20,7 @@ import { ACTION_SET_LIMITS, HERO_DISTANCE, HUNT_STANCES } from '../../../data/ru
 import { heroDye, heroSprite } from '../../../session/hero-look.js';
 import { settingsOf } from '../../../session/hunt-sections.js';
 import { openJobOf } from '../../../session/trade-sections.js';
-import { bagRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
+import { lootRoomOf, presetsOf, setupSlotsOf } from '../../../session/item-sections.js';
 import { levelOf, outfitOf } from '../../../session/character-sections.js';
 import { outfitSprite } from '../../../data/hunt-outfits.js';
 import { IK } from '../../../render/iron-kit.js';
@@ -128,8 +128,8 @@ function patchRack(host, ctx, sc, s, low) {
    mends it: Add Abilities, for that hero */
 function shortWord(cs, r) {
   if (r.ready) return t(openJobOf(cs) ? 'ironhud.now_working' : 'annex.ld_ok');   // its job holds the hunt back
-  const c = r.checks.find((x) => !x.ok), room = bagRoomOf(cs);
-  return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.used >= room.cap ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
+  const c = r.checks.find((x) => !x.ok), room = lootRoomOf(cs);
+  return !c ? t('annex.ld_rd_other') : c.id === 'bag' ? t(room && room.full ? 'annex.ld_rd_bag_full' : 'annex.ld_rd_bag') : (SHORT[c.id] || (() => t('annex.ld_rd_other')))();
 }
 const readyHtml = (ctx, sc) => IK.sec(t('annex.ld_ready')) + ctx.peers().map((cs) => {
   const r = readinessOf(cs), c = r.checks.find((x) => !x.ok), bar = !!c && c.id === 'bar';

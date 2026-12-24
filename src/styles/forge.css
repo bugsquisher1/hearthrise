@@ -1,0 +1,82 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/forge.css — A HEARTH MOLD, OPENED (src/shell/windows/inventory/mold.js), AND THE FORGING (src/shell/windows/hearth-forge.js).
+   Loaded with either, in both looks.
+   ════════════════════════════════════════════════════════════════════════ */
+.hm { padding: 4px 2px 8px; }
+.hm-head { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0 36px 6px 0; }
+.hm-head > img { display: block; width: 32px; height: 32px; image-rendering: pixelated; }
+.hm-title { margin: 0; font-family: var(--f-display); font-size: var(--t-lead); font-weight: 700; color: var(--rar-legendary); }
+.hm-piles { margin: 0; padding: 0; list-style: none; }
+.hm-pile { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; padding: 6px 0; border-top: 1px solid var(--line-soft); }
+.hm-ico { grid-row: 1 / 3; display: grid; place-items: center; width: 36px; height: 36px; }
+.hm-name > b { font-size: var(--t-body); font-weight: 700; color: var(--ink); }
+.hm-name > small { display: block; font-size: var(--t-small); color: var(--ink-2); }
+.hm-count { font-size: var(--t-body); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+.hm-bar { grid-column: 2 / 4; display: block; height: 6px; background: var(--line-soft); }
+.hm-bar > i { display: block; height: 100%; background: var(--rar-legendary); }
+.hm-pile.is-full .hm-count { color: var(--green); }
+:is(.hm, .hfl-forge) .ik-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--t-small); line-height: 1.6; color: var(--ink-2); }
+:is(.hm, .hfl-forge) .ik-row > :last-child { font-weight: 700; text-align: right; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.hm-spare { flex: 1 0 100%; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+/* the presses stay in reach while the piles scroll */
+.hm-do { position: sticky; bottom: -8px; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; padding: 6px 0; background: var(--k-body, var(--bg-1)); }
+.hm-ready { margin-right: auto; font-size: var(--t-body); color: var(--green); }
+.hm-why, .hm-said { margin: 8px 0 0; font-size: var(--t-small); text-align: right; color: var(--ink-2); }
+.hm-said:empty { display: none; }
+
+/* THE FORGING: over the fire, and beside it */
+.hg-set, .hg-offer { display: flex; justify-content: center; gap: 24px; }
+.hg-offer { flex-direction: column; align-items: center; gap: 12px; }
+.hg-offer > h4 { margin: 0; font-family: var(--f-display); font-size: var(--t-lead); font-weight: 700; color: var(--ink); }
+.hg-well { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hg-well > .hg-ico { display: grid; place-items: center; width: 60px; height: 60px; background: var(--k-body, var(--line-soft)); box-shadow: inset 0 0 0 2px var(--rar-legendary); }
+.hg-well > .hg-ico :is(img, svg) { width: 32px; height: 32px; image-rendering: pixelated; }
+.hg-well > b { font-size: var(--t-small); font-weight: 700; text-align: center; color: var(--ink); }
+.hg-cards { display: flex; justify-content: center; gap: 12px; max-width: 100%; margin: 0; padding: 0; list-style: none; }
+.hg-trait > b { display: block; font-size: var(--t-body); font-weight: 700; color: var(--rar-legendary); }
+.hg-trait > span { display: block; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
+.hg-cards > .hg-trait { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; flex: 0 1 200px; min-width: 0; padding: 12px; border: 2px solid var(--rar-legendary); background: var(--k-body, var(--line-soft)); }
+.hg-cards > .hg-trait > button { margin-top: auto; }
+.hg-list { margin: 8px 0; padding: 0; list-style: none; }
+.hg-list > .hg-trait { padding: 5px 0; }
+.hg-list > .hg-trait > b { color: var(--ink); }
+.hg-list > .hg-trait.is-new > b { color: var(--rar-legendary); }
+.hg-pick { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; background: none; text-align: left; cursor: pointer; }
+.hg-pick[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--rar-legendary); }
+.hg-pick:disabled { cursor: default; }
+.hg-pick > .hg-ico { display: grid; place-items: center; }
+.hg-pick b { display: block; font-size: var(--t-body); font-weight: 700; color: var(--ink); }
+.hg-pick small, .hg-bare > small { display: block; font-size: var(--t-small); color: var(--ink-2); }
+.hg-pick em { font-size: var(--t-small); font-style: normal; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+.hg-bare { padding: 6px 8px; }
+.hg-bare > b { font-size: var(--t-body); color: var(--ink); }
+.hg-said { flex: 1 0 100%; max-width: none; margin: 0 0 6px; font-size: var(--t-small); text-align: center; color: var(--ink-2); }
+.hfl-forge .ik-sec { margin-top: 12px; font-weight: 700; color: var(--ink); }
+.hfl-forge .hg-scene { padding: 12px 0; }
+
+/* the two Traits come up one after another, the second a second later; .is-shown is both at once */
+.hg-offer:not(.is-shown, .hg-done) > .hg-cards > .hg-trait { animation: hg-rise .4s steps(6) .5s backwards; }
+.hg-offer:not(.is-shown, .hg-done) > .hg-cards > .hg-trait + .hg-trait { animation-delay: 1.5s; }
+@keyframes hg-rise { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { .hg-offer > .hg-cards > .hg-trait.hg-trait { animation: none; } }
+
+:root[data-ui="iron"] :is(.hm-pile, .hm-spare) { border-top-color: var(--k-rule-dark); }
+:root[data-ui="iron"] :is(.hm-name > b, .hm-count, .hg-pick b, .hg-pick em, .hg-bare > b, .hg-list > .hg-trait > b, .hg-trait > span) { color: var(--k-ink); }
+:root[data-ui="iron"] :is(.hm-name > small, .hm .ik-row, .hm-why, .hm-said, .hg-pick small, .hg-bare > small, .hg-said) { color: var(--k-label); }
+:root[data-ui="iron"] .hm .ik-row > :last-child { color: var(--k-value); }
+:root[data-ui="iron"] .hm-bar { background: var(--k-void); }
+:root[data-ui="iron"] .hg-list > .hg-trait.is-new > b { color: var(--rar-legendary); }
+:root[data-ui="iron"] .ti-hearth.is-forge .ti-over { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 16px 20px; }
+:root[data-ui="iron"] .ti-hearth.is-forge .hg-offer { margin: auto; }
+:root[data-ui="iron"] .hg-offer > h4, :root[data-ui="iron"] .hg-well > b { color: var(--k-map-bone); text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void); }
+:root[data-ui="iron"] .ti-over > .hg-offer { pointer-events: auto; }
+:root[data-ui="iron"] .ti-hearth .ti-top { height: auto; box-shadow: none; }
+:root[data-ui="iron"] .hg-done { width: 300px; padding: 16px; border: 2px solid var(--rar-legendary); background: var(--k-body); gap: 4px; }
+:root[data-ui="iron"] .hg-done.is-very_rare { border-color: var(--rar-epic); }
+:root[data-ui="iron"] .hg-done > small { font-size: var(--t-small); font-weight: 700; color: var(--rar-legendary); }
+:root[data-ui="iron"] .hg-done.is-very_rare > small { color: var(--rar-epic); }
+:root[data-ui="iron"] .hg-done > :is(.hg-list, .ik-row) { width: 100%; }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .hm-head { gap: 10px; margin-right: 0; }
+  .hm-do > button, .hg-pick { min-height: 40px; }
+}

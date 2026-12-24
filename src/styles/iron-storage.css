@@ -99,6 +99,7 @@
 :root[data-ui="iron"] .stg-eq-item > .ik-sock > .hh-icon { position: absolute; left: calc(3 * var(--m-ap)); top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .stg-eq-item b { display: block; font: 700 var(--t-body)/1.2 var(--f-ui); color: var(--rar-rare); }
 :root[data-ui="iron"] .stg-eq-item b.is-very_rare { color: var(--rar-epic); }
+:root[data-ui="iron"] .stg-eq-item b.is-hearthforged { color: var(--rar-legendary); }
 :root[data-ui="iron"] .stg-eq-item b.is-signature { color: var(--rar-unique); }
 :root[data-ui="iron"] .stg :is(.stg-eq-item, .stg-eq) small { display: block; font: 500 var(--t-small)/1.3 var(--f-ui); }
 :root[data-ui="iron"] .stg-eq { display: flex; align-items: center; justify-content: space-between; gap: calc(4 * var(--m-ap)); padding: calc(2 * var(--m-ap)) 0; border-top: 1px solid var(--k-rule-dark); }

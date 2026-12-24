@@ -281,7 +281,7 @@ export const MARKET_KEYS = Object.freeze(
     'trait'],
 );
 /** The rarities a piece listing has (market_piece_listings.rarity's CHECK). */
-export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature']);
+export const PIECE_RARITIES = Object.freeze(['rare', 'very_rare', 'signature', 'mold', 'hearthforged']);
 /** A piece's equip slot, as market_piece_listings.piece_slot's CHECK reads it. */
 export const PIECE_SLOT_RE = /^[a-z0-9_]{1,32}$/;
 /** A piece order names at most this many Traits (any of them; 1457-market-wanted.sql), and a rank at most this high (the server

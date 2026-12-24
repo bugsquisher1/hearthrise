@@ -1,0 +1,244 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/hunt-ready.mjs — HUNT PREPARATION (src/shell/windows/hunt-ready.js, hunt-ready-hero.js, hunt-ready-pick.js; owner 2026-12-24: "it's not clear who
+// i'm viewing", "that prep screen needs a rework", then "i like layout 1"). Played by presses in the real page on a stub server.
+//
+//   node tests/hunt-ready.mjs                 every rule
+//   node tests/hunt-ready.mjs --mutate        every planted defect must turn its rule RED
+//   ... --shots DIR                           the window in town, in a hunt and at each size
+//
+//   HR-1  the four heroes side by side, each fact under its own hero: name, Level, Stamina, bag space; whole in the window with nothing to scroll at
+//         1440x900 and 1366x768, the standing heroes where they fit; no word cut in three languages; Start Hunt always in view
+//   HR-2  a press answers for the hero whose column it stands in: the loadout, the Gold Reserve, the after-hunt choice and the food each send one intent
+//         with that hero's seat, and nothing for another
+//   HR-3  Food pressed lists the hero's other food: the pick takes the slot's place on the Action Bar and keeps its rule
+//   HR-4  "3 Upgrades" lists each piece with what it replaces and gains before anything is worn; Equip Upgrades then equips that hero's
+//   HR-5  Set for All sends the choice for every own hero that has another one
+//   HR-6  a hero at a job says the job and the time left under its name, and Start Without 1 Hero stands beside Start Hunt
+//   HR-7  during a hunt: no Start and no Risk, the after-hunt plan is read-only, the party's lines still answer, a loadout of another weapon type is off
+//   HR-8  it opens from Hunts and from Party Settings, Change Ground goes back to Hunts, and with today's look nothing of it is asked for
+//   HR-9  a party with an open place offers the free hero by name there, and an Invite once none is free
+//   HR-10 food only Storage holds counts as the hero's: its cell says what the start packs, and no line says None or offers a Withdraw
+// Exit: 0 green · 1 a rule failed · 2 harness error.
+// ci-step: in-page-71 | Hunt Preparation - four heroes side by side, each press for the hero it stands under, in town and in a hunt
+// ci-run: node tests/hunt-ready.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/hunt-ready.mjs --mutate
+// mutant-anchors: src/shell/windows/hunt-ready.js src/shell/windows/hunt-ready-hero.js src/shell/windows/hunt-ready-pick.js src/shell/windows/hunt-iron-prep.js src/styles/hunt-ready.css
+// ════════════════════════════════════════════════════════════════════════
+import { openWin, pageRun, plain, mutate, wait } from './_alpha-windows.mjs';
+import { tradeJobsFixture } from './_client-harness.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
+
+const W = '[data-hs-win="hunts"] ', R = '.rdy ', GROUND = 'coppercap_warrens';
+const KIT = [['Fingerguns', 41, 'destruction', 'damage'], ['Pellow', 39, 'staff', 'healer'], ['Shoota', 40, 'bow', 'damage'], ['Ray Holt', 40, 'shield', 'tank']];
+
+/* four own heroes in one party; `now` the ground they hunt, `job` the seat of the one at a job, `seats` how many of them are in the party */
+const party = ({ now = null, job = null, seats = 4 } = {}) => (e, slot = 0) => {
+  const [name, lv] = KIT[slot] || KIT[0], xp = charXpForLevel(lv);
+  if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k]; else e.hunt.hunt_id = now;
+  Object.assign(e, { hero_slots: [0, 1, 2, 3], account: { ...e.account, max_concurrent: 4 }, name, gold: 198913, level: { xp, level: lv, into: 10, need: 900 }, skills: { ...e.skills, level: xp } });
+  e.state = { ...e.state, level_xp: xp, gold: 198913, bank_cap: 60, ...(now ? {} : { active_kind: 'idle', active_id: null }) };
+  e.stamina = { ms: [9, 12, 11.5, 1.5][slot] * 3600e3, at: e.now, max_ms: 12 * 3600e3, hunting: !!now };
+  if (slot < seats) e.party = { id: '11111111-1111-4111-8111-111111111111', hunt: now, max: 4, leader_seat: 0, self_seat: slot, leader: 1, self: 1, open: true, leave_together: false, fall_together: false, invited: [],
+    members: KIT.slice(0, seats).map(([n, l, weapon, role], i) => ({ seat: i, unit: null, name: n, level: l, weapon, role, hunting: !!now, away: false, hp: 200, hp_max: 220, mana: 50, mana_max: 60, stamina_ms: 9 * 3600e3 })) };
+  else delete e.party;
+  e.hunt_after = { choice: slot === 2 ? 'train' : 'wait', skill: slot === 2 ? 'melee' : null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: now ? { session: 's1', choice: slot === 2 ? 'train' : 'wait', skill: slot === 2 ? 'melee' : null } : null, last: null };
+  e.company = { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 };
+  e.danger = { risk: 'steady', limit: 25, held: {}, deepest: {}, deaths: {} };
+  e.hunt_settings.gold_floor = 5000 + slot;
+  const OWN = e.hunt_settings.discipline = 'shield';
+  e.hunt_presets = [{ preset: 0, name: 'Hunt', gear: {}, discipline: OWN }, { preset: 1, name: 'Mana train', gear: { weapon: 'iron_sword' }, discipline: OWN }, { preset: 2, name: 'Archer', gear: { weapon: 'short_bow' }, discipline: 'ranged' }];
+
+  if (slot === job) e.trade_jobs = { ...tradeJobsFixture(e.now), job: { id: '33333333-3333-4333-8333-333333333333', recipe: 'chop_normal', count: 10, level: 3, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 4 * 3600000).toISOString(), attempt_ms: 1440000, due: false } };
+};
+
+/* what the window says, a column an own hero */
+const LOOK = (w) => {
+  const q = (e, x) => { const n = e && e.querySelector(x); return n && n.getClientRects().length ? n.textContent.trim() : ''; }, root = document.querySelector(w), win = root.closest('.hs-win').getBoundingClientRect(), page = root.querySelector('.rdy-page');
+  const at = (line, i) => root.querySelector(line).children[i], shown = (e) => e.getClientRects().length > 0;
+  const words = [...root.querySelectorAll('h3, p, b, i, small, span, button')].filter((e) => shown(e) && !e.closest('.hf-risk') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()));
+  return {
+    heroes: [0, 1, 2, 3].map((i) => ({ name: q(at('.rdy-who', i), 'h3'), level: q(at('.rdy-who', i), '.rdy-name > span'), stamina: q(at('.rdy-who', i), '.rdy-st > b'), bag: q(at('.rdy-who', i), '.rdy-bag > b'), work: q(at('.rdy-who', i), '.rdy-work'),
+      gold: (at('.rdy-sups', i).querySelector('input') || {}).value, slot: at('.rdy-sups', i).getAttribute('data-slot'), after: q(at('.rdy-afters', i), '.rdy-lock'), ups: q(at('.rdy-loads', i), '.rdy-ups') })),
+    aligned: ['.rdy-loads', '.rdy-sups', '.rdy-afters'].every((l) => [0, 1, 2, 3].every((i) => Math.abs(at(l, i).getBoundingClientRect().left - at('.rdy-who', i).getBoundingClientRect().left) < 1.5)),
+    scroll: page.scrollHeight - page.clientHeight, standing: root.querySelectorAll('.rdy-stage canvas').length && shown(root.querySelector('.rdy-stage')),
+    start: (() => { const b = root.querySelector('.hw-hunt-enter'), r = b.getBoundingClientRect(); return shown(b) && r.bottom <= win.bottom + 1 && r.bottom <= innerHeight; })(), risk: shown(root.querySelector('.hf-risk')),
+    ground: q(root, '.rdy-ground > h3'), long: words.filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map((e) => e.className + ' ' + e.textContent.trim()).slice(0, 5),
+  };
+};
+const MENU = () => { const m = document.querySelector('.hw-menu'); return m && m.getClientRects().length ? [...m.children].map((e) => [...e.childNodes].map((n) => n.textContent.trim()).filter(Boolean).join(' ')) : []; };
+/* the stub's answer to the bar and the after-hunt verbs: yes */
+const SAYS = { hr_action_set_options: () => ({ ok: true }), hr_hunt_after_set: () => ({ ok: true }) };
+
+const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.argv.indexOf('--only') + 1].split(',') } : null;   // while a rule is written
+async function checks(overrides, shots, opts) {
+  return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, null, async ({ fails, open, shot, runs }) => {
+    const show = async (id, o = {}, viewport = { width: 1440, height: 900 }) => {
+      const each = (e, slot) => { party(o)(e, slot); if (o.each) o.each(e, slot || 0); };
+      const at = await open({ viewport, shippedFonts: true, mutateEnv: (e) => each(e, 0), each, answer: { ...SAYS, ...(o.answer || {}) }, before: async (p) => { if (!o.today) await p.addInitScript(() => localStorage.setItem('hr-ui-skin', 'iron')); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); } }), { page } = at;
+      let ok = at.up && await openWin(page, 'h', 'hunts') && await wait(page, (w) => document.querySelectorAll(w + '[data-hs-act="pick"]').length > 2, W, 15000);
+      if (ok && !o.today) {
+        if (!o.now) await page.evaluate((s) => document.querySelector(s).click(), W + '[data-hs-act="pick"][data-hunt="' + GROUND + '"]').catch(() => { ok = false; });
+        await page.click(W + '[data-hs-act="to-ready"]').catch(() => { ok = false; });
+        ok = ok && await wait(page, (r) => { const e = document.querySelector(r + '.hp-cell'); return !!e && e.getClientRects().length > 0; }, R, 10000);
+        await page.waitForTimeout(500);
+      }
+      if (!ok) fails.push(id + ' CONTROL: the window did not open');
+      return Object.assign(at, { ok });
+    };
+    const done = async (id, { ctx, errors }) => { if (errors.length) fails.push(id + ' console errors: ' + errors.slice(0, 2).join(' | ')); await ctx.close(); };
+    /* the intents sent since `from`, reads left out */
+    const sent = (s, from) => s.calls.slice(from).filter((c) => /_set|_apply|_options|party|company|start|equip|wear|bank/.test(c.name) && !/view|state_of|load|poll/.test(c.name)).map((c) => c.name + ' ' + JSON.stringify(c.body));
+    const settle = async (page, s, from) => { for (let i = 0; i < 40 && !sent(s, from).length; i++) await page.waitForTimeout(100); await page.waitForTimeout(400); return sent(s, from); };
+    const col = (line, i) => R + line + ' > :nth-child(' + (i + 1) + ') ';
+
+    const only = (id, what, got, want) => { if (got.length !== 1 || !want.test(got[0])) fails.push(id + ' ' + what + ' sent ' + JSON.stringify(got)); };
+
+    if (runs('HR-1')) await Promise.all([[1440, 900], [1366, 768], [1366, 768, 'pt-BR'], [1366, 768, 'pl-PL']].map(async ([width, height, lang]) => {
+      const at = ' at ' + width + (lang ? ' in ' + lang : ''), it = await show('HR-1', { lang }, { width, height }), { page } = it;
+      if (it.ok) {
+        const r = await page.evaluate(LOOK, '.rdy');
+        await shot(page, 'hunt-ready-' + width + (lang ? '-' + lang : ''));
+        if (!lang && JSON.stringify(r.heroes.map((h) => [h.name, h.level, h.stamina, h.bag, h.gold, h.slot])) !== JSON.stringify(KIT.map(([n, l], i) => [n, 'Level ' + l, ['9h', '12h', '11h 30m', '1h 30m'][i], '17 / 60', String(5000 + i), String(i)]))) fails.push('HR-1 the columns read ' + JSON.stringify(r.heroes));
+        if (!r.aligned) fails.push('HR-1 a fact stands under another hero' + at);
+        if (!lang && r.scroll > 1) fails.push('HR-1 the window scrolls by ' + r.scroll + at);
+        if (r.standing !== (width === 1440)) fails.push('HR-1 the heroes ' + (r.standing ? 'stand' : 'do not stand') + at);
+        if (!r.start || !r.risk) fails.push('HR-1 Start Hunt or the Risk is out of view' + at);
+        if (r.long.length) fails.push('HR-1 words cut' + at + ': ' + r.long.join(' | '));
+      }
+      await done('HR-1', it);
+    }));
+
+    if (runs('HR-2', 'HR-3', 'HR-4', 'HR-5')) {
+      const it = await show('HR-2'), { page, s } = it;
+      if (it.ok) {
+        const go = async (f) => { const from = s.calls.length; await f().catch((e) => fails.push('HR-2 ' + e.message.split('\n')[0])); return settle(page, s, from); };
+        only('HR-2', 'the third hero\'s loadout', await go(() => page.selectOption(col('.rdy-loads', 2) + 'select', '1')), /^hr_hunt_preset_apply .*"p_slot":2,"p_preset":1/);
+        only('HR-2', 'the second hero\'s Gold Reserve', await go(async () => { await page.fill(col('.rdy-sups', 1) + 'input', '7000'); await page.keyboard.press('Tab'); }), /^hr_action_set_options .*"p_slot":1,.*"gold_floor":7000/);
+        only('HR-2', 'the fourth hero\'s after-hunt choice', await go(() => page.selectOption(col('.rdy-afters', 3) + 'select', 'job')), /^hr_hunt_after_set .*"p_slot":3,"p_choice":"job"/);
+        /* HR-3 */
+        const was = s.env.hunt_settings.slots, eats = (x) => !!x && !!x.action && x.action.type === 'consume';
+        await page.click(col('.rdy-sups', 1) + '.hp-cell[data-k="food"]');
+        await page.waitForTimeout(200);
+        const menu = await page.evaluate(MENU);
+        await shot(page, 'hunt-ready-food');
+        if (menu[0] !== 'Pellow · Food' || !/^Cooked Shrimp \+\d+ HP 5$/.test(menu[1] || '') || menu.at(-1) !== 'Configure Action') fails.push('HR-3 Food offers ' + JSON.stringify(menu));
+        const put = await go(() => page.click('.hw-menu [data-id="cooked_shrimp"]'));
+        only('HR-3', 'the picked food', put, /^hr_action_set_options .*"p_slot":1,/);
+        const body = (s.calls.filter((c) => c.name === 'hr_action_set_options').at(-1) || { body: { p_opts: {} } }).body.p_opts.slots || [], i = body.findIndex((x) => x && x.action && x.action.id === 'cooked_shrimp');
+        const foods = was.map((x, n) => [x, n]).filter(([x]) => eats(x)).map(([, n]) => n);
+        if (i < 0 || !foods.includes(i) || body.filter(eats).length !== foods.length || JSON.stringify(body[i].conditions) !== JSON.stringify(was[i].conditions)) fails.push('HR-3 the pick stands at ' + JSON.stringify([i, foods, body[i], was[foods[0]]]));
+        /* HR-4 */
+        const from = s.calls.length;
+        await page.click(col('.rdy-loads', 1) + '.rdy-ups');
+        await page.waitForTimeout(200);
+        const ups = await page.evaluate(MENU);
+        await shot(page, 'hunt-ready-upgrades');
+        if (ups[0] !== 'Pellow · Available Upgrades' || !ups.some((x) => /Replaces Iron Sword/.test(x) && /\+\d+ Attack/.test(x)) || ups.length < 5 || sent(s, from).length) fails.push('HR-4 the upgrades read ' + JSON.stringify([ups, sent(s, from)]));
+        await page.click('.hw-menu [data-hs-act="equip"]');
+        await page.waitForTimeout(600);
+        const wore = s.calls.slice(from).filter((c) => /equip|wear/.test(c.name + JSON.stringify(c.body || {})) && c.body);
+        if (!wore.length || wore.some((c) => (c.body.p_slot ?? c.body.slot) !== 1)) fails.push('HR-4 Equip Upgrades sent ' + JSON.stringify(wore.map((c) => [c.name, c.body])));
+        /* HR-5 */
+        const all = await go(async () => { await page.selectOption(R + '.rdy-all', 'job'); await page.waitForTimeout(1500); });
+        if (all.map((x) => (/"p_slot":(\d),"p_choice":"job"/.exec(x) || [])[1]).join() !== '0,1,2,3') fails.push('HR-5 Set for All sent ' + JSON.stringify(all));
+      }
+      await done('HR-2', it);
+    }
+
+    if (runs('HR-6')) {
+      const it = await show('HR-6', { job: 1 }), { page } = it;
+      if (it.ok) {
+        const r = await page.evaluate(LOOK, '.rdy'), acts = await page.$$eval(R + '.hw-hd-foot button', (l) => l.filter((b) => b.getClientRects().length).map((b) => b.textContent.trim()));
+        await shot(page, 'hunt-ready-working');
+        if (!/ · [34]h/.test(r.heroes[1].work) || r.heroes.filter((h) => h.work).length !== 1) fails.push('HR-6 the hero at a job reads ' + JSON.stringify(r.heroes.map((h) => h.work)));
+        if (!acts.some((x) => /^Start Without/.test(x)) || !acts.includes('Start Hunt')) fails.push('HR-6 the foot offers ' + JSON.stringify(acts));
+      }
+      await done('HR-6', it);
+    }
+
+    if (runs('HR-7', 'HR-8')) {
+      const it = await show('HR-7', { now: GROUND }, { width: 1366, height: 768 }), { page, s } = it;
+      if (it.ok) {
+        const r = await page.evaluate(LOOK, '.rdy');
+        await shot(page, 'hunt-ready-hunting');
+        if (r.start || r.risk || r.ground !== 'Coppercap Warrens' || r.scroll > 1) fails.push('HR-7 during a hunt the window shows ' + JSON.stringify([r.start, r.risk, r.ground, r.scroll]));
+        if (r.heroes.map((h) => h.after).join('|') !== 'Wait in Town|Wait in Town|Train Melee at the Training Yard|Wait in Town' || await page.$$eval(R + '.rdy-afters select', (l) => l.some((e) => e.getClientRects().length))) fails.push('HR-7 the plan of a running hunt reads ' + JSON.stringify(r.heroes.map((h) => h.after)));
+        const off = await page.$$eval(col('.rdy-loads', 0) + 'option', (l) => l.map((o) => o.textContent + (o.disabled ? ' off' : '')));
+        if (!/^Hunt,Mana train,Archer · .*bow.* off$/.test(off.join())) fails.push('HR-7 the loadouts of a running hunt read ' + JSON.stringify(off));
+        const from = s.calls.length;
+        await page.click(R + '[data-hs-act="after-down"][data-value="off"]').catch((e) => fails.push('HR-7 ' + e.message.split('\n')[0]));
+        only('HR-7', 'Everyone Returns', await settle(page, s, from), /^hr_party_fall_together_set .*"p_on":true/);
+        /* HR-8: from the party's cards */
+        await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+        await page.click('.hp-set-go').catch((e) => fails.push('HR-8 ' + e.message.split('\n')[0]));
+        await page.click('.hp-manage [data-hs-act="hunt-ready"]').catch((e) => fails.push('HR-8 ' + e.message.split('\n')[0]));
+        if (!(await wait(page, () => { const e = document.querySelector('.rdy .hp-cell'); return !!e && e.getClientRects().length > 0; }, null, 6000))) fails.push('HR-8 Party Settings does not open it');
+        await shot(page, 'hunt-ready-from-party');
+      }
+      await done('HR-7', it);
+    }
+    if (runs('HR-8')) {
+      const it = await show('HR-8'), { page } = it;
+      if (it.ok) {
+        await page.click(R + '[data-hs-act="ready-hunts"]');
+        if (!(await wait(page, (w) => { const e = document.querySelector(w + '.hw-hunt-detail'); return !document.querySelector('.rdy') && !!e && e.getClientRects().length > 0; }, W, 6000))) fails.push('HR-8 Change Ground does not go back to Hunts');
+      }
+      await done('HR-8', it);
+      const old = await show('HR-8', { today: true });
+      if (old.ok && await old.page.evaluate(() => !!document.querySelector('[data-hs-act="to-ready"]') || performance.getEntriesByType('resource').some((r) => /hunt-ready/.test(r.name)))) fails.push('HR-8 today\'s look has the press or asks for the window');
+      await done('HR-8', old);
+    }
+
+    if (runs('HR-9')) {
+      const read = (page) => page.$$eval(R + '.rdy-who .is-open', (l) => l.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+      const it = await show('HR-9', { seats: 3 }), { page, s } = it;
+      if (it.ok) {
+        const says = await read(page), from = s.calls.length;
+        await shot(page, 'hunt-ready-open');
+        if (says.length !== 1 || !/^Open Spot Bring Ray Holt$/.test(says[0])) fails.push('HR-9 the open place reads ' + JSON.stringify(says));
+        await page.click(R + '.rdy-who [data-hs-act="bring"]').catch((e) => fails.push('HR-9 ' + e.message.split('\n')[0]));
+        const went = await settle(page, s, from);
+        if (!went.some((x) => /^hr_hunt_party_invite_own .*"p_other_slot":3/.test(x))) fails.push('HR-9 Bring sent ' + JSON.stringify(went));
+      }
+      await done('HR-9', it);
+    }
+    if (runs('HR-10')) {
+      /* every food on the bar is Storage's; for the first two heroes the store's stands behind it */
+      const eat = (id, count) => ({ usable: true, enabled: true, count, conditions: [], action: { type: 'consume', id } });
+      const it = await show('HR-10', { each: (e, slot) => { for (const id of ['cooked_trout', 'cooked_shrimp', 'goldenroot_tea']) delete e.inventory[id]; e.hunt_settings.slots = [eat('cooked_lobster', 149), ...(slot < 2 ? [eat('salted_lobster', null)] : [])].concat(Array.from({ length: 18 }, () => ({ empty: true }))); } }), { page } = it;
+      if (it.ok) {
+        const r = await page.evaluate((w) => [...document.querySelectorAll(w + '.rdy-sups > .rdy-at')].map((e) => [e.querySelector('.hp-cell[data-k="food"] > small').textContent, [...e.querySelectorAll('.hi-lines > li')].map((l) => l.innerText.replace(/\s+/g, ' ')).join(' | ')]), R);
+        if (r.length !== 4 || !r.every(([n, lines]) => n === '149' && !/Food|Lobster|Withdraw/.test(lines))) fails.push('HR-10 food in Storage reads ' + JSON.stringify(r));
+      }
+      await done('HR-10', it);
+    }
+  });
+}
+
+const HERO = 'src/shell/windows/hunt-ready-hero.js', WIN = 'src/shell/windows/hunt-ready.js', PICK = 'src/shell/windows/hunt-ready-pick.js';
+const MUTANTS = [
+  ['HR-1 the bag space is not said', HERO, "prop(bag, 'hidden', !room);", "prop(bag, 'hidden', true);"],
+  ['HR-1 the heroes never stand', WIN, "  cls(root, 'is-tall', true);", "  cls(root, 'is-tall', false);"],
+  ['HR-1 the page takes the foot out of the window', 'src/styles/hunt-ready.css', 'min-height: 0; overflow: hidden auto;', 'flex-shrink: 0; min-height: 900px; overflow: hidden;'],
+  ['HR-2 every press answers for the leader', WIN, "(at && ctx.peers().find((o) => String(o.slot) === at.getAttribute('data-slot'))) || ctx.character", 'ctx.character'],
+  ['HR-3 the picked food goes on as a new one', PICK, "if (!was || was.action.type !== 'consume') return", 'if (was || !was) return'],
+  ['HR-4 the upgrades go on unseen', WIN, 'openUpgrades(ctx, o.h, plan, o.el, o.sc, o.repaint)', 'plan.go()'],
+  ['HR-5 Set for All sets one hero', WIN, 'c.options.some((x) => x.value === value); }) : [];', 'c.options.some((x) => x.value === value); }).slice(0, 1) : [];'],
+  ['HR-6 a hero at a job says nothing', HERO, "text(el.querySelector('.rdy-work'), work || s.busy || '');", "text(el.querySelector('.rdy-work'), '');"],
+  ['HR-7 the running hunt\'s Risk can be pressed', WIN, "cls(root, 'is-out', out);", "cls(root, 'is-out', false);"],
+  ['HR-7 a loadout of another weapon type can be picked', HERO, "prop(o, 'disabled', !!off);", "prop(o, 'disabled', false);"],
+  ['HR-8 Party Settings has no way to it', 'src/shell/widgets/iron-party.js', 'if (action === READY) {', 'if (false) {'],
+  ['HR-10 food in Storage is offered as a Withdraw', 'src/shell/windows/hunt-iron-prep.js', '(row.more && !(l.take && l.take.length))', 'row.more || (l.take && l.take.length)'],
+  ['HR-9 an open place offers nobody', HERO, 'if (bring[at]) does.push(', 'if (false) does.push('],
+];
+
+async function main() {
+  const g = { guard: 'tests/hunt-ready.mjs', green: 'four heroes side by side in town and in a hunt; each press answers for the hero it stands under; upgrades seen before they are worn; the new look alone asks for it',
+    checks, mutants: MUTANTS, companion: {}, judges: {} };
+  if (process.argv.includes('--mutate')) return mutate(g);
+  return plain(g);
+}
+
+main().then((code) => process.exit(code));

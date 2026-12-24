@@ -284,6 +284,7 @@
 /* a piece that stands out names itself in its frame's colour (src/shell/item-standing.js); plain gear reads in ink */
 .hw-tip-name.is-rare { color: var(--rar-rare); }
 .hw-tip-name.is-very_rare { color: var(--rar-epic); }
+.hw-tip-name.is-hearthforged { color: var(--rar-legendary); }
 .hw-tip-name.is-signature { color: var(--rar-unique); }
 .hw-tip-want { color: var(--gold-2); }   /* another player's Wanted beside the shop's price (item-tip.js, market release 1) */
 .hw-tip-kind { display: block; color: var(--ink-3); }
@@ -311,6 +312,13 @@
 [data-hs-win="inventory"] .hw-inv > * { flex: none; }
 [data-hs-win="inventory"] .hw-inv > .hw-inv-cols { flex: 1 1 auto; min-height: 0; }
 [data-hs-win="inventory"] .ds-square:not([hidden]) { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+[data-hs-win="inventory"] .hm-squares:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.hm-square { position: relative; }
+.hm-square > img { display: block; image-rendering: pixelated; }
+.hm-square.is-shut > img { opacity: .6; }
+.hm-fill { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 4px; background: var(--k-void, var(--line-soft)); }
+.hm-fill > i { display: block; height: 100%; background: var(--rar-legendary); }
+.hm-square.is-full .hm-fill > i { background: var(--green); }
 /* the column beside the doll: the bag gives way first (to two rows), then the column scrolls on its own, the doll standing still beside it */
 [data-hs-win="inventory"] .hw-inv-side { align-self: stretch; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
 [data-hs-win="inventory"] .hw-inv-side > * { flex: none; }
@@ -1283,6 +1291,7 @@
    that frame, its words in that ink. */
 .hw-alert[data-std] { --std-ink: var(--rar-rare); box-shadow: inset 4px 0 0 var(--std-ink); }
 .hw-alert[data-std="very_rare"] { --std-ink: var(--rar-epic); }
+.hw-alert[data-std="hearthforged"] { --std-ink: var(--rar-legendary); }
 .hw-alert[data-std="signature"] { --std-ink: var(--rar-unique); }
 .hw-alert[data-std] .hw-alert-glyph { color: var(--std-ink); }
 .hw-alert.is-big { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px 12px; padding: 8px 8px 8px 14px; border-width: var(--art-4); border-image: url('../../assets/ui/std-frame-very-rare.png') 4 / var(--art-4) stretch; }

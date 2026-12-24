@@ -72,6 +72,7 @@
 //   · never picks a piece the server's skills say the hero cannot wear yet
 //     (unknown skills read as "cannot", the safe side)
 //   · never puts on a stack the player locked
+//   · ...but a practice weapon worn never waits on a tie: the best of the pieces that beat it goes on (pastPractice)
 //   · never breaks a tie on a WORN slot for the player: when two pieces for one slot trade off
 //     (a Trait, a perk, a bane or a resistance on either side), the slot is left and named in `choices`;
 //     two plain pieces equal in the cut are no trade, one goes on (upgrade-pick.js plainTie). A tie between
@@ -93,7 +94,9 @@ import { itemName } from './widgets/bits.js';
 import { traitWords, pieceName, standingWord } from './piece-words.js';
 import { t } from '../render/player-text.js';
 import { MINUS } from '../render/format.js';
-import { baneKindName } from './bag-model.js';
+import { baneKindName, isStartKit } from './bag-model.js';
+import { ITEMS } from '../data/items.js';
+import { itemLevelOf } from '../core/hunt/danger.js';
 import { ironStat, plusOf } from './iron-stats.js';
 import { dec, joinWords } from '../data/lang.js';
 
@@ -156,6 +159,18 @@ export function gainsOf(before, after, cost = false) {
 const traitGains = (id, was) => { const w = traitWords(id); return w && w !== traitWords(was) ? [{ label: 'trait', text: t('shop.upgrade_adds_perk', { perk: w }) }] : []; };
 
 
+/* A PRACTICE WEAPON IS NOBODY'S CHOICE (played 2026-12-24: a Level 32 hero still held the Practice Sword under "Choose Upgrade"): over one, a tie between
+   better weapons is broken for the player, by the highest item Level, then the plain cut, so the press puts the best one on. */
+const PRACTICE_BLADES = new Set(['oak_practice_blade']);
+function pastPractice(o) {
+  const worn = o && o.equipment && o.equipment.weapon;
+  if (!worn || !(isStartKit(worn) || PRACTICE_BLADES.has(worn))) return o;
+  const tie = pickUpgrades(o).choices.find((c) => c.slot === 'weapon' && !c.keeps);
+  if (!tie) return o;
+  const cut = (id) => (ITEMS[id].cut ? 1 : 0), best = tie.ids.slice().sort((a, b) => itemLevelOf(ITEMS[b]) - itemLevelOf(ITEMS[a]) || cut(a) - cut(b))[0];
+  return { ...o, bag: o.bag.filter((r) => r.id === best || !tie.ids.includes(r.id)), free: (o.free || []).filter((x) => x && (x.id === best || !tie.ids.includes(x.base || x.id))) };
+}
+
 /**
  * What "Equip upgrades" would put on: src/core/upgrade-pick.js's pick, with each pick's gains (and a move's costs) in words.
  * @param {{ bag: {id:string, qty:number}[], equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, pieces?: object|null, free?: any[]|null }} o
@@ -166,7 +181,7 @@ const traitGains = (id, was) => { const w = traitWords(id); return w && w !== tr
  *             `costs`: what a move to the chosen weight gives up; `wear`: the free Rares it puts on, each its own hr_piece_wear
  */
 export function upgradePlan(o) {
-  const p = pickUpgrades(o);
+  const p = pickUpgrades(pastPractice(o));
   /* a free Rare the pick puts on (its `piece`): named as itself, "Rare Oak Staff", its Traits the gain at its base's numbers */
   const freeOf = (id) => ((o && Array.isArray(o.free) ? o.free : []).find((x) => x && x.id === id) || null);
   const plusGain = (id, pc, slot, was) => { const n = plusOf(id, pc) - (was ? plusOf(was, (o && o.pieces && o.pieces[slot]) || null) : 0); return n > 0 ? [{ label: 'rarity', text: t('item.rarity_bonus_of', { n }) }] : []; };

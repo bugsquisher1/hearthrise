@@ -66,8 +66,8 @@ export function planStands(st, plan) {
 }
 
 /* a Signature or a Very Rare is never counted as a Rare: "2 Rares" sold a Signature for 27,154 gp unseen (playtest 2026-12-24) */
-const KINDS = Object.freeze([['signature', 'bag.signatures_n'], ['very_rare', 'bag.very_rares_n'], ['rare', 'bag.rares_n']]);
-const kindOf = (p) => (p.rarity === 'signature' || p.signature ? 'signature' : p.rarity === 'very_rare' ? 'very_rare' : 'rare');
+const KINDS = Object.freeze([['signature', 'bag.signatures_n'], ['hearthforged', 'bag.hearthforged_n'], ['very_rare', 'bag.very_rares_n'], ['rare', 'bag.rares_n']]);
+const kindOf = (p) => (p.rarity === 'signature' || p.signature ? 'signature' : p.rarity === 'very_rare' || p.rarity === 'hearthforged' ? p.rarity : 'rare');
 
 /** "3 stacks, 1 Signature, 5 Rares", the best first, or one piece by its name. */
 export function pickWords(stacks, pieces) {

@@ -35,9 +35,9 @@ import { inLang, timeLeft } from '../render/format.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CHANNEL = /^(global|trade|system|party:[0-9a-f-]{36}|clan:[0-9a-f-]{36})$/;
-const LINK = /\[\[(item|hunt|rare|very_rare|signature|trait):([a-z0-9_]{1,64})(?::([1-9]))?\]\]/g;
+const LINK = /\[\[(item|hunt|rare|very_rare|hearthforged|signature|trait):([a-z0-9_]{1,64})(?::([1-9]))?\]\]/g;
 /* the markers only a server notice carries (2026-11-24-rare-broadcast.sql, 1207-piece-drop-notice.sql); in a player's line each stays as typed */
-const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'signature', 'trait']);
+const NOTICE_ONLY = new Set(['hunt', 'rare', 'very_rare', 'hearthforged', 'signature', 'trait']);
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
 const spelled = (id) => id.replace(/_/g, ' ');
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -186,9 +186,10 @@ export function findParts(name, p) {
  */
 export function lineOf(row, o = {}) {
   if (!isObj(row) || typeof row.id !== 'string' || !UUID.test(row.id)) return null;
-  const whisper = typeof row.to_id === 'string';
+  /* a line this account sent to a hero the server names with no id (2124) is a whisper by its name */
+  const whisper = typeof row.to_id === 'string' || (row.to_id == null && typeof row.channel !== 'string' && !!str(row.to_name, 24));
   if (!whisper && !(typeof row.channel === 'string' && CHANNEL.test(row.channel))) return null;
-  if (whisper && !UUID.test(row.to_id)) return null;
+  if (whisper && row.to_id != null && !UUID.test(row.to_id)) return null;
   const body = typeof row.body === 'string' ? row.body.slice(0, CHAT_LIMITS.bodyMax) : '';
   const at = Date.parse(row.created_at);
   if (!body || !Number.isFinite(at)) return null;
@@ -229,7 +230,7 @@ export function lineOf(row, o = {}) {
     role: weapon ? roleForWeapon(weapon, str(row.from_role, 32)) : null,
     slot: int(row.from_slot, 0, 32),
     parts: partsOf(body),
-    toId: whisper ? row.to_id : null,
+    toId: whisper ? row.to_id || null : null,
     toName: whisper ? str(row.to_name, 24) || t('social.adventurer') : null,
   };
 }

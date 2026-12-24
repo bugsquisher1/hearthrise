@@ -40,6 +40,10 @@ export function matsFor(r, held) {
   return Math.min(...Object.entries(needs).filter(([, n]) => n > 0).map(([id, n]) => ((held[id] || 0) * per) / n), Infinity);
 }
 
+/** Is it the materials that hold the job to `most` goods, not the work day? The server's max is whole lots (12 Carrot Juice, a lot of two crops), so the
+    materials left over from one that is held by them always make less than a lot more. Pure. */
+export const matsBound = (r, held, most) => (matsFor(r, held) - ((r.order && r.order.ok && r.order.lot) || perTryOf(r.id))) * yieldOf(r) <= most;
+
 /** Every supply the party used that a job makes: { r, per, owned, ms, need, most }. What is short and can be made now first, then what is short, then the rest;
     in each, the one that costs most gold an hour at the store. */
 export function supplyRows(list, held, hours) {
@@ -74,7 +78,7 @@ export function patchSupplies(panel, ctx, st, view, names) {
   rows(panel.querySelector('.wk-kit-list'), list, { key: (x) => x.r.id, build: (x) => rowHtml(panel.ownerDocument, ctx.glyphs, x), patch: (li, x) => {
     const set = (k, words) => text(li.querySelector('[data-c="' + k + '"]'), words), go = li.querySelector('button'), can = x.most > 0;
     text(li.querySelector('.wk-job-name'), names.goods(x.r));
-    text(li.querySelector('.wk-job-line'), !x.need ? TRADES[x.r.trade].name : !can ? shutWords(st.cs, x.r) || TRADES[x.r.trade].name : x.most < x.need ? t(matsFor(x.r, st.held) * yieldOf(x.r) <= x.most + 1 ? 'bench.kit_most' : 'bench.kit_max', { n: whole(x.most) }) : TRADES[x.r.trade].name);
+    text(li.querySelector('.wk-job-line'), !x.need ? TRADES[x.r.trade].name : !can ? shutWords(st.cs, x.r) || TRADES[x.r.trade].name : x.most < x.need ? t(matsBound(x.r, st.held, x.most) ? 'bench.kit_most' : 'bench.kit_max', { n: whole(x.most) }) : TRADES[x.r.trade].name);
     set('rate', whole(Math.max(1, Math.round(x.per))));
     set('owned', whole(x.owned));
     set('lasts', x.owned ? span(Math.max(60000, Math.round(x.ms / 60000) * 60000)) : t('bench.kit_out'));

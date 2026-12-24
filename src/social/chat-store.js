@@ -310,6 +310,13 @@ export class ChatStore {
 
   setDraft(text) { this.draft = { text: String(text || '').slice(0, CHAT_LIMITS.bodyMax), links: this.draft.links, rev: this.draft.rev }; }
 
+  /** The line `sent` went. What the player wrote while the server answered stays: the letters after it, or a line that is no longer it. */
+  spent(sent, links) {
+    const { text, links: held, rev } = this.draft, line = String(sent || ''), after = text.startsWith(line);
+    const rest = after ? text.slice(line.length).trimStart() : line.startsWith(text) ? '' : text;
+    this.draft = { text: rest, links: !rest ? [] : after ? held.slice((links || []).length) : held, rev: rev + 1 };
+  }
+
   /**
    * Send the draft to a tab's channel. Resolves { ok } or { ok:false, error }.
    * The line is shown from the server's answer (its name, level and role are the server's).
@@ -332,7 +339,7 @@ export class ChatStore {
       /* Global's slow mode (31-1) says how long this account waits, in the server's whole seconds */
       return { ok: false, error, waitS: b && Number.isSafeInteger(b.wait_s) ? b.wait_s : null };
     }
-    this.draft = { text: '', links: [], rev: this.draft.rev + 1 };
+    this.spent(text, links);
     if (this._take(b.line, false)) this._changed();
     return { ok: true };
   }
@@ -354,7 +361,7 @@ export class ChatStore {
       return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused', verb: 'crier',
         n: int(b && b.n), max: int(b && b.max), need: int(b && b.need), level: int(b && b.level), perDay: int(b && b.per_day), waitS: int(b && b.wait_s), price: int(b && b.price) };
     }
-    this.draft = { text: '', links: [], rev: this.draft.rev + 1 };
+    this.spent(text, links);
     if (b.line && this._take(b.line, false)) this._changed();
     if (typeof cs.load === 'function') await cs.load();
     return { ok: true, price: int(b.price) ?? price, n: int(b.n), perDay: int(b.per_day) };

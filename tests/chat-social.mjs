@@ -559,8 +559,11 @@ async function pureRules(M) {
     if (chat.lines('global').length !== 1) fail('CL-3 the history did not land in Global');
     if (rt.listening() !== 'global,system') fail('CL-3 listening to ' + JSON.stringify(rt.live));
     if (chat.shows('party') || chat.shows('clan') || chat.shows('local')) fail('CL-3 a Party, Clan or Local tab shows out of a party and a clan');
+    chat.setDraft('hi '); chat.addLink('bronze_sword'); chat.setDraft('hi [Bronze Sword]');
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
     await tick();
+    chat.setDraft('hi [Bronze Sword] and');
+    chat.addLink('bronze_sword');
     const sent = calls.filter((c) => c.name === 'hr_chat_send');
     if (sent.length !== 1 || Object.keys(sent[0].args).sort().join(',') !== 'p_body,p_idem,p_kind,p_slot' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sent[0].args.p_idem) || sent[0].args.p_kind !== 'global'
       || sent[0].args.p_body !== 'hi [[item:bronze_sword]]') fail('CL-2 sent ' + JSON.stringify(sent.map((c) => c.args)));
@@ -568,6 +571,12 @@ async function pureRules(M) {
     release();
     const r = await sending;
     if (!r.ok || chat.lines('global').length !== 2) fail('CL-2 the answered line did not show');
+    if (chat.draft.text !== 'and [Bronze Sword] ' || chat.draft.links.join() !== 'bronze_sword') fail('CL-2 what was typed while the line was on its way reads ' + JSON.stringify(chat.draft));
+    for (const [held, sent, want] of [['hello', 'hello', ''], ['hel', 'hello', ''], ['another line', 'hello', 'another line']]) {
+      chat.setDraft(held); chat.spent(sent, []);
+      if (chat.draft.text !== want) fail('CL-2 the field held ' + JSON.stringify(held) + ' as ' + JSON.stringify(sent) + ' went, and then ' + JSON.stringify(chat.draft.text));
+    }
+    chat.setDraft('');
     // party → re-read → listen
     rec.party = { id: 'dddddddd-0000-4000-8000-0000000000c1', self_seat: 0, leader_seat: 0, members: [{ seat: 0, name: 'Me', weapon: 'sword' }] };
     answers.hr_chat_recent = { ok: true, party: PARTY, clan: CLAN, lines: [row({ body: 'what the ***** happened [[item:bronze_sword]]' })] };
@@ -2146,8 +2155,14 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         from_name: 'Nobody', from_slot: 0, from_level: 3, from_weapon: 'sword', from_role: null, to_id: uid, to_name: 'Quill', body: 'here now', created_at: new Date().toISOString() } }, 'whisper'), UID);
       if (!await wait(page, () => !(document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent, null, 3000)) fails.push('WH-NAME [' + tag + '] her whisper came and the note still says ' + JSON.stringify(await msg()));
       await page.click('[data-hs-win="chat"] [data-tab="global"]');
-      await page.fill('.hc-field', '/w maelis hello');
-      await page.press('.hc-field', 'Enter');
+      /* Enter, and typing on before the answer: the line goes and the rest stays, a whisper's as a channel's */
+      const typeOn = async (line) => { await page.fill('.hc-field', line); await page.evaluate(() => { const f = document.querySelector('.hc-field');
+        f.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); f.value += ' more'; f.dispatchEvent(new Event('input', { bubbles: true })); }); };
+      const stays = async (what) => { if (!await wait(page, () => document.querySelector('.hc-field').value === 'more', null, 3000)) fails.push('WH-NAME [' + tag + '] typed after ' + what + ' went, the field holds ' + JSON.stringify(await page.inputValue('.hc-field'))); };
+      await typeOn('anyone for the Cellar');
+      await stays('a line');
+      await typeOn('/w maelis hello');
+      await stays('a whisper');
       if (!await wait(page, () => { const b = document.querySelector('[data-hs-win="chat"] [data-tab="w:aaaaaaaa-0000-4000-8000-0000000000c7"]'); return !!b && /Maelis/.test(b.textContent) && b.getAttribute('aria-selected') === 'true'; }, null, 3000))
         fails.push('WH-NAME [' + tag + '] "/w maelis" opened no Maelis tab: ' + JSON.stringify([await msg(), await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] [data-tab]')).map((b) => b.getAttribute('data-tab') + ':' + b.textContent))]));
       await page.click('[data-hs-win="chat"] [data-tab="global"]');
@@ -2443,6 +2458,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  ['[CL-2] letters typed while a line is sent are lost', 'src/social/chat-store.js', "text.slice(line.length).trimStart()", "''"],
   ['[CW-PARTY] a party of own heroes opens Chat on Party', 'src/shell/windows/chat.js', '(!social.chat.alone && social.chat.party) || null', 'social.chat.party || null'],
   ['[CW-PARTY] a friend in the party reads as nobody', 'src/social/chat-store.js', 'seats.every((p) => p.id === this._account.userId)', 'true'],
   /* SNAP-1 (1183-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
@@ -2621,7 +2637,8 @@ const PAGE_MUTANTS = [
   ['a sliver of the pane shows under the Havora foot (CW-HAVORA)', 'src/styles/windows.css', '.hv-foot { position: sticky; bottom: -12px; margin-bottom: -12px; padding: 6px 0 12px;', '.hv-foot { position: sticky; bottom: 0; padding: 6px 0 0;'],
   ['the Crier shows off Global', 'src/shell/windows/chat-crier-door.js', "prop(btn, 'hidden', !global);", "prop(btn, 'hidden', false);"],
   ['the Crier never re-reads', 'src/shell/windows/chat-crier.js', "  s.pending = false;\n  s.stale = true;\n", "  s.pending = false;\n"],
-  ['a paid Crier line stays in the field', 'src/social/chat-store.js', "    this.draft = { text: '', links: [], rev: this.draft.rev + 1 };\n    if (b.line && this._take(b.line, false)) this._changed();", "    if (b.line && this._take(b.line, false)) this._changed();"],
+  ['a paid Crier line stays in the field', 'src/social/chat-store.js', "    this.spent(text, links);\n    if (b.line && this._take(b.line, false)) this._changed();", "    if (b.line && this._take(b.line, false)) this._changed();"],
+  ['[WH-NAME] a sent line is taken from the field twice', 'src/shell/windows/chat.js', 'if (whisper) social.chat.spent(textNow, links);', "social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 };"],
   ['a chat line never draws the title', 'src/shell/windows/chat.js', "const title = l.title ? ' <span class=\"hc-title\">' + esc(l.title) + '</span>' : '';", "const title = '';"],
   ['the input takes the Combat log\'s room back (CW-11)', 'src/styles/hunt.css', '.hc-pane.is-combat.is-on ~ .hc-input, .hc-pane.is-combat.is-on ~ .hc-msg:empty { display: none; }\n', ''],
   ['the filters stand open over the log (CW-11)', 'src/shell/windows/chat-combat.js', '<details class="hc-more">', '<details class="hc-more" open>'],

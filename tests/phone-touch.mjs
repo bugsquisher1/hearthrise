@@ -3409,7 +3409,7 @@ const MUTANTS = [
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', '.char-strip.is-tight .char-bars { width: auto; }', '.char-strip.is-tight .char-bars { width: 160px; max-width: none; }'],
   ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', iron: 'heroes.hero_list', glyph: 'uiPeople' }),\n", ''],
   ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { flex: 0 1 auto; }\n', ''],
-  ['PH-36 the hero on screen jumps to the front', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', ['four']],
+  ['PH-36 the hero on screen jumps to the front', 'src/styles/app.css', '  .char-unit:has(.is-shown) { flex: 0 1 auto; }', '  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }', ['four']],
   ['PH-36 the next tab lies over the viewed hero\'s name', 'src/styles/app.css', '  .is-names .char-unit:has(.is-shown) { flex: none; }', '  .is-names .char-unit:has(.is-shown) { flex: 0 1 auto; }', ['longfour']],
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],

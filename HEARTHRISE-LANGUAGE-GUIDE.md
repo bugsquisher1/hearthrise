@@ -320,15 +320,36 @@ Order: name, what it does, current value, requirement or cost, control.
 
 A sentence, present tense, starting with what it does. State whose health, whose mana, whose attack.
 
-1. **Damage:** "Deals 2.5% more damage while below 70% health." The unnamed subject is always the hero wearing it.
-2. **Damage taken:** "Reduces damage taken by 1.5% while above 90% health."
+1. **Damage:** "Deals 2.5% more damage while you are below 70% health." The unnamed subject is always the hero wearing it. Its own state is said to "you": "while you are above 90% health", "while 6 or more enemies attack you".
+2. **Damage taken:** "Reduces damage taken by 1.5% while you are above 90% health."
 3. **Healing:** "Increases healing and shields by 2.5% while …" for a Trait. A healing talent raises healing only.
 4. **Whole party:** "The party deals 2.5% more damage to bosses."
-5. Conditions on an enemy's health read the hero's own target: "while your target is above 70% health". Status conditions name the enemy: "to bleeding enemies". Status names keep their capital: Chilled, Sick.
+5. Conditions on an enemy's health read the hero's own target: "while your target is above 70% health". Status conditions name the enemy: "to Bleeding enemies". Status names keep their capital: Burning, Bleeding, Chilled, Sick, Marked, Armor Break, Shielded.
 6. A drawback is in the same sentence or the next one, never hidden.
 7. Exact thresholds stay wherever the rule has one number. Where the game says "low health", the threshold moves with Risk (below 60% on Careful, 40% on Steady, 23% on Bold, lower for the tank), so write "at low health" and explain it once in a hover: "Low health means within 15% of the point where the party retreats." `talent-rows.js` NEAR_FALL_PM
 
 **A talent** shows, in this order: what it does, current values, cost and cooldown, trade-off, requirement, next rank. Ranks don't make an ability stronger. A rank gives about 0.12% damage or damage reduction to the hero, so the next-rank line says that and nothing more.
+
+### An ability (the owner's wording review, 2026-12-24)
+The description says what happens. The rows say how strong it is. One optional line in italics says when to use it. Never mix the three.
+
+Order: name, "Kind · Weapon", description, Damage or Healing or Shield, what else it does, Damage Type, the status it applies, Cooldown, Mana Cost, Rune, tip.
+
+> **Kindled Edge**
+> Rune Attack · Sword
+> Deals fire damage to a single enemy and inflicts Burning for 6 seconds.
+> Damage 150% of Basic Attack · Damage Type Fire · Applies Burning, 6s · Cooldown 8s · Mana Cost 10
+> *Effective against enemies weak to fire.*
+
+1. Open on the verb: Strikes, Deals, Restores, Grants you, Fires. Speak to "you", "your target", "your party". Never "this hero" or "the caster".
+2. "A single enemy", "all adjacent enemies", "up to 3 adjacent enemies", "enemies in a short line", "your target and surrounding enemies", "you and nearby party members", "a single injured party member". No "a few", "several" or "nearby heroes".
+3. A number that is known is said, and it is a token filled from the ability's own row: `{secs}`, `{hp}`. Never type it. Never "for a few seconds", "a large amount", "soon after".
+4. Name the status and stop: "inflicts Bleed", "applies Chill, reducing their damage". Its hover says what it does. Every status has one name and a capital, and it lights up in the sentence by itself (`src/shell/status-words.js`).
+5. "Increased damage" is enough where a row gives the share.
+6. The tip is one short sentence: "Use it before a heavy attack.", "Save it for low health.", "Strongest against groups of enemies.", "Effective against enemies weak to fire." Leave it out when the rows already say it. No "Best when surrounded" on every area ability.
+7. The line must be true to the code. When the code and a better sentence disagree, the code wins: Protective Ward "can only target heroes without an active shield". `tests/iron-entry.mjs` IE-SAYS holds each line to its row.
+8. A damage type has one name: Fire, Ice, Poison. "Frost" is flavor, as in "a powerful lance of frost".
+9. A new name is checked against every ability, status, Trait and Talent first. "Take Cover" is not "Brace", because a status and a Talent are both Braced.
 
 ### The Traits, rewritten
 `{x}` is the rank's shown value. Conditions checked in `src/data/traits.js`. Three things the game does that the words must keep: a health condition on an enemy reads the hero's own target, even for an area attack; healing Traits also raise shields; the status is named Sick, not poisoned.
@@ -338,44 +359,44 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | File Breaker | Area attacks deal {x}% more damage when they hit 3 or more enemies. |
 | Soft Scale | Deals {x}% more damage to enemies weak to the attack. |
 | Ram's Head | Deals {x}% more damage to enemies that resist the attack. |
-| Worrier | Deals {x}% more damage to bleeding enemies. |
+| Worrier | Deals {x}% more damage to Bleeding enemies. |
 | Snuffed | The party deals {x}% more damage to Chilled enemies. |
-| Last File | Reduces damage taken by {x}% while below 70% health. |
+| Last File | Reduces damage taken by {x}% while you are below 70% health. |
 | Bailey Stand | Reduces damage taken from bosses by {x}%. |
 | Barred Door | Reduces damage taken by {x}% while 2 or more party members are below 70% health. |
 | Tarred Through | Reduces damage taken by {x}% while an enemy is casting a spell. |
 | First Rank | Reduces damage taken by {x}% while your target is above 70% health. |
 | Pyre Tender | Increases healing and shields by {x}% while 2 or more party members are below 50% health. |
-| Empty Wagon | Increases healing and shields by {x}% while below 15% mana. |
+| Empty Wagon | Increases healing and shields by {x}% while you are below 15% mana. |
 | Slack Water | Deals {x}% more damage while the party's health is above 95%. |
 | Goaded | Deals {x}% more damage while 2 or more party members are below 70% health. |
 | Keeper's Carry | Increases healing and shields on allies below 50% health by {x}%. |
-| Full Wick | Spells deal {x}% more damage while above 80% mana. |
+| Full Wick | Spells deal {x}% more damage while you are above 80% mana. |
 | Pauper's Share | Reduces damage taken by {x}% while your healer is below 30% mana. |
 | Floodmark | Reduces damage taken by {x}% while an enemy is casting a spell against you. |
 | Ledge Footing | Deals {x}% more damage while no party member is below 90% health. |
 | Carter's Flight | Reduces damage taken by {x}% while the party's health is below 75%. |
-| Scorched Grip | Deals {x}% more damage while below 70% health. |
+| Scorched Grip | Deals {x}% more damage while you are below 70% health. |
 | Slate Hand | Deals {x}% more damage while an enemy is casting a spell. |
-| Behind the Bar | Increases healing and shields by {x}% while below 50% health. |
-| Banked Coals | Spells deal {x}% more damage while below 30% mana. |
+| Behind the Bar | Increases healing and shields by {x}% while you are below 50% health. |
+| Banked Coals | Spells deal {x}% more damage while you are below 30% mana. |
 | Numbed | Reduces damage taken from Chilled enemies by {x}%. |
 | Long Rite | Increases healing and shields by {x}% while the party's health is below 80%. |
 | Captain's Due | Deals {x}% more damage to bosses. |
 | Raised Colors | The party deals {x}% more damage to bosses. |
-| Crag Shelter | Reduces damage taken by {x}% while below 30% mana. |
+| Crag Shelter | Reduces damage taken by {x}% while you are below 30% mana. |
 | Lime Pit | Deals {x}% more damage to Sick enemies. |
 | Dunn's Warning | Increases healing and shields by {x}% while an enemy is casting a spell. |
 | Early Start | Deals {x}% more damage while your target is above 70% health. |
 | Banded Oath | Reduces damage the party takes by {x}% while 2 or more party members are below 50% health. |
 | Lookout's Promise | Deals {x}% more damage while your tank is below 50% health. |
-| Full Cellar | Increases healing and shields by {x}% while above 80% mana. |
+| Full Cellar | Increases healing and shields by {x}% while you are above 80% mana. |
 | Bottom of the Quiver | Ranged attacks deal {x}% more damage with 50 or fewer arrows left. Requires starting the hunt with 100 or more. |
-| Hask's Bargain | Deals {gain}% more damage while below 90% health, but takes {x}% more damage. |
+| Hask's Bargain | Deals {gain}% more damage while you are below 90% health, but you take {x}% more damage. |
 | Stair Bearer | Increases healing and shields on your tank by {x}% while your tank is below 50% health. |
 | Bolting Team | Deals {x}% more damage while the party's health is below 50%. |
 | Sour Vault | Reduces damage taken from Sick enemies by {x}%. |
-| Packed Ice | Reduces damage taken by {x}% while above 90% health. |
+| Packed Ice | Reduces damage taken by {x}% while you are above 90% health. |
 | Clear Head | Deals {x}% more damage while no enemy is casting a spell against you. |
 | Pruning Cut | Deals {x}% more damage while your target is below 50% health. |
 | Deep Roots | Reduces damage taken by {x}% while any party member is below 70% health. |
@@ -383,12 +404,12 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Liquor Soak | Reduces damage taken by {x}% while 2 or more enemies are casting spells. |
 | Slaked Lime | Spells deal {x}% more damage to enemies weak to them. |
 | Kiln Watch | Increases healing and shields by {x}% while the party's health is below 50%. |
-| Bog Footing | Reduces damage taken by {x}% while below 50% health. |
+| Bog Footing | Reduces damage taken by {x}% while you are below 50% health. |
 | Drowned Oath | Deals {x}% more damage while any party member is below 50% health. |
 | Candle Stub | Increases healing and shields on allies below 30% health by {x}%. |
 | Seam Sense | Deals {x}% more damage while your target is below 30% health. |
 | Hangman's Knot | Reduces damage taken by {x}% while 2 or more party members are below 50% health. |
-| Short Drop | Deals {x}% more damage while below 50% health. |
+| Short Drop | Deals {x}% more damage while you are below 50% health. |
 | Damped Down | Increases healing and shields by {x}% while 2 or more enemies are casting spells. |
 | Ash Walker | Reduces damage taken by {x}% while your target winds up an attack. |
 | Low Beam | Reduces damage taken by {x}% while your target is below 50% health. |
@@ -399,10 +420,10 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Briar Salve | Increases healing and shields on your tank by {x}% while your tank is below 60% health. |
 | Sluice Rush | Deals {x}% more damage while the party's health is below 80%. |
 | Down the Drain | Spells deal {x}% more damage while your target is below 50% health. |
-| High and Dry | Increases healing and shields by {x}% while below 40% mana. |
+| High and Dry | Increases healing and shields by {x}% while you are below 40% mana. |
 | Hue and Cry | Deals {x}% more damage while any party member is below 70% health. |
-| Hayloft | Deals {x}% more damage while your target is marked. |
-| Low Lamp | Spells deal {x}% more damage while below 50% mana. |
+| Hayloft | Deals {x}% more damage while your target is Marked. |
+| Low Lamp | Spells deal {x}% more damage while you are below 50% mana. |
 | Stand Between | Reduces damage taken by {x}% while any party member is below 50% health. |
 | Last Light | Deals {x}% more damage while your healer is below 50% mana. |
 | Spore Dust | Deals {x}% more damage to Sick enemies. |
@@ -436,7 +457,7 @@ A sentence, present tense, starting with what it does. State whose health, whose
 | Drink is low. The next hunt buys from the shop. | Low on Drinks. 12 Thin Carrot Juice left. |
 | Takes 5 h and gives 730 | Turnip Juice ×730 · Duration 5h |
 | Are you sure? [OK] | Disband the party? [Disband] [Cancel] |
-| +2.5% damage below 70% health | Deals 2.5% more damage while below 70% health. |
+| +2.5% damage below 70% health | Deals 2.5% more damage while you are below 70% health. |
 
 ## 13. Words to avoid
 

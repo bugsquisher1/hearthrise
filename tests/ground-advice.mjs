@@ -60,8 +60,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* a cell is 2 seeds of an hour, the table 2 others: two such readings stand within 0.12 of each other */
 export const OFF = 0.17, PICK_OFF = 110, ROAD_OFF = 0.7;
 export const SOLO_HELD = Object.freeze(['bellstone_cut', 'hasks_ford', 'the_icehouse', 'the_slake', 'the_tanyards', 'lime_kilns', 'sallow_moss', 'cobalt_delvings', 'gallowgate']), SOLO_MAX_PM = 1300, SOLO_X_PM = 1400;
-/* what a four's hour at the Sewer keeps four Levels past its band: 976 of 1000 told at fadeSteps 10, 400 at 55 */
-export const FIRST_NIGHT_PM = 800;
+/* what a four's hour at the Sewer keeps four Levels past its band: 918 of 1000 told at fadeSteps 6, 820 at 10, 400 at 55 */
+export const FIRST_NIGHT_PM = 870;
 /* GA-ON: the early road's grounds that share Levels, the earlier first */
 export const ROW_OFF = 45;   // what a stored row may miss a measured one by (ground-pay.mjs --write)
 export const ROAD_ON = Object.freeze([['millrace_sewer', 'meadowbrook_thicket'], ['meadowbrook_thicket', 'wickstead']]);
@@ -239,6 +239,7 @@ export function mutants(w, files) {
     ['an outgrown ground keeps its band top\'s pay past it (no fade, lane/ladder-10-30)', 'GA-STEP', [(h, c) => (Number.isInteger((DANGER_GROUNDS[h] || {}).fadeSteps) && c.level > DANGER_GROUNDS[h].topLevel ? payPm(h, { ...c, level: DANGER_GROUNDS[h].topLevel }) : payPm(h, c)), advise, w, files]],
     /* THE FIRST NIGHT, PLANTED: the Sewer at fadeSteps 55 (400 of its top's hour at Level 13), and a Sewer that never fades */
     ['the Sewer drops to its floor four Levels past its band (fadeSteps 55)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp * 0.5), net: Math.round(p.net * 0.3) } : p)), advise, w, files]],
+    ['the Sewer fades 10 steps a Level past its band, not 6 (a night from Level 7 at 0.86 to 0.94 of v0.3.38\'s Level XP)', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 ? { ...p, xp: Math.round(p.xp / 1.007 ** (4 * (c.level - 9))), net: Math.round(p.net / 1.007 ** (4 * (c.level - 9))) } : p)), advise, w, files]],
     ['the Sewer keeps its pay through the Thicket\'s Levels', 'GA-NIGHT', [moved((h, c, p) => (h === 'millrace_sewer' && c.level > 9 && c.level < 15 ? { ...p, xp: 1400, net: 1150 } : p)), advise, w, files]],
     /* THE THICKET'S FIRST LEVELS WITHOUT ITS entrySteps, PLANTED (the played hour of 2026-12-23 over 1.007 to the power of 28 at 8 and 14 at 9), and its XP alone */
     ['the Thicket pays Levels 8 and 9 no more than its Depth does', 'GA-ON', [moved((h, c, p) => (h === 'meadowbrook_thicket' && c.level < 10 ? { ...p, xp: Math.round(p.xp / 1.007 ** (14 * (10 - c.level))), net: Math.round(p.net / 1.007 ** (14 * (10 - c.level))) } : p)), advise, w, files]],

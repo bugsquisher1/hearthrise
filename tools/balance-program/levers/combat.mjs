@@ -347,7 +347,7 @@ export const COMBAT = [
     ev: 'CONFIRMED (read)' }),
   L('spell.alone', 'spells', 'content', 'The alone rule: a strike lands harder alone', {
     rows: rows('aloneHitPm on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'aloneHitPm')),
-    def: 'a row\'s hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Green Sickness 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast\'s power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)',
+    def: 'a row\'s hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Pestilence 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast\'s power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)',
     range: 'whole permille 1001..4000 on a non-party row that lands blows (abilities.js validate)',
     touches: 'a lone hero\'s kill speed on the moves that carry it; no party moves', out: KILL, f: ['C-SPELL-HIT'],
     tests: [['tests/hunt-core/silent-triggers.mjs', 'alone-rule'], ['tests/hunt-core/conditions.mjs', 'alone-rule-both-paths']], testReads: ['ABILITIES', 'alonePmOf'],
@@ -490,7 +490,7 @@ export const COMBAT = [
     ev: 'CONFIRMED (read)' }),
   L('spell.own-effects', 'spells', 'content', 'Effects typed on a row itself (fx)', {
     rows: rows('fx on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'fx.*')),
-    def: 'the keys a Talent can add, on the row from the start: Dig In gives its heal over 8 s (hotAll, hotMs), Clear Spring takes every harmful effect off each hero it heals (cleanse 9)',
+    def: 'the keys a Talent can add, on the row from the start: Endure gives its heal over 8 s (hotAll, hotMs), Purifying Spring takes every harmful effect off each hero it heals (cleanse 9)',
     range: 'as src/core/hunt/heal-rules.js and the ally kit read the key',
     touches: 'how even a heal is, and which boss effects a party can clear', out: SURVIVE, f: ['C-SPELL-HEAL'],
     perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
@@ -516,7 +516,7 @@ export const COMBAT = [
     ev: 'CONFIRMED (read)' }),
   L('heal.own', 'healing-shielding', 'exception-intentional', 'A weapon type\'s own heal is a share of max HP', {
     rows: rows('healHpPm on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'healHpPm')),
-    def: 'floor(maxHp x healHpPm / 1000) x power on the caster alone: Stand Fast 80 (Sword and Shield, below 60% Health), Bind Wounds 220 (Bow, below 50%), Dig In 240 given over fx.hotMs (Hammer). They took the place of Mend, which every weapon type shared (owner, 2026-12-23: no weapons share skills)',
+    def: 'floor(maxHp x healHpPm / 1000) x power on the caster alone: Stand Fast 80 (Sword and Shield, below 60% Health), Bind Wounds 220 (Bow, below 50%), Endure 240 given over fx.hotMs (Hammer). They took the place of Mend, which every weapon type shared (owner, 2026-12-23: no weapons share skills)',
     range: 'permille 1..1000 (abilities.js validate). Mend was ruled ~11% of max HP every 6 s (Tyler 32-4, 2026-11-21); these are slower and larger',
     touches: 'how long the hero who casts it stands, so falls on Bold and food bought', out: SURVIVE, f: ['C-SPELL-HEAL'],
     perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),

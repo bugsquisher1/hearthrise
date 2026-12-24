@@ -323,12 +323,22 @@ async function presses(db) {
     await yes('and away, its points unspent', () => DO.use(whole, 0), 0, 'used');
     await no('the unfinished copy', 'quote_changed', () => DO.use(third, 0));
     await no('the same build a second time, still unfinished', 'quote_changed', () => DO.use(fifty, 0));
-    await yes('its twin, a few points behind', () => DO.use(fiftyB, 0), 0, 'used');
+    /* one build under two names has one free return; each is free while it is whole, with nothing to choose again */
+    await no('its copy of Level 50', 'quote_changed', () => DO.use(fiftyB, 0));
+    const paid = await costs();
+    await yes('the copy at the price', () => DO.use(fiftyB, paid), paid);
     await yes('its new points spent', () => DO.auto(hand, r1.id), 0);
     await yes('by hand again', () => DO.auto(hand, null), 0);
     const seen = (await yes('away from the finished twin', () => DO.use(whole, 0), 0, 'used')).builds || [], row = (n) => seen.find((b) => b.id === n) || {};
     if (!row(fiftyB).used || row(fifty).used || !row(fifty).learned || !(row(fifty).unspent > 0) || row(a2).used) say('the list says which builds are free to go back to', seen.map(({ id, used, learned, unspent }) => ({ id, used, learned, unspent })));
     await yes('back to the twin, finished', () => DO.use(fiftyB, 0), 0, 'used');
+    const copy = (await yes('whole at 56 under one more name', () => DO.save(hand, null, null, 'Copy'), 0)).id;
+    await yes('away from the copy', () => DO.use(whole, 0), 0, 'used');
+    await yes('the copy while it is whole', () => DO.use(copy, 0), 0, 'used');
+    await yes('away from the copy again', () => DO.use(whole, 0), 0, 'used');
+    await level(58);
+    await no('the copy once it is behind', 'quote_changed', () => DO.use(copy, 0));
+    await yes('the build it copies, as far behind', () => DO.use(fiftyB, 0), 0, 'used');
     /* another account */
     await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [V]);
     const theirs = await press('select public.hr_talent_builds(0)', []);
@@ -395,9 +405,11 @@ const MUTANTS = [
   { name: 'a paid build is no paid reset of the day', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "'talent_reset:paid:' || p_price || ':build:' || p_id", put: "'talent_use_paid:' || p_price || ':build:' || p_id" },
   { name: 'a reset under Level 40 uses up the free one', want: 'TR-PRESS', fn: 'hr_talent_charge(uuid,integer,uuid,text,jsonb,text)', find: "if p_q->>'free' is distinct from 'level' then", put: 'if true then' },
   { name: 'a build left behind is lost', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "set build = v_mine, hearth", put: "set build = '{}'::jsonb, hearth" },
-  { name: 'a copy with points left counts as used', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "p_s->'hearth', v_full, true);", put: "p_s->'hearth', true, true);" },
-  { name: 'a build is judged finished at the Level it was saved', want: 'TR-PRESS', fn: 'hr_talent_use_free(boolean,jsonb,jsonb,integer)', find: '<= (select c.return_unspent', put: '<= 1000 + (select c.return_unspent' },
-  { name: 'a build worn unfinished keeps its free return', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "set used = public.hr_talent_unspent(x.build, x.hearth, (s->>'level')::int, true) = 0, learned", put: 'set used = true, learned' },
+  { name: 'a copy with points left counts as used', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: "p_s->'hearth', v_full and not", put: "p_s->'hearth', true and not" },
+  { name: 'a build is judged finished at the Level it was saved', want: 'TR-PRESS', fn: 'hr_talent_use_free(boolean,boolean,jsonb,jsonb,integer)', find: '<= (select c.return_unspent', put: '<= 1000 + (select c.return_unspent' },
+  { name: 'a build worn unfinished keeps its free return', want: 'TR-PRESS', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "set used = public.hr_talent_unspent(x.build, x.hearth, (s->>'level')::int, true) = 0 and not", put: 'set used = true and not' },
+  { name: 'every copy of a build has a free return of its own', want: 'TR-PRESS', fn: 'hr_talent_copied(uuid,integer,integer,text,jsonb,jsonb)', find: 'select exists (', put: 'select false and exists (' },
+  { name: 'a copy that is whole costs to go back to', want: 'TR-PRESS', fn: 'hr_talent_use_free(boolean,boolean,jsonb,jsonb,integer)', find: 'select (p_learned and', put: 'select (false and' },
   { name: 'another pick writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', /* the pick is asked both ways round, so the fault is both gone */ find: "v_mine->'picks' @> (b.build->'picks') and v_mine->'both' @> (b.build->'both') and (p_name is null or b.name is null or b.name = p_name)\n     and (b.id = (p_s->>'active')::int\n          or (b.learned and b.build->'picks' @> (v_mine->'picks') and b.build->'both' @> (v_mine->'both')", put: "(p_name is null or b.name is null or b.name = p_name)\n     and (b.id = (p_s->>'active')::int\n          or (b.learned" },
   { name: 'another name writes over a saved build', want: 'TR-PRESS', fn: 'hr_talent_keep(uuid,integer,jsonb,text,text,integer,boolean)', find: '(p_name is null or b.name is null or b.name = p_name)', put: 'true' },
   { name: 'a pick switched in town moves the saved build worn', want: 'TR-PRESS', fn: 'hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: 'if v_other and coalesce(v_worn, p_weapon) = p_weapon then', put: 'if false then' },

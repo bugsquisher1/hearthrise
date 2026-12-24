@@ -30,7 +30,7 @@
 //   hall    a keyed hall's boss (Lord Krell, the hall's party fit): the bar check. The ramp is the hall's clock: a party that cannot keep
 //           up its damage meets a boss that hits harder every minute, and one that only stacks damage meets his pressure.
 //           FITTED (lane/hall-formula, 2026-11-23) as the bar check behind a hall's switch (src/core/hunt/hall-formula.js), at the band's
-//           FLOOR, the Level a key holder first walks in and the Level the hall card speaks for: x26 HP, x2.05 blow, to-hit +0.45, defense
+//           FLOOR, the Level a key holder first walks in and the Level the hall card speaks for: x27 HP, x2.05 blow, to-hit +0.45, defense
 //           and evasion x2.3, a blow held to 65% of the floor hero (tools/balance-program/redesign/halls/hall-bench.mjs, krell-after.txt).
 //           RE-FITTED on the hunting grounds' damage (Tyler 2026-12-24). His ramp is 200 a minute to x3: a party a gear tier under takes
 //           longer, so it meets a harder boss and loses (10% at the floor; at 60 a minute it won as often as one in its own tier)
@@ -44,7 +44,7 @@
 
 export const BOSS_KINDS = Object.freeze({
   ground: Object.freeze({ role: 'elite', hpPpm: 3125000, blowPpm: 1100000, xpPpm: 1043478, hitPm: 0, defensePm: 1000, armorPm: 500, floorCapPm: 330, rampPm: 40, rampCapPm: 1400 }),
-  hall: Object.freeze({ role: 'elite', hpPpm: 26000000, blowPpm: 2050000, xpPpm: 1043478, hitPm: 450, defensePm: 2300, armorPm: 500, floorCapPm: 650, rampPm: 200, rampCapPm: 3000 }),
+  hall: Object.freeze({ role: 'elite', hpPpm: 27000000, blowPpm: 2050000, xpPpm: 1043478, hitPm: 450, defensePm: 2300, armorPm: 500, floorCapPm: 650, rampPm: 200, rampCapPm: 3000 }),
   keeper: Object.freeze({ role: 'elite', hpPpm: 3125000, blowPpm: 1100000, xpPpm: 1043478, hitPm: 0, defensePm: 1000, armorPm: 500, floorCapPm: 330, rampPm: 100, rampCapPm: 1800 }),
   add: Object.freeze({ role: 'elite', hpPpm: 500000, blowPpm: 2000000, xpPpm: 1043478, hitPm: 450, defensePm: 2000, armorPm: 500, floorCapPm: 400, rampPm: 0, rampCapPm: 1000 }),
 });

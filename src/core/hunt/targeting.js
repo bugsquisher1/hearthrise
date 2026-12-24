@@ -120,7 +120,7 @@ export function followed(inst, u) {
 /* HOW FAR monster `m` counts from `u` when a Target setting ties: the squared distance, but A SHIELDED BOSS STANDS BEHIND HIS ADDS
    (boss-phases.js guardPmOf): he counts at the corner of his ring of tiles, and an add as near goes first. Without it one tile decided a
    fight: Captain Hask beside a tank that stood at Krell's corner was fought or ignored to the end by which tile he had stopped on. */
-const farOf = (inst, u, m) => (isMonster(m) && guardPmOf(inst, m) < 1000 ? 2 * cheb(m, u) ** 2 + 0.5 : dist2(m, u));
+const farOf = (inst, u, m) => (isMonster(m) && guardPmOf(inst, m) < 1000 ? 2 * cheb(m, u) ** 2 + 1 : dist2(m, u));
 
 /** Ordered targets for `unit` by its Target setting (TG-01). `settings.tmode` overrides the unit's own. */
 export function pickTargets(inst, unit, settings) {

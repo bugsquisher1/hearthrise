@@ -125,7 +125,7 @@ async function roomArm(db, M) {
       const k = ratioAt(F) * (keeper ? 1 : share);
       /* HP and blow: the formula's x the depth x the room's share (within a point: the oracle's power walks another order); the rest the formula's */
       /* its armor is its reach's, a share of a hero's blow (Tyler 2026-12-24), and its health is written net of it */
-      const armor = M.MR.REACH_ROLES[mix.reach].armor, hp = (s.hp * k * R.hpPm * (1 - armor)) / 1000, atk = (s.atk * k * R.blowPm) / 1000;
+      const armor = M.MR.REACH_ROLES[mix.reach].armor, hp = (s.hp * k * R.hpPm * (1 - armor)) / 1000, atk = (s.atk * k * R.monsterBlowPm) / 1000;
       if (row.armorPm !== Math.round(1000 * armor)) bad.push(`TC-ROOM floor ${F}: ${id} wears armor ${row.armorPm}, not its reach's ${1000 * armor}`);
       if (Math.abs(row.hp - Math.max(1, Math.round(hp))) > 1 || Math.abs(row.atk - Math.max(1, Math.round(atk))) > 1) {
         bad.push(`TC-ROOM floor ${F}: ${id} stands ${row.hp} HP / atk ${row.atk}, not the formula's ${keeper ? 'keeper' : mix.role} at Level ${L} x ${k.toFixed(4)} (${Math.round(hp)} / ${Math.round(atk)})`); }

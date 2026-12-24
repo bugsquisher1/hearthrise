@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crop, decodePNG } from '../world-art/png.mjs';
 import { ATLAS_SETS, MASK_SETS } from '../../src/data/world/atlas-sets.js';
-import { sheetOf } from '../../src/data/world/art-budget.js';
+import { openManifest, sheetOf } from '../../src/data/world/art-budget.js';
 import { HUNT_ART_ALIAS, HUNT_WALK_ART } from '../../src/data/monster-art.js';
 import { OUTFITS, OUTFIT_VERSIONS } from '../../src/data/hunt-outfits.js';
 import { DYE_COUNT } from '../../src/data/outfits.js';
@@ -22,7 +22,7 @@ const HEARTH = [412, 424, 200, 120];   // of assets/brand/hearth-square.png: the
 
 const sheets = new Map();
 const png = (file) => { if (!sheets.has(file)) sheets.set(file, decodePNG(readFileSync(file))); return sheets.get(file); };
-const manifest = (set) => JSON.parse(readFileSync(join(WORLD, `atlas-${set}.json`), 'utf8')).sprites;
+const manifest = (set) => openManifest(JSON.parse(readFileSync(join(WORLD, `atlas-${set}.json`), 'utf8'))).sprites;
 
 /* the first standing frame that faces front */
 function standing(set, row, box) {

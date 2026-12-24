@@ -59,7 +59,7 @@ async function load(root) {
   M.terrain = await imp('src/data/world/terrain.js');
   M.mapc = await imp('src/world/core/map-compile.js');
   M.sets = await imp('src/data/world/atlas-sets.js');
-  M.classes = await imp('src/data/monster-classes.js');
+  M.audit = await imp('src/data/monster-audit.js');
   M.tut = await imp('src/data/hunt-tutorial.js');
   M.hunts = await imp('src/data/hunts.js');
   M.danger = await imp('src/data/danger.js');
@@ -507,7 +507,7 @@ const cases = {
     return null;
   },
   'formation-rows': (M) => {
-    const bad = M.classes.auditRoster(M.MONSTERS);
+    const bad = M.audit.auditRoster(M.MONSTERS);
     if (bad.length) return 'roster audit: ' + bad.join('; ');
     for (const id of SEWER) {
       const m = M.MONSTERS[id];

@@ -434,7 +434,7 @@ export const ABILITIES = Object.freeze([
     hitPm: 800, base: [7, 13] }),
   ab({ id: 'full_circle', n: 'Full Circle', type: 'area', takes: 'turning_cut', disciplines: ['scythe'], lane: 'offense', cdMs: 8000, mana: 8, unlock: 5, target: 'ring',
     maxHits: 8, hitPm: 500, base: [3, 6], vsStatus: { status: 'pulled', pm: 1600 } }),
-  ab({ id: 'shackle', n: 'Shackle', type: 'control', disciplines: ['scythe'], lane: 'offense', cdMs: 14000, mana: 10, unlock: 12, target: 'enemy', reach: 3, links: 4,
+  ab({ id: 'shackle', n: 'Shackle', type: 'control', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, unlock: 12, target: 'enemy', reach: 3, links: 4,
     status: 'shackled', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'gather_in', n: 'Gather In', type: 'recovery', takes: 'mend', disciplines: ['scythe'], lane: 'support', cdMs: 14000, mana: 10, target: 'self',
     selfStatus: 'gather_in', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),

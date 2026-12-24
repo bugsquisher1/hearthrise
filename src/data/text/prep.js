@@ -56,7 +56,7 @@ export const PREP_TEXT = Object.freeze({
   fights_weapon_shield: 'Weapon: {weapon} and {shield}',
   fights_none: 'Weapon: None',
   fights_tank: 'Requires a sword and a shield',
-  fights_melee_dps: 'Requires a sword, hatchets, a hammer or a club (no shield)',
+  fights_melee_dps: 'Requires a sword, hatchets, a hammer, a club or a scythe (no shield)',
   fights_ranger: 'Requires a bow or a crossbow',
   fights_skirmisher: 'Requires a javelin',
   fights_mage: 'Requires a wand or a grimoire',

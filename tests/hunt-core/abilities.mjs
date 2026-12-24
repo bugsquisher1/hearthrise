@@ -1345,7 +1345,7 @@ const mutants = [
   { name: 'a parried swing lands', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/damage.js', "      if (spendFlag(u, 'parry', sc)) {", '      if (false) {']] },
   { name: 'a parry is never spent', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/status.js', '  unit.statuses = list.filter((s) => s !== st);\n', '']] },
   { name: 'a parried wind-up lands', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/monster-spells.js', "  const parried = struck.length > 0 && spendFlag(u, 'parry', sc);", '  const parried = false;']] },
-  { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? near : near.filter((m) => !holds(m, row.status));', '      const fresh = near;']] },
+  { name: 'Parry lands on a target still Parried', case: 'parry-spends-the-next-blow', edits: [['src/core/hunt/abilities.js', '      const fresh = landsBlow(row) || !row.status ? at : at.filter((m) => !holds(m, row.status));', '      const fresh = at;']] },
   { name: 'Parried outlives its 2s', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 4000,"]] },
   { name: 'Parried misses a 2s wind-up again', case: 'parry-spends-the-next-blow', edits: [['src/data/statuses.js', "key: 'parried', durationMs: 2100,", "key: 'parried', durationMs: 2000,"]] },
   { name: 'Gash bleeds nothing', case: 'gash-cuts-the-ring', edits: [['src/data/abilities.js', "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4], status: 'bleed',", "target: 'ring', maxHits: 8, hitPm: 400, base: [2, 4],"]] },

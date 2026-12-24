@@ -191,8 +191,10 @@ const MUTANTS = [
     "for (const p of points) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + tone('light-' + p.tint);", "for (const p of points) sig += '|' + p.r;", /^PB-PIX/, 'pix'],
   ['a still picture painted every frame (old-laptop player 10-31: 37% of a fast core, 99% at 4x CPU, the picture changing in 1% of samples)', 'src/world/render/canvas-backend.js',
     'const changed = frameChanged(list, fv);', 'const changed = (frameChanged(list, fv), true);', /^PB-IDLE/, 'pix'],
+  ['a frame held although the ground under it changed (its turn left out of the frame)', 'src/world/render/canvas-backend.js',
+    '    s.add(floorTurn);\n', '', /^PB-(PIX|VIEW)/, 'pix'],
   ['a frame held although a unit\'s bar, float, effect or name moved (only the sprites compared)', 'src/world/render/canvas-backend.js',
-    '    s.add(list);\n', '    s.add(list.sprites);\n', /^PB-PIX/, 'pix'],
+    '    s.add(Object.assign({}, list, { decals: null }));\n', '    s.add(list.sprites);\n', /^PB-PIX/, 'pix'],
   ['a frame held although a corpse tone changed (its field left out of the walk)', 'src/world/render/frame-sig.js',
     "      if (k === UNDRAWN) { put(!!v[k]); continue; }\n", "      if (k === UNDRAWN || k === 'grey') continue;\n", /^PB-PIX/, 'pix'],
   ['the ground composed again on every paint of a camera that stands', 'src/world/render/canvas-backend.js',
@@ -467,6 +469,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
   let hx = 20, hy = 18, rx = 14, t = 0;
   /* sorted: the book's order is the order its manifests arrived in, so without this a slow runner's effect was a Common sprite whose sheet the ground draws anyway (v0.2.92 perf-3) */
   const fxId = Object.keys(book.sprites).sort().find((k) => book.sprites[k].anims && book.sprites[k].anims.play);
+  const flatId = Object.keys(book.sprites).sort().find((k) => book.sprites[k].layer === 'decal');
   /* the hero stands and only one thing in the frame moves: every kind of thing a frame draws (a held frame must not miss it) */
   const only = (i) => {
     const s = {};
@@ -477,6 +480,7 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (i >= 260 && i < 275) s.alpha = (275 - i) / 15;
     if (i >= 275 && i < 290) s.recoil = [i % 2, 0];
     if (i >= 290 && i < 300) s.grey = (i - 290) / 10;
+    if (i >= 305) s.props = [{ id: flatId, x: 22 + (i % 2), y: 18, anim: 'idle' }];   // flat art moved on the ground: only the decals change
     return s;
   };
   const framesAt = (i) => {
@@ -487,10 +491,10 @@ const PIX_PAGE = `<!doctype html><html><head><link rel="stylesheet" href="/src/s
     if (i > 150 && i < 190) { hx += 0.04; hy += 0.02; }   // ...and the hero's lamp walks across a view that stands still
     if (i === 195) { hx = 20; hy = 18; }
     const o = only(i);
-    return { hero: { x: hx, y: hy, anim: (i >= 40 && i < 80) || (i > 150 && i < 190) ? 'walk' : 'idle', dir: 'e' }, floats: o.floats, fx: o.fx,
+    return { hero: { x: hx, y: hy, anim: (i >= 40 && i < 80) || (i > 150 && i < 190) ? 'walk' : 'idle', dir: 'e' }, floats: o.floats, fx: o.fx, props: o.props,
       units: [{ id: 'drain_rat', x: rx, y: 19, anim: i >= 100 && i < 140 ? 'walk' : 'idle', dir: 'e', bar: o.bar, plate: o.plate, alpha: o.alpha, recoil: o.recoil, grey: o.grey }, { id: 'drain_rat', x: 23, y: 17, anim: 'idle', dir: 's' }], t };
   };
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 315; i++) {
     const state = framesAt(i);
     a.sync(state); b.sync(state);
     const pa = px('a'), pb = px('b');

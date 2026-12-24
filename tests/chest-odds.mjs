@@ -101,7 +101,7 @@ async function spreads(db, M, { keys }) {
 
 async function finds(db, M, { own }) {
   const bad = [], fams = (await q(db, "select family from public.hr_chest_weapons where key_id = 'bronze' order by family")).map((r) => r.family);
-  if (fams.length !== 7) return ['CO-4 CONTROL: a Bronze Key has ' + fams.length + ' weapon types, not 7'];
+  if (fams.length !== 10) return ['CO-4 CONTROL: a Bronze Key has ' + fams.length + ' weapon types, not 10'];
   for (const [list, worn] of [[fams, 'sword'], [fams, null], [['heavy', 'medium', 'light'], 'medium'], [['heavy', 'medium', 'light'], null]]) {
     const n = Object.fromEntries((await q(db, "select public.hr_chest_roll($1, 0, n, 1000000, $2, $3::text[])->>'family' as f, count(*)::int as c from generate_series(1, $4) n group by 1", [UID, worn, list, N])).map((r) => [r.f, r.c]));
     for (const s of M.O.sharesOf(list, worn, own)) {

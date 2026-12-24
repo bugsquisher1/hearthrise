@@ -14,6 +14,7 @@
 //
 // Display only: a press opens Configure Action or sends the one slot intent the caller owns (iron-bar.js).
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/ability.js';
 import '../../data/text/late/ironhud.js';
 import { cooldownOf } from '../../hunt-view/cast-view.js';
 import { ABILITIES, abilitySkill, landsBlow, shells, partyOnly } from '../../data/abilities.js';
@@ -185,6 +186,11 @@ export function effectRows(k) {
     + (self && self.thorns ? IK.row(t('ironhud.to_attackers'), t('ironhud.of_basic', { pct: thornPct(self, k.version) })) + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (self && self.castPm ? IK.row(t('ironhud.next_cast', { action: nextCastName(self) }), more(self.castPm)) + (self.gathers ? IK.row(t('ironhud.per_hit_taken'), t('ironhud.adds_up_to', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }), { sub: true }) : '')
       + IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
+    /* a readied swing (core/hunt/drag.js), and what a curse gives back */
+    + (self && (self.feedsPm || self.shellsPm) ? IK.row(t(self.feedsPm ? 'ironhud.heal_per_enemy' : 'ironhud.shield_per_enemy'), t('ironhud.of_health', { pct: (self.feedsPm || self.shellsPm) / 10 })) : '')
+    + (self && self.stallsMs ? IK.row(t('ability.delays'), secsWord(self.stallsMs)) : '')
+    + (self && self.drinksPm ? IK.row(t('ironhud.healing'), t('ironhud.of_curses', { pct: self.drinksPm / 10 })) : '')
+    + (self && (self.feedsPm || self.shellsPm || self.stallsMs || self.drinksPm) ? IK.row(t('ironhud.lasts'), secsWord(self.durationMs), { sub: true }) : '')
     + (r.costHpPm ? IK.row(t('ironhud.health_cost'), t('ironhud.of_health', { pct: r.costHpPm / 10 })) : '')
     + (r.sheds ? IK.row(t('ironhud.enemies_attack'), t('ironhud.other_heroes', { secs: secsNum(self.durationMs) })) : '')
     + (r.fx && r.fx.cleanse > 0 ? IK.row(t('ironhud.removes'), t('ironhud.harmful')) : '')

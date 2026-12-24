@@ -121,7 +121,7 @@ export const ROADS = Object.freeze([
     [opt('opening_cut', 'Opening Cut', [fx('fresh', 2600)]), opt('ready_blade', 'Ready Blade', [fx('counter', -2000)])],
     vow('single_combat', 'Single Combat', [fx('type', 4500, 'primary')], [fx('type', -1500, 'area')]), [0, 0], ['crit', 'health', 'guard']),
   road('crosswind', 'sword', 'Crosswind', 'Area Damage', [fx('type', 200, 'area')],
-    [opt('wide_stance', 'Wide Stance', [fx('type', 1600, 'area')]), opt('turning_step', 'Turning Step', [fx('taken', -500)])],
+    [opt('wide_stance', 'Wide Cut', [fx('type', 1600, 'area')]), opt('turning_step', 'Turning Step', [fx('taken', -500)])],
     [opt('flat_of_the_blade', 'Flat of the Blade', [fx('foeDealt', -200)]), opt('back_cut', 'Back Cut', [fx('basic', 900)])],
     vow('light_harness', 'Light Harness', [fx('dealt', 800)], [fx('hp', -1500)]), [0, 1], ['crit', 'guard', 'health']),
   road('blood_debt', 'sword', 'Blood Debt', 'Self-Healing', [fx('taken', -60), fx('recov', 200)],

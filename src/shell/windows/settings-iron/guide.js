@@ -29,7 +29,7 @@ import { keyLabel } from '../../launcher.js';
 import { keyFor } from './keys.js';
 
 /* topic: [sentences, rows]. A row whose value is a key or a list of the rules' is written in `said` below. */
-const TOPICS = Object.freeze({ fight: [2, 0], away: [2, 0], stamina: [1, 2], depth: [2, 3], talents: [3, 0], weapon: [1, 5], food: [3, 0], bar: [3, 0], loot: [3, 2], gold: [1, 2],
+const TOPICS = Object.freeze({ fight: [2, 0], away: [2, 0], stamina: [1, 2], depth: [2, 3], talents: [3, 0], weapon: [1, 6], food: [3, 0], bar: [3, 0], loot: [3, 2], gold: [1, 2],
   armor: [2, 3], farm: [2, 3], levels: [2, 0], work: [3, 1], training: [3, 4], tower: [3, 5], chest: [3, 3], recruits: [2, 0], death: [2, 3] });
 const HOUR = 3600000, pct = (pm) => dec(pm / 10), times = (pm) => dec(pm / 1000);
 

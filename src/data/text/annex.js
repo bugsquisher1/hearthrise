@@ -336,7 +336,7 @@ export const ANNEX_TEXT = Object.freeze({
   ld_arm_grimoire: 'Grimoire',
   ld_arm_casts: 'Wand or Grimoire',
   ld_arm_restoration: 'Staff',
-  ld_arm_melee: 'Sword, Axes, Hammer or Club',
+  ld_arm_melee: 'Sword, Axes, Hammer, Club or Scythe',
   ld_arm_other: 'a different weapon',
   ld_level: 'Level {n}',
   ld_normal: 'Normal',

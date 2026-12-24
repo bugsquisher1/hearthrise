@@ -134,12 +134,16 @@ export function roadHeal(u, c) {
 export const roadShare = (u, k) => (BP + u.roads[k]) / BP;
 
 /** WRITE HERO UNIT `u`'S TALENTS at a boundary (syncParty): `r`, its record of partyRoads, or null; `maxHp`, its maximum Health
-    without them (raise-only in a hunt, as a Level's is). */
+    without them. A raise only ever lifts the bar (a Level's is raise-only in a hunt); a Vow's cost lowers it, and Health above it goes. */
 export function syncRoads(u, r, maxHp) {
   if (r) u.roads = r; else if (u.roads) delete u.roads;
   const mods = moveModsOf(r);
   if (mods) u.moveMods = mods; else if (u.moveMods && r) delete u.moveMods;
-  if (r && r.hp) u.maxHp = Math.max(u.maxHp, Math.round(maxHp * roadShare(u, 'hp')));
+  if (r && r.hp) {
+    const top = Math.round(maxHp * roadShare(u, 'hp'));
+    u.maxHp = r.hp < 0 ? top : Math.max(u.maxHp, top);
+    u.hp = Math.min(u.hp, u.maxHp);
+  }
 }
 
 /** The Talents of the party as it stands, on every hero in the world, once each is synced at a boundary (combat-sim.js). */
@@ -162,6 +166,7 @@ function moveModsOf(r) {
   if (m) return m;
   m = {};
   for (const a of Object.values(ABILITIES)) {
+    /** @type {{ cdPm?: number, statusMs?: number, turnsMs?: number, spreadPm?: number, guardPm?: number, coverPm?: number }} */
     const o = {};
     if (r.counter && a.counter) o.cdPm = Math.round(r.counter / 10);
     if (r.control && a.type === 'control') {

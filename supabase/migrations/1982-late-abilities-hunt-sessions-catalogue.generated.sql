@@ -8,7 +8,7 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: 6fc3b292dd508897c8670be936f5417de565fa852367f2e8e5a16e7e5f1e1ba9
+--   digest: bb417ca6f30bf2fa028e1496d09e08cf061094c4a4a07af053562c329e41481d
 --   68 supplies, 236 hunts (named + training), 46 limits, 23 end reasons,
 --   1537 vendor values, 53 store supplies paid per use, 5 target modes,
 --   4 lanes, 91 abilities, 10 action-set options, 37 hunt grounds
@@ -1266,7 +1266,7 @@ insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana
   ('rime_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_ice_rune', 0, true, 9, null, 'flame_strike'),
   ('rime_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_ice_rune', 3, true, 40, null, 'flame_volley'),
   ('rimed_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_ice_rune', 0, true, 16, null, 'kindled_edge'),
-  ('shackle', array['scythe']::text[], 'offense', 14000, 10, null, 0, true, 60, null, null),
+  ('shackle', array['scythe']::text[], 'support', 14000, 10, null, 0, true, 60, null, null),
   ('shelter', array['shield']::text[], 'support', 30000, 25, 'chalked_earth_rune', 0, true, 2, null, null),
   ('shield_bash', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 6, null, 'power_strike'),
   ('shield_brace', array['javelin']::text[], 'support', 14000, 10, null, 0, true, 53, null, null),

@@ -327,6 +327,9 @@ export const CLIENT_RPCS = Object.freeze({
   hr_friend_link_redeem: 'a new account arriving by a friend’s link becomes that account’s friend, once, nothing else moving (friend-link.js redeem)',
   hr_presence_quiet_set: 'quiet presence for every hero of the account (friend-link.js setQuiet)',
   hr_contact_set: 'who may whisper to the account and who may invite it, each everyone, friends or nobody (friend-link.js setContact)',
+  hr_discord_show_set: 'may the Discord bot name this account’s heroes, a yes/no (friend-link.js setDiscordShown)',
+  hr_discord_code_new: 'a one-time code to link a Discord account, made by the server; names the slot alone (friend-link.js newDiscordCode)',
+  hr_discord_unlink: 'ends this account’s own Discord link (friend-link.js endDiscordLink)',
   hr_ground_presence: 'the other parties hunting a ground, by leader, clan tag and size, a read (ground-presence.js presenceOf)',
   hr_social_poll: 'the social read plus stamping this account’s own open characters present (slots only) and how many characters are playing, of how many accounts, with their lines by activity, counts only, in one request (SocialSession._presence; 2027-02-17-social-poll.sql, 2027-05-05-players-online-by-activity.sql, 1114-players-online-accounts.sql)',
   /* Report #78 (2027-03-26-signout-presence.sql): no argument at all; the server reads the account from the token. */

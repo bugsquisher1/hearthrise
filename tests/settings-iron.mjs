@@ -21,6 +21,8 @@
 //   ST-10 in the background: what ended, died, was found or filled is told once each, as the alert picks say, and only with the browser's leave
 //   ST-13 Show Online Status, Whispers From and Invitations From: not to be pressed before the server has said how they
 //         stand ("Connecting…"); a press asks, moves only with the answer, and a refusal puts it back and says so; Friends shows the same Show Online Status
+//   ST-15 the Discord section: only where the server knows it; the switch moves with the answer; a linking code shows once asked for and goes
+//         when the account is linked, when the page is left, and when the server says no
 //   ST-14 the team's switch and the player's own: turned on for everyone (status.json `ui`), a computer that never picked opens the new interface at
 //         once; Interface Style takes it to today's and back; turned off for everyone, a page in play is today's within a check, and says nothing of a choice
 //   ST-7  the switch off: the live window as it was, and the new sheet and body never asked for
@@ -67,7 +69,7 @@ function pure() {
   }
   for (const id of homes) if (!ROWS[id]) fails.push('ST-1 a page names a setting that is not one: ' + id);
   for (const p of PAGES) for (const s of p.sections) if (s.scope !== null && !SCOPES.includes(s.scope)) fails.push('ST-1 a section is no one\'s: ' + p.id + ' ' + s.id);
-  for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay', 'social.online', 'social.whispers', 'social.invites'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language, the recording or the privacy picks');
+  for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay', 'social.online', 'social.whispers', 'social.invites', 'social.discord', 'social.link'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language, the recording or the privacy picks');
   const loot = ROWS['loot.ground'];
   if (!homes.includes('loot.ground') || JSON.stringify(loot.options.map((o) => o.value)) !== JSON.stringify(GROUND_LOOT) || loot.default !== groundLootOf(null) || loot.bind.field !== 'groundLoot') fails.push('ST-1 Show Loot is not the loot feed\'s own pick');
   if (KEEP.length !== 6) fails.push('ST-1 KEEP is ' + KEEP.join());
@@ -426,6 +428,37 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
+    if (runs('ST-15')) {
+      const { ctx, page, errors, s, up } = await open({ viewport: SIZES[0], before: iron, mutateEnv: (e) => { town(e); e.presence = { quiet: false, whispers: 'everyone', invites: 'everyone' }; } });
+      if (!up || !(await openSettings(page))) fails.push('ST-15 Settings did not open');
+      else {
+        const { pushEnvelope } = await import('./_alpha-windows.mjs');
+        const look = () => page.evaluate((w) => { const q = (x) => document.querySelector(w + x), b = q('[data-hs-act="discord"]'), sw = q('[data-sid="social.discord"]'), c = q('.si-code'); return [sw ? sw.getAttribute('aria-checked') : 'none', b ? b.textContent.trim() : 'none', c ? c.textContent : ''].join('|') + ' ' + ((q('[data-said="discord"]') || {}).textContent || ''); }, W);
+        const want = async (what, is) => { const r = await look(); if (!(is instanceof RegExp ? is.test(r) : r.trim() === is)) fails.push('ST-15 ' + what + ': ' + JSON.stringify(r)); };
+        await cat(page, 'social');
+        await want('a server that does not know Discord', 'none|none|');
+        Object.assign(s.env.presence, { discord: true, discord_linked: false });
+        await pushEnvelope(page, s); await page.waitForTimeout(300);
+        await want('as the server says', 'true|Get Linking Code|');
+        let no = false;
+        const answers = (put) => (b) => (no ? { ok: false, error: 'rate_limited' } : Object.assign({ ok: true }, put(b)));
+        s.answer = Object.assign({}, s.answer, { hr_discord_show_set: answers((b) => { s.env.presence.discord = b.p_on; return { envelope: s.next() }; }), hr_discord_code_new: answers(() => ({ code: 'ABCD2345' })),
+          hr_discord_unlink: answers(() => { s.env.presence.discord_linked = false; return { envelope: s.next() }; }) });
+        const press = async (q) => { await page.click(W + q); await page.waitForTimeout(400); };
+        await press('[data-sid="social.discord"]'); await want('turned off', 'false|Get Linking Code|');
+        no = true; await press('[data-hs-act="discord"]'); await want('a refusal', /^false\|Get Linking Code\| \S/);
+        no = false; await press('[data-hs-act="discord"]'); await want('a code asked for', 'false|Get Linking Code|ABCD2345');
+        await shot(page, 'settings-discord');
+        await cat(page, 'display'); await cat(page, 'social'); await want('the page left and opened again', 'false|Get Linking Code|');
+        await press('[data-hs-act="discord"]');
+        s.env.presence.discord_linked = true; await pushEnvelope(page, s); await page.waitForTimeout(300);
+        await want('linked in Discord', 'false|Unlink|');
+        await press('[data-hs-act="discord"]'); await want('unlinked', 'false|Get Linking Code|');
+      }
+      if (errors.length) fails.push('ST-15 console errors: ' + errors.slice(0, 2).join(' | '));
+      await ctx.close();
+    }
+
     if (runs('ST-14')) {
       let said = 'iron';
       const { ctx, page, errors, up } = await open({ viewport: SIZES[0], mutateEnv: town, before: async (pg) => {
@@ -464,6 +497,8 @@ async function checks(overrides, shots, opts) {
 }
 
 const MUTANTS = [
+  ['ST-15 the code stays once the account is linked', 'src/shell/windows/settings-iron/discord.js', 'v.code && !linked(ctx)', 'v.code'],
+  ['ST-15 a server that has no Discord yet shows the section', 'src/shell/windows/settings-iron.js', "p.sections.filter((s) => s.part !== 'discord' || s.rows.every((id) => visible(ctx, ROWS[id])))", 'p.sections'],
   ['ST-2 Viewed Hero Only shows everyone', 'src/hunt-view/scene-read.js', "textFrom !== 'me' ||", "textFrom !== 'nobody' ||"],
   ['ST-3 the foot is under the page', 'src/styles/iron-settings.css', 'height: 640px;', 'height: 1640px; flex-shrink: 0 !important;'],
   ['ST-4 a preset leaves whose text as it was', 'src/shell/windows/settings-iron/combat.js', "ctx.character.setResidue('textFrom', p.from);", ''],

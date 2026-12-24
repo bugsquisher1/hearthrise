@@ -1,8 +1,9 @@
 // ════════════════════════════════════════════════════════════════════════
 // services/discord-bot/handler.js — ONE DISCORD INTERACTION IN, ONE ANSWER OUT.
 //
-// Discord POSTs every slash command here and waits three seconds. There is no gateway connection and no bot token in this process: Discord signs
-// each request with the application's Ed25519 key, and that signature is the only thing that opens this door.
+// Discord POSTs every slash command here and waits three seconds. There is no gateway connection: Discord signs each request with the
+// application's Ed25519 key, and that signature is the only thing that opens this door. It is also the only thing that says who pressed: /link trusts
+// the member id inside a signed body and nothing else.
 //
 // WHY THIS FUNCTION RUNS WITHOUT THE GATEWAY'S JWT CHECK. Discord cannot send a Supabase token, so services/discord-bot/ deploys on its own
 // (tools/discord-bot.local.mjs) and not from supabase/functions/, where every function must have the check on. What stands in its place, in order:
@@ -16,12 +17,14 @@
 // THE ONE OTHER CALLER is our own database, when a moment is due or the leaderboard is ten minutes old (./feed.js, ./board.js): its mark is checked in the signature's place, its body is never read, and
 // all it can do is make the bot look for what to write. It answers nothing about a player.
 //
-// It holds no player secret, writes nothing in the game and logs no name. `deps` is everything outside this file, so tests/discord-bot.mjs plays
-// the shipped code: { config: { publicKey, guild, quiet: [ids], key }, ask(what, name), take(told, more), send(message, file), pin(message, file), book, art, now() }.
+// It holds no player secret, changes nothing in the game but a player's own Discord link, and logs no name. `deps` is everything outside this file, so tests/discord-bot.mjs plays
+// the shipped code: { config: { publicKey, guild, quiet: [ids], key }, ask(what, name), take(told, more), send(message, file), pin(message, file),
+// link(member, code), rolesTake(done), role(on, member, roleId), book, art, now() }.
 // ════════════════════════════════════════════════════════════════════════
 import { COMMANDS, answer, suggest } from './commands.js';
 import { board } from './board.js';
 import { isOurs, tell } from './feed.js';
+import { syncRoles } from './roles.js';
 import { parcel } from './words.js';
 
 export const MAX_BODY = 32 * 1024, MAX_SKEW_S = 300;
@@ -72,10 +75,11 @@ function say(data, hidden, file) {
   return new Response(body, { status: 200, headers });
 }
 
-/* the database's call: what is due goes to the feed, then the leaderboard is written again */
+/* the database's call: what is due goes to the feed, then the leaderboard is written again and the earned roles are put right */
 async function ours(deps) {
   const told = (await tell(deps)).length, post = await board(await deps.ask('board', null), { ...deps, now: deps.now() });
-  return json({ ok: true, told, board: post ? await deps.pin(post.message, post.file) : false });
+  const pinned = post ? await deps.pin(post.message, post.file) : false;
+  return json({ ok: true, told, board: pinned, roles: await syncRoles(deps) });
 }
 
 export async function handle(req, deps) {
@@ -105,11 +109,11 @@ export async function handle(req, deps) {
 
   const name = i.data && i.data.name, options = (i.data && i.data.options) || [];
   if (!COMMANDS.some((c) => c.name === name)) return typing ? choices([]) : say("I don't know that one.", true);
-  const typed = String((options.find((o) => o.name === 'name') || {}).value || '').slice(0, 100);
+  const typed = String((options.find((o) => o.name === 'name' || o.name === 'code') || {}).value || '').slice(0, 100);
   if (typing) return choices(suggest(deps.book, name, typed));
 
   const user = String((i.member && i.member.user && i.member.user.id) || '');
   if (tooMany(user, deps.now())) return say('Easy. Give me a minute.', true);
-  const said = await answer(deps, name, typed);
+  const said = await answer(deps, name, typed, user);
   return say(said.data, said.hidden, said.file);
 }

@@ -21,9 +21,13 @@
 //   DB-TOLD     a moment Discord refused is not reported told, and the round stops there; the leaderboard's message is edited, never sent anew
 //   DB-FEED     on the chain: off until switched on; what was already done is never told; each moment once; a sealed find waits for its player;
 //               a hero that hides after the moment is left out; an account's fifth in an hour waits; a broken feed never stops a settle
+//   DB-LINK     /link sends the id inside the signed body and only the asker reads the answer; on the chain a code is one use, ten minutes, five tries,
+//               its account's own; one game account to one Discord account; no Discord id is ever sent to a player
+//   DB-ROLES    a linked player gets what the account earned and nothing after unlinking, hiding or deletion; only the listed roles move; the deploy
+//               tool refuses a bot that can do more than its job
 //   DB-EVENTS   an event that is only for testers is never listed; one for everyone is
 //
-// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js services/discord-bot/feed.js services/discord-bot/picture.js supabase/migrations/2240-discord-bot.sql supabase/migrations/2241-discord-feed.sql
+// mutant-anchors: services/discord-bot/handler.js services/discord-bot/commands.js services/discord-bot/feed.js services/discord-bot/picture.js services/discord-bot/roles.js supabase/migrations/2240-discord-bot.sql supabase/migrations/2241-discord-feed.sql supabase/migrations/2242-discord-link.sql
 // ci-step: db-replay-11 | The Discord bot - only Discord gets in, quiet channels stay quiet, no private data in an answer
 // ci-run: node tests/discord-bot.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
@@ -35,11 +39,11 @@ import { discordArt } from '../tools/lib/discord-art.mjs';
 import { bossIds, discordBook } from '../tools/lib/discord-book.mjs';
 import { OUTFITS, OUTFIT_VERSIONS, outfitSprite } from '../src/data/hunt-outfits.js';
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
-import { bossSql } from '../tools/discord-bot.local.mjs';
+import { beyondJob, bossSql } from '../tools/discord-bot.local.mjs';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), BOT = join(ROOT, 'services', 'discord-bot');
-const MIG = '2240-discord-bot.sql', FEED = '2241-discord-feed.sql';
+const MIG = '2240-discord-bot.sql', FEED = '2241-discord-feed.sql', LINK = '2242-discord-link.sql';
 const js = JSON.stringify, hex = (b) => Buffer.from(b).toString('hex');
 const GUILD = '100000000000000001', QUIET = '100000000000000002', OPEN = '100000000000000003', NOW = Date.parse('2026-12-27T12:00:00Z');
 const book = discordBook(), art = discordArt(bossIds());
@@ -81,7 +85,7 @@ const MOMENTS = [
 
 const isPng = (b) => b.length > 2000 && hex(b.subarray(0, 8)) === '89504e470d0a1a0a';
 
-async function handlerRules({ handle, answer, heroCard, momentStrip }) {
+async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, ROLES }) {
   const out = [], fail = (m) => out.push(m);
   let asked = [];
   const deps = (o = {}) => ({ config: { publicKey, guild: GUILD, quiet: [QUIET], key: 'the key', ...o.config }, book, art: o.art === undefined ? art : o.art, now: () => NOW, ask: async (what, name) => { asked.push([what, name]); return o.down ? { ok: false } : ANSWERS[what]; } });
@@ -148,7 +152,7 @@ async function handlerRules({ handle, answer, heroCard, momentStrip }) {
     asked = [];
     const r = await handle(new Request('https://bot.test/', { method: 'POST', body: '{"feed":true}', headers: { 'x-hr-feed': mark } }), { ...deps(o),
       take: async (told, more) => { seen.took.push([told, more]); return { ok: true, posts: more ? posts.splice(0, 5) : [] }; },
-      send: async (message, file) => { seen.sent.push({ message, file }); return seen.sent.length !== o.refuse; }, pin: async (message, file) => { seen.pinned.push({ message, file }); return true; } });
+      rolesTake: async () => ({ ok: true, members: [] }), send: async (message, file) => { seen.sent.push({ message, file }); return seen.sent.length !== o.refuse; }, pin: async (message, file) => { seen.pinned.push({ message, file }); return true; } });
     return { status: r.status, body: await r.text(), ...seen };
   };
   const mark = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('the key')));
@@ -173,6 +177,24 @@ async function handlerRules({ handle, answer, heroCard, momentStrip }) {
   else inLimits(up, 'the leaderboard');
   if ((await call(mark, { down: true })).pinned.length) fail('DB-TOLD the leaderboard was written over with nothing');
 
+  const linked = [], link = (reply) => ({ link: async (user, code) => { linked.push([user, code]); return reply; } });
+  const linking = async (name, code, reply, user) => { const c = command(name, undefined, { user }); if (code) c.data.options = [{ name: 'code', type: 3, value: code }];
+    c.user = { id: '666' }; c.data.target_id = '666';   // what a client could add is not who Discord says pressed
+    return (await (await handle(await request(c), { ...deps(), ...link(reply) })).json()).data; };
+  for (const [name, code, reply, want] of [['link', 'ABCD2345', { ok: true, changed: true }, /^Linked/], ['link', 'WRONG', { ok: false, error: 'bad_code' }, /didn't work/], ['link', 'WRONG', { ok: false, error: 'rate_limited' }, /Too many/],
+    ['unlink', null, { ok: true, changed: true }, /^Unlinked/], ['unlink', null, { ok: true, changed: false }, /weren't/], ['link', 'ABCD2345', { ok: false }, /didn't answer/]]) {
+    const d = await linking(name, code, reply, '42');
+    if (d.flags !== 64 || !want.test(d.content) || js(linked.pop()) !== js(['42', code])) fail(`DB-LINK /${name} says ${js(d)}`);
+  }
+  const moves = [], ids = { level_10: '11', boss_slayer: '12' }, roles = async (members, said = () => 'ok') => { const done = []; moves.length = 0;
+    await syncRoles({ config: { roles: ids }, rolesTake: async (d) => { done.push(d); return { ok: true, members: d.length ? [] : members }; }, role: async (on, m, id) => { moves.push([on, m, id]); return said(id); } }); return js(done[1]); };
+  if (await roles([{ id: '1', has: ['level_10'], add: ['boss_slayer', 'level_25'], drop: ['level_10'] }]) !== js([{ id: '1', roles: ['boss_slayer'] }]) || js(moves) !== js([[false, '1', '11'], [true, '1', '12']])) fail('DB-ROLES the changes were ' + js(moves));
+  if (await roles([{ id: '1', has: [], add: ['level_10', 'boss_slayer'], drop: [] }], (id) => (id === '12' ? 'no' : 'ok')) !== js([{ id: '1', roles: ['level_10'] }])) fail('DB-ROLES a refused role is said to be worn');
+  if (await roles([{ id: '1', has: [], add: ['level_10'], drop: [] }, { id: '2', has: [], add: ['level_10'], drop: [] }], () => 'no') !== js([{ id: '1', roles: [] }]) || moves.length !== 1) fail('DB-ROLES Discord said no and the bot kept asking');
+  if (await roles([{ id: '1', has: ['level_10'], add: [], drop: ['level_10'] }], () => 'gone') !== js([{ id: '1', roles: [] }])) fail('DB-ROLES someone who left still wears a role');
+  if (beyondJob(0x10000000n) || !beyondJob(8n) || !beyondJob(0x20n) || !beyondJob(0x10000000n | 4n) || !beyondJob(1n << 40n)) fail('DB-ROLES the deploy tool lets a bot with other powers hand its token over');
+  if (new Set(ROLES.map((x) => x.key)).size !== ROLES.length || ROLES.some((x) => !/^[a-z]+_[a-z0-9]+$/.test(x.key))) fail('DB-ROLES the list of roles');
+
   if (book.items.length < 400 || book.items.some((i) => !i.name || !i.from.length)) fail('DB-BOOK an item has no name or no source, of ' + book.items.length);
   const open = Object.values(OPEN_GROUNDS).map((g) => g.hunt).sort();
   if (js(book.grounds.map((g) => g.id).sort()) !== js(open)) fail('DB-BOOK the grounds are not the open ones');
@@ -195,9 +217,9 @@ async function handlerRules({ handle, answer, heroCard, momentStrip }) {
 }
 
 const A = '0000000a-0000-4000-a000-000000002240';
-async function chainRules(patches, feed = true) {
+async function chainRules(patches, upTo = null) {
   const { bootReplay } = await import('./schema-replay.mjs');
-  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo: feed ? FEED : MIG } : {});
+  const out = [], fail = (m) => out.push(m), { db } = await bootReplay(patches ? { patches, upTo } : {});
   const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] || {})[0];
   const as = async (role, sql, p) => { await db.exec('set role ' + role); try { return await one(sql, p); } catch (e) { return { raised: e.message }; } finally { await db.exec('reset role'); } };
   const ask = (what, name = null, key = 'the key') => as('anon', 'select public.hr_bot_ask($1, $2, $3)', [key, what, name]);
@@ -259,7 +281,8 @@ async function chainRules(patches, feed = true) {
   if ((await ask('board')).level.some((h) => h.name === 'Firstbot')) fail('DB-HIDDEN a hero that hides is on the leaderboard in Discord');
   await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
   if ((await ask('gold', 'Firstbot')).error !== 'bad_ask') fail('DB-FIELDS an ask that is not on the list was answered');
-  if (feed) await feedRules(db, { one, as, fail });
+  if (upTo !== MIG) await feedRules(db, { one, as, fail });
+  if (!upTo || upTo === LINK) await linkRules(db, { one, as, fail });
   return out;
 }
 
@@ -337,6 +360,67 @@ async function feedRules(db, { one, as, fail }) {
   if ((await one("select count(*)::int from public.hr_bot_feed where state in ('due', 'sent', 'waits')")) !== 0 || (await tick()).on) fail('DB-FEED switched off, something still waits');
 }
 
+async function linkRules(db, { one, as, fail }) {
+  const B = '0000000b-0000-4000-a000-000000002242', D = '900000000000000001', E = '900000000000000002';
+  const player = async (id, sql) => { await db.query("select set_config('request.jwt.claim.sub', $1, false)", [id]); try { return await as('authenticated', sql); } finally { await db.query("select set_config('request.jwt.claim.sub', '', false)"); } };
+  const code = async (id) => { const r = await player(id, 'select public.hr_discord_code_new(0)'); if (!r.ok) throw new Error('HARNESS: no code: ' + js(r)); return r.code; };
+  const link = (discord, c, key = 'the key') => as('anon', 'select public.hr_bot_link($1, $2, $3)', [key, discord, c]);
+  const take = (done = []) => as('anon', 'select public.hr_bot_roles_take($1, $2::jsonb)', ['the key', js(done)]);
+  const due = () => db.exec('update public.hr_discord_link set checked_at = null'), calm = () => db.exec('delete from public.hr_rate_counters');
+  const who = (id) => one('select discord_id from public.hr_discord_link where user_id = $1', [id]);
+
+  await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [B]);
+  await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'probe') on conflict (user_id) do nothing", [B]);
+  const made = await player(B, 'select public.hr_create_character(0)');
+  if (made.ok !== true) throw new Error('HARNESS: hr_create_character answered ' + js(made));
+  const first = await code(A);
+  if (!(await as('anon', 'select public.hr_discord_code_new(0)')).raised || (await player('', 'select public.hr_discord_code_new(0)')).ok) fail('DB-LINK a code was given to nobody');
+  if (await one('select count(*)::int from public.hr_discord_code where sha256 = $1', [first])) fail('DB-LINK the code is kept as it is typed');
+  if ((await link(D, first, 'the kex')).error !== 'refused' || (await link('1; drop', first)).error !== 'bad_id') fail('DB-LINK a wrong key or a made-up id linked');
+  const second = await code(A);
+  if ((await link(D, first)).ok) fail('DB-LINK a replaced code still works');
+  await db.exec("update public.hr_discord_code set expires_at = now() - interval '1 second'");
+  if ((await link(D, second)).ok) fail('DB-LINK an old code works');
+  const third = await code(A);
+  if ((await link(D, ` ${third.slice(0, 4).toLowerCase()}-${third.slice(4)}`)).ok !== true || await who(A) !== D) fail('DB-LINK a good code did not link');
+  if ((await link(E, third)).ok) fail('DB-LINK a code worked twice');
+  await calm();
+  for (let n = 0; n < 5; n++) await link(E, 'AAAAAAAA');
+  if ((await link(E, 'AAAAAAAA')).error !== 'rate_limited') fail('DB-LINK a sixth guess in ten minutes was judged');
+  await calm();
+  const seen = await player(A, 'select public.hr_presence_quiet_set(0, false)'), mine = js(seen);
+  if (mine.includes(D) || !mine.includes('"discord_linked":true')) fail('DB-LINK the envelope says ' + js(seen.envelope && seen.envelope.presence));
+
+  const roles = async () => { await due(); const r = await take(); return (r.members || []).find((m) => m.id === D); };
+  if (js(((await roles()) || {}).add) !== js(['boss_slayer', 'record_holder'])) fail('DB-ROLES five bosses and a record earn ' + js(await roles()));
+  await db.exec('set session_replication_role = replica');
+  await db.query('update public.player_state set level_xp = 30000000 where user_id = $1 and slot = 0', [A]);
+  await db.exec("update public.trait_pieces set rarity = 'signature', traits = '[]', signature = 'probe' where not unopened and rarity = 'very_rare'");
+  await db.exec('set session_replication_role = origin');
+  const level = await one('select public.hr_level_of($1, 0)', [A]), tier = [75, 50, 25, 10].find((n) => level >= n);
+  const got = await roles();
+  if (!got || js([...got.add].sort()) !== js(['boss_slayer', 'level_' + tier, 'record_holder', 'signature_finder'].sort()) || got.drop.length || js(got).includes(A)) fail(`DB-ROLES at Level ${level} the player is owed ${js(got)}`);
+  await take([{ id: D, roles: got.add }]);
+  if (await roles()) fail('DB-ROLES a member with every role is still owed one');
+  await db.query('update public.player_state set presence_quiet = true where user_id = $1', [A]);
+  const hid = await roles();
+  if (!hid || hid.drop.length !== 4) fail('DB-ROLES a player who hides keeps the roles: ' + js(hid));
+  await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
+
+  if ((await link(E, await code(A))).ok !== true || await who(A) !== E) fail('DB-LINK a second link did not replace the first');
+  if ((((await take()).members || []).find((m) => m.id === D) || { drop: [] }).drop.length !== 4) fail('DB-ROLES the old Discord account keeps the roles');
+  if ((await link(E, await code(B))).ok !== true || await who(A) || await who(B) !== E) fail('DB-LINK one Discord account holds two game accounts');
+  await link(D, await code(A)); await take([{ id: D, roles: ['boss_slayer'] }]);
+  const out = await player(A, 'select public.hr_discord_unlink(0)');
+  if (out.ok !== true || await who(A) || out.envelope.presence.discord_linked !== false) fail('DB-LINK unlinking in the game left the link');
+  if (!((await take()).members || []).some((m) => m.id === D && m.drop.includes('boss_slayer'))) fail('DB-ROLES an unlinked player keeps a role');
+  await take([{ id: D, roles: [] }]);
+  if (await one('select count(*)::int from public.hr_discord_strip')) fail('DB-ROLES a Discord id is kept once its roles are off');
+  await calm(); await take([{ id: E, roles: ['level_10'] }]);
+  await db.query('delete from public.hr_discord_link where user_id = $1', [B]);   // as deleting the account does, by its foreign key
+  if (!((await take()).members || []).some((m) => m.id === E && m.drop.includes('level_10'))) fail('DB-ROLES a deleted account keeps its role');
+}
+
 const HANDLER = [
   ['DB-SIGNED', 'handler.js', "if (!(await signed(publicKey, signature, timestamp, body)))", 'if (false)'],
   ['DB-SIGNED', 'handler.js', '> MAX_SKEW_S', '> 1e9'],
@@ -356,6 +440,10 @@ const HANDLER = [
   ['DB-TOLD', 'feed.js', 'if (stop) { await deps.take(told, false); return all; }', ''],
   ['DB-TOLD', 'handler.js', 'post ? await deps.pin(', 'post ? await deps.send('],
   ['DB-WORDS', 'feed.js', 'heroes.map((h) => plain(h.name))', 'heroes.map((h) => h.name)'],
+  ['DB-LINK', 'handler.js', "(i.member && i.member.user && i.member.user.id)", '(i.user && i.user.id)'],
+  ['DB-LINK', 'commands.js', "return quietly(code === null", "return ((data) => ({ data }))(code === null"],
+  ['DB-ROLES', 'roles.js', "if (said === 'no') { stop = true; break; }", ''],
+  ['DB-ROLES', 'roles.js', "Object.hasOwn(ids, key) ?", 'true ?'],
   ['DB-PICTURE', 'picture.js', 'if (mask && colors) recolourPixels(', 'if (false) recolourPixels('],
 ];
 const CHAIN = [
@@ -380,9 +468,17 @@ const FEEDS = [
   ['DB-FEED', "and f.state = 'sent';\n  if p_more", "and false;\n  if p_more"],
   ['DB-FEED', "r.data - 'by' - 'piece'", 'r.data'],
 ];
+const LINKS = [
+  ['DB-LINK', "    and c.expires_at > now() returning", '    returning'],
+  ['DB-LINK', "'discord_link', 5, interval '10 minutes'", "'discord_link', 5000, interval '10 minutes'"],
+  ['DB-LINK', "where user_id = v_u or discord_id = p_discord;", 'where user_id = v_u;'],
+  ['DB-ROLES', "and public.hr_bot_shown(ps.user_id, ps.slot);", ';'],
+  ['DB-ROLES', "if cardinality(old.roles) > 0 then", 'if false then'],
+  ['DB-ROLES', "if cardinality(r.roles) = 0 then delete", 'if false then delete'],
+];
 
 const BOT_FILES = readdirSync(BOT);
-const rulesOf = async (dir) => handlerRules(Object.assign({}, ...await Promise.all(['handler.js', 'commands.js', 'picture.js'].map((f) => import(pathToFileURL(join(dir, f)).href)))));
+const rulesOf = async (dir) => handlerRules(Object.assign({}, ...await Promise.all(['handler.js', 'commands.js', 'picture.js', 'roles.js'].map((f) => import(pathToFileURL(join(dir, f)).href)))));
 
 async function handlerWith(file, from, to) {
   const dir = mkdtempSync(join(ROOT, 'services', '.bot-mutant-'));   // beside the shipped one: it reads ../../src
@@ -399,17 +495,17 @@ async function handlerWith(file, from, to) {
 let red = [];
 if (process.argv.includes('--mutate')) {
   for (const [rule, file, from, to] of HANDLER) { const got = await handlerWith(file, from, to); if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}`); }
-  for (const [mig, rows] of [[MIG, CHAIN], [FEED, FEEDS]]) {
+  for (const [mig, rows] of [[MIG, CHAIN], [FEED, FEEDS], [LINK, LINKS]]) {
     const text = readFileSync(join(ROOT, 'supabase/migrations', mig), 'utf8').replace(/\r\n/g, '\n'), check = text.indexOf('do $chk$');
     for (const [rule, from, to] of rows) {
       if (text.slice(0, check).split(from).length !== 2) { red.push('the anchor is not in ' + mig + ' once: ' + from); continue; }
       /* the file's own self-check would refuse the mutant: it is cut, so this guard is what is proven */
       let got;
-      try { got = await chainRules(new Map([[mig, [[from, to], [text.slice(check), '']]]]), mig === FEED); } catch (e) { got = [`the replay stopped: ${e.message}`]; }
+      try { got = await chainRules(new Map([[mig, [[from, to], [text.slice(check), '']]]]), mig); } catch (e) { got = [`the replay stopped: ${e.message}`]; }
       if (!got.some((m) => m.startsWith(rule))) red.push(`SURVIVED ${rule}: ${from}${got.length ? ' (it read: ' + got[0].slice(0, 200) + ')' : ''}`);
     }
   }
-  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length + FEEDS.length} planted defects, every one caught`);
+  console.log(red.length ? red.join('\n') : `discord-bot --mutate: ${HANDLER.length + CHAIN.length + FEEDS.length + LINKS.length} planted defects, every one caught`);
 } else {
   red = await rulesOf(BOT);
   if (!process.argv.includes('--static')) red.push(...await chainRules());

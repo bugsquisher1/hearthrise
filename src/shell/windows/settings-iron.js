@@ -30,12 +30,13 @@ import { findHtml } from './settings-iron/find.js';
 import { actDesk, deskHtml, patchDesk } from './settings-iron/desk.js';
 import { patchSize } from './settings-iron/size.js';
 import { actPrivacy, patchPrivacy, privacyHtml } from './settings-iron/privacy.js';
+import { actDiscord, discordHtml, discordSig, patchDiscord, pressDiscord } from './settings-iron/discord.js';
 import { previewHtml, mountPreview } from './settings-iron/preview.js';
 
 const VIEW = new WeakMap();   // the window's root -> this opening's state
-const viewOf = (root) => { let v = VIEW.get(root); if (!v) { v = { cat: 'interface', q: '', guide: 0, ask: false, undo: null, copied: '', key: '', note: '', form: '', said: {}, busy: '', sig: '', hero: null }; VIEW.set(root, v); } return v; };
+const viewOf = (root) => { let v = VIEW.get(root); if (!v) { v = { cat: 'interface', q: '', guide: 0, ask: false, undo: null, copied: '', key: '', note: '', form: '', code: '', said: {}, busy: '', sig: '', hero: null }; VIEW.set(root, v); } return v; };
 /* another page, or another hero: what was asked of the last one is over */
-const settle = (v) => Object.assign(v, { ask: false, undo: null, copied: '', key: '', note: '', form: '', said: {} });
+const settle = (v) => Object.assign(v, { ask: false, undo: null, copied: '', key: '', note: '', form: '', code: '', said: {} });
 const go = (v, cat) => { settle(v); v.cat = PAGE_INDEX[cat] ? cat : 'interface'; v.q = ''; };
 
 /* The help shows under the label where a page is read rather than flipped through; Interface keeps it on the hover, as approved. */
@@ -67,14 +68,14 @@ function relatedHtml(ctx, v) {
 const PARTS = Object.freeze({
   plan: planHtml, presets: combatHtml,
   related: () => '<div data-part="related"></div>', keys: () => '<div data-part="keys"></div>', guide: () => '<div data-part="guide" class="si-guide"></div>',
-  sign: signHtml, data: dataHtml, desk: deskHtml, privacy: privacyHtml,
+  sign: signHtml, data: dataHtml, desk: deskHtml, privacy: privacyHtml, discord: discordHtml,
 });
 const DRAWN = Object.freeze({ related: relatedHtml, keys: keysHtml, guide: guideHtml });
 
 function pageHtml(ctx, v, name) {
   const p = PAGE_INDEX[v.cat];
   if (v.form) return v.form === 'delete' ? wipeHtml() : changeHtml(v);
-  return (SHOWS.has(v.cat) ? previewHtml(v.cat) : '') + p.sections.map((s) => (s.id === 'guide' ? '' : headHtml(s, name))
+  return (SHOWS.has(v.cat) ? previewHtml(v.cat) : '') + p.sections.filter((s) => s.part !== 'discord' || s.rows.every((id) => visible(ctx, ROWS[id]))).map((s) => (s.id === 'guide' ? '' : headHtml(s, name))
     + (s.part ? PARTS[s.part](ctx, v, s) : s.rows.filter((id) => visible(ctx, ROWS[id])).map((id) => rowHtml(ROWS[id], { told: TOLD.has(v.cat), press: pressOf(ROWS[id]), say: { days: ACCOUNT_GRACE_DAYS } })).join(''))).join('');
 }
 
@@ -94,7 +95,7 @@ export function patchIron(root, ctx, want) {
   if (root.ownerDocument.activeElement !== find) prop(find, 'value', v.q);
   for (const b of root.querySelectorAll('.si-cats > button')) attr(b, 'aria-current', !v.q && b.getAttribute('data-cat') === v.cat ? 'page' : null);
   const shown = v.q ? '' : PAGE_INDEX[v.cat].sections.flatMap((s) => s.rows).filter((id) => visible(ctx, ROWS[id])).join();
-  const sig = [v.q, v.cat, v.form, name, shown].join('|');
+  const sig = [v.q, v.cat, v.form, name, shown, discordSig(ctx, v)].join('|');
   if (sig !== v.sig) {
     const kept = v.sig.startsWith([v.q, v.cat].join('|') + '|');
     v.sig = sig;
@@ -110,6 +111,7 @@ export function patchIron(root, ctx, want) {
   patchDesk(page, ctx);
   patchSize(page, ctx);
   patchPrivacy(page, ctx, v);
+  patchDiscord(page, ctx, v);
   if (!v.q && v.cat === 'account') patchAccount(page, ctx, v);
   markup(root.querySelector('.si-foot'), v.q ? '' : footHtml(ctx, v, name));
 }
@@ -132,11 +134,13 @@ export function actIron(ctx, root, action, ev, el, repaint) {
     const r = ROWS[el.getAttribute('data-sid')];
     if (!r) return false;
     v.undo = null; v.copied = '';
-    if (actDesk(ctx, r, el.getAttribute('aria-checked') !== 'true', repaint) || actPrivacy(ctx, v, r, el.getAttribute('aria-checked') !== 'true', repaint)) return true;
+    if (actDesk(ctx, r, el.getAttribute('aria-checked') !== 'true', repaint) || actPrivacy(ctx, v, r, el.getAttribute('aria-checked') !== 'true', repaint)
+      || actDiscord(ctx, v, r, el.getAttribute('aria-checked') !== 'true', repaint)) return true;
     write(ctx, r, el.getAttribute('aria-checked') !== 'true');
     return true;
   }
   if (action === 'cat') { const at = el.getAttribute('data-guide'); go(v, el.getAttribute('data-cat')); if (at) v.guide = Number(at); return true; }
+  if (action === 'discord') return pressDiscord(ctx, v, repaint);
   if (action === 'guide') { v.guide = Number(el.getAttribute('data-n')) || 0; return true; }
   if (action === 'open') { const r = ROWS[el.getAttribute('data-sid')]; if (r && r.open && r.tab) ctx.wm.openTab(r.open, r.tab); else if (r && r.open) ctx.show(r.open); return false; }
   return actRestore(ctx, v, action) || actCombat(ctx, v, action, el) || actPlan(ctx, v, action, el) || actKeys(ctx, v, action, el);

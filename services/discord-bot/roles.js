@@ -1,0 +1,42 @@
+// ════════════════════════════════════════════════════════════════════════
+// services/discord-bot/roles.js — SERVER ROLES EARNED IN THE GAME, kept as the database says (2242-discord-link.sql).
+//
+// On the database's own call (./feed.js) the bot asks who is owed a change, gives or takes the roles, and says what each member wears now. It only ever
+// touches the roles in config.roles: made by tools/discord-bot.local.mjs with no permissions of any kind, so an earned role opens nothing in the server.
+// `deps`: { rolesTake(done), role(on, member, roleId) -> 'ok' | 'gone' | 'no', config: { roles: { key: id } } }.
+// ════════════════════════════════════════════════════════════════════════
+
+/** The roles a linked player can earn, highest first: what hr_discord_roles_of answers, and how each looks in the server. */
+export const ROLES = [
+  { key: 'record_holder', name: 'Record Holder', color: 0xe8c547 },
+  { key: 'signature_finder', name: 'Signature Finder', color: 0xd9793b },
+  { key: 'boss_slayer', name: 'Boss Slayer', color: 0xb5463c },
+  { key: 'level_75', name: 'Level 75+', color: 0x9b72d0 },
+  { key: 'level_50', name: 'Level 50+', color: 0x4fa8e8 },
+  { key: 'level_25', name: 'Level 25+', color: 0x73944c },
+  { key: 'level_10', name: 'Level 10+', color: 0xaaa49a },
+];
+const MOVES = 20;   // changes a call: Discord allows about this many in a few seconds
+
+/** Brings the roles up to date; how many changed. */
+export async function syncRoles(deps) {
+  const ids = deps.config.roles || {};
+  if (!Object.keys(ids).length) return 0;
+  const r = await deps.rolesTake([]), done = [];
+  let moved = 0;
+  for (const m of (r && r.ok && r.members) || []) {
+    let has = m.has.slice(), stop = false;
+    for (const [on, key] of [...m.drop.map((k) => [false, k]), ...m.add.map((k) => [true, k])]) {
+      if (moved >= MOVES) { stop = true; break; }
+      /* a role this server no longer has is nobody's */
+      const said = Object.hasOwn(ids, key) ? await deps.role(on, m.id, ids[key]) : on ? 'skip' : 'ok';
+      if (said === 'gone') { has = []; break; }
+      if (said === 'no') { stop = true; break; }
+      if (said === 'ok') { moved++; has = has.filter((k) => k !== key).concat(on ? [key] : []); }
+    }
+    done.push({ id: m.id, roles: has });
+    if (stop) break;
+  }
+  if (done.length) await deps.rolesTake(done);
+  return moved;
+}

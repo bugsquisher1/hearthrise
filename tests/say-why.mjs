@@ -616,6 +616,9 @@ export const REASONS = Object.freeze({
   'src/shell/windows/settings-iron/privacy.js': [
     { cond: "v.busy === 'privacy' || waits", words: "waits ? t('clan.quiet_wait')", where: 'Show Online Status, Whispers From and Invitations From: "Connecting…" stands under them until the server has said how they stand; otherwise only while a pick is being answered' },
   ],
+  'src/shell/windows/settings-iron/discord.js': [
+    { cond: "v.busy === 'discord'", words: "said.discord", where: 'Show in Discord and the linked account: only while a press is being answered' },
+  ],
   'src/shell/windows/settings-iron/size.js': [
     { cond: '!sizeOffered(win, Number(o.value))', words: "[data-sid=\"screen.size\"]", where: "Interface Size's list: the row's help reads \"Sizes too large for the game window cannot be selected.\" (setwin.row_isize_h)" },
   ],

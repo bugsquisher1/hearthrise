@@ -10,13 +10,14 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
+import { launchOptions } from '../../tests/_chrome.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FACES = { title: ['cinzel', 700, 36], head: ['cinzel', 700, 25], lead: ['alegreya-sans', 700, 25], text: ['alegreya-sans', 500, 21] };
 const LETTERS = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '·…’–×' + 'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝßàáâãäåæçèéêëìíîïñòóôõöøùúûüýÿ' + 'ĄĆĘŁŃŚŹŻąćęłńśźż';
 
 async function main() {
-  const { chromium } = await import('playwright'), browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), page = await browser.newPage();
+  const { chromium } = await import('playwright'), browser = await chromium.launch(launchOptions()), page = await browser.newPage();
   const out = {}, parts = [];
   for (const [face, [font, weight, size]] of Object.entries(FACES)) {
     const src = ['latin', 'latin-ext'].map((set) => readFileSync(join(ROOT, 'assets', 'fonts', `${font}-${set}-${weight}-normal.woff2`)).toString('base64'));

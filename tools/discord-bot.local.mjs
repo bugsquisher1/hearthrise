@@ -9,12 +9,16 @@
 //   node tools/discord-bot.local.mjs --feed on --go       once #town-crier and #leaderboard have their webhooks and 2241-discord-feed.sql is applied:
 //                                                         the two channels' addresses, the leaderboard's one message, the boss list, and the feed on
 //   node tools/discord-bot.local.mjs --feed off --go      the feed and the leaderboard stop at once
+//   node tools/discord-bot.local.mjs --roles on --go      once 2242-discord-link.sql is applied and the bot has only Manage Roles left: makes the
+//                                                         earned roles (no permissions), and gives the function their ids and the bot's token
+//   node tools/discord-bot.local.mjs --roles off --go     the function forgets the token; the roles stay as they are
 //   node tools/discord-bot.local.mjs --update --go        every release after: the function with the new book and art, the commands, the boss list
 //
 // Without --go every one only prints its steps. The server id and the quiet channels are kept in ~/.hearthrise/discord-bot.json.
 //
 // THE SECRETS. The bot token (~/.hearthrise/discord-bot-token), the channels' webhook addresses (discord-feed-webhook, discord-leaderboard-webhook, same
-// folder) and the Supabase token (~/.supabase-token) are read as file bytes, sent only to discord.com and api.supabase.com, and never printed or put in argv. The deployed function never has the bot token. The database key is made here,
+// folder) and the Supabase token (~/.supabase-token) are read as file bytes, sent only to discord.com and api.supabase.com, and never printed or put in argv. The deployed function has the bot token only once --roles is on,
+// and --roles refuses while the bot can do anything in the server beyond Manage Roles, reading and writing. The database key is made here,
 // goes to the function's secrets and is kept nowhere else: the database gets its sha256, and --setup makes a new one.
 //
 // THE GATEWAY'S JWT CHECK IS OFF FOR THIS ONE FUNCTION, by the config.toml written into its own deploy folder: Discord cannot send our token. The
@@ -28,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { discordArt } from './lib/discord-art.mjs';
 import { bossIds, discordBook } from './lib/discord-book.mjs';
 import { COMMANDS } from '../services/discord-bot/commands.js';
+import { ROLES } from '../services/discord-bot/roles.js';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,9 +90,36 @@ async function feed(on, go) {
   return 0;
 }
 
+/* View Channels, Send Messages, Embed Links, Attach Files, Read Message History, Use External Emojis, Manage Roles, Use Application Commands, Send in Threads */
+const MAY = [10, 11, 14, 15, 16, 18, 28, 31, 38].reduce((m, b) => m | (1n << BigInt(b)), 0n);
+/** What a bot whose roles add up to `held` could do beyond its job: '' when nothing. */
+export const beyondJob = (held) => { const more = BigInt(held) & ~MAY; return more ? '0x' + more.toString(16) : ''; };
+
+async function roles(on, go) {
+  if (!go) { console.log((on ? ['the bot holds nothing beyond Manage Roles, reading and writing', `${ROLES.length} earned roles on the server, with no permissions`, 'their ids and the bot token to the function'] : ['the function forgets the bot token']).map((s, i) => `${i + 1}. ${s}`).join('\n') + '\nDry run. Add --go.'); return 0; }
+  const db = 'Bearer ' + secret(join(homedir(), '.supabase-token'));
+  if (!on) { await api('secrets', `https://api.supabase.com/v1/projects/${REF}/secrets`, 'DELETE', db, ['HR_BOT_TOKEN', 'HR_BOT_ROLES']); console.log('the function has no token'); return 0; }
+  const token = secret(join(HOME, 'discord-bot-token')), bot = 'Bot ' + token, { guild } = JSON.parse(readFileSync(SETTINGS, 'utf8')), at = `https://discord.com/api/v10/guilds/${guild}`;
+  const me = await api('Discord bot', 'https://discord.com/api/v10/users/@me', 'GET', bot), all = await api('server roles', `${at}/roles`, 'GET', bot), mine = await api('the bot in the server', `${at}/members/${me.id}`, 'GET', bot);
+  /* @everyone's own permissions are everyone's: what the bot's token adds is its roles' */
+  const own = all.filter((r) => mine.roles.includes(r.id)), more = beyondJob(own.reduce((m, r) => m | BigInt(r.permissions), 0n) & ~BigInt(all.find((r) => r.id === guild).permissions));
+  if (more) { console.error(`REFUSED: the bot can still do more than its job in the server (${more}). Leave its role Manage Roles alone first.`); return 2; }
+  const top = Math.max(...own.map((r) => r.position)), ids = {};
+  for (const r of ROLES) {
+    let had = all.find((x) => x.name === r.name);
+    if (had && (had.permissions !== '0' || had.managed || had.position >= top)) { console.error(`REFUSED: the server's "${r.name}" role has permissions or stands above the bot`); return 2; }
+    if (!had) had = await api('role ' + r.name, `${at}/roles`, 'POST', bot, { name: r.name, color: r.color, permissions: '0', hoist: false, mentionable: false });
+    ids[r.key] = had.id;
+  }
+  await setSecrets(db, [{ name: 'HR_BOT_ROLES', value: JSON.stringify(ids) }, { name: 'HR_BOT_TOKEN', value: token }]);
+  console.log('the earned roles are on: ' + ROLES.map((r) => r.name).join(', '));
+  return 0;
+}
+
 async function main(argv) {
   const opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : null; };
   if (argv.includes('--feed')) { const to = opt('--feed'); if (to !== 'on' && to !== 'off') { console.error('REFUSED: --feed on or --feed off'); return 2; } return feed(to === 'on', argv.includes('--go')); }
+  if (argv.includes('--roles')) { const to = opt('--roles'); if (to !== 'on' && to !== 'off') { console.error('REFUSED: --roles on or --roles off'); return 2; } return roles(to === 'on', argv.includes('--go')); }
   const setup = argv.includes('--setup'), go = argv.includes('--go') && (setup || argv.includes('--update'));
   const dir = opt('--out') ? resolve(opt('--out')) : mkdtempSync(join(tmpdir(), 'hr-discord-bot-'));
   try {

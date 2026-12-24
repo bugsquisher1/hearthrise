@@ -89,6 +89,8 @@ declare
     /* a Join or an Invite pressed from a hunt, waiting for its heroes to come home (1268-leave-then.sql): keys on player_state, a wiped
        hero's plan goes with its hunts */
     'hunt_leave_plans',
+    /* what was told in Discord of the heroes the wipe clears, and the records it was told against (2241-discord-feed.sql) */
+    'hr_bot_feed', 'hr_bot_level', 'hr_bot_record',
     'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instance_faults', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */
@@ -208,6 +210,10 @@ declare
     'friend_marks',
     /* who may whisper to an account and who may invite it (1682-contact-picks.sql): a player's social choice, as its blocks are, never progress */
     'account_contact',
+    /* the Discord account a player linked, its one-time code and the server roles still to be taken off (2240, 2242-discord-link.sql): the account's, not progress */
+    'hr_discord_link', 'hr_discord_code', 'hr_discord_strip',
+    /* the Discord bot's key, its switch and its list of bosses (2240, 2241-discord-feed.sql): config naming nobody */
+    'hr_bot_key', 'hr_bot_feed_state', 'hr_bot_boss',
     /* Global's batch cursor (1041-social-clans.sql): names nobody, and stays true once the lines it passed are gone */
     'hr_chat_flush',
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a

@@ -76,7 +76,7 @@ const KEYLESS = Object.freeze({
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
-  hr_presence_quiet_set: 'sets on or off', hr_contact_set: 'sets the words it names', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
+  hr_presence_quiet_set: 'sets on or off', hr_contact_set: 'sets the words it names', hr_discord_show_set: 'sets on or off', hr_discord_unlink: 'removes one link', hr_discord_code_new: 'a new code ends the last, and only the newest works', hr_presence_leave: 'ends this account\'s presence', hr_town_move: 'a tile on the town map', hr_town_here: 'a presence stamp',
   hr_town_go: 'a stand in town',
   /* 1365-job-landing.sql: the job row holds what already landed, and a landing credits only past it, in the same transaction */
   hr_trade_job_land: 'a running job\'s finished tries to Storage: the same again finds nothing new and lands nothing',

@@ -6,6 +6,8 @@
 //   /hero <name>     a hero's picture, Level, combat skills, gear and best hunt     what Inspect shows a stranger, and its deepest hunt (hr_bot_ask)
 //   /item <name>     what an item is, where it comes from and what it's for        the book (tools/lib/discord-book.mjs)
 //   /ground <name>   a hunting ground's Levels, monsters and best drops            the book
+//   /link <code>     ties this Discord account to the game account the code came from (hr_bot_link); only the asker sees the answer
+//   /unlink          ends that
 //
 // Every fact is the game's: the book is written by the same functions the item card and the Hunts window call, and nothing here types a number of its
 // own. The voice is Tyler's in Discord (short, casual, "I"), so these lines are no interface text and the language guide's title case stays inside
@@ -27,6 +29,8 @@ export const COMMANDS = [
   { name: 'hero', description: 'Look up a hero', options: NAME("The hero's name", false) },
   { name: 'item', description: 'What an item does and where to get it', options: NAME('Start typing an item', true) },
   { name: 'ground', description: 'What lives in a hunting ground and what it drops', options: NAME('Start typing a hunting ground', true) },
+  { name: 'link', description: 'Link your game account and earn roles here', options: [{ type: 3, name: 'code', description: 'The code from Settings, Social in the game', required: true, max_length: 40 }] },
+  { name: 'unlink', description: 'Unlink your game account' },
 ].map((c) => ({ type: 1, ...c }));
 
 const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
@@ -121,9 +125,18 @@ function ground(row) {
   ], footer: { text: 'Chance per kill at the depth you start on' } });
 }
 
+async function link(deps, user, code) {
+  const r = (await deps.link(user, code)) || { ok: false };
+  if (r.ok) return quietly(code === null ? (r.changed ? 'Unlinked. Your roles come off in a minute.' : "You weren't linked.") : "Linked. Whatever you've earned shows up in a minute or two.");
+  if (r.error === 'bad_code') return quietly("That code didn't work. They last ten minutes and only work once. Get a new one in the game: Settings, then Social.");
+  if (r.error === 'rate_limited') return quietly('Too many tries. Give it ten minutes.');
+  return DOWN;
+}
+
 /** `{ data, hidden, file }`: a message Discord shows to the channel, or to the asker alone, and the picture that goes with it. */
-export async function answer(deps, name, typed) {
+export async function answer(deps, name, typed, user) {
   const { book } = deps;
+  if (name === 'link' || name === 'unlink') return link(deps, user, name === 'link' ? typed : null);
   if (name === 'item') return item(found(book, 'item', typed));
   if (name === 'ground') return ground(found(book, 'ground', typed));
   const r = (await deps.ask(name, name === 'hero' ? typed : null)) || { ok: false };

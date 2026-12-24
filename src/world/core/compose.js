@@ -470,8 +470,7 @@ export function composeFrame(map, book, state, view, tables, T) {
     return d;
   }
 
-  /* THE SEASON'S SNOW (src/world/town-snow.js): flat, under all other ground art; `life` keeps it out of every tap (hitsUnder) */
-  const snow = state.snow;
+  const snow = state.snow;   // the season's snow (src/world/town-snow.js): flat, under all other ground art; `life` keeps it out of every tap (hitsUnder)
   if (snow) for (let i = 0; i < snow.length; i += 3) if (near(snow[i] * T, snow[i + 1] * T, T, T)) place('season_snow', snow[i], snow[i + 1], { kind: 'life', i: snow[i + 2] });
 
   // Rock: a face where you can stand south of it; otherwise a raised void top

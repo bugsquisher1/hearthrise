@@ -35,6 +35,7 @@
 
 import { DANGER, scaleRowOf, GEAR_STEPS, POWER } from '../../data/danger.js';
 import { AMOUNT } from '../../data/amount.js';
+import { runRulesOf } from '../../data/tower.js';
 import { VITALS, ARMOUR_WEIGHT, refHealthOf } from '../../data/core-model.js';
 import { powSquare } from '../../data/wage.js';
 import { ratingPm, bandAbs, entryReadyPm } from '../bands.js';
@@ -108,6 +109,14 @@ const skillPmOf = (u) => 1000 * lvOf(u) + (Number.isInteger(u.skillGapPm) ? u.sk
 export const offensePm = (u) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(u.gearPm), skillPm: int(u.skillOffPm) });
 /** A hero's DEFENSE rating against a plain blow (its armor) or an elemental one (`ward`), with its Defense skill's part, thousandths of a Level. */
 export const defensePm = (u, ward) => ratingPm({ levelPm: 1000 * lvOf(u), gearPm: int(ward ? u.wardPm : u.armorGearPm), skillPm: int(u.skillDefPm) });
+
+/** THE GEAR PART, COUNTED AGAIN IN A RUN'S ROOMS (Tyler 2026-12-24; src/data/tower.js `gearPm`): the steps a hero's gear part (`gearPm`) adds to a
+    rating beyond the once every ground counts it. A floor grows by more than three steps, so a tier counted once moved a climb by about five
+    floors, inside one landing. 0 in every room that is no run. */
+const runGearSteps = (inst, u, gearPm) => {
+  const run = runRulesOf(inst.ground.id), L = 1000 * lvOf(u);
+  return run ? ((run.gearPm - 1000) / 1000) * (ratingPm({ levelPm: L, gearPm: int(gearPm) }) - L) / 1000 : 0;
+};
 
 /* ── exact ratios ── */
 const RATIO = new Map();
@@ -294,6 +303,7 @@ export function blowAmount(inst, c) {
       /* THE TALENTS (road-rows.js): plain shares, the same way */
       if (source.roads) base *= roadDealt(inst, source, target, c, heldMult(Math.max(0, int(c.dealerPm))));
       gap = (offensePm(source) - R) / 1000 - underEntrySteps(inst, source);
+      gap += runGearSteps(inst, source, source.gearPm);
       cond += ledgerSteps(source, 'offense', withTraits(heroRows(source, 'offense', c, inst, target).concat(auraRowsOn(inst, source)), inst, source, 'offense', c)) + strikeSteps(source, c) + weaponSteps(c)
         + (Number.isFinite(c.ammoSt) ? c.ammoSt : source.ammoSt || 0) + mightSteps(source);
     }
@@ -304,6 +314,7 @@ export function blowAmount(inst, c) {
     base = c.mean * (AMOUNT.pressurePm / 1000) * (refHealth(Lh) / refHealth(L0));
     if (target.roads) base *= roadTaken(inst, target, { party: heldMult(int(c.guardedPm)), foes: heldMult(Math.min(0, int(c.dealerPm))) / heldMult(int(c.slowPm)) });
     gap = (R - defensePm(target, c.ward)) / 1000 + underEntryTaken(inst, target);
+    gap -= runGearSteps(inst, target, c.ward ? target.wardPm : target.armorGearPm);
     cond -= ledgerSteps(target, 'defense', withTraits(heroRows(target, 'defense', c, inst, source).concat(auraRowsOn(inst, target)), inst, target, 'defense', c));
     /* WHAT A CAPE AND BOOTS TAKE OFF EVERY HIT (`wornCutPm`) is the gear's own, whole: it used to share the meal's cap of 5 steps, so every
        cape from 3% to 31% took off the same 1.7% (owner 2026-12-22) */
@@ -333,7 +344,7 @@ export function blowAmount(inst, c) {
 export function healAmount(inst, u, mean, c) {
   const L = lvOf(u);
   const base = (c.hp ? mean : (mean / 1000) * (topBpOf(u) / 10000) * refHealth(L)) * (u.roads ? roadHeal(u, c) : 1);
-  const gap = (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
+  const gap = runGearSteps(inst, u, u.gearPm) + (offensePm(u) - 1000 * L) / 1000 - underEntrySteps(inst, u);
   const cond = ledgerSteps(u, 'heal', withTraits(heroRows(u, 'heal', c, inst, null).concat(auraRowsOn(inst, u)), inst, u, 'heal', c)) + mightSteps(u);
   const steps = gap + cond;
   const sp = AMOUNT.rollSpreadPm;

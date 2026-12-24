@@ -15,6 +15,7 @@
 //                a resistance a whole cost; Tempering in its own slice
 //   roll         one draw a blow, from (1000 - rollSpreadPm) to (1000 + rollSpreadPm) permille of the mean
 //   switch       27 K-2: with AMOUNT.hitRoll a basic blow on the scale rolls today's to-hit, without it every blow lands; never off it
+//   run-gear     (2026-12-24) in the Tower and the Catacombs the gear part of a rating counts gearPm / 1000 times (src/data/tower.js), a skill's once
 //   snapshot     a hero's snapshot carries the pipeline's reads (the weapon's top, the armor and ward gear parts), and the frozen peer too
 //   reference    (refco) the monster formula's one door (src/core/reference-company.js refCompany) answers the pipeline's own output for a
 //                ground on the scale: one share of a reference health a head a second at every Level, the blow reaching at pressurePm,
@@ -35,7 +36,7 @@
 //   temper-paths, imbue-paths   both paths: Temper 5 on every slot and three imbuements each change Muster's four through the real settle,
 //                and 10-minute and 100-second windows play one hunt (a closed hunt and a viewed one)
 //
-// mutant-anchors: src/core/hunt/amount.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/combat-sim.js src/core/imbue.js src/core/hunt/imbue-leech.js
+// mutant-anchors: src/core/hunt/amount.js src/data/tower.js src/core/hunt/damage.js src/data/amount.js src/core/combat.js src/core/member.js src/core/combat-sim.js src/core/imbue.js src/core/hunt/imbue-leech.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadCore, plant, makeReport, ROOT, groundRow, gridOf, mon, world, judgeMutants, inMutantBatch } from './fixtures/h1.js';
@@ -51,6 +52,7 @@ async function load(root) {
   M.amount = await imp('src/core/hunt/amount.js');
   M.amountData = (await imp('src/data/amount.js')).AMOUNT;
   M.dangerData = await imp('src/data/danger.js');
+  M.runs = (await imp('src/data/tower.js')).RUN_GROUNDS;
   M.bands = await imp('src/core/bands.js');
   M.hunts = await imp('src/data/hunts.js');
   M.grounds = await imp('src/data/hunt-grounds.js');
@@ -332,6 +334,29 @@ cases['own-level-rooms'] = (M) => {
   }
   return A.stepsOn({ world: { risk: '', units: [] }, ground: M.grounds.groundOfHunt('millrace_sewer_called') }) ? 'a called boss\'s room left the old chain' : null;
 };
+/* GEAR COUNTS AGAIN IN A RUN'S ROOMS (Tyler 2026-12-24; src/data/tower.js gearPm): counted once, two tiers low moved a climb by about five floors. The
+   gear part's gap is gearPm / 1000 times a keyed hall's, on a blow, a heal and the armor or ward a blow reads; a skill's part is not moved. */
+cases['run-gear'] = (M) => {
+  const A = M.amount, room = (id) => ({ world: { risk: '', units: [] }, ground: M.grounds.groundOfHunt(id), monsters: M.MONSTERS, tier: null });
+  const gapOf = (fn) => { const trace = {}; fn(trace); return trace.gap; };
+  const gaps = (inst, u) => [
+    gapOf((trace) => A.blowAmount(inst, { source: u, target: rat, mean: 500, el: 1000, rng: LOW, trace })),
+    gapOf((trace) => A.blowAmount(inst, { source: rat, target: u, mean: 1000, el: 1000, rng: LOW, trace })),
+    gapOf((trace) => A.blowAmount(inst, { source: rat, target: u, mean: 1000, el: 1000, ward: true, rng: LOW, trace })),
+    gapOf((trace) => A.healAmount(inst, u, 500, { rng: LOW, trace }))];
+  const hall = room('krells_hold_hall');
+  for (const id of ['the_burning_tower', 'unmarked_flooded_wing', 'unmarked_bone_wing']) {
+    const times = M.runs[id].gearPm / 1000;
+    if (!(times > 1)) return id + ': gear counts ' + times + ' times, no more than on a hunting ground';
+    for (const [gear, ward] of [[5000, 9000], [45000, 45000], [61000, 53000]]) {
+      const u = { ...heroAt(45, gear), wardPm: ward }, once = gaps(hall, u), run = gaps(room(id), u);
+      if (once.some((g, i) => Math.abs(run[i] - times * g) > 1e-9)) return id + ': gear part ' + gear + ' / ' + ward + ' is ' + run + ' steps, want ' + times + ' times ' + once;
+      const skilled = gaps(room(id), { ...u, skillOffPm: 8000, skillDefPm: 8000 });
+      if (skilled.some((g, i) => Math.abs(g - run[i] - (i === 1 || i === 2 ? -8 : 8)) > 1e-9)) return id + ': 8 steps of skill move ' + run + ' to ' + skilled;
+    }
+  }
+  return null;
+};
 cases['cuts-and-capes'] = (M) => {
   const A = M.amount, C = M.amountData.cutSteps, W = M.dangerData.GEAR_STEPS.slotPm, I = M.ITEMS;
   const both = (kit) => A.defenseGearPm(kit, I), part = (kit) => M.gearPart(kit, I);
@@ -583,6 +608,11 @@ const mutants = [
   { name: 'the pipeline reference takes the armor chain\'s share', case: 'refco', edits: [['src/core/reference-company.js', '      takePm: AMOUNT.pressurePm,', '      takePm: R.takePm + 1,']] },
   { name: 'the Tower and the Catacombs back on the old chain', case: 'own-level-rooms', edits: [[A, 'ground.tower === true || typeof ground.hall', 'typeof ground.hall']] },
   { name: 'a keyed hall back on the old chain', case: 'own-level-rooms', edits: [[A, "ground.tower === true || typeof ground.hall === 'string'", 'ground.tower === true']] },
+  { name: 'gear counts once in a run again', case: 'run-gear', edits: [['src/data/tower.js', '  gearPm: 2000,', '  gearPm: 1000,']] },
+  { name: 'a run counts gear once on a blow', case: 'run-gear', edits: [[A, '      gap += runGearSteps(inst, source, source.gearPm);\n', '']] },
+  { name: 'a run counts gear once on a heal', case: 'run-gear', edits: [[A, 'runGearSteps(inst, u, u.gearPm) + ', '']] },
+  { name: 'a run counts armor once', case: 'run-gear', edits: [[A, '    gap -= runGearSteps(inst, target, c.ward ? target.wardPm : target.armorGearPm);\n', '']] },
+  { name: 'a run reads armor for ward', case: 'run-gear', edits: [[A, 'c.ward ? target.wardPm : target.armorGearPm)', 'target.armorGearPm)']] },
   { name: 'the gap never reaches the blow', case: 'slope', edits: [[A, '  const steps = gap + cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(', '  const steps = cond;\n  const sp = AMOUNT.rollSpreadPm;\n  const roll = c.rng.int(']] },
   { name: 'Reinforced gives nothing back again', case: 'cuts-and-capes', edits: [[A, "  return it.cut === 'reinforced' ? n :", "  return it.cut === 'reinforced' ? 0 :"]] },
   { name: 'Heavy gives nothing back again', case: 'cuts-and-capes', edits: [['src/core/hunt/danger.js', "it.cut === 'heavy' ? AMOUNT.cutSteps.weapon", "it.cut === 'heavy' ? 0"]] },

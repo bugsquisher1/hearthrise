@@ -173,7 +173,7 @@ Seeds spread about 2% on gold and 1.5% on XP, so Steady's miss is real and Caref
 | Pyre Field, 80 | 25,000 to 34,600 (+39%) | +30% | 28,000 to 29,300 (+5%) | 0% |
 | Cobalt Delvings, 142 | 29,600 to 38,200 (+29%) | +17% | 29,900 to 37,100 (+24%) | +15% |
 
-Why: at Muster, Pyre and Cobalt both parties now stop at Depth 20 on Steady, inside two hours (live: Depth 8 for the hammer party at Muster). Gold rises 1.2% a step up to the reference hold, so a party that used to sit under it gains twice. On its own the hammer's Talents add 48% gold at Muster, the healer's 34%, the mage's 14%, the bow's 5% (within noise). All three Roads of every weapon land within 3% of each other.
+Why: at Muster, Pyre and Cobalt both parties now stop at Depth 20 on Steady, inside two hours (live: Depth 8 for the hammer party at Muster). Gold rises 1.2% a step up to the reference hold, so a party that used to sit under it gains twice. On its own the hammer's Talents add 48% gold at Muster, the healer's 34%, the mage's 14%, the bow's 5% (within noise). Three sets of Roads tried for the whole party landed within 6% of each other.
 
 **Proposed.**
 1. Muster Barrows `coinPm` 9900 to 8300. COMPUTED (gold a kill is proportional): Steady without Talents 1.23 to 1.04, the tank party about as live pays now, the hammer party still about 40% over live. 7900 was played and read 0.999, but it cuts further than the band asks. Careful without Talents falls to 0.73, under its 0.75; with Talents it stays far over. No coin number puts both in band.

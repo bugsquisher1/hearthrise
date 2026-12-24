@@ -57,6 +57,8 @@
 //         server's Level goes up, never on a mount or reload, and not when its
 //         Combat text toggle is off (designer 2026-10-22); the same rise raises ONE level-up sound cue (its
 //         `levelup` chime, Tyler 2026-12-20), with the toggle off too, never on a mount
+//   SC-42 A STRIKE ON THE MOVE IS SHORT (2026-12-24): a walking hero shows the frames round its blow and walks the rest of the way; the whole
+//         swing on the move slid it up to 5 tiles in one held pose
 //   SC-27 A BLOW MID-STEP (QA 12-06 #2): a unit whose blow lands while it walks turns to its foe and swings
 //   SC-28 PASSING BY (QA 12-06 #7): a monster walking past a hero, fighting someone else, keeps its line (no S12 bow-out)
 //   SC-25 ITS OWN PACE (QA 12-06 #8): a server-track step rolls at the unit's measured pace, never a fixed tile time
@@ -792,6 +794,23 @@ async function rules(M) {
     ok('SC-27', h && h.x > 12 && h.x < 13 && h.anim === 'attack' && h.dir === 'e',
       'walking west while its blow lands on the rat due east, the tank must swing facing east, got ' + JSON.stringify(h && { x: h.x, anim: h.anim, dir: h.dir }));
   }
+  { // SC-42 (2026-12-24, clip-hook.js H9): a hero on a long walk shows its strike for the frames round the blow and walks the rest, never the whole swing slid along
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 1).concat([13, 12, 11, 10, 9, 8].map((x, i) => ({ u: 1, x, y: 9, atMs: S0 - 1000 + i * 312 })));
+    body.hunt_events = [{ id: 'w:1', type: 'dmg', atMs: S0 - 200, u: 1, t: 101, amount: 4, ability: 'basic', element: null }];
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs), drew = [];
+    for (let t = S0 - 700; t <= S0 + 500; t += 20) {
+      const h = unitOf(v.at(at(t)), 1);
+      if (h && h.x % 1 !== 0) drew.push([t - (S0 - 200), h.anim, h.frame]);
+    }
+    const swung = drew.filter((d) => d[1] === 'attack'), rest = drew.filter((d) => d[1] !== 'attack');
+    ok('SC-42', swung.length > 0 && swung.every(([, , f]) => f >= 2 && f <= 4) && swung.some(([, , f]) => f === 3), 'a blow struck on the move must show its strike (frames 2 to 4), drew ' + JSON.stringify(swung.map((d) => d[2])));
+    ok('SC-42', swung[0][0] >= -130 && swung[swung.length - 1][0] <= 260 && rest.some(([t]) => t < -130) && rest.some(([t]) => t > 260) && rest.every((d) => d[1] === 'walk'),
+      'before and after its strike it walks, drew the swing from ' + JSON.stringify([swung[0], swung[swung.length - 1]]) + ' ms of the blow');
+  }
   { // SC-28 (QA 12-06 #7): a monster WALKING past a hero to no blow of his is not drawn aside (S12 is for one standing or fighting him)
     const clock = { t: C0 };
     const body = envelope(7, S0);
@@ -1385,6 +1404,7 @@ const MUTANTS = [
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
   ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
   ['a swing mid-step faces its foe from where the draw lags, not the tile it struck from (SC-10)', 'src/hunt-view/scene.js', 'const ox = stood ? (Number.isFinite(stood.tx) ? stood.tx : stood.x) : p.x, oy = stood ? (Number.isFinite(stood.ty) ? stood.ty : stood.y) : p.y;', 'const ox = stood ? stood.x : p.x, oy = stood ? stood.y : p.y;'],
+  ['a walking hero slides through its whole swing (SC-42)', 'src/hunt-view/scene.js', 'const swing = hook.onTheMove(act, now) ? ', 'const swing = act ? '],
   ['a one-shot turns with a foe that walks (SC-35)', 'src/hunt-view/scene.js', 'look = held === null ? now : held;', 'look = now;'],
   ['a swing turns with its own next step (SC-35)', 'src/hunt-view/scene.js', 'const stood = (held !== null && tl.positionAt(u, held)) || (p.moving ? p : null);', 'const stood = p.moving ? p : null;'],
   ['a swing faces where its foe stood at its wind-up, not where its blow lands (SC-35)', 'src/hunt-view/clip-hook.js', 'if (act) return act.at;', 'if (act) return act.w.start;'],

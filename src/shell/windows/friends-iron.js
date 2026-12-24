@@ -78,7 +78,7 @@ function requestsHtml(f, st, pick) {
   const hero = (p) => (p.level !== null ? t('crew.level_n', { n: p.level }) : '');
   const got = f.incoming(), sent = f.outgoing();
   return head(t('crew.received'), got.length) + (got.length ? got.map((p) => rowHtml({ id: p.id, name: p.name, lit: true, on: pick && pick.id === p.id, line: hero(p), right: act(p.id, ['fr-yes', t('controls.accept'), true], ['fr-no', t('controls.decline')]) })).join('') : none(t('crew.none_received')))
-    + head(t('crew.sent'), sent.length) + (sent.length ? sent.map((p) => rowHtml({ id: p.id, name: p.name, line: t('crew.awaiting'), right: act(p.id, ['fr-back', t('crew.cancel_request')]) })).join('') : none(t('crew.none_sent')));
+    + head(t('crew.sent'), sent.length) + (sent.length ? sent.map((p) => rowHtml({ id: p.key, name: p.name, line: t('crew.awaiting'), right: act(p.key, ['fr-back', t('crew.cancel_request')]) })).join('') : none(t('crew.none_sent')));
 }
 const none = (words) => '<p class="so-post-none">' + esc(words) + '</p>';
 
@@ -136,8 +136,8 @@ export function patchIron(root, ctx, st) {
   if (pick) askHeroes(ctx.account, pick.id, ctx.now(), () => ctx.refresh('friends'));
   draw($('.so-post'), tab === 'friends' ? (list.length ? friendsHtml(list, st, pick, party, card) : head(t('social.friends'), 0) + none(f.read ? t('crew.no_friends') : t('social.loading_friends')))
     : tab === 'requests' ? requestsHtml(f, st, pick)
-      : head(t('crew.blocked_players'), blocked.length) + (blocked.length ? blocked.map((p) => rowHtml({ id: p.id, name: p.name, right: '<span class="so-lan-a">' + IK.btn(t('crew.unblock'), { act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id } }) + '</span>' })).join('') : none(t('crew.no_blocked'))));
-  root.querySelectorAll('.so-lan').forEach((el) => { const id = el.getAttribute('data-id'), p = list.concat(got, f.outgoing(), blocked).find((x) => x.id === id); markPlayer(el, p ? target(p) : null); });
+      : head(t('crew.blocked_players'), blocked.length) + (blocked.length ? blocked.map((p) => rowHtml({ id: p.key, name: p.name, right: '<span class="so-lan-a">' + IK.btn(t('crew.unblock'), { act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.key } }) + '</span>' })).join('') : none(t('crew.no_blocked'))));
+  root.querySelectorAll('.so-lan').forEach((el) => { const id = el.getAttribute('data-id'), p = list.concat(got, f.outgoing(), blocked).find((x) => x.key === id); markPlayer(el, p && p.id ? target(p) : null); });
   const own = tab === 'friends' && pick;
   draw($('.so-who-l'), tab === 'blocked' ? '' : standOf(pick || { id: '', name: '' }, hero, heroes, party, own ? !pick.online : !pick, card));
   draw($('.so-facts'), tab === 'blocked' ? IK.sec(t('crew.blocking')) + BLOCK_FACTS.map(([k, v]) => IK.row(t(k), t(v))).join('') : own ? factsHtml(pick, party) : '');
@@ -190,7 +190,7 @@ export function actIron(ctx, root, st, action, ev, el, repaint, run, asked) {
   if (action === 'fr-star') { const f = social.friends.friends().find((x) => x.id === id); if (f) run(mark(ctx.account, id, { favorite: !f.favorite }), ''); return true; }
   if (action === 'fr-yes' || action === 'fr-no') { run(social.friends.answer(id, action === 'fr-yes'), action === 'fr-yes' ? t('social.friend_added') : t('crew.request_declined')); return true; }
   if (action === 'fr-back') { run(social.friends.remove(id), t('crew.request_cancelled')); return true; }
-  if (action === 'fr-unblock') { const p = social.blocks.list().find((x) => x.id === id); run(social.blocks.set(id, false), p ? t('crew.unblocked', { name: p.name }) : ''); return true; }
+  if (action === 'fr-unblock') { const p = social.blocks.list().find((x) => x.key === id); run(social.blocks.set(id, false), p ? t('crew.unblocked', { name: p.name }) : ''); return true; }
   if (action === 'fr-quiet') { run(setQuiet(ctx.account, ctx.character, el.getAttribute('aria-checked') === 'true'), ''); return true; }
   if (action === 'fr-run' || action === 'fr-profile') {
     const slot = Number(el.getAttribute('data-slot')), aim = who && action === 'fr-profile' ? { ...who, slot: Number.isInteger(slot) ? slot : who.slot } : who;

@@ -28,8 +28,8 @@ export function patchBlocks(body, ctx) {
   const social = ctx.account && ctx.account.social;
   const list = social ? social.blocks.list() : [];
   rows(body.querySelector('.hs-blocks'), list, {
-    key: (p) => p.id,
-    build: (p) => element(ctx.doc, '<li class="hs-block"><b></b> <button type="button" class="hh-tool" data-hs-act="unblock" data-id="' + esc(p.id) + '">' + t('panes.unblock') + '</button></li>'),
+    key: (p) => p.key,
+    build: (p) => element(ctx.doc, '<li class="hs-block"><b></b> <button type="button" class="hh-tool" data-hs-act="unblock" data-id="' + esc(p.key) + '">' + t('panes.unblock') + '</button></li>'),
     patch: (el, p) => { text(el.querySelector('b'), p.name); prop(el.querySelector('button'), 'disabled', PENDING.has(body)); },
   });
   cls(body.querySelector('.hs-blocks-none'), 'is-on', !list.length);

@@ -11,6 +11,8 @@
 //               last online; null: not said), favorite, note (this account's own, null: none), clan ({ name, tag }, null: none, or hidden)
 //   incoming()  [{ id, name, slot, level, role }]  asks made to this account
 //   outgoing()  [{ id, name, slot }]  asks this account made
+// Each carries `key`, what a list and a press go by: the account's id, or the hero's name where the server says a name alone (id null: a player
+// asked by the name of a hero that hides, 2124-who-is-shown.sql). Every rpc here takes either.
 // A person is an ACCOUNT named by its current character (the hero on screen):
 // `slot` is that hero, `doing` is what that hero does.
 //   isFriend(id) / asked(id)
@@ -32,8 +34,9 @@ const nameOf = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 24)
 /** One person as the server answered it, or null. `slot` is the character the name is (hr_social_person, 2027-01-17):
     the menu targets THAT hero, so the gear an Inspect shows is the hero the row names. */
 export function personOf(p) {
-  if (!(isObj(p) && typeof p.id === 'string' && UUID.test(p.id))) return null;
-  return { id: p.id, name: nameOf(p.name), slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };
+  const id = isObj(p) && typeof p.id === 'string' && UUID.test(p.id) ? p.id : null;
+  if (!id && !(isObj(p) && p.id === null && typeof p.name === 'string' && p.name.trim())) return null;
+  return { id, key: id || nameOf(p.name), name: nameOf(p.name), slot: Number.isInteger(p.slot) && p.slot >= 0 && p.slot <= 32 ? p.slot : null };
 }
 
 function doingOf(d) {

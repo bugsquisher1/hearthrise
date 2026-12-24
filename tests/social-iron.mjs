@@ -284,6 +284,16 @@ async function friendRules(open, fails) {
     if (/EMBR|Emberwatch|No Clan|Good tank/.test(all) || await o.has('.so-star') || await o.has('.so-memo textarea')) fails.push('SO-3 a server that sends no marks shows ' + JSON.stringify(all));
   }
   await o.done();
+  /* a hero that hides is listed by its name, with no account (2124-who-is-shown.sql): each row's press names it */
+  const quiet = { id: null, name: 'Petra', slot: null }, hid = { ...S.friends(), outgoing: [quiet], blocks: [{ ...quiet, name: 'Grendel' }] };
+  const h = await up(open, fails, 'SO-3', 'friends', S.alone, { rpc: { hr_social_state: hid, hr_social_poll: hid } });
+  if (h.ok) {
+    await h.click('[data-tab="requests"]'); await h.act('fr-back', '[data-id="Petra"]');
+    await h.click('[data-tab="blocked"]'); await h.act('fr-unblock', '[data-id="Grendel"]');
+    const said = h.srv.sent(/^hr_(friend_remove|block_set)/);
+    if (!same(said, [['hr_friend_remove', { p_target: 'Petra' }], ['hr_block_set', { p_target: 'Grendel', p_on: false }]])) fails.push('SO-3 the rows of heroes that hide sent ' + JSON.stringify(said));
+  }
+  await h.done();
 }
 
 async function clanRules(open, fails) {
@@ -580,6 +590,8 @@ const MUTANTS = [
   ['SO-2 long names stand under their pictures, one over the next', 'src/shell/windows/party-iron.js', 'names.some((n) => n.length > 7)', 'false'],
   ['SO-2 a press goes through unasked', 'src/shell/windows/social-iron/parts.js', 'sc.yes = { key, verb, run }; armAsk(sc, key, words); }', 'run(); }'],
   ['SO-3 the notice of a request opens the friends', 'src/shell/widgets/alerts.js', "if (a.kind === 'friend' && ctx.wm && uiIron(ctx.doc))", 'if (false)'],
+  ['SO-3 a request to a hero that hides can\'t be cancelled', 'src/shell/windows/friends-iron.js', "act(p.key, ['fr-back'", "act(p.id, ['fr-back'"],
+  ['SO-3 a blocked hero that hides can\'t be unblocked', 'src/shell/windows/friends-iron.js', "{ act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.key } }", "{ act: 'fr-unblock', off: st.pending, attrs: { 'data-id': p.id } }"],
   ['SO-3 a note saves over the star', 'src/shell/windows/friends-iron.js', 'mark(ctx.account, id, { note })', 'mark(ctx.account, id, { note, favorite: false })'],
   ['SO-3 a friend who trains hunts in the Training Yard', 'src/shell/windows/friends-iron.js', "return byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'return byWords(d, '],
   ['SO-3 the facts of a friend who trains say Hunting', 'src/shell/windows/friends-iron.js', "hunting ? byWords(d, (trainingPhrase(d.hunt) || {}).doing || ", 'hunting ? byWords(d, '],

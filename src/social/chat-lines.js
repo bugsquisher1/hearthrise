@@ -184,9 +184,10 @@ export function findParts(name, p) {
  */
 export function lineOf(row, o = {}) {
   if (!isObj(row) || typeof row.id !== 'string' || !UUID.test(row.id)) return null;
-  const whisper = typeof row.to_id === 'string';
+  /* a line sent to a hero that hides names that hero and no account (to_id null) until it answers (2124-who-is-shown.sql) */
+  const whisper = typeof row.to_id === 'string' || (row.to_id === null && !row.channel && typeof row.to_name === 'string');
   if (!whisper && !(typeof row.channel === 'string' && CHANNEL.test(row.channel))) return null;
-  if (whisper && !UUID.test(row.to_id)) return null;
+  if (whisper && row.to_id !== null && !UUID.test(row.to_id)) return null;
   const body = typeof row.body === 'string' ? row.body.slice(0, CHAT_LIMITS.bodyMax) : '';
   const at = Date.parse(row.created_at);
   if (!body || !Number.isFinite(at)) return null;

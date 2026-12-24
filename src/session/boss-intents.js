@@ -25,7 +25,7 @@ const newIdem = () => globalThis.crypto.randomUUID();
 const usable = (account, cs, call) => !!account && !!account.server && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot) && Object.hasOwn(BOSS_CALLS, call);
 
 /** ONE call for `fights` fights at the price a fight the player saw. `onWait`: the seconds a friend told of Bold gets first (party-intents.js toldFirst).
-    @returns {Promise<{ok:true, quote:object|null}|{ok:false, error:string, quote:object|null, who:string|null, max:number|null, seats?:Array}>} */
+    @returns {Promise<{ok:true, quote:object|null, left?:Array}|{ok:false, error:string, quote:object|null, who:string|null, max:number|null, seats?:Array}>} */
 export function callOut(account, cs, call, fights, price, onWait) {
   /* 0 is a price (an Open Halls fight costs no gold, 2027-03-22-live-events.sql §4): the server compares it with its own quote, like any other */
   if (!usable(account, cs, call) || !Number.isSafeInteger(price) || price < 0 || !Number.isSafeInteger(fights) || fights < 1) return Promise.resolve({ ok: false, error: 'bad_intent', quote: null, who: null, max: null });
@@ -44,7 +44,8 @@ export function callOut(account, cs, call, fights, price, onWait) {
         seats: seatsOf(body || {}) });
     }
     await Promise.all(Array.from(new Set(peers)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
-    return { ok: true, quote: quoteOf(body.boss_call) };
+    const left = seatsOf({ seats: body.left });   // who stayed in town, as a Start names them (2130-party-start-rules.sql)
+    return Object.assign({ ok: true, quote: quoteOf(body.boss_call) }, left.length ? { left } : null);
   });
 }
 

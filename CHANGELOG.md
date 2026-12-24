@@ -34,8 +34,6 @@ Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full 
 - Next Reset shows the price you will pay.
 - A look bought on one hero shows as owned on all your heroes.
 
-**Phones and tablets.** Many small layout fixes, most of them for iPhone and iPad.
-
 ## v0.3.44 — 2026-12-24 (Christmas Update)
 
 **Every weapon type has its own abilities.** Swords, shields with a one-handed weapon, hammers, axes, bows, crossbows, wands and staves now each have their own set, with a recovery ability for every type but wands. An action bar saved earlier keeps its slots. An ability your weapon no longer has is replaced by the one that took its place. Every ability now says in a sentence or two what it does.

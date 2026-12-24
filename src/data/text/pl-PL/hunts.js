@@ -167,6 +167,7 @@ export const HUNTS = {
   stay_town: 'W mieście zostaje {names}',
   stay_town_many: 'W mieście zostają {names}',
   wait: 'Czekaj',
+  stay_room: '{names}: aby po śmierci wejść do komnaty bossa, trzeba opuścić drużynę i dołączyć do niej ponownie.',
   party_left: 'W mieście, nadal w drużynie: {names}.',
   setting_off: 'Wyruszanie {ground:do}…',
   on_way: 'W drodze {ground:do}',

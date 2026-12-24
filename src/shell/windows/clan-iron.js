@@ -161,7 +161,7 @@ function patchMine(root, ctx, st, r, admin) {
     : tab === 'sent' ? IK.sec(t('crew.sent_invitations')) + (r.invited.map((p) => askerHtml(p, t('crew.awaiting'), IK.btn(t('crew.cl_cancel_invite'), { act: 'cl-revoke', off: st.pending, attrs: { 'data-id': p.id } }))).join('') || none(t('crew.none_sent')))
       : membersHtml(st, r, short ? absent : ''));
   const people = tab === 'requests' ? r.requests : tab === 'sent' ? r.invited : r.members;
-  root.querySelectorAll('.so-cl-list [data-id]:not(button)').forEach((el) => { const m = people.find((x) => x.id === el.getAttribute('data-id')); markPlayer(el, m ? { kind: 'player', id: m.id, name: m.name, slot: Number.isInteger(m.slot) ? m.slot : null } : null); });
+  root.querySelectorAll('.so-cl-list [data-id]:not(button)').forEach((el) => { const m = people.find((x) => x.id === el.getAttribute('data-id')); markPlayer(el, m && !m.named ? { kind: 'player', id: m.id, name: m.name, slot: Number.isInteger(m.slot) ? m.slot : null } : null); });
   const chat = ctx.account.social && ctx.account.social.chat;
   draw($('.so-foot'), footHtml(st, (l && l.canClaim ? IK.btn(t('clan.claim'), { act: 'cl-claim', off: st.pending }) : '') + IK.btn(t('clan.leave'), { act: 'cl-leave', off: st.pending })
     + (chat && chat.shows('clan') ? IK.btn(t('crew.cl_chat'), { act: 'cl-chat', primary: true }) : '')));

@@ -76,6 +76,8 @@
 //              never a trigger (lane/leave-one-hero, LEAVES_ALONE): the ticked rest hunt the whole span.
 //   PARTY-FALL-RULE  WHEN A HERO DIES OR FILLS ITS BAG (1913-party-fall-together.sql), the engine alone; PARTY-FALL the same through the
 //               chain, both paths, and who each ended hunt names.
+//   PARTY-TOTALS  an ended hunt's party figures stand as that hunt left them (2127-party-totals.sql), both paths: the analyzer's `party`, the
+//               room's clock and the report's seat names, while the rest of the party hunts on and another hero takes the seat.
 //   PARTY-LEAVE-DEATH  a death sends no partner home, ticked or not, nor a ticked hero walking in at its instant; nor does a
 //              leave at the death's boundary (LEAVES_ALONE).
 //   QUIVER     every ranged basic looses one shot of the loaded ammo; a
@@ -5991,6 +5993,58 @@ const DB_ARMS = {
     if (!/bag_full/.test(f.names[0])) problems.push(`seat 0's ended hunt names ${JSON.stringify(f.names[0])}, want the full bag`);
     return problems;
   }),
+  /* PARTY-TOTALS (2127-party-totals.sql), BOTH PATHS: while a hero hunts its party's figures are the party's, live, and its page has the room's clock.
+     Seat 0's stamina runs out, seats 1 and 2 hunt on: its ended hunt's `party` is what had come to it by its end (its own hunt, the first to end) and stands to the
+     byte while they earn more, its page keeps the room's id and kind, and the running hunts still count all three. Then seat 0 leaves the party by the
+     real verb, another hero joins and takes the free seat: the ended hunt's report still names seat 0 by who held it. */
+  'PARTY-TOTALS': async (db, M) => inTx(db, async () => {
+    const problems = [], GROUND = 'meadowbrook_thicket', LINE = 8 * 60000;
+    const say = (v, what) => { if (!v || v.ok !== true) throw new Error(`${what} answered ${JSON.stringify(v).slice(0, 300)}`); return v; };
+    const verb = async (uid, sql, args) => { await asUser(db, uid); try { return await one(db, sql, args); } finally { await asUser(db, ''); } };
+    const party = (h, i) => one(db, "select public.hr_hunt_analyzer_of($1::uuid, 0, $2::uuid)->'party'", [UIDS[i], h.sids[i]]);
+    const room = (i) => one(db, "select public.hr_hunt_section_view($1::uuid, 0)->'instance'", [UIDS[i]]);
+    const own = async (h, i) => (await q(db, 'select t.kills::int kills, (t.coins + t.cover_gold)::int coins, s.ended_at is null as open from public.hunt_session_tally t join public.hunt_sessions s on s.id = t.session_id where t.session_id = $1', [h.sids[i]]))[0];
+    const sum = (rows) => rows.reduce((a, r) => ({ kills: a.kills + r.kills, coins: a.coins + r.coins }), { kills: 0, coins: 0 });
+    const is = (p, rows) => p && p.heroes === rows.length && p.kills === sum(rows).kills && p.coins === sum(rows).coins;
+    const h = await hunter(db, M, { realGround: true, hunt: GROUND, stamina: 200000, party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }],
+      beforeEnter: () => db.query('update public.player_state set party_leave_together = false where user_id = $1 and slot = 0', [UIDS[0]]) });
+    const all = async () => [await own(h, 0), await own(h, 1), await own(h, 2)];
+    const before = await party(h, 0), clock = await room(0);
+    if (!is(before, await all())) problems.push(`while it hunts, seat 0's party reads ${JSON.stringify(before)}, want all three`);
+    if (!clock || !clock.settled_to || clock.world_swing == null) problems.push(`while it hunts, seat 0's room reads ${JSON.stringify(clock)}, want its clock`);
+    for (const [at, cuts] of [['closed', ticksOf(90000, LINE)], ['viewed', (f) => [f + 7001, f + 33333, f + 99999, f + 250001, f + LINE]]]) {
+      await db.query('savepoint party_totals');
+      let k = 0; const line = cuts(h.from);
+      for (; k < line.length && (await own(h, 0)).open; k++) await settleTo(db, M, line[k], { user: UIDS[2] });
+      const first = await party(h, 0), mates = await all();
+      if (mates[0].open || !mates[1].open || !mates[2].open) { problems.push(`${at}: CONTROL: seat 0 alone was to end (${mates.map((r) => r.open).join()})`); await db.query('rollback to savepoint party_totals'); continue; }
+      for (; k < line.length; k++) await settleTo(db, M, line[k], { user: UIDS[2] });
+      const later = await party(h, 0), rows = await all(), page = await room(0);
+      if (rows[1].kills + rows[2].kills <= mates[1].kills + mates[2].kills) problems.push(`${at}: CONTROL: seats 1 and 2 earned nothing more (${JSON.stringify(rows)})`);
+      if (!is(first, [mates[0]])) problems.push(`${at}: at its end seat 0's hunt counts ${JSON.stringify(first)}, want its own ${JSON.stringify(mates[0])}`);
+      if (canon(later) !== canon(first)) problems.push(`${at}: the party hunted on and seat 0's ended hunt moved: ${firstDiff(canon(first), canon(later))}`);
+      if (!page || Object.keys(page).sort().join() !== 'id,kind') problems.push(`${at}: seat 0's ended hunt has the room ${JSON.stringify(page)}, want its id and kind`);
+      const live = await party(h, 1);
+      if (rows[1].open && !is(live, rows)) problems.push(`${at}: seat 1 hunts on and its party reads ${JSON.stringify(live)}, want all three`);
+      await db.query('rollback to savepoint party_totals');
+    }
+    /* the seat, taken by another hero */
+    await run(db, M, h.from, ticksOf(90000, 25 * 60000), { user: UIDS[2] });
+    say(await verb(UIDS[0], 'select public.hr_character_name_set(0, $1, $2::uuid)', ['Settle First', idem()]), 'the name of seat 0');
+    await character(db, M, UIDS[3], STRONG);
+    say(await verb(UIDS[3], 'select public.hr_character_name_set(0, $1, $2::uuid)', ['Settle Fourth', idem()]), 'the name of the hero to come');
+    say(await verb(UIDS[0], 'select public.hr_hunt_party_leave(0, $1::uuid)', [idem()]), 'leaving the party');
+    const lead = await one(db, 'select user_id from public.hunt_party_members where party_id = $1::uuid order by seat limit 1', [h.party]);
+    say(await verb(lead, 'select public.hr_hunt_party_invite_player(0, $1::uuid, 0, $2::uuid)', [UIDS[3], idem()]), 'the invitation');
+    const id = await one(db, 'select id from public.hunt_party_invites where to_user = $1::uuid and to_slot = 0 and party_id = $2::uuid', [UIDS[3], h.party]);
+    say(await verb(UIDS[3], 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [id, idem()]), 'accepting');
+    say(await verb(UIDS[3], "select public.hr_hunt_enter(0, $2, '[]'::jsonb, 0, null, $1::uuid)", [idem(), GROUND]), 'entering');
+    const seat = await one(db, 'select seat from public.hunt_sessions where instance_id = $1::uuid and user_id = $2::uuid and slot = 0', [h.inst, UIDS[3]]);
+    if (seat !== 0) problems.push(`CONTROL: the hero to come was to take seat 0, it has ${JSON.stringify(seat)}`);
+    const names = await one(db, "select public.hr_hunt_view($1::uuid)->'tally'->'report'->'seats'", [h.sids[0]]);
+    if (!names || names['0'] !== 'Settle First') problems.push(`the ended hunt's report names seat 0 ${JSON.stringify(names)}, want Settle First`);
+    return problems;
+  }),
   /* LEAVE-TOGETHER-HORIZON (1130-lever-sweep.sql; Security 2026-12-04 C-2 and E-2): "ALL COME HOME" PRESSED INSIDE THE SEEDS SHOWN
      PLAYS FROM THE SEED HORIZON. Three heroes on The rest hunt on; the leader's (seat 0) stamina runs out at D (a death sends only that
      hero home under either line since lane/bag-full-party, ENDS_ALONE, so the leader's own automatic end is the one All come home answers).
@@ -7514,6 +7568,16 @@ const DB_MUTANTS = [
     find: 'and p.closed_at is null), false)', replace: 'and p.closed_at is null), true)' },
   { arm: 'PARTY-FALL', name: '[fall together] an ended hunt names nobody', fn: 'public.hr_hunt_view(uuid)',
     find: 'and o.ended_at <= s.ended_at and o.ended_at > s.entered_at', replace: 'and false' },
+  /* AN ENDED HUNT'S PARTY FIGURES (2127-party-totals.sql) */
+  { arm: 'PARTY-TOTALS', name: '[party totals] an ended hunt counts the hunts still running', fn: 'public.hr_hunt_analyzer_of(uuid,integer,uuid)',
+    find: 'and (v_s.ended_at is null or h.ended_at <= v_s.ended_at)', replace: '' },
+  { arm: 'PARTY-TOTALS', name: '[party totals] a running hunt counts the ended ones alone', fn: 'public.hr_hunt_analyzer_of(uuid,integer,uuid)',
+    find: 'and (v_s.ended_at is null or h.ended_at <= v_s.ended_at)', replace: 'and (h.id = v_s.id or h.ended_at <= coalesce(v_s.ended_at, now()))' },
+  { arm: 'PARTY-TOTALS', name: '[party totals] a seat is named by who holds it now', fn: 'public.hr_hunt_view(uuid)',
+    find: 'and (s.ended_at is null or o.entered_at <= s.ended_at)', replace: '' },
+  { arm: 'PARTY-TOTALS', name: '[party totals] an ended hunt keeps the room\'s clock', fn: 'public.hr_hunt_section_view(uuid,integer)',
+    find: "case when s.ended_at is null then jsonb_build_object('world_swing', i.world_swing, 'settled_to', i.settled_to) else '{}'::jsonb end",
+    replace: "jsonb_build_object('world_swing', i.world_swing, 'settled_to', i.settled_to)" },
   /* THE ONE CLOSE (1191-leave-one-hero.sql): the 34 s horizon back, and no exit window at all, each red on each path */
   { arm: 'LEAVE-VIEWED', name: '[leave in 5 s] viewed: a Leave waits out the old live horizon (~34 s)', fn: 'public.hr_hunt_close_at(uuid)',
     find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() + make_interval(secs => 34000 / 1000.0) - b.at)' },

@@ -4,7 +4,7 @@
 //
 //   node tests/ground-caches-db.mjs            the guard
 //   node tests/ground-caches-db.mjs --mutate   the proof: each planted SQL defect turns its case red
-//   --case=<name> one case (played, refusals, planned, drops); --mutant=<part of a name> those mutants only
+//   --case=<name> one case (played, refusals, planned, room, drops, upgrades); --mutant=<part of a name> those mutants only
 //
 // THE MEASURE: the replayed chain (PGlite), every press as the CLIENT ROLE.
 //   GC-1 PLAYED: the quote's fee and coin are the core's (src/core/ground-caches.js cacheRowsOf); the paid press takes one cache and the fee,
@@ -19,8 +19,11 @@
 //   GC-5 A PICK WORTH MAKING (lane/cache-picks): a hero who wears little at the ground is always offered gear, and it is an upgrade for a
 //        hero of the company (hr_cache_upgrade_for); a hero who outwears every row is not (gear then only as often as any kind), and no
 //        hero is offered a piece above its Level or over a plain piece of the same item Level.
+//   GC-6 THE BAG'S ROOM (2120-cache-room.sql): a planned press opens as many caches as the bag surely holds. At its cap: bag_full, nothing
+//        moves. Two free spaces: two open. A find the bag holds takes no space; one cache alone opens in its own. The day's inflow limit is
+//        asked for the most the caches could hold.
 //
-// mutant-anchors: supabase/migrations/1438-ground-caches.sql
+// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2120-cache-room.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
 // ci-run: node tools/gen-ground-caches.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
@@ -218,6 +221,44 @@ async function planned(boot) {
   return problems;
 }
 
+async function room(boot) {
+  const problems = [], { db } = await boot(), { a } = await heroes(db), fee = cacheRowsOf(GROUND, () => 0).fee;
+  const set = await rule(db, a, CACHE_ID, 'open_gear');
+  if (!set || set.ok !== true) return ['GC-6 the cache refused its open plan: ' + brief(set)];
+  const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [a]));
+  const finds = (await db.query('select distinct item_id from public.hr_cache_rows where cache = $1 order by item_id', [CACHE_ID])).rows.map((r) => r.item_id);
+  const other = (await db.query("select item_id from public.hr_items where item_id !~ '^cache_' and item_id !~ 'key' and item_id <> all ($1::text[]) order by item_id limit $2", [finds, cap])).rows.map((r) => r.item_id);
+  /* the bag as it is: `caches` of the stack, `holds` of the finds and other goods up to the cap less `free` */
+  const bag = async (free, caches, holds = 0) => {
+    await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [a]);
+    await give(db, a, CACHE_ID, caches);
+    await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, x, 1 from unnest($2::text[]) x', [a, [...finds.slice(0, holds), ...other].slice(0, cap - 1 - free)]);
+  };
+  const opens = async (what, scene, want, left) => {
+    await bag(...scene);
+    const r = await many(db, a, fee);
+    if (!r || r.ok !== true || r.opened.n !== want || r.opened.left !== left || await held(db, a, CACHE_ID) !== left) problems.push('GC-6 ' + what + ': want ' + want + ' opened, got ' + brief(r && (r.opened || r)));
+  };
+  await bag(0, 13);
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, fee + 5]);
+  const before = await snapshot(db, a);
+  for (let i = 0; i < 6; i++) {
+    const r = await many(db, a, fee);
+    if (!r || r.error !== 'bag_full' || await snapshot(db, a) !== before) { problems.push('GC-6 a bag at its cap answered ' + brief(r && (r.opened || r))); break; }
+  }
+  await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, GOLD]);
+  await opens('two free spaces', [2, 5], 2, 3);
+  await opens('finds already held', [0, 5, finds.length], 5, 0);
+  await opens('one cache alone', [0, 1], 1, 0);
+  /* the day's inflow, one short of its limit: refused for the most three caches could hold, and nothing moves */
+  await bag(20, 3);
+  const limit = Number(await one(db, "select public.hr_day_budget_limits()->>'qty'")), most = 3 * Number(await one(db, 'select max(qty) from public.hr_cache_rows where cache = $1', [CACHE_ID]));
+  await db.query("insert into public.player_ledger (user_id, slot, kind, intent, qty_in) values ($1, 0, 'admin', 'probe', $2)", [a, limit - 1]);
+  const was = await snapshot(db, a), r = await many(db, a, fee);
+  if (!r || r.error !== 'daily_budget' || Number(r.add) !== most || await snapshot(db, a) !== was) problems.push('GC-6 the day\'s inflow: want daily_budget for ' + most + ', got ' + brief(r && (r.opened || r)));
+  return problems;
+}
+
 async function drops(boot) {
   const problems = [], { db } = await boot();
   const rows = (await db.query("select b.monster_id as m, k.item as item from public.hr_hunt_kill_bounds b, jsonb_object_keys(b.drops) k(item) where k.item like 'cache\\_%'")).rows;
@@ -294,6 +335,10 @@ const MUTANTS = [
   { name: 'an open plan on bones', fn: REFUSE, find: "then case when exists (select 1 from public.hr_cache_grounds g where g.item_id = p_item) then null else 'not_a_cache' end", repl: 'then null', want: /^GC-2 want not_a_cache/, test: refusals },
   { name: 'a stack with no plan opens', fn: MANY, find: 'or not exists (select 1 from public.hr_cache_plans p where p.plan = v_rule.loot_rule) then', repl: 'or false then', want: /^GC-3 want no_plan under Deposit/, test: planned },
   { name: 'the plan pays past the purse', fn: MANY, find: 'public.hr_purse_of(v_uid) / v_fee', repl: '1000', want: /^GC-3 a purse of three fees/, test: planned },
+  { name: 'the bag\'s room is not read', fn: MANY, find: '> v_room then v_n := v_room; end if;', repl: '> v_room then null; end if;', want: /^GC-6 a bag at its cap/, test: room },
+  { name: 'a used-up stack keeps its space', fn: MANY, find: '(case when v_n = v_have then 1 else 0 end)', repl: '0', want: /^GC-6 one cache alone/, test: room },
+  { name: 'a find already held takes a space', fn: MANY, find: 'and i.slot = p_slot and i.item_id = c.item_id);', repl: 'and i.slot = p_slot and false);', want: /^GC-6 finds already held/, test: room },
+  { name: 'the day\'s inflow is not asked', fn: MANY, find: 'if v_a is not null then raise', repl: 'if false then raise', want: /^GC-6 the day's inflow/, test: room },
 ];
 
 async function main() {
@@ -322,9 +367,9 @@ async function main() {
     return;
   }
   const problems = [], only = arg('--case=');
-  for (const c of [played, refusals, planned, drops, upgrades]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
+  for (const c of [played, refusals, planned, room, drops, upgrades]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'ground-caches-db: ' + problems.length + ' FAILED' : 'ground-caches-db: green (opened, every kind picked once, opened by plan, every refusal moves nothing, each ground drops its own)');
+  console.log(problems.length ? 'ground-caches-db: ' + problems.length + ' FAILED' : 'ground-caches-db: green (opened, every kind picked once, opened by plan, as many as the bag holds, every refusal moves nothing, each ground drops its own)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

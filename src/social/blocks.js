@@ -8,7 +8,7 @@
 // (supabase/migrations/2026-10-25-social.sql). This store only lists the
 // blocks (Settings, with Unblock) and, at the moment of blocking, clears the
 // lines already on screen (onBlocked).
-//   list()          [{ id, name }]
+//   list()          [{ id, name, key }] (./friends.js personOf: `key` is what set() takes)
 //   has(id)
 //   set(target, on) ONE hr_block_set; then the SocialSession re-reads
 // ════════════════════════════════════════════════════════════════════════
@@ -34,7 +34,7 @@ export class BlockStore {
       const b = ans.body;
       if (!ans.ok || !b || b.ok !== true) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused' };
       const who = personOf(b.person);
-      if (on === true && who) this._onBlocked(who.id);
+      if (on === true && who && who.id) this._onBlocked(who.id);
       await this._reread();
       return { ok: true };
     });

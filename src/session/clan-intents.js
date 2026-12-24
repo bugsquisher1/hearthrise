@@ -73,6 +73,7 @@ function invitesAre(account, ids) {
 
 /**
  * The account's clan: { ok, clan: card|null, role, me, members: [member], invited: [person], invites: [card], price } or a refusal.
+ * An invited player the server names by a hero alone (2124-who-is-shown.sql) reads `named: true` and carries the invitation's id, which `revoke` takes too.
  * `price` is the server's founding price (shown only while the account is in no clan). `asked`: the clans this account asked to join; `requests`: who asks
  * to join this clan (a leader's or an officer's); `leadership`: { awayDays, canClaim, wait, officerDays, memberDays } once the leader has been away long
  * enough for an officer to claim, else null.
@@ -86,7 +87,10 @@ export async function readRoster(account) {
   invitesAre(account, invites.map((c) => c.id));
   return { ok: true, clan: cardOf(b.clan), role: CLAN_RANKS.includes(b.role) ? b.role : null, me: str(b.me),
     members: list(b.members).map(memberOf).filter(Boolean),
-    invited: list(b.invited).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, expiresMs: int(p.expires_ms) } : null)).filter(Boolean),
+    invited: list(b.invited).map((p) => {
+      const named = !!obj(p) && p.id === null, id = obj(p) ? String(named ? p.invite : p.id) : '';
+      return obj(p) && str(p.name, 24) && UUID.test(id) ? { id, name: p.name, expiresMs: int(p.expires_ms), ...(named ? { named } : null) } : null;
+    }).filter(Boolean),
     invites, price: int(b.price),
     asked: b.clan ? [] : list(b.requests).map(cardOf).filter(Boolean),
     requests: b.clan ? list(b.requests).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, slot: int(p.slot), level: int(p.level), askedMs: int(p.asked_ms) } : null)).filter(Boolean) : [],

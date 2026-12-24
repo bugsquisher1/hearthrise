@@ -17,6 +17,8 @@
 //   heard({ id, at })     another tab of this login read one (the tab bus)
 // A CONVERSATION IS WITH THE PLAYER, whichever hero each has on screen, and its tab keeps ONE name: the hero it was opened on, or whoever
 // wrote while it was shut (QA pass 11: a line sent renamed it to the hero the other player had on screen, the server's to_name). A renamed hero's follows.
+// A HERO THAT HIDES IS KNOWN BY ITS NAME ALONE until it answers (2124-who-is-shown.sql: to_id null), so a conversation opened by that name is keyed
+// by it (NAMED + name, `who` null: no page to ask for, and a line goes to the name) and keeps its tab when the answer says whose it is.
 // HOW FAR EACH CONVERSATION WAS READ is the player's, kept in the residue field `whisperRead` ({ other id: ms }) of every open hero, the
 // newest any open hero holds counting (player-switch.js's rule). Read is: drawn on screen, or its tab closed. Display state only.
 // Incoming whispers arrive pushed to this account's private inbox topic
@@ -36,6 +38,7 @@ const REREAD_MS = 60000;
 /* a page that did not come is asked for again no sooner than this (the window asks on every paint) */
 const PAGE_RETRY_MS = 10000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NAMED = '~';
 export const whisperTab = (id) => WHISPER.prefix + id;
 export const isWhisperTab = (tab) => typeof tab === 'string' && tab.startsWith(WHISPER.prefix);
 
@@ -50,7 +53,8 @@ export class WhisperStore {
     this._account = o.account;
     this._rt = o.realtime || null;
     this._now = o.now || (() => Date.now());
-    this._convs = new Map();      // other id -> { id, name, lines, unread, open, last }
+    this._convs = new Map();      // other id, or NAMED + name -> { id (that key), who (the account's id, or null), name, lines, unread, open, last }
+    this._named = new Map();      // an account that answered -> the key its conversation was opened by
     this._ids = new Set();
     this._listeners = new Set();
     this._screen = { tab: null, open: false, at: 0 };
@@ -101,7 +105,7 @@ export class WhisperStore {
 
   /* The lines at a conversation's end that are TO this account (not yet answered) and newer than its read mark. */
   _waiting(c) {
-    const at = this._readAt(c.id);
+    const at = this._readAt(c.who);
     let n = 0;
     for (let i = c.lines.length - 1; i >= 0 && c.lines[i].fromId !== this._me && c.lines[i].at > at; i--) n++;
     return n;
@@ -143,9 +147,9 @@ export class WhisperStore {
   _readAt(id) { return this._heroes().reduce((at, cs) => Math.max(at, this._marks(cs)[id] || 0), 0); }
   _markRead(c) {
     const last = c.lines[c.lines.length - 1];
-    if (!last || last.fromId === this._me || last.at <= this._readAt(c.id)) return;
-    this._keepMark(c.id, last.at);
-    if (this._account.tellTabs) this._account.tellTabs({ read: { id: c.id, at: last.at } });
+    if (!last || last.fromId === this._me || last.at <= this._readAt(c.who)) return;
+    this._keepMark(c.who, last.at);
+    if (this._account.tellTabs) this._account.tellTabs({ read: { id: c.who, at: last.at } });
   }
   _keepMark(id, at) { for (const cs of this._heroes()) cs.setResidue('whisperRead', Object.assign({}, this._marks(cs), { [id]: at })); }
 
@@ -168,9 +172,14 @@ export class WhisperStore {
     }
   }
 
+  /* A conversation by its key, or by the account it turned out to be; `_of`: by its tab. */
+  _find(id) { return this._convs.get(id) || this._convs.get(this._named.get(id)); }
+  _of(tab) { return this._find(String(tab).slice(WHISPER.prefix.length)); }
   _conv(id, name) {
-    let c = this._convs.get(id);
-    if (!c) { c = { id, name: name || t('social.adventurer'), lines: [], unread: 0, waited: false, open: false, last: 0, from: null, more: true, asking: false, askedAt: 0 }; this._convs.set(id, c); }
+    let c = this._find(id);
+    const by = c ? null : this._convs.get(NAMED + name);
+    if (by && !by.who) { by.who = id; this._named.set(id, by.id); return by; }
+    if (!c) { c = { id, who: UUID.test(id) ? id : null, name: name || t('social.adventurer'), lines: [], unread: 0, waited: false, open: false, last: 0, from: null, more: true, asking: false, askedAt: 0 }; this._convs.set(id, c); }
     return c;
   }
 
@@ -178,10 +187,10 @@ export class WhisperStore {
      its names (the server renders each hero's CURRENT name, 2027-01-17), so a rename reaches it at the next read. */
   _take(row, live) {
     const l = lineOf(row);
-    if (!l || !l.toId) return false;
+    if (!l || !l.toName) return false;
     if (this._ids.has(l.id)) return this._rename(l);
     const mine = l.fromId === this._me;
-    const other = mine ? l.toId : l.fromId;
+    const other = mine ? l.toId || NAMED + l.toName : l.fromId;
     if (!other) return false;
     const c = this._conv(other, mine ? l.toName : l.name);
     if (!mine && !c.open) c.name = l.name;
@@ -193,7 +202,7 @@ export class WhisperStore {
     if (live && !mine && l.at > this._readAt(other)) {
       c.open = true;
       const s = this._screen;
-      if (!(s.open && s.tab === whisperTab(other) && this._now() - s.at < 1000)) c.unread++;
+      if (!(s.open && s.tab === whisperTab(c.id) && this._now() - s.at < 1000)) c.unread++;
     }
     this._trim();
     return true;
@@ -201,7 +210,7 @@ export class WhisperStore {
 
   _rename(l) {
     const mine = l.fromId === this._me;
-    const c = this._convs.get(mine ? l.toId : l.fromId);
+    const c = this._find(mine ? l.toId || NAMED + l.toName : l.fromId);
     const held = c && c.lines.find((x) => x.id === l.id);
     if (!held || (held.name === l.name && held.toName === l.toName)) return false;
     if (!mine && c.name === held.name) c.name = l.name;
@@ -212,10 +221,10 @@ export class WhisperStore {
 
   /* One page of a conversation: the newest (`from` null), then the lines before the oldest one a page brought. */
   async _page(c) {
-    if (c.asking || !c.more || this._now() - c.askedAt < PAGE_RETRY_MS) return false;
+    if (!c.who || c.asking || !c.more || this._now() - c.askedAt < PAGE_RETRY_MS) return false;
     c.asking = true;
     c.askedAt = this._now();
-    const ans = await this._account.server.rpc('hr_whispers_with', { p_other: c.id, p_before: c.from }).catch(() => null);
+    const ans = await this._account.server.rpc('hr_whispers_with', { p_other: c.who, p_before: c.from }).catch(() => null);
     c.asking = false;
     const b = ans && ans.ok ? ans.body : null;
     if (this._dead || this._convs.get(c.id) !== c || !b || b.ok !== true || !Array.isArray(b.lines)) return false;
@@ -229,7 +238,7 @@ export class WhisperStore {
 
   /** The conversation on screen stands at its oldest line: the page before it. One ask at a time; nothing once the server has no more, or the tab is full. */
   older(tab) {
-    const c = this._convs.get(String(tab).slice(WHISPER.prefix.length));
+    const c = this._of(tab);
     return c && c.from ? this._page(c) : Promise.resolve(false);
   }
 
@@ -254,23 +263,23 @@ export class WhisperStore {
   /** Every player a conversation was ever held with this page, open or not: [{ id, name }] (a '/w Name' resolves among these). */
   known() { return Array.from(this._convs.values()).map((c) => ({ id: c.id, name: c.name })); }
 
-  lines(tab) { const c = this._convs.get(String(tab).slice(WHISPER.prefix.length)); return c ? c.lines : []; }
-  nameOf(tab) { const c = this._convs.get(String(tab).slice(WHISPER.prefix.length)); return c ? c.name : null; }
+  lines(tab) { const c = this._of(tab); return c ? c.lines : []; }
+  nameOf(tab) { const c = this._of(tab); return c ? c.name : null; }
 
   /** Start (or show) a conversation with a player. Returns its tab, or null for a bad id. */
   open(id, name) {
-    if (typeof id !== 'string' || !UUID.test(id) || id === this._me) return null;
+    if (typeof id !== 'string' || !(UUID.test(id) || this._convs.has(id)) || id === this._me) return null;
     const c = this._conv(id, name);
     if (name) c.name = name;
     c.open = true;
     c.last = c.last || Date.now();
     this._trim(c);
     this._changed();
-    return whisperTab(id);
+    return whisperTab(c.id);
   }
 
   close(tab) {
-    const c = this._convs.get(String(tab).slice(WHISPER.prefix.length));
+    const c = this._of(tab);
     if (!c || !c.open) return false;
     c.open = false;
     c.unread = 0;
@@ -284,7 +293,7 @@ export class WhisperStore {
   view(tab, open) {
     const was = this._screen;
     this._screen = { tab, open: !!open, at: this._now() };
-    const c = open && isWhisperTab(tab) ? this._convs.get(tab.slice(WHISPER.prefix.length)) : null;
+    const c = open && isWhisperTab(tab) ? this._of(tab) : null;
     if (c && !(was.open && was.tab === tab) && this._now() - this._readFrom > REREAD_MS) this._catchUp();
     if (c && !c.from) this._page(c);
     if (c) this.read(tab);
@@ -292,16 +301,16 @@ export class WhisperStore {
 
   /** This conversation's lines were on screen (its own tab, or a line of it on the new Chat's All). */
   read(tab) {
-    const c = this._convs.get(String(tab).slice(WHISPER.prefix.length));
+    const c = this._of(tab);
     if (!c) return;
     this._markRead(c);
     if (c.unread) { c.unread = 0; c.waited = false; this._changed(); }
   }
 
   async send(tab, text, links) {
-    const id = String(tab).slice(WHISPER.prefix.length);
-    if (!UUID.test(id)) return { ok: false, error: 'no_player' };
-    return this._send(id, bodyOf(text, links));
+    const c = this._of(tab), to = c ? c.who || c.name : String(tab).slice(WHISPER.prefix.length);
+    if (!c && !UUID.test(to)) return { ok: false, error: 'no_player' };
+    return this._send(to, bodyOf(text, links));
   }
 
   /** "/w Name message" for a name no conversation or friend holds (chat-commands.js): the SERVER finds the hero (hr_whisper_send takes a
@@ -312,7 +321,7 @@ export class WhisperStore {
     if (!n || n.length > 40) return { ok: false, error: 'no_player' };
     const r = await this._send(n, bodyOf(text, []));
     const l = r.ok ? r.line : null;
-    return l && l.toId ? { ok: true, tab: this.open(l.toId, l.toName) } : r.ok ? { ok: false, error: 'no_player' } : r;
+    return l && l.toName ? { ok: true, tab: this.open(l.toId || NAMED + l.toName, l.toName) } : r.ok ? { ok: false, error: 'no_player' } : r;
   }
 
   /* ONE hr_whisper_send to `target` (an id, or a name the server finds). */
@@ -333,10 +342,11 @@ export class WhisperStore {
 
   /** A player was blocked: their conversation closes and its lines go. */
   hideFrom(id) {
-    const c = this._convs.get(id);
+    const c = this._find(id);
     if (!c) return;
     for (const l of c.lines) this._ids.delete(l.id);
-    this._convs.delete(id);
+    this._convs.delete(c.id);
+    this._named.delete(id);
     this._changed();
   }
 

@@ -114,7 +114,7 @@ function linkPieceOf(el) {
    this page made itself carries no server id, and none. */
 const LINE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const lineAttrs = (l) => (typeof l.id === 'string' && LINE_ID.test(l.id) && l.fromId
-  ? ' data-hs-line="' + esc(l.id) + '" data-hs-line-kind="' + (l.toId ? 'whisper' : 'chat') + '"' : '');
+  ? ' data-hs-line="' + esc(l.id) + '" data-hs-line-kind="' + (l.toName ? 'whisper' : 'chat') + '"' : '');
 
 /** One line's element, written once: time, name [level role], body. */
 function lineEl(ctx, l) {

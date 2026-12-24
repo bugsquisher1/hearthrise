@@ -69,7 +69,7 @@ export function renderFriends(ctx) {
    target and its slot are patched on every paint, so a rename or a switch of heroes shows at the next read. */
 const target = (p) => ({ kind: 'player', id: p.id, name: p.name, slot: Number.isInteger(p.slot) ? p.slot : null });
 function patchPerson(el, p) {
-  markPlayer(el, target(p));
+  markPlayer(el, p.id ? target(p) : null);
   text(el.querySelector('.hf-who'), p.name);
 }
 
@@ -114,9 +114,9 @@ renderFriends.patch = function patchFriends(body, ctx) {
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
   rows(body.querySelector('.hf-list.is-out'), f.outgoing(), {
-    key: (p) => p.id,
+    key: (p) => p.key,
     build: (p) => element(ctx.doc, '<li class="hf-row"><b class="hf-who"></b><small class="hf-doing">' + t('social.waiting_for_an_answer') + '</small>'
-      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(p.id) + '">' + t('controls.cancel') + '</button></span></li>'),
+      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(p.key) + '">' + t('controls.cancel') + '</button></span></li>'),
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
   if (want === 'blocked') body.querySelector('.hs-blocks').previousElementSibling.previousElementSibling.scrollIntoView({ block: 'start' });

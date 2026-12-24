@@ -190,6 +190,17 @@ const ARMS = {
     if (js(await lock()) !== js({ tools_on: true, factors: [GM_FACTOR] })) bad.push('a flip changed the list: ' + js(await lock()));
     await db.query(`update public.hr_gm_lock set factors = '{}'`);
     if (((await lock()).factors || []).length !== 2) bad.push('emptied, the list reads ' + js(await lock()));
+    /* the minute that tells of an authenticator lists nobody: tools on, the list empty, one set up since */
+    await db.exec(`alter table public.hr_gm_lock disable trigger hr_gm_lock_flip; update public.hr_gm_lock set tools_on = true, factors = '{}', told = '{}'; alter table public.hr_gm_lock enable trigger hr_gm_lock_flip`);
+    await catchPosts(db); await db.query(`update auth.sessions set user_id = $2, aal = 'aal2', factor_id = $3 where id = $1`, [GM_SESSION, GM, GM_FACTOR]); await db.query('delete from public.hr_gm_unlocks'); await noRates(db); await db.query('select public.hr_gm_notices_tick(now())');
+    if (!(await one(db, 'select cardinality(told) from public.hr_gm_lock'))) return ['CONTROL: the minute told of nobody'];
+    const after = await rpc(db, 'hr_gm_unlock', me);
+    if (js(await lock()) !== js({ tools_on: true, factors: [] }) || !after || after.error !== 'gm_device') bad.push('the minute that told of an authenticator let it in: the list reads ' + js(await lock()) + ', the unlock ' + js(after));
+    /* nobody to list: not turned on */
+    await db.query('update public.hr_gm_lock set tools_on = false'); await db.query('delete from auth.mfa_factors where user_id = $1', [GM]); await db.query('savepoint nobody');
+    const on = await db.query('update public.hr_gm_lock set tools_on = true').then(() => 'turned on', (e) => e.message);
+    await db.query('rollback to savepoint nobody');
+    if (!/Set up an authenticator/.test(on)) bad.push('with nobody to list the tools were ' + on);
     return bad;
   },
   'GL-CODE': async (db) => {
@@ -356,7 +367,9 @@ const MUTANTS = [
   ['GL-DEVICE', 'any authenticator counts', FN.session, 'and s.factor_id = any (k.factors)', ''],
   ['GL-DEVICE', 'a sign-in back at aal1 counts', FN.session, "and s.aal::text = 'aal2'", ''],
   ['GL-DEVICE', 'any account\'s sign-in counts', FN.session, 'and s.user_id = p_actor', ''],
-  ['GL-DEVICE', 'a flip takes the authenticators again', FN.flip, "if new.tools_on and new.factors = '{}' then", 'if new.tools_on then'],
+  ['GL-DEVICE', 'a flip takes the authenticators again', FN.flip, "if new.tools_on and new.factors = '{}' then", 'if new.tools_on and exists (select 1 from auth.mfa_factors) then'],
+  ['GL-DEVICE', 'any write of the row takes the authenticators', 'trigger hr_gm_lock_flip', 'BEFORE UPDATE OF tools_on, factors ON', 'BEFORE UPDATE ON'],
+  ['GL-DEVICE', 'the tools turn on for nobody', FN.flip, 'if cardinality(new.factors) = 0 then', 'if false then'],
   ['GL-DEVICE', 'an authenticator half set up is taken', FN.flip, "and f.status::text = 'verified'", ''],
   ['GL-DEVICE', 'another account\'s authenticator is taken', FN.flip, 'join public.hr_gm_accounts g on g.user_id = f.user_id', ''],
   ['GL-CODE', 'a risky verb asks for nothing', FN.open, 'and public.hr_gm_code_fresh(p_actor) is null then', 'and false then'],
@@ -407,7 +420,9 @@ async function main() {
   let red = 0;
   if (MUTATE) {
     for (const [arm, name, fn, find, put] of MUTANTS.filter((m) => !pick.length || pick.includes(m[0]))) {
-      const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn])).replace(/\r/g, '');
+      const trigger = /^trigger (\w+)$/.exec(fn);
+      const def = trigger ? String(await one(db, 'select pg_get_triggerdef(oid) from pg_trigger where tgname = $1', [trigger[1]])).replace('CREATE TRIGGER', 'CREATE OR REPLACE TRIGGER')
+        : String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [fn])).replace(/\r/g, '');
       if (!def.includes(find)) { console.error('✗ mutant "' + name + '": anchor not found in ' + fn); red++; continue; }
       await db.exec(def.split(find).join(put));
       let p;

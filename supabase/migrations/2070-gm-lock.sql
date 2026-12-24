@@ -26,7 +26,7 @@
 -- ── WHOSE CODES COUNT ────────────────────────────────────────────────────────
 -- hr_gm_lock.factors lists the authenticators that open the tools. This file leaves the tools OFF and the list empty. The owner sets his up on the
 -- page, then turns tools_on on in the dashboard: with the list empty, the authenticators on the Game Master account at that moment are taken, and the
--- channel hears how many, each by its name and when it was added. A later flip adds none. One set up afterwards is told by 2071's minute and opens nothing
+-- channel hears how many, each by its name and when it was added. With none there, the save is refused. A later flip adds none. One set up afterwards is told by 2071's minute and opens nothing
 -- (`gm_device`) until the owner empties `factors` and saves.
 --
 -- ── A CODE IS SPENT ONCE ─────────────────────────────────────────────────────
@@ -312,7 +312,8 @@ begin
   new.factors := coalesce(new.factors, '{}');
   if new.tools_on and new.factors = '{}' then
     new.factors := coalesce((select array_agg(f.id order by f.created_at) from auth.mfa_factors f join public.hr_gm_accounts g on g.user_id = f.user_id
-                              where f.factor_type::text = 'totp' and f.status::text = 'verified'), '{}'); end if;
+                              where f.factor_type::text = 'totp' and f.status::text = 'verified'), '{}');
+    if cardinality(new.factors) = 0 then raise exception 'Set up an authenticator in the game first: with none, there is nobody to open the tools for.'; end if; end if;
   if new.tools_on is distinct from old.tools_on or new.factors is distinct from old.factors then
     new.changed_at := clock_timestamp();
     update public.hr_gm_unlocks set until_at = least(until_at, clock_timestamp()) where until_at > clock_timestamp();
@@ -322,7 +323,8 @@ begin
   end if;
   return new;
 end $fn$;
-create or replace trigger hr_gm_lock_flip before update on public.hr_gm_lock for each row execute function public.hr_gm_lock_flip();
+-- Only the owner's two columns run it: a write of `told` is no word about who opens the tools.
+create or replace trigger hr_gm_lock_flip BEFORE UPDATE OF tools_on, factors ON public.hr_gm_lock for each row execute function public.hr_gm_lock_flip();
 
 -- ── §4 THE FOUR CALLS ────────────────────────────────────────────────────────
 -- An approved sign-in has a rate of its own (gm:lock:in): no other sign-in of the account can use it up.

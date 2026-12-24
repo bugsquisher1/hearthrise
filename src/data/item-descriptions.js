@@ -112,7 +112,7 @@ export const ITEM_DESC = {
   'etched_earth_rune': 'An Earth rune that needs a fair amount of skill. The etched mark feels as cold as a cellar wall',
   'carved_earth_rune': 'An Earth rune for someone with a lot of skill. It\'s heavy enough that it won\'t slide off a tilted table',
   'graven_earth_rune': 'The strongest Earth rune, and it takes the most skill to use. The mark is cut so deep it rings when you tap it',
-  'chalked_water_rune': 'Greater Mend, Circle of Renewal, Purifying Spring and Spring Tide use one of these each cast. The chalk mark always feels a little damp',
+  'chalked_water_rune': 'Each cast of Greater Mend, Circle of Renewal, Purifying Spring or Spring Tide uses one. The chalk mark always feels a little damp',
   'scored_water_rune': 'A better Water rune that needs a bit more skill to use. Water collects in the scratched-in lines',
   'etched_water_rune': 'A Water rune that needs a fair amount of skill. The etching smells like a spring after the rain',
   'carved_water_rune': 'A Water rune for someone with a lot of skill. The carved groove never quite dries out',

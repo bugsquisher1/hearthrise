@@ -49,8 +49,9 @@ const OWED_TEXTS = await owedTexts();   // lines CLAUDE.md §11 found and an ove
 const BASE = new URL('./window-rules.baseline.json', import.meta.url);
 const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i < 0 ? '' : argv[i + 1]; };
 const SIZES = /** @type {const} */ ([['desktop', 1440, 900], ['phone', 844, 390]]);
-/* excused only once a press of the walk has changed the plan, which not every run's presses do: never called stale */
-const AFTER_PRESS = new Set(['details-closed tower']);
+/* excused only in some runs, so never called stale: Tower once a press of the walk has changed the plan, Chat once a crier's random pick
+   (src/shell/town-criers.js pickCry) falls on a line that says "I" */
+const SOME_RUNS = new Set(['details-closed tower', 'i-voice chat']);
 const LEAVES = 'sign.?out|delete|wipe|reset|reload';   // a press that ends the walk
 const only = opt('--only') ? opt('--only').split(',') : null;
 const IDS = SHELL_WINDOWS.map((w) => w.id).filter((id) => !only || only.includes(id));
@@ -159,7 +160,7 @@ function gate(walks) {
       else if (!only && tooDense(v.score, (base[size] || {})[v.view])) hit(size, v.view, 'density', `scores ${v.score}, the baseline is ${(base[size] || {})[v.view] ?? 'not set (--write)'}: put the rest behind Details, or cut it`);
     }
   }
-  if (!only) for (const k of Object.keys(ALLOW)) if (!used.has(k) && !AFTER_PRESS.has(k)) out.set('stale-allow    ' + k + '  excuses nothing: drop the row', []);
+  if (!only) for (const k of Object.keys(ALLOW)) if (!used.has(k) && !SOME_RUNS.has(k)) out.set('stale-allow    ' + k + '  excuses nothing: drop the row', []);
   if (argv.includes('--write')) { writeFileSync(BASE, JSON.stringify(base, null, 1) + '\n'); console.log('window-rules: baseline written'); }
   for (const [line, sizes] of out) console.log('  ' + line.slice(0, 260) + '  (' + sizes.join(', ') + ')');
   console.log(`window-rules: ${views} views read, ${pressed} presses pressed, ${out.size} hit(s), ${took()}`);

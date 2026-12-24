@@ -71,7 +71,7 @@ const NESTS = {
 const nests = (a, b) => a.metric === b.metric && (NESTS[a.metric] ? NESTS[a.metric](a, b)
   : a.op === b.op && (a.subject || '') === (b.subject || '') && (a.op === 'lt' ? a.value <= b.value : a.op === 'gt' ? a.value >= b.value : a.value === b.value));
 /* (a narrower Trait of a larger size is a choice, not a shadow: Field Dressing's 4% beside Briar Salve's 1.5%, 2026-12-24) */
-const top = (t, d) => (t.size ? d.GEAR_STEPS.traitSizes[t.size].steps : d.GEAR_STEPS.traitSteps)[2];
+const top = (t, d) => (t.size ? (d.GEAR_STEPS.traitSizes[t.size] || { steps: [] }).steps : d.GEAR_STEPS.traitSteps)[2];   // (a size nobody wrote is GS-3's to refuse, not a throw here)
 const shadows = (a, b, d) => top(a, d) <= top(b, d) && a.slot === b.slot && a.raises === b.raises && !a.trade && !b.trade && (!b.move || b.move === a.move) && nests(a.when, b.when) && !nests(b.when, a.when);
 /* the shadows agreed, narrow Trait first */
 const SHADOWS = ['banked_coals<low_lamp', 'first_blast<scatter_the_pack'];

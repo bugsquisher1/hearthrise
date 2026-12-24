@@ -92,8 +92,9 @@ saved builds, bolts in every place a hero holds them, then the step back and the
 | `4b42c6f0ab` | as kept | 24/24 old Talents, 12/12 builds, gold, XP and item totals equal, 40/40 load | hunts settle, 0 refusals |
 | `eac8922b20` | as kept | the same, 40/40 load, and an open Steel Bolts job settles into Steel Arrows | 50 of 50 hunts settle, 0 refusals |
 | `56a41a0adb` | as kept | the same | 50 of 50 hunts settle, 0 refusals |
+| `deb164034f`, the final one | as kept | the same | 50 of 50 hunts settle, 0 refusals, none over 99 s behind |
 
-Timed at about live's row counts (1,026 rows of Talent log, 288 jobs, 1,696 of bags, 48,000 of ledger): `keep` 0.4 s, `back` 1.2 s. One difference stays: `hero_talent_log_verb_check` comes back `NOT VALID`, because the log keeps rows with the new game's verbs.
+Timed at live's row counts (2,182 rows of bags, 1,074 of Talent log, 289 jobs, 48,000 of ledger): `keep` 0.3 s, `back` 1.1 s; 1.3 s at most in any run. One difference stays: `hero_talent_log_verb_check` comes back `NOT VALID`, because the log keeps rows with the new game's verbs.
 Never run on the live game, and `--try` there is still the proof that it fits.
 
 The release can go out again later: `drop --go`, `keep` again, then its files. Once a release has stood for a few days, `drop --go` deletes the copy.

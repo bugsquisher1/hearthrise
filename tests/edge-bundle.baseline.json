@@ -10,7 +10,7 @@
       {
         "bytes": 14291,
         "on": "2026-12-24",
-        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181)"
+        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181), joined with v0.3.44"
       }
     ],
     "bug-report-bridge": [
@@ -22,7 +22,7 @@
       {
         "bytes": 20595,
         "on": "2026-12-24",
-        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181)"
+        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181), joined with v0.3.44"
       }
     ],
     "hr-accrue": [
@@ -1577,9 +1577,14 @@
         "why": "a saved Staff bar on another weapon: src/data/abilities.js actionAs drops the rune words a renamed ability cannot spend (the review's must-fix, 2026-12-24)"
       },
       {
-        "bytes": 4244903,
+        "bytes": 4243761,
         "on": "2026-12-24",
-        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181)"
+        "why": "the Light Harness Vow lowers the maximum Health it costs (road-rows.js syncRoads, 152 bytes)"
+      },
+      {
+        "bytes": 4245061,
+        "on": "2026-12-24",
+        "why": "the Game Master events and lock (request.js, set-activity.js, jwt.js hands over the sign-in's session), bug-report-bridge says when the server refused a report (8f38060d85), and bug-digest is new (2181), joined with v0.3.44"
       }
     ]
   }

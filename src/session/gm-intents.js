@@ -5,7 +5,7 @@
 // writes (2027-03-13-gm-tools.sql); nothing here decides anything, and this file is loaded only after the server said `gm`.
 //   gmOnline(account)                         who is online or playing
 //   gmHero(account, target, slot)             one hero: a name, or an account id with a slot
-//   gmStop(cs, target, slot, reason)          the engine's verb: a job by the player's own stop, a hunt by its own leave
+//   gmStop(account, cs, target, slot, reason) the engine's verb: a job by the player's own stop, a hunt by its own leave
 //   gmMute / gmUnmute / gmBan / gmUnban       one account
 //   gmSay(account, body)                      one line to everyone
 //   gmGrantGold / gmGrantItem / gmGrantLevel  the hero this session views: the server takes no account from the client
@@ -18,15 +18,12 @@
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
-import { askVia } from './intent-ledger.js';
-import { refusalOf } from './refusal.js';
+import { askGm, throughLock } from './gm-lock.js';
 
 const key = () => globalThis.crypto.randomUUID();
 
-/* The server's answer: { ok:true, ...body }, or the refusal the window reads as words. */
-const answer = (ans) => (ans && ans.ok && ans.body && ans.body.ok === true ? ans.body : refusalOf(ans || {}));
-
-const ask = async (account, verb, send) => answer(await askVia(account, verb, send));
+/* Every ask goes through the lock (./gm-lock.js): a tool that wants a new code asks for one and is sent again, with a key of its own. */
+const ask = askGm;
 
 export const gmOnline = (account) => ask(account, 'gm_online', () => account.server.rpc('hr_gm_online', {}));
 export const gmHero = (account, target, slot) => ask(account, 'gm_hero', () => account.server.rpc('hr_gm_hero', { p_target: target, p_slot: Number.isInteger(slot) ? slot : null }));
@@ -49,9 +46,8 @@ export const gmEventMake = (account, e) => event(account, 'gm_event_make', () =>
 export const gmEventEnd = (account, id, ends) => event(account, 'gm_event_end', () => account.server.rpc('hr_gm_event_end', { p_event: id, p_ends: ends, p_idem: key() }));
 
 /** The stop: a read through the engine, so no envelope lands on the hero this session views. */
-export async function gmStop(cs, target, slot, reason) {
-  const r = await cs.edgeIntent('gm_stop', { gm: { target, slot, reason } }, true);
-  return r && r.ok && r.body ? r.body : r;
+export async function gmStop(account, cs, target, slot, reason) {
+  return throughLock(account, async () => { const r = await cs.edgeIntent('gm_stop', { gm: { target, slot, reason } }, true); return r && r.ok && r.body ? r.body : r; });
 }
 
 async function granted(account, r) {

@@ -1,0 +1,34 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/game-master.css — THE GAME MASTER WINDOW'S LOCK AND TOOLS (src/shell/windows/game-master-*.js).
+   Loaded by the window's door for the Game Master's account alone (src/shell/windows/game-master.js), so no player's page fetches it. The kit's pieces
+   (iron-kit.js) are dressed by iron.css on a computer; a phone keeps today's look, so the rows are laid out here for it.
+   ════════════════════════════════════════════════════════════════════════ */
+.gl-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0 0 6px; color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.gl-door, .gl-fresh { width: min(100%, 420px); margin: 12px auto; }
+.gl-title { margin: 0 0 12px; color: var(--ink); text-align: center; }
+/* six wells drawn under one box, a digit to each: the box is six cells of 1ch and their gaps */
+.gm .gl-code {
+  --cell: 44px;
+  display: block; box-sizing: border-box; width: calc(var(--cell) * 6); height: 52px; margin: 12px auto 14px; padding: 0 0 0 calc((var(--cell) - 1ch) / 2); overflow: hidden; border: 0; border-radius: 0; outline: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 3px, var(--bg-0) 3px calc(var(--cell) - 3px), transparent calc(var(--cell) - 3px) var(--cell));
+  color: var(--ink); font: 700 26px/52px monospace; letter-spacing: calc(var(--cell) - 1ch);
+}
+.gm .gl-code:focus-visible { box-shadow: 0 2px 0 var(--gold-2); }
+.gl-full { display: block; width: 100%; margin-top: 12px; }
+.gl-note { margin: 6px 0; color: var(--ink-2); font-size: var(--t-small); }
+.gl-fresh-note { text-align: center; }
+.gl-mid { justify-content: center; }
+.gl-said { margin: 4px 0; color: var(--gold-2); text-align: center; }
+.gl-said:empty { display: none; }
+.gl-setup { max-width: 420px; }
+.gl-qr { display: block; margin: 10px auto; padding: 8px; background: var(--world-light-day); image-rendering: pixelated; }
+.gm .ik-row.gl-key { white-space: normal; }
+.gl-key b { min-width: 0; text-align: right; overflow-wrap: anywhere; font-family: monospace; user-select: all; }
+.gl-devices { margin: 4px 0; padding: 0; list-style: none; }
+.gl-device { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.gl-device span { flex: 1; color: var(--ink-2); font-size: var(--t-small); }
+.gl-sure-words { margin: 6px 0; color: var(--gold-2); }
+html:not([data-ui]) .gm .ik-row { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: var(--t-small); }
+html:not([data-ui]) .gm .ik-row > span { color: var(--ink-3); }
+html:not([data-ui]) .gm .ik-row > b { color: var(--ink); text-align: right; }
+html:not([data-ui]) .gm .ik-sec { margin: 0 0 6px; color: var(--ink); font-weight: 700; }

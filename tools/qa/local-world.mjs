@@ -82,7 +82,7 @@
 // mutant-anchors: none — --selftest plants its own values; a manual tool, not a CI guard
 // ════════════════════════════════════════════════════════════════════════
 import { createServer } from 'node:http';
-import { createHash, randomUUID, webcrypto } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID, webcrypto } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import * as nodeModule from 'node:module';   // a namespace: registerHooks (Node 22.15/23.5+) is read only by loadEngine, so --selftest loads on CI's Node 20
@@ -386,19 +386,28 @@ async function createIssuer(origin) {
   return { jwks: { keys: [jwk] }, sign, issuer: origin + '/auth/v1' };
 }
 
+/** The six digits an authenticator holding `key` shows in half minute `step` (RFC 6238, SHA-1). */
+export function totp(key, step = Math.floor(Date.now() / 30000)) {
+  const at = Buffer.alloc(8); at.writeBigUInt64BE(BigInt(step));
+  const h = createHmac('sha1', key).update(at).digest(), o = h[19] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
 function createAuthShim({ db, issuer, ttlS = 3600 }) {
   const byEmail = new Map(), refresh = new Map();
   let nextIp = 10;
-  const userJson = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
+  /* TWO-STEP CODES as GoTrue keeps them: an authenticator is the account's, a checked code is the session's (aal2, and its own `amr` line with the
+     second it was checked), and both outlive a refresh. The game master's window needs them (2070-gm-lock.sql). */
+  const factorJson = (f) => ({ id: f.id, friendly_name: f.name, factor_type: 'totp', status: f.status, created_at: f.at, updated_at: f.at });
+  const userJson = (u) => ({ id: u.id, factors: (u.factors || []).map(factorJson), aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.at, confirmed_at: u.at,
     created_at: u.at, updated_at: u.at, app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: u.meta || {}, identities: [{ id: u.id, provider: 'email' }] });
   /* `signedIn`: when the password was typed. The token carries it as the real one does (amr), and a refresh keeps it: deleting an account
      needs a fresh sign-in (1322-account-privacy.sql) */
-  async function session(u, signedIn = Math.floor(Date.now() / 1000)) {
+  async function session(u, signedIn = Math.floor(Date.now() / 1000), sid = randomUUID(), code = 0) {
     const now = Math.floor(Date.now() / 1000), exp = now + ttlS;
-    const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: randomUUID(),
-      amr: [{ method: 'password', timestamp: signedIn }] });
+    const access = await issuer.sign({ iss: issuer.issuer, sub: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, iat: now, exp, session_id: sid,
+      aal: code ? 'aal2' : 'aal1', amr: [...(code ? [{ method: 'totp', timestamp: code }] : []), { method: 'password', timestamp: signedIn }] });
     const rt = randomUUID();
-    refresh.set(rt, { u, signedIn });
+    refresh.set(rt, { u, signedIn, sid, code });
     return { access_token: access, token_type: 'bearer', expires_in: ttlS, expires_at: exp, refresh_token: rt, user: userJson(u) };
   }
   const refuse = (status, code, msg) => ({ status, body: { code: status, error_code: code, msg } });
@@ -430,9 +439,29 @@ function createAuthShim({ db, issuer, ttlS = 3600 }) {
         const kept = refresh.get(body.refresh_token);
         if (!kept) return refuse(400, 'refresh_token_not_found', 'Invalid Refresh Token: Refresh Token Not Found');
         refresh.delete(body.refresh_token);
-        return { status: 200, body: await session(kept.u, kept.signedIn) };
+        return { status: 200, body: await session(kept.u, kept.signedIn, kept.sid, kept.code) };
       }
       return refuse(400, 'unsupported_grant_type', 'unsupported grant');
+    },
+    /** /factors and its children for the account `u`, asked by a token with `claims`. */
+    async factors(method, path, body, u, claims) {
+      const [id, what] = path.split('/').filter(Boolean), list = (u.factors = u.factors || []), f = list.find((x) => x.id === id);
+      const sure = claims.aal === 'aal2' || !list.some((x) => x.status === 'verified');
+      if (!id && method === 'POST') {
+        if (!sure) return refuse(403, 'insufficient_aal', 'AAL2 required to enroll a new factor');
+        if (list.some((x) => x.name === body.friendly_name)) return refuse(422, 'mfa_factor_name_conflict', 'A factor with that name exists');
+        const made = { id: randomUUID(), name: body.friendly_name, status: 'unverified', at: new Date().toISOString(), key: randomBytes(20) };
+        list.push(made);
+        return { status: 200, body: { ...factorJson(made), type: 'totp', totp: { qr_code: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 21 21"><path fill="#000" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 9h3v3H9z"/></svg>', secret: made.key.toString('hex'), uri: 'otpauth://totp/local' } } };
+      }
+      if (!f) return refuse(404, 'mfa_factor_not_found', 'Factor not found');
+      if (method === 'DELETE') { if (f.status === 'verified' && !sure) return refuse(403, 'insufficient_aal', 'AAL2 required to unenroll verified factor'); u.factors = list.filter((x) => x !== f); return { status: 200, body: { id } }; }
+      if (what === 'challenge') return { status: 200, body: { id: randomUUID(), type: 'totp', expires_at: Math.floor(Date.now() / 1000) + 300 } };
+      if (what !== 'verify') return refuse(404, 'not_found', 'not in the local auth shim');
+      const now = Math.floor(Date.now() / 1000), step = Math.floor(now / 30);
+      if (![step - 1, step, step + 1].some((n) => totp(f.key, n) === String(body.code))) return refuse(422, 'mfa_verification_failed', 'Invalid TOTP code entered');
+      f.status = 'verified';
+      return { status: 200, body: await session(u, now, claims.session_id, now) };
     },
     userJson,
   };
@@ -471,9 +500,9 @@ function createRest({ db, ipOf, verify }) {
     return { row, args: args.join(', '), params };
   }
   return async function rpc(name, body, bearer) {
-    let uid = null, amr;
+    let uid = null, amr, aal, session_id;
     if (bearer) {
-      try { uid = await verify(bearer); amr = JSON.parse(Buffer.from(bearer.split('.')[1], 'base64url').toString()).amr; }
+      try { uid = await verify(bearer); ({ amr, aal, session_id } = JSON.parse(Buffer.from(bearer.split('.')[1], 'base64url').toString())); }
       catch { return { status: 401, body: { code: 'PGRST301', message: 'JWT expired', details: null, hint: null } }; }
     }
     const role = uid ? 'authenticated' : 'anon';
@@ -487,7 +516,7 @@ function createRest({ db, ipOf, verify }) {
       return await db.transaction(async (tx) => {
         await tx.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true),
                                set_config('request.headers', $3, true), set_config('request.method', 'POST', true), set_config('role', $4, true), set_config('request.path', $5, true)`,
-        [uid || '', JSON.stringify(uid ? { sub: uid, role, amr } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1' }), role, '/rpc/' + name]);
+        [uid || '', JSON.stringify(uid ? { sub: uid, role, amr, aal, session_id } : { role }), JSON.stringify({ 'cf-connecting-ip': uid ? ipOf(uid) : '198.51.100.1' }), role, '/rpc/' + name]);
         await tx.query('set local role ' + role);
         await tx.query('select public.hr_access_check()');   // the pre-request hook (pgrst.db_pre_request)
         const out = (await tx.query(sql, call.params)).rows[0];
@@ -704,6 +733,12 @@ export async function openWorld(o = {}) {
     if (p === 'token') { const r = await auth.shim.token(url.searchParams.get('grant_type'), body); return send(res, r.status, r.body); }
     if (p === 'logout') return send(res, 204, null);
     if (p === 'recover' || p === 'resend') return send(res, 200, {});
+    if (p === 'factors' || p.startsWith('factors/')) {
+      const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, ''), sub = await verifyJwtFn(token).catch(() => null), u = sub && auth.shim.userOfToken(sub);
+      if (!u) return send(res, 401, { code: 401, error_code: 'bad_jwt', msg: 'invalid JWT' });
+      const r = await auth.shim.factors(req.method, p.slice(7), body, u, JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8')));
+      return send(res, r.status, r.body);
+    }
     if (p === 'user') {
       const sub = await verifyJwtFn(String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')).catch(() => null);
       const u = sub && auth.shim.userOfToken(sub);
@@ -852,6 +887,8 @@ export async function openWorld(o = {}) {
       return answer ? Object.values(answer)[0] : null;
     },
     play: (opts) => play(world, opts),
+    /** The code this account's authenticator shows (`ahead` half minutes from now): its first one set up, checked or not. */
+    codeOf: (uid, ahead = 0) => { const f = (auth.shim.userOfToken(uid).factors || [])[0]; return f ? totp(f.key, Math.floor(Date.now() / 30000) + ahead) : null; },
     async close() {
       if (ticker) clearInterval(ticker);
       if (ticking) await ticking.catch(() => {});

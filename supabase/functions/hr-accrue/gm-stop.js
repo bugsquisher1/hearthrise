@@ -17,7 +17,10 @@
 
 import { runSetActivity } from './set-activity.js';
 
-export const GM_GATE_SQL = 'select public.hr_gm_stop_gate($1::uuid, $2::uuid, $3::int, $4::text, $5::uuid) as res';
+/* $6 is the VERIFIED token's session: the lock (2070-gm-lock.sql) opens for an unlocked session only, and this connection carries no token.
+   The setting is this one statement's transaction's; the materialized row is made before the gate that reads it. */
+export const GM_GATE_SQL = `with s as materialized (select set_config('hr.gm_session', coalesce($6::text, ''), true) as v)
+  select public.hr_gm_stop_gate($1::uuid, $2::uuid, $3::int, $4::text, $5::uuid) as res from s where s.v is not null`;
 export const GM_RESULT_SQL = 'select public.hr_gm_stop_result($1::uuid, $2::uuid, $3::int, $4::text)';
 
 /* READ_SQL's shape without the hero's rate gate. `$3` (the verb's bucket) is bound by runSetActivity and asked of nothing. */
@@ -27,11 +30,12 @@ export const GM_READ_SQL = `
          public.hr_accrue_cap_ms($1::uuid, $2::int) as cap_ms,
          now()                                      as now`;
 
-const REFUSED_STATUS = Object.freeze({ refused: 403, rate_limited: 429 });
+const REFUSED_STATUS = Object.freeze({ refused: 403, gm_off: 403, gm_locked: 403, rate_limited: 429 });
 
 /**
  * @param o.exec      (text, params) => Promise<rows[]>, one statement per call, as hr_engine
  * @param o.gm        the VERIFIED JWT subject
+ * @param o.session   the VERIFIED JWT's session_id, or null (the lock then stays shut)
  * @param o.stop      request.js readGmStop: { target, slot, reason } (any may be null), or null
  * @param o.intentId  the caller's canonical-uuid key, or null
  * @returns {Promise<{status:number, body:object}>}
@@ -40,7 +44,7 @@ export async function runGmStop(o) {
   const { exec, gm, intentId } = o;
   const stop = o.stop || { target: null, slot: null, reason: null };
   /* NO SHAPE REFUSAL BEFORE THE GATE: a stranger hears `refused` whatever it sent. */
-  const [row] = await exec(GM_GATE_SQL, [gm, stop.target, stop.slot, stop.reason, intentId || null]);
+  const [row] = await exec(GM_GATE_SQL, [gm, stop.target, stop.slot, stop.reason, intentId || null, o.session || null]);
   const g = row && row.res;
   if (!g || g.ok !== true) {
     const error = (g && g.error) || 'refused';

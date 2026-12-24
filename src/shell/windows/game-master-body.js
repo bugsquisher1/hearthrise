@@ -6,6 +6,8 @@
 // everyone, and what this account's own walled hero may be given. A report this account is part of offers nothing (the server refuses
 // it too). Every number and name is the server's answer; a press is one ask, and its buttons stay off
 // until the server answers. A stop, a mute and a ban ask once more, naming the target. Refusals read through refusalText, never a code.
+// THE LOCK stands before all of it (game-master-lock.js, 2070-gm-lock.sql): no page is built until this session is unlocked, and what a page drew is
+// taken away when it locks.
 // THE PAGES of the window are the rows of PAGES below, one tab each: Players here, the live events in game-master-events.js. A new page is a
 // module of its own (its patch, its act, an action prefix no other page has) and a row. It holds no rule: each of its calls opens with the
 // server's own door (hr_gm_open, 2027-03-13-gm-tools.sql), which refuses every account but a Game Master's and journals what it lets in.
@@ -13,6 +15,7 @@
 // src/data/text/moderation.js.
 // ════════════════════════════════════════════════════════════════════════
 import '../../data/text/late/gmevents.js';
+import '../../data/text/late/gmtools.js';
 import { attr, cls, element, prop, rows, text } from '../../render/paint.js';
 import { t } from '../../render/player-text.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
@@ -22,11 +25,13 @@ import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline
 import { holdAsks } from '../armed-ask.js';
 import { reasonLabel } from '../../data/report-reasons.js';
 import { actEvents, patchEvents } from './game-master-events.js';
+import { ACCESS, actLock, patchLock, unlocked } from './game-master-lock.js';
 
 const MUTE_MINUTES = Object.freeze([[15, t('panes.t_15_minutes')], [60, t('panes.t_1_hour')], [1440, t('panes.t_1_day')], [10080, t('panes.t_1_week')]]);
 const PAGES = Object.freeze([
   { id: 'players', label: 'gmevents.tab_players', acts: 'gm-', html: () => SKELETON, patch: (root, ctx) => patchPlayers(root, ctx), act: null },
   { id: 'events', label: 'gmevents.tab_events', acts: 'ge-', html: () => '', patch: patchEvents, act: actEvents },
+  ACCESS,
 ]);
 const OPEN = new WeakMap();   // an account -> the page its window shows
 const pageOf = (ctx) => OPEN.get(ctx.account) || PAGES[0].id;
@@ -123,7 +128,9 @@ function patchReports(root, ctx, st) {
 }
 
 export function patchBody(el, ctx) {
-  const top = el.querySelector('[data-gm-root]');
+  const host = el.querySelector('[data-gm-root]');
+  if (!host) return;
+  const top = patchLock(host, ctx, () => { if (el.isConnected) patchBody(el, ctx); });
   if (!top) return;
   if (!top.firstChild) {
     top.innerHTML = '<div class="hw-tabs" role="tablist">' + PAGES.map((p) => '<button type="button" role="tab" class="hw-tab" data-hs-act="gm-tab" data-tab="' + p.id + '" aria-selected="false">' + esc(t(p.label)) + '</button>').join('') + '</div>'
@@ -203,7 +210,7 @@ async function runConfirmed(ctx, el, root, c, st) {
   const h = st.hero, cs = ctx.character, why = root.querySelector('.gm-why').value;
   st.confirm = null;
   if (c.verb === 'stop') {
-    const r = await gmStop(cs, h.id, h.slot, why);
+    const r = await gmStop(ctx.account, cs, h.id, h.slot, why);
     said(st, r, r && r.kind === 'hunt' ? t('panes.is_leaving_its_hunt', { name: h.name }) : t('panes.stopped', { name: h.name }), cs);
   } else if (c.verb === 'rename') {
     said(st, await gmRename(ctx.account, h.id, h.slot, why), t('moderation.renamed', { name: h.name }), cs);
@@ -213,7 +220,7 @@ async function runConfirmed(ctx, el, root, c, st) {
     const r = await gmBan(ctx.account, h.id, why);
     said(st, r, t('panes.s_account_is_banned', { name: h.name }), cs);
     /* A town job needs the engine: each one the server named stops by the player's own path. */
-    if (r && r.ok) for (const j of r.jobs || []) await gmStop(cs, h.id, j.slot, why);
+    if (r && r.ok) for (const j of r.jobs || []) await gmStop(ctx.account, cs, h.id, j.slot, why);
   }
   await reread(ctx, st, h);
 }
@@ -222,6 +229,8 @@ const whole = (input) => { const n = Number(input.value); return Number.isSafeIn
 
 /** One press. `btn` is the pressed control. */
 export function actBody(ctx, el, action, ev, btn) {
+  if (action.startsWith('gl-')) return actLock(ctx, el.querySelector('[data-gm-root]'), action, ev, btn, () => { if (el.isConnected) patchBody(el, ctx); });
+  if (!unlocked(ctx.account)) return false;
   const page = PAGES.find((p) => action.startsWith(p.acts));
   if (page && page.act) return page.act(ctx, el.querySelector('.gm-' + page.id), action, ev, btn);
   if (ev.type !== 'click') return false;

@@ -30,6 +30,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gmPass } from './_gm-lock.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
@@ -50,7 +51,7 @@ async function call(db, uid, sql, params, o = {}) {
   await db.query('savepoint ge_call');
   try {
     await db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.path', $3, true)`,
-      [uid || '', uid ? js({ sub: uid, role: 'authenticated', ...(o.claims || {}) }) : '', '/rpc/' + (fn ? fn[1] : '')]);
+      [uid || '', uid ? js({ ...(uid === GM ? await gmPass(db, uid) : { sub: uid, role: 'authenticated' }), ...(o.claims || {}) }) : '', '/rpc/' + (fn ? fn[1] : '')]);
     await db.query('set local role ' + (o.role || 'authenticated'));
     const r = (await db.query(sql, params)).rows[0];
     await db.query('reset role');

@@ -8,15 +8,17 @@
 // ════════════════════════════════════════════════════════════════════════
 import { gmOf } from '../../session/character-sections.js';
 import { lateImport } from '../../utils/late-import.js';
+import { lazySheet } from '../lazy-sheet.js';
 
 /* Not a literal import(): play.html's preload block (tests/module-preload.mjs) names every literal one, and everyone's page would fetch this.
    At this module's own stamp (the site build writes one on every import), so the body's own imports are the page's instances. */
 const BODY_URL = new URL('./game-master-body.js', import.meta.url).href + new URL(import.meta.url).search;
+const sheet = lazySheet(new URL('../../styles/game-master.css', import.meta.url).href + new URL(import.meta.url).search, 'game-master');
 let body = null;
 let loading = null;
 
 function load(repaint) {
-  if (!loading) loading = lateImport(BODY_URL).then((m) => { body = m; repaint(); }, () => { loading = null; });
+  if (!loading) loading = Promise.all([lateImport(BODY_URL), sheet()]).then(([m]) => { body = m; repaint(); }, () => { loading = null; });
   return loading;
 }
 
@@ -33,3 +35,6 @@ renderGameMaster.patch = function patchGameMaster(el, ctx) {
 renderGameMaster.act = function actGameMaster(ctx, el, action, ev, t) {
   return body && gmOf(ctx.character) ? body.actBody(ctx, el, action, ev, t) : false;
 };
+
+/* A code's sixth digit is its press (game-master-lock.js). */
+renderGameMaster.events = ['input'];

@@ -541,6 +541,9 @@ export const REFUSAL_WORDS = Object.freeze({
   not_member: 'No side yet',
   /* The Game Master's wall and his tools (2027-03-13-gm-tools.sql). */
   gm_walled: 'Not with a Game Master\'s account',
+  gm_locked: 'Game Master tools are locked',
+  gm_off: 'Game Master tools are off',
+  gm_code: 'Needs a new two-step code',
   muted: 'Muted by the Game Master',
   needs_reason: 'Write a reason first',
   nothing_to_stop: 'Nothing to stop',

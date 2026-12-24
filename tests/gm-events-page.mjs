@@ -88,7 +88,7 @@ async function rules(base) {
   const PAGE = read('src/shell/windows/game-master-events.js');
 
   await rule('EP-1', () => {
-    const CODE = /game-master-events|game-master-body|data\/gm-events|text\/gmevents|late\/gmevents|gm-intents/;
+    const CODE = /game-master-events|game-master-lock|gm-lock|text\/gmtools|late\/gmtools|game-master-body|data\/gm-events|text\/gmevents|late\/gmevents|gm-intents/;
     for (const f of ['src/app/game-modules.js', 'src/data/text/text-table.js', 'src/app/word-tables.js']) if (CODE.test(read(f))) return f + ' names it';
     if (CODE.test(readFileSync(join(ROOT, 'play.html'), 'utf8'))) return 'play.html preloads it';
     return !/^import\b.*game-master-(body|events)|import\(\s*'[^']*game-master/m.test(read('src/shell/windows/game-master.js')) || 'the door imports it by name';

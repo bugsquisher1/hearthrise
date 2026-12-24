@@ -250,6 +250,11 @@ const cases = {
     if (M.TR.rowFor(u, 'stand_fast').cdMs !== Math.round(M.AD.ABILITIES.stand_fast.cdMs * 0.8)) return 'Stand Fast waits ' + M.TR.rowFor(u, 'stand_fast').cdMs;
     if (M.TR.rowFor(u, 'power_strike').cdMs !== M.AD.ABILITIES.power_strike.cdMs) return 'an ability that is no Counter waits less';
     if (u.maxHp !== 1100) return 'Thick Oak makes 1000 Health ' + u.maxHp;
+    /* LIGHT HARNESS costs 15% of maximum Health: twice over, as every boundary writes it again, and the Health above it goes */
+    const v = hero(M), low = hero(M, { hp: 300 }), cost = rows(M, [build(M, 'sword', { crosswind: 12 })])[0];
+    for (const x of [v, v, low]) M.RR.syncRoads(x, cost, 1000);
+    if (v.maxHp !== 850 || v.hp !== 850) return 'Light Harness leaves 1000 Health at ' + v.hp + ' of ' + v.maxHp + ', not 850 of 850';
+    if (low.maxHp !== 850 || low.hp !== 300) return 'Light Harness leaves a hero on 300 Health at ' + low.hp + ' of ' + low.maxHp;
     M.RR.syncRoads(u, null, 1000);
     return u.roads === undefined ? null : 'a hero whose Talents are gone keeps them';
   },
@@ -297,6 +302,7 @@ const mutants = [
   { name: 'the party limit counts Talents alone', case: 'the-party-shares', edits: [[AM, 'party: heldMult(int(c.guardedPm))', 'party: 1']] },
   { name: 'mana costs read nothing', case: 'heals-and-costs', edits: [[AM, "const k = u.roads && u.roads.mana ? roadShare(u, 'mana') : 1;", 'const k = 1;']] },
   { name: 'every ability waits less', case: 'counters-and-health', edits: [[RR, '.filter((a) => a.counter)', '']] },
+  { name: 'a Vow never costs its Health', case: 'counters-and-health', edits: [[RR, 'r.hp < 0 ? top : Math.max(u.maxHp, top)', 'Math.max(u.maxHp, top)']] },
   { name: 'the older chain reads no Talent', case: 'the-older-chain-lands-them', edits: [[DM, 'const k = roadsOff(inst, source, target, cc);', 'const k = 1;']] },
   { name: 'the party is read once a window', case: 'a-real-hunt-both-ways', edits: [[SIM, '    if (world) syncParty(world, members);\n    // (2)', '    // (2)']] },
 ];

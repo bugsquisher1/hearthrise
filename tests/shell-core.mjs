@@ -1674,6 +1674,7 @@ async function runTests(mods) {
     const val = (choice, skill, job) => HA.thenValue(hero({ choice: 'wait', skill: null, job, now: { session: 's-9', choice, skill } }));
     eq(val('job', null, null), 'Wait in Town', 'then row: no job is waiting');
     eq(val('train', 'melee', ROCK), 'Train Melee at the Training Yard', 'then row: the yard');
+    eq(val('job', null, WORK), 'Repeat last job: Mine Copper Ore', 'then row: the last town job, as Hunts names it');
     eq(HA.thenValue(hero({ choice: 'job', skill: null, job: ROCK })), '', 'then row: no hunt running, no row');
     /* a training session never reads as a hunt (lane/a-training-leftovers: the yard's analyzer read "After this hunt ..."): the plan is a label
        that names no session (lane/c-training-gear-arm), the same for the yard, the house dummy and a hunt */
@@ -1681,8 +1682,10 @@ async function runTests(mods) {
       training: TR, hunt: { session_id: 's-9', hunt_id: huntId } })[k] });
     eq(on('mill_cellar'), 'After this, your hero waits in town.', 'then: a hunt\'s own plan');
     /* ...and it spends no stamina, which is what starts the last town job again (played on v0.3.40, 2026-12-23) */
-    eq(HA.thenWords({ read: (k) => ({ hunt_after: { choice: 'job', skill: null, job: WORK, now: { session: 's-9', choice: 'job', skill: null } },
-      training: TR, hunt: { session_id: 's-9', hunt_id: 'training_yard_melee' } })[k] }), 'After this, your hero waits in town.', 'then: training repeats no town job');
+    const yard = { read: (k) => ({ hunt_after: { choice: 'job', skill: null, job: WORK, now: { session: 's-9', choice: 'job', skill: null } },
+      training: TR, hunt: { session_id: 's-9', hunt_id: 'training_yard_melee' } })[k] };
+    eq(HA.thenWords(yard), 'After this, your hero waits in town.', 'then: training repeats no town job');
+    eq(HA.thenValue(yard), 'Wait in Town', 'then row: training repeats no town job');
     ok(![on('training_yard_melee'), on('training_house_defense')].some((w) => !w || /hunt/i.test(w)), 'then: never "hunt" for a training session: ' + JSON.stringify([on('training_yard_melee'), on('training_house_defense')]));
     /* what came of the ended hunt's choice */
     const came = (done, id = 's-1') => HA.afterDoneWords(hero({ choice: 'job', skill: null, job: null, last: { session: 's-1', choice: 'train', skill: 'melee', done } }), id, 'Wrenna');

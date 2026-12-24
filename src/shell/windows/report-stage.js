@@ -369,6 +369,8 @@ export function patchStage(root, el, ctx, { cur, rares: told, mates, loot: kept,
       prop(li.querySelector('.rr-res'), 'hidden', comparing); prop(li.querySelector('.rr-cmp'), 'hidden', !comparing);
       if (comparing) patchGear(li, ctx, o, p, verdicts.get(o.slot), most - tall); else patchResult(li, ctx, o, cards, !cur || newest);
     } });
+  /* a short window: a hero's fourth line has the lines sit closer (report.css) */
+  cls(el.querySelector('.rr-facts'), 'is-close', comparing && !tall && [...el.querySelectorAll('.rr-facts dl')].some((d) => d.children.length + (d.nextElementSibling.hidden ? 0 : 1) >= LINES[0]));
   /* the presses under the sheet, for the hero lit on the stone */
   const show = (q, open, words) => { const b = el.querySelector(q); prop(b, 'hidden', !open); prop(b, 'disabled', st.pending); if (words !== undefined) text(b, words); return b; };
   const n = wait.filter((x) => x.rarity === st.kind).length, who = heroes.find(on), v = who && verdicts.get(who.slot), loose = inked && !p.plain && !p.worn && !p.escrow && !going, can = loose && !!v && v.key !== 'no';
@@ -419,7 +421,7 @@ function patchGear(li, ctx, o, p, v, max) {
   prop(line, 'hidden', !v || (mine && !(left > 0))); text(line.querySelector('b'), coming ? t('summary.rr_coming_in', { time: left < 60000 ? t('ironhud.secs', { n: Math.max(1, Math.ceil(left / 1000)) }) : shortTime(left) }) : v ? v.words : '');
   attr(line, 'data-mark', coming ? 'soon' : mark || null); cls(line, 'is-gain', !coming && mark === 'up'); cls(line, 'is-loss', !coming && mark === 'down');
   const all = coming ? [] : swapFacts(o, p, row);
-  /* a low window has room for three: the Item Level gives way first, or the report grew 10 px at that hero and every square moved (EI-23) */
+  /* a low window keeps to three where it can: the Item Level gives way first (four others sit closer: report.css, EI-23) */
   if (row && row.levels && all.length > (lowOf(ctx) ? Math.min(max, LINES[0] - 1) : max)) all.shift();
   const cut = all.length > max ? max - 1 : all.length;
   factRows(li.querySelector('dl'), ctx.doc, all.slice(0, cut));

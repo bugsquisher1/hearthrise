@@ -125,7 +125,8 @@ export async function prepare({ heroes = 4, windows = 8, hunt = 'millrace_sewer'
   const sids = [];
   for (const uid of uids) {
     await asUser(uid);
-    const e = await one(db, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)`, [hunt, JSON.stringify(kit.bag), idem()]);
+    /* the Risk the page showed this press (1912-party-told-before-bold.sql): a hero joining a hunt on Bold is refused unless it was told */
+    const e = await one(db, `select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid, public.hr_party_hunt_risk(public.hr_hunt_party_of($4::uuid, 0)))`, [hunt, JSON.stringify(kit.bag), idem(), uid]);
     if (!e || e.ok !== true) throw new Error('enter refused: ' + JSON.stringify(e));
     sids.push(e.session.id);
   }

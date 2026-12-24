@@ -402,6 +402,43 @@ async function presses(db) {
   return bad;
 }
 
+/* TR-SWITCH: two saved builds of two weapon types, worn there and back, stay two (1998-saved-builds-once.sql); a step learned that the build lacks is still kept */
+async function switches(db) {
+  const bad = [];
+  await db.query('begin');
+  try {
+    await db.query('update public.hr_talent_config set live = true where id');
+    await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
+    await hero(db, U, 30, 0);
+    const press = async (sql, args) => { await db.query('delete from public.hr_rate_counters'); const x = await one(db, sql, args); if (!x || x.ok !== true) throw new Error('HARNESS: ' + sql.slice(14, 45) + ' answered ' + JSON.stringify(x).slice(0, 200)); return x; };
+    const id = () => crypto.randomUUID(), rowsOf = async () => (await db.query('select id, weapon, build, hearth from public.hero_talent_builds where user_id = $1 order by id', [U])).rows;
+    const hand = (await one(db, 'select public.hr_talents_view($1::uuid, 0)', [U])).hand, other = WEAPONS.find((x) => x !== hand), a = roadsOf(hand)[0], b = roadsOf(other)[0];
+    const at = (x, n) => ({ steps: { [x.id]: n }, picks: n >= 4 ? { [x.id + '.c1']: x.c1[0].id } : {} });
+    const learn = (w, x, h) => press('select public.hr_talent_learn(0, $1, $2::jsonb, $3::jsonb, null, $4::uuid)', [w, JSON.stringify(x), JSON.stringify(h), id()]);
+    const save = (w, x, h) => press('select public.hr_talent_build_save(0, null, null, $1, $2::jsonb, $3::jsonb, $4::uuid)', [w, x ? JSON.stringify(x) : null, x ? JSON.stringify(h) : null, id()]);
+    const use = (n) => press('select public.hr_talent_build_use(0, $1, 0, $2::uuid)', [n, id()]);
+    const h1 = { [a.hearth[0]]: 3 }, h2 = { [b.hearth[1]]: 3 };
+    await learn(hand, at(a, 5), h1);
+    await press('select public.hr_talent_build_save(0, null, null, $1, null, null, $2::uuid)', [hand, id()]);
+    await save(other, at(b, 6), h2);
+    const [one1, two] = (await rowsOf()).map((x) => x.id);
+    for (const n of [two, one1, two, one1]) await use(n);
+    const now = await rowsOf();
+    if (now.length !== 2) bad.push('TR-SWITCH four switches between two builds left ' + now.length + ' saved builds: ' + JSON.stringify(now.map((x) => [x.weapon, x.build.steps, x.hearth])));
+    const [x1, x2] = now;
+    if (JSON.stringify(x1 && [x1.build.steps, x1.hearth]) !== JSON.stringify([at(a, 5).steps, h1]) || JSON.stringify(x2 && [x2.build.steps, x2.hearth]) !== JSON.stringify([at(b, 6).steps, h2])) bad.push('TR-SWITCH a build changed on the way: ' + JSON.stringify(now));
+    /* on the second build, a step more on the first one's Roads: the first build lacks it, so it is kept */
+    await use(two);
+    await learn(hand, at(a, 6), h2);
+    await press('select public.hr_talent_build_save(0, $1, null, $2, $3::jsonb, $4::jsonb, $5::uuid)', [one1, hand, JSON.stringify(at(a, 5)), JSON.stringify(h1), id()]).catch(() => null);
+    const worn = await one(db, 'select active::int from public.hero_talents where user_id = $1 and slot = 0', [U]);
+    if (worn !== two) await use(two);
+    await use(one1);
+    if (!(await rowsOf()).some((x) => x.weapon === hand && x.build.steps[a.id] === 6)) bad.push('TR-SWITCH the sixth step, learned beside the other build, is in no saved build: ' + JSON.stringify((await rowsOf()).map((x) => [x.id, x.weapon, x.build.steps])));
+  } finally { await db.query('rollback'); }
+  return bad;
+}
+
 /* TR-REFUND: the file applied over heroes of the old map (its own replay, up to the file before it) */
 async function refund() {
   const { readFile } = await import('node:fs/promises');
@@ -434,9 +471,11 @@ async function refund() {
   return bad;
 }
 
-const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-HEALTH': health, 'TR-JUDGE': judged, 'TR-PRESS': presses };
+const CHECKS = { 'TR-POINTS': points, 'TR-WALK': walks, 'TR-HEALTH': health, 'TR-JUDGE': judged, 'TR-PRESS': presses, 'TR-SWITCH': switches };
 const MUTANTS = [
   { name: 'a Road Point too few past Level 200', want: 'TR-POINTS', fn: 'hr_talent_road_points(integer)', find: '(v_l - 200) / 50', put: '(v_l - 201) / 50' },
+  { name: 'the build it puts on is saved again', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: 'v_lost := array_remove(v_lost, b.weapon);', put: 'null;' },
+  { name: 'a step the build lacks is dropped', want: 'TR-SWITCH', fn: 'hr_talent_build_use(integer,integer,bigint,uuid)', find: "and public.hr_talent_grown(s->'weapons'->b.weapon->'steps', b.build->'steps')", put: 'and true' },
   { name: 'auto-spend takes the Vow', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: 'v_n >= c.steps - 1;', put: 'v_n >= c.steps;' },
   { name: 'auto-spend changes a pick by hand', want: 'TR-WALK', fn: 'hr_talent_walk(text,jsonb,jsonb,integer,boolean)', find: "case when r.id = m.id then r.picks[1] else 0 end", put: '0' },
   { name: 'the first offered Road is not the first', want: 'TR-WALK', fn: 'hr_talent_follow(text,jsonb)', find: 'r.first_offer desc, r.ord', put: 'r.ord desc' },

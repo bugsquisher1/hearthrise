@@ -54,7 +54,7 @@ import { cheb, dist2, los } from './grid.js';
 import { makeEvent } from './events.js';
 import { landHit, PIPE_TOP } from './damage.js';
 import { stepsOn, healAmount, chainHeal, manaOn } from './amount.js';
-import { roadShare } from './road-rows.js';
+import { roadHeal } from './road-rows.js';
 import { challengeable, challengeFrom, holderTank } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
@@ -77,7 +77,7 @@ import { castsCovering } from './marks.js';
 import { shootsItem } from '../../data/hunt-roles.js';
 import { livingOf, targetedFoesOf, heroesByIdOf } from './unit-index.js';
 import { sideOf, isAlly, isHero } from './sides.js';
-import { healTaken } from './heal-cut.js';
+import { healIn } from './heal-cut.js';
 import { offerShield } from './shields.js';
 import { landHeal as healOne, landShell, castReturns } from './heal-rules.js';
 
@@ -476,12 +476,12 @@ function situationPm(inst, u, row, m) {
   return pm;
 }
 
-/* A SPELL'S LEECH (abilities.js `leechPm`, Reave): leechPm permille of the HP one of its hits took comes back to the caster, cut on a
-   Withered caster (heal-cut.js) and capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
+/* A CAST'S LEECH (abilities.js `leechPm`: Reprisal, Red Harvest, Reave): leechPm permille of the HP one of its hits took comes back to the
+   caster at its healing Talents (road-rows.js roadHeal), through the one heal door (heal-cut.js healIn), capped at its missing HP; a `heal` naming the spell when any landed. Not tempered: the blow it
    comes from already was. Draws nothing. A wiki formula: back = floor(hpTaken x leechPm / 1000). */
-function leechBack(u, row, took, sc) {
+function leechBack(inst, u, row, took, sc) {
   if (!(took > 0) || !u.alive) return;
-  const got = Math.max(0, Math.min(healTaken(u, Math.floor((took * row.leechPm * (u.roads && row.type === 'recovery' ? roadShare(u, 'recov') : 1)) / 1000)), int(u.maxHp) - int(u.hp)));
+  const got = Math.max(0, Math.min(healIn(inst, u, Math.floor((took * row.leechPm * (u.roads ? roadHeal(u, { to: u, recovery: row.type === 'recovery' }) : 1)) / 1000)), int(u.maxHp) - int(u.hp)));
   if (!got) return;
   u.hp = int(u.hp) + got;
   sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: row.id }));
@@ -534,7 +534,7 @@ function effect(inst, u, row, t, sc, v) {
     if (row.opens > 0 && m === t) { u.openOn = m.id; u.openPm = row.opens; }
     /** @type {{ dmg: number, killed: boolean, felled?: boolean }} */
     const r = landHit(inst, sc, u, m, dmg(), el, tag, sg);
-    if (row.leechPm) leechBack(u, row, r.dmg, sc);
+    if (row.leechPm) leechBack(inst, u, row, r.dmg, sc);
     if (back) { if (r.dmg > 0) back.hits++; if (r.killed || r.felled) back.kills++; }
     if (tally) tally.dmg += r.dmg;
   };

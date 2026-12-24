@@ -200,6 +200,7 @@ export const LEVER_MOVES = Object.freeze({
   /* (lane/monster-roles-ford-wings) the two bridges a formula ground can name beside its band */
   'danger.rows-kept': [['+kill.coin', 'a scale kill\'s coin x rowsKillsHead / the ground\'s reference kills (danger.js rowsKeptOf, on dangerDial coinPm)'], ['+drop.chance', 'and its drop table the same ratio (dropPmAt); the tier path keeps the rows as written']],
   'event.world-boss-room': [['+mon.hp', 'hpPm raises Mossback\'s health over the boss role\'s (monster-formula.js)'], ['+mon.atk', 'bossBlowPm the same, his blows']],
+  'event.clan-boss': [['+mon.hp', 'hoursEach and pointsPartyHour raise the health a clan must take off him; his two creatures stand on the formula (monster-formula.js)']],
   'danger.formula-step': [['-mon.hp', 'raised, every formula monster of the ground stands that many steps weaker at any step (monster-formula.js refMultiple, danger.js formulaBasePull)'], ['-mon.atk', 'the same, its blows']],
   'econ.store-kit': [['+shop.price', 'every store row\'s price is store-kit.js storePrice: its share of the wage at the row\'s step over the reference hour\'s use, floored by the crafted partner']],
   'econ.rune-ladder': [['+shop.price', 'the least a buy of a store rune costs, by grade (store-kit.js storeTerms `least`)']],

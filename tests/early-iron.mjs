@@ -943,10 +943,11 @@ async function askRule({ fails, open }) {
 }
 
 /* EI-24 UPGRADES WITHOUT LEAVING THE HUNT (played 2026-12-23): Welcome Back is this report, so the return card's press stands in its foot. It puts on what the hunt
-   allows and nobody leaves; what the hunt refuses is named; the press that leaves for it comes only once the rest is on, and asks first at a Depth to lose */
+   allows and nobody leaves; what the hunt refuses is named; the press that leaves for it comes only once the rest is on, and asks first at a Depth to lose. An archer: a role is dressed in its own
+   armor weight, so only a bow wants the Leather Body over the plate */
 async function gearRule({ fails, open, shot }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, shippedFonts: true, mutateEnv: (e) => {
-    Object.assign(e, { equipment: { weapon: 'bronze_sword', body: 'bronze_platebody' }, inventory: { copper_ring: 1, leather_body: 1 }, tally: { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] },
+    Object.assign(e, { equipment: { weapon: 'practice_bow', body: 'bronze_platebody' }, inventory: { copper_ring: 1, leather_body: 1 }, tally: { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] },
       danger: { risk: 'steady', held: { mill_cellar: 150 }, playing: { hunt: 'mill_cellar', from: 'steady', risk: 'steady', start: 0, step: 150, cool: 0 } } });
     delete e.party;
   }, residue: { awaySeen: { s: '5d1c0f2e-0000-4000-8000-000000000001', at: 1760702400000 - 7200000, lv: 7, xp: 0 } } });
@@ -964,7 +965,7 @@ async function gearRule({ fails, open, shot }) {
     await reads('a ring on its way', 'Equipping… off |  | 1 upgrade will be equipped within a minute.');
     const ops = sent(o.s, 'hr_hunt_equip').map((c) => JSON.stringify(c.body.p_ops)).join();
     if (ops !== '{"ring1":"copper_ring"}' || left()) fails.push('EI-24 Equip Upgrades sent ' + ops + ' and ' + left() + ' leaves');
-    Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'bronze_sword', body: 'bronze_platebody', ring1: 'copper_ring' } });
+    Object.assign(o.s.env, { hunt_equip: { pending: [] }, inventory: { leather_body: 1 }, equipment: { weapon: 'practice_bow', body: 'bronze_platebody', ring1: 'copper_ring' } });
     await pushEnvelope(o.page, o.s);
     await reads('with the ring on', 'Equip and Go Back In |  | 1 upgrade will be equipped within a minute.');
     await o.page.waitForTimeout(500);

@@ -3659,7 +3659,7 @@ const PAGE_MUTANTS = [
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter Anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "'disabled', (sc.pending && !(b === enter && sc.saving && !sc.saving.enter)) || (!!now && ", "'disabled', (!!now && "],
-  ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
+  ['a member may press Start', 'src/shell/windows/hunts.js', '  if (only || trains || job) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
   ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => (action === 'alert-do' ? homeThenJoin(ctx.account, cs, a.invite) : cs.answerInvite(a.invite, false))); return; }", "  if (a.action === 'join') return;"],
   ['the rare line hides its Share', 'src/shell/widgets/alerts.js', "prop(share, 'hidden', !a.item || !a.share);", "prop(share, 'hidden', true);"],

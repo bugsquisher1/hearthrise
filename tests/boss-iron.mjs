@@ -87,7 +87,7 @@ const LOOK = (w) => {
   const long = words.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(), p = e.parentElement.closest('button, li, section, div').getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' || b.right > p.right + 2 || b.left < p.left - 2; }).map((e) => e.textContent.trim());
   const row = words.filter((e) => page.contains(e)).map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).find(([, b]) => b.top < box.bottom - 3 && b.bottom > box.bottom + 3);
   return { colors: colors.size, wide: cv.getBoundingClientRect().width, room: root.querySelector('.bf-room').clientWidth, marks: [...root.querySelectorAll('.bf-mark')].filter((e) => e.getBoundingClientRect().bottom <= box.bottom + 1).length, out, long, row: row ? row[0] : '',
-    over: page.scrollHeight > page.clientHeight + 2, arrow: shown(root.querySelector('.bf-foot .hf-more')) };
+    over: page.scrollHeight > page.clientHeight + 2, arrow: shown(root.querySelector('.hw-hd-more > .hf-more')) };
 };
 
 /* ── the rules no page is needed for, over the src at `base` ── */
@@ -305,7 +305,7 @@ const MUTANTS = [
   ['BI-5 a hero short of wins reads as done', IRON, 'return x ? x.have : wins.need;', 'return wins.need;'],
   ['BI-5 the wins owed leave the slider', IRON, "prop(page.querySelector('.bf-slide'), 'hidden', owed);", "prop(page.querySelector('.bf-slide'), 'hidden', false);"],
   ['BI-6 a hall with no key can be opened', IRON, "(side.has ? '' : t('bossfight.need_item', { item: side.key }))", "''"],
-  ['BI-8 a hunt does not hold the door', IRON, "const held = (v) => (v.now ? t('bossfight.in_town') :", 'const held = (v) => ('],
+  ['BI-8 a hunt does not hold the door', IRON, ": v.now ? t('bossfight.in_town') :", ':'],
   ['BI-9 no answer reads as loading for good', IRON, "(sc.asking ? t('controls.loading') : t('bossfight.not_now'))", "t('controls.loading')"],
   ['BI-10 the new page is loaded for everyone', DOOR, 'uiIron(ctx.doc)', 'true'],
   ['pure: BI-7 the advice is another hall\'s', 'src/data/boss-rooms.js', 'eat: 75', 'eat: 70'],

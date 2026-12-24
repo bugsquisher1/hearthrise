@@ -300,7 +300,7 @@ async function run(base) {
     if (has) ok('G9', HL.outgrownWords(cellar, HL.seatsOutgrown(cellar, null, 5), null) === 'You outgrew this ground at Level 5. Pick a harder one.' && HL.seatsOutgrown(cellar, null, 4).length === 0
       && HL.seatsOutgrown(rows.find((r) => r.hunt === 'meadowbrook_thicket'), duo, 5).length === 0, 'alone, or a ground with no exit, reads wrong');
     /* ...the leader's Move party here too (party-move.js, newcomer audit 2026-12-11 #3): its line holds the outgrown seat as Enter's does */
-    ok('G9', win.includes('const off = move ? move.off || job || outgrownWords(r, grown, party) : now ? (page && !follower && now.huntId !== r.hunt ? busyWords(cs, t(\'work.block_hunt\')) : \'\') : enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);') && win.includes('if (off) prop(enter, \'disabled\', true);'),
+    ok('G9', win.includes('const only = first || (hunts && !move ? \'\' : outgrownWords(r, grown, party));') && win.includes('if (only || trains || job) prop(enter, \'disabled\', true);'),
       'the Hunts window does not turn Enter off for an outgrown seat');
     const IW = await import(pathToFileURL(join(base, 'src/shell/intent-words.js')).href + '?t=' + Math.random());
     const said = IW.refusalText({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Wren', error: 'outgrown', hunt: 'mill_cellar' }] });
@@ -616,7 +616,7 @@ const MUTANTS = [
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */
   ['past a band the road sends a four down to a ground it has outgrown too (C-11, lane/ladder-10-30)', 'src/shell/hunt-list.js', 'r.band[1] > best.band[1] && (r.band[0] >= best.band[0] || r.band[1] >= lo) && pays', 'r.band[1] > best.band[1] && pays'],
   ['the advice keeps a ground the leader has outgrown','src/shell/hunt-list.js', 'const open = rows.filter(', 'const open = true ? rows : rows.filter('],
-  ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', 'enterOffWords(party, rejoin, r.hunt) || job || outgrownWords(r, grown, party);', "enterOffWords(party, rejoin, r.hunt) || job || '';"],
+  ['Enter stays on for an outgrown seat', 'src/shell/windows/hunts.js', "(hunts && !move ? '' : outgrownWords(r, grown, party));", "'';"],
   ['an outgrown seat reads "is not ready"', 'src/shell/intent-words.js', ": x.error === 'outgrown'\n", ": x.error === 'never'\n"],
   ['the leader is left out of who outgrew it', 'src/shell/hunt-list.js', 'level: s.seat === party.me ? level : s.level, me:', 'level: s.seat === party.me ? null : s.level, me:'],
   /* G1 / G4 ONE KIND OF HUNT (Tyler 2026-12-12): the road keeps a ground from a hero alone again (the Warrens under 45, the Sewer's hall) */

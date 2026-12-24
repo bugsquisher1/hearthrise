@@ -771,7 +771,11 @@
 .hw-enter-why { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink); }
 .hw-enter-why:empty { display: none; }
 /* A message or a block reason takes its own row above the buttons, never squeezed to a word a line beside them (play pass 11-28). */
-.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }
+.hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; order: -1; }
+/* each reason with the press that ends it (../shell/stop-jobs.js) */
+.hw-enter-holds:not([hidden]) { flex: 1 0 100%; display: grid; gap: 4px; }
+.hw-enter-holds > div:not([hidden]) { display: flex; align-items: center; gap: 4px 10px; }
+.hw-enter-holds button { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }

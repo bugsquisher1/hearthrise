@@ -22,7 +22,7 @@
 
 /* the tab row drags the box */
 :root[data-ui="iron"] .hk-head { display: flex; align-items: flex-start; flex: none; padding: 0 4px; border-bottom: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); cursor: move; user-select: none; }
-:root[data-ui="iron"] .hk-head > .hc-tabs { flex: 1; flex-wrap: wrap; gap: 0; min-width: 0; max-height: 84px; margin: 0 0 -1px; border: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .hk-head > .hc-tabs { flex: 1; flex-wrap: wrap; gap: 0; min-width: 0; max-height: 84px; margin: 0 0 -1px; border: 0; overflow: hidden auto; }
 :root[data-ui="iron"] .hk-head .hc-tab { flex: none; }
 :root[data-ui="iron"] .hk-head .ha-tab { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; height: 28px; margin: 0; padding: 0 6px; border: 0; border-image: none; background: none; box-shadow: none;
   font: 700 var(--t-micro)/1 var(--f-ui); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--k-tab-n); cursor: pointer; }
@@ -51,7 +51,7 @@
 /* the lines: the newest sits on the field, older ones stack upward */
 :root[data-ui="iron"] .hk-chat .hc-pane.is-on { min-height: 0; overflow: hidden; }
 :root[data-ui="iron"] .hk-chat .hc-logs { display: flex; flex: 1; flex-direction: column; min-height: 0; }
-:root[data-ui="iron"] .hk-chat .hc-log { flex: 1; min-height: 0; max-height: none; padding: 4px 12px; border: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .hk-chat .hc-log { flex: 1; min-height: 0; max-height: none; padding: 4px 12px; border: 0; overflow: hidden auto; }
 :root[data-ui="iron"] .hk-chat .hc-log.is-talk.is-on { display: flex; flex-direction: column; }
 :root[data-ui="iron"] .hk-chat .hc-log.is-talk.is-on::before { content: ''; margin-top: auto; }
 :root[data-ui="iron"] .hk-chat .hc-log .hc-line { flex: none; padding: 0; border: 0; font: 500 var(--t-small)/1.4 var(--f-ui); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void); overflow-wrap: anywhere; }
@@ -145,7 +145,7 @@
 :root[data-ui="iron"] .hk-tasks:is(:hover, :focus-within) { background: color-mix(in srgb, var(--k-void) 90%, transparent); }
 :root[data-ui="iron"] .hk-tasks > header { display: flex; align-items: center; justify-content: space-between; flex: none; height: 28px; padding: 0 4px 0 10px; border-bottom: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); cursor: move; }
 :root[data-ui="iron"] .hk-tasks > header > b { font: 700 var(--t-small)/1 var(--f-label); letter-spacing: .06em; color: var(--k-title); }
-:root[data-ui="iron"] .hk-tasks-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) transparent; }
+:root[data-ui="iron"] .hk-tasks-body { flex: 1 1 auto; min-height: 0; overflow: hidden auto; }
 :root[data-ui="iron"] .hk-group[hidden] { display: none; }
 :root[data-ui="iron"] .hk-group > h3 { display: flex; align-items: center; justify-content: space-between; gap: 7px; height: 22px; margin: 0; padding: 0 8px 0 10px; background: color-mix(in srgb, var(--k-void) 42%, transparent); font: 700 var(--t-micro)/1 var(--f-label); letter-spacing: .04em; color: var(--k-tab-n); white-space: nowrap; }
 :root[data-ui="iron"] .hk-group:not([hidden]) ~ .hk-group > h3 { border-top: 1px solid color-mix(in srgb, var(--k-hair) 45%, transparent); }

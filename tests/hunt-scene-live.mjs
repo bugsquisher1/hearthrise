@@ -672,8 +672,11 @@ async function nodeRules(M) {
     // 88 s SINCE THE SPELL RULE (set/v0.2.144, staging run 44870672285): the fights run longer, and from 108 to 160 s the join forgot
     // nothing. Scanned 64-160 s: the join forgets a unit at 64-106 s, settled under the 2,350 budget at 76 (2,284), 88 (2,001), 94-100
     // (2,345) and 106 (2,235); 88 s has the widest margin (a window 4 tiles off, 1 unit forgotten).
+    // 178 s SINCE WEAPON TYPES MEET RESISTANCES (5ed41c7ecb, 2026-12-23): the duo's blows on the Cellar's rows changed and with them its laps, so from
+    // 90 to 166 s the join forgot nothing. Scanned 90-300 s: every second from 171 to 182 builds the whole case (settled 2,285 ms, a window 5 to 7 tiles
+    // off, 1 unit forgotten).
     const delay = M.CFG.SESSION_CONFIG.liveDelayMs, ask = M.CFG.SESSION_CONFIG.liveAskMs, ease = M.CFG.SESSION_CONFIG.liveEaseMs, LAT = 850;
-    for (const [tag, back, quiet] of [['first ask a commit', 88000, 15000], ['first ask a start point', 53000, 0]]) {
+    for (const [tag, back, quiet] of [['first ask a commit', 178000, 15000], ['first ask a start point', 53000, 0]]) {
       const mis = [LIVE_H.memberOf(LM, 'a', 0, 'tank', 6), LIVE_H.memberOf(LM, 'b', 1, 'melee_dps', 6)];
       const SW = [LIVE_H.T0 + 30000, LIVE_H.T0 + back];
       const r = { first: null, snapOff: null, liveAt: null, easeEndAt: null, easeTiles: 0, step: 0, speed: 0, speedPlay: 0, unnamed: 0, windowOff: 0, forgot: 0, deadSeen: 0, stood: 0, stoodIds: new Set() };
@@ -1981,6 +1984,8 @@ async function nodeRules(M) {
       return Object.assign(m, { hero: { ...m.hero, lead: i === 0, ...(i === 0 ? { risk: 'steady', danger: 50 } : {}) } });
     });
     const steps = new Set(), since = new Map();
+    /* (under 34 is where a pull shrinks. Until 6659fdfed9 of 2026-12-23, which made Frost Slam strike, a save fell between the first fall back and the second and
+       read 32; both now land inside one save, which reads 14) */
     /* a restart can only place them again when it comes back in the very save the pack was re-formed in (86 s into this hunt, saved at 90) */
     const back = (opt.unview || opt.pause || [])[1];
     let frames = 0, longest = 0, who = null, most = 0, was = new Set(), reformed = [];
@@ -1997,7 +2002,7 @@ async function nodeRules(M) {
       for (const u of ghosts) { if (!since.has(u)) since.set(u, s); if (s - since.get(u) > longest) { longest = s - since.get(u); who = u; } }
       for (const u of [...since.keys()]) if (!ghosts.includes(u)) since.delete(u);
     }, { hunt: 'mosslight_glade', fps: 10, ...opt });
-    ok('LV-62', frames > 500 && steps.has(32), `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()} (want the step to move)`);
+    ok('LV-62', frames > 500 && steps.has(50) && steps.has(14) && reformed.length > 0, `${tag}, CONTROL: ${frames} frames, Danger steps ${[...steps].join()}, ${reformed.length} pack(s) re-formed (want 50, then 14, under the 34 a pull shrinks at, and a pack re-formed)`);
     ok('LV-62', !back || reformed.some((at) => at > back && at - back <= 17000), `${tag}, CONTROL: the pack was re-formed at ${reformed.map((at) => at - LIVE_H.T0)} ms, not in the first save after the look came back (${back - LIVE_H.T0})`);
     ok('LV-62', longest <= 3500, `${tag}: a monster gone from the server's world was drawn standing for ${Math.round(longest / 1000)} s (unit ${who}; ${most} at once)`);
     console.log(`  LV-62 Glade four on the scale, ${tag}: steps ${[...steps].join()}, at most ${most} monster(s) gone from the world drawn standing, ${Math.round(longest)} ms the longest`);

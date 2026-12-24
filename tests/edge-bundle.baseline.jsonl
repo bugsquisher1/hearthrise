@@ -323,3 +323,4 @@
 {"id":"bf49e94d","on":"2026-12-24","fn":"hr-accrue","bytes":1172,"why":"v0.3.46's join: a full party's start, the Rare rounds and the Magic cost in the engine together"}
 {"id":"31a69708","on":"2026-12-24","fn":"hr-accrue","bytes":524,"why":"the Game Master tools (v0.3.47): a report the store refused no longer reads as sent, the Game Master's stop goes through the lock, and the new bug-digest function"}
 {"id":"3fbe1a70","on":"2026-12-24","fn":"hr-accrue","bytes":-5441,"why":"cut locked in (5441 bytes)"}
+{"id":"081d6df3","on":"2026-12-24","fn":"hr-accrue","bytes":6776,"why":"v0.3.48 joins the three new weapons (53 abilities, their pull, hook, curse and spin rules) after their row checks left the upload: 6,776 bytes over the ceiling v0.3.47 lowered; Supabase's own limit is 5 MB"}

@@ -86,10 +86,10 @@ export default definePack({
       hp: 41, atk: 14, aim: 46, evasion: 14, def: 1, xp: 193, gp: [6, 18], formula: true },
     turncoat_bowman: {
       name: 'Turncoat Bowman', icon: '🏹', tier: 2, level: 29, cls: 'human', family: 'Human', speed: 3400,
-      /* the glass: shoots down from the ledges and falls fast. The longbows, the legs and the bodies */
+      /* the glass: shoots down from the ledges and falls fast. The longbows, the javelins, the legs and the bodies */
       role: 'shooter',
       drops: [{ id: 'bones', everyHours: 0.0866, ch: 0.44, band: 'common' }, { id: 'wolf_pelt', everyHours: 0.13, ch: 0.293, band: 'common' }, { id: 'bowmans_fletching', everyHours: 0.4334, ch: 0.0879, band: 'uncommon' },
-        { id: 'longbow', everyHours: 1.95, ch: 0.0195, band: 'scarce' },
+        { id: 'longbow', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'iron_javelin', everyHours: 1.95, ch: 0.0195, band: 'scarce' },
         { id: 'iron_platelegs', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'studded_pants', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'adept_pants', everyHours: 1.95, ch: 0.0195, band: 'scarce' },
         { id: 'iron_platebody', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'studded_body', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'adept_body', everyHours: 1.95, ch: 0.0195, band: 'scarce' }],
       hp: 42, atk: 20, aim: 65, evasion: 15, def: 1, xp: 248, gp: [6, 19], formula: true },
@@ -97,7 +97,7 @@ export default definePack({
       name: 'Pit Drowned', icon: '🧟', tier: 2, level: 30, cls: 'undead', family: 'Undead', speed: 2400,
       /* the tank: deserters who drowned when the pit flooded. Slow and heavy. The road's first grave dust */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.065, ch: 0.837, band: 'common' }, { id: 'grave_dust', everyHours: 0.1623, ch: 0.335, band: 'common' }, { id: 'pit_silt', everyHours: 0.544, ch: 0.1, band: 'uncommon' }, { id: 'iron_javelin', everyHours: 0.71, ch: 0.0767, band: 'scarce' }],
+      drops: [{ id: 'bones', everyHours: 0.065, ch: 0.837, band: 'common' }, { id: 'grave_dust', everyHours: 0.1623, ch: 0.335, band: 'common' }, { id: 'pit_silt', everyHours: 0.544, ch: 0.1, band: 'uncommon' }],
       hp: 69, atk: 15, aim: 41, evasion: 23, def: 7, xp: 378, gp: [10, 31], formula: true },
     sergeant_brill: {
       name: 'Sergeant Brill', icon: '🚩', tier: 3, level: 35, cls: 'human', family: 'Human', speed: 3000,

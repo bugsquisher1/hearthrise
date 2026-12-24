@@ -56,12 +56,14 @@
 //         hover, back at 1366; in Hunts, Heroes, the Shop and the Farm no word cut or on another, and every bed of a field inside it (town review T134)
 //   IT-31 in town the viewed hero's Work Time stands right under Stamina: two bars of one length, the time left of the day's town jobs as the server counts it, what
 //         it is and when it resets on its hover, whole at 1366x768 in three languages; gone in a hunt and on a server without a work day (owner 2026-12-24)
+//   IT-32 Shift and a number shows that hero of the row, by where the key sits, the open window staying open; a number alone, and one typed in a field, do not; each hero's
+//         hover names its key (four-hero review 2026-12-24)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-74 | The top bar and the see-through Analyzer under the new interface
 // ci-run: node tests/iron-top.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/iron-top.mjs --mutate
-// mutant-anchors: src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs src/shell/widgets/iron-bar.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-equip.js src/shell/widgets/iron-party.js src/shell/widgets/iron-bleed.js src/shell/widgets/iron-fallen.js src/styles/iron-shop.css src/data/hud-widgets.js
+// mutant-anchors: src/shell/hero-keys.js src/shell/widgets/party-panel.js src/world/scene-turn.js src/app/world-pane.js src/shell/windows/hunts.js src/shell/windows/inventory/item-place.js src/shell/widgets/boss-bar.js src/shell/widgets/iron-boss.js src/shell/widgets/iron-top.js src/shell/widgets/hunt-topbar.js src/shell/shell-hud.js src/shell/widgets/iron-tasks.js src/app/character-strip.js src/shell/launcher.js src/styles/iron-top.css src/styles/iron.css src/styles/iron-hud.css src/styles/iron-chat.css src/shell/hud-room.js src/shell/window-fit.js src/shell/widgets/iron-layers.js src/shell/launcher-coach.js src/shell/widget-move.js src/shell/shell.js src/shell/windows/storage.js src/shell/key-locked.js src/world/core/camera.js src/world/world-boot.js src/world/town-zoom.js src/styles/hunts-iron.css src/styles/heroes.css src/shell/windows/shop-iron/shelves.js src/shell/windows/town-iron/field.js tests/_narrow.mjs src/shell/widgets/iron-bar.js src/shell/widgets/iron-supplies.js src/shell/widgets/iron-equip.js src/shell/widgets/iron-party.js src/shell/widgets/iron-bleed.js src/shell/widgets/iron-fallen.js src/styles/iron-shop.css src/data/hud-widgets.js
 // ════════════════════════════════════════════════════════════════════════
 import { clone, wait, sent, openWin, pageRun, plain, mutate, pushEnvelope } from './_alpha-windows.mjs';
 import { ITEMS } from '../src/data/items.js';
@@ -658,6 +660,20 @@ async function handRule({ fails, open }) {
   await o.ctx.close();
 }
 
+async function heroKeyRule({ fails, open }) {
+  const o = await open({ ...VIEW, before: iron, mutateEnv: (e) => { inTown(e); e.hero_slots = [0, 1]; e.account = { ...e.account, max_concurrent: 4 }; }, each: (e, slot) => { e.name = ['Aldric', 'Dinah'][slot] || e.name; delete e.party; } }), p = o.page;
+  if (!o.up || !(await wait(p, () => document.querySelectorAll('.it-heroes .char-tab .it-face').length === 2, null, 9000))) { fails.push('IT-32 no two heroes in the row'); await o.ctx.close(); return; }
+  const on = () => p.evaluate(() => document.querySelector('.char-tab.is-shown .char-tab-name').textContent + ' ' + !!document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)'));
+  const to = async (keys, want) => { await p.keyboard.press(keys); await wait(p, (n) => document.querySelector('.char-tab.is-shown .char-tab-name').textContent === n, want, want ? 5000 : 500); await p.waitForTimeout(500); return on(); };
+  await openWin(p, 'b', 'inventory');
+  const tips = await p.$$eval('.it-heroes .it-face', (l) => l.map((e) => e.title.split('\n')[0]));
+  const read = [await to('Shift+Digit2', 'Dinah'), await to('Digit1', ''), await to('Shift+Digit1', 'Aldric')];
+  await p.evaluate(() => { const i = document.createElement('input'); i.id = 'it32'; document.body.append(i); i.focus(); });
+  read.push(await to('Shift+Digit2', ''));
+  if (read.join('|') !== 'Dinah true|Dinah true|Aldric true|Aldric true') fails.push('IT-32 Shift+2, 1, Shift+1, then Shift+2 in a field show ' + JSON.stringify(read));
+  if (!/^Aldric.*\(Shift\+1\)$/.test(tips[0]) || !/^Dinah.*\(Shift\+2\)$/.test(tips[1])) fails.push('IT-32 the heroes\' hovers read ' + JSON.stringify(tips));
+  await o.ctx.close();
+}
 async function keysRule({ fails, open }) {
   const o = await open({ ...VIEW, before: iron, oneHero: true, mutateEnv: inTown }), p = o.page;
   if (!o.up) { fails.push('IT-16 the page did not mount'); await o.ctx.close(); return; }
@@ -988,6 +1004,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-29')) await plateNewsRule(k);
     if (k.runs('IT-30')) await wholeRule(k);
     if (k.runs('IT-31')) await workTimeRule(k);
+    if (k.runs('IT-32')) await heroKeyRule(k);
   });
 }
 
@@ -1120,6 +1137,8 @@ async function narrowRule({ fails, open, shot }) {
 }
 
 const MUTANTS = [
+  ['IT-32 no key shows a hero', 'src/shell/hero-keys.js', "  tab.click();\n", ''],
+  ['IT-32 a number alone changes the hero', 'src/shell/hero-keys.js', ' || !ev.shiftKey', ''],
   ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
   ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', 'CARDS_ROOM = 800,', 'CARDS_ROOM = 0,'],
   ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { display: none; }', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { opacity: 1; }'],

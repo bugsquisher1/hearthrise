@@ -11,6 +11,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, bagOf, shopOf } from '../session/item-sections.js';
 import { assignmentOf, vitalsOf, roleIdOf, partyMembershipOf } from '../session/party-sections.js';
+import { openJobOf } from '../session/trade-sections.js';
 import { stripView } from '../session/glance.js';
 import { bagValue } from './bag-model.js';
 import { readinessOf } from './readiness.js';
@@ -40,7 +41,8 @@ export function summaryOf(cs, alerts) {
     doing,
     bagValue: worth && !hunting ? worth.total : null,
     ready: ready.ready,
-    readyLine: !cs.record ? t('shell.not_read_yet') : hunting ? '' : ready.ready ? t('shell.ready_to_hunt') : t('heroes.ready_short', { what: ready.short.join(', ') }),
+    /* nor is one at a job (four-hero review 2026-12-24: "Working: Mine Copper Ore" over "Ready to Hunt", whose hunt the job holds back) */
+    readyLine: !cs.record ? t('shell.not_read_yet') : hunting || openJobOf(cs) ? '' : ready.ready ? t('shell.ready_to_hunt') : t('heroes.ready_short', { what: ready.short.join(', ') }),
     party: partyMembershipOf(cs),
     alerts: alerts ? alerts.countFor(cs.slot) : 0,
   };

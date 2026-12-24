@@ -69,7 +69,7 @@ import { trainingPhrase } from '../../session/training-sections.js';
 import { patchAfter, actAfter } from './hunt-after-pane.js';
 import { heldCard, coachGround } from '../launcher-coach.js';
 import { partyJobBlock, pressJobBlock } from '../job-words.js';
-import { patchHolds, yardHold, actStopJobs, actStopTraining } from '../stop-jobs.js';
+import { patchHolds, yardHold, actStopJobs, actStopTraining, actStartWithout } from '../stop-jobs.js';
 import { patchPlan, actPlan, PLAN_ACTS, goAsOf, stanceHtml, patchStance, sayFoot } from './company-pane.js';
 import { riskOn } from '../../session/danger-sections.js';
 import { companyPlanOf } from '../../session/company-sections.js';
@@ -544,6 +544,7 @@ renderHunts.act = function actHunts(shown, body, action, ev, el) {
     return true;
   }
   if (action === 'stop-training') { actStopTraining(ctx, sc, repaint); return true; }
+  if (action === 'start-without') { const on = sc.pick; actStartWithout(ctx, sc, repaint, () => enterOn(on)); return true; }
   if (action === 'stop-jobs') { actStopJobs(ctx, sc, repaint, rejoinOf(partyMembershipOf(cs), null) !== sc.pick); return true; }
   /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
   if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }

@@ -288,7 +288,13 @@ export function actIron(ctx, body, sc, action, ev, el, repaint) {
   if (ev.type !== 'click') return false;
   if (action === 'whero') {
     const slot = Number(el.getAttribute('data-slot'));
-    if (Number.isInteger(slot) && slot !== cs.slot) { view.hero = slot; view.pick = null; view.trade = null; view.ask = null; sc.msg = ''; sc.wblockConfirm = null; leaveAsks('skills-trade'); }
+    if (Number.isInteger(slot) && slot !== cs.slot) {
+      const next = heroesOf(ctx).find((h) => h.slot === slot), job = st.jobs && st.jobs.job;
+      /* THE JOB STAYS ON THE BOARD for a hero that works none (two heroes at one job was the trade and the job picked twice); one at work shows its own */
+      if (!next || openJobOf(next)) Object.assign(view, { trade: null, pick: null });
+      else if (!view.trade && job) Object.assign(view, { trade: job.trade, pick: job.recipe });
+      view.hero = slot; view.ask = null; sc.msg = ''; sc.wblockConfirm = null; leaveAsks('skills-trade');
+    }
     repaint();
     return true;
   }

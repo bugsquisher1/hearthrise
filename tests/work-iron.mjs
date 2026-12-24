@@ -32,6 +32,8 @@
 //   WK-10 a browser on half the screen (955x936) and a small one (1024x768), in Polish: no word of the board, its amounts, the crew or the workstations cut or on another, the last line one line (review T134)
 //   WK-14 WHILE THE HERO IS AT ANOTHER JOB the order names it, its time left and Stop Current Job in Start's place; no two parts of the row lie on each other; Stop asks, its yes
 //         sends ONE hr_trade_job_end and the order stays on the board with Start on; a finished job offers Collect in its place (Tyler 2026-12-23)
+//   WK-15 THE NEXT HERO KEEPS THE JOB ON THE BOARD: Mining's order picked for one hero stands when a free hero is pressed, so its Start sends that job for the second; a hero at a job
+//         shows its own (four-hero review 2026-12-24: two miners were eight presses)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-75 | Work under the new interface - the rack, one order by amount a press, benches ask first
@@ -353,6 +355,25 @@ async function checks(overrides, shots, opts) {
       }
       await ctx.close();
     }
+    if (runs('WK-15')) {
+      const { ctx, page, s, up } = await open({ viewport: { width: 1920, height: 1080 }, before: iron, mutateEnv: (e) => { account(e); e.hero_slots = [0, 1, 2]; e.account = { ...e.account, max_concurrent: 4 }; },
+        each: (e, slot) => { e.trade_jobs = JSON.parse(JSON.stringify(e.trade_jobs)); if (slot === 2) e.trade_jobs.job = { id: 'j2', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', count: 200, amount: 200, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + 2 * HOUR).toISOString(), due: false, landed: { tries: 0, made: 0 } }; } });
+      const crew = (n) => W + '[data-hs-act="whero"][data-slot="' + n + '"]';
+      if (!up || !(await openWork(page)) || !(await wait(page, (q) => !!document.querySelector(q), crew(2), 8000))) fails.push('WK-15 the Work window did not open on three heroes');
+      else {
+        const board = () => page.evaluate((w) => [document.querySelector(w + '.wk-tool[aria-selected="true"]').dataset.trade, document.querySelector(w + '.wk-job[aria-selected="true"]').dataset.id].join(), W);
+        await click(page, '[data-hs-act="wtrade"][data-trade="smithing"]');
+        await click(page, '[data-hs-act="wjob"][data-id="bar_b0"]');
+        await page.click(crew(1)); await page.waitForTimeout(400);
+        const next = await board();
+        await click(page, '.wk-start', 500);
+        const st = asked(s, 'hr_trade_order_start');
+        await page.click(crew(2)); await page.waitForTimeout(400);
+        const busy = await board();
+        if (next !== 'smithing,bar_b0' || st.length !== 1 || st[0].p_slot !== 1 || st[0].p_recipe !== 'bar_b0' || busy !== 'cooking,meal_b0') fails.push('WK-15 the job for the next hero reads ' + JSON.stringify([next, st, busy]));
+      }
+      await ctx.close();
+    }
     if (runs('WK-14')) for (const [viewport, lang] of [[{ width: 1366, height: 768 }], [{ width: 1920, height: 1080 }], [{ width: 1024, height: 768 }, 'pl-PL']]) {
       const at = ' at ' + viewport.width + 'x' + viewport.height + (lang ? ' ' + lang : ''), job = (e, due) => { e.trade_jobs.job = { id: 'j1', recipe: 'meal_b0', name: 'Cook Shrimp', face: 'cooked_shrimp', trade: 'cooking', count: 200, amount: 200, fee: 0, started_at: e.now, ends_at: new Date(Date.parse(e.now) + (due ? 0 : 69 * 60000)).toISOString(), due, landed: { tries: 0, made: 0 } }; };
       const { ctx, page, s, up, errors } = await open({ viewport, before: async (pg) => { await iron(pg); if (lang) await pg.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), lang); }, shippedFonts: true, mutateEnv: (e) => { account(e); e.job_then = { train: 'melee', last: null }; job(e, false); } });
@@ -558,6 +579,7 @@ const MUTANTS = [
     ['WK-7 a healer starts on Melee', 'src/shell/windows/work-iron/order.js', "skill = jt.train ? null : (view.trainSkill || roleSkill(cs));", "skill = jt.train ? null : (view.trainSkill || TRAINING_SKILLS[0]);"],
     ['WK-7 below the training Level the switch stays open', 'src/shell/windows/work-iron/order.js', "locked = !!lv && lv.level < TRAINING_RULES.minLevel", "locked = false"],
     ['WK-7 the running job forgets what comes after', 'src/shell/windows/work-iron/order.js', "jt.train ? t('bench.then_train', { skill: skillWord(jt.train) }) : t('bench.then_rest')", "t('bench.then_rest')"],
+    ['WK-15 the next hero loses the job on the board', 'src/shell/windows/work-iron/body.js', "if (!next || openJobOf(next))", "if (true)"],
     ['WK-14 the order has no way to stop the job that holds it', 'src/shell/windows/work-iron/order.js', "prop(row, 'hidden', !job || asking);", "prop(row, 'hidden', true);"],
     ['WK-14 a stop leaves the order for the stopped job', 'src/shell/windows/work-iron/order.js', "view.trade = r.trade; view.pick = r.id;", "view.trade = 'cooking'; view.pick = 'meal_b0';"],
     ['WK-1 the sheet drops the board', 'src/styles/iron-work.css', L + '.wk-board { display: flex;', L + '.wk-board { display: none;'],

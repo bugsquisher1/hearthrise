@@ -152,6 +152,8 @@ export const IRONHUD = {
   bleed_does: 'Cada acúmulo causa dano Físico a cada segundo por {s}.',
   bleed_max: 'Máximo de Acúmulos',
   fits_ammo: 'Arco ou Besta',
+  fits_bow: 'Arco',
+  fits_crossbow: 'Besta',
   fits_whetstone: 'Arma Corpo a Corpo',
   no_ammo: 'A bolsa não tem outra munição.',
   no_whetstone: 'A bolsa não tem outra pedra de amolar.',

@@ -195,14 +195,20 @@ export function roleForWeapon(weaponType, pick) {
    a shot, from an attack slot ahead of his arrows): an AMMO item whose own `reqSkill` is the role's
    shot skill. A bow or crossbow shoots Ranged ammo (arrows, bolts); a staff or wand shoots nothing (its
    basic spends mana and a rune fuels spells only: Tyler 2026-10-23, COMBAT AUDIT ANSWERS), nor does a Melee
-   hero. A whetstone is Melee ammo: it sharpens a blade worn in the ammo slot (src/core/ammo.js honeOf) and is
+   hero. A CROSSBOW FIRES BOLTS ONLY (Tyler 2026-12-23: "they should fire bolts only") and a bow arrows only: each
+   ammo row names the weapon that fires it (items.js `firedBy`). A whetstone is Melee ammo: it sharpens a blade worn in the ammo slot (src/core/ammo.js honeOf) and is
    no one's shot. */
 const SHOT_SKILL = Object.freeze({ ranger: 'ranged' });
 
-/** Can a hero of `role` loose `item` (an items.js row) as a shot? */
-export function shootsItem(role, item) {
+/** What a worn weapon item fires with: 'crossbow' for the crossbow's discipline, 'bow' for any other ranged weapon (both fill two hands), or null for
+    a weapon that shoots nothing. The server's hr_shot_arm (1956-crossbow-bolts-only.sql) reads the same line. */
+export const shotArmOf = (weapon) => (weapon && weapon.weaponType === 'ranged' ? (weapon.discipline === 'crossbow' ? 'crossbow' : 'bow') : null);
+
+/** Can a hero of `role` loose `item` (an items.js row) as a shot? `arm` is the worn weapon's (shotArmOf): its own ammo alone. With
+    none named (null), whether any weapon of the role can. */
+export function shootsItem(role, item, arm = null) {
   const skill = Object.prototype.hasOwnProperty.call(SHOT_SKILL, role) ? SHOT_SKILL[role] : null;
-  return !!skill && !!item && item.slot === 'ammo' && item.reqSkill === skill;
+  return !!skill && !!item && item.slot === 'ammo' && item.reqSkill === skill && (!arm || !item.firedBy || item.firedBy === arm);
 }
 
 /** Every problem with the tables, as strings. Empty = valid. */

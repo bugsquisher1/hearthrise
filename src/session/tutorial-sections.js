@@ -38,6 +38,7 @@ import { trainingOf } from './training-sections.js';
 import { hallWorksOf } from './hall-works-sections.js';
 import { wearsArmour } from '../core/vitals.js';
 import { ITEMS } from '../data/items.js';
+import { shotArmOf } from '../data/hunt-roles.js';
 import { ARMOUR_WEIGHT, ARMOUR_SLOTS } from '../data/core-model.js';
 import { towerOf } from './tower-sections.js';
 import { flameOf } from './flame-sections.js';
@@ -232,6 +233,8 @@ export function tutorialFactsOf(cs, sh) {
     lootRules: rules ? rules.loot : null,
     weapon: eq ? eq.weapon || null : undefined,
     ammo: eq ? eq.ammo || null : undefined,
+    /* the worn weapon's own ammo kind (hunt-roles.js shotArmOf): bolts for a crossbow, arrows for a bow */
+    arm: eq ? shotArmOf(ITEMS[eq.weapon]) : null,
     /* wears armor or a shield, so Defense trains (the engine's own test over the server's worn set) */
     armoured: eq ? wearsArmour(eq, ITEMS) : undefined,
     /* the armor slots that wear a piece with an armor weight (the first Dangerous run's DANGER_KIT) */

@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1940-crossbow-shield-off.sql: A SHIELD WORN BESIDE A CROSSBOW GOES BACK IN THE BAG
+-- supabase/migrations/1960-crossbow-shield-off.sql: A SHIELD WORN BESIDE A CROSSBOW GOES BACK IN THE BAG
 --
--- STATUS: supabase/migration-notes/1940-crossbow-shield-off.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1960-crossbow-shield-off.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name: after 1931-weapon-abilities (hr_hunt_weapons names the crossbows), before the items catalogue that
--- turns them two-handed (1941), whose own check stops the apply if a hero still wears the pair.
+-- turns them two-handed (1961), whose own check stops the apply if a hero still wears the pair.
 --
 -- WHAT (the owner, 2026-12-23: the crossbow fills both hands). A hero wearing a crossbow and a shield would have its next change of gear
 -- refused (hr_apply `two_handed`), so the shield comes off as Unequip takes it off (1072-piece-verbs.sql): a plain one is one unit back in

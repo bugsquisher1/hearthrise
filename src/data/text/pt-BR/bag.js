@@ -128,6 +128,8 @@ export const BAG = {
   hunt_weapon_town: 'Heróis desarmados só podem equipar uma arma na cidade.',
   hunt_type_axe: 'par de machados',
   hunt_type_hammer: 'clava ou martelo',
+  hunt_type_bow: 'arco',
+  hunt_type_crossbow: 'besta',
   hunt_role: 'Isso mudaria sua função. Troque na cidade.',
   hunt_vitals_health: 'Isso diminuiria sua vida máxima. Troque na cidade.',
   hunt_vitals_mana: 'Isso diminuiria sua mana máxima. Troque na cidade.',

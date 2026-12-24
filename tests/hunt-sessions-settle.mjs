@@ -155,7 +155,7 @@
 //   HUNT-EQUIP-SEC what the hunt's swap rules protect, measured on it (Security review of S-83): a whole plate set pressed 8 s and 2 s before
 //              a death the seeds showed still dies there and comes home whole, both doors (CONTROL: the plate worn from that instant lives);
 //              a worn Rare replaced in a hunt, by another helm or by a plain one of its own base, goes back to the free pieces and its base never
-//              reaches the bag; a two-handed bow on its way takes no shield after it. Mutants: lands at the press, the rules blind to the pieces
+//              reaches the bag; a two-handed weapon on its way takes no shield after it; a bow never becomes a crossbow. Mutants: lands at the press, the rules blind to the pieces
 //              on their way, the plain one read as already worn, the Rare's base to the bag, the Rare left worn.
 //   HUNT-EQUIP-RARE a Rare and a Signature put on in a hunt (Tyler 2026-12-21; 1490-hunt-equip-pieces.sql), the browser closed and the hunt
 //              viewed: held at the press, the engine's input holds neither before the seed horizon and both from it; worn at the landing, no copy

@@ -80,6 +80,6 @@ function readingOf(cx, c) {
 export function conditionsNow(live, unit, sl) {
   const p = live && live.peek ? live.peek() : null, side = p && p.st.sides.find((x) => x.member.unitId === unit), u = side && p.st.world.units.find((x) => x.id === unit);
   if (!u || !u.alive || !Array.isArray(sl.conditions)) return null;
-  const m = side.member, cx = { inst: { world: p.st.world, grid: p.st.where.grid }, u, h: { hs: m.hs, range: m.hero.range, ammo: m.hero.ammo, items: p.st.items }, slot: sl, aim: null, ally: null, atMs: p.st.next };
+  const m = side.member, cx = { inst: { world: p.st.world, grid: p.st.where.grid }, u, h: { hs: m.hs, range: m.hero.range, ammo: m.hero.ammo, arm: m.hero.arm || null, items: p.st.items }, slot: sl, aim: null, ally: null, atMs: p.st.next };
   return sl.conditions.map((c) => ({ held: holds(cx, c), now: readingOf(cx, c) }));
 }

@@ -24,7 +24,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Skill scaling | 10 | 7 | 0 | 3 | 0 | 1 | 3 | 6 |
 | Level scaling | 9 | 7 | 0 | 0 | 2 | 4 | 3 | 6 |
 | Weapon power and attack frequency | 6 | 2 | 3 | 1 | 0 | 1 | 0 | 2 |
-| Spell coefficients, costs, cooldowns and areas | 19 | 6 | 1 | 11 | 1 | 1 | 3 | 8 |
+| Spell coefficients, costs, cooldowns and areas | 23 | 6 | 1 | 15 | 1 | 1 | 3 | 12 |
 | Healing and shielding | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 |
 | Armor and mitigation | 8 | 5 | 2 | 0 | 1 | 3 | 2 | 3 |
 | Resistances | 5 | 2 | 0 | 2 | 1 | 0 | 2 | 2 |
@@ -40,13 +40,13 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 4 | 1 | 2 | 0 | 1 | 0 | 2 | 1 |
 | Rare-drop probabilities | 9 | 5 | 0 | 3 | 1 | 0 | 7 | 6 |
 | Economy sources and sinks | 59 | 45 | 2 | 12 | 0 | 0 | 53 | 46 |
-| **All** | **276** | 155 | 30 | 62 | 29 | 25 | 156 | 167 |
+| **All** | **280** | 155 | 30 | 66 | 29 | 25 | 156 | 171 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 949 (in 390 files, 43056 typed numbers) |
+| Top-level bindings in the rule code that hold a typed number | 949 (in 390 files, 43358 typed numbers) |
 | Claimed by a lever | 344 |
 | Claimed by a not-a-lever reason | 605 |
 | Unclaimed | 0 |

@@ -326,8 +326,8 @@ const RUNE_FACES = Object.fromEntries(CRAFTED_RUNE_FAMILIES.map((f) => ['rune_' 
 /* BANDS 2 AND 3 ARE STEEL AND MITHRIL (lane/kit-bands-2-3, 09 4.14). STEEL'S ORE IS COAL: a kind takes one material at every band, and
    the rock that is new at steel is the coal it needs, so Mining opens a new rock each band (copper, iron, coal, mithril). THE FISH, THE
    CROP AND THE WOOD climb in their node and press order (pikeperch then goldgill; tomato then pumpkin; willow then maple), so the fish
-   leave one for each of bands 4 to 8 (lobster, swordfish, frostfin, shark, moonfish). PAST IRON A CROSSBOW SHOOTS ITS BAND'S ARROWS (hunt-roles.js
-   shootsItem: any Ranged ammo): no steel or mithril bolt is an item, and two would be the same hour of arrows under a new name.
+   leave one for each of bands 4 to 8 (lobster, swordfish, frostfin, shark, moonfish). A CROSSBOW FIRES BOLTS ONLY (Tyler 2026-12-23;
+   hunt-roles.js shootsItem), so every band from iron on makes its bolt beside its arrow, of the same arrowheads and planks.
    BAND 4 IS RUNE (lane/kit-bands-4-5, 09 4.15). ITS ROCK IS RUNE ORE, the one new raw good (the bench smelted Rune Bars from three goods,
    and a kind takes one). Lobster, Goldenroot and Yew are the next in the fish, crop and wood order, and Graven is the last rune tier.
    BAND 5 IS EMBERFORGED (09 4.15): Emberstone Ore, Swordfish, Emberfruit and Runewood, and its arrow is the Emberhead (an ember-headed
@@ -353,8 +353,8 @@ export const KIT_FACES = Object.freeze({
   log: Object.freeze(['normal_log', 'oak_log', 'willow_log', 'maple_log', 'yew_log', 'runewood_log', 'duskwood_log']),
   shaft: Object.freeze(['normal_plank', 'oak_plank', 'willow_plank', 'maple_plank', 'yew_plank', 'runewood_plank', 'duskwood_plank']),
   arrow: Object.freeze(['bronze_arrows', 'iron_arrows', 'steel_arrows', 'mithril_arrows', 'rune_arrows', 'emberhead_arrows', 'dawnpoint_arrows']),
-  /* the bolt opens at Woodcrafting's second rung (KINDS.bolt opens 2), so band 0 has none: Iron Bolts are the first */
-  bolt: Object.freeze([null, 'iron_bolts']),
+  /* the bolt opens at Woodcrafting's second rung (KINDS.bolt opens 2), so band 0 makes none (Bronze Bolts are free): Iron Bolts are the first */
+  bolt: Object.freeze([null, 'iron_bolts', 'steel_bolts', 'mithril_bolts', 'rune_bolts', 'emberhead_bolts', 'dawnpoint_bolts']),
   fish: Object.freeze(['shrimp', 'trout', 'pikeperch', 'goldgill', 'lobster', 'swordfish', 'frostfin', 'shark', 'moonfish']),
   meal: Object.freeze(['cooked_shrimp', 'cooked_trout', 'cooked_pikeperch', 'cooked_goldgill', 'cooked_lobster', 'cooked_swordfish', 'cooked_frostfin', 'cooked_shark', 'cooked_moonfish']),
   /* the roasts: wolf from the Thicket's wolves (band 0), bear from the Glade's Brook Bear (band 1). No open ground past them drops a meat */
@@ -478,7 +478,7 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('bolt', 1, 'Fletch Iron Bolts'),
     ...CRAFTED_RUNE_FAMILIES.map((f) => kitRow('rune_' + f, 1, 'Cut Scored ' + RUNE_LABEL[f] + ' Runes')),
   ]),
-  /* BAND 2, STEEL (lane/kit-bands-2-3, 09 4.14; item Level 40, every row at its trade's Level 21): every kind band 1 holds but the bolt,
+  /* BAND 2, STEEL (lane/kit-bands-2-3, 09 4.14; item Level 40, every row at its trade's Level 21): every kind band 1 holds,
      at steel and willow. Read for repetition: one new rock (Coal), one new good (Steel Arrowheads), the Etched runes */
   batch('band2-steel', [
     kitRow('ore', 2, 'Mine Coal'),
@@ -492,6 +492,7 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('honing_stone', 2, 'Grind Steel Whetstones'),
     kitRow('arrowhead', 2, 'Forge Steel Arrowheads'),
     kitRow('arrow', 2, 'Fletch Steel Arrows'),
+    kitRow('bolt', 2, 'Fletch Steel Bolts'),
     ...CRAFTED_RUNE_FAMILIES.map((f) => kitRow('rune_' + f, 2, 'Cut Etched ' + RUNE_LABEL[f] + ' Runes')),
   ]),
   /* BAND 3, MITHRIL (lane/kit-bands-2-3, 09 4.14; item Level 60, every row at its trade's Level 31): the same kinds at mithril and maple.
@@ -509,6 +510,7 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('honing_stone', 3, 'Grind Mithril Whetstones'),
     kitRow('arrowhead', 3, 'Forge Mithril Arrowheads'),
     kitRow('arrow', 3, 'Fletch Mithril Arrows'),
+    kitRow('bolt', 3, 'Fletch Mithril Bolts'),
     ...CRAFTED_RUNE_FAMILIES.map((f) => kitRow('rune_' + f, 3, 'Cut Carved ' + RUNE_LABEL[f] + ' Runes')),
   ]),
   /* BAND 4, RUNE (lane/kit-bands-4-5, 09 4.15; item Level 80, every row at its trade's Level 41): band 3's kinds at rune and yew. Read for
@@ -526,6 +528,7 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('honing_stone', 4, 'Grind Rune Whetstones'),
     kitRow('arrowhead', 4, 'Forge Rune Arrowheads'),
     kitRow('arrow', 4, 'Fletch Rune Arrows'),
+    kitRow('bolt', 4, 'Fletch Rune Bolts'),
     ...CRAFTED_RUNE_FAMILIES.map((f) => kitRow('rune_' + f, 4, 'Cut Graven ' + RUNE_LABEL[f] + ' Runes')),
   ]),
   /* BAND 5, EMBERFORGED (lane/kit-bands-4-5, 09 4.15; item Level 100, every row at its trade's Level 51): band 4's kinds at ember and
@@ -542,6 +545,7 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('drink', 5, 'Brew Emberfruit Cordial'),
     kitRow('arrowhead', 5, 'Forge Emberforged Arrowheads'),
     kitRow('arrow', 5, 'Fletch Emberhead Arrows'),
+    kitRow('bolt', 5, 'Fletch Emberhead Bolts'),
   ]),
   /* BAND 5'S STONE (lane/kit-bands-6-9, 09 4.16): the whetstones re-cut onto their arrows' rungs, so rung 6 is the Emberforged Whetstone's */
   batch('band5-stone', [
@@ -560,6 +564,7 @@ export const KIT_BATCHES = Object.freeze([
     kitRow('honing_stone', 6, 'Grind Dawnsteel Whetstones'),
     kitRow('arrowhead', 6, 'Forge Dawnsteel Arrowheads'),
     kitRow('arrow', 6, 'Fletch Dawnpoint Arrows'),
+    kitRow('bolt', 6, 'Fletch Dawnpoint Bolts'),
   ]),
   /* BANDS 7 AND 8, COBALT AND WOLFRAM (lane/kit-bands-6-9, 09 4.16; item Levels 140 and 160, rows at Levels 71 and 81): the chains that
      close without a supply rung. A new rock, its bar and the Temper kit three bars make, so a rank on the Wyvern Roost's or the Catacombs'

@@ -2135,12 +2135,12 @@ async function nodeRules(M) {
     ok('LV-15c', me && me.mana === 140 && me.manaMax === 140, `before the first settle the party panel's own row reads ${me && me.mana}/${me && me.manaMax} mana, want 140/140`);
   }
   { // LV-63 THE RED ! ON THE AMMO SLOT (owner 2026-12-23: "need a red ! point on the ammo slot"): a bow or a crossbow with nothing it can
-    // fire wears it on today's hub; one that fires (a crossbow's arrows too) and a melee hero never do. In town and in a hunt.
+    // fire wears it on today's hub (a crossbow over a bow's arrows: bolts only, owner the same day); one that fires and a melee hero never do. In town and in a hunt.
     const marked = async (role, equipment, items, hunting) => {
       const env = clone(LIVE);
       env.hunt_settings = Object.assign({}, env.hunt_settings, { role, slots: [], store: [] });
       env.equipment = equipment; env.inventory = items;
-      if (!hunting) env.hunt = null; else delete env.hunt.bag;
+      if (!hunting) env.hunt = null; else env.hunt.session.bag = Object.entries(items).map(([item, left]) => ({ item, left }));   // a hunt spends its own bag
       const cs = new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555',
         server: { rpc: async () => ({ ok: true, body: clone(env) }), accrue: async () => ({ ok: true, body: { ok: true, accrued: false } }) },
         setTimer: () => 0, clearTimer: () => {}, now: () => 1000 });
@@ -2157,10 +2157,11 @@ async function nodeRules(M) {
       return el.querySelector('.hb-socket.is-ammo').classList.contains('is-marked');
     };
     for (const hunting of [false, true]) {
-      const where = hunting ? 'in a hunt' : 'in town', bag = { bronze_arrows: 9, copper_whetstone: 9 };
+      const where = hunting ? 'in a hunt' : 'in town', bag = { bronze_arrows: 9, bronze_bolts: 9, copper_whetstone: 9 };
       ok('LV-63', await marked('ranger', { weapon: 'practice_bow', ammo: 'copper_whetstone' }, bag, hunting) === true, where + ' a bow over a whetstone wears no !');
+      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow', ammo: 'bronze_arrows' }, bag, hunting) === true, where + ' a bow switched for a crossbow, its arrows still loaded, wears no !');
       ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow' }, bag, hunting) === true, where + ' a crossbow with nothing loaded wears no !');
-      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow', ammo: 'bronze_arrows' }, bag, hunting) === false, where + ' a crossbow that fires its arrows wears a !');
+      ok('LV-63', await marked('ranger', { weapon: 'practice_crossbow', ammo: 'bronze_bolts' }, bag, hunting) === false, where + ' a crossbow with its bolts wears a !');
       ok('LV-63', await marked('tank', { weapon: 'bronze_sword' }, bag, hunting) === false, where + ' a melee hero wears a !');
     }
     ok('LV-63', /class="hb-socket-mark"[^>]*>!</.test(M.HUB.hubHtml({})), 'the hub holds no ! to show');

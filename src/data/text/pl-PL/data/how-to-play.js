@@ -24,7 +24,7 @@ export const HOW_TO_PLAY = {
   'Hatchets or Club': 'Toporki albo maczuga',
   'Hits hardest, up close': 'Bije najmocniej, z bliska',
   'Shoots from range': 'Strzela z dystansu',
-  'Free Bronze Arrows': 'Darmowe Brązowe Strzały: #',
+  'Free Bronze Arrows and Bolts': 'Darmowe Brązowe Strzały i Bełty',
   'Wand and Spellbook': 'Różdżka i księga zaklęć',
   'Casts spells': 'Rzuca zaklęcia',
   'Uses mana and drinks': 'Zużywa manę i napoje',

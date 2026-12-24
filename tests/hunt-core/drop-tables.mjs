@@ -727,9 +727,9 @@ function warrensFloor(M, P, R, print) {
 
 /* THE RANGER FLOOR (designer 2026-10-23, the spell-release balance, PROVISIONAL: a store shot is 1 g at tiers 1-3,
    supply-basics.js BASIC_AMMO_PREMIUM). A crossbow fills both hands (the owner, 2026-12-23)
-   and has no free bolt rung, so a store-fed one buys every shot. The Ranger wears the crossbow of its Level
-   (the Practice Crossbow under 15, Oak under 30, then Willow) beside the measured party, its bag empty (one free Bronze Arrow under the gate), its ammo slot on Iron Bolts, or under
-   their gate (the item row's reqLv, Ranged 9) on the free Bronze Arrows (09 4.18 call 5: a crossbow shoots any Ranged ammo, so the
+   and past the free rung's gate a store-fed one buys every shot. The Ranger wears the crossbow of its Level
+   (the Practice Crossbow under 15, Oak under 30, then Willow) beside the measured party, its bag empty (one free Bronze Bolt under the gate), its ammo slot on Iron Bolts, or under
+   their gate (the item row's reqLv, Ranged 9) on the free Bronze Bolts (a crossbow fires bolts only, Tyler 2026-12-23; the
    hour a new Ranger paid 125% of its coin for shots, the Sewer at 5, costs it nothing).
    MEASURED (1 h, the fixture seed): at 2 g a shot the floors read -30% (Sewer 8) and -30% (Warrens 32), in range +13%
    (Sewer 20) and +4% (Warrens 50), the shots 96-180% of the coin share; at 1 g +32% / +39% at the floors and +125% /
@@ -740,17 +740,17 @@ const RANGER_AT = Object.freeze({ millrace_sewer: 20, coppercap_warrens: 50 }); 
 const RANGER_SEEDS = Object.freeze(['', '1234567890123']);   // '': the fixture's own
 const RANGER_FLOOR_DICE = Object.freeze({ millrace_sewer: 2, coppercap_warrens: 2 });
 const paidShots = (M, L) => L >= M.ITEMS.iron_bolts.reqLv;
-const crossbowSet = (M, L, kit) => ({ ...kit, ammo: paidShots(M, L) ? 'iron_bolts' : 'bronze_arrows',
+const crossbowSet = (M, L, kit) => ({ ...kit, ammo: paidShots(M, L) ? 'iron_bolts' : 'bronze_bolts',
   weapon: L < 15 ? 'practice_crossbow' : L < 30 ? 'oak_crossbow' : 'willow_crossbow' });
 function rangerFloor(M, P, R, print, dice = RANGER_FLOOR_DICE) {
   const out = [];
   const hour = (gid, L, secret) => {
-    const x = P.run(gid, L, PARTY, { spanMs: H, bag: (role, i, LL) => (role === 'ranger' && !paidShots(M, LL) ? { bronze_arrows: { loaded: 1 } } : {}), ...(secret ? { secret } : {}),
+    const x = P.run(gid, L, PARTY, { spanMs: H, bag: (role, i, LL) => (role === 'ranger' && !paidShots(M, LL) ? { bronze_bolts: { loaded: 1 } } : {}), ...(secret ? { secret } : {}),
       equipment: (role, i, LL) => (role === 'ranger' ? crossbowSet(M, LL, P.kitFor(LL, role, false)) : P.kitFor(LL, role, false)) });
     const T = x.totals, h = x.playedMs / H || 1, coin = T.coin / h / PARTY.length, share = (T.coin + T.commons) / h / PARTY.length;
     const rk = x.heroes[PARTY.indexOf('ranger')], buys = Object.entries(T.buys[rk] || {});
     const gold = (rows) => rows.reduce((s, [id, q]) => s + q * ((P.basics[id] || {}).price || 0), 0) / h;
-    const bolts = buys.filter(([id]) => id === 'plain_iron_bolts' || id === 'plain_iron_arrows'), bill = gold(buys), shots = gold(bolts), m = bill > 0 ? (share / bill - 1) * 100 : Infinity;
+    const bolts = buys.filter(([id]) => id === 'plain_iron_bolts' ), bill = gold(buys), shots = gold(bolts), m = bill > 0 ? (share / bill - 1) * 100 : Infinity;
     return { x, T, rk, coin, share, bolts, bill, shots, m };
   };
   const mean = (rows, k) => rows.reduce((s, r) => s + r[k], 0) / rows.length;
@@ -768,7 +768,7 @@ function rangerFloor(M, P, R, print, dice = RANGER_FLOOR_DICE) {
     R.ok(y.bolts.length > 0, 'ranger-floor: the ' + gid + ' party at ' + inRange + ': its crossbow Ranger bought no store shots (' + JSON.stringify(y.T.buys[y.rk] || {}) + ')');
     out.push(gid + ' L' + inRange + ': shots ' + Math.round(y.shots) + ' g/h = ' + Math.round(100 * y.shots / y.coin) + '% of coin ' + Math.round(y.coin) + ', bill ' + Math.round(y.bill) + ', ' + pct(y.m));
   }
-  if (print) console.log('  crossbow Ranger on store shots (Bronze Arrows under their gate, then Iron Bolts), party of 4, per hero per hour: ' + out.join(' ; '));
+  if (print) console.log('  crossbow Ranger on store shots (Bronze Bolts under their gate, then Iron Bolts), party of 4, per hero per hour: ' + out.join(' ; '));
 }
 
 /* ── MUTANTS: every case and every play rule must bite ─────────────────── */

@@ -31,7 +31,7 @@
 import { ITEMS } from '../../../src/data/items.js';
 import { wornByRole } from '../../../tests/_role-wear.mjs';
 import { recommendedHunt } from '../../../src/shell/hunt-list.js';
-import { roleForWeapon, roleKeyOf, shootsItem } from '../../../src/data/hunt-roles.js';
+import { roleForWeapon, roleKeyOf, shootsItem, shotArmOf } from '../../../src/data/hunt-roles.js';
 import { isShield } from '../../../src/data/shields.js';
 
 /* How the brain spends time. Plain numbers, not balance: how long a sensible player stays on one thing. */
@@ -120,7 +120,7 @@ const RULES = [
       const it = ITEMS[id];
       if (!it || !it.slot || it.slot === 'weapon' && mem.way && !mem.way.keepsWeapon(id)) continue;
       if ((Number(it.reqLv) || 0) > v.level || !wornByRole(id, role) || tried(mem, 'wear:' + id)) continue;
-      if (it.slot === 'ammo' && !shootsItem(role, it)) continue;
+      if (it.slot === 'ammo' && !shootsItem(role, it, shotArmOf(ITEMS[v.worn.weapon]))) continue;
       const slot = it.slot === 'ring' ? (v.worn.ring1 ? 'ring2' : 'ring1') : it.slot;
       if (it.slot === 'shield' && it.twoHanded) continue;
       if (slot === 'shield' && ITEMS[v.worn.weapon] && ITEMS[v.worn.weapon].twoHanded) continue;

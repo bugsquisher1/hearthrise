@@ -8,10 +8,10 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: bb86ea14bc8974db0a1ef90e1d132307fbcae5e425f25680c36609536e633c7e
---   62 supplies, 224 hunts (named + training), 46 limits, 23 end reasons,
---   1410 vendor values, 48 store supplies paid per use, 5 target modes,
---   4 lanes, 67 abilities, 10 action-set options, 35 hunt grounds
+--   digest: bba22bf0e7d035c787646e1822d7c81087329cd70da7d7f56367134d35125351
+--   68 supplies, 236 hunts (named + training), 46 limits, 23 end reasons,
+--   1426 vendor values, 53 store supplies paid per use, 5 target modes,
+--   4 lanes, 38 abilities, 10 action-set options, 37 hunt grounds
 --
 -- NEW IN THIS FILE (iron-fs-server, 2026-12-23; the player's own training limits). It carries 1686-train-no-limit-hunt-sessions-catalogue
 --   (STAGED) whole, and 1641's early Levels and max_hours null (no longest session) with it. END_ORDER's gold_reserve, right after gold_out, and
@@ -24,13 +24,6 @@
 --   hr_hunt_move_of, 1933-weapon-abilities-bar.sql). The crossbow holds a list of its own (hr_hunt_weapon_roles.discipline). The world
 --   shape moves with the engine's. No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name, before
 --   1932-weapon-abilities-rune-spells (its self-check compares the two) and 1933. EDGE: before the engine that carries the same src.
--- NEW IN THIS FILE (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23, batch two). It carries 1931-weapon-abilities-hunt-sessions-catalogue
---   (STAGED) whole but for the bar's vocabulary and the shape: hr_hunt_abilities gains the Bow's Barbed Arrow, Arrowfall, Rime Volley and Slip Away
---   and the Wand's Ember Dart, Hailfall, Ember Bed and Hush, the Sword's Press On, Rimed Edge, Half Moon and Measured Guard and the Axes'
---   Butcher's Cut, Windrow and Red Wager, each unlocked by a Level of its own skill and naming its early half in
---   the new column `pair` (read by hr_hunt_move_of, 1952), and hr_hunt_action_ids their ids. The world
---   shape moves with the engine's (eight statuses). No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name,
---   before 1951-late-abilities-rune-spells (its self-check compares the two) and 1952. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills 36000, Defense 15%,
@@ -572,9 +565,6 @@ alter table public.hr_hunt_abilities add column if not exists ord int not null d
 -- TAKES (abilities.js, owner 2026-12-23: no weapon types share a move): the shared move this row took over from. A bar saved with that
 -- move's id plays, and is shown, the worn weapon's own row (hr_hunt_move_of); the stored slot is never rewritten.
 alter table public.hr_hunt_abilities add column if not exists takes text check (takes is null or (takes ~ '^[a-z0-9_]{1,64}$' and takes <> ability_id));
--- PAIR (abilities.js, owner 2026-12-23: "so they can only choose one at a time"): the early ability this later one competes with. The engine plays
--- the first of a pair on a bar; another weapon's hand reads the later one as the early one is read (hr_hunt_move_of).
-alter table public.hr_hunt_abilities add column if not exists pair text check (pair is null or (pair ~ '^[a-z0-9_]{1,64}$' and pair <> ability_id));
 -- A universal row (the self-heal Mend) names every discipline (abilities.js DISCIPLINES, seven since the club and the
 -- sword alone have their own lists): no fixed cap on how many disciplines share a row.
 alter table public.hr_hunt_abilities drop constraint if exists hr_hunt_abilities_disciplines_check;
@@ -768,6 +758,7 @@ delete from public.hr_hunt_supplies;
 insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type) values
   ('bear_steak', 'heal', true, 210, null),
   ('bronze_arrows', 'ammo', true, 0, null),
+  ('bronze_bolts', 'ammo', true, 0, null),
   ('carrot_juice', 'mana', false, 0, null),
   ('carved_earth_rune', 'ammo', true, 0, null),
   ('carved_fire_rune', 'ammo', true, 0, null),
@@ -793,9 +784,11 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('cooked_trout', 'heal', true, 168, null),
   ('dawn_whetstone', 'ammo', false, 0, null),
   ('dawnpoint_arrows', 'ammo', true, 0, null),
+  ('dawnpoint_bolts', 'ammo', true, 0, null),
   ('ember_whetstone', 'ammo', false, 0, null),
   ('emberfruit_cordial', 'mana', false, 0, null),
   ('emberhead_arrows', 'ammo', true, 0, null),
+  ('emberhead_bolts', 'ammo', true, 0, null),
   ('etched_earth_rune', 'ammo', true, 0, null),
   ('etched_fire_rune', 'ammo', true, 0, null),
   ('etched_ice_rune', 'ammo', true, 0, null),
@@ -813,10 +806,12 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('iron_bolts', 'ammo', true, 0, null),
   ('iron_whetstone', 'ammo', false, 0, null),
   ('mithril_arrows', 'ammo', true, 0, null),
+  ('mithril_bolts', 'ammo', true, 0, null),
   ('mithril_whetstone', 'ammo', false, 0, null),
   ('pumpkin_cider', 'mana', false, 0, null),
   ('roast_wolf', 'heal', true, 120, null),
   ('rune_arrows', 'ammo', true, 0, null),
+  ('rune_bolts', 'ammo', true, 0, null),
   ('rune_whetstone', 'ammo', false, 0, null),
   ('scored_earth_rune', 'ammo', true, 0, null),
   ('scored_fire_rune', 'ammo', true, 0, null),
@@ -825,6 +820,7 @@ insert into public.hr_hunt_supplies (item_id, kind, essential, heals, buff_type)
   ('scored_rupture_rune', 'ammo', true, 0, null),
   ('scored_water_rune', 'ammo', true, 0, null),
   ('steel_arrows', 'ammo', true, 0, null),
+  ('steel_bolts', 'ammo', true, 0, null),
   ('steel_whetstone', 'ammo', false, 0, null),
   ('tomato_juice', 'mana', false, 0, null),
   ('turnip_juice', 'mana', false, 0, null);
@@ -837,8 +833,10 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_carved_rupture_rune', 'ammo', 'carved_rupture_rune', 0, 0, 3, 2),
   ('plain_carved_water_rune', 'ammo', 'carved_water_rune', 0, 0, 3, 2),
   ('plain_dawnpoint_arrows', 'ammo', 'dawnpoint_arrows', 0, 0, 6, 2),
+  ('plain_dawnpoint_bolts', 'ammo', 'dawnpoint_bolts', 0, 0, 6, 2),
   ('plain_earth_rune', 'ammo', 'chalked_earth_rune', 0, 0, 1, 2),
   ('plain_emberhead_arrows', 'ammo', 'emberhead_arrows', 0, 0, 5, 2),
+  ('plain_emberhead_bolts', 'ammo', 'emberhead_bolts', 0, 0, 5, 2),
   ('plain_etched_earth_rune', 'ammo', 'etched_earth_rune', 0, 0, 2, 2),
   ('plain_etched_fire_rune', 'ammo', 'etched_fire_rune', 0, 0, 2, 2),
   ('plain_etched_ice_rune', 'ammo', 'etched_ice_rune', 0, 0, 2, 2),
@@ -856,8 +854,10 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_iron_arrows', 'ammo', 'iron_arrows', 0, 0, 1, 4),
   ('plain_iron_bolts', 'ammo', 'iron_bolts', 0, 0, 1, 3),
   ('plain_mithril_arrows', 'ammo', 'mithril_arrows', 0, 0, 2, 2),
+  ('plain_mithril_bolts', 'ammo', 'mithril_bolts', 0, 0, 2, 2),
   ('plain_poison_rune', 'ammo', 'chalked_poison_rune', 0, 0, 1, 2),
   ('plain_rune_arrows', 'ammo', 'rune_arrows', 0, 0, 3, 2),
+  ('plain_rune_bolts', 'ammo', 'rune_bolts', 0, 0, 3, 2),
   ('plain_rupture_rune', 'ammo', 'chalked_rupture_rune', 0, 0, 1, 2),
   ('plain_scored_earth_rune', 'ammo', 'scored_earth_rune', 0, 0, 2, 2),
   ('plain_scored_fire_rune', 'ammo', 'scored_fire_rune', 0, 0, 2, 2),
@@ -866,6 +866,7 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
   ('plain_scored_rupture_rune', 'ammo', 'scored_rupture_rune', 0, 0, 2, 2),
   ('plain_scored_water_rune', 'ammo', 'scored_water_rune', 0, 0, 2, 2),
   ('plain_steel_arrows', 'ammo', 'steel_arrows', 0, 0, 1, 2),
+  ('plain_steel_bolts', 'ammo', 'steel_bolts', 0, 0, 1, 2),
   ('plain_water_rune', 'ammo', 'chalked_water_rune', 0, 0, 1, 2),
   ('salted_lobster', 'heal', 'cooked_lobster', 216, 0, 15, 1),
   ('salted_shark', 'heal', 'cooked_shark', 396, 0, 44, 1),
@@ -882,14 +883,20 @@ insert into public.hr_hunt_basic_supplies (basic_id, kind, partner, heals, mana,
 delete from public.hr_hunt_action_ids;
 insert into public.hr_hunt_action_ids (type, id) values
   ('attack_with_item', 'bronze_arrows'),
+  ('attack_with_item', 'bronze_bolts'),
   ('attack_with_item', 'dawnpoint_arrows'),
+  ('attack_with_item', 'dawnpoint_bolts'),
   ('attack_with_item', 'emberhead_arrows'),
+  ('attack_with_item', 'emberhead_bolts'),
   ('attack_with_item', 'iron_arrows'),
   ('attack_with_item', 'iron_bolts'),
   ('attack_with_item', 'loaded'),
   ('attack_with_item', 'mithril_arrows'),
+  ('attack_with_item', 'mithril_bolts'),
   ('attack_with_item', 'rune_arrows'),
+  ('attack_with_item', 'rune_bolts'),
   ('attack_with_item', 'steel_arrows'),
+  ('attack_with_item', 'steel_bolts'),
   ('consume', 'bear_steak'),
   ('consume', 'carrot_juice'),
   ('consume', 'cooked_frostfin'),
@@ -986,6 +993,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('coldwell', 74, 1650, '{"big_bones":1,"coal":1,"coldwell_key":1,"coldwells_daybook":1,"cache_the_icehouse":1}'::jsonb),
   ('color_sergeant', 76, 1590, '{"big_bones":1,"grave_dust":1,"color_cord":1,"steel_platebody":1,"boarhide_body":1,"scholar_body":1,"willow_staff":1,"willow_wand":1,"willow_spellbook":1,"coppercap_shield":1,"cache_the_slake":1}'::jsonb),
   ('conjurer', 118, 477, '{"magic_essence":1,"hell_ember":1,"rune_frag":1,"maple_spellbook":1,"warlock_boots":1}'::jsonb),
+  ('crucible', 42, 812, '{"magic_essence":1,"copper_ore":1,"crucible_handle":1,"willow_staff":1,"steel_platelegs":1,"boarhide_pants":1,"scholar_pants":1,"willow_spellbook":1,"cache_greenfire_smelter":1}'::jsonb),
   ('culvert_bat', 23, 234, '{"bones":1,"culvert_bat_fang":1,"bronze_helm":1,"leather_helmet":1,"apprentice_helmet":1,"cache_millrace_sewer":1}'::jsonb),
   ('cut_jackdaw', 18, 255, '{"bone_chips":1,"jackdaw_hoard":1,"oak_wand":1,"oak_spellbook":1,"cache_bellstone_cut":1}'::jsonb),
   ('cutpurse', 6, 27, '{"copper_ore":1,"bones":1,"apprentice_gloves":1}'::jsonb),
@@ -1027,6 +1035,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('gnoll_packlord', 40, 185, '{"bones":1,"wolf_pelt":1,"iron_ore":1,"packlord_band":1}'::jsonb),
   ('goblin', 8, 36, '{"bones":1,"bronze_sword":1}'::jsonb),
   ('goblin_brute', 42, 207, '{"brute_plate":1,"steel_sword":1}'::jsonb),
+  ('goblin_coaler', 24, 480, '{"coal":1,"bones":1,"coalers_scarf":1,"willow_longbow":1,"steel_helm":1,"boarhide_helmet":1,"scholar_helmet":1,"cache_greenfire_smelter":1}'::jsonb),
   ('goblin_digger', 52, 1288, '{"copper_ore":1,"coal":1,"bones":1,"dented_copper_pot":1,"steel_helm":1,"boarhide_helmet":1,"scholar_helmet":1,"steel_warhammer":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"seam_jasper":1,"cache_coppercap_warrens":1}'::jsonb),
   ('goblin_digger_called', 0, 0, '{}'::jsonb),
   ('goblin_scavenger', 37, 823, '{"copper_ore":1,"bones":1,"glowing_copper_fleck":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"steel_platelegs":1,"boarhide_pants":1,"scholar_pants":1,"steel_sword":1,"cache_coppercap_warrens":1}'::jsonb),
@@ -1067,6 +1076,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('lime_burner', 68, 1649, '{"bones":1,"coal":1,"burners_rake_tine":1,"ember_platelegs":1,"dragonhide_pants":1,"archmage_pants":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"runewood_codex":1,"ember_tower_shield":1,"cache_lime_kilns":1}'::jsonb),
   ('locust_swarm', 13, 65, '{"wheat":1,"silk_thread":1,"studded_belt":1}'::jsonb),
   ('lord_krell', 527, 48720, '{"dawn_sword":1,"dawn_warhammer":1,"duskwood_bow":1,"duskwood_staff":1,"duskwood_wand":1,"duskwood_codex":1,"dawn_hatchets":1,"duskwood_crossbow":1,"dawn_platebody":1,"dawnhide_body":1,"duskweave_body":1,"dawn_helm":1,"dawnhide_helmet":1,"duskweave_helmet":1,"krells_tollgate":1,"banded_legguards":1}'::jsonb),
+  ('lost_visitor', 13, 151, '{"silk_thread":1,"maze_ticket":1,"oak_wand":1,"iron_boots":1,"studded_boots":1,"adept_boots":1,"cache_quickthorn_maze":1}'::jsonb),
   ('lurcher', 43, 989, '{"bones":1,"razor_claw":1,"kennel_tag":1,"rune_helm":1,"wyvernhide_helmet":1,"sorcerer_helmet":1,"runebound_shield":1,"rune_gauntlets":1,"wyvernhide_gloves":1,"sorcerer_gloves":1,"cache_pyre_field":1}'::jsonb),
   ('lynx', 44, 191, '{"wolf_pelt":1,"razor_claw":1,"raw_wolf_meat":1,"bones":1,"boarhide_gloves":1}'::jsonb),
   ('magma_elemental', 242, 919, '{"hell_ember":1,"emberstone_ore":1,"coal":1,"ember_bar":1}'::jsonb),
@@ -1099,6 +1109,7 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('pyre_priest', 76, 1754, '{"bones":1,"coal":1,"priests_cord":1,"yew_staff":1,"yew_wand":1,"yew_spellbook":1,"cache_krells_hold":1}'::jsonb),
   ('pyre_wraith', 62, 1213, '{"grave_dust":1,"wraith_veil":1,"shroud_pin":1,"yew_staff":1,"yew_wand":1,"yew_spellbook":1,"cache_pyre_field":1}'::jsonb),
   ('quicklime_wight', 65, 1856, '{"bones":1,"grave_dust":1,"lime_shroud":1,"ember_helm":1,"dragonhide_helmet":1,"archmage_helmet":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"runewood_codex":1,"ember_tower_shield":1,"cache_lime_kilns":1}'::jsonb),
+  ('quickthorn', 14, 171, '{"magic_essence":1,"hawthorn_sprig":1,"iron_hatchets":1,"iron_helm":1,"studded_helmet":1,"adept_helmet":1,"cache_quickthorn_maze":1}'::jsonb),
   ('rat', 1, 25, '{"wheat":1,"bones":1,"giant_rat_hide":1,"cache_mill_cellar":1}'::jsonb),
   ('rat_king', 239, 2762, '{"bones":1,"knotted_tails":1,"crown_shard":1,"kingsgrate":1,"rat_kings_knot":1,"rat_kings_crown":1}'::jsonb),
   ('rat_king_called', 0, 0, '{"bones":1,"knotted_tails":1,"crown_shard":1,"kingsgrate":1,"rat_kings_knot":1,"rat_kings_crown":1,"kingstooth":1}'::jsonb),
@@ -1107,14 +1118,17 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('revenant', 512, 1707, '{"big_bones":1,"death_steel":1,"ancient_rune":1,"grave_dust":1,"ember_gauntlets":1}'::jsonb),
   ('rock_troll', 48, 226, '{"troll_hide":1,"iron_ore":1,"coal":1,"big_bones":1,"steel_belt":1}'::jsonb),
   ('rook_poacher', 40, 536, '{"raw_wolf_meat":1,"bones":1,"rooks_moss_charm":1,"oak_crossbow":1,"rooks_whistle":1,"iron_helm":1,"studded_helmet":1,"adept_helmet":1,"cache_mosslight_glade":1}'::jsonb),
+  ('rosehip', 14, 208, '{"magic_essence":1,"split_rosehip":1,"iron_platelegs":1,"studded_pants":1,"adept_pants":1,"rose_wreath":1,"cache_quickthorn_maze":1}'::jsonb),
   ('salamander', 17, 81, '{"dragon_scale":1,"coal":1,"bones":1,"studded_gloves":1}'::jsonb),
   ('scarecrow', 5, 33, '{"wheat":1,"normal_log":1,"pumpkin":1,"bronze_gauntlets":1}'::jsonb),
   ('seed_spitter', 56, 1503, '{"magic_essence":1,"spitter_seed":1,"rune_sword":1,"rune_helm":1,"wyvernhide_helmet":1,"sorcerer_helmet":1,"cache_ash_gardens":1}'::jsonb),
   ('sergeant_brill', 46, 805, '{"big_bones":1,"iron_bar":1,"brills_tally":1,"iron_gauntlets":1,"studded_gloves":1,"adept_gloves":1,"iron_belt":1,"studded_belt":1,"adept_belt":1,"brills_crossbow":1,"cache_bellstone_cut":1}'::jsonb),
   ('shadow_creeper', 190, 760, '{"shadow_thread":1,"silk_thread":1,"void_chitin":1,"shadowsilk_cape":1}'::jsonb),
   ('shrieker', 15, 77, '{"oak_log":1,"moonbloom":1,"goldenroot":1,"studded_helmet":1}'::jsonb),
+  ('sir_yew', 38, 571, '{"magic_essence":1,"iron_bar":1,"yew_plume":1,"iron_gauntlets":1,"studded_gloves":1,"adept_gloves":1,"iron_belt":1,"studded_belt":1,"adept_belt":1,"sir_yews_sword":1,"cache_quickthorn_maze":1}'::jsonb),
   ('sister_marl', 130, 3541, '{"magic_essence":1,"marls_thorn_crown":1,"marls_billhooks":1,"cache_ash_gardens":1}'::jsonb),
   ('skeleton', 20, 98, '{"bones":1,"bone_chips":1,"iron_ore":1,"iron_belt":1}'::jsonb),
+  ('slagling', 24, 414, '{"magic_essence":1,"slag_glass":1,"willow_wand":1,"steel_boots":1,"boarhide_boots":1,"scholar_boots":1,"cache_greenfire_smelter":1}'::jsonb),
   ('sleet_sprite', 30, 658, '{"magic_essence":1,"sleet_ball":1,"willow_wand":1,"willow_spellbook":1,"cache_the_icehouse":1}'::jsonb),
   ('slime', 1, 30, '{"sticky_core":1,"cache_mill_cellar":1}'::jsonb),
   ('small_wolf', 9, 38, '{"wolf_pelt":1,"bones":1,"raw_wolf_meat":1}'::jsonb),
@@ -1129,12 +1143,15 @@ insert into public.hr_hunt_kill_bounds (monster_id, gold_max, xp_max, drops) val
   ('sump_slime', 22, 191, '{"sump_membrane":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"cache_millrace_sewer":1}'::jsonb),
   ('tanyard_flesher', 62, 1474, '{"bones":1,"flesher_blade":1,"ember_platelegs":1,"dragonhide_pants":1,"archmage_pants":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"runewood_codex":1,"ember_tower_shield":1,"cache_the_tanyards":1}'::jsonb),
   ('the_burnmaster', 146, 4156, '{"bones":1,"coal":1,"kiln_door_hinge":1,"burnmasters_maul":1,"ember_gauntlets":1,"ember_belt":1,"dragonhide_gloves":1,"dragonhide_belt":1,"archmage_gloves":1,"archmage_belt":1,"ember_sword":1,"ember_warhammer":1,"runewood_bow":1,"runewood_staff":1,"runewood_wand":1,"ember_hatchets":1,"runewood_crossbow":1,"runewood_codex":1,"ember_tower_shield":1,"cache_lime_kilns":1}'::jsonb),
+  ('the_old_furnace', 61, 1288, '{"magic_essence":1,"coal":1,"furnace_hinge":1,"steel_gauntlets":1,"boarhide_gloves":1,"scholar_gloves":1,"steel_belt":1,"boarhide_belt":1,"scholar_belt":1,"greenfire_wand":1,"cache_greenfire_smelter":1}'::jsonb),
   ('the_silence', 614, 1716, '{"void_chitin":1,"shadow_thread":1,"hollow_sigil":1}'::jsonb),
   ('the_unlit', 698, 2010, '{"void_chitin":1,"hollow_sigil":1,"ancient_rune":1,"dawnstone_ore":1}'::jsonb),
+  ('topiary_bull', 26, 345, '{"magic_essence":1,"boxwood_horn":1,"iron_platebody":1,"studded_body":1,"adept_body":1,"cache_quickthorn_maze":1}'::jsonb),
   ('treant', 528, 1828, '{"duskwood_log":1,"runewood_log":1,"moonbloom":1,"yew_log":1}'::jsonb),
   ('turf_imp', 75, 1901, '{"bones":1,"coal":1,"peat_brick":1,"dawn_helm":1,"dawn_platebody":1,"dawn_platelegs":1,"dawn_boots":1,"dawn_gauntlets":1,"dawn_belt":1,"dawnhide_helmet":1,"dawnhide_body":1,"dawnhide_pants":1,"dawnhide_boots":1,"dawnhide_gloves":1,"dawnhide_belt":1,"duskweave_helmet":1,"duskweave_body":1,"duskweave_pants":1,"duskweave_boots":1,"duskweave_gloves":1,"duskweave_belt":1,"dawn_sword":1,"dawn_warhammer":1,"duskwood_bow":1,"duskwood_staff":1,"duskwood_wand":1,"dawn_hatchets":1,"duskwood_crossbow":1,"duskwood_codex":1,"dawn_shield":1,"cache_sallow_moss":1}'::jsonb),
   ('turncoat', 13, 142, '{"wolf_pelt":1,"bones":1,"torn_company_badge":1,"bronze_platebody":1,"leather_body":1,"apprentice_body":1,"road_carnelian":1,"farmhouse_crook":1,"cache_wickstead":1}'::jsonb),
   ('turncoat_bowman', 19, 311, '{"bones":1,"wolf_pelt":1,"bowmans_fletching":1,"longbow":1,"iron_platelegs":1,"studded_pants":1,"adept_pants":1,"iron_platebody":1,"studded_body":1,"adept_body":1,"cache_bellstone_cut":1}'::jsonb),
+  ('turncoat_smelter', 40, 757, '{"coal":1,"bones":1,"smelters_tongs":1,"steel_platebody":1,"boarhide_body":1,"scholar_body":1,"smelters_ring":1,"cache_greenfire_smelter":1}'::jsonb),
   ('vampire_bride', 608, 1718, '{"vamp_dust":1,"wraith_veil":1,"ruby":1,"ancient_rune":1,"archmage_gloves":1}'::jsonb),
   ('vein_creeper', 135, 3968, '{"iron_ore":1,"prop_root":1,"cobalt_helm":1,"cobalt_platebody":1,"cobalt_platelegs":1,"cobalt_boots":1,"cobalt_gauntlets":1,"cobalt_belt":1,"drakehide_helmet":1,"drakehide_body":1,"drakehide_pants":1,"drakehide_boots":1,"drakehide_gloves":1,"drakehide_belt":1,"samite_helmet":1,"samite_body":1,"samite_pants":1,"samite_boots":1,"samite_gloves":1,"samite_belt":1,"cobalt_sword":1,"cobalt_warhammer":1,"juniper_bow":1,"juniper_staff":1,"juniper_wand":1,"cobalt_hatchets":1,"juniper_crossbow":1,"juniper_codex":1,"cobalt_shield":1,"cache_cobalt_delvings":1}'::jsonb),
   ('venom_spider', 34, 160, '{"silk_thread":1,"spider_eye":1,"spidersilk_choker":1}'::jsonb),
@@ -1167,74 +1184,45 @@ insert into public.hr_hunt_target_modes (mode) values
   ('strongest'),
   ('weakest');
 delete from public.hr_hunt_abilities;
-insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord, takes, pair) values
-  ('anvil_drop', array['club']::text[], 'offense', 25000, 20, 'chalked_earth_rune', 0, true, 22, null, 'stagger'),
-  ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 52, null, null),
-  ('arrowfall', array['ranged']::text[], 'offense', 10000, 12, null, 3, true, 39, null, 'raking_shot'),
-  ('barbed_arrow', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 38, null, 'precision_shot'),
-  ('bind_wounds', array['ranged']::text[], 'heal', 15000, 15, null, 0, true, 37, 'mend', null),
-  ('bristle', array['shield']::text[], 'support', 12000, 8, null, 0, true, 8, null, 'frost_slam'),
-  ('butchers_cut', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 29, null, 'gash'),
-  ('caltrops', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 46, null, 'skewer'),
-  ('challenge', array['shield']::text[], 'support', 8000, 0, null, 0, true, 0, null, null),
-  ('circle_of_renewal', array['restoration']::text[], 'heal', 12000, 50, 'chalked_water_rune', 0, true, 58, null, null),
-  ('clear_spring', array['restoration']::text[], 'heal', 15000, 35, 'chalked_water_rune', 0, true, 59, null, null),
-  ('crack_plate', array['club']::text[], 'offense', 6000, 6, null, 0, true, 20, 'power_strike', null),
-  ('cross_cut', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 12, 'turning_cut', null),
-  ('dig_in', array['club']::text[], 'heal', 15000, 15, null, 0, true, 21, 'mend', null),
-  ('dug_in', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 48, null, 'take_cover'),
-  ('ember_bed', array['destruction']::text[], 'offense', 10000, 22, 'chalked_fire_rune', 0, true, 55, null, 'hoarfrost'),
-  ('ember_dart', array['destruction']::text[], 'offense', 6000, 20, 'chalked_fire_rune', 0, true, 53, null, 'frost_lance'),
-  ('fireball', array['destruction']::text[], 'offense', 8000, 25, 'chalked_fire_rune', 0, true, 49, null, null),
-  ('firepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_fire_rune', 1, true, 44, 'flame_volley', null),
-  ('flame_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 3, null, null),
-  ('flame_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 3, true, 34, null, null),
-  ('frost_lance', array['destruction']::text[], 'offense', 6000, 20, 'chalked_ice_rune', 0, true, 50, null, null),
-  ('frost_slam', array['shield']::text[], 'support', 6000, 6, 'chalked_ice_rune', 0, true, 1, null, null),
-  ('gash', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 28, null, null),
-  ('greater_mend', array['restoration']::text[], 'heal', 2000, 25, 'chalked_water_rune', 0, true, 57, null, null),
-  ('green_sickness', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 61, null, null),
-  ('grudge', array['club']::text[], 'support', 12000, 10, null, 0, true, 24, null, 'dig_in'),
-  ('hailfall', array['destruction']::text[], 'offense', 16000, 45, 'chalked_ice_rune', 0, true, 54, null, 'fireball'),
-  ('half_moon', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 17, null, 'cross_cut'),
-  ('harrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 25, 'turning_cut', null),
-  ('held_breath', array['restoration']::text[], 'support', 60000, 120, 'chalked_water_rune', 0, true, 66, null, 'spring_tide'),
-  ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 51, null, null),
-  ('hunters_mark', array['ranged']::text[], 'support', 12000, 8, null, 0, true, 33, null, null),
-  ('hush', array['destruction']::text[], 'support', 18000, 30, null, 0, true, 56, null, 'arcane_barrier'),
-  ('iron_wall', array['shield']::text[], 'support', 20000, 25, 'chalked_earth_rune', 0, true, 7, null, 'shelter'),
-  ('kindled_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 11, 'flame_strike', null),
-  ('limepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_poison_rune', 1, true, 47, null, 'firepot'),
-  ('lunge', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 10, 'power_strike', null),
-  ('measured_guard', array['sword']::text[], 'support', 12000, 10, null, 0, true, 18, null, 'reprisal'),
-  ('nettle_field', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 65, null, 'green_sickness'),
-  ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 14, null, null),
-  ('power_strike', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 4, null, null),
-  ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 35, null, null),
-  ('press_on', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 15, null, 'lunge'),
-  ('protective_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 62, null, null),
-  ('quake_line', array['club']::text[], 'offense', 8000, 8, null, 0, true, 23, null, 'turning_cut'),
-  ('raking_shot', array['ranged']::text[], 'offense', 8000, 10, null, 2, true, 36, null, null),
-  ('red_harvest', array['dual_axe']::text[], 'offense', 12000, 10, null, 0, true, 26, 'mend', null),
-  ('red_wager', array['dual_axe']::text[], 'support', 12000, 10, null, 0, true, 31, null, 'red_harvest'),
-  ('rend', array['dual_axe']::text[], 'offense', 6000, 8, 'chalked_rupture_rune', 0, true, 27, null, null),
-  ('reprisal', array['sword']::text[], 'offense', 10000, 10, null, 0, true, 13, 'mend', null),
-  ('rime_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_ice_rune', 0, true, 9, null, 'flame_strike'),
-  ('rime_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_ice_rune', 3, true, 40, null, 'flame_volley'),
-  ('rimed_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_ice_rune', 0, true, 16, null, 'kindled_edge'),
-  ('shelter', array['shield']::text[], 'support', 30000, 25, 'chalked_earth_rune', 0, true, 2, null, null),
-  ('shield_bash', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 6, null, 'power_strike'),
-  ('siege_bolt', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 42, 'precision_shot', null),
-  ('skewer', array['crossbow']::text[], 'offense', 8000, 10, null, 1, true, 43, 'raking_shot', null),
-  ('slip_away', array['ranged']::text[], 'support', 15000, 15, null, 0, true, 41, null, 'bind_wounds'),
-  ('slow_water', array['restoration']::text[], 'heal', 3000, 25, 'chalked_water_rune', 0, true, 63, null, 'greater_mend'),
-  ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 60, null, null),
-  ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 32, null, null),
-  ('stand_fast', array['shield']::text[], 'heal', 12000, 8, null, 0, true, 5, 'mend', null),
-  ('take_cover', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 45, 'mend', null),
-  ('thorn_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 64, null, 'protective_ward'),
-  ('turning_cut', array['club']::text[], 'offense', 8000, 8, null, 0, true, 19, null, null),
-  ('windrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 30, null, 'harrow');
+insert into public.hr_hunt_abilities (ability_id, disciplines, lane, cd_ms, mana, rune, ammo, active, ord, takes) values
+  ('arcane_barrier', array['destruction']::text[], 'support', 20000, 30, 'chalked_earth_rune', 0, true, 31, null),
+  ('bind_wounds', array['ranged']::text[], 'heal', 15000, 15, null, 0, true, 23, 'mend'),
+  ('challenge', array['shield']::text[], 'support', 8000, 0, null, 0, true, 0, null),
+  ('circle_of_renewal', array['restoration']::text[], 'heal', 12000, 50, 'chalked_water_rune', 0, true, 33, null),
+  ('clear_spring', array['restoration']::text[], 'heal', 15000, 35, 'chalked_water_rune', 0, true, 34, 'mend'),
+  ('crack_plate', array['club']::text[], 'offense', 6000, 6, null, 0, true, 12, 'power_strike'),
+  ('cross_cut', array['sword']::text[], 'offense', 8000, 8, null, 0, true, 8, 'turning_cut'),
+  ('dig_in', array['club']::text[], 'heal', 15000, 15, null, 0, true, 13, 'mend'),
+  ('fireball', array['destruction']::text[], 'offense', 8000, 25, 'chalked_fire_rune', 0, true, 28, null),
+  ('firepot', array['crossbow']::text[], 'offense', 12000, 15, 'chalked_fire_rune', 1, true, 26, 'flame_volley'),
+  ('flame_strike', array['shield']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 3, null),
+  ('flame_volley', array['ranged']::text[], 'offense', 10000, 15, 'chalked_fire_rune', 3, true, 20, null),
+  ('frost_lance', array['destruction']::text[], 'offense', 6000, 20, 'chalked_ice_rune', 0, true, 29, null),
+  ('frost_slam', array['shield']::text[], 'support', 6000, 6, 'chalked_ice_rune', 0, true, 1, null),
+  ('gash', array['dual_axe']::text[], 'offense', 8000, 10, 'chalked_rupture_rune', 0, true, 17, null),
+  ('greater_mend', array['restoration']::text[], 'heal', 2000, 25, 'chalked_water_rune', 0, true, 32, null),
+  ('green_sickness', array['restoration']::text[], 'offense', 10000, 20, 'chalked_poison_rune', 0, true, 36, null),
+  ('harrow', array['dual_axe']::text[], 'offense', 8000, 8, null, 0, true, 14, 'turning_cut'),
+  ('hoarfrost', array['destruction']::text[], 'offense', 10000, 22, 'chalked_ice_rune', 0, true, 30, null),
+  ('hunters_mark', array['ranged']::text[], 'support', 12000, 8, null, 0, true, 19, null),
+  ('kindled_edge', array['sword']::text[], 'offense', 8000, 10, 'chalked_fire_rune', 0, true, 7, 'flame_strike'),
+  ('lunge', array['sword']::text[], 'offense', 6000, 6, null, 0, true, 6, 'power_strike'),
+  ('parry', array['sword']::text[], 'support', 10000, 10, null, 0, true, 10, null),
+  ('power_strike', array['shield']::text[], 'offense', 6000, 6, null, 0, true, 4, null),
+  ('precision_shot', array['ranged']::text[], 'offense', 6000, 6, null, 1, true, 21, null),
+  ('protective_ward', array['restoration']::text[], 'support', 12000, 25, 'chalked_earth_rune', 0, true, 37, null),
+  ('raking_shot', array['ranged']::text[], 'offense', 8000, 10, null, 2, true, 22, null),
+  ('red_harvest', array['dual_axe']::text[], 'offense', 12000, 10, null, 0, true, 15, 'mend'),
+  ('rend', array['dual_axe']::text[], 'offense', 6000, 8, 'chalked_rupture_rune', 0, true, 16, null),
+  ('reprisal', array['sword']::text[], 'offense', 10000, 10, null, 0, true, 9, 'mend'),
+  ('shelter', array['shield']::text[], 'support', 30000, 25, 'chalked_earth_rune', 0, true, 2, null),
+  ('siege_bolt', array['crossbow']::text[], 'offense', 10000, 10, null, 1, true, 24, 'precision_shot'),
+  ('skewer', array['crossbow']::text[], 'offense', 8000, 10, null, 1, true, 25, 'raking_shot'),
+  ('spring_tide', array['restoration']::text[], 'heal', 60000, 120, 'chalked_water_rune', 0, true, 35, null),
+  ('stagger', array['club']::text[], 'offense', 10000, 10, 'chalked_earth_rune', 0, true, 18, null),
+  ('stand_fast', array['shield']::text[], 'heal', 12000, 8, null, 0, true, 5, 'mend'),
+  ('take_cover', array['crossbow']::text[], 'support', 20000, 15, null, 0, true, 27, 'mend'),
+  ('turning_cut', array['club']::text[], 'offense', 8000, 8, null, 0, true, 11, null);
 delete from public.hr_hunt_ground_spawns;
 delete from public.hr_hunt_grounds;
 insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn_ms, seats, density_max, ends_at_level) values
@@ -1245,6 +1233,7 @@ insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn
   ('coppercap_warrens', 'coppercap_warrens', 6, 18, 90000, 4, '{8,8,8,8}'::int[], null),
   ('coppercap_warrens_called', 'coppercap_warrens_called', 1, 4, 600000, 4, '{8,8,8,8}'::int[], null),
   ('gallowgate', 'gallowgate', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
+  ('greenfire_smelter', 'greenfire_smelter', 6, 12, 60000, 4, '{8,8,8,8}'::int[], null),
   ('hasks_ford', 'hasks_ford', 6, 12, 60000, 4, '{8,8,8,8}'::int[], null),
   ('krells_hold', 'krells_hold', 5, 10, 60000, 4, '{8,8,8,8}'::int[], null),
   ('krells_hold_hall', 'krells_hold_hall', 1, 4, 600000, 4, '{8,8,8,8}'::int[], null),
@@ -1257,6 +1246,7 @@ insert into public.hr_hunt_grounds (hunt_id, ground_id, pockets, spawns, respawn
   ('mosslight_glade', 'mosslight_glade', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
   ('muster_barrows', 'muster_barrows', 7, 23, 90000, 4, '{8,8,8,8}'::int[], null),
   ('pyre_field', 'pyre_field', 6, 12, 60000, 4, '{8,8,8,8}'::int[], null),
+  ('quickthorn_maze', 'quickthorn_maze', 6, 12, 60000, 4, '{8,8,8,8}'::int[], null),
   ('sallow_moss', 'sallow_moss', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
   ('the_burning_tower', 'the_burning_tower', 1, 5, 4000, 4, '{8,8,8,8}'::int[], null),
   ('the_icehouse', 'the_icehouse', 6, 13, 60000, 4, '{8,8,8,8}'::int[], null),
@@ -1307,6 +1297,11 @@ insert into public.hr_hunt_ground_spawns (hunt_id, monster_id, n) values
   ('gallowgate', 'gravedigger_ox', 3),
   ('gallowgate', 'hangman_crale', 1),
   ('gallowgate', 'resurrection_woman', 10),
+  ('greenfire_smelter', 'crucible', 7),
+  ('greenfire_smelter', 'goblin_coaler', 13),
+  ('greenfire_smelter', 'slagling', 24),
+  ('greenfire_smelter', 'the_old_furnace', 1),
+  ('greenfire_smelter', 'turncoat_smelter', 3),
   ('hasks_ford', 'banded_pikeman', 26),
   ('hasks_ford', 'bannerman', 3),
   ('hasks_ford', 'fordsunk', 11),
@@ -1357,6 +1352,11 @@ insert into public.hr_hunt_ground_spawns (hunt_id, monster_id, n) values
   ('pyre_field', 'provost', 3),
   ('pyre_field', 'pyre_wraith', 6),
   ('pyre_field', 'stoker', 8),
+  ('quickthorn_maze', 'lost_visitor', 21),
+  ('quickthorn_maze', 'quickthorn', 18),
+  ('quickthorn_maze', 'rosehip', 5),
+  ('quickthorn_maze', 'sir_yew', 1),
+  ('quickthorn_maze', 'topiary_bull', 3),
   ('sallow_moss', 'bog_soldier', 8),
   ('sallow_moss', 'marsh_light', 10),
   ('sallow_moss', 'moss_hag', 10),
@@ -1421,6 +1421,7 @@ insert into public.hr_hunt_roster (monster_id) values
   ('cobalt_beetle'),
   ('coldwell'),
   ('color_sergeant'),
+  ('crucible'),
   ('culvert_bat'),
   ('cut_jackdaw'),
   ('dead_collier'),
@@ -1433,6 +1434,7 @@ insert into public.hr_hunt_roster (monster_id) values
   ('gatekeeper'),
   ('gibbet_crow'),
   ('glade_poacher'),
+  ('goblin_coaler'),
   ('goblin_digger'),
   ('goblin_scavenger'),
   ('goblin_skulker'),
@@ -1460,6 +1462,7 @@ insert into public.hr_hunt_roster (monster_id) values
   ('ledger_wight'),
   ('lime_burner'),
   ('lord_krell'),
+  ('lost_visitor'),
   ('lurcher'),
   ('marsh_light'),
   ('moss_hag'),
@@ -1477,14 +1480,18 @@ insert into public.hr_hunt_roster (monster_id) values
   ('pyre_priest'),
   ('pyre_wraith'),
   ('quicklime_wight'),
+  ('quickthorn'),
   ('rat'),
   ('rat_king'),
   ('reek'),
   ('resurrection_woman'),
   ('rook_poacher'),
+  ('rosehip'),
   ('seed_spitter'),
   ('sergeant_brill'),
+  ('sir_yew'),
   ('sister_marl'),
+  ('slagling'),
   ('sleet_sprite'),
   ('slime'),
   ('smolder'),
@@ -1493,9 +1500,12 @@ insert into public.hr_hunt_roster (monster_id) values
   ('sump_slime'),
   ('tanyard_flesher'),
   ('the_burnmaster'),
+  ('the_old_furnace'),
+  ('topiary_bull'),
   ('turf_imp'),
   ('turncoat'),
   ('turncoat_bowman'),
+  ('turncoat_smelter'),
   ('vein_creeper'),
   ('walking_vine'),
   ('yard_bull');
@@ -1581,6 +1591,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('firstfell_hatchets', 'axe'),
   ('flue_watch_crossbow', 'crossbow'),
   ('fowling_bow', 'ranged'),
+  ('greenfire_wand', 'wand'),
   ('heartgarnet_maul', 'hammer'),
   ('hearth_masons_maul', 'hammer'),
   ('iron_hatchets', 'axe'),
@@ -1727,6 +1738,7 @@ insert into public.hr_hunt_weapons (item_id, weapon_type) values
   ('sallows_lantern', 'staff'),
   ('sextons_wand', 'wand'),
   ('shortbow', 'ranged'),
+  ('sir_yews_sword', 'sword'),
   ('smolders_poker', 'staff'),
   ('steel_hatchets', 'axe'),
   ('steel_hatchets_fine', 'axe'),
@@ -1876,6 +1888,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('conjurer', 0, true),
   ('coppercap_warrens', 0, false),
   ('coppercap_warrens_called', 0, false),
+  ('crucible', 0, true),
   ('culvert_bat', 0, true),
   ('cut_jackdaw', 0, true),
   ('cutpurse', 0, true),
@@ -1911,6 +1924,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('gnoll', 0, true),
   ('goblin', 0, true),
   ('goblin_brute', 0, true),
+  ('goblin_coaler', 0, true),
   ('goblin_digger', 0, true),
   ('goblin_scavenger', 0, true),
   ('goblin_skulker', 0, true),
@@ -1925,6 +1939,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('gray_wolf', 0, true),
   ('grayjaw', 0, true),
   ('greened_pikeman', 0, true),
+  ('greenfire_smelter', 0, false),
   ('hangman_crale', 0, true),
   ('hasks_ford', 0, false),
   ('hasks_lookout', 0, true),
@@ -1949,6 +1964,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('lime_burner', 0, true),
   ('lime_kilns', 0, false),
   ('locust_swarm', 0, true),
+  ('lost_visitor', 0, true),
   ('lurcher', 0, true),
   ('lynx', 0, true),
   ('magma_elemental', 0, true),
@@ -1984,6 +2000,8 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('pyre_priest', 0, true),
   ('pyre_wraith', 0, true),
   ('quicklime_wight', 0, true),
+  ('quickthorn', 0, true),
+  ('quickthorn_maze', 0, false),
   ('rat', 0, true),
   ('reek', 0, true),
   ('resurrection_woman', 0, true),
@@ -1991,6 +2009,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('ridge_camp', 0, false),
   ('rock_troll', 0, true),
   ('rook_poacher', 0, true),
+  ('rosehip', 0, true),
   ('salamander', 0, true),
   ('sallow_moss', 0, false),
   ('scarecrow', 0, true),
@@ -1998,8 +2017,10 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('sergeant_brill', 0, true),
   ('shadow_creeper', 0, true),
   ('shrieker', 0, true),
+  ('sir_yew', 0, true),
   ('sister_marl', 0, true),
   ('skeleton', 0, true),
+  ('slagling', 0, true),
   ('sleet_sprite', 0, true),
   ('slime', 0, true),
   ('small_wolf', 0, true),
@@ -2014,9 +2035,11 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('the_burning_tower', 0, false),
   ('the_burnmaster', 0, true),
   ('the_icehouse', 0, false),
+  ('the_old_furnace', 0, true),
   ('the_silence', 0, true),
   ('the_slake', 0, false),
   ('the_tanyards', 0, false),
+  ('topiary_bull', 0, true),
   ('training_house_defense', 0, false),
   ('training_house_magic', 0, false),
   ('training_house_melee', 0, false),
@@ -2028,6 +2051,7 @@ insert into public.hr_hunt_travel (hunt_id, travel_s, training) values
   ('turf_imp', 0, true),
   ('turncoat', 0, true),
   ('turncoat_bowman', 0, true),
+  ('turncoat_smelter', 0, true),
   ('unmarked_bone_wing', 0, false),
   ('unmarked_flooded_wing', 0, false),
   ('vampire_bride', 0, true),
@@ -2307,6 +2331,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('bones', 1),
   ('bonesetters_staff', 65),
   ('bowmans_fletching', 7),
+  ('boxwood_horn', 6),
   ('bramble_blade', 45),
   ('brannocks_hornbow', 142),
   ('brannocks_tallow', 29),
@@ -2353,6 +2378,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('cache_cobalt_delvings', 890),
   ('cache_coppercap_warrens', 590),
   ('cache_gallowgate', 970),
+  ('cache_greenfire_smelter', 600),
   ('cache_hasks_ford', 610),
   ('cache_krells_hold', 720),
   ('cache_lime_kilns', 780),
@@ -2362,6 +2388,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('cache_mosslight_glade', 550),
   ('cache_muster_barrows', 640),
   ('cache_pyre_field', 680),
+  ('cache_quickthorn_maze', 550),
   ('cache_sallow_moss', 830),
   ('cache_the_icehouse', 620),
   ('cache_the_slake', 630),
@@ -2412,6 +2439,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('cistern_venom_gland', 8),
   ('coal', 2),
   ('coalbearers_sword', 252),
+  ('coalers_scarf', 10),
   ('cobalt_bar', 82),
   ('cobalt_belt', 218),
   ('cobalt_belt_fine', 327),
@@ -2484,6 +2512,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('crossbow_bolt_bundle', 44),
   ('crow_quill', 4),
   ('crown_shard', 150),
+  ('crucible_handle', 11),
   ('culvert_bat_fang', 6),
   ('cutters_mitts', 28),
   ('cutters_tongs', 12),
@@ -2760,6 +2789,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('foremans_lash', 12),
   ('fowling_bow', 67),
   ('frostfin', 4),
+  ('furnace_hinge', 12),
   ('gatekeepers_chain', 28),
   ('giant_rat_hide', 1),
   ('gibbet_feather', 44),
@@ -2780,10 +2810,12 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('grayjaws_ruff', 155),
   ('graypelt_cloak', 75),
   ('green_rivet', 14),
+  ('greenfire_wand', 44),
   ('hag_spade_head', 33),
   ('hall_key', 560),
   ('handsaw', 22),
   ('hasks_coin', 21),
+  ('hawthorn_sprig', 5),
   ('heartgarnet_maul', 74),
   ('hearth_masons_maul', 277),
   ('hell_ember', 600),
@@ -2940,6 +2972,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('marking_brush', 22),
   ('marls_billhooks', 103),
   ('marls_thorn_crown', 28),
+  ('maze_ticket', 4),
   ('midwifes_hat', 33),
   ('millwrights_mallet', 72),
   ('mirewort_drops', 112),
@@ -3081,6 +3114,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('roast_wolf', 1),
   ('rooks_moss_charm', 7),
   ('rooks_whistle', 350),
+  ('rose_wreath', 18),
   ('rowan_bow', 310),
   ('rowan_bow_fine', 465),
   ('rowan_bow_heavy', 310),
@@ -3230,13 +3264,17 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('shroud_pin', 21),
   ('sickle_ring', 130),
   ('silk_thread', 11),
+  ('sir_yews_sword', 45),
   ('skulkers_shiv', 10),
   ('slag_core', 28),
+  ('slag_glass', 9),
   ('slagheart_core', 3200),
   ('sleet_ball', 13),
   ('slime_gel', 1),
   ('sluice_crust', 7),
   ('small_fang', 3),
+  ('smelters_ring', 98),
+  ('smelters_tongs', 11),
   ('smithing_hammer', 22),
   ('smolder_coal', 40),
   ('smolders_poker', 191),
@@ -3299,6 +3337,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('spidereye_studs', 70),
   ('spidersilk_choker', 140),
   ('spitter_seed', 25),
+  ('split_rosehip', 5),
   ('spore_sac', 38),
   ('steel_bar', 25),
   ('steel_belt', 55),
@@ -3556,6 +3595,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('yew_crossbow_true', 103),
   ('yew_log', 9),
   ('yew_plank', 27),
+  ('yew_plume', 7),
   ('yew_spellbook', 82),
   ('yew_staff', 103),
   ('yew_staff_fine', 154),
@@ -3623,17 +3663,17 @@ insert into public.hr_boss_halls (hall_id, hunt_id, monster_id, key_item, limit_
 do $$
 declare v_role text; v_t text;
 begin
-  if (select count(*) from public.hr_hunt_action_ids) <> 37
+  if (select count(*) from public.hr_hunt_action_ids) <> 43
      or exists (select 1 from public.hr_hunt_action_ids where type = 'attack_with_item' and (id like '%\_rune' or id like '%\_whetstone'))
      or exists (select 1 from public.hr_hunt_action_ids a where not (a.type = 'attack_with_item' and a.id = 'loaded')
                  and not exists (select 1 from public.hr_items i where i.item_id = a.id)
                  and not exists (select 1 from public.hr_hunt_basic_supplies b where b.basic_id = a.id))
-     or (select count(*) from public.hr_hunt_supplies) <> 62
-     or (select count(*) from public.hr_hunt_travel) <> 224
+     or (select count(*) from public.hr_hunt_supplies) <> 68
+     or (select count(*) from public.hr_hunt_travel) <> 236
      or (select count(*) from public.hr_hunt_limits) <> 46
      or (select count(*) from public.hr_hunt_end_reasons) <> 23
-     or (select count(*) from public.hr_hunt_vendor_value) <> 1410
-     or (select count(*) from public.hr_hunt_basic_supplies) <> 48
+     or (select count(*) from public.hr_hunt_vendor_value) <> 1426
+     or (select count(*) from public.hr_hunt_basic_supplies) <> 53
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)
      or exists (select 1 from public.hr_hunt_basic_supplies where kind <> 'ammo' and sheaf <> 1)
@@ -3642,15 +3682,15 @@ begin
      or (select count(*) from public.hr_hunt_resumable_kinds) <> 3
      or (select count(*) from public.hr_hunt_lanes) <> 4
      or (select count(*) from public.hr_hunt_set_options) <> 10
-     or (select count(*) from public.hr_hunt_kill_bounds) <> 219
-     or (select count(*) from public.hr_hunt_abilities) <> 67
-     or (select count(*) from public.hr_hunt_grounds) <> 35
+     or (select count(*) from public.hr_hunt_kill_bounds) <> 229
+     or (select count(*) from public.hr_hunt_abilities) <> 38
+     or (select count(*) from public.hr_hunt_grounds) <> 37
      or (select count(*) from public.hr_hunt_grounds where density_max is null) <> 0
-     or (select count(*) from public.hr_hunt_ground_spawns) <> 119
-     or (select count(*) from public.hr_hunt_roster) <> 104
+     or (select count(*) from public.hr_hunt_ground_spawns) <> 129
+     or (select count(*) from public.hr_hunt_roster) <> 114
      or (select count(*) from public.hr_hunt_world_shape) <> 1
      or (select count(*) from public.hr_premium_login_reward) <> 1
-     or (select count(*) from public.hr_hunt_weapons) <> 291
+     or (select count(*) from public.hr_hunt_weapons) <> 293
      or (select count(*) from public.hr_hunt_weapon_roles) <> 12
      or (select count(*) from public.hr_hunt_roles) <> 0
      or (select count(*) from public.hr_hunt_shields) <> 14
@@ -3671,11 +3711,11 @@ begin
     raise exception 'a hunt ground''s ends_at_level is not hunt-grounds.js endsAtLevel'; end if;
   -- Every ground's respawn is the data's (the settle's kill bound reads it: 2027-02-09, the Cellar at 32 s).
   if exists (select 1 from public.hr_hunt_grounds g where (g.ground_id, g.respawn_ms) not in
-               (('ash_gardens', 60000), ('bellstone_cut', 60000), ('charwood', 60000), ('cobalt_delvings', 60000), ('coppercap_warrens', 90000), ('coppercap_warrens_called', 600000), ('gallowgate', 60000), ('hasks_ford', 60000), ('krells_hold', 60000), ('krells_hold_hall', 600000), ('lime_kilns', 60000), ('meadowbrook_thicket', 60000), ('mill_cellar', 32000), ('mill_pond', 15000), ('millrace_sewer', 90000), ('millrace_sewer_called', 600000), ('mosslight_glade', 60000), ('muster_barrows', 90000), ('pyre_field', 60000), ('sallow_moss', 60000), ('the_burning_tower', 4000), ('the_icehouse', 60000), ('the_slake', 60000), ('the_tanyards', 60000), ('training_house_defense', 10000), ('training_house_magic', 10000), ('training_house_melee', 10000), ('training_house_ranged', 10000), ('training_yard_defense', 10000), ('training_yard_magic', 10000), ('training_yard_melee', 10000), ('training_yard_ranged', 10000), ('unmarked_bone_wing', 4000), ('unmarked_flooded_wing', 4000), ('wickstead', 60000))) then
+               (('ash_gardens', 60000), ('bellstone_cut', 60000), ('charwood', 60000), ('cobalt_delvings', 60000), ('coppercap_warrens', 90000), ('coppercap_warrens_called', 600000), ('gallowgate', 60000), ('greenfire_smelter', 60000), ('hasks_ford', 60000), ('krells_hold', 60000), ('krells_hold_hall', 600000), ('lime_kilns', 60000), ('meadowbrook_thicket', 60000), ('mill_cellar', 32000), ('mill_pond', 15000), ('millrace_sewer', 90000), ('millrace_sewer_called', 600000), ('mosslight_glade', 60000), ('muster_barrows', 90000), ('pyre_field', 60000), ('quickthorn_maze', 60000), ('sallow_moss', 60000), ('the_burning_tower', 4000), ('the_icehouse', 60000), ('the_slake', 60000), ('the_tanyards', 60000), ('training_house_defense', 10000), ('training_house_magic', 10000), ('training_house_melee', 10000), ('training_house_ranged', 10000), ('training_yard_defense', 10000), ('training_yard_magic', 10000), ('training_yard_melee', 10000), ('training_yard_ranged', 10000), ('unmarked_bone_wing', 4000), ('unmarked_flooded_wing', 4000), ('wickstead', 60000))) then
     raise exception 'a hunt ground''s respawn_ms is not hunt-grounds.js respawnMs'; end if;
   -- THE KILL BOUND'S BASE is the room as built for every group (Tyler 2026-11-11): every ground's spawns, as generated.
   if exists (select 1 from public.hr_hunt_grounds g where (g.ground_id, g.pockets, g.spawns) not in
-               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('hasks_ford', 6, 12), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 2, 5), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
+               (('ash_gardens', 6, 13), ('bellstone_cut', 6, 13), ('charwood', 6, 16), ('cobalt_delvings', 6, 13), ('coppercap_warrens', 6, 18), ('coppercap_warrens_called', 1, 4), ('gallowgate', 6, 13), ('greenfire_smelter', 6, 12), ('hasks_ford', 6, 12), ('krells_hold', 5, 10), ('krells_hold_hall', 1, 4), ('lime_kilns', 6, 13), ('meadowbrook_thicket', 6, 13), ('mill_cellar', 2, 5), ('mill_pond', 1, 3), ('millrace_sewer', 6, 19), ('millrace_sewer_called', 1, 4), ('mosslight_glade', 6, 13), ('muster_barrows', 7, 23), ('pyre_field', 6, 12), ('quickthorn_maze', 6, 12), ('sallow_moss', 6, 13), ('the_burning_tower', 1, 5), ('the_icehouse', 6, 13), ('the_slake', 6, 12), ('the_tanyards', 6, 13), ('training_house_defense', 1, 1), ('training_house_magic', 1, 1), ('training_house_melee', 1, 1), ('training_house_ranged', 1, 1), ('training_yard_defense', 1, 1), ('training_yard_magic', 1, 1), ('training_yard_melee', 1, 1), ('training_yard_ranged', 1, 1), ('unmarked_bone_wing', 1, 5), ('unmarked_flooded_wing', 1, 5), ('wickstead', 6, 12))) then
     raise exception 'a hunt ground''s spawns is not its rows as built (no party pull on Normal)'; end if;
   -- The world fields the party section reads by name are all there, at the generator's positions.
   if (select fields from public.hr_hunt_world_shape) is distinct from '{"unit":{"id":0,"side":1,"kind":2,"pocket":3,"alive":4,"hp":5,"maxHp":6,"target":7,"home":8,"x":9,"y":10,"fx":11,"fy":12,"prog":13,"speed":14,"dir":15,"goal":16,"path":17,"waitMs":18,"repathMs":19,"spot":20,"holdMs":21,"role":22,"dist":23,"chase":24,"tmode":25,"queued":26,"aiMs":27,"deadMs":28,"hpMilli":29,"stance":30,"acc":31,"maxHit":32,"def":33,"element":34,"swingLeftMs":35,"spellCds":36,"cast":37,"mana":38,"maxMana":39,"manaMilli":40,"regenPm":41,"lanes":42,"cds":43,"shield":44,"shieldBy":45,"markPm":46,"markUntil":47,"lastMove":48,"openOn":49,"openPm":50,"statuses":51,"laneAt":52,"otHp":53,"otMana":54,"ruleHold":55,"ruleWait":56,"fightMs":57,"took":58,"leechMilli":59},"world":{"ground":0,"swing":1,"leader":2,"trail":3,"leaderLast":4,"hold":5,"holdNext":6,"phase":7,"routeIdx":8,"phaseMs":9,"regroupNext":10,"runs":11,"nextId":12,"density":13,"killAt":14,"fightAt":15,"xpGroup":16,"rareWon":17,"risk":18,"danger":19,"climb":20,"clean":21,"low":22,"cool":23,"lowHero":24,"lowBy":25}}'::jsonb
@@ -3707,45 +3747,28 @@ begin
    where a.takes is not null and exists (select 1 from public.hr_hunt_abilities b where b.ability_id <> a.ability_id
            and (b.ability_id = a.takes or b.takes = a.takes) and b.disciplines && a.disciplines);
   if v_t is not null then raise exception 'a weapon type holds two answers to one old move: %', v_t; end if;
-  -- PAIR (2026-12-23): one early ability and one later, of one weapon type; the early one is no later one itself.
-  select string_agg(a.ability_id, ', ') into v_t from public.hr_hunt_abilities a
-   where a.pair is not null and (not exists (select 1 from public.hr_hunt_abilities b where b.ability_id = a.pair and b.pair is null and b.disciplines = a.disciplines)
-           or exists (select 1 from public.hr_hunt_abilities c where c.pair = a.pair and c.ability_id <> a.ability_id));
-  if v_t is not null then raise exception 'no pair of one weapon type''s two abilities: %', v_t; end if;
   -- THE AREA ABILITIES AND THE PARTY HEALS (2027-04-15; src/data/abilities.js AREA_TARGETS and target 'party'): each is in the bar's vocabulary,
   -- active, on the lane, disciplines, rune and ammo the data names, so the bar check accepts a slot naming one (Turning Cut, Raking Shot,
   -- Hoarfrost and Spring Tide among them).
   select want.ability_id into v_t from (values
-    ('arrowfall', 'offense', array['ranged']::text[], null::text, 3),
-    ('caltrops', 'offense', array['crossbow']::text[], null::text, 1),
     ('circle_of_renewal', 'heal', array['restoration']::text[], 'chalked_water_rune', 0),
     ('clear_spring', 'heal', array['restoration']::text[], 'chalked_water_rune', 0),
     ('cross_cut', 'offense', array['sword']::text[], null::text, 0),
-    ('ember_bed', 'offense', array['destruction']::text[], 'chalked_fire_rune', 0),
     ('fireball', 'offense', array['destruction']::text[], 'chalked_fire_rune', 0),
     ('firepot', 'offense', array['crossbow']::text[], 'chalked_fire_rune', 1),
     ('flame_volley', 'offense', array['ranged']::text[], 'chalked_fire_rune', 3),
     ('frost_slam', 'support', array['shield']::text[], 'chalked_ice_rune', 0),
     ('gash', 'offense', array['dual_axe']::text[], 'chalked_rupture_rune', 0),
     ('green_sickness', 'offense', array['restoration']::text[], 'chalked_poison_rune', 0),
-    ('hailfall', 'offense', array['destruction']::text[], 'chalked_ice_rune', 0),
-    ('half_moon', 'offense', array['sword']::text[], null::text, 0),
     ('harrow', 'offense', array['dual_axe']::text[], null::text, 0),
-    ('held_breath', 'support', array['restoration']::text[], 'chalked_water_rune', 0),
     ('hoarfrost', 'offense', array['destruction']::text[], 'chalked_ice_rune', 0),
-    ('hush', 'support', array['destruction']::text[], null::text, 0),
-    ('limepot', 'offense', array['crossbow']::text[], 'chalked_poison_rune', 1),
     ('lunge', 'offense', array['sword']::text[], null::text, 0),
-    ('nettle_field', 'offense', array['restoration']::text[], 'chalked_poison_rune', 0),
-    ('quake_line', 'offense', array['club']::text[], null::text, 0),
     ('raking_shot', 'offense', array['ranged']::text[], null::text, 2),
     ('red_harvest', 'offense', array['dual_axe']::text[], null::text, 0),
-    ('rime_volley', 'offense', array['ranged']::text[], 'chalked_ice_rune', 3),
     ('shelter', 'support', array['shield']::text[], 'chalked_earth_rune', 0),
     ('skewer', 'offense', array['crossbow']::text[], null::text, 1),
     ('spring_tide', 'heal', array['restoration']::text[], 'chalked_water_rune', 0),
-    ('turning_cut', 'offense', array['club']::text[], null::text, 0),
-    ('windrow', 'offense', array['dual_axe']::text[], null::text, 0)
+    ('turning_cut', 'offense', array['club']::text[], null::text, 0)
   ) want (ability_id, lane, disciplines, rune, ammo)
    where not exists (select 1 from public.hr_hunt_abilities a where a.ability_id = want.ability_id and a.active and a.lane = want.lane
                        and a.disciplines = want.disciplines and a.rune is not distinct from want.rune and a.ammo = want.ammo)
@@ -4085,6 +4108,40 @@ begin
     ('gallowgate', 'wolfram_shield', 1),
     ('gallowgate', 'wolfram_sword', 1),
     ('gallowgate', 'wolfram_warhammer', 1),
+    ('greenfire_smelter', 'boarhide_belt', 1),
+    ('greenfire_smelter', 'boarhide_body', 1),
+    ('greenfire_smelter', 'boarhide_boots', 1),
+    ('greenfire_smelter', 'boarhide_gloves', 1),
+    ('greenfire_smelter', 'boarhide_helmet', 1),
+    ('greenfire_smelter', 'boarhide_pants', 1),
+    ('greenfire_smelter', 'bones', 1),
+    ('greenfire_smelter', 'cache_greenfire_smelter', 1),
+    ('greenfire_smelter', 'coal', 1),
+    ('greenfire_smelter', 'coalers_scarf', 1),
+    ('greenfire_smelter', 'copper_ore', 1),
+    ('greenfire_smelter', 'crucible_handle', 1),
+    ('greenfire_smelter', 'furnace_hinge', 1),
+    ('greenfire_smelter', 'greenfire_wand', 1),
+    ('greenfire_smelter', 'magic_essence', 1),
+    ('greenfire_smelter', 'scholar_belt', 1),
+    ('greenfire_smelter', 'scholar_body', 1),
+    ('greenfire_smelter', 'scholar_boots', 1),
+    ('greenfire_smelter', 'scholar_gloves', 1),
+    ('greenfire_smelter', 'scholar_helmet', 1),
+    ('greenfire_smelter', 'scholar_pants', 1),
+    ('greenfire_smelter', 'slag_glass', 1),
+    ('greenfire_smelter', 'smelters_ring', 1),
+    ('greenfire_smelter', 'smelters_tongs', 1),
+    ('greenfire_smelter', 'steel_belt', 1),
+    ('greenfire_smelter', 'steel_boots', 1),
+    ('greenfire_smelter', 'steel_gauntlets', 1),
+    ('greenfire_smelter', 'steel_helm', 1),
+    ('greenfire_smelter', 'steel_platebody', 1),
+    ('greenfire_smelter', 'steel_platelegs', 1),
+    ('greenfire_smelter', 'willow_longbow', 1),
+    ('greenfire_smelter', 'willow_spellbook', 1),
+    ('greenfire_smelter', 'willow_staff', 1),
+    ('greenfire_smelter', 'willow_wand', 1),
     ('hasks_ford', 'big_bones', 1),
     ('hasks_ford', 'boarhide_belt', 1),
     ('hasks_ford', 'boarhide_body', 1),
@@ -4404,6 +4461,37 @@ begin
     ('pyre_field', 'yew_spellbook', 1),
     ('pyre_field', 'yew_staff', 1),
     ('pyre_field', 'yew_wand', 1),
+    ('quickthorn_maze', 'adept_belt', 1),
+    ('quickthorn_maze', 'adept_body', 1),
+    ('quickthorn_maze', 'adept_boots', 1),
+    ('quickthorn_maze', 'adept_gloves', 1),
+    ('quickthorn_maze', 'adept_helmet', 1),
+    ('quickthorn_maze', 'adept_pants', 1),
+    ('quickthorn_maze', 'boxwood_horn', 1),
+    ('quickthorn_maze', 'cache_quickthorn_maze', 1),
+    ('quickthorn_maze', 'hawthorn_sprig', 1),
+    ('quickthorn_maze', 'iron_bar', 1),
+    ('quickthorn_maze', 'iron_belt', 1),
+    ('quickthorn_maze', 'iron_boots', 1),
+    ('quickthorn_maze', 'iron_gauntlets', 1),
+    ('quickthorn_maze', 'iron_hatchets', 1),
+    ('quickthorn_maze', 'iron_helm', 1),
+    ('quickthorn_maze', 'iron_platebody', 1),
+    ('quickthorn_maze', 'iron_platelegs', 1),
+    ('quickthorn_maze', 'magic_essence', 1),
+    ('quickthorn_maze', 'maze_ticket', 1),
+    ('quickthorn_maze', 'oak_wand', 1),
+    ('quickthorn_maze', 'rose_wreath', 1),
+    ('quickthorn_maze', 'silk_thread', 1),
+    ('quickthorn_maze', 'sir_yews_sword', 1),
+    ('quickthorn_maze', 'split_rosehip', 1),
+    ('quickthorn_maze', 'studded_belt', 1),
+    ('quickthorn_maze', 'studded_body', 1),
+    ('quickthorn_maze', 'studded_boots', 1),
+    ('quickthorn_maze', 'studded_gloves', 1),
+    ('quickthorn_maze', 'studded_helmet', 1),
+    ('quickthorn_maze', 'studded_pants', 1),
+    ('quickthorn_maze', 'yew_plume', 1),
     ('sallow_moss', 'bog_oak_root', 1),
     ('sallow_moss', 'bones', 1),
     ('sallow_moss', 'cache_sallow_moss', 1),
@@ -5117,6 +5205,14 @@ begin
     ('wolfram_warhammer_true'),
     ('wolfram_warhammer_heavy'),
     ('wolfram_warhammer_fine'),
+    ('cache_greenfire_smelter'),
+    ('coalers_scarf'),
+    ('crucible_handle'),
+    ('furnace_hinge'),
+    ('greenfire_wand'),
+    ('slag_glass'),
+    ('smelters_ring'),
+    ('smelters_tongs'),
     ('cache_hasks_ford'),
     ('ford_weed'),
     ('ledger_leaf'),
@@ -5580,6 +5676,14 @@ begin
     ('shroud_pin'),
     ('warrant_seal'),
     ('wraith_veil'),
+    ('boxwood_horn'),
+    ('cache_quickthorn_maze'),
+    ('hawthorn_sprig'),
+    ('maze_ticket'),
+    ('rose_wreath'),
+    ('sir_yews_sword'),
+    ('split_rosehip'),
+    ('yew_plume'),
     ('bog_oak_root'),
     ('cache_sallow_moss'),
     ('dawn_belt'),

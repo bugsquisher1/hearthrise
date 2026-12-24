@@ -91,18 +91,24 @@ function wordsOfKeys(keys) {
   return said.charAt(0).toUpperCase() + said.slice(1);
 }
 
+/* What fires ammo `it`, in words: "Crossbow" for a bolt, "Bow" for an arrow (hunt-roles.js shootsItem, items.js firedBy). '' for no shot. */
+function shootersOf(it) {
+  const roles = Object.keys(HUNT_ROLES).filter((r) => shootsItem(r, it));
+  return roles.length && it.firedBy ? wordsOfKeys([it.firedBy]) : weaponsOf(roles);
+}
+
 /* WHAT THE WORN WEAPON CAN SHOOT, in words: the engine's own rule (hunt-roles.js shootsItem; damage.js pickShot
    passes over any other item, Andy 2026-10-23: a bow loosed Copper Whetstones from an attack slot). '' when the
    hero's weapon (the server's role) can shoot the slot's item, or the slot is no item attack. A whetstone and a
    rune are no one's shot (the server refuses either in an attack slot: 2027-01-13-slot-truth.sql). A shot the weapon can
    loose whose skill the hero is under waits (abilities.js shotLine; SAY WHY, Tyler 2026-10-25): `skills` is the server's. */
-function shotProblem(a, role, skills) {
+function shotProblem(a, role, skills, arm = null) {
   if (!a || a.type !== 'attack_with_item' || own(ATTACK_KINDS, a.id)) return '';
   const it = ITEMS[a.id];
-  if (shootsItem(role, it)) { const need = shortOf(a.id, skills, null); return need ? t('bar.shot_waits', { need: need.text }) : ''; }
+  if (shootsItem(role, it, arm)) { const need = shortOf(a.id, skills, null); return need ? t('bar.shot_waits', { need: need.text }) : ''; }
   if (it && it.reqSkill === 'melee') return t('bar.shot_whetstone');
   if (isRune(it)) return t('bar.shot_rune');
-  const by = weaponsOf(Object.keys(HUNT_ROLES).filter((r) => shootsItem(r, it)));
+  const by = shootersOf(it);
   if (!by) return t('bar.shot_nobody');
   return role && HUNT_ROLES[role] ? t('bar.shot_wrong_weapon', { weapons: by }) : t('bar.shot_no_weapon');
 }
@@ -111,8 +117,8 @@ function shotProblem(a, role, skills) {
     set (the server's discipline, hunt_settings.discipline) cannot cast, or the same for an attack item its
     weapon (the server's role, hunt_settings.role) cannot shoot or the hero's skill (`skills`, the server's) cannot use yet; '' otherwise.
     A warning, never a refusal (art spec §8): the bar is configured for whichever weapon the hero wields next. */
-export function weaponWarning(a, disc, role, skills) {
-  if (a && a.type === 'attack_with_item') return a.id ? shotProblem(a, role, skills) : '';
+export function weaponWarning(a, disc, role, skills, arm = null) {
+  if (a && a.type === 'attack_with_item') return a.id ? shotProblem(a, role, skills, arm) : '';
   const r = a && a.type === 'ability' ? ABILITIES[a.id] : null;
   if (!r || r.universal || (disc && r.disciplines.includes(disc))) return '';
   return t('bar.cast_wrong_weapon', { weapons: weaponsFor(r) });
@@ -130,7 +136,7 @@ const unlockHave = (r, skills) => (r && r.unlock && skills ? (skills[abilitySkil
  * a locked row can still be picked (the bar is set up for the next weapon).
  */
 export function rowNeed(a, ctx) {
-  const { discipline = null, role = null, skills = null } = ctx || {};
+  const { discipline = null, role = null, skills = null, arm = null } = ctx || {};
   const level = (skill, lv) => t('bar.row_need_level', { skill: skillName(skill), level: lv });
   if (a && a.type === 'ability' && ABILITIES[a.id]) {
     const r = ABILITIES[a.id];
@@ -142,7 +148,7 @@ export function rowNeed(a, ctx) {
   if (a && a.type === 'attack_with_item' && !own(ATTACK_KINDS, a.id) && ITEMS[a.id]) {
     const it = ITEMS[a.id];
     /* (the list offers only a shot some weapon looses: action-table.js tableOf) */
-    if (!shootsItem(role, it)) return weaponsOf(Object.keys(HUNT_ROLES).filter((k) => shootsItem(k, it)));
+    if (!shootsItem(role, it, arm)) return shootersOf(it);
     return shortOf(a.id, skills, null) ? level(it.reqSkill, it.reqLv) : null;
   }
   return null;
@@ -424,7 +430,7 @@ export function hasShot(set, bag, worn, skills) {
   const ids = new Set([worn]);
   for (const s of set.slots || []) if (s && !s.empty && s.enabled !== false && s.action.type === 'attack_with_item') ids.add(own(ATTACK_KINDS, s.action.id) ? worn : s.action.id);
   for (const id of ids) {
-    if (!id || !shootsItem(set.role, ITEMS[id]) || shortOf(id, skills, null)) continue;
+    if (!id || !shootsItem(set.role, ITEMS[id], set.arm) || shortOf(id, skills, null)) continue;
     if ((bag || []).some((l) => l && l.id === id && l.qty > 0)) return true;
     if (storeOn && storeOf({ type: 'attack_with_item', id }, set.store)) return true;
   }
@@ -512,8 +518,8 @@ export function reasonOf(sl, set, bag, hero, worn, skills, pack) {
     if (sl.why === 'store_off') return { code: 'store_off', text: t('bar.store_off'), glyph: 'uiChest', strike: true };
   }
   /* An attack item the worn weapon cannot shoot, or the hero's skill cannot use yet, never fires (the engine passes it over: damage.js pickShot). */
-  const shot = shotProblem(a, set && set.role, skills);
-  if (shot) return { code: shootsItem(set && set.role, ITEMS[a.id]) ? 'skill' : 'weapon', text: shot, glyph: 'uiLock', strike: true };
+  const shot = shotProblem(a, set && set.role, skills, set && set.arm);
+  if (shot) return { code: shootsItem(set && set.role, ITEMS[a.id], set && set.arm) ? 'skill' : 'weapon', text: shot, glyph: 'uiLock', strike: true };
   if (sl.usable === false) return SERVER;
   if (a.type === 'consume') return null;
   const n = Number.isInteger(sl.count) && !own(ATTACK_KINDS, a.id) ? sl.count : carried(a, bag);

@@ -108,7 +108,7 @@ export const COACH = {
   next_tamsins_rats: 'Aceite a Tarefa da Tamsin',
   next_enter: 'Entre em {ground}',
   next_enter_party: 'Entre em {ground} com o Grupo',
-  next_load_shot: 'Ponha Flechas na Barra de Ação',
+  next_load_shot: 'Ponha Munição na Barra de Ação',
   next_tamsin_owes: 'Receba da Tamsin',
   next_talent_point: 'Gaste os Pontos de Talento',
   next_stamina_low: 'Compre Tempo Extra de Caça',

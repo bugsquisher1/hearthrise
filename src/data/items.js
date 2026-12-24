@@ -185,13 +185,14 @@ export const ITEMS={
      enforced by the ammo-ladder guard in tests/recipe-yield-guard.mjs.
 
      b542: every ammo row carries a gate, so hr_items.req_lv is never NULL and the ammo guard can read one shape. */
-  /* Iron Bolts: against Iron Arrows (3/3) a bolt misses more and hits harder (1/4). */
-  iron_bolts:{n:'Iron Bolts',icon:'🏹',v:1,type:'ammo',slot:'ammo',tier:2,rarity:'uncommon',rangeAtkB:1,rangeStrB:4,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1],madeLv:15},
+  /* Iron Bolts: against Iron Arrows (3/3) a bolt misses more and hits harder (1/4). `firedBy`: a crossbow fires bolts only and a bow arrows
+     only (Tyler 2026-12-23; hunt-roles.js shootsItem); the other bolts are src/data/slot-ladders.js's. */
+  iron_bolts:{n:'Iron Bolts',icon:'🏹',v:1,type:'ammo',slot:'ammo',tier:2,rarity:'uncommon',rangeAtkB:1,rangeStrB:4,ammoPerShot:1,firedBy:'crossbow',reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1],madeLv:15},
   /* THE ARROW LADDER'S RUNG 2 (the bench cut, 09-crafting 4.13): band 1's arrow is its metal's, the Fletch Iron Arrows job's face, so it
      takes the rung the Barbed Arrows held (cut with the bench as a second arrow at one band): the rung's stats AND its gate (09 4.18 call 5;
-     tests/bands.mjs BD-10 holds every arrow's gate to its rung's). Under it a bow or a crossbow shoots the free Bronze Arrows
-     (hunt-roles.js shootsItem: any Ranged ammo), so no new Ranger buys a shot it does not need. */
-  iron_arrows:{n:'Iron Arrows',icon:'🏹',v:1,type:'ammo',slot:'ammo',tier:2,rarity:'uncommon',rangeAtkB:3,rangeStrB:3,ammoPerShot:1,reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1],madeLv:15},
+     tests/bands.mjs BD-10 holds every arrow's gate to its rung's). Under it a bow shoots the free Bronze
+     Arrows and a crossbow the free Bronze Bolts (hunt-roles.js shootsItem), so no new Ranger buys a shot it does not need. */
+  iron_arrows:{n:'Iron Arrows',icon:'🏹',v:1,type:'ammo',slot:'ammo',tier:2,rarity:'uncommon',rangeAtkB:3,rangeStrB:3,ammoPerShot:1,firedBy:'bow',reqSkill:'ranged',reqLv:SUPPLY_GATES.ranged[1],madeLv:15},
   iron_ore:{n:'Iron Ore',icon:'⬜',v:10},
   normal_log:{n:'Normal Log',icon:'🪵',v:8},oak_log:{n:'Oak Log',icon:'🪵',v:10},
   willow_log:{n:'Willow Log',icon:'🪵',v:15},maple_log:{n:'Maple Log',icon:'🪵',v:15},

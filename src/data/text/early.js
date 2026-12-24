@@ -23,7 +23,7 @@ export const EARLY_TEXT = Object.freeze({
   way_healer: 'Staff',
   does_healer: 'Restores the party\'s health. Uses mana and runes.',
   way_ranger: 'Bow and Crossbow',
-  does_ranger: 'Deals damage from range. Bronze Arrows are free.',
+  does_ranger: 'Deals damage from range. Bronze Arrows and Bolts are free.',
   way_mage: 'Wand and Spellbook',
   does_mage: 'Deals fire and frost damage from range. Uses mana and runes.',
   way_club: 'Club',

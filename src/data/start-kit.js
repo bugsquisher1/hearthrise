@@ -158,6 +158,7 @@ export const ACCOUNT_KIT = Object.freeze({
 export const HERO_KIT = Object.freeze({
   cooked_shrimp: 150,
   bronze_arrows: 50,
+  bronze_bolts: 50,
   coarse_whetstone: 10,
 });
 

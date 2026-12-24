@@ -223,7 +223,7 @@ export const COACH_TEXT = Object.freeze({
   next_tamsins_rats: 'Take Tamsin\'s Task',
   next_enter: 'Enter {ground}',
   next_enter_party: 'Enter {ground} as a Party',
-  next_load_shot: 'Load Arrows',
+  next_load_shot: 'Load Ammo',
   next_tamsin_owes: 'Collect from Tamsin',
   next_talent_point: 'Spend Talent Points',
   next_stamina_low: 'Buy Extra Hunting Time',

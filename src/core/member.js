@@ -24,6 +24,7 @@ import { newHuntSession, takeLine } from './action-rules.js';
 import { makeGoalCounter, makeBestiaryCounter, makeCollectionCounter } from './goals.js';
 import { MONSTERS } from '../data/monsters.js';
 import { honeOf, honeWornAt, ammoPerShot } from './ammo.js';
+import { shotArmOf } from '../data/hunt-roles.js';
 import { armourValues, steadyPmOf } from './mitigation.js';
 import { isRune } from '../data/runes.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
@@ -447,7 +448,9 @@ export function memberSide(mi, ctx) {
         ...(Array.isArray(h.wornImbues) && h.wornImbues.length ? { wornImbues: h.wornImbues } : {}),
         /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js; hunt-spawn.js heroSetup): DARK, only on a hero handed one */
         ...(typeof h.wornSignature === 'string' && h.wornSignature ? { wornSignature: h.wornSignature } : {}),
-        actionSet: h.actionSet || 'hunt', range: h.range || 1, ammo: equipment.ammo || null },
+        actionSet: h.actionSet || 'hunt', range: h.range || 1, ammo: equipment.ammo || null,
+        /* THE WEAPON THAT SHOOTS (hunt-roles.js shotArmOf): a crossbow fires bolts alone, a bow arrows alone; null shoots nothing */
+        arm: shotArmOf(items && equipment.weapon ? items[equipment.weapon] : null) },
     },
   };
 }

@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1952-late-abilities-metrics.sql — THE LAST-ABILITY CONDITION AND ANOTHER WEAPON'S HAND KNOW THE LATE ABILITIES (claude/project-thread-b3aj5x, 2026-12-23).
+-- supabase/migrations/1964-late-abilities-metrics.sql — THE LAST-ABILITY CONDITION AND ANOTHER WEAPON'S HAND KNOW THE LATE ABILITIES (claude/project-thread-b3aj5x, 2026-12-23).
 --
--- STATUS: supabase/migration-notes/1952-late-abilities-metrics.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1950-late-abilities-hunt-sessions-catalogue.generated.sql (the vocabulary).
+-- STATUS: supabase/migration-notes/1964-late-abilities-metrics.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1962-late-abilities-hunt-sessions-catalogue.generated.sql (the vocabulary).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- WHY: every weapon type gains its late abilities, twenty-nine in all (owner 2026-12-23). "Last Ability" on a slot may name any ability a weapon holds, and
@@ -17,7 +17,7 @@
 do $mig$
 begin
   if not exists (select 1 from public.hr_hunt_abilities where ability_id = 'ember_dart') then
-    raise exception 'PRECONDITION: apply 1950-late-abilities-hunt-sessions-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: apply 1962-late-abilities-hunt-sessions-catalogue.generated.sql first'; end if;
 end $mig$;
 
 delete from public.hr_hunt_condition_metrics;

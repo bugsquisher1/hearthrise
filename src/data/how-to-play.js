@@ -61,7 +61,7 @@ export const STARTER_PICKS = Object.freeze([
      fuel spells only: src/data/hunt-roles.js SHOT_SKILL). Their own disciplines (src/data/abilities.js): two axes bleed, the club crushes. */
   pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', null),
   pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Recommended' }),
-  pick('ranger', 'Bow and Crossbow', 'Shoots from range', 'Free Bronze Arrows'),
+  pick('ranger', 'Bow and Crossbow', 'Shoots from range', 'Free Bronze Arrows and Bolts'),
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
      number is said until one is measured */
   pick('mage', 'Wand and Spellbook', 'Casts spells', 'Uses mana and drinks', {
@@ -82,7 +82,7 @@ export const HOW_YOU_FIGHT = Object.freeze([
   style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or Club',
     'Hits hardest, up close', null),
   style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or Crossbow',
-    'Shoots from range', 'Free Bronze Arrows'),
+    'Shoots from range', 'Free Bronze Arrows and Bolts'),
   style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and Spellbook',
     'Casts spells', 'Uses mana and drinks'),
   style('heal', 'healer', ['practice_staff'], 'Staff',

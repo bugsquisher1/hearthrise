@@ -9,7 +9,7 @@ const CARD = ['south', 'east', 'north', 'west'], ALL = [...CARD, 'south-east', '
 const fs = which === 'all' ? ALL : which === 'card' ? CARD : which.split(','), c = P[clip];
 const before = await guard();
 const out = await Promise.allSettled(fs.map(async (f) => {
-  const r = await post('/animate-with-text-v3', { first_frame: b64(`${look}/rot/${c.from || "final"}/${f}.png`), ...(c.end ? { last_frame: b64(`${look}/${c.end}/${f}.png`) } : {}), action: (c.dirs?.[f] || c.action) + ' ' + P.keep, frame_count: c.n || 8, no_background: true, seed: +seed });
+  const r = await post('/animate-with-text-v3', { first_frame: b64(`${look}/rot/${c.from || "final"}/${f}.png`), ...(c.end ? { last_frame: b64(`${look}/${c.end}/${f}.png`) } : {}), action: (c.dirs?.[f] || c.action) + ' ' + (c.keep || P.keep), frame_count: c.n || 8, no_background: true, seed: +seed });
   appendFileSync('jobs.log', `${look} ${clip}${tag ? '-' + tag : ''} ${f} ${seed} ${r.background_job_id}\n`); // written before anything can fail, so a paid clip can always be fetched again
   const j = await job(r.background_job_id), ims = j.last_response?.images || [];
   if (!ims.length) throw new Error(f + ' no images ' + JSON.stringify(j.last_response).slice(0, 200));

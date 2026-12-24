@@ -6299,5 +6299,767 @@
     }
    }
   ]
+ },
+ {
+  "what": "clip mosslight_stalker hit  south east north west south-east south-west north-east north-west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.9520768217468
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.6299212431269
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "3b01f688-938e-46d0-b2f6-965a9448ab21",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014369630912939708
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "0b3f7ae5-b9a1-40d1-a828-4bd860bfde6b",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014270840406417847
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "ac6c1525-af1a-420a-9d75-1c73c9a095e7",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013737671772638956
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "61ba9fc8-e3f6-4482-bdce-58cf9f03a4bc",
+    "usage": {
+     "type": "usd",
+     "usd": 0.015003283970885807
+    }
+   },
+   {
+    "f": "south-east",
+    "n": 9,
+    "job": "a154c688-2ba6-4d28-bf4d-1587e7ff71a0",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013495596852567461
+    }
+   },
+   {
+    "f": "south-west",
+    "n": 9,
+    "job": "62f4cc1d-a48c-4617-b9d1-e1bb897f2f8a",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01379975351360109
+    }
+   },
+   {
+    "f": "north-east",
+    "n": 9,
+    "job": "c2aef7ed-8c82-4463-a9f7-b6ca54f35424",
+    "usage": {
+     "type": "usd",
+     "usd": 0.015089932872189415
+    }
+   },
+   {
+    "f": "north-west",
+    "n": 9,
+    "job": "632cef90-af8b-4b8a-8f6c-7c31da902c8e",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013749540044201744
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip barrow_king hit  south east north west south-east south-west north-east north-west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.9520768217468
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.609248472938
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "6d5f2c74-dd10-4e86-b0bf-362723485ce3",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013791534821192424
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "236fa53d-f2fa-4cdd-80d3-08e44487b826",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013655040449566311
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "76a745c9-8732-47e0-88e1-32a0b7299834",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013897264924314288
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "e59f7b10-63ab-4b62-be11-bd742062189e",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013498442749182382
+    }
+   },
+   {
+    "f": "south-east",
+    "n": 9,
+    "job": "b8df39b5-b10b-45bb-9a3d-feb1adf0be6f",
+    "usage": {
+     "type": "usd",
+     "usd": 0.020672770188914405
+    }
+   },
+   {
+    "f": "south-west",
+    "n": 9,
+    "job": "f4d238bc-240e-4056-b840-513b8f01729b",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014014342407385508
+    }
+   },
+   {
+    "f": "north-east",
+    "n": 9,
+    "job": "f505c398-3f39-4057-a588-643a3faee9d7",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013803096565935346
+    }
+   },
+   {
+    "f": "north-west",
+    "n": 9,
+    "job": "7defde0f-02f7-4bf4-a32b-e7e06d2076c0",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014297389838430617
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip barrow_king idle  south east north west south-east south-west north-east north-west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.609248472938
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.3721940993426
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "9b9b879c-01c2-48ef-af28-0297239ef0a7",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01401218851407369
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "6da5215d-d072-4c7b-b8f1-662dea194812",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014310118907027774
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "e41233ed-416d-43fc-bdca-828394412da2",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014612476693259345
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "79bfd932-ba0d-4f6c-b6ec-51cb1dd27307",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013634881721602547
+    }
+   },
+   {
+    "f": "south-east",
+    "n": 9,
+    "job": "b7ee8d0c-e7d1-4e10-be16-40f223ebaa8b",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014210069888167911
+    }
+   },
+   {
+    "f": "south-west",
+    "n": 9,
+    "job": "d16845e8-c177-4c60-9134-f0fafa11cc1e",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01377926058239407
+    }
+   },
+   {
+    "f": "north-east",
+    "n": 9,
+    "job": "0daf8bcb-f776-4ae8-9b4a-526e8aa6ae11",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013809718973106809
+    }
+   },
+   {
+    "f": "north-west",
+    "n": 9,
+    "job": "d3553b7b-112f-4ece-805a-06d687bd8065",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013830022341675229
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip pyre_sworn death  south east north west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.609248472938
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.1942915498638
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "fa56fc1a-18be-4ac6-876c-dd057fbe2ff3",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013541178206602732
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "9a31ac1d-f201-4766-ac29-944ad007408b",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013509798195627
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "8b633501-c754-4ecc-a54b-4a5abd0d9868",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014183176934719086
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "c9269338-c815-4cc2-ad40-b640947cfff4",
+    "usage": {
+     "type": "usd",
+     "usd": 0.018045468641652
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip pyre_sworn idle  south east north west south-east south-west north-east north-west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.609248472938
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.1942915498638
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "c5062092-f16a-40cf-8436-4737a644e391",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013961100849840376
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "5f213c9b-78ec-4581-b8f3-5e8781634f7f",
+    "usage": {
+     "type": "usd",
+     "usd": 0.015129781173335181
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "9c5fe5dc-b51d-4de6-b6a5-3908005747c2",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013714809517065683
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "13ec3a1a-677b-4bd7-83b4-d0dda2963a19",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01578373579184214
+    }
+   },
+   {
+    "f": "south-east",
+    "n": 9,
+    "job": "175c903d-2f19-42c3-895f-053bfb0ab9f2",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014178073068459827
+    }
+   },
+   {
+    "f": "south-west",
+    "n": 9,
+    "job": "682b0748-e437-459c-a83d-84d279d13f00",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013733862486150529
+    }
+   },
+   {
+    "f": "north-east",
+    "n": 9,
+    "job": "d4457d7a-4027-468a-97f2-c5ffd770439e",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013678331666522556
+    }
+   },
+   {
+    "f": "north-west",
+    "n": 9,
+    "job": "60eda104-7a50-4c54-bffb-a20b09baf2ad",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014310176253318787
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip barrow_king death  south east north west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.609248472938
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.1009235396806
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "27b0622c-99ff-4d3e-b69d-7788d544d67b",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013691114975346459
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "9e3e9b7d-54b1-4ae7-9fae-ee53a251d912",
+    "usage": {
+     "type": "usd",
+     "usd": 0.018153054085042742
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "1a96ff26-90fa-4edc-8e69-603136c98222",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013895658903651766
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "6a378b77-feba-4933-bb51-82f2009a7038",
+    "usage": {
+     "type": "usd",
+     "usd": 0.02106033589442571
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip mosslight_stalker idle  south east north west south-east south-west north-east north-west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.609248472938
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.1009235396806
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "2da85171-cbef-464b-a6fe-19f6e6fd189c",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013695041782326169
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "446a74cf-4f10-458e-9a98-1bd2481094a4",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01396645881070031
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "227e9f2b-3a39-41db-b4b0-f58fa0cfedc2",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013792495800389184
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "5ff38498-e7aa-4c8e-b33e-0ce24fe0cb0f",
+    "usage": {
+     "type": "usd",
+     "usd": 0.015061719795068105
+    }
+   },
+   {
+    "f": "south-east",
+    "n": 9,
+    "job": "b506fa32-6646-4461-899c-73def7b2cdf6",
+    "usage": {
+     "type": "usd",
+     "usd": 0.015340219298998516
+    }
+   },
+   {
+    "f": "south-west",
+    "n": 9,
+    "job": "37b36563-c9e6-4eea-9f1d-d7c868db14d2",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013999580674701266
+    }
+   },
+   {
+    "f": "north-east",
+    "n": 9,
+    "job": "f037eac2-3fa2-442c-bf51-936382ffb7f8",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014190096550517612
+    }
+   },
+   {
+    "f": "north-west",
+    "n": 9,
+    "job": "ef813773-0fdf-429c-b0c3-c2edc733c6ab",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014028011871708764
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip mosslight_stalker death  south east north west",
+  "seed": 5,
+  "before": {
+   "gens": 0,
+   "usd": 17.609248472938
+  },
+  "after": {
+   "gens": 0,
+   "usd": 17.0806939234559
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "f59d998a-8749-456d-844c-af7ba0a0ba5b",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013716057969464197
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "35f71689-808b-49ef-9a13-d5a151eba0fe",
+    "usage": {
+     "type": "usd",
+     "usd": 0.020229616224765778
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "d7dfd572-03d5-44b5-a089-f6af4c5b36cf",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01377189017004437
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "9734cd7c-ede9-4220-b2e4-a794991860b9",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013994966268539428
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip barrow_king attackback b north",
+  "seed": 9,
+  "before": {
+   "gens": 0,
+   "usd": 17.1009235396806
+  },
+  "after": {
+   "gens": 0,
+   "usd": 16.9257067541835
+  },
+  "out": [
+   {
+    "f": "north",
+    "n": 9,
+    "job": "580a3792-5892-4a96-bce5-d02290967c3b",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014748669591214921
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip barrow_king haul b north-east north north-west",
+  "seed": 21,
+  "before": {
+   "gens": 0,
+   "usd": 17.1009235396806
+  },
+  "after": {
+   "gens": 0,
+   "usd": 16.9257067541835
+  },
+  "out": [
+   {
+    "f": "north-east",
+    "n": 9,
+    "job": "a6f36e92-6a9a-4f8b-8855-052feab07836",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013774112767643398
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "1fbdee8b-c8da-49c1-9157-b9c99458e2d5",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01371022797955407
+    }
+   },
+   {
+    "f": "north-west",
+    "n": 9,
+    "job": "cefb8ab2-cffa-489d-b2be-0e90384dd252",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01432623275121053
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip pyre_sworn haul b south east north-east north north-west south-west",
+  "seed": 21,
+  "before": {
+   "gens": 0,
+   "usd": 17.1009235396806
+  },
+  "after": {
+   "gens": 0,
+   "usd": 16.8708311914229
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "c24702b6-6126-4f1c-b3c9-33074618f186",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013680825001663632
+    }
+   },
+   {
+    "f": "east",
+    "n": 9,
+    "job": "68441d9e-9969-48d4-8d88-630103a81978",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01816643320189582
+    }
+   },
+   {
+    "f": "north-east",
+    "n": 9,
+    "job": "bfc97994-568d-4b44-8ec0-c2e626255a6d",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01814081327120463
+    }
+   },
+   {
+    "f": "north",
+    "n": 9,
+    "job": "52de0e57-3e08-4e8b-bc77-e8de0ae2eec5",
+    "usage": {
+     "type": "usd",
+     "usd": 0.015016181786855062
+    }
+   },
+   {
+    "f": "north-west",
+    "n": 9,
+    "job": "bb2be10f-9c7f-4150-bd1c-edcd426d5a09",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01407153849469291
+    }
+   },
+   {
+    "f": "south-west",
+    "n": 9,
+    "job": "15e3c8fa-9fd1-4d1a-bf88-222d9dd7a512",
+    "usage": {
+     "type": "usd",
+     "usd": 0.01373001671499676
+    }
+   }
+  ]
+ },
+ {
+  "what": "clip mosslight_stalker haul b south south-east south-west west",
+  "seed": 21,
+  "before": {
+   "gens": 0,
+   "usd": 17.1009235396806
+  },
+  "after": {
+   "gens": 0,
+   "usd": 16.8708311914229
+  },
+  "out": [
+   {
+    "f": "south",
+    "n": 9,
+    "job": "c4deb5d5-e1b3-4fe9-9daf-190771cccdd7",
+    "usage": {
+     "type": "usd",
+     "usd": 0.014325561424096425
+    }
+   },
+   {
+    "f": "south-east",
+    "n": 9,
+    "job": "eaa54a2a-7f8c-46cc-9223-1bfdc6f4dd11",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013634423832098643
+    }
+   },
+   {
+    "f": "south-west",
+    "n": 9,
+    "job": "4a63f54e-911e-4a6c-b586-9481b2a900d3",
+    "usage": {
+     "type": "usd",
+     "usd": 0.013969378928343455
+    }
+   },
+   {
+    "f": "west",
+    "n": 9,
+    "job": "13319027-aa05-4a1b-ad15-b06528f79f3d",
+    "usage": {
+     "type": "usd",
+     "usd": 0.018568316287464567
+    }
+   }
+  ]
  }
 ]

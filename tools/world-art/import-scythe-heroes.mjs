@@ -76,6 +76,42 @@ export const LOOKS = {
   },
 };
 
+/* THE CHAIN SCYTHE VERSIONS of three shipped looks (the ones live heroes wear most, and the one the scythe suits best): the look's own two-handed bodies with the
+   weapon redrawn. West and south-west swing as east and south-east flipped, so the blade leads toward the target. */
+const flipOf = (f, ...lay) => lay.map((k) => `~${f}/${k}`);
+const skin = (look, label, object, lays) => ({ look, set: 'wardrobe11', label, swing: 'scythe', object, mirror: {}, speck: 24, lays: { idle: all(IDLE), walk: all(WALK), ...lays } });
+const HURT = all([0, 2, 3, 6, 7]), DOWN = [0, 2, 3, 4, 6, 8];
+Object.assign(LOOKS, {
+  outfit_barrow_king_scythe: skin('barrow_king', 'Barrow King, scythe', '3acd68f1-3da0-40c9-b53e-e395582b7dae', {
+    hit: HURT,
+    attack: { s: [0, 1, 2, 6, 7, 8], se: [0, 2, 3, 6, 7, 8], e: [0, 2, 3, 6, 7, 8], ne: of('attackback', 0, 1, 2, 5, 6, 8), n: of('attackback-b', 0, 2, 3, 6, 6, 2), nw: of('attackback', 0, 2, 3, 5, 6, 8),
+      w: ['attack/0', ...flipOf('e', 'attack/2', 'attack/3', 'attack/6', 'attack/7'), 'attack/1'], sw: ['attack/0', ...flipOf('se', 'attack/2', 'attack/3', 'attack/6', 'attack/7'), 'attack/1'] },
+    death: { s: DOWN, e: [0, 1, 3, 4, 6, 8], n: DOWN, w: [0, 2, 3, 4, 7, 8] }, corpse: all(['death/8'], CARD),
+    reap: { s: of('attack', 0, 1, 2, 'haul/3', 'haul/7', 'haul/8'), se: of('attack', 0, 2, 3, 'haul/4', 'haul/5', 'haul/7'), e: of('attack', 0, 2, 3, 'haul/3', 'haul/6', 'haul/7'),
+      w: ['attack/0', ...flipOf('e', 'attack/2', 'attack/3', 'haul/3', 'haul/6', 'haul/7')], sw: ['attack/0', ...flipOf('se', 'attack/2', 'attack/3'), 'haul/4', 'haul/5', 'haul/7'],
+      n: ['attackback-b/0', 'attackback-b/2', 'attackback-b/3', 'haul/5', 'haul/6', 'haul/6'], ne: ['attackback/0', 'attackback/1', 'attackback/2', ...flipOf('nw', 'haul/7', 'haul/7', 'haul/8')], nw: of('attackback', 0, 2, 3, 'haul/7', 'haul/7', 'haul/8') },
+    circle: spin({ s: '@s/attack/7', sw: '~se/attack/6', w: '~e/attack/6', nw: '~ne/attackback/5', n: '~n/attackback-b/6', ne: '@ne/attackback/5', e: '@e/attack/6', se: '@se/attack/6' }),
+  }),
+  outfit_pyre_sworn_scythe: skin('pyre_sworn', 'Pyre-Sworn, scythe', '9c119517-b990-4046-a413-254ea89f24ae', {
+    hit: { ...HURT, e: [0, 1, 2, 7, 8], w: [0, 1, 2, 7, 8] },
+    attack: { s: [0, 1, 3, 6, 7, 8], se: [0, 1, 3, 6, 7, 8], e: [0, 1, 3, 6, 7, 8], ne: of('attackback', 0, 1, 2, 6, 8, 1), n: of('attackback', 0, 1, 2, 5, 7, 8), nw: of('attackback', 0, 1, 2, 6, 7, 8), w: [0, 2, 3, 7, 7, 8], sw: [0, 1, 1, 7, 7, 8] },
+    death: { s: DOWN, e: flipOf('w', 'death/0', 'death/2', 'death/3', 'death/4', 'death/7', 'death/8'), n: ['death/0', 'death/2', 'death/3', '@w/death/4', '@w/death/7', '@w/death/8'], w: [0, 2, 3, 4, 7, 8] },
+    corpse: { s: ['death/8'], e: ['~w/death/8'], n: ['@w/death/8'], w: ['death/8'] },
+    reap: { s: of('attack', 0, 1, 3, 'haul-b/3', 'haul-b/4', 'haul-b/6'), se: of('attack', 0, 1, 3, 'haul/3', 'haul/4', 'haul/5'), e: ['attack/0', 'attack/1', 'attack/3', ...flipOf('w', 'haul/4', 'haul/5', 'haul/6')], w: of('attack', 0, 2, 3, 'haul/4', 'haul/5', 'haul/6'),
+      sw: ['attack/0', 'attack/1', 'attack/1', ...flipOf('se', 'haul/3', 'haul/4', 'haul/5')], ne: of('attackback', 0, 1, 2, 'haul-b/4', 'haul-b/5', 'haul-b/7'), n: of('attackback', 0, 1, 2, 'haul-b/4', 'haul-b/6', 'haul-b/7'), nw: ['attackback/0', 'attackback/1', 'attackback/2', ...flipOf('ne', 'haul-b/4', 'haul-b/5', 'haul-b/7')] },
+    circle: spin({ s: '@s/attack/6', sw: '@sw/attack/7', w: '@w/attack/7', nw: '@nw/attackback/7', n: '@n/attackback/7', ne: '@ne/attackback/6', e: '@e/attack/7', se: '@se/attack/7' }),
+  }),
+  outfit_mosslight_stalker_scythe: skin('mosslight_stalker', 'Mosslight Stalker, scythe', '249984e0-6f33-4fba-a554-a1fb99f901aa', {
+    hit: { ...HURT, w: [0, 1, 1, 7, 8] },
+    attack: { s: [0, 2, 3, 6, 7, 8], se: [0, 2, 3, 6, 7, 8], e: [0, 2, 3, 6, 7, 8], ne: of('attackback', 0, 1, 3, 5, 6, 8), n: of('attackback', 0, 1, 3, 5, 6, 8), nw: of('attackback', 0, 1, 2, 5, 6, 1),
+      w: ['attack/0', ...flipOf('e', 'attack/2', 'attack/3', 'attack/6', 'attack/7'), 'attack/8'], sw: ['attack/0', ...flipOf('se', 'attack/2', 'attack/3', 'attack/6', 'attack/7'), 'attack/8'] },
+    death: { s: DOWN, e: DOWN, n: [0, 2, 3, 4, 6, 7], w: [0, 2, 3, 4, 7, 8] }, corpse: { ...all(['death/8'], CARD), n: ['death/7'] },
+    reap: { s: of('attack', 0, 2, 3, 'haul-b/4', 'haul-b/5', 'haul-b/7'), se: ['attack/0', 'attack/2', 'attack/3', ...flipOf('sw', 'haul-b/7', 'haul-b/8', 'haul-b/7')], sw: ['attack/0', ...flipOf('se', 'attack/2', 'attack/3'), 'haul-b/7', 'haul-b/8', 'haul-b/7'],
+      e: of('attack', 0, 2, 3, 'haul/3', 'haul/5', 'haul/8'), w: ['attack/0', ...flipOf('e', 'attack/2', 'attack/3', 'haul/3', 'haul/5', 'haul/8')], ne: of('attackback', 0, 1, 3, 'haul/5', 'haul/6', 'haul/8'), n: of('attackback', 0, 1, 3, 'haul/6', 'haul/7', 'haul/8'), nw: of('attackback', 0, 1, 2, 'haul/3', 'haul/4', 'haul/6') },
+    circle: spin({ s: '@s/attack/6', sw: '~se/attack/7', w: '~e/attack/7', nw: '~ne/attackback/6', n: '~n/attackback/6', ne: '@ne/attackback/6', e: '@e/attack/7', se: '@se/attack/7' }),
+  }),
+});
+
 const cache = new Map();
 function raw(l, f, ref) {
   let g = f, r = String(ref), flip = false;

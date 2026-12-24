@@ -86,7 +86,7 @@
   .hs-win[data-hs-win="talents"] .hs-win-body { padding: 4px 6px 6px; }
   .rw { gap: 6px; }
   /* the side column holds its two presses side by side (Allocate Manually stood 36 px out of it, and Safari's engine cut it) */
-  .rw-main { height: auto; grid-template-columns: minmax(0, 1fr) minmax(300px, 36%); }
+  .rw-main { height: auto; grid-template-columns: minmax(0, 1fr) minmax(316px, 36%); }
   .rw-side { gap: 4px; }
   .rw-body { gap: 4px; }
   .rw-body .hs-sub { margin: 0; }

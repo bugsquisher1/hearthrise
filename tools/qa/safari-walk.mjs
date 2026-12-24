@@ -22,7 +22,7 @@
 //   SW-7 no list of choices is left to WebKit's own drawing (a white box, its words unreadable)
 //   SW-8 no press in a window stands outside the box that holds it
 //   SW-9 the action bar's icons are 32 px or more, and the Burning Tower shows 200 px of its shaft or more
-// WebKit here is Playwright's build: Safari's engine, not Safari. It has no notch, no address bar and no on-screen keyboard.
+// WebKit here is Playwright's build on Linux: Safari's engine, not Safari. It has no notch, no address bar and no on-screen keyboard.
 // Runs nightly in .github/workflows/safari-walk.yml, never on a release. WebKit: `npx playwright install --with-deps webkit`.
 // mutant-anchors: none — a nightly walk of the real page, no guard of the source; --selftest plants a fault for each rule
 // ════════════════════════════════════════════════════════════════════════

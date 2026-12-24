@@ -210,7 +210,7 @@ const ARMS = {
   /* 2071 applied again after this file leaves this file's hr_notices_view; the same block without its check would put its own back */
   'GR-TWICE': async (db) => {
     const bad = [], body = () => one(db, "select md5(prosrc) from pg_proc where oid = 'public.hr_notices_view(uuid,integer)'::regprocedure"), was = await body();
-    const block = (/^do \$view\$[\s\S]*?^end \$view\$;/m.exec(readFileSync(new URL('../supabase/migrations/2071-gm-notices.sql', import.meta.url), 'utf8')) || [''])[0], check = /^  if v_md5 = '[0-9a-f]{32}' then return; end if;\n/m;
+    const block = (/^do \$view\$[\s\S]*?^end \$view\$;/m.exec(readFileSync(new URL('../supabase/migrations/2071-gm-notices.sql', import.meta.url), 'utf8')) || [''])[0], check = /^  if v_md5 in \([^)]*\) then return; end if;\n/m;
     if (!check.test(block)) return ['CONTROL: 2071 has no check to run'];
     await db.exec(block);
     if ((await body()) !== was) bad.push('2071 applied again put its own hr_notices_view back');

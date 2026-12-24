@@ -5,6 +5,7 @@
 // clock. A row that is not well formed is left out, never guessed at. The words come in the languages they were written in: the page's own, else English.
 // ════════════════════════════════════════════════════════════════════════
 import { ownWords } from './live-event-sections.js';
+import { scrollsOf } from './scroll-sections.js';
 
 const STATES = Object.freeze(['on', 'over', 'canceled']);
 const at = (v) => { const ms = typeof v === 'string' ? Date.parse(v) : NaN; return Number.isFinite(ms) ? ms : null; };
@@ -25,9 +26,14 @@ export function noticeOf(n) {
   if (startsMs === null || untilMs === null || untilMs <= startsMs || (n.kind === 'notice' && !text)) return null;
   return { id: n.id, kind: n.kind, state: n.state, text, startsMs, untilMs, changedMs: at(n.changed) || 0 };
 }
+/* the scrolls its owner has not been told of yet, as one line: whose they are and how many (2380-death-scrolls.sql) */
+function scrollsNotice(cs) {
+  const fresh = scrollsOf(cs).filter((s) => !s.seen);
+  return fresh.length ? [{ id: Math.max(...fresh.map((s) => s.id)), kind: 'scroll', state: 'on', count: fresh.length, names: [...new Set(fresh.map((s) => s.name).filter(Boolean))], startsMs: 0, untilMs: Infinity, changedMs: 0 }] : [];
+}
 /** What is up for this hero's account, a shutdown first: [] when nothing is. */
 export function noticesOf(cs) {
   const s = cs && typeof cs.read === 'function' ? cs.read('notices') : null;
   const up = Array.isArray(s) ? s.slice(0, 7).map(noticeOf).filter(Boolean) : [], last = Math.max(0, ...up.filter((n) => n.kind === 'shutdown').map((n) => n.id));
-  return up.filter((n) => n.kind !== 'shutdown' || n.id === last);   // one that was called off says nothing beside the next one planned
+  return up.filter((n) => n.kind !== 'shutdown' || n.id === last).concat(scrollsNotice(cs));   // one that was called off says nothing beside the next one planned
 }

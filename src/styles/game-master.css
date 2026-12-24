@@ -94,6 +94,17 @@ button.gt-row:not(:disabled) { cursor: pointer; }
 .gt-row[aria-pressed="true"] { box-shadow: inset 2px 0 0 var(--gold); }
 .gi-table { --gt-cols: 9em 8em minmax(0, 1fr) 7em 9em; }
 .gi-table :is(.gt-head, .gt-row) > :last-child { text-align: right; }
+/* the Deaths page: a tick a row */
+.gd-table { --gt-cols: 20px 112px 104px minmax(0, 1fr) 136px 80px 104px; }
+.gd-table input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); }
+.gd-table label.gt-row { cursor: pointer; }
+.gd-table .gt-row > :nth-child(3) { color: var(--ink); }
+.gd-table .gt-row > :nth-child(2) { color: inherit; }
+.gd-table :is(.gt-head, .gt-row) > :is(:nth-child(5), :nth-child(6)) { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.gd-table small { display: block; color: var(--red); font-size: var(--t-micro); }
+.gd-table .gt-row.is-off { cursor: default; color: var(--ink-3); }
+.gd-side .ik-choices { margin-bottom: 14px; }
+.gd-none.is-on { display: block; }
 .gr-table { --gt-cols: 9em 11em 8em minmax(0, 1fr); }
 .gt-row.is-refused > :last-child, .gt-row.is-stranger > span { color: var(--red); }
 .gi-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -119,13 +130,14 @@ button.gt-row:not(:disabled) { cursor: pointer; }
 :root[data-ui="iron"] .gm-page { flex: 1; overflow-y: auto; }
 :root[data-ui="iron"] .gl-bar { position: absolute; z-index: 1; top: 0; right: 0; margin: 0; }
 :root[data-ui="iron"] .gm-tabs { flex: none; margin-bottom: 14px; padding-right: 230px; }
-:root[data-ui="iron"] :is(.gp-home, .gi, .gr, .gq, .gf):not([hidden]) { display: grid; gap: 24px; flex: 1; min-height: 0; }
+:root[data-ui="iron"] :is(.gp-home, .gi, .gr, .gd, .gq, .gf):not([hidden]) { display: grid; gap: 24px; flex: 1; min-height: 0; }
 :root[data-ui="iron"] .gp-home { grid-template-columns: minmax(230px, 1fr) minmax(0, 2.1fr); }
 :root[data-ui="iron"] .gp-home.has-one { grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr) minmax(290px, 1.15fr); }
 :root[data-ui="iron"] .gp-items:not([hidden]) { display: flex; flex: 1; min-height: 0; }
 :root[data-ui="iron"] :is(.gi, .gr) { grid-template-columns: minmax(0, 2.1fr) minmax(290px, 1fr); }
+:root[data-ui="iron"] .gd { grid-template-columns: minmax(0, 2.9fr) minmax(240px, 1fr); }
 :root[data-ui="iron"] :is(.gq, .gf) { grid-template-columns: minmax(300px, 1fr) minmax(0, 1.5fr); }
-:root[data-ui="iron"] :is(.gp-list, .gp-one, .gi-list, .gi-side, .gr-list, .gr-side, .gq-list, .gm-report, .gf-round, .gf-side) { min-height: 0; overflow-y: auto; }
+:root[data-ui="iron"] :is(.gp-list, .gp-one, .gi-list, .gi-side, .gd-list, .gd-side, .gr-list, .gr-side, .gq-list, .gm-report, .gf-round, .gf-side) { min-height: 0; overflow-y: auto; }
 :root[data-ui="iron"] .gp-mid:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
 :root[data-ui="iron"] .gp-regions { flex: none; margin-bottom: 6px; }
 :root[data-ui="iron"] .gp-totals { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 28px; margin-top: 8px; }
@@ -142,6 +154,11 @@ html:not([data-ui]) .gm .gs-row > small { grid-column: 1; grid-row: 2; }
 html:not([data-ui]) .gm .gs-row > :is(span, button) { grid-row: 1 / 3; }
 html:not([data-ui]) .gm .gt-head { display: none; }
 html:not([data-ui]) .gm .gt-row { grid-template-columns: 1fr 1fr; }
+html:not([data-ui]) .gm .gd-table .gt-row { grid-template-columns: 20px 1fr 1fr; }
+html:not([data-ui]) .gm .gd-table .gt-row > :nth-child(4) { grid-column: 2 / 4; }
+html:not([data-ui]) .gm .gd-table .gt-row > :nth-child(5) { grid-column: 2; text-align: left; }
+html:not([data-ui]) .gm .gd-table .gt-row > :nth-child(6) { text-align: left; }
+html:not([data-ui]) .gm .gd-table .gt-row > :nth-child(7) { grid-column: 2 / 4; }
 /* The lock */
 .gl-bar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin: 0 0 6px; color: var(--ink-2); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .gl-door, .gl-fresh { width: min(100%, 420px); margin: 12px auto; }

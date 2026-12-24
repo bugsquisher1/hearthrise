@@ -78,6 +78,7 @@ import { depositChest } from '../../open-chest.js';
 import { DRAG_TYPE, DRAG_PIECE } from '../../drag-types.js';
 import { PIECE_ACTS, actPiece, freePiece } from './piece-acts.js';
 import { pressRareSquare } from '../../rare-square.js';
+import { actScroll } from './scroll-door.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -539,13 +540,14 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (type === 'change' && action === 'advanced') { setPref(st.cs, 'advanced', el.checked); return false; }
   if (type !== 'click') return false;
   if (action.startsWith('cache-')) return actCacheDoor(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
+  if (action.startsWith('scroll-')) return actScroll(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   const cur = sc.cursor && st.qty.has(sc.cursor) ? sc.cursor : null;
   switch (action) {
     case 'tab': sc.tab = pageShows(st, setPref, el.getAttribute('data-tab')); sc.menu = null; leaveAsks('inventory'); hideTip(ctx.doc); repaint(); return true;
     case 'cat': bagShows(st, setPref); setPref(st.cs, 'cat', el.getAttribute('data-cat')); if (st.group) { if (sc.tab !== 'bag') leaveAsks('inventory'); sc.tab = 'bag'; repaint(); } return true;
     /* the new interface's own presses (?ui=iron, iron.js): the picked stack's panel shut, Advanced view shut, Sort by Value on and off, the junk still held sold */
     case 'rare-square': pressRareSquare(ctx); return true;
-    case 'item-close': sc.cursor = null; sc.cache = null; clearSelection(sc); dropAsk(sc); repaint(); return true;
+    case 'item-close': sc.cursor = null; sc.cache = null; sc.scroll = false; clearSelection(sc); dropAsk(sc); repaint(); return true;
     case 'advanced-close': setPref(st.cs, 'advanced', false); return true;
     case 'sort-value': setPref(st.cs, 'sort', st.prefs.sort === 'value' ? 'type' : 'value'); return true;
     case 'sort-by': setPref(st.cs, 'sort', el.getAttribute('data-sort')); return true;

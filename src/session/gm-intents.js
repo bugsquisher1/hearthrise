@@ -28,6 +28,8 @@
 //   gmReturnUndo(account, id, reason)         take a returned item out again while it is unused
 //   gmSwitches / gmSwitch(account, key, on…)  the features that can be turned off, and turning one (2074-gm-switches.sql)
 //   gmFinds / gmFindStart / gmFindEnd         Find the Game Master's rounds (2075-gm-find.sql)
+//   gmDeaths(account, hours)                  the deaths of the last so many hours and what each cost (2380-death-scrolls.sql)
+//   gmScrollGive / gmScrollTake(.., ids, why) a Scroll of Wrongful Death for each death named, or the unused ones back
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
@@ -76,6 +78,9 @@ export const gmSwitch = (account, name, on, reason) => rpcOf(account, 'gm_switch
 export const gmFinds = (account) => rpcOf(account, 'gm_finds', (server) => server.rpc('hr_gm_find_state', {}));
 export const gmFindStart = (account, slot) => rpcOf(account, 'gm_find_start', (server) => server.rpc('hr_gm_find_start', { p_slot: slot, p_idem: key() }));
 export const gmFindEnd = (account, id) => rpcOf(account, 'gm_find_end', (server) => server.rpc('hr_gm_find_end', { p_id: id, p_idem: key() }));
+export const gmDeaths = (account, hours) => rpcOf(account, 'gm_deaths', (server) => server.rpc('hr_gm_deaths', { p_hours: hours }));
+export const gmScrollGive = (account, deaths, reason) => rpcOf(account, 'gm_scroll_give', (server) => server.rpc('hr_gm_scroll_give', { p_deaths: deaths, p_reason: reason, p_idem: key() }));
+export const gmScrollTake = (account, deaths, reason) => rpcOf(account, 'gm_scroll_take', (server) => server.rpc('hr_gm_scroll_take', { p_deaths: deaths, p_reason: reason, p_idem: key() }));
 
 /* What the game and Discord are told (2071-gm-notices.sql), by the Announce page (game-master-announce.js). */
 const noticeArgs = (n, check) => ({ p_kind: n.kind, p_words: n.words, p_starts: n.starts, p_minutes: n.minutes, p_game: n.game, p_discord: n.discord, p_check: check, p_idem: check ? null : key() });

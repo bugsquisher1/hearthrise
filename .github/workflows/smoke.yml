@@ -4995,6 +4995,12 @@ jobs:
         run: |
           node tests/gm-return.mjs
           node tools/mutant-gate.mjs node tests/gm-return.mjs --mutate
+      # tests/gm-scrolls.mjs
+      - name: Scroll of Wrongful Death - Game Master only, from a recorded death, used once by the hero that died
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/gm-scrolls.mjs
+          node tools/mutant-gate.mjs node tests/gm-scrolls.mjs --mutate
       # tests/gm-switches.mjs
       - name: Switches - Game Master only, off at once, on with a new code, never a flag of money
         if: ${{ !cancelled() }}

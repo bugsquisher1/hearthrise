@@ -104,12 +104,12 @@ on conflict (verb) do update set why = excluded.why;
 -- ── §2 WHAT PLAYERS READ ─────────────────────────────────────────────────────
 -- Up now: a notice until its minutes run out; a shutdown from a week before until six hours past its expected end; and for ten minutes, that one is
 -- canceled or over. The same for everyone, so the account and the slot are not read.
--- Applied again after 2073-gm-return.sql, which restates it, this file leaves that body where it is.
+-- Applied again after 2073-gm-return.sql or 2380-death-scrolls.sql, which restate it, this file leaves that body where it is.
 do $view$
 declare v_md5 text;
 begin
   select md5(replace(p.prosrc, chr(13), '')) into v_md5 from pg_proc p where p.oid = to_regprocedure('public.hr_notices_view(uuid,integer)');
-  if v_md5 = 'ac48cce1bfab90065371402b2f4edf89' then return; end if;
+  if v_md5 in ('ac48cce1bfab90065371402b2f4edf89', '8fb27b9bc936f93a768bf31f9d261f48') then return; end if;
   if v_md5 is not null and v_md5 <> '2471a99fdfb07d171475dcac289379a7' then
     raise exception 'PIN: hr_notices_view is neither this file''s body nor 2073''s (md5 %): another file moved it', v_md5; end if;
   execute $body$

@@ -963,6 +963,8 @@
     "node tools/mutant-gate.mjs node tests/gm-record.mjs --mutate": "db-replay-11",
     "node tests/gm-return.mjs": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/gm-return.mjs --mutate": "db-replay-11",
+    "node tests/gm-scrolls.mjs": "db-replay-11",
+    "node tools/mutant-gate.mjs node tests/gm-scrolls.mjs --mutate": "db-replay-11",
     "node tests/gm-switches.mjs": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/gm-switches.mjs --mutate": "db-replay-11",
     "node tools/mutant-gate.mjs node tests/character-window.mjs --mutate --shard=1/2": "in-page-55",

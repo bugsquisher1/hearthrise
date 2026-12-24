@@ -1,0 +1,30 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/scroll.css — THE SCROLL OF WRONGFUL DEATH, OPENED (src/shell/windows/inventory/scroll.js). Loaded with its panel, in both looks.
+   ════════════════════════════════════════════════════════════════════════ */
+.ds { padding: 4px 2px 8px; }
+.ds-head { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin: 0 36px 10px 0; }
+.ds-head > img { display: block; width: 64px; height: 64px; image-rendering: pixelated; }
+.ds-name { margin: 0 0 4px; font-family: var(--f-display); font-size: var(--t-lead); font-weight: 700; color: var(--ink); }
+.ds-lore { margin: 0; max-width: 46ch; font-size: var(--t-small); font-style: italic; color: var(--ink-2); }
+.ds-list { margin: 0; padding: 0; list-style: none; }
+.ds-one { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.ds .ik-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: var(--t-small); line-height: 1.6; color: var(--ink-2); }
+.ds .ik-row > :last-child { font-weight: 700; text-align: right; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.ds .ik-row > .is-gain { color: var(--green); }
+.ds-do { grid-column: 1 / 3; display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.ds-why { font-size: var(--t-small); color: var(--ink-2); }
+@media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  .ds-head { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; margin-right: 0; }
+  .ds-head > img { width: 32px; height: 32px; }
+  .ds-one { grid-template-columns: minmax(0, 1fr); }
+  .ds-do { grid-column: 1; }
+  .ds-do > button { min-height: 40px; }
+}
+:root[data-ui="iron"] .ds-name { color: var(--k-title); }
+:root[data-ui="iron"] .ds-one { border-top-color: var(--k-rule-dark); }
+:root[data-ui="iron"] .ds .ik-row { color: var(--k-label); }
+:root[data-ui="iron"] .ds .ik-row > :last-child { color: var(--k-value); }
+:root[data-ui="iron"] .ds .ik-row > .is-gain { color: var(--k-gain); }
+/* the other look's press over the panel says the name and shows the scroll */
+html:not([data-ui]) .ds-head { display: block; }
+html:not([data-ui]) :is(.ds-head > img, .ds-name) { display: none; }

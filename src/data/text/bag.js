@@ -295,4 +295,5 @@ export const BAG_TEXT = Object.freeze({
   iv_share: '{n}/{of}',
   iv_given_to: 'Given to {name}',
   iv_no_kind: 'No {kind}',
+  scroll: 'Scroll of Wrongful Death',
 });

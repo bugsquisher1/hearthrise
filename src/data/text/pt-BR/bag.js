@@ -243,4 +243,5 @@ export const BAG = {
   iv_share: '{n}/{of}',
   iv_given_to: 'Entregue a {name}',
   iv_no_kind: '{kind}: nenhum item',
+  scroll: 'Pergaminho da Morte Injusta',
 };

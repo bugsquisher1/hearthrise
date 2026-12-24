@@ -112,6 +112,19 @@ export function homeKeep(inset, layer, on, hud = null) {
   return left > 0 || bottom > inset.bottom ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom } }) : inset;
 }
 /**
+ * A LOW SCREEN'S HUNT PLATE folds its ground's name away while a window is open (iron-hud.css): the camera reads it at its whole height, or every
+ * window opened or closed moved the World (WC-14). (el, height drawn) -> the height the camera counts.
+ */
+export function createPlateTall() {
+  const whole = new WeakMap();
+  return (el, h) => {
+    const ground = el.querySelector(':scope > .ht-bar.is-iron > .ht-ground');
+    if (!ground) return h;
+    if (ground.offsetHeight) whole.set(el, h);
+    return whole.get(el) || h;
+  };
+}
+/**
  * A PHONE'S SHEET IS KEEP-ONLY TOO, in town and in a hunt (QA pass 14, 844x390: a sheet opened in a hunt took the coach card's cover
  * away and covered none itself, so the hero was framed 196 px right, behind it). A sheet is for a task (first-hour rulings 2026-12-03):
  * it never centres the World, but the hero is held clear of its column, on the side it stands, the camera moving only that far.

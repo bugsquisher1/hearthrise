@@ -640,7 +640,7 @@ const MUTANTS = [
   ['a hero switch stands the hunt bar back up in town (DP-6)', 'src/hunt-view/summary-recorder.js', '  attach(cs).closed = h.sessionId;\n  const all = summariesOf(cs);\n', '  void attach(cs);\n  const all = [];\n'],
   /* QA pass 9 re-aimed it: the defect is now a switch that closes the summary (the old rule's code, planted back) */
   ['a hero switch closes the summary and loses the hunt bar\'s way back (DP-6)', 'src/shell/shell.js', '      offDeaths(); offPlayCap();', "      if (wm.isOpen('hunt-summary')) summaryClosedBy(ctx.character);\n      offDeaths(); offPlayCap();"],
-  ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = [];'],
+  ['a switch of heroes shuts every window (DP-14)', 'src/app/boot.js', 'standing = pane.standing();', 'standing = { windows: [], view: null };'],
   ['the windows open over a switch read the hero left (DP-14)', 'src/app/world-pane.js', 'shell = mountShell(stage, { character, screen:',
     "shell = mountShell(stage, { character: (opts.standing && typeof opts.peers === 'function' && opts.peers().find((p) => p !== character)) || character, screen:"],
   ['a switch of heroes forgets the tab (DP-14)', 'src/shell/start-open.js', 'if (w.tab) wm.openTab(w.id, w.tab); else wm.open(w.id);', 'wm.open(w.id);'],

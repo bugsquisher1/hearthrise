@@ -54,7 +54,7 @@ async function inLanguage(base, code) {
   const finds = plate(row({ id: 'gm_2', type: 'ground_finds', dial: 'findPm', scope: ['mosslight_glade'], names: { en: 'Glade Fair' }, said: {} }));
   const out = { on, soon, finds, chat: [say('Havora Lantern Night: +25% Level XP until ' + until), say('Havora Lantern Night: Thank you for playing.'), say('Havora Lantern Night ended')],
     english: V.plateLines(hero([row({ id: 'gm_3', names: { en: 'Untranslated Fair' }, said: {}, starts: iso(NOW + 2 * HOUR), live: false })])).map((p) => p.head),
-    taken: null, over: V.plateLines(hero([row({ over: true, live: false, ends: iso(NOW - 60000) })])).length };
+    taken: null, over: (E.liveEventsOf(hero([row({ over: true, live: false, ends: iso(NOW - 60000) })])) || []).length };
   /* EP-6: an event named like a word of the game keeps the game's own */
   const word = 'Rare', was = L.say(word);
   E.liveEventsOf(hero([row({ id: 'gm_4', names: { en: word, 'pt-BR': 'Trocado', 'pl-PL': 'Zamiana' }, said: {} })]));
@@ -133,7 +133,7 @@ async function rules(base) {
       if (code !== 'en' && /Rare Drop|Level XP|starts in|Ends in|ended/.test(js([o.on, o.soon, o.finds, o.chat]))) return 'English is left: ' + js([o.on, o.soon, o.finds, o.chat]);
       if (!o.chat[0].includes(name) || !o.chat[0].includes(xp) || o.chat[1] !== name + ': ' + SAID[code] || !o.chat[2].includes(name) || o.chat.some((c) => /Havora|UTC|[{}]/.test(c))) return 'System reads ' + js(o.chat);
       if (o.english[0] !== 'Untranslated Fair') return 'an event with no translation reads ' + js(o.english);
-      return o.over === 0 || 'an event that is over has a plate';
+      return o.over === 0 || 'an event that is over is still listed';
     });
     await rule('EP-4 ' + code, () => {
       const p = o.preview;
@@ -180,11 +180,12 @@ if (process.argv.includes('--rules')) { console.log(js(await rules(arg('--base')
 if (process.argv.includes('--mutate')) {
   const dir = mkdtempSync(join(tmpdir(), 'hr-gme-'));
   let alive = 0;
+  const only = arg('--only');
   try {
     cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
     cpSync(join(ROOT, 'package.json'), join(dir, 'package.json'));
     cpSync(join(ROOT, 'supabase/migrations/2060-gm-events.sql'), join(dir, 'supabase/migrations/2060-gm-events.sql'), { recursive: true });
-    for (const [id, file, find, put] of MUTANTS) {
+    for (const [id, file, find, put] of MUTANTS.filter((m) => !only || m[0] === only)) {
       const p = join(dir, file), was = readFileSync(p, 'utf8'), s = was.replace(/\r/g, '');
       if (s.split(find).length !== 2) { console.error('✗ ' + id + ': anchor not found once in ' + file); alive++; continue; }
       writeFileSync(p, s.replace(find, () => put));

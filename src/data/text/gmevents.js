@@ -54,7 +54,7 @@ export const GMEVENTS_TEXT = Object.freeze({
   back: 'Back',
   stopped: 'Event ending.',
   canceled: 'Event canceled.',
-  moved: 'End changed.',
+  moved: 'End time changed.',
   calendar: 'Built-In Events',
   past: 'Event History',
   past_none: 'No past events',

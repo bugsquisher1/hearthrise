@@ -114,7 +114,7 @@ async function main() {
     await gm.page.evaluate((w) => document.querySelector(w + ' .ge-ask').scrollIntoView({ block: 'center' }), WIN);
     await shot(gm.page, 'events-change-end');
     await gm.page.click(act('ge-yes'));
-    const moved = await said(gm.page, /End changed/);
+    const moved = await said(gm.page, /End time changed/);
     await gm.page.click(act('ge-stop'));
     const ask = (await words(gm.page, WIN + ' .ge-ask-words'))[0];
     await shot(gm.page, 'events-end-now');

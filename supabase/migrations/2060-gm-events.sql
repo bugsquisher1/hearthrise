@@ -9,7 +9,8 @@
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
 -- Three calls, each through hr_gm_open / hr_gm_close (2027-03-13-gm-tools.sql), so anyone but a Game Master is answered `refused` before an
--- argument is read, and every call is journalled in hr_gm_log:
+-- argument is read. What a Game Master's call did, or why it was refused, is a row of hr_gm_log. Left out, and changing nothing: a call past the
+-- minute's bound, one with no session or no key, and a stranger's past the door's own bound:
 --   hr_gm_event_list()                                 what is on, coming and past, the catalogue's own windows, the rules (verb `events`)
 --   hr_gm_event_make(type, pm, ground, starts, ends, name, said, decor, check, idem)
 --                                                      schedule one; with `check` true it judges the form and writes nothing (`event_check`)
@@ -403,7 +404,7 @@ begin
   v_no := public.hr_gm_open(v_uid, 'events', null, null, null, null);
   if v_no is not null then return v_no; end if;
   if not public.hr_rate_ok(v_uid, 'gm:read', 120, interval '1 minute') then
-    return public.hr_gm_close(v_uid, 'events', null, null, null, null, jsonb_build_object('ok', false, 'error', 'rate_limited')); end if;
+    return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   select coalesce(jsonb_agg(public.hr_gm_event_row(g) order by g.starts_at), '[]'::jsonb) into v_mine
     from public.hr_gm_events g where g.ends_at > clock_timestamp() and g.ends_at > g.starts_at;
   select coalesce(jsonb_agg(x.j order by x.id desc), '[]'::jsonb) into v_past
@@ -434,7 +435,7 @@ begin
   if v_no is not null then return v_no; end if;
   if not v_dry and p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
   if not public.hr_rate_ok(v_uid, case when v_dry then 'gm:read' else 'gm:act' end, case when v_dry then 120 else 60 end, interval '1 minute') then
-    return public.hr_gm_close(v_uid, v_verb, null, null, null, v_idem, jsonb_build_object('ok', false, 'error', 'rate_limited')); end if;
+    return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   -- one event call at a time, and never beside a catalogue file's commit
   perform pg_advisory_xact_lock(hashtextextended('hr:gm:events', 0));
   v_ans := (select x.a from (select 1) o cross join lateral (select case
@@ -491,10 +492,12 @@ declare
   v_uid uuid := auth.uid(); v_no jsonb; v_row public.hr_gm_events; v_lead timestamptz; v_to timestamptz; v_err text; v_with jsonb; r record;
 begin
   v_no := public.hr_gm_open(v_uid, 'event_end', null, null, null, p_idem);
+  -- a key that already answered for another event stops nothing: it may not read as a yes
+  if v_no->>'ok' = 'true' and v_no->'event'->>'id' is distinct from p_event then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
   if v_no is not null then return v_no; end if;
   if p_idem is null then return jsonb_build_object('ok', false, 'error', 'bad_idem'); end if;
   if not public.hr_rate_ok(v_uid, 'gm:act', 60, interval '1 minute') then
-    return public.hr_gm_close(v_uid, 'event_end', null, null, null, p_idem, jsonb_build_object('ok', false, 'error', 'rate_limited')); end if;
+    return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   perform pg_advisory_xact_lock(hashtextextended('hr:gm:events', 0));
   select * into v_row from public.hr_gm_events g where g.event_id = p_event for update;
   if not found then return public.hr_gm_close(v_uid, 'event_end', null, null, null, p_idem, jsonb_build_object('ok', false, 'error', 'no_event')); end if;

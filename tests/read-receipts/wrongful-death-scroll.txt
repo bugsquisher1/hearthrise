@@ -1,0 +1,8 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-uV756UT 0he4h9I_ 0nsMAGMG 3RCw7H0k 4zYwEfpy 5-unOAsD 6d08gN2T 6yRp8AgZ 78dkrzz- 7ym-UTgS 8UWVxsK2 8kUx_-He 9Bmq2XXJ 9rTWWXpF 9w3KY1a- Ah19Iyfx
+BiZ7yH2O D1y_kDP_ EE0yDkUS GUAgavtn J35S1ACl J8RMWqYM KWf0QLFh M-rtXsEN M7lBL0aR MGEuBNrH MN2O-7Hf MOHFZcQq MRX2Epw6 NDd2z6gB NlwToYGe ODwx0tvt
+OyTqwRR8 Oznj35aV QAQq8VUn QhKWKHVF REQ_TTiw RMxHgddn RbtO9CtC ShFZL4Ql ToYxDiCI UCoy7FUp VlBct0LG WM05vYDM Wn3uxLw5 Wxz4mzWl XVCeRecI XcKmva6b
+XdqsnPMX ZH743HRO Zn5HTe1z _EAkKALS _g691w21 _nA1f8uJ au0i3UTz b3rTHCJQ b7PmHbmn bx3h1TCj e1OTpLrq edxt7G8r eyCI_zuv f8P4OM4e fe_ZOvfB fxj0MwU_
+g7Xanifd gEJ6Qzeq gb51927v ilaWZ2HD k0d_tNka k8tzaPqy kWQZlsXE kla1yObO mBJy21H2 mKHNBFtr mafY3WLg mzdGBk_M n-yo__t8 oramnr1e osNiJ6P5 rHZ-xWog
+rq5tRdvN sN9npRTo sgQnPoZt szLkUiX0 tEDSkyNK tysjJYDC u24ijrWX u8BT_LnF uUqZmVtW upM16RW7 v4zqustH w2SFZVHe w4mdUvKi wOqExbTh wd0Bo1r1 wkkunVhA
+xTG-hONP xohz-a1L y4DEp-ij yHlKLpCj z2Fj5ehj z6M8kB1P

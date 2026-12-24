@@ -74,7 +74,7 @@ const world = async (db) => js(await q(db, `select (select jsonb_agg(to_jsonb(b)
   (select tools_on from public.hr_gm_lock) as on, (select jsonb_agg(jsonb_build_array(user_id, slot, name) order by user_id, slot) from public.character_names) as names,
   (select sum(level_xp)::text from public.player_state) as xp, (select sum(gold)::text from public.account_wallet) as gold`));
 /* What hr_gm_close does not tell: the reads and checks, and the lock's own calls and the switch's off, which each tell their own line. */
-const QUIET = new Set(['online', 'hero', 'account', 'record', 'items', 'item_check', 'reports', 'events', 'event_check', 'notices', 'notice_check', 'finds', 'switches', 'bug_digest', 'lock_state', 'unlock', 'relock', 'shut_off', 'switch_off']);
+const QUIET = new Set(['online', 'hero', 'account', 'record', 'items', 'deaths', 'item_check', 'reports', 'events', 'event_check', 'notices', 'notice_check', 'finds', 'switches', 'bug_digest', 'lock_state', 'unlock', 'relock', 'shut_off', 'switch_off']);
 /* The private channel, caught: what hr_ops.gm_tell would have sent. */
 async function catchPosts(db) {
   await db.exec(`create temp table if not exists gl_posts (url text, body text) on commit drop;

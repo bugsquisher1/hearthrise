@@ -74,7 +74,7 @@ const ARMS = {
     const src = async (fn) => String(await one(db, "select string_agg(prosrc, ' ') from pg_proc where proname = $1", [fn]));
     for (const [power, fn, find] of [['ban', 'hr_gm_open', /c_ban_day\s+constant int := (\d+)/], ['mute', 'hr_gm_open', /c_mute_day\s+constant int := (\d+)/], ['stop', 'hr_gm_open', /c_stop_day\s+constant int := (\d+)/],
       ['event', 'hr_gm_event_day_full', /c_day constant int := (\d+)/], ['notice', 'hr_gm_notice_day_full', /c_day constant int := (\d+)/], ['item', 'hr_gm_return', /c_day constant int := (\d+)/],
-      ['switch', 'hr_gm_switch', /c_day constant int := (\d+)/], ['find', 'hr_gm_find_start', /c_day constant int := (\d+)/]]) {
+      ['switch', 'hr_gm_switch', /c_day constant int := (\d+)/], ['find', 'hr_gm_find_start', /c_day constant int := (\d+)/], ['scroll', 'hr_gm_scroll_give', /c_day constant int := (\d+)/]]) {
       const row = t.find((x) => x.power === power), real = (find.exec(await src(fn)) || [])[1];
       if (!row || String(row.max) !== real) bad.push(power + ' shows a bound of ' + js(row && row.max) + ', its function keeps ' + real);
     }

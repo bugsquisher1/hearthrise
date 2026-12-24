@@ -746,6 +746,7 @@
   "hero_weapon_glows",
   "hero_worn_imbue",
   "hr_combat_xp_credit_log",
+  "hr_death_scrolls",
   "hr_faction_companies",
   "hr_faction_company_claims",
   "hr_faction_company_standing",
@@ -1759,6 +1760,11 @@
   "hr_db_samples": {
    "class": "operational",
    "note": "Hourly capacity telemetry taken by hr_cron_health: db_bytes, max/used connections, the top-N tables by size, and the set of ACTIVE cron job names at that instant. Four rows in production (sampling began 2026-08-30 18:44). It is the ONLY series that can answer 'has this job been known for more than 48 hours' for a job that has never produced a run row, and it is how disk growth becomes a trend instead of a surprise. Losing it loses the history, never a live value — the next sample is an hour away. It deliberately uses estimates (pg_class / pg_stat_all_tables) rather than count(*), because an exact count on the table you are watching is the one query guaranteed to hurt."
+  },
+  "hr_death_scrolls": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "Scrolls of Wrongful Death (2380-death-scrolls.sql). An unused one is owed to its hero: what it gives back is only in this row once the hunt event is pruned."
   },
   "hr_depot_config": {
    "class": "seeded",

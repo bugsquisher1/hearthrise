@@ -246,4 +246,5 @@ export const BAG = {
   iv_share: '{n}/{of}',
   iv_given_to: 'Przekazano: {name}',
   iv_no_kind: '{kind}: brak',
+  scroll: 'Zwój Niesłusznej Śmierci',
 };

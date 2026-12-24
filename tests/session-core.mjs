@@ -3742,6 +3742,9 @@ const CURVE_USE = Object.freeze({
      skillXpForLevel (2026-12-22): the hunt bar's time left on a session with a target level, the same forecast to that level's XP; the
      server ends the session (1648-training-limits.sql), and tests/training-forecast.mjs TF-3 holds the two together. */
   'src/session/training-sections.js': ['skillLevelFromXp', 'skillXpForLevel'],
+  /* The Level a Scroll of Wrongful Death brings a hero to (2380-death-scrolls.sql), beside its Use Scroll: the server's own XP count with the scroll's, a
+     forecast that gates nothing and is never sent. The server adds the XP, and the next envelope says the Level. */
+  'src/shell/windows/inventory/scroll.js': ['charLevelFromXp'],
   /* The wiki's public formulas (lane/b-wiki): it prints the curves themselves (XP to reach Level 10, 25, 50...) and works their example
      with the engine's own function, so the page cannot drift from it. It never reads a hero's XP or draws a hero's Level or bar. */
   'src/shell/wiki-model.js': ['MAX_LEVEL', 'charXpForLevel', 'isCapped', 'skillXpForLevel'],

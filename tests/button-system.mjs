@@ -104,6 +104,8 @@ export const CONTROLS = Object.freeze({
   // a drawn item socket pressed to show its item (the Hunt Report's Rares, the square of unopened ones)
   'm-socket': 'row',
   // the same square drawn by the iron kit (the Hunt Report's Rares and Loot Kept), and the report's Auto-open Seals box
+  // Preparation's grid (hunt-iron-prep.js): a hero's food, drink, ammo or rune is that square with its count under it, pressed whole to change it
+  'hp-cell': 'row',
   'ik-sock': 'row', 'rr-auto': 'choice', 'cb-offer': 'choice',
   // Configure Action of the new interface (action-iron/list.js): an ability, a food or an ammunition is a row pressed whole
   'cfa-ab': 'row', 'cfa-row': 'row',

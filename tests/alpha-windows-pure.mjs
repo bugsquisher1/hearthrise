@@ -888,9 +888,9 @@ async function planRules(base) {
       const BM = await imp('src/shell/bag-model.js');
       const said = (l) => l.map((x) => x.text + ' ' + x.label + (x.delta === undefined ? '' : x.delta > 0 ? ' (gain)' : ' (loss)')).join(', ');
       for (const [got, want] of [
-        [said(BM.statLines('bramble_blade')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee Damage (Called Bosses), +7% Damage to Plant Monsters'],
+        [said(BM.statLines('bramble_blade')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee Damage (Summoned Bosses), +7% Damage to Plant Monsters'],
         [said(BM.statLines('cauldron_lid')), '+' + IT0.coppercap_shield.defB + ' Defense, −6.5% Fire Damage Taken'],
-        [said(BM.statLines('kingstooth')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee Damage (Called Bosses), +7% Damage to Vermin Monsters'],
+        [said(BM.statLines('kingstooth')), '+' + IT0.iron_sword.atkB + ' Melee Accuracy, +' + IT0.iron_sword.strB + ' Melee Damage (Summoned Bosses), +7% Damage to Vermin Monsters'],
         /* a named piece is its tier's numbers (28-named-pieces.md): the compare is its rule alone */
         [said(BM.compare('kingstooth', 'iron_sword')), '+7% Damage to Vermin Monsters (gain)'],
         [said(BM.compare('iron_sword', 'kingstooth')), '−7% Damage to Vermin Monsters (loss)'],

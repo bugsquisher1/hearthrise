@@ -73,7 +73,7 @@ const { one, q, makeExec } = H;
 const ROOT = H.ROOT;
 const UID = H.UIDS[0];
 const FN = join('supabase', 'functions', 'hr-accrue');
-const SPAN = 30 * 60000;
+const SPAN = 20 * 60000;
 const V = sourceQuery(ROOT);
 const rewind = (db) => db.query(`select setval('public.hr_test_uuid_seq', 1000, false)`);
 const idem = () => crypto.randomUUID();
@@ -392,8 +392,8 @@ async function doorsArm(db, M) {
   const runs = {};
   for (const door of ['closed', 'viewed']) {
     const r = await H.inTx(db, async () => {
-      /* a bare Level 20 (a bare Level 12 tops out at floor 9 on the formulas' floors, lane/tower-boss-formula): it crosses a landing */
-      const h = await climber(db, M, { level: 20 });
+      /* a bare Level 14 (on the hunting grounds' damage a bare Level 20 is still climbing when the span runs out): it crosses a landing */
+      const h = await climber(db, M, { level: 14 });
       const s0 = await rows(db, h);
       try { await drive(db, M, door, h); } catch (e) { return { err: String(e.message).slice(0, 400) }; }
       return { s0, s1: await rows(db, h) };

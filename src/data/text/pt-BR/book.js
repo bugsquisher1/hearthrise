@@ -225,7 +225,7 @@ export const BOOK = Object.freeze({
   formula_party_xp: 'XP do Grupo',
   formula_death: 'Penalidade por Morte',
   formula_max: 'Golpe Máximo (Chefes Invocados)',
-  formula_mon_max: 'Golpe Máximo da Criatura (Chefes Invocados)',
+  formula_mon_max: 'Golpe Máximo do Monstro (Chefes Invocados)',
   example: 'Exemplo',
   result: 'Resultado',
   bonuses: 'Bônus',

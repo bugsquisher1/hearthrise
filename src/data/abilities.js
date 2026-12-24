@@ -507,6 +507,13 @@ export function moveOf(d, id) {
   const own = (x) => !!ABILITIES[x] && ABILITIES[x].disciplines.includes(d);
   return own(id) ? id : movesNamed((ABILITIES[id] && ABILITIES[id].takes) || id).find(own) || null;
 }
+/** A saved slot's `action` as the move `to` plays it: its id, and no rune's words (`own`, `onEmpty`, `store`) on a move that spends none, which
+    the slot check refuses (a Staff's Clear Spring read as a shield's Stand Fast; the server's hr_hunt_place_bar does the same). */
+export function actionAs(action, to) {
+  const out = Object.assign({}, action, { id: to });
+  if (ABILITIES[to] && !ABILITIES[to].rune) { delete out.own; delete out.onEmpty; delete out.store; }
+  return out;
+}
 /** MOVES THAT ARE GONE, id -> the row a player knew one by. An old hunt's report and a saved slot this weapon has nothing for still name it,
     and its Talents still word themselves from it (every weapon's own recovery `takes` them). Nothing casts one: it is no row of ABILITIES. */
 export const RETIRED_MOVES = Object.freeze({ mend: Object.freeze({ id: 'mend', n: 'Mend', disciplines: DISCIPLINE_IDS, skill: 'magic', lane: 'heal', cdMs: 6000, mana: 15,

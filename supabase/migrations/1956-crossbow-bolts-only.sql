@@ -17,7 +17,7 @@
 --                                  mid-hunt, so the swap would leave the hero with nothing to fire.
 -- THE HEROES (§3), once:
 --   a hero who fights with a crossbow and wears arrows wears the same rung's bolts instead, and the arrows of that kind in its bag become as
---     many bolts (every paid arrow in the bag when it carries no bow but the Practice Bow every hero has). Storage is not touched: it may feed another hero's bow.
+--     many bolts (every paid arrow in the bag when it has no bow but the Practice Bow every hero is given: none in its bag or hand, no Rare one free on the account). Storage is not touched: it may feed another hero's bow.
 --   in a hunt the bolts go on at once, from its last save on, and what it needs in its hunt bag with them: the engine that follows plays all the time
 --     the hunt still owes, and would play it with nothing to fire. (A player's own change waits for the seed horizon so that no death already
 --     shown can be dodged; nobody presses this one.) As many bolts as that bag has arrows left, the worn one among them, ONCE A HERO; those arrows come home with
@@ -416,7 +416,11 @@ begin
   select e.item_id into v_arrow from public.player_equipment e
    where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'ammo' and e.item_id like '%\_arrows';
   v_bow := exists (select 1 from public.player_inventory v where v.user_id = p_user and v.slot = p_slot and public.hr_shot_arm(v.item_id) = 'bow'
-                      and v.item_id <> 'practice_bow');   -- every hero is given one, and its free arrows are never touched below
+                      and v.item_id <> 'practice_bow')   -- every hero is given one, and its free arrows are never touched below
+    -- a Rare or Signature bow is no bag row (trait_pieces, the account's own), and a hero may still wear its bow while a crossbow is on the way
+    or exists (select 1 from public.trait_pieces t where t.user_id = p_user and t.worn_slot is null and public.hr_shot_arm(t.base) = 'bow')
+    or exists (select 1 from public.player_equipment e where e.user_id = p_user and e.slot = p_slot and e.equip_slot = 'weapon'
+                and public.hr_shot_arm(e.item_id) = 'bow' and e.item_id <> 'practice_bow');
   -- arrows of that kind still on their way into the hunt bag go back to the bag first, and change with it: they would land as an eleventh line
   with d as (delete from public.hunt_bag_pending p where p.session_id = v_s.id and p.item_id = v_arrow returning p.qty),
        n as (select sum(d.qty)::bigint as qty from d having sum(d.qty) > 0),

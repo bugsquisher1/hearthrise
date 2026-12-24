@@ -514,6 +514,14 @@ const cases = {
        and keeps the slot, crossed out with its reason (bar.gone_ability) */
     const mend = M.AD.DISCIPLINE_IDS.filter((d) => M.AD.moveOf(d, 'mend') === null), staff = M.cond.heroSlots([ab('mend')], 'healer', (id) => M.AD.moveOf('restoration', id));
     if (mend.join() !== 'destruction' || staff[0].slot.action.id !== 'clear_spring') return 'a saved Mend slot plays nothing on ' + mend.join() + ', and a Staff\'s reads ' + staff[0].slot.action.id;
+    /* a Staff's saved Clear Spring carries the runes it spends; every other weapon plays its own recovery there, with none of them */
+    const spring = { id: 'rstaff', action: { type: 'ability', id: 'clear_spring', own: ['chalked_water_rune'], onEmpty: 'store', store: 'plain_water_rune' }, conditions: [], join: 'and' };
+    if (M.cond.slotProblem(M.cond.normalizeSlot(spring))) return 'CONTROL: the Staff\'s own Clear Spring slot is refused';
+    for (const d of M.AD.DISCIPLINE_IDS.filter((x) => M.AD.moveOf(x, 'mend'))) {
+      const row = M.cond.heroSlots([ab('fireball'), spring], 'tank', (id) => M.AD.moveOf(d, id)).find((r) => r.rule === 'rstaff');
+      if (!row || row.slot.action.id !== M.AD.moveOf(d, 'mend')) return 'a Staff\'s saved Clear Spring plays ' + (row ? row.slot.action.id : 'nothing') + ' on ' + d;
+      if (M.cond.slotProblem(row.slot)) return 'a Staff\'s saved Clear Spring reads as a refused slot on ' + d;
+    }
     const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
     const got = ids(saved);
     return got.some((id) => M.AD.ABILITIES[id])
@@ -1424,6 +1432,8 @@ const mutants = [
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
   { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
     edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
+  { name: 'a Staff\'s saved Clear Spring keeps its runes on a weapon whose recovery spends none, and plays nothing there', case: 'saved-bar-untouched',
+    edits: [['src/core/hunt/conditions.js', 'action: actionAs(s.action, to)', 'action: Object.assign({}, s.action, { id: to })']] },
   { name: 'a Staff\'s saved Mend slot plays nothing', case: 'saved-bar-untouched',
     edits: [['src/data/abilities.js', "counter: true, takes: 'mend', disciplines: ['restoration']", "counter: true, disciplines: ['restoration']"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

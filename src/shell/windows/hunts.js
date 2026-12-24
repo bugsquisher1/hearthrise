@@ -40,7 +40,7 @@ import { leaveOrDisband, leaveWord, LEAVE_ASK } from '../widgets/party-panel.js'
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
 import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { itemNameFor, revealInWindow } from '../widgets/bits.js';
+import { itemNameFor } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy, ownPressWords } from '../intent-words.js';
 import { heldBy } from '../setup-words.js';

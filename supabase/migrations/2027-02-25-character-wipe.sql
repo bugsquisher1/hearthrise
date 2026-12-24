@@ -290,7 +290,7 @@ declare
        (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
     'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules',
     /* Keep going's ends and floor, and the road the Hunts list recommends from (1185-keep-going-catalogue.generated.sql) */
-    'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds',
+    'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds', 'hr_talent_health',
     /* the armor weight each hunt role suits, a tally take's last step (1202-tally-role-weights.generated.sql) */
     'hr_role_weights',
     /* what a reroll and a guide cost and give (1367-group-sinks-catalogue.generated.sql) */

@@ -202,7 +202,7 @@ const MUTANTS = [
   ['a page not drawing the hunt is watched (FT-2)', FH, 'at - s.seen > FIND_HOLD.WATCH_MS || ', ''],
   ['another player\'s line waits (FT-2)', CS, 'l.fromId === this._account.userId ?', 'true ?'],
   ['a hidden drop is waited for (FT-2)', FH, 'if (!s.shows(key)) return false;', ''],
-  ['phones wait for a fall they never see (FT-2)', 'src/hunt-view/scene.js', 'finds: o.falls && o.falls() ?', 'finds: true ?'],
+  ['phones wait for a fall they never see (FT-2)', 'src/hunt-view/scene.js', 'finds: falling && falling() ?', 'finds: true ?'],
   ['a party mate\'s find is told early (FT-3)', FH, 'finds ? finds.by : []', 'finds ? finds.by.slice(0, 1) : []'],
   ['a rare item plays at the save (FT-4)', 'src/session/character-session.js', 'body = holdFinds(this, body);', ''],
   ['a rare item\'s event plays in the past (FT-4)', FH, '{ ...ev, atMs: Math.floor(at - tl.delayMs()) }', 'ev'],

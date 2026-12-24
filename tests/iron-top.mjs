@@ -62,6 +62,8 @@
 //         hover names its key (four-hero review 2026-12-24)
 //   IT-33 in a hunt every hero of yours with no seat in it stands under Your Heroes, below the party's cards and over the action bar: what it does, a job's time left;
 //         a press shows that hero, and in town the list is gone (the hero strip is back). A full party of friends leaves each one line, every seat whole
+//   IT-35 a live event a day ahead stands over the players online and never puts the count away, in town and in a hunt, from 955 to 3440 px (owner 2026-12-24:
+//         "Lost player numbers?" under the Christmas Event's line)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
 // ci-step: in-page-74 | The top bar and the see-through Analyzer under the new interface
@@ -1052,6 +1054,31 @@ async function longNameRule({ fails, open, shot }) {
   await o.ctx.close();
 }
 
+/* IT-35 THE COUNT UNDER A LIVE EVENT. The two lines stand closer than the HUD's gap, so a plate that keeps the gap from everything went to wait. */
+async function onlineRule({ fails, open, shot }) {
+  const by = { hunting: 8, tower: 0, gathering: 3, crafting: 4, training: 0, hearth: 0, town: 8 };
+  for (const where of ['town', 'hunt']) {
+    const o = await open({ ...VIEW, shippedFonts: true, before: iron, answer: { hr_social_poll: () => ({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [], online: 23, online_players: 6, online_by: by }) },
+      mutateEnv: (e) => { if (where === 'town') inTown(e); } });
+    /* a day ahead by the clock this page counts from (a hunt's is its own timeline's) */
+    const now = o.up && await wait(o.page, () => !!window.__viewed) ? await o.page.evaluate(() => window.__viewed.serverNow()) : 0, at = (h) => new Date(now + h * 3600000).toISOString();
+    o.s.env.live_events = [{ id: 'christmas', type: 'xp_bonus', dial: 'xpPm', pm: 1250, scope: [], starts: at(16), ends: at(112), live: false }];
+    if (now) await pushEnvelope(o.page, o.s);
+    if (!now || !(await wait(o.page, () => { const e = document.querySelector('.hs-event'), n = document.querySelector('.hs-online-n'); return !!e && e.offsetWidth > 0 && !!n && /6/.test(n.textContent); }))) { fails.push('IT-35 CONTROL: no event line, or no count, in ' + where); await o.ctx.close(); continue; }
+    for (const [width, height] of [[955, 936], [1279, 720], [1366, 768], [1440, 900], [1920, 1080], [3440, 1440]]) {
+      await o.page.setViewportSize({ width, height });
+      await o.page.waitForTimeout(500);
+      await shot(o.page, 'count-' + where + '-' + width);
+      const b = await boxes(o.page, { online: '.hs-online', event: '.hs-event', zoom: '.world-zoom', dock: '.hi-dock' });
+      const r = await o.page.$eval('.hs-online', (e) => getComputedStyle(e).visibility + ' ' + e.querySelector('.hs-online-n').textContent);
+      const met = ['event', 'zoom', 'dock'].filter((k) => over(b.online, b[k]));
+      if (r !== 'visible 6 Players Online' || !b.event || !inside(b.online, width) || met.length) fails.push('IT-35 in ' + where + ' at ' + width + ' under an event the count is ' + r + ', on ' + (met.join() || 'nothing') + ': ' + JSON.stringify(b));
+    }
+    if (o.errors.length) fails.push('IT-35 console errors: ' + o.errors.slice(0, 2).join(' | '));
+    await o.ctx.close();
+  }
+}
+
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
     if (k.runs('IT-1') || k.runs('IT-2')) await townRule(k);
@@ -1085,6 +1112,7 @@ async function checks(overrides, shots, opts) {
     if (k.runs('IT-31')) await workTimeRule(k);
     if (k.runs('IT-32')) await heroKeyRule(k);
     if (k.runs('IT-33')) { await elsewhereRule(k); await crowdRule(k); }
+    if (k.runs('IT-35')) await onlineRule(k);
   });
 }
 
@@ -1286,6 +1314,7 @@ const MUTANTS = [
   ['IT-32 a number alone changes the hero', 'src/shell/hero-keys.js', ' || !ev.shiftKey', ''],
   ['IT-34 a portrait is a canvas again', 'src/shell/widgets/iron-top.js', '<img alt="" aria-hidden="true" draggable="false"><b></b></span>', '<canvas></canvas><img alt=""><b></b></span>'],
   ['IT-34 the count runs down the tab', 'src/styles/iron-top.css', 'left: 28px; height: 16px;', 'left: 28px; bottom: 0; height: auto;'],
+  ['IT-35 an event\'s line puts the players online away', 'src/shell/hud-room.js', "paired ? way.filter((r) => r.id !== 'events') : way", 'way'],
   ['IT-25 the cards open short', 'src/shell/widgets/party-panel.js', '!!iron && r.anyHunting && ctx.doc', 'false && ctx.doc'],
   ['IT-25 the open cards on a page too short for them', 'src/shell/widgets/party-panel.js', 'CARDS_ROOM = 800,', 'CARDS_ROOM = 0,'],
   ['IT-25 Remove on a card that opened by itself', 'src/styles/iron-hud.css', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { display: none; }', '.hp-party:not(:has(.hp-manage.is-open)) .hp-kick { opacity: 1; }'],

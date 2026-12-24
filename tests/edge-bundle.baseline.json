@@ -1585,9 +1585,14 @@
         "why": "v0.3.45's join: the review's small faults, the code audit's fixes and Talent Health in the engine; the audit's longer bridge answers"
       },
       {
-        "bytes": 1801388,
+        "bytes": 1800827,
         "on": "2026-12-24",
-        "why": "The Rare's round (2320): trait-roll.js unseenOf and the settle's read of it, so a ground's other Rares come up before one comes again"
+        "why": "a spell trains Magic on its cost before a Talent's share: the plain cost beside the paid one"
+      },
+      {
+        "bytes": 1801999,
+        "on": "2026-12-24",
+        "why": "v0.3.46's join: a full party's start, the Rare rounds and the Magic cost in the engine together"
       }
     ]
   }

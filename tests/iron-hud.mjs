@@ -50,7 +50,8 @@
 //   IH-32 in a room whose supplies are free (Mossback's, coordinator 2026-12-23) a socket, a cost line and the low-supply notice ask nothing: the shop's food
 //         is 0 gp with the store on whatever the hero saved, its own ten are not low; on any other ground, and once the hunt is over, the shop's price stands
 //   IH-33 the effects beside the Level (owner 2026-12-23): good left, bad right; a worn Signature keeps its place next to the Level at work, waiting and ready;
-//         an effect names what it does, its item, ability or creature, and the hero that cast it; a shield shows what is left of it; off until ticked
+//         an effect names what it does, its item, ability or creature, and the hero that cast it; a shield shows what is left of it; off until ticked;
+//         its switch is a row of Combat Rules, More, and nothing of it stands on the bar (owner 2026-12-24: "it really ruins the action bar look entirely")
 //   IH-34 an ability's rows say all it does: its number against the basic attack, and what a weapon's own ability adds to it (2026-12-23)
 //   IH-7  the HUD's own words exist in all three languages, with the same {tokens}
 // Exit: 0 green · 1 a check failed · 2 harness error.
@@ -116,7 +117,8 @@ import { fitsSlot, carriedFor, emptySocketTip } from '../src/shell/widgets/iron-
 import { HUNT_ROLES } from '../src/data/hunt-roles.js';
 import { useLines } from '../src/shell/widgets/iron-bar.js';
 import { linePixels } from '../src/shell/widgets/iron-medal.js';
-import { effectCells, tellEffect, effectTipHtml, flipEffects } from '../src/shell/widgets/iron-effects.js';
+import { effectCells, tellEffect, effectTipHtml, flipEffects, effectsHtml } from '../src/shell/widgets/iron-effects.js';
+import { ironBarHtml } from '../src/shell/widgets/iron-bar.js';
 import { openEffects, noteEffects, effectsAt } from '../src/hunt-view/effect-ledger.js';
 import { STATUSES, harmful } from '../src/data/statuses.js';
 import { ROWS as ROWS33 } from '../src/data/settings-iron.js';
@@ -179,7 +181,7 @@ function underIron(run) {
 }
 
 const SETTING33 = ROWS33['panel.effects'];
-const REAL = { effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
+const REAL = { effectRows, landsWords, effectCells, tellEffect, effectTipHtml, noteEffects, flipEffects, effectsHtml, barHtml: () => ironBarHtml({ doc: null }, { prepDoor: '' }), emptySocketTip, noShot, settingsInHunt, costLine, lowItems, bestiaryIndex, bleedOn, lastSlotOf, levelWords, seatSeen, tipTop, withGold, keepsRow, groundTip, fullFeed, coachColumn, targetOf, heldView, shownTarget, feedLines, taskKills, lengthWords, timeLeft, tipHtml, offersOf, splitOf, withPress, withSupply, fitsSlot, carriedFor, barGroups, groupCells, groupOffers, rowsHtml, loadoutName, unmetOf, mayMove, slotState, supplyPlan, stepPct, useLines, linePixels, coachBeside, ringPlan, hearthStage, channelAt, groundLootOf, nextGroundLoot, showsOnGround, lootOrder, dockPlan, shortTime, sheet: SHEET, publish: PUBLISH, analyzer: () => renderAnalyzer({ doc: null }), words: { en, pt, pl } };
 
 export function check(M) {
   const reds = [];
@@ -437,8 +439,11 @@ export function check(M) {
   const mute33 = Object.keys(STATUSES).filter((id) => !STATUSES[id].ground && !STATUSES[id].parry && !M.tellEffect({ kind: 'status', id, amt: null, pw: null }, null) && (harmful(STATUSES[id]) ? !['stun', 'silence'].some((w) => id.includes(w)) : true));
   ok('IH-33', !mute33.length, 'an effect says nothing of what it does: ' + mute33.join());
   const res33 = {}, cs33 = { record: { residue: res33 }, setResidue: (k, v) => { res33[k] = v; } }, flips33 = [0, 1].map(() => { M.flipEffects(cs33); return res33[SETTING33.bind.field]; });
-  ok('IH-33', flips33.join() === 'true,false', 'the switch by the bar sets the pick in Settings to ' + flips33.join());
+  ok('IH-33', flips33.join() === 'true,false', 'the switch in Combat Rules sets the pick in Settings to ' + flips33.join());
   ok('IH-33', SETTING33.default === false && SETTING33.bind.field === 'statusFx', 'the effects show before the player asks');
+  const bar33 = M.barHtml(), more33 = bar33.slice(bar33.indexOf('hi-pop is-more'), bar33.indexOf('hi-row"'));
+  ok('IH-33', !/<button|role="switch"/.test(M.effectsHtml()), 'a control stands with the effects over the bar');
+  ok('IH-33', bar33.split('hi-fx-switch').length === 2 && more33.includes('hi-fx-switch'), 'the Status Effects switch is not the one row of Combat Rules, More');
   /* IH-34 */
   const rows34 = (id) => { const k = castOf({ type: 'ability', id }, {}); return (M.landsWords(k) + ' ' + M.effectRows(k)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); };
   const extra = Object.values(ABILITIES).filter((a) => a.few || a.vsStatus || a.opens || a.leechPm || a.selfStatus || a.patch || (a.fx && a.fx.cleanse));
@@ -551,6 +556,8 @@ const MUTANTS = [
   ['IH-33', 'a shield shows what it began with', { effectCells: (f, o) => effectCells(f, { ...o, shield: null }) }],
   ['IH-33', 'an effect names no source', { effectTipHtml: (c, n, u) => effectTipHtml({ ...c, x: { ...c.x, src: null } }, n, u) }],
   ['IH-33', 'an effect says nothing of what it does', { tellEffect: () => '' }],
+  ['IH-33', 'the switch stands on the bar again', { effectsHtml: () => effectsHtml() + '<button type="button" role="switch"></button>' }],
+  ['IH-33', 'the switch is lost from Combat Rules', { barHtml: () => REAL.barHtml().replace('hi-fx-switch', '') }],
   ['IH-33', 'the switch only turns on', { flipEffects: (cs) => cs.setResidue('statusFx', true) }],
   ['IH-33', 'a blow in the swing is not told', { noteEffects: (b, w, u, _e, at) => noteEffects(b, w, u, [], at) }],
   ['IH-34', 'what an ability adds is left out', { effectRows: () => '' }],

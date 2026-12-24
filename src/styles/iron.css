@@ -1031,7 +1031,7 @@
 :root[data-ui="iron"] .rr-square .rr-seal { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 
 /* THE SCROLL BAR of every window (owner 2026-12-23: "make the scroll bar easier to see"): a bronze bolt in a dark slot, brown ink on paper, 10 px wide.
-   No other sheet draws one (tests/hunts-iron.mjs HU-28). A browser with no -webkit- parts draws its thin bar in the same colors. */
+   No other sheet draws one (tests/hunts-iron.mjs HU-29). A browser with no -webkit- parts draws its thin bar in the same colors. */
 :root[data-ui="iron"], :root[data-ui="iron"] :where(*) { scrollbar-width: thin; scrollbar-color: var(--k-bronze) var(--k-void); }
 :root[data-ui="iron"] :where(.dg-leaf, .bk-index, .bk-leaf, .mk-rows, .hw-work-row) { scrollbar-color: var(--m-ink-2) var(--m-paper-3); }
 @supports selector(::-webkit-scrollbar) {

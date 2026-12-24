@@ -391,8 +391,7 @@ export function mountShell(root, o) {
   const dockHome = new WeakMap();
   /* The World edges the docked HUD widgets cover ({left, right, top, bottom}),
      published only when they change, so the camera frames the playable area beside them. */
-  let lastInset = '';
-  const plateTall = createPlateTall();
+  let lastInset = ''; const plateTall = createPlateTall();
   function insetNow(alertToo = true) {
     const b = shell.getBoundingClientRect(), box = { width: b.width, height: b.height };
     const widgets = [];

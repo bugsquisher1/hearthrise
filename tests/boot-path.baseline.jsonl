@@ -480,3 +480,4 @@
 {"id":"6c438660","on":"2026-12-24","move":{"town":{"gzipBytes":65}},"why":"v0.3.46: the players online line's own rule and the Status Effects row on the joined town load"}
 {"id":"af339b59","on":"2026-12-24","move":{"town":{"gzipBytes":1242}},"why":"v0.3.46: ability priority on the action bar, in the town load with the rest of the bar"}
 {"id":"bb0feefe","on":"2026-12-24","move":{"town":{"gzipBytes":80}},"why":"v0.3.46: the Supplies rows' press and the Tally's Storage words on the joined town load"}
+{"id":"d4006242","on":"2026-12-24","move":{"town":{"gzipBytes":266}},"why":"the town camera fix (a window's coach card and a fading plate no longer move the World, WC-14) and Work Time counting down during a job"}

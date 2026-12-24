@@ -17,6 +17,7 @@
 //   IH-9  the talent card rings the Talents socket in a dock that has one, and Character's icon only in a row without it (play-through
 //         2026-12-22 P1: the shell's ring sat on Character while the row ringed Talents)
 //   IH-10 an open pop-up of the bar stands over the panels beside it (play-through 2026-12-22 P1: Advanced Combat Settings under the Analyzer)
+//         and over Chat, whose window lies over the whole HUD (2026-12-24: Target opened under it, two of its choices out of reach)
 //   IH-11 a panel the HUD sends to wait under a window (is-under-dock) is hidden whole: the sheet's "pieces stay visible" rule never beats it
 //         (play-through 2026-12-22 P2: the Analyzer under the Inventory or the Hunt Report still drew, half its title over their edge)
 //   IH-12 the hunt's coach card keeps its column beside a bar that clips it, narrowed (final play-through 2026-12-22 s14: at 1366 the controls
@@ -251,6 +252,7 @@ export function check(M) {
   }
   /* IH-10 */
   ok('IH-10', popLift(M.sheet) > 0, 'the bar\'s widget does not rise while a pop-up is open');
+  ok('IH-10', /> \.hs-hud:has\([^{]*\.hi-pop\.is-open[^{]*\) \{ z-index: 7; \}/.test(M.sheet), 'an open pop-up of the bar lies under Chat');
   /* IH-11 */
   ok('IH-11', waitingPiece(M.sheet) === 'hidden', 'a waiting widget\'s pieces are drawn (' + (waitingPiece(M.sheet) || 'no rule') + ')');
   /* IH-12 */
@@ -495,6 +497,7 @@ const MUTANTS = [
   ['IH-9', 'the talent card rings Character (the coach\'s old way)', { ringPlan: (c, at) => ringPlan(c, at).filter((q) => !q.endsWith('"talents"]')).map((q) => q.replace(/:not\(:has\([^)]*\)\)/, '')) }],
   ['IH-9', 'the Talents socket rings while its window is open', { ringPlan: (c, at) => ['.hs-launchers [data-hs-open="talents"]'].concat(ringPlan(c, at)) }],
   ['IH-10', 'the pop-up stays in page order', { sheet: SHEET.replace(/\.hs-widget:has\(\.hi-pop\.is-open\)\s*\{[^}]*\}/, '') }],
+  ['IH-10', 'a pop-up opens under Chat', { sheet: SHEET.replace('.hi-menu.is-open, .hi-pop.is-open, .hb-tip.is-on', '.hi-menu.is-open, .hb-tip.is-on') }],
   ['IH-11', 'the pieces stay visible under a window', { sheet: SHEET.replace(/:root\[data-ui="iron"\] \.hs-widget\.is-under-dock :is\(\.hi-bar, \.hi-piece\) \{[^}]*\}/, '') }],
   ['IH-12', 'the card leaves its column for a strip over the field', { coachBeside: () => null }],
   ['IH-12', 'the docked card keeps 260 px under a wider column', { coachColumn: () => null }],

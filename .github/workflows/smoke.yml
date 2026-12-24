@@ -2277,6 +2277,7 @@ jobs:
       # tests/shop-to-storage.mjs
       - name: Shop and Buy Back - what a full bag can't hold goes to Storage, once and at the same price
         if: ${{ !cancelled() }}
+        background: true
         run: |
           node tests/shop-to-storage.mjs
           node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest

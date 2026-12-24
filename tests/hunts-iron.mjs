@@ -629,7 +629,7 @@ async function checks(overrides, shots, opts) {
       await page.click(W + row + ' [data-hs-act="before-bar"]');
       await stands(0);
       const sent = s.calls.slice(from).filter((c) => c.name === 'hr_action_set_options'), ids = s.env.hunt_settings.slots.map((x) => (x.empty ? '' : x.action.id)), left = await read();
-      if (sent.length !== 1 || ids[0] !== 'power_strike' || ids[1] !== 'hunters_mark' || ids[2] !== 'flame_strike' || !ids.includes('precision_shot') || left.length) fails.push(at + 'Add Abilities ' + JSON.stringify([sent.length, ids, left]));
+      if (sent.length !== 1 || ids[0] !== 'power_strike' || ids[2] !== 'flame_strike' || ids[3] !== 'hunters_mark' || !ids.includes('precision_shot') || left.length) fails.push(at + 'Add Abilities ' + JSON.stringify([sent.length, ids, left]));
       await done('HU-24', it);
     }));
     if (runs('HU-28')) for (const two of [[['en', SIZES[0]], ['en', SIZES[1]]], [['pt-BR', SIZES[0]], ['pl-PL', SIZES[0]]], [['today', SIZES[0]]]]) await Promise.all(two.map(async ([lang, viewport]) => {

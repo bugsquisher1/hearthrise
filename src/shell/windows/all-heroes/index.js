@@ -203,6 +203,7 @@ renderAllHeroes.act = function actAllHeroes(ctx, body, action, ev, el) {
     case 'ah-chest': sc.chest = el.getAttribute('data-chest') || null; repaint(); return true;
     case 'ah-seals': pressRareSquare(ctx); return true;
     case 'ah-im-slot': sc.imSlot = el.getAttribute('data-slot'); repaint(); return true;
+    case 'ah-im-all': sc.imAll = true; sc.imSlot = 'all'; repaint(); return true;
     case 'ah-im-owned': sc.imOwned = !sc.imOwned; repaint(); return true;
     case 'ah-im': sc.imPick = el.getAttribute('data-im'); sc.ask = null; repaint(); return true;
     case 'ah-imbue': { const cs = heroAt(ctx, el.getAttribute('data-slot')); if (cs) imbueNow(ctx, sc, cs, el.getAttribute('data-im'), repaint); return true; }

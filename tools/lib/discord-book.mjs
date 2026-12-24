@@ -6,7 +6,7 @@
 // mutant-anchors: none — a library; tests/discord-bot.mjs plays it
 import { ITEMS } from '../../src/data/items.js';
 import { ITEM_DESC } from '../../src/data/item-descriptions.js';
-import { pathFor } from '../../src/data/item-art.js';
+import { PIXEL_DIR, fileFor } from '../../src/data/item-art.js';
 import { MONSTERS } from '../../src/data/monsters.js';
 import { SIGNATURES } from '../../src/data/signatures.js';
 import { SLAYER_TITLES } from '../../src/data/slayer-titles.js';
@@ -39,7 +39,7 @@ export function discordBook() {
     const from = sources(id, carried.get(id));
     if (!from.length) return null;
     return { id, name: ITEMS[id].n, kind: kindWords(id), level: ITEMS[id].reqSkill === 'level' ? ITEMS[id].reqLv || null : null, line: ITEM_DESC[id] || '',
-      art: pathFor(id) || null, stats: statLines(id).map((s) => `${s.label} ${s.text}`), rule: SIGNATURES[id] ? SIGNATURES[id].tip : null, from, uses: usesOf(id) };
+      art: PIXEL_DIR + fileFor(id), stats: statLines(id).map((s) => `${s.label} ${s.text}`), rule: SIGNATURES[id] ? SIGNATURES[id].tip : null, from, uses: usesOf(id) };
   }).filter(Boolean);
   const names = Object.fromEntries(Object.entries(ITEMS).map(([id, r]) => [id, r.n]));
   for (const [id, s] of Object.entries(SIGNATURES)) names[id] = s.name;

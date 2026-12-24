@@ -142,8 +142,7 @@ export const MONSTER_CLASS_ORDER = Object.freeze(
    wave — the min and max of every stat, per tier. To reproduce: import the
    MONSTERS module in Node (src/data is DOM-free by design), bucket every row
    by `tier`, and print min/max of hp/atk/def/xp/gp[0]/gp[1] per bucket. The
-   pre-wave rows are the ones marked with a `dropBonus` or listed in
-   `LEGACY_ART_IDS` in ./monster-art.js.
+   pre-wave rows are the ones marked with a `dropBonus`.
    (Written as prose, not as a runnable one-liner: `bump-version.sh` scans
    this directory for relative import specifiers missing a `?v=` and a code
    sample in a comment reads as an unversioned import to it. The guard is

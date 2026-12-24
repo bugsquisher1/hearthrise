@@ -34,7 +34,7 @@
 // ci-run: node tests/discord-bot.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/discord-bot.mjs --mutate
 // ═════════════════════════════════════════════════════════════════
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { discordArt } from '../tools/lib/discord-art.mjs';
@@ -215,6 +215,8 @@ async function handlerRules({ handle, answer, heroCard, momentStrip, syncRoles, 
   if (clean(' ok.1-2_3\n') !== 'ok.1-2_3') fail('DB-ROLES a good secret file is refused');
   if (new Set(ROLES.map((x) => x.key)).size !== ROLES.length || ROLES.some((x) => !/^[a-z]+_[a-z0-9]+$/.test(x.key))) fail('DB-ROLES the list of roles');
 
+  /* /item shows its picture from the site, so it must be one of the folders the site publishes (build-site.mjs PUBLISH) */
+  for (const i of book.items) if (!i.art.startsWith('assets/icons-bundle/pixel/items/') || !existsSync(join(ROOT, i.art))) { fail('DB-BOOK ' + i.id + ' has a picture the site does not serve: ' + i.art); break; }
   if (book.items.length < 400 || book.items.some((i) => !i.name || !i.from.length)) fail('DB-BOOK an item has no name or no source, of ' + book.items.length);
   const open = Object.values(OPEN_GROUNDS).map((g) => g.hunt).sort();
   if (js(book.grounds.map((g) => g.id).sort()) !== js(open)) fail('DB-BOOK the grounds are not the open ones');

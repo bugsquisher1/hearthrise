@@ -430,7 +430,7 @@ async function checks(overrides, shots, opts) {
       /* The account's pieces as hr_trait_pieces_view sends them: a free Rare, a worn one, a listed one, a free Signature, a free Rare the store
          buys none of. The Sell tab lists the free ones first, in the server's order, each at the section's `sell`; a press asks, naming the
          piece; the yes sends ONE hr_piece_sell at that price, and the piece leaves only with the answer's envelope. The day's sales spent,
-         every Sell is off and says so. */
+         every Sell is off and says so. An item Level is the base item's 60 and what its rarity adds (gear-steps.js rarityLevels: Rare 10, Signature 30). */
       const P = (id, o) => Object.assign({ id, base: 'mithril_sword', slot: 'weapon', rarity: 'rare', traits: [{ id: 'file_breaker', rank: 1 }], signature: null, il: 60,
         ground: 'muster_barrows', depth: 3, found_by: 0, session: null, at_ms: 1_700_000_000_000, worn: null, escrow: null, sell: 15109 }, o);
       const R1 = 'aaaaaaaa-0000-4000-8000-000000000112', RW = 'aaaaaaaa-0000-4000-8000-000000000113', RE = 'aaaaaaaa-0000-4000-8000-000000000114';
@@ -456,7 +456,7 @@ async function checks(overrides, shots, opts) {
         const want = [[R1, 'Rare Mithril Sword', 'Sell for 15,109 gp', false], [S1, 'Signature Cairn Belt', 'Sell for 22,000 gp', false], [N1, 'Rare Mithril Sword', "The shop won't buy this", true]];
         if (a.head !== 'Rares' || !a.bag) fails.push('AW-112 the Sell tab\'s heads read ' + JSON.stringify([a.head, a.bag]));
         if (JSON.stringify(a.rows.map((r) => [r.id, r.name, r.press, r.off])) !== JSON.stringify(want)) fails.push('AW-112 the Rares read ' + JSON.stringify(a.rows));
-        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 70') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows[0].words));
+        else if (a.rows[0].words !== 'File Breaker I · Item Level 70' || a.rows[1].words !== 'Item Level 90') fails.push('AW-112 a Rare\'s line reads ' + JSON.stringify(a.rows.slice(0, 2).map((r) => r.words)));
         if (shots) await shot(page, 'alpha-1440x900-shop-rares');
         /* the press asks first and sends nothing; the yes sends ONE hr_piece_sell at the section's price, the answer's envelope takes it away */
         s.answer = { hr_piece_sell: (body) => {

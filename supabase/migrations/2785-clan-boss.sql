@@ -192,7 +192,7 @@ comment on table public.hr_clan_boss_luck is '2785-clan-boss.sql: what an accoun
 
 insert into public.hr_clan_boss_rule (id, switch_id, hunt_id, mode_id, monster_id, of_monster, min_level, hours, join_close_hours, hour_points, fall_points, hours_each, weigh_minutes, party_full,
     cap_hours, reward_hours, claim_falls, spoils_of, spoils_per, hero_first, hero_next, claim_hours, roll_max, luck_each, signature_one_in, ref_step, ref_level, level_steps) values
-  (true, 'clan_boss', 'great_drain', 'clan_boss', 'rat_king_clan', 'rat_king', 10, 72, 24, 1000, 22, 3, 60, 4, 8, 2, 6, 2, 3, 2, 1, 24, 100, 20, 4, 160, 41, 1)
+  (true, 'clan_boss', 'great_drain', 'clan_boss', 'rat_king_clan', 'rat_king', 10, 72, 24, 1050, 22, 3, 60, 4, 8, 2, 6, 2, 3, 2, 1, 24, 100, 20, 4, 160, 41, 1)
   on conflict (id) do update set switch_id = excluded.switch_id, hunt_id = excluded.hunt_id, mode_id = excluded.mode_id, monster_id = excluded.monster_id,
     of_monster = excluded.of_monster, min_level = excluded.min_level, hours = excluded.hours, join_close_hours = excluded.join_close_hours,
     hour_points = excluded.hour_points, fall_points = excluded.fall_points, hours_each = excluded.hours_each, weigh_minutes = excluded.weigh_minutes, claim_falls = excluded.claim_falls, party_full = excluded.party_full,

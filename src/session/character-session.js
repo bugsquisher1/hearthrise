@@ -92,9 +92,9 @@ export class CharacterSession {
     this.uid = o.uid;
     /** The account's hooks (AccountSession._open; null alone): a shared table moved, a setup changed mid-hunt, the newest purse and Storage.
         @type {((kind: string, from: number) => void) | null} */ this.onShared = null;
-    /** @type {((from: number) => void) | null} */ this.onSetup = null;
+    /** @type {((from: number) => void) | null} */ this.onSetup = null; /** @type {((verb: string) => Promise<any> | null) | null} */ this.onSpend = null;
     /** @type {(() => any) | null} */ this.accountPurse = null; /** @type {(() => any) | null} */ this.accountStorage = null;
-    this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello() });   // catch-up.js
+    this._server = catchUpLink(o.server, { hunting: () => this._huntOpen(), catchUp: () => this.hello(), before: (verb) => (this.onSpend ? this.onSpend(verb) : null) });   // catch-up.js, spend-save.js
     /** The account's asks in flight (intent-ledger.js): the server link's, shared by every character. */
     this.intents = o.intents || (o.server && o.server.intents) || createIntentLedger();
     this._channel = o.channel || null;

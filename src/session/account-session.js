@@ -57,6 +57,7 @@ import { SESSION_CONFIG } from './config.js';
 import { CharacterSession } from './character-session.js';
 import { TownPresence } from './town-presence.js';
 import { ResiduePut } from './residue-put.js';
+import { saveBeforeSpend } from './spend-save.js';
 import { TownHere } from './town-here.js';
 import { SCENE_MAPS } from '../data/world/maps/town.js';
 import { PartyPeers } from './party-peers.js';
@@ -424,6 +425,8 @@ export class AccountSession {
     cs.onSetup = (from) => { for (const [s, o] of this._chars) if (s !== from) o.askLive(); };
     /* The gold is the ACCOUNT's (2026-12-15-account-gold.sql): every hero reads the newest purse any of them has seen. */
     cs.accountPurse = () => this._purse;
+    /* ...so a press that spends it first saves the hunts that buy from the store (spend-save.js). */
+    cs.onSpend = (verb) => saveBeforeSpend(this._chars.values(), verb, this._timers);
     cs.subscribe((s) => this._notePurse(s));
     /* ...and so is the Storage: every hero reads the newest copy any of them was told (item-sections.js bankOf). */
     cs.accountStorage = () => this._storage;

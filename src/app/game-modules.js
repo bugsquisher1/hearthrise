@@ -138,7 +138,7 @@ export const GAME_MODULES = Object.freeze([
   'src/session/preset-intents.js', 'src/session/press-keys.js', 'src/session/quoted-ask.js', 'src/session/rare-open.js',
   'src/session/read-gate.js', 'src/session/recruit-seats.js', 'src/session/recruit-sections.js',
   'src/session/report-sections.js', 'src/session/residue-put.js', 'src/session/residue.js',
-  'src/session/roster-read.js', 'src/session/storage-intents.js', 'src/session/tab-bus.js',
+  'src/session/roster-read.js', 'src/session/spend-save.js', 'src/session/storage-intents.js', 'src/session/tab-bus.js',
   'src/session/talent-sections.js', 'src/session/tally-intents.js', 'src/session/tally-party.js',
   'src/session/tally-sections.js', 'src/session/target-intents.js', 'src/session/time-intents.js',
   'src/session/time-sections.js', 'src/session/tower-sections.js', 'src/session/town-here.js',

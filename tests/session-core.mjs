@@ -1580,6 +1580,41 @@ async function rules(M) {
     return calls.slice(-2).join(',') === 'hr_item_lock,hr_load' || 'an RPC intent no longer re-reads: ' + calls.join(',');
   });
 
+  /* SPEND-1 (spend-save.js): the purse is the account's, and the server plays a hunt's unsaved stretch with the purse as it is at the
+     save. A purchase by a hero in town therefore first saves each open hunt that buys from the store, once a room and once in 15 s; a hunt on its
+     own supplies, a press that spends nothing and a slow save hold nothing. */
+  await t('SPEND-1', async () => {
+    const four = { account: { max_concurrent: 4 } }; let now = 0, hang = false; const armed = [];
+    const hunt = (sid, room) => ({ session_id: sid, hunt_id: 'mill_cellar', ended: false, instance: { id: room } });
+    const set = (src) => ({ preset: 0, supply_source: src });
+    const bySlot = { 0: env(1, four), 1: env(1, { ...four, hunt: hunt('h1', 'r1'), hunt_settings: set('store') }), 2: env(1, { ...four, hunt: hunt('h2', 'r1'), hunt_settings: set('store') }),
+      3: env(1, { ...four, hunt: hunt('h3', 'r3'), hunt_settings: set('storage') }) };
+    const srv = fakeServer(bySlot), plain = srv.accrue;
+    srv.accrue = async (b) => { const a = await plain(b); if (hang && !b.intentId) await new Promise(() => {}); return a; };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt' }, server: srv, tab: null,
+      timers: { now: () => now, setTimer: (fn, ms) => { armed.push([fn, ms]); return armed.length; }, clearTimer: () => {} } });
+    for (const s of [0, 1, 2, 3]) { const r = await acc.open(s); if (!r.ok) return 'hero ' + s + ' did not open: ' + JSON.stringify(r); }
+    await new Promise((r) => setImmediate(r));
+    const town = acc.characters().find((c) => c.slot === 0), log = () => srv.calls.filter((c) => c[0] !== 'hr_load').map((c) => (c[0] === 'accrue' ? (c[1].intentId ? c[1].verb : 'save ' + c[1].slot) : c[0])).join(',');
+    const press = async (go, at) => { now = at; srv.calls.length = 0; await go(); return log(); };
+    const buy = () => town.edgeIntent('shop_buy', { offer: 'food.bread', qty: 1, shown: 5 });
+    const first = await press(buy, 100000);
+    if (first !== 'save 1,shop_buy') return 'a purchase in town did not first save the one store-fed room: ' + first;
+    const again = await press(buy, 110000);
+    if (again !== 'shop_buy') return 'a second purchase 10 s later asked for the save again: ' + again;
+    const rpc = await press(() => town._server.rpc('hr_mount_buy', { p_slot: 0, p_idem: 'k' }), 130000);
+    if (rpc !== 'save 1,hr_mount_buy') return 'a database purchase did not first save the hunt: ' + rpc;
+    const free = await press(() => town.lockItem('iron_sword', true), 160000);
+    if (free !== 'hr_item_lock') return 'a press that spends nothing saved a hunt: ' + free;
+    hang = true; armed.length = 0; now = 200000; srv.calls.length = 0;
+    const slow = buy();
+    for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r));
+    if (/shop_buy/.test(log())) return 'the purchase went out before the save answered: ' + log();
+    const cap = armed.find(([, ms]) => ms === 2500);
+    if (!cap) return 'nothing bounds the wait for a save: ' + JSON.stringify(armed.map((x) => x[1]));
+    cap[0](); await slow;
+    return log().endsWith('shop_buy') || 'a save that never answers held the purchase: ' + log();
+  });
   /* CATCH-1 (lane/c-tick-span): after a tick outage the server refuses a mid-hunt verb `settle_first` until the hunt is
      settled. The session runs the hunter's own settle ONCE (it catches the hunt up, hunt-settle.js) and asks the verb
      ONCE more under a NEW key — an RPC intent and an engine intent alike; a read and the settle itself pass through;
@@ -3791,6 +3826,10 @@ const MUTANTS = [
   ['[RES-BYE] an expired token is sent with a goodbye', 'src/net/auth.js', '(!session.expires_at || session.expires_at * 1000 > now())', 'true'],
   ['[RES-BYE] a hidden page holds the stamp back in the debounce', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && ", 'if (hidden && '],
   ['[RES-HIDE] a closing page holds its write back like a hidden one', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt", "if (!heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt"],
+  ['[spend] a purchase saves no hunt first', 'src/session/account-session.js', '    cs.onSpend = (verb) => saveBeforeSpend(this._chars.values(), verb, this._timers);\n', ''],
+  ['[spend] every purchase saves again', 'src/session/spend-save.js', '< SPEND_SAVE.AGAIN_MS) continue;', '< 0) continue;'],
+  ['[spend] a hunt on its own supplies is saved too', 'src/session/spend-save.js', "    if (!s || s.supplySource !== 'store') continue;", '    if (!s) continue;'],
+  ['[spend] a save that never answers holds the purchase', 'src/session/spend-save.js', '    const t = setTimer(() => done(), SPEND_SAVE.WAIT_MS);', '    const t = 0;'],
   ['[tick-span] the catch-up retry reuses the refused key', 'src/session/catch-up.js', "() => server.rpc(name, { ...args, p_idem: newIdem() }, opt)", '() => server.rpc(name, args)'],
   ['[tick-span] the catch-up retries without settling first', 'src/session/catch-up.js', '    try { await o.catchUp(); } catch (e) { /* the retry\'s own answer says what the server holds */ }\n', ''],
   ['[tick-span] an engine intent\'s catch-up retry reuses the refused key', 'src/session/catch-up.js', 'const next = { ...body, intentId: newIdem() }; return server.accrue(next);', 'return server.accrue(body);'],

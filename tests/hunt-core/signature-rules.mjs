@@ -93,7 +93,7 @@
 //   heal-window       #37 Lychgate Leggings (P2): a heal under 30% mana opens 5 s of free heals, once a 90 s clock
 //   spell-health      #44 Pyre Priest's Hood (P2): over 70% health a spell pays health, never under 1 HP
 //   aura-guard        #35 Gatekeeper's Plate (P1): the wearer and allies within 2 tiles take 8% less, under Guarded's 30% cap
-//   aura-regen        #34 Sergeant's Sash (P1): 20% more mana regeneration within 8 tiles
+//   aura-regen        #34 Sergeant's Cape (P1): 20% more mana regeneration within 8 tiles
 //   pair-heal-guard   #45 Convoy Bell and #46 Lead Rein (P1, `with`): each works only with the other in the party, below half health
 //   fall-save         #40 Hearth Mason's Cloak (P7): a death saved at 1 HP once every 75 minutes; on Bold the pull breaks off, a fall back
 // BATCH 5 (lane/signatures-batch-5, 2026-11-28; one case a row, each engine piece's mutant; #33, #26 and #42's batch 4 cases and #18's sample
@@ -1308,7 +1308,7 @@ const cases = {
     return null;
   },
   'aura-regen': (M) => {
-    /* #34 Sergeant's Sash (P1, a mana channel): the wearer and every ally within 8 tiles regenerate 20% more mana; one 15 tiles off as plain */
+    /* #34 Sergeant's Cape (P1, a mana channel): the wearer and every ally within 8 tiles regenerate 20% more mana; one 15 tiles off as plain */
     const g = H(M, 1, 10, 3, 'healer', { mana: 0, maxMana: 10000 }), a = H(M, 2, 14, 7, 'mage', { mana: 0, maxMana: 10000 }), far = H(M, 3, 25, 3, 'ranger', { mana: 0, maxMana: 10000 });
     const inst = fight(M, [g, a, far]);
     wear(M, g, 'sergeants_sash');

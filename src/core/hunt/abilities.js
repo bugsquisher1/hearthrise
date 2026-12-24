@@ -845,7 +845,7 @@ function surged(u, row, sc) {
 function regenMana(u, dtMs, atMs, inst) {
   if (!(int(u.maxMana) > 0)) return;
   let pm = int(u.regenPm) > 0 ? int(u.regenPm) : 1000;
-  /* (lane/signatures-batch-4) A WORN SIGNATURE'S AURA (signature-auras.js, Sergeant's Sash): the party's within its reach regenerate more */
+  /* (lane/signatures-batch-4) A WORN SIGNATURE'S AURA (signature-auras.js, Sergeant's Cape): the party's within its reach regenerate more */
   const aura = auraPm(inst, u, 'regenPm');
   if (aura) pm = Math.floor((pm * (1000 + aura)) / 1000);
   u.manaMilli = int(u.manaMilli) + Math.floor((int(u.maxMana) * ABILITY_RULES.manaRegenPctPerMin * 10 * pm * dtMs) / 60000000);

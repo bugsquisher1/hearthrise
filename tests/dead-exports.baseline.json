@@ -42,7 +42,6 @@
     "src/data/loot-bands.js LOOT_GROUPS",
     "src/data/loot-bands.js PENDING_ROWS",
     "src/data/loot-bands.js SLOT_LIMITS",
-    "src/data/monster-classes.js auditRoster",
     "src/data/monsters.js rangeProblems",
     "src/data/settings.js validateSettings",
     "src/data/special-attributes.js SPECIAL_TIERS",

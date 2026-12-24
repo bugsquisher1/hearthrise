@@ -43,6 +43,7 @@ import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.j
 import { companyPlanOf } from '../../session/company-sections.js';
 import { setPartyLead } from '../../session/company-intents.js';
 import { giveLead, cancelInvite } from '../../session/party-intents.js';
+import { trainingSeats } from '../training-words.js';
 import { runIntent } from '../intent-words.js';
 import { guideHostHtml, patchGuideHost, actGuideHost } from './party-guide-door.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, leaveOwnView, patchLeaveOwn, leaveOwnAct } from '../widgets/party-leave.js';
@@ -177,7 +178,8 @@ export function patchRoster(root, ctx, sc, p) {
   const own = ownSeatsOf(ctx, p);
   const company = own.size === r.members.length && r.members.length > 1;
   const pinned = !!(companyPlanOf(ctx.character) || {}).leadPinned;
-  const people = partyPeopleOf(ctx.character);
+  const people = partyPeopleOf(ctx.character), yard = trainingSeats(ctx.account, ctx.character, r.selfSeat);
+  for (const m of r.members) m.training = yard.has(m.seat);
   rows(root.querySelector('.hw-seats'), r.members, {
     key: (m) => String(m.seat),
     build: () => element(ctx.doc, seatHtml(ctx.glyphs)),

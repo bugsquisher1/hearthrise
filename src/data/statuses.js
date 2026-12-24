@@ -228,7 +228,7 @@ export const STATUSES = Object.freeze({
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 8000, maxStacks: 1, blowPm: 26, tierPermille: TIERS, damageType: 'physical', pierces: true }),
   smolder: Object.freeze({ id: 'smolder', name: 'Burning', key: 'burning', hidden: true,
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 42, tierPermille: TIERS, damageType: 'ember' }),
-  ember_bed: Object.freeze({ id: 'ember_bed', name: 'Burning Ground', key: 'ember_bed', hidden: true, refresh: 'keep',
+  ember_bed: Object.freeze({ id: 'ember_bed', name: 'Ember Bed', key: 'ember_bed', hidden: true, refresh: 'keep',
     ground: Object.freeze({ r: 1 }), tick: Object.freeze([1, 1]), everyMs: 1000, durationMs: 6000, maxStacks: 3, blowPm: 50,
     tierPermille: TIERS, damageType: 'ember' }),
   hushed: Object.freeze({ id: 'hushed', name: 'Silenced', key: 'silenced', hidden: true, durationMs: 6000, maxStacks: 1, silence: true }),

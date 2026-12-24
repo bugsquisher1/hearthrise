@@ -97,6 +97,8 @@ const GOLD_KEYS = Object.freeze({
   'trade:market_sold': Object.freeze({ label: 'market sales', role: 'transfer' }),
   'hunt:supply_buy': sink('store supplies on the hunt', true),
   'shop:shop_buy.supply': sink('shop supplies and seeds', true),
+  /* bought back into Storage, it also writes a row with no gold (2346-shop-to-storage.sql) */
+  'shop:store_buyback': sink('sales bought back', false, 'hr_store_buyback'),
   'shop:farm_replant_seed': sink('replant seeds', true),
   'shop:farm_tend_seed': sink('Tend the field seeds', true, 'hr_farm_tend'),
   'shop:stamina_refill': sink('stamina refills', true, 'hr_stamina_refill'),

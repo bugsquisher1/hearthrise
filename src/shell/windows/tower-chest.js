@@ -146,7 +146,7 @@ export function chestHtml() {
     /* the last press's answer under the scene, in place of the keys and the stokes: what came out, the weapon first (Keys goes back) */
     + '<section class="tt-result" hidden><div class="tc-loot-head"><h3 class="hw-hd-h tt-hd">' + esc(t('tower.loot_head')) + '</h3>'
     + '<button type="button" class="hh-tool is-link tc-keys-back" data-hs-act="chest-keys">' + esc(t('tower.keys_head')) + '</button></div>'
-    + '<p class="tc-used" hidden></p><div class="tc-loot"></div></section>'
+    + '<p class="tc-used" hidden></p><div class="tc-loot"></div><p class="tc-used tc-stored" hidden></p></section>'
     /* the key families, one press each, while the server lists more than one (the Tower's and the Catacombs') */
     + '<div class="tc-famp" role="radiogroup" aria-label="' + esc(t('tower.keys_head')) + '" hidden></div>'
     + '<div class="tc-keys" role="radiogroup" aria-label="' + esc(t('tower.keys_head')) + '"></div>'
@@ -312,6 +312,10 @@ function patchResult(pane, r, tw, cs) {
   prop(used, 'hidden', r.opens.length < 2);
   text(used, r.opens.length > 1 ? t('tower.opened_many', { count: r.opens.length }) : '');
   pane.querySelector('.tc-loot').innerHTML = lootHtml(r, keyRow(tw, r.key), cs, (pane.ownerDocument.defaultView || {}).HR_GLYPHS);
+  /* what a full bag sent to Storage, by name (2343-chests-to-storage.sql) */
+  const kept = Object.keys(r.stored || {}), line = pane.querySelector('.tc-stored');
+  prop(line, 'hidden', !kept.length);
+  text(line, kept.length ? t('tower.stored', { items: kept.map(itemName).join(', ') }) : '');
   revealInWindow(host);
 }
 

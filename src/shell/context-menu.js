@@ -47,7 +47,7 @@ export function playerTargetOf(el) {
   if (!(id && UUID.test(id)) && !name) return null;
   const lineId = at.getAttribute('data-hs-line'), lineKind = at.getAttribute('data-hs-line-kind');
   const line = lineId && UUID.test(lineId) && (lineKind === 'chat' || lineKind === 'whisper') ? { kind: lineKind, id: lineId } : null;
-  return { kind: 'player', id: id && UUID.test(id) ? id : null, name: name || t('shell.adventurer'), slot: Number.isInteger(slot) && at.hasAttribute('data-hs-player-slot') ? slot : null, line };
+  return { kind: 'player', id: id && UUID.test(id) ? id : null, name: name || t('shell.adventurer'), slot: Number.isInteger(slot) && at.hasAttribute('data-hs-player-slot') ? slot : null, line, ...(at.hasAttribute('data-hs-player-named') ? { named: true } : null) };
 }
 
 /** Mark (or, for null, unmark) an element as naming a player, so the menu opens on it: { id?, name, slot? }. */
@@ -55,6 +55,7 @@ export function markPlayer(el, p) {
   attr(el, 'data-hs-player', !!p);
   attr(el, 'data-hs-player-id', p && p.id ? p.id : null);
   attr(el, 'data-hs-player-name', p ? p.name : null);
+  attr(el, 'data-hs-player-named', p && p.named && !p.id ? '' : null);
   attr(el, 'data-hs-player-slot', p && Number.isInteger(p.slot) ? p.slot : null);
 }
 

@@ -244,9 +244,11 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    earlier items catalogue. EDGE: with the engine, whose item rows carry the same four (either first: no hero owns one). */
 /* 1690-tool-fittings-items-catalogue (09-crafting 4.22, 2026-12-23): 1665 is STAGED before it and this forward file carries it whole. Three rows are
    added, the fittings of a trade's tool; no row moves. No player can hold one until hr_flags work_benches is lit. ORDER: before 1691 and 1692. */
-/* 2421-crossbow-two-hands-items-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1950-crossbow-bolts-items-catalogue is before it and this forward file carries it whole. The
-   crossbows' two_handed turns true and no other row moves. ORDER: after 2420-crossbow-shield-off, which takes a worn shield off beside one. EDGE: with the engine. */
-const OUT = join(ROOT, 'supabase', 'migrations', '2421-crossbow-two-hands-items-catalogue.generated.sql');
+/* 2550-cape-name-items-catalogue (claude/project-thread-phue9h, 2026-12-24): 1950 is APPLIED history and this forward file carries it whole. One row
+   moves, its name only: hr_items.warband_bulwark reads Warband Cloak (it is a cape, and a bulwark is a shield). ORDER: after every applied file. */
+/* 2621-crossbow-two-hands-items-catalogue (claude/project-thread-b3aj5x, 2026-12-23): 1950-crossbow-bolts-items-catalogue and 2550-cape-name-items-catalogue are before it and this forward file carries both whole. The
+   crossbows' two_handed turns true and the new weapons' items are added. ORDER: after 2620-crossbow-shield-off, which takes a worn shield off beside one. EDGE: with the engine. */
+const OUT = join(ROOT, 'supabase', 'migrations', '2621-crossbow-two-hands-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -1821,7 +1823,7 @@ end $$;
 const { defaultSettings } = await imp('src/core/hunt/roles.js');
 const { HUNT_ROLES: ROLE_ROWS } = await imp('src/data/hunt-roles.js');
 const { PARTY } = await imp('src/data/party.js');
-const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '2428-javelin-role-defaults.generated.sql');
+const OUT_ROLE_DEFAULTS = join(ROOT, 'supabase', 'migrations', '2628-javelin-role-defaults.generated.sql');
 const ROLE_IDS = Object.keys(ROLE_ROWS).sort();
 const optsOf = (d) => ({ chase: d.chase, distance: d.dist, stance: d.stance, target_mode: d.tmode });
 /* THE SERVER'S RULE (hr_hunt_role_default, 2027-01-25-town-defaults.sql), stated once more here so it can be proved. */
@@ -1955,9 +1957,9 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    forward file comes after 1931-weapon-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Kindled Edge (the sword's) and
    Firepot (the crossbow's) join the Fire family, Clear Spring (the staff's) the Water family; every other spell unchanged, the same create or replace.
    THE LATE ABILITIES (claude/project-thread-b3aj5x, 2026-12-23; owner's batch two): 1932-weapon-abilities-rune-spells is STAGED before it; the forward file
-   comes after 2422-late-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Ember Dart and Ember Bed join the Fire family,
+   comes after 2622-late-abilities-hunt-sessions-catalogue (its self-check compares the two at its own place): Ember Dart and Ember Bed join the Fire family,
    Rime Volley, Hailfall and Rimed Edge the Ice family, Butcher's Cut the Rupture family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '2423-late-abilities-rune-spells.generated.sql');
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '2623-late-abilities-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -1999,8 +2001,8 @@ const sqlRuneSpells = `-- ══════════════════
 -- the Sword's Rimed Edge join the Ice family and the Axes' Butcher's Cut the Rupture family (both reading Melee). Carried
 -- from 1932-weapon-abilities-rune-spells.generated.sql (STAGED): every other spell's runes and store rows, unchanged.
 --
--- APPLY ORDER: after 2422-late-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
---              it), before 2424-late-abilities-metrics.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
+-- APPLY ORDER: after 2622-late-abilities-hunt-sessions-catalogue.generated.sql (this file's self-check compares hr_hunt_abilities with
+--              it), before 2624-late-abilities-metrics.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()
@@ -2061,7 +2063,7 @@ end $$;
    hr_start_inventory and hr_start_equipment stay what they were (the whole kit a no-pick first hero holds, read by the sell and
    market rules as "a kit item"); the generator proves the two views agree. */
 const { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, DEFAULT_SET } = await imp('src/data/start-kit.js');
-const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '2425-javelin-kit-lines.generated.sql');
+const OUT_KIT_LINES = join(ROOT, 'supabase', 'migrations', '2625-javelin-kit-lines.generated.sql');
 const kitLines = [];
 for (const [kit, rows] of [['account', ACCOUNT_KIT], ['hero', HERO_KIT]]) {
   for (const id of Object.keys(rows).sort()) {
@@ -2436,7 +2438,7 @@ end $$;
    role. Every role a weapon key plays (hr_hunt_weapon_roles) has a row, proved by the file's own self-check. */
 const { WEIGHT_FOR_ROLE: ROLE_WEIGHT_MAP } = await imp('src/data/hunt-roles.js');
 const { TALLY_RULES: ROLE_WEIGHT_RULES } = await imp('src/data/tally-tasks.js');
-const OUT_ROLE_WEIGHTS = join(ROOT, 'supabase', 'migrations', '2426-javelin-role-weights.generated.sql');
+const OUT_ROLE_WEIGHTS = join(ROOT, 'supabase', 'migrations', '2626-javelin-role-weights.generated.sql');
 const roleWeights = Object.keys(ROLE_WEIGHT_MAP).sort().map((role) => ({ role, weight: ROLE_WEIGHT_MAP[role] }));
 for (const r of roleWeights) {
   if (!/^[a-z][a-z0-9_]{0,31}$/.test(r.role)) die(`WEIGHT_FOR_ROLE names the role "${r.role}", which is no role id`);
@@ -2464,7 +2466,7 @@ create table if not exists public.hr_role_weights (
   weight text not null check (weight in ('heavy', 'medium', 'light'))
 );
 alter table public.hr_role_weights enable row level security;
-comment on table public.hr_role_weights is '2426-javelin-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
+comment on table public.hr_role_weights is '2626-javelin-role-weights.generated.sql: the armor weight each hunt role suits, generated from src/data/hunt-roles.js WEIGHT_FOR_ROLE. Read by hr_tally_weight_suits (a tally take by a hero with no weight chosen and no armor worn). Server-only.';
 
 delete from public.hr_role_weights;
 insert into public.hr_role_weights (role, weight) values

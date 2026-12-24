@@ -36,6 +36,8 @@ function factsOf(b) {
     if (Number.isSafeInteger(v) || typeof v === 'boolean') out[k] = v;
     else if (typeof v === 'string' && v.length <= 64) out[k] = v;
     else if (k === 'replant' && v && typeof v === 'object' && !Array.isArray(v)) out.replant = factsOf(v);
+    /* a full bag sent the crop to Storage (2342-farm-to-storage.sql) */
+    else if (k === 'stored' && v && typeof v === 'object') out.stored = Object.keys(v).length > 0;
   }
   return out;
 }

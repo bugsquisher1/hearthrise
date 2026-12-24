@@ -108,7 +108,7 @@ export const WORLD = [
     at: [at(BS, 'export const FORMULA_EXCEPTIONS')],
     rows: rows('hp, atk, aim, evasion, def, level, speed on MONSTERS rows and the ground packs\' monsters', [MON_ROWS, PACKS], formulaVsHand, ['MONSTERS', 'GROUND_ROSTER']),
     def: 'every row carries hp, atk, aim, evasion, def, level. Rostered rows are the formula\'s (two named exceptions: the Rat King\'s attack 6 where the formula says 8, Hask\'s Lookout 88 where it says 113); hand rows are typed',
-    range: 'TIER_BANDS (monster-classes.js) bound the hand rows by art tier (auditRoster)',
+    range: 'TIER_BANDS (monster-audit.js) bound the hand rows by art tier (auditRoster)',
     touches: 'every fight on every ground', out: [...KILL, ...SURVIVE], f: ['C-MON-STATS', 'C-MON-BLOW'],
     tests: [['tests/hunt-core/engine-parity.mjs', 'the engine fields the rows']], testReads: ['MONSTERS', 'STAT_FORMULA'],
     perturb: P('a patch on a hand row\'s line; formula rows move only through the formula knobs (a hand edit is re-written by the regen)'),

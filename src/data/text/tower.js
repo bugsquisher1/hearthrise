@@ -108,6 +108,7 @@ export const TOWER_TEXT = Object.freeze({
   busy_stoke: 'Saving…',
   loot_head: 'Loot',
   opened_many: 'Keys used: {count}',
+  stored: 'Sent to Storage: {items}',
 
   /* THE END CARD of a climb (src/shell/tower-end-card.js, tower-words.js climbEnd): label rows, the run's words on the tower, its presses.
      A fall is "knocked out", the genre's word for a fall that costs nothing (QA pass 16 A: "Corwenna spat out" told a stranger nothing; the

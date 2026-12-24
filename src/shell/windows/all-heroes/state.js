@@ -9,7 +9,7 @@
 //   s:<item>          a stack in Storage                p:<piece id>            a Rare no hero wears (in hand, or `stored`)
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../data/items.js';
-import { bagOf, bagCapOf, bankOf, equipmentOf, nameOf, rulesOf, shopOf } from '../../../session/item-sections.js';
+import { bagOf, bagCapOf, bagTakes, bankOf, equipmentOf, nameOf, rulesOf, shopOf } from '../../../session/item-sections.js';
 import { freePiecesOf, storedPiecesOf, wornPieceOf, piecesOf } from '../../../session/piece-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { chestStoreOf, STARTER } from '../../../session/storage-chests.js';
@@ -96,10 +96,12 @@ export function bagView(cs, sc) {
   const all = bagOf(cs) || [], shop = shopOf(cs), cap = bagCapOf(cs);
   return { list: sorted(all.filter((r) => shows(sc, r.id)), sc.sort, shop && shop.bids), used: all.length, cap, all };
 }
-/** Can this hero's bag take the stack `id`: one it already holds, or a free space? An unknown cap never blocks (the server judges). */
-export function hasRoom(cs, id) {
-  const bag = bagOf(cs) || [], cap = bagCapOf(cs);
-  return !cap || bag.length < cap || bag.some((r) => r.id === id);
+/** Can this hero's bag take the stack `id` (item-sections.js)? */
+export { bagTakes as hasRoom };
+/** Can Storage: a stack it already holds, or a free space? Unknown never blocks. */
+export function storeTakes(cs, id) {
+  const store = chestStoreOf(cs);
+  return !store || !store.cap || store.used < store.cap || (bankOf(cs) || []).some((r) => r.id === id);
 }
 
 /** Storage as the shelf shows it: { store, chests, at, list, used, cap }. */

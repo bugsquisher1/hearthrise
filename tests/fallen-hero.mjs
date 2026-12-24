@@ -186,6 +186,11 @@ const RULES = {
       const got = M.AL.createAlertCenter(w.account).list().filter((a) => a.kind === 'death');
       if (got.length !== 1 || !!got[0].log !== (viewed === 1) || got[0].action !== 'rejoin' || !/killed by Sump Slime/.test(got[0].text)) return 'viewing ' + viewed + ': ' + JSON.stringify(got.map((a) => [a.text, a.log, a.action]));
     }
+    /* the party came home (played 2026-12-24): its line stays, Rejoin Party goes, never a press that answers "This party no longer exists." */
+    const w = world(), subs = []; w.tyler.subscribe = (fn) => { subs.push(fn); return () => {}; };
+    const al = M.AL.createAlertCenter(w.account), death = () => al.list().find((a) => a.kind === 'death'), had = death() && death().action;
+    w.alma.sections.hunt = hunt(9, { ended: 8, why: 'left' }); w.alma.sections.party = null; subs.forEach((f) => f(w.tyler, 'read'));
+    if (had !== 'rejoin' || !death() || death().action || death().button) return 'the party gone: ' + JSON.stringify([had, death() && [death().action, death().button]]);
     return true;
   },
   'FH-CARD': async (M) => {

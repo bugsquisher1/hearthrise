@@ -171,5 +171,7 @@ export const DANGER = {
   'Thin Seam': 'Cienka Żyła',
   'Night Work': 'Nocna Robota',
   'Cut Down': 'Odcięty Stryczek',
+  'Last Muster': 'Ostatni Apel',
+  'Burial Detail': 'Drużyna Grabarzy',
   '+{pct}% ranged damage vs targets below #% health': '+{pct}% obrażeń dystansowych przeciw celom poniżej #% zdrowia',
 };

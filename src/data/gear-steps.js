@@ -103,8 +103,8 @@ export const GEAR_STEPS = Object.freeze({
     'damped_down+long_draw', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'behind_the_bar+scorched_grip',
     'scorched_grip+slaked_lime', 'pyre_tender+short_drop', 'candle_stub+short_drop', 'high_and_dry+short_drop', 'liquor_soak+packed_ice',
     'crag_shelter+slag_skin', 'long_burn+scorched_grip',
-    /* the sixteen of 2026-12-24 beside a Trait their hero cannot use */
-    'smoke_sight+stair_bearer', 'hard_frost+smoke_sight', 'fresh_ash+liquor_soak', 'liquor_soak+throw_line', 'bottom_of_the_quiver+watering_round', 'bottom_of_the_quiver+going_under',
+    /* the eighteen of 2026-12-24 beside a Trait their hero cannot use */
+    'smoke_sight+stair_bearer', 'hard_frost+smoke_sight', 'fresh_ash+liquor_soak', 'liquor_soak+throw_line', 'bottom_of_the_quiver+watering_round', 'bottom_of_the_quiver+going_under', 'cut_down+last_muster',
   ]),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)

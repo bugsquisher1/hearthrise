@@ -171,5 +171,7 @@ export const DANGER = {
   'Thin Seam': 'Veio Estreito',
   'Night Work': 'Trabalho Noturno',
   'Cut Down': 'Corda Cortada',
+  'Last Muster': 'Última Chamada',
+  'Burial Detail': 'Pelotão de Sepultamento',
   '+{pct}% ranged damage vs targets below #% health': '+{pct}% de dano à distância contra alvos abaixo de #% da vida',
 };

@@ -612,7 +612,8 @@ const MUTANTS = [
     ['src/data/traits.js', "key: 'chill', source: 'greenfire_smelter'", "key: 'chill', source: 'catacomb_bone_wing'"],
     ['src/data/traits.js', "key: 'shielded', size: 'synergy7Late', source: 'hasks_ford'", "key: 'shielded', size: 'synergy7Late', source: 'catacomb_bone_wing'"],
     ['src/data/traits.js', "key: 'retreat', source: 'pyre_field'", "key: 'retreat', source: 'catacomb_bone_wing'"],
-    ['src/data/traits.js', "key: 'rescue', source: 'gallowgate'", "key: 'rescue', source: 'catacomb_bone_wing'"]] },
+    ['src/data/traits.js', "key: 'rescue', source: 'gallowgate'", "key: 'rescue', source: 'catacomb_bone_wing'"],
+    ['src/data/traits.js', "key: 'execute', source: 'muster_barrows'", "key: 'execute', source: 'catacomb_bone_wing'"]] },
   { name: 'a stale chance after a kill-rate change', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.018,"]] },
   { name: 'a typed chance on a scale ground', case: 'DF-1', edits: [['src/data/grounds/muster_barrows/pack.js', "{ id: 'mithril_sword', everyHours: 1.16, ch: 0.0149,", "{ id: 'mithril_sword', ch: 0.0149,"]] },
   /* lane/scale-early-grounds: a base ground's rows (src/data/monsters.js) are owned the same way */

@@ -1,5 +1,5 @@
 # Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
-0seGkQSv 1o4swusF 22JbVdV2 27TWw-vW 2HfNb1hV 3jA8Eimq 4xA9z3kP 6-cDTA3z 7dwRr14H 8YYuIlKh A-LiF572 BaGFcYqK BryIGfNU C8j2vG-f Eq_kz31V GbuhMmvE
-HMcUjiGK HtipjtTe IBrmpr5B JdtIAlCe KCG9-x-c MViFIn0n N67x22sz NTUIMca7 OAZDLC8X OID92rug ORFTIsF2 ORraJuqW Q1CKpYmh TDKUCOb- TE3m-Hqg XOSWz0Vl
-Y2xI3N7v Yfi43Y16 d467TaE- dWBs4Bi6 e8nK58_s eDmR4TK2 eFBHxnl2 h6hu1EM8 hMwR8Lkx joBFtSu2 kj9kiiLM lFFW1tCS m5KGjZ3L m9S65VAW nAj1kn_o nMDGlidC
-uCvlROzP uZWDFGn8 wqbpID4D yPBw3Jzp
+-zvCg8c6 0seGkQSv 1o4swusF 22JbVdV2 27TWw-vW 2HfNb1hV 3jA8Eimq 4xA9z3kP 6-cDTA3z 7dwRr14H 8YYuIlKh A-LiF572 BaGFcYqK BryIGfNU C8j2vG-f CV5KtoJE
+Eq_kz31V GbuhMmvE HMcUjiGK HtipjtTe IBrmpr5B JdtIAlCe KCG9-x-c MViFIn0n N67x22sz NTUIMca7 OAZDLC8X OID92rug ORFTIsF2 ORraJuqW Q1CKpYmh SE260S9Z
+TDKUCOb- TE3m-Hqg W2ms3dDz XOSWz0Vl Y2xI3N7v Yfi43Y16 ajcr1mNf areRJYWj d467TaE- dWBs4Bi6 e8nK58_s eDmR4TK2 eFBHxnl2 h6hu1EM8 hMwR8Lkx joBFtSu2
+kj9kiiLM lFFW1tCS m5KGjZ3L m9S65VAW nAj1kn_o nMDGlidC uCvlROzP uZWDFGn8 wqbpID4D yPBw3Jzp

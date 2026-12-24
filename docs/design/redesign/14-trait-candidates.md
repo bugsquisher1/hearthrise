@@ -716,6 +716,18 @@ Best for: Mage
 +1.5 / 2.5 / 3.5% healing on targets below 65% health
 Best for: Healer
 
+**117. Last Muster** · Muster Barrows
++1.5 / 2.5 / 3.5% ranged damage vs targets below 50% health
+Best for: Ranger
+
+## Gloves
+
+**118. Burial Detail** · Muster Barrows
+−1.5 / 2.5 / 3.5% damage taken while your target is below 50% health
+Best for: Tank
+
+117 and 118 added 2026-12-24 (the designer): Muster Barrows served no ranger and no tank. They hold on 51% and 54% of that hero's blows or hits taken at home.
+
 101 to 116 added 2026-12-24 (the designer): the eight grounds from Level 70 that held two Traits hold four, one a seat for the seats each left out.
 No new condition. Each holds on 14 to 58% of its seat's blows, hits taken or heals at home (20 minutes, Steady, the ground's own Level). 93 to 100 are feat/traits-eight's.
 
@@ -735,7 +747,8 @@ No new condition. Each holds on 14 to 58% of its seat's blows, hits taken or hea
 - #27 Captain's Due / #28 Raised Colors
 - #30 Lime Pit / #71 Spore Dust
 - #34 Lookout's Promise / #59 Held Stair / #72 Covering Shot / #108 Chalk Line
-- #52 Seam Sense / #58 Rat Catcher / #64 Down the Drain / #101 Smoke Sight / #109 Going Under / #112 Splitting Wedge / #114 Thin Seam
+- #57 Low Beam / #118 Burial Detail
+- #52 Seam Sense / #58 Rat Catcher / #64 Down the Drain / #101 Smoke Sight / #109 Going Under / #112 Splitting Wedge / #114 Thin Seam / #117 Last Muster
 
 ## Drops by ground
 

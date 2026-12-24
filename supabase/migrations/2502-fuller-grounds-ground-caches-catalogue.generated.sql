@@ -5,7 +5,7 @@
 --   Any hand edit FAILS `node tools/gen-ground-caches.mjs --check`.
 --
 -- WHAT (lane/hunt-drops-3, 2026-12-20): what 1438-ground-caches.sql rolls on, so nothing is typed twice: hr_cache_terms, hr_cache_grounds
--- (22), hr_cache_rows (702), hr_cache_traits (104), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
+-- (22), hr_cache_rows (702), hr_cache_traits (106), hr_cache_plans, rewritten whole. A fee and a coin offer are whole gold, hours of hr_wage at the
 -- ground's entry step (checked against hr_wage in §3).
 -- NEW IN THIS FILE (2026-12-23, over 1437-ground-caches-catalogue, APPLIED): a crossbow's gear row names the crossbow's own key, a weapon type since
 --   1931-weapon-abilities-hunt-sessions-catalogue. No fee, coin, row, Trait or plan moves.
@@ -468,18 +468,19 @@ insert into public.hr_cache_traits (cache, trait_id, slot, base, item_level, ste
   ('cache_millrace_sewer', 'sluice_rush', 'pants', 'bronze_platelegs', 0, 5), ('cache_mosslight_glade', 'last_light', 'boots', 'iron_boots', 20, 16), ('cache_mosslight_glade', 'behind_the_bar', 'gloves', 'adept_gloves', 20, 16),
   ('cache_mosslight_glade', 'spore_dust', 'helmet', 'adept_helmet', 20, 16), ('cache_mosslight_glade', 'stand_between', 'shield', 'ironbound_shield', 20, 16), ('cache_mosslight_glade', 'soft_scale', 'weapon', 'longbow', 20, 16),
   ('cache_mosslight_glade', 'soft_scale', 'weapon', 'oak_crossbow', 20, 16), ('cache_muster_barrows', 'long_rite', 'belt', 'warlock_belt', 60, 55), ('cache_muster_barrows', 'captains_due', 'cape', 'warband_bulwark', 60, 55),
-  ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_grimoire', 60, 55), ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_wand', 60, 55), ('cache_pyre_field', 'pyre_tender', 'body', 'sorcerer_body', 80, 70),
-  ('cache_pyre_field', 'smoke_sight', 'earrings', 'rubyfire_studs', 80, 70), ('cache_pyre_field', 'ash_collar', 'necklace', 'warlords_torc', 80, 70), ('cache_pyre_field', 'worrier', 'weapon', 'rune_sword', 80, 70),
-  ('cache_pyre_field', 'worrier', 'weapon', 'rune_warhammer', 80, 70), ('cache_quickthorn_maze', 'high_hedge', 'belt', 'iron_belt', 20, 18), ('cache_quickthorn_maze', 'hard_frost', 'earrings', 'fang_studs', 20, 18),
-  ('cache_quickthorn_maze', 'deadheading', 'gloves', 'iron_gauntlets', 20, 18), ('cache_quickthorn_maze', 'evergreen', 'necklace', 'wolfbone_torc', 20, 18), ('cache_quickthorn_maze', 'first_bloom', 'ring', 'banded_signet', 20, 18),
-  ('cache_sallow_moss', 'drowned_oath', 'belt', 'dawn_belt', 120, 118), ('cache_sallow_moss', 'throw_line', 'boots', 'duskweave_boots', 120, 118), ('cache_sallow_moss', 'bog_footing', 'pants', 'dawn_platelegs', 120, 118),
-  ('cache_sallow_moss', 'going_under', 'ring', 'dawn_ring', 120, 118), ('cache_the_icehouse', 'clean_break', 'body', 'boarhide_body', 40, 45), ('cache_the_icehouse', 'thin_ice', 'body', 'scholar_body', 40, 45),
-  ('cache_the_icehouse', 'packed_ice', 'boots', 'steel_boots', 40, 45), ('cache_the_icehouse', 'bolting_team', 'earrings', 'spidereye_studs', 40, 45), ('cache_the_icehouse', 'clear_head', 'helmet', 'scholar_helmet', 40, 45),
-  ('cache_the_icehouse', 'thaw', 'pants', 'steel_platelegs', 40, 45), ('cache_the_slake', 'numbed', 'belt', 'steel_belt', 40, 50), ('cache_the_slake', 'early_start', 'necklace', 'spidersilk_choker', 40, 50),
-  ('cache_the_slake', 'slack_water', 'pants', 'boarhide_pants', 40, 50), ('cache_the_tanyards', 'stitched_hide', 'belt', 'archmage_belt', 100, 95), ('cache_the_tanyards', 'liquor_soak', 'boots', 'ember_boots', 100, 95),
-  ('cache_the_tanyards', 'spent_liquor', 'cape', 'archmage_cloak', 100, 95), ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_bow', 100, 95), ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_crossbow', 100, 95),
-  ('cache_wickstead', 'low_lamp', 'belt', 'apprentice_belt', 0, 12), ('cache_wickstead', 'first_rank', 'body', 'bronze_platebody', 0, 12), ('cache_wickstead', 'hue_and_cry', 'boots', 'bronze_boots', 0, 12),
-  ('cache_wickstead', 'hayloft', 'helmet', 'leather_helmet', 0, 12), ('cache_wickstead', 'empty_wagon', 'pants', 'apprentice_pants', 0, 12);
+  ('cache_muster_barrows', 'burial_detail', 'gloves', 'mithril_gauntlets', 60, 55), ('cache_muster_barrows', 'last_muster', 'necklace', 'warlords_torc', 60, 55), ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_grimoire', 60, 55),
+  ('cache_muster_barrows', 'file_breaker', 'weapon', 'maple_wand', 60, 55), ('cache_pyre_field', 'pyre_tender', 'body', 'sorcerer_body', 80, 70), ('cache_pyre_field', 'smoke_sight', 'earrings', 'rubyfire_studs', 80, 70),
+  ('cache_pyre_field', 'ash_collar', 'necklace', 'warlords_torc', 80, 70), ('cache_pyre_field', 'worrier', 'weapon', 'rune_sword', 80, 70), ('cache_pyre_field', 'worrier', 'weapon', 'rune_warhammer', 80, 70),
+  ('cache_quickthorn_maze', 'high_hedge', 'belt', 'iron_belt', 20, 18), ('cache_quickthorn_maze', 'hard_frost', 'earrings', 'fang_studs', 20, 18), ('cache_quickthorn_maze', 'deadheading', 'gloves', 'iron_gauntlets', 20, 18),
+  ('cache_quickthorn_maze', 'evergreen', 'necklace', 'wolfbone_torc', 20, 18), ('cache_quickthorn_maze', 'first_bloom', 'ring', 'banded_signet', 20, 18), ('cache_sallow_moss', 'drowned_oath', 'belt', 'dawn_belt', 120, 118),
+  ('cache_sallow_moss', 'throw_line', 'boots', 'duskweave_boots', 120, 118), ('cache_sallow_moss', 'bog_footing', 'pants', 'dawn_platelegs', 120, 118), ('cache_sallow_moss', 'going_under', 'ring', 'dawn_ring', 120, 118),
+  ('cache_the_icehouse', 'clean_break', 'body', 'boarhide_body', 40, 45), ('cache_the_icehouse', 'thin_ice', 'body', 'scholar_body', 40, 45), ('cache_the_icehouse', 'packed_ice', 'boots', 'steel_boots', 40, 45),
+  ('cache_the_icehouse', 'bolting_team', 'earrings', 'spidereye_studs', 40, 45), ('cache_the_icehouse', 'clear_head', 'helmet', 'scholar_helmet', 40, 45), ('cache_the_icehouse', 'thaw', 'pants', 'steel_platelegs', 40, 45),
+  ('cache_the_slake', 'numbed', 'belt', 'steel_belt', 40, 50), ('cache_the_slake', 'early_start', 'necklace', 'spidersilk_choker', 40, 50), ('cache_the_slake', 'slack_water', 'pants', 'boarhide_pants', 40, 50),
+  ('cache_the_tanyards', 'stitched_hide', 'belt', 'archmage_belt', 100, 95), ('cache_the_tanyards', 'liquor_soak', 'boots', 'ember_boots', 100, 95), ('cache_the_tanyards', 'spent_liquor', 'cape', 'archmage_cloak', 100, 95),
+  ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_bow', 100, 95), ('cache_the_tanyards', 'long_draw', 'weapon', 'runewood_crossbow', 100, 95), ('cache_wickstead', 'low_lamp', 'belt', 'apprentice_belt', 0, 12),
+  ('cache_wickstead', 'first_rank', 'body', 'bronze_platebody', 0, 12), ('cache_wickstead', 'hue_and_cry', 'boots', 'bronze_boots', 0, 12), ('cache_wickstead', 'hayloft', 'helmet', 'leather_helmet', 0, 12),
+  ('cache_wickstead', 'empty_wagon', 'pants', 'apprentice_pants', 0, 12);
 delete from public.hr_cache_plans;
 insert into public.hr_cache_plans (plan, n, kind) values
   ('open_gear', 1, 'gear'), ('open_gear', 2, 'bench'), ('open_gear', 3, 'parts'), ('open_gear', 4, 'coin'),
@@ -491,7 +492,7 @@ do $mig$
 declare v text;
 begin
   if (select count(*) from public.hr_cache_terms) <> 1 or (select count(*) from public.hr_cache_grounds) <> 22 or (select count(*) from public.hr_cache_rows) <> 702
-     or (select count(*) from public.hr_cache_traits) <> 104 or (select count(*) from public.hr_cache_plans) <> 12 then
+     or (select count(*) from public.hr_cache_traits) <> 106 or (select count(*) from public.hr_cache_plans) <> 12 then
     raise exception 'VERIFY(a): the catalogue holds the wrong counts'; end if;
   select string_agg(x.id, ', ') into v from (select g.item_id from public.hr_cache_grounds g union select c.item_id from public.hr_cache_rows c union select t.base from public.hr_cache_traits t) x(id)
     where not exists (select 1 from public.hr_items i where i.item_id = x.id);
@@ -509,5 +510,5 @@ begin
     raise exception 'VERIFY(f): a gear row names a role key the server does not know'; end if;
   if exists (select 1 from unnest(array['anon', 'authenticated', 'service_role']) g(r), unnest(array['hr_cache_terms', 'hr_cache_grounds', 'hr_cache_rows', 'hr_cache_traits', 'hr_cache_plans']) t(n) where has_table_privilege(g.r, 'public.' || t.n, 'select')) then
     raise exception 'VERIFY(g): a client role reads the catalogue'; end if;
-  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 22, 702, 104;
+  raise notice 'gen-ground-caches: % caches, % goods, % Trait pieces; all green', 22, 702, 106;
 end $mig$;

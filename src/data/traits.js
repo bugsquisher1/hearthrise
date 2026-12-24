@@ -360,6 +360,10 @@ export const TRAITS = Object.freeze({
     when: W('allies_below', 'gte', 1, 'under_70'), tip: '+{pct}% damage while any party member is below 70% health' }),
   cut_down: T({ n: 116, name: 'Cut Down', slot: 'necklace', raises: 'heal', key: 'rescue', source: 'gallowgate', seat: 'healer',
     when: W('ally_hp_pct', 'lt', 65, 'lowest'), tip: '+{pct}% healing on targets below 65% health' }),
+  last_muster: T({ n: 117, name: 'Last Muster', slot: 'necklace', raises: 'offense', move: 'ranged', key: 'execute', source: 'muster_barrows', seat: 'ranger',
+    when: W('target_hp_pct', 'lt', 50), tip: '+{pct}% ranged damage vs targets below 50% health' }),
+  burial_detail: T({ n: 118, name: 'Burial Detail', slot: 'gloves', raises: 'defense', key: 'last_blows', source: 'muster_barrows', seat: 'tank',
+    when: W('target_hp_pct', 'lt', 50), tip: '−{pct}% damage taken while your target is below 50% health' }),
 });
 
 /** The Traits that roll on `source` (a ground's pool, 02 package 2: "chasing a Trait means choosing a ground"). */

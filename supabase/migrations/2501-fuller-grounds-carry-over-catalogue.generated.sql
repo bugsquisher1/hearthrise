@@ -8,7 +8,7 @@
 -- WHAT (lane/carry-over, backend-architect, 2026-12-05; 21-flame-temper-imbue-loot.md section 2.3, D-6): what 1144-carry-over.sql states the
 -- rule with, so none is typed twice: hr_carry_terms (one row: tier_steps 20, tier_min 0, day_max 60), hr_carry_slots
 -- (13 rows), hr_carry_parts (130 parts of 27 home grounds), rewritten whole; hr_carry_need(traits) and
--- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 326 quotes
+-- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at 332 quotes
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
 -- A CARRIED TRAIT GROWS (lane/carry-rank, 2026-12-20): hr_carry_ranks (3 rows), the two raise prices on hr_carry_terms, and
 -- hr_carry_tops (3 rows: the Traits that stop growing), and hr_carry_raised, hr_carry_gained, hr_carry_need_at and hr_carry_fee_at, internal, pinned at 174 quotes of the core.
@@ -286,6 +286,7 @@ begin
   ('[{"id":"bolting_team","rank":1}]'::jsonb, '{"the_icehouse":3}'::jsonb, 4), ('[{"id":"bolting_team","rank":2}]'::jsonb, '{"the_icehouse":4}'::jsonb, 7), ('[{"id":"bolting_team","rank":3}]'::jsonb, '{"the_icehouse":5}'::jsonb, 10),
   ('[{"id":"bottom_of_the_quiver","rank":1}]'::jsonb, '{"wyvern_roost":3}'::jsonb, 4), ('[{"id":"bottom_of_the_quiver","rank":2}]'::jsonb, '{"wyvern_roost":4}'::jsonb, 7), ('[{"id":"bottom_of_the_quiver","rank":3}]'::jsonb, '{"wyvern_roost":5}'::jsonb, 10),
   ('[{"id":"briar_salve","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"briar_salve","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"briar_salve","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
+  ('[{"id":"burial_detail","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"burial_detail","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"burial_detail","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
   ('[{"id":"candle_stub","rank":1}]'::jsonb, '{"cobalt_delvings":3}'::jsonb, 4), ('[{"id":"candle_stub","rank":2}]'::jsonb, '{"cobalt_delvings":4}'::jsonb, 7), ('[{"id":"candle_stub","rank":3}]'::jsonb, '{"cobalt_delvings":5}'::jsonb, 10),
   ('[{"id":"captains_due","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"captains_due","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"captains_due","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
   ('[{"id":"carters_flight","rank":1}]'::jsonb, '{"hasks_ford":3}'::jsonb, 4), ('[{"id":"carters_flight","rank":2}]'::jsonb, '{"hasks_ford":4}'::jsonb, 7), ('[{"id":"carters_flight","rank":3}]'::jsonb, '{"hasks_ford":5}'::jsonb, 10),
@@ -331,6 +332,7 @@ begin
   ('[{"id":"kiln_watch","rank":1}]'::jsonb, '{"lime_kilns":3}'::jsonb, 4), ('[{"id":"kiln_watch","rank":2}]'::jsonb, '{"lime_kilns":4}'::jsonb, 7), ('[{"id":"kiln_watch","rank":3}]'::jsonb, '{"lime_kilns":5}'::jsonb, 10),
   ('[{"id":"last_file","rank":1}]'::jsonb, '{"bellstone_cut":3}'::jsonb, 4), ('[{"id":"last_file","rank":2}]'::jsonb, '{"bellstone_cut":4}'::jsonb, 7), ('[{"id":"last_file","rank":3}]'::jsonb, '{"bellstone_cut":5}'::jsonb, 10),
   ('[{"id":"last_light","rank":1}]'::jsonb, '{"mosslight_glade":3}'::jsonb, 4), ('[{"id":"last_light","rank":2}]'::jsonb, '{"mosslight_glade":4}'::jsonb, 7), ('[{"id":"last_light","rank":3}]'::jsonb, '{"mosslight_glade":5}'::jsonb, 10),
+  ('[{"id":"last_muster","rank":1}]'::jsonb, '{"muster_barrows":3}'::jsonb, 4), ('[{"id":"last_muster","rank":2}]'::jsonb, '{"muster_barrows":4}'::jsonb, 7), ('[{"id":"last_muster","rank":3}]'::jsonb, '{"muster_barrows":5}'::jsonb, 10),
   ('[{"id":"ledge_footing","rank":1}]'::jsonb, '{"meadowbrook_thicket":3}'::jsonb, 4), ('[{"id":"ledge_footing","rank":2}]'::jsonb, '{"meadowbrook_thicket":4}'::jsonb, 7), ('[{"id":"ledge_footing","rank":3}]'::jsonb, '{"meadowbrook_thicket":5}'::jsonb, 10),
   ('[{"id":"lime_pit","rank":1}]'::jsonb, '{"catacomb_flooded_wing":3}'::jsonb, 4), ('[{"id":"lime_pit","rank":2}]'::jsonb, '{"catacomb_flooded_wing":4}'::jsonb, 7), ('[{"id":"lime_pit","rank":3}]'::jsonb, '{"catacomb_flooded_wing":5}'::jsonb, 10),
   ('[{"id":"liquor_soak","rank":1}]'::jsonb, '{"the_tanyards":3}'::jsonb, 4), ('[{"id":"liquor_soak","rank":2}]'::jsonb, '{"the_tanyards":4}'::jsonb, 7), ('[{"id":"liquor_soak","rank":3}]'::jsonb, '{"the_tanyards":5}'::jsonb, 10),
@@ -488,5 +490,5 @@ begin
   if public.hr_carry_raised('[{"id": "no_such_trait", "rank": 1}]'::jsonb, 80) is not null or public.hr_carry_fee_at('[]'::jsonb, 80) is not null
      or public.hr_carry_need_at('[{"id": "file_breaker", "rank": 1}]'::jsonb, null) is not null then
     raise exception 'VERIFY(d): a list that is no Trait list, or no item Level, was raised'; end if;
-  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes and % raises; all green', 13, 130, 27, 326, 174;
+  raise notice 'gen-carry-over: % slots, % parts of % homes, the twins pinned at % quotes and % raises; all green', 13, 130, 27, 332, 174;
 end $mig$;

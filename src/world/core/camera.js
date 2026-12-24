@@ -349,6 +349,32 @@ export function followCam(from, to, dt, T) {
   return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };
 }
 
+/* A CALM VIEW (Tyler 2026-12-23, watching his tank in Bellstone Cut: "the camera jerking around super quickly when the ranged are
+   kiting"). The lean, the fight kept in view and the step clear of the medallion are all read off where the fight and the party stand
+   this frame: a shooter stepping off, a pack arriving or a member back in range turned them at once, and at FOLLOW_TAU_MS the view shot
+   up to 20 tiles a second and back about 30 times a minute while the tank stood still. How far the view stands off the viewed hero's own
+   frame (its LEAD) now glides there: LEAD_TAU_MS to close on it, building up over as long, never over LEAD_MAX_TILES_S. Where it comes to
+   rest is unchanged. The hero's own walk is followed at FOLLOW_TAU_MS as before, so the view keeps up on the way to the next fight. */
+export const LEAD_TAU_MS = 500;
+export const LEAD_MAX_TILES_S = 1.5;
+const LEAD_GAP_MS = 1000;   // a clock gap this long (a hidden tab, a scene back) is no glide: the lead is taken whole
+
+/** The lead (art px, with its speed vx, vy in art px a ms) `dt` ms on from `was` toward `to`, tile T: critically damped, its speed capped; `to` at once with no `was` or a clock gap. Pure. */
+export function steadyLead(was, to, dt, T) {
+  if (!was || !Number.isFinite(dt) || dt < 0 || dt > LEAD_GAP_MS) return { x: to.x, y: to.y, vx: 0, vy: 0 };
+  let { x, y, vx, vy } = was;
+  const w = 1 / LEAD_TAU_MS, top = LEAD_MAX_TILES_S * T / 1000;
+  /* whole steps of at most a 60 fps frame, so a phone's 30 fps glides alike */
+  for (let left = dt; left > 0; left -= 17) {
+    const h = Math.min(17, left);
+    vx += (w * w * (to.x - x) - 2 * w * vx) * h; vy += (w * w * (to.y - y) - 2 * w * vy) * h;
+    const v = Math.hypot(vx, vy), k = v > top ? top / v : 1;
+    vx *= k; vy *= k; x += vx * h; y += vy * h;
+  }
+  /* settled within a tenth of an art px and all but still: exactly there, so a held frame stops repainting */
+  return Math.hypot(to.x - x, to.y - y) < 0.1 && Math.hypot(vx, vy) < 0.002 ? { x: to.x, y: to.y, vx: 0, vy: 0 } : { x, y, vx, vy };
+}
+
 /* A hunt's fight is never under a panel: the viewed hero's tile and the eight touching it stay inside the uncovered
    part (its middle this many tiles in), where a walked map keeps the hero's own tile in (one tile). */
 export const HUNT_KEEP_TILES = 1.5;
@@ -422,7 +448,9 @@ export function alignOf(z) {
  * backend draws the ground's own edge, darkened by distance (canvas-backend.js
  * edgeFill). Its fight's monsters (`o.foes`, [{x, y}] tiles) stay in view (fightFit).
  * `o.side`: the side of the medallion the last frame's view stepped to (its own `side`), kept until the other is clearly better (partySide).
- * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, arrival?: {x: number, y: number, w: number}|null, from?: any, sinceMs?: number}} [o]
+ * `o.lead` / `o.leadMs` (a hunt): how far the last frame's view stood off the hero's own frame (its own `lead`; null: none yet) and how long ago: the view
+ * glides from there (steadyLead). Absent, the view stands where this frame's fight puts it.
+ * @param {{inset?: any, keep?: any, foes?: any, party?: any, side?: number, lead?: any, leadMs?: number, arrival?: {x: number, y: number, w: number}|null, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
   const fr = map.frame;
@@ -445,8 +473,16 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   if (hunt && o.party) own = { x: own.x, y: own.y + partyLift(own, vh, inset, T, o.keep, o.party) };
   const aside = hunt && o.party ? partySide(own, vw, vh, inset, T, o.keep, o.party, o.side) : { dx: 0, side: 0 };
   own = { x: own.x + aside.dx, y: own.y };
+  let lead = null;
+  if (hunt && o.lead !== undefined && o.keep) {
+    const at = follow(mid(o.keep), size, bounds, inset, mid(o.keep), margin, { art: rule.art });
+    lead = steadyLead(o.lead, { x: own.x - at.x, y: own.y - at.y }, /** @type {number} */ (o.leadMs), T);
+    /* a glide never shows more past the map than the hero's own frame or the one it goes to does */
+    const on = (c, a, b, v, i0, i1, len) => Math.min(Math.max(a, b, len - v + i1), Math.max(Math.min(a, b, -i0), c));
+    own = { x: on(at.x + lead.x, at.x, own.x, vw, inset.left, inset.right, map.w * T), y: on(at.y + lead.y, at.y, own.y, vh, inset.top, inset.bottom, map.h * T) };
+  }
   const cam = easedCam(o.from, own, o.sinceMs);
-  return Object.assign(viewAt(cam, vw, vh, z, T, inset), { side: aside.side });
+  return Object.assign(viewAt(cam, vw, vh, z, T, inset), { side: aside.side, lead });
 }
 
 /** frameView's frame for a camera already chosen (`cam`, art px): the backend's eased follow re-plans its blit here. */

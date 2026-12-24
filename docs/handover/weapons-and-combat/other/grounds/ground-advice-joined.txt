@@ -1,0 +1,22 @@
+  GA-NEW   millrace_sewer 15 four given 0             told 720 and 615, played 678 and 589 (1.06, 1.04)
+  GA-NEW   meadowbrook_thicket 15 four given 65       told 760 and 560, played 738 and 534 (1.03, 1.05)
+  GA-NEW   wickstead 15 four given 30                 told 1270 and 1070, played 1340 and 1122 (0.95, 0.95)
+  GA-NEW   millrace_sewer 20 four given 0             told 570 and 390, played 542 and 396 (1.05, 0.98)
+  GA-NEW   meadowbrook_thicket 20 four given 65       told 552 and 350, played 534 and 319 (1.03, 1.10)
+  GA-NEW   wickstead 20 four given 30                 told 670 and 480, played 685 and 475 (0.98, 1.01)
+  GA-NEW   mosslight_glade 20 four given 0            told 1010 and 1030, played 966 and 915 (1.05, 1.13)
+  GA-NEW   quickthorn_maze 20 four given 125          told 1080 and 950, played 1010 and 885 (1.07, 1.07)
+  GA-NEW   muster_barrows 60 four given 520           told 907 and 1047, played 911 and 1066 (1.00, 0.98)
+  GA-NEW   wickstead 12 pair given 30                 told 810 and 750, played 793 and 667 (1.02, 1.12)
+  GA-NEW   wickstead 12 melee_dps given 30            told 1120 and 1120, played 1204 and 1241 (0.93, 0.90)
+  GA-NEW   wickstead 12 ranger given 30               told 810 and 860, played 684 and 687 (1.18, 1.25)
+  GA-NEW   wickstead 12 healer given 30               told 810 and 840, played 764 and 739 (1.06, 1.14)
+  GA-NEW   wickstead 12 tank given 30                 told 640 and 610, played 656 and 701 (0.98, 0.87)
+  GA-NEW   mosslight_glade 20 mage given 0            told 960 and 1260, played 892 and 1144 (1.08, 1.10)
+  GA-BACK  wickstead 20 four given 170                told 780 and 660, played 777 and 647 (1.00, 1.02)
+  GA-BACK  meadowbrook_thicket 10 four given 181      told 1410 and 1290, played 1407 and 1298 (1.00, 0.99)
+  GA-BACK  muster_barrows 70 four given 624           told 1080 and 1310, played 1048 and 1282 (1.03, 1.02)
+  GA-OWN   wickstead 20 four own 170                  told 785 and 610, played 788 and 604 (1.00, 1.01)
+  ✗ GA-NEW wickstead 12 ranger given 30: told 810 of the reference hour's Level XP, played 684
+  ✗ GA-NEW wickstead 12 ranger given 30: told 860 of the reference hour's gold, played 687
+ground-advice: 2 red

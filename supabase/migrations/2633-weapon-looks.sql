@@ -18,8 +18,8 @@ do $mig$
 declare r record; v_md5 text;
 begin
   for r in select * from (values
-    ('public.hr_town_look(uuid,integer)', '02f9e1ecba67e4c9fcfeb608fe54569d', '876eca4e3965fde8f198064595f0b558'),
-    ('public.hr_social_look(uuid,integer)', 'fe465cd682c46af2e7d515763d9ec1a5', 'c49baa1ea03371237d0961584d5f3f2e')) p(sig, pre, own) loop
+    ('public.hr_town_look(uuid,integer)', '02f9e1ecba67e4c9fcfeb608fe54569d', '81ff32a714c0234118a6d03dc32fb4e0'),
+    ('public.hr_social_look(uuid,integer)', 'fe465cd682c46af2e7d515763d9ec1a5', 'ddc14bcbafdc1398a9bf7752e3c202dd')) p(sig, pre, own) loop
     if to_regprocedure(r.sig) is null then raise exception 'PRECONDITION: % is not here: apply 1570-mounts-seen.sql and 1650-friend-marks.sql first', r.sig; end if;
     v_md5 := md5(regexp_replace(pg_get_functiondef(r.sig::regprocedure), '[[:space:]]+', ' ', 'g'));
     if v_md5 not in (r.pre, r.own) then raise exception 'PIN: % is neither its last image nor this file''s: md5 % - another file moved it', r.sig, v_md5; end if;

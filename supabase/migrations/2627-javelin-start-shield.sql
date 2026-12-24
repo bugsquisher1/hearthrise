@@ -21,7 +21,7 @@ begin
     raise exception 'PRECONDITION: the Practice Shield''s line does not name the javelin set (2625-javelin-kit-lines)'; end if;
   -- (the whole body is written below: it is the chain's before this file or EXACTLY this file's own after it; any other text is a later file's, and stays)
   v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_create_character__as(integer,text)'));
-  if v_md5 not in ('d59d6cf9a844b275822db5c20548cce7', '8dc7d0d93d92b93567e1fb5e5518bd51') then
+  if v_md5 not in ('d59d6cf9a844b275822db5c20548cce7', '90ad52a9017f3e316eb47c18233c812a') then
     raise exception 'PIN: hr_create_character__as is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
 end $mig$;
 

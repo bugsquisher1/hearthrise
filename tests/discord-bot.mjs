@@ -309,8 +309,8 @@ async function chainRules(patches, last) {
   if ((await ask('board')).level.some((h) => h.name === 'Firstbot')) fail('DB-HIDDEN a hero that hides is on the leaderboard in Discord');
   await db.query('update public.player_state set presence_quiet = false where user_id = $1', [A]);
   if ((await ask('gold', 'Firstbot')).error !== 'bad_ask') fail('DB-FIELDS an ask that is not on the list was answered');
-  if (upTo !== MIG) await feedRules(db, { one, as, fail });
-  if (!upTo || upTo === LINK) await linkRules(db, { one, as, fail });
+  if (last !== MIG) await feedRules(db, { one, as, fail });
+  if (!last || last === LINK) await linkRules(db, { one, as, fail });
   return out;
 }
 

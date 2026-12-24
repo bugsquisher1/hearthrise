@@ -385,6 +385,8 @@
     "node tests/apt-mirror-pick.mjs": "client-guards",
     "node tests/boot-path-heavy.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest": "client-guards",
+    "node tests/brand-art.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/brand-art.mjs --mutate": "client-guards",
     "node tests/bug-digest-page.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/bug-digest-page.mjs --mutate": "client-guards",
     "node tests/button-system.mjs": "client-guards",

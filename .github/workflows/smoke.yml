@@ -2840,6 +2840,13 @@ jobs:
         run: |
           node tests/boot-path-heavy.mjs
           node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest
+      # tests/brand-art.mjs
+      - name: The logo - its files, its sizes, and no page left on the old shield
+        if: ${{ !cancelled() }}
+        background: true
+        run: |
+          node tests/brand-art.mjs
+          node tools/mutant-gate.mjs node tests/brand-art.mjs --mutate
       # tests/bug-digest-page.mjs
       - name: The Bug Reports page - its asks, its words, strangers' text only as text, and no player's page loads it
         if: ${{ !cancelled() }}

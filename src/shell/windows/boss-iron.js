@@ -300,7 +300,7 @@ const WHY = Object.freeze({
   party_gold: (q) => (q.who ? w('need_gold_who', { name: q.who, gold: gold(q.price) }) : w('need_gold', { gold: gold(q.price) })),
 });
 /* what holds any boss's door: a hunt, a job, another's lead */
-const held = (v) => (v.now ? w('in_town') : v.out ? w('party_out') : v.job ? v.job : v.party && !v.party.isLeader ? w('leader') : '');
+const held = (v) => (v.yard ? [v.yard, v.job].filter(Boolean).join(' ') : v.now ? w('in_town') : v.out ? w('party_out') : v.job ? v.job : v.party && !v.party.isLeader ? w('leader') : '');
 const callWhy = (F, { q, sc }, v, side) => held(v) || (side.owed ? w('need_wins', { n: side.wins.need, boss: F.name }) : !q ? (sc.asking ? t('controls.loading') : w('not_now')) : q.available ? '' : Object.hasOwn(WHY, q.why) ? WHY[q.why](q) : w('not_now'));
 
 /* ── BOSS HALL ── */
@@ -373,7 +373,7 @@ function patchRoom(det, ctx, F, hunt, seats) {
 
 /**
  * Write the boss's half of Preparation for ground `v.hunt`. `v`: { hunt, party, now, pending, other, tab, side ('hunt' | 'boss'), out (the leader's party still on a
- * hunt), job (what a job in the party holds it with, or '') }. The page's own rows stand under `is-boss` (boss-iron.css), so it is said on the page `det` itself.
+ * hunt), job (what a job in the party holds it with, or ''), yard (the same of the hero's own training) }. The page's own rows stand under `is-boss` (boss-iron.css), so it is said on the page `det` itself.
  */
 export function patchBossPage(det, ctx, v) {
   const F = fightOn(v.hunt), here = v.tab === 'prepare';

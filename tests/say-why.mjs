@@ -541,6 +541,9 @@ export const REASONS = Object.freeze({
     { cond: 'follower', words: "t('hunts.lead_follower')", where: 'the page lead for a party member' },
     { cond: '!!now', words: 'carriedWords(carried)', where: 'a running hunt: the page says what it carries; the top bar has Leave' },
   ],
+  'src/shell/stop-jobs.js': [
+    { cond: '!!v.pending', words: "t('training.busy_stop')", where: 'Stop Training and Stop Job: off only while a press is out, and the foot\'s status line says so; the reason stands beside each' },
+  ],
   'src/shell/windows/hunt-compare.js': [
     { cond: ".hw-hunt-enter').disabled", words: "root.querySelector('.hw-hd-foot .hw-hunt-enter').disabled", where: 'the comparison\'s switch follows the foot\'s own press, and the foot\'s line under it (hunts.js .hw-enter-why) stays in view and says why' },
   ],

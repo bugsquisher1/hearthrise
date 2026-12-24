@@ -156,8 +156,6 @@ export const YARD_TEXT = Object.freeze({
   last_gold_reserve: '{skill}, Gold Reserve Reached',
   start: 'Start Training',
   start_fee: 'Start Training ({gold} gp/h)',
-  stop: 'Stop Training',
-  tip_stop: 'The hour already paid for is not refunded.',
   why_hunting: '{name} is hunting. Training is available in town.',
   why_job: '{name} is working. Stop the job to train now.',
   why_level: 'Requires Level {level}.',

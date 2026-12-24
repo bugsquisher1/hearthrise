@@ -120,6 +120,7 @@ export const IRONHUD_TEXT = Object.freeze({
   adds_up_to: '+{pct}%, up to +{max}%',
   to_attackers: 'Damage to Attackers',
   attack_speed: 'Attack Speed',
+  enemy_damage: 'Enemy Damage',
   more_for: '+{pct}% for {secs}s',
   less: '−{pct}%',
   stacks: 'Stacks',

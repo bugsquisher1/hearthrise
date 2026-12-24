@@ -188,7 +188,7 @@ export function effectRows(k) {
     + (r.sheds ? IK.row(t('ironhud.enemies_attack'), t('ironhud.other_heroes', { secs: secsNum(self.durationMs) })) : '')
     + (r.fx && r.fx.cleanse > 0 ? IK.row(t('ironhud.removes'), t('ironhud.harmful')) : '')
     + (fire ? IK.row(fire.name, secsWord(fire.durationMs)) + IK.row(t('ironhud.per_second'), t('ironhud.of_basic', { pct: tickPct(fire, k.version) }), { sub: true }) : '')
-    + (lay && lay.slowPm ? IK.row(t('configure.enemy_damage'), t('ironhud.less', { pct: heldLessPct(lay.slowPm) }), { sub: true }) : '');
+    + (lay && lay.slowPm ? IK.row(t('ironhud.enemy_damage'), t('ironhud.less', { pct: heldLessPct(lay.slowPm) }), { sub: true }) : '');
 }
 /* What one cast lands: the hunt's own numbers while one runs, else its share. */
 function landsRow(k, live) {

@@ -113,6 +113,7 @@ export const IRONHUD = {
   adds_up_to: '+{pct}%, najwyżej +{max}%',
   to_attackers: 'Obrażenia zadawane atakującym',
   attack_speed: 'Szybkość ataku',
+  enemy_damage: 'Obrażenia wroga',
   more_for: '+{pct}% przez {secs} s',
   less: '−{pct}%',
   stacks: 'Ładunki',

@@ -261,13 +261,13 @@ export function check(M) {
   ok('IH-13', hg.groups[0].at.join() === '1' && hg.groups[1].at.join() === '0', 'a Healer\'s left group is not Healing: ' + JSON.stringify(hg.groups));
   const lv = (n) => ({ melee: { level: n }, magic: { level: 1 } }), bare = [cast('crack_plate'), { empty: true }, { empty: true }], bg = M.barGroups(bare, 'melee');
   const at1 = M.groupOffers(bg.groups, bare, 'club', lv(1)), at5 = M.groupOffers(bg.groups, bare, 'club', lv(5));
-  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
-  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.length, 'at Melee Level 5 Turning Blow is still locked: ' + JSON.stringify(at5[0]));
+  ok('IH-13', at1[0].add.join() === 'stagger' && at1[0].later.map((x) => x.id + x.skill + x.level).join() === 'turning_cutmelee5,anvil_dropmelee25,quake_linemelee35' && at1[1].add.join() === 'dig_in', 'a Level 1 club hero is offered ' + JSON.stringify(at1));
+  ok('IH-13', at5[0].add.includes('turning_cut') && !at5[0].later.some((x) => x.id === 'turning_cut'), 'at Melee Level 5 Turning Blow is still locked: ' + JSON.stringify(at5[0]));
   const cells = M.groupCells([0], [1, 2], false, at1[0]), full = M.groupCells([0, 1, 2, 3, 4, 5, 6], [], true, at1[0]);
-  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).every((c) => c.empty && !c.plus && !c.later), 'the free cells are ' + JSON.stringify(cells));
+  ok('IH-13', cells.length === 5 && cells[1].plus && cells[1].slot === 1 && !cells[2].plus && cells[2].later.id === 'turning_cut' && cells.slice(3).map((c) => c.empty && !c.plus && c.later && c.later.id).join() === 'anvil_drop,quake_line', 'the free cells are ' + JSON.stringify(cells));
   ok('IH-13', full.length === 10 && !full.some((c) => c.plus || c.later), 'with every slot in use the bar still offers one');
   const stops = (c) => (M.rowsHtml(c, 5, 'Offense').match(/tabindex="0"/g) || []).length;
-  ok('IH-13', stops(M.groupCells([0], [1], false)) === 2 && stops(cells) === 3, 'the keyboard reaches ' + stops(M.groupCells([0], [1], false)) + ' cells with one ability and nothing to add');
+  ok('IH-13', stops(M.groupCells([0], [1], false)) === 2 && stops(cells) === 5, 'the keyboard reaches ' + stops(M.groupCells([0], [1], false)) + ' cells with one ability and nothing to add');
   ok('IH-13', M.mayMove(g, 0, 2, 5) && !M.mayMove(g, 1, 2, 5) && !M.mayMove(g, 1, 2, 0), 'a drop crosses the groups, or its own free slot refuses it');
   /* IH-14 */
   const cool = { since: 2000, cdMs: 6000 }, s = (sl, why, c, conflict) => M.slotState(sl, why, c, conflict);

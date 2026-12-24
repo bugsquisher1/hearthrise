@@ -132,9 +132,9 @@ export function checks(o = {}) {
   for (const [what, got, meant] of [['beside a ring of its kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring'], ['over a shield of its kind', clash('stand_between', shield, [wears(0, held, { shield: 'stand_between' })]), null],
     ['beside a ring of another kind', clash('stand_between', shield, [wears(0, onRing, { ring1: 'first_bloom' })]), null], ['of a hero\'s own, with a copy on another hero', clash('stand_between', shield, [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), null],
     ['that counts once a party, with a copy on another hero', clash('banded_oath', relic('copper_ring', 'banded_oath'), [wears(0, melee, {}), wears(1, onRing, { ring1: 'banded_oath' })]), 'banded_oath copper_ring H1']]) must('ID-8', got === meant, 'a Trait ' + what + ' clashes with ' + got + ', not ' + meant);
-  const mates = V.stackMates('stand_between'), fresh = V.stackMates('early_start');
+  const mates = V.stackMates('stand_between'), fresh = V.stackMates('full_wick');
   must('ID-8', mates.includes('banded_oath') && !mates.includes('stand_between') && mates.every((id) => TRAITS[id].key === TRAITS.stand_between.key), 'Stand Between names ' + mates);
-  must('ID-8', fresh.includes('first_blast') && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Early Start names ' + fresh.join());
+  must('ID-8', fresh.includes('low_lamp') && Object.keys(TRAITS).some((id) => TRAITS[id].key === TRAITS.full_wick.key && !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)) && !fresh.some((id) => !Object.hasOwn(OPEN_GROUNDS, TRAITS[id].source)), 'Full Wick (which needs a Trait of its key on a ground not open yet) names ' + fresh.join());
   return bad;
 }
 

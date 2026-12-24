@@ -101,6 +101,15 @@ export function touchedFor(changed, sources, graph, graphGuards = GRAPH_GUARDS, 
   return t;
 }
 
+/* DO THE SCREEN TESTS' LAYOUT FAULTS STILL SHOW? (2026-12-24) v0.3.44 widened the windows and planted faults no longer showed at the sizes three
+   suites open; every plain run stayed green and the release's own full sweep went red. A diff that moves a stylesheet plants them again
+   here, many to a page run (tests/_alpha-windows.mjs --still-shows, some minutes a suite; --no-proofs leaves it out), for each picked suite on that harness. Pure. */
+export const STILL_SHOWS = Object.freeze(['--mutate', '--still-shows']);
+export function stillShows(changed, tests, sources) {
+  if (!changed.some((f) => /^src\/.+\.css$/.test(f))) return [];
+  return tests.filter((t) => { const s = sources.get(t) || ''; return /from '\.\/_alpha-windows\.mjs'/.test(s) && /\bmutate\(g\)/.test(s) && /\.css'/.test(s); }).map((t) => [t, ...STILL_SHOWS]);
+}
+
 /** preflight.local.mjs's argv for this run's proofs, or null for none. The default is --as-release; --proofs is the old run. Pure. */
 export function proofArgs(argv, base) {
   if (argv.includes('--no-proofs')) return null;
@@ -339,6 +348,10 @@ async function selftest() {
       [onTree(ECON_DIFF).has(EP), 'BY THE REAL TREE: lane/a29-econ\'s diff (3d29c5cb8, red first on next in run 46316557986) picks engine-parity'],
       [![...onTree(['src/shell/windows/party-roster.js', 'src/styles/hunt.css']).keys()].some((t) => t.startsWith('tests/hunt-core/')),
         'BY THE REAL TREE, LEAN: a window and a stylesheet reach no hunt-core test through a fixture'],
+      [(() => { const s = new Map([['tests/a-iron.mjs', "import { mutate } from './_alpha-windows.mjs';\nX = 'src/styles/a.css';\nmutate(g)"], ['tests/b.mjs', "'src/styles/a.css'"], ['tests/c-iron.mjs', "import { pageRun } from './_alpha-windows.mjs';\n'src/styles/a.css'"]]);
+        const go = (c) => impl.still(c, [...s.keys()], s).map((x) => x.join(' ')).join();
+        return go(['src/styles/a.css']) === 'tests/a-iron.mjs --mutate --still-shows' && go(['src/shell/a.js', 'docs/a.css']) === ''; })(),
+        'a stylesheet\'s edit asks each picked screen test on the shared harness whether its layout faults still show; no other edit does'],
       [tb('tools/balance-program/levers/world.mjs') === 'tests/levers-x.mjs', 'an edit to levers/world.mjs picks its importer only, never a walk importing qa/local-world.mjs'],
       [tb('supabase/migration-notes/1195-x.sql.json').split(',').includes('tests/release-plan.mjs'),
         'a changed apply note picks the release plan, which reads every note\'s words as its dependencies (12-11: a "folded into" reached GitHub)'],
@@ -376,7 +389,7 @@ async function selftest() {
     ];
   };
   const real = { pickTests, proofArgs, nearestBase, firstWithout, remoteRefusal, dispatchArgs, pickRun, touched: (c, s) => touchedBy(c, s),
-    graphOf: (f, s) => harnessGraph(f, s), harness: harnessPicks, touchedFor };
+    graphOf: (f, s) => harnessGraph(f, s), harness: harnessPicks, touchedFor, still: stillShows };
   const isModule = (f) => /\.(m?js|ts)$/.test(f);
   for (const [c, m] of checks(real)) ok(c, m);
   const by = byHandTools();
@@ -393,6 +406,8 @@ async function selftest() {
     ['path strings matched by file name, any directory', { ...real, touched: (c, s) => touchedBy(c, s, { names: stemNames }) }],
     ['a ./ import resolved against the importer only', { ...real, touched: (c, s) => touchedBy(c, s, {
       imports: (t, src) => new Set([...importsOf(t, src)].filter((p) => !src.includes(`'./${p}'`))) }) }],
+    ['a layout edit asks no screen test whether its faults still show', { ...real, still: () => [] }],
+    ['every edit asks', { ...real, still: (c, t, s) => stillShows(['src/x.css'], t, s) }],
     ['by-hand tools run', { ...real, pickTests: (e) => pickTests(e) }],
     ['run-ci-local is scheduled', { ...real, pickTests: (e) => new Map([...e].filter(([t]) => t.startsWith('tests/') && !basename(t).startsWith('_'))) }],
     ['--run proves every touched proof again', { ...real, proofArgs: (a, b) => proofArgs([...a, '--proofs'], b) }],
@@ -635,14 +650,16 @@ async function main(args) {
   if (handOnly.length) console.log(`  not run (by-hand tools no workflow runs, tests/guards-unregistered.json): ${handOnly.join(' ')}`);
   /* the boot path's weight is the site build's (SITE-10), judged only on the default delivery: esbuild, a devDependency (borrow an install) */
   const site = changed.some((f) => clientModule(f) || /^[^/]+\.html$/.test(f) || /^src\/.+\.css$/.test(f)) ? ['tools/build-site.mjs', '--check'] : null;
+  const still = args.includes('--no-proofs') ? [] : stillShows(changed, list.map(([t]) => t), sources);
   if (!args.includes('--run')) {
     for (const [t, why] of list) console.log(`  node ${t}   (${why})`);
     if (site) console.log(`  node ${site.join(' ')}   (a page, client module or stylesheet changed: SITE-10, the boot path's weight; needs esbuild)`);
+    for (const s of still) console.log(`  node ${s.join(' ')}   (a stylesheet changed: do this suite's planted layout faults still show?)`);
     console.log(`  + the proofs a release runs for this diff: node tools/preflight.local.mjs --proofs --as-release --list --base ${base}`);
     return 0;
   }
 
-  const runs = list.map(([t]) => [t]).concat(site ? [site] : []);
+  const runs = list.map(([t]) => [t]).concat(site ? [site] : [], still);
   const jobs = jobsArg(args);
   if (jobs === null) { console.error('guards-for: --jobs wants a whole number of 1 or more'); return 2; }
   const cache = !cacheOn() || !HOOKS_OK ? 'off' : args.includes('--no-cache') ? 'refresh' : 'on';

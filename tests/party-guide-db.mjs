@@ -4,7 +4,7 @@
 //
 //   node tests/party-guide-db.mjs            the guard
 //   node tests/party-guide-db.mjs --mutate   the proof: each planted SQL defect turns its case red
-//   --case=<name> one case (hire, hunts); --mutant=<part of a name> those mutants only
+//   --case=<name> one case (hire, served, hunts); --mutant=<part of a name> those mutants only
 //
 // THE MEASURE: the replayed chain (PGlite), four accounts in one party through the real party verbs, every press as the CLIENT ROLE; the hunts
 // are the shipped world tick (browser closed, the `fire` door) and the viewed hello (`viewed`) through tools/settle-cost.mjs, one anchor.
@@ -17,8 +17,11 @@
 //        the same world and the same Level XP, each hero's Level XP gain is the guideless hunt's times 1 + his permille (the last kill's rounding aside).
 //   PG-4 THE TRACKER, BOTH PATHS: the read hands every hero the flame's luck and his; the two doors store one pity, no window is refused, and that
 //        pity differs from the same hunt without him (the luck reached the roll).
+//   PG-5 PRICED FOR THE HEROES HE SERVES (2123-guide-hire.sql): a hero who comes back to the party at a higher Level than a share was priced at goes with the
+//        shares bought since; the heroes seated at the press keep every share, also after gaining Levels.
+//   PG-6 THE HUNT HE WAS HIRED FOR: a hero home and back 9.5 hours after he set out has him, with every share; 13 hours after, a hero joins without him.
 //
-// mutant-anchors: supabase/migrations/1369-party-guide.sql
+// mutant-anchors: supabase/migrations/1369-party-guide.sql supabase/migrations/2123-guide-hire.sql
 // ci-step: in-page-6 | The party guide - hired share by share, every refusal, his luck and Level XP on both paths (1369)
 // ci-run: node tools/gen-group-sinks.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-group-sinks.mjs --selftest
@@ -125,6 +128,48 @@ async function hire_(boot) {
   return out;
 }
 
+/* PG-5, PG-6: the party changes after the first share, and a hero comes home and walks back in */
+async function served(boot) {
+  const { db } = await boot(), problems = [];
+  const buy = async (u, n) => { const q = await quote(db, u), r = await hire(db, u, 'drillmaster', q && q.fee); if (!r || r.ok !== true) throw new Error('HARNESS: share ' + n + ' refused ' + brief(r)); return q.fee; };
+  const press = async (u, sql, params) => { const r = await asClient(db, u, sql, params); if (!r || r.ok !== true) throw new Error('HARNESS: ' + sql.slice(14, 60) + ' refused ' + brief(r)); return r; };
+  const entries = async () => Number(await one(db, 'select jsonb_array_length(priced) from public.party_guides'));
+  const p = await party(db, 'fire', async (_db, [a, b, c, d]) => {
+    await db.query("update public.hunt_party_members set joined_at = joined_at - interval '1 hour'");   // the fixture is one transaction: one now() for every seat
+    const first = await buy(a, 1);
+    await press(d, 'select public.hr_hunt_party_leave(0, $1::uuid)', [idem()]);
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where slot = 0 and user_id = $1', [d, LEVEL + 20]);
+    await press(a, 'select public.hr_hunt_party_invite_player(0, $1::uuid, 0, $2::uuid)', [d, idem()]);
+    await press(d, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [await one(db, 'select id from public.hunt_party_invites where to_user = $1 and to_slot = 0', [d]), idem()]);
+    const second = await buy(b, 2), lv = Number(await one(db, 'select public.hr_level_of($1, 0)', [d]));
+    if (second !== guideFee({ level: lv, n: 2 }, GUIDE_TERMS) || second <= first) return ['PG-5 the second share cost ' + second + ', the first ' + first];
+    if (await entries() !== 2) return ['PG-5 two shares are kept as ' + await entries() + ' entries'];
+    await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where slot = 0 and user_id = $1', [c, LEVEL + 5]);
+    return [];
+  }, 1);
+  problems.push(...p.problems);
+  const [a, , , d] = p.users;
+  const of = (u) => one(db, 'select coalesce((select g.shares from public.hunt_guides g join public.hunt_sessions s on s.id = g.session_id where s.user_id = $1 and s.ended_at is null), 0)', [u]);
+  const got = []; for (const u of p.users) got.push(await of(u));
+  if (JSON.stringify(got) !== '[2,2,2,1]') problems.push('PG-5 the four go with ' + brief(got) + ' shares, want 2, 2, 2 and 1');
+  for (const [since, want] of [['9 hours 30 minutes', 2], ['13 hours', 0]]) {
+    await db.query("select public.hr_hunt_close(id, 'left', now(), true) from public.hunt_sessions where user_id = $1 and ended_at is null", [a]);
+    await db.query('update public.party_guides set started_at = now() - $1::interval', [since]);
+    await press(a, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [MUSTER, '[]', idem()]);
+    if (await of(a) !== want) problems.push('PG-6 a hero back ' + since + ' after he set out has ' + await of(a) + ' shares, want ' + want);
+  }
+  if (await of(d) < 1) problems.push('PG-6 a hunt under way lost its guide');
+  /* everyone home: past the grace nobody has him, and the next hire starts its own count */
+  await db.query("select public.hr_hunt_close(id, 'left', now(), true) from public.hunt_sessions where user_id = any ($1::uuid[]) and ended_at is null", [p.users]);
+  await db.query("update public.party_guides set started_at = now() - interval '70 minutes'");
+  await press(a, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [MUSTER, '[]', idem()]);
+  if (await of(a) !== 0) problems.push('PG-6 a new hunt 70 minutes after he set out has ' + await of(a) + ' shares, want 0');
+  await db.query("select public.hr_hunt_close(id, 'left', now(), true) from public.hunt_sessions where user_id = $1 and ended_at is null", [a]);
+  await buy(a, 1);
+  if (await entries() !== 1) problems.push('PG-6 a fresh hire keeps ' + await entries() + ' entries, want 1');
+  return problems;
+}
+
 async function play(boot, which, guide) {
   const { db } = await boot();
   const p = await party(db, which, guide ? shares(guide, MAX) : null);
@@ -162,13 +207,20 @@ async function hunts(boot) {
   return problems;
 }
 
-const HIRE = 'public.hr_guide_hire(integer,text,bigint,uuid)', QUOTE = 'public.hr_guide_quote_of(uuid,integer)';
+const FREEZE = 'public.hr_guide_freeze()', HIRE = 'public.hr_guide_hire(integer,text,bigint,uuid)', QUOTE = 'public.hr_guide_quote_of(uuid,integer)';
 const MUTANTS = [
   { name: 'the fee is never compared', fn: HIRE, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^PG-2 want quote_changed/, test: hire_ },
   { name: 'a second guide joins', fn: HIRE, find: "if v_q->>'state' = 'waiting' and v_q->>'guide' <> p_guide then", repl: 'if false then', want: /^PG-2 .*guide_locked/, test: hire_ },
   { name: 'a share sold mid-hunt', fn: QUOTE, find: "when v_out then 'party_hunting' ", repl: '', want: /^PG-2 want party_hunting/, test: hire_ },
   { name: 'shares never end', fn: QUOTE, find: "when v_n >= t.shares then 'guide_full' ", repl: '', want: /^PG-2 .*guide_full/, test: hire_ },
   { name: 'every share costs the first\'s', fn: QUOTE, find: 'public.hr_guide_fee(v_lv, v_n + 1)', repl: 'public.hr_guide_fee(v_lv, 1)', want: /^PG-1/, test: hire_ },
+  { name: 'a share serves a hero of any Level', fn: FREEZE, find: 'if v_n < 1 then return null; end if;', repl: 'select p.shares into v_n from public.party_guides p where p.party_id = new.instance_id;', want: /^PG-5 the four go with \[2,2,2,2\]/, test: served },
+  { name: 'a hero who gained Levels loses the share', fn: HIRE, find: "'seats', coalesce(", repl: "'seats', '{}'::jsonb, 'was', coalesce(", want: /^PG-5 the four go with \[2,2,1,1\]/, test: served },
+  { name: 'the second share keeps no Level', fn: HIRE, find: ', priced = g.priced || v_priced', repl: ", priced = g.priced || (v_priced || '{\"level\": 1, \"seats\": {}}'::jsonb)", want: /^PG-5 the four go with \[1,1,/, test: served },
+  { name: 'he joins at any hour', fn: FREEZE, find: ' and new.entered_at <= p.started_at + c_serves', repl: '', want: /^PG-6 a hero back 13 hours/, test: served },
+  { name: 'he never waits for a hero come home', fn: FREEZE, find: "interval := interval '12 hours'", repl: "interval := interval '1 hour'", want: /^PG-6 a hero back 9 hours/, test: served },
+  { name: 'a new hunt has the last hunt\'s guide', fn: FREEZE, find: 's.instance_id = new.instance_id and s.ended_at is null and s.id <> new.id', repl: 's.instance_id = new.instance_id and s.id <> new.id', want: /^PG-6 a new hunt 70 minutes/, test: served },
+  { name: 'a fresh hire adds to the old count', fn: HIRE, find: ', priced = excluded.priced', repl: ', priced = g.priced || excluded.priced', want: /^PG-6 a fresh hire keeps/, test: served },
   { name: 'the settle\'s bound forgets the Drillmaster', fn: 'public.hr_live_xp_max_pm(uuid,text,timestamp with time zone,timestamp with time zone)', find: 'select max(g.xp_pm)', repl: 'select max(0 * g.xp_pm)', want: /PG-3 .*refused|bad_xp_event/, test: hunts },
   { name: 'the engine is never told of the Drillmaster', fn: 'public.hr_hunt_xp_windows(uuid,uuid,text,timestamp with time zone,timestamp with time zone)', find: 'if coalesce(v_x, 0) = 0 or', repl: 'if true or', want: /^PG-3 the Drillmaster/, test: hunts },
   { name: 'the Tracker\'s luck is dropped', fn: 'public.hr_trait_drops_of(uuid,integer)', find: 'if coalesce(v_g, 0) > 0 then', repl: 'if false then', want: /^PG-4 the (read|Tracker)/, test: hunts },
@@ -200,9 +252,9 @@ async function main() {
     return;
   }
   const problems = [], only = arg('--case=');
-  for (const [name, c] of [['hire', hire_], ['hunts', hunts]]) { if (only && only !== name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
+  for (const [name, c] of [['hire', hire_], ['served', served], ['hunts', hunts]]) { if (only && only !== name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'party-guide-db: ' + problems.length + ' FAILED' : 'party-guide-db: green (hired share by share, every refusal moves nothing, the Drillmaster\'s XP and the Tracker\'s luck on both paths)');
+  console.log(problems.length ? 'party-guide-db: ' + problems.length + ' FAILED' : 'party-guide-db: green (hired share by share, every refusal moves nothing, each hero served by the shares priced for them within 12 hours, the Drillmaster\'s XP and the Tracker\'s luck on both paths)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

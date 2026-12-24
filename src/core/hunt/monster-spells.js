@@ -266,6 +266,7 @@ export function castSpells(inst, sc) {
     }
     /* A SILENCED caster (status-effects.js: Cold Palm's Silenced) starts nothing while it lasts; its waits run on, so it casts when it ends */
     if (hasEffect(u, 'silence')) continue;
+    if (hasEffect(u, 'stuns')) continue;
     for (const id of list) {
       if (u.spellCds && u.spellCds[id] > 0) continue;
       if (begin(inst, sc, u, id, spellOn(mrow, id))) break;

@@ -766,7 +766,7 @@ async function checks(overrides, shots, opts) {
           'the_icehouse::Levels 45–54:far:Above Your Level:::Heroes: 1–4',
           'the_slake::Levels 50–65:far:Above Your Level:::Heroes: 1–4',
           'muster_barrows::Levels 55–75:far:Above Your Level:::Heroes: 1–4',
-          'hobbs_fell::Levels 62–70:far:Above Your Level:::Heroes: 1–4',
+          'hobbs_fell::Levels 62–69:far:Above Your Level:::Heroes: 1–4',
           'pyre_field::Levels 70–90:far:Above Your Level:::Heroes: 1–4',
           'krells_hold::Levels 85–110:far:Above Your Level:::Heroes: 1–4',
           'ash_gardens::Levels 90–99:far:Above Your Level:::Heroes: 1–4',

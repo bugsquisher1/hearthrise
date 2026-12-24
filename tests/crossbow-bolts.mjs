@@ -18,7 +18,7 @@
 //             changed is refused, never undone
 //   CB-KEEP   the other paid arrows in its bag become bolts when its only bow is the Practice Bow, and stay arrows with a real one: in the bag, in
 //             hand while the crossbow is on its way, in Storage, or a Rare one free on the account (trait_pieces, never a bag row)
-//   CB-ARM    ★ the server tells a crossbow from a bow by its weapon type, never by the hands it fills (2420-crossbow-shield-off.sql): both fill
+//   CB-ARM    ★ the server tells a crossbow from a bow by its weapon type, never by the hands it fills (2620-crossbow-shield-off.sql): both fill
 //             two, and every ranged weapon answers what src/data/hunt-roles.js shotArmOf does, on the chain's end
 //   CB-EQUIP  in a hunt a bow does not become a crossbow (hunt_weapon_type, wears 'bow'), another bow does: the server and the client agree
 //
@@ -27,7 +27,7 @@
 // ci-step: in-page-9 | A crossbow fires bolts only - the rule in both paths, and the bolts for heroes already out hunting
 // ci-run: node tests/crossbow-bolts.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/crossbow-bolts.mjs --mutate
-// mutant-anchors: supabase/migrations/1956-crossbow-bolts-only.sql supabase/migrations/2420-crossbow-shield-off.sql
+// mutant-anchors: supabase/migrations/1956-crossbow-bolts-only.sql supabase/migrations/2620-crossbow-shield-off.sql
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -255,7 +255,7 @@ async function underToday(M, fn) {
   try { return await fn(); } finally { M.ITEMS.iron_arrows = row; }
 }
 
-/* The file is applied again where it ships: before 2420-crossbow-shield-off.sql and the item catalogue that makes a crossbow two-handed (2421). After
+/* The file is applied again where it ships: before 2620-crossbow-shield-off.sql and the item catalogue that makes a crossbow two-handed (2621). After
    them its own PIN refuses it, as it refuses any later file's body. So its hr_shot_arm and one-handed crossbows are stood up first. */
 async function asItShips(db) {
   const m = readFileSync(FILE, 'utf8').replace(/\r/g, '').match(/create or replace function public\.hr_shot_arm\([\s\S]*?\n\$fn\$;/);

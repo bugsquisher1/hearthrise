@@ -1322,7 +1322,7 @@ The full day with its hall sits 0.3 of a point over its range: it has something 
 
 A company past a gate at the apply buys the tier before it works those recipes again. MEASURED on 21 December: no live company has a making trade at Level 21 (the highest is Cooking, just under it), so nobody loses a recipe today. The release note says it plainly. The Crowns tool of 3.7 waits for the Crowns store.
 
-**A company past a gate already (2026-12-23, the owner: "Yes").** The first time the switch is lit, every account at Level 21 or more in Cooking, Smithing, Woodcrafting or Runecutting is given that trade's Sturdy tier free, so nobody loses jobs it had. Once an account and trade, by the Level held at that moment; higher tiers are bought as by everyone. Built in `1662-bench-gift.sql` (S-223), proven by `tests/work-benches.mjs` WB-GIFT.
+**A company past a gate already (2026-12-23, the owner: "Yes").** The first time the switch is lit, every account at Level 21 or more in Cooking, Smithing, Woodcrafting or Runecutting is given that trade's Sturdy tier free, so nobody loses jobs it had. Once an account and trade, by the Level held at that moment; higher tiers are bought as by everyone. The switch is `2370-work-benches-open.sql` (owner, 2026-12-24: "yes"; S-330, staged). Built in `1662-bench-gift.sql` (S-223), proven by `tests/work-benches.mjs` WB-GIFT.
 
 **A tier costs goods too (2026-12-23, the owner: "Build all of it, in order", before the switch is lit).** The gold stays. From tier 2 up a tier also takes bars, planks and one part found on a hunt, from the bag first and then Storage (`1675`, generated from `WORK_BENCH_GOODS` in `src/data/bench-goods.js`; `1676`, S-227). The free Sturdy tier takes none.
 

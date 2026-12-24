@@ -483,10 +483,10 @@ export const WORLD_FIELDS_READ = Object.freeze({
    1793 is STAGED before it and this forward file carries it whole. hr_hunt_abilities loses Mend and gains
    the fifteen moves that took over from a shared one, each naming it in the new column `takes`; the crossbow holds its own list
    (hr_hunt_weapon_roles.discipline); the world shape moves with them. EDGE: before the engine. */
-/* 2422-late-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23 13:48Z, batch two): 1931 and 1952-crossbow-bolts-hunt-sessions-catalogue are STAGED before it and this
+/* 2622-late-abilities-hunt-sessions-catalogue (claude/project-thread-b3aj5x, 2026-12-23; owner 2026-12-23 13:48Z, batch two): 1931 and 1952-crossbow-bolts-hunt-sessions-catalogue are STAGED before it and this
    forward file carries it whole. hr_hunt_abilities gains the twenty-nine late abilities: four each for the Wand, the Bow, the Sword, the Sword and Shield
    and the Staff, three each for the Axes, the Hammer and the Crossbow (each the later half of a pair, the new column `pair`: the engine plays the first on the bar), hr_hunt_action_ids their ids; the world shape moves with their statuses. EDGE: before the engine. */
-export const OUT_NAME = '2511-open-hobbs-fell-hunt-sessions-catalogue.generated.sql';
+export const OUT_NAME = '2811-open-hobbs-fell-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1327,7 +1327,7 @@ export function render(src) {
 --   Butcher's Cut, Windrow and Red Wager, each unlocked by a Level of its own skill and naming its early half in
 --   the new column \`pair\` (read by hr_hunt_move_of, 1952), and hr_hunt_action_ids their ids. The world
 --   shape moves with the engine's (eight statuses). No ground, spawn, kill bound, bid, limit or end reason moves. ORDER: the sequence in its name,
---   before 2423-late-abilities-rune-spells (its self-check compares the two) and 2424. EDGE: before the engine that carries the same src.
+--   before 2623-late-abilities-rune-spells (its self-check compares the two) and 2624. EDGE: before the engine that carries the same src.
 -- CARRIED FROM 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18: +10 Defense for a night in the yard "definitely NOT"
 --   intended). It carries 1148-undertow-cut-hunt-sessions-catalogue whole but for two tables. hr_training_grounds gains xp_per_hour, the skill
 --   XP an hour of settled time pays on that ground (src/data/training.js TRAINING_RATE_PM: the weapon skills ${r.training.rules.xpPerHour}, Defense 15%,

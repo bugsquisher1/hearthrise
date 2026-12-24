@@ -32,6 +32,7 @@
 import { huntRows, rangeWords, seatsUnder, underWords } from './hunt-list.js';
 import { emptyWords, tiredWords } from './hunt-go.js';
 import { trainsNow } from './training-words.js';
+import { ownPressWords } from './intent-words.js';
 export { dryWords } from './hunt-go.js';
 import { dangerOf, riskOn } from '../session/danger-sections.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
@@ -190,9 +191,12 @@ export const askedPressWords = (ask) => (ask && ask.bring ? (ask.bring.length > 
 
 /** A PARTY'S START, ANSWERED: where it went, and who the server left in town with the seat kept (1127-party-start-leaves-away.sql `left`,
     names the server read): "Party heading to The Sewer · Corwenna: away, seat kept". Pure. */
-export function partyWentWords(hunt, res) {
-  const left = res && Array.isArray(res.left) ? res.left.filter((x) => x && typeof x.name === 'string' && x.name).map((x) => x.name.slice(0, 40)) : [];
-  return [t('hunts.party_on_way', { ground: huntName(hunt) }), left.length ? t('hunts.party_left', { names: listWords(left) }) : ''].filter(Boolean).join(' ');
+export const partyWentWords = (hunt, res) => [t('hunts.party_on_way', { ground: huntName(hunt) }), leftWords(res)].filter(Boolean).join(' ');
+
+/** Who an answered Start or Call Out left in town (`left`), and the way in for one its own player must send (2130-party-start-rules.sql); '' with nobody left. Pure. */
+export function leftWords(res, room = false) {
+  const left = res && Array.isArray(res.left) ? res.left.filter((x) => x && typeof x.name === 'string' && x.name) : [];
+  return left.length ? [t('hunts.party_left', { names: listWords(left.map((x) => x.name.slice(0, 40))) }), ownPressWords(left, room)].filter(Boolean).join(' ') : '';
 }
 
 /** ...on its window's line, which stands only until the server says they hunt there (hunts.js reads `enterMsg`), but for who stayed behind. */

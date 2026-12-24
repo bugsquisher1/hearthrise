@@ -60,6 +60,7 @@ class Repo {
   paths(a, b) { const [p, q] = [this.c.get(this.rev(a)).files, this.c.get(this.rev(b)).files]; return [...new Set([...Object.keys(p), ...Object.keys(q)])].filter((k) => p[k] !== q[k]).sort(); }
   io() {
     return {
+      throwaway: !this.pc,
       git: (a) => {
         if (a[0] === 'rev-parse') return a[1] === '--is-shallow-repository' ? `${this.shallow}\n` : `${this.rev(a[a.length - 1])}\n`;
         if (a[0] === 'merge-base' && this.far > 0 && !this.deep) throw new Error('no merge base in 50 commits');
@@ -523,6 +524,7 @@ export function arms(M, { root, tmp }) {
   arm('FE-2', 'a server that refuses the filter is asked again without it', () => { const r = shallow({ refuse: true }); const s = moved(r); const p = push(r, s, { runs: [green(1, r.p0)] }); return !p.full && r.fetched[3].join() === `fetch,--no-tags,--quiet,--depth=50,origin,+${s}:refs/hr-gate/head,+refs/heads/main:refs/remotes/origin/main`; });
   arm('FE-3', 'a fetch that fails, shallow or not, is the full sweep', () => [true, false].every((sh) => { const r = Object.assign(world(), { shallow: sh, offline: true }); return push(r, moved(r), { runs: [green(1, r.p0)] }).full === true; }));
   arm('FE-4', 'in a whole checkout a fetch asks for no depth', () => { const r = world(); const s = moved(r); push(r, s, { runs: [green(1, r.p0)] }); return r.fetched[0].join() === `fetch,--no-tags,--quiet,origin,+${s}:refs/hr-gate/head,+refs/heads/main:refs/remotes/origin/main`; });
+  arm('FE-11', 'on a PC a shallow repository is never fetched by depth, and its config is left alone', () => { const r = shallow({ pc: true }); const s = moved(r); const at = (b) => `${b}..${s}`; push(r, s, { runs: [green(1, r.p0)] }); push(r, s, { env: { GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_REF_NAME: 'lane/x', HR_MUTANT_GATE_RANGE: at(r.p0) } }); return r.fetched.length > 1 && r.fetched.every((f) => f[0] === 'fetch' && !f.some((q) => /^--(?:depth|filter)/.test(q))); });
   arm('FE-5', 'a merge base further back than 50 is fetched for 400 deep', () => { const r = shallow({ far: 1 }); const p = push(r, moved(r), { runs: [] }); return !p.full && p.base === r.root && r.fetched.some((f) => f.includes('--depth=400')); });
   arm('FE-6', 'a merge base within 50 asks for no more', () => { const r = shallow(); const p = push(r, moved(r), { runs: [] }); return !p.full && !r.fetched.some((f) => f.includes('--depth=400')); });
   arm('FE-7', 'main\'s push fetches its head and its before, two deep', () => { const r = shallow(); const ev = join(tmp, `event-${++turn}.json`); writeFileSync(ev, JSON.stringify({ before: r.p0 })); const s = moved(r); r.gone.add(r.p0); const p = push(r, s, { env: { GITHUB_REF_NAME: 'main', GITHUB_EVENT_PATH: ev } }); return !p.full && p.base === r.p0 && r.fetched.some((f) => f.join() === `fetch,--no-tags,--quiet,--filter=blob:none,--depth=2,origin,+${s}:refs/hr-gate/head,+${r.p0}:refs/hr-gate/before`); });
@@ -953,6 +955,8 @@ mut('P-anc', 'a green that is not an ancestor is a base', G, R`return io.ok(['me
   const { green`, R`return true;
   };
   const { green`);
+mut('FE-11', 'a PC\'s own repository is cut to the depth a runner fetches', G, R`if (!io.throwaway || gitOut(`, R`if (gitOut(`);
+mut('FE-1', 'no checkout is ever fetched by depth', G, R`if (!io.throwaway || gitOut(io, ['rev-parse', '--is-shallow-repository']) !== 'true') {`, 'if (true) {');
 mut('P-fetch', 'a green the checkout lacks is not fetched', G, 'if (!holds(io, sha)) fetchHistory(io, [`+${sha}:refs/hr-gate/green`], 50);', '');
 mut('P-own', 'this very run counts as a green run', G, R`own: env.GITHUB_RUN_ID, repo: env.GITHUB_REPOSITORY, get,
     isAncestor`, R`own: null, repo: env.GITHUB_REPOSITORY, get,

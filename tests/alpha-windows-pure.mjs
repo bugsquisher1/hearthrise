@@ -11,7 +11,7 @@
 //   node tests/alpha-windows-pure.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/alpha-windows-pure.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //
-// mutant-anchors: src/styles/hunt.css src/shell/windows/characters.js src/shell/windows/chat-combat.js src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/windows/hunt-iron-prep.js src/shell/windows/hunt-detail.js src/shell/windows/hunts-iron.js src/shell/windows/hunt-facts.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js src/shell/windows/inventory/state.js src/shell/widgets/vitals-hub.js src/shell/windows/item-tip.js src/session/talent-sections.js src/shell/talent-news.js
+// mutant-anchors: src/styles/hunt.css src/shell/windows/characters.js src/shell/windows/chat-combat.js src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/windows/hunt-iron-prep.js src/shell/windows/hunt-detail.js src/shell/windows/hunts-iron.js src/shell/windows/hunt-facts.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js src/shell/windows/inventory/state.js src/shell/widgets/vitals-hub.js src/shell/windows/item-tip.js src/session/talent-sections.js src/shell/talent-news.js src/session/party-sections.js src/shell/command-model.js src/session/roster-read.js src/shell/windows/friends.js src/shell/windows/clan.js src/shell/intent-words.js src/shell/training-words.js src/shell/windows/party-iron.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tickerMutant, pureMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -223,6 +223,37 @@ async function planRules(base) {
     const { storeAwayWords } = await imp('src/shell/storage-model.js');
     const store = [storeAwayWords(at('training_yard_melee')), storeAwayWords(at('wickstead'))];
     if (JSON.stringify(store) !== JSON.stringify(['Stop training to use Storage', 'Storage can only be used in town.'])) fails.push('AW-32 Storage\'s why at the yard and on a hunt reads ' + JSON.stringify(store));
+  }
+  /* AW-106 A HERO AT THE TRAINING YARD TRAINS, AND IS SAID NOWHERE TO HUNT (Tyler 2026-12-24, "separate hunting and training": the Heroes window
+     counted one under Hunting, the Party window and today's friend and clan lists read "Hunting"). The same heroes in a hunt are the CONTROL. */
+  {
+    const [PS, CM, FR, CL, IW, TW, PP, RR, PI, IT] = await Promise.all(['src/session/party-sections.js', 'src/shell/command-model.js', 'src/shell/windows/friends.js', 'src/shell/windows/clan.js',
+      'src/shell/intent-words.js', 'src/shell/training-words.js', 'src/shell/widgets/party-panel.js', 'src/session/roster-read.js', 'src/shell/windows/party-iron.js', 'src/shell/widgets/iron-top.js'].map(imp));
+    const PARTY_ID = '11111111-1111-4111-8111-111111111111', YARD = 'training_yard_melee', CELLAR = 'mill_cellar';
+    const seat = (n) => ({ seat: n, name: ['Ann', 'Bo'][n], weapon: 'sword', role: 'melee_dps', level: 12, hunting: false, hp: 9, hp_max: 9 });
+    const heroAt = (slot, ground, party) => { const e = { hunt: ground && { session_id: 's-' + slot, hunt_id: ground, ended: false, session: {}, hero: {}, pose: { units: [] } }, state: { active_kind: ground ? 'combat' : 'idle', active_id: ground },
+      party: party ? { id: PARTY_ID, leader_seat: 0, self_seat: slot, max: 4, members: [seat(0), seat(1)] } : null };
+      return { slot, status: 'ready', record: { residue: {} }, read: (k) => e[k] }; };
+    const kinds = [YARD, 'training_house_defense', CELLAR, null].map((g) => { const d = PS.assignmentOf(heroAt(0, g)); return d.kind + ':' + IT.shortDoing(d); }).join();
+    if (kinds !== 'training:Training,training:Training,hunting:Hunting,idle:Idle') fails.push('AW-106 the heroes are at ' + kinds);
+    const sum = CM.summaryOf(heroAt(0, YARD));
+    if (sum.readyLine !== '' || sum.bagValue !== null) fails.push('AW-106 a hero at the yard is said ready: ' + JSON.stringify([sum.readyLine, sum.bagValue]));
+    if (RR.heroOf({ ok: true, state: { active_kind: 'combat', active_id: YARD } }).doing !== 'Training Melee at the Training Yard') fails.push('AW-106 the hero list says ' + RR.heroOf({ ok: true, state: { active_kind: 'combat', active_id: YARD } }).doing);
+    const doing = (hunt) => ({ kind: 'hunting', hunt });
+    const lists = [YARD, CELLAR].map((g) => [FR.doingWords({ online: true, doing: doing(g) }), FR.doingWords({ online: false, doing: doing(g) }), CL.memberLine({ level: 5, role: 'member', online: false, doing: doing(g) })].join(' | '));
+    if (!/^Online, training Melee at the Training Yard \| Training Melee at the Training Yard \| .*Training Melee at the Training Yard$/.test(lists[0]) || !/^Online, hunting in .* \| Hunting in .* \| .*Hunting in/.test(lists[1])) fails.push('AW-106 the friend and clan lists read ' + JSON.stringify(lists));
+    const why = [YARD, CELLAR].map((g) => IW.seatsWhy({ error: 'not_ready', seats: [{ name: 'Bo', error: 'hunt_open', hunt: g }] }));
+    if (why[0] !== 'Bo is still training' || !/^Bo is still hunting in /.test(why[1])) fails.push('AW-106 who holds a start back reads ' + JSON.stringify(why));
+    /* an own seat, on screen or not, and a hero in no party; the seat at the yard is "in town" to the server */
+    const crew = [heroAt(0, null, true), heroAt(1, YARD, true)], account = { characters: () => crew };
+    const camp = (all) => PI.campOf({ account: { characters: () => all } }, all[0]).seats.map((x) => x.state.words).join();
+    const seats = [[...TW.trainingSeats(account, crew[0], 0)], [...TW.trainingSeats(null, heroAt(0, YARD), 0)], [...TW.trainingSeats(null, heroAt(0, CELLAR), 0)]].map(String).join('|');
+    if (seats !== '1|0|' || PP.stateWords({ training: true, hunting: false }) !== 'Training') fails.push('AW-106 the seats at the yard are ' + seats);
+    const camps = [camp(crew), camp([heroAt(0, YARD)]), camp([heroAt(0, CELLAR)])].join('|');
+    if (!/^[^,]*Havora,Training\|Training\|Hunting$/.test(camps)) fails.push('AW-106 the Party window reads ' + camps);
+    /* a press held shut by another hero's session names what that hero does */
+    const held = [YARD, CELLAR].map((g) => TW.busyWords(heroAt(1, g), 'Bo is hunting', 'bag.piece_suit_training', { name: 'Bo' })).join();
+    if (held !== 'Bo is training,Bo is hunting') fails.push('AW-106 a held press reads ' + held);
   }
   /* AW-104 THE DOLL'S WEAPON LIST, BY THE HERO'S OWN STYLE (post-140 audit C6: to an Iron Sword hero an Oak Wand read +2, above a worse sword, its
      magic numbers summed against the sword's melee ones): swords by their melee gain, then the other styles (a staff is magic too, with the wand) */
@@ -2120,10 +2151,18 @@ const MUTANTS = [
   /* post-140 audit C5: Hunt prep's checklist says the weak food the ground's page says; C7: at the yard every town control says the training */
   ['plans: AW-27 Hunt prep\'s checklist reads ready over a weak store food (post-140 C5)', 'src/shell/readiness.js', "    if (weak) { checks.push({ id: weak.id, ok: false, text: weak.text }); short.push(t('prep.ready_short_food_weak')); }\n", ''],
   ['plans: AW-27 Hunt prep judges the bar with no Level (post-140 C5)', 'src/shell/readiness.js', 'const weak = weakFoodLine(s, ground || null, v.level, v.hpMax);', 'const weak = weakFoodLine(s, ground || null, null, v.hpMax);'],
-  ['plans: AW-32 the yard reads as a hunt (post-140 C7)', 'src/shell/training-words.js', '  return h && !h.ended && trainedBy(h.huntId) ? t(key) : huntWords;', '  return huntWords;'],
+  ['plans: AW-32 the yard reads as a hunt (post-140 C7)', 'src/shell/training-words.js', '  return h && !h.ended && trainedBy(h.huntId) ? t(key, o) : huntWords;', '  return huntWords;'],
   ['plans: AW-32 the yard reads as a hunt to the gear (post-140 C7)', 'src/shell/gear-gate.js', "  return which === 'upgrades' ? busyWords(cs, GEAR_HUNT_WORDS.upgrades, 'training.busy_upgrades') : busyWords(cs, GEAR_HUNT_WORDS.one, 'training.busy_gear');", "  return which === 'upgrades' ? GEAR_HUNT_WORDS.upgrades : GEAR_HUNT_WORDS.one;"],
   ['plans: AW-32 Dispatch loot at the yard says in town (post-140 C7)', 'src/shell/loot-dispatch.js', "  if (h && !h.ended) return busyWords(cs, t('shell.dispatch_loot_works_in_town'));", "  if (h && !h.ended) return 'Loot rules can be applied only in town';"],
   ['plans: AW-32 Storage at the yard says in town (post-140 C7)', 'src/shell/storage-model.js', "  return busyWords(cs, t('bag.storage_away'), 'training.busy_storage');", "  return t('bag.storage_away');"],
+  ['plans: AW-106 training counts as hunting', 'src/session/party-sections.js', '  if (!trainingPhrase(huntId)) return', '  if (true) return'],
+  ['plans: AW-106 a hero at the yard is ready to hunt', 'src/shell/command-model.js', "out = hunting || doing.kind === 'training'", 'out = hunting'],
+  ['plans: AW-106 the hero list drops a hero that trains', 'src/session/roster-read.js', "['hunting', 'training', 'busy']", "['hunting', 'busy']"],
+  ['plans: AW-106 a friend at the yard reads hunting', 'src/shell/windows/friends.js', "d && d.kind === 'hunting' ? trainingPhrase(d.hunt) : null", 'null'],
+  ['plans: AW-106 a clan member at the yard reads hunting', 'src/shell/windows/clan.js', "d && d.kind === 'hunting' ? trainingPhrase(d.hunt) : null", 'null'],
+  ['plans: AW-106 a start held by the yard names a hunt', 'src/shell/intent-words.js', "x.error === 'hunt_open' && trainedBy(x.hunt)", 'false'],
+  ['plans: AW-106 an own seat at the yard reads in town', 'src/shell/training-words.js', '  return new Set(own.filter(trainsNow)', '  return new Set([].filter(trainsNow)'],
+  ['plans: AW-106 the Party window says a trainee hunts', 'src/shell/windows/party-iron.js', '!!mine && trainsNow(mine)', 'false'],
   ['plans: AW-104 the doll\'s weapon list sums every style (post-140 C6)', 'src/shell/bag-model.js', "  if (slot !== 'weapon') return fits.slice().sort((a, b) => sum(b) - sum(a));", "  if (true) return fits.slice().sort((a, b) => sum(b) - sum(a));"],
   ['plans: AW-32 the chest at the yard says hunting (post-140 C7)', 'src/shell/windows/tower-chest.js', "  if (h && !h.ended) return busyWords(cs, t('tower.off_hunting'));", "  if (h && !h.ended) return t('tower.off_hunting');"],
   ['plans: AW-27 the weak food line names no slot', 'src/shell/weak-food.js', "return t('prep.food_weak' + hp, Object.assign(vars, { where }));", "return t('prep.food_weak' + hp, Object.assign(vars, { where: '' }));"],

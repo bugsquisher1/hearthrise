@@ -48,7 +48,7 @@ import { KIT_RECIPES, faceOf } from '../src/data/trades.js';
 import { ITEM_DESC } from '../src/data/item-descriptions.js';
 import { SHOP_OFFERS } from '../src/data/shops.js';
 import { CHAMPION_ITEMS, CHAMPION_BY_TIER } from '../src/data/champions.js';
-import { auditRoster, TIER_BANDS } from '../src/data/monster-classes.js';
+import { auditRoster, TIER_BANDS } from '../src/data/monster-audit.js';
 import { DROP_BAND_MAX, effectiveDropChance } from '../src/core/drops.js';
 import { createRng } from '../src/core/rng.js';
 import {

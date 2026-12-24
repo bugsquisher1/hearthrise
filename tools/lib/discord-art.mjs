@@ -16,13 +16,14 @@ import { OUTFITS, OUTFIT_VERSIONS } from '../../src/data/hunt-outfits.js';
 import { DYE_COUNT } from '../../src/data/outfits.js';
 import { FIGURE } from '../../src/render/outfit-sprite.js';
 import { ITEMS } from '../../src/data/items.js';
+import { openManifest } from '../../src/data/world/art-budget.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), WORLD = join(ROOT, 'assets', 'world');
 const HEARTH = [412, 424, 200, 120];   // of assets/brand/hearth-square.png: the fire and the steps before it
 
 const sheets = new Map();
 const png = (file) => { if (!sheets.has(file)) sheets.set(file, decodePNG(readFileSync(file))); return sheets.get(file); };
-const manifest = (set) => JSON.parse(readFileSync(join(WORLD, `atlas-${set}.json`), 'utf8')).sprites;
+const manifest = (set) => openManifest(JSON.parse(readFileSync(join(WORLD, `atlas-${set}.json`), 'utf8'))).sprites;
 
 /* the first standing frame that faces front */
 function standing(set, row, box) {

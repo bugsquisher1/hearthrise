@@ -239,6 +239,7 @@ export const AWAY_TEXT = Object.freeze({
   done_work_goods: '{name} waited in town. There weren\'t enough materials for the last job: {job}.',
   done_work_gold: '{name} waited in town. There wasn\'t enough gold for the last job: {job}.',
   done_work_dearer: '{name} waited in town. The last job costs more gold now: {job}.',
+  done_work_bench: '{name} waited in town. The last job ({job}) requires a higher Workstation tier.',
   done_work_no: '{name} waited in town. The last job couldn\'t start: {job}.',
   /* KEEP GOING (1186-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
   done_keep: '{name} is heading back out.',

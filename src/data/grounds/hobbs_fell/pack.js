@@ -1,7 +1,7 @@
-// src/data/grounds/hobbs_fell/pack.js — HOBB'S FELL, Levels 62-70, the mithril weapon ground between the Muster Barrows and the Pyre
+// src/data/grounds/hobbs_fell/pack.js — HOBB'S FELL, Levels 62-69, the mithril weapon ground between the Muster Barrows and the Pyre
 // Field (the designer, 2026-12-14; /mnt/project-files/new-ground/one-hunt-ladder.md: a new ground every 5-10 Levels, each paying at
 // least 1.10x the one before, built and measured for the company's four). Shape: src/data/grounds/shape.js. Cut from Bellstone Cut by
-// `node tools/pack.mjs new hobbs_fell --like bellstone_cut --band 62,73` (re-cut 62-70); the stat lines are the formula's
+// `node tools/pack.mjs new hobbs_fell --like bellstone_cut --band 62,73` (re-cut 62-69); the stat lines are the formula's
 // (`node tools/pack.mjs propose hobbs_fell --write`).
 //
 // WHY THIS GROUND. From Level 40 to 85 the March was four grounds of undead soldiers led by a pikeman (the Ford, the Slake, the Muster
@@ -41,12 +41,12 @@ const BK = 'ogre_bucker', PP = 'pitch_pine', FH = 'camp_boar', HU = 'ogre_hurler
 export default definePack({
   id: 'hobbs_fell',
   status: "open",
-  sql: "2503-pack-hobbs_fell.generated.sql",
+  sql: "2803-pack-hobbs_fell.generated.sql",
   /* Weights are the pockets' head-count at density 4 (the first four of each box): 12 Buckers, 5 Boars, 4 Hurlers, 2 Pines, Hobb */
   hunt: {
     region: 'barrow_march',
     name: 'Hobb\'s Fell', theme: 'Hill ogres cut pine here for Lord Krell\'s pyres, and the trees they tapped for pitch walk.',
-    band: [62, 70],
+    band: [62, 69],
     spawns: [{ monster: BK, w: 12, rarity: 'common' }, { monster: FH, w: 5, rarity: 'common' }, { monster: HU, w: 4, rarity: 'uncommon' },
       { monster: PP, w: 2, rarity: 'uncommon' }, { monster: HB, w: 1, rarity: 'rare' }],
     family: 'Humanoid', art: BK, travelS: 0, pull: 4, respawnMs: 60000,

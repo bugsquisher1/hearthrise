@@ -111,6 +111,7 @@ export const ALLHEROES = {
   buy_back: 'Odkup',
   buying: 'Odkupywanie…',
   bought: 'Odkupiono za {gold}: {item}.',
+  bought_stored: 'Odkupiono za {gold}: {item}. Wysłano do Magazynu.',
   locked: 'Zapisano blokadę.',
   unlocked: 'Usunięto blokadę.',
   rule_saved: 'Zapisano regułę łupów.',

@@ -7,9 +7,8 @@
    "floorStep": 520,
    "topStep": 730,
    "refHeld": 650,
-   "coinPm": 8300,
+   "coinPm": 9900,
    "coinCut": "lane/pay-bands-v039 2026-12-12 (12-targets 34, EL-PAY): coinPm 7700 -> 9900 read back on the hour a player is paid (personal loot, the way), the reference four 4 seeds x 3 h at 0.976 to 1.015 of wage(refLevel); the band steps stand as measured",
-   "hand": "2026-12-24 (pay with the new Talents, docs/design/economy-audit-2026-12-24.md): coinPm 9900 -> 8300, by hand. With Talents the depth four earned 1.20x v0.3.43's gold at Level 60 on Steady and the mixed four 1.78x; at 8300 1.02x and 1.51x (8 seeds x 5 h). The mixed four without Talents: 0.999 of the wage at 7900 played, 1.04 at 8300 computed. Steps, hold and Level XP stand",
    "print": "06453719f7056c77",
    "verdict": "OPEN",
    "levels": {
@@ -529,7 +528,7 @@
     "tools/balance-program/redesign/grounds/lime_kilns-held.json",
     "tools/balance-program/redesign/grounds/lime_kilns-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4400 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4400 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. Measured again 2026-12-18 with the reference hero regenerated (evasion up 1 to 3 points): reads the same floor, top and coin (10 seeds a cell). 2026-12-23 (the join with release 1): refKillsHead 120 -> 131, by hand, since each weapon type has its own abilities and the C7 four read 1.25x the hours (1.14x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 4400 -> 4100: the weapon types' own abilities clear it faster, and the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24: fadeSteps 20 -> 5, since no open ground covers the Levels after its band: net gold at 113 to 114 went 15,499 to 19,283 an hour and at 115 to 117 9,176 to 13,674 (17 random parties, same dice). Back to 20 when one opens there.",
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 4400 by hand, not the measured 3600: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 4400 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. Measured again 2026-12-18 with the reference hero regenerated (evasion up 1 to 3 points): reads the same floor, top and coin (10 seeds a cell). 2026-12-23 (the join with release 1): refKillsHead 120 -> 131, by hand, since each weapon type has its own abilities and the C7 four read 1.25x the hours (1.14x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 4400 -> 4100: the weapon types' own abilities clear it faster, and the mixed four's first 2 h from the floor pay the wage (6 seeds).",
    "firstHours": {
     "level": 108,
     "hours": 2,
@@ -560,7 +559,7 @@
     "tools/balance-program/redesign/grounds/sallow_moss-held.json",
     "tools/balance-program/redesign/grounds/sallow_moss-deep.json"
    ],
-   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3700 by hand, not the measured 5100: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3700 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. 2026-12-23 (the join with release 1): refKillsHead 125 -> 137, by hand, since each weapon type has its own abilities and the C7 four read 1.26x the hours (1.15x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 3700 -> 3450, for the same reason: the mixed four's first 2 h from the floor pay the wage (6 seeds). 2026-12-24: fadeSteps 20 -> 5, since no open ground covers the Levels after its band: net gold at 128 to 130 went 16,968 to 21,238 an hour and at 131 to 135 12,918 to 20,828 (22 random parties, same dice). Back to 20 when one opens there.",
+   "hand": "2026-12-17 (the six grounds, 09-crafting 4.13 as re-ruled): every cell on gear an open ground drops or the Shop sells. coinPm 3700 by hand, not the measured 5100: that reads the settled hours of a 12 h climb, and a company is paid on the hours it plays. At 3700 the reference four's first 2 h from the floor pay about the wage at the refLevel (6 seeds). Steps, hold and kill rate stand as measured. 2026-12-23 (the join with release 1): refKillsHead 125 -> 137, by hand, since each weapon type has its own abilities and the C7 four read 1.26x the hours (1.15x now) 2026-12-24 (the new Talents, the heavier plate beside a shield): coinPm 3700 -> 3450, for the same reason: the mixed four's first 2 h from the floor pay the wage (6 seeds).",
    "firstHours": {
     "level": 123,
     "hours": 2,

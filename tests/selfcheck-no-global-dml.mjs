@@ -921,6 +921,18 @@ export const ACKNOWLEDGED = {
     why: 'One site is a grant. The other is a stranger\'s refused call, handed only v_e, the death the block inserted: the update names its events, and the block rolls back.',
     proof: ['where s.event_id = any (v_ids) and s.used_at is null and s.taken_at is null', "public.hr_gm_scroll_take(array[v_e], 'mine', gen_random_uuid())"],
   },
+  '2620-crossbow-shield-off.sql :: call :: hr_crossbow_shield_off': {
+    verdict: 'scoped-by-proof',
+    sites: 1,
+    why: 'The site is the file\'s WORK: a hero with a crossbow in hand gets the shield back in the bag, journalled, before the catalogue makes the crossbow '
+       + 'two-handed. The self-check\'s own calls name v_u, the probe account that block made, and the function writes only the account it is handed.',
+    proof: [
+      'declare v jsonb := public.hr_crossbow_shield_off(null);',
+      "where o.equip_slot = 'shield' and (p_user is null or o.user_id = p_user) order by o.user_id, o.slot for update of o loop",
+      "where (p_user is null or p.user_id = p_user) and p.gear ? 'shield' and exists",
+      'v := public.hr_crossbow_shield_off(v_u);',
+    ],
+  },
   '1956-crossbow-bolts-only.sql :: call :: hr_bolt_swap': {
     verdict: 'scoped-by-proof',
     sites: 4,

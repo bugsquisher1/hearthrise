@@ -1,7 +1,7 @@
 // Wave 3 uniques (b247) — the ~30 orphan boss/mid drops routed into a curated set
 // of 14 named unique items (design team + curation pass). Boss loot with identity:
 // crit/speed hooks, gated by source-monster tier, original IP. Merged into ITEMS
-// and ITEM_DESC; the recipes were deleted with crafted gear (demolition, 2026-10-14). The Warband Bulwark left for the crafted cloak
+// and ITEM_DESC; the recipes were deleted with crafted gear (demolition, 2026-10-14). The Warband Cloak left for the crafted cloak
 // ladder (src/data/slot-ladders.js, lane/d-jewelry-sample 2026-11-18). Twelve more were CUT (the designer, lane/named-pieces
 // 2026-11-23, docs/design/redesign/28-named-pieces.md (d)): each was its tier's piece plus a stat bump, from a creature the plan
 // no longer has. Demoncaller stays: its future is its special-attribute twin (src/data/special-attributes.js, the Provost). The Chitinweave

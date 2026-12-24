@@ -145,6 +145,7 @@ export const HEARTHCHEST = {
   sec_found: 'Znaleziony sprzęt',
   sec_all: 'Łącznie z {n} skrzyń',
   sec_cost: 'Koszt',
+  stored: 'Wysłano do Magazynu: {items}',
   log_one: 'Szansa {pct}',
   log: 'Skrzynia {i}, szansa {pct}',
   not_found: 'Nie znaleziono',

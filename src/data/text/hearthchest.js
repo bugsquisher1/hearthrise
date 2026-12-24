@@ -162,6 +162,7 @@ export const HEARTHCHEST_TEXT = Object.freeze({
   sec_found: 'Equipment Found',
   sec_all: 'From All {n} Chests',
   sec_cost: 'Cost',
+  stored: 'Sent to Storage: {items}',
   log_one: '{pct} Chance',
   log: 'Chest {i}, {pct} Chance',
   not_found: 'Not Found',

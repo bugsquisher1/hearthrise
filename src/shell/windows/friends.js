@@ -18,6 +18,7 @@
 // Every button is ONE rpc and stays off until the server answered.
 // ════════════════════════════════════════════════════════════════════════
 import { refusalWords } from '../intent-words.js';
+import { trainingPhrase } from '../../session/training-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { skillName } from '../widgets/bits.js';
 import { lowerFirst } from '../../render/format.js';
@@ -30,6 +31,7 @@ import { t } from '../../render/player-text.js';
 import '../../data/text/late/clan.js';
 import { socialDoor, HOST, hostIn } from './social-iron/door.js';
 import { linkOf, linkUrl, setQuiet } from '../../social/friend-link.js';
+import { atOf } from '../../social/friends.js';
 
 /* THE NEW INTERFACE'S FRIENDS (?ui=iron, ./friends-iron.js) */
 const IRON = socialDoor(new URL('./friends-iron.js', import.meta.url).href + new URL(import.meta.url).search);
@@ -42,7 +44,8 @@ const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = { pending: fa
     (WORKING-HEROES, Tyler 2026-12-20: "these characters are mining why are they showing offline?"). */
 export function doingWords(f) {
   const d = f.doing;
-  const at = d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
+  const yard = d && d.kind === 'hunting' ? trainingPhrase(d.hunt) : null;   // a hero at the Training Yard trains (Tyler 2026-12-24)
+  const at = yard ? lowerFirst(yard.doing) + ' ' + yard.at : d && d.kind === 'hunting' ? t('social.hunting_in', { hunt: huntName(d.hunt) })
     : d && d.kind === 'working' && d.trade ? lowerFirst(skillName(d.trade)) : '';
   const busy = at && d.by ? t('social.doing_by', { doing: at, name: d.by }) : at;   // another of the account's heroes is at it (1586-friend-main-hero.sql)
   if (!f.online && busy) return upperFirst(busy);
@@ -67,7 +70,7 @@ export function renderFriends(ctx) {
 
 /* A row names ONE hero (the server's person: the account's first hero and its slot, 1586-friend-main-hero.sql). The name, the menu's
    target and its slot are patched on every paint, so a rename or a switch of heroes shows at the next read. */
-const target = (p) => ({ kind: 'player', id: p.id, name: p.name, slot: Number.isInteger(p.slot) ? p.slot : null });
+const target = (p) => ({ kind: 'player', id: p.id, named: !p.id, name: p.name, slot: Number.isInteger(p.slot) ? p.slot : null });
 function patchPerson(el, p) {
   markPlayer(el, target(p));
   text(el.querySelector('.hf-who'), p.name);
@@ -114,9 +117,9 @@ renderFriends.patch = function patchFriends(body, ctx) {
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
   rows(body.querySelector('.hf-list.is-out'), f.outgoing(), {
-    key: (p) => p.id,
+    key: atOf,
     build: (p) => element(ctx.doc, '<li class="hf-row"><b class="hf-who"></b><small class="hf-doing">' + t('social.waiting_for_an_answer') + '</small>'
-      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(p.id) + '">' + t('controls.cancel') + '</button></span></li>'),
+      + '<span class="hf-acts"><button type="button" class="hh-tool" data-hs-act="withdraw" data-id="' + esc(atOf(p)) + '">' + t('controls.cancel') + '</button></span></li>'),
     patch: (el, p) => { patchPerson(el, p); for (const b of el.querySelectorAll('button')) prop(b, 'disabled', st.pending); },
   });
   if (want === 'blocked') body.querySelector('.hs-blocks').previousElementSibling.previousElementSibling.scrollIntoView({ block: 'start' });

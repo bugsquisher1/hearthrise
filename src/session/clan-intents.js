@@ -65,6 +65,13 @@ function chatAgain(account) {
   if (chat && typeof chat.refresh === 'function') chat.refresh();
 }
 
+/* Who is invited: by the account's id, or by the invitation's own where the server names nobody's (2124). `at` is what takes it back. */
+function invitedOf(p) {
+  if (!obj(p) || !str(p.name, 24)) return null;
+  const id = UUID.test(String(p.id)) ? p.id : null, at = id || (UUID.test(String(p.invite)) ? p.invite : null);
+  return at ? { id, at, name: p.name, expiresMs: int(p.expires_ms) } : null;
+}
+
 /* The Clan window's door follows the invites the server holds (social-session.js clanDoor). */
 function invitesAre(account, ids) {
   const s = account && account.social;
@@ -86,7 +93,7 @@ export async function readRoster(account) {
   invitesAre(account, invites.map((c) => c.id));
   return { ok: true, clan: cardOf(b.clan), role: CLAN_RANKS.includes(b.role) ? b.role : null, me: str(b.me),
     members: list(b.members).map(memberOf).filter(Boolean),
-    invited: list(b.invited).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, expiresMs: int(p.expires_ms) } : null)).filter(Boolean),
+    invited: list(b.invited).map((p) => invitedOf(p)).filter(Boolean),
     invites, price: int(b.price),
     asked: b.clan ? [] : list(b.requests).map(cardOf).filter(Boolean),
     requests: b.clan ? list(b.requests).map((p) => (obj(p) && str(p.name, 24) && UUID.test(String(p.id)) ? { id: p.id, name: p.name, slot: int(p.slot), level: int(p.level), askedMs: int(p.asked_ms) } : null)).filter(Boolean) : [],

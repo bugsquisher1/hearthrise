@@ -20,12 +20,14 @@
 //
 // THE BOOKING. SETUP_S (checkout, npm install, the gate's plan: 89 s on a 2,144-file diff in 46132371081, the probe, the
 // arms that stop at the target file) plus REPLAY_S for each whole-chain replay, scaled by the chain's bytes against
-// CHAIN_BYTES. REPLAY_S is the slowest arm measured, 10:41:39 to 10:45:45 on run 46132371081, when the chain was
-// CHAIN_BYTES. The scaling undercounts a chain whose new files run heavier than its old ones (0.14 s a file on 11-17,
+// CHAIN_BYTES. REPLAY_S is the slowest arm measured when the chain was
+// CHAIN_BYTES (re-measured 2026-12-24: arms of 216 to 318 s over the five jobs of main's sweep 51590994229, the chain at 72.7 MB; the bytes had
+// booked 452 s). A job whose steps run side by side (tools/lib/side-by-side.mjs) is booked as its steps fill its SLOTS places at once, in
+// file order, tools/ci-slot.sh's default of three. The scaling undercounts a chain whose new files run heavier than its old ones (0.14 s a file on 11-17,
 // 0.27 now), so re-measure REPLAY_S off a slow run's arm lines (each prints its seconds) when the chain grows by a third.
 //
 // The arms, the proof units and the dealing rule are tests/_utc-arms.mjs, the one list both files read. Every run also
-// plants thirteen defects in memory, each of which must be red by its own rule. No database, no network, milliseconds.
+// plants fourteen defects in memory, each of which must be red by its own rule. No database, no network, milliseconds.
 //
 // Exit: 0 green · 1 the shards are wrong or over budget · 2 harness (unparseable, or a planted defect went uncaught).
 //
@@ -36,12 +38,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseWorkflow, WORKFLOW } from './run-ci-local.mjs';
+import { isSlotted } from '../tools/lib/side-by-side.mjs';
 import { PROOF_UNITS, SHARD_FLAG, armsOf, partOf, shardOf } from './_utc-arms.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MIGDIR = join(ROOT, 'supabase', 'migrations');
-const REPLAY_S = 246;
-const CHAIN_BYTES = 39_626_172;   // supabase/migrations/*.sql at 67ad63f27 (run 46132371081), CR not counted
+const REPLAY_S = 318;
+const CHAIN_BYTES = 72_731_896;   // supabase/migrations/*.sql in v0.3.45 (measured on main's sweep 51590994229), CR not counted
+const SLOTS = 3;
 const SETUP_S = 180;
 const BUDGET_SHARE = 0.75;
 const GUARD = 'tests/utc-midnight-replay.mjs';
@@ -126,17 +130,18 @@ function planOf(jobs, { arms = ARM_LISTS, proofs = PROOF_UNITS, pick = shardOf, 
     const others = j.steps.filter((s) => !/^Install /.test(s.name || '')).flatMap((s) => s.run)
       .filter((cmd) => !mine.some((c) => c.cmd === cmd));
     if (others.length) fail('UTC-PLAN-4', `${j.name} runs ${others.length} other command(s) beside its shard (${others[0]}): its booking would not be its time. Move them to a job with room`);
-    let full = 0;
-    for (const c of mine) {
-      full += c.kind === 'arms' ? 1 + pick(armsOfRun(c), c.sh).length
-        : pick(proofs.map((p) => p.name), c.sh).reduce((n, x) => n + (fullOf.get(x) || 0), 0);
-    }
-    const booked = (SETUP_S + full * replayS) / 60;
+    const costOf = (c) => (c.kind === 'arms' ? 1 + pick(armsOfRun(c), c.sh).length
+      : pick(proofs.map((p) => p.name), c.sh).reduce((n, x) => n + (fullOf.get(x) || 0), 0));
+    const full = mine.reduce((n, c) => n + costOf(c), 0);
+    /* how many replays the job waits for: all of them, or side by side the place that ends last */
+    const places = new Array(j.slots || 1).fill(0);
+    for (const s of j.steps) { const at = places.indexOf(Math.min(...places)); places[at] += mine.filter((c) => s.run.includes(c.cmd)).reduce((n, c) => n + costOf(c), 0); }
+    const long = Math.max(...places), booked = (SETUP_S + long * replayS) / 60;
     const share = Number.isFinite(j.timeoutMinutes) ? booked / j.timeoutMinutes : Infinity;
     rows.push({ job: j.name, holds: mine.map((c) => `${c.part ? `${c.part} ` : ''}${c.kind} ${c.sh ? `${c.sh.k}/${c.sh.n}` : 'all'}`).join(' + '), full, booked, timeout: j.timeoutMinutes, share });
     if (!(share <= BUDGET_SHARE)) {
-      fail('UTC-PLAN-5', `${j.name} is booked ${booked.toFixed(1)} min (${full} whole replays at ${Math.round(replayS)} s + ${SETUP_S} s) of `
-        + `timeout-minutes ${j.timeoutMinutes}, over ${BUDGET_SHARE * 100}%: add a shard (the K/N in ${GUARD}'s ci-step headers, then node tests/ci-shape.mjs --write)`);
+      fail('UTC-PLAN-5', `${j.name} is booked ${booked.toFixed(1)} min (${long} whole replays in a row at ${Math.round(replayS)} s + ${SETUP_S} s) of `
+        + `timeout-minutes ${j.timeoutMinutes}, over ${BUDGET_SHARE * 100}%: raise it, or add a shard (the K/N in ${GUARD}'s ci-step headers, then node tests/ci-shape.mjs --write)`);
     }
   }
   return { problems, rows, replayS };
@@ -147,7 +152,12 @@ const ok = (label, cond) => { console.log(`  ${cond ? 'ok   ' : 'FAIL '} ${label
 
 console.log('\nUTC MIDNIGHT REPLAY SHARDS (smoke.yml)\n');
 let jobs;
-try { jobs = parseWorkflow(readFileSync(WORKFLOW, 'utf8')); } catch (e) { console.error(`  HARNESS: ${e.message}`); process.exit(2); }
+try {
+  const text = readFileSync(WORKFLOW, 'utf8').replace(/\r/g, '');
+  jobs = parseWorkflow(text);
+  const blocks = new Map(text.slice(text.indexOf('\njobs:')).split(/^(?= {2}[A-Za-z0-9_-]+:\s*$)/m).map((b) => [b.trim().split(':')[0], b.split('\n')]));
+  for (const j of jobs) if (blocks.has(j.name) && isSlotted(blocks.get(j.name))) j.slots = SLOTS;
+} catch (e) { console.error(`  HARNESS: ${e.message}`); process.exit(2); }
 const labels = armsOf(0).map(([l]) => l);
 if (new Set(labels).size !== labels.length || new Set(PROOF_UNITS.map((p) => p.name)).size !== PROOF_UNITS.length) {
   console.error('  HARNESS: two arms or two proof units share a name, so the plan cannot tell them apart');
@@ -201,6 +211,9 @@ const planted = [
   }],
   ['a shard\'s job given a 10-minute timeout', 'UTC-PLAN-5', () => {
     const js = copy(); js.find((j) => j.name === runsOf(js, 'arms')[0].job).timeoutMinutes = 10; return planOf(js, { bytes });
+  }],
+  ['the night\'s job run one step at a time', 'UTC-PLAN-5', () => {
+    const js = copy(); delete js.find((j) => j.name === last(js, 'arms').job).slots; return planOf(js, { bytes });
   }],
   ['the chain grown to three times its bytes', 'UTC-PLAN-5', () => planOf(copy(), { bytes: bytes * 3 })],
 ];

@@ -45,6 +45,7 @@ import { partyMembershipOf, partyPeopleOf } from '../../session/party-sections.j
 import { heroVitalsOf } from '../../session/character-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { afterLeave, disbandParty, leaveParty } from '../../session/party-intents.js';
+import { trainingSeats } from '../training-words.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { ASK_STANDS_MS, asksFirst, askStands, askUpOf, holdAsks } from '../armed-ask.js';
 import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
@@ -157,6 +158,7 @@ export const fellSeat = (m) => !!m.killer || (!!m.ended && m.ended.why === 'died
 export function stateWords(m) {
   /* the party hunts on and this seat came home: how its own hunt ended (the server's), before anything else it is */
   if (m.killer) return slainBy(m.killer, 'death.killed');
+  if (m.training) return t('hud.an_tab_training');   // an own hero at the Training Yard (trainingSeats)
   if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);
   /* a friend's seat is kept two days (1587-friends-stay-grouped.sql): the minutes are said in the last hour only, when they matter */
   if (m.away) return m.seatMs === null ? t('widgets.away') : m.seatMs > 3600000 ? t('widgets.away_seat_kept')
@@ -386,6 +388,8 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);   // ...and "Not in a party" is said to nobody beside seats
   /* Said to a party only: a hero hunting alone read "Costs are personal." with nobody to share them with (door panel 2026-11-04). */
   prop(el.querySelector('.hp-foot'), 'hidden', r.members.length < 2);
+  const yard = trainingSeats(ctx.account, ctx.character, r.selfSeat);
+  for (const m of r.members) m.training = yard.has(m.seat);
   for (const m of r.members) m.killer = m.ended ? seatKiller(ctx.account, ctx.character, m) : null;
   const fallen = fallenOf(ctx.account, ctx.character);
   patchFallen(el, fallen, sc, ctx);

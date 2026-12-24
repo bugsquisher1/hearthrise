@@ -263,7 +263,7 @@ export const CATALOGUE_COHERENCE = {
   'Graypelt Cloak': 'Manto de Pele Cinza',
   'Woollen Cloak': 'Manto de Lã',
   'Houndskin Cloak': 'Manto de Pele de Cão',
-  'Warband Bulwark': 'Baluarte do Bando de Guerra',
+  'Warband Cloak': 'Manto do Bando de Guerra',
   'Spidersilk Cape': 'Capa de Seda de Aranha',
   'Dawnlit Mantle': 'Manto da Aurora',
   'Wolfbone Necklace': 'Colar de Osso de Lobo',

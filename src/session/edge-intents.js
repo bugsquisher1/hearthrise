@@ -232,6 +232,7 @@ export async function withReceipt(ask, send) {
   let receipt = null;
   let replayed = false;
   let said = null;
+  let stored = null;
   const r = await ask(async () => {
     const ans = await send();
     replayed = !!(ans && ans.body && ans.body.replayed === true);
@@ -239,11 +240,13 @@ export async function withReceipt(ask, send) {
     if (!receipt || typeof receipt !== 'object') receipt = null;
     if (receipt && Number.isSafeInteger(receipt.gold)) paid = receipt.gold;
     said = marketSaid(ans && ans.body, receipt);
+    /* what the bag had no space for: { item: qty } (2346-shop-to-storage.sql; a replay leaves it out) */
+    stored = ans && ans.body && ans.body.stored && typeof ans.body.stored === 'object' ? ans.body.stored : null;
     return ans;
   });
   if (!r || !r.ok) return r;
   /* `receipt`: the market's own object (listed, bought, cancelled); the envelope says the balance either way. */
-  return Object.assign({}, r, paid !== null ? { paid } : null, receipt ? { receipt } : null, replayed ? { replayed } : null, said);
+  return Object.assign({}, r, paid !== null ? { paid } : null, receipt ? { receipt } : null, replayed ? { replayed } : null, stored ? { stored } : null, said);
 }
 
 /**

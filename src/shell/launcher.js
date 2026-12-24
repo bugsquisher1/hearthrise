@@ -107,7 +107,7 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
    counted here; nothing when the server has not said it. Display only. ══ */
 function purseHtml(ctx) {
   const g = goldOf(ctx.character);
-  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b>' + whole(g) + '</b></span>';
+  return g === null ? '' : '<span class="hs-purse" role="img" aria-label="' + esc(t('hud.purse') + ' ' + whole(g)) + '" title="' + esc(t('hud.purse')) + '"><i class="hs-coin" aria-hidden="true"></i><b class="hs-purse-n">' + whole(g) + '</b></span>';
 }
 
 /** The `launchers` widget body: one button per window row that has a launcher, and one per group (its menu under it while open).

@@ -90,6 +90,7 @@ export function patchWorkBlocksPane(root, ctx, sc) {
   attr(ask, 'hidden', q.available ? null : '');
   const cf = pane.querySelector('.hw-confirm');
   cls(cf, 'is-on', !!sc.wblockConfirm);
+  cls(pane, 'is-asking', !!sc.wblockConfirm);   // iron-work.css: the question takes the pane's place
   const yes = pane.querySelector('[data-hs-act="wblock-yes"]');
   cls(yes, 'is-on', !!sc.wblockConfirm);
   if (sc.wblockConfirm) {

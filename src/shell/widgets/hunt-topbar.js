@@ -304,8 +304,8 @@ function patchSteps(el, cs, hunt) {
   box.textContent = '';
   for (let i = 0; i < s.pips; i++) {
     const fill = Math.max(0, Math.min(1, s.on - i)), pip = box.ownerDocument.createElement('i');
-    if (fill >= 1) pip.className = 'is-on';
-    else if (fill > 0) { const b = pip.appendChild(box.ownerDocument.createElement('b')); b.style.width = Math.round(fill * 100) + '%'; }
+    pip.className = fill >= 1 ? 'ht-pip is-on' : 'ht-pip';
+    if (fill > 0 && fill < 1) { const b = pip.appendChild(box.ownerDocument.createElement('b')); b.style.width = Math.round(fill * 100) + '%'; }
     box.appendChild(pip);
   }
 }

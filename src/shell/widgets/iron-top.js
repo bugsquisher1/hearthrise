@@ -192,6 +192,6 @@ export function heroesHtml(ctx) {
   const waiting = heroes.reduce((n, h) => n + h.n, 0), open = ctx.wm.isOpen('characters');
   /* whose lines wait, the number on each */
   const title = waiting ? heroes.map((h) => t('heroes.strip_alert_hero', { name: nameOf(h.cs) || t('shell.character', { slot: h.cs.slot + 1 }), count: h.n })).join('\n') : t('heroes.strip_all_title');
-  return '<button type="button" class="it-go' + (open ? ' is-on' : '') + '" data-app="all" title="' + esc(title) + '" aria-label="' + esc(t('heroes.strip_all')) + '"><i aria-hidden="true"></i><span>' + esc(t('heroes.strip_all')) + '</span>'
+  return '<button type="button" class="it-go' + (open ? ' is-on' : '') + '" data-app="all" title="' + esc(title) + '" aria-label="' + esc(t('heroes.strip_all')) + '"><i aria-hidden="true"></i><span class="it-go-w">' + esc(t('heroes.strip_all')) + '</span>'
     + (waiting ? '<b class="hk-n">' + waiting + '</b>' : '') + '</button>';
 }

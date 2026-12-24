@@ -205,7 +205,9 @@ function paintBag(root, st, ctx, overWords) {
   cls(pane, 'is-under', pane.classList.contains('is-over') && !!(sc.slot || sc.cache));
   patchTools(root, st, ctx);
   /* one stack picked is the panel's: the selection's own line stands from two */
-  cls(root.querySelector('.hw-bulk'), 'is-on', sc.tab === 'bag' && pickCount(st) > 1);
+  const picking = sc.tab === 'bag' && pickCount(st) > 1;
+  cls(root.querySelector('.hw-bulk'), 'is-on', picking);
+  cls(root.querySelector('.iv-foot'), 'is-picking', picking);   // its strip stands in the foot's place
   patchAdvanced(root, st, ctx);
   cls(root.querySelector('.iv-adv'), 'is-on', st.prefs.advanced);
 }

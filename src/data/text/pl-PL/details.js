@@ -13,6 +13,8 @@ export const DETAILS = {
   weapon_crossbow: 'Kusza',
   weapon_staff: 'Kostur',
   weapon_wand: 'Różdżka',
+  weapon_grimoire: 'Grymuar',
+  weapon_javelin: 'Oszczep',
   weapon_censer: 'Kadzielnica',
   off_shield: 'Tarcza',
   off_spellbook: 'Księga zaklęć',

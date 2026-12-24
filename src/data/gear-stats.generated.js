@@ -159,6 +159,7 @@ export const GEAR_STATS = f({
   "duskwood_bow": f({ iL: 120, rangeAtkB: 61, rangeStrB: 49 }),
   "duskwood_codex": f({ iL: 120, defB: 16, magicAtkB: 19, magicStrB: 26 }),
   "duskwood_crossbow": f({ iL: 120, rangeAtkB: 59, rangeStrB: 50 }),
+  "duskwood_grimoire": f({ iL: 120, magicAtkB: 67, magicStrB: 75 }),
   "duskwood_staff": f({ iL: 120, magicAtkB: 49, magicStrB: 67 }),
   "duskwood_wand": f({ iL: 120, magicAtkB: 57, magicStrB: 61 }),
   "eelskin_belt": f({ iL: 160, defB: 30, rangeAtkB: 27, magicAtkB: -8, critB: 0.051 }),
@@ -206,6 +207,7 @@ export const GEAR_STATS = f({
   "juniper_bow": f({ iL: 140, rangeAtkB: 72, rangeStrB: 57 }),
   "juniper_codex": f({ iL: 140, defB: 19, magicAtkB: 22, magicStrB: 30 }),
   "juniper_crossbow": f({ iL: 140, rangeAtkB: 68, rangeStrB: 59 }),
+  "juniper_grimoire": f({ iL: 140, magicAtkB: 78, magicStrB: 88 }),
   "juniper_staff": f({ iL: 140, magicAtkB: 57, magicStrB: 78 }),
   "juniper_wand": f({ iL: 140, magicAtkB: 67, magicStrB: 72 }),
   "keepers_leg_plates": f({ iL: 160, defB: 116, rangeAtkB: -29, magicAtkB: -58 }),
@@ -225,6 +227,7 @@ export const GEAR_STATS = f({
   "longbow": f({ iL: 20, rangeAtkB: 11, rangeStrB: 9 }),
   "maple_bow": f({ iL: 60, rangeAtkB: 29, rangeStrB: 23 }),
   "maple_crossbow": f({ iL: 60, rangeAtkB: 28, rangeStrB: 24 }),
+  "maple_grimoire": f({ iL: 60, magicAtkB: 31, magicStrB: 35 }),
   "maple_spellbook": f({ iL: 60, defB: 8, magicAtkB: 9, magicStrB: 12 }),
   "maple_staff": f({ iL: 60, magicAtkB: 23, magicStrB: 31 }),
   "maple_wand": f({ iL: 60, magicAtkB: 27, magicStrB: 29 }),
@@ -255,6 +258,7 @@ export const GEAR_STATS = f({
   "mossback_cloak_ranged_3": f({ iL: 40, strB: 1, rangeStrB: 1, magicStrB: 1 }),
   "nibbs_pickblade": f({ iL: 140, atkB: 67, strB: 56 }),
   "oak_crossbow": f({ iL: 20, rangeAtkB: 10, rangeStrB: 9 }),
+  "oak_grimoire": f({ iL: 20, magicAtkB: 12, magicStrB: 13 }),
   "oak_practice_blade": f({ iL: 1, atkB: 4, strB: 3 }),
   "oak_spellbook": f({ iL: 20, defB: 3, magicAtkB: 3, magicStrB: 5 }),
   "oak_staff": f({ iL: 20, magicAtkB: 9, magicStrB: 12 }),
@@ -264,6 +268,7 @@ export const GEAR_STATS = f({
   "practice_bow": f({ iL: 1, rangeAtkB: 4, rangeStrB: 3 }),
   "practice_club": f({ iL: 1, atkB: 3, strB: 6 }),
   "practice_crossbow": f({ iL: 1, rangeAtkB: 4, rangeStrB: 4 }),
+  "practice_grimoire": f({ iL: 1, magicAtkB: 5, magicStrB: 5 }),
   "practice_hatchets": f({ iL: 1, atkB: 4, strB: 4 }),
   "practice_javelin": f({ iL: 1, rangeAtkB: 4, rangeStrB: 3 }),
   "practice_shield": f({ iL: 1, defB: 3 }),
@@ -277,6 +282,7 @@ export const GEAR_STATS = f({
   "rowan_bow": f({ iL: 160, rangeAtkB: 82, rangeStrB: 66 }),
   "rowan_codex": f({ iL: 160, defB: 22, magicAtkB: 25, magicStrB: 35 }),
   "rowan_crossbow": f({ iL: 160, rangeAtkB: 78, rangeStrB: 67 }),
+  "rowan_grimoire": f({ iL: 160, magicAtkB: 89, magicStrB: 100 }),
   "rowan_staff": f({ iL: 160, magicAtkB: 66, magicStrB: 89 }),
   "rowan_wand": f({ iL: 160, magicAtkB: 76, magicStrB: 82 }),
   "ruby_signet": f({ iL: 80, atkB: 6, strB: 6, rangeAtkB: 6, rangeStrB: 6, magicAtkB: 6, magicStrB: 6 }),
@@ -295,6 +301,7 @@ export const GEAR_STATS = f({
   "runewood_bow": f({ iL: 100, rangeAtkB: 51, rangeStrB: 41 }),
   "runewood_codex": f({ iL: 100, defB: 14, magicAtkB: 16, magicStrB: 22 }),
   "runewood_crossbow": f({ iL: 100, rangeAtkB: 49, rangeStrB: 42 }),
+  "runewood_grimoire": f({ iL: 100, magicAtkB: 56, magicStrB: 63 }),
   "runewood_staff": f({ iL: 100, magicAtkB: 41, magicStrB: 56 }),
   "runewood_wand": f({ iL: 100, magicAtkB: 48, magicStrB: 51 }),
   "sallows_lantern": f({ iL: 120, magicAtkB: 49, magicStrB: 67 }),
@@ -381,6 +388,7 @@ export const GEAR_STATS = f({
   "watchknight_pants": f({ iL: 80, defB: 55, rangeAtkB: -14, magicAtkB: -27 }),
   "watchmans_sword": f({ iL: 160, atkB: 76, strB: 64 }),
   "willow_crossbow": f({ iL: 40, rangeAtkB: 18, rangeStrB: 16 }),
+  "willow_grimoire": f({ iL: 40, magicAtkB: 21, magicStrB: 23 }),
   "willow_longbow": f({ iL: 40, rangeAtkB: 19, rangeStrB: 15 }),
   "willow_spellbook": f({ iL: 40, defB: 5, magicAtkB: 6, magicStrB: 8 }),
   "willow_staff": f({ iL: 40, magicAtkB: 15, magicStrB: 21 }),
@@ -411,6 +419,7 @@ export const GEAR_STATS = f({
   "wyvernhide_pants": f({ iL: 80, defB: 30, rangeAtkB: 27, magicAtkB: -8, critB: 0.024 }),
   "yew_bow": f({ iL: 80, rangeAtkB: 40, rangeStrB: 32 }),
   "yew_crossbow": f({ iL: 80, rangeAtkB: 38, rangeStrB: 33 }),
+  "yew_grimoire": f({ iL: 80, magicAtkB: 44, magicStrB: 49 }),
   "yew_spellbook": f({ iL: 80, defB: 11, magicAtkB: 12, magicStrB: 17 }),
   "yew_staff": f({ iL: 80, magicAtkB: 32, magicStrB: 44 }),
   "yew_wand": f({ iL: 80, magicAtkB: 37, magicStrB: 40 }),
@@ -422,7 +431,7 @@ export const CUT_STEPS =
   " 8 10 12 14 16 1 2 3 6 9 12 15 17 20 1 3 7 12 19 25 30 36 41 1 2 5 9 13 18 21 25 29 1 1 2 4 6 8 10 12 13 1 1 2 3 5 6 8 9" +
   " 10 1 1 2 4 6 8 10 12 13 1 1 2 3 5 7 9 10 12 1 2 4 7 12 15 18 22 25 1 1 3 5 8 11 13 15 17 1 1 1 2 4 5 6 7 8 1 1 1 2 3 4 " +
   "5 5 6 1 1 1 2 4 5 6 7 8 3 5 8 11 14 17 20 23 4 7 10 14 18 22 25 29 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 " +
-  "14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 14 17 20 23";
+  "14 17 20 23 4 7 11 16 20 24 28 32 4 7 11 16 20 24 28 32 3 5 8 11 14 17 20 23 4 7 11 16 20 24 28 32";
 // Each cut base's Fine piece (gear-cuts.js fineStatsOf): the fields it moves by place, and by how much, in the same order.
 export const FINE_STEPS =
   "01 01 02 01 02 01 01 01 01 01 02 02 03 04 03 03 03 03 01 02 02 02 03 03 02 03 02 01 01 01 01 01 01 01 01 01 01 01 01 01 " +
@@ -434,4 +443,5 @@ export const FINE_STEPS =
   "51 01 51 01 61 51 51 51 51 51 51 01 51 01,51 51 01,51 01 51 51 11,21 11,21 11,22 12,22 11,21 12,21 11,21 12,21 22 22 12," +
   "23 11,22 11,23 11,22 11,23 11,22 31 31,41 31,41 32,42 32,41 32,41 31,42 31,41 61 51,61 51,62 52,62 51,61 51,62 52,62 51," +
   "62 51,61 51,61 51,61 52,62 51,62 52,62 51,61 52,61 11,21 11,21 11,22 12,21 11,22 12,21 11,22 12,21 31,41 31,41 31,41 32," +
-  "41 31,41 31,42 32,41 32,42 31,41 31,41 31,42 32,42 31,41 32,41 31,41 32,41";
+  "41 31,41 31,42 32,41 32,42 31,41 31,41 31,42 32,42 31,41 32,41 31,41 32,41 51,61 51,62 52,62 52,62 51,61 52,62 52,61 52," +
+  "62";

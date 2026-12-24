@@ -42,6 +42,7 @@ export const ITEM = {
   sig_on_crossbow: 'Kusza',
   sig_on_javelin: 'Oszczep i tarcza',
   sig_on_destruction: 'Różdżka',
+  sig_on_grimoire: 'Grymuar',
   sig_on_restoration: 'Kostur',
   type_weapon: 'Broń',
   type_armor: 'Pancerz',

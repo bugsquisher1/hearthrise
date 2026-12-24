@@ -9,6 +9,7 @@
 import '../../data/text/late/early.js';
 import '../../data/text/late/entry.js';
 import { ABILITIES, DISCIPLINES } from '../../data/abilities.js';
+import { STATUSES } from '../../data/statuses.js';
 import { ABILITY_DIR, PIXEL_DIR } from '../../data/item-art.js';
 import { ITEMS } from '../../data/items.js';
 import { ACCOUNT_KIT, HERO_KIT, STARTER_SETS, START_BODY } from '../../data/start-kit.js';
@@ -27,17 +28,17 @@ import { focusOffTouch } from '../sign-in.js';
 import { colorOf } from './dyes.js';
 import { node, link, messageHtml, standAt } from './parts.js';
 
-/* the five who stand at the fire, where, and the weapons each one is: the shield bearer and the melee fighter hold either of two (ROLE: a set
+/* the five who stand at the fire, where, and the weapons each one is: the shield bearer, the melee fighter and the mage hold either of two (ROLE: a set
    whose role is not its figure's) */
 const ROLE = Object.freeze({ javelin: 'offtank' });
 const FIGHTERS = Object.freeze([
   { sets: ['tank', 'javelin'], at: [716, 646], role: 'tank' }, { sets: ['club', 'dual_axes'], at: [740, 708], role: 'melee' }, { sets: ['ranger'], at: [800, 713], role: 'ranger' },
-  { sets: ['mage'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
-const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'ranger', 'mage', 'healer']);
+  { sets: ['mage', 'grimoire'], at: [860, 708], role: 'mage' }, { sets: ['healer'], at: [884, 646], role: 'healer' }]);
+const SETS = Object.freeze(['tank', 'javelin', 'club', 'dual_axes', 'ranger', 'mage', 'grimoire', 'healer']);
 const BEST = 'club';
 /* what a set's weapon casts (src/data/abilities.js), and the line under its name: what it costs or spares a new hero */
-const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', ranger: 'ranged', mage: 'destruction', healer: 'restoration' });
-const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', ranger: 'ranger', mage: 'spells', healer: 'spells' });
+const CASTS = Object.freeze({ tank: 'shield', javelin: 'javelin', club: 'club', dual_axes: 'dual_axe', ranger: 'ranged', mage: 'destruction', grimoire: 'grimoire', healer: 'restoration' });
+const WHY = Object.freeze({ tank: 'tank', javelin: 'javelin', club: 'club', dual_axes: 'dual_axes', ranger: 'ranger', mage: 'spells', grimoire: 'spells', healer: 'spells' });
 const DOES = (set) => (['mage', 'ranger', 'healer'].includes(set) ? t('entry.does_' + set) : t('early.does_' + set));
 const fighterOf = (set) => FIGHTERS.findIndex((f) => f.sets.includes(set));
 const REACH = Object.freeze({ w: 48, h: 66 });   // the art px round a hero that take a press
@@ -56,7 +57,7 @@ const itemIcon = (id) => PIXEL_DIR + id + '.png';
 const itemName = (id) => (ITEMS[id] && ITEMS[id].n) || sourceName(id);
 const itemTip = (id, q) => IK.tip({ icon: itemIcon(id), name: itemName(id) }, q ? IK.row(t('entry.quantity'), whole(q)) : '', ITEMS[id] && ITEMS[id].reqLv ? IK.row(t('entry.required_level'), whole(ITEMS[id].reqLv)) : '');
 function abilityTip(a) {
-  return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('entry.ability_' + a.id, { pct: a.bonusPct || Math.round((a.healHpPm || 0) / 10), sec: (a.durMs || 0) / 1000 })) + '</p>'
+  return IK.tip({ icon: ABILITY_DIR + a.id + '.png', name: sourceName(a.id), sub: t('entry.level_1_ability') }, '<p class="id-says">' + esc(t('entry.ability_' + a.id, { pct: a.bonusPct || Math.round((a.healHpPm || 0) / 10), sec: (a.durMs || (STATUSES[a.status || a.selfStatus] || {}).durationMs || 0) / 1000 })) + '</p>'
     + IK.row(t('entry.mana'), a.mana ? whole(a.mana) : t('early.rc_none')) + (a.rune ? IK.row(t('entry.rune'), itemName(a.rune)) : '') + IK.row(t('entry.cooldown'), secondsWords(a.cdMs / 1000)));
 }
 

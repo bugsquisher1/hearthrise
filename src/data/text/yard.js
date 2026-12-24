@@ -35,7 +35,7 @@ export const YARD_TEXT = Object.freeze({
   tip_home_locked: 'Unlocked in the House, one skill at a time. Requires the {home}.',
   tip_melee: 'Used with swords, clubs and hatchets.',
   tip_ranged: 'Used with bows, crossbows and javelins.',
-  tip_magic: 'Used with wands, spellbooks and staves.',
+  tip_magic: 'Used with wands, spellbooks, grimoires and staves.',
   tip_defense: 'Monsters miss more often. Trains at {pct}% of the rate of other skills.',
   /* THE TALLY STICK: this level to the next */
   gold_out: 'Gold Runs Out',

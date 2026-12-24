@@ -19,6 +19,7 @@ export const TOWER = {
   loot_head: 'Łup',
   family_sword: 'Miecz',
   family_wand: 'Różdżka',
+  family_grimoire: 'Grymuar',
   family_staff: 'Kostur',
   end_start: 'Start',
   tab_climb: 'Wspinaczka',

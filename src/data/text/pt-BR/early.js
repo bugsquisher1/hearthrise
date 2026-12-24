@@ -27,6 +27,8 @@ export const EARLY = {
   does_ranger: 'Causa dano à distância. Flechas e Virotes de Bronze são grátis.',
   way_mage: 'Varinha e Grimório',
   does_mage: 'Causa dano de fogo e gelo à distância. Usa mana e runas.',
+  way_grimoire: 'Tomo',
+  does_grimoire: 'Amaldiçoa inimigos à distância. As maldições seguem causando dano com o tempo.',
   way_club: 'Clava',
   does_club: 'Causa muito dano de esmagamento de perto.',
   way_dual_axes: 'Machadinhas',

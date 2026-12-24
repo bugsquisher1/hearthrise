@@ -91,6 +91,8 @@ export const ROLE_KEYS = Object.freeze({
   javelin: key(['skirmisher'], 'javelin'),
   staff: key(['healer'], 'restoration'),
   wand: key(['mage'], 'destruction'),
+  /* a book in both hands: a Mage on its own list, of curses and Afflictions */
+  grimoire: key(['mage'], 'grimoire'),
   /* wraps: the fist line (src/data/fists.js), a Melee seat on its own list; only while the sample is live */
   ...(FIST_LINE.live ? { [FIST_LINE.family]: key(['melee_dps'], FIST_LINE.family) } : {}),
 });
@@ -105,7 +107,7 @@ export const SHIELD_ARM = Object.freeze({ sword: 'shield', neutral: 'shield' });
 
 /* The magic disciplines' role keys (Tyler 2026-10-19). */
 const RANGED_KEYS = Object.freeze(['crossbow', 'javelin']);
-const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff' });
+const MAGIC_ROLE_WEAPON = Object.freeze({ destruction: 'wand', restoration: 'staff', grimoire: 'grimoire' });
 
 /** The WEAPON_ROLES key an equipped weapon item plays: a magic weapon by its discipline
  *  (wand / staff), a ranged one of the crossbow's discipline 'crossbow', any other by its weaponType; 'neutral' for no weapon. Every magic weapon

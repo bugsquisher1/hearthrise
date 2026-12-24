@@ -162,7 +162,7 @@ export const HERO_KIT = Object.freeze({
   coarse_whetstone: 10,
 });
 
-/* The seven starter weapon sets a new hero owns (worn or in the bag), one per way to fight (THE PRACTICE KIT,
+/* The eight starter weapon sets a new hero owns (worn or in the bag), one per way to fight (THE PRACTICE KIT,
    Tyler 2026-10-20: every hero can try every role; src/data/items.js practice_*). The picked set is worn: for each
    equip slot, its first item that fits there (so the bow is in hand and the crossbow in the bag). */
 export const STARTER_SETS = Object.freeze({
@@ -173,6 +173,7 @@ export const STARTER_SETS = Object.freeze({
   ranger: Object.freeze(['practice_bow', 'practice_crossbow']),
   healer: Object.freeze(['practice_staff']),
   javelin: Object.freeze(['practice_javelin', 'practice_shield']),
+  grimoire: Object.freeze(['practice_grimoire']),
 });
 
 /* ONE BODY PIECE (the designer 2026-11-30, 12-targets.md section 10 NK-1: "the band floor is a real hero, not a naked one"): each set's
@@ -186,6 +187,7 @@ export const START_BODY = Object.freeze({
   mage: 'apprentice_body',
   ranger: 'leather_body',
   javelin: 'leather_body',
+  grimoire: 'apprentice_body',
   healer: 'apprentice_body',
 });
 

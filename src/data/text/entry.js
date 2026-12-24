@@ -108,6 +108,7 @@ export const ENTRY_TEXT = Object.freeze({
   weapon_dual_axes: 'Hatchets',
   weapon_ranger: 'Bow',
   weapon_mage: 'Wand',
+  weapon_grimoire: 'Grimoire',
   weapon_healer: 'Staff',
   /* a hero standing for both close-range weapons */
   way_melee: 'Club or Hatchets',
@@ -171,6 +172,10 @@ export const ENTRY_TEXT = Object.freeze({
   ability_pinning_throw: 'Hits one enemy, slows it and turns it away from allies.',
   ability_impale: 'Hits up to 2 enemies in a line and makes them bleed.',
   ability_hunters_resolve: 'Hits one enemy and restores half the damage as health.',
+  ability_ink_lash: 'Deals damage to one enemy.',
+  ability_unwrite: 'Hits one enemy and removes its resistances for {sec}s.',
+  ability_slow_rot: 'Curses one enemy with poison damage over time.',
+  ability_blood_ledger: 'For {sec}s, curses restore health to the hero.',
   mana: 'Mana',
   rune: 'Rune',
   cooldown: 'Cooldown',

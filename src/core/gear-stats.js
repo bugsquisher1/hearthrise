@@ -45,7 +45,7 @@ export function profileKeyOf(row) {
     if (t === 'axe') return 'hatchets';
     if (t === 'fists') return 'fists';
     if (t === 'ranged') return row.discipline === 'crossbow' || row.discipline === 'javelin' ? row.discipline : 'bow';
-    if (t === 'magic') return row.discipline === 'restoration' ? 'staff' : 'wand';
+    if (t === 'magic') return row.discipline === 'restoration' ? 'staff' : row.discipline === 'grimoire' ? 'grimoire' : 'wand';
     return null;
   }
   if (s === 'shield') return row.offhand === 'spellbook' ? 'spellbook' : 'shield';

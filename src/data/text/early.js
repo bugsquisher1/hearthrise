@@ -30,6 +30,8 @@ export const EARLY_TEXT = Object.freeze({
   does_ranger: 'Deals damage from range. Bronze Arrows and Bolts are free.',
   way_mage: 'Wand and Spellbook',
   does_mage: 'Deals fire and frost damage from range. Uses mana and runes.',
+  way_grimoire: 'Grimoire',
+  does_grimoire: 'Curses enemies from range. Curses keep dealing damage over time.',
   way_club: 'Club',
   does_club: 'Deals heavy crushing damage at close range.',
   way_dual_axes: 'Hatchets',

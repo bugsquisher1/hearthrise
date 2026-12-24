@@ -67,7 +67,9 @@ export const EFFECTS = Object.freeze({
   type: eff('self', 1), basic: eff('self', 1), bleed: eff('self', 1),
   high: eff('self', 1, { when: 'healthy' }), mid: eff('self', 1, { when: 'wounded' }), shielded: eff('self', 1, { when: 'shielded' }),
   exec: eff('self', 1, { when: 'low' }), fresh: eff('self', 1, { when: 'fresh' }), armored: eff('self', 1, { when: 'armored' }),
-  bleeding: eff('self', 1, { when: 'bleeding' }), slowed: eff('self', 1, { when: 'slowed' }), finisher: eff('self', 1, { when: 'finisher' }), crowd: eff('self', 1, { when: 'crowd' }),
+  bleeding: eff('self', 1, { when: 'bleeding' }), slowed: eff('self', 1, { when: 'slowed' }), finisher: eff('self', 1, { when: 'finisher' }),
+  /* the Grimoire's: its own Afflictions' damage, a monster it has Unwritten, a blow the monster's armor against it would cut, and how strong a copied curse lands */
+  affliction: eff('self', 1, { when: 'affliction' }), cursed: eff('self', 1, { when: 'cursed' }), resisting: eff('self', 1, { when: 'resisting' }), spread: eff('self', 1), crowd: eff('self', 1, { when: 'crowd' }),
   /* on the abilities of a type: how long a Control ability's effect lasts, how much a Protection ability's guard takes off, and the share of that
      guard the ally with the lowest Health gets too (road-rows.js moveMods) */
   control: eff('self', 1), guard: eff('self', 1), cover: eff('self', 1),
@@ -215,6 +217,19 @@ export const ROADS = Object.freeze([
     [opt('thick_barrier', 'Thick Barrier', [fx('shield', 5000)]), opt('glass_calm', 'Glass Calm', [fx('shielded', 600)])],
     [opt('clear_mind', 'Clear Mind', [fx('counter', -2000)]), opt('even_flow', 'Even Flow', [fx('mana', -1200)])],
     vow('barrier_mage', 'Barrier Mage', [fx('shield', 5000), fx('shielded', 800)], [fx('healIn', -2000)]), [0, 1], ['mana', 'health', 'crit']),
+  /* ── Grimoire ── */
+  road('spreading_ink', 'grimoire', 'Spreading Ink', 'Curse Damage', [fx('affliction', 200)],
+    [opt('heavy_ink', 'Heavy Ink', [fx('affliction', 1400)]), opt('loose_leaves', 'Loose Leaves', [fx('spread', 2500)])],
+    [opt('margin_notes', 'Margin Notes', [fx('crowd', 600)]), opt('quick_reader', 'Quick Reader', [fx('counter', -2000)])],
+    vow('running_ink', 'Running Ink', [fx('affliction', 2200)], [fx('type', -1500, 'primary')]), [0, 0], ['crit', 'mana', 'health']),
+  road('broken_seals', 'grimoire', 'Broken Seals', 'Resistant Enemies', [fx('cursed', 50)],
+    [opt('plain_reading', 'Plain Reading', [fx('resisting', 1000)]), opt('long_curse', 'Long Curse', [fx('control', 2500)])],
+    [opt('final_chapter', 'Final Chapter', [fx('exec', 1200)]), opt('opening_line', 'Opening Line', [fx('fresh', 1800)])],
+    vow('read_aloud', 'Read Aloud', [fx('cursed', 800)], [fx('taken', 2000)]), [0, 0], ['crit', 'health', 'mana']),
+  road('red_ledger', 'grimoire', 'Red Ledger', 'Self-Healing', [fx('recov', 200)],
+    [opt('interest_owed', 'Interest Owed', [fx('recov', 2500)]), opt('fine_quill', 'Fine Quill', [fx('mana', -1200)])],
+    [opt('shared_page', 'Shared Page', [fx('allyHealIn', 1200)]), opt('hard_cover', 'Hard Cover', [fx('hp', 1000)])],
+    vow('open_vein', 'Open Vein', [fx('recov', 3500)], [fx('hp', -1200)]), [0, 1], ['health', 'mana', 'healing']),
 ]);
 
 /** THE HEARTH: what one rank of each attribute gives. */
@@ -238,7 +253,7 @@ export const FAVORED = Object.freeze([
 
 /** THE ROAD A NEW HERO of each weapon type is first offered. */
 export const FIRST_ROAD = Object.freeze({ shield: 'gatehouse', sword: 'duel', club: 'siege', dual_axe: 'bloodletting', ranged: 'pathfinder', crossbow: 'breach', javelin: 'long_throw',
-  restoration: 'hearthkeeper', destruction: 'wildfire' });
+  restoration: 'hearthkeeper', destruction: 'wildfire', grimoire: 'spreading_ink' });
 
 const BY_ID = new Map(ROADS.map((r) => [r.id, r]));
 const BY_WEAPON = new Map();

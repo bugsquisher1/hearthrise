@@ -19,6 +19,7 @@ export const TOWER = {
   loot_head: 'Espólios',
   family_sword: 'Espada',
   family_wand: 'Varinha',
+  family_grimoire: 'Tomo',
   family_staff: 'Cajado',
   end_start: 'Início',
   tab_climb: 'Subida',

@@ -35,7 +35,8 @@ const NONE = Object.freeze([]);
 const CACHE = new WeakMap();
 
 /** Ability row `row` with modifier `mod` applied, frozen; the row itself for no modifier. `cdPm`: its cooldown, permille more or less; `statusMs`, `turnsMs`: how
-    much longer its status and its hold run; `guardPm`, `coverPm`: its own status's strength, and the strength an ally gets it at (road-rows.js). */
+    much longer its status and its hold run; `guardPm`, `coverPm`: its own status's strength, and the strength an ally gets it at; `spreadPm`: how strong an
+    Affliction it copies lands (road-rows.js). */
 export function moddedRow(row, mod) {
   if (!row || !mod) return row;
   let byRow = CACHE.get(mod);
@@ -48,6 +49,7 @@ export function moddedRow(row, mod) {
   if (mod.turnsMs) o.turnsMs = row.turnsMs + mod.turnsMs;
   if (mod.guardPm !== undefined) o.guardPm = mod.guardPm;
   if (mod.coverPm) o.coverPm = mod.coverPm;
+  if (mod.spreadPm) o.spreadPm = mod.spreadPm;
   const out = Object.freeze(o);
   byRow.set(row, out);
   return out;

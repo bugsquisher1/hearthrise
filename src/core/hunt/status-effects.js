@@ -88,6 +88,9 @@ export function effectPm(u, field, standing, only) {
 }
 
 const NO_STACKS = Object.freeze([]);
+
+/** Is monster `u`'s every resistance gone now (statuses.js `bares`: Unwrite)? */
+export const isBare = (u) => Array.isArray(u.statuses) && u.statuses.some((st) => { const r = rowOfStack(st); return !!r && r.bares === true && st.left > 0; });
 /* one standing effect into the keys map (effectPm): its slot as a row of its key, the larger by size kept */
 function foldStanding(keys, e) {
   if (!e || !Number.isInteger(e.v) || e.v === 0 || !own(STATUS_KEYS, e.key)) return keys;

@@ -238,6 +238,14 @@ const SHIPPED_FAMILIES = [
     names: [null, 'Iron Javelin', 'Steel Javelin', 'Mithril Javelin', 'Rune Javelin', 'Emberforged Javelin', 'Dawnsteel Javelin'],
     ids:   [null, 'iron_javelin', 'steel_javelin', 'mithril_javelin', 'rune_javelin', 'ember_javelin', 'dawn_javelin'],
   },
+  /* THE GRIMOIRE (owner 2026-12-23: back row, Magic, curses enemies). A book held in both hands, so no spellbook rides beside it; its boards are
+     wood, so it is named for the wood as the staff is. */
+  {
+    key: 'grimoire', label: 'Grimoire', weaponType: 'magic', discipline: 'grimoire', twoHanded: true, skill: 'crafting', mat: 'plank',
+    vmul: 100,
+    names: [null, 'Oak Grimoire', 'Willow Grimoire', 'Maple Grimoire', 'Yew Grimoire', 'Runewood Grimoire', 'Duskwood Grimoire'],
+    ids:   [null, 'oak_grimoire', 'willow_grimoire', 'maple_grimoire', 'yew_grimoire', 'runewood_grimoire', 'duskwood_grimoire'],
+  },
 ];
 /* A ladder's ids and names carried up every step tier: `line` names the tier's word (the metal, or the wood) and `label` the piece. */
 const stepRungs = (names, ids, line, label) => ({

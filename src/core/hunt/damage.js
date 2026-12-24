@@ -35,7 +35,7 @@ import { COMBAT_BALANCE, rollAttack, rollCrit, applyCrit, defenceReduction, mons
 import { cheb } from './grid.js';
 import { atRest, unitById } from './movement.js';
 import { makeEvent } from './events.js';
-import { roleOf, elementOn, inRange, peel, engaged } from './targeting.js';
+import { roleOf, elementOn, bared, inRange, peel, engaged } from './targeting.js';
 import { fallen } from './pull-cycle.js';
 import { shareKillXp } from './xp-share.js';
 import { payBasic, shotLine } from './abilities.js';
@@ -43,7 +43,7 @@ import { slotsFor, shotPasses, attackOrder, bestAim, footprintOf, inFootprint, i
 import { shootsItem } from '../../data/hunt-roles.js';
 import { mitigate, mitigationOf, NO_MITIGATION } from '../mitigation.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
-import { HERO_CUT_CAP_PM } from '../../data/statuses.js';
+import { HERO_CUT_CAP_PM, STATUSES, BURST_TILES } from '../../data/statuses.js';
 import { swingRow, crossLines, guardPmOf, rampTick } from './boss-phases.js';
 import { dummyBlow, dummyStands, trainingBasic } from './training.js';
 import { heldBlow, standsAgain } from './practice.js';
@@ -54,13 +54,14 @@ import { elementOnHeroOf } from '../../data/elements.js';
 import { applyStatus, deepen, gather, thornsOf, statusRow, spendFlag, spendOnce } from './status.js';
 import { effectPm } from './status-effects.js';
 import { noteHurt, breaksOff, stanceSave } from './danger.js';
-import { roadDealt, roadTaken } from './road-rows.js';
+import { roadDealt, roadTaken, roadShare } from './road-rows.js';
 import { stepsOn, blowAmount, manaOn, chainSteps, ratioAt, ammoStepsOf } from './amount.js';
 import { traitsField } from './trait-rules.js';
 import { baneMultFor, classOfMonster } from '../bane.js';
 import { AMOUNT } from '../../data/amount.js';
 import { isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { queueOn, reactorsOf, reactsOn } from './react-queue.js';
+import { healTaken } from './heal-cut.js';
 import { nearFall } from './talent-rows.js';
 import { leechOn } from './imbue-leech.js';
 import { shotCredit, noteShot } from './signature-costs.js';
@@ -215,7 +216,7 @@ const moveBanePm = (inst, source, target) => (source && source.bane && isMonster
 
 /* THE WEAPON TYPE'S ANSWER, permille: a hero's every hit on a monster (a swing, an ability, a tick) is worth more from the type it is weak to and
    less from one it resists (combat.js typePmOf). 1000 for any other blow. */
-const typePm = (inst, source, target) => (isHero(source) && isMonster(target) && source.weaponType ? typePmOf(rowOf(inst, target.kind), source.weaponType) : 1000);
+const typePm = (inst, source, target) => (isHero(source) && isMonster(target) && source.weaponType ? bared(target, typePmOf(rowOf(inst, target.kind), source.weaponType)) : 1000);
 
 /* THE PIPELINE'S BLOW (src/core/hunt/amount.js blowAmount), its context from what hurt was handed: the move's multipliers (its version or
    store share, the dealer's stance, the target's stance, a called boss's guard) as one base-share permille, the element answer as steps,
@@ -334,6 +335,8 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
     if (isMonster(target)) { const row = rowOf(inst, target.kind); shareKillXp(inst, { t: target.id, u, xp: Math.round(atTier(row, inst.tier).xp) }, sc); focusBack(source, target); }
   }
   if (r.felled) focusBack(source, target);
+  if ((r.killed || r.felled) && isMonster(target)) burstOf(inst, sc, target);
+  if (ability && ability.dot && r.dmg > 0 && isHero(source)) drinkBack(source, ability.id, r.dmg, sc);
   /* READY AGAIN (abilities.js `again`, Press On): the hero whose cast struck this monster last may cast it at once, whoever felled it */
   if (r.killed || r.felled) for (const h of inst.world.units) if (h.cds && isHero(h)) for (const k in h.cds) if (k.startsWith(AGAIN) && h.cds[k] === target.id) { h.cds = Object.assign({}, h.cds, { [k.slice(AGAIN.length)]: sc.atMs }); delete h.cds[k]; }
   /* THORNS (statuses.js `thorns`, Bristle and Thorn Ward): what struck the hero takes each one's hit from the hero who cast it, after the blow, shell or not */
@@ -348,6 +351,30 @@ export function landHit(inst, sc, source, target, amount, element, ability, crit
   /* (the save's fall back: the pull breaks off now, on the scale, in a fight: fall-save.js fallBackNow) */
   if (saved) fallBackNow(inst, sc);
   return r;
+}
+
+/* LAST PAGE (statuses.js `burstPm`): a monster that fell under it hurts every monster in the fight near it, by a share of its own max Health, from
+   the hero who laid it. An exact amount that sets off no reaction; a neighbor it kills under a page of its own bursts in turn. */
+function burstOf(inst, sc, dead) {
+  const st = (Array.isArray(dead.statuses) ? dead.statuses : []).find((s) => s.left > 0 && STATUSES[s.s] && STATUSES[s.s].burstPm > 0);
+  if (!st) return;
+  dead.statuses = dead.statuses.filter((s) => s !== st);
+  const by = inst.world.units.find((x) => x.id === st.src) || null, n = Math.floor((dead.maxHp * STATUSES[st.s].burstPm) / 1000);
+  if (!(n > 0)) return;
+  for (const m of inst.world.units.filter((o) => o !== dead && o.alive === true && isMonster(o) && Number.isInteger(o.target) && cheb(o, dead) <= BURST_TILES).sort((a, b) => a.id - b.id)) {
+    if (m.alive === true) landHit(inst, sc, by, m, n, null, { id: st.s, dot: true, exact: true });
+  }
+}
+
+/* BLOOD LEDGER (statuses.js `drinksPm`): hero `u` heals a share of what one of its own Afflictions just ticked for */
+function drinkBack(u, id, took, sc) {
+  if (!u.alive || !STATUSES[id] || STATUSES[id].affliction !== true || !Array.isArray(u.statuses)) return;
+  const st = u.statuses.find((s) => s.left > 0 && STATUSES[s.s] && STATUSES[s.s].drinksPm > 0);
+  if (!st) return;
+  const got = Math.max(0, Math.min(healTaken(u, Math.floor((took * STATUSES[st.s].drinksPm * (u.roads ? roadShare(u, 'recov') : 1)) / 1000)), Math.floor(u.maxHp) - Math.floor(u.hp)));
+  if (!got) return;
+  u.hp = Math.floor(u.hp) + got;
+  sc.emit(makeEvent('heal', sc.atMs, { u: u.id, t: u.id, amount: got, ability: st.s }));
 }
 
 /* A CRIT ON THE SCALE is averaged into every blow (amount.js), so no blow ever says it was one. A hero whose rows react to a crit counts

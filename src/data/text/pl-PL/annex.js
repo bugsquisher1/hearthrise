@@ -301,6 +301,8 @@ export const ANNEX = {
   ld_arm_javelin: 'Oszczep i tarcza',
   ld_arm_shoots: 'Łuk lub kusza',
   ld_arm_destruction: 'Różdżka',
+  ld_arm_grimoire: 'Grymuar',
+  ld_arm_casts: 'Różdżka lub grymuar',
   ld_arm_restoration: 'Kostur',
   ld_arm_melee: 'Miecz, topory, młot lub maczuga',
   ld_arm_other: 'inna broń',

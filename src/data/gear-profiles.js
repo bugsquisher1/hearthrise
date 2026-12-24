@@ -99,6 +99,8 @@ export const GEAR_PROFILES = Object.freeze({
   javelin: Object.freeze({ curve: 'offense', rangeAtkB: 1000, rangeStrB: 833 }),
   staff: Object.freeze({ curve: 'offense', magicAtkB: 612, magicStrB: 833 }),
   wand: Object.freeze({ curve: 'offense', magicAtkB: 1000, magicStrB: 1071 }),
+  /* two hands: aimed closer to the wand than the staff is, with a smaller blow; the rest of what it does is its curses */
+  grimoire: Object.freeze({ curve: 'offense', magicAtkB: 833, magicStrB: 935 }),
   /* OFF-HANDS: the Mage's book (Magic and a little armor), the shield (armor) */
   spellbook: Object.freeze({ curve: 'offense', magicAtkB: 833, magicStrB: 1131, defB: 714 }),
   shield: Object.freeze({ curve: 'guard', defB: 1000 }),
@@ -129,8 +131,8 @@ export const GEAR_PROFILES = Object.freeze({
              2026-12-20: a cut moved one number a point or two, too small to feel)
      dropPm  the share of a plain drop that lands as each cut (250 each; FINE below takes its own share, the standard piece the rest) */
 export const CUT_AIM = Object.freeze({ plate: 'atkB', leather: 'rangeAtkB', cloth: 'magicAtkB',
-  sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', javelin: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB' });
-export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', javelin: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB' });
+  sword: 'atkB', warhammer: 'atkB', hatchets: 'atkB', bow: 'rangeAtkB', crossbow: 'rangeAtkB', javelin: 'rangeAtkB', staff: 'magicAtkB', wand: 'magicAtkB', grimoire: 'magicAtkB' });
+export const CUT_DAMAGE = Object.freeze({ sword: 'strB', warhammer: 'strB', hatchets: 'strB', bow: 'rangeStrB', crossbow: 'rangeStrB', javelin: 'rangeStrB', staff: 'magicStrB', wand: 'magicStrB', grimoire: 'magicStrB' });
 export const GEAR_CUTS = Object.freeze({
   reinforced: Object.freeze({ kind: 'armor', up: 'defB', down: 'aim', pm: 300, dropPm: 250 }),
   fitted: Object.freeze({ kind: 'armor', up: 'aim', down: 'defB', pm: 300, dropPm: 250 }),

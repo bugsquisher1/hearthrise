@@ -95,7 +95,8 @@ export const TRAITS = Object.freeze({
   /* (measured 2026-12-23 with weapon types resisted, ten grounds, Steady) the mage's: a resisted hit is 30 to 80% of a mage's on eight of the ten, 17 to
      91% of a ranger's on nine, and 0% of a hammer's on eight. Its home asks it of the tank's sword alone */
   rams_head: T({ n: 3, name: 'Ram\'s Head', slot: 'weapon', raises: 'offense', key: 'weakness', source: 'coppercap_warrens', seat: 'mage',
-    when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack' }),
+    when: W('target_resists', 'eq', true), tip: '+{pct}% damage vs targets that resist your attack',
+    fixedOn: Object.freeze({ ratcatchers_grimoire: 2, well_wardens_grimoire: 2, death_roll_grimoire: 3, sootbound_grimoire: 3 }) }),
   worrier: T({ n: 4, name: 'Worrier', slot: 'weapon', raises: 'offense', key: 'bleed', source: 'pyre_field', seat: 'melee_dps',
     when: on('bleed'), tip: '+{pct}% damage vs bleeding targets',
     fixedOn: Object.freeze({ westwood_hatchets: 2, raftwright_hatchets: 2, cordwood_hatchets: 3, firstfell_hatchets: 3 }) }),

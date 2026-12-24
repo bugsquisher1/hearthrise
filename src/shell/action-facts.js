@@ -23,7 +23,7 @@ import { ABILITIES, RETIRED_MOVES, abilitySkill, areaSpec, landsBlow, moveName, 
 import { heldMorePct, heldLessPct } from '../core/hunt/amount.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
-import { STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
+import { BURST_TILES, STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
 import { HUNT_ROLES, ROLE_KEYS, shootsItem } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { MONSTER_ROLES } from '../data/monster-roles.js';
@@ -230,7 +230,8 @@ function statusLine(st, tier) {
   const status = st.name.toLowerCase();
   if (!st.durationMs) return t('bar.effect_status', { status });
   if (st.tick && !st.heals) return t(st.pierces ? 'bar.effect_status_for_pierces' : 'bar.effect_status_for_ticks', { status, secs: secs(st.durationMs), pct: tickPct(st, tier) });
-  const does = st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : null;
+  if (st.burstPm) return t('bar.effect_status_for_burst', { secs: secs(st.durationMs), n: BURST_TILES, pct: st.burstPm / 10 });
+  const does = st.bares ? ['_bares', 0] : st.slowPm ? ['_slow', heldLessPct(slowAt(st, slowScaleAt(st, tier)))] : st.dealtPm < 0 ? ['_slow', -heldMorePct(st.dealtPm)] : st.takenPm ? ['_taken', heldMorePct(st.takenPm)] : st.parry ? ['_parry', 0] : st.armorPm < 0 ? ['_armor', -st.armorPm / 10] : st.silence ? ['_silence', 0] : null;
   return t('bar.effect_status_for' + (does ? does[0] : ''), Object.assign({ status, secs: secs(st.durationMs) }, does ? { pct: does[1] } : null));
 }
 
@@ -272,6 +273,8 @@ export function factsOf(a, ctx) {
     if (self && self.thorns) numbers.push(t('bar.effect_thorns', { pct: thornPct(self, k.version), secs: secs(self.durationMs) }));
     if (self && self.castPm) numbers.push(t('bar.effect_next', { action: nextCastName(self), pct: self.castPm / 10, secs: secs(self.durationMs) }));
     if (self && self.gathers) numbers.push(t('bar.effect_gathers', { pct: self.castPm / 10, max: (self.castPm * self.maxStacks) / 10 }));
+    if (self && self.drinksPm) numbers.push(t('bar.effect_drinks', { pct: self.drinksPm / 10, secs: secs(self.durationMs) }));
+    if (r.spreads) numbers.push(t('bar.effect_spreads', { n: r.spreads }));
     if (r.costHpPm) numbers.push(t('bar.effect_cost_health', { pct: r.costHpPm / 10 }));
     if (r.sheds) numbers.push(t('bar.effect_shed', { secs: secs(STATUSES[r.selfStatus].durationMs) }));
     if (r.fx && r.fx.cleanse > 0) numbers.push(t('bar.effect_cleanse'));

@@ -67,6 +67,8 @@ import { HUNT_ROLES, shootsItem } from '../../data/hunt-roles.js';
 import { footprint, inFootprint, place, covers, tilesMax } from './shapes.js';
 import { castsCovering } from './marks.js';
 import { elementPermille } from '../elements.js';
+import { bared } from './targeting.js';
+import { STATUSES } from '../../data/statuses.js';
 import { RUNE_ON_EMPTY, isRune, runeTierOf } from '../../data/runes.js';
 import { engagedFoesOf, alliesByIdOf, livingHeroesOf } from './unit-index.js';
 import { sideOf, isHero, isMonster } from './sides.js';
@@ -522,6 +524,19 @@ export function bestAim(inst, hero, range, n, slot) {
   return best ? { aim: best, count: bc } : null;
 }
 
+/** TURN THE PAGE'S AIM (abilities.js `spreads`): of the monsters in `hero`'s reach that hold an Affliction of its own, the one with the most
+    monsters within that many tiles (itself with them), the bar's preference on a tie: { aim, count }, or null when none holds one. */
+export function spreadAim(inst, hero, range, row, slot) {
+  const mons = engagedFoes(inst, hero);
+  let best = null, bc = 0;
+  for (const c of mons) {
+    if (!(c.statuses || []).some((s) => s.left > 0 && s.src === hero.id && STATUSES[s.s] && STATUSES[s.s].affliction === true) || !reaches(inst, hero, range, c) || ignores(slot, c)) continue;
+    const count = mons.filter((m) => cheb(m, c) <= row.spreads).length;
+    if (count > bc || (count === bc && aimsFirst(hero, c, best))) { bc = count; best = c; }
+  }
+  return best ? { aim: best, count: bc } : null;
+}
+
 /* ── THE METRICS (one evaluator per registry row) ─────────────────────── */
 
 /* A share as a ratio { n, d } (pct of a pool), so a test cross-multiplies: no floats. */
@@ -578,7 +593,7 @@ function elementVs(cx) {
     : a.type === 'attack_with_item' ? cx.u.element || null : null;
   const t = cx.aim && cx.aim.alive ? cx.aim : Number.isInteger(cx.u.target) ? cx.inst.world.units.find((x) => x.id === cx.u.target) : null;
   if (!el || !isMonster(t) || !MONSTERS[t.kind]) return null;
-  return elementPermille(MONSTERS[t.kind], el);
+  return bared(t, elementPermille(MONSTERS[t.kind], el));
 }
 
 /* The hero's own target, while it stands and is a foe (sides.js), else null. */
@@ -593,6 +608,8 @@ const EVAL = Object.freeze({
   ally_hp_pct: (cx, c) => { const a = allyOf(cx, c.subject, 'hp'); if (a) cx.ally = cx.ally || a; return a ? share(a.hp, a.maxHp) : null; },
   ally_mana_pct: (cx, c) => { const a = allyOf(cx, c.subject, 'mana'); return a ? share(a.mana, a.maxMana) : null; },
   enemies_in_aoe: (cx) => {
+    const own = cx.slot && cx.slot.action.type === 'ability' ? ABILITIES[cx.slot.action.id] : null;
+    if (own && own.spreads) { const s = spreadAim(cx.inst, cx.u, cx.h && cx.h.range, own, cx.slot); if (s) cx.aim = s.aim; return s ? s.count : 0; }
     const sh = shapedRow(cx.slot);
     if (sh) {
       const s = shapedAim(cx.inst, cx.u, cx.h && cx.h.range, sh, cx.slot);

@@ -27,7 +27,7 @@ export const YARD = {
   tip_home_locked: 'Odblokowywany w Domu, po jednej umiejętności. Wymaga: {home}.',
   tip_melee: 'Dotyczy walki mieczami, maczugami i toporkami.',
   tip_ranged: 'Dotyczy walki łukami, kuszami i oszczepami.',
-  tip_magic: 'Dotyczy walki różdżkami, księgami zaklęć i kosturami.',
+  tip_magic: 'Dotyczy walki różdżkami, księgami zaklęć, grymuarami i kosturami.',
   tip_defense: 'Potwory częściej chybiają. Rozwija się w tempie równym {pct}% tempa innych umiejętności.',
   gold_out: 'Koniec złota',
   ends: 'Koniec treningu',

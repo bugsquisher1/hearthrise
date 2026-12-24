@@ -301,6 +301,8 @@ export const ANNEX = {
   ld_arm_javelin: 'Dardo e Escudo',
   ld_arm_shoots: 'Arco ou Besta',
   ld_arm_destruction: 'Varinha',
+  ld_arm_grimoire: 'Tomo',
+  ld_arm_casts: 'Varinha ou Tomo',
   ld_arm_restoration: 'Cajado',
   ld_arm_melee: 'Espada, Machados, Martelo ou Clava',
   ld_arm_other: 'outra arma',

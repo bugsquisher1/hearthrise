@@ -182,7 +182,8 @@ export function applyStatus(inst, unit, row, source, sc) {
   if (statusRow(row.id) !== row) throw new Error('applyStatus: ' + row.id + ' is not the statuses.js row');
   const at = row.ground ? source && source.at : null;
   if (row.ground && !(Array.isArray(at) && at.length === 2 && at.every(Number.isSafeInteger))) throw new Error('applyStatus: a ground status needs its tile (source.at)');
-  const scale = stackScale(row, source, unit);
+  /* (a stack copied from another unit keeps the strength it has there: `scale`, copyAfflictions) */
+  const scale = source && Number.isInteger(source.scale) ? source.scale : stackScale(row, source, unit);
   const mine = sameStack(row);
   let list = stacksOf(unit).slice();
   const src = source && Number.isSafeInteger(source.u) ? source.u : null;
@@ -261,6 +262,18 @@ export function layStack(inst, sc, unit, row, by, amt, ms, once) {
   st.next = every;
   st.amt = Math.max(1, Math.floor(amt));
   return st;
+}
+
+/** TURN THE PAGE (abilities.js `spreads`): every Affliction unit `src` holds on `from` lands on each of `units` too, at its own strength there (a
+    Talent's share with it), its time starting again. Draws nothing. */
+export function copyAfflictions(inst, from, units, src, sc, pm) {
+  const list = stacksOf(from).filter((s) => s.left > 0 && s.src === src && rowOf(s).affliction === true);
+  for (const m of units) for (const s of list) {
+    applyStatus(inst, m, rowOf(s), { u: src, scale: s.scale }, sc);
+    /* (`pm`, a Talent's: a copy lands at least that strong, never stronger again when it is copied on) */
+    const pw = Math.max(Number.isInteger(s.pw) ? s.pw : 1000, pm || 0);
+    if (pw !== 1000) tuneStacks(m, s.s, src, pw);
+  }
 }
 
 /** A LONGER STATUS (a modded row's statusMs, talent-rows.js moddedRow): the stack of status `id` source `src` just laid on `m` (its time

@@ -58,7 +58,7 @@ import { roadShare } from './road-rows.js';
 import { challengeable, challengeFrom, holderTank, shedFrom, looseOnAlly, turnFrom } from './targeting.js';
 import { roleOf as monsterRoleOf } from './monster-roles.js';
 import { MONSTER_ROLES } from '../../data/monster-roles.js';
-import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks } from './status.js';
+import { applyStatus, statusRow, stretchStatus, spendCastPm, tuneStacks, copyAfflictions } from './status.js';
 import { queueOn, reactsOn } from './react-queue.js';
 import { interrupt } from './monster-spells.js';
 import { rowsFor } from './talent-rows.js';
@@ -71,7 +71,7 @@ import { castCostOf } from './signature-costs.js';
 import { castRaiseOf } from './signature-casts.js';
 import { auraPm } from './signature-auras.js';
 import { isRune } from '../../data/supplies.js';
-import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, runeSupplyOf, shapedAim } from './conditions.js';
+import { slotsFor, pickSlot, bestAim, itemRow, ignores, DEFAULT_ATTACK_ROW, attackOrder, runeSupplyOf, shapedAim, spreadAim } from './conditions.js';
 import { place, covers } from './shapes.js';
 import { castsCovering } from './marks.js';
 import { shootsItem } from '../../data/hunt-roles.js';
@@ -140,6 +140,8 @@ function targetFor(inst, hero, h, row, sc, cx) {
        scale no monster plays a role (monster-roles.js roleOf), so it is the hero's own target. */
     /* ONE TARGET THAT LANDS ONLY ITS STATUS (Parry): never a monster still holding that status, so a cast never lands for nothing. */
     case 'enemy': {
+      /* (Turn the Page: only a monster that holds an Affliction of the caster's, so a cast never copies nothing) */
+      if (row.spreads) { const b = cx && cx.aim && cx.aim.alive ? { aim: cx.aim } : spreadAim(inst, hero, h.range, row, cx && cx.slot); return b ? b.aim : null; }
       const fresh = landsBlow(row) || !row.status ? near : near.filter((m) => !holds(m, row.status));
       /* (lane/signatures-batch-5) A REACTION'S MONSTER (castNow `foe`, `cx.guard`: Ledgehide Breeches' Parry at a monster winding up at an
          ally): the cast takes that monster, while it is in reach and fresh, else castNow casts nothing */
@@ -604,6 +606,7 @@ function effect(inst, u, row, t, sc, v) {
         afflict(t);
       }
       if (row.turnsMs) turnFrom(inst, sc, u, t, row.turnsMs);
+      if (row.spreads) copyAfflictions(inst, t, engaged(inst, u).filter((o) => o !== t && o.alive && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= row.spreads).sort((a, b) => a.id - b.id), u.id, sc, row.spreadPm);
       answer(t);
       break;
     /* AN AREA: every engaged monster the row's shape covers (shapes.js, areaSpec: the 3x3 on its aim, a line from the hero

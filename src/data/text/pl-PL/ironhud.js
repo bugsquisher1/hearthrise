@@ -82,6 +82,7 @@ export const IRONHUD = {
   arm_crossbow: 'Kusza',
   arm_javelin: 'Oszczep',
   arm_destruction: 'Różdżka',
+  arm_grimoire: 'Grymuar',
   arm_restoration: 'Kostur',
   sk_melee: 'Wręcz',
   sk_ranged: 'Strzelec',

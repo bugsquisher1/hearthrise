@@ -33,7 +33,7 @@ import { sideOf, isEnemy, isAlly, isHero, isMonster } from './sides.js';
 import { rangeOf, aimOf } from './shooters.js';
 import { reaimOf } from './monster-roles.js';
 import { queueOn } from './react-queue.js';
-import { hasEffect } from './status-effects.js';
+import { hasEffect, isBare } from './status-effects.js';
 
 /* holdMs: ms a Challenged monster stays on its challenger (no other Challenge takes it meanwhile).
    The Challenge's cooldown is the ability's own clock (abilities.js `cds`). leaderLast: the leader's last target (TG-04).
@@ -53,9 +53,12 @@ export const roleOf = (u) => (isHero(u) && HUNT_ROLES[u.role]) || null;
     once a sub-step in a swing). In a hunt a hero's foes are the monsters. */
 export const engaged = (inst, u) => engagedFoesOf(inst, sideOf(u));
 
+/** A monster's answer `pm` to a blow, permille, its resistance gone while it is bare (statuses.js `bares`); a weakness stays. */
+export const bared = (unit, pm) => (pm < 1000 && isBare(unit) ? 1000 : pm);
+
 /** What a blow of `element` is worth against `unit`, in permille (core/elements.js; never 0). A hero takes it less by
     its own resistance to it (`resistPm`, from its gear: combat-sim.js syncUnit), in full with none (every hero today). */
-export const elementOn = (unit, element) => (isMonster(unit) ? elementPermille(MONSTERS[unit.kind], element) : heroElementPermille(unit.resistPm, element));
+export const elementOn = (unit, element) => (isMonster(unit) ? bared(unit, elementPermille(MONSTERS[unit.kind], element)) : heroElementPermille(unit.resistPm, element));
 
 /** Can hero `u` hit monster `m` from where it stands? Melee: adjacent. Ranged: range + line of sight (TG-02). */
 export function inRange(inst, u, m) {

@@ -13,6 +13,8 @@ export const DETAILS = {
   weapon_crossbow: 'Besta',
   weapon_staff: 'Cajado',
   weapon_wand: 'Varinha',
+  weapon_grimoire: 'Tomo',
+  weapon_javelin: 'Dardo',
   weapon_censer: 'Turíbulo',
   off_shield: 'Escudo',
   off_spellbook: 'Grimório',

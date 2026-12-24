@@ -24,11 +24,11 @@ import { offerOf, scratchOf, sendRecruits, sameTyped } from './recruits-pane.js'
 import '../../data/text/late/early.js';
 import '../../data/text/late/roster.js';
 
-/* the seven starting weapons in the order they stand, each with the role it sets (src/data/hunt-roles.js ids) and that role's word */
+/* the eight starting weapons in the order they stand, each with the role it sets (src/data/hunt-roles.js ids) and that role's word */
 const WAYS = Object.freeze({
   tank: Object.freeze({ role: 'tank', word: 'tank' }), healer: Object.freeze({ role: 'healer', word: 'healer' }), ranger: Object.freeze({ role: 'ranger', word: 'ranger' }),
   javelin: Object.freeze({ role: 'skirmisher', word: 'offtank' }),
-  mage: Object.freeze({ role: 'mage', word: 'mage' }), club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }),
+  mage: Object.freeze({ role: 'mage', word: 'mage' }), grimoire: Object.freeze({ role: 'mage', word: 'mage' }), club: Object.freeze({ role: 'melee_dps', word: 'melee' }), dual_axes: Object.freeze({ role: 'melee_dps', word: 'melee' }),
 });
 const SETS = Object.freeze(Object.keys(WAYS));
 /** The role's word a starting weapon sets, and the figure it is drawn with (the Hunt Report's outlines too: report-next.js). */

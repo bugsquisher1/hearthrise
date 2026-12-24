@@ -97,7 +97,8 @@ export default definePack({
       name: 'Pit Drowned', icon: '🧟', tier: 2, level: 30, cls: 'undead', family: 'Undead', speed: 2400,
       /* the tank: deserters who drowned when the pit flooded. Slow and heavy. The road's first grave dust */
       role: 'stalker',
-      drops: [{ id: 'bones', everyHours: 0.065, ch: 0.837, band: 'common' }, { id: 'grave_dust', everyHours: 0.1623, ch: 0.335, band: 'common' }, { id: 'pit_silt', everyHours: 0.544, ch: 0.1, band: 'uncommon' }],
+      drops: [{ id: 'bones', everyHours: 0.065, ch: 0.837, band: 'common' }, { id: 'grave_dust', everyHours: 0.1623, ch: 0.335, band: 'common' }, { id: 'pit_silt', everyHours: 0.544, ch: 0.1, band: 'uncommon' },
+        { id: 'oak_grimoire', everyHours: 1.36, ch: 0.04, band: 'scarce' }],
       hp: 69, atk: 15, aim: 41, evasion: 23, def: 7, xp: 378, gp: [10, 31], formula: true },
     sergeant_brill: {
       name: 'Sergeant Brill', icon: '🚩', tier: 3, level: 35, cls: 'human', family: 'Human', speed: 3000,

@@ -44,11 +44,14 @@ const LOOK = Object.freeze({
   long_throw: ['impale', 'single', 'single+rally', 'skull+calm', 'range'],
   pinned_down: ['pinning_throw', 'chill', 'chill+time', 'weak+area', 'crack'],
   rear_guard: ['shield_brace', 'guard', 'guard+people', 'people+heal', 'people'],
+  spreading_ink: ['slow_rot', 'sick', 'sick+area', 'people+time', 'sick'],
+  broken_seals: ['unwrite', 'crack', 'crack+time', 'skull+rally', 'shout'],
+  red_ledger: ['blood_ledger', 'blood', 'blood+mana', 'people+heart', 'blood'],
   long_watch: ['take_cover', 'mana', 'mana+hand', 'bubble+guard', 'hand'],
 });
 /* emblems.png, one 32 px tile after another; `cut_`: the weapon alone, for a Talent's plate */
 const EMBLEMS = Object.freeze(['crit', 'health', 'guard', 'healing', 'mana', 'provisions', 'swarm', 'brutes', 'hunters', 'warhammer', 'staff', 'cut_warhammer', 'cut_staff', 'blade', 'ember_blade', 'bow']);
-const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', javelin: 'impale', restoration: 'staff', destruction: 'fireball' });
+const TYPE_LOOK = Object.freeze({ shield: 'blade', sword: 'ember_blade', club: 'warhammer', dual_axe: 'harrow', ranged: 'bow', crossbow: 'siege_bolt', javelin: 'impale', restoration: 'staff', destruction: 'fireball', grimoire: 'slow_rot' });
 
 /* where each piece lies on the sheet: [x, y, w, h] */
 const PIECES = Object.freeze({

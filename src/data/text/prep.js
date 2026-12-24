@@ -44,6 +44,8 @@ export const PREP_TEXT = Object.freeze({
   needs_ranged: 'This setup needs a bow. You can only equip it in town.',
   needs_crossbow: 'This setup needs a crossbow. You can only equip it in town.',
   needs_destruction: 'This setup needs a wand. You can only equip it in town.',
+  needs_grimoire: 'This setup needs a grimoire. You can only equip it in town.',
+  needs_javelin: 'This setup needs a javelin. You can only equip it in town.',
   needs_restoration: 'This setup needs a staff. You can only equip it in town.',
   needs_weapon: 'This setup needs another weapon. You can only equip it in town.',
 
@@ -56,7 +58,7 @@ export const PREP_TEXT = Object.freeze({
   fights_melee_dps: 'Requires a sword, hatchets, a hammer or a club (no shield)',
   fights_ranger: 'Requires a bow or a crossbow',
   fights_skirmisher: 'Requires a javelin',
-  fights_mage: 'Requires a wand',
+  fights_mage: 'Requires a wand or a grimoire',
   fights_healer: 'Requires a staff',
 
   /* STANCE, TARGET, DISTANCE AND GOLD: the setup's own fight options. */
@@ -105,6 +107,7 @@ export const PREP_TEXT = Object.freeze({
   basic_weapon_crossbow: 'Crossbow',
   basic_weapon_javelin: 'Javelin and shield',
   basic_weapon_destruction: 'Wand',
+  basic_weapon_grimoire: 'Grimoire',
   basic_weapon_restoration: 'Staff',
   basic_none: 'Weapon type unknown',
   basic_replaces: 'Replaces action bar and style',

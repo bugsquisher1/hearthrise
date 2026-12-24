@@ -87,6 +87,8 @@
 //     and movesNamed below, the one reading
 //   THE SITUATIONS A HIT READS (src/core/hunt/abilities.js situationPm), each raising what the row's hits land, never its base:
 //     low: { pct, pm } the hits land pm permille on a monster under pct% health (Finishing Throw)
+//     spreads: tiles; the caster's own Afflictions on the target (statuses.js `affliction`) land on every engaged monster that near it too, at the
+//             strength they have there, their time starting again (Turn the Page)
 //     turnsMs a monster hit while it is on an ally that is no tank turns on the caster, held so long (Pinning Throw)
 //     few: { n, pm } the hits land pm permille while at most n monsters are in the fight (Cross Cut)
 //     vsStatus: { status, pm } on a monster holding that status (Harrow on a bleeding one)
@@ -152,6 +154,7 @@ export const DISCIPLINES = Object.freeze({
   ranged: Object.freeze({ skill: 'ranged' }), // a bow
   crossbow: Object.freeze({ skill: 'ranged' }), // a crossbow, its own list since 2026-12-23
   javelin: Object.freeze({ skill: 'ranged' }), // a javelin and a shield: thrown, never used up
+  grimoire: Object.freeze({ skill: 'magic' }), // a book in both hands: curses and Afflictions, a Mage
   destruction: Object.freeze({ skill: 'magic' }), // a wand (and its spellbook): the Mage
   restoration: Object.freeze({ skill: 'magic' }), // a staff: the Healer
   /* wraps: the fist line (src/data/fists.js), its blows on Melee, its strikes naming Magic; only while the sample is live */
@@ -400,7 +403,7 @@ export const ABILITIES = Object.freeze([
   ab({ id: 'pinning_throw', n: 'Pinning Throw', type: 'control', counter: true, disciplines: ['javelin'], lane: 'offense', cdMs: 8000, mana: 8,
     target: 'enemy', hitPm: 560, base: [5, 9], status: 'chill', turnsMs: 4000 }),
   ab({ id: 'impale', n: 'Impale', type: 'primary', takes: 'precision_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 6000, mana: 6, target: 'line', len: 3,
-    maxHits: 2, hitPm: 780, base: [7, 13], status: 'bleed', trigger: [] }),
+    maxHits: 2, hitPm: 780, base: [7, 13], status: 'bleed', trigger: [{ metric: 'in_fight', op: 'eq', value: true }] }),
   ab({ id: 'spear_volley', n: 'Volley of Spears', type: 'area', takes: 'raking_shot', disciplines: ['javelin'], lane: 'offense', cdMs: 9000, mana: 10, unlock: 5,
     target: 'area', hitPm: 420, base: [3, 6] }),
   ab({ id: 'hunters_resolve', n: 'Hunter’s Resolve', type: 'recovery', takes: 'mend', disciplines: ['javelin'], lane: 'offense', cdMs: 12000, mana: 10, target: 'enemy',
@@ -414,6 +417,24 @@ export const ABILITIES = Object.freeze([
     target: 'enemy', hitPm: 620, status: 'spear_barb' }),
   ab({ id: 'hold_ground', n: 'Hold Ground', type: 'protection', pair: 'shield_brace', disciplines: ['javelin'], lane: 'support', cdMs: 14000, mana: 10, unlock: 40,
     target: 'self', selfStatus: 'ground_held', whenBelowPct: 80 }),
+  /* ── the grimoire: a Mage of curses (owner 2026-12-23: "back row, Magic, curses enemies"). ── UNWRITE, ITS COUNTER, takes a monster's resistances
+     away; SLOW ROT is its Affliction (KINDLING PAGE in its place later), TURN THE PAGE copies it to what stands near, LAST PAGE makes a monster's
+     death hurt its neighbors, and BLOOD LEDGER heals the writer for a share of what its Afflictions do. */
+  ab({ id: 'ink_lash', n: 'Ink Lash', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 20, target: 'enemy', hitPm: 620, base: [12, 18],
+    magicXpMult: 1600 }),
+  ab({ id: 'unwrite', n: 'Unwrite', type: 'control', counter: true, disciplines: ['grimoire'], lane: 'offense', cdMs: 8000, mana: 20, target: 'enemy',
+    hitPm: 500, base: [5, 9], status: 'unwritten', magicXpMult: 1600 }),
+  ab({ id: 'slow_rot', n: 'Slow Rot', type: 'rune', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 15, rune: 'chalked_poison_rune', target: 'enemy',
+    hitPm: 150, base: [2, 3], element: 'poison', status: 'slow_rot', magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
+  ab({ id: 'turn_the_page', n: 'Turn the Page', type: 'area', disciplines: ['grimoire'], lane: 'offense', cdMs: 10000, mana: 22, unlock: 5, target: 'enemy',
+    hitPm: 150, base: [2, 3], spreads: 2, magicXpMult: 1600, trigger: [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }] }),
+  ab({ id: 'blood_ledger', n: 'Blood Ledger', type: 'recovery', takes: 'mend', disciplines: ['grimoire'], lane: 'support', cdMs: 16000, mana: 15, target: 'self',
+    selfStatus: 'blood_ledger', whenBelowPct: 75 }),
+  ab({ id: 'last_page', n: 'Last Page', type: 'primary', disciplines: ['grimoire'], lane: 'offense', cdMs: 12000, mana: 22, unlock: 18, target: 'enemy',
+    hitPm: 200, base: [2, 3], status: 'last_page', magicXpMult: 1600 }),
+  /* THE GRIMOIRE'S LATE ONE, Slow Rot's pair */
+  ab({ id: 'kindling_page', n: 'Kindling Page', type: 'rune', pair: 'slow_rot', disciplines: ['grimoire'], lane: 'offense', cdMs: 6000, mana: 15, unlock: 25,
+    rune: 'chalked_fire_rune', target: 'enemy', hitPm: 150, element: 'ember', status: 'kindling_page', magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
   /* staff — Mage (destruction) */
   /* Fireball is a FIRE rune spell (Tyler 2026-10-23, the approved spell map: "gold per cast covers heroes without
      runes"): a hero with no Fire Rune casts it on the store's, which the Mage's default slot names (rule-subjects.js). */
@@ -720,6 +741,7 @@ export function validate(rows = ABILITIES) {
     if (r.vsStatus !== undefined && !(r.vsStatus && Object.prototype.hasOwnProperty.call(STATUSES, r.vsStatus.status) && permille(r.vsStatus.pm, 1001, 3000) && landsBlow(r))) bad('vsStatus is { status, pm: 1001..3000 } on a row that lands blows');
     if (r.low !== undefined && !(r.low && permille(r.low.pct, 1, 99) && permille(r.low.pm, 1001, 3000) && landsBlow(r))) bad('low is { pct: 1..99 of the target\'s health, pm: 1001..3000 } on a row that lands blows');
     if (r.turnsMs !== undefined && !(r.target === 'enemy' && Number.isInteger(r.turnsMs) && r.turnsMs > 0 && r.turnsMs % step === 0 && landsBlow(r))) bad('turnsMs is whole sub-steps on a row that hits one monster');
+    if (r.spreads !== undefined && !(r.target === 'enemy' && permille(r.spreads, 1, 3) && landsBlow(r))) bad('spreads is 1..3 tiles on a row that hits one monster');
     if (r.opens !== undefined && !(permille(r.opens, 1, 1000) && landsBlow(r))) bad('opens is a whole permille 1..1000 on a row that lands blows');
     if (r.selfStatus !== undefined && !(r.target === 'self' && Object.prototype.hasOwnProperty.call(STATUSES, r.selfStatus))) bad('selfStatus is a statuses.js id on a self row');
     if (r.allyStatus !== undefined && !(['ally', 'party'].includes(r.target) && Object.prototype.hasOwnProperty.call(STATUSES, r.allyStatus))) bad('allyStatus is a statuses.js id on an ally or a party row');

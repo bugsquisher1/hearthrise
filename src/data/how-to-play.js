@@ -67,6 +67,8 @@ export const STARTER_PICKS = Object.freeze([
      number is said until one is measured */
   pick('mage', 'Wand and Spellbook', 'Casts spells', 'Uses mana and drinks', {
     cost: 'Fireball uses Fire runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
+  pick('grimoire', 'Grimoire', 'Curses monsters from the back row', 'Uses mana and drinks', {
+    cost: 'Curses use Poison runes and some mana. Make runes in town, or buy them as you cast. A store rune is ' + CHARGE_SHEAF + ' casts.' }),
   pick('healer', 'Staff', 'Heals the party', 'Uses mana and drinks', {
     /* its heals are Water rune spells (abilities.js greater_mend); said like the wand's, never a bare "Uses runes" beside "Uses mana" (QA pass 8).
        THE KIT IS CRAFTED (20-v030-the-roads.md 1.4): runes are made in town, the store's the fallback a hunt buys as it casts */
@@ -88,6 +90,8 @@ export const HOW_YOU_FIGHT = Object.freeze([
     'Shoots from range', 'Free Bronze Arrows and Bolts'),
   style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and Spellbook',
     'Casts spells', 'Uses mana and drinks'),
+  style('curse', 'mage', ['practice_grimoire'], 'Grimoire',
+    'Curses monsters from the back row', 'Uses mana and drinks'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
     'Heals the party', 'Uses mana and drinks'),
 ]);

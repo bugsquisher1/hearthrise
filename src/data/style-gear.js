@@ -38,6 +38,7 @@ export const STYLE_LADDER = Object.freeze({
   bow:       Object.freeze({ practice: 'practice_bow',       rungs: Object.freeze(['longbow', 'willow_longbow']),        next: '' }),
   crossbow:  Object.freeze({ practice: 'practice_crossbow',  rungs: Object.freeze(['oak_crossbow', 'willow_crossbow', 'maple_crossbow']),  next: '' }),
   javelin:   Object.freeze({ practice: 'practice_javelin',   rungs: Object.freeze(['iron_javelin', 'steel_javelin', 'mithril_javelin']),  next: '' }),
+  grimoire:  Object.freeze({ practice: 'practice_grimoire',  rungs: Object.freeze(['oak_grimoire', 'willow_grimoire', 'maple_grimoire']),  next: '' }),
   wand:      Object.freeze({ practice: 'practice_wand',      rungs: Object.freeze(['oak_wand', 'willow_wand']),          next: '' }),
   spellbook: Object.freeze({ practice: 'practice_spellbook', rungs: Object.freeze(['oak_spellbook', 'willow_spellbook']), next: '' }),
   staff:     Object.freeze({ practice: 'practice_staff',     rungs: Object.freeze(['oak_staff', 'willow_staff']),        next: '' }),
@@ -70,4 +71,10 @@ export const STYLE_GEAR_DESC = Object.freeze({
   rune_javelin: 'A rune javelin with a barbed head. It goes in easily and comes out hard',
   ember_javelin: 'An emberforged javelin. The tip still glows after a throw',
   dawn_javelin: "A dawnsteel javelin from Lord Krell's hall, thrown once a year at his own gate",
+  oak_grimoire: 'An oak-boarded grimoire with the first curses in it. Somebody has corrected the spelling',
+  willow_grimoire: 'A willow-boarded grimoire out of the ford. The river got into it, and the curses still work',
+  maple_grimoire: 'A maple-boarded grimoire with a strap around it. The strap is there to keep it shut',
+  yew_grimoire: 'A yew-boarded grimoire the ash sowers read aloud over the beds',
+  runewood_grimoire: 'A runewood-boarded grimoire with half its pages cut out. Nobody has said who kept them',
+  duskwood_grimoire: "A duskwood grimoire from Lord Krell's hall. Everybody who ever crossed him is written down in it",
 });

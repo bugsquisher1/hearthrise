@@ -86,6 +86,7 @@ export const OPEN = Object.freeze({
   'tests/hunt-scene-live.mjs': WORLD,
   'tests/outfit-masks.mjs': WORLD,
   'tests/town-walk.mjs': WORLD,
+  'tests/strike-lays.mjs': WORLD,
   'tests/world-assets.mjs': WORLD,
   'tests/world-core.mjs': WORLD,
   'tests/world-town-home.mjs': WORLD,

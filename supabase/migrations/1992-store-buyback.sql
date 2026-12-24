@@ -24,7 +24,9 @@
 --
 -- ── ONCE ────────────────────────────────────────────────────────────────────
 -- A buyback is itself a journal row, intent store_buyback:<sale>:<item>, on the same append-only ledger; a line with one is gone. Read and written under
--- the account's key, so two heroes, two tabs or two devices buy a line back once. No new table.
+-- the account's key, so two heroes, two tabs or two devices buy a line back once. No new table. A row's `at` is its transaction's START: a buyback that waited
+-- on a lock while a sale landed would be the older of the two and leave the window first, so a sale newer than the caller's transaction is not listed, and
+-- buybacks are read over two hours, sales over one (security review 2026-12-23).
 --
 -- ── A RARE COMES BACK AS IT WAS ─────────────────────────────────────────────
 -- The same id (a saved setup still finds it), base, item Level, Traits, drop and REROLL COUNT: a sale and a buyback never make the next reroll cheaper.
@@ -34,8 +36,8 @@
 -- ── EXPLOIT SURFACE ─────────────────────────────────────────────────────────
 -- Sale and buyback net to zero gold and zero items. The store's day budget (1288), the Rares' day count and gold_in are NOT given back, so a loop only
 -- spends them. Units bought back count into the day's qty budget like any other. A hunting hero is refused, so no hunt is resupplied by it.
--- LOCK ORDER: the hero, the account's sale key (hr_piece_sell's own), the piece row, then hr_apply (the bag, the purse last): hr_piece_sell's order.
--- COST: one read of the account's gold rows of the last hour (player_ledger_gold_idx), when the window opens and after a sale.
+-- LOCK ORDER: the hero, the account's sale key (hr_piece_sell's own), for a Rare the purse and then the piece, then hr_apply.
+-- COST: one read of the account's gold rows of two hours (player_ledger_gold_idx), when the window opens and after a sale; the newest 50 sales are opened.
 -- REVERSIBLE: drop hr_store_buyback, hr_buyback_view, hr_store_sales_of and their hr_client_rpc_baseline rows; 1512's hr_piece_sell again.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -60,6 +62,7 @@ returns jsonb language plpgsql stable set search_path = public, pg_catalog as $$
 declare
   c_keep constant interval := interval '1 hour';
   c_most constant int := 10;
+  c_rows constant int := 50;   -- the newest sales read; each may hold 64 lines
 begin
   -- STORE-BUYBACK (1992-store-buyback.sql)
   return coalesce((select jsonb_agg(jsonb_build_object('sale', s.id::text, 'slot', s.slot, 'item', s.item, 'qty', s.qty, 'gold', s.gold,
@@ -68,18 +71,23 @@ begin
     from (
       with led as materialized (
         select l.id, l.slot, l.at, l.intent, l.gold, l.meta from public.player_ledger l
-         where l.user_id = p_user and l.gold <> 0 and l.at > now() - c_keep and l.kind = 'shop' and l.folded is null),
+         where l.user_id = p_user and l.gold <> 0 and l.at > now() - 2 * c_keep and l.kind = 'shop' and l.folded is null),
+      -- a sale this transaction began before is not its to buy back: a buyback's own row is then never older than its sale's, and outlives it here
+      sold as materialized (
+        select l.* from led l where l.gold > 0 and l.at > now() - c_keep and l.at <= now()
+           and (l.intent like 'vendor\_sell\_many:%' or l.intent like 'vendor\_sell:%' or l.intent like 'piece\_sell:%')
+         order by l.at desc, l.id desc limit c_rows),
       line as (
         select l.id, l.slot, l.at, e.key as item, (e.value ->> 0)::bigint as qty, (e.value ->> 0)::bigint * (e.value ->> 1)::bigint as gold, null::jsonb as piece
-          from led l cross join lateral jsonb_each(l.meta -> 'lines') e
-         where l.gold > 0 and l.intent like 'vendor\_sell\_many:%' and jsonb_typeof(l.meta -> 'lines') = 'object'
+          from sold l cross join lateral jsonb_each(l.meta -> 'lines') e
+         where l.intent like 'vendor\_sell\_many:%' and jsonb_typeof(l.meta -> 'lines') = 'object'
         union all
         select l.id, l.slot, l.at, l.meta ->> 'item', (l.meta ->> 'qty')::bigint, l.gold, null
-          from led l where l.gold > 0 and l.intent like 'vendor\_sell:%' and l.meta ? 'item' and l.meta ? 'qty'
+          from sold l where l.intent like 'vendor\_sell:%' and l.meta ? 'item' and l.meta ? 'qty'
         union all
         select l.id, l.slot, l.at, l.meta ->> 'base', 1, l.gold, jsonb_build_object('id', l.meta -> 'piece', 'base', l.meta -> 'base', 'slot', l.meta -> 'slot', 'rarity', l.meta -> 'rarity',
                  'traits', l.meta -> 'traits', 'signature', l.meta -> 'signature', 'il', l.meta -> 'il')
-          from led l where l.gold > 0 and l.intent like 'piece\_sell:%' and l.meta ? 'inst')
+          from sold l where l.intent like 'piece\_sell:%' and l.meta ? 'inst')
       select n.* from line n
        where n.qty > 0 and n.gold > 0
          and not exists (select 1 from led b where b.intent = 'store_buyback:' || n.id || ':' || n.item)
@@ -151,6 +159,7 @@ begin
       select l.meta into v_m from public.player_ledger l
        where l.user_id = v_uid and l.id = p_sale and l.gold > 0 and l.at > now() - interval '2 hours' and l.intent like 'piece\_sell:%';
       v_id := (v_m ->> 'piece')::uuid;
+      perform public.hr_purse_lock(v_uid);   -- the purse before the piece, as a hunt's settle takes them (a Signature's landing writes its finder's lifetime row)
       insert into public.trait_pieces (id, user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
         values (v_id, v_uid, (v_m ->> 'found_by')::int, v_m ->> 'base', v_m ->> 'slot', (v_m ->> 'il')::int, v_m ->> 'rarity', v_m -> 'traits', v_m ->> 'signature',
                 v_m ->> 'ground', (v_m ->> 'step')::int, (v_m ->> 'depth')::int, (v_m ->> 'inst')::uuid, (v_m ->> 'unit')::int, (v_m ->> 'at_ms')::bigint);
@@ -169,6 +178,8 @@ begin
     if coalesce(v_a->>'ok', 'false') <> 'true' then raise exception using errcode = 'HRP92', message = 'store_buyback: hr_apply refused'; end if;
   exception when sqlstate 'HRP92' then
     return public.hr_note_rejection(c_verb, p_slot, v_a || jsonb_build_object('ok', false));
+  when unique_violation or foreign_key_violation then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'buyback_gone'));
   end;
   return v_a || jsonb_build_object('sales', public.hr_store_sales_of(v_uid));   -- hr_apply's envelope (rule 11)
 end $$;

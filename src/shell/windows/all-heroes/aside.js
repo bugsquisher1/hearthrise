@@ -106,7 +106,7 @@ function ruleHtml(ctx, sc, x) {
   const heroes = heroesOf(ctx).filter((cs) => rulesOf(cs));
   return backHtml(t('allheroes.loot_rule')) + headHtml(ctx, x) + heroes.map((cs) => {
     const now = rulesOf(cs).loot[x.id] || 'keep';
-    return IK.sec(heroName(cs)) + '<div class="ah-mv">' + choicesFor(x.id).map(([id, label]) => IK.btn(label, { act: 'ah-rule', sel: id === now, off: sc.pending, attrs: { 'data-slot': cs.slot, 'data-rule': id, 'aria-pressed': String(id === now) } })).join('') + '</div>';
+    return IK.sec(heroName(cs)) + '<div class="ah-mv is-rule">' + choicesFor(x.id).map(([id, label]) => IK.btn(label, { act: 'ah-rule', sel: id === now, off: sc.pending, attrs: { 'data-slot': cs.slot, 'data-rule': id, 'aria-pressed': String(id === now) } })).join('') + '</div>';
   }).join('');
 }
 

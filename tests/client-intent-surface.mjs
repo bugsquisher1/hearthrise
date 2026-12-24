@@ -122,7 +122,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_recruit_company: 'the recruit press, once an account: a name the player typed (or none: the server names that recruit) and a practice set id (or none: the offered job; 1214-recruit-way-pick.sql) for each recruit and a key; no Level, XP, slot or count (recruit-intents.js recruitCompany)',
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   hr_item_give: 'give a count of one bag stack to another hero of the same account, value-neutral, never across accounts (storage-intents.js giveItem; 1456-item-give.sql)',
-  hr_item_give_many: 'give counts of several bag stacks to another hero of the same account in one call, all or none, value-neutral (storage-intents.js giveMany; 1991-item-give-many.sql)',
+  hr_item_give_many: 'give counts of several bag stacks to another hero of the same account in one call, all or none, value-neutral (give-many.js; 1991-item-give-many.sql)',
   /* Tyler 2026-12-23 "yes as long as it's not much work" (1992-store-buyback.sql): a sale's id and an item; count and price are the server's journal's. */
   hr_buyback_view: 'read-only: the account\'s own sales to the store in the last hour, not bought back (buyback-intents.js askSales)',
   hr_store_buyback: 'buy one of those lines back whole, once, at exactly the price the store paid; refuses buyback_gone (buyback-intents.js buyBack)',

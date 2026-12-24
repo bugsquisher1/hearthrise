@@ -196,6 +196,36 @@ try {
     step('AH-11 ...and comes back as it was', await rares() === was && await gold() === had, [await rares(), was, await msg()]);
   });
 
+  await part('rest', async () => {
+    await sql("insert into public.account_storage_chests (user_id, chest_id, built_slot) select $1, chest_id, 0 from public.hr_storage_chests order by ord limit 2 on conflict do nothing", [uid]);
+    await sql("update public.account_bank set chest_id = (select chest_id from public.hr_storage_chests order by ord limit 1) where user_id = $1 and item_id = 'coal'", [uid]);
+    await sql("update public.trait_pieces set unopened = true where user_id = $1 and base = 'steel_sword'", [uid]);
+    await page.reload(); await page.waitForSelector('.hs-launchers'); await page.waitForTimeout(2500);
+    await page.keyboard.press('b'); await page.locator('.hs-win[data-hs-win="inventory"] .iv-heroes').click(); await page.waitForTimeout(1200);
+    const tabs = page.locator(W + '[data-hs-act="ah-chest"]');
+    await a.shot('chests');
+    step('AH-14 every built chest is a tab of Storage', await tabs.count() >= 3, await page.locator(W + '.ah-store').innerText());
+    await tabs.nth(await tabs.count() - 2).click(); await page.waitForTimeout(300);
+    step('AH-14 a sealed Rare waits as a Seal, its name untold', await page.locator(W + '.ah-seals').isVisible() && !/Steel Sword/.test(await page.locator(W + '.ah-rares').innerText()), await page.locator(W + '.ah-rares').innerText());
+    await page.locator(W + '[data-key="b:1:coal"]').click();
+    const see = async (v) => { await page.locator(W + '.ah-aside [data-view="' + v + '"]').first().click(); await page.waitForTimeout(250); };
+    await see('rule');
+    await a.shot('rule');
+    const rule = page.locator(W + '[data-hs-act="ah-rule"][aria-pressed="false"]').first(), pick = await rule.getAttribute('data-rule');
+    await rule.click(); await idle();
+    step('AH-14 a Loot Rule is saved', await page.locator(W + '[data-hs-act="ah-rule"][data-rule="' + pick + '"]').first().getAttribute('aria-pressed') === 'true', await msg());
+    const left = async () => Number((await sql('select count(*)::text n from public.trait_pieces where user_id = $1', [uid]))[0].n), had = await left();
+    await page.locator(W + '.ah-rares [data-key]').last().click();
+    await see('break');
+    await a.shot('break');
+    await page.locator(W + '[data-hs-act="ah-break"]').click(); await idle();
+    step('AH-14 a Rare breaks down', await left() === had - 1, await msg());
+    await page.locator(W + '.ah-seals').click(); await page.waitForTimeout(1200);
+    await a.shot('seal');
+    step('AH-14 a Seal opens the Hunt Report on it', await page.locator('.hs-win[data-hs-win="hunt-summary"]').isVisible(), await page.evaluate(() => [...document.querySelectorAll('.hs-win')].map((w) => w.dataset.hsWin).join(' ')));
+    await page.keyboard.press('Escape');
+  });
+
   await part('hunt', async () => {
     await page.locator('.hs-win[data-hs-win="all-heroes"] [data-hs-close]').first().click();
     await page.click('[data-hs-open="hunts"]');

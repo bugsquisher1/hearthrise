@@ -13,7 +13,6 @@
 //       or off; all of them, or none and the refusal names the id
 //   giveItem(account, cs, item, qty, to)       hr_item_give (1456-item-give.sql): a
 //       count of one bag stack to another of the account's heroes; BOTH are re-read
-//   giveMany(account, cs, lines, to)           hr_item_give_many: several of them at once, all or none
 // The client names ids only, never a count, a price or a total. On ok the
 // character is RE-READ (the bag, Storage and the rules change only from the
 // server's envelope; the account's other heroes show that Storage from it). A
@@ -31,13 +30,13 @@ const CHEST = /^[a-z0-9_]{1,40}$/;
 const newIdem = () => globalThis.crypto.randomUUID();
 
 /** A list of distinct item ids the server would take: 1..MANY_MAX, each an id, none twice. */
-function idList(items) {
+export function idList(items) {
   return Array.isArray(items) && items.length >= 1 && items.length <= MANY_MAX && items.every((i) => typeof i === 'string' && ITEM.test(i))
     && new Set(items).size === items.length;
 }
 
 /** ONE ask of `verb`: the server's ok body, or its refusal with the verb named. */
-function ask(account, cs, verb, send, after, onOk) {
+export function ask(account, cs, verb, send, after, onOk) {
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot)) return Promise.resolve({ ok: false, error: 'bad_intent', verb });
   return askVia(cs, verb, async () => {
     const ans = await send();
@@ -96,23 +95,5 @@ export function giveItem(account, cs, item, qty, to) {
     async (body) => {
       if (to.status !== 'closed') await to.load();
       return { ok: true, qty: Number.isSafeInteger(body.qty) ? body.qty : qty };
-    });
-}
-
-/**
- * Give several bag stacks of `cs`, [{ item, qty }], to `to`, another hero of the same account, in ONE ask: all of them or none (hr_item_give_many).
- * Both heroes are re-read on ok; a refusal names the stack and resyncs the giver once.
- * @returns {Promise<{ok:true, count:number}|{ok:false, error:string, verb:string, item?:string}>}
- */
-export function giveMany(account, cs, lines, to) {
-  const verb = 'item_give_many', bad = /** @type {{ok:false, error:string, verb:string}} */ ({ ok: false, error: 'bad_intent', verb });
-  if (!Array.isArray(lines) || !idList(lines.map((l) => l && l.item)) || !lines.every((l) => Number.isSafeInteger(l.qty) && l.qty >= 1 && l.qty <= 1000000)
-    || !to || to === cs || !Number.isInteger(to.slot) || (cs && to.slot === cs.slot)) return Promise.resolve(bad);
-  return ask(account, cs, verb,
-    () => account.server.rpc('hr_item_give_many', { p_slot: cs.slot, p_to_slot: to.slot, p_items: lines.map((l) => ({ item: l.item, qty: l.qty })), p_idem: newIdem() }),
-    () => cs.resync(),
-    async (body) => {
-      if (to.status !== 'closed') await to.load();
-      return { ok: true, count: Number.isSafeInteger(body.count) ? body.count : lines.length };
     });
 }

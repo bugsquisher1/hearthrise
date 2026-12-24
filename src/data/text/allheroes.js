@@ -34,7 +34,7 @@ export const ALLHEROES_TEXT = Object.freeze({
   bag_empty: 'Inventory Empty',
   no_match: 'No Items Found',
   equip_all_n: 'Equip Upgrades ({n})',
-  equip_all_short: 'Upgrade ({n})',
+  equip_all_short: 'Equip ({n})',
   /* the shelf */
   storage: 'Storage',
   all_chests: 'All',

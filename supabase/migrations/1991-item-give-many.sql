@@ -5,7 +5,7 @@
 --
 -- STATUS: supabase/migration-notes/1991-item-give-many.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: after 1456-item-give.sql, whose rule this is for a list. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
---   self-check. EDGE: none. CLIENT: src/session/storage-intents.js giveMany (the All Heroes window), tests/client-intent-surface.mjs CLIENT_RPCS,
+--   self-check. EDGE: none. CLIENT: src/session/give-many.js (the All Heroes window), tests/client-intent-surface.mjs CLIENT_RPCS,
 --   src/data/refusal-words.js.
 --
 -- MONEY SURFACE (value-neutral, pre-EA Security list): hr_item_give_many moves units between two heroes of ONE account, never between accounts.

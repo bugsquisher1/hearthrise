@@ -65,7 +65,7 @@
 :root[data-ui="iron"] .ah-chests { margin-bottom: 6px; padding: 0 4px; }
 :root[data-ui="iron"] .ah-well { height: 188px; overflow-y: auto; }
 :root[data-ui="iron"] .ah-well > .ik-grid { justify-content: start; padding: 0 0 0 4px; }
-:root[data-ui="iron"] .ah-seals { display: block; margin: 0 auto 6px; }
+:root[data-ui="iron"] .ah-seals { display: block; margin: 0 0 6px; }
 
 /* ── while something is dragged ── */
 :root[data-ui="iron"] .ah-say { position: absolute; z-index: 4; left: 10px; right: 10px; bottom: 10px; padding: 8px; text-align: center; font-weight: 700; color: var(--k-tab-on); background: var(--k-void); box-shadow: 0 0 0 1px var(--k-ember-1); pointer-events: none; }
@@ -103,6 +103,7 @@
 :root[data-ui="iron"] .ah-cr.is-off { opacity: .6; }
 :root[data-ui="iron"] .ah-end { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 6px; }
 :root[data-ui="iron"] :is(.ah-mv, .ah-foot) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+:root[data-ui="iron"] .ah-mv.is-rule { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 :root[data-ui="iron"] .hs-win .ah :is(.ah-mv, .ah-foot) > .hh-tool.hh-tool { min-width: 0; padding-inline: 4px; }
 :root[data-ui="iron"] .ah-col { display: grid; gap: 6px; }
 :root[data-ui="iron"] .ah-back { display: flex; align-items: center; gap: 10px; }

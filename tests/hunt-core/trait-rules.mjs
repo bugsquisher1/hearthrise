@@ -488,7 +488,7 @@ const cases = {
      Drowned Oath's line is 65% since v0.3.39: the v0.3.38 fight settings keep a four healthier. MEASURED (8 seeds, 20 min each, Sallow Moss at its
      own Level, Steady, rank 3): a 60% line 5.2% pooled (3.4-7.4%), 63% 10.3%, 65% 13.1% (8.7-17.9%), 67% 20.3%. */
   'poison-counts': (M) => {
-    /* A "poisoned" Trait (Lime Pit, Sour Vault, Spore Dust) reads the Poison a Signature lays as it reads Green Sickness's mark, and no other
+    /* A "poisoned" Trait (Lime Pit, Sour Vault, Spore Dust) reads the Poison a Signature lays as it reads Pestilence's mark, and no other
        status (2026-12-23, statuses.js `countsAs`). The Traits are found by their condition, so a new one is held to it as well */
     const ids = Object.keys(M.GS.TRAITS).filter((id) => M.GS.TRAITS[id].when.metric === 'effect_missing' && M.GS.TRAITS[id].when.value === 'sickness');
     if (ids.length < 3) return 'CONTROL: ' + ids.length + ' Traits read a poisoned monster';

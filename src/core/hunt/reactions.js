@@ -3,7 +3,7 @@
 // (lane/talent-effects; docs/design/redesign/15 "New engine pieces" and "Stacking keys"). Signatures and Traits share these pieces: a
 // reaction is a data row ({ id, on, do, ... }, checked by tests/hunt-core/fixtures/react-check.mjs), never code of its own.
 //
-// A ROW'S FILTERS: `of` (the moment's move: Draining Sickness reads only Green Sickness's hits), `row` (an ally hit only in that row:
+// A ROW'S FILTERS: `of` (the moment's move: Draining Sickness reads only Pestilence's hits), `row` (an ally hit only in that row:
 // Guarding Challenge's back row), `melee` (a hit taken only from beside), and a clock (`clockMs`, per target with per 'target': Lifeline's
 // 10 s an ally), kept on the hero's cooldowns as '~r:<id>[:<target>]' (persisted with them, so a settle cut keeps it).
 //

@@ -42,4 +42,3 @@ export function markCells(root, on) {
   }
 }
 export const slotLabel = (slot) => (EQUIP_SLOT_META[slot] || {}).label || slot;
-export const canWear = (id) => !!(ITEMS[id] || {}).slot;

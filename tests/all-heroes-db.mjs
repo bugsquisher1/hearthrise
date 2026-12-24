@@ -158,13 +158,16 @@ async function run(mutate) {
   /* ── a Rare ── */
   await q("insert into public.hr_flags (key, enabled) values ('trait_pieces', true) on conflict (key) do update set enabled = true");
   const mint = async (rarity, sig) => { const inst = await uuid(); await q("insert into public.hunt_instances (id, hunt_id) values ($1, 'mill_cellar')", [inst]);
+    /* a friend's hero sat in the hunt it dropped in: the landing gives it a seat, and a bought back one must not */
+    await q("insert into public.hunt_sessions (user_id, slot, hunt_id, hunt_from, settled_to, next_swing_at, instance_id, entered_at, ended_at) values ($1, 0, 'mill_cellar', now() - interval '2 hours', now(), now(), $2, now() - interval '2 hours', now())", [B, inst]);
     return val(`insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, signature, hunt_id, step, depth, instance_id, kill_unit, at_ms)
-      select $1, 1, 'steel_sword', 'weapon', 40, $2, '${sig ? '[]' : '[{"id":"first_rank","rank":1}]'}'::jsonb, $3, 'mill_cellar', 1, 2, $4, 7, 1766500000000 returning id`, [A, rarity, sig, inst]); };
+      select $1, 1, 'steel_sword', 'weapon', 40, $2, '${sig ? '[]' : '[{"id":"first_rank","rank":1}]'}'::jsonb, $3, 'mill_cellar', 1, 2, $4, 7, (extract(epoch from now() - interval '1 minute') * 1000)::bigint returning id`, [A, rarity, sig, inst]); };
   const row = (id) => val("select (to_jsonb(p) - 'created_at')::text from public.trait_pieces p where id = $1", [id]);
   const sellRare = async (id) => { const p = await one('select rarity r, item_level l, traits t from public.trait_pieces where id = $1', [id]); const bid = await val('select public.hr_piece_store_bid($1, $2, 1)::text', [p.r, p.l]);
     await as(A); return val('select public.hr_piece_sell(0, $1, $2, gen_random_uuid())', [id, bid]); };
   const life = async () => Number(await val("select coalesce(sum(value), 0)::text from public.player_progress where user_id = $1 and key = 'life:rares'", [A]));
   const id = await mint('rare', null), sigId = await mint('signature', await val('select signature_id from public.hr_piece_signatures order by 1 limit 1'));
+  ok(Number(await val('select count(*)::text from public.trait_piece_seats where piece_id = $1', [id])) === 1, 'setup: the Rare\'s drop gave the friend no seat');
   await q("insert into public.trait_rerolls (piece_id, user_id, times) values ($1, $2, 3)", [id, A]);
   for (const [n, pid] of [['rare', id], ['signature', sigId]]) {
     const wasRow = await row(pid), wasGold = await gold(), wasLife = await life();

@@ -660,7 +660,7 @@ async function checks(overrides, shots, opts) {
       const read = await page.evaluate((q) => { const b = document.querySelector(q), row = b.parentElement, win = row.closest('.hs-win').getBoundingClientRect();
         return { says: row.querySelector('p').innerText, press: b.innerText.trim(), tip: b.title, cut: [...row.children].filter((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth > e.clientWidth + 1 || r.right > win.right + 1 || r.bottom > win.bottom; }).length }; }, go);
       await shot(page, 'hunts-iron-without-' + lang);
-      if (!/Brannoc/.test(read.says) || !/Maela/.test(read.says) || !/2/.test(read.press) || (/^(en|today)$/.test(lang) && (read.press.toLowerCase() !== 'start without 2 heroes' || read.says !== 'Brannoc and Maela are at jobs.')) || !read.tip || read.cut) fails.push(at + 'the way out reads ' + JSON.stringify(read));
+      if (!/Brannoc/.test(read.says) || !/Maela/.test(read.says) || !/2/.test(read.press) || (/^(en|today)$/.test(lang) && (read.press.toLowerCase() !== 'start without 2 heroes' || read.says !== 'Brannoc and Maela are working.')) || !read.tip || read.cut) fails.push(at + 'the way out reads ' + JSON.stringify(read));
       const from = s.calls.length;
       await page.click(go, { timeout: 4000 });
       for (let i = 0; i < 80 && !s.calls.slice(from).some((c) => c.name === 'hr_hunt_party_start'); i++) await page.waitForTimeout(100);

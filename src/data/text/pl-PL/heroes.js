@@ -70,6 +70,7 @@ export const HEROES = {
   strip_ally_title: '{name} · Inny gracz',
   strip_all: 'Bohaterowie',
   strip_all_title: 'Wszyscy bohaterowie na jednym ekranie (O)',
+  strip_key: 'Shift+{n}',
   strip_all_short: 'Bohaterowie',
   strip_characters: 'Bohaterowie',
   strip_alert_more: 'i jeszcze {count}',

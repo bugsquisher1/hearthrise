@@ -68,7 +68,7 @@ export function patchHolds(det, ctx, v) {
   prop(box, 'hidden', first.hidden && second.hidden);
 }
 
-export function actStopTraining(ctx, sc, repaint) {
+function actStopTraining(ctx, sc, repaint) {
   runIntent(sc, repaint, () => ctx.character.leaveHunt(), t('training.busy_stop'), () => '', ctx.character);
 }
 
@@ -78,7 +78,10 @@ export function actStopJobs(ctx, sc, repaint, party) {
   runIntent(sc, repaint, () => stopTradeJobs(ctx.account, heroes), t(done ? 'work.job_collecting' : 'work.job_stopping'), () => t(done ? 'work.job_collected' : 'work.job_stopped'), cs);
 }
 
-export function actStartWithout(ctx, sc, repaint, go) {
+function actStartWithout(ctx, sc, repaint, go) {
   const cs = ctx.character, heroes = startsWithout(cs, jobHolders(cs, ctx.peers(), true));
   if (heroes.length) runIntent(sc, repaint, () => leaveAtJobs(ctx.account, cs, heroes), t('hunts.moving'), () => '', cs).then((r) => { if (r && r.ok) go(); });
 }
+
+/** The holds' other presses by their act: each takes (ctx, sc, repaint, go), `go` the start itself. */
+export const HOLD_ACTS = Object.freeze({ 'stop-training': actStopTraining, 'start-without': actStartWithout });

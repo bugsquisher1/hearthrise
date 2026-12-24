@@ -8,9 +8,10 @@
 // A number alone is an action's (../data/key-picks.js). The key is read by where it sits (ev.code), so a layout whose Shift+2 is @ or " answers too.
 // Display only: only the screen moves.
 // ════════════════════════════════════════════════════════════════════════
+import { t } from '../render/player-text.js';
 import { keyBelongsToField } from '../utils/dom.js';
 
-export const heroKeyWord = (n) => 'Shift+' + n;
+export const heroKeyWord = (n) => t('heroes.strip_key', { n });
 
 export function heroKey(ev, doc) {
   const at = /^(?:Digit|Numpad)([1-9])$/.exec(ev.code || '');

@@ -136,12 +136,12 @@ export function pressJobBlock(cs, peers, party, shown = cs) {
 }
 
 /** WHAT A JOB COSTS BEFORE IT STARTS (playtest loop 11: "jobs and hunts exclude each other; nothing told me before I started"): this hero can't
-    hunt while it runs, and its party can't start without it. It stands while the job runs too, so the list under it never moves; '' while none
+    hunt while it runs; its party can't either while it leads (a member's stays behind: stop-jobs.js startsWithout). It stands while the job runs too, so the list under it never moves; '' while none
     can start. Pure. */
 export function jobHoldWords(cs) {
   if (startJobBlock(cs)) return '';
   const name = nameOf(cs) || t('away.your_hero'), party = partyMembershipOf(cs);
-  return t(party && party.seats.length > 1 ? 'work.job_holds_party' : 'work.job_holds', { name });
+  return t(party && party.isLeader && party.seats.length > 1 ? 'work.job_holds_party' : 'work.job_holds', { name });
 }
 
 /** Why this hero can start no job now, or ''. */

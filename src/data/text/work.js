@@ -176,8 +176,8 @@ export const WORK_TEXT = Object.freeze({
   block_stop: { one: 'Stop Job', other: 'Stop {count} Jobs' },
   /* the other way out: the rest of the party hunts, the heroes at jobs leave it and work on */
   block_without: { one: 'Start Without {name}', other: 'Start Without {count} Heroes' },
-  block_without_why: { one: '{list} is at a job.', other: '{list} are at jobs.' },
-  block_without_tip: 'Heroes at jobs leave the party and keep working. Invite All brings them back.',
+  block_without_why: { one: '{list} is working.', other: '{list} are working.' },
+  block_without_tip: 'Working heroes will leave the party and keep working. Invite All brings them back.',
   /* the same job once it is finished: nothing is lost, the press puts its goods in Storage (town review: "Stop the job first" on a finished job) */
   block_job_done: '{name} is finished. Collect the goods before starting a hunt.',
   block_member_done: '{who} finished {name}. Collect the goods before starting a hunt.',

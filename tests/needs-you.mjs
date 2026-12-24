@@ -228,9 +228,9 @@ function outOn(slot, hunt, extra = {}) {
 const RARE_ID = 'aaaaaaaa-0000-4000-8000-000000000111';
 const RARE = { sell_left: 9, pieces: [{ id: RARE_ID, base: 'bronze_platebody', slot: 'body', rarity: 'rare', traits: [{ id: RARE_TRAIT, rank: 1 }], signature: null, il: 1, ground: 'mill_cellar', depth: 1, found_by: 0, session: null,
   found_at: '2026-11-21T10:00:00Z', worn: null, listed: null }] };
-/* worn plate and chosen medium at Tamsin's: the leather body is the upgrade, and taking the plate off lowers max Health, which a hunt refuses */
+/* an archer in plate: its role is dressed in medium (upgrade-pick.js dressWeight), so the leather body is the upgrade, and taking the plate off lowers max Health, which a hunt refuses */
 const MEDIUM = { held: [], paid_today: 0, per_day: 5, held_max: 2, weight: 'medium', order: [], recent: [] };
-const heldBack = (slot, bag, extra = {}) => outOn(slot, 'bellstone_cut', Object.assign({ equipment: { weapon: 'bronze_sword', body: 'bronze_platebody' }, inventory: bag, tally: MEDIUM }, extra));
+const heldBack = (slot, bag, extra = {}) => outOn(slot, 'bellstone_cut', Object.assign({ equipment: { weapon: 'practice_bow', body: 'bronze_platebody' }, inventory: bag, tally: MEDIUM }, extra));
 const deepAt = (step) => ({ danger: { risk: 'steady', held: { bellstone_cut: step }, playing: { hunt: 'bellstone_cut', from: 'steady', risk: 'steady', start: 100, step, cool: 0 } } });
 
 /* NY-REGEAR (played 2026-12-23: the card's one press took four heroes out of their hunt for gear the hunt itself lets on, and the next hunt
@@ -273,8 +273,8 @@ ARMS['NY-REGEAR'] = async (X) => {
   const r7 = gearRow([going(30000)]), r8 = gearRow([going(-1000)]);
   if (!r7 || r7.go !== 'equip_hunt' || r7.off !== true || r7.label !== 'Equipping…' || !r7.also || r7.also.go !== 'regear') out.push('with a piece on its way the row reads ' + JSON.stringify(r7));
   if (!r8 || r8.go !== 'regear' || r8.also) out.push('with that piece landed the row reads ' + JSON.stringify(r8));
-  /* the pieces go on together: the legs' plate makes up for the body's */
-  is('a body and legs that go on together', gearRow([heldBack(0, { leather_body: 1, bronze_platelegs: 1 })]), { text: one, note: '', ...stay, slots: [0], also: '' });
+  /* an archer's legs go on, and its body is still named: a role is never handed another weight's legs to make up for the plate (Tyler 2026-12-23) */
+  is('legs that go on beside a body that does not', gearRow([heldBack(0, { leather_body: 1, leather_pants: 1 })]), { text: one, note: no, ...stay, slots: [0], also: 'regear 0' });
   return out;
 };
 

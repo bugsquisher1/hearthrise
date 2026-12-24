@@ -14,6 +14,7 @@
 //   mostAffordable(asks, gold)   how many the purse covers, cheapest first
 //   searchIds(query, n)   the catalogue rows a search covers, listed or not
 //   browseRows(rows, o)   one category, one sort (the Inventory's kinds)
+//   twinKeys(keyOf)       a list's keys, two equal trades told apart
 //   priceSample(page)     the sales behind a price: how much a number can be trusted
 //   rowWords · noneWords · ageWords · sellRowWords · listingWords · historyWords   the plain-English lines
 // ════════════════════════════════════════════════════════════════════════
@@ -65,6 +66,15 @@ export function listingOf(raw) {
     source: raw.source === 'storage' ? 'storage' : 'bag', hero: int(raw.listed_by), expiresAt: whenMs(raw.expires_at), received: count(raw.received),
     /* an offer reserved for one player (1092-market-reserved.sql): the server's name for them, else null */
     for: typeof raw.for === 'string' && raw.for ? raw.for : null };
+}
+
+/**
+ * A list key that tells twins apart: one press can fill two equal lots at one instant (hr_market_want_place), and rows() draws a repeated key once.
+ * The first keeps `keyOf`, the next gets ':1' and so on. One call a paint. Counted per key, not by place in the list, so a new trade re-keys nothing else.
+ */
+export function twinKeys(keyOf) {
+  const seen = new Map();
+  return (x) => { const k = keyOf(x), n = seen.get(k) || 0; seen.set(k, n + 1); return n ? k + ':' + n : k; };
 }
 
 /** The listing fee for `qty` at `ask`: the server's percent of the whole ask, rounded up, never under its minimum. */

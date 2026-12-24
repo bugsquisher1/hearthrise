@@ -241,7 +241,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
   const open = endedSessionOf(cs);
   const huntOpen = !!open && !open.ended;
   let againWhy = '';
-  const bare = !cur && !!patchIronReport(root, ctx, { cur: null });   // no hunt to tell, and still a Rare to open
+  const bare = !cur && !!patchIronReport(root, ctx, { cur: null, sc });   // no hunt to tell, and still a Rare to open
   cls(root, 'is-bare', bare);
 
   const live = huntOpen ? liveDeaths(a).deaths.slice(-2) : [];

@@ -17,7 +17,7 @@
 --   board    the ten highest Levels, and the five best in the Tower and the Catacomb: name, level, role, score, and the first three's looks
 -- NEVER: an account id, an email, a slot, gold, the bag or Storage, where a hero hunts, when it was last online, the account's other heroes.
 -- WHO HAS NO PAGE (hr_bot_shown, the one rule every post asks too): a hero that hides (presence_quiet, 1652's rule), an account that turned
---   Show in Discord off, a banned account, a Game Master's account, a hero kept off the leaderboards. Each reads `no_hero`, as a name nobody has
+--   Show in Discord off, a banned account, a Game Master's account, a hero kept off the leaderboards, a hero whose name the game hides. Each reads `no_hero`, as a name nobody has
 --   does, so the answer never tells which.
 -- LINKED (2242): hr_discord_link holds the Discord id a player linked; the section says only that there is one.
 -- SHOW IN DISCORD: account_contact.discord, on until the player turns it off (Settings, Social). hr_discord_show_set sets it, the section
@@ -33,7 +33,7 @@ do $mig$
 declare v_sig text; v_md5 text;
 begin
   foreach v_sig in array array['public.hr_character_by_name(text)', 'public.hr_admitted(uuid)', 'public.hr_live_events_view(uuid,integer)', 'public.hr_title_of(uuid,integer)',
-                               'public.hr_level_of(uuid,integer)', 'public.hr_chat_role_pick(uuid,integer)', 'public.hr_rate_ok(uuid,text,integer,interval)', 'public.hr_social_look(uuid,integer)'] loop
+                               'public.hr_level_of(uuid,integer)', 'public.hr_chat_role_pick(uuid,integer)', 'public.hr_rate_ok(uuid,text,integer,interval)', 'public.hr_social_look(uuid,integer)', 'public.hr_name_blocked(text)', 'public.hr_character_name(uuid,integer)'] loop
     if to_regprocedure(v_sig) is null then raise exception 'PRECONDITION: % is missing', v_sig; end if;
   end loop;
   v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_presence_view(uuid,integer)'));
@@ -76,6 +76,7 @@ begin
   return coalesce(public.hr_admitted(p_user), false)
      and exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot and not ps.presence_quiet)
      and not exists (select 1 from public.account_contact c where c.user_id = p_user and not c.discord)
+     and not public.hr_name_blocked(public.hr_character_name(p_user, p_slot))   -- the game's own board says "Name hidden"
      and not exists (select 1 from public.hr_gm_accounts g where g.user_id = p_user)
      and not exists (select 1 from public.hr_lb_hidden h where h.user_id = p_user and (h.slot is null or h.slot = p_slot));
 end $fn$;

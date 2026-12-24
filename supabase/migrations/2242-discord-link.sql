@@ -17,9 +17,10 @@
 --   A hero that hides counts for nothing, so a player who turns Show in Discord off loses the roles as well.
 -- HOW A ROLE MOVES. hr_bot_roles_take, asked by the bot on the feed's call, hands out who is owed a change and takes back what was done. A link that ends
 --   (unlinked, replaced, the account deleted) leaves the Discord id alone in hr_discord_strip until its roles are off, at most 30 days.
--- NO DISCORD ID IS EVER SENT TO A PLAYER, and no game account id to the bot.
+-- NO DISCORD ID IS EVER SHOWN IN THE GAME (the player's own data download holds its own, 1322's rule), and no game account id reaches the bot.
+-- KEPT NO LONGER THAN SAID: hr_discord_tidy, once a day, whether or not the feed is on.
 -- EDGE: hr-accrue does not move. CLIENT: either order.
--- REVERSIBLE: drop the functions named here, their baseline rows, the trigger, hr_discord_code and hr_discord_strip; empty hr_discord_link.
+-- REVERSIBLE: unschedule hr-discord-tidy; drop the functions named here, their baseline rows, the trigger, hr_discord_code and hr_discord_strip; empty hr_discord_link.
 -- ════════════════════════════════════════════════════════════════════════
 
 do $mig$
@@ -91,12 +92,22 @@ begin
     return jsonb_build_object('ok', false, 'error', 'no_character'); end if;
   if not public.hr_rate_ok(v_uid, 'discord:unlink', 6, interval '1 minute') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   delete from public.hr_discord_code where user_id = v_uid;
-  delete from public.hr_discord_link where user_id = v_uid;
-  get diagnostics v_n = row_count;
-  if v_n > 0 then
-    update public.hr_bot_feed_state set called_at = null where id;
-    insert into public.player_ledger (user_id, slot, kind, intent, meta) values (v_uid, p_slot, 'presence', 'discord_unlink', jsonb_build_object('op', 'discord_unlink')); end if;
+  v_n := public.hr_discord_link_end(v_uid, null);
+  if v_n > 0 then update public.hr_bot_feed_state set called_at = null where id; end if;
   return jsonb_build_object('ok', true, 'changed', v_n > 0, 'envelope', public.hr_state_of(v_uid, p_slot));
+end $fn$;
+
+-- ends the link of an account, of a Discord account, or both, and says so in each account's ledger; how many
+create or replace function public.hr_discord_link_end(p_user uuid, p_discord text)
+returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
+declare r record; v_n int := 0;
+begin
+  for r in delete from public.hr_discord_link where user_id = p_user or discord_id = p_discord returning user_id loop
+    v_n := v_n + 1;
+    insert into public.player_ledger (user_id, slot, kind, intent, meta)
+      select r.user_id, min(ps.slot), 'presence', 'discord_unlink', jsonb_build_object('op', 'discord_unlink') from public.player_state ps where ps.user_id = r.user_id having count(*) > 0;
+  end loop;
+  return v_n;
 end $fn$;
 
 -- ── §3 THE BOT'S SIDE: `/link <code>` and `/unlink`, from the Discord account Discord signed for ──
@@ -108,21 +119,23 @@ begin
        select 1 from public.hr_bot_key k where k.id and k.sha256 = encode(sha256(convert_to(p_key, 'UTF8')), 'hex')) then
     return jsonb_build_object('ok', false, 'error', 'refused'); end if;
   if p_discord is null or p_discord !~ '^[0-9]{15,22}$' then return jsonb_build_object('ok', false, 'error', 'bad_id'); end if;
-  if not public.hr_rate_ok('00000000-0000-0000-0000-000000000000', 'discord_link', 60, interval '1 minute')
-     or not public.hr_rate_ok(md5('discord:' || p_discord)::uuid, 'discord_link', 5, interval '10 minutes') then
+  -- the caller's own five first: a try past them must not use up everyone's sixty
+  if not public.hr_rate_ok(md5('discord:' || p_discord)::uuid, 'discord_link', 5, interval '10 minutes') then
     return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
-  update public.hr_bot_feed_state set called_at = null where id;   -- the roles move on the next minute's call
+  if not public.hr_rate_ok('00000000-0000-0000-0000-000000000000', 'discord_link', 60, interval '1 minute') then
+    return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   if p_code is null then
-    delete from public.hr_discord_link where discord_id = p_discord;
-    get diagnostics v_n = row_count;
+    v_n := public.hr_discord_link_end(null, p_discord);
+    if v_n > 0 then update public.hr_bot_feed_state set called_at = null where id; end if;   -- the roles come off on the next minute's call
     return jsonb_build_object('ok', true, 'changed', v_n > 0);
   end if;
   delete from public.hr_discord_code c where c.sha256 = encode(sha256(convert_to(upper(regexp_replace(left(p_code, 40), '[^A-Za-z0-9]', '', 'g')), 'UTF8')), 'hex')
     and c.expires_at > now() returning c.user_id into v_u;
   if v_u is null or not coalesce(public.hr_admitted(v_u), false) then return jsonb_build_object('ok', false, 'error', 'bad_code'); end if;
-  delete from public.hr_discord_link where user_id = v_u or discord_id = p_discord;
+  perform public.hr_discord_link_end(v_u, p_discord);
   delete from public.hr_discord_strip where discord_id = p_discord returning roles into v_worn;
   insert into public.hr_discord_link (user_id, discord_id, roles) values (v_u, p_discord, coalesce(v_worn, '{}'));
+  update public.hr_bot_feed_state set called_at = null where id;
   select ps.slot into v_slot from public.player_state ps where ps.user_id = v_u order by ps.level_xp desc, ps.slot limit 1;
   insert into public.player_ledger (user_id, slot, kind, intent, meta) values (v_u, v_slot, 'presence', 'discord_link', jsonb_build_object('op', 'discord_link'));
   return jsonb_build_object('ok', true, 'changed', true);
@@ -145,7 +158,7 @@ begin
   return v_out;
 end $fn$;
 
--- p_done: [{ id, roles }] as they stand in Discord now. Answers up to ten more: { id, add, drop }, a stripped one first
+-- p_done: [{ id, roles }] as they stand in Discord now. Answers up to ten more: { id, has, add, drop }, five at most of them ended links, so ones Discord refuses never hold the rest up
 create or replace function public.hr_bot_roles_take(p_key text, p_done jsonb default '[]')
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare r record; v_want text[]; v_out jsonb := '[]'::jsonb;
@@ -157,13 +170,15 @@ begin
   if jsonb_typeof(p_done) = 'array' and jsonb_array_length(p_done) <= 20 then
     for r in select d.v->>'id' as id, coalesce((select array_agg(x) from jsonb_array_elements_text(d.v->'roles') x), '{}') as roles from jsonb_array_elements(p_done) d(v)
               where jsonb_typeof(d.v->'roles') = 'array' loop
+      continue when r.id is null or r.id !~ '^[0-9]{15,22}$';
       update public.hr_discord_link set roles = r.roles, checked_at = now() where discord_id = r.id;
+      -- the link ended while the bot was giving the roles: they are owed back
+      if not found and cardinality(r.roles) > 0 then
+        insert into public.hr_discord_strip (discord_id, roles) values (r.id, r.roles) on conflict (discord_id) do update set roles = excluded.roles; end if;
       if cardinality(r.roles) = 0 then delete from public.hr_discord_strip where discord_id = r.id; end if;
     end loop;
   end if;
-  delete from public.hr_discord_strip where at < now() - interval '30 days';
-  delete from public.hr_discord_code where expires_at < now();
-  for r in select s.discord_id, s.roles from public.hr_discord_strip s order by s.at limit 10 loop
+  for r in select s.discord_id, s.roles from public.hr_discord_strip s order by random() limit 5 loop
     v_out := v_out || jsonb_build_object('id', r.discord_id, 'add', '[]'::jsonb, 'drop', to_jsonb(r.roles), 'has', to_jsonb(r.roles));
   end loop;
   -- each link is looked at about every ten minutes; a new one at once
@@ -178,10 +193,26 @@ begin
   return jsonb_build_object('ok', true, 'members', v_out);
 end $fn$;
 
+-- ── once a day: what was only ever kept for a while ──
+create or replace function public.hr_discord_tidy()
+returns void language plpgsql security definer set search_path = public, pg_catalog as $fn$
+begin
+  delete from public.hr_discord_strip where at < now() - interval '30 days';
+  delete from public.hr_discord_code where expires_at < now();
+  delete from public.hr_bot_feed where due_at < now() - interval '30 days';
+  update public.hr_bot_feed set data = data - 'by' where state in ('told', 'dropped') and data ? 'by';
+end $fn$;
+do $mig$
+begin
+  if to_regprocedure('cron.schedule(text,text,text)') is null or to_regprocedure('public.hr_cron_ensure(text,text,text)') is null then
+    raise notice '2242: pg_cron absent here; hr-discord-tidy is not scheduled'; return; end if;
+  perform public.hr_cron_ensure('hr-discord-tidy', '41 9 * * *', 'select public.hr_discord_tidy()');
+end $mig$;
+
 do $grants$
 declare v_sig text;
 begin
-  foreach v_sig in array array['public.hr_discord_link_ended()', 'public.hr_discord_code_new(integer)', 'public.hr_discord_unlink(integer)', 'public.hr_bot_link(text,text,text)',
+  foreach v_sig in array array['public.hr_discord_link_ended()', 'public.hr_discord_link_end(uuid,text)', 'public.hr_discord_tidy()', 'public.hr_discord_code_new(integer)', 'public.hr_discord_unlink(integer)', 'public.hr_bot_link(text,text,text)',
                                'public.hr_discord_roles_of(uuid)', 'public.hr_bot_roles_take(text,jsonb)'] loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', v_sig);
   end loop;

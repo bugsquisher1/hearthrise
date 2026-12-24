@@ -3,7 +3,7 @@
 //
 // The database calls this function when a moment is due. The call says nothing but that: `x-hr-feed` carries the sha256 of the bot's own key, which
 // the caller can only know by being that database, and which opens nothing. What to write is then asked for with the key itself.
-//   1  hr_bot_feed_take hands out the next few, and is told which of the last ones reached Discord
+//   1  hr_bot_feed_take hands out the next few, and is told afterwards which reached Discord
 //   2  each becomes one silent message in the channel, through the channel's own webhook address (HR_BOT_FEED_HOOK)
 //   3  a message Discord refused stays untold, and the database hands it out again, three times in all
 // A moment names a hero by its name in the game and nothing else of the player's. `deps`: { take(told, more), send(message, file), book, art, config }.
@@ -12,7 +12,7 @@ import { depthOf } from '../../src/session/danger-sections.js';
 import { momentStrip } from './picture.js';
 import { cut, plain } from './words.js';
 
-const SILENT = 4096, ROUNDS = 5;
+const SILENT = 4096;
 const COLOR = { signature: 0xd9793b, very_rare: 0x9a6bd1, boss: 0xb5463c, depth: 0x5b8fa8, climb: 0x5b8fa8, level: 0xc9a24b, worldboss: 0x7a9a4e };
 const CLIMBS = { tower: ['the Tower', 'Floor'], catacomb: ['the Catacombs', 'Depth'], catacomb_party: ['the Catacombs as a party', 'Depth'] };
 
@@ -65,21 +65,10 @@ async function post(p, deps) {
     allowed_mentions: { parse: [] }, flags: SILENT }, bytes && { name: FILE, bytes, alt: said.title.replace(/\\/g, '') });
 }
 
-/** Writes what is due; the ids Discord took. */
+/** Writes what is due, one handful a call; the ids Discord took. */
 export async function tell(deps) {
-  let told = [], all = [];
-  for (let n = 0; n < ROUNDS; n++) {
-    const r = await deps.take(told, true);
-    told = [];
-    if (!r || !r.ok || !(r.posts || []).length) return all;
-    let stop = false;
-    for (const p of r.posts) {
-      if (!(await post(p, deps))) { stop = true; break; }
-      told.push(p.id);
-    }
-    all = all.concat(told);
-    if (stop) { await deps.take(told, false); return all; }
-  }
-  await deps.take(told, false);
-  return all;
+  const r = await deps.take([], true), told = [];
+  for (const p of (r && r.ok && r.posts) || []) { if (!(await post(p, deps))) break; told.push(p.id); }
+  if (told.length) await deps.take(told, false);
+  return told;
 }

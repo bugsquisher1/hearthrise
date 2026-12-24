@@ -1,6 +1,6 @@
 # Política de Privacidade — Hearthrise
 
-**Última atualização:** 22 de dezembro de 2026
+**Última atualização:** 24 de dezembro de 2026
 
 **Em vigor:** desde 4 de novembro de 2026, para o teste aberto de Hearthrise na web. Uma nova data entra aqui quando o lançamento na Steam abrir.
 
@@ -33,6 +33,10 @@ Se você está no Espaço Econômico Europeu, nós somos o controlador dos dados
 **Seu jogo.** O servidor guarda seus personagens e tudo o que eles têm e fizeram: nomes, níveis, habilidades, itens, ouro, equipamento, casas e fazendas, caçadas, seu histórico de caçadas (cada personagem mantém mais ou menos as últimas 20 caçadas) e seus ajustes de tela (como o tamanho das janelas e o lugar dos painéis). Ele também guarda seus amigos e pedidos de amizade, os jogadores que você bloqueou, suas mensagens de chat e sussurros, seus anúncios e vendas no Mercado e um registro de cada movimento de ouro e itens, que mantemos para pegar trapaças e corrigir erros. O servidor decide o que acontece no jogo, inclusive enquanto você está ausente. Seu navegador guarda só suas preferências e o que está na tela.
 
 **O que outros jogadores podem ver.** O nome, o título, o nível, o traje, o equipamento em uso (com os Traços e a Têmpera), a vida e a mana máximas e os níveis das habilidades de combate do seu personagem (quando alguém inspeciona você), onde seu personagem está no mundo compartilhado, se você está online (seus amigos), as mensagens de chat que você publica e sua posição nas classificações. Os sussurros vão só para o jogador a quem você envia, mas ficam guardados onde nossa equipe tem acesso técnico a eles, e podemos ler sussurros para investigar abuso ou trapaça.
+
+**O que o nosso bot do Discord mostra.** O bot do nosso servidor do Discord pode mostrar a qualquer pessoa de lá o nome, o título, o nível, a função, as habilidades, o traje, o equipamento em uso, a caçada mais profunda e a posição nas classificações do seu personagem. Ele também publica grandes momentos com o nome do personagem: achados muito raros e onde caíram, chefes mortos, recordes de profundidade e marcos de nível. Ele nunca mostra seu e-mail nem o ID da sua conta. Para ficar de fora, desligue **Mostrar no Discord** nas Configurações, em Chat e Social. Uma mensagem já publicada continua no Discord.
+
+**Vincular sua conta do Discord.** É opcional. Se você vincular uma, guardamos o ID dela no Discord junto com a sua conta e o usamos só para dar a você cargos no nosso servidor. Os outros jogadores não veem o vínculo no jogo. Desvincule no mesmo lugar ou com /unlink no Discord.
 
 **Seu endereço de rede, em forma embaralhada.** Hearthrise limita quantos heróis podem jogar ao mesmo tempo, por conta e por rede. Para contar isso, o servidor guarda um hash SHA-256 com sal do seu endereço IP (do prefixo da rede, no caso de IPv6), nunca o endereço em si. Um valor é guardado para a sua conta e um para cada herói, e um novo substitui o antigo quando você se conecta de outro lugar. O mesmo valor serve para deixar trocas entre duas contas da mesma rede fora do histórico de preços do Mercado. Antes de você entrar, o servidor também usa uma forma embaralhada do seu endereço de rede, por pouco tempo, para frear abuso automatizado.
 
@@ -83,7 +87,7 @@ Estes serviços trabalham para nós. Supabase, PostHog, Sentry e GitHub Pages ve
 * **PostHog** (Estados Unidos) recebe os eventos de uso e as gravações de sessão.
 * **Sentry** (Estados Unidos) recebe os relatos de erro.
 * **GitHub Pages** entrega os arquivos do jogo ao seu navegador.
-* **Discord** recebe os relatos de problemas (em um canal da nossa equipe). Nosso servidor da comunidade também fica no Discord, sob as políticas do próprio Discord.
+* **Discord** recebe os relatos de problemas (em um canal da nossa equipe). Nosso servidor da comunidade também fica no Discord, sob as políticas do próprio Discord. Nosso bot mostra personagens e grandes momentos lá (seção 2) e dá cargos às contas vinculadas.
 
 Podemos compartilhar informações se a lei exigir, ou para proteger a segurança dos jogadores ou do público.
 
@@ -101,6 +105,7 @@ Nossos fornecedores podem tratar informações nos Estados Unidos e em outros pa
 * **Um registro dos pedidos que o servidor recusou:** 180 dias.
 * **Relatos de problemas:** pelo tempo necessário para corrigir o problema.
 * **Gravações de sessão:** apagadas depois de 30 dias.
+* **Vínculo com o Discord:** até você desvincular ou apagar a conta. Se o bot ainda tiver cargos para retirar, o ID do Discord fica guardado até isso ser feito, por no máximo 30 dias.
 * **Relatos de erro e eventos de uso:** guardados pelo Sentry e pelo PostHog dentro dos limites que definimos com eles.
 * **Seu endereço de rede em forma embaralhada:** enquanto sua conta existir.
 * **Tentativas de cadastro:** 90 dias.

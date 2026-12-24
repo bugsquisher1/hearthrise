@@ -72,7 +72,7 @@ function pure() {
   for (const p of PAGES) if (restorable(p.id).some((r) => ['ui.language', 'help.replay', 'social.online', 'social.whispers', 'social.invites', 'social.discord', 'social.link'].includes(r.id))) fails.push('ST-1 Restore Defaults on ' + p.id + ' reaches the language, the recording or the privacy picks');
   const loot = ROWS['loot.ground'];
   if (!homes.includes('loot.ground') || JSON.stringify(loot.options.map((o) => o.value)) !== JSON.stringify(GROUND_LOOT) || loot.default !== groundLootOf(null) || loot.bind.field !== 'groundLoot') fails.push('ST-1 Show Loot is not the loot feed\'s own pick');
-  if (KEEP.length !== 6) fails.push('ST-1 KEEP is ' + KEEP.join());
+  if (KEEP.length !== 8) fails.push('ST-1 KEEP is ' + KEEP.join());
   /* a hero in a party of two: unit 1 is the viewed one, unit 2 another hero, unit 7 a monster */
   const cs = (textFrom) => ({ slot: 0, uid: 'u', record: { residue: { textFrom, combatText: PRESETS.find((p) => p.id === 'all').shows } }, read: () => null, live: { heroUnits: () => [{ unit: 1, seat: 0, self: true }, { unit: 2, seat: 1, self: false }] } });
   const all = readHunt(cs('all')), me = readHunt(cs('me')), at = (r) => [r.shown('dealt', false, 7, 1), r.shown('taken', false, 1, 7), r.shown('heal', false, 1, 2), r.shown('dealt', false, 7, 2), r.shown('taken', false, 2, 7)].map(Number).join('');

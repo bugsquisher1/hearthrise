@@ -16,26 +16,26 @@ export const ROLES = [
   { key: 'level_25', name: 'Level 25+', color: 0x73944c },
   { key: 'level_10', name: 'Level 10+', color: 0xaaa49a },
 ];
-const MOVES = 20;   // changes a call: Discord allows about this many in a few seconds
+const MOVES = 20, REFUSALS = 3;   // changes a call: Discord allows about this many in a few seconds
 
 /** Brings the roles up to date; how many changed. */
 export async function syncRoles(deps) {
   const ids = deps.config.roles || {};
   if (!Object.keys(ids).length) return 0;
   const r = await deps.rolesTake([]), done = [];
-  let moved = 0;
+  let moved = 0, refused = 0;
   for (const m of (r && r.ok && r.members) || []) {
-    let has = m.has.slice(), stop = false;
+    let has = m.has.slice();
     for (const [on, key] of [...m.drop.map((k) => [false, k]), ...m.add.map((k) => [true, k])]) {
-      if (moved >= MOVES) { stop = true; break; }
+      if (moved >= MOVES) break;
       /* a role this server no longer has is nobody's */
       const said = Object.hasOwn(ids, key) ? await deps.role(on, m.id, ids[key]) : on ? 'skip' : 'ok';
       if (said === 'gone') { has = []; break; }
-      if (said === 'no') { stop = true; break; }
+      if (said === 'no') { refused++; break; }   // this member waits; the next still gets its turn
       if (said === 'ok') { moved++; has = has.filter((k) => k !== key).concat(on ? [key] : []); }
     }
     done.push({ id: m.id, roles: has });
-    if (stop) break;
+    if (moved >= MOVES || refused >= REFUSALS) break;
   }
   if (done.length) await deps.rolesTake(done);
   return moved;

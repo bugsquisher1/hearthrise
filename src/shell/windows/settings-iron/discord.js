@@ -19,7 +19,7 @@ const linked = (ctx) => ROWS['social.link'].shown(ctx) === true;
 
 export const discordHtml = (ctx, v) => rowHtml(ROWS['social.discord'], { told: true })
   + rowHtml(ROWS['social.link'], { told: true, press: IK.btn(t(linked(ctx) ? 'setwin.row_dlink_end' : 'setwin.row_dlink_go'), { act: 'discord', attrs: { 'data-sid': 'social.link' } }) })
-  + (v.code && !linked(ctx) ? lineHtml(t('setwin.row_dcode'), t('setwin.row_dcode_h'), '<b class="si-code">' + esc(v.code) + '</b>', { told: true }) : '')
+  + (v.code && !linked(ctx) ? lineHtml(t('setwin.row_dcode'), t('setwin.row_dcode_h'), '<b class="si-code ph-mask">' + esc(v.code) + '</b>', { told: true }) : '')
   + '<p class="si-said" data-said="discord" role="status"></p>';
 
 /** What the section is drawn from: it is built again when the link or the code changes. */

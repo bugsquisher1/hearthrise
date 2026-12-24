@@ -21,7 +21,8 @@
 --
 -- HOW IT GOES OUT. hr_bot_feed_tick, once a minute, files the moments and, when one is due or ten minutes have passed, posts one empty call to the
 --   discord-bot function, which asks hr_bot_feed_take for them with the bot's own key, writes them to the channel and brings the leaderboard up to date. The call carries the key's sha256, which opens
---   nothing: it says the caller is this database. No channel address and no key is held here.
+--   nothing: it says the caller is this database. The function answers before it does the work, and the call is given two seconds: it shares pg_net's
+--   one queue with the hunts' saves, which wait for the slowest call in it. No channel address and no key is held here.
 -- OFF UNTIL SWITCHED ON: hr_bot_feed_state.on_since is null. hr_bot_feed_switch(true) (the deploy tool, as the database's owner) writes down today's
 --   records first, so nothing old is told. hr_bot_feed_switch(false) stops it at once.
 --
@@ -189,7 +190,6 @@ begin
   if st.swept_at is null or st.swept_at <= now() - interval '290 seconds' then
     perform public.hr_bot_records(true);
     st.swept_at := now();
-    delete from public.hr_bot_feed f where f.state in ('told', 'dropped') and f.due_at < now() - interval '30 days';
   end if;
   update public.hr_bot_feed_state set notice_id = v_max, swept_at = st.swept_at where id;
 
@@ -202,7 +202,7 @@ begin
   v_sha := (select k.sha256 from public.hr_bot_key k where k.id);
   if v_url is null or v_url !~ '^https://.+/discord-bot$' or v_sha is null or to_regprocedure('net.http_post(text,jsonb,jsonb,jsonb,integer)') is null then
     return jsonb_build_object('ok', false, 'on', true, 'due', true, 'error', 'no_door'); end if;
-  execute 'select net.http_post($1, ''{"feed": true}''::jsonb, ''{}''::jsonb, $2, 10000)' using v_url, jsonb_build_object('Content-Type', 'application/json', 'x-hr-feed', v_sha);
+  execute 'select net.http_post($1, ''{"feed": true}''::jsonb, ''{}''::jsonb, $2, 2000)' using v_url, jsonb_build_object('Content-Type', 'application/json', 'x-hr-feed', v_sha);
   update public.hr_bot_feed_state set called_at = now() where id;
   return jsonb_build_object('ok', true, 'on', true, 'due', true, 'called', true);
 end $fn$;
@@ -220,7 +220,7 @@ begin
   if not public.hr_rate_ok('00000000-0000-0000-0000-000000000000', 'discord_feed', 60, interval '1 minute') then
     return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
   perform pg_advisory_xact_lock(hashtext('hr_bot_feed_take'));
-  update public.hr_bot_feed f set state = 'told' where f.id = any (coalesce(p_told[1:20], '{}')) and f.state = 'sent';
+  update public.hr_bot_feed f set state = 'told', data = f.data - 'by' where f.id = any (coalesce(p_told[1:20], '{}')) and f.state = 'sent';
   if p_more is not true or not exists (select 1 from public.hr_bot_feed_state s where s.id and s.on_since is not null) then return jsonb_build_object('ok', true, 'posts', '[]'::jsonb); end if;
 
   v_hour := (select count(*) from public.hr_bot_feed f where f.sent_at > now() - interval '1 hour' and f.state in ('sent', 'told'));

@@ -56,7 +56,9 @@ export async function build(dir) {
   return readFileSync(join(fn, 'index.js'));
 }
 
-const secret = (file) => readFileSync(file, 'utf8').trim();
+/* one run of printable characters or nothing: an error that quotes a header would print a secret with a line break in it */
+export const clean = (text) => { const s = text.trim(); if (!/^[\x21-\x7e]+$/.test(s)) throw new Error('a secret file is empty or holds more than one line'); return s; };
+const secret = (file) => clean(readFileSync(file, 'utf8'));
 async function api(what, url, method, auth, body) {
   const r = await fetch(url, { method, headers: { Authorization: auth, 'Content-Type': 'application/json' }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   const text = await r.text();
@@ -95,6 +97,9 @@ const MAY = [10, 11, 14, 15, 16, 18, 28, 31, 38].reduce((m, b) => m | (1n << Big
 /** What a bot whose roles add up to `held` could do beyond its job: '' when nothing. */
 export const beyondJob = (held) => { const more = BigInt(held) & ~MAY; return more ? '0x' + more.toString(16) : ''; };
 
+/** The roles the bot could hand out (they stand under its own) that can do more than @everyone. */
+export const strongUnder = (all, top, everyone) => all.filter((r) => r.id !== everyone.id && r.position < top && BigInt(r.permissions) & ~BigInt(everyone.permissions)).map((r) => `"${r.name}"`);
+
 async function roles(on, go) {
   if (!go) { console.log((on ? ['the bot holds nothing beyond Manage Roles, reading and writing', `${ROLES.length} earned roles on the server, with no permissions`, 'their ids and the bot token to the function'] : ['the function forgets the bot token']).map((s, i) => `${i + 1}. ${s}`).join('\n') + '\nDry run. Add --go.'); return 0; }
   const db = 'Bearer ' + secret(join(homedir(), '.supabase-token'));
@@ -104,7 +109,10 @@ async function roles(on, go) {
   /* @everyone's own permissions are everyone's: what the bot's token adds is its roles' */
   const own = all.filter((r) => mine.roles.includes(r.id)), more = beyondJob(own.reduce((m, r) => m | BigInt(r.permissions), 0n) & ~BigInt(all.find((r) => r.id === guild).permissions));
   if (more) { console.error(`REFUSED: the bot can still do more than its job in the server (${more}). Leave its role Manage Roles alone first.`); return 2; }
-  const top = Math.max(...own.map((r) => r.position)), ids = {};
+  const top = Math.max(...own.map((r) => r.position)), ids = {}, everyone = all.find((r) => r.id === guild);
+  /* Manage Roles hands out any role under the bot's own, so one with powers there is a power the token has */
+  const strong = strongUnder(all, top, everyone);
+  if (strong.length) { console.error(`REFUSED: move the bot's role under ${strong.join(', ')}: whoever held the token could give those out`); return 2; }
   for (const r of ROLES) {
     let had = all.find((x) => x.name === r.name);
     if (had && (had.permissions !== '0' || had.managed || had.position >= top)) { console.error(`REFUSED: the server's "${r.name}" role has permissions or stands above the bot`); return 2; }
@@ -148,10 +156,10 @@ async function main(argv) {
       console.log('key and settings: set');
     }
     /* as tools/deploy-edge.local.mjs: the pinned CLI is fetched with no token in its environment, and only then run with it */
-    const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/TOKEN|SECRET|KEY|PASSWORD/i.test(k)));
+    const bare = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/TOKEN|SECRET|KEY|PASSWORD/i.test(k)));
     const cli = (args, env) => execFileSync('npx', ['--yes', `supabase@${cliVersion()}`, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env, shell: process.platform === 'win32' });
-    cli(['--version'], clean);
-    try { cli(['functions', 'deploy', NAME, '--workdir', dir, `--remote=${REF}`, '--yes'], { ...clean, SUPABASE_ACCESS_TOKEN: db.slice(7) }); }
+    cli(['--version'], bare);
+    try { cli(['functions', 'deploy', NAME, '--workdir', dir, `--remote=${REF}`, '--yes'], { ...bare, SUPABASE_ACCESS_TOKEN: db.slice(7) }); }
     catch (e) { throw new Error('deploy: ' + String(e.stderr || e.message).replaceAll(db.slice(7), '***').slice(-600)); }
     const door = await fetch(ADDRESS, { method: 'POST', body: '{"type":1}' });
     const said = await door.text();

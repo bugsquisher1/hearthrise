@@ -52,8 +52,11 @@ async function role(on, member, id) {
     if (res.ok) return 'ok';
     const said = await res.json().catch(() => ({}));
     if (res.status === 404 && said.code === 10007) return 'gone';   // no longer in the server
+    if (res.status === 404 && said.code === 10011 && !on) return 'ok';   // the role itself is gone, so nobody wears it
     console.error('[discord-bot] a role change answered', res.status);
   } catch { console.error('[discord-bot] a role change was not answered'); }
   return 'no';
 }
-Deno.serve((req) => handle(req, { config, ask, take, send, pin, link, rolesTake, role, book, art, now: Date.now }));
+/* work that goes on after the answer: the platform keeps the worker for it */
+const later = (work) => { if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime.waitUntil) EdgeRuntime.waitUntil(work); };
+Deno.serve((req) => handle(req, { config, ask, take, send, pin, link, rolesTake, role, later, book, art, now: Date.now }));

@@ -23,7 +23,7 @@ declare
   v_md5 text := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = v_sig::regprocedure);
   e record;
 begin
-  if v_md5 = 'bd9da6aa99f735445f88205a013b01e0' then return; end if;   -- a second apply changes nothing
+  if v_md5 in ('bd9da6aa99f735445f88205a013b01e0', '7e92f2a3537dc7f313a58182b042006d') then return; end if;   -- a second apply changes nothing, 2580's edit on top or not
   if v_md5 is distinct from '0dbd98d2b2e8441f760facf8df885cfa' then raise exception 'SHOP-ROOM: % is not the body this file edits (md5 %); re-derive', v_sig, v_md5; end if;
   for e in select * from (values
     (1, $was$  v_stacks_before int;$was$, $now$  v_stacks_before int;

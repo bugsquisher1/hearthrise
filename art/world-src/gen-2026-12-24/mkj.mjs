@@ -1,0 +1,13 @@
+import { writeFileSync } from 'node:fs';
+const A='R:/the game/new-weapons/art/world-src/gen-2026-12-14/skins5/';
+const st=(k)=>({image:{$file:A+k+'/clean/sword/idle/south/0.png'},size:{width:48,height:48},usage_description:'Match only the pixel art style: the body size in pixels, chunky proportions, clean dark single outline, hard flat shades and camera angle. Do not copy the character, its clothes or its weapon.'});
+const end=' Crisp hard pixels, one dark outline, few flat shades, high contrast. Plain empty background, no glow, no ground shadow.';
+const pre='Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture. ';
+const J=(t,seed,k)=>({path:'/create-image-pro-flash',body:{description:pre+t+end,image_size:{width:48,height:48},no_background:true,seed,style_image:st(k),style_options:{color_palette:false,outline:true,detail:true,shading:true}}});
+const jobs={
+ jav_a:J('A light spear fighter, a hard-bitten skirmisher: open-faced bronze helmet with a short white horsehair crest, bare muscular arms, a boiled leather cuirass with bronze studs, a deep red kilt and a short red scarf, bronze greaves and sandals. A big round bronze-rimmed shield painted red with a white boar tusk mark on one arm, a long slim javelin held upright in the other hand with a bright leaf-shaped steel tip above the helmet, two spare javelins strapped across the back.',41,'bellfounder'),
+ jav_b:J('A coastal javelin thrower: a wolf pelt hood and pelt over the shoulders, a teal wool tunic, leather belt and scale armor on the chest, bare arms with rope bracers, laced boots. A big round wooden shield with an iron boss and iron rim on one arm, one long javelin held upright in the other hand with a bright steel tip rising above the head, a quiver of spare javelins behind the shoulder.',42,'frost_reaver'),
+ gri_a:J('A dark robed grimoire caster: a tall stiff high collar and a wide flat black scholar hat, a pale gaunt face with ink-black streaks under the eyes, a long narrow deep plum-black robe with rows of tarnished brass clasps, ink-stained black gloves. Both hands in front of the chest hold a very large open book with bright cream pages and a thick iron-bound cover, a chain running from the book to the belt.',43,'mosslight_stalker'),
+ gri_b:J('A forbidden-library monk: a deep oxblood and black hooded robe with a stitched parchment veil covering the face, pages and wax seals pinned along the robe, long wide sleeves. One hand holds a huge open grimoire out in front of the chest, bright cream pages facing up, iron corners, a red ribbon hanging from it; the other hand is raised with a finger pointing up.',44,'pyre_sworn'),
+};
+writeFileSync('j1.json',JSON.stringify(jobs));

@@ -652,6 +652,15 @@ function growTo(sp, target) {
   });
 }
 
+/* a great scythe's blade held clear over the head: a 28 x 7 slab, 2 px of air under it */
+function bladeOver(sp) {
+  return mapFrames(sp, (img) => {
+    const out = cloneImage(img), w = img.width, b = measureFrame(img).box, y1 = Math.max(6, b.y0 - 3);
+    for (let y = y1 - 6; y <= y1; y++) for (let x = 18; x < 46; x++) out.data.set([11, 10, 12, 255], (y * w + x) * 4);
+    return out;
+  });
+}
+
 function selftest(atlases) {
   const find = (cls, only) => {
     for (const { manifest: m, atlas } of atlases) if (!KEY_SETS[m.set]) for (const [id, s] of Object.entries(m.sprites)) if (s.class === cls && (!only || id === only)) return spriteFromAtlas(m, atlas, id);
@@ -665,6 +674,7 @@ function selftest(atlases) {
   if (!hero.frames.some(restS)) { console.error('world-assets --selftest: harness — the shipped character ' + hero.id + ' has no south idle past its still'); process.exit(2); }
   const controls = [['clean chest', chest], ['clean hero', hero], ['clean vermin', vermin], ['clean effect (blank frames allowed)', mapFrames(fx, (img, f) => (f.i === 0 ? createImage(img.width, img.height) : img))],
     ['palette-preserving recolour', mapFrames(chest, (img) => recolourOne(img, hex('#0b0a0c')))],
+    ['a hero with a wide blade held over the head (the Reaper: the weapon is not body)', bladeOver(hero)],
     ['a resting body that bobs 2 px, both feet together (no step)', mapFrames(hero, (img, f) => (restS(f) ? shiftUp(img, 2) : img))]];
   for (const [name, sp] of controls) {
     const f = validateSprite(sp);
@@ -673,6 +683,7 @@ function selftest(atlases) {
   const mutants = [
     ['floated chest (6 px above its anchor)', 'contact', mapFrames(chest, (img) => shiftUp(img, 6))],
     ['50 px hero', 'budget', growTo(hero, 50)],
+    ['50 px hero under a blade (the blade hides no tall body)', 'budget', bladeOver(growTo(hero, 50))],
     ['48 px vermin (the class tops out at 40 +10%)', 'budget', growTo(vermin, 48)],
     ['18 px vermin (a cellar critter is not a sewer monster)', 'budget', growTo(vermin, 18)],
     ['off-palette pixel', 'palette', mapFrames(chest, (img) => recolourOne(img, hex('#ff00ff')))],

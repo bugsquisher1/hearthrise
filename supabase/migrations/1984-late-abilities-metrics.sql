@@ -7,7 +7,7 @@
 --
 -- WHY: every weapon type gains its late abilities, twenty-nine in all (owner 2026-12-23). "Last Ability" on a slot may name any ability a weapon holds, and
 --   the server refuses a value this table doesn't list.
--- WHAT: hr_hunt_condition_metrics, ⟦metrics⟧ full replace: last_move takes the twenty-nine. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
+-- WHAT: hr_hunt_condition_metrics, ⟦metrics⟧ full replace: last_move takes the twenty-nine, and the Javelin's, the Grimoire's and the Chain Scythe's own. Every other row is the row it was (tests/hunt-core/conditions.mjs sql-rows).
 --   hr_hunt_move_of(p_disc text, p_id text) RESTATED over 1933's (internal, STABLE, no role): the later half of a pair is read as its early one, so a
 --     bow's bar with Barbed Arrow shows Siege Bolt in a crossbow's hand, as its Precision Shot would, and Barbed Arrow again on the bow (abilities.js moveOf).
 -- NO PLAYER ROW MOVES. No other function, grant, value or price moves. CONCURRENCY: one catalogue table, read by the callers' own statements; a second apply

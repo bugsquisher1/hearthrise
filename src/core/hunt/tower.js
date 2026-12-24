@@ -199,8 +199,11 @@ function rowAt(id, statRole, floor, run, share, reach) {
       ...(ids.length ? { spells: ids, spellRows: f.spells } : {}), ...(statRole === KEEPER ? { bossKind: KEEPER } : {}) });
   }
   const s = formulaStats({ level: L, role: statRole, tier: row.tier, floor: L, fit: run.fit, ground: run.hunt }, { roles: ROLES });
-  return Object.freeze({ ...row, level: L, hp: Math.max(1, Math.round(s.hp * k)), atk: Math.max(1, Math.round(s.atk * k)), aim: s.aim,
-    evasion: s.evasion, def: s.def, xp: s.xp, gp: Object.freeze([0, 0]), drops: Object.freeze([]),
+  /* ITS ARMOR is its role's (the band's reach, a wing kind's own), a share of a hero's blow as on a hunting ground, and its health is written net
+     of it: what strips armor (Armor Break) is a real gain, and nothing else moves */
+  const armor = (REACH_ROLES[reach || row.role] || {}).armor || 0;
+  return Object.freeze({ ...row, level: L, hp: Math.max(1, Math.round((s.hp * k * run.hpPm * (1 - armor)) / 1000)), atk: Math.max(1, Math.round((s.atk * k * run.blowPm) / 1000)), aim: s.aim,
+    evasion: s.evasion, def: s.def, armorPm: Math.round(1000 * armor), xp: s.xp, gp: Object.freeze([0, 0]), drops: Object.freeze([]),
     ...(reach ? { role: reach } : {}), ...(statRole === KEEPER ? { bossKind: KEEPER } : {}) });
 }
 

@@ -102,7 +102,7 @@ export const DETAILS = {
   crit_chance: 'Chance de Crítico',
   damage_healing: 'Dano e Cura',
   damage_reduction: 'Redução de Dano',
-  strength_tip: 'Aumenta o dano apenas nos Salões, na Torre Ardente e nas Catacumbas.',
+  strength_tip: 'Aumenta o dano apenas contra chefes chamados.',
   equip_on: 'Equipar em {hero}',
   replace: 'Substituir {item}',
   sell_one: 'Vender Um',

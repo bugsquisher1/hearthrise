@@ -69,7 +69,7 @@ export const CHARACTER = {
   tip_item_level_2: 'Wyższy Poziom przedmiotu zwiększa zadawane obrażenia i zmniejsza otrzymywane.',
   tip_damage: 'Zakres obrażeń zwykłego ataku przeciw celowi bez pancerza. Zależy od Poziomu, umiejętności bojowej i broni.',
   tip_damage_2: 'Większość zdolności zadaje część tych obrażeń.',
-  damage_halls: 'Sale, Wieża, Katakumby',
+  damage_halls: 'Wyzwani bossowie',
   tip_hit: 'Szansa, że zwykły atak trafi stworzenie tego samego Poziomu. Zależy od umiejętności bojowej i sprzętu.',
   tip_hit_2: 'Stworzenia z wyższą obroną trudniej trafić.',
   tip_crit: 'Szansa, że zwykły atak zada o 50% więcej obrażeń. Zależy od sprzętu.',

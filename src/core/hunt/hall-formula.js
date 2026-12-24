@@ -10,7 +10,7 @@
 // enrage, hasten), speed, drops, coin and XP stay the row's (content), so the server catalogues read exactly what they read with the
 // switch off. The ramp is the kind's (boss-phases.js swingRow, rampOf), on or off. A plain add (no kind) keeps its row.
 //
-// EVERY NUMBER IS A LEVER ROW: the kind's hpPpm, blowPpm, hitPm, floorCapPm, rampPm and rampCapPm (BOSS_KINDS.hall, BOSS_KINDS.add).
+// EVERY NUMBER IS A LEVER ROW: the kind's hpPpm, blowPpm, hitPm, armorPm, floorCapPm, rampPm and rampCapPm (BOSS_KINDS.hall, BOSS_KINDS.add).
 // A hall with the switch off, and every other hunt, reads exactly what it always read.
 //
 //   hallFormulaOn(groundId)        is ground `groundId` a hall room whose hall's switch is on?
@@ -58,7 +58,9 @@ export function hallRow(row, groundId) {
   if (!r || !kind) return null;
   const s = formulaStats({ level: row.level, role: 'kind:' + kind, tier: row.tier, floor: r.floor, fit: r.ground.groupFit || 'party', ground: r.ground.hunt },
     { roles: ROLES });
-  return Object.freeze({ ...row, hp: s.hp, atk: s.atk, aim: s.aim, evasion: s.evasion, def: s.def, formula: 'hall' });
+  /* HIS ARMOR is his kind's (BOSS_KINDS `armorPm`), a share of a hero's blow as on a hunting ground, and his health is written net of it */
+  const armorPm = BOSS_KINDS[kind].armorPm;
+  return Object.freeze({ ...row, hp: Math.max(1, Math.round((s.hp * (1000 - armorPm)) / 1000)), armorPm, atk: s.atk, aim: s.aim, evasion: s.evasion, def: s.def, formula: 'hall' });
 }
 
 /* (ground, base) -> table: the unscaled catalogue's once a ground; any other base is built fresh */

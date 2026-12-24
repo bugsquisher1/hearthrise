@@ -102,7 +102,7 @@ export const DETAILS = {
   crit_chance: 'Szansa na trafienie krytyczne',
   damage_healing: 'Obrażenia i leczenie',
   damage_reduction: 'Redukcja obrażeń',
-  strength_tip: 'Zwiększa obrażenia tylko w Salach, Płonącej Wieży i Katakumbach.',
+  strength_tip: 'Zwiększa obrażenia tylko przeciw wyzwanym bossom.',
   equip_on: 'Załóż na postać {hero}',
   replace: 'Zastąp: {item}',
   sell_one: 'Sprzedaj jeden',

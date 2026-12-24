@@ -10,8 +10,8 @@
 //   character_sheet { level, max_hp, max_mana, bestiary: { slain, total }, fresh,
 //                     combat: <the engine's sheet while fresh, else null>, computed_at }
 //     combat        { role, weapon_type, level, max_hp, max_mana, regen_pct, move_speed,
-//                     damage: { min, max } (on a hunting ground), damage_halls: { min, max } (Halls, the Tower,
-//                     the Catacombs: the old formula), accuracy_pct, crit_pct, defence, set,
+//                     damage: { min, max } (on a hunting ground), damage_halls: { min, max } (called
+//                     bosses: the old formula), accuracy_pct, crit_pct, defence, set,
 //                     dodge_pct, absorb_pct, ward (the armour's mitigation, ruling K7),
 //                     xp: { perks, buffs, combat } }
 //   outfit          { worn: id | null, base: { head, body, legs, feet } dye indices | {}, owned: [id] }

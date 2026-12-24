@@ -107,6 +107,7 @@ export function whyWords(v, block, n, id) {
     case 'level': return t('roads.requires_level', { level: block.level });
     case 'roads': return t('roads.roads_chosen');
     case 'pick': return t('roads.requires', { what: pickName(id, block.at) });
+    case 'choose': return t('roads.choose_one');
     case 'full': return t('roads.all_ranks_used', { n: ROAD_RULES.hearthPoints });
     case 'ranks': return t('roads.requires', { what: t('roads.rank_of', { name: roadOf(id).n, n: 9 }) });
     default: return '';

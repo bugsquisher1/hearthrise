@@ -7,7 +7,9 @@
 //
 //   scratchOf(cs), fresh(sc)      a hero's scratch, and what every opening starts from
 //   actTalents(ctx, sc, v, action, el, repaint, o)      one press; true when it was the window's. o: { learned(sc, v, press) after a learned one,
-//                                 field() the name typed for a saved build }
+//                                 field() the name typed for a saved build, board: a press on the picked rank again learns it }
+// ON THE BOARD a + spends one point at once, and so does a press on the rank already picked. Neither ever chooses between two Talents or takes a Vow:
+// those are pressed for in the panel, and a Vow asks first.
 // ════════════════════════════════════════════════════════════════════════
 import { ROAD_RULES, STEPS } from '../../../data/roads.js';
 import '../../../data/text/late/roads.js';
@@ -15,12 +17,12 @@ import { t } from '../../../render/player-text.js';
 import { cleanBuild } from '../../../core/roads.js';
 import { deleteBuild, learnTalents, readBuilds, resetTalents, saveBuild, setTalentAuto, useBuild } from '../../../session/talent-intents.js';
 import { refusalText, runIntent } from '../../intent-words.js';
-import { atRank, commits, FULL, ranksOn, viewOf, withBoth, without } from './reading.js';
-import { pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
+import { atRank, commits, FULL, VOW, ranksOn, stepsOn, viewOf, withBoth, without } from './reading.js';
+import { onBoard, pickOf, pressOf, rankSel, roadSel, stepSel } from './panel.js';
 import { followed, quoteOf, savedRow } from './pops.js';
 
 const SCRATCH = new WeakMap();
-const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'talent', plan: null, pop: null, follow: null, commit: null, builds: null, buildsWhy: '', build: null, pulse: null, msg: '' });
+const START = Object.freeze({ view: null, weapon: null, sel: null, pick: null, side: 'talent', plan: null, pop: null, follow: null, commit: null, builds: null, buildsWhy: '', build: null, pulse: null, pickedAt: 0, msg: '' });
 export function scratchOf(cs) {
   let sc = SCRATCH.get(cs);
   if (!sc) { sc = { ...START, pending: false }; SCRATCH.set(cs, sc); }
@@ -38,13 +40,16 @@ export function askOnce(v, sc) {
 
 const shut = (sc) => Object.assign(sc, { pop: null, commit: null, build: null });
 const pick = (sc, sel) => Object.assign(sc, { sel, pick: null, side: 'talent' });
+/* a double-click is one pick: the press that picked a rank never also learns it */
+const DOUBLE_MS = 400;
 const spent = (r) => (r.spent ? t('roads.points_spent', { count: r.spent }) : '');
 /* the plan with weapon type `v.weapon` (and the Hearth) as `b` has it */
 const plan = (sc, v, b) => { sc.plan = { ...sc.plan, weapons: { ...sc.plan.weapons, [v.weapon]: { steps: b.steps, picks: b.picks, both: b.both, bonus: b.bonus } }, hearth: b.hearth }; };
 
-/* where the pick goes once a press is learned: on to the next step of the Road, or the next rank */
+/* where the pick goes once a press is learned: on to the next step of the Road, or the next rank; a picked Road stays picked */
 function onward(sc, p) {
-  if (p.kind === 'step') pick(sc, p.k + 1 < FULL ? stepSel(p.id, p.k + 1) : roadSel(p.id));
+  if (pickOf(sc.sel).kind === 'r') sc.pick = null;
+  else if (p.kind === 'step') pick(sc, p.k + 1 < FULL ? stepSel(p.id, p.k + 1) : roadSel(p.id));
   else if (p.kind === 'rank') pick(sc, rankSel(p.id, Math.min(ROAD_RULES.hearthMax, p.to + 1)));
   else sc.pick = null;
 }
@@ -61,7 +66,17 @@ function drop(sc, v) {
   const { kind, id, n } = pickOf(sc.sel), at = ranksOn(v.b, id);
   if (kind === 's') plan(sc, v, without(v.b, id, n));
   else if (kind === 'h') plan(sc, v, atRank(v.b, id, n <= at && n > 0 ? n - 1 : at - 1));
+  else if (!v.b.bonus[id]) plan(sc, v, without(v.b, id, stepsOn(v.b, id) - 1));
   else plan(sc, v, cleanBuild({ ...v.b, bonus: { ...v.b.bonus, [id]: (v.b.bonus[id] || 0) - 1 } }));
+}
+
+/* the picked talent's press: learned at once, or asked about first */
+function take(ctx, sc, v, repaint, o) {
+  const p = pressOf(v, sc), asks = p && p.kind === 'step' && !v.plan ? (p.k === VOW ? 'vow' : commits(v, p.id, p.k) ? 'commit' : null) : null;
+  if (!p || p.block) return;
+  if (!asks) { learn(ctx, sc, v, p, repaint, o); return; }
+  Object.assign(sc, { pop: asks, commit: p.id });
+  repaint();
 }
 
 /** One press; true when it was the window's. */
@@ -77,15 +92,24 @@ export function actTalents(ctx, sc, v, action, el, repaint, o) {
       return true;
     }
     case 'tl-side': sc.side = el.getAttribute('data-side'); repaint(); return true;
-    case 'tl-pick': shut(sc); pick(sc, el.getAttribute('data-sel')); repaint(); return true;
-    case 'tl-option': sc.pick = el.getAttribute('data-pick'); repaint(); return true;
-    case 'tl-take': {
-      const p = pressOf(v, sc);
-      if (!p || p.block) return true;
-      if (p.kind === 'step' && commits(v, p.id, p.k)) Object.assign(sc, { pop: 'commit', commit: p.id }); else { learn(ctx, sc, v, p, repaint, o); return true; }
+    case 'tl-pick': {
+      const sel = el.getAttribute('data-sel'), again = !!o.board && sc.sel === sel && sc.side === 'talent' && !sc.pop, now = Date.now();
+      if (again && onBoard(v, pressOf(v, sc))) { if (now - sc.pickedAt > DOUBLE_MS) take(ctx, sc, v, repaint, o); return true; }
+      shut(sc);
+      if (!again) { pick(sc, sel); sc.pickedAt = now; }
       repaint();
       return true;
     }
+    case 'tl-add': {
+      const sel = el.getAttribute('data-sel');
+      if (sc.pending) return true;
+      shut(sc);
+      if (sc.sel !== sel || sc.side !== 'talent') pick(sc, sel);
+      if (onBoard(v, pressOf(v, sc))) take(ctx, sc, v, repaint, o); else repaint();
+      return true;
+    }
+    case 'tl-option': sc.pick = el.getAttribute('data-pick'); repaint(); return true;
+    case 'tl-take': take(ctx, sc, v, repaint, o); return true;
     case 'tl-commit': { const p = pressOf(v, sc); shut(sc); if (p && !p.block) learn(ctx, sc, v, p, repaint, o); else repaint(); return true; }
     case 'tl-both': { const { id, n } = pickOf(sc.sel); learn(ctx, sc, v, { kind: 'both', id, k: n, build: withBoth(v.b, id, STEPS[n]) }, repaint, o); return true; }
     case 'tl-drop': drop(sc, v); sc.pick = null; repaint(); return true;

@@ -115,6 +115,7 @@ export const HUNTS_TEXT = Object.freeze({
   tab_creatures: 'Creatures',
   tab_loot: 'Loot',
   tab_prepare: 'Preparation',
+  tab_boss: 'Boss',
   head_gear: 'Equipment',
   head_materials: 'Materials',
   /* the loot rows past the first few (hunt-detail.js LOOT_SHOWN): {count} more, the press that lists them */

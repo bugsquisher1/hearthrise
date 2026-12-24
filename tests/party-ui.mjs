@@ -3701,7 +3701,7 @@ const PAGE_MUTANTS = [
   ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? [t('hunts.party_left'", "false ? [t('hunts.party_left'"],
   ['the second press still sends one hero alone (UI-BRING)', 'src/shell/windows/hunts.js', 'if (ask && ask.bring && !alone) {', 'if (false) {'],
   ['Enter alone is never offered (UI-BRING)', 'src/shell/windows/hunts.js', "'hidden', !(armed && ask.bring));", "'hidden', true);"],
-  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go);", 'false) return;'],
+  ['a press brings the heroes and never starts (UI-BRING)', 'src/shell/windows/hunts.js', "go && !go.disabled) renderHunts.act(ctx, body, 'enter', ev, go, repaint);", 'false) return;'],
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter Anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],

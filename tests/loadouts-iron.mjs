@@ -344,10 +344,10 @@ async function names(open, shot, fails) {
   if ((await pop('more')).open) fails.push('LD-9 the Action Bar\'s More panel stays open behind Settings');
   await page.keyboard.press('Escape'); await page.waitForTimeout(250);
   await openWin(page, 'h', 'hunts');
-  const go = W.replace('hunt-prep', 'hunts') + '[data-hs-act="go-prep"]';
+  const go = '.rdy [data-hs-act="go-prep"]', ready = '[data-hs-win="hunts"] [data-hs-act="to-ready"]';
+  await wait(page, (q) => !!document.querySelector(q), ready);
+  await page.click(ready).catch(() => {});
   await wait(page, (q) => !!document.querySelector(q), go);
-  const prep = page.locator('[data-hs-win="hunts"] [role="tab"]', { hasText: 'Preparation' });
-  if (await prep.count()) await prep.first().click();
   if (!await page.locator(go).count()) fails.push('LD-9 Hunts has no way to edit the loadouts it lists');
   else {
     await page.locator(go).first().click();
@@ -729,7 +729,7 @@ const MUTANTS = [
   ['LD-8 Loadouts is drawn for everyone', 'src/shell/windows/social-iron/door.js', 'uiIron(', '!uiIron('],
   ['LD-10 Configure Action opens beside the loadout', 'src/styles/iron-loadouts.css', '> .hs-win-body:not(.is-page):not([hidden]) {', '> .hs-win-body:not(.is-page) {'],
   ['LD-9 the Action Bar still says Hunt prep', 'src/shell/widgets/action-bar.js', "prepName(iron ? t('windows.loadouts') : PREP.label));", 'prepName(PREP.label));'],
-  ['LD-9 Hunts has no door', 'src/shell/windows/hunt-iron-page.js', "act: 'go-prep'", "act: 'go-nowhere'"],
+  ['LD-9 Hunts has no door', 'src/shell/windows/hunt-ready-hero.js', "act: 'go-prep'", "act: 'go-nowhere'"],
   ['LD-2 the rules look live under New Loadout', DIR + 'loadouts.js', 'off = sc.pending || s.form, blank', 'off = sc.pending, blank'],
   ['LD-5 what the hunt carries is not listed once the bag has none', 'src/shell/carry-in.js', '  return rows.concat(only).sort(', '  return rows.sort('],
   ['LD-9 the X keeps the old name', 'src/shell/window-head.js', '{ title: own || row.label }));', '{ title: row.label }));'],

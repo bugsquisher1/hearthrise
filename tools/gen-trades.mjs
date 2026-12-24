@@ -43,6 +43,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1063-trade-formulas-catalogue is APPLIED history; 1258-new-grounds-trade-formulas-catalogue (lane/v0312-grounds, 2026-12-14): the trade ground bands of Bellstone Cut,
@@ -224,7 +225,8 @@ const FUNS = [
 ];
 const TABLES = ['hr_trade_levers', 'hr_trade_kinds', 'hr_trade_xp', 'hr_trade_recipes', 'hr_trade_ground_bands'];
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const L = r.lever;
   const cols = Object.keys(L);
   const kindRows = r.kinds.map((k) => `  (${lit(k.id)}, ${lit(k.trade)}, ${lit(k.stage)}, ${lit(k.line)}, ${k.opens}, ${lit(k.ships)}, ${lit(k.rolls)}, ${k.lifePm}, ${k.final}, ${k.workUh}, ${k.ownUh}, `

@@ -30,6 +30,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1098-hall-works-catalogue is APPLIED history; 1330-works-drawn-hall-works-catalogue (lane/levels-19-31, 2026-12-17): the works the home draws, 10 rows. */
@@ -74,7 +75,8 @@ export function rowsOf(d) {
   return { rows, pins, stepMax: d.stepMax, wageTop: d.wage(d.stepMax) };
 }
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const values = r.rows.map((w) => `  (${w.ordinal}, ${w.hoursPm})`).join(',\n');
   const digest = r.rows.map((w) => w.ordinal + ':' + w.hoursPm).join(',');
   const pinValues = r.pins.map((p) => `    (${p.L}, ${p.k}, ${p.price}::bigint)`).join(',\n');

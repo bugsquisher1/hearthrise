@@ -37,6 +37,7 @@ import { WORLD_BOSS_HUNTS } from '../src/data/world-boss.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { isMain } from '../tests/_is-main.mjs';
 import { wholeViewOrRerun } from './pack/whole.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 2026-10-20 and 2026-10-24-hunts-catalogue.generated.sql are APPLIED history (the Sewer hunt
@@ -129,7 +130,8 @@ export function huntRows(hunts, monsters) {
 }
 
 /* A STAGED hunt (hunts.js `staged`: built, art pending) is not served: hr_hunts never names it. */
-export function render(hunts = [...OPEN_HUNTS, ...CALLED_HUNTS, ...OPEN_HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS, ...WORLD_BOSS_HUNTS], monsters = MONSTERS) {
+export function render(...a) { return guardLists(renderRaw(...a), OUT_NAME); }
+function renderRaw(hunts = [...OPEN_HUNTS, ...CALLED_HUNTS, ...OPEN_HALL_HUNTS, ...TRAINING_HUNTS, ...TOWER_HUNTS, ...WORLD_BOSS_HUNTS], monsters = MONSTERS) {
   const r = huntRows(hunts, monsters);
   /* THE TOWER'S DOOR FIRST (2027-04-24-tower-climb.sql): its hunt is in hr_hunts only where hr_hunt_admit already sends it to hr_tower_start */
   const towers = hunts.filter((h) => h.tower === true).map((h) => `'${h.id}'`);

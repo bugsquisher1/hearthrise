@@ -25,6 +25,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { TOWER_RULES, RUN_GROUNDS, validateTower, validateRunGrounds } from '../src/data/tower.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
 import { towerXpMax, towerLevelOf } from '../src/core/hunt/tower.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue.
@@ -71,7 +72,8 @@ export function catalogueRows({ rules = RUN_GROUNDS[TOWER_RULES.hunt], runs = RU
 
 const lit = (v) => (v === null || v === undefined ? 'null' : "'" + String(v).replace(/'/g, "''") + "'");
 
-export function build(input) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_NAME); }
+function buildRaw(input) {
   const { rules: R, rows, floors } = catalogueRows(input);
   const values = floors.map((f) => `  (${f.floor}, ${f.level}, ${f.xp})`).join(',\n');
   const ruleRows = rows.map((r) => `  (${r.isTower ? 'true' : 'null'}, ${lit(r.hunt)}, ${r.roomMin}, ${r.landingEvery}, ${r.floorLimitMs}, ${r.landingLimitMs}, ${r.stairMs}, ${r.floorTop}, ${r.minLevel}, ${lit(r.family)}, ${lit(r.wing)}, ${lit(r.name)}, ${lit(r.keeper)}, ${lit(r.board)}, ${lit(r.boardParty)})`).join(',\n');

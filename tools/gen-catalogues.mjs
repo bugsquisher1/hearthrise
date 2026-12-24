@@ -33,6 +33,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { basename } from 'node:path';
 import { wholeViewOrRerun } from './pack/whole.mjs';
 import { HELD, PENDING } from './lib/cut-places.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 /* DEMOLITION REGEN (2026-10-14): the catalogue is emitted into a NEW, LAST-registered
@@ -2503,6 +2504,8 @@ end $$;
 // ── 5. Write or check ────────────────────────────────────────────────────
 /* GROUND PACKS: a whole file carries the base and the folded packs only (tools/pack/whole.mjs), so a new pack re-issues nothing */
 wholeViewOrRerun(import.meta.url, basename(OUT));
+/* a whole list refuses to erase another branch's rows (tools/lib/whole-list.mjs) */
+const out = (path, text) => guardLists(text, basename(path));
 const CHECK = process.argv.includes('--check');
 if (CHECK) {
   const existing = await readFile(OUT, 'utf8').catch(() => null);
@@ -2517,7 +2520,7 @@ if (CHECK) {
   // A guard that cries wolf on a whole platform is a guard people learn to skip,
   // which is worse than not having it. Content is what this check is about.
   const norm = (s) => s.replace(/\r\n/g, '\n');
-  if (norm(existing) !== norm(sql)) {
+  if (norm(existing) !== norm(out(OUT, sql))) {
     console.error('catalogue drift: src/data/*.js no longer matches the generated SQL.');
     console.error(`  expected digest ${DIGEST}`);
     console.error('  Run: node tools/gen-catalogues.mjs   (and re-apply the migration)');
@@ -2532,7 +2535,7 @@ if (CHECK) {
       + 'Run: node tools/gen-catalogues.mjs');
     process.exit(1);
   }
-  if (norm(existingBuffs) !== norm(sqlItemBuffs)) {
+  if (norm(existingBuffs) !== norm(out(OUT_ITEM_BUFFS, sqlItemBuffs))) {
     console.error('item-buff catalogue drift: the `buff` blocks in src/data/items.js no longer match '
       + 'the generated SQL.');
     console.error(`  expected digest ${BUFF_DIGEST}`);
@@ -2548,7 +2551,7 @@ if (CHECK) {
       + 'Run: node tools/gen-catalogues.mjs');
     process.exit(1);
   }
-  if (norm(existingRoomPerks) !== norm(sqlRoomPerks)) {
+  if (norm(existingRoomPerks) !== norm(out(OUT_ROOM_PERKS, sqlRoomPerks))) {
     console.error('room-perk catalogue drift: src/data/perks.js no longer matches the generated SQL.');
     console.error(`  expected digest ${ROOM_PERK_DIGEST}`);
     console.error('  Run: node tools/gen-catalogues.mjs   (and re-apply the migration)');
@@ -2556,7 +2559,7 @@ if (CHECK) {
   }
   // THE FIFTH FILE, same rigour, reported SEPARATELY: a stale role-default row would show a bar setting the engine does not play.
   const existingRoleDefaults = await readFile(OUT_ROLE_DEFAULTS, 'utf8').catch(() => null);
-  if (existingRoleDefaults === null || norm(existingRoleDefaults) !== norm(sqlRoleDefaults)) {
+  if (existingRoleDefaults === null || norm(existingRoleDefaults) !== norm(out(OUT_ROLE_DEFAULTS, sqlRoleDefaults))) {
     console.error(`role-default catalogue drift: ${OUT_ROLE_DEFAULTS} ${existingRoleDefaults === null ? 'is missing' : 'no longer matches src/core/hunt/roles.js defaultSettings'}.`);
     console.error(`  expected digest ${ROLE_DEFAULTS_DIGEST}`);
     console.error('  Run: node tools/gen-catalogues.mjs   (and re-apply the migration)');
@@ -2564,7 +2567,7 @@ if (CHECK) {
   }
   // THE SIXTH FILE, same rigour, reported SEPARATELY: a stale row would strike a spell the engine casts, or leave one it cannot.
   const existingRuneSpells = await readFile(OUT_RUNE_SPELLS, 'utf8').catch(() => null);
-  if (existingRuneSpells === null || norm(existingRuneSpells) !== norm(sqlRuneSpells)) {
+  if (existingRuneSpells === null || norm(existingRuneSpells) !== norm(out(OUT_RUNE_SPELLS, sqlRuneSpells))) {
     console.error(`rune-spell catalogue drift: ${OUT_RUNE_SPELLS} ${existingRuneSpells === null ? 'is missing' : 'no longer matches src/data/runes.js + abilities.js'}.`);
     console.error(`  expected digest ${RUNE_SPELLS_DIGEST}`);
     console.error('  Run: node tools/gen-catalogues.mjs   (and re-apply the migration)');
@@ -2572,7 +2575,7 @@ if (CHECK) {
   }
   // THE SEVENTH FILE, same rigour, reported SEPARATELY: a stale line would pay a kit the data no longer holds.
   const existingKitLines = await readFile(OUT_KIT_LINES, 'utf8').catch(() => null);
-  if (existingKitLines === null || norm(existingKitLines) !== norm(sqlKitLines)) {
+  if (existingKitLines === null || norm(existingKitLines) !== norm(out(OUT_KIT_LINES, sqlKitLines))) {
     console.error(`kit-line catalogue drift: ${OUT_KIT_LINES} ${existingKitLines === null ? 'is missing' : 'no longer matches src/data/start-kit.js'}.`);
     console.error(`  expected digest ${KIT_LINES_DIGEST}`);
     console.error('  Run: node tools/gen-catalogues.mjs   (and re-apply the migration)');
@@ -2580,7 +2583,7 @@ if (CHECK) {
   }
   // THE EIGHTH FILE, same rigour, reported SEPARATELY: a stale row would grant recruits at a Level or in a job the data no longer says.
   const existingRecruits = await readFile(OUT_RECRUITS, 'utf8').catch(() => null);
-  if (existingRecruits === null || norm(existingRecruits) !== norm(sqlRecruits)) {
+  if (existingRecruits === null || norm(existingRecruits) !== norm(out(OUT_RECRUITS, sqlRecruits))) {
     console.error(`recruit catalogue drift: ${OUT_RECRUITS} ${existingRecruits === null ? 'is missing' : 'no longer matches src/data/recruits.js'}.`);
     console.error(`  expected digest ${RECRUITS_DIGEST}`);
     console.error('  Run: node tools/gen-catalogues.mjs   (and re-apply the migration)');
@@ -2588,7 +2591,7 @@ if (CHECK) {
   }
   // THE NINTH FILE, same rigour, reported SEPARATELY: a stale row would give a hero with no armor a weight its role does not call for.
   const existingRoleWeights = await readFile(OUT_ROLE_WEIGHTS, 'utf8').catch(() => null);
-  if (existingRoleWeights === null || norm(existingRoleWeights) !== norm(sqlRoleWeights)) {
+  if (existingRoleWeights === null || norm(existingRoleWeights) !== norm(out(OUT_ROLE_WEIGHTS, sqlRoleWeights))) {
     console.error(`role-weight catalogue drift: ${OUT_ROLE_WEIGHTS} ${existingRoleWeights === null ? 'is missing' : 'no longer matches src/data/hunt-roles.js WEIGHT_FOR_ROLE'}.`);
     console.error(`  expected digest ${ROLE_WEIGHTS_DIGEST}`);
     console.error('  Run: node tools/gen-catalogues.mjs   (and re-apply the migration)');
@@ -2603,29 +2606,29 @@ if (CHECK) {
   console.log(`item buffs in sync (${itemBuffs.length} foods, digest ${BUFF_DIGEST.slice(0, 12)}…)`);
   console.log(`room perks in sync (${roomPerks.length} rungs, digest ${ROOM_PERK_DIGEST.slice(0, 12)}…)`);
 } else {
-  await writeFile(OUT, sql, 'utf8');
+  await writeFile(OUT, out(OUT, sql), 'utf8');
   console.log(`wrote ${OUT}`);
   console.log(`  ${items.length} items · ${itemSlots.length} slot pairs · ${activities.length} activities`);
   console.log(`  digest ${DIGEST}`);
-  await writeFile(OUT_ITEM_BUFFS, sqlItemBuffs, 'utf8');
+  await writeFile(OUT_ITEM_BUFFS, out(OUT_ITEM_BUFFS, sqlItemBuffs), 'utf8');
   console.log(`wrote ${OUT_ITEM_BUFFS}`);
   console.log(`  ${itemBuffs.length} buff foods · types ${BUFF_TYPES.join(', ')}`);
   console.log(`  digest ${BUFF_DIGEST}`);
-  await writeFile(OUT_ROOM_PERKS, sqlRoomPerks, 'utf8');
+  await writeFile(OUT_ROOM_PERKS, out(OUT_ROOM_PERKS, sqlRoomPerks), 'utf8');
   console.log(`wrote ${OUT_ROOM_PERKS}`);
   console.log(`  ${roomPerks.length} rung payloads · rooms ${ROOM_IDS.join(', ')}`);
   console.log(`  digest ${ROOM_PERK_DIGEST}`);
-  await writeFile(OUT_ROLE_DEFAULTS, sqlRoleDefaults, 'utf8');
+  await writeFile(OUT_ROLE_DEFAULTS, out(OUT_ROLE_DEFAULTS, sqlRoleDefaults), 'utf8');
   console.log(`wrote ${OUT_ROLE_DEFAULTS}`);
   console.log(`  ${ROLE_IDS.length} roles · digest ${ROLE_DEFAULTS_DIGEST}`);
-  await writeFile(OUT_RUNE_SPELLS, sqlRuneSpells, 'utf8');
-  await writeFile(OUT_RECRUITS, sqlRecruits, 'utf8');
+  await writeFile(OUT_RUNE_SPELLS, out(OUT_RUNE_SPELLS, sqlRuneSpells), 'utf8');
+  await writeFile(OUT_RECRUITS, out(OUT_RECRUITS, sqlRecruits), 'utf8');
   console.log(`wrote ${OUT_RECRUITS}`);
   console.log(`  ${recruitJobs.length} jobs · ${recruitNames.length} names · digest ${RECRUITS_DIGEST}`);
-  await writeFile(OUT_KIT_LINES, sqlKitLines, 'utf8');
+  await writeFile(OUT_KIT_LINES, out(OUT_KIT_LINES, sqlKitLines), 'utf8');
   console.log(`wrote ${OUT_KIT_LINES}`);
   console.log(`  ${kitLines.length} kit lines · digest ${KIT_LINES_DIGEST}`);
-  await writeFile(OUT_ROLE_WEIGHTS, sqlRoleWeights, 'utf8');
+  await writeFile(OUT_ROLE_WEIGHTS, out(OUT_ROLE_WEIGHTS, sqlRoleWeights), 'utf8');
   console.log(`wrote ${OUT_ROLE_WEIGHTS}`);
   console.log(`  ${roleWeights.length} roles · digest ${ROLE_WEIGHTS_DIGEST}`);
   console.log(`wrote ${OUT_RUNE_SPELLS}`);

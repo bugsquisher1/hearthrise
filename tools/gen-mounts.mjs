@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { MOUNTS } from '../src/data/mounts.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 export const OUT_NAME = '1617-mounts-dear-catalogue.generated.sql';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'supabase', 'migrations', OUT_NAME);
@@ -37,7 +38,8 @@ export function rowsOf(mounts) {
   return mounts.map((m, k) => ({ mount: m.id, ordinal: k, price: m.price }));
 }
 
-export function buildSql(rows) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(rows) {
   const digest = rows.map((r) => `${r.ordinal}:${r.mount}:${r.price}`).join(',');
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE TOWN MOUNTS' CATALOGUE  (GENERATED — DO NOT EDIT)

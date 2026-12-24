@@ -42,6 +42,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1055 made the tables (applied or staged, it is history now); lane/r10-more-grounds's grounds and bands were 1061
@@ -216,7 +217,8 @@ function deepRulesOf(data, core) {
 
 const lit = (x) => String(x);
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const R = r.rules;
   const stanceValues = r.stances.map((s) => `  ('${s.id}', ${s.rank}, ${s.fall}, ${s.clean}, '${s.after}', ${s.breakOff})`).join(',\n');
   const groundValues = r.ground.map((g) => `  ('${g.id}', ${g.ref}, ${g.floor}, ${g.sharePm}, ${g.coinPm}, ${g.killXpPm}, ${g.bossXpPm}, ${g.top}, ${g.deep})`).join(',\n');

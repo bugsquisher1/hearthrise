@@ -40,6 +40,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1156-signature-drops-catalogue is APPLIED history; 1302-six-grounds-signature-drops-catalogue (v0.3.20, 2026-12-17): the Tanyards, the Lime Kilns, Sallow Moss, the Cobalt Delvings, the Charwood and Gallowgate open. */
@@ -330,8 +331,8 @@ end $mig$;
 `;
 }
 
-export async function generate(root = ROOT) { return buildSql(rowsOf(await load(root))); }
-export async function generateChest(root = ROOT) { const d = await load(root); return buildChestSql(chestRowsOf(d), d); }
+export async function generate(root = ROOT) { return guardLists(buildSql(rowsOf(await load(root))), OUT_NAME); }
+export async function generateChest(root = ROOT) { const d = await load(root); return guardLists(buildChestSql(chestRowsOf(d), d), OUT_CHEST_NAME); }
 
 async function selftest() {
   const base = await load(ROOT);
@@ -379,7 +380,7 @@ async function selftest() {
 if (isMain(import.meta.url)) {
   if (process.argv.includes('--selftest')) await selftest();
   else {
-    const files = [[OUT, OUT_NAME, await generate()], [OUT_CHEST, OUT_CHEST_NAME, await generateChest()], [OUT_FUSE, OUT_FUSE_NAME, buildFuseSql()]];
+    const files = [[OUT, OUT_NAME, await generate()], [OUT_CHEST, OUT_CHEST_NAME, await generateChest()], [OUT_FUSE, OUT_FUSE_NAME, guardLists(buildFuseSql(), OUT_FUSE_NAME)]];
     if (process.argv.includes('--check')) {
       for (const [path, name, sql] of files) {
         const have = await readFile(path, 'utf8').catch(() => '');

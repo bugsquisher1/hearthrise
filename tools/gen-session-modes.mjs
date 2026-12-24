@@ -38,6 +38,7 @@ import { SESSION_MODES, DEFAULT_SESSION_MODE, validateSessionModes } from '../sr
 import { OPEN_GROUNDS, CALLED_GROUNDS, OPEN_HALL_GROUNDS, TRAINING_GROUNDS, TOWER_GROUNDS } from '../src/data/hunt-grounds.js';
 import { WORLD_BOSS, WORLD_BOSS_GROUNDS } from '../src/data/world-boss.js';
 import { TOWER_RULES, RUN_GROUNDS } from '../src/data/tower.js';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* Once this file is APPLIED it is history: a changed row moves OUT_NAME to a forward file, like every generated catalogue. */
@@ -78,7 +79,8 @@ export function catalogueRows({ modes = SESSION_MODES, def = DEFAULT_SESSION_MOD
 const lit = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const bool = (b) => (b ? 'true' : 'false');
 
-export function build(input) {
+export function build(...a) { return guardLists(buildRaw(...a), OUT_NAME); }
+function buildRaw(input) {
   const r = catalogueRows(input);
   const def = r.modes.find((m) => m.isDefault);
   const ids = r.modes.map((m) => lit(m.id)).join(', ');

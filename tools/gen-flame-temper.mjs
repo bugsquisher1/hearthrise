@@ -19,6 +19,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 import { wholeViewOrRerun, foldedPacks } from './pack/whole.mjs';
 import { packIds, GROUNDS_DIR } from './pack/files.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* lane/gear-phase-b (2026-11-23) moved it to 1069: the step tiers' 124 pieces join hr_item_levels. A forward file carrying 1063 (STAGED) whole: its rows
@@ -181,7 +182,8 @@ export function rowsOf(d) {
   };
 }
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const { F, T, I, P, C, G } = r;
   const values = (rows, f) => rows.map(f).join(',\n');
   const keeps = JSON.stringify(F.stokeKeeps);

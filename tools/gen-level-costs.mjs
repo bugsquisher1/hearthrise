@@ -38,6 +38,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1063 was the first cut (applied history); lane/newcomer-pace's Levels 1-9 hours (core-model.js LEVEL_HOURS.firstS 36 -> 20: a death's
@@ -113,7 +114,8 @@ export function rowsOf(d) {
 
 const nul = (v) => (v === null ? 'null' : String(v));
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const R = r.row;
   const deathValues = r.deathPins.map((p) => `    (${p.L}, ${p.pm}, ${p.x}::bigint, ${p.hours}::bigint, ${p.engine}::bigint, ${p.bound}::bigint)`).join(',\n');
   const blessValues = r.blessPins.map((p) => `    (${p.L}, ${nul(p.price)}::bigint)`).join(',\n');

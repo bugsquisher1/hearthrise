@@ -31,6 +31,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1081-bench-cut-store-terms-catalogue (lane/bench-cut-assembled, 2026-11-29; 09 4.17): a FORWARD FILE carrying 1061 (STAGED, frozen at the
@@ -94,7 +95,8 @@ export function rowsOf(data) {
 
 const sq = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const values = r.rows.map((x) => `  (${sq(x.id)}, ${sq(x.line)}, '${String(x.coef)}'::float8, ${x.amount}, ${x.per}, ${x.floor})`).join(',\n');
   const groundValues = r.grounds.map((g) => `  (${sq(g.hunt)}, ${g.refWageStep})`).join(',\n');
   const pinValues = r.pins.map((p) => `    (${sq(p.id)}, ${p.s}, ${p.price}::bigint)`).join(',\n');

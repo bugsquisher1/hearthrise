@@ -32,6 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1799-tools-wear-from-benches-catalogue is APPLIED history; 2391-early-goods-benches-catalogue (09 4.23, the owner 2026-12-24): the second tiers take first-band goods. */
@@ -360,7 +361,7 @@ async function selftest() {
 if (isMain(import.meta.url)) {
   if (process.argv.includes('--selftest')) process.exit(await selftest());
   const d = await load(ROOT);
-  const files = [[OUT, OUT_NAME, buildSql(rowsOf(d))], [TOOLS_OUT, TOOLS_OUT_NAME, buildToolsSql(toolRowsOf(d))], [FITS_OUT, FITS_OUT_NAME, buildFitsSql(fitRowsOf(d))]];
+  const files = [[OUT, OUT_NAME, guardLists(buildSql(rowsOf(d)), OUT_NAME)], [TOOLS_OUT, TOOLS_OUT_NAME, guardLists(buildToolsSql(toolRowsOf(d)), TOOLS_OUT_NAME)], [FITS_OUT, FITS_OUT_NAME, guardLists(buildFitsSql(fitRowsOf(d)), FITS_OUT_NAME)]];
   for (const [path, name, sql] of files) {
     if (!process.argv.includes('--check')) { await writeFile(path, sql); console.log('wrote ' + name); continue; }
     const have = (await readFile(path, 'utf8').catch(() => '')).replace(/\r/g, '');

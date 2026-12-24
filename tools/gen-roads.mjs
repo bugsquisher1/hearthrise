@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { guardLists } from './lib/whole-list.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT_NAME = '2625-javelin-roads-catalogue.generated.sql';
@@ -58,7 +59,8 @@ export function rowsOf(d) {
 const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const texts = (a) => 'array[' + a.map(q).join(', ') + ']::text[]';
 
-export function buildSql(r) {
+export function buildSql(...a) { return guardLists(buildSqlRaw(...a), OUT_NAME); }
+function buildSqlRaw(r) {
   const R = r.rules;
   return `-- ════════════════════════════════════════════════════════════════════════
 -- Hearthrise — THE TALENTS' SERVER CATALOGUE  (GENERATED — DO NOT EDIT)

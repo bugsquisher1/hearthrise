@@ -56,7 +56,7 @@ export const SEQ_NAME = /^(\d{4,})-([a-z][a-z0-9_]*(?:-[a-z0-9_]+)*)(\.generated
 /** A history name: every file the converter froze (YYYY-MM-DD-…). New files may not take this shape. */
 export const HISTORY_NAME = /^\d{4}-\d{2}-\d{2}-[A-Za-z0-9._-]+\.sql$/;
 
-const SIDECAR_KEYS = new Set(['seq', 'note', 'pre_schema', 'excluded', 'retired']);
+const SIDECAR_KEYS = new Set(['seq', 'note', 'pre_schema', 'excluded', 'retired', 'cuts']);   // cuts: the rows a whole list drops on purpose (tools/lib/whole-list.mjs)
 
 export const noteFileOf = (file) => `${file}.json`;
 export const seqOfName = (file) => { const m = SEQ_NAME.exec(file); return m ? Number(m[1]) : null; };
@@ -288,7 +288,7 @@ export function applyOrderAt(rev, root = ROOT) {
 /** One sidecar, in a fixed key order so a flip is a one-line diff. */
 export function sidecarText(sc) {
   const out = {};
-  for (const k of ['seq', 'pre_schema', 'excluded', 'retired', 'note']) if (sc[k] !== undefined) out[k] = sc[k];
+  for (const k of ['seq', 'pre_schema', 'excluded', 'retired', 'cuts', 'note']) if (sc[k] !== undefined) out[k] = sc[k];
   return `${JSON.stringify(out, null, 2)}\n`;
 }
 export function readSidecar(root, file) {

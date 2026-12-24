@@ -134,6 +134,7 @@
 //  the snapshot db-replay's verify builds: a cold replay there and here alike.
 // ════════════════════════════════════════════════════════════════════════
 
+import { newerListHolds } from '../tools/lib/whole-list.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -1114,11 +1115,16 @@ async function secondApply(db, tail) {
   const files = new Map(await chainFiles());
   const before = await stateDigest(db);
   const problems = [];
-  for (const f of tail) {
-    const sql = (await readFile(files.get(f), 'utf8')).replace(/\r\n/g, '\n');
+  const texts = [];
+  for (const f of tail) texts.push((await readFile(files.get(f), 'utf8')).replace(/\r\n/g, '\n'));
+  for (const [i, f] of tail.entries()) {
+    const sql = texts[i];
     try { await db.exec(`begin;\n${sql}\ncommit;`); }
     catch (e) {
       await db.exec('rollback').catch(() => {});
+      /* AN OLDER WHOLE LIST AFTER A NEWER ONE is refused on purpose (tools/lib/whole-list.mjs), and the refusal rolled back; tests/whole-list.mjs
+         WL-3 plays the retry an operator really makes, the same file straight again */
+      if (newerListHolds(String(e && e.message || e), texts.slice(i + 1))) continue;
       problems.push(`${f}: the second apply RAISED: ${String(e && e.message || e).split('\n')[0].slice(0, 240)}`);
     }
   }

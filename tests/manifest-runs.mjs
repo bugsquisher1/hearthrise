@@ -32,6 +32,10 @@ const sources = () => ['src', 'tests', 'tools'].flatMap((d) => readdirSync(join(
   .filter((f) => /\.(m?js|html)$/.test(f) && !f.includes('node_modules/') && f !== 'tests/manifest-runs.mjs').map((f) => [f, read(f)]);
 const code = (s) => s.split('\n').filter((l) => !/^\s*(\/\/|\/?\*)/.test(l)).join('\n');
 
+/* v0.3.47 ONLY, by name: a run starts on its own first rect, so a reader of nothing but frame 0 draws the right picture. Held to that: one list
+   read, at [0], and none walked. v0.3.48 opens the manifest there and takes this row out. */
+const FIRST_FRAME = new Map([['tools/lib/discord-art.mjs', (/** @type {string} */ s) => s.split('.dirs').length === 3 && /const \[x, y\] = at\[0\]/.test(s) && !/\bat\s*(\.(?!length\b)|\[(?!0\]))|\.\.\.at\b|\bof at\b|\.tiles\b/.test(s)]]);
+
 /** Every finding as "RULE words"; `o` swaps in a planted defect. */
 export function checks(o = {}) {
   const pack = o.pack || packRects, open = o.open || openManifest, bad = [];
@@ -48,18 +52,22 @@ export function checks(o = {}) {
     const s = code(text);
     if (!READS.some((r) => r.test(s)) || NO_RECTS.has(f)) continue;
     readers++;
-    if (!/\bopenManifest\b/.test(s)) bad.push('MR-3 ' + f + ' reads a manifest without openManifest');
+    if (!/\bopenManifest\b/.test(s) && !(FIRST_FRAME.has(f) && FIRST_FRAME.get(f)(s))) bad.push('MR-3 ' + f + ' reads a manifest without openManifest');
   }
   if (!readers) bad.push('MR-3 no reader found: the search is broken');
   return bad;
 }
 
 const spelled = JSON.stringify({ version: 2, sprites: {}, terrain: { g: { tiles: { base: [[0, 0], [32, 0], [64, 0]] } } } });
+const DISCORD = readFileSync(new URL('../tools/lib/discord-art.mjs', import.meta.url), 'utf8');
 const MUTANTS = [
   ['MR-1', 'a run is one rect short', { open: (m) => { for (const t of Object.values(m.terrain)) t.tiles.base = t.tiles.base.flatMap(([x, y, n = 1, d = 0]) => Array.from({ length: Math.max(1, n - 1) }, (_, i) => [x + d * i, y])); return m; } }],
   ['MR-1', 'a rect said again is dropped', { pack: (l) => packRects(l.filter((r, i) => !i || String(r) !== String(l[i - 1]))) }],
   ['MR-2', 'a manifest is written rect by rect', { files: [['atlas-x.json', spelled]] }],
   ['MR-3', 'a new tool parses the file by itself', { sources: [['tools/new.mjs', "const m = JSON.parse(readFileSync(atlasPaths(set).manifest));"]] }],
+  ['MR-3', 'the first-frame reader reads a second frame', { sources: [['tools/lib/discord-art.mjs', DISCORD.replace('= at[0]', '= at[1]')]] }],
+  ['MR-3', 'the first-frame reader walks its list', { sources: [['tools/lib/discord-art.mjs', DISCORD.replace('const [x, y] = at[0]', 'at.map(String); const [x, y] = at[0]')]] }],
+  ['MR-3', 'another file reads only the first frame', { sources: [['tools/lib/other-art.mjs', DISCORD]] }],
 ];
 
 const bad = checks();

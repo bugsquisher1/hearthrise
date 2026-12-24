@@ -40,7 +40,7 @@
 //         another trade pressed after it stays; the same after Work was closed on Party Supplies
 //   WK-18 PARTY SUPPLIES (economy audit 2026-12-24): what the party used an hour, a store drink counted as the crafted one it stands in for; what is owned (bag and Storage),
 //         how long it lasts, what a hunting day still needs; what is short and can be made first. Set Order asks the server for that amount, held to its max, sends no Start,
-//         and Start then sends the server's order; a job the server refuses offers View Job and says why; stocked rows have no press; the empty panel says so. Whole in three languages and on half a screen
+//         and Start then sends the server's order; a drink of two crops is held by the one that runs out (09-crafting 4.23); a job the server refuses offers View Job and says why; stocked rows have no press; the empty panel says so. Whole in three languages and on half a screen
 //   WK-19 THE ORDER SAYS BEFORE START what the server would do: job time that daily buying pays for (rule_ms) as whole blocks at the server's price, gone when the amount fits
 //         the time left; Storage short of slots for the goods and materials, which holds Start off with the reason only when the server must refuse it (kinds kept for Market listings
 //         may cover it, and `depot` says how many, not which). Both whole in three languages at 1366x768 and on half a screen
@@ -641,6 +641,29 @@ async function checks(overrides, shots, opts) {
         if (errors.length) fails.push('WK-18 console' + at + ': ' + errors.slice(0, 2).join(' | '));
         await ctx.close();
       }
+      /* a drink of two crops (09-crafting 4.23), 83 for 62 Carrots and 37 Turnips, as the server quotes it: 500 Turnips hold it to 13 lots with 5,000 Carrots over, so
+         the line says Materials; Set Order asks whole lots of what the day needs; and the board names the crop it lacks, never the one owned in plenty */
+      for (const [turnips, line, press] of [[500, 'Materials for 1,079', 'Set Order'], [5000, 'Cooking', 'Set Order'], [20, 'Missing Materials', 'View Job']]) {
+        const two = (n) => order(n, n, 83, Math.floor(Math.min(5000 / 62, turnips / 37)) * 83, { carrot: (n / 83) * 62, turnip: (n / 83) * 37 }, 0, 52), max = two(83).max;
+        const { ctx, page, s, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => {
+          account(e);
+          e.inventory = {}; e.bank = { carrot: 5000, turnip: turnips }; e.skill_inputs = { from: ['inventory', 'storage'] };
+          const shut = { ok: false, error: 'short_inputs', lot: 83, needs: { carrot: 62, turnip: 37 } };
+          e.trade_jobs.recipes = e.trade_jobs.recipes.concat([{ id: 'drink_b1', name: 'Press Carrot Juice', trade: 'cooking', kind: 'drink', band: 1, face: 'carrot_juice', r_level: 1, inputs: { carrot: 62, turnip: 37 },
+            quote: max ? { ok: true, count: max / 83, fee: 0, made: max, ends_at: e.now } : shut, order: max ? Object.assign(two(max), { ends_at: e.now }) : shut, ...(max ? {} : { each: { lot: 83, ms: 236620, xp: 236, level: 26, needs: shut.needs, short: { turnip: 17 } } }) }]);
+          e.trade_jobs.use = { per_hour: { carrot_juice: 156 } };
+        } });
+        s.answer = { hr_trade_order_quote: (b) => ({ ok: true, at: s.env.now, recipe: b.p_recipe, order: Object.assign(two(b.p_amount), { ends_at: s.env.now }) }) };
+        if (!up || !(await openWork(page))) { fails.push('WK-18 the Work window did not open for two crops'); await ctx.close(); continue; }
+        await click(page, '.wk-kit-go:visible', 300);
+        const r = await page.evaluate(READ, W), want = 'drink_b1|156|0|Out of Stock|1,560|' + press + '|' + line;
+        if (r.rows.join(' ') !== want) fails.push('WK-18 two crops, ' + turnips + ' Turnips, read ' + JSON.stringify(r.rows) + ', not ' + want);
+        await click(page, '.wk-kit-list [data-id="drink_b1"] button', 500);
+        const b = await page.evaluate((w) => [...document.querySelectorAll(w + '.wk-in, ' + w + '.wk-out-n, ' + w + '.wk-supply-w')].map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join('|'), W), q = asked(s, 'hr_trade_order_quote').map((x) => x.p_amount).join();
+        const board = { 500: '806 Carrots Owned 5,000|481 Turnips Owned 500|1,079 Carrot Juice|', 5000: '1,178 Carrots Owned 5,000|703 Turnips Owned 5,000|1,577 Carrot Juice|', 20: '62 Carrots Owned 5,000|37 Turnips Owned 20 Missing 17|83 Carrot Juice|Not enough Turnips' }[turnips];
+        if (!b.startsWith(board) || q !== (turnips === 5000 ? '1577' : '')) fails.push('WK-18 two crops, ' + turnips + ' Turnips, the board reads ' + b + ', asked ' + q);
+        await ctx.close();
+      }
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: iron, mutateEnv: (e) => { account(e); e.trade_jobs.use = { hours: 0, per_hour: {} }; } });
       if (!up || !(await openWork(page))) fails.push('WK-18 the Work window did not open for a new company'); else {
         await click(page, '.wk-kit-go:visible', 300);
@@ -763,6 +786,8 @@ const MUTANTS = [
     ['WK-18 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],
     ['WK-17 a link opens under Party Supplies', 'src/shell/windows/work-iron/body.js', "view.tiers = false; view.kit = false; }\n  if (found || !find)", "view.tiers = false; }\n  if (found || !find)"],
     ['WK-18 View Job opens the trade\'s open job', 'src/shell/windows/work-iron/body.js', " || r.id === view.pick || (job", " || (job"],
+    ['WK-18 a spare crop reads as work time running out', 'src/shell/windows/work-iron/supplies.js', "((r.order && r.order.ok && r.order.lot) || perTryOf(r.id))", "1"],
+    ['WK-18 only the first crop counts', 'src/shell/windows/work-iron/supplies.js', "return Math.min(...Object.entries(needs)", "return Math.min(...Object.entries(needs).slice(0, 1)"],
     ['WK-18 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "  n /= y;\n", ""],
     ['WK-18 what is owned is asked for again', 'src/shell/windows/work-iron/supplies.js', "Math.ceil(per * hours) - owned)", "Math.ceil(per * hours))"],
     ['WK-18 Set Order opens the job at its max', 'src/shell/windows/work-iron/body.js', "pickFor(ctx, st, view, r, Number(el.getAttribute('data-n')), repaint);", ""],

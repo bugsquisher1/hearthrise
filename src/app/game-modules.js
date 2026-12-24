@@ -217,7 +217,7 @@ export const GAME_MODULES = Object.freeze([
   'src/world/render/frame-sig.js', 'src/world/render/ground-chunks.js', 'src/world/sandbox-scene.js',
   'src/world/scene-sets.js', 'src/world/scene-turn.js', 'src/world/steer-local.js', 'src/world/store.js',
   'src/world/stub-atlas.js', 'src/world/town-farm.js', 'src/world/town-folk.js', 'src/world/town-scene.js',
-  'src/world/town-season.js', 'src/world/town-shows.js', 'src/world/town-works.js', 'src/world/town-zoom.js',
-  'src/world/view-sheets.js', 'src/world/walk-scene.js', 'src/world/weapon-glow-door.js', 'src/world/world-boot.js',
-  'src/world/worn-sets.js',
+  'src/world/town-season.js', 'src/world/town-shows.js', 'src/world/town-snow.js', 'src/world/town-works.js',
+  'src/world/town-zoom.js', 'src/world/view-sheets.js', 'src/world/walk-scene.js', 'src/world/weapon-glow-door.js',
+  'src/world/world-boot.js', 'src/world/worn-sets.js',
 ]);

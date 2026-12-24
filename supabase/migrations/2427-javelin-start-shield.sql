@@ -21,7 +21,7 @@ begin
     raise exception 'PRECONDITION: the Practice Shield''s line does not name the javelin set (2425-javelin-kit-lines)'; end if;
   -- (the whole body is written below: it is the chain's before this file or EXACTLY this file's own after it; any other text is a later file's, and stays)
   v_md5 := (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = to_regprocedure('public.hr_create_character__as(integer,text)'));
-  if v_md5 not in ('d59d6cf9a844b275822db5c20548cce7', '270dd7b190c525a5db0786ccfe24f084') then
+  if v_md5 not in ('d59d6cf9a844b275822db5c20548cce7', '8dc7d0d93d92b93567e1fb5e5518bd51') then
     raise exception 'PIN: hr_create_character__as is neither the chain''s image nor this file''s own: md5 % - another file moved it; re-derive this restatement', v_md5; end if;
 end $mig$;
 
@@ -240,8 +240,9 @@ begin
          and coalesce((select sum(i.qty) from public.player_inventory i where i.user_id = v_uid and i.slot = v_at and i.item_id = l.item_id), 0)
              + (select count(*) from public.player_equipment e where e.user_id = v_uid and e.slot = v_at and e.item_id = l.item_id) <> l.qty;
       if v_bad is not null then raise exception 'VERIFY(b): the % hero holds another count than one of: %', v_set, v_bad; end if;
-      -- (c) a javelin spends no shot: no arrow and no bolt, in the bag or loaded
-      if v_set = 'javelin' and (exists (select 1 from public.player_inventory i where i.user_id = v_uid and i.slot = v_at and i.item_id in ('bronze_arrows', 'bronze_bolts'))
+      -- (c) a javelin spends no shot: none loaded, and in the bag only the free ammo every hero holds for its practice bow and crossbow (1999)
+      if v_set = 'javelin' and (exists (select 1 from public.player_inventory i join public.hr_start_kit_lines l on l.item_id = i.item_id and l.kit = 'hero'
+            where i.user_id = v_uid and i.slot = v_at and l.sets is not null and not v_set = any(l.sets))
           or exists (select 1 from public.player_equipment e where e.user_id = v_uid and e.slot = v_at and e.equip_slot = 'ammo')) then
         raise exception 'VERIFY(c): the javelin hero was paid a shot it cannot use'; end if;
       v_n := v_n + 1;

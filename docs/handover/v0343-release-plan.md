@@ -63,3 +63,13 @@ Open hunts start once more at their starting Depth (the stored world's shape cha
 Heroes with Auto-Allocate on get their Talent Points placed on a Road at once; every other hero sees them refunded. Say so in the notes.
 
 For the release after: claude/party-start (1995, then 1996, after 1929, 1944 and 1947, at a quiet minute).
+
+### The way back (rehearsed on a local copy of 4b42c6f0ab, 2026-12-24)
+
+Order for the night: the keep step, the server files, the engine, the site.
+To undo: the step back, the old engine right after it, then the old site. With the step back, 1909 is not needed again.
+- The old engine is `a7248c65cac6680c6dcd4c0211fcba7dcf8a878bbf77ce34d7f6246a4324aa64`. Its pack is kept on the PC and matches what is live
+  (checked 2026-12-24 with `deploy-edge.local.mjs --keep-live`). To put it back: `rollback.local.mjs edge --to <that hash> --go`.
+- The old site is main at `2ead1fb0e66925447a21be4a6aff0ebf4fafd660` (v0.3.43): `rollback.local.mjs client --to <that commit> --go`.
+- 1946 waits until the keep tool is named here and the rehearsal has passed on the final commit.
+- NOTHING goes live before Tyler's own yes, given in the thread that asks.

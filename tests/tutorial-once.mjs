@@ -311,7 +311,7 @@ export async function rules(base) {
     read.clear();
     const hp = cards.cellar_hp, mana = cards.cellar_mana, rule = cards.cellar_rule;
     if (!hp || hp.text !== 'Cooked Shrimp in slot 3 is eaten when HP drops under 60%. Food is the main source of healing in a hunt.' || hp.barSlot !== 2) fails.push('TO-15 Food heals you reads ' + JSON.stringify(hp && [hp.text, hp.barSlot]));
-    if (!mana || mana.text !== 'Crack Plate spends 6 mana each use. Thin Turnip Juice in slot 4 is used when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
+    if (!mana || mana.text !== 'Sunder Armor spends 6 mana each use. Thin Turnip Juice in slot 4 is used when mana drops under 30%.' || mana.barSlot !== 3) fails.push('TO-15 Mana and drinks reads ' + JSON.stringify(mana && [mana.text, mana.barSlot]));
     if (!rule || !/^Press slot 3 to see its rule/.test(rule.text) || !/HP under 60%/.test(rule.textIn || '') || rule.barSlot !== 2) fails.push('TO-15 Every slot has a rule reads ' + JSON.stringify(rule && [rule.text, rule.textIn]));
     /* THE NEW ACTION BAR NUMBERS NO SLOT (?ui=iron, owner 2026-12-22): the same lessons name Supplies or the ability, never "slot 3" */
     {
@@ -402,9 +402,9 @@ export async function rules(base) {
     if (junk && ['add_skill', 'recruit_town'].includes(junk.id)) fails.push('TO-15 the bar and recruits cards stand ahead of junk still to sell');
     /* the bar card names the weapon's own recovery and an empty slot, and is done the moment a heal is on the bar (it stood on asking for another slot, played 2026-12-19) */
     const bare5 = Object.assign({}, town, { read: new Set(), hid: new Set() }), add = T.cardFor(T.currentCard(bare5), bare5);
-    if (!add || add.id !== 'add_skill' || !/Click slot 2 on the Action Bar and add Dig In/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
+    if (!add || add.id !== 'add_skill' || !/Click slot 2 on the Action Bar and add Endure/.test(add.text) || !/HP under 60%/.test(add.textIn || '') || add.barSlot !== 1) fails.push('TO-15 the bar card reads ' + JSON.stringify(add && [add.id, add.text, add.textIn, add.barSlot]));
     const mended = T.currentCard(Object.assign({}, bare5, { slots: [strike, { type: 'ability', id: 'dig_in', conditions: [], enabled: true, usable: true, count: null }, food, drink] }));
-    if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Dig In on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
+    if (!mended || mended.id !== 'recruit_town') fails.push('TO-15 with Endure on the bar the card is ' + JSON.stringify(mended && mended.id) + ', want the recruits');
     /* ...AND THE SEWER'S HERO IS TAUGHT TOO (playtest loop 3, 2026-12-20: a four that went straight down never met the Thicket's lessons): its own recovery is offered
        in the hunt, and the order of the food slots once store food is eaten ahead of its own */
     const slot = (id, pct, count) => ({ type: 'consume', id, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }], enabled: true, usable: true, count });
@@ -415,7 +415,7 @@ export async function rules(base) {
       const c = T.currentCard(f); return c ? T.cardFor(c, f) : null; };
     const trout = [strike, null, slot('cooked_trout', 45, 146), slot('salted_shrimp', 60, null)];
     const mendIn = only('add_skill'), orderIn = only('food_order', { charLevel: 45, slots: trout, carried: { cooked_trout: 146 } }), spellIn = only('first_spell');
-    if (!mendIn || !/add Dig In/.test(mendIn.text)) fails.push('TO-15 a hammer in the Sewer with no recovery on its bar is never offered Dig In');
+    if (!mendIn || !/add Endure/.test(mendIn.text)) fails.push('TO-15 a hammer in the Sewer with no recovery on its bar is never offered Endure');
     if (only('add_skill', { discipline: 'destruction' })) fails.push('TO-15 a wand, which has no recovery, is asked to add one');
     if (only('add_skill', { charLevel: 12 })) fails.push('TO-15 a Level 12 hero is still asked for a first heal');
     if (!orderIn || orderIn.barSlot !== 3) fails.push('TO-15 store food eaten ahead of free food in the Sewer is never said: ' + JSON.stringify(orderIn));

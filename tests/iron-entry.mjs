@@ -69,16 +69,18 @@ async function pure(base) {
   }
 
   { // IE-SAYS
-    const { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js');
+    const { abilitySays } = await imp('src/shell/ability-says.js'), { ABILITY_TEXT } = await imp('src/data/text/ability.js'), A = await imp('src/data/abilities.js'), { MONSTER_ROLES } = await imp('src/data/monster-roles.js');
     const live = Object.values(A.ABILITIES).filter((a) => a.active);
-    is('IE-SAYS', Object.keys(ABILITY_TEXT).sort(), live.map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
+    is('IE-SAYS', Object.keys(ABILITY_TEXT).filter((k) => k.startsWith('does_')).sort(), live.map((a) => 'does_' + a.id).sort(), 'the lines and the abilities');
     /* a word in a line and the fact of the row it stands on: neither without the other */
-    const HOLDS = [[/fire/, (a) => a.element === 'ember'], [/frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill'],
-      [/Sick/, (a) => a.status === 'sickness'], [/makes (it|them) bleed/, (a) => a.status === 'bleed'], [/shield/, A.shells], [/interrupts/, (a) => a.interrupts === true],
-      [/adjacent enem/, (a) => a.target === 'ring'], [/ line\b/, (a) => a.target === 'line'], [/around/, (a) => a.target === 'area'], [/nearby hero/, (a) => a.target === 'party'],
-      [/[Rr]estores|[Hh]eals/, (a) => A.heals(a) || a.leechPm > 0], [/Targets/, (a) => Array.isArray(a.prefers)]];
+    const HOLDS = [[/\bfire(ball)?\b|flam/, (a) => a.element === 'ember'], [/\bice\b|frost/, (a) => a.element === 'frost'], [/poison/, (a) => a.element === 'poison'], [/Chill/, (a) => a.status === 'chill'],
+      [/Sick/, (a) => a.status === 'sickness'], [/inflict(s|ing) Bleed/, (a) => a.status === 'bleed'], [/Burning/, (a) => a.status === 'burning'], [/shield/, A.shells], [/interrupts/, (a) => a.interrupts === true],
+      [/adjacent enem/, (a) => a.target === 'ring'], [/ line\b/, (a) => a.target === 'line'], [/surrounding|around/, (a) => a.target === 'area'], [/nearby party members/, (a) => a.target === 'party'],
+      [/estores (\d|health)|[Hh]eal/, (a) => A.heals(a) || a.leechPm > 0], [/rioritizes/, (a) => Array.isArray(a.prefers)]];
     for (const a of live) {
-      const says = ABILITY_TEXT['does_' + a.id] || '';
+      const says = ABILITY_TEXT['does_' + a.id] ? abilitySays(a.id) : '';
+      if (/[{}]|undefined|NaN/.test(says)) fails.push('IE-SAYS ' + a.id + ' names a number its row has not: ' + says);
+      if (/this hero|a few|several|Best /i.test(says)) fails.push('IE-SAYS ' + a.id + ' is in the old voice (language guide, section 10): ' + says);
       for (const [word, fact] of HOLDS) if (word.test(says) !== !!fact(a)) fails.push('IE-SAYS ' + a.id + ' ' + (fact(a) ? 'leaves out ' : 'claims ') + word.source + ': ' + says);
       for (const id of a.prefers || []) if (!says.includes(MONSTER_ROLES[id].name)) fails.push('IE-SAYS ' + a.id + ' does not name ' + MONSTER_ROLES[id].name);
     }
@@ -137,7 +139,7 @@ const MUTANTS = [
   ['IE-WORDS an answer dropped from the list', 'src/app/iron/account-forms.js', "'notConfirmed', 'rateLimited',", "'rateLimited',"],
   ['IE-KIT no arrows beside the Bow', 'src/app/iron/create.js', "set === 'ranger' ? ['bronze_arrows', 'bronze_bolts'] : []", '[]'],
   ['IE-SAYS an ability with no line', 'src/data/text/ability.js', "  does_harrow: '", "  does_harow: '"],
-  ['IE-SAYS a line that claims a Chill', 'src/data/text/ability.js', 'Best against enemies weak to fire.', 'Chills them.'],
+  ['IE-SAYS a line that claims a Chill', 'src/data/text/ability.js', 'powerful burst of fire.', 'powerful burst of fire and applies Chill.'],
   ['IE-KIT abilities above Level 1 listed', 'src/app/iron/create.js', 'a.active && !a.unlock &&', 'a.active &&'],
   ['IE-NAME any length passes', 'src/render/hero-name.js', 'v.length < 3 || v.length > 20', 'v.length < 1'],
   ['IE-SERVERS online before an answer', 'src/app/iron/servers.js', 'state.up === true ?', 'state.up !== false ?'],

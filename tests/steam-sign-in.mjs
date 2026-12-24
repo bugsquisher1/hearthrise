@@ -465,6 +465,12 @@ const ARMS = {
     let asked = w.steam.asked.length, r = await knock(N);
     if (r.error !== 'day_limited' || r.status !== 429 || w.steam.asked.length !== asked) no('after thirty refused tickets a network still asks Steam: ' + JSON.stringify(r));
     if ((await knock(M)).error === 'day_limited') no('another network was shut out too');
+    /* the handover note's own way to raise it (docs/handover/steam-demo.md) lets that network back in at once */
+    const raise = /```sql\n([\s\S]*?)```/.exec(readFileSync(join(ROOT, 'docs/handover/steam-demo.md'), 'utf8'));
+    await q('savepoint raise');
+    await w.db.exec(raise[1]);
+    if ((await knock(N)).error === 'day_limited') no('the handover note does not raise the limit');
+    await q('rollback to savepoint raise');
     /* the sweep on a new minute keeps the day, and drops the days gone by */
     await q("insert into public.steam_door_rate (bucket, minute, n) values ('day:net:old', public.hr_utc_day_start(now()) - interval '1 day', 9)");
     await minute(); await knock(M);

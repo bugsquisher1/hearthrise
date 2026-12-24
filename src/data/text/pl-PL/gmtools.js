@@ -305,6 +305,7 @@ export const GMTOOLS = {
   sw_none: 'Tego przełącznika nie ma na liście.',
   sw_not_ready: 'Ta funkcja nie jest gotowa.',
   sw_same: 'Już tak ustawiono.',
+  sw_held: 'Ta funkcja pozostaje włączona do resetu postaci.',
   sw_k_trait_reroll: 'Zmiana Cech',
   sw_k_piece_break: 'Rozbieranie',
   sw_k_carry_over: 'Przeniesienie Cechy',

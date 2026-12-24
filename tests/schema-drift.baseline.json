@@ -865,6 +865,7 @@
    "hr_death_xp_mode_max(p_skill text, p_xp bigint, p_mode_pm integer)",
    "hr_demo_account(p_user uuid)",
    "hr_demo_flags()",
+   "hr_demo_hold_stays()",
    "hr_demo_no_trade()",
    "hr_demo_refusal(p_user uuid, p_slot integer)",
    "hr_depot_cap(p_user uuid)",

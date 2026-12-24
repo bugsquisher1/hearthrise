@@ -305,6 +305,7 @@ export const GMTOOLS = {
   sw_none: 'Esse recurso não está na lista.',
   sw_not_ready: 'Esse recurso não está pronto.',
   sw_same: 'Já está assim.',
+  sw_held: 'Esse recurso fica ligado até o reset dos personagens.',
   sw_k_trait_reroll: 'Rerrolar Traços',
   sw_k_piece_break: 'Desmontar',
   sw_k_carry_over: 'Transferência',

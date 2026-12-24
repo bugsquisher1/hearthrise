@@ -25,8 +25,9 @@
 --     stops somebody else's trade; a demo hero's Sell plan sells to the shop.
 --   BEFORE A WIPE: hr_flags 'wipe_announced'. A character wipe keeps the accounts the demo made (2027-02-25-character-wipe.sql), so while it is on
 --     none of them, bought since or not, trades or is given a Rare: {ok:false, error:'wipe_hold'} (hr_trade_held). OPENING THE DEMO TURNS IT ON,
---     and it can't be turned off while the demo is open (hr_demo_flags, a trigger on hr_flags, whoever writes the switch). It stays on when the
---     demo closes. The wipe refuses while it is off, and turns it off when it is done.
+--     and it can't be turned off while the demo is open or an account it made exists (hr_demo_flags, a trigger on hr_flags, whoever writes the
+--     switch; the Game Master's page answers `switch_held`). The wipe refuses while it is off, and is what turns it off, when it is done: it says
+--     so with the transaction's own setting hr.char_wipe. The hold the demo turns on has its own line in the Game Master's record.
 --
 -- ── CONCURRENCY / COST ─────────────────────────────────────────────────────
 --   Reads only, two primary or unique key lookups a start or a trade. Nothing on the settle path, no row a tick. A hero levelling between the
@@ -54,6 +55,7 @@ begin
     ('public.hr_trade_order_start(integer,text,bigint,bigint,uuid)', 'be3694fad6234c26c4a82d2d30448edb'),
     ('public.hr_hunt_change(integer,text,uuid)', '66cdc8aabc8734b794394cd80716c239'),
     ('public.hr_piece_give(integer,uuid,uuid,integer,uuid)', '7bc9b24e58c3e1cfa68727560ef8636f'),
+    ('public.hr_gm_switch(text,boolean,text,uuid)', 'c4cca9210f56f874722f2431c0ee6eb6'),
     ('public.hr_market_wanted_take(uuid,text,bigint,bigint,boolean,bigint,integer)', 'a2964639501faa5bd4d8a9301e5ac469'),
     ('public.hr_market_want_place(uuid,integer,uuid,text,bigint,bigint)', '8ea296eaa01d5453cb8cddb2ce0ad7ec'),
     ('public.hr_market_want_piece_place(uuid,integer,uuid,text,text[],integer,text,bigint)', '747d31585b1f8e72a77fc99d3d259bae'),
@@ -80,22 +82,55 @@ insert into public.hr_gm_switch_list (key, ready, ord) values ('steam_demo', fal
 insert into public.hr_flags (key, enabled) values ('wipe_announced', false) on conflict (key) do nothing;
 insert into public.hr_gm_switch_list (key, ready, ord) values ('wipe_announced', true, 9) on conflict (key) do nothing;
 
+create or replace function public.hr_demo_hold_stays()
+returns boolean language sql stable security definer set search_path = public, pg_catalog as $fn$
+  -- STEAM-DEMO (2521-steam-demo.sql): the demo is open, or an account it made still stands, and this is not the wipe's own last step.
+  select coalesce(current_setting('hr.char_wipe', true), '') <> 'done'
+     and (public.hr_flag_on('steam_demo') or exists (select 1 from public.steam_links l where l.made_by_demo))
+$fn$;
+
 create or replace function public.hr_demo_flags()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   -- STEAM-DEMO (2521-steam-demo.sql): the demo never stands open with the accounts it makes free to gather goods and carry them past a wipe.
   if new.key = 'steam_demo' and new.enabled then
-    update public.hr_flags set enabled = true, updated_at = clock_timestamp() where key = 'wipe_announced' and not enabled;
+    -- the row is written even when it is on already: a turn-off under way is waited for, then undone
+    update public.hr_flags set updated_at = case when enabled then updated_at else clock_timestamp() end, enabled = true where key = 'wipe_announced';
     if not public.hr_flag_on('wipe_announced') then
       raise exception 'steam_demo can''t open: wipe_announced is not there to hold its accounts from trade' using errcode = 'check_violation'; end if;
-  elsif new.key = 'wipe_announced' and not new.enabled and public.hr_flag_on('steam_demo') then
-    raise exception 'wipe_announced stays on while steam_demo is on: close the demo first' using errcode = 'check_violation';
+  elsif new.key = 'wipe_announced' and not new.enabled and public.hr_demo_hold_stays() then
+    raise exception 'wipe_announced stays on while the demo is open or an account it made exists: the character wipe turns it off' using errcode = 'check_violation';
   end if;
   return null;
 end $fn$;
 drop trigger if exists hr_demo_flags on public.hr_flags;
 create trigger hr_demo_flags after insert or update of enabled on public.hr_flags
   for each row when (new.key in ('steam_demo', 'wipe_announced')) execute function public.hr_demo_flags();
+
+-- THE GAME MASTER'S PAGE: a plain refusal for that, and a line in his record for the hold the demo turns on with it.
+do $mig$
+declare v_def text; v_put record;
+begin
+  v_def := pg_get_functiondef('public.hr_gm_switch(text,boolean,text,uuid)'::regprocedure);
+  if position('STEAM-DEMO' in v_def) = 0 then
+    for v_put in select * from (values
+      ($a$    when s.enabled = p_on then 'switch_same'
+$a$, $b$    when s.enabled = p_on then 'switch_same'
+    when p_key = 'wipe_announced' and not p_on and public.hr_demo_hold_stays() then 'switch_held'   -- STEAM-DEMO (2521-steam-demo.sql)
+$b$),
+      ($a$  update public.hr_flags set enabled = p_on, updated_at = clock_timestamp() where key = p_key;
+$a$, $b$  v_held := public.hr_flag_on('wipe_announced');
+  update public.hr_flags set enabled = p_on, updated_at = clock_timestamp() where key = p_key;
+  if not v_held and p_key <> 'wipe_announced' and public.hr_flag_on('wipe_announced') then
+    insert into public.hr_gm_log (actor, verb, reason, outcome) values (v_uid, 'switch_on', 'wipe_announced: turned on with ' || p_key, 'ok'); end if;
+$b$),
+      ('v_err text; s record;', 'v_err text; s record; v_held boolean;')) x(c_from, c_to) loop
+      if (length(v_def) - length(replace(v_def, v_put.c_from, ''))) <> length(v_put.c_from) then raise exception '2521: hr_gm_switch lost its anchor'; end if;
+      v_def := replace(v_def, v_put.c_from, v_put.c_to);
+    end loop;
+    execute v_def;
+  end if;
+end $mig$;
 
 create or replace function public.hr_demo_account(p_user uuid)
 returns boolean language sql stable security definer set search_path = public, pg_catalog as $fn$
@@ -373,15 +408,17 @@ revoke all on function public.hr_demo_account(uuid) from public, anon, authentic
 revoke all on function public.hr_demo_refusal(uuid, integer) from public, anon, authenticated, service_role, hr_engine;
 revoke all on function public.hr_demo_no_trade() from public, anon, authenticated, service_role, hr_engine;
 revoke all on function public.hr_demo_flags() from public, anon, authenticated, service_role, hr_engine;
+revoke all on function public.hr_demo_hold_stays() from public, anon, authenticated, service_role, hr_engine;
 
 -- ── §5 SELF-CHECK (CLAUDE.md §4), EXECUTED, the probe rolled back by a sentinel ──
 -- (a) nothing here is callable by a client or the engine, and the six triggers of trade are on.
 -- (b) at the last Level, or with the demo's switch off: an account the demo made is refused; under it, or once the full game signed it in, or made by email, it is not.
--- (c) a demo account is held from trade; one that bought the game only while a wipe is announced. (d) opening the demo announces it.
+-- (c) a demo account is held from trade; one that bought the game only while a wipe is announced. (d) opening the demo announces it, and only
+--     the wipe takes it off while the demo is open or an account it made stands.
 do $chk$
 declare v_role text; v_fn text; v_u uuid := gen_random_uuid(); v_end int;
 begin
-  foreach v_fn in array array['hr_demo_account(uuid)', 'hr_demo_refusal(uuid,integer)', 'hr_demo_no_trade()', 'hr_trade_held(uuid)', 'hr_demo_flags()'] loop
+  foreach v_fn in array array['hr_demo_account(uuid)', 'hr_demo_refusal(uuid,integer)', 'hr_demo_no_trade()', 'hr_trade_held(uuid)', 'hr_demo_flags()', 'hr_demo_hold_stays()'] loop
     foreach v_role in array array['anon', 'authenticated', 'service_role', 'hr_engine'] loop
       if has_function_privilege(v_role, 'public.' || v_fn, 'execute') then raise exception '2521 §5(a): % can execute %', v_role, v_fn; end if;
     end loop;
@@ -396,7 +433,9 @@ begin
     update public.hr_demo_rule set level_end = 1;
     insert into auth.users (id) values (v_u);
     update public.hr_flags set enabled = false where key = 'steam_demo';
+    perform set_config('hr.char_wipe', 'done', true);   -- as the wipe turns it off
     update public.hr_flags set enabled = false where key = 'wipe_announced';
+    perform set_config('hr.char_wipe', '', true);
     update public.hr_flags set enabled = true where key = 'steam_demo';
     if not public.hr_flag_on('wipe_announced') then raise exception '2521 §5(d): the demo opened with its accounts free to trade'; end if;
     begin
@@ -414,7 +453,14 @@ begin
     if public.hr_play_refusal(v_u, 0, null)->>'error' is distinct from 'demo_closed' then raise exception '2521 §5(b): the closed demo still starts heroes'; end if;
     update public.steam_links set game_at = now() where user_id = v_u;
     if public.hr_demo_refusal(v_u, 0) is not null or public.hr_demo_account(v_u) then raise exception '2521 §5(b): buying the game did not lift the demo''s end'; end if;
+    begin
+      update public.hr_flags set enabled = false where key = 'wipe_announced';
+      raise exception '2521 §5(d): the hold came off while an account the demo made stands';
+    exception when check_violation then null;
+    end;
+    perform set_config('hr.char_wipe', 'done', true);
     update public.hr_flags set enabled = false where key = 'wipe_announced';
+    perform set_config('hr.char_wipe', '', true);
     if public.hr_trade_held(v_u) is not null then raise exception '2521 §5(c): an account that bought the game is held from trade'; end if;
     update public.hr_flags set enabled = true where key = 'wipe_announced';
     if public.hr_trade_held(v_u) is distinct from 'wipe_hold' then raise exception '2521 §5(c): an announced wipe does not hold a kept account'; end if;

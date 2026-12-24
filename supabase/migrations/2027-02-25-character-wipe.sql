@@ -574,7 +574,9 @@ begin
     end;
   end if;
   -- The wipe is done: the kept accounts trade again.
+  perform set_config('hr.char_wipe', 'done', true);   -- 2521-steam-demo.sql hr_demo_hold_stays: nobody else may turn it off while they stand
   update public.hr_flags set enabled = false where key = 'wipe_announced' and enabled;
+  perform set_config('hr.char_wipe', '', true);
   -- The boards read the wiped tables through a materialized view.
   refresh materialized view public.leaderboard_ranked;
   update public.leaderboard_meta set refreshed_at = now() where id = 1;

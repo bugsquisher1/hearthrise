@@ -76,8 +76,8 @@ async function rules(base) {
     return new Set(keys).size === 6 || 'two presses share a key';
   });
   await rule('GP-3', async () => {
-    const sql = readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => /^207[2-6]-gm-/.test(f)).map((f) => readFileSync(join(ROOT, 'supabase/migrations', f), 'utf8')).join('\n');
-    const own = ['no_record', 'own_account', 'item_retired', 'already_returned', 'no_return', 'undo_late', 'item_used', 'parts_gone', 'gold_gone', 'no_switch', 'switch_not_ready', 'switch_same', 'find_offline', 'find_busy', 'find_hidden', 'find_on', 'no_find'];
+    const sql = readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => /^(207[2-6]-gm-|2521-)/.test(f)).map((f) => readFileSync(join(ROOT, 'supabase/migrations', f), 'utf8')).join('\n');
+    const own = ['no_record', 'own_account', 'item_retired', 'already_returned', 'no_return', 'undo_late', 'item_used', 'parts_gone', 'gold_gone', 'no_switch', 'switch_not_ready', 'switch_same', 'switch_held', 'find_offline', 'find_busy', 'find_hidden', 'find_on', 'no_find'];
     const other = X.gmRefusal({ ok: false, error: 'zz_none' }, null);
     for (const c of own) {
       if (!sql.includes("'" + c + "'")) return 'HARNESS: the server no longer answers ' + c;

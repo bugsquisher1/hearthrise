@@ -311,6 +311,7 @@ export const GMTOOLS_TEXT = Object.freeze({
   sw_none: 'That switch isn\'t on the list.',
   sw_not_ready: 'That feature isn\'t finished.',
   sw_same: 'Already set that way.',
+  sw_held: 'That switch stays on until the character wipe.',
   sw_k_trait_reroll: 'Trait Reroll',
   sw_k_piece_break: 'Break Down',
   sw_k_carry_over: 'Carry Over',

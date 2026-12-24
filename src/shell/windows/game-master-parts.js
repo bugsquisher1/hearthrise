@@ -29,7 +29,7 @@ export const asker = (stateOf, patch) => async function run(root, ctx, go) {
 };
 
 const OWN = Object.freeze({ no_record: 'gmtools.it_no_record', own_account: 'gmtools.it_own_account', item_retired: 'gmtools.it_retired', already_returned: 'gmtools.it_already', no_return: 'gmtools.it_no_return', undo_late: 'gmtools.it_undo_late', item_used: 'gmtools.it_used',
-  no_switch: 'gmtools.sw_none', switch_not_ready: 'gmtools.sw_not_ready', switch_same: 'gmtools.sw_same', find_offline: 'gmtools.fi_offline', find_busy: 'gmtools.fi_busy', find_hidden: 'gmtools.fi_hidden', find_on: 'gmtools.fi_on', no_find: 'gmtools.fi_none' });
+  no_switch: 'gmtools.sw_none', switch_not_ready: 'gmtools.sw_not_ready', switch_same: 'gmtools.sw_same', switch_held: 'gmtools.sw_held', find_offline: 'gmtools.fi_offline', find_busy: 'gmtools.fi_busy', find_hidden: 'gmtools.fi_hidden', find_on: 'gmtools.fi_on', no_find: 'gmtools.fi_none' });
 /** What a refusal of this window's calls says, the numbers it names in it. */
 export function gmRefusal(r, cs) {
   if (r.error === 'parts_gone') return t('gmtools.it_parts_gone', { item: itemName(r.item), need: whole(r.need), have: whole(r.have) });

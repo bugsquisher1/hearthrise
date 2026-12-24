@@ -559,6 +559,7 @@ const MUTANTS = [
   { id: 'demo_hunt_cut', arm: 'CW-DEMO', why: 'the wipe runs over a demo account\'s open hunt', edits: [["where user_id = any (v_demo) and ended_at is null) then", 'where false) then']] },
   { id: 'demo_not_announced', arm: 'CW-DEMO', why: 'the wipe runs with the kept accounts free to trade until it', edits: [["  if cardinality(v_demo) > 0 and not coalesce((select enabled from public.hr_flags where key = 'wipe_announced'), false) then", '  if false then']] },
   { id: 'demo_still_open', arm: 'CW-DEMO', why: 'the wipe runs with the demo open, and new demo accounts are left free to trade', edits: [["  if coalesce((select enabled from public.hr_flags where key = 'steam_demo'), false) then", '  if false then']] },
+  { id: 'demo_hold_unowned', arm: 'CW-DEMO', why: 'the wipe cannot turn off its own hold', edits: [["  perform set_config('hr.char_wipe', 'done', true);", '  null;']] },
   { id: 'demo_hold_stays', arm: 'CW-DEMO', why: 'the kept accounts never trade again', edits: [["  update public.hr_flags set enabled = false where key = 'wipe_announced' and enabled;\n", '']] },
   { id: 'demo_marks_unpaid', arm: 'CW-DEMO', why: 'a kept account\'s world boss marks go with the window', edits: [['and d.marks is not null\n', 'and false\n']] },
   { id: 'demo_withdrawal_unpaid', arm: 'CW-DEMO', why: 'a withdrawal still waiting goes with the clan', edits: [['w.settled_at is null and w.cancelled_at is null order by', 'false order by']] },

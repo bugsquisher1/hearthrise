@@ -470,3 +470,4 @@
 {"id":"155156a0","on":"2026-12-24","move":{"town":{"gzipBytes":106}},"why":"Set as Next Hunt works while a hero trains, and says what has to end first: three lines of text"}
 {"id":"bd9bec92","on":"2026-12-24","move":{"sign-in":{"gzipBytes":368},"town":{"gzipBytes":988}},"why":"every hunting ground's own light and the town's evening and night: 44 color tokens in tokens.css and the light painter in the World's chunk (Tyler, 2026-12-24)"}
 {"id":"19f462fe","on":"2026-12-24","move":{"town":{"gzipBytes":155}},"why":"the World's new light baked a slice a frame before a view opens, so a hero switch never stutters on it (Tyler's pick, 2026-12-24)"}
+{"id":"49553ea3","on":"2026-12-24","move":{"town":{"gzipBytes":80}},"why":"The World's new lighting (light pools, ground tints, the town clock) joined to the v0.3.44 line: the two together stand a few bytes over what each was measured at"}

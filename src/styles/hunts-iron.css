@@ -392,6 +392,9 @@
 :root[data-ui="iron"] .is-iron .hp-need > b:empty { display: none; }
 :root[data-ui="iron"] .is-iron .hp-need > :nth-child(2) { grid-column: 1; text-wrap: pretty; }
 :root[data-ui="iron"] .is-iron .hp-need > .hi-line-do { grid-area: 1 / 2 / span 2; }
+/* two presses or more take a line of their own under the words: beside them they took the row, and the words stood one letter wide under them */
+:root[data-ui="iron"] .is-iron .hp-need > .hi-line-do:has(> :nth-child(2)) { grid-area: 3 / 1 / auto / span 2; display: flex; flex-wrap: wrap; gap: 0 calc(6 * var(--m-ap)); margin-top: var(--m-ap); }
+:root[data-ui="iron"] .is-iron .hp-need > .hi-line-do:has(> :nth-child(2)) > button { margin: 0; }
 :root[data-ui="iron"] .is-iron :is(.hp-heads, .hp-row) { display: grid; grid-template-columns: minmax(0, 1fr) 62px 62px 100px 62px; column-gap: var(--m-ap); align-items: center; }
 :root[data-ui="iron"] .is-iron .hp-heads { align-items: baseline; margin-top: calc(3 * var(--m-ap)); }
 :root[data-ui="iron"] .is-iron .hp-heads > span { text-align: center; font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .04em; color: var(--k-meta); white-space: nowrap; }

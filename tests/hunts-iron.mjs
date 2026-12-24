@@ -65,6 +65,7 @@
 //         hunt for the rest, one press; whole in three languages and in today's look (four-hero review 2026-12-24: it was ten presses)
 //   HU-31 the party's two lines in Completion Settings (owner 2026-12-24: one of four hunted on alone, "shouldn't there be a setting for him to leave also"): both named,
 //         whole, with the server's answer, and Everyone Returns after a death or a full bag sends its one verb
+//   HU-32 a line of Needs Attention with two presses or more keeps its words' width, no press over them (2026-12-24: one word a line, the presses across it)
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -917,6 +918,25 @@ async function checks(overrides, shots, opts) {
       }
       await done('HU-31', it);
     }
+    if (runs('HU-32')) {
+      const it = await show(SIZES[0], { dry: true }), { page } = it;
+      if (!it.ok || !(await pick(page, 'bellstone_cut'))) fails.push('HU-32 CONTROL: the window did not open');
+      else {
+        await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+        await wait(page, (w) => [...document.querySelectorAll(w + '.hp-need')].some((e) => e.getClientRects().length), W, 6000);
+        /* the line of a hero with food in Storage and food off the bar, on a copy the page does not repaint */
+        const r = await page.evaluate((w) => {
+          const li = document.querySelector(w + '.hp-need').cloneNode(true), [who, says, does] = li.children;
+          who.textContent = 'Aldric · Food'; says.textContent = 'Not on the Action Bar: Cooked Shark ×2,000';
+          does.innerHTML = ['Withdraw 43 Cooked Shrimp', 'Withdraw 19 Cooked Lobster', 'Add to Action Bar'].map((x) => '<button type="button" class="hh-tool is-link hw-before-take">' + x + '</button>').join('');
+          document.querySelector(w + '.hp-needs .hi-lines').append(li);
+          const b = says.getBoundingClientRect(), box = li.getBoundingClientRect();
+          return { words: Math.round(b.width), lines: Math.round(b.height / parseFloat(getComputedStyle(says).lineHeight)), out: [...does.children].filter((x) => { const q = x.getBoundingClientRect(); return q.top < b.bottom - 1 || q.right > box.right + 1 || q.bottom > box.bottom + 1; }).length };
+        }, W);
+        if (r.words < 200 || r.lines > 2 || r.out) fails.push('HU-32 the line of three presses is drawn ' + JSON.stringify(r));
+      }
+      await done('HU-32', it);
+    }
     if (runs('HU-23')) {
       const odds = [];
       for (const events of [false, true]) {
@@ -1014,6 +1034,7 @@ const MUTANTS = [
   ['HU-29 the scroll bar is lost in the page', 'src/styles/iron.css', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-bronze);', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-groove);'],
   ['HU-29 a window draws its own bar', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { overflow-x: hidden;', '.is-iron .hw-hd-page { scrollbar-width: thin; overflow-x: hidden;'],
   ['HU-29 what a hero does after the hunt waits under the scroll', 'src/shell/windows/hunt-iron-page.js', "pane('prepare', prepHtml(afterHtml())", "pane('prepare', prepHtml() + afterHtml()"],
+  ['HU-32 the presses stand beside the words', 'src/styles/hunts-iron.css', 'grid-area: 3 / 1 / auto / span 2; display: flex;', 'display: flex;'],
   ['HU-31 the party\'s two lines are not on the page', 'src/shell/windows/hunt-after-pane.js', 'const p = v.road ? partyMembershipOf(ctx.character) : null,', 'const p = null,'],
   ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, false);'],

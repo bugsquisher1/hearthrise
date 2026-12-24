@@ -422,8 +422,9 @@ insert into public.hunt_bag (session_id, user_id, slot, item_id, qty_loaded, qty
       if (home.some((x) => gone.includes(x.i)) || !home.some((x) => x.i === kept && x.n >= 2)) p.push('the hunt\'s end brought home ' + js(home) + ', want the kept ' + kept + ' and no cut item');
       if (!hp[0] || hp[0].hp !== hp[0].m) p.push('the hero came home at ' + js(hp[0]));
       /* A RETRY: the whole file again finds nothing held and writes nothing */
-      /* (Bronze Bolts were on 1085's list and are in the game again: 1956 gives a ranged hero 50, so its re-run here takes those, a gift and not a held good) */
-      const total = async () => Number((await q("select count(*)::int n from public.player_ledger where kind = 'admin' and intent = 'bench_cut_removed' and item_id <> 'bronze_bolts'", []))[0].n);
+      /* (rows of the items the cut removed: an item newer than 1085 is not on its list, so run here, at the chain END, it takes those too, as it
+         does the 50 Bronze Bolts 1956 gives this hero. Production never runs 1085 again) */
+      const total = async () => Number((await q("select count(*)::int n from public.player_ledger where kind = 'admin' and intent = 'bench_cut_removed' and item_id = any ($1)", [gone]))[0].n);
       const was = await total();
       let threw = null;
       /* (the removal, as 1085 writes it: its catalogue part and the check that pins its own catalogue, run at the chain END, would put back the old

@@ -391,12 +391,12 @@ export function check(M) {
   /* IH-32 */
   const saved = { preset: 0, presets: [], role: 'tank', supply_source: 'mine', on_empty: 'end', store: [{ id: 'salted_shrimp', kind: 'heal', partner: 'cooked_shrimp', heals: 72, price: 3 }],
     slots: [use('salted_shrimp', 60), use('cooked_shrimp', 60)] };
-  const in31 = (hunt_id, ended = false) => ({ read: (k) => (k === 'hunt_settings' ? saved : k === 'hunt' ? { ...HUNT21, hunt_id, ended } : k === 'inventory' ? {} : null) });
-  const says31 = (cs, n) => { const set = M.settingsInHunt(cs), p = M.supplyPlan('food', [0], set, { count: () => 0 }), own = M.supplyPlan('food', [1], set, { count: () => n });
+  const in32 = (hunt_id, ended = false) => ({ read: (k) => (k === 'hunt_settings' ? saved : k === 'hunt' ? { ...HUNT21, hunt_id, ended } : k === 'inventory' ? {} : null) });
+  const says32 = (cs, n) => { const set = M.settingsInHunt(cs), p = M.supplyPlan('food', [0], set, { count: () => 0 }), own = M.supplyPlan('food', [1], set, { count: () => n });
     return [p.next && p.next.price, own.low, M.costLine({ type: 'consume', id: 'salted_shrimp' }, { bag: [], store: set.store, set }), M.lowItems(cs, { manaMax: 50 }).length].join(); };
-  const free31 = says31(in31('mill_pond'), 5), paid31 = says31(in31('mill_cellar'), 5), over31 = says31(in31('mill_pond', true), 5);
-  ok('IH-32', free31 === '0,false,Cost: 1 Salted Shrimp (0 g),0', 'in his room the food reads ' + free31);
-  ok('IH-32', paid31.startsWith(',true,Cost: 1 Salted Shrimp') && !paid31.includes('(0 g)') && paid31.endsWith(',2') && over31 === paid31, 'elsewhere it reads ' + paid31 + ', after his hunt ' + over31);
+  const free32 = says32(in32('mill_pond'), 5), paid32 = says32(in32('mill_cellar'), 5), over32 = says32(in32('mill_pond', true), 5);
+  ok('IH-32', free32 === '0,false,Cost: 1 Salted Shrimp (0 g),0', 'in his room the food reads ' + free32);
+  ok('IH-32', paid32.startsWith(',true,Cost: 1 Salted Shrimp') && !paid32.includes('(0 g)') && paid32.endsWith(',2') && over32 === paid32, 'elsewhere it reads ' + paid32 + ', after his hunt ' + over32);
   /* IH-22 */
   const said = [['a', 'old'], ['b', 'now'], ['c', 'now']].map(([key, hunt]) => ({ key, hunt }));
   ok('IH-22', M.feedLines(said, 'now').map((l) => l.key).join() === 'c,b', 'the feed reads ' + M.feedLines(said, 'now').map((l) => l.key));

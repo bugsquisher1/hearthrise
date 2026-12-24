@@ -790,7 +790,6 @@ export const MORE_WORDS = {
   'An old war banner lined with Mossback\'s fur, cut short to free the sword arm': 'Um velho estandarte de guerra forrado com o pelo de Costas-de-musgo, com corte curto para deixar livre o braço da espada',
   'An old war banner lined with Mossback\'s fur, slit at the side to clear a quiver': 'Um velho estandarte de guerra forrado com o pelo de Costas-de-musgo, com uma fenda na lateral para dar espaço à aljava',
   'An old war banner lined with Mossback\'s fur, hemmed with moss that smells of rain': 'Um velho estandarte de guerra forrado com o pelo de Costas-de-musgo, com uma barra de musgo que cheira a chuva',
-  /* the Javelin and Shield (2026-12-23) */
   'Pinning Throw': 'Arremesso Cravado',
   'Impale': 'Empalar',
   'Volley of Spears': 'Saraivada de Dardos',
@@ -871,7 +870,6 @@ export const MORE_WORDS = {
   'Off-Tank': 'Segundo Tanque',
   'Load Ammo': 'Ponha Munição na Barra de Ação',
   'Practice Javelin': 'Dardo de Treino',
-  /* the Grimoire (2026-12-23) */
   'Ink Lash': 'Açoite de Tinta',
   'Unwrite': 'Apagar',
   'Slow Rot': 'Podridão Lenta',
@@ -957,7 +955,6 @@ export const MORE_WORDS = {
   'Curses use Poison runes and some mana. Make runes in town, or buy them as you cast. Each store rune lasts for # casts.': 'As maldições usam runas de Veneno e um pouco de mana. Faça runas na cidade, ou compre enquanto conjura. Uma runa da loja rende # usos.',
   'A juniper grimoire. Juniper grows twisted on the ledges where the wyverns nest': 'Um tomo de zimbro. O zimbro cresce retorcido nas escarpas onde os wyverns fazem ninho',
   'A rowan grimoire. Rowan is the wood the Keepers hang over the dead to keep them down': 'Um tomo de sorveira. A sorveira é a madeira que os Guardiões penduram sobre os mortos para mantê-los lá embaixo',
-  /* the Chain Scythe (2026-12-24) */
   'Reap': 'Ceifar',
   'Long Cut': 'Corte Longo',
   'Full Circle': 'Círculo Completo',

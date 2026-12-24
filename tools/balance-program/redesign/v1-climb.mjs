@@ -25,6 +25,7 @@ import { fork } from 'node:child_process';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inputHash } from '../progression-grid.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..', '..');
@@ -313,7 +314,8 @@ process.stderr.write('V1: ' + jobs.length + ' seed jobs (' + cells.length + ' ce
 const { out, errors } = await playAll(jobs, WORKERS);
 if (errors.length) { console.error('V1 harness errors:\n' + errors.map((e) => '  ' + e.id + ': ' + e.error).join('\n')); }
 
-const report = { ground: GROUND, levels: [L, L + 3, L2], seeds: SEEDS, hours: HOURS, settleFromH: SETTLE_H, levers: { DANGER, CLIMB, RISKS: RISK_ROWS }, cells: {}, wallS: 0, candidate: CAND_ID, worn: [...WORN].sort() };
+/* `at` and `inputHash` are what tests/balance-readings.mjs dates a kept reading by */
+const report = { at: new Date().toISOString().slice(0, 16) + 'Z', inputHash: inputHash(), ground: GROUND, levels: [L, L + 3, L2], seeds: SEEDS, hours: HOURS, settleFromH: SETTLE_H, levers: { DANGER, CLIMB, RISKS: RISK_ROWS }, cells: {}, wallS: 0, candidate: CAND_ID, worn: [...WORN].sort() };
 TREE.done();
 for (const c of cells) {
   const seeds = [];

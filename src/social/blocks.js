@@ -9,10 +9,10 @@
 // blocks (Settings, with Unblock) and, at the moment of blocking, clears the
 // lines already on screen (onBlocked).
 //   list()          [{ id, name }]
-//   has(id)
+//   has(at)         by id, or by name where the server gave none
 //   set(target, on) ONE hr_block_set; then the SocialSession re-reads
 // ════════════════════════════════════════════════════════════════════════
-import { personOf } from './friends.js';
+import { askedOf, atOf } from './friends.js';
 import { askVia } from '../session/intent-ledger.js';
 
 export class BlockStore {
@@ -24,17 +24,17 @@ export class BlockStore {
     this._list = [];
   }
 
-  apply(blocks) { this._list = Array.isArray(blocks) ? blocks.slice(0, 600).map(personOf).filter(Boolean) : []; }
+  apply(blocks) { this._list = Array.isArray(blocks) ? blocks.slice(0, 600).map(askedOf).filter(Boolean) : []; }
   list() { return this._list.slice(); }
-  has(id) { return this._list.some((b) => b.id === id); }
+  has(at) { return this._list.some((b) => atOf(b) === at); }
 
   set(target, on) {
     return askVia(this._account, 'block_set', async () => {
       const ans = await this._account.server.rpc('hr_block_set', { p_target: String(target || ''), p_on: on === true });
       const b = ans.body;
       if (!ans.ok || !b || b.ok !== true) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused' };
-      const who = personOf(b.person);
-      if (on === true && who) this._onBlocked(who.id);
+      const who = askedOf(b.person);
+      if (on === true && who) this._onBlocked(atOf(who));
       await this._reread();
       return { ok: true };
     });

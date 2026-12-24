@@ -155,7 +155,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('mill_pond', 160, 60, 1001, 14979, 13334, 1000, 900, 0),
   ('millrace_sewer', 51, 0, 1062, 15757, 1000, 7100, 135, 8),
   ('mosslight_glade', 60, 10, 1062, 25645, 1000, 1000, 160, 8),
-  ('muster_barrows', 610, 520, 1426, 10311, 1000, 7600, 730, 8),
+  ('muster_barrows', 610, 520, 1426, 12299, 1000, 7600, 730, 8),
   ('pyre_field', 50, 0, 1062, 8517, 1000, 1000, 145, 8),
   ('quickthorn_maze', 165, 150, 1062, 38648, 1000, 1000, 285, 8),
   ('sallow_moss', 120, 65, 1062, 6352, 1000, 1000, 205, 8),

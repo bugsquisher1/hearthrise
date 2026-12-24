@@ -35,17 +35,21 @@
 //   EB-9 FLOOR    non-vacuity: at least MIN_GROUND_MAPS ground maps read, the town (training) among them, and hr-accrue
 //                 packed with at least MIN_FILES files
 //
-// BASELINE (tests/edge-bundle.baseline.json): per function, the ceiling's history, newest last; the ceiling is the last
-// row's bytes. Written only by --raise and --write. Two lanes that both moved a ceiling conflict on it: take either side
-// and run the tool again, never hand-merge. Exit: 0 green, 1 red, 2 harness (a function did not pack).
+// BASELINE (tests/edge-bundle.baseline.jsonl): one signed move a line, and a function's ceiling is the sum of its lines. Written
+// only by --raise and --write, which append. Until 2026-12-24 each lane appended its own absolute ceiling, and 48 of the 130
+// joins that conflicted in a day conflicted there. The payload is a sum of files, so two lanes' growths add up to the merged
+// tree's: git keeps both lines (.gitattributes merge=union) and the sum is the ceiling. One line on both sides counts once (its
+// id). A merge that grew more than its sides declared is still EB-1; tests/merge-records.mjs plays both.
+// Exit: 0 green, 1 red, 2 harness (a function did not pack).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { pack, functionNames } from '../tools/pack-edge.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BASELINE = join(ROOT, 'tests', 'edge-bundle.baseline.json');
+const BASELINE = join(ROOT, 'tests', 'edge-bundle.baseline.jsonl');
 export const SLACK = 4096;
 export const MIN_WHY = 16;
 const MIN_GROUND_MAPS = 10;
@@ -84,39 +88,63 @@ export async function readMaps() {
   return { groundMapIds: [...ids].sort(), engineOf: gridMapOf, rendererOf: mapRowOf };
 }
 
-export function readBaseline() {
-  return existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : { ceilings: {} };
+/** The baseline's lines: { id, on, fn, bytes, why, line } each, or { line, bad } for one the tool would not write. Pure. */
+export function readMoves(text) {
+  const out = [];
+  const seen = new Map();
+  String(text).split('\n').forEach((raw, i) => {
+    const t = raw.trim();
+    const line = i + 1;
+    if (!t || t.startsWith('#')) return;
+    let e;
+    try { e = JSON.parse(t); } catch { out.push({ line, bad: 'it is not JSON' }); return; }
+    if (!e || typeof e !== 'object' || !/^[0-9a-f]{8}$/.test(String(e.id)) || typeof e.fn !== 'string' || !e.fn) { out.push({ line, bad: 'it has no id or function' }); return; }
+    if (!Number.isInteger(e.bytes) || e.bytes === 0) { out.push({ line, bad: 'its bytes are not a whole number other than 0' }); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(e.on || ''))) { out.push({ line, bad: 'it has no date (on: YYYY-MM-DD)' }); return; }
+    const was = seen.get(e.id);
+    if (was) { if (was.text !== t) out.push({ line, bad: `its id ${e.id} is line ${was.line}'s, with another move or reason` }); return; }
+    seen.set(e.id, { text: t, line });
+    out.push({ id: e.id, on: e.on, fn: e.fn, bytes: e.bytes, why: typeof e.why === 'string' ? e.why.trim() : '', line });
+  });
+  return out;
 }
 
-const ceilingOf = (rows) => (Array.isArray(rows) && rows.length ? rows[rows.length - 1].bytes : null);
+/** Each function's ceiling, the sum of its moves: { fn: bytes }. A function whose moves sum to 0 was dropped. Pure. */
+export function ceilingsOf(moves) {
+  const out = {};
+  for (const m of moves) if (!m.bad) out[m.fn] = (out[m.fn] || 0) + m.bytes;
+  for (const [fn, n] of Object.entries(out)) if (n === 0) delete out[fn];
+  return out;
+}
+
+export const readBaseline = () => readMoves(existsSync(BASELINE) ? readFileSync(BASELINE, 'utf8') : '');
+
 const kb = (n) => (n / 1024).toFixed(1) + ' KB';
 
-/** Every problem with `measured` against `baseline` and the two map indexes. Pure. */
-export function verdict({ measured, baseline, maps }) {
+/** Every problem with `measured` against the baseline's `moves` and the two map indexes. Pure. */
+export function verdict({ measured, moves, maps }) {
   const problems = [];
-  const ceilings = (baseline && baseline.ceilings) || {};
+  const ceilings = ceilingsOf(moves);
 
-  for (const [fn, rows] of Object.entries(ceilings)) {
+  const seen = new Set();
+  for (const m of moves) {
+    if (m.bad) { problems.push(`EB-3 tests/edge-bundle.baseline.jsonl line ${m.line} is not a line the tool writes (${m.bad})`); continue; }
+    const why = m.why.toLowerCase();
+    if (m.bytes > 0 && why.length < MIN_WHY) {
+      problems.push(`EB-3 line ${m.line} raises ${m.fn}'s ceiling by ${m.bytes} with no reason `
+        + `(at least ${MIN_WHY} characters): raise only with node tests/edge-bundle.mjs --raise "<what grew and why>"`);
+    } else if (m.bytes > 0 && seen.has(m.fn + ' ' + why)) {
+      problems.push(`EB-3 line ${m.line} raises ${m.fn}'s ceiling on an earlier line's reason ("${m.why.slice(0, 80)}"): each raise names its own`);
+    }
+    if (why) seen.add(m.fn + ' ' + why);
+  }
+  for (const [fn, n] of Object.entries(ceilings)) {
     if (!measured[fn]) problems.push(`EB-4 ${fn} has a ceiling but no edge function: run node tests/edge-bundle.mjs --write to drop it`);
-    if (!Array.isArray(rows) || !rows.length) { problems.push(`EB-3 ${fn}'s ceiling has no history rows`); continue; }
-    const seen = new Set();
-    rows.forEach((r, i) => {
-      const why = typeof r.why === 'string' ? r.why.trim() : '';
-      if (!Number.isInteger(r.bytes) || r.bytes <= 0) problems.push(`EB-3 ${fn} row ${i + 1}: bytes must be a positive integer`);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(r.on || ''))) problems.push(`EB-3 ${fn} row ${i + 1}: no date (on: YYYY-MM-DD)`);
-      const raise = i === 0 || r.bytes > rows[i - 1].bytes;
-      if (raise && why.length < MIN_WHY) {
-        problems.push(`EB-3 ${fn} row ${i + 1} ${i === 0 ? 'pins' : 'raises'} the ceiling to ${r.bytes} with no reason `
-          + `(at least ${MIN_WHY} characters): raise only with node tests/edge-bundle.mjs --raise "<what grew and why>"`);
-      } else if (raise && seen.has(why.toLowerCase())) {
-        problems.push(`EB-3 ${fn} row ${i + 1} raises the ceiling on an earlier row's reason ("${why}"): each raise names its own`);
-      }
-      if (why) seen.add(why.toLowerCase());
-    });
+    else if (n < 0) problems.push(`EB-3 ${fn}'s lines sum to ${n}: a line is missing`);
   }
 
   for (const [fn, m] of Object.entries(measured)) {
-    const ceiling = ceilingOf(ceilings[fn]);
+    const ceiling = ceilings[fn] ?? null;
     if (ceiling === null) {
       problems.push(`EB-4 ${fn} (${m.bytes} bytes) has no ceiling: pin it with node tests/edge-bundle.mjs --raise "<why>"`);
       continue;
@@ -172,9 +200,10 @@ export function verdict({ measured, baseline, maps }) {
   return problems;
 }
 
-function report(measured, baseline) {
+function report(measured, moves) {
+  const ceilings = ceilingsOf(moves);
   for (const [fn, m] of Object.entries(measured)) {
-    const ceiling = ceilingOf((baseline.ceilings || {})[fn]);
+    const ceiling = ceilings[fn] ?? null;
     console.log(`${fn}: ${m.bytes} bytes (${kb(m.bytes)}), ${m.files.length} files; ceiling ${ceiling ?? 'none'}`
       + (ceiling === null ? '' : ` (${m.bytes - ceiling >= 0 ? '+' : ''}${m.bytes - ceiling})`));
     for (const f of [...m.files].sort((a, b) => b.bytes - a.bytes).slice(0, 15)) console.log(`  ${String(f.bytes).padStart(8)}  ${f.name}`);
@@ -183,33 +212,39 @@ function report(measured, baseline) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** --raise and --write. Returns the new baseline; never raises without `why`, never lowers on --raise. */
-export function rewrite(measured, baseline, { raiseWhy = null, on = today() } = {}) {
-  const ceilings = { ...((baseline && baseline.ceilings) || {}) };
+/** --raise and --write. Returns the moves to append; never raises without `why`, never lowers on --raise. Pure but for the ids. */
+export function rewrite(measured, moves, { raiseWhy = null, on = today() } = {}) {
+  const ceilings = ceilingsOf(moves);
+  const add = [];
   const notes = [];
-  for (const fn of Object.keys(ceilings)) {
-    if (!measured[fn] && raiseWhy === null) { delete ceilings[fn]; notes.push(`${fn}: dropped (no such function)`); }
+  const move = (fn, bytes, why, note) => { add.push({ on, fn, bytes, why }); notes.push(`${fn}: ${note}`); };
+  for (const [fn, n] of Object.entries(ceilings)) {
+    if (!measured[fn] && raiseWhy === null) move(fn, -n, 'dropped (no such function)', 'dropped (no such function)');
   }
   for (const [fn, m] of Object.entries(measured)) {
-    const rows = Array.isArray(ceilings[fn]) ? ceilings[fn] : [];
-    const ceiling = ceilingOf(rows);
+    const ceiling = ceilings[fn] ?? null;
     if (raiseWhy !== null && (ceiling === null || m.bytes > ceiling)) {
-      ceilings[fn] = [...rows, { bytes: m.bytes, on, why: raiseWhy }];
-      notes.push(`${fn}: ${ceiling === null ? 'pinned' : 'raised'} to ${m.bytes}${ceiling === null ? '' : ` (+${m.bytes - ceiling})`}`);
+      move(fn, m.bytes - (ceiling || 0), raiseWhy, `${ceiling === null ? 'pinned' : 'raised'} to ${m.bytes}${ceiling === null ? '' : ` (+${m.bytes - ceiling})`}`);
     } else if (raiseWhy === null && ceiling !== null && m.bytes < ceiling) {
-      ceilings[fn] = [...rows, { bytes: m.bytes, on, why: `cut locked in (${ceiling - m.bytes} bytes)` }];
-      notes.push(`${fn}: lowered to ${m.bytes} (-${ceiling - m.bytes})`);
+      move(fn, m.bytes - ceiling, `cut locked in (${ceiling - m.bytes} bytes)`, `lowered to ${m.bytes} (-${ceiling - m.bytes})`);
     }
   }
-  return { baseline: { ...baseline, ceilings: Object.fromEntries(Object.entries(ceilings).sort(([a], [b]) => (a < b ? -1 : 1))) }, notes };
+  /* the id is the move's own and its place's: two lanes' lines never share one, and one line cherry-picked to both sides counts once */
+  const taken = moves.map((m) => m.id).join();
+  return { add: add.map((m) => ({ id: createHash('sha256').update(JSON.stringify([taken, m])).digest('hex').slice(0, 8), ...m })), notes };
 }
 
 function selftest(measured, maps) {
-  const atCeiling = { ceilings: Object.fromEntries(Object.entries(measured).map(([fn, m]) => [fn, [{ bytes: m.bytes, on: '2026-11-18', why: 'the first pin of this function' }]])) };
+  /* moves as the tool writes them, read back by its own reader */
+  let nth = 0;
+  const line = (fn, bytes, why, on = '2026-11-18') => JSON.stringify({ id: (++nth).toString(16).padStart(8, '0'), on, fn, bytes, why });
+  const PIN = 'the first pin of this function';
   const main = measured[MAIN_FN];
+  const pins = Object.fromEntries(Object.entries(measured).map(([fn, m]) => [fn, [line(fn, m.bytes, PIN)]]));
+  const fileOf = (rows) => readMoves(Object.values(rows).flat().join('\n'));
+  const atCeiling = fileOf(pins);
   const withBytes = (fn, bytes) => ({ ...measured, [fn]: { ...measured[fn], bytes } });
-  const withRows = (fn, rows) => ({ ceilings: { ...atCeiling.ceilings, [fn]: rows } });
-  const pin = atCeiling.ceilings[MAIN_FN][0];
+  const withRows = (fn, rows) => fileOf({ ...pins, [fn]: rows });
   const realFile = (p) => readFileSync(join(ROOT, p), 'utf8');
   /* the renderer's index pulled back into the payload, with Havora's scenery: the real bytes of the files it would bring */
   const back = ['src/data/world/maps/index.js', 'src/data/world/maps/town_common.js', 'src/data/world/town/sites.js', 'src/data/world/stations.js'];
@@ -219,7 +254,7 @@ function selftest(measured, maps) {
      real bytes, the ceiling raised to carry them so EB-8 alone must see it */
   const withRow = (p) => {
     const f = { name: 'vendor/' + p.slice(4), bytes: Buffer.byteLength(realFile(p)) };
-    return { measured: { ...measured, [MAIN_FN]: { files: [...main.files, f], bytes: main.bytes } }, baseline: atCeiling, maps };
+    return { measured: { ...measured, [MAIN_FN]: { files: [...main.files, f], bytes: main.bytes } }, moves: atCeiling, maps };
   };
   const engineWith = (id, entry) => (x) => (x === id ? entry : maps.engineOf(x));
   const slake = maps.engineOf('the_slake');
@@ -228,31 +263,34 @@ function selftest(measured, maps) {
   const cellarWhole = maps.rendererOf('mill_cellar');
   const rowWith = (id, row) => (x) => (x === id ? row : maps.rendererOf(x));
   const cases = [
-    ['clean: every function at its ceiling', { measured, baseline: atCeiling, maps }, null],
-    ['one byte over the ceiling', { measured: withBytes(MAIN_FN, main.bytes + 1), baseline: atCeiling, maps }, 'EB-1'],
-    ['a cut inside the slack is allowed', { measured: withBytes(MAIN_FN, main.bytes - SLACK), baseline: atCeiling, maps }, null],
-    ['a cut past the slack, not locked in', { measured: withBytes(MAIN_FN, main.bytes - SLACK - 1), baseline: atCeiling, maps }, 'EB-2'],
-    ['a raise with no reason', { measured, baseline: withRows(MAIN_FN, [{ ...pin, bytes: main.bytes - 100 }, { bytes: main.bytes, on: '2026-11-19', why: '' }]), maps }, 'EB-3'],
-    ['a raise on an earlier reason', { measured, baseline: withRows(MAIN_FN, [{ ...pin, bytes: main.bytes - 100 }, { bytes: main.bytes, on: '2026-11-19', why: pin.why }]), maps }, 'EB-3'],
-    ['a lowering row needs no new reason', { measured, baseline: withRows(MAIN_FN, [{ ...pin, bytes: main.bytes + 100 }, { bytes: main.bytes, on: '2026-11-19', why: 'cut locked in' }]), maps }, null],
-    ['a function with no ceiling', { measured, baseline: { ceilings: Object.fromEntries(Object.entries(atCeiling.ceilings).filter(([fn]) => fn !== MAIN_FN)) }, maps }, 'EB-4'],
-    ['a ceiling for a function that is gone', { measured, baseline: withRows('hr-gone', [pin]), maps }, 'EB-4'],
-    ["the renderer's map index back in the payload", { measured: pulledBack, baseline: atCeiling, maps }, 'EB-8'],
-    ['... and its bytes over the ceiling', { measured: pulledBack, baseline: atCeiling, maps }, 'EB-1'],
+    ['clean: every function at its ceiling', { measured, moves: atCeiling, maps }, null],
+    ['one byte over the ceiling', { measured: withBytes(MAIN_FN, main.bytes + 1), moves: atCeiling, maps }, 'EB-1'],
+    ['a cut inside the slack is allowed', { measured: withBytes(MAIN_FN, main.bytes - SLACK), moves: atCeiling, maps }, null],
+    ['a cut past the slack, not locked in', { measured: withBytes(MAIN_FN, main.bytes - SLACK - 1), moves: atCeiling, maps }, 'EB-2'],
+    ['a raise with no reason', { measured, moves: withRows(MAIN_FN, [line(MAIN_FN, main.bytes - 100, PIN), line(MAIN_FN, 100, '')]), maps }, 'EB-3'],
+    ['a raise on an earlier reason', { measured, moves: withRows(MAIN_FN, [line(MAIN_FN, main.bytes - 100, PIN), line(MAIN_FN, 100, PIN)]), maps }, 'EB-3'],
+    ['a lowering row needs no new reason', { measured, moves: withRows(MAIN_FN, [line(MAIN_FN, main.bytes + 100, PIN), line(MAIN_FN, -100, 'cut locked in')]), maps }, null],
+    ['a function with no ceiling', { measured, moves: withRows(MAIN_FN, []), maps }, 'EB-4'],
+    ['a line edited by hand, its bytes a word', { measured, moves: withRows(MAIN_FN, [pins[MAIN_FN][0], '{"id":"0000ffff","on":"2026-11-19","fn":"hr-accrue","bytes":"lots","why":"a planted line of no use"}']), maps }, 'EB-3'],
+    ['one id on two different lines', { measured, moves: withRows(MAIN_FN, [line(MAIN_FN, main.bytes - 100, PIN), line(MAIN_FN, 100, 'a planted growth to raise').replace(/"id":"[0-9a-f]+"/, '"id":"' + JSON.parse(pins[MAIN_FN][0]).id + '"'), pins[MAIN_FN][0]]), maps }, 'EB-3'],
+    ['one line on both sides of a merge counts once', { measured, moves: withRows(MAIN_FN, [pins[MAIN_FN][0], pins[MAIN_FN][0]]), maps }, null],
+    ['a ceiling for a function that is gone', { measured, moves: withRows('hr-gone', [line('hr-gone', 5000, PIN)]), maps }, 'EB-4'],
+    ["the renderer's map index back in the payload", { measured: pulledBack, moves: atCeiling, maps }, 'EB-8'],
+    ['... and its bytes over the ceiling', { measured: pulledBack, moves: atCeiling, maps }, 'EB-1'],
     ["a pack's map row in the payload (its props)", withRow('src/data/grounds/krells_hold/map.js'), 'EB-8'],
     ["a world map's row in the payload", withRow('src/data/world/maps/mosslight_glade.js'), 'EB-8'],
     ["the packs' map index in the payload", withRow('src/data/grounds/maps.js'), 'EB-8'],
     ['a grid in the payload is the engine\'s own', withRow('src/data/world/maps/mosslight_glade.grid.js'), null],
-    ["a ground's map missing from the engine index", { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('the_slake', null) } }, 'EB-5'],
-    ['the engine index holds a copy of the town legend', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith(TOWN_MAP, { ...town, legend: { ...town.legend } }) } }, 'EB-6'],
-    ['the engine index holds a copy of a ground pack\'s rows', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('the_slake', { ...slake, rows: [...slake.rows] }) } }, 'EB-6'],
-    ['the engine index carries a map whole', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('mill_cellar', cellarWhole) } }, 'EB-7'],
+    ["a ground's map missing from the engine index", { measured, moves: atCeiling, maps: { ...maps, engineOf: engineWith('the_slake', null) } }, 'EB-5'],
+    ['the engine index holds a copy of the town legend', { measured, moves: atCeiling, maps: { ...maps, engineOf: engineWith(TOWN_MAP, { ...town, legend: { ...town.legend } }) } }, 'EB-6'],
+    ['the engine index holds a copy of a ground pack\'s rows', { measured, moves: atCeiling, maps: { ...maps, engineOf: engineWith('the_slake', { ...slake, rows: [...slake.rows] }) } }, 'EB-6'],
+    ['the engine index carries a map whole', { measured, moves: atCeiling, maps: { ...maps, engineOf: engineWith('mill_cellar', cellarWhole) } }, 'EB-7'],
     /* lane/solid-props: the server walks what the props block only while the grid's blocks are the map row's own */
-    ['the engine index holds a copy of a ground\'s blocks', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, blocks: [...wick.blocks] }) } }, 'EB-6'],
-    ['a map row that does not take its grid\'s blocks', { measured, baseline: atCeiling, maps: { ...maps, rendererOf: rowWith('wickstead', (({ blocks: _b, ...r }) => r)(maps.rendererOf('wickstead'))) } }, 'EB-6'],
-    ['the engine index carries blocks and one key more', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, objects: [] }) } }, 'EB-7'],
-    ['the ground tables not read', { measured, baseline: atCeiling, maps: { ...maps, groundMapIds: maps.groundMapIds.filter((id) => id !== TOWN_MAP).slice(0, 3) } }, 'EB-9'],
-    ['hr-accrue barely packed', { measured: { ...measured, [MAIN_FN]: { files: main.files.slice(0, 3), bytes: main.bytes } }, baseline: atCeiling, maps }, 'EB-9'],
+    ['the engine index holds a copy of a ground\'s blocks', { measured, moves: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, blocks: [...wick.blocks] }) } }, 'EB-6'],
+    ['a map row that does not take its grid\'s blocks', { measured, moves: atCeiling, maps: { ...maps, rendererOf: rowWith('wickstead', (({ blocks: _b, ...r }) => r)(maps.rendererOf('wickstead'))) } }, 'EB-6'],
+    ['the engine index carries blocks and one key more', { measured, moves: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, objects: [] }) } }, 'EB-7'],
+    ['the ground tables not read', { measured, moves: atCeiling, maps: { ...maps, groundMapIds: maps.groundMapIds.filter((id) => id !== TOWN_MAP).slice(0, 3) } }, 'EB-9'],
+    ['hr-accrue barely packed', { measured: { ...measured, [MAIN_FN]: { files: main.files.slice(0, 3), bytes: main.bytes } }, moves: atCeiling, maps }, 'EB-9'],
   ];
   let bad = 0;
   for (const [name, input, want] of cases) {
@@ -264,12 +302,16 @@ function selftest(measured, maps) {
   /* the writer: --raise never lowers, --write never raises, and neither moves without the other's condition */
   const up = withBytes(MAIN_FN, main.bytes + 10);
   const down = withBytes(MAIN_FN, main.bytes - 10);
+  const after = (m, opts) => [...atCeiling, ...rewrite(m, atCeiling, opts).add];
+  const why = 'a planted growth to raise';
   const writes = [
-    ['--write does not raise', rewrite(up, atCeiling).baseline, (b) => ceilingOf(b.ceilings[MAIN_FN]) === main.bytes],
-    ['--write lowers', rewrite(down, atCeiling).baseline, (b) => ceilingOf(b.ceilings[MAIN_FN]) === main.bytes - 10],
-    ['--raise raises with its reason', rewrite(up, atCeiling, { raiseWhy: 'a planted growth to raise' }).baseline,
-      (b) => ceilingOf(b.ceilings[MAIN_FN]) === main.bytes + 10 && verdict({ measured: up, baseline: b, maps }).length === 0],
-    ['--raise does not lower', rewrite(down, atCeiling, { raiseWhy: 'a planted growth to raise' }).baseline, (b) => ceilingOf(b.ceilings[MAIN_FN]) === main.bytes],
+    ['--write does not raise', after(up), (b) => ceilingsOf(b)[MAIN_FN] === main.bytes],
+    ['--write lowers', after(down), (b) => ceilingsOf(b)[MAIN_FN] === main.bytes - 10],
+    ['--raise raises with its reason', after(up, { raiseWhy: why }),
+      (b) => ceilingsOf(b)[MAIN_FN] === main.bytes + 10 && verdict({ measured: up, moves: b, maps }).length === 0],
+    ['--raise does not lower', after(down, { raiseWhy: why }), (b) => ceilingsOf(b)[MAIN_FN] === main.bytes],
+    ['--write drops a gone function', [...withRows('hr-gone', [line('hr-gone', 5000, PIN)]), ...rewrite(measured, withRows('hr-gone', [line('hr-gone', 5000, PIN)])).add],
+      (b) => !('hr-gone' in ceilingsOf(b))],
   ];
   for (const [name, b, test] of writes) {
     const ok = test(b);
@@ -292,7 +334,6 @@ if (isMain(import.meta.url)) {
   }
   const maps = await readMaps();
   if (args.includes('--selftest')) process.exit(selftest(measured, maps));
-  const baseline = readBaseline();
   const raiseAt = args.indexOf('--raise');
   if (raiseAt >= 0 || args.includes('--write')) {
     const raiseWhy = raiseAt >= 0 ? String(args[raiseAt + 1] || '').trim() : null;
@@ -300,15 +341,16 @@ if (isMain(import.meta.url)) {
       console.error(`✗ --raise needs its reason: node tests/edge-bundle.mjs --raise "<what grew and why, at least ${MIN_WHY} characters>"`);
       process.exit(1);
     }
-    const { baseline: next, notes } = rewrite(measured, baseline, { raiseWhy });
-    writeFileSync(BASELINE, JSON.stringify(next, null, 2) + '\n');
+    const { add, notes } = rewrite(measured, readBaseline(), { raiseWhy });
+    const was = existsSync(BASELINE) ? readFileSync(BASELINE, 'utf8') : '';
+    if (add.length) writeFileSync(BASELINE, was + (was && !was.endsWith('\n') ? '\n' : '') + add.map((m) => JSON.stringify(m)).join('\n') + '\n');
     console.log(notes.length ? notes.join('\n') : 'edge-bundle: no ceiling moved');
   }
   if (args.includes('--report')) report(measured, readBaseline());
-  const problems = verdict({ measured, baseline: readBaseline(), maps });
+  const problems = verdict({ measured, moves: readBaseline(), maps });
   for (const p of problems) console.error('✗ ' + p);
   if (problems.length) process.exit(1);
-  const ceilings = readBaseline().ceilings;
-  console.log(`✓ edge-bundle: ${Object.entries(measured).map(([fn, m]) => `${fn} ${m.bytes} of ${ceilingOf(ceilings[fn])} bytes`).join(', ')}; `
+  const ceilings = ceilingsOf(readBaseline());
+  console.log(`✓ edge-bundle: ${Object.entries(measured).map(([fn, m]) => `${fn} ${m.bytes} of ${ceilings[fn]} bytes`).join(', ')}; `
     + `${maps.groundMapIds.length} ground maps read through the engine's own index`);
 }

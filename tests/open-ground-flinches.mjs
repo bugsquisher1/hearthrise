@@ -23,9 +23,6 @@ const GROUNDS = ['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket', 'copper
 const ALL8 = ['s', 'e', 'n', 'w', 'se', 'sw', 'ne', 'nw'];
 /** sprite:facing -> why it has no flinch yet */
 export const OWED = Object.freeze({
-  'rat:n': 'the engine\'s 1 px recoil by design (hunt-scene SC-15)',
-  'rat:ne': 'kept off so north has no flinch within one step (tests/hunt-clips HC-1/HC-2 pin the recoil on the rat)',
-  'rat:nw': 'kept off so north has no flinch within one step (tests/hunt-clips HC-1/HC-2 pin the recoil on the rat)',
 });
 
 export function sidecars() {

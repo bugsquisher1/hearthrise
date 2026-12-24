@@ -8,10 +8,12 @@
 //   node tests/prelaunch-server.mjs            the arms, on the replayed chain as the files leave it (a `raw` boot)
 //   node tests/prelaunch-server.mjs --mutate   each door opened again must turn its arm red
 //
-// mutant-anchors: supabase/migrations/1340-chat-clean-invisible.sql supabase/migrations/1341-staff-names-owner.sql supabase/migrations/1342-leaderboard-signed-in.sql supabase/migrations/1343-rate-counters-prune.sql supabase/migrations/1345-hero-slots-recruits.sql supabase/migrations/1346-gm-own-name.sql
+// mutant-anchors: supabase/migrations/1340-chat-clean-invisible.sql supabase/migrations/1341-staff-names-owner.sql supabase/migrations/1342-leaderboard-signed-in.sql supabase/migrations/1343-rate-counters-prune.sql supabase/migrations/1345-hero-slots-recruits.sql supabase/migrations/1346-gm-own-name.sql supabase/migrations/2121-text-cost.sql
 //
 //   PS-CHAT     a line sent as a player is stored without direction, zero-width or stacked characters; an invisible line is `empty`;
 //               Portuguese, Polish and joined emoji are stored as typed; the client isolates each part of a line (src/styles/hunt.css)
+//   PS-COST     (2121-text-cost.sql) the cleaner answers every line letter for letter as 1340's did; a name is read to its
+//               200th letter
 //   PS-NAMES    owner, founder, the desks and the server notice are refused as a hero and a clan name; Townsend, Ownerby and the like pass
 //   PS-BOARD    anon cannot read a board; a signed-in read answers, does not move the boards' clock, and answers an empty board when the
 //               boards were never built, in the shape the Roll of Honor window reads (src/session/honor-roll.js parseBoard)
@@ -68,6 +70,11 @@ async function player(db) {
   if (!v.v || v.v.ok !== true) throw new Error('harness: the first hero answered ' + JSON.stringify(v));
 }
 
+/** One piece of a function as the chain leaves it, changed (a plant that does not fit is the harness's fault). */
+const splice = (sig, from, to) => `do $ps$ declare d text := pg_get_functiondef('public.${sig}'::regprocedure); begin
+  if length(d) - length(replace(d, $f$${from}$f$, '')) <> length($f$${from}$f$) then raise exception 'harness: the plant does not fit ${sig}'; end if;
+  execute replace(d, $f$${from}$f$, $t$${to}$t$); end $ps$`;
+
 const STORAGE = `
   create schema storage; grant usage on schema storage to anon, authenticated;
   create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
@@ -108,6 +115,35 @@ const ARMS = {
     const css = readFileSync(join(ROOT, 'src/styles/hunt.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const rule = /([^{}]*)\{[^{}]*unicode-bidi:\s*isolate/.exec(css);
     for (const c of ['.hc-name', '.hc-body', '.hc-tag', '.hc-title']) if (!rule || !rule[1].includes('.hc-line ' + c)) bad.push(`hunt.css does not isolate ${c} on a chat line`);
+    return bad;
+  },
+
+  async 'PS-COST'(db) {
+    const bad = [];
+    await db.exec(bodyOf('1340-chat-clean-invisible.sql', 'hr_chat_clean', 'function public.hr_chat_clean(', 'function public.ps_clean_1340('));
+    /* every class the cleaner names, its edges and plain letters, in lines that never repeat a run */
+    const pool = [0xFDFA, 0xFDFB, 0xFDFD, 0x2E3A, 0x2E3B, 0x12000, 0x1254F, 0xFDFD, 0xFDFD, 0x301, 0x302, 0x20E3, 0xFE0F, 0x200D, 0x1F600, 0x1F468, 0x2764, 0x23, 0x37, 0x20, 0x20, 10, 9,
+      0x200B, 0xFEFF, 0x3164, 0x61, 0x142, 0x4E2D, 0x591, 0x2E39, 0x2E3C, 0x11FFF, 0x12550].map((c) => String.fromCodePoint(c));
+    let seed = 20261224;
+    const rnd = (n) => { seed = (seed * 48271) % 2147483647; return seed % n; };
+    const line = (n) => Array.from({ length: n }, () => pool[rnd(pool.length)]).join('');
+    const lines = [null, '', '\uFDFD', 'x'.repeat(3999) + '\uFDFD', 'x'.repeat(4000) + '\uFDFD', ...Array.from({ length: 3000 }, () => line(1 + rnd(24))), ...Array.from({ length: 12 }, () => line(500 + rnd(4500)))];
+    const r = (await db.query(`select count(*)::int as n, min(t) as line from unnest($1::text[]) t where public.hr_chat_clean(t) is distinct from public.ps_clean_1340(t)`, [lines])).rows[0];
+    if (r.n) bad.push(`${r.n} of ${lines.length} lines are cleaned to other letters than 1340's, such as ${JSON.stringify(r.line).slice(0, 80)}`);
+    const ms = async (sql, args) => { let m = Infinity; for (let i = 0; i < 4; i++) { const t0 = performance.now(); await one(db, sql, args); m = Math.min(m, performance.now() - t0); } return m; };
+    const plain = await ms('select public.hr_chat_clean($1)', ['ab '.repeat(1333)]);
+    for (const [what, body] of [['4,000 wide glyphs', '\uFDFD'.repeat(4000)], ['2,000 wide glyphs between letters', '\uFDFDa'.repeat(2000)]]) {
+      const t = await ms('select public.hr_chat_clean($1)', [body]);
+      if (t > 6 * plain + 5) bad.push(`cleaning ${what} took ${t.toFixed(0)} ms, 4,000 plain letters ${plain.toFixed(0)} ms`);
+    }
+    const long = 'ab '.repeat(350000), read = await ms('select length($1)', [long]);
+    await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [A]);
+    for (const [what, sql] of [['a hero', 'select public.hr_validate_display_name($1)'], ['a loadout', 'select public.hr_setup_name($1)'], ['a clan', `select public.hr_clan_name_check($1, 'PIV')`]]) {
+      const t = await ms(sql, [long]);
+      if (t > 4 * read + 30) bad.push(`a long name took ${what} ${t.toFixed(0)} ms, reading it ${read.toFixed(0)} ms`);
+    }
+    const v = await one(db, 'select public.hr_validate_display_name($1)', [long]);
+    if (!v || v.reason !== 'long') bad.push('a long name answered ' + JSON.stringify(v));
     return bad;
   },
 
@@ -305,6 +341,12 @@ const MUTANTS = [
       select btrim(regexp_replace(regexp_replace(coalesce(p_body, ''), '[\\x00-\\x1f\\x7f]', ' ', 'g'), '\\s+', ' ', 'g')) $$` },
   { arm: 'PS-CHAT', name: 'every joiner goes, so a family falls apart', sql: () => bodyOf('1340-chat-clean-invisible.sql', 'hr_chat_clean', '\\u200B\\u200C\\u200E\\u200F', '\\u200B-\\u200F') },
   { arm: 'PS-CHAT', name: 'marks stack to nine', sql: () => bodyOf('1340-chat-clean-invisible.sql', 'hr_chat_clean', "'{2})'", "'{9})'") },
+  { arm: 'PS-COST', name: 'each wide glyph looks back over the line', sql: () => splice('hr_chat_clean(text)', "v := left(v, regexp_instr(v, c_wide)) || regexp_replace(substr(v, regexp_instr(v, c_wide) + 1), c_wide, '', 'g');",
+    "v := regexp_replace(v, '(?<=' || c_wide || '.*)' || c_wide, '', 'g');") },
+  { arm: 'PS-COST', name: 'the first wide glyph goes too', sql: () => splice('hr_chat_clean(text)', 'v := left(v, regexp_instr(v, c_wide)) ||', 'v := left(v, greatest(0, regexp_instr(v, c_wide) - 1)) ||') },
+  { arm: 'PS-COST', name: 'a hero\'s name is read whole', sql: () => splice('hr_validate_display_name(text)', 'if length(p_name) > 200 then', 'if false then') },
+  { arm: 'PS-COST', name: 'a loadout\'s name is read whole', sql: () => splice('hr_setup_name(text)', "left(coalesce(p_name, ''), 200)", "coalesce(p_name, '')") },
+  { arm: 'PS-COST', name: 'a clan\'s name is read whole', sql: () => splice('hr_clan_name_check(text,text)', "left(coalesce(p_name, ''), 200)", "coalesce(p_name, '')") },
   { arm: 'PS-NAMES', name: 'the word list of 1134', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', "'owner', 'owners', 'founder', 'founders', 'creator', 'creators', 'helpdesk', 'announcement', 'announcements'", "'hr'") },
   { arm: 'PS-NAMES', name: 'no phrases', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', "array['customerservice', 'helpdesk', 'communitymanager', 'servernotice', 'theowner', 'realowner', 'gameowner']", "'{}'") },
   { arm: 'PS-NAMES', name: 'a phrase is spelled plainly, so the rn in servernotice never matches', sql: () => bodyOf('1341-staff-names-owner.sql', 'hr_name_reserved', 'public.hr_name_skeleton(p)) > 0', 'p) > 0') },

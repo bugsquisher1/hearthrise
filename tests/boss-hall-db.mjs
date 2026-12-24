@@ -7,7 +7,7 @@
 //   node tests/boss-hall-db.mjs            the guard
 //   node tests/boss-hall-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1130-hall-every-seat-here.sql supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql supabase/migrations/1912-party-told-before-bold.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1130-hall-every-seat-here.sql supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql supabase/migrations/1912-party-told-before-bold.sql supabase/migrations/2130-party-start-rules.sql
 //
 //   (lane/c-krell-daily, 2027-04-24-hall-key-any-seat.sql and 2027-04-25-boss-daily.sql)
 //   HD-SEAT    ANY SEAT'S KEY OPENS IT: with the leader holding none, the leader's press takes the MEMBER's key, exactly one, journalled in the
@@ -29,6 +29,7 @@
 //   HD-PARTY   a party's leader spends HIS key and both heroes walk in; the member's key stays; a start the party can't make spends nothing:
 //              an away member holds the hall back not_ready, named (a hall goes with every seat or none, 1130-hall-every-seat-here.sql), and
 //              the away member's own key is never spent on a fight it is not in
+//   HD-OPENED  (2130-party-start-rules.sql) a key is taken for a hall that opened, and for no other press
 //   HD-REUSE   (QA pass 12, P1) ONE PARTY, ONE INSTANCE, EVERY HUNT IT STARTS, on both doors: ground to hall on each Risk, a fall back, a death and a
 //              leave between, the hall again on another Risk, a called room after a hall and a hall after it, under a new leader: every open
 //              takes one key and opens, and exactly one of the ground's Risk and the room's stands on the instance (1117-boss-room-risk.sql).
@@ -260,6 +261,20 @@ async function verbArms(boot) {
   if (v.ok === true || v.error !== 'not_ready' || await keysOf(db, x) !== 1 || await hallRows(db, x) || await hallRows(db, w) || await openIn(db, pid5)
       || Number(await one(db, 'select count(*) from public.hunt_sessions where user_id in ($1, $2)', [w, x]))) {
     bad.push('HD-PARTY the away member\'s own key: the leader\'s press answered ' + JSON.stringify(v).slice(0, 160) + ', the member holds ' + await keysOf(db, x) + ' keys');
+  }
+  /* HD-OPENED (2130-party-start-rules.sql): a key is taken for a hall that opened, and the Start's receipt names its ground */
+  {
+    const home = async () => { await db.query(`select public.hr_hunt_close(h.id, 'left', now(), true) from public.hunt_sessions h where h.instance_id = $1 and h.ended_at is null`, [pid]);
+      await db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id in ($1, $2)`, [b, c]); };
+    await home(); await giveKey(db, b, 2);
+    const k9 = idem(), under = await one(db, `select md5('boss_hall:start:' || $1::text)::uuid`, [k9]), rows0 = await hallRows(db, b);
+    v = await as(db, b, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [FROM, under]);
+    if (v.ok !== true) bad.push('HD-OPENED HARNESS: the ordinary Start answered ' + JSON.stringify(v).slice(0, 160));
+    await home();
+    v = await enter(db, b, k9);
+    if (v.error !== 'intent_mismatch' || await keysOf(db, b) !== 2 || await hallRows(db, b) !== rows0 || await openIn(db, pid)) bad.push('HD-OPENED the hall answered ' + JSON.stringify(v).slice(0, 120) + ', keys ' + await keysOf(db, b) + ' of 2, ' + await openIn(db, pid) + ' in the hall');
+    v = await enter(db, b);
+    if (v.ok !== true || await keysOf(db, b) !== 1 || await openIn(db, pid) !== 2) bad.push('HD-OPENED a press of its own answered ' + JSON.stringify(v).slice(0, 120) + ', keys ' + await keysOf(db, b) + ', ' + await openIn(db, pid) + ' in the hall');
   }
   /* HD-SEAT: the leader holds none and the member two: the leader's press takes ONE of the member's, in the member's ledger, its version forward */
   const [f, g, h, i] = UIDS.slice(5, 9);
@@ -637,7 +652,7 @@ const ARMS = {
   },
 };
 
-const FN = { admit: 'public.hr_hunt_admit(uuid,integer,text)', settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', verb: 'public.hr_boss_hall_enter(integer,text,uuid)', told: 'public.hr_party_told_ms(uuid,integer,uuid,integer,text,text)',
+const FN = { admit: 'public.hr_hunt_admit(uuid,integer,text)', settle: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)', verb: 'public.hr_boss_hall_enter(integer,text,uuid)', start: 'public.hr_hunt_party_start(integer,text,uuid)', told: 'public.hr_party_told_ms(uuid,integer,uuid,integer,text,text)',
   fight: 'public.hr_boss_fight_ok(jsonb,text)', closed: 'public.hr_boss_hall_closed()',
   keyOf: 'public.hr_boss_hall_key_of(uuid,uuid,integer,text)', take: 'public.hr_boss_prize_take(uuid,integer,uuid,uuid,text,jsonb)',
   left: 'public.hr_boss_prize_left(uuid,integer,text)', read: 'public.hr_hunt_instance_read(uuid,integer)',
@@ -677,6 +692,8 @@ const MUTANTS = [
   /* TOLD FIRST (1912-party-told-before-bold.sql) */
   { name: 'a hall opens before the party is told', fn: FN.told, find: 'select case when min(n.at) is null then null', repl: 'select case when true then 0', arm: 'doors', want: /HD-BOTH .*TOLD the party was not told first/ },
   { name: 'a hall takes back what it told', fn: FN.verb, find: "    if v_r->>'error' = 'party_told' then return v_r; end if;\n", repl: '', arm: 'doors', want: /HD-BOTH .*TOLD it left/ },
+  { name: 'a key is taken for a hall that never opened', fn: FN.verb, find: 'if not exists (select 1 from public.hunt_sessions h where h.user_id = v_uid and h.slot = p_slot and h.hunt_id = v_h.hunt_id and h.ended_at is null) then', repl: 'if false then',
+    arm: 'verb', want: /HD-OPENED/, also: [{ fn: FN.start, find: "c_verb || ':' || coalesce(left(p_hunt, 64), '')", repl: 'c_verb' }, { fn: FN.start, find: "c_verb || ':' || p_hunt, v_r", repl: 'c_verb, v_r' }] },
   { name: 'a refused start still spends the key', fn: FN.verb, find: "    if coalesce(v_r->>'ok', 'false') <> 'true' then\n      v_no := v_r;", repl: "    if false then\n      v_no := v_r;", arm: 'verb', want: /HD-PARTY|HD-WORDS/ },
   { name: 'the felled end is a call\'s only', fn: FN.settle, find: "                              or exists (select 1 from public.hr_boss_halls h where h.hunt_id = v_s.hunt_id)\n", repl: '', arm: 'doors', want: /HD-BOTH|THREW/ },
   { name: 'the limit is not owed in a hall', fn: FN.settle, find: '       or exists (select 1 from public.hr_boss_halls h where h.hunt_id = v_s.hunt_id and v_to > v_s.hunt_from + make_interval(secs => h.limit_ms / 1000.0) + c_skew)\n', repl: '', arm: 'owed', want: /HD-OWED/ },
@@ -697,9 +714,11 @@ async function main() {
     for (const m of list) {
       const boot = async (o) => {
         const b = await bootReplay(o);
-        const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
-        if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 70)));
-        await b.db.exec(def.replace(m.find, () => m.repl));
+        for (const x of [m, ...(m.also || [])]) {   // `also`: the other edits one defect needs, each in its own body
+          const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [x.fn])).replace(/\r/g, '');
+          if (!def.includes(x.find)) throw new Error('HARNESS: ' + x.fn + ' has no ' + JSON.stringify(x.find.slice(0, 70)));
+          await b.db.exec(def.replace(x.find, () => x.repl));
+        }
         return b;
       };
       let got = [];

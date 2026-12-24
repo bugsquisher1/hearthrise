@@ -651,7 +651,7 @@ export function createCanvasBackend(o) {
     if (reduceMotion()) { cut(); return; }
     zoomCut = true;
     canvas.classList.add('is-zoom-cut');
-    win.setTimeout(() => { cut(); canvas.classList.remove('is-zoom-cut'); zoomCut = false; }, ZOOM_FADE_MS);
+    win.setTimeout(() => { cut(); if (canvas) canvas.classList.remove('is-zoom-cut'); zoomCut = false; }, ZOOM_FADE_MS);   // no canvas: the pane closed inside the fade
   }
   /** The [cx, cy] chunks on the map under `view` grown by `pad` art px on every side. */
   function chunksOf(view, pad) {

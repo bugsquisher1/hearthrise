@@ -1016,7 +1016,7 @@ const MUTANTS = [
   { name: 'the freeze writes the room\'s Risk while the last ground\'s still stands', fn: FN.freeze, find: 'v_ls, new.slot), v_i.hunt_id);\n',
     repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n', arm: 'reuse', want: /BD-REUSE fire 2 .*room_risk_ck/ },
   { name: 'a room called again keeps its first Risk', fn: FN.freeze, find: 'or v_i.room_risk is distinct from v_room then', repl: 'or (v_room is not null and v_i.room_risk is null) then', arm: 'reuse', want: /BD-REUSE fire 5 .*the instance reads/ },
-  { name: 'the next ground keeps the room\'s Risk', fn: FN.freeze, find: 'danger_top = v_start, room_risk = null where', repl: 'danger_top = v_start where', arm: 'reuse', want: /BD-REUSE fire 3 .*room_risk_ck/ },
+  { name: 'the next ground keeps the room\'s Risk', fn: FN.freeze, find: 'depth_limit = v_limit, room_risk = null where', repl: 'depth_limit = v_limit where', arm: 'reuse', want: /BD-REUSE fire 3 .*room_risk_ck/ },
   /* 1093-party-rule.sql: a called room is ONE fight, so its cascade is proven whatever the leader's line says (the engine's roomOf) */
   { name: 'a room\'s cascade end is refused under The rest hunt on', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: '                    and (exists (select 1 from public.hr_boss_calls c where c.hunt_id = s.hunt_id)',

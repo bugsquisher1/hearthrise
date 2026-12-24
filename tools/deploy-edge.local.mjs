@@ -52,12 +52,13 @@ const hashOf = (out) => (String(out).match(/[0-9a-f]{64}/) || [])[0];
 /* The env a child gets with no secret in it: what npx and git need, nothing named like a token. */
 const plainEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/TOKEN|SECRET|KEY|PASSWORD/i.test(k)));
 
-/** Pack hr-accrue from the tree at `root` (its own tools/pack-edge.mjs) into `dir`/supabase/functions/hr-accrue: its hash. */
+/** Pack hr-accrue from the tree at `root` (its own tools/pack-edge.mjs) into `dir`/supabase/functions/hr-accrue: its hash.
+    Run from this checkout, so a kept release's packer finds the parser here (tools/strip-comments.mjs): its files hold no node_modules. */
 function packInto(root, dir) {
   mkdirSync(join(dir, 'supabase'), { recursive: true });
-  run('node', [join(root, 'tools', 'pack-edge.mjs'), 'hr-accrue', '--out', join(dir, 'supabase', 'functions', 'hr-accrue')], plainEnv(), root);
+  run('node', [join(root, 'tools', 'pack-edge.mjs'), 'hr-accrue', '--out', join(dir, 'supabase', 'functions', 'hr-accrue')], plainEnv());
   copyFileSync(join(root, 'supabase', 'config.toml'), join(dir, 'supabase', 'config.toml'));
-  return hashOf(run('node', [join(root, 'tools', 'pack-edge.mjs'), 'hr-accrue', '--hash'], plainEnv(), root));
+  return hashOf(run('node', [join(root, 'tools', 'pack-edge.mjs'), 'hr-accrue', '--hash'], plainEnv()));
 }
 /** Does a kept pack carry this hash? Its stamped payload-hash.js says so. */
 const kept = (hash) => { try { return readFileSync(join(STORE, hash, 'supabase', 'functions', 'hr-accrue', 'payload-hash.js'), 'utf8').includes(hash); } catch { return false; } };

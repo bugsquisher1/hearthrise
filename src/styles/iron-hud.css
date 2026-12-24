@@ -589,8 +589,12 @@
 :root[data-ui="iron"] .hi-fx-sw[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--k-void), inset 0 0 0 4px var(--k-lamp-2), 0 2px 0 var(--k-void); }
 :root[data-ui="iron"] .hi-fx-sw[aria-checked="true"] > i { background: var(--k-ember-1); box-shadow: inset 0 0 0 2px var(--k-lamp-2); }
 :root[data-ui="iron"] .hi-fx-sw[aria-checked="true"] > i::after { left: 19px; background: var(--k-lamp-1); }
-:root[data-ui="iron"] .hi-town { display: none; position: absolute; right: calc(4 * var(--m-ap)); bottom: calc(100% + 14 * var(--m-ap)); width: 250px; }
-:root[data-ui="iron"] .hi-bar.is-idle > .hi-town { display: block; }
+:root[data-ui="iron"] .hi-town { display: none; position: absolute; right: calc(4 * var(--m-ap)); bottom: calc(100% + 14 * var(--m-ap)); width: 300px; }
+:root[data-ui="iron"] .hi-bar.is-idle > .hi-town { display: grid; grid-template-columns: auto minmax(60px, 1fr) auto 22px; gap: calc(2 * var(--m-ap)) 10px; }
+:root[data-ui="iron"] .hi-town > .hi-stam { grid-column: 1 / -1; grid-template-columns: subgrid; }   /* Stamina and Work Time: one column of labels, two bars of one length */
+:root[data-ui="iron"] .hi-town > .hi-stam > b { text-align: right; }
+:root[data-ui="iron"] .hi-town > .hi-stam > :is(span, b) { white-space: nowrap; }
+:root[data-ui="iron"] .hi-stam[hidden] { display: none; }
 
 /* ── THE DOCK (../shell/iron-dock.js): the windows as recessed sockets at the screen's foot, its groups as words under them ── */
 :root[data-ui="iron"] :is(.hi-feed li, .hi-feed .ik-tab, .hi-feed-none, .hi-feed-ground > span, .hs-online, .hs-event) { text-shadow: 1px 0 0 var(--k-void), -1px 0 0 var(--k-void), 0 1px 0 var(--k-void), 0 -1px 0 var(--k-void), 0 0 5px var(--k-void); }

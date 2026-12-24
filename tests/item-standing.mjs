@@ -85,6 +85,7 @@ const OWN_ART = Object.freeze({
   'src/shell/tower-end-card.js': [1, 'the keys a climb ended with'],
   'src/shell/windows/book-iron/bits.js': [1, 'the new Book\'s inked plate: an item drawn on paper, its rarity the plate\'s own gem (r-rare, r-signature)'],
   'src/shell/windows/book-iron/pictures.js': [2, 'the new Book\'s studies: an item\'s picture drawn into a canvas, and asked for ahead of the page'],
+  'src/shell/widgets/iron-effects.js': [1, 'an effect a Signature gives (?ui=iron): its picture inside the effect\'s own rim, whose color says good or bad'],
 });
 
 const filesUnder = (dir, ext) => readdirSync(dir).flatMap((n) => {

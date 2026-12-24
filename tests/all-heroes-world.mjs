@@ -74,6 +74,7 @@ try {
   const bank = async (id) => Number(((await sql('select qty from public.account_bank where user_id = $1 and item_id = $2', [uid, id]))[0] || { qty: 0 }).qty);
   const worn = async (s, k) => ((await sql('select item_id from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = $3', [uid, s, k]))[0] || { item_id: null }).item_id;
   const cell = (key) => page.locator(W + '[data-key="' + key + '"]').first(), msg = () => page.locator(W + '.ah-msg').textContent(), idle = async () => { await page.waitForTimeout(250); await page.waitForFunction((w) => !/…$/.test(document.querySelector(w + '.ah-msg').textContent), W, { timeout: 20000 }); await page.waitForTimeout(300); };
+  page.on('pageerror', (e) => console.error('  thrown:', String(e.stack).split('\n').slice(0, 5).join(' ')));
   const part = async (name, fn) => { if (only && !only.includes(name)) return; try { await fn(); } catch (e) { step(name + ' ran to its end', false, String(e && e.message || e)); await a.shot('stuck-' + name).catch(() => null); } };
 
   await page.keyboard.press('b');
@@ -227,7 +228,7 @@ try {
   });
 
   await part('hunt', async () => {
-    await page.locator('.hs-win[data-hs-win="all-heroes"] [data-hs-close]').first().click();
+    for (const w of ['hunt-summary', 'all-heroes']) { const x = page.locator('.hs-win[data-hs-win="' + w + '"] [data-hs-close]').first(); if (await x.isVisible()) await x.click(); }   // a Seal puts the Hunt Report in its place
     await page.click('[data-hs-open="hunts"]');
     await page.click('.hw-hunt[data-hunt="hasks_ford"]');
     await page.click('.hw-hunt-enter');

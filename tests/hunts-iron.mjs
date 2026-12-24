@@ -560,7 +560,7 @@ async function checks(overrides, shots, opts) {
       else {
         const press = (act) => page.click(W + '.hw-enter-holds [data-hs-act="' + act + '"]', { timeout: 4000 }), stands = (n) => wait(page, ([w, k]) => [...document.querySelectorAll(w + '.hw-enter-holds > div')].filter((e) => e.getClientRects().length).length === k, [W, n], 8000);
         const set = W + '[data-hs-act="plan-here"]', then = { 'pt-BR': /Pare o treino e depois/, 'pl-PL': /Zatrzymaj trening, a potem/ }[lang] || /Stop the training, then start the next hunt/;
-        await page.click(set, { timeout: 4000 });
+        await page.click(set, { timeout: 4000 }).catch(() => fails.push(at + 'Set as Next Hunt cannot be pressed during training'));
         const planned = await wait(page, (q) => document.querySelector(q).getAttribute('aria-pressed') === 'true', set, 8000), held = await read();
         await shot(page, 'hunts-iron-held-next-' + lang + '-' + viewport.width);
         const went = s.calls.slice(from).filter((c) => /^hr_(hero_plan_set|hunt_enter|hunt_leave|party_start)$/.test(c.name)).map((c) => c.name + ' ' + c.body.p_hunt);

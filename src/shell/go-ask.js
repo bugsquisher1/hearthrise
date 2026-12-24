@@ -6,7 +6,7 @@
 // 2026-11-04 UTC), so the warning is all there is, and every way in gives it by this one rule (enterAskOf): whoever would walk in under the
 // ground's floor Level is named, at the server's Levels, and the press asks once. The ways in:
 //   Hunts         Enter, Enter with party, Rejoin (windows/hunts.js); Set as next hunt (windows/company-pane.js), the plan a Carry on follows
-//   The end card  Hunt again, alone, as the leader, back into the party's hunt, "all four" (windows/hunt-summary.js, carry-on.js againAll)
+//   The end card  Hunt again, alone, as the leader, back into the party's hunt, "all four"; Go alone, before the party is left (windows/hunt-summary.js, carry-on.js againAll)
 //   An alert      Start again (widgets/alerts.js)
 //   The return    a hero's Hunt again, Carry on, Equip upgrades and go back in (windows/away.js, carry-on.js)
 // Go on alone and Go to <ground> open Hunts on that ground and send nothing; a called room and a keyed hall ask on their own panel

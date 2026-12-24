@@ -396,6 +396,28 @@ async function runTests(M) {
     ok(!bad.ok && calls.length === before, 'a call missing its ground sends nothing');
   });
 
+  /* GO ALONE LEAVES THE PARTY FIRST, so all that would keep the hero home stops it before the leave: a refused hunt after it stranded the hero with no party */
+  await t('A1 Go alone leaves the party only for a hunt that can start, and asks first', async () => {
+    const { goAlone } = await import(pathToFileURL(join(M.ROOT, 'src/shell/windows/hunt-alone.js')).href);
+    const press = async (over, times = 1, hunt = 'mill_cellar') => {
+      const calls = [], e = Object.assign(endedEnv(8), over);
+      const cs = sessionOn(calls, () => e);
+      await cs._take(e, 'load');
+      cs.setResidue('huntSummaries', [Object.assign(MD.buildSummary(ended({ hunt }), null, []), { hunt })]);
+      const sc = { pending: false, msg: '', pick: null };
+      for (let i = 0; i < times; i++) { goAlone(cs, sc, () => {}); for (let k = 0; k < 40; k++) await Promise.resolve(); await new Promise((r) => setTimeout(r, 5)); }
+      return [calls.map((c) => c.name).filter((n) => /hunt_party_leave|hunt_enter$/.test(n)).join(), sc];
+    };
+    const rested = { hunting: false, ms: 3600000, max_ms: 36000000, at: null }, state = clone(FIX.state || {}), room = { inventory: {}, state: { ...state, bank_cap: 100 }, stamina: rested };
+    eq((await press(room))[0], 'hr_hunt_party_leave,hr_hunt_enter', 'CONTROL: a hero free to go leaves, then enters');
+    eq((await press({ ...room, trade_jobs: { trades: {}, job: { id: 'j', recipe: 'copper_ore', name: 'Copper Ore', count: 5, started_at: '2026-10-18T10:00:00Z', ends_at: '2026-10-18T12:00:00Z' } } }, 2))[0], '', 'at a job: nothing is sent');
+    eq((await press({ ...room, inventory: { rat_tail: 2, bones: 3 }, state: { ...state, bank_cap: 2 } }, 2))[0], '', 'with a full bag: nothing is sent');
+    eq((await press({ ...room, stamina: { ...rested, ms: 0 } }, 2))[0], '', 'with no Stamina: nothing is sent');
+    const [once, sc] = await press(room, 1, 'pyre_field'), [twice] = await press(room, 2, 'pyre_field');
+    eq([once, twice], ['', 'hr_hunt_party_leave,hr_hunt_enter'], 'under the ground\'s Level the first press asks, the second goes');
+    ok(sc.asked && /^alone:/.test(sc.asked.key) && sc.msg.length > 10, 'the ask is on the line: ' + JSON.stringify(sc.msg));
+  });
+
   await t('A2 an ended session stores its summary once, with the death explanation', async () => {
     const calls = [];
     let v = 8; let state;

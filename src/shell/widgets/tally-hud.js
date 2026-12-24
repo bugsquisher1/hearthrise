@@ -59,7 +59,7 @@ renderTallyHud.patch = function patchTallyHud(el, ctx) {
       attr(li, 'title', elsewhere ? t('hud.tally_counts_in', { ground: huntName(x.hunt) }) : null);
       /* A done task says how it gets paid (lane/b-first-hour: "200/200 · Done" never said to come home): back in town,
          or why it waits (the tally window's own words, tally-sections.js waitWords). */
-      text(li.querySelector('.hs-tally-wait'), x.done ? waitWords(tl, x, hunting, serverNowOf(ctx.character) ?? Date.now()).replace(/^Done\. /, '') : '');
+      text(li.querySelector('.hs-tally-wait'), x.done ? waitWords(tl, x, hunting, serverNowOf(ctx.character) ?? Date.now()) : '');
       style(li.querySelector('.ht-stick i'), 'width', Math.round(Math.min(1, x.kills / x.target) * 100) + '%');
       cls(li, 'is-done', x.done);
     },

@@ -34,7 +34,7 @@ import { switchWord } from '../src/session/player-switch.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = (f) => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-const SOURCES = Object.freeze({ device: src('src/platform/language.js'), pick: src('src/session/language-pick.js'), auth: src('src/net/auth.js'), mail: src('tools/lang/mail.mjs'), status: src('src/net/site-status.js'), sign: src('src/app/sign-in.js') });
+const SOURCES = Object.freeze({ device: src('src/platform/language.js'), pick: src('src/session/language-pick.js'), auth: src('src/net/auth.js'), mail: src('tools/lang/mail.mjs'), status: src('src/net/site-status.js'), sign: src('src/app/sign-in.js'), notices: src('src/app/iron/notices.js'), elsewhere: src('src/shell/windows/inventory/elsewhere.js') });
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /* ── LT-1 ── */
@@ -172,7 +172,7 @@ async function lt4(code) {
 }
 
 /* ── LT-5 ── */
-async function lt5(status, sign) {
+async function lt5(status, sign, notices, elsewhere) {
   const bad = [], want = (why, ok) => { if (!ok) bad.push('LT-5 ' + why); };
   const { serverSearch } = await import('../src/shell/windows/inventory/elsewhere.js');
   const s = serverSearch('sword'), wide = serverSearch('bronze');
@@ -180,6 +180,8 @@ async function lt5(status, sign) {
   want('...finds nothing for a name nothing has', serverSearch('zzqq').ids.size === 0 && serverSearch('zzqq').all);
   want('...and covers every item it names', Array.from(s.ids).every((id) => s.words.some((w) => id.includes(w))));
   want('a notice read before the tables are in the language is in it', !/\bLANG\(\)|whenLocale\(\)/.test(status));
+  want('the Patch Notes date is written in the language', /const dayOf = .*\.toLocaleDateString\(whenLocale\(\),/.test(notices));
+  want('both places an item is found in are said in the language', /const WHERE = Object\.freeze\(\{ bag: t\('satchel\.in_the_bag'\), worn: t\('satchel\.worn'\)/.test(elsewhere));
   want('a password reset shows no switch', sign.includes("(mode === 'set-password' ? AUTH_BRAND.replace(TONGUES, '') : AUTH_BRAND)"));
   return bad;
 }
@@ -202,7 +204,7 @@ async function lt6(tower) {
   return bad;
 }
 
-const all = async (s, make = createAuth) => [...(await lt6(await import('../src/session/tower-sections.js'))), ...(await lt5(s.status, s.sign)), ...lt1(s.device), ...lt2(s.pick), ...(await lt3(make)), ...(await lt4(s.mail))];
+const all = async (s, make = createAuth) => [...(await lt6(await import('../src/session/tower-sections.js'))), ...(await lt5(s.status, s.sign, s.notices, s.elsewhere)), ...lt1(s.device), ...lt2(s.pick), ...(await lt3(make)), ...(await lt4(s.mail))];
 
 /* the auth module with one edit, its imports written back as absolute addresses */
 async function authWith(from, to) {
@@ -217,6 +219,8 @@ async function selftest() {
   if (standing.length) { console.error('✗ the gate itself is red: ' + standing[0]); return 1; }
   const edit = (key, from, to) => { if (SOURCES[key].split(from).length !== 2) throw new Error('LT-0 the mutation does not apply: ' + from); return { ...SOURCES, [key]: SOURCES[key].replace(from, () => to) }; };
   const plants = [
+    ['LT-5', 'the Patch Notes date follows the browser', all(edit('notices', 'whenLocale(), {', 'undefined, {'))],
+    ['LT-5', 'an equipped item is found in English', all(edit('elsewhere', "t('satchel.worn').toLowerCase()", "'worn'"))],
     ['LT-1', 'the browser’s language is ignored', all(edit('device', "set === 'pt' ? 'pt-BR' : set === 'pl' ? 'pl-PL' : 'en'", "'en'"))],
     ['LT-1', 'a press forgets to keep the pick', all(edit('device', 'win.HearthriseLanguage.keep(to)', 'true'))],
     ['LT-1', 'the account’s language is not followed', all(edit('device', 'this.keep(to, 1)', 'false'))],

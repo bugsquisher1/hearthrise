@@ -2751,6 +2751,21 @@ async function rules(M) {
     const short = Object.entries(ASKVIA_SITES).filter(([f, c]) => c.rule && (driven[f] ? driven[f].size : 0) !== (c.rpcs || c.rule));
     return !short.length || 'rule sites the rule calls do not drive: ' + short.map(([f, c]) => f + ' ' + (driven[f] ? driven[f].size : 0) + ' of ' + c.rule).join('; ');
   });
+  /* SHARED-REREAD: a press that changes what the account's heroes share re-reads the others once, so none shows the old balance or offer. */
+  await t('SHARED-REREAD', async () => {
+    for (const [file, fn, rpc, args] of ASKVIA_RULE_CALLS.filter((r) => ['keepLook', 'answerTimeOffer', 'buyWeaponGlow'].includes(r[1]))) {
+      const mod = await import(pathToFileURL(join(M.BASE, file)).href);
+      const bySlot = { 0: env(1), 1: env(1) }, srv = fakeServer(bySlot), base = srv.rpc;
+      srv.rpc = async (name, a) => (name === rpc ? (srv.calls.push([name, a]), { ok: true, status: 200, closed: false, body: { ...env(2), ok: true, envelope: env(2) } }) : base(name, a));
+      const [a, b] = [0, 1].map((slot) => new C.CharacterSession({ slot, uid: UID, server: srv, channel: fakeHub().channel, ...timers }));
+      await a.load(); await b.load();
+      bySlot[0] = bySlot[1] = env(2);
+      const r = await mod[fn](/** @type {any} */ ({ server: srv, characters: () => [a, b], character: () => a }), a, ...args);
+      if (!r || r.ok !== true || a.record.version !== 2) return 'HARNESS: ' + fn + ' answered ' + JSON.stringify(r) + ' at version ' + a.record.version;
+      if (b.record.version !== 2) return fn + ' left the account\'s other hero on the old state';
+    }
+    return true;
+  });
   /* QUIET-CARRIES (rule 11, 1045-ground-presence.sql): the account's quiet switch names the hero on screen and TAKES the envelope its
      answer carries, like a load: the Friends window's switch reads back from `presence` with no second hr_load. */
   await t('QUIET-CARRIES', async () => {

@@ -11,18 +11,13 @@
 // (`weapon_glow_buy`, `weapon_glow_pick`: src/data/refusal-words.js).
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
-import { afterRefusal } from './quoted-ask.js';
+import { afterRefusal, rereadOthers } from './quoted-ask.js';
 import { refusalOf } from './refusal.js';
 import { newIdem } from './catch-up.js';
 import { glowKeyOf } from '../data/outfits.js';
 
 const usable = (account, cs) => !!account && !!account.server && typeof account.server.rpc === 'function'
   && !!cs && cs.status !== 'closed' && Number.isInteger(cs.slot);
-
-function rereadOthers(account, cs) {
-  const all = account && typeof account.characters === 'function' ? account.characters() : [];
-  return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
-}
 
 /* one answer: the envelope is the character on ok; a refusal the server answered re-reads the hero once */
 async function answer(account, cs, verb, ans, others) {

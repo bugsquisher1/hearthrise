@@ -194,7 +194,7 @@ begin
 end $moved$;
 delete from public.hr_piece_rules;
 insert into public.hr_piece_rules (id, ranks, rank_depths, rare_traits, very_rare_traits, very_rare_banned, depths, found_max) values
-  (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'bottom_of_the_quiver+going_under', 'bottom_of_the_quiver+watering_round', 'candle_stub+short_drop', 'crag_shelter+slag_skin', 'cut_down+last_muster', 'damped_down+long_draw', 'evergreen+last_muster', 'fresh_ash+liquor_soak', 'hard_frost+smoke_sight', 'high_and_dry+short_drop', 'liquor_soak+packed_ice', 'liquor_soak+throw_line', 'long_burn+scorched_grip', 'pyre_tender+short_drop', 'scorched_grip+slaked_lime', 'smoke_sight+stair_bearer']::text[], 20, 32);
+  (true, 3, array[1, 8, 15]::int[], 1, 2, array['behind_the_bar+scorched_grip', 'bog_footing+briar_salve', 'bog_footing+empty_wagon', 'bog_footing+field_dressing', 'bottom_of_the_quiver+going_under', 'bottom_of_the_quiver+watering_round', 'candle_stub+short_drop', 'crag_shelter+slag_skin', 'cut_down+last_muster', 'damped_down+long_draw', 'dunns_warning+last_muster', 'evergreen+last_muster', 'fresh_ash+liquor_soak', 'hard_frost+smoke_sight', 'high_and_dry+short_drop', 'last_muster+quench', 'liquor_soak+packed_ice', 'liquor_soak+throw_line', 'long_burn+scorched_grip', 'pyre_tender+short_drop', 'scorched_grip+slaked_lime', 'smoke_sight+stair_bearer']::text[], 20, 32);
 delete from public.hr_piece_fixed;
 delete from public.hr_piece_traits;
 insert into public.hr_piece_traits (trait_id, n, slot, key, source, scope) values

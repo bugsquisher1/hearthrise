@@ -23,7 +23,8 @@ revoke all on table public.hr_titles from public, anon, authenticated, service_r
 comment on table public.hr_titles is
   '2510-open-hobbs-fell-titles-catalogue.generated.sql: one row per title (src/data/titles.js, src/data/slayer-titles.js): the words beside a hero''s name, the gold to claim it, the kills it takes, the monsters they count and whether it is a Bestiary Slayer title. Read only by SECURITY DEFINER functions.';
 
-delete from public.hr_titles;
+-- the Game Master finder's title is 2075-gm-find.sql's own row: a refill leaves it be
+delete from public.hr_titles where title_id <> 'keen_eyed';
 insert into public.hr_titles (title_id, words, price, kills, monsters, ord, slayer) values
   ('ratcatcher', 'the Ratcatcher', 1500, 2500, array['rat', 'drain_rat', 'granary_rat']::text[], 0, false),
   ('wolfer', 'the Wolfslayer', 3000, 5000, array['gray_wolf', 'gray_whelp', 'briarcoat_wolf', 'dire_gray', 'grayjaw']::text[], 1, false),

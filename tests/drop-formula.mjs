@@ -289,7 +289,7 @@ const CASES = {
     /* (designer, lane/designer-pity) THE BASE FITS THE FINDER: a caster in a wand and cloth on Muster finds only wands and cloth there (a
        hero who wears nothing in a slot finds any of its bases: the weapon-cell check above), and the kind reads a caster's discipline */
     {
-      const worn = { weapon: 'maple_wand', body: 'warlock_body', belt: 'warlock_belt', shield: 'maple_spellbook' };
+      const worn = { weapon: 'maple_wand', body: 'warlock_body', belt: 'warlock_belt', gloves: 'warlock_gloves', shield: 'maple_spellbook' };
       const sm = sampler(M, 'muster_barrows', ref, { hours: { rare: 0.01, very_rare: 0.02 }, worn });
       for (let i = 0; i < 3000; i++) sm.kill(1);
       const want = (slot) => M.DR.kindOf(M.ITEMS[worn[slot]]);
@@ -308,7 +308,7 @@ const CASES = {
       const cut = kits.bellstone_cut;
       let tanks = 0;
       for (const pc of hunted('bellstone_cut')) {
-        const seat = M.GS.TRAITS[pc.traits[0].id].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;
+        const seat = M.GS.TRAITS[M.TR.fitTraitOf(pc.traits.map((t) => t.id))].best.seat, w = seat === 'tank' ? cut.tank : cut.mage;   // a pair is fitted to the Trait whose seat uses both
         if (seat === 'tank') tanks += 1;
         if (oneKind(M, pc.slot)) continue;
         if (M.DR.kindOf(M.ITEMS[pc.base]) !== M.DR.kindOf(M.ITEMS[w[pc.slot] || w.body])) return 'a ' + seat + ' Trait (' + pc.traits[0].id + ') found by a caster beside a tank came on ' + pc.base;

@@ -393,7 +393,7 @@ const MUTANTS = [
   M('a line for several moves keeps only its first seen', 'src/shell/alerts.js', '    const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);', '    const ids = [c.id];'),
   M('a shown spell is not kept for the next page', 'src/shell/alerts.js', "seen: (Array.isArray(stored) ? stored : []).concat(ids).slice(-ALERTS_SEEN_MAX) });", 'seen: Array.isArray(stored) ? stored : [] });'),
   M('the line stays once the move is on the bar', 'src/shell/alerts.js', '      if (stale || seenEnd || added ||', '      if (stale || seenEnd ||'),
-  M('Add writes over the first slot', 'src/shell/bar-assign.js', "  const free = wire.map((w, i) => (w ? -1 : i)).filter((i) => i >= 0);", "  const free = wire.map((w, i) => i);"),
+  M('Add writes over the first slot', 'src/shell/bar-assign.js', 'bar[room.slot] = moveSlot', 'bar[0] = moveSlot'),
   M('a bar with one ability that fires reads as another weapon\'s', 'src/shell/bar-draft.js', 'typed.every((id) => moveOffWeapon', 'typed.some((id) => moveOffWeapon'),
   M('Mend hides a bar of another weapon', 'src/shell/bar-draft.js', " && !isMove(id, 'mend'));", ');'),
   M('a slot switched Off asks for its weapon', 'src/shell/bar-draft.js', "sl.enabled !== false && sl.action.type === 'ability')", "sl.action.type === 'ability')"),

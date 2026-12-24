@@ -86,6 +86,7 @@ export const IRONHUD = {
   sk_magic: 'Magia',
   sk_defense: 'Defesa',
   priority: 'Prioridade',
+  set_priority: 'Definir Prioridade {n}',
   damage: 'Dano',
   on_target: 'Dano ao Alvo',
   shield: 'Escudo',

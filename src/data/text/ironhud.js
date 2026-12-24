@@ -92,6 +92,7 @@ export const IRONHUD_TEXT = Object.freeze({
   sk_magic: 'Magic',
   sk_defense: 'Defense',
   priority: 'Priority',
+  set_priority: 'Set Priority to {n}',
   damage: 'Damage',
   on_target: 'Damage to Target',
   shield: 'Shield',

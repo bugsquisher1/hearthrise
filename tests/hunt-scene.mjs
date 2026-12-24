@@ -1388,7 +1388,7 @@ const MUTANTS = [
   ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(clips.idle, now, u);'],
   ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
   ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
-  ['the archer shoots north and south with the bow at the hip (SC-32)', 'src/data/hunt-motion.js', "aim: Object.freeze(['e', 'w'])", "aim: Object.freeze(['e', 'w', 'n', 's'])"],
+  ['the archer shoots north and south with the bow at the hip (SC-32)', 'src/data/hunt-motion.js', "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w'])", "outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w', 'n', 's'])"],
   ['the arrow leaves the chest (SC-32)', 'src/hunt-view/scene.js', 'const mz = st && st.aim && st.muzzle', 'const mz = false && st'],
   ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene-pose.js', "anim = 'guard'; frame =", 'frame ='],
   ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],

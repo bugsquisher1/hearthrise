@@ -907,12 +907,13 @@ export const MONSTERS = {
       { id: 'oak_crossbow', everyHours: 8, ch: 0.0397, band: 'scarce' }, { id: 'rooks_whistle', everyHours: 105.3, ch: 0.00302, band: 'rare' },
       { id: 'iron_helm', everyHours: 105.3, ch: 0.00302, band: 'rare' }, { id: 'studded_helmet', everyHours: 105.3, ch: 0.00302, band: 'rare' }, { id: 'adept_helmet', everyHours: 105.3, ch: 0.00302, band: 'rare' }] },
   brook_bear: { name: 'Brook Bear', icon: '🐻', tier: 3, level: 24, cls: 'mammal', family: 'Mammal',
-    /* the Meadowbrook's bruiser: the wet coat sheds frost, fire takes it. The Keep and Trophy Room ask for its Pelt (Andy's report), about an hour's errand, so the Claw, a pie's trophy, rides a Rare row (drop-tables rare-pace: it stands in Vine Hollow as built, lane/c-brook-bear). */
+    /* the Meadowbrook's bruiser: the wet coat sheds frost, fire takes it. The Keep and Trophy Room ask for its Pelt (Andy's report), about an hour's errand, so the Claw, a pie's trophy, rides a Rare row (drop-tables rare-pace: it stands in Vine Hollow as built, lane/c-brook-bear). The Iron Javelin is the one a poacher left in it: iron's weapons drop here first. */
     elements: { ember: -15, frost: 25 },
     role: 'brute',
     hp: 57, atk: 17, aim: 38, evasion: 19, def: 6, xp: 225, gp: [8, 26], formula: true, speed: 3000,
     /* the Pelt .18 to .21 (lane/d-harder-monsters, 2026-11-19): the bear's tenth more HP slowed the pull, and the Keep's five took 2.2 h at the Glade's Dangerous 6 (the bar is 2 h) */
-    drops: [{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.477, band: 'common' }, { id: 'bear_pelt', everyHours: 0.85, ch: 0.187, band: 'common' }, { id: 'brook_bear_tooth', everyHours: 2.5, ch: 0.0636, band: 'uncommon' }, { id: 'bear_claw', everyHours: 45, ch: 0.00353, band: 'rare' }] },
+    drops: [{ id: 'raw_bear_meat', everyHours: 0.3333, ch: 0.477, band: 'common' }, { id: 'bear_pelt', everyHours: 0.85, ch: 0.187, band: 'common' }, { id: 'brook_bear_tooth', everyHours: 2.5, ch: 0.0636, band: 'uncommon' },
+      { id: 'iron_javelin', everyHours: 3.18, ch: 0.05, band: 'scarce' }, { id: 'bear_claw', everyHours: 45, ch: 0.00353, band: 'rare' }] },
 
   /* ══ Wickstead, levels 8-18, solo, mixed (lane b-greenhaven-6, designer 2026-10-28): roles and economy in the
      src/data/hunt-grounds.js header. THE LOOT BANDS: tier-1 boots (rats) and helmets (wasps), tier-2 legs (spiders) and
@@ -962,7 +963,7 @@ export const MONSTERS = {
     spells: ['smoke_pot'],
     drops: [{ id: 'wolf_pelt', everyHours: 0.4946, ch: 0.209, band: 'common' }, { id: 'bones', everyHours: 0.2966, ch: 0.348, band: 'common' }, { id: 'torn_company_badge', everyHours: 1.485, ch: 0.0695, band: 'uncommon' },
       { id: 'bronze_platebody', everyHours: 4.294, ch: 0.024, band: 'scarce' }, { id: 'leather_body', everyHours: 4.294, ch: 0.024, band: 'scarce' }, { id: 'apprentice_body', everyHours: 4.294, ch: 0.024, band: 'scarce' },
-      { id: 'iron_javelin', everyHours: 3.13, ch: 0.033, band: 'scarce' }, { id: 'road_carnelian', everyHours: 49.46, ch: 0.00209, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 7, ch: 0.0147, band: 'rare' }] },
+      { id: 'road_carnelian', everyHours: 49.46, ch: 0.00209, band: 'rare' }, { id: 'farmhouse_crook', everyHours: 7, ch: 0.0147, band: 'rare' }] },
 };
 
 /* GROUND PACKS (src/data/grounds): each pack's new monsters join the table, a copy each (the seal below writes onto its rows).

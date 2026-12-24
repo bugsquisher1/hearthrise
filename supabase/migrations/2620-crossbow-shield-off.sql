@@ -39,7 +39,7 @@ returns text language sql stable set search_path = public, pg_catalog as $fn$
 $fn$;
 revoke execute on function public.hr_shot_arm(text) from public, anon, authenticated, service_role;
 
-create or replace function public.hr_crossbow_shield_off()
+create or replace function public.hr_crossbow_shield_off(p_user uuid default null)   -- null: every hero, the file's own work
 returns jsonb language plpgsql set search_path = public, pg_catalog as $$
 declare r record; v_worn int := 0; v_saved int;
 begin
@@ -47,7 +47,7 @@ begin
              from public.player_equipment o
              join public.player_equipment w on w.user_id = o.user_id and w.slot = o.slot and w.equip_slot = 'weapon'
              join public.hr_hunt_weapons h on h.item_id = w.item_id and h.weapon_type = 'crossbow'
-            where o.equip_slot = 'shield' order by o.user_id, o.slot for update of o loop
+            where o.equip_slot = 'shield' and (p_user is null or o.user_id = p_user) order by o.user_id, o.slot for update of o loop
     delete from public.player_equipment where user_id = r.user_id and slot = r.slot and equip_slot = 'shield';
     update public.trait_pieces set worn_slot = null, worn_equip_slot = null, worn_at = null
      where user_id = r.user_id and worn_slot = r.slot and worn_equip_slot = 'shield' and base = r.item_id;
@@ -60,14 +60,14 @@ begin
     v_worn := v_worn + 1;
   end loop;
   update public.player_hunt_presets p set gear = p.gear - 'shield', pieces = p.pieces - 'shield'
-   where p.gear ? 'shield' and exists (select 1 from public.hr_hunt_weapons h where h.item_id = p.gear->>'weapon' and h.weapon_type = 'crossbow');
+   where (p_user is null or p.user_id = p_user) and p.gear ? 'shield' and exists (select 1 from public.hr_hunt_weapons h where h.item_id = p.gear->>'weapon' and h.weapon_type = 'crossbow');
   get diagnostics v_saved = row_count;
   return jsonb_build_object('worn', v_worn, 'saved', v_saved);
 end $$;
-revoke all on function public.hr_crossbow_shield_off() from public, anon, authenticated, service_role;
+revoke all on function public.hr_crossbow_shield_off(uuid) from public, anon, authenticated, service_role;
 
 do $go$
-declare v jsonb := public.hr_crossbow_shield_off();
+declare v jsonb := public.hr_crossbow_shield_off(null);
 begin
   raise notice 'crossbow-shield-off: % shield(s) back in the bag, % saved loadout(s) let one go', v->>'worn', v->>'saved';
 end $go$;
@@ -100,21 +100,21 @@ begin
       on conflict (user_id, slot, preset) do update set gear = excluded.gear;
     select coalesce(sum(qty), 0) into v_has from public.player_inventory where user_id = v_u and slot = 0 and item_id = v_shield;
     -- (a) a sword and shield are left alone; the saved crossbow alone lets its shield go
-    v := public.hr_crossbow_shield_off();
+    v := public.hr_crossbow_shield_off(v_u);
     if v->>'worn' <> '0' or not exists (select 1 from public.player_equipment where user_id = v_u and slot = 0 and equip_slot = 'shield')
        or (select gear from public.player_hunt_presets where user_id = v_u and slot = 0 and preset = 6) is distinct from jsonb_build_object('weapon', v_xbow)
        or not (select gear ? 'shield' from public.player_hunt_presets where user_id = v_u and slot = 0 and preset = 7) then
       raise exception 'crossbow-shield-off §4(a): a sword''s shield moved, or a saved pair stayed: %', v; end if;
     -- (b) a crossbow's shield is one unit back in the bag, journalled once, and the crossbow stays on
     update public.player_equipment set item_id = v_xbow where user_id = v_u and slot = 0 and equip_slot = 'weapon';
-    v := public.hr_crossbow_shield_off();
+    v := public.hr_crossbow_shield_off(v_u);
     if v->>'worn' <> '1' or exists (select 1 from public.player_equipment where user_id = v_u and slot = 0 and equip_slot = 'shield')
        or not exists (select 1 from public.player_equipment where user_id = v_u and slot = 0 and equip_slot = 'weapon' and item_id = v_xbow)
        or (select coalesce(sum(qty), 0) from public.player_inventory where user_id = v_u and slot = 0 and item_id = v_shield) <> v_has + 1
        or (select count(*) from public.player_ledger where user_id = v_u and slot = 0 and intent = 'crossbow_two_hands' and item_id = v_shield) <> 1 then
       raise exception 'crossbow-shield-off §4(b): the shield did not come back once: %', v; end if;
     -- (c) again: nothing to do, nothing made
-    v := public.hr_crossbow_shield_off();
+    v := public.hr_crossbow_shield_off(v_u);
     if v->>'worn' <> '0' or v->>'saved' <> '0'
        or (select coalesce(sum(qty), 0) from public.player_inventory where user_id = v_u and slot = 0 and item_id = v_shield) <> v_has + 1 then
       raise exception 'crossbow-shield-off §4(c): a second run moved something: %', v; end if;
@@ -127,4 +127,4 @@ begin
     raise exception 'crossbow-shield-off §4: a probe row leaked'; end if;
   raise notice 'crossbow-shield-off: a shield comes off a crossbow once, into the bag; a sword keeps its own; all green';
 end $chk$;
-drop function public.hr_crossbow_shield_off();
+drop function public.hr_crossbow_shield_off(uuid);

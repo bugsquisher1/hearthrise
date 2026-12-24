@@ -329,3 +329,4 @@
 {"id":"027875f7","on":"2026-12-24","fn":"hr-accrue","bytes":-6769,"why":"cut locked in (6769 bytes)"}
 {"id":"657af18e","on":"2026-12-24","fn":"hr-accrue","bytes":36761,"why":"the later bosses' attacks, their Counters and conditions, the clan's Rat King fight and the imbuements beside the joined Traits; row checks stay out of the upload; Supabase's own limit is 5 MB"}
 {"id":"61d410fa","on":"2026-12-24","fn":"hr-accrue","bytes":4,"why":"v0.3.48 puts the Iron Javelin's drop on the Brook Bear in Mosslight Glade, whose row is longer by four bytes than the one the weapons trim measured"}
+{"id":"7d343684","on":"2026-12-24","fn":"hr-accrue","bytes":2283,"why":"v0.3.49's combat math: the halls' and Tower's armor, the usual skill for a Level and the shield targeting fix"}

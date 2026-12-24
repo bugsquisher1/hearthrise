@@ -104,7 +104,7 @@ export function skillsOf(cs) {
 export function skillLevelsOf(cs) {
   const sk = read(cs, 'skill_levels');
   if (!isObj(sk)) return null;
-  const out = {};
+  const out = /** @type {Record<string, any>} */ ({});
   for (const [id, r] of Object.entries(sk)) {
     if (!/^[a-z_]{1,32}$/.test(id) || !isObj(r)) continue;
     const xp = count(r.xp), into = count(r.into), need = count(r.need);

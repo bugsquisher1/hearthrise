@@ -270,6 +270,8 @@
     "node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate": "economy-selftests-2",
     "node tests/retired-flame-skill.mjs": "economy-selftests-2",
     "node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate": "economy-selftests-2",
+    "node tests/shop-to-storage.mjs": "economy-selftests-2",
+    "node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest": "economy-selftests-2",
     "node tools/mutant-gate.mjs node tests/alpha-windows-inventory.mjs --mutate --shard=2/2": "in-page-11",
     "node tools/mutant-gate.mjs node tests/alpha-windows-frame.mjs --mutate --shard=2/2": "in-page-11",
     "node tests/hunt-scene-live.mjs": "in-page-11",

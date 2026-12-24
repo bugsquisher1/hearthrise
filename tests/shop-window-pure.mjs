@@ -225,6 +225,13 @@ async function pure(base) {
   /* the receipt names each hero's pieces (playtest loop 14: a 45,900 gp buy never said what it got) */
   if (!/42,375 gp\. Wrenna: [^.]+\. Piet: [^.]+\.$/.test(good.msg || '')) fails.push('SH-8 the receipt reads ' + JSON.stringify(good.msg));
   if (cut.r.ok || cut.sent.length !== 3 || !cut.msg || /bought/.test(cut.msg)) fails.push('SH-8 a refused piece: ' + JSON.stringify(cut));
+  /* ...a hero whose bag fills up buys no more: a piece bought to be worn never goes to Storage (2346-shop-to-storage.sql); one the bag holds still sells */
+  {
+    const inv = { oak_log: 1, longbow: 1 }, me = hero(2), cramped = Object.assign(hero(0), { read: (k) => (k === 'inventory' ? inv : k === 'state' ? { bank_cap: 2 } : undefined) }), sc = { pending: false, msg: '' };
+    sent.length = 0;
+    const r = await O.outfitPress({ account: null, peers: () => [me, cramped] }, me, sc, () => {}, all), bought = sent.filter((x) => / shop_buy /.test(x)).length;
+    if (r.ok || r.error !== 'bag_full' || bought !== 2 || !/^Bag full · Bought 2 of 5$/.test(sc.msg)) fails.push('SH-8 a full bag: ' + JSON.stringify([r, bought, sc.msg]));
+  }
   /* ...and a batch that stops says how far it got (final walkthrough 2026-12-22 #11) */
   if (!/ · Bought 2 of 5$/.test(cut.msg) || / of /.test(good.msg)) fails.push('SH-8 a stopped batch does not say what was bought: ' + JSON.stringify([cut.msg, good.msg]));
 
@@ -392,6 +399,7 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['SH-8 a full bag\'s upgrades are bought into Storage', 'src/shell/party-outfit.js', "if (!bagTakes(h, b.id)) return", "if (false) return"],
   ['a party buy\'s receipt names no piece', 'src/shell/party-outfit.js', ", ...plan.title.split('\\n')]", ']'],
   ['a party buy fills one hand', 'src/shell/next-buy.js', "qty: ITEMS[x.item].slot === 'ring' ? 2 : 1 })), equipment: o.equipment, skills: o.skills, level: o.level", 'qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level'],
   ['the counter says None beside the shelves\' arrows', 'src/shell/windows/shop-iron/counter.js', "n ? whole(n) : t(marked.length || next ?", "t(next ?"],

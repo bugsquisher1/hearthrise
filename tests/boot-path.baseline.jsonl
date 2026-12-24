@@ -487,3 +487,4 @@
 {"id":"d4006242","on":"2026-12-24","move":{"town":{"gzipBytes":266}},"why":"the town camera fix (a window's coach card and a fading plate no longer move the World, WC-14) and Work Time counting down during a job"}
 {"id":"f61b107d","on":"2026-12-24","move":{"town":{"gzipBytes":154}},"why":"the Ammo window's offers of better ammo (Storage, the Shop, the Market, crafting): the action bar's own press"}
 {"id":"0e169259","on":"2026-12-24","move":{"town":{"gzipBytes":93}},"why":"What went to Storage: the refusal's words and the farm, chest and Market lines that say it (S-343)"}
+{"id":"9f492b33","on":"2026-12-24","move":{"town":{"gzipBytes":113}},"why":"the Shop's line for a purchase sent to Storage and the bag's room rule Party Upgrades asks (2346-shop-to-storage.sql)"}

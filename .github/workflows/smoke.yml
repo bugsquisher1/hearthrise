@@ -2274,6 +2274,12 @@ jobs:
         run: |
           node tests/retired-flame-skill.mjs
           node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
+      # tests/shop-to-storage.mjs
+      - name: Shop and Buy Back - what a full bag can't hold goes to Storage, once and at the same price
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/shop-to-storage.mjs
+          node tools/mutant-gate.mjs node tests/shop-to-storage.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
       - name: Every guard above has ended
         wait-all:

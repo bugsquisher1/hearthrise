@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/bag-room-race.mjs — WHAT A FULL BAG SENDS TO STORAGE, ON REAL BACKENDS (supabase/migrations/2342-farm-to-storage.sql and
-//   2344-market-to-storage.sql, docs/design/redesign/13-security-list.md S-343).
+//   2344-market-to-storage.sql, docs/design/redesign/13-security-list.md S-343, and 2346, S-344).
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/bag-room-race.mjs [--mutate] [--only=BR1,BR2]
 //
@@ -12,7 +12,9 @@
 //               bag_and_storage_full with its crop on the plot or its gold unspent, and Storage is never over its room
 //   BR2 TWICE   two presses on one ripe plot under two keys: the crop is in Storage once
 //   BR3 CROSS   a harvest that replants a bought seed holds Storage and waits for the purse while another hero's buy waits for Storage: no deadlock, both land
-// mutant-anchors: supabase/migrations/2342-farm-to-storage.sql supabase/migrations/2344-market-to-storage.sql
+//   BR5 SHOP    two heroes' Shop purchases, one space left in Storage (2346-shop-to-storage.sql, S-344): one lands, the other is refused with its gold unspent
+//   BR6 PURSE   a purchase holds Storage and waits for the purse while another hero's waits for Storage: no deadlock, both land
+// mutant-anchors: supabase/migrations/2342-farm-to-storage.sql supabase/migrations/2344-market-to-storage.sql supabase/migrations/2346-shop-to-storage.sql
 // ci-step: pg17 | Full bags and Storage - two heroes at once for its last space (PostgreSQL 17)
 // ci-run: node tests/bag-room-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/bag-room-race.mjs --mutate
@@ -32,6 +34,8 @@ let serial = 0;
 
 const MUTANTS = {
   split_unkeyed: { race: 'BR1', why: 'a harvest counts Storage\'s room without its key',
+    edits: [[SPLIT, "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0));\n", '']] },
+  shop_unkeyed: { race: 'BR5', why: 'a purchase counts Storage\'s room without its key',
     edits: [[SPLIT, "  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || p_user::text, 0));\n", '']] },
   buy_unkeyed: { race: 'BR1', why: 'a buy sent to Storage counts its room without its key', edits: [[BUY, "  if v_to = 'storage' then\n    perform pg_advisory_xact_lock(", "  if p_deliver = 'storage' then\n    perform pg_advisory_xact_lock("]] },
   crop_paid_twice: { race: 'BR2', why: 'the plot is read before the farm is held, and the account\'s press counter lets two through', edits: [
@@ -71,6 +75,11 @@ async function press(c, uid, role, sql, params) {
 const harvest = (c, a, slot, plot, fn = 'hr_farm_harvest') => press(c, a.u, 'authenticated', `select public.${fn}($1, $2, $3::uuid) r`, [slot, plot, idem()]);
 const buy = async (w, c, a, slot) => press(c, a.u, 'hr_engine', "select public.hr_market_buy($1::uuid, $2, $3::bigint, $4::uuid, $5::uuid, 1, 100, 'bag') r",
   [a.u, slot, await one(w.db, 'select version::text from public.player_state where user_id = $1 and slot = $2', [a.u, slot]), idem(), a.listing]);
+
+/* the Shop's own delta (hr-accrue/shop-buy.js buyDelta), as the engine sends it */
+const shop = async (w, c, a, slot, item) => press(c, a.u, 'hr_engine', 'select public.hr_apply($1::uuid, $2, $3::bigint, $4::uuid, $5::text::jsonb) r',
+  [a.u, slot, await one(w.db, 'select version::text from public.player_state where user_id = $1 and slot = $2', [a.u, slot]), idem(),
+    js({ gold: -100, items: { [item]: 1 }, journal: { kind: 'shop', intent: 'shop_buy:race:1', meta: { offer: 'race', qty: 1, unit_gold: 100 } } })]);
 
 /* two heroes with full bags, ripe turnips on plot 0, `free` spaces in Storage, 1,000 gold, and another account's listing at 100 gold each */
 async function account(w, free) {
@@ -153,6 +162,25 @@ const RACES = {
     const job = await w.gate.query(xp, [a.u]).then(() => w.gate.exec('commit')).then(() => 'paid', async (e) => { await w.gate.exec('rollback'); return String(e.message).slice(0, 80); });
     const h = await p1;
     return waited && job === 'paid' && h.ok && h.replant ? [] : [`BR4 the job was ${js(job)}, the replant answered ${js(h)}`];
+  },
+  BR5: async (w) => {
+    const a = await account(w, 1);
+    await w.gate.exec('begin');
+    await w.gate.query(`select pg_advisory_xact_lock(${KEY})`, [a.u]);
+    const p1 = shop(w, w.P1, a, 0, CROP), w1 = await parked(w, w.P1, p1), p2 = shop(w, w.P2, a, 1, a.item), w2 = await parked(w, w.P2, p2);
+    await w.gate.exec('rollback');
+    const r = await Promise.all([p1, p2]), got = await has(w, a), lost = r.find((x) => !x.ok) || {};
+    return w1 && w2 && r.filter((x) => x.ok && x.stored).length === 1 && lost.error === 'bag_and_storage_full' && got.over <= 0 && got.crop + got.goods === 1 && got.gold === 900 && got.bags === 2 ? []
+      : [`BR5 two purchases (waited ${w1}, ${w2}) answered ${js(r)}, the account has ${js(got)}`];
+  },
+  BR6: async (w) => {
+    const a = await account(w, 2);
+    await w.gate.exec('begin');
+    await w.gate.query('select public.hr_purse_lock($1)', [a.u]);
+    const p1 = shop(w, w.P1, a, 0, CROP), w1 = await parked(w, w.P1, p1), p2 = shop(w, w.P2, a, 1, a.item); await parked(w, w.P2, p2);
+    await w.gate.exec('rollback');
+    const r = await Promise.all([p1, p2]), got = await has(w, a);
+    return w1 && r.every((x) => x.ok && x.stored) && got.crop === 1 && got.goods === 1 && got.gold === 800 ? [] : [`BR6 two purchases answered ${js(r)}, the account has ${js(got)}`];
   },
 };
 

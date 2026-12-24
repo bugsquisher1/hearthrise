@@ -125,6 +125,7 @@ export const ALLHEROES_TEXT = Object.freeze({
   buy_back: 'Buy Back',
   buying: 'Buying back…',
   bought: '{item} bought back for {gold}.',
+  bought_stored: '{item} bought back for {gold}. Sent to Storage.',
   locked: 'Lock saved.',
   unlocked: 'Lock removed.',
   rule_saved: 'Loot Rule saved.',

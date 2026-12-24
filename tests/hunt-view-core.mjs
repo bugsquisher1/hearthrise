@@ -65,6 +65,9 @@ async function load(base) {
   const u = (p) => import(pathToFileURL(join(base, p)).href + V);
   return {
     T: await u('src/hunt-view/timeline.js'),
+    P: await u('src/hunt-view/pulls.js'),
+    RM: await u('src/world/core/reap-marks.js'),
+    FX: await u('src/hunt-view/scene-fx.js'),
     C: await u('src/session/character-session.js'),
     H: await u('src/session/hunt-sections.js'),
     F: await u('src/hunt-view/float-prefs.js'),
@@ -113,6 +116,22 @@ async function rules(M) {
     const at = tl.positionAt(1, 50000 + 400);   // server 10400: the walk toward the pose has begun, not jumped
     const done = tl.positionAt(1, 50000 + 2000);
     ok('TL-4', at && at.x > 1 && at.x < 3 && done && done.x === 3, 'a disagreeing pose must be walked to, got ' + JSON.stringify(at) + ' then ' + JSON.stringify(done));
+  }
+
+  { // TL-17 A PULL (the Chain Scythe): the monster slides to the hero over its own short time, whole path seen; a step on its own feet in the
+    // same instant gives way to it, and an ordinary step stays as it was. The chain follows the hook's hit, the sweep a full circle.
+    const track = [{ u: 2, x: 0, y: 0, atMs: 9000 }, { u: 2, x: 1, y: 0, atMs: 10000 }, { u: 2, x: 5, y: 0, atMs: 10000 }, { u: 3, x: 4, y: 4, atMs: 10000 }];
+    M.P.markPulls(track, [{ type: 'status_on', atMs: 10000, t: 2, status: 'pulled' }, { type: 'status_on', atMs: 10000, t: 3, status: 'bleed' }]);
+    ok('TL-17', track.length === 3 && track[1].x === 5 && track[1].pull === true && track[2].pull === undefined, 'a pull must take the place of a walk in the same instant, got ' + JSON.stringify(track));
+    const tl = M.T.createTimeline({ delayMs: 0, tileMs: 300 });
+    tl.ingest({ serverNowMs: 10000, track }, 50000);
+    const ms = M.RM.REAP_LOOK.slideMs, p = (k) => tl.positionAt(2, 50000 + ms * k);
+    const [q, h, end] = [p(0.25), p(0.5), p(1)];
+    ok('TL-17', q && h && end && q.x > 0 && q.x < 1.2 && Math.abs(h.x - 2.5) < 0.1 && end.x === 5 && !end.moving && h.fade === undefined, 'a pull must be a quick eased slide, got ' + JSON.stringify([q, h, end]));
+    const kinds = (ev) => M.FX.reapFx({ atMs: 1, u: 1, t: 2, ...ev }, 0).map((e) => (e.sweep ? 'sweep' : 'chain')).join();
+    ok('TL-17', kinds({ type: 'dmg', ability: 'reap' }) === 'chain' && kinds({ type: 'cast', ability: 'full_circle' }) === 'sweep' && kinds({ type: 'dmg', ability: 'long_cut' }) === '' && kinds({ type: 'cast', ability: 'reap' }) === '', 'the chain is the hook\'s, the sweep the circle\'s');
+    const away = (list) => Math.max(...list.map((c) => c.x)), L = M.RM.REAP_LOOK;
+    ok('TL-17', away(M.RM.chainPixels(0, 0, 90, 0, 10, 1)) >= 90 && !M.RM.chainPixels(0, 0, 90, 0, L.chainMs, 1).length && !M.RM.chainPixels(0, 0, 90, 0, 10, 0).length && away(M.RM.sweepPixels(0, 0, L.sweepMs / 2, 1)) >= L.sweepR && !M.RM.sweepPixels(0, 0, L.sweepMs, 1).length, 'the chain reaches the monster, both end, and a slider at 0 draws neither');
   }
 
   { // TL-7 A CLOCK THAT STOOD (timeline.js T3c, QA pass 11): the client's clock stops while the server's runs on 10 minutes (a laptop asleep).
@@ -585,6 +604,10 @@ async function rules(M) {
 }
 
 const MUTANTS = [
+  ['a pull is a walk of many tiles (TL-17)', 'src/hunt-view/pulls.js', 's.pull = true; s.dur = REAP_LOOK.slideMs;', ''],
+  ['a walk in the same instant hides the pull (TL-17)', 'src/hunt-view/pulls.js', 'track.splice(i, 1);', ';'],
+  ['a pull starts with a jerk (TL-17)', 'src/hunt-view/timeline.js', 'f = cur.pull ? k * k * (3 - 2 * k) : k;', 'f = k;'],
+  ['the chain is thrown by every blow (TL-17)', 'src/hunt-view/scene-fx.js', 'HOOKS.has(ev.ability) &&', ''],
   ['mana reads the swing\'s end from its start (HUD-5)', 'src/hunt-view/hud-ledger.js', 'const played = (next ? next.moves : []).filter((m) => m.at <= t);', 'const played = next ? next.moves : [];'],
   ['a save past the instant shown still counts uses (HUD-5)', 'src/hunt-view/hud-ledger.js', 'if (base.at <= from.at) for (const m of played)', 'for (const m of played)'],
   ['HP reads over its max after a death (HUD-5)', 'src/session/hunt-sections.js', '(max !== null && v > max ? max : v);', 'v;'],

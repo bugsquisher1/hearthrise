@@ -70,7 +70,7 @@ import { createRoster } from './hero-roster.js';
 import { createWardrobe } from './wardrobe.js';
 import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, deathFx, kickOf } from './combat-juice.js';
-import { effectsAt, fxLifeOf } from './scene-fx.js';
+import { effectsAt, fxLifeOf, reapFx } from './scene-fx.js';
 import { liveScenes } from './live-scene.js';
 import { t } from '../render/player-text.js';
 import { createStandAside } from './stand-aside.js';
@@ -156,9 +156,9 @@ export function createHuntScene(o) {
   function addFx(id, start, place, lift, lifeMs, on, by) {
     if (!id) return;
     const u = on !== undefined ? on : place.follow;
-    fx.push({ id, start, life: fxLifeOf(book, id, lifeMs), lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, ...place });
-    if (fx.length > MAX_FX) fx.splice(0, fx.length - MAX_FX);
+    push({ id, start, life: fxLifeOf(book, id, lifeMs), lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, ...place });
   }
+  const push = (e) => { fx.push(e); if (fx.length > MAX_FX) fx.splice(0, fx.length - MAX_FX); };
   function addFloat(u, type, text, kind, start, big, heavy, by) {
     if (!read.shown(type, isBoss(u), u, by)) return;
     const p = tl.positionAt(u, start);
@@ -243,7 +243,7 @@ export function createHuntScene(o) {
       const kick = heavy && !ev.dot && read.viewed !== null ? (u === read.viewed ? SCREEN_KICK.taken : ev.u === read.viewed ? SCREEN_KICK.dealt : 0) : 0;
       if (kick) kicks.push({ at: land, amp: kick });
     };
-    hook.played(ev, start);
+    hook.played(ev, start); reapFx(ev, start).forEach(push);   // ...and a Chain Scythe's chain or sweep
     let land = start;   // a blow with an arrow or a bolt sounds as it lands
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */

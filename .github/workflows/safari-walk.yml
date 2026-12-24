@@ -11,9 +11,6 @@ name: safari-walk
 on:
   schedule:
     - cron: '41 7 * * *'   # daily, clear of the 03:17 sweep and the 06:00 loop
-  push:
-    branches: ['claude/project-thread-esduha']
-    paths: ['.github/workflows/safari-walk.yml', 'tools/qa/safari-walk.mjs']
   workflow_dispatch: {}
 
 permissions:

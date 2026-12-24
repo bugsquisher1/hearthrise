@@ -44,3 +44,10 @@ Crust of Ice moved from gloves to boots: the Icehouse drops no gloves, so nobody
 - Wide Embers and Spare Bolt act all the time.
 
 Owed: test hunts at Levels 97 to 200 with the new weapons (Brimful on a tank, Crust on Axes and Sword, Wide Embers with the scythe), and the full suite on GitHub. A Trait's shield also counts as "shielded" for Pit Prop and the shield Talents (From Cover, Glass Calm, Barrier Mage), so those builds need a hunt too.
+
+## Tests run, and still owed (stopped on the PC 2026-12-24, for GitHub after v0.3.44)
+
+Green: trait-acts (its cases; the 11 mutants have not run), trait-rules, gear-steps, drop-formula, content-coherence, catalogue-coherence, hunt-list-traits, migration-names, typecheck-ratchet,
+plain-words, read-receipts, lang-pack, text-home, say-why, character-iron, item-details, shop-window-pure, rare-open-client, client-module-size, ci-shape, levers.
+Owed: the whole suite. Above all `hunt-core/trait-acts` with its mutants, `engine-parity`, `trait-pieces-db`, `ground-caches-db`, `carry-over-db`, `trait-reroll-db` and the mutant lists. The schema-drift
+baseline is not written for 2046 to 2049. None of the four has run on a database yet, and nobody has looked at the new Traits in a browser.

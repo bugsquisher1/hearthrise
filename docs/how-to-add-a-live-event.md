@@ -1,5 +1,15 @@
 # How to add a live event
 
+**Most events need none of this.** The Game Master window has an Events page (2060-gm-events.sql): pick Level XP or one ground's Rare Drop Chance, +10% to +25%, a start and an end in your own time, a name, a line for System chat, the tree and the snow. No release, no code. The steps below are for an event that repeats, or one longer than 14 days.
+
+## The page and this file
+
+- Page events live in `hr_gm_events` and their ids start `gm_`. The generated catalogue never touches that table, and it refuses an id that starts `gm_`.
+- The two can't overlap. The page refuses an event over a catalogue one and names it. A catalogue file that would run into a page event fails whole when it is applied: end or move the page's event first.
+- A name and a line come with the event, in English and, if written, Portuguese and Polish. A blank one shows the English. The sentences around them ("starts in", "Ends in") are the client's own, already translated.
+- **A stop or a new end lands on a whole minute at least 40 seconds ahead**, so nothing already shown or paid moves. A hunt settled later, a closed browser too, is paid for the event's own minutes up to its final end (`tests/gm-events.mjs` GE-VIEWED, GE-CLOSED, GE-LATE).
+- Only the account in `hr_gm_accounts` gets an answer. Everything it does is in `hr_gm_log`.
+
 Written after the first one, the Christmas event of 2026-12-25 to 2027-01-02 (+25% Level XP on every hunt). Everything below is a row and its words. No engine deploy, no new server function.
 
 ## The steps

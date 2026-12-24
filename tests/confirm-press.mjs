@@ -70,6 +70,8 @@ const homeFrom = (ground) => (e) => {
 // ── the pure rules ──────────────────────────────────────────────────────────
 /* CP-SWEEP: the modules whose markup draws a confirm, or that arm one, and the shared panes each window's scratch holds for. */
 const HELD_BY = Object.freeze({
+  /* the Game Master's pages: one page state, held on his window (game-master-parts.js pageState) */
+  'src/shell/windows/game-master-players.js': 'src/shell/windows/game-master-parts.js',
   'src/shell/windows/hallmark-pane.js': 'src/shell/windows/work.js', 'src/shell/windows/time-rule-pane.js': 'src/shell/windows/work.js',
   /* a workstation tier's Buy asks once (1502-work-benches.sql), on the Work window's scratch (sc.benchAsk) */
   'src/shell/windows/work-bench.js': 'src/shell/windows/work.js',

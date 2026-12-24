@@ -31,6 +31,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, chainFiles, closeReplays } from './schema-replay.mjs';
 import { pressMade } from './_slots.mjs';
+import { gmPass } from './_gm-lock.mjs';
 
 const FILE = '1326-player-reports.sql';
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
@@ -88,9 +89,10 @@ async function run({ patches, upTo } = {}) {
     const q = async (sql, p) => (await db.query(sql, p)).rows;
     const one = async (sql, p) => (await q(sql, p))[0];
     /* each call a fresh request: its own user and path, no spent rate bucket */
+    let gmUid = null;
     const as = async (uid, rpc) => {
       await q("select set_config('request.jwt.claim.sub',$1,false), set_config('request.jwt.claims',$2,false), set_config('request.path',$3,false)",
-        [uid, uid ? js({ sub: uid, role: 'authenticated' }) : '', rpc ? '/rpc/' + rpc : '']);
+        [uid, uid ? js(uid === gmUid ? await gmPass(db, uid) : { sub: uid, role: 'authenticated' }) : '', rpc ? '/rpc/' + rpc : '']);
       await q('delete from public.hr_rate_counters');
     };
     const call = async (uid, rpc, args, p) => {
@@ -116,6 +118,7 @@ async function run({ patches, upTo } = {}) {
       if (!v || v.ok !== true) throw harness(`hr_create_hero(${slot}) answered ${js(v)}`);
     };
     const A = await mk(), B = await mk(), C = await mk(), GM = await mk();
+    gmUid = GM;
     const a0 = await fresh('Wren'), b0 = await fresh('Kell'), c0 = await fresh('Tamsa');
     await hero(A, 0, a0); await hero(B, 0, b0); await hero(C, 0, c0);
     await q("insert into public.hr_gm_accounts (user_id, note) values ($1, 'player-reports probe')", [GM]);

@@ -121,3 +121,12 @@ export function buildEmbed(reporter, summary, description, build, state, errors,
   if (hasShot) embed.image = { url: 'attachment://screenshot.jpg' };
   return embed;
 }
+
+/* What the store answered, as the status to go on with. The rate gate in front of the RPC (hr_rpc_gate) refuses in its own shape,
+   { ok: false, error }, with no status: only a row the store says it holds may be answered as sent. */
+export function storeStatus(rpc) {
+  const status = String(rpc.status || '');
+  if (rpc.ok === true) return status;
+  if (['unauthenticated', 'bad_request', 'rate_limited'].includes(status)) return status;
+  return rpc.error === 'rate_limited' ? 'rate_limited' : 'store_failed';
+}

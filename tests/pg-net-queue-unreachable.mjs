@@ -218,7 +218,10 @@ const CLIENT_ROLES = ['public', 'anon', 'authenticated', 'service_role', 'hr_eng
 // by every client/engine role (hr_tick_cron_note returns void and writes a log
 // no client role can read, 2026-09-21-world-tick-cron.sql:211-216).
 const SINK = 'hr_ops';
-const SINK_CALLERS = new Set(['public.hr_tick_cron_note']);
+const SINK_CALLERS = new Set(['public.hr_tick_cron_note',
+  /* The Game Master's channel (2070, 2071): four helpers no request, engine or tick role may execute. 2070 §5/§6(a) and 2071 §6/§7 revoke and assert
+     each, and tests/gm-lock.mjs GL-SHAPE and tests/gm-notices.mjs GN-DOOR read the ACL on the replay. A Game Master's call reaches them only behind hr_gm_open. */
+  'public.hr_gm_tell', 'public.hr_gm_notices_tick', 'public.hr_gm_notice_post', 'public.hr_gm_notice_ready']);
 const SINK_REF_RE = /\b"?hr_ops"?\s*\.\s*"?[a-z0-9_]+/i;
 
 class Harness extends Error { constructor(m) { super(m); this.harness = true; } }

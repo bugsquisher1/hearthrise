@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "71568707b72abed0",
+ "authored": "959b837b477ba1f8",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 974,
-  "typed": 43947,
-  "files": 397,
+  "bindings": 977,
+  "typed": 43982,
+  "files": 399,
   "lever": 348,
-  "notLever": 626,
+  "notLever": 629,
   "unclaimed": 0
  },
  "problems": [],
@@ -1267,15 +1267,15 @@
     "asserts": [],
     "mentions": [
      "tests/alpha-windows-hunts.mjs",
+     "tests/discord-bot.mjs",
      "tests/gear-steps.mjs",
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/damage.mjs",
      "tests/hunt-core/monster-roles.mjs",
-     "tests/hunt-core/roles.mjs",
-     "tests/hunt-core/sewer.mjs"
+     "tests/hunt-core/roles.mjs"
     ],
-    "mentionCount": 16,
+    "mentionCount": 17,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2191,13 +2191,13 @@
    "sites": [
     {
      "file": "src/data/live-events.js",
-     "line": 143,
+     "line": 159,
      "text": "hearthrise: Object.freeze({ type: 'xp_bonus', pm: 'fire', scope: 'world',",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 139,
+     "line": 155,
      "text": "christmas: Object.freeze({ type: 'xp_bonus', pm: 1250, scope: 'world',",
      "binding": "LIVE_EVENTS"
     },
@@ -2638,15 +2638,15 @@
     "asserts": [],
     "mentions": [
      "tests/alpha-windows-hunts.mjs",
+     "tests/discord-bot.mjs",
      "tests/gear-steps.mjs",
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/damage.mjs",
      "tests/hunt-core/monster-roles.mjs",
-     "tests/hunt-core/roles.mjs",
-     "tests/hunt-core/sewer.mjs"
+     "tests/hunt-core/roles.mjs"
     ],
-    "mentionCount": 16,
+    "mentionCount": 17,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13481,7 +13481,7 @@
      "tests/balance-calibration.mjs",
      "tests/book-iron.mjs"
     ],
-    "mentionCount": 84,
+    "mentionCount": 86,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13550,7 +13550,7 @@
      "tests/balance-calibration.mjs",
      "tests/boss-hall-db.mjs"
     ],
-    "mentionCount": 72,
+    "mentionCount": 73,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13683,7 +13683,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 155,
+    "mentionCount": 156,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13781,7 +13781,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 155,
+    "mentionCount": 156,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13894,7 +13894,7 @@
      "tests/first-rare.mjs",
      "tests/gear-stats.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14075,7 +14075,7 @@
      "tests/first-rare.mjs",
      "tests/gear-stats.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14156,7 +14156,7 @@
      "tests/first-rare.mjs",
      "tests/gear-stats.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14267,7 +14267,7 @@
      "tests/first-rare.mjs",
      "tests/gear-stats.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14574,7 +14574,7 @@
      "tests/first-rare.mjs",
      "tests/gear-stats.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14649,7 +14649,7 @@
      "tests/first-rare.mjs",
      "tests/gear-stats.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14881,7 +14881,7 @@
      "tests/catacomb-armor.mjs",
      "tests/catalogue-coherence.mjs"
     ],
-    "mentionCount": 72,
+    "mentionCount": 73,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15274,7 +15274,7 @@
      "tests/artisan-tick.mjs",
      "tests/balance-calibration.mjs"
     ],
-    "mentionCount": 78,
+    "mentionCount": 79,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15529,19 +15529,19 @@
    "sites": [
     {
      "file": "src/data/live-events.js",
-     "line": 147,
+     "line": 163,
      "text": "glade_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['mosslight_glade']),",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 149,
+     "line": 165,
      "text": "bellstone_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['bellstone_cut']),",
      "binding": "LIVE_EVENTS"
     },
     {
      "file": "src/data/live-events.js",
-     "line": 151,
+     "line": 167,
      "text": "warrens_weekend: Object.freeze({ type: 'ground_finds', pm: 1250, scope: Object.freeze(['coppercap_warrens']),",
      "binding": "LIVE_EVENTS"
     },
@@ -15969,31 +15969,43 @@
    "sites": [
     {
      "file": "src/data/group-sinks.js",
-     "line": 27,
-     "text": "rankHoursPm: Object.freeze([1000, 2000, 3500]),",
-     "binding": "REROLL"
-    },
-    {
-     "file": "src/data/group-sinks.js",
-     "line": 29,
-     "text": "growthMax: 12,                   // the price stops growing here (about 130 times the first), under the purse's per-call clamp",
-     "binding": "REROLL"
-    },
-    {
-     "file": "src/data/group-sinks.js",
      "line": 30,
-     "text": "offers: 2,                       // the Traits a reroll shows beside the piece's own",
+     "text": "Object.freeze({ from: 0, gold: Object.freeze([20000, 50000, 100000]) }),",
      "binding": "REROLL"
     },
     {
      "file": "src/data/group-sinks.js",
      "line": 31,
+     "text": "Object.freeze({ from: 40, gold: Object.freeze([25000, 50000, 100000]) }),",
+     "binding": "REROLL"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 32,
+     "text": "Object.freeze({ from: 80, gold: Object.freeze([30000, 60000, 100000]) }),",
+     "binding": "REROLL"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 33,
+     "text": "Object.freeze({ from: 120, gold: Object.freeze([40000, 80000, 125000]) }),",
+     "binding": "REROLL"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 35,
+     "text": "offers: 2,                       // the Traits a reroll shows beside the piece's own",
+     "binding": "REROLL"
+    },
+    {
+     "file": "src/data/group-sinks.js",
+     "line": 36,
      "text": "dayMax: 60,                      // a server fuse, not a balance number: an account's rerolls in a UTC day",
      "binding": "REROLL"
     }
    ],
-   "definition": "rankHoursPm[rank-1] / 1000 hours of wage at the piece's item Level, times growthNum / growthDen for each reroll that piece has had, growing for at most growthMax; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse",
-   "range": "rank I 0.5 to 2 hours, each rank 1.5 to 2 times the last, growth 1.3 to 1.8, offers 1 to 3",
+   "definition": "a flat price in gold by the band of the piece's item Level and the Trait's rank, the same for every reroll; `offers` other Traits of its slot are shown and the rank never moves; dayMax is a server fuse",
+   "range": "half to twice each price, each rank 1.5 to 2 times the last, offers 1 to 3",
    "touches": "how long a good Rare lives, and where a full purse goes",
    "outcomes": [
     "netPerH",
@@ -16031,7 +16043,7 @@
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "STATED (lane/trait-reroll 2026-12-19: rank I at item Level 20 is 13,950 gold)"
+   "evidence": "STATED (Tyler 2026-12-24, the table itself: rank I under item Level 40 is 20,000 gold)"
   },
   {
    "id": "guide.price",
@@ -16040,25 +16052,25 @@
    "sites": [
     {
      "file": "src/data/group-sinks.js",
-     "line": 37,
+     "line": 42,
      "text": "tracker: Object.freeze({ n: 1, luckPm: 60, xpPm: 0 }),",
      "binding": "GUIDES"
     },
     {
      "file": "src/data/group-sinks.js",
-     "line": 38,
+     "line": 43,
      "text": "drillmaster: Object.freeze({ n: 2, luckPm: 0, xpPm: 40 }),",
      "binding": "GUIDES"
     },
     {
      "file": "src/data/group-sinks.js",
-     "line": 42,
+     "line": 47,
      "text": "shares: 4,                       // the most shares one guide takes",
      "binding": "GUIDE_TERMS"
     },
     {
      "file": "src/data/group-sinks.js",
-     "line": 43,
+     "line": 48,
      "text": "shareHoursPm: 1000,              // hours of wage (permille) the first share costs",
      "binding": "GUIDE_TERMS"
     }
@@ -16868,7 +16880,7 @@
      "tests/alpha-windows-pure.mjs",
      "tests/alpha-windows-storage.mjs"
     ],
-    "mentionCount": 155,
+    "mentionCount": 156,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17139,14 +17151,14 @@
     "mentions": [
      "tests/alpha-windows-hunts.mjs",
      "tests/boss-call-window.mjs",
+     "tests/discord-bot.mjs",
      "tests/gear-steps.mjs",
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/engine-parity.mjs",
-     "tests/hunt-core/monster-roles.mjs"
+     "tests/hunt-core/engine-parity.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -20603,6 +20615,14 @@
   }
  ],
  "notLevers": [
+  {
+   "at": "src/data/gm-events.js#EVENT_SIZES",
+   "why": "the sizes the Game Master's Events page offers (10 to 25%): choices on a form; the server's own cap (2060-gm-events.sql, +25%) is what binds, and the calendar's events are the lever"
+  },
+  {
+   "at": "src/data/gm-notices.js#*_MINUTES",
+   "why": "how long a shutdown or an announcement says it takes, in minutes: choices on a form, words on a screen, no economy or pace"
+  },
   {
    "at": "src/data/beta-doors.js#*_MS",
    "why": "the day before the beta's opening and the day past it, when the closed screen names its time: words on a screen, no economy or pace"
@@ -24228,11 +24248,10 @@
    "pin": "count",
    "keys": [
     "dayMax",
-    "growthMax",
-    "growthNum",
-    "rankHoursPm"
+    "from",
+    "gold"
    ],
-   "typed": 5,
+   "typed": 16,
    "bindings": 1
   },
   "src/data/group-sinks.js#GUIDES": {

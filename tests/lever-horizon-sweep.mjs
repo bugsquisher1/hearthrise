@@ -15,7 +15,7 @@
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
 //   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
 //   a NEW verb raises the company fire, a NEW verb writes the task board, a NEW verb raises a standing take (1203's hero_tally_asks row is
-//   scoped by verb)); the play's: a talent press in a hunt holds nothing, or a Reset is taken there (1366, 1810); no tracked file is patched
+//   scoped by verb)); the play's: a talent press in a hunt holds nothing, or a Reset is taken there (1366, 1810), or the town Health trigger heals a hero in a hunt (2260); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -62,6 +62,18 @@ import { isMain } from './_is-main.mjs';
 /* THE ACCEPTED COLUMNS: settle-read columns client verbs write mid-hunt, neither refused nor held, each with the reason it is not a dodge
    of a foreseen death, or the finding that says it is open. A `verbs` list scopes a row to those writers; none = every writer. */
 export const ACCEPTED = Object.freeze([
+  { col: 'hr_gm_events.*', verbs: ['hr_gm_event_make', 'hr_gm_event_end'],
+    why: 'a live event the Game Master schedules (2060-gm-events.sql): a start or an end is only ever set to an instant that has not come (hr_gm_event_lead, past every kill a settle has paid), and hr_gm_event_lock holds it by trigger, so a paid kill never moves (tests/gm-events.mjs GE-VIEWED, GE-CLOSED). A bonus of XP or drops: it moves no fight and no end' },
+  { col: 'trait_pieces.*', verbs: ['hr_gm_return', 'hr_gm_return_undo'],
+    why: 'a settle reads only worn pieces: a returned piece lands in Storage, unworn (2073-gm-return.sql), and an undo takes back only one that lies there still (stored, worn_slot and escrow null), so no window plays either' },
+  { col: 'player_progress.*', verbs: ['hr_gm_return'],
+    why: 'the lifetime counter life:rares (hr_life_rare, S-158) and the one taken back off it: a settle reads only the deaths stat rows (kind stat, key deaths)' },
+  { col: 'trait_piece_seats.*', side: 'apply', verbs: ['hr_gm_return'],
+    why: 'who may receive a Rare: the seats trigger as the returned piece lands, as for a Chest\'s (hr_chest_open below), on a new piece\'s own key' },
+  { col: 'rare_rounds.*', verbs: ['hr_chest_open', 'hr_gm_return'],
+    why: 'which finds of a ground come next (2320-rare-rounds.sql): the trigger notes only a Rare a hunt found (its WHEN: session_id is not null), and neither a Chest\'s Signature nor a returned piece carries a session' },
+  { col: 'hr_flags.enabled', verbs: ['hr_gm_switch'],
+    why: 'the Game Master\'s Switches (2074-gm-switches.sql): only a flag on hr_gm_switch_list moves, and no flag of money, of the running hunts or of the envelope is on it (2074 §4, tests/gm-switches.mjs)' },
   { col: 'player_state.version', why: 'the hero\'s concurrency token: a settle reads it to key its CAS and its intent; a bump moves no fight' },
   { col: 'player_ledger.*', why: 'the journal: a settle reads only rows stamped with its own session (hr.hunt_session), which no client verb writes; a client row is another session\'s or none' },
   { col: 'account_wallet.*', why: 'OPEN (13-security-list.md S-58 R1, raised by lane/sec-fix-c): the account purse, read as the window\'s store budget. Every economy verb of every hero of the account moves it, so it cannot wait for town; a purse drained mid-window ends a store-fed hunt gold_out (a safe end) from the window start, before a death the seeds showed. For the Security review to rule (hold the purse a settle reads to the horizon, or accept)' },
@@ -159,6 +171,7 @@ export const ANSWERS = Object.freeze({
   hr_frame_send: 'the frames pushed to each member\'s viewer from the committed state (a push failure never fails the settle)',
   hr_frame_glance: 'a member no screen shows gets a glance of the committed state in place of its whole frame (1184-frame-slim.sql): it reads presence, the frame memo and the Storage only to choose what to push, after every member landed; a failure sends the whole frame',
   hr_world_notice_rare: 'a world chat line for a rare drop already landed (a trigger on hunt_session_events)',
+  hr_bot_first_boss: 'a line for the Discord feed about a boss\'s first kill (2241-discord-feed.sql, a trigger on player_progress), written after the kill landed; a failure is swallowed',
   hr_boss_call_felled: 'a system chat line for a boss already felled (a trigger on hunt_sessions)',
   hr_frame_wanted: 'is the hero open in a client (a frame or a nudge goes only then): whom to tell, never what lands',
   hr_hero_nudge: '"read yourself" pushed to a hero\'s other screens after a write landed (a hunt\'s close, a party seat\'s gear); a courtesy whose failure is no nudge',
@@ -377,7 +390,9 @@ export async function play(db) {
       await db.query('savepoint held');
       await db.query('delete from public.hunt_setup_holds');
       const shown = await reads();
+      await db.query('update public.player_state set hp = 7 where user_id = $1 and slot = 0', [U]);
       const r = await ask(sql, args());
+      if (await one('select hp from public.player_state where user_id = $1 and slot = 0', [U]) !== 7) problems.push(`${verb}: pressed in a hunt it moved the hero's Health (2260: a hero in a hunt is left alone)`);
       if (!r || r.ok !== true) problems.push(`${verb}: with the hero's hunt open it answered ${JSON.stringify(r).slice(0, 200)}, not ok`);
       if (await reads() !== shown) problems.push(`${verb}: pressed in a hunt it moved the build the engine plays before the horizon`);
       if (await one('select public.hr_talents_live_of($1::uuid, 0)::text', [U]) === shown) problems.push(`${verb}: CONTROL: the press changed nothing`);
@@ -403,6 +418,8 @@ const PLAY_PLANTS = [
     fn: 'public.hr_talent_learn(integer,text,jsonb,jsonb,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
   { name: 'hr_talent_auto_set holds nothing (1366)',
     fn: 'public.hr_talent_auto_set(integer,text,text,uuid)', find: '  perform public.hr_hunt_talents_hold(v_uid, p_slot);\n', replace: '' },
+  { name: 'the town Health trigger asks for no open hunt (2260: a Talent learned in a hunt heals the hero)', fn: 'public.hr_town_hp_whole()',
+    find: '  if exists (select 1 from public.hunt_sessions h where h.user_id = v_user and h.slot = v_slot and h.ended_at is null) then\n    return null;\n  end if;\n', replace: '' },
   { name: 'hr_talent_reset is taken in a hunt (1810, the approved table: in town)',
     fn: 'public.hr_talent_reset(integer,bigint,uuid)', find: "  v_r := public.hr_hunt_open_refusal('talent_reset', v_uid, p_slot);\n", replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',

@@ -123,6 +123,7 @@
 /* ── KEYS, THE GUIDE, THE FORMS ── */
 :root[data-ui="iron"] .si-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
 :root[data-ui="iron"] .si-keys > .si-row { min-height: 32px; }
+:root[data-ui="iron"] .si-code { flex: none; font: 700 var(--t-lead)/1 var(--f-ui); letter-spacing: .12em; color: var(--k-value); user-select: all; }
 :root[data-ui="iron"] .si .si-key { flex: none; display: inline-block; box-sizing: border-box; min-width: 30px; min-height: 0; margin: 0; padding: 0 6px; border: 0; border-radius: 0; text-align: center; font: 700 var(--t-micro)/1 var(--f-ui); line-height: 20px; color: var(--k-value); background: linear-gradient(var(--k-groove), var(--k-rule-dark)); box-shadow: 0 0 0 1px var(--k-void), 0 2px 0 1px var(--k-void); }
 :root[data-ui="iron"] .si [data-key-of].si-key { cursor: pointer; }
 :root[data-ui="iron"] .si [data-key-of].si-key:is(:hover, :focus-visible) { color: var(--k-ink); box-shadow: 0 0 0 1px var(--k-void), 0 0 0 2px var(--k-btn-sel); outline: none; }

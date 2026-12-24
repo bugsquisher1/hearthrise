@@ -352,7 +352,12 @@ async function live() {
   claim(await lb({ apikey: PUB }) === 200, 'REST answers the publishable key');
   claim(await edge({ apikey: PUB }) === 200, 'hr-accrue GET passes the gateway on apikey alone');
   claim(await edge({ apikey: PUB, Authorization: 'Bearer aaa.bbb.ccc' }) === 401, 'hr-accrue gateway refuses a garbage bearer');
-  for (const f of Array.isArray(fns) ? fns : []) claim(f.verify_jwt === true, `${f.slug} deployed with verify_jwt on`);
+  /* Discord signs its presses with its own key and can send no JWT, so the bot's door is its signature check: it is held to answering 401 without one */
+  for (const f of Array.isArray(fns) ? fns : []) {
+    if (f.slug !== 'discord-bot') { claim(f.verify_jwt === true, `${f.slug} deployed with verify_jwt on`); continue; }
+    const unsigned = await fetch(`${base}/functions/v1/discord-bot`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"type":1}' }).then((r) => r.status);
+    claim(unsigned === 401, `discord-bot refuses an unsigned press (${unsigned})`);
+  }
 
   const vault = await sql(`begin read only;
     select count(*) filter (where name = 'hr_tick_gateway_apikey' and decrypted_secret like 'sb\\_publishable\\_%')::int as publishable,

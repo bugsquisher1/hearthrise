@@ -20,6 +20,9 @@ export const HEROES_TEXT = Object.freeze({
   /* A HERO NOT NAMED YET reads its slot, {n} 1 first (src/shell/readiness.js, tally-asks.js). */
   slot_name: 'Hero {n}',
   /* INSPECT (src/shell/windows/inspect.js): another player's hero. */
+  inspect_found: 'Found the Game Master',
+  inspect_found_n: '{n}/3',
+  inspect_won: 'Title Earned',
   inspect_none: 'Press another hero in town, or a name on the Leaderboards',
   inspect_looking: 'Looking…',
   inspect_bare: 'Nothing worn',

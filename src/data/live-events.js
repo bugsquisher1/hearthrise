@@ -120,6 +120,22 @@ export const WORDS = Object.freeze({
     page: '+{pct}% Rare Drop Chance this weekend',
     next: '+{pct}% Rare Drop Chance',
   }),
+  /* AN EVENT A GAME MASTER MADE on the Events page (2060-gm-events.sql): {name} is the server's own, in the languages it was given */
+  made_xp: Object.freeze({
+    soon: '{name} starts in {start}',
+    on: '+{pct}% Level XP on every hunt. Ends in {end}.',
+    chip: '+{pct}% Level XP',
+    hunts: '+{pct}% Level XP',
+    page: '+{pct}% Level XP',
+  }),
+  made_finds: Object.freeze({
+    soon: '+{pct}% Rare, Very Rare and Signature drop chance in {ground}. Starts in {start}.',
+    on: '+{pct}% Rare, Very Rare and Signature drop chance in {ground}. Ends in {end}.',
+    chip: '{ground}: +{pct}% Rare Drop Chance',
+    hunts: '+{pct}% Rare Drop Chance',
+    page: '+{pct}% Rare Drop Chance',
+    next: '+{pct}% Rare Drop Chance',
+  }),
 });
 
 /* WHEN THE PLATE SHOWS (display only, the mocks' decision, .claude/coordination/mocks/2026-11-10/SPEC.md §2): an event on now, or

@@ -457,6 +457,7 @@ export const MORE_WORDS = {
   'Christmas Event starts in {start}': 'Wydarzenie świąteczne zaczyna się za {start}',
   'Christmas Event: +{pct}% Level XP until {last}': 'Wydarzenie świąteczne: +{pct}% XP Poziomu, koniec: {last}',
   'Christmas Event ended': 'Koniec wydarzenia świątecznego',
+  '{name} starts in {start}': '{name}: początek za {start}',
   '+{pct}% Level XP this weekend': '+{pct}% XP Poziomu w ten weekend',
   Mossback: 'Mossback',
   'Mossback comes to the Mill Pond in {start}': 'Mossback pojawi się przy Młyńskim Stawie za {start}',
@@ -1039,4 +1040,5 @@ export const MORE_WORDS = {
   'It cut the straw that lit the Hearth. The chain came off the well they used to put the straw out': 'Ścięła słomę, od której zapłonęło Palenisko. Łańcuch pochodzi ze studni, z której gaszono słomę',
   'Pulls monsters in and cuts them down up close': 'Przyciąga potwory i tnie je z bliska',
   'Damage with swords, hatchets, hammers, clubs and scythes': 'Obrażenia zadane mieczem, toporkami, młotem, maczugą lub kosą',
+  'the Keen-Eyed': 'Sokole Oko',
 };

@@ -65,6 +65,26 @@ create table if not exists auth.users (
   email text
 );
 
+-- The auth server's sign-ins and authenticators, the columns 2070-gm-lock.sql reads (production's `aal`, `factor_type` and `status` are enums;
+-- the file reads them as text).
+create table if not exists auth.sessions (
+  id         uuid primary key,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now(),
+  factor_id  uuid,
+  aal        text
+);
+create table if not exists auth.mfa_factors (
+  id            uuid primary key,
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  friendly_name text,
+  factor_type   text not null default 'totp',
+  status        text not null default 'unverified',
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+
 -- Supabase's auth.uid() is exactly this: the `sub` claim off the request JWT,
 -- surfaced as a GUC. `true` = missing_ok, so an unauthenticated call is NULL
 -- rather than an error — which is the branch every RPC's `not_signed_in` guard

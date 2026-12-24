@@ -312,6 +312,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/ground-caches.js': { rule: 1 },
   'src/session/preset-intents.js': { rule: 1 },
   'src/session/title-intents.js': { rule: 1 },
+  /* 1992-store-buyback.sql: buying a sale back, one askVia on the one rule */
+  'src/session/buyback-intents.js': { rule: 1 },
   /* the Trait piece's wear and sale (1072-piece-verbs.sql): one ask, both verbs */
   'src/session/piece-intents.js': { rule: 2 },
   'src/session/storage-chests.js': { rule: 1 },
@@ -346,7 +348,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/honor-roll.js': { read: 1 },
   /* 1325-mod-force-rename-heroes.sql: the free name of a hero on a moderator's placeholder, one askVia on the one rule */
   'src/session/name-intents.js': { rule: 1 },
-  'src/session/gm-intents.js': { account: 1 },
+  /* 2070-gm-lock.sql: every Game Master ask goes through the lock, and the lock's own calls: an account's asks, no hero to re-read */
+  'src/session/gm-lock.js': { account: 2 },
   'src/social/blocks.js': { account: 1 },
   'src/social/chat-store.js': { account: 2 },
   'src/social/friends.js': { account: 1 },
@@ -374,9 +377,9 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
   /* each presses only at a held quote, so its own read is answered first */
   ['src/session/trait-reroll.js', 'rerollTrait', 'hr_trait_reroll', async (cs, mod) => {
-    mod.askReroll(quoting({ ok: true, why: null, trait: 'first_rank', rank: 1, fee: 5, shows: 2, offer: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
+    mod.askReroll(quoting({ ok: true, why: null, traits: [{ trait: 'first_rank', rank: 1, fee: 5, shows: 2 }], offer: null, offer_for: null, version: 1 }), cs, '11111111-1111-4111-8111-111111111111', true, null);
     await new Promise((r) => setTimeout(r, 0));
-    return ['11111111-1111-4111-8111-111111111111'];
+    return ['11111111-1111-4111-8111-111111111111', 'first_rank'];
   }],
   ['src/session/ground-caches.js', 'openCache', 'hr_cache_open', async (cs, mod) => {
     mod.askCaches(quoting({ ok: true, caches: { cache_mill_cellar: { fee: 5, coin: 1 } }, offer: null, day: { done: 0, max: 3 }, press: 5 }), cs, true, null);
@@ -433,6 +436,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/hall-works-intents.js', 'buyHallWork', 'hr_hall_work_buy', [0, 1000]],
   ['src/session/preset-intents.js', 'renameSetup', 'hr_hunt_preset_rename', [0, 'Mill run']],
   ['src/session/title-intents.js', 'buyTitle', 'hr_title_buy', ['ratcatcher', 1500]],
+  ['src/session/buyback-intents.js', 'buyBack', 'hr_store_buyback', [{ sale: '12', item: 'bones' }]],
   ['src/session/crown-intents.js', 'keepLook', 'hr_crown_store_buy', [{ item: 'look_ember_coat', crowns: 300 }]],
   ['src/session/storage-chests.js', 'putInChest', 'hr_storage_chest_put', ['millrace_crate', { items: ['normal_log'] }]],
   ['src/session/piece-intents.js', 'breakPiece', 'hr_piece_break', [{ id: '11111111-1111-4111-8111-111111111111' }]],

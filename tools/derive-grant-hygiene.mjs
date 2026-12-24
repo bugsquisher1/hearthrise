@@ -499,6 +499,14 @@ export const LINKS = [
     target: '1618-hunt-look-ahead.sql',
     patchIds: ['hunt_look'],
   },
+  /* Link 32 (claude/project-thread-m03fem, 2026-12-24) — ONE INSERTION, NO REMOVAL. 2180-claude-spend.sql gives the engine the two doors every
+     call to the Claude API passes (set the cost aside, report it), and names the two of 2181-bug-digest.sql at the HEAD of c_engine_allow.
+     Its declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. Its base is link 31's TARGET. It is the new last toucher. */
+  {
+    base: '1618-hunt-look-ahead.sql',
+    target: '2180-claude-spend.sql',
+    patchIds: ['claude_spend'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -618,6 +626,25 @@ export const PATCHES = [
     find: '                or jsonb_array_length(v_ungated) > 0) then\n',
     add: '                or jsonb_array_length(v_gm_door) > 0\n',
     where: 'before',
+  },
+  /* ── LINK 32 — THE CLAUDE API'S SPENDING DOORS (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'claude_spend',
+    name: 'the c_engine_allow array head (link 32, what a Claude API call may cost)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-24 — CLAUDE-SPEND (2180-claude-spend.sql) ──────────
+    -- At the HEAD, an INSERTION. NO PLAYER VALUE MOVES and no account is named:
+    -- the first sets a call's dearest cost aside under the owner's caps, the
+    -- second replaces it by the tokens used, priced by the server's own table.
+    'hr_ai_reserve(text,text,integer,integer)',
+    'hr_ai_settle(bigint,text,integer,integer,text)',
+    -- (2181-bug-digest.sql) SELF-VALIDATING: a waiting summary's id. The first
+    -- answers its reports once, scrubbed, with no account or name; the second
+    -- stores the checked summary for the Game Master page and nothing else.
+    'hr_bug_digest_take(bigint)',
+    'hr_bug_digest_put(bigint,text,bigint,jsonb)',
+`,
+    where: 'after',
   },
   /* ── LINK 31 — A WATCHED HUNT'S LOOK-AHEAD (an insertion at the head of c_engine_allow) ── */
   {

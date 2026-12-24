@@ -162,12 +162,12 @@ export function check(o) {
   /* GC-6: Orla, Level 20, wears a Bronze Platebody; the card's loot comes in with a Junk drop at its head */
   const sec = { name: 'Orla', equipment: { body: 'bronze_platebody', weapon: 'bronze_sword' }, level: { xp: 1, level: 20, into: 0, need: 100 }, skills: {} };
   const orla = { slot: 0, status: 'ready', read: (k) => sec[k], record: { residue: {} } };
-  const top = o.top([orla], [['rooks_moss_charm', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['leather_body', 1], ['iron_platebody', 1]]);
+  const top = o.top([orla], [['rat_tail', 3], ['bronze_platebody', 2], ['crown_shard', 1], ['leather_body', 1], ['iron_platebody', 1]]);
   const order = top.map((x) => x.it + (x.use ? ' (' + x.use + ')' : ''));
-  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'leather_body (Wrong Armor Weight)', 'bronze_platebody (Spare)', 'crown_shard', 'rooks_moss_charm'];
+  const wantOrder = ['iron_platebody (Upgrade for Orla)', 'leather_body (Wrong Armor Weight)', 'bronze_platebody (Spare)', 'crown_shard', 'rat_tail'];
   if (order.join('|') !== wantOrder.join('|')) out.push('GC-6 Top loot reads ' + JSON.stringify(order) + ', want ' + JSON.stringify(wantOrder));
-  const older = o.top([], [['rooks_moss_charm', 3], ['crown_shard', 1]]).map((x) => x.it);
-  if (older.join() !== 'crown_shard,rooks_moss_charm') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
+  const older = o.top([], [['rat_tail', 3], ['crown_shard', 1]]).map((x) => x.it);
+  if (older.join() !== 'crown_shard,rat_tail') out.push('GC-6 an older card (no hero read) heads with ' + JSON.stringify(older));
   const chip = (o.cats.find(([id]) => id === 'rare') || [])[1];
   if (chip !== 'Valuables') out.push('GC-6 the bag files sell-only drops under ' + JSON.stringify(chip) + ', the word a Trait piece stands as');
   /* GC-7: Hollis in plate and Bram, new to it, with a bare head; the bag holds two light hoods, another weight's for

@@ -107,6 +107,7 @@ export const ITEM = {
   place_bench: 'Warsztaty',
   sell_it: 'Sprzedaj w sklepie',
   keep_only: 'Sklep tego nie kupi',
+  kept_part: 'Zostaje przy Sprzedaży Śmieci',
   ammo_rune: 'Zużywają ją zaklęcia',
   ammo_whetstone: 'Miejsce na amunicję: ostrzy broń do walki wręcz, zużywa się co {swings} [zamach|zamachy|zamachów]',
   ammo_shot_bow: 'Amunicja do łuku. Każdy strzał zużywa jedną sztukę.',

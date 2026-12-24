@@ -35,8 +35,8 @@
   },
   {
    "file": "src/core/member.js",
-   "from": "temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null };",
-   "to": "temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null, talents: mi.perks && mi.perks.talents ? mi.perks.talents : null };"
+   "from": "wornRarity: mi.perks && mi.perks.wornRarity ? mi.perks.wornRarity : null };",
+   "to": "wornRarity: mi.perks && mi.perks.wornRarity ? mi.perks.wornRarity : null, talents: mi.perks && mi.perks.talents ? mi.perks.talents : null };"
   },
   {
    "file": "src/core/member.js",

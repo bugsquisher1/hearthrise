@@ -52,7 +52,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ids = (bar) => bar.map((s) => (s ? s.action.id : '-')).join(' ');
 const tick = () => new Promise((ok) => setTimeout(ok, 5));
-/* a sword under both of its Melee moves (Turning Blow at 5 since the designer's ruling 29 section 7 item 10, Parry at 10): crossing to
+/* a sword under both of its Melee moves (Sweeping Blow at 5 since the designer's ruling 29 section 7 item 10, Parry at 10): crossing to
    Melee 10 opens both, the one prompt PD-4 and PD-5 read */
 const UNDER_BOTH = () => ({ melee: { xp: 0, level: 4 }, ranged: { xp: 0, level: 1 }, magic: { xp: 0, level: 1 }, defense: { xp: 0, level: 5 } });
 

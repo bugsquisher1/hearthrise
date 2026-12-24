@@ -43,6 +43,7 @@
 //   EI-22 at 1366x641 a running report starts with its Seals on one line, each hero's gains in view and one scrollbar; a Seal's square opens it with Break Seal, pressed
 //         again it folds back; at 1366x768 the Seal leads as ever
 //   EI-24 upgrades on a return to a hunt still running: Equip Upgrades on the foot, nobody leaves; what the hunt refuses is named, and Equip and Go Back In asks first
+//   EI-25 a finished hunt's report keeps its best finds: a Very Rare is counted and stands on the shelf beside the Rare, and leads (playtest 2026-12-24)
 //   EI-11 a Seal found after the report's first look (H89): opened again, the report stands on the Seal with its Break Seal
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (it reads today's own screens on a computer; the new interface's are read by the *-iron tests)
@@ -619,6 +620,21 @@ async function wornNameRule({ fails, open, shot }) {
   }
 }
 
+/* EI-25 A FINISHED HUNT KEEPS ITS BEST FINDS (playtest 2026-12-24: "Found This Hunt 11" during the hunt, 8 once it ended, its three Signatures gone) */
+async function bestFindRule({ fails, open, shot }) {
+  const base = homeReport(false, 15120000), BEST = '77777777-7777-4777-8777-777777777777';
+  const o = await open({ ...base, shippedFonts: true, mutateEnv: (e) => { base.mutateEnv(e); delete e.party; hatFound(null)(e); e.pieces.pieces.push(Object.assign({}, e.pieces.pieces[0], { id: BEST, rarity: 'very_rare' })); } });
+  if (!o.up || !(await openReport(o)) || !(await wait(o.page, (w) => document.querySelectorAll(w + '.rp-shelf [data-hs-act="rare-show"]').length > 0, HS, 8000))) fails.push('EI-25 CONTROL: the report has no Rare');
+  else {
+    await shot(o.page, 'early-best-find');
+    const got = await o.page.evaluate((w) => ({ shelf: [...document.querySelectorAll(w + '.rp-shelf [data-hs-act="rare-show"]')].filter((e) => e.getClientRects().length).map((e) => e.getAttribute('data-piece')), says: document.querySelector(w).innerText.replace(/\s+/g, ' ') }), HS);
+    if (got.shelf.join() !== [BEST, HAT].join()) fails.push('EI-25 the shelf holds ' + JSON.stringify(got.shelf));
+    if (!/Found This Hunt 2\b/i.test(got.says)) fails.push('EI-25 the count of finds reads ' + got.says.slice(0, 400));
+  }
+  if (o.errors.length) fails.push('EI-25 console errors: ' + o.errors.slice(0, 2).join(' | '));
+  await o.ctx.close();
+}
+
 /* EI-23 ONE SELECTION ON THE REPORT (owner 2026-12-23: "i am trying to click other items and it's stuck on the apprentice robe top", a Rare already equipped):
    the square pressed last, a Rare's or one under Loot Kept, holds the sheet and the heroes' columns, before and after the Rare is put on; a second press puts it away; the squares stay where they are */
 async function pickRule({ fails, open, shot }) {
@@ -1089,13 +1105,15 @@ async function dryRule({ fails, open, shot }) {
 
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, opts, null, async (k) => {
-    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule]]) if (k.runs(id)) await rule(k);
+    for (const [id, rule] of [['EI-1', recruitRule], ['EI-2', cacheRule], ['EI-3', deathRule], ['EI-4', returnRule], ['EI-5', offRule], ['EI-6', reportRule], ['EI-7', slainRule], ['EI-8', footRule], ['EI-9', findRule], ['EI-10', heldRule], ['EI-11', sealRule], ['EI-12', fellRule], ['EI-13', stillRule], ['EI-14', newestRule], ['EI-15', upgradeRule], ['EI-16', askRule], ['EI-17', oneBarRule], ['EI-18', dryRule], ['EI-19', fullBagRule], ['EI-20', wornNameRule], ['EI-21', noAmmoRule], ['EI-22', foldRule], ['EI-23', pickRule], ['EI-24', gearRule], ['EI-25', bestFindRule]]) if (k.runs(id)) await rule(k);
   });
 }
 
 const MUTANTS = [
+  ['EI-25 the best finds are left out', 'src/shell/windows/hunt-summary.js', 'rares: big.concat(rares),', 'rares,'],
   ['EI-21 a hero that cannot shoot is told in the old steps', 'src/shell/hunt-go.js', "return typeof document !== 'undefined' && uiIron(document) ? {", 'return false ? {'],
   ['EI-21 the line outlives the arrows it asked for', 'src/shell/alerts.js', "if (unsaid(a.id)) { alerts.splice(i, 1);", "if (false) { alerts.splice(i, 1);"],
+  ['EI-23 four changes under a hero make the report taller', 'src/shell/windows/report-stage.js', 'if (row && row.levels && all.length >', 'if (false && all.length >'],
   ['EI-23 a Rare keeps the sheet whatever is pressed', 'src/shell/windows/report-find.js', "st.side = again ? 'none' : 'loot';", 'st.side = null;'],
   ['EI-23 two squares are ringed', 'src/shell/windows/report-side.js', "on = side === 'loot' && r.it === st.loot", 'on = r.it === st.loot'],
   ['EI-23 a second press keeps the find', 'src/shell/windows/report-find.js', "again = st.side === 'loot' && st.loot === item", 'again = false'],

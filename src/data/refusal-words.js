@@ -664,6 +664,7 @@ export const REFUSAL_WORDS = Object.freeze({
   short_crowns: 'Not enough Crowns',
   not_yours: 'Belongs to someone else',
   bag_full: 'Bag full',
+  bag_and_storage_full: 'Bag and Storage full',
   bag_empty: 'Bag empty',
   bag_short: 'Not enough left',
   bank_full: 'Bag full',   // the engine's `bank` is the hero's bag (hr_apply); a move into Storage says Storage (REFUSAL_VERB_WORDS bank_move)

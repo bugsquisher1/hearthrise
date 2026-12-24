@@ -51,6 +51,9 @@ const always = (r) => { const found = r.opens.flatMap((o) => [o.weapon, o.armor,
 
 const boostWord = (r, k) => { const used = [...new Set(r.opens.map((o) => o.stokes))].map((n) => (n && k ? boostRow(k, n) : null)); return used.map((b) => (b ? t('hearthchest.times', { x: mult(b.pm) }) : t('hearthchest.none'))).join(', '); };
 
+/* what a full bag sent to Storage, by name (2343-chests-to-storage.sql) */
+const storedLine = (r) => { const ids = Object.keys(r.stored || {}); return ids.length ? '<p class="ic-note">' + esc(t('hearthchest.stored', { items: ids.map(itemName).join(', ') })) + '</p>' : ''; };
+
 /** The page after a press: the open chest, what was found, what every chest held, each chest's chance, the cost. */
 export function lootHtml(m, r) {
   const { k } = m, plays = playsOf(r, k), n = plays.length, finds = plays.flatMap((p) => p.finds), best = finds.find((f) => f.rare) || finds[0], found = plays.some((p) => p.found);
@@ -61,7 +64,7 @@ export function lootHtml(m, r) {
   const log = plays.map((p, i) => IK.row(n > 1 ? t('hearthchest.log', { i: i + 1, pct: pct(p.ppm) }) : t('hearthchest.log_one', { pct: pct(p.ppm) }), p.found ? itemName(p.found) : t('hearthchest.not_found'), { tone: p.found ? 'gold' : null, attrs: { tabindex: '0', 'data-ic-tip': 'log:' + warmthWords(!!p.found, p.to) } })).join('');
   const net = (r.haul[CINDERS] || 0) - r.cindersSpent;
   return scene + IK.sec(finds.length ? t('hearthchest.sec_found') : t('hearthchest.none_' + m.kind)) + (finds.length ? list : '') + (found ? '' : none)
-    + IK.sec(n > 1 ? t('hearthchest.sec_all', { n }) : t('hearthchest.key_contents')) + '<div class="ic-facts">' + always(r).map(([id, q]) => '<div class="ic-fact">' + sock(id, 'always:' + id, null) + '<div><b>×' + esc(whole(q)) + '</b>' + esc(itemName(id)) + '</div></div>').join('') + '</div>'
+    + IK.sec(n > 1 ? t('hearthchest.sec_all', { n }) : t('hearthchest.key_contents')) + '<div class="ic-facts">' + always(r).map(([id, q]) => '<div class="ic-fact">' + sock(id, 'always:' + id, null) + '<div><b>×' + esc(whole(q)) + '</b>' + esc(itemName(id)) + '</div></div>').join('') + '</div>' + storedLine(r)
     + '<div class="ic-after"><div>' + IK.sec(t('hearthchest.sec_' + m.kind)) + '<div class="ic-log">' + log + '</div></div><div>' + IK.sec(t('hearthchest.sec_cost'))
     + IK.row(t('hearthchest.keys'), whole(n) + ' ' + metalWord({ key: r.metal, name: k.name })) + IK.row(t('hearthchest.spent'), r.cindersSpent ? MINUS + whole(r.cindersSpent) : t('hearthchest.none')) + IK.row(t('hearthchest.net'), signed(net), { cls: net < 0 ? 'is-hot' : '', tone: net < 0 ? null : 'gold' })
     + IK.row(t('hearthchest.boost'), boostWord(r, k)) + '</div></div>';

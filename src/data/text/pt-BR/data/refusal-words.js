@@ -69,6 +69,7 @@ export const REFUSAL_WORDS = {
   'Listing expired': 'O anúncio expirou',
   'Own listing': 'Seu próprio anúncio',
   'Storage full': 'Depósito cheio',
+  'Bag and Storage full': 'Bolsa e Depósito cheios',
   'Chest full': 'Baú cheio',
   'Daily spending limit reached': 'Limite diário de gastos atingido',
   'That listing isn\'t available. Try the next one.': 'Esse anúncio não está disponível. Tente o próximo.',

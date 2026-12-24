@@ -479,3 +479,4 @@
 {"id":"fb5bcc79","on":"2026-12-24","move":{"town":{"gzipBytes":497}},"why":"v0.3.46: Everyone Returns in Completion Settings and the Rare and cache words on the joined town load"}
 {"id":"6c438660","on":"2026-12-24","move":{"town":{"gzipBytes":65}},"why":"v0.3.46: the players online line's own rule and the Status Effects row on the joined town load"}
 {"id":"af339b59","on":"2026-12-24","move":{"town":{"gzipBytes":1242}},"why":"v0.3.46: ability priority on the action bar, in the town load with the rest of the bar"}
+{"id":"0e169259","on":"2026-12-24","move":{"town":{"gzipBytes":93}},"why":"What went to Storage: the refusal's words and the farm, chest and Market lines that say it (S-343)"}

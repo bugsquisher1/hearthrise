@@ -9,7 +9,7 @@
 // unless the shape and the kept catalogues read back as saved. Rows players made since stay. What a dropped column or table held at that moment
 // is copied to hr_stepback."lost:<t>" first.
 // AN ITEM THE OLD GAME HAS NO ROW FOR (2026-12-24, three new weapons): it becomes its twin where there is one, else every row that names it is set
-// aside in hr_aside.rows (worn, bag, Storage, clan, Market, Rares whole). giveBackSql() puts them in their owner's Storage once the release is on again.
+// aside in hr_aside.rows (worn, bag, Storage, clan, Market, Rares whole; an imbuement's worn and saved hours, which go by its name). giveBackSql() puts them in their owner's Storage once the release is on again.
 // Nothing here names a migration, so a release that grows another table or function is covered without an edit. RELEASE_STEPS holds the few
 // rows of play that need a rule of their own, each guarded by what it finds, so it does nothing in a database it does not fit.
 // ════════════════════════════════════════════════════════════════════════
@@ -17,6 +17,10 @@
 export const KEEP_SCHEMA = 'hr_stepback';
 /** Items of a release that was undone, held for their owners. Outlives the keep: DROP_SQL never touches it. */
 export const ASIDE_SCHEMA = 'hr_aside';
+const ASIDE_DDL = `create schema if not exists ${ASIDE_SCHEMA};
+    revoke all on schema ${ASIDE_SCHEMA} from public;
+    create table if not exists ${ASIDE_SCHEMA}.rows (id bigint generated always as identity primary key, release text not null, at timestamptz not null default now(),
+      tbl text not null, item_id text not null, was jsonb not null, back_at timestamptz);`;
 const SCHEMAS = `('public', 'hr_ops')`;
 const NAME = /^[a-z_][a-z0-9_]*$/;
 const lit = (s) => `'${String(s).replace(/'/g, "''")}'`;
@@ -149,6 +153,12 @@ do $give$ declare r record; v_n bigint := 0; begin
   end loop;
   insert into public.clan_stores as c select p.* from ${ASIDE_SCHEMA}.rows h, jsonb_populate_record(null::public.clan_stores, h.was) p where h.tbl = 'clan_stores' and h.back_at is null and exists (select 1 from public.clans c2 where c2.id = p.clan_id)
     on conflict (clan_id, item_id) do update set qty = c.qty + excluded.qty;
+  -- an imbuement's hours, worn or saved, come home as saved hours: the hero may wear another by now, and Imbue puts them back on
+  if exists (select 1 from ${ASIDE_SCHEMA}.rows h where h.back_at is null and h.tbl in ('hero_worn_imbue', 'company_imbue_hours')) then
+    insert into public.company_imbue_hours as c (user_id, imbue_id, ms_left) select (h.was->>'user_id')::uuid, h.was->>'imbue_id', sum((h.was->>'ms_left')::bigint) from ${ASIDE_SCHEMA}.rows h
+      where h.back_at is null and h.tbl in ('hero_worn_imbue', 'company_imbue_hours') and exists (select 1 from auth.users u where u.id = (h.was->>'user_id')::uuid) group by 1, 2
+      on conflict (user_id, imbue_id) do update set ms_left = c.ms_left + excluded.ms_left, updated_at = now();
+  end if;
   update ${ASIDE_SCHEMA}.rows set back_at = now() where back_at is null;
   update public.player_state s set version = version + 1, updated_at = now() where exists (select 1 from ${ASIDE_SCHEMA}.rows h where h.back_at = now() and h.was->>'user_id' = s.user_id::text);
   insert into sb_back values (v_n);
@@ -166,6 +176,23 @@ export const RELEASE_STEPS = Object.freeze({
      and not exists (select 1 from sb_now d where d.kind = 'col' and d.obj = 'public.hero_talent_builds|hunt_id') then
     execute 'create table hr_stepback."lost:hero_talent_builds" as table public.hero_talent_builds';
     execute 'drop table public.hero_talent_builds';
+  end if;
+  -- an imbuement's hours go by its name, not by an item: a worn one the old game has no rule for, and the saved hours, whole where the old game
+  -- has no table for them (it is dropped below). Its made ones are items, set aside with the rest
+  if to_regclass('${KEEP_SCHEMA}."k:hr_imbue_rules"') is not null and to_regclass('public.hero_worn_imbue') is not null then
+    ${ASIDE_DDL}
+    insert into ${ASIDE_SCHEMA}.rows (release, tbl, item_id, was) select m.release, 'hero_worn_imbue', i.item_id, to_jsonb(w) from public.hero_worn_imbue w join public.hr_imbue_rules i on i.imbue_id = w.imbue_id, ${KEEP_SCHEMA}.meta m
+      where not exists (select 1 from ${KEEP_SCHEMA}."k:hr_imbue_rules" o where o.imbue_id = w.imbue_id);
+    get diagnostics v_n = row_count;
+    delete from public.hero_worn_imbue w where not exists (select 1 from ${KEEP_SCHEMA}."k:hr_imbue_rules" o where o.imbue_id = w.imbue_id);
+    v_said := v_said || jsonb_build_object('worn_imbuements_set_aside', v_n);
+    if to_regclass('public.company_imbue_hours') is not null then
+      insert into ${ASIDE_SCHEMA}.rows (release, tbl, item_id, was) select m.release, 'company_imbue_hours', i.item_id, to_jsonb(h) from public.company_imbue_hours h join public.hr_imbue_rules i on i.imbue_id = h.imbue_id, ${KEEP_SCHEMA}.meta m
+        where not exists (select 1 from ${KEEP_SCHEMA}.defs d where d.kind = 'tab' and d.obj = 'public.company_imbue_hours') or not exists (select 1 from ${KEEP_SCHEMA}."k:hr_imbue_rules" o where o.imbue_id = h.imbue_id);
+      get diagnostics v_n = row_count;
+      delete from public.company_imbue_hours h where not exists (select 1 from ${KEEP_SCHEMA}.defs d where d.kind = 'tab' and d.obj = 'public.company_imbue_hours') or not exists (select 1 from ${KEEP_SCHEMA}."k:hr_imbue_rules" o where o.imbue_id = h.imbue_id);
+      v_said := v_said || jsonb_build_object('saved_imbuement_hours_set_aside', v_n);
+    end if;
   end if;`,
   /* after the columns, before the constraints and the bodies: the learned Talents, the saved plans, the count of resets and the auto setting */
   rows: `
@@ -194,10 +221,7 @@ export const RELEASE_STEPS = Object.freeze({
   create temp table sb_aside on commit drop as select g.item_id from sb_gone_items g where not exists (select 1 from sb_twin t where t.new_id = g.item_id);
   -- an item with no twin is set aside for its owner, whole row by whole row, and comes back with giveBackSql() when its release does
   if exists (select 1 from sb_aside) then
-    create schema if not exists ${ASIDE_SCHEMA};
-    revoke all on schema ${ASIDE_SCHEMA} from public;
-    create table if not exists ${ASIDE_SCHEMA}.rows (id bigint generated always as identity primary key, release text not null, at timestamptz not null default now(),
-      tbl text not null, item_id text not null, was jsonb not null, back_at timestamptz);
+    ${ASIDE_DDL}
     -- a hero left with nothing in hand holds a practice weapon of its own; a sword leaves the shield where it is
     create temp table sb_bare on commit drop as select e.user_id, e.slot, case when e.item_id like '%scythe%' then 'practice_club' when e.item_id like '%grimoire%' then 'practice_wand' else 'practice_sword' end as arm
       from public.player_equipment e join sb_aside a on a.item_id = e.item_id where e.equip_slot = 'weapon';
@@ -344,14 +368,14 @@ ${on('columns', `
   end loop;
   for r in select d.extra, d.def, n.extra as was from ${KEEP_SCHEMA}.defs d left join sb_now n using (kind, obj) where d.kind = 'col' and d.def is distinct from n.def
              order by d.extra->>'tbl', (d.extra->>'n')::int loop
-    if r.was is null then execute format('alter table %s add column %s %s', r.extra->>'tbl', r.extra->>'name', r.def); continue; end if;
+    if r.was is null then execute format('alter table %s add column %s %s%s', r.extra->>'tbl', r.extra->>'name', r.extra->>'type', coalesce(' default ' || (r.extra->>'dflt'), '')); continue; end if;
     if r.was->>'type' <> r.extra->>'type' then
       execute format('alter table %s alter column %s drop default', r.extra->>'tbl', r.extra->>'name');
       execute format('alter table %1$s alter column %2$s type %3$s using %4$s', r.extra->>'tbl', r.extra->>'name', r.extra->>'type',
         case when r.extra->>'name' = 'talent_auto' and r.was->>'type' = 'boolean' then 'case when talent_auto then ''party'' end' else format('%s::text::%s', r.extra->>'name', r.extra->>'type') end);
     end if;
     execute format('alter table %s alter column %s %s', r.extra->>'tbl', r.extra->>'name', case when r.extra->>'dflt' is null then 'drop default' else 'set default ' || (r.extra->>'dflt') end);
-    execute format('alter table %s alter column %s %s', r.extra->>'tbl', r.extra->>'name', case when (r.extra->>'notnull')::boolean then 'set not null' else 'drop not null' end);
+    if not (r.extra->>'notnull')::boolean then execute format('alter table %s alter column %s drop not null', r.extra->>'tbl', r.extra->>'name'); end if;   -- "set not null" waits for the old rows, below
   end loop;`)}
 ${on('rows', `
   -- the catalogues. A table no other points at is emptied and filled; one others point at is matched row by row on its key, parents first
@@ -374,6 +398,10 @@ ${on('rows', `
     v_said := v_said || jsonb_build_object('rows ' || r.tbl, v_n);
   end loop;`)}
 ${on('play', RELEASE_STEPS.rows)}
+${on('columns', `
+  -- a column the release let be empty is held again only now: its new rows may have had nothing there
+  for r in select d.extra from ${KEEP_SCHEMA}.defs d join pg_attribute a on a.attrelid = to_regclass(d.extra->>'tbl') and quote_ident(a.attname) = d.extra->>'name' and not a.attisdropped
+            where d.kind = 'col' and (d.extra->>'notnull')::boolean and not a.attnotnull loop execute format('alter table %s alter column %s set not null', r.extra->>'tbl', r.extra->>'name'); end loop;`)}
 ${on('constraints', `
   for r in select d.def, d.extra from ${KEEP_SCHEMA}.defs d where d.kind = 'con' and not exists (select 1 from pg_constraint c where c.conrelid = to_regclass(d.extra->>'tbl') and quote_ident(c.conname) = d.extra->>'name')
             order by case d.extra->>'type' when 'p' then 0 when 'u' then 1 when 'f' then 3 else 2 end loop

@@ -17,32 +17,35 @@ export const ROLES = [   // top to bottom
 ];
 
 // readOnly: members read, react and nothing else. staff: only Moderators and the bot see it.
-// news: becomes an announcement channel once Discord's Community switch is on. optional: only used when an existing channel is placed there.
+// mark: the little picture in front of the name. news: becomes an announcement channel once Discord's Community switch is on. optional: only used when an existing channel is placed there.
 export const CATEGORIES = [
   { key: 'start', name: 'Start Here', channels: [
-    { key: 'welcome', name: 'welcome', readOnly: true, topic: 'What Hearthrise is and where to find things.' },
-    { key: 'rules', name: 'rules', readOnly: true, topic: 'Seven rules. They cover the server and the game.' },
-    { key: 'announcements', name: 'announcements', readOnly: true, news: true, topic: 'Big news: events, planned downtime, launch dates.' },
-    { key: 'patch-notes', name: 'patch-notes', readOnly: true, news: true, topic: 'What changed in each version.' },
+    { key: 'welcome', name: 'welcome', mark: '🔥', readOnly: true, topic: 'What Hearthrise is and where to find things.' },
+    { key: 'rules', name: 'rules', mark: '📜', readOnly: true, topic: 'Seven rules. They cover the server and the game.' },
+    { key: 'announcements', name: 'announcements', mark: '📣', readOnly: true, news: true, topic: 'Big news: events, planned downtime, launch dates.' },
+    { key: 'patch-notes', name: 'patch-notes', mark: '🔧', readOnly: true, news: true, topic: 'What changed in each version.' },
+    // The game posts in these two through a webhook. "soon" keeps them hidden until it does; set it to false to open them.
+    { key: 'town-crier', name: 'town-crier', mark: '🔔', readOnly: true, soon: true, webhook: { name: 'Town Crier', file: 'discord-feed-webhook', picture: 'crier' }, topic: 'Straight from the game: Rares, boss kills, Depth records.' },
+    { key: 'leaderboard', name: 'leaderboard', mark: '🏆', readOnly: true, soon: true, webhook: { name: 'Leaderboard', file: 'discord-leaderboard-webhook', picture: 'ratcrown' }, topic: 'Who is ahead right now. Updates by itself.' },
   ] },
   { key: 'town', name: 'Havora', channels: [
-    { key: 'general', name: 'general', topic: 'Anything Hearthrise. Or not Hearthrise.' },
-    { key: 'find-a-party', name: 'find-a-party', topic: 'Looking for people to hunt with, or a clan. Say your Level, your weapon and when you play.' },
-    { key: 'screenshots', name: 'screenshots', topic: 'Drops, builds, wipes, weird stuff.' },
-    { key: 'bot-commands', name: 'bot-commands', topic: 'Look up heroes, items and hunting grounds without filling up general.' },
+    { key: 'general', name: 'general', mark: '💬', topic: 'Anything Hearthrise. Or not Hearthrise.' },
+    { key: 'find-a-party', name: 'find-a-party', mark: '⚔️', topic: 'Looking for people to hunt with, or a clan. Say your Level, your weapon and when you play.' },
+    { key: 'screenshots', name: 'screenshots', mark: '📸', topic: 'Drops, builds, wipes, weird stuff.' },
+    { key: 'bot-commands', name: 'bot-commands', mark: '🤖', topic: 'Look up heroes, items and hunting grounds without filling up general.' },
   ] },
   { key: 'feedback', name: 'Help and Feedback', channels: [
-    { key: 'help', name: 'help', topic: 'Stuck? Ask anything about the game.' },
-    { key: 'bug-reports', name: 'bug-reports', topic: 'Say what you did, what happened, and add a screenshot if you can. Reports sent from inside the game land here too. Exploits go to Tyler by private message, not here.' },
-    { key: 'suggestions', name: 'suggestions', topic: 'One idea per message. React to the ones you want.' },
+    { key: 'help', name: 'help', mark: '❓', topic: 'Stuck? Ask anything about the game.' },
+    { key: 'bug-reports', name: 'bug-reports', mark: '🐛', topic: 'Say what you did, what happened, and add a screenshot if you can. Reports sent from inside the game land here too. Exploits go to Tyler by private message, not here.' },
+    { key: 'suggestions', name: 'suggestions', mark: '💡', topic: 'One idea per message. React to the ones you want.' },
   ] },
   { key: 'languages', name: 'Languages', channels: [
-    { key: 'portugues', name: 'português', topic: 'Hearthrise em português.' },
-    { key: 'polski', name: 'polski', topic: 'Hearthrise po polsku.' },
+    { key: 'portugues', name: 'português', mark: '🇧🇷', topic: 'Hearthrise em português.' },
+    { key: 'polski', name: 'polski', mark: '🇵🇱', topic: 'Hearthrise po polsku.' },
   ] },
   { key: 'voice', name: 'Voice', channels: [
-    { key: 'hearthside', name: 'Hearthside', type: 2 },
-    { key: 'party', name: 'Party', type: 2, limit: 4 },
+    { key: 'hearthside', name: 'Hearthside', mark: '🔥', type: 2 },
+    { key: 'party', name: 'Party', mark: '⚔️', type: 2, limit: 4 },
   ] },
   { key: 'staff', name: 'Staff', staff: true, channels: [
     { key: 'staff-chat', name: 'staff-chat', topic: 'Moderators and Discord\'s own notices.' },
@@ -58,42 +61,45 @@ export const CATEGORIES = [
 // Twitch, later: a "Streamer" role and #streams under Havora, once the game's stream feature exists.
 
 const RULES_AND_LINKS = { game: 'https://hearthrise.net/play.html', invite: 'https://discord.gg/NH44eMUYDK' };
-export const POSTS = {   // {#key} becomes a link to that channel
-  welcome: [{ picture: 'welcome.png', text:
-`Hey, welcome to Hearthrise.
+// {#key} becomes a link to that channel, {:name} one of the emojis below. A card is a list of texts, 'line' and buttons.
+export const POSTS = {
+  welcome: [{ color: 0xc8662a, picture: 'welcome.gif', card: [
+`Hey, welcome in. I'm Tyler. I make this game by myself, so when something breaks, that was me.
 
-It's an idle MMORPG that runs in your browser. You put together a party of heroes, send them hunting, and they keep fighting after you close the tab. Then you come back and find out how it went.
+Hearthrise is an idle MMORPG that runs in your browser. You put together a party of heroes, send them hunting, and they keep fighting after you close the tab. Then you come back and find out how it went.
 
-I'm Tyler. I make it by myself, so when something breaks, that was me.
+It's free while it's in beta.`,
+    { buttons: [{ label: 'Play Hearthrise', url: RULES_AND_LINKS.game, emoji: 'sword' }] },
+    'line',
+`{:codex} {#rules} is short, please read it
+{:hammer} {#patch-notes} is what I changed, {#announcements} is the big stuff
+{:hearth} {#general} is for hanging out
+{:shield} {#find-a-party} if your heroes need friends or a clan
+{:chest} {#screenshots} for drops, builds and wipes
+{:lantern} {#help} if you're stuck
+{:rat} {#bug-reports} when something's broken
+{:mend} {#suggestions} when you've got an idea
+{:pumpkin} {#portugues} and {#polski} if English isn't your thing`,
+    'line',
+`{:ratspin} There's a pile of emojis in here from the game, use them. Bring a friend too: ${RULES_AND_LINKS.invite}
 
-Play it here, it's free while it's in beta: <${RULES_AND_LINKS.game}>
-
-**Where stuff is**
-{#rules} is short, please read it
-{#patch-notes} is what I changed and {#announcements} is the big stuff
-{#general} is for hanging out
-{#find-a-party} if your heroes need friends or a clan
-{#help} if you're stuck
-{#bug-reports} when something's broken, {#suggestions} when you've got an idea
-{#portugues} and {#polski} if English isn't your thing
-
-You can also report a bug from inside the game: Menu, Settings, Help, Report a Problem.
-
-Bring a friend: ${RULES_AND_LINKS.invite}` }],
-  rules: [{ text:
-`These go for this server and for chat in the game.
-
-1. Be decent. Trash talk about somebody's build is fine. Slurs, harassment and threats are not, and you're gone the first time.
+-# You can also report a bug from inside the game: Menu, Settings, Help, Report a Problem.`,
+  ] }],
+  rules: [{ color: 0xc9a24a, card: [
+`These go for this server and for chat in the game.`,
+    'line',
+`1. Be decent. Trash talk about somebody's build is fine. Slurs, harassment and threats are not, and you're gone the first time.
 2. You need to be 13 or older. That's Discord's rule and mine.
 3. Nothing sexual, and nothing gory outside of what the rats do to you.
 4. No spam, no ads, no invites to other servers unless you ask me first.
 5. Found an exploit? Message me privately and don't share it. I'd rather thank you than ban you.
 6. No selling items, gold or accounts for real money.
-7. It's a beta. Stuff will break and progress can be reset. I'll say so here first.
-
-If something's wrong with a person or your account, message me directly.` }],
-  portugues: [{ text: `Esse canal é pra falar de Hearthrise em português. O jogo também tem português do Brasil, em Menu, Settings. Se achar uma tradução estranha, me avisa aqui. (Eu uso tradutor, então pega leve comigo.)` }],
-  polski: [{ text: `Tu gadamy o Hearthrise po polsku. Gra też ma polską wersję, w Menu, Settings. Jeśli jakieś tłumaczenie brzmi dziwnie, napisz tutaj. (Używam tłumacza, więc wybaczcie błędy.)` }],
+7. It's a beta. Stuff will break and progress can be reset. I'll say so here first.`,
+    'line',
+`{:gull} If something's wrong with a person or your account, message me directly.`,
+  ] }],
+  portugues: [{ color: 0x5f8f5a, card: [`Esse canal é pra falar de Hearthrise em português. O jogo também tem português do Brasil, em Menu, Settings. Se achar uma tradução estranha, me avisa aqui. (Eu uso tradutor, então pega leve comigo.)`] }],
+  polski: [{ color: 0xa84a4a, card: [`Tu gadamy o Hearthrise po polsku. Gra też ma polską wersję, w Menu, Settings. Jeśli jakieś tłumaczenie brzmi dziwnie, napisz tutaj. (Używam tłumacza, więc wybaczcie błędy.)`] }],
 };
 
 // Discord's own filter. The Huntera channel is left out of every rule.
@@ -105,9 +111,26 @@ export const FILTER = [
     trigger_metadata: { regex_patterns: ['(?i)(discord\\.gg|discord(app)?\\.com/invite)/[a-z0-9-]+'], allow_list: ['*discord.gg/NH44eMUYDK*'] } },
 ];
 
-export const EMOJI = {   // name: picture under assets/icons-bundle/pixel
-  hearth: 'factions/first_flame', ratking: 'heads/rat_king', coppercap: 'heads/chief_coppercap', rat: 'heads/rat',
-  slime: 'heads/slime', shrimp: 'supplies/salted_shrimp', fireball: 'abilities/fireball', mend: 'abilities/mend',
+// Drawn by make-art.mjs from the game's own art, into art/emoji. "icon" is a still, the rest move.
+const icon = (folder, names) => Object.fromEntries(Object.entries(names).map(([name, file]) => [name, { icon: `${folder}/${file}` }]));
+export const EMOJI = {
+  ...icon('factions', { hearth: 'first_flame' }),
+  ...icon('heads', { ratking: 'rat_king', coppercap: 'chief_coppercap', rat: 'rat', slime: 'slime', lordkrell: 'lord_krell', burnmaster: 'the_burnmaster', oldfurnace: 'the_old_furnace', siryew: 'sir_yew',
+    captainhask: 'captain_hask', gaffernibb: 'gaffer_nibb', hangman: 'hangman_crale', coldwell: 'coldwell', oldsallow: 'old_sallow', sistermarl: 'sister_marl', grayjaw: 'grayjaw', wyvern: 'crag_wyvern',
+    granaryrat: 'granary_rat', spider: 'cistern_spider', goblin: 'goblin_scavenger', gull: 'pan_gull', bear: 'brook_bear', wight: 'wight' }),
+  ...icon('items', { ratcrown: 'rat_kings_crown', chest: 'cache_krells_hold', gold: 'gold_bar', ruby: 'ruby', dragongem: 'dragon_gem', emberheart: 'emberheart', medal: 'captain_medal', key: 'tower_key_gold',
+    sword: 'dawn_sword', shield: 'dawn_shield', hammer: 'dawn_warhammer', hatchets: 'ember_hatchets', bow: 'yew_bow', crossbow: 'runewood_crossbow', staff: 'runewood_staff', wand: 'greenfire_wand', codex: 'runewood_codex',
+    club: 'klappas_club', cauldron: 'coppercaps_cauldron', pickaxe: 'pickaxe', fishingrod: 'fishing_rod', bones: 'bones', burnt: 'burnt_food', potato: 'potato', pumpkin: 'pumpkin', shark: 'shark', moonbloom: 'moonbloom', lantern: 'grave_lantern' }),
+  ...icon('supplies', { shrimp: 'salted_shrimp' }), ...icon('abilities', { fireball: 'fireball', mend: 'mend' }),
+  crier: { atlas: 'common', sprite: 'npc_crier', each: 1 },
+  loot: { icon: 'items/cache_krells_hold', fx: 'fx_loot_sparkle', at: [0.5, 0.35], rest: 4, ms: 90 },
+  levelup: { atlas: 'heroes', sprite: 'outfit_berserker', fx: 'fx_level_up', at: [0.5, 0.55], rest: 3 },
+  ratspin: { atlas: 'hunt', sprite: 'rat', clip: 'walk', dirs: 's se e ne n nw w sw', each: 2, ms: 80 },
+  ratking_attack: { atlas: 'hunt', sprite: 'rat_king', clip: 'attack', ms: 100 },
+  slimehop: { atlas: 'hunt', sprite: 'slime', clip: 'walk', ms: 100 },
+  bonk: { atlas: 'heroes', sprite: 'outfit_brute', clip: 'attack', dirs: 'e', ms: 90 },
+  rip: { atlas: 'heroes', sprite: 'outfit_berserker', clip: 'death', ms: 160 },
+  spiderwalk: { atlas: 'hunt', sprite: 'cistern_spider', clip: 'walk', ms: 90 },
 };
 
 export const ONBOARDING = {

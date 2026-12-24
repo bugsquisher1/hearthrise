@@ -1,9 +1,12 @@
 #!/usr/bin/env node
-// Makes the Hearthrise Discord server match layout.mjs, through the Hearthrise bot. It adds and edits, never deletes.
+// Makes the Hearthrise Discord server match layout.mjs, through the Hearthrise bot. It adds and edits, and never deletes
+// a channel or a message. The one thing it can take away is an emoji the bot itself made, to put a better drawing in its place.
 //
 //   node tools/discord/setup.mjs read                          every channel, and which looks like the Huntera guild chat
 //   node tools/discord/setup.mjs plan  --map <file>            what apply would do, nothing sent
 //   node tools/discord/setup.mjs apply --map <file> [--onboarding]
+//        --icon        server icon and invite background too
+//        --redraw a,b  replace these emojis with the pictures in art/emoji now
 //   node tools/discord/setup.mjs undo  --backup <file>         old names, places, topics and permissions back
 //
 // The map file says where each existing channel goes: { "huntera": "<id>", "place": { "<id>": "<layout key>" }, "leave": ["<id>"] }.
@@ -44,7 +47,7 @@ let dry = mode !== 'apply' && mode !== 'undo';
 
 async function send(method, route, body, files) {
   if (method !== 'GET') {
-    if (method === 'DELETE') throw new Error('this script does not delete');
+    if (method === 'DELETE' && !/^\/guilds\/\d+\/emojis\/\d+$/.test(route)) throw new Error('this script does not delete');
     const said = route + JSON.stringify(body ?? {}, (k, v) => (k === 'exempt_channels' ? undefined : v));
     if (huntera && said.includes(huntera)) throw new Error(`refused: ${method} ${route} names the Huntera channel`);
     if (dry) throw new Error(`refused: ${method} ${route} outside apply`);
@@ -55,7 +58,7 @@ async function send(method, route, body, files) {
     if (files) {
       payload = new FormData();
       payload.set('payload_json', JSON.stringify(body));
-      files.forEach((f, i) => payload.set(`files[${i}]`, new Blob([fs.readFileSync(f)], { type: 'image/png' }), path.basename(f)));
+      files.forEach((f, i) => payload.set(`files[${i}]`, new Blob([fs.readFileSync(f)], { type: `image/${path.extname(f).slice(1)}` }), path.basename(f)));
     } else if (body !== undefined) { payload = JSON.stringify(body); headers['Content-Type'] = 'application/json'; }
     const res = await fetch(API + route, { method, headers, body: payload });
     if (res.status === 429) { await wait(1000 * ((await res.json()).retry_after || 2) + 250); continue; }
@@ -82,6 +85,9 @@ async function world() {
 
 const sorted = (cs) => [...cs].sort((a, b) => a.position - b.position || (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
 const hidden = (c, g) => (BigInt(c.permission_overwrites?.find((o) => o.id === g.id)?.deny || 0) & bits('VIEW')) !== 0n;
+const bare = (name) => name.replace(/^[^\p{L}\p{N}]+/u, '');   // the name without the little picture in front
+const called = (x) => (x.mark ? `${x.mark}${x.type === VOICE ? ' ' : '・'}${x.name}` : x.name);
+const plain = (name) => name.replace(/\uFE0F/g, '');
 const guess = (c) => (c.type === CATEGORY ? 0 : /huntera/i.test(`${c.name} ${c.topic || ''}`) ? 3 : /guild|clan/i.test(c.name) ? 2 : /hunt/i.test(c.name) ? 1 : 0);
 
 function show(w) {
@@ -130,7 +136,7 @@ function placing(w) {
   const lost = [];
   for (const c of w.channels) {
     if (placed.has(c.id) || left.has(c.id)) continue;
-    const key = [...want].find(([k, x]) => !at.has(k) && x.name === c.name && x.type === (c.type === NEWS ? TEXT : c.type) && (!x.cat || at.get(x.cat)?.id === c.parent_id || by.get(c.parent_id)?.name === want.get(x.cat).name))?.[0];
+    const key = [...want].find(([k, x]) => !at.has(k) && x.name === bare(c.name) && x.type === (c.type === NEWS ? TEXT : c.type) && (!x.cat || at.get(x.cat)?.id === c.parent_id || by.get(c.parent_id)?.name === want.get(x.cat).name))?.[0];
     if (key) put(key, c); else lost.push(c);
   }
   if (lost.length) stop(`place these or list them under "leave":\n${lost.map((c) => `  ${c.id} ${TYPE[c.type]} ${c.name}`).join('\n')}`);
@@ -145,9 +151,10 @@ function overwrites(x, old, w, roles) {
   };
   let deny = bits('MENTION_EVERYONE');
   if (x.readOnly) deny |= bits('SEND', 'PUBLIC_THREADS', 'SEND_IN_THREADS');
-  if (x.staff) deny |= bits('VIEW');
+  if (x.staff || x.soon) deny |= bits('VIEW');
   add(w.guild.id, 0n, deny);
-  if (x.staff) add(roles.mod, bits('VIEW'), 0n);
+  if (x.soon === false) { const all = set.get(w.guild.id); all.deny &= ~bits('VIEW'); }   // it was hidden and opens now
+  if (x.staff || x.soon) add(roles.mod, bits('VIEW'), 0n);
   add(roles.mod, bits('MANAGE_MESSAGES', 'MANAGE_THREADS', 'PIN'), 0n);
   if (x.staff || x.readOnly) add(w.mine.id, bits('VIEW', 'SEND'), 0n);
   return [...set.values()].map((o) => ({ id: o.id, type: o.type, allow: String(o.allow), deny: String(o.deny) }));
@@ -159,9 +166,9 @@ async function plan() {
   console.log(hunt ? `LEFT ALONE  #${hunt.name} (Huntera guild chat)` : 'LEFT ALONE  the Huntera guild chat, which is private and out of the bot\'s reach');
   for (const [key, x] of want) {
     const c = at.get(key), pad = x.cat ? '    ' : '';
-    if (c) console.log(`${pad}keep   ${c.name === x.name ? x.name : `${c.name} -> ${x.name}`}${x.staff && !hidden(c, w.guild) ? '  BECOMES PRIVATE' : ''}`);
+    if (c) console.log(`${pad}keep   ${plain(c.name) === plain(called(x)) ? called(x) : `${c.name} -> ${called(x)}`}${x.staff && !hidden(c, w.guild) ? '  BECOMES PRIVATE' : ''}`);
     else if (x.optional && !(want.has(key) && [...want].some(([k, y]) => y.cat === key && at.has(k)))) continue;
-    else console.log(`${pad}new    ${x.name}`);
+    else console.log(`${pad}new    ${called(x)}${x.soon ? '  (hidden for now)' : ''}`);
   }
   // What posts into the channels already there, by looking at who sent the latest messages. Never the Huntera channel.
   for (const c of w.channels.filter((x) => (x.type === TEXT || x.type === NEWS) && x.id !== huntera)) {
@@ -198,7 +205,7 @@ async function apply() {
     const parent = x.cat ? ids[x.cat] : null, type = x.news && news ? NEWS : x.type;
     const perms = overwrites(x, c?.permission_overwrites, w, roles);
     if (!c) {
-      const body = { name: x.name, type, permission_overwrites: perms, parent_id: parent };
+      const body = { name: called(x), type, permission_overwrites: perms, parent_id: parent };
       if (x.topic) body.topic = x.topic;
       if (x.limit) body.user_limit = x.limit;
       ids[key] = (await send('POST', `/guilds/${g.id}/channels`, body)).id;
@@ -207,7 +214,7 @@ async function apply() {
     }
     ids[key] = c.id;
     const edit = {};
-    if (c.name !== x.name) edit.name = x.name;
+    if (plain(c.name) !== plain(called(x))) edit.name = called(x);
     if (x.topic && c.topic !== x.topic) edit.topic = x.topic;
     if (x.cat && c.parent_id !== parent) edit.parent_id = parent;
     if (c.type !== type && type === NEWS) edit.type = NEWS;
@@ -219,18 +226,43 @@ async function apply() {
   CATEGORIES.filter((cat) => ids[cat.key]).forEach((cat, i) => { order.push({ id: ids[cat.key], position: i }); cat.channels.filter((c) => ids[c.key]).forEach((c, j) => order.push({ id: ids[c.key], position: j })); });
   await send('PATCH', `/guilds/${g.id}/channels`, order);
 
+  const picture = (f) => `data:image/${path.extname(f).slice(1)};base64,${fs.readFileSync(f).toString('base64')}`;
+  const drawn = (name) => ['gif', 'png'].map((x) => path.join(HERE, 'art', 'emoji', `${name}.${x}`)).find((f) => fs.existsSync(f)) || stop(`no picture for the emoji ${name}`);
+  const emoji = Object.fromEntries((await get(`/guilds/${g.id}/emojis`)).map((e) => [e.name, e]));
+  const redraw = (value('redraw') || '').split(',').filter((n) => EMOJI[n] && emoji[n]?.user?.id === w.me.id);
+  for (const name of Object.keys(EMOJI)) {
+    if (emoji[name] && !redraw.includes(name)) continue;
+    if (emoji[name]) await send('DELETE', `/guilds/${g.id}/emojis/${emoji[name].id}`);
+    try { emoji[name] = await send('POST', `/guilds/${g.id}/emojis`, { name, image: picture(drawn(name)), roles: [] }); console.log(`emoji ${name}${redraw.includes(name) ? ' redrawn' : ''}`); } catch (e) { delete emoji[name]; console.log(`emoji ${name}: ${e.message}`); }
+  }
+
+  // Cards. 32768: built from parts. 4096: a silent post, since every member gets a notice for each message here. An edit notifies nobody.
+  const fill = (t) => t.replace(/\{#([\w-]+)\}/g, (_, k) => (ids[k] ? `<#${ids[k]}>` : stop(`no channel "${k}"`))).replace(/\{:(\w+)\} ?/g, (_, k) => (emoji[k] ? `<${emoji[k].animated ? 'a' : ''}:${k}:${emoji[k].id}> ` : ''));
+  const built = (p) => [{ type: 17, accent_color: p.color, components: [
+    ...(p.picture ? [{ type: 12, items: [{ media: { url: `attachment://${p.picture}` }, description: 'The Great Hearth at night, with four heroes in front of the fire' }] }] : []),
+    ...p.card.map((x) => (x === 'line' ? { type: 14, divider: true, spacing: 1 } : typeof x === 'string' ? { type: 10, content: fill(x) }
+      : { type: 1, components: x.buttons.map((q) => ({ type: 2, style: 5, label: q.label, url: q.url, ...(emoji[q.emoji] ? { emoji: { id: emoji[q.emoji].id, name: q.emoji } } : {}) })) }))] }];
+  const said = (cs) => JSON.stringify((cs || []).flatMap(function flat(c) { return [c.content, c.type === 2 && [c.url, c.emoji?.id], c.items?.map((i) => i.media.url.split('?')[0].split('/').pop()), ...(c.components || []).flatMap(flat)]; }).filter(Boolean));
   for (const [key, posts] of Object.entries(POSTS)) {
     if (!ids[key]) continue;
-    // 4: no link previews. 4096: a silent post, since every member gets a notice for each message here.
     const mine = (await get(`/channels/${ids[key]}/messages?limit=100`)).filter((m) => m.author.id === w.me.id && m.type === 0).reverse();
     for (const [i, p] of posts.entries()) {
-      const content = p.text.replace(/\{#([\w-]+)\}/g, (_, k) => `<#${ids[k]}>`);
-      if (content.length > 2000) stop(`the ${key} post is over 2000 characters`);
-      const body = { content, flags: 4 | (mine[i] ? 0 : 4096), allowed_mentions: { parse: [] } };
-      if (mine[i]) { if (mine[i].content !== content) { await send('PATCH', `/channels/${ids[key]}/messages/${mine[i].id}`, body); console.log(`post ${key} updated`); } } else {
-        await send('POST', `/channels/${ids[key]}/messages`, body, p.picture ? [path.join(HERE, 'art', p.picture)] : undefined); console.log(`post ${key}`);
-      }
+      const components = built(p), files = p.picture ? [path.join(HERE, 'art', p.picture)] : undefined;
+      if (mine[i] && said(mine[i].components) === said(components)) continue;
+      const body = { components, flags: 32768 | (mine[i] ? 0 : 4096), allowed_mentions: { parse: [] }, attachments: files ? [{ id: 0, filename: p.picture }] : [], ...(mine[i] ? { content: null, embeds: [] } : {}) };
+      await send(mine[i] ? 'PATCH' : 'POST', `/channels/${ids[key]}/messages${mine[i] ? `/${mine[i].id}` : ''}`, body, files); console.log(`post ${key}${mine[i] ? ' updated' : ''}`);
     }
+  }
+
+  // The addresses the game posts to. Anyone holding one can post there, so each goes in a file on this PC and is never printed.
+  for (const [key, x] of want) {
+    if (!x.webhook || !ids[key]) continue;
+    const file = path.join(dir, x.webhook.file); if (fs.existsSync(file)) continue;
+    try {
+      const have = (await get(`/channels/${ids[key]}/webhooks`)).find((h) => h.user?.id === w.me.id && h.token);
+      const hook = have || await send('POST', `/channels/${ids[key]}/webhooks`, { name: x.webhook.name, avatar: picture(drawn(x.webhook.picture)) });
+      fs.writeFileSync(file, `https://discord.com/api/webhooks/${hook.id}/${hook.token}`, { mode: 0o600 }); console.log(`webhook for ${x.name} (${ids[key]}) saved in ${x.webhook.file}`);
+    } catch (e) { console.log(/50013/.test(e.message) ? `webhook for ${x.name} (${ids[key]}): the bot needs Manage Webhooks` : `webhook for ${x.name}: failed`); }
   }
 
   // The filter covers a whole server. A rule is made switched off, and goes on only once Discord confirms the Huntera channel is left out.
@@ -244,14 +276,11 @@ async function apply() {
     console.log(`filter ${f.name}: on, Huntera channel left out`);
   }
 
-  const emoji = await get(`/guilds/${g.id}/emojis`), png = (f) => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`;
-  for (const [name, file] of Object.entries(EMOJI)) {
-    if (emoji.some((e) => e.name === name)) continue;
-    await send('POST', `/guilds/${g.id}/emojis`, { name, image: png(path.join(HERE, '..', '..', 'assets', 'icons-bundle', 'pixel', `${file}.png`)), roles: [] }); console.log(`emoji ${name}`);
-  }
   if (flag('icon')) {
     if (g.icon) { const old = await fetch(`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=1024`); if (!old.ok) stop('could not save the old server icon'); fs.writeFileSync(`${backup}.icon.png`, Buffer.from(await old.arrayBuffer())); }
-    await send('PATCH', `/guilds/${g.id}`, { icon: png(path.join(HERE, 'art', 'server-icon.png')) }); console.log('server icon');
+    const has = (x) => g.features.includes(x), look = { icon: picture(path.join(HERE, 'art', has('ANIMATED_ICON') ? 'server-icon.gif' : 'server-icon.png')) };
+    if (has('INVITE_SPLASH')) look.splash = picture(path.join(HERE, 'art', 'invite-splash.png'));
+    await send('PATCH', `/guilds/${g.id}`, look); console.log(`server ${Object.keys(look).join(' and ')}`);
   }
   if (flag('onboarding')) {
     if (!w.community) stop('the join questions need Community');

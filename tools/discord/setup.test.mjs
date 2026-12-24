@@ -43,13 +43,16 @@ const server = http.createServer(async (q, r) => {
   if (k === 'PATCH /guilds/1/channels') { for (const o of body) S.channels.find((c) => c.id === o.id).position = o.position; return out(204); }
   if ((x = /^PATCH \/channels\/(\d+)$/.exec(k))) return out(200, Object.assign(S.channels.find((c) => c.id === x[1]), body));
   if ((x = /^GET \/channels\/(\d+)\/messages$/.exec(k))) { if (x[1] === '103') return out(500, 'the Huntera channel was read'); return out(200, [...(S.messages[x[1]] || [])].reverse()); }
-  if ((x = /^POST \/channels\/(\d+)\/messages$/.exec(k))) { const o = { id: id(), type: 0, author: { id: '8' }, timestamp: '', content: body.content }; (S.messages[x[1]] ||= []).push(o); return out(200, o); }
-  if ((x = /^PATCH \/channels\/(\d+)\/messages\/(\d+)$/.exec(k))) return out(200, Object.assign(S.messages[x[1]].find((o) => o.id === x[2]), { content: body.content }));
+  if ((x = /^POST \/channels\/(\d+)\/messages$/.exec(k))) { const o = { id: id(), type: 0, author: { id: '8' }, timestamp: '', content: body.content || '', components: body.components }; assert(body.flags & 4096, 'a post was not silent'); (S.messages[x[1]] ||= []).push(o); return out(200, o); }
+  if ((x = /^PATCH \/channels\/(\d+)\/messages\/(\d+)$/.exec(k))) return out(200, Object.assign(S.messages[x[1]].find((o) => o.id === x[2]), { content: body.content || '', components: body.components }));
   if (k === 'GET /guilds/1/auto-moderation/rules') return out(200, S.rules);
   if (k === 'POST /guilds/1/auto-moderation/rules') { x = { ...body, id: id(), exempt_channels: S.forget ? [] : body.exempt_channels }; S.rules.push(x); return out(200, x); }
   if ((x = /^PATCH \/guilds\/1\/auto-moderation\/rules\/(\d+)$/.exec(k))) return out(200, Object.assign(S.rules.find((o) => o.id === x[1]), body));
   if (k === 'GET /guilds/1/emojis') return out(200, S.emojis);
-  if (k === 'POST /guilds/1/emojis') { S.emojis.push({ name: body.name }); return out(201, {}); }
+  if (k === 'POST /guilds/1/emojis') { assert(body.image.length < 262144 * 4 / 3, `${body.name} is over 256 KB`); x = { id: id(), name: body.name, animated: body.image.startsWith('data:image/gif'), user: { id: '8' } }; S.emojis.push(x); return out(201, x); }
+  if ((x = /^DELETE \/guilds\/1\/emojis\/(\d+)$/.exec(k))) { S.emojis = S.emojis.filter((e) => e.id !== x[1]); return out(204); }
+  if ((x = /^GET \/channels\/(\d+)\/webhooks$/.exec(k))) return S.hooks ? out(200, []) : out(403, { code: 50013 });
+  if ((x = /^POST \/channels\/(\d+)\/webhooks$/.exec(k))) return out(200, { id: id(), token: 'hook-secret', user: { id: '8' } });
   if (k === 'PATCH /guilds/1') return out(200, {});
   if (k === 'PUT /guilds/1/onboarding') { S.onboarding = body; return out(200, body); }
   return out(404, { k });
@@ -58,10 +61,10 @@ await new Promise((r) => server.once('listening', r));
 fs.mkdirSync(path.join(home, 'Documents')); fs.writeFileSync(path.join(home, 'Documents', 'discord-bot-token.txt'), `\uFEFF${SECRET}\r\n`);
 const run = (...args) => new Promise((done) => {
   const p = spawn(process.execPath, [path.join(HERE, 'setup.mjs'), ...args], { env: { ...process.env, DISCORD_API: `http://127.0.0.1:${server.address().port}`, DISCORD_HOME: home, DISCORD_PAUSE: '0', NODE_USE_ENV_PROXY: '0' } });
-  let out = ''; p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; }); p.on('close', (code) => { assert(!out.includes(SECRET), 'the token was printed'); done({ code, out }); });
+  let out = ''; const quiet = () => assert(!out.includes('hook-secret'), 'a webhook address was printed'); p.on('close', quiet); p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; }); p.on('close', (code) => { assert(!out.includes(SECRET), 'the token was printed'); done({ code, out }); });
 });
 const mapFile = path.join(home, 'map.json'), map = (o) => fs.writeFileSync(mapFile, JSON.stringify(o)), copy = (o) => JSON.parse(JSON.stringify(o));
-const start = copy(S.channels), hunt = copy(S.channels[2]), byName = (n) => S.channels.find((c) => c.name === n);
+const start = copy(S.channels), hunt = copy(S.channels[2]), byName = (n) => S.channels.find((c) => c.name === n || c.name.replace(/^[^\p{L}]+/u, '') === n);
 let r = await run('read'); assert.equal(r.code, 0, r.out); assert.match(r.out, /huntera-guild {2}\[private\] {2}<- Huntera\? \*\*\*/);
 map({ place: {} }); r = await run('apply', '--map', mapFile); assert.equal(r.code, 1); assert.match(r.out, /Huntera/);
 map({ huntera: '103' }); r = await run('apply', '--map', mapFile); assert.match(r.out, /place these/);
@@ -70,16 +73,21 @@ map({ huntera: '103', place: { 102: 'general', 104: 'patch-notes', 105: 'bug-rep
 r = await run('plan', '--map', mapFile); assert.equal(r.code, 0, r.out); assert.match(r.out, /clan-recruitment  BECOMES PRIVATE/); assert.match(r.out, /webhook Changelog/); assert.equal(wrote.length, 0, 'something was written before apply');
 r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 const backup = /backup (.+)/.exec(r.out)[1].trim();
-assert.equal(S.channels.find((c) => c.id === '104').name, 'patch-notes'); assert(!S.messages[byName('welcome').id][0].content.includes('{#')); assert.equal(byName('patch-notes').type, 0);
+const seen = (n) => (BigInt(byName(n).permission_overwrites.find((o) => o.id === '1').deny) & 1024n) === 0n;
+assert.equal(byName('patch-notes').id, '104'); assert(!/\{[#:]/.test(JSON.stringify(S.messages[byName('welcome').id][0].components))); assert.match(r.out, /town-crier \(\d+\): the bot needs Manage Webhooks/);
+assert(!seen('town-crier') && !seen('leaderboard') && seen('welcome')); S.hooks = true; assert.equal(byName('patch-notes').type, 0);
 assert.notEqual(BigInt(byName('staff-chat').permission_overwrites.find((o) => o.id === '1').deny) & 1024n, 0n);
 assert.equal(byName('clan-recruitment').parent_id, byName('Archive').id);
 S.guild.features = ['COMMUNITY', 'NEWS'];
 r = await run('apply', '--map', mapFile, '--onboarding', '--icon'); assert.equal(r.code, 0, r.out);
 assert.equal(byName('patch-notes').type, 5); assert.equal(S.messages[byName('welcome').id].length, 1);
+assert(fs.readFileSync(path.join(home, '.hearthrise', 'discord-feed-webhook'), 'utf8').endsWith('hook-secret'));
 assert(S.onboarding.default_channel_ids.every(Boolean)); assert(S.rules.length === 4 && S.rules.every((x) => x.enabled && x.exempt_channels[0] === '103'));
 const n = S.channels.length, w0 = wrote.length; r = await run('apply', '--map', mapFile); assert.equal(r.code, 0, r.out);
 assert.equal(S.channels.length, n); assert.deepEqual(wrote.slice(w0).map((x) => x.k.replace(/\d+$/, '')).sort(), ['PATCH /guilds/1/channels', 'PUT /guilds/1/members/7/roles/'], 'a second run changed something');
 assert.deepEqual(S.channels.find((c) => c.id === '103'), hunt); assert(wrote.every((x) => !x.k.startsWith('DELETE')));
+const rat = S.emojis.find((e) => e.name === 'rat').id, many = S.emojis.length; r = await run('apply', '--map', mapFile, '--redraw', 'rat'); assert.equal(r.code, 0, r.out);
+assert(S.emojis.length === many && !S.emojis.some((e) => e.id === rat)); assert(JSON.stringify(S.messages[byName('welcome').id][0].components).includes(S.emojis.find((e) => e.name === 'rat').id));
 r = await run('undo', '--backup', backup); assert.equal(r.code, 0, r.out);
 for (const c of start) assert.deepEqual(S.channels.find((x) => x.id === c.id), c);
 // A private Huntera channel the list leaves out: no earlier category is edited, and a filter rule that forgets it stays off.

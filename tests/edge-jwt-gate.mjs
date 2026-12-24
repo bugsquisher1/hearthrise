@@ -83,6 +83,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { OPEN, STAGED } from './_edge-postures.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -199,15 +200,22 @@ function verdict({ declared, onDisk, probes }) {
         + 'so this is about this function, not the network');
       continue;
     }
+    if (r.status === 404 && STAGED.has(name)) continue;   // built, closed and not deployed (tests/_edge-postures.mjs)
     if (r.status === 404) {
       problems.push(`${name}: 404 — declared in config.toml but not deployed. A function that is described in `
         + 'the repo and absent from production is a posture nobody is actually running.');
       continue;
     }
+    const open = OPEN.get(name);
+    if (open) {
+      // The one function with a stated threat model: it must refuse, itself, a call that carries no signed message.
+      if (wantsVerify) problems.push(`${name}: config.toml pins verify_jwt = true, so its caller (no login) can never reach it`);
+      if (!open.refuses(r)) problems.push(`${name}: AN UNSIGNED CALL WAS NOT REFUSED AS ITS THREAT MODEL SAYS (${open.why}). Got ${r.status} ${r.text}`);
+      continue;
+    }
     if (!wantsVerify) {
-      // Nothing in this repo declares verify_jwt = false today. If something
-      // ever does, that is a decision that needs a written reason next to it,
-      // not a silent pass from this test.
+      // Only a function OPEN names (tests/_edge-postures.mjs, a reason and its own
+      // refusal next to it) may declare verify_jwt = false. Any other is red here.
       problems.push(`${name}: config.toml declares verify_jwt = false (or omits it). Every player-reachable `
         + 'function in this project is authenticated; an exception needs a stated threat model, and this guard '
         + 'is not the place it gets waved through.');
@@ -382,6 +390,24 @@ const MUTATIONS = [
     },
     expect: /has no \[functions\..*\] section in supabase\/config\.toml/,
   },
+  {
+    id: 'M7-open-function-took-an-unsigned-call',
+    why: 'the payment webhook, open at the gateway on purpose, answers a call with no signed message as if it were one',
+    input: () => ({ declared: new Map([['shop-webhook', false]]), onDisk: ['shop-webhook'], probes: { 'shop-webhook': { status: 200, text: '{"ok":true}' } } }),
+    expect: /shop-webhook: AN UNSIGNED CALL WAS NOT REFUSED/,
+  },
+  {
+    id: 'M8-the-exception-is-one-name',
+    why: 'the other shop function, which every player calls, declared open: the exception is for the webhook by name, not for the shop',
+    input: () => ({ declared: new Map([['shop-checkout', false]]), onDisk: ['shop-checkout'], probes: { 'shop-checkout': { status: 401, text: 'Invalid JWT' } } }),
+    expect: /shop-checkout: config\.toml declares verify_jwt = false/,
+  },
+  {
+    id: 'M9-staged-but-answering',
+    why: 'a function listed as not deployed that IS deployed, with the gateway check off: the list excuses a 404 and nothing else',
+    input: () => ({ declared: new Map([['shop-checkout', true]]), onDisk: ['shop-checkout'], probes: { 'shop-checkout': { status: 200, text: '{"ok":true}' } } }),
+    expect: /shop-checkout: A GARBAGE BEARER TOKEN/,
+  },
 ];
 
 function selftest() {
@@ -392,7 +418,7 @@ function selftest() {
   // because a guard that is red at rest is red for everything.
   const real = functionsUnderTest();
   const cleanProbes = {};
-  for (const n of real.declared.keys()) cleanProbes[n] = { status: 401, text: '{"message":"Invalid JWT"}' };
+  for (const n of real.declared.keys()) cleanProbes[n] = OPEN.has(n) ? { status: 400, text: '{"ok":false}' } : { status: 401, text: '{"message":"Invalid JWT"}' };
   const clean = verdict({ declared: real.declared, onDisk: real.onDisk, probes: cleanProbes });
   let bad = 0;
   if (clean.length) {

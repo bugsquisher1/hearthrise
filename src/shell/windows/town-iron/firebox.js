@@ -50,7 +50,8 @@ function partsOf(sheet) {
   parts = { sheet, walls: a, fire: b };
   return parts;
 }
-function flames(x, sheet, k, i, X, Y) {
+/** The fire on its own: frame `i` of `sheet` (IMG.hf_base), `k` full (0 to 1), its 64 x 62 box at X, Y. The Store lights its packs with it. */
+export function flames(x, sheet, k, i, X, Y) {
   const { walls, fire } = partsOf(sheet), sx = (i % 8) * FW, wide = 2 * Math.round((FW / 2) * (0.56 + 0.44 * k)), tall = Math.round(FH * (0.36 + 0.64 * k));
   x.globalAlpha = k;
   x.drawImage(walls, sx, 0, FW, FH, X, Y, FW, FH);

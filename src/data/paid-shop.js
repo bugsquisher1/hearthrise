@@ -48,6 +48,9 @@ export const PREMIUM_START_DAYS = 30;
 /** The tier from which a founder's name is drawn in its pack's color. */
 export const NAME_COLOR_FROM_TIER = 3;
 
+/** Days after a purchase in which it can be refunded, as the Store states it. The refund itself is made at the payment company. */
+export const REFUND_DAYS = 14;
+
 export const SHOP_PRODUCTS = Object.freeze([...SHOP_TIERS, ...SHOP_LOOKS, ...SHOP_PREMIUM]);
 const BY_ID = new Map(SHOP_PRODUCTS.map((p) => [p.id, p]));
 export const shopProduct = (id) => BY_ID.get(id) || null;

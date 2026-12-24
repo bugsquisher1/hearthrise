@@ -25,6 +25,7 @@
 import { roleForWeapon } from '../data/hunt-roles.js';
 import { ITEMS } from '../data/items.js';
 import { CHAT_LIMITS } from '../data/chat-channels.js';
+import { NAME_COLOR_FROM_TIER, founderTierOf } from '../data/paid-shop.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { traitName } from '../render/source-names.js';
 import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
@@ -214,6 +215,8 @@ export function lineOf(row, o = {}) {
     name,
     /* the title the hero wore when it spoke: a catalogue's words (hr_title_of), stamped by the server */
     title: !whisper && typeof row.from_title === 'string' && TITLE.test(row.from_title) ? say(row.from_title) : null,
+    /* a founder's pack, read off that same title: from the Torch Pack up it colors the name (iron-chat.css) */
+    founder: !whisper && founderTierOf(row.from_title) >= NAME_COLOR_FROM_TIER ? founderTierOf(row.from_title) : 0,
     /* a paid Town Crier line: the server's flag, drawn with its gold bar */
     crier: !whisper && row.crier === true,
     level: int(row.from_level, 0, 10000),

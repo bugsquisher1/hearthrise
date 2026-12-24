@@ -1,0 +1,114 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/iron-store.css — THE STORE (src/shell/windows/store/). Loaded with its body and only under ?ui=iron, so every rule is scoped
+   :root[data-ui="iron"]. The rows, tabs and presses are the kit's; what is here is the ladder of packs, the hearth's stage, the case of looks, the
+   fitting room, the Founders' Stone and the purchases. --m-ap is one art px (2 CSS px at 100 %).
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root[data-ui="iron"] .hs-win[data-hs-win="store"] .hs-win-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+:root[data-ui="iron"] .st { flex: 0 1 auto; display: flex; flex-direction: column; height: 640px; min-height: 0; color: var(--k-ink); font: 500 var(--t-small)/1.35 var(--f-ui); font-variant-numeric: lining-nums; }
+:root[data-ui="iron"] .st :is(p, h3) { margin: 0; }
+:root[data-ui="iron"] .st canvas { display: block; image-rendering: pixelated; }
+:root[data-ui="iron"] .st .ik-row { font-size: var(--t-small); line-height: 1.5; }
+:root[data-ui="iron"] .st .ik-row.is-long > b { min-width: 0; white-space: normal; text-align: right; text-wrap: balance; }
+:root[data-ui="iron"] .st-page { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; }
+:root[data-ui="iron"] .st-said { flex: none; min-height: 20px; padding-top: 4px; text-align: right; color: var(--k-label); }
+:root[data-ui="iron"] .st-none { margin: auto; padding: 24px; color: var(--k-label); }
+
+/* the two columns of the packs and the looks */
+:root[data-ui="iron"] :is(.st-packs, .st-looks) { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) calc(376 * var(--m-ap)); column-gap: calc(7 * var(--m-ap)); }
+:root[data-ui="iron"] .st-looks { grid-template-columns: minmax(0, 1fr) calc(186 * var(--m-ap)); }
+:root[data-ui="iron"] .st-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+/* ── THE LADDER: no boxes, one rail, each rung lit by its own fire ── */
+:root[data-ui="iron"] .st-ladder { display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
+:root[data-ui="iron"] .st .st-rung { position: relative; display: grid; grid-template-columns: 80px minmax(0, 1fr) auto; align-items: end; gap: 4px; width: 100%; min-height: 0; margin: 0; padding: 12px 10px 10px 0; border: 0; border-bottom: 1px solid var(--k-rule-dark); background: none; box-shadow: none; color: var(--k-label); font: inherit; text-align: left; cursor: pointer; }
+:root[data-ui="iron"] .st-flame { width: 80px; height: 64px; }
+:root[data-ui="iron"] .st-rung:not(.is-on) .st-flame { filter: saturate(.6) brightness(.7); }
+:root[data-ui="iron"] .st-rn { align-self: center; font: 700 var(--t-body)/1.2 var(--f-display); color: inherit; }
+:root[data-ui="iron"] .st-rn > small { display: block; font: 500 var(--t-micro)/1.3 var(--f-ui); color: var(--k-count); }
+:root[data-ui="iron"] .st-rung > b { align-self: center; font: 700 var(--t-small)/1.2 var(--f-ui); color: var(--k-value); }
+:root[data-ui="iron"] .st-rung > .st-is { font-weight: 500; color: var(--k-count); }
+:root[data-ui="iron"] .st-rung > .st-is.is-owned { color: var(--k-gain); }
+:root[data-ui="iron"] .st .st-rung:hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .st .st-rung.is-on { color: var(--k-btn-sel); background: linear-gradient(90deg, color-mix(in srgb, var(--k-ember-1) 26%, transparent), transparent 82%); }
+:root[data-ui="iron"] .st .st-rung.is-on::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--m-ap); background: var(--k-ember-3); }
+:root[data-ui="iron"] .st :is(.st-rung, .st-hung):focus-visible { outline: var(--m-ap) solid var(--k-btn-sel); outline-offset: calc(-1 * var(--m-ap)); }
+
+/* ── THE STAGE ── */
+:root[data-ui="iron"] .st-stage { position: relative; flex: none; width: calc(376 * var(--m-ap)); height: calc(146 * var(--m-ap)); box-shadow: 0 0 0 var(--m-ap) var(--k-void), 0 0 0 calc(1.5 * var(--m-ap)) var(--k-bronze-dd); }
+:root[data-ui="iron"] .st-scene { width: 100%; height: 100%; }
+:root[data-ui="iron"] .st-plate { position: absolute; left: 0; right: 0; top: 0; padding: 8px 12px 18px; text-align: center; font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); background: linear-gradient(color-mix(in srgb, var(--k-void) 82%, transparent), transparent); text-shadow: 0 1px 0 var(--k-void); }
+:root[data-ui="iron"] .st-plate > b { font-weight: 700; }
+:root[data-ui="iron"] .st-plate > span { font-weight: 500; color: var(--k-label); }
+
+:root[data-ui="iron"] .st-facts { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; align-content: start; margin-top: 12px; overflow: hidden auto; }
+:root[data-ui="iron"] .st-facts.is-one { grid-template-columns: 1fr; margin-top: 8px; }
+:root[data-ui="iron"] .st-name { font: 700 var(--t-lead)/1.2 var(--f-display); color: var(--k-value); }
+
+/* a founder's name: the color of the pack, from the Torch Pack up (iron-chat.css colors the same in chat) */
+:root[data-ui="iron"] .st [data-founder="3"]:not(.st-plate), :root[data-ui="iron"] .st-plate[data-founder="3"] > b { color: var(--k-founder-3); }
+:root[data-ui="iron"] .st [data-founder="4"]:not(.st-plate), :root[data-ui="iron"] .st-plate[data-founder="4"] > b { color: var(--k-founder-4); }
+:root[data-ui="iron"] .st [data-founder="5"]:not(.st-plate), :root[data-ui="iron"] .st-plate[data-founder="5"] > b { color: var(--k-founder-5); }
+:root[data-ui="iron"] .st [data-founder="6"]:not(.st-plate), :root[data-ui="iron"] .st-plate[data-founder="6"] > b { color: var(--k-founder-6); }
+
+/* ── THE FOOT: the press, the question it asks, the payment being waited for ── */
+:root[data-ui="iron"] .st-foot { flex: none; min-height: 44px; }
+:root[data-ui="iron"] .st-acts { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 8px; }
+:root[data-ui="iron"] .st-acts > :is(.hw-primary, .hh-tool) { flex: 0 1 auto; min-width: 150px; }
+:root[data-ui="iron"] .st-ask { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--k-bronze-dd); }
+:root[data-ui="iron"] .st-ask-rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+:root[data-ui="iron"] .st-looks .st-ask-rows { grid-template-columns: 1fr; }
+:root[data-ui="iron"] .st-test > * { color: var(--k-ember-3); }
+:root[data-ui="iron"] .st-agree { display: flex; align-items: center; gap: 9px; margin-top: 6px; color: var(--k-label); }
+:root[data-ui="iron"] .st-agree a { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .st-mark { position: relative; flex: none; width: 24px; height: 24px; display: grid; place-items: center; cursor: pointer; }
+:root[data-ui="iron"] .st-mark > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+:root[data-ui="iron"] .st-mark > i { width: 14px; height: 14px; background: var(--k-void); box-shadow: inset 0 0 0 2px var(--k-bronze-dd); }
+:root[data-ui="iron"] .st-mark > :checked + i { background: var(--k-ember-2); box-shadow: inset 0 0 0 2px var(--k-bronze), inset 0 0 0 4px var(--k-void); }
+:root[data-ui="iron"] .st-mark > :focus-visible + i { outline: 2px solid var(--k-btn-sel); outline-offset: 3px; }
+:root[data-ui="iron"] .st-go { text-decoration: none; text-align: center; }
+
+/* ── THE CASE OF LOOKS ── */
+:root[data-ui="iron"] .st-case { align-content: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); min-height: 0; overflow: hidden auto; background: color-mix(in srgb, var(--k-void) 70%, transparent); box-shadow: inset 0 0 0 1px var(--k-rule-dark); }
+:root[data-ui="iron"] .st .st-hung { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; margin: 0; padding: 6px 4px 10px; border: 0; background: none; box-shadow: none; color: var(--k-label); font: 500 var(--t-micro)/1.2 var(--f-ui); cursor: pointer; }
+:root[data-ui="iron"] .st-hung > canvas { width: calc(60 * var(--m-ap)); height: calc(54 * var(--m-ap)); }
+:root[data-ui="iron"] .st-hung > span { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; color: inherit; }
+:root[data-ui="iron"] .st-hung > b { margin-top: 2px; font-weight: 700; color: var(--k-value); }
+:root[data-ui="iron"] .st-hung > .is-owned { color: var(--k-gain); }
+:root[data-ui="iron"] .st .st-hung:hover { color: var(--k-btn-hover); }
+:root[data-ui="iron"] .st .st-hung.is-on { color: var(--k-btn-sel); background: radial-gradient(ellipse 62% 52% at 50% 46%, color-mix(in srgb, var(--k-ember-3) 32%, transparent), transparent); }
+
+/* ── THE FITTING ROOM (../town-iron/fitting-room.js): the figure at twice the room's grid, its back in the mirror ── */
+:root[data-ui="iron"] .st-room { position: relative; flex: none; width: calc(186 * var(--m-ap)); height: calc(128 * var(--m-ap)); overflow: hidden; background: var(--k-void); box-shadow: 0 0 0 var(--m-ap) var(--k-void); }
+:root[data-ui="iron"] .st :is(.st-me, .st-back) { position: absolute; width: calc(128 * var(--m-ap)); height: calc(128 * var(--m-ap)); }
+:root[data-ui="iron"] .st-me { left: calc(-12 * var(--m-ap)); bottom: calc(1 * var(--m-ap)); }
+:root[data-ui="iron"] .st-glass { position: absolute; left: calc(104 * var(--m-ap)); top: calc(6 * var(--m-ap)); bottom: calc(18 * var(--m-ap)); width: calc(70 * var(--m-ap)); overflow: hidden; }
+:root[data-ui="iron"] .st-back { left: calc(-29 * var(--m-ap)); bottom: calc(-4 * var(--m-ap)); filter: brightness(.72) saturate(.85); }
+:root[data-ui="iron"] .st .st-turn { position: absolute; left: 6px; top: 6px; margin: 0; }
+
+/* ── PREMIUM ── */
+:root[data-ui="iron"] .st-page-two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 34px; padding-top: 10px; }
+
+/* ── THE FOUNDERS' STONE: a slab with the names cut in it ── */
+:root[data-ui="iron"] .st-slab { flex: 1; min-height: 0; margin: 10px 60px 4px; padding: 26px 34px; overflow: hidden auto; background: linear-gradient(var(--k-mk-shade-2), var(--k-mk-shade-0)); box-shadow: 0 0 0 var(--m-ap) var(--k-void), inset 0 var(--m-ap) 0 var(--k-mk-slab-2), inset 0 calc(-3 * var(--m-ap)) 0 var(--k-mk-front-lo); }
+:root[data-ui="iron"] .st-cut { min-height: 100%; display: flex; flex-direction: column; }
+:root[data-ui="iron"] .st-cut section { text-align: center; }
+:root[data-ui="iron"] .st-cut section + section { margin-top: 20px; }
+:root[data-ui="iron"] .st-cut h3 { margin-bottom: 6px; font: 700 var(--t-small)/1.2 var(--f-label); letter-spacing: .08em; color: var(--k-mk-iron-5); }
+:root[data-ui="iron"] .st-cut section > p { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 26px; font: 700 var(--t-body)/1.4 var(--f-display); color: var(--k-ink); text-shadow: 0 -1px 0 var(--k-void); }
+
+/* ── PURCHASES ── */
+:root[data-ui="iron"] .st-log { width: 100%; margin-top: 10px; border-collapse: collapse; }
+:root[data-ui="iron"] .st-log :is(th, td) { padding: 7px 10px; border-bottom: 1px solid var(--k-rule-dark); text-align: left; }
+:root[data-ui="iron"] .st-log th { font: 700 var(--t-small)/1.2 var(--f-label); color: var(--k-bronze); }
+:root[data-ui="iron"] .st-log td { color: var(--k-value); }
+:root[data-ui="iron"] .st-log :is(th, td):nth-child(3) { text-align: right; }
+:root[data-ui="iron"] .st-log [data-state="disputed"] > :last-child { color: var(--k-loss); }
+
+/* a low window (1366 x 768): the stage gives up its sky, the fitting room its height */
+@media (max-height: 800px) {
+  :root[data-ui="iron"] .st { height: 560px; }
+  :root[data-ui="iron"] .st-stage { height: calc(112 * var(--m-ap)); overflow: hidden; }
+  :root[data-ui="iron"] .st-scene { position: absolute; left: 0; bottom: 0; height: calc(146 * var(--m-ap)); }
+  :root[data-ui="iron"] .st .st-rung { padding-block: 4px; }
+}

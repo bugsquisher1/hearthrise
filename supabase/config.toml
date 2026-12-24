@@ -16,7 +16,7 @@
 # the one that makes the setting reviewable in a diff.
 #
 # tests/accrual-engine.mjs asserts BOTH: that this file pins verify_jwt = true
-# for every function, and that no script, doc or workflow in the repo contains
+# for every function but the one tests/_edge-postures.mjs names, and that no script, doc or workflow in the repo contains
 # the flag that turns it off (`--no-verify-jwt` — NEVER USE THIS) anywhere except
 # on a line that says so, which is what these two comment lines are doing.
 #
@@ -41,3 +41,16 @@ verify_jwt = true
 # an unauthenticated caller would be an anonymous relay into a private channel.
 [functions.bug-report-bridge]
 verify_jwt = true
+
+# ── shop-checkout — a player's order, then its payment page ─────────────────
+# The order is written by hr_shop_checkout as the signed-in player. Built and
+# closed; not deployed (tests/_edge-postures.mjs STAGED).
+[functions.shop-checkout]
+verify_jwt = true
+
+# ── shop-webhook — the payment company's messages ───────────────────────────
+# THE ONE OPEN FUNCTION. Its caller has no Supabase login. What guards it is the
+# HMAC signature hr_shop_event checks in the database over the message's exact
+# bytes; the function itself holds no secret and grants nothing. Not deployed.
+[functions.shop-webhook]
+verify_jwt = false

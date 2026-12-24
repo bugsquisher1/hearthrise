@@ -66,6 +66,10 @@
 :root[data-ui="iron"] .hk-chat :is(.hk-room[data-room="party"], .hc-line[data-room="party"] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-party); }
 :root[data-ui="iron"] .hk-chat :is(.hk-room[data-room="clan"], .hc-line[data-room="clan"] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-clan); }
 :root[data-ui="iron"] .hk-chat :is(.hk-room[data-room="whisper"], .hc-line[data-room="whisper"] :is(.hc-name, .hk-tag, .hc-npc)) { color: var(--k-say-whisper); }
+:root[data-ui="iron"] .hk-chat .hc-line .hc-name[data-founder="3"] { color: var(--k-founder-3); }
+:root[data-ui="iron"] .hk-chat .hc-line .hc-name[data-founder="4"] { color: var(--k-founder-4); }
+:root[data-ui="iron"] .hk-chat .hc-line .hc-name[data-founder="5"] { color: var(--k-founder-5); }
+:root[data-ui="iron"] .hk-chat .hc-line .hc-name[data-founder="6"] { color: var(--k-founder-6); }
 :root[data-ui="iron"] .hk-chat .hc-name:hover { color: var(--k-count-ink); }
 :root[data-ui="iron"] .hk-chat .hc-none { position: absolute; left: 12px; bottom: 4px; margin: 0; padding: 0; border: 0; background: none; font: 500 var(--t-small)/1.4 var(--f-ui); text-align: left; color: var(--k-count); }
 :root[data-ui="iron"] .hk-chat .hc-pill { bottom: 4px; min-height: 22px; height: 22px; padding: 0 10px; border: 0; background: var(--k-bronze-dd); box-shadow: 0 0 0 1px var(--k-void); font: 700 var(--t-micro)/1 var(--f-ui); line-height: 22px; letter-spacing: 0; color: var(--k-count-ink); }

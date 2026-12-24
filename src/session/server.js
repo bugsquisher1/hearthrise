@@ -4,6 +4,7 @@
 // createServerLink({ url, publishableKey, token, fetch }) answers:
 //   rpc(name, args, o)    POST /rest/v1/rpc/<name>        (Postgres RPC); o.keepalive: the fetch outlives the page
 //   accrue(body)          POST /functions/v1/hr-accrue    (the engine's intents)
+//   checkout(body)        POST /functions/v1/shop-checkout  (the Store's order; answers with its payment page)
 //   report(body)          POST /functions/v1/bug-report-bridge  (a player's problem report; the bridge names the reporter)
 //   intents               the account's asks in flight (intent-ledger.js): its callers track each; the link only carries it
 // Every answer is { ok, status, body, closed } and never a throw: one that never
@@ -39,11 +40,13 @@ export const CLOSED_CODE = 'hr_closed';
 export const BANNED_CODE = 'hr_banned';
 /* An account set to be deleted (1322-account-privacy.sql): refused everything but its Cancel, its request and its data. Its `details` is the date. */
 export const LEAVING_CODE = 'hr_account_leaving';
+/* An account that has not bought the game, once the paid door stands (2141-paid-shop.sql). */
+export const UNPAID_CODE = 'hr_unpaid';
 export const CLOSED_STATUS = 403;
 
 /** Is this answer the closed-game refusal? Pure. */
 export function isClosedAnswer(status, body) {
-  return status === CLOSED_STATUS && !!body && typeof body === 'object' && (body.code === CLOSED_CODE || body.code === BANNED_CODE || body.code === LEAVING_CODE);
+  return status === CLOSED_STATUS && !!body && typeof body === 'object' && (body.code === CLOSED_CODE || body.code === BANNED_CODE || body.code === LEAVING_CODE || body.code === UNPAID_CODE);
 }
 
 /* THE WALL AND THE ROW LOCKS (2027-03-13-gm-tools.sql): a raise carries its code in the body, not in `error`. The word the refusal table reads, or null. */
@@ -153,6 +156,7 @@ export function createServerLink(o) {
     return ans.status === 404 ? askAt(0, body) : ans;   // no such copy: nothing ran
   };
   let banned = false;
+  let unpaid = false;
   let leavingAt = null;
   const held = () => { try { return o.held() || null; } catch (e) { return null; } };
   const send = (path, payload, jwt, keep, signal) => {
@@ -204,6 +208,7 @@ export function createServerLink(o) {
     if (res.status < 500) keys.wake();
     const closed = isClosedAnswer(res.status, body);
     if (closed && body.code === BANNED_CODE) banned = true;
+    if (closed) unpaid = body.code === UNPAID_CODE;
     if (closed && body.code === LEAVING_CODE) leavingAt = typeof body.details === 'string' ? body.details : '';
     if (o.stale && !closed && looksStale(res.status, body)) { try { o.stale(); } catch (e) { /* the check reports itself */ } }
     return { ok: res.ok && !closed, status: res.status, body, closed, error: res.ok ? null : raisedCode(body) || (lostAnswer({ status: res.status, body }) ? 'network' : 'http_' + res.status) };
@@ -221,7 +226,11 @@ export function createServerLink(o) {
       return asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);
     },
     report: (body) => post('/functions/v1/bug-report-bridge', body),
+    /** The Store's one ask that opens a payment page (paid-shop.js): the order is the server's, and it grants nothing. */
+    checkout: (body) => post('/functions/v1/shop-checkout', body),
     intents: createIntentLedger(),
+    /** The server shut this account out because it has not bought the game (hr_unpaid): the closed screen sells it. */
+    unpaid: () => unpaid,
     /** The server named this account banned (the door's own word): the closed screen says so instead of "not on the list yet". */
     banned: () => banned,
     /** The server named this account set to be deleted: its date (ISO, maybe ''), else null. The closed screen becomes the way back. */

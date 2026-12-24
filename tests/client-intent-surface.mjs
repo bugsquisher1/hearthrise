@@ -345,6 +345,7 @@ export const CLIENT_RPCS = Object.freeze({
 export const CLIENT_FUNCTIONS = Object.freeze({
   'hr-accrue': 'the engine: the character’s settle and its pinned item intents (accrue)',
   'bug-report-bridge': 'a player’s problem report; the bridge names the reporter from the token, stores and rate-limits it (report)',
+  'shop-checkout': 'the Store: a product’s id, the price the page showed, the ticked box and a key; the server prices it, checks what the account owns and answers with the payment page. It grants nothing (checkout)',
 });
 
 /* The engine's item intents the client may send, each with the ONLY fields it may carry. */

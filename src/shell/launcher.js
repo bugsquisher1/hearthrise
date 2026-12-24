@@ -39,6 +39,7 @@ export { glyphSvg };
 export function rowOffered(r, cs) {
   if (!r) return false;
   if (r.gm === true && !gmOf(cs)) return false;
+  if (typeof r.feature === 'string') { const on = cs && typeof cs.read === 'function' ? cs.read('features') : null; if (!Array.isArray(on) || !on.includes(r.feature)) return false; }
   if (typeof r.section === 'string') { const v = cs && typeof cs.read === 'function' ? cs.read(r.section) : null; return !!v && typeof v === 'object'; }
   return true;
 }
@@ -47,7 +48,7 @@ export function rowOffered(r, cs) {
  *  and reached on the Path by the open heroes (src/session/path-sections.js; Settings Show every window lists them all). All characters reads it too. */
 export function launcherRows(ctx) {
   const shown = pathShows(ctx.peers ? ctx.peers() : [ctx.character], ctx.account);
-  return ctx.wm.rows().filter((r) => r.launcher !== false && rowOffered(r, ctx.character) && shown(r.id));
+  return ctx.wm.rows().filter((r) => r.launcher !== false && rowOffered(r, ctx.character) && (r.iron !== true || uiIron(ctx.doc)) && shown(r.id));
 }
 
 

@@ -56,6 +56,7 @@ import { FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
 import { parseIntent, readSlot, MAX_SLOT, INTENT_KEYS } from '../supabase/functions/hr-accrue/request.js';
 import { isMain } from './_is-main.mjs';
 import { engineSource } from './_accrual-engine.mjs';
+import { OPEN } from './_edge-postures.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const FN_DIR = join(ROOT, 'supabase', 'functions', 'hr-accrue');
@@ -1280,10 +1281,12 @@ async function deployGuard() {
     const rest = cfg.slice(at + head.length);
     const next = rest.indexOf('\n[');
     const block = next >= 0 ? rest.slice(0, next) : rest;
-    ok(/verify_jwt\s*=\s*true/.test(block),
+    /* one function is open by name, with its threat model written down (tests/_edge-postures.mjs); every other stays pinned */
+    if (OPEN.has(n)) ok(/^verify_jwt\s*=\s*false/m.test(block), `DEPLOY: ${head} is listed as open at the gateway and supabase/config.toml does not say so`);
+    else ok(/^verify_jwt\s*=\s*true/m.test(block) && !/^verify_jwt\s*=\s*false/m.test(block),
       `DEPLOY: supabase/config.toml does not pin verify_jwt = true for ${head}`);
   }
-  ok(!/verify_jwt\s*=\s*false/.test(cfg), 'DEPLOY: config.toml sets verify_jwt = false somewhere');
+  ok((cfg.match(/verify_jwt\s*=\s*false/g) || []).length === names.filter((n) => OPEN.has(n)).length, 'DEPLOY: config.toml sets verify_jwt = false somewhere no named exception allows');
 
   /* No file in the repo may hand someone the flag. Documentation that explains
      WHY NOT to use it is legitimate and worth keeping — the header of jwt.js is

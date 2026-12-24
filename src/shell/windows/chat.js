@@ -127,7 +127,7 @@ function lineEl(ctx, l) {
     : '';
   const who = '<button type="button" class="hc-name' + (role ? ' is-' + esc(role) : '') + '" data-hs-act="name" data-hs-player'
     + (l.fromId ? ' data-hs-player-id="' + esc(l.fromId) + '"' : '') + ' data-hs-player-name="' + esc(l.name) + '"'
-    + (l.slot !== null ? ' data-hs-player-slot="' + esc(l.slot) + '"' : '') + lineAttrs(l) + '>' + esc(l.name) + '</button>';
+    + (l.slot !== null ? ' data-hs-player-slot="' + esc(l.slot) + '"' : '') + lineAttrs(l) + (l.founder ? ' data-founder="' + l.founder + '"' : '') + '>' + esc(l.name) + '</button>';
   const title = l.title ? ' <span class="hc-title">' + esc(l.title) + '</span>' : '';
   return element(ctx.doc, '<li class="hc-line' + (l.crier ? ' is-crier' : '') + '">' + (l.crier ? crierMarkHtml() + ' ' : '') + '<time class="hc-time">' + esc(l.time) + '</time> ' + who + title + tag + ': <span class="hc-body">' + partsHtml(l.parts) + '</span></li>');
 }

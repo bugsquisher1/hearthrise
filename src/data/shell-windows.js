@@ -39,6 +39,8 @@
 //   gm       true: shown only when the server's `gm` section says so (launcher.js, characters.js)
 //   section  a section key: shown only while the server sends that section for the hero on screen (launcher.js
 //            rowOffered, the icon row, a place's tap); hidden, it never opens
+//   feature  a server switch's id: shown only while the server lists it for this account (the `features` section; launcher.js rowOffered)
+//   iron     true: drawn by the new interface alone, so the switch off never offers it
 //   place    'town': a window of a place in town (a counter, a board, a yard). Going Home closes it (live audit 2026-12-07:
 //            the Shop stayed open and usable over the house; src/shell/window-manager.js leavingFor)
 //   orElse   with `section`: while the server hides it, a tap in the world that names it opens this window instead
@@ -228,6 +230,9 @@ export const SHELL_WINDOWS = Object.freeze([
      (src/shell/goto.js), so it has no icon and no key. It opens at the bottom-left, beside the Hunts window it was opened from: docked, it would close it. */
   Object.freeze({ id: 'monster', size: 'm', label: 'Bestiary', key: null, noShortcut: true, launcher: false, glyph: 'uiBook', width: 420, height: 560, home: 'bl', object: 'book',
     pageOf: Object.freeze(['hunts']) }),
+  /* THE STORE (src/shell/windows/store/): what real money buys. Offered only while the server lists the switch `paid_shop` for this account, and drawn by
+     the new interface alone. No key: every letter is taken. */
+  Object.freeze({ id: 'store', size: 'w', label: 'Store', key: null, noShortcut: true, group: 'menu', feature: 'paid_shop', iron: true, glyph: 'uiGift', width: 1040, object: 'ledger' }),
   /* The owner's tools (2027-03-13-gm-tools.sql). No key: nobody else's keyboard reaches an empty window; the icon is the way in. */
   Object.freeze({ id: 'game-master', label: 'Game Master', key: null, group: 'menu', gm: true, glyph: 'uiTarget', width: 520, object: 'ledger' }),
 ]);

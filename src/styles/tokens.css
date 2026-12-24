@@ -759,6 +759,8 @@ body[data-ui="iron"] {
   /* THE SEE-THROUGH PANELS (src/styles/iron-chat.css; the approved early game prototype, 2026-12-22): Chat's rooms, each its own ink, the hairline
      inside a panel, the count's red-brown and a finished task's green */
   --k-say-global: #e0c58a; --k-say-trade: #e0a77c; --k-say-party: #8fbbe6; --k-say-clan: #a5cb83; --k-say-system: #ecd27a; --k-say-whisper: #d6a8dc;
+  /* a founder's name, by its pack (src/data/paid-shop.js tier): torch light, hearth glow, forge heat, the Hearthlord's gold */
+  --k-founder-3: #ffc56e; --k-founder-4: #ff9d62; --k-founder-5: #ff7d6b; --k-founder-6: #ffe58a;
   --k-hair: #6e685c; --k-count-bg: #b24e1e; --k-count-ink: #fff3d6; --k-done: #8fa87a; --k-new: #ffd994;
 }
 

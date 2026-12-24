@@ -75,6 +75,7 @@ import { ASCENT } from './ascent.js';
 import { HEARTHCHEST } from './hearthchest.js';
 import { ESTATE } from './estate.js';
 import { ANNEX } from './annex.js';
+import { STORE } from './store.js';
 import { CONFIGURE } from './configure.js';
 import { ABILITY } from './ability.js';
 import { BENCH } from './bench.js';
@@ -108,6 +109,7 @@ import { RECRUITS as D_RECRUITS } from './data/recruits.js';
 import { REFUSAL_WORDS as D_REFUSAL_WORDS } from './data/refusal-words.js';
 import { SERVER_WORDS as D_SERVER_WORDS } from './data/server-words.js';
 import { SETTINGS as D_SETTINGS } from './data/settings.js';
+import { PAID_SHOP as D_PAID_SHOP } from './data/paid-shop.js';
 import { SHELL_WINDOWS as D_SHELL_WINDOWS } from './data/shell-windows.js';
 import { SIGNATURES as D_SIGNATURES } from './data/signatures.js';
 import { SLAYER_TITLES as D_SLAYER_TITLES } from './data/slayer-titles.js';
@@ -194,6 +196,7 @@ const SURFACES = {
   hearthchest: HEARTHCHEST,
   estate: ESTATE,
   annex: ANNEX,
+  store: STORE,
   configure: CONFIGURE,
   ability: ABILITY,
   bench: BENCH,
@@ -209,4 +212,4 @@ const SURFACES = {
 const rows = {};
 for (const [surface, table] of Object.entries(SURFACES)) for (const [k, v] of Object.entries(table)) rows[surface + '.' + k] = v;
 
-export const PACK = { rows, src: Object.assign({}, D_ALERTS, D_BARE_WORDS, D_BOSS_CALLS, D_BOSS_HALLS, D_CATACOMB_ARMOR, D_CATALOGUE_COHERENCE, D_COMPANIONS, D_CONDITION_METRICS, D_DANGER, D_GEAR_TIERS, D_GROUND_WORDS, D_GROUNDS, D_HOW_TO_PLAY, D_HUNT_SESSIONS, D_HUNT_TUTORIAL, D_HUNTS, D_ITEM_DESCRIPTIONS, D_MORE_WORDS, D_OUTFITS, D_RECRUITS, D_REFUSAL_WORDS, D_SERVER_WORDS, D_SETTINGS, D_SHELL_WINDOWS, D_SIGNATURES, D_ROADS, D_ROAD_SAYS, D_SLAYER_TITLES, D_THE_PATH, D_TRADES), art: ART, many: manyName };
+export const PACK = { rows, src: Object.assign({}, D_ALERTS, D_BARE_WORDS, D_BOSS_CALLS, D_BOSS_HALLS, D_CATACOMB_ARMOR, D_CATALOGUE_COHERENCE, D_COMPANIONS, D_CONDITION_METRICS, D_DANGER, D_GEAR_TIERS, D_GROUND_WORDS, D_GROUNDS, D_HOW_TO_PLAY, D_HUNT_SESSIONS, D_HUNT_TUTORIAL, D_HUNTS, D_ITEM_DESCRIPTIONS, D_MORE_WORDS, D_OUTFITS, D_RECRUITS, D_REFUSAL_WORDS, D_SERVER_WORDS, D_SETTINGS, D_PAID_SHOP, D_SHELL_WINDOWS, D_SIGNATURES, D_ROADS, D_ROAD_SAYS, D_SLAYER_TITLES, D_THE_PATH, D_TRADES), art: ART, many: manyName };

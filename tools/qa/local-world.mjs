@@ -13,6 +13,7 @@
 //        A machine's first run replays the whole chain (75 s on the dev PC 2026-11-19); after that tests/pglite-template.mjs restores the longest cached prefix, shared by every worktree, so this is a
 //        manual tool, not a CI guard. HR_LOCAL_WORLD_TRACE=1 logs every call over 500 ms. HR_CHROME picks the browser (tests/_chrome.mjs).
 //   node tools/qa/local-world.mjs serve [--port 8787] [--no-tick]    a world for any browser: http://127.0.0.1:8787/play.html
+//        serve --shop opens the Store in it, --paid-door makes the game itself paid: both with a pretend payment page (tools/qa/pretend-shop.mjs)
 //   smoke and serve take --site DIR: the client's files come from DIR (the Pages artifact, `node tools/build-site.mjs` -> _site), and a file
 //        the page asks for that DIR lacks is a 404 the smoke counts. The engine and the chain stay the repository's. Without it the
 //        repository's modules and pages are served stamped as the site build stamps them (tools/lib/version-stamp.mjs).
@@ -638,7 +639,7 @@ async function serveStatic(res, urlPath, origin, held, site, asked) {
 }
 
 /**
- * @param {{port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean, tokenTtlS?: number}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
+ * @param {{shop?: 'test'|'door'|null, port?: number, tickMs?: number|false, liveFiles?: boolean, site?: string, liveCalendar?: boolean, tokenTtlS?: number}} [o]  tickMs: how often the world tick fires (default 10 s, false: only
  *   on skip); liveFiles: re-read client files on every request (serve), else each is read once; site: the folder the client's files are
  *   served from (the Pages artifact, `node tools/build-site.mjs`), default the repository. The engine and the chain are always the repository's.
  *   liveCalendar: the live events armed as the chain arms them, on the wall clock (serve and smoke: the calendar production plays); default
@@ -654,7 +655,7 @@ export async function openWorld(o = {}) {
   if (o.boot && o.dayTurns) throw new Error('local-world: a booted database keeps the machine clock; day turns need the PGlite world');
   let origin = '';
   const auth = { shim: null, issuer: null };
-  let engine = null, rest = null, push = null, verifyJwtFn = null;
+  let engine = null, rest = null, push = null, verifyJwtFn = null, shop = null;
 
   const server = createServer(async (req, res) => {
     if (process.env.HR_LOCAL_WORLD_TRACE) {   // every slow call, by path: the first look when a page feels stuck (monotonic: a day skip moves Date)
@@ -681,6 +682,7 @@ export async function openWorld(o = {}) {
         res.writeHead(answer.status, Object.fromEntries(answer.headers));
         return res.end(Buffer.from(await answer.arrayBuffer()));
       }
+      if (shop && (p.startsWith('/__pay/') || p === '/functions/v1/shop-checkout') && await shop.route(req, res, url, readBody, send)) return undefined;
       if (p === '/functions/v1/bug-report-bridge') { reports.push(JSON.parse(await readBody(req))); return send(res, 200, { ok: true }); }
       if (p === '/__world/skip') return send(res, 200, await world.skip(Number(url.searchParams.get('minutes'))));
       if (p === '/__world/wait') return send(res, 200, await world.wait(Number(url.searchParams.get('minutes')), { away: url.searchParams.has('away') }));
@@ -725,6 +727,7 @@ export async function openWorld(o = {}) {
   const { verifyJwt } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/jwt.js')).href);
   verifyJwtFn = (token) => verifyJwt(token, { jwksUrl: origin + '/auth/v1/.well-known/jwks.json', issuer: auth.issuer.issuer });
   rest = createRest({ db, ipOf: auth.shim.ipOf, verify: verifyJwtFn });
+  if (o.shop) { const s = await import('./pretend-shop.mjs'); await s.openShop(db, o.shop); shop = await s.createShop({ db, rest, origin }); }   // the Store, with a payment company made up here
   push = createPush(db, { watch: Number.isFinite(o.tokenTtlS) });
   engine = await loadEngine(db, { HR_ENGINE_DB_URL: 'postgres://local-world@127.0.0.1:6543/local', HR_TICK_SHARED_SECRET: tickSecret, SUPABASE_URL: origin, SUPABASE_PUBLISHABLE_KEYS: '{"default":"sb_publishable_local_world"}' });
 
@@ -772,7 +775,7 @@ export async function openWorld(o = {}) {
   /* the ms the waits have moved the rows back since the last day turn (dayTurns only) */
   let waited = 0;
   const world = {
-    url: origin + '/play.html', origin, db, offsite, reports, tick, pushed: () => push.pushed(),
+    url: origin + '/play.html', origin, db, offsite, reports, tick, shop, pushed: () => push.pushed(),
     /** The client files this world was asked for: `served` (a Set of paths) and `missed` (every request answered 404). */
     asked,
     /** Skip `minutes` for every open hunt: move its clocks and world together, then settle the way the tick does. */
@@ -1291,7 +1294,7 @@ if (isMain(import.meta.url)) {
     const code = await smoke({ shots: opt('--shots') ? resolvePath(opt('--shots')) : null, viewport: { width: w, height: h }, touch: args.includes('--touch'), site: opt('--site') });
     process.exit(code);
   } else if (cmd === 'serve') {
-    const world = await openWorld({ port: Number(opt('--port') || 8787), tickMs: args.includes('--no-tick') ? false : 10000, liveFiles: true, site: opt('--site'), liveCalendar: true });
+    const world = await openWorld({ port: Number(opt('--port') || 8787), tickMs: args.includes('--no-tick') ? false : 10000, liveFiles: true, site: opt('--site'), liveCalendar: true, shop: args.includes('--shop') ? 'test' : args.includes('--paid-door') ? 'door' : null });
     console.log('local-world: open ' + world.url + '   (Ctrl-C ends the world; nothing is kept)');
   } else if (cmd === 'skip' || cmd === 'wait') {
     const days = args.includes('--days') ? Number(opt('--days')) : null;

@@ -28,6 +28,7 @@ import { renderAlerts } from './widgets/alerts.js';
 import { renderReport } from './windows/report-door.js';
 import { renderCredits } from './windows/credits-door.js';
 import { renderAccount } from './windows/account-door.js';
+import { renderStore } from './windows/store-door.js';
 import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderPlayCap } from './windows/play-cap-door.js';
 import { renderOnline } from './widgets/online.js';
@@ -133,6 +134,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   credits: renderCredits,
   account: renderAccount,
   'plan-share': renderPlanShare,
+  store: renderStore,
   'game-master': renderGameMaster,
   monster: renderMonster,
   wiki: renderWiki,

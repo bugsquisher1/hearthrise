@@ -1,0 +1,23 @@
+/* ════════════════════════════════════════════════════════════════════════
+   src/styles/unpaid.css — BUY HEARTHRISE (src/app/unpaid-notice.js), the first screen of an account that has not bought the game. It stands in the account
+   card of either interface, so its rules are plain, its colors the shared tokens, and under ?ui=iron the kit's own take over.
+   ════════════════════════════════════════════════════════════════════════ */
+
+.buy { display: flex; flex-direction: column; gap: 10px; font-size: var(--t-small); }
+.buy-list { margin: 0; padding: 0; border: 0; min-width: 0; }
+.buy-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.buy-pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 6px; min-height: 36px; padding: 0 6px 0 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.buy-pick:has(> :checked) { color: var(--gold); }
+.buy-pick > input, .buy-agree > input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold); }
+.buy-pick > b { font-variant-numeric: tabular-nums lining-nums; }
+.buy-facts { margin: 0; }
+.buy-row { display: flex; justify-content: space-between; gap: 14px; line-height: 1.6; }
+.buy-row > dt { color: var(--ink-2); }
+.buy-row > dd { margin: 0; text-align: right; text-wrap: balance; }
+.buy-agree { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.buy a.buy-go { display: grid; place-items: center; text-decoration: none; }
+:root[data-ui="iron"] .buy { color: var(--k-ink); }
+:root[data-ui="iron"] .buy-pick { border-color: var(--k-rule-dark); }
+:root[data-ui="iron"] .buy-pick:has(> :checked) { color: var(--k-btn-sel); }
+:root[data-ui="iron"] .buy-row > dt { color: var(--k-label); }
+:root[data-ui="iron"] .buy-row > dd { color: var(--k-value); }

@@ -105,6 +105,7 @@ import { MONSTER_SPELLS as data_monster_spells_MONSTER_SPELLS } from '../data/mo
 import { MONSTERS as data_monsters_MONSTERS } from '../data/monsters.js';
 import { MOUNTS as data_mounts_MOUNTS } from '../data/mounts.js';
 import { OUTFIT_ROWS as data_outfits_OUTFIT_ROWS, REGION_LABEL as data_outfits_REGION_LABEL, REGION_PIECE as data_outfits_REGION_PIECE } from '../data/outfits.js';
+import { SHOP_PRODUCTS as data_paid_shop_SHOP_PRODUCTS } from '../data/paid-shop.js';
 import { PARTY_NOTICE_WORDS as data_party_words_PARTY_NOTICE_WORDS } from '../data/party-words.js';
 import { REPLAY as data_privacy_REPLAY } from '../data/privacy.js';
 import { RECRUIT_FAMILY as data_recruits_RECRUIT_FAMILY, RECRUIT_GIVEN as data_recruits_RECRUIT_GIVEN } from '../data/recruits.js';
@@ -273,6 +274,7 @@ export const WORD_TABLES = [
   data_monsters_MONSTERS,
   data_mounts_MOUNTS,
   data_outfits_OUTFIT_ROWS, data_outfits_REGION_LABEL, data_outfits_REGION_PIECE,
+  data_paid_shop_SHOP_PRODUCTS,
   data_party_words_PARTY_NOTICE_WORDS,
   data_privacy_REPLAY,
   data_recruits_RECRUIT_FAMILY, data_recruits_RECRUIT_GIVEN,

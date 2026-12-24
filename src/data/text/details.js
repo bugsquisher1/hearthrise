@@ -111,6 +111,13 @@ export const DETAILS_TEXT = Object.freeze({
   strength_tip: 'Raises damage only in Halls, the Burning Tower and the Catacombs.',
   /* its presses, and what holds one off */
   equip_on: 'Equip on {hero}',
+  replace: 'Replace {item}',
+  sell_one: 'Sell One',
+  sell_all: 'Sell All ({n})',
+  break_one: 'Break Down One',
+  break_all: 'Break Down All ({n})',
+  deposit_all: 'Deposit All ({n})',
+  each_all: '{one} (All: {all})',
   change: 'Change Equipment',
   sell_for: 'Sell for {gold}',
   give: 'Give to a Hero',

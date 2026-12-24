@@ -51,6 +51,7 @@ export const EARLY = {
   cb_gold: 'Złoto',
   cb_rare: 'Rzadkie wyposażenie',
   cb_in_gear: 'Pasuje do roli bohatera',
+  cb_favors: 'Priorytet dla roli bohatera {name}',
   cb_in_parts: 'Przenosi Cechy między przedmiotami',
   cb_in_imbues: 'Do nasycania',
   cb_in_kits: 'Do hartowania',

@@ -884,7 +884,8 @@
   "hr_hearth_fire_day": "A day's count toward the shared fire's cap per account. No value: the fire is everyone's weekend bonus, and a lost row only lets an account add to it again that day.",
   "hunt_watch": "A display mark, not progress: the numbers a hero's hunt showed at its last viewed ask, the away card's baseline (1060-watched-stamp.sql). Every number in it is a copy of the hero's own rows at that instant; nothing reads it but the card. Losing every row costs one return's card its server baseline (it judges from the page's own stamp, as before) and is rewritten by the next viewed ask.",
   "hr_frame_memo": "Push bookkeeping, not progress: per hero topic, the version and section hashes of the last frame pushed (1076-frame-delta.sql), so the next frame carries only what moved. Losing every row makes each open hero's next frame whole, once; nothing a player owns or sees changes.",
-  "hunt_leave_plans": "A follow-up, not progress: a Join or an Invite the server sends once the heroes a press sent home are home (1268-leave-then.sql), 30 minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Join and the invite re-check everything at the finish). Losing every row costs that one Join or Invite; the heroes are home and press it again."
+  "hunt_leave_plans": "A follow-up, not progress: a Join or an Invite the server sends once the heroes a press sent home are home (1268-leave-then.sql), 30 minutes at most. Player-scoped by user_id, but it holds no value and no gate reads it (the Join and the invite re-check everything at the finish). Losing every row costs that one Join or Invite; the heroes are home and press it again.",
+  "cache_steered": "Which upgrades a cache already led each hero to (2280-cache-steer-once.sql). No goods, gold or claim: a rebuild returning it EMPTY lets a cache offer the same upgrade once more."
  },
  "tables": {
   "account_bank": {
@@ -1040,6 +1041,12 @@
    "wiped_at_cutover": false,
    "replay": 0,
    "note": "PLAYER VALUE (1438-ground-caches.sql): the three finds a PAID cache opening drew that its owner has not picked from yet. Written only by hr_cache_open, hr_cache_open_many and hr_cache_pick; no client grant. A rebuild returning it EMPTY loses a paid opening (the fee is burned, the cache is gone, the pick never comes)."
+  },
+  "cache_steered": {
+   "class": "operational",
+   "replay": 0,
+   "wiped_at_cutover": false,
+   "note": "Which upgrades a cache already led each hero to (2280-cache-steer-once.sql). No goods, gold or claim: a rebuild returning it EMPTY lets a cache offer the same upgrade once more."
   },
   "character_names": {
    "class": "restore_only",
@@ -1346,7 +1353,7 @@
   },
   "hr_account_data_map": {
    "class": "seeded",
-   "replay": 322,
+   "replay": 323,
    "note": "Where every account id lives and what deletion and the data download do with it (1322-account-privacy.sql): one row per uuid column of every public table, seeded whole by that file (and by each later file that adds an account column). A rebuild restores it exactly; hr_account_purge refuses to run while a column is missing from it (tests/account-privacy.mjs AP-CLASS)."
   },
   "hr_account_deletion_log": {

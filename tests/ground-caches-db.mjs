@@ -20,7 +20,10 @@
 //        hero of the company (hr_cache_upgrade_for); a hero who outwears every row is not (gear then only as often as any kind), and no
 //        hero is offered a piece above its Level or over a plain piece of the same item Level.
 //
-// mutant-anchors: supabase/migrations/1438-ground-caches.sql
+//   GC-6 ONCE EACH (2280-cache-steer-once.sql; a player was offered one pair of gloves in 11 caches of 11): a hero with one slot behind is led to
+//        its piece by the first cache and not by the ones after, a bare hero to each upgrade once, and a cache nobody paid for is not counted.
+//
+// mutant-anchors: supabase/migrations/1438-ground-caches.sql supabase/migrations/2280-cache-steer-once.sql
 // ci-step: in-page-6 | Ground caches - opened, picked, opened by plan, every refusal (1438)
 // ci-run: node tools/gen-ground-caches.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-ground-caches.mjs --selftest
@@ -59,6 +62,7 @@ const give = (db, uid, item, qty) => db.query('insert into public.player_invento
 const snapshot = async (db, uid) => JSON.stringify({ purse: await purse(db, uid),
   bag: (await db.query('select item_id, qty from public.player_inventory where user_id = $1 order by item_id', [uid])).rows,
   pieces: Number(await one(db, 'select count(*) from public.trait_pieces where user_id = $1', [uid])),
+  steered: (await db.query('select slot, item_id from public.cache_steered where user_id = $1 order by slot, item_id', [uid])).rows,
   offers: (await db.query('select id, offers from public.cache_offers where user_id = $1', [uid])).rows,
   day: await one(db, 'select opened from public.cache_days where user_id = $1', [uid]),
   ledger: Number(await one(db, 'select count(*) from public.player_ledger where user_id = $1', [uid])) });
@@ -256,7 +260,9 @@ async function upgrades(boot) {
   /* the same hero with only its weapon on: every cache offers gear (or the Trait piece in its place), and it is an upgrade */
   await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot <> 'weapon'", [a]);
   for (let i = 0; i < 40; i++) {
+    await db.query('delete from public.cache_steered where user_id = $1', [a]);   // a first cache every time: GC-6 is what follows one
     const offers = await draw();
+    await db.query('delete from public.cache_steered where user_id = $1', [a]);
     const g = offers.find((o) => o.kind === 'gear');
     if (!g && !offers.some((o) => o.kind === 'trait')) { problems.push('GC-5 a bare hero was offered no gear: ' + brief(offers)); break; }
     if (g && await up(g.item) === null) { problems.push('GC-5 a bare hero was offered ' + g.item + ', no upgrade for anyone'); break; }
@@ -275,6 +281,31 @@ async function upgrades(boot) {
   return problems;
 }
 
+async function steered(boot) {
+  const problems = [], { db } = await boot(), { a } = await heroes(db);
+  const draw = async () => ((await one(db, 'select public.hr_cache_draw($1, 0, $2)', [a, CACHE_ID])) || []);
+  const memory = async () => (await db.query('select item_id from public.cache_steered where user_id = $1 order by item_id', [a])).rows.map((r) => r.item_id);
+  const ups = async () => (await db.query("select c.item_id, (select s.equip_slot from public.hr_item_slots s where s.item_id = c.item_id order by 1 limit 1) as slot from public.hr_cache_rows c where c.cache = $2 and c.kind = 'gear' and public.hr_cache_upgrade_for($1, 0, c.item_id, c.keys) is not null order by c.item_id", [a, CACHE_ID])).rows;
+  await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot <> 'weapon'", [a]);
+  /* a bare hero: each upgrade once, then the plain dice */
+  const all = await ups(), led = [];
+  if (all.length < 3) return ['GC-6 CONTROL: a bare hero has ' + all.length + ' upgrades'];
+  for (let i = 0; i < 200 && (await ups()).length; i++) { const was = await memory(); const o = await draw(); const now = await memory(); if (now.length > was.length) led.push(...now.filter((x) => !was.includes(x)));
+    const g = o.find((x) => x.kind === 'gear'); if (g && !now.includes(g.item)) problems.push('GC-6 ' + g.item + ' was shown as an upgrade and not remembered'); }
+  if (led.length !== all.length || new Set(led).size !== all.length || (await ups()).length) problems.push('GC-6 a bare hero with ' + all.length + ' upgrades was led to ' + led.length + ', ' + (await ups()).length + ' still lead');
+  /* the report: one slot behind, everything else as good as the ground gives */
+  const last = all.find((x) => x.slot !== 'weapon');
+  await db.query("insert into public.player_equipment (user_id, slot, equip_slot, item_id) select distinct on (s.equip_slot) $1::uuid, 0, s.equip_slot, c.item_id from public.hr_cache_rows c join public.hr_item_slots s on s.item_id = c.item_id where c.cache = $2 and c.kind = 'gear' and s.equip_slot <> $3 order by s.equip_slot, (public.hr_hunt_weapon_of($1::uuid, 0) = any (c.keys)) desc, c.item_id on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id", [a, CACHE_ID, last.slot]);
+  await db.query('delete from public.cache_steered where user_id = $1', [a]);
+  const lone = await ups(), N = 40;
+  if (lone.length !== 1) return [...problems, 'GC-6 CONTROL: one slot behind leaves ' + brief(lone)];
+  let first = null, after = 0;
+  for (let i = 0; i < 30 && first === null; i++) { const o = await draw(); if (o.some((x) => x.item === lone[0].item_id)) first = i; else if (!o.some((x) => x.kind === 'trait')) { problems.push('GC-6 a cache led nowhere with ' + lone[0].item_id + ' due'); break; } }
+  for (let i = 0; i < N; i++) if ((await draw()).some((x) => x.item === lone[0].item_id)) after++;
+  if (after > N / 2) problems.push('GC-6 ' + lone[0].item_id + ' stood in ' + after + ' of the next ' + N + ' caches');
+  return problems;
+}
+
 const OPEN = 'public.hr_cache_open(integer,text,bigint,uuid)', PICK = 'public.hr_cache_pick(integer,uuid,integer,uuid)', MANY = 'public.hr_cache_open_many(integer,text,bigint,uuid)';
 const REFUSE = 'public.hr_loot_plan_refusal(text,text)', DRAW = 'public.hr_cache_draw(uuid,integer,text)', UP = 'public.hr_cache_upgrade_for(uuid,integer,text,text[])';
 const MUTANTS = [
@@ -282,6 +313,9 @@ const MUTANTS = [
   { name: 'gear always drawn', fn: DRAW, find: '   where u.hero is not null order by', repl: '   where true order by', want: /^GC-5 (a hero who outwears|a bare hero was offered \w+, no upgrade)/, test: upgrades },
   { name: 'the Level is not read', fn: UP, find: 'and public.hr_item_requirement_unmet(p_user, h.slot, p_item) is null', repl: 'and true', want: /^GC-5 \S+ \(above Level 60\)/, test: upgrades },
   { name: 'the same item Level is an upgrade', fn: UP, find: '), -1) < l.item_level)', repl: '), -1) <= l.item_level)', want: /^GC-5 (\S+ is an upgrade over itself|a level 60 kit)/, test: upgrades },
+  { name: 'the same upgrade every cache', fn: UP, find: 'and not exists (select 1 from public.cache_steered cs where cs.user_id = p_user and cs.slot = h.slot and cs.item_id = p_item)', repl: '', want: /^GC-6 .* (still lead|of the next)/, test: steered },
+  { name: 'nothing is remembered', fn: DRAW, find: "insert into public.cache_steered (user_id, slot, item_id) values (p_user, v_hero, v_up->>'item') on conflict do nothing;", repl: '', want: /^GC-6 \S+ was shown as an upgrade/, test: steered },
+  { name: 'an unpaid cache is remembered', fn: OPEN, find: "    if public.hr_cache_day_left(v_uid) < 1 then raise", repl: "    null; exception when others then null; end;\n  perform public.hr_cache_draw(v_uid, p_slot, p_item);\n  begin\n    if public.hr_cache_day_left(v_uid) < 1 then raise", want: /^GC-2 a refused (cache_day_cap|insufficient_gold) moved/, test: refusals },
   { name: 'the fee is never compared', fn: OPEN, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^GC-2 want quote_changed/, test: refusals },
   { name: 'the day fuse is cut', fn: OPEN, find: 'if public.hr_cache_day_left(v_uid) < 1 then raise', repl: 'if false then raise', want: /^GC-2 want cache_day_cap/, test: refusals },
   { name: 'a second cache over a standing offer', fn: OPEN, find: 'if exists (select 1 from public.cache_offers o where o.user_id = v_uid and o.slot = p_slot) then', repl: 'if false then', want: /^GC-2 want offer_open/, test: refusals },
@@ -322,7 +356,7 @@ async function main() {
     return;
   }
   const problems = [], only = arg('--case=');
-  for (const c of [played, refusals, planned, drops, upgrades]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
+  for (const c of [played, refusals, planned, drops, upgrades, steered]) { if (only && only !== c.name) continue; problems.push(...await c(() => bootReplay())); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'ground-caches-db: ' + problems.length + ' FAILED' : 'ground-caches-db: green (opened, every kind picked once, opened by plan, every refusal moves nothing, each ground drops its own)');
   process.exitCode = problems.length ? 1 : 0;

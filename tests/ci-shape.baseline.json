@@ -448,6 +448,8 @@
     "node tests/read-receipts.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/read-receipts.mjs --selftest": "client-guards",
     "node tests/return-card.mjs": "client-guards",
+    "node tests/same-rares-and-rings.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/same-rares-and-rings.mjs --mutate": "client-guards",
     "node tests/shop-window-pure.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate": "client-guards",
     "node tests/site-status.mjs": "client-guards",

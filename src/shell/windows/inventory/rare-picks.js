@@ -5,6 +5,8 @@
 // the same `sel` set. A cell of identical Rares is one pick and stands for all of them, as a stack does.
 //   rareShown(st)          the free Rares the open tab shows, as the bag draws them (iron.js): { all, n, list }
 //   orderOf(st)            what a gesture ranges over, in the grid's order: the Rares' cells, then the stacks (today's look: the stacks)
+//   copiesOf(free, p)      `p` and the Rares of its cell, `p` last: a sale stopped half way leaves the cell where it stands
+//   breakAll(...)          ONE hr_piece_break a Rare, stopping at the first the server refuses
 //   pickedRares(st)        { cells, pieces }: the picked cells still in the bag, and every piece they stand for
 //   rarePlan(st)           what a sale of them comes to: { list, total, unpriced, over } (the server's prices, its sales left today)
 //   planStands(st, plan)   is every Rare of a sale still free at the price it was asked at?
@@ -16,7 +18,7 @@ import { t } from '../../../render/player-text.js';
 import { itemName } from '../../widgets/bits.js';
 import { pieceName, standingWord } from '../../piece-words.js';
 import { piecesOf, freePiecesOf } from '../../../session/piece-sections.js';
-import { sellPiece, storePieces } from '../../../session/piece-intents.js';
+import { sellPiece, breakPiece, storePieces } from '../../../session/piece-intents.js';
 import { moveStorageMany } from '../../../session/storage-intents.js';
 import { stackPieces } from './doll.js';
 import { chestVerbs } from './piece-acts.js';
@@ -37,6 +39,11 @@ export function rareShown(st) {
 }
 
 export const orderOf = (st) => (st.group ? rareShown(st).list.map((p) => ({ id: rareKey(p.id) })).concat(st.shown) : st.shown);
+
+export function copiesOf(free, p) {
+  const l = Array.from(stackPieces(free).of.values()).find((x) => x.some((y) => y.id === p.id)) || [];
+  return l.filter((x) => x.id !== p.id).concat(p);
+}
 
 export function pickedRares(st) {
   if (!st.group || !Array.from(st.sc.sel).some((k) => k.startsWith(RARE))) return { cells: 0, pieces: [] };
@@ -98,6 +105,17 @@ export async function sellPicked(st, lines, rares) {
     paid += p.sell; sold = true;
   }
   return { ok: true, paid };
+}
+
+/** Answers { ok, n: how many broke down } with `stopped`, as sellPicked does. */
+export async function breakAll(st, rares) {
+  let n = 0;
+  for (const p of rares) {
+    const r = await breakPiece(st.account, st.cs, p);
+    if (!r.ok) return n ? { ok: true, n, stopped: r } : r;
+    n++;
+  }
+  return { ok: true, n };
 }
 
 /** The selection's size as the bar counts it: stacks and Rares' cells. */

@@ -159,7 +159,7 @@ declare
     'trait_rerolls', 'party_guides', 'party_guide_shares', 'hunt_guides',
     /* a paid cache opening's finds not picked yet, and the caches each account opened a day (1438-ground-caches.sql): of heroes the wipe
        clears; a wiped account starts with none open and its day's cap whole */
-    'cache_offers', 'cache_days',
+    'cache_offers', 'cache_days', 'cache_steered',
     /* a piece on the Weighhouse and its receipts (1271-market-pieces.sql): the listing keys on trait_pieces' row, so it goes in the same
        TRUNCATE (unlike a stack's, a piece listing is never the only copy: the piece is its row, held in place); the receipts name both
        accounts of a sale of a piece the wipe clears */

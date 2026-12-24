@@ -11,17 +11,20 @@
 //
 // WL-1 a list written without another branch's row is refused, names the row, and the row stays
 // WL-2 a key named as cut leaves; a changed value under the same key is no loss
-// WL-3 the same file applies twice, and leaves nothing behind in the session
+// WL-3 the wrapper itself applies twice, and leaves nothing behind in the session (this file's own probe; the repo's files: tests/schema-drift.mjs)
 // WL-4 a key of two columns is told apart; a table without a primary key is refused; a table not made yet is no loss
 // WL-5 the sidecar's cuts name only lists the file writes
 // WL-6 a refusal is excused on a second pass only when a later file writes every list it names
 // WL-7 every generated file numbered FROM or later that empties a table carries the wrapper for that table
+// WL-8 the second pass (tests/_second-apply.mjs) runs a file it excused twice at its own place: one that loses its own row, or adds a row to
+//      another table on every run, is still named; a sound older list is not
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
 import { isMain } from './_is-main.mjs';
 import { ROOT, MIG_DIR, seqOfName } from '../tools/lib/apply-order.mjs';
+import { secondApply } from './_second-apply.mjs';
 import { FROM, guardLists, guardedLists, listsOf, newerListHolds } from '../tools/lib/whole-list.mjs';
 
 const FILE = '9000-probe-catalogue.generated.sql';
@@ -29,12 +32,20 @@ const one = (rows) => `create table if not exists public.zz_items (item_id text 
 delete from public.zz_items;
 insert into public.zz_items values ${rows.map(([k, v]) => `('${k}', ${v})`).join(', ')};
 `;
+/* A list whose row b is there only on its first run, and one that writes a line to another table on every run: a later list hides both */
+const LOSES = `${one([['a', 1]])}create table if not exists public.zz_once (id int primary key);
+insert into public.zz_items select 'b', 2 where not exists (select 1 from public.zz_once);
+insert into public.zz_once values (1) on conflict do nothing;
+`;
+const ADDS = `create table if not exists public.zz_log (n int generated always as identity primary key);
+insert into public.zz_log default values;
+${one([['a', 1], ['b', 2]])}`;
 const two = (rows) => `create table if not exists public.zz_bases (hunt text, slot text, primary key (hunt, slot));
 delete from public.zz_bases;
 insert into public.zz_bases values ${rows.map(([a, b]) => `('${a}', '${b}')`).join(', ')};
 `;
 
-export async function check(patch = (s) => s, holds = newerListHolds) {
+export async function check(patch = (s) => s, holds = newerListHolds, pass = secondApply) {
   const bad = [];
   const ok = (c, m) => { if (!c) bad.push(m); };
   const wrap = (sql, cuts = {}) => patch(guardLists(sql, FILE, { cuts }));
@@ -69,6 +80,19 @@ export async function check(patch = (s) => s, holds = newerListHolds) {
   ok(!holds(said, [guardLists(two([['a', 'b']]), FILE)]) && !holds(said, []), 'WL-6 a refusal no later file answers was excused');
   ok(!holds(`${said} zz_bases: 1 row(s) (a/b)`, [later]), 'WL-6 a refusal half answered was excused');
   ok(!holds('some other fault in zz_items: 1 row(s)', [later]), 'WL-6 another fault was excused');
+
+  /** The older list, then a newer one that holds more, then both again: what the second pass says. */
+  const pass2 = async (older) => {
+    const steps = [{ file: '9001-older', sql: guardLists(older, FILE) }, { file: '9002-newer', sql: guardLists(one([['a', 1], ['b', 2], ['c', 3]]), FILE) }];
+    const upTo = async (file) => { const d = new PGlite(); for (const s of steps) { await d.exec(s.sql); if (s.file === file) break; } return d; };
+    const d = await upTo('9002-newer');
+    try { return (await pass(d, steps, { at: upTo })).join(' | '); } finally { await d.close(); }
+  };
+  const sound = await pass2(one([['a', 1], ['b', 2]]));
+  ok(sound === '', `WL-8 a sound older list is red on the second pass (${sound})`);
+  const loses = await pass2(LOSES), adds = await pass2(ADDS);
+  ok(/^9001-older, twice in a row at its own place: .*zz_items: 1 row\(s\) \(b\)/.test(loses), `WL-8 a file that loses its own row was excused (${loses || 'nothing said'})`);
+  ok(/^9001-older, twice in a row at its own place: table zz_log moved/.test(adds), `WL-8 a file that adds a row on every run was excused (${adds || 'nothing said'})`);
 
   let seen = 0;
   for (const f of readdirSync(join(ROOT, MIG_DIR)).filter((n) => n.endsWith('.generated.sql') && (seqOfName(n) || 0) >= FROM)) {
@@ -105,7 +129,11 @@ if (isMain(import.meta.url)) {
     }
     const excuse = (await check((s) => s, () => true)).bad.filter((b) => b.startsWith('WL-6'));
     console.log(`${excuse.length ? '✓' : '✗'} every refusal is excused${excuse.length ? `: ${excuse[0]}` : ' was not caught'}`);
-    process.exit(missed || !excuse.length ? 1 : 0);
+    /* the pass as it stood before WL-8: an excused file, and nothing said of it at its own place */
+    const blind = async (...a) => (await secondApply(...a)).filter((x) => !x.includes('at its own place'));
+    const alone = (await check((s) => s, newerListHolds, blind)).bad.filter((b) => b.startsWith('WL-8'));
+    console.log(`${alone.length === 2 ? '✓' : '✗'} an excused file is not run at its own place${alone.length === 2 ? `: ${alone[0].slice(0, 90)}` : `: ${alone.length} of 2 faults seen`}`);
+    process.exit(missed || !excuse.length || alone.length !== 2 ? 1 : 0);
   }
   const { bad, seen } = await check();
   for (const b of bad) console.error(`✗ ${b}`);

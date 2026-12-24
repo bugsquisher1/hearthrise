@@ -214,11 +214,11 @@ const MUTANTS = [
   { test: 'V1', file: BAG, from: "if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';", to: "if (it.raw || it.tag === 'crafting-mat') return 'material';" },
   { test: 'V1', file: BAG, from: "  if (RARE_RUNGS.has(it.rarity)) return 'rare';\n", to: '' },
   { test: 'V6', file: BAG, from: "  if (it.type === 'trophy' || it.type === 'cache' || RARE_TAGS.has(it.tag)) return 'rare';   // a cache (1438) is opened or sold by its own plan\n", to: '' },
-  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isRareItem(id) ? 'rare' : 'junk';" },
-  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return 'material';" },
+  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isRareItem(id) ? 'rare' : 'junk';" },
+  { test: 'V6', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return 'material';" },
   /* `|| plannedUse` dropped from the drop line is not planted: every imbuement row's part is its own Artificing job's input (src/core/trades.js
      jobRecipes, `face = j.part`), so that mutant is equivalent; V6 pins the equivalence instead (every planned part is a spent input) */
-  { test: 'V7', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isSpentMaterial(id) || plannedUse(id) ? 'material' : 'junk';" },
+  { test: 'V7', file: BAG, from: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : isRareItem(id) ? 'rare' : 'junk';", to: "return isSpentMaterial(id) || plannedUse(id) || KEPT_PARTS.includes(id) ? 'material' : 'junk';" },
   { test: 'V8', file: STORE, from: "if (kindOf(r.id) !== 'material' || (locked && locked.has(r.id))) continue;", to: "if (kindOf(r.id) !== 'material') continue;" },
   { test: 'V8', file: STORE, from: '    else if (room > 0) { ids.push(r.id); room--; } else left++;', to: '    else ids.push(r.id);' },
   { test: 'V8', file: STORE, from: '    if (held.has(r.id)) ids.push(r.id);\n', to: '' },

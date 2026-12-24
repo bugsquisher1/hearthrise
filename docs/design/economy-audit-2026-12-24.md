@@ -187,3 +187,91 @@ Why: at Muster, Pyre and Cobalt both parties now stop at Depth 20 on Steady, ins
 **The Charwood against Cobalt Delvings.** Confirmed after the late Charwood change: 45 parties played on both, Steady, Charwood 5,400 less net gold an hour a hero (standard error 600), lower in 43 of 45. Against the wage: 0.91 and 1.15. The Charwood's coin cannot rise (its mixed four's first two hours pay 1.04, NG-12 allows 1.05), and cutting Cobalt would take its own under. It needs a change to the Charwood's monsters, not to pay.
 
 **Not measured:** Traits, bought gear beyond the middle kit, Vows, hand-picked Talents, parties under four at Muster.
+
+## One proposal for Levels 30 to 135 (2026-12-24, second pass)
+
+A proposal only. Nothing in the game was changed. Live is v0.3.43 (2ead1fb0e6), the big update is deb164034f. Every number below was played, not computed, with auto-spent Talents on both sides. Gold is a hero an hour before supplies unless it says net. It takes in the 500 parties thread's proposal (`party-sweep/gold-after-110.md`). Readings: `tools/balance-program/redesign/pay-2026-12-24/proposal-readings.txt`; the scratch copy's switches: `proposal-scratch-copy.patch`.
+
+### In short
+
+| Levels | Found | Recommended |
+|---|---|---|
+| 30 to 45 | The 15% loss is real, on Steady only. On Bold, where the leading parties are, gold is level or up | No change |
+| 60 to 75, Muster Barrows | Tank party +20% gold, hammer party +78% | `coinPm` 9900 to 8300 |
+| 113 to 117 and 128 to 135 | Gold falls by a third to a half, because no open ground covers them | `fadeSteps` 20 to 5 on the Lime Kilns and Sallow Moss |
+| 60 to 150, Depth 20 in under two hours | A deeper range moves the stop from about 0.5 hours to about 1.5, for the same pay or a little less | No change now |
+| 136 to 150, the Charwood | Dropping the Soot Devils' sword resistance adds 0.8% XP, so it is not the cause | No change now |
+
+### Levels 30 to 45
+
+Coppercap Warrens, Level 41, live to the big update, 6 seeds x 4 h:
+
+| Party | Steady gold | Steady XP | Bold gold | Bold XP |
+|---|---|---|---|---|
+| Tank, bow, mage, healer | 20,441 to 17,344 (-15%, error 1) | -4% | 19,349 to 21,015 (+9%, error 6) | +15% |
+| Tank, axes, healer, mage | 19,652 to 17,339 (-12%) | -3% | +4% | +12% |
+| Tank, axes, healer, bow | 0% | +11% | +12% | +21% |
+| Tank, hammer, healer, crossbow | +12% | +24% | +30% | +36% |
+| Tank, hammer, two mages | +29% | +15% | +99% | +48% |
+
+- The -15% is `coinPm` 3650 to 3150 at Coppercap: same Depth, a smaller purse. It is -17% at Level 38. On Bold, all six parties played at 38 and 41 together lost 5 heroes, against 36 on live.
+- Bellstone Cut at 30 and 34: tank, axes, healer, mage loses 13 to 14% of gold and XP. Its purse did not change; at these Levels the new Talents hit less hard for a mage and for axes. Tank, axes, healer, bow is within 3%.
+- Two party shapes players run today, replayed with their real gear, Talents and bars (8 seeds x 5 h, Coppercap): tank, bow, two crossbows gains 4% gold and 10% XP on Bold, 2% and 12% on Steady. Tank, hammer, two mages gains 14% gold and 26% XP on Bold, where it hunts, and would lose 15% gold and 7% XP on Steady, where it already stood at the top Depth.
+- Coppercap `coinPm` 3400 instead of 3150 was played: tank party -9% against live, axes and mage -5%, hammer party +13% (+5% at 3150). It halves one party's loss by overpaying another, so it is not recommended.
+
+### Muster Barrows, Levels 60 to 75
+
+Steady, middle gear:
+
+| Level | Party | Live | Big update | Big update at 8300 |
+|---|---|---|---|---|
+| 60 | Tank, bow, mage, healer | 30,756 | 36,986 (+20%) | 31,399 (+2%) |
+| 60 | Hammer, bow, mage, healer | 24,161 | 43,107 (+78%) | 36,442 (+51%) |
+| 68 | Tank party / hammer party | | 34,331 / 39,412 | 29,226 / 33,537 |
+| 75 | Tank party / hammer party | | 32,124 / 37,308 | 27,346 / 31,751 |
+
+(The first pass read a little lower in gold because one loot roll was shared by the party. Here each hero rolls, as in the game.)
+
+
+- 8300 puts the tank party back on what live pays at 60. XP is untouched.
+- Without Talents the tank party reads 1.29 of the wage at 8300. The pay check's own party (hammer, no Talents) was played at 7900 and read 0.999; at 8300 it is computed at 1.04.
+- Even after the cut, Talents leave gold at 1.6 to 2.2 times the wage table and XP at 1.7 to 2.3 times the hours table. Live already pays the tank party 1.88 and 1.62. The tables were cut for parties without Talents, so Levels 60 to 150 go by faster than they say.
+
+### The two gold gaps
+
+`fadeSteps` 5 on both grounds, 39 random parties, same dice (the 500 parties thread's reading repeated):
+
+| Levels | Parties | Net gold | XP pace |
+|---|---|---|---|
+| Lime Kilns 113 to 114 | 7 | 15,499 to 19,283 | 1.10 to 1.32 |
+| Lime Kilns 115 to 117 | 10 | 9,176 to 13,674 | 0.76 to 1.03 |
+| Sallow Moss 128 to 130 | 10 | 16,968 to 21,238 | 1.10 to 1.35 |
+| Sallow Moss 131 to 135 | 12 | 12,918 to 20,828 | 0.85 to 1.29 |
+
+This replaces the `topLevel` change proposed above. That one paid a little more at the Kilns, but the slower fade was also checked for whether moving to the next ground still pays, and it does. It can go back to 20 when Carter's Rest, the Ox Road and Wyvern Roost open.
+
+### Depth 20 in under two hours
+
+The Depth 20 stop was lifted, then set where a tank party in the best gear really ends at the ground's top Level (the rule C-10 uses). Each step past today's stop paid 40% of a normal step. Eight grounds with a reading on both ranges (Cobalt Delvings was played on the deeper one only):
+
+| | Today | Deeper range |
+|---|---|---|
+| Hours until the party stops climbing | 0.3 to 1.1 | 0.9 to 2.1 |
+| Net gold and XP, against today | | middle gear: -2% to -8% gold, -1% to -9% XP; best gear: -10% to +3% gold, -6% to +3% XP |
+| Kills an hour | 370 to 590 | 270 to 470 |
+
+- Parties stop where their strength ends, and they get there in one to two hours on any range. So range alone cannot give C-10's one to three days. The speed of the climb would have to change, which touches every ground from Level 1.
+- What a deeper range does give is a reason for better gear past Depth 20. It costs supplies, falls and Rare odds spread over more Depth, and every ground needs the reading again.
+- Not recommended until heroes are near Level 60. It should then be designed with the climb's speed, not as a pay fix.
+
+### The Charwood
+
+45 parties, same dice, Soot Devils as Demons (no sword resistance): XP pace 1.174 to 1.182, net gold 17,517 to 17,640. Cobalt Delvings reads 1.391 and 22,960. Parties with a tank or sword gain 1.5% XP (error 0.7). Parties with neither also earn less there than at Cobalt (1.17 against 1.32). Raising its pay breaks two limits (the 500 parties thread). The standard parties do well there (1.34 to 1.51 of the wage). It needs its monster mix designed again, and players at 136 have Cobalt Delvings meanwhile.
+
+### Tyler's choices
+
+1. **Muster Barrows' gold.** Lower the coin a kill by 16%, so a tank party earns what it earns today (recommended), or leave it and let Level 60 be a big jump in gold.
+2. **The gold gaps at 113 to 117 and 128 to 135.** Let the Lime Kilns and Sallow Moss keep paying longer (recommended), or leave the gaps until the closed grounds open.
+3. **Reaching Depth 20 in under two hours.** Leave it until heroes are near Level 60 (recommended), or start a new design for a slower, deeper climb now.
+
+**Not measured:** Traits and Vows, hand-picked new Talents, parties under four, the full pace test and the server files these numbers would regenerate. `fadeSteps` and `coinPm` were played on separate grounds, so they do not affect each other.

@@ -4186,7 +4186,7 @@ const DB_ARMS = {
     const problems = [];
     const drops = ['rat', 'wolf'].flatMap((k) => M.MONSTERS[k].drops.map((d) => d.id));
     const VIEWED = (from) => [from + 7001, from + 33333, from + 99999, from + 170001, from + 250001, from + 360000];
-    const setup = async (free) => {
+    const setup = async (free, open = 1) => {
       await db.query("update public.hr_flags set enabled = false where key = 'inner_flame'");
       const h = await hunter(db, M, { minutesAgo: 6, level: 12, inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
       const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
@@ -4194,7 +4194,7 @@ const DB_ARMS = {
       await keepHome(db, UID, lines);
       await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
       await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
-        select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [UID, [...drops, ...lines], cap - 1 - lines.length]);
+        select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [UID, [...drops, ...lines], cap - open - lines.length]);
       if (free !== null) await storageWith(db, UID, free, drops);
       return { ...h, cap, lines };
     };
@@ -4233,19 +4233,22 @@ const DB_ARMS = {
       await db.query('rollback'); await db.query('begin');
     }
     /* ONE and THREE spaces left: the hunt ends on the drop that takes the last (three: a kind already sent takes no second space). PLACED: Storage has two
-       spaces and holds every drop already, so nothing takes a space and the hunt goes on, as with none left at all (FULL) */
-    for (const [name, free, placed] of [['LAST', 1], ['THREE', 3], ['PLACED', 2, true], ['FULL', 0, true]]) {
-    const room = await setup(placed ? null : free);
-    if (placed) { await db.query('insert into public.account_bank (user_id, item_id, qty) select $1, unnest($2::text[]), 1', [UID, [...new Set(drops)]]); await storageWith(db, UID, free, drops); }
+       spaces and holds every drop already, so nothing takes a space and the hunt goes on, as with none left at all (FULL). MIXED: two spaces in the bag, none in Storage, which
+       holds Bones and Wolf Pelt: the wolf's three drops fill the bag past it, the two that have a place take no space of it, and the second kind without one ends it */
+    for (const [name, free, placed, mixed] of [['LAST', 1], ['THREE', 3], ['PLACED', 2, true], ['FULL', 0, true], ['MIXED', 0, true, true]]) {
+    const kept = [...new Set(drops)].filter((id, i) => !mixed || i % 2 === 1);
+    const room = await setup(placed ? null : free, mixed ? 2 : 1);
+    if (placed) { await db.query('insert into public.account_bank (user_id, item_id, qty) select $1, unnest($2::text[]), 1', [UID, kept]); await storageWith(db, UID, free, drops); }
     await db.query('savepoint bag_room');
-    for (const [path, cuts] of Object.entries(PATHS)) {
-      const h = room;
+    for (const [path, plain] of Object.entries(PATHS)) {
+      /* MIXED is watched drop by drop, so a settle falls between the kind that has its place and the ones that have none */
+      const h = room, cuts = mixed && plain === VIEWED ? (from) => Array.from({ length: 60 }, (_, i) => from + 7001 + i * 1500) : plain;
       for (const at of cuts(h.from)) { if (await one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [h.sid])) break; await settleTo(db, M, at); }
       const r = await held(h);
-      if (placed) { for (const id of new Set(drops)) { r.store[id] = Number(r.store[id]) - 1; if (!r.store[id]) delete r.store[id]; } }
+      if (placed) { for (const id of kept) { r.store[id] = Number(r.store[id]) - 1; if (!r.store[id]) delete r.store[id]; } }
       whole(path + ' ' + name, h, r);
-      if (r.s.session.end_reason !== (placed ? null : 'bag_full')) problems.push(`${path} ${name}: the hunt ended ${r.s.session.end_reason}, want ${placed ? 'it still running, every drop having a place' : 'bag_full'}`);
-      if (r.kinds !== h.cap || (placed ? !Object.keys(r.store).length : Object.keys(r.store).length !== free)) problems.push(`${path} ${name}: home with ${r.kinds} of ${h.cap} kinds and ${Object.keys(r.store).length} sent to Storage's ${free} space(s)`);
+      if (r.s.session.end_reason !== (placed && !mixed ? null : 'bag_full')) problems.push(`${path} ${name}: the hunt ended ${r.s.session.end_reason}, want ${placed && !mixed ? 'it still running, every drop having a place' : 'bag_full'}`);
+      if (r.kinds !== h.cap || (placed ? !Object.keys(r.store).length || (mixed && Object.keys(r.loot).filter((id) => !kept.includes(id)).length !== 2) : Object.keys(r.store).length !== free)) problems.push(`${path} ${name}: home with ${r.kinds} of ${h.cap} kinds and ${Object.keys(r.store).length} sent to Storage's ${free} space(s)`);
       last[path] = canon({ ended: r.s.session.ended_at && Date.parse(r.s.session.ended_at) - h.from, loot: r.loot, kills: r.s.tally.kills, xp: r.s.tally.xp });
       await db.query('rollback to savepoint bag_room');
     }

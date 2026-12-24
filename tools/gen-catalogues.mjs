@@ -32,7 +32,7 @@ import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { basename } from 'node:path';
 import { wholeViewOrRerun } from './pack/whole.mjs';
-import { HELD, PENDING } from './lib/cut-places.mjs';
+import { HELD, PENDING, OWN_BASES_SQL } from './lib/cut-places.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 /* DEMOLITION REGEN (2026-10-14): the catalogue is emitted into a NEW, LAST-registered
@@ -1255,7 +1255,7 @@ function pendingGoodsBlock() {
 --        item, so the claim pays the task's pick as the catalogue reads it then (hr_tally_held_pick). The terms trigger refuses every
 --        writer that moves a term (1131, Security E-3), so this one statement runs with it disabled, inside this transaction.
 --   (P6) A TRAIT PIECE whose base is cut is deleted, worn or free, as a sale deletes one (hr_piece_sell); a worn one's base leaves the
---        worn set in the held-goods block (an unequip, with its triggers).
+--        worn set in the held-goods block (an unequip, with its triggers). A Hearth Mold is a piece row whose base was never an item: it stays.
 -- Each is ONE \`admin\` player_ledger row (intent bench_cut_removed, the place in meta.source); every touched account's heroes move a
 -- version. A retry finds nothing and writes nothing. A MONSTER: no pending row pays out on one. A held tally task names its monster
 -- through hr_tally_tasks, whose foreign key refuses removing a task a hero holds (tools/gen-tally-tasks.mjs, by design), so a done
@@ -1366,8 +1366,9 @@ begin
     alter table public.hero_tally_tasks enable trigger hr_tally_task_terms;
   end if;
   -- (P6) trait_pieces: A PIECE OF A CUT BASE is deleted, worn or free
-  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) loop
-    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep)
+  --      (a Hearth Mold's base is its own, no hr_items row, so no list cuts it)
+  for r in select distinct t.user_id from public.trait_pieces t where t.base <> all (c_keep) and t.base <> all (${OWN_BASES_SQL}) loop
+    with d as (delete from public.trait_pieces t where t.user_id = r.user_id and t.base <> all (c_keep) and t.base <> all (${OWN_BASES_SQL})
                returning t.id, t.user_id, t.found_slot, t.worn_slot, t.worn_equip_slot, t.base, t.rarity, t.traits, t.signature, t.hunt_id)
     insert into public.player_ledger (user_id, slot, kind, intent, item_id, qty, meta)
     select d.user_id, coalesce(d.worn_slot, d.found_slot), 'admin', 'bench_cut_removed', d.base, -1,

@@ -11,7 +11,7 @@ Status: PLAN, saved for a later release (Tyler, 2026-12-24). Nothing here is bui
 - "you loot an item mold or something, when you click into it, it calls for X amount of monster parts. whatever we decide. Then it has instructions "combine the parts and the weapon of your choice to add an additional trait at the Great hearth""
 - "do we have monster item 'types' you know? like multiple types of pelts or whatever so each one can have it's own "type" instead of constantly hunting the exact same spawn over and over or going back to a shitty spawn you dont like? or maybe this is a reason to go back to a spawn."
 - On the shape and about 1,000 parts: "That seems good. Lets save this as a roadmap item though. I am nervous to add more complexity too quickly."
-- He ruled out prices worked out from hunting income: there are too many ways to hunt.
+- Tyler ruled out prices worked out from hunting income: there are too many ways to hunt.
 
 ## How it plays
 
@@ -93,7 +93,7 @@ The first version of this plan said 28 to 231 a party. That was wrong: it set ma
 
 ## Gold
 
-The forging fee is the gold Tyler approved for adding a Trait: 4 rerolls for a Very Rare and 2 for a Rare, at the item's reroll price (`src/data/group-sinks.js` REROLL.prices). **His message about molds names no gold, so he should confirm the fee.**
+The forging fee is the gold Tyler approved for adding a Trait: 4 rerolls for a Very Rare and 2 for a Rare, at the item's reroll price (`src/data/group-sinks.js` REROLL.prices). **The message about molds names no gold, so Tyler should confirm the fee.**
 
 ## Which item becomes what
 

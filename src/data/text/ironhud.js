@@ -308,6 +308,6 @@ export const IRONHUD_TEXT = Object.freeze({
   fx_drinks: 'Curses restore health equal to {n}% of the damage they deal.',
   fx_feeds: 'The next {moves} heals the party for {n}% of maximum health per enemy hit.',
   fx_shells: 'The next {moves} shields the party for {n}% of maximum health per enemy hit.',
-  fx_stalls: 'The next {moves} delays the next attack of each enemy pulled by {n} seconds.',
+  fx_stalls: 'The next {moves} delays each pulled enemy\'s next attack by {n} seconds.',
   fx_thorns: 'Attackers take damage in return.',
 });

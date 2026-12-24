@@ -95,7 +95,8 @@ declare v_margin int;
 begin
   -- FULL-PARTY-START (1995-full-party-start.sql): the step hr_danger_freeze opens this company at on each scale ground: the least over its heroes of the held step
   -- less the margin (the floor for a hero who never held one), or a margin under the step the whole party last held, whichever is deeper. `whole` is that
-  -- step where it decides, else null. The Risk and Depth Limit (1929) hold it where the hunt starts, and the page reads both the same way.
+  -- step where it decides, else null. The Risk and Depth Limit (1929) hold it where the hunt starts, and the page caps it by the viewer's own plan (a follower of
+  -- another player's hero may read its own limit, display only).
   select r.start_margin into v_margin from public.hr_danger_rules r where r.id;
   return query
   select b.hunt_id, greatest(b.low, w.step - coalesce(v_margin, 0)), case when w.step - coalesce(v_margin, 0) > b.low then w.step end
@@ -374,7 +375,7 @@ end $chk$;
 
 -- the security review's cases (S-295), each said by its letter: (i) a newer hunt with a guest in it decides, (j) a hero seated in the very press never stood there,
 -- (k) seats that go in one by one, (l) a seat still home, (m) own steps deeper than the shared one, (n) a party of one,
--- (o) a party on Steady that stood past the ground's top together on Bold opens at the top
+-- (o) a party on Steady that stood past the ground's top together on Bold opens at the top, (p) one on Bold no deeper than its Depth Limit
 do $chk$
 declare
   c_u constant uuid[] := array['000000c0-0000-4000-a000-000000019951', '000000c0-0000-4000-a000-000000019952', '000000c0-0000-4000-a000-000000019953', '000000c0-0000-4000-a000-000000019954']::uuid[];
@@ -487,6 +488,23 @@ begin
       v := public.hr_hunt_party_start(0, v_g, gen_random_uuid());
       select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
       if v_at is distinct from v_top then v_red := v_red || format('(o) a Steady party opened at %s, the top is %s', v_at, v_top); end if;
+      raise exception using errcode = 'HR951', message = 'back';
+    exception when sqlstate 'HR951' then null; end;
+    -- (p) the same shared step on Bold, its Depth Limit two over the least: past the top, no deeper than that limit (1929). Seated one press each in this
+    -- one instant: a Bold party's Start asks to be told first (1912)
+    begin
+      update public.hunt_sessions set danger_end = (select g.top_step from public.hr_danger_grounds g where g.hunt_id = v_g) + v_margin + 40 where user_id = c_u[1] and instance_id = v_old;
+      insert into public.hero_plans (user_id, slot, risk, depth_limit) select c_u[1], 0, 'bold', r.depth_limit_min + 2 from public.hr_danger_rules r where r.id
+        on conflict (user_id, slot) do update set risk = 'bold', depth_limit = excluded.depth_limit;
+      update public.hunt_parties set hunt_id = v_g where id = v_pid;
+      for i in 1 .. 3 loop
+        perform set_config('request.jwt.claim.sub', c_u[i]::text, true);
+        v := public.hr_hunt_enter(0, v_g, '[]'::jsonb, 0, null, gen_random_uuid(), 'bold');
+        if coalesce(v->>'ok', '') <> 'true' then v_red := v_red || format('(p) CONTROL: hero %s was refused: %s', i, left(v::text, 120)); end if;
+      end loop;
+      select g.top_step + 2 * g.deep_steps into v_top from public.hr_danger_grounds g where g.hunt_id = v_g;
+      select x.danger into v_at from public.hunt_instances x where x.id = v_pid;
+      if v_at is distinct from v_top then v_red := v_red || format('(p) a Bold party opened at %s, its limit allows %s', v_at, v_top); end if;
       raise exception using errcode = 'HR951', message = 'back';
     exception when sqlstate 'HR951' then null; end;
     raise exception using errcode = 'HR950', message = 'back';

@@ -46,13 +46,13 @@ Open grounds that drop at least one part of the type, counted from `src/data` on
 | Type | Families | Under Level 40 | 40 to 79 | 80 to 119 | 120 and up |
 |---|---|---|---|---|---|
 | Vermin | Vermin | 6 | 0 | 1 | 2 |
-| Beast | Mammal | 4 | 1 | 1 | 1 |
+| Beast | Mammal | 3 | 1 | 1 | 1 |
 | Raider | Human, Humanoid | 6 | 0 | 3 | 2 |
 | Undead | Undead | 1 | 5 | 3 | 1 |
 | Plant | Plant | 2 | 0 | 1 | 2 |
 | Elemental | Elemental, Demon, Construct | 1 | 1 | 2 | 1 |
 
-- The seven shared items: Wolf Pelt counts as Beast and Silk Thread as Vermin. Bones, Bone Chips, Big Bones, Grave Dust and Magic Essence have no type and never count. They pile up far faster than the rest and would fill any recipe.
+- The seven shared items: Silk Thread counts as Vermin. Wolf Pelt never counts: Bellstone Cut gives a party 110 to 130 an hour, which would fill a 550 pile in about five hours. Bones, Bone Chips, Big Bones, Grave Dust and Magic Essence have no type and never count. They pile up far faster than the rest and would fill any recipe.
 - **No mold can get stuck.** Five of the six types have no ground, or only one, from Level 40 to 79. So a pile takes parts from any ground, and a part from a tougher ground counts for more: 1 under Level 40, then 2, 3 and 4 for each band above. Higher molds ask for more in step.
 - The type shows on the part's hover card and as a filter in the Inventory.
 
@@ -73,22 +73,22 @@ The totals above 39 are the same work as the first when you hunt at that Level, 
 
 ## How long it takes
 
-What the live game shows (read only, December 19 to 24, hunts of 15 minutes or more; bones, ores, meat and gear left out). Parts an hour for a whole party:
+**Plan on 30 to 70 monster parts an hour for a party of four, about 40 in the middle.** That's four times the live rate per hero, monster parts only (section 6 of `docs/design/economy-audit-2026-12-24.md` on `claude/project-thread-vqbziv`):
 
-| Ground | Slow (10%) | Middle | Fast (10%) |
+| Ground, parts an hour for one hero | Slow (10%) | Middle | Fast (10%) |
 |---|---|---|---|
-| Meadowbrook Thicket | 23 | 28 | 50 |
-| Coppercap Warrens | 19 | 40 | 62 |
-| Mosslight Glade | 32 | 99 | 210 |
-| Bellstone Cut | 168 | 227 | 295 |
-| Millrace Sewer | 41 | 231 | 294 |
-| Wickstead | 39 | 231 | 360 |
+| Bellstone Cut | 11 | 18 | 23 |
+| Coppercap Warrens | 5 | 12 | 17 |
+| Wickstead | 6 | 10 to 11 | 14 to 16 |
+| Millrace Sewer | 5 to 6 | 8 to 9 | 10 |
+| Mosslight Glade | 5 | 8 | 17 |
+| Meadowbrook Thicket | 3 to 5 | 7 | 8 to 11 |
 
-These counts include Magic Essence and Grave Dust, so the parts that count come to a little less. The imbuement audit's test hunts gave about 55 an hour at Depth 20. The gap isn't explained yet. Measure it again before setting the totals.
+The first version of this plan said 28 to 231 a party. That was wrong: it set many hunts' parts against one hunt's hours, and counted Magic Essence and Grave Dust. The imbuement audit's 55 an hour is right for a strong party at Depth 20.
 
-- **Already owned:** 11 accounts hold parts. The middle one has about 1,000 and the richest about 10,900, across all types. That's the `player_inventory` table; whether it covers Storage wasn't checked. So the richest could fill a first mold on day one, but would still have to find it.
-- **Filling 1,000:** 18 party hours at 55 an hour if every part counted, 5 to 10 at the live middle rates. Only two types count, so expect more than either.
-- **Finding a mold:** 1 in 7,500 party kills at Depth 5, 1 in 3,750 at Depth 20. That's a third of the odds Tyler saw for a single rare part, because one mold replaces three. At 380 kills an hour, the live middle for a party of four: about 20 party hours at Depth 5 and 10 at Depth 20. The Rares' bad-luck help applies and carries over between grounds.
+- **Already owned:** 11 accounts hold parts. The middle one has about 1,000 and the richest about 10,900, across all types and with Wolf Pelts, Magic Essence and Grave Dust in the count, so less of it is usable. That's the `player_inventory` table; whether it covers Storage wasn't checked. The richest may still fill much of a first mold on day one, but would have to find it.
+- **Filling 1,000:** 14 to 33 party hours if every part counted. Only two types and one named part do, so the audit guesses 20 to 60. If that feels too long in play, lower the totals first, not the odds of a mold.
+- **Finding a mold:** 1 in 7,500 party kills at Depth 5, 1 in 3,750 at Depth 20. That's a third of the odds Tyler saw for a single rare part, because one mold replaces three. At 380 kills an hour for a party of four (a rough live figure, measure it again too): about 20 party hours at Depth 5 and 10 at Depth 20. The Rares' bad-luck help applies and carries over between grounds.
 - The two overlap, since you gather parts while you look.
 
 ## Gold

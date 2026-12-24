@@ -37,7 +37,7 @@
 //   WK-15 THE NEXT HERO KEEPS THE JOB ON THE BOARD: Mining's order picked for one hero stands when a free hero is pressed, so its Start sends that job for the second; a hero at a job
 //         shows its own (four-hero review 2026-12-24: two miners were eight presses)
 //   WK-17 A LINK TO A JOB OPENS IT ("Made with Woodcrafting 31" in the Ammo window, 2026-12-24): its trade and its row picked, one far over the hero's Level too, and
-//         another trade pressed after it stays
+//         another trade pressed after it stays; the same after Work was closed on Party Supplies
 //   WK-18 PARTY SUPPLIES (economy audit 2026-12-24): what the party used an hour, a store drink counted as the crafted one it stands in for; what is owned (bag and Storage),
 //         how long it lasts, what a hunting day still needs; what is short and can be made first. Set Order asks the server for that amount, held to its max, sends no Start,
 //         and Start then sends the server's order; a job the server refuses offers View Job and says why; stocked rows have no press; the empty panel says so. Whole in three languages and on half a screen
@@ -321,7 +321,14 @@ async function checks(overrides, shots, opts) {
         const on = await read();
         await shot(page, 'work-iron-link');
         if (on !== 'woodcrafting,bolt_b3') fails.push('WK-17 "Made with Woodcrafting 31" opens Work on ' + on);
-        else { await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300); const off = await read(); if (off !== 'cooking,meal_b0') fails.push('WK-17 Cooking pressed after the link reads ' + off); }
+        else { await click(page, '[data-hs-act="wtrade"][data-trade="cooking"]', 300); const off = await read(); if (off !== 'cooking,meal_b0') fails.push('WK-17 Cooking pressed after the link reads ' + off);
+          /* the same link after Work was closed on Party Supplies: the job it names is on the board, the panel gone */
+          await click(page, '[data-hs-act="wkit"]', 400);
+          const over = await page.evaluate((w) => document.querySelector(w + '.wk').classList.contains('is-tiers'), W);
+          await page.click('[data-hs-close="skills-trade"]'); await page.waitForTimeout(400);
+          await page.click('.hi-sup[data-kind="ammo"]'); await page.click('.is-equip .is-get [data-hs-goto]');
+          const again = await read(), left = await page.evaluate((w) => document.querySelector(w + '.wk').classList.contains('is-tiers'), W);
+          if (!over || again !== 'woodcrafting,bolt_b3' || left) fails.push('WK-17 the link over Party Supplies reads ' + JSON.stringify([over, again, left])); }
       }
       await ctx.close();
     }
@@ -754,6 +761,7 @@ const MUTANTS = [
     ['WK-19 a full Storage is found out by the refusal', 'src/shell/windows/work-iron/order.js', "(slots && slots.sure ?", "(false ?"],
     ['WK-19 a kind kept for a listing shuts the job', 'src/session/job-quotes.js', "need - Math.min(need, d.reserved) > free", "need > free"],
     ['WK-18 a store drink is not the party\'s drink', 'src/shell/windows/work-iron/supplies.js', "(STORE.has(face) ? use[STORE.get(face).id] || 0 : 0)", "0"],
+    ['WK-17 a link opens under Party Supplies', 'src/shell/windows/work-iron/body.js', "view.tiers = false; view.kit = false; }\n  if (found || !find)", "view.tiers = false; }\n  if (found || !find)"],
     ['WK-18 View Job opens the trade\'s open job', 'src/shell/windows/work-iron/body.js', " || r.id === view.pick || (job", " || (job"],
     ['WK-18 a job that fails leaves the day short', 'src/shell/windows/work-iron/order.js', "  n /= y;\n", ""],
     ['WK-18 what is owned is asked for again', 'src/shell/windows/work-iron/supplies.js', "Math.ceil(per * hours) - owned)", "Math.ceil(per * hours))"],

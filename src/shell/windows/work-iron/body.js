@@ -238,7 +238,7 @@ export function patchIron(root, ctx, st0) {
   patchCrew(root, ctx, view, cs);
   /* a link's job (goto.js: "Made with Woodcrafting 31") is the trade and the job shown, once; seekRow takes the wish when its row is drawn */
   const find = ctx.wm && typeof ctx.wm.wantsFind === 'function' ? ctx.wm.wantsFind('skills-trade') : null, found = find ? st.list.rows.find((r) => r.id === find) : null;
-  if (found && view.found !== find) { view.trade = found.trade; view.pick = found.id; view.tiers = false; }
+  if (found && view.found !== find) { view.trade = found.trade; view.pick = found.id; view.tiers = false; view.kit = false; }
   if (found || !find) view.found = find;
   const trade = tradeOf(st, view), job = st.jobs && st.jobs.job;
   /* THE RACK: each trade's Level, the picked one lit, the one the hero works marked */

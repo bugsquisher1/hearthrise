@@ -149,7 +149,7 @@ export const STATUSES = Object.freeze({
      Break, Weakened, Silenced and Sapped are shown: Roads options lay them, so a bar may test them (lane/roads-wave3; tests/hunt-core/
      talents.mjs bar-can-test) ── */
   /* POISON (15 #7 Floodwater Hatchets: "Rend also applies Poison, 20% of Rend's damage over 6 s"): a poison tick beside Bleed, a share of
-     the source's blow as Bleed's is. One stack; a new one restarts it. A Trait that reads a "poisoned" monster (Green Sickness's mark) reads
+     the source's blow as Bleed's is. One stack; a new one restarts it. A Trait that reads a "poisoned" monster (Pestilence's mark) reads
      this one too (`countsAs`, src/core/hunt/trait-rules.js). */
   poison: Object.freeze({ id: 'poison', name: 'Poison', key: 'poison', hidden: true, countsAs: 'sickness',
     tick: Object.freeze([1, 3]), everyMs: 1000, durationMs: 6000, maxStacks: 1, blowPm: 20, tierPermille: TIERS, damageType: 'poison' }),
@@ -204,7 +204,7 @@ export const STATUSES = Object.freeze({
   /* KINDLED (15 #16 Lamplighter's Robe: "your next Fireball or Frost Lance deals 30% more damage"): spent on that cast; 30 s to use it */
   kindled: Object.freeze({ id: 'kindled', name: 'Kindled', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,
     castOf: Object.freeze(['fireball', 'frost_lance']) }),
-  /* STEEPED (15 #20 Greened Bracers, lane/signatures-batch-3: "Green Sickness: your next Greater Mend heals 30% more"): Kindled's key, a
+  /* STEEPED (15 #20 Greened Bracers, lane/signatures-batch-3: "Pestilence: your next Greater Mend heals 30% more"): Kindled's key, a
      healer's next cast raised, spent on it; 30 s to use it */
   steeped: Object.freeze({ id: 'steeped', name: 'Steeped', key: 'kindled', hidden: true, durationMs: 30000, maxStacks: 1, castPm: 300,
     castOf: Object.freeze(['greater_mend']) }),

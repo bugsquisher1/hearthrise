@@ -679,6 +679,12 @@ export const REASONS = Object.freeze({
     { cond: "!r || !f.reason", words: "t('moderation.pick_reason')", where: 'Send report: the line beside it says Pick a reason until one is picked; with nobody named the window says how to pick one (Right-click a player)' },
     { cond: "f.state === 'sending' || f.state === 'sent'", words: "t('moderation.report_sent')", where: 'the reasons once sent: the line beside Send says Report sent (Sending… while the press is out)' },
   ],
+  /* the Bug Reports page (2181-bug-digest.sql): what it runs on is said in the rows over its buttons */
+  'src/shell/windows/game-master-bugs.js': [
+    { cond: '!p.waiting', words: "text($('.gb-waiting'), p ? String(p.waiting)", where: 'Summarize Now: the rows over it read Daily Summary Off, or New Reports 0, and a run that is out reads "Summary in progress" under it' },
+    { cond: "b === 'gb-switch' && !p", words: "t('gmbugs.reading')", where: 'Turn On before the first answer: the page reads "Loading…", or the refusal' },
+    { cond: "x.state !== 'done'", words: "d.state === 'failed' ? whyNot(d.reason)", where: 'a summary that was not made: its own line in All Summaries says why' },
+  ],
   'src/shell/windows/game-master-body.js': [
     { cond: "st.pending || r.own || r.status === 'closed'", words: "t('moderation.own')", where: 'Open hero and Close on a report: the line above them says the GM is part of it, or the report\'s note line reads Closed: with its note' },
   ],

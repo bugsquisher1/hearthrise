@@ -211,6 +211,12 @@ export function check(o) {
   if (spareIn({ iron_platelegs: 1 }, [one, osric]) !== 'iron_platelegs*1') out.push('GC-10 a piece that is only a sidegrade for another hero is kept');
   const naked = hero(1, 'Osric', { weapon: 'iron_sword' }, 25);
   if (spareIn({ iron_platelegs: 3 }, [one, naked]) !== 'iron_platelegs*2') out.push('GC-10 a bare mate\'s platelegs: sells "' + spareIn({ iron_platelegs: 3 }, [one, naked]) + '", want two of the three');
+  /* ...and a better piece beats it only once better ones fill its places: two different rings are both worn (review 2026-12-24: the sale took the second);
+     a piece with a Trait of its own is never beaten on numbers, which don't hold its rule */
+  const rich = hero(0, 'Hollis', { weapon: 'wolfram_sword', ring1: 'spellstone_ring', ring2: 'spellstone_ring' }, 99), bare2 = hero(1, 'Osric', { weapon: 'bronze_sword' }, 99);
+  const richIn = (rows) => { const b = Object.entries(rows).map(([id, qty]) => ({ id, qty })); return o.spare(rich, b, { locked: new Set(), loot: {} }, { bids: new Map(b.map((x) => [x.id, 10])), store: null }, [rich, bare2]).lines.map((l) => l.item + '*' + l.qty).join(); };
+  for (const [what, rows, want] of [['two different rings a mate would wear both stay', { seam_jasper_band: 1, ruby_signet: 1 }, ''], ['...the weaker one goes beside two better', { seam_jasper_band: 1, ruby_signet: 2 }, 'seam_jasper_band*1'],
+    ['a sword with its own Trait stays beside a stronger plain one', { palisade_sword: 1, ember_sword: 1 }, ''], ['...where a plain one goes', { iron_sword: 1, ember_sword: 1 }, 'iron_sword*1']]) if (richIn(rows) !== want) out.push('GC-10 ' + what + ': sells "' + richIn(rows) + '", want "' + want + '"');
   /* GC-6 A MATE'S USE SAYS WHO HOLDS IT (critic iron-play P1-6: "Upgrade for Yeva" stood under an Equip that read Done, since Equip upgrades puts on
      only what a hero's own bag holds): Hollis's find a bare-headed Bram would wear reads as held by Hollis; Hollis's own use reads as before */
   const held = o.top([tank, bram], [['bronze_helm', 1]]).map((x) => x.use);
@@ -257,6 +263,8 @@ const MUTANTS = [
   ['GC-7', 'an outgrown hood never sold', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf(cs, bag.filter((b) => b.id !== HOOD), rules, shop, heroes); }],
   ['GC-7', 'the sale takes what a saved loadout wears (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => spareOf({ ...cs, read: (k) => (k === 'hunt_presets' ? undefined : cs.read(k)) }, bag, rules, shop, heroes); }],
   ['GC-10', 'every copy of a sidegrade kept (2026-12-23)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes), k = keepsOf(cs, bag, heroes); return { ...r, lines: r.lines.filter((l) => !k.has(l.item)) }; }; }],
+  ['GC-10', 'the second of two different rings sold (review 2026-12-24)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes), two = bag.some((b) => b.id === 'ruby_signet'); return two && !r.lines.length ? { ...r, lines: [{ item: 'seam_jasper_band', qty: 1 }] } : r; }; }],
+  ['GC-10', 'a sword with its own Trait sold as beaten (review 2026-12-24)', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return bag.some((b) => b.id === 'palisade_sword') ? { ...r, lines: [{ item: 'palisade_sword', qty: 1 }] } : r; }; }],
   ['GC-10', 'a worn-out bag offers nothing', (o) => { o.spare = (cs, bag, rules, shop, heroes) => ({ ...spareOf(cs, bag, rules, shop, heroes), lines: [] }); }],
   ['GC-10', 'the sale takes the last copy too', (o) => { o.spare = (cs, bag, rules, shop, heroes) => { const r = spareOf(cs, bag, rules, shop, heroes); return { ...r, lines: r.lines.map((l) => ({ ...l, qty: bag.find((b) => b.id === l.item).qty })) }; }; }],
   ['GC-7', 'spare reads the viewed hero alone', (o) => { o.spare = (cs, bag, rules, shop) => spareOf(cs, bag, rules, shop); }],

@@ -113,7 +113,7 @@ for (const p of places) {
   console.log('| ' + SHORT[g] + ' ' + L + (t === 'normal' ? '' : ' ' + t) + ' | ' + w + ' | ' + rkeys.map(cellTxt).join(' | ') + ' |');
 }
 
-/* 6. THE HEALER'S LINE: Greater Mend under it, Green Sickness only over it */
+/* 6. THE HEALER'S LINE: Greater Mend under it, Pestilence only over it */
 console.log('\nHEALER\'S LINE (4 seeds x 2 h; the healer\'s own: Level XP, Magic XP/h, Mend casts/h, drinks/h, net; the party per head)');
 console.log('| Where | Who | 70 (as built) | 80 | 90 |');
 console.log('|---|---|---|---|---|');

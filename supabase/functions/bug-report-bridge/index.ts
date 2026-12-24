@@ -32,7 +32,7 @@
 
 // The metered body read and the escaped/capped staff embed live in bounds.js
 // (plain JS, so tests/bug-report-bridge-bounds.mjs drives the shipped bytes).
-import { MAX_BODY_BYTES, readBodyBytes, buildEmbed } from './bounds.js';
+import { MAX_BODY_BYTES, readBodyBytes, buildEmbed, storeStatus } from './bounds.js';
 import { projectApiKey } from './api-key.js';
 
 const MAX_IMAGE_BYTES = 1_500_000;
@@ -237,7 +237,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (!rpc || typeof rpc !== 'object') {
     return json({ ok: false, status: 'store_failed' }, 502, origin);
   }
-  const rpcStatus = String(rpc.status || '');
+  const rpcStatus = storeStatus(rpc);
+  if (rpcStatus === 'store_failed') return json({ ok: false, status: 'store_failed' }, 502, origin);
   if (rpcStatus === 'unauthenticated') {
     return json({ ok: false, status: 'unauthenticated' }, 401, origin);
   }

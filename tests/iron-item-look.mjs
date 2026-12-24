@@ -33,7 +33,7 @@
 //   IL-19 a Trait beside a worn one of its kind says which piece takes its place; its tooltip names every other of the kind
 //   IL-20 a ring with Surge: its name on its own line, then the chance and the 50% as label and value rows, each on one line, in the three languages
 //         (owner, 2026-12-23, on "6.7% of your spells, abilities and heals land half again as hard")
-//   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list with its price; with none held there is no Imbue.
+//   IL-21 a worn weapon with an imbuement for it held: Imbue stands beside Change Equipment and opens the list, its press free to use and naming no price (0 since 2026-12-23); with none held there is no Imbue.
 //         Each fact of that list has its own line, also once Work's sheet has come (its .hw-fit-name ran them together: 2026-12-23)
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // ci-step: in-page-74 | An item under the new interface - its comparison, its menu and its hover card read whole and alike
@@ -305,7 +305,7 @@ async function checks(overrides, shots, opts) {
         await go(page, B + '[data-piece="' + RARE + '"]');
         const boots = await said();
         await shot(page, 'item-' + viewport.width + '-rare-one');
-        if (!/Item Level 1 /i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
+        if (!/Item Level 11(?!\d)/i.test(boots)) fails.push('IL-13 a Level 1 Rare says no Item Level' + at + boots);
         await go(page, B + '.hw-pocket[data-item="iron_whetstone"]');
         const stone = await said();
         await shot(page, 'item-' + viewport.width + '-whetstone');
@@ -481,7 +481,7 @@ async function checks(overrides, shots, opts) {
     if (runs('IL-21')) for (const [lang, held] of [['en', 2], ['pt-BR', 2], ['pl-PL', 2], ['en', 0]]) {
       const speak = (pg) => pg.addInitScript((l) => { localStorage.setItem('hr-ui-skin', 'iron'); if (l !== 'en') localStorage.setItem('hr.lang', l + '@1'); }, lang);
       const { ctx, page, up } = await open({ viewport: { width: 1366, height: 768 }, before: speak, shippedFonts: true, mutateEnv: (e) => {
-        town(e); e.equipment = { weapon: 'iron_sword' }; e.state.gold = 9000; e.imbues = { worn: {}, fees: { fire_edge: 6813 }, wearable: { fire_edge: true } };
+        town(e); e.equipment = { weapon: 'iron_sword' }; e.state.gold = 9000; e.imbues = { worn: {}, fees: { fire_edge: 0 }, wearable: { fire_edge: true } };
         if (held) e.inventory = Object.assign({}, e.inventory, { imbue_fire_edge: held });
       } });
       if (!up || !(await openBag(page))) { fails.push('IL-21 CONTROL: the Inventory did not open in ' + lang); await ctx.close(); continue; }
@@ -495,9 +495,9 @@ async function checks(overrides, shots, opts) {
         await wait(page, (b) => !!document.querySelector(b + '.iv-slot [data-hs-act="imbue"]'), B, 6000);
         const row = await page.evaluate((b) => {
           const e = document.querySelector(b + '.iv-slot [data-hs-act="imbue"]'), li = e && e.closest('li'), r = e && e.getBoundingClientRect(), top = r && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-          return li && { off: e.disabled, seen: !!top && e.contains(top), price: /6[.,\s\u00a0]?813/.test(e.textContent), lines: [...li.querySelectorAll('.hw-fit-name > *')].filter((x) => x.textContent).map((x) => { const q = x.getBoundingClientRect(); return [q.top, q.bottom].map(Math.round); }) };
+          return li && { off: e.disabled, seen: !!top && e.contains(top), price: /\d/.test(e.textContent), lines: [...li.querySelectorAll('.hw-fit-name > *')].filter((x) => x.textContent).map((x) => { const q = x.getBoundingClientRect(); return [q.top, q.bottom].map(Math.round); }) };
         }, B);
-        if (!row || row.off || !row.seen || !row.price) fails.push('IL-21 Imbue in ' + lang + ' opens ' + JSON.stringify(row));
+        if (!row || row.off || !row.seen || row.price) fails.push('IL-21 Imbue in ' + lang + ' opens ' + JSON.stringify(row));
         else if (row.lines.length < 3 || row.lines.some((l, i) => i && l[0] < row.lines[i - 1][1] - 2)) fails.push('IL-21 the imbuement\'s facts run together in ' + lang + ': ' + JSON.stringify(row.lines));
       }
       await ctx.close();

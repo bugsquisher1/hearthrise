@@ -61,7 +61,7 @@ export const BAR_TEXT = Object.freeze({
   target_enemy: 'Hits the target',
   target_prefers: 'Hits the target. Goes for {roles} first.',
   target_area: 'Hits monsters around the target',
-  /* a line says how long it is, a ring how far it reaches and how many it can hit (the area abilities: Raking Shot, Turning Blow) */
+  /* a line says how long it is, a ring how far it reaches and how many it can hit (the area abilities: Raking Shot, Sweeping Blow) */
   target_line: 'Hits every monster on a {len}-tile line',
   target_ring: 'Hits adjacent monsters',
   target_ring_max: 'Hits up to {max} adjacent monsters',
@@ -106,7 +106,7 @@ export const BAR_TEXT = Object.freeze({
   /* each weapon's own abilities (2026-12-23): the situations a hit reads, a monster opened up, Health back, a stance, burning ground */
   effect_few: '+{pct}% damage with {n} or fewer enemies in combat',
   effect_vs_status: '+{pct}% damage to enemies with {status}',
-  effect_opens: '+{pct}% damage to this target until you hit another',
+  effect_opens: '+{pct}% damage to this target until Lunge hits another',
   effect_leech: 'Heals for {pct}% of damage dealt',
   effect_heal_hp_over: 'Heals {pct}% of your max HP over {secs}s',
   effect_guard: 'Damage taken reduced by {pct}% for {secs}s',
@@ -114,7 +114,7 @@ export const BAR_TEXT = Object.freeze({
   effect_status_for_armor: 'Causes {status} for {secs}s: enemy armor −{pct}%',
   effect_status_for_ticks: 'Causes {status} for {secs}s: {pct}% of basic attack damage per second',
   effect_patch: '{status} for {secs}s: {pct}% of basic attack damage per second',
-  /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
+  /* THE ALONE RULE (abilities.js aloneHitPm: Pestilence): its hits land harder while no other hero shares the hunt */
   effect_alone: '+{pct}% damage when you hunt alone',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
   unlock: 'Unlocks at {skill} {level}',

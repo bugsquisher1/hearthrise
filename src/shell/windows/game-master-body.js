@@ -9,12 +9,13 @@
 // THE LOCK stands before all of it (game-master-lock.js, 2070-gm-lock.sql): no page is built until this session is unlocked, and what a page drew is
 // taken away when it locks.
 // THE PAGES of the window are the rows of PAGES below, one tab each: Players here, the live events in game-master-events.js, notices to
-// the game and Discord in game-master-announce.js. A new page is a
+// the game and Discord in game-master-announce.js, the bug reports' daily summary in game-master-bugs.js. A new page is a
 // module of its own (its patch, its act, an action prefix no other page has) and a row. It holds no rule: each of its calls opens with the
 // server's own door (hr_gm_open, 2027-03-13-gm-tools.sql), which refuses every account but a Game Master's and journals what it lets in.
 // One component, shown as a window on a desktop and a sheet on a phone (CLAUDE.md §1). The words of Reports and Rename:
 // src/data/text/moderation.js.
 // ════════════════════════════════════════════════════════════════════════
+import '../../data/text/late/gmbugs.js';
 import '../../data/text/late/gmevents.js';
 import '../../data/text/late/gmtools.js';
 import { attr, cls, element, prop, rows, text } from '../../render/paint.js';
@@ -25,6 +26,7 @@ import { refusalText } from '../intent-words.js';
 import { gmBan, gmGrantGold, gmGrantItem, gmGrantLevel, gmHero, gmMute, gmOnline, gmRename, gmReportClose, gmReports, gmSay, gmStop, gmUnban, gmUnmute } from '../../session/gm-intents.js';
 import { holdAsks } from '../armed-ask.js';
 import { reasonLabel } from '../../data/report-reasons.js';
+import { actBugs, patchBugs } from './game-master-bugs.js';
 import { actEvents, patchEvents } from './game-master-events.js';
 import { ANNOUNCE } from './game-master-announce.js';
 import { ACCESS, actLock, patchLock, unlocked } from './game-master-lock.js';
@@ -34,6 +36,7 @@ const PAGES = Object.freeze([
   { id: 'players', label: 'gmevents.tab_players', acts: 'gm-', html: () => SKELETON, patch: (root, ctx) => patchPlayers(root, ctx), act: null },
   { id: 'events', label: 'gmevents.tab_events', acts: 'ge-', html: () => '', patch: patchEvents, act: actEvents },
   ANNOUNCE,
+  { id: 'bugs', label: 'gmbugs.tab', acts: 'gb-', html: () => '', patch: patchBugs, act: actBugs },
   ACCESS,
 ]);
 const OPEN = new WeakMap();   // an account -> the page its window shows

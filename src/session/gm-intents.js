@@ -19,6 +19,8 @@
 //   gmNoticeCheck / gmNoticeSend(account, n)  judge an announcement and write nothing, or tell the game and Discord
 //   gmNoticeMove(account, id, starts, min)    another time for a planned shutdown
 //   gmNoticeEnd(account, id)                  cancel it, say the server is back, or take an announcement down
+//   gmBugDigest(account)                      the summaries of bug reports, and what they cost (2181-bug-digest.sql)
+//   gmBugDigestRun / gmBugDigestSet(.., on)   ask for one now, or turn the daily one on or off
 // A new key per press: a lost answer leaves nothing in flight the server would double, and a repeat of a stop or a mute is harmless.
 // A grant re-reads the account's open heroes: the purse is theirs too.
 // ════════════════════════════════════════════════════════════════════════
@@ -56,6 +58,9 @@ export const gmNoticeCheck = (account, n) => event(account, 'gm_notice_check', (
 export const gmNoticeSend = (account, n) => event(account, 'gm_notice_send', () => account.server.rpc('hr_gm_notice_send', noticeArgs(n, false)));
 export const gmNoticeMove = (account, id, starts, minutes) => event(account, 'gm_notice_move', () => account.server.rpc('hr_gm_notice_move', { p_id: id, p_starts: starts, p_minutes: minutes, p_idem: key() }));
 export const gmNoticeEnd = (account, id) => event(account, 'gm_notice_end', () => account.server.rpc('hr_gm_notice_end', { p_id: id, p_idem: key() }));
+export const gmBugDigest = (account) => ask(account, 'gm_bug_digest', () => account.server.rpc('hr_gm_bug_digest', {}));
+export const gmBugDigestRun = (account) => ask(account, 'gm_bug_digest_run', () => account.server.rpc('hr_gm_bug_digest_run', { p_idem: key() }));
+export const gmBugDigestSet = (account, on) => ask(account, 'gm_bug_digest_set', () => account.server.rpc('hr_gm_bug_digest_set', { p_on: on === true, p_idem: key() }));
 
 /** The stop: a read through the engine, so no envelope lands on the hero this session views. */
 export async function gmStop(account, cs, target, slot, reason) {

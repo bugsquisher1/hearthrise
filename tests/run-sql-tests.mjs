@@ -730,6 +730,9 @@ const ALSO_LINTED = [
   /* A WATCHED HUNT'S LOOK-AHEAD (claude/project-thread-m4q94d, 2026-12-22): link 31 of HR_GRANT_HYGIENE_CHAIN, the server-only row and the
      engine's two doors: their revokes. */
   '1618-hunt-look-ahead.sql',
+  /* WHAT A CLAUDE API CALL MAY COST (claude/project-thread-m03fem, 2026-12-24): link 32 of HR_GRANT_HYGIENE_CHAIN, four server-only tables and
+     the engine's two doors: their revokes. */
+  '2180-claude-spend.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1148,6 +1151,9 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // link 31 (claude/project-thread-m4q94d, 2026-12-22) — a watched hunt's look-ahead: two engine entries INSERTED at the head of c_engine_allow, so its
   // declared-removals list stays EMPTY. Its base is link 30's TARGET. It is the new last toucher.
   '1618-hunt-look-ahead.sql',
+  // link 32 (claude/project-thread-m03fem, 2026-12-24) — the Claude API's spending doors and the bug summary's two: four engine entries INSERTED at the
+  // head of c_engine_allow, so its declared-removals list stays EMPTY. Its base is link 31's TARGET. It is the new last toucher.
+  '2180-claude-spend.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

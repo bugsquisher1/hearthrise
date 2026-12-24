@@ -191,7 +191,7 @@ function patchProg(root, ctx, st, trade, gain) {
   const lead = leadOf(st, trade), next = prog.querySelector('.wk-prog-next');
   if (lead) {
     const name = goodsName(lead.face, lead.name);
-    markup(next, esc(t('bench.next_unlock_n')) + ' <b>' + esc(name) + '</b>' + (lead.quote && lead.quote.error === 'band_locked' ? '<small class="wk-gate">' + esc(shutWords(st.cs, lead)) + '</small>'
+    markup(next, esc(t('bench.next_unlock_n')) + ' <b>' + esc(name) + '</b>' + (lead.quote && ['band_locked', 'bench_locked'].includes(lead.quote.error) ? '<small class="wk-gate">' + esc(shutWords(st.cs, lead)) + '</small>'
       : ' ' + esc(t('bench.next_at_level', { level: whole(lead.rLevel) }))));
   } else markup(next, tr ? esc(t('bench.next_none')) : '');   // markup only: paint.js keeps text() and markup() apart, and a mix skips a redraw
   const gw = prog.querySelector('.wk-prog-gain');

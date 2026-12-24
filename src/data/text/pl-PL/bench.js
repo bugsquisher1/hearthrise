@@ -112,7 +112,6 @@ export const BENCH = {
   tier_label: 'Stopień {tier} · {name}',
   tier_recipes: 'Przepisy z Poziomów {from}–{to}',
   tier_recipes_up: 'Przepisy od Poziomu {from}',
-  tier_needs_gold: '{trade} {level} · {gold}',
   tier_upgrade: 'Ulepsz · {gold}',
   gathering: 'Zbieractwo',
   tool_only: 'Wymaga narzędzia',

@@ -187,7 +187,7 @@ export class AccountSession {
   }
   _setAway(on) {
     this._away = on;
-    if (!on) { back(this, (cs) => cs === this._chars.get(this.viewed) && huntOpenIn(cs.read('hunt'))); if (this.social) this.social.setAway(false); return; }
+    if (!on) { back(this, (cs) => cs === this._chars.get(this.viewed) && huntOpenIn(cs.read('hunt'))); if (this.social) this.social.setAway(false); this._here.setAway(false); return; }
     for (const cs of this._chars.values()) cs.setAway(on);
     if (this.social) this.social.setAway(on);
     /* the town bodies stay (playing is standing in town, Tyler 10-19), held by the server between slower keepalives */

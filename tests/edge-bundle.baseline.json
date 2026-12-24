@@ -11,6 +11,11 @@
         "bytes": 19972,
         "on": "2026-11-18",
         "why": "first pin (lane/b-edge-trim, arch audit item 4): hr-accrue after the crew-settle cut and the engine-only map index, 3,142,985 -> 3,044,181 bytes; bug-report-bridge as it stands"
+      },
+      {
+        "bytes": 20836,
+        "on": "2026-12-24",
+        "why": "the post to Discord moved to relay.js, which retries one rate limit and names the report whose screenshot did not arrive"
       }
     ],
     "hr-accrue": [
@@ -1568,6 +1573,16 @@
         "bytes": 4244499,
         "on": "2026-12-24",
         "why": "audit fixes in the hunt engine: Light Harness lowers maximum Health (road-rows.js), a whole hero enters at its Talents' maximum (combat-sim.js), the mana gate reads the cost paid (abilities.js), and their comments"
+      },
+      {
+        "bytes": 4243816,
+        "on": "2026-12-24",
+        "why": "a verb during a hunt goes on at the version and on the character its own settle read (set-activity.js collectCurrentWindow, two comment lines with it)"
+      },
+      {
+        "bytes": 4244700,
+        "on": "2026-12-24",
+        "why": "the whole-code audit's engine and edge fixes joined: Light Harness, Talent Health at the entrance, the mana gate, and a verb that goes on at the version its settle read"
       }
     ]
   }

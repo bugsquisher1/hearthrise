@@ -15,6 +15,8 @@
 //   LT-4  tools/lang/mail.mjs: every language in one letter, each read by its own account, its English word for word, every {{ }} field and address kept,
 //         twice is once (over a letter that held Portuguese alone too), and the way back gives the English alone; a sentence a language lacks is named.
 //   LT-5  THE REST: the search for an item elsewhere asks the server in words it knows; the server notice and the password reset screen.
+//   LT-6  A HERO'S NAME IS ITS PLAYER'S: on the Burning Tower's board (the field, the party, whom a climb passed) a hero named with a word the game
+//         translates reads as it was written, in every language; the game's own key names beside it are translated.
 // The same pick played in a browser, on a second device too: tests/lang-world.mjs.
 // Exit: 0 green · 1 a rule red · 2 harness error.
 // ci-step: client-guards | Language toggle - picked once, kept on the device and by the account, the emails follow
@@ -182,7 +184,25 @@ async function lt5(status, sign) {
   return bad;
 }
 
-const all = async (s, make = createAuth) => [...(await lt5(s.status, s.sign)), ...lt1(s.device), ...lt2(s.pick), ...(await lt3(make)), ...(await lt4(s.mail))];
+/* ── LT-6 ── */
+async function lt6(tower) {
+  const bad = [], want = (why, got, exp) => { if (!eq(got, exp)) bad.push('LT-6 ' + why + ': ' + JSON.stringify(got)); };
+  const { say } = await import('../src/data/lang.js');
+  const NAMES = ['Wolf', 'Storm', 'Iron'];
+  try {
+    for (const code of ['pt-BR', 'pl-PL']) {
+      setLang(code, (await import('../src/data/text/' + code + '/pack.js')).PACK);
+      if (NAMES.every((n) => say(n) === n)) bad.push('LT-6 CONTROL: ' + code + ' translates none of ' + NAMES.join());
+      want(code + ' heroes beside yours', tower.fieldOf({ rank: 2, above: NAMES.map((name) => ({ name, floor: 9 })), below: [{ name: ' Wolf ', floor: 3 }] })?.above.map((h) => h.name), NAMES);
+      want(code + ' whom a climb passed', NAMES.map((name) => tower.climbPlaceOf({ rank: 2, passed: 1, name })?.passedName), NAMES);
+      const key = tower.chestOf({ keys: [{ key: 'k', item: 'i', name: 'Wolf', from: 1, held: { bag: 0, storage: 0, ring: 0 } }] }).keys[0];
+      want(code + ' the game\'s own names', key && key.name, say('Wolf'));
+    }
+  } finally { setLang('en'); }
+  return bad;
+}
+
+const all = async (s, make = createAuth) => [...(await lt6(await import('../src/session/tower-sections.js'))), ...(await lt5(s.status, s.sign)), ...lt1(s.device), ...lt2(s.pick), ...(await lt3(make)), ...(await lt4(s.mail))];
 
 /* the auth module with one edit, its imports written back as absolute addresses */
 async function authWith(from, to) {

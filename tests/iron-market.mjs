@@ -480,7 +480,7 @@ const MUTANTS = [
   ['IM-4 two equal trades of one instant show as one', BOOKS, "key: twinKeys((h) => [h.at, h.what, h.item || h.crit.slot, h.qty, h.piece && h.piece.id ? h.piece.id : ''].join(':'))", "key: (h) => [h.at, h.what, h.item || h.crit.slot, h.qty].join(':')"],
   ['IM-4 a listing\'s fee reads as a price for each', BOOKS, "const FEES = Object.freeze(['listed', 'wanted']);", 'const FEES = Object.freeze([]);'],
   ['IM-10 the match forgets the listing fee', 'src/shell/market-model.js', '- feeOf(rules, qty, ask) < qty * each) ask++;', '< qty * each) ask++;'],
-  ['IM-10 the press asks another price than its label', 'src/shell/windows/market/sell-pieces.js', ', uiIron(ctx.doc)).find(', ').find('],
+  ['IM-10 the press asks another price than its label', 'src/shell/windows/market/sell-pieces.js', 'f.pask = String(c.ask);', 'f.pask = String(c.ask + 1);'],
   ['IM-10 the line after a purchase is cut', 'src/styles/iron-market.css', 'white-space: normal; text-wrap: balance; color: var(--k-value); }', 'white-space: nowrap; color: var(--k-value); }'],
   ['IM-7 two Wanted listings read as one', 'src/shell/windows/market/iron-parts.js', "(bids.orders > 1 ? t('market.mi_up_to', { gold }) : gold)", 'gold'],
   ['IM-15 a Rare\'s sheet leaves out another player\'s Wanted', SELL, "best !== null ? [t('market.want_head'), gp(best), 'gold'] : null, ", ''],

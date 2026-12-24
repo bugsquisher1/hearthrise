@@ -3361,6 +3361,14 @@ jobs:
         run: |
           node tests/outfit-versions-db.mjs
           node tools/mutant-gate.mjs node tests/outfit-versions-db.mjs --mutate
+      # tests/paid-shop.mjs
+      - name: Paid shop - off until opened, paid only by a signed message, nothing sold twice, refunds take it back (2140, 2141)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-paid-shop.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-paid-shop.mjs --selftest
+          node tests/paid-shop.mjs
+          node tools/mutant-gate.mjs node tests/paid-shop.mjs --mutate
       # tests/weapon-glow-buy.mjs
       - name: Weapon glow - sold by the server only, a hero's gold tiers in order at its own Level, one shown (1100, 1101)
         if: ${{ !cancelled() }}

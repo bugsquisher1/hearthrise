@@ -213,12 +213,16 @@ declare
     /* the Crowns book, its journal and the looks an account bought (1263-crowns-book.sql): bought with real money, never progress, so a
        character wipe keeps them (a refund is a decision of its own, never a side effect of a wipe) */
     'account_crowns', 'crowns_journal', 'account_looks',
+    /* the paid shop (2141-paid-shop.sql): what an account bought with real money, its payment records, and who may enter; never progress */
+    'shop_orders', 'shop_journal', 'shop_events', 'account_shop', 'hr_shop_entry',
     /* the Great Hearth (1043-hearthrise.sql): the fire's one row, its count reset below, and each lit window's size, the world's calendar */
     'hr_hearth_fire', 'hr_hearthrise_lit'];
   c_market constant text[] := array['market_listings', 'market_sales', 'market_item_daily'];
   c_no_player constant text[] := array[
     /* where each account id lives (1322-account-privacy.sql): table and column names, no person */
     'hr_account_data_map',
+    /* the paid shop's catalogue and its one rule row (2140, 2141) */
+    'hr_shop_products', 'hr_shop_tier_looks', 'hr_shop_rule',
     'hr_activities', 'hr_bench_tax_rates', 'hr_blessing_rule', 'hr_blessing_tiers', 'hr_bounty_board_monsters', 'hr_bounty_monsters',
     'hr_castle_buildings', 'hr_castle_items', 'hr_castle_tiers', 'hr_catalogue_meta', 'hr_character_sheet_engine', 'hr_chat_config',
     'hr_client_rpc_baseline', 'hr_client_write_baseline', 'hr_companion_grants', 'hr_crop_plot_tier', 'hr_crops', 'hr_danger_grounds', 'hr_danger_rules', 'hr_danger_stances', 'hr_db_samples', 'hr_depot_config',

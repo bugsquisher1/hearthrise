@@ -68,7 +68,7 @@ export function bossModel(cs, peers, now) {
   const f = b.fight && (!b.fight.closed || waits || !b.clan) ? b.fight : null, stand = !f ? 'idle' : f.live ? 'live' : f.fellMs !== null ? 'fell' : 'left';
   const time = t('clanboss.of_time', { time: hoursTime(b.mine ? b.mine.ms : 0), cap: hoursTime(b.capMs) }), next = waits ? [[t('clanboss.next_call'), timeLeft(b.nextCallMs - now)]] : [];
   const m = { stand, attacks: [], members: [], spoils: null, claims: [], health: null, call: null, send: null, pass: false, collect: b.owed ? { item: b.owed.item, qty: b.owed.qty } : null,
-    facts: /** @type {any[]} */ ([]) };
+    facts: /** @type {any[]} */ ([]), rewards: /** @type {any[]} */ ([]) };
   if (!f) {
     m.facts = [[t('clanboss.duration'), hoursTime(b.hours * 3600000)], [t('clanboss.level'), whole(b.minLevel)], [t('clanboss.each_time'), t('clanboss.each_time_value', { time: hoursTime(b.capMs) })],
       [t('clanboss.called_by'), t('clanboss.called_by_value')], ...next];

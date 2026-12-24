@@ -294,9 +294,9 @@ export const WORLD = [
     perturb: NP('not-in-runs', 'played by the V1 probe only'),
     ev: 'MEASURED (V1, V1.1: 12 seeds x 12 h x 4 cells)' }),
   L('danger.stances', 'monster-stats', 'archetype', 'Risk stance thresholds', {
-    at: [at(DZ, "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),"), at(DZ, "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),"),
+    at: [at(DZ, "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful', attackPm: 250 }),"), at(DZ, "steady: Object.freeze({ fallPm: 250, cleanPm: 450, afterDeath: 'careful' }),"),
       at(DZ, "bold: Object.freeze({ fallPm: 80, cleanPm: 300, afterDeath: 'steady', breakOff: false, lastPm: 70, findPm: 1250 }),")],
-    def: 'a stance is its fall back trigger and its climb threshold, permille of max HP read on the lowest HP any hero reached in a pull; a death settles it one notch safer. Bold (breakOff false) fights a pull on past its trigger and breaks it off only under its last line, lastPm (src/core/hunt/danger.js breakLineOf)',
+    def: 'a stance is its fall back trigger and its climb threshold, permille of max HP read on the lowest HP any hero reached in a pull; a death settles it one notch safer. Bold (breakOff false) fights a pull on past its trigger and breaks it off only under its last line, lastPm (src/core/hunt/danger.js breakLineOf). attackPm: the share of its damage an attack with a Counter deals on that stance (src/core/hunt/foe-attacks.js; no attack is switched on)',
     range: 'fallPm < cleanPm <= 1000; Bold\'s lastPm under its fallPm (tools/gen-danger.mjs refuses one that is not). RD-Q3 a: Careful and Steady never die, Bold is the only stance that can. C-4: Bold dies 0.3 to 1.5 times a party-day',
     touches: 'where a company holds and how often it dies: Steady 250/450 and Careful 0 deaths in 48 seed-days, Bold 120/300 0.4 to 1.1 deaths a day; Bold 80/300 since lane/tuning-pass (2026-11-23: on Muster Barrows formula monsters Bold at 120 died 0 to 0.17 a day and won every day; at 80 0.25 on Muster and 1.0 on Hask Ford, 8 seeds x 10 h; tools/balance-program/redesign/tuning/r2)', out: SURVIVE, f: ['C-TIER'],
     tests: [['tests/hunt-core/danger.mjs', 'rule and breakoff: the trigger and the climb threshold']], testReads: ['RISKS'],
@@ -347,7 +347,7 @@ export const WORLD = [
     ev: 'MEASURED (the Steady four at Level 60 held 589.5 +- 14, 2 seeds x 6 h)' }),
   /* (lane/monster-roles-ford-wings, 2026-11-23) two bridges a formula ground can need beside its band */
   L('danger.formula-step', 'monster-stats', 'exception-intentional', 'Where a formula ground\'s reference monsters stand', {
-    at: [at(DZ, 'formulaStep: 520', { count: 29 })],
+    at: [at(DZ, 'formulaStep: 520', { count: 30 })],
     rows: rows('the event room (EVENT_GROUNDS, the Mill Pond at 200) and the scale grounds whose measured reference company holds off the formula\'s anchor (the Catacomb wings; Muster Barrows, the Thicket, the Mill Cellar, the Glade, the Warrens, the Slake, the Pyre Field, Krell\'s Hold, Wickstead, the Sewer, Carter\'s Rest, the Ox Road and Wyvern Roost, whose anchors are chosen: lane/scale-early-grounds, lane/scale-grounds-2, lane/scale-grounds-sweep; the staged Bellstone Cut, Hobb\'s Fell and the Saltings, and the open Icehouse and Ash Gardens, cut by tools/new-ground.mjs, 2026-12-13/16)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),
     def: 'a formula ground\'s monsters are written at a gap of 0 for the formula\'s reference company here, and its pull is sized from here (src/core/hunt/danger.js formulaStepOf, read by monster-formula.js and formulaBasePull); absent, the row\'s refStep. refStep stays the pay\'s reference, cut by the band rule where the MEASURED reference company holds: held at one step, a ground whose company holds far off the anchor paid every stance under the pay floor',
     range: 'a whole step inside the scale (tools/gen-danger.mjs refuses one off it). A bridge like refStep: it goes when bands, monsters and pay are all in absolute steps (27 stage 6)',
@@ -357,7 +357,7 @@ export const WORLD = [
     flags: [flag('redundant', 'A second per-ground step beside refStep (LR-1: no per-ground dial); it retires with absolute steps', '27 stage 6; JUDGMENT')],
     ev: 'MEASURED (lane/monster-roles-ford-wings: the Bone Wing\'s Steady mixed four at Level 175 held 440 against the anchor 520, 8 seeds x 10 h, tools/balance-program/redesign/tuning/roles/after)' }),
   L('event.world-boss-room', 'monster-stats', 'exception-intentional', 'Mossback and his room', {
-    at: [at(DZ, 'maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000')],
+    at: [at(DZ, 'maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000', { count: 2 })],
     rows: rows('the event room\'s scale row (its steps, gear Level, refLevel 41, levelSteps and refKillsHead), its map, its hunt row, Mossback, his poachers and his two spells',
       [home(DZ + '#EVENT_GROUNDS', 'keys'), ...['GROUNDS', 'HUNTS', 'MONSTERS', 'SPELLS'].map((n) => home('src/data/world-boss.js#WORLD_BOSS_' + n, 'keys'))]),
     def: 'one room for every Level: the pull is one boss at hpPm / 1000 of the boss role\'s health and bossBlowPm / 1000 of its blow, and a Level moves the pay gap levelSteps, so a four at the step its Level calls for earns the hours table at any Level. No coin and no drops',
@@ -366,6 +366,25 @@ export const WORLD = [
     tests: [['tests/world-boss-db.mjs', 'WB-DATA, WB-POOL: a fall\'s points, and two fours who empty the pool on the real engine']], testReads: ['WORLD_BOSS'],
     perturb: NP('not-in-runs', 'played by tools/balance-program/world-boss.mjs only; the switch event_world_boss is off'),
     ev: 'MEASURED (tools/balance-program/world-boss.mjs, Steady, MID kits, 2 seeds x 4 h, Levels 13 to 120: 36 to 37 falls an hour, no death)' }),
+  L('event.clan-boss', 'monster-stats', 'content', 'The clan boss: his fight, his room and his pay', {
+    at: [at('src/data/clan-boss.js', 'export const CLAN_BOSS = ')],
+    rows: rows('CLAN_BOSS (hours, points, health a party adds, the times each attack is countered to Break it, claims and rolls), his room, his hunt row and his two creatures',
+      ['', '_GROUNDS', '_HUNTS', '_MONSTERS'].map((n) => home('src/data/clan-boss.js#CLAN_BOSS' + n, 'keys'))),
+    def: 'one clan calls him once a week for hours; each account fights up to capHours. His health is hoursEach party hours of pointsPartyHour for each full party that joins, so hoursEach sets how often a clan wins',
+    range: 'hoursEach above 0, rewardHours and claimFalls inside capHours (2785-clan-boss.sql holds the same numbers, tests/clan-boss-db.mjs)',
+    touches: 'a clan\'s wins, caches and Spoils a week; no other ground', out: [...PACE, ...SURVIVE], f: ['C-MON-STATS'],
+    tests: [['tests/clan-boss-db.mjs', 'the server\'s rows are these']], testReads: ['CLAN_BOSS'],
+    perturb: NP('not-in-runs', 'played by tools/balance-program/clan-boss.mjs only; the switch clan_boss is off'),
+    ev: 'MEASURED (tools/balance-program/clan-boss.mjs, 2026-12-24: clans of 2, 4, 10 and 30 at 1 to 4 hours a member win 51, 67, 83 and 94%)' }),
+  L('mon.foe-attacks', 'monster-stats', 'content', 'Attacks with a Counter', {
+    at: [at('src/data/foe-attacks.js', 'export const ATTACKS = '), at('src/data/foe-attacks.js', 'export const FOE_ATTACK_SPELLS = ')],
+    rows: rows('ATTACKS.gateMs, the FOE_ATTACK_SPELLS rows (hitPm, tickPm, cdMs, windupMs, range), who has which, and the statuses they lay (keepPm: the share of a blow a shell lets through, src/data/statuses.js)', ['ATTACKS', 'FOE_ATTACK_SPELLS', 'FOE_ATTACKS', 'CALL_ATTACKS'].map((n) => home('src/data/foe-attacks.js#' + n, 'keys'))),
+    def: 'a boss\'s attack is a monster spell one ability stops (its counter); missed, it costs the party time. gateMs is the least time between two started attacks of one fight',
+    range: 'ATTACK_BOUNDS (src/data/monster-spells.js). A missed Counter never costs a win a party has today (docs/design/bosses/README.md)',
+    touches: 'a boss fight\'s length and damage taken', out: [...PACE, ...SURVIVE], f: ['C-MON-SPELL'],
+    tests: [['tests/hunt-core/foe-attacks.mjs', 'each attack and its Counter']], testReads: ['FOE_ATTACKS'],
+    perturb: NP('not-in-runs', 'every attack is off (ATTACK_SWITCH); docs/design/bosses/README.md holds what each boss measured with it on'),
+    ev: 'MEASURED (docs/design/bosses/README.md, 2026-12-24)' }),
   L('danger.rows-kept', 'monster-rewards', 'exception-intentional', 'The kill rate a ground\'s coin and drop rows were written at', {
     at: [at(DZ, 'rowsKillsHead: 235', { count: 3 })],
     rows: rows('the scale grounds whose rows were written for another kill rate (Hask\'s Ford, on its hand rows, which the tier path still plays; the Mill Cellar, a four\'s rows played alone, lane/levers-1208)', [home(DZ + '#DANGER_GROUNDS', 'keys')]),

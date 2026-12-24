@@ -5080,8 +5080,8 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 259,
-     "carrying": 487,
+     "rows": 261,
+     "carrying": 492,
      "distinct": 3,
      "low": -15,
      "high": 50
@@ -5124,9 +5124,9 @@
     "homes": [],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 259,
-     "carrying": 161,
-     "values": 163
+     "rows": 261,
+     "carrying": 163,
+     "values": 165
     }
    },
    "flags": [
@@ -5191,7 +5191,7 @@
     }
    ],
    "evidence": "CONFIRMED (read)",
-   "authored": "d358f8eee08ef739"
+   "authored": "0e6a10eb56232e6c"
   },
   {
    "id": "crit.size-and-cap",
@@ -6754,9 +6754,9 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 259,
+     "rows": 261,
      "formulaRows": 139,
-     "handRows": 120,
+     "handRows": 122,
      "note": "formulaRows sit on a GROUND_ROSTER and are written by formulaStats (tools/gen-ground-stats.mjs); 70 of 72 equal the formula on hp/atk/aim/evasion/def, the two named in FORMULA_EXCEPTIONS differ (roster-drift.mjs). handRows are typed by hand"
     }
    },
@@ -6884,15 +6884,15 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 259,
-      "carrying": 150,
+      "rows": 261,
+      "carrying": 152,
       "distinct": 12,
       "low": 2400,
       "high": 4600
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 259,
+      "rows": 261,
       "carrying": 3,
       "distinct": 1,
       "low": 5,
@@ -6967,19 +6967,19 @@
     "today": [
      {
       "table": "src/data/monster-spells.js MONSTER_SPELLS",
-      "rows": 35,
-      "carrying": 35,
-      "distinct": 13,
+      "rows": 58,
+      "carrying": 45,
+      "distinct": 20,
       "low": 400,
-      "high": 2500
+      "high": 10000
      },
      {
       "table": "src/data/monster-spells.js MONSTER_SPELLS",
-      "rows": 35,
-      "carrying": 35,
-      "distinct": 8,
+      "rows": 58,
+      "carrying": 58,
+      "distinct": 13,
       "low": 8000,
-      "high": 32000
+      "high": 40000
      }
     ]
    },
@@ -7103,19 +7103,19 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 259,
-      "carrying": 7,
+      "rows": 261,
+      "carrying": 8,
       "distinct": 5,
       "low": 1150,
       "high": 1745
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 259,
-      "carrying": 3,
-      "distinct": 1,
+      "rows": 261,
+      "carrying": 4,
+      "distinct": 2,
       "low": 800,
-      "high": 800
+      "high": 1000
      }
     ]
    },
@@ -8094,7 +8094,7 @@
    "sites": [
     {
      "file": "src/data/danger.js",
-     "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful' }),",
+     "text": "careful: Object.freeze({ fallPm: 450, cleanPm: 650, afterDeath: 'careful', attackPm: 250 }),",
      "binding": "RISKS"
     },
     {
@@ -8108,7 +8108,7 @@
      "binding": "RISKS"
     }
    ],
-   "definition": "a stance is its fall back trigger and its climb threshold, permille of max HP read on the lowest HP any hero reached in a pull; a death settles it one notch safer. Bold (breakOff false) fights a pull on past its trigger and breaks it off only under its last line, lastPm (src/core/hunt/danger.js breakLineOf)",
+   "definition": "a stance is its fall back trigger and its climb threshold, permille of max HP read on the lowest HP any hero reached in a pull; a death settles it one notch safer. Bold (breakOff false) fights a pull on past its trigger and breaks it off only under its last line, lastPm (src/core/hunt/danger.js breakLineOf). attackPm: the share of its damage an attack with a Counter deals on that stance (src/core/hunt/foe-attacks.js; no attack is switched on)",
    "range": "fallPm < cleanPm <= 1000; Bold's lastPm under its fallPm (tools/gen-danger.mjs refuses one that is not). RD-Q3 a: Careful and Steady never die, Bold is the only stance that can. C-4: Bold dies 0.3 to 1.5 times a party-day",
    "touches": "where a company holds and how often it dies: Steady 250/450 and Careful 0 deaths in 48 seed-days, Bold 120/300 0.4 to 1.1 deaths a day; Bold 80/300 since lane/tuning-pass (2026-11-23: on Muster Barrows formula monsters Bold at 120 died 0 to 0.17 a day and won every day; at 80 0.25 on Muster and 1.0 on Hask Ford, 8 seeds x 10 h; tools/balance-program/redesign/tuning/r2)",
    "outcomes": [
@@ -8153,7 +8153,7 @@
    },
    "flags": [],
    "evidence": "MEASURED (V1.1, v2-stance.mjs)",
-   "authored": "bbf6f4d901abf567"
+   "authored": "f922422bbe448ea3"
   },
   {
    "id": "danger.holder-line",
@@ -8597,6 +8597,11 @@
      "file": "src/data/danger.js",
      "text": "mill_pond: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 13, refLevel: 41, levelSteps: 1, refKillsHead: 9,",
      "binding": "EVENT_GROUNDS"
+    },
+    {
+     "file": "src/data/danger.js",
+     "text": "great_drain: Object.freeze({ refStep: 160, floorStep: 60, topStep: 900, formulaStep: 200, gearLevel: tierLevel(2), entryLevel: 10, refLevel: 41, levelSteps: 1, refKillsHead: 9,",
+     "binding": "EVENT_GROUNDS"
     }
    ],
    "definition": "a formula ground's monsters are written at a gap of 0 for the formula's reference company here, and its pull is sized from here (src/core/hunt/danger.js formulaStepOf, read by monster-formula.js and formulaBasePull); absent, the row's refStep. refStep stays the pay's reference, cut by the band rule where the MEASURED reference company holds: held at one step, a ground whose company holds far off the anchor paid every stance under the pay floor",
@@ -8660,13 +8665,18 @@
     }
    ],
    "evidence": "MEASURED (lane/monster-roles-ford-wings: the Bone Wing's Steady mixed four at Level 175 held 440 against the anchor 520, 8 seeds x 10 h, tools/balance-program/redesign/tuning/roles/after)",
-   "authored": "7a22b2061dc9ded3"
+   "authored": "4d88f6b28584e1e4"
   },
   {
    "id": "event.world-boss-room",
    "category": "monster-stats",
    "name": "Mossback and his room",
    "sites": [
+    {
+     "file": "src/data/danger.js",
+     "text": "maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),",
+     "binding": "EVENT_GROUNDS"
+    },
     {
      "file": "src/data/danger.js",
      "text": "maxRank: 0, onePull: true, hpPm: 650, bossBlowPm: 3000, monsters: 'formula' }),",
@@ -8732,7 +8742,154 @@
    },
    "flags": [],
    "evidence": "MEASURED (tools/balance-program/world-boss.mjs, Steady, MID kits, 2 seeds x 4 h, Levels 13 to 120: 36 to 37 falls an hour, no death)",
-   "authored": "e03f26bfaf83acdd"
+   "authored": "aa9151ae248903ac"
+  },
+  {
+   "id": "event.clan-boss",
+   "category": "monster-stats",
+   "name": "The clan boss: his fight, his room and his pay",
+   "sites": [
+    {
+     "file": "src/data/clan-boss.js",
+     "text": "export const CLAN_BOSS = freeze({",
+     "binding": "CLAN_BOSS"
+    }
+   ],
+   "definition": "one clan calls him once a week for hours; each account fights up to capHours. His health is hoursEach party hours of pointsPartyHour for each full party that joins, so hoursEach sets how often a clan wins",
+   "range": "hoursEach above 0, rewardHours and claimFalls inside capHours (2785-clan-boss.sql holds the same numbers, tests/clan-boss-db.mjs)",
+   "touches": "a clan's wins, caches and Spoils a week; no other ground",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-MON-STATS"
+   ],
+   "reach": {
+    "feeds": 11,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/clan-boss-db.mjs",
+      "what": "the server's rows are these",
+      "reads": [
+       "CLAN_BOSS"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "played by tools/balance-program/clan-boss.mjs only; the switch clan_boss is off",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "CLAN_BOSS (hours, points, health a party adds, the times each attack is countered to Break it, claims and rolls), his room, his hunt row and his two creatures",
+    "homes": [
+     "src/data/clan-boss.js#CLAN_BOSS",
+     "src/data/clan-boss.js#CLAN_BOSS_GROUNDS",
+     "src/data/clan-boss.js#CLAN_BOSS_HUNTS",
+     "src/data/clan-boss.js#CLAN_BOSS_MONSTERS"
+    ]
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/balance-program/clan-boss.mjs, 2026-12-24: clans of 2, 4, 10 and 30 at 1 to 4 hours a member win 51, 67, 83 and 94%)",
+   "authored": "b36dd29d957a42cf"
+  },
+  {
+   "id": "mon.foe-attacks",
+   "category": "monster-stats",
+   "name": "Attacks with a Counter",
+   "sites": [
+    {
+     "file": "src/data/foe-attacks.js",
+     "text": "export const ATTACKS = Object.freeze({ gateMs: 12000 });",
+     "binding": "ATTACKS"
+    },
+    {
+     "file": "src/data/foe-attacks.js",
+     "text": "export const FOE_ATTACK_SPELLS = Object.freeze({",
+     "binding": "FOE_ATTACK_SPELLS"
+    }
+   ],
+   "definition": "a boss's attack is a monster spell one ability stops (its counter); missed, it costs the party time. gateMs is the least time between two started attacks of one fight",
+   "range": "ATTACK_BOUNDS (src/data/monster-spells.js). A missed Counter never costs a win a party has today (docs/design/bosses/README.md)",
+   "touches": "a boss fight's length and damage taken",
+   "outcomes": [
+    "levelXpPerH",
+    "netLevelXpPerH",
+    "hoursPerLevel",
+    "xContract",
+    "takenPerH",
+    "healPerH",
+    "deathsPer1000h",
+    "lowHpTypical",
+    "lowHpP10",
+    "hpUnder30",
+    "hpUnder10",
+    "netLevelXpPerH",
+    "storePerH",
+    "suppliesPerH",
+    "huntedShare"
+   ],
+   "formulas": [
+    "C-MON-SPELL"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/foe-attacks.mjs",
+      "what": "each attack and its Counter",
+      "reads": [
+       "FOE_ATTACKS"
+      ]
+     }
+    ],
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "not-playable",
+    "gap": "not-in-runs",
+    "note": "every attack is off (ATTACK_SWITCH); docs/design/bosses/README.md holds what each boss measured with it on",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "ATTACKS.gateMs, the FOE_ATTACK_SPELLS rows (hitPm, tickPm, cdMs, windupMs, range), who has which, and the statuses they lay (keepPm: the share of a blow a shell lets through, src/data/statuses.js)",
+    "homes": [
+     "src/data/foe-attacks.js#ATTACKS",
+     "src/data/foe-attacks.js#FOE_ATTACK_SPELLS",
+     "src/data/foe-attacks.js#FOE_ATTACKS",
+     "src/data/foe-attacks.js#CALL_ATTACKS"
+    ]
+   },
+   "flags": [],
+   "evidence": "MEASURED (docs/design/bosses/README.md, 2026-12-24)",
+   "authored": "57ea291aab74fcb4"
   },
   {
    "id": "danger.rows-kept",
@@ -10791,16 +10948,16 @@
     "today": [
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 259,
-      "carrying": 259,
+      "rows": 261,
+      "carrying": 261,
       "distinct": 227,
       "low": 0,
       "high": 21720
      },
      {
       "table": "src/data/monsters.js MONSTERS",
-      "rows": 259,
-      "carrying": 518,
+      "rows": 261,
+      "carrying": 522,
       "distinct": 193,
       "low": 0,
       "high": 700
@@ -10948,7 +11105,7 @@
     ],
     "today": {
      "table": "src/data/monsters.js MONSTERS",
-     "rows": 259,
+     "rows": 261,
      "carrying": 7,
      "distinct": 1,
      "low": 1.15,
@@ -18382,6 +18539,10 @@
    "why": "an audit rule of the class profiles"
   },
   {
+   "at": "src/data/monster-spells.js#ATTACK_BOUNDS",
+   "why": "the valid range of the FOE_ATTACK_SPELLS rows (mon.foe-attacks field 3)"
+  },
+  {
    "at": "src/data/monster-spells.js#SPELL_BOUNDS",
    "why": "the valid range of the MONSTER_SPELLS rows (mon.spells field 3)"
   },
@@ -19481,6 +19642,100 @@
     "windupMs"
    ]
   },
+  "src/data/clan-boss.js#CLAN_BOSS": {
+   "pin": "keys",
+   "keys": [
+    "capHours",
+    "claimFalls",
+    "claimHours",
+    "crushing_lash",
+    "drain_ambush",
+    "fallPoints",
+    "hours",
+    "hoursEach",
+    "joinCloseHours",
+    "luckEach",
+    "minLevel",
+    "partyFull",
+    "per",
+    "sewer_fever",
+    "signatureOneIn",
+    "weighMinutes"
+   ]
+  },
+  "src/data/clan-boss.js#CLAN_BOSS_GROUNDS": {
+   "pin": "keys",
+   "keys": [
+    "adds",
+    "pullDist",
+    "respawnMs",
+    "room",
+    "spawns",
+    "start"
+   ]
+  },
+  "src/data/clan-boss.js#CLAN_BOSS_HUNTS": {
+   "pin": "keys",
+   "keys": [
+    "band",
+    "respawnMs"
+   ]
+  },
+  "src/data/clan-boss.js#CLAN_BOSS_MONSTERS": {
+   "pin": "keys",
+   "keys": [
+    "addsPm",
+    "aim",
+    "atk",
+    "def",
+    "ember",
+    "enrageAtkPm",
+    "enragePm",
+    "evasion",
+    "frost",
+    "gp",
+    "hp",
+    "level",
+    "poison",
+    "speed",
+    "tier"
+   ]
+  },
+  "src/data/foe-attacks.js#ATTACKS": {
+   "pin": "keys",
+   "keys": [
+    "gateMs"
+   ]
+  },
+  "src/data/foe-attacks.js#FOE_ATTACK_SPELLS": {
+   "pin": "keys",
+   "keys": [
+    "abovePm",
+    "belowPm",
+    "bracePm",
+    "cdMs",
+    "healPm",
+    "hitPm",
+    "range",
+    "tickPm",
+    "windupMs"
+   ]
+  },
+  "src/data/foe-attacks.js#FOE_ATTACKS": {
+   "pin": "keys",
+   "keys": [
+    "kills"
+   ]
+  },
+  "src/data/foe-attacks.js#CALL_ATTACKS": {
+   "pin": "keys",
+   "keys": [
+    "cdMs",
+    "hitPm",
+    "tickPm",
+    "windupMs"
+   ]
+  },
   "src/data/hearthfind.js#HEARTHFIND_HOURS_MAX": {
    "pin": "count",
    "keys": [
@@ -20435,7 +20690,7 @@
     "checkpointEvery",
     "xpPm"
    ],
-   "typed": 4
+   "typed": 5
   },
   "src/data/live-events.js#LIVE_EVENTS": {
    "pin": "count",
@@ -20520,6 +20775,7 @@
     "everyMs",
     "feedsPm",
     "hero",
+    "keepPm",
     "linkPm",
     "maxStacks",
     "monster",
@@ -20530,7 +20786,7 @@
     "tick",
     "tierPermille"
    ],
-   "typed": 129
+   "typed": 148
   },
   "src/data/statuses.js#TIERS": {
    "pin": "count",
@@ -20945,12 +21201,13 @@
   "src/data/danger.js#RISKS": {
    "pin": "count",
    "keys": [
+    "attackPm",
     "cleanPm",
     "fallPm",
     "findPm",
     "lastPm"
    ],
-   "typed": 8
+   "typed": 9
   },
   "src/data/danger.js#HOLDER": {
    "pin": "count",

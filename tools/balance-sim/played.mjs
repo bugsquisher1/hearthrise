@@ -59,8 +59,8 @@ export function playedBar(role, o) {
   const spell = (id, family, tier, conditions = []) => spellOn(id, family, tier || tierOf(family), conditions);
   const food = [o.food ? eat(o.food, 45) : null, o.storeFood ? eat(o.storeFood, 45, 'p_food_store') : null, o.storeDrink ? drink(o.storeDrink, 30) : null].filter(Boolean);
   if (role === 'tank' || role === 'melee_dps') {
-    /* THE SPELL RULE (lane/c-spell-rule, Tyler 2026-11-21): Cleave merged into Turning Blow (32-2), so the recorded heroes' two-monster
-       button is Turning Blow at 2; the axes lost Power Strike (32-3), so their strike is Rend on its own Rupture runes. */
+    /* THE SPELL RULE (lane/c-spell-rule, Tyler 2026-11-21): Cleave merged into Sweeping Blow (32-2), so the recorded heroes' two-monster
+       button is Sweeping Blow at 2; the axes lost Power Strike (32-3), so their strike is Rend on its own Rupture runes. */
     return [move('challenge'), move('turning_cut', AOE(2)), spell('flame_strike', 'fire', t), spell('rend', 'rupture', t), move('power_strike'),
       move('mend', [{ op: 'lt', value: 50, metric: 'self_hp_pct' }]), ...food];
   }
@@ -73,7 +73,7 @@ export function playedBar(role, o) {
       spell('arcane_barrier', 'earth', 'chalked', [{ op: 'lt', value: 85, metric: 'self_hp_pct' }]), ...food];
   }
   if (role === 'healer') {
-    /* (the recorded Undertow slot is gone with the move, cut 2026-12-05: Green Sickness carries the alone rule, 23-spell-audit.md section 4) */
+    /* (the recorded Undertow slot is gone with the move, cut 2026-12-05: Pestilence carries the alone rule, 23-spell-audit.md section 4) */
     return [spell('green_sickness', 'poison', t, AOE(2)),
       spell('spring_tide', 'water', t, [{ op: 'lt', value: 85, metric: 'party_hp_pct' }, { op: 'eq', value: true, metric: 'in_fight' }, { op: 'gte', value: 30, metric: 'self_mana_pct' }]),
       spell('circle_of_renewal', 'water', t, [{ op: 'gte', value: 2, metric: 'allies_below', subject: 'under_90' }]),

@@ -429,7 +429,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
    limit, end reason or world shape moves. EDGE: the hr-accrue carrying the same catalogue.js right after the apply (the Sell tab's price). */
 /* 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; 23-spell-audit.md section 4: Undertow
    cut into the alone rule): 1138 is APPLIED history and this forward file carries it whole. Only hr_hunt_abilities moves: undertow leaves (a slot
-   naming it is refused by hr_hunt_slot_check, so a stored bar reads without it: 1150-undertow-cut.sql proves it). Green Sickness's alone rule
+   naming it is refused by hr_hunt_slot_check, so a stored bar reads without it: 1150-undertow-cut.sql proves it). Pestilence's alone rule
    (abilities.js aloneHitPm) is the engine's alone and no column here. EDGE: the hr-accrue carrying the same src/core and src/data after 1150. */
 /* 1200-defense-yard-hunt-sessions-catalogue (lane/d-skill-dials, the game designer, 2026-12-10; Tyler 2026-11-18): 1148 carried whole. Only
    hr_training_grounds moves: each ground's xp_per_hour (training.js TRAINING_RATE_PM, Defense 15%). 1201-defense-yard-rate.sql reads it. */

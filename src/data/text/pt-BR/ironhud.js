@@ -182,7 +182,6 @@ export const IRONHUD = {
   when_area: '{n}+ alvos no alcance',
   party_only: 'Só em Grupo',
   yes: 'Sim',
-  ability: 'Habilidade: {skill}',
   stamina: 'Vigor',
   food_used: 'Uso da Comida',
   drink_used: 'Uso da Bebida',

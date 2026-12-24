@@ -13,7 +13,7 @@ const SECRET = 'aaaa.bbbb.cccc'; let next = 900n; const id = () => String(++next
 const ch = (i, name, type, parent_id = null, more = {}) => ({ id: i, name, type, parent_id, topic: null, position: Number(i) - 100, permission_overwrites: [], ...more });
 const S = {
   guild: { id: '1', name: 'Hearthrise', owner_id: '7', features: [], verification_level: 0, premium_tier: 0, mfa_level: 0, default_message_notifications: 0, icon: null,
-    roles: [{ id: '1', name: '@everyone', position: 0 }, { id: '50', name: 'Hearthrise', position: 9, managed: true, tags: { bot_id: '8' } }] },
+    roles: [{ id: '1', name: '@everyone', position: 0 }, { id: '50', name: 'Hearthrise', position: 1, managed: true, tags: { bot_id: '8' } }] },
   channels: [ch('101', 'Text Channels', 4), ch('102', 'general', 0, '101'), ch('103', 'huntera-guild', 0, '101', { permission_overwrites: [{ id: '1', type: 0, allow: '0', deny: '1024' }] }),
     ch('104', 'changelog', 0, '101'), ch('105', 'bug-reports', 0, '101'), ch('106', 'General', 2), ch('107', 'server-hub', 20), ch('108', 'clan-recruitment', 0, '101')],
   messages: { 104: [{ id: '500', type: 0, webhook_id: '9', author: { id: '9', username: 'Changelog' }, content: 'x', timestamp: '2026-12-24T00:00:00Z' }] }, rules: [], emojis: [], onboarding: null,
@@ -34,7 +34,7 @@ const server = http.createServer(async (q, r) => {
   if (k === 'GET /guilds/1') return out(200, S.guild);
   if (k === 'GET /guilds/1/channels') return out(200, S.channels);
   if (k === 'POST /guilds/1/roles') { x = { id: id(), position: 1, ...body }; S.guild.roles.push(x); return out(200, x); }
-  if (k === 'PATCH /guilds/1/roles') return out(200, S.guild.roles);
+  if (k === 'PATCH /guilds/1/roles') return out(400, { message: 'Missing Permissions' });
   if (/^PUT \/guilds\/1\/members\/7\/roles\//.test(k)) return out(204);
   if (k === 'POST /guilds/1/channels') {
     if (body.type === 5 && !S.guild.features.includes('COMMUNITY')) return out(400, { message: 'needs Community' });

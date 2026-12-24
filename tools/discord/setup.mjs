@@ -181,14 +181,15 @@ async function apply() {
   fs.writeFileSync(backup, JSON.stringify({ guild: g, channels: w.channels, huntera, at: new Date().toISOString() }, null, 1));
   console.log(`backup ${backup}`);
 
-  const roles = {}; let made = false;
+  const roles = {};
   for (const r of ROLES) {
     let have = g.roles.find((x) => x.name === r.name && !x.managed);
-    if (!have) { have = await send('POST', `/guilds/${g.id}/roles`, { name: r.name, color: r.color || 0, hoist: !!r.hoist, mentionable: !!r.mentionable, permissions: String(r.perms || 0n) }); made = true; console.log(`role ${r.name}`); }
+    if (!have) { have = await send('POST', `/guilds/${g.id}/roles`, { name: r.name, color: r.color || 0, hoist: !!r.hoist, mentionable: !!r.mentionable, permissions: String(r.perms || 0n) }); console.log(`role ${r.name}`); }
     roles[r.key] = have.id;
   }
-  if (made) await send('PATCH', `/guilds/${g.id}/roles`, ROLES.map((r, i) => ({ id: roles[r.key], position: ROLES.length - i })));
-  await send('PUT', `/guilds/${g.id}/members/${g.owner_id}/roles/${roles.dev}`);
+  // New roles share position 1 with the bot's own, and Discord then ranks the older role higher: the bot first, ours in the order made.
+  // So they are already in order, and moving them would push them above the bot, which Discord refuses.
+  await send('PUT', `/guilds/${g.id}/members/${g.owner_id}/roles/${roles.dev}`).catch((e) => console.log(`give the Developer role by hand: ${e.message}`));
 
   const news = g.features.includes('NEWS'), ids = {};
   for (const [key, x] of want) {

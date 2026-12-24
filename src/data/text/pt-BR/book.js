@@ -210,7 +210,7 @@ export const BOOK = Object.freeze({
   feeds_melee: 'Precisão corpo a corpo e Golpe Máximo',
   trains_ranged: 'Dano com arcos e bestas',
   feeds_ranged: 'Precisão à distância e Golpe Máximo',
-  trains_magic: 'Mana gasta em magias',
+  trains_magic: 'Magias lançadas, contadas pelo custo normal de mana',
   feeds_magic: 'Precisão das magias e Golpe Máximo',
   trains_defense: 'Golpes sofridos usando armadura, contados em dobro ao bloquear com escudo',
   feeds_defense: 'Chance de evitar golpes',

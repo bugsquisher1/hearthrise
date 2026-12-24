@@ -10,7 +10,7 @@ lives as ONE data constant in `src/data/core-model.js` (generated into `hr_hunt_
 | (Level) | not a skill: `player_state.level_xp` | none | kill XP only | `src/core/xp.js` charXpForLevel / charLevelFromXp |
 | `melee` | combat | none | 1.5 XP per HP dealt with a melee weapon | `src/data/skills.js` |
 | `ranged` | combat | none | 1.5 XP per HP dealt with bow / crossbow | same |
-| `magic` | combat | none | mana spent x 1.5 x the ability's multiplier (~1,600 permille); never damage | same |
+| `magic` | combat | none | a cast's written mana cost (whatever a Talent changes) x 1.5 x the ability's multiplier (~1,600 permille); never damage | same |
 | `defense` | combat | none | 0.2 x attacker `level` per blow aimed at an armoured hero (misses count); shield block x2 | same |
 | `prayer` | combat | none | burying (`recipes.js` prayer rites, XP from `PRAYER_BURY`) | same |
 | woodcutting, mining, fishing, farming / cooking, crafting, smithing, runecrafting, stonemason | gather / artisan | 99 | unchanged | same |
@@ -40,8 +40,8 @@ from the pacing dial (`pacing.js PACE_EXEMPT_SKILLS`): the curves were fitted to
 | world event | pays |
 |---|---|
 | `xp` (kill share, xp-share.js) | `fx.addLevelXp` -> `delta.level_xp` (Level only) |
-| `dmg` by a hero on a monster | `FAMILY_SKILL[family]` (melee / ranged) x 1.5 per HP; magic weapons pay through mana spent |
-| `cast` (mana spent) | magic (`magicXpFor`) |
+| `dmg` by a hero on a monster | `FAMILY_SKILL[family]` (melee / ranged) x 1.5 per HP; magic weapons pay through the mana cost of casts |
+| `cast` (its written mana cost) | magic (`magicXpFor`) |
 | `dmg`/`miss` by a monster on an armoured hero | defense = `monsterLevelOf x 200/1000 x (shield block ? 2 : 1)` |
 Monster `level` is data (`src/data/monsters.js`; unplaced by tier T1 5 ... T6 130); placed monsters' kill XP is the
 designer's per-ground factor (x4.5 cellar, x4.7 thicket, x6.4 sewer, x6.6 warrens). `hr_hunt_apply_member` bounds Level XP by

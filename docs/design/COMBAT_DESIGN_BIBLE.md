@@ -36,7 +36,7 @@ The values, ability names, unlock levels, multipliers, and formulas in this docu
 | Combat skill | Identity | Progression rule | Cap |
 |---|---|---|---|
 | Melee | Physical close-range offense and melee weapon proficiency | **OPEN:** exact training event/formula | None (CONFIRMED) |
-| Magic | Shared offensive and restorative spell proficiency | **CONFIRMED:** based on eligible mana spent, with ability-dependent Magic XP weighting | None |
+| Magic | Shared offensive and restorative spell proficiency | **CONFIRMED:** based on the written mana cost of eligible casts (section 5), with ability-dependent Magic XP weighting | None |
 | Ranged | Bow/crossbow and other ranged offense | **OPEN:** exact training event/formula | None |
 | Defense | Defensive effectiveness for any build | **OPEN:** exact training event/formula and effects | None |
 | Prayer | Passive HP/mana regeneration support | **CONFIRMED:** burying or sacrificing bones | None |
@@ -82,13 +82,13 @@ These are naming/role illustrations, **not** an approved spell roster or mana-co
 
 ## 5. Magic XP from mana expenditure
 
-**CONFIRMED** — Magic advances through **mana spent by eligible casts**. Both magical disciplines use the same Magic skill. Melee and Ranged mana-using abilities should **not** grant Magic XP at the same effective rate as dedicated magical builds.
+**CONFIRMED** — Magic advances through **the written mana cost of eligible casts**, whatever a Talent takes off or adds (Tyler 2026-12-24, replacing the 2026-10-15 "mana actually spent" rule). Both magical disciplines use the same Magic skill. Melee and Ranged mana-using abilities should **not** grant Magic XP at the same effective rate as dedicated magical builds.
 
 **PROPOSED initial formula:**
 
-`MagicXP_cast = eligibleManaActuallySpent × baseMagicXPPerMana × ability.magicXpMultiplier`
+`MagicXP_cast = eligibleWrittenMana × baseMagicXPPerMana × ability.magicXpMultiplier`
 
-Compute experience from **server-validated successful casts** and net mana actually consumed. Restoring mana gives no Magic XP. The multiplier is metadata on the ability, not a blanket weapon multiplier.
+Compute experience from **server-validated successful casts** and the cast's written mana, less any mana the cast itself gives back. Restoring mana gives no Magic XP. The multiplier is metadata on the ability, not a blanket weapon multiplier.
 
 ### 5.1 Suggested starting coefficients — PROPOSED / NOT FINAL
 
@@ -110,10 +110,10 @@ Start by evaluating whether typical melee/ranged hunting earns roughly **10–25
 ### 5.3 Anti-abuse and fairness
 
 - Cast validation and XP occur on the authoritative simulation, including offline processing.
-- Mana must actually be deducted. No XP from attempted, invalid, duplicated, or free casts.
+- The hero must be able to pay for the cast. No XP from attempted, invalid or duplicated casts, or from the free casts of a reaction. A cast a Signature pays another way trains as the plain one does.
 - Healing and buffs must satisfy meaningful eligibility rules (e.g., avoid endlessly healing full-HP targets solely for XP).
 - Avoid allowing expensive-cast spam to bypass mana/cooldown constraints.
-- Rune-consuming abilities still receive mana-based Magic XP only for qualifying mana spent; rune cost by itself does not train Magic.
+- Rune-consuming abilities still receive mana-based Magic XP only on the written mana of qualifying casts; rune cost by itself does not train Magic.
 - Mana regeneration, drinks, and Prayer can indirectly increase casting uptime; model their economic and balance effects.
 - Define a deterministic rounding/accumulation rule for fractional XP to prevent losses or rounding exploits (**OPEN**).
 

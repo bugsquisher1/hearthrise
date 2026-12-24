@@ -210,7 +210,7 @@ export const BOOK = Object.freeze({
   feeds_melee: 'Celność wręcz i Maksymalny Cios',
   trains_ranged: 'Obrażenia zadane z łuku lub kuszy',
   feeds_ranged: 'Celność dystansowa i Maksymalny Cios',
-  trains_magic: 'Mana wydana na czary',
+  trains_magic: 'Rzucone czary, liczone według zwykłego kosztu many',
   feeds_magic: 'Celność czarów i Maksymalny Cios',
   trains_defense: 'Ciosy przyjęte w pancerzu, liczone podwójnie przy bloku tarczą',
   feeds_defense: 'Szansa na uniknięcie ciosu',

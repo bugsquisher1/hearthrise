@@ -86,10 +86,10 @@ export default definePack({
       hp: 41, atk: 14, aim: 46, evasion: 14, def: 1, xp: 193, gp: [6, 18], formula: true },
     turncoat_bowman: {
       name: 'Turncoat Bowman', icon: '🏹', tier: 2, level: 29, cls: 'human', family: 'Human', speed: 3400,
-      /* the glass: shoots down from the ledges and falls fast. The longbows, the javelins, the legs and the bodies */
+      /* the glass: shoots down from the ledges and falls fast. The longbows, the legs and the bodies */
       role: 'shooter',
       drops: [{ id: 'bones', everyHours: 0.0866, ch: 0.44, band: 'common' }, { id: 'wolf_pelt', everyHours: 0.13, ch: 0.293, band: 'common' }, { id: 'bowmans_fletching', everyHours: 0.4334, ch: 0.0879, band: 'uncommon' },
-        { id: 'longbow', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'iron_javelin', everyHours: 1.95, ch: 0.0195, band: 'scarce' },
+        { id: 'longbow', everyHours: 1.95, ch: 0.0195, band: 'scarce' },
         { id: 'iron_platelegs', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'studded_pants', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'adept_pants', everyHours: 1.95, ch: 0.0195, band: 'scarce' },
         { id: 'iron_platebody', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'studded_body', everyHours: 1.95, ch: 0.0195, band: 'scarce' }, { id: 'adept_body', everyHours: 1.95, ch: 0.0195, band: 'scarce' }],
       hp: 42, atk: 20, aim: 65, evasion: 15, def: 1, xp: 248, gp: [6, 19], formula: true },
@@ -128,7 +128,7 @@ export default definePack({
     /* BRILL'S CROSSBOW (the designer, 2026-12-13; one-hunt-ladder.md section 4): a named iron crossbow with Bane: Undead (+40%, core-model.js
        MAX_BANE_MULT, the Bramble Blade's grammar), the bow's answer at the Ford, as the Bramble Blade is the sword's on the Glade's vines. Its
        stats are the crossbow's at iron (tools/gen-gear.mjs); never a Trait base (a named piece) */
-    brills_crossbow: { n: 'Brill\'s Crossbow', icon: '🏹', v: 130, type: 'weapon', slot: 'weapon', weaponType: 'ranged', discipline: 'crossbow', twoHanded: true, tier: 2, rarity: 'uncommon',
+    brills_crossbow: { n: 'Brill\'s Crossbow', icon: '🏹', v: 130, type: 'weapon', slot: 'weapon', weaponType: 'ranged', tier: 2, rarity: 'uncommon',
       reqSkill: 'level', reqLv: 10, step: 1, bane: { class: 'undead', mult: 1.4 }, effects: ['bane'] },
   },
   itemText: {

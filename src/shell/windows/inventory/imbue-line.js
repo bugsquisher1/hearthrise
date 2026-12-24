@@ -4,44 +4,52 @@
 //
 // Under the open slot's line (doll.js), for the slot an imbuement's kind sits in (an Edge on the weapon, a Ward on the body, a Leech on the
 // helmet: src/data/imbue-rules.js IMBUE_SLOTS), and only while the server sends the `imbues` section (the `imbuements` switch on):
-//   Imbuement   what the slot wears now, what it does for this hero and its hunted time left (the server's ms_left), or None
-//   a row       each imbuement of this kind the account holds (the bag, then the account's Storage: the verb takes from both), what it
-//               does for this hero, its hours and how many are held or what it replaces, and Imbue at the fee the server quoted (`fees`)
-// The card's numbers are the hero's own at the imbuement's band (shell/imbue-words.js). The press is ONE hr_imbue_apply at the shown fee
-// (src/session/imbue-intents.js); one that replaces a worn imbuement asks first and names the hours lost (21 3.2). Off, with why beside it,
-// while a press is out, the hero's hunt is open (the server answers hunt_open), the slot is bare (no fee: no_piece), the server says the
-// band is past this hero's Level (`wearable`, band_locked) or the purse is short of the fee. The slot shows the new imbuement only from the
-// answer's envelope.
+//   Imbuement   what the slot wears now, what it does for this hero, its hunted time left (the server's ms_left) and whether Storage holds the
+//               next one, or None
+//   a row       each imbuement of this kind the account holds (the bag, then Storage, plain, Fine and Master, or hours saved from a replaced
+//               one): what it does for this hero, the hours the press gives, how many are held, and Imbue
+//   a row       each boss's piece held often enough: the hours it adds to the worn imbuement (IMBUE.extendPieces for extendHours)
+// Nothing is lost by a press: a replaced imbuement's unused hours are saved by the server (`hours`) and the same one adds its hours, so
+// neither asks first. Off, with why beside it, while a press is out, the hero's hunt is open (the server answers hunt_open), the slot is bare
+// (no fee: no_piece) or the server says the band is past this hero's Level (`wearable`, band_locked). The slot shows the new imbuement and
+// its hours only from the answer's envelope.
 // ════════════════════════════════════════════════════════════════════════
-import { IMBUE_RULES, imbueBandOf, imbueItemOf } from '../../../data/imbue-rules.js';
+import { IMBUE, IMBUE_RULES, EXTEND_PIECES, imbueBandOf, imbueItemOf } from '../../../data/imbue-rules.js';
 import { REFUSAL_VERB_WORDS } from '../../../data/refusal-words.js';
+import { lifeMs } from '../../../core/imbue.js';
 import { imbueSectionOf, bagOf, bankOf } from '../../../session/item-sections.js';
 import { huntOf } from '../../../session/hunt-sections.js';
 import { levelOf } from '../../../session/character-sections.js';
-import { applyImbue } from '../../../session/imbue-intents.js';
+import { applyImbue, extendImbue } from '../../../session/imbue-intents.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { hoursWords } from '../../../render/format.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
-import { itemIconHtml } from '../../widgets/bits.js';
+import { itemIconHtml, itemNameFor } from '../../widgets/bits.js';
 import { runIntent } from '../../intent-words.js';
-import { armAsk, askStands, dropAsk } from '../../armed-ask.js';
-import { imbueEffect, imbueHours, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
+
+import { imbueEffect, imbueSlotOf, imbueWornFrom } from '../../imbue-words.js';
 import { t } from '../../../render/player-text.js';
 
 /** The block's skeleton, inside the slot line (doll.js slotLineHtml). */
 export function imbueLineHtml() {
-  return '<div class="hw-imb"><p class="hw-imb-now"><small>' + esc(t('bag.imbue_head')) + '</small><span></span></p><ul class="hw-fits hw-imb-fits"></ul></div>';
+  return '<div class="hw-imb"><p class="hw-imb-now"><small>' + esc(t('bag.imbue_head')) + '</small><span></span></p><p class="hw-imb-note hw-imb-next"></p><ul class="hw-fits hw-imb-fits"></ul></div>';
 }
 
-/* how many of item `id` the account holds where the verb takes from: this hero's bag, then the account's Storage (hr_materials_take) */
-function heldCount(cs, id) {
-  const n = (list) => { const r = (list || []).find((x) => x.id === id); return r ? r.qty : 0; };
-  return n(bagOf(cs)) + n(bankOf(cs));
+const HOUR_MS = 3600000;
+const inList = (list, id) => { const r = (list || []).find((x) => x.id === id); return r ? r.qty : 0; };
+/* how many of item `id` the account holds where the verbs take from: this hero's bag, then the account's Storage (hr_materials_take) */
+const heldCount = (cs, id) => inList(bagOf(cs), id) + inList(bankOf(cs), id);
+
+/* THE HOURS ONE PRESS GIVES (2045-imbue-nine.sql hr_imbue_restock): the saved ones, and under aheadHours of those the best one held on top */
+function givesMs(saved, held, [fine, master]) {
+  if (saved >= IMBUE.aheadHours * HOUR_MS || !held) return saved;
+  return saved + lifeMs(master ? 'master' : fine ? 'fine' : 'plain');
 }
 
 /**
  * What the open slot's block shows: null when it shows nothing (the switch off, a slot no imbuement sits on, nothing worn and nothing held).
- * { worn, list: [{ id, name, band, held, fee, effect, why }] }: `why` the words that hold this row's Imbue off ('' when it may go).
+ * { worn, next, list, more }: `next` whether Storage holds the worn one's next hours, `list` [{ id, name, band, held, saved, gives, fee,
+ * effect, why }], `more` [{ piece, held, why }] the boss pieces; `why` the words that hold a row's press off ('' when it may go).
  */
 export function imbueLineOf(st) {
   const sec = imbueSectionOf(st.cs);
@@ -59,15 +67,19 @@ export function imbueLineOf(st) {
     const why = hunting ? REFUSAL_VERB_WORDS.imbue_apply.hunt_open
       : fee === null ? t('bag.imbue_needs_piece')
         : sec.wearable[id] !== true ? t('bag.imbue_needs_level', { level: imbueWornFrom(id, band) }) : '';
-    return { id, name: IMBUE_RULES[id].name, band, held: heldCount(st.cs, imbueItemOf(id)), fee, effect: imbueEffect(id, band, level), why };
-  }).filter((r) => r.held > 0);
+    const better = sec.made[id] || [0, 0], held = heldCount(st.cs, imbueItemOf(id)) + better[0] + better[1], saved = sec.hours[id] || 0;
+    return { id, name: IMBUE_RULES[id].name, band, held, saved, gives: givesMs(saved, held, better), fee, effect: imbueEffect(id, band, level), why };
+  }).filter((r) => r.held > 0 || r.saved > 0);
   if (!worn && !list.length) return null;
-  return { worn: worn ? { ...worn, effect: imbueEffect(worn.id, worn.band, level) } : null, list };
+  const stored = worn ? inList(bankOf(st.cs), imbueItemOf(worn.id)) + (sec.made[worn.id] || [0, 0]).reduce((a, b) => a + b, 0) + (sec.hours[worn.id] || 0) : 0;
+  const more = !worn ? [] : EXTEND_PIECES.map((piece) => ({ piece, held: heldCount(st.cs, piece), why: hunting ? REFUSAL_VERB_WORDS.imbue_extend.hunt_open : '' }))
+    .filter((r) => r.held >= IMBUE.extendPieces);
+  return { worn: worn ? { ...worn, effect: imbueEffect(worn.id, worn.band, level) } : null, next: stored > 0, list, more };
 }
 
-/* the question a press that replaces asks first: its key holds the slot and the imbuement */
-const askKey = (slot, r) => 'imbue:' + slot + ':' + r.id;
-const askWords = (worn) => t('bag.imbue_ask', { name: worn.name });
+/* a row's second line: the hours the press gives, and what becomes of the one it replaces */
+const noteOf = (worn, r) => (worn && worn.id !== r.id ? t('bag.imbue_replaces', { left: hoursWords(r.gives), name: worn.name, kept: hoursWords(worn.msLeft) })
+  : r.held ? t(worn ? 'bag.imbue_adds' : 'bag.imbue_have', { left: hoursWords(r.gives), count: r.held }) : t('bag.imbue_saved', { left: hoursWords(r.saved) }));
 
 /** Patch the block from the server's sections; it hides itself when imbueLineOf says nothing. */
 export function patchImbueLine(line, st, ctx) {
@@ -75,41 +87,41 @@ export function patchImbueLine(line, st, ctx) {
   const v = imbueLineOf(st);
   cls(box, 'is-on', !!v);
   if (!v) return;
-  const sc = st.sc;
-  text(box.querySelector('.hw-imb-now span'), v.worn ? t('bag.imbue_worn', { name: v.worn.name, effect: v.worn.effect, left: hoursWords(v.worn.msLeft) }) : t('bag.imbue_none'));
-  rows(box.querySelector('.hw-imb-fits'), v.list, {
-    key: (r) => r.id,
-    build: (r) => element(ctx.doc, '<li class="hw-fit" data-imbue="' + esc(r.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, imbueItemOf(r.id)) + '</span>'
-      + '<span class="hw-fit-name"><b>' + esc(r.name) + '</b><small class="hw-fit-delta"></small><small class="hw-imb-note"></small><small class="hw-fit-need"></small></span>'
-      + '<button type="button" class="hh-tool" data-hs-act="imbue" data-imbue="' + esc(r.id) + '"></button></li>'),
+  const sc = st.sc, w = v.worn;
+  text(box.querySelector('.hw-imb-now span'), w ? t('bag.imbue_worn', { name: w.name, effect: w.effect, left: hoursWords(w.msLeft) }) : t('bag.imbue_none'));
+  text(box.querySelector('.hw-imb-next'), w ? t(v.next ? 'bag.imbue_next' : 'bag.imbue_last') : '');
+  const all = v.list.map((r) => ({ key: r.id, act: 'imbue', at: 'data-imbue', id: r.id, icon: imbueItemOf(r.id), name: r.name, effect: r.effect, note: noteOf(w, r), why: r.why, press: t('bag.imbue_plain') }))
+    .concat(v.more.map((r) => ({ key: 'more:' + r.piece, act: 'imbue-more', at: 'data-piece', id: r.piece, icon: r.piece, effect: '', why: r.why, press: t('bag.imbue_add', { hours: IMBUE.extendHours }),
+      name: t('bag.imbue_piece', { n: IMBUE.extendPieces, item: itemNameFor(r.piece, IMBUE.extendPieces) }), note: t('bag.imbue_piece_note', { hours: IMBUE.extendHours, name: w ? w.name : '', count: r.held }) })));
+  rows(box.querySelector('.hw-imb-fits'), all, {
+    key: (r) => r.key,
+    build: (r) => element(ctx.doc, '<li class="hw-fit" ' + r.at + '="' + esc(r.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.icon) + '</span>'
+      + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-imb-note"></small><small class="hw-fit-need"></small></span>'
+      + '<button type="button" class="hh-tool" data-hs-act="' + r.act + '" ' + r.at + '="' + esc(r.id) + '"></button></li>'),
     patch: (li, r) => {
+      text(li.querySelector('b'), r.name);
       text(li.querySelector('.hw-fit-delta'), r.effect);
-      text(li.querySelector('.hw-imb-note'), v.worn ? t('bag.imbue_replaces', { hours: imbueHours(), name: v.worn.name, left: hoursWords(v.worn.msLeft) })
-        : t('bag.imbue_have', { hours: imbueHours(), count: r.held }));
+      text(li.querySelector('.hw-imb-note'), r.note);
       text(li.querySelector('.hw-fit-need'), r.why);
       const b = li.querySelector('button');
-      const asking = !!v.worn && askStands(sc, askKey(sc.slot, r));
-      /* the question itself is the slot line's (armAsk): the button answers it in one word */
-      text(b, asking ? t('controls.sure') : t('bag.imbue_plain'));
-      cls(b, 'is-primary', asking && !r.why);
+      text(b, r.press);
       prop(b, 'disabled', sc.pending || !!r.why);
       attr(b, 'data-off-why', r.why || null);
     },
   });
 }
 
-/** The block's press; true when it was the block's. One that replaces a worn imbuement asks first; the answer
-    is ONE hr_imbue_apply at the server's quote (no fee since 2026-12-23), its words on the slot's line. */
+/** The block's presses; true when one was the block's: ONE hr_imbue_apply at the server's quote (no fee since 2026-12-23), or ONE
+    hr_imbue_extend, its words on the slot's line with the hours the server says are left. */
 export function actImbue(ctx, st, action, el, repaint) {
-  if (action !== 'imbue') return false;
-  const sc = st.sc, slot = sc.slot;
-  const v = imbueLineOf(st);
-  const r = v ? v.list.find((x) => x.id === el.getAttribute('data-imbue')) : null;
-  if (!r || sc.pending || r.why || r.fee === null) return true;
+  if (action !== 'imbue' && action !== 'imbue-more') return false;
+  const sc = st.sc, slot = sc.slot, v = imbueLineOf(st);
+  const more = action === 'imbue-more', id = el.getAttribute(more ? 'data-piece' : 'data-imbue');
+  const r = v ? (more ? v.more.find((x) => x.piece === id) : v.list.find((x) => x.id === id)) : null;
+  if (!r || sc.pending || r.why || (!more && r.fee === null)) return true;
   sc.menu = null;
-  if (v.worn && !askStands(sc, askKey(slot, r))) { armAsk(sc, askKey(slot, r), askWords(v.worn), 'slot'); repaint(); return true; }
-  dropAsk(sc);
   sc.msgAt = 'slot';
-  runIntent(sc, repaint, () => applyImbue(st.account, st.cs, r.id, slot, r.fee), t('bag.imbue_busy'), () => t('bag.imbue_done', { name: r.name, hours: imbueHours() }), st.cs);
+  const done = () => { const now = (imbueSectionOf(st.cs) || { worn: {} }).worn[slot]; return now ? t('bag.imbue_done', { name: now.name, left: hoursWords(now.msLeft) }) : ''; };
+  runIntent(sc, repaint, () => (more ? extendImbue(st.account, st.cs, slot, r.piece) : applyImbue(st.account, st.cs, r.id, slot, r.fee)), t('bag.imbue_busy'), done, st.cs);
   return true;
 }

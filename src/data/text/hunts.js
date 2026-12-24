@@ -113,6 +113,10 @@ export const HUNTS_TEXT = Object.freeze({
   /* THE PAGE IN TABS (?ui=iron, hunt-detail.js ironPageHtml): the tabs, and the Loot tab's two heads (no head repeats its tab) */
   tab_overview: 'Overview',
   tab_creatures: 'Creatures',
+  /* the ground's creatures in one line, and a worn imbuement on the Preparation tab (src/shell/imbue-hints.js) */
+  foes_most: 'Mostly {kinds}.',
+  foes_deal: 'Deals {types} damage.',
+  imbue_idle: '{left}, does nothing here',
   tab_loot: 'Loot',
   tab_prepare: 'Preparation',
   head_gear: 'Equipment',

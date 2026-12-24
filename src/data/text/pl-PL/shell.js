@@ -33,6 +33,7 @@ export const SHELL = {
   slot_takes_over: ': działa teraz miejsce {slot} ({item}).',
   next_used: '. Teraz w użyciu: {item}.',
   and_no_slot_takes_over_hunts_on: ', a żadne miejsce tego nie zastępuje: {name} poluje dalej bez tego.',
+  imbue_ran_out: ', a w Magazynie nie ma następnego. {name} poluje dalej bez tego.',
   s_ran_out: '{name}: skończył się zapas, {item}{next}',
   to: '{skill} z {from} na {to}',
   level_to: 'Poziom z {from} na {level}',

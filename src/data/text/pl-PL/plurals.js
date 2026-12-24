@@ -10,7 +10,7 @@ import { formFor } from '../../lang.js';
 
 /* noun: 'plural after 2 to 4 | plural after 5'. A name already in the plural has itself first. */
 const NOUNS = Object.fromEntries(`
-Popielnik Popielniki Popielników;Torba Torby Toreb;Bilet Bilety Biletów;Gałązka Gałązki Gałązek;Owoc Owoce Owoców;Pióropusz Pióropusze Pióropuszy;Róg Rogi Rogów;Szalik Szaliki Szalików;Wianek Wianki Wianków
+Pogromca Pogromcy Pogromców;Potęga Potęgi Potęg;Brzuch Brzuchy Brzuchów;Oszczędność Oszczędności Oszczędności;Popielnik Popielniki Popielników;Torba Torby Toreb;Bilet Bilety Biletów;Gałązka Gałązki Gałązek;Owoc Owoce Owoców;Pióropusz Pióropusze Pióropuszy;Róg Rogi Rogów;Szalik Szaliki Szalików;Wianek Wianki Wianków
 Amulet Amulety Amuletów;Baryłka Baryłki Baryłek;Beczka Beczki Beczek;Bełty Bełty Bełtów;Bicz Bicze Biczów;Błona Błony Błon;Bożek Bożki Bożków;Butla Butle Butli;Buty Buty Butów;Całun Całuny Całunów
 Cegła Cegły Cegieł;Chityna Chityny Chityny;Chochla Chochle Chochli;Cydr Cydry Cydrów;Czapka Czapki Czapek;Demonozew Demonozewy Demonozewów;Deska Deski Desek
 Dół Doły Dołów;Drąg Drągi Drągów;Drewno Drewna Drewna;Drut Druty Drutów;Drzazga Drzazgi Drzazg;Drzwi Drzwi Drzwi;Dusza Dusze Dusz;Dynia Dynie Dyń

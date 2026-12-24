@@ -123,6 +123,7 @@ function facts(k, R, c, titles) {
   const damage = (n) => t('book.more_damage', { pct: dec(n) });
   const fight = k.el('div', '', k.head(t('book.combat'), t('book.at_depth_1')), k.row(t('book.health'), whole(c.hp), 'hp'), k.row(t('book.max_hit'), whole(c.maxHit), 'hit'), k.row(t('book.speed'), t('book.secs', { n: dec(c.swingMs / 1000) }), 'speed'),
     k.row(t('book.damage_type'), k.elements(c.deals), c.deals.find((d) => d !== 'physical') || 'physical'), c.casts.length > 0 && k.row(t(c.casts.length > 1 ? 'book.abilities' : 'book.ability'), c.casts.join(', '), 'magic'),
+    c.imbues.length > 0 && k.row(t('book.imbues'), c.imbues.join(', ')),
     k.head(t('book.per_kill')), k.row(t('book.xp_hero'), t('book.xp_n', { n: whole(c.xp) }), 'xp'), k.row(t('book.gold_party'), c.gold[0] === c.gold[1] ? gold(c.gold[0]) : t('book.gold_span', { lo: whole(c.gold[0]), hi: whole(c.gold[1]) }), 'gold'), ...titles);
   const lives = k.el('div', '', k.head(t('book.weaknesses')), weapon && k.row(t('book.weapon_' + weapon), damage(c.weak.damagePct), weapon), weapon && k.row('', t('book.more_accuracy', { pct: dec(c.weak.accuracyPct) })),
     ...more.map((e) => k.row(elementName(e.element), damage(-e.pct), e.element)), !weapon && !more.length && k.row(t('book.weaknesses'), t('book.none')),

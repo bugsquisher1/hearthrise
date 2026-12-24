@@ -13,6 +13,7 @@ export const SHELL_TEXT = Object.freeze({
   slot_takes_over: ': slot {slot} ({item}) takes over.',
   next_used: '. {item} is used next.',   // ?ui=iron: its action bar numbers no slot
   and_no_slot_takes_over_hunts_on: ', and no slot takes over: {name} hunts on without it.',
+  imbue_ran_out: ', and Storage has no other. {name} hunts on without it.',
   s_ran_out: '{name}’s {item} ran out{next}',
   out_of_stamina: 'Out of stamina',
   to: '{skill} {from} to {to}',

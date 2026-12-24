@@ -23,6 +23,7 @@ import { breakParts } from '../../../core/break-down.js';
 import { itemName } from '../../widgets/bits.js';
 import { storeSpent } from '../../bag-model.js';
 import { imbueOfItem, imbueSlotOf } from '../../imbue-words.js';
+import { IMBUE, EXTEND_PIECES } from '../../../data/imbue-rules.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
 import { choicesFor, planBlock, planWords } from '../../loot-dispatch.js';
 import { gotoKey } from '../../goto.js';
@@ -99,8 +100,12 @@ export function actsHtml(st, ctx, sub, o) {
     + (why.size ? '<div class="it-why">' + whyRows([...why.values()]).map(([a, b]) => IK.row(a, b, { sub: true })).join('') + '</div>' : '');
 }
 
-/* does the account hold an imbuement for equip slot `slot` (bag or Storage, where hr_imbue_apply takes it from)? Its list is the slot's own, as Change Equipment's is */
-const imbuesFor = (cs, slot) => !!imbueSectionOf(cs) && (bagOf(cs) || []).concat(bankOf(cs) || []).some((x) => { const id = imbueOfItem(x.id); return !!id && imbueSlotOf(id) === slot; });
+/* does the account hold an imbuement for equip slot `slot` (bag or Storage, where hr_imbue_apply takes it from), its saved hours, or boss pieces that add hours to the worn one? Its list is the slot's own, as Change Equipment's is */
+function imbuesFor(cs, slot) {
+  const sec = imbueSectionOf(cs), held = (bagOf(cs) || []).concat(bankOf(cs) || []);
+  return !!sec && (held.some((x) => imbueSlotOf(imbueOfItem(x.id)) === slot || (!!sec.worn[slot] && x.qty >= IMBUE.extendPieces && EXTEND_PIECES.includes(x.id)))
+    || Object.keys(sec.hours).concat(Object.keys(sec.made)).some((id) => imbueSlotOf(id) === slot));
+}
 
 /* a stack that is no gear: its one use (state.js primaryOf), an imbuement's slot */
 function useOf(st, sub, lit, town) {

@@ -148,6 +148,7 @@ export function reportFacts(rep, o = {}) {
   const died = [...new Set((rep.falls || []).filter((x) => x.pm === 0).map((x) => x.name || ''))].slice(0, 4);
   return { word: died.length ? 'near' : riskWord(rep.low ? rep.low.pm : null, rep.close), low, close: rep.close, ...(died.length ? { died } : {}), dry,
     ranOut: RAN_OUT.includes(o.reason) ? o.reason : null, deaths, rules, depth: depthFacts(rep, o),
+    ...(rep.imb && Object.keys(rep.imb).length ? { imb: Object.entries(rep.imb).slice(0, 6) } : {}),
     ...(o.reason === 'fell_back' && rep.falls && rep.falls.length ? { fell: lastFall(rep.falls) } : {}) };
 }
 

@@ -137,6 +137,14 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_item: 'None held',
     insufficient_gold: 'Not enough gold',
   }),
+  /* A boss's pieces for more hours (hr_imbue_extend, 2045-imbue-nine.sql) */
+  imbue_extend: Object.freeze({
+    not_open: 'Imbuements are not open yet',
+    bad_piece: 'This item adds no hours',
+    hunt_open: 'Leave the hunt to add hours',
+    no_imbue: 'Nothing is imbued in this slot',
+    insufficient_item: 'Not enough held',
+  }),
   /* A Temper rank and a re-seat on a gear slot (hr_temper_rank, hr_temper_seat: 1071-tp-im-server.sql, 1130-lever-sweep.sql;
      src/session/temper-intents.js): the server's reasons. A bag and Storage short of the band's salts reads as the server's counts
      (intent-words.js insufficient_item). */

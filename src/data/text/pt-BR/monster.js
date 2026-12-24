@@ -39,6 +39,7 @@ export const MONSTER = {
   resist_axe: 'Machados: −{pct}% de dano',
   resist_ranged: 'Arcos e bestas: −{pct}% de dano',
   resist_magic: 'Magia: −{pct}% de dano',
+  imbues: 'Imbuições Úteis',
   takes: 'Dano Elemental Sofrido',
   takes_all: '100% de Todos os Elementos',
   el_less: '{element} −{pct}%',

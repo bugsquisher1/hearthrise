@@ -186,17 +186,17 @@ function has(words) { const re = any(words); return (/** @type {string} */ s) =>
 /* THE GUIDE'S OWN TERMS that a rule would refuse, exactly as they are capitalized: approved by Tyler on 2026-12-22 (the brief, and the card
    "Update the project's older writing rules and word tests to this guide?"). A term is read out of the line before the rules see it, so the
    rest of the line is still judged and "Gold reserve reached" is still red. A term no rule refuses is red here: the row does nothing. */
-export const APPROVED = Object.freeze(/** @type {[string, string][]} */ ([
+export const APPROVED = Object.freeze(/** @type {[string, string, string?][]} */ ([   // [the term, the rule it is read out of, its language when not English]
   ['Gold Reserve', 'jargon'],
   ['When Stamina or Supplies Run Out', 'question-heading'], ['When Supplies Run Out', 'question-heading'], ['When Stamina Runs Out', 'question-heading'],
   ['Consumed upon death', 'stiff'], ['consumed upon death', 'stiff'],
   ['Servers Online', 'machinery'], ['Servers Offline', 'machinery'], ['Servers Open', 'machinery'], ['Servers are not open yet', 'machinery'],
   ['Your Heroes', 'your-heading'], ['Your Listings', 'your-heading'],
   ['Above Your Level', 'second-person'],   // the owner's own heading on the Hunts window and in the Depth Guide
-  ['Why did we die\\?', 'we-voice'], ['Dlaczego zginęliśmy\\?', 'we-voice'],   // the owner's own name for the button on the Hunt Report (Tyler, 2026-12-24)
+  ['Why did we die?', 'we-voice'], ['Dlaczego zginęliśmy?', 'we-voice', 'pl-PL'],   // the owner's own name for the button on the Hunt Report (Tyler, 2026-12-24)
   ['Your Party Awaits', 'your-heading'],   // the first Hunt Report's heading in the prototype the owner approved for the game (Tyler, 2026-12-22 16:21Z)
 ]));
-const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');
+const APPROVED_RE = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + APPROVED.map(([a]) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}\\p{N}_])', 'gu');
 const plain = (/** @type {string} */ s) => s.replace(APPROVED_RE, '');
 
 /* A line a rule hits that is right as it stands: "<lang> <id>": [rule, why]. A row that hits nothing any more is red. */
@@ -339,9 +339,9 @@ async function selftest() {
     'Recommended Level', 'Heroes in Range', 'Sell Iron Sword for 200 gp?', 'Iron Sword sold for 200 gp.', 'Not enough gold. 1,200 gp short.', 'Consumed · 50% Less XP Lost', 'Reduces damage taken by 2.5% while an enemy is casting a spell against you.',
     'Webs the top of the cistern and waits underneath. Everyone looks up.']) say(!judge([{ lang: 'en', id: 'x', text }], {}).length, 'a line CLAUDE.md §11 or the guide holds up passes every rule: ' + text);
   /* the guide's terms: each passes as the guide writes it, was refused without its row, and shields nothing else in its line */
-  const raw = (rule, text) => /** @type {any} */ (RULES.find((r) => r.id === rule)).hit.en(text, false, 'x');
-  for (const [term, rule] of APPROVED) {
-    say(raw(rule, term) && !judge([{ lang: 'en', id: 'x', text: term }], {}).length, `the guide's "${term}" passes, and ${rule} would refuse it without its row`);
+  const raw = (rule, text, lang) => /** @type {any} */ (RULES.find((r) => r.id === rule)).hit[lang](text, false, 'x');
+  for (const [term, rule, lang = 'en'] of APPROVED) {
+    say(raw(rule, term, lang) && !judge([{ lang, id: 'x', text: term }], {}).length, `the guide's "${term}" passes, and ${rule} would refuse it without its row`);
   }
   for (const [text, rule] of [['Gold reserve reached', 'jargon'], ['Gold Reserve: say when via the server', 'machinery'], ['When supplies run out', 'question-heading'], ['Upon death, a Blessing is consumed.', 'stiff'], ['Your heroes', 'your-heading']])
     say(judge([{ lang: 'en', id: 'x', text }], {}).some((h) => h.rule === rule), `no term shields ${JSON.stringify(text)}`);

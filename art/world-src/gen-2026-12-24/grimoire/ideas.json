@@ -1,0 +1,5 @@
+{
+ "note": "Two more heads the owner likes (2026-12-24: 'i do like the other 2 though so keep those ideas!'), kept for later Grimoire looks. No clips are drawn for either.",
+ "look-hood": { "still": "look-hood.png", "from": "south.png", "settings": "../h1.json gh_hood_61 (edit-image-pro-flash, seed 61), face finished by ../heads.mjs" },
+ "look-crown": { "still": "look-crown.png", "from": "south.png", "settings": "../h1.json gh_crown_62 (edit-image-pro-flash, seed 62), face finished by ../heads.mjs" }
+}

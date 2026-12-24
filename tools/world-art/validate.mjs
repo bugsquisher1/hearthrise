@@ -57,6 +57,22 @@ export function bodyOf(cls, m0) {
   return cls.measure === 'w' ? m.mass.w : cls.measure === 'max' ? Math.max(m.mass.w, m.mass.h) : cls.measure === 'min' ? Math.min(m.mass.w, m.mass.h) : m.mass.h;
 }
 
+/* A BLADE HELD OVER THE HEAD IS NOT BODY (art/chain-scythe-hero 2026-12-24): the mass box drops a thin pole or spear, but a great scythe's blade
+   is wide enough to stay in it, so the Reaper measured its weapon (52 px) and not itself (43). Read only when a character is over its budget: in the
+   columns over the feet, the tallest unbroken run of pixels is the body, and what clear air parts from it is held. A tall body has no such gap. */
+const HEAD_HALF = 4, POLE_COLS = 3; // a pole carried in front of the body joins at most three of those columns to the blade
+/** A character frame's own height, less a weapon clear of its head: at most the mass height, and that when no gap parts the two. */
+export function bodyUnderBlade(m, w, ax, k = 1) {
+  const tops = [];
+  for (let x = Math.max(0, ax - HEAD_HALF * k); x <= Math.min(w - 1, ax + HEAD_HALF * k); x++) {
+    let best = [0, 0], y0 = -1;
+    for (let y = m.box.y0; y <= m.box.y1 + 1; y++) { const on = y <= m.box.y1 && m.mask[y * w + x]; if (on && y0 < 0) y0 = y; if (!on && y0 >= 0) { if (y - y0 > best[0]) best = [y - y0, y0]; y0 = -1; } }
+    if (best[0]) tops.push(best[1]);
+  }
+  const top = tops.sort((a, b) => a - b)[Math.min(POLE_COLS * k, tops.length - 1)] ?? m.mass.y0;
+  return Math.min(m.mass.h, m.mass.y1 - top + 1);
+}
+
 /* A BODY AT REST KEEPS BOTH FEET DOWN (rule [step]; lane/run-in-place 2026-12-08, Tyler on v0.3.4: the town's carter "is just running in
    place"). An upright unit (contact 'unit', measured by its height: a body standing on its legs) whose idle moves one foot STEP_PX or more
    against the other, from the idle's still, marches on the spot, and at rest that reads as a walk cycle with no ground moving under it. Each
@@ -139,8 +155,9 @@ export function validateSprite(sp, grid = GRIDS.base) {
   const refs = referenceFrames(sp.frames).filter((f) => !meas.get(f).empty);
   if (!refs.length) return out;
 
-  const body = median(refs.map((f) => bodyOf(cls, meas.get(f))));
+  let body = median(refs.map((f) => bodyOf(cls, meas.get(f))));
   const lo = cls.body[0] * (1 - TOLERANCE), hi = cls.body[1] * (1 + TOLERANCE);
+  if (body > hi && sp.class === 'character') body = median(refs.map((f) => bodyUnderBlade(meas.get(f), f.img.width, ax, k)));
   if (body < lo || body > hi) out.push({ rule: 'budget', id, detail: `body ${body}px (${cls.measure}), class ${sp.class} allows ${cls.body.join('-')} ±${TOLERANCE * 100}% = ${lo.toFixed(1)}-${hi.toFixed(1)}` });
   const massW = median(refs.map((f) => meas.get(f).mass.w));
   if (cls.maxW && massW > cls.maxW * (1 + TOLERANCE)) out.push({ rule: 'width', id, detail: `mass ${massW}px wide, class ${sp.class} allows ${cls.maxW}` });

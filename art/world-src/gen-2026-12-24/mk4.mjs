@@ -1,0 +1,4 @@
+import { writeFileSync } from 'node:fs';
+const jobs={};
+for(const [d,side] of [['east','right'],['west','left']]) for(const seed of [31,32,33]) jobs[`side-${d}-${seed}`]={path:'/edit-image-pro-flash',body:{image:{$file:`reaper/rot/final/${d}.png`},method:'text',no_background:true,seed,description:`Clean up this pixel art sprite of a grim reaper seen exactly from the side, in profile facing ${side}. Keep the same size, the same feet position, the same colours and the same dark outline. Tall pointed black hood with the bone white skull face looking ${side}, iron shoulder plate, torn black cloak trailing behind. Both iron gauntlets hold one straight unbroken brown scythe pole upright in front of the body, and the wide curved steel scythe blade is fixed to the top of that same pole and points ${side}, curving down over the space in front. A short pale chain hangs from the pole. Nothing else in the picture.`}};
+writeFileSync('r4.json',JSON.stringify(jobs));

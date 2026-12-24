@@ -1,0 +1,9 @@
+import { writeFileSync } from 'node:fs';
+const A='R:/the game/new-weapons/art/world-src/gen-2026-12-14/skins5/';
+const st=(k,v)=>({image:{$file:A+k+'/clean/'+v+'/idle/south/0.png'},size:{width:48,height:48},usage_description:'Match only the pixel art style: the body size in pixels, chunky proportions, clean dark single outline, hard flat shades and camera angle. Do not copy the character, its clothes or its weapon.'});
+const book='A dark sorcerer reading from a HUGE OPEN BOOK. The open book is the main feature: it is held open in front of the chest in both hands, as wide as the shoulders, two bright cream white pages with a dark line down the middle and small lines of black writing, a thick black iron-cornered cover. ';
+const end=' Full body game hero sprite standing still, facing straight toward the viewer, feet at the bottom of the picture, no staff, no weapon. Crisp hard pixels, one dark outline, few flat shades, high contrast. Plain empty background, no glow, no ground shadow.';
+const J=(t,seed,k,v='staff')=>({path:'/create-image-pro-flash',body:{description:book+t+end,image_size:{width:48,height:48},no_background:true,seed,style_image:st(k,v),style_options:{color_palette:false,outline:true,detail:true,shading:true}}});
+const hat='He wears a wide flat black scholar hat, a tall stiff collar, a gaunt pale face with ink-black streaks under the eyes, a long deep plum purple robe with a row of tarnished brass clasps, black gloves.';
+const hood='He wears a deep black hood with only a pale chin and two thin violet eyes showing, a long heavy plum and black robe with wide sleeves, brass chains and wax seals across the shoulders.';
+writeFileSync('g1.json',JSON.stringify({gri_c:J(hat,51,'mosslight_stalker'),gri_d:J(hat,52,'pyre_sworn'),gri_e:J(hood,53,'mosslight_stalker'),gri_f:J(hood,54,'pyre_sworn')}));

@@ -3,7 +3,7 @@
 //
 //   askSales(account)                 hr_buyback_view: the account's last ten lines sold to the Shop in the last hour, or null while the server has none to say
 //                                     [{ sale, item, qty, gold, slot, leftMs, piece: null | a Rare's facts }]
-//   buyBack(account, cs, row)         hr_store_buyback: that line whole, into hero `cs`'s bag, at the price it was sold for; { ok, sales }
+//   buyBack(account, cs, row)         hr_store_buyback: that line whole, into hero `cs`'s bag, at the price it was sold for; { ok, sales, stored: it went to Storage }
 // The client names the sale and the item. The count and the price are the server's own journal's; the answer is the hero's envelope and the list left.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
@@ -37,7 +37,7 @@ export function buyBack(account, cs, row) {
   return askVia(cs, 'store_buyback', async () => {
     const ans = await account.server.rpc('hr_store_buyback', { p_slot: cs.slot, p_sale: row.sale, p_item: row.item, p_idem: globalThis.crypto.randomUUID() });
     const b = ans && isObj(ans.body) ? ans.body : {};
-    if (ans && ans.ok && b.ok === true) { if (cs.status !== 'closed') await cs.load(b); return { ok: true, sales: salesOf(b.sales) }; }
+    if (ans && ans.ok && b.ok === true) { if (cs.status !== 'closed') await cs.load(b); return { ok: true, sales: salesOf(b.sales), stored: isObj(b.stored) }; }
     const r = refusalOf(ans || {});
     await afterRefusal(cs, ans);
     return Object.assign(r, { verb: r.verb || 'store_buyback' });

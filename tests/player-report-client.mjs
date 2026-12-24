@@ -22,6 +22,8 @@
 //          local-world screenshots: two reports, an empty list)
 //   PRC-7  a Stop, Mute, Ban or Rename waiting on its confirm ends when another hero is looked at: the next press acts on nobody
 //          else, and a confirm answered at once reaches the hero it named
+//   PRC-8  Report on another player, or again on one already reported, opens an empty form (no note, no Block tick) in both drawings; a
+//          chat line once sent stays sent, and a late answer leaves the next player's note alone
 // ci-step: client-guards | Report a player - the menu entry, the server's own line, one intent, the Game Master's asks
 // ci-run: node tests/player-report-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-report-client.mjs --mutate
@@ -65,6 +67,12 @@ const MUTANTS = [
   ['own-open', 'src/shell/windows/game-master-body.js',
     "'disabled', st.pending || r.own || r.status === 'closed');",
     "'disabled', st.pending || r.status === 'closed');"],
+  ['form-kept', 'src/shell/windows/report-player.js',
+    "f.state === 'sent' && !!r && !r.line;",
+    "false;"],
+  ['note-kept', 'src/shell/windows/report-player.js',
+    "prop(noteIn(root), 'value', ''); prop(blockIn(root), 'checked', false);",
+    ""],
   ['shared-class', 'src/shell/windows/game-master-body.js',
     '<ul class="gm-reports"></ul>',
     '<ul class="gm-list gm-reports"></ul>'],
@@ -204,6 +212,51 @@ async function rules(base) {
     }
     return true;
   });
+  await t('PRC-8', async () => {
+    const RP = await import(u('src/shell/windows/report-player.js')), NEW = await import(u('src/shell/windows/small-iron/report.js'));
+    /* one stand-in per selector, in both drawings */
+    const stage = () => {
+      const at = {};
+      const node = () => { const a = {}; return { a, value: '', checked: false, textContent: '', innerHTML: '', isConnected: true, classList: { toggle() {}, contains: () => false },
+        getAttribute: (k) => (k in a ? a[k] : null), setAttribute: (k, v) => { a[k] = v; }, removeAttribute: (k) => { delete a[k]; }, hasAttribute: (k) => k in a, contains: () => false }; };
+      const find = (s) => { const k = /note/.test(s) && /rp/.test(s) ? 'note' : /block-on/.test(s) ? 'block' : s; if (s === '.sm-host') return null; return at[k] || (at[k] = Object.assign(node(), { querySelector: find, querySelectorAll: () => [] })); };
+      const body = Object.assign(node(), { querySelector: find, querySelectorAll: () => [] });
+      return { body, host: { firstChild: body, querySelector: find }, find };
+    };
+    const target = (id, line = null) => RT.reportTargetOf({ kind: 'player', id, name: 'Kell', slot: 1, line });
+    const play = () => {
+      let hold = null;
+      const srv = fakeServer((name) => (name === 'hr_report_player' ? (hold ? hold.then(() => ({ ok: true })) : { ok: true }) : { ok: false }));
+      const social = { reporting: null, blocks: { has: () => false, set: async () => ({ ok: true }) }, chat: { lines: () => [] }, whispers: { lines: () => [] } };
+      const ctx = { doc: null, account: { server: srv, social }, character: { slot: 0 } };
+      const s = stage();
+      const press = (id, line) => { social.reporting = target(id, line); RP.renderReportPlayer.patch(s.body, ctx); };
+      const state = () => s.find('.rpp').getAttribute('data-state');
+      const fill = () => { RP.renderReportPlayer.act(ctx, s.body, 'report-reason', { type: 'change' }, { value: 'spam' }); s.find('note').value = 'at it again'; s.find('block').checked = true; };
+      const send = () => RP.renderReportPlayer.act(ctx, s.body, 'report-send', { type: 'click' }, null);
+      const wait = () => new Promise((r) => setTimeout(r, 10));
+      return { s, press, state, fill, send, wait, hold: (p) => { hold = p; } };
+    };
+    const w = play();
+    w.press(THEM); w.fill(); w.press(ME);
+    if (w.s.find('note').value || w.s.find('block').checked) return 'the note and the Block tick for one player stayed for the next';
+    w.fill(); w.send(); await w.wait();
+    if (w.state() !== 'sent') return 'HARNESS: the report reads ' + w.state();
+    w.press(ME);
+    if (w.state() !== 'edit' || w.s.find('block').checked) return 'a second report on the same player opens ' + w.state();
+    w.press(ME, { kind: 'chat', id: LINE }); w.fill(); w.send(); await w.wait(); w.press(ME, { kind: 'chat', id: LINE });
+    if (w.state() !== 'sent') return 'a chat line reported twice opens ' + w.state();
+    let open; w.hold(new Promise((r) => { open = r; }));
+    w.press(THEM); w.fill(); w.send(); w.press(ME); w.fill(); open(); await w.wait();
+    if (w.s.find('note').value !== 'at it again') return 'a report answered late emptied the next player\'s note';
+    /* the new drawing empties by the form's own number, not by the player */
+    const s = stage(), draw = (n) => NEW.patchReport(s.host, { doc: { querySelectorAll: () => [] }, account: { server: fakeServer(() => ({ ok: false })) }, character: {} },
+      { social: { blocks: { has: () => false }, inspected: null, chat: { lines: () => [] } }, r: target(THEM), f: { key: 'same', n, reason: null, state: 'edit', said: '', seen: null } }, () => {});
+    draw(1); s.find('note').value = 'x'; s.find('block').checked = true; draw(1);
+    if (s.find('note').value !== 'x') return 'the new drawing empties a note while it is written';
+    draw(2);
+    return (!s.find('note').value && !s.find('block').checked) || 'the new drawing keeps the last report\'s note';
+  });
   return fails;
 }
 
@@ -229,5 +282,5 @@ if (argv.includes('--mutate')) {
 }
 const fails = await rules(ROOT);
 if (fails.length) { console.log('player-report-client: RED\n  ' + fails.join('\n  ')); process.exit(1); }
-console.log('player-report-client: PRC-1..PRC-7 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks, one class per patched element, a confirm bound to its hero)');
+console.log('player-report-client: PRC-1..PRC-8 green (the server\'s reasons, Report on others only, the line id carried, one intent with no text, the Game Master\'s asks, one class per patched element, a confirm bound to its hero, a fresh form a report)');
 process.exit(0);

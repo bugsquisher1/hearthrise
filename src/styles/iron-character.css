@@ -34,7 +34,7 @@
 :root[data-ui="iron"] .hs-win[data-hs-win="character"] > .hs-win-body > :not(.ic) { flex: none; }
 :root[data-ui="iron"] .ic { flex: 0 1 auto; height: calc(262 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-panes { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-:root[data-ui="iron"] .ic-pane { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .ic-pane { flex: 1; min-height: 0; overflow: hidden auto; }
 :root[data-ui="iron"] :is(.ic-top, .ic-foot) { flex: none; }
 
 /* ── THE TOP: the tabs, then the account's heroes. The one shown is lit by its own hearth ── */
@@ -156,7 +156,7 @@
 
 /* ── OUTFIT: the look tried on, the wardrobe, its facts and dyes ── */
 :root[data-ui="iron"] .ic-outfit { display: grid; grid-template-columns: var(--ic-doll) minmax(0, 1fr) calc(118 * var(--m-tp)); column-gap: var(--ic-gap); height: 100%; }
-:root[data-ui="iron"] .ic-outfit > * { min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .ic-outfit > * { min-height: 0; overflow: hidden auto; }
 :root[data-ui="iron"] .ic-outfit > .ic-b { display: flex; flex-direction: column; overflow: hidden; }
 :root[data-ui="iron"] .ic-outfit .ic-doll { height: calc(126 * var(--m-ap)); }
 :root[data-ui="iron"] .ic-turn { display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--m-ap)); }
@@ -164,7 +164,7 @@
 :root[data-ui="iron"] .ic-find > .ik-search { flex: 1; min-width: 0; }
 :root[data-ui="iron"] .ic-check { flex: none; display: flex; align-items: center; gap: calc(3 * var(--m-ap)); cursor: pointer; color: var(--k-label); }
 :root[data-ui="iron"] .ic-looks { display: grid; grid-template-columns: repeat(auto-fill, calc(38 * var(--m-ap))); gap: calc(3 * var(--m-ap)); flex: 0 1 auto; min-height: 0; margin: 0; padding: var(--m-ap); overflow-y: auto;
-  list-style: none; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+  list-style: none; }
 :root[data-ui="iron"] .ic-card { position: relative; display: block; box-sizing: border-box; width: calc(38 * var(--m-ap)); height: calc(42 * var(--m-ap)); padding: 0; overflow: hidden; background: none; cursor: pointer; }
 :root[data-ui="iron"] .ic-card > canvas { position: absolute; left: 50%; top: 50%; width: calc(42 * var(--m-ap)); height: calc(45 * var(--m-ap)); transform: translate(-50%, -50%); }
 :root[data-ui="iron"] .ic-card.is-locked > canvas { filter: brightness(.92) saturate(.2); }

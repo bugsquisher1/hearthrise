@@ -52,6 +52,8 @@
 //   HU-22 a Start that puts better gear on the party's heroes first says whom and how many pieces: they come out of another hero's bag (awkward moments B5)
 //   HU-11 on Preparation a hero's Food and Drink each say what one restores, on the cell and in its tooltip (owner 2026-12-22): the engine's own number for
 //         the picked ground and the hero's Level, so it is the action bar's in the hunt (H149: +96 here, +74 there); HU-20 reads the same on Automatic Purchases
+//   HU-28 the scroll bar (owner 2026-12-23: "i didnt even notice the scroll bar"): no sheet of the new look draws its own, it stands out from its slot and the page, dark
+//         and paper, and is 10 px wide; at 1366x641 (a browser on a small laptop) what a hero does after the hunt is in view on Preparation with no scroll, and the arrow lies on the page's cut edge
 //   HU-8  the switch off: the live window, and the new stylesheet never asked for
 // Exit: 0 green · 1 a rule failed · 2 harness error.
 // site-ui: today (its pages that name no look read the switch off; every page of the new look picks it by itself)
@@ -60,7 +62,7 @@
 // ci-run: node tools/mutant-gate.mjs node tests/hunts-iron.mjs --mutate
 // mutant-anchors: src/styles/hunts-iron.css src/shell/windows/depth-bits.js src/shell/windows/hunts.js src/shell/windows/hunt-facts.js src/shell/windows/hunts-depth.js src/shell/windows/hunt-map.js src/shell/windows/hunt-iron-prep.js src/data/shell-windows.js src/shell/loot-odds.js src/shell/ground-danger.js src/shell/go-ask.js src/shell/windows/hunt-compare.js src/session/carry-on-intents.js src/shell/party-end-lines.js src/shell/window-fit.js
 // ════════════════════════════════════════════════════════════════════════
-import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, cpSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -79,7 +81,8 @@ const SIZES = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }, { wi
 const stepOf = (hunt, depth) => Array.from({ length: DANGER_GROUNDS[hunt].topStep + 1 }, (_, s) => s).find((s) => depthAt(hunt, s) === depth);
 
 /* a party of Level 28s with one ground hunted; `now`: the hunt the hero is on by itself, `risk` the Risk it holds */
-const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', home = null, theirs = null } = {}) => (e) => {
+const account = ({ risk = 'steady', now = null, level = 28, deep = 0, name = 'Aldric', alone = false, dry = false, events = false, paid = null, worn = '', home = null, theirs = null, after = false } = {}) => (e) => {
+  if (after) Object.assign(e, { hunt_after: { choice: 'job', skill: null, grace_s: 60, job: { kind: 'trade_job', id: 'shaft_b0', left: 20 }, now: null, last: null }, company: { wear_upgrades: true, keep_going: false, if_one_falls: 'all_home', heroes: 4 } });
   if (!now) for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete e[k];
   const kit = [[name, 'sword', 'damage'], ['Brannoc', 'shield', 'tank'], ['Maela', 'staff', 'healer'], ['Tamsin', 'bow', 'damage']];
   e.level = level; e.gold = 48200; e.skills.level = charXpForLevel(level);
@@ -190,6 +193,11 @@ async function pure(base = ROOT) {
   const seats = [0, 1, 2, 3].map((seat) => ({ seat, name: 'H' + seat, level: 5 })), party = { id: 'p', isLeader: true, me: 0, seats };
   const asks = (o) => enterAskOf({ ...far4, party, ...o });
   if (asks({}) || !asks({ compared: false }) || !asks({ own: 3 }) || !asks({ full: [{ name: 'H1', used: 97, cap: 100 }] }) || !asks({ party: { ...party, seats: seats.map((x) => (x.seat === 3 ? { ...x, away: true } : x)) } })) bad('HU-18', 'what the comparison\'s press still asks', [asks({}), asks({ compared: false }), asks({ own: 3 })]);
+  /* HU-28: one bar for every window of the new look: a sheet that names its own colors or width takes the whole bar back to the browser's thin one */
+  for (const f of readdirSync(join(base, 'src/styles')).filter((x) => x.endsWith('.css') && x !== 'iron.css')) {
+    const own = readFileSync(join(base, 'src/styles', f), 'utf8').match(/[^\n]*data-ui="iron"[^\n]*scrollbar-(?:color|width: thin)[^\n]*/g);
+    if (own) bad('HU-28', f + ' draws a scroll bar of its own', own.map((l) => l.slice(0, 80)));
+  }
   const { dressedLine } = await imp('src/shell/party-end-lines.js'), four = { character: (n) => (n < 3 ? { read: (k) => (k === 'name' ? 'Hero ' + n : null) } : null) };
   const wore = [[], ['iron_sword', 'iron_helmet'], ['leather_body'], ['iron_boots']].map((w, slot) => ({ slot, wore: w })), said = [dressedLine(four, wore, true), dressedLine(four, wore.slice(0, 1), true), dressedLine(four, wore, false)];
   if (!said[0] || said[0].text !== 'Hero 1 and Hero 2: Equipped 3 pieces' || said[1] || said[2]) bad('HU-22', 'what a Start put on the party', said);
@@ -200,7 +208,7 @@ const ONLY = process.argv.includes('--only') ? { rules: process.argv[process.arg
 async function checks(overrides, shots, opts) {
   return pageRun(overrides, shots, ONLY ? Object.assign({}, opts, ONLY) : opts, () => pure(), async ({ fails, open, shot, runs }) => {
     const show = async (viewport, o) => {
-      const at = await open({ viewport, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o) });
+      const at = await open({ viewport, bars: !!o.bars, shippedFonts: true, before: async (p) => { await iron(p); if (o.lang) await p.addInitScript((l) => localStorage.setItem('hr.lang', l + '@1'), o.lang); }, mutateEnv: account(o) });
       if (o.answer) at.s.answer = Object.assign({}, at.s.answer, o.answer);
       const ok = at.up && await openWin(at.page, 'h', 'hunts') && await drawn(at.page);
       return Object.assign(at, { ok });
@@ -726,6 +734,25 @@ async function checks(overrides, shots, opts) {
       if (!/1,240 gp\/h$/.test(cost[0] || '')) fails.push('HU-10 the supply cost reads ' + JSON.stringify(cost));
       await done('HU-10', it);
     }));
+    if (runs('HU-28')) {
+      const it = await show({ width: 1366, height: 641 }, { bars: true, after: true }), { page } = it;
+      if (!it.ok || !(await pick(page, 'mosslight_glade'))) fails.push('HU-28 CONTROL: the window did not open');
+      else {
+        await page.click(W + '[data-hs-act="hd-tab"][data-tab="prepare"]');
+        await page.waitForTimeout(400);
+        const r = await page.evaluate((w) => {
+          const page = document.querySelector(w + '.hw-hd-page'), box = page.getBoundingClientRect(), sel = page.querySelector('.hw-after-pick').getBoundingClientRect(), arrow = document.querySelector(w + '.hf-more').getBoundingClientRect();
+          const lum = (c) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+          const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); }, root = getComputedStyle(document.documentElement), k = (n) => root.getPropertyValue(n).trim();
+          const thumb = getComputedStyle(page, '::-webkit-scrollbar-thumb').backgroundColor, own = getComputedStyle(page), bed = getComputedStyle(page, '::-webkit-scrollbar-track').backgroundColor;
+          return { over: page.scrollHeight > page.clientHeight + 2, bar: page.offsetWidth - page.clientWidth, after: sel.height > 0 && sel.top >= box.top && sel.bottom <= box.bottom + 1, edge: Math.abs(arrow.top - box.bottom), wide: arrow.width >= box.width - 1,
+            ours: own.scrollbarWidth === 'auto' && own.scrollbarColor === 'auto', slot: ratio(thumb, bed), dark: ratio(thumb, k('--k-body')), paper: ratio(k('--m-ink-2'), k('--m-paper-3')) };
+        }, W);
+        await shot(page, 'hunts-iron-scroll-bar');
+        if (!r.over || !r.ours || r.bar !== 10 || !r.after || r.edge > 1 || !r.wide || r.slot < 6 || r.dark < 4.5 || r.paper < 3) fails.push('HU-28 the scroll bar on Preparation ' + JSON.stringify(r));
+      }
+      await done('HU-28', it);
+    }
     if (runs('HU-23')) {
       const odds = [];
       for (const events of [false, true]) {
@@ -812,6 +839,9 @@ const MUTANTS = [
   ['HU-12 the ask says the warning again', 'src/shell/windows/hunts.js', 'own: uiIron(ctx.doc) ? sends.length : 0', 'own: 0'],
   ['HU-13 what Bold costs moves the plates', 'src/styles/hunts-iron.css', '.is-iron .hf-risks { display: grid;', '.is-iron .hf-pen:not([hidden]) ~ .hf-risks { margin-bottom: calc(20 * var(--m-ap)); } :root[data-ui="iron"] .is-iron .hf-risks { display: grid;'],
   ['HU-13 the page is cut wherever it ends', 'src/shell/windows/hunt-facts.js', 'if (end > lim * FULL) page.style.maxHeight', 'if (false) page.style.maxHeight'],
+  ['HU-28 the scroll bar is lost in the page', 'src/styles/iron.css', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-bronze);', ':root[data-ui="iron"] ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 1px solid var(--k-void); background: var(--k-groove);'],
+  ['HU-28 a window draws its own bar', 'src/styles/hunts-iron.css', '.is-iron .hw-hd-page { overflow-x: hidden;', '.is-iron .hw-hd-page { scrollbar-width: thin; overflow-x: hidden;'],
+  ['HU-28 what a hero does after the hunt waits under the scroll', 'src/shell/windows/hunt-iron-page.js', "pane('prepare', prepHtml(afterHtml())", "pane('prepare', prepHtml() + afterHtml()"],
   ['HU-13 the arrow never shows', 'src/styles/hunts-iron.css', '.is-iron .is-more .hf-more { display: grid;', '.is-iron .is-more .hf-more { display: none;'],
   ['HU-3 Bold keeps its costs to itself', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, false);'],
   ['HU-3 every Risk shows what a death takes', 'src/shell/windows/hunt-facts.js', "patchPenalty(det, pen, all.risk === 'bold');", 'patchPenalty(det, pen, true);'],

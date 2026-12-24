@@ -56,7 +56,7 @@
 :root[data-ui="iron"] .cfa-tabs > .ik-tabs { border-bottom: 0; }
 :root[data-ui="iron"] .cfa-tabs > .cfa-all { margin-left: auto; }
 :root[data-ui="iron"] .cfa :is(.cfa-all, .cfa-add) { font: 700 var(--t-micro)/1.2 var(--f-label); letter-spacing: .05em; white-space: nowrap; }
-:root[data-ui="iron"] .cfa-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px 6px 4px 0; cursor: default; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .cfa-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px 6px 4px 0; cursor: default; }
 :root[data-ui="iron"] .cfa-list > .ik-sec { margin: 5px 0 2px; }
 :root[data-ui="iron"] .cfa-list > .ik-sec:first-child { margin-top: 0; }
 :root[data-ui="iron"] .cfa-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
@@ -145,7 +145,7 @@
 :root[data-ui="iron"] .cfa-name { position: absolute; left: 92px; right: 6px; top: 0; bottom: 6px; display: flex; flex-direction: column; justify-content: center; }
 :root[data-ui="iron"] .cfa-name > b { font: 700 var(--t-body)/1.15 var(--f-display); color: var(--k-value); text-shadow: 0 1px 0 var(--k-void), 0 0 4px var(--k-void); }
 :root[data-ui="iron"] .cfa-name > span { font: 500 var(--t-micro)/1.2 var(--f-ui); color: var(--k-label); text-shadow: 0 1px 0 var(--k-void); }
-:root[data-ui="iron"] .cfa-facts { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--k-bronze-dd) var(--k-void); }
+:root[data-ui="iron"] .cfa-facts { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 :root[data-ui="iron"] .cfa-facts > .ik-row { gap: 10px; padding: 0; font: 500 var(--t-small)/1.3 var(--f-ui); font-variant-numeric: lining-nums tabular-nums; }
 :root[data-ui="iron"] .cfa-facts > .ik-row > b { white-space: normal; text-align: right; }
 :root[data-ui="iron"] .cfa-facts > .ik-row.is-sub { padding-left: 12px; }

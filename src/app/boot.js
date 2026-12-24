@@ -60,7 +60,6 @@ import { say, pageLang } from '../data/lang.js';
 import { keepTrying } from '../net/retry.js';
 import { mountSiteNotice, startWith } from './site-notice.js';
 import { lostWords } from '../net/site-status.js';
-import { RETRY_MS, lateImport } from '../utils/late-import.js';
 
 /** When the signed-in account was made (the auth user's created_at), in ms, or null. Display only (the What's new card's fresh line). */
 function createdAtOf(auth) {
@@ -202,18 +201,9 @@ function startApp(win, site) {
     const draw = (to) => {
       if (leaving) G.renderAccountLeaving(to, leaving);
       else if (a.server.banned()) renderBannedNotice(to, { discord: DISCORD });
-      else renderClosedNotice(to, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() });
-    };
-    /* not bought yet (hr_unpaid): what the game costs, in place of the closed notice; its code comes only now */
-    if (a.server.unpaid()) {
-      lateImport(new URL('./unpaid-notice.js', import.meta.url).href + new URL(import.meta.url).search).then((m) => {
-        if (account !== a) return;
-        const sell = (to) => m.renderUnpaidNotice(to, { account: a, discord: DISCORD, reload: () => win.location.reload() });
-        if (d) d.dress(root, sell); else { sell(root); raiseBackdrop(root, win); }
-      }, () => { if (account === a) win.setTimeout(() => { if (account === a) showClosed(); }, RETRY_MS + 200); });
-      return;
-    }
-    if (d && leaving) d.leaving(root, leaving); else if (d) d.dress(root, draw); else { draw(root); raiseBackdrop(root, win); }
+      else renderClosedNotice(to, { id: auth.userId(), discord: DISCORD, win, admission: () => a.admission() }); };
+    if (a.server.unpaid()) G.sellGame(root, d, { account: a, discord: DISCORD, win, here: () => account === a, again: showClosed, raise: raiseBackdrop });
+    else if (d && leaving) d.leaving(root, leaving); else if (d) d.dress(root, draw); else { draw(root); raiseBackdrop(root, win); }
   }
 
   /* THE AUTH SERVER OUT OF REACH WITH A LOGIN KEPT (above): the account screen's card, no form. `retry`: ask again until it answers. */

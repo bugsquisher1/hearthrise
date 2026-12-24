@@ -8,21 +8,23 @@
 import { createHmac, randomBytes } from 'node:crypto';
 
 export const PRETEND_SECRET = 'pretend_' + randomBytes(24).toString('hex');
+/* each mode has a secret of its own, as at the payment company */
+const secretOf = (live) => PRETEND_SECRET + (live ? 'L' : 'T');
 
 /** The Vault a replayed database lacks, holding only the pretend secret (for test messages, and for live ones when a test asks). */
 export const pretendVault = (live = false) => `
 create schema if not exists vault;
 create table if not exists vault.decrypted_secrets (name text primary key, decrypted_secret text);
-insert into vault.decrypted_secrets values ('shop_webhook_secret_${live ? 'live' : 'test'}', '${PRETEND_SECRET}')
+insert into vault.decrypted_secrets values ('shop_webhook_secret_${live ? 'live' : 'test'}', '${secretOf(live)}')
   on conflict (name) do update set decrypted_secret = excluded.decrypted_secret;`;
 
-export function sign(body, { secret = PRETEND_SECRET, at = Date.now() } = {}) {
+export function sign(body, { secret = secretOf(/"livemode":true/.test(body)), at = Date.now() } = {}) {
   const t = Math.floor(at / 1000);
   return `t=${t},v1=${createHmac('sha256', secret).update(t + '.' + body).digest('hex')}`;
 }
 
 const id = (p) => p + '_pretend_' + randomBytes(10).toString('hex');
-const event = (type, object, live) => JSON.stringify({ id: id('evt'), object: 'event', type, livemode: live, data: { object } });
+const event = (type, object, live, at = Date.now()) => JSON.stringify({ id: id('evt'), object: 'event', type, created: Math.floor(at / 1000), livemode: live, data: { object } });
 
 /** The buyer paid `order` ({ id, cents }). `tax` cents were added on top. */
 export function paidEvent(order, { payment = id('pi'), tax = 0, live = false, ...over } = {}) {
@@ -31,8 +33,8 @@ export function paidEvent(order, { payment = id('pi'), tax = 0, live = false, ..
     amount_subtotal: order.cents, amount_total: order.cents + tax, total_details: { amount_discount: 0, amount_tax: tax }, ...over }, live) };
 }
 /** The payment was given back: all of it, or `part` cents. */
-export function refundEvent(payment, cents, { part = null, live = false } = {}) {
-  return event('charge.refunded', { id: id('ch'), object: 'charge', payment_intent: payment, amount: cents, amount_refunded: part ?? cents, refunded: part === null }, live);
+export function refundEvent(payment, cents, { part = null, live = false, at = Date.now() } = {}) {
+  return event('charge.refunded', { id: id('ch'), object: 'charge', payment_intent: payment, currency: 'usd', amount: cents, amount_refunded: part ?? cents, refunded: part === null }, live, at);
 }
 /** The buyer's bank opened a dispute (status needs_response) or closed one (won, lost). */
 export function disputeEvent(payment, status, { dispute = id('dp'), live = false } = {}) {

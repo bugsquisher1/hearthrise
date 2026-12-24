@@ -61,6 +61,11 @@ export const CLIENT_RPCS = Object.freeze({
   hr_account_keep: 'cancel the caller\'s own waiting deletion: a key only',
   hr_account_export: 'the caller\'s own data as the server builds it: no argument',
   hr_boot: 'the page\'s start read and a return\'s read: the roster (every owned slot as hr_load answers it), the open heroes\' push bases (the caller\'s own memo rows) and the social snapshot, in ONE answer; slots only, no value (AccountSession.roster, _back; 1183-boot-one-read.sql)',
+  /* THE PAID SHOP (2141-paid-shop.sql; src/session/paid-shop.js): keyed on auth.uid(). Nothing here buys: an order goes through the Edge's shop-checkout. */
+  hr_shop_state: 'the shop as this account sees it: products, prices, what it owns, its purchases; no argument',
+  hr_shop_premium_start: 'start bought Premium days: a slot for the answer and a key; the server decides how many',
+  hr_shop_show: 'a founder title on or off this hero, or its name on the Founders\' Stone: which of the two, on or off, a key',
+  hr_shop_stone: 'the names on the Founders\' Stone; no argument',
   /* THE GAME MASTER (2027-03-13-gm-tools.sql; src/session/gm-intents.js, loaded only once the server says `gm`): each refuses everyone without the server-written row. */
   hr_gm_online: 'who is online or playing; names, ground or job, Level',
   hr_gm_hero: 'one hero as the server holds it, by a name or an account id and slot',

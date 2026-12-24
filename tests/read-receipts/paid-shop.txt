@@ -1,0 +1,17 @@
+# Lines a reader has passed (tests/read-receipts.mjs). Written by --fold and --sign, never by hand.
+-RNqJ1gz 0IJtFoAL 0eIdxkHY 0jOsjZdS 1CYjP3eZ 2wD-ij6u 3IwO_lWl 3mo5xzou 422GJxtl 4FhOWabM 4V-XCcEW 4qYYZTSR 4qjIxE-c 511NX1iX 59kUsb2p 5OTUkbA4
+5iSxu5hi 5w74emHh 6-I3pyOw 62ngqPXx 6VHeeG5R 6ZNO8QuD 6kk3xk9A 7q3yOcRu 83Df_Lgu 87JJHcVd 8df8uCc6 9AT_0QqQ 9Dq7QJ4G 9UHE-J4D 9vUVdHUM A1d97d74
+AKeSpKhT B1bGELoD B68MnKM2 BGj7Z91T BYXIyu63 BYuGoeGW BkoJPSNh CDEia7eZ CmfEdNJg CsrqNRmd DAdSsepL DI1jDdqk DVUYRqfi Dj4NX7Eg Dzz3yqAO EPeF8rGV
+ERy_Z3cW EUyFokQp EoC7-_sA FZwOZP7c FcxXPCZh FtzGDsGF GBcIYgqu GLvvWUTA GtU5lgry GuhiNT4C HKrpADyn HN_Qrv5m HYQe-uh1 HcjSYUAA IDgr4YhR IciYk5Fq
+Ih-PkTFu InjUHM67 IolhlO-Q IqV6Rkla J7cfMn_G J9Iqwjcg JMEJZmIw JP7y6SRx JRiMQpLr KBVzQP9z KPJ7rA3z LJE9h148 La3sJFqC Lf65cgg1 Lphk6_3F MZLtiseF
+MZvB-q80 MeD18rCh MiVvdrUc N2sRkmP5 N4cJpkTE N_cMSbTy NcvVPJR3 O1JWbFlo OmpLz0D6 OpC-XB1u OpfSSGhT OzcXiagQ PB4LTyQ3 PQ5Dzpv4 PoJXuPrv Q0Z3dpKl
+QGm0SHcV QLyAsDmf Qw24P2NI RJUmvMWE RsAd-dG4 SFynpdI1 STlOByuc T4gPEuAa TE5gGwmQ TLLFv3o8 TNK41KhU TOzgHgPL TaD-5Gbt Tbq7EwJt TcxPQwUT Ti7uTq3_
+ToOWc7iU TsnA1dJI UCofilnj UENkiae2 V5mCYOQS VGjrIIrO VIOAr8y4 VTv4wEjp VmzxlREm W5AmYxtq Wb3wDll6 Wz2G0LFM XX0P31eN Xv2O6yWU XvIVBYc2 XxduodCa
+Y05VVuTE YWdQZTQA YZKWWm84 Yzhww2SZ ZAZMaLdY ZNTNZ5-m ZPEFFJXv Zcs_mO3Z _8FSuDDI _igqyzdZ _jvcUc1n _pt5tprb _taMK5HP aT60-FK7 aVPVXOGq agvUnECm
+bbVaVbAO bpHq_MLv bvdx6w9B cA-j--ID cNQT3gf3 cY071jUJ cdG-lWro cvkq7RLB d7mE85qQ dAGpnGEl dJvcgc9W de2ShdVU dgRcv-DE dhKBI7Fk djPv2dWu eF7Ksou4
+eT0KJxa5 e_Oy7PEE f-Ir0vtG f07yBwZ- f5NXHOYX fl250m-8 fxABfw9G gAmOJ-pl gzD4SV8o h6onAIKX hOoUYtdg hmk3mWY7 iBz0aIax iDx-lgOx i__YwD5T ifJ3Bnao
+j258YdmV j_qyQgOD ji-okDhq jrKbe4gd kD25Ia-j kW_9ZZR3 kbkJTLMx kja4b3l0 l8g2ZVZo lGo_1_7r lNIaFxZX lPib9QYL liEjmwsx mFDWhJsi mIp0Cf82 mZLCFZKt
+m_pDK-FJ mupRgZq2 nA7GrTBS nPXCSzK9 nf_huuW_ oF38glXo owFeJ5BN pOGip2as p_eQqacG pfNGOyxO pmOWWoMq pujCIfc7 qSK3O6bm qX0QhAKA qZEn2wjW qfPCgRMw
+r-wX0bPj r0VUzsrx rBYQRXew rjiAwMTO s1QpnOSG sTKXVHgp sY-r4lkd sbu3hlaA tSzVpFqD ttjJcAfs tvvgzaNZ txTBfb42 u-eL_CbA u8dT2dqb u_agPwr- ueY1_wek
+uxQICmk8 v1VFOWZi vTtzBqFG vmGxBY-D vw6CHb-n w59KvJbW wDqnv7AP wjw0Q4Ga xB4i5jcc xZNWruqr xuDOaktt y0DtkLLg yKwr4PYX yXiZT9_j ysQg8oSW z3s9PMDM
+z7YrtPwy zUueyFda zaIoWOhU zi6qzaLB zjNu9ymf

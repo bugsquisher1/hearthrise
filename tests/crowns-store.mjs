@@ -45,8 +45,9 @@
 //               faction look (the store sells premium rows only and trusts those CHECKs)
 //   CS-JOURNAL  the journal refuses an UPDATE, a DELETE, a TRUNCATE and a row that raises a balance; the book's balance is its journal's
 //               last; no function in any schema names the book, the journal or a kept look (schema or none, any case, a quoted
-//               literal, its source or a SQL-standard body) but hr_crown_store_buy, hr_crowns_view, hr_outfit_owned and
-//               hr_crowns_journal_frozen, and of those only hr_crown_store_buy writes one (insert, update, delete, merge or truncate,
+//               literal, its source or a SQL-standard body) but hr_crown_store_buy, hr_crowns_view, hr_outfit_owned,
+//               hr_crowns_journal_frozen and the paid shop's two readers of a kept look (2141: hr_shop_offers does not sell one
+//               again, hr_shop_recompute leaves it on a hero after a refund), and of those only hr_crown_store_buy writes one (insert, update, delete, merge or truncate,
 //               schema or none, or any dynamic EXECUTE) (S-115 C-1)
 // Exit: 0 green · 1 a red arm or an escaped mutant · 2 a harness problem.
 //
@@ -407,7 +408,7 @@ const ARMS = {
     if (last !== await balance(db, A) || FUND + sum !== await balance(db, A)) p.push(`CS-JOURNAL the book holds ${await balance(db, A)}, its journal's last balance ${last}, the fund plus its movements ${FUND + sum}`);
     /* no other door (S-115 C-1): every function in every schema whose body (its source, or a SQL-standard body, which has none) names
        the book, the journal or a kept look, with its schema or without, in any case, or as a quoted literal (a dynamic statement's
-       'account_crowns'), is one of the four that must; of those only hr_crown_store_buy writes one: an insert, update, delete, merge or
+       'account_crowns'), is one of the six that must; of those only hr_crown_store_buy writes one: an insert, update, delete, merge or
        truncate of it (schema or none), or any dynamic statement (EXECUTE), whose target the text does not show */
     const namers = await q(db, `select n.nspname || '.' || p.proname as fn, b.body from pg_proc p
       join pg_namespace n on n.oid = p.pronamespace
@@ -416,7 +417,7 @@ const ARMS = {
     const BOOK = `(?:(?:"[^"]*"|\\w+)\\s*\\.\\s*)?"?(?:account_crowns|crowns_journal|account_looks)\\b`;
     const WRITE = new RegExp(`\\b(?:insert\\s+into|update|delete\\s+from|merge\\s+into|truncate(?:\\s+table)?(?:\\s+[^;]*?,)?)\\s+(?:only\\s+)?${BOOK}|\\bexecute\\b`, 'i');
     const named = namers.map((r) => r.fn).sort();
-    const want = ['public.hr_crown_store_buy', 'public.hr_crowns_journal_frozen', 'public.hr_crowns_view', 'public.hr_outfit_owned'];
+    const want = ['public.hr_crown_store_buy', 'public.hr_crowns_journal_frozen', 'public.hr_crowns_view', 'public.hr_outfit_owned', 'public.hr_shop_offers', 'public.hr_shop_recompute'];
     if (JSON.stringify(named) !== JSON.stringify(want)) p.push('CS-JOURNAL the functions that name the book are ' + JSON.stringify(named) + ', want exactly ' + JSON.stringify(want));
     const writers = namers.filter((r) => WRITE.test(r.body)).map((r) => r.fn).sort();
     if (JSON.stringify(writers) !== JSON.stringify(['public.hr_crown_store_buy'])) p.push('CS-JOURNAL the functions that write the book are ' + JSON.stringify(writers) + ', want only public.hr_crown_store_buy');

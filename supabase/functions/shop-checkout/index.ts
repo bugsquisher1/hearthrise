@@ -2,9 +2,9 @@
 //   POST /functions/v1/shop-checkout   (verify_jwt = true)   { product, cents, agree, idem } -> { ok, url, order } or the refusal
 // Its payment keys are Edge secrets, SHOP_PAY_KEY_TEST and SHOP_PAY_KEY_LIVE: never in the repository, an answer or a log line.
 import { checkout } from './checkout.js';
-import { withCors } from '../hr-accrue/cors.js';
-import { projectApiKey } from '../bug-report-bridge/api-key.js';
-import { readText } from '../shop-webhook/relay.js';
+import { withCors } from './cors.js';
+import { projectApiKey } from './api-key.js';
+import { readText } from './read-text.js';
 
 Deno.serve(withCors(async (req: Request): Promise<Response> => {
   const say = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });

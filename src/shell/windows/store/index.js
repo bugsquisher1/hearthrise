@@ -32,7 +32,7 @@ const startable = (p) => (p.days >= 2 * PREMIUM_START_DAYS ? PREMIUM_START_DAYS 
 function premiumHtml(store, sc) {
   const shop = store.shop, p = shop.premium, hours = (ms) => t('store.hours', { n: ms / 3600000 }), offer = offerOf(shop, BLOCK.id), n = startable(p);
   const status = p.free_now ? t('store.free_now') : p.until ? t('store.active_until', { date: localDay(Date.parse(p.until)) }) : t('store.not_active');
-  return '<div class="st-page-two"><div>' + IK.sec(t('store.premium')) + IK.row(t('store.status'), status, { tone: p.until || p.free_now ? 'gain' : '', cls: 'is-long' }) + IK.row(t('store.unstarted'), days(p.days))
+  return '<div class="st-page-two"><div>' + IK.sec(t('store.premium')) + IK.row(t('store.status'), status, { tone: p.until || p.free_now ? 'gain' : '', cls: 'is-long' }) + IK.row(t('store.unstarted'), days(p.days)) + (p.used ? IK.row(t('store.used'), '\u2212' + days(p.used)) : '')
     + (n > 0 && !p.free_now ? '<div class="st-acts">' + IK.btn(t('store.start', { count: n, n: whole(n) }), { act: 'st-start', primary: true, off: sc.pending }) + '</div>' : '') + '</div>'
     + '<div>' + IK.sec(t('store.includes')) + IK.row(t('store.stamina'), hours(STAMINA_MAX_MS.premium)) + IK.row(t('store.store_looks'), t('store.all_looks')) + IK.row(t('store.analyzer'), t('store.analyzer_v')) + IK.row(t('store.used_by'), t('store.every_hero')) + '</div>'
     + (offer ? '<div>' + IK.sec(nameOf(BLOCK.id)) + (asking(store, sc) ? '' : IK.row(t('store.price'), usd(offer.cents), { tone: 'gold' }) + termsRows()) + '<div class="st-foot">' + sellHtml(store, sc, BLOCK.id, t('store.buy', { price: usd(offer.cents) })) + '</div></div>' : '') + '</div>';
@@ -58,7 +58,7 @@ function stoneHtml(sc) {
 const STATES = Object.freeze({ paid: 'store.paid', refunded: 'store.refunded', disputed: 'store.disputed', unusable: 'store.returned' });
 function logHtml(shop) {
   if (!shop.log.length) return '<p class="st-none">' + esc(t('store.log_none')) + '</p>';
-  return '<table class="st-log"><thead><tr>' + ['date', 'item', 'price', 'state'].map((k) => '<th scope="col">' + esc(t('store.' + k)) + '</th>').join('') + '</tr></thead><tbody>'
+  return '<table class="st-log"><thead><tr>' + ['store.date', 'store.item', 'store.price', 'store.state'].map((k) => '<th scope="col">' + esc(t(k)) + '</th>').join('') + '</tr></thead><tbody>'
     + shop.log.map((r) => '<tr data-state="' + esc(r.status) + '"><td>' + esc(localDay(Date.parse(r.at))) + '</td><td>' + esc(nameOf(r.product)) + '</td><td>' + esc(usd(r.cents)) + '</td><td>' + esc(STATES[r.status] ? t(STATES[r.status]) : '') + '</td></tr>').join('') + '</tbody></table>';
 }
 

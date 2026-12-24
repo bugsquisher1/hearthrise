@@ -4,6 +4,7 @@
 // What a look is to the hero on screen is the Wardrobe's own answer (../wardrobe.js lookFacts), and it is worn through the same intent. A look bought or
 // held by a pack is kept by the account for every hero; a hero needs the look's weapon to put it on.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/store.js';
 import { SHOP_LOOKS, SHOP_TIERS, usd } from '../../../data/paid-shop.js';
 import { OUTFITS } from '../../../data/hunt-outfits.js';
 import { OUTFIT_ROWS, VERSION_ROLES, versionRoles } from '../../../data/outfits.js';

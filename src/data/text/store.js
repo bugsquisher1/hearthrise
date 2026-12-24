@@ -30,7 +30,6 @@ export const STORE_TEXT = Object.freeze({
   days: { one: '{n} day', other: '{n} days' },
   title: 'Title',
   looks: 'Looks',
-  looks_n: { one: '{n} look', other: '{n} looks' },
   every_look: 'All {n} looks in the Store',
   name_color: 'Name Color in Chat',
   with_title: 'With the title worn',
@@ -54,7 +53,7 @@ export const STORE_TEXT = Object.freeze({
   included: 'Included',
   sold_out: 'Sold Out',
   ended: 'No Longer Sold',
-  closed: 'Not on Sale',
+  closed: 'Unavailable',
 
   /* buying */
   buy: 'Buy for {price}',
@@ -95,6 +94,7 @@ export const STORE_TEXT = Object.freeze({
   not_active: 'Not Active',
   free_now: 'Free for everyone during the beta',
   unstarted: 'Unstarted Premium',
+  used: 'Premium Used Before Refund',
   start: { one: 'Start {n} Day of Premium', other: 'Start {n} Days of Premium' },
   started: 'Premium started',
   stamina: 'Stamina Limit',

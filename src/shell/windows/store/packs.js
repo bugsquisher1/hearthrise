@@ -2,6 +2,7 @@
 // src/shell/windows/store/packs.js — FOUNDER PACKS: the ladder on the left, each pack's fire taller than the last; the picked pack's looks round the Great
 // Hearth, the hero on screen under its title, and what it holds in rows. A pack owned puts its title on a hero and a name on the Founders' Stone.
 // ════════════════════════════════════════════════════════════════════════
+import '../../../data/text/late/store.js';
 import { NAME_COLOR_FROM_TIER, SHOP_LOOKS, SHOP_TIERS, shopTier, tierLooks, usd } from '../../../data/paid-shop.js';
 import { OUTFITS, OUTFIT_VERSIONS } from '../../../data/hunt-outfits.js';
 import { OUTFIT_ROWS } from '../../../data/outfits.js';
@@ -15,7 +16,7 @@ import { escapeHtml as esc } from '../../../utils/dom.js';
 import { t } from '../../../render/player-text.js';
 import { artNow, wantArt } from '../wardrobe.js';
 import { loadArt } from '../town-iron/brush.js';
-import { days, nameOf, offerOf, sellHtml, soldWords, stateOf, termsRows } from './parts.js';
+import { STATE_WORDS, days, nameOf, offerOf, sellHtml, soldWords, stateOf, termsRows } from './parts.js';
 import { STAGE, paintFlame, playScene } from './scene.js';
 
 export const stageHtml = (plate) => '<div class="st-stage"><canvas class="st-scene" width="' + STAGE[0] + '" height="' + STAGE[1] + '" aria-hidden="true"></canvas>' + plate + '</div>';
@@ -30,7 +31,7 @@ const rungsOf = (shop) => SHOP_TIERS.filter((r) => r.tier > 1 || (shop.tier === 
 
 function rungHtml(shop, row, on) {
   const st = stateOf(shop, row.tier), o = offerOf(shop, row.id), left = !st && o && Number.isInteger(o.left) ? t('store.left_n', { n: whole(o.left) }) : '';
-  const end = st ? '<b class="st-is is-' + st + '">' + esc(t('store.' + st)) + '</b>' : '<b>' + esc(usd(o.cents)) + '</b>';
+  const end = st ? '<b class="st-is is-' + st + '">' + esc(t(STATE_WORDS[st])) + '</b>' : '<b>' + esc(usd(o.cents)) + '</b>';
   return '<button type="button" role="option" class="st-rung' + (on ? ' is-on' : '') + '" aria-selected="' + on + '" data-hs-act="st-pack" data-tier="' + row.tier + '"><canvas class="st-flame" width="36" height="32" data-tier="' + row.tier + '" aria-hidden="true"></canvas>'
     + '<span class="st-rn">' + esc(nameOf(row.id)) + (left ? '<small>' + esc(left) + '</small>' : '') + end + '</span></button>';
 }
@@ -44,7 +45,7 @@ function factsHtml(shop, row, hero) {
   const holds = IK.row(nameOf('game'), t('store.full_game')) + IK.row(t('store.premium'), up && o.days ? '+' + days(o.days) : days(row.days))
     + (row.title ? IK.row(t('store.title'), say(row.title)) : '') + (tierLooks(n).length ? IK.row(t('store.looks'), looksWords(n), { cls: 'is-long' }) : '')
     + (n >= NAME_COLOR_FROM_TIER ? IK.row(t('store.name_color'), '<span data-founder="' + n + '">' + esc(hero) + '</span>', { html: true }) : '') + (row.title ? IK.row(t('store.stone'), t('store.stone_v')) : '');
-  const price = st ? IK.row(t('store.price'), usd(row.cents)) + IK.row(t('store.status'), t('store.' + st), { tone: st === 'owned' ? 'gain' : '' }) : (up ? IK.row(t('store.full_price'), usd(o.full)) + IK.row(t('store.upgrade'), usd(o.cents), { tone: 'gold' }) : IK.row(t('store.price'), usd(o.cents), { tone: 'gold' }))
+  const price = st ? IK.row(t('store.price'), usd(row.cents)) + IK.row(t('store.status'), t(STATE_WORDS[st]), { tone: st === 'owned' ? 'gain' : '' }) : (up ? IK.row(t('store.full_price'), usd(o.full)) + IK.row(t('store.upgrade'), usd(o.cents), { tone: 'gold' }) : IK.row(t('store.price'), usd(o.cents), { tone: 'gold' }))
     + termsRows() + (row.limited ? IK.row(t('store.sold'), soldWords(shop)) : '') + (Number.isInteger(o.left) ? IK.row(t('store.left'), t('store.left_n', { n: whole(o.left) })) : '');
   return '<div>' + IK.sec(t('store.includes')) + holds + '</div><div>' + IK.sec(t('store.purchase')) + price + '</div>';
 }

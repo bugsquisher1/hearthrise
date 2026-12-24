@@ -112,7 +112,7 @@
 :root[data-ui="iron"] .st-log [data-state="disputed"] > :last-child { color: var(--k-loss); }
 
 /* a low window (1366 x 768): the stage gives up its sky, the fitting room its height */
-@media (max-height: 800px) {
+@media (min-width: 1280px) and (max-height: 800px) {
   :root[data-ui="iron"] .st { height: 560px; }
   :root[data-ui="iron"] .st-stage { height: calc(92 * var(--m-ap)); overflow: hidden; }
   :root[data-ui="iron"] .st-packs .st-facts .ik-row { line-height: 1.3; }

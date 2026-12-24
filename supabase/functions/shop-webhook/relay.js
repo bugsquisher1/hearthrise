@@ -9,31 +9,10 @@
 //
 // Plain JS, so tests/shop-edge.mjs drives the shipped bytes.
 // ════════════════════════════════════════════════════════════════════════
-
-/** hr_shop_event refuses more; a real message is a few KB. */
-export const MAX_BYTES = 262144;
+import { readText } from './read-text.js';
 
 /* An error is an answer the payment company retries. A bad signature never becomes good, but a 400 is what its own guide asks for. */
 const STATUS = { bad_message: 400, bad_signature: 400, unknown_payment: 409, not_configured: 503 };
-
-/** The body as text, or null once it passes MAX_BYTES (counted as it arrives: a chunked body states no length). */
-export async function readText(req, max = MAX_BYTES) {
-  if (Number(req.headers.get('content-length') || 0) > max) return null;
-  if (!req.body) return '';
-  const reader = req.body.getReader(), parts = [];
-  let n = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    n += value.byteLength;
-    if (n > max) { await reader.cancel().catch(() => {}); return null; }
-    parts.push(value);
-  }
-  const all = new Uint8Array(n);
-  let at = 0;
-  for (const p of parts) { all.set(p, at); at += p.byteLength; }
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(all); } catch { return null; }
-}
 
 const answer = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 

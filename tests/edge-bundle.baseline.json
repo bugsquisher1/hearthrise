@@ -1559,6 +1559,20 @@
         "on": "2026-12-24",
         "why": "holdPick moved from combat-sim.js (over its 600 lines) to pull-cycle.js: one export and one import more"
       }
+    ],
+    "shop-checkout": [
+      {
+        "bytes": 27209,
+        "on": "2026-12-24",
+        "why": "two new functions, shop-checkout and shop-webhook: the paid shop's payment page and payment messages"
+      }
+    ],
+    "shop-webhook": [
+      {
+        "bytes": 5068,
+        "on": "2026-12-24",
+        "why": "two new functions, shop-checkout and shop-webhook: the paid shop's payment page and payment messages"
+      }
     ]
   }
 }

@@ -199,6 +199,12 @@ const BUSY = /!?\(?\b(?:st\.|sc\.|s\.|o\.|a\.|party\.|st\.sc\.)*(?:pending|sendi
  * why, which must be in the file. `where` names where they show. The report's table is this list.
  */
 export const REASONS = Object.freeze({
+  /* Buy Hearthrise, the first screen of an account that has not bought the game */
+  'src/app/unpaid-notice.js': [
+    { cond: 'w || st.busy', words: "row(t('store.payment'), t('store.waiting'))", where: 'the list while a payment is waited for: the row under it says Waiting for Payment (busy is the press in flight)' },
+    { cond: 'f.why', words: "esc(f.why ? t(f.why === 'sold_out' ?", where: 'a pack that can\'t be bought: its own line says Sold Out, No Longer Sold or Unavailable where its price stood' },
+    { cond: 'data-buy="go"', words: 'class="buy-agree"', where: 'Continue to Payment before the terms are accepted: the empty box right above it is the reason' },
+  ],
   'src/shell/windows/report-stage.js': [
     { cond: 'hold', words: "text(el.querySelector('.rr-msg'), st.msg || (hold ? t('details.why_equip'", where: 'Equip on an opened Rare: the line under the presses says "Equip: Available in Town" or the hunt\'s own rule, as Item Details does, and data-off-why and the title say it on a press' },
   ],

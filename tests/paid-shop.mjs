@@ -256,10 +256,10 @@ const ARMS = {
     await ready(db, [A, B, C]);
     await db.query('update public.hr_shop_products set cap = 1 where tier = 6');
     const a = await checkout(db, A, 'pack_hearthlord', 9999);
-    no((await checkout(db, B, 'pack_hearthlord', 9999)).error !== 'sold_out', 'a second buyer reached the last place while it was held');
-    await db.query("update public.shop_orders set expires_at = now() - interval '1 minute' where id = $1", [a.order.id]);
+    no((await state(db, B)).products.find((p) => p.id === 'pack_hearthlord').why, 'an unpaid checkout holds the last place');
     await buy(db, B, 'pack_hearthlord');
     const v = await send(db, paidEvent(a.order).body);
+    no(await one(db, "select count(*)::int from public.maintenance_alerts where source = 'shop'") !== 1, 'money that bought nothing raised no alert');
     no(v.outcome !== 'sold_out' || (await state(db, A)).tier !== 0, 'the pack sold past its cap: ' + JSON.stringify(v));
     no((await state(db, C)).products.find((p) => p.id === 'pack_hearthlord').why !== 'sold_out', 'the page still offers it');
     await db.query("update public.hr_shop_rule set packs_end_at = now() - interval '1 minute'");
@@ -311,7 +311,15 @@ const ARMS = {
     no(!threw, 'the door opened before the game could be bought');
     await db.exec(pretendVault(true));
     await db.query("select public.hr_shop_set_mode('live')"); await scope(db, 'everyone');
+    /* one that was here buys before the door opens */
+    const early = await checkout(db, A, 'game', 1499), paid = paidEvent(early.order, { live: true });
+    await send(db, paid.body);
     await db.query('select public.hr_shop_open_door()');
+    await send(db, refundEvent(paid.payment, 1499, { live: true }));
+    await db.exec('savepoint t'); let back = false;
+    try { await db.query("select public.hr_shop_set_mode('test')"); } catch { back = true; }
+    await db.exec('rollback to savepoint t');
+    no(!back, 'test mode behind an open door would lock out everyone who paid');
     no(await one(db, 'select count(*)::int from auth.users u where not exists (select 1 from public.hr_shop_entry e where e.user_id = u.id)') !== 0, 'an account that was here is asked to buy');
     const go = (uid, rpc) => as(db, uid, 'select public.hr_access_check()::text', [], { path: '/rest/v1/rpc/' + rpc });
     no((await go(A, 'hr_load'))?.thrown || (await state(db, A)).must_buy, 'a tester is locked out');
@@ -320,6 +328,7 @@ const ARMS = {
     no(!/hr_unpaid/.test((await as(db, B, 'select public.hr_load(0)', [], { path: '/rest/v1/rpc/hr_load' }) || {}).thrown || ''), 'a new account loads a hero without the game');
     const st = await as(db, B, 'select public.hr_shop_state()', [], { path: '/rest/v1/rpc/hr_shop_state' });
     no(!st.shop || st.shop.must_buy !== true || st.shop.open !== true, 'a new account cannot reach the shop: ' + JSON.stringify(st).slice(0, 160));
+    no((await as(db, B, "select public.hr_shop_checkout('premium_30', 599, true, $1::uuid)", [key()], { path: '/rest/v1/rpc/hr_shop_checkout' })).error !== 'not_on_sale', 'Premium was sold to an account without the game');
     const v = await as(db, B, "select public.hr_shop_checkout('game', 1499, true, $1::uuid)", [key()], { path: '/rest/v1/rpc/hr_shop_checkout' });
     const { body, payment } = paidEvent(v.order, { live: true });
     await send(db, body);
@@ -333,6 +342,85 @@ const ARMS = {
     await db.query("select public.hr_shop_set_mode('live')");
     no((await state(db, A)).tier !== 0 || (await owned(db, A)).includes('barrow_king'), 'pretend money still buys after going live');
     no((await checkout(db, A, 'game', 1499)).ok !== true, 'the account cannot buy for real');
+  },
+  'PS-USED': async (db, no) => {
+    /* Premium used before a refund or a dispute is not given a second time (security review, 2026-12-24) */
+    await ready(db);
+    const pass = (n) => db.query("update public.account_shop set premium_until = premium_until - make_interval(days => $1) where user_id = $2", [n, A]);
+    let b = await buy(db, A, 'game');
+    await start(db, A); await pass(13);
+    await send(db, refundEvent(b.payment, 1499));
+    let st = await state(db, A);
+    no(st.premium.until || st.premium.days !== 0 || st.premium.used !== 13, 'after the refund: ' + JSON.stringify(st.premium));
+    b = await buy(db, A, 'game');
+    no((await state(db, A)).premium.days !== 17, 'the used days came back with the next purchase: ' + JSON.stringify((await state(db, A)).premium));
+    await start(db, A); await pass(16);
+    await send(db, disputeEvent(b.payment, 'needs_response', { dispute: 'dp_u' }));
+    await send(db, disputeEvent(b.payment, 'won', { dispute: 'dp_u' }));
+    no((await state(db, A)).premium.days !== 1, 'a won dispute gave used days back: ' + JSON.stringify((await state(db, A)).premium));
+  },
+  'PS-REJOIN': async (db, no) => {
+    /* an upgrade already paid is never sold again: its base refunded and bought again takes it back */
+    await ready(db);
+    const base = await buy(db, A, 'game');
+    await buy(db, A, 'pack_ember');
+    await send(db, refundEvent(base.payment, 1499));
+    no((await state(db, A)).tier !== 0, 'the pack stands on no base');
+    await buy(db, A, 'game');
+    no((await state(db, A)).tier !== 2 || (await q(db, 'select * from public.hr_shop_attention()')).length, 'the paid upgrade did not come back with its base');
+  },
+  'PS-BANK': async (db, no) => {
+    await ready(db);
+    /* the price without its tax is the whole refund; another currency's number is not */
+    let b = await buy(db, A, 'pack_torch');
+    await db.query("insert into public.player_outfits (user_id, slot, outfit_id) values ($1, 0, 'pyre_sworn') on conflict (user_id, slot) do update set outfit_id = excluded.outfit_id", [A]);
+    await send(db, refundEvent(b.payment, 3209, { part: 2999 }).replace('"currency":"usd"', '"currency":"jpy"'));
+    no((await state(db, A)).tier !== 3, 'yen were read as cents');
+    await send(db, refundEvent(b.payment, 3209, { part: 2999 }));
+    no((await state(db, A)).tier !== 0, 'the price came back without its tax and the pack stayed');
+    no(await one(db, 'select outfit_id from public.player_outfits where user_id = $1 and slot = 0', [A]) !== null, 'a hero still wears a look that was given back');
+    /* an inquiry that becomes a dispute says so in an update */
+    b = await buy(db, A, 'pack_torch');
+    for (const type of ['updated', 'funds_withdrawn']) {
+      await db.exec('savepoint w');
+      await send(db, disputeEvent(b.payment, 'warning_needs_response', { dispute: 'dp_w' }));
+      await send(db, disputeEvent(b.payment, 'needs_response', { dispute: 'dp_w' }).replace('dispute.created', 'dispute.' + type));
+      no((await state(db, A)).tier !== 0, 'an inquiry became a dispute (' + type + ') and the pack stayed');
+      await db.exec('rollback to savepoint w');
+    }
+    /* a second payment of one order names the payment to give back */
+    const twice = paidEvent(b.order);
+    await send(db, twice.body);
+    no((await q(db, 'select * from public.hr_shop_attention()'))[0]?.give_back_ref !== twice.payment, 'the second payment is not named');
+    await send(db, refundEvent(twice.payment, 2999));
+    no((await state(db, A)).tier !== 3 || (await q(db, 'select * from public.hr_shop_attention()')).length, 'giving the second payment back took the pack, or left it listed');
+    /* another charge on the same payment account, a day old: no more asking */
+    no((await send(db, refundEvent('pi_elsewhere', 500, { at: Date.now() - 2 * 864e5 }))).outcome !== 'not_an_order', 'a payment that is not the shop\'s is refused for ever');
+    /* a wrong amount is in the player's own log */
+    const v = await checkout(db, A, 'look_grave_warden', 399);
+    await send(db, paidEvent({ ...v.order, cents: 299 }).body);
+    no(!(await state(db, A)).log.some((r) => r.status === 'unusable'), 'money that did not match is not in the log');
+  },
+  'PS-ODD': async (db, no) => {
+    /* a signed message jsonb cannot hold as it is still lands; an unsigned one is never parsed */
+    await ready(db);
+    const v = await checkout(db, A, 'game', 1499);
+    const body = paidEvent(v.order).body.replace('"object":"event"', '"object":"event","name":"a\\u0000b\\ud83d \\\\u0000"');
+    no((await send(db, body)).outcome !== 'paid', 'a payment with a broken name in it was refused');
+    no((await send(db, '{', 't=1,v1=' + 'a'.repeat(64))).error !== 'bad_signature', 'an unsigned body was parsed first');
+    no((await send(db, 'x'.repeat(65537))).error !== 'bad_message', 'a body past the cap was read');
+  },
+  'PS-CROWNS': async (db, no) => {
+    /* a look kept by a payment is never sold for Crowns too */
+    await ready(db);
+    await buy(db, A, 'look_grave_warden');
+    await db.query("update public.hr_feature_switches set scope = 'everyone' where switch_id = 'crowns'");
+    await db.query("insert into public.account_crowns (user_id, balance) values ($1, 5000) on conflict (user_id) do update set balance = 5000", [A]);
+    const at = (await q(db, "select item, crowns::int as crowns from public.hr_crown_store_offers() where look = 'grave_warden'"))[0];
+    const v = await as(db, A, 'select public.hr_crown_store_buy(0, $1, $2, $3::uuid)', [at.item, at.crowns, key()]);
+    no(v.error !== 'owned' || await one(db, 'select balance::int from public.account_crowns where user_id = $1', [A]) !== 5000, 'it was sold again for Crowns: ' + (v.error || v.thrown));
+    no(!(await one(db, 'select public.hr_crowns_view($1::uuid, 0)', [A])).owned.includes('grave_warden'), 'the Crowns store shows it unowned');
+    no((await one(db, "select public.hr_validate_display_name('Ana the Hearthlord')")).reason !== 'reserved', 'a hero can be named after a founder title');
   },
   'PS-GONE': async (db, no) => {
     await ready(db);
@@ -361,10 +449,18 @@ const MUTANTS = [
   ['the price sent is charged', 'hr_shop_checkout', ['if v_o.cents is distinct from p_price_seen then', 'if false then'], 'PS-CLIENT'],
   ['terms need no agreement', 'hr_shop_checkout', ['if p_agree is distinct from true then', 'if false then'], 'PS-CLIENT'],
   ['pretend money buys on an open shop', 'hr_shop_open_to', ["= 'accounts')", "<> '')"], 'PS-OFF'],
-  ['an upgrade counts without its base', 'hr_shop_recompute', ['elsif o.from_tier = v_tier then', 'elsif true then'], 'PS-UPGRADE'],
+  ['an upgrade counts without its base', 'hr_shop_recompute', ['and s.from_tier = v_tier', 'and s.from_tier >= v_tier'], 'PS-UPGRADE'],
   ['started days survive a refund', 'hr_shop_recompute', ['when v_short > 0 and premium_until > now()', 'when false'], 'PS-REFUND'],
   ['pretend purchases survive going live', 'hr_shop_recompute', ['and s.mode = v_mode', ''], 'PS-LIVE'],
-  ['the door asks everyone', 'hr_shop_open_door', ["insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from auth.users u on conflict (user_id) do nothing;", 'perform 1;'], 'PS-DOOR'],
+  ['the door asks everyone', 'hr_shop_open_door', ["insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from auth.users u\n    on conflict (user_id) do update set reason = 'tester';", 'perform 1;'], 'PS-DOOR'],
+  ['used days come back', 'hr_shop_recompute', ['least(v_short, v_left)', 'v_short'], 'PS-USED'],
+  ['one that bought early is locked out by its refund', 'hr_shop_open_door', ["do update set reason = 'tester'", 'do nothing'], 'PS-DOOR'],
+  ['a refund without its tax is a part', 'hr_shop_event', ['or (v_n >= v_o.cents', 'or (false'], 'PS-BANK'],
+  ['a refund is counted in any currency', 'hr_shop_event', ["and lower(coalesce(v_obj->>'currency', '')) = 'usd'", ''], 'PS-BANK'],
+  ['an inquiry that became a dispute is ignored', 'hr_shop_event', ["elsif v_type in ('charge.dispute.created', 'charge.dispute.updated', 'charge.dispute.funds_withdrawn') then", "elsif v_type = 'charge.dispute.created' then"], 'PS-BANK'],
+  ['a look given back stays on', 'hr_shop_recompute', ['if cardinality(v_lost) > 0', 'if false'], 'PS-BANK'],
+  ['an open checkout holds a place', 'hr_shop_offers', ["and s.status in ('paid', 'disputed')", "and s.status in ('paid', 'disputed', 'open')"], 'PS-CAP'],
+  ['Crowns buy a look twice', 'hr_crown_store_buy', ['or public.hr_shop_keeps(v_uid, v_o.look)', ''], 'PS-CROWNS'],
   ['the door asks nobody', 'hr_admitted', ["where f.key = 'paid_door'), false)", "where f.key = 'no_door'), false)"], 'PS-DOOR'],
 ];
 

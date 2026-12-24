@@ -36,7 +36,7 @@
 --   slot and an idempotency key. No client value reaches a grant. No body of a payment message is stored (it holds the buyer's address).
 --
 -- ── ROLLBACK ────────────────────────────────────────────────────────────────
---   Restate the eight bodies from their pre-images (the md5s in §0), drop the RPCs and their baseline rows, delete the switch and the flag.
+--   Restate the eleven bodies from their pre-images (the md5s in §0), drop the RPCs and their baseline rows, delete the switch and the flag.
 --   KEEP shop_orders and shop_journal: they are payment records.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -60,7 +60,10 @@ begin
     ('public.hr_title_of(uuid,integer)', '0b93279b0ac042df02f4c0199277a30f'),
     ('public.hr_titles_view(uuid,integer)', '73ab6e22019d0a5a9838d02568367370'),
     ('public.hr_title_wear(integer,text,uuid)', '88704ecf20129786044dc5bfaba90a05'),
-    ('public.hr_outfit_owned(uuid,integer)', 'ba159ebb662c705f375b29a56408551f')
+    ('public.hr_outfit_owned(uuid,integer)', 'ba159ebb662c705f375b29a56408551f'),
+    ('public.hr_crown_store_buy(integer,text,bigint,uuid)', '1d1219160cf6986f2e0c727c9dce118a'),
+    ('public.hr_crowns_view(uuid,integer)', 'e11eed3669812a260523ff5b5838548a'),
+    ('public.hr_name_reserved(text,boolean)', '99eb262cce34f1f678633b56b61e4618')
   ) p(sig, pre) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null or (v_md5 <> r.pre and not exists (select 1 from pg_proc where oid = to_regprocedure(r.sig) and position('2141-paid-shop.sql' in prosrc) > 0)) then
@@ -94,6 +97,7 @@ create table if not exists public.shop_orders (
   status       text        not null default 'open' check (status in ('open', 'replaced', 'paid', 'disputed', 'refunded', 'unusable')),
   attention    text        check (attention ~ '^[a-z_]{1,40}$'),
   payment_ref  text        check (length(payment_ref) <= 255),
+  second_ref   text        check (length(second_ref) <= 255),   -- a second payment for this order: the one to give back
   dispute_ref  text        check (length(dispute_ref) <= 255),
   dispute_done boolean     not null default false,
   refund_cents int         not null default 0 check (refund_cents >= 0),
@@ -140,7 +144,7 @@ create table if not exists public.account_shop (
   tier          int         not null default 0 check (tier >= 0),
   looks         text[]      not null default '{}',
   days_granted  int         not null default 0 check (days_granted >= 0),
-  days_started  int         not null default 0 check (days_started between 0 and days_granted),
+  days_started  int         not null default 0 check (days_started >= 0),   -- used before a refund stays used, so it can pass days_granted
   premium_until timestamptz,
   title_slots   int[]       not null default '{}' check (title_slots <@ array[0,1,2,3,4,5]),
   stone_slot    int         check (stone_slot between 0 and 5),
@@ -177,8 +181,8 @@ create or replace function public.hr_shop_orders_kept()
 returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
 begin
   -- PAID-SHOP (2141-paid-shop.sql): an order is never deleted, and what was agreed (product, price, tiers, mode, terms) never changes.
-  if tg_op = 'UPDATE' and (to_jsonb(new) - array['user_id', 'status', 'attention', 'payment_ref', 'dispute_ref', 'dispute_done', 'refund_cents', 'expires_at', 'paid_at', 'ended_at'])
-                        = (to_jsonb(old) - array['user_id', 'status', 'attention', 'payment_ref', 'dispute_ref', 'dispute_done', 'refund_cents', 'expires_at', 'paid_at', 'ended_at'])
+  if tg_op = 'UPDATE' and (to_jsonb(new) - array['user_id', 'status', 'attention', 'payment_ref', 'second_ref', 'dispute_ref', 'dispute_done', 'refund_cents', 'expires_at', 'paid_at', 'ended_at'])
+                        = (to_jsonb(old) - array['user_id', 'status', 'attention', 'payment_ref', 'second_ref', 'dispute_ref', 'dispute_done', 'refund_cents', 'expires_at', 'paid_at', 'ended_at'])
      and (new.user_id = old.user_id or public.hr_account_purge_admits(to_jsonb(old), to_jsonb(new), array['user_id'], '{}'::text[])) then return new; end if;
   raise exception 'shop_orders keeps what was agreed (attempted %)', tg_op using errcode = 'check_violation';
 end $fn$;
@@ -227,36 +231,53 @@ $fn$;
 create or replace function public.hr_shop_recompute(p_user uuid)
 returns int language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
-  v_mode text; o record; v_tier int := 0; v_days int := 0; v_looks text[] := '{}'; v_was public.account_shop%rowtype; v_short int := 0; v_s int;
+  v_mode text; o record; v_tier int := 0; v_days int := 0; v_looks text[] := '{}'; v_was public.account_shop%rowtype; v_short int := 0; v_left int; v_lost text[]; v_chain uuid[] := '{}'; v_s int;
 begin
   -- PAID-SHOP (2141-paid-shop.sql): the caller holds hr:shop:<account>. Everything the paid orders give, from zero, every time.
   select r.mode into v_mode from public.hr_shop_rule r;
-  for o in select * from public.shop_orders s where s.user_id = p_user and s.status = 'paid' and s.mode = v_mode order by s.paid_at, s.opened_at, s.id loop
-    if o.kind = 'premium' then v_days := v_days + o.days;
-    elsif o.kind = 'look' then v_looks := v_looks || o.look;
-    elsif o.from_tier = v_tier then
-      v_tier := o.to_tier; v_days := v_days + o.days;
-      if o.attention = 'base_missing' then update public.shop_orders set attention = null where id = o.id; end if;
-    elsif o.attention is null then
-      update public.shop_orders set attention = 'base_missing' where id = o.id;
-    end if;
+  for o in select * from public.shop_orders s where s.user_id = p_user and s.status = 'paid' and s.mode = v_mode and s.kind <> 'tier' loop
+    if o.kind = 'premium' then v_days := v_days + o.days; else v_looks := v_looks || o.look; end if;
   end loop;
+  -- THE PACKS, a chain from nothing: each upgrade counts on the tier it was priced on, whichever was paid first (a base refunded and bought
+  -- again takes its upgrade back). What hangs on no base is listed for the owner. Tiers only rise, so this ends.
+  update public.shop_orders set attention = null where user_id = p_user and attention = 'base_missing';
+  loop
+    select * into o from public.shop_orders s where s.user_id = p_user and s.status = 'paid' and s.mode = v_mode and s.kind = 'tier' and s.from_tier = v_tier
+      order by s.paid_at, s.opened_at, s.id limit 1;
+    exit when not found;
+    v_tier := o.to_tier; v_days := v_days + o.days; v_chain := v_chain || o.id;
+  end loop;
+  update public.shop_orders set attention = 'base_missing' where user_id = p_user and status = 'paid' and mode = v_mode and kind = 'tier' and attention is null and id <> all (v_chain);
   -- A deleted account keeps its records under a stand-in, and owns nothing.
   if not exists (select 1 from auth.users u where u.id = p_user) then return 0; end if;
   insert into public.account_shop (user_id) values (p_user) on conflict (user_id) do nothing;
   select * into v_was from public.account_shop where user_id = p_user for update;
-  -- Days taken back come from the ones not started yet first, then off the end of the running time, never past now.
+  -- Days taken back come from the ones not started yet first, then off the end of the running time, never past now. A day already used stays
+  -- used, so days bought later pay for it first: a refund or a dispute gives no Premium twice. Within an hour of its start a day is unused.
   v_short := greatest(0, v_was.days_started - v_days);
-  update public.account_shop set tier = v_tier, looks = v_looks, days_granted = v_days, days_started = v_was.days_started - v_short,
+  v_left := greatest(0, coalesce(floor((extract(epoch from v_was.premium_until - now()) + 3600) / 86400), 0))::int;
+  update public.account_shop set tier = v_tier, looks = v_looks, days_granted = v_days, days_started = v_was.days_started - least(v_short, v_left),
          premium_until = case when v_short > 0 and premium_until > now() then greatest(now(), premium_until - make_interval(days => v_short)) else premium_until end,
          title_slots = case when v_tier < 2 then '{}' else title_slots end, stone_slot = case when v_tier < 2 then null else stone_slot end,
          version = version + 1, updated_at = now()
    where user_id = p_user;
+  -- A look this took back comes off every hero that wears it, so no board, party or town shows it.
+  v_lost := array(select x from unnest(v_was.looks || array(select t.look from public.hr_shop_tier_looks t where t.tier <= v_was.tier)) x
+                   where x <> all (v_looks) and not exists (select 1 from public.hr_shop_tier_looks t where t.look = x and t.tier <= v_tier)
+                     and not exists (select 1 from public.account_looks k where k.user_id = p_user and k.look = x));
+  if cardinality(v_lost) > 0 then update public.player_outfits set outfit_id = null where user_id = p_user and outfit_id = any (v_lost); end if;
   if v_tier >= 1 then insert into public.hr_shop_entry (user_id, reason) values (p_user, 'paid') on conflict (user_id) do nothing;
   else delete from public.hr_shop_entry where user_id = p_user and reason = 'paid'; end if;
   for v_s in 0..5 loop perform public.hr_town_look_touch(p_user, v_s); end loop;
   return v_tier;
 end $fn$;
+
+-- A look this account keeps by a payment: its own, or a pack's. Never one Premium only lends.
+create or replace function public.hr_shop_keeps(p_user uuid, p_look text)
+returns boolean language sql stable security definer set search_path = public, pg_catalog as $fn$
+  select exists (select 1 from public.account_shop a where a.user_id = p_user
+                  and (p_look = any (a.looks) or exists (select 1 from public.hr_shop_tier_looks t where t.look = p_look and t.tier <= a.tier)))
+$fn$;
 
 -- What this account may buy now, at its own price: the ONE list the page and the checkout read. `why` is null when it can be bought.
 create or replace function public.hr_shop_offers(p_user uuid)
@@ -273,6 +294,8 @@ begin
   select q.id, q.kind, q.tier, q.look, q.days, q.cents, q.full_cents, q.from_tier, q.left_of_cap,
          case when q.owned then 'owned'
               when q.kind = 'tier' and q.cents < 50 then 'not_on_sale'
+              -- an account outside the paid door buys the game or a pack first: nothing else could be used
+              when q.kind <> 'tier' and public.hr_flag_on('paid_door') and not public.hr_admitted(p_user) then 'not_on_sale'
               when q.limited and v_end is not null and v_end <= now() then 'ended'
               when q.left_of_cap <= 0 then 'sold_out' end, q.ordinal
     from (select p.id, p.kind, p.tier, p.look, p.limited, p.ordinal, p.cents as full_cents,
@@ -283,10 +306,11 @@ begin
                              when 'look' then p.look = any (v_looks) or exists (select 1 from public.hr_shop_tier_looks l where l.look = p.look and l.tier <= v_tier)
                                               or exists (select 1 from public.account_looks k where k.user_id = p_user and k.look = p.look)
                              else false end as owned,
-                 -- a place is taken by a payment, or held for the hour another account's checkout is open
+                 -- a place is taken by a payment, never held by an open checkout (free accounts could hold them all). Who pays past the last
+                 -- place gets nothing and is listed to be given the money back (hr_shop_event)
                  case when p.cap is not null then p.cap - (select count(*)::int from public.shop_orders s where s.to_tier = p.tier and s.user_id <> p_user
                       and s.mode = (select r.mode from public.hr_shop_rule r)
-                      and (s.status in ('paid', 'disputed') or (s.status = 'open' and s.expires_at > now()))) end as left_of_cap
+                      and s.status in ('paid', 'disputed')) end as left_of_cap
             from public.hr_shop_products p) q
    order by q.ordinal;
 end $fn$;
@@ -311,7 +335,9 @@ begin
     'version', coalesce(v_a.version, 0), 'tier', coalesce(v_a.tier, 0),
     'looks', coalesce((select jsonb_agg(distinct x.l) from (select unnest(v_a.looks) union select t.look from public.hr_shop_tier_looks t where t.tier <= coalesce(v_a.tier, 0)) x(l)), '[]'::jsonb),
     'title_slots', to_jsonb(coalesce(v_a.title_slots, '{}')), 'stone_slot', v_a.stone_slot,
-    'premium', jsonb_build_object('days', coalesce(v_a.days_granted - v_a.days_started, 0),
+    'premium', jsonb_build_object('days', greatest(0, coalesce(v_a.days_granted - v_a.days_started, 0)),
+                                  -- days used from a purchase that was given back: the next days bought pay for them first
+                                  'used', greatest(0, coalesce(v_a.days_started - v_a.days_granted, 0)),
                                   'until', case when v_a.premium_until > now() then v_a.premium_until end, 'free_now', public.hr_flag_on('beta_premium')),
     'products', case when v_open then (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', o.id, 'cents', o.cents, 'full', o.full_cents, 'days', o.days, 'left', o.left_of_cap, 'why', o.why)) order by o.ordinal)
                                         from public.hr_shop_offers(p_user) o) else '[]'::jsonb end,
@@ -356,10 +382,11 @@ begin
     return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', v_o.why, 'shop', public.hr_shop_view(v_uid))); end if;
   if v_o.cents is distinct from p_price_seen then
     return public.hr_note_rejection(c_verb, 0, jsonb_build_object('ok', false, 'error', 'quote_changed', 'detail', jsonb_build_object('price', v_o.cents, 'sent', p_price_seen), 'shop', public.hr_shop_view(v_uid))); end if;
+  -- (A payment page must live 30 minutes, so an order with less left is replaced.)
   -- ONE OPEN ORDER. The same thing at the same price is the same order (a second press, another tab): never two payment pages for it.
   select * into v_order from public.shop_orders s where s.user_id = v_uid and s.status = 'open';
   if found and (v_order.product <> p_product or v_order.cents <> v_o.cents or v_order.mode <> v_rule.mode or v_order.from_tier <> v_o.from_tier
-                or v_order.days <> v_o.days or v_order.terms <> v_rule.terms or v_order.expires_at <= now() + interval '5 minutes') then
+                or v_order.days <> v_o.days or v_order.terms <> v_rule.terms or v_order.expires_at <= now() + interval '31 minutes') then
     update public.shop_orders set status = 'replaced', ended_at = now() where id = v_order.id;
     v_order := null;
   end if;
@@ -493,23 +520,31 @@ create or replace function public.hr_shop_event(p_body text, p_sig text)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
   v_e jsonb; v_obj jsonb; v_id text; v_type text; v_live boolean; v_ok boolean; v_ref text; v_out text := 'ignored';
-  v_o public.shop_orders%rowtype; v_user uuid; v_oid uuid; v_tier int; v_cap int; v_kind text; v_n int;
+  v_o public.shop_orders%rowtype; v_user uuid; v_oid uuid; v_tier int; v_cap int; v_kind text; v_n int; v_known boolean := false;
 begin
   -- PAID-SHOP (2141-paid-shop.sql): NOTHING BELOW RUNS FOR A MESSAGE THE PAYMENT COMPANY DID NOT SIGN.
-  if p_body is null or p_sig is null or octet_length(p_body) > 262144 or length(p_sig) > 1000 then return jsonb_build_object('ok', false, 'error', 'bad_message'); end if;
-  begin
-    v_e := p_body::jsonb;
-    v_live := (v_e->>'livemode')::boolean;
-  exception when others then return jsonb_build_object('ok', false, 'error', 'bad_message');
-  end;
-  if v_live is null then return jsonb_build_object('ok', false, 'error', 'bad_message'); end if;
-  v_ok := public.hr_shop_signed(p_body, p_sig, v_live);
-  if v_ok is null then return jsonb_build_object('ok', false, 'error', 'not_configured'); end if;
-  if not v_ok then
+  if p_body is null or p_sig is null or octet_length(p_body) > 65536 or length(p_sig) > 1000 then return jsonb_build_object('ok', false, 'error', 'bad_message'); end if;
+  -- THE SIGNATURE FIRST, over the text as it came: an unsigned body is never parsed. Which secret signed it says whether the money is real.
+  foreach v_live in array array[true, false] loop
+    v_ok := public.hr_shop_signed(p_body, p_sig, v_live);
+    exit when v_ok;
+    v_known := v_known or v_ok is not null;
+  end loop;
+  if v_ok is distinct from true then
+    if not v_known then return jsonb_build_object('ok', false, 'error', 'not_configured'); end if;
     -- A real message never spends the limit: only a bad one is counted, after it was refused.
     perform public.hr_rpc_gate('hr_server_now');
     return jsonb_build_object('ok', false, 'error', 'bad_signature');
   end if;
+  begin
+    v_e := p_body::jsonb;
+  exception when others then
+    -- jsonb takes no \u0000 and no half of a pair (a buyer's name can hold one). Signed, so read without them; an escaped backslash stays.
+    begin
+      v_e := regexp_replace(p_body, '(\\\\)|\\u0000|\\u[dD][89a-fA-F][0-9a-fA-F]{2}', '\1', 'g')::jsonb;
+    exception when others then return jsonb_build_object('ok', false, 'error', 'bad_message'); end;
+  end;
+  if v_e->>'livemode' is distinct from v_live::text then return jsonb_build_object('ok', false, 'error', 'bad_message'); end if;
   v_id := v_e->>'id'; v_type := v_e->>'type'; v_obj := v_e #> '{data,object}';
   if v_id is null or length(v_id) not between 1 and 255 or v_type is null or length(v_type) > 80 or jsonb_typeof(v_obj) is distinct from 'object' then
     return jsonb_build_object('ok', false, 'error', 'bad_message'); end if;
@@ -521,9 +556,16 @@ begin
   if v_type in ('checkout.session.completed', 'checkout.session.async_payment_succeeded') then
     if v_obj->>'client_reference_id' ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then v_oid := (v_obj->>'client_reference_id')::uuid; end if;
     v_ref := coalesce(v_obj->>'payment_intent', v_obj->>'id');
-  elsif v_type in ('charge.refunded', 'charge.dispute.created', 'charge.dispute.closed') then
+  elsif v_type in ('charge.refunded', 'charge.dispute.created', 'charge.dispute.updated', 'charge.dispute.funds_withdrawn', 'charge.dispute.closed') then
     v_ref := v_obj->>'payment_intent';
     select s.id into v_oid from public.shop_orders s where s.payment_ref = v_ref;
+    if v_oid is null and (exists (select 1 from public.shop_orders s where s.second_ref = v_ref)
+                          or coalesce(substring(v_e->>'created' from '^[0-9]{1,11}$'), '99999999999')::bigint < extract(epoch from now() - interval '1 day')) then
+      -- the second payment of an order given back, or a payment that is not the shop's: a day of asking again is enough
+      update public.shop_orders set attention = null where second_ref = v_ref and v_type = 'charge.refunded' and v_obj->>'refunded' = 'true' and attention = 'second_payment';
+      update public.shop_events set outcome = 'not_an_order' where id = v_id;
+      return jsonb_build_object('ok', true, 'outcome', 'not_an_order');
+    end if;
     if v_oid is null then
       -- A refund that overtook its payment: forget the message, so the payment company sends it again.
       delete from public.shop_events where id = v_id;
@@ -547,12 +589,12 @@ begin
     elsif v_o.payment_ref = v_ref then v_out := 'repeat';
     elsif v_o.payment_ref is not null then
       v_out := 'second_payment'; v_kind := 'second_payment';
-      update public.shop_orders set attention = 'second_payment' where id = v_oid;
+      update public.shop_orders set attention = 'second_payment', second_ref = coalesce(second_ref, v_ref) where id = v_oid;
     elsif lower(coalesce(v_obj->>'currency', '')) <> 'usd' or coalesce(v_obj->>'amount_subtotal', '') <> v_o.cents::text
        or coalesce(v_obj->>'amount_total', '') !~ '^[0-9]{1,9}$' or (v_obj->>'amount_total')::int < v_o.cents
        or coalesce(v_obj #>> '{total_details,amount_discount}', '0') <> '0' then
       v_out := 'mismatch'; v_kind := 'mismatch';
-      update public.shop_orders set attention = 'mismatch', payment_ref = v_ref where id = v_oid;
+      update public.shop_orders set status = 'unusable', attention = 'mismatch', payment_ref = v_ref, paid_at = clock_timestamp(), ended_at = now() where id = v_oid;
     else
       -- PAID. Now, under the lock, can it still be given? Never the same thing twice, never past the cap.
       select coalesce(a.tier, 0) into v_tier from public.account_shop a where a.user_id = v_user;
@@ -573,7 +615,8 @@ begin
     end if;
   elsif v_type = 'charge.refunded' then
     v_n := least(coalesce(substring(v_obj->>'amount_refunded' from '^[0-9]{1,9}$'), '0')::int, 2000000000);
-    if v_obj->>'refunded' = 'true' then
+    -- The whole price back is a refund, whether the sales tax came back with it or not.
+    if v_obj->>'refunded' = 'true' or (v_n >= v_o.cents and lower(coalesce(v_obj->>'currency', '')) = 'usd') then
       v_out := case when v_o.status = 'refunded' then 'repeat' else 'refunded' end;
       v_kind := case when v_o.status = 'refunded' then null else 'refunded' end;
       update public.shop_orders set status = 'refunded', attention = null, refund_cents = v_n, ended_at = coalesce(ended_at, now()) where id = v_oid;
@@ -582,9 +625,9 @@ begin
       v_out := 'partial_refund'; v_kind := 'partial_refund';
       update public.shop_orders set refund_cents = greatest(refund_cents, v_n) where id = v_oid;
     end if;
-  elsif v_type = 'charge.dispute.created' then
-    -- An inquiry (warning_*) has moved no money. A dispute already closed is not opened again by a late message.
-    if v_o.status = 'paid' and coalesce(v_obj->>'status', '') not like 'warning%' and not (v_o.dispute_done and v_o.dispute_ref is not distinct from v_obj->>'id') then
+  elsif v_type in ('charge.dispute.created', 'charge.dispute.updated', 'charge.dispute.funds_withdrawn') then
+    -- An inquiry (warning_*) has moved no money; it can become a dispute later, which an update says. A dispute already closed is not opened again by a late message.
+    if v_o.status = 'paid' and coalesce(v_obj->>'status', '') not like all (array['warning%', 'won', 'lost']) and not (v_o.dispute_done and v_o.dispute_ref is not distinct from v_obj->>'id') then
       v_out := 'disputed'; v_kind := 'disputed';
       update public.shop_orders set status = 'disputed', dispute_ref = left(v_obj->>'id', 255), dispute_done = false where id = v_oid;
     end if;
@@ -603,6 +646,12 @@ begin
     values (v_user, v_oid, v_kind, v_o.product, case when v_type = 'charge.refunded' then v_n else v_o.cents end, v_o.days, v_id);
     perform public.hr_shop_recompute(v_user);
   end if;
+  if v_out in ('mismatch', 'owned', 'sold_out', 'second_payment') then
+    -- Money came in and nothing was given: the owner hears of it (hr_shop_attention lists the payment to give back).
+    insert into public.maintenance_alerts (source, ref, severity, message, detail)
+    values ('shop', 'shop:' || v_oid || ':' || v_out, 'critical', 'A Store payment gave nothing (' || v_out || '). Give it back at the payment company.', jsonb_build_object('order', v_oid, 'why', v_out))
+      on conflict (ref) do nothing;
+  end if;
   update public.shop_events set outcome = v_out, order_id = v_oid where id = v_id;
   return jsonb_build_object('ok', true, 'outcome', v_out);
 end $fn$;
@@ -614,6 +663,8 @@ declare v_u uuid; v_n int := 0;
 begin
   -- Going live drops everything pretend money bought: what an account owns is computed from the current mode's orders alone.
   if p_mode is null or p_mode not in ('test', 'live') then raise exception 'hr_shop_set_mode: test or live'; end if;
+  -- Behind an open door test mode would lock out everyone who paid.
+  if p_mode = 'test' and public.hr_flag_on('paid_door') then raise exception 'hr_shop_set_mode: turn the paid door off first'; end if;
   update public.hr_shop_rule set mode = p_mode;
   for v_u in select distinct s.user_id from public.shop_orders s where s.paid_at is not null order by 1 loop
     perform pg_advisory_xact_lock(hashtextextended('hr:shop:' || v_u::text, 0));
@@ -631,16 +682,18 @@ begin
     raise exception 'hr_shop_open_door: open the shop to everyone in live mode first, or new players could not buy the game'; end if;
   if public.hr_flag_on('paid_door') then return 0; end if;
   lock table auth.users in share row exclusive mode;
-  insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from auth.users u on conflict (user_id) do nothing;
+  insert into public.hr_shop_entry (user_id, reason) select u.id, 'tester' from auth.users u
+    on conflict (user_id) do update set reason = 'tester';   -- one that bought early was here too: a refund must not shut it out
   get diagnostics v_n = row_count;
   update public.hr_flags set enabled = true where key = 'paid_door';
   return v_n;
 end $fn$;
 
 create or replace function public.hr_shop_attention()
-returns table (order_id uuid, product text, cents int, attention text, payment_ref text, paid_at timestamptz)
+returns table (order_id uuid, product text, cents int, attention text, payment_ref text, give_back_ref text, paid_at timestamptz)
 language sql stable security definer set search_path = public, pg_catalog as $fn$
-  select s.id, s.product, s.cents, s.attention, s.payment_ref, s.paid_at from public.shop_orders s where s.attention is not null order by s.opened_at
+  select s.id, s.product, s.cents, s.attention, s.payment_ref,
+         case when s.attention = 'second_payment' then s.second_ref else s.payment_ref end, s.paid_at from public.shop_orders s where s.attention is not null order by s.opened_at
 $fn$;
 
 -- ── §6 THE RESTATED BODIES: EACH ITS PRE-IMAGE PLUS THE ONE LINE THAT NAMES THIS FILE ───
@@ -886,11 +939,195 @@ begin
 end
 $function$;
 
+CREATE OR REPLACE FUNCTION public.hr_crown_store_buy(p_slot integer, p_item text, p_price_seen bigint, p_idem uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare
+  c_verb  constant text := 'crown_store_buy';
+  v_uid   uuid := auth.uid();
+  v_verb  text;
+  v_r     jsonb;
+  v_o     record;
+  v_bal   bigint;
+  v_per   int;
+  v_today int;
+  v_after bigint;
+  v_jid   bigint;
+begin
+  -- CROWN-STORE-BUY (1263-crowns-book.sql): one press, one store item, at the server's price, from the ACCOUNT's Crowns.
+  if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
+  if p_slot is null or p_slot < 0 or p_slot > 5 then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
+  if p_idem is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
+  if p_item is null or p_item !~ '^[a-z0-9_]{1,40}$' then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_item')); end if;
+  if p_price_seen is null or p_price_seen < 1 or p_price_seen > 100000 then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
+  -- THE KEY names the item and the price, so a key can never buy another item or a price the player was not shown.
+  v_verb := 'crown_store:' || p_item || ':' || p_price_seen;
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then
+    if coalesce(v_r->>'ok', 'false') = 'true' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
+    return public.hr_note_rejection(c_verb, p_slot, v_r);
+  end if;
+  if not public.hr_rpc_gate('outfit') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  -- THE LOCK: the hero (the book comes next, under it).
+  perform public.hr_hunt_lock(v_uid, p_slot);
+  if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
+  -- A SECOND PRESS OF ONE KEY that waited on that lock answers the first one's decision (2027-04-19-key-under-lock.sql).
+  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
+  if v_r is not null then
+    if coalesce(v_r->>'ok', 'false') = 'true' then return public.hr_state_of(v_uid, p_slot) || jsonb_build_object('replayed', true); end if;
+    return public.hr_note_rejection(c_verb, p_slot, v_r);
+  end if;
+  -- THE DOOR: the server's switch for this account, never a client flag.
+  if not public.hr_feature_on('crowns', v_uid) then
+    return public.hr_note_rejection(c_verb, p_slot, public.hr_state_of(v_uid, p_slot)
+             || jsonb_build_object('ok', false, 'error', 'crowns_closed')); end if;
+  -- THE ITEM, from the server's offers: never the client's words.
+  select s.item, s.kind, s.look, s.crowns into v_o from public.hr_crown_store_offers() s where s.item = p_item;
+  if not found then
+    if not exists (select 1 from public.hr_crown_store_items c where c.item = p_item) then
+      return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_item')); end if;
+    return public.hr_note_rejection(c_verb, p_slot, public.hr_state_of(v_uid, p_slot)
+             || jsonb_build_object('ok', false, 'error', 'catalogue_missing', 'detail', jsonb_build_object('item', p_item)));
+  end if;
+  -- THE BOOK'S LOCK: the account's row, held to commit. No row is a balance of 0 (nothing can be bought, nothing to lock).
+  select a.balance into v_bal from public.account_crowns a where a.user_id = v_uid for update;
+  v_bal := coalesce(v_bal, 0);
+  -- UNDER IT: what the account keeps, the day's buys and the price.
+  -- PAID-SHOP (2141-paid-shop.sql): or keeps by a payment.
+  if exists (select 1 from public.account_looks l where l.user_id = v_uid and l.look = v_o.look) or public.hr_shop_keeps(v_uid, v_o.look) then
+    return public.hr_note_rejection(c_verb, p_slot, public.hr_state_of(v_uid, p_slot)
+             || jsonb_build_object('ok', false, 'error', 'owned', 'detail', jsonb_build_object('item', p_item, 'look', v_o.look))); end if;
+  select r.per_day into v_per from public.hr_crown_store_rule r;
+  select count(*)::int into v_today from public.crowns_journal j
+   where j.user_id = v_uid and j.kind = 'spend' and j.at >= public.hr_utc_day_start(now());
+  if v_per is null or v_today >= v_per then
+    return public.hr_note_rejection(c_verb, p_slot, public.hr_state_of(v_uid, p_slot)
+             || jsonb_build_object('ok', false, 'error', 'crowns_daily_cap', 'detail', jsonb_build_object('per_day', v_per, 'today', v_today))); end if;
+  if v_o.crowns <> p_price_seen then
+    return public.hr_note_rejection(c_verb, p_slot, public.hr_state_of(v_uid, p_slot)
+             || jsonb_build_object('ok', false, 'error', 'quote_changed', 'detail', jsonb_build_object('price', v_o.crowns, 'sent', p_price_seen))); end if;
+  -- THE CLAIM, in this transaction, before the book moves (a refusal above claimed nothing).
+  insert into public.player_intents (user_id, intent_id, slot, intent, result)
+  values (v_uid, p_idem, p_slot, v_verb, jsonb_build_object('ok', true))
+  on conflict (user_id, intent_id) do nothing;
+  if not found then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'intent_in_flight')); end if;
+  -- THE DEBIT: only while the balance holds the price (the row is locked, so this is the one check).
+  update public.account_crowns set balance = balance - v_o.crowns, version = version + 1, updated_at = now()
+   where user_id = v_uid and balance >= v_o.crowns
+  returning balance into v_after;
+  if not found then
+    delete from public.player_intents where user_id = v_uid and intent_id = p_idem;
+    return public.hr_note_rejection(c_verb, p_slot, public.hr_state_of(v_uid, p_slot)
+             || jsonb_build_object('ok', false, 'error', 'short_crowns', 'detail', jsonb_build_object('price', v_o.crowns, 'balance', v_bal)));
+  end if;
+  -- THE JOURNAL: one row, the movement and the balance after it, on the server's clock.
+  insert into public.crowns_journal (user_id, slot, kind, delta, balance, ref, idem)
+  values (v_uid, p_slot, 'spend', -v_o.crowns, v_after, p_item, p_idem)
+  returning id into v_jid;
+  -- THE LOOK, the account's for good, tied to the row that paid for it.
+  insert into public.account_looks (user_id, look, item, crowns, slot, journal_id)
+  values (v_uid, v_o.look, p_item, v_o.crowns, p_slot, v_jid);
+  update public.player_state set version = version + 1, updated_at = now() where user_id = v_uid and slot = p_slot;
+  -- rule 11 (CLAUDE.md §6): the hero as the purchase left it, and what the server charged.
+  return public.hr_state_of(v_uid, p_slot)
+         || jsonb_build_object('charged', jsonb_build_object('item', p_item, 'look', v_o.look, 'crowns', v_o.crowns, 'balance', v_after));
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hr_crowns_view(p_user uuid, p_slot integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare v_b public.account_crowns%rowtype; v_per int; v_today int;
+begin
+  -- THE SECTION `crowns` (1263-crowns-book.sql): the ACCOUNT's book and store, the same on every hero (p_slot names none of it).
+  if p_user is null then return null; end if;
+  select * into v_b from public.account_crowns a where a.user_id = p_user;
+  select r.per_day into v_per from public.hr_crown_store_rule r;
+  select count(*)::int into v_today from public.crowns_journal j
+   where j.user_id = p_user and j.kind = 'spend' and j.at >= public.hr_utc_day_start(now());
+  return jsonb_build_object(
+    'open', public.hr_feature_on('crowns', p_user),
+    'balance', coalesce(v_b.balance, 0),
+    'version', coalesce(v_b.version, 0),
+    -- PAID-SHOP (2141-paid-shop.sql): and the store's looks the account keeps by a payment.
+    'owned', coalesce((select jsonb_agg(x.look order by x.at, x.look) from (select a.look, a.bought_at as at from public.account_looks a where a.user_id = p_user
+                        union all select c.look, 'infinity'::timestamptz from public.hr_crown_store_items c where public.hr_shop_keeps(p_user, c.look)
+                           and not exists (select 1 from public.account_looks k where k.user_id = p_user and k.look = c.look)) x), '[]'::jsonb),
+    'store', coalesce((select jsonb_agg(jsonb_build_object('item', s.item, 'kind', s.kind, 'look', s.look, 'crowns', s.crowns) order by s.ordinal)
+                         from public.hr_crown_store_offers() s), '[]'::jsonb),
+    'per_day', v_per,
+    'today', v_today);
+end $function$;
+
+CREATE OR REPLACE FUNCTION public.hr_name_reserved(p_text text, p_tag boolean DEFAULT false)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ IMMUTABLE PARALLEL SAFE
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare
+  -- CLAN-REVIEW-D (1129-clan-review-d.sql, Security D-2): the staff and system words no name another player sees may carry.
+  -- NAME-CONFUSABLES (1134-name-confusables.sql; QA pass 16: "Garne Master" was a hero): the staff words, the staff names and the tags
+  -- are compared by SKELETON (hr_name_skeleton over the fold: rn is m, vv is w, i is l), so a look-alike spelling reads as the word.
+  -- WHOLE NAMES (2026-08-08-unique-names.sql, 2026-10-11): the name with its separators removed is one of these.
+  c_whole constant text[] := array['admin', 'administrator', 'moderator', 'moderators', 'mod', 'gm', 'gamemaster', 'hearthrise', 'system',
+                                   'server', 'support', 'staff', 'dev', 'developer', 'null', 'undefined', 'anonymous', 'adventurer'];
+  -- STAFF WORDS: any one WORD of the name is one of these.
+  c_staff constant text[] := array['admin', 'admins', 'administrator', 'administrators', 'adm', 'admn', 'moderator', 'moderators', 'mod',
+                                   'mods', 'gm', 'gms', 'staff', 'support', 'system', 'sys', 'sysop', 'dev', 'devs', 'developer', 'developers',
+                                   'official', 'officials', 'hearthrise', 'hr',
+                                   'owner', 'owners', 'founder', 'founders', 'creator', 'creators', 'helpdesk', 'announcement', 'announcements'];
+  -- STAFF PHRASES (STAFF-NAMES-OWNER, 1341-staff-names-owner.sql): two words that claim a desk or speak for the server, in any spacing.
+  c_phrase constant text[] := array['customerservice', 'helpdesk', 'communitymanager', 'servernotice', 'theowner', 'realowner', 'gameowner',
+                                    -- PAID-SHOP (2141-paid-shop.sql): the founder titles (founder itself is a staff word above)
+                                    'torchbearer', 'hearthbound', 'forgemaster', 'hearthlord'];
+  -- TAGS: a clan's two to four letters that read as staff beyond the words above.
+  c_tags constant text[] := array['STAF', 'STF', 'SUPP', 'SPRT', 'OFCL', 'OFFL', 'ADMI', 'ADMS', 'SYSO', 'HRS', 'GMZ', 'MODZ', 'DEVZ'];
+  v_raw   text := coalesce(p_text, '');
+  v_canon text := public.hr_canon_display_name(v_raw);
+  v_split text;
+  v_staff text[];
+begin
+  if regexp_replace(v_canon, '\s+', '', 'g') = '' then return false; end if;
+  -- the staff words as they look (the list's own skeletons: hearthrise is hearthrlse, official is offlclal)
+  select array_agg(public.hr_name_skeleton(w)) into v_staff from unnest(c_staff) w;
+  if p_tag and (upper(btrim(v_raw)) = any (c_tags)
+                or public.hr_name_skeleton(public.hr_name_fold(v_raw)) in (select public.hr_name_skeleton(lower(t)) from unnest(c_tags) t)) then
+    return true; end if;
+  if regexp_replace(v_canon, '\s+', '', 'g') = any (c_whole) then return true; end if;
+  -- the Game Master's plate and the game's own name, anywhere, read through the fold as they look (H3arthrise, Garne Mast3r); "G M", "G.M."
+  if public.hr_name_skeleton(public.hr_name_fold(v_raw)) ~ '(gamemaster|hearthrlse)' or v_canon ~ '(^| )g ?m( |$)' or v_canon ~ '^gm' then return true; end if;
+  -- the staff phrases, anywhere in the name, spelled through the same skeleton (servernotice holds an rn)
+  if exists (select 1 from unnest(c_phrase) p
+              where strpos(public.hr_name_skeleton(public.hr_name_fold(v_raw)), public.hr_name_skeleton(p)) > 0) then return true; end if;
+  -- ...and the whole name, folded, as a staff word: the word split below reads ASCII letters, so a look-alike from another script
+  -- (Cyrillic "Аdmin", which the charset refuses before any name is written) is read whole here
+  if public.hr_name_skeleton(public.hr_name_fold(v_raw)) = any (v_staff) then return true; end if;
+  -- every WORD: split at separators, at camelCase and an acronym's end (GMBob is GM Bob), and (second pass) at digits; each folded and read
+  -- as it looks. A digit never splits the first pass, so leet stays one word (M0D, 4DM1N); the second pass reads Mod1 as Mod.
+  v_split := regexp_replace(regexp_replace(v_raw, '([a-z])([A-Z])', '\1 \2', 'g'), '([A-Z])([A-Z][a-z])', '\1 \2', 'g');
+  return exists (
+    select 1
+      from (select regexp_split_to_table(v_split, '[^A-Za-z0-9@$!|+]+') as w
+            union
+            select regexp_split_to_table(v_split, '[^A-Za-z]+')) t
+     where t.w <> '' and public.hr_name_skeleton(public.hr_name_fold(t.w)) = any (v_staff));
+end $function$;
+
 -- ── THE GRANTS ────────────────────────────────────────────────────────────────
 do $mig$
 declare v_sig text; v_role text;
 begin
-  foreach v_sig in array array['hr_shop_title(uuid,integer)', 'hr_shop_recompute(uuid)', 'hr_shop_offers(uuid)', 'hr_shop_open_to(uuid)', 'hr_shop_view(uuid)',
+  foreach v_sig in array array['hr_shop_title(uuid,integer)', 'hr_shop_recompute(uuid)', 'hr_shop_keeps(uuid,text)', 'hr_shop_offers(uuid)', 'hr_shop_open_to(uuid)', 'hr_shop_view(uuid)',
       'hr_shop_state()', 'hr_shop_checkout(text,integer,boolean,uuid)', 'hr_shop_premium_start(integer,uuid)', 'hr_shop_show(integer,text,boolean,uuid)', 'hr_shop_stone()',
       'hr_shop_hmac(bytea,bytea)', 'hr_shop_signed(text,text,boolean)', 'hr_shop_event(text,text)', 'hr_shop_set_mode(text)', 'hr_shop_open_door()', 'hr_shop_attention()',
       'hr_shop_journal_frozen()', 'hr_shop_orders_kept()'] loop

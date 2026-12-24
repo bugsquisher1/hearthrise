@@ -13,11 +13,12 @@
 //   SE-MODE      a test order takes a test key and a live order a live one; the wrong kind, or none, opens nothing
 //   SE-NO        a refusal of the database is the answer, and nobody asks for a page
 //   SE-PRIVATE   the company is sent no login, email or account id, and the answer to the browser holds no key
+//   SE-TWIN      what a function must carry in its own folder (the packer takes no other) is byte for byte the file it was taken from
 //   SE-LINK      the browser links only to the payment company's own page, or to this machine from this machine
-// ci-step: guards | The Store's Edge functions - what the payment company says goes to the database unread, a page only for a written order
+// ci-step: client-guards | The Store's Edge functions - what the payment company says goes to the database unread, a page only for a written order
 // ci-run: node tests/shop-edge.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shop-edge.mjs --selftest
-// mutant-anchors: supabase/functions/shop-webhook/relay.js supabase/functions/shop-checkout/checkout.js src/session/paid-shop.js
+// mutant-anchors: supabase/functions/shop-webhook/relay.js supabase/functions/shop-webhook/read-text.js supabase/functions/shop-checkout/checkout.js src/session/paid-shop.js
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -26,11 +27,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runMutationProof } from './mutation-proof.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const FILES = { relay: 'supabase/functions/shop-webhook/relay.js', checkout: 'supabase/functions/shop-checkout/checkout.js', store: 'src/session/paid-shop.js' };
+const FILES = { read: 'supabase/functions/shop-webhook/read-text.js', relay: 'supabase/functions/shop-webhook/relay.js', checkout: 'supabase/functions/shop-checkout/checkout.js', store: 'src/session/paid-shop.js' };
 const MUTANTS = {
   M1: { file: 'relay', why: 'any answer of the database is a 200', from: "if (res.ok && out && out.ok === true) return", to: 'if (res.ok) return' },
   M2: { file: 'relay', why: 'a message with no signature is passed on', from: "if (!/^[\\x20-\\x7e]{10,1000}$/.test(sig) || !/(^|,)\\s*v1=/.test(sig)) return answer(400, { ok: false });", to: '' },
-  M3: { file: 'relay', why: 'a body with no stated length is read without end', from: 'if (n > max) {', to: 'if (false) {' },
+  M3: { file: 'read', why: 'a body with no stated length is read without end', from: 'if (n > max) {', to: 'if (false) {' },
   M4: { file: 'relay', why: 'the body is parsed and written again, so its signature no longer fits', from: 'p_body: body,', to: 'p_body: JSON.stringify(JSON.parse(body)),' },
   M5: { file: 'relay', why: 'a payment for an order not written yet is answered as done', from: 'unknown_payment: 409', to: 'unknown_payment: 200' },
   M6: { file: 'checkout', why: "the browser's price goes to the payment company", from: 'body: sessionForm(order, name)', to: 'body: sessionForm({ ...order, cents: b.cents }, name)' },
@@ -56,7 +57,7 @@ async function load(mut) {
         src = src.replace(mut.from, () => mut.to);
       }
       const at = pathToFileURL(join(ROOT, path));
-      src = src.replace(/from '(\.[^']+)'/g, (m, rel) => "from '" + new URL(rel, at).href + "'");
+      src = src.replace(/from '(\.[^']+)'/g, (m, rel) => "from '" + (rel === './read-text.js' ? './read.mjs' : new URL(rel, at).href) + "'");
       const file = join(dir, k + '.mjs');
       writeFileSync(file, src);
       out[k] = await import(pathToFileURL(file).href);
@@ -99,7 +100,7 @@ async function run(mut = null) {
     ok('SE-BOUND', what + ' is refused with no call', r.status >= 400 && r.status < 500 && r.calls.length === 0);
   }
   let sent = 0;
-  const endless = new ReadableStream({ pull(c) { if (++sent > 40) c.close(); else c.enqueue(new Uint8Array(65536).fill(97)); } });
+  const endless = new ReadableStream({ pull(c) { if (++sent > 40) c.close(); else c.enqueue(new Uint8Array(16384).fill(97)); } });
   r = await relayed(post(endless), () => res(200, { ok: true }));
   ok('SE-BOUND', 'a body over the cap with no stated length is refused, and not read to its end', r.status === 400 && r.calls.length === 0 && sent < 12);
 
@@ -138,6 +139,10 @@ async function run(mut = null) {
   const whole = JSON.stringify([b.pay[0].i.headers, b.pay[0].i.body]);
   ok('SE-PRIVATE', 'no login, email or account id goes to the payment company', !/aaa\.bbb\.ccc|example|u-1|email/.test(whole));
   ok('SE-PRIVATE', 'the answer to the browser holds no key', !/sk_|rk_/.test(JSON.stringify(b.body)) && b.body.ok === true);
+
+  /* ── the files each function carries ── */
+  const text = (f) => readFileSync(join(ROOT, 'supabase/functions', f), 'utf8');
+  for (const [copy, from] of [['shop-checkout/read-text.js', 'shop-webhook/read-text.js'], ['shop-checkout/cors.js', 'hr-accrue/cors.js'], ['shop-checkout/api-key.js', 'shop-webhook/api-key.js']]) ok('SE-TWIN', copy + ' is not ' + from, text(copy) === text(from));
 
   /* ── the link ── */
   const live = 'https://hearthrise.net', here = 'http://127.0.0.1:8787';

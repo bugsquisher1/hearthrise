@@ -4,32 +4,27 @@
 // createServerLink({ url, publishableKey, token, fetch }) answers:
 //   rpc(name, args, o)    POST /rest/v1/rpc/<name>        (Postgres RPC); o.keepalive: the fetch outlives the page
 //   accrue(body)          POST /functions/v1/hr-accrue    (the engine's intents)
-//   checkout(body)        POST /functions/v1/shop-checkout  (the Store's order; answers with its payment page)
+//   checkout(body)        POST /functions/v1/shop-checkout
 //   report(body)          POST /functions/v1/bug-report-bridge  (a player's problem report; the bridge names the reporter)
 //   intents               the account's asks in flight (intent-ledger.js): its callers track each; the link only carries it
-// Every answer is { ok, status, body, closed } and never a throw: one that never
-// came (the network, a wait past ANSWER_MS, a body cut off) is { ok:false,
-// status:0, error:'network' }; one the browser could not send is 'offline'. An
-// INTENT (a call with its key) whose answer is lost is asked about under that key
-// until the server says what it did (press-keys.js, handed in as o.press: the
-// sign-in screen sends no intent and never loads it).
+// Every answer is { ok, status, body, closed }, never a throw: one that never
+// came (a wait past ANSWER_MS, a body cut off) is { ok:false, status:0,
+// error:'network' }; one the browser could not send is 'offline'. An INTENT (a call with its key) whose answer is lost is asked about under that key
+// until the server says what it did (press-keys.js).
 //
 // THE CLOSED GAME (2026-10-21-closed-mode.sql): while Hearthrise is closed, an
-// account not on the allowlist gets HTTP 403 {"code":"hr_closed"} from every
+// account not let in gets HTTP 403 {"code":"hr_closed"} from every
 // Data-API request, marked `closed: true` here so the app shows the closed notice.
-//
-// The token is asked for on every call (auth.freshToken, refreshed when about to
-// expire); no token, no request: 'offline' or 'auth_unavailable' while the login is
+// The token is asked for on every call (auth.freshToken); no token, no request: 'offline' or 'auth_unavailable' while the login is
 // held and cannot be renewed, 'no_token' once it is over. A 401 renews it once
-// (auth.renewToken) and retries that call once; a session that cannot be renewed sends nothing more (live
-// 2026-10-20: a background tab sent a dead token 805 times).
+// (auth.renewToken) and retries that call once; a session that cannot be renewed
+// sends nothing more.
 //
-// A STALE CLIENT (Tyler, 2026-10-22): last release's tab can ask in a shape the
-// server no longer has: PGRST202 (no such function), `unknown_verb` from the
-// engine, `version_conflict` / `*_mismatch` on every ask. Such an answer calls
+// A STALE CLIENT (Tyler, 2026-10-22): an old tab can ask in a shape the server no
+// longer has: PGRST202, `unknown_verb`, `version_conflict` / `*_mismatch`. Such an answer calls
 // `o.stale()` (src/app/new-version.js check(true)), and only a different build on
-// the site raises the reload banner. The link's own stale() does the same for what
-// an answer held (src/session/live-link.js: a monster this build does not know).
+// the site raises the reload banner.
+// live-link.js stale() does the same for a monster this build does not know.
 // ════════════════════════════════════════════════════════════════════════
 
 import { SUPABASE_CONFIG } from '../net/supabase-bootstrap.js';
@@ -38,15 +33,14 @@ import { JOB_OPEN_CODE } from './refusal.js';
 
 export const CLOSED_CODE = 'hr_closed';
 export const BANNED_CODE = 'hr_banned';
-/* An account set to be deleted (1322-account-privacy.sql): refused everything but its Cancel, its request and its data. Its `details` is the date. */
+/* set to be deleted (1322-account-privacy.sql): its `details` is the date */
 export const LEAVING_CODE = 'hr_account_leaving';
-/* An account that has not bought the game, once the paid door stands (2141-paid-shop.sql). */
-export const UNPAID_CODE = 'hr_unpaid';
+export const UNPAID_CODE = 'hr_unpaid';   // not bought (2141)
 export const CLOSED_STATUS = 403;
 
 /** Is this answer the closed-game refusal? Pure. */
 export function isClosedAnswer(status, body) {
-  return status === CLOSED_STATUS && !!body && typeof body === 'object' && (body.code === CLOSED_CODE || body.code === BANNED_CODE || body.code === LEAVING_CODE || body.code === UNPAID_CODE);
+  return status === CLOSED_STATUS && !!body && typeof body === 'object' && [CLOSED_CODE, BANNED_CODE, LEAVING_CODE, UNPAID_CODE].includes(body.code);
 }
 
 /* THE WALL AND THE ROW LOCKS (2027-03-13-gm-tools.sql): a raise carries its code in the body, not in `error`. The word the refusal table reads, or null. */
@@ -226,10 +220,8 @@ export function createServerLink(o) {
       return asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);
     },
     report: (body) => post('/functions/v1/bug-report-bridge', body),
-    /** The Store's one ask that opens a payment page (paid-shop.js): the order is the server's, and it grants nothing. */
     checkout: (body) => post('/functions/v1/shop-checkout', body),
     intents: createIntentLedger(),
-    /** The server shut this account out because it has not bought the game (hr_unpaid): the closed screen sells it. */
     unpaid: () => unpaid,
     /** The server named this account banned (the door's own word): the closed screen says so instead of "not on the list yet". */
     banned: () => banned,

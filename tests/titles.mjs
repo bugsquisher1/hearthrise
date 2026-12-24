@@ -445,15 +445,17 @@ const ARMS = {
     if ((await section(db, 0, B)).rows.some((x) => x.id === wolf)) out.push('another account\'s hero is sent it');
     r = await wear(db, 0, wolf);
     if (!r || r.ok !== true || (await one(db, `select public.hr_title_of($1::uuid, 0)`, [A])) !== 'the Gray Wolf Slayer' || (await section(db, 0)).worn !== wolf) out.push('wearing it answered ' + JSON.stringify(r).slice(0, 300));
-    /* THE SECOND APPLY, on the chain's end: these two files are the last to write the catalogue and the section */
+    /* THE SECOND APPLY: 1678 is the section's last writer but one (2141-paid-shop.sql adds the founder's title), so the section it left is put back first */
     const now = async () => JSON.stringify([await q(db, 'select * from public.hr_titles order by title_id'), await one(db, 'select md5(pg_get_functiondef($1::regprocedure))', [VIEW]), await q(db, 'select * from public.player_titles order by 1, 2, 3')]);
-    const before = await now();
     await db.exec('savepoint slayer');
+    await db.exec(MIG(SLAYER_FILE).match(/^create or replace function public\.hr_titles_view[\s\S]*?\nend \$fn\$;/m)[0]);
+    const before = await now();
     try {
       await db.exec(MIG(CATALOGUE));
       await db.exec(mutant && mutant.sql ? plantSql(MIG(SLAYER_FILE), mutant.sql) : MIG(SLAYER_FILE));
       if (await now() !== before) out.push('a second apply of 1677 and 1678 moved something');
-    } catch (e) { out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180)); await db.exec('rollback to savepoint slayer'); }
+    } catch (e) { out.push('the second apply refused: ' + String(e.message).split('\n')[0].slice(0, 180)); }
+    await db.exec('rollback to savepoint slayer');
     return out;
   },
 

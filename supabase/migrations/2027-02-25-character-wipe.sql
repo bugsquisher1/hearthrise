@@ -419,6 +419,10 @@ begin
   if to_regclass('public.hr_hearth_fire') is not null then
     update public.hr_hearth_fire set fuel = 0, boss_marks = 0, since = now(), folded_to = greatest(folded_to, now()) where id;
   end if;
+  -- The paid shop (2141-paid-shop.sql): what was bought stays, but a founder's title and line on the Founders' Stone named a hero now gone.
+  if to_regclass('public.account_shop') is not null then
+    update public.account_shop set title_slots = '{}', stone_slot = null, version = version + 1 where title_slots <> '{}' or stone_slot is not null;
+  end if;
   -- Frames and chat pushes queued for hidden heroes. No page can read one back; they would only age out in an hour.
   if to_regclass('realtime.messages') is not null then
     begin

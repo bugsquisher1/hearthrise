@@ -608,10 +608,10 @@ export const REFUSAL_WORDS = {
   "Accept the Terms of Service first": "Aceite os Termos de Serviço primeiro",
   "Sold Out": "Esgotado",
   "No Longer Sold": "Não É Mais Vendido",
-  "Not on Sale": "Fora de Venda",
-  "A payment on this account is disputed. Purchases are closed until it ends.": "Um pagamento desta conta está em disputa. As compras ficam fechadas até ele terminar.",
+  "Unavailable": "Indisponível",
+  "A payment on this account is disputed. Purchases are closed until the dispute is resolved.": "Um pagamento desta conta está em disputa. As compras ficam bloqueadas até a disputa ser resolvida.",
   "Daily purchase limit reached": "Limite diário de compras atingido",
   "Premium is free for everyone during the beta": "Grátis para todos durante o beta",
-  "No unstarted Premium": "Nenhum Premium por iniciar",
+  "No unstarted Premium": "Nenhum dia de Premium para iniciar",
   "Requires a Founder Pack": "Requer um Pacote de Fundador",
 };
